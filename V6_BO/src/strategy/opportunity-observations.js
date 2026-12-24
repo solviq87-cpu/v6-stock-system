@@ -6,8 +6,7 @@ const {createHash}=require('node:crypto');
 const {createSettledDailyResearchFilter,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
 const {trendFundWindow}=require('../core/fund-history-cache');
 const {batchDiscoveryCodes,discoverySpeedReceipt}=require('../core/monitor-capacity');
-const {signalFamily}=require('../server/opportunity-radar');
-const {markRule}=require('../core/radar-rule-execution');
+const {markRule,originalRuleFamily,signalFamily}=require('../core/radar-rule-execution');
 const {quoteSourceIsLiveObservation}=require('../core/quote-observation-view');
 const {patternConfig,capturePatternChecks}=require('../core/radar-pattern-execution');
 const quoteFields=['code','name','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','speed','amount','turnover','floatCap','suspended','tradable'];
@@ -161,22 +160,22 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     for(const r of checks.patternChecks){r.historyBasis='qfq';r.historyThrough=patternRows.at(-1).date;}
    }
    if(!eligible)return [];
-   const out=[],add=(id,family,label,reason,risk,invalidWhen)=>out.push({id:'radar/'+id,family,label,reason,risk:risk||'流动性、公司风险与正式参与资格仍需原风控核验',invalidWhen,kind:'live-observation',source:q.quoteSource,importance:3});
+   const out=[],add=(id,label,reason,risk,invalidWhen)=>out.push({id:'radar/'+id,family:originalRuleFamily('radar/'+id)??'resonance',label,reason,risk:risk||'流动性、公司风险与正式参与资格仍需原风控核验',invalidWhen,kind:'live-observation',source:q.quoteSource,importance:3});
    // A fallback can supply a price and no native speed. Do not record a
    // negative test of a condition we could not evaluate with its inputs.
    const discoveryReady=!!speed;
-   if(discoveryReady&&markRule(checks,'radar/market-discovery',admittedHere))add('market-discovery','intraday','原全市场异动筛查','原监控规则：涨幅2~8%、速度为正、换手2~15%、成交额≥2亿、流通市值≥35亿。','这些条件是行情观察，不证明持续上涨。','不再满足原全市场异动筛查或行情超过15秒');
+   if(discoveryReady&&markRule(checks,'radar/market-discovery',admittedHere))add('market-discovery','原全市场异动筛查','原监控规则：涨幅2~8%、速度为正、换手2~15%、成交额≥2亿、流通市值≥35亿。','这些条件是行情观察，不证明持续上涨。','不再满足原全市场异动筛查或行情超过15秒');
    if(bars){
     const tr=A.trendCheck({rows:bars,fundDays:funds,price:q.price});
     const hygiene=A.trendHygiene(bars,q.price,q.floatCap),gentle=hygiene.capOk===true&&!A.trendVerdict(hygiene,'温和').jumpy;
     // Retain the original closed-bar resistance boundary, including yesterday.
     const priorHigh20=Math.max(...bars.slice(-20).map(b=>b.high));
-    if(discoveryReady&&markRule(checks,'radar/prior-high',admittedHere&&q.price>priorHigh20&&hygiene.capOk===true&&!A.trendVerdict(hygiene,'强势').jumpy))add('prior-high','trend','原趋势条件：突破前高','当前原始报价超过原趋势口径（含昨日）的前高 '+priorHigh20+'；参考K线截至 '+bars.at(-1).date+'。',null,'报价不再高于原参考前高，或参考行情/公司行为发生修订');
-    if(markRule(checks,'radar/small-up',gentle&&earlyWindow&&tr?.aboveMa5&&tr.up3&&tr.shrinkUp))add('small-up','latent','原连续小阳线观察','沿用原trendCheck连续上涨、缩量且站在均线之上的条件；不是买入信号。',null,'不再满足连续上涨、缩量或均线条件');
-    if(funds&&markRule(checks,'radar/flow-trend',gentle&&tr?.aboveMa5&&tr.fund3d))add('flow-trend','funds','原三日资金与均线观察','原趋势条件站上均线，三日资金净流入（元） '+funds.map(r=>r.date+' '+r.main).join('、')+'，来源 '+funds[0].source+'，末次接收 '+new Date(Math.max(...funds.map(r=>r.retrievedAt))).toISOString(),'资金统计为供应商口径，不认定真实机构交易。','资金记录不连续、转负或价格失守均线');
+    if(discoveryReady&&markRule(checks,'radar/prior-high',admittedHere&&q.price>priorHigh20&&hygiene.capOk===true&&!A.trendVerdict(hygiene,'强势').jumpy))add('prior-high','原趋势条件：突破前高','当前原始报价超过原趋势口径（含昨日）的前高 '+priorHigh20+'；参考K线截至 '+bars.at(-1).date+'。',null,'报价不再高于原参考前高，或参考行情/公司行为发生修订');
+    if(markRule(checks,'radar/small-up',gentle&&earlyWindow&&tr?.aboveMa5&&tr.up3&&tr.shrinkUp))add('small-up','原连续小阳线观察','沿用原trendCheck连续上涨、缩量且站在均线之上的条件；不是买入信号。',null,'不再满足连续上涨、缩量或均线条件');
+    if(funds&&markRule(checks,'radar/flow-trend',gentle&&tr?.aboveMa5&&tr.fund3d))add('flow-trend','原三日资金与均线观察','原趋势条件站上均线，三日资金净流入（元） '+funds.map(r=>r.date+' '+r.main).join('、')+'，来源 '+funds[0].source+'，末次接收 '+new Date(Math.max(...funds.map(r=>r.retrievedAt))).toISOString(),'资金统计为供应商口径，不认定真实机构交易。','资金记录不连续、转负或价格失守均线');
    }
-   if(markRule(checks,'radar/limit-observation',sealed))add('limit-observation','relay','涨停及连板观察','当前报价满足原涨停判据；板位与晋级研究沿用原连板模块。','涨停不代表可以买到；四连板及以上仍受原策略排除规则约束。','打开涨停、停牌、风险变化或报价过期');
-   for(const c of original)add('original-'+c.label,'resonance',c.label,'同日原候选策略 '+c.label+'，原策略报价 '+new Date(c.quoteAt).toISOString()+'。','各策略可能共享同一行情，不能按命中数量提高事实置信度。','原候选撤销、跨交易日或相应证据失效');
+   if(markRule(checks,'radar/limit-observation',sealed))add('limit-observation','涨停及连板观察','当前报价满足原涨停判据；板位与晋级研究沿用原连板模块。','涨停不代表可以买到；四连板及以上仍受原策略排除规则约束。','打开涨停、停牌、风险变化或报价过期');
+   for(const c of original)add('original-'+c.label,c.label,'同日原候选策略 '+c.label+'，原策略报价 '+new Date(c.quoteAt).toISOString()+'。','各策略可能共享同一行情，不能按命中数量提高事实置信度。','原候选撤销、跨交易日或相应证据失效');
    for(const s of native)out.push({id:'native/'+s.type,family:signalFamily(s.type),label:s.type,kind:'native-observation',conditionShape:s.conditionShape.map(c=>[...c]),reason:s.logic||'原盘中策略命中；正式通知仍须原审核',risk:s.risk||'独立风险尚需核验',invalidWhen:s.invalidWhen||'原策略条件失效',source:q.quoteSource,importance:3});
    return out.slice(0,24);
   }

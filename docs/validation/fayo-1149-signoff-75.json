@@ -1,0 +1,125 @@
+{
+  "batch": "1149-75",
+  "reviewedCommit": "f9e3ae5cc6b33ef8676d3b713224ca892ec6bd64",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "1dc5dc802599d158f2be809f364381b88b929c9f75190104cdc4bb9b347ff377",
+    "V6_BO/public/nova/operations.js": "06d52668551addc66f65a2745ea7a3b7cfe002ccd8a36900c87cde7b2f184707",
+    "V6_BO/scripts/verify-authority-entry.py": "7c4d18865f4818963df3c746b29581f4562693d7780c8c331ee19add8dcd8c49",
+    "V6_BO/scripts/verify-authority-boundary.py": "ddd2c199db699ae2446f5294d6c88ae62fa69713f16af32a531cc0cc583af41b",
+    "V6_BO/scripts/verify_authority124.py": "ceae49ecda4df4d7be3a35e3c5bf365a96469f59e7c2f20f8cc08d77d4a6e16e",
+    "V6_BO/server.js": "3615f969146905e8ba29cdaeec611829fe87a530fcfe936c8ca2826ebb600798",
+    "V6_BO/src/core/paper-application-service.js": "17f18ce0695946b69a0a127852414b7376bd19dedab75738380bfa8bcd10046d"
+  },
+  "reviewedAt": "2026-12-22T11:52:43+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按用户授权依据原标准签收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "C27、C28 冻结入口，原 POST 动作及原模拟订单账本。仅隔离模拟账户，未连接券商。拒绝的无效结算只验证审计，不作有效权益结算。",
+  "impactReview": "双宽编辑端与受限只读端，核回读版本、文件指纹、实际权限拒绝与恢复。沿用此前触控端真实行业数据导入与参数变更拒绝证据。审计新增操作列后以非空原审计事件核实。",
+  "evidenceSHA256": {
+    "fayo-1149-authority-entry.json": "2148a46d4b330efe053d0df22580068892312c9a8427b770eba989c54f8445ad",
+    "fayo-1149-authority-boundary.json": "8a0c358aebc2344cf9b9dd6b7ba472395f2faff275861f910141f2b3bbd898dc",
+    "fayo-1149-authority.json": "498aae84ab044f1e672aa66554c44197fa7b0b4d7d529c3dd637f543f2ae6e1f",
+    "fayo-1149-authority-menus.json": "45649f2a42a9f38f078593fbb7c6fccade9946adb4952a11e873e6bd56c4d8cc"
+  },
+  "items": [
+    {
+      "id": "FN040",
+      "subject": "authority.read · 读取权威账本 POST /api/research/order-account",
+      "group": "双账与风险证据",
+      "decision": "正式验收",
+      "finding": "双端从 C27 进入主账户，读取及对账 POST 同版。策略跟踪现金 100000、机会预选 500000，冻结为零，回读现金、版本和指纹一致。只读菜单拒绝。",
+      "evidence": [
+        "fayo-1149-authority-entry.json",
+        "fayo-1149-authority-boundary.json",
+        "fayo-1149-authority.json",
+        "fayo-1149-authority-menus.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FN041",
+      "subject": "authority.audit · 审计账本 POST /api/research/order-account",
+      "group": "双账与风险证据",
+      "decision": "正式验收",
+      "finding": "两账真实空审计均为零。另由无效结算产生一条拒绝事件，双端逐项核对操作、原因、时间、版本和指纹，读取不改变账本和审计。",
+      "evidence": [
+        "fayo-1149-authority-entry.json",
+        "fayo-1149-authority-boundary.json",
+        "fayo-1149-authority.json",
+        "fayo-1149-authority-menus.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FN042",
+      "subject": "authority.configure · 保存风控上限 POST /api/research/order-account",
+      "group": "双账与风险证据",
+      "decision": "正式验收",
+      "finding": "先预览再确认，隔离跟踪账行业上限分别设为 25% 和 26%，账户版本 1→2、3→4，核对另一账未动及过期写拒绝。未改变系统默认值。",
+      "evidence": [
+        "fayo-1149-authority-entry.json",
+        "fayo-1149-authority-boundary.json",
+        "fayo-1149-authority.json",
+        "fayo-1149-authority-menus.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FN044",
+      "subject": "authority.preview-risk-evidence-import · 预检风险证据 POST /api/research/order-account",
+      "group": "双账与风险证据",
+      "decision": "正式验收",
+      "finding": "12 月 21 日东方财富封板池 86 股行业摘录，双端预检均未改账。导入后识别重复，禁用重复导入。",
+      "evidence": [
+        "fayo-1149-authority-entry.json",
+        "fayo-1149-authority-boundary.json",
+        "fayo-1149-authority.json",
+        "fayo-1149-authority-menus.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FN045",
+      "subject": "authority.import-risk-evidence-batch · 提交已预检证据 POST /api/research/order-account",
+      "group": "双账与风险证据",
+      "decision": "正式验收",
+      "finding": "C28 预检后确认导入原行业映射，版本 2→3，逐条核回读对象，另一账不变。复用此前 390 触控 50 股摘录独立导入证据。",
+      "evidence": [
+        "fayo-1149-authority-entry.json",
+        "fayo-1149-authority-boundary.json",
+        "fayo-1149-authority.json",
+        "fayo-1149-authority-menus.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FN046",
+      "subject": "authority.risk-evidence-status · 核对证据齐备 POST /api/research/order-account",
+      "group": "双账与风险证据",
+      "decision": "正式验收",
+      "finding": "000573 按 12 月 22 日查询。导入前证据不完整，导入后清除旧查询，重查齐备，触控再次核对。仅表明所配置证据覆盖，不代表执行获准。",
+      "evidence": [
+        "fayo-1149-authority-entry.json",
+        "fayo-1149-authority-boundary.json",
+        "fayo-1149-authority.json",
+        "fayo-1149-authority-menus.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "RT078",
+      "subject": "/api/research/order-account 路由权限及异常边界 POST E",
+      "group": "双账与风险证据",
+      "decision": "正式验收",
+      "finding": "14 个 POST 动作均核匿名锁定与只读 403，七项实际请求另重放越权。六类异常拒绝后均能回读，账本文件不变，仅无效结算按规则增记审计。",
+      "evidence": [
+        "fayo-1149-authority-entry.json",
+        "fayo-1149-authority-boundary.json",
+        "fayo-1149-authority.json",
+        "fayo-1149-authority-menus.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    }
+  ]
+}

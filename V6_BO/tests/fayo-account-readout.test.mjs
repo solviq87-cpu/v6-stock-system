@@ -118,3 +118,95 @@ test('paper control distinguishes the exact book commit from an accepted request
   assert.equal(confirm({},{},patch),false);
  assert.equal(paperTrackingConfirmed(before,receipt,null,'pre'),false);
 });
+
+test('declared book projection distinguishes position locks from rejected envelopes and missing marks',async()=>{
+ const {declaredBookForReview:project,declarationCardFacts:facts}=await import('../public/nova/account-readout.mjs');
+ const {cardReadIssue:issue}=await import('../public/nova/card-read-integrity.mjs');
+ const flags={recordKind:'legacy-declared-estimate',brokerVerified:false,canTrade:false,userConfirmed:false,holdingPeriodKnown:false};
+ const item={...flags,code:'600519',cost:11,shares:100,locked:true,muted:true};
+ const book={...flags,ok:true,summary:{...flags,count:1,market:null,positionPct:null,profit:null,floatPct:null,dayPnl:null},valuationStatus:'incomplete',items:[item]};
+ const result=project(book);
+ assert.equal(item.locked,true);
+ assert.throws(()=>project({...book,summary:{...book.summary,profit:0}}));
+ const missing=project({...book,items:[{...item,quoteQuality:{status:'stale'},price:2,profitAmt:4}]});
+ assert.equal(missing.summary.profit,null);
+ assert.equal('profitAmt' in missing.items[0],false);
+ assert.ok(!issue('/api/holdings',result));
+ assert.ok(issue('/api/holdings',project({...book,locked:true})));
+ assert.ok(issue('/api/holdings',project({...book,items:[{...item,denied:true}]})));
+ assert.match(facts('C08',result,item.code)[0],/已锁定/);
+ assert.match(facts('C07',result,item.code)[0],/提醒已暂停/);
+ assert.match(facts('C09',result,item.code)[0],/总盈亏待核验/);
+ assert.doesNotMatch(facts('C07',result,'000001')[0],/600519|暂停/);
+ for(const patch of [{canTrade:true},{items:[]},{items:[{...item,locked:1}]},{items:[{...item,cost:0}]},
+   {items:[item,item],summary:{...flags,count:2}},{valuationStatus:'empty'}])assert.throws(()=>project({...book,...patch}));
+});
+
+test('manual book terms require the original negative authority flags, revision and signed units',async()=>{
+ const {declarationTerms}=await import('../public/nova/account-readout.mjs');
+ const scope={recordKind:'legacy-declared-estimate',brokerVerified:false,canTrade:false,userConfirmed:false,holdingPeriodKnown:false};
+ const book={...scope,ok:true,summary:{...scope,count:0,capital:0},items:[],valuationStatus:'empty',
+  declarationRevision:'a'.repeat(64),cfg:{stopPct:-8,reducePct:-4,takePct:15,maxPosPct:90}};
+ for(const key of ['brokerVerified','canTrade']){
+  for(const value of [true,undefined,'false']){
+   for(const bad of [{...book,[key]:value},{...book,summary:{...book.summary,[key]:value}}]){
+    assert.match(declarationTerms(bad),/待核验/);
+    assert.doesNotMatch(declarationTerms(bad),/不可交易|未经券商核验|90%/);
+   }
+  }
+ }
+ for(const patch of [{declarationRevision:''},{hidden:true},{locked:true},{denied:true},{partial:true}]){
+  assert.match(declarationTerms({...book,...patch}),/待核验/);
+ }
+ assert.match(declarationTerms(book),/总资金 0 元（未设） · 总仓位上限 90% · 止损 -8% · 减仓预警 -4% · 止盈 15%/);
+ assert.match(declarationTerms({...book,cfg:{maxPosPct:101,stopPct:8,reducePct:'0',takePct:-1}}),
+  /总仓位上限 未知 · 止损 未知 · 减仓预警 未知 · 止盈 未知/);
+});
+
+test('declared marks distinguish pending, missing, zero and signed P&L without disclosing blocked books',async()=>{
+ const {declarationValuation:show}=await import('../public/nova/account-readout.mjs');
+ const flags={recordKind:'legacy-declared-estimate',brokerVerified:false,canTrade:false,userConfirmed:false,holdingPeriodKnown:false};
+ const item={...flags,code:'600276',cost:45.6,shares:100,locked:true,muted:true,price:45.17};
+ const book={...flags,ok:true,summary:{...flags,count:1,capital:10000,market:4517,profit:-43,positionPct:45.2},
+  valuationStatus:'valued',items:[item],declarationRevision:'1'.repeat(64)};
+ assert.match(show(book).rows[0],/来源待核 时点待核/);
+ assert.match(show(book).summary,/仓位 未知/);
+ const now=Date.parse('2026-12-22T10:00:00+08:00');
+ item.valuationOnly=false;
+ item.quoteQuality={quoteAt:now-15000,receivedAt:now-12000,quoteSource:'tencent',canNotify:true,
+  quoteStatus:'recent-unverified',missingReason:null};
+ assert.match(show(book,now).summary,/市值 4517 元 · 浮盈亏 -43 元 · 仓位 45.2%/);
+ assert.equal(show(book,now).expiresAt,now+1);
+ assert.match(show(book,now+1).summary,/市值 4517 元 · 浮盈亏 -43 元 · 仓位 未知/);
+ for(const patch of [{canNotify:false},{receivedAt:now+1},{quoteStatus:'conflict'},{missingReason:'stale'}]){
+  const copy=structuredClone(book);
+  Object.assign(copy.items[0].quoteQuality,patch);
+  assert.match(show(copy,now).summary,/仓位 未知/);
+ }
+ for(const key of ['partial','hidden','locked','canTrade','brokerVerified']){
+  assert.equal(show({...book,[key]:true}),null);
+ }
+ const pending=show({...book,valuationStatus:'pending'});
+ assert.match(pending.summary,/估值中 1 只 · 市值 未知 · 浮盈亏 未知 · 仓位 未知/);
+ assert.match(pending.rows[0],/估价待核/);
+ assert.equal(show({...book,valuationStatus:'incomplete'}),null);
+ assert.match(show({...book,summary:{...book.summary,profit:0,positionPct:null}}).summary,/浮盈亏 0 元 · 仓位 未知/);
+});
+
+test('declared position expires in-place without another read or overwriting a replacement',async t=>{
+ const {bindDeclarationSummary}=await import('../public/nova/account-readout.mjs');
+ const now=Date.parse('2026-12-22T10:12:00+08:00');
+ t.mock.timers.enable({apis:['Date','setTimeout'],now});
+ const page=new EventTarget(),first={ownerDocument:page},next={ownerDocument:page};
+ const view={summary:'仓位 10.2%',expiresAt:now+15001,expiredSummary:'仓位 未知'};
+ bindDeclarationSummary(first,view);
+ t.mock.timers.tick(15000);
+ assert.equal(first.textContent,view.summary);
+ bindDeclarationSummary(next,{...view,summary:'仓位 6%',expiresAt:now+16001});
+ t.mock.timers.tick(1);
+ assert.equal(first.textContent,view.expiredSummary);
+ assert.equal(next.textContent,'仓位 6%');
+ t.mock.timers.setTime(now+17000);
+ page.dispatchEvent(new Event('visibilitychange'));
+ assert.equal(next.textContent,view.expiredSummary);
+});

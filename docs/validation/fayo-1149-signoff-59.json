@@ -1,0 +1,78 @@
+{
+  "batch": "1149-59",
+  "reviewedCommit": "9894660258efed0c6f89214552cc21611426233e",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-holding-valuation.py": "a642545f20dba1fa278f78afa2d6640b3267ed726aa94fd25c580cc1b09a1b30",
+    "V6_BO/holdings.js": "9469ffdc42176469d6d52042f2414a40d544f42ff68d0aa890080db6e82a8e53",
+    "V6_BO/public/nova/account-readout.mjs": "3caece5e34ed7dca6bf6a51fc664aa30b3f6b2afc321c58a52891e3d0cbf0aae",
+    "V6_BO/public/nova/operations.js": "3c5cd6367a40605830d45ed8d3c6f86ca2189b2c3d2bffb087c62a2da95914c4",
+    "V6_BO/public/nova/tianshu.html": "41bf6bb6a16bf195f5760f7545550de8ba348809a98df3c43f931b51371e90d1",
+    "V6_BO/tests/fayo-account-readout.test.mjs": "3a45d459e78345ec2740592a1cb73cd382502296d2681f0572568813d5936793",
+    "V6_BO/tests/phase4-holdings-add-risk.test.js": "7979f2ee05de0267ae7003a99bf96144fceb5a7135a2f90b6936a7fc3664dc1d"
+  },
+  "reviewedAt": "2026-12-22T08:14:32+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准正式签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅申报簿明细、估值状态、市值和盈亏，不含实时仓位、券商持仓或整卡。",
+  "impactReview": "基线加所列文件。原服务回放历史估价，移除 600884 作缺价对照。沿用权限隔离证据。FD104 实时非零仍缺盘中证据。",
+  "evidenceSHA256": {
+    "fayo-1149-holding-valuation.json": "0dcce4ae8e424294ca0cc5427e999fdd07b2eaae99195038c2099c2c6d9ceb69",
+    "fayo-1149-holding-pending.json": "94f0d698c56f0a9ec4ef75b29e27901f37d3ccccce602fb309e3fc276cb4fede",
+    "fayo-1149-declared-scope.json": "a9bd9e5378846bf121a8cb92df2768e92a4010ac72ecbbcb2667583485ca2bc9"
+  },
+  "items": [
+    {
+      "id": "FD101",
+      "subject": "C07、C08、C09 GET /api/holdings items[]",
+      "group": "C07、C08、C09 申报持仓估值",
+      "decision": "正式验收",
+      "finding": "原 GET 与页面申报读数同版。空数组、600276 单行、含 600884 缺价的双行逐项核对。三卡展开申报股数、成本、估价、腾讯原始时间，缺价保留持仓。",
+      "evidence": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD102",
+      "subject": "C07、C08、C09 GET /api/holdings valuationStatus",
+      "group": "C07、C08、C09 申报持仓估值",
+      "decision": "正式验收",
+      "finding": "冷启动桌面三卡估值中，原计算完成后同版重读已估值。另核对空仓、部分缺价、双端历史估价。待核时不显示零值或交易授权。",
+      "evidence": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD105",
+      "subject": "C07、C08、C09 GET /api/holdings summary.market",
+      "group": "C07、C08、C09 申报持仓估值",
+      "decision": "正式验收",
+      "finding": "空仓真零。隔离申报 100 股乘腾讯 12 月 21 日 16:09:04 原价 45.17，GET 与三卡均 4517 元。计算中或缺任一报价时总市值未知。",
+      "evidence": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD106",
+      "subject": "C07、C08、C09 GET /api/holdings summary.profit",
+      "group": "C07、C08、C09 申报持仓估值",
+      "decision": "正式验收",
+      "finding": "隔离申报成本 45.60 元，按 100 股原价 45.17 复算亏损 43 元。成本改同价真零，三卡分别核对。估值中和部分缺价均不报盈亏。",
+      "evidence": [
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    }
+  ]
+}

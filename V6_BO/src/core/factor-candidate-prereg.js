@@ -22,10 +22,15 @@ function sealedFeature(f){
  const {fingerprint,...payload}=f;
  try{return hash(payload)===fingerprint;}catch{return false;}
 }
-function bodyMatches(row,reg){
+function bodyMatches(row,reg,after){
  const body=row.features;
  if(!plain(body)||body.signalDay!==row.day||body.capturedAt!==row.featureCapturedAt||body.packFingerprint!==reg.packFingerprint||
     !declaredDefinitions(body.factors,reg.factorIds))return false;
+ if(body.mode==='frozen-factor-feature-episode'||Object.hasOwn(body,'features')||Object.hasOwn(body,'originalCohortFrozenAt')){
+  const frozen=body.originalCohortFrozenAt;
+  if(!validCapture(row.day,frozen)||frozen>body.capturedAt||!Array.isArray(body.features)||!body.features.length||
+     body.features.some(s=>!validCapture(row.day,s?.signalAt)||s.signalAt<=after||s.signalAt>frozen))return false;
+ }
  const defs=body.factors.map(d=>({id:d.id,baseWeight:d.baseWeight}));
  const declared=reg.factorDefinitions?.map(d=>({id:d.id,baseWeight:d.baseWeight}));
  if(declared&&hash(defs)!==hash(declared))return false;
@@ -188,7 +193,7 @@ function matchesFrozenWindows(reg,sorted,freshTest,sealedAt,pending=false){
  for(let i=0;i<sorted.length;i++){
   const row=sorted[i];
   if(!validCapture(row?.day,row?.featureCapturedAt)||!seal(row.featureFingerprint)||seen.has(row.featureFingerprint)||
-     (i>0&&sorted[i-1].day>=row.day)||native&&!bodyMatches(row,reg)||(i<prefix.length?
+     (i>0&&sorted[i-1].day>=row.day)||native&&!bodyMatches(row,reg,i<prefix.length?0:sealedAt)||(i<prefix.length?
       row.featureFingerprint!==prefix[i]||row.featureCapturedAt>reg.registeredAt:
       row.featureCapturedAt<=sealedAt))return false;
   seen.add(row.featureFingerprint);byDay.set(row.day,{row,index:i});

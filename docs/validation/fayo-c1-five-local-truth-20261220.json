@@ -1,0 +1,128 @@
+{
+ "day": "2026-12-18",
+ "fetchedAt": "2026-12-19T17:32:18.263Z",
+ "errors": [],
+ "appends": {
+  "C03": {
+   "ok": true,
+   "readbackOk": true,
+   "fingerprint": "8f69aa65"
+  },
+  "C04": {
+   "ok": true,
+   "readbackOk": true,
+   "fingerprint": "ccb88b58"
+  },
+  "C22": {
+   "ok": true,
+   "readbackOk": true,
+   "fingerprint": "9394f359"
+  },
+  "C37": {
+   "ok": true,
+   "readbackOk": true,
+   "fingerprint": "8b8b7e6f"
+  },
+  "C39": {
+   "ok": true,
+   "readbackOk": true,
+   "fingerprint": "962876ea"
+  }
+ },
+ "c03": [
+  {
+   "pool": "quant",
+   "count": 0,
+   "state": "unpublished"
+  },
+  {
+   "pool": "auction",
+   "count": 3,
+   "state": "published"
+  },
+  {
+   "pool": "intraday",
+   "count": 50,
+   "state": "published"
+  },
+  {
+   "pool": "wash",
+   "count": 17,
+   "state": "published"
+  },
+  {
+   "pool": "preseal",
+   "count": 17,
+   "state": "published"
+  },
+  {
+   "pool": "shortline",
+   "count": 50,
+   "state": "published"
+  },
+  {
+   "pool": "matches",
+   "count": 67,
+   "state": "published"
+  }
+ ],
+ "c04": {
+  "code": "002045",
+  "archiveState": "present",
+  "archiveRows": 3,
+  "nextDayReturnPct": null
+ },
+ "c22": {
+  "status": "completed",
+  "resultCount": 10,
+  "signals": 6,
+  "stopStatus": "stopped"
+ },
+ "c37": {
+  "selected": 50,
+  "rejected": 12,
+  "pending": 17,
+  "denominator": 79,
+  "firstPromptHash": "6a1e7d65",
+  "firstPromptPrice": 13.46
+ },
+ "c39": {
+  "configSaved": true,
+  "historyCount": 5,
+  "paginationChanged": true
+ },
+ "consume": [
+  {
+   "id": "C03",
+   "state": "ready",
+   "missing": []
+  },
+  {
+   "id": "C04",
+   "state": "missing",
+   "missing": [
+    "frozenSignal",
+    "nextTradingDay"
+   ]
+  },
+  {
+   "id": "C22",
+   "state": "ready",
+   "missing": []
+  },
+  {
+   "id": "C37",
+   "state": "ready",
+   "missing": []
+  },
+  {
+   "id": "C39",
+   "state": "ready",
+   "missing": []
+  }
+ ],
+ "crossDayConsumed": 0,
+ "countsAsReal": false,
+ "converted": 0,
+ "remaining": 307
+}

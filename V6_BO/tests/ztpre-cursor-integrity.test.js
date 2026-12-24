@@ -63,3 +63,24 @@ test('partial legacy batch retains original counters and isolates new symbols',t
  const read=make().load();assert.equal(read.prog[code],49);assert.equal(read.throughDay[code],undefined);
  assert.equal(read.throughDay['600001'],days.at(-1).date);
 });
+test('cooperative and synchronous training commit identical labels, counts, rules and cursors',async t=>{
+ const sync=isolated(t).make(),asyncModel=isolated(t).make();
+ const data=Object.fromEntries(Array.from({length:24},(_,i)=>[String(600000+i),days]));
+ const a=sync.ingestAll(data);
+ const b=await asyncModel.ingestCooperatively(data);
+ assert.equal(JSON.stringify(a),JSON.stringify(b));
+ const snapshot=m=>JSON.stringify({...m.load(),updatedAt:null});
+ assert.equal(snapshot(sync),snapshot(asyncModel));
+ assert.equal((await asyncModel.ingestCooperatively(data)).added,0);
+});
+test('incremental KDJ features never read the following label or reuse another security',t=>{
+ const z=isolated(t).make(),series=[];
+ const bars=days.map((r,i)=>({...r,close:i%5===0?9.5:10.25}));
+ for(let i=30;i<bars.length;i++){
+  const prefix=bars.slice(0,i+1);
+  const reference=z.extract(prefix,i);
+  const incremental=z.extract(bars,i,{},series);
+  assert.equal(JSON.stringify(incremental),JSON.stringify(reference));
+  assert.equal(series.length,i+1);
+ }
+});

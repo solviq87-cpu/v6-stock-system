@@ -1,0 +1,36 @@
+{
+  "scope": "three Chromium contexts on one isolated loopback server",
+  "widths": [
+    1440,
+    390,
+    390
+  ],
+  "SYS25": {
+    "denied": [
+      "/api/auth/code",
+      "/api/lock/revoke",
+      "/api/lock/change"
+    ],
+    "revokedSessionCleared": true,
+    "otherSessions": [
+      "edit",
+      "view"
+    ]
+  },
+  "SYS26": {
+    "sameExit": true,
+    "simultaneousPending": 2,
+    "invalidDecisionsDenied": 3,
+    "independentGrants": 2
+  },
+  "SYS27": {
+    "invalidRolesDenied": 3,
+    "rejectedPrefixLengths": [
+      0,
+      1,
+      7
+    ],
+    "revoked": 1
+  },
+  "externalDeliveryConfigured": false
+}

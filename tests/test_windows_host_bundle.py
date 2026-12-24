@@ -95,6 +95,22 @@ class HostBundle(unittest.TestCase):
         return builder.build_bundle(self.repo, kwargs.pop('sha', self.sha), self.controls,
                                     kwargs.pop('output', self.output), **kwargs)
 
+    def test_non_runtime_roots_do_not_enter_bounded_tar(self):
+        from unittest.mock import patch
+        self.put('docs/review.js', 'evidence-only')
+        self.put('tests/review.js', 'test-only')
+        self.put('public/[receipt].js', 'runtime')
+        self.put('scripts/example.js', 'entry')
+        sha = self.commit()
+        with patch.object(builder, 'git', wraps=builder.git) as git:
+            self.build(sha=sha)
+        call, = [args for args, _ in git.call_args_list if 'archive' in args]
+        roots = call[call.index('--') + 1:]
+        self.assertTrue({'public', 'server.js', 'scripts', builder.CONTROL_DIR} <= set(roots))
+        self.assertTrue({'docs', 'tests', 'data', 'access.json'}.isdisjoint(roots))
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertTrue(any(n.endswith('public/[receipt].js') for n in archive.namelist()))
+
     def test_archive_uses_exact_git_bytes_and_excludes_private_state(self):
         self.put('server.js', 'UNCOMMITTED-CODE-MUST-NOT-SHIP')
         self.put('config/private-UNTRACKED.json', 'UNTRACKED-PRIVATE-FIXTURE-DO-NOT-SHIP')

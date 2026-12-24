@@ -68,6 +68,23 @@ test('an editor revoked through HTTP while the real observation worker awaits it
  assert.ok(Object.keys(before).some(file=>file.startsWith('observations/')));
  fs.unlinkSync(wire+'.reply');fs.unlinkSync(wire+'.started');
 
+ // Close the real HTTP connection while the supplier has yet to reply.
+ // No diagnostic or partial observation should be created after disconnect.
+ const controller=new AbortController();
+ const detached=fetch(endpoint,{method:'POST',headers:{authorization:'Bearer '+f.token,'Content-Type':'application/json'},
+  body:JSON.stringify(payload),signal:controller.signal});
+ try{
+  const deadline=Date.now()+8000;
+  while(!fs.existsSync(wire+'.started')&&Date.now()<deadline)await pause(10);
+  assert.ok(fs.existsSync(wire+'.started'));
+  controller.abort();
+  await assert.rejects(detached,{name:'AbortError'});
+  await pause(100);
+ }finally{fs.writeFileSync(wire+'.reply','1');}
+ await pause(500);
+ assert.deepEqual(archivedFiles(archive),before,'disconnected capture published after the response closed');
+ fs.unlinkSync(wire+'.reply');fs.unlinkSync(wire+'.started');
+
  const pending=observe(f.token);
  let denied;
  try{

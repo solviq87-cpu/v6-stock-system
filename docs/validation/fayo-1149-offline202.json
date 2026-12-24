@@ -1,0 +1,76 @@
+{
+  "live": false,
+  "physicalDevice": false,
+  "views": [
+    {
+      "width": 1440,
+      "offlineDisabled": true,
+      "recovery": 200,
+      "automaticPosts": 0,
+      "manualPosts": 1,
+      "returned": 50,
+      "reported": 66
+    },
+    {
+      "width": 390,
+      "offlineDisabled": true,
+      "recovery": 200,
+      "automaticPosts": 0,
+      "manualPosts": 1,
+      "returned": 50,
+      "reported": 66
+    }
+  ],
+  "sourceSha256": "6ed72fc84ef391a17f58fd777dd8ebabb5c6cb7e6a7f4999f98529195d186170",
+  "staleReplay": [
+    {
+      "width": 1440,
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "bodySha256": "3865be643f6f8f6db619ec00eaa78a39c192a53999801f6c9e09b8c29b7b9841",
+      "sameBatch": true,
+      "sameCodes": true,
+      "readout": "主动重算 · 全部市场 · 2026-12-22\n\n接口报告数量 66 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 225 只，样本内命中 66 只。 其中 210 只已剔除过期当日线，仅用此前已收盘日线。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+      "fieldComparisons": {
+        "boardFallback": true,
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "snapshotRetained": true,
+        "count": true,
+        "note": true,
+        "snapshotDay": true
+      }
+    },
+    {
+      "width": 1440,
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "auction": "竞价共振未判定 · 当日竞价证据不可用，没有带归属交易日的竞价快照"
+    },
+    {
+      "width": 390,
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "bodySha256": "701324f380082be0ae6ef587e8c0f89ec5310500afa4800f3f7a2e730dcdea46",
+      "sameBatch": true,
+      "sameCodes": true,
+      "readout": "主动重算 · 全部市场 · 2026-12-22\n\n接口报告数量 66 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 225 只，样本内命中 66 只。 其中 210 只已剔除过期当日线，仅用此前已收盘日线。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+      "fieldComparisons": {
+        "boardFallback": true,
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "snapshotRetained": true,
+        "count": true,
+        "note": true,
+        "snapshotDay": true
+      }
+    },
+    {
+      "width": 390,
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "auction": "竞价共振未判定 · 当日竞价证据不可用，没有带归属交易日的竞价快照"
+    }
+  ],
+  "coverageFailure": {
+    "job": 159493902061,
+    "commit": "6cee552b54499c3144e7694d72f0d2a5bd81d371",
+    "reason": "unverified-pr-commits: API rate limit exceeded for installation"
+  }
+}

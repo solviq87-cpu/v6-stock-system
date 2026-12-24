@@ -75,6 +75,9 @@ test('producer counts disclose current selected denominator beside signal versio
  const counts=reviewProducerPublications({root,day,now:at+2000}).producerCounts.yier;
  assert.equal(counts.uniqueSignalVersions,2);assert.equal(counts.selected,2);
  assert.equal(counts.currentSelected,1);assert.equal(counts.superseded,1);
+ assert.deepEqual(counts.windowCoverage,{total:10,verified:0,pendingClose:10,missingOriginal:0,unresolved:0});
+ const due=reviewProducerPublications({root,day,now:Date.parse('2026-11-23T15:30:00+08:00')});
+ assert.deepEqual(due.producerCounts.yier.windowCoverage,{total:10,verified:0,pendingClose:8,missingOriginal:2,unresolved:0});
 });
 
 test('base candidates use the original stock clock separately from historical selection',()=>{

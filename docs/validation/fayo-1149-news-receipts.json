@@ -1,0 +1,138 @@
+{
+  "routes": {
+    "/api/stock-news-risk": "已读取"
+  },
+  "fields": [],
+  "checks": [
+    {
+      "role": "view",
+      "cards": [
+        {
+          "id": "C06",
+          "reason": "已读取",
+          "facts": [
+            "600418 · 东方财富两栏快讯（未经独立认证） · 2026-12-20 20:08:11 北京时间",
+            "利空命中 4 条，暂停推荐",
+            "板块归属未知 · 未观察到公告原件",
+            "个股 · 发布 2026-12-19 10:15:59 · 本地可知 2026-12-20 20:08:07 · 凭证 b69b5a18a6aa",
+            "个股 · 发布 2026-12-19 09:53:04 · 本地可知 2026-12-20 20:08:07 · 凭证 ddbf779c5e21",
+            "个股 · 发布 2026-12-19 08:59:27 · 本地可知 2026-12-20 20:08:07 · 凭证 6d4e31d5cfd4",
+            "个股 · 发布 2026-12-19 10:59:12 · 本地可知 2026-12-20 20:08:07 · 凭证 a58e706e1db5",
+            "缺少有效证券代码或交易日期，无法复核。"
+          ]
+        },
+        {
+          "id": "C19",
+          "reason": "已读取",
+          "facts": [
+            "600418 · 东方财富两栏快讯（未经独立认证） · 2026-12-20 20:08:11 北京时间",
+            "利空命中 4 条，暂停推荐",
+            "板块归属未知 · 未观察到公告原件",
+            "个股 · 发布 2026-12-19 10:15:59 · 本地可知 2026-12-20 20:08:07 · 凭证 b69b5a18a6aa",
+            "个股 · 发布 2026-12-19 09:53:04 · 本地可知 2026-12-20 20:08:07 · 凭证 ddbf779c5e21",
+            "个股 · 发布 2026-12-19 08:59:27 · 本地可知 2026-12-20 20:08:07 · 凭证 6d4e31d5cfd4",
+            "个股 · 发布 2026-12-19 10:59:12 · 本地可知 2026-12-20 20:08:07 · 凭证 a58e706e1db5"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "edit",
+      "cards": [
+        {
+          "id": "C06",
+          "reason": "已读取",
+          "facts": [
+            "600418 · 东方财富两栏快讯（未经独立认证） · 2026-12-20 20:08:11 北京时间",
+            "利空命中 4 条，暂停推荐",
+            "板块归属未知 · 未观察到公告原件",
+            "个股 · 发布 2026-12-19 10:15:59 · 本地可知 2026-12-20 20:08:07 · 凭证 b69b5a18a6aa",
+            "个股 · 发布 2026-12-19 09:53:04 · 本地可知 2026-12-20 20:08:07 · 凭证 ddbf779c5e21",
+            "个股 · 发布 2026-12-19 08:59:27 · 本地可知 2026-12-20 20:08:07 · 凭证 6d4e31d5cfd4",
+            "个股 · 发布 2026-12-19 10:59:12 · 本地可知 2026-12-20 20:08:07 · 凭证 a58e706e1db5",
+            "缺少有效证券代码或交易日期，无法复核。"
+          ]
+        },
+        {
+          "id": "C19",
+          "reason": "已读取",
+          "facts": [
+            "600418 · 东方财富两栏快讯（未经独立认证） · 2026-12-20 20:08:11 北京时间",
+            "利空命中 4 条，暂停推荐",
+            "板块归属未知 · 未观察到公告原件",
+            "个股 · 发布 2026-12-19 10:15:59 · 本地可知 2026-12-20 20:08:07 · 凭证 b69b5a18a6aa",
+            "个股 · 发布 2026-12-19 09:53:04 · 本地可知 2026-12-20 20:08:07 · 凭证 ddbf779c5e21",
+            "个股 · 发布 2026-12-19 08:59:27 · 本地可知 2026-12-20 20:08:07 · 凭证 6d4e31d5cfd4",
+            "个股 · 发布 2026-12-19 10:59:12 · 本地可知 2026-12-20 20:08:07 · 凭证 a58e706e1db5"
+          ]
+        }
+      ]
+    }
+  ],
+  "code": "600418",
+  "coverage": {
+    "schemaVersion": 1,
+    "status": "available",
+    "source": "eastmoney-fast-news",
+    "checkedAt": 1797768491829,
+    "validUntil": 1797768791829,
+    "columnsComplete": true,
+    "decisionScope": "direct-security-and-explicit-sector",
+    "sourceCoverage": "two-configured-news-columns-only",
+    "verified": false
+  },
+  "matches": [
+    {
+      "eventId": "202612193959706798",
+      "eventHash": "b69b5a18a6aa2c305161796404c97d8049339e46e84fb60afc1e05327f3a7983",
+      "source": "eastmoney-fast-news",
+      "publishedAt": 1797646559000,
+      "receivedAt": 1797768487413,
+      "knownAt": 1797768487413,
+      "association": "direct-security",
+      "sectors": [],
+      "sectorBasis": []
+    },
+    {
+      "eventId": "202612193959703741",
+      "eventHash": "ddbf779c5e21912bdc8a6a65f0b705a78c4387a0ad34b92a6ade29fec894d331",
+      "source": "eastmoney-fast-news",
+      "publishedAt": 1797645184000,
+      "receivedAt": 1797768487413,
+      "knownAt": 1797768487413,
+      "association": "direct-security",
+      "sectors": [],
+      "sectorBasis": []
+    },
+    {
+      "eventId": "202612193959696216",
+      "eventHash": "6d4e31d5cfd4bd7c929f2bf118db7f843a3d01f41e5b08693acc2589fe66caf4",
+      "source": "eastmoney-fast-news",
+      "publishedAt": 1797641967000,
+      "receivedAt": 1797768487413,
+      "knownAt": 1797768487413,
+      "association": "direct-security",
+      "sectors": [],
+      "sectorBasis": []
+    },
+    {
+      "eventId": "202612193959712177",
+      "eventHash": "a58e706e1db528bfe594fe29c84d2df03aa529ee6a237a95b6cfb988929bd36d",
+      "source": "eastmoney-fast-news",
+      "publishedAt": 1797649152000,
+      "receivedAt": 1797768487413,
+      "knownAt": 1797768487413,
+      "association": "direct-security",
+      "sectors": [],
+      "sectorBasis": []
+    }
+  ],
+  "status": "blocked",
+  "canRecommend": false,
+  "denied": [
+    "anonymous",
+    "duplicate",
+    "POST",
+    "viewer-refresh"
+  ]
+}

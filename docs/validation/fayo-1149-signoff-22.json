@@ -1,0 +1,97 @@
+{
+  "batch": "1149-22",
+  "reviewedCommit": "c9f7ee27ba9f42dd3b206419ee704ce361b87450",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-recovery-fields.py": "73e59b47d4daee672ca6743645d74a3da247cb76a1b87969e252a9cecf76615a"
+  },
+  "reviewedAt": "2026-12-22T00:23:39+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签双宽授权门两项本地操作及五个私密字段。外发禁用。未签真实投递、归属、真机、原身份换绑或整卡。",
+  "impactReview": "复用 recovery-ui、masked-read、phone220 原件。核对 66fe3e2e 以来的登录门、私密挑战、脱敏读回及服务端验证码处理，相关逻辑未变。当前版本补测 20 次浏览器拒绝分支，拦截不作为后端成功证据。",
+  "evidenceSHA256": {
+    "fayo-1149-masked-read.json": "390f4e92a5e627d0763a1675d7e11edeee428e27d8a6061bb08659cd6b084383",
+    "fayo-1149-phone220.json": "c85d5161ed79cf8a0dfbde396e7dbffcfe24f52da802283ca7310b2539fe21a7",
+    "fayo-1149-recovery-fields.json": "b1d01c0ab521fed84375b28018b53f66254308d2beb43652c25779bebe49742b",
+    "fayo-1149-recovery-ui.json": "a392944cf0e9d7779615f3b4e07f313c7dae9cacfa3174ed01ca3433daaa624b"
+  },
+  "items": [
+    {
+      "id": "FD052",
+      "subject": "C13、C33 GET /api/lock/status boundPhone",
+      "group": "C13、C33",
+      "decision": "正式验收",
+      "finding": "原卡片进入安全页，两宽核对 status.boundPhone 与 phone.masked 一致。空绑定为 null，编辑仅读脱敏值，查看端无私密标识。",
+      "evidence": [
+        "fayo-1149-masked-read.json",
+        "fayo-1149-phone220.json"
+      ]
+    },
+    {
+      "id": "FD078",
+      "subject": "C16 GET /api/lock/phone masked",
+      "group": "C16",
+      "decision": "正式验收",
+      "finding": "未绑定和已绑定由原始 GET 及页面逐值核实。首页和移动入口临时换绑后重新读取并刷新，脱敏标识一致。",
+      "evidence": [
+        "fayo-1149-masked-read.json",
+        "fayo-1149-phone220.json"
+      ]
+    },
+    {
+      "id": "FD066",
+      "subject": "C14、C16 POST /api/lock/forgot ticket",
+      "group": "C14、C16",
+      "decision": "正式验收",
+      "finding": "原后台签发的私密票据与校验请求逐值对应，不在页面和存储留值。缺失、数字零和畸形票据均禁止核验。",
+      "evidence": [
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-recovery-fields.json"
+      ]
+    },
+    {
+      "id": "FD071",
+      "subject": "C14、C16 POST /api/lock/verify-code otpToken",
+      "group": "C14、C16",
+      "decision": "正式验收",
+      "finding": "核验成功仅供本次用途消费。换绑请求逐值匹配，重置用途与重置凭证一致。错码不签发，缺失、零及格式错误均拒绝。",
+      "evidence": [
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-recovery-fields.json"
+      ]
+    },
+    {
+      "id": "FD072",
+      "subject": "C14、C16 POST /api/lock/verify-code resetToken",
+      "group": "C14、C16",
+      "decision": "正式验收",
+      "finding": "重置请求逐值消费原凭证，换绑不授予重置。两宽拒绝缺失、零、畸形和别名不一致，拒绝复用。",
+      "evidence": [
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-recovery-fields.json"
+      ]
+    },
+    {
+      "id": "FN074",
+      "subject": "verifyCode · 核对找回验证码 POST /api/lock/verify-code",
+      "group": "登录门",
+      "decision": "正式验收",
+      "finding": "原登录门双宽提交错码后清空输入，正确验证码绑定本次票据，核验后可继续重置，异常回执不能提交重置。",
+      "evidence": [
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-recovery-fields.json"
+      ]
+    },
+    {
+      "id": "FN075",
+      "subject": "resetPassword · 重置密码 POST /api/lock/reset-pwd",
+      "group": "登录门",
+      "decision": "正式验收",
+      "finding": "隔离账户双宽从登录门重设口令，原接口成功后进入安全设置并核对脱敏标识，重放被拒，无敏感票据持久化。",
+      "evidence": [
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-recovery-fields.json"
+      ]
+    }
+  ]
+}

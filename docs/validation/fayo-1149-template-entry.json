@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "width": 1440,
+      "role": "view",
+      "hidden": [
+        "C24",
+        "C40"
+      ]
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "cards": [
+        "C24",
+        "C40"
+      ],
+      "template": "2b19e0263e417605657da87cddd0e70c88fe40697fa5a46f6cee7973921c4c51",
+      "raw": "精选评分前3且涨幅小于5%",
+      "save": 1,
+      "read": 1,
+      "delete": 2,
+      "activeAfter": 0
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "hidden": [
+        "C40",
+        "C24"
+      ]
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "cards": [
+        "C40",
+        "C24"
+      ],
+      "template": "c094dc89cf0abfea2876c264d67d5695af9449446a20e7ac171654edb74c97ff",
+      "raw": "精选评分前5且涨幅小于5%",
+      "save": 1,
+      "read": 1,
+      "delete": 2,
+      "activeAfter": 0
+    }
+  ],
+  "physicalDevice": false
+}

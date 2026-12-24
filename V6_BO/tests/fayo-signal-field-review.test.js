@@ -10,3 +10,18 @@ test('inconsistent or unrecognized count contracts stay unknown',async()=>{const
 test('only first T+1 result can classify a frozen row, zero remains observed',async()=>{const {firstReviewWindowState:f}=await api;assert.deepEqual(rows.map(f),['observed','pending','unknown']);assert.equal(f({windows:[{days:3,status:'observed',changePct:5}]}),'unknown');assert.equal(f({}),'unknown');});
 test('role and status and text filters combine without rewriting original order',async()=>{const {filterFrozenReviewRows:f}=await api;const before=JSON.stringify(rows);assert.deepEqual(f(rows,{query:'量化',role:'selected',state:'observed'}),[rows[0]]);assert.deepEqual(f(rows,{state:'pending'}),[rows[1]]);assert.deepEqual(f(rows,{state:'unknown'}),[rows[2]]);assert.deepEqual(f(rows),rows);assert.equal(JSON.stringify(rows),before);});
 test('invalid filters fail closed, missing rows do not invent matches',async()=>{const {filterFrozenReviewRows:f}=await api;assert.deepEqual(f(rows,{role:'constructor'}),[]);assert.deepEqual(f(rows,{state:'delivered'}),[]);assert.deepEqual(f(null),[]);});
+test('T+1 is keyed by days and never substituted by another horizon or a duplicate',async()=>{
+ const {firstReviewWindowState:state,frozenReviewCounts:read}=await api;
+ const t1={days:1,status:'observed',changePct:0,target:'2026-12-22'};
+ const t3={days:3,status:'observed',changePct:5,target:'2026-12-24'};
+ const row={role:'selected',windows:[t3,t1],reviewPaths:[{...t1,status:'conflict'},t3]};
+ const receipt={status:'selected',counts:{...zero,selected:1,observed:1,flat:1},rows:[row]};
+ assert.equal(state(row),'unknown');
+ assert.equal(read(receipt).unknown,1);
+ row.reviewPaths=[t1,t3];
+ assert.equal(state(row),'observed');
+ assert.equal(read(receipt).flat,1);
+ row.windows.push(t1);
+ assert.equal(state(row),'unknown');
+ assert.equal(read(receipt),null);
+});

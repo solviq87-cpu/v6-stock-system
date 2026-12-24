@@ -288,7 +288,7 @@ function shapeReason(row) {
   return null;
 }
 const gap = (a, b, scale) => Math.abs(a - b) / Math.max(Math.abs(a), Math.abs(b), 1e-9) * scale;
-function compatible(a, b, config) {
+function compatible(a, b, config, purpose) {
   const c = config.consistency;
   const historicalA = capturedHistoricalBar(a), historicalB = capturedHistoricalBar(b);
   // Historical daily providers describe the same bar period. Their actual
@@ -298,8 +298,15 @@ function compatible(a, b, config) {
   const comparisonTimeB = historicalB ? b.periodEndAt : instant(b.observedAt);
   if (a.currency !== b.currency || a.volumeUnit !== b.volumeUnit || a.amountUnit !== b.amountUnit ||
       a.suspended !== b.suspended || Math.abs(comparisonTimeA - comparisonTimeB) > c.maxTimestampGapMs) return false;
+  const volumeOf = (row,at) => ({source:row.source, value:row.volume, unit:row.volumeUnit,
+    period:row.original.frequency??row.original.period??(purpose==='liveExecution'?'tick':'1d'),
+    scope:row.original.volumeScope??'session-total',at,suspended:row.suspended,
+    sensitive:purpose==='liveExecution'||row.original.volumeSensitive===true});
+  const volumeOk=a.market==='CN'&&/^\d{6}$/.test(a.code)
+    ? require('./volume-consistency').dailyVolume(a.code,a.day,volumeOf(a,comparisonTimeA),volumeOf(b,comparisonTimeB)).accepted
+    : gap(a.volume,b.volume,100)<=c.volumeTolerancePct;
   return ['open', 'high', 'low', 'close'].every(k => gap(a[k], b[k], 10000) <= c.priceToleranceBps) &&
-    gap(a.volume, b.volume, 100) <= c.volumeTolerancePct && gap(a.amount, b.amount, 100) <= c.amountTolerancePct;
+    volumeOk && gap(a.amount, b.amount, 100) <= c.amountTolerancePct;
 }
 function reference(row) {
   const {original, upstreamGroup, ...out} = row;
@@ -354,7 +361,7 @@ function auditCenterInputs(records = [], {purpose = 'backtest', now = Date.now()
       const quorum = rows.length <= 3 ? 2 : Math.floor(rows.length / 2) + 1, coherent = [];
       for (let mask = 1; mask < 1 << rows.length; mask++) {
         const set = rows.filter((_, i) => mask & 1 << i);
-        if (set.length < quorum || !set.every((row, i) => set.slice(i + 1).every(other => compatible(row, other, config)))) continue;
+        if (set.length < quorum || !set.every((row, i) => set.slice(i + 1).every(other => compatible(row, other, config, purpose)))) continue;
         coherent.push(set);
       }
       const largest = coherent.length ? Math.max(...coherent.map(set => set.length)) : 0;

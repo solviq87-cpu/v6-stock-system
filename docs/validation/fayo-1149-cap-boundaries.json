@@ -1,0 +1,143 @@
+{
+  "history": {
+    "date": "2026-12-21",
+    "at": 1797840575701,
+    "hash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+    "stocks": 5574,
+    "eligibleBeforeCap": 574,
+    "excluded": 75,
+    "boundary": [
+      {
+        "code": "300096",
+        "floatCap": 3999000000,
+        "pct": 1.75,
+        "turnover": 4.26,
+        "amount": 171930000,
+        "quoteAt": 1797840540000,
+        "receivedAt": 1797840567476
+      }
+    ],
+    "coverage": {
+      "belowCap": 75,
+      "sectorGaps": {
+        "membership": 499,
+        "heat": 0,
+        "market": 0
+      },
+      "unjudged": 499,
+      "reasons": {
+        "quote": 0,
+        "sector": 499,
+        "history": 0,
+        "funds": 0,
+        "deferred": 0,
+        "error": 0
+      },
+      "deep": 0,
+      "judged": 0,
+      "matched": 0
+    },
+    "note": "当前无法确认命中数量。已预筛 0 只，取得可判定主力资金 0 只。 有 499 只未判定（行情 0、板块 499、历史证据 0、主力资金 0、待深判 0、异常 0），不可据此判定全部未命中。 流通市值低于40亿 75 只，未纳入本次选股。",
+    "count": null,
+    "scope": "isolated historical prescreen only, no sector feed or live signals"
+  },
+  "washControl": {
+    "synthetic": true,
+    "liveCertified": false,
+    "views": [
+      {
+        "width": 1440,
+        "role": "edit",
+        "postAndPublishedGet": true,
+        "label": "缺归属 3、缺热度 1",
+        "count": null,
+        "belowCap": 1,
+        "missingCap": 1,
+        "atFloorAccepted": true
+      },
+      {
+        "width": 390,
+        "role": "edit",
+        "postAndPublishedGet": true,
+        "label": "缺归属 3、缺热度 1",
+        "count": null,
+        "belowCap": 1,
+        "missingCap": 1,
+        "atFloorAccepted": true
+      }
+    ],
+    "changedMembership": "not-ready"
+  },
+  "momentumControl": {
+    "synthetic": true,
+    "liveCertified": false,
+    "views": [
+      {
+        "width": 1440,
+        "role": "edit",
+        "rows": [
+          [
+            "600001",
+            0.345,
+            "f7a1d14e550da01490742542a9f59fcc6f7da245da66bd1ab2e61d21d61f9a79"
+          ],
+          [
+            "600000",
+            0,
+            "9c50a75dffca0ce6be9afeea756888af7f8fe192b404d6141d2f7834afa054cf"
+          ]
+        ],
+        "countText": "接口报告数量 2 只 · 返回 2 行",
+        "post": true,
+        "missingSpeed": 2,
+        "belowCap": 1,
+        "missingCap": 1,
+        "missingCapShown": true
+      },
+      {
+        "width": 390,
+        "role": "view",
+        "rows": [
+          [
+            "600001",
+            0.345,
+            "f7a1d14e550da01490742542a9f59fcc6f7da245da66bd1ab2e61d21d61f9a79"
+          ],
+          [
+            "600000",
+            0,
+            "9c50a75dffca0ce6be9afeea756888af7f8fe192b404d6141d2f7834afa054cf"
+          ]
+        ],
+        "countText": "接口报告数量 2 只 · 返回 2 行",
+        "post": false,
+        "missingSpeed": 2,
+        "belowCap": 1,
+        "missingCap": 1,
+        "missingCapShown": true
+      },
+      {
+        "width": 390,
+        "role": "edit",
+        "rows": [
+          [
+            "600001",
+            0.345,
+            "f7a1d14e550da01490742542a9f59fcc6f7da245da66bd1ab2e61d21d61f9a79"
+          ],
+          [
+            "600000",
+            0,
+            "9c50a75dffca0ce6be9afeea756888af7f8fe192b404d6141d2f7834afa054cf"
+          ]
+        ],
+        "countText": "接口报告数量 2 只 · 返回 2 行",
+        "post": true,
+        "missingSpeed": 2,
+        "belowCap": 1,
+        "missingCap": 1,
+        "missingCapShown": true
+      }
+    ]
+  }
+}

@@ -48,6 +48,7 @@
     "test:paper-ledger-reconciliation": "node --test tests/paper-ledger-reconciliation.test.js tests/paper-order-state-machine.test.js tests/paper-order-store.test.js tests/paper-account-ledger.test.js tests/paper-recovery.test.js",
     "paper:transaction:recover": "node scripts/paper-transaction-recover.js",
     "test:paper-transaction": "node --test tests/paper-transaction-coordinator.test.js tests/paper-account-ledger.test.js tests/paper-ledger-reconciliation.test.js tests/paper-order-store.test.js tests/paper-order-state-machine.test.js",
+    "backup:schedule": "node scripts/secure-backup.js schedule",
     "backup:encrypt": "node scripts/secure-backup.js encrypt",
     "backup:verify": "node scripts/secure-backup.js verify",
     "backup:decrypt": "node scripts/secure-backup.js decrypt",

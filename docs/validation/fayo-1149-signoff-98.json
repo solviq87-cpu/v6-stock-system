@@ -1,0 +1,57 @@
+{
+  "batch": "1149-98",
+  "reviewedCommit": "d2048ef436da0aeb56300271828e62ddbb9d0c7d",
+  "reviewedAt": "2026-12-22T18:11:49+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "四卡共用收盘指数及候选行。",
+  "impactReview": "仅在实时仪表盘为空且收盘证据同批时增加独立复核行，原值、实时权限与报价时效不变。真实单股档案范围另验评分零行与命中一只并存。",
+  "testedSHA256": {
+    "V6_BO/public/nova/tianshu.html": "52809922c19a89c2b9bbd810fceab990e8ddb3630b2cc1824cbd34e8bd983f3d",
+    "V6_BO/public/nova/market-read-scope.mjs": "6fc3a7136dbb0d5a63e99dcdd3364d22fbc15f944f9b7d2aea8d365375808fc0",
+    "V6_BO/public/nova/reference-index-read.mjs": "73d796757eff94fc9c1722769939389f89807c5f35f93c79a1c091f955dd77cc",
+    "V6_BO/src/server/close-scan-runtime.js": "7a91787ce4a8c3503c16bb24139b6cd4054714ec73bf3296c353ddd09c7607ac",
+    "V6_BO/scripts/verify-1149-close-fields.py": "3fb15610dc7df90acec486d23709aac3af6c4d0802e039c9871681d7df6bbaed"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-indices.json": "604f71b88a27105259aa240297063a746b4d8e76c4e0d26e5a3b0a03a79a187b",
+    "fayo-1149-dashboard-close.json": "f7dee9791e05074500a9ab1ed1767104b8d099f435fba3781542c7ea2692c06f",
+    "fayo-1149-dashboard-empty.json": "0906497ba4e0844a7f534c0ba8b3b27f403e5391264d73310e170954d4e02642",
+    "fayo-1149-state-observations.json": "99d3b713fd44de5d67258a657c31cb308faa6013fad5271239131eb7fa811100",
+    "fayo-1149-batch-order.json": "d11ce453368e93ae27244a42f8d055904b886b47909218ddf9cd25b73b1a4bc3",
+    "fayo-1149-close-increment.json": "573407c446c670c58da60849d3e67bfd185c4a3e8b28721d69ea98c1f13476e1"
+  },
+  "items": [
+    {
+      "id": "FD138",
+      "subject": "C01、C02、C17、C38 GET /api/state dashboard.indices[]",
+      "group": "四卡状态",
+      "decision": "正式验收",
+      "finding": "原指数接口与同批收盘回执逐一核对上证、深证、创业板、科创50点位、原始时间、来源，四卡双身份可见。缺档显示未提供，不齐不拼接。",
+      "evidence": [
+        "fayo-1149-indices.json",
+        "fayo-1149-dashboard-close.json",
+        "fayo-1149-dashboard-empty.json",
+        "fayo-1149-state-observations.json",
+        "fayo-1149-batch-order.json"
+      ],
+      "exception": "仅收盘。指数零点非法，缺失不补零。原始报价已过实时期限。"
+    },
+    {
+      "id": "FD140",
+      "subject": "C01、C02、C17、C38 GET /api/state dashboard.rows[]",
+      "group": "四卡状态",
+      "decision": "正式验收",
+      "finding": "四卡同一批次对照评分页前50个代码及顺序。仅用600036原件的隔离批次实评1、命中1、评分0，四卡显示本批评分0条，实时缺档仍为未提供。",
+      "evidence": [
+        "fayo-1149-close-increment.json",
+        "fayo-1149-dashboard-close.json",
+        "fayo-1149-dashboard-empty.json",
+        "fayo-1149-state-observations.json",
+        "fayo-1149-batch-order.json"
+      ],
+      "exception": "不外推全市场无命中，未验手机硬件。"
+    }
+  ]
+}

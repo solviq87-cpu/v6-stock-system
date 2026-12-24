@@ -1,0 +1,1374 @@
+{
+  "commonBase": "e9815c2d85f4ea8dd964feb727359515181d9d35",
+  "pr1148": "561e41218c28b1032d0705973b34793f8095f057",
+  "pr1149Base": "0df558b229f5f4bb2cf679c2aec4b62554979374",
+  "scope": "Paths changed on #1148 since the shared ancestor. Candidate includes the current integration changes before commit. File equality only.",
+  "counts": {
+    "1148-only": 128,
+    "diverged": 12,
+    "identical": 1
+  },
+  "paths": [
+    {
+      "path": ".gitignore",
+      "base": "1d1514302aa71bf11fc0cc7221d9d20bbb99fd5f",
+      "pr1148": "293407319ff81156b0ca8ec8fc2ebf6ff07359e3",
+      "candidate": "1d1514302aa71bf11fc0cc7221d9d20bbb99fd5f",
+      "status": "1148-only",
+      "module": "集成与发布",
+      "reviewBlob": "293407319ff81156b0ca8ec8fc2ebf6ff07359e3",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "DEPLOYMENT.md",
+      "base": "f0d7c05ede766b2acb6c602c36aa1a3f94124df5",
+      "pr1148": "c554553514007f7e60e196e12fd2d6b15d3b88f7",
+      "candidate": "d551d72fa6be46c4b47f4626ab4f318c816ca9f8",
+      "status": "diverged",
+      "module": "集成与发布",
+      "reviewStatus": "按实际差量重写交接"
+    },
+    {
+      "path": "HANDOFF.md",
+      "base": "ca34a08b13170be6dcaca94cafdfa83f07eb22c3",
+      "pr1148": "a5c2d259c68b669f4127ff960f8912e8b1db5acd",
+      "candidate": "2afb6863d3dbed19549b5c8082e80d318fcf8eb0",
+      "status": "diverged",
+      "module": "集成与发布",
+      "reviewStatus": "按实际差量重写交接"
+    },
+    {
+      "path": "V6_BO/_test_holiday_news.js",
+      "base": "2586006c7244e64344bdd1b296a8b51b86c779b3",
+      "pr1148": "66c781e86e06b6de66d4de81e6f895c7d375e456",
+      "candidate": "2586006c7244e64344bdd1b296a8b51b86c779b3",
+      "status": "1148-only",
+      "module": "新闻",
+      "reviewBlob": "66c781e86e06b6de66d4de81e6f895c7d375e456",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/_test_kline_view.js",
+      "base": "5b04be0602bc33cf1fe04faf5100320306434a34",
+      "pr1148": "74777e761726799ecbcf7cd7d04256dd540d6edd",
+      "candidate": "5b04be0602bc33cf1fe04faf5100320306434a34",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "74777e761726799ecbcf7cd7d04256dd540d6edd",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/_test_pending_promise.js",
+      "base": "f0f900c2c212625b6076f653cc97e519b5b3bb64",
+      "pr1148": "f28d7a3b9284abf47e3d9ebbd19c04b26d56ac2f",
+      "candidate": "f0f900c2c212625b6076f653cc97e519b5b3bb64",
+      "status": "1148-only",
+      "module": "集成与发布",
+      "reviewBlob": "f28d7a3b9284abf47e3d9ebbd19c04b26d56ac2f",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/_test_search_analyze_wash.js",
+      "base": "bb2c986d3a66c42830f0f4807762f4f2ceb34fe6",
+      "pr1148": "698c96fccb14a804e7729e0f996a87459b5c4542",
+      "candidate": "bb2c986d3a66c42830f0f4807762f4f2ceb34fe6",
+      "status": "1148-only",
+      "module": "集成与发布",
+      "reviewBlob": "698c96fccb14a804e7729e0f996a87459b5c4542",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/analysis.js",
+      "base": "a501300e7030a63606d8719edeab737e4273565b",
+      "pr1148": "57c58af9afddb70c24b37604ce1b871dded7533c",
+      "candidate": "a501300e7030a63606d8719edeab737e4273565b",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "57c58af9afddb70c24b37604ce1b871dded7533c",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/em.js",
+      "base": "3a2d182247bafe517aecc7280ff3eceaa6db8ca2",
+      "pr1148": "fcc24cb8b294fb82d3adcd5b8a849e63e59b4a27",
+      "candidate": "379f5b4b60dbc2a67666283e97fdf2c5eabd735e",
+      "status": "diverged",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "51eb6e25362bccfc2ff584edb36f88764f648f04",
+      "reviewNote": "保留本地历史取数出口，复用行情合法性、冷却与请求隔离。",
+      "reviewStatus": "适配双方实现"
+    },
+    {
+      "path": "V6_BO/package.json",
+      "base": "0d2b338586745fd3bb30975500db464315d363e3",
+      "pr1148": "c4fe4a7707566414510621bfe9fc92a6cc8a0d3b",
+      "candidate": "0d2b338586745fd3bb30975500db464315d363e3",
+      "status": "1148-only",
+      "module": "备份核验",
+      "reviewBlob": "c4fe4a7707566414510621bfe9fc92a6cc8a0d3b",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/public/nova/account-readout.mjs",
+      "base": "51b6369e0eb51b45dcbc50fa78bba9de54e34850",
+      "pr1148": "d114afaf9f1ca3db0bc52512212fbe0925aaadcc",
+      "candidate": "51b6369e0eb51b45dcbc50fa78bba9de54e34850",
+      "status": "1148-only",
+      "module": "账户和模拟执行",
+      "reviewBlob": "d114afaf9f1ca3db0bc52512212fbe0925aaadcc",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/public/nova/command-selection.mjs",
+      "base": "f3c0e756e736f0da8a11f4b7064804a08c4ed235",
+      "pr1148": "cce11c16981c00ae701bd157538da3d4d148911a",
+      "candidate": "f3c0e756e736f0da8a11f4b7064804a08c4ed235",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "cce11c16981c00ae701bd157538da3d4d148911a",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/public/nova/operations.js",
+      "base": "c4d2bbee562c429fff198eeb8b7c580d4a6f536c",
+      "pr1148": "58c15030f1079911c92b5f4cefc0f4bc9b8e8ad9",
+      "candidate": "7dc8911fd8ff6949ee80cbf626a0659fff11c781",
+      "status": "diverged",
+      "module": "账户和模拟执行",
+      "reviewBlob": "38bb118fab4f244a86673316af3ae4a43992e20b",
+      "reviewNote": "保留权限及申报回读，合入资金、执行日选择与版本校验。",
+      "reviewStatus": "适配双方实现"
+    },
+    {
+      "path": "V6_BO/public/nova/research.js",
+      "base": "1e82c4756cd5bab106cbb27662a51d657931d114",
+      "pr1148": "f21d32cafae128d963e74d4fbfdc5e03a69ca7bc",
+      "candidate": "5c11e6cf7feb1601a3075d27de3ae04725182b33",
+      "status": "diverged",
+      "module": "策略、研究和回测",
+      "reviewBlob": "d7005fcd2b63aaf66822de32053f3cb69616f34b",
+      "reviewNote": "保留工作台初始化及按钮权限，复用只读收盘、导入、深北换手核验。",
+      "reviewStatus": "适配双方实现"
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "base": "081ab94b2fe8184f8d58b4c9bca2e8269b2d94cc",
+      "pr1148": "a7fe48b172cc49dae545250b1b271bbc602b3bc1",
+      "candidate": "ea971e11edd4bef820fc35fa4442199545943dbd",
+      "status": "diverged",
+      "module": "集成与发布",
+      "reviewBlob": "b9e10e3b62eeb4bc85d6d8ba077717512eb94a59",
+      "reviewNote": "依本候选版静态资源重算缓存版本。",
+      "reviewStatus": "适配双方实现"
+    },
+    {
+      "path": "V6_BO/scripts/exchange-roster.py",
+      "base": "38d2bb20b40b919a3bb466eeeb88cccf8718fde9",
+      "pr1148": "b0957f9549b0e135fdbec70efa8050c025654276",
+      "candidate": "38d2bb20b40b919a3bb466eeeb88cccf8718fde9",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "b0957f9549b0e135fdbec70efa8050c025654276",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/scripts/secure-backup.js",
+      "base": "ae0986282a0c6174f2276ca47b43adea11cef388",
+      "pr1148": "fad81dc9ff51d8c0bcc185a007600d7984cde245",
+      "candidate": "ae0986282a0c6174f2276ca47b43adea11cef388",
+      "status": "1148-only",
+      "module": "备份核验",
+      "reviewBlob": "fad81dc9ff51d8c0bcc185a007600d7984cde245",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/server.js",
+      "base": "b593c119e77b5f9bb3bb41601e66461076f9e2de",
+      "pr1148": "d8ac21240f9bb28794798f942eb8a49dc0de12a7",
+      "candidate": "82930d99921434645f40b4991cd36e6e81bb3f23",
+      "status": "diverged",
+      "module": "集成与发布",
+      "reviewBlob": "833095abbe0f8606d016fe43312379903b49d936",
+      "reviewNote": "保留收盘批次、日线分页、双账回读和角色投影。逐段接入身份、行情、模拟盘及研究增强。",
+      "reviewStatus": "适配双方实现"
+    },
+    {
+      "path": "V6_BO/src/core/closing-card-snapshot.js",
+      "base": "7ac703c87e84cf17473fe88a1a7ae9d7ef60bf3a",
+      "pr1148": "cc2620f8a52c302c3538dd4435e2f9e046ce3f0d",
+      "candidate": "7ac703c87e84cf17473fe88a1a7ae9d7ef60bf3a",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "cc2620f8a52c302c3538dd4435e2f9e046ce3f0d",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/command-selection-view.js",
+      "base": "d7baf985eacc7a34b035f6c2382c7a68ba089c7d",
+      "pr1148": "086acea78760b10c0eea792dc407a9ec7dcc8459",
+      "candidate": "d7baf985eacc7a34b035f6c2382c7a68ba089c7d",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "086acea78760b10c0eea792dc407a9ec7dcc8459",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/data-source-readiness-audit.js",
+      "base": "a9550765d9bc2f9b57d4c98cc06b6e697e9cd651",
+      "pr1148": "074d4a97cc9b39e53077f3375dd769b00f74106e",
+      "candidate": "a9550765d9bc2f9b57d4c98cc06b6e697e9cd651",
+      "status": "1148-only",
+      "module": "集成与发布",
+      "reviewBlob": "074d4a97cc9b39e53077f3375dd769b00f74106e",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/intraday-discoveries.js",
+      "base": "eaedd076ab9cfce8f148923f15ae34ad3548c284",
+      "pr1148": "3e51137422779260e3e3a7d472845bebfb2d9790",
+      "candidate": "eaedd076ab9cfce8f148923f15ae34ad3548c284",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "3e51137422779260e3e3a7d472845bebfb2d9790",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/kline-read-pagination.js",
+      "base": "b84d9ab5fd0e2b0192310181cd331d1e46fd810d",
+      "pr1148": "32a14dcc39c90f7d6c395eda19847c4d4cb6187f",
+      "candidate": "32a14dcc39c90f7d6c395eda19847c4d4cb6187f",
+      "status": "identical",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "32a14dcc39c90f7d6c395eda19847c4d4cb6187f",
+      "reviewStatus": "已等价"
+    },
+    {
+      "path": "V6_BO/src/core/market-response-snapshot.js",
+      "base": "17c121131da6bfc51209d815e85d5c4c5c688ecb",
+      "pr1148": "83f18e9e19cc23749f81dfeb42b66a6cf7674ede",
+      "candidate": "17c121131da6bfc51209d815e85d5c4c5c688ecb",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "83f18e9e19cc23749f81dfeb42b66a6cf7674ede",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/monitor-capacity.js",
+      "base": "c3112a13084a35c5b096a267933b5192c21c06bb",
+      "pr1148": "369f097bd655de612e6f9e6c40ac20e008195dd3",
+      "candidate": "c3112a13084a35c5b096a267933b5192c21c06bb",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "369f097bd655de612e6f9e6c40ac20e008195dd3",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/news-china-clock.js",
+      "base": "2d43c275aa9a91ad50f98b30b670aacb2476a03b",
+      "pr1148": "b22c35e9e93c747dfc9c13214bbd22fb35b6e1a5",
+      "candidate": "2d43c275aa9a91ad50f98b30b670aacb2476a03b",
+      "status": "1148-only",
+      "module": "新闻",
+      "reviewBlob": "b22c35e9e93c747dfc9c13214bbd22fb35b6e1a5",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/news-evidence-journal.js",
+      "base": "64e52b288c1327129a1c9fed284d30fda3044cd5",
+      "pr1148": "0cbf5be39557fb6346e845548b9c6ae1ebc4481d",
+      "candidate": "64e52b288c1327129a1c9fed284d30fda3044cd5",
+      "status": "1148-only",
+      "module": "新闻",
+      "reviewBlob": "0cbf5be39557fb6346e845548b9c6ae1ebc4481d",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/paper-unified-view.js",
+      "base": "3147592db35e81cddac8570c52482ddb477b1747",
+      "pr1148": "9317cd62ab7347b009772eae00d0da52d128dd82",
+      "candidate": "3147592db35e81cddac8570c52482ddb477b1747",
+      "status": "1148-only",
+      "module": "账户和模拟执行",
+      "reviewBlob": "9317cd62ab7347b009772eae00d0da52d128dd82",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/quote-cross-check.js",
+      "base": "ae41c2fe1c981651f8f53802cf17853401daa499",
+      "pr1148": "9dd0f12191b1537d602219cb21153f84342c40e0",
+      "candidate": "ae41c2fe1c981651f8f53802cf17853401daa499",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "9dd0f12191b1537d602219cb21153f84342c40e0",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/quote-observation-view.js",
+      "base": "1933368cc4681534205339cbd466a0cbf7aa2aad",
+      "pr1148": "6dc898ec45c5f4aa0d31a24d961312ca10a8a8bf",
+      "candidate": "1933368cc4681534205339cbd466a0cbf7aa2aad",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "6dc898ec45c5f4aa0d31a24d961312ca10a8a8bf",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/stock-measurements.js",
+      "base": "6ef54a3aa156a8e0f50f669b6d526f2e288850ea",
+      "pr1148": "69a2321c13b7c5205ab5ab16551b779d7e7abad9",
+      "candidate": "6ef54a3aa156a8e0f50f669b6d526f2e288850ea",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "69a2321c13b7c5205ab5ab16551b779d7e7abad9",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-research.js",
+      "base": "e6d61fa42c1e225018df88169c404139e28f0ddf",
+      "pr1148": "0683546d00501ea83afbfe68caf70f3736c464d8",
+      "candidate": "d7d50f9b67a0e6cb5a57e2a53f30bbfaf071e9c3",
+      "status": "diverged",
+      "module": "策略、研究和回测",
+      "reviewBlob": "af3b8a986c58859f672d3a3e6add5d8fb5478861",
+      "reviewNote": "沿用观察时点和现金流逻辑，复用输入校验。",
+      "reviewStatus": "适配双方实现"
+    },
+    {
+      "path": "V6_BO/src/research/drawer-minutes.js",
+      "base": "044c8d5e0a576f003d75f90ff2e6722b9f355351",
+      "pr1148": "50045f65f6e0cd6d3af8f8491996f1104797af09",
+      "candidate": "044c8d5e0a576f003d75f90ff2e6722b9f355351",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "50045f65f6e0cd6d3af8f8491996f1104797af09",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/server/exchange-roster.js",
+      "base": "b7234a77a73d01e1a4133da76f738e7e73656388",
+      "pr1148": "76458434334abe4739329ff9b3f3567ba0de1221",
+      "candidate": "b7234a77a73d01e1a4133da76f738e7e73656388",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "76458434334abe4739329ff9b3f3567ba0de1221",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/server/market-snapshot-runtime.js",
+      "base": "73a7af125d39a52195199c6325443d8aae77cd8f",
+      "pr1148": "e820982bbe0ae5d05a48b58466958d5e587dd23d",
+      "candidate": "73a7af125d39a52195199c6325443d8aae77cd8f",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "e820982bbe0ae5d05a48b58466958d5e587dd23d",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/server/research-interaction-http.js",
+      "base": "fcad5e20dd4c16bc66e9cfacba7887e019e17694",
+      "pr1148": "e35ec9025e9e08ad5c1410f474477735bebaeaa5",
+      "candidate": "fcad5e20dd4c16bc66e9cfacba7887e019e17694",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "e35ec9025e9e08ad5c1410f474477735bebaeaa5",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "base": "19912237cd8ba4fd8af4b041e0c099d75317559b",
+      "pr1148": "aee0ce553da68b8c8c20c26818275a1dfe2e7913",
+      "candidate": "79d198f37f5463107e7ab734fdd02082d1f80090",
+      "status": "diverged",
+      "module": "策略、研究和回测",
+      "reviewBlob": "3f4eb84bd36fd44288d3dc4de15477b191d7ce1b",
+      "reviewNote": "保留原调度，接入研究错误边界和空档案回执。",
+      "reviewStatus": "适配双方实现"
+    },
+    {
+      "path": "V6_BO/src/server/score-backtest-receipt.js",
+      "base": null,
+      "pr1148": "dc32a8719a30138ef742a379b4c43445c8edd84e",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "dc32a8719a30138ef742a379b4c43445c8edd84e",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/src/strategy/research36-observation.js",
+      "base": "1639d34324c39c14139d79a4d1c382d7aeecdd02",
+      "pr1148": "8ffee97f02268705b5fb63f8fe83f1ad5163604a",
+      "candidate": "e6cb5613d216504ecbcc922d450807a276adc9fb",
+      "status": "diverged",
+      "module": "策略、研究和回测",
+      "reviewBlob": "60642f36e74e43dd97cdd334e973364eceae421a",
+      "reviewNote": "区分历史指数、资金证据与交易所股本复核。",
+      "reviewStatus": "适配双方实现"
+    },
+    {
+      "path": "V6_BO/src/strategy/research36.js",
+      "base": "64a3b6d14bd871b95f1bdc343a665297505ec754",
+      "pr1148": "7863a846b3cebc71c4a10b3b9ed9612964a9c74a",
+      "candidate": "64a3b6d14bd871b95f1bdc343a665297505ec754",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "7863a846b3cebc71c4a10b3b9ed9612964a9c74a",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/assistant-news-digest-producer.test.js",
+      "base": "d6583d1e075e3ebcde1cdcd99fb63b578f23d46b",
+      "pr1148": "f3c8a0a91bbd920586957ff73b832e8ffabaadcb",
+      "candidate": "d6583d1e075e3ebcde1cdcd99fb63b578f23d46b",
+      "status": "1148-only",
+      "module": "新闻",
+      "reviewBlob": "f3c8a0a91bbd920586957ff73b832e8ffabaadcb",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/batch-quote-publication.test.js",
+      "base": "b0926fe76198369179b03d5ac291cb494b106013",
+      "pr1148": "69b7ecc2717604d6b20992583f071bb1ab7a131d",
+      "candidate": "b0926fe76198369179b03d5ac291cb494b106013",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "69b7ecc2717604d6b20992583f071bb1ab7a131d",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/close-freeze-http.test.js",
+      "base": "27fd4c4ea6e869f82a5f5e085e3fb051122d925e",
+      "pr1148": "464739c5ceca5b9d17dfa7cb90a1c4688076c6a2",
+      "candidate": "27fd4c4ea6e869f82a5f5e085e3fb051122d925e",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "464739c5ceca5b9d17dfa7cb90a1c4688076c6a2",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/closing-card-snapshot.test.js",
+      "base": "1866fe55c9868eced8440e34e6f5b6d295b97608",
+      "pr1148": "8c1ee723690356c8d7db0d8a4b71895e2591935b",
+      "candidate": "1866fe55c9868eced8440e34e6f5b6d295b97608",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "8c1ee723690356c8d7db0d8a4b71895e2591935b",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/data-source-readiness-audit.test.js",
+      "base": "bbb36f0110a0db8fe2d585ce5fb58c12afb3f7fe",
+      "pr1148": "1e22912bfd9f5de179171012ae15903a251b2583",
+      "candidate": "bbb36f0110a0db8fe2d585ce5fb58c12afb3f7fe",
+      "status": "1148-only",
+      "module": "集成与发布",
+      "reviewBlob": "1e22912bfd9f5de179171012ae15903a251b2583",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/em-request-budget.test.js",
+      "base": "3038eab9709730c8e155edecc5e30c292825ee80",
+      "pr1148": "91734846b9c8bf4cfc7208ad69e002d7e6e079fb",
+      "candidate": "3038eab9709730c8e155edecc5e30c292825ee80",
+      "status": "1148-only",
+      "module": "集成与发布",
+      "reviewBlob": "91734846b9c8bf4cfc7208ad69e002d7e6e079fb",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/fayo-account-readout.test.mjs",
+      "base": "18d7f8d62b0407495e230bfc7d657acb7fbacf1b",
+      "pr1148": "86d26d4bb2d64cedf153967cc2efe3957bac3acd",
+      "candidate": "18d7f8d62b0407495e230bfc7d657acb7fbacf1b",
+      "status": "1148-only",
+      "module": "账户和模拟执行",
+      "reviewBlob": "86d26d4bb2d64cedf153967cc2efe3957bac3acd",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/fayo-d-minute-cache-evidence.test.js",
+      "base": "935ebd2f81ff51ed306624a7c6207043c4d452a6",
+      "pr1148": "ad257e50ea400922e9f29caab82214bc41c8d59c",
+      "candidate": "935ebd2f81ff51ed306624a7c6207043c4d452a6",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "ad257e50ea400922e9f29caab82214bc41c8d59c",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/fayo-evidence-workbench.test.js",
+      "base": "b88a2c179149344afe011585318e63f0f891d1bd",
+      "pr1148": "dccd7029f2d137310795fae473f0a6e893f3f4f8",
+      "candidate": "b88a2c179149344afe011585318e63f0f891d1bd",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "dccd7029f2d137310795fae473f0a6e893f3f4f8",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/fayo-l17-financial-linkage.test.js",
+      "base": "4fd2b648ac625d1e4c076502cac5726c10ef1ad6",
+      "pr1148": "6e5a4e6b08daa546e80b7d473177dc6965ef5cf7",
+      "candidate": "4fd2b648ac625d1e4c076502cac5726c10ef1ad6",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "6e5a4e6b08daa546e80b7d473177dc6965ef5cf7",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/fayo-legacy-backtest-finality-http.test.js",
+      "base": "a1ac38774ac015d864add574e03f05630bd70427",
+      "pr1148": "978435b2e658567d299d33c50f74bfa80491f679",
+      "candidate": "a1ac38774ac015d864add574e03f05630bd70427",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "978435b2e658567d299d33c50f74bfa80491f679",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/fayo-research-observation-render.test.js",
+      "base": "1f10f1d428fffaf0812aa856f5b13f76db335952",
+      "pr1148": "6ad3374a7814f2caba3cd6458e14841fddb17994",
+      "candidate": "1f10f1d428fffaf0812aa856f5b13f76db335952",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "6ad3374a7814f2caba3cd6458e14841fddb17994",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/fayo-shared-authority-http.test.js",
+      "base": "249f1041b6741ba9fc84a9c3c3e785f0b9ba7f02",
+      "pr1148": "ca3b4cb79248854e588502bbdc472e026d031978",
+      "candidate": "249f1041b6741ba9fc84a9c3c3e785f0b9ba7f02",
+      "status": "1148-only",
+      "module": "集成与发布",
+      "reviewBlob": "ca3b4cb79248854e588502bbdc472e026d031978",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/fayo-third-batch-kline.test.js",
+      "base": "624d07c8794c321240c3cb0968c90a249f88c4b2",
+      "pr1148": "0543b98691082610d26bb345e91278b73b12e652",
+      "candidate": "624d07c8794c321240c3cb0968c90a249f88c4b2",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "0543b98691082610d26bb345e91278b73b12e652",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/helpers/v6-studio-fixture.js",
+      "base": "894bde0c4e3618131d2524307222a3c5b114b6df",
+      "pr1148": "19d6129fecd85162688707f8b994f7b080f78768",
+      "candidate": "894bde0c4e3618131d2524307222a3c5b114b6df",
+      "status": "1148-only",
+      "module": "集成与发布",
+      "reviewBlob": "19d6129fecd85162688707f8b994f7b080f78768",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/kline-history-pagination.test.js",
+      "base": "5e332416bc3f409d0052826e91a697c82aa1053d",
+      "pr1148": "eb99a8f316fbf4886a72228874632914634cded9",
+      "candidate": "83088653038a7267c94e9bc90918ae8ca577b4fc",
+      "status": "diverged",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "83088653038a7267c94e9bc90918ae8ca577b4fc",
+      "reviewNote": "既有跨页用例覆盖，保留本分支扩展。",
+      "reviewStatus": "用例已覆盖"
+    },
+    {
+      "path": "V6_BO/tests/macd-streaming.test.js",
+      "base": null,
+      "pr1148": "1b9f0508bedf8dfbbbd890cfa905fa06f97ca899",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "1b9f0508bedf8dfbbbd890cfa905fa06f97ca899",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/market-consumer-contract.test.js",
+      "base": "e6fb8dff24d66c536538e26cd2cfc5d6c2236941",
+      "pr1148": "d9ed465acbf8657e22e28b54fbc9b62d8c49f3c5",
+      "candidate": "e6fb8dff24d66c536538e26cd2cfc5d6c2236941",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "d9ed465acbf8657e22e28b54fbc9b62d8c49f3c5",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/monitor-capacity.test.js",
+      "base": "7f1faeee71024ae8495ea7db5a303d48e7b9d38e",
+      "pr1148": "68043e7cafe1bcaf85cc39820484df8763d5a17b",
+      "candidate": "7f1faeee71024ae8495ea7db5a303d48e7b9d38e",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "68043e7cafe1bcaf85cc39820484df8763d5a17b",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/news-current-projection.test.js",
+      "base": "11ddc33b1194a78bf7b108d58162f4d265c9d0f6",
+      "pr1148": "e4813716af893256ce81e34bfc9a6164f92d2002",
+      "candidate": "11ddc33b1194a78bf7b108d58162f4d265c9d0f6",
+      "status": "1148-only",
+      "module": "新闻",
+      "reviewBlob": "e4813716af893256ce81e34bfc9a6164f92d2002",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/opportunity-radar.test.js",
+      "base": "4bd192560a292c246e929d9a569dcc2c87ecac0a",
+      "pr1148": "58667f915ad076c7de22840d9cdc05f3813af4ed",
+      "candidate": "4bd192560a292c246e929d9a569dcc2c87ecac0a",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "58667f915ad076c7de22840d9cdc05f3813af4ed",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/paper-decision-plan-http.test.js",
+      "base": "ee54a2323ff2fb6efd843eec4d25ec1559c908f1",
+      "pr1148": "feb3fdfb8edf22d6dce0dc6b96c64c75c7b1db3e",
+      "candidate": "ee54a2323ff2fb6efd843eec4d25ec1559c908f1",
+      "status": "1148-only",
+      "module": "账户和模拟执行",
+      "reviewBlob": "feb3fdfb8edf22d6dce0dc6b96c64c75c7b1db3e",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/phase4-reserved-cash-completeness.test.js",
+      "base": "b407449e04d729a4d7d56a03802c880b52a68b12",
+      "pr1148": "52683432022a42b90d730592737d94d5ef78f5fd",
+      "candidate": "b407449e04d729a4d7d56a03802c880b52a68b12",
+      "status": "1148-only",
+      "module": "账户和模拟执行",
+      "reviewBlob": "52683432022a42b90d730592737d94d5ef78f5fd",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/product-market-scope.test.js",
+      "base": "a4adc28d0288cd31399dcca0cd9b31a7ac5facd9",
+      "pr1148": "797538cd46b91fdeb27a719b0cb6122bb7af24ea",
+      "candidate": "a4adc28d0288cd31399dcca0cd9b31a7ac5facd9",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "797538cd46b91fdeb27a719b0cb6122bb7af24ea",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/production-signal-evidence.test.js",
+      "base": "83d5202d427ddd4a92a109d46787d7bdb5522b9d",
+      "pr1148": "a079af0dfc475b31bcce94b3709a24aa7d5c815b",
+      "candidate": "83d5202d427ddd4a92a109d46787d7bdb5522b9d",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "a079af0dfc475b31bcce94b3709a24aa7d5c815b",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/quote-anomaly-intake.test.js",
+      "base": "8f76ba288201c0ec39fcc6634e9bc189ebfafce2",
+      "pr1148": "e742407c1f38181d73bf8365f8380d55a49668f0",
+      "candidate": "8f76ba288201c0ec39fcc6634e9bc189ebfafce2",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "e742407c1f38181d73bf8365f8380d55a49668f0",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/quote-contract-integrity.test.js",
+      "base": "32c29f10ea6ac0a6b07d408d0b9d5c7fbc23d271",
+      "pr1148": "eb427b90c0d80d43b76e1a0d65326e9dfc96f3b8",
+      "candidate": "32c29f10ea6ac0a6b07d408d0b9d5c7fbc23d271",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "eb427b90c0d80d43b76e1a0d65326e9dfc96f3b8",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/quote-cross-check.test.js",
+      "base": "aff56126b02841ce8ad0b9214bfd065bca10eada",
+      "pr1148": "b9435083d40107b56214522b710517f2c036749b",
+      "candidate": "aff56126b02841ce8ad0b9214bfd065bca10eada",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "b9435083d40107b56214522b710517f2c036749b",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/research36-http.test.js",
+      "base": "e59b18bea66b28bed947ed105195b1270418f861",
+      "pr1148": "9b80d8f55cadbe3333a9fb4c500b14a18ddf7616",
+      "candidate": "52f7ec60d82a383013d28048f43dbe6d6f646599",
+      "status": "diverged",
+      "module": "策略、研究和回测",
+      "reviewBlob": "5b4ba4a384f3776beda424839b7e552e66daf9fb",
+      "reviewNote": "同时保留批次复核、权限变化、重复参数及输入边界。",
+      "reviewStatus": "适配双方实现"
+    },
+    {
+      "path": "V6_BO/tests/research36-observation.test.js",
+      "base": "56317f2b4f8dd606d406b2ede5dbf38110acce71",
+      "pr1148": "ff05f5c79f04d009124533ed8af7a2055d755ec0",
+      "candidate": "56317f2b4f8dd606d406b2ede5dbf38110acce71",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "ff05f5c79f04d009124533ed8af7a2055d755ec0",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/research36.test.js",
+      "base": "5c9ce5023c41d794d52a93a6689d014078bf9690",
+      "pr1148": "77305e67c6dd8af8de135fe91d721d131941e802",
+      "candidate": "5c9ce5023c41d794d52a93a6689d014078bf9690",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "77305e67c6dd8af8de135fe91d721d131941e802",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/secure-backup-integrity.test.js",
+      "base": "02e16acebed0938ddd3585610ac5595986211201",
+      "pr1148": "f126c2c345c1f58281b17e26a4d61b5e8464cb91",
+      "candidate": "02e16acebed0938ddd3585610ac5595986211201",
+      "status": "1148-only",
+      "module": "备份核验",
+      "reviewBlob": "f126c2c345c1f58281b17e26a4d61b5e8464cb91",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/selection-command.test.mjs",
+      "base": "a1b16cd17bbfe58e9bcdbfd7a9f66aec319ec74d",
+      "pr1148": "a9c86257f5e708460a294fd8bacd8bc2a3f0738b",
+      "candidate": "a1b16cd17bbfe58e9bcdbfd7a9f66aec319ec74d",
+      "status": "1148-only",
+      "module": "策略、研究和回测",
+      "reviewBlob": "a9c86257f5e708460a294fd8bacd8bc2a3f0738b",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "V6_BO/tests/stock-measurements.test.js",
+      "base": "ce0b32169277405519e6c07a785278a5aa53ec63",
+      "pr1148": "8d747a8776257b1df4e8750c9efbe091f93e143f",
+      "candidate": "ce0b32169277405519e6c07a785278a5aa53ec63",
+      "status": "1148-only",
+      "module": "行情、分时和扫描",
+      "reviewBlob": "8d747a8776257b1df4e8750c9efbe091f93e143f",
+      "reviewStatus": "沿用模块差量"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/backtest-20261218.json",
+      "base": null,
+      "pr1148": "4a5fa776db30aa44fa6be11eda19ed078919a19d",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/close-capital-20261218.json",
+      "base": null,
+      "pr1148": "792dcd3f1364fa8ec17e55dc7e3580e22e429ce2",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/close-rule-window-20261218.json",
+      "base": null,
+      "pr1148": "e45f31f4e2358f97f9afb153b77014b9d29fe621",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/core-trial-20261218.json",
+      "base": null,
+      "pr1148": "cdb9705a01b6a8b2524d19bcc3ce07fd9bdf5e01",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/counts.csv",
+      "base": "4bfab67f26b11a74012680532a6a4e3b87d80d80",
+      "pr1148": "1a5073b2a3002f431ab15c39b67f4bd4c367ac5d",
+      "candidate": "4bfab67f26b11a74012680532a6a4e3b87d80d80",
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/items.csv",
+      "base": "b32a3807c46541c09aedc05b2ea35230f75caea3",
+      "pr1148": "607cda876b66db8c16f7603b1df0b378b71ec4e1",
+      "candidate": "b32a3807c46541c09aedc05b2ea35230f75caea3",
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/kline-detail-20261218.json",
+      "base": null,
+      "pr1148": "14300fffdab4366e04bce89eb2bbb181f338ea83",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/muse-integration-20261218.json",
+      "base": null,
+      "pr1148": "b9babd0db1b0c78d54a2a0a59de11bbe7614bcfa",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/paper-cash-20261218.json",
+      "base": null,
+      "pr1148": "88de258b2315958981983580b8df36ff74527b97",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/paper-date-20261218.json",
+      "base": null,
+      "pr1148": "749b436b937bcd6d4f3d84e0462c18bacea2e4a7",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/pool-search-20261218.json",
+      "base": null,
+      "pr1148": "ed753cbedd4525db603beecbb5fa658c1fc46a34",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/recovery-verify-20261218.json",
+      "base": null,
+      "pr1148": "43ecef92ce00b17779fd98877ab7d751c9cad546",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/README.md",
+      "base": null,
+      "pr1148": "71451363b413c7a5624b2f8e4aa6b7186d7fae25",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/browser.csv",
+      "base": null,
+      "pr1148": "e2204b3ddeb5399f895a72fbcf784c896c9544fb",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/card-replay.mjs",
+      "base": null,
+      "pr1148": "ff37a1dce353d4974d90c6f62e086ba1a176c81d",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-40.csv",
+      "base": null,
+      "pr1148": "da65be81312bcd214a941a8474a6e6ef8a370d09",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-b.md",
+      "base": null,
+      "pr1148": "04c99978d5b1d7633d5fcdb942ab5fe5b58bae53",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-dispatch.csv",
+      "base": null,
+      "pr1148": "296dc257c7d5284ac5d296ab400d6489d7c5df5f",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-fields.csv",
+      "base": null,
+      "pr1148": "38d76aa28c1232da2a6d7234bbda33f0ef167f4e",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-p1a.csv",
+      "base": null,
+      "pr1148": "0b04453716bc3d5f769a3f14c87d0058833b8856",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-read-states.csv",
+      "base": null,
+      "pr1148": "556808d6bbe0a73609ed6056ee345303b93f47fe",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards.md",
+      "base": null,
+      "pr1148": "9450774408ae9e0c280e5a129a32a0682a163748",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/changes.txt",
+      "base": null,
+      "pr1148": "749e86f921fb8008eab7a21ee104a2139778f72b",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/confirm-plan.md",
+      "base": null,
+      "pr1148": "69507352ec6f9f3157257f78a4d7f2767a858b2f",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/confirmation.md",
+      "base": null,
+      "pr1148": "d26ed8b4973d79b84dd4244cddcd6573e880c1fd",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/dated-cards.json",
+      "base": null,
+      "pr1148": "fd05b0b038b5501ddc2a8dd859327d70891826ad",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/dsa.md",
+      "base": null,
+      "pr1148": "769f587d51da889e3c68d31a69a68dd735c2ff96",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/duck.cjs",
+      "base": null,
+      "pr1148": "3d813abb1b92f449b5b809870811aae57675c8c5",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/duck.json",
+      "base": null,
+      "pr1148": "5011ffd9abd30aa4db47136dfbad17e6c7a0dad8",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/duck.md",
+      "base": null,
+      "pr1148": "9b1fb61ee46880bb2c5a478bca69c6c0ced177f9",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/duck.py",
+      "base": null,
+      "pr1148": "1adb77be879986d84d07e31169943fb17f499592",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/em-load.cjs",
+      "base": null,
+      "pr1148": "c46bd4101e33b061e780048ece1aa5bd4ac1b379",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/em-load.json",
+      "base": null,
+      "pr1148": "f20b2869b61f89448f4cb668a1c2eb76ea60100d",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/em-load.md",
+      "base": null,
+      "pr1148": "4d0df4024e485c284ac06339e0651e60e4d52a93",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/em-review.md",
+      "base": null,
+      "pr1148": "5d667641f0f80a4d362eebd2cf1aa2851d46220f",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/fd138.md",
+      "base": null,
+      "pr1148": "9a94bb5463611bfcee24be29111eaee62220083e",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/fd138.mjs",
+      "base": null,
+      "pr1148": "39d0ade33a6334f8005525c6b747281c416643cf",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/ledger-latest.md",
+      "base": null,
+      "pr1148": "f39ae0f9628a02775b4f803a02a910c87ceb343f",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/ledger-search.md",
+      "base": null,
+      "pr1148": "c7b81ea7679ad0952f874beafbd8b0d80344125d",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/license-build.csv",
+      "base": null,
+      "pr1148": "5814c12deff05d07593943538756baad7a4015f2",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/license-packages.csv",
+      "base": null,
+      "pr1148": "08e3496c5a49d060f03cc7285648b43ee9599e85",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/license-tree.csv",
+      "base": null,
+      "pr1148": "64ae4cdb3cdfacfe89a0afe9bc0181f79de233e9",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/license.md",
+      "base": null,
+      "pr1148": "11f40cfcffe1315d4282ac44d7e69ce2cb370f45",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/macd.cjs",
+      "base": null,
+      "pr1148": "6be92c0bb818ea9d9383746c32941c1c2d186cc8",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/macd.py",
+      "base": null,
+      "pr1148": "f47066b6c2711acd3e4559a747aedc0d3e1ada57",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/mock-review.md",
+      "base": null,
+      "pr1148": "0e4d3aaf274bdd69562f9d4f384bb62165d740e7",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/monitor-red.md",
+      "base": null,
+      "pr1148": "afb7eab53dcae2f3c5b26282e7aa0c0ef8f58410",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/new-audit.csv",
+      "base": null,
+      "pr1148": "7c6eafe52b0138d37f525d52d34839dcb7ac6cb5",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/news-bench.cjs",
+      "base": null,
+      "pr1148": "1d37c29a34a4cbad88177a97d3b84f818da06674",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/news-bench.txt",
+      "base": null,
+      "pr1148": "aa35c6edde9c17d9b22df13f57d57dffe05110fd",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/node.json",
+      "base": null,
+      "pr1148": "bcb9690398b0460b8d00b263b067365ad7ec6798",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/polars.json",
+      "base": null,
+      "pr1148": "24eb3c0524d99651ce021938a6d617bf753f1b53",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/pr-search.md",
+      "base": null,
+      "pr1148": "e4422d36f1119152cebf8172e6f5f91246eff3ad",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/price-volume-page.json",
+      "base": null,
+      "pr1148": "68aa2720fbf1ec60126e0d3275b4ffc3d8c1f8ea",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/providers.csv",
+      "base": null,
+      "pr1148": "c0916e3d6848527819b71131ec30fa60303d63be",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/providers.md",
+      "base": null,
+      "pr1148": "27c4896070646df1e3bd6619f77cef01aa02a5e9",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/remaining307.csv",
+      "base": null,
+      "pr1148": "a4e84e4aa54ab57977d782c4b0705de65829b0c9",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/rolling.csv",
+      "base": null,
+      "pr1148": "f5e46c064e79c095c1705aecac3dd4e146b56717",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/strategy.md",
+      "base": null,
+      "pr1148": "ed7c2a248c84bebebbf09834da670eb9fa734444",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/trace.csv",
+      "base": null,
+      "pr1148": "3631ac96f98b086f209d08d560170f5522f5c8c2",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/tsp-core.md",
+      "base": null,
+      "pr1148": "5a25cfc12578310f3fe5d8b96d91dd8619186d8d",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/updates.md",
+      "base": null,
+      "pr1148": "e04fb3e7ce2e0247acd44021a4ac42194f8cc67a",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/rule-close-20261218.json",
+      "base": null,
+      "pr1148": "81d30bc914533ea5dc31ba089fd14a0adea404f5",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/rule-turnover-20261218.json",
+      "base": null,
+      "pr1148": "a1248a148e0d27f7738ad17b2004f02b1ab713d1",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/rule-volume-20261218.json",
+      "base": null,
+      "pr1148": "fb824f226086f274e9109f040c086864da8e5b40",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/scope.csv",
+      "base": "1787c05333e0ed84c92de71b3c543c29b34c1859",
+      "pr1148": "6c5a2a8c6cbe18a435e607ae30c88293d2b91929",
+      "candidate": "1787c05333e0ed84c92de71b3c543c29b34c1859",
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/stock-detail-20261218.json",
+      "base": null,
+      "pr1148": "4bd4891876468e089cbf1d90bd044941d945bab5",
+      "candidate": null,
+      "status": "1148-only",
+      "module": "原始台账与历史材料",
+      "reviewStatus": "保留来源，不替换验收依据"
+    }
+  ],
+  "reviewBase": "e2921e4f391d3c213eccb92747de1b1c26a69a6c",
+  "reviewScope": "原始路径和旧哈希保留。reviewStatus 记录本批按模块处理结果。功能证据限于实际执行的测试及业务路径。",
+  "reviewCounts": {
+    "沿用模块差量": 61,
+    "按实际差量重写交接": 2,
+    "适配双方实现": 9,
+    "已等价": 1,
+    "用例已覆盖": 1,
+    "保留来源，不替换验收依据": 67
+  }
+}

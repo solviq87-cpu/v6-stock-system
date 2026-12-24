@@ -6,7 +6,7 @@ const { execFile } = require('child_process');
 const { marketRequests, isMarketRestrictionError } = require('./src/core/market-request-governor');
 
 // All physical attempts share the provider budget, including retries and curl.
-function get(url, timeout = 10000) { return rawGet(url, timeout); }
+function get(url, timeout = 10000, deadline = null) { return rawGet(url, timeout, deadline); }
 const delay = ms => new Promise(r => setTimeout(r, ms));
 let _emRateTriggers = 0, _emRateLastAt = 0;
 function checkMarketResponse(url, status, headers) {
@@ -30,16 +30,20 @@ function marketFailureClass(error){
   if(typeof error?.message==='string'&&/^market HTTP [1-5][0-9]{2}$/.test(error.message))return error.message;
   return classifyNetErr(typeof error?.message==='string'?error.message:'');
 }
-async function rawGet(url, timeout) {
+async function rawGet(url, timeout, deadline = null) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    try { return await doGet(url, timeout); }
+    const remaining=deadline===null?timeout:Math.min(timeout,deadline-Date.now());
+    if(remaining<=0)throw Error('重点行情主源时间已用完');
+    try { return await doGet(url, remaining, deadline!==null); }
     catch (e) {
       // The governor describes the last attempt. Keep any earlier wire
       // failure in this logical read visible if a retry was refused locally.
       if(attempt>0&&e?.rejectedBeforeStart===true)Object.defineProperty(e,'earlierDispatch',{value:true});
       if (e && e.code === 'MARKET_RESTRICTED') throw e;
       if (isMarketRestrictionError(e) || classifyNetErr(String(e && e.message)) !== 'egress' || attempt === 2) throw e;
-      await delay(300 * (attempt + 1) + Math.floor(Math.random() * 300));
+      const wait=300 * (attempt + 1) + Math.floor(Math.random() * 300);
+      if(deadline!==null&&Date.now()+wait>=deadline)throw e;
+      await delay(wait);
     }
   }
 }
@@ -57,19 +61,45 @@ function usesMarketProxy(env = {}) {
     typeof env[key] === 'string' && env[key].trim().length > 0);
 }
 
-function nodeGetBytes(url, timeout = 10000, headers = {}) {
+// Process-local transport provenance. Neither supplier fields nor restored
+// rows can supply this witness. Order separates starts within one clock tick.
+const wireMarks=new WeakMap();
+let wireSequence=0;
+function startWire(attempt,kind){
+  const startedAt=attempt?.start(kind);
+  return Number.isSafeInteger(startedAt)&&startedAt>0?{startedAt,order:++wireSequence}:null;
+}
+function markWire(value,mark){
+  if(mark&&value&&typeof value==='object')wireMarks.set(value,mark);
+  return value;
+}
+// Queue time is part of a focus attempt's budget. Preserve the original
+// per-transport timeouts for all background and on-demand consumers.
+function focusAdmission(ms,queueMs=1500) {
+  return {deadline:Date.now()+ms,signal:AbortSignal.timeout(Math.min(ms,queueMs))};
+}
+function wireBudget(ms,admission) {
+  if(!admission)return ms;
+  const left=Math.min(ms,admission.deadline-Date.now());
+  if(left<=0)throw Error('重点行情请求时间已用完');
+  return left;
+}
+function nodeGetBytes(url, timeout = 10000, headers = {}, admission) {
+  // Cancel only a still-queued focus read. Once admitted, the transport
+  // completes under its own timeout and reports restrictions as usual.
   if (usesMarketProxy(typeof process === 'object' ? process.env : {})) {
-    return curlGet(url, timeout, headers.Referer || headers.referer, true);
+    return curlGet(url, timeout, headers.Referer || headers.referer, true, admission);
   }
   return marketRequests.run(url, attempt => new Promise((resolve, reject) => {
+    timeout=wireBudget(timeout,admission);
     let req,timer,settled=false;
-    const finish=(error,bytes)=>{if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve(bytes);};
+    const finish=(error,bytes)=>{if(settled)return;attempt?.endWire?.();settled=true;clearTimeout(timer);error?reject(error):resolve(bytes);};
     const abort=error=>{finish(error);req?.destroy(error);};
     // Socket idle timeouts do not bound a lookup or connection that never
     // obtains a socket. Keep the original budget for the complete attempt.
     timer=setTimeout(()=>abort(new Error('market timeout')),timeout);
     try{
-    attempt?.start('node-https');
+    const wire=startWire(attempt,'node-https');
     req = https.get(url, {
       family: 4, agent: EM_AGENT, headers, timeout
     }, res => {
@@ -89,20 +119,20 @@ function nodeGetBytes(url, timeout = 10000, headers = {}) {
       });
       res.on('error', error=>finish(error));
       res.on('aborted', () => finish(new Error('market response aborted')));
-      res.on('end', () => {if(!settled)finish(null,Buffer.concat(chunks));});
+      res.on('end', () => {if(!settled){attempt?.endWire?.();finish(null,markWire(Buffer.concat(chunks),wire));}});
     });}catch(error){finish(error);return;}
     req.on('timeout', () => abort(new Error('market timeout')));
     req.on('error', error=>finish(error));
-  }));
+  }),admission);
 }
-async function doGet(url, timeout = 10000) {
+async function doGet(url, timeout = 10000, focus = false) {
   const bytes = await nodeGetBytes(url, timeout, {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
     'Referer': 'https://quote.eastmoney.com/', 'Connection': 'close'
-  });
+  },focus?focusAdmission(timeout):undefined);
   const text = bytes.toString('utf8');
   const m = text.match(/^\w*\((.*)\);?\s*$/s);
-  try { return JSON.parse(m ? m[1] : text); }
+  try { return markWire(JSON.parse(m ? m[1] : text),wireMarks.get(bytes)); }
   catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; throw new Error('bad market json'); }
 }
 
@@ -356,7 +386,7 @@ function conflictPair(a,b){
  return [a,b].map(r=>({code:r.code,price:r.price,priceBasis:r.priceBasis,quoteSource:r.quoteSource,
   quoteAt:r.quoteAt,receivedAt:r.receivedAt,pct:r.pct,volume:r.volume,volumeUnit:r.volumeUnit,volumeShares:r.volumeShares,sharesPerLot:r.sharesPerLot,
   amount:r.amount,amountMethod:r.amountMethod,amountUnit:r.amountUnit,turnover:r.turnover,preClose:r.preClose,
-  open:r.open,high:r.high,low:r.low,floatCap:r.floatCap,mktcap:r.mktcap,speed:r.speed,volumeRatio:r.volumeRatio,fiveMinuteChangePct:r.fiveMinuteChangePct,
+  open:r.open,high:r.high,low:r.low,floatCap:r.floatCap,mktcap:r.mktcap,...require('./src/core/stock-measurements').providerWitness(r),
   mainPct:r.mainPct,mainInflow:r.mainInflow,fundsSource:r.fundsSource,fundsMethod:r.fundsMethod,
   fundsUnit:r.fundsUnit,fundsSourceTimestamp:r.fundsSourceTimestamp,fundsRetrievedAt:r.fundsRetrievedAt}));
 }
@@ -394,7 +424,7 @@ async function fetchAllStocksEM() {
   let total = 0, cursor = 0, consecutiveFailures = 0, stopped = false;
   // A local outage stops this sweep, retaining earlier receipts for the
   // fallback. Supplier denials and unavailable cooldown state still propagate.
-  async function loadPage(i,timeout,attempts,probe=false){
+  async function loadPage(i,timeout,attempts,probe=false,repairRound=0){
     const startedAt=Date.now();
     let data;
     try{data=await getPaged(EM_PAGE_URL(i+1),timeout,attempts);}
@@ -407,13 +437,13 @@ async function fetchAllStocksEM() {
         e?.rejectedBeforeStart===true?'admission-held':null;
       if(held&&stream?.partial)stream.partial.probeHeld=held;
       if(stream?.scope&&stream.onBatch)await stream.onBatch([],{provider:'eastmoney',page:i+1,startedAt,
-        receivedAt:null,attemptEndedAt:Date.now(),outcome:held||(e?.code==='MARKET_RESTRICTED'?'restricted':'failed')});
+        ...(repairRound?{repairRound,newCodes:[]}:{}),receivedAt:null,attemptEndedAt:Date.now(),outcome:held||(e?.code==='MARKET_RESTRICTED'?'restricted':'failed')});
       if(e?.restrictionOrigin==='transport-circuit'){stopped=true;return;}
       if(probe||e?.code==='MARKET_RESTRICTED')throw e;
       if((!total||i<Math.ceil(total/100))&&++consecutiveFailures>=4)stopped=true;
       return;
     }
-    return recordPage(i,data,startedAt);
+    return recordPage(i,data,startedAt,repairRound);
   }
   const validCode=c=>typeof c==='string'&&/^\d{6}$/.test(c);
   const observed=new Map(),witnesses=new Map();
@@ -429,10 +459,12 @@ async function fetchAllStocksEM() {
     }
     throw error;
   }
-  const recordPage = (i, j, startedAt) => {
+  const recordPage = (i, j, startedAt, repairRound) => {
+    const added=repairRound?new Set():null;
     const receivedAt=Date.now();
     const receipt=(rows,outcome)=>stream?.scope&&stream.onBatch?
       stream.onBatch(rows,{provider:'eastmoney',startedAt,receivedAt,page:i+1,attemptEndedAt:receivedAt,outcome,
+        ...(added?{repairRound,newCodes:rows.filter(r=>added.has(r.code)).map(r=>r.code)}:{}),
         sourceRows:Array.isArray(j?.data?.diff)?j.data.diff.length:null}):undefined;
     if (j && (invalidSpotPayload(j)||invalidSpotPayload(j.data))) {
       if(++consecutiveFailures>=4)stopped=true;
@@ -447,6 +479,7 @@ async function fetchAllStocksEM() {
       const changed=new Set();
       for(const row of batch){
         const previous=observed.get(row.code);
+        if(!previous)added?.add(row.code);
         if(!previous||tick(row)>tick(previous)){witnesses.delete(row.code);observed.set(row.code,row);}
         else if(tick(row)===tick(previous)&&!previous.sourceConflict){
           const pair=duplicateEvidence(witnesses,previous,row);
@@ -457,8 +490,11 @@ async function fetchAllStocksEM() {
         }
         if(previous!==observed.get(row.code))changed.add(row.code);
       }
-      const ids=new Set(batch.map(x=>x.code));
-      if(!pages[i]||ids.size>=pages[i].size)pages[i]=ids;
+      // Sorted pages can shift between attempts. Keep every observed identity,
+      // including rows displaced by a shorter repair. The per-code book above
+      // still owns timestamps, supplements and conflict resolution.
+      const ids=pages[i]??=new Set();
+      for(const row of batch)ids.add(row.code);
       consecutiveFailures = 0;
       if(stream?.scope&&stream.onBatch){
         // Only new winners from this page. A repair may supersede an
@@ -487,6 +523,11 @@ async function fetchAllStocksEM() {
     i=>loadPage(i,5000,2),CONC,{singleAttempt:true,observe:_batchObserved,
       admit:i=>!stopped&&(!total||i<Math.ceil(total/100))&&left()>=2000}).catch(restricted);
 
+  // A cross-page overlap after repair is harmless only when the unique
+  // count agrees and every expected page contributed its required scope.
+  const covered=()=>total>0&&total<=EM_PAGES*100&&observed.size===total&&
+    pages.slice(0,Math.ceil(total/100)).every((ids,i)=>ids&&ids.size>=Math.min(100,total-i*100));
+
   // ② 串行补漏（最多 2 轮，只补真正需要的页，超预算就收工）
   for (let round = 0; round < 2 && left() > 2000 && !stopped; round++) {
     const needPages = total ? Math.min(EM_PAGES, Math.ceil(total / 100)) : EM_PAGES;
@@ -499,10 +540,10 @@ async function fetchAllStocksEM() {
       if((expected!==null&&ids.size<expected)||Array.from(ids).some(code=>assigned.has(code)))miss.push(i);
       for(const code of ids)assigned.add(code);
     }
-    if (!miss.length) break;
+    if (!miss.length || covered()) break;
     for (const i of miss) {
-      if (left() < 1500 || stopped) break;
-      await loadPage(i,6000,3).catch(restricted);
+      if (left() < 1500 || stopped || covered()) break;
+      await loadPage(i,6000,3,false,round+1).catch(restricted);
       await delay(60);
     }
   }
@@ -513,7 +554,7 @@ async function fetchAllStocksEM() {
   const now=Date.now();
   const rows = out.map(row=>batchQuoteAtPublication(row,now));
   console.error('[em] 东财全A分页：拿到 ' + rows.length + '/' + (total || '?') + ' 条');
-  if (rows.length >= FULL_MIN_OK && total===rows.length && !stopped) saveUniverse(rows.map(x => x.code));
+  if (rows.length >= FULL_MIN_OK && covered() && !stopped) saveUniverse(rows.map(x => x.code));
   return rows;
 }
 
@@ -631,8 +672,9 @@ async function fetchAllStocksTx(base, universeRows = base) {
     // Keep receipt-only fund observations on their own clock. A Tencent price never renews them.
     const e = emMap.get(r.code);
     if (!e || hasConflict(e)||hasConflict(quote)) return quote;
+    const supplemented=require('./src/core/quote-observation-view').supplementQuoteFields(quote,e,completedAt,'base-analysis');
     if (e.fundsRetrievedAt!=null&&(!Number.isSafeInteger(e.fundsRetrievedAt)||e.fundsRetrievedAt<=0||e.fundsRetrievedAt>completedAt||
-        new Date(e.fundsRetrievedAt+28800000).toISOString().slice(0,10)!==new Date(completedAt+28800000).toISOString().slice(0,10)))return quote;
+        new Date(e.fundsRetrievedAt+28800000).toISOString().slice(0,10)!==new Date(completedAt+28800000).toISOString().slice(0,10)))return supplemented;
     const toObservedNumber = v => {
       if (v === null || v === undefined) return null;
       if (typeof v === 'string' && v.trim() === '') return null;
@@ -640,7 +682,7 @@ async function fetchAllStocksTx(base, universeRows = base) {
       return Number.isFinite(n) ? n : null;
     };
     return {
-      ...require('./src/core/quote-observation-view').supplementQuoteFields(quote,e,completedAt,'base-analysis'),
+      ...supplemented,
       ...Object.fromEntries(['superNet','bigNet','midNet','smallNet','superPct','bigPct','midPct','smallPct']
         .map(key=>[key,toObservedNumber(e[key])])),
       mainInflow: toObservedNumber(e.mainInflow),
@@ -1300,43 +1342,11 @@ function _emKlineBad(generation = _emKlineGeneration) {
 //   重建前置「口径校验」：末二行 close 必须等于快照 preClose（≤0.2%）—— 前复权/除权票的
 //   复权价与快照不复权价天然不同，此时一律不重建，退回原来的丢弃（宁可无行也不写错价）。
 const _dayGuard = { dayKey: '', dropped: 0, rebuilt: 0, adjMismatch: 0, unverified: 0, noSnap: 0, appended: 0, lastDropped: [], lastRebuilt: [], lastAppended: [], lastAt: 0 };
-const _snapRef = { mtime: 0, map: null };
+let readClosingSnapshot;
 function _snapRefMap() {
-  try {
-    const f = path.join(__dirname, 'stocks_snapshot.json');
-    const mt = fs.statSync(f).mtimeMs;
-    if (mt !== _snapRef.mtime) {
-      const j = JSON.parse(fs.readFileSync(f, 'utf8'));
-      const rows = j && j.rows ? j.rows : [];
-      const m = new Map(), conflicted = new Set();
-      // le 轮：存整行（不只 price）—— 重建当日行需要 open/high/low/volume/amount/turnover/preClose
-      // 数据闭环整改：重复 code 价格冲突整票剔除，不后写覆盖先写。
-      for (const r of rows) {
-        if (!r || !r.code || !(Number(r.price) > 0)) continue;
-        const code = String(r.code).slice(0, 6), prior = m.get(code);
-        if (prior && Number(prior.price) !== Number(r.price)) { conflicted.add(code); m.delete(code); continue; }
-        if (!conflicted.has(code)) m.set(code, r);
-      }
-      _snapRef.mtime = mt; _snapRef.map = m; _snapRef.at = (j && j.at) || mt;
-    }
-    // 尺子必须「今天收盘后拉的」：以快照 at 的上海日期/分钟为准（不靠文件 mtime 与本地时区），
-    // 且逐行交易日必须是今天、无冲突/陈旧标记；无日期行（新浪）不得作重建尺子。
-    const { aShareCalendarDate } = require('./src/core/a-share-calendar');
-    const now = Date.now(), today = aShareCalendarDate(now);
-    const at = Number(_snapRef.at);
-    if (!Number.isFinite(at) || aShareCalendarDate(at) !== today) return null;
-    const shanghaiMinute = t => { const d = new Date(t + 28800000); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
-    if (shanghaiMinute(at) < 15 * 60 + 5) return null;
-    const usable = new Map();
-    for (const [code, r] of _snapRef.map) {
-      const rowDay = typeof r.tradeDate === 'string' ? r.tradeDate
-        : Number.isFinite(r.quoteAt) ? aShareCalendarDate(r.quoteAt) : null;
-      if (rowDay !== today) continue;
-      if (r.quoteFreshness === 'stale' || r.sourceConflict === true || r.quoteSourceConflict === true || r.conflict === true) continue;
-      usable.set(code, r);
-    }
-    return usable.size ? usable : null;
-  } catch (e) { return null; }
+  readClosingSnapshot ??= require('./src/server/closing-snapshot-reference')
+    .closingReference(path.join(__dirname,'stocks_snapshot.json'));
+  return readClosingSnapshot();
 }
 // 快照 volume 单位换算到 K线行单位。东财快照是手、新浪及腾讯科创板是股；
 // 无 volumeUnit 且来源未知时拒绝（返回 null），不猜单位写错 100 倍量能。
@@ -1383,6 +1393,12 @@ function observedTurnover(value) {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? +n.toFixed(2) : null;
 }
+// Preserve the source units and clocks separately from the converted bar.
+function dayRowReference(ref){
+  const fields=['code','tradeDate','quoteSource','quoteAt','receivedAt','priceBasis','quoteFreshness',
+    'open','high','low','price','preClose','volume','volumeUnit','amount','amountUnit','amountMethod','turnover','pct'];
+  return Object.fromEntries(fields.filter(key=>['string','number'].includes(typeof ref[key])).map(key=>[key,ref[key]]));
+}
 function changedDayCoverage(k) {
   // Also cover direct cache maintenance outside the provider selection loop.
   if (k.coverage) k.coverage = {...k.coverage, observed:k.rows.length,
@@ -1419,6 +1435,7 @@ function rebuildDayRow(rows, ref) {
       pct,
       chg: +(price - pre).toFixed(2),
       turnover: observedTurnover(ref.turnover) ?? observedTurnover(last.turnover),
+      ...(Number.isSafeInteger(ref.receivedAt)&&ref.receivedAt>0?{knownAt:ref.receivedAt}:{}),
       rebuilt: true                                   // 留痕：这一行不是数据源原文，是按快照重建的
     };
   } catch (e) { return null; }
@@ -1472,7 +1489,7 @@ function guardDayRow(code, k, now) {
       const fixed = rebuildDayRow(k.rows, ref);
       if (fixed) {
         k.rows[k.rows.length - 1] = fixed;
-        k.dayRowRebuilt = { date: fixed.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2),
+        k.dayRowRebuilt = { original:last, reference:dayRowReference(ref), date: fixed.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2),
                             amtDev: a2 > 0 ? +(((a1 - a2) / a2) * 100).toFixed(1) : null };
         _dayGuard.rebuilt++; _dayGuard.lastAt = Date.now();
         _dayGuard.lastRebuilt = [..._dayGuard.lastRebuilt.slice(-19), `${code} ${fixed.date} ${c}→${rc}`];
@@ -1481,7 +1498,7 @@ function guardDayRow(code, k, now) {
         // 口径不一致/快照不全 → 退回丢弃（宁可当日无行等下一轮重取，也绝不写错价）
         k.rows = k.rows.slice(0, -1);
         changedDayCoverage(k);
-        k.dayRowDropped = { date: last.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2) };
+        k.dayRowDropped = { original:last, reference:dayRowReference(ref), date: last.date, close: c, ref: rc, devPct: +(devPct * 100).toFixed(2) };
         _dayGuard.dropped++; _dayGuard.lastAt = Date.now();
         _dayGuard.lastDropped = [..._dayGuard.lastDropped.slice(-19), `${code} ${last.date} ${c}→ref ${rc}`];
         console.warn('[em] 兜底源当日行失真无法重建，已丢弃，累计',_dayGuard.dropped);
@@ -1549,10 +1566,11 @@ function appendDayRow(code, k, now, refMap) {   // refMap 仅供守门注入（�
       amp: +(((high - low) / pre) * 100).toFixed(2),
       pct, chg: +(price - pre).toFixed(2),
       turnover: observedTurnover(ref.turnover),
+      ...(Number.isSafeInteger(ref.receivedAt)&&ref.receivedAt>0?{knownAt:ref.receivedAt}:{}),
       rebuilt: true                                  // 留痕：不是数据源原文，是按快照补的
     });
     changedDayCoverage(k);
-    k.dayRowAppended = { date: today, close: price, preClose: pre, from: String(last.date) };
+    k.dayRowAppended = { reference:dayRowReference(ref), date: today, close: price, preClose: pre, from: String(last.date) };
     _dayGuard.appended = (_dayGuard.appended || 0) + 1;
     _dayGuard.lastAt = Date.now();
     _dayGuard.lastAppended = [...(_dayGuard.lastAppended || []).slice(-19), `${code} +${today} ${price}`];
@@ -1572,6 +1590,7 @@ function backoffStats() {
     focusQuotes:focusQuoteSummary(),
     focusPricePreference:preferFocusBackup(Date.now())?'tencent':'eastmoney',
     batchWork:Object.freeze({..._batchObserved}),
+    historyAdmission:Object.freeze({..._historyBudget,waiting:_historyWaiting.size}),
     emRateTriggers: _emRateTriggers,
     emRateLastAt: _emRateLastAt,
     emRateCooldownLeft: marketRequests.state(EM).cooldownLeftMs,
@@ -1640,8 +1659,55 @@ function providerCoverage(k, days) {
     complete:calendarKnown && rows.length >= days && (last !== today || closed) };
 }
 
+// Admit complete daily-history reads before provider selection. A half-open
+// failure otherwise releases every waiter into the same 30s provider queue.
+// Keep the usual pool width (6) across simultaneous direct and bulk callers.
+// Quotes bypass this FIFO; every physical start still uses marketRequests.
+const _historyBudget={limit:6,maxWaiting:128,maxWaitMs:180000,active:0,deferred:0,full:0,expired:0};
+const _historyWaiting=new Set();
+function waitForHistorySlot(){
+  const budget=_historyBudget;
+  budget.deferred++;
+  return new Promise(resolve=>{
+    const queuedAt=Date.now();
+    const expire=()=>{
+      if(!_historyWaiting.delete(admit))return;
+      budget.expired++;
+      resolve(false);
+    };
+    const timer=setTimeout(expire,budget.maxWaitMs);
+    function admit(){
+      clearTimeout(timer);
+      const now=Date.now();
+      // A stalled event loop may run release before the timeout callback.
+      if(!(now>=queuedAt && now-queuedAt<budget.maxWaitMs)){
+        expire();
+        return false;
+      }
+      _historyWaiting.delete(admit);
+      budget.active++; // reserve before waking the consumer
+      resolve(true);
+      return true;
+    }
+    _historyWaiting.add(admit);
+  });
+}
 async function fetchKline(code, days = 95) {
-  return dedup(`k:${code}:${days}`, () => _fetchKlineCore(code, days));
+  const key=`k:${code}:${days}`, budget=_historyBudget;
+  // Existing flights (including those still waiting) never need a new slot.
+  if(_historyWaiting.size>=budget.maxWaiting&&!_inflight.has(key)){
+    budget.full++;
+    return null;
+  }
+  return dedup(key,async()=>{
+    if(budget.active<budget.limit)budget.active++;
+    else if(!await waitForHistorySlot())return null;
+    try{return await _fetchKlineCore(code,days);}
+    finally{
+      budget.active--;
+      for(const admit of _historyWaiting)if(admit())break;
+    }
+  });
 }
 // ⛔ 铁律③ 兜底不许静默（2026-10-28 数据源轮）：K线三源（东财→腾讯→同花顺）全失败必须留痕。
 //    全A补K线是全市场逐票调用，不限频会在数据源整体故障时刷出几千行同款日志、把真正的报错淹掉
@@ -1894,6 +1960,8 @@ async function fetchBatchSnapshot(codes) {
   const txAttempted = new Set(),emAttempted=new Set(), fastMonitor=arguments[1]?.monitor===true;
   // Tick-local diagnostics only. Do not attach rejected rows to the published
   // array or persist private watch identities. A successful rescue wins.
+  const dispatches=fastMonitor?arguments[1]?.dispatches:null;
+  const fence=dispatches?wireSequence:0;
   const rejected=fastMonitor?arguments[1]?.rejected:null;
   const quality=fastMonitor?{eastmoney:new Map(),tencent:new Map()}:null;
   const timingRows=fastMonitor?new Map():null;
@@ -1954,6 +2022,7 @@ async function fetchBatchSnapshot(codes) {
       const proof=providerQuoteEvidence(merged,k,now);
       if(!proof||next.fieldIssues?.[proof.field]||k==='speed'&&next.speedStatus==='invalid')return null;
     }
+    if(dispatches&&wireMarks.get(first)===wireMarks.get(next))markWire(merged,wireMarks.get(first));
     return merged;
   };
   const noteEndpoint=(row,provider)=>{
@@ -2052,7 +2121,7 @@ async function fetchBatchSnapshot(codes) {
       }
     };
     try {
-      const rows = await fetchRows(wanted,trace?{monitor:true,noteEndpoint,trace}:undefined), now = Date.now();
+      const rows = await fetchRows(wanted,fastMonitor?{monitor:true,noteEndpoint,trace}:undefined), now = Date.now();
       reconcile(false);
       refresh(now);
       collect(rows, wanted, now, provider);
@@ -2067,7 +2136,9 @@ async function fetchBatchSnapshot(codes) {
   };
   // Only reorder the two existing routes on independently timed, same-session
   // evidence. Do not start a probe or change a provider rate / access gate.
-  const preferTx=fastMonitor&&preferFocusBackup(Date.now());
+  const routeDecision=fastMonitor?{selectedAt:Date.now()}:null;
+  const preferTx=fastMonitor&&preferFocusBackup(routeDecision.selectedAt,routeDecision);
+  if(routeDecision)routeDecision.first=preferTx?'tencent':'eastmoney';
   const routes=[['eastmoney',fetchBatchSnapshotEM],['tencent',fetchBatchSnapshotTx]];
   for (const [provider, fetchRows] of preferTx?routes.reverse():routes) {
     refresh(Date.now());
@@ -2095,13 +2166,17 @@ async function fetchBatchSnapshot(codes) {
   // One clock for the entire published batch, after every request/backup read.
   const publishedAt=Date.now();
   refresh(publishedAt);
+  if(dispatches)for(const row of chosen.values()){
+    const mark=wireMarks.get(row);
+    if(mark&&mark.order>fence)dispatches.set(row,mark.startedAt);
+  }
   for(const [code,row] of observationsOnly)if(batchQuoteAtPublication(row,publishedAt).quoteFreshness!=="recent-unverified")observationsOnly.delete(code);
   if(quality){
     // Private-only marks never enter the public focus timing window.
     for(const code of arguments[1]?.privateOnly||[]){
       quality.eastmoney.delete(code);quality.tencent.delete(code);blockedByDispute.delete(code);
     }
-    recordFocusQuotes(quality,publishedAt,blockedByDispute,chosen,timingRows);
+    recordFocusQuotes(quality,publishedAt,blockedByDispute,chosen,timingRows,routeDecision);
   }
   if(rejected)for(const [code,row] of chosen)if(row.canTrade===true||row.canNotify===true)rejected.delete(code);
   if (!chosen.size && (restriction || lastError)) throw restriction || lastError;
@@ -2124,15 +2199,17 @@ function batchQuoteAtPublication(row, now) {
   const recent=quoteFreshness==='recent-unverified';
   // A later batch may outlive this tick. Never retain its original grant or
   // infer a fresh notification grant from trading eligibility.
-  return { ...row, quoteFreshness, canTrade: row?.canTrade === true && recent,
+  const published={ ...row, quoteFreshness, canTrade: row?.canTrade === true && recent,
     ...(row?.canNotify!==undefined?{canNotify:row.canNotify===true&&recent}:{}) };
+  if(typeof wireMarks!=='undefined')markWire(published,wireMarks.get(row));
+  return published;
 }
 // Retain only aggregate history. The preceding logical batch holds timestamps
 // for pairing and is replaced even when neither supplier produced a quote.
 const focusWindows={eastmoney:[],tencent:[]};
 const latestFocusExpiry={};
 let priorFocusBatch={asOf:null,session:null,rows:{}};
-const focusTimingCounts=()=>({reusedReceipt:0,abnormalOrder:0,received5To10:0,sourceRepeated:0,advancedReceived5To10:0});
+const focusTimingCounts=()=>({reusedReceipt:0,abnormalOrder:0,received5To10:0,receivedOver10:0,sourceRepeated:0,advancedReceived5To10:0});
 const focusTimingRanges=()=>Object.fromEntries(['receivedGapMs','sourceAdvanceMs','receiveDelayMs']
   .map(key=>[key,{count:0,min:null,max:null}]));
 function mergeFocusRange(range,count,min,max){
@@ -2153,7 +2230,11 @@ function officialFocusSession(at){
   try{if(session&&providerDay(session.day)===true)return session;}catch{/* Calendar unavailable. */}
   return null;
 }
-function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
+function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,routeDecision){
+  // Compare after removing private symbols. The ephemeral token carries no
+  // identifiers and cannot collide with another completion in the same ms.
+  const pairToken=quality.eastmoney.size&&quality.eastmoney.size===quality.tencent.size&&
+    [...quality.eastmoney.keys()].every(code=>quality.tencent.has(code))?Symbol():null;
   const {MONITOR_CAPACITY}=require('./src/core/monitor-capacity');
   const {quoteObservationView,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
   const session=officialFocusSession(asOf);
@@ -2213,6 +2294,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
       mergeFocusRange(timing.ranges.receivedGapMs,1,receivedGap,receivedGap);
       const inTarget=receivedGap>=5000&&receivedGap<=10000;
       if(inTarget)timing.counts.received5To10++;
+      else if(receivedGap>10000)timing.counts.receivedOver10++;
       if(sourceAdvance===0){
         timing.counts.sourceRepeated++;
         continue;
@@ -2222,40 +2304,56 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows){
       mergeFocusRange(timing.ranges.receiveDelayMs,1,receiveDelay,receiveDelay);
     }
     if(asOf<window.at(-1)?.asOf)window.length=0;
-    const batch={asOf,counts,timing,session,receiptDelayMs};
+    const batch={asOf,counts,timing,session,receiptDelayMs,pairToken,routeDecision};
     window.push(batch);
     latestFocusExpiry[provider]={batch,expiries};
     if(window.length>128)window.shift();
   }
+  // Adjacent quote timings skip empty rounds. Pair only identical public
+  // request sets from this completion, never unrelated fallback subsets.
+  if(pairToken){
+    const a=focusWindows.eastmoney.at(-1),b=focusWindows.tencent.at(-1);
+    a.pairedEmpty=b.pairedEmpty=a.counts.inWindow===0&&b.counts.inWindow===0;
+  }
   priorFocusBatch={asOf,session,rows:nextRows};
 }
-function preferFocusBackup(now){
+function preferFocusBackup(now,trace){
+  const decide=(reason,prefer=false)=>{
+    if(trace)trace.reason=reason;
+    return prefer;
+  };
   // Three pairs of real completions. A single bad batch, a supplier
   // contradiction, a timer firing, or a transport 200 never shifts priority.
   const source=focusWindows.eastmoney,spare=focusWindows.tencent;
-  if(source.length<3||spare.length<3||now-source.at(-1).asOf>=30000)return false;
+  if(source.length<3||spare.length<3)return decide('insufficient-history');
+  if(now-source.at(-1).asOf>=30000)return decide('expired-primary-history');
   const session=focusTradingSession(now);
-  if(!session)return false;
+  if(!session)return decide('outside-session');
   const good=b=>b&&b.asOf<=now&&now-b.asOf<60000&&b.counts.requested>0&&
     b.timing.eligible===b.counts.requested&&b.counts.inWindow===b.counts.requested&&
     !b.timing.counts.abnormalOrder&&!b.timing.counts.sourceRepeated&&!b.timing.counts.reusedReceipt;
   const last=spare.at(-1);
-  if(!good(last)||now-last.asOf>10000||last.timing.counts.advancedReceived5To10!==last.counts.requested)return false;
+  if(!good(last)||now-last.asOf>10000||last.timing.counts.advancedReceived5To10!==last.counts.requested)return decide('backup-timing-unverified');
   const previous=source.slice(-3);
-  return previous.every((b,i)=>{
+  const eligible=previous.every((b,i)=>{
     const w=focusTradingSession(b.asOf);
     if(w?.day!==session.day||w.window!==session.window||b.counts.inWindow||b.counts.conflict||
        b.counts.invalid||b.counts.withheld||b.counts.notDispatched||i&&b.asOf<=previous[i-1].asOf)return false;
-    const pair=spare.findLast(r=>r.asOf===b.asOf);
+    if(!b.pairToken)return false;
+    const pair=spare.findLast(r=>r.pairToken===b.pairToken&&r.asOf===b.asOf);
     return good(pair)&&pair.counts.requested===b.counts.requested&&
       (i===0||pair.timing.counts.advancedReceived5To10===pair.counts.requested);
   });
+  return eligible?decide('three-paired-recoveries',true):decide('paired-recovery-unverified');
 }
 function focusQuoteSummary(){
   const readAt=Date.now(),session=officialFocusSession(readAt);
   const result={};
   for(const [provider,window] of Object.entries(focusWindows)){
     const history=summarizeFocusWindow(window);
+    const last=window.at(-1);
+    if(last?.routeDecision)history.lastRoute={...last.routeDecision,
+      publishedAt:last.asOf,samePublicSample:!!last.pairToken};
     history.currentSession=null;
     result[provider]=history;
     if(!session)continue;
@@ -2278,9 +2376,13 @@ function focusQuoteSummary(){
   return result;
 }
 function summarizeFocusWindow(window){
-  const sums={batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,consecutiveUnavailable:0,coveragePct:null};
+  const sums={pairedBatches:0,pairedEmpty:0,batches:window.length,asOf:window.at(-1)?.asOf??null,consecutiveEmpty:0,consecutiveUnavailable:0,coveragePct:null};
   const timing={eligible:0,outsideSession:0,unverified:0,...focusTimingCounts(),...focusTimingRanges()};
   for(const [index,batch] of window.entries()){
+    if(batch.pairToken){
+      sums.pairedBatches++;
+      if(batch.pairedEmpty)sums.pairedEmpty++;
+    }
     const {counts,timing:sample}=batch;
     for(const [key,count] of Object.entries(counts))sums[key]=(sums[key]??0)+count;
     sums.consecutiveEmpty=counts.inWindow?0:sums.consecutiveEmpty+1;
@@ -2304,6 +2406,9 @@ function batchQuoteWarn(provider, codes, reason) {
 }
 
 async function fetchBatchSnapshotEM(codes) {
+  // Leave time for the other provider within the five-second focus cycle.
+  // Keep the same in-flight key and governor, including shared restrictions.
+  const monitor=arguments[1]?.monitor===true;
   // Member order is a consumer presentation choice, not a different supplier
   // quote contract. Keep the outer caller's order while sharing one wire read.
   const requested = new Set(codes);
@@ -2311,14 +2416,18 @@ async function fetchBatchSnapshotEM(codes) {
   const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1` +
     `&fields=f12,f13,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f62,f66,f184,f124,f10,f11,f69,f72,f75,f78,f81,f84,f87`;
   // 普通传输故障可试现有 curl；限制响应直接退出，不切换传输。
-  const {data, receivedAt} = await dedup('em-batch-quote|' + u, async () => {
+  const {data, receivedAt, wire} = await dedup('em-batch-quote|' + u, async () => {
     let j = null;
-    try { j = await get(u); } catch (e) {
+    const deadline=monitor?Date.now()+2500:null;
+    try { j = monitor ? await get(u,2500,deadline) : await get(u); } catch (e) {
       if (e?.code === 'MARKET_RESTRICTED'||e?.rejectedBeforeStart===true) throw e;
     }
     if (j && (invalidSpotPayload(j)||invalidSpotPayload(j.data))) throw new Error('Eastmoney quote rejected');
     if (!j || !j.data || !j.data.diff){
-      try { j = await curlGet(u, 8000); }
+      const remaining=monitor?Math.min(2500,deadline-Date.now()):8000;
+      if(remaining<=0)throw Error('重点行情主源时间已用完');
+      try { j = monitor?await curlGet(u,remaining,undefined,false,
+        focusAdmission(remaining)):await curlGet(u,8000); }
       catch(e){
         if(e?.rejectedBeforeStart===true)Object.defineProperty(e,'earlierDispatch',{value:true});
         throw e;
@@ -2327,10 +2436,10 @@ async function fetchBatchSnapshotEM(codes) {
     if (!j || !j.data || !j.data.diff) throw new Error('snapshot EM+curl 双通道均无数据');
     if (!Array.isArray(j.data.diff)) throw new Error('Eastmoney batch quote shape unavailable');
     if (invalidSpotPayload(j)||invalidSpotPayload(j.data)) throw new Error('Eastmoney quote rejected');
-    return {data:j.data.diff, receivedAt:Date.now()};
+    return {data:j.data.diff, receivedAt:Date.now(),wire:typeof wireMarks!=='undefined'&&wireMarks.get(j)};
   });
   return data.filter(d => typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d)&&!invalidSpotPayload(d))
-    .map(d=>normalizeStock(d,{receivedAt}));
+    .map(d=>{const row=normalizeStock(d,{receivedAt});return wire?markWire(row,wire):row;});
 }
 
 // 个股资金流历史（日K级），返回最近 n 天主力净流入
@@ -2375,7 +2484,7 @@ async function fetchFundFlowDays(code, days = 6) {
 
 // curl 子进程 GET：每次真实请求使用同一供应商预算，不轮换域名
 // referer 可覆盖；保留现有代理环境，限制响应不会切换域名或传输方式。
-function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
+function curlGet(u, timeoutMs = 8000, referer, asBytes = false, admission) {
   // Prepare files before reserving a start. The run callback reaches execFile
   // synchronously, so slow local preparation cannot consume the wire interval.
   const os = require('os');
@@ -2383,15 +2492,18 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
   const headerFile = path.join(dir, 'headers');
   const bodyFile = path.join(dir, 'body');
   return marketRequests.run(u, async attempt => {
+      timeoutMs=wireBudget(timeoutMs,admission);
+      let wire;
       const transfer = await new Promise(resolve => {
-        attempt?.start('curl');
-        execFile('curl', ['--disable', '--silent', '--show-error', '--max-redirs', '0', '--max-time', String(Math.ceil(timeoutMs / 1000)),
+        wire=startWire(attempt,'curl');
+        execFile('curl', ['--disable', '--silent', '--show-error', '--max-redirs', '0', '--max-time', String(admission?timeoutMs/1000:Math.ceil(timeoutMs / 1000)),
           '--max-filesize', '8000000', '--proto', '=https', '--dump-header', headerFile,
           '--output', bodyFile, '--write-out', '%{http_code}',
           ...(String(u).startsWith('https://api.ashareapi.com/v1/kline?')?
             ['-H','User-Agent: FAYO/1.0 (historical research)','-H','Accept: application/json']:
             ['-H', 'User-Agent: Mozilla/5.0', '-H', 'Referer: ' + (referer || 'https://quote.eastmoney.com/')]), u],
           { maxBuffer: 65536, timeout: timeoutMs + 1000, windowsHide: true }, (err, stdout) => {
+            attempt?.endWire?.();
             // curl may fail its body transfer after receiving a restriction header.
             const code = Number(String(stdout || '').trim());
             resolve({ status: code >= 100 && code <= 599 ? code : 0, failed: !!err });
@@ -2421,9 +2533,9 @@ function curlGet(u, timeoutMs = 8000, referer, asBytes = false) {
       if (transfer.failed) throw new Error('market curl transport failed');
       if (status < 200 || status >= 300) throw new Error('market HTTP ' + status);
       if (fs.statSync(bodyFile).size > 8e6) throw new Error('market response too large');
-      if (asBytes) return fs.readFileSync(bodyFile);
-      return JSON.parse(fs.readFileSync(bodyFile, 'utf8'));
-  }).finally(() => {
+      if (asBytes) return markWire(fs.readFileSync(bodyFile),wire);
+      return markWire(JSON.parse(fs.readFileSync(bodyFile, 'utf8')),wire);
+  },admission).finally(() => {
       try { fs.rmSync(dir, { recursive: true, force: true }); }
       catch { console.warn('[em] market temporary cleanup failed'); }
   });
@@ -2556,10 +2668,14 @@ function flowBalance(t = {}) {
 }
 
 // ---------- 备用数据源：腾讯/新浪（共享各供应商预算）----------
-function txGet(url, referer = 'https://gu.qq.com') {
-  return nodeGetBytes(url, 8000, { 'User-Agent': 'Mozilla/5.0', 'Referer': referer });
+function txGet(url, referer = 'https://gu.qq.com', monitor = false) {
+  // The spare shares provider starts with indices and the roster sweep. Allow
+  // two one-second slots ahead of it, still within a single focus period.
+  const timeout=monitor?4000:8000;
+  return nodeGetBytes(url,timeout,{ 'User-Agent': 'Mozilla/5.0', 'Referer': referer },
+    monitor?{...focusAdmission(timeout,2800),focus:true}:undefined);
 }
-function requestQuoteBytes(url, {withReceipt=false}={}) {
+function requestQuoteBytes(url, {withReceipt=false,focusWire=false}={}) {
   // The server's index consumers share this same transport and supplier budget.
   // Do not expose a general URL fetcher through their fixed quote request path.
   let target;
@@ -2568,8 +2684,8 @@ function requestQuoteBytes(url, {withReceipt=false}={}) {
       url.length > 8192 || !/^\/q=(?:s_)?(?:sh|sz|bj)\d{6}(?:,(?:s_)?(?:sh|sz|bj)\d{6})*$/.test(target.pathname))
     return Promise.reject(Error('仅允许固定腾讯报价端点'));
   const contract=target.origin+'/q='+[...new Set(target.pathname.slice(3).split(','))].sort().join(',');
-  return dedup('quote-bytes|' + contract, async()=>({bytes:await txGet(url),receivedAt:Date.now()}))
-    .then(packet=>withReceipt?{bytes:Buffer.from(packet.bytes),receivedAt:packet.receivedAt}:Buffer.from(packet.bytes));
+  return dedup('quote-bytes|' + contract, async()=>({bytes:await txGet(url,undefined,focusWire===true),receivedAt:Date.now()}))
+    .then(packet=>withReceipt?{bytes:Buffer.from(packet.bytes),receivedAt:packet.receivedAt,wire:typeof wireMarks!=='undefined'&&wireMarks.get(packet.bytes)}:Buffer.from(packet.bytes));
 }
 const txJSON = async url => JSON.parse((await txGet(url)).toString('utf8'));
 
@@ -2686,13 +2802,27 @@ async function fetchKlineThs(code, days = 95) {
 
 // Full-market and priority reads share the same governor and physical request
 // coalescing as the legacy 60-code route. No parallel supplier starts here.
-async function collectTencentBlocks(requested,options){
+function tencentBlockOrder(requested,options){
   const focus=new Set((options.focus||[]).slice(0,220));
   // Focus symbols finish close to publication. Rotate the rest on successive
   // sweeps so that an outage does not repeatedly starve the same suffix.
-  const sorted=[...requested].sort(), regular=sorted.filter(c=>!focus.has(c));
+  // Keep the original focus suffix in place. C03 can only use spare
+  // capacity on a complete sweep; never defer gaps or change a focus tick.
+  const pools=new Set(options.incremental&&!options.monitor&&!options.priorCovered?.size&&Array.isArray(options.poolFocus)?
+    options.poolFocus.slice(0,220-focus.size):[]);
+  const sorted=[...requested].sort(), regular=sorted.filter(c=>!focus.has(c)&&!pools.has(c));
   const offset=Number.isSafeInteger(options.offset)&&options.offset>=0?options.offset%Math.max(1,regular.length):0;
-  const todo=[...regular.slice(offset),...regular.slice(0,offset),...sorted.filter(c=>focus.has(c))];
+  let order=[...regular.slice(offset),...regular.slice(0,offset)];
+  // Same roster, one round only. A truncated sweep must not repeatedly
+  // serve the overlapping prefix. Never carry prices or change focus order.
+  const prior=options.priorCovered;
+  if(options.incremental&&!options.monitor&&prior?.size)
+    order=[...order.filter(c=>!prior.has(c)),...order.filter(c=>prior.has(c))];
+  if(pools.size)order.push(...sorted.filter(c=>pools.has(c)&&!focus.has(c)));
+  return order.concat(sorted.filter(c=>focus.has(c)));
+}
+async function collectTencentBlocks(requested,options){
+  const todo=tencentBlockOrder(requested,options);
   const chosen=new Map();
   let limit=options.monitor?220:600,consecutive=0,completed=0,lastError;
   const sparse=[],trace=options.monitor?options.trace:null;
@@ -2701,7 +2831,7 @@ async function collectTencentBlocks(requested,options){
     const startedAt=Date.now();
     let rows,failed=false,notDispatched=false;
     try{
-      rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint});
+      rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint,focusWire:options.monitor===true});
       if(trace){
         for(const code of codes)trace.states.set(code,'noRow');
         for(const r of rows)trace.states.set(r.code,'returned');
@@ -2769,7 +2899,7 @@ async function fetchBatchSnapshotTx(codes) {
     const batchCodes = wireCodes.slice(i, i + wireLimit);
     try {
       const batch = batchCodes.map(c => txMarket(c) + c).join(',');
-      const {bytes,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`,{withReceipt:true});
+      const {bytes,receivedAt,wire}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${batch}`,{withReceipt:true,focusWire:options?.focusWire===true});
       const text = new TextDecoder('gbk').decode(bytes);
       const re = /v_(?:sh|sz|bj)(\d{6})="([^"]*)"/g;
       const wanted = new Set(batchCodes);
@@ -2797,7 +2927,7 @@ async function fetchBatchSnapshotTx(codes) {
         // in this process only. No JSON persistence, f10 alias or strategy use.
         const extra=f.length>=50?Object.freeze({code:m[1],price,quoteAt,receivedAt,
           upper:scaled(f[47]),lower:scaled(f[48]),ratio:scaled(f[49])}):null;
-        out.push({
+        const parsed={
           ...(extra?{[Symbol.for('fayo.tx.quoteCheck')]:extra}:{}),
           quoteSource: 'tencent', priceBasis:'unadjusted', quoteAt, receivedAt, quoteFreshness, baseAnalysisAllowed:true, canTrade:quoteFreshness === 'recent-unverified',
           quoteMode:'public-live-unverified',tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null,
@@ -2808,7 +2938,8 @@ async function fetchBatchSnapshotTx(codes) {
           high: scaled(f[33]), low: scaled(f[34]), open: scaled(f[5]), preClose: scaled(f[4]),
           mktcap: scaled(f[45], 8), floatCap: scaled(f[44], 8),
           speed: null, speedStatus:"no-verified-field", listedDate: null, mainInflow: null, mainPct: null
-        });
+        };
+        out.push(wire?markWire(parsed,wire):parsed);
       }
       completed++;
       consecutiveFailures = 0;
@@ -2993,10 +3124,12 @@ async function fetchIdxRt() {
     const {bytes:buf,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${Object.keys(symbols).join(',')}`,{withReceipt:true});
     const text = new TextDecoder('gbk').decode(buf);
     const re = /v_((?:sh|sz)\d{6})="([^"]*)"/g;
-    const out = [];
+    const out = [], rejected = new Set();
+    const {matchesTencentIndex}=require('./src/core/public-market');
     let m;
     while ((m = re.exec(text))) {
       const f = m[2].split('~');
+      if(!matchesTencentIndex(m[1],f)){rejected.add(symbols[m[1]]);continue;}
       const code = symbols[m[1]], price = /^[+]?(?:\d+\.?\d*|\.\d+)$/.test(f[3]) ? Number(f[3]) : null;
       if (f.length > 32 && Number.isFinite(price) && price > 0 && code) {
         let quoteAt=null;
@@ -3010,7 +3143,7 @@ async function fetchIdxRt() {
           tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null});
       }
     }
-    return out;
+    return out.filter(row=>!rejected.has(row.code));
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; return []; }
 }
 
@@ -3061,6 +3194,12 @@ function thsGet(url, timeout = 8000) {
   return nodeGetBytes(url, timeout, {
     'User-Agent': 'Mozilla/5.0', 'Referer': 'https://stockpage.10jqka.com.cn/'
   }).then(bytes => bytes.toString('utf8'));
+}
+// Retain original bytes and receipt clock for the bounded offline close importer.
+async function fetchThsCloseHead(code){
+  if(!/^\d{6}$/.test(code))throw Error('invalid close symbol');
+  const raw=await thsGet(THS_HEAD+code+'/last.js',12000);
+  return {raw,receivedAt:Date.now()};
 }
 const thsActiveObservations = new Map();
 const THS_ACTIVE_OBSERVATION_LIMIT = 50;
@@ -3288,7 +3427,7 @@ function readDailyReview(code,now) {
   return r;
 }
 
-module.exports = { get, delay, pool, stageDailyReview, readDailyReview, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, readThsActiveObservation, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
+module.exports = { get, delay, pool, tencentBlockOrder, fetchThsCloseHead, stageDailyReview, readDailyReview, classifyNetErr, fetchAllStocks, fetchAllStocksEM, fetchKlineEM, fetchKlineTx, fetchKlineThs, guardDayRow, rebuildDayRow, appendDayRow, dayGuardStats, thsKlineDown, fetchKlineBulk, emKlineDown, fetchSectorFlow, fetchZTPool, fetchZTPoolThs, fetchZTPoolLatestDay, fetchDTCount, thsHighDays, fetchKline, fetchBatchSnapshot, fetchFundFlowDays, fetchBatchFlowEM, flowBalance, fetchGlobal, fetchIdxRt, fetchBatchSnapshotTx, fetchExtQuotes, fetchSinaSectors, fetchSinaSectorStocks, fetchBoardStocks, fetchStockBoards, fetchThsActive, fetchThsActiveBatch, readThsActiveObservation, fetchLhb, judgeWhale, fetchZtReason, WHALE_KEYS, dedup, inflightSize, backoffStats, fetchAuctionTicks, parseTxAuctionMinute, fetchIndustryAll };
 
 module.exports.setProviderCalendar = setProviderCalendar;
 module.exports.requestQuoteBytes = requestQuoteBytes;

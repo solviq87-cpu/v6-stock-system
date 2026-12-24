@@ -66,30 +66,65 @@ test('history refresh route reuses disk through repeated requests and retains a 
  const disk=new Map([[complete.code,complete],[longer.code,longer]]),memory=new Map(),calls=[];
  class FixtureDate extends Date {static now(){return now;}}
  const execute=new Function('p','req','res','body','json','requireEditor','require','path','KLINE_CACHE',
-  'S','_klineAt','configuredTradingCalendar','V6HistoricalRefresh','V6AdaptCache','klineSet','em','Date',code);
- const request=(codes,allowed=true)=>execute('/api/research/history-refresh',{method:'POST'},{},JSON.stringify({codes}),
-  (_res,result)=>result,()=>allowed,name=>{
+  'S','_klineAt','configuredTradingCalendar','V6HistoricalRefresh','V6AdaptCache','V6MemoryResearch','klineSet','em','Date','isEditorReq','isReplica','u',code);
+ const request=(codes,allowed=true,query='')=>execute('/api/research/history-refresh',{method:'POST'},{},JSON.stringify({codes}),
+  (_res,result)=>result,()=>allowed!==false,name=>{
+   if(name==='node:util')return require(name);
+   if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>1};
+   if(name==='./src/server/research-read-reply')return {createResearchReadReply:()=>((status,value)=>value)};
    assert.equal(name,'./src/core/bounded-evidence-json');
    return {readBoundedJson:filename=>disk.get(path.basename(filename,'.json'))};
   },path,'/isolated-history',{klines:memory},new Map(),{isOpen},
   options=>refreshHistorical({...options,now}),
   (symbol,k,options)=>adaptCachedKline(symbol,k,{...options,now}),
-  (symbol,k)=>memory.set(symbol,k),{fetchKline:async (symbol,n)=>{calls.push([symbol,n]);return snapshot(symbol);}},FixtureDate);
+  (symbol,k,options)=>require('../src/strategy/cached-kline-adapter').adaptMemoryResearch(symbol,k,{...options,now}),
+  (symbol,k)=>memory.set(symbol,k),{fetchKline:async (symbol,n)=>{calls.push([symbol,n]);return snapshot(symbol);}} ,FixtureDate,()=>typeof allowed==='function'?allowed():allowed,()=>false,new URL('http://localhost/'+query));
  assert.equal(await request(['000001'],false),undefined);
+ for(const bad of [[1],[['000001']],['000001','000001']])assert.equal((await request(bad)).ok,false);
+ let grants=0;
+ assert.equal((await request(['000001'],()=>++grants===1)).ok,false);
+ assert.equal(memory.size,0);
+ const race=await request(['000001'],()=>{if(++grants===4)disk.delete('000001');return true;});
+ assert.match(race.rejected[0].reason,/磁盘历史变更/);
+ assert.equal(memory.size,0);
+ disk.set(complete.code,complete);
  for(let i=0;i<2;i++){
   const result=await request(['000001']);
   assert.equal(result.success,0);
   assert.equal(result.reused,1);
   assert.equal(result.source,'existing-history-cache');
   assert.equal(result.accepted[0].reusedCache,true);
+  assert.equal(result.accepted[0].promotedFromDisk,i===0);
+  assert.equal(result.accepted[0].memoryReady,true);
   assert.equal(result.accepted[0].sourceReceivedAt,complete.receivedAt);
  }
+ assert.deepEqual(calls,[]);
+ for(const query of ['?codes=000002','?token=a&token=b','?token=wrong'])
+  assert.equal((await request(['000001'],true,query)).ok,false);
+ const changed=snapshot('000001');
+ changed.rows.at(-1).volume+=1000;
+ disk.set('000001',changed);
+ disk.set('000004',snapshot('000004'));
+ const mixed=await request(['000001','000004']);
+ assert.equal(mixed.source,'existing-history-cache');
+ assert.deepEqual(mixed.accepted.map(x=>x.code),['000004']);
+ assert.match(mixed.rejected[0].reason,/历史缓存不一致/);
+ assert.equal(memory.get('000001'),complete);
+ assert.equal(disk.get('000001'),changed);
  assert.deepEqual(calls,[]);
  const result=await request(['000002']);
  assert.deepEqual(calls,[['000002',120]]);
  assert.equal(result.success,0);
  assert.match(result.rejected[0].reason,/保留既有长窗/);
- assert.equal(memory.size,0);
+ assert.equal(memory.size,2);
+ assert.equal(memory.get('000001'),complete);
+ grants=0;
+ const concurrent=await request(['000003'],()=>{
+  if(++grants===3)disk.set('000003',{...snapshot('000003'),receivedAt:complete.receivedAt+1});
+  return true;
+ });
+ assert.match(concurrent.rejected[0].reason,/已有更新的磁盘日线/);
+ assert.equal(memory.has('000003'),false);
  assert.equal(disk.get('000002'),longer);
 });
 
@@ -132,5 +167,59 @@ test('a verified same-source recent suffix fills only the missing sessions and r
   assert.deepEqual(calls,[7,120]);
   assert.equal(item.incremental,undefined);
   assert.equal(item.kline,full);
+ }
+});
+
+test('complete memory does not hide a longer or later disk receipt, conflicts stay isolated',async()=>{
+ const code='000001',short=snapshot(code),long=snapshot(code,140);
+ let reads=0;
+ const run=async (...sources)=>(await refreshHistorical({codes:[code],now,isOpen,adapt:adaptCachedKline,
+  readCached:()=>sources,fetchKline:()=>{reads++;}})).items[0];
+ assert.equal((await run(short,long)).kline,long);
+ assert.equal((await run(long,short)).kline,long);
+ const newer={...long,receivedAt:long.receivedAt+1};
+ assert.equal((await run(short,newer)).kline,newer);
+ const conflict=structuredClone(long);
+ conflict.rows.at(-1).close=10.2;
+ assert.equal((await run(short,conflict)).cacheConflict,true);
+ assert.equal((await run(conflict,short)).cacheConflict,true);
+ assert.equal((await run(short,{...long,adjustmentVersion:"other"})).cacheConflict,true);
+ assert.equal((await run(short,{...long,code:'000002'})).kline,short);
+ assert.equal(reads,0);
+});
+
+test('only a reported closing print can be checked against an independent raw archive',()=>{
+ const {compareOriginalClose}=require('../src/strategy/historical-refresh');
+ const row={date:lastClosed,open:10,close:10,high:11,low:9,reportedVolumeShares:10001,sourceKind:'ths-realhead-close'};
+ const k={symbol:'000001',src:'ths',sessionClose:{kind:row.sourceKind},rows:[row]};
+ const meta={originalArchive:true,priceBasis:'unadjusted',volumeUnit:'shares',provider:'sina',observationHash:'a',receivedAt:now};
+ const last={...row,complete:true,provider:'sina',volume:10001};
+ const record={rows:[last],readMeta:{snapshot:meta},researchOnly:true,canTrade:false,canNotify:false,observationHash:'a'};
+ assert.equal(compareOriginalClose(k,record).matched,true);
+ assert.equal(compareOriginalClose(k,null),null);
+ assert.equal(compareOriginalClose({...k,sessionClose:null},record),null);
+ assert.equal(compareOriginalClose(k,{...record,observationHash:'b'}),null);
+ assert.equal(compareOriginalClose(k,{...record,rows:[{...last,date:'2026-12-16'}]}),null);
+ assert.equal(compareOriginalClose(k,{...record,rows:[{...last,volume:10000}]}).matched,false);
+ assert.equal(compareOriginalClose(k,{...record,rows:[{...last,close:10.01}]}).matched,false);
+});
+
+test('same receipt cannot change first observations or trading status on refresh or gap fill',async()=>{
+ const code='000001';
+ for(const end of [lastClosed,'2026-12-16']){
+  const original=snapshot(code,120,end);
+  let calls=0;
+  const run=async sources=>(await refreshHistorical({codes:[code],now,isOpen,adapt:adaptCachedKline,
+   readCached:()=>sources,fetchKline:async()=>{calls++;return null;}})).items[0];
+  for(const change of [{firstObservedAt:original.receivedAt},{tradable:false},{priceKnownAt:original.receivedAt}]){
+   const changed=snapshot(code,140,end);
+   Object.assign(changed.rows.at(-3),change);
+   for(const pair of [[original,changed],[changed,original]]){
+    const result=await run(pair);
+    assert.equal(result.cacheConflict,true);
+    assert.deepEqual(result.attempts,[]);
+   }
+  }
+  assert.equal(calls,0);
  }
 });

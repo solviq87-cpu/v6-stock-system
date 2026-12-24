@@ -11,7 +11,7 @@ function runHistoricalValidation(history){
  catch(e){return {status:'invalid',reason:String(e.message||e).slice(0,180),metrics:null};}
 }
 
-async function buildDecisionResearch({fetchSnapshot,now=Date.now(),candidates=[],scores,scoreSource,scoreDate,
+async function buildDecisionResearch({fetchSnapshot,now,candidates=[],scores,scoreSource,scoreDate,
  minCoverage=0.8,ruleInputs={},history,breadthDailyRoot,breadthDailyAuthorize}={}){
  if(!Array.isArray(candidates)||candidates.length>50)throw Error('候选池必须为不超过50条的数组');
  const market=await researchLiveMarket({fetchSnapshot,now,candidates,scores,scoreSource,scoreDate,minCoverage,breadthDailyRoot,breadthDailyAuthorize});

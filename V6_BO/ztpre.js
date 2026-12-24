@@ -63,10 +63,13 @@ function maN(rows, i, n) {
   for (let j = i - n + 1; j <= i; j++) { if (j < 0) continue; s += nN(rows[j], ['close', 'c']); c++; }
   return c ? s / c : null;
 }
-function kdjAt(rows, i, n = 9) {
+// Scope state to one immutable input window. Compute no bars beyond the feature date.
+function kdjAt(rows, i, series, n = 9) {
   if (i < n) return null;
-  let k = 50, d = 50;
-  for (let t = n - 1; t <= i; t++) {
+  if(series[i])return series[i];
+  const start=Math.max(n-1,series.length);
+  let k=series[start-1]?.k??50,d=series[start-1]?.d??50;
+  for(let t=start;t<=i;t++){
     let hi = -Infinity, lo = Infinity;
     for (let j = t - n + 1; j <= t; j++) {
       const h = nN(rows[j], ['high', 'h']), l = nN(rows[j], ['low', 'l']);
@@ -74,11 +77,13 @@ function kdjAt(rows, i, n = 9) {
       if (l > 0 && l < lo) lo = l;
     }
     const c = nN(rows[t], ['close', 'c']);
-    if (!(hi > lo) || !(c > 0)) continue;
-    k = (2 / 3) * k + (1 / 3) * ((c - lo) / (hi - lo) * 100);
-    d = (2 / 3) * d + (1 / 3) * k;
+    if(hi>lo&&c>0){
+      k = (2 / 3) * k + (1 / 3) * ((c - lo) / (hi - lo) * 100);
+      d = (2 / 3) * d + (1 / 3) * k;
+    }
+    series[t]={k,d};
   }
-  return { k, d, j: 3 * k - 2 * d };
+  return series[i];
 }
 function emaArr(arr, n) {
   const k = 2 / (n + 1); const out = []; let p = arr[0];
@@ -112,7 +117,7 @@ function fxAt(rows, i) {
 
 // ── 前窗特征提取：站在"今天收盘"看，明天会不会涨停 ─────────────────────────
 // i = 当天（ closes[i] 已知，i+1 是明天）。特征全部只用 ≤ i 的数据，绝不偷看未来。
-function extract(rows, i, opt = {}) {
+function extract(rows, i, opt = {}, series = []) {
   // ⚠️ 不能写 `i >= rows.length - 1`：那是为训练（需要 i+1 才能打标签）留的约束，
   //    但**每日实时扫描就是要算最后一根**，写成那样会让今天的数据永远算不出来
   //    （2026-10-01 踩：离线验证时 extract(rows, len-1) 直接返回 null）。
@@ -148,10 +153,10 @@ function extract(rows, i, opt = {}) {
   }
   // KDJ
   let kdjS = 1, kdjK = null;
-  const kd = kdjAt(rows, i);
+  const kd = kdjAt(rows, i, series);
   if (kd) {
     kdjK = kd.k;
-    const prev = kdjAt(rows, i - 1);
+    const prev = kdjAt(rows, i - 1, series);
     const justGold = prev && prev.k <= prev.d && kd.k > kd.d;
     if (justGold) kdjS = 1;                       // 刚金叉
     else if (kd.k > kd.d) kdjS = kd.k >= 80 ? 2 : 1;  // 多头（≥80 记超买，同档）
@@ -259,9 +264,10 @@ function ingest(rows, code, opt = {}) {
   if(last && dates.at(-1)<=last)return {added:0,n:d.n,baseZt:d.baseZt};
   const from=last ? dates.indexOf(last) : 30;
   if(from<30)return {added:0,pending:'window-gap'};
+  const series=[];
   let added = 0, pending;
   for (let i = from; i < rows.length - 1; i++) {
-    const f = extract(rows, i, opt);
+    const f = extract(rows, i, opt, series);
     const lb = labelOf(rows, i, opt);
     if (!f || !lb) { pending='incomplete-sample'; break; }
     for (let di = 0; di < f.keys.length; di++) {
@@ -296,7 +302,7 @@ function ingest(rows, code, opt = {}) {
 }
 
 // 批量入库
-function ingestAll(rowsByCode, opt = {}) {
+function* ingestSteps(rowsByCode, opt = {}) {
   const d = db();
   let added = 0, codes = 0;
   const pending={};
@@ -318,10 +324,29 @@ function ingestAll(rowsByCode, opt = {}) {
       added += r.added;
       if(r.pending)pending[code]=r.pending; else codes++;
     } catch(error) { _db=null; throw error; }
+    yield;
   }
   d.rules = mineRules(d);
   if(added)save();
   return { ok: !Object.keys(pending).length, pending, added, codes, n: d.n, baseZt: d.baseZt, baseHit: d.baseHit, rules: d.rules.length };
+}
+
+// Both callers count identical samples, mine once and commit once.
+function ingestAll(rowsByCode,opt){
+  const steps=ingestSteps(rowsByCode,opt);
+  let step;
+  do { step=steps.next(); } while(!step.done);
+  return step.value;
+}
+async function ingestCooperatively(rowsByCode,opt){
+  const pause=require('node:timers/promises').setImmediate;
+  const steps=ingestSteps(rowsByCode,opt);
+  let deadline=Date.now()+20;
+  for(;;){
+    const step=steps.next();
+    if(step.done)return step.value;
+    if(Date.now()>=deadline){await pause();deadline=Date.now()+20;}
+  }
 }
 
 // 挖规律：哪些单维度档位的"次日封板率"显著高于基准
@@ -428,6 +453,6 @@ function whyText(pred, f) {
 }
 
 module.exports = {
-  VER, DIMS, HIT_THR, extract, labelOf, ingest, ingestAll, mineRules, predict, whyText,
+  VER, DIMS, HIT_THR, extract, labelOf, ingest, ingestAll, ingestCooperatively, mineRules, predict, whyText,
   scoreOf, db, load, save, newDb
 };

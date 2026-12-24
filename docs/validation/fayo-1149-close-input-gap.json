@@ -1,0 +1,84 @@
+{
+  "rawHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "gap": {
+    "kind": "close-input-gap",
+    "day": "2026-12-21",
+    "knownAt": 1797840575701,
+    "market": {
+      "day": "2026-12-21",
+      "source": "腾讯收盘行情 · 新浪名册",
+      "quoteAt": 1797840573000,
+      "knownAt": 1797840575701,
+      "observed": 5574,
+      "total": 5582,
+      "adv": 4713,
+      "dec": 776,
+      "flat": 85
+    },
+    "counts": {
+      "roster": 5582,
+      "observed": 5574,
+      "unobserved": 8,
+      "outsideBoard": 0,
+      "excludedByPolicy": 2543,
+      "missingCapital": 0,
+      "missingHistory": 3031,
+      "invalidHistory": 0,
+      "evaluated": 0
+    },
+    "historicalOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "decisionUsable": false,
+    "liveCertified": false,
+    "completeForScope": false,
+    "fullMarketVerified": false
+  },
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "paths": [
+        {
+          "route": "/nova/index.html#/opportunities/matches",
+          "text": "2026-12-21 盘后复算未判定 · 行情 5574/5582 · 未观测 8 · 范围外 0 · 规则排除 2543 · 缺市值 0 · 缺日线 3031 · 日线不符 0 · 无可判定样本，未发布命中或评分",
+          "visible": true
+        },
+        {
+          "route": "/nova/muse-live.html",
+          "text": "2026-12-21 盘后复算未判定 · 行情 5574/5582 · 未观测 8 · 范围外 0 · 规则排除 2543 · 缺市值 0 · 缺日线 3031 · 日线不符 0 · 无可判定样本，未发布命中或评分",
+          "visible": true
+        },
+        {
+          "route": "/",
+          "text": "2026-12-21 盘后复算未判定 · 行情 5574/5582 · 未观测 8 · 范围外 0 · 规则排除 2543 · 缺市值 0 · 缺日线 3031 · 日线不符 0 · 无可判定样本，未发布命中或评分",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "paths": [
+        {
+          "route": "/nova/index.html#/opportunities/matches",
+          "text": "2026-12-21 盘后复算未判定 · 行情 5574/5582 · 未观测 8 · 范围外 0 · 规则排除 2543 · 缺市值 0 · 缺日线 3031 · 日线不符 0 · 无可判定样本，未发布命中或评分",
+          "visible": true
+        },
+        {
+          "route": "/nova/muse-live.html",
+          "text": "2026-12-21 盘后复算未判定 · 行情 5574/5582 · 未观测 8 · 范围外 0 · 规则排除 2543 · 缺市值 0 · 缺日线 3031 · 日线不符 0 · 无可判定样本，未发布命中或评分",
+          "visible": true
+        },
+        {
+          "route": "/m",
+          "text": "2026-12-21 盘后复算未判定 · 行情 5574/5582 · 未观测 8 · 范围外 0 · 规则排除 2543 · 缺市值 0 · 缺日线 3031 · 日线不符 0 · 无可判定样本，未发布命中或评分",
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "isolatedEmptyHistory": true,
+  "physicalDevice": false,
+  "pushCalls": 0
+}

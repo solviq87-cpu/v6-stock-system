@@ -82,3 +82,42 @@ test('review reuses a settled matching archive and cannot shrink a wider receipt
   assert.equal(h.S.klines.get('600000').receivedAt,cutoff);
  }
 });
+test('missing, malformed or conflicting pool day never stamps retained relay rows with today',()=>{
+ const {c,S}=harness(2);
+ const old=S.yierList=[{code:'600099'}];
+ S.yierAsOf='20261112';
+ c.scanYiEr=()=>{throw Error('unreachable');};
+ vm.runInContext(fn('refreshStrategyCards'),c);
+ for(const day of ['',null,'20260230','29990101','20261113']){
+  S.ztDay=day;
+  S.ztPool[0].researchEvidence={tradeDate:'2026-11-12'};
+  assert.equal(c.refreshStrategyCards('check','yier'),0);
+  assert.equal(S.yierList,old);
+  assert.equal(S.yierAsOf,'20261112');
+ }
+});
+test('historical relay uses the supplied batch and never consults current beta or current bars',()=>{
+ const {c,S}=harness(2);
+ const local={...S,historicalOnly:true,beta:0,klines:new Map([['600000',{rows:bars()}]])};
+ S.ztPool=[];
+ c.todayBeta=c.krowsOf=()=>{throw Error('live input');};
+ const trace=new Map();
+ const rows=c.scanYiEr(local,trace);
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].code,'600000');
+ assert.equal(trace.get('600001').status,'unknown');
+ assert.equal('score' in trace.get('600001'),false);
+});
+test('undated cold-start rows remain non-actionable in memory without creating a dated record',()=>{
+ const {c,S}=harness(1);
+ S.ztDay='';
+ c.scanYiEr=()=>[{code:'600000'}];
+ vm.runInContext(fn('refreshStrategyCards'),c);
+ assert.equal(c.refreshStrategyCards('cold','yier'),1);
+ assert.equal(S.yierAsOf,'');
+ const row=S.yierList[0];
+ assert.equal(row.sourceDateUnknown,true);
+ assert.equal(row.canNotify,false);
+ assert.equal(row.canTrade,false);
+ assert.equal(row.decisionUsable,false);
+});

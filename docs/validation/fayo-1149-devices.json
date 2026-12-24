@@ -1,0 +1,55 @@
+{
+  "routes": {
+    "/api/lock/devices": "已读取"
+  },
+  "fields": [
+    [
+      "C15",
+      "/api/lock/devices",
+      "items[].id",
+      "ok"
+    ],
+    [
+      "C15",
+      "/api/lock/devices",
+      "items[].role",
+      "ok"
+    ],
+    [
+      "C15",
+      "/api/lock/devices",
+      "items[].ts",
+      "ok"
+    ],
+    [
+      "C15",
+      "/api/lock/devices",
+      "items[].idleLeftHours",
+      "ok"
+    ],
+    [
+      "C15",
+      "/api/lock/devices",
+      "viewIdleHours",
+      "ok"
+    ]
+  ],
+  "day": "2026-12-18",
+  "elapsedMs": 1957,
+  "roles": [
+    "edit",
+    "view"
+  ],
+  "viewIdleHours": 24,
+  "remaining": 24,
+  "denied": [
+    "anonymous",
+    "viewer",
+    "invalid-action"
+  ],
+  "pruned": [
+    0,
+    0
+  ],
+  "retained": 2
+}

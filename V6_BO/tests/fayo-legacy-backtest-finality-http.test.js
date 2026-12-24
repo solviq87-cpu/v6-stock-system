@@ -3,11 +3,13 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {createFixture}=require('./helpers/v6-studio-fixture');
 const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8'),anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
 const at=time=>Date.parse('2026-12-01T'+time+':00+08:00');
-async function fixture(t,{time='10:30',receivedAt=at('10:30'),disk=false}={}){
+async function fixture(t,{time='10:30',receivedAt=at('10:30'),disk=false,closeEnabled=false}={}){
  const bars=Array.from({length:60},(_,i)=>({date:new Date(Date.parse('2026-12-01T00:00:00Z')-(59-i)*86400000).toISOString().slice(0,10),open:10,high:i===59?11:10.2,low:9.8,close:i===59?10.8:10,volume:100000,amount:1000000,pct:i===59?8:0,turnover:4}));
  const snapshot={code:'600000',rows:bars,...(receivedAt!==null?{receivedAt}:{})};
  const seed=disk?`S.klines.clear();`:`S.klines.clear();klineSet('600000',${JSON.stringify(snapshot)});`;
- const f=await createFixture({count:1,clockOffsetMs:at(time)-Date.now(),serverSource:source.replace(anchor,anchor+seed)});t.after(()=>f.close());
+ const configured=closeEnabled?source.replace('const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR',
+  "process.env.V6_CLOSE_HISTORY_DIR=process.env.V6_LOCAL_BREADTH_DIR=path.join(__dirname,'no-close-batch');const closeScanRuntime=process.env.V6_CLOSE_HISTORY_DIR"):source;
+ const f=await createFixture({count:1,clockOffsetMs:at(time)-Date.now(),serverSource:configured.replace(anchor,anchor+seed)});t.after(()=>f.close());
  if(disk){const dir=path.join(f.tmp,'.kline_cache');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'600000.json'),JSON.stringify(snapshot));}
  return f;
 }
@@ -55,6 +57,10 @@ test('C22 starts by editor POST only, shares active identity and keeps previous 
  };
  assert.equal((await f.request('/api/backtest','POST',{token:f.token},f.viewerToken)).body.locked,true);
  assert.equal((await f.request('/api/backtest','POST',{token:f.viewerToken})).status,400);
+ for(const [path,params] of [['/api/backtest',{action:'stop'}],['/api/backtest?action=stop',{}],['/api/backtest',{action:'cancel'}]]){
+   assert.equal((await f.request(path,'POST',params)).status,400);
+   assert.equal((await read()).pending,false);
+ }
  assert.equal((await f.request('/api/backtest','POST',[])).status,400);
  assert.equal((await read()).pending,false);
  const first=await start();assert.equal(first.reused,false);assert.match(first.runId,/^[0-9a-f-]{36}$/);
@@ -113,9 +119,44 @@ test('C22 receipt rejects future, inflated or public research and rechecks autho
  const original=store.restore(root,at('16:02'));
  assert.equal(original.runId,r.runId);
  assert.throws(()=>store.restore(root,at('15:59')));
+ const archive={day:'2026-12-01',snapshotId:'f'.repeat(24),roster:3,observed:2,verifiedHistories:2,insufficient:1};
+ for(const patch of [{day:'2026-11-29'},{snapshotId:'wrong'},{roster:1},{observed:1},{insufficient:0}]){
+   const mismatch=structuredClone(original);
+   mismatch.result.inputQuality.archive={...archive,...patch};
+   assert.throws(()=>store.save(root,mismatch),/回测分母/);
+ }
+ for(const mutate of [
+   r=>r.分数段命中率['80-100'].frequencyPct=101,
+   r=>r.分数段命中率['0-39'].历史事件频率='101%',
+   r=>r.高分事件频率='100.1%',
+   r=>r.明细样本[1]=r.明细样本[0],
+   r=>r.明细样本[0].nextDate=r.明细样本[0].date,
+   r=>r.明细样本[0].hit=null,
+   r=>r.明细样本[0].score=101,
+   r=>Object.assign(r.明细样本[0],{nextPct:8,hit:false}),
+   r=>r.明细样本[0].code='invalid'
+ ]){
+   const changed=structuredClone(original);mutate(changed.result);
+   assert.throws(()=>store.save(root,changed),/频率|明细|评分段/);
+ }
+ assert.deepEqual(store.restore(root,at('16:02')),original);
  const bad=structuredClone(original);bad.result.总样本++;
  assert.throws(()=>store.save(root,bad));
  assert.throws(()=>store.save(path.join(f.tmp,'public','scores'),original));
  assert.throws(()=>store.save(root,{...original,runId:require('node:crypto').randomUUID()},()=>{throw Error('revoked');}),/revoked/);
  assert.deepEqual(store.restore(root,at('16:02')),original);
+});
+
+test('C22 midday recess uses settled history without borrowing the unfinished close; a required close still blocks',async t=>{
+ const midday=await fixture(t,{time:'12:05',closeEnabled:true});
+ const result=await run(midday);
+ assert.equal(result.inputQuality.eligibleStocks,1);
+ assert.equal(result.inputQuality.archive,undefined);
+ assert.equal(hits(result),0);
+ const evening=await fixture(t,{time:'16:00',closeEnabled:true});
+ const failure=await run(evening);
+ assert.equal(failure.empty,true);
+ assert.equal(failure.runId,null);
+ assert.match(failure.failedRunId,/^[a-f0-9-]{36}$/);
+ assert.match(failure.error,/收盘档案/);
 });

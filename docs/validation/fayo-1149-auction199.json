@@ -1,0 +1,1144 @@
+{
+  "archiveHash": "ea6738eff3f018d5294ced9d19b865b28da75ca732410c2fec6644442db5a35e",
+  "rows": [
+    {
+      "date": "20261221",
+      "code": "603069",
+      "name": "海汽集团",
+      "auctionPct": 10.02,
+      "floatCap": 4095000000,
+      "mainInflow": null,
+      "score": 14,
+      "trap": false,
+      "trapWhy": "",
+      "why": [
+        "竞价10.02%近一字",
+        "小盘易拉升"
+      ],
+      "risk": [
+        "竞价近乎一字，开盘可能买不进",
+        "竞价额排名未知",
+        "高开较多，注意冲高回落",
+        "竞价资金证据待核验"
+      ],
+      "factors": [
+        "竞价涨幅近一字",
+        "小盘易拉"
+      ],
+      "prob": 3,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 2,
+        "kind": "indicative-reference",
+        "observedAt": 1797816193178,
+        "recordedAt": 1797816202446,
+        "quoteAt": 1797816120000,
+        "receivedAt": 1797816132708,
+        "source": "eastmoney-auction",
+        "price": 12.96
+      },
+      "ticks": {
+        "preClose": 11.78,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 11.78,
+            "high": 11.78,
+            "low": 11.78
+          },
+          {
+            "t": "09:16",
+            "price": 12.96,
+            "high": 12.96,
+            "low": 12.96
+          },
+          {
+            "t": "09:17",
+            "price": 12.96,
+            "high": 12.96,
+            "low": 12.96
+          },
+          {
+            "t": "09:18",
+            "price": 12.96,
+            "high": 12.96,
+            "low": 12.96
+          },
+          {
+            "t": "09:19",
+            "price": 12.96,
+            "high": 12.96,
+            "low": 12.96
+          },
+          {
+            "t": "09:20",
+            "price": 12.96,
+            "high": 12.96,
+            "low": 12.96
+          },
+          {
+            "t": "09:21",
+            "price": 12.96,
+            "high": 12.96,
+            "low": 12.96
+          },
+          {
+            "t": "09:22",
+            "price": 12.96,
+            "high": 12.96,
+            "low": 12.96
+          },
+          {
+            "t": "09:23",
+            "price": 12.96,
+            "high": 12.96,
+            "low": 12.96
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "002617",
+      "name": "露笑科技",
+      "auctionPct": 4.91,
+      "floatCap": 11078000000,
+      "mainInflow": null,
+      "score": 0,
+      "trap": true,
+      "trapWhy": "竞价指示价波动：9:20前冲高+10.0%→9:20后回落5.9%",
+      "why": [
+        "竞价4.91%黄金区",
+        "中小盘弹性好"
+      ],
+      "risk": [
+        "竞价额排名未知",
+        "竞价资金证据待核验",
+        "竞价指示价波动：9:20前冲高+10.0%→9:20后回落5.9%"
+      ],
+      "factors": [
+        "竞价涨幅黄金区",
+        "竞价指示价冲高回落",
+        "中小盘"
+      ],
+      "prob": 2,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 2,
+        "kind": "indicative-reference",
+        "observedAt": 1797816193178,
+        "recordedAt": 1797816202446,
+        "quoteAt": 1797816120000,
+        "receivedAt": 1797816163860,
+        "source": "eastmoney-auction",
+        "price": 5.98
+      },
+      "ticks": {
+        "preClose": 5.7,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 5.7,
+            "high": 5.7,
+            "low": 5.7
+          },
+          {
+            "t": "09:16",
+            "price": 6.27,
+            "high": 6.27,
+            "low": 6.27
+          },
+          {
+            "t": "09:17",
+            "price": 6.27,
+            "high": 6.27,
+            "low": 6.27
+          },
+          {
+            "t": "09:18",
+            "price": 6.27,
+            "high": 6.27,
+            "low": 6.27
+          },
+          {
+            "t": "09:19",
+            "price": 6.27,
+            "high": 6.27,
+            "low": 6.27
+          },
+          {
+            "t": "09:20",
+            "price": 6.2,
+            "high": 6.27,
+            "low": 6.2
+          },
+          {
+            "t": "09:21",
+            "price": 6.18,
+            "high": 6.2,
+            "low": 6.18
+          },
+          {
+            "t": "09:22",
+            "price": 5.98,
+            "high": 6.16,
+            "low": 5.98
+          },
+          {
+            "t": "09:23",
+            "price": 5.9,
+            "high": 5.98,
+            "low": 5.9
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "600259",
+      "name": "中稀有色",
+      "auctionPct": 1.79,
+      "floatCap": 18904000000,
+      "mainInflow": null,
+      "score": 24,
+      "trap": false,
+      "trapWhy": "",
+      "why": [
+        "竞价1.79%温和",
+        "本批金额居前15%",
+        "中小盘弹性好"
+      ],
+      "risk": [
+        "竞价资金证据待核验"
+      ],
+      "factors": [
+        "竞价涨幅温和",
+        "本批金额居前15%",
+        "中小盘"
+      ],
+      "prob": 7,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 3,
+        "kind": "provider-opening-field-before-continuous",
+        "observedAt": 1797816340780,
+        "recordedAt": 1797816433551,
+        "quoteAt": 1797816331000,
+        "receivedAt": 1797816339793,
+        "source": "tencent",
+        "price": 56.19
+      },
+      "ticks": {
+        "preClose": 55.2,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 55.2,
+            "high": 55.2,
+            "low": 55.2
+          },
+          {
+            "t": "09:16",
+            "price": 56.29,
+            "high": 56.29,
+            "low": 56.29
+          },
+          {
+            "t": "09:17",
+            "price": 56.29,
+            "high": 56.29,
+            "low": 56.29
+          },
+          {
+            "t": "09:18",
+            "price": 56.29,
+            "high": 56.29,
+            "low": 56.29
+          },
+          {
+            "t": "09:19",
+            "price": 56.29,
+            "high": 56.29,
+            "low": 56.29
+          },
+          {
+            "t": "09:20",
+            "price": 56.29,
+            "high": 56.29,
+            "low": 56.29
+          },
+          {
+            "t": "09:21",
+            "price": 56.29,
+            "high": 56.29,
+            "low": 56.29
+          },
+          {
+            "t": "09:22",
+            "price": 56.25,
+            "high": 56.29,
+            "low": 56.25
+          },
+          {
+            "t": "09:23",
+            "price": 55.98,
+            "high": 56.25,
+            "low": 55.98
+          },
+          {
+            "t": "09:24",
+            "price": 55.78,
+            "high": 55.98,
+            "low": 55.7
+          },
+          {
+            "t": "09:25",
+            "price": 56,
+            "high": 56.15,
+            "low": 55.78
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "600123",
+      "name": "兰花科创",
+      "auctionPct": 0.71,
+      "floatCap": 8412000000,
+      "mainInflow": null,
+      "score": 18,
+      "trap": false,
+      "trapWhy": "",
+      "why": [
+        "竞价0.71%温和",
+        "本批金额居前35%",
+        "中小盘弹性好"
+      ],
+      "risk": [
+        "竞价资金证据待核验"
+      ],
+      "factors": [
+        "竞价涨幅温和",
+        "本批金额居前35%",
+        "中小盘"
+      ],
+      "prob": 6,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 3,
+        "kind": "provider-opening-field-before-continuous",
+        "observedAt": 1797816340780,
+        "recordedAt": 1797816433551,
+        "quoteAt": 1797816326000,
+        "receivedAt": 1797816339793,
+        "source": "tencent",
+        "price": 5.71
+      },
+      "ticks": {
+        "preClose": 5.67,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 5.67,
+            "high": 5.67,
+            "low": 5.67
+          },
+          {
+            "t": "09:16",
+            "price": 5.72,
+            "high": 5.73,
+            "low": 5.72
+          },
+          {
+            "t": "09:17",
+            "price": 5.72,
+            "high": 5.72,
+            "low": 5.72
+          },
+          {
+            "t": "09:18",
+            "price": 5.72,
+            "high": 5.72,
+            "low": 5.72
+          },
+          {
+            "t": "09:19",
+            "price": 5.72,
+            "high": 5.72,
+            "low": 5.72
+          },
+          {
+            "t": "09:20",
+            "price": 5.72,
+            "high": 5.72,
+            "low": 5.72
+          },
+          {
+            "t": "09:21",
+            "price": 5.7,
+            "high": 5.72,
+            "low": 5.7
+          },
+          {
+            "t": "09:22",
+            "price": 5.7,
+            "high": 5.7,
+            "low": 5.7
+          },
+          {
+            "t": "09:23",
+            "price": 5.7,
+            "high": 5.7,
+            "low": 5.7
+          },
+          {
+            "t": "09:24",
+            "price": 5.7,
+            "high": 5.7,
+            "low": 5.7
+          },
+          {
+            "t": "09:25",
+            "price": 5.71,
+            "high": 5.71,
+            "low": 5.69
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "600271",
+      "name": "航天信息",
+      "auctionPct": 0.88,
+      "floatCap": 12674000000,
+      "mainInflow": null,
+      "score": 18,
+      "trap": false,
+      "trapWhy": "",
+      "why": [
+        "竞价0.88%温和",
+        "本批金额居前35%",
+        "中小盘弹性好"
+      ],
+      "risk": [
+        "竞价资金证据待核验"
+      ],
+      "factors": [
+        "竞价涨幅温和",
+        "本批金额居前35%",
+        "中小盘"
+      ],
+      "prob": 6,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 3,
+        "kind": "provider-opening-field-before-continuous",
+        "observedAt": 1797816340780,
+        "recordedAt": 1797816433551,
+        "quoteAt": 1797816334000,
+        "receivedAt": 1797816339793,
+        "source": "tencent",
+        "price": 6.84
+      },
+      "ticks": {
+        "preClose": 6.78,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 6.78,
+            "high": 6.78,
+            "low": 6.78
+          },
+          {
+            "t": "09:16",
+            "price": 7,
+            "high": 7,
+            "low": 6.76
+          },
+          {
+            "t": "09:17",
+            "price": 7,
+            "high": 7,
+            "low": 7
+          },
+          {
+            "t": "09:18",
+            "price": 7,
+            "high": 7,
+            "low": 7
+          },
+          {
+            "t": "09:19",
+            "price": 7,
+            "high": 7,
+            "low": 7
+          },
+          {
+            "t": "09:20",
+            "price": 6.78,
+            "high": 7,
+            "low": 6.78
+          },
+          {
+            "t": "09:21",
+            "price": 6.78,
+            "high": 6.78,
+            "low": 6.78
+          },
+          {
+            "t": "09:22",
+            "price": 6.78,
+            "high": 6.78,
+            "low": 6.78
+          },
+          {
+            "t": "09:23",
+            "price": 6.78,
+            "high": 6.78,
+            "low": 6.78
+          },
+          {
+            "t": "09:24",
+            "price": 6.78,
+            "high": 6.78,
+            "low": 6.78
+          },
+          {
+            "t": "09:25",
+            "price": 6.83,
+            "high": 6.86,
+            "low": 6.78
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "600784",
+      "name": "鲁银投资",
+      "auctionPct": 0.56,
+      "floatCap": 3669000000,
+      "mainInflow": null,
+      "score": 18,
+      "trap": false,
+      "trapWhy": "",
+      "why": [
+        "竞价0.56%温和",
+        "小盘易拉升"
+      ],
+      "risk": [
+        "竞价资金证据待核验"
+      ],
+      "factors": [
+        "竞价涨幅温和",
+        "小盘易拉"
+      ],
+      "prob": 6,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 3,
+        "kind": "provider-opening-field-before-continuous",
+        "observedAt": 1797816340780,
+        "recordedAt": 1797816433551,
+        "quoteAt": 1797816331000,
+        "receivedAt": 1797816340494,
+        "source": "tencent",
+        "price": 5.43
+      },
+      "ticks": {
+        "preClose": 5.4,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 5.4,
+            "high": 5.4,
+            "low": 5.4
+          },
+          {
+            "t": "09:16",
+            "price": 5.39,
+            "high": 5.39,
+            "low": 5.32
+          },
+          {
+            "t": "09:17",
+            "price": 5.39,
+            "high": 5.39,
+            "low": 5.39
+          },
+          {
+            "t": "09:18",
+            "price": 5.39,
+            "high": 5.39,
+            "low": 5.39
+          },
+          {
+            "t": "09:19",
+            "price": 5.38,
+            "high": 5.38,
+            "low": 5.38
+          },
+          {
+            "t": "09:20",
+            "price": 5.38,
+            "high": 5.38,
+            "low": 5.38
+          },
+          {
+            "t": "09:21",
+            "price": 5.32,
+            "high": 5.36,
+            "low": 5.32
+          },
+          {
+            "t": "09:22",
+            "price": 5.35,
+            "high": 5.35,
+            "low": 5.35
+          },
+          {
+            "t": "09:23",
+            "price": 5.35,
+            "high": 5.35,
+            "low": 5.35
+          },
+          {
+            "t": "09:24",
+            "price": 5.35,
+            "high": 5.35,
+            "low": 5.35
+          },
+          {
+            "t": "09:25",
+            "price": 5.41,
+            "high": 5.41,
+            "low": 5.35
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "600868",
+      "name": "梅雁吉祥",
+      "auctionPct": 1.92,
+      "floatCap": 5030000000,
+      "mainInflow": null,
+      "score": 8,
+      "trap": true,
+      "trapWhy": "竞价指示价波动：9:20前冲高+10.0%→9:20后回落7.7%",
+      "why": [
+        "竞价1.92%温和",
+        "本批金额居前5%",
+        "中小盘弹性好"
+      ],
+      "risk": [
+        "竞价资金证据待核验",
+        "竞价指示价波动：9:20前冲高+10.0%→9:20后回落7.7%"
+      ],
+      "factors": [
+        "竞价涨幅温和",
+        "本批金额居前5%",
+        "竞价指示价冲高回落",
+        "中小盘"
+      ],
+      "prob": 4,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 3,
+        "kind": "provider-opening-field-before-continuous",
+        "observedAt": 1797816340780,
+        "recordedAt": 1797816433551,
+        "quoteAt": 1797816329000,
+        "receivedAt": 1797816340494,
+        "source": "tencent",
+        "price": 2.65
+      },
+      "ticks": {
+        "preClose": 2.6,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 2.6,
+            "high": 2.6,
+            "low": 2.6
+          },
+          {
+            "t": "09:16",
+            "price": 2.83,
+            "high": 2.86,
+            "low": 2.83
+          },
+          {
+            "t": "09:17",
+            "price": 2.81,
+            "high": 2.83,
+            "low": 2.81
+          },
+          {
+            "t": "09:18",
+            "price": 2.67,
+            "high": 2.8,
+            "low": 2.67
+          },
+          {
+            "t": "09:19",
+            "price": 2.67,
+            "high": 2.67,
+            "low": 2.67
+          },
+          {
+            "t": "09:20",
+            "price": 2.66,
+            "high": 2.67,
+            "low": 2.66
+          },
+          {
+            "t": "09:21",
+            "price": 2.66,
+            "high": 2.66,
+            "low": 2.66
+          },
+          {
+            "t": "09:22",
+            "price": 2.66,
+            "high": 2.66,
+            "low": 2.66
+          },
+          {
+            "t": "09:23",
+            "price": 2.66,
+            "high": 2.66,
+            "low": 2.66
+          },
+          {
+            "t": "09:24",
+            "price": 2.66,
+            "high": 2.66,
+            "low": 2.66
+          },
+          {
+            "t": "09:25",
+            "price": 2.64,
+            "high": 2.66,
+            "low": 2.64
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "600160",
+      "name": "巨化股份",
+      "auctionPct": 1.7,
+      "floatCap": 71246000000,
+      "mainInflow": null,
+      "score": 6,
+      "trap": false,
+      "trapWhy": "",
+      "why": [
+        "竞价1.7%温和",
+        "本批金额居前15%",
+        "大市值·封板弹性弱"
+      ],
+      "risk": [
+        "竞价资金证据待核验"
+      ],
+      "factors": [
+        "竞价涨幅温和",
+        "本批金额居前15%",
+        "大市值折价"
+      ],
+      "prob": 3,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 3,
+        "kind": "provider-opening-field-before-continuous",
+        "observedAt": 1797816340780,
+        "recordedAt": 1797816433551,
+        "quoteAt": 1797816335000,
+        "receivedAt": 1797816339793,
+        "source": "tencent",
+        "price": 26.39
+      },
+      "ticks": {
+        "preClose": 25.95,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 25.95,
+            "high": 25.95,
+            "low": 25.95
+          },
+          {
+            "t": "09:16",
+            "price": 26.46,
+            "high": 26.47,
+            "low": 26.46
+          },
+          {
+            "t": "09:17",
+            "price": 26.47,
+            "high": 26.47,
+            "low": 26.45
+          },
+          {
+            "t": "09:18",
+            "price": 26.47,
+            "high": 26.47,
+            "low": 26.47
+          },
+          {
+            "t": "09:19",
+            "price": 26.47,
+            "high": 26.47,
+            "low": 26.47
+          },
+          {
+            "t": "09:20",
+            "price": 26.47,
+            "high": 26.47,
+            "low": 26.47
+          },
+          {
+            "t": "09:21",
+            "price": 26.47,
+            "high": 26.47,
+            "low": 26.47
+          },
+          {
+            "t": "09:22",
+            "price": 26.47,
+            "high": 26.47,
+            "low": 26.47
+          },
+          {
+            "t": "09:23",
+            "price": 26.41,
+            "high": 26.47,
+            "low": 26.41
+          },
+          {
+            "t": "09:24",
+            "price": 26.4,
+            "high": 26.41,
+            "low": 26.4
+          },
+          {
+            "t": "09:25",
+            "price": 26.36,
+            "high": 26.4,
+            "low": 26.34
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "600895",
+      "name": "张江高科",
+      "auctionPct": 2.82,
+      "floatCap": 42419000000,
+      "mainInflow": null,
+      "score": 0,
+      "trap": true,
+      "trapWhy": "竞价指示价波动：9:20前冲高+5.1%→9:20后回落2.5%",
+      "why": [
+        "竞价2.82%黄金区",
+        "本批金额居前5%",
+        "大市值·封板弹性弱"
+      ],
+      "risk": [
+        "竞价资金证据待核验",
+        "竞价指示价波动：9:20前冲高+5.1%→9:20后回落2.5%"
+      ],
+      "factors": [
+        "竞价涨幅黄金区",
+        "本批金额居前5%",
+        "竞价指示价冲高回落",
+        "大市值折价"
+      ],
+      "prob": 2,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 3,
+        "kind": "provider-opening-field-before-continuous",
+        "observedAt": 1797816340780,
+        "recordedAt": 1797816433551,
+        "quoteAt": 1797816334000,
+        "receivedAt": 1797816340494,
+        "source": "tencent",
+        "price": 27.39
+      },
+      "ticks": {
+        "preClose": 26.64,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 26.64,
+            "high": 26.64,
+            "low": 26.64
+          },
+          {
+            "t": "09:16",
+            "price": 26.91,
+            "high": 28,
+            "low": 26.91
+          },
+          {
+            "t": "09:17",
+            "price": 26.91,
+            "high": 26.91,
+            "low": 26.91
+          },
+          {
+            "t": "09:18",
+            "price": 26.91,
+            "high": 26.91,
+            "low": 26.91
+          },
+          {
+            "t": "09:19",
+            "price": 26.91,
+            "high": 26.97,
+            "low": 26.91
+          },
+          {
+            "t": "09:20",
+            "price": 26.66,
+            "high": 26.91,
+            "low": 26.66
+          },
+          {
+            "t": "09:21",
+            "price": 26.97,
+            "high": 26.97,
+            "low": 26.66
+          },
+          {
+            "t": "09:22",
+            "price": 26.97,
+            "high": 26.97,
+            "low": 26.97
+          },
+          {
+            "t": "09:23",
+            "price": 27,
+            "high": 27,
+            "low": 26.97
+          },
+          {
+            "t": "09:24",
+            "price": 27.3,
+            "high": 27.3,
+            "low": 27.04
+          },
+          {
+            "t": "09:25",
+            "price": 27.3,
+            "high": 27.3,
+            "low": 27.3
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "603383",
+      "name": "顶点软件",
+      "auctionPct": 0.59,
+      "floatCap": 5284000000,
+      "mainInflow": null,
+      "score": 12,
+      "trap": false,
+      "trapWhy": "",
+      "why": [
+        "竞价0.59%温和",
+        "中小盘弹性好"
+      ],
+      "risk": [
+        "竞价资金证据待核验"
+      ],
+      "factors": [
+        "竞价涨幅温和",
+        "中小盘"
+      ],
+      "prob": 4,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 3,
+        "kind": "provider-opening-field-before-continuous",
+        "observedAt": 1797816534830,
+        "recordedAt": 1797816647997,
+        "quoteAt": 1797816527000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "price": 25.73
+      },
+      "ticks": {
+        "preClose": 25.58,
+        "bars": [
+          {
+            "t": "09:15",
+            "price": 25.58,
+            "high": 25.58,
+            "low": 25.58
+          },
+          {
+            "t": "09:16",
+            "price": 25.58,
+            "high": 25.58,
+            "low": 25.58
+          },
+          {
+            "t": "09:17",
+            "price": 25.58,
+            "high": 25.58,
+            "low": 25.58
+          },
+          {
+            "t": "09:18",
+            "price": 25.58,
+            "high": 25.58,
+            "low": 25.58
+          },
+          {
+            "t": "09:19",
+            "price": 25.58,
+            "high": 25.58,
+            "low": 25.58
+          },
+          {
+            "t": "09:20",
+            "price": 25.58,
+            "high": 25.58,
+            "low": 25.58
+          },
+          {
+            "t": "09:21",
+            "price": 25.58,
+            "high": 25.58,
+            "low": 25.58
+          },
+          {
+            "t": "09:22",
+            "price": 25.58,
+            "high": 25.58,
+            "low": 25.58
+          },
+          {
+            "t": "09:23",
+            "price": 25.58,
+            "high": 25.58,
+            "low": 25.58
+          },
+          {
+            "t": "09:24",
+            "price": 25.6,
+            "high": 25.61,
+            "low": 25.6
+          },
+          {
+            "t": "09:25",
+            "price": 25.6,
+            "high": 25.6,
+            "low": 25.6
+          }
+        ]
+      }
+    },
+    {
+      "date": "20261221",
+      "code": "002660",
+      "name": "茂硕电源",
+      "auctionPct": 9.98,
+      "floatCap": 3055000000,
+      "mainInflow": null,
+      "score": 14,
+      "trap": false,
+      "trapWhy": "",
+      "why": [
+        "竞价9.98%近一字",
+        "小盘易拉升"
+      ],
+      "risk": [
+        "竞价近乎一字，开盘可能买不进",
+        "竞价额排名未知",
+        "高开较多，注意冲高回落",
+        "竞价资金证据待核验"
+      ],
+      "factors": [
+        "竞价涨幅近一字",
+        "小盘易拉"
+      ],
+      "prob": 3,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 1,
+        "kind": "indicative-reference",
+        "observedAt": 1797815894369,
+        "recordedAt": 1797815894462,
+        "quoteAt": 1797815880000,
+        "receivedAt": 1797815893288,
+        "source": "eastmoney-auction",
+        "price": 8.82
+      },
+      "ticks": null
+    }
+  ],
+  "roles": {
+    "edit": {
+      "width": 1440,
+      "unchanged": true,
+      "counts": {
+        "603069": 9,
+        "002617": 9,
+        "600259": 11,
+        "600123": 11,
+        "600271": 11,
+        "600784": 11,
+        "600868": 11,
+        "600160": 11,
+        "600895": 11,
+        "603383": 11,
+        "002660": 0
+      },
+      "pending": true,
+      "at": 1797824769958
+    },
+    "view": {
+      "width": 390,
+      "unchanged": true,
+      "counts": {
+        "603069": 9,
+        "002617": 9,
+        "600259": 11,
+        "600123": 11,
+        "600271": 11,
+        "600784": 11,
+        "600868": 11,
+        "600160": 11,
+        "600895": 11,
+        "603383": 11,
+        "002660": 0
+      },
+      "pending": true,
+      "at": 1797824777761
+    }
+  },
+  "total": 43,
+  "finalOutcomeVerified": false
+}

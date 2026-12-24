@@ -1,0 +1,5753 @@
+{
+  "base": "1f21469b22a47f28bfa935ace6e4c11fdcdaed34",
+  "day": "2026-12-22",
+  "method": "相邻两个独立盘中窗口。继承真实缓存和上游冷却，仅在临时服务副本记录匿名观测。前后上游返回和负载不同，不将差额归因为单一因素。旧版按 ifzq.gtimg 或 kline 分类历史，新版按两个固定历史主机。未主动触发故障。仅记录东财、腾讯。starts 按实际调用时钟，60秒半开窗口，非跨进程配额证明。",
+  "sample": [
+    "完成毫秒",
+    "供应商",
+    "请求类别",
+    "HTTP状态或空",
+    "传输任务完成，非行情有效",
+    "半开试读",
+    "含排队毫秒"
+  ],
+  "sources": {
+    "src/core/market-request-governor.js": "6f43b2aa587c1d87fb77276975b346a1eb9fa074220f5df1f013203805f28c3f",
+    "public/nova/focus-receipt.mjs": "81ad4e57e631ae5c3dcbd56cc493d79f143d2f8dce4febb8017ff4af73aba541",
+    "scripts/verify-1149-intraday.py": "9ffaeef7ccc36f308d314d558fbd978d53328ed632ffa4c99afc112c9e9fdd53",
+    "scripts/verify-focus-publication.cjs": "a2c6d459235ef6abcfa4c89c6c23e024c0a61852751aee871464b5ff3ee0032f"
+  },
+  "before": {
+    "start": 1797918781243,
+    "end": 1797919350088,
+    "session": [
+      "2026-12-22",
+      "afternoon-continuous-window"
+    ],
+    "live": true,
+    "batchScreens": [
+      {
+        "width": 1440,
+        "version": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+        "at": 1797918827297,
+        "timing": "快照 2026-12-22 13:53:33.730 · 发布 2026-12-22 13:53:33.852 北京时间 · 整轮 33724 毫秒。仅记录采集过程，个股时效按原报价核对。",
+        "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源熔断 · 主备对照未判定 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 2666 · 收到时已超时 435 · 收到后至发布超时 2481 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+      },
+      {
+        "width": 390,
+        "version": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+        "at": 1797918830069,
+        "timing": "快照 2026-12-22 13:53:33.730 · 发布 2026-12-22 13:53:33.852 北京时间 · 整轮 33724 毫秒。仅记录采集过程，个股时效按原报价核对。",
+        "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源熔断 · 主备对照未判定 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 2666 · 收到时已超时 435 · 收到后至发布超时 2481 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+      }
+    ],
+    "poolGaps": {
+      "FD182": [
+        {
+          "version": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+          "at": 1797918820463,
+          "width": 1440,
+          "reason": "unverified",
+          "rows": 50,
+          "missing": 36,
+          "differentVersion": 0,
+          "expired": 8
+        }
+      ],
+      "FD200": [
+        {
+          "version": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+          "at": 1797918822377,
+          "width": 1440,
+          "reason": "empty-or-unavailable",
+          "rows": 0
+        }
+      ],
+      "FD229": [
+        {
+          "version": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+          "at": 1797918823785,
+          "width": 1440,
+          "reason": "empty-or-unavailable",
+          "rows": 0
+        }
+      ]
+    },
+    "emptyPairedWindow": {
+      "count": 25,
+      "batches": 98,
+      "asOf": 1797919303114
+    },
+    "errors": {},
+    "storageChanges": [
+      {
+        "at": 1797918781454,
+        "receipt": {
+          "status": "unverified",
+          "reasonCodes": [
+            "NO_VERIFIED_RECEIPT"
+          ],
+          "lastAttemptAt": 1797918779369,
+          "lastCollectionSuccessAt": null,
+          "lastSaveAttemptAt": null,
+          "lastSaveSuccessAt": null,
+          "lastFailureAt": null,
+          "pendingFetches": 1,
+          "consecutiveFailures": 0,
+          "persistedVersion": null,
+          "consumerVersion": null,
+          "consumerKind": null,
+          "acceptedRows": 0
+        }
+      },
+      {
+        "at": 1797918846945,
+        "receipt": {
+          "status": "normal",
+          "reasonCodes": [
+            "OBSERVED"
+          ],
+          "lastAttemptAt": 1797918779369,
+          "lastCollectionSuccessAt": 1797918813730,
+          "lastSaveAttemptAt": 1797918813730,
+          "lastSaveSuccessAt": 1797918813804,
+          "lastFailureAt": null,
+          "pendingFetches": 0,
+          "consecutiveFailures": 0,
+          "persistedVersion": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+          "consumerVersion": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+          "consumerKind": "live-collection",
+          "acceptedRows": 5582
+        }
+      },
+      {
+        "at": 1797919207487,
+        "receipt": {
+          "status": "failed",
+          "reasonCodes": [
+            "MARKET_SOURCE_UNAVAILABLE"
+          ],
+          "lastAttemptAt": 1797919200001,
+          "lastCollectionSuccessAt": 1797918813730,
+          "lastSaveAttemptAt": 1797918813730,
+          "lastSaveSuccessAt": 1797918813804,
+          "lastFailureAt": 1797919203690,
+          "pendingFetches": 0,
+          "consecutiveFailures": 1,
+          "persistedVersion": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+          "consumerVersion": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+          "consumerKind": "live-collection",
+          "acceptedRows": 5582
+        }
+      }
+    ],
+    "unverified": [
+      "FD182",
+      "FD200",
+      "FD229",
+      "MD14",
+      "MD15",
+      "MD36",
+      "SYS08",
+      "SYS12"
+    ],
+    "readTimings": [
+      {
+        "at": 1797918781243,
+        "stateMs": 174,
+        "diagMs": 19,
+        "readinessMs": 18,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 0,
+            "completed": 0,
+            "completionPct": null,
+            "transferSamples": 0,
+            "transferP95Ms": null,
+            "consecutiveFailures": 0,
+            "queueP95Ms": null,
+            "transportP95Ms": null,
+            "active": 1,
+            "queued": 9,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 2,
+            "completed": 2,
+            "completionPct": 100,
+            "transferSamples": 2,
+            "transferP95Ms": 1039,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 974,
+            "transportP95Ms": 1040,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797918811758,
+        "stateMs": 32,
+        "diagMs": 9,
+        "readinessMs": 15,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 3,
+            "completed": 0,
+            "completionPct": 0,
+            "transferSamples": 3,
+            "transferP95Ms": 4110,
+            "consecutiveFailures": 3,
+            "queueP95Ms": 7496,
+            "transportP95Ms": 4110,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 32,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 32,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797918819128
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 21,
+            "completed": 17,
+            "completionPct": 80.95,
+            "transferSamples": 21,
+            "transferP95Ms": 1082,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 5362,
+            "transportP95Ms": 1084,
+            "active": 1,
+            "queued": 1,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797918846446,
+        "stateMs": 413,
+        "diagMs": 35,
+        "readinessMs": 51,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 26,
+            "completed": 2,
+            "completionPct": 7.69,
+            "transferSamples": 26,
+            "transferP95Ms": 3389,
+            "consecutiveFailures": 21,
+            "queueP95Ms": 5037,
+            "transportP95Ms": 3390,
+            "active": 1,
+            "queued": 7,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 4,
+            "cooldownRejected": 45,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 45,
+              "failures": 2,
+              "lastFailureStatus": 502,
+              "resumeAt": null
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 54,
+            "completed": 40,
+            "completionPct": 74.07,
+            "transferSamples": 54,
+            "transferP95Ms": 1082,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 8795,
+            "transportP95Ms": 1084,
+            "active": 1,
+            "queued": 3,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797918878625,
+        "stateMs": 337,
+        "diagMs": 11,
+        "readinessMs": 45,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 27,
+            "completed": 2,
+            "completionPct": 7.41,
+            "transferSamples": 27,
+            "transferP95Ms": 3389,
+            "consecutiveFailures": 22,
+            "queueP95Ms": 6061,
+            "transportP95Ms": 3390,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 4,
+            "cooldownRejected": 73,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 2,
+              "recoveries": 1,
+              "refused": 73,
+              "failures": 3,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797918877046
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 73,
+            "completed": 58,
+            "completionPct": 79.45,
+            "transferSamples": 73,
+            "transferP95Ms": 1063,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 8795,
+            "transportP95Ms": 1064,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797918911231,
+        "stateMs": 666,
+        "diagMs": 18,
+        "readinessMs": 47,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 52,
+            "completed": 6,
+            "completionPct": 11.54,
+            "transferSamples": 52,
+            "transferP95Ms": 3389,
+            "consecutiveFailures": 3,
+            "queueP95Ms": 7598,
+            "transportP95Ms": 3390,
+            "active": 1,
+            "queued": 7,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 74,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 2,
+              "recoveries": 2,
+              "refused": 74,
+              "failures": 2,
+              "lastFailureStatus": 502,
+              "resumeAt": null
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 91,
+            "completed": 75,
+            "completionPct": 82.42,
+            "transferSamples": 91,
+            "transferP95Ms": 1060,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 8676,
+            "transportP95Ms": 1063,
+            "active": 0,
+            "queued": 2,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797918943711,
+        "stateMs": 486,
+        "diagMs": 10,
+        "readinessMs": 42,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 53,
+            "completed": 6,
+            "completionPct": 11.32,
+            "transferSamples": 53,
+            "transferP95Ms": 3389,
+            "consecutiveFailures": 4,
+            "queueP95Ms": 8686,
+            "transportP95Ms": 3390,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 102,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 3,
+              "recoveries": 2,
+              "refused": 102,
+              "failures": 3,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797918942455
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 109,
+            "completed": 91,
+            "completionPct": 83.49,
+            "transferSamples": 109,
+            "transferP95Ms": 1053,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 8536,
+            "transportP95Ms": 1054,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797918976961,
+        "stateMs": 342,
+        "diagMs": 10,
+        "readinessMs": 48,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 54,
+            "completed": 6,
+            "completionPct": 11.11,
+            "transferSamples": 54,
+            "transferP95Ms": 3389,
+            "consecutiveFailures": 5,
+            "queueP95Ms": 8686,
+            "transportP95Ms": 3390,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 118,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 2,
+              "refused": 118,
+              "failures": 4,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797918977454
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 124,
+            "completed": 106,
+            "completionPct": 85.48,
+            "transferSamples": 124,
+            "transferP95Ms": 1039,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 8428,
+            "transportP95Ms": 1040,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919009374,
+        "stateMs": 503,
+        "diagMs": 18,
+        "readinessMs": 56,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 81,
+            "completed": 7,
+            "completionPct": 8.64,
+            "transferSamples": 81,
+            "transferP95Ms": 1659,
+            "consecutiveFailures": 26,
+            "queueP95Ms": 7496,
+            "transportP95Ms": 1659,
+            "active": 1,
+            "queued": 2,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 14,
+            "cooldownRejected": 119,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 3,
+              "refused": 119,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 113,
+            "completionPct": 88.28,
+            "transferSamples": 128,
+            "transferP95Ms": 900,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 8428,
+            "transportP95Ms": 900,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919042550,
+        "stateMs": 377,
+        "diagMs": 12,
+        "readinessMs": 41,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 110,
+            "completed": 11,
+            "completionPct": 10,
+            "transferSamples": 110,
+            "transferP95Ms": 1555,
+            "consecutiveFailures": 15,
+            "queueP95Ms": 6775,
+            "transportP95Ms": 1556,
+            "active": 0,
+            "queued": 4,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 19,
+            "cooldownRejected": 119,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 3,
+              "refused": 119,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 113,
+            "completionPct": 88.28,
+            "transferSamples": 128,
+            "transferP95Ms": 774,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 8428,
+            "transportP95Ms": 775,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919075519,
+        "stateMs": 442,
+        "diagMs": 54,
+        "readinessMs": 90,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 124,
+            "completed": 11,
+            "completionPct": 8.87,
+            "transferSamples": 124,
+            "transferP95Ms": 1504,
+            "consecutiveFailures": 29,
+            "queueP95Ms": 6061,
+            "transportP95Ms": 1505,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 22,
+            "cooldownRejected": 134,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 5,
+              "recoveries": 3,
+              "refused": 134,
+              "failures": 3,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919087531
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 118,
+            "completionPct": 92.19,
+            "transferSamples": 128,
+            "transferP95Ms": 648,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 7709,
+            "transportP95Ms": 648,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919108359,
+        "stateMs": 461,
+        "diagMs": 14,
+        "readinessMs": 47,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 125,
+            "completed": 11,
+            "completionPct": 8.8,
+            "transferSamples": 125,
+            "transferP95Ms": 1504,
+            "consecutiveFailures": 30,
+            "queueP95Ms": 6061,
+            "transportP95Ms": 1505,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 22,
+            "cooldownRejected": 153,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 6,
+              "recoveries": 3,
+              "refused": 153,
+              "failures": 4,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919120970
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 116,
+            "completionPct": 90.63,
+            "transferSamples": 128,
+            "transferP95Ms": 718,
+            "consecutiveFailures": 3,
+            "queueP95Ms": 5424,
+            "transportP95Ms": 719,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 37,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 37,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919112124
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919141043,
+        "stateMs": 422,
+        "diagMs": 9,
+        "readinessMs": 37,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 128,
+            "completed": 10,
+            "completionPct": 7.81,
+            "transferSamples": 128,
+            "transferP95Ms": 1288,
+            "consecutiveFailures": 19,
+            "queueP95Ms": 6023,
+            "transportP95Ms": 1289,
+            "active": 0,
+            "queued": 10,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 26,
+            "cooldownRejected": 157,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 6,
+              "recoveries": 4,
+              "refused": 157,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 108,
+            "completionPct": 84.38,
+            "transferSamples": 128,
+            "transferP95Ms": 774,
+            "consecutiveFailures": 1,
+            "queueP95Ms": 7248,
+            "transportP95Ms": 775,
+            "active": 0,
+            "queued": 7,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 40,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 40,
+              "failures": 1,
+              "lastFailureStatus": 501,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919173729,
+        "stateMs": 309,
+        "diagMs": 11,
+        "readinessMs": 35,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 128,
+            "completed": 12,
+            "completionPct": 9.38,
+            "transferSamples": 128,
+            "transferP95Ms": 1308,
+            "consecutiveFailures": 4,
+            "queueP95Ms": 7081,
+            "transportP95Ms": 1308,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 28,
+            "cooldownRejected": 185,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 7,
+              "recoveries": 4,
+              "refused": 185,
+              "failures": 3,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919180611
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 102,
+            "completionPct": 79.69,
+            "transferSamples": 128,
+            "transferP95Ms": 781,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 9083,
+            "transportP95Ms": 782,
+            "active": 0,
+            "queued": 6,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 40,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 40,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919206603,
+        "stateMs": 818,
+        "diagMs": 13,
+        "readinessMs": 53,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 128,
+            "completed": 11,
+            "completionPct": 8.59,
+            "transferSamples": 128,
+            "transferP95Ms": 1288,
+            "consecutiveFailures": 22,
+            "queueP95Ms": 7081,
+            "transportP95Ms": 1289,
+            "active": 1,
+            "queued": 5,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 33,
+            "cooldownRejected": 188,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 7,
+              "recoveries": 5,
+              "refused": 188,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 99,
+            "completionPct": 77.34,
+            "transferSamples": 128,
+            "transferP95Ms": 781,
+            "consecutiveFailures": 3,
+            "queueP95Ms": 9083,
+            "transportP95Ms": 782,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 84,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 2,
+              "recoveries": 1,
+              "refused": 84,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919207518
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919239414,
+        "stateMs": 555,
+        "diagMs": 13,
+        "readinessMs": 45,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 128,
+            "completed": 12,
+            "completionPct": 9.38,
+            "transferSamples": 128,
+            "transferP95Ms": 1316,
+            "consecutiveFailures": 6,
+            "queueP95Ms": 9099,
+            "transportP95Ms": 1316,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 39,
+            "cooldownRejected": 198,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 8,
+              "recoveries": 5,
+              "refused": 198,
+              "failures": 3,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919269140
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 98,
+            "completionPct": 76.56,
+            "transferSamples": 128,
+            "transferP95Ms": 781,
+            "consecutiveFailures": 4,
+            "queueP95Ms": 9083,
+            "transportP95Ms": 782,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 126,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 3,
+              "recoveries": 1,
+              "refused": 126,
+              "failures": 4,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919238429
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919273155,
+        "stateMs": 497,
+        "diagMs": 38,
+        "readinessMs": 80,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 128,
+            "completed": 14,
+            "completionPct": 10.94,
+            "transferSamples": 128,
+            "transferP95Ms": 1316,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 9099,
+            "transportP95Ms": 1316,
+            "active": 0,
+            "queued": 4,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 39,
+            "cooldownRejected": 214,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 8,
+              "recoveries": 6,
+              "refused": 214,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 94,
+            "completionPct": 73.44,
+            "transferSamples": 128,
+            "transferP95Ms": 791,
+            "consecutiveFailures": 3,
+            "queueP95Ms": 9083,
+            "transportP95Ms": 791,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 259,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 2,
+              "refused": 259,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919303542
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919305574,
+        "stateMs": 420,
+        "diagMs": 13,
+        "readinessMs": 50,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 128,
+            "completed": 14,
+            "completionPct": 10.94,
+            "transferSamples": 128,
+            "transferP95Ms": 1316,
+            "consecutiveFailures": 24,
+            "queueP95Ms": 9099,
+            "transportP95Ms": 1316,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 44,
+            "cooldownRejected": 234,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 9,
+              "recoveries": 6,
+              "refused": 234,
+              "failures": 3,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919327832
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 94,
+            "completionPct": 73.44,
+            "transferSamples": 128,
+            "transferP95Ms": 791,
+            "consecutiveFailures": 3,
+            "queueP95Ms": 9083,
+            "transportP95Ms": 791,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 3092,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 2,
+              "refused": 3092,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919303542
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919339086,
+        "stateMs": 284,
+        "diagMs": 10,
+        "readinessMs": 44,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 128,
+            "completed": 13,
+            "completionPct": 10.16,
+            "transferSamples": 128,
+            "transferP95Ms": 1288,
+            "consecutiveFailures": 25,
+            "queueP95Ms": 9099,
+            "transportP95Ms": 1289,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 44,
+            "cooldownRejected": 248,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 10,
+              "recoveries": 6,
+              "refused": 248,
+              "failures": 4,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919358684
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 94,
+            "completionPct": 73.44,
+            "transferSamples": 128,
+            "transferP95Ms": 847,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 9083,
+            "transportP95Ms": 847,
+            "active": 0,
+            "queued": 1,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 3092,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 3,
+              "refused": 3092,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      }
+    ],
+    "rawSHA256": "64125eb19172837eab0a48bbd6c28eae324da4291843c142203aad79aaa7135c",
+    "scans": [
+      {
+        "snapshotVersion": "2a50fbdb2de71be63eba57f82e0bb65389cce4f718cadabc477ff5210724e2d2",
+        "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+        "startedAt": 1797918780128,
+        "stockSnapshotAt": 1797918813730,
+        "publishedAt": 1797918813852,
+        "listings": {
+          "day": "2026-12-22",
+          "receivedAt": 1797902639118,
+          "expected": 5582,
+          "covered": 5582,
+          "missing": 0
+        },
+        "captureSession": {
+          "status": "continuous",
+          "startWindow": "afternoon-continuous-window",
+          "endWindow": "afternoon-continuous-window",
+          "sameSessionFresh": 2666,
+          "backupInSession": null
+        },
+        "base10m": {
+          "expected": 5582,
+          "checkedAt": 1797918813852,
+          "maxAgeMs": 600000,
+          "eligible": 5582,
+          "expired": 0,
+          "unverified": 0,
+          "missingPct": 0,
+          "priorReceipt": 0,
+          "primaryEligible": null,
+          "backupRecovered": null
+        },
+        "rosterQuality": {
+          "outside": 0,
+          "duplicate": 0,
+          "absent": 0,
+          "conflict": 0,
+          "beforeReceipt": 435,
+          "afterReceipt": 2481,
+          "unclassified": 0,
+          "unknown": 0,
+          "incomplete": 0,
+          "usableTime": 2666
+        },
+        "cadence": {
+          "baseMs": 600000,
+          "focusMs": 5000,
+          "focusMaxGapMs": 10000,
+          "instantMaxAgeMs": 15000,
+          "elapsedMs": 33724,
+          "publicationGapMs": null,
+          "withinBudget": true,
+          "rosterComplete": true,
+          "missing": 0
+        },
+        "primarySkipped": "transport-circuit",
+        "baseInputs": {
+          "sameRound": 5582,
+          "complete": 0,
+          "missingSpeed": 5582
+        },
+        "batches": [
+          {
+            "provider": "eastmoney",
+            "requested": null,
+            "returned": 0,
+            "outcome": "circuit-held",
+            "startedAt": 1797918780129,
+            "attemptEndedAt": 1797918789134,
+            "strategyReadAt": null,
+            "completedAt": null
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797918789144,
+            "attemptEndedAt": 1797918792813,
+            "strategyReadAt": 1797918792838,
+            "completedAt": 1797918793095
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797918792863,
+            "attemptEndedAt": 1797918799984,
+            "strategyReadAt": 1797918799994,
+            "completedAt": 1797918800280
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797918800016,
+            "attemptEndedAt": 1797918801874,
+            "strategyReadAt": 1797918801884,
+            "completedAt": 1797918802035
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797918801897,
+            "attemptEndedAt": 1797918804079,
+            "strategyReadAt": 1797918804088,
+            "completedAt": 1797918804181
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797918804112,
+            "attemptEndedAt": 1797918805759,
+            "strategyReadAt": 1797918805768,
+            "completedAt": 1797918805868
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797918805789,
+            "attemptEndedAt": 1797918806615,
+            "strategyReadAt": 1797918806621,
+            "completedAt": 1797918806765
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797918806633,
+            "attemptEndedAt": 1797918808104,
+            "strategyReadAt": 1797918808110,
+            "completedAt": 1797918808256
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797918808122,
+            "attemptEndedAt": 1797918809924,
+            "strategyReadAt": 1797918809934,
+            "completedAt": 1797918810095
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797918809954,
+            "attemptEndedAt": 1797918812170,
+            "strategyReadAt": 1797918812177,
+            "completedAt": 1797918812260
+          },
+          {
+            "provider": "tencent",
+            "requested": 182,
+            "returned": 182,
+            "outcome": "returned",
+            "startedAt": 1797918812193,
+            "attemptEndedAt": 1797918813635,
+            "strategyReadAt": 1797918813638,
+            "completedAt": 1797918813704
+          }
+        ],
+        "at": 1797918817507,
+        "market": {
+          "day": "2026-12-22",
+          "openDay": true,
+          "trading": true
+        },
+        "snapshotFileSHA256": "034e1d888e6fd2aefc2df0aeba4a519ef9db292d0f23094a6380b3b60cf40506",
+        "sourceCounts": {
+          "tencent": 5582
+        },
+        "replay": {
+          "expired": 2916,
+          "screened": 5582,
+          "recent": 2666,
+          "revoked": 0,
+          "expiredGranted": 0
+        }
+      }
+    ],
+    "windowCount": 18,
+    "transport": {
+      "eastmoney": {
+        "results": {
+          "history/503": 4,
+          "other/200": 21,
+          "other/302": 166,
+          "other/noStatus": 11,
+          "list/502": 27,
+          "history/noStatus": 4,
+          "list/noStatus": 1
+        },
+        "refused": {
+          "history/transport-circuit": 2,
+          "other/transport-circuit": 144,
+          "list/transport-circuit": 106,
+          "list/MARKET_QUEUE_ABORTED": 44
+        },
+        "probes": [
+          [
+            1797918820795,
+            "eastmoney",
+            "other",
+            200,
+            true,
+            true,
+            1140
+          ],
+          [
+            1797918882218,
+            "eastmoney",
+            "other",
+            200,
+            true,
+            true,
+            1468
+          ],
+          [
+            1797918947454,
+            "eastmoney",
+            "list",
+            502,
+            false,
+            true,
+            547
+          ],
+          [
+            1797918982189,
+            "eastmoney",
+            "other",
+            200,
+            true,
+            true,
+            1302
+          ],
+          [
+            1797919090970,
+            "eastmoney",
+            "history",
+            503,
+            false,
+            true,
+            1210
+          ],
+          [
+            1797919122167,
+            "eastmoney",
+            "other",
+            200,
+            true,
+            true,
+            1144
+          ],
+          [
+            1797919181567,
+            "eastmoney",
+            "other",
+            200,
+            true,
+            true,
+            535
+          ],
+          [
+            1797919272291,
+            "eastmoney",
+            "other",
+            200,
+            true,
+            true,
+            424
+          ],
+          [
+            1797919328684,
+            "eastmoney",
+            "list",
+            502,
+            false,
+            true,
+            503
+          ]
+        ],
+        "firstHistoryHold": {
+          "lastThreeHTTP": [
+            [
+              1797918783461,
+              "eastmoney",
+              "history",
+              503,
+              false,
+              false,
+              4111
+            ],
+            [
+              1797918786851,
+              "eastmoney",
+              "history",
+              503,
+              false,
+              false,
+              7496
+            ],
+            [
+              1797918789128,
+              "eastmoney",
+              "history",
+              503,
+              false,
+              false,
+              9771
+            ]
+          ],
+          "following30s": [],
+          "localRefused30s": {
+            "history": 2,
+            "other": 37,
+            "list": 5
+          }
+        }
+      },
+      "tencent": {
+        "results": {
+          "quotes/200": 100,
+          "history/501": 53,
+          "history/noStatus": 6,
+          "history/200": 43,
+          "quotes/noStatus": 11,
+          "focus/200": 82,
+          "other/noStatus": 2
+        },
+        "refused": {
+          "history/transport-circuit": 3031,
+          "quotes/transport-circuit": 36,
+          "focus/transport-circuit": 25
+        },
+        "probes": [
+          [
+            1797919112838,
+            "tencent",
+            "focus",
+            200,
+            true,
+            true,
+            352
+          ],
+          [
+            1797919208429,
+            "tencent",
+            "history",
+            501,
+            false,
+            true,
+            383
+          ],
+          [
+            1797919240048,
+            "tencent",
+            "focus",
+            200,
+            true,
+            true,
+            905
+          ],
+          [
+            1797919306227,
+            "tencent",
+            "quotes",
+            200,
+            true,
+            true,
+            310
+          ]
+        ],
+        "firstHistoryHold": {
+          "lastThreeHTTP": [
+            [
+              1797919079724,
+              "tencent",
+              "history",
+              501,
+              false,
+              false,
+              2115
+            ],
+            [
+              1797919081472,
+              "tencent",
+              "history",
+              501,
+              false,
+              false,
+              2045
+            ],
+            [
+              1797919082124,
+              "tencent",
+              "history",
+              501,
+              false,
+              false,
+              2624
+            ]
+          ],
+          "following30s": [],
+          "localRefused30s": {
+            "history": 26,
+            "quotes": 8,
+            "focus": 6
+          }
+        }
+      }
+    },
+    "telemetrySHA256": {
+      "wires": "0dcd3cdbf88664abd5161cbf635c747420059dc62c0b2c750b4cca7301f1124a",
+      "refused": "bfcc26388972ec9e3396d49b7fee288a19cf1d766035c880e3c2905bdff50b01"
+    }
+  },
+  "after": {
+    "start": 1797919356141,
+    "end": 1797919973813,
+    "session": [
+      "2026-12-22",
+      "afternoon-continuous-window"
+    ],
+    "live": true,
+    "batchScreens": [
+      {
+        "width": 1440,
+        "version": "643e0b6c5f0743cc66dc4acc98862c9a35f1cdf6aeda465bdc9559b94747cab6",
+        "at": 1797919396326,
+        "timing": "快照 2026-12-22 14:03:04.906 · 发布 2026-12-22 14:03:05.079 北京时间 · 整轮 29963 毫秒。仅记录采集过程，个股时效按原报价核对。",
+        "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 3389 · 收到时已超时 340 · 收到后至发布超时 1853 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+      },
+      {
+        "width": 390,
+        "version": "643e0b6c5f0743cc66dc4acc98862c9a35f1cdf6aeda465bdc9559b94747cab6",
+        "at": 1797919399051,
+        "timing": "快照 2026-12-22 14:03:04.906 · 发布 2026-12-22 14:03:05.079 北京时间 · 整轮 29963 毫秒。仅记录采集过程，个股时效按原报价核对。",
+        "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 3389 · 收到时已超时 340 · 收到后至发布超时 1853 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+      }
+    ],
+    "poolGaps": {
+      "FD182": [
+        {
+          "version": "643e0b6c5f0743cc66dc4acc98862c9a35f1cdf6aeda465bdc9559b94747cab6",
+          "at": 1797919389478,
+          "width": 1440,
+          "reason": "unverified",
+          "rows": 50,
+          "missing": 33,
+          "differentVersion": 0,
+          "expired": 0
+        },
+        {
+          "version": "5061279c605f928a53eedf759a36df8f0f0834012dc8904d5aabfc57bfaa45b9",
+          "at": 1797919826262,
+          "width": 1440,
+          "reason": "unverified",
+          "rows": 50,
+          "missing": 47,
+          "differentVersion": 0,
+          "expired": 0
+        }
+      ],
+      "FD200": [
+        {
+          "version": "643e0b6c5f0743cc66dc4acc98862c9a35f1cdf6aeda465bdc9559b94747cab6",
+          "at": 1797919391841,
+          "width": 1440,
+          "reason": "empty-or-unavailable",
+          "rows": 0
+        },
+        {
+          "version": "5061279c605f928a53eedf759a36df8f0f0834012dc8904d5aabfc57bfaa45b9",
+          "at": 1797919828406,
+          "width": 1440,
+          "reason": "empty-or-unavailable",
+          "rows": 0
+        }
+      ],
+      "FD229": [
+        {
+          "version": "643e0b6c5f0743cc66dc4acc98862c9a35f1cdf6aeda465bdc9559b94747cab6",
+          "at": 1797919393249,
+          "width": 1440,
+          "reason": "empty-or-unavailable",
+          "rows": 0
+        },
+        {
+          "version": "5061279c605f928a53eedf759a36df8f0f0834012dc8904d5aabfc57bfaa45b9",
+          "at": 1797919830017,
+          "width": 1440,
+          "reason": "empty-or-unavailable",
+          "rows": 0
+        }
+      ]
+    },
+    "errors": {},
+    "storageChanges": [
+      {
+        "at": 1797919356346,
+        "receipt": {
+          "status": "unverified",
+          "reasonCodes": [
+            "NO_VERIFIED_RECEIPT"
+          ],
+          "lastAttemptAt": 1797919354611,
+          "lastCollectionSuccessAt": null,
+          "lastSaveAttemptAt": null,
+          "lastSaveSuccessAt": null,
+          "lastFailureAt": null,
+          "pendingFetches": 1,
+          "consecutiveFailures": 0,
+          "persistedVersion": null,
+          "consumerVersion": null,
+          "consumerKind": null,
+          "acceptedRows": 0
+        }
+      },
+      {
+        "at": 1797919387378,
+        "receipt": {
+          "status": "normal",
+          "reasonCodes": [
+            "OBSERVED"
+          ],
+          "lastAttemptAt": 1797919354611,
+          "lastCollectionSuccessAt": 1797919384905,
+          "lastSaveAttemptAt": 1797919384906,
+          "lastSaveSuccessAt": 1797919385031,
+          "lastFailureAt": null,
+          "pendingFetches": 0,
+          "consecutiveFailures": 0,
+          "persistedVersion": "643e0b6c5f0743cc66dc4acc98862c9a35f1cdf6aeda465bdc9559b94747cab6",
+          "consumerVersion": "643e0b6c5f0743cc66dc4acc98862c9a35f1cdf6aeda465bdc9559b94747cab6",
+          "consumerKind": "live-collection",
+          "acceptedRows": 5582
+        }
+      },
+      {
+        "at": 1797919819001,
+        "receipt": {
+          "status": "normal",
+          "reasonCodes": [
+            "OBSERVED"
+          ],
+          "lastAttemptAt": 1797919800003,
+          "lastCollectionSuccessAt": 1797919817867,
+          "lastSaveAttemptAt": 1797919817867,
+          "lastSaveSuccessAt": 1797919817948,
+          "lastFailureAt": null,
+          "pendingFetches": 0,
+          "consecutiveFailures": 0,
+          "persistedVersion": "5061279c605f928a53eedf759a36df8f0f0834012dc8904d5aabfc57bfaa45b9",
+          "consumerVersion": "5061279c605f928a53eedf759a36df8f0f0834012dc8904d5aabfc57bfaa45b9",
+          "consumerKind": "live-collection",
+          "acceptedRows": 5582
+        }
+      }
+    ],
+    "unverified": [
+      "FD182",
+      "FD200",
+      "FD229",
+      "MD14"
+    ],
+    "readTimings": [
+      {
+        "at": 1797919356141,
+        "stateMs": 172,
+        "diagMs": 16,
+        "readinessMs": 17,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 0,
+            "completed": 0,
+            "completionPct": null,
+            "transferSamples": 0,
+            "transferP95Ms": null,
+            "consecutiveFailures": 0,
+            "queueP95Ms": null,
+            "transportP95Ms": null,
+            "active": 1,
+            "queued": 9,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 1,
+            "completed": 1,
+            "completionPct": 100,
+            "transferSamples": 1,
+            "transferP95Ms": 536,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 2,
+            "transportP95Ms": 537,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 0,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919386623,
+        "stateMs": 648,
+        "diagMs": 16,
+        "readinessMs": 91,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 9,
+            "completed": 3,
+            "completionPct": 33.33,
+            "transferSamples": 9,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 2,
+            "queueP95Ms": 15821,
+            "transportP95Ms": 4658,
+            "active": 1,
+            "queued": 6,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 6,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 21,
+            "completed": 18,
+            "completionPct": 85.71,
+            "transferSamples": 21,
+            "transferP95Ms": 1122,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 1656,
+            "transportP95Ms": 1123,
+            "active": 1,
+            "queued": 1,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 25,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919395446
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919421613,
+        "stateMs": 1267,
+        "diagMs": 9,
+        "readinessMs": 48,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 24,
+            "completed": 12,
+            "completionPct": 50,
+            "transferSamples": 24,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 14792,
+            "transportP95Ms": 4658,
+            "active": 0,
+            "queued": 12,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 6,
+            "cooldownRejected": 6,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 39,
+            "completed": 36,
+            "completionPct": 92.31,
+            "transferSamples": 39,
+            "transferP95Ms": 1234,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 1656,
+            "transportP95Ms": 1236,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 25,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919395446
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919454940,
+        "stateMs": 411,
+        "diagMs": 9,
+        "readinessMs": 53,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 36,
+            "completed": 14,
+            "completionPct": 38.89,
+            "transferSamples": 36,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 3,
+            "queueP95Ms": 14792,
+            "transportP95Ms": 4658,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 39,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 33,
+              "failures": 3,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919467518
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 51,
+            "completed": 48,
+            "completionPct": 94.12,
+            "transferSamples": 51,
+            "transferP95Ms": 1122,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 1456,
+            "transportP95Ms": 1123,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 25,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919395446
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919488512,
+        "stateMs": 341,
+        "diagMs": 10,
+        "readinessMs": 160,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 37,
+            "completed": 14,
+            "completionPct": 37.84,
+            "transferSamples": 37,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 4,
+            "queueP95Ms": 14792,
+            "transportP95Ms": 4658,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 56,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 2,
+              "recoveries": 0,
+              "refused": 50,
+              "failures": 4,
+              "lastFailureStatus": 302,
+              "resumeAt": 1797919502559
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 71,
+            "completed": 68,
+            "completionPct": 95.77,
+            "transferSamples": 71,
+            "transferP95Ms": 1122,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 2061,
+            "transportP95Ms": 1123,
+            "active": 1,
+            "queued": 1,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919522298,
+        "stateMs": 443,
+        "diagMs": 11,
+        "readinessMs": 55,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 38,
+            "completed": 14,
+            "completionPct": 36.84,
+            "transferSamples": 38,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 5,
+            "queueP95Ms": 14792,
+            "transportP95Ms": 4658,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 74,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 3,
+              "recoveries": 0,
+              "refused": 68,
+              "failures": 5,
+              "lastFailureStatus": 302,
+              "resumeAt": 1797919567492
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 88,
+            "completed": 85,
+            "completionPct": 96.59,
+            "transferSamples": 88,
+            "transferP95Ms": 1082,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 2061,
+            "transportP95Ms": 1083,
+            "active": 0,
+            "queued": 1,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919554853,
+        "stateMs": 376,
+        "diagMs": 22,
+        "readinessMs": 49,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 38,
+            "completed": 14,
+            "completionPct": 36.84,
+            "transferSamples": 38,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 5,
+            "queueP95Ms": 14792,
+            "transportP95Ms": 4658,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 85,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 3,
+              "recoveries": 0,
+              "refused": 79,
+              "failures": 5,
+              "lastFailureStatus": 302,
+              "resumeAt": 1797919567492
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 102,
+            "completed": 99,
+            "completionPct": 97.06,
+            "transferSamples": 102,
+            "transferP95Ms": 1075,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 2014,
+            "transportP95Ms": 1083,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919587804,
+        "stateMs": 303,
+        "diagMs": 10,
+        "readinessMs": 57,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 39,
+            "completed": 14,
+            "completionPct": 35.9,
+            "transferSamples": 39,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 6,
+            "queueP95Ms": 14792,
+            "transportP95Ms": 4658,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 106,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 0,
+              "refused": 100,
+              "failures": 6,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919689133
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 115,
+            "completed": 112,
+            "completionPct": 97.39,
+            "transferSamples": 115,
+            "transferP95Ms": 1075,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 2014,
+            "transportP95Ms": 1083,
+            "active": 0,
+            "queued": 1,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919620295,
+        "stateMs": 438,
+        "diagMs": 13,
+        "readinessMs": 47,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 39,
+            "completed": 14,
+            "completionPct": 35.9,
+            "transferSamples": 39,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 6,
+            "queueP95Ms": 14792,
+            "transportP95Ms": 4658,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 119,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 0,
+              "refused": 113,
+              "failures": 6,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919689133
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 128,
+            "completionPct": 100,
+            "transferSamples": 128,
+            "transferP95Ms": 1082,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 2324,
+            "transportP95Ms": 1083,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919653549,
+        "stateMs": 392,
+        "diagMs": 106,
+        "readinessMs": 132,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 39,
+            "completed": 14,
+            "completionPct": 35.9,
+            "transferSamples": 39,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 6,
+            "queueP95Ms": 14792,
+            "transportP95Ms": 4658,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 138,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 0,
+              "refused": 132,
+              "failures": 6,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919689133
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 128,
+            "completionPct": 100,
+            "transferSamples": 128,
+            "transferP95Ms": 1033,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 2324,
+            "transportP95Ms": 1033,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919686299,
+        "stateMs": 497,
+        "diagMs": 10,
+        "readinessMs": 54,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 39,
+            "completed": 14,
+            "completionPct": 35.9,
+            "transferSamples": 39,
+            "transferP95Ms": 4653,
+            "consecutiveFailures": 6,
+            "queueP95Ms": 14792,
+            "transportP95Ms": 4658,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 9,
+            "cooldownRejected": 166,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 0,
+              "refused": 160,
+              "failures": 6,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919689133
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 3,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919395052
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 128,
+            "completionPct": 100,
+            "transferSamples": 128,
+            "transferP95Ms": 1033,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 10220,
+            "transportP95Ms": 1033,
+            "active": 0,
+            "queued": 7,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919719127,
+        "stateMs": 434,
+        "diagMs": 8,
+        "readinessMs": 45,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 57,
+            "completed": 17,
+            "completionPct": 29.82,
+            "transferSamples": 57,
+            "transferP95Ms": 3335,
+            "consecutiveFailures": 8,
+            "queueP95Ms": 13570,
+            "transportP95Ms": 3338,
+            "active": 1,
+            "queued": 6,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 11,
+            "cooldownRejected": 172,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 4,
+              "recoveries": 1,
+              "refused": 166,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 2,
+              "recoveries": 0,
+              "refused": 6,
+              "failures": 4,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919723359
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 128,
+            "completionPct": 100,
+            "transferSamples": 128,
+            "transferP95Ms": 972,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 10220,
+            "transportP95Ms": 973,
+            "active": 1,
+            "queued": 4,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919751995,
+        "stateMs": 378,
+        "diagMs": 10,
+        "readinessMs": 46,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 84,
+            "completed": 19,
+            "completionPct": 22.62,
+            "transferSamples": 84,
+            "transferP95Ms": 2859,
+            "consecutiveFailures": 25,
+            "queueP95Ms": 13208,
+            "transportP95Ms": 2860,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 18,
+            "cooldownRejected": 183,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 5,
+              "recoveries": 1,
+              "refused": 170,
+              "failures": 3,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919780808
+            },
+            "historyCircuit": {
+              "openings": 3,
+              "recoveries": 0,
+              "refused": 13,
+              "failures": 5,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919793410
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 128,
+            "completionPct": 100,
+            "transferSamples": 128,
+            "transferP95Ms": 899,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 11247,
+            "transportP95Ms": 900,
+            "active": 1,
+            "queued": 8,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919784850,
+        "stateMs": 447,
+        "diagMs": 12,
+        "readinessMs": 52,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 85,
+            "completed": 19,
+            "completionPct": 22.35,
+            "transferSamples": 85,
+            "transferP95Ms": 2859,
+            "consecutiveFailures": 26,
+            "queueP95Ms": 13208,
+            "transportP95Ms": 2860,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 18,
+            "cooldownRejected": 207,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 6,
+              "recoveries": 1,
+              "refused": 194,
+              "failures": 4,
+              "lastFailureStatus": 302,
+              "resumeAt": 1797919814470
+            },
+            "historyCircuit": {
+              "openings": 3,
+              "recoveries": 0,
+              "refused": 13,
+              "failures": 5,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919793410
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 128,
+            "completionPct": 100,
+            "transferSamples": 128,
+            "transferP95Ms": 864,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 13647,
+            "transportP95Ms": 864,
+            "active": 1,
+            "queued": 2,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919817304,
+        "stateMs": 539,
+        "diagMs": 1077,
+        "readinessMs": 81,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 86,
+            "completed": 19,
+            "completionPct": 22.09,
+            "transferSamples": 86,
+            "transferP95Ms": 2859,
+            "consecutiveFailures": 27,
+            "queueP95Ms": 13208,
+            "transportP95Ms": 2860,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 18,
+            "cooldownRejected": 225,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 7,
+              "recoveries": 1,
+              "refused": 212,
+              "failures": 5,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919877674
+            },
+            "historyCircuit": {
+              "openings": 3,
+              "recoveries": 0,
+              "refused": 13,
+              "failures": 5,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919793410
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 128,
+            "completionPct": 100,
+            "transferSamples": 128,
+            "transferP95Ms": 1027,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 13647,
+            "transportP95Ms": 1031,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 25,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 1,
+              "recoveries": 1,
+              "refused": 25,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919849215,
+        "stateMs": 1254,
+        "diagMs": 15,
+        "readinessMs": 46,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 86,
+            "completed": 19,
+            "completionPct": 22.09,
+            "transferSamples": 86,
+            "transferP95Ms": 2859,
+            "consecutiveFailures": 27,
+            "queueP95Ms": 13208,
+            "transportP95Ms": 2860,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 18,
+            "cooldownRejected": 255,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 7,
+              "recoveries": 1,
+              "refused": 242,
+              "failures": 5,
+              "lastFailureStatus": 502,
+              "resumeAt": 1797919877674
+            },
+            "historyCircuit": {
+              "openings": 3,
+              "recoveries": 0,
+              "refused": 13,
+              "failures": 5,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919793410
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 125,
+            "completionPct": 97.66,
+            "transferSamples": 128,
+            "transferP95Ms": 1080,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 13647,
+            "transportP95Ms": 1080,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 2963,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 2,
+              "recoveries": 1,
+              "refused": 2963,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919870576
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919883056,
+        "stateMs": 309,
+        "diagMs": 34,
+        "readinessMs": 43,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 87,
+            "completed": 19,
+            "completionPct": 21.84,
+            "transferSamples": 87,
+            "transferP95Ms": 2859,
+            "consecutiveFailures": 28,
+            "queueP95Ms": 13208,
+            "transportP95Ms": 2860,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 18,
+            "cooldownRejected": 275,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 8,
+              "recoveries": 1,
+              "refused": 262,
+              "failures": 6,
+              "lastFailureStatus": 302,
+              "resumeAt": 1797919999337
+            },
+            "historyCircuit": {
+              "openings": 3,
+              "recoveries": 0,
+              "refused": 13,
+              "failures": 5,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919793410
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 125,
+            "completionPct": 97.66,
+            "transferSamples": 128,
+            "transferP95Ms": 1080,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 13647,
+            "transportP95Ms": 1080,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 2963,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 2,
+              "recoveries": 1,
+              "refused": 2963,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919870576
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919916304,
+        "stateMs": 503,
+        "diagMs": 15,
+        "readinessMs": 65,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 87,
+            "completed": 19,
+            "completionPct": 21.84,
+            "transferSamples": 87,
+            "transferP95Ms": 2859,
+            "consecutiveFailures": 28,
+            "queueP95Ms": 13208,
+            "transportP95Ms": 2860,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 18,
+            "cooldownRejected": 291,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 8,
+              "recoveries": 1,
+              "refused": 278,
+              "failures": 6,
+              "lastFailureStatus": 302,
+              "resumeAt": 1797919999337
+            },
+            "historyCircuit": {
+              "openings": 3,
+              "recoveries": 0,
+              "refused": 13,
+              "failures": 5,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919793410
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 125,
+            "completionPct": 97.66,
+            "transferSamples": 128,
+            "transferP95Ms": 1080,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 13647,
+            "transportP95Ms": 1080,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 2963,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 2,
+              "recoveries": 1,
+              "refused": 2963,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919870576
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919949717,
+        "stateMs": 392,
+        "diagMs": 30,
+        "readinessMs": 46,
+        "recent": {
+          "eastmoney": {
+            "limit": 128,
+            "count": 87,
+            "completed": 19,
+            "completionPct": 21.84,
+            "transferSamples": 87,
+            "transferP95Ms": 2859,
+            "consecutiveFailures": 28,
+            "queueP95Ms": 13208,
+            "transportP95Ms": 2860,
+            "active": 0,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 18,
+            "cooldownRejected": 304,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 8,
+              "recoveries": 1,
+              "refused": 291,
+              "failures": 6,
+              "lastFailureStatus": 302,
+              "resumeAt": 1797919999337
+            },
+            "historyCircuit": {
+              "openings": 3,
+              "recoveries": 0,
+              "refused": 13,
+              "failures": 5,
+              "lastFailureStatus": 503,
+              "resumeAt": 1797919793410
+            }
+          },
+          "tencent": {
+            "limit": 128,
+            "count": 128,
+            "completed": 125,
+            "completionPct": 97.66,
+            "transferSamples": 128,
+            "transferP95Ms": 1080,
+            "consecutiveFailures": 0,
+            "queueP95Ms": 13647,
+            "transportP95Ms": 1080,
+            "active": 1,
+            "queued": 0,
+            "cooldownLeftMs": 0,
+            "responses403": 0,
+            "responses429": 0,
+            "queueRejected": 0,
+            "cooldownRejected": 2963,
+            "stateRejected": 0,
+            "circuit": {
+              "openings": 0,
+              "recoveries": 0,
+              "refused": 0,
+              "failures": 0,
+              "lastFailureStatus": null,
+              "resumeAt": null
+            },
+            "historyCircuit": {
+              "openings": 2,
+              "recoveries": 1,
+              "refused": 2963,
+              "failures": 3,
+              "lastFailureStatus": 501,
+              "resumeAt": 1797919870576
+            }
+          }
+        }
+      }
+    ],
+    "focusScreens": [
+      {
+        "width": 1440,
+        "at": 1797919968134,
+        "providers": {
+          "eastmoney": {
+            "asOf": 1797919965659,
+            "readAt": 1797919968134,
+            "batches": 115,
+            "latest": {
+              "requested": 68,
+              "auditable": 0,
+              "eligible15s": 0
+            },
+            "timing": {
+              "eligible": 0,
+              "outsideSession": 0,
+              "unverified": 0,
+              "reusedReceipt": 0,
+              "abnormalOrder": 0,
+              "received5To10": 0,
+              "receivedOver10": 0,
+              "sourceRepeated": 0,
+              "advancedReceived5To10": 0,
+              "receivedGapMs": {
+                "count": 0,
+                "min": null,
+                "max": null
+              },
+              "sourceAdvanceMs": {
+                "count": 0,
+                "min": null,
+                "max": null
+              },
+              "receiveDelayMs": {
+                "count": 0,
+                "min": null,
+                "max": null
+              },
+              "withoutPrevious": 0
+            },
+            "display": "东财 · 重点行情质量与调序\n重点股 · 来源调序\n\n最近一批首选 东方财富 · 选择时点 2026-12-22 14:12:45 · 选择依据 备用源收件或时效未通过 · 本批主备公开样本相同 是 · 读取时建议首选 东方财富\n\n首选是请求顺序，不代表成功取价。调序依据取自此前批次。\n\n供应商整体 暂停，累计熔断 8 次，拦截 303 次，恢复 1 次 · 历史行情接口 等待试读，累计熔断 3 次，拦截 13 次，恢复 0 次\n\n仅统计本进程的故障退避。历史接口单独暂停时，实时行情仍须遵守公共限频和冷却。\n\n重点股 · 本时段\n\n核验时点 2026-12-22 14:12:48 · 最近一批请求 68 · 最近一批可核对 0 · 读取时仍在 15 秒内 未知 · 最近一批时效覆盖 未知 · 本时段接收延迟 未知\n\n最近一批按该来源请求股数计算，按原报价时间复核。重复报价不算源时间推进。即时信号另核权限和证据。\n\n本时段收件 · 最多 128 批\n\n最后发布核对 2026-12-22 14:12:45 · 逻辑批次 115 · 逻辑请求股次 6,906 · 可核对股次 0 · 发布时窗内股次 0 · 15 秒时窗覆盖 未知 · 到达已过期 0 · 汇总等待过期 0 · 过期占比 未知 · 因争议拦下股次 0 · 其中因另一路争议拦下 0 · 争议拦下占比 未知 · 其他无效 0 · 缺行 0 · 请求不可用股次 245 · 未派发股次 6,661 · 已返回但受限撤下股次 0 · 双源同名单批次 115 · 其中两源均无时窗内报价 0 · 连续无时窗内报价批次（含不可用） 115 · 连续不可核批次 115\n\n本窗口未取得可核对的来源回执，覆盖、过期和争议拦下占比均未知。\n\n比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口时，两者的样本和批次窗各自独立。备用接管时按实际请求核对。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。\n\n重点股收件时效\n\n定向时段有效股次 0 · 时段未核或不符 0 · 其他时效证据未核 0 · 缺前一批同股同源样本 0 · 重用同一收件回执 0 · 时点逆序或矛盾 0 · 实收间隔样本 0 · 实收间隔 未知 · 实收间隔不足 5 秒 未知 · 实收间隔 5–10 秒 未知 · 实收间隔超过 10 秒 未知 · 源时间重复 未知 · 源时间推进 未知 · 源时间推进间隔 未知 · 5–10 秒内且源时间推进 未知 · 推进样本接收延迟 未知\n\n按连续竞价相邻批次的同股同源原始回执统计。重复源时间可核对收件间隔。接收延迟为本次收件减源时间，仅统计源时间推进样本。以上读数用于采样核对，业务时效待实证。\n\n",
+            "health": {
+              "circuit": {
+                "openings": 8,
+                "refused": 303,
+                "recoveries": 1,
+                "resumeAt": 1797919999337,
+                "probing": false
+              },
+              "historyCircuit": {
+                "openings": 3,
+                "refused": 13,
+                "recoveries": 0,
+                "resumeAt": 1797919793410,
+                "probing": false
+              }
+            },
+            "pairedEmpty": 0,
+            "pairedBatches": 115
+          },
+          "tencent": {
+            "asOf": 1797919965659,
+            "readAt": 1797919968134,
+            "batches": 115,
+            "latest": {
+              "requested": 68,
+              "auditable": 68,
+              "eligible15s": 68
+            },
+            "timing": {
+              "eligible": 6897,
+              "outsideSession": 0,
+              "unverified": 0,
+              "reusedReceipt": 0,
+              "abnormalOrder": 4,
+              "received5To10": 3847,
+              "receivedOver10": 0,
+              "sourceRepeated": 156,
+              "advancedReceived5To10": 3777,
+              "receivedGapMs": {
+                "count": 6722,
+                "min": 3330,
+                "max": 6958
+              },
+              "sourceAdvanceMs": {
+                "count": 6566,
+                "min": 3000,
+                "max": 18000
+              },
+              "receiveDelayMs": {
+                "count": 6566,
+                "min": 1184,
+                "max": 9775
+              },
+              "withoutPrevious": 171
+            },
+            "display": "腾讯 · 重点行情质量与调序\n重点股 · 来源调序\n\n最近一批首选 东方财富 · 选择时点 2026-12-22 14:12:45 · 选择依据 备用源收件或时效未通过 · 本批主备公开样本相同 是 · 读取时建议首选 东方财富\n\n首选是请求顺序，不代表成功取价。调序依据取自此前批次。\n\n供应商整体 未熔断，累计熔断 0 次，拦截 0 次，恢复 0 次 · 历史行情接口 暂停，累计熔断 3 次，拦截 2,998 次，恢复 1 次\n\n仅统计本进程的故障退避。历史接口单独暂停时，实时行情仍须遵守公共限频和冷却。\n\n重点股 · 本时段\n\n核验时点 2026-12-22 14:12:48 · 最近一批请求 68 · 最近一批可核对 68 · 读取时仍在 15 秒内 68 · 最近一批时效覆盖 100% · 本时段接收延迟 1,184–14,978 毫秒\n\n最近一批按该来源请求股数计算，按原报价时间复核。重复报价不算源时间推进。即时信号另核权限和证据。\n\n本时段收件 · 最多 128 批\n\n最后发布核对 2026-12-22 14:12:45 · 逻辑批次 115 · 逻辑请求股次 6,906 · 可核对股次 6,906 · 发布时窗内股次 6,897 · 15 秒时窗覆盖 99.87% · 到达已过期 9 · 汇总等待过期 0 · 过期占比 0.13% · 因争议拦下股次 0 · 其中因另一路争议拦下 0 · 争议拦下占比 0% · 其他无效 0 · 缺行 0 · 请求不可用股次 0 · 未派发股次 0 · 已返回但受限撤下股次 0 · 双源同名单批次 115 · 其中两源均无时窗内报价 0 · 连续无时窗内报价批次（含不可用） 0 · 连续不可核批次 0\n\n比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口时，两者的样本和批次窗各自独立。备用接管时按实际请求核对。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。\n\n重点股收件时效\n\n定向时段有效股次 6,897 · 时段未核或不符 0 · 其他时效证据未核 0 · 缺前一批同股同源样本 171 · 重用同一收件回执 0 · 时点逆序或矛盾 4 · 实收间隔样本 6,722 · 实收间隔 3,330–6,958 毫秒 · 实收间隔不足 5 秒 2,875 · 实收间隔 5–10 秒 3,847 · 实收间隔超过 10 秒 0 · 源时间重复 156 · 源时间推进 6,566 · 源时间推进间隔 3,000–18,000 毫秒 · 5–10 秒内且源时间推进 3,777 · 推进样本接收延迟 1,184–9,775 毫秒\n\n按连续竞价相邻批次的同股同源原始回执统计。重复源时间可核对收件间隔。接收延迟为本次收件减源时间，仅统计源时间推进样本。以上读数用于采样核对，业务时效待实证。\n\n",
+            "health": {
+              "circuit": {
+                "openings": 0,
+                "refused": 0,
+                "recoveries": 0,
+                "resumeAt": null,
+                "probing": false
+              },
+              "historyCircuit": {
+                "openings": 3,
+                "refused": 2998,
+                "recoveries": 1,
+                "resumeAt": 1797919985827,
+                "probing": false
+              }
+            },
+            "pairedEmpty": 0,
+            "pairedBatches": 115
+          }
+        }
+      },
+      {
+        "width": 390,
+        "at": 1797919972308,
+        "providers": {
+          "eastmoney": {
+            "asOf": 1797919970667,
+            "readAt": 1797919972308,
+            "batches": 116,
+            "latest": {
+              "requested": 67,
+              "auditable": 0,
+              "eligible15s": 0
+            },
+            "timing": {
+              "eligible": 0,
+              "outsideSession": 0,
+              "unverified": 0,
+              "reusedReceipt": 0,
+              "abnormalOrder": 0,
+              "received5To10": 0,
+              "receivedOver10": 0,
+              "sourceRepeated": 0,
+              "advancedReceived5To10": 0,
+              "receivedGapMs": {
+                "count": 0,
+                "min": null,
+                "max": null
+              },
+              "sourceAdvanceMs": {
+                "count": 0,
+                "min": null,
+                "max": null
+              },
+              "receiveDelayMs": {
+                "count": 0,
+                "min": null,
+                "max": null
+              },
+              "withoutPrevious": 0
+            },
+            "display": "东财 · 重点行情质量与调序\n重点股 · 来源调序\n\n最近一批首选 东方财富 · 选择时点 2026-12-22 14:12:50 · 选择依据 备用源收件或时效未通过 · 本批主备公开样本相同 是 · 读取时建议首选 东方财富\n\n首选是请求顺序，不代表成功取价。调序依据取自此前批次。\n\n供应商整体 暂停，累计熔断 8 次，拦截 306 次，恢复 1 次 · 历史行情接口 等待试读，累计熔断 3 次，拦截 13 次，恢复 0 次\n\n仅统计本进程的故障退避。历史接口单独暂停时，实时行情仍须遵守公共限频和冷却。\n\n重点股 · 本时段\n\n核验时点 2026-12-22 14:12:52 · 最近一批请求 67 · 最近一批可核对 0 · 读取时仍在 15 秒内 未知 · 最近一批时效覆盖 未知 · 本时段接收延迟 未知\n\n最近一批按该来源请求股数计算，按原报价时间复核。重复报价不算源时间推进。即时信号另核权限和证据。\n\n本时段收件 · 最多 128 批\n\n最后发布核对 2026-12-22 14:12:50 · 逻辑批次 116 · 逻辑请求股次 6,973 · 可核对股次 0 · 发布时窗内股次 0 · 15 秒时窗覆盖 未知 · 到达已过期 0 · 汇总等待过期 0 · 过期占比 未知 · 因争议拦下股次 0 · 其中因另一路争议拦下 0 · 争议拦下占比 未知 · 其他无效 0 · 缺行 0 · 请求不可用股次 245 · 未派发股次 6,728 · 已返回但受限撤下股次 0 · 双源同名单批次 116 · 其中两源均无时窗内报价 0 · 连续无时窗内报价批次（含不可用） 116 · 连续不可核批次 116\n\n本窗口未取得可核对的来源回执，覆盖、过期和争议拦下占比均未知。\n\n比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口时，两者的样本和批次窗各自独立。备用接管时按实际请求核对。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。\n\n重点股收件时效\n\n定向时段有效股次 0 · 时段未核或不符 0 · 其他时效证据未核 0 · 缺前一批同股同源样本 0 · 重用同一收件回执 0 · 时点逆序或矛盾 0 · 实收间隔样本 0 · 实收间隔 未知 · 实收间隔不足 5 秒 未知 · 实收间隔 5–10 秒 未知 · 实收间隔超过 10 秒 未知 · 源时间重复 未知 · 源时间推进 未知 · 源时间推进间隔 未知 · 5–10 秒内且源时间推进 未知 · 推进样本接收延迟 未知\n\n按连续竞价相邻批次的同股同源原始回执统计。重复源时间可核对收件间隔。接收延迟为本次收件减源时间，仅统计源时间推进样本。以上读数用于采样核对，业务时效待实证。\n\n",
+            "health": {
+              "circuit": {
+                "openings": 8,
+                "refused": 306,
+                "recoveries": 1,
+                "resumeAt": 1797919999337,
+                "probing": false
+              },
+              "historyCircuit": {
+                "openings": 3,
+                "refused": 13,
+                "recoveries": 0,
+                "resumeAt": 1797919793410,
+                "probing": false
+              }
+            },
+            "pairedEmpty": 0,
+            "pairedBatches": 116
+          },
+          "tencent": {
+            "asOf": 1797919970667,
+            "readAt": 1797919972308,
+            "batches": 116,
+            "latest": {
+              "requested": 67,
+              "auditable": 67,
+              "eligible15s": 67
+            },
+            "timing": {
+              "eligible": 6964,
+              "outsideSession": 0,
+              "unverified": 0,
+              "reusedReceipt": 0,
+              "abnormalOrder": 4,
+              "received5To10": 3914,
+              "receivedOver10": 0,
+              "sourceRepeated": 157,
+              "advancedReceived5To10": 3843,
+              "receivedGapMs": {
+                "count": 6789,
+                "min": 3330,
+                "max": 6958
+              },
+              "sourceAdvanceMs": {
+                "count": 6632,
+                "min": 3000,
+                "max": 18000
+              },
+              "receiveDelayMs": {
+                "count": 6632,
+                "min": 1184,
+                "max": 9775
+              },
+              "withoutPrevious": 171
+            },
+            "display": "腾讯 · 重点行情质量与调序\n重点股 · 来源调序\n\n最近一批首选 东方财富 · 选择时点 2026-12-22 14:12:50 · 选择依据 备用源收件或时效未通过 · 本批主备公开样本相同 是 · 读取时建议首选 东方财富\n\n首选是请求顺序，不代表成功取价。调序依据取自此前批次。\n\n供应商整体 未熔断，累计熔断 0 次，拦截 0 次，恢复 0 次 · 历史行情接口 暂停，累计熔断 3 次，拦截 2,998 次，恢复 1 次\n\n仅统计本进程的故障退避。历史接口单独暂停时，实时行情仍须遵守公共限频和冷却。\n\n重点股 · 本时段\n\n核验时点 2026-12-22 14:12:52 · 最近一批请求 67 · 最近一批可核对 67 · 读取时仍在 15 秒内 67 · 最近一批时效覆盖 100% · 本时段接收延迟 1,184–14,978 毫秒\n\n最近一批按该来源请求股数计算，按原报价时间复核。重复报价不算源时间推进。即时信号另核权限和证据。\n\n本时段收件 · 最多 128 批\n\n最后发布核对 2026-12-22 14:12:50 · 逻辑批次 116 · 逻辑请求股次 6,973 · 可核对股次 6,973 · 发布时窗内股次 6,964 · 15 秒时窗覆盖 99.87% · 到达已过期 9 · 汇总等待过期 0 · 过期占比 0.13% · 因争议拦下股次 0 · 其中因另一路争议拦下 0 · 争议拦下占比 0% · 其他无效 0 · 缺行 0 · 请求不可用股次 0 · 未派发股次 0 · 已返回但受限撤下股次 0 · 双源同名单批次 116 · 其中两源均无时窗内报价 0 · 连续无时窗内报价批次（含不可用） 0 · 连续不可核批次 0\n\n比例以该来源全部逻辑请求股次为分母。腾讯仅补东财缺口时，两者的样本和批次窗各自独立。备用接管时按实际请求核对。比较来源表现须用同一批次和股票样本。时窗内仍需按具体用途核验。\n\n重点股收件时效\n\n定向时段有效股次 6,964 · 时段未核或不符 0 · 其他时效证据未核 0 · 缺前一批同股同源样本 171 · 重用同一收件回执 0 · 时点逆序或矛盾 4 · 实收间隔样本 6,789 · 实收间隔 3,330–6,958 毫秒 · 实收间隔不足 5 秒 2,875 · 实收间隔 5–10 秒 3,914 · 实收间隔超过 10 秒 0 · 源时间重复 157 · 源时间推进 6,632 · 源时间推进间隔 3,000–18,000 毫秒 · 5–10 秒内且源时间推进 3,843 · 推进样本接收延迟 1,184–9,775 毫秒\n\n按连续竞价相邻批次的同股同源原始回执统计。重复源时间可核对收件间隔。接收延迟为本次收件减源时间，仅统计源时间推进样本。以上读数用于采样核对，业务时效待实证。\n\n",
+            "health": {
+              "circuit": {
+                "openings": 0,
+                "refused": 0,
+                "recoveries": 0,
+                "resumeAt": null,
+                "probing": false
+              },
+              "historyCircuit": {
+                "openings": 3,
+                "refused": 2998,
+                "recoveries": 1,
+                "resumeAt": 1797919985827,
+                "probing": false
+              }
+            },
+            "pairedEmpty": 0,
+            "pairedBatches": 116
+          }
+        }
+      }
+    ],
+    "rawSHA256": "c82ed60d5a1b348c5b609483e3cb7f1fb7d63fa5367eb7c1052e84e39eabd189",
+    "scans": [
+      {
+        "snapshotVersion": "643e0b6c5f0743cc66dc4acc98862c9a35f1cdf6aeda465bdc9559b94747cab6",
+        "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+        "startedAt": 1797919355116,
+        "stockSnapshotAt": 1797919384906,
+        "publishedAt": 1797919385079,
+        "listings": {
+          "day": "2026-12-22",
+          "receivedAt": 1797902639118,
+          "expected": 5582,
+          "covered": 5582,
+          "missing": 0
+        },
+        "captureSession": {
+          "status": "continuous",
+          "startWindow": "afternoon-continuous-window",
+          "endWindow": "afternoon-continuous-window",
+          "sameSessionFresh": 3389,
+          "backupInSession": 3389
+        },
+        "base10m": {
+          "expected": 5582,
+          "checkedAt": 1797919385079,
+          "maxAgeMs": 600000,
+          "eligible": 5582,
+          "expired": 0,
+          "unverified": 0,
+          "missingPct": 0,
+          "priorReceipt": 0,
+          "primaryEligible": 0,
+          "backupRecovered": 5582
+        },
+        "rosterQuality": {
+          "outside": 0,
+          "duplicate": 0,
+          "absent": 0,
+          "conflict": 0,
+          "beforeReceipt": 340,
+          "afterReceipt": 1853,
+          "unclassified": 0,
+          "unknown": 0,
+          "incomplete": 0,
+          "usableTime": 3389
+        },
+        "sourceComparison": {
+          "outcome": "failed",
+          "durationMs": 14500,
+          "returned": 0,
+          "absent": 5582,
+          "outside": 0,
+          "primaryFresh": 0,
+          "primaryUnusable": 0,
+          "backupRescued": 3389,
+          "duplicatePrimary": 0,
+          "conflicts": 0,
+          "outsidePublished": 0,
+          "backupPublished": 3389,
+          "primaryPublished": 0
+        },
+        "cadence": {
+          "baseMs": 600000,
+          "focusMs": 5000,
+          "focusMaxGapMs": 10000,
+          "instantMaxAgeMs": 15000,
+          "elapsedMs": 29963,
+          "publicationGapMs": null,
+          "withinBudget": true,
+          "rosterComplete": true,
+          "missing": 0
+        },
+        "baseInputs": {
+          "sameRound": 5582,
+          "complete": 0,
+          "missingSpeed": 5582
+        },
+        "batches": [
+          {
+            "provider": "eastmoney",
+            "requested": null,
+            "returned": 0,
+            "outcome": "failed",
+            "startedAt": 1797919355117,
+            "attemptEndedAt": 1797919369617,
+            "strategyReadAt": null,
+            "completedAt": null
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919369621,
+            "attemptEndedAt": 1797919370753,
+            "strategyReadAt": 1797919370768,
+            "completedAt": 1797919370998
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919370789,
+            "attemptEndedAt": 1797919372711,
+            "strategyReadAt": 1797919372726,
+            "completedAt": 1797919372963
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919372741,
+            "attemptEndedAt": 1797919374643,
+            "strategyReadAt": 1797919374656,
+            "completedAt": 1797919374908
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919374667,
+            "attemptEndedAt": 1797919375278,
+            "strategyReadAt": 1797919375292,
+            "completedAt": 1797919375392
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919375317,
+            "attemptEndedAt": 1797919376271,
+            "strategyReadAt": 1797919376281,
+            "completedAt": 1797919376468
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919376297,
+            "attemptEndedAt": 1797919378045,
+            "strategyReadAt": 1797919378052,
+            "completedAt": 1797919378181
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919378075,
+            "attemptEndedAt": 1797919380096,
+            "strategyReadAt": 1797919380102,
+            "completedAt": 1797919380245
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919380108,
+            "attemptEndedAt": 1797919381150,
+            "strategyReadAt": 1797919381156,
+            "completedAt": 1797919381280
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919381170,
+            "attemptEndedAt": 1797919383287,
+            "strategyReadAt": 1797919383302,
+            "completedAt": 1797919383384
+          },
+          {
+            "provider": "tencent",
+            "requested": 182,
+            "returned": 182,
+            "outcome": "returned",
+            "startedAt": 1797919383314,
+            "attemptEndedAt": 1797919384791,
+            "strategyReadAt": 1797919384794,
+            "completedAt": 1797919384858
+          }
+        ],
+        "at": 1797919387287,
+        "market": {
+          "day": "2026-12-22",
+          "openDay": true,
+          "trading": true
+        },
+        "snapshotFileSHA256": "c770ed058faf4e7f44b3345b78ff7330fcc6211e20ea1b403cd454fecc0a2713",
+        "sourceCounts": {
+          "tencent": 5582
+        },
+        "replay": {
+          "expired": 2193,
+          "screened": 5582,
+          "recent": 3389,
+          "revoked": 90,
+          "expiredGranted": 0
+        }
+      },
+      {
+        "snapshotVersion": "5061279c605f928a53eedf759a36df8f0f0834012dc8904d5aabfc57bfaa45b9",
+        "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+        "startedAt": 1797919800003,
+        "stockSnapshotAt": 1797919817867,
+        "publishedAt": 1797919817987,
+        "listings": {
+          "day": "2026-12-22",
+          "receivedAt": 1797902639118,
+          "expected": 5582,
+          "covered": 5582,
+          "missing": 0
+        },
+        "captureSession": {
+          "status": "continuous",
+          "startWindow": "afternoon-continuous-window",
+          "endWindow": "afternoon-continuous-window",
+          "sameSessionFresh": 3222,
+          "backupInSession": null
+        },
+        "base10m": {
+          "expected": 5582,
+          "checkedAt": 1797919817987,
+          "maxAgeMs": 600000,
+          "eligible": 5582,
+          "expired": 0,
+          "unverified": 0,
+          "missingPct": 0,
+          "priorReceipt": 0,
+          "primaryEligible": null,
+          "backupRecovered": null
+        },
+        "rosterQuality": {
+          "outside": 0,
+          "duplicate": 0,
+          "absent": 0,
+          "conflict": 0,
+          "beforeReceipt": 405,
+          "afterReceipt": 1955,
+          "unclassified": 0,
+          "unknown": 0,
+          "incomplete": 0,
+          "usableTime": 3222
+        },
+        "cadence": {
+          "baseMs": 600000,
+          "focusMs": 5000,
+          "focusMaxGapMs": 10000,
+          "instantMaxAgeMs": 15000,
+          "elapsedMs": 17984,
+          "publicationGapMs": 432908,
+          "withinBudget": true,
+          "rosterComplete": true,
+          "missing": 0
+        },
+        "primarySkipped": "transport-circuit",
+        "baseInputs": {
+          "sameRound": 5582,
+          "complete": 0,
+          "missingSpeed": 5582
+        },
+        "batches": [
+          {
+            "provider": "eastmoney",
+            "requested": null,
+            "returned": 0,
+            "outcome": "circuit-held",
+            "startedAt": 1797919800004,
+            "attemptEndedAt": 1797919800005,
+            "strategyReadAt": null,
+            "completedAt": null
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919800007,
+            "attemptEndedAt": 1797919801148,
+            "strategyReadAt": 1797919801154,
+            "completedAt": 1797919801569
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919801166,
+            "attemptEndedAt": 1797919801704,
+            "strategyReadAt": 1797919801710,
+            "completedAt": 1797919801816
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919801722,
+            "attemptEndedAt": 1797919804374,
+            "strategyReadAt": 1797919804385,
+            "completedAt": 1797919804561
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919804435,
+            "attemptEndedAt": 1797919807010,
+            "strategyReadAt": 1797919807018,
+            "completedAt": 1797919807449
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919807030,
+            "attemptEndedAt": 1797919809386,
+            "strategyReadAt": 1797919809396,
+            "completedAt": 1797919809488
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919809402,
+            "attemptEndedAt": 1797919811571,
+            "strategyReadAt": 1797919811599,
+            "completedAt": 1797919811772
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919811624,
+            "attemptEndedAt": 1797919812573,
+            "strategyReadAt": 1797919812578,
+            "completedAt": 1797919812698
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919812592,
+            "attemptEndedAt": 1797919814467,
+            "strategyReadAt": 1797919814479,
+            "completedAt": 1797919814553
+          },
+          {
+            "provider": "tencent",
+            "requested": 600,
+            "returned": 600,
+            "outcome": "returned",
+            "startedAt": 1797919814494,
+            "attemptEndedAt": 1797919816778,
+            "strategyReadAt": 1797919816785,
+            "completedAt": 1797919816939
+          },
+          {
+            "provider": "tencent",
+            "requested": 182,
+            "returned": 182,
+            "outcome": "returned",
+            "startedAt": 1797919816803,
+            "attemptEndedAt": 1797919817752,
+            "strategyReadAt": 1797919817753,
+            "completedAt": 1797919817842
+          }
+        ],
+        "at": 1797919824379,
+        "market": {
+          "day": "2026-12-22",
+          "openDay": true,
+          "trading": true
+        },
+        "snapshotFileSHA256": "6f7c1b8c58a76c68cb2a767892b1acf58c0c51b8131ff12c6f425497899d42f5",
+        "sourceCounts": {
+          "tencent": 5582
+        },
+        "replay": {
+          "expired": 2360,
+          "screened": 5582,
+          "recent": 3222,
+          "revoked": 0,
+          "expiredGranted": 0
+        }
+      }
+    ],
+    "windows": [
+      {
+        "at": 1797919356329,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": null,
+            "readAt": 1797919356319,
+            "batches": 0,
+            "requested": null,
+            "inWindow": null,
+            "notDispatched": null,
+            "unavailable": null,
+            "noRow": null,
+            "staleAtReceipt": null,
+            "expiredWaiting": null,
+            "pairedBatches": 0,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": null,
+            "readAt": 1797919356319,
+            "batches": 0,
+            "requested": null,
+            "inWindow": null,
+            "notDispatched": null,
+            "unavailable": null,
+            "noRow": null,
+            "staleAtReceipt": null,
+            "expiredWaiting": null,
+            "pairedBatches": 0,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919387287,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": null,
+            "readAt": 1797919387279,
+            "batches": 0,
+            "requested": null,
+            "inWindow": null,
+            "notDispatched": null,
+            "unavailable": null,
+            "noRow": null,
+            "staleAtReceipt": null,
+            "expiredWaiting": null,
+            "pairedBatches": 0,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": null,
+            "readAt": 1797919387279,
+            "batches": 0,
+            "requested": null,
+            "inWindow": null,
+            "notDispatched": null,
+            "unavailable": null,
+            "noRow": null,
+            "staleAtReceipt": null,
+            "expiredWaiting": null,
+            "pairedBatches": 0,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919422889,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919419467,
+            "readAt": 1797919422884,
+            "batches": 6,
+            "requested": 546,
+            "inWindow": 0,
+            "notDispatched": 546,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 6,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 6,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919419467,
+            "readAt": 1797919422884,
+            "batches": 6,
+            "requested": 546,
+            "inWindow": 546,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 6,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 455,
+              "min": 4778,
+              "max": 6582
+            },
+            "advanced": 356,
+            "over10": 0,
+            "sourceRepeated": 10,
+            "delay": {
+              "count": 445,
+              "min": 2442,
+              "max": 9442
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919455360,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919452783,
+            "readAt": 1797919455354,
+            "batches": 13,
+            "requested": 1183,
+            "inWindow": 0,
+            "notDispatched": 1183,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 13,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 13,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919452783,
+            "readAt": 1797919455354,
+            "batches": 13,
+            "requested": 1183,
+            "inWindow": 1183,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 13,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 1092,
+              "min": 3990,
+              "max": 6582
+            },
+            "advanced": 715,
+            "over10": 0,
+            "sourceRepeated": 25,
+            "delay": {
+              "count": 1067,
+              "min": 1440,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919488863,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919488399,
+            "readAt": 1797919488857,
+            "batches": 20,
+            "requested": 1803,
+            "inWindow": 0,
+            "notDispatched": 1712,
+            "unavailable": 91,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 20,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 20,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919488399,
+            "readAt": 1797919488857,
+            "batches": 20,
+            "requested": 1803,
+            "inWindow": 1803,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 20,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 1710,
+              "min": 3990,
+              "max": 6582
+            },
+            "advanced": 1057,
+            "over10": 0,
+            "sourceRepeated": 43,
+            "delay": {
+              "count": 1667,
+              "min": 1440,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919522752,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919518427,
+            "readAt": 1797919522746,
+            "batches": 26,
+            "requested": 2271,
+            "inWindow": 0,
+            "notDispatched": 2180,
+            "unavailable": 91,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 26,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 26,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919518427,
+            "readAt": 1797919522746,
+            "batches": 26,
+            "requested": 2271,
+            "inWindow": 2271,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 26,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 2176,
+              "min": 3990,
+              "max": 6582
+            },
+            "advanced": 1287,
+            "over10": 0,
+            "sourceRepeated": 54,
+            "delay": {
+              "count": 2122,
+              "min": 1416,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919555251,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919553341,
+            "readAt": 1797919555238,
+            "batches": 33,
+            "requested": 2774,
+            "inWindow": 0,
+            "notDispatched": 2683,
+            "unavailable": 91,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 33,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 33,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919553341,
+            "readAt": 1797919555238,
+            "batches": 33,
+            "requested": 2774,
+            "inWindow": 2774,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 33,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 2679,
+              "min": 3990,
+              "max": 6582
+            },
+            "advanced": 1499,
+            "over10": 0,
+            "sourceRepeated": 63,
+            "delay": {
+              "count": 2616,
+              "min": 1416,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919588117,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919583792,
+            "readAt": 1797919588111,
+            "batches": 39,
+            "requested": 3181,
+            "inWindow": 0,
+            "notDispatched": 3023,
+            "unavailable": 158,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 39,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 39,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919583792,
+            "readAt": 1797919588111,
+            "batches": 39,
+            "requested": 3181,
+            "inWindow": 3181,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 39,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 3086,
+              "min": 3990,
+              "max": 6582
+            },
+            "advanced": 1631,
+            "over10": 0,
+            "sourceRepeated": 70,
+            "delay": {
+              "count": 3016,
+              "min": 1416,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919620746,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919618190,
+            "readAt": 1797919620738,
+            "batches": 46,
+            "requested": 3629,
+            "inWindow": 0,
+            "notDispatched": 3471,
+            "unavailable": 158,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 46,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 46,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919618190,
+            "readAt": 1797919620738,
+            "batches": 46,
+            "requested": 3629,
+            "inWindow": 3629,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 46,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 3534,
+              "min": 3330,
+              "max": 6638
+            },
+            "advanced": 1883,
+            "over10": 0,
+            "sourceRepeated": 79,
+            "delay": {
+              "count": 3455,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919654047,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919649071,
+            "readAt": 1797919653946,
+            "batches": 52,
+            "requested": 3995,
+            "inWindow": 0,
+            "notDispatched": 3837,
+            "unavailable": 158,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 52,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 52,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919649071,
+            "readAt": 1797919653946,
+            "batches": 52,
+            "requested": 3995,
+            "inWindow": 3993,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 2,
+            "expiredWaiting": 0,
+            "pairedBatches": 52,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 3897,
+              "min": 3330,
+              "max": 6638
+            },
+            "advanced": 2183,
+            "over10": 0,
+            "sourceRepeated": 82,
+            "delay": {
+              "count": 3815,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919686806,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919684641,
+            "readAt": 1797919686800,
+            "batches": 59,
+            "requested": 4422,
+            "inWindow": 0,
+            "notDispatched": 4264,
+            "unavailable": 158,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 59,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 59,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919684641,
+            "readAt": 1797919686800,
+            "batches": 59,
+            "requested": 4422,
+            "inWindow": 4419,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 3,
+            "expiredWaiting": 0,
+            "pairedBatches": 59,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 4322,
+              "min": 3330,
+              "max": 6638
+            },
+            "advanced": 2485,
+            "over10": 0,
+            "sourceRepeated": 85,
+            "delay": {
+              "count": 4237,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919719569,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919715779,
+            "readAt": 1797919719564,
+            "batches": 65,
+            "requested": 4571,
+            "inWindow": 0,
+            "notDispatched": 4331,
+            "unavailable": 240,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 65,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 65,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919715779,
+            "readAt": 1797919719564,
+            "batches": 65,
+            "requested": 4571,
+            "inWindow": 4568,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 3,
+            "expiredWaiting": 0,
+            "pairedBatches": 65,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 4471,
+              "min": 3330,
+              "max": 6958
+            },
+            "advanced": 2618,
+            "over10": 0,
+            "sourceRepeated": 90,
+            "delay": {
+              "count": 4381,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919752383,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919750518,
+            "readAt": 1797919752377,
+            "batches": 72,
+            "requested": 4608,
+            "inWindow": 0,
+            "notDispatched": 4368,
+            "unavailable": 240,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 72,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 72,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919750518,
+            "readAt": 1797919752377,
+            "batches": 72,
+            "requested": 4608,
+            "inWindow": 4604,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 4,
+            "expiredWaiting": 0,
+            "pairedBatches": 72,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 4506,
+              "min": 3330,
+              "max": 6958
+            },
+            "advanced": 2641,
+            "over10": 0,
+            "sourceRepeated": 94,
+            "delay": {
+              "count": 4412,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919785309,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919779319,
+            "readAt": 1797919785302,
+            "batches": 78,
+            "requested": 4638,
+            "inWindow": 0,
+            "notDispatched": 4398,
+            "unavailable": 240,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 78,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 78,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919779319,
+            "readAt": 1797919785302,
+            "batches": 78,
+            "requested": 4638,
+            "inWindow": 4634,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 4,
+            "expiredWaiting": 0,
+            "pairedBatches": 78,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 4536,
+              "min": 3330,
+              "max": 6958
+            },
+            "advanced": 2659,
+            "over10": 0,
+            "sourceRepeated": 100,
+            "delay": {
+              "count": 4436,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919818920,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919814943,
+            "readAt": 1797919818885,
+            "batches": 85,
+            "requested": 4673,
+            "inWindow": 0,
+            "notDispatched": 4428,
+            "unavailable": 245,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 85,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 85,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919814943,
+            "readAt": 1797919818885,
+            "batches": 85,
+            "requested": 4673,
+            "inWindow": 4669,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 4,
+            "expiredWaiting": 0,
+            "pairedBatches": 85,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 4571,
+              "min": 3330,
+              "max": 6958
+            },
+            "advanced": 2681,
+            "over10": 0,
+            "sourceRepeated": 103,
+            "delay": {
+              "count": 4468,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919850484,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919844937,
+            "readAt": 1797919850473,
+            "batches": 91,
+            "requested": 5133,
+            "inWindow": 0,
+            "notDispatched": 4888,
+            "unavailable": 245,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 91,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 91,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919844937,
+            "readAt": 1797919850473,
+            "batches": 91,
+            "requested": 5133,
+            "inWindow": 5128,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 5,
+            "expiredWaiting": 0,
+            "pairedBatches": 91,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 4957,
+              "min": 3330,
+              "max": 6958
+            },
+            "advanced": 2907,
+            "over10": 0,
+            "sourceRepeated": 112,
+            "delay": {
+              "count": 4845,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919883399,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919880324,
+            "readAt": 1797919883380,
+            "batches": 98,
+            "requested": 5672,
+            "inWindow": 0,
+            "notDispatched": 5427,
+            "unavailable": 245,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 98,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 98,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919880324,
+            "readAt": 1797919883380,
+            "batches": 98,
+            "requested": 5672,
+            "inWindow": 5667,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 5,
+            "expiredWaiting": 0,
+            "pairedBatches": 98,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 5494,
+              "min": 3330,
+              "max": 6958
+            },
+            "advanced": 3282,
+            "over10": 0,
+            "sourceRepeated": 123,
+            "delay": {
+              "count": 5371,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919916822,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919915425,
+            "readAt": 1797919916813,
+            "batches": 105,
+            "requested": 6207,
+            "inWindow": 0,
+            "notDispatched": 5962,
+            "unavailable": 245,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 105,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 105,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919915425,
+            "readAt": 1797919916813,
+            "batches": 105,
+            "requested": 6207,
+            "inWindow": 6200,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 7,
+            "expiredWaiting": 0,
+            "pairedBatches": 105,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 6026,
+              "min": 3330,
+              "max": 6958
+            },
+            "advanced": 3504,
+            "over10": 0,
+            "sourceRepeated": 140,
+            "delay": {
+              "count": 5886,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      },
+      {
+        "at": 1797919950139,
+        "providers": {
+          "eastmoney": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919945693,
+            "readAt": 1797919950118,
+            "batches": 111,
+            "requested": 6634,
+            "inWindow": 0,
+            "notDispatched": 6389,
+            "unavailable": 245,
+            "noRow": 0,
+            "staleAtReceipt": 0,
+            "expiredWaiting": 0,
+            "pairedBatches": 111,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 111,
+            "gap": {
+              "count": 0,
+              "min": null,
+              "max": null
+            },
+            "advanced": 0,
+            "over10": 0,
+            "sourceRepeated": 0,
+            "delay": {
+              "count": 0,
+              "min": null,
+              "max": null
+            }
+          },
+          "tencent": {
+            "day": "2026-12-22",
+            "window": "afternoon-continuous-window",
+            "asOf": 1797919945693,
+            "readAt": 1797919950118,
+            "batches": 111,
+            "requested": 6634,
+            "inWindow": 6627,
+            "notDispatched": 0,
+            "unavailable": 0,
+            "noRow": 0,
+            "staleAtReceipt": 7,
+            "expiredWaiting": 0,
+            "pairedBatches": 111,
+            "pairedEmpty": 0,
+            "consecutiveEmpty": 0,
+            "gap": {
+              "count": 6453,
+              "min": 3330,
+              "max": 6958
+            },
+            "advanced": 3711,
+            "over10": 0,
+            "sourceRepeated": 151,
+            "delay": {
+              "count": 6302,
+              "min": 1184,
+              "max": 9775
+            }
+          }
+        }
+      }
+    ],
+    "windowCount": 19,
+    "transport": {
+      "eastmoney": {
+        "results": {
+          "history/503": 5,
+          "other/200": 19,
+          "list/302": 7,
+          "other/noStatus": 16,
+          "list/502": 16,
+          "list/noStatus": 1,
+          "other/302": 37,
+          "list/200": 3
+        },
+        "refused": {
+          "history/transport-circuit": 42,
+          "list/MARKET_QUEUE_ABORTED": 18,
+          "list/transport-circuit": 152,
+          "other/transport-circuit": 125
+        },
+        "probes": [
+          [
+            1797919472559,
+            "eastmoney",
+            "list",
+            302,
+            false,
+            true,
+            510
+          ],
+          [
+            1797919507492,
+            "eastmoney",
+            "list",
+            302,
+            false,
+            true,
+            1316
+          ],
+          [
+            1797919569133,
+            "eastmoney",
+            "list",
+            502,
+            false,
+            true,
+            1436
+          ],
+          [
+            1797919691247,
+            "eastmoney",
+            "other",
+            200,
+            true,
+            true,
+            1905
+          ],
+          [
+            1797919693359,
+            "eastmoney",
+            "history",
+            503,
+            false,
+            true,
+            1712
+          ],
+          [
+            1797919733410,
+            "eastmoney",
+            "history",
+            503,
+            false,
+            true,
+            4434
+          ],
+          [
+            1797919784470,
+            "eastmoney",
+            "list",
+            302,
+            false,
+            true,
+            833
+          ],
+          [
+            1797919817674,
+            "eastmoney",
+            "list",
+            502,
+            false,
+            true,
+            641
+          ],
+          [
+            1797919879337,
+            "eastmoney",
+            "list",
+            302,
+            false,
+            true,
+            1278
+          ]
+        ],
+        "starts": {
+          "count": 87,
+          "minGapMs": 1004,
+          "maxPer60s": 44,
+          "first": 1797919354603,
+          "last": 1797919878060
+        },
+        "firstHistoryHold": {
+          "lastThreeHTTP": [
+            [
+              1797919357941,
+              "eastmoney",
+              "history",
+              503,
+              false,
+              false,
+              3338
+            ],
+            [
+              1797919362606,
+              "eastmoney",
+              "history",
+              503,
+              false,
+              false,
+              7999
+            ],
+            [
+              1797919365052,
+              "eastmoney",
+              "history",
+              503,
+              false,
+              false,
+              10445
+            ]
+          ],
+          "following30s": [
+            [
+              1797919368323,
+              "eastmoney",
+              "other",
+              200,
+              true,
+              false,
+              13709
+            ],
+            [
+              1797919369611,
+              "eastmoney",
+              "list",
+              302,
+              false,
+              false,
+              14493
+            ],
+            [
+              1797919376993,
+              "eastmoney",
+              "other",
+              null,
+              true,
+              false,
+              21870
+            ],
+            [
+              1797919378375,
+              "eastmoney",
+              "other",
+              null,
+              true,
+              false,
+              23251
+            ],
+            [
+              1797919378771,
+              "eastmoney",
+              "other",
+              null,
+              true,
+              false,
+              23647
+            ],
+            [
+              1797919380501,
+              "eastmoney",
+              "other",
+              null,
+              false,
+              false,
+              25377
+            ],
+            [
+              1797919380931,
+              "eastmoney",
+              "other",
+              200,
+              true,
+              false,
+              16249
+            ],
+            [
+              1797919383317,
+              "eastmoney",
+              "other",
+              200,
+              true,
+              false,
+              14575
+            ],
+            [
+              1797919383818,
+              "eastmoney",
+              "other",
+              null,
+              true,
+              false,
+              5044
+            ],
+            [
+              1797919384854,
+              "eastmoney",
+              "list",
+              502,
+              false,
+              false,
+              3921
+            ],
+            [
+              1797919386247,
+              "eastmoney",
+              "list",
+              302,
+              false,
+              false,
+              5313
+            ],
+            [
+              1797919387655,
+              "eastmoney",
+              "other",
+              200,
+              true,
+              false,
+              6720
+            ],
+            [
+              1797919390988,
+              "eastmoney",
+              "other",
+              null,
+              true,
+              false,
+              9526
+            ]
+          ],
+          "localRefused30s": {
+            "history": 6
+          }
+        }
+      },
+      "tencent": {
+        "results": {
+          "quotes/200": 147,
+          "history/501": 7,
+          "history/noStatus": 2,
+          "quotes/noStatus": 15,
+          "focus/200": 116,
+          "history/200": 98
+        },
+        "refused": {
+          "history/transport-circuit": 2998
+        },
+        "probes": [
+          [
+            1797919479632,
+            "tencent",
+            "history",
+            200,
+            true,
+            true,
+            3942
+          ],
+          [
+            1797919955826,
+            "tencent",
+            "history",
+            501,
+            false,
+            true,
+            1203
+          ]
+        ],
+        "starts": {
+          "count": 368,
+          "minGapMs": 1006,
+          "maxPer60s": 58,
+          "first": 1797919354595,
+          "last": 1797919971602
+        },
+        "firstHistoryHold": {
+          "lastThreeHTTP": [
+            [
+              1797919358890,
+              "tencent",
+              "history",
+              501,
+              false,
+              false,
+              930
+            ],
+            [
+              1797919363342,
+              "tencent",
+              "history",
+              501,
+              false,
+              false,
+              715
+            ],
+            [
+              1797919365446,
+              "tencent",
+              "history",
+              501,
+              false,
+              false,
+              384
+            ]
+          ],
+          "following30s": [
+            [
+              1797919366716,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              279
+            ],
+            [
+              1797919370706,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1084
+            ],
+            [
+              1797919371005,
+              "tencent",
+              "quotes",
+              null,
+              true,
+              false,
+              1236
+            ],
+            [
+              1797919372679,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1890
+            ],
+            [
+              1797919373087,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1582
+            ],
+            [
+              1797919374620,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1877
+            ],
+            [
+              1797919375257,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              588
+            ],
+            [
+              1797919376252,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              933
+            ],
+            [
+              1797919378012,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1715
+            ],
+            [
+              1797919378284,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1725
+            ],
+            [
+              1797919380079,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              2003
+            ],
+            [
+              1797919381129,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1020
+            ],
+            [
+              1797919381459,
+              "tencent",
+              "quotes",
+              null,
+              true,
+              false,
+              951
+            ],
+            [
+              1797919383258,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              2087
+            ],
+            [
+              1797919383543,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1939
+            ],
+            [
+              1797919384784,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1468
+            ],
+            [
+              1797919386133,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              2311
+            ],
+            [
+              1797919387549,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1789
+            ],
+            [
+              1797919388851,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              1649
+            ],
+            [
+              1797919390163,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              718
+            ],
+            [
+              1797919392435,
+              "tencent",
+              "focus",
+              200,
+              true,
+              false,
+              699
+            ],
+            [
+              1797919393214,
+              "tencent",
+              "quotes",
+              200,
+              true,
+              false,
+              339
+            ]
+          ],
+          "localRefused30s": {
+            "history": 25
+          }
+        }
+      }
+    },
+    "telemetrySHA256": {
+      "wires": "a20f70bee00340823e6098a5f94a24dc69f66fffe35d4dbcf2218921923b8334",
+      "refused": "2958c5fc48606835aefa8df0d6bfbf938e16b69cab6cf939c53f9d6982429bfe",
+      "starts": "f00f16e8c596640994cd13694fff818fe88bd27b4a5a7a4d4bbb9f93c98c68a4"
+    }
+  }
+}

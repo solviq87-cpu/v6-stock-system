@@ -259,7 +259,8 @@ test('pre-breakout ranks and scores only timed order-size funds and preserves ve
   stock({...unchecked,...proof,code:'000011',quoteAt:now-600000,fundsSourceTimestamp:now-600000}),
   stock({...unchecked,...proof,code:'000012',quoteAt:now-600001,fundsSourceTimestamp:now-600001})];
  const result=await c.preBreakoutInner(),byCode=new Map(result.map(row=>[row.code,row]));
- for(const code of ['000001','000009','000010','000012']){
+ assert.equal(byCode.has('000012'),false); // both price and funds expired
+ for(const code of ['000001','000009','000010']){
   assert.equal(byCode.get(code).mainPct,null);
   assert.equal(byCode.get(code).mainInflow,null);
   assert.doesNotMatch(byCode.get(code).reason,/主力净占比/);
@@ -289,8 +290,12 @@ test('pre-breakout rechecks funds after K-line enrichment and requires timed sec
  assert.equal((await c.preBreakoutInner()).length,0);
  assert.equal(boardReads,0);
  c.S.sectors=[{...sector,sourceTimestamp:now-1000}];
- const [row]=await c.preBreakoutInner();
+ assert.equal((await c.preBreakoutInner()).length,0);
  assert.equal(boardReads,1);
+ // A fresh price may still be screened, without borrowing the old funds tick.
+ c.S.stocks=[{...c.S.stocks[0],quoteAt:now}];
+ const [row]=await c.preBreakoutInner();
+ assert.ok(row);
  assert.equal(row.mainPct,null);
  assert.equal(row.mainInflow,null);
  assert.doesNotMatch(row.reason,/主力净占比/);

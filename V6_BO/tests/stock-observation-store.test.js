@@ -176,3 +176,20 @@ test('原始观察拒绝冲突别名与数组证券标识，旧档不被改写',
  assert.equal(files(root).length,1);
  assert.equal(read(root,'600001',choice).stock.bars[0].firstObservedAt,baseTime);
 }));
+
+test('exact revision survives a later correction at the same write clock but is never visible before its commit',()=>temp(root=>clock(()=>{
+ const initial=stock(),old=retain(root,{stock:initial,observedAt:baseTime});
+ const corrected=stock();corrected.bars[0].close=10;
+ const newer=retain(root,{stock:corrected,observedAt:baseTime+1});
+ const select=(untilHash,asOf=Date.now())=>read(root,'600001',{...choice,untilHash,asOf});
+ assert.equal(select(newer.observationHash).stock.bars[0].close,10);
+ const first=select(old.observationHash);
+ assert.equal(first.observationCount,1);
+ assert.equal(first.stock.bars[0].close,11);
+ assert.equal(first.stock.bars[0].knownAt,baseTime);
+ assert.throws(()=>select(old.observationHash,Date.now()-1),/未找到/);
+ assert.throws(()=>select('0'.repeat(64)),/未找到/);
+ assert.throws(()=>select(''),/版本无效/);
+ fs.writeFileSync(files(root).find(f=>f.endsWith('000002.json')),'{}');
+ assert.throws(()=>select(old.observationHash));
+})));

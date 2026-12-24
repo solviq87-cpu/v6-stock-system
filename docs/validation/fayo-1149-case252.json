@@ -1,0 +1,153 @@
+{
+  "commit": "d61fbd1cbe9141b386cebcc3b05b5edb784cfa19",
+  "tests": 114,
+  "skipped": 0,
+  "command": "node --test tests/{dtl-nextbatch{3,4}-consumers,review-case-contract,daily-pick-review,daily-pick-review-defect-batch-a,dtl-review-caller-contracts,dtl-sprintb-case-feature-exclusion}.test.js",
+  "before": {
+    "syntheticOnly": true,
+    "rows": [
+      {
+        "scenario": "valid",
+        "features": 1,
+        "study": 0,
+        "studyUnknown": 1
+      },
+      {
+        "scenario": "expired",
+        "features": 0,
+        "study": 0,
+        "studyUnknown": 1
+      },
+      {
+        "scenario": "missing",
+        "features": 0,
+        "study": 0,
+        "studyUnknown": 1
+      }
+    ]
+  },
+  "after": {
+    "syntheticOnly": true,
+    "rows": [
+      {
+        "scenario": "valid",
+        "features": 1,
+        "study": 1,
+        "studyUnknown": 0
+      },
+      {
+        "scenario": "expired",
+        "features": 0,
+        "study": 0,
+        "studyUnknown": 1
+      },
+      {
+        "scenario": "missing",
+        "features": 0,
+        "study": 0,
+        "studyUnknown": 1
+      }
+    ]
+  },
+  "archive": {
+    "day": "2026-12-23",
+    "indexSha256": "01868d1db45e8aecbe623fae511b2c9f67169c1d5eafa83000eaa386b60f70e6",
+    "central": [
+      {
+        "hash": "81e0d55db5c2118603047ac9872a2c0a7cd17d5b1ba580f0649ed856fbaa9634",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "2cf79857fe0a1e05c79f3d811b94fb23a1f732038d570282d2d91dc4d93927b1",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "53f14cb9e6a63ac0f9c1afde9d3331b95e3c9101345b22df3f12af188efebc2b",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "bfacb95d42831606c9f3bb51cdac824b7c9baf4b5b7fdd8d8eac89766a161819",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "bd1026a5ab1f785378e8ca33fb13f93628ff6bec01df061f1d42c03fd57f543e",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "78a971b032fe937a54adfc47474ae9cbadc638b6ede12052355cd61b5ebf8616",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "bc81bd58299d394ab8dd50bc242a295488fbe7b065771dc5102d09e33baf56bc",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "54dc7a93caeb0752f859ade6834738824ff1f9c438dd87f75945ae678880f9e9",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "7207e4aa406abe3994330adfc006f89c78f4eb04a4719fec48300b709f667bc8",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "739fa07cadc8f6d3ba598d0f4d4520f6ad959fab97b6e49a37de89ee50d3eb07",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "395b811fa18162d01867d271c4d214c69d234df614b4e05a317b94dee62cd7ac",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "f7787cf4af78fb7757bfda5220b4e0326a28fc9bc4e8141a36e9198783142f1d",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "bed50c3476ddefbe9f27b00a7eb1ead073a01dec892955d5fa34d1feef6012c0",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "c43d3d2982d917671d3f3319aa8e3b5da86e7064e716fcad2c0710b86fe21eb4",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      },
+      {
+        "hash": "830b093ab5461ff2fd20a59fba9a51dde938eb4abe4ba00de620c830249609fc",
+        "status": "unavailable",
+        "selected": 0,
+        "controls": 0
+      }
+    ],
+    "latestReasons": [
+      "市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。",
+      "当前没有源端策略候选。"
+    ]
+  },
+  "scope": "合成边界用例独立于历史清单，不能当作真实四类样本。"
+}

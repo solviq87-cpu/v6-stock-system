@@ -1,0 +1,11 @@
+{
+  "receipt": "fayo-1149-batch206.json",
+  "live": false,
+  "transportRoleInjected": true,
+  "source": "tencent",
+  "groups": 14,
+  "same": 14,
+  "reversed": 14,
+  "isolatedPriceControls": 28,
+  "credited": 0
+}

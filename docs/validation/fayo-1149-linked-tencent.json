@@ -1,0 +1,31 @@
+{
+  "day": "2026-12-22",
+  "snapshot": "a4e1d4d29bbbec6a01406d98",
+  "views": [
+    {
+      "width": 1440,
+      "route": "/",
+      "code": "600884",
+      "provider": "tencent",
+      "decidable": 15,
+      "observationHash": "eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f",
+      "rawHash": "37d4871d4ac5ef891c53cbaed66353a64d27a93c138ad9aadc5b792bb20ca087",
+      "bars": 120,
+      "boundReads": 1
+    },
+    {
+      "width": 390,
+      "route": "/m",
+      "code": "600884",
+      "provider": "tencent",
+      "decidable": 15,
+      "observationHash": "eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f",
+      "rawHash": "37d4871d4ac5ef891c53cbaed66353a64d27a93c138ad9aadc5b792bb20ca087",
+      "bars": 120,
+      "boundReads": 1
+    }
+  ],
+  "readOnly": true,
+  "pushCalls": 0,
+  "physicalDevice": false
+}

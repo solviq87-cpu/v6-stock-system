@@ -743,3 +743,172 @@ test('persistent transport outage backs off ordinary probes beyond a slow sweep 
  assert.equal(g.measure(EM).circuit.resumeAt,clock.now()+30000);
  assert.equal(g.measure(EM).circuit.lastFailureStatus,null);
 });
+
+test('physical starts count in-flight calls, excluding native fetch and local postprocessing',async()=>{
+ const g=createMarketRequestGovernor({minIntervalMs:0});
+ const hold=deferred();
+ const task=g.run(TX,async r=>{
+  r.start('curl');r.endWire();
+  await hold.promise;
+  r.endWire();r.response(200);
+ });
+ await flush();
+ assert.equal(g.measure(TX).starts.count,1);
+ assert.equal(g.measure(TX).recent.count,0);
+ assert.equal(g.measure(EM).starts.count,0);
+ await new Promise(resolve=>setTimeout(resolve,20));
+ hold.resolve();await task;
+ await g.run(TX,r=>{r.fetchStart();r.fetchStatus(200);});
+ const m=g.measure(TX);
+ assert.equal(m.starts.count,1);
+ assert.ok(m.starts.complete&&Object.isFrozen(m.starts));
+ assert.equal(m.recent.transferSamples,1);
+ assert.ok(m.recent.transportP95Ms-m.recent.transferP95Ms>=10);
+ await g.run(TX,r=>{r.start('node-https');r.response(200);});
+ assert.equal(g.measure(TX).recent.transferP95Ms,null);
+ assert.equal(g.measure(TX).recent.transferSamples,1);
+ for(let i=0;i<127;i++)await g.run(TX,r=>{r.start('curl');r.endWire();});
+ assert.equal(g.measure(TX).starts.complete,false);
+ assert.equal(g.measure(TX).starts.count,null);
+});
+
+test('cancelling queued reads frees capacity without consuming a start or cancelling the active transport',async()=>{
+ const clock=fakeClock(),governor=create(clock,{maxQueue:1}),gate=deferred(),starts=[];
+ const active=governor.run(TX,()=>{starts.push(clock.elapsed());return gate.promise;});
+ const controller=new AbortController();
+ const queued=errorOf(governor.run(TX_HISTORY,()=>assert.fail(),{signal:controller.signal}));
+ controller.abort('not for supplier diagnostics');
+ const err=await queued;
+ assert.equal(err.code,'MARKET_QUEUE_ABORTED');
+ assert.equal(err.rejectedBeforeStart,true);
+ assert.equal(governor.state(TX).active,1);
+ assert.equal(clock.timerCount(),0);
+ const next=governor.run(TX,()=>{starts.push(clock.elapsed());return 'next';});
+ gate.resolve('active');
+ assert.equal(await active,'active');
+ await clock.advance(1000);
+ assert.equal(await next,'next');
+ assert.deepEqual(starts,[0,1000]);
+ assert.equal((await errorOf(governor.run(TX,()=>assert.fail(),{signal:controller.signal}))).name,'AbortError');
+ assert.equal(governor.state(TX).active,0);
+});
+
+test('provider cooldown removes queued cancellation listeners without releasing in-flight work',async()=>{
+ const clock=fakeClock(),g=create(clock),gate=deferred(),a=new AbortController();
+ const task=g.run(EM,()=>gate.promise);
+ const waiting=errorOf(g.run(EM_HISTORY,()=>assert.fail(),{signal:a.signal}));
+ assert.throws(()=>g.checkResponse(EM,429,{}),isMarketRestrictionError);
+ assert.ok(isMarketRestrictionError(await waiting));
+ assert.equal(require('node:events').getEventListeners(a.signal,'abort').length,0);
+ a.abort();
+ assert.equal(g.state(EM).active,1);
+ gate.resolve(true);await task;
+});
+
+test('future shared start refuses impossible jobs immediately, keeps the marker and recovers only at the allowed time',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'shared-start-skew-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const stateFile=path.join(dir,'cooldown.json'),file=stateFile+'.eastmoney.start';
+ const clock=fakeClock(),future=clock.now()+7200000;
+ fs.writeFileSync(file,String(future),{mode:0o600});
+ const governor=create(clock,{stateFile,sharedStarts:true});
+ let calls=0;
+ for(const target of [EM,EM_HISTORY]){
+  const error=await errorOf(governor.run(target,()=>++calls));
+  assert.equal(error.code,'MARKET_QUEUE_TIMEOUT');
+  assert.equal(error.reason,'shared-start-in-future');
+  assert.equal(error.rejectedBeforeStart,true);
+  assert.equal(error.earliestStartAt,future+1000);
+  const status=governor.state(target);
+  assert.equal(status.sharedStartDeferredUntil,error.earliestStartAt);
+  assert.equal(status.sharedStartWaitMs,7201000);
+  assert.equal(status.cooldownLeftMs,0);
+  assert.equal(governor.state(TX).sharedStartWaitMs,undefined);
+ }
+ assert.equal(clock.timerCount(),0);assert.equal(calls,0);
+ assert.equal(fs.readFileSync(file,'utf8'),String(future));
+ assert.equal(await governor.run(TX,()=>42),42);
+ await clock.advance(7200000);
+ const next=governor.run(EM,()=>++calls);
+ await clock.advance(999);assert.equal(calls,0);
+ assert.equal(governor.state(EM).sharedStartWaitMs,1);
+ await clock.advance(1);assert.equal(await next,1);
+ assert.equal(governor.state(EM).sharedStartWaitMs,undefined);
+});
+
+test('focus backup can use the next free start but cannot starve queued history',async()=>{
+  const clock=fakeClock(),g=create(clock),starts=[];
+  const request=(label,focus=false)=>g.run(focus?TX:TX_HISTORY,()=>{
+    starts.push([label,clock.elapsed()]);
+  },{focus});
+  const work=[request('active'),request('h1'),request('h2'),request('f1',true),request('f2',true)];
+  await clock.advance(5000);
+  await Promise.all(work);
+  assert.deepEqual(starts,[['active',0],['f1',1000],['h1',2000],['f2',3000],['h2',4000]]);
+});
+
+test('a pending focus read shares the ordinary supplier restriction and never starts after 429',async()=>{
+  const clock=fakeClock(),g=create(clock),starts=[];
+  await g.run(TX_HISTORY,()=>starts.push('active'));
+  const work=[errorOf(g.run(TX_HISTORY,()=>starts.push('history'))),
+    errorOf(g.run(TX,()=>starts.push('focus'),{focus:true}))];
+  assert.throws(()=>g.checkResponse(TX_HISTORY,429,{}),isMarketRestrictionError);
+  await clock.advance(5000);
+  for(const err of await Promise.all(work))assert.equal(err.code,'MARKET_RESTRICTED');
+  assert.deepEqual(starts,['active']);
+});
+
+test('historical HTTP failures cannot shed queued quotes or be reset by a healthy quote',async()=>{
+ for(const [history,quote,status] of [[TX_HISTORY,TX,501],[EM_HISTORY,EM,503]]){
+  const clock=fakeClock(),g=create(clock);
+  const denied=e=>e.restrictionOrigin==='transport-circuit'&&e.rejectedBeforeStart;
+  const fail=r=>{r.start('curl');r.response(status);throw Error('history failed');};
+  const ok=r=>{r.start('node-https');r.response(200);return 'ok';};
+  const jobs=[g.run(history,fail),g.run(history,fail),g.run(quote,ok),g.run(history,fail),
+    g.run(history,ok),g.run(quote,ok)].map(x=>x.catch(e=>e));
+  await clock.advance(5000);
+  const results=await Promise.all(jobs);
+  assert.equal(results[2],'ok');
+  assert.equal(results[5],'ok');
+  assert.equal(denied(results[4]),true);
+  assert.equal(g.measure(quote).circuit.openings,0);
+  assert.equal(g.measure(quote).historyCircuit.lastFailureStatus,status);
+  await assert.rejects(g.run(history+'?code=another',ok),denied);
+  await clock.advance(30000);
+  assert.equal(await g.run(history,ok),'ok');
+  assert.equal(g.measure(quote).historyCircuit.recoveries,1);
+ }
+});
+
+test('a history probe is single-flight and never overrides a shared rate restriction',async()=>{
+ const clock=fakeClock(),g=create(clock,{minIntervalMs:0,maxActive:2});
+ const bad=r=>{r.start('curl');r.response(503);throw Error('history');};
+ for(let i=0;i<3;i++)await assert.rejects(g.run(TX_HISTORY,bad),/history/);
+ await clock.advance(30000);
+ const pause=deferred();
+ const probe=g.run(TX_HISTORY,async r=>{r.start('curl');await pause.promise;r.response(200);});
+ await assert.rejects(g.run(TX_HISTORY,()=>assert.fail()),isMarketRestrictionError);
+ await g.run(TX,r=>{r.start('node-https');r.response(200);});
+ pause.resolve();await probe;
+ assert.throws(()=>g.checkResponse(TX_HISTORY,429,{'Retry-After':'120'}),isMarketRestrictionError);
+ for(const target of [TX,TX_HISTORY])await assert.rejects(g.run(target,()=>assert.fail()),e=>e.status===429);
+});
+
+test('unattributed transport loss still opens the family circuit on a history request',async()=>{
+ const clock=fakeClock(),g=create(clock,{minIntervalMs:0});
+ for(let i=0;i<3;i++)await assert.rejects(g.run(EM_HISTORY,r=>{r.start('curl');throw Error('offline');}),/offline/);
+ await assert.rejects(g.run(EM,()=>assert.fail()),isMarketRestrictionError);
+});
+
+test('a healthy history receipt interrupts a network-loss streak, without clearing quote HTTP failures',async()=>{
+ const g=create(fakeClock(),{minIntervalMs:0});
+ const success=r=>{r.start('curl');r.response(200);};
+ for(const status of [null,502]){
+  const fail=r=>{r.start('curl');if(status)r.response(status);throw Error('failed');};
+  for(let i=0;i<2;i++)await assert.rejects(g.run(EM,fail),/failed/);
+  await g.run(EM_HISTORY,success);
+  await assert.rejects(g.run(EM,fail),/failed/);
+  assert.equal(g.measure(EM).circuit.openings,status?1:0);
+  if(!status)await g.run(EM,success);
+ }
+});

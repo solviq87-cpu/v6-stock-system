@@ -433,4 +433,37 @@ function createExchangeRoster(app){
  }
  return {forDay,refresh,display};
 }
-module.exports={quoteTurnover,exchangeTurnover,baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};
+// Explicit research reads use only the committed generation. Import and
+// historical routes cannot supply or extend the lifetime of these rows.
+function observePublishedRegime(state,roster,session,payload,now=Date.now()){
+ const a=state.marketAcquisition,l=a?.listings,p=payload?.marketReceipt;
+ const {chinaMarketWindowHint}=require('../core/market-snapshot-quote-time');
+ const window=chinaMarketWindowHint(now);
+ if(!p||Object.keys(payload).length!==1||Object.keys(p).length!==3||
+    !/^[a-f0-9]{64}$/.test(p.snapshotVersion)||!/^[a-f0-9]{64}$/.test(p.rosterSha256)||
+    !roster?.identity?.verifiedMembership||!session?.trading||!session.openDay||!window.continuousTradingWindowHint||
+    session.day!==roster.day.replaceAll('-','')||dayAt(now)!==roster.day||
+    !l||l.day!==roster.day||l.expected!==roster.codes.size||l.receivedAt!==roster.receivedAt||
+    a.captureSession?.status!=='continuous'||a.captureSession.endWindow!==window.window||
+    a.canTrade!==false||a.canNotify!==false||a.fullMarketCertified!==false||
+    p.rosterSha256!==roster.sha256||a.rosterSha256!==roster.sha256||
+    p.snapshotVersion!==state.stocksVersion||a.snapshotVersion!==state.stocksVersion||
+    p.publishedAt!==a.publishedAt||a.stockSnapshotAt!==state.stocksAt||
+    !(l.receivedAt<=a.startedAt&&a.startedAt<=state.stocksAt&&state.stocksAt<=a.publishedAt&&
+      a.publishedAt<=now&&now-a.publishedAt<=600000)||!Array.isArray(state.stocks))return null;
+ const {currentMarketRows}=require('../core/market-breadth');
+ const members=state.stocks.filter(r=>roster.codes.has(r?.code));
+ const {rows,quality}=currentMarketRows(members,now);
+ const stocks=rows.filter(r=>r.receivedAt>=a.startedAt&&r.receivedAt<=state.stocksAt&&
+   r.tradeDate===roster.day&&r.priceBasis==='unadjusted'&&['tencent','eastmoney','sina'].includes(r.quoteSource)&&
+   (r.pctChange==null||r.pctChange===r.pct)).map(r=>({...r,pctChange:r.pct}));
+ const providers=[...new Set(stocks.map(r=>r.quoteSource))].sort();
+ const snapshot={source:providers.join('+')||'no-qualified-source',date:roster.day,
+   startedAt:new Date(a.startedAt).toISOString(),retrievedAt:new Date(state.stocksAt).toISOString(),universeSize:l.expected,stocks};
+ const analysis=require('../core/observed-market-regime').classifyObservedMarket(snapshot,{asOf:now,describeReturns:true});
+ if(!analysis.breadth||analysis.usable||analysis.regime!=null||analysis.weights!=null)return null;
+ return {ok:true,verifiedLive:false,canTrade:false,canNotify:false,canTrain:false,
+  marketReceipt:p,asOf:now,providers,matched:quality.uniqueSymbols,missing:l.expected-quality.uniqueSymbols,
+  outside:state.stocks.length-members.length,excluded:quality.excluded,unbound:rows.length-stocks.length,analysis};
+}
+module.exports={observePublishedRegime,quoteTurnover,exchangeTurnover,baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};

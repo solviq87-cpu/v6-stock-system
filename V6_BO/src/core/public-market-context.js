@@ -2,6 +2,7 @@
 // Field mapping checked against AKShare stock/flow/stock_fund_em.py and
 // stock/quote/stock_ztb_em.py (main). Capture time is never provider quote time.
 const crypto=require('node:crypto');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {requestResearchBytes,createResearchRequest,restrictionFields}=require('./research-curl-bytes');
 const MAX_BYTES=2*1024*1024;
 const FLOW='https://push2his.eastmoney.com/api/qt/stock/fflow/daykline/get';
@@ -20,7 +21,15 @@ async function requestPublicJson(target,options={}){
 }
 function empty(status='unknown'){return {status,source:'eastmoney',records:[],unit:'CNY',fundsMethod:'vendor-order-size-estimate',interpretation:'vendor-order-size-estimate',fetchedCount:0,totalCount:null,partial:null,sourceTimestamp:null};}
 function flowParams(secid,days,market=false){return {lmt:String(days),klt:'101',secid,...(market?{secid2:'0.399001'}:{}),fields1:'f1,f2,f3,f7',fields2:'f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61,f62,f63,f64,f65',ut:'b2884a393a59ad64002292a3e90d46a5'};}
-function parseFlow(json,{date,historyDays,kind}){
+function parseFlow(json,{date,historyDays,kind,secid}){
+ const [market,code]=secid.split('.');
+ const data=json?.data;
+ // The aggregate index pair may omit its identity. A named security or sector must prove both fields.
+ if((kind!=='market'||data?.code!==undefined)&&data?.code!==code||
+    (kind!=='market'||data?.market!==undefined)&&data?.market!==market&&data?.market!==Number(market))
+  throw Error('资金流响应证券身份不一致');
+ if(marketEvidenceAdverse(json,{historical:true})||marketEvidenceAdverse(data,{historical:true}))
+  throw Error('资金流响应状态无效');
  const rows=json?.data?.klines;if(json?.rc!==0||!Array.isArray(rows)||rows.length>2000)throw Error('资金流响应缺少有效klines或返回错误');
  const records=[],seen=new Set(),duplicateDays=new Set();let invalidCount=0;
  for(const row of rows){
@@ -84,12 +93,8 @@ async function collectPublicContext({date,sectorCode,symbol,historyDays=120}={},
    if(!(typeof raw==='string'||Buffer.isBuffer(raw))||Buffer.byteLength(raw)>MAX_BYTES)throw Error('响应超过2MiB或非JSON');
    const json=providedRaw?JSON.parse(providedRaw.toString('utf8')):wrapped?returned.json:returned;
    if(retainRawEvidence&&providedRaw)rawEvidence.push({encoding:'base64',data:providedRaw.toString('base64'),sha256:sha(providedRaw),byteLength:providedRaw.length,source:'eastmoney:'+name,url:target,receivedAt:firstObservedAt});
-   if(kind!=='pool'){
-    const [market,code]=new URL(target).searchParams.get('secid').split('.');
-    if(json?.data?.code!==undefined&&String(json.data.code)!==code||json?.data?.market!==undefined&&String(json.data.market)!==market)throw Error('资金流响应证券身份不一致');
-   }
    const provenance={source:'eastmoney',endpoint:new URL(target).pathname,requestUrl:target,retrievedAt:firstObservedAt,firstObservedAt,sourceTimestamp:null,rawHash:sha(raw),hashBasis:providedRaw?'raw-response-bytes':'injected-json-serialization',verifiedLive:false};
-   values[name]={...(kind==='pool'?parsePool(json,{date:poolDate,kind:name}):parseFlow(json,{date,historyDays,kind})),...provenance};
+   values[name]={...(kind==='pool'?parsePool(json,{date:poolDate,kind:name}):parseFlow(json,{date,historyDays,kind,secid:new URL(target).searchParams.get('secid')})),...provenance};
   }catch(e){
    const raw=e.response?.raw;
    if(retainRawEvidence&&(Buffer.isBuffer(raw)||typeof raw==='string')&&Buffer.byteLength(raw)>0&&Buffer.byteLength(raw)<=MAX_BYTES){const receivedAt=clock();if(Number.isSafeInteger(receivedAt)&&receivedAt>=startedAt)rawEvidence.push({encoding:'base64',data:Buffer.from(raw).toString('base64'),sha256:sha(raw),byteLength:Buffer.byteLength(raw),source:'eastmoney:'+name,url:target,receivedAt});}
@@ -120,4 +125,8 @@ async function fetchPublicContext(options,dependencies){
 function reviewDerivativeRisk(input,options){
  return require('./derivative-risk-research').reviewDerivativeRisk(input,options);
 }
-module.exports={fetchPublicContext,requestPublicJson,fetchReviewLimitPool,reviewDerivativeRisk};
+function stockFlowUrl(symbol){
+ if(!/^(?:60|68|00|30)\d{4}$/.test(symbol))throw Error('资金证券代码无效');
+ return url(FLOW,flowParams((symbol.startsWith('6')?'1.':'0.')+symbol,120));
+}
+module.exports={stockFlowUrl,parseFlow,fetchPublicContext,requestPublicJson,fetchReviewLimitPool,reviewDerivativeRisk};

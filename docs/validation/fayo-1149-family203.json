@@ -1,0 +1,609 @@
+{
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "evidence": [
+        {
+          "code": "601595",
+          "revision": 16,
+          "digest": "25a44bab89be9d1dd03581ffd3ebbaa3942d31f96cd598e3944070f547df2059",
+          "rules": [
+            {
+              "id": "radar/limit-observation",
+              "label": "涨停及连板观察",
+              "firstSeenAt": 1797823169012,
+              "quoteAt": 1797823340000,
+              "source": "tencent",
+              "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+              "targetHorizon": null,
+              "price": 30.26
+            },
+            {
+              "id": "native/涨停",
+              "label": "涨停",
+              "firstSeenAt": 1797823353398,
+              "quoteAt": 1797823340000,
+              "source": "tencent",
+              "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+              "targetHorizon": null,
+              "price": 30.26
+            }
+          ],
+          "display": "历史归档 · 同版同报价 2 条规则 · 1 类策略 · 同类不重复计票"
+        },
+        {
+          "code": "605289",
+          "revision": 34,
+          "digest": "0f0ea2f0759699d71629ef758a9559d0f3113481ae6700078454719624f9bdf1",
+          "rules": [
+            {
+              "id": "radar/limit-observation",
+              "label": "涨停及连板观察",
+              "firstSeenAt": 1797823169012,
+              "quoteAt": 1797823340000,
+              "source": "tencent",
+              "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+              "targetHorizon": null,
+              "price": 67.84
+            },
+            {
+              "id": "native/涨停",
+              "label": "涨停",
+              "firstSeenAt": 1797823353398,
+              "quoteAt": 1797823340000,
+              "source": "tencent",
+              "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+              "targetHorizon": null,
+              "price": 67.84
+            }
+          ],
+          "display": "历史归档 · 同版同报价 2 条规则 · 1 类策略 · 同类不重复计票"
+        }
+      ]
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "evidence": [
+        {
+          "code": "601595",
+          "revision": 16,
+          "digest": "25a44bab89be9d1dd03581ffd3ebbaa3942d31f96cd598e3944070f547df2059",
+          "rules": [
+            {
+              "id": "radar/limit-observation",
+              "label": "涨停及连板观察",
+              "firstSeenAt": 1797823169012,
+              "quoteAt": 1797823340000,
+              "source": "tencent",
+              "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+              "targetHorizon": null,
+              "price": 30.26
+            },
+            {
+              "id": "native/涨停",
+              "label": "涨停",
+              "firstSeenAt": 1797823353398,
+              "quoteAt": 1797823340000,
+              "source": "tencent",
+              "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+              "targetHorizon": null,
+              "price": 30.26
+            }
+          ],
+          "display": "历史归档 · 同版同报价 2 条规则 · 1 类策略 · 同类不重复计票"
+        },
+        {
+          "code": "605289",
+          "revision": 34,
+          "digest": "0f0ea2f0759699d71629ef758a9559d0f3113481ae6700078454719624f9bdf1",
+          "rules": [
+            {
+              "id": "radar/limit-observation",
+              "label": "涨停及连板观察",
+              "firstSeenAt": 1797823169012,
+              "quoteAt": 1797823340000,
+              "source": "tencent",
+              "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+              "targetHorizon": null,
+              "price": 67.84
+            },
+            {
+              "id": "native/涨停",
+              "label": "涨停",
+              "firstSeenAt": 1797823353398,
+              "quoteAt": 1797823340000,
+              "source": "tencent",
+              "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+              "targetHorizon": null,
+              "price": 67.84
+            }
+          ],
+          "display": "历史归档 · 同版同报价 2 条规则 · 1 类策略 · 同类不重复计票"
+        }
+      ]
+    }
+  ],
+  "cutoff": 1797823353867,
+  "pushCalls": 0,
+  "live": false,
+  "retained": [
+    {
+      "code": "688489",
+      "digest": "2f6f485071c1683453b05084188c3f71612943d34c958f053f5d36e0f64ace64",
+      "recordedAt": 1797818628487,
+      "revision": 19,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797818443187,
+          "quoteAt": 1797818617000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.8
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797818628332,
+          "quoteAt": 1797818617000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.8
+        }
+      ]
+    },
+    {
+      "code": "688023",
+      "digest": "20cb7fb8098c98f994524cdfecc0cdb49ea8a2f463a847d7d1777c630e198a12",
+      "recordedAt": 1797819946447,
+      "revision": 27,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797819762666,
+          "quoteAt": 1797819938000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797819946299,
+          "quoteAt": 1797819938000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        }
+      ]
+    },
+    {
+      "code": "688489",
+      "digest": "92f1a3f30305853fc6a8a7e04e742d848c3a243c3cf75a9112818f9bed2fe86d",
+      "recordedAt": 1797819946450,
+      "revision": 35,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797819762666,
+          "quoteAt": 1797819937000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.8
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797819946299,
+          "quoteAt": 1797819937000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.8
+        }
+      ]
+    },
+    {
+      "code": "688023",
+      "digest": "2fe0dbd763572f804ad059918d87c271bc376f80c461bcd32eedb34aa93c61d7",
+      "recordedAt": 1797820492718,
+      "revision": 39,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797820309297,
+          "quoteAt": 1797820481000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797820492592,
+          "quoteAt": 1797820481000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        }
+      ]
+    },
+    {
+      "code": "688489",
+      "digest": "dac5d35a22a8b5ba4aee70537088f2de7c014675779961ab74abb5beb6973048",
+      "recordedAt": 1797820502945,
+      "revision": 48,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797820319538,
+          "quoteAt": 1797820492000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.8
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797820502869,
+          "quoteAt": 1797820492000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.8
+        }
+      ]
+    },
+    {
+      "code": "600611",
+      "digest": "443a39513425f51a67b3c51704758b93c2e8b2e9555080f67e4ddc6c93217a07",
+      "recordedAt": 1797821795514,
+      "revision": 49,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797821612261,
+          "quoteAt": 1797821786000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 4.18
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797821795341,
+          "quoteAt": 1797821786000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 4.18
+        }
+      ]
+    },
+    {
+      "code": "688023",
+      "digest": "0e57390f5f6287dee633a822f0fed08722359778de5f13fa37ec4cbb9d7ae178",
+      "recordedAt": 1797821799477,
+      "revision": 66,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797821617954,
+          "quoteAt": 1797821792000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797821799351,
+          "quoteAt": 1797821792000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        }
+      ]
+    },
+    {
+      "code": "603051",
+      "digest": "168f6bd4f02d4c66f09582ecf9ba9a0a28ffd566b280f364e95ab27ce14649a7",
+      "recordedAt": 1797822085937,
+      "revision": 17,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797821905269,
+          "quoteAt": 1797822075000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 35.39
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797822085804,
+          "quoteAt": 1797822075000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 35.39
+        }
+      ]
+    },
+    {
+      "code": "688023",
+      "digest": "c1eb7d0e9d6286b64104a6c74b1dfbfe32fc499e2f11c1e68b9ddef8474734c7",
+      "recordedAt": 1797822180946,
+      "revision": 75,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797821999527,
+          "quoteAt": 1797822170000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797822180752,
+          "quoteAt": 1797822170000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        }
+      ]
+    },
+    {
+      "code": "688023",
+      "digest": "ff8a04569cff256317ef128d57bba6e5a85801b3823121d534b3d9ffb486c929",
+      "recordedAt": 1797822579200,
+      "revision": 83,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797822396093,
+          "quoteAt": 1797822572000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797822579022,
+          "quoteAt": 1797822572000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 55.66
+        }
+      ]
+    },
+    {
+      "code": "601595",
+      "digest": "03d6ca90531bcd0795e10db80b7d180115d362610669c70934e3595a90c3222d",
+      "recordedAt": 1797822850352,
+      "revision": 6,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797821418961,
+          "quoteAt": 1797822845000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 30.26
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797822850022,
+          "quoteAt": 1797822845000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 30.26
+        }
+      ]
+    },
+    {
+      "code": "603119",
+      "digest": "d6e1599fcf8f0d9d2d1188f934ab27f9b0481f9bb4d982749ba75cbd6f4de671",
+      "recordedAt": 1797822850355,
+      "revision": 2,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797821419001,
+          "quoteAt": 1797822844000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 71.82
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797822850022,
+          "quoteAt": 1797822844000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 71.82
+        }
+      ]
+    },
+    {
+      "code": "603360",
+      "digest": "183f6dfdcd84224b59a98395dcd1a03264e74e45ffb57fd0bf1e57c6f8909757",
+      "recordedAt": 1797822850358,
+      "revision": 2,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797822019953,
+          "quoteAt": 1797822845000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 13.13
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797822850022,
+          "quoteAt": 1797822845000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 13.13
+        }
+      ]
+    },
+    {
+      "code": "605289",
+      "digest": "0659dfec75193b0bd6f8f7836e404b2cfd87e71659743d57137f1a471a9101cc",
+      "recordedAt": 1797822850361,
+      "revision": 16,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797822020015,
+          "quoteAt": 1797822845000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 67.84
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797822850022,
+          "quoteAt": 1797822845000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 67.84
+        }
+      ]
+    },
+    {
+      "code": "605488",
+      "digest": "ddb5c258e6401dd6e9245c31d0db02af3335745a79d526199927a16f505ba232",
+      "recordedAt": 1797822850371,
+      "revision": 2,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797822619096,
+          "quoteAt": 1797822845000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 54.96
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797822850022,
+          "quoteAt": 1797822845000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 54.96
+        }
+      ]
+    },
+    {
+      "code": "601595",
+      "digest": "25a44bab89be9d1dd03581ffd3ebbaa3942d31f96cd598e3944070f547df2059",
+      "recordedAt": 1797823353848,
+      "revision": 16,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797823169012,
+          "quoteAt": 1797823340000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 30.26
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797823353398,
+          "quoteAt": 1797823340000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 30.26
+        }
+      ]
+    },
+    {
+      "code": "605289",
+      "digest": "0f0ea2f0759699d71629ef758a9559d0f3113481ae6700078454719624f9bdf1",
+      "recordedAt": 1797823353867,
+      "revision": 34,
+      "rules": [
+        {
+          "id": "radar/limit-observation",
+          "label": "涨停及连板观察",
+          "firstSeenAt": 1797823169012,
+          "quoteAt": 1797823340000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 67.84
+        },
+        {
+          "id": "native/涨停",
+          "label": "涨停",
+          "firstSeenAt": 1797823353398,
+          "quoteAt": 1797823340000,
+          "source": "tencent",
+          "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+          "targetHorizon": null,
+          "price": 67.84
+        }
+      ]
+    }
+  ]
+}

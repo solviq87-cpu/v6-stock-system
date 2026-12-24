@@ -3,7 +3,7 @@
 // and a price at the endpoint. Do not manufacture a fourth daily bar.
 const {retainableQuote,quoteMeasureFields,quoteUseEligibility,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const {aShareCalendarDate}=require('./a-share-calendar');
-const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('./kline-source-continuity');
+const {dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,sameQuotedPrice}=require('./kline-source-continuity');
 
 function intradayMoveEvidence(q,k,{now,previous,continuous}){
  const stop=reason=>({reason});
@@ -31,7 +31,7 @@ function intradayMoveEvidence(q,k,{now,previous,continuous}){
    if(!cursor||bar.date!==cursor)return stop('sessionGap');
    if(!Number.isFinite(bar.close)||bar.close<=0||!Number.isFinite(bar.volume)||bar.volume<=0)return stop('invalidDailyInput');
  }
- if(Math.abs(rows[2].close-q.preClose)>=0.005)return stop('previousCloseMismatch');
+ if(!sameQuotedPrice(rows[2].close,q.preClose))return stop('previousCloseMismatch');
  return {start:rows[0],endPrice:q.price,endDay:date,expiresAt:q.quoteAt+QUOTE_NOTIFY_MAX_AGE_MS,
   historyThrough:rows[2].date,source:k.src,receivedAt:k.receivedAt};
 }
@@ -47,9 +47,9 @@ function closingMoveConflict(q,k,now){
     aShareCalendarDate(q.quoteAt)!==last.date||!Number.isFinite(q.price)||q.price<=0)return null;
  const prev=k.rows.at(-2)?.close;
  if(q.exRights||q.corporateAction||k.dayRowAdjMismatch||
-    Number.isFinite(q.preClose)&&q.preClose>0&&Number.isFinite(prev)&&Math.abs(prev-q.preClose)>=0.005)
+    Number.isFinite(q.preClose)&&q.preClose>0&&Number.isFinite(prev)&&!sameQuotedPrice(prev,q.preClose))
    return 'closingBasisConflict';
- if(Math.abs(last.close-q.price)>=0.005)return 'closingPriceConflict';
+ if(!sameQuotedPrice(last.close,q.price))return 'closingPriceConflict';
  const shares=quoteMeasureFields(q).volumeShares;
  if(shares>0){
    const daily=require('./stock-measurements').dailyBar(last,k);

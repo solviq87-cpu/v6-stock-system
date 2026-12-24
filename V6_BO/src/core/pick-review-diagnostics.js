@@ -1,4 +1,6 @@
 'use strict';
+const {savedWindow}=require('./pick-review-horizons');
+const firstWindow=row=>savedWindow(row?.windows,1);
 // Compare original simultaneous decision receipts. Multiple stocks in a session do not become independent days.
 function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
  const warnings=[],first=frozen[0],last=frozen.at(-1);
@@ -11,12 +13,12 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
   if(!old){unique.set(key,row);continue;}
   duplicateReviewRows++;disputedRows.add(key);
   const base=old.role==='selected'?old:row.role==='selected'?row:old;
-  unique.set(key,{...base,windows:[{...(base.windows?.[0]||{}),status:'conflict',changePct:null},...(base.windows||[]).slice(1)]});
+  unique.set(key,{...base,windows:[{...firstWindow(base),days:1,status:'conflict',changePct:null},...(base.windows||[]).filter(w=>w?.days!==1)]});
  }
  rows=[...unique.values()];
  const coverage=e=>{const n=e?.data.scan?.examined,v=e?.data.scan?.validQuotes;
   return Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(v)&&v>=0&&v<=n?v/n:null;};
- const observed=row=>row?.windows?.[0]?.status==='observed'&&typeof row.windows[0].changePct==='number'&&Number.isFinite(row.windows[0].changePct);
+ const observed=row=>{const w=firstWindow(row);return w?.status==='observed'&&Number.isFinite(w.changePct);};
  const start=coverage(first),end=coverage(last);
  // 类型码稳定落痕：code 为跨日聚合键，reason 原文保留供人读；
  // 新增警告须先登记新 code，不得复用旧 code 表达新语义。
@@ -41,7 +43,7 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
   function describe(alternative){
    const relevant=new Set([...codes,...alternative]),members=[...relevant].map(code=>eligible?.get(code));
    const paired=members.length>0&&members.every(observed);
-   const mean=list=>paired&&list.length?list.reduce((sum,code)=>sum+members.find(row=>row.code===code).windows[0].changePct/list.length,0):null;
+   const mean=list=>paired&&list.length?list.reduce((sum,code)=>sum+firstWindow(members.find(row=>row.code===code)).changePct/list.length,0):null;
    return {changed:codes.length!==alternative.length||codes.some(code=>!alternative.includes(code)),
     paired,selectedCount:codes.length,comparisonCount:alternative.length,selectedGross:mean(codes),comparisonGross:mean(alternative)};
   }
@@ -55,13 +57,13 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
  const failureCounts={down:0,missing:0,conflict:0,suspended:0,invalid:0,unknown:0,pending:0};
  const failureCases=[];
  for(const row of picked){
-  const w=row.windows?.[0],status=w?.status;
+  const w=firstWindow(row),status=w?.status;
   const kind=observed(row)?(w.changePct<0?'down':null):status==='pending-close'?'pending':
    ['missing-bar','awaiting-review'].includes(status)?'missing':status==='conflict'?'conflict':status==='suspended-or-no-volume'?'suspended':
    ['invalid-bar','invalid-return'].includes(status)||status==='observed'?'invalid':'unknown';
   if(kind){failureCounts[kind]++;if(kind!=='pending')failureCases.push({code:row.code,freezeHash:row.freezeHash,target:w?.target??null,kind,status:status??null});}
  }
- const currentDown=priced.filter(r=>r.windows[0].changePct<0).length;
+ const currentDown=priced.filter(r=>firstWindow(r).changePct<0).length;
  const screenedEmpty=frozen.every(e=>e.data.status==='screened-empty');
  const priorZeros=prior?.zeroBasis==='completed-source-scan'&&Number.isSafeInteger(prior.zeroObservedSessions)?prior.zeroObservedSessions:0;
  // A recorded selection or unavailable/risk-blocked scan cannot certify an empty completed scan.
@@ -80,8 +82,8 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
  return {warnings,recent,pairedDay,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
   scanStages:{counts:scanStageCounts,scope:'frozen-central-rows-only',rejectionCauseVerified:false,
    note:'逐股扫描阶段来自原冻结档案（stagesHash精确匹配）；unknown含历史档案无此字段，不推定拒绝原因。'},
-  controls:{total:controls.length,observed:observedControls.length,up:observedControls.filter(r=>r.windows[0].changePct>0).length,
-   down:observedControls.filter(r=>r.windows[0].changePct<0).length},comparisons,failureCases,
+  controls:{total:controls.length,observed:observedControls.length,up:observedControls.filter(r=>firstWindow(r).changePct>0).length,
+   down:observedControls.filter(r=>firstWindow(r).changePct<0).length},comparisons,failureCases,
   horizonDiagnostics:caseTime(asOf)?longHorizonDiagnostics(frozen,rows,disputedRows,asOf):null,
   cohortDays:1,independentEffect:null,netEffect:null,changesWeights:false};
 }

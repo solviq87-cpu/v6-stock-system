@@ -14,6 +14,14 @@ const tagged=(row,pattern)=>tags(row).some(v=>typeof v==='string'&&pattern.test(
 const flagged=(row,keys)=>keys.some(k=>row?.[k]===true);
 // Match the shared quote contract: a declared conflict flag must be boolean false.
 const disputed=row=>row!=null&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||row.evidenceStatus==='conflict'||row.quoteStatus==='conflict');
+// The cache adapter keeps exact shares beside fractional lots. An unmarked
+// series still requires integral volume. Never round away a threshold crossing.
+function validVolume(bar){
+ if(bar.volumeUnit==='lots'&&bar.volumeShares!==undefined)
+  return bar.sharesPerLot===100&&Number.isSafeInteger(bar.volumeShares)&&bar.volumeShares>=0&&
+   bar.volume===bar.volumeShares/100;
+ return Number.isSafeInteger(bar.volume)&&bar.volume>=0;
+}
 function validateBars(bars,{requireDates=false}={},checkConflicts){
  const errors=[];
  if(!Array.isArray(bars)||bars.length<2)return {usable:false,errors:['历史K线数量不足']};
@@ -23,7 +31,7 @@ function validateBars(bars,{requireDates=false}={},checkConflicts){
   if(checkConflicts&&disputed(b))errors.push(`第${i}根K线来源冲突或冲突声明无效`);
   if(!Object.hasOwn(bars,i)||!completeOHLCV(b)||![b.open,b.high,b.low,b.close].every(num)||[b.open,b.high,b.low,b.close].some(x=>x<=0)||
    b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close)||
-   !Number.isSafeInteger(b.volume)||b.volume<0||(b.amount!==undefined&&(!num(b.amount)||b.amount<0))){
+   !validVolume(b)||(b.amount!==undefined&&(!num(b.amount)||b.amount<0))){
    errors.push(`第${i}根K线OHLCV无效`);continue;
   }
   if(b.date!==undefined&&b.date!==null&&b.date!==''){

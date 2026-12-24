@@ -1,0 +1,36 @@
+{
+  "batch": "1149-93",
+  "reviewedCommit": "f5a8575c0417d9cb6f46d57e134405fbe38f91ab",
+  "reviewedAt": "2026-12-22T17:08:49+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "RT102 就绪报告的读取权限、异常和恢复。",
+  "impactReview": "沿用已有版本、参数和角色证据。复用原组件投影，双宽实点并核对独立服务报告，不追加轮询。",
+  "testedSHA256": {
+    "V6_BO/public/nova/tianshu.html": "ab025dc0aa023e236b8f3c3f3ab87c4458aaadf0aa12c678cc6c7e7b0a8ec202",
+    "V6_BO/public/nova/readiness-diagnostics.mjs": "991451323b325a0ca8196bdf5c4f8357143200ef76be1bbb5e6f4138d915345d",
+    "V6_BO/scripts/verify-1149-readiness-cards.py": "7ae054f6a573a1dfc505730cee9fd8499157fb6e8076888206d41e361db81206",
+    "V6_BO/server.js": "1ac4127fce0f4ad769eaa1043273656c3d15f6a897106241ac94ff9bdeba006a"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-readiness-cards.json": "c9c45b43a544015fcff33437c7d5c79949ded517d38ef86eb7756ca9401b0cda",
+    "fayo-1149-report-coverage.json": "2485957e0e3c53eb0ed26680cbd82d0b8bc6d71ab598335bfc4ce85572374844",
+    "fayo-1149-session-facts.json": "5e9d81d4b0ab0dd25cc4cd7a7610968ae9b7893aeb309df4c200b2c697180865"
+  },
+  "items": [
+    {
+      "id": "RT102",
+      "subject": "/api/system/readiness 路由权限及异常边界 GET E",
+      "group": "诊断路由",
+      "decision": "正式验收",
+      "finding": "原服务18项组件回执，正常1、未配置1、未核实16。编辑1440和390从C12及C33核对统计、断线清旧与恢复重读。匿名和观看拒绝，额外时钟、重复参数及错误方法拒绝。",
+      "evidence": [
+        "fayo-1149-readiness-cards.json",
+        "fayo-1149-report-coverage.json",
+        "fayo-1149-session-facts.json"
+      ],
+      "exception": "签收路由读写边界与原产品展示，不认证组件全部正常或生产可用。"
+    }
+  ]
+}

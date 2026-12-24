@@ -1,0 +1,15 @@
+{
+  "task": "MD10",
+  "priorEvidence": "fayo-1149-governor-resume.json",
+  "source": "qt.gtimg.cn",
+  "entry": "requestResearchBytes.beforeStart",
+  "scope": "two independent node processes sharing the default private market state directory",
+  "liveConfirmation": false,
+  "providerEntitlementVerified": false,
+  "naturalRecoveryObserved": false,
+  "requests": [
+    {"code":"sh000001","start":1797805451751,"status":200,"quote":"3619.74","date":"20261218161427","sha256":"bd43510b9b93c3657bd7ef4ab3dd490324bc8ce7c3e57560794e9fb6b789ed91"},
+    {"code":"sz399001","start":1797805452765,"status":200,"quote":"10722.55","date":"20261218161406","sha256":"959668e0ca01ed286e6103220c38f66075f26dbc14ec19262b5efcc5b65a22a2"}
+  ],
+  "offlineMarginReplay": {"date":"2026-12-18","calls":1,"readers":8,"scope":"sse-only-partial-ex-bse","receivedAt":1797725342230,"sourceQuoteAt":null}
+}

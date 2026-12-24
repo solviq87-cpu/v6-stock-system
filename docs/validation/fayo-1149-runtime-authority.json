@@ -1,0 +1,26 @@
+{
+  "scope": "isolated actual preflight, needs-data journal, browser-only negative controls",
+  "views": [
+    {
+      "width": 1440,
+      "method": "GET",
+      "negative": "autoPromotion",
+      "cleared": true,
+      "recovered": true
+    },
+    {
+      "width": 390,
+      "method": "POST",
+      "negative": "productionStrategyChanged",
+      "cleared": true,
+      "recovered": true
+    }
+  ],
+  "fingerprint": "f6a2ec03c19353b227048f8f716bbbd200852b46b8a994ee3446ef39db0a4292",
+  "status": "needs-data",
+  "protectedFiles": 23,
+  "protectedSHA256": "4436c8b4af2baf652524f7a50e05e30fd58cdcc95fe25eecc87db0f1529dd9fa",
+  "unchanged": true,
+  "notifications": 0,
+  "modelEnabled": false
+}

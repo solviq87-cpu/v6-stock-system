@@ -1,0 +1,145 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "account": "pool",
+      "revision": 1,
+      "fingerprint": "a253157d0a857a320b0d6204eb347229a42a834383ab8a06f02f1313140beb87",
+      "display": [
+        "账户现金",
+        "¥ 100,000.00",
+        "买单冻结含费",
+        "¥ 0.00",
+        "扣冻结后现金",
+        "¥ 100,000.00",
+        "快照版本",
+        "1",
+        "持有资产",
+        "0",
+        "账务事件",
+        "0"
+      ],
+      "cash": 100000,
+      "auditTotal": 0,
+      "cap": 25,
+      "configured": 2,
+      "readyBefore": false,
+      "readyAfter": true,
+      "finalRevision": 3,
+      "finalHash": "db5ef1b9c47025d1e2f8429b3418583e75d798766aaa8aed6242c8f9e9cc9e71",
+      "duplicateDisabled": true
+    },
+    {
+      "width": 1440,
+      "account": "pre",
+      "revision": 1,
+      "fingerprint": "662f8ae8f888a178861546460ebbc22a9fc9d980e14ee92076250e2ad87cfd67",
+      "display": [
+        "账户现金",
+        "¥ 500,000.00",
+        "买单冻结含费",
+        "¥ 0.00",
+        "扣冻结后现金",
+        "¥ 500,000.00",
+        "快照版本",
+        "1",
+        "持有资产",
+        "0",
+        "账务事件",
+        "0"
+      ],
+      "cash": 500000,
+      "auditTotal": 0
+    },
+    {
+      "width": 390,
+      "account": "pool",
+      "revision": 3,
+      "fingerprint": "db5ef1b9c47025d1e2f8429b3418583e75d798766aaa8aed6242c8f9e9cc9e71",
+      "display": [
+        "账户现金",
+        "¥ 100,000.00",
+        "买单冻结含费",
+        "¥ 0.00",
+        "扣冻结后现金",
+        "¥ 100,000.00",
+        "快照版本",
+        "3",
+        "持有资产",
+        "0",
+        "账务事件",
+        "0"
+      ],
+      "cash": 100000,
+      "auditTotal": 0,
+      "cap": 26,
+      "configured": 4,
+      "readyBefore": true,
+      "readyAfter": true,
+      "finalRevision": 4,
+      "finalHash": "895e0e28a0d699c152499065366f7f58fc2a256fd25d6e20e99e1f87085f7e08",
+      "duplicateDisabled": true
+    },
+    {
+      "width": 390,
+      "account": "pre",
+      "revision": 1,
+      "fingerprint": "662f8ae8f888a178861546460ebbc22a9fc9d980e14ee92076250e2ad87cfd67",
+      "display": [
+        "账户现金",
+        "¥ 500,000.00",
+        "买单冻结含费",
+        "¥ 0.00",
+        "扣冻结后现金",
+        "¥ 500,000.00",
+        "快照版本",
+        "1",
+        "持有资产",
+        "0",
+        "账务事件",
+        "0"
+      ],
+      "cash": 500000,
+      "auditTotal": 0
+    }
+  ],
+  "denied": {
+    "read": [
+      200,
+      403
+    ],
+    "reconcile": [
+      200,
+      403
+    ],
+    "audit": [
+      200,
+      403
+    ],
+    "configure": [
+      200,
+      403
+    ],
+    "risk-evidence-status": [
+      200,
+      403
+    ],
+    "preview-risk-evidence-import": [
+      200,
+      403
+    ],
+    "import-risk-evidence-batch": [
+      200,
+      403
+    ]
+  },
+  "unchanged": true,
+  "notifications": 0,
+  "privateRequests": 0,
+  "scope": "isolated-paper",
+  "day": "2026-12-22",
+  "sourceId": "41107c7fa14d0c5e2f9d0f21fa3be3f16939938ccc7c5044cdf44accc26df09d",
+  "sourceDay": "2026-12-21",
+  "members": 86,
+  "symbol": "000573"
+}

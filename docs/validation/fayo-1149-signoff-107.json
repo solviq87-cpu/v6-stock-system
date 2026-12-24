@@ -1,0 +1,44 @@
+{
+  "batch": "1149-107",
+  "reviewedCommit": "ee304acba11466e37e13805c4e71a3e3fe8b6deb",
+  "reviewedAt": "2026-12-22T19:30:28+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "SYS17 历史归档多版本、去重和容量上限",
+  "impactReview": "保留原 500 根、500 版及字节限制。原读取返回数量上限，C26 双宽对同一腾讯原件核验。复用形态库及历史复原证据，补原始 501 日数据的容量边界，增量测试含 500 版重复、满容量拒绝和受限堆读取。",
+  "testedSHA256": {
+    "V6_BO/public/nova/research.js": "d5298a02db81ec9969b692698e7ea8c9417ce1d868f3f82fd721fa02bc4a101f",
+    "V6_BO/src/core/stock-observation-research.js": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+    "V6_BO/src/core/stock-observation-store.js": "238c2a3e69271a6ff83cd68b465fcd1338ab4fdcba8224fcdd9d486e4f83c198",
+    "V6_BO/tests/stock-observation-store.test.js": "1ea6add094f0b045308624532c020d7e59ec5265d8128bf75c37af6cd927914b",
+    "V6_BO/scripts/verify-archive-capacity.py": "eae773da9a48b1700439707397e421daf6da1cd63efcdcd1215cebe3a28f7524",
+    "V6_BO/scripts/verify-archive-capacity.cjs": "71ff17a903cc846bbc69ec530510d6b74c43062ffd6fc4042b9064e1c97813b7",
+    "V6_BO/scripts/verify_restart134.py": "6c65aadb577e6fcd504f76ddca70b982a18068c9e7a4bb4c9ad0c837949c02f6",
+    "V6_BO/ztpre.js": "8841dd13621dc9b3d588812dca69f9e2c07ea2129c2ca711389ac327cb4a940d"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-archive-capacity.json": "213f4263f126bbd0a2cd180fa129197073a6ca543212c6775ded1b0311861e7c",
+    "fayo-1149-shape-restart.json": "7c4a01e6fab050d05a8112b4cf1254f4d2a7fe9ab3a9e74cc72e66658842407c",
+    "fayo-1149-original-bars.json": "fb9444d9c522b1235cad083d72e9caa9b54b22d635a397992156c11ea7bd5a48",
+    "fayo-1149-observation-replay.json": "7e9b91b73567ac5ede0cc7c309729488eb9ef032b0d3c4089f41bc7f47a2844b",
+    "fayo-1149-archive-observations.json": "d76e2c043387abc47617bd70cb742d4cc45fa5a0d7df4c83594a84938b6893d8"
+  },
+  "items": [
+    {
+      "id": "SYS17",
+      "subject": "历史归档、多版本、去重及容量上限",
+      "group": "历史存储",
+      "decision": "正式验收",
+      "finding": "原页读回 600884 腾讯未复权 120 根与原档摘要。隔离使用同证券 FREE_DATA_v0 501 个有量日，499 根增补至 500，去重未增版，拒绝第 501 根，另一进程逐根核对两版及摘要。形态库重入 5566 只后 382604 条不变。",
+      "evidence": [
+        "fayo-1149-archive-capacity.json",
+        "fayo-1149-shape-restart.json",
+        "fayo-1149-original-bars.json",
+        "fayo-1149-observation-replay.json",
+        "fayo-1149-archive-observations.json"
+      ],
+      "exception": "500 根和 500 版是研究观察档单证券同来源同口径上限，不是七周期缓存总容量。容量故障属于受控存储验证，历史副本不证明当时可知或真实盘中。390 为浏览器触控。"
+    }
+  ]
+}

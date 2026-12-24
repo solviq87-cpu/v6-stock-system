@@ -1,0 +1,723 @@
+{
+ "_historicalNote": "历史时点快照：308/309为写作时点历史记录，保留原值；现行剩余307（中央台账§16），不得作现行分母",
+ "tradeDay": "2026-12-18",
+ "code": "600000",
+ "sources": {
+  "breadth": {
+   "count": 5582,
+   "scanned": 5582,
+   "segments": {
+    "bse-920": 360,
+    "sh-main": 1700,
+    "star-688": 617,
+    "sz-main": 1493,
+    "chinext": 1412
+   },
+   "upCount": 1631,
+   "downCount": 3725,
+   "flatCount": 226,
+   "complete": true,
+   "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+  },
+  "ztPool": {
+   "rows": 50,
+   "total": 50,
+   "sealFundRows": 50,
+   "maxSealFund": 334539815
+  },
+  "quote": {
+   "name": "浦发银行",
+   "price": 10.41,
+   "quoteDay": "2026-12-18",
+   "quoteTime": "15:34:58"
+  },
+  "etf": {
+   "name": "沪深300ETF华泰柏瑞",
+   "price": 4.078,
+   "amount": 14715367199,
+   "day": "2026-12-18"
+  },
+  "board": {
+   "sectors": 31,
+   "sample": [
+    "消费电子",
+    "通信设备",
+    "房地产开",
+    "化学制品",
+    "铁路公路"
+   ],
+   "caliber": "zt-pool-hybk industry only"
+  },
+  "announce": {
+   "rows": 5,
+   "latest": "上海浦东发展银行股份有限公司关于2026年第二期绿色金融债券发行完毕的公告"
+  },
+  "calendar": {
+   "lastTradingDay": "2026-12-18",
+   "dualIndexAgree": true
+  }
+ },
+ "errors": [],
+ "items": [
+  {
+   "id": "C01",
+   "publicSource": "quote",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "name": "浦发银行",
+    "price": 10.41,
+    "quoteDay": "2026-12-18",
+    "quoteTime": "15:34:58"
+   },
+   "internalMissing": "tradingDay/quoteAt/receivedAt 公开报价可供，returnedFromBackground 为视图状态",
+   "unlock": "页面视图生产者供给切后台状态",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "C03",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "七池分母/分页公开可核，逐池状态与行须内部池真值",
+   "unlock": "登录后端七池回包逐池供给",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "C04",
+   "publicSource": "calendar",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "lastTradingDay": "2026-12-18",
+    "dualIndexAgree": true
+   },
+   "internalMissing": "nextTradingDay 日历公开，frozenSignal 竞价冻结信号为内部存档",
+   "unlock": "后端竞价冻结信号存档回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "C12",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "覆盖分子分母可由公开扫描供，archiveState/lastSuccessAt 为内部采集真值",
+   "unlock": "后端检测中心回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "C17",
+   "publicSource": "board",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "sectors": 31,
+    "sample": [
+     "消费电子",
+     "通信设备",
+     "房地产开",
+     "化学制品",
+     "铁路公路"
+    ],
+    "caliber": "zt-pool-hybk industry only"
+   },
+   "internalMissing": "板块/指数日公开可供，成分生效范围constituentFrom/To 无公开真源",
+   "unlock": "板块档案供给成分生效区间",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "C18",
+   "publicSource": "etf",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "name": "沪深300ETF华泰柏瑞",
+    "price": 4.078,
+    "amount": 14715367199,
+    "day": "2026-12-18"
+   },
+   "internalMissing": "ETF 行情公开可取，大资金金额口径/估计标记须数据源真值",
+   "unlock": "ETF 份额/大资金数据源接入裁决",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "C19",
+   "publicSource": "announce",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "rows": 5,
+    "latest": "上海浦东发展银行股份有限公司关于2026年第二期绿色金融债券发行完毕的公告"
+   },
+   "internalMissing": "publishedAt/knownAt/source 公开公告可供，withdrawn/conclusion 为内部判断真值",
+   "unlock": "新闻证据后端供给撤回标记与结论",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "C26",
+   "publicSource": "quote",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "name": "浦发银行",
+    "price": 10.41,
+    "quoteDay": "2026-12-18",
+    "quoteTime": "15:34:58"
+   },
+   "internalMissing": "code/provider 公开可供，mode/impactChecked 为采集动作真值",
+   "unlock": "采集/导入显式触发后后端回读",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "EV08",
+   "publicSource": "ztPool",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "rows": 50,
+    "total": 50,
+    "sealFundRows": 50,
+    "maxSealFund": 334539815
+   },
+   "internalMissing": "rowCount 可随池行供，poolState（没运行/未判/零命中）为内部运行真值",
+   "unlock": "宿主供给池运行状态",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "EV12",
+   "publicSource": "ztPool",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "rows": 50,
+    "total": 50,
+    "sealFundRows": 50,
+    "maxSealFund": 334539815
+   },
+   "internalMissing": "封单金额公开池 fund 可供，promoted/sealVerified 晋级核验为内部真值",
+   "unlock": "后端晋级核验回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "FN004",
+   "publicSource": "ztPool",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "rows": 50,
+    "total": 50,
+    "sealFundRows": 50,
+    "maxSealFund": 334539815
+   },
+   "internalMissing": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+   "unlock": "登录后端取声明路由回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "FN005",
+   "publicSource": "ztPool",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "rows": 50,
+    "total": 50,
+    "sealFundRows": 50,
+    "maxSealFund": 334539815
+   },
+   "internalMissing": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+   "unlock": "登录后端取声明路由回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "FN006",
+   "publicSource": "ztPool",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "rows": 50,
+    "total": 50,
+    "sealFundRows": 50,
+    "maxSealFund": 334539815
+   },
+   "internalMissing": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+   "unlock": "登录后端取声明路由回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "FN007",
+   "publicSource": "ztPool",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "rows": 50,
+    "total": 50,
+    "sealFundRows": 50,
+    "maxSealFund": 334539815
+   },
+   "internalMissing": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+   "unlock": "登录后端取声明路由回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "FN008",
+   "publicSource": "ztPool",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "rows": 50,
+    "total": 50,
+    "sealFundRows": 50,
+    "maxSealFund": 334539815
+   },
+   "internalMissing": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+   "unlock": "登录后端取声明路由回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "FN016",
+   "publicSource": "quote",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "name": "浦发银行",
+    "price": 10.41,
+    "quoteDay": "2026-12-18",
+    "quoteTime": "15:34:58"
+   },
+   "internalMissing": "竞价行情公开可取，竞价日志/原分时归档为内部真值",
+   "unlock": "登录后端取竞价日志/复盘回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "FN017",
+   "publicSource": "quote",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "name": "浦发银行",
+    "price": 10.41,
+    "quoteDay": "2026-12-18",
+    "quoteTime": "15:34:58"
+   },
+   "internalMissing": "竞价行情公开可取，竞价日志/原分时归档为内部真值",
+   "unlock": "登录后端取竞价日志/复盘回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "FN081",
+   "publicSource": "board",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "sectors": 31,
+    "sample": [
+     "消费电子",
+     "通信设备",
+     "房地产开",
+     "化学制品",
+     "铁路公路"
+    ],
+    "caliber": "zt-pool-hybk industry only"
+   },
+   "internalMissing": "板块清单公开可取，archiveDay 档案口径当前快照不得冒充",
+   "unlock": "后端板块档案回包（archiveDay+source）",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL03",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL04",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL08",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL09",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL12",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL13",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL14",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL15",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL16",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL17",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL18",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL19",
+   "publicSource": "breadth",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "count": 5582,
+    "scanned": 5582,
+    "segments": {
+     "bse-920": 360,
+     "sh-main": 1700,
+     "star-688": 617,
+     "sz-main": 1493,
+     "chinext": 1412
+    },
+    "upCount": 1631,
+    "downCount": 3725,
+    "flatCount": 226,
+    "complete": true,
+    "scope": "sina hs_a全A名册扫描（含科创板/北交所）"
+   },
+   "internalMissing": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+   "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  },
+  {
+   "id": "REVIEW08",
+   "publicSource": "quote",
+   "publicPartVerified": true,
+   "publicEvidence": {
+    "name": "浦发银行",
+    "price": 10.41,
+    "quoteDay": "2026-12-18",
+    "quoteTime": "15:34:58"
+   },
+   "internalMissing": "竞价行情公开可取，复盘池 items 口径为内部归档",
+   "unlock": "后端集合竞价复盘回包",
+   "verdict": "public-part-verified-last-step-internal",
+   "countsAsComplete": false
+  }
+ ],
+ "rejected": [
+  {
+   "id": "POOL05",
+   "verdict": "rejected-pool-row",
+   "rootCause": "内部池行被判定真源拒绝（池判定真值/信封口径），公开池不得改名替代；解除须宿主poolBoard行+逐池同日分母供给后复跑",
+   "publicDenominator": 5582,
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL06",
+   "verdict": "rejected-pool-row",
+   "rootCause": "内部池行被判定真源拒绝（池判定真值/信封口径），公开池不得改名替代；解除须宿主poolBoard行+逐池同日分母供给后复跑",
+   "publicDenominator": 5582,
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL07",
+   "verdict": "rejected-pool-row",
+   "rootCause": "内部池行被判定真源拒绝（池判定真值/信封口径），公开池不得改名替代；解除须宿主poolBoard行+逐池同日分母供给后复跑",
+   "publicDenominator": 5582,
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL20",
+   "verdict": "rejected-pool-row",
+   "rootCause": "内部池行被判定真源拒绝（池判定真值/信封口径），公开池不得改名替代；解除须宿主poolBoard行+逐池同日分母供给后复跑",
+   "publicDenominator": 5582,
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL21",
+   "verdict": "rejected-pool-row",
+   "rootCause": "内部池行被判定真源拒绝（池判定真值/信封口径），公开池不得改名替代；解除须宿主poolBoard行+逐池同日分母供给后复跑",
+   "publicDenominator": 5582,
+   "countsAsComplete": false
+  },
+  {
+   "id": "POOL22",
+   "verdict": "rejected-pool-row",
+   "rootCause": "内部池行被判定真源拒绝（池判定真值/信封口径），公开池不得改名替代；解除须宿主poolBoard行+逐池同日分母供给后复跑",
+   "publicDenominator": 5582,
+   "countsAsComplete": false
+  }
+ ],
+ "public31Verified": 31,
+ "completeNew": 0,
+ "remaining309Delta": 0,
+ "signoffDelta": 0,
+ "line": "116公开31：公开部分已验 31/31，池拒绝6登记根因，源失败 0；转完整0，剩余309不变，签收新增0"
+}

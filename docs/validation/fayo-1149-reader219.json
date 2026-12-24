@@ -1,0 +1,37 @@
+{
+  "coverage": {
+    "total": 5582,
+    "recent": 0,
+    "stale": 5582,
+    "future": 0,
+    "unknown": 0,
+    "verifiedLive": false
+  },
+  "sha256": "1813dc5100ced75505740d07d9eff8ccdae8f84a54a8a8672945f68432d60b51",
+  "rows": 5582,
+  "latest": 1797823233000,
+  "books": {
+    "pool": {
+      "status": "unknown",
+      "facts": [
+        "原报价读取已完成，当前缺少有效逐票报价或完整账户估值，无法确认恢复"
+      ],
+      "dataAt": null,
+      "recovered": false
+    },
+    "pre": {
+      "status": "unknown",
+      "facts": [
+        "原报价读取已完成，当前缺少有效逐票报价或完整账户估值，无法确认恢复"
+      ],
+      "dataAt": null,
+      "recovered": false
+    }
+  },
+  "live": false,
+  "pushCalls": 0,
+  "denied": [
+    "anonymous",
+    "view"
+  ]
+}

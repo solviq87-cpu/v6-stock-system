@@ -1,0 +1,38 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "minutes": 60,
+      "revision": 1
+    },
+    {
+      "width": 1440,
+      "minutes": 0,
+      "revision": 2
+    },
+    {
+      "width": 1440,
+      "minutes": 5,
+      "revision": 3
+    },
+    {
+      "width": 390,
+      "minutes": 60,
+      "revision": 4
+    },
+    {
+      "width": 390,
+      "minutes": 0,
+      "revision": 5
+    },
+    {
+      "width": 390,
+      "minutes": 5,
+      "revision": 6
+    }
+  ],
+  "isolated": true,
+  "unchangedOtherPreferences": true,
+  "cancelledWithoutWrite": true,
+  "notifications": 0
+}

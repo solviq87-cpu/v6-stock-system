@@ -200,6 +200,7 @@ async function realHttpFixture(t){
  for(const[file,value]of Object.entries(source))write(path.join(baseBundle,'payload',file),value);
  write(path.join(baseBundle,'manifest.json'),manifest(OLD,source));
  await runtime.initialize({root,bundle:baseBundle});
+ write(path.join(root,'app/.kline_cache/600000.json'),{fixture:'private-daily-cache'});
  write(path.join(root,'app/private-ledger-fixture.json'),{events:[{id:'synthetic-preserved-event',balance:10000}]});
  const port=await new Promise(resolve=>{const probe=net.createServer();probe.listen(0,'127.0.0.1',()=>{const p=probe.address().port;probe.close(()=>resolve(p));});});
  const host={...runtime,start:(options,control)=>runtime.start(options,{...control,port})};
@@ -214,6 +215,7 @@ test('real Linux runtime performs cold stop, HTTP-verified source switch, preser
  const result=await updater.update({root:f.root,action:'apply'},f.deps);
  assert.equal(result.code,'local-update-installed',JSON.stringify(result));assert.equal(result.verifiedAssets,2);
  assert.equal((await runtime.checkHost({root:f.root})).sourceSha,NEW);
+ assert.deepEqual(json(path.join(f.root,'app/.kline_cache/600000.json')),{fixture:'private-daily-cache'});
  assert.equal(await (await fetch('http://127.0.0.1:'+f.port+'/assets/app.css')).text(),'body{color:cyan}');
  assert.deepEqual(fs.readFileSync(path.join(f.root,'app/private-ledger-fixture.json')),ledger);
 });
@@ -222,17 +224,19 @@ test('real Linux runtime restores the old executable and HTTP resources after po
  const result=await updater.update({root:f.root,action:'apply'},f.deps);
  assert.equal(result.rollback,'restored-previous-executable',JSON.stringify(result));
  assert.equal((await runtime.checkHost({root:f.root})).sourceSha,OLD);
+ assert.deepEqual(json(path.join(f.root,'app/.kline_cache/600000.json')),{fixture:'private-daily-cache'});
  assert.equal(await (await fetch('http://127.0.0.1:'+f.port+'/assets/app.css')).text(),'body{color:blue}');
  assert.equal(json(path.join(f.root,'app/private-ledger-fixture.json')).events[0].id,'synthetic-preserved-event');
 });
 
-test('native post-start verification checks both actual entries and every manifested lazy module',async t=>{
+for(const entry of ['nova/index.html','nova/tianshu.html'])test('native post-start verification checks both actual entries and every manifested lazy module '+entry,async t=>{
  const http=require('node:http');const f=fixture(t);
  const files={'nova/index.html':'<!doctype html><script type="module" src="/nova/app.js?v=new"></script>','nova/app.js':'import("./research.js");','nova/research.js':'export const native=true;','sw.js':'// worker','manifest.json':'{}','assets/model-library-catalog.json':'{"entries":[]}'};
+ if(entry==='nova/tianshu.html')files[entry]='<!doctype html><title>FAYO</title>';
  for(const [file,value]of Object.entries(files))write(path.join(f.root,'app/public',file),value);
  write(path.join(f.root,'source-manifest.json'),{files:Object.entries(files).map(([file,value])=>({path:'public/'+file,sha256:digest(value)}))});
  let wrongEntry=false,wrongModule=false;const requests=[];
- const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost').pathname;requests.push(url);const key=['/','/m'].includes(url)?'nova/index.html':url.slice(1);if(wrongEntry&&url==='/m')return res.end('old mobile');if(wrongModule&&key==='nova/research.js')return res.end('old module');res.end(files[key]||'missing');});
+ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost').pathname;requests.push(url);const key=['/','/m'].includes(url)?entry:url.slice(1);if(wrongEntry&&url==='/m')return res.end(entry==='nova/tianshu.html'?files['nova/index.html']:'old mobile');if(wrongModule&&key==='nova/research.js')return res.end('old module');res.end(files[key]||'missing');});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>new Promise(r=>server.close(r)));
  write(path.join(f.root,'run/process.json'),{port:server.address().port});
  const deps={runtime:{checkHost:async()=>({code:'running',health:true,sourceSha:NEW})}};

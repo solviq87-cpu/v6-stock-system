@@ -34,6 +34,7 @@ function projectLegacy(s){
   const t=executionTimeOf(e),fillEvidence=fillEvidenceOf(e);
   return {t,tradeDate:e.tradeDate,timeQuality:t===null?'date-only':'known',side:e.side==='buy'?'买入':'卖出',code:e.symbol,name:original.positions[e.symbol]?.name||e.symbol,price:e.price,shares:e.quantity,amount:e.gross,fee:e.fee,basis:e.costBasis,pnl:e.side==='sell'?e.realizedPnl:null,reason:e.reason||'统一订单成交',eventId:e.eventId,orderId:e.orderId||null,...(fillEvidence?{fillEvidence:JSON.parse(JSON.stringify(fillEvidence))}:{} )};
  });
- return {...original,cash:s.account.cash,realized:money((s.legacyOpeningRealized||0)+s.account.events.reduce((n,e)=>n+Number(e.realizedPnl||0),0)),positions,trades:[...trades,...(s.legacyOpeningTrades||[])]};
+ const settlements=require('./corporate-settlements').settlementTotals(s.corporateEvents);
+ return {...original,cash:s.account.cash,realized:settlements===null?null:money((s.legacyOpeningRealized||0)+settlements.realized+s.account.events.reduce((n,e)=>n+Number(e.realizedPnl||0),0)),positions,trades:[...trades,...(s.legacyOpeningTrades||[])]};
 }
 module.exports={openingAccount,projectLegacy,hash,money};

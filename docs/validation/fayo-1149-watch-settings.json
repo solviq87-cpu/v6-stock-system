@@ -1,0 +1,38 @@
+{
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "receiver": "编辑 · 雷达接收设置 · 页面关、声音关、浏览器关 · 最低优先级 3 · 版本 0 · 雷达关注 0 只。雷达关注与自选价格条件分别保存。"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "receiver": "观看 · 雷达接收设置 · 页面关、声音关、浏览器关 · 最低优先级 3 · 版本 0 · 雷达关注 0 只。雷达关注与自选价格条件分别保存。自选条件仅编辑可读。"
+    }
+  ],
+  "saved": [
+    {
+      "code": "002077",
+      "name": "大港股份",
+      "condition": {
+        "direction": "below",
+        "price": 12.34,
+        "approachDistance": 0.12,
+        "expiresAt": 1797883080000
+      }
+    }
+  ],
+  "remaining": [
+    {
+      "code": "002077",
+      "name": "大港股份"
+    }
+  ],
+  "invalidCleared": true,
+  "recovered": true,
+  "receiverUnchanged": true,
+  "viewerStatus": 403,
+  "notifications": 0
+}

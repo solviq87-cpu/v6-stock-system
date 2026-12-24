@@ -8,6 +8,10 @@ class El {
  addEventListener(name,fn){this.listeners[name]=fn;}
  setAttribute(key,value){this[key]=value;}
  contains(){return false;}
+ querySelector(){return null;}
+ querySelectorAll(){return [];}
+ get firstElementChild(){return this.children.find(child=>child.tag!=="text");}
+ insertBefore(node,before){this.children.splice(before==null?this.children.length:this.children.indexOf(before),0,node);}
 }
 const text=el=>[el?.textContent||'',...(el?.children||[]).map(text)].join(' ');
 const find=(el,predicate)=>predicate(el)?el:(el.children||[]).map(child=>find(child,predicate)).find(Boolean);
@@ -39,7 +43,7 @@ test('default home exposes each index original timestamp and single-source statu
  dom();const {renderAllOpportunities}=await api;
  const ctx=context({dashboard:{indices:[{code:'1.000001',price:3584.58,pct:-.5,quoteAt:Date.parse('2026-11-17T15:00:00+08:00'),quoteSource:'tencent-index'}]}});
  const view=renderAllOpportunities(ctx);assert.match(text(view),/3,584.58/);assert.match(text(view),/tencent-index/);assert.match(text(view),/单源观测/);assert.match(text(view),/报价时点待核验/);
- ctx.state={dashboard:{indices:[{code:'1.000001',price:3580,quoteSource:'sina'}]}};ctx.listeners[0]();
+ ctx.state={dashboard:{indices:[{code:'1.000001',price:3580,quoteSource:'sina'}]}};for(const update of ctx.listeners)await update();
  assert.doesNotMatch(text(view),/3,584.58|tencent-index/);assert.match(text(view),/报价时点待核验 · sina/);ctx.controller.abort();
 });
 test('aggregate unions pools, deduplicates without grafting quotes, keeps dates and evidence',async()=>{
@@ -87,7 +91,7 @@ test('viewer never requests private pools and cannot render private relay rows',
 });
 test('daily market review uses market state and original day, never private execution endpoint',async()=>{
  dom();const {renderDailyReview}=await api,ctx=context({review:{date:'20260102',items:[{code:'600001',name:'历史复盘票'}]}});const view=renderDailyReview(ctx);assert.match(text(view),/最近复盘 · 2026-01-02/);assert.match(text(view),/今天的报告尚未返回/);assert.match(text(view),/历史复盘票/);assert.equal(ctx.calls.length,0);
- ctx.state={};ctx.listeners[0]();assert.match(text(view),/今日复盘尚未生成/);assert.doesNotMatch(text(view),/历史复盘票/);ctx.controller.abort();
+ ctx.state={};for(const paint of ctx.listeners)paint();assert.match(text(view),/今日复盘尚未生成/);assert.doesNotMatch(text(view),/历史复盘票/);ctx.controller.abort();
 });
 test('more stocks and search do not require choosing strategy pools',async()=>{
  dom();const {renderAllOpportunities}=await api,ctx=context({pool:Array.from({length:30},(_,i)=>({code:String(600000+i),name:'测试候选'+i}))});const view=renderAllOpportunities(ctx);await tick();assert.doesNotMatch(text(view),/测试候选29/);
@@ -101,7 +105,7 @@ test('relay refresh selects only the pure strategy-card task and reports backend
  const refresh=find(view,e=>e.tag==='button'&&text(e).trim()==='刷新二进三');await refresh.listeners.click();assert.equal(calls.length,1);assert.equal(calls[0].url,'/api/refresh');assert.deepEqual(calls[0].options.body,{module:'lianban'});ctx.controller.abort();
 });
 test('automatic live aggregation does not run the legacy wash scanner with notification side effects',async()=>{
- dom();const {renderAllOpportunities}=await api,ctx=context({trading:true});const view=renderAllOpportunities(ctx);await tick();assert.ok(ctx.calls.every(url=>!url.includes('wash-trend')));assert.match(text(view),/盘中自动汇总暂不读取此池/);ctx.controller.abort();
+ dom();const {renderAllOpportunities}=await api,ctx=context({trading:true});const view=renderAllOpportunities(ctx);await tick();assert.deepEqual(ctx.calls.filter(url=>url.includes('wash-trend')),['/api/wash-trend?board=all&max=30&publishedOnly=1']);ctx.controller.abort();
 });
 test('review summary separates board levels, deduplicates codes and does not double-count sector money',async()=>{
  const {summarizeReview}=await api;
@@ -146,7 +150,14 @@ test('aggregate pages the original six-rule snapshot without rescanning or mixin
  const {renderAllOpportunities}=await api;
  const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
  const store=createV6MatchesSnapshotStore();
- const publish=(base)=>store.publish({board:'all',totalScanned:120,asOf:Date.now(),items:Array.from({length:58},(_,i)=>({code:String(base+i),name:'分页证券'+i}))});
+ const publish=base=>{
+  const asOf=Date.now(),{counts}=require('../src/core/candidate-scan-coverage').quantUniverse([],asOf);
+  Object.assign(counts,{receivedRows:120,evaluated:120,stockSnapshotAt:asOf,stockSnapshotVersion:'e'.repeat(64)});
+  const result=store.publish({board:'all',totalScanned:120,asOf,evidence:{scanCoverage:counts,hotSectorsReady:true},
+   items:Array.from({length:58},(_,i)=>({code:String(base+i),name:'分页证券'+i,quoteAt:asOf-2,receivedAt:asOf-1,
+     quoteSource:'tencent',hit:[{id:'2',text:'分页测试'}]}))});
+  assert.equal(result.ok,true);
+ };
  publish(600000);
  const ctx=context({trading:true}),calls=[];
  ctx.api=async url=>{
@@ -158,11 +169,14 @@ test('aggregate pages the original six-rule snapshot without rescanning or mixin
   return page;
  };
  const view=renderAllOpportunities(ctx);await tick();
+ const choices=find(view,e=>e['aria-label']==='候选来源');
+ assert.ok(choices.children.every(e=>e.tag==='option'));
+ assert.ok(choices.children.some(e=>text(e).trim()==='全部命中'));
  const next=find(view,e=>e.tag==='button'&&text(e).includes('读取更多命中'));
  assert.ok(next);assert.equal(next.hidden,false);
  await next.listeners.click();
  assert.equal(next.hidden,true);assert.match(text(view),/已汇总 58 只候选/);
- assert.match(text(view),/已扫描 120 只/);
+ assert.match(text(view),/收到 120 行，已评估 120 只，本批输入齐全/);
  const search=find(view,e=>e['aria-label']==='筛选全部候选');search.value='600057';search.listeners.input();
  assert.match(text(view),/分页证券57/);
  publish(601000);await find(view,e=>e.tag==='button'&&text(e).trim()==='刷新结果').listeners.click();
@@ -241,4 +255,202 @@ test('next plan rejects conflicting dates or symbol and labels invalid legacy pr
  for(const bad of [{date:'20261117bad'},{plan:{date:'20261116'}},{plan:{applyDate:'20261119'}},
    {picked:[{...p.picked[0],symbol:'600003'}]}])assert.doesNotMatch(read({...p,...bad}),/计划乙/);
  assert.match(read({}),/不能判定为零命中/);
+});
+
+test('next plans distinguish unknown trading dates from impossible or conflicting dates',async()=>{
+ dom();const {nextPlanCards}=await api,ctx=context({});
+ const read=(applyDate,nested=applyDate)=>text(nextPlanCards({nextplan:{
+  date:'20261120',applyDate,plan:{date:'2026-11-20',applyDate:nested,picked:[{code:'000001',name:'计划丙'}]}
+ }},'2026-11-20',ctx));
+ for(const day of ['20261119','20261120','20261121','20261122','20261131','2026-11-23bad',0]){
+  assert.match(read(day),/日期冲突/,String(day));
+  assert.doesNotMatch(read(day),/计划丙/);
+ }
+ assert.match(read('下一交易日','bad'),/日期冲突/);
+ for(const day of [null,undefined,'','下一交易日']){
+  assert.match(read(day),/日期待核验/);
+  assert.match(read(day),/计划丙/);
+ }
+ assert.match(read('20261123','2026-11-23'),/适用 2026-11-23.*计划丙/);
+ assert.match(read('20261125'),/适用 2026-11-25.*计划丙/);
+});
+
+test('only an explicit editor action submits a pool recompute, with one request per click group',async()=>{
+ dom();
+ const {renderOpportunities}=await api;
+ for(const [sub,endpoint] of [['quant','quant-picks'],['auction','auction-resonance'],['intraday','intraday-strong'],['wash','wash-trend']]){
+  const ctx=context({trading:true}),posts=[];
+  ctx.canEdit=true;
+  const guarded=[];
+  ctx.readPool=(key,loader,options)=>{if(options.recalculate)guarded.push(key);return loader();};
+  let resume;
+  ctx.api=async(url,options)=>{
+   if(options?.method==='POST'){
+    posts.push(url);
+    await new Promise(resolve=>{resume=resolve;});
+   }
+   return {items:[],board:'all',count:0,completeForScope:false,marketFrozen:false,snapshotDay:'20261218'};
+  };
+  const view=renderOpportunities({sub},ctx);await tick();
+  const compute=find(view,e=>e.tag==='button'&&text(e).trim()==='盘中重算本池');
+  assert.ok(compute,sub);assert.deepEqual(posts,[]);
+  const pending=compute.listeners.click();
+  await compute.listeners.click();assert.deepEqual(guarded,[sub+':all']);await tick();
+  assert.deepEqual(posts,['/api/'+endpoint+'?board=all&max='+(sub==='wash'?30:50)]);
+  resume();await pending;
+  assert.match(text(view),/主动重算/);assert.match(text(view),/接口报告数量 待核验/);
+  ctx.state.trading=false;await compute.listeners.click();assert.equal(posts.length,1);
+  ctx.controller.abort();
+ }
+});
+
+test('single match pool keeps the original page and retries the same cursor after an inconsistent reply',async()=>{
+ dom();
+ const {renderOpportunities}=await api;
+ const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
+ const store=createV6MatchesSnapshotStore(),ctx=context({trading:true});
+ const published=store.publish({board:'all',totalScanned:60,asOf:Date.now(),
+  items:Array.from({length:52},(_,i)=>({code:String(600000+i),name:'分页证券'+i,hit:[{id:'2',text:'条件2'}]}))});
+ assert.ok(published.ok);
+ let change=page=>({...page,items:[{...page.items[0],code:'600000'},page.items[1]]});
+ const cursors=[];
+ ctx.api=async url=>{
+  const cursor=new URL(url,'http://localhost').searchParams.get('cursor')||'';
+  const page=store.page({limit:50,cursor});
+  if(!cursor)return page;
+  cursors.push(cursor);return change(page);
+ };
+ const view=renderOpportunities({sub:'matches'},ctx);
+ await tick();
+ const more=find(view,e=>e.tag==='button'&&text(e).includes('加载下一页'));
+ assert.equal(more.hidden,false);
+ await more.listeners.click();
+ assert.equal(more.hidden,false);assert.doesNotMatch(text(view),/分页证券51/);
+ change=p=>({...p,offset:0});
+ await more.listeners.click();
+ assert.equal(more.hidden,false);
+ change=p=>p;
+ await more.listeners.click();
+ assert.equal(new Set(cursors).size,1);
+ assert.equal(cursors.length,3);
+ assert.equal(more.hidden,true);
+ assert.match(text(view),/分页证券51/);
+ ctx.controller.abort();
+});
+
+test('ranked and focused pools keep conflicting receipts out without erasing valid risk watches',async()=>{
+ const {poolStateResult,selectResearchPicks,partitionResearchPicks}=await api;
+ const day='2026-11-16',quoteAt=Date.parse(day+'T14:00:00+08:00');
+ const good={code:'600001',name:'样本',focused:true,signals:['原始判据'],quoteAt,tradeDate:day};
+ const bad=[{sourceConflict:true},{quoteSourceConflict:true},{quoteConflict:true},{withdrawn:true},
+  {missingReason:'conflicting-quote-evidence'},{quoteStatus:'future'},{missingReason:'observation-only-source'},
+  {tradeDate:'2026-11-15'}].map((change,i)=>({...good,code:String(600010+i),...change}));
+ const state={closeSession:{day},dashboard:{rows:[good,...bad]}};
+ const focus=()=>poolStateResult(['focused','','','state:focused'],state).items.map(x=>x.code);
+ assert.deepEqual(focus(),[good.code]);
+ const picks=partitionResearchPicks(selectResearchPicks(state));
+ assert.deepEqual(picks.selected.map(x=>x.code),[good.code]);
+ assert.doesNotMatch(picks.selected[0].selectionRisk,/封板/);
+ state.dashboard.rows=[{...good,blocked:true},{...good,code:'600002',focused:'false',blocked:true}];
+ assert.deepEqual(focus(),[good.code]);
+ assert.equal(partitionResearchPicks(selectResearchPicks(state)).count,null);
+ state.dashboard.rows=[good];
+ state.snapshotFieldDays={dashboard:'20261115'};
+ assert.equal(partitionResearchPicks(selectResearchPicks(state)).count,null);
+ assert.deepEqual(focus(),[]);
+});
+
+test('held board candidates are neither current picks nor a completed empty pool',async()=>{
+ const {poolStateResult,POOLS,emptyPoolOutcome}=await api;
+ const {poolBoard}=await import('../public/nova/muse-wiring-shell.mjs');
+ const {projectStateRead}=await import('../public/nova/market-read-scope.mjs');
+ for(const key of ['pre','buzhang']){
+  const state={staleState:{[key]:{kind:'held'}},[key]:{items:[{code:'600884',name:'杉杉股份',price:9.84}]}};
+  const definition=POOLS.find(p=>p[0]===key);
+  for(const role of ['edit','view']){
+   const result=poolStateResult(definition,state);
+   assert.deepEqual(result.items,[]);
+   assert.equal(emptyPoolOutcome(result,key).state,'unjudged');
+   const projected=projectStateRead({...state,sessionRole:role,snapshotSchemaVersion:1,
+    marketClock:{day:'2026-12-21',trading:false},dashboard:{}}).state;
+   assert.deepEqual(projected[key].items,[]);
+   const panel=poolBoard({'/api/state':projected},role).find(p=>p.id===key);
+   assert.equal(panel.count,null);assert.match(panel.label,/未判定/);
+  }
+  state.staleState[key].kind='fresh';
+  assert.equal(poolStateResult(definition,state).items.length,1);
+ }
+});
+
+test('scan timing stays independent of rejected quote rows and cannot bind a different dashboard',async()=>{
+ const {projectStateRead}=await import('../public/nova/market-read-scope.mjs');
+ const {payloadRejection}=await import('../public/nova/muse-wiring-state.mjs');
+ const {batchPanel}=await api;
+ const now=Date.parse('2026-12-22T02:30:00Z'),snapshotVersion='a'.repeat(64);
+ const raw={snapshotSchemaVersion:1,sessionRole:'view',marketClock:{day:'2026-12-22',trading:true},
+  dashboard:{snapshotVersion,observedAt:now-10,simulated:true,rows:[{code:'600884'}]},
+  marketAcquisition:{snapshotVersion,stockSnapshotAt:now-10,startedAt:now-100,publishedAt:now,
+   canTrade:false,canNotify:false,fullMarketCertified:false,batchTimings:[{}],staleAtPublication:1}};
+ const {state}=projectStateRead(raw);
+ assert.equal(state.dashboard,undefined);
+ assert.deepEqual(state.acquisitionBinding,{snapshotVersion,observedAt:now-10});
+ assert.equal(raw.marketAcquisition.staleAtPublication,1);
+ assert.equal(payloadRejection(state),null);
+ const different=projectStateRead({...raw,acquisitionBinding:state.acquisitionBinding,
+  dashboard:{...raw.dashboard,observedAt:now-20}}).state;
+ assert.equal(batchPanel(different,now),null);
+ assert.equal(batchPanel(state,now-1),null);
+ const conflict=projectStateRead({...raw,marketAcquisition:{...raw.marketAcquisition,conflict:true}}).state;
+ assert.equal(batchPanel(conflict,now),null);
+});
+
+test('publication coverage separates roster, primary gap and backup recovery from confirmation',async()=>{
+ const {batchCoverage,coverageKey}=await import('../public/nova/market-batch-timing.mjs');
+ const day='2026-12-22',publishedAt=Date.parse(day+'T02:30:00Z');
+ const a={startedAt:publishedAt-5000,publishedAt,rosterSha256:'b'.repeat(64),
+  captureSession:{status:'continuous',startWindow:'morning-continuous-window',endWindow:'morning-continuous-window'},
+  listings:{day,expected:12,receivedAt:publishedAt-10000,covered:10,missing:2},
+  rosterQuality:{absent:1,duplicate:1,outside:2,conflict:1},sourceComparison:{returned:8,absent:4},
+  base10m:{expected:12,maxAgeMs:600000,checkedAt:publishedAt,eligible:7,expired:2,unverified:3,
+   primaryEligible:5,backupRecovered:2}};
+ const display=patch=>batchCoverage({...a,...patch},day);
+ const {projectStateRead}=await import('../public/nova/market-read-scope.mjs');
+ const raw={snapshotSchemaVersion:1,sessionRole:'view',marketClock:{day,trading:true},dashboard:{},
+  marketAcquisition:{...a,canTrade:false,canNotify:false,fullMarketCertified:false}};
+ const projected=projectStateRead(raw).state.marketAcquisition;
+ assert.equal(projected[coverageKey],display());
+ assert.equal(projected.base10m,undefined);
+ assert.equal(raw.marketAcquisition.base10m.expired,2);
+ assert.match(display(),/名册 12 .*覆盖 10 .*缺失 2 .*名册外 2 .*冲突 1 .*10分钟初筛有效 7 .*过期 2 .*未核 3 .*主源缺报 4 .*主源有效 5 .*备源补回 2。即时确认仍须核对15秒/);
+ for(const patch of [{sourceComparison:null},{sourceComparison:{returned:8,absent:5}},
+   {base10m:{...a.base10m,primaryEligible:null}},{base10m:{...a.base10m,backupRecovered:3}}]){
+  assert.match(display(patch),/主备对照未判定/);
+  assert.doesNotMatch(display(patch),/备源补回/);
+ }
+ for(const patch of [{rosterSha256:null},{startedAt:a.listings.receivedAt-1},
+  {listings:{...a.listings,day:'2026-12-21'}},{captureSession:{...a.captureSession,endWindow:'afternoon-continuous-window'}},
+  {rosterQuality:{...a.rosterQuality,duplicate:0}},{base10m:{...a.base10m,unverified:2}},
+  {base10m:{...a.base10m,checkedAt:publishedAt-1}},{base10m:{...a.base10m,maxAgeMs:15000}}])
+  assert.equal(display(patch),'');
+});
+
+test('actual opening receipts keep quote coverage separate from missing strategy inputs',async()=>{
+ const {batchCoverage}=await import('../public/nova/market-batch-timing.mjs');
+ const day='2026-12-22';
+ const first=require('../../docs/validation/fayo-1149-opening-108.json').published;
+ const second=require('../../docs/validation/fayo-1149-market-priority.json').receipt;
+ assert.match(batchCoverage(first,day),/初筛有效 5582 .*主源熔断 .*主备对照未判定 .*缺涨速 5582 .*字段齐备 0/);
+ assert.match(batchCoverage(second,day),/覆盖 2400 .*缺失 3182 .*未核 3182 .*缺涨速 2400/);
+ assert.doesNotMatch(batchCoverage({...second,baseInputs:first.baseInputs},day),/缺涨速/);
+});
+
+test('15-second publication buckets are exclusive and cannot imply trade approval',async()=>{
+ const {batchCoverage}=await import('../public/nova/market-batch-timing.mjs');
+ const [a]=require('../../docs/validation/fayo-1149-published-age.json').observations;
+ const display=q=>batchCoverage({...a,rosterQuality:{...a.rosterQuality,...q}},a.listings.day);
+ assert.match(display({}),/同时段有效 2312 · 收到时已超时 208 · 收到后至发布超时 3062 .*即时确认仍须核对15秒内报价/);
+ for(const q of [{afterReceipt:3063},{beforeReceipt:null},{unclassified:-1}]){
+  assert.doesNotMatch(display(q),/同时段有效/);
+  assert.match(display(q),/初筛有效 5582/);
+ }
 });

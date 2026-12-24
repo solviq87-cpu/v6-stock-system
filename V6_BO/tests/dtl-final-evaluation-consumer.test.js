@@ -145,3 +145,16 @@ test('existing research paths do not infer results from inactive switches or an 
   assert.equal(enabled.rules.filter(x=>x.status==='not-run').length,5);
   assert.ok(enabled.rules.filter(x=>x.status==='not-run').every(x=>x.byMarketRegime===null));
 });
+
+test('51.a-d imports with identical declarations cannot authorize native rankings',()=>{
+  const cells=['native:fourteen','native:bazi'].map(declaredKey=>({declaredKey,environment:'up',
+    status:'observed',windowStart:'2026-04-01',windowEnd:'2026-04-20',benchmarkId:'000300',
+    executionBasis:'next-open',dataFingerprint:'a'.repeat(64),sampleCount:2,metric:1}));
+  const result=runCompleteWorkbench({history:history(),environmentMatrix:{environments:['up'],cells}});
+  const matrix=result.finalEvaluation80.environmentMatrix80d;
+  assert.equal(matrix.observedCells,2);
+  assert.equal(matrix.rankingGate.up.declaredBasisMatches,true);
+  assert.equal(matrix.rankingGate.up.rankingAllowed,false);
+  assert.equal(matrix.rankingGate.up.allStrategiesCertified,false);
+  assert.equal(matrix.rankingGate.up.reason,'caller-basis-not-verified-against-native-run');
+});

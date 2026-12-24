@@ -1,0 +1,13 @@
+{
+  "frozenController": "f7a0d9ce37b9c61200b540a1a1020278189039f22416aac04f42ab8d9d14afd1",
+  "http": {
+    "/assets/app.js": "4fd5d0adc107f7a1da96489f6be3bf96cebebf10083c715e21dd2eb70285bc77",
+    "/assets/app.js?v=20261115dc": "4fd5d0adc107f7a1da96489f6be3bf96cebebf10083c715e21dd2eb70285bc77",
+    "/legacy/m": "038a3b1bc4dd0dfb5d26892c8c5ec41a725e73aeb150ff9d5d131ab08a499848",
+    "/legacy/mobile.html": "038a3b1bc4dd0dfb5d26892c8c5ec41a725e73aeb150ff9d5d131ab08a499848",
+    "/m": "d381bdcc5dff50dc0954ba499add0754e470dc9b0dcf34041cc1c6a30d1826b7",
+    "/mobile.html": "d381bdcc5dff50dc0954ba499add0754e470dc9b0dcf34041cc1c6a30d1826b7"
+  },
+  "corruptRejected": 503,
+  "restored": true
+}

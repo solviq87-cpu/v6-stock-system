@@ -19,7 +19,7 @@ function fn(source,name){
 function run(source,names,extra={}){
  const c=vm.createContext({Date:Clock,console:{log(){},error(){},warn(){}},
   require:name=>{
-   assert.ok(['./src/core/stock-measurements','./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/paper-unified-view','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
+   assert.ok(['./src/core/stock-measurements','./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/paper-unified-view','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view','./src/core/quote-publication-order'].includes(name),name);
    return serverRequire(name);
   },...extra});
  // Execute dedup with its actual lexical counter declaration from the same source.
@@ -117,7 +117,7 @@ test('full Sina coverage still reaches original-time quotes and retains every un
 
 test('index collection retains Tencent original time, including old and unknown observations',async()=>{
  // Tencent's wire identity is sh000001; 1.000001 is our normalized public ID.
- const wire=at=>{const f=Array(40).fill('0');f[3]='3000';f[30]=at;f[32]='1';return `v_sh000001="${f.join('~')}";`;};
+ const wire=at=>{const f=Array(40).fill('0');f[2]='000001';f[3]='3000';f[30]=at;f[32]='1';return `v_sh000001="${f.join('~')}";`;};
  for(const [original,at] of [['20261113100000',now],['20261112150000',Date.parse('2026-11-12T15:00:00+08:00')],['',null]]){
   const c=run(em,['fetchIdxRt','batchQuoteAtPublication','dedup','requestQuoteBytes'],{Buffer,TextDecoder,URL,_inflight:new Map(),
    require:name=>{assert.equal(name,'./src/core/public-market');return require('../src/core/public-market');},
@@ -219,7 +219,7 @@ test('ingest keeps actual receivedAt/mode separately from local ingestion time',
 });
 
 test('automatic paper authority rejects observation/simulated sources, including through its price cache',()=>{
- const c=run(server,['ingestPx','paperAuthorityQuotes'],{S:{lastPx:new Map(),stocks:[]},limitPctOfCode:()=>.1,
+ const c=run(server,['ingestPx','paperAuthorityQuotes','collectPaperQuotes'],{S:{lastPx:new Map(),stocks:[]},limitPctOfCode:()=>.1,
   require:serverRequire});
  for(const patch of [{quoteMode:'research-observation'},{quoteMode:'simulated-market'},
   {quoteMode:'historical-bars'},{quoteSource:'simulated'},{simulated:true},{readOnlyBackup:true},
@@ -234,7 +234,7 @@ test('automatic paper authority rejects observation/simulated sources, including
 });
 
 test('imported, fixture, mock and synthetic evidence cannot enter automatic authority or reminders',()=>{
- const c=run(server,['ingestPx','paperAuthorityQuotes'],{S:{lastPx:new Map(),stocks:[]},limitPctOfCode:()=>.1,
+ const c=run(server,['ingestPx','paperAuthorityQuotes','collectPaperQuotes'],{S:{lastPx:new Map(),stocks:[]},limitPctOfCode:()=>.1,
   require:serverRequire});
  const cases=[{quoteMode:'imported'},{quoteMode:'fixture'},{quoteMode:'mock-market'},{quoteMode:'backtest'},
   {quoteMode:'synthetic-market'},{quoteSource:'imported'},{quoteSource:'import'},{quoteSource:'fixture-feed'},
@@ -362,4 +362,21 @@ test('an entirely out-of-scope primary cannot mask an empty or restricted backup
   else assert.equal((await c.fetchAllStocksOnce({roster})).length,0);
   assert.equal(attempts,1);assert.equal(lists,blocked?0:1);
  }
+});
+
+test('a rejected fund clock cannot suppress an independently dated native f22 supplement',async()=>{
+ const codes=Array.from({length:1000},(_,i)=>String(600000+i));
+ const primary=quote({code:codes[0],priceBasis:'unadjusted',pct:null,speed:0,speedStatus:'reported',
+  mainInflow:350000,fundsRetrievedAt:now+1});
+ const backup=quote({code:codes[0],priceBasis:'unadjusted',quoteSource:'tencent',pct:3});
+ const h=run(em,['duplicateEvidence','conflictPair','fetchAllStocksTx','batchQuoteAtPublication'],{
+  FULL_MIN_OK:1000,loadUniverse:()=>[],fetchBatchSnapshotTx:async()=>[backup]});
+ const [result]=await h.fetchAllStocksTx([primary],[],{},codes);
+ assert.equal(result.quoteSource,'tencent');
+ assert.equal(result.speed,0);
+ assert.equal(contract.nativeSpeedEvidence(result,now).recordId,contract.quoteRecordId(primary));
+ assert.equal(result.mainInflow,undefined);
+ assert.equal(result.fundsRetrievedAt,undefined);
+ const [different]=await h.fetchAllStocksTx([{...primary,quoteAt:primary.quoteAt-1}],[],{},codes);
+ assert.equal(different.speed,undefined);
 });

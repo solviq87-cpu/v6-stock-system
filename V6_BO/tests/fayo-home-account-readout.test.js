@@ -49,6 +49,7 @@ test('the native research card distinguishes an absent market from a genuine zer
  assert.equal(source.split(hook).length,2);
  const server=await createFixture({count:0,serverSource:source.replace(hook,hook+`
   if(u.searchParams.get('scenario')==='known-zero'){
+   u.searchParams.delete('scenario'); // fixture selector only, never part of the dashboard request
    S.candidatePool=[{code:'600000',name:'隔离样本',price:10,strategy:'rule14'}];
    S.marketBreadthScore=0;S.indexTrendScore='0';S.marketVolumeScore=60;S.sentimentScore=50;S.volatilityScore=50;S.marketRiskScore=35;
    S.backtest={总样本:0};S.backtestRecordedAt=1234567890;S.backtestPending=true;
@@ -93,4 +94,37 @@ test('C20 uses finalScore and the strategy pack, preserving counter-evidence and
  const snapshot={day:'2026-12-17',listed:5,quotes:{rising:1,falling:2,flat:1,changeUnknown:1,dated:5}};
  assert.match(breadth(snapshot),/25.00%/);
  snapshot.quotes.changeUnknown=0;assert.equal(breadth(snapshot),'');
+});
+
+test('archive view retries only explicit worker contention while still authorized, never a write or export',async()=>{
+ const {readWorkspaceReceipt}=require('../src/server/research-workspace-job');
+ const payload={action:'view',archive:true,export:false,query:{symbol:'600418'},now:123};
+ let calls=0;
+ const options={active:()=>true,read:async value=>{
+  assert.equal(value,payload);
+  return ++calls===1?{ok:false,code:'WORKSPACE_BUSY'}:{ok:true,asOf:value.now};
+ }};
+ assert.deepEqual(await readWorkspaceReceipt(payload,options),{ok:true,asOf:123});
+ for(const patch of [{input:{}},{guardWorkspaceWrite:true},{decisionPlan:{}},{export:true},{workspaceWrite:true}]){
+  await assert.rejects(readWorkspaceReceipt({...payload,...patch},options),/只支持读取/);
+ }
+ assert.equal(calls,2);
+ const denied=await readWorkspaceReceipt(payload,{...options,active:()=>false});
+ assert.equal(denied.httpStatus,403);
+ assert.equal(calls,2);
+});
+
+test('RT011 invalid counters cannot become a verified empty section or suppress a valid sibling',async()=>{
+ const r=readers(),readAccount=r.readAccount;
+ r.readManual=()=>({revision:-1,positions:[]});
+ r.readHistory=()=>({...readers().readHistory(),rows:[]});
+ r.readAccount=id=>{
+  const a=readAccount(id);
+  if(id==='pre')a.accounting.droppedTradeCount=-1;
+  return a;
+ };
+ const summary=await homeAccountReadout(r,now);
+ for(const key of ['notice','positions','pre'])assert.deepEqual(summary[key],{state:'unavailable'});
+ assert.equal(summary.pool.state,'empty');
+ assert.equal(summary.pool.count,0);
 });

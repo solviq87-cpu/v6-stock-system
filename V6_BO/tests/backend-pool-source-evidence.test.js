@@ -224,9 +224,11 @@ test('unknown sectors cannot form a mainline, even when a previous cached group 
 test('live momentum rejects old rows and rechecks the oldest contributing tick after awaiting K lines',async()=>{
  let tick=now;
  const marketDisplaySession=()=>({trading:true,day:'20261116'});
- const live={marketDisplaySession,Date:class extends Clock{static now(){return tick;}},require:require('node:module').createRequire(path.join(root,'server.js'))};
+ const live={marketDisplaySession,exchangeRoster:{forDay:()=>null},Date:class extends Clock{static now(){return tick;}},require:require('node:module').createRequire(path.join(root,'server.js'))};
  const recent=momentumRow('000002',{quoteAt:now-600000});
  const a=scanner([stock(),recent],live);
+ assert.equal((await a.scan()).count,null); // A missing publication clock cannot authorize even a fresh row.
+ a.c.S.stocksAt=now;
  const result=await a.scan();
  assert.equal(result.count,1);
  assert.equal(result.invalidQuote,1);
@@ -235,6 +237,7 @@ test('live momentum rejects old rows and rechecks the oldest contributing tick a
  assert.equal((await a.scan()).status,'unavailable');
  tick=now;
  const b=scanner([recent],{...live,klineRows:async()=>{tick++;return [];}});
+ b.c.S.stocksAt=now;
  const expired=await b.scan();
  assert.equal(expired.status,'computing');
  assert.equal(expired.count,null);
@@ -466,4 +469,90 @@ test('off-session momentum cannot revive raw capital or use unsupported speed fi
  assert.equal(r.items.length,1);
  assert.equal(r.items[0].code,'000001');assert.equal(r.items[0].rawScore,32);
  assert.equal(r.items[0].mainInflow,null);assert.equal(r.items[0].mainPct,null);
+});
+test('momentum splits certain exclusions from unresolved missing speed, without certifying zero',async()=>{
+ const rows=[momentumRow('000001',{pct:1,speed:null}),momentumRow('000002',{speed:null}),
+  momentumRow('000003',{amount:1e8,speed:null}),momentumRow('688001',{speed:null})];
+ const a=momentumFixture(rows);
+ a.set(rows.map(r=>r.code));
+ const r=await a.scan(),c=r.momentumScope;
+ assert.deepEqual([c.eligibleQuotes,c.outsideBoard,c.inScope,c.missingInputs,c.ruleExcluded,c.undetermined,c.missingSpeed,c.qualified],[4,1,3,3,2,1,1,0]);
+ assert.equal(r.count,null);
+ assert.equal(c.zeroHitsVerified,false);
+ assert.deepEqual(a.reads,[]);
+});
+
+test('an unresolved momentum batch is shared only while its exact publication is current',async()=>{
+ const a=momentumFixture([momentumRow('000001',{speed:null})]);
+ a.set(['000001']);
+ const first=await a.scan();
+ assert.equal(first.count,null);
+ assert.equal(first.status,'unavailable');
+ a.advance(500);
+ assert.equal(await a.scan(),first);
+ const forced=await a.scan({force:true});
+ assert.notEqual(forced,first);
+ assert.equal(await a.scan(),forced);
+ a.c.S.stocksVersion='2'.repeat(64);
+ const next=await a.scan();
+ assert.notEqual(next,forced);
+ a.advance(30000);
+ assert.notEqual(await a.scan(),next);
+ assert.equal((await a.scan({internal:true})).momentumScope?.validUntil,undefined);
+});
+
+test('mixed momentum evidence identifies only unresolved symbols and keeps the known hit',async()=>{
+ const a=momentumFixture([momentumRow('000001'),momentumRow('000002',{speed:null})]);
+ a.set(['000001','000002']);
+ const r=await a.scan();
+ assert.equal(r.status,'ready');
+ assert.equal(r.total,1);
+ assert.equal(r.items[0].code,'000001');
+ assert.equal(r.items[0].canTrade,false);
+ assert.equal(r.momentumScope.pendingInputs[0].code,'000002');
+ assert.equal(r.momentumScope.undetermined,1);
+ assert.match(r.note,/另有 1 只未判定/);
+ const {momentumDiagnostic}=await import('../public/nova/market.js');
+ const reply={...r,snapshotDay:'20261116',marketFrozen:false,freezeUnavailable:false,
+  snapshotRetained:false,boardFallback:false};
+ assert.equal(momentumDiagnostic(reply,'all',now),r.momentumScope);
+ for(const patch of [{total:2},{count:null},{items:[{...r.items[0],code:'000002'}]},
+  {items:[{...r.items[0],canTrade:true}]},{marketFrozen:true}]){
+  assert.equal(momentumDiagnostic({...reply,...patch},'all',now),null);
+ }
+ assert.equal(r.completeForScope,false);
+});
+
+test('momentum cannot score native f22 received after the original publication',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ for(const internal of [false,true]){
+  const receiver=momentumRow('000001',{quoteSource:'tencent',speed:null});
+  const donor=momentumRow('000001',{speed:0.345,receivedAt:now-499});
+  const row=supplementQuoteFields(receiver,donor,now);
+  assert.equal(row.speed,donor.speed);
+  const f=momentumFixture([row]);f.set([row.code]);
+  const result=await f.scan({internal});
+  assert.equal(result.items.length,0);
+  assert.equal(result.momentumScope.missingSpeed,1);
+  assert.equal(result.count,null);
+ }
+});
+
+test('momentum preserves exact native f22 at the publication boundary for review',async()=>{
+ const {supplementQuoteFields,quoteRecordId}=require('../src/core/quote-observation-view');
+ const {momentumSpeedLine}=await import('../public/nova/market.js');
+ for(const speed of [0,0.345]){
+  const price=momentumRow('000001',{quoteSource:'tencent',speed:null});
+  const donor=momentumRow('000001',{speed,receivedAt:now-500});
+  const merged=supplementQuoteFields(price,donor,now);
+  const f=momentumFixture([merged]);f.set([price.code]);
+  const item=(await f.scan()).items[0];
+  assert.equal(item.speedObservation.value,speed);
+  assert.equal(item.speedObservation.priceRecordId,quoteRecordId(price));
+  assert.equal(item.speedObservation.recordId,quoteRecordId(donor));
+  assert.ok(momentumSpeedLine(item).includes('原生涨速 '+speed+'%（同刻补齐）'));
+  for(const patch of [{code:'000002'},{price:item.price+1},{quoteAt:now}]){
+   assert.match(momentumSpeedLine({...item,...patch}),/待核对/);
+  }
+ }
 });

@@ -1,0 +1,128 @@
+import {isRejectedOk} from './muse-wiring-state.mjs';
+import {reconciledQuantStages,completeQuantInputs,liveMatchPageIssue} from './close-scan-panel.mjs';
+export function poolArchiveDate(value){
+ if(typeof value!=='string'||!/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(value))return null;
+ const day=value.replace(/^(\d{4})(\d{2})(\d{2})$/,"$1-$2-$3"),at=Date.parse(day+'T00:00:00Z');
+ return Number.isFinite(at)&&new Date(at).toISOString().slice(0,10)===day?day:null;
+}
+export function closedPoolArchiveState(data={},target) {
+ const day=poolArchiveDate(data.snapshotDay),closedDay=poolArchiveDate(target);
+ if(target!=null&&target!==''&&!closedDay||data.snapshotDay!=null&&data.snapshotDay!==''&&!day)return {state:'date-conflict',day};
+ if(!closedDay)return {state:data.isSnapshot||data.snapshotRetained?'undated':'live',day};
+ if(data.freezeUnavailable===true)return {state:'unavailable',day};
+ if(!day)return {state:'undated',day};
+ return {state:day===closedDay?'same-session':day<closedDay?'historical':'date-conflict',day};
+}
+// Retention proves that a response was stored, not that every candidate was evaluated.
+// Inspect the raw array before rowsFrom discards malformed securities.
+export function verifiedEmptyPool(data,key,archive){
+ const matches=key==='matches';
+ if(!data||['day','tradeDate'].some(k=>data[k]!=null&&poolArchiveDate(data[k])!==archive?.day))return false;
+ if(matches&&(liveMatchPageIssue(data)||data.totalStocks!==0||data.totalSignals!==0))return false;
+ if(!archive?.day||!['live','same-session'].includes(archive.state)||
+    poolArchiveDate(data?.snapshotDay)!==archive.day||data.completeForScope!==true||
+    data.freezeUnavailable||data.boardFallback||data.completeForBoard===false||
+    isRejectedOk(data)||data.error||data.status&&data.status!=='ok'||
+    ((!matches||data.count!=null)&&data.count!==0)||!Array.isArray(data.items)||data.items.length!==0||data.hasMore)return false;
+ // A generic completion flag cannot override the pool's own unresolved inputs.
+ const momentum=data.momentumScope,wash=data.washCoverage;
+ if(momentum&&(momentum.zeroHitsVerified!==true||momentum.undetermined!==0||
+    momentum.qualified!==0||momentum.missingInputs!==0||poolArchiveDate(momentum.day)!==archive.day))return false;
+ if(wash&&(wash.unjudged!==0||wash.matched!==0||!Number.isSafeInteger(wash.judged)||wash.judged<=0))return false;
+ const coverage=data.scanCoverage;
+ // Explicit negatives override a retained complete flag, including
+ // contradictory results supplied by a previous board or page.
+ for(const v of [data,coverage]){
+  if(v===undefined)continue;
+  if(!v||typeof v!=='object'||Array.isArray(v)||
+     ['ran','judged','completeForScope','zeroHitsVerified'].some(k=>k in v&&v[k]!==true)||
+     ['undecided','undetermined','unjudged','withoutInputs','unresolved','missingInputs','reportedHits','totalStocks','totalSignals']
+       .some(k=>k in v&&v[k]!==0)||
+     v.retracted||v.revoked||v.sourceConflict||v.simulated||v.pending||v.stale||v.conflict||v.withdrawn||v.locked||v.partial||v.nextCursor||v.hasMore||
+     v.error||isRejectedOk(v)||v.status&&v.status!=='ok'||v.boardFallback||v.completeForBoard===false||
+     ['evaluated','scanned','totalScanned'].some(k=>k in v&&(!Number.isSafeInteger(v[k])||v[k]<=0))||
+     ['items','rows','candidates'].some(k=>k in v&&(!Array.isArray(v[k])||v[k].length)))return false;
+ }
+ if(key!=='quant'&&!matches)return data.ran===true&&data.judged===true;
+ return (matches||data.board==='all')&&coverage?.zeroHitsVerified===true&&coverage.completeForScope===true&&
+  reconciledQuantStages(coverage)&&completeQuantInputs(coverage)&&coverage.evaluated===data.totalScanned&&data.totalScanned>0&&
+  coverage.listedWithoutSource===0&&coverage.outsideListing===0&&coverage.outsideBoard===0&&
+  coverage.expectedListed===coverage.receivedRows&&coverage.excludedOutsideListing===0&&
+  /^[a-f0-9]{64}$/.test(coverage.rosterHash)&&
+  Number.isSafeInteger(coverage.stockSnapshotAt)&&coverage.stockSnapshotAt>0&&
+  coverage.stockSnapshotAt<=data.asOf&&Number.isSafeInteger(data.asOf)&&data.asOf<8e15&&
+  [coverage.stockSnapshotAt,data.asOf].every(at=>new Date(at+28800000).toISOString().slice(0,10)===archive.day);
+}
+// The publisher may retain a longer top list than the one sent to this
+// reader. Its count describes that list, never the entire screened universe.
+export function poolReportedCount(data,key,archive){
+ const {count,items}=data;
+ if(!archive?.day||archive.state==='date-conflict'||data.freezeUnavailable||isRejectedOk(data)||data.error||
+    data.locked||data.stale||data.conflict||data.withdrawn||!Number.isSafeInteger(count)||count<0||
+    !Array.isArray(items)||count<items.length||count>0&&!items.length)return null;
+ if(!count)return verifiedEmptyPool(data,key,archive)?0:null;
+ if(new Set(items.map(r=>r?.code)).size!==items.length||items.some(r=>typeof r?.code!=='string'||!/^\d{6}$/.test(r.code)||
+    r.conflict||r.quoteSourceConflict||r.sourceConflict||r.withdrawn||r.retracted||
+    [r.tradeDate,r.poolDay,r.sourceTradeDate].some(d=>d!=null&&poolArchiveDate(d)!==archive.day)))return null;
+ const matched=key==='wash'?data.washCoverage?.matched:data.momentumScope?.qualified;
+ if(matched!=null&&(!Number.isSafeInteger(matched)||matched<count))return null;
+ return count;
+}
+// screened is the number selected before truncation, not the input count.
+// Steady-up uses the model only to order hits, never to reject a symbol.
+export function dailyEmptyReceipt(state,key,now=Date.now()){
+ const run=state.dailyPoolRuns?.[key],basis=state[key+'Basis'];
+ if(!Array.isArray(state[key])||state[key].length)return null;
+ if(run==='not-run'&&!basis)return {ran:false,status:'not-run',processScope:true};
+ if(run==='computing')return {status:'computing'};
+ const p=basis?.publication,day=poolArchiveDate(basis?.day);
+ if(run!=='empty'||!day||basis.stale!==false||poolArchiveDate(basis.expect)!==day||
+    !Number.isSafeInteger(p?.scannedAt)||p.scannedAt<=0||p.scannedAt>now||
+    !Number.isSafeInteger(p.scanned)||p.scanned<=0||basis.freshN!==p.scanned||basis.totalN!==p.scanned||
+    p.unjudged!==0||p.excluded!==p.scanned||p.screened!==0||!Array.isArray(p.codes)||p.codes.length||
+    !Array.isArray(p.reasons)||!p.skipped||p.reasons.length!==Object.keys(p.skipped).length||
+    !p.reasons.every(r=>r?.label&&Number.isSafeInteger(r.count)&&r.count>0&&p.skipped[r.key]===r.count)||
+    new Set(p.reasons.map(r=>r.key)).size!==p.reasons.length||
+    p.reasons.reduce((n,r)=>n+r.count,0)!==p.scanned)return null;
+ if(key!=='steadyUp'&&!(Number.isSafeInteger(p.n)&&p.n>0&&Number.isSafeInteger(p.ver)&&p.ver>0&&/^[a-f0-9]{64}$/.test(p.model)))return null;
+ return {ran:true,judged:true,count:0,completeForScope:true,snapshotDay:day,totalScanned:p.scanned,asOf:p.scannedAt};
+}
+export function boardPoolHeld(state,key){
+ return (key==='pre'||key==='buzhang')&&(state?.staleState?.[key]?.kind==='held'||state?.[key]?.boardHeld===true);
+}
+export function emptyPoolOutcome(data,key,archive){
+ if(data?.boardHeld)return {state:'unjudged',label:'未判定 · 板块或行情证据未就绪，暂不展示上轮候选'};
+ if(verifiedEmptyPool(data,key,archive))return {state:'zero-hit',label:'本次已完成范围内零命中'};
+ const unknown=label=>({state:'unjudged',label:'未判定 · '+label});
+ if(archive?.state==='date-conflict')return unknown('归档日期冲突');
+ if(archive?.state==='historical')return unknown('仅有旧交易日归档');
+ if(data?.freezeUnavailable||archive?.state==='unavailable')return unknown('尚无该日策略归档');
+ if(!data||data.error||isRejectedOk(data)||data.locked||data.stale||data.conflict||data.withdrawn||
+    !Array.isArray(data.items)||data.items.length||data.rows?.length||data.count>0)return unknown('回执不完整或记录冲突');
+ if(data.status==='computing'||data.pending)return unknown('本批次仍在计算');
+ if((data.ran===false||data.status==='not-run')&&[undefined,'not-run','ok'].includes(data.status)&&
+    (data.ran===undefined||data.ran===false)&&(data.judged===undefined||data.judged===false)&&
+    !data.zeroHitsVerified&&!data.totalStocks&&!data.totalSignals&&!data.reportedHits&&
+    !data.momentumScope&&!data.washCoverage&&!data.undetermined&&!data.unjudged&&!data.retracted&&!data.revoked&&
+    !data.totalScanned&&!data.scanned&&!data.evaluated&&!data.completeForScope&&!data.scanCoverage&&!data.hasMore&&!data.nextCursor)
+  return {state:'not-run',label:data.processScope?'本批次未运行（本次服务启动后）':'本批次未运行'};
+ if(data.status==='not-ready')return unknown('本批次尚未发布');
+ return unknown(data.ran===true||data.totalScanned>0?'已运行，判定范围或输入不完整':'未取得完整扫描回执');
+}
+
+// Keep the server count distinct from the returned page and rendered cards.
+export function poolReceiptLines(data,key,archive){
+ const flag=v=>v===true?'是':v===false?'否':'未知';
+ const count=poolReportedCount(data,key,archive);
+ const gaps=key==='wash'&&data.washCoverage?.sectorGaps;
+ const showGaps=gaps&&[gaps.membership,gaps.heat,gaps.market].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+   data.washCoverage.reasons?.sector>0&&gaps.membership+gaps.heat+gaps.market===data.washCoverage.reasons.sector;
+ const scope=['all','main','gem'].includes(data.board)?({all:'全部市场',main:'主板',gem:'创业板'})[data.board]:'未核实';
+ return [
+  scope+' · '+(archive.state==='date-conflict'?'归档日期冲突':archive.day||'交易日待核验'),
+  '接口报告数量 '+(count==null?'待核验':count+' 只')+' · 返回 '+(Array.isArray(data.items)?data.items.length+' 行':'未知')+' · 范围回退 '+flag(data.boardFallback),
+  '收盘冻结 '+flag(data.marketFrozen)+' · 归档缺失 '+flag(data.freezeUnavailable)+' · 保留快照 '+flag(data.snapshotRetained),
+  typeof data.note==='string'&&data.note.trim()?data.note:'未附策略说明',
+  ...(showGaps?['板块未判定中，缺归属 '+gaps.membership+'、缺热度 '+gaps.heat+'、市场均幅不完整 '+gaps.market+'。']:[])
+ ];
+}

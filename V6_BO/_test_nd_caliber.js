@@ -222,7 +222,11 @@ if (mNeed) {
   ok(needsOutcome({ type: 'bigmoney', resolved: { hit: true } }) === true,
     '㉖ ⛔ 非 auczt 类型一律以 nd 为准，resolved 不算回验完成（aucres 等同理，不许误豁免）');
 }
-ok(/!s\.void && needsOutcome\(s\)/.test(S_DEEP), '㉗ void 作废样本一律不参与深回验（不进标定）');
+const reviewDue=require('./src/core/learning-outcome-integrity').dueForDeepReview;
+const reviewSample={date:'20261119',code:'002077',type:'histzt',hist:true};
+const reviewTime=Date.parse('2026-11-23T16:00:00+08:00');
+ok(/LearningIntegrity\.dueForDeepReview\(s,checkedAt\)/.test(S_DEEP)&&reviewDue(reviewSample,reviewTime)&&
+   !reviewDue({...reviewSample,void:true},reviewTime), '㉗ void 作废样本一律不参与深回验（不进标定）');
 
 // ── 2026-10-28 复查四修：未回验入分母 / 剪枝三套上限 / 跌停一刀切 / 死字段 ──────────
 // 这四条的共同点：都不报错、面板照样有数，但**数是错的**，而且都在决策链上。

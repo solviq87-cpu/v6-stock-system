@@ -123,3 +123,14 @@ test('snapshot fetch requests source time, but missing field stays null and no s
  assert.equal(report.quoteTimeVerified,false);
  assert.equal(report.canTrade,false);
 });
+test('base research deadlines cannot extend through lunch, the closing auction or the weekend',()=>{
+ const {continuousDeadline}=require('../src/core/market-snapshot-quote-time');
+ const at=s=>Date.parse(day+'T'+s+'+08:00');
+ for(const [start,end] of [['09:30:00','11:30:00'],['13:00:00','14:57:00']]){
+  assert.equal(continuousDeadline(at(start)),at(end)-1);
+  assert.equal(continuousDeadline(at(end)-1),at(end)-1);
+  assert.equal(continuousDeadline(at(end)),null);
+ }
+ assert.equal(continuousDeadline(at('09:29:59')),null);
+ assert.equal(continuousDeadline(at('10:00:00')+86400000),null);
+});

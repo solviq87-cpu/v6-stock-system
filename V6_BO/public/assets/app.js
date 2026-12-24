@@ -3133,7 +3133,9 @@ function arOutcomeBadges(o) {
 // 纯函数、不碰 DOM —— 守门 _test_auction_review.js 直接 eval 真跑（⛔ 别引入 esc/sign/cls 等
 // 文件内其他符号，沙箱没有它们，一引就整段 ReferenceError）。
 function arAggregate(items) {
-  const list = (items || []).filter(x => x && x.outcome);
+  const primary=(items||[]).filter(x=>x&&x.outcome&&x.tier!=='sub');
+  const list=primary.filter(x=>x.reviewScope==='opening');
+  const indicative=primary.filter(x=>x.reviewScope==='indicative').length;
   const rs = list.filter(x => !x.outcome.pending);   // 只统计已出次日结果的
   const n = rs.length;
   const ds = list.map(x => x.date).filter(d => /^\d{8}$/.test(d)).sort();
@@ -3142,6 +3144,7 @@ function arAggregate(items) {
   let h = '<div style="border:1px solid var(--line,#e5e8ec);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--card,#fff)">';
   h += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px"><b>🎯 聚合口径</b><span style="font-size:12px;color:#c92a2a">日内型信号 · 冲高兑现，非次日持股依据</span></div>';
   h += '<div class="muted" style="font-size:11.5px;margin:3px 0 8px">窗口 ' + win + ' 共 ' + list.length + ' 条留档，其中 ' + n + ' 条已出次日结果（T+1 收盘后可见；未出结果的不计入、不按 0 命中算）' + (n > 0 && n < 10 ? ' · ⚠ 样本 &lt;10，比率噪声大' : '') + '</div>';
+  if(primary.length>list.length)h+='<p>撮合前指示价 '+indicative+' 条，时点待核 '+(primary.length-indicative-list.length)+' 条，均不计入开盘样本。</p>';
   // ⛔ dz+ 轮（决策表 D9）：必须写明样本来源 —— 这些票是「每日 09:25 竞价强势池」，
   //    不是全市场。不写这一句，读者会把「强势池命中率」当成「全市场竞价命中率」放大解读。
   h += '<div class="muted" style="font-size:11.5px;margin:-4px 0 8px">样本来源：每日 09:25 竞价强势池（当天筛出来的几十只），<b>不是全市场基线</b> —— 比率只在这批票内部可比。</div>';

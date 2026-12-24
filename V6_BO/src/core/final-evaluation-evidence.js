@@ -15,6 +15,8 @@
  */
 const { declaredLeaves } = require('./strategy-registry-coverage');
 const { barVisibleAt } = require('./native-strategy-daily-runner');
+const { researchInstant } = require('./observed-market-timing');
+const { assertUnadjustedExecutionPriceBasis } = require('./historical-execution-price-basis');
 const { createHash } = require('node:crypto');
 const { evaluateResearch36, proofProblem, datedFeatures } = require('../strategy/research36');
 const { evaluatePlaybooks } = require('../strategy/research-playbook-engine');
@@ -24,6 +26,7 @@ const ENV_DEFINITION = Object.freeze({
   definition: 'formation-date equal-weight cumulative sign of supplied-history daily returns over prior 20 sessions (close known at formation); up/down, insufficient history unknown',
   horizonSessions: 5,
   label: 'unadjusted close change formation->H5, immature excluded and counted',
+  outcomePolicy: 'h5-action-window-v1',
 });
 const MAX_CELLS = 3000;
 
@@ -108,11 +111,41 @@ const ENGINE_BY_TIER = {
   playbook: 'strategy/research-playbook-engine.js evaluatePlaybooks (consumer: strategy-service, dashboard-view)',
 };
 
+// Keep a strategy's historical verdict even if the subsequent unadjusted
+// price path is unusable. Never convert an absent action receipt to "none".
+function h5Observation(bars, i, visible, actionDates, hasBasis) {
+  const end = i + ENV_DEFINITION.horizonSessions;
+  const future = bars[end];
+  if (!future) return { reason: 'immature' };
+  const cutoff = Date.parse(future.date + 'T23:59:59.999+08:00');
+  let missingAction = false;
+  for (let j=i; j<=end; j++) {
+    const bar = bars[j];
+    if (!visible[j]) return { reason: 'unavailablePrice' };
+    if (actionDates.has(bar.date) || object(bar.corporateAction) || bar.exRights === true)
+      return { reason: 'corporateAction' };
+    const knownAt = researchInstant(bar.corporateActionKnownAt);
+    if (knownAt === null || knownAt > cutoff || typeof bar.corporateAction !== 'boolean')
+      missingAction = true;
+    else if (bar.corporateAction) return { reason: 'corporateAction' };
+  }
+  if (missingAction) return { reason: 'unknownAction' };
+  if (!hasBasis) return { reason: 'unknownBasis' };
+  const change = (future.close / bars[i].close - 1) * 100;
+  return Number.isFinite(change) ? { change } : { reason: 'unavailablePrice' };
+}
+
 function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
   validateIndex(history, evidenceByDate);
   const synthetic = ['fixture','simulated'].includes(history.source);
   const visible = history.stocks.map(stock => stock.bars.map(bar =>
     barVisibleAt(bar, String(stock.symbol || stock.code), bar.date, synthetic)));
+  const hasBasis = assertUnadjustedExecutionPriceBasis(history).basis === 'declared-unadjusted-unverified';
+  const settlements = new Map();
+  for (const row of history.settlements || []) {
+    if (!settlements.has(row.symbol)) settlements.set(row.symbol, new Set());
+    settlements.get(row.symbol).add(row.effectiveDate);
+  }
   const leaves = declaredLeaves();
   const envs = environmentByDate(history,visible);
   const dates = envs.map(({date}) => date);
@@ -122,7 +155,9 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
   const totalCells = history.stocks.reduce((n, s) => n + s.bars.length, 0);
   const stride = totalCells > MAX_CELLS ? Math.ceil(totalCells / MAX_CELLS) : 1;
   const sampledByEnvironment = {up:0,down:0,flat:0,unknown:0};
-  const cell = () => ({ evaluated: 0, pass: 0, immaturePass: 0, unavailablePass: 0, h5: [] });
+  const cell = () => ({ evaluated: 0, pass: 0, immaturePass: 0, unavailablePass: 0,
+    unavailableReasons: {unavailablePrice: 0, corporateAction: 0, unknownAction: 0, unknownBasis: 0},
+    h5: [], worstChange: null });
   const agg = new Map(leaves.map(l => [l.declaredKey, {
     declaredKey: l.declaredKey, sourceId: l.sourceId, tier: l.tier,
     registrySupportStatus: l.supportStatus, engine: ENGINE_BY_TIER[l.tier] || null,
@@ -133,6 +168,7 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
   let detailIdx = 0, evaluatedCells = 0;
   for (const [index,stock] of history.stocks.entries()) {
     const code = String(stock.symbol || stock.code);
+    const actionDates = settlements.get(code) || new Set();
     let dayEndStart=0;
     for (let i = 0; i < stock.bars.length; i++, detailIdx++) {
       const date = stock.bars[i].date;
@@ -158,9 +194,7 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
         dayEndBars, closeBars, evidenceByDate[date]?.[code] || {});
       const env = envs[i]?.environment;
       sampledByEnvironment[env]++;
-      const fut = stock.bars[i + ENV_DEFINITION.horizonSessions];
-      const known = fut && visible[index].slice(i,i+ENV_DEFINITION.horizonSessions+1).every(Boolean);
-      const h5 = known && stock.bars[i].close > 0 ? (fut.close / stock.bars[i].close - 1) * 100 : null;
+      const outcome = h5Observation(stock.bars, i, visible[index], actionDates, hasBasis);
       for (const leaf of leaves) {
         const a = agg.get(leaf.declaredKey), v = verdicts.get(leaf.declaredKey) || 'unknown';
         if (v === 'pass' || v === 'fail') {
@@ -171,7 +205,18 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
         const cell = a.cells[env];
         if (cell && (v === 'pass' || v === 'fail')) {
           cell.evaluated++;
-          if (v === 'pass') { cell.pass++; if (!fut) cell.immaturePass++; else if (!Number.isFinite(h5)) cell.unavailablePass++; else cell.h5.push(h5); }
+          if (v !== 'pass') continue;
+          cell.pass++;
+          if (outcome.reason === 'immature') cell.immaturePass++;
+          else if (outcome.reason) {
+            cell.unavailablePass++;
+            cell.unavailableReasons[outcome.reason]++;
+          } else {
+            cell.h5.push(outcome.change);
+            if (!cell.worstChange || outcome.change < cell.worstChange.changePct)
+              cell.worstChange = { symbol: code, signalDate: date,
+                through: stock.bars[i + ENV_DEFINITION.horizonSessions].date, changePct: outcome.change };
+          }
         }
       }
     }
@@ -199,7 +244,9 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
         expected, sampled, skipped: expected-sampled, unknown: sampled-c.evaluated,
         evaluated: c.evaluated, pass: c.pass, fail: c.evaluated-c.pass,
         immaturePass: c.immaturePass, unavailablePass: c.unavailablePass,
-        passMeanH5Pct: mean(c.h5), passH5n: c.h5.length }];
+        unavailableReasons: c.unavailableReasons,
+        passMeanH5Pct: mean(c.h5), passH5n: c.h5.length,
+        negativeH5n: c.h5.filter(x => x < 0).length, worstChange: c.worstChange }];
     })),
   }));
   const observedCells = matrixRows.reduce((n, r) => n + ['up', 'down'].filter(e => r.cells[e].status === 'observed').length, 0);
@@ -217,6 +264,7 @@ function buildFinalEvaluationEvidence(history, native, evidenceByDate = {}) {
       playbookCoverage:'dated-scores-only; no latest stock score backfill',
       sessionPolicy:'native verdicts, bars-only playbooks and environment use same-session day end; research36 and dated-score playbook inputs use 15:00 Asia/Shanghai; unknown breaks the corresponding window',
       outcomeBasis:'unadjusted close change, not executable return',
+      outcomeEligibility:'requires declared unadjusted basis, visible bars and dated no-action declarations through H5; no implied notification or execution',
       windowStart: history.stocks[0].bars[0]?.date || null, windowEnd: history.stocks[0].bars.at(-1)?.date || null },
     leafEvaluations,
     evaluatedLeafCount: leafEvaluations.filter(x => x.evaluated > 0).length,

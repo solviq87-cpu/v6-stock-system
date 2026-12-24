@@ -1,0 +1,96 @@
+{
+  "id": "FN094",
+  "route": "/api/research/adaptive-latest",
+  "pages": [
+    {
+      "width": 1440,
+      "role": "view",
+      "requests": [],
+      "starts": []
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "starts": [],
+      "unknownIndices": 4,
+      "marketKnown": false,
+      "eligible": false,
+      "stale": false,
+      "labelSamples": 0,
+      "rejected": [
+        "MISSING_OR_CONFLICTING_SECTOR_EVIDENCE",
+        "MISSING_INDEX_WEIGHT_EVIDENCE",
+        "HISTORY_NOT_KNOWN_AT_DECISION",
+        "MISSING_FOUR_INDEX_CONTEXT",
+        "INSUFFICIENT_MARKET_FORECAST_SAMPLES",
+        "MISSING_TRADABILITY_EVIDENCE"
+      ],
+      "lostReplyCleared": true,
+      "invalidManifest": 422,
+      "recovered": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "requests": [],
+      "starts": []
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "starts": [],
+      "unknownIndices": 4,
+      "marketKnown": false,
+      "eligible": false,
+      "stale": false,
+      "labelSamples": 0,
+      "rejected": [
+        "MISSING_OR_CONFLICTING_SECTOR_EVIDENCE",
+        "MISSING_INDEX_WEIGHT_EVIDENCE",
+        "HISTORY_NOT_KNOWN_AT_DECISION",
+        "MISSING_FOUR_INDEX_CONTEXT",
+        "INSUFFICIENT_MARKET_FORECAST_SAMPLES",
+        "MISSING_TRADABILITY_EVIDENCE"
+      ],
+      "lostReplyCleared": true,
+      "invalidManifest": 422,
+      "recovered": true
+    }
+  ],
+  "archive": {
+    "revision": 1,
+    "fingerprint": "e3f68340ea04e623e53011c50b394dcb88b06397daaf7ad3fedbdb0042b96bf0",
+    "source": "3e5e3cd14c564fbefb9c0defe7484a87ad5903121a61803a006c1173dc2b793c"
+  },
+  "archiveUnchanged": true,
+  "symbol": "600519",
+  "provider": "tencent",
+  "originalSha256": "8a7bf4bc44aae4ef3815b21e874023acaeec705925e478318e157a88146860c9",
+  "bars": 120,
+  "asOf": "2026-12-18",
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "unexpectedQuery": 400,
+  "notifications": 0,
+  "scope": "Original monitor single-security archive from real unadjusted history. No live verification, ranking or strategy execution approval."
+}

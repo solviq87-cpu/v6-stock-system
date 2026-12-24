@@ -37,11 +37,11 @@ function harness(route,change='none',resultOverride){
  const req={method:verb,headers:{},__tok:'isolated-editor-token'},res={setHeader:(k,v)=>out.headers[k]=v,
   writeHead:(status,headers)=>{out.status=status;Object.assign(out.headers,headers);},end:data=>{out.raw=String(data);out.body=JSON.parse(out.raw);}};
  const query=id==='stock-memory'?'?symbol=600000':id==='stock-observations'?'?symbol=600000&provider=tencent':'';
- const context=vm.createContext({req,res,p:'/api/research/'+id,u:new URL('http://localhost/api/research/'+id+query),body:verb==='POST'?'{}':'',
+ const context=vm.createContext({req,res,p:'/api/research/'+id,u:new URL('http://localhost/api/research/'+id+query),body:id==='sector-capture-relations'?JSON.stringify({sectorIds:['industry|BK0475']}):verb==='POST'?'{}':'',
   Buffer,process:{env:{}},_gzipOn:false,_curReq:req,isLocalReq:()=>false,clientIp:()=> '192.0.2.17',
   path:require('node:path'),__dirname:'/isolated-research-unit',stockObservationOptions:()=>({}),getStockObservationMonitor:()=>null,_stockObservationMonitorError:null,
   roleOf:()=>state.allowed?'edit':null,sessionHeaderToken:()=> 'isolated-editor-token',
-  require:path=>path===(id==='public-context'?'./scripts/capture-public-market-context':'./src/server/'+module)?{MAX_REQUEST:710000,[method]:()=>{state.calls++;if(id==='adaptive-latest'){alter();return captured;}return pending;}}:realRequire(path)});
+  require:path=>path===(id==='public-context'?'./scripts/capture-public-market-context':'./src/server/'+module)?{MAX_REQUEST:710000,[method]:(input,options,permit)=>{state.calls++;state.input=input;state.permit=permit;if(id==='adaptive-latest'){alter();return captured;}return pending;}}:realRequire(path)});
  const editor=source.match(/^function isEditorReq\([^\n]+$/m)[0];
  vm.runInContext(editor+'\n'+named('json')+'\n'+named('requireEditor'),context);
  return {state,out,context,privateResult,run:()=>vm.runInContext('(async()=>{'+routeBlock(id)+'})()',context),
@@ -75,3 +75,39 @@ for(const route of routes){
   assert.ok(!h.out.raw.includes('private-unit-result-'));
  });
 }
+
+test('public-sectors legacy directory and selected capture remain separate and recheck authority at commit',async()=>{
+ const route=['public-sectors','stock-observation-job','runStockObservationJob','POST'];
+ const boards=[{category:'industry',code:'BK0475'}];
+ for(const body of [{},{directoryOnly:true},{boards}]){
+  const h=harness(route);
+  let replica=false;
+  h.context.isReplica=()=>replica;
+  h.context.body=JSON.stringify(body);
+  const running=h.run();
+  assert.equal(h.state.calls,1);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.state.input)),body.boards?{boards}:{directoryOnly:true});
+  assert.equal(h.state.permit.authorize(),true);
+  replica=true;
+  assert.equal(h.state.permit.authorize(),false);
+  replica=false;
+  h.context.res.destroyed=true;
+  assert.equal(h.state.permit.authorize(),false);
+  h.finish();await running;
+ }
+ const h=harness(route);
+ h.context.isReplica=()=>true;
+ await h.run();
+ assert.equal(h.out.status,403);
+ assert.equal(h.state.calls,0);
+});
+
+test('sector-capture-relations refuses implicit all-sector selection and never starts a worker for malformed scopes',async()=>{
+ for(const body of [{},{directoryOnly:false},{directoryOnly:true,sectorIds:['industry|BS_A']},{sectorIds:[]},{sectorIds:['concept|A1','concept|A1']},{sectorIds:['industry|X1'],asOf:123}]){
+  const h=harness(['sector-capture-relations','stock-observation-job','runStockObservationJob','POST']);
+  h.context.body=JSON.stringify(body);
+  h.finish();await h.run();
+  assert.ok([400,422].includes(h.out.status));
+  assert.equal(h.state.calls,0);
+ }
+});

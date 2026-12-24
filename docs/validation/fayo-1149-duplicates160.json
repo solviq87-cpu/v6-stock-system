@@ -1,0 +1,99 @@
+{
+  "receipt": [
+    {
+      "code": "000001",
+      "quoteAt": 1797581700000,
+      "received": [
+        1797721618294,
+        1797722161069
+      ],
+      "price": 11.7
+    },
+    {
+      "code": "600519",
+      "quoteAt": 1797581693000,
+      "received": [
+        1797721618294,
+        1797722170579
+      ],
+      "price": 1516.44
+    },
+    {
+      "code": "600000",
+      "quoteAt": 1797581689000,
+      "received": [
+        1797721618294,
+        1797722168814
+      ],
+      "price": 10.41
+    }
+  ],
+  "marks": [],
+  "rejected": [
+    [
+      "000001",
+      [
+        {
+          "origin": "stocks",
+          "reason": "invalid-or-observation-only-source"
+        },
+        {
+          "origin": "stocks",
+          "reason": "invalid-or-observation-only-source"
+        }
+      ]
+    ],
+    [
+      "600519",
+      [
+        {
+          "origin": "stocks",
+          "reason": "invalid-or-observation-only-source"
+        },
+        {
+          "origin": "stocks",
+          "reason": "invalid-or-observation-only-source"
+        },
+        {
+          "origin": "stocks",
+          "reason": "invalid-or-observation-only-source"
+        }
+      ]
+    ],
+    [
+      "600000",
+      [
+        {
+          "origin": "stocks",
+          "reason": "invalid-or-observation-only-source"
+        },
+        {
+          "origin": "stocks",
+          "reason": "invalid-or-observation-only-source"
+        }
+      ]
+    ]
+  ],
+  "live": false,
+  "source": "tencent delayed 2026-12-18",
+  "control": "600519 first volume +1 lot followed by sparse repeat",
+  "checks": [
+    {
+      "role": "edit",
+      "controlledCode": "600519",
+      "display": "核对冲突原值\n\ntencent · 接收 2026/12/20 07:06:58 · 成交量（股） 3347100\n\ntencent · 接收 2026/12/20 07:16:10 · 成交量（股） 3347000",
+      "stamp": 1797581693000,
+      "switched": "000001",
+      "duplicatePrice": 11.7
+    },
+    {
+      "role": "view",
+      "controlledCode": "600519",
+      "display": "核对冲突原值\n\ntencent · 接收 2026/12/20 07:06:58 · 成交量（股） 3347100\n\ntencent · 接收 2026/12/20 07:16:10 · 成交量（股） 3347000",
+      "stamp": 1797581693000,
+      "switched": "000001",
+      "duplicatePrice": 11.7
+    }
+  ],
+  "pushCalls": 0
+}

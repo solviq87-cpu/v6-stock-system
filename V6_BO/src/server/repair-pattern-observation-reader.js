@@ -104,8 +104,8 @@ function sourceRows(raw, provider, code) {
   return byDate;
 }
 
-function readProvider(root, code, provider, asOf, openDates) {
-  const observed = readObservedStock(root, code, {provider, priceBasis: 'unadjusted', asOf});
+function readProvider(root, code, provider, asOf, openDates, saved) {
+  const observed = saved || readObservedStock(root, code, {provider, priceBasis: 'unadjusted', asOf});
   if (!observed.stock || !observed.observations.length) return null;
   const reference = observed.observations.at(-1);
   const file = path.join(root, code, digest([provider, 'unadjusted']), String(reference.revision).padStart(6, '0') + '.json');
@@ -127,12 +127,14 @@ function readProvider(root, code, provider, asOf, openDates) {
       evidence.hashBasis !== 'raw-response-bytes' || evidence.sourceTimestamp !== null ||
       !hashOk(evidence.rawHash) || evidence.rawHash !== rawEvidence?.sha256 ||
       !Number.isSafeInteger(rawEvidence?.byteLength) || rawEvidence.byteLength !== evidence.rawByteLength ||
-      units?.price !== 'CNY' || units.volume !== 'shares' || units.sourceVolume !== 'lots-of-100-shares' ||
-      units.volumeMultiplier !== 100 || units.amount !== (provider === 'eastmoney' ? 'CNY' : null)) throw Error('原观察证据或单位缺失');
-  verifyRequest(evidence, provider, code);
+      units?.price !== 'CNY' || units.volume !== 'shares' || units.sourceVolume !== (provider === 'sina' ? 'shares' : 'lots-of-100-shares') ||
+      units.volumeMultiplier !== (provider === 'sina' ? 1 : 100) || units.amount !== (provider === 'eastmoney' ? 'CNY' : null)) throw Error('原观察证据或单位缺失');
+  if (provider !== 'sina') verifyRequest(evidence, provider, code);
   const raw = readPrivateFile(path.join(root, 'source-responses', rawEvidence.sha256 + '.json'), 2 * 1024 * 1024);
   if (raw.length !== rawEvidence.byteLength || crypto.createHash('sha256').update(raw).digest('hex') !== rawEvidence.sha256) throw Error('原响应档案哈希不一致');
-  const response = sourceRows(raw, provider, code), projected = new Map(stock.bars.map(row => [row.date, row]));
+  const response = provider === 'sina' ? require('../research/public-history-fallback').archivedSinaRows(code, evidence, raw) :
+    sourceRows(raw, provider, code);
+  const projected = new Map(stock.bars.map(row => [row.date, row]));
   const classes = new Map(observed.sampleClassification.rows.map(row => [row.date, row.status]));
   const selected = original.bars.slice(-MAX_BARS);
   if (selected.length < MIN_BARS) return null;
@@ -158,7 +160,7 @@ function readProvider(root, code, provider, asOf, openDates) {
     researchOnly: true, verifiedLive: false, canTrade: false, canNotify: false};
 }
 
-function createRepairObservationReader({root, clock = Date.now} = {}) {
+function createRepairObservationReader({root, clock = Date.now, closeReview = false} = {}) {
   if (typeof clock !== 'function') throw Error('观察读取时钟无效');
   const cache = new Map(); let highWater = 0;
   function read(code, {asOf = clock(), minimumDate} = {}) {
@@ -177,7 +179,7 @@ function createRepairObservationReader({root, clock = Date.now} = {}) {
       const calendar = readResearchCalendar({asOf, symbol: code});
       if (calendar.status !== 'available') return null;
       const openDates = new Set(calendar.tradeDates), candidates = [];
-      for (const provider of ['eastmoney', 'tencent']) {
+      for (const provider of (closeReview === true ? ['eastmoney', 'tencent', 'sina'] : ['eastmoney', 'tencent'])) {
         try {
           const value = readProvider(originalRoot, code, provider, asOf, openDates);
           if (value && (!minimumDate || value.rows.at(-1).date >= minimumDate)) candidates.push(value);
@@ -214,4 +216,15 @@ function inspectRetainedDailyResponse({raw, provider, code, evidence, units} = {
   return [...sourceRows(raw, provider, code).values()].map(({signature, ...row}) => row);
 }
 
-module.exports = {createRepairObservationReader, inspectRetainedDailyResponse, MIN_BARS, MAX_BARS, CACHE_TTL_MS, MAX_CACHE_ENTRIES};
+// C26 may read the exact Sina revision consumed by C29. Do not select
+// another provider, silently stretch a short archive or expose the raw bytes.
+function verifiedSinaBars(root,code,asOf,stored) {
+  const calendar=readResearchCalendar({asOf,symbol:code});
+  if(calendar.status!=='available')throw Error('缺少交易日历');
+  const value=readProvider(privateRoot(root),code,'sina',asOf,new Set(calendar.tradeDates),stored);
+  if(!value||value.observationHash!==stored.observations.at(-1).observationHash)
+    throw Error('原日线观察版本不一致');
+  return value.rows;
+}
+
+module.exports = {verifiedSinaBars,createRepairObservationReader, inspectRetainedDailyResponse, MIN_BARS, MAX_BARS, CACHE_TTL_MS, MAX_CACHE_ENTRIES};

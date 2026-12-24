@@ -53,3 +53,19 @@ test('explicitly dated foreign linkage cannot be presented as a matching day rec
  const rows=dailyReviewEvidence(state).rows[0].linkedRecords;
  assert.equal(rows.length,2);assert.equal(rows[0].code,null);assert.equal(rows[1].code,'600001');
 });
+
+test('a fallback reason carries its own clock and never borrows a conflicting or ambiguous archive role',async()=>{
+ const {dailyReviewEvidence}=await evidence(),state=fixture();
+ Object.assign(state.ztPool[0],{reasonDateStatus:'unknown',reasonReceivedAt:99,reasonSourceStatus:'retained'});
+ const item=state.review.items[0];
+ Object.assign(item,{reasonReceivedAt:100,reasonSourceTimestamp:90,reasonSourceStatus:'available'});
+ const read=()=>dailyReviewEvidence(state).rows[0];
+ assert.equal(read().reasonReceivedAt,100);
+ assert.equal(read().reasonSourceTimestamp,90);
+ assert.equal(read().reasonSourceStatus,'available');
+ item.sourceTradeDate='2026-11-12';
+ assert.equal(read().role,null);assert.equal(read().reason,null);
+ delete item.sourceTradeDate;
+ state.review.items.push({...item,reasonRaw:'另一记录'});
+ assert.equal(read().role,null);assert.equal(read().reason,null);
+});

@@ -1,10 +1,11 @@
+import {verifyAccessReceipt,verifyLoginReceipt} from './access-receipts.mjs';
 import {returnToTianshu} from './tianshu-session.mjs';
 import {createRadarNotifier} from './opportunity-radar.js';
 import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel,researchNavigationIntent,createResearchNavigation} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode,createThemePreference} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,createRevisionHintGate} from './client.js';
+import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,initialSnapshot,createRevisionHintGate} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
@@ -45,7 +46,7 @@ const WORKSPACE_ROUTES={
  行情:[['市场概览','pulse','market-overview'],['全球行情','pulse','global'],['个股研究','pulse','stock'],['专业图表','pulse','chart'],['ETF 及大资金','pulse','etf'],['政策事件','pulse','events'],['行情数据与来源','lab','sources']],
  选股:[systemPicksRoute,['全部候选','opportunities','all'],...otherPoolRoutes],
  策略:[['策略与因子','lab','strategies'],['研究决策','lab','desk'],['研究档案','lab','records'],['模型资料','lab','models'],['市场记忆','lab','memory'],['明日计划','pulse','plans'],['短线研究总览','lab','shortline-overview','edit'],['短线自动校验','lab','shortline-new','edit'],['校验记录','lab','shortline-checks','edit'],['95项战法因子','lab','shortline-library','edit'],['参数验证与审批','lab','shortline-versions','edit'],['参数与黑名单','lab','shortline-settings','edit'],['因子代号词典','lab','shortline-dictionary','edit'],['题材梯队','lab','shortline-structure','edit'],['公告压力与筹码','lab','shortline-pressure','edit']],
- 回测:[['回测验证','lab','backtest'],['研究进化工作台','lab','evolution','edit'],['K线样本回测','lab','shortline-backtest','edit'],['数据导入','lab','shortline-import','edit']],
+ 回测:[['回测验证','lab','backtest'],['自适应与完整实验','lab','experiments','edit'],['研究进化工作台','lab','evolution','edit'],['K线样本回测','lab','shortline-backtest','edit'],['数据导入','lab','shortline-import','edit']],
  复盘:[['盘后总览','pulse','review'],['完整来源池','pulse','review-details'],['竞价复盘','pulse','auction-review'],['今日交易复盘','assets','daily-review','edit'],['历史学习','lab','learning'],['人工执行记录','assets','closure','edit'],['交易样本学习','lab','shortline-trades','edit'],['结构化复盘','lab','shortline-review','edit'],['纪律与错题','lab','shortline-mistakes','edit'],['日志与打包','lab','shortline-journal','edit'],['开始使用','lab','shortline-setup','edit']],
  资讯:[['新闻与公告','inbox','all'],['投资助理','inbox','assistant','edit'],['利空线索','inbox','alerts'],['策略信号','inbox','signals'],['新闻证据','lab','evidence'],['投递追踪','inbox','push','edit'],['写通知','inbox','compose','edit']],
  资金流:[['板块强度与资金','pulse','sectors']],
@@ -84,7 +85,7 @@ const ALIASES={
 };
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
 let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
-const poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set(),stockListeners=new Set();
+const poolReadGuard=createLatestReadGuard(),connectionListeners=new Set(),listeners=new Set(),configListeners=new Set(),stockListeners=new Set();
 const commandReturnTargets=new WeakMap();
 let stockSelectionRevision=0;
 let lastReadMonotonic=-Infinity;
@@ -98,16 +99,18 @@ let decisionPayload=null,decisionPending=null,decisionReadAt=0;
 const fastMoveListeners=new Set();
 let fastFrame=null,fastRequest=null,fastReadMonotonic=-Infinity;
 const transportMonitor=createTransportMonitor();
-const client=createClient({monitor:transportMonitor,onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
+const streamReady=new EventTarget();
+const client=createClient({monitor:transportMonitor,onReplacement:()=>{logout('登录身份已切换，正在核对授权。',true);void restoreSession();},onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
 let channelReader=null,configReads=null;
 const revisionHints=createRevisionHintGate();
+const verifyAccess=(path,options,data)=>verifyAccessReceipt(path,(options.method||'GET').toUpperCase(),options.body,data);
 const api=(path,options={})=>{
  if(path==='/api/settings/feishu'&&options.method==='POST'&&['save','disable','confirm'].includes(options.body?.action)){
   const end=channelReader?.beginChange();
   return client.api(path,options).finally(()=>end?.());
  }
  const reads=configReads;
- if(path!=='/api/config'||!reads)return client.api(path,options);
+ if(path!=='/api/config'||!reads)return client.api(path,options).then(data=>verifyAccess(path,options,data));
  const method=(options.method||'GET').toUpperCase();
  if(method==='GET'&&Object.keys(options).every(key=>key==='method'||key==='signal'))return reads.request(options.signal);
  // A write is never joined or retried. Reads started before/during it cannot
@@ -228,37 +231,67 @@ async function loadDecisionCenter(){
  decisionPending=pending;
  try{return await pending;}finally{if(decisionPending===pending)decisionPending=null;poolReadGuard.finish('@decision',ticket);}
 }
-async function readPool(key,loader,{append=false,signal}={}) {
- const controller=sessionController;
+async function readPool(key,loader,{append=false,recalculate=false,signal}={}) {
+ const controller=sessionController,scope=poolScope(state);
+ const assertScope=()=>{
+  const clock=state?.marketClock,until=clock?.nextOpenAt;
+  if(recalculate&&!online)throw new DOMException('连接中断，等待最新状态后再重算','AbortError');
+  if(recalculate&&(role!=='edit'||state?.trading!==true||state.closeSession||clock?.trading===false))
+   throw new DOMException('当前时段或权限不允许重算','AbortError');
+  if(poolScope(state)!==scope||clock?.trading===false&&until!=null&&(!Number.isSafeInteger(until)||Date.now()>=until))
+   throw new DOMException('交易时段或收盘批次已变化','AbortError');
+ };
  const assertActive=()=>{
   if(!role||controller!==sessionController||controller?.signal.aborted||signal?.aborted)throw new DOMException('读取已取消','AbortError');
  };
- assertActive();
+ assertActive();assertScope();
  const token=append?null:poolReadGuard.begin(key);
  try{
   const [kind,board]=key.split(':');
-  const archived=board==='all'&&!append&&state?.closeSession?.cards?.[kind];
+  const archived=!recalculate&&board==='all'&&!append&&state?.closeSession?.cards?.[kind];
   const result=archived||await loader();
-  assertActive();
+  assertActive();assertScope();
   // A superseded response is obsolete for the caller as well as shared views.
   if(!append&&!poolReadGuard.current(key,token))throw new DOMException('读取已被较新结果取代','AbortError');
   return result;
  }finally{if(!append)poolReadGuard.finish(key,token);}
 }
+function poolScope(s){
+ return JSON.stringify([s?.marketClock?.day,s?.marketClock?.trading,s?.marketClock?.nextOpenAt,
+  s?.closeSession?.day,s?.closeScan?.snapshotId,s?.pushLogRevision?.boot]);
+}
 function context(signal,researchLink=null) {
  const channels=channelReader,viewRoute={...route},memoryKey=activeViewKey;
  return {
+  sessionSignal:sessionController?.signal,
   channelReader:channels,get channelRuntimeState(){return role==='edit'&&online?state:null;},
   get state(){return ['pulse','opportunities'].includes(route.view)?projectClosingWorkspace(state):state;},get auth(){return authInfo;},get role(){return role;},get canEdit(){return role==='edit';},get stock(){return researchLink?.code||selectedStock;},
   researchLink,
   get lastRead(){return lastRead;},get fastFrame(){return fastFrame;},
+  waitForDeviceStream(){
+   if(signal.aborted||transportMonitor.snapshot().stream?.state==='connected')return Promise.resolve();
+   return new Promise(resolve=>{
+    const done=()=>{
+     clearTimeout(timer);
+     signal.removeEventListener('abort',done);
+     streamReady.removeEventListener('connected',done);
+     resolve();
+    };
+    const timer=setTimeout(done,1200);
+    signal.addEventListener('abort',done,{once:true});
+    streamReady.addEventListener('connected',done,{once:true});
+   });
+  },
   get transportDiagnostics(){
    if(role!=='edit')return null;
-   const label=v=>typeof v==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(v)?v:null;
+   const label=v=>typeof v==='string'&&/^[A-Za-z0-9._-]{1,100}$/.test(v)&&
+    !/^(?:unknown|undefined|null|none|n\.?a\.?|[-_.]+)$/i.test(v)?v:null;
    const frontend=label(document.querySelector('meta[name="application-version"]')?.content),backend=label(authInfo?.appVer);
    return {...transportMonitor.snapshot(),networkHint:navigator.onLine!==false,lastStateRead:lastRead||null,
-    version:{frontend,backend,revision:label(document.querySelector('meta[name="frontend-revision"]')?.content),status:!frontend||!backend?'unknown':frontend===backend?'label-match':'mismatch'}};
+    version:{frontend,backend,installedSource:/^(?!0{40}$)[a-f0-9]{40}$/.test(authInfo?.installedSource||'')?authInfo.installedSource:null,revision:label(document.querySelector('meta[name="frontend-revision"]')?.content),status:!frontend||!backend?'unknown':frontend===backend?'label-match':'mismatch'}};
   },
+  get connected(){return online;},
+  onConnection(fn){return subscribeReadListener(connectionListeners,fn,signal);},
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,
   get viewMemory(){const key=signal?memoryKey:activeViewKey;if(!viewMemories.has(key))viewMemories.set(key,{});return viewMemories.get(key);},
@@ -274,6 +307,7 @@ function context(signal,researchLink=null) {
  };
 }
 function snapshotStatus() {
+ publishReadListeners(connectionListeners,[online],{active:()=>!!role,report:reportReadFailure('connection')});
  if(!connection||!snapshot)return;
  connection.textContent=!online?'连接中断 · 保留上次内容':lastRead?'最近读取 '+new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(lastRead):'正在读取云端';
  connection.dataset.offline=String(!online);
@@ -341,19 +375,57 @@ async function toggleFavorite(){
   if(!signal.aborted){notify(error.message,'error');favoritesRevision=null;}
  }finally{control.disabled=false;}
 }
+// #1146 frozen navigation. Resolve destinations from the authenticated app,
+// never from the prototype's sample account or simulated data.
+const CENTERS=[
+ ['市场分析',[['market','◈','市场分析中心']]],
+ ['智能选股',[['picks','◎','智能选股中心'],['radar','◉','Radar 实时雷达中心']]],
+ ['智能决策',[['home','⌂','全局指挥中心'],['stock','◍','个股深度分析中心']]],
+ ['成绩与复盘',[['evolution','↺','复盘与绩效中心']]],
+ ['数字孪生',[['ops','⬡','数字孪生与系统健康中心']]],
+ ['量化研究',[['strategy','◆','六大策略中心']]],
+ ['风险管理',[['portfolio','⬢','持仓与风险管理中心']]],
+ ['系统运行',[['notice','✉','消息与飞书通知中心'],['settings','⚙','系统设置与管理中心']]]
+];
+function centerRoutes(){
+ const rows=new Map(visibleProductRows(role).map(row=>[row[0],row]));
+ for(const [id,route] of [['radar','intraday'],['settings','preferences']]){
+  const dest=Object.values(WORKSPACE_ROUTES).flat().find(([, ,sub,access])=>sub===route&&(!access||access===role));
+  if(dest)rows.set(id,[id,...dest]);
+ }
+ return rows;
+}
 function productNav(){
- const nav=h('nav',{class:'fy-product-nav','aria-label':'投资决策工作区'});
+ const nav=h('nav',{class:'fy-product-nav','aria-label':'全系统导航'});
+ const rows=centerRoutes(),primary=new Set();
+ for(const [group,items] of CENTERS){
+  const links=[];
+  for(const [id,glyph,name] of items){
+   if(!rows.has(id))continue;
+   const [,,view,sub]=rows.get(id);
+   primary.add(id);
+   links.push(h('a',{href:'#/'+view+'/'+sub,'data-product':id},
+    h('span',{'aria-hidden':'true'},glyph),h('span',{},name)));
+  }
+  if(links.length)nav.append(h('details',{open:true},h('summary',{},group),links));
+ }
+ const extra=h('details',{},h('summary',{},'其他工作区'));
  for(const [group,items] of PRODUCT_GROUPS){
-  const permitted=items.filter(item=>!item[5]||item[5]===role);
+  const permitted=items.filter(([id])=>rows.has(id)&&!primary.has(id));
   if(!permitted.length)continue;
-  nav.append(h('div',{class:'fy-product-group'},group),...permitted.map(([id,name,view,sub,glyph])=>
+  extra.append(h('div',{class:'fy-product-group'},group),...permitted.map(([id,name,view,sub,glyph])=>
    h('a',{href:'#/'+view+'/'+sub,'data-product':id},icon(glyph),h('span',{},name))));
+ }
+ nav.append(extra);
+ // The single-file review artifact has no sibling HTML files.
+ if(!document.querySelector('meta[name="fayo-artifact-scope"]')){
+  nav.append(h('a',{href:'/nova/muse-live.html'},'卡片与证据目录'));
  }
  return nav;
 }
 function createFrame() {
  quoteTrail.clear();
- const brand=h('a',{class:'fy-brand',href:'#/pulse/overview','aria-label':'绯曜 FAYO 首页'},h('img',{src:brandMark,width:'40',height:'40',alt:''}),h('span',{},h('strong',{},'绯曜 FAYO'),h('small',{},'投资研究空间')));
+ const brand=h('a',{class:'fy-brand',href:'#/pulse/overview','aria-label':'绯曜 FAYO 首页'},h('img',{src:brandMark,width:'40',height:'40',alt:''}),h('span',{},h('strong',{},'绯曜 FAYO'),h('small',{},'天枢智策')));
  const nav=h('nav',{class:'fy-nav','aria-label':'主要工作空间'}),dock=h('nav',{class:'fy-dock','aria-label':'手机主要工作空间'});
  for(const[view,label,key]of MAIN){
   nav.append(h('button',{type:'button','data-fy-route':view,onClick:()=>navigate(view)},icon(key),h('span',{},label)));
@@ -372,7 +444,14 @@ function createFrame() {
  const notifier=createRadarNotifier(notify);subscribeReadListener(listeners,()=>{const radar=state?.opportunityRadar,n=radar?.system?.unreadCount;badge.hidden=!(n>0);badge.textContent=n>99?'99+':String(n??'');notifier.update(radar);},sessionController?.signal);sessionController?.signal.addEventListener('abort',()=>notifier.stop(),{once:true});inbox.setAttribute('aria-label','资讯与通知');
  const identity=button(icon('user'),openIdentity,'quiet');identity.setAttribute('aria-label','账户与授权');identity.setAttribute('title',role==='edit'?'管理者':'观察者');
  const actions=h('div',{class:'fy-actions'},search,refreshButton,inbox,identity);
- const header=h('header',{class:'fy-header'},brand,referenceTop,nav,actions);
+ const centerSheet=h('dialog',{class:'fy-center-sheet','aria-label':'全部中心'},
+  h('button',{type:'button',onClick:()=>centerSheet.close()},'关闭'),productNav());
+ centerSheet.addEventListener('click',event=>{if(event.target.closest('a'))centerSheet.close();});
+ const toggle=h('button',{type:'button',class:'fy-center-toggle','aria-label':'收起或展开导航',onClick:()=>{
+  if(getComputedStyle(dock).display!=='none')centerSheet.showModal();
+  else frame.classList.toggle('fy-centers-hidden');
+ }},'☰');
+ const header=h('header',{class:'fy-header'},toggle,brand,referenceTop,nav,actions);
  const sidebar=h('aside',{class:'fy-product-sidebar'},h('a',{class:'fy-product-brand',href:'#/pulse/overview','aria-label':'绯曜首页'},h('i',{'aria-hidden':'true'}),h('b',{},'FAYO'),h('span',{},'绯曜')),productNav(),h('div',{class:'fy-product-version'},'终端版本',h('code',{},authInfo?.appVer||'待核验')));
  productBar=h('div',{class:'fy-product-title'});
  favoriteButton=role==='edit'?button('收藏工作区',toggleFavorite,'quiet'):null;
@@ -392,10 +471,17 @@ function createFrame() {
  const themeSelect=h('select',{class:'fy-theme-select','aria-label':'外观主题',title:'仅保存本机外观，不修改账户配置',onChange:e=>theme.setMode(e.currentTarget.value)},
   ...[['system','跟随系统'],['light','浅色'],['dark','深色']].map(([value,label])=>h('option',{value},label)));
  themeSelect.value=theme.mode;
+ window.addEventListener('storage',event=>{
+  if(event.storageArea===window.localStorage&&event.key==='fayo-ui-theme-v2')themeSelect.value=theme.reload();
+ },{signal:sessionController.signal});
  const workspaceTitle=h('div',{class:'fy-workspace-heading'},productBar,h('div',{class:'fy-workspace-actions'},readingControls,themeSelect,favoriteButton));
  // The compact dock uses the same role-filtered destinations as the desktop.
- const quick=visibleProductRows(role).filter(([id])=>['home','market','picks',role==='edit'?'portfolio':'notice'].includes(id));
- dock.replaceChildren(...quick.map(([id,label,view,sub,glyph])=>h('button',{type:'button','data-product':id,onClick:()=>navigate(view,sub)},icon(glyph),h('span',{},({home:'首页',market:'行情',picks:'选股',portfolio:'资产',notice:'资讯'})[id]))),h('button',{type:'button',onClick:openSearch},icon('settings'),h('span',{},'全部')));
+ const destinations=centerRoutes();
+ dock.replaceChildren(...[['home','⌂','指挥'],['market','◈','市场'],['picks','◎','选股'],['radar','◉','雷达']]
+  .filter(([id])=>destinations.has(id)).map(([id,glyph,label])=>{
+   const [,,view,sub]=destinations.get(id);
+   return h('button',{type:'button','data-product':id,onClick:()=>navigate(view,sub)},h('b',{'aria-hidden':'true'},glyph),h('span',{},label));
+  }),h('button',{type:'button',onClick:()=>centerSheet.showModal()},h('b',{'aria-hidden':'true'},'☰'),h('span',{},'更多')));
  const businessNav=h('nav',{class:'fy-business-nav','aria-label':'V6 原业务功能导航'},BUSINESS_NAV.map(([label,view,sub])=>
   h('button',{type:'button','data-business-view':view,'data-business-sub':sub,onClick:()=>navigate(view,sub)},
    icon(({pulse:'pulse',opportunities:'spark',lab:'lab',inbox:'bell',assets:'assets',settings:'settings'})[view]),h('span',{},label))));
@@ -407,8 +493,10 @@ function createFrame() {
  const meta=h('div',{class:deploymentGuide?'fy-connection-bar fy-has-deployment-guide':'fy-connection-bar'},
   h('span',{class:'fy-connection-caption'},'你的投资研究空间'),deploymentGuide,connection);
   frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,workspaceTitle,workspaceNav,main,dock);
+ frame.append(centerSheet);
  frame.dataset.design='research';
  root.replaceChildren(frame);
+ if(location.hash==='#/pulse/market-overview?focus=appearance')themeSelect.focus();
  frame.dataset.readingMode='plain';reading=createReadingMode(root,{signal:sessionController.signal});
  if(role==='edit')void readFavoriteWorkspaces(sessionController.signal).catch(()=>{});
  let previousWidth=window.innerWidth;
@@ -440,7 +528,8 @@ async function renderRoute() {
  main.dataset.fyCurrentRoute=route.view+'/'+(sub||'overview');
  paintFavorite();
  for(const link of frame.querySelectorAll('[data-product]')){
-  if(link.dataset.product===productId)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  const selected=route.view==='opportunities'&&sub==='intraday'?'radar':route.view==='settings'&&sub!=='diagnostics'?'settings':productId;
+  if(link.dataset.product===selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }
  frame.querySelectorAll('.fy-nav [data-fy-route]').forEach(node=>{const active=node.dataset.fyRoute===route.view&&(!node.dataset.fySub||node.dataset.fySub===route.sub);node.dataset.current=String(active);if(active)node.setAttribute('aria-current','page');else node.removeAttribute('aria-current');});
  frame.querySelectorAll('[data-business-view]').forEach(node=>{
@@ -496,6 +585,10 @@ async function renderRoute() {
    const view=route.view==='lab'?await module.renderResearch(route,ctx):await module.renderOperations(route,ctx);
    if(controller.signal.aborted)return;
    main.replaceChildren(view);
+   if(route.view==='settings'&&sub==='diagnostics'&&ctx.canEdit){
+    const {cardAuditPanel}=await import('./card-audit.mjs');
+    if(!controller.signal.aborted)view.prepend(cardAuditPanel(ctx));
+   }
    if(route.view==='lab'){const extra=await import('./research-extensions.js');if(!controller.signal.aborted)extra.appendResearchExtensions(view,route,ctx);}
   }
  }catch(error){if(controller.signal.aborted)return;main.replaceChildren(empty('该工作空间暂时未能打开',error.message),button('重新打开',renderRoute));notify(error.message,'error');}
@@ -541,7 +634,7 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
   next=retainMarket(state,incoming);
  }catch(error){
   if(!active())return false;
-  online=false;
+  online=false;poolReadGuard.reset();
   runReadConsumer(()=>{
    channelReader?.runtimeChanged();
    if(!channelsRefreshed&&channelReader?.hasSubscribers())return channelReader.refresh(manual);
@@ -568,7 +661,13 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
   Array.isArray(oldReceipts)&&(!Array.isArray(newReceipts)||oldReceipts.some(row=>!row||typeof row.id!=='string'||['history-financial','feedback','model-evidence'].includes(row.id)&&!newReceipts.some(nextRow=>nextRow?.id===row.id)))||
   Array.isArray(newReceipts)&&newReceipts.some(row=>!row||typeof row.id!=='string'));
  if(researchReceiptChanged){invalidateDecision();invalidate=true;if(domains)domains=[...new Set([...domains,'research','evidence','model','risk'])];}
- if(oldState&&oldState.marketClock?.day!==next.marketClock?.day)invalidateDecision();
+ if(oldState&&poolScope(oldState)!==poolScope(next)){
+  poolReadGuard.reset();
+  invalidateDecision();
+  for(const key of Object.keys(decisionPools))delete decisionPools[key];
+  invalidate=true;
+  domains=undefined;
+ }
  state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
  if(returnToTianshu({url:location.href,snapshot:incoming}))return true;
  // A missed event can be repaired by the next ordinary authority snapshot.
@@ -608,7 +707,14 @@ async function refreshAutomatically() {
   if(!active())return;
   const frame=await api('/api/fast-stock-moves',{signal:request.controller.signal,timeoutMs:4000});
   if(!active())return;
-  if(frame.schemaVersion!==1||!Number.isFinite(frame.servedAt)){cancelFastRead();return refresh(false);}
+  // A newer HTTP response may still contain an older completed sampler round.
+  const checked=frame?.fastStockMoves?.checkedAt;
+  const previous=Math.max(state?.fastStockMoves?.checkedAt??0,fastFrame?.fastStockMoves?.checkedAt??0);
+  if(frame?.schemaVersion!==1||!Number.isSafeInteger(frame.servedAt)||frame.servedAt<=0||
+     frame.servedAt<Math.max(state?.now??0,fastFrame?.servedAt??0)||
+     (checked!=null&&(!Number.isSafeInteger(checked)||checked<=0||checked>frame.servedAt||checked<previous))){
+   cancelFastRead();return refresh(false);
+  }
   fastReadMonotonic=performance.now();
   fastFrame={...frame,readAt:Date.now(),readMs:fastReadMonotonic-started};
   publishReadListeners(fastMoveListeners,[],{active,report:reportReadFailure('fast moves')});
@@ -619,14 +725,16 @@ async function refreshAutomatically() {
   if(fastRequest===request)fastRequest=null;
  }
 }
-function logout(message='') {
+function logout(message='',preserveSession=false) {
  cancelRestore();gateActionBusy=false;
+ clearTimeout(notify.timer);toast?.remove();toast=null;
+ authInfo=typeof authInfo?.hasPassword==='boolean'?{hasPassword:authInfo.hasPassword}:null;
  configReads?.stop();configReads=null;revisionHints.reset();
  favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();stockListeners.clear();stockSelectionRevision=0;recentWorkspaces.length=0;
  decisionSelection=null;decisionPayload=null;decisionPending=null;decisionReadAt=0;decisionDataListeners.clear();decisionListeners.clear();researchNavigation.clear();viewMemories.clear();activeViewKey='';for(const key of Object.keys(decisionPools))delete decisionPools[key];
  gateGeneration++;role=null;state=null;
  channelReader?.invalidate('会话已结束');channelReader=null;
- refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();saveSession('','');selectedStock='';showGate(message);
+ refreshQueue?.stop();refreshQueue=null;lastRead=0;lastReadMonotonic=-Infinity;fastFrame=null;fastRequest=null;fastReadMonotonic=-Infinity;quoteTrail.clear();poolReadGuard.reset();listeners.clear();fastMoveListeners.clear();routeController?.abort();sessionController?.abort();client.invalidate();poll?.();poll=null;drawer?.clear();drawer=null;searchController?.abort();document.querySelector('.fy-command-layer')?.remove();if(!preserveSession)saveSession('','');client.bindSession();selectedStock='';showGate(message);
 }
 async function enter(nextRole) {
  cancelRestore();gateActionBusy=false;
@@ -635,7 +743,13 @@ async function enter(nextRole) {
  channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});
  // An offline browser hint does not prove the authenticated same-origin backend
  // is unreachable (for example a local Windows/WSL deployment). Read it once.
- configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));await refresh(true,{showSuccess:false,config:false});if(!role||controller.signal.aborted)return;if(!state)await renderRoute();if(!role||controller.signal.aborted)return;subscribeChanges(controller);
+ configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));
+ await initialSnapshot({signal:controller.signal,online:navigator.onLine!==false,
+  subscribe:first=>subscribeChanges(controller,first),
+  read:sync=>refresh(true,{showSuccess:false,config:sync,invalidate:sync})});
+ if(!role||controller.signal.aborted)return;
+ if(!state)await renderRoute();
+ if(!role||controller.signal.aborted)return;
  // The existing snapshot endpoint is an internal read, not a provider poll.
  // Closed sessions still need authorization, task and business state refresh.
  poll=createSnapshotPoller({signal:controller.signal,
@@ -646,15 +760,22 @@ async function enter(nextRole) {
   if(!controller.signal.aborted&&role==='edit')m.startNoticePolling(context(controller.signal));
  }).catch(()=>{});
 }
-function subscribeChanges(controller) {
+function subscribeChanges(controller,first) {
  // All data events invalidate the authoritative snapshot, even outside trading
  // hours. The session queue coalesces bursts without dropping in-flight changes.
  return createNetworkStream({signal:controller.signal,run:streamSignal=>followStateStream({
   signal:streamSignal,
-  observe:(kind,value)=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)transportMonitor.observe(kind,value);},
-  invalidate:type=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted)void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
+  observe:(kind,value)=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted){
+   transportMonitor.observe(kind,value);
+   if(kind==='connected')streamReady.dispatchEvent(new Event('connected'));
+  }},
+  invalidate:type=>{
+   if(!role||controller!==sessionController||controller.signal.aborted||streamSignal.aborted||first(type))return;
+   void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
   open:signal=>{
-   const token=getSession(),query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});
+   const token=getSession();
+   if(client.changed(token))throw new DOMException('身份已更新','AbortError');
+   const query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});
    return fetch('/api/stream?'+query,{headers:{Accept:'text/event-stream',...(token?{Authorization:'Bearer '+token,'X-QD-Token':token}:{})},cache:'no-store',credentials:'same-origin',signal});
   }
  }),onError:reportReadFailure('stream lifecycle')});
@@ -673,6 +794,7 @@ function showGate(message='') {
  const mode=h('select',{'aria-label':'登录身份'},h('option',{value:'auto'},'自动识别身份'),h('option',{value:'edit'},'开发者'),h('option',{value:'view'},'只读观察者'));
  const status=note(message||'身份与设备权限由当前服务器核验。');
  const submit=formButton(settingUp?'创建口令并进入绯曜':'进入绯曜');
+ const trust=settingUp?null:h('button',{type:'submit',class:'fy-button quiet'},'信任本设备并登录');
  const code=h('input',{type:'password',inputmode:'numeric',autocomplete:'one-time-code',maxlength:6});
  const newPassword=h('input',{type:'password',autocomplete:'new-password',minlength:4,maxlength:200,required:true});
  const repeat=h('input',{type:'password',autocomplete:'new-password',minlength:4,maxlength:200,required:true});
@@ -685,21 +807,21 @@ function showGate(message='') {
    field('一次性找回凭证',emergencyKey));
  emergency.addEventListener('toggle',()=>{if(!emergency.open)emergencyKey.value='';});
  let busy=false,approvalTurn=0;
- const loginResult=async result=>{
-   if(!active())return;
-   if(result?.ok!==true)throw Error('服务端未确认本次身份');
-   if(result.pending&&result.req){const waiting=++approvalTurn;status.textContent='申请已提交，等待开发者批准此设备。';void waitApproval(result.req,()=>active()&&waiting===approvalTurn,status,signal,loginResult);return;}
-   const token=result.deviceToken||result.token;
-   if(!token)throw Error('服务端没有签发可用授权');
-   saveSession(token,result.role||'view');
-   const auth=await api('/api/lock/status',{signal});
-   if(!active())return;
-   if(!['view','edit'].includes(auth?.role)){saveSession('','');throw Error('身份尚未确认，请重新登录。');}
+ const loginResult=async (result,current=active)=>{
+   if(!current())return;
+   const receipt=verifyLoginReceipt(result);
+   if(receipt.request){const waiting=++approvalTurn;status.textContent='申请已提交，等待开发者批准此设备。';void waitApproval(receipt.request,()=>active()&&waiting===approvalTurn,status,signal,loginResult);return;}
+   // Keep the candidate out of browser storage until the server confirms its role.
+   const candidate=createClient({getToken:()=>receipt.token});
+   const auth=verifyAccess('/api/lock/status',{},await candidate.api('/api/lock/status',{signal}));
+   if(!current())return;
+   if(auth.role!==receipt.role)throw Error('身份尚未确认，请重新登录。');
+   saveSession(receipt.token,auth.role);client.bindSession();
    authInfo=auth;await enter(auth.role);
  };
  const withGate=async run=>{
    if(busy||!active())return;
-   cancelRestore();gateActionBusy=true;approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;
+   cancelRestore();gateActionBusy=true;approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;if(trust)trust.disabled=true;
    try{await run();}
    catch(error){
      if(active()){
@@ -709,20 +831,34 @@ function showGate(message='') {
        }else status.textContent=error.message||'请求失败';
        status.className='fy-note error';
      }
-   }finally{busy=false;if(active()){gateActionBusy=false;submit.disabled=redeem.disabled=reset.disabled=false;}}
+   }finally{busy=false;if(active()){gateActionBusy=false;submit.disabled=redeem.disabled=reset.disabled=false;if(trust)trust.disabled=false;}}
  };
  const form=h('form',{onSubmit:event=>{
    event.preventDefault();
+   const path=settingUp?'/api/lock/setup':event.submitter===trust?'/api/lock/trust':'/api/lock/unlock';
    void withGate(async()=>{
      const grant=deviceOtp.take();
      const body=settingUp?{password:password.value,role:'edit',...(setupToken.value?{setupToken:setupToken.value}:{})}:
        {password:password.value,role:mode.value,fp,name:name.value||'绯曜设备',...(grant?{otpToken:grant}:{})};
      status.textContent='正在验证…';
-     const r=await api(settingUp?'/api/lock/setup':'/api/lock/unlock',{method:'POST',body,signal});
-     if(!active())return;
-     password.value=setupToken.value='';await loginResult(r);
+     try{
+       const r=await api(path,{method:'POST',body,signal});
+       if(!active())return;
+       password.value=setupToken.value='';await loginResult(r);
+     }catch(error){
+       if(!settingUp||!active())throw error;
+       // A lost setup response can follow a committed write. Never replay credentials.
+       password.value=setupToken.value='';
+       let latest;
+       try{latest=verifyAccess('/api/lock/status',{},await api('/api/lock/status',{signal}));}
+       catch{throw error;}
+       if(!active())return;
+       if(!latest.hasPassword)throw error;
+       authInfo=latest;
+       showGate('服务器已有访问口令，请重新登录以核验身份。');
+     }
    });
- }},field('访问口令',password),settingUp&&field('初始化凭证（按部署要求填写）',setupToken),field('这台设备的名称',name),field('身份',mode),submit);
+ }},field('访问口令',password),settingUp&&field('初始化凭证（按部署要求填写）',setupToken),field('这台设备的名称',name),field('身份',mode),submit,trust);
  const redeem=button('兑换并登录',()=>withGate(async()=>{
    if(!/^\d{6}$/.test(code.value))throw Error('请输入六位设备授权码');
    const grant=deviceOtp.take();
@@ -756,7 +892,10 @@ async function waitApproval(request,active,status,signal,onApproved) {
    try{
      const r=await api('/api/lock/pending-status?req='+encodeURIComponent(request),{signal});
      if(!active())return;
-     if(r.token){await onApproved(r);return;}
+     if(r.state==='allowed'){
+       try{await onApproved(r,active);}catch{if(active())status.textContent='设备批准后的身份未能核验，请重新登录。';}
+       return;
+     }
    }catch(error){
      if(!active())return;
      status.textContent=error.message;
@@ -817,10 +956,16 @@ function openSearch() {
    if(results.contains(document.activeElement))destinationsPending=true;
    else showDestinations();
   }
- }).catch(()=>{if(!controller.signal.aborted)status.textContent='常用工作区同步失败，可重开搜索重试。';});
+ }).catch(()=>{if(!controller.signal.aborted&&!input.value.trim())status.textContent='常用工作区同步失败，可重开搜索重试。';});
  input.addEventListener('focus',()=>{if(destinationsPending&&!input.value.trim())showDestinations();});
  let timer,epoch=0;
- input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<2)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=rowsFrom(r.items||r.results||r);status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>button(row.name+' / '+row.code,()=>{close();selectStock(row.code,row);},'quiet'))));}catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}},250);});
+ controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+ input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<2)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=r?.items;
+ if(r?.ok!==true||!Array.isArray(rows)||new Set(rows.map(x=>x?.code)).size!==rows.length||
+    rows.some(x=>typeof x?.code!=='string'||!/^\d{6}$/.test(x.code)||typeof x.name!=='string'||
+     !(x.code.includes(query)||x.name.toLowerCase().includes(query.toLowerCase()))))
+  throw Error('证券搜索回包与查询不符，请重试');
+ status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>button(row.name+' / '+row.code,()=>{close();selectStock(row.code,row);},'quiet'))));}catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}},250);});
  showDestinations();document.body.append(layer);input.focus();
 }
 document.addEventListener('click',event=>{
@@ -833,13 +978,14 @@ addEventListener('hashchange',event=>{
  if(!role||event.newURL!==location.href)return;
  const approved=approvedHashUrl===event.newURL;approvedHashUrl='';
  if(!approved&&!leaveSettings()){researchNavigation.clear();history.replaceState(history.state,'',event.oldURL);return;}
+ if(drawer?.isOpen())drawer.close();
  renderRoute();
 });
 addEventListener('beforeunload',event=>{
  if(pendingSettings()){event.preventDefault();event.returnValue='';}
 });
-addEventListener('offline',()=>{online=false;cancelFastRead();channelReader?.invalidate('网络已断开，配置待核验');if(role){transportMonitor.observe('fault','network');transportMonitor.observe('retry',null);}snapshotStatus();});
-addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
+addEventListener('offline',()=>{online=false;poolReadGuard.reset();cancelFastRead();channelReader?.invalidate('网络已断开，配置待核验');if(role){transportMonitor.observe('fault','network');transportMonitor.observe('retry',null);}snapshotStatus();});
+addEventListener('online',()=>{if(role&&!online)void refresh(false);else if(!role&&getSession())void restoreSession();});
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&role){event.preventDefault();openSearch();}});
 async function restoreSession(){
  if(role||gateActionBusy||restoreController)return;
@@ -857,6 +1003,7 @@ async function restoreSession(){
  // No async gap between the successful identity check and entering. Manual
  // login, logout or a newer gate aborts the earlier automatic restoration.
  if(['edit','view'].includes(status?.role)||status?.local===true&&status?.role==null)await enter(status.role||'edit');
+ else if(token)logout('本次授权已失效，请重新登录。');
  else showGate();
 }
 attachMobileViewport();

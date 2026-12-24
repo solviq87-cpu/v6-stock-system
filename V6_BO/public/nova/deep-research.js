@@ -1,3 +1,4 @@
+import {researchReadFailure} from './evidence-workbench.mjs';
 import {h,button,section,field,note,empty,table,dateTime,format,safeLink} from './ui.js';
 const arr=value=>Array.isArray(value)?value:[];
 const titles={67:'事件影响',68:'预期差',69:'产业与公司关系',70:'盘口与竞价',71:'交易时段',72:'主题拥挤',73:'组合目标权重',74:'换仓成本门槛',75:'决策稳健性',76:'事前对照复盘'};
@@ -324,8 +325,13 @@ export function renderDeepResearch(ctx){
  root.dataset.deepResearch='true';
  function modules(ids){return ids.map(id=>{
   const data=report?.research?.modules?.[id];
-  return id===69?section(titles[id],'',renderRelationshipLogic(data,{asOf:report?.research?.asOf}),evidence(data)):id===68?section(titles[id], '',renderMacroCurrentContext(data?.macroStudy),
-   h('details',{class:'fy-details'},h('summary',{},'历史宏观、事前预期与原始研究证据'),evidence(data))):section(titles[id], '',evidence(data));
+  const count=arr(data?.rows).length;
+  const summary=(id===67?'原始事件关联 '+arr(data?.events).length+' 条 · 成熟结果 ': '可用观察 ')+count+' 条'+
+   (data?.status==='unknown'?' · 证据不足，暂不能判定':'')+(data?.missing?.length?'。'+data.missing.join('。'):'');
+  if(id===69)return section(titles[id],summary,renderRelationshipLogic(data,{asOf:report.research.asOf}),evidence(data));
+  if(id===68)return section(titles[id],summary,renderMacroCurrentContext(data.macroStudy),
+   h('details',{class:'fy-details'},h('summary',{},'历史宏观、事前预期与原始研究证据'),evidence(data)));
+  return section(titles[id],summary,evidence(data));
  });}
  function draw(){
   output.replaceChildren();
@@ -404,17 +410,40 @@ export function renderDeepResearch(ctx){
  }
  async function load(){
   if(!editable()){status.textContent='需要原编辑者身份才能读取私有研究。';return;}
-  const id=++turn;status.textContent='正在读取原后台证据…';
+  const id=++turn,audit=choose.value==='acceptance';
+  if(audit)acceptance=null;else report=null;
+  output.replaceChildren();status.textContent='正在读取原后台证据…';
   try{
-   const kind=choose.value;const response=await ctx.api('/api/research/deep'+(kind==='acceptance'?'/acceptance':''),{signal:ctx.signal,timeoutMs:60000});
+   const response=await ctx.api('/api/research/deep'+(audit?'/acceptance':''),{signal:ctx.signal,timeoutMs:60000});
    if(!active(id))return;
-   if(kind==='acceptance')acceptance=response.result;
-   else{if(response.result?.mode!=='fayo-deep-research'||response.result.canTrade!==false)throw Error('研究证据格式未通过核对');report=response.result;}
-   draw();status.textContent='已读取服务端证据。真实数据、验证和部署状态分别展示。';
-  }catch(error){if(active(id)){if([401,403].includes(error.status)){report=null;acceptance=null;pendingArchive=null;}output.replaceChildren();status.textContent=error.message||'读取暂未完成';}}
+   const r=response.result;
+   if(response.ok!==true)throw Error('研究读取未完成');
+   if(audit){
+    if(!r?.release?.status||!Array.isArray(r.observation?.stages))throw Error('运行记录与请求不一致');
+    acceptance=r;
+   }else{
+    if(r?.mode!=='fayo-deep-research'||r.schemaVersion!==1||r.researchOnly!==true||r.canTrade!==false||
+       r.canNotify!==false||r.writesAccount!==false||!Number.isSafeInteger(r.generatedAt)||r.generatedAt<=0||
+       r.generatedAt!==r.research?.asOf||!Number.isSafeInteger(r.revision)||r.revision<0||
+       ![67,68,69,70,71,72].every(k=>r.research.modules?.[k]?.task===k))
+     throw Error('研究证据格式或截点未通过核对');
+    report=r;
+   }
+   draw();status.textContent=audit?'已读取版本与运行证据。':'服务端研究 · '+dateTime(r.generatedAt)+' · 档案版本 '+r.revision;
+  }catch(error){
+   if(!active(id))return;
+   if(audit)acceptance=null;else report=null;
+   if([401,403].includes(error.status)||error.body?.locked){report=null;acceptance=null;pendingArchive=null;pendingFreeze=null;pendingImport=null;imported=null;file.value='';}
+   output.replaceChildren();status.textContent=researchReadFailure(error,'深度研究');
+  }
  }
  const refresh=button('读取当前证据',load,'primary');root.insertBefore(h('div',{class:'fy-toolbar'},refresh),status);
- choose.addEventListener('change',()=>{turn++;draw();if(choose.value==='acceptance'&&!acceptance)void load();});
+ choose.addEventListener('change',()=>{
+  turn++;draw();
+  if(choose.value==='acceptance'){
+   if(!acceptance)void load();else status.textContent='已读取版本与运行证据。';
+  }else status.textContent=report?'服务端研究 · '+dateTime(report.generatedAt)+' · 档案版本 '+report.revision:'请读取当前证据。';
+ });
  const file=h('input',{type:'file',accept:'.json,application/json','aria-label':'选择结构化研究证据'});
  const importStatus=note('仅接收自有或已授权证据；macroEvidence / policyEvidence 使用原新闻档案指纹，首次获知时间由后台登记，不能把声明当认证。');
  file.addEventListener('change',async()=>{imported=null;pendingImport=null;const ticket=++fileTurn,selected=file.files?.[0];if(!selected||!editable())return;

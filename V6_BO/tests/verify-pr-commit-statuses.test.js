@@ -168,3 +168,27 @@ test('a reused receipt must identify the canonical push workflow and the exact s
   assert.ok(r.failures.every(f=>f.reason==='unverified-smoke-run'));
  }
 });
+
+test('one transient job read repeats only the same attempt and page, never a status or workflow',async()=>{
+ const t=mock(),actions=t.github.rest.actions,read=actions.listJobsForWorkflowRunAttempt,calls=[];
+ actions.listJobsForWorkflowRunAttempt=async args=>{
+  calls.push({...args});
+  if(calls.length===1)throw Object.assign(Error('Server Error'),{status:500});
+  return read(args);
+ };
+ const result=await audit({github:t.github,owner:OWNER,repo:REPO,pr:base});
+ assert.equal(result.passed,2);
+ assert.deepEqual(t.calls,[A,B]);
+ assert.equal(calls.length,2);
+ assert.deepEqual(calls[0],calls[1]);
+});
+test('persistent outages and denied reads cannot certify an attempt',async()=>{
+ for(const status of [503,403,429]){
+  const t=mock();let calls=0;
+  t.github.rest.actions.getWorkflowRun=async()=>{calls++;throw Object.assign(Error('unavailable'),{status});};
+  const result=await audit({github:t.github,owner:OWNER,repo:REPO,pr:base});
+  assert.equal(calls,status===503?2:1);
+  assert.equal(result.ok,false);
+  assert.equal(result.passed,0);
+ }
+});

@@ -21,3 +21,41 @@ test('projection rejects forged count conservation, identity and permission chan
 test('mutating input roster or returned counts does not rewrite a frozen receipt',()=>{const r=roster(),{o}=setup({roster:r});r.codes.clear();const raw=o.receipt();raw.counts.pending=0;const v=view(o);a.equal(v.listed,8);a.equal(v.counts.pending,7);a.equal(Object.hasOwn(v,'codes'),false);});
 
 test('original duplicate mode must match the exact grouped row cardinality',()=>{const g=groups();g.get(codes[0]).push({...g.get(codes[0])[0]});const {o}=setup({groups:g});a.equal(o.record(codes[0],g.get(codes[0]),'evaluated',at+1),false);a.equal(o.record(codes[1],g.get(codes[1]),'duplicate',at+1),false);a.equal(view(o).counts.pending,7);});
+test('publication coverage separates producer work, branch evidence and unique matched symbols',()=>{
+ const {o,g}=setup();
+ const {createRuleChecks,markRule}=require('../src/core/radar-rule-execution');
+ const hit=createRuleChecks(),miss=createRuleChecks();
+ markRule(hit,'radar/prior-high',true);markRule(hit,'radar/small-up',true);
+ markRule(miss,'radar/limit-observation',false);
+ for(const [i,checks] of [hit,miss,createRuleChecks(),undefined].entries()){
+  a.ok(o.record(codes[i],g.get(codes[i]),i===1?'reused':'evaluated',at,checks));
+ }
+ const {branches}=view(o);
+ a.deepEqual(branches,{checked:2,notChecked:1,missing:1,withMatch:1});
+ for(const patch of [{checked:1},{notChecked:0},{withMatch:3},{missing:null}]){
+  a.equal(projectPublicationCoverage({...o.receipt(),branches:{...branches,...patch}},{day,now:at}),null);
+ }
+});
+test('settled listing patterns include only admitted verdicts and cannot substitute for sub-batch evidence',()=>{
+ const {o,g}=setup(),{createRuleChecks}=require('../src/core/radar-rule-execution');
+ const {capturePatternChecks,projectPatternBatch}=require('../src/core/radar-pattern-execution');
+ const checks=createRuleChecks();
+ capturePatternChecks(checks,{stock:{code:codes[0]},reason:'history-missing'});
+ for(const [i,mode] of ['evaluated','reused'].entries()){
+  a.ok(o.record(codes[i],g.get(codes[i]),mode,at,checks));
+  a.equal(o.record(codes[i],g.get(codes[i]),mode,at,checks),false);
+ }
+ a.equal(view(o).patternExecution,undefined);
+ o.abandon(at+1);
+ const v=view(o),p=v.patternExecution;
+ a.equal(p.patterns.length,6);
+ a.equal(projectPatternBatch(p,v.counts),null);
+ for(const row of p.patterns){
+  a.equal(row.notChecked,1);a.equal(row.reusedNotChecked,1);
+  a.equal(row.missingReasons[0].reason,'history-missing');
+ }
+ const bad=o.receipt();
+ bad.patternExecution.patterns[0].matched++;
+ a.equal(projectPublicationCoverage(bad,{day,now:at+2}).patternExecution,undefined);
+ a.deepEqual(view(o).patternExecution,p);
+});

@@ -1,0 +1,88 @@
+{
+  "batch": "1149-64",
+  "reviewedCommit": "702e591cc23977556ef44f7dc8b7db49a906b63e",
+  "reviewedAt": "2026-12-22T09:29:50+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "C01、C02、C17、C38 的 /api/state 沪深日频两融披露。仅六字段，FD148 已单独签收。",
+  "impactReview": "比对 4ffba568 至当前版本，两融披露计算和四卡显示调用保留。复用原始披露、1440 编辑 / 与 390 查看 /m 实测及九类拒绝边界。分批回执新增行不改变两融数据。",
+  "evidenceSHA256": {
+    "fayo-1149-margin-entry.json": "3c7bc736058d104e9a8b068eb8bf593a2e98e905e2223757bfcf5fdfacfab731",
+    "fayo-1149-margin175.json": "a47dc655c1273ab3022c6d772307dfdaebcdb072bb5f3180f4b948700fbb710f"
+  },
+  "items": [
+    {
+      "id": "FD142",
+      "subject": "C01、C02、C17、C38 GET /api/state external.items.margin.note",
+      "group": "沪深日频两融披露",
+      "decision": "正式验收",
+      "finding": "原披露说明与四卡逐字一致，沪市上交所、深市东财转报，均标滞后且不含北交所。篡改说明被拒绝。",
+      "evidence": [
+        "fayo-1149-margin-entry.json",
+        "fayo-1149-margin175.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD143",
+      "subject": "C01、C02、C17、C38 GET /api/state external.items.margin.rzBalance",
+      "group": "沪深日频两融披露",
+      "decision": "正式验收",
+      "finding": "融资余额 2190104549235 元，双端四卡按元保留原值，与分所合并口径一致。",
+      "evidence": [
+        "fayo-1149-margin-entry.json",
+        "fayo-1149-margin175.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD144",
+      "subject": "C01、C02、C17、C38 GET /api/state external.items.margin.rqBalance",
+      "group": "沪深日频两融披露",
+      "decision": "正式验收",
+      "finding": "融券余额 28556337172 元，双端四卡按元显示，与融资之和等于两融合计。",
+      "evidence": [
+        "fayo-1149-margin-entry.json",
+        "fayo-1149-margin175.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD145",
+      "subject": "C01、C02、C17、C38 GET /api/state external.items.margin.totalBalance",
+      "group": "沪深日频两融披露",
+      "decision": "正式验收",
+      "finding": "双端四卡合计 2218660886407 元，等于两所之和及融资加融券。相差一元的源内勾稽错误被拒绝。",
+      "evidence": [
+        "fayo-1149-margin-entry.json",
+        "fayo-1149-margin175.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD146",
+      "subject": "C01、C02、C17、C38 GET /api/state external.items.margin.date",
+      "group": "沪深日频两融披露",
+      "decision": "正式验收",
+      "finding": "双端四卡显示同日披露 2026-12-18，与 12/21 采集分列。分所异日、过期和冒充实时均被拒绝。",
+      "evidence": [
+        "fayo-1149-margin-entry.json",
+        "fayo-1149-margin175.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "FD147",
+      "subject": "C01、C02、C17、C38 GET /api/state external.items.margin.partial",
+      "group": "沪深日频两融披露",
+      "decision": "正式验收",
+      "finding": "真实 partial=false 对应沪深同日完整披露。切为部分披露后不再显示完整合计。",
+      "evidence": [
+        "fayo-1149-margin-entry.json",
+        "fayo-1149-margin175.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    }
+  ]
+}

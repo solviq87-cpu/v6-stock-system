@@ -1,0 +1,65 @@
+{
+  "sha": "6ceda93d0739f6c7fca5789bb3528a0d6af97ae9",
+  "sha256": "402b4c4a1ee6869a10b0640411953ab9140a05d8bf328b6c442bcd6cf1ee6bd7",
+  "files": 2379,
+  "controls": 26,
+  "controlsTree": "9b18ba29b4f1455cb2f75ddb977e099abc2cdaa8",
+  "node": "v24.22.3",
+  "production": false,
+  "signed": false,
+  "chromium": "156.0.8078.79",
+  "privacy": {
+    "rows": [
+      {
+        "code": "603926",
+        "ts": 1797823228676,
+        "quoteAt": 1797823225000,
+        "price": 27.2,
+        "previous": 24.73,
+        "mixed": true,
+        "root": "a45307ccf3c356fc564045d9d8aa6f7e065dab9101e662a09e7699d4f4f3de23",
+        "state": "71deea4e05aac6840355d3099c239e1bb4b6a66cd2b2e39a37e187c2a728a4c7"
+      },
+      {
+        "code": "603900",
+        "ts": 1797823228676,
+        "quoteAt": 1797823225000,
+        "price": 4.87,
+        "previous": 4.8,
+        "mixed": false,
+        "root": "6d6bf9c42263849bf99050fc9ecd0c41539db1b499e1915f3f8e2c5a0220fabc",
+        "state": "e69a79dfabf13f742984812c2d041a7a2bf755ba73d25c7ba7643acfbbe3b47a"
+      }
+    ],
+    "snapshot": "25fd96e254bcb6971c55da2373b00fc22a6bbdeab5bb880cf0f27d8952cd0103",
+    "paths": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "current": 35,
+        "history": 35,
+        "mixed": [
+          "private",
+          "public"
+        ],
+        "privateOnly": true,
+        "privateIds": 4
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "current": 34,
+        "history": 34,
+        "mixed": [
+          "public"
+        ],
+        "privateOnly": false,
+        "privateIds": 0
+      }
+    ],
+    "unchanged": true,
+    "live": false,
+    "watchPolicy": "isolated-previous-close",
+    "pushCalls": 0
+  }
+}

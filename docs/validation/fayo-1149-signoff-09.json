@@ -1,0 +1,81 @@
+{
+  "batch": "1149-09",
+  "reviewedCommit": "a970a408d0e01d73a496d1ae184eace9190df0ff",
+  "reviewedChangesSHA256": {},
+  "reviewedAt": "2026-12-21T22:46:40+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅学习状态、运行条件、容量读取与两条路由边界，非整卡。未签 FN099 跨日学习、FN101 本地模型验证或真机。",
+  "impactReview": "对照 66fe3e2e 至本基线的服务端路径、研究工作台及共享请求层，保留原读取与恢复证据。新增的代理声明拒绝仅匹配 agent-status。C21 同版运行预检另有复核。FN102 纠正引用至原研究容量档案，不采用运行条件替代。",
+  "evidenceSHA256": {
+    "fayo-1149-learn-cache.json": "7fd35afe9838c64a80fe85805c4abfecb888091a829465b15baf91866721ac79",
+    "fayo-1149-learn-recovery.json": "097638657bedcae874d3b3e7c5b5c0df46f3b8b5f32ce84eba49e50745a1ed19",
+    "fayo-1149-learn-workflow.json": "659af47034e9d83e0337a0d60e17184e3b69d544dd1748b16b6360a5d7f33e56",
+    "fayo-1149-learning155.json": "9151aad02eddbd2f7c6697f21078ebdd71240972189aedb3b9ef4ead6b42edf4",
+    "fayo-1149-native-factors.json": "7fa2b6bee242a72d750bfb5231991f09b689ec6489eba5677642f4eb92d495db",
+    "fayo-1149-read-roles.json": "b8e1b7f2d21b6a907df80b4c9da8308f425e71392e63a8d30178abd19002093d",
+    "fayo-1149-research-capacity.json": "59dcaa99f4c296054efb612e780467c738f92902b1aceb18ad58a2dcb6cfeffa",
+    "fayo-1149-runtime-capacity.json": "c54a3aa96c06cac76156b4e1699a8dbd55b56724138d37d8ba1e8287dd6b0f9a",
+    "fayo-1149-runtime218.json": "a0d7f2b90b1d83e293a51c71ec0963dcf4a774bbbcda68f7c4d22976ebd8bf5f"
+  },
+  "items": [
+    {
+      "id": "FN098",
+      "subject": "learnRead · 学习状态 GET /api/learn-status",
+      "group": "C32",
+      "decision": "正式验收",
+      "finding": "原学习页双宽读取状态，核对空库及历史回放已有记录，丢回执只读恢复。未将回测计入实盘成熟样本。",
+      "evidence": [
+        "fayo-1149-learn-workflow.json",
+        "fayo-1149-learn-recovery.json",
+        "fayo-1149-learn-cache.json"
+      ]
+    },
+    {
+      "id": "RT025",
+      "subject": "/api/learn-status 路由权限及异常边界 GET E、POST E",
+      "group": "C32",
+      "decision": "正式验收",
+      "finding": "GET 与 POST 匿名和观看拒绝，七类异常无写入，双宽丢回执不自动重发，重读成功，显式重试原档不变。",
+      "evidence": [
+        "fayo-1149-learn-recovery.json",
+        "fayo-1149-learn-workflow.json",
+        "fayo-1149-learning155.json"
+      ]
+    },
+    {
+      "id": "FN100",
+      "subject": "runtimeRead · 研究运行条件 GET /api/research/learning-runtime",
+      "group": "C32",
+      "decision": "正式验收",
+      "finding": "两宽原学习页检查运行条件，断线恢复。预检未配置、暂停或缺料均保留原状，不声明推理通过。",
+      "evidence": [
+        "fayo-1149-learn-workflow.json",
+        "fayo-1149-runtime-capacity.json",
+        "fayo-1149-runtime218.json",
+        "fayo-1149-native-factors.json"
+      ]
+    },
+    {
+      "id": "FN102",
+      "subject": "capabilities · 研究容量 GET /api/research/capabilities",
+      "group": "C22",
+      "decision": "正式验收",
+      "finding": "双宽原历史工作台读取腾讯两股档案。内存和磁盘文件各二，断线标旧，磁盘不可读保留未知，恢复重读。观看无请求。",
+      "evidence": [
+        "fayo-1149-research-capacity.json"
+      ]
+    },
+    {
+      "id": "RT063",
+      "subject": "/api/research/capabilities 路由权限及异常边界 GET E",
+      "group": "C22",
+      "decision": "正式验收",
+      "finding": "容量接口匿名和观看拒绝，错误方法 405、重复参数 400，恢复 200 禁缓存。页面断线重读及磁盘不可读恢复，无推送。",
+      "evidence": [
+        "fayo-1149-read-roles.json",
+        "fayo-1149-research-capacity.json"
+      ]
+    }
+  ]
+}

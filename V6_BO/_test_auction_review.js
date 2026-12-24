@@ -134,7 +134,7 @@ ok(arOutcomeBadges({ pending: false, nd_p3: true }).includes('收·?'), '徽章�
 // 聚合头真跑：合成 6 条（日内强/日内强收跌/双口径弱/pending 但当日封板已知/prob 未记录/当日封板判不出）
 // ⛔ dz+ 轮（决策表 D3）：outcome 必须带 sameDayLimit —— prob 表改成「prob 档 vs 当日封板率」，
 //    没有这个字段整张表就是空的（这也是本轮最容易「看起来改好了其实没数据」的地方）。
-const mkIt = (date, prob, o) => ({ date, code: '600000', name: '测试', prob, outcome: o });
+const mkIt = (date, prob, o) => ({ reviewScope:'opening', date, code: '600000', name: '测试', prob, outcome: o });
 const IT = [
   mkIt('20261013', 42, { pending: false, closePct: 0.11, highPct: 0.11, nd_limit: true, nd_p3: true, closeUp: true, sameDayLimit: true }),
   mkIt('20261013', 35, { pending: false, closePct: -0.0142, highPct: 0.045, nd_limit: false, nd_p3: true, closeUp: false, sameDayLimit: false }),

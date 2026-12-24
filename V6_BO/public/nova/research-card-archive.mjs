@@ -1,5 +1,18 @@
 // Share the existing editor-only workspace read among cards on the same route.
 const reads = new WeakMap();
+export function verifyArchiveView(view, query) {
+  const run=view?.selectedRun,code=query.get('symbol'),id=query.get('runId');
+  if(view?.schemaVersion!==1||view.mode!=='research-workspace'||view.researchOnly!==true||
+     view.canTrade!==false||view.canNotify!==false||view.productionWeightsChanged!==false||
+     !Number.isSafeInteger(view.asOf)||view.asOf<=0||query.has('asOf')&&Number(query.get('asOf'))!==view.asOf)
+    throw Error('研究档案模式或截点不一致');
+  if(run===null&&!id)return view;
+  if(!run||code&&run.symbol!==code)throw Error('归档证券不一致');
+  if(!/^[a-f0-9]{64}$/.test(run.id)||id&&id!==run.id||
+     !Number.isSafeInteger(run.recordedAt)||run.recordedAt<=0||run.recordedAt>view.asOf)
+    throw Error('归档版本或写入时点不一致');
+  return view;
+}
 export async function readCardArchive(ctx, symbol) {
   const scope = ctx.signal || ctx;
   const code = typeof symbol === 'object' && symbol ? (symbol.code || symbol.symbol) : symbol;
@@ -10,8 +23,7 @@ export async function readCardArchive(ctx, symbol) {
   if (code) query.set('symbol',code);
   const job = ctx.api('/api/research/workspace?' + query,{signal:ctx.signal}).then(response => {
     if (response?.ok !== true || !response.result) throw Error('研究档案暂时无法读取');
-    if (code && response.result.selectedRun && response.result.selectedRun.symbol !== code) throw Error('归档证券不一致');
-    return response.result;
+    return verifyArchiveView(response.result,query);
   });
   reads.set(scope,{code,job});
   try { return await job; }

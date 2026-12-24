@@ -195,3 +195,15 @@ test('no second observation is fabricated when a private focus request has no us
  input.now+=5000;
  await svc.watch();assert.equal(input.requests,1);assert.equal(notices.length,1);
 });
+
+test('watch reports an isolated failure without leaking position details or consuming the next check',async t=>{
+ const f=noticeFixture(t),service=f.make(),logs=[];
+ t.mock.method(console,'error',(...args)=>logs.push(args.join(' ')));
+ f.input.afterPanel=()=>{throw Error('private-holding-url');};
+ assert.deepEqual(await service.watch(),{ok:false,reason:'holding-watch-failed'});
+ assert.equal(f.notices.length,0);
+ assert.doesNotMatch(logs.join(' '),/private-holding-url/);
+ delete f.input.afterPanel;
+ await service.watch();
+ assert.equal(f.notices.length,1);
+});

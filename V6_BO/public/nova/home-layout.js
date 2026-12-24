@@ -1,5 +1,5 @@
 import {h,button,updateReadout,dateTime,percent,format,createExpiryRepaint} from './ui.js';
-import {listingLabel,intradayDiscoveryPanel,POOLS,closeSessionDay,marketOverviewParts,poolStateResult,selectResearchPicks} from './market.js';
+import {auctionDeadlines,indicativeCurrent,listingLabel,intradayDiscoveryPanel,POOLS,closeSessionDay,marketOverviewParts,poolStateResult,selectResearchPicks} from './market.js';
 import {projectHomeSession} from './home-session.mjs';
 import {projectHomePick} from './home-pick-readout.mjs';
 
@@ -51,7 +51,7 @@ function opportunityLists(state,picks,session,editor){
  };
  const before=tape?.phase==='before-match';
  const auction=tape?.day===day&&day?(before?tape.indicative:tape.items):[];
- const opening=firstVisible(auction,r=>r?.day===day&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&(r.source||r.sealSource)&&
+ const opening=firstVisible(auction,r=>r?.day===day&&(!before||indicativeCurrent(tape,r,now))&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&(r.source||r.sealSource)&&
   (r.sealSource&&!before||Number.isFinite(r.openPct))&&Number.isSafeInteger(r.knownAt)&&Number.isSafeInteger(r.quoteAt)&&
   r.quoteAt>0&&r.quoteAt<=r.knownAt&&r.knownAt<=now&&new Date(r.quoteAt+28800000).toISOString().slice(0,10)===day,
   row=>({row,why:before?'竞价指示涨幅 '+percent(row.openPct):row.sealSource?'09:25 封板':'竞价高开 '+percent(row.openPct),
@@ -164,7 +164,7 @@ export function createTradingHome(ctx,accountPanel,brief){
   rankedScope=!!session.day&&picks?.day===session.day&&Array.isArray(picks.items)&&picks.items.length>0&&picks.items.length===lastLists.ranked.length&&lastLists.ranked.some(item=>item.row.pickSource==='V6 策略命中');
   // Index evidence expires even if there are no selected stocks and no new response.
   expiry.watch([...Object.values(lastLists).flat().map(item=>item.readout?.quoteAt),
-   ...quotes.filter(q=>!q.conflict&&q.kind?.startsWith('今日盘中报价')).map(q=>q.originalAt)].filter(Number.isSafeInteger).map(at=>at+15001));
+   ...quotes.filter(q=>!q.conflict&&q.kind?.startsWith('今日盘中报价')).map(q=>q.originalAt)].filter(Number.isSafeInteger).map(at=>at+15001).concat(auctionDeadlines(state.auctionObservations)));
   const selected=lastLists.ranked.filter(item=>item.row.pickSource==='V6 策略命中');
   updateReadout(featured,h('h3',{},rankedScope?'系统精选 · '+selected.length+' 只 ':'系统精选 · 待核验 ',
     h('abbr',{class:'fy-term',tabindex:'0',title:'评分用于比较候选排序，最高展示三只。','aria-label':'什么是精选评分','data-help':'评分用于比较候选排序，最高展示三只。'},'?')),

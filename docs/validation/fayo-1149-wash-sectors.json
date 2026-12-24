@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "liveCertified": false,
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "postAndPublishedGet": true,
+      "label": "缺归属 3、缺热度 1",
+      "count": null
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "postAndPublishedGet": true,
+      "label": "缺归属 3、缺热度 1",
+      "count": null
+    }
+  ],
+  "changedMembership": "not-ready"
+}

@@ -1,0 +1,979 @@
+{
+  "issuer": {
+    "bootPushEntries": 2,
+    "studyPushEntries": 0,
+    "supplierJobs": 1,
+    "stock": "600884",
+    "checks": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "version": "5f8d3d15e93a5c38c2d6596989a80e6e6dd57eeb4dad8b737e5942ace1866c1e",
+        "day": "2026-12-18",
+        "lines": [
+          "事实 · 600884 · 2026-12-18 前复权收盘 9.6 元，ths 日线接收于 2026-12-21 16:06:38 北京时间。仅供回看。",
+          "入选依据 · 没有可核对的同批入选依据，单独查看不代表推荐。",
+          "位置计算 · 5日 1.05%（起点 2026-12-11 收 9.5） · 20日 -0.62%（起点 2026-11-20 收 9.66） · 60日 -12.89%（起点 2026-09-17 收 11.02） · 120日 -31.72%（起点 2026-06-25 收 14.06）。按收盘价相对起点变动计算，连续日线 121 根。",
+          "技术阶段 · 收盘仍在区间内。此前20个交易日（2026-11-20 至 2026-12-17）最低 8.79，最高 9.97 元。仅作支撑压力参考。",
+          "观察条件 · 观察后续完整交易日能否站稳 9.97 元上方，或回踩守住后再抬升。若收回该位下方，突破假设失效。收盘跌破 8.79 元则原区间下沿失守。",
+          "成交量 · 2026-12-11 20450178 股 · 2026-12-14 20522620 股 · 2026-12-15 32970589 股 · 2026-12-16 24889245 股 · 2026-12-17 16358700 股 · 2026-12-18 20125090 股",
+          "量价计算 · 全日成交量为此前五个完整交易日均量 23038266.4 股的 0.874 倍。不能据此判断盘中同期放量。",
+          "基本面 · 未取得同批可追溯财报，盈利与现金流支持度未判定。",
+          "走势对照 · 5日与120日比较，短期回升，但尚未收复较长周期跌幅。",
+          "判断边界 · 盘中确认、催化影响和综合风险等级未判定。历史观察不授予交易资格。"
+        ],
+        "source": "https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=600884&id=12768511",
+        "edition": "https://www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-12-18/600884_20261218_C1YB.pdf",
+        "receivedAt": 1797841214065,
+        "sha256": "d84c7ff5007e8f447eef369b51f71e9ae1ab6aff191618eb83c0ae1535b2ddcd",
+        "bodyVerified": false
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "version": "5f8d3d15e93a5c38c2d6596989a80e6e6dd57eeb4dad8b737e5942ace1866c1e",
+        "day": "2026-12-21",
+        "lines": [
+          "事实 · 600884 · 2026-12-21 前复权收盘 9.84 元，tx 日线接收于 2026-12-21 16:20:10 北京时间。仅供回看。",
+          "入选依据 · 没有可核对的同批入选依据，单独查看不代表推荐。",
+          "位置计算 · 5日 2.82%（起点 2026-12-14 收 9.57） · 20日 2.18%（起点 2026-11-23 收 9.63） · 60日 -11.99%（起点 2026-09-18 收 11.18） · 120日 -25.28%（起点 2026-06-26 收 13.17）。按收盘价相对起点变动计算，连续日线 121 根。",
+          "技术阶段 · 收盘越过前高，承接待确认。此前20个交易日（2026-11-23 至 2026-12-18）最低 8.79，最高 9.83 元。仅作支撑压力参考。",
+          "观察条件 · 观察后续完整交易日能否站稳 9.83 元上方，或回踩守住后再抬升。若收回该位下方，突破假设失效。收盘跌破 8.79 元则原区间下沿失守。",
+          "成交量 · 2026-12-14 20522600 股 · 2026-12-15 32970600 股 · 2026-12-16 24889200 股 · 2026-12-17 16358700 股 · 2026-12-18 20125100 股 · 2026-12-21 22578200 股",
+          "量价计算 · 全日成交量为此前五个完整交易日均量 22973240 股的 0.983 倍。不能据此判断盘中同期放量。",
+          "基本面 · 未取得同批可追溯财报，盈利与现金流支持度未判定。",
+          "走势对照 · 5日与120日比较，短期回升，但尚未收复较长周期跌幅。",
+          "判断边界 · 盘中确认、催化影响和综合风险等级未判定。历史观察不授予交易资格。"
+        ],
+        "source": "https://money.finance.sina.com.cn/corp/view/vCB_AllBulletinDetail.php?stockid=600884&id=12768511",
+        "edition": "https://www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-12-18/600884_20261218_C1YB.pdf",
+        "receivedAt": 1797841214065,
+        "sha256": "d84c7ff5007e8f447eef369b51f71e9ae1ab6aff191618eb83c0ae1535b2ddcd",
+        "bodyVerified": false
+      }
+    ],
+    "shared": [
+      "C06",
+      "C19",
+      "C40"
+    ],
+    "initialReads": 1,
+    "live": false,
+    "modelInference": false
+  },
+  "learning": {
+    "emptyReads": [
+      {
+        "path": "/api/learn-fused",
+        "anonymousLocked": true,
+        "viewerAllowed": false,
+        "malformed": 400,
+        "wrongMethod": 405,
+        "retry": 200,
+        "measured": {
+          "included": 0,
+          "total": 0,
+          "ready": false
+        }
+      },
+      {
+        "path": "/api/reference-strategy-stats",
+        "anonymousLocked": true,
+        "viewerAllowed": true,
+        "malformed": 400,
+        "wrongMethod": 405,
+        "retry": 200,
+        "measured": {
+          "candidatePoolSize": 0,
+          "counts": [
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      }
+    ],
+    "receipts": [
+      {
+        "method": "GET",
+        "current": {
+          "status": "needs-data",
+          "nextAction": "provide-current-day-authorized-source",
+          "sourceDay": null,
+          "captureDays": 0,
+          "missingInputs": [
+            "history",
+            "picks",
+            "factors"
+          ]
+        },
+        "overall": "needs-data",
+        "model": "disabled"
+      },
+      {
+        "method": "POST",
+        "current": {
+          "status": "needs-data",
+          "nextAction": "provide-current-day-authorized-source",
+          "sourceDay": null,
+          "captureDays": 0,
+          "missingInputs": [
+            "history",
+            "picks",
+            "factors"
+          ]
+        },
+        "overall": "needs-data",
+        "model": "disabled"
+      }
+    ],
+    "denied": [
+      "anonymous",
+      "view"
+    ],
+    "writes": 0,
+    "pushCalls": 0,
+    "live": false
+  },
+  "privateProbe": {
+    "scope": "isolated push-log fixtures on real HTTP and browser, no channel configured",
+    "rows": [
+      {
+        "width": 390,
+        "role": "view",
+        "privateReads": 0,
+        "writes": 0,
+        "errors": 0
+      },
+      {
+        "width": 390,
+        "role": "edit",
+        "privateReads": 3,
+        "writes": 0,
+        "errors": 0
+      },
+      {
+        "width": 1440,
+        "role": "edit",
+        "privateReads": 3,
+        "writes": 0,
+        "errors": 0
+      }
+    ],
+    "denialMatrix": {
+      "anonymous": {
+        "http": 200,
+        "denied": true
+      },
+      "viewer": {
+        "http": 200,
+        "denied": true
+      },
+      "expired": {
+        "http": 200,
+        "denied": true
+      },
+      "declined": {
+        "http": 200,
+        "denied": true
+      },
+      "override": {
+        "http": 200,
+        "denied": true
+      },
+      "unconfigured": {
+        "http": 200,
+        "denied": true
+      }
+    },
+    "historyUnchanged": true,
+    "originalReceiptVerified": false,
+    "pushCalls": 0,
+    "syntheticRows": 112
+  },
+  "strategy": {
+    "source": "noblechang/a-share-data FREE_DATA_v0 BaoStock retrospective research",
+    "asOf": "2026-09-24",
+    "windowStart": "2026-04-03",
+    "dataFingerprint": "e00085cd2957f5d71b678a307d8a2fcb124abb89485bc9bc96e11688f0e3e0c9",
+    "symbols": [
+      "600000",
+      "600519",
+      "600884",
+      "601318",
+      "601398",
+      "000001",
+      "000333",
+      "000651",
+      "000858",
+      "002077",
+      "002594",
+      "300750"
+    ],
+    "historyRows": 1440,
+    "originalPriceBasis": "unadjusted",
+    "snapshotSha256": "95601e2f1f5b62595a80e735a52da3a64c7446ebe7f8c984e3394b96f90e4778",
+    "coverage": {
+      "fourteen": {
+        "evaluated": 0,
+        "unknown": 1440
+      },
+      "bazi": {
+        "evaluated": 0,
+        "unknown": 1440
+      },
+      "gpt": {
+        "evaluated": 0,
+        "unknown": 1440
+      },
+      "python": {
+        "evaluated": 0,
+        "unknown": 1440
+      }
+    },
+    "environmentDays": {
+      "up": 27,
+      "down": 73,
+      "flat": 0,
+      "unknown": 20
+    },
+    "observedCells": 6,
+    "totalCells": 108,
+    "evaluatedLeafCount": 3,
+    "unknownLeafCount": 51,
+    "scope": "Up/down environment cells only. Not a PIT roster, execution estimate or performance certification.",
+    "pass": 411,
+    "fail": 2973,
+    "unknown": 61416,
+    "immature": 10,
+    "unavailable": 401,
+    "unavailableReasons": {
+      "unavailablePrice": 0,
+      "corporateAction": 25,
+      "unknownAction": 376,
+      "unknownBasis": 0
+    },
+    "passH5n": 0,
+    "measuredLeafNames": [
+      "playbook:platform_breakout",
+      "playbook:trend_pullback",
+      "playbook:momentum_acceleration"
+    ],
+    "windows": {
+      "inSample": {
+        "status": "no-comparable-pairs",
+        "counts": {
+          "opportunities": 876,
+          "unknownDecisions": 876,
+          "receiptUnavailable": 0,
+          "executionUnavailable": 0,
+          "conflictingExecution": 0,
+          "missingVersion": 0,
+          "comparable": 0,
+          "coTriggered": 0,
+          "singleTriggered": 0,
+          "noPass": 0
+        }
+      },
+      "outOfSample": {
+        "status": "no-comparable-pairs",
+        "counts": {
+          "opportunities": 540,
+          "unknownDecisions": 540,
+          "receiptUnavailable": 0,
+          "executionUnavailable": 0,
+          "conflictingExecution": 0,
+          "missingVersion": 0,
+          "comparable": 0,
+          "coTriggered": 0,
+          "singleTriggered": 0,
+          "noPass": 0
+        }
+      },
+      "unassigned": {
+        "status": "no-comparable-pairs",
+        "counts": {
+          "opportunities": 24,
+          "unknownDecisions": 24,
+          "receiptUnavailable": 0,
+          "executionUnavailable": 0,
+          "conflictingExecution": 0,
+          "missingVersion": 0,
+          "comparable": 0,
+          "coTriggered": 0,
+          "singleTriggered": 0,
+          "noPass": 0
+        }
+      }
+    },
+    "canTrade": false,
+    "live": false,
+    "effectVerified": false,
+    "http": {
+      "route": "/api/research/rule-comparison",
+      "viewerDenied": true,
+      "crossDateRejected": 12,
+      "missing": [
+        "gpt",
+        "python"
+      ],
+      "results": [
+        {
+          "symbol": "600000",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 1,
+            "failed": 4,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0.2
+          },
+          "bazi": {
+            "total": 4,
+            "known": 1,
+            "passed": 1,
+            "failed": 0,
+            "unknown": 3,
+            "coverageRate": 0.25,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "600519",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 0,
+            "failed": 5,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0
+          },
+          "bazi": {
+            "total": 4,
+            "known": 1,
+            "passed": 1,
+            "failed": 0,
+            "unknown": 3,
+            "coverageRate": 0.25,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "600884",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 2,
+            "failed": 3,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0.4
+          },
+          "bazi": {
+            "total": 4,
+            "known": 2,
+            "passed": 2,
+            "failed": 0,
+            "unknown": 2,
+            "coverageRate": 0.5,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "601318",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 0,
+            "failed": 5,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0
+          },
+          "bazi": {
+            "total": 4,
+            "known": 2,
+            "passed": 2,
+            "failed": 0,
+            "unknown": 2,
+            "coverageRate": 0.5,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "601398",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 2,
+            "failed": 3,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0.4
+          },
+          "bazi": {
+            "total": 4,
+            "known": 1,
+            "passed": 1,
+            "failed": 0,
+            "unknown": 3,
+            "coverageRate": 0.25,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "000001",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 1,
+            "failed": 4,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0.2
+          },
+          "bazi": {
+            "total": 4,
+            "known": 2,
+            "passed": 2,
+            "failed": 0,
+            "unknown": 2,
+            "coverageRate": 0.5,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "000333",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 0,
+            "failed": 5,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0
+          },
+          "bazi": {
+            "total": 4,
+            "known": 2,
+            "passed": 2,
+            "failed": 0,
+            "unknown": 2,
+            "coverageRate": 0.5,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "000651",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 1,
+            "failed": 4,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0.2
+          },
+          "bazi": {
+            "total": 4,
+            "known": 1,
+            "passed": 1,
+            "failed": 0,
+            "unknown": 3,
+            "coverageRate": 0.25,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "000858",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 0,
+            "failed": 5,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0
+          },
+          "bazi": {
+            "total": 4,
+            "known": 1,
+            "passed": 1,
+            "failed": 0,
+            "unknown": 3,
+            "coverageRate": 0.25,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "002077",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 2,
+            "failed": 3,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0.4
+          },
+          "bazi": {
+            "total": 4,
+            "known": 2,
+            "passed": 2,
+            "failed": 0,
+            "unknown": 2,
+            "coverageRate": 0.5,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "002594",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 0,
+            "failed": 5,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0
+          },
+          "bazi": {
+            "total": 4,
+            "known": 2,
+            "passed": 2,
+            "failed": 0,
+            "unknown": 2,
+            "coverageRate": 0.5,
+            "knownPassRate": 1
+          }
+        },
+        {
+          "symbol": "300750",
+          "fourteen": {
+            "total": 14,
+            "known": 5,
+            "passed": 0,
+            "failed": 5,
+            "unknown": 9,
+            "coverageRate": 0.3571,
+            "knownPassRate": 0
+          },
+          "bazi": {
+            "total": 4,
+            "known": 2,
+            "passed": 2,
+            "failed": 0,
+            "unknown": 2,
+            "coverageRate": 0.5,
+            "knownPassRate": 1
+          }
+        }
+      ]
+    }
+  },
+  "radar": {
+    "archiveHash": "ea6738eff3f018d5294ced9d19b865b28da75ca732410c2fec6644442db5a35e",
+    "subsetHash": "5be4f83d487a6e634e2456ed16aa637df84b112852b151175fc88ac9a2a6d1e9",
+    "roles": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "minutePoints": {
+          "603069": 9,
+          "002617": 9,
+          "600259": 11,
+          "600123": 11,
+          "600271": 11,
+          "600784": 11,
+          "600868": 11,
+          "600160": 11,
+          "600895": 11,
+          "603383": 11,
+          "002660": 0
+        },
+        "componentReplay": [
+          {
+            "code": "002617",
+            "quoteAt": 1797816606000,
+            "below": false
+          },
+          {
+            "code": "600259",
+            "quoteAt": 1797816622000,
+            "below": false
+          },
+          {
+            "code": "600123",
+            "quoteAt": 1797816623000,
+            "below": false
+          },
+          {
+            "code": "600271",
+            "quoteAt": 1797816622000,
+            "below": false
+          },
+          {
+            "code": "600784",
+            "quoteAt": 1797816625000,
+            "below": false
+          },
+          {
+            "code": "600868",
+            "quoteAt": 1797816626000,
+            "below": true
+          },
+          {
+            "code": "600160",
+            "quoteAt": 1797816623000,
+            "below": false
+          },
+          {
+            "code": "600895",
+            "quoteAt": 1797816625000,
+            "below": false
+          },
+          {
+            "code": "002660",
+            "quoteAt": 1797816606000,
+            "below": false
+          },
+          {
+            "code": "002617",
+            "quoteAt": 1797817203000,
+            "below": false
+          },
+          {
+            "code": "600259",
+            "quoteAt": 1797817204000,
+            "below": false
+          },
+          {
+            "code": "600123",
+            "quoteAt": 1797817205000,
+            "below": false
+          },
+          {
+            "code": "600271",
+            "quoteAt": 1797817204000,
+            "below": false
+          },
+          {
+            "code": "600784",
+            "quoteAt": 1797817207000,
+            "below": false
+          },
+          {
+            "code": "600868",
+            "quoteAt": 1797817208000,
+            "below": true
+          },
+          {
+            "code": "600160",
+            "quoteAt": 1797817205000,
+            "below": false
+          },
+          {
+            "code": "600895",
+            "quoteAt": 1797817207000,
+            "below": false
+          },
+          {
+            "code": "603383",
+            "quoteAt": 1797817208000,
+            "below": false
+          },
+          {
+            "code": "002660",
+            "quoteAt": 1797817203000,
+            "below": false
+          },
+          {
+            "code": "002617",
+            "quoteAt": 1797823209000,
+            "below": false
+          },
+          {
+            "code": "600259",
+            "quoteAt": 1797823213000,
+            "below": false
+          },
+          {
+            "code": "600123",
+            "quoteAt": 1797823211000,
+            "below": true
+          },
+          {
+            "code": "600271",
+            "quoteAt": 1797823213000,
+            "below": false
+          },
+          {
+            "code": "600784",
+            "quoteAt": 1797823216000,
+            "below": false
+          },
+          {
+            "code": "600868",
+            "quoteAt": 1797823220000,
+            "below": true
+          },
+          {
+            "code": "600160",
+            "quoteAt": 1797823214000,
+            "below": false
+          },
+          {
+            "code": "600895",
+            "quoteAt": 1797823219000,
+            "below": false
+          },
+          {
+            "code": "603383",
+            "quoteAt": 1797823220000,
+            "below": false
+          },
+          {
+            "code": "002660",
+            "quoteAt": 1797823209000,
+            "below": false
+          }
+        ]
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "minutePoints": {
+          "603069": 9,
+          "002617": 9,
+          "600259": 11,
+          "600123": 11,
+          "600271": 11,
+          "600784": 11,
+          "600868": 11,
+          "600160": 11,
+          "600895": 11,
+          "603383": 11,
+          "002660": 0
+        },
+        "componentReplay": [
+          {
+            "code": "002617",
+            "quoteAt": 1797816606000,
+            "below": false
+          },
+          {
+            "code": "600259",
+            "quoteAt": 1797816622000,
+            "below": false
+          },
+          {
+            "code": "600123",
+            "quoteAt": 1797816623000,
+            "below": false
+          },
+          {
+            "code": "600271",
+            "quoteAt": 1797816622000,
+            "below": false
+          },
+          {
+            "code": "600784",
+            "quoteAt": 1797816625000,
+            "below": false
+          },
+          {
+            "code": "600868",
+            "quoteAt": 1797816626000,
+            "below": true
+          },
+          {
+            "code": "600160",
+            "quoteAt": 1797816623000,
+            "below": false
+          },
+          {
+            "code": "600895",
+            "quoteAt": 1797816625000,
+            "below": false
+          },
+          {
+            "code": "002660",
+            "quoteAt": 1797816606000,
+            "below": false
+          },
+          {
+            "code": "002617",
+            "quoteAt": 1797817203000,
+            "below": false
+          },
+          {
+            "code": "600259",
+            "quoteAt": 1797817204000,
+            "below": false
+          },
+          {
+            "code": "600123",
+            "quoteAt": 1797817205000,
+            "below": false
+          },
+          {
+            "code": "600271",
+            "quoteAt": 1797817204000,
+            "below": false
+          },
+          {
+            "code": "600784",
+            "quoteAt": 1797817207000,
+            "below": false
+          },
+          {
+            "code": "600868",
+            "quoteAt": 1797817208000,
+            "below": true
+          },
+          {
+            "code": "600160",
+            "quoteAt": 1797817205000,
+            "below": false
+          },
+          {
+            "code": "600895",
+            "quoteAt": 1797817207000,
+            "below": false
+          },
+          {
+            "code": "603383",
+            "quoteAt": 1797817208000,
+            "below": false
+          },
+          {
+            "code": "002660",
+            "quoteAt": 1797817203000,
+            "below": false
+          },
+          {
+            "code": "002617",
+            "quoteAt": 1797823209000,
+            "below": false
+          },
+          {
+            "code": "600259",
+            "quoteAt": 1797823213000,
+            "below": false
+          },
+          {
+            "code": "600123",
+            "quoteAt": 1797823211000,
+            "below": true
+          },
+          {
+            "code": "600271",
+            "quoteAt": 1797823213000,
+            "below": false
+          },
+          {
+            "code": "600784",
+            "quoteAt": 1797823216000,
+            "below": false
+          },
+          {
+            "code": "600868",
+            "quoteAt": 1797823220000,
+            "below": true
+          },
+          {
+            "code": "600160",
+            "quoteAt": 1797823214000,
+            "below": false
+          },
+          {
+            "code": "600895",
+            "quoteAt": 1797823219000,
+            "below": false
+          },
+          {
+            "code": "603383",
+            "quoteAt": 1797823220000,
+            "below": false
+          },
+          {
+            "code": "002660",
+            "quoteAt": 1797823209000,
+            "below": false
+          }
+        ]
+      }
+    ],
+    "live": false,
+    "fullArchive": false,
+    "nextSessionVerified": false,
+    "pushCalls": 0
+  },
+  "sector": {
+    "status": "unknown",
+    "records": 0,
+    "errors": [
+      {
+        "category": "industry",
+        "httpStatus": 503,
+        "reason": "http-error"
+      },
+      {
+        "category": "concept",
+        "httpStatus": 503,
+        "reason": "http-error"
+      }
+    ],
+    "verified": true,
+    "raw": [
+      "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925"
+    ]
+  },
+  "risk": {
+    "scope": "real Eastmoney fast news, disposable simulated lot only",
+    "symbol": "603659",
+    "evidence": {
+      "now": 1797840831048,
+      "source": "eastmoney-fast-news",
+      "eventId": "202612203959904298",
+      "publishedAt": 1797782760000,
+      "receivedAt": 1797840831048,
+      "recordedAt": 1797840831048,
+      "eventHash": "14a79ed9124b2fb6a478190d6c7811e0c9057ff37301f9e1ff9c7fef5ed0501d",
+      "total": 100,
+      "generalWindow": 50,
+      "rejected": 0
+    },
+    "rawSha256": "65c41c9dcf9fcf7226a4dc70dc2b53ba3f32a782cd3cbbb5b85dfeba893d1426",
+    "generalPageContainsEvent": false,
+    "status": "incomplete-evidence",
+    "unknown": 20,
+    "verifiedLive": false,
+    "viewerAndAnonymousDenied": true,
+    "preIsolated": true,
+    "readDidNotChangeStores": true,
+    "visibleWidths": [
+      390,
+      1440
+    ],
+    "pushCalls": 0,
+    "canTrade": false
+  },
+  "breadth": {
+    "day": "2026-12-21",
+    "sha256": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+    "roster": 5582,
+    "observed": 5574,
+    "excluded": 8,
+    "up": 4713,
+    "down": 776,
+    "flat": 85,
+    "eligible": 3031,
+    "evaluated": 0,
+    "decisionUsable": false
+  }
+}

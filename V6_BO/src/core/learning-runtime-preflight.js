@@ -56,12 +56,26 @@ function probe(model){return new Promise(resolve=>{
   req.on('error',()=>finish('unavailable'));
  }catch{finish('unavailable');}
 });}
+// Missing local evidence can be diagnosed without disclosing a path, opening a
+// new dataset, or confusing the existence of a file with accepted evidence.
+function missingInputs(cycle){
+ const missing=[];
+ for(const [key,kind] of [['historyFile','history'],['picksFile','picks'],['factorsFile','factors']]){
+  const file=safeNew(cycle[key]);
+  const stat=fs.lstatSync(file,{throwIfNoEntry:false});
+  if(!stat)missing.push(kind);
+  else if(!stat.isFile())throw Error('invalid input type');
+ }
+ return missing;
+}
 async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=process.env}={}){
  const time=Number.isSafeInteger(now)&&now>0?now:null;
  const model=modelConfig(env||{});
  if(probeModel===true&&model.status==='not-probed'){model.status=await probe(model);model.checkedAt=time;}
  delete model.url;
- const report={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt:time,readOnly:true,researchOnly:true,canTrade:false,productionWeightsChanged:false,overall:'unconfigured',nextAction:'configure-private-research-agent',configuration:{status:'unconfigured'},model,current:{status:'unconfigured',nextAction:null,sourceDay:null,captureDays:null},lastRun:null};
+ const report={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt:time,readOnly:true,researchOnly:true,canTrade:false,productionWeightsChanged:false,
+  shadowOnly:true,autoPromotion:false,eligibleForPromotion:false,productionStrategyChanged:false,canNotify:false,
+  overall:'unconfigured',nextAction:'configure-private-research-agent',configuration:{status:'unconfigured'},model,current:{status:'unconfigured',nextAction:null,sourceDay:null,captureDays:null},lastRun:null};
  const file=env?.V6_FACTOR_AGENT_CONFIG_FILE;
  if(!file)return report;
  report.configuration.status='invalid';report.current.status='not-checked';
@@ -88,11 +102,21 @@ async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=proce
    ['preview-ready','needs-data','unchanged'].includes(preview.status)?preview.status:'blocked';
   let nextAction=actions.has(preview.nextAction)?preview.nextAction:'audit-private-research-artifacts-before-retry';
   if(status==='unchanged'){
+   // The agent validated the frozen receipts under its journal guard.
+   // Once today is frozen only observation can proceed. Capture readiness
+   // does not check historical provider, dataset or price-basis continuity.
+   const today=new Date(now+8*3600000).toISOString().slice(0,10);
+   const frozen=fs.existsSync(safeNew(path.join(config.cycle.captureDir,'receipt-'+today+'.json')));
    let ready=false;
-   for(const mode of ['capture','observe'])try{if(checkSource(config.cycle,mode,now).status==='ready')ready=true;}catch{}
+   if(!frozen){
+    try{ready=checkSource(config.cycle,'capture',now).status==='ready';}
+    catch{/* Missing picks can still allow observation of earlier captures. */}
+   }
+   if(!ready&&fs.existsSync(config.cycle.historyFile))ready=checkSource(config.cycle,'observe',now).status==='ready';
    if(!ready){status='needs-data';nextAction='provide-current-day-authorized-source';}
   }
   report.current={status,nextAction,sourceDay:typeof preview.sourceDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(preview.sourceDay)?preview.sourceDay:null,captureDays:Number.isSafeInteger(preview.captureDays)&&preview.captureDays>=0?preview.captureDays:null};
+  if(status==='needs-data')report.current.missingInputs=missingInputs(config.cycle);
  }catch{report.current={status:'blocked',nextAction:'audit-private-research-artifacts-before-retry',sourceDay:null,captureDays:null};}
  if(report.current.status==='blocked'){report.overall='blocked';report.nextAction=report.current.nextAction;}
  else if(['invalid-config','unavailable','digest-mismatch'].includes(model.status)){report.overall='blocked';report.nextAction='check-local-model-configuration';}

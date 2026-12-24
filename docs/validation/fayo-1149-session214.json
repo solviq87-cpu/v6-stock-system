@@ -1,0 +1,31 @@
+{
+  "temporary": true,
+  "physicalDevice": false,
+  "pushCalls": 0,
+  "observations": [
+    {
+      "entry": "/",
+      "width": 1440,
+      "roles": [
+        "view",
+        "edit",
+        "anonymous",
+        "view"
+      ],
+      "privateDomRemoved": true,
+      "writes": 0
+    },
+    {
+      "entry": "/m",
+      "width": 390,
+      "roles": [
+        "view",
+        "edit",
+        "anonymous",
+        "view"
+      ],
+      "privateDomRemoved": true,
+      "writes": 0
+    }
+  ]
+}

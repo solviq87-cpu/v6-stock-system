@@ -38,3 +38,28 @@ test('manual revoke and prune use durable commit before SSE/session invalidation
   assert.match(prune,/revokeViewSessionsForDevices\(prunedViewDigests\)/);
   assert.match(prune,/if \(removed\) closeRevokedSseConnections\(\)/);
 });
+
+test('manual cleanup removes stale and duplicate grants exactly once after durable save',()=>{
+ const block=source.slice(source.indexOf("if (p === '/api/lock/devices' && req.method === 'POST')"));
+ const run=env=>vm.runInNewContext('(()=>{'+block.slice(0,block.indexOf('\n  }')+4)+'})()', {structuredClone,...env});
+ const now=Date.now(),fresh={ts:now,fp:'same'},old={ts:now-31*86400000,fp:'old'};
+ const store={devices:{fresh,old},view:{devices:{later:fresh,earlier:{ts:now-10000,fp:'same'}}},revoked:{}};
+ const events=[];
+ let save=false;
+ const env={p:'/api/lock/devices',req:{method:'POST'},res:{},body:JSON.stringify({action:'prune',days:30}),
+  isEditorReq:()=>true,_clampInt:x=>x,accessSecret:store,viewStore:()=>store.view,_revokedBag:()=>store.revoked,
+  saveAccessOrRestore:before=>{if(!save)Object.assign(store,before);else events.push('saved');return save;},
+  revokeViewSessionsForDevices:keys=>events.push(...keys),revokeEditSessionsForDevices:keys=>events.push(...keys),
+  closeRevokedSseConnections:()=>events.push('close'),json:(_,data)=>data};
+ const before=structuredClone(store);
+ assert.equal(run(env).ok,false);
+ assert.deepEqual(store,before);
+ assert.deepEqual(events,[]);
+ save=true;
+ assert.equal(run(env).removed,2);
+ assert.deepEqual(events,['saved','earlier','old','close']);
+ assert.deepEqual(Object.keys(store.devices),['fresh']);
+ assert.deepEqual(Object.keys(store.view.devices),['later']);
+ assert.equal(run(env).removed,0);
+ assert.deepEqual(Object.keys(store.revoked).sort(),['earlier','old']);
+});

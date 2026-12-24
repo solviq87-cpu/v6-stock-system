@@ -309,3 +309,36 @@ test('model configuration changes invalidate agent idle memory without exposing 
  const first=fresh.runAgent(config,{apply:true,now});assert.equal(first.status,'research-cycle-completed-not-certified');assert.equal(fresh.runAgent(config,{apply:true,now}).status,'unchanged');assert.equal(calls,1);
  delete process.env.V6_LOCAL_LEARNING_DIGEST;assert.throws(()=>fresh.runAgent(config,{apply:true,now}),/agent-local-model-digest-required/);process.env.V6_LOCAL_LEARNING_DIGEST='b'.repeat(64);const second=fresh.runAgent(config,{apply:true,now});assert.equal(second.status,'research-cycle-completed-not-certified');assert.equal(calls,2);assert.equal(JSON.stringify(second).includes('127.0.0.1'),false);
 });
+test('late history needs a timely source before asking for frozen picks',t=>{
+ const {config}=setup(t),file=config.cycle.historyFile;
+ const history=JSON.parse(fs.readFileSync(file));
+ fs.unlinkSync(config.cycle.picksFile);
+ assert.equal(runAgent(config,{now}).nextAction,'provide-causal-current-day-picks-and-factor-evidence');
+ const later=now+86400000;
+ fs.writeFileSync(file,JSON.stringify({...history,observedAt:later-1000}));
+ const state=runAgent(config,{apply:true,now:later});
+ assert.equal(state.nextAction,'provide-current-day-authorized-source');
+ assert.equal(state.sourceDay,null);
+ assert.equal(readAgentStatus(config.outputDir).status,'needs-data');
+ assert.equal(fs.existsSync(config.cycle.modelDir),false);
+});
+
+test('sealed shadow evidence cannot claim production authority or change the agent journal',t=>{
+ const {config}=setup(t);
+ runAgent(config,{apply:true,now});
+ const status=readAgentStatus(config.outputDir),dir=config.cycle.modelDir;
+ fs.mkdirSync(dir,{recursive:true});
+ for(const flag of ['autoPromotion','eligibleForPromotion','productionStrategyChanged','canNotify',
+                    'verifiedLive','shadowOnly','researchOnly']){
+  const record={schemaVersion:1,mode:'v6-factor-shadow-evolution-v1',trainingEnd:'2026-09-18',
+   canTrade:false,productionWeightsChanged:false,[flag]:!flag.endsWith('Only')};
+  const fingerprint=hash(record);
+  const file=path.join(dir,'shadow-'+record.trainingEnd+'-'+fingerprint.slice(0,12)+'.json');
+  fs.writeFileSync(file,JSON.stringify({...record,fingerprint}),{mode:0o600});
+  assert.throws(()=>runAgent(config,{apply:true,now:now+1}),/stopped-check-private/,flag);
+  assert.deepEqual(readAgentStatus(config.outputDir),status);
+  assert.deepEqual(fs.readdirSync(dir),[path.basename(file)]);
+  fs.unlinkSync(file);
+ }
+ assert.equal(runAgent(config,{apply:true,now:now+2}).eventFingerprint,status.eventFingerprint);
+});

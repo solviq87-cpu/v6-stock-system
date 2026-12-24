@@ -1,3 +1,4 @@
+import {monthlyFacts} from './etf-monthly-facts.mjs';
 import {h, section, field, empty, note, table, dateTime, money, button, safeLink, updateReadout} from './ui.js';
 import {newsRows} from './market-evidence.js';
 
@@ -32,9 +33,10 @@ function etfPanels(report,ctx){
     windows.length>1?detail('其他可比窗口',table([{label:'窗口结束',value:r=>dateTime(r.endAt)},{label:'宽基（元）',value:r=>money(r.broadAmountCny)},
       {label:'行业（元）',value:r=>money(r.industryAmountCny)},{label:'来源',key:'source'}],windows.slice(1))):null):
     empty('尚无可比的五分钟成交窗口','等待同一来源、同一时段的宽基和行业 ETF 成交记录。');
-  const months=array(report.monthly);
+  const months=array(report.monthly),changes=monthlyFacts(report);
   return h('div',{class:'fy-stack'},
     section('宽基与行业资金','五分钟二级成交 · 仅研究',minute),
+    changes.length?section('相邻月份成交额','深交所月报 · 同一基金及跟踪指数，仅反映二级市场成交，净申赎未知。',...changes.map(line=>note(line))):null,
     section('ETF 月度档案','按原披露期展示深交所证券成交月报。',months.length?months.map(m=>
       detail(m.month+' 月报 · '+m.records.length+' 条观察记录',
         note('原始发布时间未知 · 本地入档 '+dateTime(m.availableAt)),

@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const {EventEmitter} = require('node:events');
 const {createMarketRequestGovernor, isMarketRestrictionError} = require('../src/core/market-request-governor');
-const {dailyKlineCoversMore} = require('../src/core/kline-source-continuity');
+const {dailyKlineCoversMore,poolDailySnapshot} = require('../src/core/kline-source-continuity');
 const source = fs.readFileSync(require.resolve('../em'), 'utf8');
 const epoch = Date.parse('2026-11-13T10:00:00+08:00');
 const flush = async () => { for (let n = 0; n < 40; n++) await Promise.resolve(); };
@@ -39,14 +39,18 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
     starts.push({transport: 'node', url, at: time.now() - epoch});
     const req = new EventEmitter(); req.destroy = error => { if (error) queueMicrotask(() => req.emit('error', error)); };
     queueMicrotask(() => {
-      const input = respond(url, starts.length);
+      const input = respond(url, starts.length, options);
       if (input.error) { req.emit('error', input.error); return; }
       const response = new EventEmitter(); response.statusCode = input.status || 200; response.headers = input.headers || {}; response.resume = () => {};
       callback(response); response.emit('data', Buffer.from(input.body || '{}')); response.emit('end');
     });
     return req;
   }};
-  const context = vm.createContext({module: {exports: {}}, Buffer, TextDecoder, URL, Date: Clock,
+  const context = vm.createContext({AbortSignal:{timeout(ms){
+    const controller=new AbortController();
+    time.setTimeout(()=>controller.abort(),ms);
+    return controller.signal;
+  }},module: {exports: {}}, Buffer, TextDecoder, URL, Date: Clock,
     Math: Object.assign(Object.create(Math), {random: () => 0}),
     __dirname: '/nonexistent/v6-offline-fixture', console: {log() {}, warn() {}, error() {}},
     setTimeout: time.setTimeout, clearTimeout: time.clearTimeout,
@@ -75,7 +79,7 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
       if (name === './src/core/kline-source-continuity') return require('../src/core/kline-source-continuity');
       throw Error('unexpected fixture require: ' + name);
     }});
-  vm.runInContext(source + '\nmodule.exports.fixture = {getPaged, curlGet, txGet, thsGet, markEmKlineFailure: _emKlineBad};', context);
+  vm.runInContext(source + '\nmodule.exports.fixture = {fetchBatchSnapshotEM,requestQuoteBytes,getPaged, curlGet, txGet, thsGet, markEmKlineFailure: _emKlineBad};', context);
   context.module.exports.setProviderCalendar(day=>day!=='2026-10-01');
   return {api: context.module.exports, governor, starts, temporary, ...time,
     inject(start){context.start=start;vm.runInContext("getPaged=start;fetchKline=start",context);},
@@ -576,7 +580,7 @@ test('rebuild and append retain reported zero turnover and preserve missing turn
 });
 test('a truncated, older or malformed response cannot evict retained pool history from memory or disk',async()=>{
  const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
- const start=server.indexOf('    if (Date.now() - _poolT0 > _poolBudget) return null;');
+ const start=server.indexOf('    if (!scanIsCurrent() || Date.now() - _poolT0 > _poolBudget) return null;');
  const end=server.indexOf('  }, 20);',start);assert.ok(start>0&&end>start);
  const block=server.slice(start,end);
  const code='000001',tradeKey='2026-11-13',now=Date.parse(tradeKey+'T16:00:00+08:00');
@@ -588,6 +592,8 @@ test('a truncated, older or malformed response cannot evict retained pool histor
   {rows:[bar(tradeKey)],coverage:{observed:1,requested:2,complete:false}},
   {rows:[bar('2025-12-01'),bar('2025-12-02')]},
   {rows:'invalid'},
+  ...[{code:'600000'},{adjust:'unadjusted'},{receivedAt:now+1},{withdrawn:true},{src:null},
+      {rows:[bar('2026-11-12'),{...bar(tradeKey),mock:true}]}].map(patch=>({rows:[bar('2026-11-12'),bar(tradeKey)],...patch})),
   {rows:[bar('2026-11-12'),{...bar(tradeKey),high:8}]},
   {rows:[bar('2026-11-12'),{close:10}]}
  ];
@@ -596,8 +602,8 @@ test('a truncated, older or malformed response cannot evict retained pool histor
   for(const layer of ['memory','disk']){
    const S={klines:new Map(layer==='memory'?[[code,old]]:[])};
    const writes=[],sets=[];
-   const ctx={S,code,tradeKey,todayDash:tradeKey,path,KLINE_CACHE:'/fixture',_poolT0:now,_poolBudget:60000,
-    Date:Clock,JSON,dailyKlineCoversMore,kdone:0,kHit:0,kStale:0,em:{fetchKline:async()=>response},
+   const ctx={scanIsCurrent:()=>true,S,code,tradeKey,todayDash:tradeKey,path,KLINE_CACHE:'/fixture',_poolT0:now,_poolBudget:60000,
+    Date:Clock,JSON,dailyKlineCoversMore,poolDailySnapshot,kdone:0,kHit:0,kStale:0,em:{fetchKline:async()=>response},
     klineSet:(_code,value)=>sets.push(value),
     fs:{existsSync:()=>layer==='disk',readFileSync:()=>{
      if(layer!=='disk')throw Error('no disk fixture');
@@ -884,12 +890,23 @@ test('focus reorders already approved transports only during a short streak back
  const check=at=>c.preferFocusBackup(at);
  for(let i=0;i<3;i++){
   assert.equal(check(epoch+i*5000),false);
-  em.push({asOf:epoch+i*5000,counts:{requested:5,inWindow:0,unavailable:5}});
-  tx.push({asOf:epoch+i*5000,counts:{requested:5,inWindow:5},timing:{eligible:5,counts:{}}});
+  const pairToken=Symbol();
+  em.push({pairToken,asOf:epoch+i*5000,counts:{requested:5,inWindow:0,unavailable:5}});
+  tx.push({pairToken,asOf:epoch+i*5000,counts:{requested:5,inWindow:5},timing:{eligible:5,counts:{}}});
  }
  assert.equal(check(epoch+15000),false,'rotating symbols lack paired source clocks');
  for(const row of tx)row.timing.counts.advancedReceived5To10=5;
  assert.equal(check(epoch+15000),true);
+ const trace={};
+ assert.equal(c.preferFocusBackup(epoch+15000,trace),true);
+ assert.equal(trace.reason,'three-paired-recoveries');
+ const shared=tx[1].pairToken;
+ for(const other of [null,Symbol()]){
+  tx[1].pairToken=other;
+  assert.equal(c.preferFocusBackup(epoch+15000,trace),false,'same time and size cannot certify a shared sample');
+  assert.equal(trace.reason,'paired-recovery-unverified');
+ }
+ tx[1].pairToken=shared;
  assert.equal(check(epoch+30000),false);
  tx[2].timing.counts.sourceRepeated=1;assert.equal(check(epoch+15000),false);
  tx[2].timing.counts.sourceRepeated=0;em[0].counts.conflict=1;assert.equal(check(epoch+15000),false);
@@ -968,4 +985,104 @@ test('paged EM scan rejects unsuccessful or simulated envelopes before normaliza
   assert.deepEqual(Array.from(rows,row=>row.code),level==='row'?['000002']:[]);
   assert.deepEqual(events[0],level==='row'?[['000002'],'returned']:[[],'invalid']);
  }
+});
+
+test('focus cannot confirm with an already dispatched shared request even within the same millisecond',async()=>{
+ const a=new WeakMap(),b=new WeakMap();
+ let joined;
+ const read=dispatches=>h.api.fetchBatchSnapshot(['000001'],{monitor:true,dispatches});
+ const h=fixture({respond:()=>{
+   if(!joined)joined=read(b);
+   return {body:JSON.stringify({data:{diff:[{f12:'000001',f2:10,f124:epoch/1000,wire:{startedAt:epoch}}]}})};
+ }});
+ const [first]=await read(a),[second]=await joined;
+ assert.equal(h.starts.length,1);
+ assert.equal(a.get(first),epoch);
+ assert.equal(second.receivedAt,first.receivedAt);
+ assert.equal(b.has(second),false);
+ const fresh=read(b);
+ await h.advance(1000);
+ const [later]=await fresh;
+ assert.equal(b.get(later),epoch+1000);
+ assert.equal(b.has(JSON.parse(JSON.stringify(later))),false);
+});
+
+test('focus dispatch witness follows the selected Tencent or curl response after budget admission',async()=>{
+ for(const backup of ['tencent','curl']){
+  const fields=Object.assign(Array(50).fill(''),{1:'stock',2:'000001',3:'10',30:'20261113100000'});
+  const h=fixture({respond:url=>url.includes('gtimg')?{body:'v_sz000001="'+fields.join('~')+'";'}:
+    {body:backup==='curl'?'{}':'{"data":{"diff":[]}}'},
+    curlResponse:()=>({status:200,body:JSON.stringify({data:{diff:[{f12:'000001',f2:10,f124:epoch/1000}]}})})});
+  const dispatches=new WeakMap();
+  const read=h.api.fetchBatchSnapshot(['000001'],{monitor:true,dispatches});
+  await h.advance(3000);
+  const [row]=await read;
+  assert.equal(row.quoteSource,backup==='curl'?'eastmoney':'tencent');
+  assert.equal(h.starts.length,2);
+  assert.equal(dispatches.get(row),epoch+h.starts[1].at);
+ }
+});
+
+test('a drifting repair window preserves displaced quotes and never reopens the intact tail',async()=>{
+ for(const variant of ['shift','shorter','conflict']){
+  const requests=[];
+  const h=fixture({respond:url=>{
+   const page=Number(new URL(url).searchParams.get('pn'));
+   requests.push(page);
+   const repair=page===1&&requests.length>1;
+   const start=page===2?101:repair?(variant==='shorter'?99:2):1;
+   const end=page===2?101:repair?(variant==='shorter'?100:101):99;
+   const diff=Array.from({length:end-start+1},(_,i)=>({
+    f12:String(start+i).padStart(6,'0'),f14:'fixture',f124:epoch/1000,
+    f2:variant==='conflict'&&repair&&start+i===2?12:10
+   }));
+   return {body:JSON.stringify({data:{total:101,diff}})};
+  }});
+  const repairs=[];
+  const job=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001','000002','000100','000101']),
+   onBatch:(_,m)=>{if(m.repairRound)repairs.push([m.repairRound,...m.newCodes]);}});
+  await h.advance(30000);
+  assert.deepEqual(repairs,[[1,'000100']]);
+  const rows=await job,byCode=new Map(rows.map(r=>[r.code,r]));
+  assert.equal(rows.length,101,variant);
+  assert.equal(byCode.size,101);
+  assert.deepEqual(requests,[1,2,1]);
+  assert.equal(byCode.get('000001').receivedAt,epoch);
+  assert.equal(byCode.get('000101').receivedAt,epoch+1000);
+  assert.equal(byCode.get('000100').receivedAt,epoch+2000);
+  if(variant==='conflict'){
+   const disputed=byCode.get('000002');
+   assert.equal(disputed.sourceConflict,true);
+   assert.equal(disputed.canNotify,false);
+   assert.deepEqual(Array.from(disputed.quoteConflictEvidence,r=>r.price),[10,12]);
+  }
+ }
+});
+
+test('a slow focus failure exhausts the primary budget without another transport',async()=>{
+  const f=fixture({respond:()=>{f.stall(2500);return {error:Error('ECONNRESET')};}});
+  const first=rejected(f.api.fixture.fetchBatchSnapshotEM(['600519'],{monitor:true}));
+  await f.advance(10000);
+  assert.match((await first).message,/主源时间已用完/);
+  assert.deepEqual(f.starts.map(r=>r.transport),['node']);
+});
+
+test('focus waits for provider budget only within its queue allowance',async()=>{
+  const f=fixture();
+  const get=i=>f.api.fixture.requestQuoteBytes('https://qt.gtimg.cn/q=sh60000'+i,{focusWire:true});
+  const reads=[get(1),get(2),get(3),rejected(get(4))];
+  await f.advance(3500);
+  const results=await Promise.all(reads);
+  assert.equal(results[3].code,'MARKET_QUEUE_ABORTED');
+  assert.equal(results[3].rejectedBeforeStart,true);
+  assert.deepEqual(f.starts.map(r=>r.at),[0,1000,2000]);
+});
+
+test('focus wire time includes queueing without shortening ordinary quote reads',async()=>{
+  const timeouts=[];
+  const f=fixture({respond:(_url,_n,options)=>{timeouts.push(options.timeout);return {};}});
+  const reads=[1,2,3].map(i=>f.api.fixture.requestQuoteBytes('https://qt.gtimg.cn/q=sh60000'+i,{focusWire:i!==3}));
+  await f.advance(3500);
+  await Promise.all(reads);
+  assert.deepEqual(timeouts,[4000,3000,8000]);
 });

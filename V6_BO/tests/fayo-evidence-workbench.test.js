@@ -139,3 +139,18 @@ test('replay separates a known weekend from an unavailable exchange calendar wit
   assert.equal(out.rows.length,7);assert.equal(out.canTrade,false);assert.equal(out.canNotify,false);
  }
 });
+
+test('private template readback rechecks authority after the journal projection',async t=>{
+ const {root}=setup(t);
+ const input={action:'save-template',raw:'精选评分前5',expectedRevision:0,requestId:'template_revoke_130'};
+ const read=W.readTemplates;
+ let allowed=true;
+ t.mock.method(W,'readTemplates',(...args)=>{
+   const result=read(...args);
+   allowed=false;
+   return result;
+ });
+ await assert.rejects(require('../src/server/research-workspace-job').runWorkbenchRequest(
+   {roots:{root},query:{},input},()=>allowed),{httpStatus:403});
+ assert.equal(read(root).templates[0].revision,1);
+});

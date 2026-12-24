@@ -80,7 +80,9 @@ const request=(port,url,method='GET',obj=null,token='',extraHeaders={})=>new Pro
 
   const adaptiveInput=require('./helpers/adaptive-fixture').fixture(65);adaptiveInput.simulation={start:45,end:64,topN:2};
   const adaptiveResult=await request(p,'/api/research/adaptive-market','POST',adaptiveInput,token);assert.equal(adaptiveResult.body.ok,true,JSON.stringify(adaptiveResult.body).slice(0,300));assert.equal(adaptiveResult.body.result.canTrade,false);assert.equal(adaptiveResult.body.result.indexModels.a50.instrument,'index');assert.ok(adaptiveResult.body.result.simulation.orders.length);checks+=4;
-  const savedLatest=await request(p,'/api/research/adaptive-latest?outputRoot=/etc','GET',null,token);assert.equal(savedLatest.body.status,'verified');assert.equal(savedLatest.body.sourceStatus,'simulated');assert.equal(savedLatest.body.revision,1);assert.equal(savedLatest.body.stale,true);checks+=4;
+  const forbiddenRoot=await request(p,'/api/research/adaptive-latest?outputRoot=/etc','GET',null,token);
+  assert.equal(forbiddenRoot.status,400);assert.equal(forbiddenRoot.body.ok,false);assert.equal(forbiddenRoot.body.revision,undefined);checks+=3;
+  const savedLatest=await request(p,'/api/research/adaptive-latest','GET',null,token);assert.equal(savedLatest.body.status,'verified');assert.equal(savedLatest.body.sourceStatus,'simulated');assert.equal(savedLatest.body.revision,1);assert.equal(savedLatest.body.stale,true);checks+=4;
   const latestPost=await request(p,'/api/research/adaptive-latest','POST',{},token);assert.equal(latestPost.status,405);checks++;
   const savedPath=path.join(monitorRoot,'reports',savedReport.reportFile),savedBytes=fs.readFileSync(savedPath);fs.writeFileSync(savedPath,'broken');
   const brokenLatest=await request(p,'/api/research/adaptive-latest','GET',null,token);assert.equal(brokenLatest.status,422);assert.equal(brokenLatest.body.result,undefined);checks+=2;fs.writeFileSync(savedPath,savedBytes);

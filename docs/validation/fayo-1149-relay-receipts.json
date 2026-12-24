@@ -1,0 +1,102 @@
+{
+  "day": "2026-12-18",
+  "source": "eastmoney+tencent",
+  "poolReceivedAt": 1797724923428,
+  "sealedByLevel": [
+    {
+      "level": 1,
+      "count": 40
+    },
+    {
+      "level": 2,
+      "count": 8
+    },
+    {
+      "level": 3,
+      "count": 2
+    }
+  ],
+  "excludedBroken": 17,
+  "unknownLevel": 0,
+  "roles": {
+    "edit": {
+      "width": 1440,
+      "pools": {
+        "POOL05": {
+          "rows": 40,
+          "sample": {
+            "code": "000796",
+            "level": 1,
+            "price": 3.38,
+            "breakCount": 2,
+            "quoteAt": 1797581697000,
+            "receivedAt": 1797722161069
+          }
+        },
+        "POOL06": {
+          "rows": 8,
+          "sample": {
+            "code": "000573",
+            "level": 2,
+            "price": 5.07,
+            "breakCount": 4,
+            "quoteAt": 1797581661000,
+            "receivedAt": 1797722161069
+          }
+        },
+        "POOL07": {
+          "rows": 10,
+          "sample": {
+            "code": "000573",
+            "level": 2,
+            "price": 5.07,
+            "breakCount": 4,
+            "quoteAt": 1797581661000,
+            "receivedAt": 1797722161069
+          }
+        }
+      }
+    },
+    "view": {
+      "width": 390,
+      "pools": {
+        "POOL05": {
+          "rows": 40,
+          "sample": {
+            "code": "000796",
+            "level": 1,
+            "price": 3.38,
+            "breakCount": 2,
+            "quoteAt": 1797581697000,
+            "receivedAt": 1797722161069
+          }
+        },
+        "POOL06": {
+          "rows": 8,
+          "sample": {
+            "code": "000573",
+            "level": 2,
+            "price": 5.07,
+            "breakCount": 4,
+            "quoteAt": 1797581661000,
+            "receivedAt": 1797722161069
+          }
+        },
+        "POOL07": {
+          "rows": 10,
+          "sample": {
+            "code": "000573",
+            "level": 2,
+            "price": 5.07,
+            "breakCount": 4,
+            "quoteAt": 1797581661000,
+            "receivedAt": 1797722161069
+          }
+        }
+      }
+    }
+  },
+  "anonymousDenied": true,
+  "sideEffects": "only disposable session setup",
+  "scope": "原东财板位和腾讯收盘价的历史核对；实时策略冻结仍待验"
+}

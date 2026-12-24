@@ -48,10 +48,10 @@ function captureSnapshot(file,expected,remaining,maxFileBytes=64*1024*1024){
  }finally{fs.closeSync(fd);}
 }
 function captureBytes(file,expected,remaining,maxFileBytes=64*1024*1024){return captureSnapshot(file,expected,remaining,maxFileBytes).bytes;}
-function backup(files,backupDir,options={}){
+function captureBundle(files,options={}){
  if(!Array.isArray(files)||!files.length)throw Error('state files required');
  const {maxTotalBytes,expected}=captureOptions(options);
- const dir=path.resolve(backupDir);noSymlinkAncestors(dir);if(fs.existsSync(dir))throw Error('backup destination already exists');
+
  const seen=new Set(),records=[];const contents=[],sources=[];let total=0;
  for(const file of files){const name=path.basename(file);if(!safeName(name)||name==='manifest.json'||seen.has(name))throw Error('unsafe or duplicate state filename');seen.add(name);if(expected&&!expected.has(name))captureFailure('BACKUP_EXPECTED_FILES_MISMATCH');const source=path.resolve(file),{bytes,identity}=captureSnapshot(source,expected?.get(name),maxTotalBytes-total);total+=bytes.length;records.push({name,size:bytes.length,sha256:sha(bytes)});contents.push(bytes);sources.push({source,identity});}
  if(expected&&expected.size!==seen.size)captureFailure('BACKUP_EXPECTED_FILES_MISMATCH');
@@ -63,6 +63,11 @@ function backup(files,backupDir,options={}){
   let current;try{noSymlinkAncestors(source);current=fs.lstatSync(source);}catch{captureFailure('BACKUP_SOURCE_CHANGED');}
   if(!sameFile(identity,current))captureFailure('BACKUP_SOURCE_CHANGED');
  }
+ return {records,contents};
+}
+function backup(files,backupDir,options={}){
+ const dir=path.resolve(backupDir);noSymlinkAncestors(dir);if(fs.existsSync(dir))throw Error('backup destination already exists');
+ const {records,contents}=captureBundle(files,options);
  const parent=directoryHandle(path.dirname(dir)),target=parent.path(path.basename(dir));let owned=null,directory;
  const check=()=>{parent.check();noSymlinkAncestors(dir);if(!owned||!sameEntry(dir,owned))throw Error('backup destination changed');};
  try{
@@ -107,9 +112,26 @@ function verify(backupDir){
  checkBackupContents(dir,manifest);
  return manifest;
 }
+// File digests certify bytes, not whether the dispatch writer can reopen
+// them. Preserve legacy files without inventing a delivery history.
+function checkNotificationState(data,now=Date.now()){
+ const invalid=()=>{throw Error('通知防重索引或历史不一致，已保留原备份');};
+ if(!data||typeof data!=='object'||Array.isArray(data))invalid();
+ if(!Object.hasOwn(data,'assistantMessages')&&!Object.hasOwn(data,'assistantHistory'))return;
+ const index=require('../src/server/assistant-dispatch-index').normalizeIndex(data.assistantMessages);
+ if(!index||index.day>require('../src/core/a-share-calendar').aShareCalendarDate(now)||
+    Object.values(index.entries).some(row=>row.at>now))invalid();
+ if(Object.hasOwn(data,'assistantHistory')){
+  const history=require('../src/server/assistant-delivery-history').normalizeAssistantDeliveryHistory(data.assistantHistory,{index});
+  if(!history||history.coverage.throughAt>now)invalid();
+ }
+}
 function restore(backupDir,destination,{apply=false}={}){
  const manifest=verify(backupDir),dest=path.resolve(destination);
  noSymlinkAncestors(dest);if(path.relative(path.resolve(backupDir),dest)===''||!path.relative(path.resolve(backupDir),dest).startsWith('..'+path.sep)&&path.relative(path.resolve(backupDir),dest)!=='..')throw Error('restore destination overlaps backup');
+ const notifications=require('./notification-backup'),plan=notifications.layout(manifest);
+ const ledger=manifest.files.find(item=>item.name==='pushgov.json');
+ if(ledger)checkNotificationState(JSON.parse(checkedBackupBytes(path.resolve(backupDir),ledger).toString('utf8')));
  const initialDestination=entry(dest);
  if(initialDestination&&(!initialDestination.isDirectory()||fs.readdirSync(dest).length))throw Error('restore destination must be empty');
  if(!apply)return {verified:true,restored:false,files:manifest.files.map(x=>x.name)};
@@ -123,10 +145,19 @@ function restore(backupDir,destination,{apply=false}={}){
   if(directory.owned.ino!==owned.ino||directory.owned.dev!==owned.dev)throw Error('restore stage changed');
   // Verify each bounded read against the exact earlier manifest. A source
   // replaced after verify() must not be copied as an unchecked payload.
-  for(const item of manifest.files){check();writeAtomic(directory.path(item.name),checkedBackupBytes(path.resolve(backupDir),item));}
-  check();const stagedNames=fs.readdirSync(logicalStage).sort(),expected=manifest.files.map(x=>x.name).sort();
+  const items=new Map(manifest.files.map(item=>[item.name,item]));
+  const top=plan?notifications.settings:[...items.keys()];
+  const write=(dir,name)=>{check();dir.check();writeAtomic(dir.path(name),checkedBackupBytes(path.resolve(backupDir),items.get(name)));};
+  for(const name of top)write(directory,name);
+  if(plan)notifications.writeArchive(directory,logicalStage,plan,write);
+  function verifyRestored(root,guard){
+   const verifyFile=(base,name)=>{guard();checkedBackupBytes(base,items.get(name));};
+   for(const name of top)verifyFile(root,name);
+   if(plan)notifications.checkArchive(root,plan,verifyFile);
+  }
+  check();const stagedNames=fs.readdirSync(logicalStage).sort(),expected=(plan?[...top,'durable']:top).sort();
   if(JSON.stringify(stagedNames)!==JSON.stringify(expected))throw Error('staged restore contents mismatch');
-  for(const item of manifest.files){check();checkedBackupBytes(logicalStage,item);}
+  verifyRestored(logicalStage,check);
   check();
   // File reads can race with an additional member. A verified payload is the
   // complete manifest set, not merely the subset whose checksums were read.
@@ -138,7 +169,7 @@ function restore(backupDir,destination,{apply=false}={}){
   }else if(entry(target))throw Error('restore destination changed');
   fs.renameSync(stage,target);published=true;
   parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');
-  for(const item of manifest.files)checkedBackupBytes(dest,item);
+  verifyRestored(dest,()=>{parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');});
   parent.check();if(!sameEntry(dest,owned))throw Error('restore publication changed');
   if(JSON.stringify(fs.readdirSync(dest).sort())!==JSON.stringify(expected))throw Error('restored contents changed');
   // Without directory descriptors the stage's old logical name no longer
@@ -152,4 +183,4 @@ function restore(backupDir,destination,{apply=false}={}){
  return {verified:true,restored:true,files:manifest.files.map(x=>x.name),publicationIdentity:{dev:owned.dev,ino:owned.ino}};
 }
 if(require.main===module){try{const [action,...args]=process.argv.slice(2);let result;if(action==='backup'&&args.length>=2)result=backup(args.slice(1),args[0]);else if(action==='verify'&&args.length===1)result=verify(args[0]);else if(action==='restore'&&(args.length===2||args.length===3&&args[2]==='--apply'))result=restore(args[0],args[1],{apply:args[2]==='--apply'});else throw Error('usage: backup <new-dir> <state-file...> | verify <backup-dir> | restore <backup-dir> <empty-dir> [--apply]');console.log(JSON.stringify(result,null,2))}catch(e){console.error(e.message);process.exitCode=1}}
-module.exports={backup,verify,restore,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes,noSymlinkAncestors,syncDirectory};
+module.exports={checkNotificationState,backup,captureBundle,verify,restore,readBackupManifest,validateBackupManifest,checkBackupContents,captureBytes,noSymlinkAncestors,syncDirectory};

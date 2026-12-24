@@ -1,0 +1,155 @@
+{
+    "source": "tencent-unadjusted-archive",
+    "reportDate": "2026-12-18",
+    "roster": {
+        "day": "2026-12-18",
+        "source": "腾讯收盘行情 · 新浪名册",
+        "rosterCount": 5582,
+        "quotedCount": 5577,
+        "knownAt": 1797722175957,
+        "missingHistoricalDays": 120
+    },
+    "windows": {
+        "inSample": {
+            "market": {
+                "symbol": "sh000001",
+                "source": "tencent-index",
+                "receivedAt": 1797744864674,
+                "rawHash": "635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+                "from": "2026-06-26",
+                "through": "2026-12-18"
+            },
+            "strata": [
+                {
+                    "name": "index-up",
+                    "dates": 40,
+                    "signals": 0,
+                    "matured": 0
+                },
+                {
+                    "name": "index-down",
+                    "dates": 32,
+                    "signals": 0,
+                    "matured": 0
+                },
+                {
+                    "name": "index-flat",
+                    "dates": 0,
+                    "signals": 0,
+                    "matured": 0
+                },
+                {
+                    "name": "unknown",
+                    "dates": 1,
+                    "signals": 0,
+                    "matured": 0
+                }
+            ],
+            "resonance": {
+                "opportunities": 146,
+                "unknownDecisions": 146,
+                "receiptUnavailable": 0,
+                "executionUnavailable": 0,
+                "conflictingExecution": 0,
+                "comparable": 0,
+                "coTriggered": 0,
+                "singleTriggered": 0,
+                "noPass": 0
+            }
+        },
+        "outOfSample": {
+            "market": {
+                "symbol": "sh000001",
+                "source": "tencent-index",
+                "receivedAt": 1797744864674,
+                "rawHash": "635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+                "from": "2026-06-26",
+                "through": "2026-12-18"
+            },
+            "strata": [
+                {
+                    "name": "index-up",
+                    "dates": 22,
+                    "signals": 0,
+                    "matured": 0
+                },
+                {
+                    "name": "index-down",
+                    "dates": 23,
+                    "signals": 0,
+                    "matured": 0
+                },
+                {
+                    "name": "index-flat",
+                    "dates": 0,
+                    "signals": 0,
+                    "matured": 0
+                },
+                {
+                    "name": "unknown",
+                    "dates": 0,
+                    "signals": 0,
+                    "matured": 0
+                }
+            ],
+            "resonance": {
+                "opportunities": 90,
+                "unknownDecisions": 90,
+                "receiptUnavailable": 0,
+                "executionUnavailable": 0,
+                "conflictingExecution": 0,
+                "comparable": 0,
+                "coTriggered": 0,
+                "singleTriggered": 0,
+                "noPass": 0
+            }
+        },
+        "unassigned": {
+            "market": {
+                "symbol": "sh000001",
+                "source": "tencent-index",
+                "receivedAt": 1797744864674,
+                "rawHash": "635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+                "from": "2026-06-26",
+                "through": "2026-12-18"
+            },
+            "strata": [
+                {
+                    "name": "index-up",
+                    "dates": 1,
+                    "signals": 0,
+                    "matured": 0
+                },
+                {
+                    "name": "index-down",
+                    "dates": 1,
+                    "signals": 0,
+                    "matured": 0
+                },
+                {
+                    "name": "index-flat",
+                    "dates": 0,
+                    "signals": 0,
+                    "matured": 0
+                },
+                {
+                    "name": "unknown",
+                    "dates": 0,
+                    "signals": 0,
+                    "matured": 0
+                }
+            ],
+            "resonance": {
+                "opportunities": 4,
+                "unknownDecisions": 4,
+                "receiptUnavailable": 0,
+                "executionUnavailable": 0,
+                "conflictingExecution": 0,
+                "comparable": 0,
+                "coTriggered": 0,
+                "singleTriggered": 0,
+                "noPass": 0
+            }
+        }
+    }
+}

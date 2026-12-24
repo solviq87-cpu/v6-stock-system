@@ -1,0 +1,11 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import {readArrayField,aggregateKline,hitReasons,boardShell} from '../public/nova/muse-wiring-stock.mjs';
+import {registry} from '../public/nova/muse-wiring-registry.mjs';
+test('array path keeps zero and null',()=>{assert.deepEqual(readArrayField({rows:[{volume:0},{volume:null}]},'rows[].volume'),[0,null]);assert.equal(readArrayField({},'rows[].date'),undefined);assert.deepEqual(readArrayField({rows:[]},'rows[].date'),[]);});
+test('registry C06 rows fields bind per row',()=>{const vm=registry.buildCardViewModel('C06',{'/api/kline':{code:'600000',rows:[{date:'20261218',open:1,close:2,high:3,low:0.5,volume:0,amount:null}]}},v=>Array.isArray(v)?v.map(x=>x??'—').join(','):v);
+ const f=vm.routes.find(r=>r.path==='/api/kline').fields;const d=f.find(x=>x.field==='rows[].date');assert.equal(d.missing,false);assert.deepEqual(d.value,['20261218']);
+ assert.deepEqual(f.find(x=>x.field==='rows[].volume').value,[0]);assert.deepEqual(f.find(x=>x.field==='rows[].amount').value,[null]);});
+test('aggregate week/month',()=>{const rows=[{date:'20261214',open:1,close:2,high:3,low:0.5,volume:10,amount:100},{date:'20261215',open:2,close:4,high:5,low:1,volume:null,amount:50},{date:'bad'}];
+ const w=aggregateKline(rows,'week');assert.equal(w.skipped,1);assert.equal(w.rows.length,1);assert.equal(w.rows[0].open,1);assert.equal(w.rows[0].close,4);assert.equal(w.rows[0].volume,null);assert.equal(w.rows[0].amount,150);});
+test('hit reasons and boards missing honest',()=>{assert.equal(hitReasons({items:[{code:'600000',pattern:'N字反转',reason:'命中'}]})[0].code,'600000');assert.deepEqual(hitReasons(null),[]);
+ assert.equal(boardShell('paper',null).state,'missing');assert.equal(boardShell('radar',{items:[{code:'600000'}]}).rows.length,1);});

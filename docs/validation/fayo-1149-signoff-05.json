@@ -1,0 +1,72 @@
+{
+  "batch": "1149-05",
+  "reviewedCommit": "0469e8199ee90dbccb16ee2150ded1294dce79bf",
+  "reviewedChangesSHA256": {
+    "V6_BO/server.js": "7abd9421e54f8e85664a87462a9e590a3e8ce50167b3bc8eea4119143e2641bd",
+    "V6_BO/scripts/verify-pool-reconnect.py": "60a5cc060f620c9a5664ee8aef72141d04c961d6c5cd21876b9b941154e223ee"
+  },
+  "reviewedAt": "2026-12-21T22:19:30+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。原路由范围，非用户亲签。",
+  "scope": "基线及本提交所列代码摘要。仅签四条路由的权限和异常边界，独立收盘环境，不外推自然盘入池、实际命中、重算字段、实体手机。",
+  "impactReview": "复核统一股票池处理器。保留查询参数、认证和切板逻辑。新增拒绝未声明正文，在授权后、重算前返回。以 verify-pool-reconnect.py 默认模式与 wash 模式核对原页面、GET 同请求恢复、编辑 POST 拒绝及恢复、归档与通知计数。",
+  "evidenceSHA256": {
+    "fayo-1149-boundaries-access.json": "4df512d219d4cb2353a44754e18fa6c38646d0e422f8ff44d6c271910fb3138f",
+    "fayo-1149-momentum193.json": "4fa94acd81244c7fd405bfc133571f106483b14bd649512ef198f0f32c3ade3b",
+    "fayo-1149-native-momentum.json": "24e3853c0fcb485c4c2d20143590d2a1fe12961c7612d4e4e5da237f87675795",
+    "fayo-1149-pool-actions.json": "1282f964d1fceee5bc4c3f35b5f3ebaa6f2ff7a03be7f590d38587437e35900c",
+    "fayo-1149-pool-reconnect.json": "038c398870de4b7127e81ef513c059788a866f1fb39d5ef41e28287ec3bb86e6",
+    "fayo-1149-wash-reconnect.json": "83457fe04ade5c1de0ae0b799397a5dd624083acf6dae31526186588ffe0f8d5"
+  },
+  "items": [
+    {
+      "id": "RT003",
+      "subject": "/api/auction-resonance 路由权限及异常边界 GET M、POST E",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "匿名锁定、观看可读不可重算、非法方法及选择器拒绝，双角色同参数重连。冻结页实点断线失败后同请求恢复，缺档显示未判定。五种非法正文拒绝，合法空对象恢复，未变更两类归档，无通知。",
+      "evidence": [
+        "fayo-1149-boundaries-access.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "RT019",
+      "subject": "/api/intraday-strong 路由权限及异常边界 GET M、POST E",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "匿名锁定、观看可读不可重算、非法方法及选择器拒绝，双角色同参数重连。冻结页实点断线失败后同请求恢复，缺档显示未判定。五种非法正文拒绝，合法空对象恢复，未变更两类归档，无通知。",
+      "evidence": [
+        "fayo-1149-boundaries-access.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-native-momentum.json",
+        "fayo-1149-momentum193.json"
+      ]
+    },
+    {
+      "id": "RT049",
+      "subject": "/api/quant-picks 路由权限及异常边界 GET M、POST E",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "匿名锁定、观看可读不可重算、非法方法及选择器拒绝，双角色同参数重连。冻结页实点断线失败后同请求恢复，缺档显示未判定。五种非法正文拒绝，合法空对象恢复，未变更两类归档，无通知。",
+      "evidence": [
+        "fayo-1149-boundaries-access.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool-reconnect.json"
+      ]
+    },
+    {
+      "id": "RT105",
+      "subject": "/api/wash-trend 路由权限及异常边界 GET E、POST E",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "匿名和观看 GET、POST 均锁定，编辑查档切板与重算恢复。冻结页实点断线失败后同请求恢复，缺档显示未判定。五种非法正文拒绝，合法空对象恢复，未变更两类归档，无通知。",
+      "evidence": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-wash-reconnect.json"
+      ]
+    }
+  ]
+}

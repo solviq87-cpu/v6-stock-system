@@ -333,7 +333,7 @@ test('mixed direct history group reads resident stocks before a stalled file, bu
  const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const a=src.indexOf('async function* quantHistoryBatches('),end=src.indexOf('\nasync function quantPicksScan(',a);
  assert(a>0&&end>a);
- const day='2026-11-16',prev='2026-11-13',code='600001',snap={code,src:'tx',receivedAt:at-3600000,
+ const day='2026-11-16',prev='2026-11-13',code='600001',snap={code,src:'tx',volumeUnit:'lots',sharesPerLot:100,receivedAt:at-3600000,
   frequency:'1d',adjust:'qfq',rows:[{date:prev,open:9,high:10,low:9,close:10,volume:100}]};
  const S={klines:new Map([[code,snap]])},order=[];
  let now=at,reads=0;
@@ -363,7 +363,7 @@ test('mixed direct history group reads resident stocks before a stalled file, bu
  const market=[];
  for await(const group of groups(batch,day,prev,at,false))market.push(...group);
  assert.deepEqual(market.map(x=>x.s.code),batch.map(x=>x.code));
- assert.equal(market[0].invalid,true);assert.equal(market[1].storage,'memory');
+ assert.equal(market[0].invalid,true);assert.equal(market[1].storage,'memory');assert.equal(market[1].k,snap);
  assert.equal(reads,2);assert.equal(S.klines.size,1);
  // Closing after the first yield must drain the already started file read,
  // and must not touch the next slice.
@@ -646,4 +646,104 @@ test('MD13 only the base consumer can pair delayed same-tick provider fields',()
  for(const patch of [{canNotify:false},{sourceConflict:true},{quoteAt:b.quoteAt-1},{code:'600001'},
   {tradeDate:'2026-11-13'},{price:11},{quoteSource:'tencent'}])assert.equal(merge({...b,...patch}),a);
  assert.equal(merge(b,at+550001),a);
+});
+
+test('MD07 the primary receipt remains binding when no primary batch was staged',async()=>{
+ const roster={codes:new Set(['600000']),day:'2026-11-16',receivedAt:at};
+ const primary=quote('600000',{quoteSource:'eastmoney',quoteAt:at-2,receivedAt:at-1,pct:null});
+ for(const delta of [-1,0,1]){
+  const w=stage(),other=quote('600000',{quoteAt:primary.quoteAt+delta,price:11});
+  w.onPrimary([primary],roster,at,at,'returned');
+  await w.onBatch([other]);await w.finish();
+  const {prepared,result}=w.commit([other],version,at,roster);
+  assert.equal(result.rosterQuality.conflict,Number(delta<=0));
+  assert.equal(result.sourceComparison.backupRescued,Number(delta>0));
+  assert.equal(prepared.size,Number(delta>0));
+ }
+});
+test('MD12 price-equivalent deliveries cannot silently change f10/f11 or their receipts',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ for(const field of ['volumeRatio','fiveMinuteChangePct']){
+  const a=quote('600000',{quoteSource:'eastmoney',[field]:0});
+  const w=stage();
+  await w.onBatch([a]);await w.onBatch([{...a,[field]:1}]);await w.finish();
+  assert.equal(w.commit([a],version,at).prepared.size,0);
+  const merged=supplementQuoteFields(quote(),a,at);
+  const second=stage();
+  const enqueued=second.onBatch([merged]);
+  merged.fieldEvidence[field].priceRecordId='0'.repeat(64);
+  await enqueued;await second.finish();
+  assert.equal(second.commit([merged],version,at).prepared.size,0);
+ }
+});
+
+test('MD12 same-tick f10/f11-only repair stays in its original time window',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ for(const age of [0,50000]){
+  const first=quote('600000',{quoteAt:at-age});
+  const provider={...first,quoteSource:'eastmoney',volumeRatio:0,fiveMinuteChangePct:0.5};
+  const w=stage({sessionAt:()=>({day:'20261116',openDay:true})});
+  await w.onBatch([first]);await w.finish();
+  const q=supplementQuoteFields(first,provider,at,'base-analysis');
+  assert.equal(q.volumeRatio,0);
+  await w.onBatch([q]);await w.finish();
+  const r=w.commit([q],version,at,{day:'2026-11-16',codes:new Set([q.code]),receivedAt:at-5,sha256:'e'.repeat(64)});
+  assert.equal(r.basePrepared.size,Number(age>0));
+  assert.equal(r.prepared.size,Number(!age));
+ }
+});
+
+test('MD07 MD12 duplicate primary receipts retain the newest clock and all same-tick witnesses',async()=>{
+ const roster={day:'2026-11-16',receivedAt:at-1,sha256:'e'.repeat(64),codes:new Set(['600000'])};
+ const p=quote('600000',{quoteSource:'eastmoney',quoteAt:at-1,pct:null});
+ for(const [receipts,patch,blocked] of [
+  [[p,{...p,price:11}],{},true],
+  [[{...p,price:11},p],{},true],
+  [[p,{...p,sourceConflict:true}],{},true],
+  [[p,{...p,volume:101}],{volume:null},true],
+  [[p,p],{quoteAt:at-2},true],
+  [[p,p],{},false],
+  [[p,{...p,price:11}],{quoteAt:at},false]
+ ]){
+  const w=stage({sessionAt:()=>({day:'20261116',openDay:true})});
+  const q=quote('600000',{quoteAt:at-1,...patch});
+  w.onPrimary(receipts,roster,at,at,'returned');
+  await w.onBatch([q]);await w.finish();
+  const {result,prepared}=w.commit([q],version,at,roster);
+  assert.equal(result.sourceComparison.duplicatePrimary,1);
+  assert.equal(result.sourceComparison.backupRescued,0);
+  assert.equal(result.rosterQuality.conflict,Number(blocked));
+  assert.equal(prepared.has(q.code),!blocked);
+ }
+});
+
+test('page repair credit follows only the matching primary tick through same-roster publication',async()=>{
+ const rows=[0,1,2,3].map(n=>quote('60000'+n,{quoteSource:'eastmoney'}));
+ const codes=rows.map(x=>x.code),roster={codes:new Set(codes),day:'2026-11-16',sha256:version,receivedAt:at};
+ const work=stage({sessionAt:()=>({day:"20261116",openDay:true})});
+ await work.onBatch(rows,{provider:'eastmoney',page:2,repairRound:1,newCodes:codes.slice(1),startedAt:at,attemptEndedAt:at});
+ await work.finish();
+ work.onPrimary(rows,roster,at,at,'returned');
+ const final=[rows[0],rows[1],{...rows[2],sourceConflict:true},{...rows[3],quoteSource:'tencent'}];
+ const timing=(target,time=at)=>work.commit(final,version,time,target).result.batchTimings[0];
+ assert.equal(timing(roster).newSymbols,3);
+ assert.equal(timing(roster).recoveredAtPublication,1);
+ assert.equal(timing({...roster}).recoveredAtPublication,undefined);
+ assert.equal(timing(roster,at+600001).recoveredAtPublication,0);
+ assert.equal(timing(roster).newCodes,undefined);
+});
+
+test('batch pressure belongs to enqueue, and a failed sampler never drops a quote',async()=>{
+ let reads=0;
+ const work=stage({scanPressure(){if(++reads===2)throw Error('unavailable');return {waitingReads:1};}});
+ const rows=[quote(),quote('600001')];
+ await work.onBatch([]);await work.onBatch([rows[0]]);await work.onBatch([rows[1]]);
+ await work.finish();
+ const r=work.commit(rows,version,at).result;
+ assert.equal(reads,2);
+ assert.equal(r.batchTimings[0].pressure,undefined);
+ assert.equal(r.batchTimings[1].pressure.waitingReads,1);
+ assert.equal(r.batchTimings[2].pressure,null);
+ assert.equal(r.assessedInBatches,2);
+ assert.equal(r.errors,0);
 });

@@ -1,0 +1,87 @@
+{
+  "batch": "1149-91",
+  "reviewedCommit": "b85636979083b414bf57159e02511b4fd7df186d",
+  "reviewedAt": "2026-12-22T16:51:01+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "C04、FN017、REVIEW08、RT090 竞价复盘原任务。",
+  "impactReview": "保留原竞价日及交易日历，用同一份前复权日线独立复算收盘涨幅。原有分钟、缺档与迟到测试未受菜单与断线文字影响。",
+  "testedSHA256": {
+    "V6_BO/public/nova/tianshu.html": "48822da202ae3be73d032a761eefd311e15afaacd3634faa3afc9aae439c50a3",
+    "V6_BO/server.js": "1ac4127fce0f4ad769eaa1043273656c3d15f6a897106241ac94ff9bdeba006a",
+    "V6_BO/scripts/verify-frozen-auction.cjs": "ff1995667e2499af84e581c059b16553d79602c5f5aefd68362a19625bedd403",
+    "V6_BO/public/nova/auction-review-summary.mjs": "f367eb6047355d99c5285cfc58d8760d51adc91ded53cd6efa0231d060df4e33"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-auction-mature.json": "9551d9fa8d79902eebb1229762da51c7d828e7d7911b456932724f9c75729d1c",
+    "fayo-1149-auction199.json": "917034c90f796d46f3f403df542ce59161df3331b8a3f0faf777ca20f8955042",
+    "fayo-1149-frozen-auction.json": "bb9024c7dbf41f734175b7d8ea327d6823e5df303b6d587ab85b00d804a583fd",
+    "fayo-1149-frozen-auction-switch.json": "39e3501420a46764f27909eb862a912e03c5b3f499645650d99255cc477ae4f5",
+    "fayo-1149-auction-next-bar.json": "1d2c63cbddab92963a76a21f9c28a772700452412631835a7205af264b800195",
+    "fayo-1149-read-roles.json": "b8e1b7f2d21b6a907df80b4c9da8308f425e71392e63a8d30178abd19002093d"
+  },
+  "items": [
+    {
+      "id": "C04",
+      "subject": "竞价复盘 · 同代码与竞价日核对冻结信号、日线字段和下个交易日，缺档显示原因",
+      "group": "竞价复盘及次日表现",
+      "decision": "正式验收",
+      "finding": "12月21日11只真实竞价留档与各自22日收盘后前复权日线匹配。四种角色与视口组合逐股核冻结价格、两日日线开高低收、次日涨幅与费用提示。缺档、迟到、错股和断线清旧另核。",
+      "evidence": [
+        "fayo-1149-auction-mature.json",
+        "fayo-1149-auction199.json",
+        "fayo-1149-frozen-auction.json",
+        "fayo-1149-frozen-auction-switch.json",
+        "fayo-1149-auction-next-bar.json"
+      ],
+      "exception": "隔离原服务，真实收盘原档及触控浏览器。无真实交易，不证明实盘收益或实体手机。"
+    },
+    {
+      "id": "FN017",
+      "subject": "auctionReview · 竞价原分时与次日表现 GET /api/auction-review",
+      "group": "竞价复盘及次日表现",
+      "decision": "正式验收",
+      "finding": "从竞价冻结列表打开11只原始信号，复用双端106个分钟点和未留存样本，逐条核原信号、次日结果及同股日线。不得从分钟缺档推断零成交。",
+      "evidence": [
+        "fayo-1149-auction-mature.json",
+        "fayo-1149-auction199.json",
+        "fayo-1149-frozen-auction.json",
+        "fayo-1149-frozen-auction-switch.json",
+        "fayo-1149-auction-next-bar.json"
+      ],
+      "exception": "隔离原服务，真实收盘原档及触控浏览器。无真实交易，不证明实盘收益或实体手机。"
+    },
+    {
+      "id": "REVIEW08",
+      "subject": "08 集合竞价复盘 · 复盘绩效→13项目录→集合竞价复盘",
+      "group": "竞价复盘及次日表现",
+      "decision": "正式验收",
+      "finding": "从复盘中心13项目录的竞价复盘直达C04，桌面观看、移动编辑均读到11只同批原档及同股次交易日日线。断线标明未完成交叉核对，重开恢复。",
+      "evidence": [
+        "fayo-1149-auction-mature.json",
+        "fayo-1149-auction199.json",
+        "fayo-1149-frozen-auction.json",
+        "fayo-1149-frozen-auction-switch.json",
+        "fayo-1149-auction-next-bar.json"
+      ],
+      "exception": "隔离原服务，真实收盘原档及触控浏览器。无真实交易，不证明实盘收益或实体手机。"
+    },
+    {
+      "id": "RT090",
+      "subject": "/api/review-detail 路由权限及异常边界 GET V",
+      "group": "竞价复盘及次日表现",
+      "decision": "正式验收",
+      "finding": "匿名、角色、错误方法与重复参数沿用已有路由证据。有效身份11只同股同日详情逐项核次日开高低收及涨幅。两端断开复盘日线接口时保留独立竞价资料并标明未交叉核对，恢复后不残留告警。",
+      "evidence": [
+        "fayo-1149-auction-mature.json",
+        "fayo-1149-auction199.json",
+        "fayo-1149-frozen-auction.json",
+        "fayo-1149-frozen-auction-switch.json",
+        "fayo-1149-auction-next-bar.json",
+        "fayo-1149-read-roles.json"
+      ],
+      "exception": "隔离原服务，真实收盘原档及触控浏览器。无真实交易，不证明实盘收益或实体手机。"
+    }
+  ]
+}

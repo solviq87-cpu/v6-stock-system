@@ -32,4 +32,5 @@ function walkForward({stocks=[],start=27,end=null,topN=3,feeBps=8,slippageBps=10
   dailyEquity:result.equity,metrics:{...result.metrics,trades:trades.length},
   assumptions:[...result.assumptions,'跟踪卖出受阻持仓以减少幸存者偏差；旧接口按周期展示净值，回撤按逐日净值计算。']};
 }
-module.exports={walkForward,atLockedLimit,limitPct};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={walkForward:bindRun(walkForward),atLockedLimit,limitPct};

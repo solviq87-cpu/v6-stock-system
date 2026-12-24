@@ -1,0 +1,28 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "endpoint": "decision-pipeline",
+      "rejectedBeforeRequest": 3,
+      "invalid": 422,
+      "interrupted": true,
+      "retry": 503,
+      "ok": false,
+      "failure": "eastmoney-market-snapshot",
+      "historicalOnly": true
+    },
+    {
+      "width": 390,
+      "endpoint": "live-market",
+      "rejectedBeforeRequest": 3,
+      "invalid": 422,
+      "interrupted": true,
+      "retry": 200,
+      "ok": false,
+      "failure": "eastmoney-market-snapshot",
+      "historicalOnly": true
+    }
+  ],
+  "notifications": 0,
+  "physicalDevice": false
+}

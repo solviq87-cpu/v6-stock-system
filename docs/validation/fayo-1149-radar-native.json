@@ -1,0 +1,29 @@
+{
+  "day": "2026-12-18",
+  "observed": 5577,
+  "quoteAt": 1797581700000,
+  "scopes": [
+    {
+      "role": "edit",
+      "day": "2026-12-18",
+      "width": 1440,
+      "historyStatus": "not-yet-observed",
+      "archivedRows": 0,
+      "wrongDayStatus": 400,
+      "marketOverview": true,
+      "historicalQueue": null,
+      "historicalProgress": null
+    },
+    {
+      "role": "view",
+      "day": "2026-12-18",
+      "width": 390,
+      "historyStatus": "not-yet-observed",
+      "archivedRows": 0,
+      "wrongDayStatus": 400,
+      "marketOverview": true,
+      "historicalQueue": null,
+      "historicalProgress": null
+    }
+  ]
+}

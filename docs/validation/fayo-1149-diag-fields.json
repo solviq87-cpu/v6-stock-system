@@ -1,0 +1,1811 @@
+{
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "cards": [
+        "C01",
+        "C12"
+      ],
+      "phase": "initial",
+      "fields": {
+        "ok": true,
+        "at": 1797879428914,
+        "ts": "2026-12-21T18:57:08.914Z",
+        "backoff": {
+          "focusQuotes": {
+            "eastmoney": {
+              "batches": 0,
+              "asOf": null,
+              "consecutiveEmpty": 0,
+              "consecutiveUnavailable": 0,
+              "coveragePct": null,
+              "timing": {
+                "eligible": 0,
+                "outsideSession": 0,
+                "unverified": 0,
+                "reusedReceipt": 0,
+                "abnormalOrder": 0,
+                "received5To10": 0,
+                "sourceRepeated": 0,
+                "advancedReceived5To10": 0,
+                "receivedGapMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "sourceAdvanceMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "receiveDelayMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "withoutPrevious": 0
+              },
+              "currentSession": null
+            },
+            "tencent": {
+              "batches": 0,
+              "asOf": null,
+              "consecutiveEmpty": 0,
+              "consecutiveUnavailable": 0,
+              "coveragePct": null,
+              "timing": {
+                "eligible": 0,
+                "outsideSession": 0,
+                "unverified": 0,
+                "reusedReceipt": 0,
+                "abnormalOrder": 0,
+                "received5To10": 0,
+                "sourceRepeated": 0,
+                "advancedReceived5To10": 0,
+                "receivedGapMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "sourceAdvanceMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "receiveDelayMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "withoutPrevious": 0
+              },
+              "currentSession": null
+            }
+          },
+          "focusPricePreference": "eastmoney",
+          "batchWork": {
+            "started": 0,
+            "active": 0,
+            "draining": 0,
+            "restricted": 0,
+            "historyDuplicates": 0
+          },
+          "historyAdmission": {
+            "limit": 6,
+            "maxWaiting": 128,
+            "maxWaitMs": 180000,
+            "active": 0,
+            "deferred": 0,
+            "full": 0,
+            "expired": 0,
+            "waiting": 0
+          },
+          "emRateTriggers": 0,
+          "emRateLastAt": 0,
+          "emRateCooldownLeft": 0,
+          "marketRequests": [
+            {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "eastmoney",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 3114,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "tencent",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 3114,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "sina",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "sina",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 3115,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "ths",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "ths",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 3115,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            }
+          ],
+          "emKlineDown": false,
+          "emKlineProbing": false,
+          "emKlineDownLeft": 0,
+          "klineUnavailableCount": 0,
+          "klineUnavailableLastLoggedAt": null,
+          "boardBackoffFail": 0,
+          "boardBackoffLeft": 0,
+          "thsKlineDown": false,
+          "inflight": 0,
+          "logicalInflight": {
+            "scope": "all-em-dedup-consumers-since-start",
+            "calls": 0,
+            "reused": 0,
+            "producers": 0,
+            "physicalRequestCount": false
+          }
+        },
+        "dayGuard": {
+          "dropped": 0,
+          "rebuilt": 0,
+          "appended": 0,
+          "adjMismatch": 0,
+          "unverified": 0,
+          "noSnap": 0,
+          "lastAt": null
+        },
+        "financial": null,
+        "notificationArchive.receiverDeliveryCertified": false
+      },
+      "reads": 1,
+      "sha256": "09d1761dbdb3eb5ae7047ad8be074994974a15ad11aa3859444e66cf66aeb3b5"
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "cards": [
+        "C01",
+        "C12"
+      ],
+      "phase": "source-error",
+      "fields": {
+        "ok": false,
+        "at": 1797879432019,
+        "ts": "2026-12-21T18:57:12.019Z",
+        "backoff": {
+          "focusQuotes": {
+            "eastmoney": {
+              "batches": 0,
+              "asOf": null,
+              "consecutiveEmpty": 0,
+              "consecutiveUnavailable": 0,
+              "coveragePct": null,
+              "timing": {
+                "eligible": 0,
+                "outsideSession": 0,
+                "unverified": 0,
+                "reusedReceipt": 0,
+                "abnormalOrder": 0,
+                "received5To10": 0,
+                "sourceRepeated": 0,
+                "advancedReceived5To10": 0,
+                "receivedGapMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "sourceAdvanceMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "receiveDelayMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "withoutPrevious": 0
+              },
+              "currentSession": null
+            },
+            "tencent": {
+              "batches": 0,
+              "asOf": null,
+              "consecutiveEmpty": 0,
+              "consecutiveUnavailable": 0,
+              "coveragePct": null,
+              "timing": {
+                "eligible": 0,
+                "outsideSession": 0,
+                "unverified": 0,
+                "reusedReceipt": 0,
+                "abnormalOrder": 0,
+                "received5To10": 0,
+                "sourceRepeated": 0,
+                "advancedReceived5To10": 0,
+                "receivedGapMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "sourceAdvanceMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "receiveDelayMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "withoutPrevious": 0
+              },
+              "currentSession": null
+            }
+          },
+          "focusPricePreference": "eastmoney",
+          "batchWork": {
+            "started": 0,
+            "active": 0,
+            "draining": 0,
+            "restricted": 0,
+            "historyDuplicates": 0
+          },
+          "historyAdmission": {
+            "limit": 6,
+            "maxWaiting": 128,
+            "maxWaitMs": 180000,
+            "active": 0,
+            "deferred": 0,
+            "full": 0,
+            "expired": 0,
+            "waiting": 0
+          },
+          "emRateTriggers": 0,
+          "emRateLastAt": 0,
+          "emRateCooldownLeft": 0,
+          "marketRequests": [
+            {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "eastmoney",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 6219,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "tencent",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 6219,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "sina",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "sina",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 6219,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "ths",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "ths",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 6219,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            }
+          ],
+          "emKlineDown": false,
+          "emKlineProbing": false,
+          "emKlineDownLeft": 0,
+          "klineUnavailableCount": 0,
+          "klineUnavailableLastLoggedAt": null,
+          "boardBackoffFail": 0,
+          "boardBackoffLeft": 0,
+          "thsKlineDown": false,
+          "inflight": 0,
+          "logicalInflight": {
+            "scope": "all-em-dedup-consumers-since-start",
+            "calls": 0,
+            "reused": 0,
+            "producers": 0,
+            "physicalRequestCount": false
+          }
+        },
+        "dayGuard": {
+          "dropped": 0,
+          "rebuilt": 0,
+          "appended": 0,
+          "adjMismatch": 0,
+          "unverified": 0,
+          "noSnap": 0,
+          "lastAt": null
+        },
+        "financial": {
+          "error": "financial-source-unavailable"
+        },
+        "notificationArchive.receiverDeliveryCertified": false
+      },
+      "reads": 1,
+      "sha256": "74a80fc166bd7a36b8ecdf2a482b61b6ad965d0c04857a1190170da2848e461d"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "cards": [
+        "C01",
+        "C12"
+      ],
+      "phase": "initial",
+      "fields": {
+        "ok": true,
+        "at": 1797879433801,
+        "ts": "2026-12-21T18:57:13.801Z",
+        "backoff": {
+          "focusQuotes": {
+            "eastmoney": {
+              "batches": 0,
+              "asOf": null,
+              "consecutiveEmpty": 0,
+              "consecutiveUnavailable": 0,
+              "coveragePct": null,
+              "timing": {
+                "eligible": 0,
+                "outsideSession": 0,
+                "unverified": 0,
+                "reusedReceipt": 0,
+                "abnormalOrder": 0,
+                "received5To10": 0,
+                "sourceRepeated": 0,
+                "advancedReceived5To10": 0,
+                "receivedGapMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "sourceAdvanceMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "receiveDelayMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "withoutPrevious": 0
+              },
+              "currentSession": null
+            },
+            "tencent": {
+              "batches": 0,
+              "asOf": null,
+              "consecutiveEmpty": 0,
+              "consecutiveUnavailable": 0,
+              "coveragePct": null,
+              "timing": {
+                "eligible": 0,
+                "outsideSession": 0,
+                "unverified": 0,
+                "reusedReceipt": 0,
+                "abnormalOrder": 0,
+                "received5To10": 0,
+                "sourceRepeated": 0,
+                "advancedReceived5To10": 0,
+                "receivedGapMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "sourceAdvanceMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "receiveDelayMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "withoutPrevious": 0
+              },
+              "currentSession": null
+            }
+          },
+          "focusPricePreference": "eastmoney",
+          "batchWork": {
+            "started": 0,
+            "active": 0,
+            "draining": 0,
+            "restricted": 0,
+            "historyDuplicates": 0
+          },
+          "historyAdmission": {
+            "limit": 6,
+            "maxWaiting": 128,
+            "maxWaitMs": 180000,
+            "active": 0,
+            "deferred": 0,
+            "full": 0,
+            "expired": 0,
+            "waiting": 0
+          },
+          "emRateTriggers": 0,
+          "emRateLastAt": 0,
+          "emRateCooldownLeft": 0,
+          "marketRequests": [
+            {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "eastmoney",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 8000,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "tencent",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 8000,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "sina",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "sina",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 8000,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "ths",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "ths",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 8000,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            }
+          ],
+          "emKlineDown": false,
+          "emKlineProbing": false,
+          "emKlineDownLeft": 0,
+          "klineUnavailableCount": 0,
+          "klineUnavailableLastLoggedAt": null,
+          "boardBackoffFail": 0,
+          "boardBackoffLeft": 0,
+          "thsKlineDown": false,
+          "inflight": 0,
+          "logicalInflight": {
+            "scope": "all-em-dedup-consumers-since-start",
+            "calls": 0,
+            "reused": 0,
+            "producers": 0,
+            "physicalRequestCount": false
+          }
+        },
+        "dayGuard": {
+          "dropped": 0,
+          "rebuilt": 0,
+          "appended": 0,
+          "adjMismatch": 0,
+          "unverified": 0,
+          "noSnap": 0,
+          "lastAt": null
+        },
+        "financial": null,
+        "notificationArchive.receiverDeliveryCertified": false
+      },
+      "reads": 1,
+      "sha256": "04b9d137b5f3b429262af4910484e1af6ad643e3f14ec427de9a0b88b04cca5f"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "cards": [
+        "C01",
+        "C12"
+      ],
+      "phase": "source-error",
+      "fields": {
+        "ok": false,
+        "at": 1797879435758,
+        "ts": "2026-12-21T18:57:15.758Z",
+        "backoff": {
+          "focusQuotes": {
+            "eastmoney": {
+              "batches": 0,
+              "asOf": null,
+              "consecutiveEmpty": 0,
+              "consecutiveUnavailable": 0,
+              "coveragePct": null,
+              "timing": {
+                "eligible": 0,
+                "outsideSession": 0,
+                "unverified": 0,
+                "reusedReceipt": 0,
+                "abnormalOrder": 0,
+                "received5To10": 0,
+                "sourceRepeated": 0,
+                "advancedReceived5To10": 0,
+                "receivedGapMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "sourceAdvanceMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "receiveDelayMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "withoutPrevious": 0
+              },
+              "currentSession": null
+            },
+            "tencent": {
+              "batches": 0,
+              "asOf": null,
+              "consecutiveEmpty": 0,
+              "consecutiveUnavailable": 0,
+              "coveragePct": null,
+              "timing": {
+                "eligible": 0,
+                "outsideSession": 0,
+                "unverified": 0,
+                "reusedReceipt": 0,
+                "abnormalOrder": 0,
+                "received5To10": 0,
+                "sourceRepeated": 0,
+                "advancedReceived5To10": 0,
+                "receivedGapMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "sourceAdvanceMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "receiveDelayMs": {
+                  "count": 0,
+                  "min": null,
+                  "max": null
+                },
+                "withoutPrevious": 0
+              },
+              "currentSession": null
+            }
+          },
+          "focusPricePreference": "eastmoney",
+          "batchWork": {
+            "started": 0,
+            "active": 0,
+            "draining": 0,
+            "restricted": 0,
+            "historyDuplicates": 0
+          },
+          "historyAdmission": {
+            "limit": 6,
+            "maxWaiting": 128,
+            "maxWaitMs": 180000,
+            "active": 0,
+            "deferred": 0,
+            "full": 0,
+            "expired": 0,
+            "waiting": 0
+          },
+          "emRateTriggers": 0,
+          "emRateLastAt": 0,
+          "emRateCooldownLeft": 0,
+          "marketRequests": [
+            {
+              "provider": "eastmoney",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "eastmoney",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 9957,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "tencent",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "tencent",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 9957,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "sina",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "sina",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 9957,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            },
+            {
+              "provider": "ths",
+              "active": 0,
+              "queued": 0,
+              "cooldownUntil": 0,
+              "cooldownLeftMs": 0,
+              "restrictionStatus": null,
+              "restrictionOrigin": null,
+              "responses403": 0,
+              "responses429": 0,
+              "lastStartAt": null,
+              "stateUnavailable": false,
+              "measurement": {
+                "scope": "this-governor-instance-since-start",
+                "observationId": "94b5b2d34f0f2a904bfa5be2",
+                "provider": "ths",
+                "recent": {
+                  "limit": 128,
+                  "count": 0,
+                  "completed": 0,
+                  "completionPct": null,
+                  "transferSamples": 0,
+                  "transferP95Ms": null,
+                  "consecutiveFailures": 0,
+                  "queueP95Ms": null,
+                  "transportP95Ms": null
+                },
+                "starts": {
+                  "durationMs": 9957,
+                  "complete": true,
+                  "count": 0
+                },
+                "circuit": {
+                  "failureLimit": 3,
+                  "recoveryDelay": 30000,
+                  "lastFailureStatus": null,
+                  "failures": 0,
+                  "resumeAt": null,
+                  "probing": false,
+                  "openings": 0,
+                  "recoveries": 0,
+                  "refused": 0
+                },
+                "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+                "submitted": 0,
+                "dispatched": 0,
+                "queued": 0,
+                "rejectedBeforeStart": 0,
+                "rejectedAfterStart": 0,
+                "cooldownRejected": 0,
+                "stateRejected": 0,
+                "queueRejected": 0,
+                "transports": {
+                  "node-https": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  },
+                  "curl": {
+                    "attempts": 0,
+                    "responses": 0,
+                    "completedTasks": 0,
+                    "rejectedTasks": 0
+                  }
+                },
+                "unobservedDispatches": 0,
+                "observedConsumers": [
+                  "em.nodeGetBytes",
+                  "em.curlGet"
+                ],
+                "businessSuccessObserved": false,
+                "rearmedStarts": 0,
+                "ownerTimeouts": 0,
+                "crossProcessStartBudget": true,
+                "providerEntitlementVerified": false
+              }
+            }
+          ],
+          "emKlineDown": false,
+          "emKlineProbing": false,
+          "emKlineDownLeft": 0,
+          "klineUnavailableCount": 0,
+          "klineUnavailableLastLoggedAt": null,
+          "boardBackoffFail": 0,
+          "boardBackoffLeft": 0,
+          "thsKlineDown": false,
+          "inflight": 0,
+          "logicalInflight": {
+            "scope": "all-em-dedup-consumers-since-start",
+            "calls": 0,
+            "reused": 0,
+            "producers": 0,
+            "physicalRequestCount": false
+          }
+        },
+        "dayGuard": {
+          "dropped": 0,
+          "rebuilt": 0,
+          "appended": 0,
+          "adjMismatch": 0,
+          "unverified": 0,
+          "noSnap": 0,
+          "lastAt": null
+        },
+        "financial": {
+          "error": "financial-source-unavailable"
+        },
+        "notificationArchive.receiverDeliveryCertified": false
+      },
+      "reads": 1,
+      "sha256": "0e2562d712423fabe43f388ea3b70a7733ad6a271ec186e171d9e5f0cc039f78"
+    }
+  ],
+  "clearedOnDisconnect": true,
+  "physicalDevice": false,
+  "notifications": 0
+}

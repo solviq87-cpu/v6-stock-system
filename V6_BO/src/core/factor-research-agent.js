@@ -63,7 +63,10 @@ function lineage(dir){
    `shadow-${item.trainingEnd}-${fingerprint?.slice(0,12)}.json`;
   if(item.schemaVersion!==1||!sealed(fingerprint)||hash(body)!==fingerprint||name!==expected||
      (!prereg&&item.mode!=='v6-factor-shadow-evolution-v1')||
-     item.canTrade!==false||item.productionWeightsChanged!==false)
+     item.canTrade!==false||item.productionWeightsChanged!==false||
+     ['autoPromotion','eligibleForPromotion','productionStrategyChanged','canNotify','verifiedLive']
+       .some(key=>Object.hasOwn(item,key)&&item[key]!==false)||
+     ['shadowOnly','researchOnly'].some(key=>Object.hasOwn(item,key)&&item[key]!==true))
    throw Error('agent-lineage-integrity-rejected');
   if(seed)verifySeedRegistrationMetadata(item);
   if(prereg&&!seed&&(!sealed(item.packFingerprint)||!sealed(item.algorithmFingerprint)||
@@ -107,8 +110,8 @@ function perceive(config,now,dtlConsumers){
   code:currentResearchCodeFingerprint(),controller:hash(fs.readFileSync(__filename,'utf8'))});
  return {fingerprint,mode,ready,sourceDay,captureDays:frozen.length,
   nextAction:ready?`run-${mode}-research-cycle`:
-   (inputs.historyFile===null?'provide-current-day-authorized-source':
-    captures.length===0?'provide-causal-current-day-picks-and-factor-evidence':'provide-current-day-authorized-source')};
+   (observe.status==='skip-no-captured-signal-days'&&captures.length===0?
+    'provide-causal-current-day-picks-and-factor-evidence':'provide-current-day-authorized-source')};
 }
 const STAGES=new Set(['perception','planning','reflection','idle','unconfigured']);
 const STATUSES=new Set(['preview-ready','needs-data','research-cycle-completed-not-certified',
@@ -123,13 +126,14 @@ const DTL_STATUSES=new Set(['completed','completed-with-failures',
  'journal-blocked','interrupted-plan-requires-audit','in-flight','retry-exhausted','evidence-missing',
  'evidence-invalid','state-blocked','preview-plan-ready',
  'preview-nothing-to-dispatch']);
+const {researchBoundary,allowedShadowStatus}=require('./factor-research-boundary');
 function summary(value={}){
  return {stage:STAGES.has(value.stage)?value.stage:'reflection',
   status:STATUSES.has(value.status)?value.status:'failed-stop-and-audit-before-retry',
   nextAction:ACTIONS.has(value.nextAction)?value.nextAction:'audit-private-research-artifacts-before-retry',
   sourceDay:dateOk(value.sourceDay)&&(!clockOk(value.checkTime)||value.sourceDay<=day(value.checkTime))?value.sourceDay:null,
   captureDays:Number.isSafeInteger(value.captureDays)&&value.captureDays>=0?value.captureDays:0,
-  shadowStatus:typeof value.shadowStatus==='string'&&value.shadowStatus.length<100&&/^(skipped-[a-z0-9-]+|candidate-auto-preregistered|shadow-[a-z-]+|paused-[a-z-]+)$/.test(value.shadowStatus)?value.shadowStatus:null,
+  shadowStatus:allowedShadowStatus(value.shadowStatus)?value.shadowStatus:null,
   ...(typeof value.modelName==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$/.test(value.modelName)&&/^[a-f0-9]{64}$/.test(value.modelDigest||'')?{modelName:value.modelName,modelDigest:value.modelDigest}:{}),
   ...(DTL_STATUSES.has(value.dtlRerunStatus)?{dtlRerunStatus:value.dtlRerunStatus,
    dtlActualDispatch:value.dtlActualDispatch===true,
@@ -160,7 +164,9 @@ function readJournalEntry(file){
 }
 function validEventSemantics(event,prior){
  const s=event.summary;
- if(!record(s)||s.stage!=='reflection'||!clockOk(s.checkTime)||
+ if(!researchBoundary(event)||!record(s)||!researchBoundary(s)||
+    (event.outcome==='completed'?!allowedShadowStatus(s.shadowStatus):s.shadowStatus!==null)||
+    s.stage!=='reflection'||!clockOk(s.checkTime)||
     (prior&&s.checkTime<prior.summary.checkTime)||
     (s.sourceDay!==null&&(!dateOk(s.sourceDay)||s.sourceDay>day(s.checkTime))))return false;
  const status={completed:'research-cycle-completed-not-certified','needs-data':'needs-data',failed:'failed-stop-and-audit-before-retry'}[event.outcome];
@@ -177,12 +183,12 @@ function requireClock(events,now){
 function cycleReceipt(value){
  try{
   if(!record(value)||value.status!=='research-cycle-completed-not-certified'||!Array.isArray(value.stages)||
-     value.stages.some(s=>!record(s)||typeof s.stage!=='string'||typeof s.status!=='string')||
-     ['canTrade','productionWeightsChanged','deploymentVerified','liveQuotesVerified','providerRightsIndependentlyVerified'].some(k=>Object.hasOwn(value,k)&&value[k]!==false)||
-     Object.hasOwn(value,'applied')&&value.applied!==true||Object.hasOwn(value,'researchOnly')&&value.researchOnly!==true)
+     !researchBoundary(value)||value.stages.some(s=>!record(s)||!researchBoundary(s)||
+       typeof s.stage!=='string'||typeof s.status!=='string')||
+     Object.hasOwn(value,'applied')&&value.applied!==true)
    return {status:'failed-stop-and-audit-before-retry'};
   const shadows=value.stages.filter(s=>s.stage==='independent-shadow-model');
-  if(shadows.length!==1||!/^(skipped-[a-z0-9-]+|candidate-auto-preregistered|shadow-[a-z-]+|paused-[a-z-]+)$/.test(shadows[0].status)||shadows[0].status.length>=100)
+  if(shadows.length!==1||!allowedShadowStatus(shadows[0].status))
    return {status:'failed-stop-and-audit-before-retry'};
   const shadow=shadows[0];
   return {status:value.status,stages:[{stage:shadow.stage,status:shadow.status,nextAction:shadow.nextAction,modelName:shadow.modelName,modelDigest:shadow.modelDigest}],shadowModelVersion:value.shadowModelVersion};
@@ -253,6 +259,10 @@ function readEvents(dir){
  return events;
 }
 function readAgentStatus(dir){
+ // Policy projection only. Never rewrite sealed journal bytes.
+ return {...readJournalStatus(dir),autoPromotion:false,canNotify:false,eligibleForPromotion:false};
+}
+function readJournalStatus(dir){
  if(!dir)return summary({stage:'unconfigured',status:'unconfigured',nextAction:'configure-private-research-agent'});
  try{
   privatePath(dir);

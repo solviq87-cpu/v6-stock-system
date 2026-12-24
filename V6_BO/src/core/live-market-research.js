@@ -26,16 +26,24 @@ function breadthTrackerFor(root,authorize){
   persistentBreadthDaily.set(root,createBreadthDailyTracker({storeRoot:root,authorize}));
  return persistentBreadthDaily.get(root);
 }
-async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date.now(),scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,breadthDailyTracker,breadthExpectedDates,breadthDailyRoot,breadthDailyAuthorize,clock}={}){
+async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now,scores,scoreSource,scoreDate,minCoverage=0.8,candidates=[],sectorMembership,expansionTracker,crowdingTracker,activityTracker,breadthDailyTracker,breadthExpectedDates,breadthDailyRoot,breadthDailyAuthorize,clock}={}){
  // The payload cannot advance the decision clock. Physical fetches use the
  // system clock; replay readers stay frozen unless an explicit clock is supplied.
+ const defaultRead=fetchSnapshot===fetchEastmoneySnapshot&&now===undefined&&clock===undefined;
+ if(now===undefined)now=Date.now();
  const sampleClock=clock??(fetchSnapshot===fetchEastmoneySnapshot?Date.now:()=>now);
  if(typeof sampleClock!=='function'||!Number.isSafeInteger(now)||researchInstant(now)===null)
   throw Error('市场研究采样时钟无效');
  const expansion=expansionTracker??(fetchSnapshot===fetchEastmoneySnapshot?liveExpansion:createRecentMarketExpansion());
  let snapshot;
- try{snapshot=await fetchSnapshot({now,clock:sampleClock});}
- catch(error){expansion.markCounterGap?.(now);throw error;}
+ try{snapshot=defaultRead?await fetchSnapshot():await fetchSnapshot({now,clock:sampleClock});}
+ catch(error){
+  expansion.markCounterGap?.(now);
+  if(fetchSnapshot!==fetchEastmoneySnapshot)throw error;
+  const status=String(error?.message||'').match(/HTTP\s*([45]\d{2})\b/i)?.[1];
+  throw Object.assign(new Error('市场研究失败，未取得可核实的东方财富行情快照，当前决策未判定',{cause:error}),
+   {sourceFailed:'eastmoney-market-snapshot',upstreamStatus:status?Number(status):null});
+ }
  const decisionAt=sampleClock();
  if(!Number.isSafeInteger(decisionAt)||researchInstant(decisionAt)===null||decisionAt<now){
   expansion.markCounterGap?.(now);

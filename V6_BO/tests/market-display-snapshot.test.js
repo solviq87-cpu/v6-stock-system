@@ -417,3 +417,44 @@ test('a reconciled zero publication displaces old picks without reviving them af
  assert.equal(restored.meta.snapshotFieldDays.candidatePool,'20261113');
  assert.equal(restored.state.trendPool.length,1);
 });
+
+test('current fourteen-rule windows replace prior hits and persist a second zero with changed coverage',t=>{
+ const h=fixture(t),store=h.open(),session={trading:true,openDay:true},date='2026-11-13';
+ const select=myrules=>store.select({...market(),myrules},session).state.myrules;
+ const previous={date,evaluatedAt:friday,count:1,items:[{code:'600001'}]};
+ select(previous);
+ const publish=(n,at)=>{
+  const all=Array.from({length:n},(_,i)=>({...require('../myrules').evaluateOne({stock:{code:String(600000+i),name:'样本',price:null},rows:[]}),
+    tradeDate:date,evaluatedAt:at,historyThrough:date,historyReceivedAt:friday}));
+  return {date,evaluatedAt:at,count:0,scanned:n,evaluated:n,candidates:120,withoutInputs:120-n,
+    undecided:all.filter(x=>x.verdict==='unknown').length,items:[],all,canTrade:false,canNotify:false};
+ };
+ const first=publish(42,friday+1000);
+ h.setNow(first.evaluatedAt);
+ for(const patch of [{all:first.all.slice(0,41)},{withoutInputs:80},{undecided:-1},{undecided:0}]){
+  assert.deepEqual(select({...first,...patch}),previous);
+ }
+ assert.equal(select(first).all.length,42);
+ assert.equal(h.open().select({},{}).state.myrules.all.length,42);
+ const next=publish(120,friday+2000);
+ h.setNow(next.evaluatedAt);
+ assert.equal(select(next).all.length,120);
+ const restored=h.open().select({},{}).state.myrules;
+ assert.equal(restored.evaluatedAt,next.evaluatedAt);
+ assert.equal(restored.all.length,120);
+ assert.equal(restored.undecided,next.undecided);
+});
+
+test('a delayed positive scan cannot replace a newer positive publication on the same day',t=>{
+ const h=fixture(t),store=h.open(),session={trading:true,openDay:true};
+ const prior={date:'2026-11-13',evaluatedAt:friday,count:1,items:[{code:'600001'}]};
+ const select=myrules=>store.select({...market(),myrules},session).state.myrules;
+ select(prior);
+ h.setNow(friday+1000);
+ const candidate={...prior,evaluatedAt:friday+1000,items:[{code:'600002'}]};
+ for(const patch of [{evaluatedAt:friday-1},{evaluatedAt:friday},{evaluatedAt:friday+2000},
+   {count:2},{pending:true},{retrospective:true},{withdrawn:true}]){
+   assert.deepEqual(select({...candidate,...patch}),prior);
+ }
+ assert.deepEqual(select(candidate),candidate);
+});

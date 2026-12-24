@@ -63,7 +63,7 @@ function retainedClose(day,readCore,readStudy,previous){
   return core||study?{...core,day,dabanke:study}:null;
 }
 
-async function selectedClose({day,latest,recent,previousDay,seatsReady,readCore,readStudy,serveAfterMs}){
+async function selectedClose({day,latest,recent,previousDay,seatsReady,readCore,readStudy,serveAfterMs,maxWaitMs}){
   if(!validDate(day)||!latest||day>latest)return null;
   const archived=day<latest;
   const prior=previousDay(day);
@@ -89,11 +89,17 @@ async function selectedClose({day,latest,recent,previousDay,seatsReady,readCore,
   ]).then(compose);
   if(!Number.isFinite(serveAfterMs))return completed;
   // A slow supplier must not keep an already received same-day report off screen.
-  let timer;
+  let timer,deadline;
   const grace=new Promise(resolve=>{timer=setTimeout(resolve,serveAfterMs);});
   try{
-    return await Promise.race([completed,Promise.all([grace,available]).then(()=>({...compose(),refreshPending:true}))]);
-  }finally{clearTimeout(timer);}
+    const candidates=[completed,Promise.all([grace,available]).then(()=>({...compose(),refreshPending:true}))];
+    // A cold miss must not stall the HTTP read. Existing supplier jobs stay
+    // single-flight and can populate the next read. Null means unavailable.
+    if(Number.isFinite(maxWaitMs))candidates.push(new Promise(resolve=>{
+      deadline=setTimeout(()=>resolve(null),Math.max(maxWaitMs,serveAfterMs));
+    }));
+    return await Promise.race(candidates);
+  }finally{clearTimeout(timer);clearTimeout(deadline);}
 
 }
 module.exports={validDate,recentCloseDays,archivedDays,retainedClose,selectedClose};

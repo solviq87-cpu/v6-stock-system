@@ -1,0 +1,69 @@
+{
+  "encrypted": true,
+  "verified": true,
+  "emptyTarget": true,
+  "originalEvents": 4,
+  "originalFiles": 1,
+  "archiveHeadMatched": true,
+  "identical": [
+    "config.json",
+    "access.json",
+    "pushgov.json",
+    "pushlog.json"
+  ],
+  "overwriteRefused": true,
+  "automaticRotation": [
+    {
+      "encrypted": true,
+      "verified": true,
+      "files": 5,
+      "retained": 1,
+      "removed": 0,
+      "createdAt": "2026-12-21T17:43:04.178Z"
+    },
+    {
+      "encrypted": true,
+      "verified": true,
+      "files": 5,
+      "retained": 2,
+      "removed": 0,
+      "createdAt": "2026-12-21T17:43:05.382Z"
+    },
+    {
+      "encrypted": true,
+      "verified": true,
+      "files": 5,
+      "retained": 2,
+      "removed": 1,
+      "createdAt": "2026-12-21T17:43:06.526Z"
+    }
+  ],
+  "keys": {
+    "keyCount": 4,
+    "source": "71b83316b4706006ed72ee18472f394d43139b47a945e5e5a86c06887597ce29",
+    "restored": "71b83316b4706006ed72ee18472f394d43139b47a945e5e5a86c06887597ce29",
+    "afterRetry": "71b83316b4706006ed72ee18472f394d43139b47a945e5e5a86c06887597ce29",
+    "added": 0,
+    "headUnchanged": true
+  },
+  "views": [
+    {
+      "width": 390,
+      "matched": 4,
+      "sent": 0
+    },
+    {
+      "width": 1440,
+      "matched": 4,
+      "sent": 0
+    }
+  ],
+  "setupCalls": 2,
+  "recoveryCalls": 0,
+  "pushlogHash": "ba63e3c12bb2e8604f0496fa0f292d83b164a67e1f60d0b29e7727dfd2200a2c",
+  "sourceCount": 4,
+  "scope": "isolated device pairing, no configured delivery",
+  "indexEntries": 0,
+  "physicalDevice": false,
+  "externalDelivery": false
+}

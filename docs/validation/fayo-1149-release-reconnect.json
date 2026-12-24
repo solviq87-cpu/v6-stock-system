@@ -1,0 +1,22 @@
+{
+  "before": {
+    "requests": "unconfigured",
+    "command": "empty",
+    "publish": "rejected",
+    "update": "rejected"
+  },
+  "offline": {
+    "requests": "TypeError",
+    "command": "TypeError",
+    "publish": "TypeError",
+    "update": "TypeError"
+  },
+  "recovered": {
+    "requests": "unconfigured",
+    "command": "empty",
+    "publish": "rejected",
+    "update": "rejected"
+  },
+  "queueCreated": false,
+  "notifications": 0
+}

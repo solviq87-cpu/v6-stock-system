@@ -4,7 +4,7 @@ const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const {featuresAt,names:baselineNames}=require('./model-features');
 const {selectPublicFeatures,publicFeaturesAt,catalogFingerprint,trendFingerprint}=require('./model-public-features');
-const {assertAligned,visibleCloseFactors,historicalSecurityState,invalidHistoricalStatus,HISTORICAL_STATUS_POLICY}=require('./historical-session');
+const {historicalCloseClock,assertAligned,visibleCloseFactors,historicalSecurityState,invalidHistoricalStatus,HISTORICAL_STATUS_POLICY}=require('./historical-session');
 const {ledgerBacktest}=require('./research-v2-position-ledger-backtest');
 const {applyRiskFilter}=require('./risk-filter');
 const {createHash}=require('node:crypto');
@@ -185,7 +185,7 @@ function modelExperiment(options) {
       const symbol=String(stock.symbol||stock.code);
       return (!eligible||eligible.has(symbol))&&rawWindowReady(stockMap.get(symbol),day);
     }),
-      now:Date.UTC(2020,0,1)+day*86400000,maxAgeMs:options.maxAgeMs??86400000})
+      now:historicalCloseClock(dates[day],day),maxAgeMs:options.maxAgeMs??86400000})
       .items.filter(stock=>stock.tradable).map(stock=>stock.symbol);
   }:null;
   const summaries={v6Original:ledgerBacktest({...base,selectCandidates:originalSelector}).metrics};
@@ -218,4 +218,5 @@ function modelExperiment(options) {
     firstEvaluationDate:dates[splitDay],asOf:dates[end],latest:byDay.get(end)||[],summaries,
     note:'回归模型预测未扣费的次日至再次日开盘收益，仅用于排序而非胜率或可实现收益。规则对照和原V6使用同一研究条件与账本参数；成交限制和费用由各组账本独立执行。'};
 }
-module.exports={modelExperiment};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={modelExperiment:bindRun(modelExperiment)};

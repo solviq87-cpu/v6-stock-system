@@ -395,3 +395,125 @@ test('read-only encrypted verification never emits paths or plaintext, including
   }
   assert.deepEqual(fs.readdirSync(x.dir),listing);
 });
+
+test('scheduled settings rotation retains verified copies on incomplete source, foreign archive or clock reversal',t=>{
+ const {rotateSettings}=require('../scripts/secure-backup');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-rotation-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source=path.join(root,'runtime'),target=path.join(root,'store');
+ fs.mkdirSync(source,{mode:0o700});
+ for(const name of ['access','config','pushgov','pushlog'])fs.writeFileSync(path.join(source,name+'.json'),name==='pushlog'?'[]':'{}');
+ const rotate=()=>rotateSettings(source,target,password,2);
+ assert.equal(rotate().retained,1);
+ assert.equal(rotate().retained,2);
+ const list=()=>fs.readdirSync(target).filter(x=>x.endsWith('.v6backup')).sort();
+ const snapshot=()=>list().map(x=>[x,sha(fs.readFileSync(path.join(target,x)))]);
+ const full=snapshot();
+ fs.writeFileSync(path.join(source,'config.json'),'broken');
+ assert.throws(rotate);
+ assert.deepEqual(snapshot(),full);
+ fs.writeFileSync(path.join(source,'config.json'),'{}');
+ const future=path.join(target,'fayo-settings-9999999999999-'+'a'.repeat(32)+'.v6backup');
+ fs.copyFileSync(path.join(target,full[0][0]),future);
+ assert.throws(rotate,/时钟/);
+ fs.unlinkSync(future);
+ const foreign=path.join(target,'fayo-settings-1000000000000-'+'a'.repeat(32)+'.v6backup');
+ fs.copyFileSync(path.join(target,full[0][0]),foreign);
+ assert.throws(rotate,/范围/);
+ fs.unlinkSync(foreign);
+ assert.deepEqual(snapshot(),full);
+ assert.equal(rotate().removed,1);
+ assert.equal(list().length,2);
+ assert.equal(snapshot()[0][1],full[1][1]);
+});
+
+test('scheduled rotation and empty restore preserve the original assistant index/history binding',t=>{
+ const {rotateSettings}=require('../scripts/secure-backup');
+ const {restore}=require('../scripts/disaster-recovery');
+ const {beginAssistantDeliveryHistory}=require('../src/server/assistant-delivery-history');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-delivery-rotation-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source=path.join(root,'source'),dest=path.join(root,'snapshots'),target=path.join(root,'restore');
+ fs.mkdirSync(source);fs.mkdirSync(target);
+ for(const name of ['access','config','pushlog'])fs.writeFileSync(path.join(source,name+'.json'),name==='pushlog'?'[]':'{}');
+ const file=path.join(source,'pushgov.json'),save=data=>fs.writeFileSync(file,JSON.stringify(data));
+ const index={version:1,day:'2025-03-03',entries:{}};
+ const original={day:'20250303',total:0,codes:[],modDay:{day:'20250303',n:{}},fastin:[],
+   assistantMessages:index,assistantHistory:beginAssistantDeliveryHistory({index,at:Date.parse(index.day+'T12:00:00+08:00')}).history};
+ const rotate=()=>rotateSettings(source,dest,password,2);
+ save(original);
+ rotate();rotate();
+ const snapshot=()=>fs.readdirSync(dest).filter(x=>x.endsWith('.v6backup')).sort().map(n=>sha(fs.readFileSync(path.join(dest,n))));
+ const prior=snapshot();
+ assert.equal(prior.length,2);
+ for(const [n,value] of [
+   {...original,assistantMessages:{...index,day:'2025-03-04'}},
+   {...original,assistantMessages:undefined},
+   {...original,assistantHistory:{...original.assistantHistory,digest:'0'.repeat(64)}},
+   {...original,assistantMessages:{...index,entries:{invalid:{}}}}
+ ].entries()){
+   save(value);
+   assert.throws(rotate,/通知防重/);
+   assert.deepEqual(snapshot(),prior);
+   // A byte-perfect manual archive is still useful for diagnosis. Never
+   // restore it to a runtime that would reject its notification ledger.
+   const dir=path.join(root,'manual-'+n);
+   backup([file],dir);
+   for(const apply of [false,true])assert.throws(()=>restore(dir,target,{apply}),/通知防重/);
+   assert.deepEqual(fs.readdirSync(target),[]);
+ }
+ save(original);
+ const dir=path.join(root,'ok');
+ backup([file],dir);
+ assert.equal(restore(dir,target,{apply:true}).restored,true);
+ assert.deepEqual(fs.readFileSync(path.join(target,'pushgov.json')),fs.readFileSync(file));
+});
+
+test('scheduled restore retains archived daily holds even after the visible log has rolled off',t=>{
+ const {rotateSettings}=require('../scripts/secure-backup');
+ const {restore}=require('../scripts/disaster-recovery');
+ const {createPushLogArchive}=require('../src/server/pushlog-original-archive');
+ const {archivedDailyReportHold}=require('../src/server/feishu-archive-admission');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-originals-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source=path.join(root,'source'),dest=path.join(root,'snapshots'),target=path.join(root,'empty');
+ const file=base=>path.join(base,'durable','pushlog-original-audit.json');
+ fs.mkdirSync(source);
+ for(const name of ['access','config','pushgov','pushlog'])fs.writeFileSync(path.join(source,name+'.json'),name==='pushlog'?'[]':'{}');
+ const rotate=()=>rotateSettings(source,dest,password,2);
+ assert.equal(rotate().files,4);
+ const legacy=path.join(root,'legacy');
+ decrypt(path.join(dest,fs.readdirSync(dest).find(n=>n.endsWith('.v6backup'))),legacy,password);
+ assert.equal(restore(legacy,path.join(root,'old'),{apply:true}).files.length,4);
+ const store=createPushLogArchive(file(source)),ts=Date.parse('2025-03-03T11:00:00+08:00');
+ store.capture([{ts,title:'isolated',status:'accepted'}]);
+ assert.ok(store.rotate().rotated);
+ store.capture([{ts:ts+10,title:'local',status:'not-sent'}]);
+ const original=store.storageFiles();
+ assert.equal(rotate().files,6);
+ const list=()=>fs.readdirSync(dest).filter(x=>x.endsWith('.v6backup')).sort();
+ const copies=list();
+ const verified=path.join(root,'verified');
+ decrypt(path.join(dest,copies.at(-1)),verified,password);
+ restore(verified,target,{apply:true});
+ const restored=createPushLogArchive(file(target));
+ assert.equal(restored.storageFiles().head,original.head);
+ assert.equal(archivedDailyReportHold(restored,{matches:x=>x==='isolated',day:'20250303',
+   dayOf:at=>at===ts?'20250303':'',isOutRecord:r=>r.status==='accepted'}),true);
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(target,'pushlog.json'))),[]);
+ fs.renameSync(path.join(source,'durable'),path.join(source,'moved'));
+ assert.throws(rotate,/通知原件/);
+ assert.deepEqual(list(),copies);
+ const replacement=createPushLogArchive(file(source));
+ for(let i=1;i<=3;i++)replacement.capture([{ts:ts+i,title:'different',status:'local'}]);
+ assert.throws(rotate,/分叉/);
+ assert.deepEqual(list(),copies);
+ fs.renameSync(path.join(source,'durable'),path.join(source,'different'));
+ fs.renameSync(path.join(source,'moved'),path.join(source,'durable'));
+ store.capture([{ts:ts+11,title:'continued',status:'local'}]);
+ assert.equal(rotate().removed,1);
+ const continued=list();
+ fs.appendFileSync(original.files[1],'!');
+ assert.throws(rotate);
+ assert.deepEqual(list(),continued);
+});

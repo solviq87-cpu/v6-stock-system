@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),{randomUUID}=require('node:crypto');
 const {requestResearchBytes}=require('../core/research-curl-bytes');
 const cutoffArchive=require('./auction-cutoff');
-const {timestamp}=require('../core/public-market');
+const {quoteSourceIsLiveObservation}=require('../core/quote-observation-view');
+const {timestamp,quoteTransportFailureKind}=require('../core/public-market');
 const {normalizeDay}=require('../core/limit-reason-evidence');
 const symbol=code=>/^(?:60|68)\d{4}$/.test(code)?'sh'+code:/^(?:00|30)\d{4}$/.test(code)?'sz'+code:null;
 const finitePositive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
@@ -113,26 +114,41 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
       for(const t of previousIndex.tiers||[])for(const r of t.members||[])
         if(r.status==='封住'&&symbol(r.code)&&nameOk(r.name))seeds.set(r.code,r.name);
     }
-    if(live&&now<at&&readIndicative&&!s.indicativeBusy&&now>=s.nextIndicative&&seeds.size){
+    if(live&&now>=at-600000&&now<at&&readIndicative&&!s.indicativeBusy&&now>=s.nextIndicative&&seeds.size){
       const entries=[...seeds].slice(0,12),start=s.cursor||0;
       const batch=[entries[start%entries.length],...(entries.length>1?[entries[(start+1)%entries.length]]:[])];
       s.cursor=(start+batch.length)%entries.length;s.nextIndicative=now+5000;s.indicativeBusy=true;
       Promise.allSettled(batch.map(async ([code,name])=>{
         const q=await readIndicative(code,day),knownAt=clock();
-        if(!nameOk(name)||q?.code&&q.code!==code||q?.tradeDate!==day||!['eastmoney-auction','tencent-auction'].includes(q.quoteSource)||
+        if(!nameOk(name)||q?.code!==code||q.tradeDate!==day||!quoteSourceIsLiveObservation(q)||!['eastmoney-auction','tencent-auction'].includes(q.quoteSource)||
           !finitePositive(q.preClose)||!Number.isSafeInteger(q.receivedAt)||q.receivedAt>knownAt||knownAt>=at)return;
         if(q.quoteSource==='tencent-auction'&&(q.code!==code||!Number.isSafeInteger(q.preCloseQuoteAt)||
           q.preCloseQuoteAt<Date.parse(day+'T00:00:00+08:00')||q.preCloseQuoteAt>q.receivedAt))return;
         const bar=q.bars?.at(-1);
-        if(!finitePositive(bar?.price)||!Number.isSafeInteger(bar.quoteAt)||bar.quoteAt<at-600000||bar.quoteAt>=at||
+        if(!finitePositive(bar?.price)||!quoteSourceIsLiveObservation(bar)||bar.code!=null&&bar.code!==code||!Number.isSafeInteger(bar.quoteAt)||bar.quoteAt<at-600000||bar.quoteAt>=at||
           bar.quoteAt>q.receivedAt||knownAt-bar.quoteAt>120000)return;
         const old=s.indicative.get(code);
-        if(old&&(bar.quoteAt<old.quoteAt||bar.quoteAt===old.quoteAt&&bar.price===old.price))return;
+        if(old&&bar.quoteAt<old.quoteAt)return;
+        if(old&&bar.quoteAt===old.quoteAt&&bar.price===old.price&&q.preClose===old.preClose)return true;
         const observation={code,name,day,quoteAt:bar.quoteAt,knownAt,receivedAt:q.receivedAt,price:bar.price,preClose:q.preClose,
           ...(q.quoteSource==='tencent-auction'?{preCloseQuoteAt:q.preCloseQuoteAt}:{}),
           openPct:Math.round((bar.price/q.preClose-1)*10000)/100,source:q.quoteSource==='tencent-auction'?'腾讯竞价分时':'东方财富竞价分时'};
         s.series.push(observation);s.indicative.set(code,observation);
-      })).finally(()=>{s.indicativeBusy=false;});
+        return true;
+      })).then(results=>{
+        // The adapter can resolve without a usable same-day tick. Keep that
+        // separate from a rejected request and from a valid sub-threshold price.
+        const checkedAt=clock();
+        if(checkedAt>=at)return;
+        const count=results.filter(r=>r.status==='fulfilled'&&r.value===true).length;
+        const failures=results.filter(r=>r.status==='rejected');
+        const reasons=[...new Set(failures.map(({reason})=>{
+          const http=/^market HTTP ([45]\d{2})$/.exec(reason?.message);
+          return http?'HTTP '+http[1]:reason?.code==='MARKET_RESTRICTED'?'restricted':quoteTransportFailureKind(reason);
+        }))];
+        s.channels.indicative={requested:batch.length,failed:failures.length,count,
+          missing:batch.length-count-failures.length,reasons,checkedAt};
+      }).finally(()=>{s.indicativeBusy=false;});
     }
     if(live&&now>=at&&!s.sealBusy&&now>=s.nextSeal){
       s.sealBusy=true;s.nextSeal=now+(s.rows.size?300000:30000);
@@ -169,7 +185,7 @@ function createAuctionDisplay({directory,canPersist=()=>true,clock=Date.now,read
     }
     const all=[...s.rows.values()];
     const items=all.filter(r=>r.sealSource||r.openPct>=2).sort((a,b)=>Number(!!b.sealSource)-Number(!!a.sealSource)||(b.openPct??-Infinity)-(a.openPct??-Infinity)||(b.amountYuan||0)-(a.amountYuan||0)||a.code.localeCompare(b.code));
-    return {day,items,indicativeObserved:now<at?[...s.indicative.values()].filter(r=>now-r.quoteAt<=120000):[],cutoffReceipt:cutoffArchive.cutoffSummary(s.frozen),indicative:now<at?[...s.indicative.values()].filter(r=>now-r.quoteAt<=120000&&r.openPct>=2).sort((a,b)=>b.openPct-a.openPct):[],printCount:all.filter(r=>r.source).length,channels:{...s.channels},
+    return {day,items,asOf:now,matchAt:at,indicativeObserved:now<at?[...s.indicative.values()].filter(r=>now-r.quoteAt<=120000):[],cutoffReceipt:cutoffArchive.cutoffSummary(s.frozen),indicative:now<at?[...s.indicative.values()].filter(r=>now-r.quoteAt<=120000&&r.openPct>=2).sort((a,b)=>b.openPct-a.openPct):[],printCount:all.filter(r=>r.source).length,channels:{...s.channels},
       phase:now<at?'before-match':'matched',scope:'09:25 封板及昨日梯队高开观察',canTrade:false,canNotify:false};
   };
 }

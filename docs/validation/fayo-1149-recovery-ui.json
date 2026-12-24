@@ -1,0 +1,60 @@
+{
+  "recovery": {
+    "pages": [
+      {
+        "width": 1440,
+        "wrongRejected": true,
+        "ticketMatched": true,
+        "aliasesMatched": true,
+        "resetMatched": true,
+        "replayRejected": true,
+        "masked": true,
+        "privateFieldsAbsent": true,
+        "localOnly": true
+      },
+      {
+        "width": 390,
+        "wrongRejected": true,
+        "ticketMatched": true,
+        "aliasesMatched": true,
+        "resetMatched": true,
+        "replayRejected": true,
+        "masked": true,
+        "privateFieldsAbsent": true,
+        "localOnly": true
+      }
+    ],
+    "outboundSockets": false
+  },
+  "bind": {
+    "pages": [
+      {
+        "width": 1440,
+        "changed": true,
+        "wrongRejected": true,
+        "ticketMatched": true,
+        "cancelled": true,
+        "masked": true,
+        "otpMatched": true,
+        "noResetGrant": true,
+        "replayRejected": true,
+        "clientExpiry": true,
+        "ownershipVerified": false
+      },
+      {
+        "width": 390,
+        "changed": true,
+        "wrongRejected": true,
+        "ticketMatched": true,
+        "cancelled": true,
+        "masked": true,
+        "otpMatched": true,
+        "noResetGrant": true,
+        "replayRejected": true,
+        "clientExpiry": true,
+        "ownershipVerified": false
+      }
+    ],
+    "outboundSockets": false
+  }
+}

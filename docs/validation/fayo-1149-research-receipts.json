@@ -1,0 +1,92 @@
+{
+  "cancel": {
+    "rows": [
+      {
+        "width": 390,
+        "job": "adaptive-market",
+        "inputHash": "2de322f88cd4fc6b09aa58e38a14e0bd2254114a6509d990906e08f6df439d11",
+        "run": {
+          "id": "b4c27c5a-3cf6-4bbb-b4cc-82121fe868d0",
+          "state": "running",
+          "startedAt": 1797784579197,
+          "finishedAt": null
+        },
+        "final": {
+          "id": "b4c27c5a-3cf6-4bbb-b4cc-82121fe868d0",
+          "state": "cancelled",
+          "startedAt": 1797784579197,
+          "finishedAt": 1797784579713
+        },
+        "replayRejected": true,
+        "display": "已取消 · b4c27c5a · 开始 2026/12/21 00:36:19 · 结束 2026/12/21 00:36:19 · 耗时 516 毫秒"
+      },
+      {
+        "width": 1440,
+        "job": "complete-run",
+        "inputHash": "263cde3b7c71b26b265aa7ce11d2fe11cece1b7cea4f253d6e224e846de4a3e2",
+        "run": {
+          "id": "480c85e1-9bd2-4f46-97ef-7a40d83fbf2e",
+          "state": "running",
+          "startedAt": 1797784582011,
+          "finishedAt": null
+        },
+        "final": {
+          "id": "480c85e1-9bd2-4f46-97ef-7a40d83fbf2e",
+          "state": "cancelled",
+          "startedAt": 1797784582011,
+          "finishedAt": 1797784582469
+        },
+        "replayRejected": true,
+        "display": "已取消 · 480c85e1 · 开始 2026/12/21 00:36:22 · 结束 2026/12/21 00:36:22 · 耗时 458 毫秒"
+      }
+    ],
+    "workers": [
+      "adaptive-research-job.js",
+      "research-worker.js"
+    ],
+    "control": "temporary worker startup pause before computation",
+    "live": false
+  },
+  "publications": {
+    "pages": [
+      {
+        "width": 390,
+        "publications": 16,
+        "fields": 480,
+        "cutoffCounts": [
+          0,
+          2
+        ]
+      },
+      {
+        "width": 1440,
+        "publications": 16,
+        "fields": 480,
+        "cutoffCounts": [
+          0,
+          2
+        ]
+      }
+    ],
+    "first": 1796980239000,
+    "receipts": [
+      "dd37b97c7a2b973319278fe7827d5a02f4e356cb7fd1116fe01ae8f5a561861f",
+      "82c8da51271cac62343568fd1129ae2d48ccb6d4f1cc6451856bb777c5a09d3f",
+      "39aa0b4e484679e78207036bb4805dcd7f0e110b146d0a862ba9e9ccb2bb4f62",
+      "d2271e67c695d1f22642b9f3a30518b3625593d990fc9f7c1f29a76a5ee0a1f4",
+      "73b5b3f26380ce813250de3f9e8d170192e4902cb4cb548935a889920009d87b",
+      "9ce70589f36864e8425776d81a78698950138204b192e31ff73ec6e4a2f1626c",
+      "3628b6e54adaebefe0e21b383679a00dd7d6c8d7f2992088be5b05c367eb6c68",
+      "b4ebe7c67302e42496795cdf37d072a23af7d4d398705dcaabc93c8079608da3",
+      "00a60640d8e6d7e9cbd7d823288962edb48f9546138928c1b157046df1a0a5dc",
+      "d270dc991f18701fc926d7a07a19d60da61a0d2d3694a7fc14a7e551f2575e08",
+      "5c014d750173d8363d86d2f09e744208ff3c8ea9b09a42bfd66dc7c5d421f873",
+      "e70964664cabe9e8bf56b1b182b0415b9e041fd1d4b4086492eb4342038ce8d7",
+      "3c80f9d3dd7bb716edc18fe3d3c9b98005812d6d55fe38ba619b9f77d4463287",
+      "8ca66ad1466bf4ac42a5357c40a887784b6ea76601bd13dc3cf40ef8d94f95cf",
+      "df4b4c5a712f69adfcd66681b5df0d224df266b7f4b7e44c0b751485cd5083bf",
+      "d0ded2832e8d3c99d84a0614d9fba3b7b716cdff6d2c5f25daae917a6b0c23f4"
+    ],
+    "live": false
+  }
+}

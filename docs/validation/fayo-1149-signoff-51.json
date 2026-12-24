@@ -1,0 +1,57 @@
+{
+  "batch": "1149-51",
+  "reviewedCommit": "c3ca372210d97887c0bccf2c03e234e78c434dff",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-research-viewer.py": "98ebd1dc225015c849a7d66464167f3dd252e838e92b2b5d9d36325b67f286bf",
+    "V6_BO/scripts/verify-split-review.py": "469d9d5fa53a964f9d9a196dffff37846fe7ec2c33ee255aa0daeaee7c8f047e",
+    "V6_BO/public/nova/research.js": "c02f7292764d2a3287c337275279c64d7eac4523d011afbf8095f5977b2f1436",
+    "V6_BO/public/nova/tianshu.html": "8e5217d2b83b33281a8145f6761aa39e29d17ec5800a1670c11b342a4285b1d1",
+    "V6_BO/src/strategy/native-backtest-review.js": "fc6a8817e4024ffd4553a0c8d66a8206e14dd71f5f25069b0be2094938a37853",
+    "V6_BO/tests/native-backtest-scope-review.test.js": "b73bf10296c1b345a9bec1e58be3884a869898b01160b1ee2c21fd1e130ef068"
+  },
+  "reviewedAt": "2026-12-22T06:16:50+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权批量正式验收，另准仅缺手机实机的项目通过。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅 C21、C30 原卡展示和操作。移动为触控浏览器。STR11 缺真实成熟回报未签。",
+  "impactReview": "研究卡新增查看端权限提前返回。双端编辑及查看入口复验，计算、取消及状态接口未改变。回放增加分界明细及错窗校验。",
+  "evidenceSHA256": {
+    "fayo-1149-research-viewer.json": "4433a0370cfea56952ae6a0bac4921afa31934412490b6f6529b57bc4d9dce00",
+    "fayo-1149-native-factors.json": "7fa2b6bee242a72d750bfb5231991f09b689ec6489eba5677642f4eb92d495db",
+    "fayo-1149-factor-display.json": "4706718536c43b18d65f7adb19a848b52209ccc17e87896a103d3d69e097a9a4",
+    "fayo-1149-agent-authority.json": "19d8d90082c8da63d06bfbcff11a7b30b1ec7a6aad8ad51b516e0889358411e5",
+    "fayo-1149-shared-observation.json": "ec20fa2441bd89799c458bea9be89b19cac8a70241b16b78bee18378a98340b2",
+    "fayo-1149-experiment-tasks.json": "2ad7066afe7a6381a2332e623db02ab5ee43b05ca0541615229740486ec6adac",
+    "fayo-1149-research-receipts.json": "f6b4425252132b266eea5fd94e19deccf0451a45e8f05840593bf90cd56ed936",
+    "fayo-1149-split-review.json": "caaf67039ad77804405d3c35262f82363f12519327e11f9534de9462265a11ca"
+  },
+  "items": [
+    {
+      "id": "C21",
+      "subject": "AI 研究与因子 · 当前模型、样本外验证、缺失因子与未启用功能分别列示",
+      "group": "因子研究展示",
+      "decision": "正式验收",
+      "finding": "双端编辑实读未启用模型，查看端无私有请求或计算入口。原 600036 与 600410 显式计算核对逐股缺失项，未取得样本外报告与自动晋级禁用分别列示。复用 12/18 另一批、归档切股及不可信状态清理恢复。不签因子有效性。",
+      "evidence": [
+        "fayo-1149-research-viewer.json",
+        "fayo-1149-native-factors.json",
+        "fayo-1149-factor-display.json",
+        "fayo-1149-agent-authority.json",
+        "fayo-1149-shared-observation.json"
+      ]
+    },
+    {
+      "id": "C30",
+      "subject": "自适应与完整实验 · 验证任务、进度、失败和完成时点，关闭页面不等于终止后台任务",
+      "group": "实验任务状态",
+      "decision": "正式验收",
+      "finding": "两宽查看端不请求私有任务，编辑端自适应与完整实验两个监视入口可用。原两类任务关闭发起页后手动核对运行到结束，任务编号和时间一致，失败与取消另有回执。实测双端完整实验的样本分界。仅签任务状态及操作，不签模型表现。",
+      "evidence": [
+        "fayo-1149-research-viewer.json",
+        "fayo-1149-experiment-tasks.json",
+        "fayo-1149-research-receipts.json",
+        "fayo-1149-split-review.json"
+      ]
+    }
+  ]
+}

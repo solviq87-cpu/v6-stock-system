@@ -1,0 +1,260 @@
+{
+  "fetchedAt": "2026-12-19T17:31:02.433Z",
+  "sevenPools": [
+    {
+      "pool": "quant",
+      "classification": "no-public-equivalent",
+      "gatesOk": false,
+      "memberCount": null,
+      "denominator": {
+        "value": 5582,
+        "source": "sina-hs_a-roster"
+      }
+    },
+    {
+      "pool": "auction",
+      "classification": "evidence-only",
+      "gatesOk": true,
+      "memberCount": 3,
+      "denominator": {
+        "value": 5582,
+        "source": "sina-hs_a-roster"
+      }
+    },
+    {
+      "pool": "intraday",
+      "classification": "candidate-public-caliber",
+      "gatesOk": true,
+      "memberCount": 91,
+      "denominator": {
+        "value": 5582,
+        "source": "sina-hs_a-roster"
+      }
+    },
+    {
+      "pool": "wash",
+      "classification": "candidate-public-caliber",
+      "gatesOk": true,
+      "memberCount": 17,
+      "denominator": {
+        "value": 5582,
+        "source": "sina-hs_a-roster"
+      }
+    },
+    {
+      "pool": "preseal",
+      "classification": "evidence-only",
+      "gatesOk": true,
+      "memberCount": 71,
+      "denominator": {
+        "value": 5582,
+        "source": "sina-hs_a-roster"
+      }
+    },
+    {
+      "pool": "shortline",
+      "classification": "candidate-public-caliber",
+      "gatesOk": true,
+      "memberCount": 50,
+      "denominator": {
+        "value": 5582,
+        "source": "sina-hs_a-roster"
+      }
+    },
+    {
+      "pool": "matches",
+      "classification": "candidate-public-caliber",
+      "gatesOk": true,
+      "memberCount": 67,
+      "denominator": {
+        "value": 5582,
+        "source": "sina-hs_a-roster"
+      }
+    }
+  ],
+  "public31Verified": 31,
+  "c38Status": "candidate-public",
+  "review": {
+    "total": 89,
+    "complete14": [
+      "C02",
+      "C05",
+      "C06",
+      "EV13",
+      "FN084",
+      "R04",
+      "R05",
+      "REVIEW01",
+      "REVIEW02",
+      "REVIEW03",
+      "REVIEW04",
+      "REVIEW05",
+      "REVIEW06",
+      "REVIEW07"
+    ],
+    "candidateCount": 7,
+    "candidates": [
+      {
+        "id": "FN005",
+        "caliber": "public-renamed-caliber",
+        "basis": "七池intraday公开定义成员91行，源完整+名册交叉核门全过；须中央选A改名口径才转完整，后端资格另计",
+        "countsAsReal": false,
+        "state": "candidate-awaiting-central-ruling"
+      },
+      {
+        "id": "FN006",
+        "caliber": "public-renamed-caliber",
+        "basis": "七池wash公开定义成员17行，源完整+名册交叉核门全过；须中央选A改名口径才转完整，后端资格另计",
+        "countsAsReal": false,
+        "state": "candidate-awaiting-central-ruling"
+      },
+      {
+        "id": "FN008",
+        "caliber": "public-renamed-caliber",
+        "basis": "七池shortline公开定义成员50行，源完整+名册交叉核门全过；须中央选A改名口径才转完整，后端资格另计",
+        "countsAsReal": false,
+        "state": "candidate-awaiting-central-ruling"
+      },
+      {
+        "id": "C01",
+        "caliber": "view-local-caliber",
+        "basis": "视图三号候选包已实跑候选，待中央裁决",
+        "countsAsReal": false,
+        "state": "candidate-awaiting-central-ruling"
+      },
+      {
+        "id": "EV14",
+        "caliber": "view-local-caliber",
+        "basis": "视图三号候选包已实跑候选，待中央裁决",
+        "countsAsReal": false,
+        "state": "candidate-awaiting-central-ruling"
+      },
+      {
+        "id": "C38",
+        "caliber": "local-config-caliber",
+        "basis": "本地接收器/订阅配置回读一致+真实事件实跑；后端receiver状态另计，须中央裁本地口径",
+        "countsAsReal": false,
+        "state": "candidate-awaiting-central-ruling"
+      },
+      {
+        "id": "C31",
+        "caliber": "local-execution-caliber",
+        "basis": "本地六路由逐项真实执行6/6+入账回读；本地handler≠后端回包，须中央裁本地口径",
+        "countsAsReal": false,
+        "state": "candidate-awaiting-central-ruling"
+      }
+    ],
+    "restCount": 82,
+    "restByCategory": {
+      "public-partial": {
+        "count": 27,
+        "ids": [
+          "C03",
+          "C04",
+          "C12",
+          "C17",
+          "C18",
+          "C19",
+          "C26",
+          "EV08",
+          "EV12",
+          "FN004",
+          "FN007",
+          "FN016",
+          "FN017",
+          "FN081",
+          "POOL03",
+          "POOL04",
+          "POOL08",
+          "POOL09",
+          "POOL12",
+          "POOL13",
+          "POOL14",
+          "POOL15",
+          "POOL16",
+          "POOL17",
+          "POOL18",
+          "POOL19",
+          "REVIEW08"
+        ]
+      },
+      "login-backend": {
+        "count": 31,
+        "ids": [
+          "C08",
+          "C10",
+          "C11",
+          "C24",
+          "C30",
+          "C32",
+          "C39",
+          "C40",
+          "EV07",
+          "FN011",
+          "FN015",
+          "FN018",
+          "FN021",
+          "FN047",
+          "FN048",
+          "FN049",
+          "FN050",
+          "FN053",
+          "FN067",
+          "FN072",
+          "FN076",
+          "FN079",
+          "FN080",
+          "FN085",
+          "FN091",
+          "FN092",
+          "FN094",
+          "FN098",
+          "FN100",
+          "FN102",
+          "R14"
+        ]
+      },
+      "internal-ledger": {
+        "count": 21,
+        "ids": [
+          "C20",
+          "C21",
+          "C22",
+          "C23",
+          "C29",
+          "C37",
+          "EV02",
+          "EV03",
+          "EV06",
+          "EV09",
+          "EV10",
+          "EV11",
+          "R15",
+          "R17",
+          "R18",
+          "R20",
+          "REVIEW09",
+          "REVIEW10",
+          "REVIEW11",
+          "REVIEW12",
+          "REVIEW13"
+        ]
+      },
+      "view-device": {
+        "count": 3,
+        "ids": [
+          "C33",
+          "C36",
+          "R22"
+        ]
+      }
+    },
+    "public31Verified": 31,
+    "evidenceRejected": false,
+    "remaining307": 307,
+    "remainingDelta": 0,
+    "signoffDelta": 0,
+    "countsAsReal": false,
+    "note": "116候选不扣307；中央滚动批量裁决，选A口径者转116完整，余者维持差最后一步"
+  }
+}

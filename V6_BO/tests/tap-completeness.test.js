@@ -57,3 +57,34 @@ test('full suite checks the local locked compiler before any test child or netwo
  fs.writeFileSync(api,'module.exports={version:'+JSON.stringify(require('../package-lock.json').packages['node_modules/typescript'].version)+',createSourceFile(){}}');
  const r=run();assert.equal(r.status,0,r.stdout+r.stderr);assert.equal(fs.readFileSync(marker,'utf8'),'1');
 });
+
+test('a failed TAP retains the first timeout, preserves failure status, and does not overwrite evidence on retry',t=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'v6-tap-timeout-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ for(const dir of ['scripts','tests','node_modules/typescript'])fs.mkdirSync(path.join(root,dir),{recursive:true});
+ for(const name of ['scripts/run-full-regression.sh','scripts/verify-tap-completeness.js','package-lock.json'])
+  fs.copyFileSync(path.resolve(__dirname,'..',name),path.join(root,name));
+ const version=require('../package-lock.json').packages['node_modules/typescript'].version;
+ fs.writeFileSync(path.join(root,'node_modules/typescript/index.js'),'module.exports={version:"'+version+'",createSourceFile(){}}');
+ const file=path.join(root,'tests/clock.test.js');
+ fs.writeFileSync(file,"require('node:test')('clock',{timeout:15},async()=>new Promise(r=>setTimeout(r,75)));");
+ fs.writeFileSync(path.join(root,'tests/other.test.mjs'),"import t from 'node:test';t('other',()=>{});");
+ const run=()=>require('node:child_process').spawnSync('bash',['scripts/run-full-regression.sh'],{
+  cwd:root,encoding:'utf8',timeout:20000,env:{TMPDIR:root,PATH:process.env.PATH,V6_NATIVE_PYTHON:process.execPath,V6_TEST_CONCURRENCY:'1'}});
+ const result=run();
+ assert.ok(result.status>0,result.stderr);
+ const log=result.stderr.match(/Retained failed TAP: (.*)/)[1];
+ const report=JSON.parse(fs.readFileSync(log+'.failure.json','utf8'));
+ assert.equal(report.complete,false);
+ assert.equal(report.runner,result.status);
+ assert.equal(report.writer,0);
+ assert.equal(report.concurrency,1);
+ assert.equal(report.failures.length,1);
+ assert.match(report.failures[0].location,/clock\.test\.js/);
+ assert.equal(report.failures[0].timeout,true);
+ assert.equal(fs.existsSync(path.join(path.dirname(log),'python3')),false);
+ fs.writeFileSync(file,"require('node:test')('clock',()=>{});");
+ assert.equal(run().status,0);
+ assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(log)).digest('hex'),report.sha256);
+});

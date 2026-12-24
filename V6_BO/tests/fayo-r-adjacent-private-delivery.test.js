@@ -28,17 +28,17 @@ function named(name){const a=source.indexOf('function '+name+'('),b=source.index
 function block(anchor){const a=source.indexOf(anchor),next=/\n  if\s*\(/g;next.lastIndex=a+4;const b=next.exec(source)?.index;assert.ok(a>=0&&b>a,anchor);return source.slice(a,b);}
 for(const [id,verb,anchor]of routes)for(const change of id==='automatic-evidence'?['none','revoked','role-restored','failed','failed-revoked']:['none','revoked','role-restored'])test('original '+id+' private delivery after '+change,async()=>{
  let resolve,reject;const pending=new Promise((r,j)=>{resolve=r;reject=j;}),state={allowed:true,calls:0},out={};
- const work=()=>{state.calls++;return pending;},marker='private-fixture-'+id;
+ const work=(_payload,_options,guard)=>{state.calls++;state.guard=guard;return pending;},marker='private-fixture-'+id;
  const reuseMarker='private-reuse-fixture';
  if(id==='automatic-evidence')Object.defineProperty(work,'reuseStats',{value:()=>({scope:reuseMarker,requests:1})});
  const result={ok:true,result:{evidence:marker},evidence:marker};
  const p=id==='holdings'||id==='learn-status'||id.startsWith('risk-workbench')?'/api/'+id:'/api/research/'+id;
- const payload=id==='strategy36/observe'?{symbol:'600000'}:id==='learn-status'?{force:true}:{};
+ const payload=id==='strategy36/observe'?{symbol:'600000'}:id==='learn-status'?{force:true}:id==='risk-workbench/alerts'?{action:'view',accountId:'pool',rootCauseId:'isolated',expectedRevision:0}:{};
  const req={method:verb,__tok:'isolated-editor',headers:{}},res={setHeader(){},writeHead:status=>out.status=status,end:raw=>{out.raw=String(raw);out.body=JSON.parse(out.raw);}};
  const context=vm.createContext({p,req,res,u:new URL('http://localhost'+p),body:verb==='POST'?JSON.stringify(payload):'',Buffer,process:{env:{}},
   _gzipOn:false,_curReq:req,isLocalReq:()=>false,clientIp:()=> '192.0.2.7',roleOf:()=>state.allowed?'edit':null,sessionHeaderToken:()=> 'isolated-editor',
   stockObservationOptions:()=>({}),breadthDailyOptions:()=>({}),isReplica:()=>false,manualResearchLedgerDir:()=>'/private-fixture',shortlineResearchDir:()=>'/private-fixture',
-  HD:{raw:{},compute:work},S:{candidatePool:[],learn:{samples:1,hits:1,buckets:{},groups:{evidence:marker}}},
+  HD:{raw:{},declarationRevision:()=>1,readForDisplay:work},S:{candidatePool:[],learn:{samples:1,hits:1,buckets:{},groups:{evidence:marker}}},
   automaticResearch:work,_editSessionDevices:new Map(),crypto:require('node:crypto'),riskWorkbenchRuntime:()=>({read:work,update:work}),
   learningStatus:()=>({counts:{total:1,void:0,matured:1,pending:0},byType:{}}),probThreshold:()=>.5,resolveSignalsDeep:work,seedLearnFromHistory:work,
   require:module=>module==='./src/server/stock-observation-job'?{runStockObservationJob:work}:
@@ -48,6 +48,13 @@ for(const [id,verb,anchor]of routes)for(const change of id==='automatic-evidence
  vm.runInContext(source.match(/^function isEditorReq\([^\n]+$/m)[0]+'\n'+named('json')+'\n'+named('requireEditor'),context);
  const running=vm.runInContext('(async()=>{'+block(anchor)+'\n})()',context);
  assert.equal(state.calls,1,id);
+ if(id==='strategy36/observe'){
+  const check=state.guard.authorize;
+  assert.equal(check(),true);
+  res.destroyed=true;assert.equal(check(),false);res.destroyed=false;
+  res.writableEnded=true;assert.equal(check(),false);res.writableEnded=false;
+  context.isReplica=()=>true;assert.equal(check(),false);context.isReplica=()=>false;
+ }
  if(change==='revoked'||change==='failed-revoked')state.allowed=false;if(change==='role-restored')revokeNoticeAuthority();
  if(change.startsWith('failed'))reject(Error(marker));else resolve(result);
  await running;await new Promise(setImmediate);
@@ -64,7 +71,7 @@ test('B26 actual authenticated HTTP failure returns only aggregate reuse counts 
  // external network. No supplier or model is contacted for this HTTP contract.
  const url='/api/research/automatic-evidence?symbol=invalid-code';
  const failure=await app.request(url);assert.equal(failure.status,422);assert.equal(failure.body.ok,false);
- assert.equal(failure.headers['cache-control'],'no-store');assert.equal(failure.body.reuse.scope,'automatic-evidence-process-local');
+ assert.equal(failure.headers['cache-control'],'private, no-store');assert.equal(failure.body.reuse.scope,'automatic-evidence-process-local');
  assert.equal(failure.body.reuse.historyAdapterCalls,0);assert.equal(failure.body.reuse.decisionComputations,0);
  assert.equal(failure.body.reuse.cachedResults,0);assert.equal(failure.body.result,undefined);
  for(const token of ['',app.viewerToken]){const denied=await app.request(url,'GET',null,token);

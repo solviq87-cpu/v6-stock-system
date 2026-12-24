@@ -1,0 +1,1014 @@
+{
+ "fetchedAt": "2026-12-19T15:23:57.253Z",
+ "authorization": "sina-public-interface-unverified",
+ "roster": {
+  "expectedTotal": 5582,
+  "unique": 5582,
+  "rosterComplete": true,
+  "segmentCounts": {
+   "bse-920": 360,
+   "sh-main": 1700,
+   "star-688": 617,
+   "sz-main": 1493,
+   "chinext": 1412
+  }
+ },
+ "calendar": {
+  "state": "ready",
+  "from": "2026-09-04",
+  "to": "2026-12-18",
+  "tradingDays": 70
+ },
+ "plan": {
+  "total": 5582,
+  "shardSize": 200,
+  "shardCount": 28
+ },
+ "sampleSize": 100,
+ "runState": "batch-done",
+ "aggregate": {
+  "id": "MD18",
+  "audited": 100,
+  "denominatorStocks": 5582,
+  "coveragePct": 1.79,
+  "remainingStocks": 5482,
+  "complete": false,
+  "byState": {
+   "continuous": 98,
+   "gaps-registered": 1,
+   "extra-non-trading-bars": 1
+  },
+  "bySegment": {
+   "bse-920": {
+    "audited": 20,
+    "continuous": 19,
+    "gaps": 1,
+    "failed": 0
+   },
+   "sh-main": {
+    "audited": 20,
+    "continuous": 20,
+    "gaps": 0,
+    "failed": 0
+   },
+   "star-688": {
+    "audited": 20,
+    "continuous": 20,
+    "gaps": 0,
+    "failed": 0
+   },
+   "sz-main": {
+    "audited": 20,
+    "continuous": 19,
+    "gaps": 0,
+    "failed": 0
+   },
+   "chinext": {
+    "audited": 20,
+    "continuous": 20,
+    "gaps": 0,
+    "failed": 0
+   }
+  },
+  "gapPositions": {
+   "prefix": 69,
+   "internal": 1,
+   "suffix": 0,
+   "extraBars": 1,
+   "note": "缺口位置分类未逐日归因:首根前或上市前/长停,内部或停牌/缺失,尾部或近期停牌/未补齐"
+  },
+  "calendarDays": 70,
+  "lastStep": "续跑剩余5482只分片审计(断点checkpoint)+上市/停牌逐日归因后端真值",
+  "countsAsReal": false,
+  "signoffDelta": 0,
+  "acceptance": "not-formally-accepted"
+ },
+ "nonContinuous": [
+  {
+   "code": "bj920097",
+   "segment": "bse-920",
+   "state": "gaps-registered",
+   "bars": 1,
+   "gapPrefix": 69,
+   "gapInternal": 0,
+   "gapSuffix": 0,
+   "firstBar": "2026-12-18",
+   "lastBar": "2026-12-18",
+   "error": null
+  },
+  {
+   "code": "sz002305",
+   "segment": "sz-main",
+   "state": "extra-non-trading-bars",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 1,
+   "gapSuffix": 0,
+   "firstBar": "2026-09-03",
+   "lastBar": "2026-12-18",
+   "error": null
+  }
+ ],
+ "results": [
+  {
+   "code": "bj920000",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920020",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920047",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920076",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920097",
+   "segment": "bse-920",
+   "state": "gaps-registered",
+   "bars": 1,
+   "gapPrefix": 69,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920123",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920160",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920183",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920206",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920245",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920278",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920363",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920418",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920491",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920564",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920642",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920706",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920790",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920856",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "bj920932",
+   "segment": "bse-920",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh600000",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh600117",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh600229",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh600345",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh600477",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh600580",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh600686",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh600787",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh600889",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh601022",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh601375",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh601882",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh603055",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh603162",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh603270",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh603376",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh603589",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh603727",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh603899",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh605098",
+   "segment": "sh-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688001",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688033",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688071",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688106",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688141",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688179",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688212",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688249",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688286",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688320",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688358",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688392",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688458",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688516",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688559",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688595",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688629",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688679",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688720",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sh688789",
+   "segment": "star-688",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz000001",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz000417",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz000586",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz000708",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz000821",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz000938",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz001248",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz001391",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002067",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002149",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002225",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002305",
+   "segment": "sz-main",
+   "state": "extra-non-trading-bars",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 1,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002384",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002466",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002550",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002629",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002709",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002800",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002881",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz002965",
+   "segment": "sz-main",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300001",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300077",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300155",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300231",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300307",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300390",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300463",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300537",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300609",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300682",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300760",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300833",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300905",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz300981",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz301056",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz301135",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz301220",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz301309",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz301398",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  },
+  {
+   "code": "sz301571",
+   "segment": "chinext",
+   "state": "continuous",
+   "bars": 70,
+   "gapPrefix": 0,
+   "gapInternal": 0,
+   "gapSuffix": 0
+  }
+ ]
+}

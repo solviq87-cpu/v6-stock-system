@@ -1,0 +1,90 @@
+{
+  "day": "2026-12-22",
+  "retained": {
+    "daily-pick-research": 11,
+    "fund-batch-archive": 10,
+    "news-evidence": 486,
+    "signal-evidence": 694
+  },
+  "absent": [
+    "auction-observations"
+  ],
+  "centralFreezes": 5,
+  "centralStatus": "coverage-incomplete",
+  "centralReasons": [
+    "市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。",
+    "候选未通过：已有策略或风控条件未通过、买卖计划缺少与原报价对应的 K 线来源或时点、原始报价明确禁止该用途、原始报价未返回用途许可、原始报价超过15秒、跨日或时点缺失。"
+  ],
+  "producers": {
+    "fb73714b0f95d5a3be0183170f3ebead8be28dae392b0d2b590a7820ef8d17fe": {
+      "producer": "yier",
+      "count": 8
+    },
+    "68dd3348611adb471602abf9c21b96871c1827c4e823d5ebf2d2266a57f24a27": {
+      "producer": "lianban",
+      "count": 2
+    },
+    "06fd41bd6d640c5ede8fa02ee4fcc884496b7f579ba34ed24d0587046fa6f1e4": {
+      "producer": "candidate-pool",
+      "count": 10
+    },
+    "79cf896329823c56bc99b073f87ae84e99006c694e506386cb89b367a12d1e31": {
+      "producer": "trend-pool",
+      "count": 7
+    }
+  },
+  "windows": [
+    {
+      "days": 1,
+      "registeredStatus": "registered",
+      "target": "2026-12-23",
+      "dueAt": 1798009800000,
+      "signals": 27
+    },
+    {
+      "days": 3,
+      "registeredStatus": "registered",
+      "target": "2026-12-25",
+      "dueAt": 1798182600000,
+      "signals": 27
+    },
+    {
+      "days": 5,
+      "registeredStatus": "registered",
+      "target": "2026-12-29",
+      "dueAt": 1798528200000,
+      "signals": 27
+    },
+    {
+      "days": 10,
+      "registeredStatus": "calendar-unknown",
+      "target": null,
+      "dueAt": null,
+      "signals": 27
+    },
+    {
+      "days": 20,
+      "registeredStatus": "calendar-unknown",
+      "target": null,
+      "dueAt": null,
+      "signals": 27
+    }
+  ],
+  "indexSha256": "2ee855e3cf0f5a91244bbda4f1ebfb7caf316c1e9c5e5038475061df412497db",
+  "viewerDenied": true,
+  "unchanged": true,
+  "views": [
+    {
+      "width": 1440,
+      "versions": 27,
+      "windows": 135
+    },
+    {
+      "width": 390,
+      "versions": 27,
+      "windows": 135
+    }
+  ],
+  "live": false,
+  "notifications": 0
+}

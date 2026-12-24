@@ -53,12 +53,15 @@
     try{
       const d=await read('/api/v6/matches?limit=1');
       if(seq!==generation)return;
-      if(d.scope!=='quant-picks-six-rules'||d.completeForScope!==true)throw Error('来源完整性未认证');
+      const {liveMatchPageIssue,matchScopeText}=await import('/nova/close-scan-panel.mjs');
+      if(seq!==generation)return;
+      const issue=liveMatchPageIssue(d);
+      if(issue)throw Error(issue.issue);
       set('verify-stocks',number(d.totalStocks,0));
       set('verify-signals',number(d.totalSignals,0));
       set('verify-basis',d.asOf?new Date(d.asOf).toLocaleString('zh-CN'):'未提供');
-      set('verify-source','量化六条件扫描快照 · 范围已确认');
-      message('verify-status','已找到完整的六条件候选快照。它不是未来收益认证，也不证明四套策略已经统一。');
+      set('verify-source','量化六条件扫描快照 · '+matchScopeText(d));
+      message('verify-status',!d.completeForScope?'仅统计本批已发布命中，不能据此排除其他机会。':'已找到完整的六条件候选快照。它不是未来收益认证，也不证明四套策略已经统一。');
     }catch(e){if(seq!==generation)return;clearVerify();message('verify-status','尚无可用的完整扫描快照：'+safe(e.message),true);}
   }
   function clearPrivate(){

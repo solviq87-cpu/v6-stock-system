@@ -21,9 +21,10 @@ function usableRow(row,code,cutoff){
  }
  return ['knownAt','priceKnownAt','receivedAt','retrievedAt'].every(k=>row[k]==null||clock(row[k])&&row[k]<=cutoff);
 }
-function compileObservation(observation,{tradingDates=[],config={},publicHistory=false}={}){
+function compileObservation(observation,{tradingDates=[],config={},publicHistory=false,closeIndex=null,reviewEnd=null}={}){
  settings(config);const {stock,asOf}=observation||{};
  if(!stock||typeof stock.symbol!=='string'||!/^\d{6}$/.test(stock.symbol)||!clock(asOf))throw Error('股票观察身份或时点无效');
+ let reviewWindow;
  const code=stock.symbol,issues=[],features={},bars=[];
  const source=stock.source,version=observation.observation?.observationHash;
  const calendarOK=Array.isArray(tradingDates)&&tradingDates.length>0&&tradingDates.length<=20000&&tradingDates.every((d,i)=>day(d)&&(!i||d>tradingDates[i-1]));
@@ -48,8 +49,21 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
     source,priceBasis:'unadjusted',final:true,observedAt:close(b.date),availableAt:known,recordedAt:known,
     finalityBasis:'local-1510-cutoff-not-supplier-certified'});
   }
-  // No silent deletion of holidays, missing sessions or malformed rows.
-  if(!invalid&&bars.length){const expected=tradingDates.filter(d=>d>=bars[0].date&&d<=bars.at(-1).date);invalid=expected.length!==bars.length||expected.some((d,i)=>bars[i].date!==d);}
+  // Only a dated retrospective review may start a new window after a
+  // calendar gap. Every supplied row must still pass the checks above.
+  if(!invalid&&bars.length){
+   const expected=tradingDates.filter(d=>d>=bars[0].date&&d<=bars.at(-1).date);
+   if(expected.length!==bars.length){
+    if(reviewEnd!==bars.at(-1).date)invalid=true;
+    else{
+     let n=1;
+     while(n<bars.length&&bars.at(-1-n).date===expected.at(-1-n))n++;
+     const excluded=bars.splice(0,bars.length-n);
+     reviewWindow={start:bars[0].date,end:reviewEnd,excluded:excluded.length,lastMissing:expected.at(-1-n)};
+     issues.push('仅使用最后一次交易日缺口之后的连续日线');
+    }
+   }
+  }
   if(invalid){bars.length=0;issues.push('日线存在日期缺口、未闭合、来源混合、未来或非法数值');}
  }
  const last=bars.at(-1),proof=(value,unit,src=source,refs='observation:'+version,at=last?.observedAt,known=bars.length?Math.max(...bars.map(b=>b.recordedAt)):null)=>({
@@ -82,8 +96,12 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
    if(finite(total)){features.netFlow5=p(total,'CNY');features.positiveFlowDays=p(positive,'trading-days');features.flowCoverageDays=p(5,'trading-days');}
   }else issues.push('资金缺少同标的连续5个交易日的有限数值，真实0保留');
  }else issues.push('未取得可归因的个股资金原响应与完整接收时点');
- const index=context?.indices;
- if(last&&usableRow(index,undefined,index?.retrievedAt)&&index?.source==='eastmoney'&&hash(index.rawHash)&&clock(index.retrievedAt)&&index.retrievedAt<=asOf&&index.retrievedAt>=last.observedAt+600000&&Array.isArray(index.records)&&index.records.length<=120){
+ // Retained closing review uses the same benchmark windows as the original
+ // index feed, never mixing providers or using a current index for a past day.
+ const tx=closeIndex?.source==='tencent-index'&&closeIndex.symbol==='sh000001'&&
+   Array.isArray(closeIndex.records)&&closeIndex.records.at(-1)?.tradeDate===last?.date&&!context?.indices;
+ const index=tx?closeIndex:context?.indices;
+ if(last&&usableRow(index,tx?'sh000001':undefined,index?.retrievedAt)&&(tx||index?.source==='eastmoney')&&hash(index.rawHash)&&clock(index.retrievedAt)&&index.retrievedAt<=asOf&&index.retrievedAt>=last.observedAt+600000&&Array.isArray(index.records)&&index.records.length<=120){
   for(const horizon of [20,60]){
    const dates=range(tradingDates,last.date,horizon+1),rows=index.records.filter(r=>dates.includes(r.tradeDate));
    const own=bars.slice(-horizon-1);
@@ -91,11 +109,12 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
     rows.sort((a,b)=>a.tradeDate.localeCompare(b.tradeDate));
     if(own.every((b,i)=>b.date===dates[i])){
      const relative=100*(own.at(-1).close/own[0].close-rows.at(-1).shanghaiClose/rows[0].shanghaiClose);
-     if(finite(relative))features['relativeReturn'+horizon+'Pct']=proof(relative,'percent','eastmoney-shanghai-index-relative',version+':'+index.rawHash,last.observedAt,Math.max(index.retrievedAt,...own.map(b=>b.recordedAt)));
+     if(finite(relative))features['relativeReturn'+horizon+'Pct']=proof(relative,'percent',tx?'tencent-shanghai-index-relative':'eastmoney-shanghai-index-relative',version+':'+index.rawHash,last.observedAt,Math.max(index.retrievedAt,...own.map(b=>b.recordedAt)));
     }
    }
   }
  }
+ if(context?.cash)features.freeCashflow=context.cash;
  Object.assign(features,require('../core/public-stock-financials').financialFeatures(context?.financials,{code,asOf}));
  const input={stock:{code,bars,features},asOf,config};
  const result=evaluateResearch36(input);
@@ -117,7 +136,7 @@ function compileObservation(observation,{tradingDates=[],config={},publicHistory
   temporalScope:'current-analysis-only; new receipt does not certify historical availability',
   incompleteStrategies:result.evaluations.filter(r=>r.missing.length).map(r=>({id:r.id,fields:r.missing.map(c=>c.field)})),
   limitations:['未复权价格可能受公司行为影响；缺状态不能认证可成交性','收盘时刻表示日线覆盖期终点，不是供应商发布时间；本次已知时点保留实际记录时间','资金按供应商订单大小估算，不表示机构真实身份','相对强弱基准为上证指数；不等于行业或全市场超额收益']};
- return {input,result};
+ return {input,result,...(reviewWindow?{reviewWindow}:{})};
 }
 // The existing volume-ratio-prior5 formula needs *shares*, not a historical
 // cash price series. Keep its six dated inputs separate from the cash quote.

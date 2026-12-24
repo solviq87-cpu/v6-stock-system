@@ -10,7 +10,7 @@ const {archiveWorkerIssue}=require('../research/market-collection-issue');
 // identical reads. One private edit can wait behind a hydration read or
 // foreground notification poll; its revision is still checked in the worker.
 const reads=new Map();
-let tail=null,waitingEdit=false,epoch=0;
+let tail=null,waitingEdit=false,epoch=0,queuedReads=0;
 const busyResult=()=>({ok:false,httpStatus:503,code:'WORKSPACE_BUSY',error:'研究档案任务正在运行，请稍后重试'});
 const busy=()=>Promise.resolve(busyResult());
 // Diagnostics read private files and may receive native filesystem/JSON errors.
@@ -42,7 +42,7 @@ function preferenceFailure(error){
 // A guarded request must never inherit another caller's authorization or result,
 // including when the caller supplies a plan but has not provided an input yet.
 function requiresCommitPermit(payload){
- return payload.guardWorkspaceWrite===true||['shortline-manual-ledger','shortline-public-market','fund-batch-archive','research-disk','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
+ return payload.guardWorkspaceWrite===true||['shortline-manual-ledger','shortline-public-market','fund-batch-archive','research-disk','research-input','daily-pick-producer-freeze','intelligence-feedback','intelligence-history-collect','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||
     payload.action==='shortline'&&(Boolean(payload.input)||Boolean(payload.decisionPlan))||['manual-loop','evidence-workbench'].includes(payload.action)&&Boolean(payload.input);
 }
 function runWorkspaceJob(payload,{authorize,connected}={}){
@@ -51,7 +51,9 @@ function runWorkspaceJob(payload,{authorize,connected}={}){
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
  const readOnly=!requiresCommitPermit(payload)&&!payload.input&&['home-account-read','daily-pick-read','scan-stage-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background'].includes(payload.action);
- const edit=['shortline','manual-loop'].includes(payload.action)&&Boolean(payload.input)||['shortline-manual-ledger','fund-batch-archive','research-disk','daily-pick-freeze','daily-pick-producer-freeze','daily-pick-update','intelligence-feedback','evolution-preferences','evolution-diagnostics','deep-import','deep-freeze','forecast','research-problem'].includes(payload.action)||payload.action==='evidence-workbench'&&Boolean(payload.input);
+ // Queue admission and commit authorization must classify the same writes.
+ // In particular, review/preset requests carry guardWorkspaceWrite at HTTP entry.
+ const edit=requiresCommitPermit(payload);
  const key=readOnly?authority+'/'+epoch+'/'+JSON.stringify(payload):null;
  const shared=key&&reads.get(key);
  if(shared){
@@ -74,8 +76,14 @@ function runWorkspaceJob(payload,{authorize,connected}={}){
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
  if(tail&&(readOnly?reads.size>=2&&!trio:!canQueueEdit))return busy();
  if(edit){waitingEdit=true;epoch++;}
- const entry={archiveRead,waiters:archiveRead&&typeof connected==='function'?new Set([connected]):null};
+ const abandonable=archiveRead||readOnly&&!payload.export&&!payload.query?.export&&['home-account-read','evolution'].includes(payload.action);
+ const entry={archiveRead,waiters:abandonable&&typeof connected==='function'?new Set([connected]):null};
+ // Count distinct accepted reads behind a predecessor. A second reader
+ // sharing an existing promise consumes no additional queue position.
+ const queued=readOnly&&tail!==null;
+ if(queued)queuedReads++;
  const task=(tail||Promise.resolve()).then(()=>{
+  if(queued)queuedReads--;
   if(!sameAuthority())return revoked();
   const pending=entry.waiters;
   entry.waiters=null;
@@ -136,6 +144,8 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
         error:denied?'原主实例授权已变化，未保存资金批次':conflict?'资金档案版本冲突，请重新核对原批次':'资金批次输入或私有档案未通过核验，原件保留'};
     }
   }
+  if(p.action==='research-input')return require('./research-disk-operations').runInputOperation(p,{
+    beforeCommit:authorizedCheckpoint,saveScreen:require('../core/research-workspace').saveScreen});
   if(p.action==='research-disk')return require('./research-disk-operations').runDiskOperation(p,{beforeCommit:authorizedCheckpoint,saveScreen:require('../core/research-workspace').saveScreen});
   if(p.action==='home-account-read'){
     let manual=null,pickReview=null;
@@ -155,6 +165,11 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
     }
     if(p.action==='daily-pick-read'){
       if(p.closeDay)return {ok:true,result:require('../core/pick-close-scorecard').readCloseScorecard(p)};
+      if(p.centralOnly===true&&!p.revision&&!p.summaryOnly){
+        const now=p.now??Date.now();
+        const result=api.dailyReview({...p,now,save:false,includeAccountReview:false,centralOnly:true});
+        return {ok:true,result:{...result,asOf:now,scope:'central-freeze-only',canTrade:false,canNotify:false}};
+      }
       const result=p.revision?api.frozenRevision(p):p.summaryOnly?api.dailyReview(p):api.readPickReviewResearch(p);
       if(p.summaryOnly){delete result.rows;delete result.diagnostics;}
       return {ok:true,result};
@@ -360,7 +375,7 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
      }catch{producedStatus='source-unavailable';}
      return {detection:produced,detectionSourceStatus:producedStatus};
     };
-    const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now,detection,detectionSourceStatus});return {ok:true,result:p.export?W.exportResearch(view):view};}
+    const view=W.workspaceView(p.root,p.query,{accounts:p.accounts,quotes:new Map(p.quotes||[]),now:p.now,detection,detectionSourceStatus});return {ok:true,result:p.archive?W.archiveReceipt(view,p.query?.symbol):p.export?W.exportResearch(view):view};}
    catch(error){
     if(error?.code==='WORKSPACE_SNAPSHOT_CHANGED'&&error.retryable===true&&error.attempts===3)
      return {ok:false,httpStatus:409,error:'研究资料正在更新，请稍后重新读取',code:error.code,retryable:true,attempts:error.attempts};
@@ -381,18 +396,42 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
 async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
  const templates=payload.action==='evidence-workbench'&&payload.query?.mode==='templates'&&
    Object.keys(payload.query).length===1&&Object.keys(payload).every(key=>['action','roots','query'].includes(key));
- if(Object.hasOwn(payload,'input')||(!templates&&!['shortline','home-account-read','evolution','radar-next-session-read','radar-strategy-cohort-read'].includes(payload.action)))throw Error('只支持读取原档案');
+ const view=payload.action==='view'&&payload.export===false&&!requiresCommitPermit(payload)&&
+   !payload.decisionPlan&&!payload.workspaceWrite&&payload.query&&typeof payload.query==='object'&&
+   Object.keys(payload).every(key=>['action','root','query','archive','accounts','quotes','now','detectionSource','export'].includes(key));
+ if(Object.hasOwn(payload,'input')||(!templates&&!view&&!['shortline','home-account-read','evolution','radar-next-session-read','radar-strategy-cohort-read'].includes(payload.action)))throw Error('只支持读取原档案');
+ // A homepage projection can abandon its place in the queue, never a
+ // running worker shared by another tab. Leave 1s for transport and rendering.
+ const home=payload.action==='home-account-read'||payload.action==='evolution';
  const authority=noticeAuthorityVersion(),current=()=>noticeAuthorityVersion()===authority&&active();
  const revoked={ok:false,httpStatus:403,error:'读取期间身份已变化'};
- let reply;
- for(const delay of [0,150,350,700,1200]){
-  if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
-  if(!current())return revoked;
-  reply=await read(payload);
-  if(!current())return revoked;
-  if(reply.code!=='WORKSPACE_BUSY')break;
- }
- return reply;
+ const timeout={ok:false,httpStatus:503,code:'WORKSPACE_HOME_TIMEOUT',error:'首页等待研究档案超时，请稍后重试'};
+ const until=home?performance.now()+4000:Infinity;
+ let expired=false;
+ const connected=()=>!expired&&performance.now()<until&&current();
+ const run=async()=>{
+  let reply;
+  for(const delay of [0,150,350,700,1200]){
+   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   if(!current())return revoked;
+   if(expired||performance.now()>=until)return timeout;
+   reply=home?await read(payload,{connected}):await read(payload);
+   if(!current())return revoked;
+   if(expired||performance.now()>=until)return timeout;
+   if(reply.code!=='WORKSPACE_BUSY')break;
+  }
+  return reply;
+ };
+ if(!home)return run();
+ let timer;
+ try{
+  return await Promise.race([run(),new Promise(resolve=>{
+   timer=setTimeout(()=>{
+    expired=true;
+    resolve(timeout);
+   },4000);
+  })]);
+ }finally{clearTimeout(timer);}
 }
 async function runWorkbenchRequest({roots,query,input},authorize){
  const workbench=require('../core/research-interaction-workbench');
@@ -400,7 +439,12 @@ async function runWorkbenchRequest({roots,query,input},authorize){
  if(!['save-template','delete-template'].includes(input?.action))return receipt;
  // A replayed receipt can precede a later deletion. Never overwrite its tombstone.
  if(!authorize())throw Object.assign(Error('设备授权已变化'),{httpStatus:403});
- try{return {...receipt,templates:workbench.readTemplates(roots.root).templates};}
- catch{return {...receipt,templates:null,readbackUnavailable:true};}
+ let projection;
+ try{projection={templates:workbench.readTemplates(roots.root).templates};}
+ catch{projection={templates:null,readbackUnavailable:true};}
+ // The journal may have changed or taken time to recover. A permit issued
+ // before reading private settings is not authority to publish the result.
+ if(!authorize())throw Object.assign(Error('读取模板期间授权已变化'),{httpStatus:403});
+ return {...receipt,...projection};
 }
-module.exports={runWorkspaceJob,readWorkspaceReceipt,runWorkbenchRequest};
+module.exports={waitingReads:()=>queuedReads,runWorkspaceJob,readWorkspaceReceipt,runWorkbenchRequest};

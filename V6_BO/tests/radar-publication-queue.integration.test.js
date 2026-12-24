@@ -8,7 +8,7 @@ const server=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
 const start=server.indexOf('let _radarEvaluatedQuotes=new Map()'),end=server.indexOf('function observeOpportunityRadar(',start);
 if(start<0||end<0)throw Error('original radar queue source missing');
 const day='2026-12-04',at=Date.parse(day+'T10:00:00+08:00'),codes=['600001','600002','600003'],h=c=>c.repeat(64);
-function setup(){
+function setup(onEvent=()=>{}){
  let now=at,open=true,fail=false,roster=true,work=null,observeCalls=0;
  const tasks=[];
  const radar={setWork(w){work={...w,asOf:now}},observe(){observeCalls++;if(fail)throw Error('injected original observe failure');return false;}};
@@ -22,7 +22,7 @@ function setup(){
  const make=new Function(...names,server.slice(start,end)+'\nreturn {observePublicRadarQuotes};');
  const api=make(p=>{if(!Object.hasOwn(modules,p))throw Error('unexpected '+p);return modules[p]}, {now:()=>now},
   cb=>{tasks.push(cb)},()=>false,()=>open,1,()=>radar,{forDay:()=>roster?{day,receivedAt:at-1000,sha256:h('a'),codes:new Set(codes)}:null},
-  ()=>{},{klines:new Map(),fundDays:new Map(),candidatePool:[]},{warn(){}},()=>({status:'unknown'}));
+  onEvent,{klines:new Map(),fundDays:new Map(),candidatePool:[]},{warn(){}},()=>({status:'unknown'}));
  const q=(code,patch={})=>({code,quoteAt:now,price:10,...patch});
  const publication=(rows,version='b')=>api.observePublicRadarQuotes(rows,'all-market-publication',{receivedAt:now,snapshotVersion:h(version)});
  const monitor=rows=>api.observePublicRadarQuotes(rows,'original-monitor');
@@ -57,4 +57,18 @@ test('older original group not admitted to pending queue remains superseded, nev
  const x=setup();x.advance();x.monitor([x.q(codes[0])]);
  x.publication([x.q(codes[0],{quoteAt:at-1}),x.q(codes[1])]);
  a.equal(x.view().counts.superseded,1);await x.finish(x.startWork());a.equal(x.view().counts.superseded,1);a.equal(x.view().evaluatedListed,1);
+});
+test('public batch changes are visible on admission and interruption, without per-row broadcasts',async()=>{
+ const messages=[],x=setup((kind,data)=>messages.push([kind,data]));
+ x.publication(codes.map(c=>x.q(c)));
+ a.equal(messages.length,1);
+ const running=x.startWork();a.equal(messages.length,1);
+ x.setOpen(false);await x.finish(running);
+ a.equal(x.view().counts.abandoned,2);
+ a.deepEqual(messages,Array(2).fill(['signal',{opportunityRadarChanged:true}]));
+});
+test('broken progress transport does not interrupt the original queue',async()=>{
+ const x=setup(()=>{throw Error('offline');});
+ x.publication(codes.map(c=>x.q(c)));await x.finish(x.startWork());
+ a.equal(x.view().evaluatedListed,3);a.equal(x.view().counts.abandoned,0);
 });

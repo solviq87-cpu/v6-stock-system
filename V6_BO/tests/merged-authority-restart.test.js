@@ -59,9 +59,17 @@ test('main HTTP process killed after partial fill recovers one authority, cancel
   assert.deepEqual(await command({action:'read'}),partial);
   assert.deepEqual(await command(fill),partial);
   const conflict=await request(p,'/api/research/order-account','POST',{accountId:'pool',...fill,quote:{...quote,price:10.01}},token);assert.equal(conflict.body.ok,false);assert.deepEqual(await command({action:'read'}),partial);
+  const pending=(await request(p,'/api/paper/ledger','GET',null,token)).body.paper.pool.accounting;
+  assert.equal(pending.cashEvidence.status,'reconciled');
+  assert.equal(pending.cashEvidence.fingerprint,partial.fingerprint);
+  assert.ok(pending.reservedCash>=2000);
+  assert.equal(pending.availableCash+pending.reservedCash,98995);
   const cancelled=await command({action:'cancel',orderId:'restart300',eventId:'restart-cancel'});assert.equal(cancelled.orders.restart300.state.status,'canceled');
   const legacy=await request(p,'/api/paper','GET',null,token);assert.equal(legacy.body.paper.pool.cash,98995);assert.equal(legacy.body.paper.pool.positions[0].shares,100);
   const view=await request(p,'/api/paper/ledger','GET',null,token);assert.equal(view.body.ok,true,JSON.stringify(view.body));assert.equal(view.body.paper.pool.accounting.cash,98995);assert.equal(view.body.paper.pool.events[0].eventId,'restart100');
+  assert.equal(view.body.paper.pool.accounting.reservedCash,0);
+  assert.equal(view.body.paper.pool.accounting.availableCash,98995);
+  assert.equal(view.body.paper.pool.accounting.cashEvidence.fingerprint,cancelled.fingerprint);
   // This quantity is affordable only once the cancelled 200-share reservation is released.
   await command({action:'submit',order:{orderId:'released-cash',symbol:'600001',side:'buy',quantity:9800,limitPrice:10,tradeDate:calendarDate}});
   const final=await command({action:'read'});await stop();

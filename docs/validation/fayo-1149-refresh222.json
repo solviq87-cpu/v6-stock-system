@@ -1,0 +1,41 @@
+{
+  "rows": [
+    {
+      "role": "view",
+      "width": 390,
+      "failurePreservedClock": true,
+      "manualKeptPause": true,
+      "resumeRead": true,
+      "detailRead": true,
+      "stagingIsolated": true,
+      "writes": 0,
+      "errors": 0
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "failurePreservedClock": true,
+      "manualKeptPause": true,
+      "resumeRead": true,
+      "detailRead": true,
+      "stagingIsolated": true,
+      "writes": 0,
+      "errors": 0
+    }
+  ],
+  "pushCalls": 0,
+  "live": false,
+  "day": "2026-12-18",
+  "snapshot": "db6e259d19bdcd0e42287638",
+  "market": {
+    "day": "2026-12-18",
+    "source": "腾讯收盘行情 · 新浪名册",
+    "quoteAt": 1797581700000,
+    "knownAt": 1797722175957,
+    "observed": 5577,
+    "total": 5582,
+    "adv": 1631,
+    "dec": 3725,
+    "flat": 221
+  }
+}

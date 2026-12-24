@@ -177,8 +177,8 @@ test('actual relay scanners and push builders carry the sealing target and displ
     ZT_INFER_PUSH_PROB: 18, todayStr: () => '20261113', empTable: x.empTable, HIT_THR: 3,
     fuseLine: x.fuseLine};
   const production = new Function(...Object.keys(dependencies), grab('function fundsNumber(') + grab('function researchFundsFields(') + grab('function researchFundsMessage(') +
-    grab('function signalCondition(') + grab('function annotateSignalConditions(') + grab('function scanYiEr() {') +
-    grab('function scanLianbanRelay() {') + grab('function buildYiErMessage(items) {') +
+    grab('function signalCondition(') + grab('function annotateSignalConditions(') + grab('function scanYiEr(') +
+    grab('function scanLianbanRelay(') + grab('function buildYiErMessage(items) {') +
     grab('function buildLianbanRelayMessage(items) {') +
     '\nreturn {scanYiEr,scanLianbanRelay,buildYiErMessage,buildLianbanRelayMessage};')(...Object.values(dependencies));
   const first = production.scanYiEr(), relay = production.scanLianbanRelay();
@@ -239,7 +239,7 @@ test('the historical comparison report separates sealing and gain events and pre
     signals('auczt', 20, {resolved: {limitUp: false, hit: true}}));
   rows.forEach(row => { row.fused = row.prob; });
   const dependencies = {S: {learn: {signals: rows}}, probabilityContract: contract,
-    isLiveSample: () => true, LearningIntegrity, empBucketOf: n => n < 45 ? '<45' : '55-64', EMP_BUCKETS: ['<45', '55-64']};
+    isLiveSample: () => true, isRetiredProbScale: s => s.retired, LearningIntegrity, empBucketOf: n => n < 45 ? '<45' : '55-64', EMP_BUCKETS: ['<45', '55-64']};
   const report = new Function(...Object.keys(dependencies), grab("function learnFusedReport(target = 'up3Next') {") +
     '\nreturn learnFusedReport;')(...Object.values(dependencies));
   const gain = report(), seal = report('ztNext'), today = report('ztToday');
@@ -250,6 +250,10 @@ test('the historical comparison report separates sealing and gain events and pre
   assert.equal(today.rows[0].fusedRate, 0);
   assert.equal(gain.calibrationCertified, false);
   assert.equal(gain.independentHoldout, false);
+  rows.filter(r=>r.type==='trendsig').forEach(r=>{r.fused='65';});
+  assert.equal(report().fusedN,0);
+  rows.filter(r=>r.type==='auczt').forEach(r=>{r.retired=true;});
+  assert.equal(report('ztToday').fusedN,0);
   rows.filter(row => row.type === 'yier').forEach(row => { delete row.nd.limitUp; });
   assert.equal(report('ztNext').fusedN, 0);
 });

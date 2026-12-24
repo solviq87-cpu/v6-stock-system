@@ -59,7 +59,7 @@ export function updateReadout(parent,...children){
   else parent.append(...incoming);
   return;
  }
- const key=node=>node?.nodeType===1?(node.dataset?.code||node.id||node.getAttribute('data-fast-section')||''):'';
+ const key=node=>node?.nodeType===1?(node.dataset?.code||node.dataset?.radarCode||node.id||node.getAttribute('data-fast-section')||''):'';
  function sync(host,nodes){
   const keyed=new Map([...host.children].filter(node=>key(node)).map(node=>[key(node),node]));
   const incomingKeys=new Set(nodes.map(key).filter(Boolean));
@@ -121,10 +121,14 @@ export function h(tag, attrs = {}, ...children) {
 export function createThemePreference(element,{read=()=>globalThis.localStorage.getItem('fayo-ui-theme-v2'),write=value=>globalThis.localStorage.setItem('fayo-ui-theme-v2',value),signal}={}){
  const allowed=['system','light','dark'];
  let mode='system';
- try{const saved=read();if(allowed.includes(saved))mode=saved;}catch{/* local storage may be unavailable */}
+ function reload(){
+  if(signal?.aborted)return mode;
+  try{const saved=read();mode=allowed.includes(saved)?saved:'system';}catch{/* retain this page's local mode */}
+  apply();return mode;
+ }
  function apply(){if(mode==='system')delete element.dataset.fyTheme;else element.dataset.fyTheme=mode;}
- if(!signal?.aborted)apply();
- return {get mode(){return mode;},setMode(next){
+ reload();
+ return {reload,get mode(){return mode;},setMode(next){
   if(signal?.aborted||!allowed.includes(next))return false;
   if(mode===next)return true;
   mode=next;apply();
@@ -270,7 +274,8 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
   const phone=h('input',{type:'tel',autocomplete:'off',maxlength:32,'aria-label':'已登记的找回手机号'});
   const code=h('input',{type:'password',inputmode:'numeric',autocomplete:'one-time-code',maxlength:6,'aria-label':'六位验证码'});
   const status=note('');
-  let turn=0,ticket='',grant='',busy=false;
+  let turn=0,ticket='',grant='',busy=false,timer,deadline=0;
+  const valid=value=>typeof value==='string'&&/^[a-f0-9]{48}$/.test(value);
   const deliveryLabel=data=>{
     const labels={pending:'正在提交',accepted:'网关已受理，终端收件待确认',gateway_accepted:'网关已受理，终端收件待确认',not_sent:'未发送',failed:'发送失败',rejected:'网关拒绝',unknown:'受理状态未知'};
     return '私密飞书 · '+(labels[data.deliveryStatus]||'受理状态待核对');
@@ -281,9 +286,21 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
     code.disabled=busy||!ticket;phone.disabled=busy;
   };
   const clear=()=>{
-    turn++;ticket='';grant='';code.value='';phone.value='';
+    clearTimeout(timer);deadline=0;turn++;ticket='';grant='';code.value='';phone.value='';
     busy=false;status.textContent='';render();
   };
+  const expire=()=>{clear();status.textContent='本次核验已过期，请重新请求验证码。';};
+  const limit=(r,start)=>{
+    if(!Number.isInteger(r?.expiresIn)||r.expiresIn<1||r.expiresIn>300)return false;
+    deadline=Math.min(deadline||Infinity,start+r.expiresIn*1000);
+    const left=deadline-performance.now();
+    if(left<=0)return false;
+    clearTimeout(timer);timer=setTimeout(expire,left);
+    return true;
+  };
+  if(phoneNeeded)phone.addEventListener('input',()=>{
+    if(ticket||grant){const value=phone.value;clear();phone.value=value;}
+  });
   const run=async work=>{
     if(busy||signal?.aborted)return;
     const generation=++turn;
@@ -299,10 +316,11 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
       if(!phone.value.trim())throw Error('请输入已登记的找回手机号');
       body.phone=phone.value.trim();
     }
-    grant='';ticket='';code.value='';status.textContent='正在请求验证码…';
+    clearTimeout(timer);deadline=0;grant='';ticket='';code.value='';status.textContent='正在请求验证码…';
+    const start=performance.now();
     const r=await post('/api/lock/forgot',body);
     if(!current())return;
-    if(!r?.ok||!r.ticket)throw Error('服务端没有返回有效验证请求');
+    if(r?.ok!==true||!valid(r.ticket)||!limit(r,start))throw Error('服务端没有返回有效验证请求');
     ticket=r.ticket;status.textContent=deliveryLabel(r);
   }));
   const poll=button('查询发送状态',()=>run(async current=>{
@@ -313,11 +331,17 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
   const verify=button('验证身份',()=>run(async current=>{
     if(!/^\d{6}$/.test(code.value))throw Error('请输入六位验证码');
     const {fp}=context();
-    const r=await post('/api/lock/verify-code',{ticket,code:code.value,purpose,...(fp?{fp}:{})});
-    if(!current())return;
-    grant=r?.otpToken||(phoneNeeded&&r?.resetToken)||'';
+    const start=performance.now(),entered=code.value;
     code.value='';
-    if(!grant)throw Error('服务端没有确认本次身份核验');
+    if(!ticket||start>=deadline)return expire();
+    const r=await post('/api/lock/verify-code',{ticket,code:entered,purpose,...(fp?{fp}:{})});
+    if(!current())return;
+    if(r?.ok!==true||!valid(r.otpToken)||(phoneNeeded?r.resetToken!==r.otpToken:r.resetToken!=null)){
+      clearTimeout(timer);ticket='';grant='';
+      throw Error('核验凭证与本次用途不符，请重新请求。');
+    }
+    if(!limit(r,start))return expire();
+    grant=phoneNeeded?r.resetToken:r.otpToken;
     ticket='';status.textContent='身份已核验，可继续本次操作。';
   }));
   render();
@@ -326,5 +350,9 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
     note(phoneNeeded?'手机号用于匹配找回身份，验证码通过原私密飞书投递。':'验证码通过当前已配置的私密通道投递。'),
     h('div',{class:'fy-toolbar'},send,poll),field('六位验证码',code),verify,status);
   signal?.addEventListener('abort',clear,{once:true});
-  return {element,clear,take(){const token=grant;grant='';if(token)status.textContent='本次核验正在使用';return token;}};
+  return {element,clear,take(){
+    if(!grant)return '';
+    if(performance.now()>=deadline){expire();return '';}
+    const token=grant;grant='';clearTimeout(timer);status.textContent='本次核验正在使用';return token;
+  }};
 }

@@ -1,9 +1,9 @@
 'use strict';
 // Pure views over one published tick and its own daily history. No provider,
 // wall-clock refresh, signal eligibility, or write is owned by this module.
-const {amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
+const {providerQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
-const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent}=require('./kline-source-continuity');
+const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent,sameQuotedPrice}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
 const finite=Number.isFinite;
 const positive=x=>finite(x)&&x>0;
@@ -77,26 +77,74 @@ function quoteNumbers(row){
 // Source identity and time are atomic. An equal-time contradiction must not
 // be decided by arrival order. A newer partial observation never borrows data.
 const providerFields=['speed','volumeRatio','fiveMinuteChangePct'];
-function providerValues(row){
- return Object.fromEntries(providerFields.map(key=>[key,
-  (row.quoteSource==='eastmoney'||(key==='speed'?row.speedEvidence:row.fieldEvidence?.[key])?.source==='eastmoney')&&finite(row[key])?row[key]:null]));
+// Conflict comparison concerns the original observations, not permission
+// to act. Preserve direct provider contradictions even in late archives.
+// A supplement belongs to a different receipt and must prove both identities.
+function providerWitness(row,now=Date.now(),lag=BASE_QUOTE_MAX_AGE_MS){
+ const out={};
+ for(const key of providerFields){
+  out[key]=null;
+  if(!finite(row[key]))continue;
+  const speed=key==='speed';
+  const link=speed?row.speedEvidence:row.fieldEvidence?.[key];
+  if(link==null){
+   if(row.quoteSource==='eastmoney')out[key]=row[key];
+   continue;
+  }
+  const proof=providerQuoteEvidence(row,key,now,lag);
+  if(!proof)continue;
+  out[key]=proof.value;
+  if(speed)out.speedEvidence=proof;
+  else (out.fieldEvidence??={})[key]=proof;
+ }
+ return out;
 }
 const comparisonFields=[...providerFields,'price','pct','preClose','high','low','open','amountYuan','volumeShares','turnover','floatCap','mktcap','priceBasis'];
 function comparableConflict(a,b){
  return comparisonFields.some(key=>a[key]!=null&&b[key]!=null&&a[key]!==b[key]);
 }
-// Retain one witness per observed field, never a synthesized quote. A later
-// sparse packet must not erase an earlier zero or conceal a contradiction.
-function comparisonWitnesses(first){
+// Compare the original same-instant observations, never a merged tick.
+// A confirmed live action or an unclassified source keeps its strict gate.
+const knownSources=new Set(['sina','ths','tencent','eastmoney']);
+const {withinReportedPrecision}=require('./market-field-precision');
+function pairedVolume(a,b){
+ const day=rawDay(a.quoteAt);
+ const input=row=>({code:row.code,day:row.tradeDate??rawDay(row.quoteAt),at:row.quoteAt,
+  period:row.frequency??row.period??'tick',scope:row.volumeScope??'session-total',basis:row.priceBasis,
+  source:row.quoteSource,upstream:row.upstreamGroup??row.upstream,value:row.volume,unit:row.volumeUnit,
+  sharesPerLot:row.sharesPerLot,suspended:row.halt||row.suspended,
+  sensitive:row.canTrade!==false||row.canNotify!==false||row.volumeSensitive===true||row.signalSensitive===true||row.riskSensitive===true,
+  disputed:row.volumeUnitConflict||row.sourceConflict||row.quoteSourceConflict,
+  trusted:true});
+ if(!day||[a,b].some(row=>row.tradeDate!=null&&row.tradeDate!==day||
+    !rawDay(row.receivedAt)||row.receivedAt<row.quoteAt||!retainableQuote(row)||!positive(row.price)||
+    !knownSources.has(row.quoteSource)||quoteMeasureFields(row).volumeUnitConflict))return null;
+ const result=require('./volume-consistency').compareVolumes(input(a),input(b));
+ return result.accepted?result:null;
+}
+// Keep each independent witness. Tolerance is not transitive: a middle
+// quote cannot bridge two incompatible endpoints. No merged quote.
+function comparisonWitnesses(first,now,lag){
  const seen=new Map();
  function compare(row){
-  const values={...quoteNumbers(row),...providerValues(row)};
-  for(const key of comparisonFields){
-   const value=key==='priceBasis'?row.priceBasis:values[key];
+  const cutoff=typeof now==='function'?now():now;
+  const values={...quoteNumbers(row),...providerWitness(row,cutoff,lag)};
+  const source=knownSources.has(row.quoteSource)?row.quoteSource:null;
+  const keys=row.valuationBasis&&row.reportDate?[...comparisonFields,'peTtm','pb']:comparisonFields;
+  const checks=new Map();
+  for(const key of keys){
+   const value=key==='priceBasis'?row.priceBasis:
+    key==='peTtm'||key==='pb'?(finite(row[key])?row[key]:null):values[key];
    if(value==null)continue;
-   const prior=seen.get(key);
-   if(!prior)seen.set(key,{value,row});
-   else if(prior.value!==value)return [prior.row,row];
+   let witnesses=seen.get(key);
+   if(!witnesses)seen.set(key,witnesses=new Map());
+   for(const {row:prior,value:other} of witnesses.values()){
+    if(other===value)continue;
+    if(key!=='volumeShares'&&!withinReportedPrecision(key,other,value,prior,row))return [prior,row];
+    if(!checks.has(prior))checks.set(prior,pairedVolume(prior,row));
+    if(!checks.get(prior))return [prior,row];
+   }
+   if(!witnesses.has(source))witnesses.set(source,{value,row});
   }
   return null;
  }
@@ -109,17 +157,20 @@ function latestQuote(rows,code,now,review){
   if(row?.code!==code||!rawDay(row.quoteAt)||row.quoteAt>now)continue;
   if(!chosen||row.quoteAt>chosen.quoteAt){chosen=row;conflict=false;compare=null;pairEvidence=null;continue;}
   if(row.quoteAt!==chosen.quoteAt)continue;
-  compare??=comparisonWitnesses(chosen);
+  compare??=comparisonWitnesses(chosen,now);
   pairEvidence??=compare(row);
   if(contaminated(row,code,now)||contaminated(chosen,code,now)||pairEvidence)conflict=true;
-  if(row.receivedAt>chosen.receivedAt)chosen=row;
+  const volume=!conflict&&pairedVolume(chosen,row);
+  if(volume&&volume.left!==volume.right&&chosen.volumeUnit!==row.volumeUnit){
+   if(volume.source===row.quoteSource)chosen=row;
+  }else if(row.receivedAt>chosen.receivedAt)chosen=row;
  }
  if(review&&chosen&&(conflict||chosen.sourceConflict===true||chosen.quoteSourceConflict===true)){
-  review.status='conflict';
+  review.status='conflict';review.code=code;review.quoteAt=chosen.quoteAt;
   const pair=pairEvidence||(Array.isArray(chosen.quoteConflictEvidence)?chosen.quoteConflictEvidence:rows);
   review.observations=pair.filter(r=>r?.code===code&&r.quoteAt===chosen.quoteAt&&positive(r.price)&&
    rawDay(r.receivedAt)&&r.quoteAt<=r.receivedAt&&r.receivedAt<=now&&typeof r.quoteSource==='string')
-   .slice(0,2).map(r=>({...quoteNumbers(r),...providerValues(r),price:r.price,quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
+   .slice(0,2).map(r=>({...quoteNumbers(r),...providerWitness(r,now),price:r.price,quoteAt:r.quoteAt,receivedAt:r.receivedAt,quoteSource:r.quoteSource,
     priceBasis:typeof r.priceBasis==='string'?r.priceBasis:null,quoteRecordId:quoteRecordId(r)}));
   const [a,b]=review.observations;
   review.conflictFields=a&&b?comparisonFields.filter(k=>a[k]!=null&&b[k]!=null&&a[k]!==b[k]):[];
@@ -193,6 +244,31 @@ function analysisBarPrice(code,history,now,session){
   canNotify:false,canTrade:false,verifiedLive:false,volRatio:null,volumeRatio:null,levels:null,
   missingReason:'缺少同股、同一原始时点的有效行情'};
 }
+// This diagnostic compares two settled supplier records as of the later
+// receipt. Never feed a later adjusted close into the tick or infer a payout.
+function closingBasisReview(row,history,now,session){
+ const day=rawDay(row?.quoteAt),recordId=quoteRecordId(row);
+ if(!recordId||!day||!session?.(day)||row.tradeDate!==day||!retainableQuote(row)||
+    contaminated(row,row.code,now)||!dailyEvidenceAvailable(row,now)||row.receivedAt>now||
+    row.quoteAt<Date.parse(day+'T15:00:00+08:00')||!positive(row.preClose)||
+    row.suspended||row.halt||row.tradable===false||!finite(row.pct))return null;
+ const src=row.quoteSource==='tencent'?'tx':row.quoteSource==='eastmoney'?'em':null;
+ if(!src||history?.src!==src||history.adjust!=='qfq'||history.rows?.length<2||
+    dailySecurityIdentity(history,row.code)!=='matched'||!dailyKlineMetadataValid(history,{expectedBasis:'qfq'}))return null;
+ const pair=history.rows.slice(-2),[previous,last]=pair;
+ if(!previous||last.date!==day||previous.date!==shiftSession(day,-1,session)||
+    pair.some(bar=>!hasPrices(bar)||bar.halt||bar.suspended||quantity(bar.volume)===null)||
+    !dailyKlineResearchEvidenceValid(history,{rows:pair,observedAt:history.receivedAt,now}))return null;
+ const changePct=chartPercent(row.price,row.preClose,row.preClose);
+ if(changePct==null)return null;
+ const aligned=sameQuotedPrice(row.preClose,previous.close)&&sameQuotedPrice(row.price,last.close)&&
+  changePct===row.pct&&!history.dayRowAdjMismatch;
+ return {status:aligned?'aligned':'conflict',code:row.code,tradeDate:day,previousDay:previous.date,
+  source:row.quoteSource,quoteRecordId:recordId,quoteAt:row.quoteAt,receivedAt:row.receivedAt,
+  historyReceivedAt:history.receivedAt,preClose:row.preClose,adjustedPrevious:previous.close,
+  price:row.price,adjustedClose:last.close,reportedPct:row.pct,changePct,
+  label:/^(XD|XR|DR)/.exec(row.name||'')?.[1]??null,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
+}
 function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}={}){
  const original=measureAt(row,history,now,session,withLevels,row.quoteAt);
  // A later download may explain a settled close. It cannot change the
@@ -219,6 +295,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
    (!row.priceBasis||row.priceBasis==='unadjusted')&&q.missingReason!=='conflicting-quote-evidence'&&session?.(day));
  const prior=valid?historyWindow(row,history,day,now,session,cutoff):[];
  const mean5=mean(prior,5,'volumeShares'),mean10=mean(prior,10,'volumeShares'),mean20=mean(prior,20,'volumeShares');
+ const avgTurnover5=mean(prior,5,'turnover');
  const cumulative=halted?null:data.volumeShares;
  const ratio=minutes>0?divide(cumulative,mean5*minutes/240):null;
  const close=minutes===240;
@@ -237,7 +314,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
   tradingMinutes:rounded(minutes),observedRatio:ratio,liveVolumeRatio:current&&!close?ratio:null,
   dayVolumeMultiple:close?divide(cumulative,mean5):null,averageVolume5To20:divide(mean5,mean20),
   amountMultiple:!halted&&data.amountRangeStatus!=='review'?divide(data.amountYuan,mean(prior,5,'amountYuan')):null,
-  turnoverMultiple:!halted?divide(data.turnover,mean(prior,5,'turnover')):null,
+  avgTurnover5:rounded(avgTurnover5),turnoverMultiple:!halted?divide(data.turnover,avgTurnover5):null,
   status:ratio==null?'unavailable':close?'close':current?'intraday':'stale',reason
  };
  const priceRecordId=quoteRecordId(row);
@@ -245,7 +322,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
  // Preserve separately named observations for detail inspection. Do not
  // overwrite the original elapsed-volume formula or grant a current use.
  if(valid&&priceRecordId)for(const key of ['speed','volumeRatio','fiveMinuteChangePct']){
-  const proof=require('./quote-observation-view').providerQuoteEvidence(row,key,now);
+  const proof=providerQuoteEvidence(row,key,now);
   if(proof)sourceFields[key]={...proof,canNotify:false,canTrade:false};
  }
  const result={...data,quoteRecordId:priceRecordId,measuredAt:now,sourceFields,volRatio,volumeRatio:volRatio,volumeStats};
@@ -256,7 +333,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
  if(withLevels){
   const basis=history?.adjust??history?.adjustment??history?.priceBasis;
   const aligned=valid&&!halted&&row.priceBasis==='unadjusted'&&basis==='qfq'&&positive(data.preClose)&&
-    Math.abs((prior.at(-1)?.close??NaN)-data.preClose)<0.005;
+    sameQuotedPrice(prior.at(-1)?.close,data.preClose);
   Object.assign(result,levelsAt(prior,data.price,data.preClose,aligned));
   if(result.levels)Object.assign(result.levels,{period:'day',priceBasis:basis,referenceDay:prior.at(-1).date});
  }
@@ -359,4 +436,105 @@ function profitEvidence(stock,rows){
  if(value==null||value>1)return {profitRatio:null,profitRatioBasis:null};
  return {profitRatio:value,profitRatioBasis:!supplied?'turnover-model':unit==='ratio'?'snapshot-ratio':'snapshot-percent'};
 }
-module.exports={profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,comparisonWitnesses,quoteNumbers,tradingMinutes,chartSeries};
+module.exports={closingBasisReview,profitEvidence,dailyBar,analysisBarPrice,stockMeasurements,latestQuote,comparableConflict,providerWitness,comparisonWitnesses,quoteNumbers,tradingMinutes,chartSeries};
+
+// Research only. An N-session return needs N+1 closes. The candle under
+// review must never help set its own breakout level or its volume baseline.
+function closedPosition(history,code,now,session){
+ const rows=history?.rows;
+ if(!Array.isArray(rows)||!rows.length||typeof session!=='function')return null;
+ const q=require('./quote-observation-view').klineObservation(history,rows,{expectedCode:code,now,session});
+ if(!q.learningEligible||q.receivedAt>now||q.priceBasis!=='qfq')return null;
+ const tail=rows.slice(-121),last=tail.at(-1);
+ if(!tail.every(hasPrices))return null;
+ let start=tail.length-1;
+ while(start>0&&shiftSession(tail[start].date,-1,session)===tail[start-1].date)start--;
+ const bars=tail.slice(start);
+ const periods=[5,20,60,120].map(n=>{
+  const from=bars.at(-n-1);
+  if(!from)return {n,changePct:null};
+  return {n,from:from.date,base:from.close,changePct:rounded((last.close/from.close-1)*100)};
+ });
+ const volumes=bars.slice(-6).map(r=>({date:r.date,shares:dailyBar(r,history).volumeShares??null}));
+ const prior=bars.slice(-21,-1);
+ const upper=prior.length===20?Math.max(...prior.map(r=>r.high)):null;
+ const lower=prior.length===20?Math.min(...prior.map(r=>r.low)):null;
+ const box=upper===null?null:{upper,lower,from:prior[0].date,to:prior.at(-1).date,
+  stage:last.close>upper?'收盘越过前高，承接待确认':last.close<lower?'收盘跌破前低':
+   last.high>upper?'盘中越过前高，收盘未站上':last.low<lower?'跌破前低后收回区间':'收盘仍在区间内'};
+ return {source:q.source,receivedAt:q.receivedAt,day:last.date,close:last.close,high:last.high,low:last.low,
+  consecutive:bars.length,periods,box,volumes};
+}
+module.exports.closedPosition=closedPosition;
+
+// Read only outputs from the original sealed batch. Do not infer a selection
+// from a chart lookup, or compare independently scored rows with raw scores.
+function stockResearch(out,history,scan,now,session){
+ const {code,closeSnapshotId:snapshotId,historyThrough:day,currentQuote:q}=out;
+ const position=closedPosition(history,code,now,session);
+ if(!position||position.day!==day)return null;
+ const {periods,box,close,volumes}=position;
+ const lines=[];
+ const add=(kind,text)=>lines.push({kind,text});
+ const stamp=t=>new Date(t+28800000).toISOString().slice(0,19).replace('T',' ');
+ const paired=!!snapshotId&&scan?.snapshotId===snapshotId&&scan.day===day&&scan.knownAt<=now&&
+  q?.code===code&&q.tradeDate===day&&q.price===close&&q.quoteRecordId&&
+  quoteRecordId(scan.reportedBars?.get(code)?.quote)===q.quoteRecordId;
+ const match=paired&&scan.items.find(x=>x.code===code&&x.quoteRecordId===q.quoteRecordId);
+ const candidate=paired&&scan.candidates.find(x=>x.code===code&&x.quoteRecordId===q.quoteRecordId);
+ const reasons=paired&&scan.explanations?.get(code);
+ const ruleRows=reasons?.code===code&&reasons.quoteRecordId===q.quoteRecordId?reasons.reasons:[];
+ add('事实',code+' · '+day+' 前复权收盘 '+close+' 元，'+position.source+' 日线接收于 '+stamp(position.receivedAt)+' 北京时间。仅供回看。');
+ if(paired)add('批次',snapshotId+' · '+q.quoteSource+' 报价 '+stamp(q.quoteAt)+'，整批可知 '+stamp(scan.knownAt));
+ if(match&&ruleRows.length){
+  for(const [state,label] of [['hit','命中'],['miss','未满足'],['unknown','未判定']]){
+   const filtered=ruleRows.filter(r=>r.state===state);
+   if(filtered.length)add('六条件'+label,filtered.map(r=>'第'+r.id+'条 '+r.reason).join('；'));
+  }
+ }else add('入选依据',candidate?'进入同批独立评分，未据此认定六条件命中。':'没有可核对的同批入选依据，单独查看不代表推荐。');
+ if(candidate&&finite(candidate.score)){
+  const basis=JSON.stringify(candidate.basis);
+  const peers=scan.candidates.filter(x=>finite(x.score)&&basis&&JSON.stringify(x.basis)===basis);
+  const greater=peers.filter(x=>x.score>candidate.score).length,less=peers.filter(x=>x.score<candidate.score).length;
+  if(peers.length>1)add('同批比较','独立评分 '+candidate.score+' 分。同口径 '+peers.length+' 只中，'+greater+' 只更高，'+less+' 只更低。分数不代表成功率。');
+  else add('同批比较','独立评分 '+candidate.score+' 分。没有证据覆盖相同的其他候选，排名未判定。');
+ }
+ const f=out.fourteenReview;
+ if(f?.status==='available'&&f.code===code&&f.tradeDate===day&&f.historyReceivedAt===position.receivedAt&&
+   f.quoteRecordId===q?.quoteRecordId&&f.evaluatedAt<=now){
+  add('十四条件复算',stamp(f.evaluatedAt)+' · '+({pass:'通过',fail:'未通过',unknown:'未判定'})[f.verdict]+
+   '，命中 '+f.hits+'，门槛 '+f.minHits+'，未判定 '+f.unknown+'。与六条件不重复计票。');
+ }
+ add('位置计算',periods.map(x=>x.n+'日 '+(x.changePct===null?'未判定':x.changePct.toFixed(2)+'%（起点 '+x.from+' 收 '+x.base+'）')).join(' · ')+
+  '。按收盘价相对起点变动计算，连续日线 '+position.consecutive+' 根。');
+ if(box){
+  add('技术阶段',box.stage+'。此前20个交易日（'+box.from+' 至 '+box.to+'）最低 '+box.lower+'，最高 '+box.upper+' 元。仅作支撑压力参考。');
+  add('观察条件','观察后续完整交易日能否站稳 '+box.upper+' 元上方，或回踩守住后再抬升。若收回该位下方，突破假设失效。收盘跌破 '+box.lower+' 元则原区间下沿失守。');
+ }else add('技术阶段','连续收盘样本不足，区间、突破与承接未判定。');
+ add('成交量',volumes.map(v=>v.date+' '+(v.shares==null?'未判定':v.shares+' 股')).join(' · '));
+ if(volumes.length===6&&volumes.every(v=>positive(v.shares))){
+  const avg=volumes.slice(0,5).reduce((s,v)=>s+v.shares,0)/5;
+  add('量价计算','全日成交量为此前五个完整交易日均量 '+avg+' 股的 '+(volumes.at(-1).shares/avg).toFixed(3)+' 倍。不能据此判断盘中同期放量。');
+ }
+ const fields=paired?require('./public-stock-financials').financialFeatures(scan.contexts?.get(code)?.financials,{code,asOf:scan.knownAt}):{};
+ const financials=[];
+ for(const [k,label,unit] of [['revenueGrowthPct','单季营收同比','%'],['earningsGrowthPct','单季归母净利润同比','%'],['debtAssetsPct','资产负债率','%'],['operatingCashPerShare','每股经营现金流','元']]){
+  const v=fields[k];
+  if(!v||v.publicationDate>day||v.updatedDate>day)continue;
+  financials.push(v);
+  add('财报',label+' '+Number(v.value.toFixed(3))+unit+' · 报告期 '+v.reportDate+'，披露 '+v.publicationDate+'，东方财富接收 '+stamp(v.availableAt));
+ }
+ if(!financials.length)add('基本面','未取得同批可追溯财报，盈利与现金流支持度未判定。');
+ const trend=periods.filter(v=>v.changePct!==null);
+ if(trend.length>1){
+  const short=trend[0],long=trend.at(-1);
+  const alignment=short.changePct>0&&long.changePct<0?'短期回升，但尚未收复较长周期跌幅':
+   short.changePct<0&&long.changePct>0?'短期回落，较长周期仍有涨幅':
+   short.changePct>0&&long.changePct>0?'两个观察窗口均上涨':
+   short.changePct<0&&long.changePct<0?'两个观察窗口均下跌':'至少一个窗口收平';
+  add('走势对照',short.n+'日与'+long.n+'日比较，'+alignment+'。');
+ }
+ add('判断边界','盘中确认、催化影响和综合风险等级未判定。历史观察不授予交易资格。');
+ return {code,day,snapshotId:paired?snapshotId:null,generatedAt:now,position,financials,lines,researchOnly:true,canTrain:false,canTrade:false,canNotify:false};
+}
+module.exports.stockResearch=stockResearch;

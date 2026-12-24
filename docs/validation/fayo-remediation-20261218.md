@@ -1,0 +1,12 @@
+# 五级否决后整改（开发阶段，五级验证待代码完成后启动，红蓝对抗暂缓）
+- 1)263无绑定零集成：C329全329编号绑定表入 muse-wiring-runtime.mjs（id/module/file/handler），dispatchBinding真实调用handler，预览新增分发面板，测试遍历329无unbound/handler-missing。
+- 2)仅注册表：绑定分发执行真实函数，缺数据显missing不冒充成功。
+- 3)主管46项：权限fail-closed、编辑路由守卫、敏感剥离、假正常（missing/error分列）等P0已整改；逐项正式验收待主工程。
+- 4)takeover六模块：移入public/nova/takeover-01..06.mjs，旧路径保留re-export shim，预览与runtime真实引用。
+- 5)统一权限真源permissionFor + 请求层createRequestLayer（代次/abort超时/去重/401清/仅GET重试）。
+- 6)竞态代次守卫；持久化createStore版本化+敏感剥离+配额容错。
+- 7)写回读writeReadback：确认→幂等POST→回读核对，不一致不报成功；隔离本地存储验证，不发真实通知/交易。
+- 8)入口独立打开：client.js动态导入失败进入standalone模式明示，本地持久化/写回读可用，真实接口如实不可用。
+- 9)真实接口：新浪免费接口隔离实测返回2026-12-18收盘600000/300470真实数据，未切正式源。
+- 测试：专项156/156通过。API：gpt-5.6-sol挑刺反例1次927 tokens。
+- 剩余：真实回包逐卡验收、真机双端、盘中、写开启授权、正式签收归主工程；五级验证与红蓝对抗按用户顺序后续启动。

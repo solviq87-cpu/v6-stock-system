@@ -1,0 +1,133 @@
+{
+  "syntheticOnly": true,
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "十四条件",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "全市场扫描",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "稳态上行",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "形态前沿",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "小阳线",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "趋势轨道",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "涨停图谱",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "一进二",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "二进三",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "pool": "连板接力",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "pool": "十四条件",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "pool": "全市场扫描",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "pool": "稳态上行",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "pool": "形态前沿",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "pool": "小阳线",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "pool": "趋势轨道",
+      "withdrawn": true,
+      "restored": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "pool": "涨停图谱",
+      "withdrawn": true,
+      "restored": true
+    }
+  ],
+  "notifications": 0,
+  "commit": "7b18cebfaf09b40131ecd9deb162084d3c729af4",
+  "tests": 26,
+  "skipped": 0,
+  "before": {
+    "commit": "0b6d44867207f914c4a04179164494781ec36cac",
+    "failed": 1
+  },
+  "scope": "隔离浏览器注入同日选股名单并撤回恢复，无真实行情或盘中结论。"
+}

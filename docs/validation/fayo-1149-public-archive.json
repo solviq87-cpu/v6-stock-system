@@ -1,0 +1,42 @@
+{
+  "scope": "FN086",
+  "request": {
+    "symbol": "600884",
+    "date": "2026-12-21",
+    "historyDays": 10
+  },
+  "viewerDenied": true,
+  "ambiguousStatus": 400,
+  "joined": 2,
+  "archives": 1,
+  "stagedFiles": 0,
+  "verifiedLive": false,
+  "hash": "8936ce81b293e346afe91fc22e07baea50cb42d346759d4ed00af15f7b5d0cfc",
+  "tradeDate": "2026-12-21",
+  "retrievedAt": 1797847431670,
+  "evidence": {
+    "marketFlow": {
+      "method": "vendor-order-size-estimate",
+      "source": "eastmoney",
+      "records": 0,
+      "exact": []
+    },
+    "stockFlow": {
+      "method": "vendor-order-size-estimate",
+      "source": "eastmoney",
+      "records": 0,
+      "exact": []
+    }
+  },
+  "gaps": [
+    {
+      "source": "marketFlow",
+      "code": "http-error"
+    },
+    {
+      "source": "stockFlow",
+      "code": "http-error"
+    }
+  ],
+  "pushCalls": 0
+}

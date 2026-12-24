@@ -9,10 +9,10 @@ function fixture(t){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'radar-cooperative-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  const radar=createOpportunityRadar({root,clock:()=>clock,canWrite:()=>true}),tasks=[],batches=[],state={replica:false,fail:false,open:true},source=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const start=source.indexOf('let _radarEvaluatedQuotes='),end=source.indexOf('\nfunction observeOpportunityRadar(',start);assert.ok(start>0&&end>start);
- const context=vm.createContext({require:realRequire,Date:class extends Date{static now(){return clock;}},Map,Set,JSON,Number,Array,console:{warn(){}},setImmediate:fn=>tasks.push(fn),SCAN_YIELD_EVERY:10,S:{klines:new Map(),fundDays:new Map(),candidatePool:[]},isReplica:()=>state.replica,isContinuousTrading:()=>state.open,productionSignalVersion:()=> 'isolated-native-producer',reviewRecommendationNews:()=>({status:'clear'}),sseSend(){},opportunityRadar:()=>({...radar,observe(input){if(state.fail)throw Error('isolated disk failure');batches.push(input.quotes);return radar.observe(JSON.parse(JSON.stringify(input))); }})});
+ const context=vm.createContext({require:realRequire,Date:class extends Date{static now(){return clock;}},Map,Set,JSON,Number,Array,console:{warn(){}},setImmediate:fn=>tasks.push(fn),SCAN_YIELD_EVERY:10,S:{klines:new Map(),fundDays:new Map(),candidatePool:[]},isReplica:()=>state.replica,isContinuousTrading:()=>state.open,productionSignalVersion:()=> 'isolated-native-producer',reviewRecommendationNews:()=>({status:'clear'}),sseSend(){},opportunityRadar:()=>({...radar,observe(input){if(state.fail)throw Error('isolated disk failure');batches.push(input.quotes);return radar.observe({...JSON.parse(JSON.stringify(input)),baseCodes:new Set(input.baseCodes)}); }})});
  vm.runInContext(source.slice(start,end)+'\nglobalThis.enqueue=observePublicRadarQuotes;',context);
  async function drain(){let budget=50;while(tasks.length&&budget--){tasks.shift()();await new Promise(setImmediate);}assert.ok(budget>0,'bounded original consumer must stop without new input');}
- return {cold:gate=>{context.prevTradeDay=()=> '2026-12-02';context.quantHistoryBatches=async function*(){await gate;yield []};},advance:ms=>{clock+=ms;},enqueue:rows=>context.enqueue(rows,'isolated-original-publication'),tasks,batches,state,radar,drain};
+ return {publish:rows=>context.enqueue(rows,'all-market-publication',{receivedAt:now,snapshotVersion:'a'.repeat(64)}),cold:gate=>{context.prevTradeDay=()=> '2026-12-02';context.quantHistoryBatches=async function*(){await gate;yield []};},advance:ms=>{clock+=ms;},enqueue:rows=>context.enqueue(rows,'isolated-original-publication'),tasks,batches,state,radar,drain};
 }
 test('native public producer yields between bounded batches, coalesces pending quotes and finishes without a timer',async t=>{
  const f=fixture(t);f.enqueue(Array.from({length:25},(_,i)=>quote(i)));assert.equal(f.tasks.length,1);assert.equal(f.batches.length,0);
@@ -142,4 +142,25 @@ test('a disagreeing packet arriving during cold history read vetoes both observa
  f.enqueue([quote(1,{turnover:0})]);release();await new Promise(setImmediate);await f.drain();await running;
  assert.equal(f.batches.length,2);
  assert.ok(f.batches.every(rows=>rows[0].sourceConflict===true));
+});
+test('original publication processes confirmation candidates before base-only rows without losing any code',async t=>{
+ const f=fixture(t);
+ const base=Array.from({length:11},(_,i)=>quote(i,{quoteAt:now-20000,canNotify:false,canTrade:false}));
+ const candidates=[quote(20,{quoteAt:now-9800}),quote(21,{quoteAt:now-9900})];
+ const input=[...base,...candidates];
+ f.publish(input);
+ f.tasks.shift()();
+ assert.deepEqual(Array.from(f.batches[0].slice(0,2),q=>q.code),candidates.map(q=>q.code));
+ f.advance(5500);
+ await f.drain();
+ assert.deepEqual(f.batches.flat().map(q=>q.code),[...candidates,...base].map(q=>q.code));
+ assert.deepEqual(input.slice(0,11),base);
+});
+
+test('priority hint cannot make a 15001 ms old publication actionable',async t=>{
+ const f=fixture(t);
+ f.publish([quote(1,{quoteAt:now-15001,canNotify:true})]);
+ await f.drain();
+ assert.equal(f.batches.flat().length,1);
+ assert.equal(f.radar.view({day:'2026-12-03'}).items.length,0);
 });

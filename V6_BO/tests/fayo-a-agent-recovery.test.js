@@ -118,3 +118,27 @@ test('actual child process exit releases the kernel guard; pending recovery neve
 test('missing data creates no worker intent and ordinary idempotency stays compatible',t=>{
  const a=setup(t,{ready:false});assert.equal(invoke(a).status,'needs-data');assert.equal(fs.existsSync(a.pending),false);assert.equal(a.calls(),0);assert.equal(invoke(a,{now:now+1}).status,'unchanged');
 });
+test('stage and envelope cannot override research-only authority or invent shadow outcomes',t=>{
+ for(const claim of [{canTrade:true},{canNotify:true},{researchOnly:false},{ok:false},
+   {autoPromotion:true},{weightsChanged:true},{eligibleForPromotion:true},{productionWeightsChanged:true}]){
+  for(const target of ['stage','cycle']){
+   const receipt=completed();
+   Object.assign(target==='stage'?receipt.stages[0]:receipt,claim);
+   const a=setup(t,{cycle:()=>receipt});
+   assert.equal(invoke(a).status,failed);
+   assert.equal(a.reload().readAgentStatus(a.dir).status,failed);
+  }
+ }
+ const invalid=completed();invalid.stages[0].status='shadow-promoted';
+ assert.equal(invoke(setup(t,{cycle:()=>invalid})).status,failed);
+});
+test('resealing an event cannot authorize promotion or an invented shadow result',t=>{
+ for(const alter of [v=>v.autoPromotion=true,v=>v.summary.shadowStatus='shadow-promoted',
+                     v=>v.summary.shadowStatus=null]){
+  const a=setup(t,{cycle:completed});invoke(a);
+  const file=path.join(a.dir,a.entries()[0]),v=read(file);
+  alter(v);reseal(v);fs.unlinkSync(file);
+  writeFixture(path.join(a.dir,'event-00000001-'+v.fingerprint.slice(0,12)+'.json'),v);
+  assert.equal(a.reload().readAgentStatus(a.dir).status,'blocked-invalid-agent-journal');
+ }
+});

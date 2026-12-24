@@ -1,0 +1,153 @@
+{
+  "disposable": true,
+  "externalDelivery": false,
+  "observations": [
+    {
+      "phase": "initial",
+      "role": null,
+      "path": "phone",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": true,
+      "ownershipVerified": false
+    },
+    {
+      "phase": "initial",
+      "role": null,
+      "path": "status",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": null,
+      "ownershipVerified": null
+    },
+    {
+      "phase": "initial",
+      "role": "view",
+      "path": "phone",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": true,
+      "ownershipVerified": false
+    },
+    {
+      "phase": "initial",
+      "role": "view",
+      "path": "status",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": null,
+      "ownershipVerified": null
+    },
+    {
+      "phase": "initial",
+      "role": "edit",
+      "path": "phone",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": true,
+      "bound": true,
+      "ownershipVerified": false
+    },
+    {
+      "phase": "initial",
+      "role": "edit",
+      "path": "status",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": null,
+      "ownershipVerified": null
+    },
+    {
+      "phase": "restart",
+      "role": null,
+      "path": "phone",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": true,
+      "ownershipVerified": false
+    },
+    {
+      "phase": "restart",
+      "role": null,
+      "path": "status",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": null,
+      "ownershipVerified": null
+    },
+    {
+      "phase": "restart",
+      "role": "view",
+      "path": "phone",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": true,
+      "ownershipVerified": false
+    },
+    {
+      "phase": "restart",
+      "role": "view",
+      "path": "status",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": null,
+      "ownershipVerified": null
+    },
+    {
+      "phase": "restart",
+      "role": "edit",
+      "path": "phone",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": true,
+      "bound": true,
+      "ownershipVerified": false
+    },
+    {
+      "phase": "restart",
+      "role": "edit",
+      "path": "status",
+      "post": 405,
+      "retry": 200,
+      "noStore": true,
+      "masked": false,
+      "bound": null,
+      "ownershipVerified": null
+    }
+  ],
+  "screens": [
+    {
+      "width": 1440,
+      "phase": "initial",
+      "editor": true,
+      "masked": true
+    },
+    {
+      "width": 390,
+      "phase": "restart",
+      "editor": true,
+      "masked": true
+    }
+  ],
+  "disconnected": true
+}

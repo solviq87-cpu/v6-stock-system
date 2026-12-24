@@ -11,24 +11,54 @@ const {REFRESH_LAYERS}=require('./refresh-cadence');
 
 const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
  'sharesPerLot','volumeShares','amount','amountUnit','amountMethod','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
-function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k]);}
-// A transport replay of an identical tick cannot renew its receipt, nor
-// invalidate the original judgement. Commit still requires its exact ID.
-function repeatedDelivery(a,b){return a&&b&&identity.every(k=>k==='receivedAt'||a[k]===b[k]);}
+const {isDeepStrictEqual}=require('node:util');
+const linked=['fieldIssues','speedEvidence','fieldEvidence'];
+const providerKeys=['speed','volumeRatio','fiveMinuteChangePct'];
+function captureQuote(row){
+ const snapshot={...row};
+ // These receipts are the only nested inputs to provider-field admission.
+ // Capture them before the first yield, including the original price ID.
+ for(const key of linked)if(row?.[key]!=null)snapshot[key]=structuredClone(row[key]);
+ return snapshot;
+}
+function matchingFields(a,b){
+ return a.volumeRatio===b.volumeRatio&&a.fiveMinuteChangePct===b.fiveMinuteChangePct&&
+  a.speedStatus===b.speedStatus&&linked.every(key=>a[key]===b[key]||isDeepStrictEqual(a[key],b[key]));
+}
+function sameTick(a,b){return a&&b&&identity.every(k=>a[k]===b[k])&&matchingFields(a,b);}
+// Repeated transport cannot renew the original receipt.
+function repeatedDelivery(a,b){return a&&b&&identity.every(k=>k==='receivedAt'||a[k]===b[k])&&matchingFields(a,b);}
+function contradicts(previous,row,at){
+ if(!previous||!row||!Number.isSafeInteger(previous.quoteAt)||previous.quoteAt<=0||
+    !Number.isSafeInteger(previous.receivedAt)||previous.quoteAt>previous.receivedAt||
+    previous.receivedAt>at||!Number.isFinite(previous.price)||previous.price<=0)return false;
+ if(row.quoteAt!==previous.quoteAt)return row.quoteAt<previous.quoteAt;
+ return !!require('./stock-measurements').comparisonWitnesses(previous,at,BASE_QUOTE_MAX_AGE_MS)(row);
+}
 // A provider switch is only a possible repair of a missing percentage.
 // Never mix the two packets or reuse a decision from the incomplete one.
-function percentageRepair(a,b){
+function percentageRepair(a,b,now){
  if(!a||a.quoteSource!=='eastmoney'||b.quoteSource!=='tencent'||a.pct!=null||!Number.isFinite(b.pct)||
     a.code!==b.code||a.priceBasis!=='unadjusted'||b.priceBasis!==a.priceBasis||a.price!==b.price||
     a.quoteAt!==b.quoteAt||b.receivedAt<a.receivedAt||a.tradeDate!=null&&b.tradeDate!=null&&a.tradeDate!==b.tradeDate||
     ['tradable','suspended','halt'].some(key=>a[key]!==b[key]))return false;
- return !require('./stock-measurements').comparisonWitnesses(a)(b);
+ return !require('./stock-measurements').comparisonWitnesses(a,now)(b);
 }
-function provenSpeedRepair(previous,row,now){
- if(!previous||previous.speed!=null||previous.fieldIssues?.f22||!Number.isFinite(row.speed)||
-    !identity.every(k=>k==='speed'||previous[k]===row[k]))return false;
- const proof=nativeSpeedEvidence(row,now);
- return proof?.supplemented===true&&proof.priceRecordId===quoteRecordId(previous);
+function provenFieldRepair(previous,row,now){
+ if(!previous||!identity.every(k=>k==='speed'||previous[k]===row[k])||
+    !isDeepStrictEqual(previous.fieldIssues,row.fieldIssues))return false;
+ let added=false;
+ for(const key of providerKeys){
+  const speed=key==='speed';
+  const receipt=r=>speed?r.speedEvidence:r.fieldEvidence?.[key];
+  if(previous[key]===row[key]&&isDeepStrictEqual(receipt(previous),receipt(row))&&
+     (!speed||previous.speedStatus===row.speedStatus))continue;
+  if(previous[key]!=null||receipt(previous)!=null||!Number.isFinite(row[key]))return false;
+  const proof=baseProviderQuoteEvidence(row,key,now);
+  if(!proof?.supplemented||proof.priceRecordId!==quoteRecordId(previous))return false;
+  added=true;
+ }
+ return added;
 }
 function summarizeChecks(checks){
  const rows=checks?.patternChecks;
@@ -157,22 +187,28 @@ function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
  result.missing=result.expected-result.usable;
  return result;
 }
-function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement,sessionAt}){
+function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,candidates,prior,movement,sessionAt,scanPressure}){
  const staged=new Map(),startedAt=clock();
  let batches=0,errors=0,firstReceivedAt=null,lastReceivedAt=null;
  let attempt=null;
- const batchTimings=[];
+ const batchTimings=[],repairs=new Map();
  function onPrimary(rows,roster,start,end,outcome){
   if(!Array.isArray(rows)||!(roster?.codes instanceof Set)||!Number.isSafeInteger(start)||start<startedAt||
     !Number.isSafeInteger(end)||end<start||!['failed','returned','circuit-held','admission-held'].includes(outcome)||
     (outcome.endsWith('-held')&&rows.length))return;
-  const seen=new Map(),outside=new Set();
+  const seen=new Map(),outside=new Set(),duplicates=new Map();
   for(const row of rows){
    if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
    if(!roster.codes.has(row.code)){outside.add(row.code);continue;}
-   seen.set(row.code,seen.has(row.code)?null:{...row});
+   const packet=captureQuote(row);
+   if(!seen.has(row.code)){seen.set(row.code,packet);continue;}
+   // Keep null for rescue accounting, but preserve every independent
+   // witness until publication, including fields missing in the backup.
+   if(!duplicates.has(row.code))duplicates.set(row.code,[seen.get(row.code)]);
+   duplicates.get(row.code).push(packet);
+   seen.set(row.code,null);
   }
-  attempt={seen,roster,start,sha256:roster.sha256,codes:new Set(roster.codes),receivedAt:roster.receivedAt,day:roster.day,end,summary:{outcome,durationMs:end-start,returned:seen.size,
+  attempt={seen,duplicates,roster,start,sha256:roster.sha256,codes:new Set(roster.codes),receivedAt:roster.receivedAt,day:roster.day,end,summary:{outcome,durationMs:end-start,returned:seen.size,
    absent:roster.codes.size-seen.size,outside:outside.size}};
  }
  async function inspect(batch,timing){
@@ -204,7 +240,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     if(staged.has(q.code)){
       const previous=staged.get(q.code);
       if(q.quoteAt<previous.quoteAt)continue;
-      if(q.quoteAt===previous.quoteAt&&!percentageRepair(previous.q,q)&&!provenSpeedRepair(previous.q,q,clock())){
+      if(q.quoteAt===previous.quoteAt&&!percentageRepair(previous.q,q,clock())&&!provenFieldRepair(previous.q,q,clock())){
        // Retain the disputed source clock. Only a strictly newer tick
        // can start a fresh evaluation within this acquisition.
        if(!repeatedDelivery(q,previous.q))staged.set(q.code,{quoteAt:q.quoteAt,disputed:true});
@@ -262,7 +298,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
  async function onBatch(rows,meta={}){
   // Capture scalar observations before yielding. A reused caller buffer
   // must not silently rewrite the evidence of an earlier computation.
-  const snapshot=rows.map(row=>({...row}));
+  const snapshot=rows.map(captureQuote);
   const enqueuedAt=clock();
   const receipts=snapshot.map(q=>q.receivedAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
   const sources=snapshot.map(q=>q.quoteAt).filter(t=>Number.isSafeInteger(t)&&t>0&&t<=enqueuedAt);
@@ -273,6 +309,19 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    startedAt:meta.startedAt??null,receivedAt:receipts.length?Math.max(...receipts):meta.receivedAt??null,enqueuedAt,
    workStartedAt:null,historyStartedAt:null,historyCompletedAt:null,historyGroups:0,
    strategyReadAt:null,firstDecisionAt:null,firstHistoryDecisionAt:null,completedAt:null};
+  if(meta.provider==='eastmoney'&&[1,2].includes(meta.repairRound)&&Array.isArray(meta.newCodes)){
+   const added=new Set(meta.newCodes);
+   timing.repairRound=meta.repairRound;
+   timing.newSymbols=0;
+   for(const q of snapshot)if(added.has(q.code)&&q.quoteSource==='eastmoney'&&!repairs.has(q.code)){
+    repairs.set(q.code,{q,index:batchTimings.length});
+    timing.newSymbols++;
+   }
+  }
+  // An unavailable observation must never interrupt the market pipeline.
+  if(snapshot.length&&scanPressure){
+   try{timing.pressure=scanPressure();}catch{timing.pressure=null;}
+  }
   batchTimings.push(timing);
   if(!snapshot.length){timing.enqueuedAt=null;return;}
   const previous=pending;
@@ -355,11 +404,22 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    expected:roster.codes.size,checkedAt:at,maxAgeMs:BASE_QUOTE_MAX_AGE_MS,
    eligible:0,expired:0,unverified:0,missingPct:0,priorReceipt:0,
    primaryEligible:primary?0:null,backupRecovered:primary?0:null};
+  if(base&&primary)for(const t of result.batchTimings)if(t.repairRound)t.recoveredAtPublication=0;
   const disputedSpeeds=new Set();
   const inputs=result.baseInputs=result.listings?{sameRound:0,complete:0,missingSpeed:0}:null;
   const {completeDiscoveryFields}=require('./monitor-capacity');
   const conflict=q=>q&&(q.sourceConflict===true||q.quoteSourceConflict===true||q.conflict===true||
     q.quoteStatus==='conflict'||q.evidenceStatus==='conflict'||q.quoteMissingReason==='conflicting-quote-evidence');
+  function duplicateConflict(packets,row,newerThan){
+   if(!packets||!row)return false;
+   const compare=require('./stock-measurements').comparisonWitnesses(row,at,BASE_QUOTE_MAX_AGE_MS);
+   return packets.some(packet=>{
+    if(conflict(packet)&&!newerThan(packet))return true;
+    if(packet.quoteAt!==row.quoteAt)return contradicts(packet,row,at);
+    return Number.isSafeInteger(packet.receivedAt)&&packet.receivedAt>=packet.quoteAt&&
+     packet.receivedAt<=at&&!!compare(packet);
+   });
+  }
   for(const [code,row] of groups){
    const scoped=result.listings&&roster.codes.has(code)?result.rosterQuality:null;
    if(scoped&&Number.isSafeInteger(row?.quoteAt)&&row.quoteAt>0&&row.quoteAt<=at){
@@ -370,7 +430,10 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    const first=primary?.seen.get(code),priorStage=staged.get(code);
    const newerThan=q=>Number.isSafeInteger(q?.quoteAt)&&q.quoteAt>0&&Number.isSafeInteger(row?.quoteAt)&&
     row.quoteAt>q.quoteAt&&row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&baseQuoteEligibility(row,at).eligible;
-   const disputed=conflict(row)||(conflict(first)&&!newerThan(first))||
+   const bound=sameTick(priorStage?.q,row);
+   const disputed=conflict(row)||(first===null&&duplicateConflict(primary.duplicates.get(code),row,newerThan))||
+    (first&&!sameTick(first,row)&&contradicts(first,row,at))||
+    (!bound&&contradicts(priorStage?.q,row,at))||(conflict(first)&&!newerThan(first))||
     (priorStage?.disputed&&!newerThan(priorStage));
    if(scoped&&disputed)disputedSpeeds.add(code);
    if(base&&scoped&&row&&!disputed){
@@ -381,7 +444,15 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
      else{
       base.eligible++;
       if(!Number.isFinite(row.pct))base.missingPct++;
-      if(primary&&row.quoteSource==='eastmoney')base.primaryEligible++;
+      if(primary&&row.quoteSource==='eastmoney'){
+       base.primaryEligible++;
+       const repair=repairs.get(code);
+       if(repair&&sameTick(repair.q,row)&&sameTick(first,row)&&Number.isFinite(row.pct)){
+        const t=result.batchTimings[repair.index];
+        if(t.startedAt>=primary.start&&t.startedAt<=row.receivedAt&&row.receivedAt<=t.attemptEndedAt&&t.attemptEndedAt<=primary.end)
+         t.recoveredAtPublication++;
+       }
+      }
       if(primary&&row.quoteSource==='tencent'&&row.receivedAt>=primary.end&&first!==null&&
         !(first?.quoteSource==='eastmoney'&&baseQuoteEligibility(first,primary.end).eligible&&Number.isFinite(first.pct)))
         base.backupRecovered++;
@@ -452,7 +523,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    // denominator. Raw all-row counters above are retained for diagnosis.
    if(scoped)scoped[disputed?'conflict':quality]++;
    const saved=staged.get(code);
-   const usable=!disputed&&saved&&saved.at<=at&&sameTick(saved.q,row)&&retainableQuote(row);
+   const usable=!disputed&&saved&&saved.at<=at&&bound&&retainableQuote(row);
    if(movement?.candidate(row)){
     const m=result.movement;
     m.candidates++;

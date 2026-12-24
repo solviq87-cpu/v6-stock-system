@@ -1,4 +1,5 @@
 'use strict';
+const {sameQuotedPrice}=require('./kline-source-continuity');
 // Read-only fourteen-rule input projection. The existing next-plan universe,
 // candidate ordering, thresholds and account/transaction paths remain unchanged.
 const {quoteObservationView}=require('./quote-observation-view');
@@ -18,12 +19,14 @@ const rejected=row=>!!row&&(
  [row.quoteSource,row.source,row.quoteMode,row.mode].some(v=>typeof v==='string'&&/simulat|synthetic|fixture|mock|replay|backtest|demo|import|readOnlyBackup|(?:^|[-_.:/\s])test(?:$|[-_.:/\s])/i.test(v))
 );
 const closeTime=date=>Date.parse(date+'T15:00:00+08:00');
-function originalPoolRow(row,date,now){
+function retainedPoolRow(row,date,now){
  const f=row?.factEvidence;
  return bounds(date,now)&&!rejected(row)&&!rejected(f)&&row?.src==='em'&&row.sourceDateStatus==='matched'&&day(row.sourceTradeDate)===date&&
   day(row.tradeDate)===date&&f?.kind==='provider-limit-up-pool-record'&&f.source==='em'&&day(f.tradeDate)===date&&
-  stamp(row.receivedAt)&&row.receivedAt<=now&&chinaDay(row.receivedAt)>=date&&f.observedAt===row.receivedAt&&
-  (now<closeTime(date)||row.receivedAt>=closeTime(date));
+  stamp(row.receivedAt)&&row.receivedAt<=now&&chinaDay(row.receivedAt)>=date&&f.observedAt===row.receivedAt;
+}
+function originalPoolRow(row,date,now){
+ return retainedPoolRow(row,date,now)&&(now<closeTime(date)||row.receivedAt>=closeTime(date));
 }
 function originalQuote(row,date,now){
  return bounds(date,now)&&!rejected(row)&&typeof row?.quoteSource==='string'&&
@@ -55,6 +58,36 @@ function projectStock(candidate,date,now){
   preClose:bound&&finite(r.preClose)&&r.preClose>0?r.preClose:null,
   amountUnit:bound?r.amountUnit:undefined,currency:bound?r.currency:undefined};
 }
+// A recovered directory is scoped to the exact array installed by this
+// boot. Never promote it to live sector flow, notification or trading state.
+const restoredPools=new WeakMap();
+function retainSectorBatch(pool,capturedAt){
+ if(Array.isArray(pool)&&pool.length&&pool.length<=6000&&stamp(capturedAt)){
+  restoredPools.set(pool,{capturedAt,identities:pool.map(r=>[r?.code,r?.sector,r?.receivedAt])});
+ }
+}
+function retainedSectors(pool,poolDate,date,now){
+ const saved=restoredPools.get(pool),capturedAt=saved?.capturedAt;
+ if(!stamp(capturedAt)||capturedAt>now||day(poolDate)!==date||chinaDay(capturedAt)!==date||
+    pool.length!==saved.identities.length)return null;
+ const receivedAt=pool[0]?.receivedAt,seen=new Set(),groups=Object.create(null);
+ for(const [i,row] of pool.entries()){
+  const [id,sector,stampAt]=saved.identities[i];
+  if(row?.code!==id||row?.sector!==sector||row?.receivedAt!==stampAt)return null;
+  const e=row?.poolEvidence;
+  if(!originalPoolRow(row,date,now)||row.receivedAt!==receivedAt||receivedAt>capturedAt||
+     typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||seen.has(row.code)||
+     row.symbol!=null&&row.symbol!==row.code||[row,e,row.factEvidence].some(x=>x&&(x.withdrawn||x.retracted||x.superseded||x.invalidated||x.expired))||
+     e?.scope!=='eastmoney-limit-up-pool'||e.source!=='em'||rejected(e)||day(e.tradeDate)!==date||
+     day(e.requestedDay)!==date||e.receivedAt!==receivedAt||
+     [e.reportedCount,e.returnedCount,e.uniqueCount].some(n=>n!==pool.length))return null;
+  seen.add(row.code);
+  if(typeof row.sector!=='string'||!row.sector.trim()||row.sector==='未知')continue;
+  (groups[row.sector]??=[]).push(row);
+ }
+ return {groups,receipt:{source:'em',scope:'restored-limit-up-sectors',tradeDate:date,
+   capturedAt,receivedAt,records:seen.size,canTrade:false,canNotify:false,canTrain:false}};
+}
 function projectSector(name,rows,groups,poolDate,meta,date,now,minCount){
  if(!name||name==='未知')return null;
  const same=(Array.isArray(rows)?rows:[]).filter(x=>x?.name===name&&!rejected(x)&&day(x.tradeDate)===date&&
@@ -79,6 +112,28 @@ function projectAuction(snapshot,code,date,now){
  if(e.quoteAt<open||e.quoteAt>=end)return null;
  return {auctionAmount:e.amount,auctionPct:e.pct};
 }
+// All producers publish to the same board. A timer and a manual read
+// must see the same in-flight batch; release its slot even on rejection.
+const activeScans=new WeakMap();
+function sharedScan(state,start){
+ const pending=activeScans.get(state);
+ if(pending)return pending;
+ const task=Promise.resolve().then(start).finally(()=>activeScans.delete(state));
+ activeScans.set(state,task);
+ return task;
+}
+
+function historyGap(code,rows,meta,date,now,session){
+ const snapshot=meta?.snapshot;
+ if([snapshot?.code,snapshot?.symbol].some(id=>id!=null&&id!==code))return 'identity';
+ if(!Array.isArray(rows)||!rows.length)return 'absent';
+ if(rows.at(-1)?.date!==date||meta?.targetDate!==date)return 'session';
+ if(rows.length<60)return 'short';
+ if(meta.cacheLayer==='partial-source')return 'partial';
+ if(!['memory','disk','source'].includes(meta.cacheLayer))return 'held';
+ return usableKline(rows,meta,date,now,session)?null:'invalid';
+}
+
 function usableKline(rows,meta,date,now,session){
  if(!bounds(date,now)||!Array.isArray(rows)||rows.length<60||rows.at(-1)?.date!==date||meta?.targetDate!==date||
   !['memory','disk','source'].includes(meta.cacheLayer))return false;
@@ -181,10 +236,10 @@ function archivedBoard(code,date,price,archive,now){
    ...sectorReceipts(row,rows,source.status==='retained'?{}:archive,date,now),
    windowDays:count('streak'),limitUpCount:count('limitUpCount')||null,breakCount:count('breakCount'),sealAmount:money('sealAmount'),amount:money('amount')};
 }
-function originalDailyBar(code,history,bar,now){
+function originalDailyBar(code,history,bar,now,delayed=false){
  const date=day(bar?.date);
  if(!date||!stamp(now)||!stamp(history?.receivedAt)||
-    history.receivedAt>now||history.receivedAt<closeTime(date)||history.src!=='tx'||
+    history.receivedAt>now||history.receivedAt<closeTime(date)||(history.src!=='tx'&&!(delayed&&history.src==='ths'))||
     history.adjust!=='qfq'||history.frequency!=='1d'||history.complete===false||
     bar.period!=='day'||bar.periodComplete!==true||bar.volumeStatus!=='reported'||
     !Number.isSafeInteger(bar.volumeShares)||bar.volumeShares<=0||!finite(bar.close)||bar.close<=0)return null;
@@ -237,13 +292,45 @@ function archivedDailyMeasures(code,history,bar,archive,now){
 // View over the version already bound by marketSnapshotRuntime.save/observeRecovery.
 // Never renew the batch, feed the chart, or treat same-provider agreement as independent.
 function marketCloseMeasures(code,history,bar,batch,now,session){
+ return reconcileClose(code,history,bar,batch,now,session,false);
+}
+// Late retrieval is an independent retrospective receipt. The original
+// published-batch entry point continues to require same-session clocks.
+function delayedCloseMeasures(code,history,bar,quotes,now,session,turnoverCheck){
+ if(!Array.isArray(quotes)||!day(bar?.date))return null;
+ const rows=quotes.filter(x=>x?.code===code);
+ if(rows.length!==1||rows[0].canTrade!==false||rows[0].canNotify!==false||
+    chinaDay(rows[0].receivedAt)<=bar.date||chinaDay(history?.receivedAt)<=bar.date)return null;
+ const measure=reconcileClose(code,history,bar,{rows,at:rows[0].receivedAt},now,session,true,turnoverCheck);
+ if(!measure)return null;
+ const {publishedAt,snapshotVersion,...facts}=measure;
+ return {...facts,delayedReceipt:true,receiptBasis:'later-retrieval-only'};
+}
+// The scan has already re-read its immutable bar hash. A same-session
+// archive is neither the published live batch nor a later retrieval.
+function scanCloseMeasures(code,bar,archive,now,session){
+ const {history,quote,snapshotId,turnoverCheck}=archive||{};
+ const date=day(bar?.date);
+ if(!date||!quote||quote.code!==code||quote.tradeDate!==date||quote.canTrade!==false||
+    quote.canNotify!==false||typeof snapshotId!=='string'||!/^[a-f0-9]{24}$/.test(snapshotId))return null;
+ if(chinaDay(quote.receivedAt)!==date||chinaDay(history?.receivedAt)!==date)
+  return delayedCloseMeasures(code,history,bar,[quote],now,session,turnoverCheck);
+ if(quote.receivedAt<closeTime(date)||history.receivedAt<closeTime(date)+600000||
+    turnoverCheck||history.amountMethod!=='reported'||bar.amountStatus!=='reported')return null;
+ const checked=reconcileClose(code,history,bar,{rows:[quote],at:quote.receivedAt},now,session,true);
+ if(!checked)return null;
+ const {publishedAt,snapshotVersion,...facts}=checked;
+ return {...facts,delayedReceipt:false,receiptBasis:'same-day-close-archive'};
+}
+function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverCheck){
  const date=bar?.date,publishedAt=batch?.at,historyReceivedAt=history?.receivedAt;
- if(!bounds(date,now)||chinaDay(publishedAt)!==date||publishedAt>now||chinaDay(historyReceivedAt)!==date||
-    typeof session!=='function'||!session(date)||typeof batch?.snapshotVersion!=='string'||
-    !/^[a-f0-9]{64}$/.test(batch.snapshotVersion)||!Array.isArray(batch.rows)||rejected(batch)||
+ if(!archiveRead&&(chinaDay(publishedAt)!==date||chinaDay(historyReceivedAt)!==date||
+    typeof batch?.snapshotVersion!=='string'||!/^[a-f0-9]{64}$/.test(batch.snapshotVersion)))return null;
+ if(!bounds(date,now)||!stamp(publishedAt)||publishedAt>now||
+    typeof session!=='function'||!session(date)||!Array.isArray(batch.rows)||rejected(batch)||
     bar.code!=null&&bar.code!==code||bar.symbol!=null&&bar.symbol!==code)return null;
  const {dailyEvidenceAvailable,dailyProviderRowsValid,dailyKlineMetadataValid}=require('./kline-source-continuity');
- const original=originalDailyBar(code,history,bar,now);
+ const original=originalDailyBar(code,history,bar,now,archiveRead);
  if(!original||!dailyProviderRowsValid(history.rows,now)||!dailyKlineMetadataValid(bar,{expectedBasis:'qfq'})||
     !['estimate','reported','missing'].includes(original.amountStatus)||bar.changeBasis!=='qfq-adjacent-session'||
     !finite(bar.adjustedPreviousClose)||!(bar.adjustedPreviousClose>0)||
@@ -261,7 +348,38 @@ function marketCloseMeasures(code,history,bar,batch,now,session){
     row.halt||row.suspended||row.tradable===false||row.preClose!==prior.close||
     row.price!==original.close||['open','high','low'].some(k=>row[k]!==original[k]))return null;
  const q=require('./stock-measurements').quoteNumbers(row);
- if(q.volumeUnitConflict||q.volumeShares!==original.volumeShares)return null;
+ if(q.volumeUnitConflict)return null;
+ // Compare the dated THS receipt at the original Tencent reporting
+ // precision. Keep each source's actual shares and CNY measurements.
+ const other=history.src==='ths';
+ // Only a server-side scan witness may resolve the screening conflict.
+ // Never substitute the selected percentage into the original Tencent receipt.
+ let checked,volumeCheck;
+ if(other){
+  const witness=turnoverCheck;
+  const resolve=()=>{
+   if(!archiveRead||witness?.source!=='sina-hs_a'||witness.tradeDate!==date||witness.code!==code||
+      !/^[a-f0-9]{64}$/.test(witness.rawHash)||!stamp(witness.receivedAt)||witness.receivedAt>now||
+      witness.quoteTurnover!==row.turnover||witness.historyTurnover!==history.rows.at(-1).turnover||
+      witness.volumeShares!==history.rows.at(-1).reportedVolumeShares||
+      !['ths','tencent'].includes(witness.selectedSource)||!finite(witness.sinaTurnover)||
+      witness.turnover!==(witness.selectedSource==='ths'?witness.historyTurnover:witness.quoteTurnover))return null;
+   checked=witness;
+   return checked;
+  };
+  const exact=history.rows.at(-1).reportedVolumeShares;
+  // The Beijing feed reports to hundred yuan, Shanghai/Shenzhen to ten thousand.
+  const cnyStep=/^(43|83|87|88|92)/.test(code)?100:10000;
+  if(!archiveRead||history.sharesPerLot!==100||original.volumeShares!==exact||
+     history.amountMethod!=='reported'||original.amountStatus!=='reported'||
+     !(original.amountYuan>0)||row.amountMethod!=='reported'||q.amountStatus!=='reported'||
+     row.amountUnit!=='CNY'||row.amountConflict||row.amount%cnyStep!==0||Math.abs(row.amount-original.amountYuan)>cnyStep/2)return null;
+  const scan=require('./close-market-scan');
+  if(cnyStep===10000&&original.amountYuan-row.amount===5000&&!scan.reportedCloseMatches(row,history,date,now))return null;
+  const scanRow=scan.evaluate(row,history,date,now,null,null,resolve);
+  if(!scanRow)return null;
+  volumeCheck=scanRow.volumeCheck;
+ }else if(q.volumeShares!==original.volumeShares)return null;
  // An explicitly reported zero with positive volume is a dispute, not
  // absence and never a verified amount. Keep it only in the review panel.
  const zero=row.amount===0&&row.amountUnit==='CNY';
@@ -273,14 +391,19 @@ function marketCloseMeasures(code,history,bar,batch,now,session){
  const amountStatus=amountYuan==null?(row.amount==null?'missing':'unusable'):original.amountYuan!=null&&original.amountYuan!==amountYuan?'different':
     q.amountRangeStatus==='within'?'within':zero||q.amountRangeStatus==='review'?'review':'unknown';
  let floatCapYuan=!row.floatCapConflict&&q.floatCap>0&&(row.floatCapUnit==null||row.floatCapUnit==='CNY')?q.floatCap:null;
- const calculated=floatCapYuan==null?null:q.volumeShares*q.price/floatCapYuan*100;
+ const calculationVolumeShares=volumeCheck?.selected??q.volumeShares;
+ const calculated=floatCapYuan==null?null:calculationVolumeShares*q.price/floatCapYuan*100;
+ if(volumeCheck&&floatCapYuan!=null&&Math.round(calculated*100)!==Math.round(q.volumeShares*q.price/floatCapYuan*100*100))return null;
  const recomputedTurnover=finite(calculated)&&Number.isSafeInteger(Math.round(calculated*100))?calculated:null;
  if(recomputedTurnover==null)floatCapYuan=null;
  const differs=value=>Math.round(value*100)!==Math.round(turnover*100);
  const turnoverStatus=turnover==null?(row.turnover==null?'missing':'unusable'):original.turnover!=null&&differs(original.turnover)?'different':
    recomputedTurnover==null?'unknown':differs(recomputedTurnover)?'different':'consistent';
- return {code,tradeDate:date,source:'tencent',scope:'market-close',historySource:'tx',quoteAt:row.quoteAt,receivedAt:row.receivedAt,
-   publishedAt,historyReceivedAt,availableAt:Math.max(publishedAt,historyReceivedAt),checkedAt:now,
+ return {code,tradeDate:date,source:'tencent',scope:'market-close',historySource:history.src,
+   ...(other?{historyVolumeShares:original.volumeShares,historyAmountYuan:original.amountYuan,
+     ...(volumeCheck?{volumeCheck,calculationVolumeShares}:{}),
+     volumeComparison:volumeCheck?.reason??(q.volumeShares===original.volumeShares?'exact':'rounded-lots')} :{}),quoteAt:row.quoteAt,receivedAt:row.receivedAt,
+   publishedAt,historyReceivedAt,...(checked?{turnoverCheck:checked}:{}),availableAt:Math.max(publishedAt,historyReceivedAt,checked?.receivedAt||0),checkedAt:now,
    quoteRecordId:id,snapshotVersion:batch.snapshotVersion,price:q.price,volumeShares:q.volumeShares,floatCapYuan,
    amountYuan,amountUnit:'CNY',amountStatus,turnover,turnoverUnit:'percent',turnoverStatus,recomputedTurnover,
    retrospective:true,canTrade:false,canTrain:false,canNotify:false};
@@ -377,7 +500,7 @@ function hasDailyMeasureConflict(row){
 // Descriptive close-only recalculation. It never enters S.myrules, a scanner,
 // signal history, learning, permissions or order handling. Do not borrow live
 // sector/auction/seat facts to fill a historical gap.
-function closeReview(code,name,history,quote,now,archive,session){
+function closeReview(code,name,history,quote,now,archive,session,paired){
  const rows=history?.rows,last=Array.isArray(rows)?rows.at(-1):null,date=last?.date;
  const unavailable=reason=>({status:'unavailable',reason,retrospective:true,canTrade:false,canNotify:false,canTrain:false});
  const identity=require('./kline-source-continuity').dailySecurityIdentity(history,code);
@@ -387,8 +510,15 @@ function closeReview(code,name,history,quote,now,archive,session){
    return unavailable('缺少同股且足量的日线');
  const {klineObservation,quoteRecordId}=require('./quote-observation-view');
  const quality=klineObservation(history,rows,{now,expectedCode:code,session});
+ let delayed=null;
+ if(chinaDay(quality.receivedAt)>date&&Array.isArray(archive?.quotes)&&typeof session==='function'){
+   const bar=require('./stock-measurements').chartSeries(history,{code,session,now}).rows.at(-1);
+   delayed=delayedCloseMeasures(code,history,bar,archive.quotes,now,session,archive.turnoverCheck);
+   if(delayed&&(delayed.quoteRecordId!==quote?.quoteRecordId||delayed.volumeShares!==quote.volumeShares||
+      delayed.floatCapYuan!==quote.floatCap||quote.canTrade!==false||quote.canNotify!==false))delayed=null;
+ }
  if(!quality.learningEligible||!quality.dailyBarFinalityUsable||quality.priceBasis!=='qfq'||
-    !['em','tx','ths'].includes(quality.source)||chinaDay(quality.receivedAt)!==date||
+    !['em','tx','ths'].includes(quality.source)||!delayed&&chinaDay(quality.receivedAt)!==date||
     quality.receivedAt<Date.parse(date+'T15:10:00+08:00'))
    return unavailable('日线来源、接收日或定稿状态待核验');
  // The live snapshot may already belong to the next session. Keep the
@@ -424,22 +554,41 @@ function closeReview(code,name,history,quote,now,archive,session){
  const stats=quality.receivedAt>quote?.quoteAt?(bound?later.volumeStats:null):quote?.volumeStats;
  if(!quote||quote.code!==code||quote.tradeDate!==date||!originalQuote(quote,date,now)||
     quote.priceBasis!=='unadjusted'||!finite(quote.price)||quote.price<=0||
-    stats?.historyReceivedAt!==quality.receivedAt||stats.historySource!==quality.source||
-    stats.tradeDate!==date||stats.historyThrough!==rows.at(-2).date||rejected(stats)||
+    !delayed&&(stats?.historyReceivedAt!==quality.receivedAt||stats.historySource!==quality.source||
+    stats.tradeDate!==date||stats.historyThrough!==rows.at(-2).date||rejected(stats)||stats.status!=='close'||stats.quoteAt!==quote.quoteAt)||
     !quote.quoteRecordId||quoteRecordId(quote)!==quote.quoteRecordId||quote.quoteAt<closeTime(date)||
-    quote.price!==last.close||stats.status!=='close'||stats.quoteAt!==quote.quoteAt||
-    !finite(quote.preClose)||Math.abs(quote.preClose-rows.at(-2).close)>=0.005)
+    quote.price!==last.close||
+    !finite(quote.preClose)||!sameQuotedPrice(quote.preClose,rows.at(-2).close))
    return unavailable('收盘价、前收、原始报价时点或复权基准无法对齐');
  const evaluator=require('../../myrules');
  const stock={code,name,price:quote.price,floatCap:quote.floatCap,preClose:quote.preClose};
- const board=archivedBoard(code,date,quote.price,archive,now);
+ const linked=delayed&&paired?.scope==='paired-close-sealed'&&paired.code===code&&paired.price===quote.price&&
+   paired.quoteRecordId===quote.quoteRecordId&&paired.tradeDate===date&&paired.source==='eastmoney'&&paired.unit==='CNY'&&
+   paired.retrospective===true&&paired.canNotify===false&&paired.canTrain===false&&paired.canTrade===false&&
+   Number.isSafeInteger(paired.limitUpCount)&&paired.limitUpCount>0&&stamp(paired.receivedAt)&&
+   paired.receivedAt>=closeTime(date)&&paired.receivedAt<=now&&!rejected(paired);
+ const board=linked?paired:archivedBoard(code,date,quote.price,archive,now);
+ if(linked)delayed.availableAt=Math.max(delayed.availableAt,board.receivedAt);
  if(board)Object.assign(stock,{limitUpCount:board.limitUpCount,breakCount:board.breakCount,sealAmount:board.sealAmount,amount:board.amount});
  const profitRatio=require('../../analysis').calcProfitRatio(rows);
  const sector=board?.strategySector;
- const result=evaluator.evaluateOne({stock,rows,profitRatio,sector:sector?{name:sector.name,ztCount:sector.ztCount}:null});
- return {...result,profitRatio,board,status:'available',tradeDate:date,quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,
+ const result=evaluator.evaluateOne({stock,rows,profitRatio,sector:sector?{name:sector.name,ztCount:sector.ztCount}:null},null,{includeComparisons:true});
+ for(const item of result.items){
+   const fromQuote=[1,2].includes(item.i),fromBoard=[5,9,11].includes(item.i);
+   item.source=item.unknown?null:fromQuote?quote.quoteSource:fromBoard?board?.source:quality.source;
+   item.at=item.unknown?null:fromQuote?quote.receivedAt:fromBoard?board?.receivedAt:quality.receivedAt;
+   if(delayed&&item.at)item.at=delayed.availableAt;
+   item.invalidation='原始证据更正、撤回或交易日不一致时失效';
+ }
+ return {...result,comparisonVersion:1,...(delayed?.turnoverCheck?{turnoverCheck:delayed.turnoverCheck}:{}),...(delayed?{delayedReceipt:true,availableAt:delayed.availableAt}:{}),profitRatio,board,status:'available',tradeDate:date,quoteAt:quote.quoteAt,receivedAt:quote.receivedAt,
    inputSource:quote.quoteSource,quoteRecordId:quote.quoteRecordId,historyThrough:date,
    historySource:quality.source,historyPriceBasis:quality.priceBasis,historyReceivedAt:quality.receivedAt,
    evaluatedAt:now,minHits:evaluator.DEFAULTS.minHits,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
 }
-module.exports={marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};
+function usableBoardReceipt(value,cutoff){
+ const {dailyEvidenceAvailable}=require('./kline-source-continuity');
+ return [value,value?.factEvidence,value?.quality,value?.feed].every((x,i)=>i&&x==null||
+   dailyEvidenceAvailable(x,cutoff)&&!rejected(x)&&
+   (x.receivedAt==null||stamp(x.receivedAt)&&x.receivedAt<=cutoff));
+}
+module.exports={retainSectorBatch,retainedSectors,sharedScan,historyGap,retainedPoolRow,usableBoardReceipt,scanCloseMeasures,delayedCloseMeasures,marketCloseMeasures,archivedDailyMeasures,supplementalDailyReview,closeReview,seatEvidence,projectStock,projectSector,projectAuction,usableKline,projectTicks};

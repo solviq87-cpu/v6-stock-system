@@ -80,10 +80,46 @@ function usableBars(signal,k,now=Date.now()){
  if(base.length!==1||next.length!==1||!barValid(base[0])||!barValid(next[0])||[base[0],next[0]].some(b=>hasBadIdentity(b,signal)||!barReceiptValid(b,k.receivedAt)||b.priceBasis!=null&&b.priceBasis!==k.adjust)||!finite(next[0].pct)||!Number.isSafeInteger(now)||now<Date.parse(target+'T15:10:00+08:00'))return null;
  return {base:base[0],next:next[0],target};
 }
-function temporalNext(signal){const n=signal?.nd,day=nextDay(signal?.date);return !!day&&!badWithQuality(signal)&&!badWithQuality(n)&&!badWithQuality(n?.integrity)&&!hasBadIdentity(signal,signal)&&!hasBadIdentity(n,signal)&&iso(n?.date)===day&&n.integrity?.version==='calendar-final-ohlcv-v1'&&n.integrity.targetDate===day&&(n.openGap===null||finite(n.openGap))&&finite(n.nextPct)&&finite(n.maxGain)&&finite(n.closeGain);}
-function validNext(signal){return temporalNext(signal)&&typeof signal.nd.hit==='boolean';}
-function validSameDay(s){const r=s?.resolved,d=iso(s?.date);return !!d&&!badWithQuality(s)&&!badWithQuality(r)&&!badWithQuality(r?.integrity)&&!hasBadIdentity(s,s)&&!hasBadIdentity(r,s)&&tradeDay(d)&&iso(r?.date)===d&&finite(r?.nextPct)&&finite(r?.maxGain)&&typeof r?.hit==='boolean'&&typeof r?.limitUp==='boolean';}
-function hasOutcome(s){return s?.type==='auczt'?validSameDay(s):validNext(s);}
+// A retained label can arrive later than the close. Respect the original
+// receipt when present, and never replace a missing timestamp with read time.
+function outcomeWindow(signal,sameDay,now=Date.now()){
+ const result=sameDay?signal?.resolved:signal?.nd;
+ if(!result)return 'pending';
+ const day=iso(result.date);
+ if(!day||!time(now)||badWithQuality(signal)||badWithQuality(result)||badWithQuality(result.integrity)||
+    hasBadIdentity(signal,signal)||hasBadIdentity(result,signal)||!finite(result.nextPct)||!finite(result.maxGain))return 'invalid';
+ if(sameDay){
+  if(iso(signal.date)!==day||!tradeDay(day)||typeof result.hit!=='boolean'||typeof result.limitUp!=='boolean')return 'invalid';
+ }else if(result.integrity?.version!=='calendar-final-ohlcv-v1'||result.integrity.targetDate!==day||
+   !finite(result.closeGain)||(result.openGap!==null&&!finite(result.openGap))||nextDay(signal.date)!==day)return 'invalid';
+ const finalAt=Date.parse(day+'T15:10:00+08:00');
+ let knownAt=finalAt;
+ for(const row of [result,result.integrity]){
+  if(!row)continue;
+  for(const key of ['receivedAt','knownAt','recordedAt','availableAt']){
+   if(!Object.hasOwn(row,key))continue;
+   if(!time(row[key])||row[key]<finalAt)return 'invalid';
+   knownAt=Math.max(knownAt,row[key]);
+  }
+ }
+ if(time(signal.ts)&&signal.ts>now)return 'pending';
+ return now<knownAt?'pending':'matured';
+}
+function temporalNext(signal,now=Date.now()){return outcomeWindow(signal,false,now)==='matured';}
+function validNext(signal,now=Date.now()){return temporalNext(signal,now)&&typeof signal.nd.hit==='boolean';}
+function validSameDay(signal,now=Date.now()){return outcomeWindow(signal,true,now)==='matured';}
+function hasOutcome(s,now=Date.now()){return s?.type==='auczt'?validSameDay(s,now):validNext(s,now);}
+// A retained incomplete label can be retried after its authoritative session
+// closes. Checking before then only spends the history fetch budget.
+function dueForDeepReview(signal,now=Date.now()){
+ if(!signal||typeof signal!=='object'||Array.isArray(signal)||signal.void||
+   typeof signal.code!=='string'||!/^\d{6}$/.test(signal.code)||
+   badWithQuality(signal)||hasBadIdentity(signal,signal)||!time(now)||hasOutcome(signal,now))return false;
+ if(time(signal.ts)&&signal.ts>now)return false;
+ const day=iso(signal.date);
+ const target=signal.type==='auczt'&&tradeDay(day)?day:nextDay(day);
+ return !!target&&now>=Date.parse(target+'T15:10:00+08:00');
+}
 function closedPoolReceipt(z,state,d,now){
  const original=z.researchEvidence,source=state.ztPoolSourceStatus;
  // A receipt before this session closed can still describe an intraday seal.
@@ -140,15 +176,15 @@ function postCloseRelayTime(s,d){
  return !!d&&time(s.ts)&&s.ts>=Date.parse(d+'T15:30:00+08:00')&&
   new Date(s.ts+28800000).toISOString().slice(0,10)===d;
 }
-function reviewRelayBase(s,base){
+function reviewRelayBase(s,base,now){
  if(s.type!=='yier'&&s.type!=='lianban')return;
  const d=iso(s.date);
  if(!postCloseRelayTime(s,d)){base.otherOrUnknownClock++;return;}
  base.postClose++;
- if(!validSameDay(s)){base.unknown++;return;}
+ if(!validSameDay(s,now)){base.unknown++;return;}
  if(s.resolved.limitUp){base.sealed++;return;}
  base.notSealed++;
- if(validNext(s))base.notSealedWithNext++;
+ if(validNext(s,now))base.notSealedWithNext++;
 }
 // Research-label reporting only. Do not use this to admit training samples.
 // Today's seal is an input to the two post-close relays, not their next seal.
@@ -165,11 +201,12 @@ function statusCategory(s,now=Date.now()){
   if(!time(now)||!time(s.ts)||s.ts>now)return 'pending';
   if(new Date(s.ts+28800000).toISOString().slice(0,10)>d)return 'posthoc';
   if(!postCloseRelayTime(s,d)||!s.nd)return 'pending';
-  if(!validNext(s)||typeof s.nd.limitUp!=='boolean')return 'invalid';
-  return now<Date.parse(s.nd.integrity.targetDate+'T15:10:00+08:00')?'pending':'matured';
+  const state=outcomeWindow(s,false,now);
+  return state==='matured'&&(typeof s.nd.hit!=='boolean'||typeof s.nd.limitUp!=='boolean')?'invalid':state;
  }
- if((s.type!=='auczt'||validSameDay(s))&&s.resolved?.limitUp&&Number(s.resolved.maxGain||0)<=.5)return 'posthoc';
- return hasOutcome(s)?'matured':(s.type==='auczt'?s.resolved:s.nd)?'invalid':'pending';
+ if((s.type!=='auczt'||validSameDay(s,now))&&s.resolved?.limitUp&&Number(s.resolved.maxGain||0)<=.5)return 'posthoc';
+ const state=outcomeWindow(s,s.type==='auczt',now);
+ return state==='matured'&&s.type!=='auczt'&&typeof s.nd.hit!=='boolean'?'invalid':state;
 }
 function status(signals,operation,now=Date.now()){
  const relayBase={postClose:0,sealed:0,notSealed:0,unknown:0,notSealedWithNext:0,otherOrUnknownClock:0};
@@ -178,7 +215,7 @@ function status(signals,operation,now=Date.now()){
   counts.total++;
   const key=statusCategory(s,now);counts[key]++;
   if(['malformed','void','backtest'].includes(key))continue;
-  reviewRelayBase(s,relayBase);
+  reviewRelayBase(s,relayBase,now);
   if(key==='posthoc')continue;
   counts.live++;const type=typeof s.type==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(s.type)?s.type:'other',row=byType[type]||(byType[type]={total:0,matured:0,pending:0,invalid:0});row.total++;
   row[key]++;
@@ -188,4 +225,4 @@ function status(signals,operation,now=Date.now()){
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,statusCategory,status};
+module.exports={outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status};

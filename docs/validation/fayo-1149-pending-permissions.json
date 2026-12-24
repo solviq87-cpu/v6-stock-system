@@ -1,0 +1,36 @@
+{
+  "temporary": true,
+  "setupEvents": "push;push;push;",
+  "denied": [
+    [
+      "anonymous",
+      "pending-list"
+    ],
+    [
+      "anonymous",
+      "pending-approve"
+    ],
+    [
+      "view",
+      "pending-list"
+    ],
+    [
+      "view",
+      "pending-approve"
+    ]
+  ],
+  "unchanged": true,
+  "invalid": [
+    "missing-decision",
+    "stale",
+    "non-boolean"
+  ],
+  "retry": "denied",
+  "pending": [
+    1,
+    0
+  ],
+  "applicant": "denied",
+  "reversalRejected": true,
+  "notifications": 0
+}

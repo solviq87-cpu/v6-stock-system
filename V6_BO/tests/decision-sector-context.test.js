@@ -52,3 +52,19 @@ test('replica capture is a no-op and private fields cannot leak into market rows
  assert.equal(reader.capture({day:'20261125',rows:[row()]}).saved,false);assert.equal(fs.existsSync(root),false);
  const result=reader.read('2026-11-25').rows[0];assert.equal(result.token,undefined);assert.equal(result.account,undefined);
 });
+
+test('dashboard applies withdrawals outside its visible slice and keeps genuine zero',()=>{
+ const {dashboardSectors}=require('../src/core/decision-sector-context');
+ const items=Array.from({length:21},(_,i)=>({...row(i+1),pct:2}));
+ items[1].mainInflow=0;
+ items[2].fundsSource='other';
+ items[3].tradeDate='2026-11-24';
+ items.push({...items[0],fundsWithdrawn:true});
+ const projected=dashboardSectors(items,'20261125',now);
+ assert.equal(projected.length,20);
+ assert.equal(projected[0].pct,2);
+ for(const i of [0,2,3])assert.equal(projected[i].mainInflow,null);
+ assert.equal(projected[1].mainInflow,0);
+ assert.equal(items[0].mainInflow,1000000);
+ assert.equal(projected[4].mainInflow,5000000);
+});

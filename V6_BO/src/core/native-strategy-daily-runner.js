@@ -193,6 +193,8 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
  const signals=[],coverage={fourteen:{evaluated:0,unknown:0},bazi:{evaluated:0,unknown:0},gpt:{evaluated:0,unknown:0},python:{evaluated:0,unknown:0}};
  const details=[];const subStrategyRows=[];const subStrategyDetails=[];
  const maxSignals=ds.stocks*ds.barsPerStock*4;
+ // Separate legacy retrospective coverage from explicit receipt evidence.
+ const barTiming={total:0,missingReceipt:0,visibleWithReceipt:0,unavailable:0};
  for(const stock of history.stocks){
   const symbol=String(stock.symbol||stock.code);
   const gaps=[];
@@ -201,7 +203,13 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
    // Last unavailable bar splits the visible history. Earlier gaps may become
    // available later, without changing any result already emitted.
    while(gaps.length&&barVisibleAt(stock.bars[gaps.at(-1)],symbol,date,allowSynthetic))gaps.pop();
-   if(!barVisibleAt(last,symbol,date,allowSynthetic))gaps.push(i);
+   barTiming.total++;
+   if(!barVisibleAt(last,symbol,date,allowSynthetic)){
+    gaps.push(i);
+    barTiming.unavailable++;
+   }else if(receiptFields.some(k=>own(last,k)&&explicitTime(last[k])>=Date.parse(date+'T15:00:00+08:00'))){
+    barTiming.visibleWithReceipt++;
+   }else barTiming.missingReceipt++;
    const bars=stock.bars.slice((gaps.at(-1)??-1)+1,i+1);
    const key=`${symbol}/${date}`;
    const extra=snapshots[key];
@@ -311,6 +319,8 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
  const replay=replayNativeStrategyEvidence(history,bundle,{splitDay});
  return {schemaVersion:1,mode:'native-daily-research',canTrade:false,verifiedLive:false,
   dataFingerprint:fingerprint(history),snapshotsFingerprint:fingerprint(snapshots),pythonEvidenceFingerprint:fingerprint(pythonEvidence),coverage,signals,details,subStrategyDetails,strategyRegistry:buildStrategyRegistry(),subStrategyCoverage:summarizeSubStrategyCoverage(subStrategyRows),
-  replay,limitations:['缺失资金、板块、竞价或GPT因子不伪造','Python三轮需独立原生执行并提交可审计证据，导入器不执行Python代码','纸面回测不是可成交性或实盘收益证明']};
+  barTiming,replay,limitations:[
+    ...(barTiming.missingReceipt?[`有 ${barTiming.missingReceipt} 根日线缺少收盘后可知时点，仅供事后研究，不能证明当时可执行`]:[]),
+    '缺失资金、板块、竞价或GPT因子不伪造','Python三轮需独立原生执行并提交可审计证据，导入器不执行Python代码','纸面回测不是可成交性或实盘收益证明']};
 }
 module.exports={runNativeDaily,barVisibleAt};

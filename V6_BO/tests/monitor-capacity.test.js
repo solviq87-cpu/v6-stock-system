@@ -22,7 +22,10 @@ function monitor(n, respond = requested => requested.map(code => ({ code, price:
     ingestPx(rows) { ingested.push(Array.from(rows, row => row.code)); },
     em: { async fetchBatchSnapshot(requested, options) {
       requests.push(Array.from(requested));
-      return respond(requested, options);
+      const sent=c.Date.now();
+      const rows=await respond(requested, options);
+      if(Array.isArray(rows))for(const row of rows)if(row&&typeof row==='object'&&!options.dispatches.has(row))options.dispatches.set(row,sent);
+      return rows;
     } }
   });
   const a = source.indexOf('const observeFastStockMoves =');
@@ -609,7 +612,7 @@ test('a returning f22 cannot promote a superseded public probe into strategies o
 test('public-only nominations need a distinct later source tick from the planned read before strategy admission',async()=>{
  const {supplementQuoteFields}=require('../src/core/quote-observation-view');
  for(const probe of [false,true])for(const scenario of ['new','same-price','same-time','older','prior-receipt','replay',
-   'duplicate','conflict','rejected','resolved','wrong-code','missing','expired','exact-limit','previous-f22','expired-nomination','membership','lost-roster','roster-version','unverified']){
+   'duplicate','conflict','rejected','resolved','wrong-code','missing','expired','exact-limit','previous-f22','before','after','absent','expired-nomination','membership','lost-roster','roster-version','unverified']){
   if(!probe&&scenario==='previous-f22')continue;
   const {code,batch,receipt}=speedObservation(now);
   const native={speed:1.5,speedStatus:'reported',quoteSource:'eastmoney'};
@@ -621,6 +624,9 @@ test('public-only nominations need a distinct later source tick from the planned
    assert.equal(options.monitor,true);
    at+=scenario==='expired'?15001:scenario==='expired-nomination'?90001:scenario==='exact-limit'?15000:3000;
    const row=receipt(at,native);
+   if(scenario==='before')options.dispatches.set(row,now-1);
+   if(scenario==='after')options.dispatches.set(row,at+1);
+   if(scenario==='absent')options.dispatches.set(row,null);
    if(scenario==='same-price')row.price=batch.rows[0].price;
    if(scenario==='same-time')row.quoteAt=now-2000;
    if(scenario==='older')row.quoteAt=now-5000;
@@ -659,6 +665,10 @@ test('public-only nominations need a distinct later source tick from the planned
   assert.deepEqual(h.requests,[[code]],label);
   assert.deepEqual(h.ingested,[expected],label);
   assert.deepEqual(Array.from(h.c.monitorCodes),expected,label);
+  const review=h.c.S.marketFastStockMoves.confirmation;
+  assert.equal(review.admitted,Number(accepted),label);
+  assert.equal(review.admitted+review.pending+review.withdrawn,1,label);
+  if(['before','after','absent'].includes(scenario))assert.equal(review.missingDispatch,1,label);
   assert.equal(h.c.S.marketFastStockMoves.speedRecovered,Number(probe&&accepted),label);
   assert.equal(h.c.S.marketFastStockMoves.requested,1,label);
   if(['membership','lost-roster','roster-version','unverified','rejected'].includes(scenario))
@@ -744,4 +754,57 @@ test('continued observation rechecks actual roster membership after the request'
   const out=h.observe(plan,[h.receipt(at)],at,{startedAt:at});
   assert.deepEqual(out.codes,at===now+95000?[h.code]:[]);
  }
+});
+
+test('MD07/12 focus publication cannot reverse a later price or silently replace a same-time conflict',async()=>{
+ const h=monitor(1);
+ h.c.S.lastPx=new Map([
+  ['600000',{quoteAt:now-500,p:11,quoteSource:'eastmoney'}],
+  ['000001',{quoteAt:now-1000,p:11,quoteSource:'eastmoney'}]
+ ]);
+ await h.run();
+ assert.deepEqual(h.ingested[0],[]);
+ assert.equal(h.c.S.fastStockMoves.observed,0);
+ assert.equal(h.c.S.marketFastStockMoves.observed,0);
+ assert.equal(h.c.S.lastPx.get('600000').p,11);
+ assert.equal(h.c.S.lastPx.get('000001').priceConflict,true);
+ await h.run();
+ assert.deepEqual(h.ingested[1],[]);
+});
+
+test('MD07/12 a disputed endpoint fences cold and older caches across supplier retry until source time advances',async()=>{
+ const code='000001',quoteAt=now-1000;
+ for(const previous of [null,quoteAt-1000,quoteAt,quoteAt+500]){
+  let round=0;
+  const h=monitor(0,(_,options)=>{
+   if(++round===1){
+    options.conflictTicks.push({code,quoteAt,quoteSource:'eastmoney'});
+    return [];
+   }
+   return [{code,quoteAt:round===2?quoteAt:now,receivedAt:now,price:10,quoteSource:'tencent',canTrade:true}];
+  });
+  const cache=h.c.S.lastPx=new Map();
+  if(previous)cache.set(code,{quoteAt:previous,p:10,quoteSource:'tencent'});
+  await h.run();
+  if(previous>quoteAt)assert.equal(cache.get(code).p,10);
+  else assert.equal(cache.get(code)?.priceConflict,true);
+  await h.run();
+  assert.deepEqual(h.ingested.at(-1),[]);
+  await h.run();
+  assert.deepEqual(h.ingested.at(-1),[code]);
+ }
+});
+
+test('MD12 only fresh valid conflict clocks can create a new block, late evidence can retract the identical endpoint',()=>{
+ const {guardFocus}=require('../src/core/quote-publication-order');
+ const cache=new Map(),code='600519',quoteSource='eastmoney';
+ const guard=quoteAt=>guardFocus(cache,[],now,new Map(),[{code,quoteSource,quoteAt}]);
+ for(const at of [null,NaN,now+1,now-15001])guard(at);
+ assert.equal(cache.size,0);
+ cache.set(code,{quoteSource:'tencent',quoteAt:now-15001,p:10});
+ guard(now-15001);
+ assert.deepEqual(cache.get(code).sources,['tencent','eastmoney']);
+ guard(now-15000);
+ assert.equal(cache.get(code).quoteAt,now-15000);
+ assert.deepEqual(cache.get(code).sources,['eastmoney']);
 });

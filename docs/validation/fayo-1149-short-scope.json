@@ -1,0 +1,48 @@
+{
+  "scope": "temporary native shortline review, annotations only, no trading or notices",
+  "day": "2026-12-18",
+  "shClose": 3619.74,
+  "digest": "e22a7a2d276b3400515d0260717ef60ef5dce6d713a3d8f69f9c41a52e37b59c",
+  "rejected": [
+    400,
+    400,
+    400,
+    400,
+    422,
+    409
+  ],
+  "deniedUnchanged": true,
+  "excludedReadsAndWrites": 4,
+  "widths": {
+    "1440": {
+      "start": 14,
+      "end": 16,
+      "annotationsAdded": 2,
+      "automaticBriefsAdded": 2,
+      "mutationCalls": [
+        "review:note",
+        "GET",
+        "review:note"
+      ],
+      "modalBlocked": true,
+      "reloaded": true,
+      "marketUnchanged": true,
+      "pushCalls": 0
+    },
+    "390": {
+      "start": 16,
+      "end": 18,
+      "annotationsAdded": 2,
+      "automaticBriefsAdded": 2,
+      "mutationCalls": [
+        "review:note",
+        "GET",
+        "review:note"
+      ],
+      "modalBlocked": true,
+      "reloaded": true,
+      "marketUnchanged": true,
+      "pushCalls": 0
+    }
+  }
+}

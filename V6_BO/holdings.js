@@ -169,11 +169,19 @@ module.exports = function createHoldings(dep) {
   //      面板「持仓 → 变更记录」可一键还原，不用再去翻 git。
   const HOLD_BAK_DIR = path.join(dir, '.holdings_bak');
   const OPS_FILE = path.join(dir, '.holdings_ops.json');
-  const readOps = () => { try { const a = JSON.parse(fs.readFileSync(OPS_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; } };
+  function readOps() {
+    try {
+      const list = JSON.parse(fs.readFileSync(OPS_FILE, 'utf8'));
+      if (!Array.isArray(list)) throw Error();
+      return list;
+    } catch (err) {
+      if (err.code === 'ENOENT') return [];
+      throw Error('持仓历史读取失败，原记录保留');
+    }
+  }
   function writeOps(list) {
-    const tmp = OPS_FILE + '.tmp';   // 原子写：审计流水是"持仓没了"之后唯一的还原凭据，不能写坏
-    try { fs.writeFileSync(tmp, JSON.stringify(list.slice(-500))); fs.renameSync(tmp, OPS_FILE); }
-    catch (e) { try { fs.unlinkSync(tmp); } catch {} }
+    require('./src/server/settings-paths').writePrivateSettings(OPS_FILE, JSON.stringify(list.slice(-500)),
+      {io:fs, temporary:OPS_FILE + '.tmp'});
   }
   const _brief = items => (items || []).map(x => `${(x && x.code) || ''}${(x && x.name) ? '·' + x.name : ''}`).slice(0, 80);
   // ⛔⛔ 2026-10-06 修（本轮角度：错误分支里的资源与状态回滚 —— 而这里坏的是**回滚凭据本身**）：
@@ -186,35 +194,55 @@ module.exports = function createHoldings(dep) {
   //    而且比没有快照更糟：它会让人以为"存过档了"，从而不再去找别的补救办法。
   //    现在显式传入要保存的那一份（调用方一律传 before）：快照必须是**操作之前**的持仓。
   function snapshot(reason, items) {
+    if (!fs.existsSync(HOLD_BAK_DIR)) fs.mkdirSync(HOLD_BAK_DIR,{mode:0o700});
+    if (!fs.lstatSync(HOLD_BAK_DIR).isDirectory()) throw Error('快照目录异常');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const file = 'holdings_' + stamp + '_' + reason + '_' + require('node:crypto').randomUUID() + '.json';
+    const snap = {...HOLD, items};
+    require('./src/server/settings-paths').writePrivateSettings(path.join(HOLD_BAK_DIR,file), JSON.stringify(snap), {io:fs});
+    return file;
+  }
+  function pruneSnapshots(keep) {
     try {
-      if (!fs.existsSync(HOLD_BAK_DIR)) fs.mkdirSync(HOLD_BAK_DIR);
-      const fn = path.join(HOLD_BAK_DIR, 'holdings_' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '_' + (reason || 'bak') + '.json');
-      const snap = Object.assign({}, HOLD, { items: Array.isArray(items) ? items : HOLD.items });
-      fs.writeFileSync(fn, JSON.stringify(snap));
-      try {
-        const files = fs.readdirSync(HOLD_BAK_DIR).filter(f => /^holdings_.*\.json$/.test(f)).sort();
-        while (files.length > 12) { const old = files.shift(); try { fs.unlinkSync(path.join(HOLD_BAK_DIR, old)); } catch {} }
-      } catch {}
-      return fn;
-    } catch { return null; }
+      const files = fs.readdirSync(HOLD_BAK_DIR).filter(f => f !== keep && /^holdings_.*\.json$/.test(f)).sort();
+      for (const old of files.slice(0,-11)) fs.unlinkSync(path.join(HOLD_BAK_DIR,old));
+    } catch { /* Never undo a successful primary write due to retention cleanup. */ }
   }
   // act / before / after / extra {removedCodes, addedCodes}
   function commit(act, before, after, extra) {
     before = before || []; after = after || [];
     // Preserve the pre-change backup, then record the operation only after the
     // main file commits. A failed save must not publish a removal to replicas.
-    const backup = after.length < before.length ? snapshot(act, before) : null;
-    saveHold();
+    const original = committedHold;
+    let backup, list;
+    try {
+      list = readOps();
+      if (after.length < before.length) backup = snapshot(act, before);
+      saveHold();
+    } catch (error) {
+      Object.assign(HOLD, JSON.parse(committedHold));
+      bust();
+      if (backup) try { fs.unlinkSync(path.join(HOLD_BAK_DIR,backup)); } catch {}
+      throw error;
+    }
     bust();
     try {
-      const list = readOps();
       const rec = { t: Date.now(), act, beforeCount: before.length, afterCount: after.length,
         added: (extra && extra.addedCodes) || [], removed: (extra && extra.removedCodes) || [],
         beforeBrief: _brief(before), afterBrief: _brief(after) };
       // ⛔ 传 before：快照要留的是"动手之前"那份，传 HOLD.items 就等于留了个已经删完的
+      if (extra?.code) rec.code = extra.code;
       if (after.length < before.length) rec.snapshot = backup || '';
       list.push(rec); writeOps(list);
-    } catch {}
+    } catch (error) {
+      // No acknowledgement or replica publication before both durable writes.
+      Object.assign(HOLD, JSON.parse(original));
+      try { saveHold(); }
+      catch { throw Error('变更记录保存失败且持仓回滚失败，请重新读取资产簿，勿重复提交'); }
+      if (backup) try { fs.unlinkSync(path.join(HOLD_BAK_DIR,backup)); } catch {}
+      throw new Error('变更记录保存失败，持仓已回滚', {cause:error});
+    }
+    if (backup) pruneSnapshots(backup);
   }
   // 面板/接口用：谁删的、删了啥、能不能救回来
   function ops(n) { const l = readOps(); return l.slice(-Math.max(1, Math.min(500, n || 30))); }
@@ -227,12 +255,12 @@ module.exports = function createHoldings(dep) {
   // ⛔ 只清流水与快照，**绝不动 items**（清持仓另有 clear/remove，语义不能混）。
   function purgeOps() {
     const n = readOps().length;
+    writeOps([]);
     let snaps = 0;
     try {
       const files = fs.readdirSync(HOLD_BAK_DIR).filter(f => /^holdings_.*\.json$/.test(f));
       for (const f of files) { try { fs.unlinkSync(path.join(HOLD_BAK_DIR, f)); snaps++; } catch {} }
     } catch {}
-    try { writeOps([]); } catch {}
     bust();
     return { ok: true, cleared: n, snapshots: snaps, msg: `已清空 ${n} 条变更记录与 ${snaps} 份快照（持仓本身未动）` };
   }
@@ -242,15 +270,21 @@ module.exports = function createHoldings(dep) {
       return files.slice(-12).map(f => {
         let it = [];
         try { it = (JSON.parse(fs.readFileSync(path.join(HOLD_BAK_DIR, f), 'utf8')).items) || []; } catch {}
-        return { file: f, count: it.length, brief: _brief(it).slice(0, 12) };
+        return { file: f, at: fs.statSync(path.join(HOLD_BAK_DIR,f)).mtimeMs, count: it.length, brief: _brief(it).slice(0, 12) };
       }).reverse();
     } catch { return []; }
   }
   function restore(file) {
-    const fp = path.join(HOLD_BAK_DIR, String(file || '').replace(/[\\/]/g, ''));
+    if (typeof file !== 'string' || !/^holdings_[A-Za-z0-9_-]+\.json$/.test(file))
+      return {ok:false,error:'快照编号无效'};
+    const fp = path.join(HOLD_BAK_DIR,file);
     try {
+      if (!fs.lstatSync(HOLD_BAK_DIR).isDirectory() || !fs.lstatSync(fp).isFile()) throw Error('快照不可用');
       const h = JSON.parse(fs.readFileSync(fp, 'utf8'));
-      if (!h || !Array.isArray(h.items)) return { ok: false, error: '备份内容不是有效持仓' };
+      if (!Array.isArray(h?.items) || !h.items.every(x=>typeof x?.code==='string' && /^\d{6}$/.test(x.code) &&
+          Number.isFinite(x.cost) && x.cost>0 && Number.isFinite(x.shares) && x.shares>=0) ||
+          new Set(h.items.map(x=>x.code)).size!==h.items.length)
+        return { ok: false, error: '备份内容不是有效持仓' };
       const before = HOLD.items.slice();
       HOLD.items = h.items;
       commit('restore', before, HOLD.items, {});
@@ -273,13 +307,17 @@ module.exports = function createHoldings(dep) {
     }
     return out;
   }
+  function declarationNumber(value) {
+    const n = typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : value;
+    return Number.isFinite(n) ? n : NaN;
+  }
   function addItem(o) {
     const _beforeAdd = HOLD.items.slice();
     const code = String(o.code || '').trim();
     if (!/^\d{6}$/.test(code)) return { ok: false, error: '股票代码须为6位数字' };
-    const cost = num(o.cost), shares = num(o.shares);
-    if (cost <= 0) return { ok: false, error: '成本价须大于0' };
-    if (shares <= 0) return { ok: false, error: '持仓股数须大于0' };
+    const cost = declarationNumber(o.cost), shares = declarationNumber(o.shares);
+    if (!(Number(cost.toFixed(4)) > 0) || !Number.isFinite(cost*shares)) return { ok: false, error: '成本价须大于0' };
+    if (!Number.isSafeInteger(shares) || shares <= 0) return { ok: false, error: '持仓股数须大于0' };
     const name = String(o.name || '').trim() || (S.stocks.find(s => s.code === code) || {}).name || code;
     const tags = normTags(o.tags);
     const locked = !!o.locked;
@@ -287,6 +325,8 @@ module.exports = function createHoldings(dep) {
     const hit = HOLD.items.find(x => x.code === code);
     if (hit) { // 已存在按加仓处理：加权平均成本
       const oldCost = num(hit.cost) * num(hit.shares);
+      if (!Number.isSafeInteger(num(hit.shares)+shares) || !Number.isFinite(oldCost+cost*shares))
+        return {ok:false,error:'加仓合计超出有效范围'};
       hit.shares = num(hit.shares) + shares;
       delete hit.costObservation;
       hit.cost = +((oldCost + cost * shares) / hit.shares).toFixed(4);
@@ -317,11 +357,11 @@ module.exports = function createHoldings(dep) {
   //    后果：面板「持仓 → 变更记录」里凭空冒出一只票（线上实测 300750 反复出现），
   //    既查不到是谁加的、也查不到什么时候加的，用户删除它时流水只有 remove 没有 add，
   //    看起来就像「删不干净 / 不知道哪来的」。现在两条分支统一走 commit()。
-  async function lockItem(o) {
+  async function lockItem(o,expectedDeclaration) {
     const code = String(o.code || '').trim();
     if (!/^\d{6}$/.test(code)) return { ok: false, error: '股票代码须为6位数字' };
-    const shares = num(o.shares);
-    if (shares <= 0) return { ok: false, error: '仓位（股数）须大于0' };
+    const shares = declarationNumber(o.shares);
+    if (!Number.isSafeInteger(shares) || shares <= 0) return { ok: false, error: '仓位（股数）须大于0' };
     const tags = normTags(o.tags);
     // Only a new declaration needs a quote. Re-read after I/O so a concurrent
     // addition retains its own cost and the operation history has the right scope.
@@ -333,6 +373,8 @@ module.exports = function createHoldings(dep) {
       const matching = Array.isArray(rows) ? rows.filter(x => x?.code === code) : [];
       if (matching.length === 1) snap = matching[0];
     }
+    if(expectedDeclaration!==undefined&&expectedDeclaration!==declarationRevision())
+      return {ok:false,code:'DECLARATION_CHANGED',error:'申报资产簿已变化，请重新读取后再操作'};
     const before = HOLD.items.slice();
     const hit = HOLD.items.find(x => x.code === code);
     if (hit) {
@@ -342,7 +384,7 @@ module.exports = function createHoldings(dep) {
       if (tags.length) hit.tags = normTags([...(hit.tags || []), ...tags]);
       if (o.note) hit.note = String(o.note).slice(0, 60);
       hit.updatedAt = Date.now();
-      commit('lock', before, HOLD.items, { addedCodes: [] });
+      commit('lock', before, HOLD.items, { code, addedCodes: [] });
       return { ok: true, msg: `🔒 ${hit.name}(${code}) 已锁仓 · ${shares} 股，期间不再自动给卖出建议` };
     }
     const observedAt = _nowDate().getTime();
@@ -425,7 +467,7 @@ module.exports = function createHoldings(dep) {
     const it = HOLD.items.find(x => x.code === code);
     if (!it) return { ok: false, error: '未找到该持仓' };
     it.locked = !!on; it.updatedAt = Date.now();
-    saveHold(); bust();
+    commit('setlocked', JSON.parse(committedHold).items, HOLD.items, {code});
     return { ok: true, msg: `${it.name} ${it.locked ? '🔒 已锁仓（不再自动建议卖出）' : '🔓 已解锁（恢复自动盯盘建议）'}` };
   }
   // 暂停推送（静音）：面板照样显示估值与建议，但不再往手机推任何提醒。
@@ -434,7 +476,7 @@ module.exports = function createHoldings(dep) {
     const it = HOLD.items.find(x => x.code === code);
     if (!it) return { ok: false, error: '未找到该持仓' };
     it.mute = !!on; it.updatedAt = Date.now();
-    saveHold(); bust();
+    commit('mute', JSON.parse(committedHold).items, HOLD.items, {code});
     // 静音期间清掉去重标记：解除后能重新提醒，不会"一直没动静"
     return { ok: true, muted: it.mute, msg: `${it.name} ${it.mute ? '🔇 已暂停推送（面板仍可查看，手机不再提醒）' : '🔔 已恢复推送'}` };
   }
@@ -442,15 +484,17 @@ module.exports = function createHoldings(dep) {
     const it = HOLD.items.find(x => x.code === code);
     if (!it) return { ok: false, error: '未找到该持仓' };
     it.tags = normTags(tags); it.updatedAt = Date.now();
-    saveHold(); bust();
+    commit('tags', JSON.parse(committedHold).items, HOLD.items, {code});
     return { ok: true, msg: `${it.name} 标签已设为 ${it.tags.length ? it.tags.join('/') : '（无）'}` };
   }
   function updateItem(code, patch) {
     const it = HOLD.items.find(x => x.code === code);
     if (!it) return { ok: false, error: '未找到该持仓' };
-    const cost = num(patch.cost), shares = num(patch.shares);
-    if (patch.cost != null && cost <= 0) return { ok: false, error: '成本价须大于0' };
-    if (patch.shares != null && shares < 0) return { ok: false, error: '股数不能为负' };
+    const cost = declarationNumber(patch.cost), shares = declarationNumber(patch.shares);
+    if (patch.cost != null && !(Number(cost.toFixed(4)) > 0)) return { ok: false, error: '成本价须大于0' };
+    if (patch.shares != null && (!Number.isSafeInteger(shares) || shares < 0)) return { ok: false, error: '股数须为非负整数' };
+    if (!Number.isFinite((patch.cost==null ? it.cost : cost)*(patch.shares==null ? it.shares : shares)))
+      return {ok:false,error:'持仓金额超出有效范围'};
     if (patch.name != null) it.name = String(patch.name).slice(0, 20);
     if (patch.cost != null && +cost.toFixed(4) !== it.cost) delete it.costObservation;
     if (patch.cost != null) it.cost = +cost.toFixed(4);
@@ -460,7 +504,7 @@ module.exports = function createHoldings(dep) {
     if (patch.locked != null) it.locked = !!patch.locked;
     if (patch.mute != null) it.mute = !!patch.mute;
     it.updatedAt = Date.now();
-    saveHold(); bust();
+    commit('update', JSON.parse(committedHold).items, HOLD.items, {code});
     return { ok: true, msg: `${it.name} 已更新` };
   }
   function removeItem(code) {
@@ -531,7 +575,7 @@ module.exports = function createHoldings(dep) {
   }
   function setCapital(v) {
     if (!Number.isFinite(v) || v < 0) return {ok:false,error:'请输入有效的非负总资金'};
-    HOLD.capital = v; saveHold(); bust(); return { ok: true, msg: `总资金已设为 ${HOLD.capital}` }; }
+    HOLD.capital = v; commit('capital', JSON.parse(committedHold).items, HOLD.items, {}); return { ok: true, msg: `总资金已设为 ${HOLD.capital}` }; }
   function setThresholds(o) {
     const fields=['capital','stopPct','reducePct','takePct','maxPosPct'];
     if (!o || typeof o !== 'object' || Array.isArray(o) || !fields.some(k=>Object.hasOwn(o,k)) ||
@@ -542,29 +586,19 @@ module.exports = function createHoldings(dep) {
     if (o.reducePct != null) HOLD.reducePct = -Math.abs(num(o.reducePct)); // 减仓预警线存负数
     if (o.takePct != null) HOLD.takePct = Math.abs(num(o.takePct));
     if (o.maxPosPct != null) HOLD.maxPosPct = Math.min(100, Math.abs(num(o.maxPosPct)));
-    saveHold(); bust();
+    commit('cfg', JSON.parse(committedHold).items, HOLD.items, {});
     return { ok: true, msg: '风控参数已更新' };
   }
 
   // ---------- 行情快照：东财优先，缺资金字段时用同花顺外盘/内盘兜底 ----------
-  // K线：优先用服务端内存/磁盘缓存，没有才现拉一次（30天足够算5日线），拿回来后回填缓存
+  // The host owns persistence. Standalone adapters may only fill memory.
   async function klineOf(code) {
-    const cur = S.klines.get(code);
-    if (cur && cur.rows && cur.rows.length) return cur.rows;
-    const cf = path.join(dir, '.kline_cache', code + '.json');
     try {
-      const k = JSON.parse(fs.readFileSync(cf, 'utf8'));
-      if (k && k.rows && k.rows.length && Date.now() - fs.statSync(cf).mtimeMs < 30 * 60 * 1000) {
-        S.klines.set(code, k); return k.rows;
-      }
-    } catch {}
-    try {
+      if (dep.sharedDailyRows) return await dep.sharedDailyRows(code);
+      const cur = S.klines.get(code);
+      if (cur?.rows?.length) return cur.rows;
       const k = await em.fetchKline(code, 30);
-      if (k && k.rows && k.rows.length) {
-        S.klines.set(code, k);
-        try { fs.writeFileSync(cf, JSON.stringify(k)); } catch {}
-        return k.rows;
-      }
+      if (k?.rows?.length) { S.klines.set(code, k); return k.rows; }
     } catch {}
     return [];
   }
@@ -1001,23 +1035,56 @@ module.exports = function createHoldings(dep) {
     };
   }
 
-  async function readForDisplay() {
+  // Compare the editable declaration only. Repricing and notice clocks must
+  // never invalidate an unrelated draft. Use stable ordering across replicas.
+  function declarationRevision(){
+    const {capital,stopPct,reducePct,takePct,maxPosPct,items}=JSON.parse(committedHold);
+    const positions=items.map(r=>[r.code,r.name,r.cost,r.shares,r.note||'',r.tags||[],!!r.locked,!!r.mute])
+      .sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    return require('node:crypto').createHash('sha256')
+      .update(JSON.stringify([capital,stopPct,reducePct,takePct,maxPosPct,positions])).digest('hex');
+  }
+  async function readForDisplay({waitForValuation=false}={}) {
     const generation = _gen;
     let timer;
     try {
-      const result = await Promise.race([
+      let result = waitForValuation ? await compute() : await Promise.race([
         compute(),
         new Promise(resolve => { timer = setTimeout(resolve, 750); })
       ]);
       if (!result || generation !== _gen) return pendingDeclaration();
       // The legacy calculation uses zero as a numeric accumulator. A missing
       // mark cannot value a private row or establish the portfolio denominator.
-      const priced = row => Number.isFinite(row.price) && row.price > 0;
-      if (result.items.every(priced)) return result;
+      if (!result.items.length) return result;
+      // A calculation can be cached longer than its live quote. Recheck the
+      // original observations without mutating the calculation or fetching again.
+      const basis=noticeBasis.get(result),at=_nowDate().getTime();
+      if(!basis||basis.gen!==generation)return pendingDeclaration();
+      const items=result.items.map(row=>{
+        const snap=basis.quotes.get(row.code);
+        const quality=quoteUseEligibility(snap,at);
+        if(!row.quoteQuality.canNotify||quality.canNotify)return {...row,quoteQuality:{...row.quoteQuality,quoteAgeMs:quality.quoteAgeMs}};
+        return {...row,quoteQuality:quality,valuationOnly:true,level:'info',acts:[]};
+      });
+      const expired=items.some((row,i)=>row.valuationOnly&&!result.items[i].valuationOnly);
+      // Headroom depends on the entire book, including other securities.
+      if(expired)for(const item of items)item.acts=item.acts.filter(a=>a.type!=='加仓');
+      result={...result,items,...(expired?{level:'unknown',summary:{...result.summary,positionPct:null}}:{})};
+      const priced=row=>{
+        const snap=basis.quotes.get(row.code);
+        if(!Number.isFinite(snap?.price)||snap.price<=0||snap.price!==row.price)return false;
+        if(['withdrawn','revoked','retracted','superseded','invalidated'].some(k=>snap[k]===true))return false;
+        if(snap.quoteAt!=null&&(!Number.isSafeInteger(snap.quoteAt)||snap.quoteAt<=0||snap.quoteAt>at))return false;
+        if(snap.receivedAt!=null&&(!Number.isSafeInteger(snap.receivedAt)||snap.receivedAt<=0||snap.receivedAt>at||snap.receivedAt<snap.quoteAt))return false;
+        return !['conflicting-quote-evidence','future-original-time','invalid-reception-time'].includes(row.quoteQuality.missingReason);
+      };
+      // Valued describes the declared book only. It cannot upgrade quote
+      // eligibility, broker verification or the authority to trade.
+      if (result.items.every(priced)) return {...result,valuationStatus:'valued'};
       return {
-        ...result, valuationStatus:'incomplete',
+        ...result, valuationStatus:'incomplete',level:'unknown',
         items:result.items.map(row => priced(row) ? {...row,weight:null} : {
-          ...row, price:null, pct:null, market:null, weight:null, floatPct:null,
+          ...row, price:null, pct:null, market:null, weight:null, floatPct:null,observedActs:[],
           profitAmt:null, dayPnl:null
         }),
         summary:{...result.summary,market:null,profit:null,floatPct:null,positionPct:null,dayPnl:null}
@@ -1085,7 +1152,7 @@ module.exports = function createHoldings(dep) {
     if (!items.length) {
       const empty = {
         ...DECLARED_RECORD,
-        items: [], level: 'empty', time: new Date().toLocaleTimeString('zh-CN'), allTags: [],
+        items: [], level: 'empty', valuationStatus:'empty', time: new Date().toLocaleTimeString('zh-CN'), allTags: [],
         summary: { ...DECLARED_RECORD, market: 0, cost: 0, profit: 0, floatPct: 0, dayPnl: 0, capital: HOLD.capital || 0, positionPct: 0, count: 0 },
         cfg: { stopPct: HOLD.stopPct, reducePct: HOLD.reducePct, takePct: HOLD.takePct, maxPosPct: HOLD.maxPosPct }
       };
@@ -1342,7 +1409,11 @@ module.exports = function createHoldings(dep) {
       });
       if(!dispatch.fired)return dispatch;
       pushAll(dispatch.message, false, { private: true });
-    } catch (e) { console.error('[holdings]', e && e.message); }
+    } catch {
+      // Delivery may already have started. Never claim zero sends or retry here.
+      console.error('[holdings] 持仓巡检异常，本轮结果未核实');
+      return {ok:false,reason:'holding-watch-failed'};
+    }
     finally { busy = false; }
   }
 
@@ -1366,7 +1437,7 @@ module.exports = function createHoldings(dep) {
     applyRemoteRemoval, addRemoteItem, lastAddAt, lastRemoveAt,   // 线上→本地对账（治「删不干净」）
     add: addItem, update: updateItem, remove: removeItem, removeMany, clearAll,
     lock: lockItem, setLocked, setMute, setTags, PRESET_TAGS, normTags,
-    setCapital, setThresholds, compute, readForDisplay, watch, checkNow, verdict,
+    setCapital, setThresholds, compute, readForDisplay, pendingDeclaration, declarationRevision, watch, checkNow, verdict,
     reserveFocus, collectFocus,
     get raw() { return HOLD; }
   };

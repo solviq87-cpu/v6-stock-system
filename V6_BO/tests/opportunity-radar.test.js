@@ -442,3 +442,226 @@ test('an archived SSE quote cannot cross lunch, an auction boundary or the close
   assert.equal(signalStreamPayload([row],'public',now).items.length,0);
  }
 });
+
+test('receiver readback validates the dated archive, nonempty and unknown rows and the complete preference contract',async t=>{
+ const {checkedRadarResult,validReceiver,receiverAuditReceipt}=await import('../public/nova/radar-card-check.mjs');
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const read=()=>r.view({day,actor:'edit',quotes:[quote(base)]});
+ const check=(result,extra={})=>checkedRadarResult({ok:true,result,...extra},day);
+ const empty=read();
+ assert.ok(check(empty));
+ r.observe({signals:[signal(base)],quotes:[quote(base)]});
+ const result=read();
+ assert.equal(result.total,1);
+ assert.equal(check(result),result);
+ for(const field of ['observedAt','firstQuoteAt','firstDiscoveredAt','currentQuoteAt','lastConfirmedAt'])
+  assert.equal(check({...result,items:[{...result.items[0],[field]:base-86400000}]}),null);
+ assert.ok(check({...empty,revision:'0|'}));
+ const frame=base+'|'+result.items.map(x=>x.rootSignalId+'/'+x.revision).join(',');
+ assert.ok(check({...result,revision:frame}));
+ const input={ok:true,result:{...result,revision:frame}};
+ const projected=receiverAuditReceipt(input,day);
+ assert.equal(projected.result.marketFrameKey,frame);
+ assert.equal(projected.result.receiver,result.receiver);
+ assert.ok(!Object.hasOwn(projected.result.items[0],'sourceConclusions'));
+ for(const invalid of [{denied:true},{simulated:true},{observedAt:base-86400000}]){
+  const bad={...result.items[0],sourceConclusions:[invalid]};
+  assert.throws(()=>receiverAuditReceipt({ok:true,result:{...result,items:[bad]}},day));
+ }
+ assert.equal(input.result.revision,frame);
+ assert.ok(!Object.hasOwn(projected.result,'revision'));
+ assert.equal(receiverAuditReceipt({ok:true,result:empty},day).result,empty);
+ for(const patch of [{revision:'0|'},{marketFrameKey:'other'},{error:'bad'},{receiver:{...result.receiver,revision:'0|'}}])
+  assert.throws(()=>receiverAuditReceipt({ok:true,result:{...input.result,...patch}},day));
+ assert.throws(()=>receiverAuditReceipt({...input,locked:true},day));
+ for(const revision of [base,'0|',frame+'0',frame+'|','0'+frame,frame.replace(String(base),String(base+1))])
+   assert.equal(check({...result,revision}),null);
+ for(const change of [{day:'2026-12-01'},{asOf:0},{total:2},{canTrade:true},{items:[]},{scope:'other'},
+    {items:[{...result.items[0],focused:true}]},{system:{unreadCount:7}}])
+   assert.equal(check({...result,...change}),null);
+ for(const patch of [{ok:'true'},{locked:true},{simulated:true}])assert.equal(check(result,patch),null);
+ for(const change of [{focus:['600001','600001']},{revision:-1},{preferences:{...result.receiver.preferences,popup:1}},
+   {preferences:{...result.receiver.preferences,minimumPriority:0}}]){
+   const receiver={...result.receiver,...change};
+   assert.equal(validReceiver(receiver),false);
+   assert.equal(check({...result,receiver}),null);
+ }
+});
+
+test('duplicate quotes quarantine the newest timestamp across reads and restart until a later unique observation',t=>{
+ const f=fixture(t),options={...f,canWrite:()=>true};
+ let radar=createOpportunityRadar(options);
+ const first=quote(base),second={...quote(base+100),price:11};
+ f.advance(100);
+ radar.observe({publicOnly:true,signals:[signal(base)],quotes:[first,second]});
+ function check(){
+   const row=radar.view({day,quotes:[second]}).items[0];
+   assert.equal(row.kind,'conflict');
+   assert.equal(row.currentValid,false);
+   assert.equal(row.currentPrice,null);
+   assert.equal(row.history.at(-1).quoteAt,second.quoteAt);
+   assert.equal(row.history.at(-1).price,null);
+ }
+ check();
+ radar=createOpportunityRadar(options);
+ check();
+ radar.observe({publicOnly:true,signals:[signal(base)],quotes:[second]});
+ check();
+ f.advance(1000);
+ const fresh=quote(f.clock());
+ radar.observe({publicOnly:true,signals:[signal(f.clock())],quotes:[fresh]});
+ assert.equal(radar.view({day}).items[0].currentValid,true);
+ radar.observe({publicOnly:true,quotes:[second,first]});
+ assert.equal(radar.view({day}).items[0].currentPrice,fresh.price);
+ f.advance(15001);
+ assert.equal(radar.view({day}).items[0].currentPrice,null);
+});
+
+test('public ingestion ignores private signals and a viewing role cannot request private projection or queue',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const watch={key:'private-request',state:'confirmed',direction:'above',price:9,expiresAt:base+60000};
+ const s={...signal(base),watchCondition:watch,publicMarketDiscovery:false};
+ const batch={signals:[s],quotes:[quote(base)]};
+ r.observe({...batch,publicOnly:true});
+ assert.equal(r.view({day,publicOnly:false}).items.length,0);
+ r.observe(batch);
+ assert.equal(r.view({day,publicOnly:false}).items.length,1);
+ const viewer=r.view({day,publicOnly:false,actor:'view',queue:{pendingSignals:1}});
+ assert.equal(viewer.items.length,0);
+ assert.equal(viewer.system.queue,null);
+});
+
+test('a blocked original strategy review does not reject the archive or allow a failed envelope',async t=>{
+ const {checkedRadarResult}=await import('../public/nova/radar-card-check.mjs');
+ const r=createOpportunityRadar({...fixture(t),canWrite:()=>true});
+ r.observe({signals:[signal(base)],quotes:[quote(base),quote(base)]});
+ const result=r.view({day});
+ const check=()=>checkedRadarResult({ok:true,result},day);
+ assert.equal(result.items[0].publicStrategyReview.confluence.status,'blocked');
+ assert.equal(check(),result);
+ const c=result.items[0].publicStrategyReview.confluence;
+ for(const key of ['simulated','canTrade','failed']){
+   c[key]=true;
+   assert.equal(check(),null);
+   if(key==='canTrade')c[key]=false;else delete c[key];
+ }
+ result.items[0].status='blocked';
+ assert.equal(check(),null);
+});
+
+test('R06 previous close on the dashboard never evicts an active confirmation or borrows current work',t=>{
+ const f=fixture(t);
+ const source=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const functions=source.slice(source.indexOf('let _opportunityRadar ='),source.indexOf('let _opportunityStudy,'));
+ const context={require:require('node:module').createRequire(require.resolve('../server.js')),process:{env:{V6_SIGNAL_EVIDENCE_DIR:f.root}},
+  productionSignalVersion:()=>'live-signal-v3:complete:'+'b'.repeat(64),isReplica:()=>false,PUSH_LOG:[],S:{loop:{monitor:{checkedAt:base}}},INTRADAY:{buf:new Map(),parts:[]},
+  participationQuotes:()=>({stock:quote(base)})};
+ require('node:vm').runInNewContext(functions,context);
+ const writer=createOpportunityRadar({...f,canWrite:()=>true});
+ writer.observe({signals:[signal(base)],quotes:[quote(base)]});
+ writer.setWork({pending:3,scope:'coalesced-original-public-input'});
+ require('node:vm').runInNewContext('_opportunityRadar=writer',Object.assign(context,{writer}));
+ const live=()=>context.dashboardRadar(day,day,true,{day});
+ assert.equal(live().items[0].currentValid,true);
+ for(const edit of [true,false]){
+  const closed=context.dashboardRadar('2026-12-01',day,edit,{day});
+  for(const k of ['queue','monitor','publicWork','lastSuccessfulScanAt','listing'])assert.equal(closed.system[k],null,k);
+  assert.equal(closed.scanReceipt,null);
+ }
+ const active=live();
+ assert.equal(active.items[0].currentValid,true);
+ assert.equal(active.system.publicWork.pending,3);
+ assert.equal(active.system.lastSuccessfulScanAt,base);
+});
+test('version-only change starts its own first-seen time without creating another root',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ const feed=version=>{
+  const q=quote(f.clock());
+  return r.observe({observations:[{...q,ts:f.clock(),type:'市场观察',observationSignature:'stable',
+   publicMarketDiscovery:true,strategyVersion:version,matchedStrategies:[{id:'market',label:'市场观察'}],
+   ...(version==='v1'?{invalidWhen:'old threshold',conditionEvidence:[{id:'one',value:2,threshold:1,operator:'>',updatedAt:base,source:'tencent'}]}:{})}],quotes:[q]});
+ };
+ feed('v1');
+ const first=r.view({day}).items[0];
+ f.advance(2000);
+ assert.equal(feed('v2'),true);
+ const row=r.view({day}).items[0];
+ assert.equal(row.rootSignalId,first.rootSignalId);
+ assert.equal(row.strategyEvidence[0].firstSeenAt,f.clock());
+ assert.equal(row.strategyEvidence[0].version,'v2');
+ assert.equal(row.invalidWhen,null);
+ assert.deepEqual(row.conditions,[]);
+ assert.equal(feed('v2'),false);
+});
+test('read acknowledgement binds every requested signal version independently of receiver revision',async()=>{
+ const {confirmsRadarRead}=await import('../public/nova/radar-card-check.mjs');
+ const id='a'.repeat(64),version=id+':3',mark={id,version};
+ const row={rootSignalId:id,readVersion:version,unread:false};
+ const check=(items,marks=[mark])=>confirmsRadarRead({items,receiver:{revision:1}},marks);
+ assert.ok(check([row]));
+ for(const items of [[],[row,row],[{...row,unread:true}],[{...row,unread:null}],
+  [{...row,readVersion:id+':4'}],[{...row,rootSignalId:'b'.repeat(64)}]])assert.equal(check(items),false);
+ assert.equal(check([row],[]),false);
+ assert.equal(check([row],[mark,{...mark,id:'b'.repeat(64)}]),false);
+});
+test('R09 only the loaded complete strategy version can confirm a public rule',t=>{
+ const active='live-signal-v3:complete:'+'a'.repeat(64);
+ for(const version of [active,active.replace(/a+$/,'b'.repeat(64)),active.replace('complete','partial')]){
+  const f=fixture(t),radar=createOpportunityRadar({...f,canWrite:()=>true,activeVersion:active});
+  const q=quote(base);
+  radar.observe({observations:[{...q,ts:base,type:'市场观察',publicMarketDiscovery:true,
+   strategyVersion:version,matchedStrategies:[{id:'radar/market-discovery',label:'市场观察'}]}],quotes:[q]});
+  const row=radar.view({day,quotes:[q]}).items[0];
+  assert.equal(row.currentValid,version===active);
+  assert.equal(row.publicStrategyReview.currentAlignedRuleCount,Number(version===active));
+  assert.equal(row.strategyVersion,version);
+  assert.equal(row.publicStrategyReview.activeVersion,active);
+ }
+});
+
+test('R10 user price conditions override an inconsistent public flag in streams, radar and recovery',t=>{
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true}),q=quote(base);
+ const c={direction:'above',price:10.1,approachDistance:.2,expiresAt:base+60000};
+ const event=watchConditionAlert({code:q.code,condition:c},q,{now:base});
+ const s={...signal(base),...event,publicMarketDiscovery:true,signalId:'b'.repeat(64)};
+ const {publicSignals,signalStreamPayload,intradayDiscoveries}=require('../src/core/intraday-discoveries');
+ assert.equal(publicSignals([s]).length,0);
+ assert.equal(publicSignals([{...s,watchCondition:null,type:'趋势票'}]).length,0);
+ assert.equal(signalStreamPayload([s],'public',base)?.items?.length||0,0);
+ assert.equal(intradayDiscoveries([{...s,type:'趋势票'}],day,base).items.length,0);
+ r.observe({signals:[s],observations:[s],candidates:[s],quotes:[q]});
+ for(const reader of [r,createOpportunityRadar(f)]){
+  assert.equal(reader.view({day,actor:'view',publicOnly:false}).items.length,0);
+  const rows=reader.view({day,actor:'edit',publicOnly:false}).items;
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].watchCondition.price,c.price);
+  assert.equal(rows[0].publicMarketDiscovery,false);
+ }
+});
+
+test('18.a links confirmed and invalidated revisions only to the matching quote path',async t=>{
+ const {recordedInvalidation}=await import('../public/nova/radar-card-check.mjs');
+ const {dispatchIntegrated}=await import('../public/nova/muse-integration-hub.mjs');
+ const f=fixture(t),r=createOpportunityRadar({...f,canWrite:()=>true});
+ r.observe({signals:[signal(base)],quotes:[quote(base)]});
+ f.advance(1000);
+ const last={...quote(f.clock()),price:9};
+ r.observe({signals:[signal(base)],quotes:[last],newsReview:()=>({status:'blocked'})});
+ const restored=createOpportunityRadar({...f,canWrite:()=>false});
+ const row=restored.view({day,quotes:[last]}).items[0];
+ const check=x=>recordedInvalidation(x,day,f.clock());
+ assert.equal(check(row)?.elapsedMs,1000);
+ for(const patch of [{revision:4},{quoteAt:base-17000},{signalId:'f'.repeat(64)},{eventTypes:[]}])
+  assert.equal(check({...row,history:[row.history[0],{...row.history[1],...patch}]}),null);
+ const p={pattern:'limit-reversal',source:'journal',code:row.code,day,firstKnownAt:f.clock(),decisionAt:f.clock(),
+  limitUpPrice:11,limitDownPrice:9,claimedType:'sky-to-floor',radarRow:Object.fromEntries(['code','revision','rootSignalId','stateEvidenceId','observedAt','history','canTrade'].map(k=>[k,row[k]])),
+  path:[{at:base-3000,price:11},{at:base-500,price:10},{at:base+500,price:9}]};
+ const review=patch=>dispatchIntegrated('18.A',{...p,...patch});
+ const result=review({});
+ assert.equal(result.state,'partial');assert.equal(result.canTrade,false);
+ assert.equal(result.evidence.signalFlip,true);
+ assert.equal(result.evidence.transition.elapsedMs,1000);
+ for(const patch of [{radarRow:null},{radarRow:{...p.radarRow,code:'600002'}},
+    {path:p.path.map((x,i)=>i===1?{...x,price:10.01}:x)}])
+  assert.equal(review(patch).evidence.signalFlip,null);
+});

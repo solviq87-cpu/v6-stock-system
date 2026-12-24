@@ -2,12 +2,22 @@
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const types=new Set(['后排涨停概率','大单快速流入','趋势票','涨停','🔁 持续大单流入']);
 
+// A private condition outranks an accidental public tag in an input or
+// restored record. Older records may retain only the condition evidence.
+function hasUserCondition(row){
+ return row?.watchCondition!=null||[row?.conditionEvidence,row?.rawConditions,row?.conditions]
+  .some(list=>Array.isArray(list)&&list.some(condition=>condition?.id==='user-price'));
+}
+function isPublicDiscovery(row){
+ return row?.publicMarketDiscovery===true&&!hasUserCondition(row);
+}
+
 // The monitor retains the journal identity and the original observation. A
 // later quote or account decision cannot change the frozen discovery price.
 function intradayDiscoveries(signals,day,now){
  const latest=new Map();
  for(const signal of signals||[]){
-  if(signal?.publicMarketDiscovery!==true||signal.evidenceArchiveStatus!=='archived'||!signal.signalId||
+  if(!isPublicDiscovery(signal)||signal.evidenceArchiveStatus!=='archived'||!signal.signalId||
     !types.has(signal.type)||!/^\d{6}$/.test(signal.code)||signal.qualityEvidence?.canNotify!==true||
     !Number.isSafeInteger(signal.ts)||!Number.isSafeInteger(signal.quoteAt)||!Number.isSafeInteger(signal.receivedAt)||
     signal.quoteAt<=0||signal.quoteAt>signal.receivedAt||signal.receivedAt>signal.ts||
@@ -25,7 +35,7 @@ function intradayDiscoveries(signals,day,now){
 // Public monitoring must not reveal a symbol whose only origin is a private
 // account. Unclassified historical records remain available to its editor.
 function publicSignals(rows){
- return (rows||[]).filter(row=>row?.publicMarketDiscovery===true&&row.evidenceArchiveStatus==='archived'&&row.signalId);
+ return (rows||[]).filter(row=>isPublicDiscovery(row)&&row.evidenceArchiveStatus==='archived'&&row.signalId);
 }
 // Only committed journal records receive durable identities. The transport adds
 // its own opaque SSE ID, so a retry can refer to the same business event.
@@ -38,7 +48,7 @@ function signalStreamPayload(rows,scope,now) {
  for(const row of rows){
   if(row?.evidenceArchiveStatus!=='archived'||!/^\d{6}$/.test(row.code)||!/^[a-f0-9]{64}$/.test(row.signalId)||
     !Number.isSafeInteger(row.ts)||row.ts<=0||row.ts>MAX_MARKET_INSTANT||row.ts>now||seen.has(row.signalId))continue;
-  const isPublic=row.publicMarketDiscovery===true;
+  const isPublic=isPublicDiscovery(row);
   if(scope!==(isPublic?'public':'editor'))continue;
   // The archive survives expiry. Only its live notification expires.
   if(row.qualityEvidence?.canNotify!==true||row.receivedAt>row.ts||
@@ -55,4 +65,4 @@ function signalStreamPayload(rows,scope,now) {
  }
  return {time:new Date(now).toLocaleTimeString('zh-CN'),items};
 }
-module.exports={intradayDiscoveries,publicSignals,signalStreamPayload};
+module.exports={hasUserCondition,isPublicDiscovery,intradayDiscoveries,publicSignals,signalStreamPayload};

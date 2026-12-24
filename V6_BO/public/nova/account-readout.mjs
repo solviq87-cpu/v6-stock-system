@@ -1,5 +1,7 @@
 // Read-only presentation of existing account responses. No writes, no derived
 // trading authority, and no replacement of missing accounting data with zero.
+import {concentration} from './takeover-04.mjs';
+import {holdingNewsReceipt} from './news-risk-receipt.mjs';
 import {pushLogTimestamp} from './push-log-readout.mjs';
 const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 // Display the original reconciliation verdict, never infer execution permission
@@ -169,6 +171,35 @@ function riskVisualScope(report){
  return report?.protocol==='fayo-risk-workbench-v1'&&report.readOnly===true&&report.canTrade===false&&report.writesAccount===false&&
  ['pool','pre'].includes(report.account?.id)&&visualHash(report.accountEpoch)&&visualTime(report.generatedAt);
 }
+// Same snapshot and denominator as the cash/market breakdown. Never infer
+// a hedge allocation from uninvested cash or a news verdict from a mention.
+export function riskHoldingConcentration(report){
+ const r=riskAssetComposition(report),positions=report?.equity?.positions;
+ if(!r?.positions||!Array.isArray(positions)||positions.length!==r.positions)return null;
+ const seen=new Set(),rows=[];
+ let total=0;
+ for(const p of positions){
+  const q=p?.quote;
+  if(typeof p?.symbol!=='string'||seen.has(p.symbol)||p.evidenceStatus!=='available'||
+   !Number.isSafeInteger(p.quantity)||p.quantity<=0||!visualNumber(p.price)||!visualNumber(p.marketValue)||
+   Math.abs(p.price*p.quantity-p.marketValue)>.005001||q?.quoteStatus!=='recent-unverified'||
+   !q.quoteSource||q.observedPrice!==p.price||q.missingReason!==null||!visualTime(q.quoteAt)||
+   q.quoteAt>report.generatedAt||report.generatedAt-q.quoteAt>15000)return null;
+  seen.add(p.symbol);
+  rows.push({code:p.symbol,qty:p.quantity,price:p.price});
+  total+=p.marketValue;
+ }
+ const result=concentration(rows,r.equity);
+ if(Math.abs(total-r.marketValue)>.005001||result.kind!=='calculated')return null;
+ const {code,pct}=result.maxSingle;
+ const events=new Map();
+ for(const row of Array.isArray(report.risks)?report.risks:[]){
+  if(typeof row?.rootCauseId!=='string'||!holdingNewsReceipt(row,report))continue;
+  const ref=row.references;
+  if(ref.holdingSymbols.includes(code))events.set(ref.eventHash,ref.recordedAt);
+ }
+ return {code,pct,links:events.size,lastKnownAt:events.size?Math.max(...events.values()):null};
+}
 export function riskAssetComposition(report){
  const e=report?.equity,c=e?.coverage;
  if(!riskVisualScope(report)||e?.protocol!=='fayo-account-equity-evidence-v1'||e.accountId!==report.account.id||e.accountEpoch!==report.accountEpoch||
@@ -226,4 +257,173 @@ export function riskEquityChartRuns(report){
   return result;
  };
  return {from:h.from,to:h.to,samples:points.length,gapCount:h.gaps.length,truncated:h.truncated===true,equityRuns:runs('equity'),drawdownRuns:runs('drawdownPct')};
+}
+
+// The legacy position lock is a user-declared attribute. Preserve denial
+// flags on the envelope, summary and nested evidence for normal rejection.
+export function declaredBookForReview(book){
+ const declaration=x=>x?.recordKind==='legacy-declared-estimate'&&x.brokerVerified===false&&
+  x.canTrade===false&&x.userConfirmed===false&&x.holdingPeriodKnown===false;
+ if(book?.ok!==true||!declaration(book)||!declaration(book.summary)||!Array.isArray(book.items)||
+    book.summary.count!==book.items.length||!['empty','pending','incomplete','valued'].includes(book.valuationStatus)||
+    (book.valuationStatus==='empty')!==(book.items.length===0))throw Error('请核对申报簿来源和原始条数');
+ const seen=new Set();
+ const items=book.items.map(item=>{
+  if(!declaration(item)||typeof item.code!=='string'||!/^\d{6}$/.test(item.code)||seen.has(item.code)||
+     typeof item.locked!=='boolean'||typeof item.muted!=='boolean'||Object.hasOwn(item,'positionLock')||
+     !Number.isSafeInteger(item.shares)||item.shares<=0||!Number.isFinite(item.cost)||item.cost<=0)
+   throw Error('申报持仓身份、份额或成本待核验');
+  seen.add(item.code);
+  const {locked,...rest}=item;
+  // Quote, order flow and strategy inputs have their own clocks. They are
+  // not declaration attributes. An incomplete book must have no aggregate
+  // valuation; never carry per-stock marks into this three-card projection.
+  if(book.valuationStatus==='incomplete'){
+   if(!['market','positionPct','profit','floatPct','dayPnl'].every(k=>book.summary[k]===null))
+    throw Error('估值不完整，拒绝采用部分汇总');
+   const {quoteQuality,fundsQuality,activeOrderObservation,observedActs,researchRisk,acts,
+          price,pct,market,weight,profitAmt,floatPct,dayPnl,mainIn,mainPct,newsStatus,...declarationFields}=rest;
+   return {...declarationFields,positionLock:locked};
+  }
+  return {...rest,positionLock:locked};
+ });
+ return {...book,items};
+}
+
+// The editable form takes magnitudes. Readouts retain the server's signed
+// thresholds and distinguish an unset declaration from an explicit zero.
+export function declarationTerms(book){
+ const unknown='申报资金、风控边界和交易权限待核验';
+ if(book?.hidden||book?.locked||book?.partial||book?.denied||!(/^[a-f0-9]{64}$/).test(book?.declarationRevision||''))return unknown;
+ try{declaredBookForReview(book)}catch{return unknown}
+ const {cfg,summary}=book;
+ const pct=(key,min,max)=>{
+  const n=cfg?.[key];
+  return Number.isFinite(n)&&n>=min&&n<=max?n+'%':'未知';
+ };
+ const capital=summary.capital;
+ return ['手工申报','总资金 '+(Number.isFinite(capital)&&capital>=0?capital+' 元'+(capital===0?'（未设）':''):'未知'),
+  '总仓位上限 '+pct('maxPosPct',0,100),'止损 '+pct('stopPct',-Infinity,0),
+  '减仓预警 '+pct('reducePct',-Infinity,0),'止盈 '+pct('takePct',0,Infinity),
+  '未经券商核验','不可交易'].join(' · ');
+}
+
+// Use only the declared aggregate. A stale price can explain a historical
+// valuation, never a current risk percentage or permission to send.
+export function declarationValuation(book,now=Date.now()){
+ if(!book||book.hidden||book.partial||book.denied||book.locked||!(/^[a-f0-9]{64}$/).test(book.declarationRevision||''))return null;
+ try{declaredBookForReview(book)}catch{return null}
+ const {valuationStatus:status,summary,items}=book,rows=[];
+ const label={empty:'空仓',pending:'估值中',incomplete:'估值不完整',valued:'申报估值'}[status];
+ const known=status==='empty'||status==='valued';
+ const money=n=>known&&Number.isFinite(n)?n+' 元':'未知';
+ // A once-valid response may already be old by the time a second card renders.
+ let expiresAt=null;
+ const fresh=status==='valued'&&visualTime(now)&&summary.capital>0&&Number.isFinite(summary.capital)&&
+  Number.isFinite(summary.positionPct)&&summary.positionPct>=0&&items.every(item=>{
+   const q=item.quoteQuality;
+   if(item.valuationOnly!==false||!Number.isFinite(item.price)||item.price<=0||q?.canNotify!==true||
+      q.quoteStatus!=='recent-unverified'||q.missingReason!==null||!q.quoteSource||!visualTime(q.quoteAt)||
+      !visualTime(q.receivedAt)||q.quoteAt>q.receivedAt||q.receivedAt>now||now-q.quoteAt>15000)return false;
+   const midnight=(Math.floor((q.quoteAt+28800000)/86400000)+1)*86400000-28800000;
+   if(now>=midnight)return false;
+   expiresAt=Math.min(expiresAt??Infinity,q.quoteAt+15001,midnight);
+   return true;
+  });
+ const position=fresh||status==='empty'&&summary.positionPct===0?summary.positionPct+'%':'未知';
+ const facts=[label+' '+items.length+' 只','市值 '+money(summary.market),'浮盈亏 '+money(summary.profit),'仓位 '+position];
+ for(const item of items){
+  const q=item.quoteQuality;
+  const priced=Number.isFinite(item.price)&&item.price>0&&status!=='pending';
+  const clock=priced&&visualTime(q?.quoteAt)?new Date(q.quoteAt+28800000).toISOString().slice(0,19).replace('T',' ')+' 北京时间':'';
+  const mark=priced?'估价 '+item.price+' 元（'+(q?.quoteSource||'来源待核')+' '+(clock||'时点待核')+'）':'估价待核';
+  rows.push(item.code+' '+item.shares+' 股，成本 '+item.cost+' 元，'+mark);
+ }
+ const cap=book.cfg?.maxPosPct;
+ const near=Number.isFinite(cap)&&cap>=0&&cap<=100&&summary.positionPct>=cap*0.9;
+ const exposure=summary.capital>0&&position!=='未知'?position+(near?' · 接近边界':''):'估值不完整，仓位未知';
+ const result={summary:facts.join(' · '),rows,exposure};
+ if(fresh){
+  result.expiresAt=expiresAt;
+  result.expiredSummary=[...facts.slice(0,-1),'仓位 未知'].join(' · ');
+ }
+ return result;
+}
+
+// Both shells replace the summary element on refresh. Never update a later
+// receipt or retain an account/book in an expiry callback.
+export function bindDeclarationSummary(node,view){
+ node.textContent=view?.summary||'申报估值待核验';
+ if(!visualTime(view?.expiresAt))return;
+ const {expiresAt,expiredSummary}=view;
+ const page=node.ownerDocument;
+ let timer;
+ function check(){
+  clearTimeout(timer);
+  const delay=expiresAt-Date.now();
+  if(delay>0&&delay<=15001){
+   timer=setTimeout(check,delay);
+   timer?.unref?.();
+   return;
+  }
+  node.textContent=expiredSummary;
+  page?.removeEventListener('visibilitychange',check);
+ }
+ page?.addEventListener('visibilitychange',check);
+ check();
+}
+
+export function declarationCardFacts(card,book,code){
+ if(!book||!['C07','C08','C09'].includes(card))return [];
+ if(!book.items.length)return ['暂无手工申报持仓'];
+ const item=book.items.find(r=>r.code===code);
+ if(!item)return ['手工申报 '+book.items.length+' 条 · 本次所选证券未申报'];
+ const fact=card==='C07'?(item.muted?'该股提醒已暂停':'该股未单独静音，实际通知仍受通道及风控限制'):
+   card==='C08'?(item.positionLock?'仓位已锁定':'仓位未锁定'):
+   ({valued:'已取得申报估值，报价时效需另核',pending:'估值尚未返回',incomplete:'估值不完整，总盈亏待核验'})[book.valuationStatus];
+ return [code+' · 手工申报 '+book.items.length+' 条 · '+fact+' · 未经券商确认'];
+}
+
+// Both shells consume the same private, account-bound server receipts.
+export function paperAuthorityResult(receipt,key){
+ if(!['pool','pre'].includes(key)||receipt?.ok!==true||receipt.accountId!==key||
+    receipt.paperOnly!==true||receipt.verifiedLive!==false||receipt.brokerConnected!==false||!record(receipt.result))
+  throw Error('模拟账户回执未确认，请重新读取并核对账户。');
+ return receipt.result;
+}
+export function checkedRiskCoverage(result,query){
+ const checks=result?.checks;
+ if(result?.symbol!==query.symbol||result.tradeDate!==query.tradeDate||!Number.isSafeInteger(result.accountRevision)||
+    result.paperOnly!==true||result.verifiedLive!==false||!Array.isArray(checks)||checks.length!==2||
+    !['sector','previous-close'].every(k=>checks.some(r=>r?.kind===k))||
+    checks.some(r=>typeof r.ready!=='boolean'||typeof r.required!=='boolean')||
+    result.evidenceReady!==checks.every(r=>r.ready))throw Error('风险证据与查询不匹配，请重新核对。');
+ return checks;
+}
+export function checkedSettlement(snapshot,expected,original){
+ const records=Array.isArray(snapshot?.corporateEvents)?snapshot.corporateEvents.filter(x=>x?.eventId===expected.eventId):[];
+ const row=records[0];
+ if(records.length!==1||row.verifiedExternal!==false||!visualHash(row.requestHash)||
+    !Number.isSafeInteger(row.accountRevision)||row.accountRevision<=0||row.accountRevision>snapshot.revision||
+    (original?(row.requestHash!==original.requestHash||row.accountRevision!==original.accountRevision):row.accountRevision!==snapshot.revision)||
+    ['actionId','sourceRecordId','symbol','kind','source','provider','effectiveDate','publishedAt',
+     'expectedQuantity','expectedCostBasis','cashDelta','shareDelta','basisDelta'].some(k=>row[k]!==expected[k]))
+   throw Error('结算回执未匹配，请重新读取账户核对，勿重复提交。');
+ return row;
+}
+export function ledgerAccountFacts(ledger,receipt,key){
+ const account=paperAuthorityResult(receipt,key),book=ledger?.paper?.[key];
+ if(!Number.isSafeInteger(account.revision)||!visualHash(account.fingerprint)||!Number.isFinite(account.account?.cash))
+  throw Error('权威账户版本或余额未确认');
+ const label=accountScopeLabel(key,'ledger');
+ const rows=[[label,'版本 '+account.revision+' · 现金 '+account.account.cash.toFixed(2)+' 元'],
+             [key+' 账本指纹',account.fingerprint]];
+ const {totals,positions,events}=ledgerReadout(book),proof=totals.cashEvidence;
+ const matched=ledger?.ok===true&&book?.accountId===key&&book.paperOnly===true&&book.brokerConnected===false&&
+   book.authoritative===true&&proof?.accountId===key&&proof.status==='reconciled'&&
+   proof.revision===account.revision&&proof.fingerprint===account.fingerprint&&proof.canTrade===false&&
+   totals.cash===account.account.cash&&totals.auditStatus==='passed'&&
+   totals.audit?.settlementCount===(account.corporateEvents??[]).length;
+ if(matched)rows.push([key+' 同版模拟投影','持仓 '+(positions?.length??'未知')+' · 成交 '+(events?.length??'未知')+' · 权益结算 '+totals.audit.settlementCount]);
+ return {rows,issue:matched?null:label+'投影未核平，未合并显示'};
 }

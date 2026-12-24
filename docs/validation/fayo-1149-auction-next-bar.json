@@ -1,0 +1,35 @@
+{
+  "code": "600036",
+  "sourceHash": "3820f72d6f5397e8b98c55aebc252f9a4022c3689631ce124c5999cd7882e63e",
+  "signalDay": "2026-12-18",
+  "signalClose": 42.78,
+  "receipts": [
+    {
+      "role": "edit",
+      "result": {
+        "available": true,
+        "date": "20261221",
+        "open": 42.75,
+        "high": 43.13,
+        "low": 42.52,
+        "close": 42.52,
+        "volume": 747843,
+        "pct": -0.6077606358111165
+      }
+    },
+    {
+      "role": "view",
+      "result": {
+        "available": true,
+        "date": "20261221",
+        "open": 42.75,
+        "high": 43.13,
+        "low": 42.52,
+        "close": 42.52,
+        "volume": 747843,
+        "pct": -0.6077606358111165
+      }
+    }
+  ],
+  "auctionSignal": false
+}

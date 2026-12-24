@@ -1,0 +1,49 @@
+{
+  "batch": "1149-43",
+  "reviewedCommit": "fe002cfd2c5d883d0b7367c2923ea4df2a37a3e9",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-sector-picker.cjs": "983608a51ad1b6c4646f5b1cd47576fdea8c0e85325a8ba59cf6e68620232791",
+    "V6_BO/tests/helpers/sector-replay-fixture.js": "1e8b9690b77e70e7e45ff76949b6a54e5ca2be1d9778617d2967738383181e5f",
+    "V6_BO/public/nova/research-extensions.js": "02e138d05e3af87205030666fca524b2452348a9259f42e70efdb166a2406705",
+    "V6_BO/server.js": "034d826972bba08f5f15d0c7efa1d6d69050be111f0aff78d4431549f532462a",
+    "V6_BO/src/core/sector-relations-capture-bridge.js": "f07431cb9d6a3d7748fcc73fc08deeeffc785af891a48b37245d12eef500a4b6",
+    "V6_BO/src/core/stock-observation-research.js": "7368a8aa9eea2251b4774be8fb477efde2551092a2adf11a5c09a437af14e1a0",
+    "V6_BO/src/server/stock-observation-job.js": "80d8c926fb3821798befa1de7447212abeb23a489f78e62b83b4a91a628e9aff",
+    "V6_BO/tests/fayo-r-legacy-research-reply-authority.test.js": "4a2bdbfb7fe26bccd2fa7451086110c0b633864569d76b9e97304b4d880f6bef",
+    "V6_BO/tests/sector-relations-capture-bridge.test.js": "58c3678b521a26a8c304483847826e018398b0bf9531e50b7c20eda01bc7c23a"
+  },
+  "reviewedAt": "2026-12-22T04:56:08+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅核编辑读取原文证据和归档记忆。不签外部推理、当日采集、板块关联、整卡或真机。",
+  "impactReview": "复用 verify_research50.py、verify_archive109.py 和 verify_linked108.py 的隔离原档实读。研究页原文和记忆读取动作保持不变，本批仅扩展冻结板块目录。",
+  "evidenceSHA256": {
+    "fayo-1149-research-workspaces.json": "05ddf38bd2a68329551e1b03ba349d17128465aa48fcd49059fc2cf901863919",
+    "fayo-1149-archive-identity.json": "b235fee672f7cfac41bf82ebe9952e6d8d2d864c3327a514cfc2ff1af9221e68",
+    "fayo-1149-linked-study.json": "974c2067e68b5de48960cc2724cda624a1e3b11ceebb9b1912be97740b81668a"
+  },
+  "items": [
+    {
+      "id": "FN084",
+      "subject": "newsEvidence · 新闻证据 GET /api/research/news-evidence",
+      "group": "C40 原文与个股研究记忆",
+      "decision": "正式验收",
+      "finding": "编辑原文证据室双宽读 600519 东方财富快讯，页面标题、截点和事件 3b6042ea 与同次联动回放相符。切换 002077 清空旧标题及回放，历史截点无版本。另一归档读取交叉核对同一事件及首次可得时间。",
+      "evidence": [
+        "fayo-1149-research-workspaces.json",
+        "fayo-1149-archive-identity.json"
+      ]
+    },
+    {
+      "id": "FN085",
+      "subject": "stockMemory · 个股研究记忆 GET /api/research/stock-memory",
+      "group": "C40 原文与个股研究记忆",
+      "decision": "正式验收",
+      "finding": "双宽从个股研究记忆按代码读回。002077 的 120 根腾讯历史在独立工作区对应版本数 1、2，切换 600519 为 0。另一轮幂等保存再读回相同事件 df60eb42、版本 1，第二次复用。",
+      "evidence": [
+        "fayo-1149-research-workspaces.json",
+        "fayo-1149-linked-study.json"
+      ]
+    }
+  ]
+}

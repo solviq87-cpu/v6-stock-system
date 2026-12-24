@@ -209,7 +209,7 @@ test('fourteen input adapter rejects duplicate, future, reversed, invalid and ex
  assert.equal(gate.usableKline(rows,meta(),date,now),true);
 });
 
-test('post-close analysis binds its exact daily receipt and cannot feed a scan or backdate a later calculation',()=>{
+test('post-close analysis binds its exact daily receipt and cannot feed a scan or backdate a later calculation',async()=>{
  const bars=rows.map(x=>({...x,open:10,high:10,low:10,pct:0,volume:100,turnover:1}));
  bars.at(-1).close=11;bars.at(-1).high=11;
  const receivedAt=at('15:25:00'),quoteAt=at('15:15:00');
@@ -268,6 +268,26 @@ test('post-close analysis binds its exact daily receipt and cannot feed a scan o
   assert.equal(previousInputs(nextQuote,{...board,...patch}).archivedInputs,undefined);
  const boardReview=(changes={},other={})=>review({},{},{rows:[{...board,...changes}],meta,...other});
  const full=boardReview();
+ const {fourteenView}=await import('../public/nova/muse-wiring-batch10.mjs');
+ const {recheckFourteen}=await import('../public/nova/muse-fourteen-recheck.mjs');
+ const {payloadRejection}=await import('../public/nova/muse-wiring-state.mjs');
+ for (const review of [r,full,boardReview({limitUpCount:4,streak:4})]) {
+  const payload=JSON.parse(JSON.stringify({code,fourteenReview:review}));
+  assert.equal(payloadRejection(payload),null);
+  const view=fourteenView(payload,{code}),check=recheckFourteen(payload,{code});
+  assert.equal(view.state,'partial');assert.equal(view.judged,review.known,JSON.stringify(view.items));
+  assert.equal(check.judged,review.known,JSON.stringify(check));
+  assert.equal(check.hit,review.hits);
+  for (const x of review.items)assert.equal(view.items[x.i-1].label,x.unknown?'未判定':x.ok?'满足':'未满足');
+  for(const patch of [{denied:true},{error:'failure'},{revoked:true},{OK:false}]) {
+    const bad=structuredClone(payload);Object.assign(bad.fourteenReview.items[0],patch);
+    assert.ok(payloadRejection(bad));
+  }
+  assert.ok(payloadRejection({...payload,ok:false}));
+  payload.fourteenReview.items[1].branches[0][0].val=100;
+  assert.equal(fourteenView(payload,{code}).items[1].unknown,true);
+  assert.equal(recheckFourteen(payload,{code}).items[1].recomputed,'unknown');
+ }
  assert.equal(full.board.retained,true);assert.equal(full.items[8].ok,false);assert.equal(full.items[8].unknown,undefined);
  assert.equal(full.items[10].ok,true);assert.equal(full.board.breakCount,0);
  for(const [patch,other] of [[{price:12}],[{code:'600001'}],[{sourceTradeDate:'2026-11-25'}],[{mock:true}],
@@ -521,4 +541,171 @@ test('market close blocks wrong clocks, unbound publication, identities, session
   assert.equal(check({},{...history,...h},bar,{},now+86400000*(h.receivedAt===now+86400000)),null);
  for(const changed of [{periodComplete:false},{adjustedPreviousClose:10},{volume:4,volumeShares:400},
   {code:'000586'},{date:'2026-11-25'}])assert.equal(check({},history,{...bar,...changed}),null);
+});
+
+test('later retrieval retains true availability and never certifies the original batch',async()=>{
+ const {bar,history,row}=settledPair(),late=now+86400000;
+ const h={...history,receivedAt:late},q={...row,receivedAt:late-1,canTrade:false,canNotify:false};
+ const read=(change={},data=h)=>gate.delayedCloseMeasures(code,data,bar,[{...q,...change}],late,()=>true);
+ const m=read();
+ assert.equal(m.availableAt,late);assert.equal(m.delayedReceipt,true);
+ assert.equal(m.publishedAt,undefined);assert.equal(m.snapshotVersion,undefined);
+ assert.equal(gate.marketCloseMeasures(code,h,bar,{rows:[q],at:late,snapshotVersion:'a'.repeat(64)},late,()=>true),null);
+ for(const bad of [{price:9.8},{tradeDate:'2026-11-25'},{receivedAt:late+1},{canTrade:true},{canNotify:true},{mock:true},{retracted:true},{volume:500}]){
+  assert.equal(read(bad),null,JSON.stringify(bad));
+ }
+ const {evaluateClose,closeQuery}=require('../src/strategy/research36-close');
+ const {strategy36View}=await import('../public/nova/muse-wiring-batch10.mjs');
+ const query=closeQuery(new URLSearchParams({date,symbol:code}));
+ const focus={focusBar:bar,closeMeasures:m};
+ const result=evaluateClose(query,focus,late);
+ assert.equal(result.evaluations.length,36);assert.equal(result.canTrain,false);
+ const view=strategy36View({ok:true,result},{code,date});
+ assert.equal(view.state,'ready');
+ assert.deepEqual(view.evaluations.find(e=>e.id==='turnover').checks.map(c=>c.pass),[false,true,true]);
+ assert.equal(evaluateClose({...query,basis:'szse-turnover'},focus,late),null);
+ assert.equal(evaluateClose(query,focus,late-1),null);
+ for(const text of ['date=2026-02-30&symbol=600000','symbol=600000','symbol=600000&date=2026-11-26&basis=szse-turnover',
+  'symbol=600000&date=2026-11-26&symbol=600001','symbol=000001&date=2026-11-26&basis=unknown']){
+  assert.equal(closeQuery(new URLSearchParams(text)),null);
+ }
+});
+test('dated statement supplements are bound to their original revision, without backdating receipts',async()=>{
+ const {parseFinancials}=require('../src/core/public-stock-financials');
+ const {getCatalog}=require('../src/strategy/research36');
+ const {evaluateClose}=require('../src/strategy/research36-close');
+ const {closeCardCheck}=await import('../public/nova/close-card-check.mjs');
+ const {bar,history,row}=settledPair(),late=now+86400000;
+ const m=gate.delayedCloseMeasures(code,{...history,receivedAt:late},bar,
+  [{...row,receivedAt:late-1,canTrade:false,canNotify:false}],late,()=>true);
+ function report(update){
+  const period=parseFinancials(JSON.stringify({success:true,result:{data:[{
+   SECURITY_CODE:code,SECUCODE:code+'.SH',CURRENCY:'CNY',REPORT_DATE:'2026-09-30',
+   NOTICE_DATE:'2026-10-30',UPDATE_DATE:update,ROEJQ:12
+  }]}}),{symbol:code,kind:'period',receivedAt:late});
+  return evaluateClose({code,date},{focusBar:bar,closeMeasures:m},late,null,null,
+    {financials:{source:period.source,symbol:code,datasets:{period}}});
+ }
+ const result=report('2026-10-31');
+ assert.equal(result.statementEvidence.roePct.availableAt,late);
+ assert.equal(report('2026-11-27').statementEvidence,undefined);
+ const display=()=>closeCardCheck('C29',{'/api/research/strategy36':{ok:true,catalog:getCatalog(),result}},{code,date});
+ assert.ok(display().some(line=>line.includes('事后取得，仅供复盘')),display()[0]);
+ result.statementEvidence.roePct.updatedDate='2026-11-27';
+ assert.match(display()[0],/未采信/);
+});
+
+test('the same fourteen-rule board shares in-flight work and releases on failure',async()=>{
+ const state={},other={};
+ let runs=0;
+ const start=async()=>{runs++;throw Error('provider unavailable')};
+ const first=gate.sharedScan(state,start);
+ assert.equal(gate.sharedScan(state,start),first);
+ assert.equal(await gate.sharedScan(other,async()=>42),42);
+ await assert.rejects(first,/provider unavailable/);
+ assert.equal(runs,1);
+ assert.equal(await gate.sharedScan(state,async()=>7),7);
+});
+
+test('fourteen-rule gaps preserve the daily evidence gate and cannot overlap evaluated securities',async()=>{
+ const {ruleGapLines}=await import('../public/nova/fourteen-receipt.mjs');
+ const check=(bars,m)=>gate.historyGap(code,bars,m,date,now);
+ assert.equal(check(rows,meta()),null);
+ assert.equal(check([],meta()),'absent');
+ assert.equal(check(rows.slice(-55),meta()),'short');
+ assert.equal(check(rows.slice(0,-1),meta()),'session');
+ assert.equal(check(rows,meta({cacheLayer:'held-after-source-failure'})),'held');
+ assert.equal(check(rows,meta({cacheLayer:'partial-source'})),'partial');
+ assert.equal(check(rows,meta({snapshot:{code:'600002'}})),'identity');
+ assert.equal(check(rows,meta({snapshot:{receivedAt:now+1}})),'invalid');
+ const gap={code,reason:'held'};
+ assert.equal(ruleGapLines([gap],1,[]).length,1);
+ assert.equal(ruleGapLines([gap],1,[code]),null);
+ assert.equal(ruleGapLines([gap,gap],2,[]),null);
+ assert.equal(ruleGapLines([{...gap,reason:'unverified'}],1,[]),null);
+ assert.equal(ruleGapLines([],1,[]),null);
+});
+
+test('only the original same-day recovered limit pool can support the research sector threshold',async()=>{
+ const clock=at('15:21:00');
+ const pair=['600000','600001'].map(code=>raw({code,sector:'银行',poolEvidence:{
+  source:'em',scope:'eastmoney-limit-up-pool',tradeDate:date,requestedDay:date,
+  receivedAt:at('15:20:00'),reportedCount:2,returnedCount:2,uniqueCount:2}}));
+ const read=pool=>gate.retainedSectors(pool,date,date,now);
+ assert.equal(read(pair),null);
+ gate.retainSectorBatch(pair,clock);
+ const {receipt,groups}=read(pair);
+ const {sectorArchiveText}=await import('../public/nova/fourteen-receipt.mjs');
+ assert.match(sectorArchiveText(receipt,date,now,String),/非实时/);
+ assert.equal(sectorArchiveText({...receipt,canNotify:true},date,now,String),null);
+ assert.equal(gate.projectSector('银行',[],groups,date,null,date,now,2).ztCount,2);
+ assert.equal(read(pair.slice()),null);
+ assert.equal(gate.retainedSectors(pair,date,date,clock-1),null);
+ assert.equal(gate.retainedSectors(pair,'2026-11-25',date,now),null);
+ for(const patch of [{code:'600000'},{tradeDate:'2026-11-25'},{withdrawn:true},{mock:true},{sourceConflict:true},
+  {poolEvidence:{...pair[1].poolEvidence,uniqueCount:1}},{poolEvidence:{...pair[1].poolEvidence,receivedAt:clock}}]){
+  const changed=[pair[0],{...pair[1],...patch}];
+  gate.retainSectorBatch(changed,clock);
+  assert.equal(read(changed),null);
+ }
+ pair[0].sector='其他';
+ assert.equal(read(pair),null);
+});
+
+test('bound historical marks never borrow newer market, daily supplements or pool fields',async()=>{
+ const server=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
+ const source=server.slice(server.indexOf('  function chartFocus('),server.indexOf('  async function analyzeStock('));
+ const live=new Proxy({},{get(){throw Error('read from live generation');}});
+ const late=now+86400000;
+ const read=require('node:vm').runInNewContext(source+'\nchartFocus',{
+  require:require('node:module').createRequire(require.resolve('../server.js')),
+  S:live,em:live,measureSession:()=>true,Date:{now:()=>late}
+ });
+ const {history,row}=settledPair(),snapshot='a'.repeat(24);
+ const h={...history,receivedAt:late},quote={...row,receivedAt:late-1,canTrade:false,canNotify:false};
+ const archive={snapshotId:snapshot,quote};
+ const focus=read(h,date,code,archive);
+ assert.equal(focus.closeMeasures.closeSnapshotId,snapshot);
+ assert.equal(focus.closeMeasures.availableAt,late);
+ assert.equal(read(h,'2026-11-25',code,archive).closeMeasures,undefined);
+ assert.equal(read(h,date,code,{...archive,quote:{...quote,price:1}}).closeMeasures,undefined);
+ assert.equal(read(history,date,code,{...archive,quote:row}).closeMeasures,undefined);
+ const {checkStockMarks}=await import('../public/nova/stock-close-binding.mjs');
+ const accept=patch=>checkStockMarks({ok:true,code,asOf:date,closeSnapshotId:snapshot,canSeePaper:false,
+   historicalOnly:true,canTrade:false,canNotify:false,...focus,...patch},code,date,{code,day:date,snapshot},false);
+ assert.equal(accept({}).closeMeasures.price,10);
+ const ths={...focus.closeMeasures,historySource:'ths',volumeComparison:'rounded-lots',
+  historyVolumeShares:focus.focusBar.volumeShares+40};
+ const thsPage={historySource:'ths',closeMeasures:ths,focusBar:{...focus.focusBar,volumeShares:ths.historyVolumeShares}};
+ assert.equal(accept(thsPage).closeMeasures.historyVolumeShares,ths.historyVolumeShares);
+ assert.throws(()=>accept({...thsPage,focusBar:focus.focusBar}),/补充数据/);
+ assert.throws(()=>accept({...thsPage,closeMeasures:{...ths,volumeShares:ths.volumeShares+100}}),/补充数据/);
+ const half={...ths,historyVolumeShares:ths.volumeShares+50,historyAmountYuan:ths.amountYuan+100};
+ const halfPage={...thsPage,focusBar:{...focus.focusBar,volumeShares:half.historyVolumeShares},closeMeasures:half};
+ assert.equal(accept(halfPage).closeMeasures.historyVolumeShares,half.historyVolumeShares);
+ assert.throws(()=>accept({...halfPage,closeMeasures:{...half,historyAmountYuan:null}}),/补充数据/);
+ assert.throws(()=>accept({...thsPage,closeMeasures:{...ths,volumeComparison:'exact'}}),/补充数据/);
+ for(const field of ['flow','flowObservation','currentQuote','dailyReview','poolMeasures'])
+  assert.throws(()=>accept({[field]:{}}),/补充数据/);
+ for(const patch of [{closeSnapshotId:'b'.repeat(24)},{price:9},{historyReceivedAt:late+1},{canTrain:true},{code:'000586'}])
+  assert.throws(()=>accept({closeMeasures:{...focus.closeMeasures,...patch}}),/补充数据/);
+});
+
+test('frozen chart binds algorithm marks to the selected stock, daily source and generation',async()=>{
+ const {stockReceiptMatches,chartAlgorithmMarks}=await import('../public/nova/stock-close-binding.mjs');
+ const bar={date,open:10,high:11,low:9,close:10};
+ const chart={ok:true,code,rows:[bar],dataQuality:{securityIdentity:'matched',source:'ths',priceBasis:'qfq',receivedAt:now}};
+ const day=date.replaceAll('-','');
+ const marks={ok:true,code,historySource:'ths',historyReceivedAt:now,priceBasis:'qfq',asOf:date,focusBar:bar,
+  algo:{buy:[{date:day,label:'突破'},{date:day,type:'histzt',label:'事后'}],t:[{date:day,high:11,low:9,amp:20}],
+   lock:[{date:day,note:'趋势未破'}]},paper:{trades:[{date:day,label:'私密'}]}};
+ const check=patch=>chartAlgorithmMarks(chart,{...marks,...patch},code);
+ assert.equal(check({}).get(date).label,'突破、做T区间 9–11 元 · 振幅 20%、趋势未破');
+ for(const patch of [{code:undefined},{ok:false},{symbol:'600001'},{currentQuote:{code:'600001'}}]){
+  assert.equal(stockReceiptMatches({...marks,...patch},code),false);
+  assert.equal(check(patch),null);
+ }
+ for(const patch of [{priceBasis:'hfq'},{historySource:'tx'},{historyReceivedAt:now-1},
+  {closeSnapshotId:'other'},{focusBar:{...bar,close:9}}])assert.equal(check(patch),null);
+ assert.equal(check({algo:{buy:[],lock:[],t:[{date:day,high:11,low:9,amp:21}]}}).size,0);
 });

@@ -1,5 +1,6 @@
 'use strict';
 
+const {savedWindow}=require('./pick-review-horizons');
 const {digest,readEvents}=require('./research-workspace-store');
 const {readResearchCalendar}=require('./research-calendar-source');
 const {aShareCalendarDate}=require('./a-share-calendar');
@@ -8,7 +9,7 @@ const {dailyReview,reviewOriginalPriceWindow}=require('./daily-pick-review');
 const reasons={
  'calendar-unknown':'交易日未核实','pending-close':'尚未收盘','missing-bar':'缺少原日线',
  'invalid-bar':'原日线无效或已撤回',conflict:'资料冲突或撤回','suspended-or-no-volume':'停牌或无成交',
- 'basis-unknown':'价格口径未知','volume-unknown':'成交量未知','corporate-action-unknown':'公司行为待核',
+ 'basis-unknown':'价格口径未知','volume-unknown':'成交量未知','corporate-action-present':'原档声明发生公司行为，未计入表现','corporate-action-unknown':'公司行为待核',
  'invalid-return':'价格变动无效','source-unavailable':'原档案不可用'
 };
 const reason=status=>Object.hasOwn(reasons,status)?reasons[status]:'待核实';
@@ -65,7 +66,7 @@ function readCloseScorecard(options){
  }catch{groups.clear();}
  const counts={up:0,down:0,flat:0,unknown:0},lines=[],proof=[],changes=[];
  for(const row of rows){
-  const first=row.windows[0],events=groups.get(row.code);
+  const first=savedWindow(row.windows,1),events=groups.get(row.code);
   const w=first?.status==='conflict'?{status:'conflict'}:first?.days!==1||first.target!==closeDay?{status:'calendar-unknown'}:
    !events?{status:'source-unavailable'}:reviewOriginalPriceWindow(row,[closeDay],1,events,now);
   // Before the first outcome write, a read-only review can still be

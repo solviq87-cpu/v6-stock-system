@@ -1,0 +1,73 @@
+{
+  "batch": "1149-20",
+  "reviewedCommit": "8745de1874182180cb2a45e04ada9e2a544c38e1",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-shared-wait.py": "7380f665fdcf6b3af8f2956606905a4b748d66abce78e4695106f83fa37d0d2a",
+    "V6_BO/public/nova/market.js": "a329917b05493ca59237d5ff1b43c1ebbbe8fbdb88647fde5fe253d6db235836",
+    "V6_BO/public/nova/muse-live.js": "74fdb3f47428591363ed96dddc64af6cb8e7f83c4789f725c830f6145a00b670",
+    "V6_BO/public/nova/readiness-diagnostics.mjs": "afe1d49670cea999a364ff44820d7956ae02c6dd3753b8990ab6c001bc4923e3",
+    "V6_BO/public/nova/tianshu.html": "c092403a7dfb42b04dbfc5e9a280fc9ef49dee0e388d90f31f88c5643849ad07",
+    "V6_BO/src/core/market-request-governor.js": "f3affd8933e5127f7774a1b0aa296371acc1490789c47c39499e71483ff2b075",
+    "V6_BO/tests/market-request-governor.test.js": "bedad5d745acca48829206cc5f6468c4b74afb7d9affcbd65ca960dc01cdda7c"
+  },
+  "reviewedAt": "2026-12-21T23:52:44+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "原四条只读接口权限与异常边界，不外推竞价胜率、交易资格、通知实收、真机或整卡。",
+  "impactReview": "66fe3e2e 后收盘证据及账户摘要路由判据未改。竞价新增跟踪投影 f643306b，追加同提交双身份逐笔、时钟和详情实操回执。此次共享等待仅诊断投影，不改变请求调度、鉴权或这四条读链。",
+  "evidenceSHA256": {
+    "fayo-1149-auction-archives.json": "d75912406ef895dd94f76bf5988a2cca130c079c416ec97eccfd3ad2a3db6a03",
+    "fayo-1149-auction199.json": "917034c90f796d46f3f403df542ce59161df3331b8a3f0faf777ca20f8955042",
+    "fayo-1149-brief-recovery.json": "c0b0c880caa5f6841f8dd2ebb29e3576eea25d36ee279f2928a92af5e2b5a44e",
+    "fayo-1149-close-recovery.json": "e19015b895f18ad2b978003896e2557b37c1411daf9bfd9e5c75fbeaaecabcc2",
+    "fayo-1149-followup201.json": "42d37597f52f11a91ed55f7801bf12ca72dc0839aa4faa610c4ea83f6790565d",
+    "fayo-1149-read-roles.json": "b8e1b7f2d21b6a907df80b4c9da8308f425e71392e63a8d30178abd19002093d",
+    "fayo-1149-review181.json": "f51b4e31824e6332ebb72f837f7f3442309d06bfd8208c445c1f85b8a35ba8af"
+  },
+  "items": [
+    {
+      "id": "RT002",
+      "subject": "/api/auction-log 路由权限及异常边界 GET V",
+      "group": "C04",
+      "decision": "正式验收",
+      "finding": "竞价流水匿名锁定，双身份读取，非 GET 405、重复参数拒绝，重读 200 且禁缓存。43 条原始归档双宽核对，无改档。后续跟踪按当时开盘依据及报价时点展示或保留未知，未推送。",
+      "evidence": [
+        "fayo-1149-read-roles.json",
+        "fayo-1149-auction199.json",
+        "fayo-1149-followup201.json"
+      ]
+    },
+    {
+      "id": "RT004",
+      "subject": "/api/auction-review 路由权限及异常边界 GET V",
+      "group": "C04",
+      "decision": "正式验收",
+      "finding": "逐股复盘匿名锁定，两身份各拒绝 9 类错误选择和错方法，缺档、损坏、原页重试恢复，无改档。25 条归档区分 7 条撮合前与 18 条开盘。追加 000888 从原流水进入详情，核对追踪时点。",
+      "evidence": [
+        "fayo-1149-auction-archives.json",
+        "fayo-1149-review181.json",
+        "fayo-1149-followup201.json"
+      ]
+    },
+    {
+      "id": "RT008",
+      "subject": "/api/close-review-evidence 路由权限及异常边界 GET E",
+      "group": "C40",
+      "decision": "正式验收",
+      "finding": "公开收盘证据，按原台账及 intelligent-linkage-theme-http.test.js 第 14 行保留登录观看权限，编辑工作台仍隔离。匿名锁定、双身份拒绝错方法、10 种错误请求和 3 个无效日期。日历与详情断线重试后读回原档 50 封板、17 炸板，页面 74.6%，禁缓存。",
+      "evidence": [
+        "fayo-1149-close-recovery.json"
+      ]
+    },
+    {
+      "id": "RT011",
+      "subject": "/api/decision-center/account-summary 路由权限及异常边界 GET E",
+      "group": "C37",
+      "decision": "正式验收",
+      "finding": "账户摘要仅编辑无参 GET。匿名与观看拒绝，观看页无私密请求。两种错参 400、错误方法 405，双宽首页断线后重试恢复原四类空状态，私密禁缓存，未发通知。",
+      "evidence": [
+        "fayo-1149-brief-recovery.json"
+      ]
+    }
+  ]
+}

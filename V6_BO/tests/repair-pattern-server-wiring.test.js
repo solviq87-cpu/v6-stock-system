@@ -798,3 +798,97 @@ test('real candidate and plan projections preserve explicit quote identity and b
     }
   }
 });
+
+test('wash screens count missing sector and quote once, never as cold or zero-hit',async()=>{
+ const x=fixture({stocks:[stock(),stock({code:'600002',turnover:null})],
+  extra:{sectorHeat:()=>({unknown:true,hot:false,rank:null})}});
+ const d=await x.scan();
+ assert.equal(d.washCoverage.unjudged,2);
+ assert.equal(d.washCoverage.reasons.sector,1);
+ assert.equal(d.washCoverage.reasons.quote,1);
+ assert.equal(d.nCold,0);assert.equal(d.count,null);
+ assert.equal(d.completeForScope,false);assert.equal(x.calls.klines.length,0);
+});
+test('wash screens distinguish absent, observation-only and reported negative main funds',async()=>{
+ for(const data of [null,{today:0},{today:0,mainPct:0},{today:3e6,mainPct:2}]){
+  const observation=data?.today>0;
+  const x=fixture({extra:{klineFlowOf:async()=>({data,observation})}});
+  const d=await x.scan();
+  const known=data?.mainPct===0;
+  assert.equal(d.washCoverage.reasons.funds,known?0:1);
+  assert.equal(d.scanned,known?1:0);
+  assert.equal(d.count,known?0:null);assert.equal(d.items.length,0);
+ }
+});
+test('expired base quote never enters wash ranking or depresses the market average',async()=>{
+ const x=fixture({stocks:[stock({quoteAt:initialTime-600001,pct:-4})]});
+ const d=await x.scan();
+ assert.equal(d.washCoverage.reasons.quote,1);
+ assert.equal(d.count,null);assert.equal(x.calls.klines.length,0);
+});
+
+test('wash rechecks missing sector evidence without a new quote and rejects detached limit groups',async()=>{
+  const row={code:'600003',sector:'电子'};
+  const x=fixture({stocks:[stock(),stock({code:'600002'})],extra:{
+    sectorRankMap:()=>new Map(),sectorOfStock:s=>s.code==='600002'?'未知':'电子'
+  }});
+  vm.runInContext(productionFunction('sectorHeat'),x.context);
+  Object.assign(x.state,{ztDay:'20200101',ztPool:[row],ztBySector:{电子:[row]}});
+  const first=await x.scan();
+  assert.equal(first.washCoverage.reasons.sector,2);
+  assert.deepEqual({...first.washCoverage.sectorGaps},{membership:1,heat:1,market:0});
+  x.state.ztDay=x.context.todayStr();
+  x.state.ztPool=[{...row}];
+  assert.equal(await x.context.washTrendScan(),first);
+  x.state.ztBySector={电子:x.state.ztPool};
+  const ready=await x.context.washTrendScan();
+  assert.equal(ready.washCoverage.reasons.sector,1);
+  assert.equal(ready.items.length,1);
+  x.state.ztPool=[];
+  assert.equal((await x.context.washTrendScan()).items.length,0);
+});
+
+test('wash drops delayed analysis if sector membership changes before commit',async()=>{
+  let name='电子';
+  const x=fixture({extra:{sectorOfStock:()=>name}});
+  x.context.klineRows=async()=>{name='证券';return x.bars;};
+  assert.equal((await x.scan()).status,'computing');
+  assert.equal(x.calls.captures.length,0);
+  assert.equal(x.calls.registeredPlans.length,0);
+  assert.equal((await x.scan()).items.length,0);
+});
+
+test('wash cannot pick a theme using yesterday’s limit group or reuse an expired rank',async()=>{
+  let ranks=new Map([['电子',5],['化工',80]]);
+  const x=fixture({extra:{sectorRankMap:()=>ranks}});
+  for(const name of ['sectorOfStock','pickTopSector','sectorHeat'])
+    vm.runInContext(productionFunction(name),x.context);
+  const member={code:x.state.stocks[0].code},other={code:'600003',sector:'化工'};
+  Object.assign(x.state,{ztDay:'20200101',ztPool:[other],ztBySector:{化工:[other]},
+    sectorsDay:'20200101',sectors:[{leaderCode:member.code,name:'证券'}],
+    secStocks:new Map(['化工','电子'].map(name=>[name,{list:[member]}]))});
+  assert.equal((await x.scan()).items[0].sector,'电子');
+  ranks=new Map();
+  const expired=await x.context.washTrendScan();
+  assert.equal(expired.count,null);
+  assert.equal(expired.washCoverage.sectorGaps.heat,1);
+  assert.equal(expired.nCold,0);
+});
+
+test('wash and accumulation enforce the raw capitalization floor before rounding and after tracking',async()=>{
+ for(const pct of [-1,1.75]){
+  const x=fixture({stocks:[stock({pct,floatCap:3999000000}),stock({pct,code:'600002',floatCap:4000000000}),
+   stock({pct,code:'600003',floatCap:null})]});
+  const result=await x.scan();
+  assert.deepEqual(x.calls.klines,['600002']);
+  assert.equal(result.washCoverage.belowCap,1);
+  assert.equal(result.washCoverage.reasons.quote,1);
+  assert.equal(result.washCoverage.unjudged,1);
+  assert.ok(result.note.includes('流通市值低于40亿 1 只'));
+ }
+ const x=fixture({stocks:[stock({floatCap:3999000000})],tracked:[priorSignal()]});
+ const result=await x.scan();
+ assert.equal(x.calls.klines.length,1);
+ assert.equal(result.items.length,0);
+ assert.equal(x.calls.captures.at(-1).signals.length,1);
+});

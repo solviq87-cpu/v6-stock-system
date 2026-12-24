@@ -1,0 +1,90 @@
+{
+  "inputs": {
+    "000586": {
+      "hash": "1a00d5c980b641e28e46c3588ead9a178b1369a18c4dc2a523f248a28d121d85",
+      "receivedAt": 1797845420195,
+      "to": "2026-12-21",
+      "bars": 101,
+      "values": {
+        "close": 12.61,
+        "close20": 8.83,
+        "ma5": 11.162,
+        "ma20": 9.613,
+        "ma50": 10.1228,
+        "ma5Prev": 10.524000000000001,
+        "ma20Prev": 9.424,
+        "vol20": 90997,
+        "atr14": 0.7164285714285716,
+        "rsi14": 77.88944723618089
+      }
+    },
+    "002045": {
+      "hash": "341d0c573fe30688717e3ece49925b357b872ade6e9edb42cd7e5b0e47e557ba",
+      "receivedAt": 1797845510817,
+      "to": "2026-12-21",
+      "bars": 101,
+      "values": {
+        "close": 14.81,
+        "close20": 8.83,
+        "ma5": 12.352,
+        "ma20": 9.8785,
+        "ma50": 9.4956,
+        "ma5Prev": 11.358,
+        "ma20Prev": 9.5795,
+        "vol20": 419819.55,
+        "atr14": 0.8035714285714287,
+        "rsi14": 83.41232227488152
+      }
+    }
+  },
+  "views": [
+    {
+      "width": 390,
+      "source": "cache",
+      "results": [
+        {
+          "code": "000586",
+          "count": 17,
+          "digest": "d1ff51455bacf171b3cbcb7d3df114067b769aaecb56388b3906182a9e860e67",
+          "config": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+          "observedAt": 1797845420195
+        },
+        {
+          "code": "002045",
+          "count": 17,
+          "digest": "d1ff51455bacf171b3cbcb7d3df114067b769aaecb56388b3906182a9e860e67",
+          "config": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+          "observedAt": 1797845510817
+        }
+      ],
+      "negativeField": "observedAt",
+      "cleared": true,
+      "recovered": true
+    },
+    {
+      "width": 1440,
+      "source": "disk",
+      "results": [
+        {
+          "code": "000586",
+          "count": 17,
+          "digest": "d1ff51455bacf171b3cbcb7d3df114067b769aaecb56388b3906182a9e860e67",
+          "config": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+          "observedAt": 1797845420195
+        },
+        {
+          "code": "002045",
+          "count": 17,
+          "digest": "d1ff51455bacf171b3cbcb7d3df114067b769aaecb56388b3906182a9e860e67",
+          "config": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+          "observedAt": 1797845510817
+        }
+      ],
+      "negativeField": "to",
+      "cleared": true,
+      "recovered": true
+    }
+  ],
+  "notifications": 0,
+  "scope": "original receipt only, no per-session first knowledge or trading; browser-only negative controls"
+}

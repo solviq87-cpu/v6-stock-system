@@ -6,9 +6,9 @@ const {createOpenFixture}=require('./helpers/v6-studio-fixture');
 const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
 const source=fs.readFileSync(path.resolve(__dirname,'../server.js'),'utf8');
 const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
-async function fixture(t,setup,count=10){
+async function fixture(t,setup,count=10,base=source){
  assert.ok(source.includes(anchor));
- const serverSource=source.replace(anchor,anchor+`
+ const serverSource=base.replace(anchor,anchor+`
   S.stocksAt=Date.now()-500;
   S.stocksVersion='a'.repeat(64);
   for(const row of S.stocks)Object.assign(row,{quoteAt:Date.now()-1000,receivedAt:S.stocksAt,quoteSource:'tencent'});
@@ -21,6 +21,7 @@ async function fixture(t,setup,count=10){
 test('quant HTTP keeps live zero and missing distinct from prior K bars and reconciles the actual scan',async t=>{
  const f=await fixture(t,`
   S.stocks[0].pct=0;
+  S.stocks[0].receivedAt=S.stocksAt+1; // non-winner received after the batch
   S.stocks[1].turnover=0;
   S.klines.delete('600002');
   S.stocks.push({...S.stocks[3],price:88});
@@ -36,13 +37,15 @@ test('quant HTTP keeps live zero and missing distinct from prior K bars and reco
  assert.equal(zero.turnover,0);assert.equal(zero.turnoverRatio,0);assert.equal(zero.volRatio,null);
  assert.deepEqual(zero.hitIds,[2]);
  const coverage=reply.scanCoverage;
- assert.equal(reply.totalScanned,5);
+ assert.equal(reply.totalScanned,4);
  assert.equal(coverage.receivedRows,11);
  assert.equal(coverage.duplicateRows,1);
  assert.equal(coverage.ambiguousSymbols,1);
  assert.equal(coverage.missingHistory,1);
- assert.equal(coverage.invalidQuote,2);
+ assert.equal(coverage.invalidQuote,3);
+ assert.equal(coverage.invalidBatchClock,2);
  assert.equal(coverage.excludedByPolicy,1);
+ assert.equal(coverage.missingReceiptTime,0); // late wire rows never enter evaluated
  assert.equal(coverage.missingPct,1);
  assert.equal(coverage.missingTurnover,1);
  assert.equal(coverage.evaluated,reply.totalScanned);
@@ -50,7 +53,7 @@ test('quant HTTP keeps live zero and missing distinct from prior K bars and reco
  assert.equal(coverage.zeroHitsVerified,false);
  assert.equal(reply.completeForScope,false);
  const matches=(await f.request('/api/v6/matches?limit=1')).body;
- assert.equal(matches.totalScanned,5);assert.equal(matches.totalStocks,3);
+ assert.equal(matches.totalScanned,4);assert.equal(matches.totalStocks,3);
  assert.equal(matches.completeForScope,false);
  assert.deepEqual(matches.scanCoverage,coverage);
  const file=path.join(f.tmp,'data','v6-matches-display-snapshot.json');
@@ -353,7 +356,44 @@ test('pool 08 and mobile project the same bounded move cache without advancing t
  const mobile=(await f.request('/api/mobile-digest','GET',null,f.viewerToken)).body.abMove;
  assert.equal(mobile.count,3);
  assert.equal(mobile.validThrough,first.validThrough);
+ assert.ok(first.barsVersion>0);
+ assert.equal(state.barsVersion,first.barsVersion);
+ assert.equal(mobile.barsVersion,first.barsVersion);
  assert.deepEqual(mobile.top.map(row=>row.code),all.items.map(row=>row.code));
+});
+
+test('daily eviction invalidates live movement projections without mutating historical snapshots',()=>{
+ const vm=require('node:vm');
+ const S={klines:new Map(),stocks:[],stocksAt:10,stocksVersion:'v1'};
+ const cache={};
+ const methods=source.slice(source.indexOf('const KLINE_MEM_TTL ='),source.indexOf('let _sweepDay ='))+
+   source.slice(source.indexOf('function mobileAbnormalMove('),source.indexOf('// jz 轮：盘中强势票扫描'));
+ const {klineSet,sweepKlineMemory,abnormalMoveView:project,mobileAbnormalMove:mobile}=vm.runInNewContext(
+   methods+'\n({klineSet,sweepKlineMemory,abnormalMoveView,mobileAbnormalMove})',
+   {S,Date:{now:()=>10},_abMoveCache:cache,ABMOVE_CACHE_MS:60000});
+ klineSet('600001',{});
+ const row={asOf:11,barsVersion:S.klineRevision,stockSnapshotVersion:'v1',items:[{code:'600001'}],total:1,count:1};
+ Object.assign(cache,{ts:11,data:row,batch:S.stocks,batchAt:10,batchVersion:'v1',barsVersion:S.klineRevision});
+ sweepKlineMemory(10+1800000);
+ assert.equal(project(row,'state',true,12).count,1);
+ sweepKlineMemory(11+1800000);
+ assert.equal(S.klines.size,0);
+ for(const kind of ['state','mobile']){
+   const original=kind==='state'?row:mobile(row);
+   const view=project(original,kind,true,13);
+   assert.equal(view.status,'stale');
+   assert.equal(view.count,null);
+   assert.equal(view.previousObservation,original);
+   assert.equal(project(original,kind,false,13),original);
+ }
+ for(let i=0;i<1501;i++)klineSet(String(i),{});
+ const revision=S.klineRevision;
+ sweepKlineMemory(11);
+ assert.equal(S.klines.size,1000);
+ assert.ok(S.klineRevision>revision);
+ const after=S.klineRevision;
+ sweepKlineMemory(11);
+ assert.equal(S.klineRevision,after);
 });
 
 test('an expired or superseded movement record stays historical for both projections',()=>{
@@ -451,6 +491,16 @@ test('published wash read never starts the producer, even on a miss, forced requ
   },0);
  `);
  const url='/api/wash-trend/published?force=1';
+ for(const path of ['/api/wash-trend','/api/wash-trend?force=1','/api/wash-trend?publishedOnly=1']){
+  const miss=await f.request(path);
+  assert.equal(miss.body.status,'not-ready');assert.equal(miss.body.canNotify,false);
+  assert.equal(miss.body.count,undefined);assert.match(miss.headers['cache-control'],/no-store/);
+ }
+ for(const path of [url,'/api/wash-trend?publishedOnly=1']){
+  assert.equal((await f.request(path,'POST',{})).status,405);
+ }
+ const main=await f.request('/api/wash-trend?board=main');
+ assert.equal(main.body.publishedOnly,true);assert.equal(main.body.items[0].code,'600000');
  for(const board of ['all','gem']){
   const r=await f.request(url+'&board='+board);
   assert.equal(r.body.status,'not-ready');assert.equal(r.body.count,undefined);
@@ -469,6 +519,8 @@ test('live pool evidence date follows the original quote publication, never the 
  const r=(await f.request('/api/quant-picks?max=50')).body;
  assert.equal(r.snapshotDay,'20261116');
  assert.equal(r.stockSnapshotVersion,'a'.repeat(64));
+ for(const key of ['marketFrozen','freezeUnavailable','snapshotRetained','boardFallback'])
+  assert.equal(r[key],false,key);
  const old=await fixture(t,`
   for(const row of S.stocks)row.quoteAt-=3*86400000;
   S.candidatePool=[{code:'600002',quoteAt:Date.now()-100,price:11,quoteSource:'tencent'}];
@@ -566,6 +618,18 @@ test('six-rule profit evidence retains precise units, zero and missing after res
  `,9);
  const reply=(await f.request('/api/quant-picks?board=all&max=50','POST',{})).body;
  const stored=createV6MatchesSnapshotStore({file:path.join(f.tmp,'data','v6-matches-display-snapshot.json')}).page({limit:50});
+ const matches=(await f.request('/api/v6/matches')).body;
+ assert.equal(reply.archiveStatus,'saved');
+ assert.match(reply.matchArchiveChecksum,/^[a-f0-9]{64}$/);
+ assert.equal(reply.snapshotId,matches.snapshotId);
+ assert.notEqual(reply.snapshotId,stored.snapshotId);
+ for(const publication of [matches,stored]){
+  assert.equal(publication.matchArchiveChecksum,reply.matchArchiveChecksum);
+  assert.equal(publication.asOf,reply.asOf);
+  assert.deepEqual(publication.scanCoverage,reply.scanCoverage);
+  const decisions=data=>data.items.map(x=>[x.code,x.quoteAt,x.price,x.score,x.hit.map(h=>[String(h.id),h.text])]);
+  assert.deepEqual(decisions(publication),decisions(reply));
+ }
  for(const output of [reply,stored]){
   const rows=output.items.slice().sort((a,b)=>a.code.localeCompare(b.code));
   assert.equal(rows.length,9);
@@ -669,4 +733,55 @@ test('an unbound daily snapshot is a gap in both market scans even when its file
  assert.equal(moves.scanCoverage.missingByReason.invalidHistory,2);
  assert.equal(moves.scanCoverage.evaluated,1);
  assert.equal(moves.scanCoverage.fullMarketCertified,false);
+});
+test('C03 revocation at activation leaves no visible or durable matches and allows an authorized retry',async t=>{
+ const activate='const activate=()=>{';
+ assert.ok(source.includes(activate));
+ const base=source.replace(activate,activate+`
+   if(opts.requestCurrent&&!globalThis.revokedOnce){
+     globalThis.revokedOnce=true;
+     require('./src/research/shortline-notice-scheduler').revokeNoticeAuthority();
+   }
+ `);
+ const f=await fixture(t,'',3,base);
+ const scan=()=>f.request('/api/quant-picks?board=all&max=50','POST',{});
+ const file=path.join(f.tmp,'data','v6-matches-display-snapshot.json');
+ assert.equal((await scan()).status,401);
+ assert.equal(fs.existsSync(file),false);
+ assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
+ const retry=await scan();
+ assert.equal(retry.status,200);
+ assert.equal(retry.body.totalScanned,3);
+ assert.equal((await f.request('/api/v6/matches')).body.totalScanned,3);
+ assert.equal(createV6MatchesSnapshotStore({file}).page({limit:50}).totalScanned,3);
+});
+
+test('same batch concurrent quant readers join one scan and respect individual limits',async t=>{
+ const f=await fixture(t,`
+   const original=quantHistoryBatches;
+   let scans=0;
+   quantHistoryBatches=async function*(...args){
+     if(++scans!==1)throw Error('duplicate scan');
+     await new Promise(resolve=>setTimeout(resolve,250));
+     yield* original(...args);
+   };
+ `,4);
+ const replies=await Promise.all([1,50,2].map(max=>f.request('/api/quant-picks?max='+max)));
+ assert.deepEqual(replies.map(r=>r.body.items.length),[1,4,2]);
+ assert.equal(new Set(replies.map(r=>r.body.asOf)).size,1);
+ assert.equal(fs.existsSync(path.join(f.tmp,'data','v6-matches-display-snapshot.json')),false);
+});
+
+test('live quant scan rejects a shortened turnover denominator and retains independent hits',async t=>{
+ const f=await fixture(t,`
+  const k=S.klines.get('600001');
+  S.klines.set('600001',{...k,rows:k.rows.map((r,i)=>i===k.rows.length-3?{...r,turnover:null}:r)});
+ `,3);
+ const reply=(await f.request('/api/quant-picks?board=all&max=50','POST',{})).body;
+ const pick=reply.items.find(x=>x.code==='600001');
+ assert.equal(pick.turnoverRatio,null);
+ assert.deepEqual(pick.hitIds,[2]);
+ assert.equal(reply.scanCoverage.missingTurnoverRatio,1);
+ assert.equal(reply.scanCoverage.completeForScope,false);
+ assert.ok(reply.items.find(x=>x.code==='600000').hitIds.includes(3));
 });

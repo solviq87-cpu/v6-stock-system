@@ -39,6 +39,13 @@ test('automatic research coalesces reads, follows the next session and never re-
  assert.equal(first.research36.evaluations.length,36);assert.equal(first.research36.pipeline.barsUsed,first.stock.bars.length);
  assert.equal(first.history,null);assert.equal(first.canTrade,false);
  publicRecord={day:friday,facts:{status:'封住'}};
+ const {closeMeasurements}=require('../src/research/automatic-research');
+ const measurement=closeMeasurements(first,symbol,friday);
+ assert.equal(measurement.observations[0].value,first.stock.bars.at(-1).close);
+ assert.equal(Object.values(measurement.byRule).flat().length,36);
+ assert.equal(closeMeasurements(first,symbol,monday),null);
+ assert.equal(closeMeasurements({...first,stock:{...first.stock,observedAt:close(monday)}},symbol,friday),null);
+ assert.equal(closeMeasurements({...first,research36:{...first.research36,canTrade:true}},symbol,friday),null);
  const supplemented=await run(symbol);assert.deepEqual(supplemented.publicReview,publicRecord);
  assert.notEqual(supplemented.publicReview,publicRecord);assert.ok(Object.isFrozen(supplemented));
  assert.throws(()=>{supplemented.publicReview.facts.status='mutated';},TypeError);
@@ -55,6 +62,30 @@ test('replay observes field-level receipt times, preserves true zero and rejects
  const history=causalHistory(stock,dates);assert.equal(history.source,'imported');assert.equal(history.stocks[0].bars[0].amount,0);
  assert.equal(history.stocks[0].bars[0].tradable,undefined);assert.equal(validateUpload(history,{now:close(monday)}),null);
  assert.equal(causalHistory({...stock,bars:bars.filter((_,i)=>i!==20)},dates),null);
+});
+test('first receipt audit distinguishes price from later amount and rejects invalid status clocks',()=>{
+ const dates=calendar.slice(-40),bars=dates.map(d=>({...bar(d),statusKnownAt:-1,tradable:true}));
+ const audit={},stock={symbol,provider:'sina',bars},b=bars[2],price=b.knownAt;
+ Object.assign(b,{priceKnownAt:price,firstObservedAt:price+86400000,knownAt:price+86400000,amount:5,amountKnownAt:price+86400000});
+ const replay=causalHistory(stock,dates,audit).stocks[0].bars;
+ assert.equal(replay[2].amount,undefined);assert.equal(replay[2].tradable,undefined);
+ assert.deepEqual(audit,{total:40,onTime:40,late:0,unverified:0,replay:40});
+ delete b.priceKnownAt;
+ bars[3].firstObservedAt=0;
+ causalHistory(stock,dates,audit);
+ assert.deepEqual(audit,{total:40,onTime:38,late:1,unverified:1,replay:36});
+});
+test('replay withholds late limit details and keeps the opening evidence gap explicit',()=>{
+ const dates=calendar.slice(-40),bars=dates.map(d=>bar(d));
+ const open=Date.parse(dates[2]+'T09:30:00+08:00');
+ Object.assign(bars[2],{limitReferencePrice:10,limitUpPrice:11,limitKnownAt:open});
+ Object.assign(bars[3],{limitUpPrice:12,limitKnownAt:close(dates[4])});
+ const projected=causalHistory({symbol,provider:'sina',bars},dates).stocks[0].bars;
+ assert.equal(projected[2].limitKnownAt,open);
+ assert.equal(projected[2].limitReferencePrice,10);
+ assert.equal(projected[3].limitUpPrice,undefined);
+ assert.equal(projected[3].limitKnownAt,null);
+ assert.equal(projected[4].limitKnownAt,undefined);
 });
 test('public daily backup handles a failed primary and excludes the unfinished daily candle',async()=>{
  const at=Date.parse(monday+'T10:30:00+08:00'),bars=[friday,monday].map(day=>({day,open:'10',high:'11',low:'9',close:'10',volume:'30000'}));
@@ -131,4 +162,60 @@ test('selection does not inherit a different close receipt, timestamp or measure
  for(const key of ['pct','turnover','volume','amount','quoteRecordId','currentCardObservation','at'])assert.equal(picked[key],undefined,key);
  assert.equal(picked.closeObservation.quoteRecordId,observation.quoteRecordId);
  assert.equal(picked.closeObservation.turnover,9);
+});
+
+test('closing measurements retain non-tradable candidate statuses separately from matches',()=>{
+ const day='2026-12-18',symbol='002077',at=Date.parse(day+'T16:00:00+08:00');
+ const bars=Array.from({length:20},(_,i)=>{
+  const t=at-(19-i)*86400000;
+  return {date:new Date(t).toISOString().slice(0,10),knownAt:t,close:10,volume:100,provider:'tencent',priceBasis:'unadjusted'};
+ });
+ const stock={symbol,code:symbol,provider:'tencent',observedAt:at,priceBasis:'unadjusted',bars};
+ const evaluations=Array.from({length:36},(_,i)=>({id:'r'+i,productionEnabled:false,canTrade:false,status:i===0?'research_candidate':'insufficient_data'}));
+ const data={stock,symbol,provider:'tencent',asOf:at,canTrade:false,tradeDate:day,requestedDay:day,
+  research36:{code:symbol,asOf:at,researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false,
+    evaluations,inputHash:'a'.repeat(64),configHash:'b'.repeat(64)}};
+ const {closeMeasurements}=require('../src/research/automatic-research');
+ const read=()=>closeMeasurements(data,symbol,day,at);
+ assert.deepEqual(read().byRule.research_candidate,['r0']);
+ assert.deepEqual(read().byRule.matched,[]);
+ evaluations[0].canTrade=true;
+ assert.equal(read(),null);
+});
+
+test('a vendor flow cannot attach to a conflicting close or rely on the URL alone',async()=>{
+ const row={opendate:friday,r0_net:'22254416.5000',trade:'9.85'};
+ const read=(expectedClose,rows=[row])=>fetchCloseFlow(symbol,friday,{expectedClose,clock:()=>close(friday),
+  request:async url=>({status:200,raw:Buffer.from(JSON.stringify(url.includes('eastmoney')?
+   {rc:0,data:{code:symbol,market:1,klines:[[friday,99,...Array(9).fill(0),9.86,0,0,0].join(',')]}}:rows))})});
+ assert.equal(await read(9.84),null);
+ assert.equal(await read(9.85,[row,row]),null);
+ assert.equal(await read(9.85,[{...row,revoked:true}]),null);
+ assert.equal((await read(9.85)).flowClose,9.85);
+ assert.equal((await read(9.86)).mainInflow,99);
+ assert.equal(await fetchCloseFlow(symbol,friday,{clock:()=>close(friday),
+  request:async()=>({raw:Buffer.from(JSON.stringify([row]))})}),null);
+});
+
+test('memory history is bounded to the warm research scope and does not fetch on miss',async t=>{
+ const paths=readerPaths(t);
+ let time=close(friday),options=paths,requests=0;
+ t.mock.method(Date,'now',()=>time);
+ const run=createAutomaticResearch({paths:()=>options,getDay:()=>friday,clock:()=>time,
+  calendar:()=>({tradeDates:calendar}),fetchHistory:async()=>{
+   requests++;
+   return {status:'observed-unverified',priceBasis:'unadjusted',units:{volume:'shares'},retrievedAt:time,
+    stock:{symbol,source:'sina',provider:'sina',priceBasis:'unadjusted',bars:calendar.filter(d=>d<=friday).map(d=>bar(d,time))},
+    provenance:{source:'sina'}};
+  }});
+ assert.equal(run.cachedDaily(symbol),null);
+ await run(symbol);
+ assert.equal(run.cachedDaily(symbol).src,'sina');
+ assert.equal(run.cachedDaily('600002'),null);
+ options=readerPaths(t);
+ assert.equal(run.cachedDaily(symbol),null);
+ options=paths;
+ time+=300000;
+ assert.equal(run.cachedDaily(symbol),null);
+ assert.equal(requests,1);
 });

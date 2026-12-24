@@ -59,7 +59,21 @@ test('every original producer horizon consumes compatible frozen history, retain
  assert.equal(row.firstFreezeHash,frozen.hash);assert.equal(row.price,10);
  for(const task of row.tasks){assert.equal(task.status,'observed');assert.ok(Math.abs(task.changePct+5)<1e-8);assert.equal(task.netReturn,null);}
  assert.equal(result.producerReview.performanceCertified,false);
- const research=readPickReviewResearch({...cfg,day:originDay,now:now+1000});
+ const originalRead=store.readEvents,reads=new Map();
+ let unavailable=true;
+ const probe=t.mock.method(store,'readEvents',(file,options)=>{
+  reads.set(file,(reads.get(file)||0)+1);
+  if(file===cfg.workspaceRoot&&unavailable)throw Error('workspace unavailable');
+  return originalRead(file,options);
+ });
+ const request=()=>readPickReviewResearch({...cfg,day:originDay,now:now+1000});
+ assert.equal(request().producerReview.historyStatus,'unavailable');
+ assert.equal(reads.get(cfg.workspaceRoot),1,'no second, inconsistent attempt inside a failed request');
+ unavailable=false;
+ const research=request();
+ assert.equal(reads.get(cfg.workspaceRoot),2,'new request reopens the verified observation chain once');
+ assert.equal(reads.get(path.join(cfg.root,originDay)),2,'one frozen journal pass per request');
+ probe.mock.restore();
  assert.deepEqual(research.producerReview.rows[0].tasks.map(t=>t.originalWindowVerified),[true,true,true,true,true]);
  assert.ok(row.tasks.every(t=>!Object.hasOwn(t,'originalWindowVerified')));
  assert.equal(research.strategyEvaluation.summary.selected,0,'independent selections do not acquire central admission');
@@ -422,4 +436,49 @@ test('the original 870-row trend scope writes 4350 compact registrations and the
  assert.deepEqual(old.producerReview.rows[0].tasks,read.producerReview.rows[0].tasks);
  assert.equal(old.producerReview.rows[0].price,read.producerReview.rows[0].price);
  assert.throws(()=>captureProducerPublication({producer:'trend-pool',sourceDay:day,rows:Array(871).fill(raw[0])},{capturedAt:now}));
+});
+
+test('repeat close scan does not register again, but new evidence, model and discrepancies remain distinct',t=>{
+ const cfg=setup(t),firstRow=rows(1)[0];
+ for(const producer of ['trendScan','steadyUp','ztPre']){
+  const make=(stamp,raw={},context={})=>publication(producer,[{...firstRow,trendScannedAt:stamp,...raw}],stamp,{
+   sourceContext:{day,stale:false,publication:{model:'b'.repeat(64),codes:[firstRow.code],scannedAt:stamp,...context}}
+  });
+  const a=make(at),b=make(at+1);
+  assert.equal(a.key,b.key);
+  assert.equal(b.sourceContext.publication.scannedAt,at+1);
+  assert.equal(b.rows[0].trendScannedAt,at+1);
+  const stored=write(cfg.root,a,at+10),again=write(cfg.root,b,at+10);
+  assert.equal(again.reused,true);
+  assert.equal(again.hash,stored.hash);
+  assert.equal(again.data.rows[0].tasks[0].id,stored.data.rows[0].tasks[0].id);
+  for(const other of [make(at+1,{price:11}),make(at+1,{researchEvidence:{...firstRow.researchEvidence,receivedAt:at-1}}),
+   make(at+1,{trendScannedAt:at}),make(at+1,{}, {model:'c'.repeat(64)}),make(at+1,{}, {codes:['600001']})])
+   assert.notEqual(other.key,a.key);
+ }
+});
+
+test('an independent close binds only on first registration and never retrofits a superseded receipt',t=>{
+ const cfg=setup(t),code='600000',quoteAt=Date.parse(day+'T15:00:01+08:00'),receivedAt=quoteAt+1000;
+ const raw={code,name:'测试证券',price:10,researchEvidence:{tradeDate:day,source:'tx',receivedAt:at-5000}};
+ const q={status:'aligned',code,tradeDate:day,source:'tencent',quoteAt,receivedAt,preClose:10,adjustedPrevious:10,
+  historyReceivedAt:at-5000,price:10,adjustedClose:10,label:null,reportedPct:0,changePct:0,canTrade:false,canNotify:false,canTrain:false,retrospective:true};
+ q.quoteRecordId=require('../src/core/quote-observation-view').quoteRecordId({...q,quoteSource:q.source,priceBasis:'unadjusted'});
+ function record(producer,stamp,proof){
+  const sourceContext={day,stale:false,publication:{model:'b'.repeat(64),codes:[code],scannedAt:stamp}};
+  if(proof)sourceContext.originalCloses={0:proof};
+  return write(cfg.root,publication(producer,[{...raw,trendScannedAt:stamp}],stamp,{sourceContext}));
+ }
+ record('trendScan',at,null);
+ record('trendScan',at+1,q);
+ record('steadyUp',at+2,q);
+ record('ztPre',at+3,{...q,quoteRecordId:'0'.repeat(64)});
+ const report=dailyReview({...cfg,day,now:at+4}).producerReview;
+ assert.equal(report.rows.length,3);
+ for(const r of report.rows){
+  if(r.producer==='steadyUp'){
+   assert.equal(r.source,'tencent');assert.equal(r.originalClose.quoteRecordId,q.quoteRecordId);
+   assert.equal(r.priceBasis,'unadjusted');assert.equal(r.tasks[0].status,'pending-close');
+  }else{assert.equal(r.source,'tx');assert.equal(r.priceBasis,null);assert.equal(r.originalClose,undefined);}
+ }
 });

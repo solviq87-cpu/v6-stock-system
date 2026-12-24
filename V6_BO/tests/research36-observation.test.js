@@ -111,3 +111,41 @@ test('a checked market close exposes only evidenced predicates and never a live 
  }
  assert.ok(!review({low:11}).derivedFields.includes('closeLocation'));
 });
+
+test('dated review uses only the verified continuous suffix and discloses the break',()=>{
+ const {obs,dates}=fixture();
+ obs.stock.bars.splice(40,2);
+ obs.stock.bars.splice(7,1);
+ const run=end=>compileObservation(obs,{tradingDates:dates,reviewEnd:end});
+ assert.equal(run().input.stock.bars.length,0);
+ assert.equal(run(dates.at(-2)).input.stock.bars.length,0);
+ const {input,reviewWindow}=run(dates.at(-1));
+ assert.deepEqual(reviewWindow,{start:dates[42],end:dates.at(-1),excluded:39,lastMissing:dates[41]});
+ assert.deepEqual(input.stock.bars.map(b=>b.date),dates.slice(42));
+ assert.equal(input.stock.features.relativeReturn60Pct,undefined);
+ assert.equal(input.stock.features.priorBreakoutRetestHeld,undefined);
+ obs.stock.bars[0].high=0;
+ assert.equal(run(dates.at(-1)).input.stock.bars.length,0);
+});
+
+test('Tencent whole lots vs THS shares require exact quote lineage before prior-close isolation',()=>{
+ const {evaluateClose}=require('../src/strategy/research36-close');
+ const code='600884',date='2026-12-22',now=1797933268092;
+ const b={date,close:9.85,open:10,low:9.8,high:10.1,adjustedPreviousClose:10,periodComplete:true,
+  volumeStatus:'reported',amountStatus:'reported',volumeShares:23931717,amountYuan:237314270};
+ const m={code,tradeDate:date,source:'tencent',scope:'market-close',historySource:'ths',price:b.close,
+  retrospective:true,canTrade:false,canTrain:false,canNotify:false,availableAt:now,quoteAt:1797927275000,
+  historyVolumeShares:b.volumeShares,historyAmountYuan:b.amountYuan,amountUnit:'CNY',amountYuan:237310000,
+  volumeShares:23931700,volumeComparison:'rounded-lots',closeSnapshotId:'a'.repeat(24),quoteRecordId:'b'.repeat(64)};
+ function check(provider='tencent',bar={},changes={}){
+  const snapshot={provider,source:provider,originalArchive:true,volumeUnit:'shares',priceBasis:'unadjusted',
+   observationHash:'c'.repeat(64),receivedAt:now};
+  const reader={read:()=>({rows:[{close:9},{...b,volume:m.volumeShares,...bar}],readMeta:{snapshot},
+   observationHash:snapshot.observationHash,researchOnly:true,canTrade:false,canNotify:false})};
+  return evaluateClose({code,date},{focusBar:b,closeMeasures:{...m,...changes}},now,reader);
+ }
+ assert.ok(check());
+ for(const args of [['sina'],[undefined,{volume:23931701}],[undefined,{open:9.9}],
+  [undefined,{},{amountYuan:237320000}],[undefined,{},{closeSnapshotId:''}],[undefined,{volume:23931800},{volumeShares:23931800}]])
+  assert.throws(()=>check(...args),/原始日线与收盘证据冲突/);
+});

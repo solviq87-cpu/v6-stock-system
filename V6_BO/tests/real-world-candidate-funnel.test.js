@@ -35,6 +35,10 @@ test('two-day rank needs both observed turnovers and a consistent quote and hist
  const {twoDayTurnover}=require('../src/core/candidate-scan-coverage');
  const bars=['09','10','11','12','13'].map(d=>({date:'2026-11-'+d,turnover:2})),day=bars.at(-1).date;
  const stock={turnover:0,tradeDate:'20261113'};
+ const mean=(today,prior)=>twoDayTurnover({...stock,turnover:today},[...bars.slice(0,-2),{...bars.at(-2),turnover:prior},bars.at(-1)],day);
+ assert.equal(mean(1.35,1.09),mean(1.17,1.27),'002913 and 002169 share exactly 1.22 percent');
+ assert.equal(mean(1.35,1.09),1.22);
+ assert.ok(mean(1.3500000001,1.09)>1.22,'keep higher precision');
  assert.equal(twoDayTurnover(stock,bars,day),1);
  assert.equal(twoDayTurnover({...stock,turnover:null},bars,day),null);
  assert.equal(twoDayTurnover({...stock,tradeDate:null},bars,day),null);
@@ -71,12 +75,20 @@ test('pool recovery does not rewrite shared historical turnover from current cap
  const {twoDayTurnover}=require('../src/core/candidate-scan-coverage');
  const tradeKey='2026-11-13',stock={code:'600000',turnover:4,price:10,floatCap:5e9,tradeDate:tradeKey};
  for(const previous of [null,0,1.75]){
-  const rows=['09','10','11','12','13'].map((d,i)=>({date:'2026-11-'+d,volume:150000,turnover:[0,0.75,null,previous,4][i]}));
+  const rows=['09','10','11','12','13'].map((d,i)=>({date:'2026-11-'+d,open:10,high:11,low:9,close:10,volume:150000,turnover:[0,0.75,null,previous,4][i]}));
   const expected=structuredClone(rows);
-  const ctx={S:{klines:new Map([[stock.code,{src:'tx',rows}]])},tradeKey,set:new Map([[stock.code,stock]]),twoDayTurnover};
+  const {poolDailySnapshot}=require('../src/core/kline-source-continuity');
+  const history={src:'tx',code:stock.code,adjust:'qfq',receivedAt:Date.parse(tradeKey+'T08:00:00Z'),rows};
+  const ctx={S:{klines:new Map([[stock.code,history]])},tradeKey,set:new Map([[stock.code,stock]]),twoDayTurnover,poolDailySnapshot};
   const list=require('node:vm').runInNewContext('let codes;'+source.slice(left,right)+';t2',ctx);
   assert.deepEqual(rows,expected);
   assert.equal(list.length,previous===null?0:1);
   if(list.length)assert.equal(list[0].t2d,(4+previous)/2);
+  const cold=disk=>require('node:vm').runInNewContext('let codes;'+source.slice(left,right)+';t2',{
+   ...ctx,S:{klines:new Map([[stock.code,{...history,code:'600001'}]])},path:require('node:path'),KLINE_CACHE:'/fixture',
+   fs:{readFileSync:()=>JSON.stringify(disk)}});
+  assert.equal(cold(history).length,list.length);
+  for(const patch of [{code:'600001'},{adjust:'hfq'},{src:null},{receivedAt:1},{simulated:true},
+    {rows:[...rows.slice(0,-1),{...rows.at(-1),receivedAt:history.receivedAt+1}]}])assert.equal(cold({...history,...patch}).length,0);
  }
 });

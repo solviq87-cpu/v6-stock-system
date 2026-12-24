@@ -1,0 +1,3125 @@
+{
+  "packetVersion": 1,
+  "version": null,
+  "decidedBy": null,
+  "decidedAt": null,
+  "rows": [
+    {
+      "id": "RT073",
+      "kind": "route",
+      "route": "/api/research/history-refresh",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT016",
+      "kind": "route",
+      "route": "/api/fast-stock-moves/watch",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT016",
+      "kind": "route",
+      "route": "/api/fast-stock-moves/watch",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT003",
+      "kind": "route",
+      "route": "/api/auction-resonance",
+      "method": "GET",
+      "letter": "M",
+      "maxRoles": [
+        "view",
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "view"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "view",
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "narrowed-allow",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "view",
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT003",
+      "kind": "route",
+      "route": "/api/auction-resonance",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT019",
+      "kind": "route",
+      "route": "/api/intraday-strong",
+      "method": "GET",
+      "letter": "M",
+      "maxRoles": [
+        "view",
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "view"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "view",
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "narrowed-allow",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "view",
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT019",
+      "kind": "route",
+      "route": "/api/intraday-strong",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT049",
+      "kind": "route",
+      "route": "/api/quant-picks",
+      "method": "GET",
+      "letter": "M",
+      "maxRoles": [
+        "view",
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "view"
+            ],
+            [
+              "edit"
+            ],
+            [
+              "view",
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "narrowed-allow",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "view",
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT049",
+      "kind": "route",
+      "route": "/api/quant-picks",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT105",
+      "kind": "route",
+      "route": "/api/wash-trend",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT105",
+      "kind": "route",
+      "route": "/api/wash-trend",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT088",
+      "kind": "route",
+      "route": "/api/research/strategy36/observe",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT072",
+      "kind": "route",
+      "route": "/api/research/evidence-workbench",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT072",
+      "kind": "route",
+      "route": "/api/research/evidence-workbench",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT077",
+      "kind": "special-route",
+      "route": "/api/research/observe-stock",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT081",
+      "kind": "route",
+      "route": "/api/research/public-sectors",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT081",
+      "kind": "route",
+      "route": "/api/research/public-sectors",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT082",
+      "kind": "route",
+      "route": "/api/research/sector-capture-relations",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT017",
+      "kind": "route",
+      "route": "/api/holdings",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT017",
+      "kind": "route",
+      "route": "/api/holdings",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT018",
+      "kind": "route",
+      "route": "/api/holdings/ops",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT078",
+      "kind": "route",
+      "route": "/api/research/order-account",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT079",
+      "kind": "route",
+      "route": "/api/research/paper-account",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT079",
+      "kind": "route",
+      "route": "/api/research/paper-account",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT091",
+      "kind": "route",
+      "route": "/api/risk-workbench",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT092",
+      "kind": "route",
+      "route": "/api/risk-workbench/alerts",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT103",
+      "kind": "special-route",
+      "route": "/api/test-push",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "C14",
+      "kind": "custom",
+      "route": null,
+      "method": null,
+      "letter": null,
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "change-password",
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "C34",
+      "kind": "custom",
+      "route": null,
+      "method": null,
+      "letter": null,
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "C35",
+      "kind": "custom",
+      "route": null,
+      "method": null,
+      "letter": null,
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN051",
+      "kind": "action",
+      "route": "/api/source",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "source",
+      "collisionGroup": "GET /api/source",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN052",
+      "kind": "action",
+      "route": "/api/source-all",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "sourceAll",
+      "collisionGroup": "GET /api/source-all",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN054",
+      "kind": "action",
+      "route": "/api/lock/devices",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "devicePrune",
+      "collisionGroup": "POST /api/lock/devices",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN056",
+      "kind": "action",
+      "route": "/api/lock/pending-approve",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "pendingApprove",
+      "collisionGroup": "POST /api/lock/pending-approve",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN057",
+      "kind": "action",
+      "route": "/api/lock/revoke",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "revoke",
+      "collisionGroup": "POST /api/lock/revoke",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN058",
+      "kind": "action",
+      "route": "/api/auth/code",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "authCode",
+      "collisionGroup": "POST /api/auth/code",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN059",
+      "kind": "action",
+      "route": "/api/lock/change",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "password",
+      "collisionGroup": "POST /api/lock/change",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN060",
+      "kind": "action",
+      "route": "/api/lock/change",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "viewPassword",
+      "collisionGroup": "POST /api/lock/change",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN061",
+      "kind": "action",
+      "route": "/api/lock/bind-phone",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "bindPhone",
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN062",
+      "kind": "action",
+      "route": "/api/config",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "config",
+      "collisionGroup": "POST /api/config",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "FN064",
+      "kind": "action",
+      "route": "/api/source",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": true,
+      "stepUpPurpose": "sourceSave",
+      "collisionGroup": "POST /api/source",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          null
+        ],
+        "rationaleRequiredWhen": [
+          "deny"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "required",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT005",
+      "kind": "route",
+      "route": "/api/auth/code",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": "POST /api/auth/code",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT009",
+      "kind": "route",
+      "route": "/api/config",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT009",
+      "kind": "route",
+      "route": "/api/config",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": "POST /api/config",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT029",
+      "kind": "route",
+      "route": "/api/lock/devices",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT029",
+      "kind": "route",
+      "route": "/api/lock/devices",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": "POST /api/lock/devices",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT032",
+      "kind": "route",
+      "route": "/api/lock/pending-approve",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": "POST /api/lock/pending-approve",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT033",
+      "kind": "route",
+      "route": "/api/lock/pending-list",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT035",
+      "kind": "route",
+      "route": "/api/lock/revoke",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": "POST /api/lock/revoke",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT053",
+      "kind": "route",
+      "route": "/api/release/command",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT054",
+      "kind": "route",
+      "route": "/api/release/publish",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT055",
+      "kind": "route",
+      "route": "/api/release/requests",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT056",
+      "kind": "route",
+      "route": "/api/release/update",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT097",
+      "kind": "route",
+      "route": "/api/source",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": "GET /api/source",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT097",
+      "kind": "route",
+      "route": "/api/source",
+      "method": "POST",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": "POST /api/source",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT098",
+      "kind": "route",
+      "route": "/api/source-all",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": "GET /api/source-all",
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": true
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "RT102",
+      "kind": "route",
+      "route": "/api/system/readiness",
+      "method": "GET",
+      "letter": "E",
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "SYS11",
+      "kind": "evidence",
+      "route": null,
+      "method": null,
+      "letter": null,
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "SYS25",
+      "kind": "evidence",
+      "route": null,
+      "method": null,
+      "letter": null,
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "SYS26",
+      "kind": "evidence",
+      "route": null,
+      "method": null,
+      "letter": null,
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "SYS27",
+      "kind": "evidence",
+      "route": null,
+      "method": null,
+      "letter": null,
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "REPORT09",
+      "kind": "evidence",
+      "route": null,
+      "method": null,
+      "letter": null,
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    },
+    {
+      "id": "STATE07",
+      "kind": "evidence",
+      "route": null,
+      "method": null,
+      "letter": null,
+      "maxRoles": [
+        "edit"
+      ],
+      "stepUpRequired": false,
+      "stepUpPurpose": null,
+      "collisionGroup": null,
+      "options": {
+        "decision": [
+          "allow",
+          "deny"
+        ],
+        "rolesByDecision": {
+          "allow": [
+            [
+              "edit"
+            ]
+          ],
+          "deny": [
+            []
+          ]
+        },
+        "stepUpUpgrade": [
+          true,
+          false
+        ],
+        "rationaleRequiredWhen": [
+          "deny",
+          "stepup-upgrade"
+        ]
+      },
+      "evidence": {
+        "loginRoles": [
+          "edit"
+        ],
+        "stepUp": "only-if-upgraded",
+        "denyOrNarrowBlocksCompletion": true,
+        "collisionHostIdPending": false
+      },
+      "decision": null,
+      "roles": null,
+      "stepUpUpgrade": null,
+      "rationale": null
+    }
+  ],
+  "blockedIds": [
+    "RT094",
+    "RT027",
+    "RT028",
+    "FN068",
+    "FN069",
+    "FN070",
+    "FN071",
+    "FN073",
+    "FN074",
+    "FN075",
+    "RT095",
+    "RT030",
+    "RT031",
+    "RT034",
+    "RT036",
+    "RT037",
+    "RT038",
+    "RT039"
+  ],
+  "rt095": "blocked-pending-ruling",
+  "templateFingerprint": "24fe1544b46d0d98eb7ba97113044c59dfa62644e4ca082a709556e4d73c0764",
+  "countsAsReal": false,
+  "signoffDelta": 0
+}

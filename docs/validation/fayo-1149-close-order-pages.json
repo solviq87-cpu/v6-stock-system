@@ -1,0 +1,64 @@
+{
+  "snapshot": "278bc02945dc4f47c8751c69",
+  "day": "2026-12-21",
+  "views": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "edit",
+      "close": {
+        "600276": 45.17,
+        "600410": 21,
+        "600797": 9.45
+      },
+      "cleared": 3,
+      "late": "600410",
+      "selected": "600797",
+      "readout": "最新一根 2026-12-21 · 开 8.30 高 9.45 低 8.04 收 9.45 元（日K · 前复权 · ths）"
+    },
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "view",
+      "close": {
+        "600276": 45.17,
+        "600410": 21,
+        "600797": 9.45
+      },
+      "cleared": 3,
+      "late": "600410",
+      "selected": "600797",
+      "readout": "最新一根 2026-12-21 · 开 8.30 高 9.45 低 8.04 收 9.45 元（日K · 前复权 · ths）"
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "edit",
+      "close": {
+        "600276": 45.17,
+        "600410": 21,
+        "600797": 9.45
+      },
+      "cleared": 3,
+      "late": "600410",
+      "selected": "600797",
+      "readout": "最新一根 2026-12-21 · 开 8.30 高 9.45 低 8.04 收 9.45 元（日K · 前复权 · ths）"
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "view",
+      "close": {
+        "600276": 45.17,
+        "600410": 21,
+        "600797": 9.45
+      },
+      "cleared": 3,
+      "late": "600410",
+      "selected": "600797",
+      "readout": "最新一根 2026-12-21 · 开 8.30 高 9.45 低 8.04 收 9.45 元（日K · 前复权 · ths）"
+    }
+  ],
+  "notifications": 0,
+  "scope": "Original close archive, delayed browser delivery, two browser widths only"
+}

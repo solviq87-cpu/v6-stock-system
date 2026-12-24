@@ -1,0 +1,39 @@
+{
+  "views": [
+    {
+      "width": 390,
+      "allowed": true,
+      "actions": [
+        "pending-approve",
+        "revoke"
+      ],
+      "pendingRecovered": true,
+      "cancelNoWrite": true,
+      "readBack": true,
+      "revoked": true
+    },
+    {
+      "width": 1440,
+      "allowed": false,
+      "actions": [
+        "pending-approve"
+      ],
+      "pendingRecovered": true,
+      "cancelNoWrite": true,
+      "readBack": true,
+      "revoked": false
+    }
+  ],
+  "isolated": true,
+  "externalDelivery": false,
+  "commit": "50fb39109cf53728415702680265e59ec5f1c7c8",
+  "suites": [
+    "tianshu-ui-integration.test.js",
+    "access-receipts.test.mjs",
+    "device-access-persistence.test.js",
+    "editor-session-device-binding.test.js"
+  ],
+  "passed": 27,
+  "skipped": 0,
+  "command": "python V6_BO/scripts/verify-frozen-device-action.py /tmp/result.json"
+}

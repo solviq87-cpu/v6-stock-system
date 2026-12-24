@@ -1,0 +1,258 @@
+{
+  "date": "2026-12-20",
+  "remaining": 309,
+  "converted": 0,
+  "signoff": "453/1229新增0",
+  "countsAsReal": false,
+  "specs": [
+    {
+      "id": "FD006",
+      "route": "/api/diag",
+      "path": "financial",
+      "truth": "后端诊断真值",
+      "missingReason": "diag.financial 为后端诊断真值",
+      "release": "登录真实回包 /api/diag 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/diag 含 financial（后端诊断真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD149",
+      "route": "/api/state",
+      "path": "closeSession",
+      "truth": "后端收盘会话真值",
+      "missingReason": "closeSession 为后端收盘会话真值，行情不拼会话",
+      "release": "登录真实回包 /api/state 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/state 含 closeSession（后端收盘会话真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD150",
+      "route": "/api/state",
+      "path": "closeSession.cards",
+      "truth": "后端会话卡真值",
+      "missingReason": "closeSession.cards 为后端会话卡真值",
+      "release": "登录真实回包 /api/state 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/state 含 closeSession.cards（后端会话卡真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD092",
+      "route": "/api/research/evidence-workbench",
+      "path": "result.templates[]",
+      "truth": "研究模板归档真值",
+      "missingReason": "evidence templates 为研究归档真值",
+      "release": "登录真实回包 /api/research/evidence-workbench 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/research/evidence-workbench 含 result.templates[]（研究模板归档真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD096",
+      "route": "/api/research/deep/capital-policy",
+      "path": "result",
+      "truth": "后端政策结果真值",
+      "missingReason": "capital-policy 为后端政策真值",
+      "release": "登录真实回包 /api/research/deep/capital-policy 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/research/deep/capital-policy 含 result（后端政策结果真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD126",
+      "route": "/api/opportunity-radar/receiver",
+      "path": "result.receiver.focus",
+      "truth": "用户关注配置真值",
+      "missingReason": "receiver focus 为用户关注配置真值，涨停池不冒充",
+      "release": "登录真实回包 /api/opportunity-radar/receiver 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/opportunity-radar/receiver 含 result.receiver.focus（用户关注配置真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD013",
+      "route": "/api/push-log",
+      "path": "log[]",
+      "truth": "投递归档真值",
+      "missingReason": "push-log 投递归档须后端真值",
+      "release": "登录真实回包 /api/push-log 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/push-log 含 log[]（投递归档真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD157",
+      "route": "/api/decision-center/pick-review",
+      "path": "result.rows[].price",
+      "truth": "复盘冻结价真值",
+      "missingReason": "pick-review 冻结价须后端复盘归档，收盘价不冒充冻结价",
+      "release": "登录真实回包 /api/decision-center/pick-review 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/decision-center/pick-review 含 result.rows[].price（复盘冻结价真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD158",
+      "route": "/api/decision-center/pick-review",
+      "path": "result.rows[].windows[]",
+      "truth": "复盘窗口归档真值",
+      "missingReason": "pick-review 窗口须后端复盘归档",
+      "release": "登录真实回包 /api/decision-center/pick-review 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/decision-center/pick-review 含 result.rows[].windows[]（复盘窗口归档真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD262",
+      "route": "/api/config",
+      "path": "cfgSet",
+      "truth": "后端配置真值",
+      "missingReason": "config.cfgSet 为后端配置真值",
+      "release": "登录真实回包 /api/config 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/config 含 cfgSet（后端配置真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    },
+    {
+      "id": "FD263",
+      "route": "/api/config",
+      "path": "cfgRange",
+      "truth": "后端配置范围真值",
+      "missingReason": "config.cfgRange 为后端配置真值",
+      "release": "登录真实回包 /api/config 整行子键核对+中央裁决",
+      "ask": "后端真回包样本 /api/config 含 cfgRange（后端配置范围真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+    }
+  ],
+  "emptyPack": {
+    "total": 11,
+    "rows": [
+      {
+        "id": "FD006",
+        "route": "/api/diag",
+        "path": "financial",
+        "truth": "后端诊断真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/diag 含 financial（后端诊断真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD149",
+        "route": "/api/state",
+        "path": "closeSession",
+        "truth": "后端收盘会话真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/state 含 closeSession（后端收盘会话真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD150",
+        "route": "/api/state",
+        "path": "closeSession.cards",
+        "truth": "后端会话卡真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/state 含 closeSession.cards（后端会话卡真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD092",
+        "route": "/api/research/evidence-workbench",
+        "path": "result.templates[]",
+        "truth": "研究模板归档真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/research/evidence-workbench 含 result.templates[]（研究模板归档真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD096",
+        "route": "/api/research/deep/capital-policy",
+        "path": "result",
+        "truth": "后端政策结果真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/research/deep/capital-policy 含 result（后端政策结果真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD126",
+        "route": "/api/opportunity-radar/receiver",
+        "path": "result.receiver.focus",
+        "truth": "用户关注配置真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/opportunity-radar/receiver 含 result.receiver.focus（用户关注配置真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD013",
+        "route": "/api/push-log",
+        "path": "log[]",
+        "truth": "投递归档真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/push-log 含 log[]（投递归档真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD157",
+        "route": "/api/decision-center/pick-review",
+        "path": "result.rows[].price",
+        "truth": "复盘冻结价真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/decision-center/pick-review 含 result.rows[].price（复盘冻结价真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD158",
+        "route": "/api/decision-center/pick-review",
+        "path": "result.rows[].windows[]",
+        "truth": "复盘窗口归档真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/decision-center/pick-review 含 result.rows[].windows[]（复盘窗口归档真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD262",
+        "route": "/api/config",
+        "path": "cfgSet",
+        "truth": "后端配置真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/config 含 cfgSet（后端配置真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      },
+      {
+        "id": "FD263",
+        "route": "/api/config",
+        "path": "cfgRange",
+        "truth": "后端配置范围真值",
+        "countsAsReal": false,
+        "signoffDelta": 0,
+        "state": "missing",
+        "ready": false,
+        "lastStep": "后端真回包样本 /api/config 含 cfgRange（后端配置范围真值）+capturedAt/tradeDay，整行子键核对+中央裁决"
+      }
+    ],
+    "complete11": true,
+    "disjointFromQ5": true,
+    "backend39": true,
+    "candidate": [],
+    "missing": [
+      "FD006",
+      "FD149",
+      "FD150",
+      "FD092",
+      "FD096",
+      "FD126",
+      "FD013",
+      "FD157",
+      "FD158",
+      "FD262",
+      "FD263"
+    ],
+    "invalid": [],
+    "countsAsReal": false,
+    "signoffDelta": 0,
+    "converted": 0,
+    "remaining": 309,
+    "note": "后端样本材料，销账以中央逐号裁决为准；FD105登录另计"
+  },
+  "note": "Q5 28+本批11=后端样本根39互斥；FD105登录另计"
+}

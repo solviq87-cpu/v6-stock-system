@@ -1,0 +1,54 @@
+{
+  "archiveSHA256": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "breadth": {
+    "kind": "local-close-breadth",
+    "omissionReview": {
+      "scope": "close-omissions-only",
+      "day": "2026-12-21",
+      "knownAt": 1797840575159,
+      "total": 8,
+      "reasons": {
+        "no-volume": 8
+      },
+      "canTrade": false,
+      "canNotify": false
+    },
+    "day": "2026-12-21",
+    "scope": "沪深北 A 股有量样本",
+    "source": "腾讯收盘行情 · 新浪名册",
+    "observed": 5574,
+    "total": 5582,
+    "adv": 4713,
+    "dec": 776,
+    "flat": 85,
+    "upLimit": null,
+    "downLimit": null,
+    "amountYuan": 1368065827700,
+    "quoteAt": 1797840573000,
+    "knownAt": 1797840575701,
+    "fullMarketVerified": false,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "views": [
+    {
+      "width": 1440,
+      "providerReplyReplayed": false,
+      "transportErrorClears": true
+    },
+    {
+      "width": 390,
+      "providerReplyReplayed": true,
+      "transportErrorClears": true
+    }
+  ],
+  "scan": null,
+  "primary": {
+    "ok": false,
+    "verifiedLive": false,
+    "sourceFailed": "eastmoney-breadth",
+    "error": "东方财富市场宽度未取得 HTTP 502"
+  },
+  "viewerDenied": true,
+  "notifications": 0
+}

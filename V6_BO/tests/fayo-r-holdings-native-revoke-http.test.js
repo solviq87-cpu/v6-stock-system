@@ -4,7 +4,8 @@ const {createFixture}=require('./helpers/v6-studio-fixture');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 test('actual native device revocation blocks the delayed original holdings HTTP body',async t=>{
  const source=fs.readFileSync(process.env.FAYO_PRIVATE_BASELINE_SOURCE||require.resolve('../server.js'),'utf8');
- const call='HD.compute()';
+ const display="HD.readForDisplay({waitForValuation:u.searchParams.get('view')!=='declared'})";
+ const call=source.includes(display)?display:'HD.compute()';
  assert.equal(source.split(call).length,2,'exact original compute call is replaced only in the disposable server');
  // Hold only the computation, never the real router, login, device ledger or
  // revocation mechanism. No production fixture endpoint is introduced.

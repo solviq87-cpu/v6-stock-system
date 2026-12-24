@@ -1,0 +1,26 @@
+{
+  "replaySHA256": "910335fa656fc309bd477c6bbebd4b25522bc09f3310a592b66c541189bb5147",
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "summary": "未判定 · 原批次 2026-12-21 10:50:18 北京时间 · 20261221 · 名册 5582 只 · 未收到报价 0 只 · 范围内 4423 只 · 条件排除 4259 只 · 未判定 164 只，其中缺原生涨速 164 只。仅供观察。",
+      "expiredRejected": true,
+      "visibilityExpired": true,
+      "detailRows": 164,
+      "version": "46af1fe2011ea0be12246e97cbdddce2191a61202d6230367defa7d4f0dad462"
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "summary": "未判定 · 原批次 2026-12-21 10:50:18 北京时间 · 20261221 · 名册 5582 只 · 未收到报价 0 只 · 范围内 4423 只 · 条件排除 4259 只 · 未判定 164 只，其中缺原生涨速 164 只。仅供观察。",
+      "expiredRejected": true,
+      "visibilityExpired": true,
+      "detailRows": 164,
+      "version": "46af1fe2011ea0be12246e97cbdddce2191a61202d6230367defa7d4f0dad462"
+    }
+  ],
+  "live": false,
+  "physicalDevice": false,
+  "pushCalls": 0
+}

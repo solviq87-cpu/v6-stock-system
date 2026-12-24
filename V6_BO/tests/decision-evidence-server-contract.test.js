@@ -95,6 +95,7 @@ async function setup(t) {
     section('function marketDisplaySession(now=Date.now()) {', 'function sessionAuctionDisplay('),
     section('const paperAuthorityCalendar={isOpen(date){', 'const _paperAuthority='),
     section('function paperAuthorityQuotes(){', 'refreshPaperAuthority();'),
+    section('function participationQuotes(){', 'function participationCandidates(){'),
     section('function paperPrices() {', '// ⛔ 2026-10-28 补（用户「买卖都按正常 A 股逻辑」收口 · 买卖对称）'),
     section('function paperLotOf(code) {', 'function paperBuy('),
     section('function limitPctOfCode(code, name) {', '// 卖出巡检：止盈/收益联动止损'),

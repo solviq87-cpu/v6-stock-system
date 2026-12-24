@@ -52,3 +52,27 @@ test('authorized replica detail capture keeps original non-writing display behav
  assert.equal(fs.readFileSync(f.file,'utf8'),f.seed);
  assert.deepEqual(f.counts(),{calls:1,flagCalls:1,notices:1});
 });
+
+test('restored closing-price conflict removes flow only and a later matching read can repair it',async t=>{
+ const f=fixture(t);
+ const disk=JSON.parse(f.seed);
+ Object.assign(disk.state.closeWatch.items[0],{price:9.84,flowClose:9.85,mainInflow:100,flowSource:'sina',
+  flowKnownAt:start-1000,aboveMa5:false,breakHigh:true,barSource:'prior',barKnownAt:start-1000});
+ fs.writeFileSync(f.file,JSON.stringify(disk));
+ let expected;
+ const service=createMarketRecovery({file:f.file,clock:()=>start,getDay:()=>day,
+  readFlow:async(code,day,options)=>{
+   expected=options.expectedClose;
+   return {code,day,mainInflow:0,flowClose:9.84,flowSource:'matched',flowKnownAt:start};
+  }});
+ const row=()=>service.display().closeWatch.items[0];
+ assert.equal(row().mainInflow,undefined);
+ assert.equal(row().flowSource,undefined);
+ assert.equal(row().breakHigh,true);
+ await service.tick();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(expected,9.84);
+ assert.equal(row().mainInflow,0);
+ assert.equal(row().flowClose,9.84);
+ assert.equal(row().breakHigh,true);
+ assert.equal(JSON.parse(fs.readFileSync(f.file)).state.closeWatch.items[0].flowClose,9.84);
+});

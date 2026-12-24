@@ -1,0 +1,114 @@
+{
+  "batch": "1149-42",
+  "reviewedCommit": "46a1e38caade2c1900759b9c99eca8b74623f1f2",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-wash-sectors.cjs": "129d25d8d08633653582187f264e1b1a488f06f2bf09943b4d6df84145ae0135",
+    "V6_BO/public/nova/pool-receipt.mjs": "1cf9180a93109a056bc54752ac2521b33a5365f0a7cca10b9d402bcf3534f5a7",
+    "V6_BO/server.js": "30b2900daef7d96ac563187238aefe2332b558a6d5afa2cc244279e81747283e",
+    "V6_BO/tests/repair-pattern-server-wiring.test.js": "12be16ae82d9a51e428951fcd0687d428d4e3f63857638982be023351f88f33f"
+  },
+  "reviewedAt": "2026-12-22T04:49:53+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "只签洗盘读取动作与编辑回执六字段。不签入选行、命中数、整池、盘中实时性或实机。",
+  "impactReview": "原市场批次 b146a3fa 由 verify_wash185.py 隔离恢复，128 只缺板块证据，未核定命中数。原回执字段、日期、说明及权限不变。新增板块细分另列，不回填旧批。verify-wash-sectors.cjs 仅核当前重算、冻结入口读取和板块变动后的拒读，工程样本不作真实行情。",
+  "evidenceSHA256": {
+    "fayo-1149-wash185.json": "d0e4f3c48ea45c589761a949fed37c9dd8dd41c557d6ae22b4555257de2636dc",
+    "fayo-1149-pool-actions.json": "1282f964d1fceee5bc4c3f35b5f3ebaa6f2ff7a03be7f590d38587437e35900c",
+    "fayo-1149-wash-reconnect.json": "83457fe04ade5c1de0ae0b799397a5dd624083acf6dae31526186588ffe0f8d5",
+    "fayo-1149-wash-sectors.json": "62771cb4b2e7cecc564658ec5636fd36b90eb73d677893513fab3e9b7bf72f39"
+  },
+  "items": [
+    {
+      "id": "FN006",
+      "subject": "wash · 洗盘趋势 GET /api/wash-trend",
+      "group": "C03 洗盘观察",
+      "decision": "正式验收",
+      "finding": "编辑在洗盘详情重新打开已发布结果，两宽 GET 的 asOf 与各自 POST 一致，页面均显示读取结果、128 只未判定。查看身份拒绝，读取未触发扫描或推送。",
+      "evidence": [
+        "fayo-1149-wash185.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-wash-reconnect.json",
+        "fayo-1149-wash-sectors.json"
+      ]
+    },
+    {
+      "id": "FD253",
+      "subject": "C03 POST /api/wash-trend boardFallback",
+      "group": "C03 洗盘观察",
+      "decision": "正式验收",
+      "finding": "编辑两宽主动重算及重开逐值核对 boardFallback 与实际显示「范围回退 否」。",
+      "evidence": [
+        "fayo-1149-wash185.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-wash-reconnect.json",
+        "fayo-1149-wash-sectors.json"
+      ]
+    },
+    {
+      "id": "FD254",
+      "subject": "C03 POST /api/wash-trend note",
+      "group": "C03 洗盘观察",
+      "decision": "正式验收",
+      "finding": "编辑两宽主动重算及重开逐值核对 note 与实际显示「当前无法确认命中数量。已预筛 0 只，取得可判定主力资金 0 只。 有 128 只未判定（行情 0、板块 128、历史证据 0、主力资金 0、待深判 0、异常 0），不可据此判定全部未命中。」。",
+      "evidence": [
+        "fayo-1149-wash185.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-wash-reconnect.json",
+        "fayo-1149-wash-sectors.json"
+      ]
+    },
+    {
+      "id": "FD255",
+      "subject": "C03 POST /api/wash-trend marketFrozen",
+      "group": "C03 洗盘观察",
+      "decision": "正式验收",
+      "finding": "编辑两宽主动重算及重开逐值核对 marketFrozen 与实际显示「收盘冻结 否」。",
+      "evidence": [
+        "fayo-1149-wash185.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-wash-reconnect.json",
+        "fayo-1149-wash-sectors.json"
+      ]
+    },
+    {
+      "id": "FD256",
+      "subject": "C03 POST /api/wash-trend freezeUnavailable",
+      "group": "C03 洗盘观察",
+      "decision": "正式验收",
+      "finding": "编辑两宽主动重算及重开逐值核对 freezeUnavailable 与实际显示「归档缺失 否」。",
+      "evidence": [
+        "fayo-1149-wash185.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-wash-reconnect.json",
+        "fayo-1149-wash-sectors.json"
+      ]
+    },
+    {
+      "id": "FD257",
+      "subject": "C03 POST /api/wash-trend snapshotRetained",
+      "group": "C03 洗盘观察",
+      "decision": "正式验收",
+      "finding": "编辑两宽主动重算及重开逐值核对 snapshotRetained 与实际显示「保留快照 否」。",
+      "evidence": [
+        "fayo-1149-wash185.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-wash-reconnect.json",
+        "fayo-1149-wash-sectors.json"
+      ]
+    },
+    {
+      "id": "FD258",
+      "subject": "C03 POST /api/wash-trend snapshotDay",
+      "group": "C03 洗盘观察",
+      "decision": "正式验收",
+      "finding": "编辑两宽主动重算及重开逐值核对 snapshotDay 与实际显示「2026-12-21」。",
+      "evidence": [
+        "fayo-1149-wash185.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-wash-reconnect.json",
+        "fayo-1149-wash-sectors.json"
+      ]
+    }
+  ]
+}

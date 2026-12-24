@@ -1,6 +1,7 @@
 'use strict';
 
 // Independent research intake: never use the adjusted display cache in em.js.
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const {execFile}=require('node:child_process');
 const {promisify}=require('node:util');
 const {createHash}=require('node:crypto');
@@ -119,6 +120,10 @@ function decodeHistory(returned,raw){
  return JSON.parse(text);
 }
 function rowsFor(json,provider,symbol){
+ const containers=[json,json?.data];
+ if(provider==='tencent')containers.push(json?.data?.[market(symbol)+symbol]);
+ if(containers.some(value=>marketEvidenceAdverse(value,{historical:true})))
+  throw failure('adverse-history','日K来源已撤回、冲突或未完成');
  if(provider==='eastmoney'){
   const d=json?.data;
   if(json?.rc!==0||!d||d.code!==symbol||d.market!==(market(symbol)==='sh'?1:0)||!Array.isArray(d.klines))throw failure('source-identity','东财日K错误或证券身份缺失/不一致');

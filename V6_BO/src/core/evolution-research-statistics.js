@@ -1358,7 +1358,7 @@ module.exports.projectStrategyDegradationEvidence=projectStrategyDegradationEvid
 // anomaly-caused missed (09.r) is only a candidate subset (missed-scan /
 // missing-data / late-signal reasons) — market-anomaly causation is never
 // claimed without a QS definition.
-function projectRecentStrategyCaseEvidence({classification=null,period=null,declaredDenominator=null,thresholds=null,qs=null}={}){
+function projectRecentStrategyCaseEvidence({classification=null,period=null,declaredDenominator=null,thresholds=null,qs=null,asOf=null,evidenceIndex=null}={}){
  const cases=Array.isArray(classification?.cases)?classification.cases:[];
  const base=report({kind:'dtl-recent-strategy-case-evidence',
   originalConditions:['09.j','09.l','09.m','09.n','09.o','09.r'],
@@ -1372,7 +1372,7 @@ function projectRecentStrategyCaseEvidence({classification=null,period=null,decl
  for(const c of cases){
   const k=JSON.stringify([c?.freezeHash,c?.code,c?.role,c?.horizonDays??null]);
   if(dup.has(k)){duplicateExcluded++;continue;}
-  if(!c||!CASE_TYPES.includes(c.type)||verifyCaseClassification(c,thresholds??undefined).reason){unverified++;continue;}
+  if(!c||!CASE_TYPES.includes(c.type)||verifyCaseClassification(c,thresholds??undefined,{asOf,evidenceIndex}).reason){unverified++;continue;}
   if(!periodOk||!date(c.target)){periodUnknown++;continue;}
   if(c.target<period.from||c.target>period.to){outOfPeriod++;continue;}
   verified.push(c);}
@@ -1421,8 +1421,8 @@ function projectRecentStrategyCaseEvidence({classification=null,period=null,decl
 // original case-feature consumer, disclosing missing types and denominator
 // gaps. Forming the study does not establish that real four-type samples
 // exist or are independently verified.
-function projectFourTypeSampleStudy({classification=null,thresholds=null,minSamples=null}={}){
- const evidence=projectCaseFeatureEvidence({classification,thresholds,minSamples});
+function projectFourTypeSampleStudy({classification=null,thresholds=null,minSamples=null,asOf=null,evidenceIndex=null}={}){
+ const evidence=projectCaseFeatureEvidence({classification,thresholds,minSamples,asOf,evidenceIndex});
  const four=['success','failure','missed','correct-rejection'];
  const types=Object.fromEntries(four.map(t=>[t,{
   samples:evidence.classes?.[t]?.samples??0,

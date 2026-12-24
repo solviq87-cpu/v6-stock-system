@@ -80,3 +80,16 @@ test('actual capped insertion preserves both displaced records and the newly adm
  assert.ok(stored.some(x=>x.recordHash===recordHash(original)));
  assert.ok(stored.some(x=>x.recordHash===recordHash(log[0])));
 });
+
+test('repeated compaction preserves the last occurrence and note of the same day',()=>{
+ const log=[{...row(10),title:'same',note:'older'},
+  {...row(40),title:'same',lastTs:at-1,last:'last',note:'latest',n:4}];
+ const compact=new Function('PUSH_LOG','pushIsOutStatus','dayKeyOf','dataCapOf','console',fn('compactPushLog')+';return compactPushLog')
+  (log,()=>false,()=> '2026-12-11',()=>500,quiet);
+ compact();
+ assert.equal(log.length,1);
+ assert.deepEqual([log[0].ts,log[0].lastTs,log[0].last,log[0].note,log[0].n],[at-40,at-1,'last','latest',5]);
+ log.unshift({...row(0),title:'same',note:'new'});
+ compact();
+ assert.deepEqual([log[0].lastTs,log[0].note,log[0].n],[at,'new',6]);
+});

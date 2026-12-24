@@ -8,7 +8,7 @@ const KEY='__v6WorkerAdmissionBudgetV1',MAGIC=0x56364231n,MAX_ID=0x7fffffffn;
 const definitions=Object.freeze({
  research:256,'adaptive-research':256,'research-workspace':384,
  'stock-observation':192,'public-factor':192,'linked-intelligence':192,
- 'learning-runtime':192,'decision-financial-cache':192,'release-provenance':96,'advanced-account-risk':128
+ 'learning-runtime':192,'decision-financial-cache':192,'release-provenance':96,'advanced-account-risk':128,'close-review':384
 });
 const names=Object.keys(definitions),HEADER=8,MODE_INDEX=HEADER+names.length*2,PAUSE_INDEX=MODE_INDEX+1;
 const LIVE_PAUSE_INDEX=PAUSE_INDEX+1,CHANGE_INDEX=LIVE_PAUSE_INDEX+1,FAULT_INDEX=CHANGE_INDEX+1,LENGTH=FAULT_INDEX+names.length*3;
@@ -219,5 +219,15 @@ function stats(){
   localObservation:adaptive?adaptive.view():null,riskReservationChanged:false,hostCapacityCertified:false};
  return result;
 }
-module.exports={tryAcquire,stats,createAdaptiveAdmission,sampleHostResources,parseOptionalPause,
+// Do not load the archive or its dependencies just to observe an idle lane.
+function scanPressure(){
+ if(!isMainThread||!state)return null;
+ const workspace=require.cache[require.resolve('./research-workspace-job')];
+ const current=stats();
+ return {waitingReads:workspace?workspace.exports.waitingReads():0,
+  activeResearch:current.jobs.reduce((n,job)=>n+(optionalKinds.includes(job.type)?job.active:0),0),
+  backgroundActive:current.background.active,backgroundLimit:current.adaptiveAdmission.maxNewBackgroundWorkers,
+  riskActive:current.risk.active,riskLimit:current.risk.maxWorkers};
+}
+module.exports={scanPressure,tryAcquire,stats,createAdaptiveAdmission,sampleHostResources,parseOptionalPause,
  optionalKinds,setOptionalPausedKinds,optionalActive,waitOptionalIdle};

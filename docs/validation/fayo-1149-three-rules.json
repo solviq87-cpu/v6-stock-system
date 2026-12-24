@@ -1,0 +1,82 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "bec29fb45c21c39f33df5a02",
+  "views": [
+    {
+      "code": "600884",
+      "width": 1440,
+      "role": "edit",
+      "quoteRecordId": "a6952b10029213fd8531c50e930fbecdba3255e78c58cf147750208f40d12713",
+      "availableAt": 1797852942308,
+      "states": {
+        "research_candidate": 2,
+        "not_matched": 9,
+        "insufficient_data": 25
+      },
+      "card": "600884 · 2026-12-21 · 36 策略可判 11/36 · 研究候选 2 · 未命中 9 · 证据不足 25 · 停用 0 · 仅供复盘",
+      "earlyRejected": true,
+      "inputs": {
+        "dailyReturnPct": 2.5000000000000133,
+        "turnoverPct": 1.23,
+        "closeLocation": 0.9230769230769247
+      },
+      "original": {
+        "provider": "sina",
+        "hash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+        "receivedAt": 1797854507253,
+        "bars": 120,
+        "volumeProof": {
+          "shares": 22578198,
+          "historyDifferenceShares": 0,
+          "quoteDifferenceShares": 2,
+          "source": "sina",
+          "confirmation": "ths",
+          "quoteSource": "tencent",
+          "lots": 225782,
+          "historyShares": 22578198,
+          "decisionStable": true
+        },
+        "priceBasis": "unadjusted"
+      }
+    },
+    {
+      "code": "600884",
+      "width": 390,
+      "role": "edit",
+      "quoteRecordId": "a6952b10029213fd8531c50e930fbecdba3255e78c58cf147750208f40d12713",
+      "availableAt": 1797852942308,
+      "states": {
+        "research_candidate": 2,
+        "not_matched": 9,
+        "insufficient_data": 25
+      },
+      "card": "600884 · 2026-12-21 · 36 策略可判 11/36 · 研究候选 2 · 未命中 9 · 证据不足 25 · 停用 0 · 仅供复盘",
+      "earlyRejected": true,
+      "inputs": {
+        "dailyReturnPct": 2.5000000000000133,
+        "turnoverPct": 1.23,
+        "closeLocation": 0.9230769230769247
+      },
+      "original": {
+        "provider": "sina",
+        "hash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+        "receivedAt": 1797854507253,
+        "bars": 120,
+        "volumeProof": {
+          "shares": 22578198,
+          "historyDifferenceShares": 0,
+          "quoteDifferenceShares": 2,
+          "source": "sina",
+          "confirmation": "ths",
+          "quoteSource": "tencent",
+          "lots": 225782,
+          "historyShares": 22578198,
+          "decisionStable": true
+        },
+        "priceBasis": "unadjusted"
+      }
+    }
+  ],
+  "pushCalls": 0,
+  "physicalDevice": false
+}

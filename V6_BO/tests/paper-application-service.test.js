@@ -24,3 +24,19 @@ test('crossed buy and sell limits leave both A/B application ledgers intact afte
   assert.equal(x.make().fill('sell1','right-sell',x.quote()).orders.sell1.state.status,'filled');
  }
 });
+
+test('a one-cent cash contradiction with valid snapshot fingerprints cannot pass restart or authorize a write',t=>{
+ const x=setup(t),snapshot=x.app.read();
+ const hash=v=>require('node:crypto').createHash('sha256').update(JSON.stringify(v)).digest('hex');
+ const account=snapshot.account;
+ account.cash-=.01;
+ const {cash,positions,events}=account;
+ account.fingerprint=hash({cash,positions,events});
+ delete snapshot.fingerprint;
+ snapshot.fingerprint=hash(snapshot);
+ fs.writeFileSync(x.file,JSON.stringify(snapshot));
+ const before=fs.readFileSync(x.file);
+ assert.throws(()=>x.make().read(),/资金与初始现金及成交流水不符/);
+ assert.throws(()=>x.app.submit(x.order),/资金与初始现金及成交流水不符/);
+ assert.deepEqual(fs.readFileSync(x.file),before);
+});

@@ -101,9 +101,9 @@ test('L02 original durable full-A publication reaches the existing anomaly sampl
   quoteFreshness:'recent-unverified',canTrade:i!==0,canNotify:i!==0,
   ...(i===2?{quoteAt:at-16000}:i===3?{quoteMode:'public-observation'}:i===4?{priceBasis:'qfq'}:{})}));
  let fetches=0;
- const collect=new Function('Date','FULL_MIN_OK','loadUniverse','fetchBatchSnapshotTx',
+ const collect=new Function('require','Date','FULL_MIN_OK','loadUniverse','fetchBatchSnapshotTx',
   extract(em,'batchQuoteAtPublication')+'\nasync '+extract(em,'fetchAllStocksTx')+'\nreturn fetchAllStocksTx;')(
-  DateClock,1000,()=>[],async requested=>{fetches++;assert.deepEqual(requested,codes);return supplier;});
+  load,DateClock,1000,()=>[],async requested=>{fetches++;assert.deepEqual(requested,codes);return supplier;});
  const S={candidatePool:[{code:'600099'}],lastPx:new Map()},decisionCrossChecks=new Map(),requests=[],responses=[];
  let pendingTransport=null,ingested=0,useActualCheck=true;
  // Reuse the original comparator and governor for the positive path. Only
@@ -129,7 +129,7 @@ test('L02 original durable full-A publication reaches the existing anomaly sampl
   server.slice(start,end)+'\nreturn {observeQuoteAnomalies,sampleDecisionCrossChecks};')(
   scopeRequire,DateClock,S,decisionCrossChecks,readStockCrossCheck,()=>replica,()=>true,()=>true,()=>({trading:true}));
  const createRuntime=filename=>new Function('require','Date','STOCKS_SNAP_FILE','S','em','exchangeRoster','supplementMarketListings','ingestPx','observeQuoteAnomalies','sseSend','_diskFail',
-  'let _stocksSnapshotRuntime=null;\n'+extract(server,'marketSnapshotRuntime')+'\nreturn marketSnapshotRuntime();')(
+  'let _stocksSnapshotRuntime=null;\n'+extract(server,'marketSweepFocus')+'\n'+extract(server,'marketSnapshotRuntime')+'\nreturn marketSnapshotRuntime();')(
   load,DateClock,filename,S,{fetchAllStocks:()=>collect([],codes.map(code=>({code})))},{forDay:()=>null},(_roster,rows)=>rows,
   ()=>{ingested++;},sampler.observeQuoteAnomalies,()=>{},()=>{});
  const runtime=createRuntime(file),rows=await runtime.refresh();assert.equal(fetches,1);assert.equal(ingested,1);

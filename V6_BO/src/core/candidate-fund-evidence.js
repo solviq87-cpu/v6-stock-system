@@ -105,9 +105,13 @@ function currentBigMoneyProof(row,now){
 }
 // Sector flow has a different population and clock from its constituents.
 function sectorFlowReceipt(row,at){
+ const flow=sectorFlowReading(row,at);
+ return flow?.value>0?flow:null;
+}
+function sectorFlowReading(row,at){
  if(!/^BK\d+$/.test(row?.code)||row.fundsMethod!=='vendor-order-size-estimate')return null;
  const f=fundsObservationView(row,at);
- if(!f.analysisEligible||f.source!=='eastmoney'||!(f.value>0)||row.tradeDate!=null&&row.tradeDate!==f.tradeDate||
+ if(!f.analysisEligible||f.source!=='eastmoney'||!Number.isFinite(f.value)||row.tradeDate!=null&&row.tradeDate!==f.tradeDate||
     !require('./fund-history-cache').consistentNetBuckets({main:f.value,super:row.superInflow,big:row.bigInflow}))return null;
  return Object.freeze({code:row.code,source:f.source,value:f.value,quoteAt:f.quoteAt,receivedAt:f.receivedAt});
 }
@@ -152,4 +156,4 @@ function currentSentinelEvidence(frozen,proof,kind,now,stocks){
   current.mainPct===proof.mainPct&&current.mainInflow===proof.mainInflow&&
   current.bigNet===proof.bigNet&&current.superNet===proof.superNet;
 }
-module.exports={sectorFlowReceipt,currentSectorReceipt,sentinelEvidence,currentSentinelEvidence,createCandidateFundReview,candidateMainFlow,currentBigMoneyProof};
+module.exports={sectorFlowReading,sectorFlowReceipt,currentSectorReceipt,sentinelEvidence,currentSentinelEvidence,createCandidateFundReview,candidateMainFlow,currentBigMoneyProof};

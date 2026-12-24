@@ -34,6 +34,13 @@ test('duplicate capture keeps original knownAt/revision, while correction cannot
  assert.equal(duplicate.stock.observedAt,first.stock.observedAt);assert.equal(duplicate.history.retrievedAt,clock);assert.equal(duplicate.stock.bars[0].knownAt,f.clock);
  assert.equal(duplicate.memory.reused,true);
  const before=readStockObservationResearch({symbol:'600000',provider:'tencent'},{...deps,now:()=>f.clock});
+ const bars=readStockObservationResearch({symbol:'600000',provider:'tencent'},{...deps,now:()=>f.clock,barsOnly:true});
+ assert.equal(bars.scope,'archive-bars-only');
+ assert.deepEqual(bars.stock,before.stock);
+ assert.equal(bars.history.tradeDate,bars.stock.bars.at(-1).date);
+ assert.equal(bars.history.archiveReadOnly,true);
+ assert.equal(bars.canTrade,false);
+ assert.equal(bars.analysis,undefined);
  f.bars.at(-1).close+=.02;clock+=60000;
  const correction=await observeStock({symbol:'600000'},deps);assert.equal(correction.observation.revision,2);assert.equal(correction.stock.bars.at(-1).knownAt,clock);
  const replay=readStockObservationResearch({symbol:'600000',provider:'tencent'},{...deps,now:()=>f.clock});assert.deepEqual(replay.stock,before.stock);

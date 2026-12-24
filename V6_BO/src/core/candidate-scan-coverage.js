@@ -58,8 +58,12 @@ function scanCoverage({universe,prescreened,scored},stages){
  return {funnel,expectedListed:null,uniqueReceived:rows.size,invalidIdentifiers,duplicates:duplicates.size,positivePrices,
   lowerQuartile,groups:[...groups.values()],scope:'source-rows-only'};
 }
-function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null,tradeDay=null}){
-  const inspect=baseAt===null?null:require('./quote-observation-view').baseQuoteEligibility;
+function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null,tradeDay=null,publicationAt=null}){
+  // Auction and end-of-session publications still need a same-day provider
+  // clock. Historical replay never supplies a live publication cutoff.
+  const {baseQuoteEligibility,publicationQuote}=require('./quote-observation-view');
+  const inspect=baseAt!==null?s=>baseQuoteEligibility(s,baseAt).screeningEligible:
+    publicationAt!==null?s=>publicationQuote(s,tradeDay,publicationAt):null;
   const seen=new Set(),ambiguous=new Set();
   for(const row of universe){
     if(!codeOK(row?.code))continue;
@@ -82,7 +86,7 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,base
      isJunkName(s.name)||s.name.includes('N')||s.name.includes('C ')?'junk-name':
      s.listedDate&&listed!=null&&!(listed>=30)?'listed-under-30d': // 上市满30日；备用源无上市日期时放行
      !positive(s.price)?'price-unavailable':
-     inspect&&!inspect(s,baseAt).screeningEligible?'base-quote-unavailable':
+     inspect&&!inspect(s)?'base-quote-unavailable':
      s.code.startsWith('30')||s.code.startsWith('68')?'board-excluded': // 用户要求：剔除创业板/科创板仅主板
      capTooSmall(s)?'cap-too-small':null; // lj 全模块<40亿不选
     if(reason)exclusions[reason]++;else eligible.push(s);
@@ -141,6 +145,11 @@ function twoDayTurnover(stock,bars,day){
   const date=bars[i]?.date;
   if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||i&&date<=bars[i-1].date)return null;
  }
+ // Restore exact ties before the stable rank sort. Only use scaled
+ // integers when both provider decimals round-trip without losing digits.
+ const scale=1e6,a=Math.round(stock.turnover*scale),b=Math.round(previous*scale);
+ if(Number.isSafeInteger(a+b)&&a/scale===stock.turnover&&b/scale===previous)
+  return (a+b)/(2*scale);
  return (stock.turnover+previous)/2;
 }
 
@@ -335,12 +344,17 @@ function buildScanEvidence({coverage,prescreened,published,day}={}){
 const quantStages=['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote',
  'outsideBoard','excludedByPolicy','missingHistory','invalidHistory','evaluated'];
 const quantFields=['missingPct','missingTurnover','missingQuoteTime','missingQuoteSource','shortHistory','missingTurnoverRank'];
-function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null}={}){
+// These counters overlap, unlike the exclusive admission stages. Omitted
+// counters in pre-upgrade snapshots remain unknown, never reconstructed as zero.
+const quantInputGaps=['missingProfitRatio','missingTurnoverRatio','missingFloatCap',
+ 'missingSector','missingVolumeHistory','missingLimitHistory','missingReceiptTime'];
+function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null,publicationAt=null}={}){
  const {baseQuoteEligibility,quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./quote-observation-view');
  const day=new Date(now+28800000).toISOString().slice(0,10);
- const counts=Object.fromEntries([...quantStages,...quantFields].map(k=>[k,0]));
+ const counts=Object.fromEntries([...quantStages,...quantFields,...quantInputGaps].map(k=>[k,0]));
  counts.receivedRows=rows.length;counts.diskHistory=0;
  const unique=new Map(),stocks=[];
+ if(live||baseResearch)counts.invalidBatchClock=0;
  for(const row of rows){
   if(!codeOK(row?.code)){counts.invalidIdentifiers++;continue;}
   if(unique.has(row.code)){counts.duplicateRows++;unique.set(row.code,null);}
@@ -352,6 +366,13 @@ function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null}={})
   if(!row){counts.ambiguousSymbols++;continue;}
   const price=row.price;
   if(!positive(price)||typeof row.name!=='string'||!row.name.trim()){counts.invalidQuote++;continue;}
+  // An observation received after publication was not an input to that
+  // ranking. Reject it before two-day turnover, history reads or scoring.
+  if((live||baseResearch)&&(!Number.isSafeInteger(publicationAt)||publicationAt<=0||publicationAt>now||
+      !Number.isSafeInteger(row.receivedAt)||row.receivedAt>publicationAt||!Number.isSafeInteger(row.quoteAt)||
+      row.quoteAt<=0||row.quoteAt>row.receivedAt)){
+   counts.invalidQuote++;counts.invalidBatchClock++;continue;
+  }
   if(baseResearch){
    if(!baseQuoteEligibility(row,now).screeningEligible){counts.invalidQuote++;continue;}
   }else{
@@ -371,13 +392,17 @@ function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null}={})
  return {stocks,counts,day};
 }
 // Validate on both sides of persistence. No arbitrary nested data enters the public archive.
-function quantCoverage(counts,evaluated,hotSectorsReady){
+function quantCoverage(counts,evaluated,hotSectorsReady,hitCount){
  if(!counts||!Number.isSafeInteger(evaluated)||counts.evaluated!==evaluated)return null;
  const clean={};
  for(const key of ['receivedRows',...quantStages,...quantFields]){
   const n=counts[key];
   if(!Number.isSafeInteger(n)||n<0||n>counts.receivedRows||quantFields.includes(key)&&n>evaluated)return null;
   clean[key]=n;
+ }
+ if(counts.invalidBatchClock!=null){
+  if(!Number.isSafeInteger(counts.invalidBatchClock)||counts.invalidBatchClock<0||counts.invalidBatchClock>clean.invalidQuote)return null;
+  clean.invalidBatchClock=counts.invalidBatchClock;
  }
  if(counts.diskHistory!=null&&(!Number.isSafeInteger(counts.diskHistory)||counts.diskHistory<0||counts.diskHistory>evaluated))return null;
  clean.diskHistory=counts.diskHistory??null;
@@ -408,9 +433,22 @@ function quantCoverage(counts,evaluated,hotSectorsReady){
       clean.receivedRows-clean.invalidIdentifiers-clean.duplicateRows)return null;
  }else if([clean.expectedListed,clean.listedWithoutSource,clean.outsideListing].some(x=>x!=null))return null;
  if(excluded&&(excluded!==clean.outsideListing||!clean.rosterHash))return null;
- const completeForScope=evaluated>0&&!clean.invalidIdentifiers&&!clean.ambiguousSymbols&&
-  !clean.invalidQuote&&!clean.missingHistory&&!clean.invalidHistory&&!clean.missingPct&&!clean.missingTurnover;
+ for(const key of quantInputGaps){
+  const n=counts[key];
+  if(n!=null&&(!Number.isSafeInteger(n)||n<0||n>evaluated))return null;
+  clean[key]=n??null;
+ }
+ // Scope is the received rows, not a claim about the exchange universe.
+ // A pass may still return real hits despite missing evidence for other rules.
+ const completeForScope=counts.completeForScope!==false&&evaluated>0&&hotSectorsReady===true&&!!clean.stockSnapshotAt&&
+  !!clean.stockSnapshotVersion&&!clean.invalidIdentifiers&&!clean.duplicateRows&&!clean.ambiguousSymbols&&
+  !clean.invalidQuote&&!clean.missingHistory&&!clean.invalidHistory&&
+  [...quantFields,...quantInputGaps].every(key=>clean[key]===0);
+ // Only the unsliced result after cross-sectional ranking may attest zero.
+ // A narrower board cannot attest the inputs to the all-board turnover rank.
+ const zeroHitsVerified=hitCount===0&&completeForScope&&clean.outsideBoard===0&&
+  !!clean.rosterHash&&clean.listedWithoutSource===0&&clean.outsideListing===0;
  return Object.freeze({...clean,completeForScope,rule5:hotSectorsReady===true?'available':'not-evaluated',
-  scope:'received-stock-rows',fullMarketCertified:false,zeroHitsVerified:false});
+  scope:'received-stock-rows',fullMarketCertified:false,zeroHitsVerified});
 }
 module.exports={quantUniverse,quantCoverage,scanCoverage,prescreenCandidates,twoDayTurnover,SCAN_STAGES,MAX_SCAN_STAGE_CODES,encodeScanStages,summarizeScanStages,validateScanStageArchive,lookupScanStage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence};

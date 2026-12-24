@@ -1,0 +1,48 @@
+{
+  "batch": "1149-71",
+  "reviewedCommit": "9043327aa73c5f0cdfb90f537bb3ef3d16c0a22e",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "efe30efc8fcd4c3f02338aefe7f935a3b10c765149d98a5774d0d4a3a7eda313",
+    "V6_BO/scripts/verify-state-entry.py": "73ce89162004da7dccbe91259c90e67e33e53403899a03241685db97508c6805",
+    "V6_BO/scripts/verify-diag-fields.py": "ecbe2dc6097a083a5bfb01e381017772360b208f9cdd07c446d122e1bf5a3f5c",
+    "V6_BO/diag_snapshot.js": "b884311d160e3c1fe3a24b326f32e882f1cd51908bf86420000d85836c3bad6a"
+  },
+  "reviewedAt": "2026-12-22T10:45:38+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "诊断生成时间与配置版本提示。未签行情时效、跨时段切换、实收通知或整卡。",
+  "impactReview": "对比 deb96d02，诊断生成模块、UTC 与毫秒对照及页面字段读取脚本未变。新增状态详情与原有诊断明细独立。实际隔离配置写入只改变临时目录内设置。",
+  "evidenceSHA256": {
+    "fayo-1149-state-entry.json": "a725b9b0e04bba6c267b21c752c9a648e521410752ad877ae899cdf2ed389b82",
+    "fayo-1149-diag-fields.json": "fc2fc06d806397bb79d90be267564379cff5a82ebae90f67ef5aec90cfaa9022",
+    "fayo-1149-diag-financial-page.json": "32a463682adbec0dec86db50f76e1c34edb0b135401e748bb88076baaecbb62a",
+    "fayo-1149-diag-financial-source.json": "18051f697a7e7d648db4c438bd7e42997eb937d45d66147d1dd8acf405c92d3a"
+  },
+  "items": [
+    {
+      "id": "FD003",
+      "subject": "C01、C12 GET /api/diag ts",
+      "group": "C01/C12",
+      "decision": "正式验收",
+      "finding": "复用六组诊断页响应。逐组 UTC 与 at 毫秒一致，含财报缺失、失败和正例，两入口明细原值相同，断线清空。仅验证诊断生成时点。",
+      "evidence": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ],
+      "exception": "用户免手机实机，390 为浏览器。"
+    },
+    {
+      "id": "FD151",
+      "subject": "C01、C02、C17、C38 GET /api/state configRevisionHint",
+      "group": "C01/C02/C17/C38",
+      "decision": "正式验收",
+      "finding": "双宽四入口逐值核对配置版本提示。读原配置版本 0，经隔离 /api/config 更新后原配置与页面均为 1，只读角色两宽接口及页面均无此字段。",
+      "evidence": [
+        "fayo-1149-state-entry.json"
+      ],
+      "exception": "用户免手机实机，390 为浏览器。"
+    }
+  ]
+}

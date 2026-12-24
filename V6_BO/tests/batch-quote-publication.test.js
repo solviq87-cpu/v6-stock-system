@@ -489,11 +489,15 @@ test('重点时效区分实收间隔、重复原时点、复用回执、时间�
  const receipt=h.api.backoffStats().focusQuotes;
  const t=receipt.eastmoney.timing;
  assert.deepEqual(plain(t),{
-  eligible:10,outsideSession:0,unverified:0,reusedReceipt:1,abnormalOrder:1,received5To10:4,sourceRepeated:1,
+  eligible:10,outsideSession:0,unverified:0,reusedReceipt:1,abnormalOrder:1,received5To10:4,receivedOver10:0,sourceRepeated:1,
   advancedReceived5To10:3,receivedGapMs:{count:6,min:1000,max:10000},sourceAdvanceMs:{count:5,min:1000,max:10000},
   receiveDelayMs:{count:5,min:0,max:1000},withoutPrevious:2
  });
  assert.equal(receipt.tencent.timing.receivedGapMs.count,0);
+ await monitor(27001,27001);
+ const latest=h.api.backoffStats().focusQuotes.eastmoney.timing;
+ assert.equal(latest.receivedOver10,1);
+ assert.equal(latest.receivedGapMs.max,10001);
  assert.doesNotMatch(JSON.stringify(receipt),/000001|000002|71\.23|private-stock/);
 });
 
@@ -532,6 +536,8 @@ test('重点当前时段分别核对读取时效、实收间隔、源时点推�
  s=report().currentSession;
  assert.deepEqual(plain(s.latest),{requested:1,auditable:0,eligible15s:0});
  assert.equal(s.unavailable,1);
+ assert.equal(s.pairedEmpty,1);
+ assert.ok(s.pairedBatches>=1&&s.pairedBatches<=s.batches);
  assert.doesNotMatch(JSON.stringify(s),/000001|000002|expiries/);
 });
 
@@ -947,4 +953,61 @@ test('raw quote envelopes, diff rows and normalized monitor rows cannot launder 
    secondary:async()=>[quote(list[1],start,{quoteSource:'tencent'})]});
  const rows=await rescue.api.fetchBatchSnapshot(list,{monitor:true});
  assert.deepEqual(Array.from(rows,r=>[r.code,r.quoteSource]),[[list[1],'tencent']]);
+});
+
+test('route evidence is pinned before acquisition, stripped of private symbols and never inferred from an equal size',async()=>{
+ const h=harness({primary:async ids=>[],secondary:async(ids,c)=>{c.advance(5);return []}});
+ const ids=['600519','000001'];
+ await h.api.fetchBatchSnapshot(ids,{monitor:true,privateOnly:['000001']});
+ const q=h.api.backoffStats().focusQuotes;
+ assert.equal(q.eastmoney.requested,1);
+ const route=q.tencent.lastRoute;
+ assert.equal(route.selectedAt,start);
+ assert.equal(route.publishedAt,q.tencent.asOf);
+ assert.equal(route.samePublicSample,true);
+ assert.equal(route.reason,'insufficient-history');
+ assert.equal(route.first,'eastmoney');
+ assert.deepEqual(q.eastmoney.lastRoute,route);
+ route.first='tencent';
+ assert.equal(h.api.backoffStats().focusQuotes.tencent.lastRoute.first,'eastmoney');
+ assert.doesNotMatch(JSON.stringify(q),/600519|000001|pairToken/);
+ await h.api.fetchBatchSnapshot(ids,{monitor:true,privateOnly:ids});
+ assert.equal(h.api.backoffStats().focusQuotes.tencent.batches,1);
+});
+
+test('a partial sweep gives missing roster members the next spare blocks without reusing a quote',async()=>{
+ const wanted=codes(5582),priorCovered=new Set(wanted.slice(600,3000));
+ const focus=[wanted[24],wanted[1111]];
+ const h=harness();
+ const output=await h.api.fetchBatchSnapshotTx(wanted,{incremental:true,offset:1200,focus,priorCovered});
+ assert.deepEqual(Array.from(output,q=>q.code),wanted);
+ const wire=h.wireCalls.flat();
+ assert.equal(new Set(wire).size,5582);
+ assert.equal(wire.length,5582);
+ assert.equal(h.wireCalls.length,10);
+ assert.ok(wire.slice(0,3181).every(c=>!priorCovered.has(c)));
+ assert.ok(focus.every(c=>h.wireCalls.at(-1).includes(c)));
+ const m=harness();
+ await m.api.fetchBatchSnapshotTx(wanted.slice(500,940),{monitor:true,priorCovered,offset:100});
+ assert.equal(m.wireCalls.length,2);
+ assert.deepEqual(m.wireCalls[0],wanted.slice(600,820));
+});
+
+test('C03 spare sweep positions preserve watch suffix, original roster and ten requests',async()=>{
+ const wanted=codes(5582),focus=wanted.slice(0,120),poolFocus=wanted.slice(120,270);
+ const h=harness();
+ const result=await h.api.fetchBatchSnapshotTx(wanted,{incremental:true,offset:1200,focus,poolFocus});
+ const wire=h.wireCalls.flat();
+ assert.equal(h.wireCalls.length,10);
+ assert.equal(wire.length,5582);
+ assert.ok(focus.every(code=>h.wireCalls.at(-1).includes(code)));
+ assert.ok(poolFocus.slice(0,100).every(code=>h.wireCalls.slice(-2).flat().includes(code)));
+ assert.equal(new Set(wire).size,wanted.length);
+ assert.deepEqual(Array.from(result,r=>r.code),wanted);
+ const m=harness();
+ await m.api.fetchBatchSnapshotTx(wanted.slice(0,440),{monitor:true,poolFocus});
+ assert.deepEqual(m.wireCalls.flat(),wanted.slice(0,440));
+ const repair=harness();
+ await repair.api.fetchBatchSnapshotTx(wanted,{incremental:true,priorCovered:new Set(wanted.slice(220)),poolFocus});
+ assert.deepEqual(repair.wireCalls.flat(),wanted);
 });

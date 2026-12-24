@@ -40,8 +40,18 @@ function hasShortWindowContract(k){
   [row.provider,row.source].every(value=>value==null||value===provider||value===k.src));
 }
 
+// An extension of one receipt may prepend sessions. Preserve all evidence
+// on the shared suffix, including first observations and trading flags.
+function sameReceiptWindow(a,b){
+ const size=Math.min(a.rows.length,b.rows.length);
+ const fields=['src','volumeUnit','sharesPerLot','amountUnit','amountMethod','adjustmentVersion',
+  'isST','suspended','tradable','provider','source',...RECEIPT_FIELDS];
+ return fields.every(key=>a[key]===b[key])&&
+  require('node:util').isDeepStrictEqual(a.rows.slice(-size),b.rows.slice(-size));
+}
+
 function inspectCachedHistory(code,snapshots,dates,adapt,now){
- let prefix=null;
+ let prefix=null,hit=null;
  for(const k of snapshots){
   if(!hasUsableDailySource(k,code)||k.receivedAt>now)continue;
   const covered=dates.indexOf(k.rows.at(-1)?.date)+1;
@@ -50,17 +60,29 @@ function inspectCachedHistory(code,snapshots,dates,adapt,now){
   if(!window.every((row,i)=>row?.date===dates[i]&&!row.rebuilt))continue;
   if(covered===dates.length){
    const {stock}=adapt(code,k,{cachedAt:k.receivedAt,now});
-   if(stock?.priceBasis==='qfq')return {hit:{code,ok:true,cacheHit:true,startedAt:null,receivedAt:k.receivedAt,
-    kline:k,stock,attempts:[]}};
+   if(stock?.priceBasis!=='qfq')continue;
+   const prior=hit?.kline;
+   if(prior){
+    if(k.receivedAt<prior.receivedAt)continue;
+    if(k.receivedAt===prior.receivedAt){
+     if(!sameReceiptWindow(k,prior))return {conflict:true};
+     if(k.rows.length<=prior.rows.length)continue;
+    }
+   }
+   hit={code,ok:true,cacheHit:true,startedAt:null,receivedAt:k.receivedAt,kline:k,stock,attempts:[]};
    continue;
   }
   if(!hasShortWindowContract(k)||k.dayRowDropped||k.rows.length+dates.length-covered>500)continue;
   // The prefix stays historical. Validate it at its original receipt and
   // preserve that receipt on its rows when adding newer evidence.
   if(!adapt(code,k,{cachedAt:k.receivedAt,now:k.receivedAt}).stock)continue;
-  if(!prefix||covered>prefix.covered||covered===prefix.covered&&k.rows.length>prefix.k.rows.length)prefix={k,covered};
+  if(prefix&&covered===prefix.covered&&k.receivedAt===prefix.k.receivedAt&&
+     !sameReceiptWindow(k,prefix.k))return {conflict:true};
+  if(!prefix||covered>prefix.covered||covered===prefix.covered&&
+     (k.receivedAt>prefix.k.receivedAt||k.receivedAt===prefix.k.receivedAt&&k.rows.length>prefix.k.rows.length))
+   prefix={k,covered};
  }
- return {prefix};
+ return {prefix,hit};
 }
 
 function mergeRecentHistory(code,{k:prior,covered},recent,dates,adapt,now){
@@ -112,6 +134,10 @@ async function refreshHistorical({codes,fetchKline,adapt,readCached,isOpen,now=D
    const attempts=[];
    try{
     const cached=dates?inspectCachedHistory(code,readCached(code),dates,adapt,now):{};
+    if(cached.conflict){
+     out[idx]={code,ok:false,cacheConflict:true,error:'同一接收时点的历史缓存不一致',attempts};
+     continue;
+    }
     if(cached.hit){out[idx]=cached.hit;continue;}
     let lastError;
     if(cached.prefix){
@@ -165,11 +191,27 @@ async function refreshHistorical({codes,fetchKline,adapt,readCached,isOpen,now=D
   }
  });
  await Promise.all(workers);
- const cacheHits=out.filter(x=>x.cacheHit).length;
+ const cacheOnly=out.filter(x=>x.cacheHit||x.cacheConflict).length;
  return {requested:unique.length,success:out.filter(x=>x.ok).length,items:out,
-  verifiedLive:false,source:cacheHits===unique.length?'existing-history-cache':
-   cacheHits?'existing-cache-and-external-history-fetch-unverified':'external-history-fetch-unverified',
+  verifiedLive:false,source:cacheOnly===unique.length?'existing-history-cache':
+   cacheOnly?'existing-cache-and-external-history-fetch-unverified':'external-history-fetch-unverified',
   startedAt:now,retrievedAt:Date.now(),
   warning:'联网历史K线可能延迟或复权不一致；未验证供应商真实性，不是交易所认证实时行情'};
 }
-module.exports={refreshHistorical,boundedFetch};
+// Only the closing print appended from realhead is raw. Earlier qfq rows
+// cannot be checked against an unadjusted series on this basis.
+function compareOriginalClose(k,record){
+ const row=k?.rows?.at(-1),last=record?.rows?.at(-1),meta=record?.readMeta?.snapshot;
+ if(k?.src!=='ths'||row?.sourceKind!=='ths-realhead-close'||k.sessionClose?.kind!==row.sourceKind||
+    !record?.researchOnly||record.canTrade!==false||record.canNotify!==false||
+    !meta?.originalArchive||meta.priceBasis!=='unadjusted'||meta.volumeUnit!=='shares'||
+    !['eastmoney','sina'].includes(meta.provider)||meta.observationHash!==record.observationHash||
+    !last?.complete||last.date!==row.date||last.provider!==meta.provider)return null;
+ const volume=require('../core/volume-consistency').dailyVolume(k.code??k.symbol,row.date,
+  {source:'ths',unit:'shares',value:row.reportedVolumeShares},
+  {source:meta.provider,unit:'shares',value:last.volume},{sensitive:true});
+ const matched=volume.accepted&&['open','high','low','close'].every(key=>row[key]===last[key]);
+ return {matched,day:row.date,provider:meta.provider,receivedAt:meta.receivedAt,
+  observationHash:meta.observationHash,shares:last.volume,reportedShares:row.reportedVolumeShares};
+}
+module.exports={refreshHistorical,boundedFetch,compareOriginalClose};

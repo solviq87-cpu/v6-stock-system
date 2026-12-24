@@ -1,0 +1,89 @@
+{
+  "clockReplay": 1797901500000,
+  "distribution": {
+    "medianPct": 1.7650000000000001,
+    "meanPct": 2.1184965913168283,
+    "declinerMeanPct": -1.5718041237113403,
+    "downShare": 0.1392177969142447,
+    "minimumDownShare": 0.1390182730204228,
+    "maximumDownShare": 0.14045145109279827,
+    "returnIqrPctPoints": 2.5574999999999997,
+    "returnPopulationSdPctPoints": 2.882926168690738
+  },
+  "archiveHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "receipt": {
+    "day": "2026-12-21",
+    "quoteAt": 1797840573000,
+    "knownAt": 1797840575701,
+    "total": 5582,
+    "observed": 5574,
+    "adv": 4713,
+    "dec": 776,
+    "flat": 85
+  },
+  "paths": [
+    {
+      "width": 1440,
+      "mode": "archive",
+      "display": {
+        "实收下跌占比": "13.922%",
+        "名册下跌占比范围": "13.902% 至 14.045%",
+        "下跌股平均涨跌幅": "-1.572%",
+        "等权平均涨跌幅": "2.118%",
+        "涨跌幅中位数": "1.765%",
+        "涨跌幅四分位距": "2.557 个百分点"
+      },
+      "qualified": 0,
+      "observed": 5574,
+      "missing": 8,
+      "invalid": 0,
+      "decisionUsable": false,
+      "reason": "仅核对历史收盘宽度，不参与盘中判断"
+    },
+    {
+      "width": 1440,
+      "mode": "upload",
+      "display": null,
+      "qualified": 0,
+      "observed": 5574,
+      "missing": 8,
+      "invalid": 0,
+      "decisionUsable": false,
+      "reason": "合格市场证据覆盖不足，暂停市场环境判断"
+    },
+    {
+      "width": 390,
+      "mode": "archive",
+      "display": {
+        "实收下跌占比": "13.922%",
+        "名册下跌占比范围": "13.902% 至 14.045%",
+        "下跌股平均涨跌幅": "-1.572%",
+        "等权平均涨跌幅": "2.118%",
+        "涨跌幅中位数": "1.765%",
+        "涨跌幅四分位距": "2.557 个百分点"
+      },
+      "qualified": 0,
+      "observed": 5574,
+      "missing": 8,
+      "invalid": 0,
+      "decisionUsable": false,
+      "reason": "仅核对历史收盘宽度，不参与盘中判断"
+    },
+    {
+      "width": 390,
+      "mode": "upload",
+      "display": null,
+      "qualified": 0,
+      "observed": 5574,
+      "missing": 8,
+      "invalid": 0,
+      "decisionUsable": false,
+      "reason": "合格市场证据覆盖不足，暂停市场环境判断"
+    }
+  ],
+  "viewerDenied": true,
+  "changedDenied": true,
+  "mixedDenied": true,
+  "physicalDevice": false,
+  "notifications": 0
+}

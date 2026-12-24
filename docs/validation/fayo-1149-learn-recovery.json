@@ -1,0 +1,130 @@
+{
+  "route": "/api/learn-status",
+  "scope": "disposable only, historical backtest copies, original target labels removed in temp",
+  "denied": [
+    [
+      "anonymous",
+      "GET"
+    ],
+    [
+      "anonymous",
+      "POST"
+    ],
+    [
+      "viewer",
+      "GET"
+    ],
+    [
+      "viewer",
+      "POST"
+    ]
+  ],
+  "rejected": [
+    {
+      "query": "?unknown=1",
+      "body": null,
+      "http": 400
+    },
+    {
+      "query": "?force=1",
+      "body": null,
+      "http": 400
+    },
+    {
+      "query": "?seed=1",
+      "body": {
+        "force": true
+      },
+      "http": 400
+    },
+    {
+      "query": "",
+      "body": {
+        "force": true,
+        "seed": true
+      },
+      "http": 200
+    },
+    {
+      "query": "",
+      "body": {
+        "limit": 2
+      },
+      "http": 400
+    },
+    {
+      "query": "",
+      "body": {
+        "force": true,
+        "limit": 61
+      },
+      "http": 200
+    },
+    {
+      "query": "",
+      "body": {
+        "force": true,
+        "limit": 1.5
+      },
+      "http": 200
+    }
+  ],
+  "noRejectedMutation": true,
+  "browser": [
+    {
+      "width": 1440,
+      "role": "view",
+      "posts": 0,
+      "privateActionAvailable": false
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "lostReply": {
+        "pending": 2,
+        "attempted": 0,
+        "fetched": 0,
+        "resolved": 2
+      },
+      "autoReplay": 0,
+      "recoveredByGet": true,
+      "explicitRetryUnchanged": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "posts": 0,
+      "privateActionAvailable": false
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "lostReply": {
+        "pending": 0,
+        "attempted": 0,
+        "fetched": 0,
+        "resolved": 0
+      },
+      "autoReplay": 0,
+      "recoveredByGet": true,
+      "explicitRetryUnchanged": true
+    }
+  ],
+  "inputDigest": "e73919d9b09f005555e2ed5968a3d14efbf64a991a57ae275918e1adff5dc78f",
+  "outcomes": [
+    {
+      "code": "002077",
+      "signal": "2026-11-27",
+      "target": "2026-11-30",
+      "closeGain": 2.13
+    },
+    {
+      "code": "002077",
+      "signal": "2026-12-15",
+      "target": "2026-12-16",
+      "closeGain": 0.71
+    }
+  ],
+  "pushCalls": 0,
+  "liveMatured": 0
+}

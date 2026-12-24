@@ -129,3 +129,11 @@ test('two revisions in one millisecond remain individually addressable by verifi
   assert.throws(()=>readHistoryWindow({...q,seriesHead:second.archiveHash,...extra}),/不可见/);
  }
 });
+test('adverse history provenance and raw evidence invalidate an otherwise replayable receipt',async()=>{
+ const valid=await receipt(now);
+ await verifyHistoryReceipt(valid);
+ for(const key of ['provenance','rawEvidence']){
+  const record=JSON.parse(valid);record[key].withdrawn=true;
+  await assert.rejects(verifyHistoryReceipt(bytes(record)),/状态/);
+ }
+});

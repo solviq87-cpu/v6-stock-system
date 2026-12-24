@@ -31,7 +31,7 @@ test('two real desktop startup blocks read cloud state without triggering suppli
 test('display-only and scheduled unverified external linkage cannot consume a notification marker',async()=>{
  const start=source.indexOf('async function refreshExtLink('),end=source.indexOf('\nasync function refreshGlobalForDisplay(',start);
  assert.ok(start>0&&end>start);
- const helperStart=source.indexOf('function boardQuotePublication()'),helperEnd=source.indexOf('async function scanPreBreakout(',helperStart);
+ const helperStart=source.indexOf('function boardQuotePublication('),helperEnd=source.indexOf('async function scanPreBreakout(',helperStart);
  assert.ok(helperStart>0&&helperEnd>helperStart);
  const at=Date.now();let sends=0;
  const c=vm.createContext({Date,Map,Set,console,EXT_PUSH_GAP:7200000,

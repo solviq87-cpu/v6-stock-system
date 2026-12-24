@@ -1,0 +1,55 @@
+{
+  "runId": "25e16434bd35a42427af9efff5ab640b02775cc91a6d807d06420dbbdc4eacbf",
+  "symbol": "600519",
+  "observation": {
+    "revision": 1,
+    "observationHash": "91eb3c3f02ce435677943cc573e3cf78f5f2142b38541d094bdbec8c0d629f01",
+    "observationCount": 1,
+    "recordedAt": 1797721953664,
+    "observedAt": 1797721953652
+  },
+  "cutoff": 1797803404025,
+  "archiveSha256": "8a7bf4bc44aae4ef3815b21e874023acaeec705925e478318e157a88146860c9",
+  "unchanged": true,
+  "viewerDenied": true,
+  "rejected": 5,
+  "latest": {
+    "revision": 2,
+    "observationHash": "0ee3ea04be1956d8cf2a80f914a582c3e8c40f551035fafe5be9ff2421f2ade8",
+    "observationCount": 2,
+    "recordedAt": 1797803407869,
+    "observedAt": 1797803407825
+  },
+  "latestBars": 250,
+  "firstAdded": {
+    "close": 1401.01,
+    "date": "2025-12-09",
+    "firstObservedAt": 1797803407825,
+    "high": 1421,
+    "knownAt": 1797803407825,
+    "low": 1400.05,
+    "open": 1418.23,
+    "priceBasis": "unadjusted",
+    "priceKnownAt": 1797803407825,
+    "provider": "tencent",
+    "source": "tencent",
+    "volume": 4263400
+  },
+  "sameOriginalBars": 120,
+  "bars": 120,
+  "last": {
+    "close": 1516.44,
+    "date": "2026-12-18",
+    "firstObservedAt": 1797721953652,
+    "high": 1522,
+    "knownAt": 1797721953652,
+    "low": 1486.6,
+    "open": 1490,
+    "priceBasis": "unadjusted",
+    "priceKnownAt": 1797721953652,
+    "provider": "tencent",
+    "source": "tencent",
+    "volume": 3347000
+  },
+  "pushCalls": 0
+}

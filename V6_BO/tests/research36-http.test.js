@@ -68,6 +68,33 @@ test('stock capture route bounds input and authenticates before any collection',
  const r=await observeCall('POST',JSON.stringify({symbol:'600000',historyDays:120}));assert.equal(r.response.status,200);assert.equal(r.jobs[0].includeFinancials,true);assert.equal(r.headers['Cache-Control'],'no-store');
 });
 
+test('symbol GET reads exact close, rejects ambiguous dates and rechecks editor on delivery',async()=>{
+ const date='2026-12-18',code='600000',now=Date.parse(date+'T16:00:00+08:00');
+ async function read(query,retainEditor=true){
+  let value,status,reads=0,editor=true;
+  const context={p:'/api/research/strategy36',req:{url:'/api/research/strategy36?'+query,method:'GET'},u:new URL('http://localhost/?'+query),
+   Date:{now:()=>now,parse:Date.parse},paperAuthorityCalendar:{isOpen:d=>d===date},require:createRequire(server),requireEditor:()=>true,isEditorReq:()=>editor,
+   res:{setHeader(){},writeHead(s){status=s;},end(s){value=JSON.parse(s);}},
+   json:(_r,v,s)=>{value=v;status=s;},getRepairObservationReader:()=>null,
+   detailBars:async symbol=>{reads++;assert.equal(symbol,code);editor=retainEditor;return {history:{rows:[{date}]}};},
+   chartFocus:()=>({focusBar:{date,close:10,low:9,high:10,periodComplete:true,adjustedPreviousClose:9},
+    closeMeasures:{code,tradeDate:date,source:'tencent',scope:'market-close',price:10,retrospective:true,
+     availableAt:now,quoteAt:now-1000,quoteRecordId:'a'.repeat(64),turnoverStatus:'consistent',turnover:4,
+     canTrade:false,canNotify:false,canTrain:false}})};
+  await vm.runInNewContext('(function(){'+block+'})()',context);
+  return {status,value,reads};
+ }
+ const query='symbol='+code+'&date='+date;
+ const success=await read(query);
+ assert.equal(success.status,200);assert.equal(success.value.result.evaluations.length,36);
+ assert.equal(success.value.result.evaluations.find(e=>e.id==='turnover').status,'research_candidate');
+ assert.equal(success.value.result.canTrade,false);
+ const rejected=await read(query,false);
+ assert.equal(rejected.status,403);assert.equal(rejected.value.result,undefined);
+ const invalid=await read(query+'&date='+date);
+ assert.equal(invalid.status,400);assert.equal(invalid.reads,0);
+});
+
 test('scoped queries never fall back to a catalog or ignore a second identity',()=>{
  for(const query of ['?basis=szse-turnover','?basis=szse-turnover&basis=other','?symbol=600000','?date=2026-12-18','?code=600000','?token=other','?symbol=600000&symbol=000586&date=2026-12-18','?symbol=600000&date=2026-12-20']){
   const {response}=call('GET','',true,query);assert.equal(response.status,400);assert.equal(response.value.catalog,undefined);

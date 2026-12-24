@@ -1,0 +1,170 @@
+{
+  "live": false,
+  "day": "2026-12-21",
+  "original": {
+    "elapsedMs": 795,
+    "quality": {
+      "outside": 0,
+      "duplicate": 0,
+      "absent": 0,
+      "conflict": 0,
+      "beforeReceipt": 340,
+      "afterReceipt": 4160,
+      "unclassified": 0,
+      "unknown": 0,
+      "incomplete": 0,
+      "usableTime": 1082
+    },
+    "assessed": 5582,
+    "version": "25fd96e254bcb6971c55da2373b00fc22a6bbdeab5bb880cf0f27d8952cd0103",
+    "roster": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+    "duplicates": 0
+  },
+  "negativeControl": {
+    "elapsedMs": 793,
+    "quality": {
+      "outside": 0,
+      "duplicate": 1,
+      "absent": 0,
+      "conflict": 1,
+      "beforeReceipt": 340,
+      "afterReceipt": 4158,
+      "unclassified": 0,
+      "unknown": 0,
+      "incomplete": 0,
+      "usableTime": 1082
+    },
+    "assessed": 5580,
+    "version": "d681ee69cdd82e42f9dba0eade05fbd73cb80c241bb04c2dc5bb7b7c174776f8",
+    "roster": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+    "duplicates": 1
+  },
+  "repeated": [
+    {
+      "code": "003029",
+      "price": 23.67,
+      "quoteAt": 1797822192000,
+      "receipts": [
+        1797822197204,
+        1797822200509
+      ]
+    },
+    {
+      "code": "300307",
+      "price": 9.92,
+      "quoteAt": 1797823263000,
+      "receipts": [
+        1797823268425,
+        1797823275105
+      ]
+    },
+    {
+      "code": "301047",
+      "price": 103.57,
+      "quoteAt": 1797822105000,
+      "receipts": [
+        1797822110358,
+        1797822115765
+      ]
+    },
+    {
+      "code": "603955",
+      "price": 32.52,
+      "quoteAt": 1797822894000,
+      "receipts": [
+        1797822899281,
+        1797822908880
+      ]
+    },
+    {
+      "code": "603955",
+      "price": 32.52,
+      "quoteAt": 1797823236000,
+      "receipts": [
+        1797823238751,
+        1797823250386
+      ]
+    },
+    {
+      "code": "605289",
+      "price": 67.84,
+      "quoteAt": 1797822914000,
+      "receipts": [
+        1797822919301,
+        1797822923677
+      ]
+    },
+    {
+      "code": "605289",
+      "price": 67.84,
+      "quoteAt": 1797822014000,
+      "receipts": [
+        1797822018601,
+        1797822025362
+      ]
+    },
+    {
+      "code": "688023",
+      "price": 55.66,
+      "quoteAt": 1797821021000,
+      "receipts": [
+        1797821029243,
+        1797821033824
+      ]
+    },
+    {
+      "code": "688023",
+      "price": 55.66,
+      "quoteAt": 1797821201000,
+      "receipts": [
+        1797821209332,
+        1797821214569
+      ]
+    },
+    {
+      "code": "688225",
+      "price": 17.86,
+      "quoteAt": 1797822639000,
+      "receipts": [
+        1797822647246,
+        1797822651511
+      ]
+    },
+    {
+      "code": "688225",
+      "price": 17.86,
+      "quoteAt": 1797822879000,
+      "receipts": [
+        1797822884436,
+        1797822893947
+      ]
+    },
+    {
+      "code": "688489",
+      "price": 55.8,
+      "quoteAt": 1797823264000,
+      "receipts": [
+        1797823268425,
+        1797823275105
+      ]
+    },
+    {
+      "code": "688489",
+      "price": 55.8,
+      "quoteAt": 1797822388000,
+      "receipts": [
+        1797822395559,
+        1797822400465
+      ]
+    },
+    {
+      "code": "688489",
+      "price": 55.8,
+      "quoteAt": 1797822409000,
+      "receipts": [
+        1797822415541,
+        1797822420441
+      ]
+    }
+  ]
+}

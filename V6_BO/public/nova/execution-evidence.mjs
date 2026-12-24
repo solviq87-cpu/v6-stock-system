@@ -61,3 +61,21 @@ export function readExecutionReportHistory(value,{day,role,now=Date.now()}={}){
   return {status:'unknown',day,total:null,versions:[],reason:'该日期的日报版本历史尚未完成核验'};
  return {...value,day,status:'observed',versions:[...value.versions].sort((a,b)=>b.reportVersion-a.reportVersion)};
 }
+
+// A score is about one exact account snapshot. A historical report has its
+// own persisted identity and does not borrow this live snapshot.
+export function paperDayEvidence(data,account,key,day){
+ const e=data?.evidence?.[key],score=data?.paper?.[key];
+ if(!executionDay(day)||data?.ok!==true||data.replica||data.day!==day||data.dailyReport?.day!==day||
+    !['pool','pre'].includes(key)||account?.accountId!==key||!hash(account.trackingFingerprint)||
+    !count(account.trackingRevision)||!account.trackingRevision||
+    [score,e].some(x=>x?.day!==day||x.accountId!==key||x.revision!==account.trackingRevision||
+       x.fingerprint!==account.trackingFingerprint))return null;
+ const complete=(rows,n)=>count(n)&&Array.isArray(rows)&&rows.length===Math.min(100,n)&&rows.every(r=>r?.tradeDate===day);
+ if(!complete(e.orderRows,e.orders)||!complete(e.fillRows,e.fills)||!count(e.legacyOpening))return null;
+ const r=e.rejected;
+ if(r===null)return e.rejectionError?e:null;
+ if(!complete(r?.rows,r?.count)||!count(r.undated)||!count(r.total)||r.count+r.undated>r.total||
+    (r.total?!hash(r.head):r.head!==null)||r.rows.some(x=>!hash(x.fingerprint)||!Array.isArray(x.reasonCodes)||!x.reasonCodes.length))return null;
+ return e;
+}

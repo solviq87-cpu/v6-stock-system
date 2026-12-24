@@ -42,3 +42,75 @@ test('mixed strategy identity formats conserve the attributed union and reject a
  assert.equal(result.items.rule14.count,1);assert.equal(result.items.gpt.count,1);
  assert.equal(result.items.bazi.count,null);assert.equal(result.items.python.count,null);
 });
+
+test('conflicting strategy declarations are unresolved and only a complete scan is dated', () => {
+  const rows = [
+    {code:'600000', strategy:'rule14', strategyKey:'gpt'},
+    {code:'300001', strategyKey:'bazi', strategyName:'八字口诀'}
+  ];
+  const scan = {day:'2026-12-18', snapshotVersion:'f'.repeat(64), finishedAt:100, published:2};
+  const stats = buildReferenceStrategyStats(rows, 123, {scan,sourceRows:2});
+  assert.equal(stats.day, scan.day);
+  assert.equal(stats.snapshotVersion, scan.snapshotVersion);
+  assert.equal(stats.scanFinishedAt, 100);
+  assert.equal(stats.unresolvedRows, 1);
+  assert.equal(stats.items.rule14.count, null);
+  assert.equal(stats.items.gpt.count, null);
+  assert.equal(stats.items.bazi.count, 1);
+  assert.equal(buildReferenceStrategyStats(rows.slice(0,1), 123, {scan,sourceRows:2}).day, undefined);
+  assert.equal(buildReferenceStrategyStats(rows, 99, {scan,sourceRows:2}).day, undefined);
+});
+
+test('publication binds security and attribution together but permits later quote updates',()=>{
+ const rows=[{code:'600000',strategy:'rule14',price:10},{code:'000001',strategy:'bazi'}];
+ const scan={published:2,day:'2026-12-18',finishedAt:100,snapshotVersion:'b'.repeat(64),
+  strategyAttribution:buildReferenceStrategyStats(rows,99)};
+ const read=items=>buildReferenceStrategyStats(items,120,{scan,sourceRows:2});
+ assert.equal(read([{...rows[0],price:11},rows[1]]).attributionBinding,'matched');
+ for(const change of [{code:'600001'},{strategy:'gpt'},{source:'python'}]){
+  const result=read([{...rows[0],...change},rows[1]]);
+  assert.equal(result.attributionBinding,'unverified');
+  assert.equal(result.day,undefined);
+  assert.equal(result.explicitUnique,null);
+  assert.equal(result.unresolvedRows,2);
+ }
+ assert.equal(buildReferenceStrategyStats([{...rows[0],source:'python'}]).explicitUnique,null);
+});
+
+test('dated native rule evidence is independent of the pool and rejects inconsistent receipts',async()=>{
+ const {readRulePublication}=require('../src/ui/reference-strategy-stats');
+ const rules=require('../myrules');
+ const date='2026-12-21',at=Date.parse(date+'T10:30:00+08:00');
+ const r=rules.evaluateOne({stock:{code:'600000',name:'样本',price:10},rows:[]});
+ Object.assign(r,{minHits:rules.DEFAULTS.minHits,tradeDate:date,historyThrough:date,historyReceivedAt:at-2,
+   inputSource:'em',historySource:'tx',receivedAt:at-1,evaluatedAt:at,canTrade:false,canNotify:false});
+ const p={date,evaluatedAt:at,canTrade:false,canNotify:false,scanned:1,evaluated:1,candidates:2,
+   withoutInputs:1,count:0,undecided:1,items:[],all:[r]};
+ const read=(myrules,day='20261221')=>readRulePublication({state:{myrules},meta:{snapshotFieldDays:{myrules:day}}},at);
+ const receipt=await read(p);
+ assert.equal(receipt.undecided,1);
+ assert.deepEqual(receipt.passed,[]);
+ assert.equal(await read(p,'20261218'),null);
+ for(const patch of [{simulated:true},{canNotify:true},{all:[{...r,minHits:1}]},{all:[{...r,canTrade:true}]},
+   {all:[{...r,historyReceivedAt:at+1}]},{withoutInputs:2},{count:1,undecided:0}]){
+  assert.equal(await read({...p,...patch}),null);
+ }
+ const changed=structuredClone(r);
+ changed.items.forEach((v,i)=>{v.unknown=false;v.ok=i===10;});
+ Object.assign(changed,{hitList:[11],missList:changed.items.filter(v=>!v.ok).map(v=>v.i),unknownList:[],
+  exclusionPending:false,hits:1,known:14,unknown:0,pass:true,verdict:'pass',excluded:[]});
+ assert.equal(await read({...p,undecided:0,count:1,all:[changed],items:[changed]}),null);
+});
+
+test('unchanged source hash cannot authenticate altered publication totals',()=>{
+ const rows=[{code:'600000',strategy:'rule14'}];
+ const frozen=buildReferenceStrategyStats(rows,99);
+ const scan={published:1,day:'2026-12-18',finishedAt:100,snapshotVersion:'b'.repeat(64)};
+ for(const patch of [{asOf:121},{source:'other'},{explicitUnique:2},{unresolvedRows:1},
+  {items:{...frozen.items,rule14:{...frozen.items.rule14,count:2}}}]){
+  const result=buildReferenceStrategyStats(rows,120,{sourceRows:1,scan:{...scan,strategyAttribution:{...frozen,...patch}}});
+  assert.equal(result.attributionBinding,'unverified');
+  assert.equal(result.items.rule14.count,null);
+  assert.equal(result.unresolvedRows,1);
+ }
+});

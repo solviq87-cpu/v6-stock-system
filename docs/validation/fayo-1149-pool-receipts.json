@@ -1,0 +1,119 @@
+{
+  "views": [
+    {
+      "listed": 5582,
+      "excluded": {
+        "key": "exchangeListing",
+        "reason": "stale"
+      },
+      "poolCount": 22,
+      "role": "edit",
+      "width": 1440,
+      "pools": [
+        {
+          "name": "量化发现",
+          "requested": true,
+          "text": "量化发现未判定 · 尚无该日策略归档（不计0） · 行数 —来源 /api/quant-picks",
+          "http": 200,
+          "count": null,
+          "status": null,
+          "frozenMissing": true
+        },
+        {
+          "name": "竞价引力",
+          "requested": true,
+          "text": "竞价引力未判定 · 尚无该日策略归档（不计0） · 行数 —来源 /api/auction-resonance",
+          "http": 200,
+          "count": null,
+          "status": null,
+          "frozenMissing": true
+        },
+        {
+          "name": "盘中动量",
+          "requested": true,
+          "text": "盘中动量未判定 · 尚无该日策略归档（不计0） · 行数 —来源 /api/intraday-strong",
+          "http": 200,
+          "count": null,
+          "status": null,
+          "frozenMissing": true
+        },
+        {
+          "name": "全部命中",
+          "requested": true,
+          "text": "全部命中未判定 · 本批次尚未发布 · 行数 —来源 /api/v6/matches",
+          "http": 200,
+          "count": null,
+          "status": "not-ready",
+          "frozenMissing": null
+        },
+        {
+          "name": "洗盘观察",
+          "requested": true,
+          "text": "洗盘观察未判定 · 尚无该日策略归档（不计0） · 行数 —来源 /api/wash-trend",
+          "http": 200,
+          "count": null,
+          "status": null,
+          "frozenMissing": true
+        }
+      ]
+    },
+    {
+      "listed": 5582,
+      "excluded": {
+        "key": "exchangeListing",
+        "reason": "stale"
+      },
+      "poolCount": 22,
+      "role": "view",
+      "width": 390,
+      "pools": [
+        {
+          "name": "量化发现",
+          "requested": true,
+          "text": "量化发现未判定 · 尚无该日策略归档（不计0） · 行数 —来源 /api/quant-picks",
+          "http": 200,
+          "count": null,
+          "status": null,
+          "frozenMissing": true
+        },
+        {
+          "name": "竞价引力",
+          "requested": true,
+          "text": "竞价引力未判定 · 尚无该日策略归档（不计0） · 行数 —来源 /api/auction-resonance",
+          "http": 200,
+          "count": null,
+          "status": null,
+          "frozenMissing": true
+        },
+        {
+          "name": "盘中动量",
+          "requested": true,
+          "text": "盘中动量未判定 · 尚无该日策略归档（不计0） · 行数 —来源 /api/intraday-strong",
+          "http": 200,
+          "count": null,
+          "status": null,
+          "frozenMissing": true
+        },
+        {
+          "name": "全部命中",
+          "requested": true,
+          "text": "全部命中未判定 · 本批次尚未发布 · 行数 —来源 /api/v6/matches",
+          "http": 200,
+          "count": null,
+          "status": "not-ready",
+          "frozenMissing": null
+        },
+        {
+          "name": "洗盘观察",
+          "requested": false,
+          "text": "洗盘观察权限不足（仅编辑，未请求） · 行数 —来源 /api/wash-trend"
+        }
+      ]
+    }
+  ],
+  "pushCalls": 0,
+  "sourceDay": "2026-12-21",
+  "roster": "25ec08fbe0624e00d9d1fef7afdf452cd0facc68ed49f008bff97a21b10e235a",
+  "scope": "BSE post-close sample",
+  "physicalDevice": false
+}

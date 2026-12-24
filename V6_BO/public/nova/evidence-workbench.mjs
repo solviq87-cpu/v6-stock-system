@@ -108,9 +108,15 @@ export function plotReplay(rows,markers,enabled,onSelect,availableWidth=720){
  }
  return chart;
 }
-function replayResultValid(r,symbol,cutoff){
+export function researchReadFailure(error,subject){
+ if(error?.name==='TimeoutError'||error?.body?.code?.endsWith?.('_TIMEOUT')||/超时|超过时限|超过[0-9]+秒/.test(error?.message))
+  return subject+'读取超时，尚不能判断有无证据。';
+ return error?.message||subject+'暂时无法读取';
+}
+function replayResultValid(r,symbol,cutoff,w){
  return noWrite(r)&&r.protocol==='fayo-evidence-replay-v1'&&r.symbol===symbol&&r.asOf===cutoff&&
-  ['historical-readonly'].includes(r.scope)&&Array.isArray(r.rows)&&r.rows.length<=30&&r.rows.every((x,i)=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&(!i||x.date>r.rows[i-1].date)&&x.date<=day(cutoff)&&
+  ['historical-readonly'].includes(r.scope)&&Array.isArray(r.rows)&&r.window===w&&[7,14,30].includes(w)&&
+  r.from===day(cutoff-(w-1)*86400000)&&r.to===day(cutoff)&&r.rows.length<=w&&r.rows.every((x,i)=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&(!i||x.date>r.rows[i-1].date)&&x.date>=r.from&&x.date<=r.to&&
     ['stock','sector','index','close'].every(k=>!x[k]||finite(x[k].value)&&stamp(x[k].knownAt)&&x[k].knownAt<=cutoff&&typeof x[k].source==='string'&&validHash(x[k].ref)))&&
   Array.isArray(r.markers)&&r.markers.length<=500&&r.markers.every(m=>stamp(m.at)&&stamp(m.knownAt)&&m.at<=m.knownAt&&m.knownAt<=cutoff&&typeof m.ref==='string'&&noWrite(m));
 }
@@ -131,7 +137,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
  const selected=h('div',{class:'fy-stack','aria-live':'polite'});
  const host=section('证据联动与决策回放','按北京时间、原始来源和实际归档截点读取；所有价格均为历史研究，禁止用于当前执行。',
    h('div',{class:'fy-grid'},field('证券代码',stock),field('回放截点',at),field('日期窗口',window),field('同期板块',board)),
-   h('div',{class:'fy-inline'},loadButton,button('返回当前时点',()=>{pinned=null;at.value='';invalidate();},'quiet')),status,toggleBar,
+   h('div',{class:'fy-inline'},loadButton,button('返回当前时点',()=>{pinned=null;at.value='';invalidateOrigin();},'quiet')),status,toggleBar,
    field('缩放可见窗口',zoom),zoomText,display,selected);
  host.dataset.evidenceReplay='true';
  if(ctx.role!=='edit'){loadButton.disabled=true;status.textContent='私有历史证据需要已授权编辑身份。';return host;}
@@ -139,6 +145,11 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
  function invalidate(){
   turn++;request?.abort();data=null;display.replaceChildren();selected.replaceChildren();selectedDay=null;loadButton.disabled=false;
   status.textContent='条件已改变，请重新读取；旧股票和旧日期的响应不会覆盖当前视图。';
+ }
+ function invalidateOrigin(){
+  boardValue='';
+  board.replaceChildren(h('option',{value:''},'默认已归档板块'));
+  invalidate();
  }
  // Keep navigation preferences, never private evidence or execution prices.
  // A return visit must reread and match the original archive before restoring.
@@ -184,7 +195,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
   b.setAttribute('aria-pressed','true');toggleButtons.set(key,b);toggleBar.append(b);
  }
  zoom.addEventListener('input',paint);
- at.addEventListener('input',()=>{pinned=null;invalidate();});stock.addEventListener('input',()=>{boardValue='';pinned=null;invalidate();});
+ at.addEventListener('input',()=>{pinned=null;invalidateOrigin();});stock.addEventListener('input',()=>{pinned=null;invalidateOrigin();});
  window.addEventListener('change',()=>{if(data)load();else invalidate();});board.addEventListener('change',()=>{boardValue=board.value;load();});
  signal?.addEventListener('abort',()=>{invalidate();status.textContent='研究视图已关闭';},{once:true});
  if(signal){globalThis.addEventListener('offline',()=>{invalidate();status.textContent='连接已离线，私有回放已清空，请重新读取。';},{signal});globalThis.addEventListener('resize',paint,{signal});}
@@ -200,7 +211,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    const query={mode:'replay',symbol:requested,asOf:String(cutoff),window:String(w),...(validHash(runId)&&pinned&&pinned===asOf?{runId}:{}),...(boardValue?{board:boardValue}:{})};
    const r=await get(ctx,query,controller.signal);
    if(id!==turn||controller.signal.aborted||invalidated())return;
-   if(!replayResultValid(r,requested,cutoff)||query.runId&&r.runId!==query.runId||query.board&&r.selectedBoard?.code!==query.board)
+   if(!replayResultValid(r,requested,cutoff,w)||query.runId&&r.runId!==query.runId||query.board&&r.selectedBoard?.code!==query.board)
     throw Error('回放结果身份、封存版本、板块或首次可知时点不一致');
    data=r;board.replaceChildren(h('option',{value:''},'默认已归档板块'),...arr(r.boards).map(b=>h('option',{value:b.code},b.name||b.code)));
    boardValue=r.selectedBoard?.code||'';board.value=boardValue;zoom.max=String(Math.max(2,r.rows.length));
@@ -217,7 +228,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    status.textContent='历史只读 · 截点 '+dateTime(cutoff)+' · '+requested+' · '+(r.runId||'尚无研究版本')+
     ' · '+(session?cal.exchange+' '+session:'截点交易日历未知，不能判定当日信号');
    paint();
-  }catch(error){if(id===turn&&!controller.signal.aborted&&!invalidated())status.textContent='回放未就绪：'+error.message;}
+  }catch(error){if(id===turn&&!controller.signal.aborted&&!invalidated())status.textContent='回放未就绪：'+researchReadFailure(error,'回放');}
   finally{signal?.removeEventListener('abort',abort);if(id===turn&&!invalidated())loadButton.disabled=false;}
  }
  return host;

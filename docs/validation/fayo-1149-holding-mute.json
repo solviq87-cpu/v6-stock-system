@@ -1,0 +1,61 @@
+{
+  "inputHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "code": "600276",
+  "cost": 45.17,
+  "checks": [
+    {
+      "staleRejected": true,
+      "width": 1440,
+      "entry": "/",
+      "muted": true,
+      "revision": "b75bd9f53d0141943d8a0e0abfbecef5b79d5d2a9b265004e03c745bc10066d4",
+      "cards": [
+        "C07",
+        "C08",
+        "C09"
+      ]
+    },
+    {
+      "staleRejected": true,
+      "width": 1440,
+      "entry": "/",
+      "muted": false,
+      "revision": "c2fde0c33e525f50e6501af4f82fc955ec71a2f63b45919d3c008d46ee8f3946",
+      "cards": [
+        "C07",
+        "C08",
+        "C09"
+      ]
+    },
+    {
+      "staleRejected": true,
+      "width": 390,
+      "entry": "/m",
+      "muted": true,
+      "revision": "b75bd9f53d0141943d8a0e0abfbecef5b79d5d2a9b265004e03c745bc10066d4",
+      "cards": [
+        "C07",
+        "C08",
+        "C09"
+      ]
+    },
+    {
+      "staleRejected": true,
+      "width": 390,
+      "entry": "/m",
+      "muted": false,
+      "revision": "c2fde0c33e525f50e6501af4f82fc955ec71a2f63b45919d3c008d46ee8f3946",
+      "cards": [
+        "C07",
+        "C08",
+        "C09"
+      ]
+    }
+  ],
+  "rejected": [
+    "string",
+    "missing"
+  ],
+  "notifications": 0,
+  "scope": "isolated manual declaration only"
+}

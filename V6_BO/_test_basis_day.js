@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = __dirname;
 const SV = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
-const HT = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+const HT = fs.readFileSync(path.join(ROOT, 'public', 'assets', 'app.js'), 'utf8');
 
 let pass = 0, fail = 0;
 function ok(name, cond, detail) {
@@ -154,8 +154,12 @@ group('[5] 面板后端出口：/api/state 必须下发四个基准日（前端�
 {
   const a = SV.indexOf("if (p === '/api/state')");
   ok('/api/state 路由存在', a > 0);
-  const body = SV.slice(a, a + 16000);   // /api/state 的返回体很长，窗口必须够宽
+  ok('路由经共享读取器取仪表盘', /sharedMarketRead\('state',isEditorReq/.test(SV.slice(a,a+130))
+    && /kind==='state'\?buildDashboardState\(edit\)/.test(extractFn(SV, 'sharedMarketRead')));
+  const body = extractFn(SV, 'buildDashboardState');
+  const diagnostics = fs.readFileSync(path.join(ROOT, 'public','nova','operations.js'),'utf8');
   for (const k of ['ztPreBasis', 'trendScanBasis', 'steadyUpBasis', 'poolBasis']) {
+    ok(`Nova 诊断展示 ${k}`, diagnostics.includes("['" + k + "',") && diagnostics.includes('record(ctx.state?.[key]'));
     ok(`/api/state 下发 ${k}`, new RegExp('\\b' + k + ':').test(body));
   }
   // 三个独立 GET 接口同样要带（手动扫描后前端会从这里取）
@@ -179,7 +183,7 @@ group('[6] 面板前端：四个区块标题行都要显示基准日（否则一
     const re = new RegExp("getElementById\\('" + id + "'\\)\\.textContent\\s*=[^;]*basisTxt\\(s\\." + key + "\\)");
     ok(`${id} 标题行拼入 basisTxt(s.${key})`, re.test(HT));
   }
-  const fn = (HT.match(/const basisTxt\s*=\s*b\s*=>[\s\S]*?\n      \};/) || [''])[0];
+  const fn = (HT.match(/const basisTxt\s*=\s*b\s*=>[\s\S]*?\n\s*\};/) || [''])[0];
   ok('basisTxt：陈旧文案含「非实时价」', fn.indexOf('非实时价') >= 0);
   ok('basisTxt：日期 20261006 渲染为 2026-10-06', /replace\(\/\^\(\\d\{4\}\)/.test(fn));
   ok('basisTxt：空基准返回空串（不许显示 undefined）', /if \(!b \|\| !b\.day\) return '';/.test(fn));

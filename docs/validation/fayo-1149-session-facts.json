@@ -1,0 +1,245 @@
+{
+  "scope": "isolated local setup, offline, test identifier only",
+  "ownershipVerified": false,
+  "physicalDevice": false,
+  "results": [
+    {
+      "card": "C13",
+      "width": 1440,
+      "role": "edit",
+      "hasPassword": true,
+      "hasViewPassword": false,
+      "hasBoundPhone": false,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u7f16\u8f91\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u672a\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u672a\u914d\u7f6e",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": null
+    },
+    {
+      "card": "C33",
+      "width": 1440,
+      "role": "edit",
+      "hasPassword": true,
+      "hasViewPassword": false,
+      "hasBoundPhone": false,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u7f16\u8f91\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u672a\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u672a\u914d\u7f6e",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": 1
+    },
+    {
+      "card": "C13",
+      "width": 1440,
+      "role": "view",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": false,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u53ea\u8bfb\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u672a\u914d\u7f6e",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": null
+    },
+    {
+      "card": "C33",
+      "width": 1440,
+      "role": "view",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": false,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u53ea\u8bfb\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u672a\u914d\u7f6e",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": 0
+    },
+    {
+      "card": "C13",
+      "width": 390,
+      "role": "view",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": false,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u53ea\u8bfb\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u672a\u914d\u7f6e",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": null
+    },
+    {
+      "card": "C33",
+      "width": 390,
+      "role": "view",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": false,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u53ea\u8bfb\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u672a\u914d\u7f6e",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": 0
+    },
+    {
+      "card": "C13",
+      "width": 1440,
+      "role": "edit",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": true,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u7f16\u8f91\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u5df2\u914d\u7f6e\uff0c\u5f52\u5c5e\u672a\u9a8c\u8bc1",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": null
+    },
+    {
+      "card": "C33",
+      "width": 1440,
+      "role": "edit",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": true,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u7f16\u8f91\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u5df2\u914d\u7f6e\uff0c\u5f52\u5c5e\u672a\u9a8c\u8bc1",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": 1
+    },
+    {
+      "card": "C13",
+      "width": 1440,
+      "role": "view",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": true,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u53ea\u8bfb\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u5df2\u914d\u7f6e\uff0c\u5f52\u5c5e\u672a\u9a8c\u8bc1",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": null
+    },
+    {
+      "card": "C33",
+      "width": 1440,
+      "role": "view",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": true,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u53ea\u8bfb\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u5df2\u914d\u7f6e\uff0c\u5f52\u5c5e\u672a\u9a8c\u8bc1",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": 0
+    },
+    {
+      "card": "C13",
+      "width": 390,
+      "role": "edit",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": true,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u7f16\u8f91\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u5df2\u914d\u7f6e\uff0c\u5f52\u5c5e\u672a\u9a8c\u8bc1",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": null
+    },
+    {
+      "card": "C33",
+      "width": 390,
+      "role": "edit",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": true,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u7f16\u8f91\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u5df2\u914d\u7f6e\uff0c\u5f52\u5c5e\u672a\u9a8c\u8bc1",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": 1
+    },
+    {
+      "card": "C13",
+      "width": 390,
+      "role": "view",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": true,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u53ea\u8bfb\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u5df2\u914d\u7f6e\uff0c\u5f52\u5c5e\u672a\u9a8c\u8bc1",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": null
+    },
+    {
+      "card": "C33",
+      "width": 390,
+      "role": "view",
+      "hasPassword": true,
+      "hasViewPassword": true,
+      "hasBoundPhone": true,
+      "appVer": "20261217ao",
+      "rows": {
+        "\u5f53\u524d\u4f1a\u8bdd": "\u53ea\u8bfb\u8eab\u4efd",
+        "\u7f16\u8f91\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u53ea\u8bfb\u53e3\u4ee4": "\u5df2\u8bbe\u7f6e",
+        "\u627e\u56de\u624b\u673a": "\u5df2\u914d\u7f6e\uff0c\u5f52\u5c5e\u672a\u9a8c\u8bc1",
+        "\u670d\u52a1\u7aef\u7248\u672c": "20261217ao"
+      },
+      "diagnosticReads": 0
+    }
+  ]
+}

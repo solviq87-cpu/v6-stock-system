@@ -232,7 +232,7 @@ test('pure EMA preview leaves global trend map unchanged, internal observation s
  assert.notEqual(JSON.stringify([...hist.entries()]),old,'internal event updates EMA');
 });
 test('public browser route does not pass hidden internal flag; server scheduler is guarded',()=>{
- assert.match(server,/await auctionResonanceScan\(\{ force, max, board \}\)/);
+ assert.match(server,/await auctionResonanceScan\(\{ force, max, board, requestCurrent \}\)/);
  const route=server.slice(server.indexOf("if (p === '/api/auction-resonance')"),
   server.indexOf('// jz 轮',server.indexOf("if (p === '/api/auction-resonance')")));
  assert.doesNotMatch(route,/internal\s*:/);
@@ -267,4 +267,17 @@ test('auction cache cannot outlive role groups or their date',async()=>{
  const {scan,S,events}=engine();
  await scan();S.ztBySector={};await scan();S.ztDay='20261109';await scan();await scan();
  assert.equal(events.computed,3);
+});
+test('revoked, simulated, adjusted or conflicting opening evidence cannot qualify messages or learning',async()=>{
+ for(const invalid of [{withdrawn:true},{quoteRetractedAt:now},{priceBasis:'qfq'},{mock:true},{sourceConflict:true},
+  {quoteMode:'replay'},{mode:'cached'},{quoteProvider:'eastmoney'},{tradeDate:'2001-01-01'},{suspended:true}]){
+  const {scan,S,events}=engine();
+  attachOpeningReceipts(S);
+  Object.assign(S.auction.strong[0],invalid);
+  Object.assign(S.auction.strong[1].fourteenAuctionEvidence,invalid);
+  const r=await scan({board:'all',max:2,internal:true,force:true});
+  assert.equal(r.items.length,2);
+  assert.ok(r.items.every(row=>row.openingEvidence===null),JSON.stringify(invalid));
+  assert.equal(events.logged,0);assert.equal(events.pushed,0);
+ }
 });

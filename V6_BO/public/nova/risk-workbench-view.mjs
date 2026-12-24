@@ -1,7 +1,8 @@
+import {holdingNewsReceipt} from './news-risk-receipt.mjs';
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
-import {riskAssetComposition,riskAssessmentReadout,riskEquityChartRuns} from './account-readout.mjs';
+import {riskHoldingConcentration,riskAssetComposition,riskAssessmentReadout,riskEquityChartRuns} from './account-readout.mjs';
 import {channelStatusFor,channelFlag,watchChannelStatus} from './push-log-readout.mjs';
-import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory,riskMissingFields,riskSummaryCount} from './risk-workbench-read-scope.mjs';
+import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,matchesRiskUpdate,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory,riskMissingFields,riskSummaryCount} from './risk-workbench-read-scope.mjs';
 const monotonicNow=()=>globalThis.performance.now();
 const expiredMessage='本次风险证据展示窗口已过期，需重新读取；原风险未解除。';
 
@@ -74,6 +75,7 @@ async function read(ctx,{accountId='pool',code,signal}={}){
 function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct=()=>false}={}){
   const group=list(report.alerts?.groups).find(row=>row.rootCauseId===risk.rootCauseId);
   const previous=risk.lastValidRisk||group?.lastValidRisk;
+  const original=holdingNewsReceipt(risk,report);
   const currentLabel=levels[risk.riskLevel]||assessment[risk.assessmentState]||'无法评估';
   const card=h('article',{class:'fy-risk-item','data-risk-id':risk.id,'data-risk-root':risk.rootCauseId,
     'data-risk-severity':risk.severity,'data-risk-state':risk.status,'data-risk-level':risk.riskLevel??'',
@@ -86,6 +88,7 @@ function riskCard(risk,report,{ctx,compact=false,mutate,scope='workbench',canAct
       risk.executionStatus!=='not-applicable'?h('span',{},execution[risk.executionStatus]||'执行未知'):null,
       group?.muted?h('span',{},'通知静音 · 站内限制保留'):null),
     h('p',{},risk.facts?.[0]||'缺少具体事实'),
+    original?note(original):null,
     h('p',{class:'fy-muted'},'影响：'+(risk.impact||'原回执未明确影响范围')),
     list(risk.riskContract?.missing).length?h('p',{class:'fy-note'},'需要补齐：'+list(risk.riskContract.missing).map(value=>contractMissing[value]||value).join('；')):null,
     list(risk.checks).length?h('p',{},'建议检查：'+list(risk.checks).join('；')):null,
@@ -173,10 +176,19 @@ export function createRiskSummary(ctx,{title='需要处理的风险',code=null,a
       if(!next)throw Error(expiredMessage);
       dropReceipt();receipt=next;expiryTimer=setTimeout(()=>expire(next),remainingRiskViewMs(next,monotonicNow()));
       lastRead=Date.now();const risks=report.risks.filter(row=>row.status!=='resolved');
+      const detail=selected?report.securitySummary:null;
+      const totals=selected?report.accountSummary:report.summary;
+      const direct=selected?risks.filter(r=>detail.roots.includes(r.rootCauseId)):[];
+      const shared=selected?risks.filter(r=>!detail.roots.includes(r.rootCauseId)):risks;
       updateReadout(host,h('h2',{},title),note(report.account.label+' · '+dateTime(report.generatedAt)),
-        ...risks.slice(0,3).map(row=>riskCard(row,report,{compact:true,scope})),
+        selected?note(selected+' · '+(detail.counts?
+          '本股需处理 '+riskSummaryCount(detail.counts.actionable)+' 项 · 证据未知 '+riskSummaryCount(detail.counts.unknown)+' 项':
+          '暂无本股专属风险记录，风险仍待核验')):null,
+        ...direct.slice(0,3).map(row=>riskCard(row,report,{compact:true,scope})),
+        selected&&shared.length?note('共享风险与账户约束'):null,
+        ...shared.slice(0,3).map(row=>riskCard(row,report,{compact:true,scope})),
         !risks.length?note('本次未返回待处理事项；仅代表已核对的证据范围。'):null,
-        note('需处理 '+riskSummaryCount(report.summary.actionable)+' 项 · 证据未知 '+riskSummaryCount(report.summary.unknown)+' 项'),
+        note((selected?'全账户':'')+'需处理 '+riskSummaryCount(totals.actionable)+' 项 · 证据未知 '+riskSummaryCount(totals.unknown)+' 项'),
         button('打开风险中心',()=>ctx.navigate('assets','risk'),'quiet'));
     }catch(error){if(!edit(ctx))invalidate();else if(turn===epoch&&!active.signal.aborted&&connection.available()){
       dropReceipt();lastRead=0;updateReadout(host,h('h2',{},title),unknown(error.message));
@@ -190,11 +202,16 @@ export function createRiskSummary(ctx,{title='需要处理的风险',code=null,a
 
 function riskCompositionView(report){
  const r=riskAssetComposition(report);
+ const largest=riskHoldingConcentration(report);
  if(!r)return note('资产结构待核验：缺少同账户、同阶段的完整估值或现金对账；不按部分持仓估算占比。');
  return h('section',{class:'fy-risk-asset-composition','aria-label':'本账户已核验权益结构'},
   h('h3',{},'本账户权益结构'),h('p',{class:'fy-muted'},'权威现金与完整持仓市值；可用资金另列，冻结资金不是第三份资产。'),
   r.cashPct===null?note('原权益为零，无有效占比分母。'):h('div',{class:'fy-risk-composition-track','aria-hidden':'true'},h('i',{'data-asset-part':'cash',style:'width:'+r.cashPct.toFixed(4)+'%'}),h('i',{'data-asset-part':'market',style:'width:'+r.marketPct.toFixed(4)+'%'})),
   h('div',{class:'fy-grid two'},metric('权威现金',yuan(r.cash),r.cashPct===null?'占比不适用':percent(r.cashPct)),metric('已核验持仓市值',yuan(r.marketValue),r.marketPct===null?'占比不适用':percent(r.marketPct))),
+  largest?metric('最大单股占权益 · '+largest.code,percent(largest.pct),
+   '估值时点 '+dateTime(report.generatedAt)+' · '+(largest.links?
+    '关联原文 '+largest.links+' 条，最近归档 '+dateTime(largest.lastKnownAt)+'，仅供核对':'未取得关联原文，风险未判定')):
+   r.positions?note('单股集中度待核验。'):null,
   note('估值持仓 '+r.positions+' 个；不含手工申报或其他账户。'));
 }
 function riskAssessmentView(report){
@@ -424,11 +441,13 @@ export function renderRiskWorkbench(ctx){
       let failure=null;
       try{
         const result=await ctx.api('/api/risk-workbench/alerts',{method:'POST',signal:ctx.signal,body});
-        if(result.ok!==true)throw Error(result.error||'提醒状态未更新');
+        if(!matchesRiskUpdate(renderedReport,body,result))throw Error('无法确认本次提醒变更，正在重新读取原账户。');
       }catch(error){failure=error;}
       finally{mutationGate.end(token);}
       if(!canAct())return;
-      if(failure)ctx.notify?.(failure.message,'error');else await load();
+      if(failure)ctx.notify?.(failure.message,'error');
+      // The write may already have committed. Read back once, never replay it.
+      await load();
     };
     const open=new Set([...content.querySelectorAll('details[open][id]')].map(node=>node.id));
     const unresolved=report.risks.filter(row=>row.status!=='resolved');
@@ -441,6 +460,7 @@ export function renderRiskWorkbench(ctx){
     const riskList=section('需要处理的事项',note(report.account.label+' · 来源读取 '+dateTime(report.generatedAt)),
       h('div',{class:'fy-metrics'},metric('需要处理',riskSummaryCount(report.summary.actionable)),metric('证据未知',riskSummaryCount(report.summary.unknown)),
         metric('风险读取时私密通知',report.runtime?.privateChannel==='configured'?'已配置':report.runtime?.privateChannel==='unconfigured'?'未就绪':'配置未知','当前配置见通道状态；无接收证据不称送达')),
+      report.summary.status==='incomplete-evidence'?note('当前风险证据不完整，仍需核验。'):null,
       riskAssessmentView(report),
       h('p',{class:'fy-signal-collection-receipt'},'筛选：'+(category[activeCategory]||'全部')+' · 原未解除风险记录 '+active.length+' / '+unresolved.length+' 条；下方另保留缺档风险，不表示已解除或安全。'),
       ...primary.map(row=>riskCard(row,report,{ctx,mutate,canAct})),

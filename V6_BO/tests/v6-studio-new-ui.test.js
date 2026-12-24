@@ -75,7 +75,7 @@ test('isolated real HTTP serves prototypes and enforces read-only pinned snapsho
   let cursor='',id='',codes=[],signals=0;
   do{
     const d=(await server.request('/api/v6/matches?limit=37'+(cursor?'&cursor='+encodeURIComponent(cursor):''))).body;
-    assert.equal(d.ok,true);assert.equal(d.scope,'quant-picks-six-rules');assert.equal(d.completeForScope,true);
+    assert.equal(d.ok,true);assert.equal(d.scope,'quant-picks-six-rules');assert.equal(d.matchListComplete,true);assert.equal(d.completeForScope,false);assert.equal(d.scanCoverage.completeForScope,scanned.body.scanCoverage.completeForScope);
     assert.equal(d.coverage.fullMarketCertified,false);assert.equal(d.coverage.allStrategyEngines,false);
     assert.equal(d.coverage.rule5,'not-evaluated');if(id)assert.equal(d.snapshotId,id);id=d.snapshotId;
     codes.push(...d.items.map(x=>x.code));signals+=d.items.reduce((n,x)=>n+x.hit.length,0);cursor=d.nextCursor||'';

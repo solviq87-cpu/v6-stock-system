@@ -110,3 +110,32 @@ test('partial principal dependencies cannot downgrade a private confirmation to 
   await assert.rejects(f.stage(),{code:'FEISHU_PRINCIPAL_UNAVAILABLE'});
   assert.equal(f.calls.length,0);assert.equal(f.commits.length,0);
 });
+
+test('channel settings UI binds local write receipts to the channel, operation and next persisted revision',async t=>{
+  const {channelReceiptMatches}=await import('../public/nova/push-log-readout.mjs');
+  const {view}=require('../src/server/feishu-settings');
+  const f=fixture(t),d=f.deps;
+  const read=()=>view(d.config,d.env,d.revision(),d.binding(),d.now());
+  const check=async(channel,action,fields={})=>{
+    const before=read();
+    const r=await change({channel,action,expectedRevision:before.revision,...fields},d);
+    const after=read();
+    const valid=(reply,current=after)=>channelReceiptMatches(before,channel,action,reply,current);
+    assert.equal(valid(r),true,channel+' '+action);
+    for(const patch of [{ok:false},{testedChannel:null},{gatewayStatus:'unknown'},{stage:null},{revision:-1}])
+      assert.equal(valid({...r,...patch}),false);
+    if(action!=='test'){
+      assert.equal(valid(r,before),false);
+      assert.equal(valid(r,{...after,[channel]:{...after[channel],masked:'ABCD****5678'}}),false);
+      assert.equal(valid({...r,revision:before.revision},before),false);
+    }
+    return r;
+  };
+  await check('public','save',{webhook:hook('separate-public-bot')});
+  await check('public','test');
+  const staged=await check('private','save',{webhook:hook('candidate-private-bot')});
+  await check('private','confirm',f.confirm(staged));
+  await check('private','disable');
+  await check('public','disable');
+  assert.equal(f.calls.length,3);
+});

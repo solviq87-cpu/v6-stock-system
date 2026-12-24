@@ -1,0 +1,57 @@
+{
+  "rows": [
+    {
+      "width": 390,
+      "job": "adaptive-market",
+      "inputHash": "2de322f88cd4fc6b09aa58e38a14e0bd2254114a6509d990906e08f6df439d11",
+      "run": {
+        "id": "3ae4b80c-e720-4245-893b-cb98becb5095",
+        "state": "running",
+        "startedAt": 1797798350272,
+        "finishedAt": null
+      },
+      "final": {
+        "id": "3ae4b80c-e720-4245-893b-cb98becb5095",
+        "state": "completed",
+        "startedAt": 1797798350272,
+        "finishedAt": 1797798362422
+      },
+      "display": "计算结束 · 3ae4b80c · 开始 2026/12/21 04:25:50 · 结束 2026/12/21 04:26:02 · 耗时 12,150 毫秒",
+      "afterTabClose": true,
+      "manualQuery": true
+    },
+    {
+      "width": 1440,
+      "job": "complete-run",
+      "inputHash": "263cde3b7c71b26b265aa7ce11d2fe11cece1b7cea4f253d6e224e846de4a3e2",
+      "run": {
+        "id": "16a6135f-d670-4589-bcab-72562ac18b4e",
+        "state": "running",
+        "startedAt": 1797798364092,
+        "finishedAt": null
+      },
+      "final": {
+        "id": "16a6135f-d670-4589-bcab-72562ac18b4e",
+        "state": "completed",
+        "startedAt": 1797798364092,
+        "finishedAt": 1797798376817
+      },
+      "display": "计算结束 · 16a6135f · 开始 2026/12/21 04:26:04 · 结束 2026/12/21 04:26:16 · 耗时 12,725 毫秒",
+      "afterTabClose": true,
+      "manualQuery": true
+    }
+  ],
+  "invalidInputFailure": {
+    "id": "e276d3d3-e46e-41f5-aa63-50312c2a3175",
+    "state": "failed",
+    "startedAt": 1797798377410,
+    "finishedAt": 1797798389539
+  },
+  "workers": [
+    "adaptive-research-job.js",
+    "research-worker.js",
+    "research-worker.js"
+  ],
+  "control": "temporary worker startup pause before computation",
+  "live": false
+}

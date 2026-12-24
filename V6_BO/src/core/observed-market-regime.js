@@ -7,7 +7,13 @@ const SCORE_KEYS=['indexTrendScore','marketVolumeScore','riskScore','volatilityS
 function classifyObservedMarket(snapshot, options={}){
  const cutoff=researchInstant(options.asOf===undefined?Date.now():options.asOf);
  if(cutoff===null)return {usable:false,reason:'研究决策时钟无效',breadth:null,regime:null,weights:null};
- const breadth=analyzeMarketBreadth(snapshot,{...options,asOf:cutoff});
+ const historical=snapshot?.historicalOnly===true;
+ const breadth=analyzeMarketBreadth(snapshot,{...options,asOf:cutoff,requireLimitCoverage:true,describeReturns:historical||options.describeReturns===true});
+ if(historical){
+   const identities=require('./historical-universe').describeHistoricalIdentities(snapshot,cutoff);
+   return {...(identities?{identities}:{}),usable:false,historicalOnly:true,reason:'导入历史样本仅供描述，不参与判断或评分',
+   breadth,regime:null,weights:null};
+ }
  if(!breadth.usable||breadth.decisionUsable!==true)return {usable:false,reason:breadth.reason||'合格市场证据覆盖不足，暂停市场环境判断',breadth,regime:null,weights:null};
  const scores=options.scores;
  if(!scores||typeof scores!=='object'||Array.isArray(scores))
@@ -130,7 +136,7 @@ const nb4Digest=x=>nb4Crypto.createHash('sha256').update(JSON.stringify(x)).dige
 const nb4Base=(kind,conds)=>({schemaVersion:1,kind,originalConditions:conds,
  canTrade:false,autoPromotion:false,acceptanceRegistered:false});
 
-function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now()}={}){
+function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now(),baselineDate=null}={}){
  const base=nb4Base('dtl-rebound-decline-classification',['22.b']);
  if(!Array.isArray(sessions)||sessions.length>10000||!Number.isSafeInteger(asOf))
   return {...base,status:'invalid',reason:'sessions-over-budget-or-asof-invalid',classification:'unknown'};
@@ -146,7 +152,9 @@ function projectReboundDeclineClassification({sessions=[],qs=null,asOf=Date.now(
  const rows=[...byDate.values()].sort((a,b)=>a.tradeDate<b.tradeDate?-1:1);
  if(rows.length<2)return {...base,status:'unknown',reason:'insufficient-sessions',
   sessions:rows.length,invalidRows:invalid,duplicateDays,classification:'unknown'};
- let level=100,peak=100,trough=100,peakDate=rows[0].tradeDate,troughDate=rows[0].tradeDate;
+ if(baselineDate!==null&&(!nb4Day(baselineDate)||baselineDate>=rows[0].tradeDate))
+  return {...base,status:'invalid',reason:'baseline-not-before-first-return',classification:'unknown'};
+ let level=100,peak=100,trough=100,peakDate=baselineDate??rows[0].tradeDate,troughDate=peakDate;
  for(const r of rows){level*=1+r.indexChangePct/100;
   if(level>peak){peak=level;peakDate=r.tradeDate;}
   if(level<trough){trough=level;troughDate=r.tradeDate;}}

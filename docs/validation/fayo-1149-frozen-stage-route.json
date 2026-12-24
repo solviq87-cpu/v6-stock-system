@@ -1,0 +1,71 @@
+{
+  "day": "2026-12-22",
+  "selection": {
+    "signalId": "965063c8efbf8d2bf280845260fb5905f7fc9ec7ab2e6075b6232dff1335f7de",
+    "inputHash": "4b29986d079b4935c8a221853f273cea467841ea4c4596c8ee77c8b91440c318",
+    "snapshotVersion": "3a45f98f50636f061aa4f2bb6f4f1aecddd610561855bf963c39a1b26ee79cb5",
+    "strategyVersion": "live-signal-v3:complete:1aa9daa9a011fd957191f4b7df460fd715f8994d8e95545e76d83a57517f29f7",
+    "ruleFingerprint": "65c5a8c272a5274296d4197548c72cc33d58c4dd3c1de1b1876758f69bdff7b7",
+    "quoteAt": 1797921153000,
+    "quoteSource": "tencent",
+    "receivedAt": 1797921157711,
+    "price": 11.61,
+    "evaluatedAt": 1797921604415,
+    "score": 60,
+    "threshold": 58,
+    "fundingGate": 1,
+    "missingMultiDayAllowed": true,
+    "fallback": false,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "scope": "original frozen scan stages only",
+  "journalHash": "59b91152a35af042abdfa6c0f2ff1cfc81ffaa6651833e262976573d5fcab183",
+  "unchanged": true,
+  "stagesHash": "9094eca8c0fd8f0fcf61892d6f66a864a40d0d3444849995c902e9f9cf6eb298",
+  "freezeHash": "06fd41bd6d640c5ede8fa02ee4fcc884496b7f579ba34ed24d0587046fa6f1e4",
+  "received": 5582,
+  "finishedAt": 1797921611904,
+  "capturedAt": 1797921611909,
+  "recordedAt": 1797921612553,
+  "anonymousAndViewerDenied": true,
+  "method": 405,
+  "selectors": 400,
+  "notifications": 0,
+  "views": [
+    {
+      "width": 1440,
+      "rows": [
+        {
+          "code": "600884",
+          "stage": "not-prescreened",
+          "label": "未进入该批预筛名单"
+        },
+        {
+          "code": "000837",
+          "stage": "published",
+          "label": "已进入该批最终精选名单"
+        }
+      ],
+      "disconnectCleared": true,
+      "recovered": true
+    },
+    {
+      "width": 390,
+      "rows": [
+        {
+          "code": "600884",
+          "stage": "not-prescreened",
+          "label": "未进入该批预筛名单"
+        },
+        {
+          "code": "000837",
+          "stage": "published",
+          "label": "已进入该批最终精选名单"
+        }
+      ],
+      "disconnectCleared": true,
+      "recovered": true
+    }
+  ]
+}

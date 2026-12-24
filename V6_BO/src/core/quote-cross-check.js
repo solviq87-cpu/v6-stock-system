@@ -55,13 +55,20 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     const extra=typeof readIfind==='function'?Promise.resolve().then(()=>readIfind(code,{clock:captureClock,isOpenDay:open}))
       .catch(()=>({id:'ifind',status:'unavailable',reason:'provider-or-contract-failure',requestAttempted:false})):null;
     const capture=await createPublicMarket({code,providers:PROVIDERS,clock:captureClock,timeoutMs:5500,
-      fetchImpl:(url,options)=>governor.run(url,async()=>{
+      fetchImpl:(url,options)=>governor.run(url,async receipt=>{
         options.signal.throwIfAborted();
         if(!open(captureClock()))throw Error('Outside market session');
+        receipt?.fetchStart?.();
         const response=await fetchImpl(url,freshOnly?{...options,cache:'no-store'}:options);
-        governor.checkResponse(url,response.status,response.headers);
+        receipt?.fetchStatus?.(response.status);
+        try{governor.checkResponse(url,response.status,response.headers);}
+        catch(error){
+          // Keep the actual response for the public parser to reject. A later
+          // admission refusal has no HTTP receipt and remains a local cooldown.
+          if(error.code!=='MARKET_RESTRICTED'||error.stateUnavailable||![403,429].includes(response.status))throw error;
+        }
         return response;
-      })}).sync();
+      },{signal:options.signal})}).sync();
     const ifind=extra?await extra:null;
     const at=captureClock();
     if(clockFaults!==faultMark)return status(code,'clock-invalid',null);
@@ -71,6 +78,15 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     // both current and dated quotes. Unknown remains unknown; never restamp.
     const sources=projected.sources.map(s=>({...s,receivedAt:s.receivedAt??null}));
     const result=fuseMultiSourcePrices({code,now:at,sources});
+    // Retain only the probe's normalized failure category and HTTP status.
+    // Do not forward exception messages, request parameters or response bodies.
+    for(const row of result.sourceStatuses){
+      const source=sources.find(s=>s.id===row.provider);
+      if(source?.status==='unavailable'&&source.failureKind){
+        row.failureKind=source.failureKind;
+        row.httpStatus=source.httpStatus;
+      }
+    }
     if(!ifind)return result;
     const reasons=['replica-disabled','credentials-required','invalid-credential-format','free-entitlement-or-budget-unconfirmed','free-budget-unavailable','outside-weekday-session','trading-calendar-unavailable','outside-research-trading-calendar','provider-request-blocked','provider-or-contract-failure'];
     const safe=ifind.id==='ifind'&&['unconfigured','unavailable','dated-snapshot','fresh-unverified'].includes(ifind.status);
@@ -117,4 +133,39 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
   };
 }
 
-module.exports={createQuoteCrossCheck,supportsQuoteCheck};
+
+// Diagnostics only. One original public verdict per retained security, never
+// one vote per request, alias, private provider, cache read or missing source.
+function publicComparisonSummary(checks,at){
+  const out={scope:'retained-public-comparisons',retained:checks.size,compared:0,
+    agreement:0,partial:0,conflict:0,ambiguous:0,unknown:0,conflictPct:null,firstAt:null,lastAt:null};
+  for(const [code,r] of checks){
+    const t=Date.parse(r?.checkedAt);
+    if(!supportsQuoteCheck(code)||code!==r?.code||r.mode!=='multi-source-price-consensus-research'||
+       !Number.isSafeInteger(at)||!Number.isSafeInteger(t)||t<=0||t>at||new Date(t).toISOString()!==r.checkedAt||
+       r.canTrade!==false||r.canNotify!==false||r.certifiedLive!==false||
+       r.maxAgeMs!==15000||r.timeGapMs!==5000||r.priceToleranceBps!==30||r.previousCloseToleranceBps!==5||
+       !Array.isArray(r.sourceStatuses))continue;
+    const voters=r.sourceStatuses.filter(s=>s?.status==='eligible-for-comparison');
+    if(voters.length<2||voters.length!==r.cataloguedPublisherCandidates||
+       new Set(voters.map(s=>s.provider)).size!==voters.length||
+       new Set(voters.map(s=>s.upstreamGroup)).size!==voters.length||
+       voters.some(s=>!PROVIDERS.includes(s.provider)||!s.publisherCandidate||!s.upstreamGroup||
+         !Number.isSafeInteger(s.quoteAt)||s.quoteAt>t||t-s.quoteAt>r.maxAgeMs))continue;
+    // Classify the original verdict. Partial agreement is not a total conflict.
+    switch(r.status){
+      case 'sources-agree-unverified':out.agreement++;break;
+      case 'partial-source-agreement-unverified':out.partial++;break;
+      case 'source-price-or-time-conflict':out.conflict++;break;
+      case 'ambiguous-price-groups':out.ambiguous++;break;
+      default:continue;
+    }
+    out.compared++;
+    out.firstAt=Math.min(out.firstAt??t,t);
+    out.lastAt=Math.max(out.lastAt??t,t);
+  }
+  out.unknown=out.retained-out.compared;
+  if(out.compared)out.conflictPct=Math.round(10000*out.conflict/out.compared)/100;
+  return out;
+}
+module.exports={createQuoteCrossCheck,supportsQuoteCheck,publicComparisonSummary};

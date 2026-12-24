@@ -524,6 +524,24 @@ test('private five-window path rechecks the full archive, orders touches by date
  assert.equal(later.reviewPaths[1].status,'conflict');assert.equal(later.reviewPaths[1].mfePct,undefined);
  assert.equal(later.windows[1].archiveHash,three.archiveHash);
  assert.equal(later.reviewPaths[0].status,'observed');
+ const {selectedCardRows,matchingRevision}=await import('../public/nova/daily-pick-review.mjs');
+ const card=(item,requested=day)=>selectedCardRows({status:'selected',day,counts:{selected:1},rows:[item]},requested);
+ const visible=card(row)[0];
+ assert.deepEqual(visible.windows.map(w=>w.value),[0,0,null,null,null]);
+ assert.equal(visible.price,10);
+ assert.equal(card(later)[0].windows[1].status,'conflict');
+ assert.equal(card(later)[0].windows[1].value,null);
+ assert.equal(card(row,target),null);
+ assert.equal(card({...row,freezeHash:'b'.repeat(64)}),null);
+ assert.equal(card({...row,price:null})[0].windows[0].value,null);
+ assert.equal(card({...row,price:11})[0].windows[0].value,null);
+ assert.equal(card({...row,windows:row.windows.slice(1)})[0].windows[0].status,'source-unavailable');
+ assert.equal(card({...row,windows:[...row.windows,row.windows[0]]})[0].windows[0].status,'conflict');
+ assert.equal(card({...row,windows:row.windows.slice().reverse()})[0].windows[0].value,0);
+ const revision={...row,status:'observed',day,revision:row.freezeHash};
+ assert.equal(matchingRevision(revision,day,row,row.freezeHash),true);
+ for(const patch of [{role:'blocked'},{day:target},{code:'000001'},{price:null}])
+  assert.equal(matchingRevision({...revision,...patch},day,row,row.freezeHash),false);
  const {reviewWindowText}=await import('../public/nova/daily-pick-review.mjs');
  assert.match(reviewWindowText(row,row.windows[1]),/^T\+3 2026-11-25 · 已回验 .* 收 10/);
  assert.match(reviewWindowText(later,later.windows[1]),/^T\+3 2026-11-25 · 多个原始版本冲突$/);
@@ -661,4 +679,79 @@ test('DTL control projection and diagnostics history enter readPickReviewResearc
   'case-reclassification-mismatch');
  assert.equal(buildHypothesisDraft(byCode['000001'],{...draft,budget:{maxTrials:21}}).reason,
   'trial-budget-exceeds-cap');
+});
+
+test('changed coverage evidence is frozen once through both scheduler and journal while reads stay idle',async t=>{
+ const cfg=setup(t),b=board();
+ b.cards=[];b.scan.status='incomplete';b.reasons=['原市场依据不足'];
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let tickAt=at,calls=0;
+ const runtime=createDailyPickRuntime({enabled:()=>true,now:()=>tickAt,session:()=>({openDay:true,minute:610}),
+  decision:()=>b,options:()=>({}),job:async()=>{
+   calls++;freezeBoard(cfg.root,b,{now:tickAt,authorize});return {ok:true};
+  }});
+ const tick=async()=>{b.calculatedAt=tickAt;await runtime.tick();tickAt+=500;};
+ await tick();await tick();assert.equal(calls,1);
+ b.reasons=['候选尚未发布'];await tick();await tick();
+ b.blockedCounts={weather:2};await tick();
+ b.weather.missing=['breadth'];await tick();await tick();
+ assert.equal(calls,4);
+ const review=dailyReview({...cfg,now:tickAt});
+ assert.equal(review.status,'coverage-incomplete');
+ assert.equal(review.freezeCount,4);
+ assert.deepEqual(review.coverageGap.reasons,b.reasons);
+ assert.equal(review.coverageGap.freezeHash,review.lastFreezeHash);
+ const {coverageGapText}=await import('../public/nova/daily-pick-review.mjs');
+ assert.deepEqual(coverageGapText({...review,asOf:at}),[]);
+ assert.deepEqual(coverageGapText({...review,asOf:tickAt}).slice(1),b.reasons);
+});
+
+test('C23 and C37 share original central rows, hide subsequently withdrawn prices and never rewrite the receipt',async t=>{
+ const cfg=setup(t),code='600000',date=day,pick='/api/decision-center/pick-review';
+ const {runWorkspaceJob}=require('../src/server/research-workspace-job');
+ const {radarCardCheck}=await import('../public/nova/radar-card-check.mjs');
+ const {reviewCardFacts}=await import('../public/nova/review-card-facts.mjs');
+ const {hash}=freezeBoard(cfg.root,board(),{now:at,authorize});
+ observe(cfg.workspaceRoot,{close:10.5});
+ const saved=dailyReview({...cfg,now:after+100,save:true});
+ async function check(now){
+  const reply=await runWorkspaceJob({action:'daily-pick-read',day,now,root:cfg.root,workspaceRoot:cfg.workspaceRoot,centralOnly:true});
+  assert.equal(reply.ok,true,reply.error);
+  const raw={[pick]:reply},options={code,date};
+  const facts=radarCardCheck('C37',raw,options);
+  assert.deepEqual(reviewCardFacts('C23',raw,raw,options),facts);
+  assert.equal(reply.result.reviewHash,saved.reviewHash);
+  return facts.join(' ');
+ }
+ const before=await check(after+150);
+ assert.match(before,/600000.*原参考价 10\.00 元/);
+ assert.ok(before.includes(hash));
+ assert.match(before,/T\+1 2026-11-23 相对冻结价 5\.00%.*T\+3 .*T\+5 .*T\+10 .*T\+20 /);
+ observe(cfg.workspaceRoot,{close:10.5,withdrawn:true},after+200);
+ const withdrawn=await check(after+250);
+ assert.doesNotMatch(withdrawn,/5\.00%|已回验 1 只/);
+ assert.match(withdrawn,/已回验 0 只.*未知 1 只.*T\+1 2026-11-23 原始日线证据无效/);
+ assert.equal(await check(after+150),before);
+});
+
+test('selected distributions retain flat prices and separate immature and disputed rows',async()=>{
+ const {selectedDistributions}=await import('../public/nova/daily-pick-review.mjs');
+ const rows=[-4,0,2,10,null,9,7].map((value,i)=>({windows:[{days:1,value,
+  status:i===6?'conflict':i===5?'pending-close':'observed'}]}));
+ const [one,three]=selectedDistributions(rows);
+ assert.deepEqual(one,{days:1,total:7,mature:4,up:2,upPct:50,pending:1,unknown:2,quartiles:[-1,1,4]});
+ assert.equal(three.unknown,7);
+ assert.equal(three.upPct,null);
+ assert.equal(three.quartiles,null);
+});
+
+test('C23 and C37 retain an unknown default day without accepting it for a dated request',async()=>{
+ const {selectedCardRows,reviewIdentityLines}=await import('../public/nova/daily-pick-review.mjs');
+ const absent={day:null,status:'calendar-unknown',rows:[],counts:null};
+ assert.deepEqual(selectedCardRows(absent),[]);
+ assert.equal(selectedCardRows(absent,'2026-12-21'),null);
+ assert.equal(selectedCardRows({...absent,rows:[{}]}),null);
+ assert.deepEqual(reviewIdentityLines(absent),['复盘日 未知','冻结状态 calendar-unknown','查阅截至 待核对']);
+ for(const asOf of [0,Date.now()+60000,'123'])
+  assert.equal(reviewIdentityLines({...absent,asOf})[2],'查阅截至 待核对');
 });

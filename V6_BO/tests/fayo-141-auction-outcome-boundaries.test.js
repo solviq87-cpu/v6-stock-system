@@ -54,10 +54,13 @@ test('L19 原次日消费者使用实际日历及同一次K线收据的定稿门
   const metadata=new Map([['600001',{snapshot:{receivedAt:at}}]]);
   const realCalendar=require('../src/core/a-share-calendar');
   const fn=new Function('A','klineRows','Date','_klineReadMeta','prevTradeDay','nextTradeDay','require',
-    source.slice(start,end)+'\nreturn auctionNextDayOutcome;')({limitPctOf:()=>10},async()=>{calls++;return [signal,following]},
+    source.slice(start,end)+'\nreturn auctionNextDayOutcome;')({limitPctOf:()=>10},async(code,n,opts)=>{
+      calls++;assert.equal(opts.cacheOnly,true);assert.equal(opts.retainDated,true);
+      opts.receipt.meta={snapshot:{receivedAt:at}};return [signal,following];
+    },
     class extends Date{static now(){return at}},metadata,()=> '2026-12-02',()=> '2026-12-04',()=>realCalendar);
   assert.equal((await fn('600001','样本','20261203')).pending,true);
-  at=Date.parse('2026-12-04T15:11:00+08:00');metadata.get('600001').snapshot.receivedAt=at;
+  at=Date.parse('2026-12-04T15:11:00+08:00'); // shared metadata stays stale
   const r=await fn('600001','样本','20261203');
   assert.equal(r.pending,false);assert.equal(calls,2);assert.equal(r.signalDay.close,10);
   assert.ok(source.includes('const sigDay = outcome.signalDay || null;'));
@@ -117,4 +120,29 @@ test('C04 startup keeps newest 1500 signals, mirrors older records, and recovers
  assert.equal(fs.readFileSync(mirror,'utf8'),'unreadable');
  assert.equal(read(main).length,1502);
  assert.equal(read(main).at(-1).code,'600003');
+});
+
+test('SYS17 restart repairs equal-size duplicate windows, restores missing mirrors and never rotates same-day history',t=>{
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'auction-retention-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const main=path.join(root,'auction_log.json'),mirror=path.join(root,'durable','auction_log.json');
+ const rows=Array.from({length:1503},(_,i)=>({date:'20261218',code:String(600000+i)}));
+ const read=file=>fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null;
+ let writes=0;
+ const boot=()=>new Function('fs','path','__dirname','readJsonSafe','atomicWrite',
+  source.slice(source.indexOf('const AUCTION_LOG_FILE ='),source.indexOf('function auctionLogSignalEvidence('))+
+  ';return loadAuctionLog()')(fs,path,root,read,(file,text)=>{writes++;fs.writeFileSync(file,text);return true});
+ fs.mkdirSync(path.dirname(mirror));
+ fs.writeFileSync(main,JSON.stringify([rows[0],rows[0]]));
+ fs.writeFileSync(mirror,JSON.stringify([rows[1]]));
+ assert.deepEqual(boot(),rows.slice(0,2));
+ assert.deepEqual(read(main),rows.slice(0,2));assert.deepEqual(read(mirror),[rows[1],rows[0]]);
+ fs.unlinkSync(mirror);
+ boot();assert.deepEqual(read(mirror),rows.slice(0,2));
+ fs.writeFileSync(mirror,JSON.stringify(rows));
+ fs.writeFileSync(main,JSON.stringify(rows.slice(-1500)));
+ writes=0;
+ for(let i=0;i<3;i++)assert.deepEqual(boot(),rows.slice(-1500));
+ assert.equal(writes,0);
+ assert.deepEqual(read(mirror),rows);
 });

@@ -1,0 +1,169 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "a1e815f9c3c8484ecbfec5d5",
+  "fields": [],
+  "routes": {
+    "/api/investment-assistant": "已读取",
+    "/api/research/automatic-evidence": "已读取"
+  },
+  "samples": [
+    {
+      "symbol": "002077",
+      "source": "tencent",
+      "barCount": 120,
+      "inputHash": "53206f46cee953419277771a0a64f7444c249230bc8623bd72e062f560695958",
+      "byRule": {
+        "matched": 0,
+        "research_candidate": 3,
+        "not_matched": 11,
+        "insufficient_data": 22
+      },
+      "fields": {
+        "roePct": {
+          "code": "002077",
+          "value": 1.99,
+          "unit": "percent",
+          "source": "eastmoney-financials",
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:roePct",
+          "periodEndAt": 1790783999000,
+          "observedAt": 1797745266627,
+          "availableAt": 1797745266627,
+          "recordedAt": 1797745266627,
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "periodKind": "period",
+          "verifiedExternal": false
+        },
+        "debtAssetsPct": {
+          "code": "002077",
+          "value": 17.2937266174,
+          "unit": "percent",
+          "source": "eastmoney-financials",
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:debtAssetsPct",
+          "periodEndAt": 1790783999000,
+          "observedAt": 1797745266627,
+          "availableAt": 1797745266627,
+          "recordedAt": 1797745266627,
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "periodKind": "period",
+          "verifiedExternal": false
+        },
+        "freeCashflow": {
+          "code": "002077",
+          "value": 40126517.78,
+          "unit": "CNY",
+          "source": "eastmoney-cashflow",
+          "evidenceId": "2b280a87621db9eb80c5e717ca5bff918670d1177f9e848957fde52e46450290:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:freeCashflow",
+          "observedAt": 1790783999000,
+          "availableAt": 1797745900883,
+          "recordedAt": 1797745900883,
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "operatingCashCny": 108897237.56,
+          "capexCashCny": 68770719.78,
+          "kind": "cash",
+          "rawHash": "2b280a87621db9eb80c5e717ca5bff918670d1177f9e848957fde52e46450290",
+          "receivedAt": 1797745900883,
+          "verifiedExternal": false
+        }
+      },
+      "knownAt": 1797745907667,
+      "asOf": 1797758126046,
+      "historyCalls": 0,
+      "facts": [
+        "东方财富 · 002077 · 报告期 2026-09-30 · 披露 2026-10-27 · 加权净资产收益率 1.99% · 资产负债率 17.2937266174% · 原件 63cf06fbe8f2",
+        "自由现金流 40126517.78 元 · 经营现金净额 108897237.56 元减购建支出 68770719.78 元 · 原件 2b280a87621d",
+        "批次 a1e815f9c3c8484ecbfec5d5 · 证据截至北京时间 2026-12-20 13:51:47 · 仅供当前研究，不证明历史决策时已取得。",
+        "2026-12-18 002077 · tencent 未复权日线 120 根 · 收盘价 14.63元 · 相对上一根收盘涨跌 2.88% · 较前五根日均量 1.35倍 · 最近20根收盘均价 13.5元",
+        "36 条规则研究候选 3，命中 0，未命中 11，资料不足 22 · 未纳入知识库，非生产决策"
+      ]
+    },
+    {
+      "symbol": "688049",
+      "source": "sina",
+      "barCount": 120,
+      "inputHash": "88bd1da387abbad752d30525be6ba48bd1aafa446466de6a86b9267aed6d7300",
+      "byRule": {
+        "matched": 0,
+        "research_candidate": 5,
+        "not_matched": 9,
+        "insufficient_data": 22
+      },
+      "fields": {
+        "roePct": {
+          "code": "688049",
+          "value": 8.57,
+          "unit": "percent",
+          "source": "eastmoney-financials",
+          "evidenceId": "3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2::2026-09-30:roePct",
+          "periodEndAt": 1790783999000,
+          "observedAt": 1797745264641,
+          "availableAt": 1797745264641,
+          "recordedAt": 1797745264641,
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-29",
+          "updatedDate": "2026-10-29",
+          "periodKind": "period",
+          "verifiedExternal": false
+        },
+        "debtAssetsPct": {
+          "code": "688049",
+          "value": 18.1702679932,
+          "unit": "percent",
+          "source": "eastmoney-financials",
+          "evidenceId": "3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2::2026-09-30:debtAssetsPct",
+          "periodEndAt": 1790783999000,
+          "observedAt": 1797745264641,
+          "availableAt": 1797745264641,
+          "recordedAt": 1797745264641,
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-29",
+          "updatedDate": "2026-10-29",
+          "periodKind": "period",
+          "verifiedExternal": false
+        },
+        "freeCashflow": {
+          "code": "688049",
+          "value": -32972873.92,
+          "unit": "CNY",
+          "source": "eastmoney-cashflow",
+          "evidenceId": "2d5e42b8a8c4881e4747e3212c2897de6439e93e96f1f7384cd2e76284503000:3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2:2026-09-30:freeCashflow",
+          "observedAt": 1790783999000,
+          "availableAt": 1797745907667,
+          "recordedAt": 1797745907667,
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-29",
+          "operatingCashCny": 26599309.01,
+          "capexCashCny": 59572182.93,
+          "kind": "cash",
+          "rawHash": "2d5e42b8a8c4881e4747e3212c2897de6439e93e96f1f7384cd2e76284503000",
+          "receivedAt": 1797745907667,
+          "verifiedExternal": false
+        }
+      },
+      "knownAt": 1797745907667,
+      "asOf": 1797758141115,
+      "historyCalls": 0,
+      "facts": [
+        "东方财富 · 688049 · 报告期 2026-09-30 · 披露 2026-10-29 · 加权净资产收益率 8.57% · 资产负债率 18.1702679932% · 原件 3f77cfc244d9",
+        "自由现金流 -32972873.92 元 · 经营现金净额 26599309.01 元减购建支出 59572182.93 元 · 原件 2d5e42b8a8c4",
+        "批次 a1e815f9c3c8484ecbfec5d5 · 证据截至北京时间 2026-12-20 13:51:47 · 仅供当前研究，不证明历史决策时已取得。",
+        "2026-12-18 688049 · sina 未复权日线 120 根 · 收盘价 48.39元 · 相对上一根收盘涨跌 3.18% · 较前五根日均量 1.83倍 · 最近20根收盘均价 42.56元",
+        "36 条规则研究候选 5，命中 0，未命中 9，资料不足 22 · 未纳入知识库，非生产决策"
+      ]
+    }
+  ],
+  "assistantFacts": [
+    "只读预览 · 设置版本 0",
+    "尚未启用投资助理摘要",
+    "正式审核条件尚未完整接通",
+    "原始事实与审核输入尚未接通",
+    "尚无绑定最终摘要的来源、策略及独立风险审核",
+    "消息有效期批准记录仍待核验",
+    "主实例、当前授权或私密通道尚未就绪",
+    "已保存历史区间 · 0 条原记录 · 归档起点前未知"
+  ]
+}

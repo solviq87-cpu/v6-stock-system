@@ -1,0 +1,72 @@
+{
+  "views": [
+    {
+      "endpoint": "decision-pipeline",
+      "width": 1440,
+      "status": 503,
+      "ok": false,
+      "sourceFailed": "eastmoney-market-snapshot",
+      "error": "市场研究失败，未取得可核实的东方财富行情快照，当前决策未判定",
+      "archive": {
+        "来源": "腾讯收盘行情 · 新浪名册",
+        "范围": "沪深北 A 股有量样本",
+        "名册": "5582",
+        "有量样本": "5574",
+        "名册未覆盖": "8",
+        "上涨": "4713",
+        "平盘": "85",
+        "下跌": "776",
+        "行情时间": "2026/12/21 16:09:33",
+        "证据可知时间": "2026/12/21 16:09:35",
+        "收盘批次": "尚无策略扫描批次"
+      },
+      "undetermined": true
+    },
+    {
+      "endpoint": "live-market",
+      "width": 390,
+      "status": 200,
+      "ok": false,
+      "sourceFailed": "eastmoney-market-snapshot",
+      "error": "市场研究失败，未取得可核实的东方财富行情快照，当前决策未判定",
+      "archive": {
+        "来源": "腾讯收盘行情 · 新浪名册",
+        "范围": "沪深北 A 股有量样本",
+        "名册": "5582",
+        "有量样本": "5574",
+        "名册未覆盖": "8",
+        "上涨": "4713",
+        "平盘": "85",
+        "下跌": "776",
+        "行情时间": "2026/12/21 16:09:33",
+        "证据可知时间": "2026/12/21 16:09:35",
+        "收盘批次": "尚无策略扫描批次"
+      },
+      "undetermined": true
+    },
+    {
+      "endpoint": "eastmoney-breadth",
+      "width": 1440,
+      "status": 200,
+      "ok": false,
+      "sourceFailed": "eastmoney-breadth",
+      "error": "东方财富市场宽度未取得",
+      "archive": {
+        "来源": "腾讯收盘行情 · 新浪名册",
+        "范围": "沪深北 A 股有量样本",
+        "名册": "5582",
+        "有量样本": "5574",
+        "名册未覆盖": "8",
+        "上涨": "4713",
+        "平盘": "85",
+        "下跌": "776",
+        "行情时间": "2026/12/21 16:09:33",
+        "证据可知时间": "2026/12/21 16:09:35",
+        "收盘批次": "尚无策略扫描批次"
+      },
+      "historicalOnly": true
+    }
+  ],
+  "notifications": 0,
+  "scope": "authenticated historical fallback only, no supplier call count inferred"
+}

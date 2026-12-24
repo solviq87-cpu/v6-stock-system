@@ -1,0 +1,51 @@
+{
+  "matureChecks": [
+    {
+      "width": 1440,
+      "code": "000001",
+      "signal": "c65ca1fbac1472e192f618a3d9c9a659b1e9f4439946dc546c8b233b39a727dd",
+      "shown": "T+1 · 2026-12-21 · 原发布证据不足，暂不可回验 · 原价变动未知 · 缺项 原记录价未核实为未复权价、原来源不支持同源原价回验",
+      "windowsDue": 335
+    },
+    {
+      "width": 390,
+      "code": "000001",
+      "signal": "c65ca1fbac1472e192f618a3d9c9a659b1e9f4439946dc546c8b233b39a727dd",
+      "shown": "T+1 · 2026-12-21 · 原发布证据不足，暂不可回验 · 原价变动未知 · 缺项 原记录价未核实为未复权价、原来源不支持同源原价回验",
+      "windowsDue": 335
+    }
+  ],
+  "widths": [
+    1440,
+    390
+  ],
+  "day": "2026-12-18",
+  "lastHash": "c6c6453cf7666ed8cc62500abeb4d3c7159a93bce92df04d279dc03c4d65c56b",
+  "unchanged": true,
+  "viewerDenied": true,
+  "publications": 235,
+  "counts": {
+    "status": "observed-publications",
+    "publications": 91,
+    "sourceRowCount": 275,
+    "uniqueSignalVersions": 221,
+    "repeatedRows": 54,
+    "selected": 221,
+    "currentSelected": 5,
+    "superseded": 216,
+    "missing": 0,
+    "withdrawn": 0,
+    "incomplete": 0,
+    "contra": 0,
+    "windowCoverage": {
+      "total": 1105,
+      "verified": 0,
+      "pendingClose": 442,
+      "missingOriginal": 221,
+      "unresolved": 442
+    }
+  },
+  "firstRegistrations": 221,
+  "notifications": 0,
+  "central": "no-freeze"
+}

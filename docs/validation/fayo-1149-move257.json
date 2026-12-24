@@ -1,0 +1,32 @@
+{
+  "syntheticOnly": true,
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "withdrawn": true,
+      "restored": true,
+      "boundaryIncluded": true,
+      "expiredBoth": true,
+      "historyRetained": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "withdrawn": true,
+      "restored": true,
+      "boundaryIncluded": true,
+      "expiredBoth": true,
+      "historyRetained": true
+    }
+  ],
+  "notifications": 0,
+  "commit": "a42772ed7b4febfd5118102b550495536489c8d4",
+  "tests": 23,
+  "skipped": 0,
+  "before": {
+    "commit": "0c1690bdf553bbc2d5a2cced0788cde2e67b0c9e",
+    "failed": 1
+  },
+  "scope": "隔离浏览器注入报价与时钟，检验列表刷新、到期撤回及历史保留。非真实盘中。"
+}

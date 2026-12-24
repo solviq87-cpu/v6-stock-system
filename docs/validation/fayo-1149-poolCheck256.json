@@ -1,0 +1,856 @@
+{
+  "live": false,
+  "physicalDevice": false,
+  "notifications": 0,
+  "simulatedClock": 1797921880000,
+  "sourceSha256": "6ed72fc84ef391a17f58fd777dd8ebabb5c6cb7e6a7f4999f98529195d186170",
+  "observations": [
+    {
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "at": 1797921880000,
+      "width": 1440,
+      "screenRows": 50,
+      "postReceipt": {
+        "sameBatch": true,
+        "sameCodes": true,
+        "fieldComparisons": {
+          "boardFallback": true,
+          "marketFrozen": true,
+          "freezeUnavailable": true,
+          "snapshotRetained": true,
+          "count": true,
+          "note": true,
+          "snapshotDay": true
+        },
+        "bodySha256": "28154e1a369cd776ef2cac35ecc0865cdad09e3050010f08a6570170c61d534b",
+        "raw": {
+          "stockSnapshotAt": 1797921626966,
+          "stockSnapshotVersion": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+          "asOf": 1797921833708,
+          "board": "all",
+          "boardFallback": false,
+          "count": 66,
+          "note": "收到 5582 行，实际判定 225 只，样本内命中 66 只。 其中 210 只已剔除过期当日线，仅用此前已收盘日线。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+          "marketFrozen": false,
+          "freezeUnavailable": false,
+          "snapshotRetained": false,
+          "snapshotDay": "20261222",
+          "completeForScope": false
+        },
+        "rows": [
+          {
+            "code": "301268",
+            "visible": true,
+            "record": 11.04,
+            "current": null
+          },
+          {
+            "code": "002482",
+            "visible": true,
+            "record": 1.07,
+            "current": null
+          },
+          {
+            "code": "002366",
+            "visible": true,
+            "record": 5.47,
+            "current": null
+          },
+          {
+            "code": "603069",
+            "visible": true,
+            "record": 13.37,
+            "current": null
+          },
+          {
+            "code": "002642",
+            "visible": true,
+            "record": 12.93,
+            "current": null
+          },
+          {
+            "code": "603712",
+            "visible": true,
+            "record": 13.82,
+            "current": null
+          },
+          {
+            "code": "002101",
+            "visible": true,
+            "record": 8.01,
+            "current": null
+          },
+          {
+            "code": "603777",
+            "visible": true,
+            "record": 14.51,
+            "current": null
+          },
+          {
+            "code": "603080",
+            "visible": true,
+            "record": 36.42,
+            "current": null
+          },
+          {
+            "code": "603719",
+            "visible": true,
+            "record": 10.13,
+            "current": null
+          },
+          {
+            "code": "603955",
+            "visible": true,
+            "record": 35.77,
+            "current": null
+          },
+          {
+            "code": "000796",
+            "visible": true,
+            "record": 4.09,
+            "current": null
+          },
+          {
+            "code": "000560",
+            "visible": true,
+            "record": 2.9,
+            "current": null
+          },
+          {
+            "code": "000678",
+            "visible": true,
+            "record": 20.48,
+            "current": null
+          },
+          {
+            "code": "003026",
+            "visible": true,
+            "record": 28.52,
+            "current": null
+          },
+          {
+            "code": "002931",
+            "visible": true,
+            "record": 56.35,
+            "current": null
+          },
+          {
+            "code": "605179",
+            "visible": true,
+            "record": 26.27,
+            "current": null
+          },
+          {
+            "code": "000700",
+            "visible": true,
+            "record": 19.6,
+            "current": null
+          },
+          {
+            "code": "000908",
+            "visible": true,
+            "record": 4.94,
+            "current": null
+          },
+          {
+            "code": "605118",
+            "visible": true,
+            "record": 29.29,
+            "current": null
+          },
+          {
+            "code": "002368",
+            "visible": true,
+            "record": 16.72,
+            "current": null
+          },
+          {
+            "code": "002559",
+            "visible": true,
+            "record": 8.06,
+            "current": null
+          },
+          {
+            "code": "605133",
+            "visible": true,
+            "record": 27.9,
+            "current": null
+          },
+          {
+            "code": "002163",
+            "visible": true,
+            "record": 7.23,
+            "current": null
+          },
+          {
+            "code": "605188",
+            "visible": true,
+            "record": 12.12,
+            "current": null
+          },
+          {
+            "code": "603786",
+            "visible": true,
+            "record": 39.91,
+            "current": null
+          },
+          {
+            "code": "603906",
+            "visible": true,
+            "record": 14.4,
+            "current": null
+          },
+          {
+            "code": "601360",
+            "visible": true,
+            "record": 9.19,
+            "current": null
+          },
+          {
+            "code": "603926",
+            "visible": true,
+            "record": 28.37,
+            "current": null
+          },
+          {
+            "code": "301225",
+            "visible": true,
+            "record": 84.08,
+            "current": null
+          },
+          {
+            "code": "603809",
+            "visible": true,
+            "record": 10.19,
+            "current": null
+          },
+          {
+            "code": "002724",
+            "visible": true,
+            "record": 13.2,
+            "current": null
+          },
+          {
+            "code": "002530",
+            "visible": true,
+            "record": 7.4,
+            "current": null
+          },
+          {
+            "code": "600111",
+            "visible": true,
+            "record": 34.84,
+            "current": null
+          },
+          {
+            "code": "603169",
+            "visible": true,
+            "record": 6.64,
+            "current": null
+          },
+          {
+            "code": "600468",
+            "visible": true,
+            "record": 5.93,
+            "current": null
+          },
+          {
+            "code": "002077",
+            "visible": true,
+            "record": 14.54,
+            "current": null
+          },
+          {
+            "code": "600519",
+            "visible": true,
+            "record": 1524.91,
+            "current": null
+          },
+          {
+            "code": "003029",
+            "visible": true,
+            "record": 23.86,
+            "current": null
+          },
+          {
+            "code": "603662",
+            "visible": true,
+            "record": 64.15,
+            "current": null
+          },
+          {
+            "code": "002520",
+            "visible": true,
+            "record": 7.6,
+            "current": null
+          },
+          {
+            "code": "603051",
+            "visible": true,
+            "record": 36.7,
+            "current": null
+          },
+          {
+            "code": "002165",
+            "visible": true,
+            "record": 6.21,
+            "current": null
+          },
+          {
+            "code": "002896",
+            "visible": true,
+            "record": 60.98,
+            "current": null
+          },
+          {
+            "code": "600571",
+            "visible": true,
+            "record": 11.37,
+            "current": null
+          },
+          {
+            "code": "603068",
+            "visible": true,
+            "record": 34.44,
+            "current": null
+          },
+          {
+            "code": "000572",
+            "visible": true,
+            "record": 3.6,
+            "current": null
+          },
+          {
+            "code": "600171",
+            "visible": true,
+            "record": 25.21,
+            "current": null
+          },
+          {
+            "code": "603667",
+            "visible": true,
+            "record": 64.75,
+            "current": null
+          },
+          {
+            "code": "603011",
+            "visible": true,
+            "record": 20.18,
+            "current": null
+          }
+        ]
+      },
+      "reason": "unverified",
+      "rows": 50,
+      "missing": 50,
+      "differentVersion": 0,
+      "expired": 0,
+      "baseOnly": 50
+    },
+    {
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "at": 1797921880000,
+      "width": 1440,
+      "missingReceipt": true,
+      "displayedReason": "竞价共振未判定 · 当日竞价证据不可用，没有带归属交易日的竞价快照",
+      "reason": "empty-or-unavailable",
+      "rows": 0,
+      "completeForScope": false
+    },
+    {
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "at": 1797921880000,
+      "width": 390,
+      "screenRows": 50,
+      "postReceipt": {
+        "sameBatch": true,
+        "sameCodes": true,
+        "fieldComparisons": {
+          "boardFallback": true,
+          "marketFrozen": true,
+          "freezeUnavailable": true,
+          "snapshotRetained": true,
+          "count": true,
+          "note": true,
+          "snapshotDay": true
+        },
+        "bodySha256": "7c6444a6a5ccc0c8651d713b0a65f35783eb916888f220645d50ba44c01ba443",
+        "raw": {
+          "stockSnapshotAt": 1797921626966,
+          "stockSnapshotVersion": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+          "asOf": 1797921847594,
+          "board": "all",
+          "boardFallback": false,
+          "count": 66,
+          "note": "收到 5582 行，实际判定 225 只，样本内命中 66 只。 其中 210 只已剔除过期当日线，仅用此前已收盘日线。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+          "marketFrozen": false,
+          "freezeUnavailable": false,
+          "snapshotRetained": false,
+          "snapshotDay": "20261222",
+          "completeForScope": false
+        },
+        "rows": [
+          {
+            "code": "301268",
+            "visible": true,
+            "record": 11.04,
+            "current": null
+          },
+          {
+            "code": "002482",
+            "visible": true,
+            "record": 1.07,
+            "current": null
+          },
+          {
+            "code": "002366",
+            "visible": true,
+            "record": 5.47,
+            "current": null
+          },
+          {
+            "code": "603069",
+            "visible": true,
+            "record": 13.37,
+            "current": null
+          },
+          {
+            "code": "002642",
+            "visible": true,
+            "record": 12.93,
+            "current": null
+          },
+          {
+            "code": "603712",
+            "visible": true,
+            "record": 13.82,
+            "current": null
+          },
+          {
+            "code": "002101",
+            "visible": true,
+            "record": 8.01,
+            "current": null
+          },
+          {
+            "code": "603777",
+            "visible": true,
+            "record": 14.51,
+            "current": null
+          },
+          {
+            "code": "603080",
+            "visible": true,
+            "record": 36.42,
+            "current": null
+          },
+          {
+            "code": "603719",
+            "visible": true,
+            "record": 10.13,
+            "current": null
+          },
+          {
+            "code": "603955",
+            "visible": true,
+            "record": 35.77,
+            "current": null
+          },
+          {
+            "code": "000796",
+            "visible": true,
+            "record": 4.09,
+            "current": null
+          },
+          {
+            "code": "000560",
+            "visible": true,
+            "record": 2.9,
+            "current": null
+          },
+          {
+            "code": "000678",
+            "visible": true,
+            "record": 20.48,
+            "current": null
+          },
+          {
+            "code": "003026",
+            "visible": true,
+            "record": 28.52,
+            "current": null
+          },
+          {
+            "code": "002931",
+            "visible": true,
+            "record": 56.35,
+            "current": null
+          },
+          {
+            "code": "605179",
+            "visible": true,
+            "record": 26.27,
+            "current": null
+          },
+          {
+            "code": "000700",
+            "visible": true,
+            "record": 19.6,
+            "current": null
+          },
+          {
+            "code": "000908",
+            "visible": true,
+            "record": 4.94,
+            "current": null
+          },
+          {
+            "code": "605118",
+            "visible": true,
+            "record": 29.29,
+            "current": null
+          },
+          {
+            "code": "002368",
+            "visible": true,
+            "record": 16.72,
+            "current": null
+          },
+          {
+            "code": "002559",
+            "visible": true,
+            "record": 8.06,
+            "current": null
+          },
+          {
+            "code": "605133",
+            "visible": true,
+            "record": 27.9,
+            "current": null
+          },
+          {
+            "code": "002163",
+            "visible": true,
+            "record": 7.23,
+            "current": null
+          },
+          {
+            "code": "605188",
+            "visible": true,
+            "record": 12.12,
+            "current": null
+          },
+          {
+            "code": "603786",
+            "visible": true,
+            "record": 39.91,
+            "current": null
+          },
+          {
+            "code": "603906",
+            "visible": true,
+            "record": 14.4,
+            "current": null
+          },
+          {
+            "code": "601360",
+            "visible": true,
+            "record": 9.19,
+            "current": null
+          },
+          {
+            "code": "603926",
+            "visible": true,
+            "record": 28.37,
+            "current": null
+          },
+          {
+            "code": "301225",
+            "visible": true,
+            "record": 84.08,
+            "current": null
+          },
+          {
+            "code": "603809",
+            "visible": true,
+            "record": 10.19,
+            "current": null
+          },
+          {
+            "code": "002724",
+            "visible": true,
+            "record": 13.2,
+            "current": null
+          },
+          {
+            "code": "002530",
+            "visible": true,
+            "record": 7.4,
+            "current": null
+          },
+          {
+            "code": "600111",
+            "visible": true,
+            "record": 34.84,
+            "current": null
+          },
+          {
+            "code": "603169",
+            "visible": true,
+            "record": 6.64,
+            "current": null
+          },
+          {
+            "code": "600468",
+            "visible": true,
+            "record": 5.93,
+            "current": null
+          },
+          {
+            "code": "002077",
+            "visible": true,
+            "record": 14.54,
+            "current": null
+          },
+          {
+            "code": "600519",
+            "visible": true,
+            "record": 1524.91,
+            "current": null
+          },
+          {
+            "code": "003029",
+            "visible": true,
+            "record": 23.86,
+            "current": null
+          },
+          {
+            "code": "603662",
+            "visible": true,
+            "record": 64.15,
+            "current": null
+          },
+          {
+            "code": "002520",
+            "visible": true,
+            "record": 7.6,
+            "current": null
+          },
+          {
+            "code": "603051",
+            "visible": true,
+            "record": 36.7,
+            "current": null
+          },
+          {
+            "code": "002165",
+            "visible": true,
+            "record": 6.21,
+            "current": null
+          },
+          {
+            "code": "002896",
+            "visible": true,
+            "record": 60.98,
+            "current": null
+          },
+          {
+            "code": "600571",
+            "visible": true,
+            "record": 11.37,
+            "current": null
+          },
+          {
+            "code": "603068",
+            "visible": true,
+            "record": 34.44,
+            "current": null
+          },
+          {
+            "code": "000572",
+            "visible": true,
+            "record": 3.6,
+            "current": null
+          },
+          {
+            "code": "600171",
+            "visible": true,
+            "record": 25.21,
+            "current": null
+          },
+          {
+            "code": "603667",
+            "visible": true,
+            "record": 64.75,
+            "current": null
+          },
+          {
+            "code": "603011",
+            "visible": true,
+            "record": 20.18,
+            "current": null
+          }
+        ]
+      },
+      "reason": "unverified",
+      "rows": 50,
+      "missing": 50,
+      "differentVersion": 0,
+      "expired": 0,
+      "baseOnly": 50
+    },
+    {
+      "version": "a08e4dae9fffa2297cc8395ffc09fccba6027b816f891e548d68c94d5176beb3",
+      "at": 1797921880000,
+      "width": 390,
+      "missingReceipt": true,
+      "displayedReason": "竞价共振未判定 · 当日竞价证据不可用，没有带归属交易日的竞价快照",
+      "reason": "empty-or-unavailable",
+      "rows": 0,
+      "completeForScope": false
+    }
+  ],
+  "commit": "9b961b7fd3580cea5dc9d283908c492db445bda4",
+  "prior": "b8c2aefaa77cde588f9d77ca231483737b2c15c3",
+  "priorChecks": [
+    {
+      "id": 159622454310,
+      "name": "Compile and safely install real Windows EXE",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621801333,
+      "name": "cloud-ledger-failclosed",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621800787,
+      "name": "workbuddy-readonly-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621800770,
+      "name": "cloud-records-real-login",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621800623,
+      "name": "cloud-records-http-auth",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621800622,
+      "name": "cloud-records-backup-preflight",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621800527,
+      "name": "multi-source-data-lineage",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621800405,
+      "name": "cloud-records-ledger-anchor-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621800384,
+      "name": "cloud-records-cas",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621799943,
+      "name": "a-share-session-data-quality",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621799617,
+      "name": "cloud-records-cas-client",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159621797131,
+      "name": "verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621750456,
+      "name": "windows-verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621695171,
+      "name": "per-commit-evidence",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621480117,
+      "name": "merge-history",
+      "conclusion": "skipped",
+      "condition": "needs.select.result == 'success' && needs.select.outputs.reuse != '0'"
+    },
+    {
+      "id": 159621477469,
+      "name": "per-sha-b8c2aefaa77cde588f9d77ca231483737b2c15c3",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621451956,
+      "name": "visual-geometry",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621450581,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621450103,
+      "name": "build-offline-bundle",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621450001,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621449578,
+      "name": "commit-status-coverage",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621449178,
+      "name": "verify-web",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621419667,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621419222,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    },
+    {
+      "id": 159621416456,
+      "name": "select",
+      "conclusion": "success"
+    }
+  ],
+  "tests": 28,
+  "command": "FAYO_DATA_ROOT=/workspace/live python V6_BO/scripts/verify-1149-recompute-replay.py <output.json>",
+  "scope": "双宽独立历史回放，只检查缺少即时价时不产生通过凭证。非盘中证据。"
+}

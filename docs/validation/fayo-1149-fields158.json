@@ -1,0 +1,25 @@
+{
+  "fields": 268,
+  "cards": 23,
+  "routes": 32,
+  "assignments": {
+    "GET": 297,
+    "POST": 118
+  },
+  "poolFields": 100,
+  "writeDisabled": true,
+  "cleared": true,
+  "receipts": [
+    "600519 · 查询交易日 2026-12-18 · FD043\n\nC06 · 已读取 · 字段符合",
+    "000001 · 查询交易日 2026-12-18 · FD132\n\nC01 · 已读取 · 字段符合\n\nC02 · 已读取 · 字段符合\n\nC17 · 已读取 · 字段符合\n\nC38 · 已读取 · 字段符合\n\n数据范围与排除原因\n\n未采信 external.items(rejected)、dashboard.mood(rejected)、dashboard(unverified)、needRule(unverified)、learn(unverified)、mood(rejected)、taskState(rejected)、remedy(rejected)、doneRule(rejected)、staleState(stale)、staleRule(stale)、ztPreProg(rejected)、trendScanProg(rejected)、badNews(rejected)、goodNews(rejected)、systemReadiness(rejected)、closeSession(rejected)、closeTrendBoards(rejected)"
+  ],
+  "closes": [
+    1514.2,
+    1499.4,
+    1488.42,
+    1486.4,
+    1516.44
+  ],
+  "ma5": 1500.972,
+  "notifications": 0
+}

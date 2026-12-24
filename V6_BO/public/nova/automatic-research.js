@@ -6,11 +6,19 @@ export function researchCode(ctx){
  const state=ctx.state||{};
  return selectResearchPicks(state).items[0]?.code||rowsFrom(state.dashboard?.rows||state.pool)[0]?.code||'';
 }
-export function readAutomatic(ctx,symbol=researchCode(ctx)){
+export function readAutomatic(ctx,symbol=researchCode(ctx),afterCapture=0){
  const scope=ctx.signal||ctx;
  const cache=requests.get(scope)||new Map();requests.set(scope,cache);
- const state=ctx.state||{},key=[closeSessionDay(state)||'live',symbol,state.marketRecovery?.closeWatch?.knownAt||'',state.dabanke?.revision||''].join('/'),prior=cache.get(key);
- if(prior&&prior.until>Date.now())return prior.job;
+ const state=ctx.state||{},key=[closeSessionDay(state)||'live',symbol,state.closeScan?.snapshotId||'',state.marketRecovery?.closeWatch?.knownAt||'',state.dabanke?.revision||''].join('/'),prior=cache.get(key);
+ if(prior&&prior.until>Date.now()){
+  if(!afterCapture)return prior.job;
+  return prior.job.then(result=>{
+   if(result.asOf>=afterCapture)return result;
+   // Discard only this scope. Other views may be reviewing an older report.
+   if(cache.get(key)===prior)cache.delete(key);
+   return readAutomatic(ctx,symbol);
+  });
+ }
  const job=ctx.api('/api/research/automatic-evidence'+(symbol?'?symbol='+encodeURIComponent(symbol):''),{signal:ctx.signal,timeoutMs:55000})
   .then(data=>{
    const x=data?.result;
@@ -73,4 +81,28 @@ export function observationControls(ctx){
  };
  observationScopes.set(scope,group);
  return group;
+}
+
+// Validate the cohort before drawing any results, including partial persistence.
+export function verifyLinkedStudy(result,input){
+ const research=r=>r?.canTrade===false&&r.canNotify===false&&r.verifiedLive===false;
+ if(!research(result)||result.schemaVersion!==1||result.mode!=='linked-market-intelligence'||
+    result.asOf!==input.asOf||result.productionWeightsChanged!==false||result.autoPromotion!==false||
+    !Array.isArray(result.stocks)||result.stocks.length!==input.stocks.length)
+   throw Error('联动结果与本次研究模式或截点不一致。');
+ const failed=[];
+ for(const [i,row] of result.stocks.entries()){
+  const stock=input.stocks[i],code=stock.symbol??stock.code,f=row?.forecast,m=row?.memory;
+  if(!research(row)||row.symbol!==code||!research(f)||f.mode!=='stock-history-intelligence'||
+     f.symbol!==code||f.asOf!==input.asOf||f.coverage?.provided!==stock.bars.length||
+     f.source!==(stock.source||'').trim().slice(0,160)||f.priceBasis!==(stock.priceBasis||'').trim().slice(0,80)||
+     input.selectedDay&&f.lastBarDate!==input.selectedDay||
+     f.lastBarDate!=null&&!stock.bars.some(b=>b.date===f.lastBarDate))
+   throw Error('联动结果与本次股票、日期或历史来源不一致。');
+  if(!input.persist){
+   if(m?.status!=='not-requested')throw Error('本次仅作观察，归档回执异常，请核对研究记忆。');
+  }else if(m?.status!=='saved'||!Number.isSafeInteger(m.revision)||m.revision<1||
+     !/^[a-f0-9]{64}$/.test(m.eventHash)||typeof m.reused!=='boolean'||!research(m))failed.push(code);
+ }
+ return failed;
 }

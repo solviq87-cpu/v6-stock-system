@@ -1,0 +1,165 @@
+{
+  "scope": "FN102 temporary server using retained Tencent histories",
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "wrongMethod": 405,
+  "browser": [
+    {
+      "width": 1440,
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "full": {
+        "ok": true,
+        "verifiedLive": false,
+        "capabilities": {
+          "uploadScan": true,
+          "uploadLedger": true,
+          "memoryCacheScan": true,
+          "diskCacheScan": true,
+          "diskCacheLedger": true,
+          "liveProviderVerified": false,
+          "remoteHttpAuthTested": false
+        },
+        "memoryKlineCount": 2,
+        "diskKlineCountAtMost100": 2,
+        "diskError": null,
+        "note": "数据来源未经供应商认证；研究结果不构成实时行情或实盘收益"
+      },
+      "diskUnavailable": {
+        "ok": true,
+        "verifiedLive": false,
+        "capabilities": {
+          "uploadScan": true,
+          "uploadLedger": true,
+          "memoryCacheScan": true,
+          "diskCacheScan": true,
+          "diskCacheLedger": true,
+          "liveProviderVerified": false,
+          "remoteHttpAuthTested": false
+        },
+        "memoryKlineCount": 2,
+        "diskKlineCountAtMost100": null,
+        "diskError": "研究磁盘目录不可读，请检查存储后重新读取。",
+        "note": "数据来源未经供应商认证；研究结果不构成实时行情或实盘收益"
+      },
+      "connectionLossMarked": true,
+      "recovered": true,
+      "invalidatedReads": []
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "full": {
+        "ok": true,
+        "verifiedLive": false,
+        "capabilities": {
+          "uploadScan": true,
+          "uploadLedger": true,
+          "memoryCacheScan": true,
+          "diskCacheScan": true,
+          "diskCacheLedger": true,
+          "liveProviderVerified": false,
+          "remoteHttpAuthTested": false
+        },
+        "memoryKlineCount": 2,
+        "diskKlineCountAtMost100": 2,
+        "diskError": null,
+        "note": "数据来源未经供应商认证；研究结果不构成实时行情或实盘收益"
+      },
+      "diskUnavailable": {
+        "ok": true,
+        "verifiedLive": false,
+        "capabilities": {
+          "uploadScan": true,
+          "uploadLedger": true,
+          "memoryCacheScan": true,
+          "diskCacheScan": true,
+          "diskCacheLedger": true,
+          "liveProviderVerified": false,
+          "remoteHttpAuthTested": false
+        },
+        "memoryKlineCount": 2,
+        "diskKlineCountAtMost100": null,
+        "diskError": "研究磁盘目录不可读，请检查存储后重新读取。",
+        "note": "数据来源未经供应商认证；研究结果不构成实时行情或实盘收益"
+      },
+      "connectionLossMarked": true,
+      "recovered": true,
+      "invalidatedReads": []
+    }
+  ],
+  "initial": {
+    "ok": true,
+    "verifiedLive": false,
+    "capabilities": {
+      "uploadScan": true,
+      "uploadLedger": true,
+      "memoryCacheScan": true,
+      "diskCacheScan": true,
+      "diskCacheLedger": true,
+      "liveProviderVerified": false,
+      "remoteHttpAuthTested": false
+    },
+    "memoryKlineCount": 2,
+    "diskKlineCountAtMost100": 0,
+    "diskError": null,
+    "note": "数据来源未经供应商认证；研究结果不构成实时行情或实盘收益"
+  },
+  "source": [
+    {
+      "code": "002045",
+      "hash": "3cc5712bccc4e9301d280997b1ddd69c22925276067bbf35f338636242a3349f",
+      "cachedAt": 1797775615415,
+      "origin": "imported",
+      "provider": "tx",
+      "priceBasis": "qfq",
+      "observedAt": 1797727461366,
+      "from": "2026-07-24",
+      "to": "2026-12-18",
+      "bars": 100
+    },
+    {
+      "code": "600519",
+      "hash": "dfeedb63fe47149ae0ae5d16a73bc41f2035d4877796f6e7ba988f03fd6ae660",
+      "cachedAt": 1797775615916,
+      "origin": "imported",
+      "provider": "tx",
+      "priceBasis": "qfq",
+      "observedAt": 1797721620572,
+      "from": "2025-12-09",
+      "to": "2026-12-18",
+      "bars": 250
+    }
+  ],
+  "pushCalls": 0
+}

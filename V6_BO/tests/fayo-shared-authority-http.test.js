@@ -227,3 +227,85 @@ test('original evidence reads reject mixed sessions and ambiguous identities wit
  assert.equal((await f.request(signal,'GET',null,f.viewerToken)).body.records,undefined);
  assert.equal((await f.request(signal)).body.ok,true);
 });
+
+test('RT024 RT052 recheck the original device before returning even small reports or delayed compression',async t=>{
+ const source=require('node:fs').readFileSync(require.resolve('../server.js'),'utf8');
+ const anchor="if (_gzipOn && s.length > 1024 &&";
+ const gzip="zlib.gzip(Buffer.from(s, 'utf8'), (err, buf) => {";
+ const serverSource=source.replace(anchor,`
+   if(_r?.headers?.['x-expire-test']==='plain')_tokens.delete(_r.__tok);
+   if(_r?.headers?.['x-expire-test']==='gzip')s+=' '.repeat(1200);
+   `+anchor).replace(gzip,gzip+`
+   if(_r?.headers?.['x-expire-test']==='gzip')_tokens.delete(_r.__tok);
+ `);
+ const f=await createOpenFixture({serverSource,count:0});
+ t.after(()=>f.close());
+ for(const url of ['/api/reference-strategy-stats','/api/learn-fused']){
+  for(const when of ['plain','gzip']){
+   const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+   assert.ok(login.body.token);
+   const response=await fetch('http://127.0.0.1:'+f.port+url,{headers:{
+    Authorization:'Bearer '+login.body.token,'Accept-Encoding':when==='plain'?'identity':'gzip','X-Expire-Test':when
+   }});
+   const result=await response.json();
+   assert.equal(response.status,401);
+   assert.equal(result.locked,true);
+   for(const key of ['items','report','emp','la','closeReview'])assert.equal(result[key],undefined);
+  }
+  const retry=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  assert.ok(retry.body.token);
+  assert.equal((await f.request(url,'GET',null,retry.body.token)).body.ok,true);
+ }
+});
+
+test('C03 all four manual scans recheck editor and instance authority through response delivery',async t=>{
+ const source=require('node:fs').readFileSync(require.resolve('../server.js'),'utf8');
+ const anchor="if (_gzipOn && s.length > 1024 &&";
+ const gzip="zlib.gzip(Buffer.from(s, 'utf8'), (err, buf) => {";
+ const serverSource=source.replace(anchor,`
+   if(_r?.headers?.['x-pool-expire']==='plain')_tokens.delete(_r.__tok);
+   if(_r?.headers?.['x-pool-expire']==='role')require('./src/research/shortline-notice-scheduler').revokeNoticeAuthority();
+   if(_r?.headers?.['x-pool-expire']==='gzip')s+=' '.repeat(1200);
+   `+anchor).replace(gzip,gzip+`
+   if(_r?.headers?.['x-pool-expire']==='gzip')_tokens.delete(_r.__tok);
+ `);
+ const f=await createOpenFixture({serverSource,count:0});
+ t.after(()=>f.close());
+ const login=async()=>{
+  const r=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  assert.ok(r.body.token);return r.body.token;
+ };
+ for(const name of ['quant-picks','auction-resonance','intraday-strong','wash-trend']){
+  const url='/api/'+name+'?board=all&max=50';
+  assert.equal((await f.request(url,'POST',{},f.viewerToken)).body.locked,true);
+  for(const when of ['plain','gzip','role']){
+   const key=await login();
+   const response=await fetch('http://127.0.0.1:'+f.port+url,{method:'POST',body:'{}',headers:{
+    Authorization:'Bearer '+key,'Content-Type':'application/json','Accept-Encoding':when==='gzip'?'gzip':'identity','X-Pool-Expire':when
+   }});
+   const result=await response.json();
+   assert.equal(response.status,401,name+' '+when);
+   assert.equal(result.locked,true);
+   for(const field of ['items','count','sentinel','auctionObservations','repairSignals','scanCoverage'])assert.equal(result[field],undefined);
+  }
+  const retry=await f.request(url,'POST',{},await login());
+  assert.equal(retry.status,200);
+  assert.ok(Array.isArray(retry.body.items),name);
+ }
+});
+
+test('R10 Radar preference write cannot disclose editor settings after session loss',async t=>{
+ const source=require('node:fs').readFileSync(require.resolve('../server.js'),'utf8');
+ const anchor='return json(res,{ok:true,result:study.settings()},req);';
+ assert.ok(source.includes(anchor));
+ const serverSource=source.replace(anchor,"if(req.method==='POST')_tokens.delete(req.__tok);"+anchor);
+ const f=await createOpenFixture({serverSource,count:0});
+ t.after(()=>f.close());
+ const url='http://127.0.0.1:'+f.port;
+ const result=await fetch(url+'/api/opportunity-radar',{method:'POST',headers:{Origin:url,Authorization:'Bearer '+f.token,
+  'Content-Type':'application/json'},body:JSON.stringify({action:'watch-save',revision:0,watch:{name:'private',scope:'stock',target:'600001',metric:'price',op:'>=',value:15,unit:'元',band:0,seconds:5,end:Date.now()+60000,rearm:false}})});
+ const reply=await result.json();
+ assert.equal(result.status,401,JSON.stringify(reply));
+ assert.equal(reply.locked,true);
+ assert.equal(reply.result,undefined);
+});

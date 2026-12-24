@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const store=require('./research-workspace-store');
 const {isAShareCalendarDate:validDay,aShareCalendarDate}=require('./a-share-calendar');
 const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
+const {dailyEvidenceAvailable,firstDailyObservation}=require('./kline-source-continuity');
 const {declaredObservationProblem}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
@@ -21,7 +22,8 @@ function appendChanged(root,day,type,key,value,authorize,now,priorKey){
  const dir=dayDir(root,day),events=store.readEvents(dir),last=events.filter(e=>e.data.type===type).at(-1);
  // A visible link can survive an earlier directory-fsync failure. Replay the
  // existing request through the journal's locked readback and fsync boundary.
- const repeat=last?.data.key===key||Boolean(last&&priorKey&&last.data.inputKeyVersion===undefined&&
+ const repeat=last?.data.key===key||Boolean(last&&priorKey&&(last.data.inputKeyVersion===undefined||
+  (last.data.inputKeyVersion===2&&value.inputKeyVersion===3))&&
   Array.isArray(last.data.selected)&&Array.isArray(last.data.controls)&&priorKey(last.data)===key);
  return store.appendEvent(dir,'diagnostic',repeat?last.data:{type,day,key,...value},{
   requestId:repeat?last.requestId:store.digest([day,type,last?.hash||null,key]),now,beforeCommit:authorize,
@@ -57,11 +59,20 @@ function selectedInputs(row){
   row.code,row.exclusionKind??null,row.decisionStage??null,row.frozenWeather??null,row.score??null,q.price??null,q.source??null,row.priceBasis??null,q.quoteAt??null,
   plan.buyLow??null,plan.buyHigh??null,plan.target??null,plan.stop??null,plan.positionPct??null];
 }
+// Do not lose a changed exclusion when the scan receipt itself is unchanged.
+// Exclude request and refresh clocks from both admission and persistence.
+function decisionEvidence(input){
+ return {blockedCounts:input.blockedCounts||{},blockedKindCounts:input.blockedKindCounts||{},
+  ...((input.cards??input.selected)?.length===0?{
+   reasons:Array.isArray(input.reasons)?input.reasons:[],
+   missing:input.market?.missing??input.weather?.missing??[]
+  }:{})};
+}
 function freezeKey(value){
  return store.digest({status:value.status,protocol:value.protocol?.fingerprint||null,study:value.study,rule:value.rule,
   ruleFingerprint:value.ruleFingerprint||null,weather:value.weather,scanStatus:value.scan?.status,scanReceipt:value.scan?.receipt||null,
   selected:value.selected.map(selectedInputs),controls:value.controls.map(controlInputs),
-  blockedCounts:value.blockedCounts||{},blockedKindCounts:value.blockedKindCounts||{}});
+  ...decisionEvidence(value)});
 }
 function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  if(typeof authorize!=='function'||!authorize())throw Error('主实例授权已失效');
@@ -91,7 +102,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
  const status=selected.length?'selected':completedEmptyScan(board.scan,day,at,board.scan.outcome)?board.scan.outcome:'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
- const value={at,inputKeyVersion:2,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
+ const value={at,inputKeyVersion:selected.length?2:3,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
   market:{day:board.day,metrics:board.weather.metrics||{},basis:board.weather.basis||[],missing:board.weather.missing||[]},scan:board.scan,blockedCounts:board.blockedCounts||{},blockedKindCounts:board.blockedKindCounts||{},reasons:board.reasons,weather:board.weather.status,selected,controls};
  // Preserve the first quote and append changed plans, membership, evidence or controls. Read time alone cannot create a revision.
  return appendChanged(root,day,'daily-pick-freeze',freezeKey(value),value,authorize,now,freezeKey);
@@ -128,12 +139,17 @@ function barReceiptProblem(b,date){
  if(b.recordedAt!=null&&actual.some(k=>k!=='recordedAt'&&b[k]>b.recordedAt))return true;
  return b.firstKnownAt!=null&&b.knownAt!=null&&b.firstKnownAt>b.knownAt;
 }
-function originalBarProblem(b,e,date,identity){
+function parentProblem(e,identity){
  const parent=[e.data,e.data?.quality,e.data?.feed].filter(x=>x!=null);
+ if(parent.some(disputed))return 'conflict';
+ if(parent.some(x=>!dailyEvidenceAvailable(x,e.recordedAt)||declaredObservationProblem(x,identity,e.recordedAt)))return 'invalid-bar';
+ return null;
+}
+function originalBarProblem(b,e,date,identity){
  const child=[b,b?.quality,b?.feed].filter(x=>x!=null);
- if([...parent,...child].some(disputed))return 'conflict';
- if(parent.some(x=>declaredObservationProblem(x,identity,e.recordedAt))||
-  child.some(x=>declaredObservationProblem(x,identity,e.data.asOf))||
+ if(child.some(disputed))return 'conflict';
+ if(child.some(x=>!dailyEvidenceAvailable(x,e.data.asOf)||declaredObservationProblem(x,identity,e.data.asOf))||
+  firstDailyObservation(b,e.data.asOf)==='invalid'||
   !clock(b?.knownAt)||b.knownAt<close(date)||!validOHLC(b)||barReceiptProblem(b,date))return 'invalid-bar';
  return null;
 }
@@ -158,7 +174,8 @@ function reviewPath(pick,dates,chosen,last,meta){
 }
 function stockWindow(pick,sessions,days,events,now,includePath=false){
  const target=sessions[days-1],base=windowBase(days,target);
- if(!target)return base;
+ if(!target||!Number.isSafeInteger(days)||days<1)return base;
+ for(let i=0;i<days;i++)if(!validDay(sessions[i])||i>0&&sessions[i]<=sessions[i-1])return base;
  if(now<close(target))return {...base,status:'pending-close'};
  const identity=identityOf(pick),windowDates=sessions.slice(0,days);
  const dated=events.filter(e=>e.kind==='analysis'&&e.data?.symbol===pick.code&&e.data.priceBasis==='unadjusted'&&
@@ -166,12 +183,11 @@ function stockWindow(pick,sessions,days,events,now,includePath=false){
   e.recordedAt<=now&&e.data.asOf<=e.recordedAt&&e.data.asOf>=close(windowDates[0]));
  const matches=[];
  for(const e of dated){
+  // Scope is already restricted by symbol, provider, basis and the first
+  // session. A source withdrawal may precede the target and carry no bars.
+  const problemAtSource=parentProblem(e,identity);
+  if(problemAtSource)return {...base,status:problemAtSource};
   if(e.data.asOf<close(target))continue;
-  // A withdrawal can intentionally carry no replacement bars. Check the
-  // parent source before looking for a target row, or the old success survives.
-  const parents=[e.data,e.data.quality,e.data.feed].filter(x=>x!=null);
-  if(parents.some(disputed))return {...base,status:'conflict'};
-  if(parents.some(x=>declaredObservationProblem(x,identity,e.recordedAt)))return {...base,status:'invalid-bar'};
   if(!Array.isArray(e.data.bars))return {...base,status:'invalid-bar'};
   const targetBars=e.data.bars.filter(b=>b?.date===target);
   if(targetBars.length>1)return {...base,status:'conflict'};
@@ -223,27 +239,36 @@ function stockWindow(pick,sessions,days,events,now,includePath=false){
   if(tradeBlocked(row))return {...meta,ohlc,status:'suspended-or-no-volume',windowIssueDate:date};
   if(!positive(row.volume))return {...meta,ohlc,status:'volume-unknown',windowIssueDate:date};
  }
- const corporateActionUnknownDates=[...chosen.values(),b].filter(row=>row.corporateAction!==false||
-  !clock(row.corporateActionKnownAt)||row.corporateActionKnownAt>e.data.asOf).map(row=>row.date);
- const actionUnresolved=corporateActionUnknownDates.length>0;
+ // A dated affirmative declaration cannot be repaired by re-fetching
+ // prices. Keep missing declarations separate even in a mixed window.
+ const corporateActionDates=[],corporateActionUnknownDates=[];
+ for(const date of windowDates){
+  const row=date===target?b:chosen.get(date);
+  if(typeof row.corporateAction!=='boolean'||!clock(row.corporateActionKnownAt)||row.corporateActionKnownAt>e.data.asOf)
+   corporateActionUnknownDates.push(date);
+  else if(row.corporateAction)corporateActionDates.push(date);
+ }
+ const affected=corporateActionDates.length>0;
+ const actionUnresolved=affected||corporateActionUnknownDates.length>0;
  // Raw OHLC is visible even when an intervening company action makes performance attribution unsafe.
  // rawChangePct is always the unadjusted price change; while corporate-action
  // evidence is unknown it must never be read as an attributed return, so the
  // basis and the exact unresolved sessions travel with the value.
  const changePct=positive(pick.price)?(b.close/pick.price-1)*100:NaN;
  const levels=pick.plan;
- const touches=positive(levels?.target)&&positive(levels?.stop)&&levels.target>pick.price&&levels.stop<pick.price?
+ const touches=!actionUnresolved&&positive(levels?.target)&&positive(levels?.stop)&&levels.target>pick.price&&levels.stop<pick.price?
   {target:b.high>=levels.target,stop:b.low<=levels.stop}:null;
  const path=includePath&&!actionUnresolved&&Number.isFinite(changePct)?reviewPath(pick,windowDates,chosen,b,meta):null;
  return {...meta,ohlc,...(path?{path}:{}),rawChangePct:Number.isFinite(changePct)?changePct:null,rawChangePctBasis:'unadjusted',
-  corporateActionEvidence:actionUnresolved?'unknown':'declared-no-action',
-  ...(actionUnresolved?{corporateActionUnknownDates}:{}),touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
-  status:actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
+  corporateActionEvidence:affected?'declared-action':actionUnresolved?'unknown':'declared-no-action',
+  ...(affected?{corporateActionDates}:{}),
+  ...(corporateActionUnknownDates.length?{corporateActionUnknownDates}:{}),touches,order:touches?.target&&touches?.stop?'unknown-intraday-order':null,
+  status:affected?'corporate-action-present':actionUnresolved?'corporate-action-unknown':!Number.isFinite(changePct)?'invalid-return':'observed',
   changePct:!actionUnresolved&&Number.isFinite(changePct)?changePct:null,
   ...(!actionUnresolved&&Number.isFinite(changePct)?{windowEvidenceVersion:WINDOW_EVIDENCE,windowEvidenceDates:windowDates}:{} )};
 }
 const receiptStatuses=new Set(['calendar-unknown','pending-close','missing-bar','awaiting-review','invalid-bar','conflict',
- 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return','observed']);
+ 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-present','corporate-action-unknown','invalid-return','observed']);
 // Standalone validation of a saved observed receipt against its own recorded
 // target. Used when the calendar is unavailable (e.g. past the bundled
 // calendar's coverage year): absence of a calendar is not evidence against an
@@ -296,7 +321,8 @@ function frozenRevision({root,day,code,revision,now=Date.now()}){
  return {status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
   role:row.role,reason:row.reason,exclusionKind:row.exclusionKind??null,decisionStage:row.decisionStage??null,frozenWeather:row.frozenWeather??null,score:row.score??null,quoteAt:row.quoteAt,receivedAt:row.receivedAt??null,source:row.source,price:row.price,priceBasis:row.priceBasis??null,plan:row.plan||null,opposition:row.opposition||[]};
 }
-function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false,centralOnly=false}){
+function dailyReview(options){return reviewDay(options);}
+function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false,centralOnly=false},snapshot){
  const calendar=readResearchCalendar({asOf:now,calendarFile});
  const previous=calendar.tradeDates.filter(d=>d<aShareCalendarDate(now)).at(-1);
  day=day||previous;
@@ -305,7 +331,10 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // original manual journal separately; never add it to the selected sample,
  // its outcome hash, or the five-window performance denominator.
  const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
- const events=store.readEvents(dayDir(root,day),{asOf:now}),producerReview=centralOnly?null:require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly}),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
+ const events=store.readEvents(dayDir(root,day),{asOf:now});
+ // Keep just the selected day's outcome references, never the entire 40-day archive.
+ if(snapshot&&!snapshot.receipts)snapshot.receipts=events.filter(e=>e.data.type==='daily-pick-outcomes');
+ const producerReview=centralOnly?null:require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly},snapshot?.history),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
   !e.data.selected.length&&!completedEmptyScan(e.data.scan,day,e.data.at,e.data.status)?
    {...e,data:{...e.data,status:'unavailable'}}:e);
  if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,producerReview,...account};
@@ -366,6 +395,22 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  // A matching decision ID in an outcomes file cannot certify copied prices,
  // fees or a future/manual fill. Later corrections do not rewrite this prefix.
  const executionAsOf=save?now:clock(latest?.recordedAt)?latest.recordedAt:now;
+ // C23 and C37 read the isolated central view. It still has to revoke
+ // results whose original source was withdrawn after the saved outcome.
+ // Load at most one bounded history prefix, only for mature selections.
+ let centralEvents;
+ function checkCentral(row,sessions){
+  if(centralEvents===undefined){
+   try{
+    if(workspaceRoot)history??=store.readEvents(workspaceRoot,{asOf:now});
+    centralEvents=history?eventsBySource(history):null;
+   }catch{centralEvents=null;}
+  }
+  const events=centralEvents?.get(JSON.stringify([row.code,row.source]))||[];
+  const checked=researchWindows(row,day,sessions,events,now,indexSeries,
+   {bounded:centralEvents!==null,includePath:true});
+  return {...row,reviewPaths:checked.map(reviewPathStatus)};
+ }
  const fills=!centralOnly&&first.size&&(save||latest)?readExecutionSources({manualRoot,executionRoot,day,now:executionAsOf}):{};
  const rows=[...first.values()].map(row=>{
   let exchange;try{exchange=symbolExchange(row.code);}catch{exchange='unknown';}
@@ -382,7 +427,7 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
       saved.receivedAt<=latest.recordedAt && saved.target>day &&
       consistentPrefix(receiptKey,saved.windowEvidenceDates??[saved.target])){
     const dates=saved.windowEvidenceDates??[saved.target];
-    if(!history&&workspaceRoot)history=store.readEvents(workspaceRoot,{asOf:now});
+    if(!history&&workspaceRoot)history=snapshot?snapshot.history():store.readEvents(workspaceRoot,{asOf:now});
     const originals=history?.filter(event=>event.hash===saved.archiveHash)??[];
     const original=originals.length===1?stockWindow(row,dates,h,originals,latest.recordedAt):null;
     if(original?.status==='observed'&&original.observationHash===saved.observationHash&&
@@ -411,7 +456,11 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
    return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,saved?.target===w.target?saved?.benchmark:undefined)};
 
   });
-  if(centralOnly)return {...row,windows};
+  if(centralOnly){
+   const original={...row,windows};
+   return !save&&row.role==='selected'&&windows.some(w=>w.status==='observed')?
+    checkCentral(original,sessions):original;
+  }
   const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
   if(save&&new Date(day).getUTCDay()===5&&sessions[1]&&!openingByDay.has(sessions[1]))
    openingByDay.set(sessions[1],openingArchive(auctionRoot,sessions[1]));
@@ -440,9 +489,9 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  const picked=rows.filter(r=>r.role==='selected'),last=frozen.at(-1);
  const counts={selected:picked.length,observed:0,up:0,down:0,flat:0,unknown:0,pending:0};
  for(const row of picked){
-  const w=row.windows[0];
-  if(w.status==='pending-close')counts.pending++;
-  else if(w.status!=='observed'||typeof w.changePct!=='number'||!Number.isFinite(w.changePct))counts.unknown++;
+  const w=savedWindow(row.windows,1);
+  if(w?.status==='pending-close')counts.pending++;
+  else if(w?.status!=='observed'||typeof w.changePct!=='number'||!Number.isFinite(w.changePct))counts.unknown++;
   else {counts.observed++;counts[w.changePct>0?'up':w.changePct<0?'down':'flat']++;}
  }
  const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':frozen.every(e=>e.data.status==='risk-blocked')?'risk-blocked':'screened-empty';
@@ -450,6 +499,14 @@ function dailyReview({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSe
  const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
  const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth,now);
  const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,producerReview,...account};
+ // Keep unavailable decisions separate from independent strategy publications.
+ // Bind the explanation to the last incomplete event, even after a later empty scan.
+ if(status==='coverage-incomplete'){
+  const gaps=frozen.filter(e=>e.data.status==='unavailable'),event=gaps.at(-1);
+  result.coverageGap={day,freezeHash:event.hash,at:event.data.at,recordedAt:event.recordedAt,
+   incomplete:gaps.length,reasons:Array.isArray(event.data.reasons)?
+    event.data.reasons.filter(r=>typeof r==='string'&&r.trim()).slice(0,8).map(r=>r.slice(0,300)):[]};
+ }
  if(save){
   const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
   const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));
@@ -473,14 +530,35 @@ function researchWindows(row,day,sessions,events,now,indexSeries,{bounded,includ
  });
 }
 
+function eventsBySource(history){
+ const bySource=new Map();
+ for(const event of history){
+  const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];
+  group.push(event);bySource.set(key,group);
+ }
+ return bySource;
+}
+function reviewPathStatus(w){
+ return w.path||{days:w.days,target:w.target,
+  status:w.status==='observed'?'invalid-return':w.status,issueDay:w.windowIssueDate||null};
+}
 // Read the original journals in this same private worker. No new scheduler,
 // outcome store or promotion path is created. A fixed calendar window includes
 // days with missing freezes, so successful days cannot define the denominator.
 function readPickReviewResearch(options={}){
- const now=options.now??Date.now(),result=dailyReview({...options,now,save:false});
+ // A single verified prefix per read request, including a failed read. Neither
+ // a later append nor a retry in another consumer can change this denominator.
+ const now=options.now??Date.now();
+ let observations,failed;
+ const snapshot={history(){
+  if(failed)throw failed;
+  try{return observations??=store.readEvents(options.workspaceRoot,{asOf:now});}
+  catch(error){failed=error;throw error;}
+ }};
+ const result=reviewDay({...options,now,save:false},snapshot);
  if(!result.day)return result;
  result.asOf=now;
- const historyReceipts=store.readEvents(dayDir(options.root,result.day),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes');
+ const historyReceipts=snapshot.receipts;
  result.reviewHistory={total:historyReceipts.length,limit:50,earlierOmitted:Math.max(0,historyReceipts.length-50),
   rows:historyReceipts.slice(-50).reverse().map(e=>({reviewHash:e.hash,recordedAt:e.recordedAt,lastFreezeHash:e.data.lastFreezeHash}))};
  const calendar=readResearchCalendar({asOf:now,calendarFile:options.calendarFile});
@@ -493,11 +571,11 @@ function readPickReviewResearch(options={}){
  // doubled read window; the budget stays explicit and bounded.
  const rowBudget=60*readWindowSessions;
  let history=[],sourceStatus='available',checkedRows=0;
- try{history=store.readEvents(options.workspaceRoot,{asOf:now});}catch{sourceStatus='unavailable';}
- const bySource=new Map();for(const event of history){const key=JSON.stringify([event.data?.symbol,event.data?.provider]),group=bySource.get(key)||[];group.push(event);bySource.set(key,group);}
+ try{history=snapshot.history();}catch{sourceStatus='unavailable';}
+ const bySource=eventsBySource(history);
  const calendars=new Map();
  for(const day of expectedDays){
-  let review;try{review=day===result.day?result:dailyReview({...options,day,now,save:false,includeAccountReview:false});}
+  let review;try{review=day===result.day?result:reviewDay({...options,day,now,save:false,includeAccountReview:false},snapshot);}
   catch{const missing={day,status:'unavailable',rows:[]};reviews.push(missing);caseReviews.push(missing);continue;}
   // Keep the original frozen control rows as well as selections for the
   // recent-case consumer. The health view below remains selected-only.
@@ -517,10 +595,9 @@ function readPickReviewResearch(options={}){
    const windows=researchWindows(row,day,sessions,events,now,options.indexSeries,
     {bounded,includePath:day===result.day});
    if(day===result.day){
-    const first=windows[0];
+    const first=savedWindow(windows,1);
     row.nextSession=require('./pick-close-scorecard').nextSessionComparison(row,day,first,events,now);
-    row.reviewPaths=windows.map(w=>w.path||{days:w.days,target:w.target,
-     status:w.status==='observed'?'invalid-return':w.status,issueDay:w.windowIssueDate||null});
+    row.reviewPaths=windows.map(reviewPathStatus);
    }
    current.rows.push({...row,windows});
   }
@@ -616,7 +693,7 @@ function readPickReviewResearch(options={}){
     horizonDays:result.controlCaseProjection.horizonDays}:null;
  result.fourTypeSampleStudy=evo.projectFourTypeSampleStudy(
   {classification:{cases:allCases},thresholds:caseThresholds,
-   minSamples:options.caseFeatureMinSamples??null});
+   minSamples:options.caseFeatureMinSamples??null,asOf:now,evidenceIndex:history});
  const recentScopeReason=!expectedDays.length?'original-calendar-window-unavailable':
   missingFreezeDays.length?'original-freeze-days-missing':
   incompleteFreezeDays.length?'original-freeze-days-incomplete':
@@ -625,7 +702,8 @@ function readPickReviewResearch(options={}){
  const recentClassification=require('./review-case-contract').classifyReviewCases(recentRows,draftThresholds);
  result.recentStrategyCaseEvidence=evo.projectRecentStrategyCaseEvidence({classification:recentClassification,
   period:{from:expectedDays[0]??result.day,to:aShareCalendarDate(now)},
-  declaredDenominator:{frozenSignals:recentScopeReason===null?frozenRowsRead:null},thresholds:caseThresholds});
+  declaredDenominator:{frozenSignals:recentScopeReason===null?frozenRowsRead:null},thresholds:caseThresholds,
+  asOf:now,evidenceIndex:history});
  result.recentStrategyCaseEvidence.frozenScope={basis:'original-frozen-role-code-rows-per-day',
   from:expectedDays[0]??null,through:result.day,days:[...expectedDays],missingFreezeDays,incompleteFreezeDays,
   frozenRowsRead,checkedRows:recentCheckedRows,omittedRows:frozenRowsRead-recentCheckedRows,rowBudget,
@@ -647,7 +725,7 @@ function readPickReviewResearch(options={}){
  result.fourTypeHypothesisFormation=require('./review-case-contract')
   .projectFourTypeHypothesisFormation({classification:{cases:allCases},
    declarations:options.hypothesisDraftDeclarations||[],
-   thresholds:draftThresholds});
+   thresholds:draftThresholds,asOf:now,evidenceIndex:history});
  result.multiHorizonClassification=require('./review-case-contract')
   .classifyReviewCasesMultiHorizon(currentCases,draftThresholds);
  result.researchNextActions=[result.caseFeatureEvidence.nextAction,
@@ -709,4 +787,4 @@ function projectReviewDegradation(reviews,options,now){
   limitations:['原冻结窗口只给毛价变化；成本指纹声明不能产生同期限净收益，原执行往返结果保持独立口径',
    '环境来自冻结天气状态，定义指纹/QS阈值未声明时verdict恒unknown']};
 }
-module.exports={controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};
+module.exports={decisionEvidence,controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};

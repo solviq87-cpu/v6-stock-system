@@ -1,0 +1,132 @@
+{
+  "normal": [
+    {
+      "width": 390,
+      "startup": [
+        "GET"
+      ],
+      "card": [
+        "GET"
+      ],
+      "readOnly": true,
+      "status": 200,
+      "facts": [
+        "私有研究任务未配置",
+        "上次通过预检 · 无记录",
+        "研究后台工作进程",
+        "生产就绪 · 未验证",
+        "推理验证 · 未验证",
+        "研究试验 ·",
+        "磁盘证券文件"
+      ],
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 2,
+        "rejected": 0,
+        "paused": false,
+        "hostCapacityCertified": false
+      },
+      "lastSuccessfulCheck": null
+    },
+    {
+      "width": 1440,
+      "startup": [
+        "GET"
+      ],
+      "card": [
+        "GET"
+      ],
+      "readOnly": true,
+      "status": 200,
+      "facts": [
+        "私有研究任务未配置",
+        "上次通过预检 · 无记录",
+        "研究后台工作进程",
+        "生产就绪 · 未验证",
+        "推理验证 · 未验证",
+        "研究试验 ·",
+        "磁盘证券文件"
+      ],
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 4,
+        "rejected": 0,
+        "paused": false,
+        "hostCapacityCertified": false
+      },
+      "lastSuccessfulCheck": null
+    }
+  ],
+  "rejected": [
+    {
+      "width": 390,
+      "startup": [
+        "GET"
+      ],
+      "card": [
+        "GET"
+      ],
+      "readOnly": true,
+      "status": 503,
+      "facts": [
+        "研究运行检查已暂停",
+        "上次通过预检 · 无记录",
+        "研究后台工作进程",
+        "生产就绪 · 未验证",
+        "推理验证 · 未验证",
+        "研究试验 ·",
+        "磁盘证券文件",
+        "预检未完成"
+      ],
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 0,
+        "rejected": 2,
+        "paused": true,
+        "hostCapacityCertified": false
+      },
+      "lastSuccessfulCheck": null
+    },
+    {
+      "width": 1440,
+      "startup": [
+        "GET"
+      ],
+      "card": [
+        "GET"
+      ],
+      "readOnly": true,
+      "status": 503,
+      "facts": [
+        "研究运行检查已暂停",
+        "上次通过预检 · 无记录",
+        "研究后台工作进程",
+        "生产就绪 · 未验证",
+        "推理验证 · 未验证",
+        "研究试验 ·",
+        "磁盘证券文件",
+        "预检未完成"
+      ],
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 0,
+        "rejected": 4,
+        "paused": true,
+        "hostCapacityCertified": false
+      },
+      "lastSuccessfulCheck": null
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "archive": {
+    "scope": "archived Tencent unadjusted, no live quotes",
+    "attempts": [
+      [
+        1797782134875,
+        {
+          "limit": 2
+        },
+        "WORKSPACE_BUSY"
+      ],
+      [
+        1797782134875,
+        {
+          "limit": 2
+        },
+        "WORKSPACE_BUSY"
+      ],
+      [
+        1797782134875,
+        {
+          "limit": 2
+        },
+        "WORKSPACE_BUSY"
+      ],
+      [
+        1797782134857,
+        {
+          "symbol": "002077"
+        },
+        true
+      ],
+      [
+        1797782134874,
+        {
+          "symbol": "600519"
+        },
+        true
+      ],
+      [
+        1797782134875,
+        {
+          "limit": 2
+        },
+        true
+      ]
+    ],
+    "samples": [
+      {
+        "symbol": "600519",
+        "day": "2026-12-18",
+        "runId": "f4b634f0897c6a8d9ec4a429c4527770161274eba252604cd087fac3f5b58b3b",
+        "bars": 120,
+        "observation": "91eb3c3f02ce435677943cc573e3cf78f5f2142b38541d094bdbec8c0d629f01",
+        "lastClose": 1516.44
+      },
+      {
+        "symbol": "002077",
+        "day": "2026-12-18",
+        "runId": "6d2d24c5285d64bbf908517045b234c6eea60a76f968f1873f9afeaae1853f52",
+        "bars": 120,
+        "observation": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+        "lastClose": 14.63
+      }
+    ],
+    "pushCalls": 0
+  },
+  "home": {
+    "scope": "clean local installation, delayed archive worker, original HTTP results",
+    "widths": [
+      {
+        "width": 1366,
+        "firstWorker": "evolution",
+        "responseMs": [
+          4201,
+          4167
+        ],
+        "expiredWorkerSkipped": true,
+        "positions": [
+          "unavailable",
+          "empty"
+        ],
+        "recoveredOrder": [
+          "risk",
+          "workflow",
+          "candidates"
+        ],
+        "requests": 4
+      },
+      {
+        "width": 390,
+        "firstWorker": "evolution",
+        "responseMs": [
+          4139,
+          4113
+        ],
+        "expiredWorkerSkipped": true,
+        "positions": [
+          "unavailable",
+          "empty"
+        ],
+        "recoveredOrder": [
+          "risk",
+          "workflow",
+          "candidates"
+        ],
+        "requests": 4
+      }
+    ],
+    "pushCalls": 0
+  },
+  "decision": {
+    "fixtureOnly": true,
+    "backend": "native decisionCenterInput / buildDecisionCenter",
+    "day": "2026-11-16",
+    "environment": {
+      "node": "v24.22.3",
+      "timeZone": "UTC",
+      "tz": null
+    },
+    "views": [
+      {
+        "width": 1366,
+        "height": 900,
+        "path": "/nova/index.html",
+        "firstPlanMs": 3217,
+        "firstPlanRequests": 19,
+        "shape": {
+          "titleTop": 532.921875,
+          "planBottom": 702.65625,
+          "checklistTop": 445.625,
+          "checklistBottom": 463.625,
+          "boardDisplay": "flex",
+          "children": [
+            {
+              "class": "",
+              "order": "0"
+            },
+            {
+              "class": "fy-decision-cards",
+              "order": "2"
+            },
+            {
+              "class": "fy-decision-execution fy-station-card",
+              "order": "1"
+            },
+            {
+              "class": "fy-details",
+              "order": "4"
+            },
+            {
+              "class": "fy-decision-coverage",
+              "order": "4"
+            },
+            {
+              "class": "fy-details",
+              "order": "4"
+            },
+            {
+              "class": "fy-decision-linked",
+              "order": "4"
+            },
+            {
+              "class": "fy-details fy-command-selection fy-decision-query",
+              "order": "4"
+            }
+          ],
+          "usableBottom": 900,
+          "height": 900,
+          "overflow": 0
+        },
+        "linkedCode": "600001",
+        "linkedDay": "2026-11-16",
+        "scrollRestored": true,
+        "horizontalScrollRestored": true,
+        "savedHorizontal": 0,
+        "reasoningRestored": true,
+        "sectorBeyondBrief": true,
+        "sectorPickerAligned": true,
+        "sectorDisclosurePreserved": true,
+        "fundsOriginalTimeUnknown": true,
+        "executionStates": [
+          "not-planned",
+          "waiting-condition",
+          "frozen"
+        ],
+        "linkingPaperMutations": 0,
+        "paperMutations": 3,
+        "errors": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "path": "/nova/index.html",
+        "firstPlanMs": 3000,
+        "firstPlanRequests": 15,
+        "shape": {
+          "titleTop": 658.59375,
+          "planBottom": 811.671875,
+          "checklistTop": 564.09375,
+          "checklistBottom": 582.09375,
+          "boardDisplay": "flex",
+          "children": [
+            {
+              "class": "",
+              "order": "0"
+            },
+            {
+              "class": "fy-decision-cards",
+              "order": "2"
+            },
+            {
+              "class": "fy-decision-execution fy-station-card",
+              "order": "1"
+            },
+            {
+              "class": "fy-details",
+              "order": "4"
+            },
+            {
+              "class": "fy-decision-coverage",
+              "order": "4"
+            },
+            {
+              "class": "fy-details",
+              "order": "4"
+            },
+            {
+              "class": "fy-decision-linked",
+              "order": "4"
+            },
+            {
+              "class": "fy-details fy-command-selection fy-decision-query",
+              "order": "4"
+            }
+          ],
+          "usableBottom": 788,
+          "height": 844,
+          "overflow": 0
+        },
+        "linkedCode": "600001",
+        "linkedDay": "2026-11-16",
+        "scrollRestored": true,
+        "horizontalScrollRestored": true,
+        "savedHorizontal": 323,
+        "reasoningRestored": true,
+        "sectorBeyondBrief": true,
+        "sectorPickerAligned": true,
+        "sectorDisclosurePreserved": true,
+        "fundsOriginalTimeUnknown": true,
+        "executionStates": [
+          "not-planned",
+          "waiting-condition",
+          "frozen"
+        ],
+        "linkingPaperMutations": 0,
+        "paperMutations": 3,
+        "errors": []
+      }
+    ],
+    "rejections": [
+      {
+        "path": "/nova/index.html",
+        "case": "tampered-plan",
+        "text": "等待有效决策数据\n\n后台候选的原始报价或完整计划未通过复核，等待更新。"
+      },
+      {
+        "path": "/nova/index.html",
+        "case": "stale-package",
+        "text": "等待有效决策数据\n\n后台决策日期或时点已失效，等待重新核验。"
+      },
+      {
+        "path": "/nova/index.html",
+        "case": "tampered-plan",
+        "text": "等待有效决策数据\n\n后台候选的原始报价或完整计划未通过复核，等待更新。"
+      },
+      {
+        "path": "/nova/index.html",
+        "case": "stale-package",
+        "text": "等待有效决策数据\n\n后台决策日期或时点已失效，等待重新核验。"
+      }
+    ],
+    "races": [
+      {
+        "path": "/nova/index.html",
+        "status": "old stock reply rejected; selected code and day retained"
+      },
+      {
+        "path": "/nova/index.html",
+        "status": "old stock reply rejected; selected code and day retained"
+      }
+    ],
+    "conditionalOrders": [
+      {
+        "path": "/nova/index.html",
+        "code": "600001",
+        "day": "2026-11-16",
+        "status": "cancelled",
+        "createdAt": 1794808800000,
+        "explicitCreate": true,
+        "explicitCancel": true,
+        "originalAccountLedgerUnchanged": true,
+        "actions": [
+          "preparePlan",
+          "queuePlan",
+          "cancelConditionalOrder"
+        ]
+      },
+      {
+        "path": "/nova/index.html",
+        "code": "600001",
+        "day": "2026-11-16",
+        "status": "cancelled",
+        "createdAt": 1794808807000,
+        "explicitCreate": true,
+        "explicitCancel": true,
+        "originalAccountLedgerUnchanged": true,
+        "actions": [
+          "preparePlan",
+          "queuePlan",
+          "cancelConditionalOrder"
+        ]
+      }
+    ],
+    "privateViews": [
+      {
+        "path": "/nova/index.html",
+        "width": 1366,
+        "privateReads": 0,
+        "privateExecutionRows": 0
+      },
+      {
+        "path": "/nova/index.html",
+        "width": 390,
+        "privateReads": 0,
+        "privateExecutionRows": 0
+      }
+    ],
+    "emptySnapshots": [
+      {
+        "path": "/nova/index.html",
+        "count": 0,
+        "title": "扫描完成情况未知",
+        "reason": "扫描完成情况未知当前没有源端策略候选。",
+        "metric": "待核验"
+      },
+      {
+        "path": "/nova/index.html",
+        "count": 0,
+        "title": "扫描完成情况未知",
+        "reason": "扫描完成情况未知当前没有源端策略候选。",
+        "metric": "待核验"
+      }
+    ],
+    "ledgerUnchanged": true,
+    "passed": true
+  }
+}

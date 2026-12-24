@@ -80,6 +80,18 @@ function missingCloseFields(state,day){
   if(!continuous)missing.push('continuous-three-session-cohort');
   return missing;
 }
+// Recheck at publication and on recovery: a later quote revision can
+// invalidate a previously matched flow without invalidating the bar flags.
+function matchingFlow(row,flow){
+ if(!Number.isFinite(flow?.mainInflow))return false;
+ if(row.price==null)return true;
+ return Number.isFinite(row.price)&&row.price>0&&flow.flowClose===row.price;
+}
+function reconcileFlow(row){
+ if(!Number.isFinite(row.mainInflow)||matchingFlow(row,row))return row;
+ const {mainInflow,flowSource,flowKnownAt,flowClose,...other}=row;
+ return other;
+}
 // The collector has already reconciled the dated supplier batches. Share one complete
 // population with every screen, preserving board heights and the scope of that batch.
 function closeWatchFrom(rows,day,now,reasons,previous){
@@ -134,6 +146,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
       if(!stat.isFile()||stat.isSymbolicLink()||stat.size>=524288||stat.mtimeMs<=readMtime)return;
       const saved=JSON.parse(fs.readFileSync(file,'utf8'));
       if(projectionShape(saved)){
+        if(saved.state.closeWatch)saved.state.closeWatch.items=saved.state.closeWatch.items.map(reconcileFlow);
         Object.assign(state,saved.state,{lastArchiveCapacityState:safeCapacityState(saved.state.lastArchiveCapacityState),lastArchiveMemoryPressure:safeMemoryPressure(saved.state.lastArchiveMemoryPressure)});
         readMtime=stat.mtimeMs;
       }
@@ -196,12 +209,12 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
         const writes=new Map();
         await Promise.all(todo.slice(i,i+3).map(async row=>{
           const [flow,flags]=await Promise.allSettled([
-            readFlow&&!Number.isFinite(row.mainInflow)?Promise.resolve().then(()=>currentRole()?readFlow(row.code,day):null):null,
+            readFlow&&!Number.isFinite(row.mainInflow)?Promise.resolve().then(()=>currentRole()?readFlow(row.code,day,{expectedClose:row.price??undefined}):null):null,
             readFlags&&needsFlags(row)?Promise.resolve().then(()=>currentRole()?readFlags(row.code,day):null):null
           ]);
           const same=(x,time)=>x?.day===day&&x.code===row.code&&Number.isSafeInteger(x[time])&&x[time]>=Date.parse(day+'T15:00:00+08:00')&&x[time]<=clock();
           const f=flow.value,b=flags.value,fields={};
-          if(same(f,'flowKnownAt')&&Number.isFinite(f.mainInflow)&&f.flowSource)Object.assign(fields,{mainInflow:f.mainInflow,flowSource:f.flowSource,flowKnownAt:f.flowKnownAt});
+          if(same(f,'flowKnownAt')&&matchingFlow(row,f)&&f.flowSource)Object.assign(fields,{mainInflow:f.mainInflow,flowSource:f.flowSource,flowKnownAt:f.flowKnownAt,...(f.flowClose!=null?{flowClose:f.flowClose}:{})});
           if(same(b,'barKnownAt')&&typeof b.aboveMa5==='boolean'&&typeof b.breakHigh==='boolean'&&b.barSource)Object.assign(fields,{aboveMa5:b.aboveMa5,breakHigh:b.breakHigh,barSource:b.barSource,barKnownAt:b.barKnownAt});
           if(Object.keys(fields).length)writes.set(row.code,fields);
         }));
@@ -214,8 +227,8 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
           const fields={};
           // A replica may have loaded a newer durable projection while these
           // provider requests were pending. Compare each independent group.
-          if(incoming.flowKnownAt&&(!Number.isSafeInteger(row.flowKnownAt)||incoming.flowKnownAt>row.flowKnownAt))
-            Object.assign(fields,{mainInflow:incoming.mainInflow,flowSource:incoming.flowSource,flowKnownAt:incoming.flowKnownAt});
+          if(incoming.flowKnownAt&&matchingFlow(row,incoming)&&(!Number.isSafeInteger(row.flowKnownAt)||incoming.flowKnownAt>row.flowKnownAt))
+            Object.assign(fields,{mainInflow:incoming.mainInflow,flowSource:incoming.flowSource,flowKnownAt:incoming.flowKnownAt,...(incoming.flowClose!=null?{flowClose:incoming.flowClose}:{})});
           if(incoming.barKnownAt&&(!Number.isSafeInteger(row.barKnownAt)||incoming.barKnownAt>row.barKnownAt))
             Object.assign(fields,{aboveMa5:incoming.aboveMa5,breakHigh:incoming.breakHigh,barSource:incoming.barSource,barKnownAt:incoming.barKnownAt});
           if(!Object.keys(fields).length)return row;
@@ -292,7 +305,7 @@ function createMarketRecovery({collect,save,getDay,onCollected=()=>{},readFlow,r
             if(d.lastSeal)out.lastSeal=d.lastSeal;if(d.firstSeal)out.firstSeal=d.firstSeal;
             out.detailSource=d.source;out.detailKnownAt=d.knownAt;
           }
-          return out;
+          return reconcileFlow(out);
         })};
       }
       const brief=result.thsBrief;

@@ -99,6 +99,13 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       if(evidenceRows>40000)throw Error('同条件完整证据超过交互预算，请使用原离线统一策略CLI；未截断结果');
       strategyComparison=describeStrategyComparison(history,native,portfolios);
       strategyComparison.executionEvidence=portfolios;
+      try{
+        const {reviewNativeBacktest,readBacktestReviewArchive}=require('../strategy/native-backtest-review');
+        strategyComparison.scopeReview=reviewNativeBacktest(history,ds,native,readBacktestReviewArchive(ds.lastDate));
+      }catch(e){
+        strategyComparison.scopeReview={schemaVersion:1,mode:'native-backtest-scope-review',status:'unavailable',
+          reason:String(e?.message||'分层与覆盖核验暂不可用').slice(0,180),canTrade:false,canTrain:false,canNotify:false};
+      }
     }catch(e){strategyComparison={schemaVersion:1,mode:'native-strategy-protocol-comparison',status:'unavailable',reason:String(e?.message||'同条件回放未完成').slice(0,180),canTrade:false,canTrain:false,canNotify:false,verifiedLive:false,eligibleForPromotion:false,weightsChanged:false};}
   }
   let eightCoreOpportunityReview;
@@ -142,6 +149,13 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     incrementalStudy,
     incrementalStudySupply:suppliedArms?'caller-supplied-paired-originals-not-source-authenticated':'not-supplied'};
   const evidence80de=buildFinalEvaluationEvidence(history,native,payload.evidenceByDate);
+  // Matched labels on imported cells describe the submission only. They do
+  // not bind a benchmark or execution path to the native daily evaluations.
+  const rankingGate=Object.fromEntries(Object.entries(environmentMatrix.rankingGate).map(([env,gate])=>[env,{
+    ...gate,declaredBasisMatches:gate.rankingAllowed,rankingAllowed:false,
+    allDeclaredLeavesComparable:false,
+    reason:gate.rankingAllowed?'caller-basis-not-verified-against-native-run':gate.reason
+  }]));
   const finalEvaluation80={schemaVersion:1,mode:'dtl-final-evaluation-80dej',canTrade:false,
     historyAsOf:history.asOf,dataFingerprint:native.dataFingerprint,
     autoPromotion:false,contributionVerified:false,
@@ -150,7 +164,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       environments:environmentMatrix.environments,leafCount:environmentMatrix.leafCount,
       cellCount:environmentMatrix.cellCount,observedCells:environmentMatrix.observedCells,
       completeness:environmentMatrix.completeness,registryScope:environmentMatrix.registryScope,
-      rankingGate:environmentMatrix.rankingGate,rows:environmentMatrix.rows,
+      rankingGate,rows:environmentMatrix.rows,
       rejectedCells:environmentMatrix.rejected||[],
       suppliedCellIdentity:'caller-supplied; observed windows bound to history asOf only, content not independently verified',
       observedEvidence:evidence80de.observedMatrix,environmentDefinition:evidence80de.environmentDefinition,
@@ -190,4 +204,5 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       ?{patternEnvironmentQuality:projectPatternEnvironmentQuality(payload.patternEnvironmentArchives)}:{}),
     externalAcceptance:['供应商行情授权及对账','真实短信送达','生产HTTPS和跨机恢复','电脑手机真机验收']};
 }
-module.exports={runCompleteWorkbench};
+const {bind:bindRun}=require('../strategy/strategy-run');
+module.exports={runCompleteWorkbench:bindRun(runCompleteWorkbench)};

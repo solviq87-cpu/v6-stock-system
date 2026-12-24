@@ -1,7 +1,7 @@
 'use strict';
 const {scanUniverse}=require('./universe-scanner');
 const {validateHistoricalBars}=require('./feed-quality');
-const {HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,atLockedLimit,historicalStock,assertAligned,historicalLimitEvidence}=require('./historical-session');
+const {historicalCloseClock,HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,atLockedLimit,historicalStock,assertAligned,historicalLimitEvidence}=require('./historical-session');
 const {validateExecutionRisk,executionCapacity}=require('../core/execution-risk');
 const {corporateAction,entitlement}=require('../core/corporate-actions');
 const {validateRiskLimits,evaluatePreviousCloseRisk}=require('../core/portfolio-risk-gate');
@@ -121,7 +121,7 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   // Every blocked sale is retried next trading day; no overlapping buy of held names.
   for(const [symbol,p] of positions)if(p.sellPending)pending.push({side:'sell',symbol});
   // Scan at day close using only bars <= day; orders cannot execute until day+1.
-  const now=date===undefined?Date.UTC(2020,0,1)+day*86400000:Date.parse(date+'T15:00:00+08:00');
+  const now=historicalCloseClock(date,day);
   const input=stocks.filter(s=>universeObservation(universeHistory,String(s.symbol||s.code),s.bars[day].date).eligible).map(s=>historicalStock(s,day,source,now));
   const ranked=typeof selectCandidates==='function'?selectCandidates(input,day).map(symbol=>({symbol:String(symbol)})):
    scanUniverse({stocks:input,now,maxAgeMs}).items.filter(x=>x.tradable);
@@ -152,4 +152,5 @@ function ledgerBacktest({stocks=[],start=27,end,initialCash=100000,topN=3,holdDa
   '缺少真实订单簿、成交队列及独立认证的公司行为与市场日历，结果仅供研究',
   '只向原扫描器提供截至信号日的K线和当日可得因子；没有历史股票池证据时不认证幸存者偏差已消除']};
 }
-module.exports={ledgerBacktest};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={ledgerBacktest:bindRun(ledgerBacktest)};

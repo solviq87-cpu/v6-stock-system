@@ -1,0 +1,195 @@
+{
+  "batch": "1149-37",
+  "reviewedCommit": "591871badf517908d99dc5b19b46faa6d7aca28d",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-mixed-expiry.py": "aa5f533d5a632d19aab4cadb57925cd2a4ac26febe942ce3b8e6a071de31dfa3",
+    "V6_BO/scripts/verify-pool-expiry.py": "bd954afa5e15b06375b31d096ab73f6e060961c4cd9e76b6acedd78df4dac943",
+    "V6_BO/tests/pool-expiry.test.mjs": "cd0aa9c3ab1a2cb2e2eec3af545ac12a78dfd2cbbc64747b15d43248399de9cf",
+    "V6_BO/public/nova/market.js": "b123d97b86cfa7b7edf38e51c838c845f93a47cd1cb643bcaddaa72f1ce40c8d",
+    "V6_BO/public/nova/tianshu.html": "dc783373dd2f83a02544b7b1a2acc788c112ddaf0e60f2451ea545ea9d62fb3b"
+  },
+  "reviewedAt": "2026-12-22T03:59:56+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签两池 GET 元数据，未签条目、数量、实时确认、主动重算、整卡或实体手机。",
+  "impactReview": "原行情同批隔离产品实测，既有缺档与断网实证。verify-pool-expiry.py 重放原响应核对双宽首页逐行回执、可见性恢复撤回、过期拒绝。混合命中注入仅工程验证，不用作正向市场样本。",
+  "evidenceSHA256": {
+    "fayo-1149-momentum193.json": "4fa94acd81244c7fd405bfc133571f106483b14bd649512ef198f0f32c3ade3b",
+    "fayo-1149-momentum200.json": "910335fa656fc309bd477c6bbebd4b25522bc09f3310a592b66c541189bb5147",
+    "fayo-1149-native-momentum.json": "24e3853c0fcb485c4c2d20143590d2a1fe12961c7612d4e4e5da237f87675795",
+    "fayo-1149-pool-expiry.json": "b6b2b4f0caa9b54f12aef2ea808b065a97802c05f84e26e2dda92d9a55a8fe5e",
+    "fayo-1149-pool-readout.json": "088191b3ce4d4cd87834a71d7d11e2e342f91c769517fbc7e1cd2879c18c046a",
+    "fayo-1149-pool-reconnect.json": "038c398870de4b7127e81ef513c059788a866f1fb39d5ef41e28287ec3bb86e6",
+    "fayo-1149-wash185.json": "d0e4f3c48ea45c589761a949fed37c9dd8dd41c557d6ae22b4555257de2636dc"
+  },
+  "items": [
+    {
+      "id": "FD227",
+      "subject": "C03 GET /api/intraday-strong boardFallback",
+      "group": "C03 动量 GET",
+      "decision": "正式验收",
+      "finding": "boardFallback 原批及缺档 GET 均明确为否。原范围 all，未宣称已发生回退。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-native-momentum.json"
+      ]
+    },
+    {
+      "id": "FD228",
+      "subject": "C03 GET /api/intraday-strong note",
+      "group": "C03 动量 GET",
+      "decision": "正式验收",
+      "finding": "note 与原接口逐字对照，缺档改为原缺档原因，过期撤下说明。5582 行中 4423 只在范围内，4259 只条件排除，164 只缺原生涨速，逐股名册已核。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-native-momentum.json"
+      ]
+    },
+    {
+      "id": "FD230",
+      "subject": "C03 GET /api/intraday-strong marketFrozen",
+      "group": "C03 动量 GET",
+      "decision": "正式验收",
+      "finding": "marketFrozen 原行情批为否，收盘无档为是。没有将冻结当作有结果。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-native-momentum.json"
+      ]
+    },
+    {
+      "id": "FD231",
+      "subject": "C03 GET /api/intraday-strong freezeUnavailable",
+      "group": "C03 动量 GET",
+      "decision": "正式验收",
+      "finding": "freezeUnavailable 原行情批为否，收盘缺档为是。缺档显示未判定，断线重试不显示零命中。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-native-momentum.json"
+      ]
+    },
+    {
+      "id": "FD232",
+      "subject": "C03 GET /api/intraday-strong snapshotRetained",
+      "group": "C03 动量 GET",
+      "decision": "正式验收",
+      "finding": "snapshotRetained 两批均显式为否，冻结不推定为保留。未宣称真实留档正例。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-native-momentum.json"
+      ]
+    },
+    {
+      "id": "FD233",
+      "subject": "C03 GET /api/intraday-strong snapshotDay",
+      "group": "C03 动量 GET",
+      "decision": "正式验收",
+      "finding": "snapshotDay 原值 20261221，展示 2026-12-21。缺档空值待核验，不取系统日期。到期清除并拒绝重读。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-native-momentum.json"
+      ]
+    },
+    {
+      "id": "FD245",
+      "subject": "C03 GET /api/wash-trend boardFallback",
+      "group": "C03 洗盘 GET",
+      "decision": "正式验收",
+      "finding": "boardFallback 原批及缺档 GET 均明确为否。原范围 all，未宣称已发生回退。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-wash185.json"
+      ]
+    },
+    {
+      "id": "FD246",
+      "subject": "C03 GET /api/wash-trend note",
+      "group": "C03 洗盘 GET",
+      "decision": "正式验收",
+      "finding": "note 与原接口逐字对照，缺档改为原缺档原因，过期撤下说明。编辑双宽读取后台已发布结果，128 只缺板块。未判定不作零命中。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-wash185.json"
+      ]
+    },
+    {
+      "id": "FD247",
+      "subject": "C03 GET /api/wash-trend marketFrozen",
+      "group": "C03 洗盘 GET",
+      "decision": "正式验收",
+      "finding": "marketFrozen 原行情批为否，收盘无档为是。没有将冻结当作有结果。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-wash185.json"
+      ]
+    },
+    {
+      "id": "FD248",
+      "subject": "C03 GET /api/wash-trend freezeUnavailable",
+      "group": "C03 洗盘 GET",
+      "decision": "正式验收",
+      "finding": "freezeUnavailable 原行情批为否，收盘缺档为是。缺档显示未判定，断线重试不显示零命中。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-wash185.json"
+      ]
+    },
+    {
+      "id": "FD249",
+      "subject": "C03 GET /api/wash-trend snapshotRetained",
+      "group": "C03 洗盘 GET",
+      "decision": "正式验收",
+      "finding": "snapshotRetained 两批均显式为否，冻结不推定为保留。未宣称真实留档正例。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-wash185.json"
+      ]
+    },
+    {
+      "id": "FD250",
+      "subject": "C03 GET /api/wash-trend snapshotDay",
+      "group": "C03 洗盘 GET",
+      "decision": "正式验收",
+      "finding": "snapshotDay 原值 20261221，展示 2026-12-21。缺档空值待核验，不取系统日期。到期清除并拒绝重读。",
+      "evidence": [
+        "fayo-1149-pool-expiry.json",
+        "fayo-1149-pool-readout.json",
+        "fayo-1149-pool-reconnect.json",
+        "fayo-1149-wash185.json"
+      ]
+    }
+  ]
+}

@@ -326,3 +326,35 @@ test('fingerprint reuse preserves semantic review and archived tamper detection'
  assert.equal(before.canTrade,false);
  assert.equal(before.providerVerified,false);
 });
+
+test('SYS16 concurrent signal receipt returns one new write and one verified reuse',t=>{
+ const dir=root(t),e=Evidence.createProductionSignalEvidence(input());
+ const link=fs.linkSync;
+ let winner;
+ t.mock.method(fs,'linkSync',(from,to)=>{
+  winner=JSON.parse(require('node:child_process').execFileSync(process.execPath,['-e',`
+   const j=require(process.argv[1]),e=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+   console.log(JSON.stringify(j.appendEvidence(process.argv[2],e,{clock:()=>e.triggerAt+1})));
+  `,require.resolve('../src/core/production-signal-journal'),dir],{input:JSON.stringify(e),timeout:10000}));
+  return link(from,to);
+ });
+ const second=Journal.appendEvidence(dir,e,{clock:()=>at+2});
+ assert.equal(winner.reused,false);
+ assert.deepEqual(second,{...winner,reused:true});
+ const history=Journal.readEvidence(dir,{date:'2026-11-12',code:e.code});
+ assert.equal(history.total,1);
+ assert.equal(history.records[0].recordedAt,at+1);
+ assert.deepEqual(fs.readdirSync(path.join(dir,'2026-11-12',e.code)),[e.signalId+'.json']);
+});
+
+test('SYS16 concurrent signal receipt rejects a valid archive for a different signal at the destination',t=>{
+ const dir=root(t),e=Evidence.createProductionSignalEvidence(input());
+ const other=Evidence.createProductionSignalEvidence({...input(),triggerAt:at+5000});
+ Journal.appendEvidence(dir,other,{clock:()=>at+5000});
+ const link=fs.linkSync;
+ t.mock.method(fs,'linkSync',(from,to)=>{
+  link(path.join(path.dirname(to),other.signalId+'.json'),to);
+  return link(from,to);
+ });
+ assert.throws(()=>Journal.appendEvidence(dir,e,{clock:()=>at+6000}),/标识冲突/);
+});

@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const api=import('../public/nova/risk-workbench-read-scope.mjs');
+const {filterRiskWorkbench}=require('../src/core/risk-workbench');
 const at=Date.parse('2026-11-27T10:00:00+08:00');
 const report=(extra={})=>({protocol:'fayo-risk-workbench-v1',account:{id:'pool'},generatedAt:at,risks:[],summary:{},...extra});
 const input=(report,startedAt,receivedAt)=>({report,accountId:report.account.id,selectedCode:report.selectedCode??null,startedAt,receivedAt});
@@ -59,7 +60,8 @@ test('C16.3 disposed visibility listener cannot revive a route even with a retai
 test('C16.4 switching to a narrower same-generation report cannot expand the shortest already-observed quote budget',async()=>{
  const a=await api,t=a.createRiskReceiptTracker(),short=report({risks:[{priceDependent:true,dataState:'valid',riskContract:{dataAt:at-14000}}]});
  assert.equal(t.accept(input(short,100,200)).expiresAt,1100);
- const narrow=report({selectedCode:'600000'});
+ assert.equal(t.accept(input(report({selectedCode:'600000'}),800,850)),null,'an unscoped summary is not a valid stock view');
+ const narrow=filterRiskWorkbench(report(),'600000');
  assert.equal(t.accept(input(narrow,900,1000)).expiresAt,1100);
  assert.equal(t.accept(input(narrow,1100,1200)),null);
  assert.equal(t.accept(input(report({generatedAt:at+1}),1300,1400)).expiresAt,16300);

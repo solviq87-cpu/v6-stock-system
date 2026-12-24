@@ -404,11 +404,12 @@ async function openPrimary(page,label){
  const desktop=page.locator('.fy-reference-topnav [data-workspace-tab="'+label+'"]');
  if(await desktop.isVisible()){await desktop.click();return;}
  const [id,name]=primaryProducts[label],dock=page.locator('.fy-dock');
+ if(!await dock.isVisible()){await page.locator('.fy-product-sidebar [data-product="'+id+'"]').click();return;}
  const shortcut=dock.locator('[data-product="'+id+'"]');
  if(await shortcut.count())await shortcut.click();
  else{
-  await dock.getByRole('button',{name:'全部',exact:true}).click();
-  await page.getByRole('dialog',{name:'全局搜索'}).getByRole('button',{name,exact:true}).first().click();
+  await dock.getByRole('button',{name:'更多',exact:true}).click();
+  await page.getByRole('dialog',{name:'全部中心'}).locator('a[data-product="'+id+'"]').click();
  }
 }
 async function checkWorkspaceTabs(page,width){
@@ -733,7 +734,7 @@ const runChecks=async()=>{
    assert.match(await symbolLens.locator('.fy-drawer-title').innerText(),/600103/);
    await page.keyboard.press('Escape');
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-   if(width<=820)assert.deepEqual(await page.locator('.fy-dock button:visible').allTextContents(),['首页','行情','选股','资产','全部']);
+   if(width<=820)assert.deepEqual(await page.locator('.fy-dock button:visible span').allTextContents(),['指挥','市场','选股','雷达','更多']);
    const summary=page.locator('.fy-home-layout [data-card-id="risk"] [data-risk-summary]');
    const headlineRisk=summary.locator('[data-risk-root="rule/maxGrossExposurePct"]');
    await headlineRisk.waitFor({state:'visible'});
@@ -780,7 +781,7 @@ const runChecks=async()=>{
     });
     assert.equal(rail.position,'fixed');
     assert.ok(rail.width>0&&rail.left===0&&rail.right<=rail.mainLeft+1,'visible product sidebar and main content do not overlap');
-    assert.equal(rail.navLinks,17,'the full editor product catalog is reachable from the sidebar');
+    assert.equal(rail.navLinks,19,'the full editor product catalog is reachable from the sidebar');
    }
    await page.screenshot({path:path.join(output,'fayo-pulse-'+width+'.png'),fullPage:false});
    if(width===390||width===1440){

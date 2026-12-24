@@ -67,3 +67,11 @@ test('physical dispatch cooldown survives an epoch reset after a delayed invocat
  now=at+11000;feed.read(session);await flush();assert.deepEqual([primary,backup],[1,1]);
  now=at+15000;feed.read(session);await flush();assert.deepEqual([primary,backup],[2,2]);
 });
+
+test('an explicit mismatched session day cannot confirm the same tick',async()=>{
+ let now=at;
+ const feed=createSessionIndexFeed({clock:()=>now,backup:async()=>[],primary:async()=>[
+   q('tencent-index',100,at-1000,now),q('tencent-index',100,at-1000,now,{tradeDate:'2026-11-25'})
+ ]});
+ feed.read(session);await flush();assert.deepEqual(feed.read(session).indices,[]);
+});

@@ -3,6 +3,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const {buildRiskWorkbench,filterRiskWorkbench,riskForPlanAlert}=require('../core/risk-workbench');
 const {buildEffectiveRiskEvidence,freshMark}=require('../core/effective-risk-evidence');
+const {QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const {buildRiskActionEvidence}=require('../core/risk-action-evidence');
 const {buildAccountSafetyRiskEvidence}=require('../core/account-safety-risk-evidence');
 const {buildAdversePathEvidence,buildPlanOddsEvidence}=require('../core/portfolio-adverse-path-evidence');
@@ -13,6 +14,19 @@ const {aShareCalendarDate}=require('../core/a-share-calendar');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const list=value=>Array.isArray(value)?value:[];
+// A timestamp from an unusable row cannot advance recovery for another symbol.
+function latestUsableMarkAt(quotes,now){
+ let latest=null;
+ for(const symbol of Object.keys(quotes||{})){
+  const row=quotes[symbol];
+  if(Number.isSafeInteger(row?.quoteAt)&&(row.quoteAt>now||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS||
+     (latest!==null&&row.quoteAt<=latest)))continue;
+  const mark=freshMark(row,symbol,now);
+  if(mark.usable&&Number.isSafeInteger(mark.quoteAt)&&mark.quoteAt>0&&mark.quoteAt<=now&&
+     (latest===null||mark.quoteAt>latest))latest=mark.quoteAt;
+ }
+ return latest;
+}
 // A queued payload must still describe the exact retained risk version.
 function queuedRiskEvidenceMatches(latest,reservation,expectedFingerprint){
  return !!latest&&!latest.muted&&!latest.observationGap&&latest.notificationEventId===reservation.eventId&&
@@ -22,7 +36,7 @@ function queuedRiskEvidenceMatches(latest,reservation,expectedFingerprint){
 // Read adapters have no order-mutation capability. Only tick/notification state
 // writes derived files, under the same primary-instance condition as the host.
 function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,readQuotes,readResearch,readPlans,
-  readObservations,readAutomaticPolicy,readOriginalExitChecks,readMarket=()=>({}),readSystem=()=>({}),
+  readObservations,readAutomaticPolicy,readOriginalExitChecks,readMarket=()=>({}),readHistoricalQuotes=()=>[],readSystem=()=>({}),
   readStrategy=()=>null,session,calendar,privateReady=()=>false,sendPrivate=()=>false,planEnabled=()=>false}={}) {
   const {buildAccountEquityEvidence,createAccountEquityEvidenceStore}=require('../core/account-equity-evidence');
   const {buildPortfolioStressEvidence}=require('../core/portfolio-stress-evidence');
@@ -99,10 +113,11 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     try{equity=buildAccountEquityEvidence({book,accountId,quotes,now});}catch{missing.push('权威账户权益证据无法核验');}
     if(bookRead)authorityChecks.push({kind:'authority-unavailable',source:'original-paper-account-service',checkedAt:now,success:true,
       recoveryConfirmed:Boolean(equity?.accountEpoch)&&equity?.cashMovements?.status==='reconciled'});
-    if(quotesRead)authorityChecks.push({kind:'quote-reader-failed',source:'original-quote-reader',checkedAt:now,success:true,
-      dataAt:Math.max(0,...Object.values(quotes||{}).map(row=>Number.isSafeInteger(row?.quoteAt)?row.quoteAt:0))||null,
-      recoveryConfirmed:equity?.status==='complete'&&Object.entries(quotes||{}).some(([symbol,row])=>
-        freshMark(row,symbol,now).usable)});
+    if(quotesRead){
+      const dataAt=latestUsableMarkAt(quotes,now);
+      authorityChecks.push({kind:'quote-reader-failed',source:'original-quote-reader',checkedAt:now,success:true,
+        dataAt,recoveryConfirmed:equity?.status==='complete'&&dataAt!==null});
+    }
     if(equity?.accountEpoch)try{history=equityStore.read({accountId,accountEpoch:equity.accountEpoch,now,limit:500});}
     catch{missing.push('权益观察档缺失或损坏；禁止静默修复或从已结算曲线补造回撤');}
     try{rules=buildEffectiveRiskEvidence({book,quotes,now,calendar,accountId,automaticPolicy:readAutomaticPolicy(accountId)});}
@@ -121,7 +136,9 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
           missing:[...new Set([...item.missing,plansError])]});
       }
     }catch{missing.push('原风险动作和执行限制证据不可核验');}
-    try{research=readResearch(now);}catch{missing.push('原研究风险证据不可用');}
+    const holdingSymbols=equity?.accountEpoch?list(equity.positions)
+      .filter(p=>Number.isSafeInteger(p.quantity)&&p.quantity>0).map(p=>p.symbol):[];
+    try{research=readResearch(now,holdingSymbols);}catch{missing.push('原研究风险证据不可用');}
     try{market=readMarket(now);}catch{missing.push('原市场及分类回执不可用');}
     const classification=classifications(market,equity);
     try{stress=buildPortfolioStressEvidence({equity,classifications:classification,now});}
@@ -145,7 +162,13 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     if(status.lastError&&!Object.values(status.accountErrors).some(Boolean))missing.push(status.lastError);
     // Use exactly the original book read above; never fetch a second snapshot.
     const accountSafety=buildAccountSafetyRiskEvidence({book,accountId,now});
+    let historicalQuoteCoverage=null;
+    if(actor&&isPrimary()){
+      try{historicalQuoteCoverage=require('../core/risk-workbench-close-coverage').riskWorkbenchCloseCoverage(readHistoricalQuotes(now),now);}
+      catch{ /* The optional historical source leaves original risk evidence intact. */ }
+    }
     const report=buildRiskWorkbench({accountId,now,equity,equityHistory:history,rules,actions,stress,research,market,accountSafety,
+      includeOriginalReadFacts:Boolean(actor),historicalQuoteCoverage,
       classifications:classification,strategy,alerts:alertView,
       planAlerts:accountId==='pool'&&!plansError&&!observationError?planAlerts:[],system:{...system,replica:!isPrimary(),authorityChecks,missing:[...list(system.missing),...missing],
         observationHealth:['pool','pre'].filter(id=>status.accountChecks[id]!==null).map(id=>({accountId:id,
@@ -226,7 +249,8 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
         if(risk.authorityEvidence?.kind==='quote-reader-failed'){
           if(risk.status==='active'&&!quoteReadFailed)return {ok:false,why:'原报价读取故障已变化，旧故障通知暂停'};
           if(risk.status==='resolved'&&(quoteReadFailed||current.status!=='complete'||
-            !Object.entries(quotes||{}).some(([symbol,row])=>freshMark(row,symbol,at).usable)))
+            !Number.isSafeInteger(risk.riskContract?.dataAt)||risk.riskContract.dataAt<=0||
+            (latestUsableMarkAt(quotes,at)??0)<risk.riskContract.dataAt))
             return {ok:false,why:'原报价链尚无完整有效恢复证据'};
         }else if(quoteReadFailed)return {ok:false,why:'原报价读取失败，不能复核旧价格通知'};
         if(risk.rootCauseId.startsWith('rule/')){

@@ -1,5 +1,5 @@
 'use strict';
-const {quoteObservationView}=require('./quote-observation-view');
+const {publicationQuote}=require('./quote-observation-view');
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const adverse=['sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired','simulated','synthetic','mock','fixture','imported'];
 
@@ -19,9 +19,10 @@ function auctionSourceRows(rows,phase,now,tape){
       row.suspended===true||row.halt===true||[row.simulated,row.synthetic,row.mock,row.fixture,row.imported].includes(true)||
       [row.mode,row.quoteMode].some(value=>/mock|fixture|synthetic|simulat|histor|import/i.test(value))||
       !positive(row.open)||row.price!==row.open||!positive(row.preClose)||!positive(row.amount)||!positive(row.volume))return false;
-   const q=quoteObservationView(row,now);
-   return q.quoteAt>=cutoff&&q.quoteAt<cutoff+300000&&q.receivedAt>=q.quoteAt&&q.receivedAt<=now&&
-     (q.missingReason===null||q.missingReason==='stale-original-time');
+   // A verified opening field is fixed until continuous trading starts.
+   // Use the shared publication gate for the supplier's original clocks.
+   // Preserve instant expiry and all denials on the projected row.
+   return row.quoteAt>=cutoff&&publicationQuote(row,day,now);
   }).map(row=>({...row,auctionEvidenceKind:'provider-opening-field-before-continuous'}));
  }
  if(![1,2].includes(phase)||!tape||tape.day!==day||now<cutoff-600000||now>=cutoff)return [];
