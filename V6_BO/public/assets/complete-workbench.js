@@ -671,6 +671,181 @@ function renderPatternEnvironmentQuality(readout){
  add('p','单元格为重叠窗口下的描述性计数与均值/中位数投影，独立样本量为未知；不认证统计优势，不生成交易结论、晋级或通知入口，不改正式权重、风险门或命中规则。');
 }
 
+// Read-only display of the optional eight-core opportunity research receipt.
+// A missing field, wrong flag/status/type, non-finite number or a decision
+// instant outside the declared trade date keeps the whole section unknown
+// with a checkable reason; no zero filling, no effect certification and no
+// trading / notification / promotion entry.
+const eoUnknown='未知';
+const eoNumber=value=>typeof value==='number'&&Number.isFinite(value)?String(value):eoUnknown;
+const eoPct=value=>typeof value==='number'&&Number.isFinite(value)?value+'%':eoUnknown;
+const eoText=value=>typeof value==='string'&&value.trim()?value:eoUnknown;
+const eoObject=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:null;
+const eoFinite=value=>typeof value==='number'&&Number.isFinite(value);
+const eoDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value:null;
+const eoFiniteFields=(o,keys)=>keys.filter(key=>!eoFinite(o[key]));
+const eoFlags=(o,pairs)=>pairs.every(([key,want])=>o[key]===want);
+const eoBadFields=(prefix,o,keys)=>prefix+'.'+eoFiniteFields(o,keys).join('、'+prefix+'.');
+const eoGateFlags=[['researchOnly',true],['verifiedLive',false],['effectVerified',false],
+ ['canTrade',false],['canNotify',false],['canTrain',false],['weightsChanged',false],['autoPromotion',false]];
+function renderEightCoreOpportunityReview(readout){
+ const existing=el('eightCoreOpportunityReviewSummary');if(existing)existing.remove();
+ if(!readout)return;
+ const root=document.createElement('section');root.id='eightCoreOpportunityReviewSummary';root.className='card';
+ el('completeSummary').after(root);
+ const add=(tag,value)=>{
+  const child=document.createElement(tag);child.textContent=String(value??'—');root.append(child);return child;
+ };
+ add('h3','八大核心机会研究 · 只读描述性回执');
+ add('p','按收盘决策时点重放八大核心链路的研究证据；仅研究、不构成交易或通知依据；不认证效果或独立样本，不生成交易、通知或晋级入口。');
+ const r=eoObject(readout),status=r?.status;
+ const flagsLine='标志：'+eoGateFlags.map(([key,want])=>key+' '+String(want)).join('｜');
+ const rows=Array.isArray(r?.rows)?r.rows:null;
+ const coverage=eoObject(r?.coverage),lifecycle=eoObject(r?.lifecycle);
+ const watchlist=Array.isArray(r?.watchlist)?r.watchlist:null;
+ const comparison=eoObject(r?.dynamicComparison),replay=eoObject(r?.replay);
+ const validate=()=>{
+  if(!r)return '回执证据缺失或类型不符';
+  if(status!=='research-only'&&status!=='unavailable')
+   return '状态 '+eoText(status)+' 未按 research-only/unavailable 判定';
+  if(!eoFlags(r,eoGateFlags))return 'weightsChanged/autoPromotion 标志不符';
+  if(!rows)return 'rows 缺失或类型不符';
+  if(status==='unavailable'){
+   if(typeof r.reason!=='string'||!r.reason.trim())return 'unavailable 分支原因缺失或类型不符';
+   if(rows.length)return 'unavailable 分支 rows 未保持空数组';
+   for(const key of ['schemaVersion','asOf','tradeDate','source','provider','coverage','lifecycle','watchlist','dynamicComparison','replay'])
+    if(r[key]!==undefined)return 'unavailable 分支不得携带 '+key+' 证据';
+   return null;
+  }
+  if(r.schemaVersion!==1)return 'schemaVersion 缺失或不等于 1';
+  if(!eoFinite(r.asOf))return 'asOf 缺失或非有限';
+  if(!eoDate(r.tradeDate))return 'tradeDate 缺失或格式不符';
+  if(r.asOf<Date.parse(r.tradeDate+'T15:00:00+08:00')||r.asOf>Date.parse(r.tradeDate+'T23:59:59+08:00'))
+   return 'asOf 不属于 tradeDate 同日收盘决策时点';
+  if(r.source!=='imported')return 'source 不等于 imported 导入研究';
+  if(r.provider!==null&&(typeof r.provider!=='string'||!r.provider.trim()))return 'provider 缺失或类型不符';
+  if(!coverage)return 'coverage 缺失或类型不符';
+  const coverageKeys=['input','qualified','earlyEvaluated','sectorEvaluated','dynamicEvaluated'];
+  if(eoFiniteFields(coverage,coverageKeys).length)
+   return eoBadFields('coverage',coverage,coverageKeys)+' 缺失或非有限';
+  if(!lifecycle||lifecycle.schemaVersion!==1||lifecycle.mode!=='research-only'||
+    lifecycle.asOf!==r.asOf||!Array.isArray(lifecycle.states)||!eoObject(lifecycle.pools))
+   return 'lifecycle 模式/时点/状态/池证据缺失或不符';
+  if(!watchlist)return 'watchlist 缺失或类型不符';
+  if(!comparison)return 'dynamicComparison 缺失或类型不符';
+  if(comparison.status!=='unavailable'&&comparison.status!=='paired-ledger-description'&&
+    comparison.status!=='insufficient-comparable-fills')
+   return 'dynamicComparison 状态 '+eoText(comparison.status)+' 未按描述性/不可用判定';
+  if(comparison.status==='unavailable'&&(typeof comparison.reason!=='string'||!comparison.reason.trim()))
+   return 'dynamicComparison.unavailable 原因缺失或类型不符';
+  if(!replay)return 'replay 缺失或类型不符';
+  if(replay.status!=='descriptive-replay'&&replay.status!=='unavailable')
+   return 'replay 状态 '+eoText(replay.status)+' 未按 descriptive-replay/unavailable 判定';
+  if(replay.status==='unavailable'&&(typeof replay.reason!=='string'||!replay.reason.trim()))
+   return 'replay.unavailable 原因缺失或类型不符';
+  for(const [index,item] of rows.entries()){
+   const row=eoObject(item),prefix='rows['+index+']';
+   if(!row)return prefix+' 缺失或类型不符';
+   if(typeof row.symbol!=='string'||!row.symbol.trim())return prefix+'.symbol 缺失或类型不符';
+   if(eoFiniteFields(row,['originalScore']).length)
+    return eoBadFields(prefix,row,['originalScore'])+' 缺失或非有限';
+   if(typeof row.originalEligible!=='boolean')return prefix+'.originalEligible 缺失或类型不符';
+   if(typeof row.inputStatus!=='string'||!row.inputStatus.trim())return prefix+'.inputStatus 缺失或类型不符';
+   const strategy=eoObject(row.strategyResearch),early=eoObject(row.earlyResearch);
+   const sector=eoObject(row.sectorRotationResearch),rationale=eoObject(row.rationale),life=eoObject(row.lifecycle);
+   if(!strategy||typeof strategy.status!=='string'||!strategy.status.trim())
+    return prefix+'.strategyResearch 缺失或状态类型不符';
+   if(!sector||typeof sector.status!=='string'||!sector.status.trim())
+    return prefix+'.sectorRotationResearch 缺失或状态类型不符';
+   if(early){
+    if(typeof early.status!=='string'||!early.status.trim())
+     return prefix+'.earlyResearch.status 缺失或类型不符';
+    const metrics=eoObject(early.metrics),keys=['distanceToResistancePct','dayReturnPct','fiveReturnPct','drawdownPct'];
+    if(!metrics)return prefix+'.earlyResearch.metrics 缺失或类型不符';
+    if(eoFiniteFields(metrics,keys).length)
+     return eoBadFields(prefix+'.earlyResearch.metrics',metrics,keys)+' 缺失或非有限';
+   }
+   if(rationale){
+    if(rationale.mode!=='research-only')return prefix+'.rationale.mode 不等于 research-only';
+    const rules=rationale.selection?.rules;
+    if(!Array.isArray(rules)||rules.some(x=>!eoObject(x)||typeof x.id!=='string'||!x.id.trim()))
+     return prefix+'.rationale.selection.rules 缺失或类型不符';
+   }
+   if(life){
+    if(typeof life.stage!=='string'||!life.stage.trim()||!eoDate(life.lastSeen)||
+      !eoFinite(life.streak)||!eoFinite(life.misses)||typeof life.confirmed!=='boolean')
+     return prefix+'.lifecycle 阶段/日期/计数/确认字段缺失或类型不符';
+    if(!eoFinite(life.evaluatedAt)||life.evaluatedAt>r.asOf)
+     return prefix+'.lifecycle.evaluatedAt 缺失、非有限或晚于回执 asOf';
+   }
+  }
+  return null;
+ };
+ const reason=validate();
+ if(reason){
+  add('p','回执状态 '+eoUnknown+'｜逐行研究、覆盖、动态比较、早期回放与生命周期证据 '+eoUnknown+
+   '｜未知/未评估；原因 '+eoText(reason));
+  add('p','门不符一律未知 · 可核原因；不补零、不认证效果、不生成交易、通知或晋级入口。');
+  return;
+ }
+ if(status==='unavailable'){
+  add('p','回执状态 '+eoText(status)+'｜schemaVersion 未声明｜原因 '+eoText(r.reason));
+  add('p','逐行研究、覆盖、动态比较、早期回放与生命周期证据：'+eoUnknown+
+   '（保留不可用原因，不补零、不生成确定结论）');
+  add('p','研究专用（researchOnly）：不可交易、不可通知、不可训练、不改正式权重、不自动晋级');
+  add('p',flagsLine);
+  return;
+ }
+ add('p','回执状态 '+eoText(status)+'｜schemaVersion '+eoNumber(r.schemaVersion)+'｜交易日 '+eoDate(r.tradeDate));
+ add('p','决策时点(epoch ms) '+eoNumber(r.asOf)+'｜来源 '+eoText(r.source)+
+  '｜提供方 '+(r.provider===null?eoUnknown:eoText(r.provider)));
+ add('p',flagsLine);
+ add('p','覆盖：输入 '+eoNumber(coverage.input)+'｜合格输入 '+eoNumber(coverage.qualified)+
+  '｜早期机会已评 '+eoNumber(coverage.earlyEvaluated)+'｜板块轮动已评 '+eoNumber(coverage.sectorEvaluated)+
+  '｜动态比较已评 '+eoNumber(coverage.dynamicEvaluated));
+ add('p','逐行研究证据 '+String(rows.length)+' 行｜生命周期状态 '+String(lifecycle.states.length)+
+  '｜研究观察池条目 '+String(watchlist.length)+'（描述性计数，不写晋级结论）');
+ if(rows.length){
+  const detail=document.createElement('details');detail.className='card';root.append(detail);
+  const heading=document.createElement('summary');
+  heading.textContent='逐行研究证据（只读描述，不认证独立样本）';detail.append(heading);
+  const line=value=>{const p=document.createElement('p');p.textContent=value;detail.append(p);};
+  for(const [index,row] of rows.entries()){
+   const early=eoObject(row.earlyResearch),rationale=eoObject(row.rationale),life=eoObject(row.lifecycle);
+   line('逐行 '+(index+1)+' · '+eoText(row.symbol)+'｜原始分 '+eoNumber(row.originalScore)+
+    '｜原可交易资格 '+String(row.originalEligible)+'｜输入状态 '+eoText(row.inputStatus));
+   line('策略研究 '+eoText(row.strategyResearch.status)+'｜早期机会 '+
+    (early?eoText(early.status):eoUnknown)+'｜板块轮动 '+eoText(row.sectorRotationResearch.status));
+   const metrics=eoObject(early?.metrics);
+   if(metrics)line('早期观察指标：距压力 '+eoPct(metrics.distanceToResistancePct)+
+    '｜当日收益 '+eoPct(metrics.dayReturnPct)+'｜5日收益 '+eoPct(metrics.fiveReturnPct)+
+    '｜回撤 '+eoPct(metrics.drawdownPct));
+   if(rationale){
+    const rules=Array.isArray(rationale.selection?.rules)?rationale.selection.rules:[];
+    line('解释模式 '+eoText(rationale.mode)+'｜命中研究规则 '+String(rules.length)+' 项｜'+
+     (rules.map(x=>eoText(x.id)).join('、')||eoUnknown));
+   }
+   if(life)line('观察生命周期：阶段 '+eoText(life.stage)+'｜最近出现 '+eoText(life.lastSeen)+
+    '｜连续命中 '+eoNumber(life.streak)+'｜漏观察 '+eoNumber(life.misses)+'｜确认 '+String(life.confirmed)+
+    '｜评估时点(epoch ms) '+eoNumber(life.evaluatedAt));
+  }
+ }
+ if(comparison.status==='unavailable')
+  add('p','动态策略比较 '+eoText(comparison.status)+'｜原因 '+eoText(comparison.reason)+
+   '｜逐单、逐笔与收益证据 '+eoUnknown+'（不补零、不认证增益）');
+ else add('p','动态策略比较 '+eoText(comparison.status)+
+  '｜固定/动态逐单、逐笔与收益证据仅为描述性账本对照，独立样本外增益 '+eoUnknown+
+  '，不认证增益、不改正式权重');
+ if(replay.status==='unavailable')
+  add('p','早期机会回放 '+eoText(replay.status)+'｜原因 '+eoText(replay.reason)+
+   '｜回放股票与期限证据 '+eoUnknown+'（不补零）');
+ else add('p','早期机会回放 '+eoText(replay.status)+'｜回放股票 '+
+  String(Array.isArray(replay.stocks)?replay.stocks.length:0)+
+  '｜期限证据仅为描述性历史回放，不补零、不认证增益');
+ add('p','不认证独立样本外优势；逐行证据、覆盖计数、动态比较、早期回放与生命周期均为描述性研究投影，'+
+  '不改正式权重、风险门或命中规则，仅研究、不构成交易或通知依据。');
+}
+
 async function run(action){
  buttons.forEach(id=>el(id).disabled=true);el('completeStatus').textContent='正在处理…';el('completeOutput').textContent='';el('completeSummary').replaceChildren();
  for(const id of ['historicalSelection','publicRuleAuditSummary','eightPointSummary','multiWindowValidationSummary','patternEnvironmentQualitySummary']){const old=el(id);if(old)old.remove();}
@@ -708,6 +883,7 @@ async function run(action){
     renderForwardAudit(result.publicRuleForwardAudit);
     renderEightPointFlow(result.eightPointFlow);
     renderMultiWindowValidation(result.multiWindowValidation);
+    renderEightCoreOpportunityReview(result.eightCoreOpportunityReview);
     renderPatternEnvironmentQuality(result.patternEnvironmentQuality);
   }else {
     const old=el('historicalSelection');if(old)old.remove();
