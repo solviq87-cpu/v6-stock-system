@@ -10950,10 +10950,11 @@
         "架构2"
       ],
       "state": 2,
-      "basis": "北交所 360 只独立复算，350 相符、10 差异保留。盘前双端与市场总览一致。沪市名册无流通股本，盘中分母变化待核。",
+      "basis": "北交所 360 只独立复算，350 相符、10 差异保留。盘前双端与市场总览一致。沪市名册无流通股本，盘中分母变化待核。 12月23日午后7批深北22841条可复算，1408条微差无绝对阈值跨界，另40条跨界待核。",
       "capitalReviewProof": "fayo-1149-bse-turnover.json",
       "turnoverRolloverProof": "fayo-1149-turnover-rollover.json",
-      "remainingCondition": "同股匹配行情日有效流通股本及当时已知时间，按成交股数复算换手率，核对策略边界两侧。"
+      "turnoverReplayProof": "fayo-1149-turnover222.json",
+      "remainingCondition": "补沪市有效股本与盘中变更时点，核对深市40条跨界分母及五日均值，不据阈值变化推断命中。"
     },
     {
       "id": "MD24",

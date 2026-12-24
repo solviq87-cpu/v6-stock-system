@@ -20,10 +20,9 @@ def setup(launch):
     return start
 
 
-def recalculate(root,day,sample):
+def issued_bse(root,day,hashes):
     folder=root/'data/exchange-roster'/day
     manifest=json.loads((folder/'roster.json').read_text())
-    hashes={p['sourceHash'] for p in sample['pages']}
     issued={}
     for source in manifest['sources']:
         if source['sha256'] not in hashes:
@@ -36,6 +35,11 @@ def recalculate(root,day,sample):
         for r in json.loads(body[5:-1])[0]['content']:
             assert r['xxjsrq']==day.replace('-','') and r['xxzqdm'] not in issued
             issued[r['xxzqdm']]=r['xxfxsgb']
+    return issued
+
+
+def recalculate(root,day,sample):
+    issued=issued_bse(root,day,{p['sourceHash'] for p in sample['pages']})
     path=Path(sys.argv[3])
     batch=json.loads(path.read_text(),parse_float=Decimal)
     rows=batch['rows']
@@ -98,5 +102,65 @@ def verify(browser,base,password,root):
                 boardCounts=listing['byBoard'],bse=sample,scope='BSE sample only',pushCalls=0)
 
 
+def retained(root,folder,day):
+    """Inspect archived batches only. Never import intraday samples as close facts."""
+    import subprocess
+    batches=sorted(folder.glob('stocks-*.json'))
+    assert batches
+    program="""
+const [root,day,...paths]=process.argv.slice(1);
+const {createExchangeRoster,quoteTurnover}=require('./src/server/exchange-roster');
+const roster=createExchangeRoster(root).forDay(day);
+for(const path of paths){
+ const batch=JSON.parse(require('fs').readFileSync(path));
+ console.log(JSON.stringify(batch.rows.map(row=>quoteTurnover(roster,row,batch.at))));
+}
+"""
+    output=subprocess.check_output(['node','-e',program,root,day,*batches],cwd=Path(__file__).resolve().parents[1])
+    samples=[]
+    for path,line in zip(batches,output.splitlines(),strict=True):
+        data=path.read_bytes()
+        batch=json.loads(data,parse_float=Decimal)
+        at=batch['at']
+        assert path.stem==f'stocks-{at}' and len({r['code'] for r in batch['rows']})==len(batch['rows'])
+        checks=json.loads(line,parse_float=Decimal)
+        pages={c['sourceHash'] for c in checks if c and c['source']=='bse'}
+        issued=issued_bse(root,day,pages)
+        stats={}
+        for r,c in zip(batch['rows'],checks,strict=True):
+            assert r['tradeDate']==day and r['quoteSource']=='tencent' and r['priceBasis']=='unadjusted'
+            if c is None:
+                continue
+            assert c['code']==r['code'] and c['receivedAt']<=at and c['availableAt']==at
+            assert not any(c[k] for k in ('canTrade','canNotify','canTrain'))
+            if c['source']=='bse':
+                assert c['floatShares']==issued[r['code']]
+            assert r['volumeUnit']=='lots' and r['volume']*100==c['volumeShares']
+            value=(Decimal(r['volume'])*10000/c['floatShares']).quantize(Decimal('.01'),rounding=ROUND_HALF_UP)
+            original=Decimal(r['turnover'])
+            assert value==c['recomputedTurnover'] and (value==original)==(c['comparison']=='consistent')
+            st=stats.setdefault(c['source'],dict(consistent=0,different=0,within005=0,boundary=[],smallBoundary=[]))
+            st[c['comparison']]+=1
+            small=0<abs(value-original)<=Decimal('.05')
+            st['within005']+=int(small)
+            def ranges(x):
+                return (Decimal('4.5')<x<10,5<x<=10)
+            if ranges(original)!=ranges(value):
+                st['boundary'].append([r['code'],str(original),str(value)])
+                if small:
+                    st['smallBoundary'].append(r['code'])
+        assert stats
+        samples.append(dict(at=at,sha256=hashlib.sha256(data).hexdigest(),rows=len(checks),
+                            unavailable=checks.count(None),stats=stats))
+    return dict(day=day,historicalOnly=True,decisionUsable=False,verifiedLive=False,samples=samples)
+
+
 if __name__=='__main__':
-    main(verify,setup)
+    if sys.argv[1:2]==['--retained-day']:
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            day=sys.argv[4]
+            shutil.copytree(Path(sys.argv[2])/day,Path(tmp)/'data/exchange-roster'/day)
+            print(json.dumps(retained(Path(tmp),Path(sys.argv[3]).resolve(),day),indent=2))
+    else:
+        main(verify,setup)

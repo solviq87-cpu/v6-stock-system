@@ -7449,6 +7449,23 @@ def build():
         if entry['id']=='18.a':
             entry.update(basis='12月23日215份公开原件9股，4股7次同信号相邻确认至失效，双宽已核各股最近一组间隔。',
                          remainingCondition='缺同期逐笔或足以确认先后顺序的双向触限原价与同一信号时点，不能用日线或事后记录代替。')
+    turnover_file222,t222=receipt('turnover222')
+    series222=t222['samples']
+    require(t222['day']=='2026-12-23' and t222['historicalOnly'] and not t222['decisionUsable'] and not t222['verifiedLive']
+            and len(series222)==len({x['sha256'] for x in series222})==7
+            and [x['at'] for x in series222]==sorted({x['at'] for x in series222})
+            and all(x['rows']==5583 and x['unavailable']==2320 and set(x['stats'])=={'szse','bse'}
+                    and all(v['consistent']+v['different']==(360 if k=='bse' else 2903)
+                            and not v['smallBoundary'] and v['within005']+len(v['boundary'])<=v['different']
+                            for k,v in x['stats'].items()) for x in series222)
+            and [sum(v[key] for x in series222 for v in x['stats'].values())
+                 for key in ('consistent','different','within005')]==[20722,2119,1408]
+            and sum(len(x['stats']['szse']['boundary']) for x in series222)==40
+            and not any(x['stats']['bse']['boundary'] for x in series222),'MD23 历史逐股换手样本或边界记录不一致')
+    for entry in result:
+        if entry['id']=='MD23':
+            entry.update(turnoverReplayProof=turnover_file222)
+            entry['basis']+=' 12月23日午后7批深北22841条可复算，1408条微差无绝对阈值跨界，另40条跨界待核。'
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
@@ -7459,7 +7476,7 @@ def build():
         'MD08':'追溯主源与校验源的原始上游，排除同源转发，按同股同刻最小报价单位核价并保留冲突。',
         'MD17':'从原条款明确允许的免费渠道选缺失字段，按原采集限额留小样本，对照原接口验证单位和延迟。',
         'MD18':'逐股比对交易日历与已有日线，先分离停牌和未上市日，仅在来源限制解除后补缺页，复扫比较实评分母。',
-        'MD23':'同股匹配行情日有效流通股本及当时已知时间，按成交股数复算换手率，核对策略边界两侧。',
+        'MD23':'补沪市有效股本与盘中变更时点，核对深市40条跨界分母及五日均值，不据阈值变化推断命中。',
         'MD25':'同一交易日保存行业成分、指数与涨停池原件，对照 C17、C38 和复盘页的代码、分母及时间。',
         'MD30':'跨过原报价 10 分钟和午休边界，核排名和初筛撤回，再核定向复取至发布不超过 15 秒。',
         'SYS06':'同一信号记录原报价、规则版本、命中与排除、风险判据及通知决策，核对只读复查可重现原判断。',
