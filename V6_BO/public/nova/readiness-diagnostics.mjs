@@ -80,7 +80,50 @@ export function projectReadinessDiagnostics(raw,{now=Date.now(),expectedVersion=
   localWorkflowReceipts={observedAt:receipt.observedAt,recordedGroups:receipt.recordedGroups,matchingGroups:receipt.matchingGroups,
    pendingGroups:receipt.pendingGroups,pendingCandidateNumbers:[...receipt.pendingCandidateNumbers]};
  }
- return {status:'observed',asOf,ageMs:clock-asOf,version:sourceVersion,instanceRole:raw.instanceRole,components,dependencies,gaps,trace,resources,requirementMapping,localWorkflowReceipts};
+ // DTL read-only receipts: allowlisted, fail-closed projection of the three
+ // fields already on buildSystemReadiness. A forged enum, a missing or extra
+ // field, broken arithmetic or any non-finite/non-integer count stays unknown;
+ // nothing is zero-filled and unregistered consumers never read as accepted.
+ const reg=raw.dtlRerunConsumerRegistry;let dtlRerunConsumerRegistry=null;
+ const regKeys=['schemaVersion','scope','registryValid','totalKeys','registeredConsume','registeredWithdraw','fullyRegistered','gapCount','acceptanceClaimed','canTrade','researchOnly'];
+ if(reg&&typeof reg==='object'&&!Array.isArray(reg)&&Object.keys(reg).length===regKeys.length&&regKeys.every(k=>Object.hasOwn(reg,k))&&
+  reg.schemaVersion===1&&reg.scope==='dtl-rerun-consumer-registry-report'&&reg.registryValid===true&&
+  reg.acceptanceClaimed===false&&reg.canTrade===false&&reg.researchOnly===true&&
+  ['totalKeys','registeredConsume','registeredWithdraw','fullyRegistered','gapCount'].every(k=>count(reg[k])!==null)&&
+  reg.fullyRegistered+reg.gapCount===reg.totalKeys&&reg.registeredConsume<=reg.totalKeys&&
+  reg.registeredWithdraw<=reg.totalKeys&&reg.fullyRegistered<=reg.registeredConsume&&
+  reg.fullyRegistered<=reg.registeredWithdraw){
+  dtlRerunConsumerRegistry={schemaVersion:1,scope:reg.scope,registryValid:true,
+   totalKeys:reg.totalKeys,registeredConsume:reg.registeredConsume,
+   registeredWithdraw:reg.registeredWithdraw,fullyRegistered:reg.fullyRegistered,
+   gapCount:reg.gapCount,acceptanceClaimed:false,canTrade:false,researchOnly:true};
+ }
+ const dtl=raw.dtlDataReceiptReadiness;let dtlDataReceiptReadiness=null;
+ const dtlKeys=['schemaVersion','scope','asOf','conditionCount','checkCount','counts','rows','fingerprint','unknownEvidenceKeyCount','acceptanceClaimed','completeCoverage','actualDispatch','researchOnly','canTrade','canNotify','canTrain','productionCertified'];
+ const dtlStatuses=['waiting-receipt','waiting-data','ready-to-consume','invalid-receipt'];
+ if(dtl&&typeof dtl==='object'&&!Array.isArray(dtl)&&Object.keys(dtl).length===dtlKeys.length&&dtlKeys.every(k=>Object.hasOwn(dtl,k))&&
+  dtl.schemaVersion===1&&dtl.scope==='dtl-data27-receipt14-preparation-only'&&dtl.asOf===asOf&&
+  ['conditionCount','checkCount','unknownEvidenceKeyCount'].every(k=>count(dtl[k])!==null)&&
+  Array.isArray(dtl.rows)&&dtl.rows.length===dtl.checkCount&&dtl.rows.length<=128&&
+  dtl.rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&dtlStatuses.includes(row.status))&&
+  typeof dtl.fingerprint==='string'&&/^[a-f0-9]{64}$/.test(dtl.fingerprint)&&
+  dtl.acceptanceClaimed===false&&dtl.completeCoverage===false&&dtl.actualDispatch===false&&
+  dtl.researchOnly===true&&dtl.canTrade===false&&dtl.canNotify===false&&
+  dtl.canTrain===false&&dtl.productionCertified===false&&
+  dtl.counts&&typeof dtl.counts==='object'&&!Array.isArray(dtl.counts)&&
+  Object.keys(dtl.counts).every(key=>dtlStatuses.includes(key))&&
+  Object.values(dtl.counts).every(value=>count(value)!==null)&&
+  Object.values(dtl.counts).reduce((a,b)=>a+b,0)===dtl.checkCount&&
+  dtlStatuses.every(status=>(dtl.counts[status]??0)===dtl.rows.filter(row=>row.status===status).length)){
+  dtlDataReceiptReadiness={schemaVersion:1,scope:dtl.scope,asOf:dtl.asOf,
+   conditionCount:dtl.conditionCount,checkCount:dtl.checkCount,
+   counts:Object.fromEntries(Object.entries(dtl.counts)),fingerprint:dtl.fingerprint,
+   unknownEvidenceKeyCount:dtl.unknownEvidenceKeyCount,
+   acceptanceClaimed:false,completeCoverage:false,actualDispatch:false,
+   researchOnly:true,canTrade:false,canNotify:false,canTrain:false,productionCertified:false};
+ }
+ const dtlEvidenceStatus=['evidence-unconfigured','evidence-missing','evidence-invalid','evidence-loaded'].includes(raw.dtlEvidenceStatus)?raw.dtlEvidenceStatus:null;
+ return {status:'observed',asOf,ageMs:clock-asOf,version:sourceVersion,instanceRole:raw.instanceRole,components,dependencies,gaps,trace,resources,requirementMapping,localWorkflowReceipts,dtlDataReceiptReadiness,dtlRerunConsumerRegistry,dtlEvidenceStatus};
 }
 
 // C12 reads the transport receipt independently from business quote coverage.
