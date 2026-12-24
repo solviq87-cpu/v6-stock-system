@@ -7502,6 +7502,24 @@ def build():
             entry['basis']+=' 人工压力核对千笔触限拦截、参与量、滑点、剩余现金与续跑不重复。无真实排队依据。'
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade227Proof=file227,upgrade228Proof=file228)
+    market_file230,market230=receipt('radar230')
+    _,previous213=receipt('radar213')
+    paths230=market230['paths']
+    require(not market230['live'] and not market230['pushCalls']
+            and market230['at']==previous213['replayAt']==series222[-1]['at']+300000
+            and market230['sha256']==series222[-1]['sha256']
+            and [(p['role'],p['width']) for p in paths230]==[('edit',1440),('view',390)]
+            and paths230[0]['codes']==paths230[1]['codes']
+            and all(len(set(p['codes']))==len(p['codes'])==previous213['archivedRoots']==8
+                and p['counts']==dict(batchAt=series222[-1]['at'],rising=688,falling=4831,flat=55,changeUnknown=9)
+                and p['coverage']=={k:previous213['coverage'][k] for k in ('snapshotVersion','rosterSha256','processedListed','fullMarketCertified')}
+                and '5583 / 5583' in p['label'] and '可交易数待核验' in p['label'] for p in paths230),
+            '原行情与雷达往返、名册版本、报价批次或历史信号不一致')
+    for entry in result:
+        if entry['id'] in ('R01','R02'):
+            entry.update(marketReturnProof=market_file230,queue213Proof=radar_file,
+                         basis='12月23日14:30:35原件同批回放。编辑与观看均从雷达进入原行情总览，5583只名册版本一致。返回8只原信号无重复、无丢失，全部保持非当前。',
+                         remainingCondition='仅复核新版入口复用与历史查阅。新信号、盘中时效及全策略进度另核。')
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
