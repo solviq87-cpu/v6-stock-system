@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "a42772ed7b4febfd5118102b550495536489c8d4",
+  "through": "7b18cebfaf09b40131ecd9deb162084d3c729af4",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -669,6 +669,26 @@
       "evidence": [
         "fayo-1149-move257.json",
         "fayo-1149-upgrade257.json"
+      ]
+    },
+    {
+      "commit": "7b18cebfaf09b40131ecd9deb162084d3c729af4",
+      "ids": [
+        "C03",
+        "STATE02",
+        "STATE08"
+      ],
+      "issue": "同日机会池已撤回的名单仍在首页展示",
+      "cause": "多数状态池仅按交易日和收盘快照刷新，忽略本池实际返回的成员与依据",
+      "repair": "按当前页签既有字段映射比较名单、日期、发布和缺失回执，不新增接口读取",
+      "result": "26项通过。隔离编辑10池、查看7池分别验证单行撤回与恢复。",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-1149-pool-refresh.py"
+      ],
+      "evidence": [
+        "fayo-1149-refresh258.json",
+        "fayo-1149-upgrade258.json"
       ]
     }
   ],
