@@ -2956,6 +2956,16 @@ window.TIANSHU_CLUES = [
     bindDeclarationSummary:function(node,view){bindDeclarationSummary(node,view)},
     declarationValuation:function(book){return declarationValuation(book)},
     declarationTerms:function(book){return declarationTerms(book)},
+    // A same-day withdrawal or corrected receipt can leave the close snapshot unchanged.
+    // Compare only the current state-backed tab. Route-backed tabs have their own receipts.
+    statePoolRevision:function(state,id){
+      const field=STATE_POOLS[id]?.[1];
+      if(!field)return null;
+      const date=field==="yierList"?state.yierAsOf:field==="lianbanList"?state.lianbanAsOf:null;
+      return [state[field],state.snapshotFieldDays?.[field],date,state[field+"Basis"],
+        state.dailyPoolRuns?.[field],state.staleState?.[field]?.kind,state.staleState?.[field]?.t,
+        field==="ztPool"?[state.ztDay,state.limitMapReceipt]:null,state.isSnapshot,state.marketFrozen];
+    },
     pickRevision:function(row){return nativeMarket?.pickRevision(row)},
     focusFacts:function(d,provider){
       if(!focusReadout)return [];
@@ -5704,15 +5714,7 @@ renderRadar();
 var curPool=0,poolReqSeq=0,lastPool=null,poolController=null;
 function poolGeneration(state){
   var key=POOLS[curPool]?.id,inputs=null;
-  if(state&&key==="movement"){
-    const scan=state.abMove;
-    inputs=[scan?.status,scan?.asOf,scan?.stockSnapshotVersion,scan?.stockSnapshotAt,scan?.barsVersion,
-      scan?.validThrough,scan?.hasIntradayEndpoints,scan?.items,scan?.scanCoverage?.reportedHits];
-  }
-  if(state&&(key==="pre"||key==="buzhang")){
-    const pool=state[key],status=state.staleState?.[key];
-    inputs=[status?.kind,status?.t,pool?.boardHeld,pool?.time,pool?.items?.map?.(r=>[r?.code,r?.quoteAt,r?.prob])];
-  }
+  if(state&&key!=="ranked"&&key!=="focused")inputs=TianShuAPI.statePoolRevision(state,key);
   if(state&&(key==="ranked"||key==="focused")){
     var rows=Array.isArray(state.dashboard?.rows)&&state.dashboard.rows.length?state.dashboard.rows:state.pool;
     inputs=[state.closeSession?.day,state.trading,state.poolDay,state.snapshotFieldDays?.pool,state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool,state.dashboard?.snapshotDay,
