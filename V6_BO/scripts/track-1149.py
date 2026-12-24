@@ -5453,6 +5453,30 @@ def build():
             entry.update(basis='741c98f0，600884 同一历史批次40卡实测。读取57/68、严格符合225/297，含非交易时段异动快照缺失。累计270不覆盖本轮。写入另核。')
         if entry['id']=='SYS49':
             entry['basis']+=' 741c98f0 的 select 159509174101 和 commit-status-coverage 159509208883 均因安装限流失败。'
+    matrix_file211,matrix211=pass_file,observed
+    pass_file,observed=receipt('matrix218')
+    up217file,up217=receipt('upgrade217')
+    policy_path='/api/research/deep/capital-policy'
+    require(observed['version']==up217['packages'][-1]['sha']=='7df006ce2ac13ffdcf5eb0f9942846e802238a8a'
+            and up217['packages'][-1]['sha256']=='1f6b9f687be6eb2bf214e3e590e18d379948f0db1c3b46a267b32d3554fafaaa'
+            and not up217['completeForScope'] and [v['checked'] for v in up217['views']]==[13,25,13,25]
+            and all(observed[k]==matrix211[k] for k in ('scope','snapshot','radar','day','archiveReplay','code','cards','live','physicalDevice','pushCalls'))
+            and observed['paper']['negativeControls']==5 and not observed['paper']['accountMutated']
+            and observed['backgroundSources']==receipt('capital-readout')[1]['views'][0]['sources']
+            and observed['routes']=={**matrix211['routes'],policy_path:'已读取','/api/fast-stock-moves':'已读取'}
+            and observed['fields']==[[card,path,key,'ok' if card=='C18' and path==policy_path else value]
+                                     for card,path,key,value in matrix211['fields']]
+            and observed['totals']==dict(read=59,exactFields=230),'单轮月报原件、路由或逐卡字段不符')
+    for entry in result:
+        if entry['id'] in ('REPORT04','REPORT14','SYS32','SYS49','RT015','RT067','C18','FD096','FD097','FD098','FD099','FD100'):
+            entry.update(matrix218Proof=pass_file)
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade217Proof=up217file)
+        if entry['id']=='REPORT04':
+            entry.update(basis='7df006ce，600884 同一历史批次40卡实测。读取59/68、严格符合230/297。C18原月报5字段，非盘中资金证明。',
+                         remainingCondition='核对本轮未符合的67处和118个写入位置。累计与单轮分列，不跨轮回填。')
+        if entry['id']=='SYS49':
+            entry['basis']+=' 7df006ce 提交覆盖检查159528941211触发安装限流，未计通过。'
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -5466,7 +5490,7 @@ def build():
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
                        totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
-                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file,radar_file,close_file,increment_file,matrix_file207],
+                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file,radar_file,close_file,increment_file,matrix_file207,matrix_file211],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))

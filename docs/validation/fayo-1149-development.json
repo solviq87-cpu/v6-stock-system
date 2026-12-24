@@ -408,13 +408,13 @@
     "exactFields": 213
   },
   "latestArchivePass": {
-    "proof": "fayo-1149-matrix211.json",
+    "proof": "fayo-1149-matrix218.json",
     "day": "2026-12-22",
     "code": "600884",
     "scope": "isolated-original-browser-archive",
     "totals": {
-      "read": 57,
-      "exactFields": 225
+      "read": 59,
+      "exactFields": 230
     },
     "pairedReadAfterFix": "fayo-1149-paired-read.json",
     "snapshot": "b230795f6c1dddcb60c87a93",
@@ -428,15 +428,14 @@
       "fayo-1149-radar-pass.json",
       "fayo-1149-core-close.json",
       "fayo-1149-close-increment.json",
-      "fayo-1149-matrix207.json"
+      "fayo-1149-matrix207.json",
+      "fayo-1149-matrix211.json"
     ],
     "previouslyReadNowUnavailable": [
       "/api/auction-review",
       "/api/stock-news-risk",
       "/api/reference-indexes",
-      "/api/research/deep/capital-policy",
       "/api/research/public-sectors",
-      "/api/fast-stock-moves",
       "/api/close-review-evidence"
     ],
     "previouslyExactNowUnavailable": {
@@ -654,33 +653,6 @@
           "C16",
           "FD078",
           "ok-null"
-        ]
-      ],
-      "/api/research/deep/capital-policy": [
-        [
-          "C18",
-          "FD096",
-          "missing"
-        ],
-        [
-          "C18",
-          "FD097",
-          "missing"
-        ],
-        [
-          "C18",
-          "FD098",
-          "missing"
-        ],
-        [
-          "C18",
-          "FD099",
-          "missing"
-        ],
-        [
-          "C18",
-          "FD100",
-          "missing"
         ]
       ],
       "/api/research/evidence-workbench": [
@@ -3953,6 +3925,7 @@
       "externalReviewProof": "fayo-1149-external-review.json",
       "externalEvidence": [],
       "finalHourProof": "fayo-1149-final-hour.json",
+      "matrix218Proof": "fayo-1149-matrix218.json",
       "capitalReadoutProof": "fayo-1149-capital-readout.json"
     },
     {
@@ -6455,6 +6428,7 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
+      "matrix218Proof": "fayo-1149-matrix218.json",
       "capitalReadoutProof": "fayo-1149-capital-readout.json",
       "signoff": "fayo-1149-signoff-69.json"
     },
@@ -6467,6 +6441,7 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
+      "matrix218Proof": "fayo-1149-matrix218.json",
       "capitalReadoutProof": "fayo-1149-capital-readout.json",
       "signoff": "fayo-1149-signoff-69.json"
     },
@@ -6479,6 +6454,7 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
+      "matrix218Proof": "fayo-1149-matrix218.json",
       "capitalReadoutProof": "fayo-1149-capital-readout.json",
       "signoff": "fayo-1149-signoff-69.json"
     },
@@ -6491,6 +6467,7 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
+      "matrix218Proof": "fayo-1149-matrix218.json",
       "capitalReadoutProof": "fayo-1149-capital-readout.json",
       "signoff": "fayo-1149-signoff-69.json"
     },
@@ -6503,6 +6480,7 @@
       },
       "state": 1,
       "basis": "全部关联卡片字段严格符合",
+      "matrix218Proof": "fayo-1149-matrix218.json",
       "capitalReadoutProof": "fayo-1149-capital-readout.json",
       "signoff": "fayo-1149-signoff-69.json"
     },
@@ -8903,6 +8881,7 @@
       "state": 1,
       "basis": "原GET匿名、观看、编辑、错误方法与重复参数已核。12月23日13次真实盘中页面读取，390中断后4987毫秒恢复，46只观察、44待核。",
       "rankMatrixProof": "fayo-1149-matrix211.json",
+      "matrix218Proof": "fayo-1149-matrix218.json",
       "nominationProof": "fayo-1149-rt015-198.json",
       "remainingCondition": "复核只读路由及恢复，角色验证与实际盘中编辑端取证分别留档。无策略准入及送达结论。",
       "reviewWindow": "原盘中恢复回执已取得，可复核"
@@ -9453,6 +9432,7 @@
       "read": "已读取",
       "state": 1,
       "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "matrix218Proof": "fayo-1149-matrix218.json",
       "capitalReadoutProof": "fayo-1149-capital-readout.json",
       "signoff": "fayo-1149-signoff-69.json"
     },
@@ -10462,10 +10442,11 @@
       ],
       "reviewProof": "fayo-1149-export-reconciliation.json",
       "state": 2,
-      "basis": "741c98f0，600884 同一历史批次40卡实测。读取57/68、严格符合225/297，含非交易时段异动快照缺失。累计270不覆盖本轮。写入另核。",
+      "basis": "7df006ce，600884 同一历史批次40卡实测。读取59/68、严格符合230/297。C18原月报5字段，非盘中资金证明。",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
-      "remainingCondition": "逐项核对单轮未符合的72处和118个写入位置。未核实原件不能按累计结果回填。",
+      "remainingCondition": "核对本轮未符合的67处和118个写入位置。累计与单轮分列，不跨轮回填。",
       "rankMatrixProof": "fayo-1149-matrix211.json",
+      "matrix218Proof": "fayo-1149-matrix218.json",
       "exportIntegrityProof": "fayo-1149-export-integrity.json"
     },
     {
@@ -10568,6 +10549,8 @@
       "ci215Proof": "fayo-1149-ci215.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "rankMatrixProof": "fayo-1149-matrix211.json",
+      "matrix218Proof": "fayo-1149-matrix218.json",
+      "upgrade217Proof": "fayo-1149-upgrade217.json",
       "exportIntegrityProof": "fayo-1149-export-integrity.json",
       "checkRunProof": "fayo-1149-ci196.json",
       "upgrade196Proof": "fayo-1149-upgrade196.json",
@@ -11429,6 +11412,8 @@
       "ci215Proof": "fayo-1149-ci215.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "rankMatrixProof": "fayo-1149-matrix211.json",
+      "matrix218Proof": "fayo-1149-matrix218.json",
+      "upgrade217Proof": "fayo-1149-upgrade217.json",
       "checkRunProof": "fayo-1149-ci196.json",
       "upgrade196Proof": "fayo-1149-upgrade196.json",
       "upgrade201Proof": "fayo-1149-upgrade201.json",
@@ -11596,6 +11581,8 @@
       "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
+      "matrix218Proof": "fayo-1149-matrix218.json",
+      "upgrade217Proof": "fayo-1149-upgrade217.json",
       "checkRunProof": "fayo-1149-ci196.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "upgrade212Proof": "fayo-1149-upgrade212.json",
