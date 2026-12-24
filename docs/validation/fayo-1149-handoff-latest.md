@@ -2,6 +2,13 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-48 C03 七池回执、行情主备与内部学习真实接线
+
+- 父提交 `0a42016f5de3cb53eff15cab1f5b17759b398856`。[本批证据](workbuddy-c03-pool-receipt-closure-20261224.json)。C03 回执测试 VM 漏掉 `market.js` 的 `shortlineScope`，现只回补该真实依赖，11 份 2026-12-21 原始响应的零行、归档日、unjudged 与「未判定／板块不足／同批绑定否／来源声明数量未知」断言实际执行；生产 Blob 与七池路由不变。
+- 行情底座 `market-failover.js` 在原 `sync()` 验证与缓存降级分支接入 `olderThanPersisted`，拒绝比已持久化投影更旧的主备值，真实消费者 `scripts/market-failover-sync.js`；内部学习把原 `factor-health.js` 冻结诊断经 `scripts/factor-health.js → factor-health-diagnostic.json → factor-shadow-worker.js health → assessShadowRuntimeHealth` 接成只读链路，缺档保持原回执、伪造／越权诊断失败关闭。
+- 修前 C03 定向 32/40、行情反例 5/6、健康反例 1/4；修后 33/40、6/6、含相邻 16/16。C37 统一复验 62/63（唯一 0700 门）、接口交接 8/8、三模块组合 24/24、项目检查和 433 个前端模块通过，PR #1150 远端 27 检查 16 success／11 skipped／0 failed。六文件关联组合 37/46 的 9 个失败编号与 HEAD 基线一致。
+- C03 剩余 7 项失败集中登记为 6 项 0600 mode 门与 1 项 ENV-WIN-FLOCK，预置账本绕过 `withAccountLock` 的尝试已回退；不放宽安全门、不把局部通过写成整组通过。C03、C37 均未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
 ## 2026-12-24 · WorkBuddy C37 WB-20261224-47 人工未执行同源回执闭合
 
 - 父提交 `d1dd36a49a6c850cd0f3961d72e714e6884dfad4`。[本批证据](workbuddy-c37-manual-nonexecution-identity-20261224.json)把原案例索引的人工未执行校验抽成共享规则并接入原策略汇总，不再接受只有裸 `not-executed` 状态和三个身份字段的计数。

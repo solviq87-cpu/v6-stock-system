@@ -1,3 +1,11 @@
+## 2026-12-24 · WB-20261224-48 C03 七池回执闭合、行情主备与内部学习真实接线
+
+[验证证据](docs/validation/workbuddy-c03-pool-receipt-closure-20261224.json)。父提交 `0a42016f5de3cb53eff15cab1f5b17759b398856`。C03 历史回执测试用 VM 载入原 `poolReceipt` 切片，却漏掉从 `market.js` 导入的 `shortlineScope`，十一分 2026-12-21 原始响应体的业务断言从未执行；现只回补该真实函数到 VM scope，生产 `muse-live.js`、`market.js` 与七池路由 Blob 不变。修后 11 份回执均保持零行、归档日、unjudged 及「未判定／板块不足／同批绑定否／来源声明数量未知」，C03 定向由 32/40 至 33/40。
+
+行情底座在原 `createMarketFailover.sync()` 的验证与缓存降级分支接入 `olderThanPersisted`，复用原 `readData` 有界读取与 `asOf` 字段，更旧备源不能替换已持久化的新投影；真实消费者为 `scripts/market-failover-sync.js` 的轮询与 `atomicWrite`。修前新增反例 5/6、修后 6/6，六文件关联组合 37/46，9 个失败编号与 HEAD 基线完全一致，无新增失败。内部学习侧把原 `factor-health.js` 冻结输入质量诊断经 `scripts/factor-health.js → 私有模型目录 → scripts/factor-shadow-worker.js health → assessShadowRuntimeHealth` 接成真实链路，只作只读投影与 issues 归集；缺档保持原回执，伪造／越权诊断失败关闭，修前 1/4、修后含相邻共 16/16。
+
+阶段性统一复验：C37 五文件 62/63（唯一 0700 门）、接口交接四文件 8/8、三模块组合 24/24、项目检查 failures=[]，PR #1150 远端 27 检查 16 success／11 skipped／0 failed。C03 剩余 7 项失败集中登记：6 项为 `closing-card-snapshot.js:277` 的 0600 mode 门在 Windows 同源失败，1 项为 ENV-WIN-FLOCK（一次诊断确认 `spawnSync('flock')` ENOENT，预置账本快照绕过 `withAccountLock` 的尝试已彻底回退）；不放宽安全门，不把局部通过写成整组通过。C03、C37 均未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。本批不等于总任务完成，自动接续第4段攻防策略与接口交接批次。
+
 ## 2026-12-24 · C37 WB-20261224-47 人工未执行同源回执闭合
 
 [验证证据](docs/validation/workbuddy-c37-manual-nonexecution-identity-20261224.json)。父提交 `d1dd36a49a6c850cd0f3961d72e714e6884dfad4`。原策略汇总不再只凭裸 `settledReturn.status='not-executed'` 和三个身份字段计人工未执行；现与原复盘案例索引共享同一校验，要求同决策／证券的原始只读投影、原basis／reason、有效冻结与回执时钟，以及两个兼容视图都没有成交。缺投影、错身份、越权标志、伪造成交或未来回执均保留执行未知，不改生产schema、人工账本或券商口径。

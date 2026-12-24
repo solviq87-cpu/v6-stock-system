@@ -1,3 +1,9 @@
+## 2026-12-24 · WB-20261224-48 C03 七池回执闭合、行情主备与内部学习真实接线
+
+父提交 `0a42016f5de3cb53eff15cab1f5b17759b398856`。[本批证据](docs/validation/workbuddy-c03-pool-receipt-closure-20261224.json)。三处均为既有真实消费者的接线闭合，不新增引擎、依赖、阈值或验收分母：C03 回执测试回补 `market.js` 的 `shortlineScope` 真实 VM 依赖，使 11 份 2026-12-21 原始响应的缺项断言实际执行；`market-failover.js` 在原 `sync()` 中拒绝比已持久化投影更旧的主备值，消费者为 `scripts/market-failover-sync.js`；冻结输入质量诊断经 `scripts/factor-health.js → factor-health-diagnostic.json → scripts/factor-shadow-worker.js health → assessShadowRuntimeHealth` 形成只读链路，缺档保持原回执、伪造诊断失败关闭。
+
+修前 C03 定向 32/40、行情反例 5/6、健康反例 1/4；修后 33/40、6/6、16/16。C37 统一复验 62/63（唯一 0700 门）、接口交接 8/8、三模块组合 24/24、项目检查及 433 个前端模块通过；六文件关联组合 37/46 的 9 个失败编号与 HEAD 基线一致。剩余 7 项 C03 失败为 0600 mode 门与 ENV-WIN-FLOCK 两类既有宿主边界，已集中登记，不放宽权限、不删除反例。未跑完整 Linux 回归、真实双角色或真机。C03/C37 未签收，五类数量不变；正常推送，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · C37 WB-20261224-47 人工未执行同源回执闭合
 
 父提交 `d1dd36a49a6c850cd0f3961d72e714e6884dfad4`。[本批证据](docs/validation/workbuddy-c37-manual-nonexecution-identity-20261224.json)修复汇总只凭裸 `not-executed` 状态便关闭人工分母的缺口。现从原复盘案例索引抽取并复用 `originalManualNonexecutionVerified`，两个真实消费者共同核对决策／证券／冻结身份、有效时点、只读投影、原basis／reason及双视图零成交；旧档缺投影或证据遭篡改保持执行未知，不回填历史、不另造账本。

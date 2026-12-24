@@ -84,6 +84,20 @@ function createMarketFailover({sources,directory,fetchImpl=globalThis.fetch,retr
     return {archiveHash:archive.archiveHash,dataVersion:archive.dataVersion,
       receivedAt:archive.receivedAt,availableAt:archive.availableAt};
   }
+  // A primary/fallback switch must not accept an older value. Compare the
+  // original asOf field against the already persisted projections of the other
+  // routes through the same bounded reader/validator; a missing or broken file
+  // is only skipped, never treated as a newer or older certified value.
+  function olderThanPersisted(e,asOf){
+    if(typeof asOf!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))return true;
+    for(const other of entries){
+      if(other===e)continue;
+      try{const {data}=readData(other,readClock());
+        if(typeof data?.asOf==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.asOf)&&data.asOf>asOf)return true;
+      }catch(error){if(error.code==='FAILOVER_CLOCK')throw error;}
+    }
+    return false;
+  }
   async function sync(){
     if(busy)return {updated:false,reason:'busy'};busy=true;clockFault=false;passAttemptedAt=null;const attempts=[],unverified=new Set();
     const unavailable=()=>last={mode:'unavailable',updated:false,stale:true,canTrade:false,verifiedLive:false,attempts,error:'全部行情源及允许时效内缓存不可用'};
@@ -114,6 +128,7 @@ function createMarketFailover({sources,directory,fetchImpl=globalThis.fetch,retr
           try{
             const {data,hash}=readData(e,now,result.hash);
             if(result.asOf!==data.asOf)throw Error('接收回执与行情截至日不一致');
+            if(olderThanPersisted(e,data.asOf))throw Error('行情截至日早于既有源投影，拒绝主备切换为更旧值');
             const archive=readArchive(e,data,hash,readClock(),result);
             // Re-read the published projection after archive verification. A
             // later admission alone never repairs a missing or different file.
@@ -130,6 +145,7 @@ function createMarketFailover({sources,directory,fetchImpl=globalThis.fetch,retr
       }
       for(const e of entries){if(unverified.has(e.source.id))continue;try{
         const now=readClock(),{data,hash,mtimeMs}=readData(e,now);
+        if(olderThanPersisted(e,data.asOf))continue;
         const archive=readArchive(e,data,hash,readClock());
         const checked=archive?readData(e,readClock(),hash):null,finished=readClock();
         if(!Number.isFinite(mtimeMs)||mtimeMs<=0||mtimeMs>finished||
