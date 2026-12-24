@@ -1,3 +1,13 @@
+## 2026-12-24 · WB-81～85 五项真实业务增量（缺陷闭环、零消费者接线与就绪链）
+
+父提交 `28df3d3`。五批证据依次为 [81](docs/validation/workbuddy-etf-monthly-partial-archive-fix-20261224.json)、[82](docs/validation/workbuddy-attempt-coverage-l2-readout-20261224.json)、[83](docs/validation/workbuddy-pattern-environment-workbench-readout-20261224.json)、[84](docs/validation/workbuddy-dtl-rerun-readiness-registry-20261224.json)、[85](docs/validation/workbuddy-notification-identity-review-wiring-20261224.json)。本批先按用户要求核远端/本地 HEAD 同为 `28df3d3`、台账五类不变、无未推送提交；上一批备料清零后派两路只读侦察（前端只读消费者缺口 / 后端链接线缺口），筛出 5 项依赖已满足且文件所有权互不重叠者直接开发：WB-81 修 `etf-monthly-facts.mjs:4` 的 archiveStatus 白名单过严真实缺陷（合法 partial 档案仍带已核验相邻月行却被整块丢弃）；WB-82 把 `factorAttemptCoverageReadout` 接进智能中心 L2；WB-83 把 `patternEnvironmentQuality` 接进完整工作台；WB-84 把 `dtlRerunRegistryReport` 注册完整度接进正式系统就绪面；WB-85 把 `reconcileNotificationIdentities` 身份级只读对账接进推送复盘日报唯一写者。未新增接口/请求/阈值/状态枚举/第二套引擎，未改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态。
+
+必要取舍：WB-81 只给 available/partial 放行且沿用逐行校验与 flags 门，不给四个非就绪枚举放行、不把 partial 表述为完全通过核验。WB-82 沿用 WB-79 条件渲染保护旧夹具整树文本合同，可选指纹不臆造。WB-83 三处新增剥离后全文与 HEAD 逐字一致，invalid 与字段篡改一律整段未知而非补零。WB-84 懒 require 防循环 + 严格白名单与一致性算术 fail-closed null，闭包内 `dtl-rerun-schedule.js` 字节未变、未改名单内 server.js。WB-85 未读源不传、干净夹具 matched 恒 0 不伪造，写前合同门不符写 null，fsync/原子写与既有 samples/summary 合同未动。
+
+主代理统一复验：5 个新增测试 28/28、0 skipped；统一红态覆盖 5 个已跟踪生产文件得 8/28（20 fail），恢复后 cmp 逐字验证并复跑 28/28/0；十九文件相邻大组合与 HEAD `28df3d3` 独立基线工作树同为 155/134/21（失败编号 8,12,14,15,16,17,18,19,20,21,22,25,26,35,74,75,76,124,128,135,155 逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、436 前端模块通过、`git diff --check=0`。实测 implementationFingerprint 两树同为 `5256ca6a…`、闭包 455 文件不变，四份名单均不含本批生产文件，闭包内被调用的三个文件字节未改，旧诊断复用不受影响、无需重跑。既有 Windows 0700/0600、symlink、flock、fsync EPERM、目录 fsync、私有配置与锁、隔离 HTTP/私有夹具超时与间歇性网络 502 集中登记保留，条件跳过不计通过。
+
+未跑完整 Linux 回归/真实双角色/真机/发布兼容；盘中 8 项与 42 项外部阻断按原条件处理。C03/C37 未签收，五类数量不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-78～80 三项真实业务增量（真实缺陷闭环与只读展示）
 
 父提交 `566500c`。三批证据依次为 [78](docs/validation/workbuddy-live-market-flat-reply-judgment-20261224.json)、[79](docs/validation/workbuddy-industry-horizon-frontend-readout-20261224.json)、[80](docs/validation/workbuddy-deep-risk-lifecycle-readout-20261224.json)。本批按用户要求先 `git fetch`/`git ls-remote` 核对远端与本地 HEAD、复核总任务书与正式台账五类、盘点本地未推送成果并保留三个并行代理互不重叠的 9 个有效改动；再自动识别上一批登记的下一批备料（依赖已满足）直接开发。WB-78 沿完整业务链追踪并闭合一个真实前端缺陷：/api/research/live-market 扁平回执被 `research-workbench.js:247` 的 `data.analysis||data.result||{}` 丢弃，导致原研究页四卡/候选交集/风险证据全显「不可用」；grep 全仓确认唯一前端消费者，故修复落在该点即闭合，不改服务端正式回执合同，同时把既有 `projectMarketJudgment` 同源纯投影经只读桥接进原页面。WB-79 把 `governance.industryHorizonReadout` 接进智能中心 L2；WB-80 把深研 lifecycle 六态与四级 condition 接进 `renderDeepRiskObservations`。未新增接口/请求/阈值/状态枚举/第二套引擎，未改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态。

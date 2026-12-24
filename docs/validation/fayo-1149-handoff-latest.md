@@ -2,6 +2,16 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-81～85 五项真实业务增量（缺陷闭环与零消费者接线）
+
+- 证据：[WB-81 ETF 月报 partial 状态门修复](workbuddy-etf-monthly-partial-archive-fix-20261224.json)、[WB-82 尝试覆盖回执接进 L2](workbuddy-attempt-coverage-l2-readout-20261224.json)、[WB-83 形态环境投影接进工作台](workbuddy-pattern-environment-workbench-readout-20261224.json)、[WB-84 重跑注册表接进就绪面](workbuddy-dtl-rerun-readiness-registry-20261224.json)、[WB-85 通知身份对账接进日报链](workbuddy-notification-identity-review-wiring-20261224.json)、[阶段性统一复验 UNIFIED-08](workbuddy-staged-uniform-recheck-20261224-07.json)。五项均把既有能力/回执接进原真实用户路径或原调度/就绪链，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 批前核对：`git fetch`/`git ls-remote` 与 GitHub API 读回确认远端/本地 HEAD 同为 `28df3d3`、无未推送提交；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。上一批备料清零后派两路只读侦察（前端只读消费者缺口、后端链接线缺口），共 8 个候选，筛 5 项依赖已满足且文件所有权互不重叠者直接开发。
+- 业务链追踪与缺陷闭环：WB-81 发现 `etf-monthly-facts.mjs:4` 的 `archiveStatus!=='available'` 丢弃合法 partial 档案（后端枚举含 partial、overview 门不限状态、月报档案仍显示而「相邻月份成交额」整块消失），单行放宽为 `['available','partial']` 并保留逐行校验与 flags 门；不改后端正式回执合同。WB-84/WB-85 分别把零生产消费者的 `dtlRerunRegistryReport` 与 `reconcileNotificationIdentities` 接进 /api/system/readiness 链与推送复盘日报唯一写者，均复用同一次读取与同一把锁，无新增读写。
+- 必要取舍：WB-82 沿用 WB-79 条件渲染保护旧夹具整树文本；WB-83 三处新增剥离后全文与 HEAD 逐字一致、invalid 与字段篡改整段未知；WB-84 懒 require 防循环、严格白名单与算术一致性 fail-closed null、闭包内被调用文件字节未变；WB-85 未读源不传、matched 恒 0 不伪造、写前合同门不符写 null。本批 5 个生产文件全不在四份指纹名单与 455 文件闭包内，实测两树 implementationFingerprint 同为 `5256ca6a…`，旧诊断复用不受影响、无需重跑。
+- 主代理统一复验：5 个新增测试 28/28、0 skipped；统一红态覆盖 5 个已跟踪生产文件得 8/28（20 fail），恢复 cmp 逐字验证后 28/28/0；十九文件相邻大组合与 HEAD `28df3d3` 独立基线工作树同为 155/134/21（失败编号 8,12,14,15,16,17,18,19,20,21,22,25,26,35,74,75,76,124,128,135,155 逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、436 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 下一批备料：第一路 C4（`public/nova/research.js` 的 dataFactorIncrement80j / incrementalStudy / runEvidence80p 前端只读回执）；第二路候选3（`src/server/research-workspace-job.js:211` 的 pickReviewHorizonPrecheck 接线，落点在 455 闭包内，需登记 implementationFingerprint 变化与旧诊断重跑）；第二路候选4（`src/server/risk-workbench-runtime.js:176` 的 notificationDedupAudit，环境门噪声较大）。两路侦察补充确认这些落点与历史备料无重叠。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy WB-78～80 三项真实业务增量（真实缺陷闭环与只读展示）
 
 - 证据：[WB-78 live-market 扁平回执缺陷与市场判断只读投影](workbuddy-live-market-flat-reply-judgment-20261224.json)、[WB-79 行业多期限 IC 冻结诊断接进 L2](workbuddy-industry-horizon-frontend-readout-20261224.json)、[WB-80 深研生命周期六态与四级 condition](workbuddy-deep-risk-lifecycle-readout-20261224.json)、[阶段性统一复验 UNIFIED-07](workbuddy-staged-uniform-recheck-20261224-06.json)。三项均把既有能力/回执接进原真实用户路径，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
