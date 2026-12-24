@@ -2,6 +2,15 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-78～80 三项真实业务增量（真实缺陷闭环与只读展示）
+
+- 证据：[WB-78 live-market 扁平回执缺陷与市场判断只读投影](workbuddy-live-market-flat-reply-judgment-20261224.json)、[WB-79 行业多期限 IC 冻结诊断接进 L2](workbuddy-industry-horizon-frontend-readout-20261224.json)、[WB-80 深研生命周期六态与四级 condition](workbuddy-deep-risk-lifecycle-readout-20261224.json)、[阶段性统一复验 UNIFIED-07](workbuddy-staged-uniform-recheck-20261224-06.json)。三项均把既有能力/回执接进原真实用户路径，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 批前核对：`git fetch origin` 与 `git ls-remote` 确认远端/本地 HEAD 同为 `566500c`、本地无未推送提交；复核总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变；工作树仅三个并行代理的 9 个有效改动，文件所有权互不重叠、全部保留。自动识别上一批登记的下一批备料，依赖已满足即直接开发。
+- 业务链追踪：WB-78 发现 /api/research/live-market 用 `reply(200,{ok:true,...result,candidateInputScope})` 把结论展开到顶层，而 `research-workbench.js:247` 的 `data.analysis||data.result||{}` 使四卡/候选交集/风险证据全显「不可用」；grep 全仓确认唯一前端消费者（其余命中均为服务端路由/冒烟断言），故在该点修复即闭合，不改服务端正式回执合同，也未留下断开的同类入口。同时以同源 module 桥复用既有 `projectMarketJudgment` 纯投影，桥缺失时可选链守卫使原流程逐字不变。
+- 必要取舍：WB-79 生产者合法回执不自带 readout.schemaVersion，按「缺省或 ===1」校验，字段完全不存在时不渲染新块以保护 WB-72 整树文本合同；WB-80 以 lifecycle 六态全 null 为合法强约束，六态未确认不等于未发生或已发生，不改变原风险阈值或交易权限。本批生产改动全在 public/ 前端目录，实测 implementationFingerprint 两树同为 `5256ca6a…`、闭包 455 文件不变，四份名单均不含本批文件，旧诊断复用不受影响、无需重跑。
+- 主代理统一复验：3 个新增测试 16/16、0 skipped；统一红态覆盖 4 个已跟踪生产文件得 3/16，恢复后 16/16/0（cmp 逐字验证）；十五文件相邻组合与 HEAD `566500c` 独立基线工作树同为 136/124/12（失败编号 25,26,44,45,46,48,51,55,56,57,58,64 逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、435 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy WB-74～77 四项真实业务增量（治理回执与只读展示）
 
 - 证据：[WB-74 风险中心治理只读回执](workbuddy-risk-center-governance-readout-20261224.json)、[WB-75 成本压力与同口径配对比较](workbuddy-research-records-cost-stress-readout-20261224.json)、[WB-76 三类描述性研究接进工作台](workbuddy-complete-workbench-descriptive-research-20261224.json)、[WB-77 attemptCoverage 治理回执](workbuddy-attempt-coverage-governance-readout-20261224.json)、[阶段性统一复验 UNIFIED-06](workbuddy-staged-uniform-recheck-20261224-05.json)。四项均把既有能力/回执接进原真实用户路径或原治理链，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。

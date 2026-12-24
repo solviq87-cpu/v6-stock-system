@@ -1,3 +1,13 @@
+## 2026-12-24 · WB-78～80 三项真实业务增量（真实缺陷闭环与只读展示）
+
+父提交 `566500c`。三批证据依次为 [78](docs/validation/workbuddy-live-market-flat-reply-judgment-20261224.json)、[79](docs/validation/workbuddy-industry-horizon-frontend-readout-20261224.json)、[80](docs/validation/workbuddy-deep-risk-lifecycle-readout-20261224.json)。本批按用户要求先 `git fetch`/`git ls-remote` 核对远端与本地 HEAD、复核总任务书与正式台账五类、盘点本地未推送成果并保留三个并行代理互不重叠的 9 个有效改动；再自动识别上一批登记的下一批备料（依赖已满足）直接开发。WB-78 沿完整业务链追踪并闭合一个真实前端缺陷：/api/research/live-market 扁平回执被 `research-workbench.js:247` 的 `data.analysis||data.result||{}` 丢弃，导致原研究页四卡/候选交集/风险证据全显「不可用」；grep 全仓确认唯一前端消费者，故修复落在该点即闭合，不改服务端正式回执合同，同时把既有 `projectMarketJudgment` 同源纯投影经只读桥接进原页面。WB-79 把 `governance.industryHorizonReadout` 接进智能中心 L2；WB-80 把深研 lifecycle 六态与四级 condition 接进 `renderDeepRiskObservations`。未新增接口/请求/阈值/状态枚举/第二套引擎，未改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态。
+
+必要取舍：WB-78 保留 analysis/result 两种既有形态优先，只在 ok===true 且两者缺失时兜底扁平顶层，避免误把失败回执当研究结论；桥缺失时可选链守卫使原流程逐字不变。WB-79 生产者合法回执不自带 readout.schemaVersion，按「缺省或 ===1」校验以免真实夹具一律未知；字段完全不存在时不渲染新块以保护 WB-72 整树文本合同，字段存在但不符合同仍一律整块未知。WB-80 以六态全 null 为合法强约束，六态未确认不等于未发生或已发生。
+
+主代理统一复验：3 个新增测试 16/16、0 skipped；统一红态覆盖 4 个已跟踪生产文件得 3/16，恢复后 16/16/0 且 cmp 逐字验证；十五文件相邻组合与 HEAD `566500c` 独立基线工作树同为 136/124/12（失败编号 25,26,44,45,46,48,51,55,56,57,58,64 逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、435 前端模块通过、`git diff --check=0`。实测 implementationFingerprint 两树同为 `5256ca6a…`、闭包 455 文件不变，四份名单均不含本批生产文件，旧诊断复用不受影响、无需重跑。既有 Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502 集中登记保留，条件跳过不计通过。
+
+未跑完整 Linux 回归/真实双角色/真机/发布兼容；盘中 8 项与 42 项外部阻断按原条件处理。C03/C37 未签收，五类数量不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-74～77 四项真实业务增量（治理回执与只读展示）
 
 父提交 `44658d5`。四批证据依次为 [74](docs/validation/workbuddy-risk-center-governance-readout-20261224.json)、[75](docs/validation/workbuddy-research-records-cost-stress-readout-20261224.json)、[76](docs/validation/workbuddy-complete-workbench-descriptive-research-20261224.json)、[77](docs/validation/workbuddy-attempt-coverage-governance-readout-20261224.json)。全部为「既有能力/回执接进原真实用户路径或原治理链」：风险中心修复过严状态门并接回策略衰减治理线索与深研渐进风险观察；研究档案页接回成本压力敏感性/同口径配对比较/检测信号摄入；完整工作台 stockDetail 接回三类描述性研究；factors.attemptCoverage 接进治理报告只读回执。未新增接口/请求/阈值/状态枚举/第二套引擎，未改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态。
