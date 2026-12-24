@@ -3568,12 +3568,12 @@ window.TIANSHU_CLUES = [
       finally{riskMutationBusy=false}
       return envelope(null,"error",{code:"UNCONFIRMED",message:"静音未核实，请刷新回读，勿重复提交"});
     },
-    pushLog: async function(onlyAccepted){
+    pushLog: async function(onlyAccepted,listOnly){
       if(CFG.mode!=="live")return mockEnv({logs:MOCK.logs});
       try{
         const [reply,history,reader]=await Promise.all([
           liveGet(CFG.endpoints.pushLog+"?n=200"+(onlyAccepted===true?"&only=accepted":""),"pushLog()"),
-          onlyAccepted===true?null:liveGet(CFG.endpoints.assistantHistory,"assistantHistory()"),
+          onlyAccepted===true||listOnly===true?null:liveGet(CFG.endpoints.assistantHistory,"assistantHistory()"),
           import("/nova/push-log-readout.mjs")
         ]);
         if(reply.status==="error")return reply;
@@ -6334,12 +6334,21 @@ $("#logTabs").addEventListener("click",async function(e){
 var b=e.target.closest("[data-f]");if(!b)return;
 $$("#logTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
 const filter=b.getAttribute("data-f"),version=++logReadVersion;
-if(isLive()&&filter==="ok"){
- if(!BOOT_AUTH.identity?.trusted){renderLogs(filter,[],"需要编辑身份");return;}
- renderLogs(filter,[],"正在核对网关受理记录…");
- const fresh=await TianShuAPI.pushLog(true);
- if(version!==logReadVersion||!b.isConnected)return;
- renderLogs(filter,fresh.data?.logs||[],fresh.error?.message,fresh.data??null);return;
+if(isLive()){
+ if(!editorMenu()||!BOOT_AUTH.identity?.trusted){renderLogs(filter,[],"需要编辑身份");return;}
+ const accepted=filter==="ok";
+ renderLogs(filter,[],accepted?"正在核对网关受理记录…":"正在核对推送流水…");
+ const fresh=await TianShuAPI.pushLog(accepted,true);
+ if(version!==logReadVersion||!b.isConnected||!editorMenu())return;
+ if(fresh.status==="error"){
+   BOOT_PUSHLOG={};logs=[];
+ }else if(accepted){
+   BOOT_PUSHLOG={...BOOT_PUSHLOG,sentToday:fresh.data.sentToday};
+ }else{
+   BOOT_PUSHLOG=fresh.data;logs=fresh.data.logs;
+ }
+ renderLogs(filter,fresh.data?.logs||[],fresh.error?.message,fresh.data??null);
+ renderPrefState();return;
 }
 renderLogs(filter,logs,boot.pushLog?.error?.message);
 });
