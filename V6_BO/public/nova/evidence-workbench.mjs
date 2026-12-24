@@ -317,6 +317,66 @@ export function reverseEvidenceContractBlock(contract,counter,counterReady=false
    ...contract.unverified.map((id,i)=>['未核验方向 '+(i+1),reverseNames[id]+' · '+id]),
    ['离线合同说明',contract.note]]));
 }
+// WB-107: read-only projection of the I03 structured task schema receipt that
+// WB-104 attached to the same research HTTP reply as reverseEvidenceContract
+// (WB-94/WB-95). Strict shape gate only; no new read, timer, control,
+// authority, confidence certification or admission decision.
+const taskSchemaKind='i03-research-task-schema-readout';
+const taskSchemaNote='通过校验仅代表结构合法；研究结论仍须证据绑定（I01）与逐字段认证（I02）';
+const taskSchemaFixedNote='仅为结构合法性的只读描述；不等于 I01 证据绑定或 I02 逐字段认证。I03 只读回执不认证置信度，不做研究准入或交易放行，不生成通知或交易入口；结构合法不代表研究结论已认证。';
+const taskSchemaReasons=['task-not-object','unknown-fields','enum-violation','unregistered-strategy','budget-exceeded','invalid-time'];
+const taskSchemaStatuses=['unknown','rejected','accepted'];
+const taskSchemaBaseKeys=['schemaVersion','kind','maxBudgetMs','allowedFields','registeredStrategies','enums','diagnosticOnly','canTrade','canNotify','status'];
+const taskSchemaAllKeys=[...taskSchemaBaseKeys,'reason','unknownFields','field','budgetMs','note'];
+const taskSchemaReasonLabels={'task-not-object':'任务体不是对象','unknown-fields':'存在未登记字段','enum-violation':'枚举取值越界','unregistered-strategy':'策略未注册','budget-exceeded':'预算超过原上限','invalid-time':'时点无效'};
+const taskSchemaIdent=v=>reverseIdent(v)&&!['__proto__','constructor','prototype'].includes(v);
+export function taskSchemaReceiptBlock(receipt){
+ const unknown=reason=>details('I03 结构化任务模式（只读投影）',note(taskSchemaFixedNote),facts([['只读回执','未知 · '+reason]]));
+ if(!receipt||typeof receipt!=='object'||Array.isArray(receipt))return unknown('task-schema-receipt-missing');
+ const keys=Object.keys(receipt);
+ if(keys.some(k=>!taskSchemaAllKeys.includes(k)))return unknown('task-schema-receipt-keys-invalid');
+ if(receipt.schemaVersion!==1||receipt.kind!==taskSchemaKind)return unknown('task-schema-receipt-identity-invalid');
+ if(!Number.isSafeInteger(receipt.maxBudgetMs)||receipt.maxBudgetMs<1000)return unknown('task-schema-budget-cap-invalid');
+ if(!Array.isArray(receipt.allowedFields)||!receipt.allowedFields.length||!receipt.allowedFields.every(taskSchemaIdent))return unknown('task-schema-fields-invalid');
+ if(!Array.isArray(receipt.registeredStrategies)||!receipt.registeredStrategies.length||!receipt.registeredStrategies.every(taskSchemaIdent))return unknown('task-schema-strategies-invalid');
+ const enums=receipt.enums;
+ if(!enums||typeof enums!=='object'||Array.isArray(enums)||Object.getOwnPropertySymbols(enums).length)return unknown('task-schema-enums-invalid');
+ for(const [k,v] of Object.entries(enums))
+  if(!receipt.allowedFields.includes(k)||!Array.isArray(v)||!v.length||!v.every(taskSchemaIdent))return unknown('task-schema-enums-invalid');
+ if(receipt.diagnosticOnly!==true||receipt.canTrade!==false||receipt.canNotify!==false)return unknown('task-schema-certification-invalid');
+ if(!taskSchemaStatuses.includes(receipt.status))return unknown('task-schema-receipt-status-invalid');
+ const expected=new Set(taskSchemaBaseKeys);
+ if(receipt.status==='unknown'){
+  if(typeof receipt.reason!=='string'||!receipt.reason.length||receipt.reason.length>128)return unknown('task-schema-receipt-reason-invalid');
+  expected.add('reason');
+ }else if(receipt.status==='rejected'){
+  if(!taskSchemaReasons.includes(receipt.reason))return unknown('task-schema-reason-invalid');
+  expected.add('reason');
+  if(receipt.reason==='unknown-fields'){
+   if(!Array.isArray(receipt.unknownFields)||!receipt.unknownFields.every(x=>typeof x==='string'))return unknown('task-schema-unknown-fields-invalid');
+   expected.add('unknownFields');
+  }else if(receipt.reason==='enum-violation'){
+   if(typeof receipt.field!=='string'||!Object.hasOwn(enums,receipt.field))return unknown('task-schema-enum-field-invalid');
+   expected.add('field');
+  }
+ }else{
+  if(!Number.isSafeInteger(receipt.budgetMs)||receipt.budgetMs<0||receipt.budgetMs>receipt.maxBudgetMs)return unknown('task-schema-budget-invalid');
+  if(receipt.note!==taskSchemaNote)return unknown('task-schema-note-invalid');
+  expected.add('budgetMs');expected.add('note');
+ }
+ if(!exactKeys(receipt,[...expected]))return unknown('task-schema-receipt-keys-invalid');
+ if(receipt.status==='unknown')return unknown(receipt.reason);
+ const rows=[['只读回执','已取得 · '+receipt.status],['模式标识',receipt.kind],['结构版本',receipt.schemaVersion],
+  ['预算上限（毫秒）',receipt.maxBudgetMs],['允许字段',receipt.allowedFields.join('、')],
+  ['已注册策略',receipt.registeredStrategies.join('、')],['枚举维度',Object.keys(enums).join('、')],
+  ['诊断只读','是'],['交易授权','否'],['通知授权','否']];
+ if(receipt.status==='rejected'){
+  rows.push(['原拒绝原因编号',receipt.reason],['原拒绝原因',taskSchemaReasonLabels[receipt.reason]]);
+  if(receipt.reason==='unknown-fields')rows.push(['未登记字段',receipt.unknownFields.join('、')||'未列出']);
+  if(receipt.reason==='enum-violation')rows.push(['越界字段',receipt.field],['原允许枚举',enums[receipt.field].join('、')]);
+ }else rows.push(['本次预算（毫秒）',receipt.budgetMs],['原说明',receipt.note]);
+ return details('I03 结构化任务模式（只读投影）',note(taskSchemaFixedNote),facts(rows));
+}
 export function researchLayerDetails(result,{run,asOf}={}){
  const same=v=>v?.schemaVersion===1&&v.runId===run?.id&&v.symbol===run?.symbol&&v.asOf===asOf&&
   stamp(v.decisionAt)&&v.decisionAt<=asOf&&v.canTrade===false&&v.canNotify===false;
@@ -357,6 +417,8 @@ export function researchLayerDetails(result,{run,asOf}={}){
  }
  if(result&&Object.hasOwn(result,'reverseEvidenceContract'))
   blocks.push(reverseEvidenceContractBlock(result.reverseEvidenceContract,counter,same(counter)));
+ if(result&&Object.hasOwn(result,'taskSchemaReceipt'))
+  blocks.push(taskSchemaReceiptBlock(result.taskSchemaReceipt));
  return blocks;
 }
 export function createModelTools(ctx,{run,asOf,question,alive=()=>true,onContext=()=>{}}={}){

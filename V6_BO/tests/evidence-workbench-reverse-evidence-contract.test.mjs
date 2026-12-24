@@ -17,7 +17,7 @@ const reverseEvidenceContractBlock=(...args)=>{
 };
 const require=createRequire(import.meta.url);
 const Explanation=require('../src/core/research-explanation-contract');
-const {reverseEvidenceContractFor}=require('../src/server/research-interaction-http');
+const {reverseEvidenceContractFor,taskSchemaReceiptFor}=require('../src/server/research-interaction-http');
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const T=Date.parse('2026-11-25T15:00:00+08:00'),DATE='2026-11-25',AS_OF=T+2000,SYMBOL='600000',PROVIDER='eastmoney';
 const RUN_ID=hash('wb95-event'),run={id:RUN_ID,symbol:SYMBOL},asOf=AS_OF;
@@ -69,7 +69,7 @@ const base=()=>({schemaVersion:1,runId:RUN_ID,symbol:SYMBOL,asOf:AS_OF,decisionA
 const layers=()=>({...base(),protocol:'sealed-research-layers-v1',externalTruthCertified:false,facts:[],computations:[],inferences:[],unknowns:[],
  scope:{conditions:0,facts:0,computations:0,unknowns:0,truncated:false}});
 function receipt(ce=realCounterEvidence(),contract=reverseEvidenceContractFor(ce)){
- return {researchLayers:layers(),counterEvidence:ce,reverseEvidenceContract:contract};
+ return {researchLayers:layers(),counterEvidence:ce,reverseEvidenceContract:contract,taskSchemaReceipt:taskSchemaReceiptFor()};
 }
 const okContract=(ce=realCounterEvidence())=>reverseEvidenceContractFor(ce);
 const unknownContract=(ce=null)=>reverseEvidenceContractFor(ce);
@@ -81,7 +81,7 @@ test('WB95-01 真实 consistent 态：verdict、0 计数、固定标注与既有
  assert.equal(contract.status,'ok');assert.equal(contract.opportunityId,RUN_ID);assert.equal(contract.verdict,'consistent');
  assert.deepEqual(contract.risksFound,[]);assert.deepEqual(contract.unverified,[]);assert.ok(contract.note.length>0);
  const r=receipt(ce,contract),blocks=researchLayerDetails(r,{run,asOf});
- assert.deepEqual(summaries(blocks),['事实、计算与研究推断','四方向反证核验','I05 离线反证合同（只读投影）']);
+ assert.deepEqual(summaries(blocks),['事实、计算与研究推断','四方向反证核验','I05 离线反证合同（只读投影）','I03 结构化任务模式（只读投影）']);
  const text=blocks[2].textContent;
  assert.match(text,/已取得 · ok/);assert.match(text,/离线合同结论编号consistent/);assert.match(text,/发现反向证据方向数0/);
  assert.match(text,/未核验方向数0/);assert.match(text,/一致（仅指离线合同所列四方向已核/);
@@ -109,7 +109,7 @@ test('WB95-03 unknown 态只显示「未知 · <可核原因>」，不显示 ver
   [unknownContract({...ce,confidence:'certified'}),'counter-evidence-contract-mismatch'],
   [unknownContract({...ce,directions:ce.directions.slice(0,3)}),'counter-evidence-directions-shape']]){
   const blocks=researchLayerDetails(receipt(ce,contract),{run,asOf}),text=blocks[2].textContent;
-  assert.equal(blocks.length,3);assert.match(text,new RegExp('未知 · '+reason));
+  assert.equal(blocks.length,4);assert.match(text,new RegExp('未知 · '+reason));
   assert.doesNotMatch(text,/已取得 · ok|离线合同结论编号|发现反向证据方向数|未核验方向数|离线合同说明/);
   assert.doesNotMatch(walk(blocks[2]).find(n=>n.tagName==='dl').textContent,/\d/,'未知块不得补零或显示任何计数');
   for(const s of FIXED)assert.ok(text.includes(s),s);
@@ -157,9 +157,9 @@ test('WB95-04 伪造 status/verdict/枚举/键集合/算术/身份一律退回�
 test('WB95-05 既有两段文案与顺序不受影响；旧回执无新字段时不新增块',t=>{
  dom(t);const r=receipt(),before=structuredClone(r);
  const withField=researchLayerDetails(r,{run,asOf});
- const {reverseEvidenceContract,...old}=r;
+ const {reverseEvidenceContract,taskSchemaReceipt,...old}=r;
  const baseline=researchLayerDetails(old,{run,asOf});
- assert.equal(baseline.length,2);assert.equal(withField.length,3);
+ assert.equal(baseline.length,2);assert.equal(withField.length,4);
  assert.deepEqual(withField.slice(0,2).map(n=>n.textContent),baseline.map(n=>n.textContent));
  assert.deepEqual(summaries(withField).slice(0,2),summaries(baseline));
  assert.equal(researchLayerDetails({},{run,asOf}).length,0,'旧客户端/旧记录不伪造新字段');
