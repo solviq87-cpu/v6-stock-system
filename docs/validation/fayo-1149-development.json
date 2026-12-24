@@ -3653,7 +3653,9 @@
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
       "history199Proof": "fayo-1149-history199.json",
-      "rank210Proof": "fayo-1149-rank210.json"
+      "rank210Proof": "fayo-1149-rank210.json",
+      "amount243Proof": "fayo-1149-amount243.json",
+      "matrix244Proof": "fayo-1149-matrix244.json"
     },
     {
       "id": "C04",
@@ -3981,7 +3983,9 @@
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
       "history199Proof": "fayo-1149-history199.json",
-      "rank210Proof": "fayo-1149-rank210.json"
+      "rank210Proof": "fayo-1149-rank210.json",
+      "amount243Proof": "fayo-1149-amount243.json",
+      "matrix244Proof": "fayo-1149-matrix244.json"
     },
     {
       "id": "C21",
@@ -10493,7 +10497,8 @@
       "remainingCondition": "核对本轮未符合的67处和118个写入位置。累计与单轮分列，不跨轮回填。",
       "rankMatrixProof": "fayo-1149-matrix211.json",
       "matrix218Proof": "fayo-1149-matrix218.json",
-      "exportIntegrityProof": "fayo-1149-export-integrity.json"
+      "exportIntegrityProof": "fayo-1149-export-integrity.json",
+      "matrix244Proof": "fayo-1149-matrix244.json"
     },
     {
       "id": "REPORT05",
@@ -10569,7 +10574,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮23条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮25条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10616,7 +10621,9 @@
       "upgrade238Proof": "fayo-1149-upgrade238.json",
       "upgrade239Proof": "fayo-1149-upgrade239.json",
       "upgrade240Proof": "fayo-1149-upgrade240.json",
-      "ci241Proof": "fayo-1149-ci241.json"
+      "ci241Proof": "fayo-1149-ci241.json",
+      "upgrade243Proof": "fayo-1149-upgrade243.json",
+      "matrix244Proof": "fayo-1149-matrix244.json"
     },
     {
       "id": "MD01",
@@ -10902,7 +10909,7 @@
       "signed": false,
       "reviewProof": "fayo-1149-pool149.json",
       "state": 2,
-      "basis": "原双端批次2652；另将次日实收6份日线补入独立历史复算至2658。未改首次可知时间，未用后取数据补签原批。",
+      "basis": "601988半档核验后，当晚原件复算2653，次日增量库独立复算2659。两批均保留原取证时点。",
       "sharedHistoryProof": [
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
@@ -10925,8 +10932,10 @@
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
       "history199Proof": "fayo-1149-history199.json",
-      "remainingCondition": "原件 remaining 中328只当日均有量额，缺上市日期及合格完整序列。需原上市及停牌区间和独立日线核准。601988冲突隔离。",
-      "history200Proof": "fayo-1149-history200.json"
+      "remainingCondition": "328只已查得上市日。301661截至当日最多11根。其余327只需合格历史或停牌等依据。",
+      "history200Proof": "fayo-1149-history200.json",
+      "amount243Proof": "fayo-1149-amount243.json",
+      "history242Proof": "fayo-1149-history242.json"
     },
     {
       "id": "MD19",
@@ -11497,7 +11506,8 @@
       "upgrade238Proof": "fayo-1149-upgrade238.json",
       "upgrade239Proof": "fayo-1149-upgrade239.json",
       "upgrade240Proof": "fayo-1149-upgrade240.json",
-      "ci241Proof": "fayo-1149-ci241.json"
+      "ci241Proof": "fayo-1149-ci241.json",
+      "upgrade243Proof": "fayo-1149-upgrade243.json"
     },
     {
       "id": "SYS33",
@@ -11677,7 +11687,8 @@
       "upgrade238Proof": "fayo-1149-upgrade238.json",
       "upgrade239Proof": "fayo-1149-upgrade239.json",
       "upgrade240Proof": "fayo-1149-upgrade240.json",
-      "ci241Proof": "fayo-1149-ci241.json"
+      "ci241Proof": "fayo-1149-ci241.json",
+      "upgrade243Proof": "fayo-1149-upgrade243.json"
     },
     {
       "id": "STR01",
@@ -11700,7 +11711,8 @@
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
       "history199Proof": "fayo-1149-history199.json",
       "decimalScanProof": "fayo-1149-decimal209.json",
-      "rank210Proof": "fayo-1149-rank210.json"
+      "rank210Proof": "fayo-1149-rank210.json",
+      "amount243Proof": "fayo-1149-amount243.json"
     },
     {
       "id": "STR02",

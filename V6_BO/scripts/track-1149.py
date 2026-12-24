@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==23
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==25
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮23条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮25条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
@@ -7673,7 +7673,7 @@ def build():
                     and all(x['version']==c240['snapshotVersion'] for x in p['states'])
                     and all(any(rule in line and version in line for line in p['cards'][code])
                             for code,v in h240.items() for rule,version in v['rules'].items()) for p in scan240['paths'])
-            and scan240['commit']==fixes['through']==fixes['rows'][-1]['commit']==up240['packages'][-1]['sha']
+            and scan240['commit']==fixes['rows'][22]['commit']==up240['packages'][-1]['sha']
             and up240['packages'][-1]['sha256']=='40b8d84fbf76899a11dd5d82b16c09d736447a54fbfbbbd279ed70ca857d3b80'
             and not up240['completeForScope'] and [v['checked'] for v in up240['views']]==[13,25,13,25],
             '雷达空库回放、原行情联动、进度或候选包不一致')
@@ -7705,6 +7705,44 @@ def build():
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(ci241Proof=ci_file241)
             entry['basis']+=' e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。'
+    file242,h242=receipt('history242')
+    file243,a243=receipt('amount243')
+    upgrade243,up243=receipt('upgrade243')
+    ui243,dec243=a243['archive'],a243['decimal']
+    require(set(h242['missingCodes'])==set(h242['listingDates'])==set(h200['remaining'])
+            and all(h242['listingDates'].values()) and h242['downloaded']==0 and h242['retained']==2658
+            and h242['shortListings']==[dict(code='301661',listedDate='2026-12-08',maxBars=11)]
+            and h242['commit']==fixes['rows'][23]['commit']==up243['packages'][0]['sha']
+            and a243['commit']==fixes['through']==fixes['rows'][-1]['commit']==up243['packages'][-1]['sha']
+            and up243['packages'][-1]['sha256']=='ab3f750e1287ab408403957ea2f971c85a08b88b9439a7de811ec5fd517dcc38'
+            and not up243['completeForScope'] and [v['checked'] for v in up243['views']]==[13,25,13,25]
+            and a243['before']['matchedDigest']==a243['after']['matchedDigest']
+            and a243['after']['snapshot']=='1a48c0815785a8ee0150ffb1'
+            and a243['after']['counts']['evaluated']==2659 and a243['after']['counts']['invalidHistory']==0
+            and ui243['snapshot']==dec243['snapshot']=='0e68cff9016f842566b44e8f'
+            and ui243['counts']==dec243['counts'] and ui243['counts']['evaluated']==2653
+            and not dec243['publishedMembershipMismatches'] and not ui243['live'] and not ui243['pushCalls']
+            and [(v['width'],v['scores'],v['matches']) for v in ui243['views']]==[(1440,502,330),(390,502,330)]
+            and all(v['compared']==282 for v in dec243['rankChecks']), '上市核验、半档收盘复算或升级记录不一致')
+    for entry in result:
+        if entry['id'] in ('MD18','C03','C20','STR01'):
+            entry.update(amount243Proof=file243)
+        if entry['id']=='MD18':
+            entry.update(history242Proof=file242,basis='601988半档核验后，当晚原件复算2653，次日增量库独立复算2659。两批均保留原取证时点。',
+                         remainingCondition='328只已查得上市日。301661截至当日最多11根。其余327只需合格历史或停牌等依据。')
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade243Proof=upgrade243)
+    file244,m244=receipt('matrix244')
+    require(m244['version']==a243['commit'] and m244['snapshot']==ui243['snapshot']
+            and not m244['live'] and not m244['pushCalls'] and not m244['paper']['accountMutated']
+            and m244['cards']==40 and len(m244['routes'])==68 and len(m244['fields'])==297
+            and sum(s=='已读取' for s in m244['routes'].values())==58
+            and sum(row[-1]=='ok' for row in m244['fields'])==225
+            and ['C03','/api/v6/matches','completeForScope','invalid'] in m244['fields'],
+            '冻结批页面取证版本、覆盖缺口或字段数变化')
+    for entry in result:
+        if entry['id'] in ('REPORT04','C03','C20','REPORT14'):
+            entry.update(matrix244Proof=file244)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
