@@ -1,0 +1,67 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-78",
+ "workItem": "live-market 工作台扁平回执取值缺陷修复，并把 projectMarketJudgment 同源采样现象/日广度积累只读投影接进原研究页真实消费者",
+ "capturedAt": "2026-12-24T19:42:30+08:00",
+ "baselineHead": "566500c",
+ "scope": "V6_BO/public/assets/research-workbench.js（:247 一行取值、:259 一行守卫式调用）、V6_BO/public/research.html（:172 容器、:203 脚本区）、新增 V6_BO/public/assets/market-judgment-summary.js（54 行）、新增 V6_BO/tests/live-market-judgment-workbench.test.js（168 行，5 用例）、新增本证据。未改 server.js、src/core/live-market-research.js、public/nova/market-judgment-view.mjs 或任何后端合同；无新请求、无新接口、无阈值/状态枚举/可操作控件，不改正式评分、股票池或签收状态。",
+ "rootCause": "V6_BO/server.js:30697-30715 的 /api/research/live-market 用 reply(200,{ok:true,...result,candidateInputScope}) 把 researchLiveMarket 的 result 展开到响应顶层（breadth/regime/candidateIntersection/snapshotMetadata/riskEvidence/quoteTimeAudit/phenomena/breadthDaily 均为顶层字段）；src/server/research-read-reply.js#createResearchReadReply 只做权限复核与 JSON.stringify，不包装 analysis/result 字段。但 public/assets/research-workbench.js:247 原写 data.analysis||data.result||{}，在真实成功回执下 r 恒为 {}，四张卡片、候选交集、风险证据与行情时点审计全部落到「不可用 / 不可判定」，即用户点击「联网分析市场与候选交集」后看到的是一个被前端自身丢弃的空结果。另 public/nova/market-judgment-view.mjs#projectMarketJudgment 已实现同源采样现象与日广度积累的纯投影，但前端字面消费者为 0。",
+ "fullChainTrace": "主代理按用户要求沿完整业务链追踪同类缺陷：grep 全 public/assets、public/*.html 与 tests 中 data.analysis||data.result 及 /api/research/live-market 取值点，确认前端唯一扁平回执消费者是 research-workbench.js:244-247；tests 中 live-market-ui-integration.test.js、live-candidate-bridge.test.js、live-market-research.test.js、fayo-r-adjacent-private-delivery.test.js、full-server-*-smoke.js 出现的是服务端路由断言或冒烟 POST，不是第二处前端取值合同。因此本批修复落在该唯一消费者即闭合，不存在未修的同类断开入口；未对服务端返回结构做兼容性改写（避免把正式回执合同改成前端方便的结构）。",
+ "modules": [
+  {
+   "id": "WB-78-A",
+   "workItem": "扁平回执取值修复与只读投影调用点",
+   "consumer": "research.html:169 按钮 #fetchLiveMarket → public/assets/research-workbench.js:244 fetch('/api/research/live-market',POST) → :247 r → :248 riskEvidence/#liveMarketRisk、:253-258 #liveMarketSummary 四卡与 #liveMarketStatus、#liveMarketCandidates；:259 新增守卫式调用把同一 r 交给只读桥。真实链路 server.js:30697 → src/core/live-market-research.js#researchLiveMarket → createResearchReadReply 扁平 reply → 原页面。",
+   "implementation": ":247 改为 const r=data.analysis||data.result||(data.ok===true?data:{}),b=r.breadth||{},regime=r.regime||{},join=r.candidateIntersection||{},meta=r.snapshotMetadata||{}；保留 analysis/result 两种既有形态优先，只在 ok===true 且前两者缺失时采用扁平顶层。:259 在原 summary.innerHTML 之后加 globalThis.V6MarketJudgmentSummary?.render?.(r);，可选链保证缺桥时原流程逐字不变。其余全文与 HEAD 逐字一致（已由 git show HEAD 全文比对断言验证）。",
+   "before": "代理用 git show HEAD 覆盖两个既存生产文件、并把 HEAD 不存在的新桥文件按等效空态处理，新测试 5 项 0 pass / 5 fail。",
+   "after": "恢复修复版 5 pass / 0 fail，复跑两次一致；主代理统一红态覆盖（4 个已跟踪生产文件）下三个新测试合计 16 项 3 pass / 13 fail，恢复后 16/16/0。",
+   "test": "tests/live-market-judgment-workbench.test.js 复用 market-phenomena-breadth-daily-display.test.mjs:23-40 的 receipts()（researchLiveMarket + createBreadthDailyTracker，含 notedGap/persistence）与 vm DOM harness，注入 V6MarketJudgmentProjection 与 fetch stub；断言桥接与容器、最小源码差异、四卡非「不可用」且投影出现、无第二次请求、篡改 captureFingerprint/forwardFilled/gapBreaksRun 整块 unknown、缺桥不影响既有流程、Status/Risk/Candidates 文案与 HEAD 逐字一致。"
+  },
+  {
+   "id": "WB-78-B",
+   "workItem": "新增只读投影桥",
+   "consumer": "public/assets/market-judgment-summary.js 由 research.html:203 普通脚本同步加载，导出 globalThis.V6MarketJudgmentSummary={render}；render(r) 调同源 module 桥 globalThis.V6MarketJudgmentProjection（= public/nova/market-judgment-view.mjs#projectMarketJudgment，未改、未复制），只消费 {status,title,description,metrics,sections} 纯数据投影。",
+   "implementation": "54 行 IIFE；check() 严校验 status==='descriptive-unverified'、title/description 非空字符串、metrics 为二元组文本数组、sections 为 {title,note,rows} 数组；缺函数、status==='unknown'、字段任一不符或投影抛错一律 unknown(host,可核原因)，不显数值、不补零、不显示概率、不生成交易/通知/晋级入口。全部 createElement+textContent，无 innerHTML、无 fetch、无定时器；固定文案明确「描述性只读观察，不改变正式评分或股票池」。",
+   "test": "同上测试文件的 #4 篡改回执整块 unknown、#5 缺桥流程两支覆盖。"
+  },
+  {
+   "id": "WB-78-C",
+   "workItem": "页面容器与同源 module 桥",
+   "consumer": "research.html:172 新增 <div id=\"liveMarketJudgment\" aria-live=\"polite\"></div> 落在 #liveMarketSummary 与 #liveMarketCandidates 之间；:203 在既有 script 区末尾追加 <script src=\"/assets/market-judgment-summary.js\"></script> 与 <script type=\"module\">import {projectMarketJudgment} from '/nova/market-judgment-view.mjs'; globalThis.V6MarketJudgmentProjection=projectMarketJudgment;</script>。",
+   "implementation": "既有 script 顺序与 v= 版本号逐字未改（测试断言与 HEAD 一致）。module 为 defer、普通脚本同步执行，点击时桥已就绪；同源绝对路径写法与既有 public/assets/v6-studio.js 的 await import('/nova/close-scan-panel.mjs') 一致。无新接口、无跨域请求。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 server.js:30697-30715 与 research-read-reply.js 确认扁平回执合同；grep 全仓确认唯一前端消费者；复核四个生产文件 diff 仅 :247/:259/:172/:203 四处增量；统一红态以 git show HEAD 覆盖 4 个已跟踪生产文件跑三个新测试得 3/16，恢复后 cmp 逐字验证并复跑 16/16/0。",
+  "adjacent": "相邻组合（含 live-market-ui-integration、decision-workspace-ui、research-workbench、observed-regime-workbench、market-phenomena-breadth-daily-display、live-market-research、intelligence-view-governance-drift-readout、research-governance-cache、governance-industry-horizon-readout、intelligence-research 及 5 个 deep-research* 共 15 文件）：修复树 136/124/12，HEAD 566500c 独立基线工作树同为 136/124/12，失败编号 25,26,44,45,46,48,51,55,56,57,58,64 逐条一致，均为既有 Windows 0700/0600/flock/HTTP 夹具门，业务断言未执行、不计通过。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-07；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致。",
+  "projectCheck": "npm run check exit=0、failures=[]（435 前端模块语法核验通过）；git diff --check=0；新增/改动 8 个文件 node --check 全通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "本批 4 个生产文件全在 public/ 前端目录，实测 diagnosticImplementationManifest({root}) 修复树与 HEAD 基线树同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356、闭包 455 文件不变；public/nova/market-judgment-view.mjs 与 server.js 未改。四份名单（policyFiles 16、SEEDS 26、research-workspace.js:15 files 24、signal-rule-manifest.js:5 FILES 25）均不含本批生产文件，未改任何名单或 SEEDS。",
+  "distinction": "既无 implementationFingerprint 变化，也无 factor-candidate-prereg.js 的 policyFiles 预注册算法源码指纹失效；旧诊断复用不受影响。"
+ },
+ "tradeoffs": [
+  "优先保留 data.analysis/data.result 两种既有形态，只在 ok===true 且两者缺失时兜底扁平顶层，避免把正式回执合同改成前端方便的结构，也不误把失败回执（ok!==true）当成研究结论。",
+  "投影通过同源 module 桥复用既有 projectMarketJudgment 纯函数，未复制算法、未新增后端接口或请求；桥缺失时可选链守卫使原页面流程逐字不变。",
+  "新桥文件在 HEAD 无路径，红态覆盖以 HEAD 等效空态处理，其余断言按 git show HEAD 全文比对。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时、浏览器回读需 Playwright/真机与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "server.js、src/core/live-market-research.js、src/server/research-read-reply.js、public/nova/market-judgment-view.mjs、其它并行代理独占文件均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 research-workbench.js 的 :247 与 :259、research.html 的 :172 与 :203，删除新增桥文件与新增测试即可恢复旧页面；不涉及历史档案、账户文件、通知、部署或后端合同。"
+}
