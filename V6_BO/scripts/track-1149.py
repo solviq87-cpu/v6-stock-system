@@ -7171,6 +7171,31 @@ def build():
             entry.update(history200Proof=hfile200,
                          basis='原双端批次2652；另将次日实收6份日线补入独立历史复算至2658。未改首次可知时间，未用后取数据补签原批。',
                          remainingCondition='原件 remaining 中328只当日均有量额，缺上市日期及合格完整序列。需原上市及停牌区间和独立日线核准。601988冲突隔离。')
+    upfile201,up201=receipt('upgrade201')
+    offFile202,off202=receipt('offline202')
+    require([p['sha'] for p in up201['packages']]==['6a327f116ac516ceb01781369a79723a20e9b374',off202['coverageFailure']['commit']]
+            and all(p['files']==2644 and not p['production'] for p in up201['packages'])
+            and not up201['completeForScope'] and not up201['physicalDevice']
+            and [v['checked'] for v in up201['views']]==[13,25,13,25],'升级样本变化')
+    require(not off202['live'] and not off202['physicalDevice']
+            and [v['width'] for v in off202['views']]==[1440,390]
+            and all(v['offlineDisabled'] and v['automaticPosts']==0 and v['manualPosts']==1
+                    and v['recovery']==200 and v['reported']==66 and v['returned']==50 for v in off202['views'])
+            and [v['width'] for v in off202['staleReplay']]==[1440,1440,390,390]
+            and all('当日竞价证据不可用' in v['auction'] if i%2 else v['sameBatch'] and v['sameCodes']
+                    for i,v in enumerate(off202['staleReplay'])),'重连重算回执不匹配')
+    for entry in result:
+        k=entry['id']
+        if k in ('SYS32','REPORT14'):
+            entry.update(upgrade201Proof=upfile201)
+        if k=='SYS32':
+            entry.update(basis='6a327f11 与 6cee552b 各2644文件核对，隔离升级双角色原样本13命中、25评分一致。后续断网修复不在此包内。')
+        if k in ('STATE03','STATE05','STATE08','UI13','SYS49'):
+            entry.update(offline202Proof=offFile202)
+        if k in ('STATE05','STATE08','UI13'):
+            entry['basis']+=' 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。'
+        if k=='SYS49':
+            entry['basis']+=' 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。'
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

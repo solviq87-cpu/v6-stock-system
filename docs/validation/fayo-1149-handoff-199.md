@@ -14,3 +14,11 @@
 fayo-1149-history200.json 只补本地新增 6 份。原 334 只与 12 月 23 日 pm/.kline_cache 按代码、来源和截止日交集，原 prepare-scan-history.js 用仅本地的 fetchKlineThs 输入，completedHistory 及 reportedCloseMatches、evaluate 验证后，在原 backfill.lock 下排他写入 increment22b。逐件回读与原始 JSON 内容相同。原 frozen189 未动，回退指向该目录。未下载。
 
 buildCloseScan 在 close22/ths、auction152、increment22b 上按 12 月 22 日重算，带原始收件时间。新批 2658 行可判定、502 评分、330 命中，换手输入 1656。此批未重复双端逐行验证，不与原双端批次拼接。余 328 只当日量额均正，原快照均缺上市日期，不能据此排除历史停牌或上市前区间。1 只冲突单列。
+
+## C03 断网与回读 201–202
+
+6cee552b 把四池重算交给正式读取的交易日、会话与批次校验。重算走 POST，不取归档捷径。verify-1149-recompute-replay.py 在 1440、390 两宽保留量化同批、竞价缺证据的结果。三组测试首轮 139 通过，1 项隔离用例漏载 marketSweepFocus，补实际函数后该项单独通过。
+
+verify-upgrade-replay.py --preopen-replay 核 6a327f11、6cee552b 相邻包，见 upgrade201。6cee552b 覆盖检查因安装限流失败，未作为完整 CI 通过。运行包未含后续断网改动。
+
+后续断网及权威读取失败作废未完成请求，恢复后先读取最新状态，不补发重算。127 项相关测试通过。FAYO_DATA_ROOT 指向含原始 opening140 及 roster 的目录，verify-1149-pool-offline.py 指定新输出路径可重现双宽断网与重连。offline202 记录无响应替换的浏览器结果，原行情为历史快照，不是实盘、真机或盘中签收。

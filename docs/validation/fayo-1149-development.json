@@ -10532,7 +10532,8 @@
       "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。",
       "exportIntegrityProof": "fayo-1149-export-integrity.json",
       "checkRunProof": "fayo-1149-ci196.json",
-      "upgrade196Proof": "fayo-1149-upgrade196.json"
+      "upgrade196Proof": "fayo-1149-upgrade196.json",
+      "upgrade201Proof": "fayo-1149-upgrade201.json"
     },
     {
       "id": "MD01",
@@ -11380,9 +11381,10 @@
       ],
       "proof": "fayo-1149-upgrade-replay.json",
       "state": 1,
-      "basis": "2531f20f 与 92040233 各2642文件核对，隔离升级前后双角色同样本13命中、25评分相符。仅历史样本。",
+      "basis": "6a327f11 与 6cee552b 各2644文件核对，隔离升级双角色原样本13命中、25评分一致。后续断网修复不在此包内。",
       "checkRunProof": "fayo-1149-ci196.json",
-      "upgrade196Proof": "fayo-1149-upgrade196.json"
+      "upgrade196Proof": "fayo-1149-upgrade196.json",
+      "upgrade201Proof": "fayo-1149-upgrade201.json"
     },
     {
       "id": "SYS33",
@@ -11541,8 +11543,9 @@
       "id": "SYS49",
       "signed": false,
       "state": 2,
-      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。",
-      "checkRunProof": "fayo-1149-ci196.json"
+      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。",
+      "checkRunProof": "fayo-1149-ci196.json",
+      "offline202Proof": "fayo-1149-offline202.json"
     },
     {
       "id": "STR01",
@@ -11920,6 +11923,7 @@
       ],
       "state": 2,
       "basis": "模拟盘本金调整、重置、改本金并清空已核对连续版本、双账隔离、旧请求拒绝及390丢失回执回读。其余写入按原清单继续。",
+      "offline202Proof": "fayo-1149-offline202.json",
       "paperRevisionProof": "fayo-1149-paper-revisions-193.json",
       "remainingCondition": "按 post-fields.csv 分组验证编辑写入、查看拒绝、重复点击和重启回读，禁止真实外发与交易。"
     },
@@ -12116,6 +12120,7 @@
       "state": 2,
       "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。",
       "batchOrderProof": "fayo-1149-batch-order.json",
+      "offline202Proof": "fayo-1149-offline202.json",
       "remainingCondition": "跨报价时效和交易段，核下游撤回旧判断并保留历史标签。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
@@ -12132,7 +12137,8 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。",
+      "offline202Proof": "fayo-1149-offline202.json",
       "remainingCondition": "断网后核旧快照标记、写操作限制和重连后的权威回读。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
@@ -12158,8 +12164,9 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。",
       "batchOrderProof": "fayo-1149-batch-order.json",
+      "offline202Proof": "fayo-1149-offline202.json",
       "remainingCondition": "从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {

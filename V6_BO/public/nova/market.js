@@ -1609,7 +1609,7 @@ export function renderOpportunities(route,ctx) {
  const readTime=curated?h('time',{class:'fy-muted','data-system-picks-read-time':'true'}):null;
  // Explicit editor action only. Polls, board selections, pagination and
  // automatic retries stay on the original publication read path.
- const canRecompute=()=>ctx.canEdit===true&&ctx.role==='edit'&&!ctx.readOnlyPreview&&!ctx.signal.aborted&&
+ const canRecompute=()=>ctx.connected!==false&&ctx.canEdit===true&&ctx.role==='edit'&&!ctx.readOnlyPreview&&!ctx.signal.aborted&&
   ctx.state?.trading===true&&!ctx.state?.closeSession;
  let recomputing=false;
  const executablePool=['quant','auction','intraday','wash'].includes(active[0]);
@@ -1620,7 +1620,10 @@ export function renderOpportunities(route,ctx) {
    try{await load(false,false,true);}
    finally{recomputing=false;recompute.disabled=!canRecompute();}
   },'quiet'):null;
- if(recompute)recompute.disabled=!canRecompute();
+ if(recompute){
+  recompute.disabled=!canRecompute();
+  ctx.onConnection?.(()=>{recompute.disabled=recomputing||!canRecompute();});
+ }
  const refreshResults=button(curated?'刷新结果':'读取最新结果',()=>curated||ctx.state?.closeSession?ctx.refresh({showSuccess:false}):load(),'primary');
  if(curated)view.append(
   h('header',{class:'fy-view-heading'},h('div',{},h('h1',{},active[1]),h('p',{},active[2])),refreshResults),
