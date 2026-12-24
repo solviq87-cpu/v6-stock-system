@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "0d9f124f7b008c0d61d2fb21b8425592d492b605",
+  "through": "60545e7b05869418bdf365758127a79f1340f8b3",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -543,6 +543,28 @@
       "evidence": [
         "fayo-1149-match249.json",
         "fayo-1149-upgrade249.json"
+      ]
+    },
+    {
+      "commit": "60545e7b05869418bdf365758127a79f1340f8b3",
+      "ids": [
+        "UI04",
+        "UI13",
+        "STATE02",
+        "STATE05",
+        "STATE08"
+      ],
+      "issue": "审批列表不可读时仍显示无待批准",
+      "cause": "启动时按空数组填写角标，未随实际读取更新，重读期间旧按钮仍可用",
+      "repair": "进入时清除旧操作，按实际回执区分未确认、待批数和已确认空列表",
+      "result": "15项通过。390批准再撤销、1440拒绝，两宽分别中断待批与设备查询后恢复，取消无写入。",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-frozen-device-action.py"
+      ],
+      "evidence": [
+        "fayo-1149-device251.json",
+        "fayo-1149-upgrade251.json"
       ]
     }
   ],

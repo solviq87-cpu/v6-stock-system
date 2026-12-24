@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==28
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==29
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮28条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮29条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     file247,pol247=receipt('policy247')
@@ -7804,7 +7804,7 @@ def build():
             entry.update(upgrade248Proof=upgrade248)
     file249,m249=receipt('match249')
     upgrade249,up249=receipt('upgrade249')
-    require(m249['commit']==fixes['through']==fixes['rows'][-1]['commit']==up249['packages'][-1]['sha']
+    require(m249['commit']==fixes['rows'][27]['commit']==up249['packages'][-1]['sha']
             and up249['packages'][-1]['sha256']=='32a02b4ea523133c7e74f8c651a883fc34985dd2f3379c55fdaa6db12afc75a1'
             and not up249['completeForScope'] and [v['checked'] for v in up249['views']]==[13,25,13,25]
             and m249['historicalOnly'] and not m249['allStrategies'] and m249['sameContent']
@@ -7828,6 +7828,22 @@ def build():
             entry['basis']+=' 两个隔离进程双宽12次搜索600276均取得行情分析与K线，原超时未归因。'
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade249Proof=upgrade249)
+    file251,d251=receipt('device251')
+    upgrade251,up251=receipt('upgrade251')
+    require(d251['commit']==fixes['through']==fixes['rows'][-1]['commit']==up251['packages'][-1]['sha']
+            and up251['packages'][-1]['sha256']=='4ccfed10ef83cef2e0d78deb4e016cae3d326cf611c9f47b111fc242804583d4'
+            and not up251['completeForScope'] and [v['checked'] for v in up251['views']]==[13,25,13,25]
+            and d251['isolated'] and not d251['externalDelivery'] and d251['tests']==15 and not d251['skipped']
+            and [(v['width'],v['allowed'],v['actions']) for v in d251['views']]==
+                [(390,True,['pending-approve','revoke']),(1440,False,['pending-approve'])]
+            and all(all(v[k] for k in ('unknownOnPartial','staleActionsCleared','pendingRecovered',
+                'confirmedEmpty','cancelNoWrite','readBack')) for v in d251['views']),'设备审批读回、断网恢复或升级核对失败')
+    for entry in result:
+        if entry['id'] in ('UI04','UI13','STATE02','STATE05','STATE08'):
+            entry.update(device251Proof=file251)
+            entry['basis']+=' 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade251Proof=upgrade251)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
