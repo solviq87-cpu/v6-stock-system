@@ -185,7 +185,8 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
       return {ok:true,result:{hash:event.hash,day:event.data.day}};
     }
     const dates=require('../core/research-calendar-source').readResearchCalendar({asOf:Date.now(),calendarFile:p.calendarFile}).tradeDates;
-    const {day,backlog}=api.dueReviewDay(api.dateList(p.root),dates,p);
+    const availableDays=api.dateList(p.root);
+    const {day,backlog}=api.dueReviewDay(availableDays,dates,p);
     let output={day:null};
     if(day){
       const result=api.dailyReview({...p,day,save:true,authorize:authorizedCheckpoint});
@@ -208,6 +209,14 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
       output.radarReview=require('../core/radar-review-demand').readRadarReviewDemand({root:p.radarRoot,workspaceRoot:p.workspaceRoot,
         calendarFile:p.calendarFile,through:p.through,cursor:p.radarReviewCursor});
     }catch{output.radarReview={scope:'original-public-radar-review-demand-v1',status:'unavailable',needed:[]};}
+    // Read-only horizon precheck shares this same calendar read, the same
+    // frozen-day roster and the same request instant as dueReviewDay above.
+    // It only describes due cohorts; it never appends, trades, claims an
+    // external timer or changes the existing sweep/freeze/review decision.
+    try{
+      output.horizonPrecheck=require('../core/pick-review-precheck').pickReviewHorizonPrecheck(
+        {tradeDates:dates,availableDays,through:p.through,prioritySlot:p.prioritySlot,after:p.after});
+    }catch{output.horizonPrecheck=null;}
     return {ok:true,result:output};
   }
   if(p.action==='evolution'){
