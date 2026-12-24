@@ -138,6 +138,104 @@ export function originalBarsReceipt(run,reply){
  return {revision:obs.revision,count:run.bars.length,recordedAt:obs.recordedAt,last:bars.at(-1)};
 }
 
+// Read-only projection of the workspace's own cost-stress, paired-comparison
+// and detection-intake receipts. No score is recomputed, no denominator is
+// shared with the original groups and no missing value becomes zero.
+const boundedScalar=x=>x===null||typeof x==='string'||typeof x==='boolean'||typeof x==='number'&&Number.isFinite(x);
+const finiteOrNull=x=>x===null||typeof x==='number'&&Number.isFinite(x);
+const stressTextFields=['system','version','regime','provider','evaluationMode','specificationHash'];
+const stressNumberFields=['horizon','averagePriceReturnPct','averageNetReturnPct','excessReturnPct','total','passed','rejected','unknown','pending','missing','blocked'];
+const strings=xs=>list(xs).filter(x=>typeof x==='string').join('；')||null;
+function costStressProjection(view){
+ const cutoff=view?.asOf,stress=view?.scorecard?.stress;
+ const unknown=reason=>({known:false,reason});
+ if(!Number.isSafeInteger(cutoff)||cutoff<=0)return unknown('本截点不可核');
+ if(!Array.isArray(stress))return unknown('原回执未提供成本压力敏感性数组');
+ const stamp=x=>x==null||(Number.isSafeInteger(x)&&x>0&&x<=cutoff);
+ if(!stamp(view.scorecard?.scope?.asOf))return unknown('原成绩单时点晚于本截点或无效');
+ const rows=[];
+ for(const item of stress){
+  if(!item||typeof item!=='object'||Array.isArray(item))return unknown('压力组条目不是对象');
+  const a=item.assumptions;
+  if(!a||typeof a!=='object'||Array.isArray(a)||!['feeBps','slippageBps','sellTaxBps'].every(k=>typeof a[k]==='number'&&Number.isFinite(a[k])&&a[k]>=0&&a[k]<=1000))
+   return unknown('假设成本 bps 不是有限非负数或超过1000');
+  if(!Array.isArray(item.groups)||item.groups.some(g=>!g||typeof g!=='object'||Array.isArray(g)))
+   return unknown('压力 groups 不是数组或含非对象项');
+  if(!stamp(item.asOf))return unknown('压力组时点晚于本截点或无效');
+  for(const g of item.groups){
+   if(!stamp(g.asOf))return unknown('压力分组时点晚于本截点或无效');
+   if(typeof g.evaluationMode!=='string'||!g.evaluationMode||!validHash(g.specificationHash))
+    return unknown('evaluationMode 或 specificationHash 非法');
+   const keys=[...stressTextFields,...stressNumberFields];
+   if(keys.some(k=>!Object.hasOwn(g,k)||!boundedScalar(g[k])))return unknown('压力分组存在缺失或非有限数值，不补零');
+   if(stressTextFields.some(k=>g[k]!==null&&typeof g[k]!=='string')||
+      stressNumberFields.some(k=>!finiteOrNull(g[k])))return unknown('压力分组字段类型非法');
+  }
+  rows.push({assumptions:a,groups:item.groups});
+ }
+ return {known:true,rows};
+}
+function pairedComparisonProjection(view){
+ const p=view?.pairedComparison,unknown=reason=>({known:false,reason});
+ if(!p||typeof p!=='object'||Array.isArray(p))return unknown('原回执未提供同口径配对比较');
+ if(!['not-selected','unmatched-inputs','matched-frozen-input','unavailable'].includes(p.status))return unknown('同口径配对比较状态不可核');
+ if(p.reason!=null&&typeof p.reason!=='string')return unknown('同口径配对比较原因不可核');
+ if(p.changes!=null&&(typeof p.changes!=='object'||Array.isArray(p.changes)))return unknown('同口径变化结构不可核');
+ if(p.systems!=null&&!Array.isArray(p.systems))return unknown('同口径体系对照结构不可核');
+ return {known:true,comparison:p};
+}
+function detectionIntakeProjection(view){
+ const d=view?.detectionSignalIntake,unknown=reason=>({known:false,reason});
+ if(!d||typeof d!=='object'||Array.isArray(d))return unknown('原回执未提供检测信号摄入');
+ if(d.schemaVersion!==1||d.kind!=='dtl-detection-signal-intake-readiness'||typeof d.status!=='string'||!d.status)
+  return unknown('检测信号摄入身份或状态不可核');
+ if(!['signals','rejected','retained'].every(k=>Array.isArray(d[k])))return unknown('检测信号摄入条目不是数组');
+ if(d.asOf!=null&&!(Number.isSafeInteger(d.asOf)&&d.asOf>0&&d.asOf<=view.asOf))return unknown('检测信号摄入时点晚于本截点或无效');
+ if(d.counts!=null&&(!d.counts||typeof d.counts!=='object'||Array.isArray(d.counts)))return unknown('检测信号摄入计数不可核');
+ if(d.adoption!=null&&(!d.adoption||typeof d.adoption!=='object'||Array.isArray(d.adoption)))return unknown('检测信号摄入采纳清单不可核');
+ if(d.counts&&Object.values(d.counts).some(x=>x!==null&&!(typeof x==='number'&&Number.isFinite(x))&&typeof x!=='object'))
+  return unknown('检测信号摄入计数存在非有限数值，不补零');
+ return {known:true,intake:d};
+}
+export function costStressReadout(view){
+ const stress=costStressProjection(view),paired=pairedComparisonProjection(view),intake=detectionIntakeProjection(view);
+ const assumptionDetail=(item,i)=>detail(`假设成本组 ${i+1} · 手续费 ${item.assumptions.feeBps}bps / 滑点 ${item.assumptions.slippageBps}bps / 卖出税 ${item.assumptions.sellTaxBps}bps`,
+  facts({'假设手续费 bps':item.assumptions.feeBps,'假设滑点 bps':item.assumptions.slippageBps,'假设卖出税 bps':item.assumptions.sellTaxBps,'本假设分组数':item.groups.length}),
+  ...item.groups.map(g=>detail(`${value(g.system)} · ${value(g.version)} · ${value(g.regime)} · ${value(g.horizon)}日 · ${value(g.provider)}`,
+   facts({'评估模式':g.evaluationMode,'规格摘要':g.specificationHash,'平均价格变化 %':g.averagePriceReturnPct,'成本后估计 %':g.averageNetReturnPct,'同口径超额 %':g.excessReturnPct,
+    '原始':g.total,'通过':g.passed,'拒绝':g.rejected,'未知':g.unknown,'待到期':g.pending,'缺少后续证据':g.missing,'受阻':g.blocked}))),
+  ...(item.groups.length?[]:[n('p','未知：该假设组未返回分组。','muted')]));
+ const p=paired.comparison,changes=p?.changes,intakeView=intake.intake,counts=intakeView?.counts,adoption=intakeView?.adoption;
+ return card('成本压力敏感性与同口径配对比较（只读）',
+  n('p',"假设成本压力敏感性（evaluationMode='sensitivity'），非真实成本、不与原 groups 相加或共分母、不改变正式权重或交易资格。",'muted'),
+  detail('假设成本压力敏感性',...(stress.known?stress.rows.map(assumptionDetail):[n('p',`未知：${stress.reason}`,'muted')])),
+  detail('同口径配对比较',...(paired.known?
+   [facts({'状态':p.status,'可核原因':p.reason,'业绩归因':p.performanceAttribution,'比较状态':changes?.status,'同一目标日':changes?.sameTarget,
+    '前一版本时点':clock(changes?.previousAsOf),'变化说明':changes?.meaning,
+    '条件变化条目':list(changes?.changes).length,'体系变化条目':list(changes?.systemChanges).length,'评估变化条目':list(changes?.assessmentChanges).length,'体系对照条目':list(p.systems).length}),
+    ...list(p.systems).filter(x=>x&&typeof x==='object').map(s=>row(value(s.system),`${value(s.before)} → ${value(s.after)} · ${value(s.version)}`)),
+    ...list(changes?.changes).filter(x=>x&&typeof x==='object').map(c=>row(value(c.name||c.condition),`${value(c.kind)} · ${value(c.before?.status)} → ${value(c.after?.status)}`)),
+    n('p',p.status==='unavailable'?'旧记录结构不完整，不能比较数值':'仅列举原回执的同口径比较字段；缺项保持未知，不推断增益。','muted')]:
+   [n('p',`未知：${paired.reason}`,'muted')])),
+  detail('检测信号摄入（描述性）',...(intake.known?
+   [facts({'状态':intakeView.status,'来源状态':intakeView.sourceStatus,'摄入截点':clock(intakeView.asOf),
+    '信号条目':intakeView.signals.length,'拒绝条目':intakeView.rejected.length,'保留条目':intakeView.retained.length,
+    '计数 · 已接受':counts?.accepted,'计数 · 被拒绝':counts?.rejected,'计数 · 保留':counts?.retained,
+    '计数 · 去重忽略':counts?.duplicateOccurrencesIgnored,'计数 · 草案优先':counts?.mergedDraftOverCase,'计数 · 身份冲突':counts?.conflictingIdentities,
+    '计数 · 已按种类':counts?.acceptedByKind,'采纳状态':adoption?.status,'入口兼容':adoption?.intakeCompatible,'待裁定条目':list(adoption?.requiredRulings).length,
+    '已登记预测问题数':intakeView.registeredForecastProblems,'登记问题读取状态':intakeView.registeredProblemsStatus,
+    '已写入':intakeView.writesPerformed,'可训练':intakeView.canTrain,'自动晋级':intakeView.autoPromotion}),
+    ...intakeView.signals.filter(x=>x&&typeof x==='object').map(s=>detail(`${value(s.signalKind)} · ${value(s.signalId)}`,
+     facts({'状态':s.status,'申报目标':s.objectiveProposed,'学习资格':s.learningEligible,'已登记同假设':s.alreadyRegisteredHypothesis,
+      '入口兼容':s.intakeCompatible,'可提交':s.submittable,'阻断原因':strings(s.blockers),'所需回执字段':strings(s.requiredReceiptFields)}))),
+    ...intakeView.rejected.filter(x=>x&&typeof x==='object').map(x=>row(`拒绝 · ${value(x.signalKind)}`,x.reason)),
+    ...intakeView.retained.filter(x=>x&&typeof x==='object').map(x=>row(`保留 · ${value(x.signalKind)}`,x.reason??x.status)),
+    ...list(adoption?.requiredRulings).filter(x=>x&&typeof x==='object').map(r=>row(`${value(r.owner)} · ${value(r.field)}`,r.receiptRequired)),
+    n('p','仅按原字段描述性列举检测信号摄入状态、计数与原因；不生成阈值、晋级、通知或交易入口。','muted')]:
+   [n('p',`未知：${intake.reason}`,'muted')])),
+  n('p','规格摘要只核对 64 位十六进制形态，未重算成本口径、未认证外部来源或增益；未取得的值保持未知。','muted'));
+}
+
 export function renderRecords(ctx){
  const root=n('div',null,'research-records');
  const status=n('p','选择股票或直接读取已有研究档案。读取不会采集行情。','status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -442,6 +540,7 @@ export function renderRecords(ctx){
    const market=view.marketLinkage;if(market)body.append(card('大盘—板块—个股证据',facts({'状态':market.status,'交易日':market.tradeDate,'相同市场日':market.sameMarketTradeDate,'限制':market.limitation||market.reason}),...list(market.boards||market.industryBoards).map(x=>detail(x.name||x.code,facts({'板块类型':x.category,'相对收益':x.return,'证据时点':clock(x.knownAt)})))));
   }else if(activeTab==='scorecard'){
    body.append(card('策略前向成绩',...list(view.scorecard?.groups).map(g=>detail(`${value(g.system)} · ${value(g.regime)} · ${g.horizon}日`,facts({'状态':g.status,'策略版本':g.version,'原始 / 通过 / 拒绝 / 未知':`${g.total} / ${g.passed} / ${g.rejected} / ${g.unknown}`,'待到期':g.pending,'缺少后续证据':g.missing,'可观察价格样本':g.observedPriceCount,'成本化样本':g.modeledCount,'独立股票数':g.distinctSymbols,'独立信号日':g.independentSignalDays,'非重叠窗口':g.nonOverlappingWindows,'平均价格变化 %':g.averagePriceReturnPct,'成本后估计 %':g.averageNetReturnPct,'同口径超额 %':g.excessReturnPct}))),...list(view.scorecard?.limitations).map(text=>n('p',text,'muted'))));
+   body.append(costStressReadout(view));
    const f=view.forecastEvaluation||{};body.append(card('模型前向评测',facts({'状态':f.status,'输入比较口径':f.inputComparison,'配置组数':f.groupTotal,'记录总数':f.total}),...list(f.groups).map(g=>detail(`${g.model?.id||'未知模型'} / ${g.model?.revision||'未知版本'} · ${g.horizon}日`,forecastGroupFacts(g))),...list(f.pairs?.rows).map(p=>detail(`${p.modelA?.id} ↔ ${p.modelB?.id} · ${p.horizon}日`,facts({'同输入配对样本':p.samples,'A 已观察 / 已冻结':p.coverageA?String(p.coverageA.observed)+' / '+p.coverageA.frozen:null,'B 已观察 / 已冻结':p.coverageB?String(p.coverageB.observed)+' / '+p.coverageB.frozen:null,'MAE A':p.maeA,'MAE B':p.maeB,'误差差值 A−B':p.deltaMaeAminusB}))),...list(f.rows).map(x=>row(`${x.symbol} ${x.targetDate}`,`${value(x.status)} · 预测 ${value(x.point)} / 实际 ${value(x.actual)} · 误差 ${value(x.absoluteError)}`)),n('p','子集覆盖只统计有效区间结果；缺失结果须结合全部到期覆盖边界查看。模型声明的价格区间目标不等于盈利概率或独立校准认证。','muted'),...list(f.limitations).map(text=>n('p',text,'muted'))));
    body.append(forecastHorizonView(f.horizonContexts));
   }else if(activeTab==='defense'){
