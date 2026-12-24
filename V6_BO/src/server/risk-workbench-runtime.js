@@ -12,8 +12,90 @@ const {digest}=require('../core/research-workspace-store');
 const planObserver=require('../core/paper-plan-observer');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
+const dedupAudit=require('../core/notification-dedup-audit');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const list=value=>Array.isArray(value)?value:[];
+// The reserved-dedup diagnostic is a read-only projection of the SAME lifecycle
+// view and the SAME clock sample already taken by read(). It grants no new
+// authority, request, read or reserved-key source. Any missing/forged contract
+// becomes one unknown block with a verifiable reason: no zero-filled coverage,
+// no verified-cooldown claim and no notification or trade entry.
+const DEDUP_LIFECYCLE=new Set(['first-seen','escalated','resolved','reopened']);
+const DEDUP_KINDS=new Set(['ordinary','enhanced','risk','correction']);
+const DEDUP_VERDICTS=new Set(['unknown','reservation-observed']);
+const DEDUP_HYPOTHETICAL=new Set(['eligible','duplicate','independent-eligible']);
+const DEDUP_COOLDOWN=new Set(['unknown']);
+const DEDUP_STATUS=new Set(['unknown']);
+const DEDUP_REPORT_FIELDS=['schemaVersion','kind','diagnosticOnly','canTrade','canNotify','cooldownCoverage','summary','rows'];
+const DEDUP_SUMMARY_FIELDS=['inputEvents','events','invalid','reservedKeys','reservationObserved','unknown'];
+const DEDUP_LIFECYCLE_FIELDS=['index','kind','verdict'];
+const DEDUP_HYPOTHETICAL_FIELDS=['index','key','kind','verdict','hypotheticalVerdict'];
+const dedupClock=value=>Number.isSafeInteger(value)&&value>0&&value<8e15;
+const dedupHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+const dedupShape=(value,fields)=>!!value&&typeof value==='object'&&!Array.isArray(value)&&
+  Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
+const dedupUnknown=reason=>({schemaVersion:1,kind:'notification-dedup-audit',status:'unknown',reason,
+  diagnosticOnly:true,canNotify:false,canTrade:false,cooldownCoverage:'unknown',verdict:'unknown',
+  summary:null,rows:null});
+function dedupContractFailure(report,events,now){
+  const shape=dedupShape(report,DEDUP_REPORT_FIELDS)||
+    dedupShape(report,[...DEDUP_REPORT_FIELDS,'status'])&&DEDUP_STATUS.has(report.status);
+  if(!shape||report.schemaVersion!==1||report.kind!=='notification-dedup-audit'||
+    (report.status!==undefined&&!DEDUP_STATUS.has(report.status))||report.diagnosticOnly!==true||
+    report.canNotify!==false||report.canTrade!==false||!DEDUP_COOLDOWN.has(report.cooldownCoverage))
+    return 'NOTIFICATION_DEDUP_AUDIT_CONTRACT_INVALID';
+  const summary=report.summary,rows=report.rows;
+  if(!dedupShape(summary,DEDUP_SUMMARY_FIELDS)||!Array.isArray(rows)||
+    !dedupShape(summary.reservedKeys,['supplied','invalid','duplicate'])||
+    summary.reservedKeys.supplied!==null||summary.reservedKeys.invalid!==0||summary.reservedKeys.duplicate!==0||
+    summary.inputEvents!==events.length||summary.events!==rows.length||
+    !Number.isSafeInteger(summary.invalid)||summary.invalid<0||summary.invalid+rows.length!==events.length||
+    !Number.isSafeInteger(summary.reservationObserved)||summary.reservationObserved<0||
+    summary.unknown!==rows.length-summary.reservationObserved)
+    return 'NOTIFICATION_DEDUP_AUDIT_SUMMARY_INVALID';
+  const seen=new Set();let observed=0;
+  for(const row of rows){
+    if(!Number.isSafeInteger(row?.index)||row.index<0||row.index>=events.length||seen.has(row.index))
+      return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+    seen.add(row.index);
+    const event=events[row.index],hypothetical=dedupShape(row,DEDUP_HYPOTHETICAL_FIELDS);
+    if((!hypothetical&&!dedupShape(row,DEDUP_LIFECYCLE_FIELDS))||!DEDUP_VERDICTS.has(row.verdict)||
+      (!DEDUP_LIFECYCLE.has(row.kind)&&!DEDUP_KINDS.has(row.kind))||row.kind!==event?.kind)
+      return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+    if(hypothetical){
+      if(row.verdict!=='unknown'||DEDUP_LIFECYCLE.has(row.kind)||typeof row.key!=='string'||
+        row.key!==dedupAudit.dedupKeyOf(event)||!DEDUP_HYPOTHETICAL.has(row.hypotheticalVerdict))return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+      continue;
+    }
+    // A lifecycle verdict is only observed when the SAME view carries its real
+    // private-queue binding; absent reservation fields remain unknown.
+    if(!DEDUP_LIFECYCLE.has(row.kind)||!dedupHash(event?.eventId)||!dedupClock(event.eventRecordedAt)||
+      event.eventRecordedAt>now)return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+    if(row.verdict==='unknown')continue;
+    observed++;
+    if(!dedupClock(event.reservedAt)||event.reservedAt<event.eventRecordedAt||event.reservedAt>now||
+      event.deliveryId!==digest([event.eventId,'private-original-queue']))return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+  }
+  if(observed!==summary.reservationObserved)return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+  return null;
+}
+function notificationDedupAuditReadout(alertView,now){
+  if(!alertView||!Array.isArray(alertView.groups)||!dedupClock(now))
+    return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_VIEW_UNAVAILABLE');
+  const events=[];
+  for(const group of alertView.groups){
+    const rows=group?.notificationReview?.rows;
+    if(!Array.isArray(rows))return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_ROWS_UNAVAILABLE');
+    events.push(...rows);
+  }
+  let report;
+  try{report=dedupAudit.auditNotificationDedup({events,now});}
+  catch{return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_UNAVAILABLE');}
+  let failure;
+  try{failure=dedupContractFailure(report,events,now);}
+  catch{return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_UNAVAILABLE');}
+  return failure?dedupUnknown(failure):report;
+}
 // A timestamp from an unusable row cannot advance recovery for another symbol.
 function latestUsableMarkAt(quotes,now){
  let latest=null;
@@ -175,7 +257,8 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
           error:status.accountErrors[id],checkedAt:status.accountChecks[id],summary:status.lastError}))}});
     report.runtime={...status,accountErrors:{...status.accountErrors},accountChecks:{...status.accountChecks},
       plansObservedAt:plansAt||null,observationsReadAt:observationAt||null,
-      privateChannel:privateReady()?'configured':'unconfigured',notificationSource:'original-private-push-queue'};
+      privateChannel:privateReady()?'configured':'unconfigured',notificationSource:'original-private-push-queue',
+      notificationDedupAudit:notificationDedupAuditReadout(alertView,now)};
     return filterRiskWorkbench(report,code);
   }
 
