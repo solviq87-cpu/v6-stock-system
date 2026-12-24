@@ -497,6 +497,38 @@ def recompute_receipt(data,stamp,now,panel,cards):
                 bodySha256=hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':')).encode()).hexdigest())
 
 
+def rendered_pool_cards(view):
+    return view.locator('.fy-stock-card[data-code]').evaluate_all("""els=>els.map(el=>{
+            const price=role=>{
+                const raw=el.querySelector('[data-price-role='+role+'] strong')?.textContent.trim().replaceAll(',','');
+                return raw&&Number.isFinite(Number(raw))?Number(raw):null;
+            };
+            const opening=el.querySelector('[data-opening-code]');
+            return {code:el.dataset.code,current:price('current'),record:price('record'),
+                visible:el.getClientRects().length>0,
+                opening:opening?.dataset.openingCode===el.dataset.code?opening.innerText:null,
+                reasons:[...el.querySelectorAll('.fy-reason-tags .fy-tag')].map(t=>t.innerText)};
+
+        })""")
+
+
+def alternate_layout(view,panel,data,stamp,width,first):
+    """Observe only responsive layout. Never use this as another POST or fresh price."""
+    other=1440 if width==390 else 390
+    view.set_viewport_size(dict(width=other,height=900))
+    actual=view.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(innerWidth))))")
+    if actual!=other or not panel.is_visible():return
+    text=panel.inner_text(timeout=1000)
+    cards=rendered_pool_cards(view)
+    now=clock()
+    if not 0<=now-stamp['stockSnapshotAt']<=600000:return
+    second=recompute_receipt(data,stamp,now,text,cards)
+    if (second and second['sameBatch'] and second['sameCodes'] and first['readout']==text
+            and first['bodySha256']==second['bodySha256'] and all(c['visible'] for c in cards)):
+        return dict(width=other,observedAt=now,rendered=cards,readout=text,
+                    fieldComparisons=second['fieldComparisons'],mode='same-page-resize')
+
+
 def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gaps=None):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=900),
@@ -548,22 +580,19 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
                                      displayedReason=reason,
                                      **pool_gap(data,stamp,now)))
                 return None
-        cards=view.locator('.fy-stock-card[data-code]').evaluate_all("""els=>els.map(el=>{
-            const price=role=>{
-                const raw=el.querySelector('[data-price-role='+role+'] strong')?.textContent.trim().replaceAll(',','');
-                return raw&&Number.isFinite(Number(raw))?Number(raw):null;
-            };
-            const opening=el.querySelector('[data-opening-code]');
-            return {code:el.dataset.code,current:price('current'),record:price('record'),
-                visible:el.getClientRects().length>0,
-                opening:opening?.dataset.openingCode===el.dataset.code?opening.innerText:null,
-                reasons:[...el.querySelectorAll('.fy-reason-tags .fy-tag')].map(t=>t.innerText)};
-
-        })""")
+        cards=rendered_pool_cards(view)
         now=clock()
         sample=matched_recompute(data,stamp,now,cards)
         receipt={} if read_only else dict(postReceipt=recompute_receipt(data,stamp,now,readout,cards))
         if not sample and gaps is not None:
+            first=receipt.get('postReceipt')
+            if first and first['sameBatch'] and first['sameCodes'] and now-stamp['publishedAt']>15000:
+                # The instant window has closed. Keep the original even if resizing fails.
+                try:
+                    layout=alternate_layout(view,panel,data,stamp,width,first)
+                    if layout:first['alternateLayout']=layout
+                except Exception as error:
+                    first['layoutError']=type(error).__name__
             gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,screenRows=len(cards),
                              **receipt,**pool_gap(data,stamp,now)))
         return dict(sample,width=width,**receipt) if sample else None
@@ -808,12 +837,14 @@ def paired_window(result,page,base,token,stamp,read,post_first):
             # The youngest possible published quote has expired. No clicks on stale batches.
             if clock()-stamp['publishedAt']>15000:return
             try:
+                before=len(gaps)
                 item=recompute_screen(page,base,token,width,name,path,stamp,read_only=readonly,gaps=gaps)
                 if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:return
                 if not item:
                     # A missing instant quote does not invalidate the independent
                     # POST field observations. Keep both widths if time permits.
-                    if not readonly and gaps and (gaps[-1].get('postReceipt') or {}).get('sameBatch'):continue
+                    if (not readonly and len(gaps)>before and gaps[-1].get('version')==version
+                            and gaps[-1].get('width')==width and (gaps[-1].get('postReceipt') or {}).get('sameBatch')):continue
                     break
                 screens.append(item)
                 pair=matched_pair(screens,version)

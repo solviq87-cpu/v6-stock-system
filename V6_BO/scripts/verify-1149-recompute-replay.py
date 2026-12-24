@@ -31,6 +31,10 @@ def exercise(browser,base,password,root):
                 assert raw['note'] in r['readout'] and '主动重算' in r['readout']
                 prices={v['code']:v['price'] for v in r['records']}
                 assert all(v['record']==prices[v['code']] and v['current'] is None for v in r['rendered'])
+                layout=r['alternateLayout']
+                assert layout['mode']=='same-page-resize' and layout['width']==1830-width
+                assert layout['readout']==r['readout'] and layout['fieldComparisons']==r['fieldComparisons']
+                assert len(layout['rendered'])==50 and all(v['record']==prices[v['code']] and v['current'] is None for v in layout['rendered'])
                 json.dumps(r,allow_nan=False)
     assert not (root/'wash-events').read_text()
     return dict(live=False,physicalDevice=False,notifications=0,simulatedClock=archive['clock']+60000,

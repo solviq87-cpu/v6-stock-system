@@ -284,4 +284,16 @@ class RadarScoreCapture(unittest.TestCase):
         views[-1]['score']='原策略分数 待核验 · 上次同口径 0.00'
         self.assertFalse(verify(r,'0.00'))
 
+
+
+class PairedPost(unittest.TestCase):
+    def test_prior_gap_cannot_trigger_second_click(self):
+        result=dict(evidence={},recomputeGaps={'FD191':[dict(version='old',width=390,postReceipt=dict(sameBatch=True))]})
+        stamp=dict(snapshotVersion='current',publishedAt=at('10:00'))
+        read=lambda _:dict(marketAcquisition=stamp)
+        screen=Mock(return_value=None)
+        with patch.dict(m['paired_window'].__globals__,clock=lambda:at('10:00:01'),recompute_screen=screen):
+            m['paired_window'](result,None,None,None,stamp,read,True)
+        self.assertEqual([call.args[3] for call in screen.call_args_list if call.args[4]=='quant' and not call.kwargs['read_only']],[390])
+        self.assertFalse(result['evidence'])
 if __name__=='__main__':unittest.main()
