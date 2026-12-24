@@ -100,7 +100,7 @@ function costStressOptions(input){
   }
   return options;
 }
-function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
+function runCompleteWorkbench(payload,{previousWatchStates=[],watchJournal=null}={}){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('研究输入必须是对象');
   if(payload.includeStrategyComparison!==undefined&&typeof payload.includeStrategyComparison!=='boolean')throw Error('同条件回放开关必须是布尔值');
   if(payload.includeHoldingPeriodComparison!==undefined&&typeof payload.includeHoldingPeriodComparison!=='boolean')throw Error('多期限研究开关必须是布尔值');
@@ -406,7 +406,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     proofLimit:'只签80.d/e/j形成物被原workbench入口消费、所供历史窗逐叶真实引擎评价与环境格观测及缺口披露；不签27/28/31/41-49/51上游成熟、全部策略已独立验证、统计优势或数据/因子独立贡献。'};
   const eightPointFlow=buildEightPointEvidence({history,selectionEvidence,
     publicRuleForwardAudit,reconciliation,strategies,calendar,previousWatchStates,
-    marketShockContext:payload.marketShockContext});
+    marketShockContext:payload.marketShockContext,watchJournal});
   return {schemaVersion:1,mode:'integrated-research',canTrade:false,verifiedLive:false,dataset:ds,calendar,
     backtest,paper:session.report,reconciliation,
     strategies,selectionEvidence,eightPointFlow,finalEvaluation80,

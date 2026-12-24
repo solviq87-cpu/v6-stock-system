@@ -15,13 +15,54 @@ const isoDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
  new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
 const safeString=(x,n=120)=>typeof x==='string'?x.slice(0,n):'';
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
+// Read-only receipt of an already committed local-private watch journal. The
+// report never writes a file, opens a request or claims external verification;
+// an absent or malformed receipt stays an honest cross-date persistence gap.
+const journalStatuses=new Set(['same-day-reused','local-private-saved']);
+const journalKeys=['status','revision','date','digest','sourceVerifiedExternally','canNotify'];
+const journalReceiptKeys=['journal','states'];
+const journalHex=/^[a-f0-9]{64}$/;
+const journalStages=new Set(['observe','focus','risk-review','weakening','archived']);
+const validJournalStates=states=>{
+ if(!Array.isArray(states)||states.length>10000)return false;
+ const seen=new Set();
+ for(const s of states){
+  if(!s||typeof s!=='object'||Array.isArray(s)||!/^\d{6}$/.test(s.symbol)||seen.has(s.symbol)||
+   !journalStages.has(s.stage)||!Number.isSafeInteger(s.streak)||s.streak<0||s.streak>10000||
+   !Number.isSafeInteger(s.misses)||s.misses<0||s.misses>10000||
+   (s.lastSeen!==null&&!isoDay(s.lastSeen))||
+   !['observed-research-only','unavailable'].includes(s.dataStatus)||
+   !Array.isArray(s.matched)||s.matched.length>100||
+   !Array.isArray(s.riskIds)||s.riskIds.length>100||
+   s.matched.some(id=>typeof id!=='string'||id.length>90)||
+   s.riskIds.some(id=>typeof id!=='string'||id.length>90)||
+   typeof s.reason!=='string'||s.reason.length>500)return false;
+  seen.add(s.symbol);
+ }
+ return true;
+};
+function readWatchJournalReceipt(value,previousWatchStates,date){
+ if(value===undefined||value===null||!Array.isArray(previousWatchStates))return null;
+ if(!value||typeof value!=='object'||Array.isArray(value))return null;
+ const own=Object.keys(value);
+ if(own.length!==journalReceiptKeys.length||journalReceiptKeys.some(k=>!own.includes(k)))return null;
+ const j=value.journal;
+ if(!j||typeof j!=='object'||Array.isArray(j))return null;
+ const fields=Object.keys(j);
+ if(fields.length!==journalKeys.length||journalKeys.some(k=>!fields.includes(k)))return null;
+ if(!journalStatuses.has(j.status)||!Number.isSafeInteger(j.revision)||j.revision<1||
+   !isoDay(j.date)||j.date!==date||!journalHex.test(j.digest)||
+   j.sourceVerifiedExternally!==false||j.canNotify!==false||
+   !validJournalStates(value.states))return null;
+ return {journal:j,states:value.states};
+}
 const keys=Object.freeze([
  ['market','大盘'],['sector','板块'],['stock','个股联动'],['explanation','入选解释'],
  ['risk','风控'],['learning','学习规则'],['publicRules','公开策略分层'],['testing','自动测试']
 ]);
 const note='仅为统一的历史研究证据摘要。数据来源自报、行情许可、真实提醒与实际部署均未验收；不产生下单或自动调权指令。';
 function buildEightPointEvidence({history,selectionEvidence,publicRuleForwardAudit,
- reconciliation,strategies,calendar,previousWatchStates=[],marketShockContext}={}){
+ reconciliation,strategies,calendar,previousWatchStates=[],marketShockContext,watchJournal=null}={}){
  if(!history||!Array.isArray(history.stocks)||!selectionEvidence||
    !reconciliation||!strategies||!calendar)throw Error('八项联动缺少已有完整研究输出');
  const quality=auditMarketData(history);
@@ -105,6 +146,7 @@ function buildEightPointEvidence({history,selectionEvidence,publicRuleForwardAud
   }
  }
  const watch=updateLifecycle({items:watchItems,previous:previousWatchStates,now:clock});
+ const receipt=readWatchJournalReceipt(watchJournal,previousWatchStates,date);
  const shock=assessMarketShock(marketShockContext,{asOf:clock});
  const officialWatch=new Set((selectionEvidence.researchWatchlist||[]).map(x=>x.symbol));
  const researchWatch=watch.states.filter(x=>officialWatch.has(x.symbol)&&
@@ -136,11 +178,13 @@ function buildEightPointEvidence({history,selectionEvidence,publicRuleForwardAud
    missing:sectorRows.length?['板块成分、覆盖率和实际资金流未经独立对账']:['缺少同日有效板块涨跌及行业映射']},
   stock:{status:selectionEvidence.status==='evaluated'?'historical-research-only':'unavailable',
    candidates:candidates.length,watch:researchWatch,
-   watchPools:watch.pools,watchStates:watch.states,
+   watchPools:watch.pools,watchStates:receipt?receipt.states:watch.states,
    previousStateCount:previousWatchStates.length,
    retainedUnavailableCount:watch.states.filter(x=>x.dataStatus==='unavailable').length,
-   notPersistedAcrossDates:true,
-   missing:['连续跨交易日观察池状态尚未由本次一键研究持久化；未验证券商行情和企业行为']},
+   notPersistedAcrossDates:receipt===null,
+   missing:receipt?['连续跨交易日观察池状态仅由本机私有文件保存，来源未经外部验证；未验证券商行情和企业行为']:
+    ['连续跨交易日观察池状态尚未由本次一键研究持久化；未验证券商行情和企业行为'],
+   ...(receipt?{journal:receipt.journal}:{})},
   explanation:{status:explanations.length?'historical-research-only':'unavailable',
    stocks:explanations,
    issuerHeadlinesUnverified:explanations.reduce((n,x)=>n+(x.issuerDocuments?.length||0),0),
