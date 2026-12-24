@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "cbcff8da62ef69c8b089278c93bc78835e0ed0ea",
+  "through": "6c4f400edb686b49933b0b675304fcf509a9905f",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -398,6 +398,28 @@
       "evidence": [
         "fayo-1149-grant238.json",
         "fayo-1149-upgrade238.json"
+      ]
+    },
+    {
+      "commit": "6c4f400edb686b49933b0b675304fcf509a9905f",
+      "ids": [
+        "C07",
+        "C11",
+        "STATE05",
+        "STATE08"
+      ],
+      "issue": "切回全部流水退回首次打开旧记录，偏好区外发数未随读取更新",
+      "cause": "仅网关受理筛选实时查询，其余筛选和计数读取启动快照",
+      "repair": "手动切换按原范围重新读取流水并更新外发数，失败清旧，按请求版本隔离迟到结果",
+      "result": "390从4到6，1440从6到8，断开后清旧、恢复后逐行对照，隔离环境外发0。42项通过",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-frozen-log-refresh.py",
+        "V6_BO/scripts/verify-log-counts.py"
+      ],
+      "evidence": [
+        "fayo-1149-logs239.json",
+        "fayo-1149-upgrade239.json"
       ]
     }
   ],

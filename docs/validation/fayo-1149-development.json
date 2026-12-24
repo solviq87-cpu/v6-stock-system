@@ -3727,7 +3727,7 @@
       ],
       "reviewProof": "fayo-1149-prefs216.json",
       "state": 2,
-      "basis": "双端取消不写，60/0/5 分钟冷却只变更原字段，C07/C25 与服务端逐版一致。实际外发未授权，未签收。",
+      "basis": "双端取消不写，60/0/5 分钟冷却只变更原字段，C07/C25 与服务端逐版一致。实际外发未授权，未签收。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
       "cooldownProof": "fayo-1149-preference-cooldown.json",
       "watchCapacityProof": "fayo-1149-watch-capacity.json",
@@ -3744,7 +3744,8 @@
       "policyProof": [
         "fayo-1149-push-policy.json",
         "fayo-1149-policy-start.json"
-      ]
+      ],
+      "logRefreshProof": "fayo-1149-logs239.json"
     },
     {
       "id": "C08",
@@ -3818,9 +3819,10 @@
         "补充03"
       ],
       "state": 2,
-      "basis": "冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。",
+      "basis": "冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
-      "receiptWindowProof": "fayo-1149-accepted-window.json"
+      "receiptWindowProof": "fayo-1149-accepted-window.json",
+      "logRefreshProof": "fayo-1149-logs239.json"
     },
     {
       "id": "C12",
@@ -10547,7 +10549,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮21条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮22条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10591,7 +10593,8 @@
       "upgrade235Proof": "fayo-1149-upgrade235.json",
       "upgrade236Proof": "fayo-1149-upgrade236.json",
       "upgrade237Proof": "fayo-1149-upgrade237.json",
-      "upgrade238Proof": "fayo-1149-upgrade238.json"
+      "upgrade238Proof": "fayo-1149-upgrade238.json",
+      "upgrade239Proof": "fayo-1149-upgrade239.json"
     },
     {
       "id": "MD01",
@@ -11469,7 +11472,8 @@
       "upgrade235Proof": "fayo-1149-upgrade235.json",
       "upgrade236Proof": "fayo-1149-upgrade236.json",
       "upgrade237Proof": "fayo-1149-upgrade237.json",
-      "upgrade238Proof": "fayo-1149-upgrade238.json"
+      "upgrade238Proof": "fayo-1149-upgrade238.json",
+      "upgrade239Proof": "fayo-1149-upgrade239.json"
     },
     {
       "id": "SYS33",
@@ -11646,7 +11650,8 @@
       "upgrade235Proof": "fayo-1149-upgrade235.json",
       "upgrade236Proof": "fayo-1149-upgrade236.json",
       "upgrade237Proof": "fayo-1149-upgrade237.json",
-      "upgrade238Proof": "fayo-1149-upgrade238.json"
+      "upgrade238Proof": "fayo-1149-upgrade238.json",
+      "upgrade239Proof": "fayo-1149-upgrade239.json"
     },
     {
       "id": "STR01",
@@ -12011,7 +12016,7 @@
       "id": "UI12",
       "signed": false,
       "state": 2,
-      "basis": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。",
+      "basis": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
       "manualInspectionProof": [
         "fayo-1149-frozen-inspection.json",
         "fayo-1149-detail-inspection.json"
@@ -12024,6 +12029,7 @@
       ],
       "channelEntryProof": "fayo-1149-channel-entry.json",
       "channelInterruptionProof": "fayo-1149-channel217.json",
+      "logRefreshProof": "fayo-1149-logs239.json",
       "remainingCondition": "从 C07 到 C11、C25 在隔离配置核保存、拒权、失败回滚与刷新回读，不调用真实发送。"
     },
     {
@@ -12256,8 +12262,9 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
       "offline202Proof": "fayo-1149-offline202.json",
+      "logRefreshProof": "fayo-1149-logs239.json",
       "remainingCondition": "断网后核旧快照标记、写操作限制和重连后的权威回读。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
@@ -12298,7 +12305,7 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "sessionRecoveryProof": "fayo-1149-session214.json",
@@ -12310,6 +12317,7 @@
       "manualWatchProof": "fayo-1149-session226.json",
       "newsContentionProof": "fayo-1149-contention234.json",
       "deviceActionProof": "fayo-1149-device237.json",
+      "logRefreshProof": "fayo-1149-logs239.json",
       "remainingCondition": "从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
