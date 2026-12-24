@@ -433,6 +433,15 @@ def export(out, sha=None):
                     else: mode,action=routes_by_id[k]
                     yield [k,title,status_name,mode,action,basis,need,when,source,sha]
             save('closure-actions.csv','原编号|任务|互斥状态|本轮可执行性|本轮处理|已有依据|具体缺口与复核条件|最早复验（北京）|证据或入口|受测提交',assignments())
+            if tasks['REPORT14'].get('ci231Proof'):
+                ready=[]
+                for k,title,state,mode,action,basis,need,when,source,version in assignments():
+                    if mode!='提交复核':
+                        continue
+                    require(state=='候选完成' and proofs[k] and all(f in snapshots for f in proofs[k]),
+                            '复核必须为未签候选且有原件 '+k)
+                    ready.append([k,meta[k]['执行模块'],title,action,basis,need,source,version])
+                save('ready-review.csv','原编号|模块|原验收对象|本次复核范围|本轮证据|复核边界|包内原件|提交版本',ready)
     repairs=tasks['REPORT12'].get('repairProof')
     if repairs:
         report=json.loads(read(repairs))

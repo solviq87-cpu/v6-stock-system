@@ -10565,7 +10565,7 @@
         "交付9"
       ],
       "state": 2,
-      "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。",
+      "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
@@ -10581,7 +10581,8 @@
       "upgrade220Proof": "fayo-1149-upgrade220.json",
       "upgrade224Proof": "fayo-1149-upgrade224.json",
       "upgrade227Proof": "fayo-1149-upgrade227.json",
-      "upgrade228Proof": "fayo-1149-upgrade228.json"
+      "upgrade228Proof": "fayo-1149-upgrade228.json",
+      "ci231Proof": "fayo-1149-ci231.json"
     },
     {
       "id": "MD01",
@@ -11434,7 +11435,7 @@
       ],
       "proof": "fayo-1149-upgrade-replay.json",
       "state": 1,
-      "basis": "0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。",
+      "basis": "0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
@@ -11449,7 +11450,8 @@
       "upgrade220Proof": "fayo-1149-upgrade220.json",
       "upgrade224Proof": "fayo-1149-upgrade224.json",
       "upgrade227Proof": "fayo-1149-upgrade227.json",
-      "upgrade228Proof": "fayo-1149-upgrade228.json"
+      "upgrade228Proof": "fayo-1149-upgrade228.json",
+      "ci231Proof": "fayo-1149-ci231.json"
     },
     {
       "id": "SYS33",
@@ -11609,7 +11611,7 @@
       "id": "SYS49",
       "signed": false,
       "state": 2,
-      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。",
+      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
       "matrix218Proof": "fayo-1149-matrix218.json",
@@ -11621,7 +11623,8 @@
       "upgrade220Proof": "fayo-1149-upgrade220.json",
       "upgrade224Proof": "fayo-1149-upgrade224.json",
       "upgrade227Proof": "fayo-1149-upgrade227.json",
-      "upgrade228Proof": "fayo-1149-upgrade228.json"
+      "upgrade228Proof": "fayo-1149-upgrade228.json",
+      "ci231Proof": "fayo-1149-ci231.json"
     },
     {
       "id": "STR01",

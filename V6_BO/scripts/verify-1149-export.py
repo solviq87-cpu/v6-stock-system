@@ -84,6 +84,13 @@ def verify(package, expected_commit=None):
                     else:
                         path=re.split(r'[: （]',source)[0]
                         assert path in sources or 'V6_BO/'+path in sources,(k,path)
+                if 'ready-review.csv' in z.namelist():
+                    ready=table('ready-review')
+                    assert len(ready)==len({r[0] for r in ready})
+                    assert ready==[[k,by_id[k][1],title,action,basis,need,source,version]
+                                   for k,title,state,mode,action,basis,need,when,source,version in actions
+                                   if mode=='提交复核' and state=='候选完成']
+                    assert all('evidence/'+p in z.NameToInfo for r in ready for p in r[6].split('、'))
         if 'intradayReview' in ledger:
             original_window=table('intraday-11')
             pending_window=table('current-intraday')

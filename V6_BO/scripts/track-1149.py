@@ -7520,6 +7520,18 @@ def build():
             entry.update(marketReturnProof=market_file230,queue213Proof=radar_file,
                          basis='12月23日14:30:35原件同批回放。编辑与观看均从雷达进入原行情总览，5583只名册版本一致。返回8只原信号无重复、无丢失，全部保持非当前。',
                          remainingCondition='仅复核新版入口复用与历史查阅。新信号、盘中时效及全策略进度另核。')
+    ci_file231,ci231=receipt('ci231')
+    require(ci231['commit']=='df83537ed943a36e0ff6f234bfa183a85b9fed10'
+            and len(ci231['checks'])==len({v['id'] for v in ci231['checks']})==25
+            and sum(c['conclusion']=='success' for c in ci231['checks'])==14
+            and {c['name']:c['condition'] for c in ci231['checks'] if c['conclusion']=='skipped'}
+                =={c['name']:c['condition'] for c in ci215['checks'] if c['conclusion']=='skipped'}
+            and {a['id'] for a in ci231['artifacts']}=={17780829536,17780818937},
+            '候选安装包或条件跳过与该次CI不符')
+    for entry in result:
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(ci231Proof=ci_file231)
+            entry['basis']+=' df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。'
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
