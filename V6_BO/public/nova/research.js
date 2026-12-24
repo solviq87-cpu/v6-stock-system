@@ -764,7 +764,230 @@ function renderReport(result,ctx,includeRules=true){
         dataTable([['规则',rule=>rule.sourceId],['名称',rule=>rule.label],['声明键',rule=>rule.declaredKey]],arr(adaptive.rules))),
       n('p','只读回执：pending-owner-ruling 保持待裁定，未知环境格保留可核原因与缺项；不显示概率、收益排名或交易、通知、晋级入口。','fy-note'));
   }
+  // WB-96: the two 80.d/80.e registry projections already formed by
+  // finalEvaluation80 now have a consumer on the original integrated-research
+  // report. Read-only: no request, timer, control or derived verdict. A failed
+  // contract gate collapses THAT field's whole segment to unknown with a
+  // checkable reason instead of zero-filling or claiming an evaluation.
+  function environmentStrategyRegistryReadout(report){
+    const e=report?.finalEvaluation80,m=e?.environmentStrategyMatrix80d,a=e?.allStrategyEvaluation80e;
+    const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+    const hex64=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+    const text=(x,max=400)=>typeof x==='string'&&x.length>0&&x.length<=max;
+    const count=x=>Number.isSafeInteger(x)&&x>=0;
+    const strings=x=>Array.isArray(x)&&x.every(v=>typeof v==='string'&&v.length>0);
+    const conditions=(x,c)=>Array.isArray(x)&&x.length===1&&x[0]===c;
+    const fixed=()=>n('p','固定标注：形成矩阵/评价汇编不等于内容成熟或全部策略已独立验证；缺格为 unknown-not-supplied；completeness 仍 pending-owner-ruling（待归属方裁定，未裁定）；cell/证据 hash 与 scope 由上游产物供给，本层不认证来源；不产出排名/晋级/交易或通知结论。','fy-note');
+    const unknown=(title,fields)=>reason=>box(title+' · 整段未知',
+      '最终评价回执未通过形状核验，本次整段保持未知；不补零、不把 unknown 写成 0 或已评价，不列 matrix/rows，不生成交易、通知或晋级入口，注册清单完整性仍待归属方裁定。',
+      facts([['可核原因',reason],...fields.map(label=>[label,'未知'])]),
+      n('p','未知不等于零或未通过；未取得可核验原件时不列逐格/逐叶明细或排名结论。','fy-note'),fixed());
+    const matrixUnknown=unknown('80.d 注册策略环境矩阵',['80.d 形成状态','80.d kind','注册清单完整性','环境格观测','所供格（suppliedCells）','矩阵指纹','逐格明细']);
+    const evaluationUnknown=unknown('80.e 全策略评价汇编',['80.e 形成状态','80.e kind','注册清单完整性','已评价策略','逐叶明细']);
+    const shared=[],sharedGate=(ok,reason)=>{if(!ok)shared.push(reason);};
+    sharedGate(report?.mode==='integrated-research','结果 mode 非 integrated-research');
+    sharedGate(object(e),'缺少 finalEvaluation80 回执');
+    sharedGate(e?.mode==='dtl-final-evaluation-80dej','最终评价 mode 不符');
+    sharedGate(e?.schemaVersion===1,'最终评价 schemaVersion 不符');
+    sharedGate(hex64(e?.dataFingerprint),'最终评价 dataFingerprint 不是 64 位十六进制指纹');
+    sharedGate(e?.canTrade===false,'最终评价 canTrade 不为 false');
+    sharedGate(e?.autoPromotion===false,'最终评价 autoPromotion 不为 false');
+    sharedGate(e?.contributionVerified===false,'最终评价 contributionVerified 不为 false');
+    const cellStatuses=['supplied-descriptive','unknown-not-supplied','unknown-duplicate-cell'];
+    const rowStatuses=['evaluated-descriptive','pending-owner-ruling','unknown-not-supplied','unknown-duplicate-evaluation'];
+    const maxRows=60;
+    function matrixPart(){
+      const problems=shared.slice(),gate=(ok,reason)=>{if(!ok)problems.push(reason);};
+      gate(object(m),'缺少 environmentStrategyMatrix80d 回执');
+      gate(m?.schemaVersion===1,'80.d schemaVersion 不符');
+      gate(['dtl-environment-strategy-matrix','dtl-environment-strategy-matrix-readout'].includes(m?.kind),'80.d kind 非原枚举');
+      gate(conditions(m?.originalConditions,'80.d'),'80.d originalConditions 不符');
+      gate(m?.formed===true||m?.formed===false,'80.d formed 非原布尔');
+      gate(m?.canTrade===false,'80.d canTrade 不为 false');
+      gate(m?.contentMature===false,'80.d contentMature 不为 false');
+      gate(m?.allStrategiesEvaluated===false,'80.d allStrategiesEvaluated 不为 false');
+      gate(m?.acceptanceRegistered===false,'80.d acceptanceRegistered 不为 false');
+      gate(m?.completeness==='pending-owner-ruling','80.d completeness 非 pending-owner-ruling');
+      if(m?.formed===false){
+        gate(m.kind==='dtl-environment-strategy-matrix-readout','80.d readout kind 不符');
+        gate(m.status==='unknown','80.d readout status 非 unknown');
+        gate(text(m.reason,180),'80.d readout 缺少可核 reason');
+        gate(m.matrix===undefined&&m.rows===undefined&&m.registryScope===undefined,'80.d readout 携带矩阵或范围字段');
+        return problems.length?matrixUnknown(problems.join('；')):matrixUnknown(m.reason);
+      }
+      gate(m?.kind==='dtl-environment-strategy-matrix','80.d kind 不符');
+      gate(['unknown','descriptive-only'].includes(m?.status),'80.d status 非原枚举');
+      gate(m?.registryScope==='source-enumerable-native-only','80.d registryScope 非 source-enumerable-native-only');
+      gate(strings(m?.environments)&&m.environments.length<=50&&
+        new Set(m.environments).size===m.environments.length,'80.d environments 不符');
+      const envs=arr(m?.environments),rows=arr(m?.matrix);
+      gate(count(m?.strategies)&&m.strategies>0,'80.d strategies 非有限计数');
+      gate(count(m?.suppliedCells)&&count(m?.unknownCells),'80.d 计数非有限数值');
+      gate(Array.isArray(m?.matrix),'80.d matrix 缺失');
+      gate(rows.length===(envs.length?m?.strategies:0),'80.d matrix 与 strategies 不一致');
+      if(!envs.length){
+        gate(m?.status==='unknown'&&m?.reason==='environments-not-declared','80.d 空环境清单缺少可核原因');
+        gate(m?.suppliedCells===0&&m?.unknownCells===0,'80.d 空环境清单计数不符');
+        for(const key of ['totalCells','invalidCells','unregisteredCells','duplicateCells','matrixFingerprint','limitations'])
+          gate(m?.[key]===undefined,'80.d 空环境清单形状不符：'+key);
+      }else{
+        gate(hex64(m?.matrixFingerprint),'80.d matrixFingerprint 不是 64 位十六进制指纹');
+        gate(count(m?.totalCells)&&count(m?.invalidCells)&&count(m?.unregisteredCells)&&count(m?.duplicateCells),
+          '80.d 计数非有限数值');
+        gate(m.totalCells===m.strategies*envs.length,'80.d totalCells 与声明分母不一致');
+        gate(m.suppliedCells+m.unknownCells===m.totalCells,'80.d 所供/未知格计数不自洽');
+        gate(m?.status==='descriptive-only'?m.suppliedCells>0:m?.suppliedCells===0,'80.d status 与所供格数不一致');
+        gate(m.reason===undefined,'80.d formed 态携带未知 reason');
+        gate(strings(m?.limitations)&&m.limitations.length>0,'80.d limitations 缺失');
+        let supplied=0,cells=0,duplicates=0;
+        const keys=new Set();
+        for(const row of rows){
+          gate(object(row),'80.d matrix 行非对象');
+          if(!object(row))continue;
+          gate(text(row.declaredKey),'80.d matrix 行 declaredKey 缺失或类型不符');
+          gate(!keys.has(row.declaredKey),'80.d matrix 行 declaredKey 重复');
+          keys.add(row.declaredKey);
+          gate(row.sourceId===null||text(row.sourceId),'80.d matrix 行 sourceId 类型不符');
+          gate(text(row.supportStatus),'80.d matrix 行 supportStatus 类型不符');
+          gate(object(row.cells),'80.d matrix 行 cells 非对象');
+          if(!object(row.cells))continue;
+          const cellKeys=Object.keys(row.cells);
+          gate(cellKeys.length===envs.length&&cellKeys.every(env=>envs.includes(env)),'80.d 逐格环境清单不符');
+          for(const env of envs){
+            const c=row.cells[env];
+            gate(object(c)&&cellStatuses.includes(c.status),'80.d 格状态非原枚举');
+            if(!object(c))continue;
+            cells++;
+            if(c.status==='unknown-duplicate-cell')duplicates++;
+            if(c.status==='supplied-descriptive'){
+              supplied++;
+              gate(hex64(c.evidenceHash),'80.d 所供格 evidenceHash 不是 64 位十六进制指纹');
+              gate(text(c.scope)&&!!c.scope.trim(),'80.d 所供格 scope 为空');
+              gate(c.samples===null||count(c.samples),'80.d 所供格 samples 非有限计数');
+              gate(c.meanNetReturnPct===null||finite(c.meanNetReturnPct),'80.d 所供格 meanNetReturnPct 非有限数值');
+            }else gate(c.evidenceHash===undefined&&c.scope===undefined,'80.d 未知格携带证据');
+          }
+        }
+        gate(cells===m.totalCells,'80.d 逐格数与 totalCells 不一致');
+        gate(supplied===m.suppliedCells,'80.d 所供格数与逐格状态不一致');
+        gate(m.unknownCells===m.totalCells-supplied,'80.d 未知格数与逐格状态不一致');
+        gate(m.duplicateCells===duplicates,'80.d duplicateCells 与逐格状态不一致');
+      }
+      if(problems.length)return matrixUnknown(problems.join('；'));
+      const basis=facts([['最终评价模式',e.mode],['数据指纹',e.dataFingerprint],
+        ['80.d kind',m.kind],['80.d 原条件',arr(m.originalConditions).join('、')],
+        ['80.d 形成状态',m.status],['注册清单完整性',m.completeness+'（待归属方裁定，未裁定）'],
+        ['注册清单范围',m.registryScope],['内容成熟（contentMature）',val(m.contentMature)],
+        ['全部策略已评价',val(m.allStrategiesEvaluated)],['验收已注册',val(m.acceptanceRegistered)],
+        ['交易资格（canTrade）',val(m.canTrade)]]);
+      if(m.status!=='descriptive-only')return box('80.d 注册策略环境矩阵 · 只读回执',
+        '按最终评价原件回显形成状态；未取得可核验所供格，不列计数、逐格数值或排名，缺格保持 unknown-not-supplied。',
+        basis,
+        n('p','本次仅形成矩阵，不是内容成熟或全部策略已评价：'+(m.reason??'无可核验所供格，逐格明细不列示')+'。','fy-note'),
+        ...arr(m.limitations).map(x=>n('p',x,'fy-note')),fixed());
+      return box('80.d 注册策略环境矩阵 · 只读回执',
+        '按最终评价原件回显计数与逐格状态；描述性所供格不构成独立贡献、内容成熟或公平可比裁定。',
+        basis,
+        facts([['环境清单',envs.join('、')],['声明策略 / 环境格',val(m.strategies)+' / '+val(m.totalCells)],
+          ['所供格（suppliedCells）',m.suppliedCells],['未知格（unknownCells）',m.unknownCells],
+          ['无效格 / 未注册格 / 重复格',val(m.invalidCells)+' / '+val(m.unregisteredCells)+' / '+val(m.duplicateCells)],
+          ['矩阵指纹',m.matrixFingerprint]]),
+        ...envs.map(env=>detail('逐格明细 · '+env+' 环境（按 environments 分组，最多 '+maxRows+' 叶）',
+          dataTable([['叶标识',row=>row.declaredKey],['来源标识',row=>row.sourceId??'未知'],
+            ['支持状态',row=>row.supportStatus],['格状态',row=>row.cells[env].status],
+            ['证据指纹',row=>row.cells[env].evidenceHash??'未知'],
+            ['范围',row=>row.cells[env].scope??'未知'],
+            ['样本',row=>row.cells[env].samples===null?'未知':number(row.cells[env].samples)],
+            ['平均净收益（%）',row=>row.cells[env].meanNetReturnPct===null?'未知':number(row.cells[env].meanNetReturnPct)]],
+            rows.slice(0,maxRows)),
+          n('p','该环境缺格为 unknown-not-supplied，不补零、不换算为已评价；cell 证据 hash 与 scope 仅为上游产物原样回显。','fy-note'))),
+        ...arr(m.limitations).map(x=>n('p',x,'fy-note')),fixed());
+    }
+    function evaluationPart(){
+      const problems=shared.slice(),gate=(ok,reason)=>{if(!ok)problems.push(reason);};
+      gate(object(a),'缺少 allStrategyEvaluation80e 回执');
+      gate(a?.schemaVersion===1,'80.e schemaVersion 不符');
+      gate(['dtl-all-strategy-evaluation','dtl-all-strategy-evaluation-readout'].includes(a?.kind),'80.e kind 非原枚举');
+      gate(conditions(a?.originalConditions,'80.e'),'80.e originalConditions 不符');
+      gate(a?.formed===true||a?.formed===false,'80.e formed 非原布尔');
+      gate(a?.canTrade===false,'80.e canTrade 不为 false');
+      gate(a?.acceptanceRegistered===false,'80.e acceptanceRegistered 不为 false');
+      gate(a?.completeness==='pending-owner-ruling','80.e completeness 非 pending-owner-ruling');
+      if(a?.formed===false){
+        gate(a.kind==='dtl-all-strategy-evaluation-readout','80.e readout kind 不符');
+        gate(a.status==='unknown','80.e readout status 非 unknown');
+        gate(text(a.reason,180),'80.e readout 缺少可核 reason');
+        gate(a.allStrategiesEvaluated===false,'80.e readout allStrategiesEvaluated 不为 false');
+        gate(a.rows===undefined&&a.registryScope===undefined,'80.e readout 携带逐叶或范围字段');
+        return problems.length?evaluationUnknown(problems.join('；')):evaluationUnknown(a.reason);
+      }
+      gate(a?.kind==='dtl-all-strategy-evaluation','80.e kind 不符');
+      gate(['unknown','descriptive-only'].includes(a?.status),'80.e status 非原枚举');
+      gate(a?.registryScope==='source-enumerable-native-only','80.e registryScope 非 source-enumerable-native-only');
+      gate(a?.allStrategiesIndependentlyVerified===false,'80.e allStrategiesIndependentlyVerified 不为 false');
+      gate(a?.reason===undefined,'80.e formed 态携带未知 reason');
+      gate(strings(a?.limitations)&&a.limitations.length>0,'80.e limitations 缺失');
+      for(const key of ['declaredLeaves','evaluated','pendingOwnerRuling','unknownNotSupplied','invalidEvaluations','unregisteredEvaluations'])
+        gate(count(a?.[key]),'80.e 计数非有限数值：'+key);
+      gate(Array.isArray(a?.rows),'80.e rows 缺失');
+      const rows=arr(a?.rows);
+      gate(rows.length===a?.declaredLeaves,'80.e rows 与 declaredLeaves 不一致');
+      gate(a?.evaluated+a?.pendingOwnerRuling+a?.unknownNotSupplied===a?.declaredLeaves,'80.e 计数与声明分母不一致');
+      gate(a?.evaluated<a?.declaredLeaves,'80.e 声称全部策略已评价');
+      gate(a?.status==='descriptive-only'?a.evaluated>0:a?.evaluated===0,'80.e status 与已评价数不一致');
+      let evaluated=0,pending=0,unknownRows=0;
+      const keys=new Set();
+      for(const row of rows){
+        gate(object(row)&&rowStatuses.includes(row.status),'80.e 行状态非原枚举');
+        if(!object(row))continue;
+        gate(text(row.declaredKey),'80.e 行 declaredKey 缺失或类型不符');
+        gate(!keys.has(row.declaredKey),'80.e 行 declaredKey 重复');
+        keys.add(row.declaredKey);
+        gate(row.sourceId===null||text(row.sourceId),'80.e 行 sourceId 类型不符');
+        gate(text(row.supportStatus),'80.e 行 supportStatus 类型不符');
+        if(row.status==='evaluated-descriptive'){
+          evaluated++;
+          gate(hex64(row.evidenceHash),'80.e 已评价行 evidenceHash 不是 64 位十六进制指纹');
+          gate(text(row.scope)&&!!row.scope.trim(),'80.e 已评价行 scope 为空');
+          gate(row.samples===null||count(row.samples),'80.e 已评价行 samples 非有限计数');
+        }else{
+          if(row.status==='pending-owner-ruling')pending++;else unknownRows++;
+          gate(row.evidenceHash===undefined&&row.scope===undefined,'80.e 未评价行携带证据');
+        }
+      }
+      gate(evaluated===a?.evaluated,'80.e 已评价数与逐行状态不一致');
+      gate(pending===a?.pendingOwnerRuling,'80.e 待裁定数与逐行状态不一致');
+      gate(unknownRows===a?.unknownNotSupplied,'80.e 未知数与逐行状态不一致');
+      if(problems.length)return evaluationUnknown(problems.join('；'));
+      const basis=facts([['最终评价模式',e.mode],['数据指纹',e.dataFingerprint],
+        ['80.e kind',a.kind],['80.e 原条件',arr(a.originalConditions).join('、')],
+        ['80.e 形成状态',a.status],['注册清单完整性',a.completeness+'（待归属方裁定，未裁定）'],
+        ['注册清单范围',a.registryScope],['全部策略已独立验证',val(a.allStrategiesIndependentlyVerified)],
+        ['验收已注册',val(a.acceptanceRegistered)],['交易资格（canTrade）',val(a.canTrade)]]);
+      if(a.status!=='descriptive-only')return box('80.e 全策略评价汇编 · 只读回执',
+        '按最终评价原件回显形成状态；未取得可核验已评价行，不列计数、逐叶明细或晋级结论，未覆盖叶保持 pending-owner-ruling / unknown-not-supplied。',
+        basis,n('p','本次仅形成评价汇编，不等于全部策略已独立验证；未知不写成 0 或已评价。','fy-note'),
+        ...arr(a.limitations).map(x=>n('p',x,'fy-note')),fixed());
+      return box('80.e 全策略评价汇编 · 只读回执',
+        '按最终评价原件回显计数与逐叶状态；描述性评价不构成独立验证、内容成熟或晋级裁定。',
+        basis,
+        facts([['声明叶 / 已评价',val(a.declaredLeaves)+' / '+val(a.evaluated)],
+          ['待归属方裁定 / 未供给',val(a.pendingOwnerRuling)+' / '+val(a.unknownNotSupplied)],
+          ['无效 / 未注册评价',val(a.invalidEvaluations)+' / '+val(a.unregisteredEvaluations)]]),
+        detail('逐叶评价明细 · 按 declaredKey（最多 '+maxRows+' 叶）',
+          dataTable([['叶标识',row=>row.declaredKey],['来源标识',row=>row.sourceId??'未知'],
+            ['支持状态',row=>row.supportStatus],['行状态',row=>row.status],
+            ['证据指纹',row=>row.evidenceHash??'未知'],['范围',row=>row.scope??'未知'],
+            ['样本',row=>row.samples===null||row.samples===undefined?'未知':number(row.samples)]],rows.slice(0,maxRows)),
+          n('p','pending-owner-ruling 与 unknown-not-supplied 逐叶明列，不补零、不改写为已评价；证据 hash 与 scope 由上游产物供给，本层不认证来源。','fy-note')),
+        ...arr(a.limitations).map(x=>n('p',x,'fy-note')),fixed());
+    }
+    return box('80.d/80.e 注册策略矩阵与全策略评价 · 只读回执',
+      '按最终评价原件逐字段只读展示 80.d 注册策略环境矩阵与 80.e 全策略评价汇编；两段各自独立过门，任一不符仅该段退回未知，不相互补零。',
+      matrixPart(),evaluationPart());
+  }
   if(r.mode==='integrated-research')el.append(environmentMatrixReadout(r));
+  if(r.mode==='integrated-research')el.append(environmentStrategyRegistryReadout(r));
   if(r.strategyComparison){
     el.append(renderStrategyComparison(r.strategyComparison));
     if(r.strategyComparison.scopeReview?.mode==='native-backtest-scope-review')
