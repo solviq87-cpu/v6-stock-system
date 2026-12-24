@@ -1,0 +1,41 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-97",
+ "workItem": "scheduleTrace 顶层合法纯投影接进原终端工作台前端真实消费者",
+ "capturedAt": "2026-12-24T22:40:00+08:00",
+ "baselineHead": "df63e2e",
+ "scope": "V6_BO/public/nova/terminal-workbench.js（+92/-2：:405 取 schedule、:406 stamp 增 schedule、:407-498 严格门 + 只读段、:510 updateReadout 末尾追加 ...scheduleBlock；既有代码仅 3 行改动）、新建 V6_BO/tests/terminal-workbench-schedule-trace-readout.test.mjs（263 行、7 测试）、新增本证据。未改 src/、server.js 或其它代理独占文件。",
+ "rootCause": "V6_BO/src/core/system-readiness.js:359 的 projectScheduledTrace（定义 V6_BO/src/core/runtime-trace.js:411-462）挂回执 :371，真实供给 server.js:739-740 _scheduleTrace、:25487 expect、:25502-25510 tracedInterval(5s/15s/30s/60s)、:15102 schedules:_scheduleTrace.report()；但 grep -rn scheduleTrace V6_BO/public/ = 0，readiness-diagnostics.mjs:58-59 只取 runtimeTrace 五字段，terminal-workbench.js:400-405 只消费 components/selfCheck/runtimeTrace 三族。",
+ "consumer": "/api/system/readiness（server.js:31038-31050）→ systemReadinessFor → buildSystemReadiness → public/nova/client.js:287 状态合并 → public/nova/app.js:653 → terminal-workbench.js:399 起的 paintReadiness（读 ctx.state?.systemReadiness）。",
+ "implementation": "严格门逐项复刻 projectScheduledTrace 合同：9 顶层/15 任务键白名单、6 status 与 11 SCHEDULE_STATES 枚举、id 正则唯一、interval/maxRun 范围、6 时点约束、计数自洽、lastSettledAt===max(lastReturnedAt,lastRejectedAt)||null、状态与回执协调、derived 一致、四 flags 恒 false、min(max(3*interval,interval+10000)) 过期语义、stale 需 unverified+reason+空 tasks；不符显示「未知 · 可核原因＋具体原因」，不补零、不把回调成功写成业务成功、不把状态标签当证据。合法才显示状态/观察时点/逐任务行，并固定标注三句（不等于业务成功或生产健康认证／外部监督未认证／不构成交易或通知依据）。scheduleTrace 纳入 :406 的 stamp 去重键，保证新回执变化能刷新。用既有 h/dateTime/updateReadout，无新请求/定时器/控件/innerHTML。",
+ "verification": {
+  "redGreen": "绿 7/7/0 → git show HEAD:V6_BO/public/nova/terminal-workbench.js 覆盖得红 0/7（7 fail）→ 恢复修复版 7/7/0，cmp 逐字一致；skipped 0。",
+  "adjacent": "组合 V6_BO/tests/v6-terminal-workbench.test.js + V6_BO/tests/fayo-scheduler-liveness.test.js + 新测试 = 43/43/0，0 skipped。测试用 V6_BO/tests/helpers/fayo-traced-scheduler-fixture.js 的 install 走真实 tracedInterval、注入时钟的 createScheduledTrace 冻结 report、buildSystemReadiness 造真实回执、v6-terminal-workbench.test.js 的 El/dom harness；覆盖 callbacks-observed、unverified+SCHEDULE_RECEIPT_STALE、上游 fail-closed、32 类伪造/缺失负例、stamp 刷新与去重、既有三族顺序文案、请求集 [/api/research/evolution] 与 1 个既有定时器不变、无新控件/监听器、路径均用 import.meta.url/createRequire 不依赖 cwd。",
+  "projectCheck": "node --check 两文件通过、git diff --check=0；剥离新增块后与 HEAD 逐字一致（stripped == HEAD: True）。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-12；3 个新测试组合 21/21/0，C37 86/62/24、C03 40/33/7 与 HEAD 基线一致。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "闭包实测 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4，public 命中 0、落点不在四份名单；未改 runtime-trace.js（IN 闭包且在 research-workspace.js:15 files(24) 名单内）、system-readiness.js 或 server.js，旧诊断不需重跑。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "时效基准用 result.asOf（与投影同源），客户端时钟偏差需外部监督确认。",
+  "marketPublicationTiming 仍 public 0 消费、readiness-diagnostics.mjs 未纳入 scheduleTrace（另代理独占），登记为后续候选。",
+  "并行代理对 system-readiness.js 的 WB-99 改动不影响本链，组合测试仍全绿。"
+ ],
+ "boundaries": {
+  "environmentGates": "本项无既有失败、无条件跳过；项目既有 Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络按统一复验集中登记保留，条件跳过 0、不计通过。",
+  "unchanged": ["不改 runtime-trace.js、system-readiness.js、server.js 或其它 public/ 文件", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "scheduleTrace 首次进入原终端工作台真实用户路径，严格门逐项复刻上游合同且纳入刷新去重键；红→绿与 43/43 组合回归无新增业务失败，指纹与四份名单不变。不是全系统验收或正式签收。"
+}

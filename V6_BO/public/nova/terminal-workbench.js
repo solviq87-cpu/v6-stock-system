@@ -402,7 +402,97 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
     const hooks=trace?.scope==='this-process-observed-stages'&&Array.isArray(trace.hooks)?trace.hooks.filter(r=>Object.hasOwn(hookLabels,r.stage)):[];
     const check=result?.selfCheck?.scope==='original-runtime-receipts-only'&&Array.isArray(result.selfCheck.modules)&&result.selfCheck.modules.length===8?result.selfCheck:null;
     const checkLabels={normal:'有回执',degraded:'降级／缺项',fault:'故障／冲突',unconfigured:'未配置',unchecked:'待核验'};
-    const stamp=JSON.stringify([rows,check,hooks,trace?.active,trace?.dropped,trace?.evicted]);if(stamp===readinessStamp)return;readinessStamp=stamp;
+    const schedule=result?.scheduleTrace;
+    const stamp=JSON.stringify([rows,check,hooks,trace?.active,trace?.dropped,trace?.evicted,schedule]);if(stamp===readinessStamp)return;readinessStamp=stamp;
+    // Strict read-only gate for the original scheduler-callback projection. The
+    // backend projector is fail-closed; a label alone is never business evidence.
+    const scheduleScope='declared-original-scheduler-callbacks',
+     scheduleStatuses=['not-configured','invalid-evidence','fault','unverified','callbacks-observed','warming'],
+     scheduleStates=['awaiting-registration','registration-missed','awaiting-first-callback','callback-missed',
+      'callback-overdue','callback-running','callback-overdue-running','callback-rejected','callback-returned',
+      'clock-unverified','observation-incomplete'],
+     scheduleFaults=['registration-missed','callback-missed','callback-overdue','callback-overdue-running','callback-rejected'],
+     scheduleTop=['schemaVersion','scope','status','observedAt','tasks','businessSuccessCertified','externalSupervisorCertified','canTrade','canNotify'],
+     scheduleKeys=['id','intervalMs','maxRunMs','status','expectedAt','registeredAt','lastCallbackAt','lastSettledAt',
+      'lastReturnedAt','lastRejectedAt','calls','active','dropped','businessSuccessCertified'],
+     scheduleTimes=['expectedAt','registeredAt','lastCallbackAt','lastSettledAt','lastReturnedAt','lastRejectedAt'],
+     issueTime=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
+    const scheduleGate=(raw,now)=>{
+     const reject=reason=>({reason});
+     if(!raw||typeof raw!=='object'||Array.isArray(raw))return reject('原调度回执未取得');
+     const stale=raw.reason==='SCHEDULE_RECEIPT_STALE',keys=Object.keys(raw);
+     if(raw.schemaVersion!==1||raw.scope!==scheduleScope||!scheduleStatuses.includes(raw.status)||
+        !Array.isArray(raw.tasks)||raw.tasks.length>64||scheduleTop.some(k=>!Object.hasOwn(raw,k))||
+        keys.some(k=>!scheduleTop.includes(k)&&!(stale&&k==='reason'))||
+        raw.businessSuccessCertified!==false||raw.externalSupervisorCertified!==false||
+        raw.canTrade!==false||raw.canNotify!==false)return reject('版本、范围、状态枚举、字段白名单或权限标志不符');
+     if(!issueTime(now))return reject('回执时点基准不可核验');
+     if(['not-configured','invalid-evidence'].includes(raw.status)){
+      if(raw.observedAt!==null||raw.tasks.length)return reject('不可用回执夹带时点或任务');
+      return {status:raw.status,observedAt:null,tasks:[],stale:false};
+     }
+     if(!issueTime(raw.observedAt)||raw.observedAt>now)return reject('观察时点不可核验或超前');
+     if(stale){
+      if(raw.status!=='unverified'||raw.tasks.length||now-raw.observedAt<=11000)return reject('过期原因与状态或时点不符');
+      return {status:'unverified',observedAt:raw.observedAt,tasks:[],stale:true};
+     }
+     const seen=new Set(),tasks=[];
+     for(const t of raw.tasks){
+      if(!t||typeof t!=='object'||Array.isArray(t)||
+         Object.keys(t).length!==scheduleKeys.length||scheduleKeys.some(k=>!Object.hasOwn(t,k))||
+         typeof t.id!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(t.id)||seen.has(t.id)||
+         !Number.isSafeInteger(t.intervalMs)||t.intervalMs<1000||t.intervalMs>3600000||
+         !Number.isSafeInteger(t.maxRunMs)||t.maxRunMs<t.intervalMs||t.maxRunMs>3600000||
+         !scheduleStates.includes(t.status)||t.businessSuccessCertified!==false||
+         scheduleTimes.some(k=>t[k]!==null&&(!issueTime(t[k])||t[k]>raw.observedAt))||
+         !issueTime(t.expectedAt)||!Number.isSafeInteger(t.calls)||t.calls<0||
+         !Number.isSafeInteger(t.active)||t.active<0||t.active>32||
+         !Number.isSafeInteger(t.dropped)||t.dropped<0||t.active+t.dropped>t.calls)return reject('逐任务字段、范围或计数不符');
+      if(t.status!=='clock-unverified'){
+       const {expectedAt:e,registeredAt:r,lastCallbackAt:c,lastSettledAt:s,lastReturnedAt:ok,lastRejectedAt:bad}=t;
+       if(r!==null&&r<e||c!==null&&(r===null||c<r)||
+          [s,ok,bad].some(v=>v!==null&&(r===null||v<r))||s!==(Math.max(ok??0,bad??0)||null)||
+          t.calls===0&&[c,s,ok,bad].some(v=>v!==null)||t.calls>0&&c===null||
+          t.dropped>0&&t.status!=='observation-incomplete'||
+          t.status==='observation-incomplete'&&t.dropped===0)return reject('时点顺序或结算自洽不符');
+       if(['awaiting-registration','registration-missed'].includes(t.status)){
+        if(r!==null||t.calls!==0)return reject('注册状态与回执不符');
+       }else if(['awaiting-first-callback','callback-missed'].includes(t.status)){
+        if(r===null||t.calls!==0)return reject('首回调状态与回执不符');
+       }else if(t.status!=='observation-incomplete'){
+        if(r===null||t.calls===0||t.active===0&&(s===null||s<c)||
+           ['callback-running','callback-overdue-running'].includes(t.status)&&t.active===0||
+           ['callback-returned','callback-rejected'].includes(t.status)&&t.active!==0||
+           t.status==='callback-returned'&&(ok===null||ok!==s)||
+           t.status==='callback-rejected'&&(bad===null||bad!==s))return reject('回调状态与结算不符');
+       }
+      }
+      seen.add(t.id);tasks.push(t);
+     }
+     const derived=!tasks.length?'not-configured':tasks.some(t=>scheduleFaults.includes(t.status))?'fault':
+      tasks.some(t=>['clock-unverified','observation-incomplete'].includes(t.status))?'unverified':
+      tasks.every(t=>['callback-returned','callback-running'].includes(t.status))?'callbacks-observed':'warming';
+     if(raw.status!==derived)return reject('汇总状态与逐任务回执不符');
+     if(tasks.length&&now-raw.observedAt>Math.min(...tasks.map(t=>Math.max(3*t.intervalMs,t.intervalMs+10000))))
+      return reject('回执已过原时效');
+     return {status:raw.status,observedAt:raw.observedAt,tasks,stale:false};
+    };
+    const scheduleView=scheduleGate(schedule,issueTime(result?.asOf)?result.asOf:Date.now());
+    const scheduleNotes=[h('p',{class:'fy-muted'},'仅声明的原有调度回调回执，不等于业务成功或生产健康认证'),
+     h('p',{class:'fy-muted'},'外部监督未认证'),h('p',{class:'fy-muted'},'不构成交易或通知依据')];
+    const scheduleBlock=scheduleView.reason?[
+     h('h4',{},'原调度回调回执'),h('p',{class:'fy-muted'},'未知 · 可核原因：'+scheduleView.reason),...scheduleNotes
+    ]:[
+     h('h4',{},'原调度回调回执 · '+scheduleView.status),
+     h('p',{class:'fy-muted'},'观察时点 '+(scheduleView.observedAt?dateTime(scheduleView.observedAt):'未取得')+
+      (scheduleView.stale?'；过期原因 SCHEDULE_RECEIPT_STALE':'')),
+     ...(scheduleView.tasks.length?[h('ul',{class:'fy-evidence-list','data-system-schedule-trace':true},
+      ...scheduleView.tasks.map(t=>h('li',{},h('strong',{},t.id+' · '+t.status),
+       h('small',{},'间隔 '+t.intervalMs+' ms；回调 '+t.calls+'；运行中 '+t.active+'；容量丢弃 '+t.dropped),
+       h('p',{},'期望 '+dateTime(t.expectedAt)+'；注册 '+dateTime(t.registeredAt)+'；最后回调 '+dateTime(t.lastCallbackAt)+
+        '；最后结算 '+dateTime(t.lastSettledAt)+'；最后返回 '+dateTime(t.lastReturnedAt)+'；最后拒绝 '+dateTime(t.lastRejectedAt)))))]:[]),
+     ...scheduleNotes
+    ];
     updateReadout(readinessBody,...(rows.length?[
      h('p',{class:'fy-muted'},'本项运行回执不等于数据授权、策略有效或交易许可。'),
      ...(check?[h('h4',{},'八组运行回执自检 · '+(checkLabels[check.status]||'待核验')),
@@ -418,7 +508,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
       h('p',{class:'fy-muted'},'运行中 '+(trace.active??'未知')+'；容量丢弃 '+(trace.dropped??'未知')+'；旧记录淘汰 '+(trace.evicted??'未知')),
       h('ul',{class:'fy-evidence-list'},...hooks.map(row=>h('li',{},h('strong',{},hookLabels[row.stage]+' · '+(row.status==='observed'?'已观察':'待观察')),
        h('small',{},'样本 '+row.samples+'；完成 '+row.completed+'；失败 '+row.failed+'；拦截 '+row.blocked+'；未知 '+row.unknown+'；跳过 '+row.skipped),
-       h('p',{},'计时样本 '+row.timedSamples+'；P50 '+(Number.isFinite(row.p50Ms)?row.p50Ms+' ms':'未知')+'；P95 '+(Number.isFinite(row.p95Ms)?row.p95Ms+' ms':'未知')))))]:[]));
+       h('p',{},'计时样本 '+row.timedSamples+'；P50 '+(Number.isFinite(row.p50Ms)?row.p50Ms+' ms':'未知')+'；P95 '+(Number.isFinite(row.p95Ms)?row.p95Ms+' ms':'未知')))))]:[]),...scheduleBlock);
    };
    ctx.onState?.(paintReadiness);ctx.signal?.addEventListener('abort',paintReadiness,{once:true});paintReadiness();
    const body=h('div',{'aria-live':'polite'}),research=section('分环境战法绩效','多头、震荡和空头下的成熟样本',body);
