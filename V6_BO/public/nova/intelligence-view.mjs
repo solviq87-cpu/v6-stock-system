@@ -387,6 +387,10 @@ function modelHistoryDetail(report){
  const factText=fact=>fact.kind==='time'?dateTime(fact.value):
   fact.kind==='count'?historyCount(fact.value):String(fact.value??'未知');
  const facts=h('dl',{},readout.facts.map(f=>h('div',{},h('dt',{},f.label),h('dd',{},factText(f)))));
+ // WB-100 C4: the pure gate already projects the per-candidate array
+ // (model-history-readout.mjs:95-114). Read back at most 20 of those rows
+ // verbatim; no new import, request, timer, control, verdict or authority.
+ const candidateRows=list(readout.candidates).slice(0,20);
  if(readout.status==='unknown')return detail(readout.title,h('div',{},
   paragraph(readout.description),paragraph('可核原因：'+readout.reason+'。'),facts,
   paragraph('不生成指标、不补零，也不提供可操作入口；原只读权限、生产权重与交易权限不变。'),
@@ -403,6 +407,17 @@ function modelHistoryDetail(report){
    {label:'原批准原因',value:r=>r.reason??'未知'}
   ],readout.rows),
   paragraph('归档候选 '+historyCount(readout.candidateCount)+' 条；归档候选仅计入只读对照条数，不写成已批准版本、不生成已认证权重或可升级结论。'),
+  candidateRows.length?detail('原批准版本与归档候选原始回执',h('div',{},
+   paragraph('归档候选逐项只读对照（不超过 20 项）：按原回执逐项回显候选标识、创建时点、状态串、基准版本与计数；不补零、不写成已批准版本、不列收益排名、不产出晋级建议，也不生成审批或交易入口。'),
+   h('dl',{},candidateRows.flatMap(row=>{
+    const counts=row.counts;
+    const countText=counts!==null&&typeof counts==='object'&&!Array.isArray(counts)?
+     Object.entries(counts).map(([key,value])=>key+' '+historyCount(value)).join(' / ')||'计数项目未知':'计数回执未知';
+    return [h('dt',{},'归档候选 '+String(row.id??'未知')),
+     h('dd',{},'创建时点 '+dateTime(row.createdAt)+' · 状态 '+String(row.status??'未知')+
+      ' · 基准版本 '+historyNumber(row.baseVersion)+' · 计数 '+countText)];
+   })),
+   paragraph('逐候选仍按原状态串只读对照，不改变权重、不代表可安装运行或可晋级。'))):null,
   evidenceDetails('原批准版本与归档候选原始回执',{facts:readout.facts,limits:readout.limits}),
   ...readout.limits.map(paragraph)));
 }
