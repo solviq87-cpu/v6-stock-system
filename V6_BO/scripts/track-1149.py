@@ -808,7 +808,9 @@ def build():
             set(r['rendered'])=={'C10','C24','C27','C28','C30'} for r in links),'卡片原入口不完整')
     maintenance_file,maintenance=receipt('paper-maintenance')
     require({x['width'] for x in maintenance}=={390,1440},'模拟双宽缺失')
-    for x in maintenance:
+    paper193_file,paper193=receipt('paper-revisions-193')
+    require(sorted((x['width'],x['lostReplies']) for x in paper193)==[(390,3),(1440,0)],'模拟盘回执丢失覆盖不完整')
+    for x in maintenance+paper193:
         base=120000+x['width']
         require(x['unchanged_other'] and not x['brokerConnected'] and x['viewer_anonymous_mutations']=='rejected',
                 '模拟维护越界')
@@ -818,6 +820,9 @@ def build():
             ack,paper_readback=operation['receipt'],operation['readback']
             require(ack['ok'] and ack['accountId']==paper_readback['accountId']=='pre' and ack['revision']==paper_readback['trackingRevision']==rev
                     and paper_readback['initial']==initial and paper_readback['cash']==cash,'模拟账本回读不一致')
+            if x in paper193:
+                require(ack['replica'] is False and ack['fingerprint']==paper_readback['trackingFingerprint']
+                        and paper_readback['enabled'] is False,'模拟账户版本指纹与实际回读不符')
     study_file,study=receipt('research-workspaces')
     require(set(study['widths'])=={'390','1440'},'研究双宽缺失')
     for width,x in study['widths'].items():
@@ -7099,6 +7104,9 @@ def build():
         if key=='SYS11':
             entry.update(reviewWindow='下一真实交易日下午14:42前进入原守候，观察至复盘落盘或16:00',
                          remainingCondition='原隔离守候启用 --sys11，核双端关闭后原服务扫描、跟踪、复盘和重开双端版本。')
+        if key=='UI13':
+            entry.update(paperRevisionProof=paper193_file,
+                         basis='模拟盘本金调整、重置、改本金并清空已核对连续版本、双账隔离、旧请求拒绝及390丢失回执回读。其余写入按原清单继续。')
         if key=='REVIEW12':
             entry['remainingCondition']='已拦截矛盾及不合法日期。仍需同日完整来源、正式冻结计划及下一交易日历史留档逐值验证。'
         if key in ('SYS01','SYS02'):

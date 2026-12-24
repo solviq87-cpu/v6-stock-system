@@ -11885,7 +11885,8 @@
         "现场2"
       ],
       "state": 2,
-      "basis": "原台账留证（待集成复核） · 字段实测35未提交，52部分",
+      "basis": "模拟盘本金调整、重置、改本金并清空已核对连续版本、双账隔离、旧请求拒绝及390丢失回执回读。其余写入按原清单继续。",
+      "paperRevisionProof": "fayo-1149-paper-revisions-193.json",
       "remainingCondition": "按 post-fields.csv 分组验证编辑写入、查看拒绝、重复点击和重启回读，禁止真实外发与交易。"
     },
     {
