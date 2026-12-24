@@ -10526,7 +10526,9 @@
         "交付2"
       ],
       "state": 4,
-      "basis": "307 原号"
+      "basis": "#1148 保留141路径，22模块138导出和156个显式路由判断静态可追踪。未推断业务等价。",
+      "retentionProof": "fayo-1149-retention223.json",
+      "remainingCondition": "对照迁移后34条变更路径与业务实证。原14个补证编号尚未签收：C03、C26、MD23、MD30、SYS22、UI13。"
     },
     {
       "id": "REPORT12",
@@ -12485,7 +12487,9 @@
         "补充04"
       ],
       "state": 2,
-      "basis": "滚动转出待集成"
+      "basis": "#1148 保留141路径，22模块138导出和156个显式路由判断静态可追踪。未推断业务等价。",
+      "retentionProof": "fayo-1149-retention223.json",
+      "remainingCondition": "对照迁移后34条变更路径与业务实证。原14个补证编号尚未签收：C03、C26、MD23、MD30、SYS22、UI13。"
     }
   ]
 }

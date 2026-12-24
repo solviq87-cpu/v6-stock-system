@@ -7467,6 +7467,22 @@ def build():
             entry.update(turnoverReplayProof=turnover_file222)
             entry['basis']+=' 12月23日午后7批深北22841条可复算，1408条微差无绝对阈值跨界，另40条跨界待核。'
     signed_count=apply_signoffs(result,tasks)
+    retention_file223,ret223=receipt('retention223')
+    _,inv223=receipt('integration211')
+    remaining223=[k for k in inv223['requiresFurtherEvidence'] if k not in {r['id'] for r in result if r['signed']}]
+    require(ret223['original']==inv223['secondParent'] and ret223['current']=='365b7c2203864a2d4a8320141488ed6533639941'
+            and ret223['paths']==141 and len(set(ret223['changedAfterIntegration']))==34
+            and {r['file'] for r in ret223['modules']}=={p for group in inv223['actions'].values()
+                 for p in group if p.startswith('V6_BO/src/') and p.endswith('.js')}
+            and sum(r['original'] for r in ret223['modules'])==138
+            and all(r['wasReachable'] and r['reachable'] and not r['missing'] and r['importers'] for r in ret223['modules'])
+            and ret223['oldRoutes']==156 and ret223['currentRoutes']==158 and not ret223['removedComparisons'],
+            '#1148 原路径、模块入口或显式路由判断缺失')
+    for entry in result:
+        if entry['id'] in ('REPORT11','SYS50'):
+            entry.update(retentionProof=retention_file223,
+                         basis='#1148 保留141路径，22模块138导出和156个显式路由判断静态可追踪。未推断业务等价。',
+                         remainingCondition='对照迁移后34条变更路径与业务实证。原14个补证编号尚未签收：'+'、'.join(remaining223)+'。')
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
         'MD01':'逐路对照 126-sources.csv 与供应商原条款，注明允许场景、额度、留存和再分发限制，未明不启用。',
