@@ -11,6 +11,7 @@ const {publicSignals,hasUserCondition,isPublicDiscovery} = require('../core/intr
 const {projectRadarScan,createRadarRunLog}=require('../core/radar-scan-readout');
 const {projectPublicStrategyReview}=require('../core/radar-public-strategy-review');
 const {validateScanEvidence}=require('../core/candidate-scan-coverage');
+const {marketEvidenceAdverse}=require('../core/market-evidence-quality');
 const {freezeReviewAnchor}=require('../core/radar-next-session-review');
 const dayOf = at => new Date(at + 28800000).toISOString().slice(0, 10);
 const finite = Number.isFinite;
@@ -522,8 +523,19 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
     const selectedReceipt=publicOnly?publicScanReceipt:scanReceipt;
     const receipt=selectedReceipt?.day===day&&Number.isSafeInteger(selectedReceipt.checkedAt)&&
       selectedReceipt.checkedAt<=now?selectedReceipt:null;
+    // The carried scanEvidence is the same publication denominator receipt
+    // re-validated by the neighbouring consumers. Explicit adverse provenance,
+    // a withdrawal, or a failed/pending declaration cannot attest a zero.
+    const adverseMissing=e=>[
+      ...(marketEvidenceAdverse(e)||marketEvidenceAdverse(receipt)?['scan-evidence-adverse']:[]),
+      ...(e?.ok===false||receipt.ok===false?['scan-evidence-not-ok']:[]),
+      ...(e?.error||receipt.error?['scan-evidence-error']:[]),
+      ...(e?.pending||receipt.pending?['scan-evidence-pending']:[])
+    ];
     const emptyMissing=receipt&&!items.length
       ?[...(receipt.qualified>0?[]:['qualified-quotes']),
+        ...(!validInstant(receipt.checkedAt)||dayOf(receipt.checkedAt)!==day?['receipt-day']:[]),
+        ...adverseMissing(receipt.scanEvidence),
         ...validateScanEvidence(receipt.scanEvidence,{day,requireZero:true}).missing]:[];
     const workStatus=scanProgress.work.status;
     const status=viewError?'partial':items.length?'observed':workStatus==='failed'?'data-unavailable':
