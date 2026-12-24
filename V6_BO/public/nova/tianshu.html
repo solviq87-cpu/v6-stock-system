@@ -4020,14 +4020,16 @@ window.TIANSHU_CLUES = [
                               livePost(CFG.endpoints.pendingList,{},"auth.pendingList()")])
           .then(function(r){
             if(r[0].status==="error")return r[0];
-            var items=(r[0].data&&r[0].data.items)||[];
+            if(!Array.isArray(r[0].data?.items))return envelope(null,"error",{message:"设备列表未确认"});
+            var items=r[0].data.items;
             var devs=items.map(function(d){return { id:d.id, name:d.name||"未命名设备",
               meta:(d.role==="edit"?"编辑":"只读")+" · "+(d.ip||"IP未知")+" · "+(d.at||(d.ts?new Date(d.ts).toLocaleString("zh-CN"):"时间未知")),
               st:"ok", act:"revoke" };});
-            var pend=(r[1].status!=="error"&&r[1].data&&r[1].data.list)||[];
-            pend.forEach(function(d){devs.unshift({ id:d.req, req:d.req, name:d.name||"只读设备申请",
+            var pendingKnown=r[1].status!=="error"&&Array.isArray(r[1].data?.list);
+            var pend=pendingKnown?r[1].data.list:[];
+            pend.forEach(function(d){devs.unshift({ id:d.req, req:d.req, ts:d.ts, name:d.name,
               meta:"待批准 · "+(d.ip||"IP未知")+" · "+(d.at||""), st:"warn", act:"pending" });});
-            return envelope({ devices:devs }, "ok");
+            return envelope({ devices:devs, pendingKnown:pendingKnown }, "ok");
           });
         return mockEnv({ devices: MOCK.devices });
       },
@@ -4041,7 +4043,7 @@ window.TIANSHU_CLUES = [
         if(!dev||!dev.id)return Promise.resolve(envelope(null,"error",{code:"NO_ID",message:"设备 id 缺失，未执行"}));
         if(action==="revoke")return livePost(CFG.endpoints.lockRevoke,{id:dev.id},"auth.revoke()");
         if(action==="approve"||action==="reject")
-          return livePost(CFG.endpoints.pendingApprove,{req:dev.req||dev.id,allow:action==="approve"},"auth.pendingApprove()");
+          return livePost(CFG.endpoints.pendingApprove,{req:dev.req,allow:action==="approve",expectedTs:dev.ts,expectedName:dev.name},"auth.pendingApprove()");
         if(action==="prune")return livePost(CFG.endpoints.lockDevices,{action:"prune",days:30},"auth.prune()");
         return Promise.resolve(notWired("auth.deviceAction("+action+")"));
       },
@@ -5140,8 +5142,9 @@ document.addEventListener("click",function(e){
     if(name.indexOf("重置模拟盘")===0){
       openPaperBook(true);return;
     }
-    if(name.indexOf("清理旧设备")===0||name.indexOf("撤销设备")===0){
-      confirmWrite("清理旧设备","调用设备清理（30 天未活跃），待批准与撤销请在设备列表逐台确认。",
+    if(name.indexOf("撤销设备")===0){go("account","deviceList");return}
+    if(name.indexOf("清理旧设备")===0){
+      confirmWrite("清理旧设备","清理30天未活跃设备、重复指纹和重复占位记录，待批准与撤销请在设备列表逐台确认。",
         "确认清理",function(){return TianShuAPI.auth.deviceAction("prune",-1,{id:"prune"})});return;
     }
     if(name.indexOf("更换口令")===0){go("account","pwdCard");toast("在修改密码卡完成验证码挑战后提交");return}
@@ -6802,40 +6805,58 @@ $("#pwdForm").addEventListener("submit",function(e){
    },true);
 });
 
-function renderDevices(){
+var deviceRead=0,deviceBusy=false;
+function renderDevices(pendingUnknown){
+  if(isLive()&&!editorMenu()){$("#deviceList").textContent="需要编辑身份";return}
   $("#deviceList").innerHTML=devices.map(function(d,i){
     var btns="";
     if(d.act==="pending")btns="<button class='btn small primary' data-dev-ok='"+i+"'>批准</button> <button class='btn small danger' data-dev-no='"+i+"'>拒绝</button>";
     if(d.act==="revoke")btns="<button class='btn small danger' data-dev-revoke='"+i+"'>撤销</button>";
-    return "<div class='list-item'><span class='dot "+d.st+"'></span><div style='flex:1'><b>"+d.name+
-     "</b><div class='small muted'>"+d.meta+"</div></div><div style='display:flex;gap:6px'>"+btns+"</div></div>";
+    return "<div class='list-item'><span class='dot "+d.st+"'></span><div style='flex:1'><b>"+esc(d.name)+
+     "</b><div class='small muted'>"+esc(d.meta)+"</div></div><div style='display:flex;gap:6px'>"+btns+"</div></div>";
   }).join("")+
+  (pendingUnknown?"<p>待审批列表未确认，请重新读取</p>":"")+
   "<div style='margin-top:12px'><button class='btn small danger' data-danger='清理旧设备'>清理旧设备…</button></div>";
 }
 renderDevices();
-function readDevices(){return TianShuAPI.auth.devices().then(function(env){
-  if(env.status!=="error"){devices=env.data.devices;renderDevices()}
-  else toast("设备列表"+env.error.message);
-})}
-$("#deviceList").addEventListener("click",async function(e){
-  var ok=e.target.closest("[data-dev-ok]"),no=e.target.closest("[data-dev-no]"),rv=e.target.closest("[data-dev-revoke]");
-  async function act(action,i,msg){
-    var env=await TianShuAPI.auth.deviceAction(action,i,devices[i]);
-    if(env.status==="error"){toast(env.error.message);return}
-    if(TIANSHU_CONFIG.mode==="live"){
-      var fresh=await TianShuAPI.auth.devices();
-      if(fresh.status!=="error")devices=fresh.data.devices;
-    }else if(action==="approve"){var d=devices[i];if(d){d.meta="受信 · 只读 · 刚刚批准（模拟）";d.st="ok";d.act="revoke"}}
-    else devices.splice(i,1);
-    renderDevices();toast(msg);
+async function readDevices(){
+  if(!editorMenu())return;
+  var turn=++deviceRead,env=await TianShuAPI.auth.devices();
+  if(turn!==deviceRead||!editorMenu())return;
+  if(env.status==="error"){
+    devices=[];$("#deviceList").textContent="设备列表未确认，请重新进入本页";return;
   }
-  if(ok)act("approve",+ok.getAttribute("data-dev-ok"),"设备已批准（模拟）");
-  if(no)act("reject",+no.getAttribute("data-dev-no"),"已拒绝该设备请求（模拟）");
-  if(rv){
-    var i=+rv.getAttribute("data-dev-revoke");
-    openModal("撤销设备授权","<p>撤销后该设备立即失去访问，私有视图会被清理。原型只模拟。</p>","确认撤销（模拟）",
-      function(){act("revoke",i,"设备授权已撤销（模拟）")},true);
+  devices=env.data.devices;renderDevices(!env.data.pendingKnown);
+  return env.data;
+}
+$("#deviceList").addEventListener("click",function(e){
+  var btn=e.target.closest("[data-dev-ok],[data-dev-no],[data-dev-revoke]");
+  if(!btn||deviceBusy)return;
+  var live=isLive(),action=btn.hasAttribute("data-dev-ok")?"approve":btn.hasAttribute("data-dev-no")?"reject":"revoke";
+  var i=Number(btn.dataset.devOk??btn.dataset.devNo??btn.dataset.devRevoke),dev=devices[i];
+  if(!dev||live&&!editorMenu())return;
+  var revoke=action==="revoke",label=revoke?"撤销设备授权":action==="approve"?"批准只读访问":"拒绝只读访问";
+  if(live&&(!dev.id||devices.filter(function(d){return d.id===dev.id}).length!==1||
+     (!revoke&&(!dev.req||!Number.isSafeInteger(dev.ts)||typeof dev.name!=="string")))){
+    toast("设备或申请身份不明确，请重新读取");return;
   }
+  openModal(label,"<p>"+esc(dev.name)+" · "+esc(dev.meta)+"</p><p>"+
+    (live?"将提交至服务端，请确认目标设备。":"原型只模拟。")+"</p>",live?"确认"+label:"确认（模拟）",
+    async function(){
+      if(deviceBusy||devices[i]!==dev||live&&!editorMenu()){toast("状态已变化，请重新核对设备");return}
+      deviceBusy=true;
+      try{
+        var env=await TianShuAPI.auth.deviceAction(action,i,dev);
+        if(env.status==="error"){toast(env.error.message);return}
+        if(!live){renderDevices();toast(label+"（模拟）");return}
+        var r=env.data,valid=revoke?r.revoked===1:r.state===(action==="approve"?"allowed":"denied")&&r.name===dev.name;
+        var fresh=await readDevices();
+        if(!valid||!fresh||(!revoke&&!fresh.pendingKnown)||fresh.devices.some(function(d){return d.id===dev.id})){
+          toast("操作结果未确认，请重新读取设备列表");return;
+        }
+        toast(label+"已完成，已回读列表");
+      }finally{deviceBusy=false}
+    },true);
 });
 var authTimer=null;
 $("#genAuthCode").addEventListener("click",async function(){
