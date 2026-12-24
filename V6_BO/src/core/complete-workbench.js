@@ -223,6 +223,71 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       unknownLeafCount:evidence80de.unknownLeafCount,evidenceScope:evidence80de.scope,
       nextAction:'await-owner-completeness-ruling-and-independent-validation'},
     dataFactorIncrement80j,
+    // Reuse the two already-formed 80.d/80.e projections over this run's own
+    // environments/cells/evidence: no second assembly, no new state enum, no
+    // new file reads or endpoints. A strict read-only contract gate refuses
+    // any formation that cannot be verified, reporting unknown + reason.
+    environmentStrategyMatrix80d:(()=>{
+      const unknown=reason=>({schemaVersion:1,kind:'dtl-environment-strategy-matrix-readout',
+        originalConditions:['80.d'],formed:false,status:'unknown',reason:String(reason).slice(0,180),
+        canTrade:false,contentMature:false,allStrategiesEvaluated:false,
+        acceptanceRegistered:false,completeness:'pending-owner-ruling'});
+      try{
+        const {projectEnvironmentStrategyMatrix}=require('./strategy-registry-coverage');
+        const p=projectEnvironmentStrategyMatrix({environments:environmentMatrix.environments,
+          cells:Array.isArray(envInput.cells)?envInput.cells:[]});
+        if(!p||typeof p!=='object'||Array.isArray(p))return unknown('projection-contract-violation:not-an-object');
+        if(p.schemaVersion!==1||p.kind!=='dtl-environment-strategy-matrix')return unknown('projection-contract-violation:schema-or-kind');
+        if(!Array.isArray(p.originalConditions)||p.originalConditions.join()!=='80.d')return unknown('projection-contract-violation:originalConditions');
+        if(p.formed!==true||p.canTrade!==false||p.contentMature!==false||p.allStrategiesEvaluated!==false||p.acceptanceRegistered!==false)return unknown('projection-contract-violation:invariants');
+        if(p.completeness!=='pending-owner-ruling'||p.registryScope!=='source-enumerable-native-only')return unknown('projection-contract-violation:completeness-or-scope');
+        if(!/^[a-f0-9]{64}$/.test(p.matrixFingerprint))return unknown('projection-contract-violation:matrixFingerprint');
+        if(!Array.isArray(p.environments)||!Array.isArray(p.matrix)||!Number.isSafeInteger(p.strategies)||!Number.isSafeInteger(p.totalCells)||!Number.isSafeInteger(p.suppliedCells)||!Number.isSafeInteger(p.unknownCells))return unknown('projection-contract-violation:shape');
+        const statuses=new Set(['supplied-descriptive','unknown-not-supplied','unknown-duplicate-cell']);
+        let supplied=0,cells=0;
+        for(const row of p.matrix){
+          if(!row||!row.cells||typeof row.cells!=='object'||Array.isArray(row.cells))return unknown('projection-contract-violation:row-shape');
+          for(const [env,cell] of Object.entries(row.cells)){
+            if(!p.environments.includes(env)||!cell||!statuses.has(cell.status))return unknown('projection-contract-violation:cell-status-enum');
+            cells++;
+            if(cell.status==='supplied-descriptive'){
+              supplied++;
+              if(!/^[a-f0-9]{64}$/.test(cell.evidenceHash)||typeof cell.scope!=='string'||!cell.scope.trim())return unknown('projection-contract-violation:supplied-cell-evidence');
+            }
+          }
+        }
+        if(p.strategies!==p.matrix.length||p.totalCells!==p.strategies*p.environments.length||cells!==p.totalCells||p.suppliedCells!==supplied||p.unknownCells!==p.totalCells-p.suppliedCells)return unknown('projection-contract-violation:count-inconsistent');
+        return p;
+      }catch(e){return unknown('projection-call-failed:'+String(e?.message||'error'));}
+    })(),
+    allStrategyEvaluation80e:(()=>{
+      const unknown=reason=>({schemaVersion:1,kind:'dtl-all-strategy-evaluation-readout',
+        originalConditions:['80.e'],formed:false,status:'unknown',reason:String(reason).slice(0,180),
+        canTrade:false,allStrategiesEvaluated:false,acceptanceRegistered:false,
+        completeness:'pending-owner-ruling'});
+      try{
+        const {projectAllStrategyEvaluation}=require('./strategy-registry-coverage');
+        const p=projectAllStrategyEvaluation({evaluations:evidence80de.leafEvaluations});
+        if(!p||typeof p!=='object'||Array.isArray(p))return unknown('projection-contract-violation:not-an-object');
+        if(p.schemaVersion!==1||p.kind!=='dtl-all-strategy-evaluation')return unknown('projection-contract-violation:schema-or-kind');
+        if(!Array.isArray(p.originalConditions)||p.originalConditions.join()!=='80.e')return unknown('projection-contract-violation:originalConditions');
+        if(p.formed!==true||p.canTrade!==false||p.allStrategiesIndependentlyVerified!==false||p.acceptanceRegistered!==false)return unknown('projection-contract-violation:invariants');
+        if(p.completeness!=='pending-owner-ruling'||p.registryScope!=='source-enumerable-native-only')return unknown('projection-contract-violation:completeness-or-scope');
+        if(!Array.isArray(p.rows)||!Number.isSafeInteger(p.declaredLeaves)||!Number.isSafeInteger(p.evaluated)||!Number.isSafeInteger(p.pendingOwnerRuling)||!Number.isSafeInteger(p.unknownNotSupplied))return unknown('projection-contract-violation:shape');
+        const statuses=new Set(['evaluated-descriptive','pending-owner-ruling','unknown-not-supplied','unknown-duplicate-evaluation']);
+        let evaluated=0,pending=0,unknownRows=0;
+        for(const row of p.rows){
+          if(!row||!statuses.has(row.status))return unknown('projection-contract-violation:row-status-enum');
+          if(row.status==='evaluated-descriptive'){
+            evaluated++;
+            if(!/^[a-f0-9]{64}$/.test(row.evidenceHash)||typeof row.scope!=='string'||!row.scope.trim())return unknown('projection-contract-violation:evaluated-row-evidence');
+          }else if(row.status==='pending-owner-ruling')pending++;
+          else unknownRows++;
+        }
+        if(p.declaredLeaves!==p.rows.length||p.evaluated!==evaluated||p.pendingOwnerRuling!==pending||p.unknownNotSupplied!==unknownRows||p.evaluated+p.pendingOwnerRuling+p.unknownNotSupplied!==p.declaredLeaves||p.evaluated===p.declaredLeaves)return unknown('projection-contract-violation:count-inconsistent-or-all-evaluated');
+        return p;
+      }catch(e){return unknown('projection-call-failed:'+String(e?.message||'error'));}
+    })(),
     runEvidence80p:require('./acceptance-ledger-validator').projectRunEvidenceTraceability({
       declaredConditionIds:Array.from({length:15},(_,i)=>'80.'+String.fromCharCode(97+i)),
       evidence:payload.finalEvaluationRunEvidence??[]}),
