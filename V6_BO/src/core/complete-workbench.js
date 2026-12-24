@@ -291,6 +291,48 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     runEvidence80p:require('./acceptance-ledger-validator').projectRunEvidenceTraceability({
       declaredConditionIds:Array.from({length:15},(_,i)=>'80.'+String.fromCharCode(97+i)),
       evidence:payload.finalEvaluationRunEvidence??[]}),
+    // WB-105: the 80-ledger remaining diff (remainingLedgerDiff /
+    // readLedgerProjection) had no production consumer beyond the module's own
+    // CLI entry and tests. Reuse the existing read-only projection over the two
+    // canonical ledger files here, under the same strict contract as the
+    // producer; no new request, endpoint, timer, payload knob or write.
+    ledgerDiffReadout:(()=>{
+      const annotation='差集一致仅为只读描述性回执，不等于正式验收通过或台账可改；不自动修改 accepted、不构成交易或通知依据';
+      const unknown=reason=>({schemaVersion:1,kind:'dtl-remaining-ledger-diff-readout',
+        status:'unknown',reason:String(reason).slice(0,180),readOnly:true,
+        autoModified:false,canTrade:false,acceptanceRegistered:false,
+        scope:'dtl-80-ledger-remaining-diff-readonly',limitations:[annotation]});
+      try{
+        const p=require('./acceptance-ledger-validator').readLedgerProjection();
+        if(!p||typeof p!=='object'||Array.isArray(p))return unknown('projection-contract-violation:not-an-object');
+        const allowed=['schemaVersion','kind','canonicalValidator','totalConditions','unacceptedConditions',
+          'remainingRows','missingFromRemaining','extraInRemaining','issues','consistent',
+          'autoModified','canTrade','sourceFiles'];
+        const keys=Object.keys(p);
+        if(keys.length!==allowed.length||allowed.some(k=>!keys.includes(k)))return unknown('projection-contract-violation:top-level-allowlist');
+        if(p.schemaVersion!==1||p.kind!=='dtl-remaining-ledger-diff')return unknown('projection-contract-violation:schema-or-kind');
+        if(p.canonicalValidator!=='V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py')return unknown('projection-contract-violation:canonicalValidator');
+        for(const k of ['totalConditions','unacceptedConditions','remainingRows'])
+          if(!Number.isSafeInteger(p[k])||p[k]<0)return unknown('projection-contract-violation:'+k);
+        const idArray=k=>Array.isArray(p[k])&&p[k].every(x=>typeof x==='string'&&x.trim().length>0)&&
+          new Set(p[k]).size===p[k].length;
+        if(!idArray('missingFromRemaining')||!idArray('extraInRemaining'))return unknown('projection-contract-violation:diff-id-arrays');
+        const issueCode=/^(?:ledger-items-missing-or-empty|ledger-item-\d+-conditions-missing-or-empty|ledger-condition-malformed:\S+|ledger-condition-duplicate-id:\S+|ledger-conditions-empty|remaining-rows-missing|remaining-row-malformed|remaining-row-duplicate-id:\S+|ledger-file-unreadable:[A-Za-z0-9_.-]+)$/;
+        if(!Array.isArray(p.issues)||!p.issues.every(x=>typeof x==='string'&&issueCode.test(x)))return unknown('projection-contract-violation:issue-code-shape');
+        const clean=p.issues.length===0&&p.missingFromRemaining.length===0&&p.extraInRemaining.length===0;
+        if(p.consistent!==clean)return unknown('projection-contract-violation:consistent-contradiction');
+        // Two empty inputs agreeing with each other proves nothing (fail-closed).
+        if(p.consistent===true&&(p.totalConditions===0||p.remainingRows===0))return unknown('projection-contract-violation:empty-input-consistent');
+        if(p.autoModified!==false||p.canTrade!==false)return unknown('projection-contract-violation:invariants');
+        if(!Array.isArray(p.sourceFiles)||p.sourceFiles.join()!=='acceptance-80.json,MUSE_REMAINING_96_20261213.json')return unknown('projection-contract-violation:sourceFiles');
+        return {schemaVersion:1,kind:p.kind,totalConditions:p.totalConditions,
+          unacceptedConditions:p.unacceptedConditions,remainingRows:p.remainingRows,
+          missingFromRemaining:[...p.missingFromRemaining],extraInRemaining:[...p.extraInRemaining],
+          issues:[...p.issues],consistent:p.consistent,autoModified:false,canTrade:false,
+          readOnly:true,status:p.consistent?'consistent-descriptive':'unknown',
+          scope:'dtl-80-ledger-remaining-diff-readonly',limitations:[annotation]};
+      }catch(e){return unknown('projection-call-failed:'+String(e?.message||'error'));}
+    })(),
     proofLimit:'只签80.d/e/j形成物被原workbench入口消费、所供历史窗逐叶真实引擎评价与环境格观测及缺口披露；不签27/28/31/41-49/51上游成熟、全部策略已独立验证、统计优势或数据/因子独立贡献。'};
   const eightPointFlow=buildEightPointEvidence({history,selectionEvidence,
     publicRuleForwardAudit,reconciliation,strategies,calendar,previousWatchStates,

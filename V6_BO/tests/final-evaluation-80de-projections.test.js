@@ -10,7 +10,7 @@ const DEFAULT_ENVIRONMENTS=['牛','熊','震荡','弱修复','强加速','退潮
 function history(n=65){return {source:'fixture',asOf:'2026-04-30',stocks:[{symbol:'000001',market:'main',volumeUnit:'shares',bars:Array.from({length:n},(_,i)=>{const p=10+i*.03;return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:p,high:p+.2,low:p-.2,close:p+.05,volume:100000,amount:1000000};})}]};}
 const EXISTING_KEYS=['schemaVersion','mode','canTrade','historyAsOf','dataFingerprint',
   'autoPromotion','contributionVerified','existingResearchPaths','environmentMatrix80d',
-  'historicalEvaluation80e','dataFactorIncrement80j','runEvidence80p','proofLimit'];
+  'historicalEvaluation80e','dataFactorIncrement80j','runEvidence80p','ledgerDiffReadout','proofLimit'];
 const ALL_KEYS=[...EXISTING_KEYS.slice(0,11),'environmentStrategyMatrix80d',
   'allStrategyEvaluation80e',...EXISTING_KEYS.slice(11)];
 const MATRIX_STATUSES=new Set(['supplied-descriptive','unknown-not-supplied','unknown-duplicate-cell']);
