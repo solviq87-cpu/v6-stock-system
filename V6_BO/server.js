@@ -7625,7 +7625,19 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
    }
   }catch{/* Optional coverage must not interrupt the original observation. */}
  }
- for(const[code,group]of grouped){
+ // A full publication mixes short-lived confirmation candidates and base-only
+ // quotes. Preserve order within both sets and leave already queued work in place.
+ // The flag is a scheduling hint only. Recheck eligibility at execution below.
+ let admission=grouped;
+ if(scope==='all-market-publication'&&publication?.snapshotVersion){
+  const immediate=[],baseOnly=[];
+  for(const entry of grouped){
+   const group=entry[1];
+   (group.length===1&&group[0].canNotify===true?immediate:baseOnly).push(entry);
+  }
+  admission=immediate.concat(baseOnly);
+ }
+ for(const[code,group]of admission){
   const prior=_radarPendingQuotes.get(code),at=group[0].quoteAt;
   const validClock=radarQueueClock(group[0],queuedAt);
   if(!prior||!radarQueueClock(prior[0],queuedAt)||(validClock&&at>=prior[0].quoteAt)){
@@ -7653,7 +7665,12 @@ function observePublicRadarQuotes(quotes,scope,publication=null,preparedBatch=nu
  setImmediate(async()=>{let interrupted=false;try{
   while(_radarPendingQuotes.size){
    if(isReplica()||!isContinuousTrading()){interrupted=true;_radarPublicationCoverage?.abandon(Date.now());_radarPendingQuotes.clear();break;}
-   const selected=[..._radarPendingQuotes.keys()].slice(0,SCAN_YIELD_EVERY),selectedGroups=new Map(),rows=selected.flatMap(code=>{
+   const selected=[];
+   for(const code of _radarPendingQuotes.keys()){
+    selected.push(code);
+    if(selected.length>=SCAN_YIELD_EVERY)break;
+   }
+   const selectedGroups=new Map(),rows=selected.flatMap(code=>{
     const value=_radarPendingQuotes.get(code);selectedGroups.set(code,value);_radarPendingQuotes.delete(code);return value;});
    // Restore evicted daily evidence only for admitted quotes in this bounded
    // group. No full-directory scan, hot-cache promotion or network I/O here.
