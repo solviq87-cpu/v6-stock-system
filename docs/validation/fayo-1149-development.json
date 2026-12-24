@@ -11236,7 +11236,9 @@
       ],
       "reviewProof": "fayo-1149-workspace173.json",
       "state": 2,
-      "basis": "原台账留证（待集成复核） · sys94log 真实扫描投影2条7983B。研究链全量哈希校验2000条技术样本中位200.06ms，2001拒绝，损坏旧档被拒。"
+      "basis": "原代码完整待集成 另核486条新闻和17股694条雷达，按时间截点保留483条，五类查询完整回包摘要一致。未证长期并发。",
+      "archiveMixProof": "fayo-1149-mix208.json",
+      "remainingCondition": "新闻、雷达和单条索引已在实档交替读，待多进程读写竞争、其他库及长期增长实测。"
     },
     {
       "id": "SYS17",
@@ -11643,7 +11645,8 @@
       "state": 2,
       "basis": "原台账留证（待集成复核） · g230/g231/g232 计划资金截止原报价，拒绝错股、盘后回填及未完成当日。ui225 双屏实点一句话选股五日资金与评分筛选。12/17候选及趋势空档未判定。red221 错股与冲突，g221/g222/g223/g225 校验原字段和证据。red219 错股资金误命中。复用 verifiedRows 核日期、单位、来源和报价前可知性，g220 111 项工程回归。待自然盘中核验。r214 雷达撤回后窗口偏移等6项失败，g215 误拒未来尾行前有效历史。修复后 g216 雷达281项通过。st56red/obs58red/rt59red 已复现过期、转换丢失声明、市场路由未弃权。复用36规则证据检查，晚到、错股、撤回不可参与。st59green 含两臂弃权测试。未完成历史财报版本、其余策略及全量时间穿越核验。 red212 快照首次可知晚于报价1毫秒仍产量比2。复用 marketEvidenceAdverse，拦截晚到或撤回的整份快照与单行。g212、g213 及 green213 双屏归档复核，非盘中签收。",
       "historyClockProof": "fayo-1149-history-observation-conflict.json",
-      "openingLimitProof": "fayo-1149-opening-receipts.json"
+      "openingLimitProof": "fayo-1149-opening-receipts.json",
+      "archiveMixProof": "fayo-1149-mix208.json"
     },
     {
       "id": "STR09",

@@ -30,3 +30,7 @@ verify-upgrade-replay.py --preopen-replay 核 6a327f11、6cee552b 相邻包，�
 matrix207 取 600884 和 history199 同一归档。初轮 52/217，载入同日独立雷达日志后 53/217。旧回放各子线程从零开始，页面安装时间也晚于服务启动，局部校验拒绝被误报网络失败。服务及线程共用起点后 56/225，页面也使用相同时间基准后 58/225。原 60/228 另保留在 close-increment，不拼接。核对 68 个接口、297 个字段位置，10 个接口未读成，72 处未严格符合。无外发、实盘或真机认证。来源时点和 15 秒时效均未改。18 项卡片审计测试通过。
 
 复现从 V6_BO/scripts 运行 verify-1149-core-close.py 加新输出路径。使用 MD18 的原三目录和 close22 参数。仅此历史样本设置 FAYO_MATRIX_REPLAY_AT=2026-12-22T22:50:00+08:00、V6_LOCAL_PAPER_REPORT_ONCE=1、FAYO_CLOSE_RADAR_DIR 指向 saved140/public-evidence/signal-evidence/2026-12-22。不刷新新闻。运行包 6cee552b 之后的修改不在该包。43345ace 和 0d0b8fb6 的 select 与 commit-status-coverage 均受 GitHub 安装限流影响，未计通过。
+
+## SYS16 / STR08 208
+
+V6_BO 下 node scripts/verify-1149-archive-mix.cjs 加 saved140/public-evidence 的绝对目录。只读 2026-12-22 原档，新闻 486 条、000560 一条、最后一批归档前 483 条，17 股雷达 694 条，另按信号 ID 读回与全档原条目逐值核对。5efcf515 前后同机各一轮预热、五轮交替查询的原件摘要在 mix208，五类结果逐字节一致。仅复用一次查询中已验的事件键和内容分组，不跨批、跨时点缓存。41 项定向测试通过。新闻全档中位 71.96→66.70ms，个股 68.46→78.42ms，未改的雷达全档 254.31→339.4ms，波动大，不认定整体提速。未补 22:50 新闻覆盖，未确认实时四指数。

@@ -286,30 +286,41 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
     !Number.isSafeInteger(offset)||offset<0||offset>MAX_EVENTS||!timestamp(asOf)||!timestamp(now)||asOf>now)
   throw Error('INVALID_NEWS_HISTORY_QUERY');
  const all=readJournal(root,{now}).filter(e=>e.recordedAt<=asOf);
- const relevant=new Set(all.filter(e=>symbol===null||e.evidence.securities.includes(symbol)).map(e=>key(e.evidence)));
- const latest=new Map(all.map(e=>[key(e.evidence),e.eventHash]));
- const rows=all.filter(e=>relevant.has(key(e.evidence))).map(e=>{
-  const x=e.evidence,current=latest.get(key(x))===e.eventHash,associated=symbol===null||x.securities.includes(symbol);
+ // Only reuse keys inside this verified prefix. A later revision can remove
+ // a security, so determine the full chain before applying the symbol filter.
+ const relevant=new Set(),latest=new Map(),keys=[];
+ for(const e of all){
+  const k=key(e.evidence);
+  keys.push(k);latest.set(k,e.eventHash);
+  if(symbol!==null&&e.evidence.securities.includes(symbol))relevant.add(k);
+ }
+ const rows=[];
+ for(const [i,e] of all.entries()){
+  const k=keys[i];
+  if(symbol!==null&&!relevant.has(k))continue;
+  const x=e.evidence,current=latest.get(k)===e.eventHash,associated=symbol===null||x.securities.includes(symbol);
   const unknown=!hasContent(x.title)||!hasContent(x.body)||x.uncertainty.some(s=>s.startsWith('UNKNOWN_')||s.startsWith('MISSING_')||s==='SUMMARY_ONLY');
   const usable=current&&associated&&x.kind!=='retracted'&&!unknown;
-  return {...e,current,associated,eligibleForResearchSupport:usable,usableAsResearchSupport:usable,
-   supportStatus:!current?'superseded':x.kind==='retracted'?'retracted':!associated?'security-removed':unknown?'unknown':'source-declared-unverified'};
- });
+  rows.push({...e,current,associated,eligibleForResearchSupport:usable,usableAsResearchSupport:usable,
+   supportStatus:!current?'superseded':x.kind==='retracted'?'retracted':!associated?'security-removed':unknown?'unknown':'source-declared-unverified'});
+ }
  const current=rows.filter(e=>e.current);
  // Count exact complete texts separately from source statements. This is a
  // conservative display-only grouping, not publisher authentication, a vote,
  // or a claim that differently worded stories are independent.
  const groups=new Map();
- for(const row of current){
+ let eligibleStatements=0;
+ for(const row of rows){
+  row.contentGroup=null;
   if(!row.eligibleForResearchSupport)continue;
   const id=hash([row.evidence.title,row.evidence.bodyHash]);
   groups.set(id,(groups.get(id)||0)+1);
+  row.contentGroup={id,statementCount:0,independentSourcesVerified:false};
+  eligibleStatements++;
  }
- for(const row of rows){
-  const id=row.eligibleForResearchSupport?hash([row.evidence.title,row.evidence.bodyHash]):null;
-  row.contentGroup=id?{id,statementCount:groups.get(id),independentSourcesVerified:false}:null;
+ for(const row of current){
+  if(row.contentGroup)row.contentGroup.statementCount=groups.get(row.contentGroup.id);
  }
- const eligibleStatements=current.filter(e=>e.eligibleForResearchSupport).length;
  const contentCoverage={eligibleStatements,distinctExactTexts:groups.size,
   duplicateStatements:eligibleStatements-groups.size,independentSourcesVerified:false};
  // The private risk reader needs a separate bounded view of held issuers.
@@ -343,7 +354,7 @@ function queryAt(root=ROOT,{symbol=null,limit=50,offset=0,asOf=Date.now(),now=Da
  return {schemaVersion:1,mode:'news-evidence-readonly',asOf,total:rows.length,offset,limit,contentCoverage,
    nextOffset:offset+limit<rows.length?offset+limit:null,rows:selectedRows,...(holdingWindow?{holdingWindow}:{}),attention:projectNewsAttention(all,{asOf,symbol}),receiptTiming:summarizeReceiptTiming(rows),
    summary:{totalRevisions:rows.length,currentEvents:current.length,retractedEvents:current.filter(e=>e.supportStatus==='retracted').length,
-   eligibleForResearchSupport:current.filter(e=>e.eligibleForResearchSupport).length,unknownEvents:current.filter(e=>e.supportStatus==='unknown').length},
+   eligibleForResearchSupport:eligibleStatements,unknownEvents:current.filter(e=>e.supportStatus==='unknown').length},
    headHash:all.at(-1)?.eventHash||null,readonly:true,...FLAGS};
 }
 

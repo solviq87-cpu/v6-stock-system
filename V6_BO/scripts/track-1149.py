@@ -7222,6 +7222,17 @@ def build():
             entry['basis']+=' 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。'
         if k=='SYS49':
             entry['basis']+=' 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。'
+    mixed_file,mixed=receipt('mix208')
+    require(not mixed['live'] and [mixed['inputs'][k] for k in ('news','past','codes','signals','stock')]==[486,483,17,694,1]
+            and set(mixed['baseline'])==set(mixed['changed'])=={'news','stock','cutoff','radar','radarId'}
+            and all(r['hash']==mixed['baseline'][k]['hash'] and len(r['ms'])==len(mixed['baseline'][k]['ms'])==5
+                    for k,r in mixed['changed'].items()),'跨库历史截点与读回不一致')
+    for entry in result:
+        if entry['id'] in ('SYS16','STR08'):
+            entry.update(archiveMixProof=mixed_file)
+        if entry['id']=='SYS16':
+            entry['basis']+=' 另核486条新闻和17股694条雷达，按时间截点保留483条，五类查询完整回包摘要一致。未证长期并发。'
+            entry['remainingCondition']='新闻、雷达和单条索引已在实档交替读，待多进程读写竞争、其他库及长期增长实测。'
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
