@@ -2,7 +2,7 @@
 /** Independently supplied, date-stamped strategy decisions -> next-session paper outcomes.
  * No native strategy inputs means NOT EVALUATED, never an invented signal. */
 const crypto=require('node:crypto');
-const {validateDataset}=require('./historical-validation');
+const {validateDataset,assertAdmissibleHistoricalEvidence}=require('./historical-validation');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const {atLockedLimit}=require('../strategy/historical-session');
 const {universeObservation}=require('./historical-universe');
@@ -123,6 +123,10 @@ function compareMatchedStrategies(records){
 
 function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBps=10,sellTaxBps=5}={}){
  const dataset=validateDataset(history);
+ // Same historical admission gate as runValidatedBacktest: the offline closure
+ // and unified projection entrances must not publish an attribution report
+ // built on evidence that quality auditing already blocks.
+ assertAdmissibleHistoricalEvidence(history);
  const priceBasis=assertUnadjustedExecutionPriceBasis(history);
  if(!Array.isArray(evidence)||evidence.length>dataset.stocks*dataset.barsPerStock*4)throw Error('策略证据数量无效');
  if(![feeBps,slippageBps,sellTaxBps].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1000))throw Error('交易成本参数无效');

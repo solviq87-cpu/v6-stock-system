@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-59",
+  "workItem": "历史不利证据门禁接线：质量门已拒绝的同一份 history 不得再被回测/离线闭合/统一研究投影出完整报告",
+  "capturedAt": "2026-12-24T16:11:04+08:00",
+  "baselineHead": "b252e43",
+  "scope": "只允许改动 V6_BO/src/core/historical-validation.js、V6_BO/src/core/independent-strategy-attribution.js，新增 V6_BO/tests/historical-adverse-evidence-gate.test.js 与本证据 JSON。在 runValidatedBacktest、attributeIndependentStrategies 入口复用既有 assertAdmissibleHistoricalEvidence（marketEvidenceAdverse({historical:true}) 的逐 dataset/stock/bar 校验），不新增第二套引擎/阈值/函数，不改正式阈值、预算、预注册、历史冻结档，不改 validateDataset 结构/PIT/复权语义，不改 server.js。",
+  "rootCause": "V6_BO/src/core/historical-validation.js:19-30 的 assertAdmissibleHistoricalEvidence 仅被 market-data-center.js:63 与 market-feed-consensus.js:107 消费；:96 runValidatedBacktest 与 independent-strategy-attribution.js:125 attributeIndependentStrategies 只调 validateDataset（仅结构/PIT/复权），strategy-evidence-replay.js:44、offline-research-closure.js:10、unified-strategy-project.js:15 同样只调 validateDataset。market-data-quality.js:135-159 已把 ADVERSE_MARKET_EVIDENCE 列为 blocker，形成「质量门已拒绝、下游仍出完整结论」。离线反例：tests/strategy-evidence-replay.test.js:5 的 40 根 fixture 给 bars[31] 加 retractedAt 后，validateDataset=true、assertAdmissibleHistoricalEvidence 抛「历史行情冲突、失效或未闭合证据: 000001/2026-02-01」，但 runValidatedBacktest 仍返回 holdout.status='evaluated'、runOfflineResearchClosure 仍出完整 ranking/backtest、runUnifiedStrategyProject 仍出完整 value 且 marketQuality.issues 含 ADVERSE_MARKET_EVIDENCE。",
+  "consumer": "scripts/validate-history.js:11 → historical-validation.js:96；scripts/strategy-evidence-replay.js:11 → strategy-evidence-replay.js:44 → :68 attributeIndependentStrategies → :125；scripts/offline-research-closure.js:10 → offline-research-closure.js:10,21,31；scripts/unified-strategy-project.js:41 → unified-strategy-project.js:19,22（→ offline-research-closure → runValidatedBacktest/attributeIndependentStrategies）。修复后四条真实链在 dataset/stock/bar 任一 adverse 标记下均抛出原门禁消息（含 where 定位）而非返回报告。",
+  "modules": [
+    {
+      "id": "WB-59-A",
+      "workItem": "回测入口复用既有历史证据门禁",
+      "implementation": "V6_BO/src/core/historical-validation.js:96-101：在 runValidatedBacktest 的 validateDataset(history) 之后、assertUnadjustedExecutionPriceBasis(history) 之前加 assertAdmissibleHistoricalEvidence(history)；导出与函数体均不变。",
+      "before": "bars[31].retractedAt 的 fixture 经 runValidatedBacktest 返回 holdout.status='evaluated' 与完整 metrics/trades/equity；runOfflineResearchClosure 与 runUnifiedStrategyProject 同样出完整 ranking/backtest/value。",
+      "after": "同一 fixture 抛「历史行情冲突、失效或未闭合证据: 000001/2026-02-01」，不再产生 holdout 或完整报告；干净 fixture 仍返回 holdout.status='evaluated'、splitDay=35、releaseEligible=false。",
+      "test": "V6_BO/tests/historical-adverse-evidence-gate.test.js：runValidatedBacktest 门禁用例与离线闭合/统一投影/回放真实链用例（13 组 dataset/stock/bar 标记）。"
+    },
+    {
+      "id": "WB-59-B",
+      "workItem": "独立策略归因入口复用同一门禁，闭合离线与投影链",
+      "implementation": "V6_BO/src/core/independent-strategy-attribution.js:5 把既有 require 扩为 {validateDataset,assertAdmissibleHistoricalEvidence}；:124-129 在 attributeIndependentStrategies 的 validateDataset(history) 之后加 assertAdmissibleHistoricalEvidence(history)。未新增导出、阈值或第二套引擎。",
+      "before": "attributeIndependentStrategies 与 replayStrategyEvidence 对被质量门拒绝的 history 仍返回 mode='independent-offline-attribution' 的完整 systems/records/matchedAttribution。",
+      "after": "抛与 WB-59-A 完全相同的原门禁消息（dataset / 000001 / 000001\\/<date> 三档 where）；干净 fixture 仍得 systems.fourteen.paperTrades=1。",
+      "test": "V6_BO/tests/historical-adverse-evidence-gate.test.js：归因入口、strategy-evidence-replay 链，以及 ADVERSE_MARKET_EVIDENCE 与下游结论一致性用例。"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD:V6_BO/src/core/historical-validation.js 与 git show HEAD:V6_BO/src/core/independent-strategy-attribution.js 覆盖两个生产文件，node --test V6_BO/tests/historical-adverse-evidence-gate.test.js 跑红，再 cp 恢复修复版跑绿；git diff 确认工作区为修复版",
+      "before": "8 项 2 通过 6 失败（not ok 3,4,5,6,7,8；首例为 runValidatedBacktest 未抛门禁错误）",
+      "after": "8 项 8 通过 0 失败 0 skipped；git diff 显示两生产文件 +9/-1，未留 HEAD 版文件"
+    },
+    "adjacent": "6 文件定向组合（strategy-evidence-replay / data-governance-runtime / market-data-quality-gates / unified-strategy-project / offline-research-closure / 新增测试）：55 项 42 通过 13 失败 0 skipped；其中 5 个既有文件 47 项 34 通过 13 失败，与 HEAD 基线 47/34/13 完全一致，not ok 编号 1,2,4,5,6,7,8,9,10,11,12,13,14 逐条一致（data-governance-runtime 的「研究目录须为0700」等 Windows 环境门），条件跳过不计通过。新增测试 8/8 通过。",
+    "projectCheck": "npm --prefix V6_BO run check 通过（failures=[]，exit 0）；git diff --check exit 0；node --check 三个涉及文件全通过",
+    "fullRegression": "未执行；完整原生回归按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "门禁放在 validateDataset 之后，保留原有结构/PIT/复权错误优先级；既有正例与干净夹具未误杀（新增测试第 1、2 例与相邻 5 文件复验均证明）。",
+    "assertAdmissibleHistoricalEvidence 用 marketEvidenceAdverse(...,{historical:true})，比 auditMarketData 的非 historical 口径更严：complete=false、readOnlyBackup 等历史专用标记同样 fail-closed，但 auditMarketData 不会把它们列为 ADVERSE_MARKET_EVIDENCE。新增测试把这类标记标为 audited=false 单独覆盖，不改动质量审计口径。",
+    "未新增夹具修正：既有测试夹具无需改动；新增测试自带 40 根离线 fixture，不触碰其它测试文件。",
+    "本批工作期间并行代理把 HEAD 从 b252e43 推进到 4ffae9c；这两次提交未改动本批两个生产文件（git diff b252e43 HEAD -- 两文件为空），红绿对照等价；本代理未提交或推送。"
+  ],
+  "relatedCandidate": "server.js:30097 直调 validateDataset（不经过 runValidatedBacktest 或 attributeIndependentStrategies），本批写权限不含 server.js，未纳入修复，如实登记为相邻候选。",
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP 进程超时与网络 502/schannel 等既有环境门按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 集中登记保留；上述 13 个既有失败编号修前修后一致，条件跳过不计通过；未重试网络、未安装依赖、未跑全量回归",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "validateDataset 结构/PIT/复权语义、assertAdmissibleHistoricalEvidence 函数体与导出、market-data-center.js:63 与 market-feed-consensus.js:107 既有消费者均未破坏"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退两个生产文件的 4 处新增行/导入修改与新增测试、证据 JSON 即可恢复旧行为；不涉及历史档案、账户或通知。"
+}

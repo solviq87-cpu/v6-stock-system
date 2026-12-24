@@ -95,6 +95,10 @@ function validateBacktestConfig(history,barCount){
 }
 function runValidatedBacktest(history){
  const dataset=validateDataset(history);
+ // The admission gate used by the market-data center and feed consensus is the
+ // same one quality auditing treats as an ADVERSE_MARKET_EVIDENCE blocker. A
+ // rejected history must not still produce a complete backtest report.
+ assertAdmissibleHistoricalEvidence(history);
  assertUnadjustedExecutionPriceBasis(history);
  validateBacktestConfig(history,dataset.barsPerStock);
  require('./trading-fees').validateFeeSchedules(history.feeSchedules);require('./common-entry-risk').validateEntryPolicy(history.riskPolicy);
