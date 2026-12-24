@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==15
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==17
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮15条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮17条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
@@ -7472,7 +7472,7 @@ def build():
             and manual226['historicalSha256']==s225['historicalSha256']
             and manual226['isolated'] and not manual226['externalDelivery'],'自选手动读回与重载不一致')
     upgrade_file224,up224=receipt('upgrade224')
-    require(up224['packages'][-1]['sha']==s225['commit']==fixes['through']==fixes['rows'][-1]['commit']
+    require(up224['packages'][-1]['sha']==s225['commit']==fixes['rows'][14]['commit']
             and up224['packages'][-1]['sha256']=='baff6eafe9a10aab99f381937f963d3233d8fab9ba764a71c3e0e22329d6f192'
             and [v['checked'] for v in up224['views']]==[13,25,13,25] and not up224['completeForScope']
             and s225['isolated'] and s225['sessionAbortControl'] and not s225['externalDelivery']
@@ -7485,6 +7485,23 @@ def build():
             entry['basis']+=' 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。'
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade224Proof=upgrade_file224)
+    pressure_file229,stress=receipt('pressure229')
+    file227,up227=receipt('upgrade227')
+    file228,up228=receipt('upgrade228')
+    require(stress['synthetic'] and not stress['brokerConnected'] and not stress['live'] and stress['inputsUnchanged']
+            and stress['openingSell']==dict(locked=1000,oneTickInside=1000)
+            and stress['buy']==dict(orders=1004,blocked=1003,filled=1,cash=0,repeatedFills=0)
+            and up227['packages'][-1]['sha']==up228['packages'][0]['sha']==fixes['rows'][15]['commit']
+            and up228['packages'][-1]['sha']==fixes['through']==fixes['rows'][16]['commit']
+            and up228['packages'][-1]['sha256']=='06dcfa8fd6e4331faf2ccdb1074d91d17f538df51b0fdbdd30fbb71ffe617f8c'
+            and all(not r['completeForScope'] and [v['checked'] for v in r['views']]==[13,25,13,25] for r in (up227,up228)),
+            '离线压力验证或候选运行包不匹配')
+    for entry in result:
+        if entry['id'] in ('12.a','13.a'):
+            entry.update(limitPressureProof=pressure_file229)
+            entry['basis']+=' 人工压力核对千笔触限拦截、参与量、滑点、剩余现金与续跑不重复。无真实排队依据。'
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade227Proof=file227,upgrade228Proof=file228)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

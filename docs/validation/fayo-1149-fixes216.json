@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "2dbaa0c98bd2c45339fe732f1ec0b5773deb5175",
+  "through": "7979c9cfbe263c294bd22282f42c29402933f7dd",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -280,6 +280,44 @@
       "evidence": [
         "fayo-1149-session225.json",
         "fayo-1149-upgrade224.json"
+      ]
+    },
+    {
+      "commit": "121186d29d66b30f0d9484ded773f6737a551c21",
+      "ids": [
+        "12.a",
+        "13.a"
+      ],
+      "issue": "触限或无法参与的模拟委托挤占可用预算",
+      "cause": "只认状态标志，成交量和滑点在预算预留后核验",
+      "repair": "检查明确上下界，撮合前置成交量、滑点与参考价复核",
+      "result": "62项通过，压力样本将现金限定为仅够一笔",
+      "files": [
+        "V6_BO/src/core/paper-execution-preflight.js",
+        "V6_BO/src/core/paper-intent-simulator.js"
+      ],
+      "evidence": [
+        "fayo-1149-pressure229.json",
+        "fayo-1149-upgrade227.json"
+      ]
+    },
+    {
+      "commit": "7979c9cfbe263c294bd22282f42c29402933f7dd",
+      "ids": [
+        "12.a",
+        "13.a"
+      ],
+      "issue": "成交量以手表示时低估可参与量，历史限价别名未核对",
+      "cause": "直接使用原量且仅识别单组字段",
+      "repair": "沿用统一股数换算，同口径校验限价别名",
+      "result": "64项通过，隔离命令1004笔试算仅1笔成交，续跑未重复",
+      "files": [
+        "V6_BO/src/core/paper-execution-preflight.js",
+        "V6_BO/src/core/paper-intent-simulator.js"
+      ],
+      "evidence": [
+        "fayo-1149-pressure229.json",
+        "fayo-1149-upgrade228.json"
       ]
     }
   ],

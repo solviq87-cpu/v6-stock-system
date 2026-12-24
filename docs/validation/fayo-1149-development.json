@@ -1290,8 +1290,9 @@
       "id": "12.a",
       "signed": false,
       "state": 4,
-      "basis": "307 原号",
-      "limitFlagProof": "fayo-1149-limit-flags.json"
+      "basis": "307 原号 人工压力核对千笔触限拦截、参与量、滑点、剩余现金与续跑不重复。无真实排队依据。",
+      "limitFlagProof": "fayo-1149-limit-flags.json",
+      "limitPressureProof": "fayo-1149-pressure229.json"
     },
     {
       "id": "12.b",
@@ -1309,8 +1310,9 @@
       "id": "13.a",
       "signed": false,
       "state": 4,
-      "basis": "307 原号",
-      "limitFlagProof": "fayo-1149-limit-flags.json"
+      "basis": "307 原号 人工压力核对千笔触限拦截、参与量、滑点、剩余现金与续跑不重复。无真实排队依据。",
+      "limitFlagProof": "fayo-1149-limit-flags.json",
+      "limitPressureProof": "fayo-1149-pressure229.json"
     },
     {
       "id": "13.b",
@@ -10534,7 +10536,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮15条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮17条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10571,7 +10573,9 @@
       "upgrade212Proof": "fayo-1149-upgrade212.json",
       "ci212Proof": "fayo-1149-ci212.json",
       "upgrade220Proof": "fayo-1149-upgrade220.json",
-      "upgrade224Proof": "fayo-1149-upgrade224.json"
+      "upgrade224Proof": "fayo-1149-upgrade224.json",
+      "upgrade227Proof": "fayo-1149-upgrade227.json",
+      "upgrade228Proof": "fayo-1149-upgrade228.json"
     },
     {
       "id": "MD01",
@@ -11437,7 +11441,9 @@
       "upgrade212Proof": "fayo-1149-upgrade212.json",
       "ci212Proof": "fayo-1149-ci212.json",
       "upgrade220Proof": "fayo-1149-upgrade220.json",
-      "upgrade224Proof": "fayo-1149-upgrade224.json"
+      "upgrade224Proof": "fayo-1149-upgrade224.json",
+      "upgrade227Proof": "fayo-1149-upgrade227.json",
+      "upgrade228Proof": "fayo-1149-upgrade228.json"
     },
     {
       "id": "SYS33",
@@ -11607,7 +11613,9 @@
       "upgrade212Proof": "fayo-1149-upgrade212.json",
       "ci212Proof": "fayo-1149-ci212.json",
       "upgrade220Proof": "fayo-1149-upgrade220.json",
-      "upgrade224Proof": "fayo-1149-upgrade224.json"
+      "upgrade224Proof": "fayo-1149-upgrade224.json",
+      "upgrade227Proof": "fayo-1149-upgrade227.json",
+      "upgrade228Proof": "fayo-1149-upgrade228.json"
     },
     {
       "id": "STR01",
