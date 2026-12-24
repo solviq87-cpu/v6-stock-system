@@ -2713,11 +2713,18 @@ window.TIANSHU_CLUES = [
       if(x&&(x.code||x.symbol))regStock(x,"机会雷达");
     });
     var fm=d&&(d.fastStockMoves||d.marketFastStockMoves);
+    const now=Date.now(),windowInfo=nativeMarket.fastObservationWindow(fm,now);
+    const current=fm?.phase&&!fm.failed&&fm.tradeDate===dayAt(now)&&
+      (d.marketClock?.trading??d.trading)===true&&!d.marketFrozen&&!d.isSnapshot&&!d.snapshotRetained;
     arr(fm&&(fm.items||fm.moves||fm.list)).forEach(function(x){
+      if(!x||typeof x!=="object")return;
+      const fresh=current&&windowInfo.fresh(x)&&dayAt(x.quoteAt)===fm.tradeDate&&
+        !x.sourceConflict&&!x.quoteSourceConflict&&x.quoteStatus!=="conflict";
       out.push([(firstStr(x,["name","title"])||x.code||"异动")+(x.code?" "+x.code:""),
         evidenceText(x).join("；")||("涨跌幅 "+fmtPct(firstNum(x,["pct","changePct"]))),
-        num(x.pct)!=null&&x.pct<0?"warn":"ok"]);
-      if(x.code)regStock(x,"异动盯盘");
+        num(x.pct)!=null&&x.pct<0?"warn":"ok",
+        {until:fresh?x.quoteAt+15001:0,clock:timeText(x.quoteAt)}]);
+      if(fresh&&x.code)regStock(x,"异动盯盘");
     });
     arr(d&&d.intradayDiscoveries&&(d.intradayDiscoveries.items||d.intradayDiscoveries.signals))
       .forEach(function(x){
@@ -5223,6 +5230,7 @@ function chanRender(c){
     if(isLive()){
       c.age=_mkt.quoteAt?Math.max(0,(Date.now()-_mkt.quoteAt)/1000):0;
       renderPulseStatus();
+      if(radarDeadline<=Date.now()||radarSuspended!==!!(paused||c.fails))renderRadar();
     }
     var ageText=isLive()&&!_mkt.quoteAt?"指数时点未核实":"行情年龄 "+Math.floor(c.age)+" 秒";
     $("#refreshNow").disabled=c.fetching;
@@ -5673,9 +5681,16 @@ $("#homeStockList").innerHTML=list.length?list
 fitAllTracks();
 }
 renderHomeStocks();
+var radarDeadline,radarSuspended;
 function renderRadar(){
+const now=Date.now();
+radarDeadline=Infinity;
+radarSuspended=!!(paused||chKey.fails);
 $("#radarList").innerHTML=RADAR.length?RADAR.map(function(r){
-  return '<div class="list-item"><span class="dot '+r[2]+'"></span><div><b>'+esc(r[0])+'</b><div class="small muted">'+esc(r[1])+"</div></div></div>";
+  const move=isLive()&&r[3],active=move&&!radarSuspended&&move.until>now;
+  if(active)radarDeadline=Math.min(radarDeadline,move.until);
+  const label=move?(active?"异动观察":"历史观察")+" · "+move.clock+" · ":"";
+  return '<div class="list-item"><span class="dot '+(move&&!active?"warn":r[2])+'"></span><div><b>'+esc(r[0])+'</b><div class="small muted">'+esc(label+r[1])+"</div></div></div>";
 }).join(""):"<p class='small muted' style='padding:10px 2px'>异动盯盘当前无真实信号（零命中与未接通分开：接口状态见检测中心）。</p>";
 
 }
