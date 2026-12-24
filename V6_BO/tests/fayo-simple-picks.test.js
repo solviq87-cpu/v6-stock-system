@@ -281,6 +281,8 @@ test('only an explicit editor action submits a pool recompute, with one request 
  for(const [sub,endpoint] of [['quant','quant-picks'],['auction','auction-resonance'],['intraday','intraday-strong'],['wash','wash-trend']]){
   const ctx=context({trading:true}),posts=[];
   ctx.canEdit=true;
+  const guarded=[];
+  ctx.readPool=(key,loader,options)=>{if(options.recalculate)guarded.push(key);return loader();};
   let resume;
   ctx.api=async(url,options)=>{
    if(options?.method==='POST'){
@@ -293,7 +295,7 @@ test('only an explicit editor action submits a pool recompute, with one request 
   const compute=find(view,e=>e.tag==='button'&&text(e).trim()==='盘中重算本池');
   assert.ok(compute,sub);assert.deepEqual(posts,[]);
   const pending=compute.listeners.click();
-  await compute.listeners.click();await tick();
+  await compute.listeners.click();assert.deepEqual(guarded,[sub+':all']);await tick();
   assert.deepEqual(posts,['/api/'+endpoint+'?board=all&max='+(sub==='wash'?30:50)]);
   resume();await pending;
   assert.match(text(view),/主动重算/);assert.match(text(view),/接口报告数量 待核验/);

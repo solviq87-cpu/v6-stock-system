@@ -231,10 +231,12 @@ async function loadDecisionCenter(){
  decisionPending=pending;
  try{return await pending;}finally{if(decisionPending===pending)decisionPending=null;poolReadGuard.finish('@decision',ticket);}
 }
-async function readPool(key,loader,{append=false,signal}={}) {
+async function readPool(key,loader,{append=false,recalculate=false,signal}={}) {
  const controller=sessionController,scope=poolScope(state);
  const assertScope=()=>{
   const clock=state?.marketClock,until=clock?.nextOpenAt;
+  if(recalculate&&(role!=='edit'||state?.trading!==true||state.closeSession||clock?.trading===false))
+   throw new DOMException('当前时段或权限不允许重算','AbortError');
   if(poolScope(state)!==scope||clock?.trading===false&&until!=null&&(!Number.isSafeInteger(until)||Date.now()>=until))
    throw new DOMException('交易时段或收盘批次已变化','AbortError');
  };
@@ -245,7 +247,7 @@ async function readPool(key,loader,{append=false,signal}={}) {
  const token=append?null:poolReadGuard.begin(key);
  try{
   const [kind,board]=key.split(':');
-  const archived=board==='all'&&!append&&state?.closeSession?.cards?.[kind];
+  const archived=!recalculate&&board==='all'&&!append&&state?.closeSession?.cards?.[kind];
   const result=archived||await loader();
   assertActive();assertScope();
   // A superseded response is obsolete for the caller as well as shared views.

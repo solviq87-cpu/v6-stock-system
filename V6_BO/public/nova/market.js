@@ -1751,8 +1751,9 @@ export function renderOpportunities(route,ctx) {
      if(!recalculate)params.set('publishedOnly','1');
     }
     const url=active[3]+'?'+params;
-    data=recalculate?await ctx.api(url,{method:'POST',body:{},signal:ctx.signal,timeoutMs:60000}):
-     await ctx.readPool(active[0]+':'+requestedBoard,()=>ctx.api(url,{signal:ctx.signal,timeoutMs:60000}),{append});
+    data=await ctx.readPool(active[0]+':'+requestedBoard,()=>ctx.api(url,{
+     ...(recalculate?{method:'POST',body:{}}:{}),signal:ctx.signal,timeoutMs:60000
+    }),{append,recalculate});
     if(ctx.signal.aborted||turn!==loadGeneration)return;
     if(recalculate){
      if(auctionHost&&canRecompute()&&!data?.marketFrozen&&!data?.snapshotRetained&&

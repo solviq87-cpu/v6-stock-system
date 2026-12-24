@@ -117,7 +117,7 @@ test('the actual quote publisher emits only after real recoverable persistence a
  const roster=sandbox.require('./src/server/exchange-roster');
  sandbox.exchangeRoster=roster.createExchangeRoster(root);
  sandbox.supplementMarketListings=roster.createListingSupplement();
- const context=vm.createContext(sandbox),runtime=vm.runInContext(take('ingestPx')+'\n'+take('marketSnapshotRuntime')+'\nmarketSnapshotRuntime()',context);
+ const context=vm.createContext(sandbox),runtime=vm.runInContext(take('marketSweepFocus')+'\n'+take('ingestPx')+'\n'+take('marketSnapshotRuntime')+'\nmarketSnapshotRuntime()',context);
  await runtime.refresh();assert.equal(runtime.status().status,'normal');assert.equal(sandbox.S.stocks,rows);assert.equal(sandbox.S.lastPx.size,0,'read-only fixture data cannot become executable prices');assert.deepEqual(events,['market']);
  await runtime.refresh();assert.deepEqual(events,['market'],'the same persisted version does not create another market event');
  const version=sandbox.S.stocksVersion;now++;sandbox.ingestPx=()=>{throw Error('isolated consumer failure');};

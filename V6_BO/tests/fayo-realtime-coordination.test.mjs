@@ -122,6 +122,18 @@ test('actual app pool reader rejects superseded results and cannot republish aft
  const sandbox={role:'edit',sessionController:session,state:{trading:false},poolCache:new Map(),poolReadGuard:createLatestReadGuard(),
   rowsFrom:v=>Array.isArray(v)?v:[],reviewDate:v=>v,DOMException};
  const read=runInNewContext(source.slice(start,end)+'\nreadPool',sandbox);
+ for(const change of [s=>s.state.marketClock.day++,s=>s.state.pushLogRevision.boot++,s=>s.role='view',s=>s.state.trading=false,s=>s.state.closeSession={}]){
+  sandbox.role='edit';
+  sandbox.state={trading:true,marketClock:{trading:true,day:20261222},pushLogRevision:{boot:1}};
+  const reply=deferred(),post=read('quant:all',()=>reply.promise,{recalculate:true});
+  change(sandbox);reply.resolve({items:[]});
+  await assert.rejects(post,{name:'AbortError'});
+ }
+ sandbox.state={trading:true,marketClock:{trading:false}};
+ let sent=false;
+ await assert.rejects(read('quant:all',()=>{sent=true;},{recalculate:true}),{name:'AbortError'});
+ assert.equal(sent,false);
+ sandbox.state={trading:false};
  const old=deferred(),newer={items:[{code:'600002'}],snapshotDay:'20261201'};
  const earlier=read('pool:all',()=>old.promise,{signal:route.signal});
  await read('pool:all',()=>newer,{signal:route.signal});old.resolve({items:[{code:'600001'}]});
