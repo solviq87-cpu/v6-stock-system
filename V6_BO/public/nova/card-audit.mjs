@@ -129,6 +129,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    let url=close||digest||labels||(pair&&retainedReviewUrl(date,'paired'))||(sectors&&path+'?scope=close&day='+date)||routeUrl(request,code,date);
    if(path==='/api/kline'&&date&&state.closeScan?.day===date&&state.marketClock.trading===false)
     url+='&prefer=reported&day='+date;
+   let received=false;
    try{
     const reference=scopedPaths.has(path)&&state.closeScan?.day===date?
       await (binding??=stockCloseBinding(state,code,read)):null;
@@ -147,6 +148,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
        observationHash:history.hash,view:'bars'});
     }
     const raw=await read(url);
+    received=true;
     if(history&&(!archiveMatches(raw?.result,code,history.provider)||raw.result.history.tradeDate!==date||
        raw.result.observation.observationHash!==history.hash||raw.result.observation.observedAt!==history.receivedAt||
        raw.result.asOf!==rules.result.asOf))throw Error('原档版本或时点不符');
@@ -205,7 +207,8 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(path==='/api/research/learning-runtime'&&[422,503].includes(error.status)&&receiptOk(error.body)===false&&error.body.reason)diagnostics.set(path,error.body);
     if(error.status===200&&['/api/strategy/dashboard','/api/v6/matches'].includes(path)&&
        error.body?.closeReview?.kind==='local-close-review')diagnostics.set(path,error.body);
-    failures.set(path,error.status===200?'业务条件未满足':error.status?'HTTP '+Number(error.status):'请求失败或超时');
+    failures.set(path,error.status===200?'业务条件未满足':error.status?'HTTP '+Number(error.status):
+     received?'回包未通过 · 已收到响应，未通过本地证据核验':'请求失败或超时');
    }
    active.throwIfAborted();
    progress(++done,total);

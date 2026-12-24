@@ -83,4 +83,30 @@ def verify(browser,base,password,root):
                 breadthSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                 breadth={k:summary[k] for k in ('observed','universeSize','up','flat','down','decisionUsable','fullMarketVerified')})
 
-if __name__=='__main__':main(verify,setup)
+def replay_matrix(iso):
+    """Rerun only the card matrix against retained inputs. Never refresh news on a historical clock."""
+    from verify_momentum200 import replay_at
+    start=datetime.datetime.fromisoformat(iso)
+    assert start.utcoffset()==datetime.timedelta(hours=8) and start.hour>=15
+    at=int(start.timestamp()*1000)
+    origin=time.time_ns()//1000000
+    assert at<origin and not os.environ.get('FAYO_CHECK_PUBLIC_NEWS')
+    def exercise(browser,base,password,root):
+        pair=local_pair(browser,base,password)
+        clock=(root/'replay.cjs').read_text()
+        for page in pair[:2]:
+            page.add_init_script('(()=>{'+clock.replace('global.Date','globalThis.Date')+'})();')
+        state=wait_for_scan(pair[0],base,pair[2])
+        radar=state.get('opportunityRadar') or {}
+        assert state['closeScan']['day']==start.date().isoformat()
+        if os.environ.get('FAYO_CLOSE_RADAR_DIR'):
+            assert Path(os.environ['FAYO_CLOSE_RADAR_DIR']).name==radar['day']==state['closeScan']['day']
+        result=matrix(browser,base,password,root,pair=pair)
+        assert result['snapshot']==state['closeScan']['snapshotId']
+        return dict(result,archiveReplay=iso,live=False,physicalDevice=False,
+                    radar={k:radar.get(k) for k in ('day','status','total')})
+    main(exercise,lambda original:replay_at(original,at,setup,origin_ms=origin))
+
+if __name__=='__main__':
+    if os.environ.get('FAYO_MATRIX_REPLAY_AT'):replay_matrix(os.environ['FAYO_MATRIX_REPLAY_AT'])
+    else:main(verify,setup)

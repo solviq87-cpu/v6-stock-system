@@ -5,10 +5,12 @@ from unittest.mock import patch
 from verify_momentum193 import main,verify,prepare
 from playwright.sync_api import expect
 
-def replay_at(original,at,configure):
+def replay_at(original,at,configure,*,origin_ms=None):
     def launch(root,*a,**kw):
         clock=root/'replay.cjs'
-        clock.write_text("""const Native=Date, start=Native.now();
+        # A new worker must inherit the original epoch, not reset to the start of the replay.
+        origin='Native.now()' if origin_ms is None else str(int(origin_ms))
+        clock.write_text("""const Native=Date, start="""+origin+""";
 global.Date=class extends Native {
  static now(){return Native.now()-start+"""+str(at)+"""}
  constructor(...args){super(...(args.length?args:[global.Date.now()]))}
