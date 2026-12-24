@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==19
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==20
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮19条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮20条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
@@ -7595,7 +7595,7 @@ def build():
             and pwd236['beforeBlockedRole']=='edit' and [v['width'] for v in pwd236['views']]==[1440,390]
             and all(v['roles']==['view'] and v['navigationCleared'] and v['viewPending']
                     and v['editorUnchanged'] for v in pwd236['views'])
-            and pwd236['commit']==fixes['through']==fixes['rows'][-1]['commit']==up236['packages'][-1]['sha']
+            and pwd236['commit']==fixes['rows'][18]['commit']==up236['packages'][-1]['sha']
             and up236['packages'][-1]['sha256']=='9912eff6ed9d5cf0165369d76d925147bb0a88ccf4d03a01123ba05c06a87603'
             and not up236['completeForScope'] and [v['checked'] for v in up236['views']]==[13,25,13,25],
             '口令目标、实际账户回读或候选包不一致')
@@ -7605,6 +7605,22 @@ def build():
             entry['basis']+=' C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。'
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade236Proof=upgrade236)
+    file237,device237=receipt('device237')
+    upgrade237,up237=receipt('upgrade237')
+    require(device237['isolated'] and not device237['externalDelivery']
+            and [(v['width'],v['allowed'],v['revoked'],v['actions']) for v in device237['views']]==[
+                (390,True,True,['pending-approve','revoke']),(1440,False,False,['pending-approve'])]
+            and all(v['cancelNoWrite'] and v['readBack'] and v['pendingRecovered'] for v in device237['views'])
+            and device237['commit']==fixes['through']==fixes['rows'][-1]['commit']==up237['packages'][-1]['sha']
+            and up237['packages'][-1]['sha256']=='53017ed9013631d536e86cf17da1a4aa634ae1be3c0a5d8e5289e98a41342ea8'
+            and not up237['completeForScope'] and [v['checked'] for v in up237['views']]==[13,25,13,25],
+            '设备审批、撤销、回读或候选包不一致')
+    for entry in result:
+        if entry['id'] in ('UI13','STATE07','STATE08','STATE06'):
+            entry.update(deviceActionProof=file237)
+            entry['basis']+=' C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade237Proof=upgrade237)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

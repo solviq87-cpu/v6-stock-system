@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "04dacd814f018d86b9f34559f9ae59c4beee33fe",
+  "through": "50fb39109cf53728415702680265e59ec5f1c7c8",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -356,6 +356,27 @@
       "evidence": [
         "fayo-1149-password236.json",
         "fayo-1149-upgrade236.json"
+      ]
+    },
+    {
+      "commit": "50fb39109cf53728415702680265e59ec5f1c7c8",
+      "ids": [
+        "UI13",
+        "C15",
+        "STATE07",
+        "STATE08"
+      ],
+      "issue": "撤销设备入口指向批量清理，审批及撤销未核目标及回读，实发提示模拟",
+      "cause": "危险操作分支合并，列表位置代替确认时的对象，申请读取失败被当空列表",
+      "repair": "单独跳转目标列表，确认时固定设备和申请时间、名称，核回执及列表，申请失败局部提示",
+      "result": "隔离两宽核取消无写、申请断开及恢复、批准和拒绝、撤销一台后原会话失效。27项通过",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-frozen-device-action.py"
+      ],
+      "evidence": [
+        "fayo-1149-device237.json",
+        "fayo-1149-upgrade237.json"
       ]
     }
   ],
