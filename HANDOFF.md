@@ -1,3 +1,9 @@
+## 2026-12-24 · WB-20261224-53 雷达归因时点的跨日来源门
+
+[验证证据](docs/validation/workbuddy-radar-crossday-clock-20261224.json)。父提交 `679d1bd`。WB-51 抽出的 `attributedTimes` 合同只挡未来时点、空 source 与 `sourceAt:null`，`chinaDay(e.sourceAt)<=day` 仍允许任意更早交易日；同函数 `dated` 合同却已要求 `===day`。现只把该条件收紧为 `===day`，`factTimes` 过滤与全伪造回退不变，未做更激进的 source 身份绑定（真实 council evidence 可能多来源拼接，避免误杀）。真实消费者链为 `decision-center.js` evidenceByCode → `/api/decision-center/visuals` → `intelligence-view.mjs` 九维雷达，`decision-evidence.js` 产出的真实 sourceTimes 均为同日同名册原钟。
+
+修前主代理红绿对照 9/12（#10 跨日来源未回退、#11 混合时点只留同日失败、#12 跨日 council 证据仍供出轴），修后 12/12；五文件组合 76/76（基线 73/73 + 新增 3），`decision-evidence.test.js` 第 #9「real receipt bridge reaches all four council views and all nine radar axes」通过，HEAD 源码覆盖后失败编号同为 #7 #8（既有 0700/0600 私有目录门），无新增失败。C03、C37 与 1229 项五类均未改；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。继续按依赖顺序推进后续可执行项。
+
 ## 2026-12-24 · WB-20261224-52 地基一真实缺项接入同批计账证书
 
 [验证证据](docs/validation/workbuddy-market-missing-field-gate-20261224.json)。父提交 `fb0ee46`。地基一「真实缺项回补」/ 门禁不变量 C：`normalized-quote-view.js#batchConsistency` 原已累计 `missingFields`，但批次 conflicts 与整体 `consistent` 完全忽略缺项；`market-governance-projection.js` 的 `complete` 也只查名册绑定、主源派发、覆盖审计、重复行与一致性，缺项仅作诊断透出。结果某股缺 volume/turnover/speed 时，Muse 仍显示「本批计账一致」。真实消费者链为 `market-batch-evidence.js:613` commit → `marketQuoteGovernance` → server state/diag → `muse-live.js:2221`。

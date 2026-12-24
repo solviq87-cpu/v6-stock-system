@@ -100,3 +100,28 @@ test('attributed sector net observations are shown separately without inventing 
   const zero=result.sankey.netObservations.find(r=>r.name==='芯片');assert.equal(zero.value,0);assert.equal(zero.day,null);
   assert.equal(zero.sourceAt,null);assert.equal(zero.dateStatus,'missing-source-day');assert.equal(zero.knownAt,now-1000);
 });
+
+// An earlier trading day's source clock is neither future nor undated, but it
+// still cannot be attributed as evidence for the current decision day.
+const earlierTradingDay=Date.parse('2026-11-20T10:00:00+08:00');
+test('an earlier-trading-day factor-score source time cannot be attributed to the current radar day',()=>{
+ const fact={code,day,knownAt:now-3600000,source:'原财务回执',value:70,reason:'原始财报评分',
+  sourceTimes:[{source:'伪造跨日来源',sourceAt:earlierTradingDay}]};
+ const result=build({candidatePool:[quote({factorScores:{fundamental:fact}})]}),fundamental=axis(result,'fundamental');
+ assert.equal(fundamental.value,70);assert.equal(fundamental.knownAt,now-3600000);
+ assert.deepEqual(fundamental.sourceTimes,[{source:'原财务回执',sourceAt:now-3600000}]);
+});
+
+test('mixed factor-score source times keep only the same-day attributed clock',()=>{
+ const fact={code,day,knownAt:now-3600000,source:'原财务回执',value:70,reason:'原始财报评分',
+  sourceTimes:[{source:'伪造跨日来源',sourceAt:earlierTradingDay},{source:'同日合法来源',sourceAt:now-3600000}]};
+ const result=build({candidatePool:[quote({factorScores:{fundamental:fact}})]}),fundamental=axis(result,'fundamental');
+ assert.equal(fundamental.value,70);
+ assert.deepEqual(fundamental.sourceTimes,[{source:'同日合法来源',sourceAt:now-3600000}]);
+});
+
+test('an earlier-trading-day council evidence clock cannot supply the observed radar axis',()=>{
+ const result=build({candidatePool:[quote()]},council(earlierTradingDay)),fundamental=axis(result,'fundamental');
+ assert.equal(fundamental.value,null);assert.equal(fundamental.knownAt,null);
+ assert.deepEqual(fundamental.sourceTimes,[]);
+});

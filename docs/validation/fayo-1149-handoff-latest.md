@@ -2,6 +2,13 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-53 雷达归因时点的跨日来源门
+
+- 父提交 `679d1bd`。[本批证据](workbuddy-radar-crossday-clock-20261224.json)。WB-51 的 attributedTimes 用 `chinaDay(e.sourceAt)<=day`，仍允许任意更早交易日来源；现收紧为 `===day`（与同函数 dated 合同一致），factTimes 过滤与全伪造回退不变。未做 source 身份绑定以免误杀可能多来源拼接的真实 council evidence。
+- 真实消费者链：decision-center.js evidenceByCode → /api/decision-center/visuals → intelligence-view.mjs 九维雷达；decision-evidence.js 产出的真实 sourceTimes 均为同日同名册原钟。
+- 主代理红绿对照（HEAD 源码覆盖）9/12 → 12/12；五文件组合 76/76（基线 73/73 + 新增 3）；decision-evidence.test.js 第 #9 真实九维消费者通过，HEAD 基线失败编号同为 #7 #8 的既有 Windows 0700/0600 私有目录门，无新增失败、条件跳过不计通过。
+- 未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-52 地基一真实缺项接入同批计账证书
 
 - 父提交 `fb0ee46`。[本批证据](workbuddy-market-missing-field-gate-20261224.json)。`normalized-quote-view.js#batchConsistency` 原只累计 `missingFields` 作诊断，批次 conflicts 与整体 `consistent` 忽略缺项；`market-governance-projection.js` 的 `complete` 也不消费，导致缺 volume/turnover/speed 时 Muse 仍显示「本批计账一致」。现新增 `MISSING_FIELD` 批次冲突、`missingFieldCount` 并纳入 `consistent`，`complete` 追加 `missingFieldCount===0`，`normalized`/`consistency` 透出计数与 `missingFieldReasons`。

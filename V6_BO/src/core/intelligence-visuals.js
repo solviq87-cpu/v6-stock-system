@@ -67,7 +67,7 @@ function buildIntelligenceVisuals(state,decision,{day,now=Date.now(),code=''}={}
    let sourceTimes=dated?[{source:selected.quoteSource,sourceAt}]:[];
    // Both the council evidence and the original factor-score receipts must
    // satisfy the same attributed-clock contract before they reach the radar.
-   const attributedTimes=e=>typeof e.source==='string'&&e.source&&time(e.sourceAt)&&e.sourceAt<=now&&chinaDay(e.sourceAt)<=day;
+   const attributedTimes=e=>typeof e.source==='string'&&e.source&&time(e.sourceAt)&&e.sourceAt<=now&&chinaDay(e.sourceAt)===day;
    const originalTimes=(view?.evidence||[]).filter(e=>e.known).flatMap(e=>Array.isArray(e.sourceTimes)?e.sourceTimes:[{source:e.source,sourceAt:e.sourceAt??e.knownAt}])
     .filter(attributedTimes);
    if(dated&&view&&finite(view.score)&&!view.missing?.length&&originalTimes.length){

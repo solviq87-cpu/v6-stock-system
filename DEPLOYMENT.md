@@ -1,3 +1,9 @@
+## 2026-12-24 · WB-20261224-53 雷达归因时点的跨日来源门
+
+父提交 `679d1bd`。[本批证据](docs/validation/workbuddy-radar-crossday-clock-20261224.json)。`intelligence-visuals.js:70` 的 attributedTimes 由 `chinaDay(e.sourceAt)<=day` 收紧为 `===day`，与同函数 dated 合同一致，阻断更早交易日来源进入九维雷达；未做 source 身份绑定、未改其它展示逻辑或 schemaVersion。真实消费者为 `/api/decision-center/visuals` → `intelligence-view.mjs` 雷达。
+
+主代理红绿对照 9/12 → 12/12；五文件组合 76/76（基线 73/73 + 新增 3）；`decision-evidence.test.js` 第 #9 真实九维消费者通过，HEAD 基线失败编号同为 #7 #8 的既有 Windows 0700/0600 门，无新增失败、条件跳过不计通过。未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归、真实双角色、真机与发布兼容，仍留待适用阶段。C03/C37 未签收，五类数量不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-52 地基一真实缺项接入同批计账证书
 
 父提交 `fb0ee46`。[本批证据](docs/validation/workbuddy-market-missing-field-gate-20261224.json)。`normalized-quote-view.js#batchConsistency` 新增 `MISSING_FIELD` 批次冲突与 `missingFieldCount`，`market-governance-projection.js` 把该计数接入 `complete` 证书并透出 `missingFieldReasons`，闭合「缺 volume/turnover/speed 仍显示本批计账一致」的缺口；真实消费者为 `market-batch-evidence.js` commit → server state/diag → `muse-live.js` 展示与诊断。声明式 absence 态全 null 保持既有设计，不放宽既有断言。
