@@ -55,7 +55,7 @@ function evidence(data,depth=0){
  }
  return h('div',{class:'fy-stack'},facts(simple),...details);
 }
-function covarianceReadout(result,asOf){
+export function covarianceReadout(result,asOf){
  const host=h('details',{class:'fy-details','data-covariance-diagnostics':true,style:'overflow-wrap:anywhere'},h('summary',{},'共同窗口协方差质量（只读）'));
  const validTime=n=>Number.isSafeInteger(n)&&n>0&&n<8e15;
  const symbols=result?.symbols,n=symbols?.length;
@@ -78,6 +78,27 @@ function covarianceReadout(result,asOf){
  const properties=d=>facts([['半正定（PSD）',d.psd],['正定（PD）',d.positiveDefinite],['数值秩',d.numericalRank],
   ['最小特征值（同方差单位）',number(d.minimumEigenvalue)],['条件数（奇异则未知）',number(d.conditionNumber)],['相对数值容差',number(d.relativeTolerance)]]);
  const matrixView=m=>table([{label:'标的',value:r=>r.symbol},...symbols.map((s,i)=>({label:s,value:r=>number(r.values[i])}))],m.map((values,i)=>({symbol:symbols[i],values})));
+ // G06 shrinkage research: descriptive only, bound to the exact same aligned
+ // archive fingerprint as the diagnostics above; an unverified block stays
+ // visibly unknown and never turns a non-PSD raw matrix into a PD claim.
+ const sc=result.shrinkageComparison,boolean=v=>typeof v==='boolean';
+ const scUsable=!!sc&&typeof sc==='object'&&!Array.isArray(sc)&&sc.schemaVersion===1&&sc.status==='descriptive-aligned-history'&&
+  /^[a-f0-9]{64}$/.test(sc.sampleFingerprint||'')&&sc.sampleFingerprint===result.sampleFingerprint&&
+  sc.source===result.source&&sc.knownAt===result.knownAt&&sc.asOf===result.asOf&&sc.priceBasis===result.priceBasis&&
+  sc.researchOnly===true&&sc.canTrade===false&&sc.canNotify===false&&sc.weightsChanged===false&&sc.actualExecutionClaim===false&&
+  Number.isSafeInteger(sc.assets)&&sc.assets===result.symbols.length&&Number.isSafeInteger(sc.days)&&sc.days===result.sampleCount&&
+  sc.estimator==='ledoit-wolf-style-intensity-not-optimal'&&typeof sc.note==='string'&&Array.isArray(sc.limitations)&&
+  typeof sc.shrinkageIntensity==='number'&&Number.isFinite(sc.shrinkageIntensity)&&sc.shrinkageIntensity>=0&&sc.shrinkageIntensity<=1&&
+  boolean(sc.rawPSD)&&boolean(sc.shrunkPSD)&&boolean(sc.smallSample);
+ const reason=typeof sc?.reason==='string'?sc.reason:typeof result.reason==='string'?result.reason:null;
+ const shrinkageView=h('details',{class:'fy-details','data-shrinkage-comparison':true},
+  h('summary',{},'G06 收缩协方差研究对照（只读）'),
+  scUsable?h('div',{class:'fy-stack'},
+   note('仅描述同一封存共同窗口的 Ledoit–Wolf 风格收缩强度对照；强度由样本协方差元素离散度归一化得到，不是参数寻优结论，也不是方向判断或收益保证；原始半正定不等于正定，不认证组合权重、预测或交易权限。'),
+   facts([['收缩强度（描述性对照）',number(sc.shrinkageIntensity)],['原始样本半正定（PSD）',value(sc.rawPSD)],
+    ['收缩后半正定（PSD）',value(sc.shrunkPSD)],['小样本提示',value(sc.smallSample)],['样本指纹',sc.sampleFingerprint],['研究备注',sc.note]])):
+   h('div',{class:'fy-stack'},note('收缩协方差研究对照未知；未取得同源指纹、完整窗口与匹配时点的可用估计，不补零、不拼接不同样本，也不认证权重。'),
+    reason?note('原回执原因：'+reason):null));
  host.append(note('仅描述原封存共同窗口；半正定与正定分别展示。预先固定的缩放单位阵收缩比较不是 Ledoit–Wolf 最优强度估计，不改变原组合权重。'),
   facts([['共同标的',symbols.join('、')],['共同成熟窗口数',result.sampleCount],['每窗交易日',result.horizonDays],['起止日期',result.firstDate+' → '+result.lastDate],
    ['原窗口可知时点',dateTime(result.knownAt)],['研究截点',dateTime(result.asOf)],['来源',result.source],['价格口径',result.priceBasis],
@@ -88,6 +109,7 @@ function covarianceReadout(result,asOf){
    table([{label:'固定强度',value:r=>r.intensity},{label:'半正定',value:r=>value(r.diagnostics.psd)},{label:'正定',value:r=>value(r.diagnostics.positiveDefinite)},
     {label:'数值秩',value:r=>r.diagnostics.numericalRank},{label:'最小特征值',value:r=>number(r.diagnostics.minimumEigenvalue)},{label:'条件数',value:r=>number(r.diagnostics.conditionNumber)}],result.comparisons),
    ...result.comparisons.map(c=>h('details',{class:'fy-details'},h('summary',{},'强度 '+c.intensity+' 的原矩阵'),matrixView(c.matrix)))),
+  shrinkageView,
   ...arr(result.limitations).map(text=>note(text)));return host;
 }
 function exportReport(report,name){const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
