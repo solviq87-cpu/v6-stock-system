@@ -114,10 +114,10 @@
   },
   "exclusiveCounts": {
     "正式签收": 949,
-    "候选完成": 45,
+    "候选完成": 46,
     "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 63,
+    "仍需实际开发": 62,
     "外部条件阻断": 42
   },
   "candidateReview": "fayo-1149-candidate-review-84.json",
@@ -142,10 +142,10 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 994,
+    "已完成开发及验证": 995,
     "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 63,
+    "仍需实际开发": 62,
     "外部条件阻断": 42
   },
   "remainingByModule": {
@@ -302,7 +302,6 @@
         "REPORT07",
         "REPORT09",
         "REPORT11",
-        "REPORT12",
         "STATE01",
         "STATE02"
       ]
@@ -698,7 +697,7 @@
       ]
     }
   },
-  "candidateVerified": 45,
+  "candidateVerified": 46,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3861,7 +3860,7 @@
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "historyCircuitProof": "fayo-1149-history-circuit.json",
       "sharedCircuitProof": "fayo-1149-shared-circuit.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "C13",
@@ -6740,7 +6739,7 @@
       "poolsCoreProof": "fayo-1149-pools-core.json",
       "shortTimerProof": "fayo-1149-shortline-expiry.json",
       "shortlineAccessProof": "fayo-1149-shortline-access.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD117",
@@ -7643,7 +7642,7 @@
         "fayo-1149-quant186.json",
         "fayo-1149-pool-readout.json"
       ],
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD180",
@@ -8008,7 +8007,7 @@
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD206",
@@ -8018,7 +8017,7 @@
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD207",
@@ -8028,7 +8027,7 @@
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD208",
@@ -8038,7 +8037,7 @@
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD209",
@@ -8082,7 +8081,7 @@
       "state": 1,
       "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "FD213",
@@ -9887,7 +9886,7 @@
       "poolExpiryProof": "fayo-1149-pool-expiry.json",
       "momentumSpeedControl": "fayo-1149-momentum-speed.json",
       "capitalBoundaryProof": "fayo-1149-cap-boundaries.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "POOL05",
@@ -10094,7 +10093,7 @@
       "basis": "短线候选批次、原入选报价和有效期接入。双宽受控验证过期撤回。待真实盘中非空入选及同批逐股核对，未作实时认证。",
       "shortTimerProof": "fayo-1149-shortline-expiry.json",
       "shortlineAccessProof": "fayo-1149-shortline-access.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "R01",
@@ -10539,8 +10538,10 @@
     {
       "id": "REPORT12",
       "signed": false,
-      "state": 4,
-      "basis": "307 原号"
+      "state": 1,
+      "basis": "本轮12条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "repairProof": "fayo-1149-fixes216.json",
+      "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
     {
       "id": "REPORT13",
@@ -10561,7 +10562,9 @@
         "交付9"
       ],
       "state": 2,
-      "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。",
+      "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。",
+      "upgrade215Proof": "fayo-1149-upgrade215.json",
+      "ci215Proof": "fayo-1149-ci215.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "rankMatrixProof": "fayo-1149-matrix211.json",
       "exportIntegrityProof": "fayo-1149-export-integrity.json",
@@ -10659,7 +10662,7 @@
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "focusOrderProof": "fayo-1149-focus-order.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延",
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延",
       "remainingCondition": "取自然主源失败与备用返回的同股两次原报价，核切换、恢复时均未覆盖更新版本。"
     },
     {
@@ -10773,7 +10776,7 @@
       "focusOrderProof": "fayo-1149-focus-order.json",
       "historyCircuitProof": "fayo-1149-history-circuit.json",
       "afternoon23Proof": "fayo-1149-pm-20261223.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "MD14",
@@ -11038,7 +11041,7 @@
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "focusOrderProof": "fayo-1149-focus-order.json",
       "rank210Proof": "fayo-1149-rank210.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延",
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延",
       "remainingCondition": "跨过原报价 10 分钟和午休边界，核排名和初筛撤回，再核定向复取至发布不超过 15 秒。"
     },
     {
@@ -11074,7 +11077,7 @@
       "proof": "fayo-1149-calendar-boundaries.json",
       "state": 1,
       "basis": "受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时",
-      "reviewWindow": "2026-12-23 零时、盘前及开盘取证，休市分支另需真实休市窗口"
+      "reviewWindow": "下一交易日零时、盘前及开盘取证，休市分支另需真实休市窗口"
     },
     {
       "id": "SYS02",
@@ -11085,7 +11088,7 @@
       "proof": "fayo-1149-candidate-window.json",
       "state": 1,
       "basis": "启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。",
-      "reviewWindow": "2026-12-23 零时、盘前及开盘取证，休市分支另需真实休市窗口"
+      "reviewWindow": "下一交易日零时、盘前及开盘取证，休市分支另需真实休市窗口"
     },
     {
       "id": "SYS03",
@@ -11420,7 +11423,9 @@
       ],
       "proof": "fayo-1149-upgrade-replay.json",
       "state": 1,
-      "basis": "0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。",
+      "basis": "0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。",
+      "upgrade215Proof": "fayo-1149-upgrade215.json",
+      "ci215Proof": "fayo-1149-ci215.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "rankMatrixProof": "fayo-1149-matrix211.json",
       "checkRunProof": "fayo-1149-ci196.json",
@@ -11587,7 +11592,9 @@
       "id": "SYS49",
       "signed": false,
       "state": 2,
-      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。",
+      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。",
+      "upgrade215Proof": "fayo-1149-upgrade215.json",
+      "ci215Proof": "fayo-1149-ci215.json",
       "checkRunProof": "fayo-1149-ci196.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "upgrade212Proof": "fayo-1149-upgrade212.json",
@@ -12462,7 +12469,7 @@
       "focusOrderProof": "fayo-1149-focus-order.json",
       "historyCircuitProof": "fayo-1149-history-circuit.json",
       "afternoon23Proof": "fayo-1149-pm-20261223.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延"
     },
     {
       "id": "SYS50",

@@ -1,0 +1,232 @@
+{
+  "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
+  "through": "55faece906d27bd0313b2b1d9f9b44c54424bb7b",
+  "rows": [
+    {
+      "commit": "2531f20f375223a4476a30753324a641d2062a21",
+      "ids": [
+        "FD017"
+      ],
+      "issue": "投递回执可显示矛盾状态",
+      "cause": "未交叉核对回执值与报价时间",
+      "repair": "拒绝状态、价格及时间冲突",
+      "result": "隔离输入验证，仍缺真实私密投递流水",
+      "files": [
+        "V6_BO/public/nova/push-log-readout.mjs"
+      ],
+      "evidence": [
+        "fayo-1149-notice195.json"
+      ]
+    },
+    {
+      "commit": "c49af2f839eb1c40c248004a05c3eeb91ac4612f",
+      "ids": [
+        "16.a",
+        "16.b",
+        "17.a",
+        "22.a",
+        "22.b"
+      ],
+      "issue": "影线边界误判",
+      "cause": "浮点舍入跨阈值",
+      "repair": "按来源精度比较影线并同步前端",
+      "result": "600000 原档114截点，两谓词独立核对，非长期收益验证",
+      "files": [
+        "V6_BO/scripts/verify-1149-wick-boundaries.py",
+        "V6_BO/src/strategy/a-share-patterns.js",
+        "V6_WEB/src/vendor/a-share-patterns.js"
+      ],
+      "evidence": [
+        "fayo-1149-wick198.json"
+      ]
+    },
+    {
+      "commit": "162d864ba78b766805cf0994ad1e5cbf7e3c77b6",
+      "ids": [
+        "UI03",
+        "UI04"
+      ],
+      "issue": "折叠菜单有不可见焦点",
+      "cause": "隐藏后仍在键盘顺序内",
+      "repair": "折叠时隔离交互",
+      "result": "两角色各12页，隐藏焦点降到0，非全卡验证",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-1149-cold-navigation.py"
+      ],
+      "evidence": [
+        "fayo-1149-cold199.json"
+      ]
+    },
+    {
+      "commit": "6cee552b54499c3144e7694d72f0d2a5bd81d371",
+      "ids": [
+        "C03",
+        "UI13"
+      ],
+      "issue": "重算可能显示过期批次",
+      "cause": "主动重算未沿用原读取校验",
+      "repair": "按会话、交易日期和批次接收回包",
+      "result": "历史双宽重算和相邻升级回放，无自然竞价结论",
+      "files": [
+        "V6_BO/public/nova/app.js",
+        "V6_BO/public/nova/market.js"
+      ],
+      "evidence": [
+        "fayo-1149-upgrade201.json",
+        "fayo-1149-offline202.json"
+      ]
+    },
+    {
+      "commit": "43345ace50469265ed647da1886a195042661801",
+      "ids": [
+        "C03",
+        "STATE05",
+        "STATE08"
+      ],
+      "issue": "断网恢复后可过早重算",
+      "cause": "联网事件早于权限状态回读",
+      "repair": "刷新成功才开放按钮，不自动补发",
+      "result": "两宽自动0次、手动各1次，历史样本",
+      "files": [
+        "V6_BO/public/nova/app.js",
+        "V6_BO/public/nova/market.js",
+        "V6_BO/scripts/verify-1149-pool-offline.py"
+      ],
+      "evidence": [
+        "fayo-1149-offline202.json"
+      ]
+    },
+    {
+      "commit": "5efcf515685f886eeb8a9ff988d651da71a5193b",
+      "ids": [
+        "STATE06",
+        "REPORT04"
+      ],
+      "issue": "回包拒绝与网络失败混淆",
+      "cause": "审计结果未区分传输及业务失败",
+      "repair": "分列错误并统一隔离回放时钟",
+      "result": "按同轮矩阵保留缺口，不用历史累计补位",
+      "files": [
+        "V6_BO/public/nova/card-audit.mjs",
+        "V6_BO/scripts/verify-1149-core-close.py",
+        "V6_BO/scripts/verify_momentum200.py"
+      ],
+      "evidence": [
+        "fayo-1149-matrix207.json",
+        "fayo-1149-matrix211.json"
+      ]
+    },
+    {
+      "commit": "b35878286170ea1be2bb9970dc24b0f9f3814b33",
+      "ids": [
+        "SYS16",
+        "STR08"
+      ],
+      "issue": "同次新闻查询重复核证",
+      "cause": "检索键重复验证",
+      "repair": "复用当次已核对的键",
+      "result": "486条历史新闻核对，未验证实时时延",
+      "files": [
+        "V6_BO/scripts/verify-1149-archive-mix.cjs",
+        "V6_BO/src/core/news-evidence-journal.js"
+      ],
+      "evidence": [
+        "fayo-1149-mix208.json"
+      ]
+    },
+    {
+      "commit": "5cf7209a38c068b27487505f7dabc1531231f157",
+      "ids": [
+        "STR01",
+        "STATE04"
+      ],
+      "issue": "恰好7%可能变成未判定",
+      "cause": "换手来源冲突先于独立价格门槛",
+      "repair": "先核对共同价格边界",
+      "result": "原六条件按十进制重核，非盘中确认",
+      "files": [
+        "V6_BO/scripts/verify-1149-scan-decimal.py",
+        "V6_BO/src/core/close-market-scan.js",
+        "V6_BO/src/core/quant-history-conditions.js"
+      ],
+      "evidence": [
+        "fayo-1149-decimal209.json"
+      ]
+    },
+    {
+      "commit": "741c98f0c749e88b7656a11f6c017174827e24ca",
+      "ids": [
+        "MD30"
+      ],
+      "issue": "同两日换手均值排名偏移",
+      "cause": "浮点相加使1.22出现微差",
+      "repair": "仅无损往返时使用整数求和",
+      "result": "双端各282个排名区间，各6处偏移清零",
+      "files": [
+        "V6_BO/scripts/verify-1149-core-close.py",
+        "V6_BO/scripts/verify-1149-scan-decimal.py",
+        "V6_BO/scripts/verify-two-scan-routes.py",
+        "V6_BO/src/core/candidate-scan-coverage.js"
+      ],
+      "evidence": [
+        "fayo-1149-rank210.json",
+        "fayo-1149-matrix211.json"
+      ]
+    },
+    {
+      "commit": "8ad99488f37c2aff52251bb62de5290f04ebebd1",
+      "ids": [
+        "FD229",
+        "FD238"
+      ],
+      "issue": "双宽取证漏涨速",
+      "cause": "配对路径删除FD238",
+      "repair": "保留原生涨速，仅同页同批新鲜报价允许重算",
+      "result": "隔离脚本测试，不代替原生盘中涨速",
+      "files": [
+        "V6_BO/scripts/verify-1149-intraday.py"
+      ],
+      "evidence": [
+        "fayo-1149-ci212.json"
+      ]
+    },
+    {
+      "commit": "a420caa9b0a035ca9b63f15935bac7ea6efb2c78",
+      "ids": [
+        "R07",
+        "R14",
+        "R15"
+      ],
+      "issue": "名册变化引起误报",
+      "cause": "回放断言固定5582",
+      "repair": "从当日名册取分母并核对摘要",
+      "result": "12月23日双宽处理5583只，未证明新增信号",
+      "files": [
+        "V6_BO/scripts/verify_radar202.py"
+      ],
+      "evidence": [
+        "fayo-1149-radar213.json"
+      ]
+    },
+    {
+      "commit": "55faece906d27bd0313b2b1d9f9b44c54424bb7b",
+      "ids": [
+        "RT065",
+        "RT071"
+      ],
+      "issue": "来源错误被误标为权限变化",
+      "cause": "无本地档案时普通回执也触发失效",
+      "repair": "区分无档案和拒权，仍拒绝旧证据",
+      "result": "并发一次请求、三入口清旧，传输失败仍待补验",
+      "files": [
+        "V6_BO/public/nova/research.js",
+        "V6_BO/scripts/verify-shared-market.py"
+      ],
+      "evidence": [
+        "fayo-1149-provider215.json"
+      ]
+    }
+  ],
+  "scope": "本轮候选代码修复及关联取证缺陷，未解决项见 closure-actions.csv。原签收未改变。"
+}

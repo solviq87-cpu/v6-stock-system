@@ -116,6 +116,32 @@ def verify(package, expected_commit=None):
             expected=[(card,k,title) for k,title in originals.items() if k.startswith('FD') and title.split()[1]==method
                       for card in title.split()[0].split('、')]
             assert sorted(expected)==sorted(tuple(r[:3]) for r in rows)
+        repairs=next(t for t in ledger['tasks'] if t['id']=='REPORT12').get('repairProof')
+        if repairs:
+            report=proof(repairs)
+            rows=table('repairs')
+            assert len(rows)==len(report['rows'])==len({r[5] for r in rows})
+            runtime=('V6_BO/public/','V6_BO/src/','V6_WEB/src/')
+            recorded=set()
+            for ids,issue,cause,repair,result,commit,files,refs,base,end in rows:
+                assert set(ids.split())<=set(originals) and all([issue,cause,repair,result,files,refs])
+                assert base==report['base'] and end==report['through']
+                assert all('evidence/'+name in z.namelist() for name in refs.split())
+                recorded.add(commit)
+            assert recorded=={r['commit'] for r in report['rows']}
+            assert all(len(v)==40 and all(c in '0123456789abcdef' for c in v) for v in recorded|{base,end})
+            # A shallow clone can still verify the pinned files and CSV. When
+            # the base is available, also verify the actual first-parent diff.
+            commits=exporter['git']('rev-list','--first-parent',sha).decode().splitlines()
+            if base in commits:
+                assert commits.index(end)<commits.index(base)
+                covered=set(commits[commits.index(end):commits.index(base)])
+                assert recorded<=covered
+                changed=set(exporter['git']('log','--first-parent','--format=%H',base+'..'+end,'--',*runtime).decode().split())
+                assert changed<=recorded
+                for row in rows:
+                    paths=exporter['git']('diff','--name-only',row[5]+'^',row[5]).decode().splitlines()
+                    assert row[6].split()==[p for p in paths if p.startswith(runtime+('V6_BO/scripts/verify',))]
         page_report=next(t for t in ledger['tasks'] if t['id']=='REPORT03').get('pageChecklistProof')
         if page_report:
             pages=proof(page_report)['cards']

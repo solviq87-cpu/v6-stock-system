@@ -411,7 +411,7 @@ def export(out, sha=None):
                     elif k=='SYS46':
                         when='若12月22日冻结，随后60个交易日暂估2027-03-25，实际起点待证'
                 elif t['state']==3 or k in ('C12','FD104','MD36'):
-                    when='最早2026-12-23开市且出现合格触发，未触发则顺延'
+                    when='下一实际连续交易窗口，需真实触发，未触发则顺延'
                     if t['state']==3:
                         need=basis
                 if k not in external and t.get('reviewWindow'):
@@ -433,6 +433,12 @@ def export(out, sha=None):
                     else: mode,action=routes_by_id[k]
                     yield [k,title,status_name,mode,action,basis,need,when,source,sha]
             save('closure-actions.csv','原编号|任务|互斥状态|本轮可执行性|本轮处理|已有依据|具体缺口与复核条件|最早复验（北京）|证据或入口|受测提交',assignments())
+    repairs=tasks['REPORT12'].get('repairProof')
+    if repairs:
+        report=json.loads(read(repairs))
+        save('repairs.csv','关联原号|问题|根因|修复|验证与边界|修复提交|涉及文件|验证原件|起始提交（不含）|截至提交',
+             ([' '.join(row['ids']),row['issue'],row['cause'],row['repair'],row['result'],row['commit'],
+               ' '.join(row['files']),' '.join(row['evidence']),report['base'],report['through']] for row in report['rows']))
     def review_rows(keys):
         return ([k,baseline[k]['originalTask'],exclusive(k),reviewed[k]['group'],reviewed[k]['previousGap'],
                  decisions[k][5] if intraday is not None and k in decisions else reviewed[k]['action'],

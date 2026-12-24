@@ -5021,6 +5021,26 @@ def build():
             require(entry['state']==2,'逐卡清单状态不符')
             entry.update(state=1,pageChecklistProof='fayo-1149-close-audit.json',
                          basis='逐卡清单对齐40个原要求与558行历史页面记录，单轮、累计、无GET契约和写入未签收编号分列。只复核清单。')
+    fixes_file,fixes=receipt('fixes216')
+    ci215_file,ci215=receipt('ci215')
+    up215_file,up215=receipt('upgrade215')
+    require(fixes['through']==ci215['commit']==up215['packages'][-1]['sha']
+            and up215['packages'][-1]['sha256']=='137b0d0377526875cc861377bd329e5af70602fb78220e8a6ec65ba13d5aa20e'
+            and not up215['completeForScope'] and [v['checked'] for v in up215['views']]==[13,25,13,25]
+            and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
+            and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
+            '候选运行包、CI及修复范围需要一致')
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==12
+            and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
+                    and all(r[k].strip() for k in ('issue','cause','repair','result'))
+                    and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
+            '修复记录必须回指原号与验证依据')
+    for entry in result:
+        if entry['id']=='REPORT12':
+            require(entry['state']==4,'修复记录原始状态不符')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮12条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -7339,6 +7359,9 @@ def build():
         if entry['id'] in ('RT065','RT071'):
             entry.update(providerFailureProof=provider_file,
                          remainingCondition='东财前次502，本次并发共一次首屏传输失败。已清旧并展示来源错误，待取得同批全页、核对分母及展示。')
+    for entry in result:
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry['basis']+=' 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。'
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
@@ -7373,6 +7396,7 @@ def build():
         'FLOW07':'按风险事件 ID 关联通知决策、收件身份及去重键；仅核已有回执，涉及实际外发须另获授权。',
         'REPORT01':'汇总十二层调用入口、数据契约、复用分支与异常隔离结果，逐条定位未覆盖原编号。',
         'REPORT03':'按同一提交逐行回查原页面与字段、写入和正式记录，清单不代替卡片验收。',
+        'REPORT12':'按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。',
         'REPORT13':'对本提交导出的未签收编号、状态、阻断、复验路径和证据链接做独立核对，不合并跨版本结果。',
     }
     for idx,action in enumerate((
@@ -7399,7 +7423,7 @@ def build():
         if entry['signed']:continue
         key=entry['id']
         if key in watch_23 and entry['state']!=5:
-            entry['reviewWindow']='最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延'
+            entry['reviewWindow']='下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延'
         if key in {f'FD{i}' for i in range(187,196)}:
             entry.update(quantPostProof=quant_file,reviewWindow='下一真实连续交易窗口')
             if key!='FD191':
@@ -7417,7 +7441,7 @@ def build():
         if key=='REVIEW12':
             entry['remainingCondition']='已拦截矛盾及不合法日期。仍需同日完整来源、正式冻结计划及下一交易日历史留档逐值验证。'
         if key in ('SYS01','SYS02'):
-            entry['reviewWindow']='2026-12-23 零时、盘前及开盘取证，休市分支另需真实休市窗口'
+            entry['reviewWindow']='下一交易日零时、盘前及开盘取证，休市分支另需真实休市窗口'
         if key=='ACT14':
             entry['reviewWindow']='最早 2026-12-26 周六，需前一交易日真实信号'
         if key in next_checks:
