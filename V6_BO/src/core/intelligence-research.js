@@ -1039,7 +1039,7 @@ function buildIntelligenceResearch({day, now = Date.now(), archive = null, bars 
       evaluations:evaluated.evaluations,observations:evaluated.observations,observationCount:evaluated.observations.length,
       missing:evaluated.missing,validationStatus:evaluated.validationStatus,affectsResonance:false});
   }
-  const governance = require('./fayo-research-governance').buildGovernance({archive:archive?{...archive,catalog:extracted.catalog}:null,samples:aligned.samples,walkforward,quality,execution:executionValidation,feedback,industryHorizonAudit,now});
+  const governance = require('./fayo-research-governance').buildGovernance({archive:archive?{...archive,catalog:extracted.catalog}:null,samples:aligned.samples,walkforward,quality,execution:executionValidation,feedback,industryHorizonAudit,factorAttemptCoverage:factors.attemptCoverage,now});
   governance.probabilityResearch = probabilityResearch;
   governance.modelLibraryRights=reviewCatalogRights(require('../../config/open-model-library-20261114.json'),now);
   const report = {authority: 'fayo-intelligence-research', schemaVersion: 1, ruleVersion: config.ruleVersion, day,
