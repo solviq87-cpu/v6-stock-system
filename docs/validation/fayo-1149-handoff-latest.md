@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-40 行情代理传输VM真实闭包回补
+
+- 独立候选PR #1150的WB-40父提交为 `9752a5483a69fd86e1278a05ca7716a1dcec1244`（WB-39，仅本地），[唯一新增证据](workbuddy-p0-market-proxy-vm-closure-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 当前HEAD修前 `market-proxy-transport` 8项0通过，八项均在业务断言完成前报 `wireBudget is not defined`。生产 `em.js` 已真实定义该函数及 `wireMarks`、`wireSequence`、`startWire`、`markWire`；测试VM只加载 `usesMarketProxy`、`nodeGetBytes`、`curlGet`，遗漏其词法闭包，因此不是生产接口缺失。
+- 现只修改测试宿主，从生产原文截取状态与 `startWire`/`markWire` 块并补抽真实 `wireBudget`，再加载原三个入口。`em.js` Blob保持 `89253a422c89794202b07e6c0ac59fe7feffdaf7`，未使用恒等budget或空helper stub，未改八项测试、原断言、供应商限制、权限、锁、schema或跳过条件。
+- 修后目标8/8，行情预算与资金恢复相邻合同77/77，`npm run check`、433个前端模块及语法/diff检查通过。真实本地回环物理传输仍8/10，剩余两个governor私有状态持久化用例与WB-18完整TAP相同，未计入上述绿色，0700/0600门未放宽。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称外部供应商、Linux实机或发布兼容通过。目标与相邻测试使用合成传输，物理测试仅访问自建回环服务；未连接真实行情供应商、实发通知、操作账户或交易。未推送、未合并、未部署、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
 ## 2026-12-24 · WorkBuddy WB-39 助手配额持久化Windows同步与延迟提交
 
 - 独立候选PR #1150的WB-39父提交为 `b6b31711f195107e83579315c7cfd396a64aec11`（WB-38，仅本地），[唯一新增证据](workbuddy-p0-assistant-quota-durability-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。

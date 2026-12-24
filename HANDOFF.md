@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-40 行情代理传输VM真实闭包回补
+
+[验证证据](docs/validation/workbuddy-p0-market-proxy-vm-closure-20261224.json)。父提交 `9752a5483a69fd86e1278a05ca7716a1dcec1244`（WB-39，仅本地）。当前HEAD单文件修前0/8，八项均先遇到 `wireBudget is not defined`；生产函数和传输provenance状态真实存在，缺口在测试VM只抽取三个入口而漏掉其词法闭包。
+
+现只从 `em.js` 原文补抽 `wireMarks`、`wireSequence`、`startWire`、`markWire` 和 `wireBudget`，再加载原三个入口。生产Blob不变，未改budget、供应商限制、权限或任何原断言，也未以stub代替这些helper。
+
+修后目标8/8，相邻行情预算与资金恢复77/77，`npm run check`、433个前端模块及语法/diff检查通过。真实本地回环物理传输仍8/10，两个governor私有状态持久化失败与WB-18相同，未混入本批通过数。未重跑完整套件，不改写WB-18全量失败，不宣称外部供应商、Linux实机或发布兼容通过。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-39 助手配额持久化Windows同步与延迟提交
 
 [验证证据](docs/validation/workbuddy-p0-assistant-quota-durability-20261224.json)。父提交 `b6b31711f195107e83579315c7cfd396a64aec11`（WB-38，仅本地）。修前助手配额持久化42项仅17通过；诊断副本和系统探针确认生产在Windows以只读文件句柄 `fsync` 得到 `EPERM`，后续 `append=false` 和缺少 `release` 均为失败关闭后的派生结果。

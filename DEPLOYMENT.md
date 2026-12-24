@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-40 行情代理传输VM真实闭包回补
+
+仅在独立候选工作树变更，父提交 `9752a5483a69fd86e1278a05ca7716a1dcec1244`（WB-39，仅本地）。[验证证据](docs/validation/workbuddy-p0-market-proxy-vm-closure-20261224.json)记录 `market-proxy-transport` 在当前HEAD修前8项0通过、8失败，均在业务合同完成前报 `wireBudget is not defined`。生产 `em.js` 真实定义 `wireBudget`，并同时具有传输所需的 `wireMarks`、`wireSequence`、`startWire` 和 `markWire`；原测试VM只抽取 `usesMarketProxy`、`nodeGetBytes`、`curlGet`，遗漏这些词法闭包，不是生产接口缺失。
+
+现只修改该测试宿主：从真实 `em.js` 截取 `wireMarks` 至 `focusAdmission` 前的原始状态与helper块，再用既有函数抽取器补入真实 `wireBudget`，最后加载原三个入口。生产 `em.js` Blob保持 `89253a422c89794202b07e6c0ac59fe7feffdaf7`，未以恒等budget、空provenance helper或新增生产全局替代真实实现；八项测试、全部业务断言、供应商限制、预算、权限和schema均未改，未新增跳过。
+
+修后目标8/8，行情预算与资金恢复相邻合同77/77，`npm run check`、433个前端模块、语法及diff检查通过。真实本地回环物理传输仍8/10，剩余两个governor私有状态持久化用例与WB-18完整TAP相同，未计入上述绿色，也未放宽0700/0600门。未重跑完整 `npm test`，不改写WB-18汇总，不宣称外部供应商、Linux实机或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-39测试宿主，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-39 助手配额持久化Windows同步与延迟提交
 
 仅在独立候选工作树变更，父提交 `b6b31711f195107e83579315c7cfd396a64aec11`（WB-38，仅本地）。[验证证据](docs/validation/workbuddy-p0-assistant-quota-durability-20261224.json)记录 `assistant-message-quota-persistence` 修前42项17通过、25失败。一次性诊断副本透出被 `catch { return false; }` 隐藏的首因：Windows对 `r` 只读文件句柄执行 `fsync` 返回 `EPERM`，使初始保存及后续配额/归档写入失败关闭；`release is not a function` 是gate拒绝后的派生现象，不是生产释放接口缺失。系统探针证明同一文件改用 `r+` 后同步成功，目录 `fsync` 则仍返回 `EPERM`。
