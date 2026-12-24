@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-38 资金批量回退VM扫描闭包回补
+
+[验证证据](docs/validation/workbuddy-p0-fund-batch-vm-scan-guard-20261224.json)。父提交 `adc94cf8232a26fb7739796c956e44a471d3c455`（WB-37，仅本地）。修前资金采集8项6通过、2失败；目标VM切片漏掉生产 `rebuildPool` 的 `scanIsCurrent` 闭包，在首个检查即退出，生产定义与三次调用均存在。
+
+现仅注入 `scanIsCurrent:()=>true`，表达当前扫描有效这一测试前提；`server.js` Blob及归档runtime不变，成功/失败供应商、精确子集、消费者范围、调用次数和私有错误脱敏断言全部保留。
+
+修后定向1/1、完整文件7/8，资金覆盖与候选证据15/15，`npm run check`、433个前端模块及语法/diff检查通过。剩余真实adapter由同输入直接归档探针确认 `研究目录须为0700`（宿主目录0666）；私有归档文件仍0/6，0700/0600及后续未达断言不计通过。未重跑完整套件，不改写WB-18全量失败，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-37 六图批量行情VM真实依赖回补
 
 [验证证据](docs/validation/workbuddy-p0-six-photo-vm-require-20261224.json)。父提交 `4413abfc3d2a0d18d3e7edd26d866abca992f039`（WB-36，仅本地）。修前定向0/1：生产明确从 `quote-observation-view` 导入 `nonMarketQuote`，测试却把全部模块请求都stub成六图备份对象，导致真实函数被 `undefined` 替代。

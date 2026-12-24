@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-38 资金批量回退VM扫描闭包回补
+
+仅在独立候选工作树变更，父提交 `adc94cf8232a26fb7739796c956e44a471d3c455`（WB-37，仅本地）。[验证证据](docs/validation/workbuddy-p0-fund-batch-vm-scan-guard-20261224.json)记录 `fund-batch-capture` 修前8项6通过、2失败。目标用例从 `server.js` 抽取候选池资金回退片段，却漏注入 `rebuildPool` 的词法闭包 `scanIsCurrent`，在首个有效期检查即抛ReferenceError；生产函数及三次检查均真实存在。
+
+现只在该VM上下文加入 `scanIsCurrent:()=>true`，表达本用例所需的“扫描仍有效”前提，不替代生产权限或存储授权。`server.js` Blob不变，成功与失败供应商、只请求/归档缺失的600000、不纳入已有600001、消费者精确范围、调用次数及私有错误脱敏断言全部保留。
+
+修后定向1/1、完整文件7/8，资金覆盖与候选证据相邻合同15/15，`npm run check`、433个前端模块及语法/diff检查通过。剩余真实adapter项经同输入直接归档探针穿透为 `研究目录须为0700`，当前Windows临时目录实测0666；`fund-batch-archive` 六项也全部保留为0700/0600及其后续未达边界，未计通过。未重跑完整 `npm test`，不改写WB-18汇总，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-37测试宿主，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-37 六图批量行情VM真实依赖回补
 
 仅在独立候选工作树变更，父提交 `4413abfc3d2a0d18d3e7edd26d866abca992f039`（WB-36，仅本地）。[验证证据](docs/validation/workbuddy-p0-six-photo-vm-require-20261224.json)记录定向用例修前0/1：`em.js` 的 `fetchBatchSnapshot` 已从 `quote-observation-view` 解构真实 `nonMarketQuote`，但测试VM的 `require` 忽略模块ID，对所有依赖都只返回 `photoQuoteFallback`，使该函数实际为 `undefined`；后续真值保护也不会再换成真实require。这不是生产函数缺失或回退规则缺陷。

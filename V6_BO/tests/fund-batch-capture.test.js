@@ -114,7 +114,7 @@ test('actual pool fallback captures only its requested subset on success and pro
  assert.ok(a>=0&&b>a&&start>0&&end>start);
  for(const fail of [false,true]){
   const s=setup(t,p=>accepted(p)),rows=frame().rows,coverage=rows.fundsCoverage;
-  const context=vm.createContext({console:{log(){},error(){}},fundBatchCapture:()=>s.runtime,
+  const context=vm.createContext({console:{log(){},error(){}},scanIsCurrent:()=>true,fundBatchCapture:()=>s.runtime,
    S:{fundDays:new Map([['600001',[]]])},codes:['600000','600001'],set:new Map([['600000',{}]]),
    applyObservedFunds(){},em:{fetchBatchFlowEM:async codes=>{
     assert.deepEqual(Array.from(codes),['600000']);
