@@ -5024,13 +5024,13 @@ def build():
     fixes_file,fixes=receipt('fixes216')
     ci215_file,ci215=receipt('ci215')
     up215_file,up215=receipt('upgrade215')
-    require(fixes['through']==ci215['commit']==up215['packages'][-1]['sha']
+    require(ci215['commit']=='55faece906d27bd0313b2b1d9f9b44c54424bb7b' and ci215['commit']==up215['packages'][-1]['sha']
             and up215['packages'][-1]['sha256']=='137b0d0377526875cc861377bd329e5af70602fb78220e8a6ec65ba13d5aa20e'
             and not up215['completeForScope'] and [v['checked'] for v in up215['views']]==[13,25,13,25]
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==12
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==14
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮12条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮14条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
@@ -7428,6 +7428,27 @@ def build():
     for entry in result:
         if entry['id']=='15.a':
             entry.update(thresholdProof=file220,remainingCondition='人工边界双宽已核，仍缺指数、板块、个股同步原生行情和系统实际排队时点。')
+    transitions_file,shifts=receipt('transition221')
+    up220file,up220=receipt('upgrade220')
+    require(fixes['through']==up220['packages'][-1]['sha']=='d1daa440919571a0fe337b4be88f316e14a4115b'
+            and up220['packages'][-1]['sha256']=='5e6809720dfec27b6b57a35d16d36154e17442ce46623334787aa2be54145822'
+            and not up220['completeForScope'] and [v['checked'] for v in up220['views']]==[13,25,13,25],
+            '升级记录未对齐修复清单范围')
+    require(shifts['day']=='2026-12-23' and shifts['cutoff']==1798009020000
+            and (shifts['files'],shifts['symbols'])==(215,9) and not shifts['live'] and not shifts['pushCalls']
+            and not shifts['limitPathVerified'] and len({v['sourceSha256'] for v in shifts['transitions']})==7
+            and all(v['elapsedMs']>0 for v in shifts['transitions'])
+            and [(v['role'],v['width']) for v in shifts['paths']]==[('edit',1440),('view',390)]
+            and all(v['shown']=={'000573':8,'000795':2,'002191':40,'002338':15} for v in shifts['paths']),
+            '确认至失效的原始记录与角色读屏不一致')
+    for entry in result:
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade220Proof=up220file)
+        if entry['id'] in ('18.a','SYS06','R23'):
+            entry.update(invalidationProof=transitions_file)
+        if entry['id']=='18.a':
+            entry.update(basis='12月23日215份公开原件9股，4股7次同信号相邻确认至失效，双宽已核各股最近一组间隔。',
+                         remainingCondition='缺同期逐笔或足以确认先后顺序的双向触限原价与同一信号时点，不能用日线或事后记录代替。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

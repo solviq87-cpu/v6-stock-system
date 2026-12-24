@@ -1,0 +1,75 @@
+{
+  "day": "2026-12-23",
+  "cutoff": 1798009020000,
+  "files": 215,
+  "symbols": 9,
+  "transitions": [
+    {
+      "code": "000573",
+      "revision": 6,
+      "elapsedMs": 1371086,
+      "sourceSha256": "7631adfb810de3befbc20a27052bff7becc2b93412110ddbb61e43cd11d94adc"
+    },
+    {
+      "code": "000573",
+      "revision": 8,
+      "elapsedMs": 488381,
+      "sourceSha256": "c7c8bdf5bd656d14fb9e03814be12b49c1a12bd542c8affc93b32572354b08c9"
+    },
+    {
+      "code": "000573",
+      "revision": 2,
+      "elapsedMs": 150865,
+      "sourceSha256": "8db63443fa11d9097f236bf90831b346ee6c16a6b98942ad1b598e8f4e595e72"
+    },
+    {
+      "code": "000795",
+      "revision": 2,
+      "elapsedMs": 908405,
+      "sourceSha256": "6edb668c418fa84a483734f43cfd59f46b542abf026eb1bf08607f66695d3f83"
+    },
+    {
+      "code": "002191",
+      "revision": 40,
+      "elapsedMs": 90420,
+      "sourceSha256": "749a1adb0dc2d2487528e6a30e00fb222daa34943333f32fa5355127ff19436a"
+    },
+    {
+      "code": "002338",
+      "revision": 15,
+      "elapsedMs": 255289,
+      "sourceSha256": "04be43ba1c4df45c8dc292b3a88a1b62b6d20bd298fe3899c467db275a2b7499"
+    },
+    {
+      "code": "002338",
+      "revision": 4,
+      "elapsedMs": 144314,
+      "sourceSha256": "74d08fe1ed953a465ad5c7330936e35e440b4fbe7ecea0856c9e2aff8a8ce660"
+    }
+  ],
+  "paths": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "shown": {
+        "000573": 8,
+        "000795": 2,
+        "002191": 40,
+        "002338": 15
+      }
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "shown": {
+        "000573": 8,
+        "000795": 2,
+        "002191": 40,
+        "002338": 15
+      }
+    }
+  ],
+  "live": false,
+  "limitPathVerified": false,
+  "pushCalls": 0
+}

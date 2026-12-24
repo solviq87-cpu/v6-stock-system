@@ -1377,8 +1377,10 @@
       "id": "18.a",
       "signed": false,
       "state": 2,
-      "basis": "原台账留证（待集成复核） · 未逐条件验收 · 已有方向变化和两日池内开板次数。补同股触限、开板或解锁、反转和信号状态变更时序。",
-      "engineeringControls": "fayo-1149-path-controls.json"
+      "basis": "12月23日215份公开原件9股，4股7次同信号相邻确认至失效，双宽已核各股最近一组间隔。",
+      "engineeringControls": "fayo-1149-path-controls.json",
+      "invalidationProof": "fayo-1149-transition221.json",
+      "remainingCondition": "缺同期逐笔或足以确认先后顺序的双向触限原价与同一信号时点，不能用日线或事后记录代替。"
     },
     {
       "id": "18.b",
@@ -10275,7 +10277,8 @@
       "id": "R23",
       "signed": false,
       "state": 2,
-      "basis": "滚动转出待集成"
+      "basis": "滚动转出待集成",
+      "invalidationProof": "fayo-1149-transition221.json"
     },
     {
       "id": "R24",
@@ -10529,7 +10532,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮12条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮14条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10564,7 +10567,8 @@
       "upgrade196Proof": "fayo-1149-upgrade196.json",
       "upgrade201Proof": "fayo-1149-upgrade201.json",
       "upgrade212Proof": "fayo-1149-upgrade212.json",
-      "ci212Proof": "fayo-1149-ci212.json"
+      "ci212Proof": "fayo-1149-ci212.json",
+      "upgrade220Proof": "fayo-1149-upgrade220.json"
     },
     {
       "id": "MD01",
@@ -11125,6 +11129,7 @@
       "reviewProof": "fayo-1149-rule224.json",
       "state": 2,
       "basis": "原台账留证（待集成复核） · 隔离工程证据 · sys81tap 29/32/34 冻结得分、迟到特征和修改标签，不代表全部风险或外发已追溯。",
+      "invalidationProof": "fayo-1149-transition221.json",
       "remainingCondition": "同一信号记录原报价、规则版本、命中与排除、风险判据及通知决策，核对只读复查可重现原判断。"
     },
     {
@@ -11426,7 +11431,8 @@
       "upgrade196Proof": "fayo-1149-upgrade196.json",
       "upgrade201Proof": "fayo-1149-upgrade201.json",
       "upgrade212Proof": "fayo-1149-upgrade212.json",
-      "ci212Proof": "fayo-1149-ci212.json"
+      "ci212Proof": "fayo-1149-ci212.json",
+      "upgrade220Proof": "fayo-1149-upgrade220.json"
     },
     {
       "id": "SYS33",
@@ -11594,7 +11600,8 @@
       "checkRunProof": "fayo-1149-ci196.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "upgrade212Proof": "fayo-1149-upgrade212.json",
-      "ci212Proof": "fayo-1149-ci212.json"
+      "ci212Proof": "fayo-1149-ci212.json",
+      "upgrade220Proof": "fayo-1149-upgrade220.json"
     },
     {
       "id": "STR01",

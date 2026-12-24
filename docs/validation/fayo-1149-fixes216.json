@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "55faece906d27bd0313b2b1d9f9b44c54424bb7b",
+  "through": "d1daa440919571a0fe337b4be88f316e14a4115b",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -225,6 +225,43 @@
       ],
       "evidence": [
         "fayo-1149-provider215.json"
+      ]
+    },
+    {
+      "commit": "7df006ce2ac13ffdcf5eb0f9942846e802238a8a",
+      "ids": [
+        "C25",
+        "UI12",
+        "STATE06",
+        "STATE08"
+      ],
+      "issue": "丢失写回执后仍留敏感草稿",
+      "cause": "超时未清输入且自动刷新覆盖提示",
+      "repair": "清草稿并经原入口重新读取版本",
+      "result": "禁外连本地实例四组各保存一次，重启一致，非送达证明",
+      "files": [
+        "V6_BO/public/nova/operations.js",
+        "V6_BO/scripts/verify-channel-interruption.py"
+      ],
+      "evidence": [
+        "fayo-1149-channel217.json"
+      ]
+    },
+    {
+      "commit": "d1daa440919571a0fe337b4be88f316e14a4115b",
+      "ids": [
+        "15.a"
+      ],
+      "issue": "恰好跌2%可能漏判",
+      "cause": "比值减一后再乘100有舍入偏移",
+      "repair": "价格可无损缩放时以整数差除以起价",
+      "result": "五档阈值单测及双宽人工样本，不代替实际盘中验收",
+      "files": [
+        "V6_BO/public/nova/takeover-03.mjs",
+        "V6_BO/scripts/verify-intraday-contract.py"
+      ],
+      "evidence": [
+        "fayo-1149-threshold220.json"
       ]
     }
   ],
