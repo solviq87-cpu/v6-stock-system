@@ -114,8 +114,8 @@
   },
   "exclusiveCounts": {
     "正式签收": 949,
-    "候选完成": 43,
-    "已完成开发、等待集成": 124,
+    "候选完成": 44,
+    "已完成开发、等待集成": 123,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 63,
     "外部条件阻断": 42
@@ -142,8 +142,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 992,
-    "已完成开发、等待集成": 124,
+    "已完成开发及验证": 993,
+    "已完成开发、等待集成": 123,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 63,
     "外部条件阻断": 42
@@ -286,7 +286,6 @@
         "REPORT04",
         "REPORT08",
         "REPORT10",
-        "REPORT13",
         "REPORT14",
         "STATE03",
         "STATE04",
@@ -680,7 +679,7 @@
       ]
     }
   },
-  "candidateVerified": 43,
+  "candidateVerified": 44,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -5481,12 +5480,13 @@
         "C12": "ok"
       },
       "state": 1,
-      "basis": "全部关联卡片字段严格符合",
+      "basis": "两角色1440/390、初始/来源错误/财报三场景，C01和C12每批共享一次GET，原布尔false与可见值一致。",
       "diagnosticFieldProof": [
         "fayo-1149-diag-fields.json",
         "fayo-1149-diag-financial-page.json",
         "fayo-1149-diag-financial-source.json"
-      ]
+      ],
+      "remainingCondition": "提请复核诊断字段本身。未认证不证明实收，实收另按通知原任务核验。"
     },
     {
       "id": "FD008",
@@ -9396,7 +9396,9 @@
       "marketScopeProof": [
         "fayo-1149-market-scope.json",
         "fayo-1149-decision-source.json"
-      ]
+      ],
+      "sharedRecoveryProof": "fayo-1149-shared-market-recovery.json",
+      "remainingCondition": "三入口共用一次实际请求，东财502，已核清旧。待上游恢复后核全页、同批身份、分母及展示。"
     },
     {
       "id": "RT066",
@@ -9452,7 +9454,9 @@
       "state": 2,
       "basis": "固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。",
       "marketFallbackProof": "fayo-1149-market-fallback.json",
-      "sharedMarketProof": "fayo-1149-shared-market.json"
+      "sharedMarketProof": "fayo-1149-shared-market.json",
+      "sharedRecoveryProof": "fayo-1149-shared-market-recovery.json",
+      "remainingCondition": "三入口共用一次实际请求，东财502，已核清旧。待上游恢复后核全页、同批身份、分母及展示。"
     },
     {
       "id": "RT072",
@@ -9559,7 +9563,8 @@
         "fayo-1149-sector-scope.json",
         "fayo-1149-sector153.json"
       ],
-      "sectorPickerControl": "fayo-1149-sector-picker.json"
+      "sectorPickerControl": "fayo-1149-sector-picker.json",
+      "remainingCondition": "原目录无冻结成员，缺同一行业与概念连续至少20个有效匹配期。24期受控样例不作实证。"
     },
     {
       "id": "RT083",
@@ -10497,10 +10502,11 @@
       "references": [
         "交付8"
       ],
-      "state": 2,
-      "basis": "原台账留证（待集成复核） · 阶段记录 各卡整改及复验列",
+      "state": 1,
+      "basis": "92040233 原包逐项核验280个未签收原号、状态、依据和复验条件，659份原件摘要与 Git 对齐。已提交候选复核。",
+      "closureProof": "fayo-1149-remaining195.json",
       "exportIntegrityProof": "fayo-1149-export-integrity.json",
-      "remainingCondition": "对本提交导出的未签收编号、状态、阻断、复验路径和证据链接做独立核对，不合并跨版本结果。"
+      "remainingCondition": "复核候选，后续版本按同一 SHA 重建核验，不代表其他任务通过。"
     },
     {
       "id": "REPORT14",
@@ -10510,7 +10516,9 @@
       ],
       "state": 2,
       "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。",
-      "exportIntegrityProof": "fayo-1149-export-integrity.json"
+      "exportIntegrityProof": "fayo-1149-export-integrity.json",
+      "checkRunProof": "fayo-1149-ci196.json",
+      "upgrade196Proof": "fayo-1149-upgrade196.json"
     },
     {
       "id": "MD01",
@@ -11356,7 +11364,9 @@
       ],
       "proof": "fayo-1149-upgrade-replay.json",
       "state": 1,
-      "basis": "相邻候选包逐文件验源后隔离启动，按同批原件核对界面、字段、六条件和评分接口。仅原历史样本，未作全套最终回归。"
+      "basis": "2531f20f 与 92040233 各2642文件核对，隔离升级前后双角色同样本13命中、25评分相符。仅历史样本。",
+      "checkRunProof": "fayo-1149-ci196.json",
+      "upgrade196Proof": "fayo-1149-upgrade196.json"
     },
     {
       "id": "SYS33",
@@ -11514,7 +11524,8 @@
       "id": "SYS49",
       "signed": false,
       "state": 2,
-      "basis": "原台账留证（待集成复核） · full183 921be57 L01失败已修，full185 L17超时；L17197隔离重跑2/2，负载根因未闭合 本批不增签，保留原判据。"
+      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。",
+      "checkRunProof": "fayo-1149-ci196.json"
     },
     {
       "id": "STR01",
@@ -11779,7 +11790,9 @@
       ],
       "proof": "fayo-1149-prototype-identity.json",
       "state": 1,
-      "basis": "原型及公开预览内页逐字节相同，原 PR 18 项检查通过，不证明候选页面等价"
+      "basis": "12月24日重新核对#1146原件，17检查及1状态成功。公开内页前476513字节相符，尾部新增680字节跨域点击脚本，整页哈希不同。",
+      "checkRunProof": "fayo-1149-ci196.json",
+      "remainingCondition": "保留整页差异，须由预览方提供与原件完全一致的内页或确认注入脚本的交付范围。"
     },
     {
       "id": "UI03",

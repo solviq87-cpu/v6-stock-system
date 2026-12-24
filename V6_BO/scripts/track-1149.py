@@ -5004,6 +5004,14 @@ def build():
             require(entry['state']==4,'FD017 复核前置状态不符')
             entry.update(state=2,noticeDetailProof=notice_file195,
                          remainingCondition='缺同笔真实私密投递流水、原触发记录和观察归档。仅按授权核已有实值，不补发。')
+    rem_file195,rem195=receipt('remaining195')
+    require(rem195['rows']==rem195['unique']==sum(rem195['states'].values())==sum(rem195['closureActions'].values())==280
+            and rem195['index']==659 and set(rem195['hashes'])=={'closure-actions.csv','closure-remaining.csv','evidence-index.csv'}
+            and all(re.fullmatch('[0-9a-f]{64}',v) for v in rem195['hashes'].values()),'未签收项复验记录不完整')
+    for entry in result:
+        if entry['id']=='REPORT13':
+            require(entry['state']==2,'REPORT13 必须由待集成进入候选')
+            entry.update(state=1,closureProof=rem_file195)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -7048,6 +7056,46 @@ def build():
             entry.update(afternoon23Proof=pm_file,basis=notes23[entry['id']])
             if entry['id'] in ('FD200','FD209'):
                 entry['reviewWindow']='下一实际交易日 09:15–09:25 采集，开盘后核入选及即时价'
+    up_file196,up196=receipt('upgrade196')
+    ci_file196,ci196=receipt('ci196')
+    recovery_file196,recovery196=receipt('shared-market-recovery')
+    require(up196['packages'][1]['sha']==rem195['commit']==ci196['prior']['commit']
+            and not up196['completeForScope'] and not up196['physicalDevice']
+            and [x['checked'] for x in up196['views']]==[13,25,13,25]
+            and all(not x['production'] and x['files']==2642 for x in up196['packages']),'相邻包样本不符')
+    require(sum(x['conclusion']=='success' for x in ci196['checks'])==14
+            and sum(x['conclusion']=='skipped' and bool(x['condition']) for x in ci196['checks'])==11
+            and ci196['livePreviewRechecked'] and ci196['preview']['matchingPrefixBytes']==476513
+            and ci196['preview']['suffixBytes']==680 and not ci196['preview']['wholeDocumentEqual']
+            and len(ci196['originalChecks'])==17 and ci196['originalStatus']['v6/per-commit-smoke']=='success'
+            and receipt('prototype-identity')[1]['sha256']==[ci196['prototypeSha256']]*2,
+            '原型或 CI 分项不符')
+    require(len(recovery196['pages'])==1 and recovery196['pages'][0]['status']==502
+            and not recovery196['samePublication'] and not recovery196['notifications']
+            and {x['endpoint'] for x in recovery196['views']}=={'eastmoney-breadth','live-market','decision-pipeline'}
+            and all(x['outputCleared'] and x['sourceErrorVisible'] and not x['ok'] for x in recovery196['views']),
+            '共享市场失败证据不符')
+    for entry in result:
+        k=entry['id']
+        if k=='REPORT13':
+            entry.update(basis='92040233 原包逐项核验280个未签收原号、状态、依据和复验条件，659份原件摘要与 Git 对齐。已提交候选复核。',
+                         remainingCondition='复核候选，后续版本按同一 SHA 重建核验，不代表其他任务通过。')
+        if k=='FD007':
+            entry.update(basis='两角色1440/390、初始/来源错误/财报三场景，C01和C12每批共享一次GET，原布尔false与可见值一致。',
+                         remainingCondition='提请复核诊断字段本身。未认证不证明实收，实收另按通知原任务核验。')
+        if k in ('REPORT14','SYS49','UI02','SYS32'):entry.update(checkRunProof=ci_file196)
+        if k in ('SYS32','REPORT14'):entry.update(upgrade196Proof=up_file196)
+        if k=='UI02':
+            entry.update(basis='12月24日重新核对#1146原件，17检查及1状态成功。公开内页前476513字节相符，尾部新增680字节跨域点击脚本，整页哈希不同。',
+                         remainingCondition='保留整页差异，须由预览方提供与原件完全一致的内页或确认注入脚本的交付范围。')
+        if k=='SYS32':
+            entry.update(basis='2531f20f 与 92040233 各2642文件核对，隔离升级前后双角色同样本13命中、25评分相符。仅历史样本。')
+        if k=='SYS49':
+            entry.update(basis='59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。')
+        if k in ('RT065','RT071'):
+            entry.update(sharedRecoveryProof=recovery_file196,remainingCondition='三入口共用一次实际请求，东财502，已核清旧。待上游恢复后核全页、同批身份、分母及展示。')
+        if k=='RT082':
+            entry['remainingCondition']='原目录无冻结成员，缺同一行业与概念连续至少20个有效匹配期。24期受控样例不作实证。'
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
