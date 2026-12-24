@@ -2,6 +2,16 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-86～88 三项真实业务增量（最终评价、调度预检与风险工作台回执）
+
+- 证据：[WB-86 最终评价 80j/80p 接进原研究页](workbuddy-data-factor-increment-research-readout-20261224.json)、[WB-87 到期 horizon 预检接进 15s 调度链](workbuddy-daily-pick-horizon-precheck-wiring-20261224.json)、[WB-88 预留去重只读审计接进风险工作台](workbuddy-risk-workbench-dedup-audit-20261224.json)、[阶段性统一复验 UNIFIED-09](workbuddy-staged-uniform-recheck-20261224-08.json)。三项均把既有能力/回执接进原真实用户路径或原调度/风险工作台链，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 批前核对：`git fetch`/`git ls-remote` 与 GitHub API 读回确认远端/本地 HEAD 同为 `9ac1290`、无未推送提交、工作树干净；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。按 UNIFIED-08 已登记的 3 项备料直接开发，备料清零。
+- 业务链追踪：WB-87 的 worker 复用同一次日历读/名册读/请求时点追加只读预检，runtime 用精确 allowlist + fail-closed null 校验并进 status()，既有 sweep/冻结/复盘判定逐字未动，无新定时器或调度；WB-88 复用同一次 alertView.groups[].notificationReview.rows 与同一 now，无第二读取或预留来源；WB-86 未触碰 WB-68 的 market-judgment 段与 :420 既有渲染顺序。
+- 诊断实现指纹变化（本批唯一例外，如实登记）：WB-87 落点 `src/server/research-workspace-job.js` 在 455 文件诊断闭包内，新增 require 边把 `src/core/pick-review-precheck.js` 拉入闭包，闭包 455→456、implementationFingerprint `5256ca6a…`→`8ed5dc7b…`；实测 `assertDiagnosticImplementationFingerprint(旧值)` 抛 DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE，旧诊断复用按 intelligence-evolution.js:352 既有 fail-closed 需重跑。与 policyFiles 预注册算法源码指纹失效不同；未改 policyFiles 名单、intelligence-evolution.js 或任何 SEEDS 去『修复』指纹，也未跑诊断复用绕过。WB-86/88 生产文件均 OUT 闭包，本批自身不产生指纹变化。
+- 主代理统一复验：3 个新增测试 18/18、0 skipped；统一红态覆盖 4 个已跟踪生产文件得 1/18（17 fail），恢复 cmp 逐字验证后 18/18/0；十二文件相邻大组合与 HEAD `9ac1290` 独立基线工作树同为 93/50/43（失败编号 11-26、32、34、59、72-93 共 43 项逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、`git diff --check=0`。条件跳过不计通过。
+- 下一批备料已清零，需重新侦察识别下一项依赖已满足的未完成任务；既有排除项（strategy-report.js#buildStrategyReport、30.c/30.h 注册表扩展、板块成员接线、指数广度背离接天气/仓位上限、center-history.js:133、intelligence-visuals.js:77、iFinD 挂起传输、evidence-followup-executor.js 的 RESEARCH-ISOLATED 锁）按原条件保留。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy WB-81～85 五项真实业务增量（缺陷闭环与零消费者接线）
 
 - 证据：[WB-81 ETF 月报 partial 状态门修复](workbuddy-etf-monthly-partial-archive-fix-20261224.json)、[WB-82 尝试覆盖回执接进 L2](workbuddy-attempt-coverage-l2-readout-20261224.json)、[WB-83 形态环境投影接进工作台](workbuddy-pattern-environment-workbench-readout-20261224.json)、[WB-84 重跑注册表接进就绪面](workbuddy-dtl-rerun-readiness-registry-20261224.json)、[WB-85 通知身份对账接进日报链](workbuddy-notification-identity-review-wiring-20261224.json)、[阶段性统一复验 UNIFIED-08](workbuddy-staged-uniform-recheck-20261224-07.json)。五项均把既有能力/回执接进原真实用户路径或原调度/就绪链，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
