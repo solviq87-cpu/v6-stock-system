@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==31
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==32
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮31条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮32条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     file247,pol247=receipt('policy247')
@@ -7867,7 +7867,7 @@ def build():
     file253,l253=receipt('layout253')
     upgrade253,up253=receipt('upgrade253')
     nav253=l253['navigation']['results']
-    require(l253['commit']==fixes['through']==fixes['rows'][-1]['commit']==up253['packages'][-1]['sha']
+    require(l253['commit']==fixes['rows'][30]['commit']==up253['packages'][-1]['sha']
             and up253['packages'][-1]['sha256']=='8fefc44be913b81c3e0ee8299d131f02a752a13938e5dd25dd7e9c846ae6753b'
             and not up253['completeForScope'] and [v['checked'] for v in up253['views']]==[13,25,13,25]
             and len({x['head'] for x in l253['smokeRetries'] if x['second']=='success'})==12
@@ -7885,6 +7885,26 @@ def build():
             entry['basis']+=' 两宽各12页无整页横溢，移动抽屉七次返回。C38修复桌面隐藏，切宽保留同一读取区及部分缺项提示。'
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade253Proof=upgrade253,layout253Proof=file253)
+    file254,s254=receipt('sector254')
+    upgrade254,up254=receipt('upgrade254')
+    ci254=s254['before']['checks']
+    require(s254['commit']==fixes['through']==fixes['rows'][-1]['commit']==up254['packages'][-1]['sha']
+            and up254['packages'][-1]['sha256']=='d77d869590827e2531fefb7090a54ad175833496351544d2c421980a7de2a482'
+            and not up254['completeForScope'] and [v['checked'] for v in up254['views']]==[13,25,13,25]
+            and s254['before']['commit']==up254['packages'][0]['sha'] and s254['before']['staleVisible']
+            and len(ci254)==25 and sum(c['conclusion']=='success' for c in ci254)==14
+            and sum(c['conclusion']=='skipped' and bool(c['condition']) for c in ci254)==11
+            and s254['tests']==21 and not s254['skipped'] and not s254['notifications'] and s254['syntheticOnly']
+            and [(v['role'],v['width']) for v in s254['views']]==[('edit',1440),('view',390)]
+            and all(not v['staleVisible'] and all(v['cases'][k]==[] for k in ('wrong','missing','mismatch','staleRow','mock'))
+                    and v['cases']['mixed']==v['cases']['sameDay']==[['测试',1.2,None,2]] for v in s254['views']),
+            '板块日期隔离或升级回放证据不符')
+    for entry in result:
+        if entry['id'] in ('UI04','STATE02','STATE03','STATE04'):
+            entry.update(sector254Proof=file254)
+            entry['basis']+=' 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade254Proof=upgrade254,sector254Proof=file254)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "557e906a47e74f6df2e4e2e4bd01c7df0b7e027b",
+  "through": "c4ccd7f8bdb32f913d8d25ebda1b791ceb32b322",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -604,6 +604,28 @@
       "evidence": [
         "fayo-1149-layout253.json",
         "fayo-1149-upgrade253.json"
+      ]
+    },
+    {
+      "commit": "c4ccd7f8bdb32f913d8d25ebda1b791ceb32b322",
+      "ids": [
+        "UI04",
+        "STATE02",
+        "STATE03",
+        "STATE04"
+      ],
+      "issue": "跨日板块可能沿用旧涨跌幅和涨停家数",
+      "cause": "资金值核验后，板块列表仍直接使用未核日期的原数组",
+      "repair": "按相同批次及逐行来源时点筛选展示行，同日涨跌幅与资金口径分别处理，已核数按实际展示范围计算",
+      "result": "21项通过。隔离双宽拒绝跨日、缺日、日期互斥、行日冲突和模拟行，同日缺资金保留涨跌幅。",
+      "files": [
+        "V6_BO/public/nova/decision-sector-context.mjs",
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-1149-sector-date.py"
+      ],
+      "evidence": [
+        "fayo-1149-sector254.json",
+        "fayo-1149-upgrade254.json"
       ]
     }
   ],

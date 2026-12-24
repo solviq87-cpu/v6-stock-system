@@ -10579,7 +10579,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮31条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮32条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10635,7 +10635,9 @@
       "upgrade251Proof": "fayo-1149-upgrade251.json",
       "upgrade252Proof": "fayo-1149-upgrade252.json",
       "upgrade253Proof": "fayo-1149-upgrade253.json",
-      "layout253Proof": "fayo-1149-layout253.json"
+      "layout253Proof": "fayo-1149-layout253.json",
+      "upgrade254Proof": "fayo-1149-upgrade254.json",
+      "sector254Proof": "fayo-1149-sector254.json"
     },
     {
       "id": "MD01",
@@ -11527,7 +11529,9 @@
       "upgrade251Proof": "fayo-1149-upgrade251.json",
       "upgrade252Proof": "fayo-1149-upgrade252.json",
       "upgrade253Proof": "fayo-1149-upgrade253.json",
-      "layout253Proof": "fayo-1149-layout253.json"
+      "layout253Proof": "fayo-1149-layout253.json",
+      "upgrade254Proof": "fayo-1149-upgrade254.json",
+      "sector254Proof": "fayo-1149-sector254.json"
     },
     {
       "id": "SYS33",
@@ -11717,7 +11721,9 @@
       "upgrade251Proof": "fayo-1149-upgrade251.json",
       "upgrade252Proof": "fayo-1149-upgrade252.json",
       "upgrade253Proof": "fayo-1149-upgrade253.json",
-      "layout253Proof": "fayo-1149-layout253.json"
+      "layout253Proof": "fayo-1149-layout253.json",
+      "upgrade254Proof": "fayo-1149-upgrade254.json",
+      "sector254Proof": "fayo-1149-sector254.json"
     },
     {
       "id": "STR01",
@@ -12013,13 +12019,14 @@
         "现场2"
       ],
       "state": 2,
-      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。 C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。 C15修复只读误发编辑请求，两宽临时授权码签发、兑换、会话角色一致，重复兑换拒绝。 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 两宽各12页无整页横溢，移动抽屉七次返回。C38修复桌面隐藏，切宽保留同一读取区及部分缺项提示。",
+      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。 C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。 C15修复只读误发编辑请求，两宽临时授权码签发、兑换、会话角色一致，重复兑换拒绝。 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 两宽各12页无整页横溢，移动抽屉七次返回。C38修复桌面隐藏，切宽保留同一读取区及部分缺项提示。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。",
       "refreshEntryProof": "fayo-1149-refresh-entry.json",
       "coldNavigationProof": "fayo-1149-cold199.json",
       "passwordRoleProof": "fayo-1149-password236.json",
       "grantRoleProof": "fayo-1149-grant238.json",
       "device251Proof": "fayo-1149-device251.json",
       "layout253Proof": "fayo-1149-layout253.json",
+      "sector254Proof": "fayo-1149-sector254.json",
       "remainingCondition": "在新私有目录逐模块核首次打开与缺数据页，排除演示、占位行情和未经授权写入。"
     },
     {
@@ -12309,29 +12316,32 @@
       "id": "STATE02",
       "signed": false,
       "state": 4,
-      "basis": "307 原号 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。",
+      "basis": "307 原号 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。",
       "quarantineProof": "fayo-1149-scan-quarantine.json",
       "coldNavigationProof": "fayo-1149-cold199.json",
       "device251Proof": "fayo-1149-device251.json",
+      "sector254Proof": "fayo-1149-sector254.json",
       "remainingCondition": "撤去单项必要输入，核下游未判定且其他股票继续处理。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "STATE03",
       "signed": false,
       "state": 2,
-      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。",
+      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "offline202Proof": "fayo-1149-offline202.json",
+      "sector254Proof": "fayo-1149-sector254.json",
       "remainingCondition": "跨报价时效和交易段，核下游撤回旧判断并保留历史标签。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
       "id": "STATE04",
       "signed": false,
       "state": 2,
-      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。",
+      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "decimalScanProof": "fayo-1149-decimal209.json",
       "signalContentionProof": "fayo-1149-signal235.json",
+      "sector254Proof": "fayo-1149-sector254.json",
       "remainingCondition": "保留两份矛盾原件，核异常隔离与同批无关证券继续处理。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
