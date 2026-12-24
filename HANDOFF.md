@@ -1,3 +1,9 @@
+## 2026-12-24 · C37 WB-20261224-43 实际到账分母与环境边界
+
+父提交 `cc34d84a925c2a8a9ec456a1de76513b10f1ef26`。[到账口径证据](docs/validation/workbuddy-c37-arrival-selected-bound-20261224.json)：隔离producer原以 `arrived<=selected+rejected+pending` 误判 `selected=0、arrived=2` 为produced，现与正式extractor统一为 `arrived<=selected`。修前反例0/1，修后生产者定向1/1、extractor相邻2/2；完整受影响文件19/19、5/5及语法检查通过。正式extractor生产逻辑未改，隔离样本不计真实券商到账或正式签收。
+
+[集中环境登记](docs/validation/workbuddy-environment-external-boundaries-20261224.json)同时提交，剩余宿主问题不再逐项阻塞业务主线，安全门与外部解除条件保留。C03四份定向文件实测32/40、8失败，未把局部通过写成整组通过，也不为制造零命中重写七池。WB-42经主执行线独立复验，可执行相邻合同28/28；新增集成仍受0700前置阻断。C37继续 `state=2、signed=false`，原1229项及五类数量不变；未推送、未合并、未部署、未实发、未交易、未新增费用。后续自动接续C03与C37完整决策总账，不把本批当总任务完成。
+
 ## 2026-12-24 · C37 WB-20261224-42 后续冻结版本独立到期结果
 
 [验证证据](docs/validation/workbuddy-c37-frozen-revision-outcomes-20261224.json)。父提交 `2d67736b9781e85008aac971fdd3e88a72bd3065`。抽取并复用单行outcome计算，为全部冻结修订保存原schema facts；主rows/counts/pairedDay/scanStage及首次行T+1不变，长窗诊断改读全修订。`frozenRevision` 仅接受精确revision+code+role的唯一无歧义fact，missing/unknown/conflict不附windows，也不复制首次价格、收益或窗口。

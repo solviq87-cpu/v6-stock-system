@@ -1,3 +1,9 @@
+## 2026-12-24 · C37 WB-20261224-43 实际到账分母与环境边界
+
+父提交 `cc34d84a925c2a8a9ec456a1de76513b10f1ef26`。[到账口径证据](docs/validation/workbuddy-c37-arrival-selected-bound-20261224.json)仅修改C37隔离生产者：`arrived` 必须是不超过 `selected` 的非负整数，不再拿拒绝和待回验扩大到账上界；正式extractor逻辑不变，只补双端反例。修前新反例0/1，修后生产者定向1/1、extractor相邻2/2，两个完整受影响测试文件分别19/19、5/5，目标语法检查通过。隔离属性 `isolated=true、countsAsReal=false` 不变，不代表真实券商到账或C37签收。
+
+[环境与外部真值集中登记](docs/validation/workbuddy-environment-external-boundaries-20261224.json)同步纳入本批，记录系统锁、私有权限、符号链接、发布兼容宿主、网络及真实资料边界；不降0700/0600、不模拟锁、不跳过断言，完整回归留待适用阶段。C03四份定向文件实测32/40、8失败，失败含VM闭包和持久化/fixture边界，未纳入绿色或重写七池。另对WB-42可执行相邻合同独立复验28/28，两项0700阻断集成仍未计通过。未改认证、权限、发布入口、账户、真实通知或交易；未推送、未合并、未部署、未签收、未新增费用。
+
 ## 2026-12-24 · C37 WB-20261224-42 后续冻结版本独立到期结果
 
 仅在独立候选工作树变更，父提交 `2d67736b9781e85008aac971fdd3e88a72bd3065`。[验证证据](docs/validation/workbuddy-c37-frozen-revision-outcomes-20261224.json)记录同一单行outcome计算现覆盖全部 `(freezeHash,code,role)`，原 `rows`、counts、pairedDay和scanStage仍只承担首次行主展示；保存的既有facts四元组扩展为全修订，长窗诊断消费全修订而首次行T+1统计不变。`frozenRevision` 只从精确且唯一的三重身份fact附windows，缺失、畸形、重复或冲突分别以 `outcomeStatus=missing/unknown/conflict` 失败关闭，不借用首次版本结果。

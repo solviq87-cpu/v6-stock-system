@@ -195,6 +195,9 @@ test('counterexamples: no impersonation / no zero-fill / no write', () => {
   assert.equal(M.extractC37({ decisionId: 'd', batchId: 'b',
     version: 'v', denominator: 100, selected: 60, rejected: 30,
     pending: 9, arrived: 1 }).state, 'conflict');
+  assert.equal(M.extractC37({ decisionId: 'd', batchId: 'b',
+    version: 'v', denominator: 2, selected: 0, rejected: 2,
+    pending: 0, arrived: 2 }).state, 'conflict');
   assert.equal(M.extractC39({ mode: 'preview',
     historyAvailable: false, historyShownEmpty: true,
     deliveredClaimed: true }).state, 'conflict');
