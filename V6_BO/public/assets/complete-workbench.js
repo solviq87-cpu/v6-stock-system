@@ -536,9 +536,144 @@ function renderMultiWindowValidation(readout){
  else for(const limit of limits)add('p',limit);
 }
 
+// Read-only display of the pre-declared pattern/environment projection. A
+// missing field, wrong flag/type, unknown status or non-finite number keeps
+// the whole section unknown with a checkable reason; no zero filling, no
+// statistical-advantage certification and no trading / promotion entry.
+const peUnknown='未知';
+const peNumber=value=>typeof value==='number'&&Number.isFinite(value)?String(value):peUnknown;
+const peText=value=>typeof value==='string'&&value.trim()?value:peUnknown;
+const peObject=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:null;
+const peFinite=value=>typeof value==='number'&&Number.isFinite(value);
+const peDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value:null;
+const peFiniteFields=(o,keys)=>keys.filter(key=>!peFinite(o[key]));
+const peFlags=(o,flags)=>flags.every(([key,want])=>o[key]===want);
+const peBadFields=(prefix,o,keys)=>prefix+'.'+peFiniteFields(o,keys).join('、'+prefix+'.');
+function renderPatternEnvironmentQuality(readout){
+ const existing=el('patternEnvironmentQualitySummary');if(existing)existing.remove();
+ if(!readout)return;
+ const root=document.createElement('section');root.id='patternEnvironmentQualitySummary';root.className='card';
+ el('completeSummary').after(root);
+ const add=(tag,value)=>{
+  const child=document.createElement(tag);child.textContent=String(value??'—');root.append(child);return child;
+ };
+ add('h3','形态命中质量按预先声明市场环境分层 · 只读描述性投影');
+ add('p','环境定义在分层运行前冻结；形态、逐日环境与单元格仅作描述性历史投影，不认证统计优势，不生成交易结论、晋级或通知入口，不改正式权重。');
+ const r=peObject(readout),status=r?.status,definition=peObject(r?.definition),cells=peObject(r?.cells);
+ const patterns=Array.isArray(r?.patterns)?r.patterns:null;
+ const environmentByDate=Array.isArray(r?.environmentByDate)?r.environmentByDate:null;
+ const mainCells=Array.isArray(cells?.main)?cells.main:null;
+ const sensitivityCells=Array.isArray(cells?.sensitivity)?cells.sensitivity:null;
+ const cellReason=(name,list)=>{
+  for(const [index,cell] of list.entries()){
+   const c=peObject(cell),prefix=name+'['+index+']';
+   if(!c)return prefix+' 缺失或类型不符';
+   for(const key of ['patternId','state','environment'])
+    if(typeof c[key]!=='string'||!c[key].trim())return prefix+'.'+key+' 缺失或类型不符';
+   const bad=peFiniteFields(c,['formationRows','n','immature','horizon']);
+   if(bad.length)return peBadFields(prefix,c,['formationRows','n','immature','horizon'])+' 缺失或非有限';
+   for(const key of ['meanPct','medianPct'])
+    if(c[key]!==null&&!peFinite(c[key]))return prefix+'.'+key+' 缺失或非有限';
+  }
+  return null;
+ };
+ const validate=()=>{
+  if(!r)return '投影证据缺失或类型不符';
+  if(status!=='observed'&&status!=='invalid')return '状态 '+peText(status)+' 未按 observed/invalid 判定';
+  if(r.mode!=='pattern-environment-quality')return 'mode 不等于 pattern-environment-quality';
+  if(!peFlags(r,[['canTrade',false],['verifiedLive',false],['statisticalAdvantageVerified',false]]))
+   return 'canTrade/verifiedLive/statisticalAdvantageVerified 标志不符';
+  if(!peFinite(r.schemaVersion))return 'schemaVersion 缺失或非有限';
+  if(!definition)return 'definition 缺失或类型不符';
+  if(typeof definition.version!=='string'||!definition.version.trim())return 'definition.version 缺失或类型不符';
+  if(definition.declaredBeforeRun!==true)return 'definition.declaredBeforeRun 必须为 true';
+  if(typeof definition.main!=='string'||!definition.main.trim()||
+    typeof definition.sensitivity!=='string'||!definition.sensitivity.trim())
+   return 'definition.main/sensitivity 缺失或类型不符';
+  if(!Array.isArray(definition.horizons)||!definition.horizons.length||
+    definition.horizons.some(h=>!peFinite(h)))return 'definition.horizons 缺失或非有限';
+  if(!patterns||!environmentByDate||!mainCells||!sensitivityCells)
+   return 'patterns/environmentByDate/cells.main/cells.sensitivity 缺失或类型不符';
+  if(status==='invalid'){
+   if(typeof r.reason!=='string'||!r.reason.trim())return 'invalid 分支原因缺失或类型不符';
+   if(patterns.length||environmentByDate.length||mainCells.length||sensitivityCells.length)
+    return 'invalid 分支的形态/逐日环境/单元格未保持空数组';
+   return null;
+  }
+  if(!peFinite(r.formationRows)||!peFinite(r.indexPairs))return 'formationRows/indexPairs 缺失或非有限';
+  if(!peDate(r.from)||!peDate(r.through))return 'from/through 缺失或格式不符';
+  if(r.overlappingWindows!==true)return 'overlappingWindows 必须为 true';
+  if(r.independentSamples!==null)return 'independentSamples 必须为 null（不生成独立样本量）';
+  for(const [index,pattern] of patterns.entries()){
+   const p=peObject(pattern),prefix='patterns['+index+']',counts=peObject(p?.counts);
+   if(!p||typeof p.id!=='string'||!p.id.trim())return prefix+'.id 缺失或类型不符';
+   if(!counts)return prefix+'.counts 缺失或类型不符';
+   const bad=peFiniteFields(counts,['pass','fail','unknown']);
+   if(bad.length)return peBadFields(prefix+'.counts',counts,['pass','fail','unknown'])+' 缺失或非有限';
+  }
+  for(const [index,day] of environmentByDate.entries()){
+   const d=peObject(day),prefix='environmentByDate['+index+']';
+   if(!d)return prefix+' 缺失或类型不符';
+   if(!peDate(d.date))return prefix+'.date 缺失或格式不符';
+   for(const key of ['main','sensitivity'])
+    if(typeof d[key]!=='string'||!d[key].trim())return prefix+'.'+key+' 缺失或类型不符';
+   if(!peFinite(d.mainPairsUsed))return prefix+'.mainPairsUsed 缺失或非有限';
+   if(d.mainCumulativePct!==null&&!peFinite(d.mainCumulativePct))
+    return prefix+'.mainCumulativePct 缺失或非有限';
+  }
+  return cellReason('cells.main',mainCells)||cellReason('cells.sensitivity',sensitivityCells);
+ };
+ const reason=validate();
+ if(reason){
+  add('p','投影状态 '+peUnknown+'｜形态、逐日环境与单元格证据 '+peUnknown+'｜未知/未评估；原因 '+peText(reason));
+  return;
+ }
+ add('p','投影状态 '+peText(status)+'｜模式 '+peText(r.mode)+'｜定义版本 '+peText(definition.version)+
+  '｜预先声明 '+String(definition.declaredBeforeRun)+
+  '｜交易资格 否（canTrade:false）｜实盘核验 否（verifiedLive:false）'+
+  '｜统计优势认证 否（statisticalAdvantageVerified:false）');
+ if(status==='invalid'){
+  add('p','原因 '+peText(r.reason)+'｜形态形成行、指数派生对、逐日环境与单元格证据：'+
+   peUnknown+'（保留不可用原因，不补零）');
+  add('p','主口径/敏感性单元格为空数组，不补零、不生成单元格描述');
+  return;
+ }
+ add('p','主口径定义：'+peText(definition.main));
+ add('p','敏感性定义：'+peText(definition.sensitivity)+'｜观察期限 '+definition.horizons.map(peNumber).join('、')+' 日');
+ add('p','形态形成行 '+peNumber(r.formationRows)+'｜指数派生对 '+peNumber(r.indexPairs)+
+  '｜样本 '+peText(r.from)+' → '+peText(r.through)+
+  '｜形态数 '+peNumber(patterns.length)+'｜逐日环境数 '+peNumber(environmentByDate.length)+
+  '｜重叠窗口 '+String(r.overlappingWindows)+'｜独立样本量 '+peUnknown);
+ for(const pattern of patterns)
+  add('p','形态 '+peText(pattern.id)+'｜状态计数：通过 '+peNumber(pattern.counts.pass)+
+   '／未通过 '+peNumber(pattern.counts.fail)+'／未知 '+peNumber(pattern.counts.unknown));
+ add('p','逐日环境投影（主口径 / 累计涨跌 / 敏感性，仅只读描述）：');
+ for(const day of environmentByDate)
+  add('p',peText(day.date)+'｜主口径 '+peText(day.main)+
+   '｜累计涨跌 '+(day.mainCumulativePct===null?peUnknown:peNumber(day.mainCumulativePct)+'%')+
+   '｜使用派生对 '+peNumber(day.mainPairsUsed)+'｜敏感性 '+peText(day.sensitivity));
+ const cellGroup=(name,list)=>{
+  const detail=document.createElement('details');detail.className='card';root.append(detail);
+  const heading=document.createElement('summary');
+  heading.textContent=name+'口径单元格 '+String(list.length)+' 格｜有形态行 '+
+   String(list.filter(c=>c.formationRows>0).length)+' 格｜可用标签 '+
+   String(list.filter(c=>c.n>0).length)+' 格｜未成熟 '+
+   String(list.filter(c=>c.immature>0).length)+' 格（描述性，不认证统计优势）';
+  detail.append(heading);
+  const line=value=>{const p=document.createElement('p');p.textContent=value;detail.append(p);};
+  for(const cell of list)line('形态 '+peText(cell.patternId)+'｜状态 '+peText(cell.state)+
+   '｜环境 '+peText(cell.environment)+'｜期限 '+peNumber(cell.horizon)+' 日｜形态行 '+
+   peNumber(cell.formationRows)+'｜可用标签 '+peNumber(cell.n)+'｜未成熟 '+
+   peNumber(cell.immature)+'｜均值 '+(cell.meanPct===null?peUnknown:peNumber(cell.meanPct)+'%')+
+   '｜中位数 '+(cell.medianPct===null?peUnknown:peNumber(cell.medianPct)+'%'));
+ };
+ cellGroup('主',mainCells);cellGroup('敏感性',sensitivityCells);
+ add('p','单元格为重叠窗口下的描述性计数与均值/中位数投影，独立样本量为未知；不认证统计优势，不生成交易结论、晋级或通知入口，不改正式权重、风险门或命中规则。');
+}
+
 async function run(action){
  buttons.forEach(id=>el(id).disabled=true);el('completeStatus').textContent='正在处理…';el('completeOutput').textContent='';el('completeSummary').replaceChildren();
- for(const id of ['historicalSelection','publicRuleAuditSummary','eightPointSummary','multiWindowValidationSummary']){const old=el(id);if(old)old.remove();}
+ for(const id of ['historicalSelection','publicRuleAuditSummary','eightPointSummary','multiWindowValidationSummary','patternEnvironmentQualitySummary']){const old=el(id);if(old)old.remove();}
  try{
   let input=action==='read'?{}:JSON.parse(el('payload').value),payload;
   if(action==='complete'){
@@ -573,6 +708,7 @@ async function run(action){
     renderForwardAudit(result.publicRuleForwardAudit);
     renderEightPointFlow(result.eightPointFlow);
     renderMultiWindowValidation(result.multiWindowValidation);
+    renderPatternEnvironmentQuality(result.patternEnvironmentQuality);
   }else {
     const old=el('historicalSelection');if(old)old.remove();
     const audit=el('publicRuleAuditSummary');if(audit)audit.remove();
