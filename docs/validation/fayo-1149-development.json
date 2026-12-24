@@ -3667,7 +3667,8 @@
       "priorityHistoryProof": "fayo-1149-history-priority-182.json",
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
-      "history199Proof": "fayo-1149-history199.json"
+      "history199Proof": "fayo-1149-history199.json",
+      "rank210Proof": "fayo-1149-rank210.json"
     },
     {
       "id": "C04",
@@ -3991,7 +3992,8 @@
       "priorityHistoryProof": "fayo-1149-history-priority-182.json",
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
-      "history199Proof": "fayo-1149-history199.json"
+      "history199Proof": "fayo-1149-history199.json",
+      "rank210Proof": "fayo-1149-rank210.json"
     },
     {
       "id": "C21",
@@ -11023,6 +11025,7 @@
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "focusOrderProof": "fayo-1149-focus-order.json",
+      "rank210Proof": "fayo-1149-rank210.json",
       "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延",
       "remainingCondition": "跨过原报价 10 分钟和午休边界，核排名和初筛撤回，再核定向复取至发布不超过 15 秒。"
     },
@@ -11515,6 +11518,7 @@
       "partialCloseInvalidation": "fayo-1149-close-inplace.json",
       "restoredMatchProof": "fayo-1149-restored-matches.json",
       "history199Proof": "fayo-1149-history199.json",
+      "rank210Proof": "fayo-1149-rank210.json",
       "remainingCondition": "跨日逐页核多策略原始命中、去重键与分母，旧游标跨快照必须拒绝，刷新从新批第一页开始。"
     },
     {
@@ -11592,7 +11596,8 @@
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
       "history199Proof": "fayo-1149-history199.json",
-      "decimalScanProof": "fayo-1149-decimal209.json"
+      "decimalScanProof": "fayo-1149-decimal209.json",
+      "rank210Proof": "fayo-1149-rank210.json"
     },
     {
       "id": "STR02",
@@ -11730,10 +11735,11 @@
       "id": "EV04",
       "signed": false,
       "state": 2,
-      "basis": "同一历史批次2652股按原输入用十进制独立核2、3、4、6四条。逐股命中与三态总数一致，未补缺失换手。原两股17项研究形态仅独立抽样。",
+      "basis": "2652股按归档口径独立复算六条件，逐股命中名单与三态合计相符。双宽各核282个排名区间并修正6处同值偏移。",
       "turnoverRosterProof": "fayo-1149-turnover-roster.json",
       "decimalScanProof": "fayo-1149-decimal209.json",
-      "remainingCondition": "未独立重算1、5的全市场排名和板块条件。待全策略、历史首次可知时间与Muse编辑链路。"
+      "remainingCondition": "全市场排名及板块无正例，需完整换手与板块批次、全策略及首次可知时间证据。",
+      "rank210Proof": "fayo-1149-rank210.json"
     },
     {
       "id": "EV05",

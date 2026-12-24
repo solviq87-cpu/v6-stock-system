@@ -35,6 +35,10 @@ test('two-day rank needs both observed turnovers and a consistent quote and hist
  const {twoDayTurnover}=require('../src/core/candidate-scan-coverage');
  const bars=['09','10','11','12','13'].map(d=>({date:'2026-11-'+d,turnover:2})),day=bars.at(-1).date;
  const stock={turnover:0,tradeDate:'20261113'};
+ const mean=(today,prior)=>twoDayTurnover({...stock,turnover:today},[...bars.slice(0,-2),{...bars.at(-2),turnover:prior},bars.at(-1)],day);
+ assert.equal(mean(1.35,1.09),mean(1.17,1.27),'002913 and 002169 share exactly 1.22 percent');
+ assert.equal(mean(1.35,1.09),1.22);
+ assert.ok(mean(1.3500000001,1.09)>1.22,'keep higher precision');
  assert.equal(twoDayTurnover(stock,bars,day),1);
  assert.equal(twoDayTurnover({...stock,turnover:null},bars,day),null);
  assert.equal(twoDayTurnover({...stock,tradeDate:null},bars,day),null);

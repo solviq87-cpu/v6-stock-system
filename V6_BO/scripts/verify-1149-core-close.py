@@ -101,6 +101,10 @@ def replay_matrix(iso):
         assert state['closeScan']['day']==start.date().isoformat()
         if os.environ.get('FAYO_CLOSE_RADAR_DIR'):
             assert Path(os.environ['FAYO_CLOSE_RADAR_DIR']).name==radar['day']==state['closeScan']['day']
+        if os.environ.get('FAYO_REPLAY_RANKS')=='1':
+            result=scan_pages(browser,base,password,root,pair=pair,batch_read=True)
+            assert result['snapshot']==state['closeScan']['snapshotId']
+            return dict(result,archiveReplay=iso,batchRead=True,live=False)
         result=matrix(browser,base,password,root,pair=pair)
         assert result['snapshot']==state['closeScan']['snapshotId']
         return dict(result,archiveReplay=iso,live=False,physicalDevice=False,

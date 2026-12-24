@@ -3,7 +3,7 @@ import json,hashlib
 from verify_pages85 import prepare,wait_for_scan,main,local_pair,expect
 from verify_flow55 import MATCHES,SCORES,is_close_response,checked_receipt
 
-def verify(browser,base,password,root,*,pair=None):
+def verify(browser,base,password,root,*,pair=None,batch_read=False):
     edit,view,token,visitor,origin,_=pair or local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
@@ -102,11 +102,28 @@ def verify(browser,base,password,root,*,pair=None):
                     panel.get_by_text('加载更多',exact=True).click()
                 current=checked_receipt(fresh.value,meta)
             assert seen==len(controls[kind])
+            # For archive-wide rank checks, read the visible DOM in one pass.
+            # Keep actual pointer checks as the default interaction test.
+            if batch_read:
+                visible=items.evaluate_all('''rows=>{
+                    for(const r of rows)r.querySelector('summary').click();
+                    const out=rows.map(r=>{
+                        if(!r.open||!r.getClientRects().length)throw Error('row not expanded');
+                        return [r.dataset.closeCode,r.innerText];
+                    });
+                    for(const r of rows)r.querySelector('summary').click();
+                    return out;
+                }''')
+                assert len(visible)==seen
             for i,row in enumerate(controls[kind]):
-                loc=items.nth(i)
-                assert loc.get_attribute('data-close-code')==row['code']
-                loc.locator('summary').click()
-                text=loc.inner_text()
+                if batch_read:
+                    symbol,text=visible[i]
+                    assert symbol==row['code']
+                else:
+                    loc=items.nth(i)
+                    assert loc.get_attribute('data-close-code')==row['code']
+                    loc.locator('summary').click()
+                    text=loc.inner_text()
                 assert row['quoteRecordId'] in text and all(r['reason'] in text for r in row['ruleEvidence']['reasons'])
                 if row.get('turnoverEvidence'):
                     low,high=row['marketRankRange']
@@ -115,7 +132,7 @@ def verify(browser,base,password,root,*,pair=None):
                     assert ranks.setdefault(row['code'],[low,high])==[low,high]
                 for h in row['hit']:
                     assert h['id']+' 命中 · '+h['text'] in text
-                loc.locator('summary').click()
+                if not batch_read:loc.locator('summary').click()
         def identities(kind):
             return {r['code']:r['quoteRecordId'] for r in controls[kind]}
         a,b=identities('scores'),identities('matches')

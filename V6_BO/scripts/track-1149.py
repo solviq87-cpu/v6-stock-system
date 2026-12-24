@@ -7247,6 +7247,31 @@ def build():
         if entry['id']=='EV04':
             entry.update(basis='同一历史批次2652股按原输入用十进制独立核2、3、4、6四条。逐股命中与三态总数一致，未补缺失换手。原两股17项研究形态仅独立抽样。',
                          remainingCondition='未独立重算1、5的全市场排名和板块条件。待全策略、历史首次可知时间与Muse编辑链路。')
+    rank_file210,rank210=receipt('rank210')
+    dec210,views210=rank210['decimal'],rank210['browser']
+    require(dec210['snapshot']==views210['snapshot']=='b230795f6c1dddcb60c87a93'
+            and views210['counts']==decimal209['counts']==dec210['counts']
+            and views210['historicalOnly'] and views210['batchRead'] and not views210['live']
+            and not views210['physicalDevice'] and not views210['pushCalls']
+            and dec210['outputHash']==rank210['priorOutputHash'] and not dec210['publishedMembershipMismatches']
+            and len(dec210['rules'])==6 and sum(r['hits'] for r in dec210['rules'].values())==336
+            and all(dec210['rules'][k]==v for k,v in decimal209['rules'].items())
+            and [(v['role'],v['width']) for v in views210['views']]==[('edit',1440),('view',390)]
+            and len(dec210['rankChecks'])==2 and len({v['rowsHash'] for v in views210['views']})==1,
+            '六条件复算和双端排名证据不符')
+    for old,new,check in zip(h199['views']['views'],views210['views'],dec210['rankChecks']):
+        before,after=old['rankRanges'],new['rankRanges']
+        require(before.keys()==after.keys() and len(after)==check['compared']==282
+                and check['rowsHash']==new['rowsHash'] and new['signals']==336
+                and new['scores']==502 and new['matches']==330
+                and len(check['changes'])==6 and check['changes']=={k:[before[k],v] for k,v in after.items() if v!=before[k]},
+                '排名修正范围异常')
+    for entry in result:
+        if entry['id'] in ('EV04','STR01','MD30','C03','C20','SYS42'):
+            entry.update(rank210Proof=rank_file210)
+        if entry['id']=='EV04':
+            entry.update(basis='2652股按归档口径独立复算六条件，逐股命中名单与三态合计相符。双宽各核282个排名区间并修正6处同值偏移。',
+                         remainingCondition='全市场排名及板块无正例，需完整换手与板块批次、全策略及首次可知时间证据。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
