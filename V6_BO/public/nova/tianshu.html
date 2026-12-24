@@ -1806,7 +1806,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
 <!-- 侧边抽屉：非股票功能全收这里，组内折叠 -->
 <div class="side-back" id="sideBack"></div>
-<aside class="side-drawer" id="sideDrawer" aria-label="功能菜单" aria-hidden="true">
+<aside class="side-drawer" id="sideDrawer" aria-label="功能菜单" aria-hidden="true" inert>
   <div class="side-head">
     <div style="display:flex;align-items:baseline;gap:9px;margin-bottom:13px">
       <span style="font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.06em">天枢<span style="color:var(--accent)">智策</span></span>
@@ -7157,6 +7157,7 @@ $("#cardIndex").innerHTML=CARDS.map(function(c){
 /* ---------- 侧边抽屉 ---------- */
 function setSideDrawer(open){
   var d=$("#sideDrawer"); if(!d)return;
+  d.inert=!open;
   d.classList.toggle("open",open);
   d.setAttribute("aria-hidden",open?"false":"true");
   $("#sideBack").classList.toggle("open",open);
@@ -7169,8 +7170,12 @@ $("#bottomMore").addEventListener("click",function(){setSideDrawer(true)});
 $("#sideClose").addEventListener("click",function(){setSideDrawer(false)});
 $("#sideBack").addEventListener("click",function(){setSideDrawer(false)});
 $$(".dgroup-head").forEach(function(h){
+  // max-height hides the links visually but leaves them in the keyboard order.
+  var items=h.parentElement.querySelector(".dgroup-body");
+  if(items)items.inert=!h.parentElement.classList.contains("open");
   h.addEventListener("click",function(){
     var g=h.parentElement,open=g.classList.toggle("open");
+    if(items)items.inert=!open;
     h.setAttribute("aria-expanded",open?"true":"false");
   });
 });

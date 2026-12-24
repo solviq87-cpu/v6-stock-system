@@ -1,0 +1,146 @@
+{
+  "results": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "visited": [
+        {
+          "view": "home",
+          "length": 712,
+          "digest": "81a1c6d81968736d6a9b1b40392013133589309173d4b7c1e477271e4b51beea"
+        },
+        {
+          "view": "opp",
+          "length": 1196,
+          "digest": "54385ae4fa022a0c3beab0ce64a728407cc6a91a8b2ed0b7b89c7022a92beae7"
+        },
+        {
+          "view": "stock",
+          "length": 386,
+          "digest": "f33fb069cf6e1fb454afbe407de24f663220d57ec3c4529fe476433d44886235"
+        },
+        {
+          "view": "review",
+          "length": 554,
+          "digest": "f16d26fc65558b2a6697836ed67d05d7d9ad6614fb28303ce8748544d0913ee0"
+        },
+        {
+          "view": "push",
+          "length": 2099,
+          "digest": "63f5fc0ed3859b0bbbddcb050f1ff8f991934ebe7ce65ae8b094ecd51deb3701"
+        },
+        {
+          "view": "assets",
+          "length": 889,
+          "digest": "a441b4a74d5871960145bee679ae8788553610b8a17a62c591a37da74b1ec9e3"
+        },
+        {
+          "view": "detect",
+          "length": 1758,
+          "digest": "4b8c8784386581921e4233ad2bc5b38a099075af50eda6a2b0eb634f71fb808d"
+        },
+        {
+          "view": "account",
+          "length": 706,
+          "digest": "8eebf8bb96d7ab27215c6ccb95692a8441db7628dd0f26b3ea4d3c432a6cc281"
+        },
+        {
+          "view": "research",
+          "length": 807,
+          "digest": "b168c1b57d8b1c22b8d6527e888e1cbaff7edd7864d2db790daf5d596ad12096"
+        },
+        {
+          "view": "advanced",
+          "length": 1054,
+          "digest": "42047979140cba98100ed683880f610becbe9c172774e1762de14c99711d0439"
+        },
+        {
+          "view": "more",
+          "length": 1457,
+          "digest": "d985118defd33efd178922046bee1d27d4464eac756f1bb2d304a0f9d8622ada"
+        },
+        {
+          "view": "api",
+          "length": 13131,
+          "digest": "d0948e09dbbf35551b0058c82313459cbf43ad04ca1f30758b66a83f36c2fb2c"
+        }
+      ],
+      "unavailable": [],
+      "hiddenFocusable": 0,
+      "blocked": [],
+      "errors": []
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "visited": [
+        {
+          "view": "home",
+          "length": 393,
+          "digest": "97e64fe4814d374605dfea8b1c8e779a8720daa5e8e0ea7a0f4ef6a8b6b973e2"
+        },
+        {
+          "view": "opp",
+          "length": 1080,
+          "digest": "c4645763a125be401ef15083d68b596863a95ee1bc5b957716913525f5453e01"
+        },
+        {
+          "view": "stock",
+          "length": 374,
+          "digest": "7af77134ae821a8db73d3a05f301832683daa39d1d407e1a3a748b0f6fe580a9"
+        },
+        {
+          "view": "review",
+          "length": 536,
+          "digest": "b23e9a7c0596b00bf49ec2c8aa1a4c227d6a3affe073bbc88b5adcce19b80647"
+        },
+        {
+          "view": "push",
+          "length": 1343,
+          "digest": "589e4e5dda60dcc646fce16558b2c9dbff0fcda2164a6efbf339293893b5589b"
+        },
+        {
+          "view": "assets",
+          "length": 392,
+          "digest": "543f5e72fefc6b0f452d56e6ed4360ef3135e0ec70ee3b57997523eef58a51d9"
+        },
+        {
+          "view": "detect",
+          "length": 1271,
+          "digest": "4467792614079fdadb65afeb7ff3fd6da3e72efcc8e23f158682c8902d41ab6d"
+        },
+        {
+          "view": "account",
+          "length": 615,
+          "digest": "97694a1f3316e0c77745a38d2e240b6967796ca77635f3aea84e48eb4b5aac23"
+        },
+        {
+          "view": "research",
+          "length": 734,
+          "digest": "b5595d7d4fcc2816820b892ad41a3966778ade76cf3dd9da84deb4eea93d3a70"
+        },
+        {
+          "view": "advanced",
+          "length": 954,
+          "digest": "3922d9a5c143b0489681582fcef6473b4e4856a34fdac82fa5ba2fffcb4269fb"
+        },
+        {
+          "view": "more",
+          "length": 1457,
+          "digest": "d985118defd33efd178922046bee1d27d4464eac756f1bb2d304a0f9d8622ada"
+        },
+        {
+          "view": "api",
+          "length": 13093,
+          "digest": "33c395475b11b6517cde54e4999176d0989cf8bb242e3a7d3c97cf7a2c8245a1"
+        }
+      ],
+      "unavailable": [],
+      "hiddenFocusable": 0,
+      "blocked": [],
+      "errors": []
+    }
+  ],
+  "scope": "空目录首次打开与可见菜单。检查指定原型标记，非逐字段实值验证。",
+  "notifications": 0
+}
