@@ -502,6 +502,117 @@ export function dedupAuditPanel(report){
  return root;
 }
 
+// WB-113 C4: read-only projection of the original risk-workbench runtime
+// diagnostic status (src/server/risk-workbench-runtime.js:130-133, :256-260)
+// and the optional original authority / observation rows (:190-200,
+// :255-257). This describes one already-returned receipt only: no request,
+// timer, control, write, endpoint or second engine. A missing, forged or
+// inconsistent field collapses the whole segment to one unknown with a
+// checkable reason; null is never zero-filled and no other field substitutes
+// for a missing one. This is not the notificationDedupAudit readout above.
+const RISK_RUNTIME_FIELDS=['lastObservedAt','lastAttemptAt','running','attemptSequence','completedSequence',
+  'lastError','accountErrors','accountChecks','privateChannel','readOnly','plansObservedAt',
+  'observationsReadAt','notificationSource','notificationDedupAudit'];
+const RISK_RUNTIME_ACCOUNTS=['pool','pre'];
+const RISK_RUNTIME_CHANNELS=new Set(['configured','unconfigured']);
+const RISK_RUNTIME_HEALTH_ROW=['accountId','error','checkedAt','summary'];
+const RISK_RUNTIME_AUTHORITY_ROW=['kind','source','checkedAt','success'];
+const RISK_RUNTIME_AUTHORITY_OPTIONAL=['dataAt','recoveryConfirmed'];
+const RISK_RUNTIME_AUTHORITY_SOURCES={'authority-unavailable':'original-paper-account-service',
+  'quote-reader-failed':'original-quote-reader'};
+const runtimeShape=(value,fields)=>!!value&&typeof value==='object'&&!Array.isArray(value)&&
+  Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
+const runtimeCount=value=>Number.isSafeInteger(value)&&value>=0;
+const runtimeNullableCount=value=>value===null||runtimeCount(value);
+const runtimeText=value=>typeof value==='string'&&value.length>0&&value.length<=500;
+const runtimeNullableText=value=>value===null||runtimeText(value);
+const runtimeUnknown=reason=>({status:'unknown',reason,runtime:null,observationHealth:null,authorityChecks:null});
+export function riskRuntimeReadout(report){
+ const runtime=report?.runtime;
+ if(!runtimeShape(runtime,RISK_RUNTIME_FIELDS))return runtimeUnknown('RISK_RUNTIME_TOP_LEVEL_KEYS_INVALID');
+ if(![runtime.lastObservedAt,runtime.lastAttemptAt,runtime.attemptSequence,runtime.completedSequence,
+      runtime.plansObservedAt,runtime.observationsReadAt].every(runtimeNullableCount))
+  return runtimeUnknown('RISK_RUNTIME_TIME_OR_SEQUENCE_INVALID');
+ if(typeof runtime.running!=='boolean'||typeof runtime.readOnly!=='boolean'||runtime.readOnly!==true)
+  return runtimeUnknown('RISK_RUNTIME_FLAGS_INVALID');
+ if(!runtimeNullableText(runtime.lastError))return runtimeUnknown('RISK_RUNTIME_LAST_ERROR_INVALID');
+ if(!RISK_RUNTIME_CHANNELS.has(runtime.privateChannel)||runtime.notificationSource!=='original-private-push-queue')
+  return runtimeUnknown('RISK_RUNTIME_SOURCE_INVALID');
+ const errors=runtime.accountErrors,checks=runtime.accountChecks;
+ if(!runtimeShape(errors,RISK_RUNTIME_ACCOUNTS)||!runtimeShape(checks,RISK_RUNTIME_ACCOUNTS))
+  return runtimeUnknown('RISK_RUNTIME_ACCOUNT_KEYS_INVALID');
+ for(const id of RISK_RUNTIME_ACCOUNTS)
+  if(!runtimeNullableText(errors[id])||!runtimeNullableCount(checks[id]))
+   return runtimeUnknown('RISK_RUNTIME_ACCOUNT_VALUES_INVALID');
+ const system=report?.system;
+ if(system!==undefined&&system!==null&&(typeof system!=='object'||Array.isArray(system)))
+  return runtimeUnknown('RISK_RUNTIME_SYSTEM_INVALID');
+ const health=system?.observationHealth,authority=system?.authorityChecks;
+ if(health!==undefined&&health!==null&&!Array.isArray(health))
+  return runtimeUnknown('RISK_RUNTIME_OBSERVATION_HEALTH_INVALID');
+ if(authority!==undefined&&authority!==null&&!Array.isArray(authority))
+  return runtimeUnknown('RISK_RUNTIME_AUTHORITY_CHECKS_INVALID');
+ const healthRows=health??null,authorityRows=authority??null;
+ if(healthRows){
+  const expected=RISK_RUNTIME_ACCOUNTS.filter(id=>checks[id]!==null),seen=new Set();
+  if(healthRows.length!==expected.length)return runtimeUnknown('RISK_RUNTIME_OBSERVATION_HEALTH_INVALID');
+  for(const row of healthRows){
+   if(!runtimeShape(row,RISK_RUNTIME_HEALTH_ROW)||!RISK_RUNTIME_ACCOUNTS.includes(row.accountId)||
+      seen.has(row.accountId)||checks[row.accountId]===null||row.checkedAt!==checks[row.accountId]||
+      row.error!==errors[row.accountId]||row.summary!==runtime.lastError)
+    return runtimeUnknown('RISK_RUNTIME_OBSERVATION_HEALTH_ROW_INVALID');
+   seen.add(row.accountId);
+  }
+ }
+ if(authorityRows){
+  for(const row of authorityRows){
+   if(!row||typeof row!=='object'||Array.isArray(row))return runtimeUnknown('RISK_RUNTIME_AUTHORITY_ROW_INVALID');
+   const keys=Object.keys(row);
+   if(!RISK_RUNTIME_AUTHORITY_ROW.every(key=>Object.hasOwn(row,key))||
+      keys.some(key=>!RISK_RUNTIME_AUTHORITY_ROW.includes(key)&&!RISK_RUNTIME_AUTHORITY_OPTIONAL.includes(key))||
+      !Object.hasOwn(RISK_RUNTIME_AUTHORITY_SOURCES,row.kind)||
+      RISK_RUNTIME_AUTHORITY_SOURCES[row.kind]!==row.source||
+      !runtimeCount(row.checkedAt)||typeof row.success!=='boolean'||
+      Object.hasOwn(row,'dataAt')&&!runtimeNullableCount(row.dataAt)||
+      Object.hasOwn(row,'recoveryConfirmed')&&typeof row.recoveryConfirmed!=='boolean')
+    return runtimeUnknown('RISK_RUNTIME_AUTHORITY_ROW_INVALID');
+  }
+ }
+ return {status:'observed',reason:null,runtime:{...runtime,accountErrors:{...errors},accountChecks:{...checks}},
+  observationHealth:healthRows,authorityChecks:authorityRows};
+}
+export function riskRuntimePanel(report){
+ const readout=riskRuntimeReadout(report);
+ const root=h('details',{class:'fy-details',id:'risk-runtime-diagnostics','data-risk-runtime-status':readout.status},
+  h('summary',{},'原运行时诊断回执（只读明细）'),
+  note('仅为原运行时诊断回执的只读描述，不等于账户授权、风险解除、通知送达或交易依据。'));
+ if(readout.status!=='observed'){
+  root.append(note('未知 · '+readout.reason+'。本次整段保持未知，不展示任何逐项明细、不补零、不拿其他字段代入。'));
+  return root;
+ }
+ const r=readout.runtime;
+ const raw=value=>value===null?'未知（原回执为 null）':String(value);
+ const clock=value=>value===null?'未知（原回执为 null）':String(value)+' · '+dateTime(value);
+ const flag=value=>value===true?'true':value===false?'false':'未知';
+ root.append(note('以下逐项为同一次原账户读取所附运行时状态的原样只读投影；不新增请求、不重算时点、不推断账户授权或风险解除。'),
+  h('dl',{class:'fy-detail-grid'},
+   detail('最近观察时点',clock(r.lastObservedAt)),detail('最近尝试时点',clock(r.lastAttemptAt)),
+   detail('运行中',flag(r.running)),detail('尝试序号',raw(r.attemptSequence)),
+   detail('已完成序号',raw(r.completedSequence)),detail('最近错误',raw(r.lastError)),
+   detail('账户错误 · pool',raw(r.accountErrors.pool)),detail('账户错误 · pre',raw(r.accountErrors.pre)),
+   detail('检查时点 · pool',clock(r.accountChecks.pool)),detail('检查时点 · pre',clock(r.accountChecks.pre)),
+   detail('计划观察读取时点',clock(r.plansObservedAt)),detail('观察档读取时点',clock(r.observationsReadAt)),
+   detail('私密通道',r.privateChannel),detail('只读',flag(r.readOnly)),detail('通知来源',r.notificationSource)),
+  readout.observationHealth?table(['账户','账户错误','检查时点','原运行时最近错误（summary）'],readout.observationHealth.map(row=>[
+   row.accountId,raw(row.error),clock(row.checkedAt),raw(row.summary)])):
+   note('本次回执未返回逐账户观察健康行；不补零，不以账户检查时点代入生成明细。'),
+  readout.authorityChecks?table(['核验类别','来源','检查时点','成功'],readout.authorityChecks.map(row=>[
+   row.kind,row.source,clock(row.checkedAt),flag(row.success)])):
+   note('本次回执未返回权威核验逐行明细；不补零，不以风险事项代入。'),
+  note('来源与原错误逐字保留；观察、尝试、检查时点只是原状态快照，不等于账户授权、风险解除、通知送达或交易依据。'));
+ return root;
+}
+
 export function renderRiskWorkbench(ctx){
   const host=h('div',{class:'fy-stack','data-risk-workbench':true});
   if(!edit(ctx))return h('section',{class:'fy-empty'},h('h2',{},'这是你的私人工作区'),note('编辑身份可查看账户风险与提醒记录。'));
@@ -581,7 +692,8 @@ export function renderRiskWorkbench(ctx){
         notificationHistoryPanel(report),
         dedupAuditPanel(report)),
       report.manualHoldings?section('手工申报持仓观察',note(report.manualHoldings.label),
-        note('状态 '+report.manualHoldings.status+' · 未认证为权威账户'),button('管理原申报持仓',()=>ctx.navigate('assets','holdings'),'quiet')):null);
+        note('状态 '+report.manualHoldings.status+' · 未认证为权威账户'),button('管理原申报持仓',()=>ctx.navigate('assets','holdings'),'quiet')):null,
+      riskRuntimePanel(report));
     for(const node of content.querySelectorAll('details[id]'))if(open.has(node.id))node.open=true;
   };
   function clear(message='编辑身份可查看账户风险与提醒记录。'){
