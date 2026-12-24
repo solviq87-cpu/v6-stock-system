@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-68",
+  "workItem": "同源采样现象（phenomena）与日广度积累（breadthDaily）接进原研究页只读投影",
+  "capturedAt": "2026-12-24T17:39:35+08:00",
+  "baselineHead": "07134e7",
+  "scope": "V6_BO/public/nova/research.js（独占改）、新增 V6_BO/public/nova/market-judgment-view.mjs 与 V6_BO/tests/market-phenomena-breadth-daily-display.test.mjs、新增本证据。纯只读前端投影：不改后端、不新增卡片/接口/请求/阈值/状态枚举、不改正式权重或签收状态。",
+  "rootCause": "V6_BO/src/core/live-market-research.js#researchLiveMarket 在 :80-90 产出 breadthDaily（createBreadthDailyTracker.observe 或 unavailable('breadth-daily-accumulation-v1')）、:101-102 产出 phenomena（reviewMarketPhenomena 同批 7 类观察 + unknown + hypotheses），随 /api/research/live-market（server.js:30697-30714）与 /api/research/decision-pipeline（:30720-30740，decision-research-pipeline.js:17,39 原样透出 market）返回。V6_BO/public/nova/research.js:268-292 只消费 recentStructure / marketExpansion / turnoverCrowding / opportunityDensity，phenomena 与 breadthDaily 无任何页面消费者，属真实业务链上的只读展示缺口。",
+  "modules": [
+    {
+      "id": "WB-68-A",
+      "workItem": "新增纯投影 market-judgment-view.mjs 并在 renderReport 既有 expansion/crowding 之后接线",
+      "consumer": "POST /api/research/live-market 与 /api/research/decision-pipeline → researchLiveMarket → reply → public/nova/research.js#renderReport → projectMarketJudgment → 文件内既有 box()/metrics()/facts()。兼容 r.phenomena/r.breadthDaily 与 r.market?.phenomena/r.market?.breadthDaily，沿用既有 r.marketExpansion||r.market?.marketExpansion 写法。",
+      "implementation": "market-judgment-view.mjs（154 行，:39 导出 projectMarketJudgment）返回 {status,title,description,metrics,sections}；:47-79 严格校验 phenomena 的 mode/status/64hex captureFingerprint/canTrade/canNotify/researchOnly/statisticalAnomalyCertified/exchangeCalendarVerified，breadthDaily 的 schemaVersion/mode/status/forwardFilled/promotionEligible 与 recoverySequence 的 gapBreaksRun=true、interpolated=false、flags；不符整块 unknown(reason)、metrics=[]、sections=[]。逐行指纹不符的 observation 不计入并保留为未知原因；unknown[] 全部作为缺项原因；hypotheses 仅显示「未注册假设」且 probability:null 不渲染成概率；runs 仅描述性连续观察段；notedGaps/persistence/缺日/冲突保持未知，不补零、不插值。research.js:23 新增 import、:288-295 在既有 crowding 之后调用并用既有 box/metrics/facts append；typeof 守卫用于兼容既有 vm 隔离渲染夹具（fayo-research-observation-render.test.js 只注入旧 helper）；既有 recentStructure/expansion/crowding/density 文案与顺序不变。",
+      "before": "红A（git show HEAD 覆盖 research.js、新模块在位）5 通过 1 失败（not ok 5 原研究页消费）；红B（再临时移走新模块）0 通过 1 失败（ERR_MODULE_NOT_FOUND）。",
+      "after": "绿：6 项 6 通过 0 失败 0 skipped。",
+      "test": "V6_BO/tests/market-phenomena-breadth-daily-display.test.mjs（165 行，6 用例）：复用 researchLiveMarket + createBreadthDailyTracker 真实回执（descriptive-unverified / descriptive-sequence / runs / notedGaps / persistence），含 vm + Element DOM harness 跑真实 renderReport 切片；覆盖投影字段、未知原因、未注册假设、伪造指纹与 canTrade:true 全 unknown、顶层与 r.market 两种路径、无额外 fetch、既有盒子顺序。"
+    }
+  ],
+  "verification": {
+    "mainAgentRecheck": "主代理复核 research.js diff（仅 import + 8 行接线）与 market-judgment-view.mjs 全文，确认 box(title,description,...children) 签名匹配、无新请求、未知状态不产指标。",
+    "newTestsCombined": "五个本批新增测试文件组合 24/24 通过 0 skipped。",
+    "adjacent": "实现代理：HEAD 基线（红B）64 tests/63 pass/1 fail（唯一失败即新测试文件 #5），修复版 69/69/0；既有 7 文件 63/63、研究页源码 3 文件 37/37 全通过；HEAD 基线与修复版既有失败编号一致（均为 0 项既有失败）。主代理七文件相邻组合 HEAD 64/63/1、修复版 64/63/1，唯一失败同为 not ok 33 的 ENV-WIN-FLOCK。",
+    "uniformRecheck": "C37 8 文件 86/62/24、C03 4 文件 40/33/7，与 HEAD 基线失败编号逐条一致。",
+    "projectCheck": "npm run check（ok=true、failures=[]）、git diff --check=0、node --check 三文件通过；主代理独立复跑 npm run check 退出码 0、failures=[]。",
+    "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+  },
+  "tradeoffs": [
+    "breadthDaily.status==='unknown' 或任一严格标志不符时整块降级 unknown（不产出指标），单条 observation 指纹不符仅剔除该行并保留为未知原因；避免整批因一行脏数据被伪造为完整证据。",
+    "用纯数据投影模块 + 既有 box/metrics/facts 渲染，而非复制一套 DOM 组件；typeof 守卫兼容既有 vm 隔离渲染夹具，避免打破原工程验证。",
+    "板块成员接线（recon 候选2）因仓内未找到合法归档成员原件（只有 fixture 与 inventory.json）按『真实样本不可用保留阻塞』原则未做；指数广度背离接天气/仓位上限会触正式阈值与冻结档，已排除。",
+    "7 类现象、缺项原因、未注册假设、连续观察段与持久化信息全部只作描述性只读展示，不生成交易、通知或晋级结论。"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未重试网络、未安装依赖、未跑全量回归。",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/请求/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "live-market-research.js、market-phenomenon-review.js、market-breadth-daily.js、server.js、decision-research-pipeline.js 均未触碰",
+      "research.js 既有 recentStructure/expansion/crowding/density 文案、渲染顺序与 vm 夹具兼容性未改"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/public/nova/research.js 的 import 与 8 行接线、删除新增 market-judgment-view.mjs、新增测试与本文档即可恢复旧页面；不涉及历史档案、账户文件、通知或部署。"
+}

@@ -20,6 +20,7 @@ import {projectNewsEvents} from './event-research.mjs';
 import {renderEvolution} from './evolution-view.js';
 import {marketExpansionView} from './market-expansion-view.mjs';
 import {turnoverCrowdingView} from './turnover-crowding-view.mjs';
+import {projectMarketJudgment} from './market-judgment-view.mjs';
 import {projectLearningProgress,projectLearningFusion,projectLearningRuntime,learningRuntimeRefusal} from './learning-readout.mjs';
 
 const arr=value=>Array.isArray(value)?value:[];
@@ -284,6 +285,13 @@ function renderReport(result,ctx,includeRules=true){
   if(expansion)el.append(box(expansion.title,expansion.description,expansion.metrics.length?metrics(expansion.metrics):null));
   const crowding=turnoverCrowdingView(r.turnoverCrowding||r.market?.turnoverCrowding);
   if(crowding)el.append(box(crowding.title,crowding.description,crowding.metrics.length?metrics(crowding.metrics):null));
+  // Both receipts are already returned by /api/research/live-market and
+  // /api/research/decision-pipeline; no extra request, card or threshold.
+  const judgment=typeof projectMarketJudgment==='function'?projectMarketJudgment({
+    phenomena:r.phenomena||r.market?.phenomena,breadthDaily:r.breadthDaily||r.market?.breadthDaily}):null;
+  if(judgment)el.append(box(judgment.title,judgment.description,
+    judgment.metrics.length?metrics(judgment.metrics):null,
+    ...judgment.sections.map(section=>box(section.title,section.note,facts(section.rows)))));
   const density=r.opportunityDensity;
   if(density?.mode==='original-candidate-opportunity-density-v1'){
     const ready=['descriptive-unverified','partial-scope'].includes(density.status);
