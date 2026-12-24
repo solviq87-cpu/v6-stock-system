@@ -99,3 +99,26 @@ test('a thousand limit opens and one volume shortfall leave the next valid paper
   assert.equal(r.cash,0);
   assert.equal(JSON.stringify(f),before);
 });
+
+test('participation uses shares across explicit units; ambiguous or conflicting volume never passes',()=>{
+  for(const [patch,expected] of [
+    [{volume:10,volumeUnit:'lots'},1],[{volume:1000,volumeUnit:'shares'},1],
+    [{volume:9,volumeUnit:'手'},0],[{volume:1000,volumeUnit:'USD'},0],
+    [{volumeUnitConflict:true},0],[{volumeUnit:'lots',sharesPerLot:10},0],
+    [{volumeUnit:'shares',volumeShares:900},0],
+  ]){
+    const f=fixture();
+    Object.assign(f.snapshot.symbols[0],patch);
+    const r=simulatePaperIntents(f.plan,f.snapshot,f.account);
+    assert.equal(r.fills.length,expected,JSON.stringify(patch));
+  }
+});
+test('historical exchange limit names cannot bypass a guard or override conflicting limits',()=>{
+  for(const patch of [{limitUpPrice:10.01},{limitDownPrice:10},{limitUpPrice:11,upperLimit:11.01}]){
+    const f=fixture();
+    Object.assign(f.snapshot.symbols[0],patch);
+    const r=simulatePaperIntents(f.plan,f.snapshot,f.account);
+    assert.equal(r.fills.length,0,JSON.stringify(patch));
+    assert.match(r.blocked[0].reason,/涨停|跌停/);
+  }
+});

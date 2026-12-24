@@ -23,9 +23,14 @@ function priceWithinReference(price, referencePrice) {
 // Keep the existing conservative buy-side rule even if the provider omits
 // a flag. Only compare published boundaries, never infer a regime from a code.
 function buyLimitBlock(row, value) {
-  if (row.upperLimit == null && row.lowerLimit == null) return '';
-  const upper = row.upperLimit == null ? Infinity : priceToTickCents(n(row.upperLimit));
-  const lower = row.lowerLimit == null ? 0 : priceToTickCents(n(row.lowerLimit));
+  const up = row.upperLimit ?? row.limitUpPrice;
+  const down = row.lowerLimit ?? row.limitDownPrice;
+  if (up == null && down == null) return '';
+  const upper = up == null ? Infinity : priceToTickCents(n(up));
+  const lower = down == null ? 0 : priceToTickCents(n(down));
+  if ((row.limitUpPrice != null && upper !== priceToTickCents(n(row.limitUpPrice))) ||
+      (row.limitDownPrice != null && lower !== priceToTickCents(n(row.limitDownPrice))))
+    return '涨跌停价格声明冲突';
   const price = priceToTickCents(n(value));
   if (!price || upper == null || lower == null || lower >= upper) return '涨跌停区间或报价无效';
   if (price >= upper) return '触及或超过涨停，无法确认排队买入';

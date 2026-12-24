@@ -2,9 +2,20 @@
 /** Offline paper-intent simulator. Never connects to a broker or mutates inputs. */
 const crypto = require('node:crypto');
 const { preflightPaperExecution, priceWithinReference, buyLimitBlock } = require('./paper-execution-preflight');
+const { quoteMeasureFields } = require('./quote-observation-view');
 const scalar = v => typeof v === 'number' || typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
 const round = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+
+function participationShares(row) {
+  const volume = scalar(row.volume);
+  // Old offline plans expressed bare volume in shares. Never apply that
+  // fallback to an explicit unit, alternate measure or lot-size declaration.
+  if (row.volumeUnitConflict != null && row.volumeUnitConflict !== false) return null;
+  if (!Object.hasOwn(row,'volumeUnit') && row.volumeShares == null && row.sharesPerLot == null)
+    return Number.isSafeInteger(volume) ? volume : null;
+  return quoteMeasureFields({...row,volume}).volumeShares;
+}
 
 function simulatePaperIntents(plan, snapshot, account, options = {}) {
   const cfg = { slippageBps: 10, feeBps: 8, minCommission: 5, maxParticipationPct: 10, ...options };
@@ -16,7 +27,7 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
   const volumeCap = volume => Math.floor(volume * cfg.maxParticipationPct / 100 / 100) * 100;
   // Reject impossible orders before they consume the next symbol's cash budget.
   const gate = preflightPaperExecution(plan, snapshot, account, (row,intent) => {
-    const open = scalar(row.open), volume = scalar(row.volume);
+    const open = scalar(row.open), volume = participationShares(row);
     if (!Number.isFinite(open) || open <= 0) return '缺少有效开盘价';
     if (!Number.isFinite(volume) || volume <= 0) return '缺少有效成交量';
     if (intent.quantity > volumeCap(volume)) return '委托量超过成交量参与率限制';
@@ -50,7 +61,7 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
     if (seen.has(intentId)) { blocked.push({ ...decision, reason: '重复意图，幂等保护拒绝重复撮合' }); continue; }
     if (decision.status !== 'preflight-pass') { blocked.push({ ...decision, reason: decision.reason || '预检未通过' }); continue; }
     const row = marketBySymbol.get(intent.symbol);
-    const open = scalar(row.open), volume = scalar(row.volume);
+    const open = scalar(row.open), volume = participationShares(row);
     const maxQty = volumeCap(volume);
     const consumed = usedVolume.get(intent.symbol) ?? 0;
     if (intent.quantity > maxQty - consumed) { blocked.push({ ...decision, reason: '委托量超过成交量参与率限制' }); continue; }
