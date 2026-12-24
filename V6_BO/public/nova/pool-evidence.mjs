@@ -58,11 +58,25 @@ function rulesDetail(p){
  }
  return panel;
 }
+// validThrough covers the whole evaluated set, including rows outside this page.
+// A later read cannot extend an individual intraday endpoint.
+export function movementUntil(p){
+ if(p.status==='stale')return 0;
+ let until=p.validThrough;
+ if(until==null)return p.hasIntradayEndpoints||p.items.some(r=>r.historyEvidence.endBasis==='intraday-quote')?0:null;
+ if(!stamp(until))return 0;
+ for(const {historyEvidence:b} of p.items){
+  if(b.endBasis!=='intraday-quote')continue;
+  if(!stamp(b.endQuoteAt)||!stamp(b.expiresAt))return 0;
+  until=Math.min(until,b.endQuoteAt+15000,b.expiresAt);
+ }
+ return until;
+}
 function movementDetail(envelope){
  const previous=envelope.status==='stale',p=originalMovement(previous?envelope.previousObservation:envelope);
  if(!p)return h('p',{},'原异动记录及扫描范围待核验。');
  const c=p.scanCoverage;
- const archived=previous||p.validThrough!=null&&Date.now()>p.validThrough;
+ const until=movementUntil(p),archived=previous||until!=null&&Date.now()>until;
  const panel=h('details',{class:'fy-details','data-move-record':p.stockSnapshotVersion},
   h('summary',{},(archived?'历史异动记录':'异动扫描原记录')+' · 实评 '+c.evaluated+' 只 · '+(c.reportedHits===null?'命中数未判定':'原命中 '+c.reportedHits+' 只')),
   h('p',{},'行情 '+dateTime(p.stockSnapshotAt)+' · 扫描 '+dateTime(p.asOf)+' · 批次 '+p.stockSnapshotVersion.slice(0,12)),
@@ -82,9 +96,9 @@ function movementDetail(envelope){
 export function createPoolEvidence(kind){
  const host=h('div',{class:'fy-stack'});
  let previous;
- return {host,update(state){
+ return {host,update(state,expired=false){
   const p=kind==='conditions'?state?.myrules:state?.abMove;
-  const key=JSON.stringify(p);
+  const key=JSON.stringify([p,expired]);
   if(previous===key)return;
   previous=key;
   host.replaceChildren(...(!p?[]:[kind==='conditions'?rulesDetail(p):movementDetail(p)]));

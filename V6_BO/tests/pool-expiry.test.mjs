@@ -47,3 +47,25 @@ test('movement panel expires each original clock without withdrawing unrelated f
  assert.equal(fastObservationWindow(data,at+15001).current,false);
  assert.equal(fastObservationWindow(data,at-1).current,false);
 });
+
+test('movement: same batch cutoff belongs to the original scan, not the next state poll',async()=>{
+ const {poolStateResult,POOLS}=await import('../public/nova/market.js');
+ const pool=POOLS.find(p=>p[0]==='movement'),now=at,day=t=>new Date(t+28800000).toISOString().slice(0,10);
+ const date=day(now),q=now-12000;
+ const row={code:'600001',name:'测试',days:3,gain:21,status:'top',threshold:20,nearThr:16,
+   price:12.1,quoteAt:q,evidenceDay:date,historyEvidence:{startDay:day(now-4*86400000),
+     endDay:date,startClose:10,endPrice:12.1,endBasis:'intraday-quote',endSource:'tencent',endQuoteAt:q,
+     expiresAt:q+15000,source:'tx',receivedAt:q-1}};
+ const data={asOf:now-2000,stockSnapshotAt:now-3000,stockSnapshotVersion:'a'.repeat(64),totalScanned:1,
+   validThrough:now+1000,hasIntradayEndpoints:true,status:'ok',items:[row],count:1,total:1,
+   scanCoverage:{receivedRows:1,eligible:1,excludedRows:0,evaluated:1,missingHistory:0,unprocessed:0,
+     reportedHits:1,fullMarketCertified:false,zeroHitsVerified:false}};
+ const read=patch=>poolStateResult(pool,{abMove:{...data,...patch}},now);
+ const live=read({});
+ assert.equal(live.items.length,1);
+ assert.equal(poolExpiry('movement',live,data.validThrough).deadline,data.validThrough+1);
+ assert.equal(read({validThrough:now+60000}).movementUntil,q+15000);
+ for(const patch of [{status:'stale'},{validThrough:now-1},{validThrough:null},{stockSnapshotAt:now+1}])
+   assert.equal(read(patch).items.length,0);
+ assert.equal(data.items.length,1);
+});
