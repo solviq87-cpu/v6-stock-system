@@ -988,6 +988,49 @@ function renderReport(result,ctx,includeRules=true){
   }
   if(r.mode==='integrated-research')el.append(environmentMatrixReadout(r));
   if(r.mode==='integrated-research')el.append(environmentStrategyRegistryReadout(r));
+  // WB-112: finalEvaluation80.ledgerDiffReadout (80 ledger remaining diff)
+  // had zero literal consumer under public/. Bind the existing strict
+  // read-only receipt to the original integrated-research report: pure display
+  // of the archived original, no request, timer, control or derived verdict.
+  // The shape gate is the independently testable projectLedgerDiffReadout pure
+  // projection below renderReport; any mismatch collapses the whole segment to
+  // unknown with a checkable reason instead of zero-filling counters.
+  function ledgerDiffReadout(report){
+    const unknown=reason=>box('80 台账剩余差集 · 整段未知',
+      '最终评价台账差集回执未通过形状核验，本次整段保持未知；不补零、不伪造差集一致，不生成交易、通知或晋级入口。',
+      facts([['可核原因',reason],['条件总数（totalConditions）','未知'],
+        ['未验收条件（unacceptedConditions）','未知'],['剩余行（remainingRows）','未知'],
+        ['缺失于剩余（missingFromRemaining）','未知'],['多出于剩余（extraInRemaining）','未知'],
+        ['issues 代码','未知'],['差集一致（consistent）','未知'],
+        ['自动修改台账（autoModified）','未知'],['交易资格（canTrade）','未知'],
+        ['状态（status）','unknown']]),
+      n('p','未知不等于零或差集一致；未取得可核验原件时不列两差集、issues 或结论。','fy-note'),
+      n('p',LEDGER_DIFF_ANNOTATION,'fy-note'));
+    const projected=projectLedgerDiffReadout(report);
+    if(projected.gate!=='legal')return unknown(projected.reason);
+    const d=projected.readout;
+    const list=(label,rows)=>detail(label+' · '+rows.length+' 项（原样列示）',
+      dataTable([[label,x=>x]],rows));
+    return box('80 台账剩余差集 · 只读回执',
+      '按最终评价原件回显台账剩余差集；仅作只读描述性核对，不补零、不改写台账、不生成交易、通知或晋级入口。',
+      facts([['回执 kind',d.kind],['schemaVersion',d.schemaVersion],
+        ['状态（status）',d.status],['差集一致（consistent）',val(d.consistent)],
+        ['条件总数（totalConditions）',d.totalConditions],
+        ['未验收条件（unacceptedConditions）',d.unacceptedConditions],
+        ['剩余行（remainingRows）',d.remainingRows],
+        ['缺失于剩余项数',d.missingFromRemaining.length],
+        ['多出于剩余项数',d.extraInRemaining.length],['issues 项数',d.issues.length],
+        ['自动修改台账（autoModified）',val(d.autoModified)],
+        ['交易资格（canTrade）',val(d.canTrade)],['只读（readOnly）',val(d.readOnly)],
+        ['范围（scope）',d.scope]]),
+      list('缺失于剩余（missingFromRemaining）',d.missingFromRemaining),
+      list('多出于剩余（extraInRemaining）',d.extraInRemaining),
+      list('issues 代码',d.issues),
+      detail('固定限制标注 · 原样列示',...d.limitations.map(x=>n('p',x,'fy-note'))),
+      n('p',LEDGER_DIFF_ANNOTATION,'fy-note'),
+      n('p','只读回执：差集一致仅描述两份原件的对应关系，不补零、不列正式验收、交易、通知或晋级结论。','fy-note'));
+  }
+  if(r.mode==='integrated-research')el.append(ledgerDiffReadout(r));
   // WB-100 C3: the five-key evidence projection formed by
   // projectStrategyRegistryEvidence (strategy-registry-coverage.js:318) and
   // spread onto strategies by complete-workbench.js:157 now has a read-only
@@ -1153,6 +1196,81 @@ function renderReport(result,ctx,includeRules=true){
   el.append(professionalDetail('完整证据与检验链',evidenceTree(summary)));
   if(includeRules)el.append(toolbar(btn('导出本次证据',()=>download('fayo-research-evidence.json',r))));
   return el;
+}
+/* WB-112: strictly allowlisted, independently testable pure projection of the
+   existing finalEvaluation80.ledgerDiffReadout receipt. No DOM, request, timer,
+   control or derived verdict: it only re-shapes the archived original, and
+   reproduces the producer's LEGAL_KEYS / UNKNOWN_KEYS shapes item by item. */
+const LEDGER_DIFF_ANNOTATION='差集一致仅为只读描述性回执，不等于正式验收通过或台账可改；不自动修改 accepted、不构成交易或通知依据';
+const LEDGER_DIFF_SCOPE='dtl-80-ledger-remaining-diff-readonly';
+const LEDGER_DIFF_LEGAL_KEYS=['schemaVersion','kind','totalConditions','unacceptedConditions','remainingRows',
+  'missingFromRemaining','extraInRemaining','issues','consistent','autoModified','canTrade',
+  'readOnly','status','scope','limitations'];
+const LEDGER_DIFF_UNKNOWN_KEYS=['schemaVersion','kind','status','reason','readOnly','autoModified',
+  'canTrade','acceptanceRegistered','scope','limitations'];
+function projectLedgerDiffReadout(report){
+  const problems=[],gate=(ok,reason)=>{if(!ok)problems.push(reason);};
+  const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  const hex64=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+  const text=x=>typeof x==='string'&&x.length>0&&x.length<=400;
+  const count=x=>Number.isSafeInteger(x)&&x>=0;
+  const idArray=x=>Array.isArray(x)&&x.every(v=>typeof v==='string'&&v.trim().length>0)&&new Set(x).size===x.length;
+  const issueCode=/^(?:ledger-items-missing-or-empty|ledger-item-\d+-conditions-missing-or-empty|ledger-condition-malformed:\S+|ledger-condition-duplicate-id:\S+|ledger-conditions-empty|remaining-rows-missing|remaining-row-malformed|remaining-row-duplicate-id:\S+|ledger-file-unreadable:[A-Za-z0-9_.-]+)$/;
+  const e=report?.finalEvaluation80,d=e?.ledgerDiffReadout;
+  gate(report?.mode==='integrated-research','结果 mode 非 integrated-research');
+  gate(object(e),'缺少 finalEvaluation80 回执');
+  gate(e?.mode==='dtl-final-evaluation-80dej','最终评价 mode 不符');
+  gate(e?.schemaVersion===1,'最终评价 schemaVersion 不符');
+  gate(hex64(e?.dataFingerprint),'最终评价 dataFingerprint 不是 64 位十六进制指纹');
+  gate(e?.canTrade===false,'最终评价 canTrade 不为 false');
+  gate(e?.autoPromotion===false,'最终评价 autoPromotion 不为 false');
+  gate(e?.contributionVerified===false,'最终评价 contributionVerified 不为 false');
+  gate(object(d),'缺少 ledgerDiffReadout 回执');
+  if(!object(d))return {gate:'unknown',reason:problems.join('；')};
+  const keys=Object.keys(d);
+  const shape=keys.length===LEDGER_DIFF_LEGAL_KEYS.length&&LEDGER_DIFF_LEGAL_KEYS.every(k=>keys.includes(k));
+  const unknownShape=keys.length===LEDGER_DIFF_UNKNOWN_KEYS.length&&LEDGER_DIFF_UNKNOWN_KEYS.every(k=>keys.includes(k));
+  const fixedLimitations=Array.isArray(d.limitations)&&d.limitations.length===1&&d.limitations[0]===LEDGER_DIFF_ANNOTATION;
+  if(!shape&&!unknownShape)gate(false,'ledgerDiffReadout 键白名单不符');
+  if(shape){
+    gate(d.schemaVersion===1,'回执 schemaVersion 不符');
+    gate(d.kind==='dtl-remaining-ledger-diff','回执 kind 不符');
+    for(const k of ['totalConditions','unacceptedConditions','remainingRows'])
+      gate(count(d[k]),k+' 非负安全整数不符');
+    gate(idArray(d.missingFromRemaining),'missingFromRemaining 数组形状不符');
+    gate(idArray(d.extraInRemaining),'extraInRemaining 数组形状不符');
+    const issues=Array.isArray(d.issues)?d.issues:[];
+    gate(Array.isArray(d.issues)&&d.issues.every(x=>typeof x==='string'&&issueCode.test(x)),'issues 数组形状不符');
+    gate(typeof d.consistent==='boolean','consistent 非布尔');
+    const missing=Array.isArray(d.missingFromRemaining)?d.missingFromRemaining:[];
+    const extra=Array.isArray(d.extraInRemaining)?d.extraInRemaining:[];
+    gate(d.consistent===(issues.length===0&&missing.length===0&&extra.length===0),'consistent 与逐项证据矛盾');
+    if(d.consistent===true)gate(d.totalConditions!==0&&d.remainingRows!==0,'空输入却声称差集一致');
+    gate(d.autoModified===false,'autoModified 不为 false');
+    gate(d.canTrade===false,'canTrade 不为 false');
+    gate(d.readOnly===true,'readOnly 不为 true');
+    gate(['consistent-descriptive','unknown'].includes(d.status),'status 非原枚举');
+    gate(d.status===(d.consistent?'consistent-descriptive':'unknown'),'status 与 consistent 不符');
+    gate(d.scope===LEDGER_DIFF_SCOPE,'scope 不符');
+    gate(fixedLimitations,'固定 limitations 标注不符');
+    if(problems.length)return {gate:'unknown',reason:problems.join('；')};
+    return {gate:'legal',readout:Object.fromEntries(LEDGER_DIFF_LEGAL_KEYS.map(k=>[k,Array.isArray(d[k])?[...d[k]]:d[k]]))};
+  }
+  if(unknownShape){
+    gate(d.schemaVersion===1,'unknown 回执 schemaVersion 不符');
+    gate(d.kind==='dtl-remaining-ledger-diff-readout','unknown 回执 kind 不符');
+    gate(d.status==='unknown','unknown 回执 status 不符');
+    gate(text(d.reason),'unknown 回执可核原因不符');
+    gate(d.readOnly===true,'unknown 回执 readOnly 不为 true');
+    gate(d.autoModified===false,'unknown 回执 autoModified 不为 false');
+    gate(d.canTrade===false,'unknown 回执 canTrade 不为 false');
+    gate(d.acceptanceRegistered===false,'unknown 回执 acceptanceRegistered 不为 false');
+    gate(d.scope===LEDGER_DIFF_SCOPE,'unknown 回执 scope 不符');
+    gate(fixedLimitations,'unknown 回执固定 limitations 标注不符');
+    if(problems.length)return {gate:'unknown',reason:problems.join('；')};
+    return {gate:'unknown',reason:d.reason};
+  }
+  return {gate:'unknown',reason:problems.join('；')};
 }
 function workbench(ctx,title,description,inputs=[]){
   const status=n('output','可查看已归档数据或运行本项研究。','fy-note');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -2976,3 +3094,4 @@ export function renderResearch(route,ctx){
     :null;
   return fyNode('div',{class:'fy-stack fy-signal-lab','data-research-workspace':active},ctx.workspaceNavigation?null:nav,links,renders[active](ctx));
 }
+export {projectLedgerDiffReadout,LEDGER_DIFF_LEGAL_KEYS,LEDGER_DIFF_UNKNOWN_KEYS,LEDGER_DIFF_ANNOTATION,LEDGER_DIFF_SCOPE};

@@ -1,0 +1,99 @@
+{
+  "id": "WB-20261225-112",
+  "batch": "WB-112 research ledger diff readout",
+  "title": "80 台账剩余差集只读回执接入原研究页 renderReport 并交付红→绿证据",
+  "date": "2026-12-25",
+  "head": "cd7751090e8a3344eba55b50e156fba23448cd6e",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "owner": "impl-wb112-ledger-diff",
+  "rootCause": {
+    "summary": "finalEvaluation80.ledgerDiffReadout 由 complete-workbench.js:299-335 用 acceptance-ledger-validator.readLedgerProjection() 真实产出，并随 /api/research/complete-run 回执到达研究页；但 public/ 全树对其字面消费者为 0，renderReport 既无严格形状门也无纯投影/条件渲染分支，452 条件 / 51 未验收 / 51 剩余行、两差集、issues 与固定 limitations 均不回显。",
+    "producer": "V6_BO/src/core/complete-workbench.js:299-335（IIFE try/catch；:301-304 unknown 10 键；:306-309 13 键顶层 allowlist；:328-333 合法 15 键投影）；V6_BO/src/core/acceptance-ledger-validator.js:100-129 readLedgerProjection()",
+    "chain": "runCompleteWorkbench(complete-workbench.js:77) → src/server/research-worker.js → src/server/research-job.js → server.js:30057-30063 /api/research/complete-run → public/nova/research.js:158 renderReport → :425-577 dataFactorIncrementReadout / :581 起 environmentMatrixReadout",
+    "gapType": "只读展示断链（生产者与服务端链完整，public/nova/research.js 无消费者、无严格门、无条件渲染分支）",
+    "realValues": {"totalConditions": 452, "unacceptedConditions": 51, "remainingRows": 51, "missingFromRemaining": [], "extraInRemaining": [], "issues": [], "consistent": true, "status": "consistent-descriptive"}
+  },
+  "realConsumerChain": [
+    {"file": "V6_BO/src/core/acceptance-ledger-validator.js", "line": 100, "role": "readLedgerProjection 读取两份原始台账并算剩余差集"},
+    {"file": "V6_BO/src/core/complete-workbench.js", "line": 299, "role": "finalEvaluation80.ledgerDiffReadout 严格门 + 15/10 键回执"},
+    {"file": "V6_BO/src/server/research-job.js", "line": 1, "role": "research-worker / runCompleteWorkbench 原研究作业入口"},
+    {"file": "V6_BO/server.js", "line": 30057, "role": "/api/research/complete-run 原 HTTP 端点"},
+    {"file": "V6_BO/public/nova/research.js", "line": 158, "role": "renderReport 原研究页渲染入口"},
+    {"file": "V6_BO/public/nova/research.js", "line": 1033, "role": "新增条件调用 if(r.mode==='integrated-research')el.append(ledgerDiffReadout(r));"}
+  ],
+  "changes": [
+    {"file": "V6_BO/public/nova/research.js", "lines": "991-1033（+43）、1200-1274（+75）、3097（+1），合计纯新增 119 行；原 2978 行逐字未动", "detail": ":991-1033 在 :990 之后、// WB-100 C3 之前新增 ledgerDiffReadout(report) 只读 box/detail 段与一次条件 append；:1200-1274 新增独立可测纯投影 projectLedgerDiffReadout 与 LEGAL/UNKNOWN/ANNOTATION/SCOPE 常量（在 renderReport 结束与 function workbench 之间，故既有 vm/DOM harness 的 body 切片天然覆盖）；:3097 纯追加命名导出。零既有行改动。"},
+    {"file": "V6_BO/tests/research-ledger-diff-readout.test.mjs", "lines": "1-375（新增）", "detail": "ROOT=path.resolve(fileURLToPath(new URL('../',import.meta.url))) 显式根；复用既有 vm/DOM harness 驱动真实 renderReport；6 个测试：真实链/合法 15 键正例、合法 15 键 status=unknown 描述性分支、unknown 10 键形状、48 条门负例、源码纯追加门与顺序/IO 门、命名导出 + 456 闭包/四份名单/25 文件清单。"}
+  ],
+  "contractGate": {
+    "legalKeys": ["schemaVersion", "kind", "totalConditions", "unacceptedConditions", "remainingRows", "missingFromRemaining", "extraInRemaining", "issues", "consistent", "autoModified", "canTrade", "readOnly", "status", "scope", "limitations"],
+    "unknownKeys": ["schemaVersion", "kind", "status", "reason", "readOnly", "autoModified", "canTrade", "acceptanceRegistered", "scope", "limitations"],
+    "legalKind": "dtl-remaining-ledger-diff",
+    "unknownKind": "dtl-remaining-ledger-diff-readout",
+    "statusEnum": ["consistent-descriptive", "unknown"],
+    "scope": "dtl-80-ledger-remaining-diff-readonly",
+    "limitations": ["差集一致仅为只读描述性回执，不等于正式验收通过或台账可改；不自动修改 accepted、不构成交易或通知依据"],
+    "checks": "顶层键集合严格等于 15 键（或 unknown 10 键）；schemaVersion===1；kind/status/scope 固定；totalConditions/unacceptedConditions/remainingRows 为非负安全整数；missingFromRemaining/extraInRemaining 为唯一非空字符串数组（idArray）；issues 为数组且逐项匹配生产者 issueCode 正则；consistent 为布尔且等于 issues/两差集皆空；consistent===true 时拒绝 totalConditions===0 或 remainingRows===0；autoModified===false、canTrade===false、readOnly===true、status===(consistent?'consistent-descriptive':'unknown')；limitations 恰为固定标注；另核验最终评价回执 mode/schemaVersion/dataFingerprint(64hex)/canTrade/autoPromotion/contributionVerified。",
+    "unknownShape": "unknown 10 键逐项核验 kind/status/reason(text)/readOnly/autoModified/canTrade/acceptanceRegistered/scope/limitations，合法 unknown 原样沿用可核 reason。",
+    "failClosed": "任一不符返回 {gate:'unknown',reason}，整段显示「80 台账剩余差集 · 整段未知」并逐项列未知；不补零、不伪造差集一致、不列两差集/issues 表、不投影原件、不写验收通过/交易/通知/晋级结论。",
+    "readOnlyListing": "合法段原样列 452 条件 / 51 未验收 / 51 剩余行、两差集三张表、issues 表与固定 limitations 全文；无新增端点、请求、定时器、控件、写入、第二套引擎或新卡片。",
+    "io": "新增块不含 fetch(/XMLHttpRequest/WebSocket/setTimeout/setInterval/btn(/download(/innerHTML/import /require(；renderReport 签名与参数不变；非 integrated-research 不渲染该段。"
+  },
+  "existingAssertionSync": {
+    "result": "无需同步：既有精确断言在新 box 加入后仍全部通过，未放宽任何门。",
+    "verified": [
+      {"file": "V6_BO/tests/research-data-factor-increment-readout.test.mjs", "lines": "78-79（segment/unknownSegment 标题）、210（策略可比性 < 80.j 顺序）、225-230（added 源码门）", "detail": "新段插在 :990 之后，不落入其 added 切片；盒标题/顺序/断言逐字未改。"},
+      {"file": "V6_BO/tests/research-environment-matrix-readout.test.mjs", "lines": "79-81、238-239、256-263", "detail": "新增段在 :989 append 之后，既有 80.j < 80.d 顺序及 added 门未受影响。"},
+      {"file": "V6_BO/tests/research-environment-strategy-registry-readout.test.mjs", "lines": "348-349", "detail": "added 切片止于 :990 append，未包含新段。"},
+      {"file": "V6_BO/tests/research-strategy-registry-readout.test.mjs", "lines": "254-255", "detail": "added 切片起于 // WB-100 C3，新段在其之前，未包含。"},
+      {"file": "V6_BO/tests/dtl-final-evaluation-consumer.test.js", "lines": "1-160", "detail": "无 DOM/盒计数/顺序断言，不受新 box 影响。"}
+    ],
+    "producerContractsUnchanged": ["V6_BO/tests/final-evaluation-ledger-diff-readout.test.js", "V6_BO/tests/final-evaluation-80de-projections.test.js"]
+  },
+  "redGreen": {
+    "method": "git -C <repo> show HEAD:V6_BO/public/nova/research.js > <绝对路径>/V6_BO/public/nova/research.js 覆盖生产文件做红态；修复版备份 /tmp/wb112-research-fixed.js，恢复后用 cmp -s 与 git diff 确认逐字一致。备份与恢复全部使用绝对路径；HEAD 未改。",
+    "red": {"state": "HEAD 原 research.js（264650 字节 / 2978 行）", "tests": 6, "pass": 0, "fail": 6, "failedIds": [1, 2, 3, 4, 5, 6]},
+    "cmp": "CMP_OK: fixed restored byte-identical（273756 字节 / 3097 行）；git diff --stat 仅 119 insertions",
+    "green": {"tests": 6, "pass": 6, "fail": 0, "negativeCases": 48}
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/research-ledger-diff-readout.test.mjs tests/research-data-factor-increment-readout.test.mjs tests/research-environment-matrix-readout.test.mjs tests/research-environment-strategy-registry-readout.test.mjs tests/research-strategy-registry-readout.test.mjs tests/final-evaluation-ledger-diff-readout.test.js tests/final-evaluation-80de-projections.test.js tests/dtl-final-evaluation-consumer.test.js tests/market-phenomena-breadth-daily-display.test.mjs tests/fayo-research-observation-render.test.js",
+    "headBaseline": {"tests": 68, "pass": 62, "fail": 6, "failedIds": [58, 59, 60, 61, 62, 63], "note": "六个失败全部为新测试文件在 HEAD 基线（无消费者）上的红态，属预期；无既有失败。"},
+    "fixed": {"tests": 68, "pass": 68, "fail": 0, "failedIds": []},
+    "existingFailuresRegistered": [],
+    "ownedExistingCombination": {"command": "node --test tests/research-data-factor-increment-readout.test.mjs tests/research-environment-matrix-readout.test.mjs tests/dtl-final-evaluation-consumer.test.js", "tests": 22, "pass": 22, "fail": 0},
+    "adjacentHarnessCombination": {"command": "node --test tests/research-environment-strategy-registry-readout.test.mjs tests/research-strategy-registry-readout.test.mjs tests/market-phenomena-breadth-daily-display.test.mjs tests/fayo-research-observation-render.test.js", "tests": 27, "pass": 27, "fail": 0}
+  },
+  "projectChecks": {
+    "npmRunCheck": {"cwd": "V6_BO", "exit": 0, "failures": []},
+    "gitDiffCheck": {"exit": 0, "output": ""},
+    "nodeCheck": {"V6_BO/public/nova/research.js": "node --input-type=module --check OK", "V6_BO/tests/research-ledger-diff-readout.test.mjs": "node --input-type=module --check OK"},
+    "changedOwnedFilesOnly": ["V6_BO/public/nova/research.js", "V6_BO/tests/research-ledger-diff-readout.test.mjs", "V6_BO/docs/validation/workbuddy-research-ledger-diff-readout-20261225.json"],
+    "note": "未跑全量回归、未安装依赖、未 git add/commit/push；同批另两代理独占 public/nova/intelligence-view.mjs 与 public/nova/deep-research.js，本代理未触碰。"
+  },
+  "fingerprintAndLists": {
+    "call": "diagnosticImplementationManifest({root:'C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO'})；buildSignalRuleSourceManifest(root)",
+    "before": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "after": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "publicNovaResearchJsIn456Closure": false,
+    "fourLists": {"factor-candidate-prereg.js policyFiles": 16, "evolution-diagnostic-version.js SEEDS": 26, "research-workspace.js files": 24, "signal-rule-manifest.js FILES": 25},
+    "signalRuleSourceManifest": {"status": "complete", "files": 25, "allKnown": true, "fingerprint": "367a8d1b918c20032f3f61733e2393db45498946c11234d97a9ebaadbcad3a43", "researchJsInList": false},
+    "unchanged": ["456 文件闭包", "固定指纹", "四份名单", "25 文件源码清单 status=complete", "正式台账/分母/签收状态"],
+    "zeroNewCost": true
+  },
+  "boundary": {
+    "onlyOwnedFiles": true,
+    "noNewEndpoints": true,
+    "noNewRequests": true,
+    "noNewTimers": true,
+    "noNewControls": true,
+    "noNewCardsOrSecondEngine": true,
+    "noBackendChanges": true,
+    "noFormalLedgerOrDenominatorOrSignoffChanges": true,
+    "noInnerHtml": true,
+    "noGitAddCommitPush": true,
+    "noFullRegressionOrDependencyInstall": true,
+    "noMergeDeployPublishLiveTrade": true
+  },
+  "unfinished": []
+}
