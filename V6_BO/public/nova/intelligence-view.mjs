@@ -1,6 +1,7 @@
 import binaryTile from './treemap-binary.mjs';
 import {h,button,format,money,dateTime,updateReadout,table} from './ui.js';
 import {industryHorizonReadoutView} from './industry-horizon-readout.mjs';
+import {attemptCoverageReadoutView} from './attempt-coverage-readout.mjs';
 
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const list=value=>Array.isArray(value)?value:[];
@@ -344,6 +345,37 @@ function industryHorizonDetail(report){
   evidenceDetails('一致性、批次数、指纹与限制原始回执',{facts:readout.facts,limits:readout.limits}),
   ...readout.limits.map(paragraph)));
 }
+// Read-only display of the descriptive research attempt coverage receipt. It
+// only consumes the pure projection; no request, control, gate, threshold,
+// weight, probability or approval/trade authority is introduced.
+const attemptCount=value=>Number.isSafeInteger(value)&&value>=0?String(value):'未知';
+const attemptUnit=value=>finite(value)?format(value*100,1)+'%':'未知';
+function attemptCoverageDetail(report){
+ const readout=attemptCoverageReadoutView(report);
+ const factText=fact=>fact.kind==='time'?dateTime(fact.value):
+  fact.kind==='count'?attemptCount(fact.value):fact.kind==='unit'?attemptUnit(fact.value):
+  fact.kind==='ic'?ic(fact.value):String(fact.value??'未知');
+ const facts=h('dl',{},readout.facts.map(f=>h('div',{},h('dt',{},f.label),h('dd',{},factText(f)))));
+ if(readout.status==='unknown')return detail(readout.title,h('div',{},
+  paragraph(readout.description),paragraph('可核原因：'+readout.reason+'。'),facts,
+  paragraph('不生成指标、不补零，也不提供可操作入口；原只读权限、生产权重与交易权限不变。'),
+  ...readout.limits.map(paragraph)));
+ return detail(readout.title,h('div',{},
+  paragraph(readout.description),facts,
+  table([
+   {label:'因子',value:r=>r.factorId},
+   {label:'尝试数',value:r=>attemptCount(r.attempts)},
+   {label:'已观察',value:r=>attemptCount(r.observed)},
+   {label:'未知',value:r=>attemptCount(r.unknown)},
+   {label:'观察为零',value:r=>attemptCount(r.observedZero)},
+   {label:'已对齐',value:r=>attemptCount(r.aligned)},
+   {label:'未对齐或未知',value:r=>attemptCount(r.notAlignedOrUnknown)},
+   {label:'对齐覆盖比例',value:r=>attemptUnit(r.coverage)}
+  ],readout.rows),
+  paragraph('逐因子尝试、观察、未知、观察为零、对齐与未对齐计数及覆盖比例均为已有研究尝试的描述性观察；未观测不写成失败或零，不补造逐因子记录。'),
+  evidenceDetails('尝试、对齐、排除原因与限制原始回执',{facts:readout.facts,limits:readout.limits}),
+  ...readout.limits.map(paragraph)));
+}
 function researchPanels(report,ctx){
  const q=report.quality||{},f=report.factors||{},w=report.walkforward||{},feedback=report.feedback||{},templates=report.templates||{};
  const intake=report.historyIntake||{},execution=report.executionValidation||{},overall=execution.overall||{};
@@ -417,6 +449,7 @@ function researchPanels(report,ctx){
    paragraph('衰减线索：'+((report.governance?.decay?.reasons||[]).map(r=>r.meaning).join('；')||'尚无可用衰减诊断')),
    governanceDriftReadout(report),
    report.governance?.industryHorizonReadout?industryHorizonDetail(report):null,
+   report.governance?.factorAttemptCoverageReadout?attemptCoverageDetail(report):null,
    detail('模型资料库：源码、权重与数据许可分列',h('div',{},paragraph('源码固定版本 '+(report.governance?.modelLibraryRights?.codeVersionPinned??'未知')+' 项；权重及训练数据许可尚未独立认证，不代表可安装或运行。'),evidenceDetails('原目录及逐项许可声明',report.governance?.modelLibraryRights||{}))),
    list(report.governance?.factors).length?detail('同口径因子体检',table([
     {label:'因子',value:r=>r.factorId},{label:'训练 IC',value:r=>ic(r.trainingIC)},
