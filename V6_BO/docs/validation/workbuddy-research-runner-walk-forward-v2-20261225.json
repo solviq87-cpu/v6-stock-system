@@ -1,0 +1,134 @@
+{
+  "id": "workbuddy-research-runner-walk-forward-v2-20261225",
+  "batch": "WB-115",
+  "head": "47f7ef079682fb5494a70ee4e1a61821e15c4852",
+  "rootCause": "V6_BO/src/strategy/research-v2-walk-forward-backtest.js:36 导出 walkForward:bindRun(walkForward)（含 atLockedLimit、limitPct），:6-34 已实现滚动前推回测并复用 scanUniverse/ledgerBacktest，:8-11 有独立参数门；全仓代码/CLI/server 中唯一 require 是 tests/parallel-market-risk.test.js:4 的单元测试，无任何真实消费者。V6_BO/tools/research-runner.js:10-12 的 commands 仅 7 个模式（scan/ledger/holdout/models/public-factors/preopen/stress），独缺该 v2 walk-forward。落点 tools/research-runner.js 与引擎 src/strategy/research-v2-walk-forward-backtest.js 均在 diagnosticImplementationManifest 456 文件闭包 OUT，且不在四份名单中。",
+  "realConsumerChain": [
+    "node tools/research-runner.js walk-forward-v2 <输入.json> -> main() -> commands['walk-forward-v2'] -> require('../src/strategy/research-v2-walk-forward-backtest').walkForward(payload)",
+    "walkForward -> selectCandidates -> scanUniverse -> ledgerBacktest -> dataProvenance.mode='strategy-scanner' + trades/equity/skipped/dailyEquity/metrics/assumptions 原样回传",
+    "main() 既有 Object.hasOwn(commands,mode) 与 Array.isArray(payload.stocks) 门不变，输出经 process.stdout.write(JSON.stringify(out,null,2)+'\\n') 原样打印；失败由外层 try/catch 输出 stderr 且 process.exitCode=1",
+    "CLI 只是执行入口：无新引擎、无端点、无请求、无定时器、无写盘、无第二套回执、无前端控件；用法提示由 Object.keys(commands).join('|') 自动带上新模式，既有文字未删改"
+  ],
+  "changes": [
+    {
+      "file": "V6_BO/tools/research-runner.js",
+      "numstat": "2 insertions, 1 deletion",
+      "line": "12-13",
+      "text": "commands 末尾追加 'walk-forward-v2':require('../src/strategy/research-v2-walk-forward-backtest').walkForward；第 12 行仅由 '};' 改为 ','，既有 7 个键的值与顺序逐字不变，第 13 行为全新增行"
+    },
+    {
+      "file": "V6_BO/tests/research-runner-walk-forward-v2.test.mjs",
+      "numstat": "207 lines, new file",
+      "text": "8 个测试，用 child_process.execFileSync(process.execPath,['tools/research-runner.js','walk-forward-v2',临时 fixture]) 驱动真实 CLI 链（非独立函数）；临时文件 os.tmpdir + randomUUID 唯一名并 finally 清理；含源码门与闭包/四名单冻结门（显式 ROOT）"
+    },
+    {
+      "file": "V6_BO/docs/validation/workbuddy-research-runner-walk-forward-v2-20261225.json",
+      "text": "本验证台账"
+    }
+  ],
+  "contractGate": {
+    "reused": "tools/research-runner.js:14 Object.hasOwn(commands,mode) 与 :16 Array.isArray(payload.stocks) 严格门未改；引擎 research-v2-walk-forward-backtest.js:8-11 参数门未改、未包装、未预填默认值；:18 输出格式未改；:20 外层 try/catch 未改",
+    "verified": [
+      "合法 fixture 的 CLI stdout 与直接调用 walkForward(payload) 的 JSON.stringify(out,null,2)+'\\n' 逐字一致，证明无包装/无默认值预填",
+      "dataProvenance.mode==='strategy-scanner'，trades 为 7 条、equity 为 8 点（50 根 K 线、start=27、end=40 的实测输出），顶层无 canTrade/verifiedLive 新增字段",
+      "用法提示实测为 '用法: node tools/research-runner.js scan|ledger|holdout|models|public-factors|preopen|stress|walk-forward-v2 输入.json'，8 个键顺序为原 7 键 + 新模式",
+      "ledger 与 holdout 两个既有模式的 CLI stdout 与直接调用 ledgerBacktest/holdoutBacktest 的输出逐字一致（抽测 2 个）"
+    ],
+    "negativeCases": {
+      "explicitCliNegatives": 57,
+      "sourceGateForbiddenAssertions": 16,
+      "closureOutsideAssertions": 2,
+      "noAuthFieldAssertions": 2,
+      "total": 77,
+      "note": "57 次 fail-closed CLI 失败路径调用（每次断言 status!=0、stdout 为空、stderr 含 '研究工具执行失败：'，多数另断言具体门错误文案）：非法 mode/缺 file 14、缺或非数组或空 stocks 9、非法 JSON/空文件/null/不存在文件/7 个既有模式不存在文件 12、引擎参数门 20 项+ledger 对照 21、用法提示抽测 1。引擎参数门覆盖 start<27/非整数/小数、holdDays 0/-1/1.5/字符串、topN 0/负/小数、feeBps 负/字符串/10000、slippageBps 负/10000、initialCash 0/负/字符串、end 字符串/小数"
+    }
+  },
+  "existingAssertionSync": {
+    "applicableTests": [
+      "tests/parallel-market-risk.test.js",
+      "tests/model-research.test.js",
+      "tests/quant-china-value-availability.test.js",
+      "tests/quant-model-clock-cli.test.js",
+      "tests/quant-model-identity-cli.test.js",
+      "tests/quant-public-factor-evidence.test.js"
+    ],
+    "researchRunnerWildcard": "tests/research-runner*.test.* 改前不存在；本次仅新增 tests/research-runner-walk-forward-v2.test.mjs",
+    "searched": [
+      "grep -rn 'Object.keys(commands)' V6_BO -> 仅 tools/research-runner.js:14 源码自身，零测试断言",
+      "grep -rn '用法: node tools/research-runner.js|scan|ledger|holdout' V6_BO/tests -> 零命中",
+      "6 个适用既有测试对 tools/research-runner.js 的引用均为 ['models', file] 的 spawnSync/execFileSync 调用，模式名与输出引擎未变"
+    ],
+    "synced": [],
+    "unchanged": [
+      "tests/parallel-market-risk.test.js:4 walkForward/atLockedLimit require 与 :30-31 断言：未改一行，绿态 17/17 通过",
+      "tests/model-research.test.js:40 CLI models 断言：未改一行",
+      "tests/quant-china-value-availability.test.js:37 CLI models 断言：未改一行",
+      "tests/quant-model-clock-cli.test.js:16 CLI models 断言：未改一行",
+      "tests/quant-model-identity-cli.test.js:15 CLI models 断言：未改一行",
+      "tests/quant-public-factor-evidence.test.js:60 CLI models 断言：未改一行"
+    ],
+    "conclusion": "未发现受 commands 新增键影响的精确断言（无 Object.keys(commands) 或用法提示文案断言），无需同步任何既有断言；既有测试文件零改动，未放宽/删除任何断言"
+  },
+  "redGreen": {
+    "exclusiveBackup": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb115-B-research-runner-fixed.js",
+    "redCommand": "git show HEAD:V6_BO/tools/research-runner.js > C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO/tools/research-runner.js",
+    "red": {"tests": 8, "pass": 1, "fail": 7, "failedIds": [1, 2, 3, 4, 5, 6, 7], "passedIds": [8]},
+    "restore": "cp C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb115-B-research-runner-fixed.js C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO/tools/research-runner.js",
+    "cmp": "cmp OK 逐字一致",
+    "sha256": "4e4074d06274ad9f2a032213886bbf11ecc964c7058e0dd0345e2634b4012ee9",
+    "gitDiffStat": "V6_BO/tools/research-runner.js | 3 +-（2 insertions, 1 deletion）；另有 4 个并行代理在途生产文件不计入本批",
+    "green": {"tests": 8, "pass": 8, "fail": 0, "failedIds": []}
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/parallel-market-risk.test.js tests/model-research.test.js tests/quant-china-value-availability.test.js tests/quant-model-clock-cli.test.js tests/quant-model-identity-cli.test.js tests/quant-public-factor-evidence.test.js",
+    "red": {"tests": 58, "pass": 38, "fail": 20, "failedIds": [3, 4, 5, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 43, 44, 53, 54, 55, 56]},
+    "green": {"tests": 58, "pass": 38, "fail": 20, "failedIds": [3, 4, 5, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 43, 44, 53, 54, 55, 56]},
+    "existingTestFailureIdsIdentical": [3, 4, 5, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 43, 44, 53, 54, 55, 56],
+    "greenCombinedWithNewTest": {"tests": 66, "pass": 46, "fail": 20, "failedIds": [3, 4, 5, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 43, 44, 53, 54, 55, 56]},
+    "parallelMarketRiskAlone": {"tests": 17, "pass": 17, "fail": 0},
+    "reason": "20 项既有失败改前/改后编号逐条一致（cmp 两份失败编号文件 IDENTICAL），均由本机缺 python3 / spawnSync python3 EOF / '模型训练失败 ... python3 -m pip install -r tools/requirements-models.txt' 的环境边界导致，与 commands 新增键无关"
+  },
+  "projectChecks": {
+    "npmRunCheck": {"exit": 0, "failures": []},
+    "gitDiffCheck": {"exit": 0},
+    "nodeCheckProduction": {"exit": 0, "file": "V6_BO/tools/research-runner.js"},
+    "nodeCheckNewTest": {"exit": 0, "file": "V6_BO/tests/research-runner-walk-forward-v2.test.mjs"},
+    "fullRegression": "未执行（按约束不做全量测试）",
+    "dependencyInstall": "无"
+  },
+  "fingerprintAndLists": {
+    "diagnosticImplementationManifest": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "runnerInClosure": false,
+    "engineInClosure": false,
+    "buildSignalRuleSourceManifest": {"status": "complete", "files": 25, "runnerListed": false},
+    "policyFiles": 16,
+    "SEEDS": 26,
+    "researchWorkspaceFiles": 24,
+    "signalFILES": 25,
+    "runnerInAnyList": false
+  },
+  "boundary": {
+    "onlyProductionFileChanged": "V6_BO/tools/research-runner.js",
+    "noGitAddCommitPush": true,
+    "noHandoffDocEdits": true,
+    "noNetworkOrTimersOrWritesOrEndpointsOrControls": true,
+    "noSecondEngine": true,
+    "noEngineFileChanged": "V6_BO/src/strategy/research-v2-walk-forward-backtest.js 零改动",
+    "otherAgentsFilesUntouched": [
+      "V6_BO/scripts/audit-archived-funds.js",
+      "V6_BO/scripts/eight-point-closure.js",
+      "V6_BO/src/core/complete-workbench.js",
+      "V6_BO/src/core/eight-point-research-pipeline.js",
+      "V6_BO/src/core/history-session-inventory.js"
+    ],
+    "tonghuashunIntegration": "37c0300e 已完成，未重复开发",
+    "noLedgerOrStatusOrDenominatorOrSignoffChanges": true,
+    "merged": false,
+    "deployed": false,
+    "newCost": 0
+  },
+  "unfinished": [
+    "相邻组合 20 项既有失败为本机缺 python3 / Windows spawnSync python3 EOF 的环境边界，非本次改动；需具备 python3 与 tools/requirements-models.txt 依赖的环境才能转绿（按要求未安装依赖）",
+    "未执行全量回归、未提交/合并/部署；同批并行代理的在途改动不在本台账验收范围"
+  ]
+}
