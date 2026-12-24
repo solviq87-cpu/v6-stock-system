@@ -74,11 +74,38 @@ function multiWindowSuiteOptions(input){
   if((options.windows??3)*(options.testDays??20)>240)throw Error('多窗口评估窗口组合超出交互预算');
   return options;
 }
+// Opt-in knobs for the original offline trading-cost stress backtest. Only the
+// declared numeric parameters are forwarded; absent knobs are left to the
+// engine's own defaults (no values are invented here) and unknown keys refused.
+const costStressLimits={feeBps:[0,100],slippageBps:[0,100],sellTaxBps:[0,100],
+  splitDay:[27,1000],end:[29,1000],initialCash:[1,1e9]};
+const costStressIntegers=new Set(['splitDay','end','initialCash']);
+const costStressAnnotation='仅为当前留出样本在假设成本压力下的描述性重放，不等于真实交易成本、收益认证、策略准入或验收通过；未观察不等于正常；禁止缺失补零、禁止固定亏损承诺';
+// Already-validated point-in-time evidence of the same history only. No file
+// reads, requests, timers, writes or second replay engine are introduced.
+const costStressContextKeys=['priceBasis','priceAdjustment','provider','adjust','adjustment',
+  'universeHistory','settlements','feeSchedules','riskPolicy','stopLossPct','drawdownAlertPct',
+  'maxDrawdownPausePct','maxDailyLossPausePct','maxParticipationPct','minPriorTurnover'];
+function costStressOptions(input){
+  if(input===undefined)return {};
+  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('成本压力回测配置必须是对象');
+  const options={};
+  for(const key of Object.keys(input)){
+    const range=costStressLimits[key];
+    if(!range)throw Error('成本压力回测配置不支持 '+key);
+    const value=input[key];
+    if(typeof value!=='number'||!Number.isFinite(value)||value<range[0]||value>range[1]||
+      (costStressIntegers.has(key)&&!Number.isInteger(value)))throw Error('成本压力回测配置 '+key+' 超出交互预算');
+    options[key]=value;
+  }
+  return options;
+}
 function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('研究输入必须是对象');
   if(payload.includeStrategyComparison!==undefined&&typeof payload.includeStrategyComparison!=='boolean')throw Error('同条件回放开关必须是布尔值');
   if(payload.includeHoldingPeriodComparison!==undefined&&typeof payload.includeHoldingPeriodComparison!=='boolean')throw Error('多期限研究开关必须是布尔值');
   if(payload.includeMultiWindowValidation!==undefined&&typeof payload.includeMultiWindowValidation!=='boolean')throw Error('多窗口样本外评估开关必须是布尔值');
+  if(payload.includeCostStress!==undefined&&typeof payload.includeCostStress!=='boolean')throw Error('成本压力回测开关必须是布尔值');
   const history=payload.history,ds=validateDataset(history);
   if(ds.stocks*ds.barsPerStock>20000||ds.barsPerStock>1000)throw Error('交互研究限制总K线20000条、每只1000条；更大任务使用离线CLI');
   if(history.asOf>aShareCalendarDate())throw Error('研究数据截至日期位于未来');
@@ -94,6 +121,49 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
       multiWindowValidation={schemaVersion:1,mode:'offline-multi-window-validation',
         status:'unavailable',canTrade:false,verifiedLive:false,weightsChanged:false,
         reason:String(e?.message||'无法完成多窗口样本外评估').slice(0,180)};
+    }
+  }
+  // Optional offline cost-stress replay of four scenarios over the same
+  // validated history. The engine owns the strict holdout, unadjusted-price,
+  // corporate-action, OHLCV and source gates; any failure is reported as
+  // unavailable, never as fabricated scenarios or altered existing results.
+  let costStress;
+  if(payload.includeCostStress===true){
+    try{
+      const declared=costStressOptions(payload.costStressOptions);
+      const minBars=Math.min(...history.stocks.map(s=>s.bars.length));
+      const splitDay=history.splitDay??declared.splitDay;
+      const end=declared.end??minBars-1;
+      if(!Number.isInteger(splitDay)||!Number.isInteger(end)||end>=minBars||end<splitDay+2)
+        throw Error('成本压力回测样本外区间无效');
+      const tradingDates=history.stocks[0].bars.map(b=>b?.date);
+      if(tradingDates.slice(0,end+1).some(d=>typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d)))
+        throw Error('成本压力回测需要完整交易日期');
+      const options={stocks:history.stocks,splitDay,end,tradingDates};
+      // A legal declared source is reused; otherwise the engine's own default
+      // 'imported' applies rather than inventing a provenance here.
+      if(['imported','simulated'].includes(history.source))options.source=history.source;
+      for(const key of ['feeBps','slippageBps','sellTaxBps','initialCash'])
+        if(declared[key]!==undefined)options[key]=declared[key];
+      for(const key of costStressContextKeys)
+        if(history[key]!==undefined)options[key]=history[key];
+      const report=require('../strategy/cost-stress').costStress(options);
+      if(!report||typeof report!=='object'||Array.isArray(report)||!Array.isArray(report.scenarios)||
+        report.scenarios.length!==4)throw Error('成本压力回测回执结构无效');
+      const pnls=report.scenarios.map(s=>s?.realizedNetPnl);
+      // Descriptive read-only verdict only: never an admission, certification
+      // or acceptance denominator. Missing/unverifiable evidence stays null.
+      const costStressPassed=pnls.every(v=>typeof v==='number'&&Number.isFinite(v))
+        ?pnls.every(v=>v>0):null;
+      costStress={schemaVersion:1,mode:'offline-cost-stress-backtest',status:'observed',
+        canTrade:false,verifiedLive:false,weightsChanged:false,autoModified:false,readOnly:true,
+        source:report.source,strategyId:report.strategyId,startDate:report.startDate,endDate:report.endDate,
+        method:report.method,scenarios:report.scenarios,costStressPassed,
+        scope:'offline-cost-stress-readonly',limitations:[costStressAnnotation]};
+    }catch(e){
+      costStress={schemaVersion:1,mode:'offline-cost-stress-backtest',
+        status:'unavailable',canTrade:false,verifiedLive:false,weightsChanged:false,
+        reason:String(e?.message||'无法完成成本压力回测').slice(0,180)};
     }
   }
   const calendar=payload.calendar?createTradingCalendar(payload.calendar).assertDates(history.stocks[0].bars.map(b=>b.date)):{valid:null,reason:'未提供交易所日历，未进行开闭市核验'};
@@ -349,6 +419,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     // pre-declared environment definition; absent archives stay absent.
     ...(payload.patternEnvironmentArchives!==undefined
       ?{patternEnvironmentQuality:projectPatternEnvironmentQuality(payload.patternEnvironmentArchives)}:{}),
+    ...(payload.includeCostStress===true?{costStress}:{}),
     externalAcceptance:['供应商行情授权及对账','真实短信送达','生产HTTPS和跨机恢复','电脑手机真机验收']};
 }
 const {bind:bindRun}=require('../strategy/strategy-run');
