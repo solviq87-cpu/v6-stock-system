@@ -1,0 +1,41 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-94",
+ "workItem": "checkReverseEvidence（I05 四方向反证/高置信降级）适配层接进原研究 HTTP 回执",
+ "capturedAt": "2026-12-24T21:45:00+08:00",
+ "baselineHead": "5939f03",
+ "scope": "V6_BO/src/server/research-interaction-http.js（+47/-1；:5 require('../core/research-task-contract')、:14-47 reverseEvidenceContractFor 纯函数、:79-81 result.result 追加只读 reverseEvidenceContract、:85 exports 改为 {handle,reverseEvidenceContractFor}）、新增 V6_BO/tests/research-interaction-reverse-evidence-wiring.test.js（157 行、6 测试）、新增本证据。未改 src/core/research-explanation-contract.js、research-output-contract.js、server.js 或任何 public/ 文件。",
+ "rootCause": "V6_BO/src/core/research-task-contract.js:32 checkReverseEvidence 全仓零生产消费者，仅 tests/research-stage4-i03-i05.test.js、tests/stage4-research-layer-contract.test.js 直接调用；真实链已产出完全同构四方向对象——src/core/research-explanation-contract.js:149 buildCounterEvidence 产出 directions[knownRisks,riskGate,sectorDecline,counterExamples]、confidence:'not-certified'、completeDirectionCount，由 src/core/research-interaction-workbench.js:234 挂进 explain/evidence-gaps 回执，public/nova/evidence-workbench.mjs:259/288 已按四方向渲染。缺的是把同一次回执投影为 I05 assessment 的适配层。",
+ "consumer": "V6_BO/server.js:29369 /api/research/evidence-workbench → src/server/research-interaction-http.js:5 handle → job = src/server/research-workspace-job.js:348 runWorkspaceJob → :446 runWorkbenchRequest → research-interaction-workbench.js explain(:797) → buildCounterEvidence → HTTP reply 的 result.result → 前端 researchLayerDetails(:348)。",
+ "implementation": "reverseEvidenceContractFor(counterEvidence) 映射 directions → downsideChecked（checked-within-scope + found>0 → checked-found；已核验无发现 → checked-negative；unknown/partial → not-available）、unverifiedDirections=未完成方向 id、upsideEvidenceIds=四方向已知 evidenceIds 去重上限 200、opportunityId=runId、confidence='high'（I05 所审的『高置信判断』等级，不是置信度认证；counterEvidence.confidence 必须为 not-certified 否则 unknown）。严格校验 protocol='sealed-counter-evidence-v1'/schemaVersion=1/runId/directions 长度与 id 唯一/status 枚举/expected·checked·found 自洽/evidenceIds 合法/completeDirectionCount·expectedDirections；缺失或不符返回 {status:'unknown',reason:'counter-evidence-*'}，绝不补零或伪造已核验；checkReverseEvidence 异常也转 unknown。:79-81 用同一次 result.result.counterEvidence 计算并以 spread 新对象挂进 result.result，不写回 job 对象；未动 authorize/primary/sameOrigin 门、catch、httpStatus||(result.ok?200:422) 判定与其它键，handle 行为不变。",
+ "verification": {
+  "redGreen": "绿 6/6/0、0 skipped → git show HEAD:V6_BO/src/server/research-interaction-http.js 覆盖得红 0/6（6 fail，字段缺失）→ cmp 逐字恢复再绿 6/6/0；主代理独立复跑 6/6/0。",
+  "cases": "in-memory Explanation.buildCounterEvidence 造真实 status='original-four-direction-review'、completeDirectionCount=4、confidence='not-certified' 回执，stub job 走 handle()（GET/POST、最小 req/res/url、authorize/primary/sameOrigin/guards）；覆盖四方向 unknown/partial 逐方向降级、四方向已核验且无发现且有正向证据 consistent、found/零正向证据降级、9 类缺失/伪造 → unknown 带 reason、其它字段与 httpStatus(418) 不变、权限门与纯函数无副作用。",
+  "adjacent": "4 文件 10 项组合：修后 9/1、HEAD 基线 3/7；唯一失败 e1-workspace-evidence-http.test.js『研究目录须为0700』（research-workspace-store.js:34，Windows 权限门，在 handle 之前），HEAD 基线同样失败、失败编号一致，无条件跳过、不计通过。",
+  "projectCheck": "node --check 两文件 OK；git diff --check exit=0；剥离 43+3 新增块并还原 exports 行后与 HEAD 2811 字节逐字相同。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-10；六文件组合 40/40/0。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "修前修后 diagnosticImplementationManifest() 与 diagnosticImplementationFingerprint() 均为 456 文件、8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4；SEEDS 不含两文件、闭包内无指向它们的 require 边；assertDiagnosticImplementationFingerprint(旧值) 通过，旧诊断不需重跑。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "checkReverseEvidence 首次有生产消费者；但下游 public/nova/evidence-workbench.mjs:262 仍只渲染 counterEvidence 四方向，不展示 reverseEvidenceContract.verdict（本批禁改 public/），登记为下一批候选。",
+  "I05 仍是离线合同，只给降级提示，不认证置信度、不做当前风险准入或交易放行。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量、未装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": ["不改 research-explanation-contract.js（另有候选 C3 落点）、research-output-contract.js、server.js、任何 public/ 文件", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "I05 四方向反证合同首次由真实研究 HTTP 回执消费，适配层复用同一次 counterEvidence、无新增读写或权限；红→绿与闭包/指纹复核无新增业务失败。前端 verdict 展示缺口如实登记留待下一批，不虚报已闭环。不是全系统验收或正式签收。"
+}
