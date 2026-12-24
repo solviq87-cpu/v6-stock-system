@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "d61fbd1cbe9141b386cebcc3b05b5edb784cfa19",
+  "through": "557e906a47e74f6df2e4e2e4bd01c7df0b7e027b",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -584,6 +584,26 @@
       "evidence": [
         "fayo-1149-case252.json",
         "fayo-1149-upgrade252.json"
+      ]
+    },
+    {
+      "commit": "557e906a47e74f6df2e4e2e4bd01c7df0b7e027b",
+      "ids": [
+        "UI03",
+        "UI04"
+      ],
+      "issue": "电脑首页无法读取 C38 雷达快照与接收记录",
+      "cause": "唯一读取按钮及结果挂在桌面布局隐藏的手机区块内",
+      "repair": "自动与手动切换布局时移动同一读取区，保留请求与结果，实接布局切换不提示演示",
+      "result": "两宽各12页无横向溢出，移动抽屉7次返回。两角色各切换两次，异动请求各一次，部分未接通如实展示。",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-1149-cold-navigation.py",
+        "V6_BO/scripts/verify-1149-radar-layout.py"
+      ],
+      "evidence": [
+        "fayo-1149-layout253.json",
+        "fayo-1149-upgrade253.json"
       ]
     }
   ],

@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==30
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==31
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮30条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮31条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     file247,pol247=receipt('policy247')
@@ -7846,7 +7846,7 @@ def build():
             entry.update(upgrade251Proof=upgrade251)
     file252,c252=receipt('case252')
     upgrade252,up252=receipt('upgrade252')
-    require(c252['commit']==fixes['through']==fixes['rows'][-1]['commit']==up252['packages'][-1]['sha']
+    require(c252['commit']==fixes['rows'][29]['commit']==up252['packages'][-1]['sha']
             and up252['packages'][-1]['sha256']=='0fb588a6063d7638fbbb81738cfca0b5ff722286a055412ade468403082c0d1d'
             and not up252['completeForScope'] and [v['checked'] for v in up252['views']]==[13,25,13,25]
             and c252['tests']==114 and not c252['skipped'] and c252['before']['syntheticOnly'] and c252['after']['syntheticOnly']
@@ -7864,6 +7864,27 @@ def build():
                 reviewWindow='首个合格冻结的约定窗口成熟后，起点尚未确定')
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade252Proof=upgrade252)
+    file253,l253=receipt('layout253')
+    upgrade253,up253=receipt('upgrade253')
+    nav253=l253['navigation']['results']
+    require(l253['commit']==fixes['through']==fixes['rows'][-1]['commit']==up253['packages'][-1]['sha']
+            and up253['packages'][-1]['sha256']=='8fefc44be913b81c3e0ee8299d131f02a752a13938e5dd25dd7e9c846ae6753b'
+            and not up253['completeForScope'] and [v['checked'] for v in up253['views']]==[13,25,13,25]
+            and len({x['head'] for x in l253['smokeRetries'] if x['second']=='success'})==12
+            and l253['tests']==15 and not l253['skipped'] and not l253['notifications'] and not l253['navigation']['notifications']
+            and [(v['role'],v['widths']) for v in l253['views']]==[('edit',[1440,390,1440]),('view',[390,1440,390])]
+            and all(v['reads']==1 and v['samePanel'] and not v['errors'] and v['stamp'].startswith('部分未接通') for v in l253['views'])
+            and [(v['role'],v['width'],sum(x['layout']['back'] for x in v['visited'])) for v in nav253]==[('edit',1440,0),('view',390,7)]
+            and all(not v['errors'] and not v['unavailable'] and not v['blocked'] and not v['hiddenFocusable']
+                    and [x['view'] for x in v['visited']]==[x['view'] for x in prior['visited']]
+                    and all(not x['layout']['outside'] and x['layout']['overflow']<=1 for x in v['visited'])
+                    for v,prior in zip(nav253,cold199['results'])),'双宽菜单、返回、雷达读数保留或升级不符')
+    for entry in result:
+        if entry['id'] in ('UI03','UI04'):
+            entry.update(layout253Proof=file253)
+            entry['basis']+=' 两宽各12页无整页横溢，移动抽屉七次返回。C38修复桌面隐藏，切宽保留同一读取区及部分缺项提示。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade253Proof=upgrade253,layout253Proof=file253)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
