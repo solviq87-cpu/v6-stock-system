@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "3a4e93e872805599f29c180d869c8193afecf911",
+  "through": "a42772ed7b4febfd5118102b550495536489c8d4",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -647,6 +647,28 @@
       "evidence": [
         "fayo-1149-radarAge255.json",
         "fayo-1149-upgrade255.json"
+      ]
+    },
+    {
+      "commit": "a42772ed7b4febfd5118102b550495536489c8d4",
+      "ids": [
+        "EV11",
+        "STATE03",
+        "STATE08"
+      ],
+      "issue": "首页和详情的异动轨迹到期未撤回，同日名单变化未刷新首页",
+      "cause": "两处列表缺少批次截止时间，首页刷新未纳入异动批次及成员",
+      "repair": "共用扫描原件核验和最早截止时间，复用现有到期计时器，名单变更重读",
+      "result": "23项通过。双宽隔离验证撤回、恢复，15秒边界有效，下一毫秒撤下并保留详情历史。",
+      "files": [
+        "V6_BO/public/nova/market.js",
+        "V6_BO/public/nova/pool-evidence.mjs",
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-1149-movement-expiry.py"
+      ],
+      "evidence": [
+        "fayo-1149-move257.json",
+        "fayo-1149-upgrade257.json"
       ]
     }
   ],

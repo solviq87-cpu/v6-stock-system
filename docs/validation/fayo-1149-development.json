@@ -10585,7 +10585,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮33条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮34条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10645,7 +10645,8 @@
       "upgrade254Proof": "fayo-1149-upgrade254.json",
       "sector254Proof": "fayo-1149-sector254.json",
       "upgrade255Proof": "fayo-1149-upgrade255.json",
-      "checkRun256Proof": "fayo-1149-poolCheck256.json"
+      "checkRun256Proof": "fayo-1149-poolCheck256.json",
+      "upgrade257Proof": "fayo-1149-upgrade257.json"
     },
     {
       "id": "MD01",
@@ -11541,7 +11542,8 @@
       "upgrade254Proof": "fayo-1149-upgrade254.json",
       "sector254Proof": "fayo-1149-sector254.json",
       "upgrade255Proof": "fayo-1149-upgrade255.json",
-      "checkRun256Proof": "fayo-1149-poolCheck256.json"
+      "checkRun256Proof": "fayo-1149-poolCheck256.json",
+      "upgrade257Proof": "fayo-1149-upgrade257.json"
     },
     {
       "id": "SYS33",
@@ -11735,7 +11737,8 @@
       "upgrade254Proof": "fayo-1149-upgrade254.json",
       "sector254Proof": "fayo-1149-sector254.json",
       "upgrade255Proof": "fayo-1149-upgrade255.json",
-      "checkRun256Proof": "fayo-1149-poolCheck256.json"
+      "checkRun256Proof": "fayo-1149-poolCheck256.json",
+      "upgrade257Proof": "fayo-1149-upgrade257.json"
     },
     {
       "id": "STR01",
@@ -11961,7 +11964,8 @@
       "id": "EV11",
       "signed": false,
       "state": 2,
-      "basis": "原台账留证（待集成复核） · ev114log C12缺入口，补接后ev115fixed 双宽度检索C12。12/17盘后同名册5581，原条件2993候选均接收时超时，发布合格0、命中未知。proof114log独立重算。"
+      "basis": "原代码完整待集成 异动轨迹同日名单变化、报价到期和原件保留已隔离核对，未作盘中验收。",
+      "move257Proof": "fayo-1149-move257.json"
     },
     {
       "id": "EV12",
@@ -12340,12 +12344,13 @@
       "id": "STATE03",
       "signed": false,
       "state": 2,
-      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。",
+      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。 异动轨迹同日名单变化、报价到期和原件保留已隔离核对，未作盘中验收。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "sector254Proof": "fayo-1149-sector254.json",
       "radarAge255Proof": "fayo-1149-radarAge255.json",
       "poolCheck256Proof": "fayo-1149-poolCheck256.json",
+      "move257Proof": "fayo-1149-move257.json",
       "remainingCondition": "跨报价时效和交易段，核下游撤回旧判断并保留历史标签。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
@@ -12414,7 +12419,7 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。 六条件归档12月21和22日共370只，分37页核对，跨进程首次写入互斥，跨日及重启旧游标拒绝。 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。 六条件归档12月21和22日共370只，分37页核对，跨进程首次写入互斥，跨日及重启旧游标拒绝。 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。 异动轨迹同日名单变化、报价到期和原件保留已隔离核对，未作盘中验收。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "sessionRecoveryProof": "fayo-1149-session214.json",
@@ -12432,6 +12437,7 @@
       "match249Proof": "fayo-1149-match249.json",
       "device251Proof": "fayo-1149-device251.json",
       "radarAge255Proof": "fayo-1149-radarAge255.json",
+      "move257Proof": "fayo-1149-move257.json",
       "remainingCondition": "从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {

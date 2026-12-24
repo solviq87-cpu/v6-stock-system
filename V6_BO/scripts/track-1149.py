@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==33
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==34
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮33条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮34条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     file247,pol247=receipt('policy247')
@@ -7907,7 +7907,7 @@ def build():
             entry.update(upgrade254Proof=upgrade254,sector254Proof=file254)
     file255,r255=receipt('radarAge255')
     upgrade255,up255=receipt('upgrade255')
-    require(r255['commit']==fixes['through']==fixes['rows'][-1]['commit']==up255['packages'][-1]['sha']
+    require(r255['commit']==fixes['rows'][32]['commit']==up255['packages'][-1]['sha']
             and up255['packages'][-1]['sha256']=='f5930f6dce2431952c24ae037a4e475a4138c88927d94950316b64a0b24a0cff'
             and not up255['completeForScope'] and [v['checked'] for v in up255['views']]==[13,25,13,25]
             and r255['before']==dict(commit=up255['packages'][0]['sha'],green=3)
@@ -7946,6 +7946,22 @@ def build():
             entry.update(poolCheck256Proof=file256)
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(checkRun256Proof=file256)
+    file257,r257=receipt('move257')
+    upgrade257,up257=receipt('upgrade257')
+    require(r257['commit']==fixes['through']==fixes['rows'][-1]['commit']==up257['packages'][-1]['sha']
+            and up257['packages'][-1]['sha256']=='1ed113bbea081e154e9a846514a43a20a50f4b862f4355a5856b727bf3049aae'
+            and not up257['completeForScope'] and [v['checked'] for v in up257['views']]==[13,25,13,25]
+            and r257['before']==dict(commit=up257['packages'][0]['sha'],failed=1)
+            and r257['tests']==23 and not r257['skipped'] and not r257['notifications']
+            and r257['syntheticOnly'] and [(v['role'],v['width']) for v in r257['views']]==[('edit',1440),('view',390)]
+            and all(v[k] is True for v in r257['views'] for k in ('withdrawn','restored','boundaryIncluded','expiredBoth','historyRetained')),
+            '异动轨迹撤回、到期与恢复或升级回放不符')
+    for entry in result:
+        if entry['id'] in ('EV11','STATE03','STATE08'):
+            entry.update(move257Proof=file257)
+            entry['basis']+=' 异动轨迹同日名单变化、报价到期和原件保留已隔离核对，未作盘中验收。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade257Proof=upgrade257)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
