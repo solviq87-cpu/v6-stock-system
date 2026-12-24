@@ -10575,7 +10575,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮26条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮27条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10625,7 +10625,8 @@
       "upgrade240Proof": "fayo-1149-upgrade240.json",
       "ci241Proof": "fayo-1149-ci241.json",
       "upgrade243Proof": "fayo-1149-upgrade243.json",
-      "matrix244Proof": "fayo-1149-matrix244.json"
+      "matrix244Proof": "fayo-1149-matrix244.json",
+      "upgrade248Proof": "fayo-1149-upgrade248.json"
     },
     {
       "id": "MD01",
@@ -11510,7 +11511,8 @@
       "upgrade239Proof": "fayo-1149-upgrade239.json",
       "upgrade240Proof": "fayo-1149-upgrade240.json",
       "ci241Proof": "fayo-1149-ci241.json",
-      "upgrade243Proof": "fayo-1149-upgrade243.json"
+      "upgrade243Proof": "fayo-1149-upgrade243.json",
+      "upgrade248Proof": "fayo-1149-upgrade248.json"
     },
     {
       "id": "SYS33",
@@ -11692,7 +11694,8 @@
       "upgrade239Proof": "fayo-1149-upgrade239.json",
       "upgrade240Proof": "fayo-1149-upgrade240.json",
       "ci241Proof": "fayo-1149-ci241.json",
-      "upgrade243Proof": "fayo-1149-upgrade243.json"
+      "upgrade243Proof": "fayo-1149-upgrade243.json",
+      "upgrade248Proof": "fayo-1149-upgrade248.json"
     },
     {
       "id": "STR01",
@@ -11974,8 +11977,9 @@
       "id": "UI03",
       "signed": false,
       "state": 2,
-      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。",
+      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。",
       "coldNavigationProof": "fayo-1149-cold199.json",
+      "chart248Proof": "fayo-1149-ticks248.json",
       "remainingCondition": "以冻结原型为基准，按原卡路径核两宽布局、交互、图表与返回状态，保存差异及影响。"
     },
     {
@@ -12353,7 +12357,7 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "sessionRecoveryProof": "fayo-1149-session214.json",
@@ -12367,6 +12371,7 @@
       "deviceActionProof": "fayo-1149-device237.json",
       "logRefreshProof": "fayo-1149-logs239.json",
       "policy247Proof": "fayo-1149-policy247.json",
+      "chart248Proof": "fayo-1149-ticks248.json",
       "remainingCondition": "从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {

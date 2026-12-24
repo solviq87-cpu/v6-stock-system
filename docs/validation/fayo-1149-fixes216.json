@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "d91e21a9bf9279edcf369a238923bcfb72c9d018",
+  "through": "0b8495292114214b71e2b2e10b330c56ebbb241d",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -503,6 +503,27 @@
       "evidence": [
         "fayo-1149-policy247.json",
         "fayo-1149-upgrade247.json"
+      ]
+    },
+    {
+      "commit": "0b8495292114214b71e2b2e10b330c56ebbb241d",
+      "ids": [
+        "UI03",
+        "STATE08"
+      ],
+      "issue": "日线末个日期右缘超过图框，交易日显示不完整",
+      "cause": "固定居中刻度，未为末根完整日期留出右边界",
+      "repair": "靠边末刻度改为右对齐，双宽逐周期测量。验证进程重启共享隔离时钟起点，避免时间倒退。",
+      "result": "600276 日线末刻度右缘656.29回到623.20，375/1440的量价与原件一致，分钟缓存重启零重取。并发超时另留。",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-frozen-minutes.py",
+        "V6_BO/scripts/verify-frozen-periods.py",
+        "V6_BO/scripts/verify_pages85.py"
+      ],
+      "evidence": [
+        "fayo-1149-ticks248.json",
+        "fayo-1149-upgrade248.json"
       ]
     }
   ],

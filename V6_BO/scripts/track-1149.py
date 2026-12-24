@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==26
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==27
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,13 +5038,13 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮26条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮27条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     file247,pol247=receipt('policy247')
     upgrade247,up247=receipt('upgrade247')
     failures247,controls247,permissions247=pol247['interrupted'],pol247['regression'],pol247['permissions']
-    require(pol247['commit']==fixes['through']==fixes['rows'][-1]['commit']==up247['packages'][-1]['sha']
+    require(pol247['commit']==fixes['rows'][25]['commit']==up247['packages'][-1]['sha']
             and up247['packages'][-1]['sha256']=='0c52e079c82eb33ff583cd176ddefbd0ae463800830278b4427e811cc6656b4b'
             and not up247['completeForScope'] and [v['checked'] for v in up247['views']]==[13,25,13,25]
             and all(r['isolated'] and not r['notifications'] and not r['errors'] for r in [failures247,controls247])
@@ -7774,6 +7774,34 @@ def build():
             entry.update(paperRevisionProof=paper193_file,
                          reviewWindow='配置、巡检和回读回执已备，可复核',
                          remainingCondition='仅复核写入回执迁移，覆盖隔离双盘、持仓静音与风险巡检。真实外发、验证码和通道送达另按原号待验。')
+    file248,chart248=receipt('ticks248')
+    upgrade248,up248=receipt('upgrade248')
+    period248,cache248=chart248['periods'],chart248['minutes']
+    minute248=cache248['first']
+    require(chart248['commit']==fixes['through']==fixes['rows'][-1]['commit']==up248['packages'][-1]['sha']
+            and up248['packages'][-1]['sha256']=='6fd79b71d541d04017c260891f09b5ec7a98c0f4bcf55861fefa26e9f154766c'
+            and not up248['completeForScope'] and [v['checked'] for v in up248['views']]==[13,25,13,25]
+            and chart248['before'][-1]['right']>640 and period248['snapshot']==minute248['snapshot']
+            and not period248['live'] and not minute248['live'] and minute248['rawHash']==minute104['rawHash']
+            and minute248['rawReads']==1 and cache248['offlineRestart']==dict(minute248,rawReads=0)
+            and len(cache248['unchangedFiles'])==2,'图表、分钟恢复或候选包版本不符')
+    def inside248(ticks):
+        return bool(ticks) and all(0<=t['left']<t['right']<=640 and t['bottom']<=250 for t in ticks) and all(
+            a['right']<b['left'] for a,b in zip(ticks,ticks[1:]))
+    for chart,original in ((period248,periods103),(minute248,minute104)):
+        require(chart['day']==original['day'] and len(chart['results'])==2,'图表交易日或双宽分母不符')
+        for current,prior in zip(chart['results'],original['results']):
+            compared=json.loads(json.dumps(current))
+            if 'weekTicks' in compared:require(inside248(compared.pop('weekTicks')),'周线刻度越界')
+            for row in compared.get('checks',[]) + list(compared.get('periods',{}).values()):
+                require(inside248(row.pop('ticks')),'日期或时间刻度越界')
+            require(compared==prior,'图表点选量价或跳转与原件不符')
+    for entry in result:
+        if entry['id'] in ('UI03','STATE08'):
+            entry.update(chart248Proof=file248)
+            entry['basis']+=' 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade248Proof=upgrade248)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
