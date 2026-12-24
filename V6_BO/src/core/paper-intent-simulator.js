@@ -1,18 +1,31 @@
 'use strict';
 /** Offline paper-intent simulator. Never connects to a broker or mutates inputs. */
 const crypto = require('node:crypto');
-const { preflightPaperExecution, priceWithinReference } = require('./paper-execution-preflight');
+const { preflightPaperExecution, priceWithinReference, buyLimitBlock } = require('./paper-execution-preflight');
 const scalar = v => typeof v === 'number' || typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
 const round = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 
 function simulatePaperIntents(plan, snapshot, account, options = {}) {
-  const gate = preflightPaperExecution(plan, snapshot, account);
   const cfg = { slippageBps: 10, feeBps: 8, minCommission: 5, maxParticipationPct: 10, ...options };
   for (const [k, v] of Object.entries(cfg)) {
     const max = k === 'maxParticipationPct' ? 100 : 1000;
     if (!Number.isFinite(v) || v < 0 || v > max) throw new Error(`模拟撮合参数无效：${k}`);
   }
+  const fillPrice = open => round(open * (1 + cfg.slippageBps / 10000));
+  const volumeCap = volume => Math.floor(volume * cfg.maxParticipationPct / 100 / 100) * 100;
+  // Reject impossible orders before they consume the next symbol's cash budget.
+  const gate = preflightPaperExecution(plan, snapshot, account, (row,intent) => {
+    const open = scalar(row.open), volume = scalar(row.volume);
+    if (!Number.isFinite(open) || open <= 0) return '缺少有效开盘价';
+    if (!Number.isFinite(volume) || volume <= 0) return '缺少有效成交量';
+    if (intent.quantity > volumeCap(volume)) return '委托量超过成交量参与率限制';
+    const price = fillPrice(open);
+    const reason = buyLimitBlock(row, price);
+    if (reason) return reason;
+    return priceWithinReference(open, intent.referencePrice) && priceWithinReference(price, intent.referencePrice)
+      ? '' : '开盘价或计入滑点后的模拟成交价偏离计划价格超过3%，须重新核对';
+  });
   const initialCash = Number(account.cash);
   if (!Number.isFinite(initialCash) || initialCash < 0) throw new Error('模拟盘现金无效');
   const positions = JSON.parse(JSON.stringify(account.positions || {}));
@@ -38,18 +51,13 @@ function simulatePaperIntents(plan, snapshot, account, options = {}) {
     if (decision.status !== 'preflight-pass') { blocked.push({ ...decision, reason: decision.reason || '预检未通过' }); continue; }
     const row = marketBySymbol.get(intent.symbol);
     const open = scalar(row.open), volume = scalar(row.volume);
-    if (!Number.isFinite(open) || open <= 0) { blocked.push({ ...decision, reason: '缺少有效开盘价' }); continue; }
-    if (!Number.isFinite(volume) || volume <= 0) { blocked.push({ ...decision, reason: '缺少有效成交量' }); continue; }
-    const maxQty = Math.floor(volume * cfg.maxParticipationPct / 100 / 100) * 100;
+    const maxQty = volumeCap(volume);
     const consumed = usedVolume.get(intent.symbol) ?? 0;
     if (intent.quantity > maxQty - consumed) { blocked.push({ ...decision, reason: '委托量超过成交量参与率限制' }); continue; }
     if (row.suspended === true || row.tradable === false || row.atUpperLimit === true) {
       blocked.push({ ...decision, reason: '撮合时行情状态不可交易' }); continue;
     }
-    const price = round(open * (1 + cfg.slippageBps / 10000));
-    if (!priceWithinReference(open, intent.referencePrice) || !priceWithinReference(price, intent.referencePrice)) {
-      blocked.push({ ...decision, reason: '开盘价或计入滑点后的模拟成交价偏离计划价格超过3%，须重新核对' }); continue;
-    }
+    const price = fillPrice(open);
     const gross = round(price * intent.quantity);
     const fee = round(Math.max(cfg.minCommission, gross * cfg.feeBps / 10000));
     const total = round(gross + fee);

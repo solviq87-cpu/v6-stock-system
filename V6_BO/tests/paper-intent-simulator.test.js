@@ -60,3 +60,42 @@ test('同标的多策略共享当日参与量，续跑沿用原流水，下一�
   const next=simulatePaperIntents({...nextPlan,intents:[{...intent,executionDate:day}]},{...f.snapshot,asOf:day},carried);
   assert.equal(next.fills.length,1);
 });
+
+test('explicit exchange bounds override an absent or false flag at quote, open and modeled fill',()=>{
+  for(const patch of [
+    {price:10.2,upperLimit:10.2,atUpperLimit:false},
+    {price:9.8,lowerLimit:9.8,atLowerLimit:false},
+    {open:10.2,upperLimit:10.2},
+    {open:9.8,lowerLimit:9.8},
+    {upperLimit:10.01}, // 10.00 plus 10 bps
+    {upperLimit:10.005},{lowerLimit:10.2,upperLimit:9.8},
+  ]){
+    const f=fixture();
+    Object.assign(f.snapshot.symbols[0],patch);
+    const r=simulatePaperIntents(f.plan,f.snapshot,f.account);
+    assert.equal(r.fills.length,0,JSON.stringify(patch));
+    assert.match(r.blocked[0].reason,/涨停|跌停/);
+    assert.equal(r.cash,f.account.cash);
+    assert.deepEqual(r.positions,{});
+  }
+});
+
+test('a thousand limit opens and one volume shortfall leave the next valid paper order isolated',()=>{
+  const f=fixture(),intent=f.plan.intents[0],quote=f.snapshot.symbols[0];
+  f.account.cash=1006;
+  f.plan.intents=[];f.snapshot.symbols=[];
+  for(let i=0;i<1002;i++){
+    const symbol=String(600000+i);
+    f.plan.intents.push({...intent,symbol});
+    f.snapshot.symbols.push({...quote,symbol,open:i<1000?10.2:10,volume:i===1000?999:100000,
+      upperLimit:i===1001?10.02:10.2,lowerLimit:9.8});
+  }
+  const before=JSON.stringify(f);
+  const r=simulatePaperIntents(f.plan,f.snapshot,f.account);
+  assert.equal(r.blocked.filter(d=>/涨停/.test(d.reason)).length,1000);
+  assert.equal(r.blocked.filter(d=>/参与率/.test(d.reason)).length,1);
+  assert.deepEqual(Object.keys(r.positions),['601001']);
+  assert.equal(r.fills.length,1);
+  assert.equal(r.cash,0);
+  assert.equal(JSON.stringify(f),before);
+});
