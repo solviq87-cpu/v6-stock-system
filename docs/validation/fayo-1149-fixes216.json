@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "523c731ffb58e4dcaab807648a23edaccd6420a2",
+  "through": "f54b06fd3f91a01e35353675a0e6afd8d2d6007e",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -708,6 +708,25 @@
       "evidence": [
         "fayo-1149-links259.json",
         "fayo-1149-upgrade259.json"
+      ]
+    },
+    {
+      "commit": "f54b06fd3f91a01e35353675a0e6afd8d2d6007e",
+      "ids": [
+        "UI03",
+        "C37"
+      ],
+      "issue": "目录部分入口只切页面，刷新和搜索未打开详情，查看身份可误点编辑专属卡",
+      "cause": "没有独立操作入口与静态标题之间的目录映射，未处理隐藏卡",
+      "repair": "按原编号定位同页标题，复用刷新抽屉和搜索，查看身份C37标为仅编辑",
+      "result": "15项通过，40项编辑入口，39项查看入口和1项编辑限制。限导航验证。",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-1149-catalog.py"
+      ],
+      "evidence": [
+        "fayo-1149-catalog260.json",
+        "fayo-1149-upgrade260.json"
       ]
     }
   ],

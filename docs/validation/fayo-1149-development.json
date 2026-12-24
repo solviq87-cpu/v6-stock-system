@@ -4291,7 +4291,7 @@
       ],
       "reviewProof": "fayo-1149-close232.json",
       "state": 2,
-      "basis": "首页及复盘五入口已接原档，双宽独立发布27版，切日清旧。五份中心档不可用，未计正式入选，待完整冻结与到期证据。",
+      "basis": "首页及复盘五入口已接原档，双宽独立发布27版，切日清旧。五份中心档不可用，未计正式入选，待完整冻结与到期证据。 目录实点1440编辑40项、390查看39项及C37仅编辑限制。仅核入口，未推定数据或写链通过。",
       "isolatedReviewEntryProof": "fayo-1149-review-entry.json",
       "rawPriceWindowProof": "fayo-1149-review-price-windows.json",
       "pickJournalProof": "fayo-1149-pick-journal.json",
@@ -4305,7 +4305,8 @@
       "reviewCohortProof": [
         "fayo-1149-review-cohort.json",
         "fayo-1149-review-empty.json"
-      ]
+      ],
+      "catalog260Proof": "fayo-1149-catalog260.json"
     },
     {
       "id": "C38",
@@ -10587,7 +10588,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮36条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮37条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10650,7 +10651,8 @@
       "checkRun256Proof": "fayo-1149-poolCheck256.json",
       "upgrade257Proof": "fayo-1149-upgrade257.json",
       "upgrade258Proof": "fayo-1149-upgrade258.json",
-      "upgrade259Proof": "fayo-1149-upgrade259.json"
+      "upgrade259Proof": "fayo-1149-upgrade259.json",
+      "upgrade260Proof": "fayo-1149-upgrade260.json"
     },
     {
       "id": "MD01",
@@ -11549,7 +11551,8 @@
       "checkRun256Proof": "fayo-1149-poolCheck256.json",
       "upgrade257Proof": "fayo-1149-upgrade257.json",
       "upgrade258Proof": "fayo-1149-upgrade258.json",
-      "upgrade259Proof": "fayo-1149-upgrade259.json"
+      "upgrade259Proof": "fayo-1149-upgrade259.json",
+      "upgrade260Proof": "fayo-1149-upgrade260.json"
     },
     {
       "id": "SYS33",
@@ -11746,7 +11749,8 @@
       "checkRun256Proof": "fayo-1149-poolCheck256.json",
       "upgrade257Proof": "fayo-1149-upgrade257.json",
       "upgrade258Proof": "fayo-1149-upgrade258.json",
-      "upgrade259Proof": "fayo-1149-upgrade259.json"
+      "upgrade259Proof": "fayo-1149-upgrade259.json",
+      "upgrade260Proof": "fayo-1149-upgrade260.json"
     },
     {
       "id": "STR01",
@@ -12029,12 +12033,13 @@
       "id": "UI03",
       "signed": false,
       "state": 2,
-      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。 两个隔离进程双宽12次搜索600276均取得行情分析与K线，原超时未归因。 两宽各12页无整页横溢，移动抽屉七次返回。C38修复桌面隐藏，切宽保留同一读取区及部分缺项提示。 两宽40编号比对、17个研究和高级卡片目录落点与C26菜单实点已核，未替代字段或采集验收。",
+      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。 两个隔离进程双宽12次搜索600276均取得行情分析与K线，原超时未归因。 两宽各12页无整页横溢，移动抽屉七次返回。C38修复桌面隐藏，切宽保留同一读取区及部分缺项提示。 两宽40编号比对、17个研究和高级卡片目录落点与C26菜单实点已核，未替代字段或采集验收。 目录实点1440编辑40项、390查看39项及C37仅编辑限制。仅核入口，未推定数据或写链通过。",
       "coldNavigationProof": "fayo-1149-cold199.json",
       "chart248Proof": "fayo-1149-ticks248.json",
       "searchFollowupProof": "fayo-1149-match249.json",
       "layout253Proof": "fayo-1149-layout253.json",
       "links259Proof": "fayo-1149-links259.json",
+      "catalog260Proof": "fayo-1149-catalog260.json",
       "remainingCondition": "以冻结原型为基准，按原卡路径核两宽布局、交互、图表与返回状态，保存差异及影响。"
     },
     {

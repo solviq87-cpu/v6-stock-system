@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==36
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==37
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮36条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮37条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     file247,pol247=receipt('policy247')
@@ -7983,7 +7983,7 @@ def build():
     file259,r259=receipt('links259')
     upgrade259,up259=receipt('upgrade259')
     links259={'C20','C21','C22','C23','C24','C26','C39','C40'}|{f'C{i}' for i in range(27,36)}
-    require(r259['commit']==fixes['through']==fixes['rows'][-1]['commit']==up259['packages'][-1]['sha']
+    require(r259['commit']==fixes['rows'][35]['commit']==up259['packages'][-1]['sha']
             and up259['packages'][-1]['sha256']=='0441dbb97e8458245a6eecc328ed972081afc11997786648020c257d12c4deb4'
             and not up259['completeForScope'] and [v['checked'] for v in up259['views']]==[13,25,13,25]
             and r259['before']['commit']==up259['packages'][0]['sha'] and set(r259['before']['desktop'])==links259-{'C26'}
@@ -7999,6 +7999,23 @@ def build():
             entry['basis']+=' 两宽40编号比对、17个研究和高级卡片目录落点与C26菜单实点已核，未替代字段或采集验收。'
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade259Proof=upgrade259)
+    file260,r260=receipt('catalog260')
+    upgrade260,up260=receipt('upgrade260')
+    require(r260['commit']==fixes['through']==fixes['rows'][-1]['commit']==up260['packages'][-1]['sha']
+            and up260['packages'][-1]['sha256']=='a2306575154c146fccc79c7c99ac17e9fce7678f5158d48f553d672486ce4574'
+            and not up260['completeForScope'] and [v['checked'] for v in up260['views']]==[13,25,13,25]
+            and r260['before']==dict(commit=up260['packages'][0]['sha'],absent='C01')
+            and r260['tests']==15 and not r260['skipped'] and not r260['notifications']
+            and [(v['role'],v['width'],v['restricted']) for v in r260['results']]==[('edit',1440,[]),('view',390,['C37'])]
+            and all(sorted(v['visited']+v['research']+v['restricted'])==v['ids']==sorted(r259['originalTargets'])
+                    and sorted(v['research'])==sorted(links259) for v in r260['results']),
+            '40卡目录、角色落点或升级回放不符')
+    for entry in result:
+        if entry['id'] in ('UI03','C37'):
+            entry.update(catalog260Proof=file260)
+            entry['basis']+=' 目录实点1440编辑40项、390查看39项及C37仅编辑限制。仅核入口，未推定数据或写链通过。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade260Proof=upgrade260)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
