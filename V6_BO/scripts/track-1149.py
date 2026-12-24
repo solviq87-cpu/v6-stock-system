@@ -7077,6 +7077,13 @@ def build():
         '从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入',
     ),1):
         next_checks[f'STATE{idx:02d}']=action+'。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。'
+    quant_file,quant23=receipt('quant-post-20261223')
+    require(quant23['reportSHA256']==pm23['reportSHA256'] and quant23['instantVerified'] is False
+            and [b['count'] for b in quant23['batches']]==[255,232,242]
+            and len({b['version'] for b in quant23['batches']})==3
+            and all(b['width']==390 and b['rows']==50 and set(b['fields'])==
+                    set('count boardFallback marketFrozen snapshotRetained freezeUnavailable snapshotDay note'.split())
+                    for b in quant23['batches']),'量化 POST 单宽原件不一致')
     # Earliest evidence windows, not acceptance dates or commitments.
     watch_23=set('C12 FD104 FD116 FD179 FD187 FD188 FD189 FD190 FD192 FD193 FD194 FD195 FD205 FD206 FD207 FD208 FD212 MD07 MD13 MD30 MD36 RT015 POOL04 POOL22 SYS11'.split())
     for entry in result:
@@ -7084,6 +7091,16 @@ def build():
         key=entry['id']
         if key in watch_23 and entry['state']!=5:
             entry['reviewWindow']='最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延'
+        if key in {f'FD{i}' for i in range(187,196)}:
+            entry.update(quantPostProof=quant_file,reviewWindow='下一真实连续交易窗口')
+            if key!='FD191':
+                entry.update(basis='12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。',
+                             remainingCondition='补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。')
+        if key=='SYS11':
+            entry.update(reviewWindow='下一真实交易日下午14:42前进入原守候，观察至复盘落盘或16:00',
+                         remainingCondition='原隔离守候启用 --sys11，核双端关闭后原服务扫描、跟踪、复盘和重开双端版本。')
+        if key=='REVIEW12':
+            entry['remainingCondition']='已拦截矛盾及不合法日期。仍需同日完整来源、正式冻结计划及下一交易日历史留档逐值验证。'
         if key in ('SYS01','SYS02'):
             entry['reviewWindow']='2026-12-23 零时、盘前及开盘取证，休市分支另需真实休市窗口'
         if key=='ACT14':

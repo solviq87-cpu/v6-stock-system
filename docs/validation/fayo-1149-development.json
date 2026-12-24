@@ -7732,9 +7732,11 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "basis": "12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一真实连续交易窗口",
+      "quantPostProof": "fayo-1149-quant-post-20261223.json",
+      "remainingCondition": "补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。"
     },
     {
       "id": "FD188",
@@ -7742,9 +7744,11 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "basis": "12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一真实连续交易窗口",
+      "quantPostProof": "fayo-1149-quant-post-20261223.json",
+      "remainingCondition": "补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。"
     },
     {
       "id": "FD189",
@@ -7752,9 +7756,11 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "basis": "12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一真实连续交易窗口",
+      "quantPostProof": "fayo-1149-quant-post-20261223.json",
+      "remainingCondition": "补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。"
     },
     {
       "id": "FD190",
@@ -7762,9 +7768,11 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "basis": "12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一真实连续交易窗口",
+      "quantPostProof": "fayo-1149-quant-post-20261223.json",
+      "remainingCondition": "补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。"
     },
     {
       "id": "FD191",
@@ -7776,7 +7784,9 @@
       "poolOrderProof": "fayo-1149-pool-order.json",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
-      "afternoon23Proof": "fayo-1149-pm-20261223.json"
+      "afternoon23Proof": "fayo-1149-pm-20261223.json",
+      "quantPostProof": "fayo-1149-quant-post-20261223.json",
+      "reviewWindow": "下一真实连续交易窗口"
     },
     {
       "id": "FD192",
@@ -7784,9 +7794,11 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "basis": "12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一真实连续交易窗口",
+      "quantPostProof": "fayo-1149-quant-post-20261223.json",
+      "remainingCondition": "补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。"
     },
     {
       "id": "FD193",
@@ -7794,9 +7806,11 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "basis": "12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一真实连续交易窗口",
+      "quantPostProof": "fayo-1149-quant-post-20261223.json",
+      "remainingCondition": "补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。"
     },
     {
       "id": "FD194",
@@ -7804,9 +7818,11 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "basis": "12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一真实连续交易窗口",
+      "quantPostProof": "fayo-1149-quant-post-20261223.json",
+      "remainingCondition": "补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。"
     },
     {
       "id": "FD195",
@@ -7814,9 +7830,11 @@
       "reviewProof": "fayo-1149-pool-actions.json",
       "proof": "fayo-1149-quant184.json",
       "state": 1,
-      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "basis": "12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。",
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "reviewWindow": "下一真实连续交易窗口",
+      "quantPostProof": "fayo-1149-quant-post-20261223.json",
+      "remainingCondition": "补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。"
     },
     {
       "id": "FD196",
@@ -10347,7 +10365,8 @@
       "signed": false,
       "state": 4,
       "basis": "307 原号",
-      "reviewCoreProof": "fayo-1149-review-core.json"
+      "reviewCoreProof": "fayo-1149-review-core.json",
+      "remainingCondition": "已拦截矛盾及不合法日期。仍需同日完整来源、正式冻结计划及下一交易日历史留档逐值验证。"
     },
     {
       "id": "REVIEW13",
@@ -11109,8 +11128,8 @@
       "state": 4,
       "basis": "307 原号",
       "detachedResearchProof": "fayo-1149-detached-research.json",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延",
-      "remainingCondition": "隔离实例关闭两个浏览器，按自然周期核后台扫描、跟踪与复盘落盘，再开双端核版本与时间。"
+      "reviewWindow": "下一真实交易日下午14:42前进入原守候，观察至复盘落盘或16:00",
+      "remainingCondition": "原隔离守候启用 --sys11，核双端关闭后原服务扫描、跟踪、复盘和重开双端版本。"
     },
     {
       "id": "SYS12",
