@@ -322,9 +322,69 @@ function renderEightPointFlow(report){
  add(root,'p',(report.externalBlockers||[]).join('；'),'muted');
 }
 
+// Read-only display of the offline rolling out-of-sample suite. Missing or
+// non-finite evidence stays unknown; never fill zero, certify an improvement
+// or expose a trading / notification control.
+const mwUnknown='未知';
+const mwNumber=value=>typeof value==='number'&&Number.isFinite(value)?String(value):mwUnknown;
+const mwPct=value=>typeof value==='number'&&Number.isFinite(value)?value+'%':mwUnknown;
+const mwText=value=>typeof value==='string'&&value.trim()?value:mwUnknown;
+function renderMultiWindowValidation(readout){
+ const existing=el('multiWindowValidationSummary');if(existing)existing.remove();
+ if(!readout)return;
+ const root=document.createElement('section');root.id='multiWindowValidationSummary';root.className='card';
+ el('completeSummary').after(root);
+ const add=(tag,value)=>{
+  const child=document.createElement(tag);child.textContent=String(value??'—');root.append(child);return child;
+ };
+ add('h3','离线多窗口样本外评估 · 只读研究');
+ add('p','滚动样本外窗口＋隔离日＋两倍佣金/滑点压力情景，仅为描述性历史研究；不认证增益，不生成交易信号、晋级或通知入口。');
+ add('p','评估状态 '+mwText(readout.status)+
+  '｜交易资格 '+(readout.canTrade===false?'否（canTrade:false）':mwUnknown)+
+  '｜生产晋级 '+(readout.productionEligible===false?'否':mwUnknown)+
+  '｜原因 '+mwText(readout.reason));
+ const unavailable=readout.status==='unavailable';
+ const configuration=unavailable?{}:readout.configuration||{},summary=unavailable?{}:readout.summary||{};
+ const dataset=unavailable?{}:readout.dataset||{},folds=unavailable||!Array.isArray(readout.folds)?null:readout.folds;
+ if(unavailable)add('p','窗口数、配置、摘要与逐窗口收益/回撤/胜率证据：'+mwUnknown+'（保留不可用原因，不补零）');
+ add('p','样本外窗口数 '+(folds?String(folds.length):mwUnknown)+'｜摘要窗口数 '+mwNumber(summary.folds)+
+  '｜数据指纹 '+(/^[0-9a-f]{64}$/.test(dataset.sha256)?dataset.sha256:mwUnknown));
+ add('p','配置：windows '+mwNumber(configuration.windows)+
+  '｜testDays '+mwNumber(configuration.testDays)+'｜gapDays '+mwNumber(configuration.gapDays)+
+  '｜压力倍数（佣金 '+mwNumber(configuration.stress?.commissionMultiplier)+
+  '／滑点 '+mwNumber(configuration.stress?.slippageMultiplier)+
+  '／卖出税 '+mwNumber(configuration.stress?.sellTaxMultiplier)+
+  '／过户费 '+mwNumber(configuration.stress?.transferMultiplier)+'）');
+ add('p','摘要：平均收益 '+mwPct(summary.averageReturnPct)+
+  '｜压力平均收益 '+mwPct(summary.averageStressReturnPct)+
+  '｜最差收益 '+mwPct(summary.worstReturnPct)+
+  '｜最差回撤 '+mwPct(summary.worstDrawdownPct)+
+  '｜正收益窗口 '+mwNumber(summary.positiveWindows)+
+  '｜已平仓笔数 '+mwNumber(summary.closedTrades)+
+  '｜压力正收益窗口 '+mwNumber(summary.stressedPositiveWindows));
+ for(const [index,fold] of (folds||[]).entries()){
+  const detail=document.createElement('details');detail.className='card';root.append(detail);
+  const heading=document.createElement('summary');heading.textContent='窗口 '+
+   (Number.isInteger(fold.fold)?fold.fold:index+1)+' · 逐窗口证据（描述性）';detail.append(heading);
+  const line=value=>{const p=document.createElement('p');p.textContent=value;detail.append(p);};
+  line('样本外区间 '+mwText(fold.startDate)+' → '+mwText(fold.endDate)+
+   '｜隔离日 '+mwNumber(fold.embargoDays));
+  line('基准收益 '+mwPct(fold.baseline?.returnPct)+
+   '｜压力收益 '+mwPct(fold.stress?.returnPct)+
+   '｜收益差 '+mwNumber(fold.stressReturnDeltaPctPoints)+' 个百分点');
+  line('阻断订单 '+mwNumber(fold.blockedOrders)+'｜警告：'+
+   (Array.isArray(fold.warnings)&&fold.warnings.some(w=>typeof w==='string'&&w.trim())?
+    fold.warnings.filter(w=>typeof w==='string'&&w.trim()).join('；'):mwUnknown));
+ }
+ const limits=Array.isArray(readout.limitations)?readout.limitations.filter(x=>typeof x==='string'&&x.trim()):[];
+ add('p','时点成分与原报告限制（交易资格不可交易，不构成上线许可）：');
+ if(!limits.length)add('p',mwUnknown);
+ else for(const limit of limits)add('p',limit);
+}
+
 async function run(action){
  buttons.forEach(id=>el(id).disabled=true);el('completeStatus').textContent='正在处理…';el('completeOutput').textContent='';el('completeSummary').replaceChildren();
- for(const id of ['historicalSelection','publicRuleAuditSummary','eightPointSummary']){const old=el(id);if(old)old.remove();}
+ for(const id of ['historicalSelection','publicRuleAuditSummary','eightPointSummary','multiWindowValidationSummary']){const old=el(id);if(old)old.remove();}
  try{
   let input=action==='read'?{}:JSON.parse(el('payload').value),payload;
   if(action==='complete'){
@@ -358,10 +418,12 @@ async function run(action){
     renderSelection(result.selectionEvidence);
     renderForwardAudit(result.publicRuleForwardAudit);
     renderEightPointFlow(result.eightPointFlow);
+    renderMultiWindowValidation(result.multiWindowValidation);
   }else {
     const old=el('historicalSelection');if(old)old.remove();
     const audit=el('publicRuleAuditSummary');if(audit)audit.remove();
     const integrated=el('eightPointSummary');if(integrated)integrated.remove();
+    const multiWindow=el('multiWindowValidationSummary');if(multiWindow)multiWindow.remove();
   }
   el('completeOutput').textContent=JSON.stringify(result,null,2);
   el('completeStatus').textContent=action==='read'?'账户已恢复':action==='append'?(data.updated?'账户已保存':'历史未变化，无重复记账'):'研究完成；外部数据与实盘成交未验收';

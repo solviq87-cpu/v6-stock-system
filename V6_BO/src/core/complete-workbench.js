@@ -50,13 +50,52 @@ function researchPathCoverage(audit,options,fingerprint){
     }
   };
 }
+// Opt-in knobs for the original offline multi-window suite. Only the declared
+// numeric parameters are forwarded; absent knobs are left to the suite's own
+// defaults (no values are invented here) and unknown keys are refused.
+const multiWindowLimits={windows:[1,6],testDays:[3,60],gapDays:[1,20],feeBps:[0,100],
+  slippageBps:[0,100],sellTaxBps:[0,100],topN:[1,10],initialCash:[1,1e9],
+  maxPositionPct:[1,100],holdDays:[1,60]};
+const multiWindowIntegers=new Set(['windows','testDays','gapDays','topN','holdDays']);
+function multiWindowSuiteOptions(input){
+  if(input===undefined)return {};
+  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('多窗口评估配置必须是对象');
+  const options={};
+  for(const key of Object.keys(input)){
+    const range=multiWindowLimits[key];
+    if(!range)throw Error('多窗口评估配置不支持 '+key);
+    const value=input[key];
+    if(typeof value!=='number'||!Number.isFinite(value)||value<range[0]||value>range[1]||
+      (multiWindowIntegers.has(key)&&!Number.isInteger(value)))throw Error('多窗口评估配置 '+key+' 超出交互预算');
+    options[key]=value;
+  }
+  // Budget check only: the suite's declared defaults are used to bound the
+  // number of extra ledger replays inside the 30s worker, never forwarded.
+  if((options.windows??3)*(options.testDays??20)>240)throw Error('多窗口评估窗口组合超出交互预算');
+  return options;
+}
 function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
   if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('研究输入必须是对象');
   if(payload.includeStrategyComparison!==undefined&&typeof payload.includeStrategyComparison!=='boolean')throw Error('同条件回放开关必须是布尔值');
   if(payload.includeHoldingPeriodComparison!==undefined&&typeof payload.includeHoldingPeriodComparison!=='boolean')throw Error('多期限研究开关必须是布尔值');
+  if(payload.includeMultiWindowValidation!==undefined&&typeof payload.includeMultiWindowValidation!=='boolean')throw Error('多窗口样本外评估开关必须是布尔值');
   const history=payload.history,ds=validateDataset(history);
   if(ds.stocks*ds.barsPerStock>20000||ds.barsPerStock>1000)throw Error('交互研究限制总K线20000条、每只1000条；更大任务使用离线CLI');
   if(history.asOf>aShareCalendarDate())throw Error('研究数据截至日期位于未来');
+  // Optional offline rolling out-of-sample evaluation (embargo + doubled
+  // commission/slippage stress). Same validated history and point-in-time
+  // evidence; report unavailable honestly, never alter existing results.
+  let multiWindowValidation;
+  if(payload.includeMultiWindowValidation===true){
+    try{
+      multiWindowValidation=require('./research-validation-suite').evaluateResearchSuite(history,
+        multiWindowSuiteOptions(payload.multiWindowOptions));
+    }catch(e){
+      multiWindowValidation={schemaVersion:1,mode:'offline-multi-window-validation',
+        status:'unavailable',canTrade:false,verifiedLive:false,weightsChanged:false,
+        reason:String(e?.message||'无法完成多窗口样本外评估').slice(0,180)};
+    }
+  }
   const calendar=payload.calendar?createTradingCalendar(payload.calendar).assertDates(history.stocks[0].bars.map(b=>b.date)):{valid:null,reason:'未提供交易所日历，未进行开闭市核验'};
   const periodStudy=payload.includeHoldingPeriodComparison===true?require('./holding-period-comparison').runHoldingPeriodStudy(history):null;
   const backtest=periodStudy?periodStudy.baseline:runValidatedBacktest(history);
@@ -198,6 +237,7 @@ function runCompleteWorkbench(payload,{previousWatchStates=[]}={}){
     ...(payload.eightCoreOpportunityResearch!==undefined?{eightCoreOpportunityReview}:{}),
     ...(periodStudy?{holdingPeriodComparison:periodStudy.comparison}:{}),
     ...(payload.validatePublicRules===true?{publicRuleForwardAudit}:{}),
+    ...(payload.includeMultiWindowValidation===true?{multiWindowValidation}:{}),
     // DTL 32.h: caller-supplied pattern/index archives are stratified by the
     // pre-declared environment definition; absent archives stay absent.
     ...(payload.patternEnvironmentArchives!==undefined
