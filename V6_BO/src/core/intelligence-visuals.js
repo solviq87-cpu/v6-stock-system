@@ -1,4 +1,5 @@
 'use strict';
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
 const dayOf=v=>typeof v==='string'?v.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):'';
@@ -74,7 +75,11 @@ function buildIntelligenceVisuals(state,decision,{day,now=Date.now(),code=''}={}
     score=view.score;source=[...new Set(originalTimes.map(e=>e.source))].join(' / ');at=Math.max(...originalTimes.map(e=>e.sourceAt));
     sourceTimes=originalTimes;reason=view.evidence.filter(x=>x.known).map(x=>x.text).join('；');
    }
-   if(dated&&real(fact)&&fact.code===code&&dayOf(fact.day)===day&&time(fact.knownAt)&&fact.knownAt<=now&&chinaDay(fact.knownAt)<=day&&fact.source){
+   // Reuse the shared adverse-provenance gate: withdrawn, conflicting, expired
+   // or superseded receipts must not become an observed radar axis. The <=day
+   // clock and the attributedTimes contract above stay unchanged so a real
+   // earlier-day financial receipt still reaches its axis.
+   if(dated&&real(fact)&&!marketEvidenceAdverse(fact)&&fact.code===code&&dayOf(fact.day)===day&&time(fact.knownAt)&&fact.knownAt<=now&&chinaDay(fact.knownAt)<=day&&fact.source){
     score=fact.value;source=fact.source;at=fact.knownAt;reason=fact.reason;sourceTimes=[{source:fact.source,sourceAt:fact.knownAt}];
     const factTimes=Array.isArray(fact.sourceTimes)?fact.sourceTimes.filter(attributedTimes):[];
     if(factTimes.length)sourceTimes=factTimes;
