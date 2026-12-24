@@ -7556,6 +7556,22 @@ def build():
             entry.update(coldNoticeProof=notice_file233,
                          remainingCondition='需同一真实风险事件、收件身份及设备原始回执，既有脱敏原件优先，无授权不外发。')
             entry['basis']+=' 隔离计划关联观察与投递编号。跨进程超时与迟到回执均未重排，错期拒绝，非设备实收。'
+    contention_file234,c234=receipt('contention234')
+    sample234=c234['browser']
+    require(c234['historicalOnly'] and c234['before']==mixed['inputs']['past']==483
+            and c234['after']==mixed['inputs']['news']==486 and c234['reused']==3
+            and c234['peer']==dict(readBlocked=True,writeBlocked=True,visibleFiles=484,radarHash=mixed['baseline']['radar']['hash'])
+            and c234['pastHash']==mixed['baseline']['cutoff']['hash'] and c234['fullHash']==mixed['baseline']['news']['hash']
+            and sample234['symbol']==mixed['inputs']['sample'] and sample234['asOf']<=mixed['inputs']['asOf']
+            and sample234['lockControl'] and not sample234['live'] and not sample234['pushCalls']
+            and sample234['views']==[dict(width=w,statuses=[200,422,200],oldTitleCleared=True) for w in (1440,390)],
+            '新闻跨进程锁、雷达分离、旧截点或页面恢复证据不一致')
+    for entry in result:
+        if entry['id'] in ('SYS16','STR08','STATE06','STATE08'):
+            entry.update(newsContentionProof=contention_file234)
+            entry['basis']+=' 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。'
+        if entry['id']=='SYS16':
+            entry.update(remainingCondition='已核新闻写锁与雷达并行读，仍需其他存储的多写者竞争与跨窗口增长记录。')
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

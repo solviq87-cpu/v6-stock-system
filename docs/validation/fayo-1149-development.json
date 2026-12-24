@@ -11270,9 +11270,10 @@
       ],
       "reviewProof": "fayo-1149-workspace173.json",
       "state": 2,
-      "basis": "原代码完整待集成 另核486条新闻和17股694条雷达，按时间截点保留483条，五类查询完整回包摘要一致。未证长期并发。",
+      "basis": "原代码完整待集成 另核486条新闻和17股694条雷达，按时间截点保留483条，五类查询完整回包摘要一致。未证长期并发。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。",
       "archiveMixProof": "fayo-1149-mix208.json",
-      "remainingCondition": "新闻、雷达和单条索引已在实档交替读，待多进程读写竞争、其他库及长期增长实测。"
+      "remainingCondition": "已核新闻写锁与雷达并行读，仍需其他存储的多写者竞争与跨窗口增长记录。",
+      "newsContentionProof": "fayo-1149-contention234.json"
     },
     {
       "id": "SYS17",
@@ -11705,10 +11706,11 @@
       "id": "STR08",
       "signed": false,
       "state": 2,
-      "basis": "原台账留证（待集成复核） · g230/g231/g232 计划资金截止原报价，拒绝错股、盘后回填及未完成当日。ui225 双屏实点一句话选股五日资金与评分筛选。12/17候选及趋势空档未判定。red221 错股与冲突，g221/g222/g223/g225 校验原字段和证据。red219 错股资金误命中。复用 verifiedRows 核日期、单位、来源和报价前可知性，g220 111 项工程回归。待自然盘中核验。r214 雷达撤回后窗口偏移等6项失败，g215 误拒未来尾行前有效历史。修复后 g216 雷达281项通过。st56red/obs58red/rt59red 已复现过期、转换丢失声明、市场路由未弃权。复用36规则证据检查，晚到、错股、撤回不可参与。st59green 含两臂弃权测试。未完成历史财报版本、其余策略及全量时间穿越核验。 red212 快照首次可知晚于报价1毫秒仍产量比2。复用 marketEvidenceAdverse，拦截晚到或撤回的整份快照与单行。g212、g213 及 green213 双屏归档复核，非盘中签收。",
+      "basis": "原代码完整待集成 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。",
       "historyClockProof": "fayo-1149-history-observation-conflict.json",
       "openingLimitProof": "fayo-1149-opening-receipts.json",
-      "archiveMixProof": "fayo-1149-mix208.json"
+      "archiveMixProof": "fayo-1149-mix208.json",
+      "newsContentionProof": "fayo-1149-contention234.json"
     },
     {
       "id": "STR09",
@@ -12242,11 +12244,12 @@
       "signed": false,
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "rankMatrixProof": "fayo-1149-matrix211.json",
       "channelInterruptionProof": "fayo-1149-channel217.json",
+      "newsContentionProof": "fayo-1149-contention234.json",
       "remainingCondition": "逐依赖注入超时、错误码和坏回包，核独立模块继续读取。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
@@ -12270,7 +12273,7 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "sessionRecoveryProof": "fayo-1149-session214.json",
@@ -12280,6 +12283,7 @@
       "channelInterruptionProof": "fayo-1149-channel217.json",
       "sessionWriteProof": "fayo-1149-session225.json",
       "manualWatchProof": "fayo-1149-session226.json",
+      "newsContentionProof": "fayo-1149-contention234.json",
       "remainingCondition": "从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {

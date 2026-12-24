@@ -150,3 +150,7 @@ verify-maintenance-permissions.py 临时原服务双宽查看身份进入模拟�
 ## SYS23 / SYS24 / FLOW07 · 233
 
 node --test --test-name-pattern='SYS23:' V6_BO/tests/risk-workbench-runtime-notifications.test.js。原隔离观察固定同一提醒、账户期次和投递编号，另一进程在30001毫秒后读出未确认且不能重复入队，错期回执拒绝。原进程迟到的隔离回调被识别为网关受理，再经新进程核对，设备实收仍为否。没有接入外部通道。需真实同事件的脱敏投递记录和设备原件，未经授权不补发。275f75a4 首次 select 159555703935 触发安装限流，不能计为通过。
+
+## SYS16、STR08、STATE06、STATE08 · 234
+
+在 V6_BO 下执行 node scripts/verify-archive-contention.cjs /workspace/live/saved140/public-evidence。复用208原件，隔离副本追加末批3条，第一条链接后暂停，第二进程无法读半批或竞争写入，独立雷达17股694条摘要与208相同。写毕重试3条均按原事件复用。历史截点483条与全量486条摘要均未变。python scripts/verify-news-contention.py 输出路径 /workspace/live/saved140/public-evidence/news-evidence 单独验证原页。双宽编辑000560同截点200、受控锁422、解锁200，旧标题清除，恢复原事件。未覆盖长稳及其他库写入。
