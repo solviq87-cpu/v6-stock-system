@@ -2672,8 +2672,16 @@ window.TIANSHU_CLUES = [
       const {total,counts}=summarizeReadinessDisplay(projection);
       if(total>0){
         const labels={normal:"正常","missing-data":"缺数据",unconfigured:"未配置",failed:"失败","historical-snapshot":"历史快照",unverified:"未核实"};
+        // WB-106: 同一次投影的 runtimeTrace 两状态只读描述，不新增读取或请求。
+        const traceSuffix=p=>{
+          const t=p?.trace,ok=v=>v===null||["observed","not-observed","invalid-evidence"].includes(v);
+          if(p?.status!=="observed"||!t||typeof t!=="object"||Array.isArray(t)||!ok(t.issueStatus)||!ok(t.timingStatus))return "";
+          const label=v=>v===null?"待核验":({observed:"已观察","not-observed":"未观察","invalid-evidence":"证据非法"})[v];
+          return " · 运行回执：问题诊断 "+label(t.issueStatus)+"、计时分解 "+label(t.timingStatus)+
+            " · 未观察不等于正常，不构成交易或通知依据";
+        };
         return "组件回执 "+total+" 项 · "+Object.entries(labels).map(([key,label])=>label+" "+counts[key]).join("、")+
-          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）";
+          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）"+traceSuffix(projection);
       }
     }catch{}
     return null;
