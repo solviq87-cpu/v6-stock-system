@@ -1,5 +1,6 @@
 import binaryTile from './treemap-binary.mjs';
 import {h,button,format,money,dateTime,updateReadout,table} from './ui.js';
+import {industryHorizonReadoutView} from './industry-horizon-readout.mjs';
 
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const list=value=>Array.isArray(value)?value:[];
@@ -300,6 +301,49 @@ export function governanceDriftReadout(report){
   paragraph('两独立测试窗、同一因子定义与覆盖门槛下的描述性未验证配对诊断；IC 变化与标准化位移只是复核线索，不构成因果归因、衰减认证或策略晋级。'),
   paragraph('独立样本、同定义、日覆盖与有效交易日门槛只用于界定可比口径；缺项一律未知，不补零、不推算，也不改变原风险阈值、生产权重或审批与交易权限。')));
 }
+// Read-only display of the frozen industry/size-neutral multi-horizon IC
+// receipt. It only consumes the pure projection; no request, control, gate,
+// threshold, weight, probability or approval/trade authority is introduced.
+const horizonValue=value=>finite(value)?format(value,3):'未知';
+const horizonCount=value=>Number.isSafeInteger(value)&&value>=0?String(value):'未知';
+const horizonUnit=value=>finite(value)?format(value*100,1)+'%':'未知';
+function industryHorizonDetail(report){
+ const readout=industryHorizonReadoutView(report);
+ const factText=fact=>fact.kind==='time'?dateTime(fact.value):
+  fact.kind==='count'?horizonCount(fact.value):fact.kind==='unit'?horizonUnit(fact.value):
+  fact.kind==='ic'?ic(fact.value):String(fact.value??'未知');
+ const facts=h('dl',{},readout.facts.map(f=>h('div',{},h('dt',{},f.label),h('dd',{},factText(f)))));
+ if(readout.status==='unknown')return detail(readout.title,h('div',{},
+  paragraph(readout.description),paragraph('可核原因：'+readout.reason+'。'),facts,
+  paragraph('不生成指标、不补零，也不提供可操作入口；原只读权限、生产权重与交易权限不变。'),
+  ...readout.limits.map(paragraph)));
+ return detail(readout.title,h('div',{},
+  paragraph(readout.description),facts,
+  table([
+   {label:'期限（交易日）',value:r=>horizonCount(r.horizon)},{label:'因子',value:r=>r.factorId},
+   {label:'信号日',value:r=>horizonCount(r.signalDays)},
+   {label:'观察信号',value:r=>horizonCount(r.observedSignals)},
+   {label:'待到期信号',value:r=>horizonCount(r.pendingSignals)},
+   {label:'缺失或公司行动',value:r=>horizonCount(r.missingOrCorporateAction)},
+   {label:'日覆盖比例',value:r=>horizonUnit(r.observedFraction)},
+   {label:'原始 IC 天数',value:r=>horizonCount(r.rawICDays)},
+   {label:'原始 IC 均值',value:r=>ic(r.meanRawIC)},
+   {label:'行业内中性 IC 天数',value:r=>horizonCount(r.industryNeutralICDays)},
+   {label:'行业内中性 IC 均值',value:r=>ic(r.meanIndustryNeutralIC)},
+   {label:'行业样本不足天数',value:r=>horizonCount(r.insufficientIndustryDays)},
+   {label:'行业分类冲突天数',value:r=>horizonCount(r.taxonomyMismatchDays)},
+   {label:'行业内配对天数',value:r=>horizonCount(r.matchedIndustryDays)},
+   {label:'配对原始 IC 均值',value:r=>ic(r.meanMatchedRawIC)},
+   {label:'配对中性 IC 均值',value:r=>ic(r.meanMatchedNeutralIC)},
+   {label:'行业内选择天数',value:r=>horizonCount(r.withinIndustrySelectionDays)},
+   {label:'行业内选择价差均值',value:r=>finite(r.meanWithinIndustrySelectionSpreadPct)?format(r.meanWithinIndustrySelectionSpreadPct,3)+'%':horizonValue(r.meanWithinIndustrySelectionSpreadPct)},
+   {label:'行业中性状态',value:r=>r.industryNeutralStatus},
+   {label:'一致性',value:r=>r.consistency}
+  ],readout.rows),
+  paragraph('四个冻结期限的行业内双侧去均值 IC、行业内中性 IC 天数与均值、观察 / 待到期 / 缺失或公司行动信号与日覆盖比例均为描述性观察；跨期价格样本有重叠，不按零收益填补。'),
+  evidenceDetails('一致性、批次数、指纹与限制原始回执',{facts:readout.facts,limits:readout.limits}),
+  ...readout.limits.map(paragraph)));
+}
 function researchPanels(report,ctx){
  const q=report.quality||{},f=report.factors||{},w=report.walkforward||{},feedback=report.feedback||{},templates=report.templates||{};
  const intake=report.historyIntake||{},execution=report.executionValidation||{},overall=execution.overall||{};
@@ -372,6 +416,7 @@ function researchPanels(report,ctx){
    paragraph('研究诊断不改变原生产参数。独立样本、连续权益或执行依据不足时保持未验证。'),
    paragraph('衰减线索：'+((report.governance?.decay?.reasons||[]).map(r=>r.meaning).join('；')||'尚无可用衰减诊断')),
    governanceDriftReadout(report),
+   report.governance?.industryHorizonReadout?industryHorizonDetail(report):null,
    detail('模型资料库：源码、权重与数据许可分列',h('div',{},paragraph('源码固定版本 '+(report.governance?.modelLibraryRights?.codeVersionPinned??'未知')+' 项；权重及训练数据许可尚未独立认证，不代表可安装或运行。'),evidenceDetails('原目录及逐项许可声明',report.governance?.modelLibraryRights||{}))),
    list(report.governance?.factors).length?detail('同口径因子体检',table([
     {label:'因子',value:r=>r.factorId},{label:'训练 IC',value:r=>ic(r.trainingIC)},
