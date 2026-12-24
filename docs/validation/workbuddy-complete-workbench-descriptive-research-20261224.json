@@ -1,0 +1,50 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-76",
+ "workItem": "完整工作台 stockDetail 接回已算出的稳健波动研究 / 收盘序列描述研究 / 独立公开因子研究三类描述性证据",
+ "capturedAt": "2026-12-24T19:12:00+08:00",
+ "baselineHead": "44658d5",
+ "scope": "V6_BO/public/assets/complete-workbench.js（仅 stockDetail 内 +154 行）、新增 V6_BO/tests/complete-workbench-descriptive-research-ui.test.js（218 行）、新增本证据。纯前端只读增量、零后端改动；不新增接口/请求/阈值/状态枚举/第二套引擎，不改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态。",
+ "rootCause": "V6_BO/src/core/research-explanation-projection.js:21-34（CLOSE_SEQUENCE_FIELDS / projectCloseSequenceResearch）、:35-51（projectPublicFactorResearch）、:106（ohlcVolatilityResearch）、:147-156（rationale 组装）、:59-67（统一 researchInstant 时点）已把三类研究写进 candidates[].rationale，但 V6_BO/public/assets/complete-workbench.js:56-145 的 stockDetail 最后只消费 risks，已算出证据在原 /research.html 完整工作台无真实消费者。对应 123 待集成中「待真实消费者/接口交接」可自主工程接线。",
+ "modules": [
+  {
+   "id": "WB-76-A",
+   "workItem": "stockDetail 内三段只读投影",
+   "consumer": "public/research.html:202 → public/assets/complete-workbench.js 点击 completeRun → POST /api/research/complete-run → server.js:30057 runResearchJob → src/server/research-job.js:21 Worker → src/server/research-worker.js:4 runCompleteWorkbench → src/core/complete-workbench.js:8,67-69 historicalExplanations → :196 selectionEvidence → 前端 :358 renderSelection(result.selectionEvidence) → stockDetail(item)。仅在 report.status==='evaluated' 的门内追加，以 report.asOf 当日 23:59:59.999+08:00 为截点核对 epoch/日期字段，超过即 fail-closed。",
+   "implementation": "complete-workbench.js:144-297 在既有 risks 段之后追加三段（沿用 add(root,tag,text,cls) 的 textContent 注入，无 innerHTML）：「稳健波动研究」校验 status==='descriptive-only'、seriesProjection==='estimates-and-path-risk-only'、canTrade/canNotify/autoPromotion 三标志、estimates 五个估计量（parkinson/garmanKlass/rogersSatchell/yangZhang/closeToClose）的 dailyVariance/annualizedVolatilityPct、pathRisk 四项、sample 时点与观察数、formulaVersion；「收盘序列描述研究」校验 status/seriesProjection==='descriptive-close-path-only'、forwardLabelsIncluded:false、positiveRunSemantics==='close-to-close-only-not-bullish-candles'、researchOnly/canTrain/canTrade/canNotify、observations/flips/flipFraction/comparablePairs/completedRecoveries、permutationEntropy、varianceRatios/serial/returnSpread、firstAvailableAt/from/to 时点、calendarSha256 64hex；「独立公开因子研究」校验 status∈{available,partial} 与 factorHistoryProvided/factorInput/researchCalendarStatus/researchCalendarSha256/researchCalendarKnowledgeAvailableAt/decisionEvidenceAsOf，以及 researchOnly/canTrain/canTrade/canNotify/productionWeightsChanged/autoPromotion 标志。任一不符整段「未知/未评估」+ 可核原因，绝不补零；合法才展示估计值，明示 OHLC 估计不能还原逐笔波动、仅估计与路径风险、不是评分/训练/交易信号；序列值不写成前向标签/评分/胜率；researchCalendarKnowledgeAvailableAt 只原文展示、不推导、不据此改写时点判定。固定限制文案：三类均为描述性未认证研究、researchOnly/不可训练/不可交易/不改正式权重、不生成交易/通知/晋级入口。未改 selection.rules、候选排序、交易资格、dataStatus、CLOSE_SEQUENCE_FIELDS 或任何既有段落文案与顺序；上一批 WB-71 的 renderMultiWindowValidation 与清理名单未动。",
+   "before": "git show HEAD 覆盖独占生产文件后新测试 5 项 1 pass / 4 fail（#1 三类接回、#2 fail-closed、#3 缺 rationale、#4 基线树；#5 只读不改回执仍过）。",
+   "after": "恢复修复版 5 pass / 0 fail。",
+   "test": "tests/complete-workbench-descriptive-research-ui.test.js（218 行，5 用例）：复用 tests/research-explanation-ui.test.js:1-27 的 vm + Element harness，夹具由 historicalExplanations(真实 history 夹具,{market,announcements}) 生成 selectionEvidence 而非手写回执；断言三段标题与 researchOnly/不可训练/不可交易提示、缺字段显示「未知/未评估」不补零、无 innerHTML、不改 selection.rules/排序/交易资格、既有段落整树文本与 HEAD 基线 IDENTICAL、无额外 fetch。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理独立复跑新测试 5/5/0，并复核 diff 的三段严格门控（含 report.asOf 截点、64hex 指纹、五估计量与路径风险有限性），确认既有 WB-71 渲染分支与清理名单未被触碰。",
+  "adjacent": "实现代理修复版 5 文件组合 69/69/0；既有 4 文件组合修复版 64/64/0，HEAD 基线同为 64/64/0，失败编号逐条一致（两侧均无失败），无新增失败；既有 Windows 0700/0600/flock/HTTP 夹具门未计通过也未绕过。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-06；C37/C03 定向与 HEAD 独立基线工作树失败编号逐条一致。",
+  "projectCheck": "npm run check 通过（failures=[]）、git diff --check 通过、两文件 node --check 通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "tradeoffs": [
+  "三段各自独立 fail-closed，一段证据不合法不影响另两段；原因文本可核，但不把缺项补成 0 或「已评估」。",
+  "以 report.asOf 当日 23:59:59.999+08:00 为截点统一核对 epoch 与日期字段，避免未来时点研究被回显成当日已知；不改写后端时点合同。",
+  "只做只读消费，不改 CLOSE_SEQUENCE_FIELDS 白名单（虽该 core 文件不在指纹名单内，但会破坏已登记闭合语义），也不改 src/core/complete-workbench.js 或 server.js。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖。",
+  "fingerprints": "public/assets/complete-workbench.js 不在 policyFiles(16)/SEEDS(26)/research-workspace.js:15 files(24)/signal-rule-manifest.js:5 FILES(25) 四份名单内，也不在 diagnosticImplementationManifest 的 455 文件闭包内；修复版与 HEAD 基线 implementationFingerprint 同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356（455 文件，node 22.23.4），预注册不失效。server.js 在 signal-FILES、src/strategy/strategy-service.js 在 signal-FILES 与 workspace files，均未触及。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "src/core/complete-workbench.js、src/core/research-explanation-projection.js、server.js、public/research.html 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 complete-workbench.js 的 :144-297 三段只读投影，删除新增测试与本文档即可恢复旧 stockDetail；不涉及历史档案、账户文件、通知或部署。"
+}

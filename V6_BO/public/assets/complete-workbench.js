@@ -141,6 +141,160 @@ function renderSelection(report){
   }
   const risks=rationale.risks||[];
   add(d,'p','风险：'+(risks.length?risks.join('；'):'暂未发现可核实的风险线索，不代表没有风险'),'muted');
+  // Read-only display of the three already-computed descriptive research
+  // projections. A missing field, wrong type/flag, unknown/unavailable status,
+  // non-finite number or timing later than report.asOf keeps the section
+  // unknown with a checkable reason: no zero filling, no derived labels and no
+  // trading, notification or promotion entry.
+  const drUnknown='未知',drNumber=v=>typeof v==='number'&&Number.isFinite(v)?String(v):drUnknown;
+  const drText=v=>typeof v==='string'&&v.trim()?v:drUnknown;
+  const drObject=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null;
+  const drFinite=v=>typeof v==='number'&&Number.isFinite(v);
+  const drDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;
+  const drAsOf=drDate(report.asOf);
+  const drCutoff=drAsOf?Date.parse(drAsOf+'T23:59:59.999+08:00'):NaN;
+  const drWithin=v=>{
+   if(drFinite(v))return Number.isFinite(drCutoff)&&v<=drCutoff;
+   if(drDate(v))return !!drAsOf&&v<=drAsOf;
+   return false;
+  };
+  const drFlags=(o,flags)=>flags.every(([key,want])=>o[key]===want);
+  const drFiniteFields=(o,keys)=>keys.filter(k=>!drFinite(o[k]));
+  const drSection=(title,reason,lines)=>{
+   add(d,'p',title+'：'+(reason?'未知/未评估；原因 '+drText(reason):'描述性未认证研究（只读）'),'muted');
+   if(!reason)for(const line of lines)add(d,'p',line,'muted');
+  };
+  const volatility=drObject(rationale.volatilityResearch);
+  const volatilityEstimates=['parkinson','garmanKlass','rogersSatchell','yangZhang','closeToClose'];
+  const volatilityNumbers=['ulcerIndexPct','maxDrawdownPct','empiricalES5LossPct','tailEquivalentObservations'];
+  const volatilityReason=!volatility?'稳健波动研究证据缺失':
+   volatility.status!=='descriptive-only'?'状态 '+drText(volatility.status)+' 未通过描述性研究判定'+
+    (typeof volatility.reason==='string'&&volatility.reason.trim()?'：'+volatility.reason:''):
+   volatility.seriesProjection!=='estimates-and-path-risk-only'?'seriesProjection 不等于 estimates-and-path-risk-only':
+   !drFlags(volatility,[['canTrade',false],['canNotify',false],['autoPromotion',false]])?'canTrade/canNotify/autoPromotion 标志不符':
+   !drObject(volatility.estimates)?'estimates 估计量缺失或类型不符':
+   !drObject(volatility.pathRisk)?'pathRisk 路径风险证据缺失或类型不符':
+   !drObject(volatility.sample)?'sample 样本口径缺失或类型不符':
+   !drWithin(volatility.sample.to)||!drWithin(volatility.sample.from)?'样本时点缺失、类型不符或晚于 report.asOf':
+   typeof volatility.formulaVersion!=='string'||!volatility.formulaVersion.trim()?'formulaVersion 缺失或类型不符':
+   drFiniteFields(volatility.sample,['returnObservations','rangeObservations']).length?
+    'sample.'+drFiniteFields(volatility.sample,['returnObservations','rangeObservations']).join('、')+' 缺失或非有限':
+   volatilityEstimates.some(id=>{const estimate=drObject(volatility.estimates[id]);
+    return !estimate||!drFinite(estimate.dailyVariance)||!drFinite(estimate.annualizedVolatilityPct);})?
+    'estimates.'+volatilityEstimates.filter(id=>{const estimate=drObject(volatility.estimates[id]);
+     return !estimate||!drFinite(estimate.dailyVariance)||!drFinite(estimate.annualizedVolatilityPct);}).join('、estimates.')+
+    ' 缺失或非有限':
+   drFiniteFields(volatility.pathRisk,volatilityNumbers).length?
+    'pathRisk.'+drFiniteFields(volatility.pathRisk,volatilityNumbers).join('、pathRisk.')+' 缺失或非有限':
+   !drAsOf?'report.asOf 缺失或格式不符，时点无法核对':null;
+  const volatilityLines=volatilityReason?[]:[
+   '状态 '+volatility.status+'｜公式版本 '+drText(volatility.formulaVersion)+'｜序列投影 '+volatility.seriesProjection+
+    '｜样本 '+drText(volatility.sample.from)+' → '+drText(volatility.sample.to)+
+    '｜收益观察数 '+drNumber(volatility.sample.returnObservations)+
+    (typeof volatility.reason==='string'&&volatility.reason.trim()?'｜原因 '+volatility.reason:''),
+   'OHLC 波动估计量（日方差 / 年化波动%）：'+volatilityEstimates.map(id=>{
+    const estimate=drObject(volatility.estimates[id]);
+    return id+' '+drNumber(estimate?.dailyVariance)+' / '+drNumber(estimate?.annualizedVolatilityPct);
+   }).join('；'),
+   '路径风险描述：Ulcer '+drNumber(volatility.pathRisk.ulcerIndexPct)+'%｜最大回撤 '+
+    drNumber(volatility.pathRisk.maxDrawdownPct)+'%｜经验ES5损失 '+drNumber(volatility.pathRisk.empiricalES5LossPct)+
+    '%｜尾部等价观察数 '+drNumber(volatility.pathRisk.tailEquivalentObservations),
+   'OHLC 估计不能还原逐笔波动，仅为估计与路径风险（estimates-and-path-risk-only）；不是评分、训练或交易信号，不可交易、不可通知、不自动晋级、不改正式权重。'
+  ];
+  drSection('稳健波动研究',volatilityReason,volatilityLines);
+  const sequence=drObject(rationale.sequenceResearch);
+  const sequenceReason=!sequence?'收盘序列描述研究证据缺失':
+   sequence.status!=='descriptive-only'?'状态 '+drText(sequence.status)+' 未通过描述性研究判定'+
+    (typeof sequence.reason==='string'&&sequence.reason.trim()?'：'+sequence.reason:''):
+   sequence.seriesProjection!=='descriptive-close-path-only'?'seriesProjection 不等于 descriptive-close-path-only':
+   sequence.forwardLabelsIncluded!==false?'forwardLabelsIncluded 必须为 false':
+   sequence.positiveRunSemantics!=='close-to-close-only-not-bullish-candles'?'positiveRunSemantics 口径不符':
+   !drFlags(sequence,[['researchOnly',true],['canTrain',false],['canTrade',false],['canNotify',false]])?
+    'researchOnly/canTrain/canTrade/canNotify 标志不符':
+   typeof sequence.formulaVersion!=='string'||!sequence.formulaVersion.trim()?'formulaVersion 缺失或类型不符':
+   ['observations','flips','flipFraction','comparablePairs','completedRecoveries'].some(k=>!drFinite(sequence[k]))?
+    ['observations','flips','flipFraction','comparablePairs','completedRecoveries'].filter(k=>!drFinite(sequence[k])).join('、')+' 缺失或非有限':
+   !drObject(sequence.permutationEntropy)?'permutationEntropy 缺失或类型不符':
+   !Array.isArray(sequence.varianceRatios)||!Array.isArray(sequence.serial)||!drObject(sequence.returnSpread)?
+    'varianceRatios/serial/returnSpread 缺失或类型不符':
+   !drFinite(sequence.firstAvailableAt)||!drWithin(sequence.firstAvailableAt)||!drWithin(sequence.from)||
+    !drWithin(sequence.to)?'时点字段缺失、类型不符或晚于 report.asOf':
+   typeof sequence.calendarSha256!=='string'||!/^[0-9a-f]{64}$/.test(sequence.calendarSha256)?
+    'calendarSha256 缺失或格式不符':
+   drFiniteFields(sequence,['longestPositive','longestNegative']).length?
+    drFiniteFields(sequence,['longestPositive','longestNegative']).join('、')+' 缺失或非有限':
+   drFiniteFields(sequence.permutationEntropy,['normalized','usableTriplets','tiedTriplets']).length?
+    'permutationEntropy.'+drFiniteFields(sequence.permutationEntropy,
+     ['normalized','usableTriplets','tiedTriplets']).join('、permutationEntropy.')+' 缺失或非有限':
+   drFiniteFields(sequence.returnSpread,['returnIqrPctPoints','returnPopulationSdPctPoints']).length?
+    'returnSpread.'+drFiniteFields(sequence.returnSpread,
+     ['returnIqrPctPoints','returnPopulationSdPctPoints']).join('、returnSpread.')+' 缺失或非有限':
+   sequence.varianceRatios.some(x=>{const row=drObject(x);return !row||!drFinite(row.q)||!drFinite(row.ratio);})?
+    'varianceRatios 元素缺失或非有限':
+   sequence.serial.some(x=>{const row=drObject(x);return !row||!drFinite(row.lag)||!drFinite(row.autocorrelation);})?
+    'serial 元素缺失或非有限':
+   !drAsOf?'report.asOf 缺失或格式不符，时点无法核对':null;
+  const sequenceLines=sequenceReason?[]:[
+   '状态 '+sequence.status+'｜公式版本 '+drText(sequence.formulaVersion)+'｜序列投影 '+sequence.seriesProjection+
+    '｜前向标签 '+String(sequence.forwardLabelsIncluded)+'｜样本 '+drText(sequence.from)+' → '+drText(sequence.to)+
+    '｜首个可用时点(epoch ms) '+drNumber(sequence.firstAvailableAt)+'｜日历指纹 '+drText(sequence.calendarSha256),
+   '观察数 '+drNumber(sequence.observations)+'｜可比相邻对 '+drNumber(sequence.comparablePairs)+
+    '｜符号翻转 '+drNumber(sequence.flips)+'｜翻转比例 '+drNumber(sequence.flipFraction)+
+    '｜最长连续为正 '+drNumber(sequence.longestPositive)+'｜最长连续为负 '+drNumber(sequence.longestNegative)+
+    '｜已完成恢复 '+drNumber(sequence.completedRecoveries),
+   '排列熵(归一化) '+drNumber(sequence.permutationEntropy.normalized)+
+    '｜可用三元组 '+drNumber(sequence.permutationEntropy.usableTriplets)+
+    '｜并列三元组 '+drNumber(sequence.permutationEntropy.tiedTriplets),
+   '方差比（仅比值，无IID/同方差/p值断言）：'+sequence.varianceRatios.map(x=>{
+    const ratio=drObject(x);return 'q '+drNumber(ratio?.q)+' / 比值 '+drNumber(ratio?.ratio);
+   }).join('；'),
+   '序列相关（仅描述）：'+sequence.serial.map(x=>{
+    const row=drObject(x);return 'lag '+drNumber(row?.lag)+' / 自相关 '+drNumber(row?.autocorrelation);
+   }).join('；'),
+   '收益离散：IQR '+drNumber(sequence.returnSpread.returnIqrPctPoints)+' 个百分点｜总体标准差 '+
+    drNumber(sequence.returnSpread.returnPopulationSdPctPoints)+' 个百分点',
+   '仅收盘到收盘路径描述（descriptive-close-path-only），不含前向标签（forwardLabelsIncluded:false）；最长连续为正按收盘到收盘计算而非阳线；上述估计值都不是前向标签、评分、胜率或交易信号；researchOnly／不可训练／不可交易／不可通知／不改正式权重。'
+  ];
+  drSection('收盘序列描述研究',sequenceReason,sequenceLines);
+  const factor=drObject(rationale.publicFactorResearch);
+  const factorReason=!factor?'独立公开因子研究证据缺失':
+   factor.status!=='available'&&factor.status!=='partial'?'状态 '+drText(factor.status)+' 不可用或未知'+
+    (Array.isArray(factor.reasons)&&factor.reasons.filter(x=>typeof x==='string').length?
+     '：'+factor.reasons.filter(x=>typeof x==='string').join('、'):''):
+   !drFlags(factor,[['researchOnly',true],['canTrain',false],['canTrade',false],['canNotify',false],
+    ['productionWeightsChanged',false],['autoPromotion',false]])?
+    'researchOnly/canTrain/canTrade/canNotify/productionWeightsChanged/autoPromotion 标志不符':
+   factor.factorHistoryProvided!==true?'factorHistoryProvided 必须为 true':
+   factor.factorInput!=='stock.factorHistory-only'||factor.executionPriceInput!=='not-used'?
+    'factorInput 或 executionPriceInput 不符':
+   factor.researchCalendarStatus!=='available'?'researchCalendarStatus 不是 available':
+   typeof factor.researchCalendarSha256!=='string'||!/^[0-9a-f]{64}$/.test(factor.researchCalendarSha256)?
+    'researchCalendarSha256 缺失或格式不符':
+   typeof factor.researchCalendarKnowledgeAvailableAt!=='string'||!factor.researchCalendarKnowledgeAvailableAt.trim()?
+    'researchCalendarKnowledgeAvailableAt 缺失或类型不符':
+   !drFinite(factor.decisionEvidenceAsOf)||!drWithin(factor.decisionEvidenceAsOf)||!drWithin(factor.observedAt)||
+    !drWithin(factor.asOf)?'decisionEvidenceAsOf/observedAt/asOf 缺失、类型不符或晚于 report.asOf':
+   !drObject(factor.values)?'values 缺失或类型不符':
+   Object.keys(factor.values).some(k=>factor.values[k]!==null&&!drFinite(factor.values[k]))?
+    'values.'+Object.keys(factor.values).filter(k=>factor.values[k]!==null&&!drFinite(factor.values[k])).join('、values.')+
+    ' 缺失或非有限':
+   !drAsOf?'report.asOf 缺失或格式不符，时点无法核对':null;
+  const provenance=drObject(factor?.provenance)||{};
+  const factorLines=factorReason?[]:[
+   '状态 '+factor.status+'｜独立因子历史 '+String(factor.factorHistoryProvided)+'｜因子输入 '+factor.factorInput+
+    '｜执行价格输入 '+factor.executionPriceInput+'｜研究日历 '+factor.researchCalendarStatus+
+    '｜日历指纹 '+drText(factor.researchCalendarSha256),
+   '研究日历可知时点（仅展示，不推导、不据此改写时点判定）：'+drText(factor.researchCalendarKnowledgeAvailableAt)+
+    '｜决策证据时点(epoch ms) '+drNumber(factor.decisionEvidenceAsOf)+'｜观察时点(epoch ms) '+
+    drNumber(factor.observedAt)+'｜因子日 '+drText(factor.asOf),
+   '因子值（缺失或非有限为未知）：'+Object.keys(factor.values).sort().map(k=>k+' '+drNumber(factor.values[k])).join('；'),
+   '来源声明（未独立核验）：核验 '+drText(provenance.verification)+'｜会话数 '+drNumber(provenance.sessions)+
+    '｜最后交易日 '+drText(provenance.lastSession)+'｜输入指纹 '+drText(provenance.inputSha256),
+   '独立公开因子为描述性未认证研究（researchOnly）：不可训练、不可交易、不可通知、不改正式权重、不自动晋级；研究日历可知时点只展示不推导；不生成交易、通知或晋级入口。'
+  ];
+  drSection('独立公开因子研究',factorReason,factorLines);
+  add(d,'p','三类均为描述性未认证研究（researchOnly）：不可训练、不可交易、不改正式权重；'+
+   '不生成交易、通知或晋级入口，不改变命中规则、候选排序、交易资格或数据状态。','muted');
   return d;
  }
  function draw(){
