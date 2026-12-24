@@ -127,13 +127,56 @@ class SessionEvidence(unittest.TestCase):
             self.assertFalse(probe(dict(raw,**changes),rows)['sameBatch'])
         self.assertIsNone(m['matched_recompute'](raw,stamp,now,rows))
 
+    def test_reject_hidden_duplicate_and_revoked_rows(self):
+        now=at('10:10')
+        stamp=dict(snapshotVersion='b'*64,publishedAt=now-100)
+        quote=dict(code='600519',quoteSource='tencent',price=100.25,quoteAt=now-15000,receivedAt=now-500,
+                   publishedAt=stamp['publishedAt'],tradeDate=day,quoteStatus='recent-unverified',
+                   canTrade=False,canNotify=False,verifiedLive=False,priceBasis='unadjusted')
+        row=dict(code=quote['code'],price=92.30,currentCardObservation=dict(**stamp,quote=quote))
+        payload=dict(items=[row])
+        card=dict(code=quote['code'],record=row['price'],current=quote['price'],visible=True)
+        for changes in [dict(visible=False),dict(current=None),dict(record=None)]:
+            self.assertIsNone(m['matched_recompute'](payload,stamp,now,[dict(card,**changes)]))
+        for field in ['sourceConflict','quoteSourceConflict','stale','simulated']:
+            bad=dict(row,currentCardObservation=dict(**stamp,quote=dict(quote,**{field:True})))
+            self.assertIsNone(m['pool_sample'](dict(items=[bad]),stamp,now))
+        self.assertIsNone(m['pool_sample'](dict(items=[row,row]),stamp,now))
+        self.assertIsNone(m['pool_sample'](dict(payload,stockSnapshotVersion='a'*64),stamp,now))
+
+    def test_pair_requires_both_prices_and_post_receipts(self):
+        code='600519'
+        quote=dict(code=code,quoteSource='tencent',price=100,quoteAt=100,receivedAt=110,publishedAt=120)
+        card=dict(code=code,record=92.3,current=100,visible=True)
+        good=dict(sameBatch=True,sameCodes=True)
+        left=dict(width=390,version='b',quotes=[quote],cards=[card],postReceipt=good)
+        right=dict(left,width=1440)
+        check=m['matched_pair']
+        self.assertTrue(check([left,right],'b'))
+        for bad in [dict(cards=[dict(card,record=94)]),dict(quotes=[dict(quote,publishedAt=121)]),
+                    dict(postReceipt=dict(good,sameBatch=False)),dict(postReceipt=None),
+                    dict(postReceipt=dict(good,sameCodes=False))]:
+            self.assertIsNone(check([left,dict(right,**bad)],'b'))
+
+    def test_malformed_and_base_only_evidence_remain_in_gaps(self):
+        now=at('10:10')
+        ref=dict(snapshotVersion='b'*64,publishedAt=now-1000)
+        base=dict(code='600519',quoteAt=now-50000)
+        data=dict(items=[None,dict(currentCardObservation='bad'),
+                 dict(code='600519',currentCardObservation=dict(**ref,baseQuote=base,quote=None)),
+                 dict(currentCardObservation=dict(**ref,quote=dict(quoteAt=now+1)))])
+        self.assertIsNone(m['pool_sample'](data,ref,now))
+        gap=m['pool_gap'](data,ref,now)
+        self.assertEqual([gap[k] for k in ('missing','baseOnly','invalid','future')],[1,1,2,1])
+        self.assertEqual(gap['reason'],'unverified')
+
     def test_pool_gap_is_not_success(self):
         now=at('10:10')
         ref=dict(snapshotVersion='b'*64,publishedAt=now-1000)
         def row(age,version='b'*64):
             return dict(currentCardObservation=dict(snapshotVersion=version,quote=dict(quoteAt=now-age)))
         data=dict(items=[{},row(15000),row(15001),row(1000,'a'*64)])
-        self.assertEqual(m['pool_gap'](data,ref,now),dict(reason='unverified',rows=4,missing=1,differentVersion=1,expired=1))
+        self.assertEqual(m['pool_gap'](data,ref,now),dict(reason='unverified',rows=4,missing=1,differentVersion=1,expired=1,invalid=1))
         self.assertEqual(m['pool_gap']({},ref,now)['reason'],'empty-or-unavailable')
         self.assertIsNone(m['pool_sample'](data,ref,now))
 
@@ -163,7 +206,7 @@ class SessionEvidence(unittest.TestCase):
                    canTrade=False,canNotify=False,verifiedLive=False,priceBasis='unadjusted')
         row=dict(code=quote['code'],price=92.30,currentCardObservation=dict(**stamp,quote=quote))
         payload=dict(items=[row])
-        card=dict(code=quote['code'],record=row['price'],current=quote['price'])
+        card=dict(code=quote['code'],record=row['price'],current=quote['price'],visible=True)
         check=m['matched_recompute']
         self.assertTrue(check(payload,stamp,now,[card]))
         for cards in ([],[card,card],[dict(card,code='600520')],[dict(card,record=100.25)],[dict(card,current=92.3)]):
@@ -379,13 +422,27 @@ class PairedPost(unittest.TestCase):
                 calls.append((width,name))
                 q=dict(code='600519',quoteSource='eastmoney',price=12,quoteAt=at('10:00'),receivedAt=at('10:00'))
                 sample=dict(width=width,version='current',quotes=[q])
-                if paired_post is not None:paired_post['screen']=dict(sample,postReceipt=dict(sameBatch=True))
+                if paired_post is not None:paired_post['screen']=dict(sample,postReceipt=dict(sameBatch=True,sameCodes=True))
                 return sample
             with patch.dict(m['paired_window'].__globals__,clock=lambda:at('10:00:01'),recompute_screen=screen):
                 m['paired_window'](result,None,None,None,stamp,read,True)
             self.assertEqual(calls,[(390,'intraday'),(1440,'intraday')])
             self.assertIn('FD229',result['evidence'])
             self.assertEqual(enabled,'FD238' in result['evidence'])
+
+    def test_publication_lag_never_restarts_quote_clock(self):
+        now=at('10:10')
+        stamp=dict(snapshotVersion='current',publishedAt=now-500,stockSnapshotAt=now-15001)
+        screen=Mock(return_value=None)
+        read=Mock(return_value=dict(marketAcquisition=dict(snapshotVersion='next')))
+        with patch.dict(m['paired_window'].__globals__,clock=lambda:now,recompute_screen=screen):
+            for age,reason in [(15001,'no-current-quote-window'),(15000,'publication-changed')]:
+                result=dict(evidence={})
+                m['paired_window'](result,None,None,None,dict(stamp,stockSnapshotAt=now-age),read,True)
+                self.assertEqual(result['recomputeGaps']['FD191'][0]['reason'],reason)
+                self.assertFalse(result['evidence'])
+        screen.assert_called_once()
+        read.assert_called_once()
 
     def test_prior_gap_cannot_trigger_second_click(self):
         result=dict(evidence={},recomputeGaps={'FD191':[dict(version='old',width=390,postReceipt=dict(sameBatch=True))]})

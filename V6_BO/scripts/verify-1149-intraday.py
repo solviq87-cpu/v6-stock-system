@@ -172,21 +172,42 @@ def inspect_market(state,diag,now):
     return found
 
 
+def pool_quote_issue(row,stamp,now):
+    if not isinstance(row,dict):return 'invalid'
+    proof=row.get('currentCardObservation')
+    if proof is None:return 'missing'
+    if not isinstance(proof,dict):return 'invalid'
+    q=proof.get('quote')
+    if q is None:return 'missing'
+    if not isinstance(q,dict):return 'invalid'
+    if proof.get('snapshotVersion')!=stamp['snapshotVersion']:return 'differentVersion'
+    if not counts(q.get('quoteAt')):return 'invalid'
+    if q['quoteAt']>now:return 'future'
+    if now-q['quoteAt']>15000:return 'expired'
+    if any(q.get(k) for k in ('sourceConflict','quoteSourceConflict','stale','simulated','missingReason')):
+        return 'disputed'
+    if not (isinstance(q.get('code'),str) and re.fullmatch('[0-9]{6}',q['code']) and q['code']==row.get('code')
+            and type(q.get('price')) in (float,int) and math.isfinite(q['price']) and q['price']>0
+            and counts(q.get('receivedAt'),q.get('publishedAt'),proof.get('publishedAt'))
+            and isinstance(q.get('quoteSource'),str) and q['quoteSource'].strip()
+            and q.get('quoteStatus')=='recent-unverified' and q.get('canTrade') is q.get('canNotify') is False
+            and q.get('priceBasis') in (None,'unadjusted') and not q.get('verifiedLive')):return 'invalid'
+    if not proof.get('snapshotVersion') or not (proof['publishedAt']==q['publishedAt']==
+            stamp.get('stockSnapshotAt',stamp['publishedAt'])<=stamp['publishedAt']):return 'differentPublication'
+    if not q['quoteAt']<=q['receivedAt']<=q['publishedAt']<=now:return 'invalidClock'
+    current=session(now)
+    if not current or q.get('tradeDate')!=current[0] or session(q['quoteAt'])!=current:return 'differentSession'
+
+
 def pool_sample(payload,stamp,now):
+    if not isinstance(payload,dict):return
     rows=payload.get('items')
-    if (not session(now) or not rows or payload.get('marketFrozen') or payload.get('snapshotRetained') or
-        payload.get('locked') or payload.get('ok') is False): return
-    for row in rows:
-        proof=row.get('currentCardObservation') or {}
-        q=proof.get('quote') or {}
-        if not (isinstance(q,dict) and q and q.get('code')==row.get('code') and q.get('tradeDate')==session(now)[0]
-                and type(q.get('price')) in (float,int)
-                and counts(q.get('quoteAt'),q.get('receivedAt'),q.get('publishedAt'))
-                and proof.get('snapshotVersion') and proof.get('publishedAt')
-                and q.get('quoteSource') and q.get('price')>0 and q.get('quoteStatus')=='recent-unverified'
-                and proof['snapshotVersion']==stamp['snapshotVersion'] and proof['publishedAt']==q['publishedAt']==stamp.get('stockSnapshotAt',stamp['publishedAt'])<=stamp['publishedAt']
-                and q['quoteAt']<=q['receivedAt']<=q['publishedAt']<=now and now-q['quoteAt']<=15000
-                and session(q['quoteAt'])==session(now) and q.get('canTrade') is q.get('canNotify') is False): return
+    if (not session(now) or not isinstance(rows,list) or not rows or payload.get('marketFrozen')
+            or payload.get('snapshotRetained') or payload.get('locked') or payload.get('ok') is False
+            or payload.get('stockSnapshotVersion',stamp['snapshotVersion'])!=stamp['snapshotVersion']
+            or payload.get('stockSnapshotAt',stamp.get('stockSnapshotAt',stamp['publishedAt']))!=
+               stamp.get('stockSnapshotAt',stamp['publishedAt'])):return
+    if any(pool_quote_issue(row,stamp,now) for row in rows) or len({r['code'] for r in rows})!=len(rows):return
     return dict(version=stamp['snapshotVersion'],rows=len(rows),at=now,
         quotes=[r['currentCardObservation']['quote'] for r in rows])
 
@@ -199,7 +220,7 @@ def matched_recompute(data,stamp,now,cards):
     by_code={c['code']:c for c in cards}
     for row,q in zip(data['items'],sample['quotes']):
         card=by_code.get(row['code'])
-        if (not card or q.get('verifiedLive') is not False or q.get('priceBasis') not in (None,'unadjusted')
+        if (not card or card.get('visible') is not True or q.get('verifiedLive') is not False or q.get('priceBasis') not in (None,'unadjusted')
                 or not isinstance(row.get('price'),(float,int)) or row['price']<=0
                 or card['current']!=q['price'] or card['record']!=row['price']):
             return None
@@ -417,6 +438,7 @@ def batch_screen(page,base,token,width,a,*,offline_replay=False):
 
 def pool_gap(payload,stamp,at):
     """Only classify failed observations. Never turn a partial read into a pass."""
+    if not isinstance(payload,dict):return dict(reason='invalid-response',rows=0)
     rows=payload.get('items')
     if not isinstance(rows,list) or not rows:
         gap=dict(reason='empty-or-unavailable',rows=0)
@@ -427,11 +449,14 @@ def pool_gap(payload,stamp,at):
         return gap
     counts=dict(missing=0,differentVersion=0,expired=0)
     for row in rows:
-        proof=row.get('currentCardObservation') or {}
-        quote=proof.get('quote') or {}
-        if not quote:counts['missing']+=1
-        elif proof.get('snapshotVersion')!=stamp['snapshotVersion']:counts['differentVersion']+=1
-        elif isinstance(quote.get('quoteAt'),int) and at-quote['quoteAt']>15000:counts['expired']+=1
+        issue=pool_quote_issue(row,stamp,at)
+        if issue:counts[issue]=counts.get(issue,0)+1
+        if issue=='missing' and (row.get('currentCardObservation') or {}).get('baseQuote'):
+            counts['baseOnly']=counts.get('baseOnly',0)+1
+    if payload.get('stockSnapshotVersion',stamp['snapshotVersion'])!=stamp['snapshotVersion']:
+        counts['otherPoolVersion']=True
+    if 'stockSnapshotAt' in payload and payload['stockSnapshotAt']!=stamp.get('stockSnapshotAt',stamp.get('publishedAt')):
+        counts['otherPoolPublication']=True
     return dict(reason='unverified',rows=len(rows),**counts)
 
 
@@ -503,7 +528,9 @@ def recompute_receipt(data,stamp,now,panel,cards):
 def rendered_pool_cards(view):
     return view.locator('.fy-stock-card[data-code]').evaluate_all("""els=>els.map(el=>{
             const price=role=>{
-                const raw=el.querySelector('[data-price-role='+role+'] strong')?.textContent.trim().replaceAll(',','');
+                const node=el.querySelector('[data-price-role='+role+'] strong');
+                if(!node?.checkVisibility({visibilityProperty:true,opacityProperty:true}))return null;
+                const raw=node.innerText.trim().replaceAll(',','');
                 return raw&&Number.isFinite(Number(raw))?Number(raw):null;
             };
             const speed=el.querySelector('[data-native-speed]');
@@ -624,7 +651,7 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
                 return receipt
             sample=(native_screen if name=='intraday' else matched_recompute)(data,stamp,now,cards)
             receipt={} if read_only else dict(postReceipt=recompute_receipt(data,stamp,now,readout,cards))
-            if name=='intraday' and not read_only:
+            if not read_only:
                 post=receipt.get('postReceipt')
                 if not post or not post['sameBatch'] or not post['sameCodes']:sample=None
             if not sample and gaps is not None:
@@ -923,8 +950,15 @@ def matched_pair(samples,version):
     current=[x for x in samples if x.get('version')==version]
     if sorted(x['width'] for x in current)!=[390,1440]:return
     def identity(sample):
-        return sorted((q['code'],q['quoteSource'],q['price'],q['quoteAt'],q['receivedAt']) for q in sample['quotes'])
+        return sorted((q['code'],q['quoteSource'],q['price'],q['quoteAt'],q['receivedAt'],q.get('publishedAt')) for q in sample['quotes'])
     if not current[0]['quotes'] or identity(current[0])!=identity(current[1]):return
+    if any('cards' in s for s in current):
+        def prices(s):
+            return sorted((c['code'],c['record'],c['current']) for c in s.get('cards',[]))
+        if prices(current[0])!=prices(current[1]):return
+    if any('postReceipt' in s for s in current):
+        if not all((s.get('postReceipt') or {}).get('sameBatch') and s['postReceipt'].get('sameCodes')
+                   for s in current):return
     if any('records' in s for s in current):
         # For momentum, both screens must also agree on the original speed observation.
         def speeds(screen):
@@ -988,14 +1022,21 @@ def paired_window(result,page,base,token,stamp,read,post_first):
         screens=result.setdefault(group+'Screens',{}).setdefault(key,[])
         gaps=result.setdefault(group+'Gaps',{}).setdefault(key,[])
         for width in ((390,1440) if post_first else (1440,390)):
-            if session(clock())!=session(stamp['publishedAt']):return
-            # The youngest possible published quote has expired. No clicks on stale batches.
-            if clock()-stamp['publishedAt']>15000:return
+            now=clock()
+            if session(now)!=session(stamp['publishedAt']):return
+            # Publication can lag the stock batch. No quote can be newer than that batch.
+            batch_at=stamp.get('stockSnapshotAt',stamp['publishedAt'])
+            if not counts(batch_at) or not batch_at<=stamp['publishedAt']<=now or now-batch_at>15000:
+                gaps.append(dict(version=version,at=now,width=width,stockSnapshotAt=batch_at,
+                                 publishedAt=stamp['publishedAt'],reason='no-current-quote-window'))
+                return
             try:
                 before=len(gaps)
                 extra={'gaps':result.setdefault('recomputeGaps',{}).setdefault('FD238',[])} if strong else None
                 item=recompute_screen(page,base,token,width,name,path,stamp,read_only=readonly,gaps=gaps,paired_post=extra)
-                if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:return
+                if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:
+                    gaps.append(dict(version=version,at=clock(),width=width,reason='publication-changed'))
+                    return
                 if extra and extra.get('screen'):
                     posted=result.setdefault('recomputeScreens',{}).setdefault('FD238',[])
                     posted.append(extra['screen'])
