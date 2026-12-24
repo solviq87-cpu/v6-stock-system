@@ -21,12 +21,12 @@ def verify(browser,base,password,root):
         page=browser.new_page(viewport=dict(width=width,height=940),has_touch=width==390,service_workers='block')
         page.set_default_timeout(9000)
         actions=[]
-        offline=[True]
+        offline=['pending-list']
         def guard(route):
             req=route.request
             if not req.url.startswith(base+'/'):
                 return route.abort()
-            if req.url==api+'pending-list' and offline[0]:
+            if req.url==api+offline[0]:
                 return route.abort()
             if req.method=='GET' or req.url==api+'pending-list':
                 return route.continue_()
@@ -43,10 +43,21 @@ def verify(browser,base,password,root):
         expect(page.locator('#deviceList')).to_contain_text('待审批列表未确认')
         expect(page.locator('#deviceList [data-dev-revoke]').first).to_be_visible()
         assert not actions
-        offline[0]=False
+        stamp=page.locator('#deviceCard .stamp')
+        expect(stamp).to_have_text('待审批未确认')
+        offline[0]=''
         page.locator('[data-go=account]').first.evaluate('e=>e.click()')
         row=page.locator('#deviceList .list-item').filter(has_text=name)
         decide=row.locator('[data-dev-ok]' if allow else '[data-dev-no]')
+        expect(stamp).to_have_text('1 台待批准')
+        offline[0]='devices'
+        page.locator('[data-go=account]').first.evaluate('e=>e.click()')
+        expect(page.locator('#deviceList')).to_contain_text('设备列表未确认')
+        expect(stamp).to_have_text('待审批未确认')
+        expect(page.locator('#deviceList button')).to_have_count(0)
+        offline[0]=''
+        page.locator('[data-go=account]').first.evaluate('e=>e.click()')
+        expect(stamp).to_have_text('1 台待批准')
         decide.click()
         expect(page.locator('#modalBody')).to_contain_text(name)
         page.locator('#modalCancel').click()
@@ -76,8 +87,9 @@ def verify(browser,base,password,root):
             assert status.get('state')=='denied',list(status)
         assert actions==(['pending-approve','revoke'] if allow else ['pending-approve'])
         expect(row).to_have_count(0)
+        expect(stamp).to_have_text('无待批准')
         assert events.read_text()==('push;push;' if allow else 'push;')
-        results.append(dict(width=width,allowed=allow,actions=actions,pendingRecovered=True,cancelNoWrite=True,readBack=True,revoked=allow))
+        results.append(dict(width=width,allowed=allow,actions=actions,unknownOnPartial=True,staleActionsCleared=True,pendingRecovered=True,confirmedEmpty=True,cancelNoWrite=True,readBack=True,revoked=allow))
         page.close()
     return dict(views=results,isolated=True,externalDelivery=False)
 

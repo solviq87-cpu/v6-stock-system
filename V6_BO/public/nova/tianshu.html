@@ -6831,7 +6831,18 @@ $("#pwdForm").addEventListener("submit",function(e){
 });
 
 var deviceRead=0,deviceBusy=false;
+function deviceStamp(unknown){
+  var stamp=$("#deviceCard .stamp"),pending=devices.filter(function(d){return d.act==="pending"}).length;
+  stamp.textContent=unknown?unknown:pending?pending+" 台待批准":"无待批准";
+  stamp.className="stamp "+(unknown||pending?"warn":"ready");
+}
+function resetDevices(message){
+  devices=[];
+  deviceStamp(editorMenu()?"待审批未确认":"需要编辑身份");
+  $("#deviceList").textContent=editorMenu()?message:"需要编辑身份";
+}
 function renderDevices(pendingUnknown){
+  deviceStamp(pendingUnknown?"待审批未确认":"");
   if(isLive()&&!editorMenu()){$("#deviceList").textContent="需要编辑身份";return}
   $("#deviceList").innerHTML=devices.map(function(d,i){
     var btns="";
@@ -6843,13 +6854,16 @@ function renderDevices(pendingUnknown){
   (pendingUnknown?"<p>待审批列表未确认，请重新读取</p>":"")+
   "<div style='margin-top:12px'><button class='btn small danger' data-danger='清理旧设备'>清理旧设备…</button></div>";
 }
-renderDevices();
+if(isLive())resetDevices("进入账户页读取设备列表");
+else renderDevices();
 async function readDevices(){
+  var turn=++deviceRead,env;
+  resetDevices("正在读取设备列表");
   if(!editorMenu())return;
-  var turn=++deviceRead,env=await TianShuAPI.auth.devices();
+  try{env=await TianShuAPI.auth.devices()}catch(e){env=null}
   if(turn!==deviceRead||!editorMenu())return;
-  if(env.status==="error"){
-    devices=[];$("#deviceList").textContent="设备列表未确认，请重新进入本页";return;
+  if(!env||env.status==="error"){
+    resetDevices("设备列表未确认，请重新进入本页");return;
   }
   devices=env.data.devices;renderDevices(!env.data.pendingKnown);
   return env.data;
@@ -8365,11 +8379,6 @@ document.addEventListener("click",async function(e){
       stamp.className="stamp "+(env.data.bound?"ready":"error")}
     if(dd)dd.textContent=env.data.bound?(env.data.masked||"已绑定（掩码未返回）"):"未绑定";
   });
-  var pending=devices.filter(function(d){return d.act==="pending"}).length;
-  var devCard=$("#deviceCard");
-  if(devCard){var ds=devCard.querySelector(".stamp");
-    if(ds){ds.textContent=pending?pending+" 台待批准":"无待批准";
-      ds.className="stamp "+(pending?"warn":"ready")}}
   var dp=$("#detectProgress");
   if(dp)dp.textContent="共 "+DETECTS.length+" 项 · 上次全面检测：见逐项时间";
   chanRender(chKey);
