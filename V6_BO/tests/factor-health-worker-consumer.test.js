@@ -7,7 +7,8 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),
  crypto=require('node:crypto');
 const {freezeCohort}=require('../src/core/forward-signal-observer');
 const {freezeFeatureEpisode}=require('../src/core/factor-shadow-evolution');
-const {runHealth}=require('../scripts/factor-shadow-worker');
+const {runHealth,writeWatchHeartbeat,readWatchHeartbeat}=require('../scripts/factor-shadow-worker');
+const {runtimeAttempt}=require('../src/core/fayo-final-model-review');
 // scripts/factor-health.js#main uses the same producer; its directory fsync is
 // an existing Windows environment gate, so the fixture calls the producer
 // directly and writes the identical immutable report into the private dir.
@@ -107,6 +108,71 @@ test('真实链路：原 CLI 诊断档案被 worker health 读取并进入消费
  assert.equal(r.status,'missing-research-evidence');
  assert.equal(r.productionWeightsChanged,false);
  assert.equal(r.readOnly,true);
+});
+
+const seal=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const heartbeatFile=outputDir=>path.join(outputDir,'.shadow-worker-heartbeat.json');
+function currentManifest(manifestFile){
+ return JSON.parse(fs.readFileSync(manifestFile,'utf8')).integrity;
+}
+function presentH5(manifestFile){
+ for(const e of JSON.parse(fs.readFileSync(manifestFile,'utf8')).episodes)
+  fs.writeFileSync(e.reportFile,'{}');
+}
+function legalAttempt(manifestFile,startedAt){
+ return runtimeAttempt({manifestFingerprint:currentManifest(manifestFile),canonical:true,
+  operatorMode:true,startedAt,elapsedMs:1,outcome:'tick-success',
+  lastStatus:'shadow-retained'});
+}
+function forgeHeartbeat(outputDir){
+ const file=heartbeatFile(outputDir),saved=JSON.parse(fs.readFileSync(file,'utf8')),
+  {integrity,...body}=saved;
+ body.attempt={...body.attempt,canTrade:true};
+ fs.writeFileSync(file,JSON.stringify({...body,integrity:seal(body)}));
+}
+
+test('真实 CLI 链反例：heartbeat 内被改写的运行回执经 health 命令 fail-closed',t=>{
+ const {outputDir,manifestFile,now}=setup(t);
+ presentH5(manifestFile);
+ const observedAt=now-30000;
+ writeWatchHeartbeat(outputDir,{now:observedAt,intervalMs:60000,
+  outcome:'tick-success',lastStatus:'shadow-retained',
+  attempt:legalAttempt(manifestFile,observedAt)});
+ forgeHeartbeat(outputDir);
+ assert.equal(readWatchHeartbeat(outputDir).attempt.canTrade,true,
+  '原私有心跳读取器不检查 attempt，改写后的文件仍能进入消费者');
+ const r=runHealth({manifestFile,outputDir,now});
+ assert.equal(r.runtimeReceipt.status,'invalid-runtime-receipt');
+ assert.ok(r.issues.includes('invalid-runtime-receipt'));
+ assert.equal(r.status,'watch-not-confirmed');
+ assert.notEqual(r.status,'recent-heartbeat-only-not-live-certified');
+ assert.equal(r.missingReportCount,0);
+ assert.equal(r.canTrade,false);
+ assert.equal(r.verifiedLive,false);
+});
+
+test('真实 CLI 链正例：合法同源回执与无 attempt 的旧心跳沿用原健康状态',t=>{
+ const {outputDir,manifestFile,now}=setup(t);
+ presentH5(manifestFile);
+ const observedAt=now-30000,
+  tick={now:observedAt,intervalMs:60000,outcome:'tick-success',
+   lastStatus:'shadow-retained'};
+ writeWatchHeartbeat(outputDir,{...tick,attempt:null});
+ const legacy=runHealth({manifestFile,outputDir,now});
+ assert.equal(legacy.runtimeReceipt.status,'unknown');
+ assert.equal(legacy.heartbeat.status,'recent-heartbeat-observed');
+ assert.equal(legacy.status,'research-calendar-age-needs-review');
+ assert.equal(legacy.issues.includes('invalid-runtime-receipt'),false);
+ assert.equal(legacy.issues.includes('runtime-manifest-unmatched'),false);
+ writeWatchHeartbeat(outputDir,{...tick,attempt:legalAttempt(manifestFile,observedAt)});
+ const r=runHealth({manifestFile,outputDir,now});
+ assert.equal(r.runtimeReceipt.status,'local-process-receipt');
+ assert.equal(r.runtimeReceipt.currentManifestMatches,true);
+ assert.equal(r.heartbeat.status,'recent-heartbeat-observed');
+ assert.equal(r.status,'research-calendar-age-needs-review');
+ assert.equal(r.issues.includes('invalid-runtime-receipt'),false);
+ assert.equal(r.issues.includes('runtime-manifest-unmatched'),false);
+ assert.equal(r.missingReportCount,0);
 });
 
 test('损坏、越权或错误模式的诊断档案 fail-closed，不降级为缺档',t=>{

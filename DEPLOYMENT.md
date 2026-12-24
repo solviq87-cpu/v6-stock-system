@@ -1,3 +1,15 @@
+## 2026-12-24 · WB-20261224-57 影子运行健康门消费无效运行回执
+
+父提交 `362f6da`。[本批证据](docs/validation/workbuddy-shadow-runtime-receipt-health-gate-20261224.json)。`factor-shadow-runtime-health.js` 复用已计算的 `runtimeProjection`，把 `invalid-runtime-receipt` 与 `manifest-unmatched-or-unknown` 纳入 issues 并把整体状态失败关闭为既有 `watch-not-confirmed`；`scripts/factor-shadow-worker.js#runHealth` 的健康结论不再把伪造心跳报为近期有效心跳。未新增状态枚举、未改 `runtimeAttempt`/`runtimeProjection`、`readWatchHeartbeat`、私有心跳 integrity、预注册或预算；readOnly/verifiedLive/canTrade/canTrain 保持原值。
+
+主代理红绿对照本批 3 个新增反例修前全失败，修后本批相关 16/16；12 文件相邻组合 90/90、0 skipped，项目检查及 433 个前端模块通过。未跑完整 Linux 回归、真实双角色、真机与发布兼容，仍留待适用阶段。C03/C37 未签收，五类数量不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-56 公共历史日K第4链退避门回执接线
+
+父提交 `362f6da`。[本批证据](docs/validation/workbuddy-public-history-fourth-circuit-20261224.json)。`public-stock-history.js` 的 curl 物理链与 :230 注入适配器分别按既有 receipt 合同上报 start/endWire/response 与 fetchStart/fetchStatus，使 5xx/传输超时进入 `market-request-governor` 退避门；真实消费者为 /api/shortline、研究历史补读、观察研究与历史回执重放。未改 governor、阈值、schema、cooldown 或历史冻结档，无双重预约。
+
+主代理红绿对照修前 0/9 → 修后 9/9；12 文件相邻组合 90/90、0 skipped，项目检查 failures=[]、node --check 五文件通过。离线注入夹具不依赖网络或真实 curl 成功；条件跳过不计通过。未跑完整 Linux 回归/真实双角色/真机。C03/C37 未签收，五类数量不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-55 三条真实消费链的退避门回执接线
 
 父提交 `34e83fa`。[本批证据](docs/validation/workbuddy-transport-circuit-wiring-20261224.json)。同根因闭合：`eastmoney-market-snapshot.js`、`market-failover.js` + `market-data-center.js`、`research-curl-bytes.js` 的 governor.run 任务分别接 fetchStart/fetchStatus 与 curl 的 start/response/endWire，使 5xx/传输超时计入既有 `market-request-governor` 退避门；真实消费者为 /api/breadth、/api/research/live-market、scripts/market-failover-sync.js status.json 与公共历史日K研究请求。仅当存在 outerReceipt 且非 MARKET_RESTRICTED 时上抛 wire 异常，避免外层预约把吞掉的失败当成成功；WB-50-B 直连路径不变。

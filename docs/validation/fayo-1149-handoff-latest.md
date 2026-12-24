@@ -2,6 +2,20 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-57 影子运行健康门消费无效运行回执
+
+- 父提交 `362f6da`（WB-56 为直接前序）。[本批证据](workbuddy-shadow-runtime-receipt-health-gate-20261224.json)。`assessShadowRuntimeHealth` 原样返回 `runtimeProjection` 结果，但 `invalid-runtime-receipt` / `manifest-unmatched-or-unknown` 既不进 issues 也不影响 status，被改写 attempt（canTrade:true）或清单不匹配的伪造心跳仍可得 `recent-heartbeat-only-not-live-certified`。现归集为 `invalid-runtime-receipt` / `runtime-manifest-unmatched` 并在心跳判定之后、日历复核之前失败关闭为既有 `watch-not-confirmed`，不新增状态枚举。
+- 真实消费者：`scripts/factor-shadow-worker.js#runHealth` → `assessShadowRuntimeHealth`，回执由 `fayo-final-model-review.js#runtimeAttempt` 生成、`readWatchHeartbeat` 读取；未改 runtimeProjection、validAttempt、私有心跳 integrity、预注册或预算，readOnly/verifiedLive/canTrade/canTrain 保持原值。
+- 主代理红绿对照（HEAD 生产文件覆盖）本批 3 个新增反例修前全失败，修后本批相关 16/16；12 文件相邻组合 90/90、0 skipped，项目检查 failures=[]。反例含完整 CLI 链 writeWatchHeartbeat → 改写 attempt 并重算 integrity → readWatchHeartbeat → runHealth fail-closed；正例含合法同源回执与无 attempt 旧心跳不误杀。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-56 公共历史日K第4链退避门回执接线
+
+- 父提交 `362f6da`。[本批证据](workbuddy-public-history-fourth-circuit-20261224.json)。WB-55 后仍存同根因第4链：`public-stock-history.js:79` 的 `requestPublicStockJson` 自有 curl 传输与 `:230` 注入适配器的 task 都忽略冻结 receipt，持续 503/无 HTTP 头传输失败不进 settleCircuit。现分别接 `start('curl')`/`endWire()`（含 headers 解析失败分支）/`response(status)` 与 `fetchStart/fetchStatus`，均位于既有 `checkResponse` 之前。
+- 真实消费者链：/api/shortline → `shortline-v6-data.js:335` → `public-history-fallback.js:6` → `fetchPublicStockHistory`，另有 `stock-observation-research.js:157`、`history-receipt-projection.js:58`、`replay-archived-history.js:25`。403/429 cooldown、MARKET_RESTRICTED、host 族隔离、默认物理分支单次预约与 WB-48/50-B/55 接线均未破坏。
+- 主代理红绿对照修前 0/9 → 修后 9/9；离线 Module._compile 注入、假时钟、stateFile:null、minIntervalMs:0，无网络/无真实 curl 成功依赖。断言 `transports.curl.attempts/responses=3`、`unobservedDispatches=0`、`historyCircuit.failures=3/openings=1` 且第 4/5 次不再物理发送，退避到期单次探测、429/403 不打开退避、腾讯端点不受牵连。12 文件相邻组合 90/90、0 skipped，项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-55 三条真实消费链的退避门回执接线
 
 - 父提交 `34e83fa`。[本批证据](workbuddy-transport-circuit-wiring-20261224.json)。同根因：governor.run 的冻结 receipt 未被任务上报时，settleCircuit 因 !started 早退，5xx/传输超时永不累加熔断；WB-50-B 只修行情中心一条链。现东财快照（/api/breadth、/api/research/live-market）、主备切换（scripts/market-failover-sync.js status.json）、研究 curl（公共历史日K研究请求）三条链分别接 fetchStart/fetchStatus 与 start/response/endWire。

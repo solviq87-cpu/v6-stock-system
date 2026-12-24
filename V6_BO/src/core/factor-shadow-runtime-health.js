@@ -96,6 +96,7 @@ function assessShadowRuntimeHealth({now=Date.now(),signalDays=[],
   !accepted&&!trial?'no-sealed-research-version':
   registration?'candidate-registration-present':'research-history-present';
  const factorInputHealth=projectFactorHealth(factorHealth,now);
+ const runtimeReceipt=runtimeProjection(pulse,manifestFingerprint,now);
  const issues=[];
  if(factorInputHealth){
   if(factorInputHealth.insufficientDataCount)issues.push('factor-input-insufficient-data');
@@ -113,12 +114,18 @@ function assessShadowRuntimeHealth({now=Date.now(),signalDays=[],
  if(!accepted&&!trial)issues.push('no-sealed-research-version');
  if(registration&&registration.latestFrozenSignalDay===lastManifestSignalDay)
   issues.push('candidate-awaits-post-registration-signals');
+ if(runtimeReceipt.status==='invalid-runtime-receipt')
+  issues.push('invalid-runtime-receipt');
+ if(runtimeReceipt.status==='manifest-unmatched-or-unknown')
+  issues.push('runtime-manifest-unmatched');
  const status=missingReportCount?'missing-research-evidence':
   budgetState==='trial-budget-exhausted'?'research-budget-paused':
   researchState==='research-decay-cooldown'?'research-decay-paused':
   heartbeat.status==='heartbeat-stale'?'watch-heartbeat-stale':
   heartbeat.status==='recent-tick-failure'?'watch-tick-failed':
   heartbeat.status==='not-observed'?'watch-not-confirmed':
+  runtimeReceipt.status==='invalid-runtime-receipt'||
+  runtimeReceipt.status==='manifest-unmatched-or-unknown'?'watch-not-confirmed':
   calendarAgeDays>=7?'research-calendar-age-needs-review':
   'recent-heartbeat-only-not-live-certified';
  return {schemaVersion:1,mode:'v6-factor-shadow-runtime-health-v1',
@@ -133,7 +140,7 @@ function assessShadowRuntimeHealth({now=Date.now(),signalDays=[],
    trial?.lastObservationDay??null,
   registrationStatus:registration?'sealed-candidate-present':'none',
   researchState,budgetState,remainingTrialBudget:budget?.remainingTrials??null,
-  heartbeat,runtimeReceipt:runtimeProjection(pulse,manifestFingerprint,now),issues,
+  heartbeat,runtimeReceipt,issues,
   factorInputHealth,readOnly:true,verifiedLive:false,
   trainingProgressCertified:false,canTrain:false,canTrade:false,
   productionWeightsChanged:false};
