@@ -9434,7 +9434,8 @@
         "fayo-1149-decision-source.json"
       ],
       "sharedRecoveryProof": "fayo-1149-shared-market-recovery.json",
-      "remainingCondition": "三入口共用一次实际请求，东财502，已核清旧。待上游恢复后核全页、同批身份、分母及展示。"
+      "remainingCondition": "东财前次502，本次并发共一次首屏传输失败。已清旧并展示来源错误，待取得同批全页、核对分母及展示。",
+      "providerFailureProof": "fayo-1149-provider215.json"
     },
     {
       "id": "RT066",
@@ -9492,7 +9493,8 @@
       "marketFallbackProof": "fayo-1149-market-fallback.json",
       "sharedMarketProof": "fayo-1149-shared-market.json",
       "sharedRecoveryProof": "fayo-1149-shared-market-recovery.json",
-      "remainingCondition": "三入口共用一次实际请求，东财502，已核清旧。待上游恢复后核全页、同批身份、分母及展示。"
+      "remainingCondition": "东财前次502，本次并发共一次首屏传输失败。已清旧并展示来源错误，待取得同批全页、核对分母及展示。",
+      "providerFailureProof": "fayo-1149-provider215.json"
     },
     {
       "id": "RT072",

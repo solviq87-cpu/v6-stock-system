@@ -83,3 +83,19 @@ test('来源不可用保留缺项提示，不显示已读取研究结果',async(
  await button.click();assert.equal(w.output.firstChild,data);
  assert.match(w.status.textContent,/核对来源/);assert.doesNotMatch(w.status.textContent,/已读取研究结果/);
 });
+test('an unrelated receipt cannot hide a failed manual read without an archive',async()=>{
+ const {w,automatic}=fixture();let reject;
+ const button=w.action('read',()=>new Promise((_,fail)=>reject=fail),{archive:'decision',scopeKey:()=>undefined});
+ const pending=button.click();automatic[0].invalidate({receiptOnlyResearchChange:true});
+ reject(Error('source unavailable'));await pending;
+ assert.equal(w.status.textContent,'source unavailable');assert.equal(w.output.firstChild,undefined);
+});
+test('losing authority, changing scope or withdrawing evidence still discards the reply',async()=>{
+ for(const [next,meta] of [[null,{receiptOnlyResearchChange:true}],['new',{receiptOnlyResearchChange:true}],
+                         [undefined,{domains:['evidence']}],[undefined,{}]]){
+  const {w,automatic}=fixture();let resolve,key;
+  const button=w.action('read',()=>new Promise(done=>resolve=done),{archive:'decision',scopeKey:()=>key});
+  const pending=button.click();key=next;automatic[0].invalidate(meta);resolve({value:'obsolete'});await pending;
+  assert.equal(w.output.firstChild,undefined);assert.match(w.status.textContent,/原结果已失效/);
+ }
+});

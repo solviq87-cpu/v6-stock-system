@@ -7325,6 +7325,20 @@ def build():
             entry.update(sessionRecoveryProof=session214_file,authorityIsolationProof=iso_file,
                          isolatedSessionTransitionProof=transition_file,browserSessionProof=session_file)
             entry['basis']+=' 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。'
+    provider_file,provider=receipt('provider215')
+    aligned=provider['aligned']
+    require(provider['retry']['viewerDenied'] and provider['retry']['anonymousDenied']
+            and not provider['retry']['providerAvailable'] and not aligned['samePublication']
+            and not aligned['notifications'] and len(aligned['pages'])==1
+            and aligned['pages'][0]['transport']=='TypeError'
+            and [(v['endpoint'],v['status']) for v in aligned['views']
+                 if not v['ok'] and v['outputCleared'] and v['sourceErrorVisible'] and not v['invalidated']]
+                ==[('decision-pipeline',503),('live-market',200),('eastmoney-breadth',200)],
+            '三入口未保留真实来源错误，或误计同批供数')
+    for entry in result:
+        if entry['id'] in ('RT065','RT071'):
+            entry.update(providerFailureProof=provider_file,
+                         remainingCondition='东财前次502，本次并发共一次首屏传输失败。已清旧并展示来源错误，待取得同批全页、核对分母及展示。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

@@ -104,10 +104,24 @@ def verify(browser,base,password,root):
         expect(button).to_be_enabled(timeout=15000)
         button.scroll_into_view_if_needed()
         tabs.append((endpoint,p,button,bench,width))
+    # A fast upstream failure can settle before the next tab's click. Align
+    # browser dispatch only. Never substitute bodies or cache a settled failure.
+    waiting={}
+    def align(route):
+        assert route.request.method=='POST'
+        key=route.request.url
+        assert key not in waiting
+        waiting[key]=route
+        if len(waiting)==len(tabs):
+            for pending in waiting.values():
+                pending.continue_()
+    for ep,p,*_ in tabs:
+        p.route(base+'/api/research/'+ep,align,times=1)
     with ExitStack() as stack:
         results=[stack.enter_context(p.expect_response(base+'/api/research/'+ep,timeout=135000)) for ep,p,*_ in tabs]
         for _,p,button,_,width in tabs:
             button.tap() if width==390 else button.click()
+    assert len(waiting)==len(tabs)
     rows=[]
     for (ep,p,button,bench,width),receipt in zip(tabs,results):
         resp=receipt.value
@@ -154,6 +168,6 @@ def verify(browser,base,password,root):
     print(pages,flush=True)
     assert pages and [int(r['pn']) for r in pages]==list(range(1,len(pages)+1))
     assert not events.read_text()
-    return dict(views=rows,pages=pages,samePublication=check_publication(rows,pages),notifications=0,scope='concurrent /lab/desk editor tabs, observed fetch responses')
+    return dict(views=rows,pages=pages,samePublication=check_publication(rows,pages),notifications=0,scope='concurrent /lab/desk editor tabs, aligned browser dispatch, observed fetch responses')
 if __name__=='__main__':
     main(verify,prepare)
