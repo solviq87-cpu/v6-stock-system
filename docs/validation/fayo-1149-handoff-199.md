@@ -8,3 +8,9 @@
 - 162d864b 修复折叠菜单焦点。verify-1149-cold-navigation.py 在新目录首开，实点两角色各 12 页，隐藏焦点从 71 和 41 处降到 0。未按逐字段全绿计。
 - MD18 仅回放原档，未重新下载。复用 prepare-scan-history.js 的 inspect=codes，12 月 22 日 eligible 模式按 close22/ths、auction152、frozen189 顺序读。verify-two-scan-routes.py 在 3939b45f 的独立实例运行，FAYO_DATA_ROOT=/workspace/live/close22，FAYO_OBSERVATIONS 指向该目录下 observations，V6_CLOSE_HISTORY_DIR 为前述三个绝对目录。自然时钟不能发布旧日结果，仅服务器回放时页面时间不符。隔离服务器通过 verify_momentum200.replay_at 及两页通过 page.clock.install 均从 12 月 22 日 22:50 北京时间起计。原始报价不改。两端各 11 页评分、7 页命中，摘要一致。剩余 334 只代码见 history199 原件，另 1 只隔离。prior189 的 2127 份原档摘要和 12 月 23 日实际守候读取一致。
 - 接续先按 closure-actions.csv 中可自主实施和可先做部分验证两组处理。原件按任务编号反查，受历史窗口限制的结论保留未知。不得将辅助证据当作整项通过。
+
+## MD18 次日实收增量
+
+fayo-1149-history200.json 只补本地新增 6 份。原 334 只与 12 月 23 日 pm/.kline_cache 按代码、来源和截止日交集，原 prepare-scan-history.js 用仅本地的 fetchKlineThs 输入，completedHistory 及 reportedCloseMatches、evaluate 验证后，在原 backfill.lock 下排他写入 increment22b。逐件回读与原始 JSON 内容相同。原 frozen189 未动，回退指向该目录。未下载。
+
+buildCloseScan 在 close22/ths、auction152、increment22b 上按 12 月 22 日重算，带原始收件时间。新批 2658 行可判定、502 评分、330 命中，换手输入 1656。此批未重复双端逐行验证，不与原双端批次拼接。余 328 只当日量额均正，原快照均缺上市日期，不能据此排除历史停牌或上市前区间。1 只冲突单列。

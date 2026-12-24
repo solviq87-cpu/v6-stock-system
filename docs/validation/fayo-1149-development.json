@@ -10818,7 +10818,7 @@
       "signed": false,
       "reviewProof": "fayo-1149-pool149.json",
       "state": 2,
-      "basis": "12月22日复算2652/2987，复用旧档233，累计补入2419。缺334、隔离1。编辑及观看各核502评分、330命中；2127份连续直采底稿已核摘要。",
+      "basis": "原双端批次2652；另将次日实收6份日线补入独立历史复算至2658。未改首次可知时间，未用后取数据补签原批。",
       "sharedHistoryProof": [
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
@@ -10841,7 +10841,8 @@
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
       "history199Proof": "fayo-1149-history199.json",
-      "remainingCondition": "按原件 missingCodes 续核334只，先区分停牌及上市日期，601988冲突单独处理。不覆盖现有有效日线。"
+      "remainingCondition": "原件 remaining 中328只当日均有量额，缺上市日期及合格完整序列。需原上市及停牌区间和独立日线核准。601988冲突隔离。",
+      "history200Proof": "fayo-1149-history200.json"
     },
     {
       "id": "MD19",

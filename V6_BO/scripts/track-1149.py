@@ -7154,6 +7154,23 @@ def build():
         if entry['id']=='MD18':
             entry.update(basis='12月22日复算2652/2987，复用旧档233，累计补入2419。缺334、隔离1。编辑及观看各核502评分、330命中；2127份连续直采底稿已核摘要。',
                          remainingCondition='按原件 missingCodes 续核334只，先区分停牌及上市日期，601988冲突单独处理。不覆盖现有有效日线。')
+    hfile200,h200=receipt('history200')
+    added200={v['code'] for v in h200['inputs']}
+    require(h200['originalSnapshot']==replay199['snapshot'] and h200['day']==replay199['day']
+            and not h200['live'] and h200['downloaded']==0 and len(added200)==h200['received']==6
+            and all(v['source']=='ths' and v['rows']==95 and v['receivedAt']<=h200['knownAt']
+                    and re.fullmatch('[a-f0-9]{64}',v['sha256']) for v in h200['inputs'])
+            and set(h200['remaining'])==set(h199['missingCodes'])-added200
+            and len(h200['remaining'])==h200['counts']['missingHistory']==h200['market']['positiveVolumeAndAmount']==328
+            and h200['market']['listingDates']==0 and h200['counts']['invalidHistory']==1
+            and h200['counts']['evaluated']==count199['evaluated']+6
+            and h200['counts']['marketTurnoverInputs']==count199['marketTurnoverInputs']+6,
+            '晚收日线与原缺口、时间或复算不符')
+    for entry in result:
+        if entry['id']=='MD18':
+            entry.update(history200Proof=hfile200,
+                         basis='原双端批次2652；另将次日实收6份日线补入独立历史复算至2658。未改首次可知时间，未用后取数据补签原批。',
+                         remainingCondition='原件 remaining 中328只当日均有量额，缺上市日期及合格完整序列。需原上市及停牌区间和独立日线核准。601988冲突隔离。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
