@@ -1,0 +1,40 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-90",
+ "workItem": "80.d environmentMatrix80d / existingResearchPaths / proofLimit 接进原研究页只读回执",
+ "capturedAt": "2026-12-24T21:45:00+08:00",
+ "baselineHead": "5939f03",
+ "scope": "V6_BO/public/nova/research.js 单个纯插入 hunk @@ -572,6 +572,199 @@（:575-767 environmentMatrixReadout + :767 条件调用；193 insertions / 0 deletions）、新增 V6_BO/tests/research-environment-matrix-readout.test.mjs（264 行、7 测试）、新增本证据。未改 src/、server.js、交接文档或其它代理独占文件。",
+ "rootCause": "V6_BO/src/core/complete-workbench.js:196-231 的 finalEvaluation80 产出 environmentMatrix80d（strategy-registry-coverage.js:358-446）、existingResearchPaths（:18-55）、historicalEvaluation80e、dataFactorIncrement80j、runEvidence80p、proofLimit；public/ 下 80.d 四个字段字面消费者均为 0。research.js:136 comparisonCoverage 只消费 80.e、:425-574 的 WB-86 段只消费 80.j/80.p，故 80.d 整块证据丢失。",
+ "consumer": "research.js:1339/1435/1472 → POST /api/research/complete-run → server.js:30057 → src/server/research-worker.js → runCompleteWorkbench → research.js:158 renderReport → :420 comparisonCoverage → :574 WB-86 → :767 新增段。",
+ "implementation": "仿 dataFactorIncrementReadout 的 environmentMatrixReadout(report)，严格门：report.mode 与 finalEvaluation80 mode/schemaVersion/64hex dataFingerprint/canTrade/autoPromotion/contributionVerified；80.d status/completeness/registryScope/nextAction/reason/environments/计数与分母/suppliedCellIdentity/environmentDefinition；rankingGate 逐环境 rankingAllowed===false、逐叶名单/comparableGroups/basisGroups 64hex/declaredBasisMatches/scopeNote；rows 逐行逐格（状态枚举、sampleCount、metric、窗口/基准/指纹）、rejectedCells 逐行、observedEvidence 逐格计数；existingResearchPaths 的 flags 与 publicAudit/adaptive 枚举、来源与 rules；proofLimit 非空字符串。不合法整段『80.d 环境矩阵与研究路径覆盖 · 整段未知』+ 可核原因，不补零、不列收益排名、不生成交易/通知/晋级结论，completeness 明确写『pending-owner-ruling（待归属方裁定，未裁定）』，caller-supplied 原样回显不写成已独立验证。全部沿用既有 helper 与 textContent，无 innerHTML/fetch/定时器/控件/新请求。",
+ "verification": {
+  "redGreen": "绿 7/7/0 → git show HEAD:V6_BO/public/nova/research.js 覆盖得红 0/7（7 fail）→ cmp 逐字恢复再绿 7/7/0；skipped 0。联跑 research-data-factor-increment-readout.test.mjs 13/13。",
+  "adjacent": "HEAD 基线 4 既有 20/18/2（#10『original page mounts the same-origin projection bridge』、#11『minimal source delta』，live-market-judgment-workbench.test.js 既有）；含新测试组合红 27/18/9（失败 #10、#11、#21-27）、绿 27/25/2（仅 #10、#11）；红绿两态既有失败编号逐条一致，#15-20（WB-86）与治理回执两态均通过。",
+  "projectCheck": "npm run check 通过（failures []）；git diff --check OK；两个改动文件 node --check OK；sed 剥离 :575-767 后 217115 字节与 git show HEAD 逐字一致；:420 与 WB-86 段 :425-574 与 HEAD 完全一致。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-10；六文件组合 40/40/0。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "四份名单实测均不含 public/nova/research.js；diagnosticImplementationManifest({root}) = 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4；public/nova/research.js 不在闭包内；闭包内 src/core/strategy-registry-coverage.js sha256=8034dbba16bba814e03e108a4af653b22d64f4141107e832672177584c1c0117 与 HEAD 字节一致。本批不产生指纹变化。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "80.d 仅接进 renderReport 链；server 侧已随 complete-run 返回该字段无需改动。",
+  "其余前端（readiness/stockDetail 等）仍未消费 80.d，属后续候选；若上游扩展 observedEvidence 格状态/计数形状，现有门会 fail-closed 到整段未知（安全但需同步门枚举）。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": ["不改 src/core 两文件、server.js、四份名单或诊断闭包", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "80.d 环境矩阵、研究路径覆盖与 proofLimit 首次进入原研究页真实回执链；严格门保证 pending-owner-ruling 不被写成已裁定、rankingAllowed 恒 false；红→绿与组合比对无新增业务失败，指纹不变。不是全系统验收或正式签收。"
+}

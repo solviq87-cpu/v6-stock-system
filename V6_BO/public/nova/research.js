@@ -572,6 +572,199 @@ function renderReport(result,ctx,includeRules=true){
       n('p','只读回执：未知保留可核原因与缺项，不显示概率，不提供交易、通知或晋级入口。','fy-note'));
   }
   if(r.mode==='integrated-research')el.append(dataFactorIncrementReadout(r));
+  // WB-90: 80.d environment matrix, existing research paths and proofLimit,
+  // bound to the original integrated-research report. Read-only: no request,
+  // timer, control or derived verdict; invalid/missing fields collapse the
+  // whole segment to unknown with a checkable reason instead of being filled
+  // with zero. pending-owner-ruling is never written as a completed ruling.
+  function environmentMatrixReadout(report){
+    const unknown=reason=>box('80.d 环境矩阵与研究路径覆盖 · 整段未知',
+      '最终评价回执未通过形状核验，本次整段保持未知；不补零、不列公平排名，不生成交易、通知或晋级入口，注册清单完整性仍待归属方裁定。',
+      facts([['可核原因',reason],['80.d 形成状态','未知'],['注册清单完整性','未知'],
+        ['环境格观测','未知'],['公平排名门（rankingAllowed）','未知'],
+        ['公开规则审计状态','未知'],['自适应研究路径状态','未知'],['证明边界（proofLimit）','未知']]),
+      n('p','未知不等于零或未通过；未取得可核验原件时不列环境格原件、逐格数值或排名结论。','fy-note'));
+    const e=report?.finalEvaluation80,m=e?.environmentMatrix80d,paths=e?.existingResearchPaths,limit=e?.proofLimit;
+    const problems=[],gate=(ok,reason)=>{if(!ok)problems.push(reason);};
+    const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+    const hex64=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+    const text=x=>typeof x==='string'&&x.length>0&&x.length<=400;
+    const count=x=>Number.isSafeInteger(x)&&x>=0;
+    const strings=x=>Array.isArray(x)&&x.every(v=>typeof v==='string'&&v.length>0);
+    gate(report?.mode==='integrated-research','结果 mode 非 integrated-research');
+    gate(object(e),'缺少 finalEvaluation80 回执');
+    gate(e?.mode==='dtl-final-evaluation-80dej','最终评价 mode 不符');
+    gate(e?.schemaVersion===1,'最终评价 schemaVersion 不符');
+    gate(hex64(e?.dataFingerprint),'最终评价 dataFingerprint 不是 64 位十六进制指纹');
+    gate(e?.canTrade===false,'最终评价 canTrade 不为 false');
+    gate(e?.autoPromotion===false,'最终评价 autoPromotion 不为 false');
+    gate(e?.contributionVerified===false,'最终评价 contributionVerified 不为 false');
+    gate(object(m),'缺少 environmentMatrix80d 回执');
+    gate(['unknown','observed-descriptive'].includes(m?.status),'80.d status 非原枚举');
+    gate(m?.completeness==='pending-owner-ruling','80.d completeness 非 pending-owner-ruling');
+    gate(m?.registryScope==='source-enumerable-native-only','80.d registryScope 非 source-enumerable-native-only');
+    gate(m?.reason===null||text(m?.reason),'80.d reason 类型不符');
+    gate(['review-observed-cells','supply-observed-environment-cells'].includes(m?.nextAction),'80.d nextAction 非原枚举');
+    gate(strings(m?.environments)&&m.environments.length>0&&m.environments.length<=32&&
+      new Set(m.environments).size===m.environments.length,'80.d environments 不符');
+    const envs=arr(m?.environments);
+    gate(count(m?.leafCount)&&count(m?.cellCount)&&count(m?.observedCells),'80.d 计数非有限数值');
+    gate(m?.cellCount===m?.leafCount*envs.length&&m?.observedCells<=m?.cellCount,'80.d 计数与声明分母不一致');
+    gate(text(m?.suppliedCellIdentity),'80.d suppliedCellIdentity 缺失或类型不符');
+    const def=m?.environmentDefinition;
+    gate(object(def)&&text(def.version)&&def.declaredBeforeRun===true&&text(def.definition)&&
+      count(def.horizonSessions)&&text(def.label)&&text(def.outcomePolicy),'80.d environmentDefinition 不符');
+    const rankingGate=m?.rankingGate;
+    gate(object(rankingGate),'缺少 80.d rankingGate 回执');
+    const cellStatuses=['observed','unknown','unsupported','unknown-not-supplied','unsupported-not-wired'];
+    for(const env of envs){
+      const g=object(rankingGate)?rankingGate[env]:null;
+      gate(object(g),'rankingGate 缺少环境门 '+env);
+      if(!object(g))continue;
+      gate(g.rankingAllowed===false,'rankingGate.rankingAllowed 不为 false');
+      gate(strings(g.observedLeaves)&&strings(g.unknownLeaves)&&strings(g.unsupportedLeaves)&&
+        strings(g.missingMetricLeaves),'rankingGate 逐叶名单不符');
+      gate(Array.isArray(g.comparableGroups)&&g.comparableGroups.every(strings),'rankingGate comparableGroups 不符');
+      gate(g.allDeclaredLeavesComparable===false,'rankingGate allDeclaredLeavesComparable 非 false');
+      gate(g.allStrategiesCertified===false,'rankingGate allStrategiesCertified 非 false');
+      gate(g.reason===null||text(g.reason),'rankingGate reason 类型不符');
+      gate(text(g.scopeNote),'rankingGate scopeNote 缺失或类型不符');
+      gate(typeof g.declaredBasisMatches==='boolean','rankingGate declaredBasisMatches 非布尔');
+      gate(Array.isArray(g.basisGroups),'rankingGate basisGroups 缺失');
+      for(const b of arr(g.basisGroups))
+        gate(object(b)&&text(b.windowStart)&&text(b.windowEnd)&&text(b.benchmarkId)&&
+          text(b.executionBasis)&&hex64(b.dataFingerprint)&&strings(b.leaves),'rankingGate basisGroups 逐项不符');
+    }
+    gate(Array.isArray(m?.rows)&&m.rows.length===m?.leafCount,'80.d rows 缺失或与叶数不一致');
+    for(const row of arr(m?.rows)){
+      gate(object(row),'80.d row 非对象');
+      if(!object(row))continue;
+      gate(text(row.declaredKey),'80.d row.declaredKey 缺失或类型不符');
+      gate(row.classification===null||text(row.classification),'80.d row.classification 类型不符');
+      gate(row.supportStatus===null||text(row.supportStatus),'80.d row.supportStatus 类型不符');
+      gate(object(row.cells),'80.d row.cells 非对象');
+      if(!object(row.cells))continue;
+      for(const env of envs){
+        const cell=row.cells[env];
+        gate(object(cell)&&cellStatuses.includes(cell.status),'80.d 环境格状态非原枚举');
+        if(!object(cell))continue;
+        gate(cell.sampleCount===null||count(cell.sampleCount),'80.d sampleCount 非有限计数');
+        gate(cell.metric===null||finite(cell.metric),'80.d metric 非有限数值');
+        for(const f of ['windowStart','windowEnd','benchmarkId','executionBasis'])
+          gate(cell[f]===undefined||cell[f]===null||text(cell[f]),'80.d 环境格 '+f+' 类型不符');
+        gate(cell.dataFingerprint===undefined||cell.dataFingerprint===null||hex64(cell.dataFingerprint),
+          '80.d 环境格 dataFingerprint 不是 64 位十六进制指纹');
+      }
+    }
+    gate(Array.isArray(m?.rejectedCells),'80.d rejectedCells 缺失');
+    for(const c of arr(m?.rejectedCells)){
+      gate(object(c),'80.d rejectedCell 非对象');
+      if(!object(c))continue;
+      gate(c.declaredKey===null||text(c.declaredKey),'80.d rejectedCell.declaredKey 类型不符');
+      gate(c.environment===null||text(c.environment),'80.d rejectedCell.environment 类型不符');
+      gate(strings(c.reasons),'80.d rejectedCell.reasons 不符');
+    }
+    const observed=m?.observedEvidence;
+    gate(object(observed),'缺少 80.d observedEvidence 回执');
+    gate(strings(observed?.environments),'observedEvidence environments 不符');
+    gate(count(observed?.leafCount)&&count(observed?.cellCount)&&count(observed?.observedCells)&&
+      count(observed?.unknownCells),'observedEvidence 计数非有限数值');
+    gate(Array.isArray(observed?.rows),'observedEvidence rows 缺失');
+    const obsCounts=['expected','sampled','skipped','unknown','evaluated','pass','fail','immaturePass',
+      'unavailablePass','passH5n','negativeH5n'];
+    for(const row of arr(observed?.rows)){
+      gate(object(row)&&text(row.declaredKey)&&object(row.cells),'observedEvidence row 不符');
+      if(!object(row?.cells))continue;
+      for(const cell of Object.values(row.cells))
+        gate(object(cell)&&['observed','unknown-not-supplied'].includes(cell.status)&&
+          obsCounts.every(f=>count(cell[f]))&&(cell.passMeanH5Pct===null||finite(cell.passMeanH5Pct))&&
+          (cell.worstChange===null||finite(cell.worstChange)),'observedEvidence 逐格计数或状态不符');
+    }
+    gate(object(paths),'缺少 existingResearchPaths 回执');
+    gate(strings(paths?.originalConditions),'existingResearchPaths originalConditions 不符');
+    gate(paths?.fairComparisonVerified===false,'existingResearchPaths fairComparisonVerified 非 false');
+    gate(paths?.canTrade===false,'existingResearchPaths canTrade 非 false');
+    gate(paths?.addedToLeafMatrices===false,'existingResearchPaths addedToLeafMatrices 非 false');
+    const audit=paths?.publicAudit;
+    gate(object(audit),'缺少 existingResearchPaths.publicAudit 回执');
+    gate(object(audit)&&text(audit.entry)&&text(audit.enable)&&text(audit.window)&&text(audit.execution),
+      'publicAudit 口径字段不符');
+    gate(audit?.benchmark===null,'publicAudit benchmark 非 null');
+    gate(['audited','unavailable','not-run'].includes(audit?.status),'publicAudit status 非原枚举');
+    gate(audit?.source===null||text(audit?.source),'publicAudit source 类型不符');
+    gate(audit?.datasetFingerprint===null||hex64(audit?.datasetFingerprint),
+      'publicAudit datasetFingerprint 不是 64 位十六进制指纹');
+    gate(audit?.configuration===null||object(audit?.configuration),'publicAudit configuration 类型不符');
+    gate(audit?.folds===null||Array.isArray(audit?.folds),'publicAudit folds 类型不符');
+    gate(Array.isArray(audit?.rules),'publicAudit rules 缺失');
+    for(const rule of arr(audit?.rules)){
+      gate(object(rule)&&text(rule.sourceId)&&text(rule.label)&&text(rule.sourceRef),'publicAudit rule 标识不符');
+      if(!object(rule))continue;
+      gate(rule.alias===null||text(rule.alias),'publicAudit rule.alias 类型不符');
+      gate(rule.option===null||text(rule.option),'publicAudit rule.option 类型不符');
+      gate(['audited','unavailable','not-run'].includes(rule.status),'publicAudit rule.status 非原枚举');
+      gate(['modeled','unknown'].includes(rule.outcomeStatus),'publicAudit rule.outcomeStatus 非原枚举');
+      gate(rule.inputDiagnostics===null||object(rule.inputDiagnostics),'publicAudit rule.inputDiagnostics 类型不符');
+      gate(rule.byHorizon===null||object(rule.byHorizon),'publicAudit rule.byHorizon 类型不符');
+      gate(rule.byMarketRegime===null||object(rule.byMarketRegime),'publicAudit rule.byMarketRegime 类型不符');
+    }
+    const adaptive=paths?.adaptive;
+    gate(object(adaptive),'缺少 existingResearchPaths.adaptive 回执');
+    gate(object(adaptive)&&text(adaptive.entry)&&text(adaptive.enable)&&text(adaptive.window)&&text(adaptive.execution),
+      'adaptive 口径字段不符');
+    gate(adaptive?.status==='not-run','adaptive status 非 not-run');
+    gate(adaptive?.benchmark===null,'adaptive benchmark 非 null');
+    gate(Array.isArray(adaptive?.rules)&&adaptive.rules.every(r=>object(r)&&text(r.sourceId)&&
+      text(r.label)&&text(r.declaredKey)),'adaptive rules 不符');
+    gate(text(limit),'proofLimit 缺失或类型不符');
+    if(problems.length)return unknown(problems.join('；'));
+    const rows=arr(m.rows),rejected=arr(m.rejectedCells),observedRows=arr(observed.rows);
+    const gateRows=envs.map(env=>[env,rankingGate[env]]);
+    return box('80.d 环境矩阵与研究路径覆盖 · 只读回执',
+      '按最终评价原件回显 80.d 环境矩阵、既有研究路径与证明边界；不补零、不列收益排名，不生成交易、通知或晋级入口，注册清单完整性待归属方裁定。',
+      facts([['最终评价模式',e.mode],['数据指纹',e.dataFingerprint],
+        ['80.d 形成状态',m.status],
+        ['80.d 可核原因',m.status==='unknown'?m.reason:'已观测环境格为描述性，不构成独立贡献或公平可比裁定'],
+        ['注册清单完整性',m.completeness+'（待归属方裁定，未裁定）'],['注册清单范围',m.registryScope],
+        ['环境清单',envs.join('、')],['声明叶数 / 环境格数',val(m.leafCount)+' / '+val(m.cellCount)],
+        ['已观测环境格',m.status==='unknown'?'未知（未取得可核验观测，不等于零）':val(m.observedCells)],
+        ['所供格身份',m.suppliedCellIdentity],['下一步',m.nextAction],
+        ['公平排名门（rankingAllowed）','否（逐环境均为 false，不产出排名）'],
+        ['公开规则审计状态',audit.status],['自适应研究路径状态',adaptive.status],
+        ['公平比较已验证',val(paths.fairComparisonVerified)],['交易资格（canTrade）',val(paths.canTrade)],
+        ['已并入叶矩阵',val(paths.addedToLeafMatrices)],['证明边界（proofLimit）',limit]]),
+      detail('逐环境公平排名门 · '+gateRows.length+' 项',
+        dataTable([['环境',([env])=>env],['rankingAllowed',([,g])=>val(g.rankingAllowed)],
+          ['已观测叶',([,g])=>val(g.observedLeaves.length)],['未知叶',([,g])=>val(g.unknownLeaves.length)],
+          ['不支持叶',([,g])=>val(g.unsupportedLeaves.length)],
+          ['可比组（仅描述）',([,g])=>val(g.comparableGroups.length)],
+          ['门原因',([,g])=>g.reason??'未列明'],['范围说明',([,g])=>g.scopeNote]],gateRows)),
+      detail('逐叶环境格状态 · '+rows.length+' 叶 × '+envs.length+' 环境（原样列示）',
+        dataTable([['叶标识',row=>row.declaredKey],['分类',row=>row.classification??'未知'],
+          ['支持状态',row=>row.supportStatus??'未知'],
+          ...envs.map(env=>[env,row=>row.cells?.[env]?.status??'未知'])],rows)),
+      detail('被拒环境格 · '+rejected.length+' 项',
+        dataTable([['叶标识',c=>c.declaredKey??'未知'],['环境',c=>c.environment??'未知'],
+          ['可核原因',c=>arr(c.reasons).join('、')||'未列明']],rejected)),
+      detail('观测证据逐叶 · '+observedRows.length+' 项（原样列示）',
+        dataTable([['叶标识',row=>row.declaredKey],
+          ...arr(observed.environments).map(env=>[env,row=>row.cells?.[env]?.status??'未知'])],observedRows),
+        ...arr(observed.environments).map(env=>n('p',env+' 环境：逐格已评价 / 通过 / 未知按原件回显，不构成排名。','fy-note'))),
+      detail('环境定义 · 原样列示',evidenceTree(def)),
+      detail('既有研究路径 · 公开规则审计（'+audit.status+'）',
+        facts([['入口',audit.entry],['启用',audit.enable],['窗口',audit.window],['执行',audit.execution],
+          ['基准',audit.benchmark??'未取得，不设基准'],['来源',audit.source??'未知'],
+          ['数据集指纹',audit.datasetFingerprint??'未知']]),
+        dataTable([['规则',rule=>rule.sourceId],['名称',rule=>rule.label],['别名',rule=>rule.alias??'未知'],
+          ['来源',rule=>rule.sourceRef],['开关',rule=>rule.option??'无'],
+          ['状态',rule=>rule.status],['结果状态',rule=>rule.outcomeStatus]],arr(audit.rules))),
+      detail('既有研究路径 · 自适应研究（'+adaptive.status+'）',
+        facts([['入口',adaptive.entry],['启用',adaptive.enable],['窗口',adaptive.window],['执行',adaptive.execution],
+          ['基准',adaptive.benchmark??'未取得，不设基准']]),
+        dataTable([['规则',rule=>rule.sourceId],['名称',rule=>rule.label],['声明键',rule=>rule.declaredKey]],arr(adaptive.rules))),
+      n('p','只读回执：pending-owner-ruling 保持待裁定，未知环境格保留可核原因与缺项；不显示概率、收益排名或交易、通知、晋级入口。','fy-note'));
+  }
+  if(r.mode==='integrated-research')el.append(environmentMatrixReadout(r));
   if(r.strategyComparison){
     el.append(renderStrategyComparison(r.strategyComparison));
     if(r.strategyComparison.scopeReview?.mode==='native-backtest-scope-review')
