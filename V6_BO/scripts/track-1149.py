@@ -7096,6 +7096,64 @@ def build():
             entry.update(sharedRecoveryProof=recovery_file196,remainingCondition='三入口共用一次实际请求，东财502，已核清旧。待上游恢复后核全页、同批身份、分母及展示。')
         if k=='RT082':
             entry['remainingCondition']='原目录无冻结成员，缺同一行业与概念连续至少20个有效匹配期。24期受控样例不作实证。'
+    wick_file198,wick198=receipt('wick198')
+    require(wick198['symbol']=='600000' and wick198['exactChecks']==wick198['prefixes']*2==228
+            and wick198['disagreements']==0 and wick198['oldDifferences']==39
+            and wick198['oldPredicateDifferences']==[dict(type='predicate-state',date='2026-11-18',
+                id='pattern/shooting-star',expected='matched',actual='not_matched')],'影线算术边界与独立验证不符')
+    fast_file198,fast198=receipt('rt015-198')
+    fast_rc=fast198['recovery']
+    require(fast198['reportSHA256']==pm23['reportSHA256'] and fast198['views']==13
+            and fast198['pairedWindows']==6 and fast198['distinctWindows']==7
+            and fast_rc['noStore'] and fast_rc['width']==390 and fast_rc['servedAt']-fast_rc['interruptedAt']==4987
+            and fast_rc['observed']==46 and fast_rc['confirmation']['nominated']==fast_rc['confirmation']['pending']==44
+            and fast_rc['confirmation']['admitted']==0 and '复核准入 0，撤回 0，待核 44' in fast_rc['display'],
+            '盘中提名路由恢复记录不符')
+    cold_file199,cold199=receipt('cold199')
+    require([(r['role'],r['width']) for r in cold199['results']]==[('edit',1440),('view',390)]
+            and not cold199['notifications'] and all(not r['errors'] and not r['blocked']
+                and not r['hiddenFocusable'] and not r['unavailable'] and
+                {v['view'] for v in r['visited'] if v['length']>0}==
+                set('home opp stock review push assets detect account research advanced more api'.split())
+                for r in cold199['results']),'首开十二页角色、焦点或写操作异常')
+    for entry in result:
+        key=entry['id']
+        if key in ('16.a','16.b','17.a','22.b'):
+            entry.update(wickProof=wick_file198,
+                basis='研究谓词边界已修复，114个截点双谓词独立分数复核一致。'+entry['basis'].split(' · ')[-1],
+                remainingCondition=entry['basis'].split(' · ')[-1]+' 不把日线模式当盘中路径。')
+        if key=='RT015':
+            entry.update(nominationProof=fast_file198,
+                basis='原GET匿名、观看、编辑、错误方法与重复参数已核。12月23日13次真实盘中页面读取，390中断后4987毫秒恢复，46只观察、44待核。',
+                remainingCondition='复核只读路由及恢复，角色验证与实际盘中编辑端取证分别留档。无策略准入及送达结论。')
+        if key=='RT013':
+            entry['remainingCondition']='缺同日板块主力净额及成员原档。只读拒绝、降级和重读已核，不以缺数代替业务正例。'
+        if key in ('UI03','UI04','STATE02'):
+            entry.update(coldNavigationProof=cold_file199)
+            if key in ('UI03','UI04'):
+                entry['basis']='空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。'
+    history_file199,h199=receipt('history199')
+    replay199=h199['views']
+    count199=replay199['counts']
+    require(not h199['live'] and replay199['historicalOnly'] and not replay199['physicalDevice'] and not replay199['pushCalls']
+            and replay199['snapshot']=='41e22afc2b9320a0010e134e' and replay199['day']==h199['prior']['inventory']['day']=='2026-12-22'
+            and len(set(h199['missingCodes']))==len(h199['missingCodes'])==count199['missingHistory']==334
+            and count199['evaluated']==h199['prior']['inventory']['retained']==2652 and count199['invalidHistory']==1
+            and count199['evaluated']+count199['missingHistory']+count199['invalidHistory']==h199['prior']['inventory']['requested']
+            and count199['evaluated']==h199['prior']['notDirect']+h199['prior']['calendarGap']+h199['seed']['files']
+            and h199['seed']['files']==h199['prior']['copied']==2127 and not h199['seed']['liveQuote']
+            and [(v['role'],v['width']) for v in replay199['views']]==[('edit',1440),('view',390)]
+            and len({v['rowsHash'] for v in replay199['views']})==1
+            and all(v['scores']==count199['scored']==502 and v['matches']==count199['matched']==330
+                    and len(v['common'])==75 and v['pages']==dict(scores=11,matches=7)
+                    and v['retryStable'] and v['wrongCursors']==2 for v in replay199['views']),
+            '历史日线复算或双端逐股回执不符')
+    for entry in result:
+        if entry['id'] in ('MD18','C03','C20','FD176','STR01','SYS42'):
+            entry['history199Proof']=history_file199
+        if entry['id']=='MD18':
+            entry.update(basis='12月22日复算2652/2987，复用旧档233，累计补入2419。缺334、隔离1。编辑及观看各核502评分、330命中；2127份连续直采底稿已核摘要。',
+                         remainingCondition='按原件 missingCodes 续核334只，先区分停牌及上市日期，601988冲突单独处理。不覆盖现有有效日线。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
@@ -7161,6 +7219,7 @@ def build():
             if key!='FD191':
                 entry.update(basis='12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。',
                              remainingCondition='补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。')
+        if key=='RT015':entry['reviewWindow']='原盘中恢复回执已取得，可复核'
         if key=='SYS10':
             entry['remainingCondition']='已验证600884隔离中断续跑。待真实触发及跨队列中断时游标、幂等键和待办一致性核对。'
         if key=='SYS11':

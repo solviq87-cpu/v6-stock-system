@@ -1354,20 +1354,26 @@
       "signed": false,
       "reviewProof": "fayo-1149-followup201.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "研究谓词边界已修复，114个截点双谓词独立分数复核一致。307 原号",
+      "wickProof": "fayo-1149-wick198.json",
+      "remainingCondition": "307 原号 不把日线模式当盘中路径。"
     },
     {
       "id": "16.b",
       "signed": false,
       "reviewProof": "fayo-1149-followup201.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "研究谓词边界已修复，114个截点双谓词独立分数复核一致。307 原号",
+      "wickProof": "fayo-1149-wick198.json",
+      "remainingCondition": "307 原号 不把日线模式当盘中路径。"
     },
     {
       "id": "17.a",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "研究谓词边界已修复，114个截点双谓词独立分数复核一致。307 原号",
+      "wickProof": "fayo-1149-wick198.json",
+      "remainingCondition": "307 原号 不把日线模式当盘中路径。"
     },
     {
       "id": "18.a",
@@ -1421,7 +1427,9 @@
       "signed": false,
       "reviewProof": "fayo-1149-path177.json",
       "state": 4,
-      "basis": "307 原号"
+      "basis": "研究谓词边界已修复，114个截点双谓词独立分数复核一致。307 原号",
+      "wickProof": "fayo-1149-wick198.json",
+      "remainingCondition": "307 原号 不把日线模式当盘中路径。"
     },
     {
       "id": "23.a",
@@ -3641,7 +3649,8 @@
       "historyIntakeProof": "fayo-1149-history-intake-181.json",
       "priorityHistoryProof": "fayo-1149-history-priority-182.json",
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
-      "batchHistoryProof": "fayo-1149-history-batch-187.json"
+      "batchHistoryProof": "fayo-1149-history-batch-187.json",
+      "history199Proof": "fayo-1149-history199.json"
     },
     {
       "id": "C04",
@@ -3964,7 +3973,8 @@
       "historyIntakeProof": "fayo-1149-history-intake-181.json",
       "priorityHistoryProof": "fayo-1149-history-priority-182.json",
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
-      "batchHistoryProof": "fayo-1149-history-batch-187.json"
+      "batchHistoryProof": "fayo-1149-history-batch-187.json",
+      "history199Proof": "fayo-1149-history199.json"
     },
     {
       "id": "C21",
@@ -7569,7 +7579,8 @@
       "historyIntakeProof": "fayo-1149-history-intake-181.json",
       "priorityHistoryProof": "fayo-1149-history-priority-182.json",
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
-      "batchHistoryProof": "fayo-1149-history-batch-187.json"
+      "batchHistoryProof": "fayo-1149-history-batch-187.json",
+      "history199Proof": "fayo-1149-history199.json"
     },
     {
       "id": "FD177",
@@ -8852,7 +8863,8 @@
       "read": "已读取",
       "state": 1,
       "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
-      "directoryFailureProof": "fayo-1149-directory-1222.json"
+      "directoryFailureProof": "fayo-1149-directory-1222.json",
+      "remainingCondition": "缺同日板块主力净额及成员原档。只读拒绝、降级和重读已核，不以缺数代替业务正例。"
     },
     {
       "id": "RT014",
@@ -8868,8 +8880,10 @@
       "proof": "fayo-1149-read-roles.json",
       "read": "已读取",
       "state": 1,
-      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
-      "reviewWindow": "最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延"
+      "basis": "原GET匿名、观看、编辑、错误方法与重复参数已核。12月23日13次真实盘中页面读取，390中断后4987毫秒恢复，46只观察、44待核。",
+      "nominationProof": "fayo-1149-rt015-198.json",
+      "remainingCondition": "复核只读路由及恢复，角色验证与实际盘中编辑端取证分别留档。无策略准入及送达结论。",
+      "reviewWindow": "原盘中恢复回执已取得，可复核"
     },
     {
       "id": "RT016",
@@ -10804,7 +10818,7 @@
       "signed": false,
       "reviewProof": "fayo-1149-pool149.json",
       "state": 2,
-      "basis": "12 月 22 日复用 233，新增 2222，收盘复算 2455，缺 531、隔离 1。双宽逐股核 314 命中、初筛评分 502/503。",
+      "basis": "12月22日复算2652/2987，复用旧档233，累计补入2419。缺334、隔离1。编辑及观看各核502评分、330命中；2127份连续直采底稿已核摘要。",
       "sharedHistoryProof": [
         "fayo-1149-shared-intake.json",
         "fayo-1149-shared-history.json"
@@ -10826,7 +10840,8 @@
       "priorityHistoryProof": "fayo-1149-history-priority-182.json",
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
-      "remainingCondition": "逐股比对交易日历与已有日线，先分离停牌和未上市日，仅在来源限制解除后补缺页，复扫比较实评分母。"
+      "history199Proof": "fayo-1149-history199.json",
+      "remainingCondition": "按原件 missingCodes 续核334只，先区分停牌及上市日期，601988冲突单独处理。不覆盖现有有效日线。"
     },
     {
       "id": "MD19",
@@ -11471,6 +11486,7 @@
       "quarantineProof": "fayo-1149-scan-quarantine.json",
       "partialCloseInvalidation": "fayo-1149-close-inplace.json",
       "restoredMatchProof": "fayo-1149-restored-matches.json",
+      "history199Proof": "fayo-1149-history199.json",
       "remainingCondition": "跨日逐页核多策略原始命中、去重键与分母，旧游标跨快照必须拒绝，刷新从新批第一页开始。"
     },
     {
@@ -11545,7 +11561,8 @@
       "historyIntakeProof": "fayo-1149-history-intake-181.json",
       "priorityHistoryProof": "fayo-1149-history-priority-182.json",
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
-      "batchHistoryProof": "fayo-1149-history-batch-187.json"
+      "batchHistoryProof": "fayo-1149-history-batch-187.json",
+      "history199Proof": "fayo-1149-history199.json"
     },
     {
       "id": "STR02",
@@ -11798,7 +11815,8 @@
       "id": "UI03",
       "signed": false,
       "state": 2,
-      "basis": "原台账留证（待集成复核） · 3b3de5d 仅隔离预览",
+      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。",
+      "coldNavigationProof": "fayo-1149-cold199.json",
       "remainingCondition": "以冻结原型为基准，按原卡路径核两宽布局、交互、图表与返回状态，保存差异及影响。"
     },
     {
@@ -11808,8 +11826,9 @@
         "现场2"
       ],
       "state": 2,
-      "basis": "原台账留证（待集成复核） · 9947703 双端读屏",
+      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。",
       "refreshEntryProof": "fayo-1149-refresh-entry.json",
+      "coldNavigationProof": "fayo-1149-cold199.json",
       "remainingCondition": "在新私有目录逐模块核首次打开与缺数据页，排除演示、占位行情和未经授权写入。"
     },
     {
@@ -12087,6 +12106,7 @@
       "state": 4,
       "basis": "307 原号",
       "quarantineProof": "fayo-1149-scan-quarantine.json",
+      "coldNavigationProof": "fayo-1149-cold199.json",
       "remainingCondition": "撤去单项必要输入，核下游未判定且其他股票继续处理。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
