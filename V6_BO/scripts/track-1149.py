@@ -7287,6 +7287,34 @@ def build():
         if entry['id']=='EV04':
             entry.update(basis='2652股按归档口径独立复算六条件，逐股命中名单与三态合计相符。双宽各核282个排名区间并修正6处同值偏移。',
                          remainingCondition='全市场排名及板块无正例，需完整换手与板块批次、全策略及首次可知时间证据。')
+    ci_file,ci=receipt('ci212')
+    upgrade_file,upgrade=receipt('upgrade212')
+    target=upgrade['packages'][-1]
+    require(ci['commit']==target['sha']=='8ad99488f37c2aff52251bb62de5290f04ebebd1'
+            and target['sha256']=='e12ca8bdda28d65112215648c4cb3bd7abcfdb25dc44646a72d8d8de59bb0d26'
+            and [sum(x['conclusion']==state for x in ci['checks']) for state in ('success','skipped')]==[14,11]
+            and len(ci['checks'])==25 and not upgrade['completeForScope']
+            and (upgrade['counts']['matched'],upgrade['counts']['scored'])==(13,25),'核对候选包与逐提交检查范围')
+    radar_file,radar=receipt('radar213')
+    cov=radar['coverage']
+    require(not radar['live'] and not radar['pushCalls'] and radar['archivedRoots']==8
+            and cov['day']=='2026-12-23' and cov['listed']==cov['processedListed']==5583
+            and not cov['fullMarketCertified'] and not cov['canTrade']
+            and [(p['role'],p['width']) for p in radar['paths']]==[('edit',1440),('view',390)]
+            and all('处理中' in p['states'][0]['queue'] and '待处理已清空' in p['states'][-1]['queue']
+                    and p['states'][-1]['levels']==[[5583,5583]]*2
+                    and all(x['version']==cov['snapshotVersion'] for x in p['states']) for p in radar['paths']),
+            '12月23日历史队列批次或双宽进度不符')
+    for entry in result:
+        k=entry['id']
+        if k in ('SYS32','REPORT14','SYS49'):
+            entry.update(upgrade212Proof=upgrade_file,ci212Proof=ci_file)
+        if k=='SYS32':
+            entry['basis']='0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。'
+        if k=='SYS49':
+            entry['basis']+=' 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。'
+        if k in ('R07','R14','R15'):
+            entry.update(queue213Proof=radar_file,basis='12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。缺同批新信号联动，非盘中验收。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

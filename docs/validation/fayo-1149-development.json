@@ -10144,7 +10144,8 @@
       "signed": false,
       "proof": "fayo-1149-radar-native.json",
       "state": 1,
-      "basis": "编辑与查看双宽原雷达、行情总览、审查历史无当日进度，未证明有信号回执"
+      "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。缺同批新信号联动，非盘中验收。",
+      "queue213Proof": "fayo-1149-radar213.json"
     },
     {
       "id": "R08",
@@ -10199,7 +10200,8 @@
       "reviewProof": "fayo-1149-radar202.json",
       "proof": "fayo-1149-radar202.json",
       "state": 1,
-      "basis": "承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。"
+      "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。缺同批新信号联动，非盘中验收。",
+      "queue213Proof": "fayo-1149-radar213.json"
     },
     {
       "id": "R15",
@@ -10207,7 +10209,8 @@
       "reviewProof": "fayo-1149-radar202.json",
       "proof": "fayo-1149-radar202.json",
       "state": 1,
-      "basis": "承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。"
+      "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。缺同批新信号联动，非盘中验收。",
+      "queue213Proof": "fayo-1149-radar213.json"
     },
     {
       "id": "R16",
@@ -10562,7 +10565,9 @@
       "exportIntegrityProof": "fayo-1149-export-integrity.json",
       "checkRunProof": "fayo-1149-ci196.json",
       "upgrade196Proof": "fayo-1149-upgrade196.json",
-      "upgrade201Proof": "fayo-1149-upgrade201.json"
+      "upgrade201Proof": "fayo-1149-upgrade201.json",
+      "upgrade212Proof": "fayo-1149-upgrade212.json",
+      "ci212Proof": "fayo-1149-ci212.json"
     },
     {
       "id": "MD01",
@@ -11413,12 +11418,14 @@
       ],
       "proof": "fayo-1149-upgrade-replay.json",
       "state": 1,
-      "basis": "6a327f11 与 6cee552b 各2644文件核对，隔离升级双角色原样本13命中、25评分一致。后续断网修复不在此包内。",
+      "basis": "0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "rankMatrixProof": "fayo-1149-matrix211.json",
       "checkRunProof": "fayo-1149-ci196.json",
       "upgrade196Proof": "fayo-1149-upgrade196.json",
-      "upgrade201Proof": "fayo-1149-upgrade201.json"
+      "upgrade201Proof": "fayo-1149-upgrade201.json",
+      "upgrade212Proof": "fayo-1149-upgrade212.json",
+      "ci212Proof": "fayo-1149-ci212.json"
     },
     {
       "id": "SYS33",
@@ -11578,9 +11585,11 @@
       "id": "SYS49",
       "signed": false,
       "state": 2,
-      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。",
+      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。",
       "checkRunProof": "fayo-1149-ci196.json",
-      "offline202Proof": "fayo-1149-offline202.json"
+      "offline202Proof": "fayo-1149-offline202.json",
+      "upgrade212Proof": "fayo-1149-upgrade212.json",
+      "ci212Proof": "fayo-1149-ci212.json"
     },
     {
       "id": "STR01",
