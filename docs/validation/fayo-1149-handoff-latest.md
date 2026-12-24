@@ -2,6 +2,15 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-97～99 三项真实业务增量（调度回执、治理历史与注册缺口逐项）
+
+- 证据：[WB-97 scheduleTrace 接进终端工作台](workbuddy-terminal-workbench-schedule-trace-20261224.json)、[WB-98 modelHistory 接进智能中心 L2](workbuddy-intelligence-view-model-history-20261224.json)、[WB-99 dtl 注册缺口逐项接进就绪面](workbuddy-readiness-dtl-registry-gaps-20261224.json)、[阶段性统一复验 UNIFIED-12](workbuddy-staged-uniform-recheck-20261224-11.json)。三项均把既有能力接进原真实用户路径，无独立函数/测试/文档式完成声明。
+- 批前核对：上一批网络恢复后远端与本地同为 `df63e2e6f7d5c986ee2eb372b78e752d72d48a54`（git ls-remote / fetch tracking / GitHub API 一致）、无未推送提交、工作树干净；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。按 UNIFIED-11 已登记的 recon-wb97 前 3 候选直接开发，备料清零。
+- 业务链追踪：WB-97 沿 server.js:739-740/:25502-25510 的 tracedInterval 真实定时器 → system-readiness.js:359 projectScheduledTrace（runtime-trace.js:411-462）→ /api/system/readiness → client.js:287 → app.js:653 → terminal-workbench.js:399 paintReadiness，并把 schedule 纳入 :406 stamp 去重键；WB-98 沿 fayo-research-governance.js:388 → intelligence-research.js:1041-1045 → research-workspace-job.js:280 → /api/decision-center/research → intelligence-view.mjs L2 panel；WB-99 沿 dtl-rerun-schedule.js:50-62 gaps[] → buildSystemReadiness → /api/system/readiness → projectReadinessDiagnostics → readinessPanel（WB-84/91 已闭合链），并同步 3 处既有精确键断言（真实测试合同变更，非环境门）。三项均不改 IN 闭包生产者或 server.js。
+- 主代理统一复验：3 个新增测试组合 21/21/0、0 skipped；各项红→绿 7/7→0/7→7/7、7/7→0/7→7/7、27/26/1→27/16/11→27/26/1；WB-97 三文件组合 43/43/0、WB-98 组合 19/19/0、WB-99 四文件组合唯一失败 #27 为 `system-readiness-dtl-rerun-registry.test.js:108` 的 HEAD 既有基线断言 bug（WB-91 阶段已登记同一条，红态 HEAD 生产文件状态同样失败），如实登记、不擅自修改、条件跳过不计通过。C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致；`npm run check` failures=[]、`git diff --check`=0、11 个代码文件语法检查全通过，7 个已跟踪文件共 195 insertions/14 deletions；闭包 456 文件、fingerprint `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4` 与四份名单不变，旧诊断不需重跑。
+- 下一批备料清零，需重新侦察识别下一项依赖已满足的未完成任务。本批新登记的小缺口：`marketPublicationTiming` 仍 public 0 消费；`readiness-diagnostics.mjs` 未纳入 scheduleTrace；`modelHistory.candidates` 逐候选明细需另立合同；WB-97 时效基准用 result.asOf、客户端时钟偏差需外部监督确认。保留阻塞：80.e 上游口径差异（真实链恒 unknown，修复需改 IN 闭包或归属方裁定）、C4（public-stock-history.js:230-242 外层 receipt，IN 闭包字节变更）、C3（research-explanation-contract 接 validateResearchOutput 会令闭包 456→457）、第五健康族（落点 server.js 在 signal FILES(25) 名单内），均须先裁决名单/指纹代价；既有排除项按原条件保留。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy WB-95～96 两项真实业务增量（上下游缺口闭合）
 
 - 证据：[WB-95 I05 反证 contract 只读 verdict 接进证据工作台](workbuddy-evidence-workbench-reverse-evidence-20261224.json)、[WB-96 两投影只读回执接进原研究页](workbuddy-environment-strategy-registry-readout-20261224.json)、[阶段性统一复验 UNIFIED-11](workbuddy-staged-uniform-recheck-20261224-10.json)。两项均把既有能力接进原真实用户路径，无独立函数/测试/文档式完成声明。
