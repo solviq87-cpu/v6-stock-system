@@ -442,6 +442,9 @@ def observed_post_rows(rows):
     result=[]
     for row in rows:
         record=project(row,'code price quoteAt quoteSource score canTrade canNotify quoteUse historyThrough historyScope historySource historyReceivedAt')
+        speed=row.get('speedObservation')
+        if isinstance(speed,dict):
+            record['speedObservation']=project(speed,'kind source field unit code price priceBasis value quoteAt receivedAt recordId priceRecordId supplemented')
         opening=row.get('openingEvidence')
         if isinstance(opening,dict):
             record['openingEvidence']=project(opening,'code price quoteAt receivedAt amount source')
@@ -503,9 +506,11 @@ def rendered_pool_cards(view):
                 const raw=el.querySelector('[data-price-role='+role+'] strong')?.textContent.trim().replaceAll(',','');
                 return raw&&Number.isFinite(Number(raw))?Number(raw):null;
             };
+            const speed=el.querySelector('[data-native-speed]');
             const opening=el.querySelector('[data-opening-code]');
             return {code:el.dataset.code,current:price('current'),record:price('record'),
                 visible:el.getClientRects().length>0,
+                nativeSpeed:speed?.dataset.nativeSpeed===el.dataset.code&&speed.getClientRects().length?speed.innerText:null,
                 opening:opening?.dataset.openingCode===el.dataset.code?opening.innerText:null,
                 reasons:[...el.querySelectorAll('.fy-reason-tags .fy-tag')].map(t=>t.innerText)};
 
@@ -529,7 +534,30 @@ def alternate_layout(view,panel,data,stamp,width,first):
                     fieldComparisons=second['fieldComparisons'],mode='same-page-resize')
 
 
-def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gaps=None):
+def native_screen(data,stamp,now,cards):
+    # Trigger only on a visible native receipt for this publication. A price
+    # movement or a valid current quote by itself cannot certify f22.
+    sample=matched_recompute(data,stamp,now,cards)
+    if not sample or data.get('stockSnapshotVersion')!=stamp['snapshotVersion'] or data.get('stockSnapshotAt')!=stamp.get('stockSnapshotAt'):
+        return
+    shown={c['code']:c for c in cards}
+    for row in data['items']:
+        p=row.get('speedObservation') or {}
+        card=shown[row['code']]
+        line=re.match(r'^东财 f22 原生涨速 ([0-9]+(?:[.][0-9]+)?)%',card.get('nativeSpeed') or '')
+        if not (isinstance(p,dict) and card.get('visible') and line and float(line[1])==p.get('value')
+                and p.get('kind')=='native' and p.get('source')=='eastmoney' and p.get('field')=='f22'
+                and p.get('unit')=='percent' and p.get('code')==row['code'] and p.get('price')==row['price']
+                and p.get('priceBasis')==row.get('priceBasis')=='unadjusted'
+                and all(isinstance(p.get(k),str) and re.fullmatch(r'[a-f0-9]{64}',p[k]) for k in ('recordId','priceRecordId'))
+                and type(p.get('value')) in (float,int) and math.isfinite(p['value']) and p['value']>=0
+                and counts(p.get('quoteAt'),p.get('receivedAt'),stamp.get('stockSnapshotAt'))
+                and row.get('quoteAt')==p['quoteAt']<=p['receivedAt']<=now
+                and now-p['quoteAt']<=15000 and session(p['quoteAt'])==session(now)):return
+    return dict(sample,records=observed_post_rows(data['items']))
+
+
+def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gaps=None,paired_post=None):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=900),
                                        has_touch=mobile,is_mobile=mobile)
@@ -556,46 +584,63 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
         if read_only:
             panel.filter(has_text='读取结果').wait_for()
         if session(clock())!=session(stamp['publishedAt']):return None
-        if not read_only:
-            with view.expect_response(lambda r:matching(r,'POST'),timeout=60000) as ack:
-                view.get_by_role('button',name='盘中重算本池',exact=True).click()
-            data=ack.value.json()
-            now=clock()
-            if ack.value.status!=200 or data.get("locked") or data.get("ok") is False:
-                if gaps is not None:
-                    gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,http=ack.value.status,
-                                     **pool_gap(data,stamp,now)))
-                return None
-            panel=panel.filter(has_text='主动重算')
-            try:
-                panel.wait_for(timeout=2000)
-                panel.locator('summary').evaluate("el=>{if(!el.parentElement.open)el.click()}")
-                panel.locator('p').first.wait_for(timeout=1000)
-                readout=panel.inner_text()
-            except Exception:
-                if gaps is not None:
-                    issue=view.locator('.fy-note:visible').filter(has_text='竞价共振未判定 · 当日竞价证据不可用')
-                    reason=issue.first.inner_text()[:180] if name=='auction' and issue.count() else None
-                    gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,missingReceipt=True,
-                                     displayedReason=reason,
-                                     **pool_gap(data,stamp,now)))
-                return None
-        cards=rendered_pool_cards(view)
-        now=clock()
-        sample=matched_recompute(data,stamp,now,cards)
-        receipt={} if read_only else dict(postReceipt=recompute_receipt(data,stamp,now,readout,cards))
-        if not sample and gaps is not None:
-            first=receipt.get('postReceipt')
-            if first and first['sameBatch'] and first['sameCodes'] and now-stamp['publishedAt']>15000:
-                # The instant window has closed. Keep the original even if resizing fails.
+        def capture(read_only,data,panel,gaps):
+            if not read_only:
+                if paired_post is not None:
+                    oldest=min(min(q['quoteAt'] for q in initial_sample['quotes']),
+                               min(r['speedObservation']['quoteAt'] for r in initial_sample['records']))
+                    remaining=15000-(clock()-oldest)
+                    if remaining<=0:return
+                with view.expect_response(lambda r:matching(r,'POST'),timeout=60000) as ack:
+                    view.get_by_role('button',name='盘中重算本池',exact=True).click(timeout=remaining if paired_post is not None else 15000)
+                data=ack.value.json()
+                now=clock()
+                if ack.value.status!=200 or data.get("locked") or data.get("ok") is False:
+                    if gaps is not None:
+                        gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,http=ack.value.status,
+                                         **pool_gap(data,stamp,now)))
+                    return None
+                panel=panel.filter(has_text='主动重算')
                 try:
-                    layout=alternate_layout(view,panel,data,stamp,width,first)
-                    if layout:first['alternateLayout']=layout
-                except Exception as error:
-                    first['layoutError']=type(error).__name__
-            gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,screenRows=len(cards),
-                             **receipt,**pool_gap(data,stamp,now)))
-        return dict(sample,width=width,**receipt) if sample else None
+                    panel.wait_for(timeout=2000)
+                    panel.locator('summary').evaluate("el=>{if(!el.parentElement.open)el.click()}")
+                    panel.locator('p').first.wait_for(timeout=1000)
+                    readout=panel.inner_text()
+                except Exception:
+                    if gaps is not None:
+                        issue=view.locator('.fy-note:visible').filter(has_text='竞价共振未判定 · 当日竞价证据不可用')
+                        reason=issue.first.inner_text()[:180] if name=='auction' and issue.count() else None
+                        gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,missingReceipt=True,
+                                         displayedReason=reason,
+                                         **pool_gap(data,stamp,now)))
+                    return None
+            cards=rendered_pool_cards(view)
+            now=clock()
+            sample=(native_screen if name=='intraday' else matched_recompute)(data,stamp,now,cards)
+            receipt={} if read_only else dict(postReceipt=recompute_receipt(data,stamp,now,readout,cards))
+            if name=='intraday' and not read_only:
+                post=receipt.get('postReceipt')
+                if not post or not post['sameBatch'] or not post['sameCodes']:sample=None
+            if not sample and gaps is not None:
+                first=receipt.get('postReceipt')
+                if first and first['sameBatch'] and first['sameCodes'] and now-stamp['publishedAt']>15000:
+                    # The instant window has closed. Keep the original even if resizing fails.
+                    try:
+                        layout=alternate_layout(view,panel,data,stamp,width,first)
+                        if layout:first['alternateLayout']=layout
+                    except Exception as error:
+                        first['layoutError']=type(error).__name__
+                gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,screenRows=len(cards),
+                                 **receipt,**pool_gap(data,stamp,now)))
+            return dict(sample,width=width,**receipt) if sample else None
+        initial_sample=capture(read_only,data if read_only else None,panel,gaps)
+        if (initial_sample and paired_post is not None and name=='intraday' and read_only
+                and re.fullmatch(r'http://127[.]0[.]0[.]1:[0-9]+',base)):
+            try:
+                paired_post['screen']=capture(False,None,panel,paired_post['gaps'])
+            except Exception as exc:
+                paired_post['gaps'].append(dict(version=stamp['snapshotVersion'],width=width,at=clock(),error=type(exc).__name__))
+        return initial_sample
     finally:
         view.close()
 
@@ -819,6 +864,12 @@ def matched_pair(samples,version):
     def identity(sample):
         return sorted((q['code'],q['quoteSource'],q['price'],q['quoteAt'],q['receivedAt']) for q in sample['quotes'])
     if not current[0]['quotes'] or identity(current[0])!=identity(current[1]):return
+    if any('records' in s for s in current):
+        # For momentum, both screens must also agree on the original speed observation.
+        def speeds(screen):
+            return {r['code']:r.get('speedObservation') for r in screen.get('records',[])}
+        a,b=map(speeds,current)
+        if not a or a!=b or not all(a.values()):return
     return dict(version=version,verifiedWidths=[390,1440],screens=current)
 
 
@@ -826,9 +877,10 @@ def paired_window(result,page,base,token,stamp,read,post_first):
     """At most one manual operation per width and pool in this publication."""
     version=stamp['snapshotVersion']
     reads=[(key,next(n for n,p in RECOMPUTE.values() if p==path),path,True) for key,path in POOLS.items()]
-    posts=[(key,*RECOMPUTE[key],False) for key in ('FD191','FD209')]
+    posts=[(key,*RECOMPUTE[key],False) for key in ('FD191','FD209') if key in result.get('ids',RECOMPUTE)]
     for key,name,path,readonly in (posts+reads if post_first else reads+posts):
-        if key in result['evidence']:continue
+        strong=key=='FD229' and 'FD238' in result.get('ids',[]) and 'FD238' not in result['evidence']
+        if key in result['evidence'] and not strong:continue
         group='pool' if readonly else 'recompute'
         screens=result.setdefault(group+'Screens',{}).setdefault(key,[])
         gaps=result.setdefault(group+'Gaps',{}).setdefault(key,[])
@@ -838,8 +890,14 @@ def paired_window(result,page,base,token,stamp,read,post_first):
             if clock()-stamp['publishedAt']>15000:return
             try:
                 before=len(gaps)
-                item=recompute_screen(page,base,token,width,name,path,stamp,read_only=readonly,gaps=gaps)
+                extra={'gaps':result.setdefault('recomputeGaps',{}).setdefault('FD238',[])} if strong else None
+                item=recompute_screen(page,base,token,width,name,path,stamp,read_only=readonly,gaps=gaps,paired_post=extra)
                 if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:return
+                if extra and extra.get('screen'):
+                    posted=result.setdefault('recomputeScreens',{}).setdefault('FD238',[])
+                    posted.append(extra['screen'])
+                    pair=matched_pair(posted,version)
+                    if pair:result['evidence']['FD238']=pair
                 if not item:
                     # A missing instant quote does not invalidate the independent
                     # POST field observations. Keep both widths if time permits.
@@ -848,7 +906,7 @@ def paired_window(result,page,base,token,stamp,read,post_first):
                     break
                 screens.append(item)
                 pair=matched_pair(screens,version)
-                if pair:result['evidence'][key]=pair
+                if pair:result['evidence'].setdefault(key,pair)
             except Exception as exc:
                 gaps.append(dict(version=version,width=width,at=clock(),error=type(exc).__name__))
                 break
@@ -896,7 +954,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
     next_radar_check=0
     if paired:
         pending=[]
-        ids=[k for k in ids if k!='FD238']+['R17']
+        ids.append('R17')
     if skip_lock:ids.remove('FN029')
     attempted=skip_lock
     def issue(key,err):

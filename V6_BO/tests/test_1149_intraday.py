@@ -287,6 +287,70 @@ class RadarScoreCapture(unittest.TestCase):
 
 
 class PairedPost(unittest.TestCase):
+    def test_strong_requires_native_visible_speed_and_same_pair(self):
+        now=at('10:10')
+        stamp=dict(snapshotVersion='b'*64,publishedAt=now-100,stockSnapshotAt=now-100)
+        quote=dict(code='600519',quoteSource='eastmoney',price=100.25,quoteAt=now-15000,receivedAt=now-500,
+                   publishedAt=stamp['publishedAt'],tradeDate=day,quoteStatus='recent-unverified',
+                   canTrade=False,canNotify=False,verifiedLive=False,priceBasis='unadjusted')
+        speed=dict(kind='native',source='eastmoney',field='f22',unit='percent',code=quote['code'],price=quote['price'],
+                   priceBasis='unadjusted',value=0,quoteAt=quote['quoteAt'],receivedAt=now-500,recordId='a'*64,priceRecordId='a'*64)
+        row=dict(quote,currentCardObservation=dict(**stamp,quote=quote),speedObservation=speed)
+        data=dict(items=[row],stockSnapshotVersion=stamp['snapshotVersion'],stockSnapshotAt=stamp['stockSnapshotAt'])
+        card=dict(code=row['code'],record=row['price'],current=row['price'],nativeSpeed='东财 f22 原生涨速 0%',visible=True)
+        check=m['native_screen']
+        sample=check(data,stamp,now,[card])
+        self.assertTrue(sample)
+        self.assertIsNone(check(data,stamp,now+1,[card]))
+        self.assertIsNone(check(data,stamp,now,[dict(card,nativeSpeed='原生涨速依据待核对')]))
+        self.assertIsNone(check(data,stamp,now,[dict(card,nativeSpeed='东财 f22 原生涨速 1%')]))
+        for bad in (None,dict(speed,field='pct'),dict(speed,code='600884'),dict(speed,receivedAt=now+1)):
+            self.assertIsNone(check(dict(data,items=[dict(row,speedObservation=bad)]),stamp,now,[card]))
+        # Exercise the same-page continuation with a local test double, never
+        # an actual endpoint. At exactly 15 s the read is valid but cannot
+        # leave any time for a fresh second action.
+        from contextlib import nullcontext
+        for host,tick,clicks in [('http://127.0.0.1:3000',now-100,1),
+                                 ('http://127.0.0.1:3000',now,0),('https://example.org',now-100,0)]:
+            outer=Mock()
+            view=outer.context.browser.new_page.return_value
+            ack=Mock(status=200)
+            ack.json.return_value=dict(data,asOf=now-100)
+            view.expect_response.side_effect=lambda check,**kwargs:nullcontext(Mock(value=ack))
+            view.locator.return_value.filter.return_value.inner_text.return_value='主动重算'
+            extra={'gaps':[]}
+            with patch.dict(m['recompute_screen'].__globals__,clock=lambda:tick,rendered_pool_cards=lambda _:[card]):
+                initial=m['recompute_screen'](outer,host,'test',390,'intraday','intraday-strong',stamp,
+                                               read_only=True,gaps=[],paired_post=extra)
+            self.assertTrue(initial)
+            self.assertEqual(view.goto.call_count,1)
+            self.assertEqual(view.get_by_role.return_value.click.call_count,clicks,extra)
+            self.assertEqual(bool(extra.get('screen')),bool(clicks),extra)
+            self.assertFalse(extra['gaps'])
+        a,b=[dict(sample,width=w) for w in (1440,390)]
+        self.assertTrue(m['matched_pair']([a,b],sample['version']))
+        b['records']=[dict(row,speedObservation=dict(speed,recordId='d'*64))]
+        self.assertIsNone(m['matched_pair']([a,b],sample['version']))
+
+    def test_strong_posts_use_only_existing_same_width_read_pages(self):
+        stamp=dict(snapshotVersion='current',publishedAt=at('10:00'))
+        read=lambda _:dict(marketAcquisition=stamp)
+        for enabled in (False,True):
+            calls=[]
+            result=dict(evidence={'FD182':{},'FD200':{}},ids=['FD229']+(['FD238'] if enabled else []))
+            def screen(page,base,token,width,name,path,stamp,*,read_only,gaps,paired_post):
+                self.assertTrue(read_only)
+                calls.append((width,name))
+                q=dict(code='600519',quoteSource='eastmoney',price=12,quoteAt=at('10:00'),receivedAt=at('10:00'))
+                sample=dict(width=width,version='current',quotes=[q])
+                if paired_post is not None:paired_post['screen']=dict(sample,postReceipt=dict(sameBatch=True))
+                return sample
+            with patch.dict(m['paired_window'].__globals__,clock=lambda:at('10:00:01'),recompute_screen=screen):
+                m['paired_window'](result,None,None,None,stamp,read,True)
+            self.assertEqual(calls,[(390,'intraday'),(1440,'intraday')])
+            self.assertIn('FD229',result['evidence'])
+            self.assertEqual(enabled,'FD238' in result['evidence'])
+
     def test_prior_gap_cannot_trigger_second_click(self):
         result=dict(evidence={},recomputeGaps={'FD191':[dict(version='old',width=390,postReceipt=dict(sameBatch=True))]})
         stamp=dict(snapshotVersion='current',publishedAt=at('10:00'))
