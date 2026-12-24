@@ -7315,6 +7315,16 @@ def build():
             entry['basis']+=' 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。'
         if k in ('R07','R14','R15'):
             entry.update(queue213Proof=radar_file,basis='12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。缺同批新信号联动，非盘中验收。')
+    session214_file,session214=receipt('session214')
+    require(session214['temporary'] and not session214['physicalDevice'] and not session214['pushCalls']
+            and [(v['entry'],v['width']) for v in session214['observations']
+                 if v['privateDomRemoved'] and not v['writes'] and v['roles']==['view','edit','anonymous','view']]
+                ==[('/',1440),('/m',390)],'双入口会话恢复或退出清理异常')
+    for entry in result:
+        if entry['id'] in ('STATE07','STATE08'):
+            entry.update(sessionRecoveryProof=session214_file,authorityIsolationProof=iso_file,
+                         isolatedSessionTransitionProof=transition_file,browserSessionProof=session_file)
+            entry['basis']+=' 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。'
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
