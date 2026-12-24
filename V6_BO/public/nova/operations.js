@@ -1201,6 +1201,32 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
     emergency.addEventListener('toggle',()=>{if(!emergency.open)recovery.value='';});
     const fields=[field('操作',mode),el('div',{class:'fy-stack'},field('机器人地址',hook),reveal,el('small',{},'直接粘贴原始链接；请逐字符核对。格式正确不代表网关受理。')),field('签名密钥',secret),confirmPassword(),
       data.requiresOtp?otp.element:null,data.requiresOtp?emergency:null];
+    // A disconnected POST may already have committed. Retire the draft and
+    // the old revision together. Recovery must be a read, never another POST.
+    function uncertain(message){
+      if(activeCard()){
+        clearHook();
+        receipts.set(kind,message);
+        card.removeAttribute('data-setting-revision');
+        card.replaceChildren(notice(label+' · '+message),reload);
+      }
+      throw Error(message);
+    }
+    async function writeChannel(body){
+      const message='保存结果未确认，请重新读取通道状态后再操作。';
+      let result;
+      try{result=await mutation(ctx,'/api/settings/feishu',body);}
+      catch(error){
+        if(ctx.signal?.aborted||error?.body?.ok===false)throw error;
+        return uncertain(message);
+      }
+      if(result?.ok!==true)return uncertain(message);
+      return result;
+    }
+    async function readAfterWrite(){
+      try{return await request(ctx,'/api/settings/feishu');}
+      catch{return uncertain('已收到写入回执，当前状态未确认，请重新读取。');}
+    }
     const invoke=async(action,values)=>{
       const body={channel:kind,action,expectedRevision:data.revision};
       if(action!=='disable'){
@@ -1218,7 +1244,7 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
         }
       }
       showHook(false);
-      return mutation(ctx,'/api/settings/feishu',body);
+      return action==='test'?mutation(ctx,'/api/settings/feishu',body):writeChannel(body);
     };
     const form=settingForm(ctx,{title:label+'配置',description:'地址从飞书机器人设置完整复制。签名与地址属于同一机器人；留空沿用已保存值。测试仅在明确操作后发送，停用将清除该路由凭据。',controls:fields,cancel:()=>{clearDraft();otp.clear();},confirmText:'请逐字符核对机器人地址与原始链接完全一致，再确认保存。',
       secondary:{label:'发送测试消息',run:async values=>{
@@ -1229,12 +1255,11 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
       save:async values=>{
         const action=values.get('mode');
         const r=await invoke(action,values);
-        if(r?.ok!==true)throw Error('未取得保存回执。');
         // Even if the readback fails after a successful write, do not retain draft secrets.
         form.reset();otp.clear();clearDraft();
-        const fresh=await request(ctx,'/api/settings/feishu');
+        const fresh=await readAfterWrite();
         if(!channelReceiptMatches(data,kind,action,r,fresh))
-          throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
+          return uncertain('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
         if(r.stage==='awaiting_confirmation'){
           readback(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
           return '等待候选通道确认。';
@@ -1252,7 +1277,7 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
       save:async values=>{
         let r;
         try{
-          r=await mutation(ctx,'/api/settings/feishu',{action:'confirm',channel:'private',ticket:data.pending.ticket,
+          r=await writeChannel({action:'confirm',channel:'private',ticket:data.pending.ticket,
             code:values.get('candidateCode'),expectedRevision:data.revision});
         }catch(error){
           if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&activeCard()){
@@ -1270,9 +1295,9 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
           }
           throw error;
         }
-        const fresh=await request(ctx,'/api/settings/feishu');
+        const fresh=await readAfterWrite();
         if(!channelReceiptMatches(data,kind,'confirm',r,fresh))
-          throw Error('未能读回新私密通道，请刷新状态核对。');
+          return uncertain('未能读回新私密通道，请刷新状态核对。');
         readback(fresh,'已确认并读回新的私密通道。');
         return '已保存并读回。';
       }

@@ -7362,6 +7362,17 @@ def build():
     for entry in result:
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry['basis']+=' 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。'
+    file217_channel,channel217=receipt('channel217')
+    require(channel217['localFixture'] and not channel217['externalDelivery']
+            and [(r['width'],r['drop']) for r in channel217['views']
+                 if r['posts']==r['localInbox']==r['revision']==1 and r['restored'] and r['cleared'] and r['privateUnchanged']]
+            ==[(w,loss) for w in (1440,390) for loss in ('post','readback')]
+            and all(channel217['control'][k]==v for k,v in channel84.items() if k!='at'),
+            '通道中断后草稿、版本、重复写或重启恢复异常')
+    for entry in result:
+        if entry['id'] in ('UI12','C25','STATE06','STATE08'):
+            entry.update(channelInterruptionProof=file217_channel)
+            entry['basis']+=' 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。'
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
