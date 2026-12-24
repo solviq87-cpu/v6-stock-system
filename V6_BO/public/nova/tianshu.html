@@ -5992,7 +5992,9 @@ async function drawKline(){
   html+="<text x='"+(X0-6)+"' y='"+(VY1+4)+"' font-size='11' fill='var(--faint)' text-anchor='end'>量</text>";
   Array.from(new Set([0,Math.floor(n/2),n-1])).forEach(function(i2){
     var cx=X0+step*i2+step/2;
-    html+="<text x='"+cx+"' y='242' font-size='11' fill='var(--faint)' text-anchor='middle' font-family='var(--mono)'>"+esc(period.endsWith("m")?raw[i2].label.slice(-5):raw[i2].label)+"</text>";
+    // Keep the final date inside the fixed chart viewport on dense series.
+    var anchor=i2===n-1&&cx>600?"end":"middle";
+    html+="<text x='"+cx+"' y='242' font-size='11' fill='var(--faint)' text-anchor='"+anchor+"' font-family='var(--mono)'>"+esc(period.endsWith("m")?raw[i2].label.slice(-5):raw[i2].label)+"</text>";
   });
   svg.innerHTML=html;
   var last=kCandles[kCandles.length-1],pname=$("#kTabs [data-k='"+period+"']")?.textContent||period;
