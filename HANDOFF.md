@@ -1,3 +1,25 @@
+## 2026-12-24 · WB-20261224-63 收盘快照行不利声明门
+
+[验证证据](docs/validation/workbuddy-closing-snapshot-adverse-gate-20261224.json)。同一 `stocks_snapshot.json` 的版本身份由 market-snapshot-runtime.js:74-75 与 exchange-roster.js:446-453 绑定，但 `src/server/closing-snapshot-reference.js:50-53` 行级只拒 stale / sourceConflict / quoteSourceConflict / conflict；现复用既有 `marketEvidenceAdverse` 在行级 continue 追加判定，保留原时钟/身份/冲突判定与短路顺序，不扩到文件级或 chooseDuplicate。真实消费者为 em.js:1346-1349 `_snapRefMap` → :1464、:1538 → :1352 `_refVolumeInKlineUnit` 的当日 K 线重建。红绿 7 项 5 通过 2 失败 → 7/7；相邻组合 A 8 文件 102/102（HEAD 基线共享 95/95）、组合 B 6 文件 74/68/6 与 HEAD 失败编号逐条一致。C03/C37 与 1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-62 机会雷达合法空结果不利证据门
+
+[验证证据](docs/validation/workbuddy-opportunity-radar-adverse-scan-gate-20261224.json)。`src/server/opportunity-radar.js` 的 emptyMissing 原先只核当日性、qualified 与 `validateScanEvidence` 漏斗；从 `candidateScanReceipt.scanEvidence` 透传的证据带撤回/模拟/冲突/失效声明仍得「合法空结果」，与 reference-strategy-stats.js（WB-54）、market-display-snapshot.js:199-213、scan-market-scores.js:15-22 的同回执合同不一致。现复用 `marketEvidenceAdverse` 并补 ok/error/pending 与 checkedAt 当日性，向既有 `statusEvidenceMissing` 追加原因，不新增状态枚举或改 status 优先级。红绿 23 项 1 通过 22 失败 → 23/23；相邻 5 文件 51/38/13，13 个既有 Windows 环境门失败编号与 HEAD 基线逐条一致。项目检查 failures=[]。C03/C37 与 1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-60 雷达事实分支不利来源门
+
+[验证证据](docs/validation/workbuddy-radar-fact-adverse-gate-20261224.json)。`intelligence-visuals.js:77` 的 fact 分支原只用自有 `real()` 浅层检查，撤回/冲突/失效/模拟的 factorScores 仍可成为 observed 雷达轴；现追加 `!marketEvidenceAdverse(fact)`（默认参数，与 scan-market-scores.js、strategy-evidence-replay.js:57 一致）。关键边界：`chinaDay(fact.knownAt)<=day`、`:70` attributedTimes 与 factTimes 为空时回退 sourceTimes **均未改**，因为真实财报历史回执的 knownAt 比决策 day 早 5 天（decision-evidence.js:132-169、decision-evidence.test.js:160 断言 radar.known===9）；实测真实 fundamental/liquidity/risk 对象在默认与 historical:true 两种口径下 adverse 均为 false。红绿 14 项 13 通过 1 失败 → 14/14；decision-evidence.test.js #9 真实九维链仍通过，决策中心 7 文件组合 HEAD 90/73/17 → 92/75/17，17 个既有环境门失败编号逐条一致。C03/C37 与 1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-59 回测与归因复用历史不利证据门
+
+[验证证据](docs/validation/workbuddy-historical-adverse-evidence-gate-20261224.json)。`assertAdmissibleHistoricalEvidence`（复用 `marketEvidenceAdverse({historical:true})`）原只有行情中心与 feed consensus 两个消费者，`runValidatedBacktest` 与 `attributeIndependentStrategies` 只调 validateDataset，导致同一份 history 已被 market-data-quality 列为 ADVERSE_MARKET_EVIDENCE blocker、下游仍出完整回测/归因/离线闭合/统一研究投影报告。现两处入口复用同一门禁并抛原消息（含 dataset/股票/bar 的 where 定位），干净正例不误杀。红绿 8 项 2 通过 6 失败 → 8/8；相邻 6 文件 55/42/13，5 个既有文件 47/34/13 与 HEAD 基线及 13 个 Windows 环境门编号逐条一致。取舍：historical:true 口径比非 historical 质量审计更严（complete=false / readOnlyBackup 亦 fail-closed），单独覆盖、不改质量审计口径；`server.js:30097` 直调 validateDataset 登记为 relatedCandidate，本批未改。C03/C37 与 1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-58 iFinD 报价链接入既有退避门回执
+
+[验证证据](docs/validation/workbuddy-ifind-quote-circuit-wiring-20261224.json)。父提交 `b275451`。侦察确认全仓仅剩的一个忽略 receipt 的真实 `governor.run`：`ifind-stock-quote.js:86` 的任务为 `async()=>`，ths 族（quantapi.51ifind.com、sharesCircuit=true）5xx/无状态传输失败不进 `settleCircuit`，而同链 `checkResponse` 的 429/403 cooldown 门早已复用。现 :86 改 `async receipt=>`，:94 在 fetchImpl 前 `fetchStart()`、:96 拿到响应后 `fetchStatus(response?.status)`（checkResponse 之前），与 public-market.js:90-92 同型；不改 governor、阈值、free-budget reserve、Promise.race 超时或返回结构。真实消费者：`/api/quote-cross-check` → checkStockQuote → quote-cross-check.js:55 → createBudgetedIfindQuote，另有自动决策链与 scripts/multi-source-quote.js CLI。
+
+主代理式红绿 9 项 2 通过 7 失败 → 9/9；5 文件相邻组合 63/63，HEAD 基线 63 项 56 通过 7 失败且失败编号恰为新增用例；项目检查 failures=[]。实测吞异常边界：fetchIfindStockQuote 的 catch 不阻断结算（503 按 status>=500、socket 按 !published&&status===null 累加）；唯一剩余空白是超时后既不响应 signal 也不结算的挂起传输，governor.complete() 不执行，已在证据 tradeoffs 如实登记。`center-history.js:133` 的 other 族排除属刻意设计，未改。C03、C37 与 1229 项五类均未改；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · 阶段性统一复验（WB-51～57 后，只读）
 
 [验证证据](docs/validation/workbuddy-staged-uniform-recheck-20261224.json)。在 `b252e43` 定向复跑：C37 统一复验 85 项 61 通过 24 失败（23 项『研究目录须为0700』+ 1 项 flock/目录 fsync 派生），与 `e4e3d1f` 基线一致；C03 定向 40 项 33 通过 7 失败，失败编号 13/14/16/22/27/29/38 逐条一致（6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture/flock 派生 ECONNREFUSED）；12 文件相邻组合 90/90、0 skipped；项目检查 failures=[]。全部为既有 Windows 环境门，业务断言未执行、不计通过，无新增业务失败。

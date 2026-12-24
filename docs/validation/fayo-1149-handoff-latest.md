@@ -2,6 +2,36 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-63 收盘快照行不利声明门
+
+- 父提交 `cd2fb65`。[本批证据](workbuddy-closing-snapshot-adverse-gate-20261224.json)。`src/server/closing-snapshot-reference.js:50-53` 行级只拒 stale / sourceConflict / quoteSourceConflict / conflict，未覆盖 marketEvidenceAdverse 的撤回/模拟/失效标记；现在行级 continue 复用该门禁，保留原时钟/身份/冲突判定与 chooseDuplicate。真实消费者 em.js:1346-1349 → :1464、:1538 → :1352 当日 K 线重建。
+- 红绿 7 项 5 通过 2 失败（not ok 5、7）→ 7/7；相邻组合 A 8 文件 102/102（HEAD 共享 95/95）、组合 B 74/68/6 与 HEAD 失败编号逐条一致（既有 Windows 环境门）。项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-62 机会雷达合法空结果不利证据门
+
+- 父提交 `4ffae9c`。[本批证据](workbuddy-opportunity-radar-adverse-scan-gate-20261224.json)。`src/server/opportunity-radar.js` 的 emptyMissing 对透传的 `candidateScanReceipt.scanEvidence` 只核漏斗与当日性，撤回/模拟/冲突/失效声明仍得 valid-empty；现复用 marketEvidenceAdverse 并补 ok/error/pending 与 checkedAt 当日性，向既有 statusEvidenceMissing 追加原因，不新增状态枚举或改 status 优先级。
+- 红绿 23 项 1 通过 22 失败 → 23/23；相邻 5 文件 51/38/13，13 个既有 Windows 环境门失败编号（24,25,30,31,32,37,39,40,41,42,43,44,50）与 HEAD 基线逐条一致，条件跳过 0。项目检查 failures=[]、node --check 通过。干净合法空池仍 valid-empty。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-60 雷达事实分支不利来源门
+
+- 父提交 `69faaf1`。[本批证据](workbuddy-radar-fact-adverse-gate-20261224.json)。`intelligence-visuals.js:82` fact 条件追加 `!marketEvidenceAdverse(fact)`（默认参数，与 scan-market-scores.js、strategy-evidence-replay.js:57 一致），阻断撤回/冲突/失效/模拟的 factorScores 成为 observed 轴。
+- 不误伤真实财报历史回执：`chinaDay(fact.knownAt)<=day`、attributedTimes 与 factTimes 为空时回退 sourceTimes 均未改；真实 fundamental/liquidity/risk 对象在默认与 historical:true 两种口径下 adverse 均 false，decision-evidence.test.js #9 真实决策中心链 radar.known===9 通过。红绿 14 项 13 通过 1 失败（not ok 13）→ 14/14；决策中心 7 文件组合 HEAD 90/73/17 → 92/75/17，17 个既有环境门失败编号逐条一致。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-59 回测与归因复用历史不利证据门
+
+- 父提交 `022d26c`。[本批证据](workbuddy-historical-adverse-evidence-gate-20261224.json)。`assertAdmissibleHistoricalEvidence` 原只有行情中心与 feed consensus 两个消费者；现 `runValidatedBacktest` 与 `attributeIndependentStrategies` 入口复用同一门禁，被 market-data-quality 列为 ADVERSE_MARKET_EVIDENCE 的 history 不再出完整回测/归因/离线闭合/统一研究投影报告，抛原消息含 dataset/股票/bar 的 where 定位，干净正例不误杀。
+- 红绿 8 项 2 通过 6 失败（not ok 3-8）→ 8/8；相邻 6 文件 55/42/13，5 个既有文件与 HEAD 基线同为 47/34/13 且 13 个 Windows 环境门编号一致。项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 取舍：historical:true 口径比非 historical 质量审计更严（complete=false / readOnlyBackup 亦 fail-closed），单独覆盖、不改质量审计口径；`server.js:30097` 直调 validateDataset 登记为 relatedCandidate。未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-58 iFinD 报价链接入既有退避门回执
+
+- 父提交 `b275451`。[本批证据](workbuddy-ifind-quote-circuit-wiring-20261224.json)。全仓最后一个忽略 receipt 的真实 governor.run：`ifind-stock-quote.js:86` 任务接 fetchStart/fetchStatus（fetchImpl 前 / checkResponse 前），使 ths 族 5xx 与无状态传输失败计入既有退避门；同链 429/403 cooldown 早已复用。真实消费者 /api/quote-cross-check → quote-cross-check.js:55 → createBudgetedIfindQuote，另有自动决策链与 scripts/multi-source-quote.js CLI。
+- 红绿 9 项 2 通过 7 失败（1,2,3,4,6,7,9）→ 9/9；相邻 5 文件组合 63/63（HEAD 基线 56/63，失败编号即新增用例）。项目检查及 433 个前端模块通过、git diff --check 与 node --check 通过。实测吞异常不阻断结算；唯一剩余空白是超时后既不响应 signal 也不结算的挂起传输（governor.complete() 不执行），已登记未放宽。`center-history.js:133` 的 other 族排除属刻意设计，未改。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy 阶段性统一复验（WB-51～57 后，只读）
 
 - [本批证据](workbuddy-staged-uniform-recheck-20261224.json)。`b252e43` 定向复跑：C37 统一复验 85/61/24 与 `e4e3d1f` 基线一致（23 项『研究目录须为0700』+ 1 项 flock/目录 fsync 派生）；C03 定向 40/33/7，失败编号 13/14/16/22/27/29/38 逐条一致（6 项 0600 mode 门 + 1 项 studio fixture/flock 派生 ECONNREFUSED）；12 文件相邻组合 90/90、0 skipped；项目检查 failures=[]。均为既有 Windows 环境门，业务断言未执行、不计通过，无新增业务失败。
