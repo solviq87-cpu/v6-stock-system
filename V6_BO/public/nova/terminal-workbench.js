@@ -402,8 +402,8 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
     const hooks=trace?.scope==='this-process-observed-stages'&&Array.isArray(trace.hooks)?trace.hooks.filter(r=>Object.hasOwn(hookLabels,r.stage)):[];
     const check=result?.selfCheck?.scope==='original-runtime-receipts-only'&&Array.isArray(result.selfCheck.modules)&&result.selfCheck.modules.length===8?result.selfCheck:null;
     const checkLabels={normal:'有回执',degraded:'降级／缺项',fault:'故障／冲突',unconfigured:'未配置',unchecked:'待核验'};
-    const schedule=result?.scheduleTrace;
-    const stamp=JSON.stringify([rows,check,hooks,trace?.active,trace?.dropped,trace?.evicted,schedule]);if(stamp===readinessStamp)return;readinessStamp=stamp;
+    const schedule=result?.scheduleTrace,publication=result?.runtimeTrace?.marketPublicationTiming;
+    const stamp=JSON.stringify([rows,check,hooks,trace?.active,trace?.dropped,trace?.evicted,schedule])+JSON.stringify(publication);if(stamp===readinessStamp)return;readinessStamp=stamp;
     // Strict read-only gate for the original scheduler-callback projection. The
     // backend projector is fail-closed; a label alone is never business evidence.
     const scheduleScope='declared-original-scheduler-callbacks',
@@ -493,6 +493,59 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
         '；最后结算 '+dateTime(t.lastSettledAt)+'；最后返回 '+dateTime(t.lastReturnedAt)+'；最后拒绝 '+dateTime(t.lastRejectedAt)))))]:[]),
      ...scheduleNotes
     ];
+    // Strict read-only gate for the retained original pool-acquisition-to-
+    // publication spans. Copy the backend projector's fail-closed shape:
+    // counts, arithmetic, hook reconciliation and percentiles are checked
+    // together; a status label alone is never a latency certificate.
+    const publicationScope='retained-original-pool-acquisition-publication-spans-only',
+     publicationStatuses=['not-observed','invalid-evidence','observed'],
+     publicationTop=['scope','status','marketSpans','candidateSpans','pairedSamples','unpairedCandidateSpans',
+      'p50Ms','p95Ms','externalMarketChangeAt','realRerankLatencyMs','endToEndCertified','rankingChangeCertified'],
+     publicationCounts=['marketSpans','candidateSpans','pairedSamples','unpairedCandidateSpans'],
+     publicationCount=v=>Number.isSafeInteger(v)&&v>=0&&v<=1024,
+     publicationMs=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=8e15;
+    const publicationGate=(raw,shownHooks)=>{
+     const reject=reason=>({reason});
+     if(!raw||typeof raw!=='object'||Array.isArray(raw))return reject('原行情到发布回执未取得');
+     const observed=raw.status==='observed',top=observed?[...publicationTop,'clockBasis']:publicationTop,keys=Object.keys(raw);
+     if(raw.scope!==publicationScope||!publicationStatuses.includes(raw.status)||
+        keys.length!==top.length||top.some(k=>!Object.hasOwn(raw,k))||keys.some(k=>!top.includes(k))||
+        raw.externalMarketChangeAt!==null||raw.realRerankLatencyMs!==null||
+        raw.endToEndCertified!==false||raw.rankingChangeCertified!==false)
+      return reject('范围、状态枚举、字段白名单或认证标志不符');
+     if(!observed){
+      if(publicationCounts.some(k=>raw[k]!==null)||raw.p50Ms!==null||raw.p95Ms!==null)
+       return reject('不可用回执夹带计数或百分位');
+      return {status:raw.status,counts:null};
+     }
+     if(raw.clockBasis!=='local-monotonic')return reject('时钟基准不可核验');
+     const m=shownHooks.filter(r=>r?.stage==='market.universe'),c=shownHooks.filter(r=>r?.stage==='candidate.publish');
+     if(m.length!==1||c.length!==1||!publicationCount(m[0]?.samples)||!publicationCount(m[0]?.completed)||
+        !publicationCount(c[0]?.samples)||!publicationCount(c[0]?.completed))
+      return reject('原运行链路阶段或样本回执不可核验');
+     if(publicationCounts.some(k=>!publicationCount(raw[k]))||raw.pairedSamples===0||
+        !publicationMs(raw.p50Ms)||!publicationMs(raw.p95Ms)||raw.p50Ms>raw.p95Ms||
+        raw.pairedSamples+raw.unpairedCandidateSpans!==raw.candidateSpans||
+        raw.marketSpans!==m[0].samples||raw.candidateSpans!==c[0].samples||
+        raw.pairedSamples>m[0].completed||raw.pairedSamples>c[0].completed)
+      return reject('计数、算术、链路对账或百分位不符');
+     return {status:'observed',counts:{marketSpans:raw.marketSpans,candidateSpans:raw.candidateSpans,
+      pairedSamples:raw.pairedSamples,unpairedCandidateSpans:raw.unpairedCandidateSpans,p50Ms:raw.p50Ms,p95Ms:raw.p95Ms}};
+    };
+    const publicationView=publicationGate(publication,hooks);
+    const publicationNotes=[h('p',{class:'fy-muted'},'仅本进程保留的原始池采集到候选发布同批跨度，不推断外部行情变化时刻或真实重排耗时'),
+     h('p',{class:'fy-muted'},'不等于端到端／真实重排延迟或外部行情变化认证、不构成交易或通知依据')];
+    const publicationBlock=publicationView.reason?[
+     h('h5',{},'原行情到候选发布回执'),h('p',{class:'fy-muted'},'未知 · 可核原因：'+publicationView.reason),...publicationNotes
+    ]:[
+     h('h5',{},'原行情到候选发布回执 · '+publicationView.status),
+     ...(publicationView.counts?[h('ul',{class:'fy-evidence-list','data-system-market-publication':true},
+      h('li',{},h('strong',{},'保留原始池采集到候选发布跨度'),
+       h('small',{},'股票范围跨度 '+publicationView.counts.marketSpans+'；候选发布跨度 '+publicationView.counts.candidateSpans+
+        '；同批配对 '+publicationView.counts.pairedSamples+'；未配对候选发布 '+publicationView.counts.unpairedCandidateSpans),
+       h('p',{},'P50 '+publicationView.counts.p50Ms+' ms；P95 '+publicationView.counts.p95Ms+' ms')))]:[]),
+     ...publicationNotes
+    ];
     updateReadout(readinessBody,...(rows.length?[
      h('p',{class:'fy-muted'},'本项运行回执不等于数据授权、策略有效或交易许可。'),
      ...(check?[h('h4',{},'八组运行回执自检 · '+(checkLabels[check.status]||'待核验')),
@@ -508,7 +561,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
       h('p',{class:'fy-muted'},'运行中 '+(trace.active??'未知')+'；容量丢弃 '+(trace.dropped??'未知')+'；旧记录淘汰 '+(trace.evicted??'未知')),
       h('ul',{class:'fy-evidence-list'},...hooks.map(row=>h('li',{},h('strong',{},hookLabels[row.stage]+' · '+(row.status==='observed'?'已观察':'待观察')),
        h('small',{},'样本 '+row.samples+'；完成 '+row.completed+'；失败 '+row.failed+'；拦截 '+row.blocked+'；未知 '+row.unknown+'；跳过 '+row.skipped),
-       h('p',{},'计时样本 '+row.timedSamples+'；P50 '+(Number.isFinite(row.p50Ms)?row.p50Ms+' ms':'未知')+'；P95 '+(Number.isFinite(row.p95Ms)?row.p95Ms+' ms':'未知')))))]:[]),...scheduleBlock);
+       h('p',{},'计时样本 '+row.timedSamples+'；P50 '+(Number.isFinite(row.p50Ms)?row.p50Ms+' ms':'未知')+'；P95 '+(Number.isFinite(row.p95Ms)?row.p95Ms+' ms':'未知')))))]:[]),...publicationBlock,...scheduleBlock);
    };
    ctx.onState?.(paintReadiness);ctx.signal?.addEventListener('abort',paintReadiness,{once:true});paintReadiness();
    const body=h('div',{'aria-live':'polite'}),research=section('分环境战法绩效','多头、震荡和空头下的成熟样本',body);
