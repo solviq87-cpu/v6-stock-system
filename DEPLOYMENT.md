@@ -1,3 +1,9 @@
+## 2026-12-24 · WB-20261224-54 RT052/FN011 参考策略统计发布回执门
+
+父提交 `865459c`。[本批证据](docs/validation/workbuddy-reference-stats-publication-gate-20261224.json)。`src/ui/reference-strategy-stats.js#completeScan` 复用既有 `validateScanEvidence`/`marketEvidenceAdverse`/`aShareCalendarDate` 与当日性、receivedAt/finishedAt 时钟对，拒绝旧档、未来时点、伪造/撤回/冲突标记与缺 scanEvidence 回执；真实消费者为 `/api/reference-strategy-stats` → research-extensions.js 的归属批次展示。未改 server.js 或候选发布导出路线。
+
+主代理红绿对照 8/9 → 9/9；三处玩具时钟夹具补齐真实同日时钟与合法闭合漏斗证据，新增 10 个 patch 反例；七文件相邻组合 72 项 69 通过 3 失败，HEAD 基线同组合 68/4，失败编号逐条一致（既有 Windows 0700/0600 私有目录门及其派生断言失败），无新增失败、条件跳过不计通过。未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归、真实双角色、真机与发布兼容，仍留待适用阶段。C03/C37 未签收，五类数量不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-53 雷达归因时点的跨日来源门
 
 父提交 `679d1bd`。[本批证据](docs/validation/workbuddy-radar-crossday-clock-20261224.json)。`intelligence-visuals.js:70` 的 attributedTimes 由 `chinaDay(e.sourceAt)<=day` 收紧为 `===day`，与同函数 dated 合同一致，阻断更早交易日来源进入九维雷达；未做 source 身份绑定、未改其它展示逻辑或 schemaVersion。真实消费者为 `/api/decision-center/visuals` → `intelligence-view.mjs` 雷达。

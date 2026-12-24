@@ -1,7 +1,9 @@
 'use strict';
 
 const { symbolExchange } = require('../core/research-calendar-source');
-const { isAShareCalendarDate } = require('../core/a-share-calendar');
+const { isAShareCalendarDate, aShareCalendarDate } = require('../core/a-share-calendar');
+const { validateScanEvidence } = require('../core/candidate-scan-coverage');
+const { marketEvidenceAdverse } = require('../core/market-evidence-quality');
 const DEFINITIONS = Object.freeze({
   rule14: ['十四条选股', '十四条', 'rule14', 'myrules'],
   bazi: ['八字口诀', '八字', 'bazi'],
@@ -79,7 +81,19 @@ function buildReferenceStrategyStats(rows, asOf = Date.now(), {scan, sourceRows}
   const completeScan = !conflict && scan?.published === sourceRows && sourceRows === source.length &&
     isAShareCalendarDate(scan.day) &&
     Number.isSafeInteger(scan.finishedAt) && scan.finishedAt > 0 && scan.finishedAt <= readAt &&
-    typeof scan.snapshotVersion === 'string' && /^[a-f0-9]{64}$/.test(scan.snapshotVersion);
+    typeof scan.snapshotVersion === 'string' && /^[a-f0-9]{64}$/.test(scan.snapshotVersion) &&
+    // The same publication receipt must satisfy the neighbouring consumers'
+    // evidence contract: one China-market day, a receivedAt/finishedAt clock
+    // pair on that day, no adverse provenance, clear ok/error/pending flags,
+    // and a validated scan funnel published over exactly this candidate pool.
+    // A stale, future, forged or evidence-less receipt earns no verified badge.
+    scan.day === aShareCalendarDate(readAt) &&
+    Number.isSafeInteger(scan.receivedAt) && scan.receivedAt > 0 && scan.receivedAt <= scan.finishedAt &&
+    aShareCalendarDate(scan.receivedAt) === scan.day && aShareCalendarDate(scan.finishedAt) === scan.day &&
+    !marketEvidenceAdverse(scan) && scan.ok !== false && !scan.error && !scan.pending &&
+    scan.scanEvidence != null &&
+    validateScanEvidence(scan.scanEvidence, {day: scan.day, requireZero: source.length === 0}).valid &&
+    scan.scanEvidence.published === source.length;
   return {
     ok: true,
     source: sourceKind,

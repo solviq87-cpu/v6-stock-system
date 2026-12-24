@@ -2,6 +2,13 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-54 RT052/FN011 参考策略统计发布回执门
+
+- 父提交 `865459c`。[本批证据](workbuddy-reference-stats-publication-gate-20261224.json)。`src/ui/reference-strategy-stats.js#completeScan` 原只查名册/时点/版本/数量，不读 receivedAt、scanEvidence、adverse 标记、当日性与 ok/error/pending，与 scan-market-scores.js / market-display-snapshot.js#candidatePublication / decision-center.js 的同一回执合同不一致。现复用既有三个门禁函数追加四组条件，旧档、未来时点、伪造/撤回/冲突标记、缺证据回执不再 matched，也不展示旧 day/旧版本。
+- 真实消费者：server.js:6367-6383 产出 scanReceipt → :30886 /api/reference-strategy-stats → research-extensions.js:111-135 归属批次展示。未改 server.js、未走导出 candidatePublication 路线。
+- 主代理红绿对照（HEAD 源码覆盖）8/9 → 9/9；三处玩具时钟夹具补为真实同日时钟与合法闭合漏斗 scanEvidence，原断言语义保留；新增 10 个 patch 反例与六天前完整旧档反例，干净同日正例仍 matched。七文件相邻组合 72/69/3 对 HEAD 基线 72/68/4（含新增反例），失败编号逐条一致（#16、#17、#72；#17 为『研究目录须为0700』，另两项为同类前置门派生断言失败），业务断言未执行、不计通过、无新增失败。
+- 未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-53 雷达归因时点的跨日来源门
 
 - 父提交 `679d1bd`。[本批证据](workbuddy-radar-crossday-clock-20261224.json)。WB-51 的 attributedTimes 用 `chinaDay(e.sourceAt)<=day`，仍允许任意更早交易日来源；现收紧为 `===day`（与同函数 dated 合同一致），factTimes 过滤与全伪造回退不变。未做 source 身份绑定以免误杀可能多来源拼接的真实 council evidence。

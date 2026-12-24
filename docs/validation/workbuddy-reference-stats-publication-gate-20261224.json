@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-54",
+  "workItem": "第六章最终模块融合及接口交接：RT052 / FN011 参考策略统计发布回执门",
+  "capturedAt": "2026-12-24T15:00:01+08:00",
+  "baselineHead": "865459c",
+  "scope": "同一份 S.candidateScanReceipt 在相邻接口间的证据合同闭合：/api/reference-strategy-stats 的 completeScan 复用既有 validateScanEvidence / marketEvidenceAdverse / aShareCalendarDate 与当日性、receivedAt/finishedAt 时钟对，拒绝旧档、未来时点、伪造/撤回/冲突标记与缺 scanEvidence 回执。不改 server.js、不导出 candidatePublication，不改正式阈值/schema/权重/签收状态。",
+  "rootCause": "V6_BO/src/ui/reference-strategy-stats.js:79-82 的 completeScan 只查 isAShareCalendarDate(scan.day)、finishedAt 安全整数且 <=readAt、64hex snapshotVersion、published===sourceRows===source.length，完全不读 receivedAt、scanEvidence、adverse 标记、当日性与 ok/error/pending。而同一回执在 V6_BO/src/core/scan-market-scores.js:12-20、V6_BO/src/core/market-display-snapshot.js:199-206（candidatePublication）、V6_BO/src/core/decision-center.js:287-294 都要过当日性、publicationVersion、clock 对、marketEvidenceAdverse、validateScanEvidence 等门禁。结果旧档/未知/伪造回执被 V6_BO/public/nova/research-extensions.js:111-135 展示为「归属批次=已核对原始证券与策略标注」。",
+  "consumerChain": "V6_BO/server.js:6367-6383 产出 scanReceipt → V6_BO/server.js:30871,30886 /api/reference-strategy-stats 把 S.candidateScanReceipt 传给 buildReferenceStrategyStats → V6_BO/src/ui/reference-strategy-stats.js → V6_BO/public/nova/research-extensions.js:111-135 referenceStatsReadout。",
+  "implementation": [
+    "V6_BO/src/ui/reference-strategy-stats.js:4-6 在既有 a-share-calendar require 合并 aShareCalendarDate，另引入 validateScanEvidence（../core/candidate-scan-coverage）与 marketEvidenceAdverse（../core/market-evidence-quality）；:81-96 的 completeScan 保留原 5 条件与短路顺序、conflict 逻辑不变，追加 4 组：scan.day===aShareCalendarDate(readAt)；receivedAt 为安全正整数且 <=finishedAt、aShareCalendarDate(receivedAt)===scan.day、aShareCalendarDate(finishedAt)===scan.day；!marketEvidenceAdverse(scan) 且 ok!==false、!error、!pending；scan.scanEvidence != null 且 validateScanEvidence(scan.scanEvidence,{day:scan.day,requireZero:source.length===0}).valid、scan.scanEvidence.published===source.length。:102/:103 的 attributionBinding 原语义与 completeScan 假时不带 day/snapshotVersion/scanFinishedAt 不变；未新增字段/引擎/依赖/阈值，未改 schemaVersion。",
+    "V6_BO/tests/reference-strategy-stats.test.js:5 引入 buildScanEvidence；:10-27 helper scanEvidenceFor 构造 source-rows-only 闭合漏斗（6 类 exclusions 齐全、stageTotal/uniqueReceived/positivePrices/prescreened/scored/published=count）；:68-87、:89-105、:132-145 三处玩具时钟夹具改为真实同日时钟（now=Date.parse('2026-12-18T10:00:00+08:00')、receivedAt=now-2000、finishedAt=now-1000、day='2026-12-18'、snapshotVersion 64hex + 合法 scanEvidence），原有断言语义逐条保留；:147-187 新增参数化反例测试。"
+  ],
+  "negativeCases": "10 个 patch（future-receivedAt / stale-day / invalid-finishedAt / simulated / sourceConflict / retracted / ok-false / pending / missing-scanEvidence / published-mismatch）逐个断言 attributionBinding!=='matched' 且 day/snapshotVersion/scanFinishedAt===undefined；另加 2026-12-18 六天前完整旧档（合法证据+匹配 frozen）同样被拒；保留干净同日正例 matched 且 day='2026-12-24'、snapshotVersion/scanFinishedAt 正确。实读反例均为 'unbound'（spec 允许 unverified 或 unbound）。",
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD:V6_BO/src/ui/reference-strategy-stats.js 覆盖工作区、运行 tests/reference-strategy-stats.test.js 后恢复",
+      "before": "9 项 8 通过 1 失败，编号 #9 'stale, forged or evidence-less scan receipts cannot be shown as verified attribution'，error 'future-receivedAt'，notStrictEqual expected 'matched' actual 'matched'",
+      "after": "9 项 9 通过 0 失败 0 skipped 0 todo"
+    },
+    "adjacent": "七文件组合 reference-strategy-stats + reference-strategy-research-route + candidate-scan-flight + candidate-scan-zero-evidence + market-display-snapshot + market-display-session-evidence + scan-market-scores → 72 项 69 通过 3 失败；HEAD 基线同组合 72 项 68 通过 4 失败（含新增反例 #71），失败编号逐条一致（#16、#17、#72），其中 #17 明确为『研究目录须为0700』，#16/#72 为同类私有目录前置门派生断言失败（0!==1、undefined!==50），业务断言未执行、不计通过、无新增失败。",
+    "staticCheck": "只读核对 server.js:6367-6383 产出字段与本门一一对应，server.js:30886 传 Date.now() 正常时钟；与 scan-market-scores.js:12-20、market-display-snapshot.js:199-206、decision-center.js:287-294 合同一致。git diff --check=0、node --check 两文件通过。",
+    "projectCheck": "未在本批单独重跑；上一批 npm --prefix V6_BO run check 通过 failures=[]",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "顶部 require 合并到既有 a-share-calendar 行而非新增独立一行，模块与函数完全相同",
+    "scan.scanEvidence != null 表达存在（覆盖 undefined）",
+    "3 处时钟/asOf 等值替换保持原断言语义；patch {asOf:121}→{asOf:now+1} 保持『未来时钟』语义",
+    "aShareCalendarDate(readAt) 对超出市场时间范围的极端 asOf 会抛 RangeError，属既有契约（a-share-calendar.js:33-39、assessDailyBarFinality:66 的 try/catch）；真实消费者传 Date.now()，为遵循复用既有门禁未额外封装、未改其它文件"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600 私有目录门、symlink、flock、目录 fsync、隔离 HTTP 超时与网络 502/schannel 按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 集中登记保留；条件跳过不计通过；真实行情/全市场分母/真机与正式签收等外部真值未获得，未以合成夹具冒充",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "未走导出 candidatePublication 路线，未改 server.js 与 market-display-snapshot.js",
+      ">6000 截断时原 sourceRows===source.length 短路语义不变；空池 requireZero 路径保留"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "两个文件分别回退即可恢复旧行为；不涉及历史档案、账户或通知。"
+}
