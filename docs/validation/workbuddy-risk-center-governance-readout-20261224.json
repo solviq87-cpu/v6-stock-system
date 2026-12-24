@@ -1,0 +1,50 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-74",
+ "workItem": "风险中心页接回策略衰减治理只读回执与深研渐进风险观察（修复状态门过严导致整页证据丢失）",
+ "capturedAt": "2026-12-24T19:05:00+08:00",
+ "baselineHead": "44658d5",
+ "scope": "V6_BO/public/assets/research-risk-center.js（独占改）、新增 V6_BO/tests/research-risk-center-governance-readout.test.js、新增本证据。纯前端只读增量：不新增接口/请求/阈值/状态枚举/第二套引擎，不改后端、缓存投影合同、正式权重或正式签收状态。",
+ "rootCause": "V6_BO/public/assets/research-risk-center.js:19 的 render() 形状断言 `result.strategyDecay?.status!=='unknown'` 直接 throw Error('shape')，:47 只写「策略衰减：未知。」+ reason。但 V6_BO/src/core/research-governance-cache.js:72-91 strategyDecayFromProjection 合法产出 ['unknown','review-observed-unverified','stale-research'] 三态，V6_BO/src/core/research-risk-center.js:104-114 在复核线索时把 RESEARCH_REVIEW_OBSERVED 追加到 supports 并把 deepResearch.levels/observations 整份下发（前端 0 消费者）。结果：一旦治理投影有复核线索或过期，页面整体显示「读取失败：权限不足或证据不可用；风险未知。」且 content 长度 0，市场/持仓/新闻/研究代理/观察依据全部风险证据一并丢失。",
+ "modules": [
+  {
+   "id": "WB-74-A",
+   "workItem": "三态形状门与只读治理块",
+   "consumer": "GET /api/decision-center/research（server.js:31277）→ research-governance-cache.js#remember → research-risk-center.js:104-114 → /api/research/risk-center（server.js:29938-29940）→ public/research.html:58-60,:75,:202 → research-risk-center.js button click → root.fetch('/api/research/risk-center') → render(data.result)。",
+   "implementation": "research-risk-center.js:16-88 新增只读校验/渲染 helper（decayStates 三态白名单与中文标签、按 research-governance-cache.js:6-13 REASONS 源码常量落实的 5 个白名单码与中文含义、lifecycle 六态、时间戳与 64hex 门、decayReceipt/deepReceipt/governanceBlock）；:92 仅把 strategyDecay 状态断言扩为三态，其余 mode/canTrade/canNotify/三数组/market/manualHoldings/news/researchAgent 逐字保留；:121 在「研究状态」后、「观察依据与缺失项」前插入 governanceBlock(result)。严格校验 estimate===null、verifiedDecay===false、evidenceAsOf 合法且 <= result.generatedAt、sourceFingerprint 完整小写 64hex、observations 逐项 code/meaning 与白名单常量一致、deepResearch.levels 四级 level/condition、observations 的 status∈{observed,resolved}、uncertainty、level 属于四级、researchOnly/canTrade/canNotify 与 lifecycle 六态全 null；任一不符整块「未知」+ 可核原因，不产指标、不补零、不把线索写成已确认衰减。stale-research 明示「已读研究证据超过24小时，需重新读取研究中心；历史线索不代表当前风险」；unknown 保持既有「策略衰减：未知。」语义与文案不变。既有 render 其它段落、文案、顺序、clear() 的隐藏/离线清空、token 监听与 fetch 失败处理逐字不变；无 innerHTML、无新增 fetch。",
+   "before": "git show HEAD 覆盖独占生产文件后新测试 6 项 2 pass / 4 fail（#2,#3,#4,#6）；测试 :150 直接复现 HEAD 在复核线索下 content 长度 0 且 status「读取失败：权限不足或证据不可用；风险未知。」。",
+   "after": "恢复修复版 6 pass / 0 fail。",
+   "test": "tests/research-risk-center-governance-readout.test.js（:1-60 复用 tests/research-risk-center-ui.test.js 的 vm+Element harness；:62,:69,:94,:110,:135,:150 六用例）。夹具由 createResearchGovernanceCache → strategyDecayFromProjection → readResearchRiskCenter 真实产出，含 FACTOR_IC_DETERIORATION 线索、stale、unknown 与深研 observations；覆盖线索含义/证据时点/来源摘要/状态/限制文案、stale 不暗示证据有效、unknown 既有文案不变、伪造 code/estimate/verifiedDecay/未来 evidenceAsOf/非 64hex/伪造 delivered/fillConfirmed 整块未知、原 shape 门其余条件仍 fail-closed、除新增段外整树文本与 HEAD 一致。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理独立复跑新测试 6/6/0，并复核 diff 与 src/core/deep-research-workspace.js:135-157 projectDeepRisks 的真实枚举（四级 RISK_LEVELS、status observed/resolved、lifecycle 六态全 null、researchOnly:true/canTrade:false/canNotify:false）逐项吻合，确证不会在真实回执上误判整块未知。",
+  "adjacent": "node --test 既有 research-risk-center-ui / research-risk-center / research-risk-center-http 三文件：修复版与 HEAD 基线均 10 pass / 4 fail，失败编号逐条一致 #1,#12,#13,#14（全为 PRIVATE_DIRECTORY_REQUIRES_0700 Windows 夹具门），不计通过、未绕过。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-06；C37/C03 定向与 HEAD 独立基线工作树失败编号逐条一致。",
+  "projectCheck": "npm run check ok=true、failures=[]；两文件 node --check 通过；git diff --check 干净。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "tradeoffs": [
+  "任务书与侦察文案称「六个白名单码」，但源码 research-governance-cache.js:6-13 的 REASONS 实为 5 个常量，按源码 5 个逐字落实，不臆造第 6 个。",
+  "来源摘要按允许原样展示完整 64hex，不截断推导来源内容；深研 lifecycle 六态全 null 明示「未知」，不写成送达或成交。",
+  "放宽的是过严的前端状态门（三态均属后端合法状态），不是放宽既有风险门：其余全部 shape 断言逐字保留，且新段自身是更严格的 fail-closed 校验。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖。",
+  "fingerprints": "public/assets/research-risk-center.js 不在 policyFiles(16, factor-candidate-prereg.js:106)/SEEDS(26, evolution-diagnostic-version.js:7)/research-workspace.js:15 files(24)/signal-rule-manifest.js:5 FILES(25) 任一名单，也不在 diagnosticImplementationManifest 的 455 文件闭包内。实现代理分别以修复版与 HEAD 覆盖实测 implementationFingerprint 同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356、预注册指纹 9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c 不变；本批最终指纹另受并行 WB-77 闭包内文件影响，见 UNIFIED-06。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "src/core/research-risk-center.js、src/core/research-governance-cache.js、src/core/fayo-research-governance.js、server.js、public/research.html 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 research-risk-center.js 的三态形状门与 governanceBlock 一处插入（含 :16-88 helper），删除新增测试与本文档即可恢复旧页面；不涉及历史档案、账户文件、通知或部署。"
+}
