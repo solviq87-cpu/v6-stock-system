@@ -180,6 +180,31 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
    productionReady:0},
   note:'策略健康指标基于离线估算，不是统计显著性或可交易资格证明'};
 }
+// The summary consumes the original projector's validated manual round trip,
+// not a bare status/hash tuple. Its parent binds the frozen decision and symbol;
+// the paired compatibility view and fill identities must remain unchanged.
+function matchedOriginalManualSettlement(row,asOf){
+ const e=row?.execution,r=e?.observationExecution,m=r?.manualSettlement,s=e?.settledReturn;
+ const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15,finite=v=>Number.isFinite(v);
+ if(!hashOK(row?.decisionId)||!/^\d{6}$/.test(row.code||'')||!time(asOf)||!m||!s||
+  r.symbol!==row.code||r.decisionId!==row.decisionId||r.researchOnly!==true||r.canTrade!==false||r.canNotify!==false||
+  r.accountMutated!==false||r.brokerVerified!==false||m.basis!=='reconciled-user-manual-round-trip'||
+  m.brokerVerified!==false||m.paperLedgerReturn!==false||!hashOK(m.planRecordId)||!hashOK(m.reconciliationId)||
+  !hashOK(m.sourceFingerprint)||s.basis!=='manual-reconciled-round-trip'||s.status!=='reconciled-manual-outcome'||
+  s.brokerVerified!==false||s.executionCertified!==false||!Array.isArray(r.manualFills)||r.manualFills.length<2)return null;
+ const shared=['planRecordId','reconciliationId','sourceFingerprint','costBasisCny','netPnlCny','netReturnPct','feesCny'];
+ if(shared.some(k=>m[k]!==s[k])||!finite(m.costBasisCny)||m.costBasisCny<=0||!finite(m.netPnlCny)||
+  !finite(m.netReturnPct)||!finite(m.feesCny)||m.feesCny<0||
+  Math.abs(m.netReturnPct-100*m.netPnlCny/m.costBasisCny)>1e-8)return null;
+ let quantity=0;const sides=new Set();
+ for(const f of r.manualFills){
+  if(!hashOK(f?.id)||f.planRecordId!==m.planRecordId||!['buy','sell'].includes(f.side)||!Number.isSafeInteger(f.quantity)||f.quantity<=0||
+   !finite(f.price)||f.price<=0||!finite(f.feeCny)||f.feeCny<0||!time(f.executedAt)||!time(f.recordedAt)||
+   f.recordedAt<f.executedAt||f.recordedAt>asOf||f.source!=='user-entered-manual-journal'||f.brokerVerified!==false)return null;
+  sides.add(f.side);quantity+=f.side==='buy'?f.quantity:-f.quantity;
+ }
+ return sides.size===2&&quantity===0?m:null;
+}
 // A paper round trip is a separate original-ledger observation, never a broker
 // arrival. Require the complete same-decision receipt chain before counting it.
 function matchedOriginalPaperSettlement(row,asOf){
@@ -233,7 +258,7 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
    const validIdentity=fingerprint!==null&&protocolValid&&hashOK(row.freezeHash)&&/^\d{6}$/.test(row.code||'')&&validId(row.source)&&row.priceBasis==='unadjusted'&&strategies.length>0;
    if(!validIdentity)summary.missingIdentity++;
    const execution=row.execution?.settledReturn;
-   if(execution?.status==='reconciled-manual-outcome'&&execution.brokerVerified===false&&hashOK(execution.planRecordId)&&hashOK(execution.reconciliationId)&&hashOK(execution.sourceFingerprint)){
+   if(matchedOriginalManualSettlement(row,asOf)){
     summary.manualSettled++;summary.manualReconciled++;
    }else if(execution?.status==='not-executed'&&hashOK(execution.planRecordId)&&execution.decisionId===row.decisionId&&execution.symbol===row.code)summary.manualNonexecution++;
    else summary.executionUnknown++;
@@ -297,7 +322,7 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
   evidenceFingerprint:fingerprint.digest('hex'),fingerprintVersion:'frozen-review-members-v1',referenceCount:references.length,sourceStatus,
   scope:'same-rule-source-basis-and-horizon; complete-day gross endpoint observations',
   missingPolicy:'all frozen selections retained; incomplete days excluded from the mean and counted explicitly',
-  manualExecutionBasis:'original user manual settlements counted separately; broker verification unknown',
+  manualExecutionBasis:'identity-checked original user manual projections counted separately; broker verification unknown',
   paperExecutionBasis:'identity-checked original paper ledger round trips counted separately; not broker arrivals',
   executionClassification:'manual-reconciled-manual-nonexecution-and-unknown-close-the-manual-denominator; paper-settled-is-nonadditive-v1',
   brokerArrivalBasis:'unavailable-without-an-original-broker-receipt',

@@ -1,3 +1,11 @@
+## 2026-12-24 · C37 WB-20261224-46 人工对账同源身份与算术闭合
+
+父提交 `01872665038af0bb33b3c3fd23325caba6d51b4e`。[本批证据](docs/validation/workbuddy-c37-manual-settlement-identity-20261224.json)修复汇总只凭 `settledReturn` 状态和三个哈希便计为人工已对账的缺口。现复用原 `observationExecution.manualSettlement` 投影，交叉绑定入选 `decisionId`／代码、计划、对账、成交身份、只读权限、兼容视图及净收益算术；缺投影、错身份或篡改均转为执行未知，不改生产schema或另造账本。
+
+目标反例修前5/6，修后6/6，并实际走通原 `projectObservationExecution → frozenPickStrategyEvaluation` 纯内存链；原投影3/3、执行证据一致性7/7、L32可执行分组1/1通过。原人工私有账本文件集成0/7，七项均在既有0700门前置停止，未执行后续业务断言。项目检查及433个前端模块通过，未跑完整回归、Linux、真实双角色或真机。
+
+无券商原始回执时仍 `brokerArrived=null`；人工或模拟结算不冒充实际到账。C37仍 `state=2、signed=false`，1229项五类不变；未合并、未部署、未实发、未交易、未新增费用。回退本批提交恢复WB-45汇总口径，后续依赖先逆序回退。
+
 ## 2026-12-24 · C37 WB-20261224-45 同源总账、版本回执与到账分类展示
 
 父提交 `b0ccd8dfaa495ef8bfe8d62a63ae81978ef692b0`。[本批证据](docs/validation/workbuddy-c37-review-readout-execution-20261224.json)把WB-44完整决策总账接入原复盘页：按最后冻结哈希展示入选、拒绝、决策时待评估和全部逐股条目，明确与入选后到期回验分母分离；后续冻结版本选择器现展示该版本自己的T+1/3/5/10/20已保存回执，缺失、冲突、重复窗口或收益篡改不借用首次版本。

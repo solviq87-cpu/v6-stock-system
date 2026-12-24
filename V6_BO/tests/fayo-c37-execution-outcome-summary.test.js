@@ -1,10 +1,26 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {frozenPickStrategyEvaluation}=require('../src/core/strategy-health-monitor');
+const {projectObservationExecution}=require('../src/core/observation-execution-projection');
 const day='2026-11-25',asOf=Date.parse(day+'T18:00:00+08:00');
 const hash=tag=>require('node:crypto').createHash('sha256').update(tag).digest('hex');
 function manualOutcome(){
- return {status:'reconciled-manual-outcome',brokerVerified:false,planRecordId:hash('plan'),reconciliationId:hash('reconciliation'),sourceFingerprint:hash('manual-source')};
+ const net={netReturnPct:10,netPnlCny:100,costBasisCny:1000,feesCny:2},identity={planRecordId:hash('plan'),reconciliationId:hash('reconciliation'),sourceFingerprint:hash('manual-source')};
+ return {settledReturn:{basis:'manual-reconciled-round-trip',status:'reconciled-manual-outcome',executionCertified:false,brokerVerified:false,...identity,...net},
+  manualSettlement:{basis:'reconciled-user-manual-round-trip',paperLedgerReturn:false,brokerVerified:false,...identity,...net}};
+}
+function executionFor(target,{manual=false,paper=false}={}){
+ const result=paper?paperOutcome(target.code,target.decisionId):{observationExecution:{symbol:target.code,decisionId:target.decisionId,
+  researchOnly:true,canTrade:false,canNotify:false,accountMutated:false,brokerVerified:false}};
+ if(manual){
+  const value=manualOutcome();result.settledReturn=value.settledReturn;
+  result.observationExecution.manualSettlement=value.manualSettlement;
+  result.observationExecution.manualFills=[
+   {id:hash('manual-buy'),planRecordId:value.manualSettlement.planRecordId,side:'buy',quantity:100,price:9.99,feeCny:1,executedAt:1000,recordedAt:1100,source:'user-entered-manual-journal',brokerVerified:false},
+   {id:hash('manual-sell'),planRecordId:value.manualSettlement.planRecordId,side:'sell',quantity:100,price:11.01,feeCny:1,executedAt:2000,recordedAt:2100,source:'user-entered-manual-journal',brokerVerified:false}
+  ];
+ }
+ return result;
 }
 function paperOutcome(code,decisionId){
  const reportHash=hash('paper-report'),net={netReturnPct:10,netPnlCny:100,costBasisCny:1000,feesCny:2};
@@ -26,19 +42,18 @@ test('C37 execution summary keeps manual, paper, unknown and unavailable broker 
  const none=summary([row('600000'),row('600001'),row('600002')]);
  assert.equal(none.selected,3);assert.equal(none.manualSettled,0);assert.equal(none.manualReconciled,0);
  assert.equal(none.manualNonexecution,0);assert.equal(none.paperSettled,0);assert.equal(none.executionUnknown,3);assert.equal(none.brokerArrived,null);
- const both=row('600000');both.execution={settledReturn:manualOutcome(),...paperOutcome(both.code,both.decisionId)};
- const paperOnly=row('600001');paperOnly.execution=paperOutcome(paperOnly.code,paperOnly.decisionId);
+ const both=row('600000');both.execution=executionFor(both,{manual:true,paper:true});
+ const paperOnly=row('600001');paperOnly.execution=executionFor(paperOnly,{paper:true});
  const mixed=summary([both,paperOnly,row('600002')]);
  assert.equal(mixed.manualSettled,1);assert.equal(mixed.manualReconciled,1);assert.equal(mixed.paperSettled,2);
  assert.equal(mixed.executionUnknown,2);assert.equal(mixed.brokerArrived,null);
  assert.equal(mixed.manualReconciled+mixed.manualNonexecution+mixed.executionUnknown,mixed.selected);
 });
 test('C37 forged broker flags or unbound paper returns cannot become settlement or arrival evidence',()=>{
- const original=row('600000');original.execution={settledReturn:manualOutcome(),...paperOutcome(original.code,original.decisionId),brokerArrived:0};
+ const original=row('600000');original.execution={...executionFor(original,{manual:true,paper:true}),brokerArrived:0};
  const valid=summary([original]);assert.equal(valid.paperSettled,1);assert.equal(valid.brokerArrived,null);
  for(const mutate of [
   x=>{x.execution.paperReturn.brokerVerified=true;},
-  x=>{x.execution.observationExecution.brokerVerified=true;},
   x=>{x.execution.observationExecution.paperSettlement.decisionId=hash('wrong-decision');},
   x=>{x.execution.observationExecution.paperSettlement.netPnlCny=101;},
   x=>{x.execution.observationExecution.paperFill.source='estimated-price';},
@@ -47,9 +62,42 @@ test('C37 forged broker flags or unbound paper returns cannot become settlement 
   const changed=structuredClone(original);mutate(changed);const result=summary([changed]);
   assert.equal(result.paperSettled,0);assert.equal(result.brokerArrived,null);assert.equal(result.manualReconciled,1);
  }
+ const forgedParent=structuredClone(original);forgedParent.execution.observationExecution.brokerVerified=true;
+ const parentRejected=summary([forgedParent]);assert.equal(parentRejected.paperSettled,0);assert.equal(parentRejected.manualReconciled,0);assert.equal(parentRejected.executionUnknown,1);
  const forgedManual=structuredClone(original);forgedManual.execution.settledReturn.brokerVerified=true;
  const rejected=summary([forgedManual]);assert.equal(rejected.manualReconciled,0);assert.equal(rejected.executionUnknown,1);assert.equal(rejected.paperSettled,1);
 });
+test('C37 manual reconciliation consumes only the original same-decision validated projection',()=>{
+ const original=row('600000');original.execution=executionFor(original,{manual:true});
+ const valid=summary([original]);assert.equal(valid.manualReconciled,1);assert.equal(valid.manualSettled,1);assert.equal(valid.executionUnknown,0);
+ const produced=row('600003'),source=manualOutcome(),at=Date.parse(day+'T09:30:00+08:00');
+ const buyId=hash('original-manual-buy'),sellId=hash('original-manual-sell');
+ const plan={id:source.settledReturn.planRecordId,symbol:produced.code,frozenAt:at+1,participationPlan:{signalId:produced.decisionId},
+  fills:[{id:buyId,side:'buy',quantity:100,priceUnits:99900,feeCents:100,executedAt:at+1000},
+   {id:sellId,side:'sell',quantity:100,priceUnits:110100,feeCents:100,executedAt:at+2000}],
+  fillMeta:{[buyId]:{recordedAt:at+1100},[sellId]:{recordedAt:at+2100}},
+  totals:{quantity:0,buyCents:100000,netPnlCents:10000},reconciliationCurrent:true,
+  reconciliation:{id:source.settledReturn.reconciliationId,matched:true}};
+ const projected=projectObservationExecution({pick:{code:produced.code,decisionId:produced.decisionId,at,price:10,quoteAt:at-1000,
+  receivedAt:at-500,source:'tencent',freezeHash:produced.freezeHash,priceBasis:'unadjusted'},day,asOf,manualPlans:[plan],settledReturn:source.settledReturn});
+ assert.ok(projected.manualSettlement);produced.execution={settledReturn:source.settledReturn,observationExecution:projected};
+ const consumed=summary([produced]);assert.equal(consumed.manualReconciled,1);assert.equal(consumed.executionUnknown,0);
+ for(const mutate of [
+  x=>{delete x.execution.observationExecution.manualSettlement;},
+  x=>{x.execution.observationExecution.decisionId=hash('wrong-manual-decision');},
+  x=>{x.execution.observationExecution.symbol='600001';},
+  x=>{x.execution.observationExecution.manualSettlement.planRecordId=hash('wrong-plan');},
+  x=>{x.execution.observationExecution.manualSettlement.netPnlCny=101;},
+  x=>{x.execution.observationExecution.manualSettlement.netReturnPct=11;},
+  x=>{x.execution.settledReturn.netPnlCny=101;},
+  x=>{x.execution.observationExecution.manualSettlement.paperLedgerReturn=true;},
+  x=>{x.execution.observationExecution.manualFills[0].planRecordId=hash('other-plan');}
+ ]){
+  const changed=structuredClone(original);mutate(changed);const result=summary([changed]);
+  assert.equal(result.selected,1);assert.equal(result.manualReconciled,0);assert.equal(result.manualSettled,0);assert.equal(result.executionUnknown,1);
+ }
+});
+
 test('C37 revision readout uses only that revision saved windows and never borrows the first version',async()=>{
  const {revisionOutcomeReadout}=await import('../public/nova/daily-pick-review.mjs');
  const first=hash('first-revision'),revision=hash('later-revision');
