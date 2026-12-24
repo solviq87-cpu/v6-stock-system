@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "7b18cebfaf09b40131ecd9deb162084d3c729af4",
+  "through": "523c731ffb58e4dcaab807648a23edaccd6420a2",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -689,6 +689,25 @@
       "evidence": [
         "fayo-1149-refresh258.json",
         "fayo-1149-upgrade258.json"
+      ]
+    },
+    {
+      "commit": "523c731ffb58e4dcaab807648a23edaccd6420a2",
+      "ids": [
+        "UI03",
+        "C26"
+      ],
+      "issue": "电脑版缺少数据采集菜单，目录打开研究及高级卡片未定位",
+      "cause": "电脑版菜单未同步C26，目录只带分区名",
+      "repair": "复用手机菜单和同分区已挂载卡片锚点，不代用户执行采集",
+      "result": "15项通过。两宽核40编号、17个目录落点及C26菜单直达。",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-1149-card-links.py"
+      ],
+      "evidence": [
+        "fayo-1149-links259.json",
+        "fayo-1149-upgrade259.json"
       ]
     }
   ],
