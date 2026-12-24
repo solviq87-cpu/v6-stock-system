@@ -433,6 +433,16 @@ def export(out, sha=None):
                     else: mode,action=routes_by_id[k]
                     yield [k,title,status_name,mode,action,basis,need,when,source,sha]
             save('closure-actions.csv','原编号|任务|互斥状态|本轮可执行性|本轮处理|已有依据|具体缺口与复核条件|最早复验（北京）|证据或入口|受测提交',assignments())
+            if tasks['UI13'].get('openPostIndex')=='post-open.csv':
+                # A shared write can appear on several cards. Keep all entry
+                # points but only one work item per unsigned original field.
+                locations={}
+                for (card,_,_),key in sorted(writes.items()):
+                    locations.setdefault(key,[]).append(card)
+                require(len(locations)==87,'写入原编号分母不符')
+                save('post-open.csv','原编号|卡片位置|接口|原契约|状态|执行条件|已核依据|缺口|最早复验|证据或入口|提交',
+                     ([key,'、'.join(locations[key]),title.split()[2],title,status,mode,basis,need,when,source,version]
+                      for key,title,status,mode,_,basis,need,when,source,version in assignments() if key in locations))
             if tasks['REPORT14'].get('ci231Proof'):
                 ready=[]
                 for k,title,state,mode,action,basis,need,when,source,version in assignments():

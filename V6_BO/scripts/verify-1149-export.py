@@ -123,6 +123,20 @@ def verify(package, expected_commit=None):
             expected=[(card,k,title) for k,title in originals.items() if k.startswith('FD') and title.split()[1]==method
                       for card in title.split()[0].split('、')]
             assert sorted(expected)==sorted(tuple(r[:3]) for r in rows)
+        if 'post-open.csv' in z.namelist():
+            outstanding=table('post-open')
+            positions=collections.defaultdict(list)
+            for card,key,_,state,*_ in writes:
+                assert state==by_id[key][3]
+                positions[key].append(card)
+            assert len(positions)==87
+            assert len(outstanding)==len({r[0] for r in outstanding})
+            assert {r[0] for r in outstanding}==set(positions)&set(open_rows)
+            assigned={r[0]:r for r in actions}
+            for key,card_locations,url,title,state,mode,*rest in outstanding:
+                assert sorted(card_locations.split('、'))==sorted(positions[key])
+                assert title==originals[key] and url==title.split()[2]
+                assert [state,mode]==assigned[key][2:4] and rest==assigned[key][5:]
         repairs=next(t for t in ledger['tasks'] if t['id']=='REPORT12').get('repairProof')
         if repairs:
             report=proof(repairs)
