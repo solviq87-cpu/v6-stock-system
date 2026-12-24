@@ -63,10 +63,30 @@ def verify(browser,base,password,root):
                 button.click()
             panel=page.locator('#view-'+name+'.active')
             expect(panel).to_be_visible()
+            page.evaluate("()=>Promise.allSettled(document.querySelector('section.view.active').getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished))")
+            dims=panel.evaluate("""el=>{
+              const box=e=>e.getBoundingClientRect(),visible=e=>box(e).width>0&&box(e).height>0;
+              const right=e=>box(e).right>innerWidth+1||box(e).left< -1;
+              const outside=[...el.querySelectorAll('button,input,select,textarea,a[href]')].filter(e=>{
+                if(!visible(e)||!right(e))return false;
+                for(let x=e.parentElement;x&&x!==el;x=x.parentElement)
+                  if(['auto','scroll'].includes(getComputedStyle(x).overflowX)&&!right(x))return false;
+                return true;
+              }).map(e=>e.id||e.tagName+':'+e.className);
+              return {overflow:document.documentElement.scrollWidth-innerWidth,outside,
+                cards:[...el.querySelectorAll('article.card')].filter(visible).map(e=>e.id),
+                back:visible(document.querySelector('#backBtn'))}
+            }""")
+            assert dims['overflow']<=1 and not dims['outside'],(role,name,dims)
+            if name=='home':
+                expect(panel.locator('[data-card-load="C38"]')).to_be_visible()
             text=panel.inner_text().strip()
             assert text and not re.search('演示快照|净值 1[.]184|半导体、机器人领跑|2026-12-11 入选|上次巡检 10:21|ready · 演示',text),name
-            visited.append(dict(view=name,length=len(text),digest=sha256(text.encode()).hexdigest()))
-            print(role,name,len(text),flush=True)
+            visited.append(dict(view=name,layout=dims,length=len(text),digest=sha256(text.encode()).hexdigest()))
+            if dims['back']:
+                page.locator('#backBtn').click()
+                expect(page.locator('#view-home.active')).to_be_visible()
+                expect(page.locator('#backBtn')).not_to_be_visible()
         assert len(visited)==12 and not unavailable and hidden_focus()==0,(role,unavailable)
         assert not blocked and not errors and not events.read_text(),(blocked,errors)
         results.append(dict(role=role,width=page.viewport_size['width'],visited=visited,unavailable=unavailable,

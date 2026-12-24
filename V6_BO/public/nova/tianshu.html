@@ -7318,6 +7318,12 @@ chans.forEach(chanRender);
 var modePref="auto";
 function applyMode(){
   var desk = modePref==="desktop" || (modePref==="auto" && window.innerWidth>=1024);
+  // A single live read panel follows the visible layout, including in-flight results.
+  if(isLive()){
+    const radar=$("#cardData-C38")?.parentElement;
+    const host=desk?$("#dashStatusRows")?.parentElement:$("#radarList")?.parentElement;
+    if(radar&&host&&radar.parentElement!==host)host.appendChild(radar);
+  }
   document.body.classList.toggle("desk",desk);
   document.body.classList.toggle("mobi",!desk);
   document.body.classList.toggle("rail",desk && window.innerWidth<1024);
@@ -7330,6 +7336,7 @@ function applyMode(){
 $$(".mode-switch button").forEach(function(b){
   b.addEventListener("click",function(){
     modePref=b.getAttribute("data-mode"); applyMode();
+    if(isLive()){toast(modePref==="auto"?"已按屏幕宽度自动切换布局":modePref==="desktop"?"已切换桌面布局":"已切换手机布局");return}
     toast(modePref==="auto"?"已按屏幕宽度自动切换版本（演示）":
       modePref==="desktop"?"桌面版预览：左导航 + 量化盯盘台（演示）":"手机版预览：打开即行情，功能进抽屉（演示）");
   });
