@@ -65,8 +65,8 @@ test('WB94-01 真实四方向回执：四方向已核验、无发现且有原证
  assert.equal(contract.verdict,'consistent');
  assert.deepEqual(contract.risksFound,[]);assert.deepEqual(contract.unverified,[]);
  assert.equal(contract.opportunityId,counterEvidence.runId);
- const {reverseEvidenceContract,...rest}=response.result;
- assert.deepEqual(rest,wire(before),'只新增一个只读字段，不改动其它字段');
+ const {reverseEvidenceContract,taskSchemaReceipt,...rest}=response.result;
+ assert.deepEqual(rest,wire(before),'只新增两个只读字段，不改动其它字段');
  assert.deepEqual(detail,before,'不写回上游 job 的结果对象');
  assert.equal(response.ok,true);assert.equal(response.httpStatus,undefined);
 });
@@ -122,7 +122,7 @@ test('WB94-04 counterEvidence 缺失或形状不符 → unknown 带可核原因�
   assert.equal(contract.reason,reason);
   assert.equal(response.result.reverseEvidenceContract.verdict,undefined,'不得伪造 verdict');
   const {httpStatus,...expected}=before;
-  const {reverseEvidenceContract,...rest}=response.result;
+  const {reverseEvidenceContract,taskSchemaReceipt,...rest}=response.result;
   assert.deepEqual(rest,wire(expected.result));
   assert.equal(response.ok,before.ok);
   assert.equal(response.error,before.error);
