@@ -2,6 +2,24 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy 阶段性统一复验（WB-56～65 后，只读）
+
+- [本批证据](workbuddy-staged-uniform-recheck-20261224-02.json)。`c44355f` 定向复跑：10 个本阶段新增/改动测试文件 97/97、0 skipped；C37 86/62/24（较 85/61/24 基线多 WB-64 的 1 条纯 JS 反例，24 个环境门失败编号逐条一致）；C03 40/33/7 失败编号逐条一致；项目检查 failures=[]、git diff --check 通过。无新增业务失败。
+- 侦察排除项：center-history.js:133 归 other 族属刻意设计；intelligence-visuals.js:77 的 <=day 与回退 sourceTimes 是合法财报历史回执设计；server.js:30097 已由 WB-65 在 buildSession 共用内核闭合；iFinD 超时后忽略 signal 的挂起传输因 governor.complete() 不执行仍不进门禁，未放宽。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用，本证据不等于全系统验收。
+
+## 2026-12-24 · WorkBuddy WB-20261224-64 开盘撮合回执复用既有不利来源门
+
+- 父提交 `68165a3`。[本批证据](workbuddy-expectation-gap-adverse-gate-20261224.json)。`expectation-gap-replay.js:45-47` 的 09:30 分支只挡 3 个标记，同函数 :61 收盘历史分支已用 declaredObservationProblem；现追加 `!marketEvidenceAdverse(r)`。未复用 declaredObservationProblem 的原因已实测：同构 identity 会因开盘行 source 误挡全部干净行，且其时钟名单不含 quoteRetractedAt。
+- 真实消费者：/api/research/workspace → research-workspace-job.js:154,161-170,364 → daily-pick-review.js:354,508-509 复盘投影。红绿 43/18/25 → 43/19/24（新增反例转绿，24 个既有 0700/隔离进程环境门编号一致）；相邻四文件组合 85/45/40（基线 84/44/40）失败编号按文件归属一致；项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-65 交互账户会话复用历史不利证据门
+
+- 父提交 `3e4d629`。[本批证据](workbuddy-paper-session-adverse-gate-20261224.json)。`server.js:30097` 的 /api/research/paper-account append 只调 validateDataset 而 market-data-quality 已把 ADVERSE_MARKET_EVIDENCE 列为 blocker；现于 `paper-session.js#buildSession` 的 normalize 之后复用 `assertAdmissibleHistoricalEvidence`。选 buildSession 而非 server.js 单点，因其实测为 server.js:30100、scripts/paper-session.js:13、paper-monitor.js:49、complete-workbench.js:63 四条真实会话链共用内核，单点修复会留三个 fail-open 入口；未改 server.js 与读取/恢复链。
+- 红绿 6 项 3 通过 3 失败 → 6/6；五文件必复验 43/32/11 与 HEAD 基线及 11 项 util-linux flock 环境门编号逐条一致，六文件组合 HEAD 49/35/14 → 修复版 49/38/11，恰为新增 3 个红项转绿；项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-61 决策中心与冻结链共用扫描回执证据门
 
 - 父提交 `17da0f6`。[本批证据](workbuddy-decision-center-scan-receipt-gate-20261224.json)。`decision-center.js#scanState` 与 `daily-pick-review.js#completedEmptyScan` 原先只核当日性/时钟/版本/覆盖与自报计数，现抽出共用 `scanReceiptEvidenceGate` 复用 marketEvidenceAdverse / validateScanEvidence / ok-error-pending / stocksVersion 绑定；真实消费者 /api/decision-center → decision-brief.mjs / tianshu.html 与 freezeBoard → pick-close-scorecard.js。

@@ -1,3 +1,21 @@
+## 2026-12-24 · 阶段性统一复验（WB-56～65 后，只读）
+
+[验证证据](docs/validation/workbuddy-staged-uniform-recheck-20261224-02.json)。`c44355f` 定向复跑：10 个本阶段新增/改动测试文件组合 97/97、0 skipped；C37 统一复验 86/62/24（较 85/61/24 基线多出 WB-64 的 1 条纯 JS 反例，24 个环境门失败编号逐条一致）；C03 定向 40/33/7，失败编号 13/14/16/22/27/29/38 逐条一致；项目检查 failures=[] 与 git diff --check 通过。全部既有 Windows 0700/0600、flock、隔离 HTTP 夹具超时门保留，业务断言未执行、不计通过，无新增业务失败。
+
+侦察排除项如实登记：center-history.js:133 归 other 族属刻意设计；intelligence-visuals.js:77 的 <=day 与回退 sourceTimes 是合法财报历史回执设计；server.js:30097 已由 WB-65 在 buildSession 共用内核闭合；iFinD 超时后忽略 signal 的挂起传输因 governor.complete() 不执行仍不进门禁，未放宽。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-64 开盘撮合回执复用既有不利来源门
+
+[验证证据](docs/validation/workbuddy-expectation-gap-adverse-gate-20261224.json)。`expectation-gap-replay.js:45-47` 的 09:30 开盘撮合分支只挡 retracted / sourceConflict / simulated，而同函数 :61 收盘历史分支已用 declaredObservationProblem；现于 filter 末尾追加 `!marketEvidenceAdverse(r)`，覆盖 withdrawn / revoked / expired / evidenceStatus:'conflict' / quoteRetractedAt 等。未用 declaredObservationProblem 的原因已实测：同构 identity 会因开盘行 source='腾讯逐笔成交与当日分时' 误挡全部干净行，且其时钟名单不含 quoteRetractedAt。真实消费者为 /api/research/workspace → research-workspace-job.js:154,161-170,364 → daily-pick-review.js:354,508-509 的复盘投影。
+
+红绿 43 项 18 通过 25 失败 → 19 通过 24 失败（新增反例转绿，24 个既有 0700/隔离进程环境门编号逐条一致）；相邻四文件组合 85/45/40（基线 84/44/40）失败编号按文件归属逐条一致；项目检查 failures=[]。C03、C37 与 1229 项五类均未改；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-65 交互账户会话复用历史不利证据门
+
+[验证证据](docs/validation/workbuddy-paper-session-adverse-gate-20261224.json)。WB-59 已让回测与归因复用 `assertAdmissibleHistoricalEvidence`、market-data-quality 把 ADVERSE_MARKET_EVIDENCE 列为 blocker，但 `server.js:30097` 的 /api/research/paper-account append 只调 validateDataset，随后 `buildSession` 生成并保存交互模拟账户会话。实测 `buildSession` 是 server.js:30100、scripts/paper-session.js:13、paper-monitor.js:49、complete-workbench.js:63 四条真实消费链共用的唯一会话内核，故在 buildSession 的 normalize 之后复用同一门禁（clone 保留全部自有键，dataset/stock/bar 三层均命中），只在 server.js 加一行会留下三个 fail-open 入口；未改 server.js、validateDataset、assertAppend、validateSession/saveSession 或历史冻结档。
+
+红绿 6 项 3 通过 3 失败 → 6/6；五文件必复验 HEAD 与修复版同为 43/32/11（11 项 util-linux flock 环境门编号逐条一致），六文件组合 HEAD 49/35/14 → 修复版 49/38/11，恰为新增 3 个红项转绿；项目检查 failures=[]。C03、C37 与 1229 项五类均未改；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-61 决策中心与冻结链共用扫描回执证据门
 
 [验证证据](docs/validation/workbuddy-decision-center-scan-receipt-gate-20261224.json)。同一份 `state.candidateScanReceipt` 在 `decision-center.js#scanState` 与 `daily-pick-review.js#completedEmptyScan` 原先只核当日性/时钟/版本/覆盖与自报计数，缺 `marketEvidenceAdverse`、`validateScanEvidence`、ok/error/pending 与 `stocksVersion` 绑定；相邻 reference-strategy-stats.js（WB-54）、market-display-snapshot.js:199-213、scan-market-scores.js:15-22 已具备。现抽出共用 `scanReceiptEvidenceGate` 并在两处入口复用，拒绝时回落既有 'stale'/'incomplete' 语义；legacy 注入适配器只跳过版本绑定与「必须带漏斗」，adverse/失败声明与带 funnel 时的校验始终生效（6 条 legacy 反例证明不可洗白）。无 require 循环；返回 board 仅在 state.stocksVersion 已声明时附带该同源哈希，供冻结链回放绑定，前端逐字段读取、无精确键集合断言。真实消费者为 /api/decision-center → decision-brief.mjs / tianshu.html 与 freezeBoard → pick-close-scorecard.js 的「已冻结批次无入选」。

@@ -1,3 +1,17 @@
+## 2026-12-24 · 阶段性统一复验（WB-56～65 后，只读）
+
+[本批证据](docs/validation/workbuddy-staged-uniform-recheck-20261224-02.json)。`c44355f` 定向复跑：10 个新增/改动测试文件 97/97、0 skipped；C37 86/62/24（较基线多 WB-64 的 1 条反例，24 个环境门编号一致）；C03 40/33/7 失败编号逐条一致；项目检查 failures=[]、git diff --check 通过。既有 Windows 0700/0600、flock、隔离 HTTP 夹具超时与间歇性网络 502 集中登记保留，条件跳过不计通过，无新增业务失败。
+
+未跑完整 Linux 回归/真实双角色/真机/发布兼容；盘中 8 项与 42 项外部阻断按原条件处理。C03/C37 未签收，五类数量不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-64 开盘撮合回执复用既有不利来源门
+
+父提交 `68165a3`。[本批证据](docs/validation/workbuddy-expectation-gap-adverse-gate-20261224.json)。`expectation-gap-replay.js:49` 09:30 分支追加 `!marketEvidenceAdverse(r)`，原三个标记条件逐字保留、开盘档案读取与 :61 收盘历史分支不动；未新增枚举/阈值/第二套判定引擎。真实消费者为 /api/research/workspace 复盘投影链。红绿 43/18/25 → 43/19/24，24 个既有环境门编号逐条一致；相邻四文件组合 85/45/40（基线 84/44/40）失败编号按文件归属一致；项目检查 failures=[]、git diff --check 与 node --check 通过。未跑完整 Linux 回归/真实双角色/真机；C03/C37 未签收，五类数量不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-65 交互账户会话复用历史不利证据门
+
+父提交 `3e4d629`。[本批证据](docs/validation/workbuddy-paper-session-adverse-gate-20261224.json)。`paper-session.js#buildSession` 在 normalize 之后复用 `assertAdmissibleHistoricalEvidence`，使 /api/research/paper-account append、scripts/paper-session.js、paper-monitor.js、complete-workbench.js 四条会话链一致 fail-closed；未改 server.js 与读取/恢复链。红绿 3/6 → 6/6；五文件必复验 43/32/11 与 HEAD 基线及 11 项 flock 环境门编号逐条一致，六文件组合 49/35/14 → 49/38/11。项目检查 failures=[]、git diff --check 与 node --check 通过。未跑完整 Linux 回归/真实双角色/真机；C03/C37 未签收，五类数量不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-61 决策中心与冻结链共用扫描回执证据门
 
 父提交 `17da0f6`。[本批证据](docs/validation/workbuddy-decision-center-scan-receipt-gate-20261224.json)。`decision-center.js` 与 `daily-pick-review.js` 复用同一 `scanReceiptEvidenceGate`（marketEvidenceAdverse / validateScanEvidence / ok-error-pending / stocksVersion 绑定），撤回、失败、畸形或异日漏斗回执不再产出「本次有效筛选零入选」或冻结链的空批次结论；不新增状态枚举/阈值/第二套引擎，不改前端与历史冻结档。无 require 循环，board 仅在版本已声明时附带同源 stocksVersion。
