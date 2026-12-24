@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==22
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==23
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮22条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮23条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
@@ -7646,7 +7646,7 @@ def build():
             and [v['width'] for v in logs239['views']]==[390,1440]
             and all(v['cleared'] and v['sentToday']==0 and v['initial']<v['filteredTotal']==v['recovered']
                     for v in logs239['views'])
-            and logs239['commit']==fixes['through']==fixes['rows'][-1]['commit']==up239['packages'][-1]['sha']
+            and logs239['commit']==fixes['rows'][21]['commit']==up239['packages'][-1]['sha']
             and up239['packages'][-1]['sha256']=='7c9a3915aa046c53596a6f638cca48c55189612bc1f747b6ca846ac7dad06e74'
             and not up239['completeForScope'] and [v['checked'] for v in up239['views']]==[13,25,13,25],
             '推送记录刷新、计数、恢复或候选包不一致')
@@ -7656,6 +7656,37 @@ def build():
             entry['basis']+=' C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。'
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade239Proof=upgrade239)
+    file240,scan240=receipt('radar240')
+    upgrade240,up240=receipt('upgrade240')
+    c240,h240=scan240['coverage'],scan240['hits']
+    require(not scan240['live'] and not scan240['pushCalls'] and not scan240['archivedInputRoots']
+            and c240['receivedAt']==1798005030870 and c240['rosterReceivedAt']<=c240['receivedAt']
+            and c240['listed']==c240['processedListed']==c240['evaluatedListed']==5583
+            and not c240['fullMarketCertified'] and not c240['canTrade']
+            and len(h240)==7 and {code for code,v in h240.items() if v['sameBatch']}==
+                {'000795','002101','002104','002191','002338','002519'}
+            and all(v['quoteAt']<=v['receivedAt']<=c240['receivedAt']<=scan240['admittedAt']
+                    <=v['discoveredAt']<=v['quoteAt']+15000 and v['rules'] for v in h240.values())
+            and [(p['role'],p['width']) for p in scan240['paths']]==[('edit',1440),('view',390)]
+            and all('处理中' in p['states'][0]['queue'] and '待处理已清空' in p['states'][-1]['queue']
+                    and p['states'][-1]['levels']==[[5583,5583]]*2 and set(p['cards'])==set(h240)
+                    and all(x['version']==c240['snapshotVersion'] for x in p['states'])
+                    and all(any(rule in line and version in line for line in p['cards'][code])
+                            for code,v in h240.items() for rule,version in v['rules'].items()) for p in scan240['paths'])
+            and scan240['commit']==fixes['through']==fixes['rows'][-1]['commit']==up240['packages'][-1]['sha']
+            and up240['packages'][-1]['sha256']=='40b8d84fbf76899a11dd5d82b16c09d736447a54fbfbbbd279ed70ca857d3b80'
+            and not up240['completeForScope'] and [v['checked'] for v in up240['views']]==[13,25,13,25],
+            '雷达空库回放、原行情联动、进度或候选包不一致')
+    for entry in result:
+        if entry['id'] in ('R03','R04','R07','R08','R09','R14','R15'):
+            entry.update(radarDiscoveryProof=file240)
+            entry['basis']=entry['basis'].replace('缺同批新信号联动，非盘中验收。','')+' 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。'
+            if entry['id']=='R07':
+                entry.update(remainingCondition='仅复核迁移后进度真实性。全策略认证、盘中实测及投递均未据此通过。',reviewWindow='已有历史原件及页面证据，可复核')
+            else:
+                entry.update(remainingCondition='待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。')
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade240Proof=upgrade240)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

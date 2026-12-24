@@ -10119,14 +10119,18 @@
       "signed": false,
       "proof": "fayo-1149-queue194.json",
       "state": 1,
-      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。"
+      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "radarDiscoveryProof": "fayo-1149-radar240.json",
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
     },
     {
       "id": "R04",
       "signed": false,
       "proof": "fayo-1149-queue194.json",
       "state": 1,
-      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。"
+      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "radarDiscoveryProof": "fayo-1149-radar240.json",
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
     },
     {
       "id": "R05",
@@ -10150,16 +10154,21 @@
       "signed": false,
       "proof": "fayo-1149-radar-native.json",
       "state": 1,
-      "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。缺同批新信号联动，非盘中验收。",
-      "queue213Proof": "fayo-1149-radar213.json"
+      "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "queue213Proof": "fayo-1149-radar213.json",
+      "radarDiscoveryProof": "fayo-1149-radar240.json",
+      "remainingCondition": "仅复核迁移后进度真实性。全策略认证、盘中实测及投递均未据此通过。",
+      "reviewWindow": "已有历史原件及页面证据，可复核"
     },
     {
       "id": "R08",
       "signed": false,
       "proof": "fayo-1149-radar191.json",
       "state": 1,
-      "basis": "按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。",
-      "signalContentionProof": "fayo-1149-signal235.json"
+      "basis": "按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "signalContentionProof": "fayo-1149-signal235.json",
+      "radarDiscoveryProof": "fayo-1149-radar240.json",
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
     },
     {
       "id": "R09",
@@ -10167,7 +10176,9 @@
       "reviewProof": "fayo-1149-scope205.json",
       "proof": "fayo-1149-scope205.json",
       "state": 1,
-      "basis": "双身份读取原公开档案 936 条、34 只，分页核对留档和运行策略版本不同，旧版不作当前确认。交易日切换、周末拒绝、返回原页和迟到回包隔离实测。未计盘中八项。"
+      "basis": "双身份读取原公开档案 936 条、34 只，分页核对留档和运行策略版本不同，旧版不作当前确认。交易日切换、周末拒绝、返回原页和迟到回包隔离实测。未计盘中八项。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "radarDiscoveryProof": "fayo-1149-radar240.json",
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
     },
     {
       "id": "R10",
@@ -10207,8 +10218,10 @@
       "reviewProof": "fayo-1149-radar202.json",
       "proof": "fayo-1149-radar202.json",
       "state": 1,
-      "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。缺同批新信号联动，非盘中验收。",
-      "queue213Proof": "fayo-1149-radar213.json"
+      "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "queue213Proof": "fayo-1149-radar213.json",
+      "radarDiscoveryProof": "fayo-1149-radar240.json",
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
     },
     {
       "id": "R15",
@@ -10216,8 +10229,10 @@
       "reviewProof": "fayo-1149-radar202.json",
       "proof": "fayo-1149-radar202.json",
       "state": 1,
-      "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。缺同批新信号联动，非盘中验收。",
-      "queue213Proof": "fayo-1149-radar213.json"
+      "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "queue213Proof": "fayo-1149-radar213.json",
+      "radarDiscoveryProof": "fayo-1149-radar240.json",
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
     },
     {
       "id": "R16",
@@ -10549,7 +10564,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮22条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮23条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10594,7 +10609,8 @@
       "upgrade236Proof": "fayo-1149-upgrade236.json",
       "upgrade237Proof": "fayo-1149-upgrade237.json",
       "upgrade238Proof": "fayo-1149-upgrade238.json",
-      "upgrade239Proof": "fayo-1149-upgrade239.json"
+      "upgrade239Proof": "fayo-1149-upgrade239.json",
+      "upgrade240Proof": "fayo-1149-upgrade240.json"
     },
     {
       "id": "MD01",
@@ -11473,7 +11489,8 @@
       "upgrade236Proof": "fayo-1149-upgrade236.json",
       "upgrade237Proof": "fayo-1149-upgrade237.json",
       "upgrade238Proof": "fayo-1149-upgrade238.json",
-      "upgrade239Proof": "fayo-1149-upgrade239.json"
+      "upgrade239Proof": "fayo-1149-upgrade239.json",
+      "upgrade240Proof": "fayo-1149-upgrade240.json"
     },
     {
       "id": "SYS33",
@@ -11651,7 +11668,8 @@
       "upgrade236Proof": "fayo-1149-upgrade236.json",
       "upgrade237Proof": "fayo-1149-upgrade237.json",
       "upgrade238Proof": "fayo-1149-upgrade238.json",
-      "upgrade239Proof": "fayo-1149-upgrade239.json"
+      "upgrade239Proof": "fayo-1149-upgrade239.json",
+      "upgrade240Proof": "fayo-1149-upgrade240.json"
     },
     {
       "id": "STR01",

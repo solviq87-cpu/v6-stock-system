@@ -128,7 +128,7 @@ def verify(package, expected_commit=None):
             report=proof(repairs)
             rows=table('repairs')
             assert len(rows)==len(report['rows'])==len({r[5] for r in rows})
-            runtime=('V6_BO/public/','V6_BO/src/','V6_WEB/src/')
+            runtime=('V6_BO/server.js','V6_BO/public/','V6_BO/src/','V6_WEB/src/')
             recorded=set()
             for ids,issue,cause,repair,result,commit,files,refs,base,end in rows:
                 assert set(ids.split())<=set(originals) and all([issue,cause,repair,result,files,refs])

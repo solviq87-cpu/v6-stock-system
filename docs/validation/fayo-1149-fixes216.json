@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "6c4f400edb686b49933b0b675304fcf509a9905f",
+  "through": "80a90050cdb5ac34ffcaad7e09728878c3efe903",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -420,6 +420,28 @@
       "evidence": [
         "fayo-1149-logs239.json",
         "fayo-1149-upgrade239.json"
+      ]
+    },
+    {
+      "commit": "80a90050cdb5ac34ffcaad7e09728878c3efe903",
+      "ids": [
+        "R03",
+        "R04",
+        "R07",
+        "R14",
+        "R15"
+      ],
+      "issue": "短时效报价排在数千条基础行后，回放一次未复现002519",
+      "cause": "入队未区分即时核验候选与仅基础筛选行，逐子批还复制全部待处理键",
+      "repair": "只对原全市场发布分组内稳定排序，按原子批大小取键。保留执行时门槛、去重及全部分母",
+      "result": "108项通过，15001毫秒禁止确认。双宽原行情回放5583只，六条同批首次发现和一条此前已出现，未外发",
+      "files": [
+        "V6_BO/scripts/verify-radar-discovery.py",
+        "V6_BO/server.js"
+      ],
+      "evidence": [
+        "fayo-1149-radar240.json",
+        "fayo-1149-upgrade240.json"
       ]
     }
   ],
