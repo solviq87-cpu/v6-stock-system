@@ -1,0 +1,117 @@
+{
+  "id": "workbuddy-history-session-inventory-limit-gate-20261225",
+  "batch": "WB-115-C",
+  "head": "47f7ef079682fb5494a70ee4e1a61821e15c4852",
+  "branch": "workbuddy/fayo-wb04-local-20261223",
+  "rootCause": {
+    "summary": "关联功能不一致/模块冲突：a-share-price-limit.js:89-90 已导出整数分严格门 isLimitUp/isLimitDown，但真实可成交性判定 history-session-inventory.js:43-58 的 limitObservation 在 :50-52 用 close===rule.limitUpCents / close===rule.limitDownCents / high===rule.limitUpCents 手写比较，未复用已导出的严格门；严格门此前仅被 tests/a-share-price-limit-b.test.js:3 消费。",
+    "forbiddenChange": "tests/phase4-execution-limit-integrity.test.js:164 断言 V6_BO/src/core/a-share-price-limit.js 与 V6_WEB/src/core/a-share-price-limit.js 逐字一致，规则模块与 V6_WEB 镜像禁改；只能在消费侧 history-session-inventory.js 复用。"
+  },
+  "realConsumerChain": {
+    "entry": "V6_BO/src/core/history-session-inventory.js:161 module.exports={dailySessionScope,inspectDailyHistory}",
+    "path": "inspectDailyHistory (:100) -> :146 const limits=status==='observed'?limitObservation(symbol,bar,master,priceBasis,sessions.at(-1)?.limits):null -> limitObservation (:43) -> a-share-price-limit.js:89-90 isLimitUp/isLimitDown",
+    "downstreamConsumers": [
+      "V6_BO/src/core/history-receipt-projection.js:7,93,123",
+      "V6_BO/src/strategy/history-receipt-backfill.js:10,151,173",
+      "V6_BO/src/core/history-receipt-comparison.js:3,14",
+      "V6_BO/scripts/replay-archived-history.js:10,36 (CLI)",
+      "V6_BO/tests/history-receipt-projection.test.js:3"
+    ],
+    "testDrive": "新测试经既有导出 inspectDailyHistory 驱动真实消费链，未把 limitObservation 抠成独立函数；fixtures 逐字复用 tests/history-receipt-projection.test.js:7-15"
+  },
+  "changes": {
+    "productionFiles": ["V6_BO/src/core/history-session-inventory.js"],
+    "productionLines": [12, 50, 51],
+    "productionDiff": "3 insertions / 3 deletions (git diff --stat: 6 +--)",
+    "line12": "const {exactLimitPrices,priceToTickCents,boardOf,isLimitUp,isLimitDown}=require('./a-share-price-limit');",
+    "line50": "const up=isLimitUp(close,rule.limitUpCents);",
+    "line51": "return {up,down:isLimitDown(close,rule.limitDownCents),broken:!up&&isLimitUp(high,rule.limitUpCents),",
+    "strictGateCallSites": 3,
+    "testFile": "V6_BO/tests/history-session-inventory-limit-gate.test.mjs"
+  },
+  "contractGate": {
+    "isLimitUp": "isLimitUp(priceCents,limitUpCents) => Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitUpCents)&&priceCents>=limitUpCents",
+    "isLimitDown": "isLimitDown(priceCents,limitDownCents) => Number.isSafeInteger(priceCents)&&Number.isSafeInteger(limitDownCents)&&priceCents<=limitDownCents",
+    "signatureEvidence": "V6_BO/src/core/a-share-price-limit.js:89-90 实测；参数顺序 (priceCents, limitCents)，返回 boolean，边界恰好相等视为触及，无浮点容差",
+    "equivalence": "在既有硬约束 high<=limitUpCents / low>=limitDownCents 与 K 线 OHLC 关系下，close<=high<=limitUpCents 且 close>=low>=limitDownCents，故 >= / <= 严格门与旧 === 逐值等价；测试 1 用 5 组边界样本显式对照旧逐字值",
+    "preservedVerbatim": [
+      "function limitObservation(symbol,bar,master,basis,previous){",
+      "// No inferred ex-date reference price, IPO exemption, or streak through a gap.",
+      "if(!master||basis!=='unadjusted'||bar.noLimit!==false||bar.volume===0||master.actionIds.length)return null;",
+      "if(rule.status!=='ok'||rule.rateBp!==master.limitPct*100)return null;",
+      "if(!high||!low||!close||high>rule.limitUpCents||low<rule.limitDownCents)throw Error('原价超出已声明涨跌停规则')",
+      "返回对象 7 键 up/down/broken/observedStreak/leftCensored/regime/status 与逐值语义"
+    ],
+    "noHandWrittenRegression": true,
+    "noGateRelaxation": true
+  },
+  "existingAssertionSync": {
+    "syncedLines": 0,
+    "unchangedLines": 0,
+    "deletedOrRelaxed": 0,
+    "detail": "改前/改后 41/37/4 失败编号逐条一致，既有断言无需同步；未改任何既有测试文件、未改三处交接文档"
+  },
+  "redGreen": {
+    "backup": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb115-C-history-session-inventory-fixed.js",
+    "backupBytes": 10698,
+    "redCommand": "git -C <root> show HEAD:V6_BO/src/core/history-session-inventory.js > <绝对生产路径>",
+    "restoreCommand": "cp <独占备份绝对路径> <绝对生产路径>",
+    "cmpByteIdentical": true,
+    "red": {"tests": 8, "pass": 5, "fail": 3, "failNumbers": [3, 4, 5]},
+    "green": {"tests": 8, "pass": 8, "fail": 0, "failNumbers": []},
+    "newTestCount": 8,
+    "negativeCases": {"realConsumerChain": 18, "strictGateSemantics": 12, "total": 30},
+    "coverage": "合法涨停/跌停/跌停干净/炸板/连续板/中性 7 键逐值与改前逐字一致、源码三处调用门、无手写回归门、镜像逐字门、非法输入早退与越界抛错不变、闭包与四名单冻结门、真实消费者路径门"
+  },
+  "adjacentCombination": {
+    "tests": [
+      "tests/a-share-price-limit-b.test.js",
+      "tests/history-receipt-projection.test.js",
+      "tests/phase4-execution-limit-integrity.test.js",
+      "tests/intraday-session-feed.test.js"
+    ],
+    "before": {"tests": 41, "pass": 37, "fail": 4, "failNumbers": [8, 9, 10, 12]},
+    "after": {"tests": 41, "pass": 37, "fail": 4, "failNumbers": [8, 9, 10, 12]},
+    "identicalFailureNumbers": true,
+    "preexistingFailureCause": "Windows 上 fs.mkdtempSync 临时目录权限不满足 research-workspace-store.js:34 '研究目录须为0700'，4 个失败均属 history-receipt-projection.test.js 的 async receipt 用例，与本批次改动无关",
+    "assertionSyncRequired": false
+  },
+  "projectChecks": {
+    "npmRunCheck": "exit 0 (node --check 链 + scripts/check-fayo.js + scripts/audit-fayo-integration-gates.js, failures: [])",
+    "gitDiffCheck": "clean, no whitespace errors",
+    "prodSyntax": "node --check V6_BO/src/core/history-session-inventory.js OK",
+    "testSyntax": "node --check V6_BO/tests/history-session-inventory-limit-gate.test.mjs OK",
+    "fullRegression": "not run (按定向验证要求，不做全量测试)",
+    "dependencyInstall": "none"
+  },
+  "fingerprintAndLists": {
+    "diagnosticImplementationManifestFiles": 456,
+    "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4",
+    "seeds": 26,
+    "policyFiles": 16,
+    "signalRuleSourceManifestFiles": 25,
+    "signalRuleSourceManifestStatus": "complete",
+    "researchWorkspaceFiles": 24,
+    "fourLists": [16, 26, 24, 25],
+    "targetInsideClosure": false,
+    "targetInsideSignalRuleList": false,
+    "unchanged": true
+  },
+  "boundary": {
+    "noForbiddenChanges": ["V6_BO/src/core/a-share-price-limit.js", "V6_WEB/src/core/a-share-price-limit.js", "V6_WEB 镜像", "三处交接文档"],
+    "noNewEngineRequestEndpointControl": true,
+    "noTestRelaxation": true,
+    "noGitAddCommitPush": true,
+    "noTonghuashunRedevelopment": "同花顺接入已由提交 37c0300e 完成，未重复开发",
+    "noLedgerStatusDenominatorSignoffChanges": true,
+    "merged": false,
+    "deployed": false,
+    "newCost": 0,
+    "otherAgentsParallelDiffs": "git status 另见 V6_BO/scripts/audit-archived-funds.js、scripts/eight-point-closure.js、src/core/complete-workbench.js、src/core/eight-point-research-pipeline.js 由并行代理在途改动，本代理未触碰"
+  },
+  "unfinished": [
+    "4 个 Windows 0700 权限相关既有失败（#8/#9/#10/#12）为环境前置问题，改前改后一致，不在本批次范围内",
+    "未合并、未部署、未 git add/commit/push；仅交付生产改动、新测试与验证 JSON 供主代理统一登记",
+    "未做全量回归（按定向验证要求）"
+  ]
+}
