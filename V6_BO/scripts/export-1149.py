@@ -337,6 +337,15 @@ def export(out, sha=None):
             routes.append([k,obj,t['read'],exclusive(k),proof,other,latest['routes'][obj.split()[0]],pass_file,links(k)])
         for card,value in t.get('fields',{}).items():
             fields.append([card,k,obj,value,'是' if value=='ok' else '否',proof,other,observed[k,card],exclusive(k),pass_file,links(k)])
+    # The original browser capture predates the single-run field sample.
+    # Keep it separately attributed, including cards without a GET contract.
+    page_report=tasks['REPORT03'].get('pageChecklistProof')
+    headings=''
+    if page_report:
+        pages=json.loads(read(page_report))['cards']
+        require(len(pages)==40 and all(len(row)>1 and row[0].startswith(f'C{i:02d} ')
+                for i,row in enumerate(pages,1)), '卡片原页面记录缺失或串卡')
+        headings='|历史页面原件|历史页面标题|历史页面逐行记录（不计入单轮）|单轮缺口中累计曾符合|单轮核对原件|本次清单提交'
     for i in range(1,41):
         k = f'C{i:02d}'
         t = tasks[k]
@@ -349,6 +358,11 @@ def export(out, sha=None):
                       len(subset)-len(single_gaps) if subset else '未纳入','、'.join(single_gaps),
                       len(post_ids),'、'.join(fid for fid in post_ids if not tasks[fid]['signed']),
                       t['basis'],meta[k]['未完动作或边界']])
+        if page_report:
+            page=pages[i-1]
+            lost=[r[1] for r in subset if r[3]=='ok' and r[7]!='ok']
+            cards[-1].extend([page_report,page[0],json.dumps(page[1:],ensure_ascii=False),
+                              '、'.join(lost),pass_file if subset else '未纳入',sha])
     save('post-fields.csv','卡片|原编号|写入契约|当前互斥状态|核验依据|证据索引|原验收边界',
          ([card,k,meta[k]['独立验收对象'],exclusive(k),tasks[k]['basis'],links(k),meta[k]['未完动作或边界']]
           for (card,_,_),k in sorted(writes.items())))
@@ -356,7 +370,7 @@ def export(out, sha=None):
     require(len(fields)==sum(r[4] for r in cards)==297 and sum(r[3]=='ok' for r in fields)==ledger['totals']['exactFields'],
             '字段位置或结果不符')
     save('FAYO-1149.csv','原编号|模块|原验收对象|当前互斥状态|正式签收|候选依据|本次或既有核对|接口读取|字段逐卡结果|补充核验|仍需外部条件|授权或资料|候选提交|原归并引用|原要求定位|复核缺口|证据入库提交与时间|依赖或已核依据|下一复验窗口|全部关联证据',rows)
-    save('40-cards.csv','卡片|原要求|整卡互斥状态|累计严格符合|读取字段位置|累计未符合编号与状态|整卡关联证据|签收|单轮严格符合|单轮未符合编号与状态|写入字段位置|未签收写入字段|当前依据|原验收边界',cards)
+    save('40-cards.csv','卡片|原要求|整卡互斥状态|累计严格符合|读取字段位置|累计未符合编号与状态|整卡关联证据|签收|单轮严格符合|单轮未符合编号与状态|写入字段位置|未签收写入字段|当前依据|原验收边界'+headings,cards)
     save('297-fields.csv','卡片|原编号|原契约|累计逐卡实测|累计符合|证据文件|补充证据|单轮实测|字段任务互斥状态|单轮原件|全部关联证据',sorted(fields))
     save('68-routes.csv','原编号|原接口|累计读取|业务互斥状态|证据文件|补充证据|单轮读取|单轮原件|全部关联证据',routes)
     # Old commit exports must remain reproducible for independent review.

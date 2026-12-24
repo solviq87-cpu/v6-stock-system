@@ -114,8 +114,8 @@
   },
   "exclusiveCounts": {
     "正式签收": 949,
-    "候选完成": 44,
-    "已完成开发、等待集成": 123,
+    "候选完成": 45,
+    "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 63,
     "外部条件阻断": 42
@@ -142,8 +142,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 993,
-    "已完成开发、等待集成": 123,
+    "已完成开发及验证": 994,
+    "已完成开发、等待集成": 122,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 63,
     "外部条件阻断": 42
@@ -282,7 +282,6 @@
     },
     "12 全系统真实业务验收与最终交付": {
       "integration": [
-        "REPORT03",
         "REPORT04",
         "REPORT08",
         "REPORT10",
@@ -679,7 +678,7 @@
       ]
     }
   },
-  "candidateVerified": 44,
+  "candidateVerified": 45,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -10421,9 +10420,11 @@
         "交付3"
       ],
       "reviewProof": "fayo-1149-export-reconciliation.json",
-      "state": 2,
-      "basis": "已接原始卡片与读写字段、单轮和累计差异、正式批次及原件提交索引。待最终产品回归后按受测版本集成核对。",
-      "exportIntegrityProof": "fayo-1149-export-integrity.json"
+      "state": 1,
+      "basis": "逐卡清单对齐40个原要求与558行历史页面记录，单轮、累计、无GET契约和写入未签收编号分列。只复核清单。",
+      "pageChecklistProof": "fayo-1149-close-audit.json",
+      "exportIntegrityProof": "fayo-1149-export-integrity.json",
+      "remainingCondition": "按同一提交逐行回查原页面与字段、写入和正式记录，清单不代替卡片验收。"
     },
     {
       "id": "REPORT04",

@@ -116,10 +116,20 @@ def verify(package, expected_commit=None):
             expected=[(card,k,title) for k,title in originals.items() if k.startswith('FD') and title.split()[1]==method
                       for card in title.split()[0].split('、')]
             assert sorted(expected)==sorted(tuple(r[:3]) for r in rows)
+        page_report=next(t for t in ledger['tasks'] if t['id']=='REPORT03').get('pageChecklistProof')
+        if page_report:
+            pages=proof(page_report)['cards']
+            assert len(pages)==40 and {r[0] for r in cards}=={f'C{i:02d}' for i in range(1,41)}
         for row in cards:
             k=row[0]
             a=[r for r in reads if r[0]==k]
             b=[r for r in writes if r[0]==k]
+            if page_report:
+                page=pages[int(k[1:])-1]
+                assert row[1]==originals[k] and row[14]==page_report and page[0].split()[0]==k
+                assert [row[15],*json.loads(row[16])]==page and len(page)>1
+                assert row[18]==(ledger['latestArchivePass']['proof'] if a else '未纳入') and row[19]==sha
+                assert sorted(filter(None,row[17].split('、')))==sorted(r[1] for r in a if r[3]=='ok' and r[7]!='ok')
             assert row[2]==by_id[k][3] and row[7]==by_id[k][4] and row[6]
             assert len(a)==int(row[4]) and len(b)==int(row[10])
             for source,total,gaps in [(3,3,5),(7,8,9)]:

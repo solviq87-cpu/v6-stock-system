@@ -5012,6 +5012,15 @@ def build():
         if entry['id']=='REPORT13':
             require(entry['state']==2,'REPORT13 必须由待集成进入候选')
             entry.update(state=1,closureProof=rem_file195)
+    pages203=json.loads(read('fayo-1149-close-audit.json'))['cards']
+    require(len(pages203)==40 and sum(len(r)-1 for r in pages203)==558 and
+            all(len(r)>1 and r[0].split()[0]==f'C{i:02d}' for i,r in enumerate(pages203,1)),
+            '原逐卡页面清单不完整')
+    for entry in result:
+        if entry['id']=='REPORT03':
+            require(entry['state']==2,'逐卡清单状态不符')
+            entry.update(state=1,pageChecklistProof='fayo-1149-close-audit.json',
+                         basis='逐卡清单对齐40个原要求与558行历史页面记录，单轮、累计、无GET契约和写入未签收编号分列。只复核清单。')
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -7229,6 +7238,7 @@ def build():
         'UI13':'按 post-fields.csv 分组验证编辑写入、查看拒绝、重复点击和重启回读，禁止真实外发与交易。',
         'FLOW07':'按风险事件 ID 关联通知决策、收件身份及去重键；仅核已有回执，涉及实际外发须另获授权。',
         'REPORT01':'汇总十二层调用入口、数据契约、复用分支与异常隔离结果，逐条定位未覆盖原编号。',
+        'REPORT03':'按同一提交逐行回查原页面与字段、写入和正式记录，清单不代替卡片验收。',
         'REPORT13':'对本提交导出的未签收编号、状态、阻断、复验路径和证据链接做独立核对，不合并跨版本结果。',
     }
     for idx,action in enumerate((
