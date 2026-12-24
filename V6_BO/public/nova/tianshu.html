@@ -4988,6 +4988,8 @@ document.addEventListener("click",function(e){
     const day=b.closest("article").querySelector("[id^=cardData-]").dataset.reviewDay;
     if(day)loadReviewDay(day);
   }
+  if(b?.dataset.catalog==="C01"){setDrawer(true);return}
+  if(b?.dataset.catalog==="C05"){$("#searchBtn").click();return}
   if(b){go(b.getAttribute("data-go"),b.getAttribute("data-anchor"))}
 });
 
@@ -7297,12 +7299,25 @@ var CARDS=[
  ["C37","决策中心与每日选股复盘","P0","决策首页","home"],["C38","机会雷达与异动盯盘","P0","决策首页","home"],
  ["C39","投资助手","P1","研究工作台","research"],["C40","证据工作台与深度研究","P1","研究工作台","research"]
 ];
+// Point the directory at the original visible header, including long result cards.
+// Opening a card must never click its business action.
+const catalogHeaders=new Map();
+$$("section.view .card-head .card-id").forEach(function(label){
+  const id=label.textContent.trim(),head=label.closest(".card-head");
+  if(!/^C\d{2}$/.test(id)||!head)return;
+  if(!head.id)head.id="catalog-"+id;
+  catalogHeaders.set(id,head);
+});
 $("#cardIndex").innerHTML=CARDS.map(function(c){
-  const target=document.getElementById("card-"+c[0]);
+  const id=c[0],header=catalogHeaders.get(id);
+  const target=id==="C38"?$("#cardData-C38")?.parentElement:header;
+  if(target&&!target.id)target.id="catalog-"+id;
+  const restricted=isLive()&&id==="C37"&&!editorMenu();
   const anchor=target?.closest(".view")?.id==="view-"+c[4]?" data-anchor='"+target.id+"'":"";
+  const action=restricted?"disabled":"data-catalog='"+id+"' data-go='"+c[4]+"'"+anchor;
   var tag=c[2]==="P0"?"red":c[2]==="P1"?"amber":"";
   return "<tr><td class='num'><b>"+c[0]+"</b></td><td>"+c[1]+"</td><td><span class='tag "+tag+"'>"+c[2]+
-   "</span></td><td class='muted'>"+c[3]+"</td><td class='r'><button class='btn small' data-go='"+c[4]+"'"+anchor+">打开</button></td></tr>";
+   "</span></td><td class='muted'>"+c[3]+"</td><td class='r'><button class='btn small' "+action+">"+(restricted?"仅编辑":"打开")+"</button></td></tr>";
 }).join("");
 
 
