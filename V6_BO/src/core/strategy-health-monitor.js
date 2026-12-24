@@ -180,6 +180,28 @@ function strategyHealth(native,portfolios,{minClosedTrades=20,maxDrawdownAlertPc
    productionReady:0},
   note:'策略健康指标基于离线估算，不是统计显著性或可交易资格证明'};
 }
+// A paper round trip is a separate original-ledger observation, never a broker
+// arrival. Require the complete same-decision receipt chain before counting it.
+function matchedOriginalPaperSettlement(row,asOf){
+ const e=row?.execution,r=e?.observationExecution,p=r?.paperSettlement,f=r?.paperFill,s=e?.paperReturn;
+ const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15,text=v=>typeof v==='string'&&v.trim().length>0&&v.length<=160;
+ if(!hashOK(row?.decisionId)||!/^\d{6}$/.test(row.code||'')||!time(asOf)||!p||!f||
+  r.symbol!==row.code||r.decisionId!==row.decisionId||p.symbol!==row.code||p.decisionId!==row.decisionId||
+  r.researchOnly!==true||r.canTrade!==false||r.canNotify!==false||r.accountMutated!==false||r.brokerVerified!==false||
+  p.basis!=='original-paper-ledger-round-trip'||p.account!=='pool'||p.researchOnly!==true||p.brokerVerified!==false||
+  f.source!=='original-paper-ledger'||!text(f.eventId)||!text(f.planId)||!Number.isFinite(f.price)||f.price<=0||
+  !Number.isSafeInteger(f.quantity)||f.quantity<=0||!time(f.executionAt)||f.executionAt>asOf||
+  p.entryEventId!==f.eventId||p.planId!==f.planId||p.entryAt!==f.executionAt||p.entryPrice!==f.price||p.quantity!==f.quantity||
+  !hashOK(p.reportHash)||p.reportHash!==f.reportHash||!hashOK(p.sourceFingerprint)||!hashOK(p.ledgerFingerprint)||
+  !time(p.exitAt)||p.exitAt<=p.entryAt||!time(p.ledgerReadAt)||p.exitAt>p.ledgerReadAt||!time(p.recordedAt)||
+  p.ledgerReadAt>p.recordedAt||p.recordedAt>asOf||!Number.isFinite(p.costBasisCny)||p.costBasisCny<=0||
+  !Number.isFinite(p.netPnlCny)||!Number.isFinite(p.feesCny)||p.feesCny<0||!Number.isFinite(p.netReturnPct)||
+  Math.abs(p.netReturnPct-100*p.netPnlCny/p.costBasisCny)>1e-8||r.paperLedgerNetReturnPct!==p.netReturnPct||
+  s?.basis!=='original-paper-ledger'||s.status!=='reconciled-paper-outcome'||s.brokerVerified!==false||
+  s.netReturnPct!==p.netReturnPct||s.netPnlCny!==p.netPnlCny||s.costBasisCny!==p.costBasisCny||
+  s.feesCny!==p.feesCny||s.reportHash!==p.reportHash)return null;
+ return p;
+}
 // Consume the existing frozen daily-pick journal without treating its gross
 // endpoint observations as the separate four-system paper account above.
 function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus='available',maxGroups=200}={}){
@@ -189,7 +211,7 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
  const S=require('./research-workspace-store'),groups=new Map(),seen=new Set(),references=[],groupKeys=new Set();
  maxGroups=Number.isSafeInteger(maxGroups)&&maxGroups>0&&maxGroups<=200?maxGroups:200;
  const summary={expectedDays:expectedDays.length,readDays:0,noFreezeDays:0,unavailableDays:0,selected:0,duplicateRows:0,
-  missingIdentity:0,manualSettled:0,manualNonexecution:0,executionUnknown:0};
+  missingIdentity:0,manualSettled:0,manualReconciled:0,manualNonexecution:0,paperSettled:0,executionUnknown:0,brokerArrived:null};
  const dated=[],validId=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160,duplicates=new Map();
  for(const r of Array.isArray(reviews)?reviews:[])for(const row of Array.isArray(r?.rows)?r.rows:[])if(row?.role==='selected'){
   const id=JSON.stringify([r.day,row.freezeHash,row.code]);duplicates.set(id,(duplicates.get(id)||0)+1);
@@ -211,9 +233,11 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
    const validIdentity=fingerprint!==null&&protocolValid&&hashOK(row.freezeHash)&&/^\d{6}$/.test(row.code||'')&&validId(row.source)&&row.priceBasis==='unadjusted'&&strategies.length>0;
    if(!validIdentity)summary.missingIdentity++;
    const execution=row.execution?.settledReturn;
-   if(execution?.status==='reconciled-manual-outcome'&&execution.brokerVerified===false&&hashOK(execution.planRecordId)&&hashOK(execution.reconciliationId)&&hashOK(execution.sourceFingerprint))summary.manualSettled++;
-   else if(execution?.status==='not-executed'&&hashOK(execution.planRecordId)&&execution.decisionId===row.decisionId&&execution.symbol===row.code)summary.manualNonexecution++;
+   if(execution?.status==='reconciled-manual-outcome'&&execution.brokerVerified===false&&hashOK(execution.planRecordId)&&hashOK(execution.reconciliationId)&&hashOK(execution.sourceFingerprint)){
+    summary.manualSettled++;summary.manualReconciled++;
+   }else if(execution?.status==='not-executed'&&hashOK(execution.planRecordId)&&execution.decisionId===row.decisionId&&execution.symbol===row.code)summary.manualNonexecution++;
    else summary.executionUnknown++;
+   if(matchedOriginalPaperSettlement(row,asOf))summary.paperSettled++;
    for(const strategy of strategies.length?strategies:['unknown'])for(const days of [1,3,5,10,20]){
     // Unknown versions remain separate frozen cases and never form a claimed
     // comparable strategy cohort merely because their display names match.
@@ -274,6 +298,9 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
   scope:'same-rule-source-basis-and-horizon; complete-day gross endpoint observations',
   missingPolicy:'all frozen selections retained; incomplete days excluded from the mean and counted explicitly',
   manualExecutionBasis:'original user manual settlements counted separately; broker verification unknown',
+  paperExecutionBasis:'identity-checked original paper ledger round trips counted separately; not broker arrivals',
+  executionClassification:'manual-reconciled-manual-nonexecution-and-unknown-close-the-manual-denominator; paper-settled-is-nonadditive-v1',
+  brokerArrivalBasis:'unavailable-without-an-original-broker-receipt',
   researchOnly:true,canTrade:false,canApprove:false,canNotify:false,changesWeights:false,changesProduction:false,independentEffect:null};
 }
 function frozenProducerStrategyEvaluation(reviews,{asOf,expectedDays=[]}={}){

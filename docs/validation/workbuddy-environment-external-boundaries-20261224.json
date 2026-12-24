@@ -81,6 +81,18 @@
       "id": "ENV-NET-GITHUB",
       "category": "远端只读核对与后续普通推送",
       "observed": "最近一次获取最新origin/dev失败：RPC failed; curl 7 CONNECT tunnel failed, response 502；fatal: expected flush after ref listing。",
+      "latestPushAttempt": {
+        "at": "2026-12-24T11:53:22+08:00",
+        "command": "git push origin 29befab32f3673abb045db97b4bc2dbad4725ef5:refs/heads/workbuddy/fayo-lineage-coverage-20261223",
+        "result": "failed; CONNECT tunnel failed, response 502",
+        "localCandidatesRetained": [
+          "cc34d84a925c2a8a9ec456a1de76513b10f1ef26",
+          "29befab32f3673abb045db97b4bc2dbad4725ef5"
+        ],
+        "remoteHeadRemain": "2d67736b9781e85008aac971fdd3e88a72bd3065",
+        "forceUsed": false,
+        "retryLoopUsed": false
+      },
       "evidence": [
         "本轮命令实读记录；WB-16至WB-41此前已成功正常快进推送，不据本次fetch失败撤销该事实"
       ],

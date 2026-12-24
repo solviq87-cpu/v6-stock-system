@@ -151,6 +151,24 @@ export function matchingRevision(result,day,row,revision){
    validFreeze(revision)&&result.revision===revision&&row.versions.includes(revision)&&
    Number.isFinite(result.price)&&result.price>0;
 }
+export function revisionOutcomeReadout(result,day,row,revision){
+ if(!matchingRevision(result,day,row,revision))return null;
+ const absent={missing:'该冻结版本缺少已保存到期回执；不借用首次版本结果。',
+  unknown:'该冻结版本回执结构待核验；不借用首次版本结果。',conflict:'该冻结版本回执存在冲突；不借用首次版本结果。'};
+ if(result.outcomeStatus!=='available')return Object.hasOwn(absent,result.outcomeStatus)?{status:result.outcomeStatus,lines:[absent[result.outcomeStatus]]}:null;
+ if(!Array.isArray(result.windows)||result.windows.length!==reviewDays.length)return null;
+ const lines=[];
+ for(const days of reviewDays){
+  const matches=result.windows.filter(w=>w?.days===days);if(matches.length!==1)return null;
+  let saved=matches[0];
+  const raw=saved.ohlc?.close/result.price*100-100,rawValid=saved.rawChangePct===undefined||
+   Number.isFinite(saved.rawChangePct)&&Math.abs(saved.rawChangePct-raw)<=1e-8;
+  if(saved.status==='observed'&&(result.priceBasis!=='unadjusted'||!rawValid||!verifiedChange(saved,result.price,day)))
+   saved={...saved,status:result.priceBasis==='unadjusted'?'invalid-return':'basis-unknown'};
+  lines.push(reviewWindowText(result,saved));
+ }
+ return {status:'available',lines};
+}
 export function firstReviewWindowState(row){
  const w=visibleWindow(row,byDays(row,1));
  if(w?.days!==1)return 'unknown';
@@ -358,6 +376,39 @@ export function reviewCaseLines(data){
  return lines;
 }
 
+export function decisionLedgerReadout(data){
+ const conflict=()=>({status:'conflict',summary:'完整决策总账存在冲突或缺项；入选、拒绝和决策时待评估数量未知。',entries:[]});
+ const ledger=data?.decisionLedger;
+ if(!ledger||ledger.status==='missing')return {status:'missing',summary:'该历史冻结未保存完整决策总账；入选、拒绝和决策时待评估总数未知。',entries:[]};
+ if(ledger.status!=='ready')return conflict();
+ const count=n=>Number.isSafeInteger(n)&&n>=0,keys=['denominator','selected','rejected','pending','qualified','blockedBeforeRanking','controlSampleCount'];
+ if(ledger.kind!=='fayo-complete-decision-ledger-v1'||!validFreeze(data.lastFreezeHash)||!keys.every(k=>count(ledger[k]))||
+  ledger.denominator!==ledger.selected+ledger.rejected+ledger.pending||ledger.selected>ledger.qualified||ledger.qualified>ledger.denominator||
+  ledger.blockedBeforeRanking+ledger.qualified!==ledger.denominator||!Array.isArray(data.decisionEntries)||data.decisionEntries.length!==ledger.denominator)return conflict();
+ const counts={selected:0,rejected:0,pending:0},seen=new Set();let qualified=0,identified=0,pendingWithoutIdentity=0;
+ for(const row of data.decisionEntries){
+  if(!row||!/^\d{6}$/.test(row.code||'')||seen.has(row.code)||!Object.hasOwn(counts,row.status)||typeof row.qualified!=='boolean')return conflict();
+  seen.add(row.code);counts[row.status]++;if(row.qualified)qualified++;
+  if(row.status==='pending'){
+   pendingWithoutIdentity++;if(row.decisionId!==null||row.identityStatus!=='insufficient-evidence')return conflict();
+  }else if(!validFreeze(row.decisionId)||row.identityStatus!=='stable')return conflict();else identified++;
+ }
+ if(!['selected','rejected','pending'].every(k=>counts[k]===ledger[k]&&counts[k]===ledger.entryStatusCounts?.[k])||
+  qualified!==ledger.qualified||seen.size!==ledger.denominator||
+  ledger.identityCoverage?.identified!==identified||ledger.identityCoverage?.pendingWithoutIdentity!==pendingWithoutIdentity)return conflict();
+ return {status:'ready',summary:'最后冻结批次 '+data.lastFreezeHash.slice(0,12)+' · 已审 '+ledger.denominator+' 条 · 入选 '+ledger.selected+
+  ' · 拒绝 '+ledger.rejected+' · 决策时待评估 '+ledger.pending+' · 展示留样 '+ledger.controlSampleCount+
+  ' 条（仅为子集）。入选后的待回验另列，不混入此分母。',entries:data.decisionEntries};
+}
+
+export function executionOutcomeSummaryText(s){
+ const keys=['selected','manualSettled','manualReconciled','manualNonexecution','paperSettled','executionUnknown'];
+ if(!s||!keys.every(k=>Number.isSafeInteger(s[k])&&s[k]>=0)||s.manualReconciled!==s.manualSettled||
+  s.manualReconciled+s.manualNonexecution+s.executionUnknown!==s.selected||s.paperSettled>s.selected||s.brokerArrived!==null)return null;
+ return '原价变化未扣费用；人工对账 '+s.manualReconciled+' 条、人工未执行 '+s.manualNonexecution+' 条、人工执行未知 '+s.executionUnknown+
+  ' 条；模拟账本已结算 '+s.paperSettled+' 条；券商实际到账未知（未取得原始券商回执）。上述口径可重叠，不相加；正式权重保持不变，独立效果和策略净收益尚未认证。';
+}
+
 function appendOriginalEvaluation(ctx,data,body){
   const evaluation=data.strategyEvaluation;
   if(evaluation?.mode==='original-frozen-strategy-evidence-v1'){
@@ -373,7 +424,7 @@ function appendOriginalEvaluation(ctx,data,body){
      evaluation.asOf===data.asOf?daySeriesChart(ctx,g,evaluation):null])),
     h('p',{},'同日先取均值，完整日等权。不同期限可能重叠，分布只描述已有样本，不能推断独立效果。'),
     evaluation.truncatedGroups?h('p',{},'另有 '+evaluation.truncatedGroups+' 组本次未展开，原档案与完整成员摘要保留。'):null,
-    h('p',{},'原价变化未扣费用；人工结算 '+s.manualSettled+' 条、未执行 '+s.manualNonexecution+' 条、执行未知 '+s.executionUnknown+' 条分别保留。正式权重保持不变，独立效果和策略净收益尚未认证。')));
+    h('p',{},executionOutcomeSummaryText(s)||'执行分类口径待核验；人工、模拟和券商实际到账保持未知，不用合计数替代原证据。')));
   }
 }
 
@@ -461,6 +512,16 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   const gaps=fullRead?coverageGapText(data):[];
   if(gaps.length)body.append(h('section',{'data-review-gap':data.coverageGap.freezeHash},
    h('h3',{},'原决策覆盖不足 · 入选数未知'),...gaps.map(line=>h('p',{},line))));
+  const ledger=fullRead&&data&&(data.decisionLedger||data.lastFreezeHash)?decisionLedgerReadout(data):null;
+  if(ledger){
+   const section=h('section',{'data-decision-ledger':ledger.status,style:'overflow-wrap:anywhere'},h('h3',{},'完整决策总账 · 按最后冻结批次'),
+    h('p',{},ledger.summary),h('small',{},'分母仅限该批已审候选，不代表全市场；决策时待评估不等于入选后的到期回验。'));
+   if(ledger.entries.length)section.append(h('details',{},h('summary',{},'查看全部 '+ledger.entries.length+' 条逐股决策'),
+    ...ledger.entries.map(row=>h('p',{'data-decision-entry':row.code,'data-decision-status':row.status},row.code+' · '+
+     ({selected:'入选',rejected:'拒绝',pending:'决策时待评估'}[row.status]||'未知')+' · '+(row.reason||'原因待核验')+
+     (row.exclusionKind?' · '+row.exclusionKind:'')+' · 决策ID '+(row.decisionId?row.decisionId.slice(0,12):'无（证据不足）')))));
+   body.append(section);
+  }
   const account=accountReviewReadout(data?.accountReview,{limit:accountLimit,more:()=>{accountLimit+=15;redraw();}});
   if(account)body.append(account);
   producerEvaluation.update(data?.producerStrategyEvaluation,{asOf:data?.asOf});body.append(producerEvaluation.node);
@@ -542,20 +603,23 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
      ...row.reviewPaths.map(path=>h('p',{class:'fy-pick-review-window'},reviewPathText(path)))));
    if(row.versions.length>1){
     const list=h('select',{'aria-label':'选择冻结版本'},row.versions.map((v,i)=>h('option',{value:v},(i+1)+' · '+v.slice(0,12))));
-    const receipt=h('p');let selected=0;
+    const receipt=h('p'),outcomes=h('div',{'data-frozen-revision-outcomes':true});let selected=0;
     async function read(){
      const ticket=++selected,visibleSequence=sequence;
-     receipt.textContent='正在读取原记录';
+     receipt.textContent='正在读取原记录';outcomes.replaceChildren();
      try{
       const query=new URLSearchParams({day:data.day,code:row.code,revision:list.value});
       const result=(await ctx.api('/api/decision-center/pick-review?'+query,{signal:ctx.signal}))?.result;
       if(ctx.signal?.aborted||visibleSequence!==sequence||ticket!==selected)return;
-      receipt.textContent=matchingRevision(result,data.day,row,list.value)?dateTime(result.at)+' · '+result.reason+
+      const readout=revisionOutcomeReadout(result,data.day,row,list.value);
+      receipt.textContent=readout?dateTime(result.at)+' · '+result.reason+
        ' · 原价 '+format(result.price,2)+' · '+result.source+' · 规则 '+result.rule:'该版本证据无法核对';
-     }catch{if(ticket===selected&&!ctx.signal?.aborted)receipt.textContent='原记录读取失败';}
+      if(readout)outcomes.replaceChildren(...(readout.status==='available'?[h('p',{},'以下是该冻结版本自己的已保存回执，不是当前原档案复核，也不借用首次版本价格。')]:[]),
+       ...readout.lines.map(line=>h('p',{class:'fy-pick-review-window'},line)));
+     }catch{if(ticket===selected&&!ctx.signal?.aborted){receipt.textContent='原记录读取失败';outcomes.replaceChildren();}}
     }
     list.addEventListener('change',read);
-    section.append(h('details',{onToggle:e=>{if(e.currentTarget.open)void read();}},h('summary',{},'查看 '+row.versions.length+' 份原始记录'),list,receipt));
+    section.append(h('details',{onToggle:e=>{if(e.currentTarget.open)void read();}},h('summary',{},'查看 '+row.versions.length+' 份原始记录'),list,receipt,outcomes));
    }
    if(row.sharedQuoteGroups?.length)section.append(h('p',{},'共同使用同一份原始报价 · '+row.sharedQuoteGroups.map(ids=>ids.map(id=>row.strategies?.find(s=>s.id===id)?.label||id).join('、')).join(' / ')));
    if(row.study?.without?.length&&row.role==='selected'){

@@ -1,3 +1,9 @@
+## 2026-12-24 · C37 WB-20261224-45 同源总账、版本回执与到账分类展示
+
+[验证证据](docs/validation/workbuddy-c37-review-readout-execution-20261224.json)。父提交 `b0ccd8dfaa495ef8bfe8d62a63ae81978ef692b0`。原复盘页新增最后冻结批次的完整决策总账及全量逐股条目，决策时pending与入选后待回验分开；版本选择器展示该版本自己的五期限已保存回执，任何缺证／冲突／篡改均失败关闭。人工对账、模拟结算、人工执行未知分别保留，`brokerArrived` 无真实回执时为null且页面不显示0。
+
+新目标最终5/5，覆盖跨版本借用、总账不闭合、重复代码、伪造pending ID、错误模拟身份和伪造券商标志。L32原文件1/11，10项仍在0700前置停止；可执行纯函数相邻1/1，未放宽权限门。`npm run check` 与433个前端模块通过，未跑完整回归、真实双角色或真机。环境JSON的推送502补记随本批提交，未force或循环重试。C37未签收，总任务五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · C37 WB-20261224-44 完整决策总账与稳定身份
 
 [验证证据](docs/validation/workbuddy-c37-decision-ledger-20261224.json)。父提交 `29befab32f3673abb045db97b4bc2dbad4725ef5`。生产新增全量 `decisionEntries`，与5条 `reviewControls` 展示留样分离；决策中心统一入选和拒绝的canonical ID，pending不编ID，weather-cap及排名溢出均可追踪。总账校验分母、状态、qualified、blockedBeforeRanking及排除码，冲突时关键数字为null；冻结和复盘读取同源，历史缺档保持missing。
