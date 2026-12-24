@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-32 旧审计与现行调度/目录同步合同对齐
+
+仅在独立候选工作树变更，父提交 `508c0c02a0530392ee38f49c756330ff3e7821f6`（WB-31，仅本地）。[验证证据](docs/validation/workbuddy-p0-legacy-audit-contract-20261224.json)记录旧审计仍寻找三参数 `tracedInterval` 和提交路径直接 `io.fsyncSync(dirFd)`，而生产已分别使用可注入 `schedule` 与 `syncDirectory(io, dirFd)`；修前13项10通过、3失败，属于审计锚点漂移，不能写成生产调度或原子写缺陷已由本批修复。
+
+现只修改 `_test_logic_audit.js` 与其变异测试：定时器反例保留注入调度器、只移除观察包装器；持久化审计同时要求提交路径调用 `syncDirectory`、辅助函数内部保留真实文件描述符 `fsync`、仅兼容Windows三类目录错误且其他错误继续抛出，并维持打开、写入、文件同步、临时读回、重命名、目录同步和最终读回的顺序。新增辅助函数内部 `fsync` 绕过反例；`server.js` 与 `settings-paths.js` Blob均不变，未删除或放宽原断言。
+
+修后独立13/13、原审计CLI 104通过/0失败；六个直接及相邻文件合计57项为56通过、0失败、0取消、1个Linux `/dev/full` 条件跳过，`settings-paths-windows` 的目录EIO回滚反例通过。两文件语法、`npm run check`、433个前端模块及diff检查通过。未重跑完整 `npm test`，不改写WB-18汇总，不宣称完整调度/持久化、Linux或发布兼容已通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-31审计与测试，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-31 离线eager依赖图补齐
 
 仅在独立候选工作树变更，父提交 `5db83802b3b343a955c7c95d8a1bbfed7c2bd632`（WB-30，仅本地）。[验证证据](docs/validation/workbuddy-p0-offline-eager-graph-20261224.json)记录 `app.js` 真实静态相对import闭包共有92个模块，原PRECACHE虽含116个公开条目，仍缺 `pool-receipt`、`market-batch-timing`、`exchange-turnover`、`reference-index-read`、`fourteen-receipt`、三个muse-wiring模块及 `takeover-04` 共九项；离线安装单项修前0/1，首先在 `pool-receipt.mjs` 失败关闭。
