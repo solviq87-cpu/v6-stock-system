@@ -1,3 +1,11 @@
+## 2026-12-24 · WB-20261224-49 攻防回放准入与决策身份版本证据
+
+[验证证据](docs/validation/workbuddy-strategy-admission-identity-20261224.json)。父提交 `635bd66`。第4段策略研究链上，既有 `marketEvidenceAdverse` 门禁只接在 `strategy-evidence-replay.js` 的分层维度路径，主链 signals 与 `independent-strategy-attribution.js` 的白名单重建把不利来源标记全部丢弃，伪造信号可一路走到 `buildPaperIntentPlan` 的纸面委托；现只在白名单重建前于原始信号/证据上复用同一门禁，覆盖 `offline-research-closure` 入口，不新造第二套门禁。11 种不利标记逐例拒绝，干净原生证据仍产出 paper-estimate 与 1 条委托，修前 14/16、修后 16/16，相邻五文件 40/40 无回归。
+
+第六章接口合同侧，`decisionIdentity` 的 canonical 原不含评估器源码指纹，两个不同源码发布版本会产出同一个 decisionId；现仅当完整小写 sha256 指纹时纳入，`decision-center.js` 两处调用传入已存在的 `state.decisionRuleFingerprint`，缺档或非法值逐位保持原冻结哈希、不伪造版本、不重写历史。修前 0/4、修后 4/4；`fayo-decision-model` 31/32（唯一 0700 门）、C37 7/7、生产者 24/24、合并定向 51/51、项目检查 failures=[]。
+
+C03、C37 与 1229 项五类均未改；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。本批不等于总任务完成，继续按依赖顺序推进可执行模块。
+
 ## 2026-12-24 · WB-20261224-48 C03 七池回执闭合、行情主备与内部学习真实接线
 
 [验证证据](docs/validation/workbuddy-c03-pool-receipt-closure-20261224.json)。父提交 `0a42016f5de3cb53eff15cab1f5b17759b398856`。C03 历史回执测试用 VM 载入原 `poolReceipt` 切片，却漏掉从 `market.js` 导入的 `shortlineScope`，十一分 2026-12-21 原始响应体的业务断言从未执行；现只回补该真实函数到 VM scope，生产 `muse-live.js`、`market.js` 与七池路由 Blob 不变。修后 11 份回执均保持零行、归档日、unjudged 及「未判定／板块不足／同批绑定否／来源声明数量未知」，C03 定向由 32/40 至 33/40。

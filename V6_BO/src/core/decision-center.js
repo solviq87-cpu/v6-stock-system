@@ -258,7 +258,7 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  }
  board.cards=board.cards.map(card=>{
   const council=buildCouncil(card,board.weather,now),lineage=planLineage(card,account,ruleVersion);
-  const decisionId=decisionIdentity(card,{ruleVersion,positionCapPct:cap});
+  const decisionId=decisionIdentity(card,{ruleVersion,positionCapPct:cap,ruleFingerprint:state.decisionRuleFingerprint});
   const plan={...card.plan,authority:AUTHORITY,decisionId,asOf:now,derivedBy:ruleVersion,
    source:'现有策略、原始行情与原模拟账户',sourceAt:card.quoteAt,lineage};
   return {...card,authority:AUTHORITY,decisionId,calculatedAt:now,plan,authoritativePlan:plan,lineage,council,conclusion:conclusions[card.code]};
@@ -268,7 +268,7 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
   if(entry.status==='pending'){entry.decisionId=null;entry.identityStatus='insufficient-evidence';continue;}
   const selected=selectedByCode.get(entry.code);
   if(entry.qualified)entry.status=selected?'selected':'rejected';
-  const id=decisionIdentity(selected||entry,{ruleVersion,positionCapPct:cap});
+  const id=decisionIdentity(selected||entry,{ruleVersion,positionCapPct:cap,ruleFingerprint:state.decisionRuleFingerprint});
   if(selected&&id!==selected.decisionId)throw Error('入选与总账决策身份不一致');
   entry.decisionId=id;entry.identityStatus='stable';
  }

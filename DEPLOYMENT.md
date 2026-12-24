@@ -1,3 +1,9 @@
+## 2026-12-24 · WB-20261224-49 攻防回放准入与决策身份版本证据
+
+父提交 `635bd66`。[本批证据](docs/validation/workbuddy-strategy-admission-identity-20261224.json)。两处均为既有真实链路的门禁/身份闭合：`strategy-evidence-replay.js` 在白名单重建前对原始信号调用既有 `marketEvidenceAdverse`，`independent-strategy-attribution.js` 同样接入以覆盖 offline closure 入口，伪造来源信号不再能变成 `strategy-paper-intent-plan` 的纸面委托；`decision-identity.js` 仅对完整小写 sha256 的 `ruleFingerprint` 纳入 canonical，`decision-center.js` 两处调用传入已加载的评估器源码指纹，旧档无指纹时 decisionId 逐位不变。
+
+修前回放 14/16、身份 0/4；修后 16/16、4/4，相邻五文件 40/40、`fayo-decision-model` 31/32（唯一 0700 门）、C37 7/7、生产者 24/24、合并定向 51/51、项目检查及 433 个前端模块通过。未改阈值、白名单、正式权重、试验预算或历史冻结档；未跑完整 Linux 回归、真实双角色或真机。C03/C37 未签收，五类数量不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-48 C03 七池回执闭合、行情主备与内部学习真实接线
 
 父提交 `0a42016f5de3cb53eff15cab1f5b17759b398856`。[本批证据](docs/validation/workbuddy-c03-pool-receipt-closure-20261224.json)。三处均为既有真实消费者的接线闭合，不新增引擎、依赖、阈值或验收分母：C03 回执测试回补 `market.js` 的 `shortlineScope` 真实 VM 依赖，使 11 份 2026-12-21 原始响应的缺项断言实际执行；`market-failover.js` 在原 `sync()` 中拒绝比已持久化投影更旧的主备值，消费者为 `scripts/market-failover-sync.js`；冻结输入质量诊断经 `scripts/factor-health.js → factor-health-diagnostic.json → scripts/factor-shadow-worker.js health → assessShadowRuntimeHealth` 形成只读链路，缺档保持原回执、伪造诊断失败关闭。
