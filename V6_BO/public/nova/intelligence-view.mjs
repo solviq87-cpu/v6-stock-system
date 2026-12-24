@@ -278,12 +278,87 @@ const driftValue=value=>finite(value)?format(value,3):'未知';
 const driftCount=value=>Number.isSafeInteger(value)&&value>=0?String(value):'未知';
 const driftPercent=value=>finite(value)?format(value*100,1)+'%':'未知';
 const driftBool=value=>value===true?'是':value===false?'否':'未知';
+// WB-112: strict, independently testable gate over the original
+// governance.decay.reasons receipt (fayo-research-governance.js:377-388).
+// The five frozen codes, scopes and field shapes are read back verbatim; any
+// mismatch keeps the whole readout unknown with a checkable reason. No zero
+// fill, no illegal reason printed as copy, and verifiedDecay:false is never
+// upgraded to a certified decay, causal attribution or promotion verdict.
+const DECAY_REASON_CODES={
+ DATA_QUALITY_GAP:'current-research-input',
+ INSUFFICIENT_MATCHED_SAMPLES:'same-symbol-disjoint-holdout',
+ FACTOR_DISTRIBUTION_SHIFT:'matched-factor-definition',
+ FACTOR_IC_DETERIORATION:'same-definition-hfq-label-effect-not-certified',
+ COST_PRESSURE:'verified-settlements'
+};
+const DECAY_REASON_FIELDS={
+ DATA_QUALITY_GAP:['code','evidence','meaning','scope'],
+ INSUFFICIENT_MATCHED_SAMPLES:['code','meaning','scope'],
+ FACTOR_DISTRIBUTION_SHIFT:['code','factorIds','meaning','scope'],
+ FACTOR_IC_DETERIORATION:['code','factorIds','meaning','scope'],
+ COST_PRESSURE:['code','meaning','scope']
+};
+const DECAY_REASON_MAX=Object.keys(DECAY_REASON_CODES).length;
+const DECAY_REASON_NOTE='衰减未验证；不等于因果归因、权重认证或晋级结论';
+const decayReasonIds=value=>Array.isArray(value)&&value.length>0&&value.every(id=>typeof id==='string'&&!!id);
+const decayReasonEvidence=value=>Array.isArray(value)&&value.length>0&&value.every(row=>row&&typeof row==='object'&&
+ !Array.isArray(row)&&Object.keys(row).sort().join(',')==='label,value'&&typeof row.label==='string'&&!!row.label&&finite(row.value));
+function decayReasonRejection(report){
+ const g=report?.governance,d=g?.decay;
+ if(!g||typeof g!=='object')return '缺少原治理回执';
+ if(g.mode!=='fayo-research-governance-readonly')return '治理模式不符合原只读合同';
+ if(g.schemaVersion!==1)return 'schemaVersion 不符合原只读合同';
+ for(const [key,value] of Object.entries({canTrade:g.canTrade,canApprove:g.canApprove,canNotify:g.canNotify,
+  productionWeightsChanged:g.productionWeightsChanged,verifiedDecay:d?.verifiedDecay}))
+  if(value!==false)return key+' 不是 false';
+ if(!d||typeof d!=='object')return '缺少原衰减回执';
+ if(d.status!=='unverified')return '衰减状态为 '+(typeof d.status==='string'?d.status:'未知')+'，不展示原因明细';
+ if(!Array.isArray(d.reasons))return 'reasons 不是数组';
+ if(d.reasons.length>DECAY_REASON_MAX)return 'reasons 超过 '+DECAY_REASON_MAX+' 项上限';
+ const seen=new Set();
+ for(const [index,row] of d.reasons.entries()){
+  const at='reasons['+index+']';
+  if(!row||typeof row!=='object'||Array.isArray(row))return at+' 不是对象';
+  const code=row.code;
+  if(typeof code!=='string'||!Object.hasOwn(DECAY_REASON_CODES,code))return at+'.code 不在五类白名单';
+  if(seen.has(code))return at+'.code 重复';
+  seen.add(code);
+  if(row.scope!==DECAY_REASON_CODES[code])return at+'.scope 不符合原只读合同';
+  if(Object.keys(row).sort().join(',')!==DECAY_REASON_FIELDS[code].join(','))return at+' 字段集合不符合原只读合同';
+  if(typeof row.meaning!=='string'||!row.meaning)return at+'.meaning 缺失或非字符串';
+  if(code==='DATA_QUALITY_GAP'&&!decayReasonEvidence(row.evidence))return at+'.evidence 结构不合法';
+  if((code==='FACTOR_DISTRIBUTION_SHIFT'||code==='FACTOR_IC_DETERIORATION')&&!decayReasonIds(row.factorIds))
+   return at+'.factorIds 结构不合法';
+ }
+ return null;
+}
+export function decayReasonsReadout(report){
+ const reason=decayReasonRejection(report);
+ if(reason)return {status:'unknown',reason,reasons:[],note:DECAY_REASON_NOTE};
+ return {status:'readout',reason:null,reasons:report.governance.decay.reasons.map(row=>({...row})),note:DECAY_REASON_NOTE};
+}
+const decayReasonLine=row=>{
+ const evidence=Object.hasOwn(row,'evidence')?row.evidence.map(item=>item.label+' '+driftValue(item.value)).join(' / '):'原回执未登记逐项 evidence';
+ const factorIds=Object.hasOwn(row,'factorIds')?row.factorIds.join('、'):'原回执未登记逐项 factorIds';
+ return row.meaning+' · 依据 '+evidence+' · 因子 '+factorIds;
+};
+export function decayReasonsView(report){
+ const readout=decayReasonsReadout(report);
+ if(readout.status==='unknown')return h('div',{},
+  paragraph('治理衰减原因未知 · 可核原因：'+readout.reason+'。'),
+  paragraph('不逐项展示、不补零，也不把非法 reasons 当文案输出；'+readout.note+'。'));
+ return h('div',{},
+  paragraph('治理衰减原因逐项只读明细：'+readout.reasons.length+' 项 · status:unverified（衰减未验证） · verifiedDecay:false。按原回执逐项回显 code、scope、evidence、factorIds 与 meaning；不补造缺项，也不改变原风险阈值、生产权重或审批与交易权限。'),
+  h('dl',{},readout.reasons.flatMap(row=>[h('dt',{},row.code+' · '+row.scope),h('dd',{},decayReasonLine(row))])),
+  paragraph(readout.note+'。'));
+}
 export function governanceDriftReadout(report){
  const title='配对漂移诊断（只读）',reason=driftRejection(report);
  if(reason)return detail(title,h('div',{},
   paragraph('配对漂移诊断未知：原治理回执或配对字段不满足只读合同。'),
   paragraph('可核原因：'+reason+'。'),
-  paragraph('不生成指标、不补零，也不提供可操作入口；衰减保持未验证，交易权限与生产权重不变。')));
+  paragraph('不生成指标、不补零，也不提供可操作入口；衰减保持未验证，交易权限与生产权重不变。'),
+  decayReasonsReadout(report).status==='readout'?decayReasonsView(report):null));
  const d=report.governance.decay.drift,p=d.policy;
  return detail(title,h('div',{},
   paragraph('前序测试窗口 '+d.previous.start+' 至 '+d.previous.end+' · 近期测试窗口 '+d.recent.start+' 至 '+d.recent.end+'。两窗口不相交；诊断状态 '+d.status+' · verifiedDecay:false（衰减未验证） · canTrade:false（不授予交易权限）。'),
@@ -301,7 +376,8 @@ export function governanceDriftReadout(report){
    {label:'前序样本数',value:r=>driftCount(r.previous.observations)},{label:'近期样本数',value:r=>driftCount(r.recent.observations)}
   ],d.factors),
   paragraph('两独立测试窗、同一因子定义与覆盖门槛下的描述性未验证配对诊断；IC 变化与标准化位移只是复核线索，不构成因果归因、衰减认证或策略晋级。'),
-  paragraph('独立样本、同定义、日覆盖与有效交易日门槛只用于界定可比口径；缺项一律未知，不补零、不推算，也不改变原风险阈值、生产权重或审批与交易权限。')));
+  paragraph('独立样本、同定义、日覆盖与有效交易日门槛只用于界定可比口径；缺项一律未知，不补零、不推算，也不改变原风险阈值、生产权重或审批与交易权限。'),
+  decayReasonsReadout(report).status==='readout'?decayReasonsView(report):null));
 }
 // Read-only display of the frozen industry/size-neutral multi-horizon IC
 // receipt. It only consumes the pure projection; no request, control, gate,
