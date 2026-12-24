@@ -9,6 +9,38 @@ function publicDtlReadiness(asOf,evidence){
  const {unknownEvidenceKeys,...view}=assessDtlDataReceiptReadiness({asOf,evidence});
  return {...view,unknownEvidenceKeyCount:unknownEvidenceKeys.length};
 }
+// DTL rerun consumer-registration completeness rides on the same in-repo
+// registry the scheduled rerun already uses; this read boundary only projects
+// an allowlisted, fail-closed summary of that original report. A require that
+// throws, an invalid registry, or any field that is not the exact original
+// shape/enum projects null instead of a zero-filled or accepted-looking row.
+// The lazy require keeps the registry engine single and avoids a load cycle.
+function projectDtlRerunConsumerRegistry(){
+ let report;
+ try{report=require('./dtl-rerun-schedule').dtlRerunRegistryReport();}
+ catch{return null;}
+ if(!report||typeof report!=='object'||Array.isArray(report))return null;
+ const{schemaVersion,scope,registryValid,totalKeys,registeredConsume,
+  registeredWithdraw,fullyRegistered,gaps,acceptanceClaimed,canTrade,
+  researchOnly}=report;
+ const nat=value=>Number.isSafeInteger(value)&&value>=0;
+ if(schemaVersion!==1||scope!=='dtl-rerun-consumer-registry-report'||
+   registryValid!==true||![totalKeys,registeredConsume,registeredWithdraw,
+   fullyRegistered].every(nat)||!Array.isArray(gaps)||!nat(gaps.length)||
+   acceptanceClaimed!==false||canTrade!==false||researchOnly!==true||
+   fullyRegistered+gaps.length!==totalKeys||
+   registeredConsume>totalKeys||registeredWithdraw>totalKeys||
+   fullyRegistered>registeredConsume||fullyRegistered>registeredWithdraw||
+   !gaps.every(g=>g&&typeof g==='object'&&!Array.isArray(g)&&
+    typeof g.key==='string'&&Array.isArray(g.missingActions)&&
+    g.missingActions.length>0&&
+    g.missingActions.every(action=>action==='consume'||action==='withdraw')))
+  return null;
+ return{schemaVersion:1,scope:'dtl-rerun-consumer-registry-report',
+  registryValid:true,totalKeys,registeredConsume,registeredWithdraw,
+  fullyRegistered,gapCount:gaps.length,acceptanceClaimed:false,canTrade:false,
+  researchOnly:true};
+}
 const PROTOCOL='fayo-system-readiness-v1';
 // Static requirements are separate from live component receipts. Build once from
 // the existing read-only registry; a missing deployment file remains unknown.
@@ -351,6 +383,7 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
    'evidence-invalid','evidence-loaded'].includes(dtlEvidenceStatus)
    ?dtlEvidenceStatus:null,
   dtlDataReceiptReadiness:dtlEvidence===null?null:publicDtlReadiness(now,dtlEvidence),
+  dtlRerunConsumerRegistry:projectDtlRerunConsumerRegistry(),
   readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.
