@@ -92,14 +92,20 @@ function defensiveControls(ctx,account,onChanged){
  root.append(form);ctx.signal?.addEventListener('abort',clear,{once:true});return root;
 }
 
-function concentrationView(r){
- const d=r.defense,stress=d?.reverseStress;
- const missing=why=>section('持仓集中度核对','原账户风险标准不变',note(why));
+// One identity contract for every read-only defense readout: the backend
+// result must be bound to the exact original account version and fingerprint.
+function defenseIdentity(r){
+ const d=r?.defense;
  if(!d||d.version!=='fayo-portfolio-defense-research-v1'||d.canTrade!==false||d.writesAccount!==false||
     d.canNotify!==false||d.researchOnly!==true||!r.account||!Number.isSafeInteger(r.accountRevision)||
     !Number.isSafeInteger(r.checkedAt)||!/^[a-f0-9]{64}$/.test(r.accountEvidenceRef||'')||
-    !['account','accountRevision','accountEvidenceRef','checkedAt'].every(key=>r[key]===d[key]))
-  return missing('原账户、版本、证据指纹或核对时间无法匹配，集中度未知。');
+    !['account','accountRevision','accountEvidenceRef','checkedAt'].every(key=>r[key]===d[key]))return null;
+ return d;
+}
+function concentrationView(r){
+ const d=defenseIdentity(r),stress=d?.reverseStress;
+ const missing=why=>section('持仓集中度核对','原账户风险标准不变',note(why));
+ if(!d)return missing('原账户、版本、证据指纹或核对时间无法匹配，集中度未知。');
  if(!stress||stress.canTrade!==false||stress.writesAccount!==false)return missing(reason(d.reason));
  const points=x=>finite(x)?num(x)+'%':'未知';
  const scenario=(title,rows,unavailable)=>!Array.isArray(rows)?note(unavailable):disclosure(title,
@@ -117,6 +123,79 @@ function concentrationView(r){
   scenario('假设冻结买单全部成交',stress.allPendingFill,'未取得冻结买单全成证据'),
   note(stress.lossPauseReason||'缺少原前收权益或峰值时，不推算剩余风险额度。'),
   note('单股价格不变，其他持仓共同下跌。公告与避险证据须另行核对，不能据此判定安全。'));
+}
+// Read-only display of the five defense evidence groups already computed by
+// src/core/portfolio-defense-evidence.js. No fetch, no account write, no new
+// status, score or weight: a missing/incorrect field stays unknown with a reason.
+function defenseReadout(r){
+ const d=defenseIdentity(r);
+ const root=section('组合攻防研究证据（只读）','仅原模拟账户压力研究，非概率、非成交、非权重认证');
+ if(!d){root.append(note('原账户、版本、证据指纹或核对时间无法匹配，攻防证据未知。'));return root;}
+ const flags=x=>x?.canTrade===false&&x.writesAccount===false;
+ const points=x=>finite(x)?num(x)+'%':'未知';
+ const branch=x=>x===true?'是':x===false?'否':'未知';
+ const pick=(ok,x)=>ok?x:null;
+ const why=x=>x?reason(x):'所需原始证据尚未齐备';
+ const missing=(title,detail)=>disclosure(title,note(detail+'；保持未知。'));
+ // liquidityStress: only case-level fields are read. The core strips
+ // residualCents from case.rows; null/undefined is never coerced to zero.
+ const liq=d.liquidityStress;
+ if(!flags(liq)||liq.status!=='research-scenarios'||!Array.isArray(liq.cases))
+  root.append(missing('流动性剩余敞口研究','情景状态、只读标志或情景字段不符合原研究合同：'+why(liq?.reason)));
+ else root.append(disclosure('流动性剩余敞口研究',
+  table([{label:'历史容量比例',value:x=>pct(x.fraction)},{label:'剩余持仓敞口（元）',value:x=>num(x.residual)},
+   {label:'最大主题剩余权重',value:x=>points(x.theme)},{label:'最大单券剩余权重',value:x=>points(x.largest)},
+   {label:'未知持仓数',value:x=>val(x.unknown)},
+   {label:'情景状态',value:x=>x.state==='estimated-unverified'?'后端估计未验证':x.state==='partial'?'部分未知':'未知'}],
+   liq.cases.map(c=>{
+    const ok=c?.status==='estimated-unverified'||c?.status==='partial';
+    return {fraction:pick(ok,c?.historicalCapacityFraction),residual:pick(ok,c?.residualHoldingExposure),
+     theme:pick(ok,c?.largestThemeResidualWeightPct),largest:pick(ok,c?.largestResidualWeightPct),
+     unknown:pick(ok,c?.unknownPositions),state:pick(ok,c?.status)};
+   })),
+  note('剩余持仓权重以剩余持仓市值为分母，不是账户权益仓位；不同容量情景不可相加。'+(liq.note?' '+liq.note:''))));
+ // jointLoss: a historical same-day descriptive fraction, never a probability.
+ const joint=d.jointLoss;
+ if(!flags(joint)||joint.status!=='descriptive-unverified'||joint.independenceCertified!==false||!Array.isArray(joint.pairs))
+  root.append(missing('历史同日共跌比例 / 最差十分位描述','状态、独立认证标志或证券对字段不符合原研究合同：'+why(joint?.reason)));
+ else root.append(disclosure('历史同日共跌比例 / 最差十分位描述',
+  table([{label:'证券对',value:x=>arr(x.symbols).length?arr(x.symbols).join(' / '):'未知'},
+   {label:'最差十分位同日共跌比例（描述）',value:x=>pct(x.worstDecileCoLossFraction)},
+   {label:'最差十分位样本天数',value:x=>val(x.worstDecileDays)},
+   {label:'历史同日共跌比例',value:x=>pct(x.coLossFraction)},
+   {label:'申报主题对照',value:x=>x.classificationComparison==='same-declared-theme'?'同一申报主题':
+     x.classificationComparison==='different-declared-themes'?'不同申报主题':'未知'}],joint.pairs),
+  note('历史同日共跌比例/最差十分位描述；事后统计，不是概率、危机标签、共同因子归因或独立危机认证。')));
+ // heldProfitRisk: only observed-unverified, read-only rows carry values.
+ const held=arr(d.heldProfitRisk),holdOk=x=>x?.status==='observed-unverified'&&flags(x);
+ root.append(disclosure('浮盈回吐观察（原账本批次成本）',
+  held.length?table([{label:'证券',value:x=>val(x.symbol)},
+   {label:'证据状态',value:x=>holdOk(x)?'原账本观察未验证':'未知 / 证据不足'},
+   {label:'抹平浮盈所需跌幅',value:x=>points(holdOk(x)?x.priceDeclineToErasePositiveUnrealizedPnlPct:null)},
+   {label:'未实现盈亏（元）',value:x=>num(holdOk(x)?x.unrealizedPnl:null)},
+   {label:'盯市市值（元）',value:x=>num(holdOk(x)?x.marketValue:null)}],held):note('未取得原持仓批次成本证据；保持未知。'),
+  note('以原剩余批次成本与当前盯市价描述，缺项一律未知；浮盈不释放原风控，也不证明可卖。')));
+ // additions: only estimated-unverified, canTrade=false, canAdd=false rows.
+ const adds=arr(d.additions),addOk=x=>x?.status==='estimated-unverified'&&x.canTrade===false&&x.canAdd===false&&x.writesAccount===false;
+ const addState=x=>x?.status==='estimated-unverified'&&!addOk(x)?'未知（标志不符）':
+  ({'estimated-unverified':'估计未验证，不可加仓','exposure-only':'仅敞口已知，保持未知',
+   'not-existing-holding':'非现有持仓，保持未知'})[x?.status]||'未知';
+ root.append(disclosure('原计划追加成本研究',
+  adds.length?table([{label:'原计划 / 证券',value:x=>val(x.planId)+' / '+val(x.symbol)},
+   {label:'证据状态',value:addState},
+   {label:'每 1% 跌幅追加损失（元）',value:x=>num(addOk(x)?x.additionalLossPerOnePct:null)},
+   {label:'均价下降',value:x=>addOk(x)?branch(x.averageCostFalls):'未知'},
+   {label:'追加前均价',value:x=>num(addOk(x)?x.beforeAverageCost:null)},
+   {label:'追加后均价',value:x=>num(addOk(x)?x.afterAverageCost:null)}],adds):note('未取得原计划与持仓共同证据；保持未知。'),
+  note('仅估计未验证行显示数值；unknown / exposure-only / not-existing-holding 保持未知，canAdd=false 不是可加仓入口。')));
+ const pending=d.pending,pendingKnown=pending&&finite(pending.orderCount)&&finite(pending.remainingNotional)&&finite(pending.estimatedReservedFees);
+ root.append(disclosure('未完成买单资金占用（原账户）',
+  facts([['委托数',finite(pending?.orderCount)?pending.orderCount:'未知'],
+   ['剩余委托金额（元）',num(pending?.remainingNotional)],['估计含费冻结（元）',num(pending?.estimatedReservedFees)]]),
+  pendingKnown?note('仅为原账本未完成买单描述，不生成委托、不冻结新资金。'):
+   note('未取得原待买委托证据或字段缺项，保持未知。')));
+ root.append(note('仅原模拟账户压力研究，非概率、非成交、非权重认证；沿用原 FLAGS 只读标志，不生成可操作入口、不加分、不改权重、不新增费用。'));
+ return root;
 }
 function portfolioView(r){
  if(r?.mode!=='original-account-portfolio-evidence'||r.canTrade!==false||r.writesAccount!==false)return section('组合证据','',note(reason(r?.reason)));
@@ -136,6 +215,7 @@ function portfolioView(r){
   tail.correlationClusters?.status==='descriptive-unverified'?disclosure('同窗相关性分组（研究）',facts([['最近30期分组',tail.correlationClusters.recent.map(g=>g.join(' / ')).join('；')],['此前30期分组',tail.correlationClusters.previous.map(g=>g.join(' / ')).join('；')],['同组关系稳定性',pct(tail.correlationClusters.pairAgreement)],['行业一致性',pct(tail.correlationClusters.industryPairAgreement)]]),note('固定0.7相关阈值；统计分组不是产业关系或因果传播。')):null,
   arr(tail.correlations).length?disclosure('相关性变化',table([{label:'股票组合',value:x=>arr(x.symbols).join(' / ')},{label:'最近30期',value:x=>num(x.recent30)},{label:'此前30期',value:x=>num(x.previous30)},{label:'变化',value:x=>num(x.change)}],tail.correlations)):null));
  root.append(concentrationView(r));
+ root.append(defenseReadout(r));
  const style=r.defense?.styleShock;
  if(style?.canTrade===false&&style.writesAccount===false){
   const valid=style.status==='conditional-style-scenarios'&&arr(style.scenarios).length===2&&style.scenarios.every(x=>x.canTrade===false&&x.writesAccount===false&&x.actualLoss===null);
