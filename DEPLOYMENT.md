@@ -1,3 +1,9 @@
+## 2026-12-24 · WB-20261224-52 地基一真实缺项接入同批计账证书
+
+父提交 `fb0ee46`。[本批证据](docs/validation/workbuddy-market-missing-field-gate-20261224.json)。`normalized-quote-view.js#batchConsistency` 新增 `MISSING_FIELD` 批次冲突与 `missingFieldCount`，`market-governance-projection.js` 把该计数接入 `complete` 证书并透出 `missingFieldReasons`，闭合「缺 volume/turnover/speed 仍显示本批计账一致」的缺口；真实消费者为 `market-batch-evidence.js` commit → server state/diag → `muse-live.js` 展示与诊断。声明式 absence 态全 null 保持既有设计，不放宽既有断言。
+
+主代理红绿对照 68/69 → 69/69；投影+视图 23/23、批次证据 46/46、相邻四文件 96/96，HTTP 夹具 `complete=true` 不受影响，项目检查及 433 个前端模块通过。未改 formal 阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归、真实双角色、真机与发布兼容，仍留待适用阶段。C03/C37 未签收，五类数量不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-51 残差IC独立门禁接线与雷达归因时点合同
 
 父提交 `faee0c5`。[本批证据](docs/validation/workbuddy-factor-purification-visuals-20261224.json)。`factor-shadow-candidate-proposer.js` 新增残差IC／反事实独立门禁，把原生 `factorMarginalContribution` 记分卡的 `blocksPromotion`／有害调整／不可比证据接入既有 `proposeFromSealedResearch`，真实消费者为 `scripts/factor-shadow-worker.js#registerCandidateLocked` 与 `src/core/local-model-learning-proposer.js#proposeLocalModel`；`intelligence-visuals.js` 让 `fact.sourceTimes` 与 council 证据共用同一 attributed-clock 合同，阻断未来／空／无时点伪造来源进入原 `/api/decision-center/visuals` 九维雷达。

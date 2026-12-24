@@ -74,11 +74,13 @@ function marketQuoteGovernance({rows,roster,acquisition}={}){
   const audited=auditQuoteCoverage({denominator:bound?roster.codes.size:undefined,
    roster:bound?roster.codes:undefined,batchId:version,tradingDay:bound?roster.day:undefined,rows:canonical,context,
    primarySourceId:dispatch.known?'eastmoney':null,dispatchLog:dispatch.log});
-  const {conflicts,...coverage}=audited,conflictReasons={};
+  const {conflicts,...coverage}=audited,conflictReasons={},missingFieldReasons={};
   for(const conflict of conflicts)conflictReasons[conflict.reason]=(conflictReasons[conflict.reason]||0)+1;
+  for(const [field,count] of Object.entries(consistency.missingFields))if(count>0)missingFieldReasons[field]=count;
   const inconsistentBatches=consistency.batches.filter(batch=>!batch.consistent).length;
   const complete=bound&&dispatch.known&&audited.complete&&duplicateRows===0&&
-   list.length===scoped.length&&consistency.consistent&&inconsistentBatches===0;
+   list.length===scoped.length&&consistency.consistent&&inconsistentBatches===0&&
+   consistency.missingFieldCount===0;
   return {schemaVersion:1,status:'projected',snapshotVersion:version,
    rosterSha256:acquisition.rosterSha256??null,publishedAt,
    firstKnownBasis:'original-market-publication',rosterBound:bound,
@@ -86,9 +88,11 @@ function marketQuoteGovernance({rows,roster,acquisition}={}){
    duplicateRows,observationStates,dispatchStatus:dispatch.status,
    coverage:{...coverage,conflictCount:conflicts.length,conflictReasons},
    normalized:{invalid:consistency.invalid,missingFields:consistency.missingFields,
+    missingFieldCount:consistency.missingFieldCount,missingFieldReasons,
     unresolvedUpstream:consistency.unresolvedUpstream,executedPrices:consistency.executedPrices,
     finalVolumeCertified:consistency.finalVolumeCertified},
-   consistency:{batches:consistency.batches,inconsistentBatches,consistent:consistency.consistent},complete,
+   consistency:{batches:consistency.batches,inconsistentBatches,consistent:consistency.consistent,
+    missingFieldCount:consistency.missingFieldCount},complete,
    imputed:false,verifiedIndependent:false,canTrade:false,canNotify:false};
  }catch{return unavailable('PROJECTION_REJECTED');}
 }

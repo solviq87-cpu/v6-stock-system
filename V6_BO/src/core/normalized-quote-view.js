@@ -87,7 +87,7 @@ function batchConsistency(rows,{context=createQuoteEvidenceContext()}={}){
  let invalid=0,unresolvedUpstream=0,executedPrices=0,finalVolumeCertified=0;
  const group=key=>{
   if(!groups.has(key))groups.set(key,{unit:new Map(),adjust:new Map(),tradingDay:new Map(),
-   rows:0,validRows:0,invalid:0,unresolved:0});
+   rows:0,validRows:0,invalid:0,unresolved:0,missing:0});
   return groups.get(key);
  };
  for(const raw of list){
@@ -98,8 +98,15 @@ function batchConsistency(rows,{context=createQuoteEvidenceContext()}={}){
   if(view.executedPrice)executedPrices++;
   if(view.finalVolumeCertified)finalVolumeCertified++;
   if(!view.upstreamKnown){unresolvedUpstream++;if(g)g.unresolved++;}
-  for(const field of view.missing)missingFields[field]++;
   const target=group(view.batchId);target.validRows++;
+  // A null plus a missing-field entry is an admitted observation, but its
+  // batch still cannot be certified as fully accounted for. Declared absence
+  // states carry all-null values by design; only an observed quote whose
+  // field is null is a real missing item in that batch's accounting.
+  for(const field of view.missing){
+   missingFields[field]++;
+   if(view.state==='observed')target.missing++;
+  }
   for(const k of ['unit','adjust','tradingDay'])target[k].set(view[k],(target[k].get(view[k])||0)+1);
  }
  const batches=[];
@@ -110,14 +117,17 @@ function batchConsistency(rows,{context=createQuoteEvidenceContext()}={}){
   if(g.tradingDay.size>1)conflicts.push('TRADING_DAY_MIX');
   if(g.invalid>0)conflicts.push('INVALID_RECORD');
   if(g.unresolved>0)conflicts.push('UNRESOLVED_UPSTREAM');
+  if(g.missing>0)conflicts.push('MISSING_FIELD');
   batches.push(Object.freeze({batchId,rows:g.rows,validRows:g.validRows,invalid:g.invalid,
    consistent:conflicts.length===0&&g.rows>0&&g.validRows===g.rows,
    conflicts:Object.freeze(conflicts)}));
  }
- const consistent=list.length>0&&invalid===0&&unresolvedUpstream===0&&
+ const missingFieldCount=NUMERIC_FIELDS.reduce((sum,k)=>sum+missingFields[k],0);
+ const consistent=list.length>0&&invalid===0&&unresolvedUpstream===0&&missingFieldCount===0&&
   batches.length===1&&batches[0].consistent;
  return Object.freeze({schemaVersion:1,batches:Object.freeze(batches),invalid,
-  missingFields:Object.freeze(missingFields),unresolvedUpstream,executedPrices,finalVolumeCertified,consistent,
+  missingFields:Object.freeze(missingFields),missingFieldCount,
+  unresolvedUpstream,executedPrices,finalVolumeCertified,consistent,
   imputed:false,canTrade:false});
 }
 module.exports={normalizedQuoteView,batchConsistency,closeEvidenceDigest,NUMERIC_FIELDS};

@@ -2,6 +2,13 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-52 地基一真实缺项接入同批计账证书
+
+- 父提交 `fb0ee46`。[本批证据](workbuddy-market-missing-field-gate-20261224.json)。`normalized-quote-view.js#batchConsistency` 原只累计 `missingFields` 作诊断，批次 conflicts 与整体 `consistent` 忽略缺项；`market-governance-projection.js` 的 `complete` 也不消费，导致缺 volume/turnover/speed 时 Muse 仍显示「本批计账一致」。现新增 `MISSING_FIELD` 批次冲突、`missingFieldCount` 并纳入 `consistent`，`complete` 追加 `missingFieldCount===0`，`normalized`/`consistency` 透出计数与 `missingFieldReasons`。
+- 真实消费者链：`market-batch-evidence.js:613` commit → `marketQuoteGovernance` → server `/api/state`、`/api/diag` → `muse-live.js:2215-2221`。显式缺项保持 null + missing 列表、不填 0；声明式 unknown/stale/legal-close/true-zero 全 null 属既有设计，不进批次冲突以免改变既有 `['ADJUST_MIX']` 精确断言，但 `missingFieldCount` 仍统计全部缺项、complete 门对两类都封死。
+- 主代理红绿对照（HEAD 生产文件覆盖）68/69 → 69/69；投影+视图 23/23、批次证据 46/46、源覆盖/血缘/日历/Muse 诊断 96/96、`node -e` 核验 HTTP 夹具 `complete=true`，项目检查 failures=[]，无条件跳过计入通过。未跑完整 Linux 回归/真实双角色/真机。
+- 未改正式阈值、schema、权重、预算或历史冻结档；C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-51 残差IC独立门禁接线与雷达归因时点合同
 
 - 父提交 `faee0c5`。[本批证据](workbuddy-factor-purification-visuals-20261224.json)。第五章净化：`factor-shadow-evolution.js` 原生产出 `factorMarginalContribution` 残差IC记分卡，但 `factor-shadow-candidate-proposer.js#proposeFromSealedResearch` 不读取；现新增 `reviewMarginalContribution`，声明时校验记分卡身份、布尔块门、有害／不可比 id 列表及可选 `factors` 的 comparable/confirmedHarm 一致性，`blocksPromotion` 为真即失败关闭，门禁状态挂到既有 `evidenceReview`。真实消费者 `scripts/factor-shadow-worker.js#registerCandidateLocked` 与 `src/core/local-model-learning-proposer.js#proposeLocalModel`，门禁失败前不发起本地模型请求。

@@ -3,6 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {createMarketBatchEvidence}=require('../src/core/market-batch-evidence');
 const {intradayMoveEvidence}=require('../src/core/abnormal-move-evidence');
+const {quoteMeasureFields}=require('../src/core/quote-observation-view');
 const at=Date.parse('2026-11-16T14:00:00+08:00');
 const quote=(code='600000',patch={})=>({code,name:'样本',price:10,pct:0,turnover:3,amount:3e8,floatCap:9e9,
  priceBasis:'unadjusted',quoteSource:'tencent',preClose:10,quoteAt:at,receivedAt:at,tradeDate:'2026-11-16',
@@ -749,7 +750,7 @@ test('batch pressure belongs to enqueue, and a failed sampler never drops a quot
 });
 
 test('WB04 the original market commit now consumes lineage and normalized quote projections',()=>{
- const row=quote('600000',{quoteSource:'eastmoney',amountUnit:'CNY',amountMethod:'reported'});
+ const row=quote('600000',{quoteSource:'eastmoney',amountUnit:'CNY',amountMethod:'reported',speed:-0.2});
  const roster={day:'2026-11-16',receivedAt:at-1,sha256:'a'.repeat(64),codes:new Set([row.code])};
  const work=stage({sessionAt:()=>({day:'20261116',openDay:true})});
  work.onPrimary([row],roster,at,at,'returned');
@@ -761,4 +762,30 @@ test('WB04 the original market commit now consumes lineage and normalized quote 
  assert.equal(g.canTrade,false);assert.equal(g.canNotify,false);
  // The new read-only evidence cannot alter the existing prepared-decision API.
  assert.equal(Object.hasOwn(result,'prepared'),false);
+});
+
+test('WB04 a real missing quote field vetoes the same-batch accounting certificate',()=>{
+ const row=quote('600000',{quoteSource:'eastmoney',amountUnit:'CNY',amountMethod:'reported',speed:-0.2});
+ delete row.volumeUnit;
+ const roster={day:'2026-11-16',receivedAt:at-1,sha256:'a'.repeat(64),codes:new Set([row.code])};
+ const work=stage({sessionAt:()=>({day:'20261116',openDay:true})});
+ work.onPrimary([row],roster,at,at,'returned');
+ const g=work.commit([row],version,at,roster).result.quoteGovernance;
+ assert.equal(g.status,'projected');
+ assert.equal(g.complete,false);assert.equal(g.consistency.consistent,false);
+ assert.equal(g.consistency.inconsistentBatches,1);
+ assert.ok(g.consistency.batches[0].conflicts.includes('MISSING_FIELD'));
+ assert.equal(g.normalized.missingFields.volume,1);
+ assert.equal(g.normalized.missingFieldCount,1);
+ assert.equal(g.consistency.missingFieldCount,1);
+ assert.deepEqual(g.normalized.missingFieldReasons,{volume:1});
+ // The unknown volume unit keeps the canonical volumeStatus 'unknown': its
+ // only real consumer must not certify a final volume from a null share count.
+ assert.equal(quoteMeasureFields(row).volumeShares,null);
+ assert.equal(g.normalized.finalVolumeCertified,0);
+ // A real absence is neither a coverage conflict nor an invalid identity.
+ assert.equal(g.coverage.covered,1);assert.equal(g.coverage.reason,null);
+ assert.equal(g.coverage.conflictCount,0);
+ assert.equal(g.imputed,false);assert.equal(g.verifiedIndependent,false);
+ assert.equal(g.canTrade,false);assert.equal(g.canNotify,false);
 });

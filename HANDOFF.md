@@ -1,3 +1,11 @@
+## 2026-12-24 · WB-20261224-52 地基一真实缺项接入同批计账证书
+
+[验证证据](docs/validation/workbuddy-market-missing-field-gate-20261224.json)。父提交 `fb0ee46`。地基一「真实缺项回补」/ 门禁不变量 C：`normalized-quote-view.js#batchConsistency` 原已累计 `missingFields`，但批次 conflicts 与整体 `consistent` 完全忽略缺项；`market-governance-projection.js` 的 `complete` 也只查名册绑定、主源派发、覆盖审计、重复行与一致性，缺项仅作诊断透出。结果某股缺 volume/turnover/speed 时，Muse 仍显示「本批计账一致」。真实消费者链为 `market-batch-evidence.js:613` commit → `marketQuoteGovernance` → server state/diag → `muse-live.js:2221`。
+
+现 `batchConsistency` 新增批次 `MISSING_FIELD` 冲突（只对 observed 行的真实缺项，声明式 unknown/stale/legal-close/true-zero 全 null 属既有设计，避免改变 `market-governance-projection.test.js:79` 的精确 `['ADJUST_MIX']` 断言）、冻结返回 `missingFieldCount` 并纳入 `consistent`；`marketQuoteGovernance` 的 `complete` 追加 `missingFieldCount===0`，`normalized`/`consistency` 透出计数与 `missingFieldReasons` 供诊断。保持 `normalizedQuoteView` 显式缺项不填 0、`status='projected'`、coverage 不改写（缺项不是冲突或无效身份）、`canTrade/canNotify=false`、不改 imputed/verifiedIndependent。WB04 夹具补真实 `speed`，原 `complete===true` 断言不变。
+
+修前主代理红绿对照 68/69（唯一失败为新增缺项反例），修后 69/69；投影+视图 23/23、`market-batch-evidence` 46/46、源覆盖/血缘/日历/Muse 诊断 96/96，`node -e` 核验 HTTP 夹具仍 `complete=true`，项目检查 failures=[]。无条件跳过，失败全部为既有隔离 HTTP 进程超时等环境门，不计通过；未跑完整 Linux 回归。C03、C37 与 1229 项五类均未改；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。继续按依赖顺序推进后续可执行项。
+
 ## 2026-12-24 · WB-20261224-51 残差IC独立门禁接线与雷达归因时点合同
 
 [验证证据](docs/validation/workbuddy-factor-purification-visuals-20261224.json)。父提交 `faee0c5`。两处均为既有真实消费者上的门禁/合同闭合，不新增引擎、依赖或阈值。
