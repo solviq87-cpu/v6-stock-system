@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "c8243106e8b8c85be0b2885fe4dfeb65de25e45a",
+  "through": "04dacd814f018d86b9f34559f9ae59c4beee33fe",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -336,6 +336,26 @@
       "evidence": [
         "fayo-1149-signal235.json",
         "fayo-1149-upgrade235.json"
+      ]
+    },
+    {
+      "commit": "04dacd814f018d86b9f34559f9ae59c4beee33fe",
+      "ids": [
+        "UI04",
+        "C14",
+        "FN059"
+      ],
+      "issue": "选择修改只读口令时发出编辑口令变更，真实表单提示仅模拟",
+      "cause": "以不完全一致的中文标签判断角色，未核对变更回执",
+      "repair": "显式绑定目标角色，核对服务端角色、用途及是否变更，切页清空，按服务要求校验验证码",
+      "result": "隔离账户两宽仅提交view，新只读口令进入申请，原编辑口令仍有效。29项通过",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-frozen-password-role.py"
+      ],
+      "evidence": [
+        "fayo-1149-password236.json",
+        "fayo-1149-upgrade236.json"
       ]
     }
   ],
