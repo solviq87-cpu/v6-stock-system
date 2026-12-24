@@ -7922,6 +7922,30 @@ def build():
             entry['basis']+=' 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。'
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade255Proof=upgrade255)
+    file256,p256=receipt('poolCheck256')
+    ci256=p256['priorChecks']
+    require(p256['commit']=='9b961b7fd3580cea5dc9d283908c492db445bda4' and p256['tests']==28
+            and p256['prior']=='b8c2aefaa77cde588f9d77ca231483737b2c15c3'
+            and len(ci256)==25 and sum(c['conclusion']=='success' for c in ci256)==14
+            and sum(c['conclusion']=='skipped' and bool(c['condition']) for c in ci256)==11
+            and not p256['live'] and not p256['physicalDevice'] and not p256['notifications']
+            and p256['sourceSha256']==sampler['sourceSha256']
+            and [x['width'] for x in p256['observations']]==[1440,1440,390,390]
+            and all(x['missingReceipt'] and x['rows']==0 for x in p256['observations'][1::2]),
+            '股票池重算取证来源或历史边界不符')
+    for obs256,orig256 in zip(p256['observations'][::2],sampler['observations'][::2]):
+        post256=obs256['postReceipt']
+        require(obs256['missing']==obs256['rows']==obs256['baseOnly']==50 and obs256['reason']=='unverified'
+                and post256['sameBatch'] and post256['sameCodes'] and len(post256['fieldComparisons'])==7
+                and all(post256['fieldComparisons'].values()) and all(r['visible'] and r['current'] is None for r in post256['rows'])
+                and [(r['code'],r['record']) for r in post256['rows']]==[(r['code'],r['record']) for r in orig256['postReceipt']['rendered']]
+                and sorted((r['code'],r['record']) for r in post256['rows'])==sorted((r['code'],r['price']) for r in orig256['postReceipt']['records']),
+                '两宽入选代码、价格、可见性或即时价缺项与原样本不符')
+    for entry in result:
+        if entry['id'] in ('FD182','FD191','FD200','FD209','FD229','FD238','UI13','STATE03','STATE04'):
+            entry.update(poolCheck256Proof=file256)
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(checkRun256Proof=file256)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

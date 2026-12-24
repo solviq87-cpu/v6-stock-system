@@ -7702,7 +7702,8 @@
       "frozenBaseProof": "fayo-1149-frozen-base.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
-      "afternoon23Proof": "fayo-1149-pm-20261223.json"
+      "afternoon23Proof": "fayo-1149-pm-20261223.json",
+      "poolCheck256Proof": "fayo-1149-poolCheck256.json"
     },
     {
       "id": "FD183",
@@ -7823,6 +7824,7 @@
       "recomputeReadinessProof": "fayo-1149-recompute-readiness.json",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "afternoon23Proof": "fayo-1149-pm-20261223.json",
+      "poolCheck256Proof": "fayo-1149-poolCheck256.json",
       "quantPostProof": "fayo-1149-quant-post-20261223.json",
       "reviewWindow": "下一真实连续交易窗口"
     },
@@ -7955,7 +7957,8 @@
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
       "afternoon23Proof": "fayo-1149-pm-20261223.json",
-      "reviewWindow": "下一实际交易日 09:15–09:25 采集，开盘后核入选及即时价"
+      "reviewWindow": "下一实际交易日 09:15–09:25 采集，开盘后核入选及即时价",
+      "poolCheck256Proof": "fayo-1149-poolCheck256.json"
     },
     {
       "id": "FD201",
@@ -8057,7 +8060,8 @@
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "openingRunProof": "fayo-1149-intraday-108.json",
       "afternoon23Proof": "fayo-1149-pm-20261223.json",
-      "reviewWindow": "下一实际交易日 09:15–09:25 采集，开盘后核入选及即时价"
+      "reviewWindow": "下一实际交易日 09:15–09:25 采集，开盘后核入选及即时价",
+      "poolCheck256Proof": "fayo-1149-poolCheck256.json"
     },
     {
       "id": "FD210",
@@ -8315,7 +8319,8 @@
       "frozenBaseProof": "fayo-1149-frozen-base.json",
       "afternoonProof": "fayo-1149-afternoon-base.json",
       "focusAfternoonProof": "fayo-1149-focus-afternoon.json",
-      "afternoon23Proof": "fayo-1149-pm-20261223.json"
+      "afternoon23Proof": "fayo-1149-pm-20261223.json",
+      "poolCheck256Proof": "fayo-1149-poolCheck256.json"
     },
     {
       "id": "FD230",
@@ -8409,7 +8414,8 @@
       "basis": "双宽编辑重算与分价已接，真实动量批缺原生涨速，无可核对的入选行。待接入有效涨速并实测同批独立报价。",
       "poolPriceSplitControl": "fayo-1149-pool-price-split.json",
       "momentumSpeedControl": "fayo-1149-momentum-speed.json",
-      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json"
+      "capitalBoundaryProof": "fayo-1149-cap-boundaries.json",
+      "poolCheck256Proof": "fayo-1149-poolCheck256.json"
     },
     {
       "id": "FD239",
@@ -10638,7 +10644,8 @@
       "layout253Proof": "fayo-1149-layout253.json",
       "upgrade254Proof": "fayo-1149-upgrade254.json",
       "sector254Proof": "fayo-1149-sector254.json",
-      "upgrade255Proof": "fayo-1149-upgrade255.json"
+      "upgrade255Proof": "fayo-1149-upgrade255.json",
+      "checkRun256Proof": "fayo-1149-poolCheck256.json"
     },
     {
       "id": "MD01",
@@ -11533,7 +11540,8 @@
       "layout253Proof": "fayo-1149-layout253.json",
       "upgrade254Proof": "fayo-1149-upgrade254.json",
       "sector254Proof": "fayo-1149-sector254.json",
-      "upgrade255Proof": "fayo-1149-upgrade255.json"
+      "upgrade255Proof": "fayo-1149-upgrade255.json",
+      "checkRun256Proof": "fayo-1149-poolCheck256.json"
     },
     {
       "id": "SYS33",
@@ -11726,7 +11734,8 @@
       "layout253Proof": "fayo-1149-layout253.json",
       "upgrade254Proof": "fayo-1149-upgrade254.json",
       "sector254Proof": "fayo-1149-sector254.json",
-      "upgrade255Proof": "fayo-1149-upgrade255.json"
+      "upgrade255Proof": "fayo-1149-upgrade255.json",
+      "checkRun256Proof": "fayo-1149-poolCheck256.json"
     },
     {
       "id": "STR01",
@@ -12133,6 +12142,7 @@
       "deviceActionProof": "fayo-1149-device237.json",
       "grantRoleProof": "fayo-1149-grant238.json",
       "device251Proof": "fayo-1149-device251.json",
+      "poolCheck256Proof": "fayo-1149-poolCheck256.json",
       "paperRevisionProof": "fayo-1149-paper-revisions-193.json",
       "openPostIndex": "post-open.csv",
       "remainingCondition": "按 post-open.csv 的原编号与接口补编辑写入、查看拒绝、重复点击和重启回读。已签收位置不重做，禁止真实外发与交易。"
@@ -12335,6 +12345,7 @@
       "offline202Proof": "fayo-1149-offline202.json",
       "sector254Proof": "fayo-1149-sector254.json",
       "radarAge255Proof": "fayo-1149-radarAge255.json",
+      "poolCheck256Proof": "fayo-1149-poolCheck256.json",
       "remainingCondition": "跨报价时效和交易段，核下游撤回旧判断并保留历史标签。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
@@ -12346,6 +12357,7 @@
       "decimalScanProof": "fayo-1149-decimal209.json",
       "signalContentionProof": "fayo-1149-signal235.json",
       "sector254Proof": "fayo-1149-sector254.json",
+      "poolCheck256Proof": "fayo-1149-poolCheck256.json",
       "remainingCondition": "保留两份矛盾原件，核异常隔离与同批无关证券继续处理。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
