@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-61",
+  "workItem": "决策中心与每日冻结共用扫描回执门禁：撤销/失败标记、缺漏斗回执或版本不一致不再写成「本次有效筛选零入选」",
+  "capturedAt": "2026-12-24T16:20:40+08:00",
+  "baselineHead": "b252e43",
+  "scope": "在 V6_BO/src/core/decision-center.js#scanState 与 V6_BO/src/core/daily-pick-review.js#completedEmptyScan 追加同一组 fail-closed 条件，抽取一个两处共用的私有判定并导出复用；拒绝时回落到既有 'stale'/'unconfirmed' 与 false 语义。不新增状态枚举、阈值或第二套引擎，不改正式权重、预算、预注册、历史冻结档，也未改动其它模块与其它测试。",
+  "rootCause": "同一份 state.candidateScanReceipt 在相邻消费者间合同不一致：b252e43 的 V6_BO/src/core/decision-center.js:283-303 与 V6_BO/src/core/daily-pick-review.js:36-47 仅核 day / chinaDay(receivedAt) / receivedAt<=finishedAt<=now / dashboard.snapshotVersion / coverage 与自报 prescreened===scored===currentHistory、evidenceMissing；缺 marketEvidenceAdverse（retracted/withdrawn/revoked/superseded/expired/simulated 及 *At）、ok!==false / !error / !pending、validateScanEvidence(receipt.scanEvidence,{day})、snapshotVersion===state.stocksVersion。相邻同回执消费者已具备：src/ui/reference-strategy-stats.js:81-96、src/core/market-display-snapshot.js:199-213、src/core/scan-market-scores.js:15-22、server.js:30886。结果是带撤销/失败标记或缺漏斗回执的扫描仍被写成「本次有效筛选零入选」。",
+  "consumer": "server.js:6365-6383 生成 scanReceiptSummary → server.js:19007 decisionCenterInput → :19016 decisionCenterFor / :31257 → decision-center.js:292-303 产出 scan.status='finished'、outcome='screened-empty'、scan.receipt → /api/decision-center（server.js:31249-31253）→ public/nova/decision-brief.mjs:14-18 / tianshu.html:3491；daily-pick-review.js:113、:75 freezeKey → :541 / pick-close-scorecard.js:60「已冻结批次无入选」；decision-evidence-runtime / daily-pick-runtime.js:47 亦消费 decisionEvidence。",
+  "modules": [
+    {
+      "id": "WB-61-A",
+      "workItem": "共用判定与决策中心 scanState 门禁",
+      "consumer": "buildDecisionCenter 的 current/scanState/board.scan.outcome 与 /api/decision-center 读数",
+      "implementation": "V6_BO/src/core/decision-center.js:7-8 引入 market-evidence-quality#marketEvidenceAdverse 与 candidate-scan-coverage#validateScanEvidence；:210-228 定义并导出 scanReceiptEvidenceGate(receipt,{day,stocksVersion})：无条件拒绝 adverse 信封 / ok===false / error / pending，生产形状（stocksVersion 已声明）再要求 sha256 版本相等、receipt.day===day、validateScanEvidence(receipt.scanEvidence,{day}).valid；:312-314 把该判定并入既有 current（拒绝即回落 'stale'，进而 outcome 'incomplete'）；:332-334 仅当 state.stocksVersion 已声明时把同一版本字段随 board 返回，供冻结链回放；:339 导出共用判定。",
+      "before": "合法 sha256 snapshotVersion、当日 receivedAt/finishedAt、coverage 齐全、prescreened=scored=currentHistory、evidenceMissing=0 的回执，加 retracted:true 或 error:'x' 仍得 scan.status='finished'、outcome='screened-empty'",
+      "after": "上述反例回落 scan.status='stale'、outcome='incomplete'，board.scan.receipt 身份保持不变；干净正例仍为 'finished'/'screened-empty'"
+    },
+    {
+      "id": "WB-61-B",
+      "workItem": "冻结消费者复用同一判定",
+      "consumer": "freezeBoard 的 completedEmptyScan → status 'screened-empty'/'unavailable' → pick-close-scorecard 与冻结档",
+      "implementation": "V6_BO/src/core/daily-pick-review.js:12 require('./decision-center').scanReceiptEvidenceGate（已核验无 require 循环）；:37-41 completedEmptyScan 增加第五参数 stocksVersion 并在原有合同前置同一判定；:115 freezeBoard 传入 board.stocksVersion；:369 只读冻结回放调用保持四参数（undefined 走 legacy 分支，仍受 adverse/失败/漏斗校验）；:837 导出 completedEmptyScan 供定向测试直读谓词语义。",
+      "before": "带 adverse 标记或删掉 scanEvidence 的回执在冻结链仍可得到 status='screened-empty'",
+      "after": "同一组反例 completedEmptyScan 返回 false；干净正例仍返回 true"
+    },
+    {
+      "id": "WB-61-C",
+      "workItem": "离线生产形状反例/正例定向测试",
+      "consumer": "buildDecisionCenter 真实消费者 + completedEmptyScan 真实谓词；无 0600/flock 门",
+      "implementation": "V6_BO/tests/decision-center-scan-receipt-gate.test.js 用 scanCoverage/reconcileScanCoverage/buildScanEvidence 构造两行收到、零预筛、漏斗已复核的生产形状回执，注入 sha256 stocksVersion 与 dashboard.snapshotVersion；干净正例断言 'finished'/'screened-empty'、回执身份与 completedEmptyScan=true；反例覆盖 retracted/withdrawn/superseded/expiredAt/simulated、error/ok:false/pending、删 scanEvidence、未复核漏斗、stocksVersion 不一致或为 null；另证 legacy 分支仍拒绝 adverse/失败/畸形漏斗，且生产 dashboard.snapshotVersion=null 时由既有 publicationCurrent 关闭。",
+      "test": "5 用例；每条反例均经 buildDecisionCenter 真实消费者，再断言共用判定与 completedEmptyScan 为 false；纯离线注入，无网络、真实交易、通知或私有日志写入"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD:V6_BO/src/core/decision-center.js 与 git show HEAD:V6_BO/src/core/daily-pick-review.js 覆盖工作区两文件，node --test V6_BO/tests/decision-center-scan-receipt-gate.test.js 跑红；从临时备份恢复修复版跑绿",
+      "before": "5 项 0 通过 5 失败（失败编号 1,2,3,4,5）；编号 2 首例 'retracted receipt' 的 notStrictEqual 实际值同为 'finished'，编号 4 首例 legacy retracted 实际 'finished' 而非 'stale'，编号 1/3/5 为修复版新增字段/导出缺失",
+      "after": "5 项 5 通过 0 失败 0 skipped；对照后 git diff --stat 显示工作区为修复版（git diff --numstat：decision-center.js +28/-3，daily-pick-review.js +5/-3，含 scanReceiptEvidenceGate 与 5 参数 completedEmptyScan）"
+    },
+    "adjacent": "既有四套（fayo-decision-model.test.js、reference-strategy-stats.test.js、daily-pick-review.test.js、muse-backend-producers.test.mjs）：HEAD 基线 102 项 77 通过 25 失败；修复版 102 项 77 通过 25 失败，失败编号逐条完全一致（20-26,33,35,36,38,39,45-47,50,51,53-59,78），25 条错误均为 '研究目录须为0700' Windows 环境门，条件跳过不计通过。加新增测试同组合：107 项 82 通过 25 失败，25 条失败名称与 HEAD 基线完全一致（编号因新增 5 用例移位，fayo 用例由 78 变 83），无新增失败。",
+    "projectCheck": "npm run check 通过（failures=[]）；git diff --check=0；node --check 两个生产文件与新增测试均通过",
+    "fullRegression": "未执行；未跑全量测试、未安装依赖、未提交或推送",
+    "headNote": "baselineHead 为任务分派时 b252e43；并行代理在本轮陆续提交其它文件使工作区 HEAD 变为 17da0f6，git diff b252e43 17da0f6 -- 本批两个生产文件为空，红基线内容等价。"
+  },
+  "tradeoffs": [
+    "共用判定放在 decision-center.js 并导出，由 daily-pick-review.js require；已核验 decision-center 顶层依赖及其惰性 require 均不回到 daily-pick-review，无循环加载；不改其它模块。",
+    "stocksVersion===undefined 的 legacy 注入适配器分支只跳过版本绑定与「必须带漏斗」这一项，adverse/ok/error/pending 始终校验，且带 scanEvidence 时必须通过 validateScanEvidence(r.scanEvidence,{day})；用 legacy retracted / error / ok:false / pending / 畸形漏斗 / 异日漏斗 6 条反例证明不能洗白撤销或失败回执。",
+    "既有 V6_BO/tests/fayo-decision-model.test.js 的干净正例与 legacy 注入夹具没有 stocksVersion、没有 scanEvidence 且断言 'screened-empty'，本批不得改该测试，故 legacy 分支保留原有 dated path；生产形状不构成可绕过门：dashboard.snapshotVersion 由 dashboard-view.js:356,481 的 snapshotVersionFor(state)=state.stocksVersion 派生，未声明版本时为 null，既有 publicationCurrent 已拒绝；新增测试用 'undefined version with null dashboard publication' 与 'invalid stocksVersion' 两条反例证明。",
+    "返回值仅在 state.stocksVersion 已声明时附带同一 stocksVersion 字段，供冻结链回放版本绑定；核查 public/nova/decision-model.mjs:84-103 readDecisionBoard 为 {...payload} 逐字段校验、前端 public/nova/decision-brief.mjs 与 tianshu.html 只读取字段，全部 buildDecisionCenter 相关测试及 /api/decision-center 相关测试无精确对象/键集合断言，相邻复验失败编号与 HEAD 基线逐条一致，故未破坏快照比较；该字段为已公开的 dashboard.snapshotVersion 同源哈希，不含新权限或新成本。",
+    "daily-pick-review.js:369 的只读冻结回放调用未新增第五参数（历史事件不含该字段），走同一判定的 legacy 分支；未改历史冻结档与冻结键字段集合。"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、flock、目录 fsync 与网络外部门按既有环境边界文档集中登记保留；既有 25 个 0700 门失败修前修后编号逐条一致，条件跳过不计通过；未重试网络、未安装依赖、未跑全量回归",
+    "unchanged": [
+      "不新增状态枚举、阈值、权重、预算、预注册、第二套引擎或接口，不改正式策略权重、风险门与历史冻结档",
+      "拒绝时只回落既有 'stale'/'unconfirmed' 与 completedEmptyScan=false 语义；board.scan.receipt 保持原回执对象身份",
+      "未改既有测试、其它模块、server.js、前端读数或生产配置"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "两个生产文件分别按 b252e43 还原、删除新增测试与本证据 JSON 即恢复旧行为；不涉及历史档案、账户、通知或线上发布。"
+}

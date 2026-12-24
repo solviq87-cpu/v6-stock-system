@@ -4,6 +4,8 @@ const {validateDecisionLedger}=require('./decision-ledger');
 const {isDeepStrictEqual}=require('node:util');
 const {quoteSnapshotFields}=require('./quote-observation-view');
 const {usableFundingEvidence}=require('./decision-evidence');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {validateScanEvidence}=require('./candidate-scan-coverage');
 const fs=require('node:fs'),path=require('node:path');
 const AUTHORITY='fayo-decision-center',SCHEMA=1;
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
@@ -205,6 +207,26 @@ function planLineage(card,account,ruleVersion){
  };
 }
 
+// One candidateScanReceipt crosses several neighbouring consumers. Reuse the
+// existing adverse-envelope and scan-funnel contracts instead of growing a
+// second set of flags here: a withdrawn/failed receipt or one whose funnel was
+// never validated cannot certify a current zero. The declared current stock
+// publication version binds the same acquisition as scan-market-scores and
+// reference-strategy-stats. Legacy injected adapters without stocksVersion
+// retain the dated path already used by publicationCurrent below.
+function scanReceiptEvidenceGate(receipt,{day,stocksVersion}={}){
+ const r=receipt;
+ if(!r||typeof r!=='object'||marketEvidenceAdverse(r)||r.ok===false||r.error||r.pending)return false;
+ if(stocksVersion===undefined){
+  // Legacy dated path: skip only the version binding. A funnel envelope that
+  // is present must still validate; adverse/failed envelopes were rejected
+  // above, so this branch cannot launder a withdrawn or error receipt.
+  return r.scanEvidence==null||r.day===day&&validateScanEvidence(r.scanEvidence,{day:r.day}).valid;
+ }
+ return typeof stocksVersion==='string'&&/^[a-f0-9]{64}$/.test(stocksVersion)&&r.snapshotVersion===stocksVersion&&
+  r.day===day&&validateScanEvidence(r.scanEvidence,{day:r.day}).valid;
+}
+
 async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  const engine=await model(),policy=centerConfig(config||state.decisionPolicy),ruleVersion=policy.ruleVersion||'fayo-center-v1';
  const account=accountEvidence(state,now);
@@ -288,7 +310,8 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  const publicationCurrent=!Object.hasOwn(state.dashboard||{},'snapshotVersion')||
   typeof version==='string'&&/^[a-f0-9]{64}$/.test(version)&&receipt?.snapshotVersion===version;
  const current=receipt&&publicationCurrent&&receipt.day===board.day&&validTime(receipt.receivedAt)&&
-  chinaDay(receipt.receivedAt)===board.day&&receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=now;
+  chinaDay(receipt.receivedAt)===board.day&&receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=now&&
+  scanReceiptEvidenceGate(receipt,{day:board.day,stocksVersion:state.stocksVersion});
  const scanState=!receipt?'unconfirmed':!current?'stale':!receipt.observed||!receipt.coverage?.positivePrices?'source-unavailable':
   receipt.coverage.listing?.missing.length||receipt.coverage.listing?.outside.length||receipt.coverage.invalidIdentifiers||receipt.coverage.duplicates||receipt.coverage.positivePrices<receipt.coverage.uniqueReceived?'partial':
   receipt.prescreened!==receipt.scored||receipt.currentHistory!==receipt.prescreened||receipt.evidenceMissing?'partial':'finished';
@@ -306,9 +329,11 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
  // freeze chain; an absent or unverified source stays explicitly unknown,
  // matching the identity canonical rule instead of echoing a raw string.
  const publishedRuleFingerprint=typeof state.decisionRuleFingerprint==='string'&&/^[a-f0-9]{64}$/.test(state.decisionRuleFingerprint)?state.decisionRuleFingerprint:null;
- return {...board,authority:AUTHORITY,schemaVersion:SCHEMA,calculatedAt:now,ruleVersion,ruleFingerprint:publishedRuleFingerprint,resonanceByCode,conclusions,qualityByCode,evidenceByCode,
+ return {...board,authority:AUTHORITY,schemaVersion:SCHEMA,calculatedAt:now,ruleVersion,ruleFingerprint:publishedRuleFingerprint,
+  ...(state.stocksVersion===undefined?{}:{stocksVersion:state.stocksVersion}),
+  resonanceByCode,conclusions,qualityByCode,evidenceByCode,
   approvedFactorRanking:state.decisionApprovedRanking?{...state.decisionApprovedRanking,rows:undefined}:null,
   authorityNote:'价格、仓位、天气与会商由服务端生成；模拟成交仍通过原 paperBuy，前端只展示与校验。'};
 }
 
-module.exports={buildDecisionCenter,AUTHORITY,SCHEMA};
+module.exports={buildDecisionCenter,scanReceiptEvidenceGate,AUTHORITY,SCHEMA};

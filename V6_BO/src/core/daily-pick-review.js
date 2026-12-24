@@ -9,6 +9,7 @@ const {declaredObservationProblem}=require('./research-workspace-decision');
 const benchmark=require('./pick-review-benchmark');
 const {readExecutionSources,executionEvidence}=require('./pick-execution-evidence');
 const {validateDecisionLedger}=require('./decision-ledger');
+const {scanReceiptEvidenceGate}=require('./decision-center');
 const {expectationGapReplay,openingArchive,scenarioForCalendar}=require('./expectation-gap-replay');
 const {horizons,dueReviewDay,savedWindow,readWindowSessions,reviewExpectedDays,reviewReadWindowDisclosure}=require('./pick-review-horizons');
 const close=day=>Date.parse(day+'T15:10:00+08:00');
@@ -33,10 +34,11 @@ function appendChanged(root,day,type,key,value,authorize,now,priorKey){
 }
 // Both empty outcomes expose a count of zero. The saved label alone is
 // insufficient: the original scan must support the same outcome on replay.
-function completedEmptyScan(scan,day,at,status){
+function completedEmptyScan(scan,day,at,status,stocksVersion){
  const receipt=scan?.receipt,coverage=receipt?.coverage,listing=coverage?.listing;
  const count=x=>Number.isSafeInteger(x)&&x>=0;
  return (status==='screened-empty'||status==='risk-blocked')&&scan?.status==='finished'&&scan.outcome===status&&scan.enabled===true&&
+  scanReceiptEvidenceGate(receipt,{day,stocksVersion})&&
   scan.selected===0&&scan.unassessed===0&&receipt?.day===day&&clock(receipt.receivedAt)&&
   clock(receipt.finishedAt)&&aShareCalendarDate(receipt.receivedAt)===day&&
   receipt.receivedAt<=receipt.finishedAt&&receipt.finishedAt<=at&&
@@ -110,7 +112,7 @@ function freezeBoard(root,board,{now=Date.now(),authorize,calendarFile}={}){
    if(entry?.identityStatus==='stable'&&(row.decisionId!==entry.decisionId||row.identityStatus!=='stable'))throw Error('对照与冻结总账身份不一致');
   }
  }
- const status=selected.length?'selected':completedEmptyScan(board.scan,day,at,board.scan.outcome)?board.scan.outcome:'unavailable';
+ const status=selected.length?'selected':completedEmptyScan(board.scan,day,at,board.scan.outcome,board.stocksVersion)?board.scan.outcome:'unavailable';
  for(const row of [...selected,...controls])row.benchmarkAnchor=benchmark.forPick(board.reviewIndices||[],row.code,row.quoteAt);
  const protocol=board.reviewStudy?require('./pick-review-protocol').registration(day,at,board.ruleFingerprint,calendarFile):null;
  const value={at,inputKeyVersion:selected.length?2:3,status,protocol,study:board.reviewStudy||null,rule:board.ruleVersion,ruleFingerprint:board.ruleFingerprint||null,
@@ -832,4 +834,4 @@ function projectReviewDegradation(reviews,options,now){
   limitations:['原冻结窗口只给毛价变化；成本指纹声明不能产生同期限净收益，原执行往返结果保持独立口径',
    '环境来自冻结天气状态，定义指纹/QS阈值未声明时verdict恒unknown']};
 }
-module.exports={decisionEvidence,controlInputs,selectedInputs,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};
+module.exports={decisionEvidence,controlInputs,selectedInputs,completedEmptyScan,freezeBoard,dailyReview,dateList,dueReviewDay,frozenRevision,reviewOriginalPriceWindow:stockWindow,readPickReviewResearch};
