@@ -7546,6 +7546,16 @@ def build():
             entry['basis']+=' 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。'
         if entry['id'] in ('FN038','FN039'):
             entry.update(remainingCondition='需脱敏的真实异常模拟盘历史副本及完整原流水，隔离核对操作前后与重启，不接入真实账户。')
+    notice_file233,n233=receipt('notice233')
+    require(n233['isolated'] and n233['localCallbacks']==1 and not n233['receiverConfirmed']
+            and n233['externalMessages']==n233['foreignRows']==n233['duplicateReservations']==0
+            and n233['states']==['unconfirmed','gateway-accepted']
+            and n233['sha256']=='d3418d7c6b4dd99ab2b76a8aebef1578a3cdae7490515cdff616f3edd833e921','隔离通知防重或错期验证与实收边界不符')
+    for entry in result:
+        if entry['id'] in ('SYS23','SYS24','FLOW07'):
+            entry.update(coldNoticeProof=notice_file233,
+                         remainingCondition='需同一真实风险事件、收件身份及设备原始回执，既有脱敏原件优先，无授权不外发。')
+            entry['basis']+=' 隔离计划关联观察与投递编号。跨进程超时与迟到回执均未重排，错期拒绝，非设备实收。'
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

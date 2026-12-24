@@ -1,0 +1,17 @@
+{
+  "base": "275f75a43c4099b0b21629b2255ba9b8ee585e3e",
+  "test": "V6_BO/tests/risk-workbench-runtime-notifications.test.js",
+  "sha256": "d3418d7c6b4dd99ab2b76a8aebef1578a3cdae7490515cdff616f3edd833e921",
+  "logSha256": "e21907faa8f5434b5c386e34fa3d7c9f7782a1d375f6d913babf64d7323982a3",
+  "namePattern": "SYS23:",
+  "isolated": true,
+  "externalMessages": 0,
+  "localCallbacks": 1,
+  "foreignRows": 0,
+  "duplicateReservations": 0,
+  "states": [
+    "unconfirmed",
+    "gateway-accepted"
+  ],
+  "receiverConfirmed": false
+}

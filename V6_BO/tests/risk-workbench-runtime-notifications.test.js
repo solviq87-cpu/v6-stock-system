@@ -410,3 +410,36 @@ test('an editor revoked while awaiting evidence cannot mark viewed or mute after
 });
 
 test('F49.3 invalidating a plan archive cancels an old reservation even after a new successful read',async t=>{const h=await harness(t),{alert}=await h.commitObservation();assert.ok(alert);assert.equal(await h.runtime.sendPlanAlert(alert),true);const queued=h.sent[0].options;assert.equal(queued.beforeSend().ok,true);h.runtime.invalidate();assert.equal(queued.beforeSend().ok,false);await h.runtime.read({accountId:'pool'});assert.equal(queued.beforeSend().ok,false);assert.equal(await h.runtime.sendPlanAlert(alert),false);assert.equal(h.sent.length,1);});
+
+test('SYS23: a cold reader preserves an unconfirmed event and isolates a late callback by account epoch',async t=>{
+  const {execFileSync}=require('node:child_process');
+  const h=await harness(t),{alert}=await h.commitObservation();
+  assert.equal(await h.runtime.sendPlanAlert(alert),true);
+  const {options}=h.sent[0],notice=options.planNotice;
+  assert.equal(notice.alertId,alert.id);
+  assert.equal(notice.observationId,alert.observationId);
+  assert.equal(notice.accountEpoch,h.key.accountEpoch);
+  const root=path.join(h.f.root,'risk','notifications');
+  // No gateway is configured. Read only the persisted original in another process.
+  function cold(offset){
+    const raw=execFileSync(process.execPath,['-e',`
+      const {createRiskAlertLifecycle}=require(process.argv[1]);
+      const {root,key,now,id}=JSON.parse(process.argv[2]);
+      const store=createRiskAlertLifecycle({root,clock:()=>now,canWrite:()=>true});
+      const g=store.read(key).groups.find(x=>x.notification.deliveryId===id);
+      const retry=store.reserveDelivery({...key,rootCauseId:g.rootCauseId,eventId:g.notificationEventId});
+      const other={...key,accountEpoch:(key.accountEpoch[0]==='0'?'1':'0')+key.accountEpoch.slice(1)};
+      require('node:assert/strict').notEqual(other.accountEpoch,key.accountEpoch);
+      require('node:assert/strict').throws(()=>store.recordReceipt({...other,deliveryId:id,status:'gateway-accepted'}));
+      process.stdout.write(JSON.stringify({status:retry.status,id:retry.deliveryId,reserved:retry.reserved,
+        confirmed:retry.receiverConfirmed,foreignRows:store.read(other).groups.length}));
+    `,require.resolve('../src/core/risk-alert-lifecycle'),JSON.stringify({root,key:h.key,now:h.f.now+offset,id:notice.deliveryId})]);
+    return JSON.parse(raw);
+  }
+  const expected={id:notice.deliveryId,reserved:false,confirmed:false,foreignRows:0};
+  assert.deepEqual(cold(30001),{...expected,status:'unconfirmed'});
+  h.f.setNow(h.f.now+30002);
+  options.onReceipt({ok:true,msg:'ok'});
+  assert.deepEqual(cold(1),{...expected,status:'gateway-accepted'});
+  assert.equal(h.sent.length,1);
+});

@@ -11350,16 +11350,18 @@
       "id": "SYS23",
       "signed": false,
       "state": 2,
-      "basis": "原台账留证（待集成复核） · 12/18 7423897 后续批。窗口关闭不占键，写盘跨时回滚，报价和账户归属未知不重置。未实发。 网关受理、未知及撤销重启无重发，缺真实收件及多端，见 real25、recover25b、function-integration-notification-recovery.test.js",
-      "remainingCondition": "由隔离实例恢复通知队列，核收件身份、幂等键、重启前后未决补偿和重复抑制，禁止真实发送。"
+      "basis": "原代码完整待集成 隔离计划关联观察与投递编号。跨进程超时与迟到回执均未重排，错期拒绝，非设备实收。",
+      "coldNoticeProof": "fayo-1149-notice233.json",
+      "remainingCondition": "需同一真实风险事件、收件身份及设备原始回执，既有脱敏原件优先，无授权不外发。"
     },
     {
       "id": "SYS24",
       "signed": false,
       "state": 2,
-      "basis": "冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。",
+      "basis": "冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。 隔离计划关联观察与投递编号。跨进程超时与迟到回执均未重排，错期拒绝，非设备实收。",
       "receiptWindowProof": "fayo-1149-accepted-window.json",
-      "remainingCondition": "按同一流水号对账网关受理、失败、未知与接收端原始回执，缺实收只记未知。外发须另获授权。"
+      "coldNoticeProof": "fayo-1149-notice233.json",
+      "remainingCondition": "需同一真实风险事件、收件身份及设备原始回执，既有脱敏原件优先，无授权不外发。"
     },
     {
       "id": "SYS25",
@@ -12346,8 +12348,9 @@
       "id": "FLOW07",
       "signed": false,
       "state": 2,
-      "basis": "原台账留证（待集成复核） · 双端读屏，尚缺连续样本",
-      "remainingCondition": "按风险事件 ID 关联通知决策、收件身份及去重键；仅核已有回执，涉及实际外发须另获授权。"
+      "basis": "原代码完整待集成 隔离计划关联观察与投递编号。跨进程超时与迟到回执均未重排，错期拒绝，非设备实收。",
+      "coldNoticeProof": "fayo-1149-notice233.json",
+      "remainingCondition": "需同一真实风险事件、收件身份及设备原始回执，既有脱敏原件优先，无授权不外发。"
     },
     {
       "id": "FLOW08",

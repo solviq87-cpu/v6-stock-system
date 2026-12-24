@@ -146,3 +146,7 @@ ready-review.csv 仅列当前执行清单中提复核的未签候选，附原号
 ## FN038 / FN039 双盘拒权 · 232
 
 verify-maintenance-permissions.py 临时原服务双宽查看身份进入模拟盘维护，未加载私账和维护控件。两账两动作携有效版本与指纹，观看及匿名共8次。沿既有协议 HTTP 200，匿名 locked + needPassword，观看 locked + readOnly + ok=false。每次均由编辑会话独立核对两账指纹、版本、现金及持仓未变。原非空故障与重启证据继续沿用。当前 /workspace/live 未找到原异常模拟账副本，仍需脱敏完整流水，未改两项集成状态。
+
+## SYS23 / SYS24 / FLOW07 · 233
+
+node --test --test-name-pattern='SYS23:' V6_BO/tests/risk-workbench-runtime-notifications.test.js。原隔离观察固定同一提醒、账户期次和投递编号，另一进程在30001毫秒后读出未确认且不能重复入队，错期回执拒绝。原进程迟到的隔离回调被识别为网关受理，再经新进程核对，设备实收仍为否。没有接入外部通道。需真实同事件的脱敏投递记录和设备原件，未经授权不补发。275f75a4 首次 select 159555703935 触发安装限流，不能计为通过。
