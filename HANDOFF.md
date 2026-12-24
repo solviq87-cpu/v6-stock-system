@@ -5,6 +5,14 @@
 
 
 
+
+## 2026-12-25 · 整合阶段第一批：UNIFIED-17 统一复验与凤凰 MUSE 交接索引
+
+- 证据：docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json（UNIFIED-17，head 2524a82f）、docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md。
+- 只读侦察实证 CI 修复面无真实配置缺陷、架构融合无第二套引擎，故本批零生产代码/CI 配置改动；仅修复 history-session-inventory-limit-gate.test.mjs 的 git show HEAD 自指基线门（钉到批前 SHA 47f7ef07，2 行、未放宽门），并交付统一复验与剩余任务/完成证据清单。
+- 统一复验：新测试组合 44/44/0、十文件相邻 100/95/5（5 项 0700 环境门）、C37 86/62/24、C03 40/33/7（[13,14,16,22,27,29,38]）、npm run check failures=[]、git diff --check 0；闭包 456 / 指纹 8ed5dc7b… / 四名单不变，条件跳过 0。
+- 剩余任务与真实阻塞集中登记于交接索引第三、四节；接口冻结面、CI 根因结论与凤凰交接指针同见该索引。1229 五类不变，不擅自签收、不合并、不部署、零新增费用。
+
 ## 2026-12-25 · WB-20261225-115 九项核心能力集中收口（四处真实业务缺口闭合）
 
 - 依据：三份只读审计（1-3 / 4-6 / 7-9 项）逐项给出生产者:行 → 真实消费者:行 → 既有测试的已闭合证据；9 项绝大多数已由原链闭合，实证出 4 处可自主闭合缺口，按互不重叠文件所有权并行实现。证据：V6_BO/docs/validation/workbuddy-audit-archived-funds-dated-20261225.json、workbuddy-research-runner-walk-forward-v2-20261225.json、workbuddy-history-session-inventory-limit-gate-20261225.json、workbuddy-eight-point-watch-journal-receipt-20261225.json。

@@ -5,6 +5,11 @@
 
 
 
+
+## 2026-12-25 · WorkBuddy 整合阶段第一批：UNIFIED-17 与凤凰（MUSE）交接索引
+
+统一复验证据 docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json；剩余任务与完成证据清单 docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md（九项能力闭合状态、十类真实阻塞、接口冻结面、最终回归验收现状、凤凰交接指针）。本批零生产代码/CI 配置改动，仅修自指基线门根因。C37 86/62/24、C03 40/33/7 与基线一致；闭包 456 / 指纹 8ed5dc7b… / 四名单不变；1229 五类不变，不擅自签收、不合并、不部署、零新增费用。
+
 ## 2026-12-25 · WorkBuddy WB-115 九项核心能力集中收口与全系统整合前状态
 
 四份证据见 V6_BO/docs/validation/workbuddy-*-20261225.json（audit-archived-funds-dated / research-runner-walk-forward-v2 / history-session-inventory-limit-gate / eight-point-watch-journal-receipt）。三份只读审计证明 9 项能力绝大多数已闭合，本批只闭合 4 处真实缺口，均为原业务链的执行入口或回执一致性修复，非零碎展示接线。统一红 33/12/21 → 绿 33/33/0，闭包 456 / 指纹 8ed5dc7b… / 四名单不变。同花顺 37c0300e 继承不重做。保留阻塞集中登记：CI cron/publisher、影子回滚执行器、22.b 晋级、策略分母裁定、过拟合证据、供应商授权与真实交易时段、Windows 环境门；不擅自签收、不合并、不部署、零新增费用。下阶段：全系统整合、修复 CI、最终回归并交接凤凰 MUSE。
