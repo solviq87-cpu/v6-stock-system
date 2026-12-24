@@ -7687,6 +7687,24 @@ def build():
                 entry.update(remainingCondition='待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。')
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade240Proof=upgrade240)
+    ci_file241,ci241=receipt('ci241')
+    panel_file241,panel241=receipt('queue241')
+    require(ci241['commit']=='e52be6784827d61d4318732461df0f5f0a115256'
+            and len(ci241['checks'])==25 and sum(x['conclusion']=='success' for x in ci241['checks'])==14
+            and sum(x['conclusion']=='skipped' and bool(x['condition']) for x in ci241['checks'])==11
+            and len({x['head'] for x in ci241['smokeRetries'] if x['second']=='success'})==13
+            and not panel241['live'] and panel241['archiveProjection']
+            and panel241['stamp']['snapshotVersion']==c240['snapshotVersion']
+            and [p['width'] for p in panel241['panels']]==[1440,390]
+            and all(p['queue']['version']==c240['snapshotVersion'] and p['queue']['logContainsBatch']
+                    and p['queue']['levels']==[[5583,5583]]*2 for p in panel241['panels']),
+            'CI、限流重试或新版盘中取证的离线验证不符')
+    for entry in result:
+        if entry['id'] in ('R03','R04','R07','R14','R15'):
+            entry.update(queuePanelProof=panel_file241)
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(ci241Proof=ci_file241)
+            entry['basis']+=' e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。'
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

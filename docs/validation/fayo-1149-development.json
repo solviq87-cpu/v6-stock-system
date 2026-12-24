@@ -10121,7 +10121,8 @@
       "state": 1,
       "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
       "radarDiscoveryProof": "fayo-1149-radar240.json",
-      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。",
+      "queuePanelProof": "fayo-1149-queue241.json"
     },
     {
       "id": "R04",
@@ -10130,7 +10131,8 @@
       "state": 1,
       "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
       "radarDiscoveryProof": "fayo-1149-radar240.json",
-      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。",
+      "queuePanelProof": "fayo-1149-queue241.json"
     },
     {
       "id": "R05",
@@ -10158,7 +10160,8 @@
       "queue213Proof": "fayo-1149-radar213.json",
       "radarDiscoveryProof": "fayo-1149-radar240.json",
       "remainingCondition": "仅复核迁移后进度真实性。全策略认证、盘中实测及投递均未据此通过。",
-      "reviewWindow": "已有历史原件及页面证据，可复核"
+      "reviewWindow": "已有历史原件及页面证据，可复核",
+      "queuePanelProof": "fayo-1149-queue241.json"
     },
     {
       "id": "R08",
@@ -10221,7 +10224,8 @@
       "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
       "queue213Proof": "fayo-1149-radar213.json",
       "radarDiscoveryProof": "fayo-1149-radar240.json",
-      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。",
+      "queuePanelProof": "fayo-1149-queue241.json"
     },
     {
       "id": "R15",
@@ -10232,7 +10236,8 @@
       "basis": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
       "queue213Proof": "fayo-1149-radar213.json",
       "radarDiscoveryProof": "fayo-1149-radar240.json",
-      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。"
+      "remainingCondition": "待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。",
+      "queuePanelProof": "fayo-1149-queue241.json"
     },
     {
       "id": "R16",
@@ -10587,7 +10592,7 @@
         "交付9"
       ],
       "state": 2,
-      "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。",
+      "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。 e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
@@ -10610,7 +10615,8 @@
       "upgrade237Proof": "fayo-1149-upgrade237.json",
       "upgrade238Proof": "fayo-1149-upgrade238.json",
       "upgrade239Proof": "fayo-1149-upgrade239.json",
-      "upgrade240Proof": "fayo-1149-upgrade240.json"
+      "upgrade240Proof": "fayo-1149-upgrade240.json",
+      "ci241Proof": "fayo-1149-ci241.json"
     },
     {
       "id": "MD01",
@@ -11468,7 +11474,7 @@
       ],
       "proof": "fayo-1149-upgrade-replay.json",
       "state": 1,
-      "basis": "0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。",
+      "basis": "0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。 e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
@@ -11490,7 +11496,8 @@
       "upgrade237Proof": "fayo-1149-upgrade237.json",
       "upgrade238Proof": "fayo-1149-upgrade238.json",
       "upgrade239Proof": "fayo-1149-upgrade239.json",
-      "upgrade240Proof": "fayo-1149-upgrade240.json"
+      "upgrade240Proof": "fayo-1149-upgrade240.json",
+      "ci241Proof": "fayo-1149-ci241.json"
     },
     {
       "id": "SYS33",
@@ -11650,7 +11657,7 @@
       "id": "SYS49",
       "signed": false,
       "state": 2,
-      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。",
+      "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。 e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
       "matrix218Proof": "fayo-1149-matrix218.json",
@@ -11669,7 +11676,8 @@
       "upgrade237Proof": "fayo-1149-upgrade237.json",
       "upgrade238Proof": "fayo-1149-upgrade238.json",
       "upgrade239Proof": "fayo-1149-upgrade239.json",
-      "upgrade240Proof": "fayo-1149-upgrade240.json"
+      "upgrade240Proof": "fayo-1149-upgrade240.json",
+      "ci241Proof": "fayo-1149-ci241.json"
     },
     {
       "id": "STR01",
