@@ -55,3 +55,14 @@ test('archive preserves the retained visible sequence across the thirty-trade bo
   assert.equal(matches([{id:50},...trades.slice(2)]),false);
   assert.equal(matches(trades.slice(1).reverse()),false);
 });
+
+test('principal changes and resets cannot acknowledge an old or skipped book revision',()=>{
+  for(const kind of ['setInitialKeep','reset','setInitial']){
+    const current=kind==='setInitialKeep'?{...after,initial:120000}:
+      {...after,initial:100000,cash:100000,positions:[],trades:[],tradesTotal:0};
+    for(const [revision,fingerprint] of [[5,before.trackingFingerprint],[7,receipt.fingerprint],[6,before.trackingFingerprint]]){
+      assert.equal(paperMaintenanceMatches(kind,'pre',current.initial,before,{...receipt,revision,fingerprint},
+        {...current,trackingRevision:revision,trackingFingerprint:fingerprint}),false,kind);
+    }
+  }
+});

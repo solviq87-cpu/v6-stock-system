@@ -32,19 +32,21 @@ export function paperMaintenanceMatches(kind,key,amount,before,receipt,after) {
       !/^[a-f0-9]{64}$/.test(receipt.fingerprint||'')||receipt.fingerprint!==after.trackingFingerprint||
       !Number.isSafeInteger(receipt.revision)||receipt.revision!==after.trackingRevision||
       typeof before.enabled!=='boolean'||before.enabled!==after.enabled) return false;
+  // Each persisted change advances the authority once, including an empty reset.
+  if (!Number.isSafeInteger(before.trackingRevision)||before.trackingRevision<1) return false;
+  const advanced=receipt.revision===before.trackingRevision+1&&receipt.fingerprint!==before.trackingFingerprint;
   if (kind==='reset'||kind==='setInitial') {
     const initial=kind==='reset'?before.initial:amount;
-    return Number.isFinite(initial)&&after.initial===initial&&after.cash===initial&&after.realized===0&&
+    return advanced&&Number.isFinite(initial)&&after.initial===initial&&after.cash===initial&&after.realized===0&&
       after.tradesTotal===0&&sameRows(after.trades,[])&&sameRows(after.positions,[]);
   }
   if (after.cash!==before.cash||after.realized!==before.realized) return false;
   if (kind==='setInitialKeep')
-    return after.initial===amount&&sameTrades(before,after)&&samePositions(before,after);
+    return advanced&&after.initial===amount&&sameTrades(before,after)&&samePositions(before,after);
   if (after.initial!==before.initial||!Number.isSafeInteger(receipt.changed)||receipt.changed<0) return false;
-  if (!Number.isSafeInteger(before.trackingRevision)) return false;
   if (receipt.changed===0) {
     if(receipt.revision!==before.trackingRevision||receipt.fingerprint!==before.trackingFingerprint) return false;
-  } else if(receipt.revision!==before.trackingRevision+1) return false;
+  } else if(!advanced) return false;
   if (kind==='repairPositions')
     return sameTrades(before,after)&&changedPositions(before.positions,after.positions)===receipt.changed;
   if (kind==='archivePhantomTrades')
