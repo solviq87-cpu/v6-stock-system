@@ -7233,6 +7233,20 @@ def build():
         if entry['id']=='SYS16':
             entry['basis']+=' 另核486条新闻和17股694条雷达，按时间截点保留483条，五类查询完整回包摘要一致。未证长期并发。'
             entry['remainingCondition']='新闻、雷达和单条索引已在实档交替读，待多进程读写竞争、其他库及长期增长实测。'
+    decimal_file,decimal209=receipt('decimal209')
+    require(not decimal209['live'] and decimal209['snapshot']==h199['views']['snapshot']
+            and decimal209['outputHash']==decimal209['priorOutputHash']
+            and decimal209['publishedMembershipMismatches']==[] and decimal209['quarantined']==['601988']
+            and decimal209['counts']['evaluated']==2652 and decimal209['counts']['matched']==330
+            and [(r['hits'],r['misses'],r['unknown']) for r in
+                 (decimal209['rules'][k] for k in ('2','3','4','6'))]==
+                [(247,2405,0),(4,1646,1002),(2,1648,1002),(83,2569,0)],'独立计算与原批命中不符')
+    for entry in result:
+        if entry['id'] in ('EV04','STR01','STATE04'):
+            entry.update(decimalScanProof=decimal_file)
+        if entry['id']=='EV04':
+            entry.update(basis='同一历史批次2652股按原输入用十进制独立核2、3、4、6四条。逐股命中与三态总数一致，未补缺失换手。原两股17项研究形态仅独立抽样。',
+                         remainingCondition='未独立重算1、5的全市场排名和板块条件。待全策略、历史首次可知时间与Muse编辑链路。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

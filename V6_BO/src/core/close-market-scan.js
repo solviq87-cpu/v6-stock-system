@@ -1,7 +1,7 @@
 'use strict';
 const {sameTencentCloseAmount}=require('./public-market');
 const {compareTrend,smallYangBoard}=require('./trend-pool-order');
-const {quantRawScore}=require('./quant-history-conditions');
+const {quantRawScore,moderatePrice,expansionPrice}=require('./quant-history-conditions');
 const {isAShareCalendarDate}=require('./a-share-calendar');
 const {readBoundedJson}=require('./bounded-evidence-json');
 const {calculationBars,matchingVolume,reviewSecurity,comparableHistory}=require('./local-close-review');
@@ -37,8 +37,8 @@ function evaluate(q,k,day,now,onHistory,onScorer,resolve,contexts){
   // Historical THS float denominators disagree. Do not form a ratio
   // across definitions. A failed price prerequisite is still decisive.
   row.turnoverRatio=null;
-  for(const [i,min,max] of [[2,3.1,7],[3,3,5]])
-   row.rules[i]={id:i+1,state:q.pct>min&&q.pct<=max?'unknown':'miss',reason:'换手率分母不一致，未计算倍数'};
+  for(const [i,priceMatches] of [[2,moderatePrice],[3,expansionPrice]])
+   row.rules[i]={id:i+1,state:priceMatches(q.pct)?'unknown':'miss',reason:'换手率分母不一致，未计算倍数'};
  }
  q=selected;
  const hit=row.rules.filter(x=>x.state==='hit').map(({id,reason})=>({id,text:reason}));

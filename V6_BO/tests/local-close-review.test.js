@@ -238,3 +238,16 @@ test('daily scan uses THS precision at 3 lots, preserves both raw values, isolat
  assert.equal(row.volumeShares,30000);assert.equal(row.reportedVolume,303);
  assert.equal(read(29999),null);
 });
+
+test('conflicting turnover preserves the original open 7% and closed 5% price bounds',()=>{
+ const {evaluate}=require('../src/core/close-market-scan');
+ for(const [pct,unknown] of [[7,[]],[6.99,[3]],[5,[3,4]],[3.1,[4]],[3,[]]]){
+  const price=100+pct;
+  const input={...q,price,pct,open:price,high:price,low:price};
+  const bars=[...rows.slice(0,-1),{...rows.at(-1),open:price,high:price,low:price,close:price}];
+  const result=evaluate(input,{...k,rows:bars},day,at+200,null,null,()=>({selectedSource:'tencent',turnover:6}));
+  assert.equal(result.turnoverRatio,null);
+  assert.deepEqual(result.unknown.filter(id=>id===3||id===4),unknown,String(pct));
+  assert.ok(!result.hit.some(h=>h.id===3||h.id===4));
+ }
+});

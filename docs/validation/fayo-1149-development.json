@@ -11591,7 +11591,8 @@
       "priorityHistoryProof": "fayo-1149-history-priority-182.json",
       "amountHistoryProof": "fayo-1149-history-amount-183.json",
       "batchHistoryProof": "fayo-1149-history-batch-187.json",
-      "history199Proof": "fayo-1149-history199.json"
+      "history199Proof": "fayo-1149-history199.json",
+      "decimalScanProof": "fayo-1149-decimal209.json"
     },
     {
       "id": "STR02",
@@ -11729,8 +11730,10 @@
       "id": "EV04",
       "signed": false,
       "state": 2,
-      "basis": "原台账留证（待集成复核） · 独立 Decimal 复算两股动量和均线，两股各1项命中、14项排除、2项证据不足，对照两宽度一致。ind91log 仅覆盖两股17项研究形态。",
-      "turnoverRosterProof": "fayo-1149-turnover-roster.json"
+      "basis": "同一历史批次2652股按原输入用十进制独立核2、3、4、6四条。逐股命中与三态总数一致，未补缺失换手。原两股17项研究形态仅独立抽样。",
+      "turnoverRosterProof": "fayo-1149-turnover-roster.json",
+      "decimalScanProof": "fayo-1149-decimal209.json",
+      "remainingCondition": "未独立重算1、5的全市场排名和板块条件。待全策略、历史首次可知时间与Muse编辑链路。"
     },
     {
       "id": "EV05",
@@ -12155,6 +12158,7 @@
       "state": 2,
       "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。",
       "batchOrderProof": "fayo-1149-batch-order.json",
+      "decimalScanProof": "fayo-1149-decimal209.json",
       "remainingCondition": "保留两份矛盾原件，核异常隔离与同批无关证券继续处理。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
