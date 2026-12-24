@@ -988,6 +988,157 @@ function renderReport(result,ctx,includeRules=true){
   }
   if(r.mode==='integrated-research')el.append(environmentMatrixReadout(r));
   if(r.mode==='integrated-research')el.append(environmentStrategyRegistryReadout(r));
+  // WB-100 C3: the five-key evidence projection formed by
+  // projectStrategyRegistryEvidence (strategy-registry-coverage.js:318) and
+  // spread onto strategies by complete-workbench.js:157 now has a read-only
+  // consumer on the original integrated-research report. Pure display of the
+  // archived original: no request, timer, control or derived verdict. A
+  // failed contract gate collapses the WHOLE segment to unknown with a
+  // checkable reason; unknown is never zero-filled or read as an evaluation.
+  function strategyRegistryEvidenceReadout(report){
+    const s=report?.strategies;
+    const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+    const hex64=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+    const count=x=>Number.isSafeInteger(x)&&x>=0;
+    const text=(x,max=400)=>typeof x==='string'&&x.length>0&&x.length<=max;
+    const projectionKeys=['strategyRegistry','subStrategyCoverage','subStrategyEvidenceFingerprint','subStrategyCellCount','subStrategyRowCount'];
+    const strategiesKeys=['coverage','details','replay','subStrategyDetails',...projectionKeys];
+    const conditions=['27.a','27.b','28.a','31.a','31.b','51.a','51.b','51.c','51.d'];
+    const leafStatuses=['wired','engine-wired','not-wired'];
+    const verdicts=['pass','fail','unknown'];
+    const basis='declared-key-not-formal-strategy-id';
+    const maxRows=60;
+    const fixed=()=>n('p','固定标注：注册清单仅枚举源码可无歧义导出的原生叶与 GPT 子策略；completeness 仍 pending-owner-ruling（待 C/QS 裁定，未裁定），不签内容成熟、独立验证完成或验收完成；共同分母基准状态待 QS 裁定、排名状态受公平基准门控，本层只逐身份回显已判定/未知/通过/未通过，不列收益排名；unknown 不补零、不换算为已判定；指纹与 scope 由上游产物供给，本层不认证来源；不产出晋级、交易或通知结论。','fy-note');
+    const unknown=reason=>box('策略注册清单与子策略证据 · 整段未知',
+      '五键投影未通过形状核验，本次整段保持未知；不补零、不把 unknown 写成 0 或已判定，不列逐身份/逐叶明细，不生成交易、通知或晋级入口，注册清单完整性仍待 C/QS 裁定。',
+      facts([['可核原因',reason],['注册清单 kind','未知'],['原条件（9 项）','未知'],['注册清单完整性','未知'],
+        ['声明叶 / 接入 / 引擎接入 / 未接入','未知'],['重复身份','未知'],['子策略证据指纹','未知'],
+        ['逐日格 / 逐身份行','未知'],['逐身份覆盖','未知'],['基准状态 / 排名状态','未知']]),
+      n('p','未知不等于零或未通过；未取得可核验原件时不列逐身份明细或收益排名结论。','fy-note'),fixed());
+    const problems=[],gate=(ok,reason)=>{if(!ok)problems.push(reason);};
+    gate(report?.mode==='integrated-research','结果 mode 非 integrated-research');
+    gate(object(s),'缺少 strategies 回执');
+    const keys=object(s)?Object.keys(s):[];
+    gate(keys.every(key=>strategiesKeys.includes(key)),'strategies 携带多余键');
+    gate(strategiesKeys.every(key=>keys.includes(key)),'strategies 白名单键缺项');
+    const evidence=object(s)?Object.fromEntries(projectionKeys.map(key=>[key,s[key]])):{};
+    const registry=evidence.strategyRegistry,coverage=evidence.subStrategyCoverage;
+    const fingerprint=evidence.subStrategyEvidenceFingerprint;
+    const cellCount=evidence.subStrategyCellCount,rowCount=evidence.subStrategyRowCount;
+    gate(object(registry),'缺少 strategyRegistry 回执');
+    gate(registry?.schemaVersion===1,'strategyRegistry schemaVersion 不符');
+    gate(registry?.kind==='dtl-strategy-registry-coverage-contract','strategyRegistry kind 不符');
+    gate(Array.isArray(registry?.originalConditions)&&registry.originalConditions.length===conditions.length&&
+      conditions.every((c,i)=>registry.originalConditions[i]===c),'strategyRegistry originalConditions 不符');
+    gate(registry?.registryScope==='source-enumerable-native-only','strategyRegistry registryScope 不符');
+    gate(registry?.completeness==='pending-owner-ruling','strategyRegistry completeness 非 pending-owner-ruling');
+    gate(registry?.canTrade===false,'strategyRegistry canTrade 不为 false');
+    gate(Array.isArray(registry?.duplicateIdentities)&&registry.duplicateIdentities.length===0,'strategyRegistry duplicateIdentities 非空或缺失');
+    gate(Array.isArray(registry?.entries)&&registry.entries.length>0,'strategyRegistry entries 缺失');
+    gate(Array.isArray(registry?.gptSubStrategies)&&registry.gptSubStrategies.length>0,'strategyRegistry gptSubStrategies 缺失');
+    const subs=arr(registry?.gptSubStrategies),entries=arr(registry?.entries);
+    const identities=subs.map(sub=>sub?.identity);
+    gate(identities.every(id=>text(id))&&new Set(identities).size===identities.length,'strategyRegistry 子策略身份重复或缺失');
+    gate(subs.every(sub=>object(sub)&&text(sub.name)&&(sub.strategyId===null||text(sub.strategyId))),'strategyRegistry 子策略条目形状不符');
+    const declaredKeys=entries.map(e=>e?.declaredKey);
+    gate(entries.every(e=>object(e)&&text(e.declaredKey)&&e.identityBasis===basis&&
+      !Object.hasOwn(e,'strategyId')&&leafStatuses.includes(e.supportStatus)),'strategyRegistry 声明叶条目形状不符');
+    gate(new Set(declaredKeys).size===declaredKeys.length,'strategyRegistry 声明叶 declaredKey 重复');
+    for(const key of ['declaredLeafCount','wiredLeafCount','engineWiredLeafCount','notWiredLeafCount'])
+      gate(count(registry?.[key]),'strategyRegistry 计数非有限数值：'+key);
+    gate(registry?.declaredLeafCount===entries.length,'strategyRegistry 算术与 entries.length 不一致');
+    gate(registry?.wiredLeafCount+registry?.engineWiredLeafCount+registry?.notWiredLeafCount===registry?.declaredLeafCount,
+      'strategyRegistry 算术不自洽');
+    gate(registry?.wiredLeafCount===entries.filter(e=>e?.supportStatus==='wired').length,'strategyRegistry wiredLeafCount 与逐叶不符');
+    gate(registry?.engineWiredLeafCount===entries.filter(e=>e?.supportStatus==='engine-wired').length,'strategyRegistry engineWiredLeafCount 与逐叶不符');
+    gate(registry?.notWiredLeafCount===entries.filter(e=>e?.supportStatus==='not-wired').length,'strategyRegistry notWiredLeafCount 与逐叶不符');
+    gate(object(registry?.commonDenominator),'strategyRegistry commonDenominator 缺失');
+    gate(registry?.commonDenominator?.benchmarkStatus==='unknown-pending-qs','commonDenominator benchmarkStatus 不符');
+    gate(registry?.commonDenominator?.rankingStatus==='descriptive-only-fair-basis-gated','commonDenominator rankingStatus 不符');
+    gate(object(coverage),'缺少 subStrategyCoverage 回执');
+    gate(coverage?.completeness==='pending-owner-ruling','subStrategyCoverage completeness 非 pending-owner-ruling');
+    gate(coverage?.registered===subs.length,'subStrategyCoverage registered 与注册身份数不符');
+    gate(coverage?.declaredLeafCount===entries.length,'subStrategyCoverage declaredLeafCount 与声明叶不符');
+    gate(coverage?.wiredLeafCount===registry?.wiredLeafCount,'subStrategyCoverage wiredLeafCount 与注册清单不符');
+    gate(coverage?.engineWiredLeafCount===registry?.engineWiredLeafCount,'subStrategyCoverage engineWiredLeafCount 与注册清单不符');
+    gate(count(coverage?.unregisteredRows)&&coverage?.unregisteredRows===0,'subStrategyCoverage unregisteredRows 不为零');
+    gate(object(coverage?.byIdentity),'subStrategyCoverage byIdentity 缺失');
+    const byIdentity=object(coverage?.byIdentity)?coverage.byIdentity:{};
+    const slotKeys=Object.keys(byIdentity);
+    gate(slotKeys.length===identities.length&&identities.every(id=>Object.hasOwn(byIdentity,id)),'subStrategyCoverage byIdentity 身份集不符');
+    gate(Array.isArray(coverage?.notWired),'subStrategyCoverage notWired 缺失');
+    const notWired=arr(coverage?.notWired);
+    gate(JSON.stringify(entries.filter(e=>e?.supportStatus==='not-wired').map(e=>e.declaredKey).sort())===
+      JSON.stringify(notWired.map(x=>x?.declaredKey).sort()),'subStrategyCoverage notWired 与逐叶不符');
+    gate(notWired.every(x=>object(x)&&x.verdict==='unknown'&&x.supportStatus==='not-wired'),'subStrategyCoverage notWired 条目形状不符');
+    gate(hex64(fingerprint),'subStrategyEvidenceFingerprint 不是 64 位十六进制指纹');
+    gate(count(cellCount),'subStrategyCellCount 非负安全整数不符');
+    gate(count(rowCount),'subStrategyRowCount 非负安全整数不符');
+    gate(rowCount===cellCount*subs.length,'逐身份行与逐日格/注册身份数不自洽');
+    for(const sub of subs){
+      if(!object(sub))continue;
+      const slot=byIdentity[sub.identity];
+      gate(object(slot)&&slot.identity===sub.identity&&slot.name===sub.name,'byIdentity 身份或名称不符：'+sub.identity);
+      if(!object(slot))continue;
+      gate(['evaluated','unknown','pass','fail'].every(k=>count(slot[k])),'byIdentity 计数非有限数值：'+sub.identity);
+      gate(slot.evaluated===slot.pass+slot.fail,'byIdentity evaluated 不等于 pass+fail：'+sub.identity);
+      gate(slot.evaluated+slot.unknown===cellCount,'byIdentity 未知与已判定不覆盖逐日格：'+sub.identity);
+    }
+    gate(Array.isArray(s?.details)&&s.details.length===cellCount,'strategies details 与逐日格数不一致');
+    gate(Array.isArray(s?.subStrategyDetails)&&s.subStrategyDetails.length===cellCount,'subStrategyDetails 与逐日格数不一致');
+    const again=Object.fromEntries(identities.filter(id=>typeof id==='string'&&id).map(id=>[id,{evaluated:0,unknown:0,pass:0,fail:0}]));
+    let rows=0;
+    for(const cell of arr(s?.subStrategyDetails)){
+      gate(object(cell)&&Array.isArray(cell?.subStrategies),'逐日格形状不符');
+      if(!object(cell)||!Array.isArray(cell.subStrategies))continue;
+      const seen=new Set();
+      gate(cell.subStrategies.length===subs.length,'逐日格身份集不完整');
+      for(const sub of cell.subStrategies){
+        gate(object(sub)&&typeof sub.identity==='string'&&!!sub.identity&&verdicts.includes(sub.verdict),'逐日格子策略身份或结论不符');
+        if(!object(sub))continue;
+        gate(!seen.has(sub.identity),'同一逐日格子策略身份重复');
+        seen.add(sub.identity);
+        const slot=again[sub.identity];
+        gate(!!slot,'逐日格出现未注册身份');
+        if(!slot)continue;
+        rows++;
+        if(sub.verdict==='unknown')slot.unknown++;else{slot.evaluated++;slot[sub.verdict]++;}
+      }
+    }
+    gate(rows===rowCount,'逐身份行与逐日格重算不一致');
+    for(const sub of subs){
+      if(!object(sub))continue;
+      const slot=byIdentity[sub.identity],recomputed=again[sub.identity];
+      if(!object(slot)||!recomputed)continue;
+      gate(['evaluated','unknown','pass','fail'].every(k=>slot[k]===recomputed[k]),'byIdentity 与逐日格证据不一致：'+sub.identity);
+    }
+    if(problems.length)return unknown(problems.join('；'));
+    const denominator=registry.commonDenominator;
+    return box('策略注册清单与子策略证据 · 只读回执',
+      '按 strategies 上五键投影原件逐字段只读展示注册清单、逐身份覆盖与证据计数；不列收益排名，不产出晋级、交易或通知结论。',
+      facts([['结果模式',report.mode],['注册清单 kind',registry.kind],
+        ['原条件（9 项）',arr(registry.originalConditions).join('、')],['注册清单范围',registry.registryScope],
+        ['注册清单完整性',registry.completeness+'（待 C/QS 裁定，未裁定）'],
+        ['共同分母依据',denominator.basis],['基准状态',denominator.benchmarkStatus],['排名状态',denominator.rankingStatus],
+        ['交易资格（canTrade）',val(registry.canTrade)]]),
+      facts([['声明叶 / 接入 / 引擎接入 / 未接入',
+          registry.declaredLeafCount+' / '+registry.wiredLeafCount+' / '+registry.engineWiredLeafCount+' / '+registry.notWiredLeafCount],
+        ['重复身份（duplicateIdentities）',registry.duplicateIdentities.length],
+        ['未注册行（unregisteredRows）',coverage.unregisteredRows],
+        ['子策略证据指纹',fingerprint],['逐日格 / 逐身份行',val(cellCount)+' / '+val(rowCount)]]),
+      detail('逐身份覆盖明细 · 按 identity',
+        dataTable([['身份',sub=>sub.identity],['名称',sub=>sub.name],['已判定',sub=>byIdentity[sub.identity].evaluated],
+          ['未知',sub=>byIdentity[sub.identity].unknown],['通过',sub=>byIdentity[sub.identity].pass],
+          ['未通过',sub=>byIdentity[sub.identity].fail]],subs)),
+      detail('声明叶接入明细 · 按 declaredKey（最多 '+maxRows+' 叶）',
+        dataTable([['叶标识',entry=>entry.declaredKey],['来源标识',entry=>entry.sourceId??'未知'],
+          ['身份基准',entry=>entry.identityBasis],['接入状态',entry=>entry.supportStatus]],entries.slice(0,maxRows)),
+        n('p','not-wired 逐叶保持未知，不补零、不改写为已判定；接入状态仅是源码可枚举性，不是验收或策略编号。','fy-note')),
+      ...arr(registry.pendingRatification).map(x=>n('p',x,'fy-note')),
+      n('p','逐身份 unknown 为未判定，不写成 0 或通过/未通过；逐格状态不构成收益排名或公平可比裁定。','fy-note'),
+      fixed());
+  }
+  if(r.mode==='integrated-research')el.append(strategyRegistryEvidenceReadout(r));
   if(r.strategyComparison){
     el.append(renderStrategyComparison(r.strategyComparison));
     if(r.strategyComparison.scopeReview?.mode==='native-backtest-scope-review')
