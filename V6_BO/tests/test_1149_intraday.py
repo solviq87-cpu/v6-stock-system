@@ -396,4 +396,39 @@ class PairedPost(unittest.TestCase):
             m['paired_window'](result,None,None,None,stamp,read,True)
         self.assertEqual([call.args[3] for call in screen.call_args_list if call.args[4]=='quant' and not call.kwargs['read_only']],[390])
         self.assertFalse(result['evidence'])
+
+class WashPublication(unittest.TestCase):
+    def test_only_published_current_rows_allow_local_clicks(self):
+        now=at('10:00:02')
+        stamp=dict(snapshotVersion='a',publishedAt=now-1000,stockSnapshotAt=now-1500)
+        data=dict(stockSnapshotVersion='a',stockSnapshotAt=now-1500,asOf=now-900,board='all',
+                  publishedOnly=True,marketFrozen=False,items=[dict(code='600884')],count=1,baseResearchUntil=now+500)
+        check=m['wash_ready']
+        self.assertTrue(check(data,stamp,now))
+        for change in [dict(stockSnapshotVersion='b'),dict(items=[],count=None),dict(count=True),
+                       dict(stockSnapshotAt=now),dict(baseResearchUntil=now-1),dict(marketFrozen=True),
+                       dict(locked=True),dict(publishedOnly=False),dict(asOf=now+1),dict(items=[{}])]:
+            self.assertFalse(check({**data,**change},stamp,now),change)
+        self.assertFalse(check(data,stamp,now+15000))
+        self.assertFalse(check(data,stamp,at('13:00:01')))
+
+    def test_no_retry_on_failure_or_batch_switch(self):
+        stamp=dict(snapshotVersion='a',publishedAt=at('10:00'))
+        base='http://127.0.0.1:8123'
+        fun=m['wash_window']
+        for after in ('a','b','timeout'):
+            result=dict(evidence={})
+            screen=Mock(side_effect=TimeoutError()) if after=='timeout' else Mock(return_value=dict(sameBatch=True,sameCodes=True,
+                        observedAt=at('10:00:01'),until=at('10:00:02'),fieldComparisons={'count':True},
+                        raw=dict(count=1),records=[dict(code='600884')]))
+            read=Mock(side_effect=[{},dict(marketAcquisition=dict(snapshotVersion=after)),dict(marketAcquisition=stamp)])
+            with patch.dict(fun.__globals__,clock=lambda:at('10:00:01'),wash_ready=lambda *_:True,recompute_screen=screen):
+                fun(result,None,'https://example.invalid',None,stamp,read)
+                read.assert_not_called()
+                fun(result,None,base,None,stamp,read)
+                fun(result,None,base,None,stamp,read)
+            self.assertEqual(screen.call_count,2 if after=='a' else 1)
+            self.assertFalse(result['evidence'])
+            self.assertEqual(bool(result.get('washPair')),after=='a')
+
 if __name__=='__main__':unittest.main()

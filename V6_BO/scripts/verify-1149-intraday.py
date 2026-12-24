@@ -580,7 +580,8 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
         else:
             with view.expect_response(lambda r:matching(r,'GET'),timeout=60000) as initial:
                 view.goto(entry,wait_until='domcontentloaded')
-            initial.value.json()
+            publication=initial.value.json()
+            if name=='wash' and not wash_ready(publication,stamp,clock()):return None
         if read_only:
             panel.filter(has_text='读取结果').wait_for()
         if session(clock())!=session(stamp['publishedAt']):return None
@@ -616,6 +617,11 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
                     return None
             cards=rendered_pool_cards(view)
             now=clock()
+            if name=='wash':
+                receipt=recompute_receipt(data,stamp,now,readout,cards)
+                if receipt:
+                    receipt.update(width=width,coverage=data.get('washCoverage'),until=data.get('baseResearchUntil'))
+                return receipt
             sample=(native_screen if name=='intraday' else matched_recompute)(data,stamp,now,cards)
             receipt={} if read_only else dict(postReceipt=recompute_receipt(data,stamp,now,readout,cards))
             if name=='intraday' and not read_only:
@@ -928,6 +934,48 @@ def matched_pair(samples,version):
     return dict(version=version,verifiedWidths=[390,1440],screens=current)
 
 
+def wash_ready(data,stamp,now):
+    if not isinstance(data,dict) or data.get('locked') or data.get('ok') is False:return False
+    rows=data.get('items')
+    until=data.get('baseResearchUntil')
+    return (data.get('publishedOnly') is True and data.get('marketFrozen') is False and data.get('board')=='all'
+            and stamp.get('snapshotVersion') and data.get('stockSnapshotVersion')==stamp['snapshotVersion']
+            and counts(data.get('stockSnapshotAt'),data.get('asOf'),stamp.get('publishedAt'),data.get('count'))
+            and data['stockSnapshotAt']==stamp.get('stockSnapshotAt')<=stamp['publishedAt']<=now
+            and data['stockSnapshotAt']<=data['asOf']<=now
+            and session(now) is not None and session(now)==session(data['stockSnapshotAt'])
+            and counts(until) and now<=until
+            and isinstance(rows,list) and 0<len(rows)==min(30,data['count'])
+            and all(isinstance(r,dict) and re.fullmatch('[0-9]{6}',str(r.get('code',''))) for r in rows))
+
+
+def wash_window(result,page,base,token,stamp,read):
+    # FD251/252 are base research, not an immediate quotation or a trading signal.
+    if not re.fullmatch(r'http://127[.]0[.]0[.]1:[0-9]+',base) or result.get('washPair'):return
+    version=stamp['snapshotVersion']
+    attempts=result.setdefault('washAttempts',{})
+    if version in attempts:return
+    data=read('wash-trend?publishedOnly=1&board=all&max=30')
+    if not wash_ready(data,stamp,clock()):return
+    attempt=attempts[version]=dict(screens=[],gaps=[])
+    for width in (1440,390):
+        if not wash_ready(data,stamp,clock()):return
+        try:
+            item=recompute_screen(page,base,token,width,'wash','wash-trend',stamp,gaps=attempt['gaps'])
+            if not item:return
+            attempt['screens'].append(item)
+            if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:return
+            if not (counts(item.get('until'),item.get('observedAt')) and item['observedAt']<=item['until']
+                    and item['sameBatch'] and item['sameCodes'] and item['fieldComparisons']['count']
+                    and item['raw']['count']==len(item['records'])):return
+        except Exception as error:
+            attempt['gaps'].append(dict(width=width,error=type(error).__name__,at=clock()))
+            return
+    first,second=attempt['screens']
+    if first['records']==second['records']:
+        result['washPair']=version  # candidate receipts only, never stored in evidence
+
+
 def paired_window(result,page,base,token,stamp,read,post_first):
     """At most one manual operation per width and pool in this publication."""
     version=stamp['snapshotVersion']
@@ -1007,6 +1055,7 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
     shortline_attempts=set()
     radar_attempts={}
     next_radar_check=0
+    next_wash_check=0
     if paired:
         pending=[]
         ids.append('R17')
@@ -1130,6 +1179,13 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                 else:
                     radar_log.append(dict(firstReadAt=read_state,lastReadAt=read_state,reads=1,
                                           version=a['snapshotVersion'],rows=rows,sha256=fingerprint))
+            # Background publication may lag the initial scan. Only read its local cache
+            # on later passes, after the time-sensitive pool and radar checks.
+            if (paired and recompute and 'FD137' in batch and a['snapshotVersion'] in visited
+                    and clock()>=next_wash_check and session(clock())==session(start)):
+                next_wash_check=clock()+30000
+                try:wash_window(result,page,base,token,a,read)
+                except Exception as error:issue('wash-publication',error)
             if 'FD137' in batch and a['snapshotVersion']!=version:
                 version=a['snapshotVersion']
                 # Capture whole receipts; never combine counts from two roster versions.
