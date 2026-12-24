@@ -2,6 +2,7 @@ import binaryTile from './treemap-binary.mjs';
 import {h,button,format,money,dateTime,updateReadout,table} from './ui.js';
 import {industryHorizonReadoutView} from './industry-horizon-readout.mjs';
 import {attemptCoverageReadoutView} from './attempt-coverage-readout.mjs';
+import {modelHistoryReadoutView} from './model-history-readout.mjs';
 
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const list=value=>Array.isArray(value)?value:[];
@@ -376,6 +377,35 @@ function attemptCoverageDetail(report){
   evidenceDetails('尝试、对齐、排除原因与限制原始回执',{facts:readout.facts,limits:readout.limits}),
   ...readout.limits.map(paragraph)));
 }
+// Read-only display of the original approved-version archive and archived
+// candidates. It only consumes the pure projection; no request, control,
+// gate, threshold, weight, probability or approval/trade authority is added.
+const historyCount=value=>Number.isSafeInteger(value)&&value>=0?String(value):'未知';
+const historyNumber=value=>finite(value)?String(value):'未知';
+function modelHistoryDetail(report){
+ const readout=modelHistoryReadoutView(report);
+ const factText=fact=>fact.kind==='time'?dateTime(fact.value):
+  fact.kind==='count'?historyCount(fact.value):String(fact.value??'未知');
+ const facts=h('dl',{},readout.facts.map(f=>h('div',{},h('dt',{},f.label),h('dd',{},factText(f)))));
+ if(readout.status==='unknown')return detail(readout.title,h('div',{},
+  paragraph(readout.description),paragraph('可核原因：'+readout.reason+'。'),facts,
+  paragraph('不生成指标、不补零，也不提供可操作入口；原只读权限、生产权重与交易权限不变。'),
+  ...readout.limits.map(paragraph)));
+ return detail(readout.title,h('div',{},
+  paragraph(readout.description),facts,
+  table([
+   {label:'版本',value:r=>historyNumber(r.number)},
+   {label:'候选标识',value:r=>r.candidateId},
+   {label:'批准时点',value:r=>dateTime(r.approvedAt)},
+   {label:'前序版本',value:r=>historyNumber(r.previousVersion)},
+   {label:'模型指纹',value:r=>r.modelFingerprint??'未知'},
+   {label:'训练指纹',value:r=>r.trainingFingerprint??'未知'},
+   {label:'原批准原因',value:r=>r.reason??'未知'}
+  ],readout.rows),
+  paragraph('归档候选 '+historyCount(readout.candidateCount)+' 条；归档候选仅计入只读对照条数，不写成已批准版本、不生成已认证权重或可升级结论。'),
+  evidenceDetails('原批准版本与归档候选原始回执',{facts:readout.facts,limits:readout.limits}),
+  ...readout.limits.map(paragraph)));
+}
 function researchPanels(report,ctx){
  const q=report.quality||{},f=report.factors||{},w=report.walkforward||{},feedback=report.feedback||{},templates=report.templates||{};
  const intake=report.historyIntake||{},execution=report.executionValidation||{},overall=execution.overall||{};
@@ -450,6 +480,7 @@ function researchPanels(report,ctx){
    governanceDriftReadout(report),
    report.governance?.industryHorizonReadout?industryHorizonDetail(report):null,
    report.governance?.factorAttemptCoverageReadout?attemptCoverageDetail(report):null,
+   report.governance?.modelHistory?modelHistoryDetail(report):null,
    detail('模型资料库：源码、权重与数据许可分列',h('div',{},paragraph('源码固定版本 '+(report.governance?.modelLibraryRights?.codeVersionPinned??'未知')+' 项；权重及训练数据许可尚未独立认证，不代表可安装或运行。'),evidenceDetails('原目录及逐项许可声明',report.governance?.modelLibraryRights||{}))),
    list(report.governance?.factors).length?detail('同口径因子体检',table([
     {label:'因子',value:r=>r.factorId},{label:'训练 IC',value:r=>ic(r.trainingIC)},
