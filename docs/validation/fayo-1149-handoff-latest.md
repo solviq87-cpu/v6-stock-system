@@ -4,6 +4,11 @@
 
 
 
+
+## 2026-12-25 · WorkBuddy WB-115 九项核心能力集中收口与全系统整合前状态
+
+四份证据见 V6_BO/docs/validation/workbuddy-*-20261225.json（audit-archived-funds-dated / research-runner-walk-forward-v2 / history-session-inventory-limit-gate / eight-point-watch-journal-receipt）。三份只读审计证明 9 项能力绝大多数已闭合，本批只闭合 4 处真实缺口，均为原业务链的执行入口或回执一致性修复，非零碎展示接线。统一红 33/12/21 → 绿 33/33/0，闭包 456 / 指纹 8ed5dc7b… / 四名单不变。同花顺 37c0300e 继承不重做。保留阻塞集中登记：CI cron/publisher、影子回滚执行器、22.b 晋级、策略分母裁定、过拟合证据、供应商授权与真实交易时段、Windows 环境门；不擅自签收、不合并、不部署、零新增费用。下阶段：全系统整合、修复 CI、最终回归并交接凤凰 MUSE。
+
 ## 2026-12-25 · WorkBuddy WB-114 交易成本压力回测完整业务闭环
 
 证据：V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-20261225.json、V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-display-20261225.json。闭合 runCompleteWorkbench → costStress → 17 键 observed/8 键 unavailable 回执 → renderCostStress 四场景逐项只读明细 → 三处精确断言同步；描述性 costStressPassed 三态不构成准入或验收。同花顺接入继承 37c0300e，零重复开发。闭包 456 / 指纹 8ed5dc7b… / 四名单不变；未合并、未部署、不擅自签收、零新增费用。下批继续按「完成一个完整业务闭环再进入下一个」推进自主学习净化与行情历史底座核心链。

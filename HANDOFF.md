@@ -4,6 +4,18 @@
 
 
 
+
+## 2026-12-25 · WB-20261225-115 九项核心能力集中收口（四处真实业务缺口闭合）
+
+- 依据：三份只读审计（1-3 / 4-6 / 7-9 项）逐项给出生产者:行 → 真实消费者:行 → 既有测试的已闭合证据；9 项绝大多数已由原链闭合，实证出 4 处可自主闭合缺口，按互不重叠文件所有权并行实现。证据：V6_BO/docs/validation/workbuddy-audit-archived-funds-dated-20261225.json、workbuddy-research-runner-walk-forward-v2-20261225.json、workbuddy-history-session-inventory-limit-gate-20261225.json、workbuddy-eight-point-watch-journal-receipt-20261225.json。
+- A（项 3）：scripts/audit-archived-funds.js 新增 --compare-dated / --audit-dated 只读动作，接进 src/core/dated-market-coverage.js:32/48 的 compareDatedRosters / auditDatedMarket（该文件在 456 闭包 IN，禁改），沿用 :16-21 与 :48-73 严格门，main 参数形状未扩展、--import/--day 逐字未动。
+- B（项 6）：tools/research-runner.js 增加 walk-forward-v2 模式复用 src/strategy/research-v2-walk-forward-backtest.js:36 walkForward，既有 7 模式键/顺序/行为与 Object.hasOwn / Array.isArray 门不变。
+- C（项 6 模块冲突）：src/core/history-session-inventory.js:12/50/51 复用 a-share-price-limit.js:89-90 的 isLimitUp/isLimitDown 整数分严格门替换手写比较；a-share-price-limit.js 与 V6_WEB 镜像禁改（phase4-execution-limit-integrity.test.js:164 逐字一致门）。
+- D（项 7 上下游不一致）：eight-point-research-pipeline.js 新增 readWatchJournalReceipt 严格门并按回执推导 notPersistedAcrossDates/missing/journal；complete-workbench.js 加可选 watchJournal=null 透传；scripts/eight-point-closure.js 移除四行事后覆写，把 commitWatchJournal 结果经同一 runCompleteWorkbench 生产链回传，六项对账门与 CAS 保持，HTTP/worker 调用点逐字未改，不扩范围到 HTTP 持久化。
+- 主代理统一复验：统一红态（HEAD 覆盖六生产文件）33/12/21 → 绝对路径恢复绿态 33/33/0；跨代理十文件相邻组合 100/95/5（39,62,63,64,66 均为 研究目录须为0700 既有环境门）；npm run check failures=[]、git diff --check 0、10 个代码文件语法通过；闭包 456 / 指纹 8ed5dc7b… / 四名单 16/26/24/25 / 25 文件 complete 全不变。
+- 同花顺接入直接继承提交 37c0300e（本地对象库无此提交、hithink-history.js 不存在），按禁令不重复开发、不新建模块。
+- 登记的真实阻塞：CI 无 schedule cron 与 publisher=retired 解禁；影子因子回滚执行器与 22.b 候选因子晋级（需人工批准且落在 policyFiles=16 / 456 闭包）；策略分母与 adaptive 三规则分类需 C/QS/DAT 裁定；过拟合正反证据需完整试验账本；供应商授权、真实交易时段、真实线路、外部账本、跨年官方日历、5/20/60 真实交易日；Windows 0700/0600、python3、flock 环境门。1229 项五类不变，不擅自签收、未合并、未部署、零新增费用。
+
 ## 2026-12-25 · WB-20261225-114 交易成本压力回测完整业务闭环（停止零碎接线，闭合核心业务）
 
 - 证据：V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-20261225.json、V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-display-20261225.json。
