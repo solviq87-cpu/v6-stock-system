@@ -808,3 +808,42 @@ test('C23 and C37 retain an unknown default day without accepting it for a dated
  for(const asOf of [0,Date.now()+60000,'123'])
   assert.equal(reviewIdentityLines({...absent,asOf})[2],'查阅截至 待核对');
 });
+
+test('WB-20261224-64 adverse opening auction provenance cannot become an observed Tuesday fact',()=>{
+ const {expectationGapReplay}=require('../src/core/expectation-gap-replay');
+ const {marketEvidenceAdverse}=require('../src/core/market-evidence-quality');
+ const tuesday='2026-11-24',cut=Date.parse(tuesday+'T09:30:00+08:00');
+ const print={code:'600000',day:tuesday,source:'腾讯逐笔成交与当日分时',
+  quoteAt:cut-300000,knownAt:cut-200,price:9,openPct:-7,lots:100,amountYuan:100000};
+ const pick={code:'600000',source:'tencent'};
+ const read=rows=>expectationGapReplay(pick,day,[target,tuesday],[],cut+1000,{rows,fingerprint:'a'.repeat(64)});
+ const clean=read([print]).stages[2];
+ assert.equal(marketEvidenceAdverse(print),false);
+ assert.equal(clean.label,'周二开盘');assert.equal(clean.status,'observed');
+ assert.equal(clean.facts.length,1);assert.equal(clean.facts[0].openingGapPct,-7);
+ assert.equal(clean.facts[0].archive,'a'.repeat(64));
+ // 原有三个已挡标记与干净行的行为不变
+ for(const patch of [{retracted:true},{sourceConflict:true},{simulated:true}]){
+  const stage=read([{...print,...patch}]).stages[2];
+  assert.equal(stage.status,'unavailable-at-cutoff',JSON.stringify(patch));
+  assert.deepEqual(stage.facts,[],JSON.stringify(patch));
+  assert.equal(stage.missing,'缺少当时已收到的唯一原始开盘撮合回执');
+ }
+ for(const patch of [{withdrawn:true},{evidenceStatus:'conflict'},{revoked:true},{expired:true},
+  {quoteRetractedAt:cut-1},{quoteWithdrawnAt:cut-1},{quoteStatus:'revoked'},
+  {superseded:true},{invalidatedAt:cut-1},{sourceConflict:'true'},{evidenceStatus:'expired'}]){
+  const tag=JSON.stringify(patch),row={...print,...patch};
+  assert.equal(marketEvidenceAdverse(row),true,tag);
+  const replay=read([row]),stage=replay.stages[2];
+  assert.equal(stage.label,'周二开盘');
+  assert.notEqual(stage.status,'observed',tag);
+  assert.equal(stage.status,'unavailable-at-cutoff',tag);
+  assert.deepEqual(stage.facts,[],tag);
+  assert.equal(stage.missing,'缺少当时已收到的唯一原始开盘撮合回执',tag);
+  assert.equal(replay.stages[3].status,'pending',tag);
+ }
+ // 不利行不牵连同一档案内的干净唯一原始回执
+ const mixed=read([{...print,withdrawn:true},print]).stages[2];
+ assert.equal(mixed.status,'observed');assert.equal(mixed.facts.length,1);
+ assert.equal(mixed.facts[0].openingGapPct,-7);
+});
