@@ -115,9 +115,9 @@
   "exclusiveCounts": {
     "正式签收": 949,
     "候选完成": 43,
-    "已完成开发、等待集成": 123,
+    "已完成开发、等待集成": 124,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 64,
+    "仍需实际开发": 63,
     "外部条件阻断": 42
   },
   "candidateReview": "fayo-1149-candidate-review-84.json",
@@ -143,9 +143,9 @@
   },
   "counts": {
     "已完成开发及验证": 992,
-    "已完成开发、等待集成": 123,
+    "已完成开发、等待集成": 124,
     "已完成开发、等待交易时段验证": 8,
-    "仍需实际开发": 64,
+    "仍需实际开发": 63,
     "外部条件阻断": 42
   },
   "remainingByModule": {
@@ -344,15 +344,14 @@
         "C07",
         "C11",
         "C25",
+        "FD017",
         "SYS14",
         "SYS23",
         "SYS24",
         "FLOW07",
         "FLOW08"
       ],
-      "development": [
-        "FD017"
-      ]
+      "development": []
     },
     "01 行情数据中心及多源治理": {
       "integration": [
@@ -5585,11 +5584,13 @@
       "fields": {
         "C11": "missing"
       },
-      "state": 4,
-      "basis": "仅缺失原计划的隔离拒绝路径已核。待可追溯的真实投递及对应原触发归档，未计实值。",
+      "state": 2,
+      "basis": "C11 原生计划详情已接入。双宽隔离样例读取历史结果，拒绝矛盾状态及失序报价。未计真实送达或实值。",
       "checks": [
         "C11 missing"
       ],
+      "noticeDetailProof": "fayo-1149-notice195.json",
+      "remainingCondition": "缺同笔真实私密投递流水、原触发记录和观察归档。仅按授权核已有实值，不补发。",
       "receiptWindowProof": "fayo-1149-accepted-window.json"
     },
     {
@@ -11120,7 +11121,7 @@
         "fayo-1149-settle-drawer.json"
       ],
       "queueRecoveryProof": "fayo-1149-queue-resume-181.json",
-      "remainingCondition": "在研究队列提交和落盘之间中断隔离进程，重启后核任务游标、未决记录和幂等键，查漏做与重做。"
+      "remainingCondition": "已验证600884隔离中断续跑。待真实触发及跨队列中断时游标、幂等键和待办一致性核对。"
     },
     {
       "id": "SYS11",

@@ -66,6 +66,24 @@ def verify(package, expected_commit=None):
                     if t.get('reviewWindow'):assert r[7]==t['reviewWindow']
                     if t.get('remainingCondition') and t['state'] not in (3,5):
                         assert r[6]==t['remainingCondition']
+            if 'evidence/fayo-1149-closure-actions.json' in z.namelist():
+                actions=table('closure-actions')
+                sources=set(exporter['git']('ls-tree','-r','--name-only',sha).decode().splitlines())
+                assert len(actions)==len(remaining)==len({a[0] for a in actions})
+                rules=proof('fayo-1149-closure-actions.json')
+                planned={k:(g['mode'],g['action']) for g in rules for k in g['ids']}
+                for k,title,state,mode,action,basis,need,when,source,version in actions:
+                    r=open_rows[k]
+                    assert version==sha and title==originals[k] and state==by_id[k][3]
+                    assert [basis,need,when,source]==r[5:9] and mode and action
+                    if state=='外部条件阻断':assert mode=='原外部阻断'
+                    elif state=='已完成开发、等待交易时段验证':assert mode=='原盘中待验'
+                    else:assert planned[k]==(mode,action)
+                    if source.startswith('fayo-1149-'):
+                        for path in source.split('、'):assert 'evidence/'+path in z.NameToInfo,(k,path)
+                    else:
+                        path=re.split(r'[: （]',source)[0]
+                        assert path in sources or 'V6_BO/'+path in sources,(k,path)
         if 'intradayReview' in ledger:
             original_window=table('intraday-11')
             pending_window=table('current-intraday')
@@ -129,6 +147,8 @@ def verify(package, expected_commit=None):
                     cumulative=sum(r[3]=='ok' for r in reads),single=sum(r[7]=='ok' for r in reads),
                     gaps=dict(collections.Counter(r[0] for r in reads if r[3]=='ok' and r[7]!='ok')),
                     routeGaps=[r[0] for r in routes if r[2]=='已读取' and r[6]!='已读取'])
+        if 'closure-actions.csv' in z.namelist():
+            result['closureActions']=dict(collections.Counter(r[3] for r in table('closure-actions')))
         assert {r[12] for r in tasks}=={result['commit']}
         return result
 

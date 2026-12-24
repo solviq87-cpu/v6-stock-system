@@ -4992,6 +4992,18 @@ def build():
         if entry['id']=='FD176':
             entry.update(basis='两身份实读 C03 六条件快照，覆盖不全原值 false，旧档恢复仍为否。保留原 true 契约缺口。',
                          remainingCondition='需原批实评非空、原时点同版、条件5可用且全部必需输入齐全，核对 completeForScope=true。')
+    notice_file195,notice195=receipt('notice195')
+    require(notice195['synthetic'] and not notice195['liveDelivery'] and not notice195['viewerAllowed']
+            and not notice195['authorized']['accountMutated'] and not notice195['authorized']['canTrade']
+            and notice195['authorized']['status']=='historical'
+            and [v['width'] for v in notice195['views']]==[1536,390]
+            and all(not v['external'] and not v['writes'] and v['reviewResponses']==[200] for v in notice195['views']),
+            '计划回执隔离页面缺失或越界')
+    for entry in result:
+        if entry['id']=='FD017':
+            require(entry['state']==4,'FD017 复核前置状态不符')
+            entry.update(state=2,noticeDetailProof=notice_file195,
+                         remainingCondition='缺同笔真实私密投递流水、原触发记录和观察归档。仅按授权核已有实值，不补发。')
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -6003,7 +6015,7 @@ def build():
         if item['id'] in ('C11','SYS24'):
             item['basis']='冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。'
         if item['id']=='FD017':
-            item['basis']='仅缺失原计划的隔离拒绝路径已核。待可追溯的真实投递及对应原触发归档，未计实值。'
+            item['basis']='C11 原生计划详情已接入。双宽隔离样例读取历史结果，拒绝矛盾状态及失序报价。未计真实送达或实值。'
     bound_file,bound=receipt('bound-rules')
     require(bound['snapshot']==detail_chain['snapshot']==bound['switch']['snapshot']
             and all(detail_chain['sample'][k]==v for k,v in bound['original'].items())
@@ -7101,6 +7113,8 @@ def build():
             if key!='FD191':
                 entry.update(basis='12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。',
                              remainingCondition='补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。')
+        if key=='SYS10':
+            entry['remainingCondition']='已验证600884隔离中断续跑。待真实触发及跨队列中断时游标、幂等键和待办一致性核对。'
         if key=='SYS11':
             entry.update(reviewWindow='下一真实交易日下午14:42前进入原守候，观察至复盘落盘或16:00',
                          remainingCondition='原隔离守候启用 --sys11，核双端关闭后原服务扫描、跟踪、复盘和重开双端版本。')

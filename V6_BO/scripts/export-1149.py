@@ -404,6 +404,21 @@ def export(out, sha=None):
                     when=t['reviewWindow']
                 yield [k,m['独立验收对象'],exclusive(k),group,m['复用分类'],basis,need,when,links(k) or m['代码或证据入口']]
         save('closure-remaining.csv','原编号|任务|状态|依赖或模块|原复用分类|已有进展与阻断|解除条件|最早复验（北京时间）|证据或入口',remaining_rows())
+        actions='fayo-1149-closure-actions.json'
+        if actions in snapshots:
+            routes_by_id={}
+            for g in json.loads(read(actions)):
+                for key in g['ids']:
+                    require(key in tasks and key not in routes_by_id,'执行分流原号重复或未知 '+key)
+                    routes_by_id[key]=(g['mode'],g['action'])
+            def assignments():
+                for k,title,status_name,group,_,basis,need,when,source in remaining_rows():
+                    state=tasks[k]['state']
+                    if state==3: mode,action='原盘中待验',need
+                    elif state==5: mode,action='原外部阻断',need
+                    else: mode,action=routes_by_id[k]
+                    yield [k,title,status_name,mode,action,basis,need,when,source,sha]
+            save('closure-actions.csv','原编号|任务|互斥状态|本轮可执行性|本轮处理|已有依据|具体缺口与复核条件|最早复验（北京）|证据或入口|受测提交',assignments())
     def review_rows(keys):
         return ([k,baseline[k]['originalTask'],exclusive(k),reviewed[k]['group'],reviewed[k]['previousGap'],
                  decisions[k][5] if intraday is not None and k in decisions else reviewed[k]['action'],
