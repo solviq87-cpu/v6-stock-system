@@ -415,3 +415,20 @@ test('18.a keeps observed direction and signal history separate, with no cross-d
  assert.equal(facts.firstObservedAwayAt,p.path[1].at);
  assert.equal(facts.signalFlip,null);
 });
+test('15.a keeps a price move exactly at the supplied threshold and rejects an actual near miss',()=>{
+ const verify=p=>MOD060302_SPECS['15.a'].check({id:'15.a'},p);
+ for(const [from,to,pct] of [[6,5.94,1],[5,4.9,2],[6,5.82,3],[9,8.64,4],[6,5.7,5]]){
+  const p=structuredClone(CASES['15.a'][0]);
+  p.dropThresholdPct=pct;
+  p.claimedDownScopes=['index','sector','stock'];
+  for(const row of p.series){row.points[0].price=from;row.points[1].price=to;}
+  const result=verify(p);
+  assert.equal(result.state,'partial');
+  assert.equal(result.computed.plunge,true);
+  assert.equal(result.computed.speeds.stock,-pct);
+  p.series[2].points[1].price=to+0.0000001;
+  assert.equal(verify(p).state,'rejected');
+  p.claimedDownScopes=['index','sector'];
+  assert.equal(verify(p).computed.plunge,false);
+ }
+});

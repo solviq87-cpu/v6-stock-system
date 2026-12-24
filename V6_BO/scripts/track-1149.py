@@ -7418,6 +7418,16 @@ def build():
         if entry['id']=='11.b':
             entry.update(basis='历史双宽各7页330只命中代码与涨跌逐一核对。六条件逐项区分无样本、真零与未判定。',
                          remainingCondition='需事前真实入选和同股同期限过滤前后对照，不能用当日下跌比例判错选。')
+    file220,threshold220=receipt('threshold220')
+    require(threshold220['scope']=='manual-engineering-example' and not threshold220['realMarket']
+            and not threshold220['pushCalls'] and threshold220['inputs']['stockEnd']==[4.9,4.900001,4.900001]
+            and [v['width'] for v in threshold220['views']]==[1440]*3+[390]*3
+            and all(v['task']=='15.A' and expected in v['text'] for v,expected in zip(threshold220['views'],
+                    ['范围为指数、板块、个股 ·','范围为指数、板块 ·','未判定']*2)),
+            '同窗跌幅边界或不一致样本的双宽判定不符')
+    for entry in result:
+        if entry['id']=='15.a':
+            entry.update(thresholdProof=file220,remainingCondition='人工边界双宽已核，仍缺指数、板块、个股同步原生行情和系统实际排队时点。')
     signed_count=apply_signoffs(result,tasks)
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {

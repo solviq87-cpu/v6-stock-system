@@ -1335,7 +1335,9 @@
       "signed": false,
       "state": 2,
       "basis": "原台账留证（待集成复核） · 未逐条件验收 · 603960 两日共 288 根原生分钟记录。补同期同周期指数、板块和成员时效。五分钟记录不拆成一分钟。",
-      "engineeringControls": "fayo-1149-path-controls.json"
+      "engineeringControls": "fayo-1149-path-controls.json",
+      "thresholdProof": "fayo-1149-threshold220.json",
+      "remainingCondition": "人工边界双宽已核，仍缺指数、板块、个股同步原生行情和系统实际排队时点。"
     },
     {
       "id": "15.b",

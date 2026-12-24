@@ -19,6 +19,13 @@ def verify(browser,base,password,root):
     cases=[('15.A',drop,'范围为指数、个股'),('15.A',{**drop,'series':series+[series[0]]},'未判定'),
            ('18.A',dict(open=10,high=11,low=9,close=9,limitUp=11,limitDown=9),'未判定'),
            ('18.A',limit,'先触涨停后触跌停'),('18.A',{**limit,'path':points(9,11)},'未判定')]
+    if '--thresholds' in sys.argv:
+        boundary=[dict(scope=scope,points=points(5,4.9)) for scope in ('index','sector','stock')]
+        boundary[-1]['code']='600000'
+        near=boundary[:2]+[dict(boundary[-1],points=points(5,4.900001))]
+        cases=[('15.A',dict(drop,series=boundary,claimedDownScopes=['index','sector','stock']),'范围为指数、板块、个股'),
+               ('15.A',dict(drop,series=near,claimedDownScopes=['index','sector']),'范围为指数、板块'),
+               ('15.A',dict(drop,series=near,claimedDownScopes=['index','sector','stock']),'未判定')]
     views=[]
     for page,key,width in [(editor,token,1440),(viewer,visitor,390)]:
         page.set_viewport_size(dict(width=width,height=900))
@@ -33,7 +40,10 @@ def verify(browser,base,password,root):
             expect(out).to_contain_text('not-formally-accepted')
             expect(out.locator('[data-intraday-study]')).to_contain_text(expected)
             if expected=='先触涨停后触跌停':expect(out).to_contain_text('信号状态变化未判定')
-            views.append(dict(width=width,task=task,text=out.locator('[data-intraday-study]').inner_text()))
+            text=out.locator('[data-intraday-study]').inner_text()
+            if '--thresholds' in sys.argv and expected=='范围为指数、板块':
+                assert '范围为指数、板块 ·' in text
+            views.append(dict(width=width,task=task,text=text))
     assert not events.read_text()
     return dict(scope='manual-engineering-example',realMarket=False,pushCalls=0,views=views)
 if __name__=='__main__':main(verify)
