@@ -1413,15 +1413,15 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       <p>编辑口令与只读口令分开管理；明文显示密码是历史不安全功能，新界面不做、不回显、不缓存。</p>
       <div class="rule"></div>
     </div>
-    <div class="notice" style="margin-bottom:16px"><b>原型提醒：请勿在此输入真实密码。</b>下面所有提交只做本地模拟并立即清空输入框，不发送、不保存。</div>
+    <div id="pwdLiveNotice" class="notice" style="margin-bottom:16px"><b>原型提醒：请勿在此输入真实密码。</b>下面所有提交只做本地模拟并立即清空输入框，不发送、不保存。</div>
 
     <div class="grid cols-2">
       <article class="card" id="pwdCard">
         <div class="card-head"><span class="card-id p0">C14</span><span class="card-title">修改密码</span>
           <span class="stamp warn">高敏感</span></div>
         <div class="tabs" id="pwdTabs">
-          <button class="active" data-pwd="编辑口令">修改编辑口令</button>
-          <button data-pwd="只读观看口令">修改只读口令</button>
+          <button class="active" data-pwd="编辑口令" data-secret-role="edit">修改编辑口令</button>
+          <button data-pwd="只读观看口令" data-secret-role="view">修改只读口令</button>
         </div>
         <form id="pwdForm" autocomplete="off">
           <div class="field"><label for="pwdCur">当前<span class="pwdKind">编辑口令</span>（演示，勿输真实）</label>
@@ -1438,7 +1438,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
               <button type="button" class="btn" id="sendCode" style="flex:none">发送验证码</button>
             </div></div>
           <p class="small muted">修改后已有设备授权可能失效，需要重新批准；真实版成功后会撤权并要求重新登录。</p>
-          <button type="submit" class="btn primary" style="margin-top:12px">确认修改<span class="pwdKind">编辑口令</span>（模拟）</button>
+          <button type="submit" class="btn primary" style="margin-top:12px">确认修改<span class="pwdKind">编辑口令</span><span id="pwdMockOnly">（模拟）</span></button>
         </form>
         <div class="card-src">数据入口：TianShuAPI.auth.changePassword() · 后端路径待核 · edit 角色</div>
       </article>
@@ -4926,6 +4926,7 @@ window.addEventListener("pagehide",function(){if(scoreScope)resetReads(["C22"])}
 function go(view,anchor,restoring){
   if(!restoring&&view!=="stock")returnCtx=null;
   if(view!=="stock"&&Number.isInteger(stockReqSeq))stockReqSeq++;
+  if(view!=="account"&&$("#view-account").classList.contains("active")){clearPasswordInputs();_otpTicket=null;pwdTurn++;}
   if(view!=="advanced")leaveExperiments();
   if(view!=="research"&&scoreScope)resetReads(["C22"]);
   $$(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+view)});
@@ -6712,26 +6713,47 @@ $("#runAllDetect").addEventListener("click",function(){
 });
 
 /* ---------- 账户安全 ---------- */
-var pwdKind="编辑口令";
+var pwdKind="编辑口令",pwdRole="edit",pwdBusy=false,pwdTurn=0,_otpTicket=null;
+function clearPasswordInputs(){
+  ["pwdCur","pwdNew","pwdNew2","pwdCode"].forEach(function(id){$("#"+id).value=""});
+}
+if(isLive()){
+  const form=$("#pwdForm"),notice=$("#pwdLiveNotice");
+  notice.querySelector("b").textContent="口令安全提醒：";
+  notice.lastChild.nodeValue="确认后将向服务端提交口令变更。只读口令也须用当前编辑口令验证。";
+  form.querySelector("label[for=pwdCur]").textContent="当前编辑口令";
+  form.querySelector("label[for=pwdCode]").textContent="私密飞书验证码（按服务端要求）";
+  $("#pwdNew").placeholder="至少 8 位";
+  $("#pwdCode").placeholder="6 位验证码";
+  $("#pwdMockOnly").hidden=true;
+  $("#pwdCard .card-src").textContent="数据入口：POST /api/lock/change · 编辑身份";
+  if(!editorMenu()){
+    $$("#pwdCard input,#pwdCard button").forEach(function(el){el.disabled=true});
+    notice.lastChild.nodeValue="只有编辑身份可修改口令。";
+  }
+}
 $("#pwdTabs").addEventListener("click",function(e){
-  var b=e.target.closest("[data-pwd]");if(!b)return;
+  var b=e.target.closest("[data-pwd]");if(!b||pwdBusy||b.disabled)return;
+  var role=b.dataset.secretRole;
+  if(role!=="edit"&&role!=="view")return;
+  if(role!==pwdRole){clearPasswordInputs();_otpTicket=null;pwdTurn++;}
+  pwdRole=role;
   $$("#pwdTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
   pwdKind=b.getAttribute("data-pwd");
   $$(".pwdKind").forEach(function(el){el.textContent=pwdKind});
 });
-var _otpTicket=null;
 $("#sendCode").addEventListener("click",async function(){
-  var btn=this,left=60;btn.disabled=true;
-  if(TIANSHU_CONFIG.mode==="live"){
+  if(pwdBusy||isLive()&&!editorMenu())return;
+  var btn=this,left=60,turn=++pwdTurn;btn.disabled=true;
+  if(isLive()){
+    _otpTicket=null;$("#pwdCode").value="";
     var env=await TianShuAPI.auth.requestOtp("change-password");
-  if(env.status!=="error"&&env.data&&(env.data.ticket||env.data.otpTicket)){
-    var delivery=await TianShuAPI.auth.otpDelivery("change-password",
-      env.data.ticket||env.data.otpTicket);
-    if(delivery.status==="error")toast("验证码投递状态未知："+delivery.error.message);
-  }
-    if(env.status==="error"){btn.disabled=false;toast(env.error.message);return}
-    _otpTicket=env.data.ticket||env.data.resetToken||null;
-    toast("验证码已发私密飞书（受理≠送达），请填入后提交");
+    if(turn!==pwdTurn){btn.disabled=false;return}
+    if(env.status==="error"||!env.data?.ticket){btn.disabled=false;toast(env.error?.message||"未取得验证码请求凭据");return}
+    _otpTicket=env.data.ticket;
+    var delivery=await TianShuAPI.auth.otpDelivery("change-password",_otpTicket);
+    if(turn!==pwdTurn){btn.disabled=false;return}
+    toast(delivery.status==="error"?"验证码投递状态未知":"验证码请求已提交，送达请核对私密飞书");
   }else toast("验证码已发送到找回手机（模拟，未真实发送）");
   var iv=setInterval(function(){
     btn.textContent=left+" 秒后重发";left--;
@@ -6740,27 +6762,43 @@ $("#sendCode").addEventListener("click",async function(){
 });
 $("#pwdForm").addEventListener("submit",function(e){
   e.preventDefault();
+  var live=isLive(),role=pwdRole,label=pwdKind,turn=pwdTurn,ticket=_otpTicket;
+  if(pwdBusy||live&&!editorMenu())return;
   var cur=$("#pwdCur").value,n1=$("#pwdNew").value,n2=$("#pwdNew2").value,code=$("#pwdCode").value;
-  function clearAll(){$("#pwdCur").value="";$("#pwdNew").value="";$("#pwdNew2").value="";$("#pwdCode").value=""}
-  if(!cur||!n1||!code){toast("请填全：当前口令、新口令与验证码（演示任意填写）");return}
-  if(n1.length<8){toast("新口令至少 8 位（演示校验）");return}
+  if(!cur||!n1||!live&&!code){toast("请填写当前口令与新口令");return}
+  if(n1.length<8){toast("新口令至少 8 位");return}
   if(n1!==n2){toast("两次输入的新口令不一致");return}
-  var live=TIANSHU_CONFIG.mode==="live";
-  openModal("确认修改"+pwdKind,"<p>修改后已有设备授权失效并要求重新登录（预期行为）。</p>"+
-   (live?"<p style='margin-top:8px'>将真实提交后端，沿原权限与私密飞书验证码机制。</p>"
-        :"<p style='margin-top:8px'>原型只模拟：不发送、不保存，确认后立即清空。</p>"),
+  if(live&&(ticket||code||BOOT_AUTH.feishuReady)&&(!ticket||!/^\d{6}$/.test(code))){
+    toast("请先请求并填写有效的私密飞书验证码");return;
+  }
+  clearPasswordInputs();_otpTicket=null;
+  openModal("确认修改"+label,"<p>修改后已有设备授权可能失效。</p>"+
+   (live?"<p>本次将向服务端提交口令变更。</p>":"<p>原型只模拟，不发送、不保存。</p>"),
    live?"确认修改":"确认修改（模拟）",async function(){
-     var otpToken=null;
-     if(live&&_otpTicket&&code){
-       var v=await TianShuAPI.auth.verifyOtp("change-password",_otpTicket,code);
-       if(v.status==="error"){clearAll();toast(v.error.message+"，输入已清空");return}
-       otpToken=v.data.otpToken||v.data.grant||v.data.token||null;
-     }
-     var env=await TianShuAPI.auth.changePassword(pwdKind==="只读口令"?"view":"edit",cur,n1,otpToken);
-     clearAll();_otpTicket=null;
-     if(env.status==="error"){
-       toast(env.error.code==="OTP_REQUIRED"?"后端要求私密飞书验证码：先点发送验证码再提交":env.error.message+"，输入已清空");return}
-     toast(live?(env.data.note||pwdKind+"已修改"):(pwdKind+"已模拟修改，输入已清空，未发送未保存"));
+     if(pwdBusy||turn!==pwdTurn||role!==pwdRole||live&&!editorMenu())return;
+     pwdBusy=true;
+     try{
+       var otpToken=null;
+       if(live&&ticket){
+         var v=await TianShuAPI.auth.verifyOtp("change-password",ticket,code);
+         if(v.status==="error"||!v.data?.otpToken){toast(v.error?.message||"未取得口令变更凭据");return}
+         otpToken=v.data.otpToken;
+       }
+       if(turn!==pwdTurn||live&&!editorMenu())return;
+       var env=await TianShuAPI.auth.changePassword(role,cur,n1,otpToken);
+       if(env.status==="error"){toast(env.error.message+"，输入已清空");return}
+       if(!live){toast(label+"已模拟修改，输入已清空，未发送未保存");return}
+       var saved=env.data;
+       if(saved?.ok!==true||saved.role!==role||saved.purpose!=="change-password"||typeof saved.unchanged!=="boolean"){
+         toast("口令变更回执不符，请重新核对账户");return;
+       }
+       if(role==="edit"&&!saved.unchanged){await TianShuAPI.auth.logout();return}
+       if(role==="view"){
+         var latest=await TianShuAPI.auth.me();
+         if(!latest.data?.identity?.trusted||latest.data.hasViewPassword!==true){toast("只读口令设置状态未确认");return}
+       }
+       toast(saved.unchanged?label+"未变化":label+"已更新");
+     }finally{pwdBusy=false}
    },true);
 });
 
