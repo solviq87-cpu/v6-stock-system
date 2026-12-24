@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "0b8495292114214b71e2b2e10b330c56ebbb241d",
+  "through": "0d9f124f7b008c0d61d2fb21b8425592d492b605",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -524,6 +524,25 @@
       "evidence": [
         "fayo-1149-ticks248.json",
         "fayo-1149-upgrade248.json"
+      ]
+    },
+    {
+      "commit": "0d9f124f7b008c0d61d2fb21b8425592d492b605",
+      "ids": [
+        "SYS16",
+        "SYS42"
+      ],
+      "issue": "命中库首次并发落盘会互相覆盖",
+      "cause": "两个进程在首次建立文件时都能在替换前通过不存在检查",
+      "repair": "复用现有进程锁，覆盖暂存、摘要复核、替换及回滚。竞争失败保留内存可读和未保存状态",
+      "result": "51项通过。真实六条件两日归档4页和33页，旧游标跨日与重启均拒绝，恢复逐行一致，不代表全策略。",
+      "files": [
+        "V6_BO/scripts/verify-match-restart.cjs",
+        "V6_BO/src/core/v6-matches-snapshot.js"
+      ],
+      "evidence": [
+        "fayo-1149-match249.json",
+        "fayo-1149-upgrade249.json"
       ]
     }
   ],

@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==27
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==28
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮27条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮28条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     file247,pol247=receipt('policy247')
@@ -7778,7 +7778,7 @@ def build():
     upgrade248,up248=receipt('upgrade248')
     period248,cache248=chart248['periods'],chart248['minutes']
     minute248=cache248['first']
-    require(chart248['commit']==fixes['through']==fixes['rows'][-1]['commit']==up248['packages'][-1]['sha']
+    require(chart248['commit']==fixes['rows'][26]['commit']==up248['packages'][-1]['sha']
             and up248['packages'][-1]['sha256']=='6fd79b71d541d04017c260891f09b5ec7a98c0f4bcf55861fefa26e9f154766c'
             and not up248['completeForScope'] and [v['checked'] for v in up248['views']]==[13,25,13,25]
             and chart248['before'][-1]['right']>640 and period248['snapshot']==minute248['snapshot']
@@ -7802,6 +7802,32 @@ def build():
             entry['basis']+=' 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。'
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade248Proof=upgrade248)
+    file249,m249=receipt('match249')
+    upgrade249,up249=receipt('upgrade249')
+    require(m249['commit']==fixes['through']==fixes['rows'][-1]['commit']==up249['packages'][-1]['sha']
+            and up249['packages'][-1]['sha256']=='32a02b4ea523133c7e74f8c651a883fc34985dd2f3379c55fdaa6db12afc75a1'
+            and not up249['completeForScope'] and [v['checked'] for v in up249['views']]==[13,25,13,25]
+            and m249['historicalOnly'] and not m249['allStrategies'] and m249['sameContent']
+            and m249['concurrent']==dict(status='save-failed',checksum=False)
+            and m249['acrossDay']==m249['afterRestart']=='snapshot-changed' and m249['staleWrite']=='superseded'
+            and [(v['sourceSnapshot'],v['pages'],v['scanned'],v['matched'],v['signals']) for v in m249['batches']]
+                ==[(period248['snapshot'],4,83,40,40),(ui243['snapshot'],33,2653,330,336)]
+            and len(m249['searchFollowup']['runs'])==2 and m249['searchFollowup']['priorTimeoutUnresolved']
+            and all([v['role'] for v in run]==['edit']*3+['view']*3 and
+                    all(v['error'] is None and {r[0] for r in v['log'] if r[1]==200}==
+                        {'/api/search','/api/analyze','/api/kline-marks','/api/kline'} for v in run)
+                    for run in m249['searchFollowup']['runs']),'命中库并发、跨日游标、搜索响应或升级核对失败')
+    for entry in result:
+        if entry['id'] in ('SYS16','SYS42','STATE08'):
+            entry.update(match249Proof=file249)
+            entry['basis']+=' 六条件归档12月21和22日共370只，分37页核对，跨进程首次写入互斥，跨日及重启旧游标拒绝。'
+            if entry['id']=='SYS42':
+                entry['remainingCondition']='六条件库已核跨日和重启。仍需全策略原始命中库的各来源行、母数、版本和对应产品入口核验。'
+        if entry['id'] in ('UI03','SYS49'):
+            entry.update(searchFollowupProof=file249)
+            entry['basis']+=' 两个隔离进程双宽12次搜索600276均取得行情分析与K线，原超时未归因。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade249Proof=upgrade249)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
