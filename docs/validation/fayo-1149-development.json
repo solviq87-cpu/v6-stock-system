@@ -4650,16 +4650,20 @@
       "signed": false,
       "reviewProof": "fayo-1149-paper-day.json",
       "state": 2,
-      "basis": "已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成",
-      "maintenanceGuardProof": "fayo-1149-maintenance-guard.json"
+      "basis": "已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。",
+      "maintenanceGuardProof": "fayo-1149-maintenance-guard.json",
+      "maintenanceDenialProof": "fayo-1149-maintenance232.json",
+      "remainingCondition": "需脱敏的真实异常模拟盘历史副本及完整原流水，隔离核对操作前后与重启，不接入真实账户。"
     },
     {
       "id": "FN039",
       "signed": false,
       "reviewProof": "fayo-1149-paper-day.json",
       "state": 2,
-      "basis": "已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成",
-      "maintenanceGuardProof": "fayo-1149-maintenance-guard.json"
+      "basis": "已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。",
+      "maintenanceGuardProof": "fayo-1149-maintenance-guard.json",
+      "maintenanceDenialProof": "fayo-1149-maintenance232.json",
+      "remainingCondition": "需脱敏的真实异常模拟盘历史副本及完整原流水，隔离核对操作前后与重启，不接入真实账户。"
     },
     {
       "id": "FN040",
@@ -12012,6 +12016,7 @@
       "offline202Proof": "fayo-1149-offline202.json",
       "sessionWriteProof": "fayo-1149-session225.json",
       "manualWatchProof": "fayo-1149-session226.json",
+      "maintenanceDenialProof": "fayo-1149-maintenance232.json",
       "paperRevisionProof": "fayo-1149-paper-revisions-193.json",
       "remainingCondition": "按 post-fields.csv 分组验证编辑写入、查看拒绝、重复点击和重启回读，禁止真实外发与交易。"
     },
@@ -12247,13 +12252,14 @@
       "signed": false,
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。",
       "sessionRecoveryProof": "fayo-1149-session214.json",
       "authorityIsolationProof": "fayo-1149-authority-isolation.json",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
       "browserSessionProof": "fayo-1149-session-pass.json",
       "sessionWriteProof": "fayo-1149-session225.json",
       "manualWatchProof": "fayo-1149-session226.json",
+      "maintenanceDenialProof": "fayo-1149-maintenance232.json",
       "remainingCondition": "撤销会话及降权后核私有数据清理、迟到响应丢弃和写入拒绝。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {

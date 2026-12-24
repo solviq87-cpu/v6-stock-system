@@ -142,3 +142,7 @@ df83537e 用 verify-radar-market-return.py 复用213隔离输入，参数依次�
 ## 本轮复核入口与安装检查 · 231
 
 ready-review.csv 仅列当前执行清单中提复核的未签候选，附原号、范围、边界和原件路径。候选其余历史意见仍可在 candidate-review.csv 查阅。df83537e 对应 GitHub Actions 51619029212 的两项 Windows 构件由 CI 生成，摘要为下载归档摘要。原生安装检查在 Windows runner 内完成，未部署。构件有保留期限。14项通过与11项条件跳过分列，不能据此推断全仓最终回归。
+
+## FN038 / FN039 双盘拒权 · 232
+
+verify-maintenance-permissions.py 临时原服务双宽查看身份进入模拟盘维护，未加载私账和维护控件。两账两动作携有效版本与指纹，观看及匿名共8次。沿既有协议 HTTP 200，匿名 locked + needPassword，观看 locked + readOnly + ok=false。每次均由编辑会话独立核对两账指纹、版本、现金及持仓未变。原非空故障与重启证据继续沿用。当前 /workspace/live 未找到原异常模拟账副本，仍需脱敏完整流水，未改两项集成状态。

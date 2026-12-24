@@ -7532,6 +7532,20 @@ def build():
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(ci231Proof=ci_file231)
             entry['basis']+=' df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。'
+    denial_file232,d232=receipt('maintenance232')
+    require(d232['isolated'] and not d232['realAnomaly'] and not d232['pushCalls'] and d232['booksUnchanged']
+            and d232['views']==[dict(width=w,requests=0,controls=0) for w in (1440,390)]
+            and len(d232['denials'])==8 and {(v['account'],v['action'],v['role']) for v in d232['denials']}
+                =={(a,k,r) for a in ('pool','pre') for k in ('repairPositions','archivePhantomTrades') for r in ('anonymous','view')}
+            and all(v['status']==200 and v['locked'] and (v['readOnly'] is True and v['ok'] is False
+                    if v['role']=='view' else v['needPassword'] and v['ok'] is None) for v in d232['denials']),
+            '双模拟盘维护拒权与页面隔离不完整')
+    for entry in result:
+        if entry['id'] in ('FN038','FN039','UI13','STATE07'):
+            entry.update(maintenanceDenialProof=denial_file232)
+            entry['basis']+=' 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。'
+        if entry['id'] in ('FN038','FN039'):
+            entry.update(remainingCondition='需脱敏的真实异常模拟盘历史副本及完整原流水，隔离核对操作前后与重启，不接入真实账户。')
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
