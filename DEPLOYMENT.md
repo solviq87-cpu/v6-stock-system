@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-41 策略包读取拦截Windows路径回补
+
+仅在独立候选工作树变更，父提交 `e1408add9dd46ab8f8922d144cb54326d38c02fc`（WB-40，仅本地）。[验证证据](docs/validation/workbuddy-p0-strategy-pack-read-interceptor-20261224.json)记录 `strategy-run` 修前2项0通过：legacy与research-v2都在首次扫描后得到 `reads=0`，预期1，后续版本绑定、排名、回测及脱敏断言尚未执行。真实读取探针取得生产默认路径 `V6_BO\strategies\a-share-strategy-pack.json`，其 `endsWith('/a-share-strategy-pack.json')` 为false；原测试只识别正斜杠，因而把读取直接委托原文件，合成pack与计数器未生效。
+
+现只在测试mock匹配前把反斜杠归一为 `/`，其他文件仍委托原 `readFileSync`。生产 `strategy-run.js`、两个strategy-service及策略JSON均不变；没有改AsyncLocalStorage、逐次扫描快照、配置哈希、阈值、权限或任何原断言，也未新增跳过。
+
+修后目标2/2，策略元数据与扫描生命周期相邻合同18/18，`npm run check`、433个前端模块、语法及diff检查通过。每次扫描一次读取、跨扫描变化、私有字段不导出、篡改拒绝、排名共享配置、13个回测时点和空候选不重复读取均实际通过。未重跑完整 `npm test`，不改写WB-18汇总，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-40测试宿主，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-40 行情代理传输VM真实闭包回补
 
 仅在独立候选工作树变更，父提交 `9752a5483a69fd86e1278a05ca7716a1dcec1244`（WB-39，仅本地）。[验证证据](docs/validation/workbuddy-p0-market-proxy-vm-closure-20261224.json)记录 `market-proxy-transport` 在当前HEAD修前8项0通过、8失败，均在业务合同完成前报 `wireBudget is not defined`。生产 `em.js` 真实定义 `wireBudget`，并同时具有传输所需的 `wireMarks`、`wireSequence`、`startWire` 和 `markWire`；原测试VM只抽取 `usesMarketProxy`、`nodeGetBytes`、`curlGet`，遗漏这些词法闭包，不是生产接口缺失。

@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-41 策略包读取拦截Windows路径回补
+
+[验证证据](docs/validation/workbuddy-p0-strategy-pack-read-interceptor-20261224.json)。父提交 `e1408add9dd46ab8f8922d144cb54326d38c02fc`（WB-40，仅本地）。修前 `strategy-run` 0/2，两套实现都在首次扫描后得到 `reads=0`；探针证明生产使用Windows反斜杠路径，而测试mock只匹配正斜杠，导致合成配置和读取计数未接入。
+
+现只在测试拦截前归一路径分隔符，生产策略绑定、两个service、策略JSON和全部原断言不变，未改配置阈值或新增跳过。
+
+修后目标2/2，策略元数据与扫描生命周期18/18，`npm run check`、433个前端模块及语法/diff检查通过；逐次扫描、冻结回执、脱敏、篡改拒绝、排名、回测和空候选读取合同均实际执行。未重跑完整套件，不改写WB-18全量失败，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-40 行情代理传输VM真实闭包回补
 
 [验证证据](docs/validation/workbuddy-p0-market-proxy-vm-closure-20261224.json)。父提交 `9752a5483a69fd86e1278a05ca7716a1dcec1244`（WB-39，仅本地）。当前HEAD单文件修前0/8，八项均先遇到 `wireBudget is not defined`；生产函数和传输provenance状态真实存在，缺口在测试VM只抽取三个入口而漏掉其词法闭包。

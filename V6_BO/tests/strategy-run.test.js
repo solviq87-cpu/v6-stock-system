@@ -18,7 +18,7 @@ for(const variant of ['','research-v2-']){
   let reads=0;
   const read=fs.readFileSync;
   t.mock.method(fs,'readFileSync',function(file,...args){
-   if(!String(file).endsWith('/a-share-strategy-pack.json'))return read.call(this,file,...args);
+   if(!String(file).replaceAll('\\','/').endsWith('/a-share-strategy-pack.json'))return read.call(this,file,...args);
    const pack=structuredClone(original);
    pack.strategies[0].minScore+=reads++;
    pack.privateKey='NEVER_EXPORT';
