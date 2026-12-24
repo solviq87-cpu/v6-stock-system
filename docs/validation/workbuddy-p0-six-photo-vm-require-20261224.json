@@ -1,0 +1,183 @@
+{
+  "id": "WB-20261224-37",
+  "phase": "①基线与P0修复",
+  "scope": "修复six-photo-backups批量行情VM测试宿主的真实模块解析缺口；保留em.js生产实现、六图备份受控stub及全部原业务断言，不改符号链接权限边界",
+  "baseline": {
+    "head": "4413abfc3d2a0d18d3e7edd26d866abca992f039",
+    "headId": "WB-20261224-36",
+    "parent": "363e6a57f3dffa34be1ef2b4fccaa1d687f4bbba",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "nodeRuntime": "v22.23.4",
+    "pythonRuntime": "3.13.14",
+    "platform": "win32"
+  },
+  "before": {
+    "targetedReproduction": {
+      "command": "node --test --test-name-pattern=\"existing batch quote chain uses photo backup only after original sources fail\" V6_BO/tests/six-photo-backups.test.js",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 139.9477,
+      "error": "TypeError: nonMarketQuote is not a function",
+      "stack": [
+        "collect (evalmachine.<anonymous>:106:9)",
+        "Object.fetchBatchSnapshot (evalmachine.<anonymous>:202:7)",
+        "six-photo-backups.test.js:99"
+      ]
+    },
+    "wb36FullFileBaseline": {
+      "source": "docs/validation/workbuddy-p0-six-photo-directory-sync-20261224.json",
+      "tests": 29,
+      "pass": 25,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 0,
+      "note": "WB-36修后真实基线；WB-37编辑前未把定向单项复现冒充重新执行完整文件"
+    }
+  },
+  "rootCause": {
+    "classification": "测试VM模块加载器过宽拦截，不是生产nonMarketQuote缺失、改名或批量行情回退逻辑缺陷",
+    "productionDefinition": "em.js的fetchBatchSnapshot在1968行从./src/core/quote-observation-view解构nonMarketQuote和quoteSourceIsLiveObservation；真实模块在67行定义并在610行导出nonMarketQuote",
+    "fixtureDefect": "测试的require箭头函数忽略模块ID，对所有require都返回仅含photoQuoteFallback的对象，因此nonMarketQuote与timingBasis实际为undefined；后续c.require=c.require||createRequire(...)也不会替换已为真值的stub",
+    "firstReachableFailure": "两个原始源stub失败后，六图备份行进入collect并调用nonMarketQuote(row)，在后续备份次数及只读权限断言前抛TypeError",
+    "closureAudit": "普通非monitor路径还会使用真实batchQuoteAtPublication、batchQuoteWarn和classifyNetErr；monitor专用wireSequence、recordFocusQuotes及preferFocusBackup分支不在本用例路径。除六图备份受控stub外，按em.js锚点委托真实require即可满足本用例实际依赖"
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/tests/six-photo-backups.test.js"
+    ],
+    "productionFilesChanged": 0,
+    "emBlobBefore": "89253a422c89794202b07e6c0ac59fe7feffdaf7",
+    "emBlobAfter": "89253a422c89794202b07e6c0ac59fe7feffdaf7",
+    "quoteObservationViewBlobBefore": "9a931e3fe235b1023c4eac932248110111a3ce71",
+    "quoteObservationViewBlobAfter": "9a931e3fe235b1023c4eac932248110111a3ce71",
+    "sixPhotoCoreBlobBefore": "982a10ed26d3e0abd8078fc3a8b3670fbdd766e7",
+    "sixPhotoCoreBlobAfter": "982a10ed26d3e0abd8078fc3a8b3670fbdd766e7",
+    "testBlobBefore": "90ad611052aedd20c4c0fa98438bc1399e18a5fe",
+    "testBlobAfter": "48f14487de3bee47b29437bcbfe7950a2824bfa5",
+    "change": "以require.resolve('../em.js')创建localRequire；仅当模块ID严格等于./src/core/six-photo-backups时返回带调用计数的photoQuoteFallback受控stub，其他模块ID全部委托localRequire",
+    "realDependenciesRestored": [
+      "./src/core/quote-observation-view的nonMarketQuote",
+      "./src/core/quote-observation-view的quoteSourceIsLiveObservation"
+    ],
+    "controlledFallbackRetained": "photoQuoteFallback仍只返回合成只读行并计数，不访问真实备份文件、网络、账户或供应商",
+    "originalSourceStubsRetained": [
+      "第一组EM和TX均抛offline，必须读取一次备份并返回canTrade=false",
+      "第二组EM空返回且TX失败，必须再次读取备份",
+      "第三组EM返回原源成功行，不得再次读取备份"
+    ],
+    "testsAdded": 0,
+    "testsRemoved": 0,
+    "assertionsRemovedOrRelaxed": 0,
+    "conditionalSkipsAdded": 0,
+    "productionQuoteRulesChanged": false
+  },
+  "verification": {
+    "targetedAfter": {
+      "command": "node --test --test-name-pattern=\"existing batch quote chain uses photo backup only after original sources fail\" V6_BO/tests/six-photo-backups.test.js",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 138.085,
+      "testDurationMs": 25.0318
+    },
+    "combinedFileAfter": {
+      "command": "node --test V6_BO/tests/six-photo-backups.test.js",
+      "tests": 29,
+      "pass": 26,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 2793.6619,
+      "fullFilePassed": false
+    },
+    "originalCasesAfter": {
+      "tests": 27,
+      "pass": 24,
+      "fail": 3,
+      "fixed": "existing batch quote chain现为第14项并通过，三条原始源/备份分支均真实执行到原断言",
+      "unchangedFailures": [
+        "fixed-file fallback仍在fs.symlinkSync得到EPERM，后续read(link)拒绝断言未执行",
+        "Python input用例的publish不可覆盖及原字节路径已执行，随后在link.symlink_to得到WinError 1314，safe_path链接拒绝断言未执行",
+        "quote refresh用例的activate连续更新和读回已执行，随后在link.symlink_to得到WinError 1314，activate链接拒绝断言未执行"
+      ]
+    },
+    "wb36AddedRegressionCasesAfter": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "note": "WB-36新增目录故障矩阵及真实非链接发布/激活用例继续通过；不与原27项混作全绿"
+    },
+    "adjacentContracts": {
+      "command": "node --test V6_BO/tests/six-photo-akshare-compatibility.test.js V6_BO/tests/optional-evidence-read-boundaries.test.js V6_BO/tests/data-source-catalog.test.js",
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 9514.129
+    },
+    "realQuoteObservationView": {
+      "command": "node --test V6_BO/tests/quote-observation-view.test.js",
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 258.6081
+    },
+    "syntax": {
+      "modifiedJavaScriptNodeCheck": "pass",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-37后重跑完整npm test；单项、29项、32项和15项定向结果不改写WB-18完整Windows失败汇总",
+    "platformScope": "仅取得当前Windows Node/Python定向结果；没有取得Linux实机、完整适用回归或发布兼容结论",
+    "externalEffects": "没有连接真实行情供应商、安装SDK、使用付费服务、发送通知、交易或写入真实账户；测试只使用VM、合成数据和临时目录"
+  },
+  "unchanged": {
+    "emProductionImplementation": true,
+    "quoteObservationViewImplementation": true,
+    "sixPhotoCoreImplementation": true,
+    "sixPhotoPythonPublisher": true,
+    "originalSymlinkCases": true,
+    "providerPermissionsAndCatalog": true,
+    "authenticationLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false,
+    "sixPhotoBackupFilePassed": false,
+    "originalSymlinkAssertionsVerified": false,
+    "realProviderCollection": false,
+    "phaseOneCompleted": false
+  },
+  "rollback": "回退WB-37独立提交仅恢复WB-36的宽泛require stub及三处交接；保留修前0/1、修后1/1和完整文件26/29及三项符号链接权限失败证据，后续依赖先逆序回退"
+}

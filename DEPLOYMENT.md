@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-37 六图批量行情VM真实依赖回补
+
+仅在独立候选工作树变更，父提交 `4413abfc3d2a0d18d3e7edd26d866abca992f039`（WB-36，仅本地）。[验证证据](docs/validation/workbuddy-p0-six-photo-vm-require-20261224.json)记录定向用例修前0/1：`em.js` 的 `fetchBatchSnapshot` 已从 `quote-observation-view` 解构真实 `nonMarketQuote`，但测试VM的 `require` 忽略模块ID，对所有依赖都只返回 `photoQuoteFallback`，使该函数实际为 `undefined`；后续真值保护也不会再换成真实require。这不是生产函数缺失或回退规则缺陷。
+
+现只以 `em.js` 为锚点创建 `localRequire`，严格拦截 `./src/core/six-photo-backups` 并保留合成只读行及调用计数，其余模块全部恢复真实解析。`em.js`、报价观察视图和六图核心Blob均不变，两个原始源失败、空返回、成功原源及备份只读标志的原断言全部保留；未删除用例、放宽期望或新增跳过。
+
+修后定向1/1，完整六图29项26通过、3失败：原27项由23/4变为24/3，WB-36新增两项仍2/2。相邻来源合同32/32、真实报价观察视图15/15，`npm run check`、433个前端模块及语法/diff检查通过。剩余三项均为既有原生符号链接创建权限边界：JS `EPERM`、两个Python `WinError 1314`，其后续链接拒绝断言仍未执行，未计通过。未重跑完整 `npm test`，不改写WB-18汇总，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-36测试宿主，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-36 六图发布与激活目录同步Windows兼容
 
 仅在独立候选工作树变更，父提交 `363e6a57f3dffa34be1ef2b4fccaa1d687f4bbba`（WB-35，仅本地）。[验证证据](docs/validation/workbuddy-p0-six-photo-directory-sync-20261224.json)记录 `six-photo-backups` 修前27项23通过、4失败：其中 `publish` 和 `activate` 分别在 `os.link`、`os.replace` 后因Windows目录 `os.open errno=13` 失败；另两项分别是既有JS符号链接 `EPERM` 和独立 `nonMarketQuote` 夹具缺口。

@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-37 六图批量行情VM真实依赖回补
+
+[验证证据](docs/validation/workbuddy-p0-six-photo-vm-require-20261224.json)。父提交 `4413abfc3d2a0d18d3e7edd26d866abca992f039`（WB-36，仅本地）。修前定向0/1：生产明确从 `quote-observation-view` 导入 `nonMarketQuote`，测试却把全部模块请求都stub成六图备份对象，导致真实函数被 `undefined` 替代。
+
+现仅对精确六图模块ID保留受控 `photoQuoteFallback`，其余依赖按 `em.js` 路径委托真实 `localRequire`。生产 `em.js`、报价观察视图及六图核心Blob不变，原三条回退分支、只读权限和调用次数断言未改，未新增跳过。
+
+修后定向1/1、完整文件26/29；原27项24/3，WB-36新增两项仍2/2。相邻来源32/32、真实报价观察视图15/15，`npm run check`、433个前端模块及语法/diff检查通过。剩余三项仍是JS `EPERM` 与两个Python `WinError 1314` 符号链接创建失败，后续安全断言未执行。未重跑完整套件，不改写WB-18全量失败，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-36 六图发布与激活目录同步Windows兼容
 
 [验证证据](docs/validation/workbuddy-p0-six-photo-directory-sync-20261224.json)。父提交 `363e6a57f3dffa34be1ef2b4fccaa1d687f4bbba`（WB-35，仅本地）。修前六图27项23通过、4失败，两个Python入口分别在不覆盖硬链接和原子替换后遇到Windows目录 `errno=13`；另两项为JS符号链接权限和 `nonMarketQuote` 夹具依赖。
