@@ -7083,14 +7083,15 @@ if(isLive()){
     evidence.innerHTML="<span class='cid'>C28</span>风险证据导入<span class='arr'>›</span>";
     item.after(evidence);
   });
-  const archiveEntry=$('#sideDrawer [data-anchor="card-C24"]');
-  if(archiveEntry&&!$('.desk-groups [data-anchor="card-C24"]'))
-    $('.desk-groups [data-anchor="card-C39"]')?.before(archiveEntry.cloneNode(true));
-  var nextAdvanced=$('.desk-groups [data-anchor="card-C34"]');
-  ["C30","C31","C32"].forEach(function(id){
-    var item='[data-anchor="card-'+id+'"]',entry=$("#sideDrawer "+item);
-    if(nextAdvanced&&entry&&!$(".desk-groups "+item))nextAdvanced.before(entry.cloneNode(true));
-  });
+  function completeGroup(ids,before){
+    const next=$('.desk-groups [data-anchor="card-'+before+'"]');
+    ids.forEach(function(id){
+      const item='[data-anchor="card-'+id+'"]',entry=$("#sideDrawer "+item);
+      if(next&&entry&&!$(".desk-groups "+item))next.before(entry.cloneNode(true));
+    });
+  }
+  completeGroup(["C24","C26"],"C39");
+  completeGroup(["C30","C31","C32"],"C34");
   $("#ruleSymbol")?.addEventListener("input",function(){resetReads(["C29"])});
   $("#researchAccountId")?.addEventListener("input",function(){resetReads(["C22"])});
   // Explicit supplemental reads, never initiated by quote polling.
@@ -7297,9 +7298,11 @@ var CARDS=[
  ["C39","投资助手","P1","研究工作台","research"],["C40","证据工作台与深度研究","P1","研究工作台","research"]
 ];
 $("#cardIndex").innerHTML=CARDS.map(function(c){
+  const target=document.getElementById("card-"+c[0]);
+  const anchor=target?.closest(".view")?.id==="view-"+c[4]?" data-anchor='"+target.id+"'":"";
   var tag=c[2]==="P0"?"red":c[2]==="P1"?"amber":"";
   return "<tr><td class='num'><b>"+c[0]+"</b></td><td>"+c[1]+"</td><td><span class='tag "+tag+"'>"+c[2]+
-   "</span></td><td class='muted'>"+c[3]+"</td><td class='r'><button class='btn small' data-go='"+c[4]+"'>打开</button></td></tr>";
+   "</span></td><td class='muted'>"+c[3]+"</td><td class='r'><button class='btn small' data-go='"+c[4]+"'"+anchor+">打开</button></td></tr>";
 }).join("");
 
 
