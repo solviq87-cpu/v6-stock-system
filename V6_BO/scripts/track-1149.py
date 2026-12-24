@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==29
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==30
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮29条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮30条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     file247,pol247=receipt('policy247')
@@ -7830,7 +7830,7 @@ def build():
             entry.update(upgrade249Proof=upgrade249)
     file251,d251=receipt('device251')
     upgrade251,up251=receipt('upgrade251')
-    require(d251['commit']==fixes['through']==fixes['rows'][-1]['commit']==up251['packages'][-1]['sha']
+    require(d251['commit']==fixes['rows'][28]['commit']==up251['packages'][-1]['sha']
             and up251['packages'][-1]['sha256']=='4ccfed10ef83cef2e0d78deb4e016cae3d326cf611c9f47b111fc242804583d4'
             and not up251['completeForScope'] and [v['checked'] for v in up251['views']]==[13,25,13,25]
             and d251['isolated'] and not d251['externalDelivery'] and d251['tests']==15 and not d251['skipped']
@@ -7844,6 +7844,26 @@ def build():
             entry['basis']+=' 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。'
         if entry['id'] in ('SYS32','SYS49','REPORT14'):
             entry.update(upgrade251Proof=upgrade251)
+    file252,c252=receipt('case252')
+    upgrade252,up252=receipt('upgrade252')
+    require(c252['commit']==fixes['through']==fixes['rows'][-1]['commit']==up252['packages'][-1]['sha']
+            and up252['packages'][-1]['sha256']=='0fb588a6063d7638fbbb81738cfca0b5ff722286a055412ade468403082c0d1d'
+            and not up252['completeForScope'] and [v['checked'] for v in up252['views']]==[13,25,13,25]
+            and c252['tests']==114 and not c252['skipped'] and c252['before']['syntheticOnly'] and c252['after']['syntheticOnly']
+            and c252['before']['rows'][0]['study']==0
+            and [(r['scenario'],r['features'],r['study'],r['studyUnknown']) for r in c252['after']['rows']]==
+                [('valid',1,1,0),('expired',0,0,1),('missing',0,0,1)]
+            and c252['archive']['day']=='2026-12-23' and len({r['hash'] for r in c252['archive']['central']})==15
+            and all(r['status']=='unavailable' and not r['selected'] and not r['controls'] for r in c252['archive']['central']),
+            '四类案例核验或中央冻结依据不符')
+    for entry in result:
+        if entry['id']=='80.i':
+            entry.update(case252Proof=file252,pickJournalProof=file88,
+                basis='同批复核时间与归档转交已修。12月22日5批中央覆盖不全，23日15批中央均无选中及对照行，独立策略不能替代。',
+                remainingCondition='缺完整中央冻结与选中、排除身份、预先声明的成功及漏选阈值和同期限真实后效。',
+                reviewWindow='首个合格冻结的约定窗口成熟后，起点尚未确定')
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade252Proof=upgrade252)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')

@@ -3526,7 +3526,11 @@
       "id": "80.i",
       "signed": false,
       "state": 4,
-      "basis": "307 原号"
+      "basis": "同批复核时间与归档转交已修。12月22日5批中央覆盖不全，23日15批中央均无选中及对照行，独立策略不能替代。",
+      "case252Proof": "fayo-1149-case252.json",
+      "pickJournalProof": "fayo-1149-pick-journal.json",
+      "remainingCondition": "缺完整中央冻结与选中、排除身份、预先声明的成功及漏选阈值和同期限真实后效。",
+      "reviewWindow": "首个合格冻结的约定窗口成熟后，起点尚未确定"
     },
     {
       "id": "80.j",
@@ -10575,7 +10579,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮29条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮30条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10628,7 +10632,8 @@
       "matrix244Proof": "fayo-1149-matrix244.json",
       "upgrade248Proof": "fayo-1149-upgrade248.json",
       "upgrade249Proof": "fayo-1149-upgrade249.json",
-      "upgrade251Proof": "fayo-1149-upgrade251.json"
+      "upgrade251Proof": "fayo-1149-upgrade251.json",
+      "upgrade252Proof": "fayo-1149-upgrade252.json"
     },
     {
       "id": "MD01",
@@ -11517,7 +11522,8 @@
       "upgrade243Proof": "fayo-1149-upgrade243.json",
       "upgrade248Proof": "fayo-1149-upgrade248.json",
       "upgrade249Proof": "fayo-1149-upgrade249.json",
-      "upgrade251Proof": "fayo-1149-upgrade251.json"
+      "upgrade251Proof": "fayo-1149-upgrade251.json",
+      "upgrade252Proof": "fayo-1149-upgrade252.json"
     },
     {
       "id": "SYS33",
@@ -11704,7 +11710,8 @@
       "upgrade248Proof": "fayo-1149-upgrade248.json",
       "searchFollowupProof": "fayo-1149-match249.json",
       "upgrade249Proof": "fayo-1149-upgrade249.json",
-      "upgrade251Proof": "fayo-1149-upgrade251.json"
+      "upgrade251Proof": "fayo-1149-upgrade251.json",
+      "upgrade252Proof": "fayo-1149-upgrade252.json"
     },
     {
       "id": "STR01",

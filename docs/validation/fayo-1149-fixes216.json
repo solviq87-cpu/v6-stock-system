@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "60545e7b05869418bdf365758127a79f1340f8b3",
+  "through": "d61fbd1cbe9141b386cebcc3b05b5edb784cfa19",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -565,6 +565,25 @@
       "evidence": [
         "fayo-1149-device251.json",
         "fayo-1149-upgrade251.json"
+      ]
+    },
+    {
+      "commit": "d61fbd1cbe9141b386cebcc3b05b5edb784cfa19",
+      "ids": [
+        "80.i"
+      ],
+      "issue": "同一已核漏选证据在四类研究降为未知",
+      "cause": "特征层以外的统计和假设入口遗漏复核时间及归档索引",
+      "repair": "同批四类研究、近期统计和草案传递一致的时间和归档，沿用原核验器",
+      "result": "114项通过。有效证据分类一致，过期、缺档及早于记录的证据未确认为设计缺陷。",
+      "files": [
+        "V6_BO/src/core/daily-pick-review.js",
+        "V6_BO/src/core/evolution-research-statistics.js",
+        "V6_BO/src/core/review-case-contract.js"
+      ],
+      "evidence": [
+        "fayo-1149-case252.json",
+        "fayo-1149-upgrade252.json"
       ]
     }
   ],
