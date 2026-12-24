@@ -974,9 +974,164 @@ function renderRunEvidence80p(readout){
  add('p','逐行明细仅为描述性可追溯投影，不认证独立验收、来源真实性、真实执行或独立效果；不补零、不生成晋级、交易或通知入口。');
 }
 
+// Read-only display of result.costStress (offline cost-stress backtest). The
+// original workbench result reaches this page through runCompleteWorkbench ->
+// research-worker -> research-job -> /api/research/complete-run. Any missing
+// field, extra key, wrong enum/flag, non-finite number, bad scenario key set,
+// bad date shape, bad costStressPassed state or arithmetic inconsistency
+// collapses the whole section to unknown with a checkable reason: no zero
+// filling, no fictitious scenarios, no "passed" from unavailable, and no
+// trading / notification / promotion conclusion. Only a complete legal
+// observed structure shows the per-scenario table rows.
+const csUnknown='未知';
+const csText=value=>typeof value==='string'&&value.trim()?value:csUnknown;
+const csObject=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:null;
+const csNumber=value=>typeof value==='number'&&Number.isFinite(value)?String(value):csUnknown;
+const csFinite=value=>typeof value==='number'&&Number.isFinite(value);
+const csCount=value=>Number.isSafeInteger(value)&&value>=0;
+const csDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)?value:null;
+const csAnnotation='仅为当前留出样本在假设成本压力下的描述性重放，不等于真实交易成本、收益认证、策略准入或验收通过；未观察不等于正常；禁止缺失补零、禁止固定亏损承诺';
+const csMethod='同一留出区间、策略与初始现金独立重放。收益含未平仓估值；胜率分母仅含平仓交易。';
+const csKeys=['schemaVersion','mode','status','canTrade','verifiedLive','weightsChanged','autoModified',
+ 'readOnly','source','strategyId','startDate','endDate','method','scenarios','costStressPassed','scope','limitations'];
+const csUnavailableKeys=['schemaVersion','mode','status','canTrade','verifiedLive','weightsChanged','reason'];
+const csScenarioKeys=['name','feeBps','slippageBps','sellTaxBps','metrics','winners','losers','flat',
+ 'realizedNetPnl','openPositions','blockedSells','changeVsBasePctPoints'];
+const csScenarioNames=['baseline','doubleFee','doubleSlip','combined'];
+const csMetricKeys=['initialCash','finalEquity','returnPct','maxDrawdownPct','riskPauseDays','closedTrades','winRatePct'];
+const csMetricFinite=['initialCash','finalEquity','returnPct','maxDrawdownPct','riskPauseDays','closedTrades'];
+const csColumns=['场景','feeBps','slippageBps','sellTaxBps','realizedNetPnl','changeVsBasePctPoints',
+ 'winners','losers','flat','openPositions','blockedSells','metrics.returnPct','metrics.maxDrawdownPct',
+ 'metrics.winRatePct','metrics.closedTrades','metrics.initialCash','metrics.finalEquity','metrics.riskPauseDays'];
+function renderCostStress(readout){
+ const existing=el('costStressSummary');if(existing)existing.remove();
+ if(!readout)return;
+ const root=document.createElement('section');root.id='costStressSummary';root.className='card';
+ el('completeSummary').after(root);
+ const add=(tag,value)=>{
+  const child=document.createElement(tag);child.textContent=String(value??'—');root.append(child);return child;
+ };
+ add('h3','交易成本压力回测 · 只读描述性重放');
+ add('p',csAnnotation);
+ const r=csObject(readout),status=r?.status;
+ const scenarios=Array.isArray(r?.scenarios)?r.scenarios:null;
+ const validate=()=>{
+  if(!r)return '回执证据缺失或类型不符';
+  if(r.schemaVersion!==1)return 'schemaVersion 缺失或不等于 1';
+  if(r.mode!=='offline-cost-stress-backtest')return 'mode 不等于 offline-cost-stress-backtest';
+  if(status!=='observed'&&status!=='unavailable')return '状态 '+csText(status)+' 未按 observed/unavailable 判定';
+  if(r.canTrade!==false||r.verifiedLive!==false||r.weightsChanged!==false)
+   return 'canTrade/verifiedLive/weightsChanged 标志不符';
+  if(status==='unavailable'){
+   const keys=Object.keys(r);
+   if(keys.length!==csUnavailableKeys.length||csUnavailableKeys.some(k=>!keys.includes(k)))
+    return 'unavailable 顶层键集合不符（缺键或多余键）';
+   if(typeof r.reason!=='string'||!r.reason.trim())return 'unavailable 原因缺失或类型不符';
+   return null;
+  }
+  const keys=Object.keys(r);
+  if(keys.length!==csKeys.length||csKeys.some(k=>!keys.includes(k)))
+   return 'observed 顶层键集合不符（缺键或多余键）';
+  if(r.autoModified!==false)return 'autoModified 标志不符';
+  if(r.readOnly!==true)return 'readOnly 标志不符';
+  if(r.scope!=='offline-cost-stress-readonly')return 'scope 不等于 offline-cost-stress-readonly';
+  if(r.source!=='imported'&&r.source!=='simulated')return 'source 非 imported/simulated 枚举';
+  if(r.strategyId!==null&&(typeof r.strategyId!=='string'||!r.strategyId.trim()))
+   return 'strategyId 缺失或类型不符';
+  if(!csDate(r.startDate)||!csDate(r.endDate)||r.startDate>r.endDate)
+   return 'startDate/endDate 缺失、格式不符或区间倒置';
+  if(r.method!==csMethod)return 'method 不等于固定成本压力重放说明';
+  if(!Array.isArray(r.limitations)||r.limitations.length!==1||r.limitations[0]!==csAnnotation)
+   return 'limitations 固定只读标注不符';
+  if(r.costStressPassed!==true&&r.costStressPassed!==false&&r.costStressPassed!==null)
+   return 'costStressPassed 非 true/false/null 三态';
+  if(!scenarios)return 'scenarios 缺失或类型不符';
+  if(scenarios.length!==4)return 'scenarios 场景数不为 4';
+  for(const [index,item] of scenarios.entries()){
+   const s=csObject(item),prefix='scenarios['+index+']';
+   if(!s)return prefix+' 缺失或类型不符';
+   const sKeys=Object.keys(s);
+   if(sKeys.length!==csScenarioKeys.length||csScenarioKeys.some(k=>!sKeys.includes(k)))
+    return prefix+' 键集合不符（缺键或多余键）';
+   if(s.name!==csScenarioNames[index])return prefix+'.name 不等于 '+csScenarioNames[index];
+   for(const key of ['feeBps','slippageBps','sellTaxBps','realizedNetPnl','changeVsBasePctPoints'])
+    if(!csFinite(s[key]))return prefix+'.'+key+' 缺失或非有限';
+   for(const key of ['winners','losers','flat','openPositions','blockedSells'])
+    if(!csCount(s[key]))return prefix+'.'+key+' 非负安全整数不符';
+   const m=csObject(s.metrics);
+   if(!m)return prefix+'.metrics 缺失或类型不符';
+   const mKeys=Object.keys(m);
+   if(csMetricKeys.some(k=>!mKeys.includes(k)))
+    return prefix+'.metrics 可核字段 '+csMetricKeys.filter(k=>!mKeys.includes(k)).join('、')+' 缺失';
+   for(const key of csMetricFinite)
+    if(!csFinite(m[key]))return prefix+'.metrics.'+key+' 缺失或非有限';
+   if(m.winRatePct!==null&&!csFinite(m.winRatePct))return prefix+'.metrics.winRatePct 缺失或非有限';
+  }
+  const baseline=scenarios[0].metrics.returnPct;
+  for(const [index,s] of scenarios.entries())
+   if(Math.abs(s.changeVsBasePctPoints-(s.metrics.returnPct-baseline))>0.0002)
+    return 'scenarios['+index+'].changeVsBasePctPoints 与基准收益差不一致';
+  const allPositive=scenarios.every(s=>s.realizedNetPnl>0);
+  if(r.costStressPassed===true&&!allPositive)return 'costStressPassed true 与四场景 realizedNetPnl 不一致';
+  if(r.costStressPassed===false&&allPositive)return 'costStressPassed false 与四场景 realizedNetPnl 不一致';
+  return null;
+ };
+ const reason=validate();
+ if(reason){
+  add('p','成本压力回测状态 '+csUnknown+'｜四场景逐项明细 '+csUnknown+'｜未知 · 可核原因：'+csText(reason));
+  add('p','门不符一律未知 · 未观察不等于正常；不补零、不列虚假场景、不把不可用写成通过，不生成交易、通知或晋级入口。');
+  return;
+ }
+ if(status==='unavailable'){
+  add('p','成本压力回测状态 unavailable｜schemaVersion 1｜模式 '+csText(r.mode)+'｜原因 '+csText(r.reason));
+  add('p','四场景逐项明细、成本压力判定、来源与样本时点证据：'+csUnknown+
+   '（保留不可用原因，不补零、不列虚假场景、不写成通过）');
+  add('p','标志：canTrade false｜verifiedLive false｜weightsChanged false｜autoModified 未声明｜readOnly 未声明｜scope 未声明');
+  return;
+ }
+ add('p','成本压力回测状态 observed｜schemaVersion 1｜模式 '+csText(r.mode)+'｜范围 '+csText(r.scope));
+ add('p','标志：canTrade false｜verifiedLive false｜weightsChanged false｜autoModified false｜readOnly true｜scope offline-cost-stress-readonly');
+ const dl=document.createElement('dl');root.append(dl);
+ const item=(term,description)=>{
+  const dt=document.createElement('dt');dt.textContent=term;
+  const dd=document.createElement('dd');dd.textContent=description;dl.append(dt,dd);
+ };
+ item('来源 source',csText(r.source));
+ item('策略 strategyId',r.strategyId===null?csUnknown:csText(r.strategyId));
+ item('样本起点 startDate',csText(r.startDate));
+ item('样本终点 endDate',csText(r.endDate));
+ item('方法 method',csText(r.method));
+ item('成本压力只读判定 costStressPassed',r.costStressPassed===null?
+  '未知（不可核，不等于通过）':
+  String(r.costStressPassed)+'（描述性只读判定，不等于策略准入或验收通过）');
+ item('范围 scope',csText(r.scope));
+ for(const limit of r.limitations)item('限制 limitations',csText(limit));
+ add('p','四场景逐项明细（table 原样列示，不补零、不改写数值）：');
+ const cells=s=>[
+  csText(s.name),csNumber(s.feeBps),csNumber(s.slippageBps),csNumber(s.sellTaxBps),
+  csNumber(s.realizedNetPnl),csNumber(s.changeVsBasePctPoints),
+  csNumber(s.winners),csNumber(s.losers),csNumber(s.flat),
+  csNumber(s.openPositions),csNumber(s.blockedSells),
+  csNumber(s.metrics.returnPct),csNumber(s.metrics.maxDrawdownPct),
+  s.metrics.winRatePct===null?csUnknown:csNumber(s.metrics.winRatePct),
+  csNumber(s.metrics.closedTrades),csNumber(s.metrics.initialCash),
+  csNumber(s.metrics.finalEquity),csNumber(s.metrics.riskPauseDays)];
+ const table=document.createElement('table');root.append(table);
+ const thead=document.createElement('thead'),headRow=document.createElement('tr');
+ thead.append(headRow);table.append(thead);
+ for(const label of csColumns){const th=document.createElement('th');th.textContent=label;headRow.append(th);}
+ const tbody=document.createElement('tbody');table.append(tbody);
+ for(const s of scenarios){
+  const tr=document.createElement('tr');tbody.append(tr);
+  for(const value of cells(s)){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+ }
+ add('p','四场景 realizedNetPnl 均 >0 时只读判定为 true、任一 <=0 为 false、不可核为 未知；该判定仅为描述性重放，不等于真实交易成本、收益认证、策略准入或验收通过。');
+ add('p','四场景逐项明细、来源/时点/方法与限制均为描述性只读投影；不补零、不列虚假场景、不改正式权重、风险门或命中规则，不生成交易、通知或晋级入口。');
+}
+
 async function run(action){
  buttons.forEach(id=>el(id).disabled=true);el('completeStatus').textContent='正在处理…';el('completeOutput').textContent='';el('completeSummary').replaceChildren();
- for(const id of ['historicalSelection','publicRuleAuditSummary','eightPointSummary','multiWindowValidationSummary','patternEnvironmentQualitySummary']){const old=el(id);if(old)old.remove();}
+ for(const id of ['historicalSelection','publicRuleAuditSummary','eightPointSummary','multiWindowValidationSummary','patternEnvironmentQualitySummary','costStressSummary']){const old=el(id);if(old)old.remove();}
  try{
   let input=action==='read'?{}:JSON.parse(el('payload').value),payload;
   if(action==='complete'){
@@ -1014,12 +1169,14 @@ async function run(action){
     renderEightCoreOpportunityReview(result.eightCoreOpportunityReview);
     renderPatternEnvironmentQuality(result.patternEnvironmentQuality);
     renderRunEvidence80p(result.finalEvaluation80?.runEvidence80p);
+    renderCostStress(result.costStress);
   }else {
     const old=el('historicalSelection');if(old)old.remove();
     const audit=el('publicRuleAuditSummary');if(audit)audit.remove();
     const integrated=el('eightPointSummary');if(integrated)integrated.remove();
     const multiWindow=el('multiWindowValidationSummary');if(multiWindow)multiWindow.remove();
     const runEvidence=el('runEvidence80pSummary');if(runEvidence)runEvidence.remove();
+    const costStress=el('costStressSummary');if(costStress)costStress.remove();
   }
   el('completeOutput').textContent=JSON.stringify(result,null,2);
   el('completeStatus').textContent=action==='read'?'账户已恢复':action==='append'?(data.updated?'账户已保存':'历史未变化，无重复记账'):'研究完成；外部数据与实盘成交未验收';

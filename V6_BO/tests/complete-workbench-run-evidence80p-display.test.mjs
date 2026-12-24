@@ -89,6 +89,8 @@ function tags(node,name){const out=[];(function go(n){if(!(n instanceof Element)
 const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const five=['historicalSelection','publicRuleAuditSummary','eightPointSummary',
  'multiWindowValidationSummary','patternEnvironmentQualitySummary'];
+// WB-114: the original cleanup list gained exactly one appended id.
+const cleanupIds=[...five,'costStressSummary'];
 const shown=['historicalSelection','publicRuleAuditSummary','eightPointSummary',
  'multiWindowValidationSummary'];
 const order=[...shown,'runEvidence80pSummary'];
@@ -216,7 +218,8 @@ test('既有六个 render 与 completeOutput / completeStatus 文案不变',asyn
   'renderEightPointFlow(result.eightPointFlow);','renderMultiWindowValidation(result.multiWindowValidation);',
   'renderEightCoreOpportunityReview(result.eightCoreOpportunityReview);',
   'renderPatternEnvironmentQuality(result.patternEnvironmentQuality);',
-  'renderRunEvidence80p(result.finalEvaluation80?.runEvidence80p);'];
+  'renderRunEvidence80p(result.finalEvaluation80?.runEvidence80p);',
+  'renderCostStress(result.costStress);'];
  const positions=calls.map(c=>script.indexOf(c));
  for(const [i,p] of positions.entries())assert.ok(p>=0,calls[i]);
  assert.deepEqual([...positions].sort((a,b)=>a-b),positions);
@@ -228,7 +231,7 @@ test('既有六个 render 与 completeOutput / completeStatus 文案不变',asyn
  assert.equal(h.ids.completeStatus.textContent,'研究完成；外部数据与实盘成交未验收');
  assert.equal(h.calls.length,1);
  const cleanup=script.match(/for\(const id of \[([^\]]*)\]\)/)[1];
- assert.deepEqual(cleanup.split(',').map(s=>s.trim().replace(/^'|'$/g,'')),five);
+ assert.deepEqual(cleanup.split(',').map(s=>s.trim().replace(/^'|'$/g,'')),cleanupIds);
  assert.match(script,/const runEvidence=el\('runEvidence80pSummary'\);if\(runEvidence\)runEvidence\.remove\(\);/);
 });
 

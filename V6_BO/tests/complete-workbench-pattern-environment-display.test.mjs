@@ -75,6 +75,8 @@ async function display(result){
 }
 function tags(node,name){const out=[];(function go(n){if(!(n instanceof Element))return;if(n.tag===name)out.push(n);for(const c of n.children||[])go(c);})(node);return out;}
 const order=['historicalSelection','publicRuleAuditSummary','eightPointSummary','multiWindowValidationSummary','patternEnvironmentQualitySummary'];
+// WB-114: the original cleanup list gained exactly one appended id.
+const cleanupIds=[...order,'costStressSummary'];
 
 test('原完整工作台展示真实 80 段回执的形态、逐日环境与单元格描述',async()=>{
  assert.ok(backend.finalEvaluation80,'真实工作台 80 段回执');
@@ -177,7 +179,7 @@ test('readout 缺席时既有四个 render 与清理列表不受影响且不新�
  assert.equal(h.calls.length,1);
  assert.equal(h.calls[0].url,'/api/research/complete-run');
  const cleanup=script.match(/for\(const id of \[([^\]]*)\]\)/)[1];
- assert.deepEqual(cleanup.split(',').map(s=>s.trim().replace(/^'|'$/g,'')),order);
+ assert.deepEqual(cleanup.split(',').map(s=>s.trim().replace(/^'|'$/g,'')),cleanupIds);
 });
 
 test('paper 动作不残留形态环境展示且不新增请求、定时器或 innerHTML',async()=>{
