@@ -418,6 +418,160 @@ function renderReport(result,ctx,includeRules=true){
     professionalDetail('原始分组',evidenceTree({support:row.support,opposition:row.opposition,missing:row.missing})))));
   if(r.patternPools)el.append(box('形态研究分池','同一只股票可命中多项研究条件。',...Object.entries(r.patternPools).map(([name,list])=>detail(name+' · '+arr(list).length+'只',stockRows(list,ctx)))));
   if(r.mode==='integrated-research')el.append(comparisonCoverage(r));
+  // DTL 80.j / 80.p final-evaluation readout, bound to the original
+  // integrated-research report. Read-only: no request, timer, control or
+  // derived verdict; missing/invalid fields collapse the whole segment to
+  // unknown with a checkable reason instead of being filled with zero.
+  function dataFactorIncrementReadout(report){
+    const unknown=reason=>box('80.j 数据与因子增量评价 · 整段未知',
+      '最终评价回执未通过形状核验，本次整段保持未知；不补零、不显示概率，不生成交易、通知或晋级入口。',
+      facts([['可核原因',reason],['80.j 形成状态','未知'],['增量研究状态','未知'],
+        ['缺失数据种类','未知'],['交易资格（canTrade）','未知'],['自动晋级（autoPromotion）','未知'],
+        ['正式权重已改（productionWeightsChanged）','未知'],['80.p 运行证据状态','未知']]),
+      n('p','未知不等于零或未通过；未取得可核验原件时不列原件、配对数值或结论。','fy-note'));
+    const e=report?.finalEvaluation80,j=e?.dataFactorIncrement80j,study=j?.incrementalStudy,trace=e?.runEvidence80p;
+    const problems=[],gate=(ok,reason)=>{if(!ok)problems.push(reason);};
+    const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+    const hex64=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+    const text=x=>typeof x==='string'&&x.length>0&&x.length<=400;
+    const count=x=>Number.isSafeInteger(x)&&x>=0;
+    const strings=x=>Array.isArray(x)&&x.every(v=>typeof v==='string'&&v.length>0);
+    gate(report?.mode==='integrated-research','结果 mode 非 integrated-research');
+    gate(object(e),'缺少 finalEvaluation80 回执');
+    gate(e?.mode==='dtl-final-evaluation-80dej','最终评价 mode 不符');
+    gate(e?.schemaVersion===1,'最终评价 schemaVersion 不符');
+    gate(hex64(e?.dataFingerprint),'最终评价 dataFingerprint 不是 64 位十六进制指纹');
+    gate(e?.canTrade===false,'最终评价 canTrade 不为 false');
+    gate(e?.autoPromotion===false,'最终评价 autoPromotion 不为 false');
+    gate(e?.contributionVerified===false,'最终评价 contributionVerified 不为 false');
+    gate(object(j),'缺少 dataFactorIncrement80j 回执');
+    gate(['formed-with-gaps','unknown'].includes(j?.status),'80.j status 非原枚举');
+    gate(text(j?.reason),'80.j reason 缺失或类型不符');
+    gate(text(j?.nextAction),'80.j nextAction 缺失或类型不符');
+    gate(j?.contributionVerified===false,'80.j contributionVerified 不为 false');
+    gate(j?.independentContribution==='unknown-not-proved','80.j independentContribution 非 unknown-not-proved');
+    gate(['not-supplied','caller-supplied-paired-originals-not-source-authenticated'].includes(j?.incrementalStudySupply),
+      '增量研究原件供给声明不符');
+    gate(Array.isArray(j?.rejectedRefs),'80.j rejectedRefs 缺失');
+    gate(Array.isArray(j?.artifacts),'80.j artifacts 缺失');
+    gate(j?.ablationSummary===null||object(j?.ablationSummary),'80.j ablationSummary 类型不符');
+    const artifacts=arr(j?.artifacts);
+    gate(artifacts.length>0,'80.j 没有可列原件');
+    for(const a of artifacts){
+      gate(object(a),'artifact 非对象');
+      if(!object(a))continue;
+      gate(text(a.id),'artifact.id 缺失或类型不符');
+      gate(typeof a.verified==='boolean','artifact.verified 非布尔');
+      gate(hex64(a.sha256),'artifact.sha256 不是 64 位十六进制指纹');
+      gate(text(a.scope),'artifact.scope 缺失或类型不符');
+      gate(text(a.path),'artifact.path 缺失或类型不符');
+      gate(a.summary===null||object(a.summary),'artifact.summary 类型不符');
+      gate(a.bytes===undefined||count(a.bytes),'artifact.bytes 非有限计数');
+      gate(a.reason===undefined||text(a.reason),'artifact.reason 类型不符');
+    }
+    if(j?.status==='formed-with-gaps'){
+      gate(artifacts.every(a=>a?.verified===true),'formed-with-gaps 但原件未全部核验');
+      gate(arr(j.rejectedRefs).length===0,'formed-with-gaps 但存在被拒引用');
+      gate(object(j.ablationSummary),'formed-with-gaps 缺少 ablationSummary');
+    }
+    gate(Array.isArray(j?.dataKinds),'80.j dataKinds 缺失');
+    for(const d of arr(j?.dataKinds))
+      gate(object(d)&&text(d.kind)&&d.independentContribution==='unknown-not-proved','dataKinds 独立贡献裁定不符');
+    gate(object(study),'缺少 incrementalStudy 回执');
+    gate(study?.kind==='dtl-data-factor-incremental-study','incrementalStudy kind 不符');
+    gate(study?.schemaVersion===1,'incrementalStudy schemaVersion 不符');
+    gate(['unknown','descriptive-only'].includes(study?.status),'incrementalStudy status 非原枚举');
+    gate(study?.formed===true,'incrementalStudy formed 不为 true');
+    gate(study?.independentContributionVerified===false,'incrementalStudy independentContributionVerified 不为 false');
+    gate(study?.acceptanceRegistered===false,'incrementalStudy acceptanceRegistered 不为 false');
+    gate(study?.canTrade===false,'incrementalStudy canTrade 不为 false');
+    gate(study?.autoPromotion===false,'incrementalStudy autoPromotion 不为 false');
+    gate(study?.productionWeightsChanged===false,'incrementalStudy productionWeightsChanged 不为 false');
+    gate(strings(study?.originalConditions)&&study.originalConditions.includes('80.j'),'incrementalStudy originalConditions 不符');
+    gate(Array.isArray(study?.missingKinds)&&study.missingKinds.every(x=>typeof x==='string'),'incrementalStudy missingKinds 不符');
+    gate(Array.isArray(study?.kinds),'incrementalStudy kinds 缺失');
+    gate(study?.unknownKinds===undefined||Array.isArray(study.unknownKinds),'incrementalStudy unknownKinds 类型不符');
+    if(study?.status==='unknown')gate(text(study.reason),'增量研究 unknown 缺少可核 reason');
+    else gate(study?.reason===undefined||study?.reason===null||text(study.reason),'增量研究 reason 类型不符');
+    if(study?.status==='descriptive-only')gate(strings(study.limitations),'增量研究 limitations 缺失');
+    for(const k of arr(study?.kinds)){
+      gate(object(k),'增量研究 kind 非对象');
+      if(!object(k))continue;
+      gate(text(k.dataKind),'kind.dataKind 缺失或类型不符');
+      gate(k.originalCondition===null||text(k.originalCondition),'kind.originalCondition 类型不符');
+      gate(['unknown','descriptive-only'].includes(k.status),'kind.status 非原枚举');
+      gate(['unknown','descriptive-only'].includes(k.verdict),'kind.verdict 非原枚举');
+      gate(count(k.pairedSamples),'kind.pairedSamples 非有限计数');
+      gate(k.meanPairedDifferencePct===null||finite(k.meanPairedDifferencePct),'kind.meanPairedDifferencePct 非有限数值');
+      gate(k.reason===undefined||k.reason===null||text(k.reason),'kind.reason 类型不符');
+    }
+    gate(object(trace),'缺少 runEvidence80p 回执');
+    gate(trace?.kind==='dtl-run-evidence-traceability','runEvidence80p kind 不符');
+    gate(trace?.schemaVersion===1,'runEvidence80p schemaVersion 不符');
+    gate(['unknown','descriptive-only'].includes(trace?.status),'runEvidence80p status 非原枚举');
+    gate(trace?.canTrade===false,'runEvidence80p canTrade 不为 false');
+    gate(trace?.acceptanceRegistered===false,'runEvidence80p acceptanceRegistered 不为 false');
+    gate(trace?.autoModified===false,'runEvidence80p autoModified 不为 false');
+    gate(['unknown-denominator-not-declared','incomplete','all-declared-traceable-descriptive'].includes(trace?.completeness),
+      '80.p completeness 非原枚举');
+    gate(trace?.denominator===null||count(trace?.denominator),'80.p denominator 非有限计数');
+    gate(count(trace?.traceable)&&count(trace?.notTraceable)&&count(trace?.invalidEvidenceRows),'80.p 计数非有限数值');
+    gate(strings(trace?.originalConditions)&&trace.originalConditions.includes('80.p'),'80.p originalConditions 不符');
+    gate(Array.isArray(trace?.rows),'80.p rows 缺失');
+    gate(strings(trace?.limitations),'80.p limitations 缺失');
+    gate(Array.isArray(trace?.undeclaredEvidence),'80.p undeclaredEvidence 缺失');
+    const traceStatuses=['unknown-not-supplied','not-traceable','traceable-descriptive','unknown-duplicate-evidence'];
+    for(const row of arr(trace?.rows)){
+      gate(object(row),'80.p row 非对象');
+      if(!object(row))continue;
+      gate(text(row.conditionId),'80.p conditionId 缺失或类型不符');
+      gate(traceStatuses.includes(row.status),'80.p row.status 非原枚举');
+      gate(row.evidenceHash===undefined||hex64(row.evidenceHash),'80.p evidenceHash 不是 64 位十六进制指纹');
+      gate(row.runId===undefined||text(row.runId),'80.p runId 类型不符');
+      gate(row.scope===undefined||text(row.scope),'80.p scope 类型不符');
+      gate(row.entryPoint===undefined||text(row.entryPoint),'80.p entryPoint 类型不符');
+      gate(row.artifactVerified===undefined||typeof row.artifactVerified==='boolean','80.p artifactVerified 类型不符');
+      gate(row.missing===undefined||Array.isArray(row.missing),'80.p missing 类型不符');
+    }
+    gate(arr(trace?.rows).filter(x=>x?.status==='traceable-descriptive').length===trace?.traceable,
+      '80.p 可追溯计数与逐条状态不一致');
+    gate(arr(trace?.rows).length===trace?.traceable+trace?.notTraceable,'80.p 分母与逐条状态不一致');
+    if(problems.length)return unknown(problems.join('；'));
+    const kinds=arr(study.kinds),missing=arr(study.missingKinds).join('、')||'未列明';
+    return box('80.j 数据与因子增量评价 · 只读回执',
+      '按最终评价原件回显，不认证独立贡献、不补零、不显示概率，不生成交易、通知或晋级入口。',
+      facts([['最终评价模式',e.mode],['数据指纹',e.dataFingerprint],
+        ['80.j 形成状态',j.status],['80.j 可核原因',j.reason],['80.j 下一步',j.nextAction],
+        ['增量研究状态',study.status],['增量研究 kind',study.kind],
+        ['增量研究原因',study.status==='unknown'?study.reason:(study.reason??'描述性对照，不构成独立贡献裁定')],
+        ['缺失数据种类',missing],['配对原件供给',j.incrementalStudySupply],
+        ['独立贡献',j.independentContribution],['贡献已认证',val(j.contributionVerified)],
+        ['交易资格（canTrade）',val(study.canTrade)],['自动晋级（autoPromotion）',val(study.autoPromotion)],
+        ['正式权重已改（productionWeightsChanged）',val(study.productionWeightsChanged)],
+        ['80.p 运行证据状态',trace.status],['80.p 完整性',trace.completeness],
+        ['80.p 可追溯 / 未可追溯',trace.status==='unknown'?'未知 / 未知':val(trace.traceable)+' / '+val(trace.notTraceable)]]),
+      detail('80.j 已核验原件 · '+artifacts.length+' 项（原样列示）',
+        dataTable([['原件标识',a=>a.id],['已核验',a=>val(a.verified)],['sha256',a=>a.sha256],
+          ['范围',a=>a.scope],['字节',a=>a.bytes===undefined?'未知':number(a.bytes)],
+          ['原件摘要',a=>a.summary?evidenceTree(a.summary):n('span','未知')]],artifacts)),
+      detail('数据种类独立贡献裁定 · 原样列示',
+        dataTable([['数据种类',d=>d.kind],['独立贡献',d=>d.independentContribution]],arr(j.dataKinds))),
+      study.status==='descriptive-only'
+        ? detail('增量研究 · 描述性配对对照',
+            dataTable([['数据种类',k=>k.dataKind],['原条件',k=>k.originalCondition??'未知'],
+              ['配对样本',k=>k.status==='descriptive-only'?val(k.pairedSamples):'未知'],
+              ['平均配对差（%）',k=>k.status==='descriptive-only'?number(k.meanPairedDifferencePct):'未知'],
+              ['判定',k=>k.verdict],['原因',k=>k.reason??'未列明']],kinds),
+            ...arr(study.limitations).map(x=>n('p',x,'fy-note')))
+        : n('p','增量研究未取得配对原件：'+study.reason+'；缺项 '+missing+'。未知不等于零或未通过。','fy-note'),
+      detail('80.p 逐条件运行证据可追溯性 · '+trace.rows.length+' 项',
+        dataTable([['条件',row=>row.conditionId],['状态',row=>row.status],
+          ['运行身份',row=>row.runId??'未知'],['证据指纹',row=>row.evidenceHash??'未知'],
+          ['缺项',row=>Array.isArray(row.missing)?row.missing.join('、')||'未列明':'未列明']],trace.rows),
+        ...arr(trace.limitations).map(x=>n('p',x,'fy-note'))),
+      n('p','只读回执：未知保留可核原因与缺项，不显示概率，不提供交易、通知或晋级入口。','fy-note'));
+  }
+  if(r.mode==='integrated-research')el.append(dataFactorIncrementReadout(r));
   if(r.strategyComparison){
     el.append(renderStrategyComparison(r.strategyComparison));
     if(r.strategyComparison.scopeReview?.mode==='native-backtest-scope-review')
