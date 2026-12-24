@@ -1,3 +1,11 @@
+## 2026-12-24 · WB-66～69 四项真实业务增量（只读投影与治理回执）
+
+父提交 `07134e7`。四批证据依次为 [66](docs/validation/workbuddy-portfolio-defense-readout-20261224.json)、[67](docs/validation/workbuddy-archive-shrinkage-consumer-20261224.json)、[68](docs/validation/workbuddy-market-judgment-readout-20261224.json)、[69](docs/validation/workbuddy-governance-horizon-readout-20261224.json)。全部为把既有后端能力接进原真实用户路径的只读增量：风险中心页新增五类组合攻防明细、深研档案证据新增 G06 收缩协方差描述性对照、原研究页新增同源采样现象与日广度积累投影、研究治理报告新增行业多期限 IC 冻结诊断回执。未新增接口/请求/阈值/状态枚举/第二套引擎，未改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态；30.c/30.h 候选因子注册表扩展因会造成已签收状态倒退、需重写评估内核而明确不做；板块成员接线缺合法归档成员原件，按原条件保留阻塞。
+
+主代理统一复验：5 个新增测试文件组合 24/24、0 skipped；七文件相邻组合 HEAD 与修复版同为 64/63/1（唯一失败为 ENV-WIN-FLOCK）；C37 86/62/24 与 C03 40/33/7 失败编号与 HEAD 基线逐条一致；`npm run check` failures=[]、433 前端模块通过、`git diff --check=0`。既有 Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502 集中登记保留，条件跳过不计通过。
+
+未跑完整 Linux 回归/真实双角色/真机/发布兼容；盘中 8 项与 42 项外部阻断按原条件处理。C03/C37 未签收，五类数量不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · 阶段性统一复验（WB-56～65 后，只读）
 
 [本批证据](docs/validation/workbuddy-staged-uniform-recheck-20261224-02.json)。`c44355f` 定向复跑：10 个新增/改动测试文件 97/97、0 skipped；C37 86/62/24（较基线多 WB-64 的 1 条反例，24 个环境门编号一致）；C03 40/33/7 失败编号逐条一致；项目检查 failures=[]、git diff --check 通过。既有 Windows 0700/0600、flock、隔离 HTTP 夹具超时与间歇性网络 502 集中登记保留，条件跳过不计通过，无新增业务失败。

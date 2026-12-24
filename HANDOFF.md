@@ -1,3 +1,19 @@
+## 2026-12-24 · WB-20261224-66 组合攻防五类证据接回原风险中心页
+
+[验证证据](docs/validation/workbuddy-portfolio-defense-readout-20261224.json)。`buildPortfolioDefense` 已产出 additions / heldProfitRisk / liquidityStress / jointLoss / pending 五类并随 advancedAccounts 下发，但 `advanced-risk-view.js#portfolioView` 只渲染 reverseStress 与 styleShock。现抽出共用 `defenseIdentity`（原 concentrationView 身份合同逐字保留）并新增只读 `defenseReadout`，由 portfolioView 在 concentrationView 之后消费；五类按 status/FLAGS 门控，缺项一律未知，不读 residualCents、不把共跌比例写成概率、不生成可操作入口。真实链路 /api/research/risk-center?advanced=1 → research-extensions.js → renderAdvancedAccountRisk → portfolioView。红绿 7 项 0/7 → 7/7；既有相邻 41/41 与 HEAD 一致，整树文本对比五种状态 IDENTICAL；项目检查 failures=[]。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-67 G06 收缩协方差接进深研真实消费链
+
+[验证证据](docs/validation/workbuddy-archive-shrinkage-consumer-20261224.json)。`research-covariance-shrinkage.js` 此前零生产消费者；现于 `derivePortfolioArchiveEvidence` 用同源成熟窗口构造 assets×windows 收益矩阵调 `researchCovariance`，仅当对齐诊断与指纹合法时附加 21 个固定描述性字段的 `covarianceDiagnostics.shrinkageComparison`，并在 `deep-research.js#covarianceReadout` 严格校验后追加只读详情。不补零、不回填报价、不塞矩阵、不改 usable 判定与既有 4 档固定强度对照。真实链路 derivePortfolioArchiveEvidence → deep-research-workspace.js → deep-research.js:389 → covarianceReadout。红绿 6 项 1/5 → 8/8；相邻 64/43/21 与 HEAD 失败编号逐条一致；项目检查 failures=[]、433 前端模块通过。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-68 同源采样现象与日广度积累接进原研究页
+
+[验证证据](docs/validation/workbuddy-market-judgment-readout-20261224.json)。`researchLiveMarket` 已产出 phenomena 与 breadthDaily 并经两个研究接口返回，原 `research.js#renderReport` 只消费 recentStructure / expansion / crowding / density。现新增纯投影 `market-judgment-view.mjs#projectMarketJudgment`，在既有 crowding 之后用原 box/metrics/facts 渲染；严格校验同源 captureFingerprint、各只读标志、gapBreaksRun / interpolated / forwardFilled，不符整块 unknown；未注册假设不显示概率，缺日/缺口不补零。板块成员接线因缺合法归档成员原件按原条件保留阻塞。红绿 6 项 5/1（及移走模块的 0/1）→ 6/6；既有 7 文件 63/63、研究页源码 37/37；项目检查 failures=[]。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-69 行业多期限 IC 诊断接进研究治理报告
+
+[验证证据](docs/validation/workbuddy-governance-horizon-readout-20261224.json)。冻结的 1/5/20/60 日行业内双侧去均值 IC 诊断此前只由 `scripts/factor-horizon-neutral.js` 写私有目录。现新增 `validateIndustryHorizonAudit`（复用同文件 sha 重算指纹、严格校验六个 flags 与 consistency 三态），`buildGovernance` 追加只读 `industryHorizonReadout`，`buildIntelligenceResearch` 透传可选入参；缺档、改指纹、晋级声明或未来时点一律 unknown。既有 decay/factors/modelComparison/environments/probability 与五个标志逐字未动，未碰 policyFiles 与 evolution-diagnostic-version.js。真实链路 buildIntelligenceResearch:1042 → report.governance → hash(report) → research-workspace-job.js:272 / research-governance-cache.js#project。红绿 0/3 → 3/3；相邻 74/59/15 与 HEAD 失败编号逐条一致；项目检查 failures=[]。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · 阶段性统一复验（WB-56～65 后，只读）
 
 [验证证据](docs/validation/workbuddy-staged-uniform-recheck-20261224-02.json)。`c44355f` 定向复跑：10 个本阶段新增/改动测试文件组合 97/97、0 skipped；C37 统一复验 86/62/24（较 85/61/24 基线多出 WB-64 的 1 条纯 JS 反例，24 个环境门失败编号逐条一致）；C03 定向 40/33/7，失败编号 13/14/16/22/27/29/38 逐条一致；项目检查 failures=[] 与 git diff --check 通过。全部既有 Windows 0700/0600、flock、隔离 HTTP 夹具超时门保留，业务断言未执行、不计通过，无新增业务失败。

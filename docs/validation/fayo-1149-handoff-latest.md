@@ -2,6 +2,13 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-66～69 四项真实业务增量（只读投影与治理回执）
+
+- 证据：[WB-66 组合攻防五类明细](workbuddy-portfolio-defense-readout-20261224.json)、[WB-67 G06 收缩协方差](workbuddy-archive-shrinkage-consumer-20261224.json)、[WB-68 同源采样现象与日广度](workbuddy-market-judgment-readout-20261224.json)、[WB-69 行业多期限 IC 治理回执](workbuddy-governance-horizon-readout-20261224.json)。四项均把既有后端能力接进原真实用户路径，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 主代理统一复验：5 个新增测试文件 24/24、0 skipped；七文件相邻组合 HEAD 与修复版同为 64/63/1（唯一为 util-linux flock 环境门）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、433 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 侦察裁决：30.c/30.h 纳入 `candidate-factor-registry.js` 被否（已正式签收且 registry 会把状态降为 shadow-candidate，需重写评估内核并触碰 policyFiles 算法指纹）；板块成员接线缺合法归档成员原件、指数广度背离接天气/仓位上限会触正式阈值与冻结档，均按原条件保留阻塞或排除。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy 阶段性统一复验（WB-56～65 后，只读）
 
 - [本批证据](workbuddy-staged-uniform-recheck-20261224-02.json)。`c44355f` 定向复跑：10 个本阶段新增/改动测试文件 97/97、0 skipped；C37 86/62/24（较 85/61/24 基线多 WB-64 的 1 条纯 JS 反例，24 个环境门失败编号逐条一致）；C03 40/33/7 失败编号逐条一致；项目检查 failures=[]、git diff --check 通过。无新增业务失败。
