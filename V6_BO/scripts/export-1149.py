@@ -459,6 +459,9 @@ def export(out, sha=None):
         for path in ['AGENTS.md','docs/requirements/fayo-stock-deep-analysis.md',
                      'docs/requirements/fayo-online-ai-integration.md','docs/validation/fayo-1149-handoff-latest.md']:
             z.writestr(path,git('show',sha+':'+path))
+        if tasks['REPORT04'].get('rankMatrixProof'):
+            path='docs/validation/fayo-1149-handoff-199.md'
+            z.writestr(path,git('show',sha+':'+path))
         z.writestr('original/data-source-registry-2026.json',registry)
         for name in ['source-review.csv','items.csv','scope.csv','overlaps.csv','counts.csv']:
             z.writestr('original/'+name,read(ORIGINAL+name))

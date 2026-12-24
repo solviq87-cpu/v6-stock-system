@@ -409,16 +409,16 @@
     "exactFields": 213
   },
   "latestArchivePass": {
-    "proof": "fayo-1149-matrix207.json",
+    "proof": "fayo-1149-matrix211.json",
     "day": "2026-12-22",
     "code": "600884",
     "scope": "isolated-original-browser-archive",
     "totals": {
-      "read": 58,
+      "read": 57,
       "exactFields": 225
     },
     "pairedReadAfterFix": "fayo-1149-paired-read.json",
-    "snapshot": "41e22afc2b9320a0010e134e",
+    "snapshot": "b230795f6c1dddcb60c87a93",
     "priorPasses": [
       "fayo-1149-card-pass.json",
       "fayo-1149-ths-pass.json",
@@ -428,7 +428,8 @@
       "fayo-1149-paper-pass.json",
       "fayo-1149-radar-pass.json",
       "fayo-1149-core-close.json",
-      "fayo-1149-close-increment.json"
+      "fayo-1149-close-increment.json",
+      "fayo-1149-matrix207.json"
     ],
     "previouslyReadNowUnavailable": [
       "/api/auction-review",
@@ -436,6 +437,7 @@
       "/api/reference-indexes",
       "/api/research/deep/capital-policy",
       "/api/research/public-sectors",
+      "/api/fast-stock-moves",
       "/api/close-review-evidence"
     ],
     "previouslyExactNowUnavailable": {
@@ -8900,6 +8902,7 @@
       "read": "已读取",
       "state": 1,
       "basis": "原GET匿名、观看、编辑、错误方法与重复参数已核。12月23日13次真实盘中页面读取，390中断后4987毫秒恢复，46只观察、44待核。",
+      "rankMatrixProof": "fayo-1149-matrix211.json",
       "nominationProof": "fayo-1149-rt015-198.json",
       "remainingCondition": "复核只读路由及恢复，角色验证与实际盘中编辑端取证分别留档。无策略准入及送达结论。",
       "reviewWindow": "原盘中恢复回执已取得，可复核"
@@ -10454,9 +10457,10 @@
       ],
       "reviewProof": "fayo-1149-export-reconciliation.json",
       "state": 2,
-      "basis": "600884 同一快照40卡实测，读取58/68、严格符合225/297。原单轮228单列，累计270不覆盖本轮。写入另核。",
+      "basis": "741c98f0，600884 同一历史批次40卡实测。读取57/68、严格符合225/297，含非交易时段异动快照缺失。累计270不覆盖本轮。写入另核。",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "remainingCondition": "逐项核对单轮未符合的72处和118个写入位置。未核实原件不能按累计结果回填。",
+      "rankMatrixProof": "fayo-1149-matrix211.json",
       "exportIntegrityProof": "fayo-1149-export-integrity.json"
     },
     {
@@ -10554,6 +10558,7 @@
       "state": 2,
       "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
+      "rankMatrixProof": "fayo-1149-matrix211.json",
       "exportIntegrityProof": "fayo-1149-export-integrity.json",
       "checkRunProof": "fayo-1149-ci196.json",
       "upgrade196Proof": "fayo-1149-upgrade196.json",
@@ -11410,6 +11415,7 @@
       "state": 1,
       "basis": "6a327f11 与 6cee552b 各2644文件核对，隔离升级双角色原样本13命中、25评分一致。后续断网修复不在此包内。",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
+      "rankMatrixProof": "fayo-1149-matrix211.json",
       "checkRunProof": "fayo-1149-ci196.json",
       "upgrade196Proof": "fayo-1149-upgrade196.json",
       "upgrade201Proof": "fayo-1149-upgrade201.json"
@@ -12185,6 +12191,7 @@
       "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
+      "rankMatrixProof": "fayo-1149-matrix211.json",
       "remainingCondition": "逐依赖注入超时、错误码和坏回包，核独立模块继续读取。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {

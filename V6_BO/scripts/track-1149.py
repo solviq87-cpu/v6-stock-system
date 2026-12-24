@@ -5418,6 +5418,21 @@ def build():
         if entry['id']=='REPORT04':
             entry.update(basis='600884 同一快照40卡实测，读取58/68、严格符合225/297。原单轮228单列，累计270不覆盖本轮。写入另核。',
                          remainingCondition='逐项核对单轮未符合的72处和118个写入位置。未核实原件不能按累计结果回填。')
+    matrix_file207,matrix207=pass_file,observed
+    pass_file,observed=receipt('matrix211')
+    require(observed['version']=='741c98f0c749e88b7656a11f6c017174827e24ca'
+            and observed['snapshot']==receipt('rank210')[1]['browser']['snapshot']
+            and all(observed[k]==matrix207[k] for k in ('scope','fields','radar','day','archiveReplay','code','cards','live','physicalDevice','pushCalls'))
+            and observed['routes']=={**matrix207['routes'],'/api/fast-stock-moves':'业务条件未满足'}
+            and observed['paper']['negativeControls']==5 and not observed['paper']['accountMutated'],
+            '同值排序修复后的同批字段、范围或身份不符')
+    for entry in result:
+        if entry['id'] in ('REPORT04','STATE06','REPORT14','SYS32','RT015'):
+            entry['rankMatrixProof']=pass_file
+        if entry['id']=='REPORT04':
+            entry.update(basis='741c98f0，600884 同一历史批次40卡实测。读取57/68、严格符合225/297，含非交易时段异动快照缺失。累计270不覆盖本轮。写入另核。')
+        if entry['id']=='SYS49':
+            entry['basis']+=' 741c98f0 的 select 159509174101 和 commit-status-coverage 159509208883 均因安装限流失败。'
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -5431,7 +5446,7 @@ def build():
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
                        totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
-                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file,radar_file,close_file,increment_file],
+                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file,radar_file,close_file,increment_file,matrix_file207],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))
