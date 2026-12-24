@@ -1,3 +1,9 @@
+## 2026-12-24 · WB-20261224-61 决策中心与冻结链共用扫描回执证据门
+
+[验证证据](docs/validation/workbuddy-decision-center-scan-receipt-gate-20261224.json)。同一份 `state.candidateScanReceipt` 在 `decision-center.js#scanState` 与 `daily-pick-review.js#completedEmptyScan` 原先只核当日性/时钟/版本/覆盖与自报计数，缺 `marketEvidenceAdverse`、`validateScanEvidence`、ok/error/pending 与 `stocksVersion` 绑定；相邻 reference-strategy-stats.js（WB-54）、market-display-snapshot.js:199-213、scan-market-scores.js:15-22 已具备。现抽出共用 `scanReceiptEvidenceGate` 并在两处入口复用，拒绝时回落既有 'stale'/'incomplete' 语义；legacy 注入适配器只跳过版本绑定与「必须带漏斗」，adverse/失败声明与带 funnel 时的校验始终生效（6 条 legacy 反例证明不可洗白）。无 require 循环；返回 board 仅在 state.stocksVersion 已声明时附带该同源哈希，供冻结链回放绑定，前端逐字段读取、无精确键集合断言。真实消费者为 /api/decision-center → decision-brief.mjs / tianshu.html 与 freezeBoard → pick-close-scorecard.js 的「已冻结批次无入选」。
+
+红绿 5 项 0 通过 5 失败 → 5/5；既有四套 102/77/25 与 HEAD 基线及 25 个『研究目录须为0700』失败编号逐条一致，加新测试 107/82/25 无新增失败；项目检查 failures=[]。C03、C37 与 1229 项五类均未改；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-63 收盘快照行不利声明门
 
 [验证证据](docs/validation/workbuddy-closing-snapshot-adverse-gate-20261224.json)。同一 `stocks_snapshot.json` 的版本身份由 market-snapshot-runtime.js:74-75 与 exchange-roster.js:446-453 绑定，但 `src/server/closing-snapshot-reference.js:50-53` 行级只拒 stale / sourceConflict / quoteSourceConflict / conflict；现复用既有 `marketEvidenceAdverse` 在行级 continue 追加判定，保留原时钟/身份/冲突判定与短路顺序，不扩到文件级或 chooseDuplicate。真实消费者为 em.js:1346-1349 `_snapRefMap` → :1464、:1538 → :1352 `_refVolumeInKlineUnit` 的当日 K 线重建。红绿 7 项 5 通过 2 失败 → 7/7；相邻组合 A 8 文件 102/102（HEAD 基线共享 95/95）、组合 B 6 文件 74/68/6 与 HEAD 失败编号逐条一致。C03/C37 与 1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。

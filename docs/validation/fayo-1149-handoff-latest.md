@@ -2,6 +2,13 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-61 决策中心与冻结链共用扫描回执证据门
+
+- 父提交 `17da0f6`。[本批证据](workbuddy-decision-center-scan-receipt-gate-20261224.json)。`decision-center.js#scanState` 与 `daily-pick-review.js#completedEmptyScan` 原先只核当日性/时钟/版本/覆盖与自报计数，现抽出共用 `scanReceiptEvidenceGate` 复用 marketEvidenceAdverse / validateScanEvidence / ok-error-pending / stocksVersion 绑定；真实消费者 /api/decision-center → decision-brief.mjs / tianshu.html 与 freezeBoard → pick-close-scorecard.js。
+- legacy 注入分支只跳过版本绑定与「必须带漏斗」，adverse/失败声明与带 funnel 时的校验始终生效（6 条 legacy 反例）；无 require 循环，board 仅在版本已声明时附带同源 stocksVersion 供冻结链回放，前端逐字段读取、无精确键集合断言。
+- 红绿 5 项 0 通过 5 失败 → 5/5；既有四套 102/77/25 与 HEAD 基线及 25 个『研究目录须为0700』失败编号逐条一致，加新测试 107/82/25 无新增失败；项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-63 收盘快照行不利声明门
 
 - 父提交 `cd2fb65`。[本批证据](workbuddy-closing-snapshot-adverse-gate-20261224.json)。`src/server/closing-snapshot-reference.js:50-53` 行级只拒 stale / sourceConflict / quoteSourceConflict / conflict，未覆盖 marketEvidenceAdverse 的撤回/模拟/失效标记；现在行级 continue 复用该门禁，保留原时钟/身份/冲突判定与 chooseDuplicate。真实消费者 em.js:1346-1349 → :1464、:1538 → :1352 当日 K 线重建。

@@ -1,3 +1,9 @@
+## 2026-12-24 · WB-20261224-61 决策中心与冻结链共用扫描回执证据门
+
+父提交 `17da0f6`。[本批证据](docs/validation/workbuddy-decision-center-scan-receipt-gate-20261224.json)。`decision-center.js` 与 `daily-pick-review.js` 复用同一 `scanReceiptEvidenceGate`（marketEvidenceAdverse / validateScanEvidence / ok-error-pending / stocksVersion 绑定），撤回、失败、畸形或异日漏斗回执不再产出「本次有效筛选零入选」或冻结链的空批次结论；不新增状态枚举/阈值/第二套引擎，不改前端与历史冻结档。无 require 循环，board 仅在版本已声明时附带同源 stocksVersion。
+
+红绿 0/5 → 5/5；既有四套 102/77/25 与 HEAD 基线及 25 个 Windows 0700 门失败编号逐条一致，加新测试 107/82/25 无新增失败；项目检查 failures=[]、git diff --check 与 node --check 通过。未跑完整 Linux 回归/真实双角色/真机；C03/C37 未签收，五类数量不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-63 收盘快照行不利声明门
 
 父提交 `cd2fb65`。[本批证据](docs/validation/workbuddy-closing-snapshot-adverse-gate-20261224.json)。`src/server/closing-snapshot-reference.js` 行级判定复用 `marketEvidenceAdverse`，保留原时钟/身份/冲突判定，不扩到文件级或 chooseDuplicate；真实消费者 em.js 的 `_snapRefMap` → `_refVolumeInKlineUnit` 当日 K 线重建。红绿 5/7 → 7/7；相邻组合 A 8 文件 102/102（HEAD 共享 95/95）、组合 B 74/68/6 与 HEAD 失败编号逐条一致。项目检查及 433 个前端模块通过、git diff --check 与 node --check 通过。未跑完整 Linux 回归/真实双角色/真机；C03/C37 未签收，五类数量不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
