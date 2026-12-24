@@ -10547,7 +10547,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮20条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮21条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10590,7 +10590,8 @@
       "ci231Proof": "fayo-1149-ci231.json",
       "upgrade235Proof": "fayo-1149-upgrade235.json",
       "upgrade236Proof": "fayo-1149-upgrade236.json",
-      "upgrade237Proof": "fayo-1149-upgrade237.json"
+      "upgrade237Proof": "fayo-1149-upgrade237.json",
+      "upgrade238Proof": "fayo-1149-upgrade238.json"
     },
     {
       "id": "MD01",
@@ -11467,7 +11468,8 @@
       "ci231Proof": "fayo-1149-ci231.json",
       "upgrade235Proof": "fayo-1149-upgrade235.json",
       "upgrade236Proof": "fayo-1149-upgrade236.json",
-      "upgrade237Proof": "fayo-1149-upgrade237.json"
+      "upgrade237Proof": "fayo-1149-upgrade237.json",
+      "upgrade238Proof": "fayo-1149-upgrade238.json"
     },
     {
       "id": "SYS33",
@@ -11643,7 +11645,8 @@
       "ci231Proof": "fayo-1149-ci231.json",
       "upgrade235Proof": "fayo-1149-upgrade235.json",
       "upgrade236Proof": "fayo-1149-upgrade236.json",
-      "upgrade237Proof": "fayo-1149-upgrade237.json"
+      "upgrade237Proof": "fayo-1149-upgrade237.json",
+      "upgrade238Proof": "fayo-1149-upgrade238.json"
     },
     {
       "id": "STR01",
@@ -11935,10 +11938,11 @@
         "现场2"
       ],
       "state": 2,
-      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。 C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。",
+      "basis": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。 C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。 C15修复只读误发编辑请求，两宽临时授权码签发、兑换、会话角色一致，重复兑换拒绝。",
       "refreshEntryProof": "fayo-1149-refresh-entry.json",
       "coldNavigationProof": "fayo-1149-cold199.json",
       "passwordRoleProof": "fayo-1149-password236.json",
+      "grantRoleProof": "fayo-1149-grant238.json",
       "remainingCondition": "在新私有目录逐模块核首次打开与缺数据页，排除演示、占位行情和未经授权写入。"
     },
     {
@@ -12036,6 +12040,7 @@
       "maintenanceDenialProof": "fayo-1149-maintenance232.json",
       "passwordRoleProof": "fayo-1149-password236.json",
       "deviceActionProof": "fayo-1149-device237.json",
+      "grantRoleProof": "fayo-1149-grant238.json",
       "paperRevisionProof": "fayo-1149-paper-revisions-193.json",
       "remainingCondition": "按 post-fields.csv 分组验证编辑写入、查看拒绝、重复点击和重启回读，禁止真实外发与交易。"
     },
@@ -12274,7 +12279,7 @@
       "signed": false,
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。 C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。 C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C15修复只读误发编辑请求，两宽临时授权码签发、兑换、会话角色一致，重复兑换拒绝。",
       "sessionRecoveryProof": "fayo-1149-session214.json",
       "authorityIsolationProof": "fayo-1149-authority-isolation.json",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
@@ -12284,6 +12289,7 @@
       "maintenanceDenialProof": "fayo-1149-maintenance232.json",
       "passwordRoleProof": "fayo-1149-password236.json",
       "deviceActionProof": "fayo-1149-device237.json",
+      "grantRoleProof": "fayo-1149-grant238.json",
       "remainingCondition": "撤销会话及降权后核私有数据清理、迟到响应丢弃和写入拒绝。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {

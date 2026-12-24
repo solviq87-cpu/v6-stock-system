@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "50fb39109cf53728415702680265e59ec5f1c7c8",
+  "through": "cbcff8da62ef69c8b089278c93bc78835e0ed0ea",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -377,6 +377,27 @@
       "evidence": [
         "fayo-1149-device237.json",
         "fayo-1149-upgrade237.json"
+      ]
+    },
+    {
+      "commit": "cbcff8da62ef69c8b089278c93bc78835e0ed0ea",
+      "ids": [
+        "UI13",
+        "C15",
+        "FD088",
+        "STATE07"
+      ],
+      "issue": "默认只读授权码请求被转为编辑权限，变更角色后旧码仍可见",
+      "cause": "前端传中文选项，适配器把所有非 view 值当作 edit",
+      "repair": "显式绑定角色，未知值拒绝，确认身份后核对回执及剩余时间，切换角色与离页清空",
+      "result": "修复前拦截edit，修复后临时服务两角色签发、兑换、会话身份均一致，二次兑换拒绝。59项通过",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-frozen-grant-role.py"
+      ],
+      "evidence": [
+        "fayo-1149-grant238.json",
+        "fayo-1149-upgrade238.json"
       ]
     }
   ],
