@@ -255,7 +255,8 @@ test('SYS42 a stale writer never replaces an external revision discovered after 
  old.publish({...args,asOf:args.asOf+100});
  assert.equal(old.page().archiveStatus,'save-failed');
  assert.equal(createV6MatchesSnapshotStore({file}).page().asOf,args.asOf+300);
- assert.deepEqual(fs.readdirSync(dir),['display.json']);
+ assert.deepEqual(fs.readdirSync(dir).sort(),['display.json','display.json.guard']);
+ assert.equal(fs.statSync(file+'.guard').mode&0o077,0);
 });
 test('rank duration is inclusive, never renewed by page load or a contradictory receipt',async()=>{
  const {quantResearchClock,matchScopeText}=await import('../public/nova/close-scan-panel.mjs');
@@ -297,4 +298,36 @@ test('FLOW03 saved list checksum survives restart without reviving the old curso
  assert.equal(memory.matchArchiveChecksum,undefined);
  assert.equal(restored.page().matchArchiveChecksum,undefined);
  assert.equal(createV6MatchesSnapshotStore({file}).page().matchArchiveChecksum,checksum);
+});
+
+test('SYS16 SYS42 two simultaneous first writers cannot both report durable success',t=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const {execFileSync}=require('node:child_process');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'matches-first-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'display.json');
+ const args={items:mk(3),asOf:1794299400000,totalScanned:3,board:'all'};
+ const publishLater=()=>JSON.parse(execFileSync(process.execPath,['-e',`
+   const store=require(process.argv[1]).createV6MatchesSnapshotStore({file:process.argv[2]});
+   const result=store.publish(JSON.parse(process.argv[3]));
+   process.stdout.write(JSON.stringify({result,page:store.page()}));
+ `,require.resolve('../src/core/v6-matches-snapshot'),file,JSON.stringify({...args,asOf:args.asOf+1})],
+ {encoding:'utf8',timeout:10000}));
+ const first=createV6MatchesSnapshotStore({file});
+ let second;
+ // Pause after the original digest check, before first activation on disk.
+ const rename=fs.renameSync;
+ const hook=t.mock.method(fs,'renameSync',(src,target)=>{
+   if(target===file)second=publishLater();
+   return rename(src,target);
+ });
+ const original=first.publish(args);
+ hook.mock.restore();
+ assert.equal(original.archiveStatus,'saved');
+ assert.equal(second.result.archiveStatus,'save-failed');
+ assert.equal(second.page.asOf,args.asOf+1);
+ assert.equal(second.page.matchArchiveChecksum,undefined);
+ assert.equal(createV6MatchesSnapshotStore({file}).page().matchArchiveChecksum,original.matchArchiveChecksum);
+ assert.equal(publishLater().result.archiveStatus,'saved');
+ assert.equal(createV6MatchesSnapshotStore({file}).page().asOf,args.asOf+1);
 });
