@@ -11225,8 +11225,15 @@ function savePushGov() {
     // presence/value. Ordinary valid quotas must not erase or unlock that domain.
     const text = JSON.stringify(doc);
     if (atomicWrite(PUSH_GOV_FILE, text) !== true) return blockPushGovStorage('pushgov-write-unconfirmed');
-    const fd = fs.openSync(PUSH_GOV_FILE, 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-    const dir = fs.openSync(path.dirname(PUSH_GOV_FILE), 'r'); try { fs.fsyncSync(dir); } finally { fs.closeSync(dir); }
+    // Windows 对只读文件句柄执行 fsync 会返回 EPERM；刚完成原子替换的文件须用可写句柄同步。
+    const fd = fs.openSync(PUSH_GOV_FILE, process.platform === 'win32' ? 'r+' : 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    const dir = fs.openSync(path.dirname(PUSH_GOV_FILE), 'r');
+    try {
+      try { fs.fsyncSync(dir); } catch (error) {
+        // Windows 不支持经 Node fsync 目录项；仍实际尝试，EIO 等其他错误继续失败关闭。
+        if (process.platform !== 'win32' || !['EACCES', 'EPERM', 'EINVAL', 'EISDIR'].includes(error?.code)) throw error;
+      }
+    } finally { fs.closeSync(dir); }
     if (fs.readFileSync(PUSH_GOV_FILE, 'utf8') !== text) return blockPushGovStorage('pushgov-readback-unconfirmed');
     _pushGovPersistence.text = text; _pushGovPersistence.document = doc;
     if (doc.messageQuota && !_pushGovPersistence.quotaBlocked) _pushGovPersistence.quota = doc.messageQuota;
@@ -11234,15 +11241,8 @@ function savePushGov() {
   } catch { return blockPushGovStorage('pushgov-write-unconfirmed'); }
 }
 loadPushGov();
-// Commit the initial capture checkpoint before serving reads. A new
-// writer can prove only this instant onward. Never repair an existing,
-// unreadable, legacy or replica archive here, and never write on GET.
-if (_pushGovPersistence.loaded && !_pushGovPersistence.error &&
-    _pushGovPersistence.text === null && _pushGovPersistence.assistantHistory &&
-    !_pushGovPersistence.assistantHistoryBlocked && !isReplica() &&
-    String(S.config?.pushRole || 'primary') === 'primary') {
-  savePushGov();
-}
+// 空文件上的初始采集边界先只保留在内存；未提交的检查点不是持久化回执。
+// 首个有效业务转换仍由原唯一写入器提交，读取及非法记录不得创建索引文件。
 
 // Insert these helpers beside the existing governance persistence block.
 function readAssistantDispatchLog({ day, eventId } = {}) {

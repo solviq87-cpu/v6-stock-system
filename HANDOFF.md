@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-39 助手配额持久化Windows同步与延迟提交
+
+[验证证据](docs/validation/workbuddy-p0-assistant-quota-durability-20261224.json)。父提交 `b6b31711f195107e83579315c7cfd396a64aec11`（WB-38，仅本地）。修前助手配额持久化42项仅17通过；诊断副本和系统探针确认生产在Windows以只读文件句柄 `fsync` 得到 `EPERM`，后续 `append=false` 和缺少 `release` 均为失败关闭后的派生结果。
+
+现仅在Windows改用可写文件句柄同步，目录仍实际尝试且仅兼容四类已知不支持错误，`EIO` 继续失败关闭；同时保留 `loadPushGov()`，取消空文件加载后的eager归档保存，避免把未提交检查点当成回执或在非法记录前创建文件。原唯一写入器、CAS、原子替换、读回、跨日、重启和隐私反例不变，测试文件Blob未改，不宣称Windows目录项耐久同步。
+
+修后目标42/42，相邻预留与查询22/22，`npm run check`、433个前端模块及语法/diff检查通过。完整 `assistant-delivery-history` 仍5/25、通知与推送准入组合仍14/16，未混入本批通过数。未重跑完整套件，不改写WB-18全量失败，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-38 资金批量回退VM扫描闭包回补
 
 [验证证据](docs/validation/workbuddy-p0-fund-batch-vm-scan-guard-20261224.json)。父提交 `adc94cf8232a26fb7739796c956e44a471d3c455`（WB-37，仅本地）。修前资金采集8项6通过、2失败；目标VM切片漏掉生产 `rebuildPool` 的 `scanIsCurrent` 闭包，在首个检查即退出，生产定义与三次调用均存在。

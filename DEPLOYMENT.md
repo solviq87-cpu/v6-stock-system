@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-39 助手配额持久化Windows同步与延迟提交
+
+仅在独立候选工作树变更，父提交 `b6b31711f195107e83579315c7cfd396a64aec11`（WB-38，仅本地）。[验证证据](docs/validation/workbuddy-p0-assistant-quota-durability-20261224.json)记录 `assistant-message-quota-persistence` 修前42项17通过、25失败。一次性诊断副本透出被 `catch { return false; }` 隐藏的首因：Windows对 `r` 只读文件句柄执行 `fsync` 返回 `EPERM`，使初始保存及后续配额/归档写入失败关闭；`release is not a function` 是gate拒绝后的派生现象，不是生产释放接口缺失。系统探针证明同一文件改用 `r+` 后同步成功，目录 `fsync` 则仍返回 `EPERM`。
+
+现只修改 `server.js`：Windows以可写句柄执行强制文件同步，非Windows保持只读句柄；父目录仍实际打开、尝试同步并在finally关闭，只兼容win32的 `EACCES/EPERM/EINVAL/EISDIR`，`EIO` 等其他错误继续失败关闭。仅同步候选达到40/42后，剩余两项被分离为 `loadPushGov()` 后的eager空归档提交：它提前制造持久化回执，并在非法body/OTP追加前创建文件。现保留加载和内存采集起点，移除该次eager保存；首个有效业务转换仍走原唯一写入器、CAS、原子替换、文件同步、目录尝试和读回。测试Blob不变，未改schema、权限、锁或任何断言，不宣称Windows目录项耐久同步已实现。
+
+修后目标42/42，助手预留与归档查询相邻合同22/22，`npm run check`、433个前端模块及语法/diff检查通过；五类写入/同步/读回故障、跨日、重启、释放、隐私和防重复发送反例均实际通过。另一 `assistant-delivery-history` 文件仍5/25，首因尚未穿透；通知预留与推送准入组合仍14/16，均不计入上述绿色。未重跑完整 `npm test`，不改写WB-18汇总，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-38对应生产行为，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-38 资金批量回退VM扫描闭包回补
 
 仅在独立候选工作树变更，父提交 `adc94cf8232a26fb7739796c956e44a471d3c455`（WB-37，仅本地）。[验证证据](docs/validation/workbuddy-p0-fund-batch-vm-scan-guard-20261224.json)记录 `fund-batch-capture` 修前8项6通过、2失败。目标用例从 `server.js` 抽取候选池资金回退片段，却漏注入 `rebuildPool` 的词法闭包 `scanIsCurrent`，在首个有效期检查即抛ReferenceError；生产函数及三次检查均真实存在。
