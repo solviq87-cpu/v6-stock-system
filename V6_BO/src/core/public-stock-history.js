@@ -76,17 +76,24 @@ async function requestPublicStockJson(target,{requestGovernor=marketRequests}={}
  const directory=await mkdtemp(join(tmpdir(),'v6-public-history-')),body=join(directory,'body');
  let requestError;
  try{
-  return await requestGovernor.run(target,async()=>{
+  return await requestGovernor.run(target,async receipt=>{
    // Keep inherited proxy/CA, no shell, redirects or retries. --fail would hide
    // restriction bodies, so status is checked after bounded byte collection.
+   // Attribute this curl invocation, its observed HTTP status and wire end to
+   // the governor owning the reservation, so sustained 5xx/socket failures
+   // reach the existing transport circuit instead of an endless fallback loop.
    let stdout,wireError;
+   receipt?.start?.('curl');
    try{({stdout}=await run('curl',['--silent','--show-error','--max-time','12','--max-filesize',String(MAX_BYTES),'--proto','=https','--user-agent','Mozilla/5.0','--header','Accept: application/json','--dump-header','-','--output',body,target],{timeout:13000,maxBuffer:MAX_HEADER_BYTES,encoding:'buffer'}));}
    catch(error){wireError=error;stdout=error.stdout;}
    let metadata;
-   try{metadata=responseHeaders(stdout||Buffer.alloc(0));}catch(error){throw wireError||error;}
+   try{metadata=responseHeaders(stdout||Buffer.alloc(0));}catch(error){receipt?.endWire?.();throw wireError||error;}
+   // Receipt of body/end/error precedes local decoding and governor checks.
+   receipt?.endWire?.();
    let raw,bodyError;
    try{if((await stat(body)).size>MAX_BYTES)throw failure('response-too-large','响应超过2MiB');raw=await readFile(body);}catch(error){bodyError=error;}
    const response={...metadata,...(raw?{raw}:{})};
+   receipt?.response?.(metadata.status);
    // A timeout/oversized body must not hide a received 429/403 and allow a new
    // same-supplier attempt. Retain bounded bytes when available, then fail closed.
    checkResponse(requestGovernor,target,response);
@@ -226,7 +233,12 @@ async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}=
   };
   try{
    if(attempts.length)readClock();
-   const request=async()=>checkResponse(governor,target,await requestJson(target,{maxBytes:MAX_BYTES,timeoutMs:12000,requestGovernor:governor}));
+   const request=async receipt=>{
+    receipt?.fetchStart?.();
+    const response=await requestJson(target,{maxBytes:MAX_BYTES,timeoutMs:12000,requestGovernor:governor});
+    receipt?.fetchStatus?.(response?.status);
+    return checkResponse(governor,target,response);
+   };
    const response=await (requestJson!==requestPublicStockJson&&requestGovernor?governor.run(target,request):request());
    capture(response);
    const {rows,name}=rowsFor(decodeHistory(response,decoded.raw),selected,symbol),normalized=normalize(rows,{provider:selected,symbol,receivedAt,historyDays});
