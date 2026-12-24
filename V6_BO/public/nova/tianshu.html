@@ -1490,7 +1490,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
           <h4 style="margin-bottom:10px">生成一次性授权码</h4>
           <div class="form-row">
             <div class="field"><label for="authRole">授权角色</label>
-              <select class="input" id="authRole"><option>只读观看</option><option>编辑</option></select></div>
+              <select class="input" id="authRole"><option value="view">只读观看</option><option value="edit">编辑</option></select></div>
             <div class="field"><label>有效期</label><input class="input" value="5 分钟 · 一次有效" disabled></div>
           </div>
           <button class="btn primary" id="genAuthCode">生成授权码（模拟）</button>
@@ -3986,7 +3986,8 @@ window.TIANSHU_CLUES = [
          非本机且私密飞书就绪时后端回 OTP_REQUIRED，须先 forgot(purpose=change-password)+verifyCode 取 otpToken */
       changePassword: function(kind, cur, next, otpToken){
         if (CFG.mode !== "live") return writeResult("auth.changePassword(" + kind + ")");
-        var body={ role: kind==="view"?"view":"edit", password: cur||"", newPassword: next||"" };
+        if(kind!=="view"&&kind!=="edit")return Promise.resolve(envelope(null,"error",{code:"INVALID_ROLE",message:"请选择有效口令身份"}));
+        var body={ role: kind, password: cur||"", newPassword: next||"" };
         if(otpToken)body.otpToken=otpToken;
         return livePost(CFG.endpoints.lockChange, body, "auth.changePassword()");
       },
@@ -4051,8 +4052,14 @@ window.TIANSHU_CLUES = [
         if (CFG.mode !== "live")
           return mockEnv({ code: String(Math.floor(100000 + Math.random() * 900000)),
             role: role, expiresInSec: 300, simulated: true });
-        return livePost(CFG.endpoints.authCode,{role:role==="view"?"view":"edit"},"auth.genAuthCode()")
-          .then(function(r){ if(r.status!=="error")r.data.expiresInSec=(r.data.expMin||5)*60; return r; });
+        if(role!=="view"&&role!=="edit")return Promise.resolve(envelope(null,"error",{code:"INVALID_ROLE",message:"请选择有效授权身份"}));
+        return livePost(CFG.endpoints.authCode,{role:role},"auth.genAuthCode()").then(function(r){
+          if(r.status==="error")return r;
+          var d=r.data;
+          if(d.role!==role||d.expMin!==5||typeof d.code!=="string"||!/^[1-9]\d{5}$/.test(d.code))
+            return envelope(null,"error",{message:"授权回执身份、期限或格式不符，未展示"});
+          return envelope({role:role,code:d.code,expiresInSec:d.expMin*60},"ok");
+        });
       },
       phone: function(){
         if (CFG.mode === "live") return liveGet(CFG.endpoints.lockPhone,"auth.phone()",function(d){
@@ -4928,7 +4935,7 @@ window.addEventListener("pagehide",function(){if(scoreScope)resetReads(["C22"])}
 function go(view,anchor,restoring){
   if(!restoring&&view!=="stock")returnCtx=null;
   if(view!=="stock"&&Number.isInteger(stockReqSeq))stockReqSeq++;
-  if(view!=="account"&&$("#view-account").classList.contains("active")){clearPasswordInputs();_otpTicket=null;pwdTurn++;}
+  if(view!=="account"&&$("#view-account").classList.contains("active")){clearPasswordInputs();_otpTicket=null;pwdTurn++;clearDeviceCode();}
   if(view!=="advanced")leaveExperiments();
   if(view!=="research"&&scoreScope)resetReads(["C22"]);
   $$(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+view)});
@@ -6858,20 +6865,43 @@ $("#deviceList").addEventListener("click",function(e){
       }finally{deviceBusy=false}
     },true);
 });
-var authTimer=null;
-$("#genAuthCode").addEventListener("click",async function(){
-  var env=await TianShuAPI.auth.genAuthCode($("#authRole").value);
-  if(env.status==="error"){toast(env.error.message);return}
-  $("#authCodeBox").style.display="block";
-  $("#authCodeVal").textContent=env.data.code;
-  var left=env.data.expiresInSec||300;clearInterval(authTimer);
-  function tick(){$("#authCodeLeft").textContent=Math.floor(left/60)+":"+pad(left%60)}
-  tick();
-  authTimer=setInterval(function(){
-    left--;tick();
-    if(left<=0){clearInterval(authTimer);$("#authCodeVal").textContent="已失效";toast("授权码已过期，请重新生成")}
-  },1000);
-  toast("已生成"+$("#authRole").value+"授权码（"+(TIANSHU_CONFIG.mode==="live"?"真实，":"演示，")+"5 分钟一次有效）");
+var authTimer=null,authTurn=0,grantBusy=false;
+function clearDeviceCode(){
+  authTurn++;clearInterval(authTimer);
+  $("#authCodeBox").style.display="none";$("#authCodeVal").textContent="";
+}
+$("#authRole").addEventListener("change",clearDeviceCode);
+window.addEventListener("pagehide",clearDeviceCode);
+if(isLive()&&!editorMenu())$("#genAuthCode").disabled=$("#authRole").disabled=true;
+$("#genAuthCode").addEventListener("click",function(){
+  var live=isLive(),role=$("#authRole").value,btn=this;
+  if(grantBusy||live&&!editorMenu()||role!=="view"&&role!=="edit")return;
+  clearDeviceCode();
+  var turn=authTurn,label=role==="edit"?"编辑":"只读观看";
+  function current(){return turn===authTurn&&$("#authRole").value===role&&(!live||editorMenu())}
+  async function issue(){
+    if(!current()||grantBusy)return;
+    var start=performance.now(),wall=Date.now();
+    grantBusy=true;btn.disabled=true;
+    try{
+      var env=await TianShuAPI.auth.genAuthCode(role);
+      if(!current())return;
+      if(env.status==="error"){toast(env.error.message);return}
+      function tick(){
+        var left=Math.ceil(env.data.expiresInSec-Math.max(performance.now()-start,Date.now()-wall)/1000);
+        if(!current()||!(left>0)){clearDeviceCode();return false}
+        $("#authCodeLeft").textContent=Math.floor(left/60)+":"+pad(left%60);
+        return true;
+      }
+      if(!tick())return;
+      $("#authCodeVal").textContent=env.data.code;
+      $("#authCodeBox").style.display="block";
+      authTimer=setInterval(tick,1000);
+      toast("已生成"+label+"授权码（"+(live?"真实，":"演示，")+"5 分钟一次有效）");
+    }finally{grantBusy=false;btn.disabled=live&&!editorMenu()}
+  }
+  if(!live){issue();return}
+  openModal("确认生成"+label+"授权码","<p>新设备将获得"+label+"权限。授权码五分钟内可用一次，可能经私密通道发送。请勿外传。</p>","确认生成",issue,true);
 });
 function switchIdentity(){
   if(TIANSHU_CONFIG.mode==="live"){openModal("切换登录身份","<p>结束本页会话，并使用原安全入口重新验证身份。</p>","重新登录",function(){void TianShuAPI.auth.switchIdentity()});return}
