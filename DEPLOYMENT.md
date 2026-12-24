@@ -1,3 +1,13 @@
+## 2026-12-24 · WB-70～73 四项真实业务增量（研究能力接线与只读展示）
+
+父提交 `fcd69aa`。四批证据依次为 [70](docs/validation/workbuddy-evolution-group-shrinkage-readout-20261224.json)、[71](docs/validation/workbuddy-multi-window-workbench-consumer-20261224.json)、[72](docs/validation/workbuddy-governance-drift-readout-20261224.json)、[73](docs/validation/workbuddy-strategy-dashboard-rules-readout-20261224.json)。全部为「已实现能力接进既有真实用户路径 / 原研究入口」：E03 分组层级收缩与 E07 样本权重三口径接进 /api/research/evolution 与原演化页；离线多窗口样本外评估接进 /api/research/complete-run 与原交互工作台；配对漂移诊断接进智能中心 L2；逐策略判据接进天枢策略引擎分解页。未新增接口/请求/阈值/状态枚举/第二套引擎，未改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态。
+
+必要配套：TASKS 由 9 项变 11 项后，同步 `tests/stage4-validation-wiring-http.test.js` 与 `scripts/fayo-evolution-browser-check.js` 两处 9→11 项同序读回断言，消除本批引入的 Linux CI/浏览器回读回归；其余断言逐字不变。`research-stage4-validation-review.js` 在 455 文件诊断闭包内，`implementationFingerprint` 变化使旧诊断复用按既有 fail-closed 失效需重跑（与 policyFiles 预注册失效不同），未改 intelligence-evolution.js 或任何 SEEDS 文件。`strategy-report.js#buildStrategyReport`、30.c/30.h 注册表扩展、板块成员接线等既有排除项保持原状。
+
+主代理统一复验：6 个新增测试文件 49/49、0 skipped；十文件相邻组合与 HEAD `fcd69aa` 独立基线工作树同为 106/106/0；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、433 前端模块通过、`git diff --check=0`。既有 Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP/私有夹具超时（stage4-validation-wiring-http.test.js 在 createFixture 即 fatal-runtime 退出）、浏览器回读需 Playwright/真机与间歇性网络 502 集中登记保留，条件跳过不计通过。
+
+未跑完整 Linux 回归/真实双角色/真机/发布兼容；盘中 8 项与 42 项外部阻断按原条件处理。C03/C37 未签收，五类数量不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-66～69 四项真实业务增量（只读投影与治理回执）
 
 父提交 `07134e7`。四批证据依次为 [66](docs/validation/workbuddy-portfolio-defense-readout-20261224.json)、[67](docs/validation/workbuddy-archive-shrinkage-consumer-20261224.json)、[68](docs/validation/workbuddy-market-judgment-readout-20261224.json)、[69](docs/validation/workbuddy-governance-horizon-readout-20261224.json)。全部为把既有后端能力接进原真实用户路径的只读增量：风险中心页新增五类组合攻防明细、深研档案证据新增 G06 收缩协方差描述性对照、原研究页新增同源采样现象与日广度积累投影、研究治理报告新增行业多期限 IC 冻结诊断回执。未新增接口/请求/阈值/状态枚举/第二套引擎，未改正式权重、风险门、试验预算、预注册、历史冻结档或正式签收状态；30.c/30.h 候选因子注册表扩展因会造成已签收状态倒退、需重写评估内核而明确不做；板块成员接线缺合法归档成员原件，按原条件保留阻塞。

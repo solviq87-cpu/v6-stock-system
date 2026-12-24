@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-70～73 四项真实业务增量（研究能力接线与只读展示）
+
+- 证据：[WB-70 E03/E07 分组收缩与样本权重](workbuddy-evolution-group-shrinkage-readout-20261224.json)、[WB-71 多窗口样本外评估接进工作台](workbuddy-multi-window-workbench-consumer-20261224.json)、[WB-72 配对漂移接进智能中心 L2](workbuddy-governance-drift-readout-20261224.json)、[WB-73 逐策略判据接进天枢策略引擎分解页](workbuddy-strategy-dashboard-rules-readout-20261224.json)、[阶段性统一复验 UNIFIED-05](workbuddy-staged-uniform-recheck-20261224-04.json)。四项均把既有能力接进原真实用户路径或原研究入口，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 配套同步：TASKS 9→11 项后，两处原消费者读回断言（`tests/stage4-validation-wiring-http.test.js`、`scripts/fayo-evolution-browser-check.js`）同步为 11 项同序，消除本批引入的 Linux CI/浏览器回读回归；其余断言逐字不变。`research-stage4-validation-review.js` 在 455 文件诊断闭包内，implementationFingerprint 变化使旧诊断复用按既有 fail-closed 需重跑（与 policyFiles 预注册失效不同），未改 intelligence-evolution.js 或任何 SEEDS。
+- 主代理统一复验：6 个新增测试文件 49/49、0 skipped；十文件相邻组合与 HEAD `fcd69aa` 独立基线工作树同为 106/106/0；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、433 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 侦察裁决：`strategy-report.js#buildStrategyReport` 因零生产消费者且可接入点都在 signal-FILES / workspace files 名单内明确排除；recon-fusion-next 候选1（stockDetail 三类描述性研究）因与 WB-71 同文件所有权冲突，登记为下一批优先项；两路新侦察共 6 个候选已登记为再下一批备料。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy WB-66～69 四项真实业务增量（只读投影与治理回执）
 
 - 证据：[WB-66 组合攻防五类明细](workbuddy-portfolio-defense-readout-20261224.json)、[WB-67 G06 收缩协方差](workbuddy-archive-shrinkage-consumer-20261224.json)、[WB-68 同源采样现象与日广度](workbuddy-market-judgment-readout-20261224.json)、[WB-69 行业多期限 IC 治理回执](workbuddy-governance-horizon-readout-20261224.json)。四项均把既有后端能力接进原真实用户路径，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。

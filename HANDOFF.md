@@ -1,3 +1,23 @@
+## 2026-12-24 · WB-20261224-70 E03 分组层级收缩与 E07 样本权重三口径接进原演化页
+
+[验证证据](docs/validation/workbuddy-evolution-group-shrinkage-readout-20261224.json)。`research-group-learning.js` 的 hierarchicalShrinkage / weightedEstimate 此前仅被测试调用；现于 `research-stage4-validation-review.js` 的 TASKS 增 E03/E07（原 9 项顺序不变）、复用既有 cohortInput 与 flags 合同新增两个只读 item，`evolution-view.js:354` 同步中文映射。E03 按组总计输出 grandRate/tau2/groups，E07 三口径并列且时间衰减为有上限的固定训练假设，缺档/身份不符/重复日/未来 knownAt 一律 unknown。真实链路 /api/research/evolution → runEvolutionDiagnostics → stage4Validation.items → 演化页「研究校验、缺失与共同样本对照」。另同步 `tests/stage4-validation-wiring-http.test.js` 与 `scripts/fayo-evolution-browser-check.js` 两处 9→11 项同序读回断言，消除本批引入的 Linux CI 回归。红绿 11 项 2/9 → 11/0；相邻 6 文件 23/22/1 与 HEAD 一致；项目检查 failures=[]。review 文件在 455 文件诊断闭包内，`implementationFingerprint` 变化使旧诊断复用按既有 fail-closed 需重跑（不同于 policyFiles 预注册失效），未改 intelligence-evolution.js 或任何 SEEDS。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-71 离线多窗口样本外评估接进原交互研究工作台
+
+[验证证据](docs/validation/workbuddy-multi-window-workbench-consumer-20261224.json)。`evaluateResearchSuite` 已实现但零生产消费者；现沿用 `runCompleteWorkbench` 既有可选开关模式，在 validateDataset 与 asOf 门禁之后用同一 history 调用并挂只读 `multiWindowValidation`，参数仅十个白名单数值键且保守收紧预算，异常降级 unavailable；`public/assets/complete-workbench.js` 新增 `renderMultiWindowValidation` 在既有三个 render 之后展示 folds/配置/摘要/压力倍数/逐窗口证据/limitations，缺项非有限一律「未知」。真实链路 /api/research/complete-run → research-job → Worker → runCompleteWorkbench → 工作台页面。红绿 30 项 2/28 → 30/0；相邻 HEAD 与修复版同为 64/63/1；项目检查 failures=[]。未给 suite 补 assertAdmissibleHistoricalEvidence（WB-59 已闭合项）。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-72 配对漂移诊断接进智能中心 L2
+
+[验证证据](docs/validation/workbuddy-governance-drift-readout-20261224.json)。`governance.decay.drift` 已由 buildGovernance 算出并随 report 下发，但原 L2 面板只取 decay.reasons 与 governance.factors。现新增纯只读投影 `governanceDriftReadout`，严格校验 mode/schemaVersion/七个 false 标志/status/两测试窗/policy/配对行/逐因子字段，全通过才展示 17 列逐因子表与固定限制文案，任一不符整块 unknown + 可核原因；不把描述性 IC 变化写成已认证衰减。真实链路 /api/decision-center/research → buildIntelligenceResearch → 缓存 → createIntelligenceCenter → L2。红绿 0/4 → 4/4；既有 L2 其余段落整树文本 IDENTICAL；相邻 5 文件 55/53/2 与 HEAD 失败编号一致；项目检查 failures=[]。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WB-20261224-73 逐策略判据接进天枢策略引擎分解页
+
+[验证证据](docs/validation/workbuddy-strategy-dashboard-rules-readout-20261224.json)。`/api/strategy/dashboard` 已返回 riskPenalty/aggregationStatus/regimeEvidence/rulesByStrategy，但 `research-extensions.js#strategyDashboardReadout` 的 choose(row) 只投影五分量与版本/硬过滤/原因/风险。现在既有 section 之后追加只读「逐策略判据」段，展示逐策略表、命中与反面条件中文标签、配置无效提示，形状门/MARKET_INPUTS_INCOMPLETE 分支/既有 deck 与文案逐字不变；纯 textContent 注入，无 innerHTML、无新增请求或可操作入口。红绿 1/3 → 4/0；相邻 4 文件 49/48/1（HEAD 45/4，新增三红项全转绿），唯一残留为 symlink EPERM 环境门；项目检查 failures=[]。`strategy-report.js#buildStrategyReport` 因零生产消费者且接入点都在指纹名单内明确排除。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · 阶段性统一复验（WB-70～73 后，只读）
+
+[验证证据](docs/validation/workbuddy-staged-uniform-recheck-20261224-04.json)。6 个新增测试文件组合 49/49、0 skipped；十文件相邻组合与 `git -c core.longpaths=true worktree add --detach` 的 HEAD `fcd69aa` 独立基线同为 106/106/0；C37 86/62/24 与 C03 40/33/7 失败编号逐条一致（24 项 0700/flock 派生、7 项 0600/flock 派生）；`npm run check` failures=[]、433 前端模块、git diff --check=0。四个实现代理各自以 `git show HEAD` 覆盖做红→绿对照，无新增业务失败。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-66 组合攻防五类证据接回原风险中心页
 
 [验证证据](docs/validation/workbuddy-portfolio-defense-readout-20261224.json)。`buildPortfolioDefense` 已产出 additions / heldProfitRisk / liquidityStress / jointLoss / pending 五类并随 advancedAccounts 下发，但 `advanced-risk-view.js#portfolioView` 只渲染 reverseStress 与 styleShock。现抽出共用 `defenseIdentity`（原 concentrationView 身份合同逐字保留）并新增只读 `defenseReadout`，由 portfolioView 在 concentrationView 之后消费；五类按 status/FLAGS 门控，缺项一律未知，不读 residualCents、不把共跌比例写成概率、不生成可操作入口。真实链路 /api/research/risk-center?advanced=1 → research-extensions.js → renderAdvancedAccountRisk → portfolioView。红绿 7 项 0/7 → 7/7；既有相邻 41/41 与 HEAD 一致，整树文本对比五种状态 IDENTICAL；项目检查 failures=[]。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
