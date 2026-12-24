@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-36 六图发布与激活目录同步Windows兼容
+
+[验证证据](docs/validation/workbuddy-p0-six-photo-directory-sync-20261224.json)。父提交 `363e6a57f3dffa34be1ef2b4fccaa1d687f4bbba`（WB-35，仅本地）。修前六图27项23通过、4失败，两个Python入口分别在不覆盖硬链接和原子替换后遇到Windows目录 `errno=13`；另两项为JS符号链接权限和 `nonMarketQuote` 夹具依赖。
+
+现仅对 `publish`、`activate` 使用受限目录同步：四类Windows目录错误可兼容，描述符强制关闭，`EIO` 和非Windows错误继续抛出。普通文件fsync、`safe_path`、不可覆盖/原子替换及清理不变。新增20组故障矩阵和真实非链接发布/激活两项回归均通过，相邻合同32/32，`npm run check`、433个前端模块及语法/diff检查通过。
+
+完整文件仍29项25通过、4失败；原27项仍是23/4，两个Python项已从目录失败推进到 `WinError 1314` 符号链接创建，后续拒绝断言未执行。没有把新增通过写成原文件全绿。未重跑完整套件，不改写WB-18全量失败，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-35 Python研究证据目录同步Windows兼容
 
 [验证证据](docs/validation/workbuddy-p0-python-directory-sync-20261224.json)。父提交 `32acc711fceecfc89c001927f2e0d35822bf78b9`（WB-34，仅本地）。修前可选研究来源12项11通过：普通文件fsync与不可覆盖硬链接成功后，Windows目录 `os.open` 以 `errno=13` 拒绝，导致发布整体失败。

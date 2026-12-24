@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-36 六图发布与激活目录同步Windows兼容
+
+- 独立候选PR #1150的WB-36父提交为 `363e6a57f3dffa34be1ef2b4fccaa1d687f4bbba`（WB-35，仅本地），[唯一新增证据](workbuddy-p0-six-photo-directory-sync-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前 `six-photo-backups` 27项23通过、4失败。`publish` 和 `activate` 分别完成普通文件fsync与 `os.link`/`os.replace` 后，在Windows目录 `os.open` 以 `errno=13` 失败；另两项是既有JS符号链接 `EPERM` 和独立 `nonMarketQuote` 夹具缺口，本批未混修。
+- 现两个入口只在 `win32` 的 `EACCES/EPERM/EINVAL/EISDIR` 目录打开或fsync错误下使用受限兼容；目录描述符强制关闭，Windows `EIO` 和非Windows错误原样抛出。`safe_path`、普通文件fsync、不可覆盖硬链接、原子替换及临时清理不变，不宣称Windows目录项耐久同步。
+- 新增两平台×两阶段×五类错误故障矩阵和真实非链接发布/激活两项回归均通过，相邻六图、读取与目录合同32/32，`npm run check`、433个前端模块及语法/diff检查通过。合计29项25通过、4失败：原27项仍为23/4，两个Python项已越过目录首因但随后在 `link.symlink_to` 得到 `WinError 1314`，符号链接断言未执行；新增两项不与原项混作全绿。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux实机目录fsync或发布兼容通过。未连接真实供应商、安装SDK、使用付费服务、实发通知或交易；未改认证、权限、锁、行情规则、策略、发布入口或磁盘schema。未推送、未合并、未部署、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
 ## 2026-12-24 · WorkBuddy WB-35 Python研究证据目录同步Windows兼容
 
 - 独立候选PR #1150的WB-35父提交为 `32acc711fceecfc89c001927f2e0d35822bf78b9`（WB-34，仅本地），[唯一新增证据](workbuddy-p0-python-directory-sync-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。

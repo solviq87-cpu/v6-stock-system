@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-36 六图发布与激活目录同步Windows兼容
+
+仅在独立候选工作树变更，父提交 `363e6a57f3dffa34be1ef2b4fccaa1d687f4bbba`（WB-35，仅本地）。[验证证据](docs/validation/workbuddy-p0-six-photo-directory-sync-20261224.json)记录 `six-photo-backups` 修前27项23通过、4失败：其中 `publish` 和 `activate` 分别在 `os.link`、`os.replace` 后因Windows目录 `os.open errno=13` 失败；另两项分别是既有JS符号链接 `EPERM` 和独立 `nonMarketQuote` 夹具缺口。
+
+现只为这两个入口加入受限 `sync_directory`：正常目录open/fsync/close不变，仅兼容 `win32` 的 `EACCES/EPERM/EINVAL/EISDIR`，目录描述符强制关闭，Windows `EIO` 和非Windows错误继续抛出。`safe_path`、普通文件fsync、不可覆盖硬链接、原子替换和临时清理均未改，不宣称Windows目录项耐久同步已实现。
+
+修后新增目录故障矩阵和真实非链接发布/激活两项回归均通过，相邻六图、读取与目录合同32/32，`npm run check`、433个前端模块及语法/diff检查通过。完整文件合计29项25通过、4失败：原27项仍为23通过、4失败，两个Python用例已越过原目录首因，但随后在 `link.symlink_to` 得到 `WinError 1314`，符号链接拒绝断言尚未执行；另两项独立失败也未改。新增两项不与原项混作全绿或净减少四项。未重跑完整 `npm test`，不改写WB-18汇总，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-35两个入口及原27项测试，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-35 Python研究证据目录同步Windows兼容
 
 仅在独立候选工作树变更，父提交 `32acc711fceecfc89c001927f2e0d35822bf78b9`（WB-34，仅本地）。[验证证据](docs/validation/workbuddy-p0-python-directory-sync-20261224.json)记录 `optional-research-sources` 修前12项11通过、1失败：普通可写文件的flush/fsync及 `os.link` 不可覆盖发布均可成功，随后Python在Windows以 `os.open(parent,O_RDONLY)` 打开目录时得到 `PermissionError errno=13`，导致原发布用例失败。
