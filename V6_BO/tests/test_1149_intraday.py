@@ -263,6 +263,42 @@ class SessionEvidence(unittest.TestCase):
             self.assertIsNone(pair([left,bad],'v'))
 
 
+class PublicationRead(unittest.TestCase):
+    def test_same_version_and_original_denominator_only(self):
+        read=m['radar_publication_stamp']
+        now=at('10:13')
+        listing=dict(day=day,receivedAt=at('09:14'),expected=10)
+        source=dict(snapshotVersion='f'*64,rosterSha256='b'*64,stockSnapshotAt=now-3000,listings=listing)
+        counts={'pending':2,'evaluated':3,'reused':1,'duplicate':1,'quote-blocked':1,
+                'older-quote':0,'superseded':1,'abandoned':0}
+        row=dict(snapshotVersion=source['snapshotVersion'],rosterSha256=source['rosterSha256'],
+                 scope='original-market-publication-dated-listing',schemaVersion=1,day=day,
+                 checkedAt=now-100,rosterReceivedAt=listing['receivedAt'],receivedAt=now-3000,
+                 canTrade=False,fullMarketCertified=False,allRulesCertified=False,counts=counts,
+                 listed=10,receivedListed=9,processedListed=6,evaluatedListed=3)
+        def examine(**changes):
+            radar=dict(day=day,scanProgress=dict(publicationCoverage=dict(row,**changes)))
+            return read(source,radar,now)
+        self.assertEqual(examine(private='omit',counts=dict(counts,private='omit'))['counts'],counts)
+        self.assertNotIn('private',examine(private='omit'))
+        for override in [dict(snapshotVersion='1'*64),dict(rosterSha256='1'*64),dict(day='2026-12-18'),
+                         dict(receivedAt=now-4000),dict(checkedAt=now+1),dict(processedListed=9),
+                         dict(counts=dict(counts,pending=0)),dict(counts=dict(counts,abandoned=False)),
+                         dict(evaluatedListed=4),dict(canTrade=True),dict(listed=9)]:
+            self.assertIsNone(examine(**override),override)
+        self.assertIsNone(read(source,dict(day=day),now))
+        stamp=examine()
+        compare=m['same_radar_panel']
+        views=[dict(width=w,queue=dict(version=source['snapshotVersion'],levels=[[3,10],[6,10]])) for w in (1440,390)]
+        self.assertTrue(compare(stamp,stamp,views))
+        self.assertFalse(compare(stamp,dict(stamp,checkedAt=now),views))
+        self.assertFalse(compare(None,None,views))
+        views[0]['queue']['levels'].reverse()
+        self.assertFalse(compare(stamp,stamp,views))
+        views[0]['queue']=None
+        self.assertFalse(compare(stamp,stamp,views))
+
+
 class RadarScoreCapture(unittest.TestCase):
     def test_pending_is_per_revision_and_bounded(self):
         pending=m['pending_radar_scores']

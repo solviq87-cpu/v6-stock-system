@@ -645,6 +645,35 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
         view.close()
 
 
+def radar_publication_stamp(acquisition,radar,read_at):
+    """Record a public queue observation, never infer a signal's origin from co-presence."""
+    if not isinstance(acquisition,dict) or not isinstance(radar,dict):return None
+    scan=radar.get('scanProgress')
+    c=scan.get('publicationCoverage') if isinstance(scan,dict) else None
+    listing=acquisition.get('listings')
+    if not isinstance(c,dict) or not isinstance(listing,dict) or radar.get('error'):return None
+    def digest(v):return isinstance(v,str) and bool(re.fullmatch('[a-f0-9]{64}',v))
+    if any(not digest(c.get(k)) or c[k]!=acquisition.get(k) for k in ('snapshotVersion','rosterSha256')):return None
+    if (c.get('scope')!='original-market-publication-dated-listing' or c.get('schemaVersion')!=1
+            or any(c.get(k) is not False for k in ('canTrade','fullMarketCertified','allRulesCertified'))):return None
+    stamps=[c.get(k) for k in ('rosterReceivedAt','receivedAt','checkedAt')]+[read_at]
+    if (not counts(*stamps) or stamps!=sorted(stamps) or not 0<read_at<4102444800000
+            or c['receivedAt']!=acquisition.get('stockSnapshotAt') or c['rosterReceivedAt']!=listing.get('receivedAt')):return None
+    window=session(read_at)
+    if (not window or session(c['receivedAt'])!=window or not window[0]==listing.get('day')==radar.get('day')==c.get('day')
+            or dt.datetime.fromtimestamp(c['rosterReceivedAt']/1000,ZONE).date().isoformat()!=window[0]):return None
+    numbers=c.get('counts')
+    if not isinstance(numbers,dict):return None
+    counters={k:numbers.get(k) for k in ('pending','evaluated','reused','duplicate','quote-blocked','older-quote','superseded','abandoned')}
+    totals={k:c.get(k) for k in ('listed','receivedListed','processedListed','evaluatedListed')}
+    if (not counts(*counters.values(),*totals.values()) or totals['listed']!=listing.get('expected')
+            or not 0<totals['listed']<=6500 or sum(counters.values())!=totals['receivedListed']
+            or totals['receivedListed']>totals['listed'] or totals['evaluatedListed']!=counters['evaluated']
+            or totals['processedListed']!=sum(counters[k] for k in ('evaluated','reused','duplicate','quote-blocked','older-quote'))):return None
+    return dict(snapshotVersion=c['snapshotVersion'],rosterSha256=c['rosterSha256'],day=c['day'],
+                receivedAt=c['receivedAt'],checkedAt=c['checkedAt'],counts=counters,**totals)
+
+
 def radar_score_matches(receipt,shown):
     """A matched strategy label alone is not a score or a factor contribution."""
     value=receipt.get('score')
@@ -662,6 +691,27 @@ def pending_radar_scores(items,attempts):
             and r.get('strategyEvidence') and isinstance(r.get('scoreReview'),dict)
             and type(r['scoreReview'].get('value')) in (int,float) and math.isfinite(r['scoreReview']['value'])
             and attempts.get((r['code'],r['revision']),0)<2}
+
+
+def radar_queue_panel(view):
+    """Read the existing public panel atomically. No navigation or additional market request."""
+    return view.evaluate("""()=>{
+      const host=document.querySelector('[data-radar-receipt-panel]');
+      const queue=host?.querySelector('[data-radar-queue]');
+      if(!queue||!queue.getClientRects().length)return null;
+      const version=queue.dataset.radarQueue;
+      if(!/^[0-9a-f]{64}$/.test(version))return null;
+      const levels=Array.from(host.querySelectorAll('[data-radar-publication-progress] progress'),p=>[p.value,p.max]);
+      const log=host.querySelector('[data-radar-runtime-log]');
+      return {version,levels,logContainsBatch:!!log?.textContent.includes('批次 '+version.slice(0,12))};
+    }""")
+
+
+def same_radar_panel(before,after,views):
+    if not before or before!=after or [v['width'] for v in views]!=[1440,390]:return False
+    levels=[[before[k],before['listed']] for k in ('evaluatedListed','processedListed')]
+    return all(isinstance(v.get('queue'),dict) and v['queue'].get('version')==before['snapshotVersion']
+               and v['queue'].get('levels')==levels for v in views)
 
 
 def radar_screens(page,base,token,window,targets=None):
@@ -685,8 +735,9 @@ def radar_screens(page,base,token,window,targets=None):
             assert state['marketClock']['trading'] and session(clock())==window
             radar=state['opportunityRadar']
             assert radar['day']==window[0] and not radar.get('error')
-            return {r['code']:r for r in radar['items']}
-        initial=snapshot()
+            stamp=radar_publication_stamp(state.get('marketAcquisition') or {},radar,clock())
+            return {r['code']:r for r in radar['items']},stamp
+        initial,prior_queue=snapshot()
         codes=[v.locator('[data-opportunity-radar] [data-radar-code]').evaluate_all(
             'nodes=>nodes.map(n=>n.dataset.radarCode)') for v in views]
         eligible=[c for c in codes[0] if c in codes[1] and initial.get(c,{}).get('strategyEvidence')]
@@ -713,7 +764,9 @@ def radar_screens(page,base,token,window,targets=None):
             results.append(dict(width=view.viewport_size['width'],at=clock(),code=code,lines=lines,score=score,
                                 missingFactorArchive='逐因子分值贡献待原模型归档' in text,
                                 confirmed='确认所用报价' in text,visible=card.is_visible()))
-        current=snapshot().get(code)
+            results[-1]['queue']=radar_queue_panel(view)
+        latest,last_queue=snapshot()
+        current=latest.get(code)
         same=bool(current and all(current.get(k)==row.get(k) for k in
                     ('rootSignalId','revision','firstQuoteAt','lastConfirmedAt','strategyEvidence','scoreReview')))
         rules=[{k:r.get(k) for k in ('id','version','source','quoteAt','firstSeenAt')} for r in row['strategyEvidence']]
@@ -724,6 +777,8 @@ def radar_screens(page,base,token,window,targets=None):
                     score=(row.get('scoreReview') or {}).get('value'),firstQuoteAt=row.get('firstQuoteAt'),
                     lastConfirmedAt=row.get('lastConfirmedAt'))
         shown=page.evaluate('v=>Number.isFinite(v)?v.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2}):null',receipt['score'])
+        receipt['samePublicationPanel']=same_radar_panel(prior_queue,last_queue,results)
+        if receipt['samePublicationPanel']:receipt['publication']=prior_queue
         receipt['scoreVerified']=bool(shown and radar_score_matches(receipt,shown))
         return receipt
     finally:
@@ -1061,6 +1116,12 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                             if evidence.get('scoreVerified'):radar_attempts[target]=2
                         except Exception as error:issue('R17',error)
                         next_radar_check=clock()+30000
+                stamp=radar_publication_stamp(a,radar,read_state)
+                if stamp is not None:
+                    progress=result.setdefault('radarPublicationReads',[])
+                    if not progress or progress[-1]['receipt']!=stamp:
+                        progress.append(dict(firstReadAt=read_state,lastReadAt=read_state,receipt=stamp))
+                    else:progress[-1]['lastReadAt']=read_state
                 radar_log=result.setdefault('radarWindows',[])
                 fingerprint=hashlib.sha256(json.dumps([a['snapshotVersion'],rows],sort_keys=True).encode()).hexdigest()
                 if radar_log and radar_log[-1]['sha256']==fingerprint:
