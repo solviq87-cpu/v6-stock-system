@@ -1,3 +1,11 @@
+## 2026-12-24 · C37 WB-20261224-42 后续冻结版本独立到期结果
+
+[验证证据](docs/validation/workbuddy-c37-frozen-revision-outcomes-20261224.json)。父提交 `2d67736b9781e85008aac971fdd3e88a72bd3065`。抽取并复用单行outcome计算，为全部冻结修订保存原schema facts；主rows/counts/pairedDay/scanStage及首次行T+1不变，长窗诊断改读全修订。`frozenRevision` 仅接受精确revision+code+role的唯一无歧义fact，missing/unknown/conflict不附windows，也不复制首次价格、收益或窗口。
+
+新增两条集成反例修前、修后均各0/2，首因均为首次冻结前既有研究目录0700门，业务断言尚未执行；未进行Windows宿主修复或mock。原D07/B21缺后续回执仍missing-frozen-receipt且重复/身份冲突保留；可执行定向及相邻测试28/28、直接全修订长窗探针1/1、`npm run check`、433个前端模块及目标语法/diff检查通过。新增集成、完整套件、Linux与发布兼容仍未验收。
+
+C37仍 `state=2、signed=false`，原1229项和五类数量不变。未读取或修改主执行线的 `workbuddy-environment-external-boundaries-20261224.json`，未纳入其他在途muse测试改动。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用；下一步须在适用环境运行新增集成业务断言，不得自行签收。
+
 ## 2026-12-24 · #1150 WB-41 策略包读取拦截Windows路径回补
 
 [验证证据](docs/validation/workbuddy-p0-strategy-pack-read-interceptor-20261224.json)。父提交 `e1408add9dd46ab8f8922d144cb54326d38c02fc`（WB-40，仅本地）。修前 `strategy-run` 0/2，两套实现都在首次扫描后得到 `reads=0`；探针证明生产使用Windows反斜杠路径，而测试mock只匹配正斜杠，导致合成配置和读取计数未接入。

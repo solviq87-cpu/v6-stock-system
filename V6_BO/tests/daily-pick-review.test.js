@@ -49,6 +49,59 @@ test('the actual native journal freezes once, retains changed and withdrawn sele
  assert.equal(corrected.counts.unknown,1);assert.equal(corrected.rows[0].windows[0].status,'conflict');
  assert.equal(readEvents(path.join(cfg.root,day)).filter(e=>e.data.type==='daily-pick-outcomes').length,2);
 });
+
+test('C37 WB-20261224-42 persists independent outcomes for a later freeze without changing the primary row',async t=>{
+ const cfg=setup(t),{frozenRevision}=require('../src/core/daily-pick-review');
+ const first=freezeBoard(cfg.root,board(),{now:at,authorize});
+ const changed=board(at+1000),decisionId='b'.repeat(64);
+ changed.cards[0].decisionId=decisionId;changed.cards[0].plan={...changed.cards[0].plan,decisionId,buyLow:10.8,buyHigh:11,target:13,stop:10};
+ changed.cards[0].quoteBasis.price=11;
+ const later=freezeBoard(cfg.root,changed,{now:at+1000,authorize});assert.notEqual(later.hash,first.hash);
+ const unfilled=frozenRevision({...cfg,code:'600000',revision:later.hash,now:at+1000});
+ assert.equal(unfilled.outcomeStatus,'missing');assert.equal(Object.hasOwn(unfilled,'windows'),false);
+ observe(cfg.workspaceRoot,{close:9.5});
+ const saved=dailyReview({...cfg,now:after+1000,save:true});
+ const receipt=readEvents(path.join(cfg.root,day)).find(e=>e.hash===saved.reviewHash);
+ const identities=receipt.data.facts.map(f=>f.slice(0,3));
+ assert.deepEqual(identities,[[first.hash,'600000','selected'],[later.hash,'600000','selected']]);
+ assert.equal(saved.rows.length,1);assert.equal(saved.counts.selected,1);assert.equal(saved.counts.down,1);
+ assert.equal(saved.rows[0].freezeHash,first.hash);assert.equal(saved.rows[0].price,10);
+ assert.deepEqual(saved.rows[0].versions,[first.hash,later.hash]);
+ assert.equal(saved.rows[0].windows[0].changePct,-5);
+ const {reviewWindowText}=await import('../public/nova/daily-pick-review.mjs');
+ assert.match(reviewWindowText(saved.rows[0],saved.rows[0].windows[0]),/T\+1 2026-11-23.*原价变动 -5\.00%/);
+ const laterFact=receipt.data.facts.find(f=>f[0]===later.hash),laterWindow=laterFact[3][0];
+ assert.equal(laterWindow.status,'observed');assert.notEqual(laterWindow.changePct,-5);
+ assert.ok(Math.abs(laterWindow.changePct-(9.5/11-1)*100)<1e-8);
+ const revision=frozenRevision({...cfg,code:'600000',revision:later.hash,now:after+1000});
+ assert.equal(revision.price,11);assert.equal(revision.outcomeStatus,'available');assert.deepEqual(revision.windows,laterFact[3]);
+ const long=saved.diagnostics.horizonDiagnostics.horizons.find(h=>h.days===3);
+ assert.equal(long.selected.total,2);assert.equal(long.selected.pending,2);assert.equal(long.selected.statuses['missing-frozen-receipt'],undefined);
+ const reread=dailyReview({...cfg,now:after+2000});
+ assert.equal(reread.reviewHash,saved.reviewHash);assert.equal(reread.rows.length,1);assert.equal(reread.counts.selected,1);
+ assert.equal(reread.rows[0].freezeHash,first.hash);assert.deepEqual(reread.rows[0].windows[0],saved.rows[0].windows[0]);
+ assert.deepEqual(frozenRevision({...cfg,code:'600000',revision:later.hash,now:after+2000}).windows,laterFact[3]);
+});
+
+test('C37 WB-20261224-42 frozen revision rejects duplicate and malformed outcome facts',t=>{
+ const cfg=setup(t),{frozenRevision}=require('../src/core/daily-pick-review');
+ freezeBoard(cfg.root,board(),{now:at,authorize});
+ const changed=board(at+1000),decisionId='b'.repeat(64);changed.cards[0].decisionId=decisionId;changed.cards[0].plan.decisionId=decisionId;
+ const later=freezeBoard(cfg.root,changed,{now:at+1000,authorize});observe(cfg.workspaceRoot,{});
+ const saved=dailyReview({...cfg,now:after+1000,save:true}),journal=path.join(cfg.root,day);
+ const original=readEvents(journal).find(e=>e.hash===saved.reviewHash),duplicate=structuredClone(original.data);
+ duplicate.facts.push(structuredClone(duplicate.facts.find(f=>f[0]===later.hash)));
+ appendEvent(journal,'diagnostic',duplicate,{requestId:'c37_duplicate_fact',now:after+2000});
+ const disputed=frozenRevision({...cfg,code:'600000',revision:later.hash,now:after+2000});
+ assert.equal(disputed.outcomeStatus,'conflict');assert.equal(Object.hasOwn(disputed,'windows'),false);
+ assert.equal(dailyReview({...cfg,now:after+2000}).reviewHash,null);
+ const malformed=structuredClone(duplicate);malformed.facts=malformed.facts.filter(f=>f[0]!==later.hash);
+ malformed.facts.push([later.hash,'600000','selected',null]);
+ appendEvent(journal,'diagnostic',malformed,{requestId:'c37_malformed_fact',now:after+3000});
+ const unknown=frozenRevision({...cfg,code:'600000',revision:later.hash,now:after+3000});
+ assert.equal(unknown.outcomeStatus,'unknown');assert.equal(Object.hasOwn(unknown,'windows'),false);
+});
+
 test('lost sources, verified empty, no freeze and late snapshots stay distinct',t=>{
  const cfg=setup(t),b=emptyScan();
  assert.equal(dailyReview({...cfg,now:at}).counts,null);

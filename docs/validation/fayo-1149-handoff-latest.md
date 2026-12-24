@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy C37 WB-20261224-42 后续冻结版本独立到期结果
+
+- 独立候选父提交为 `2d67736b9781e85008aac971fdd3e88a72bd3065`，[本批证据](workbuddy-c37-frozen-revision-outcomes-20261224.json)只覆盖原C37后续冻结版本独立到期结果，不扩原1229项，不签收也不改写历史冻结哈希。
+- 同一 `calculateRevisionOutcome` 复用原T+1/3/5/10/20算法计算全部 `(freezeHash,code,role)`；facts仍用原四元组但覆盖全部修订。主 `rows/counts.selected`、pairedDay独立日口径、scanStage及dailyDiagnostics首次行T+1不变，只有longHorizonDiagnostics消费全修订outcomes。
+- `frozenRevision` 复用原严格读链和最新outcomes回执，只对精确revision+code+role且唯一无歧义的fact附windows；无fact为missing、畸形为unknown、重复/冲突为conflict，均不借用首次版本价格、收益或窗口。原D07/B21“后续版本没有自己回执”仍必须missing-frozen-receipt。
+- 新增集成两项修前和修后均0/2：都在首次 `freezeBoard → privateRoot` 被 `研究目录须为0700` 阻断，未执行到期facts/windows业务断言。未修Windows、未mock安全门、未删除或跳过断言。可执行的D07/B21、horizons、长窗、A36与review-case合计28/28通过，另一直接全修订长窗纯函数探针1/1通过；`npm --prefix V6_BO run check`、433个前端模块、目标语法及diff检查通过。
+- 两项新增集成、完整npm test、Linux Node 22和发布兼容仍未通过验收，不以28项局部绿色代替。C37继续 `state=2、signed=false`；949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。未推送、未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WorkBuddy WB-41 策略包读取拦截Windows路径回补
 
 - 独立候选PR #1150的WB-41父提交为 `e1408add9dd46ab8f8922d144cb54326d38c02fc`（WB-40，仅本地），[唯一新增证据](workbuddy-p0-strategy-pack-read-interceptor-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。

@@ -2,7 +2,7 @@
 const {savedWindow}=require('./pick-review-horizons');
 const firstWindow=row=>savedWindow(row?.windows,1);
 // Compare original simultaneous decision receipts. Multiple stocks in a session do not become independent days.
-function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
+function dailyDiagnostics(frozen,rows,prior=null,asOf=null,revisionOutcomes=rows){
  const warnings=[],first=frozen[0],last=frozen.at(-1);
  // A duplicate outcome is disputed evidence for one frozen security, not
  // two independent samples or whichever copy appeared last.
@@ -84,7 +84,7 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
    note:'逐股扫描阶段来自原冻结档案（stagesHash精确匹配）；unknown含历史档案无此字段，不推定拒绝原因。'},
   controls:{total:controls.length,observed:observedControls.length,up:observedControls.filter(r=>firstWindow(r).changePct>0).length,
    down:observedControls.filter(r=>firstWindow(r).changePct<0).length},comparisons,failureCases,
-  horizonDiagnostics:caseTime(asOf)?longHorizonDiagnostics(frozen,rows,disputedRows,asOf):null,
+  horizonDiagnostics:caseTime(asOf)?longHorizonDiagnostics(frozen,revisionOutcomes,disputedRows,asOf):null,
   cohortDays:1,independentEffect:null,netEffect:null,changesWeights:false};
 }
 // This is a bounded read index of the original receipts. It neither replaces
@@ -119,7 +119,11 @@ function originalWindowObserved(row,w,asOf){
 // unchanged; these windows grant no research promotion or net-return claim.
 function longHorizonDiagnostics(frozen,rows,disputedRows,asOf){
  const key=(freeze,code)=>JSON.stringify([freeze,code]);
- const members=new Map(rows.map(r=>[key(r.freezeHash,r.code),r]));
+ const members=new Map(),outcomeConflicts=new Set(disputedRows);
+ for(const row of rows){
+  const k=key(row.freezeHash,row.code);
+  if(members.has(k))outcomeConflicts.add(k);else members.set(k,row);
+ }
  const roleOK=role=>['selected','near','blocked','contrast'].includes(role);
  // Count frozen attempts, not just the first per-security outcome projection.
  // A later freeze without its own receipt is missing evidence, not zero or
@@ -138,7 +142,7 @@ function longHorizonDiagnostics(frozen,rows,disputedRows,asOf){
   }
  }
  function outcome(k,entry,h){
-  if(disputedRows.has(k)||registrationConflicts.has(k))return {status:'conflict'};
+  if(outcomeConflicts.has(k)||registrationConflicts.has(k))return {status:'conflict'};
   const row=members.get(k),{event,registered,role}=entry;
   if(!row)return {status:'missing-frozen-receipt'};
   if(!roleOK(role)||row.role!==role||!caseTime(row.at)||row.at!==event.data.at||row.at>asOf||

@@ -1,3 +1,11 @@
+## 2026-12-24 · C37 WB-20261224-42 后续冻结版本独立到期结果
+
+仅在独立候选工作树变更，父提交 `2d67736b9781e85008aac971fdd3e88a72bd3065`。[验证证据](docs/validation/workbuddy-c37-frozen-revision-outcomes-20261224.json)记录同一单行outcome计算现覆盖全部 `(freezeHash,code,role)`，原 `rows`、counts、pairedDay和scanStage仍只承担首次行主展示；保存的既有facts四元组扩展为全修订，长窗诊断消费全修订而首次行T+1统计不变。`frozenRevision` 只从精确且唯一的三重身份fact附windows，缺失、畸形、重复或冲突分别以 `outcomeStatus=missing/unknown/conflict` 失败关闭，不借用首次版本结果。
+
+修前及修后新增集成各2项均0通过：两项都在首次 `freezeBoard` 被既有 `研究目录须为0700` 门前置阻断，尚未执行facts/windows业务断言；未修Windows、未mock安全门、未跳过断言。可执行的D07/B21、horizons、长窗相邻项、A36和review-case合计28/28通过，另一直接全修订长窗纯函数探针1/1通过；`npm --prefix V6_BO run check`、433个前端模块、三份目标JS语法及diff检查通过。局部结果不等于新增集成或完整套件通过，未重跑完整 `npm test`，不改写WB-18汇总，不宣称Linux或发布兼容通过。
+
+本批不改认证、权限、部署入口、磁盘facts schema或历史冻结哈希。C37仍 `state=2、signed=false`，原1229项及五类数量不变；未推送、未合并、未部署、未实发、未交易、未新增费用。回退本批提交恢复父提交行为，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-41 策略包读取拦截Windows路径回补
 
 仅在独立候选工作树变更，父提交 `e1408add9dd46ab8f8922d144cb54326d38c02fc`（WB-40，仅本地）。[验证证据](docs/validation/workbuddy-p0-strategy-pack-read-interceptor-20261224.json)记录 `strategy-run` 修前2项0通过：legacy与research-v2都在首次扫描后得到 `reads=0`，预期1，后续版本绑定、排名、回测及脱敏断言尚未执行。真实读取探针取得生产默认路径 `V6_BO\strategies\a-share-strategy-pack.json`，其 `endsWith('/a-share-strategy-pack.json')` 为false；原测试只识别正斜杠，因而把读取直接委托原文件，合成pack与计数器未生效。

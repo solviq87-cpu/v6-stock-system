@@ -315,11 +315,28 @@ function dateList(root){
 }
 function frozenRevision({root,day,code,revision,now=Date.now()}){
  if(!hash(revision)||!/^\d{6}$/.test(code)||!validDay(day))throw Error('冻结版本身份无效');
- const event=store.readEvents(dayDir(root,day),{asOf:now}).find(e=>e.hash===revision&&e.data.type==='daily-pick-freeze');
- const row=event&&[...event.data.selected,...event.data.controls].find(r=>r.code===code);
+ const events=store.readEvents(dayDir(root,day),{asOf:now});
+ const event=events.find(e=>e.hash===revision&&e.data.type==='daily-pick-freeze');
+ const registered=event&&[...event.data.selected,...event.data.controls].filter(r=>r.code===code),row=registered?.[0];
  if(!row)return {status:'unavailable',day,code};
- return {status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
+ const result={status:'observed',day,code,revision,at:event.data.at,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,
   role:row.role,reason:row.reason,exclusionKind:row.exclusionKind??null,decisionStage:row.decisionStage??null,frozenWeather:row.frozenWeather??null,score:row.score??null,quoteAt:row.quoteAt,receivedAt:row.receivedAt??null,source:row.source,price:row.price,priceBasis:row.priceBasis??null,plan:row.plan||null,opposition:row.opposition||[]};
+ // This endpoint has no role parameter: duplicate code registrations are not a
+ // licence to choose one role. Likewise, only the latest receipt's exact
+ // revision/code/role fact can supply windows; never borrow the first revision.
+ if(registered.length!==1)return {...result,outcomeStatus:'conflict'};
+ const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
+ if(!latest)return {...result,outcomeStatus:'missing'};
+ if(!Array.isArray(latest.data.facts))return {...result,outcomeStatus:'unknown'};
+ const facts=latest.data.facts.filter(f=>Array.isArray(f)&&f[0]===revision&&f[1]===code&&f[2]===row.role);
+ if(facts.length>1)return {...result,outcomeStatus:'conflict'};
+ if(!facts.length)return {...result,outcomeStatus:'missing'};
+ const windows=facts[0].length===4?facts[0][3]:null;
+ if(!Array.isArray(windows)||!windows.length||windows.some(w=>!w||typeof w!=='object'||!horizons.includes(w.days)))
+  return {...result,outcomeStatus:'unknown'};
+ if(new Set(windows.map(w=>w.days)).size!==windows.length||windows.some(w=>disputed(w)||w.status==='conflict'))
+  return {...result,outcomeStatus:'conflict'};
+ return {...result,outcomeStatus:'available',windows};
 }
 function dailyReview(options){return reviewDay(options);}
 function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeries,manualRoot,executionRoot,auctionRoot,save=false,authorize,includeAccountReview=true,summaryOnly=false,centralOnly=false},snapshot){
@@ -338,13 +355,15 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
   !e.data.selected.length&&!completedEmptyScan(e.data.scan,day,e.data.at,e.data.status)?
    {...e,data:{...e.data,status:'unavailable'}}:e);
  if(!frozen.length)return {status:'no-freeze',day,rows:[],counts:null,producerReview,...account};
- const first=new Map();
+ const first=new Map(),revisions=[];
  for(const event of frozen){
   for(const row of [...event.data.selected,...event.data.controls]){
+   const revision={...row,study:event.data.study,protocol:event.data.protocol||null,at:event.data.at,freezeRecordedAt:event.recordedAt,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash],
+    scanStagesHash:typeof event.data.scan?.receipt?.scanStages?.stagesHash==='string'?event.data.scan.receipt.scanStages.stagesHash:null};
+   revisions.push(revision);
    const id=row.role+'/'+row.code,prior=first.get(id);
    if(prior){if(prior.versions.at(-1)!==event.hash)prior.versions.push(event.hash);continue;}
-   first.set(id,{...row,study:event.data.study,protocol:event.data.protocol||null,at:event.data.at,freezeRecordedAt:event.recordedAt,freezeHash:event.hash,rule:event.data.rule,ruleFingerprint:event.data.ruleFingerprint||null,market:event.data.market||null,versions:[event.hash],
-    scanStagesHash:typeof event.data.scan?.receipt?.scanStages?.stagesHash==='string'?event.data.scan.receipt.scanStages.stagesHash:null});
+   first.set(id,revision);
   }
  }
  const latest=events.filter(e=>e.data.type==='daily-pick-outcomes').at(-1);
@@ -412,7 +431,9 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
   return {...row,reviewPaths:checked.map(reviewPathStatus)};
  }
  const fills=!centralOnly&&first.size&&(save||latest)?readExecutionSources({manualRoot,executionRoot,day,now:executionAsOf}):{};
- const rows=[...first.values()].map(row=>{
+ // One row/outcome implementation serves both the first-row display and every
+ // frozen revision. Later revisions add facts, never another primary sample.
+ function calculateRevisionOutcome(row){
   let exchange;try{exchange=symbolExchange(row.code);}catch{exchange='unknown';}
   if(!calendars.has(exchange))calendars.set(exchange,readResearchCalendar({asOf:now,symbol:row.code,calendarFile}));
   const c=calendars.get(exchange),i=c.tradeDates.indexOf(day),sessions=i>=0?c.tradeDates.slice(i+1):[];
@@ -456,11 +477,20 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
    return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,w.target,indexSeries,now,saved?.target===w.target?saved?.benchmark:undefined)};
 
   });
-  if(centralOnly){
-   const original={...row,windows};
-   return !save&&row.role==='selected'&&windows.some(w=>w.status==='observed')?
-    checkCentral(original,sessions):original;
-  }
+  return {outcome:{...row,windows},sessions,calendar:c,calendarIndex:i};
+ }
+ const revisionOutcomes=[],calculatedByRevision=new Map();
+ for(const [index,revision] of revisions.entries()){
+  const calculated=calculateRevisionOutcome(revision);
+  // The isolated central read revalidates every selected revision used by long
+  // diagnostics, not only the row visible in the primary projection.
+  const outcome=centralOnly&&!save&&revision.role==='selected'&&calculated.outcome.windows.some(w=>w.status==='observed')?
+   checkCentral(calculated.outcome,calculated.sessions):calculated.outcome;
+  revisionOutcomes.push(outcome);calculatedByRevision.set(revision,{...calculated,outcome,index});
+ }
+ const primaryResults=new Map(),rows=[...first.values()].map(row=>{
+  const {outcome,sessions,calendar:c,calendarIndex:i}=calculatedByRevision.get(row);
+  if(centralOnly){primaryResults.set(row,outcome);return outcome;}
   const stored=latest?.data.scenarios?.find(item=>item.freezeHash===row.freezeHash&&item.code===row.code);
   if(save&&new Date(day).getUTCDay()===5&&sessions[1]&&!openingByDay.has(sessions[1]))
    openingByDay.set(sessions[1],openingArchive(auctionRoot,sessions[1]));
@@ -469,9 +499,11 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
   const previousFill=savedFills.length===1?savedFills[0].evidence:null;
   const execution=save||savedFills.length?executionEvidence(row,day,fills,executionAsOf):null;
   if(!save&&(savedFills.length>1||previousFill&&store.digest(previousFill)!==store.digest(execution)))allOutcomesFromReceipt=false;
-  return {...row,execution,scenario,calendarHash:c.metadata?.sha256||null,
-   calendarStatus:c.status,calendarReason:c.status==='available'?null:c.reason||'calendar-unavailable',windows};
+  const result={...outcome,execution,scenario,calendarHash:c.metadata?.sha256||null,
+   calendarStatus:c.status,calendarReason:c.status==='available'?null:c.reason||'calendar-unavailable'};
+  primaryResults.set(row,result);return result;
  });
+ for(const [revision,result] of primaryResults)revisionOutcomes[calculatedByRevision.get(revision).index]=result;
  // Attach the frozen per-security scan stage to each central row by exact
  // stagesHash identity: the central freeze binds the summary hash, the
  // candidate-pool freeze holds the full grouped archive. No hash (legacy
@@ -497,7 +529,7 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
  const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':frozen.every(e=>e.data.status==='risk-blocked')?'risk-blocked':'screened-empty';
  const priorDay=calendar.tradeDates.filter(d=>d<day).at(-1);
  const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
- const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth,now);
+ const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth,now,revisionOutcomes);
  const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,producerReview,...account};
  // Keep unavailable decisions separate from independent strategy publications.
  // Bind the explanation to the last incomplete event, even after a later empty scan.
@@ -508,7 +540,7 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
     event.data.reasons.filter(r=>typeof r==='string'&&r.trim()).slice(0,8).map(r=>r.slice(0,300)):[]};
  }
  if(save){
-  const facts=rows.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
+  const facts=revisionOutcomes.map(r=>[r.freezeHash,r.code,r.role,r.windows]);
   const scenarios=rows.filter(r=>r.scenario).map(r=>({code:r.code,freezeHash:r.freezeHash,value:r.scenario}));
   const fills=rows.filter(r=>r.decisionId).map(r=>({id:r.decisionId,evidence:r.execution}));
   const key=store.digest([last.hash,facts,scenarios,fills,diagnostics.pairedDay,diagnostics.recent,prior||null]);
