@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-35 Python研究证据目录同步Windows兼容
+
+[验证证据](docs/validation/workbuddy-p0-python-directory-sync-20261224.json)。父提交 `32acc711fceecfc89c001927f2e0d35822bf78b9`（WB-34，仅本地）。修前可选研究来源12项11通过：普通文件fsync与不可覆盖硬链接成功后，Windows目录 `os.open` 以 `errno=13` 拒绝，导致发布整体失败。
+
+现仅对 `win32` 的 `EACCES/EPERM/EINVAL/EISDIR` 目录打开或fsync错误提供受限兼容；目录描述符仍强制关闭，Windows `EIO` 和非Windows错误继续抛出。普通文件fsync、硬链接不可覆盖、原字节保护和临时清理不变，未宣称Windows目录项耐久同步。新增20组故障矩阵及正常成功/关闭反例。
+
+修后13/13，相邻读取与来源43/43、目录及注册11/11，`npm run check`、433个前端模块和语法/diff检查通过。数据源就绪审计仍23/24，剩余原生符号链接 `EPERM` 未计通过。未重跑完整套件，不改写WB-18全量失败，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-34 离线依赖包夹具Windows字节固定
 
 [验证证据](docs/validation/workbuddy-p0-offline-kit-fixture-bytes-20261224.json)。父提交 `bedd33a398493115b36fab7bc2f0cae33711c059`（WB-33，仅本地）。修前原始Node入口0/1，内部八项1 failure＋3 errors；临时仓库探针证明 `write_text` 在Windows生成 `CRLF`，而 `core.autocrlf=true` 的Git提交为 `LF`，触发生产验证器正确的 `git-source-contract-mismatch` 失败关闭。

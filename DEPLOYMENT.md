@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-35 Python研究证据目录同步Windows兼容
+
+仅在独立候选工作树变更，父提交 `32acc711fceecfc89c001927f2e0d35822bf78b9`（WB-34，仅本地）。[验证证据](docs/validation/workbuddy-p0-python-directory-sync-20261224.json)记录 `optional-research-sources` 修前12项11通过、1失败：普通可写文件的flush/fsync及 `os.link` 不可覆盖发布均可成功，随后Python在Windows以 `os.open(parent,O_RDONLY)` 打开目录时得到 `PermissionError errno=13`，导致原发布用例失败。
+
+现新增受限 `sync_directory`：正常路径仍打开、fsync并关闭目录；只在 `win32` 的 `EACCES/EPERM/EINVAL/EISDIR` 四类目录打开或目录fsync错误下返回不可用，已打开描述符始终在finally关闭，Windows `EIO` 和非Windows错误全部原样抛出。普通文件fsync、不可覆盖硬链接、FileExistsError、原字节保护及临时文件清理顺序不变；没有宣称Windows目录项耐久同步已实现。
+
+修后完整可选研究来源13/13，新增两平台×两阶段×五类错误的20组故障矩阵及正常关闭路径；真实发布仍验证二次写入拒绝、原字节不变且无临时文件残留。相邻读取与来源合同43/43、目录及注册合同11/11，`npm run check`、433个前端模块、Python/JS语法和diff检查通过。数据源就绪审计仍23/24，唯一失败仍为原生符号链接 `EPERM`，未计通过。未重跑完整 `npm test`，不改写WB-18汇总，不宣称Linux实机或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-34发布器及原12项测试，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-34 离线依赖包夹具Windows字节固定
 
 仅在独立候选工作树变更，父提交 `bedd33a398493115b36fab7bc2f0cae33711c059`（WB-33，仅本地）。[验证证据](docs/validation/workbuddy-p0-offline-kit-fixture-bytes-20261224.json)记录原始Node入口修前0/1，内部Python八项为1 failure＋3 errors，首先拒绝 `git-source-contract-mismatch: V6_BO/package.json`。最小临时仓库探针证明Windows文本写入产生 `CRLF`，而临时Git仓库继承 `core.autocrlf=true` 后提交为 `LF`；验证器按设计逐字节比较Git提交、工具包合同和工作树，因此属于测试宿主夹具漂移，不是生产安全门失效。

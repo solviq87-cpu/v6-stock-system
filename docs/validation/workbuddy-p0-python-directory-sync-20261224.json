@@ -1,0 +1,176 @@
+{
+  "id": "WB-20261224-35",
+  "phase": "①基线与P0修复",
+  "scope": "修复optional-research-sources.py在Windows完成文件fsync及不可覆盖硬链接后，因Python无法按POSIX方式打开/fsync目录而使研究证据发布整体失败的问题；只兼容明确的Windows目录项同步边界，保留其他I/O错误失败关闭",
+  "baseline": {
+    "head": "32acc711fceecfc89c001927f2e0d35822bf78b9",
+    "headId": "WB-20261224-34",
+    "parent": "bedd33a398493115b36fab7bc2f0cae33711c059",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "nodeRuntime": "v22.23.4",
+    "pythonRuntime": "3.13.14",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/optional-research-sources.test.js",
+    "tests": 12,
+    "pass": 11,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 3052.4067,
+    "failure": {
+      "test": "Python publication refuses existing evidence without changing original bytes",
+      "error": "PermissionError: [Errno 13] Permission denied",
+      "location": "optional-research-sources.py:115 d=os.open(dest.parent,os.O_RDONLY)"
+    }
+  },
+  "rootCause": {
+    "classification": "生产发布器的Windows目录同步可移植性缺口，不是文件写入、文件fsync、硬链接或原测试期望错误",
+    "mechanism": "原publish先对可写临时文件执行flush/fsync，再以os.link建立不可覆盖目标，随后直接os.open(parent,O_RDONLY)及os.fsync(directory)。Windows拒绝前一目录打开调用，使已完成的文件发布路径被整体判定失败",
+    "nativeProbe": {
+      "platform": "win32",
+      "writableFileFsync": "pass",
+      "hardLinkCreated": true,
+      "publishedBytesReadback": "b'{}'",
+      "directoryOpenError": "PermissionError",
+      "directoryOpenErrno": 13
+    },
+    "diagnosticCorrection": "首次独立探针误对只读文件描述符fsync，在Windows得到EBADF并触发自建临时目录清理错误；进程退出后已按精确文件名清理该目录。修正探针使用与生产一致的可写描述符及finally关闭，该探针错误未计入业务通过或失败分类",
+    "safetyConstraint": "不能跳过原发布测试或修改FileExistsError/原字节不变期望，也不能吞掉EIO、非Windows目录错误或普通文件fsync错误"
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/scripts/optional-research-sources.py",
+      "V6_BO/tests/optional-research-sources.test.js"
+    ],
+    "productionBlobBefore": "b180730de8be8790856f20349e83677f8d5a8272",
+    "productionBlobAfter": "96b59ec83f14e37ab207baba7cfe24875a07e48c",
+    "testBlobBefore": "2e615505ef7b91d74eaa8c95f6dde07ddcdfe666",
+    "testBlobAfter": "51e18ebefd96d6e53eb08364a6ad5bd784ff5a66",
+    "syncDirectory": {
+      "normalContract": "打开目录、fsync、关闭描述符并返回true",
+      "windowsOnlyCompatibility": "仅当sys.platform=win32且错误为EACCES、EPERM、EINVAL或EISDIR时返回false；分别覆盖os.open与os.fsync两个阶段",
+      "mandatoryCleanup": "目录描述符一旦打开，无论fsync成功或抛错均在finally中关闭",
+      "otherErrors": "win32的EIO及linux下上述所有错误均原样抛出"
+    },
+    "publicationOrderRetained": [
+      "在同目录临时文件中序列化JSON",
+      "普通文件flush及fsync",
+      "os.link不可覆盖发布；既有目标继续抛FileExistsError",
+      "目录同步",
+      "finally清理临时链接"
+    ],
+    "ordinaryFileFsyncChanged": false,
+    "hardLinkNoOverwriteChanged": false,
+    "assertionsRemoved": 0,
+    "expectationsRelaxed": 0,
+    "conditionalSkipsAdded": 0
+  },
+  "verification": {
+    "targetedAfter": {
+      "command": "node --test V6_BO/tests/optional-research-sources.test.js",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 3764.1653,
+      "realPublicationCoverage": [
+        "首次发布成功并可读回",
+        "第二次发布得到FileExistsError",
+        "既有证据字节保持不变",
+        "两次尝试后目录只保留原证据文件，无临时链接残留"
+      ],
+      "directorySyncFaultMatrix": {
+        "platforms": ["win32", "linux"],
+        "stages": ["os.open", "os.fsync"],
+        "errors": ["EACCES", "EPERM", "EINVAL", "EISDIR", "EIO"],
+        "simulatedCases": 20,
+        "windowsBoundedCompatibilityCases": 8,
+        "mandatoryRethrowCases": 12,
+        "normalLinuxSuccessAndCloseCase": 1,
+        "note": "故障矩阵为真实辅助函数的mock边界测试，不冒充Linux实机运行"
+      }
+    },
+    "adjacentReadAndSourceContracts": {
+      "command": "node --test V6_BO/tests/optional-evidence-read-boundaries.test.js V6_BO/tests/research-cross-source-history.test.js V6_BO/tests/data-source-lineage.test.js V6_BO/tests/issuer-event-linkage.test.js",
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 1568.6342
+    },
+    "catalogAndRegistryContracts": {
+      "command": "node --test V6_BO/tests/data-source-catalog.test.js V6_BO/tests/fayo-d-source-catalog-integrity.test.js",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 795.645
+    },
+    "dataSourceReadinessAudit": {
+      "command": "node --test V6_BO/tests/data-source-readiness-audit.test.js",
+      "tests": 24,
+      "pass": 23,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 2268.211,
+      "remainingFailure": "offline CLI reads bounded private records and never follows links, fetches or writes output files：fs.symlinkSync在创建反例时得到EPERM，未执行后续符号链接拒绝断言",
+      "classification": "与WB-35前相同的Windows原生符号链接权限边界，未删除、跳过、修改期望或计入通过"
+    },
+    "syntax": {
+      "pythonCompile": "pass",
+      "modifiedJavaScriptNodeCheck": "pass",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-35后重跑完整npm test；13项、43项、11项及24项定向结果不改写WB-18完整Windows失败汇总",
+    "platformScope": "Windows真实目录打开边界及本地发布已验证；Linux仅执行辅助函数故障矩阵，没有取得Linux实机目录fsync或完整适用回归结果",
+    "externalEffects": "本批没有连接真实行情供应商、安装SDK、发送通知、交易或写入真实账户；测试只使用临时目录、合成数据和既有只读CLI合同"
+  },
+  "preexistingBoundaries": {
+    "studioFixture": "在一次性合成服务器副本中穿透fatal-runtime，根错误为账户锁需要可用的系统util-linux flock工具；未改生产错误脱敏，未将受影响HTTP用例计为通过",
+    "nativeSymlinkPrivilege": "WB-34的WinError 1314及本批数据源审计EPERM仍需适用权限环境"
+  },
+  "unchanged": {
+    "ordinaryFileFlushAndFsync": true,
+    "atomicNoOverwriteHardLink": true,
+    "temporaryFileCleanup": true,
+    "providerPermissionsAndCatalog": true,
+    "authenticationLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false,
+    "realProviderCollection": false,
+    "windowsDirectoryEntryDurabilityClaimed": false
+  },
+  "rollback": "回退WB-35独立提交恢复WB-34的直接目录open/fsync发布器及原12项测试；先逆序回退后续依赖，保留修前11/12、修后13/13、故障矩阵及相邻权限边界证据"
+}
