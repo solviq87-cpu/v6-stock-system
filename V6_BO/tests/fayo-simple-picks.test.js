@@ -257,6 +257,24 @@ test('next plan rejects conflicting dates or symbol and labels invalid legacy pr
  assert.match(read({}),/不能判定为零命中/);
 });
 
+test('next plans distinguish unknown trading dates from impossible or conflicting dates',async()=>{
+ dom();const {nextPlanCards}=await api,ctx=context({});
+ const read=(applyDate,nested=applyDate)=>text(nextPlanCards({nextplan:{
+  date:'20261120',applyDate,plan:{date:'2026-11-20',applyDate:nested,picked:[{code:'000001',name:'计划丙'}]}
+ }},'2026-11-20',ctx));
+ for(const day of ['20261119','20261120','20261121','20261122','20261131','2026-11-23bad',0]){
+  assert.match(read(day),/日期冲突/,String(day));
+  assert.doesNotMatch(read(day),/计划丙/);
+ }
+ assert.match(read('下一交易日','bad'),/日期冲突/);
+ for(const day of [null,undefined,'','下一交易日']){
+  assert.match(read(day),/日期待核验/);
+  assert.match(read(day),/计划丙/);
+ }
+ assert.match(read('20261123','2026-11-23'),/适用 2026-11-23.*计划丙/);
+ assert.match(read('20261125'),/适用 2026-11-25.*计划丙/);
+});
+
 test('only an explicit editor action submits a pool recompute, with one request per click group',async()=>{
  dom();
  const {renderOpportunities}=await api;

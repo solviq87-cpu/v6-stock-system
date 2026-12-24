@@ -426,15 +426,20 @@ export function sectorRoleCards(state,day,ctx) {
 export function nextPlanCards(state,day,ctx) {
  const plan=state.nextplan,sourceDay=poolArchiveDate(plan?.date);
  if(!sourceDay)return note('未取得可核验的计划生成日，不能判定为零命中。需补同日扫描及计划记录后核对。');
- if(plan?.plan?.date!=null&&poolArchiveDate(plan.plan.date)!==sourceDay||
-    plan?.plan?.applyDate!=null&&poolArchiveDate(plan.plan.applyDate)!==poolArchiveDate(plan.applyDate))
+ // Missing calendar coverage is represented by the server's 下一交易日 marker.
+ // Never reinterpret a corrupt date as that marker or guess the next open day.
+ const apply=poolArchiveDate(plan.applyDate),nested=plan.plan?.applyDate;
+ const malformed=value=>value!=null&&value!==''&&value!=='下一交易日'&&!poolArchiveDate(value);
+ if(plan.plan?.date!=null&&poolArchiveDate(plan.plan.date)!==sourceDay||
+    malformed(plan.applyDate)||malformed(nested)||
+    nested!=null&&poolArchiveDate(nested)!==apply||
+    apply&&(apply<=sourceDay||[0,6].includes(new Date(apply).getUTCDay())))
   return note('计划日期冲突，暂停展示，待核对原计划。');
  if(!day||sourceDay!==day)return note('次日计划生成日 '+(sourceDay||'未知')+'，未与本次复盘一致，暂不混入。');
  const picked=plan.plan?.picked??plan.picked;
- const apply=poolArchiveDate(plan.applyDate);
  const rows=[...(Array.isArray(picked)?picked:[]),...(Array.isArray(plan.relay)?plan.relay:[])];
  const values=(arr,alt)=>Array.isArray(arr)&&arr.length?arr.join('；'):alt||'未返回';
- return h('div',{class:'fy-stack'},h('p',{},'生成日 '+sourceDay+' · 适用 '+(apply&&apply>day?apply:'下一交易日（日期待核验）')),
+ return h('div',{class:'fy-stack'},h('p',{},'生成日 '+sourceDay+' · 适用 '+(apply||'下一交易日（日期待核验）')),
   rows.length?rows.map(row=>{
    const p=row?.participationPlan;
    const stop=p?.state==='invalid'||p?.state==='over-limit'||p?.monitoringDegraded||
