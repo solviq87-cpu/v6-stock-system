@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-55 三条真实消费链的退避门回执接线
+
+- 父提交 `34e83fa`。[本批证据](workbuddy-transport-circuit-wiring-20261224.json)。同根因：governor.run 的冻结 receipt 未被任务上报时，settleCircuit 因 !started 早退，5xx/传输超时永不累加熔断；WB-50-B 只修行情中心一条链。现东财快照（/api/breadth、/api/research/live-market）、主备切换（scripts/market-failover-sync.js status.json）、研究 curl（公共历史日K研究请求）三条链分别接 fetchStart/fetchStatus 与 start/response/endWire。
+- 必要偏离：market-data-center.js 仅当存在 outerReceipt 且非 MARKET_RESTRICTED 时上抛 wire 异常，避免外层 governor.run 把被 catch 吞掉的失败当成 published 完成而重置退避；无外层 receipt 的 WB-50-B 直连路径不变。403/429 cooldown、cached-degraded、WB-48 olderThanPersisted 未破坏。
+- 主代理红绿对照（HEAD 四生产文件覆盖）5/17 → 17/17；三链 + 必复验 26/26，market-data-center-circuit-wiring 3/3、phase4-market-failover-recovery 6/6 不回归；相邻组合 18/17/1、24/22/2、33/32/1→76/75/1、74/67/7 与 HEAD 基线失败编号逐条一致（既有隔离 HTTP 超时、Windows 路径分隔/私有目录/原子写环境门），不计通过、无新增失败。项目检查 failures=[]、node --check 七文件通过。
+- 相邻项登记：public-stock-history.js:230 的 governor.run 中 request 仍忽略 receipt，仅注入适配器路径启用，生产默认走已闭合的 createResearchRequest；下一批评估是否构成同根因第4链。未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归/真实双角色/真机。
+- C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-54 RT052/FN011 参考策略统计发布回执门
 
 - 父提交 `865459c`。[本批证据](workbuddy-reference-stats-publication-gate-20261224.json)。`src/ui/reference-strategy-stats.js#completeScan` 原只查名册/时点/版本/数量，不读 receivedAt、scanEvidence、adverse 标记、当日性与 ok/error/pending，与 scan-market-scores.js / market-display-snapshot.js#candidatePublication / decision-center.js 的同一回执合同不一致。现复用既有三个门禁函数追加四组条件，旧档、未来时点、伪造/撤回/冲突标记、缺证据回执不再 matched，也不展示旧 day/旧版本。

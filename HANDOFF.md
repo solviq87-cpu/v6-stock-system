@@ -1,3 +1,13 @@
+## 2026-12-24 · WB-20261224-55 三条真实消费链的退避门回执接线
+
+[验证证据](docs/validation/workbuddy-transport-circuit-wiring-20261224.json)。父提交 `34e83fa`。同根因一次性闭合：`governor.run` 创建的冻结 receipt 只有被任务上报 fetchStart/fetchStatus（curl 类为 start/response/endWire）后，`settleCircuit` 才把 5xx/传输超时计入熔断（:388 `if(!started&&!probe)return`）。WB-50-B 只修了行情中心一条链，其余任务持续 503 时 physical calls=4 而 circuit.failures=0、resumeAt=null。
+
+三条链：① `eastmoney-market-snapshot.js` 的 request 接 receipt，覆盖 `/api/breadth` 与 `/api/research/live-market` → live-market-research.js → 研究工作台失败展示；② `market-failover.js:111` 把外层 receipt 下传给 `market-data-center.js#sync(outerReceipt)`，使 `scripts/market-failover-sync.js` 的 status.json 与 attempts 能读到 restricted/resumeAt 原因；③ `research-curl-bytes.js` 的 curl 传输与 `createResearchRequest` 注入适配器分别接 start/endWire/response 与 fetchStart/fetchStatus，覆盖公共历史日K研究请求。为修复根因，`market-data-center.js` 仅当存在 outerReceipt 且非 MARKET_RESTRICTED 时上抛 wire 异常，避免外层 governor.run 把吞掉的失败当成 published 完成而重置退避；无外层 receipt 的 WB-50-B 直连路径不变。403/429 cooldown、cached-degraded、WB-48 olderThanPersisted 与 WB-50-B 接线均未破坏。
+
+主代理红绿对照（HEAD 四生产文件覆盖）5/17 → 17/17，失败编号 1,2,3,6,7,8,9,11,12,13,14,15；三链 + 必复验组合 26/26，`market-data-center-circuit-wiring` 3/3 与 `phase4-market-failover-recovery` 6/6 不回归。实现代理另给出链A 18/17/1、链B 24/22/2、链C 33/32/1→76/75/1、额外组合 74/67/7 与 HEAD 基线失败编号逐条一致，全为既有隔离 HTTP 进程超时、Windows 路径分隔/私有目录/原子写等环境门，不计通过、无新增失败。项目检查 failures=[]、`node --check` 七文件通过。
+
+相邻项如实登记：`public-stock-history.js:230` 的 `governor.run(target,request)` 中 request 仍忽略 receipt，仅在注入适配器路径启用，生产默认走已闭合的 createResearchRequest；不在本批文件范围，下一批评估。C03、C37 与 1229 项五类均未改；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。继续按依赖顺序推进后续可执行项。
+
 ## 2026-12-24 · WB-20261224-54 RT052/FN011 参考策略统计发布回执门
 
 [验证证据](docs/validation/workbuddy-reference-stats-publication-gate-20261224.json)。父提交 `865459c`。同一份 `S.candidateScanReceipt` 在相邻接口间的证据合同不一致：`/api/reference-strategy-stats` 的 `completeScan` 原名册/时点/版本/数量五条件完全不读 `receivedAt`、`scanEvidence`、adverse 标记、当日性与 ok/error/pending，而 `scan-market-scores.js`、`market-display-snapshot.js#candidatePublication`、`decision-center.js` 都要过这些门禁。现复用既有 `validateScanEvidence`/`marketEvidenceAdverse`/`aShareCalendarDate`，在 `src/ui/reference-strategy-stats.js` 的 `completeScan` 追加四组条件，旧档、未来时点、伪造/撤回/冲突标记、缺证据回执不再获得 `matched` 徽标与旧 day/旧版本展示；未改 server.js、未走导出 candidatePublication 路线。

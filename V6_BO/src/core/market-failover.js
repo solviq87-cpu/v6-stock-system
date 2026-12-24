@@ -108,7 +108,7 @@ function createMarketFailover({sources,directory,fetchImpl=globalThis.fetch,retr
           let result,adapterThrew=false;e.restriction=null;
           const receipt={id:e.source.id,attempt:attempt+1,ok:false,status:'attempt-started',
             attemptedAt:readClock(),finishedAt:null};attempts.push(receipt);
-          try{result=await (governor?governor.run(e.source.url,()=>e.client.sync()):e.client.sync());}
+          try{result=await (governor?governor.run(e.source.url,receipt=>e.client.sync(receipt)):e.client.sync());}
           catch(error){adapterThrew=true;result=null;if(error?.code==='MARKET_RESTRICTED')e.restriction=error;}
           let now;
           try{now=readClock();receipt.finishedAt=now;}catch(error){receipt.status='clock-unverified';throw error;}

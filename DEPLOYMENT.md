@@ -1,3 +1,11 @@
+## 2026-12-24 · WB-20261224-55 三条真实消费链的退避门回执接线
+
+父提交 `34e83fa`。[本批证据](docs/validation/workbuddy-transport-circuit-wiring-20261224.json)。同根因闭合：`eastmoney-market-snapshot.js`、`market-failover.js` + `market-data-center.js`、`research-curl-bytes.js` 的 governor.run 任务分别接 fetchStart/fetchStatus 与 curl 的 start/response/endWire，使 5xx/传输超时计入既有 `market-request-governor` 退避门；真实消费者为 /api/breadth、/api/research/live-market、scripts/market-failover-sync.js status.json 与公共历史日K研究请求。仅当存在 outerReceipt 且非 MARKET_RESTRICTED 时上抛 wire 异常，避免外层预约把吞掉的失败当成成功；WB-50-B 直连路径不变。
+
+主代理红绿对照 5/17 → 17/17；三链 + 必复验 26/26，market-data-center-circuit-wiring 3/3、phase4-market-failover-recovery 6/6 不回归；实现代理相邻组合 18/17/1、24/22/2、33/32/1→76/75/1、74/67/7 与 HEAD 基线失败编号逐条一致，全为既有环境门，条件跳过不计通过。项目检查及 433 个前端模块通过、node --check 七文件通过。相邻项 `public-stock-history.js:230` 注入适配器路径仍忽略 receipt，登记待下一批评估。
+
+未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归、真实双角色、真机与发布兼容，仍留待适用阶段。C03/C37 未签收，五类数量不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-54 RT052/FN011 参考策略统计发布回执门
 
 父提交 `865459c`。[本批证据](docs/validation/workbuddy-reference-stats-publication-gate-20261224.json)。`src/ui/reference-strategy-stats.js#completeScan` 复用既有 `validateScanEvidence`/`marketEvidenceAdverse`/`aShareCalendarDate` 与当日性、receivedAt/finishedAt 时钟对，拒绝旧档、未来时点、伪造/撤回/冲突标记与缺 scanEvidence 回执；真实消费者为 `/api/reference-strategy-stats` → research-extensions.js 的归属批次展示。未改 server.js 或候选发布导出路线。
