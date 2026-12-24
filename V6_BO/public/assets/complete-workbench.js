@@ -846,6 +846,134 @@ function renderEightCoreOpportunityReview(readout){
   '不改正式权重、风险门或命中规则，仅研究、不构成交易或通知依据。');
 }
 
+// Read-only display of finalEvaluation80.runEvidence80p (DTL 80.p). The
+// original run-evidence traceability projection is produced by
+// acceptance-ledger-validator.projectRunEvidenceTraceability and reaches this
+// page through runCompleteWorkbench -> research-worker -> research-job ->
+// /api/research/complete-run -> result.finalEvaluation80. Any missing field,
+// extra key, wrong enum/flag, non-safe count, bad 64-hex fingerprint or
+// arithmetic inconsistency collapses the whole section to unknown with a
+// checkable reason: no zero fill, no "all traceable / accepted / tradable",
+// no promotion, trading or notification conclusion. Only descriptive-only
+// shows a bounded slice of the per-condition rows.
+const rpUnknown='未知';
+const rpText=value=>typeof value==='string'&&value.trim()?value:rpUnknown;
+const rpObject=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:null;
+const rpCount=value=>Number.isSafeInteger(value)&&value>=0;
+const rpPositive=value=>Number.isSafeInteger(value)&&value>0;
+const rpHex64=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
+const rpKeys=['schemaVersion','kind','originalConditions','status','denominator','completeness',
+ 'traceable','notTraceable','invalidEvidenceRows','undeclaredEvidence','rows',
+ 'acceptanceRegistered','autoModified','canTrade','limitations'];
+const rpRowKeys=['conditionId','status','missing','runId','evidenceHash','scope','entryPoint','artifactVerified'];
+const rpStatuses=['unknown-duplicate-evidence','unknown-not-supplied','not-traceable','traceable-descriptive'];
+const rpCompleteness=['unknown-denominator-not-declared','all-declared-traceable-descriptive','incomplete'];
+const rpLimitations=['可追溯投影不等于独立验收通过；本层核原件字节及运行身份绑定；来源真实性、真实执行及独立效果仍须原验收证据',
+ '只有报告、无实际运行身份的条目恒not-traceable'];
+const rpBound=20;
+function renderRunEvidence80p(readout){
+ const existing=el('runEvidence80pSummary');if(existing)existing.remove();
+ if(!readout)return;
+ const root=document.createElement('section');root.id='runEvidence80pSummary';root.className='card';
+ el('completeSummary').after(root);
+ const add=(tag,value)=>{
+  const child=document.createElement(tag);child.textContent=String(value??'—');root.append(child);return child;
+ };
+ add('h3','80.p 逐条件运行证据可追溯性 · 只读投影');
+ add('p','可追溯投影不等于独立验收通过；来源真实性、真实执行及独立效果仍须原验收证据；不补零、不认证验收或交易资格，不生成晋级、交易或通知结论。');
+ const r=rpObject(readout),status=r?.status,rows=Array.isArray(r?.rows)?r.rows:null;
+ const validate=()=>{
+  if(!r)return '回执证据缺失或类型不符';
+  const keys=Object.keys(r);
+  if(keys.length!==rpKeys.length||rpKeys.some(k=>!keys.includes(k)))return '顶层键集合不符（缺键或多余键）';
+  if(r.schemaVersion!==1)return 'schemaVersion 缺失或不等于 1';
+  if(r.kind!=='dtl-run-evidence-traceability')return 'kind 不等于 dtl-run-evidence-traceability';
+  if(!Array.isArray(r.originalConditions)||r.originalConditions.length!==1||
+    r.originalConditions[0]!=='80.p')return 'originalConditions 不恰为 [80.p]';
+  if(status!=='unknown'&&status!=='descriptive-only')return '状态 '+rpText(status)+' 未按 unknown/descriptive-only 判定';
+  if(r.canTrade!==false||r.acceptanceRegistered!==false||r.autoModified!==false)
+   return 'canTrade/acceptanceRegistered/autoModified 标志不符';
+  if(r.denominator!==null&&!rpPositive(r.denominator))return 'denominator 非 null 或正整数';
+  if(!rpCompleteness.includes(r.completeness))return 'completeness 非原三值枚举';
+  if(!rpCount(r.traceable)||!rpCount(r.notTraceable)||!rpCount(r.invalidEvidenceRows))
+   return 'traceable/notTraceable/invalidEvidenceRows 非负安全整数不符';
+  if(!Array.isArray(r.undeclaredEvidence)||!r.undeclaredEvidence.every(x=>typeof x==='string'&&x.trim()))
+   return 'undeclaredEvidence 字符串数组不符';
+  if(!Array.isArray(r.limitations)||r.limitations.length!==rpLimitations.length||
+    rpLimitations.some((x,i)=>r.limitations[i]!==x))return 'limitations 固定数组不符';
+  if(!rows)return 'rows 缺失或类型不符';
+  if(r.traceable+r.notTraceable!==rows.length)return '可追溯/未可追溯计数与逐行数不一致';
+  if(r.denominator!==null&&r.denominator!==rows.length)return '声明分母与逐行数不一致';
+  if(r.denominator===null&&r.completeness!=='unknown-denominator-not-declared')
+   return '未声明分母但 completeness 非 unknown-denominator-not-declared';
+  if(r.denominator!==null&&r.completeness==='unknown-denominator-not-declared')
+   return '已声明分母但 completeness 为 unknown-denominator-not-declared';
+  let traceable=0;
+  for(const [index,item] of rows.entries()){
+   const row=rpObject(item),prefix='rows['+index+']';
+   if(!row)return prefix+' 缺失或类型不符';
+   if(Object.keys(row).some(k=>!rpRowKeys.includes(k)))return prefix+' 存在多余键';
+   if(typeof row.conditionId!=='string'||!row.conditionId.trim()||row.conditionId.length>400)
+    return prefix+'.conditionId 缺失或类型不符';
+   if(!rpStatuses.includes(row.status))return prefix+'.status 非原四值枚举';
+   if(row.missing!==undefined&&(!Array.isArray(row.missing)||row.missing.some(x=>typeof x!=='string')))
+    return prefix+'.missing 类型不符';
+   if(row.status==='traceable-descriptive'){
+    traceable++;
+    if(typeof row.runId!=='string'||!row.runId.trim()||typeof row.scope!=='string'||!row.scope.trim()||
+      typeof row.entryPoint!=='string'||!row.entryPoint.trim())
+     return prefix+' runId/scope/entryPoint 缺失或类型不符';
+    if(!rpHex64(row.evidenceHash))return prefix+'.evidenceHash 不是 64 位十六进制指纹';
+    if(row.artifactVerified!==true)return prefix+'.artifactVerified 未核验或伪造';
+   }else for(const key of ['runId','evidenceHash','scope','entryPoint','artifactVerified'])
+    if(row[key]!==undefined)return prefix+'.'+key+' 非可追溯状态不得携带';
+  }
+  if(traceable!==r.traceable)return '可追溯计数与逐条状态不一致';
+  if(status!==(traceable>0?'descriptive-only':'unknown'))return '状态与可追溯计数不一致';
+  if(r.denominator!==null&&
+    r.completeness!==(traceable===r.denominator?'all-declared-traceable-descriptive':'incomplete'))
+   return 'completeness 与声明分母/可追溯计数不一致';
+  return null;
+ };
+ const reason=validate();
+ if(reason){
+  add('p','80.p 运行证据状态 '+rpUnknown+'｜逐行可追溯证据 '+rpUnknown+'｜未知 · 可核原因：'+rpText(reason));
+  add('p','门不符一律未知 · 未知不等于零或未通过；不补零、不认证验收或交易资格，不生成晋级、交易或通知入口。');
+  return;
+ }
+ if(status==='unknown'){
+  add('p','80.p 运行证据状态 unknown｜完整性 '+rpText(r.completeness)+
+   '｜可核原因：本次未取得可核验运行证据原件，逐行状态未达 descriptive-only；不补零、不列逐行明细');
+  add('p','不认证独立验收、来源真实性、真实执行或独立效果；不生成晋级、交易或通知结论。');
+  return;
+ }
+ add('p','80.p 运行证据状态 '+rpText(status)+'｜kind '+rpText(r.kind)+
+  '｜schemaVersion 1｜完整性 '+rpText(r.completeness)+'｜原条件 '+rpText(r.originalConditions.join('、')));
+ add('p','声明分母 '+(r.denominator===null?rpUnknown:String(r.denominator))+
+  '｜逐行数 '+String(rows.length)+'｜可追溯 '+String(r.traceable)+
+  '｜未可追溯 '+String(r.notTraceable)+'｜无效证据行 '+String(r.invalidEvidenceRows)+
+  '｜未申报证据 '+String(r.undeclaredEvidence.length));
+ add('p','标志：canTrade false｜acceptanceRegistered false｜autoModified false｜交易资格 否｜验收登记 否｜自动修改 否');
+ for(const limit of r.limitations)add('p',limit);
+ const bounded=rows.slice(0,rpBound);
+ const detail=document.createElement('details');detail.className='card';root.append(detail);
+ const heading=document.createElement('summary');
+ heading.textContent='逐条件运行证据 '+String(rows.length)+' 项｜有界展示前 '+String(bounded.length)+' 项（只读描述）';
+ detail.append(heading);
+ const line=value=>{const p=document.createElement('p');p.textContent=value;detail.append(p);};
+ for(const [index,row] of bounded.entries())
+  line('逐行 '+(index+1)+' · '+rpText(row.conditionId)+'｜状态 '+rpText(row.status)+
+   '｜运行身份 '+(row.runId===undefined?rpUnknown:rpText(row.runId))+
+   '｜证据指纹 '+(row.evidenceHash===undefined?rpUnknown:row.evidenceHash)+
+   '｜范围 '+(row.scope===undefined?rpUnknown:rpText(row.scope))+
+   '｜入口 '+(row.entryPoint===undefined?rpUnknown:rpText(row.entryPoint))+
+   '｜原件核验 '+(row.artifactVerified===undefined?rpUnknown:String(row.artifactVerified))+
+   '｜缺项 '+(Array.isArray(row.missing)?(row.missing.join('、')||'未列明'):'未列明'));
+ if(rows.length>bounded.length)
+  add('p','其余 '+String(rows.length-bounded.length)+' 项按有界展示省略；完整回执仍在原 JSON 输出中，省略不等于零或未通过。');
+ add('p','逐行明细仅为描述性可追溯投影，不认证独立验收、来源真实性、真实执行或独立效果；不补零、不生成晋级、交易或通知入口。');
+}
+
 async function run(action){
  buttons.forEach(id=>el(id).disabled=true);el('completeStatus').textContent='正在处理…';el('completeOutput').textContent='';el('completeSummary').replaceChildren();
  for(const id of ['historicalSelection','publicRuleAuditSummary','eightPointSummary','multiWindowValidationSummary','patternEnvironmentQualitySummary']){const old=el(id);if(old)old.remove();}
@@ -885,11 +1013,13 @@ async function run(action){
     renderMultiWindowValidation(result.multiWindowValidation);
     renderEightCoreOpportunityReview(result.eightCoreOpportunityReview);
     renderPatternEnvironmentQuality(result.patternEnvironmentQuality);
+    renderRunEvidence80p(result.finalEvaluation80?.runEvidence80p);
   }else {
     const old=el('historicalSelection');if(old)old.remove();
     const audit=el('publicRuleAuditSummary');if(audit)audit.remove();
     const integrated=el('eightPointSummary');if(integrated)integrated.remove();
     const multiWindow=el('multiWindowValidationSummary');if(multiWindow)multiWindow.remove();
+    const runEvidence=el('runEvidence80pSummary');if(runEvidence)runEvidence.remove();
   }
   el('completeOutput').textContent=JSON.stringify(result,null,2);
   el('completeStatus').textContent=action==='read'?'账户已恢复':action==='append'?(data.updated?'账户已保存':'历史未变化，无重复记账'):'研究完成；外部数据与实盘成交未验收';
