@@ -17,6 +17,25 @@ function classification(selection){
 }
 const matches=(row,membership)=>membership.names.has(text(row.name||row.sector))||membership.codes.has(text(row.code));
 
+const datesOf=row=>[row.tradeDate,row.date].filter(v=>v!=null&&v!=='');
+function sectorObservationIssues(row,rowDates,day,now){
+  const issues=[];
+  if(rowDates.some(value=>sectorDay(value)!==day))issues.push('板块行交易日与快照不一致');
+  if(row.sourceTimestamp!=null&&(!time(row.sourceTimestamp,row.retrievedAt??now)||row.sourceTimestamp>now||
+    new Date(row.sourceTimestamp+28800000).toISOString().slice(0,10)!==day))issues.push('源端资金时刻无效或日期不一致');
+  if(['synthetic','fixture','mock','simulated'].some(key=>row[key]===true))issues.push('资金记录不是可展示的原始观测');
+  return issues;
+}
+
+// Price and limit-up counts share the batch identity, not the funds unit or method.
+export function projectSectorBoard(state,{day,now=Date.now()}){
+ const flows=projectSectorFlows(state,{day,now});
+ const quotes=flows.missing.length?[]:list(state.sectors).filter(row=>text(row?.name)&&
+  !sectorObservationIssues(row,datesOf(row),flows.day,now).length&&
+  (row.retrievedAt==null||time(row.retrievedAt,now)&&row.retrievedAt>=Date.parse(flows.day+'T00:00:00+08:00')));
+ return {flows,quotes};
+}
+
 export function projectSectorFlows(state={}, {day:requested,now=Date.now()}={}){
  const day=sectorDay(requested),dates=[state.sectorsDay,state.snapshotFieldDays?.sectors].filter(v=>v!=null&&v!=='');
  const known=dates.map(sectorDay),sourceDay=known[0]||null,missing=[];
@@ -39,11 +58,8 @@ export function projectSectorFlows(state={}, {day:requested,now=Date.now()}={}){
   if(!units.length||units.some(v=>v!=='CNY'))issues.push('资金单位缺失或不是人民币元');
   if(row.fundsMethod!=='vendor-order-size-estimate')issues.push('主力资金统计口径缺失');
   if(!time(row.retrievedAt,now)||row.retrievedAt<Date.parse(day+'T00:00:00+08:00'))issues.push('资金实际取得时点缺失或无效');
-  const rowDates=[row.tradeDate,row.date].filter(v=>v!=null&&v!=='');
-  if(rowDates.some(value=>sectorDay(value)!==day))issues.push('板块行交易日与快照不一致');
-  if(row.sourceTimestamp!=null&&(!time(row.sourceTimestamp,row.retrievedAt)||
-    new Date(row.sourceTimestamp+28800000).toISOString().slice(0,10)!==day))issues.push('源端资金时刻无效或日期不一致');
-  if(['synthetic','fixture','mock','simulated'].some(key=>row[key]===true))issues.push('资金记录不是可展示的原始观测');
+  const rowDates=datesOf(row);
+  issues.push(...sectorObservationIssues(row,rowDates,day,now));
   const amounts=['mainInflowYuan','netInflowYuan','mainInflow'].map(key=>row[key]).filter(v=>v!=null);
   if(!amounts.length||amounts.some(v=>!finite(v)))issues.push('主力净额缺失或不是已核对数值');
   else if(new Set(amounts).size!==1)issues.push('同一资金行的金额字段相互冲突');

@@ -2190,7 +2190,7 @@ window.TIANSHU_CLUES = [
   }
   var sessionPromise=null,focusReadout,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
   var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,bindDeclarationSummary,declaredBookForReview;
-  var stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,turnoverDetails;
+  var stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,projectSectorBoard,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
@@ -2212,7 +2212,7 @@ window.TIANSHU_CLUES = [
     ({matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
     ({indexReceiptRows,checkedIndexClose}=await import("/nova/reference-index-read.mjs"));
     ({historicalDisplay}=await import("/nova/market-read-scope.mjs"));
-    ({projectSectorFlows}=await import("/nova/decision-sector-context.mjs"));
+    ({projectSectorFlows,projectSectorBoard}=await import("/nova/decision-sector-context.mjs"));
   }
   function nativeSession(){
     if(!sessionPromise)sessionPromise=import("/nova/tianshu-session.mjs").then(function(m){return m.createTianshuSession()});
@@ -2841,12 +2841,14 @@ window.TIANSHU_CLUES = [
             ["平盘",flat,flat/total*100,"var(--faint)"],
             ["下跌",down,down/total*100,"var(--mint)"]];
     }
-    var checked=projectSectorFlows({...d,sectors:sectorsRaw},{day:tradeDate});
+    var board=projectSectorBoard({...d,sectors:sectorsRaw},{day:tradeDate});
+    var checked=board.flows;
     var values=new Map(checked.rows.map(row=>[row.raw,row.value]));
-    var sectors=sectorsRaw.slice(0,20).map(function(x){
+    var sectors=board.quotes.slice(0,20).map(function(x){
       return [x.name,num(x.pct),values.get(x)??null,num(x.ztCount)];
     });
-    var funds=sectors.filter(function(s){return s[2]!=null})
+    var funded=sectors.filter(function(s){return s[2]!=null});
+    var funds=funded
       .sort(function(a,b){return Math.abs(b[2])-Math.abs(a[2])}).slice(0,5)
       .map(function(s){return [s[0],s[2]/1e8]});
     var paper=d.paper||{};
@@ -2878,7 +2880,7 @@ window.TIANSHU_CLUES = [
        "私密 "+(d.feishuSecMask||"未配置")+" · 公共 "+(d.feishuMask||"未配置")+"（掩码）"],
       ["ok","推送节流状态","今日已发 "+fmtNum(d.pushGov&&d.pushGov.sentToday!=null?d.pushGov.sentToday:
         d.pushGov&&d.pushGov.today)+" · 上限 "+fmtNum(d.pushGov&&(d.pushGov.cap!=null?d.pushGov.cap:d.pushGov.limit))],
-      [checked.rows.length?"ok":"warn","板块资金","资金已核 "+checked.rows.length+" / "+sectors.length+" 个 · 板块日 "+(d.sectorsDay||"未知")+
+      [funded.length?"ok":"warn","板块资金","资金已核 "+funded.length+" / "+sectors.length+" 个 · 板块日 "+(d.sectorsDay||"未知")+
         " · 年龄 "+fmtNum(d.sectorsAgeSec)+" 秒"]
     ];
     // Sector reads and rejected focus responses must not mutate the stock registry.

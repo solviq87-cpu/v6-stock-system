@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {projectSectorFlows,projectDecisionSectors,decisionSectorReader} from '../public/nova/decision-sector-context.mjs';
+import {projectSectorBoard,projectSectorFlows,projectDecisionSectors,decisionSectorReader} from '../public/nova/decision-sector-context.mjs';
 
 const day='2026-11-16',now=Date.parse(day+'T14:00:00+08:00');
 const row=(name='银行',overrides={})=>({code:name==='银行'?'BK0475':'BK1034',name,mainInflow:126000000,pct:1.2,
@@ -84,4 +84,17 @@ test('a mismatched response day is not accepted as the requested archive',async 
  const reader=decisionSectorReader(ctx);reader.read();await tick();
  assert.equal(reader.read().rows.length,0);assert.match(reader.read().missing.join(' '),/回执暂不可用/);
  controller.abort();
+});
+
+test('sector board isolates dates while retaining same-day prices without a funds claim',()=>{
+ const good=row(),priceOnly=row('芯片',{unit:null,fundsUnit:null,pct:0,ztCount:0});
+ const source=state([good,priceOnly,row('旧日',{date:'20261113'}),row('试验',{fixture:true}),
+  row('未来',{retrievedAt:now+1}),row('提前',{sourceTimestamp:now}),row('隔日',{sourceTimestamp:now-86400000})]);
+ const original=JSON.stringify(source);
+ const board=projectSectorBoard(source,{day,now});
+ assert.deepEqual(board.quotes,[good,priceOnly]);
+ assert.deepEqual(board.flows.rows.map(x=>x.raw),[good]);
+ assert.equal(JSON.stringify(source),original);
+ for(const patch of [{sectorsDay:null},{sectorsDay:'20261113'},{snapshotFieldDays:{sectors:'20261113'}}])
+  assert.deepEqual(projectSectorBoard({...source,...patch},{day,now}).quotes,[]);
 });
