@@ -2,6 +2,13 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-20261224-50 风控证据门、传输退避接线与版本回显清洗
+
+- 父提交 `e4e3d1f`。[本批证据](workbuddy-risk-circuit-version-20261224.json)与 [C37 阶段性统一复验](workbuddy-c37-unified-recheck-20261224.json)。`risk-filter.js` 不再把未知/伪造证据经 `Number()` 补成中性 0 通过（真实消费者 `scripts/strategy-smoke.js`）；`market-data-center.js` 的 `receive` 接收原 governor receipt 并上报 fetchStart/fetchStatus，503 与传输超时计入既有退避门；`decision-center.js` 仅合法 64hex 时回显 `ruleFingerprint`。
+- 修前风控 1/3、退避 0/3、版本回显 3/4；修后 3/3、3/3、4/4。合并定向 46/46、风控相邻 43/43、行情中心六文件 87 项组合与 HEAD 基线同为 49/38 且失败编号一致、`npm run smoke:strategy` 通过、项目检查和 433 个前端模块通过。
+- C37 入选总账与冻结卡片双向一致性、版本与证据校验的阶段性统一复验 61/85，24 项失败全部止于既有 `研究目录须为0700` 与 ENV-WIN-FLOCK 前置门，业务断言未执行，不计通过，不写成全系统验收。
+- 未改正式阈值、schema、权重、预算或历史冻结档；C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-49 攻防回放准入与决策身份版本证据
 
 - 父提交 `635bd66`。[本批证据](workbuddy-strategy-admission-identity-20261224.json)。既有 `marketEvidenceAdverse` 只接在分层维度路径，主链 signals 与归因白名单把不利来源标记丢弃，伪造信号可走到纸面委托；现于白名单重建前在原始信号/证据上复用同一门禁，覆盖 `offline-research-closure` 入口，11 种标记逐例拒绝且干净原生证据不误杀。

@@ -158,13 +158,19 @@ function createMarketDataCenter({url,outputFile,provider,datasetId,fetchImpl=glo
   busy=true;
   try{
    lastAttempt=new Date(sampleClock()).toISOString();
-   const receive=async()=>{
+   const receive=async receipt=>{
     if(!writable())throw Error('只读实例不能采集或写入行情');
     sampleClock();
     const controller=new AbortController();
     let completed=false;
     try{
+    // Report the physical native-fetch dispatch and its observed HTTP status to
+    // the same supplier governor that owns this reservation. Without the
+    // receipt, transport 5xx/timeout failures never reach the existing circuit
+    // breaker, so a sustained outage bypasses backoff and keeps re-sending.
+    receipt?.fetchStart?.();
     const response=await fetchImpl(sourceUrl,{method:'GET',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(timeoutMs)]),headers:{Accept:'application/json'}});
+    receipt?.fetchStatus?.(response?.status);
     if(governor)governor.checkResponse(sourceUrl,response?.status,response?.headers);
     sampleClock();
     if(response?.ok!==true||response.status!==200)throw Error('行情服务返回 HTTP '+response?.status);

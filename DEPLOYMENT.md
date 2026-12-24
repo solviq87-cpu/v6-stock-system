@@ -1,3 +1,9 @@
+## 2026-12-24 · WB-20261224-50 风控证据门、传输退避接线与版本回显清洗
+
+父提交 `e4e3d1f`。[本批证据](docs/validation/workbuddy-risk-circuit-version-20261224.json)，另附 [C37 阶段性统一复验](docs/validation/workbuddy-c37-unified-recheck-20261224.json)。`risk-filter.js` 拒绝把未知/伪造成交额与风险分补成中性 0（真实消费者 `scripts/strategy-smoke.js`）；`market-data-center.js` 把物理 fetch 派发与 HTTP 状态上报既有 `market-request-governor` receipt，503/超时进入原退避门；`decision-center.js` 仅对合法 64hex 回显 `ruleFingerprint`，与身份层及 `daily-pick-review` 冻结链一致。
+
+修前 1/3、0/3、3/4，修后 3/3、3/3、4/4；合并定向 46/46、风控相邻 43/43、行情中心六文件 87 项组合与 HEAD 基线同为 49 通过/38 失败且失败编号一致、`npm run smoke:strategy` 通过、项目检查及 433 个前端模块通过。C37 阶段性统一复验 61/85，24 项失败全为既有 0700/flock 前置门，未计通过；完整 Linux 回归、真实双角色、真机与发布兼容仍留待适用阶段。C03/C37 未签收，五类数量不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-49 攻防回放准入与决策身份版本证据
 
 父提交 `635bd66`。[本批证据](docs/validation/workbuddy-strategy-admission-identity-20261224.json)。两处均为既有真实链路的门禁/身份闭合：`strategy-evidence-replay.js` 在白名单重建前对原始信号调用既有 `marketEvidenceAdverse`，`independent-strategy-attribution.js` 同样接入以覆盖 offline closure 入口，伪造来源信号不再能变成 `strategy-paper-intent-plan` 的纸面委托；`decision-identity.js` 仅对完整小写 sha256 的 `ruleFingerprint` 纳入 canonical，`decision-center.js` 两处调用传入已加载的评估器源码指纹，旧档无指纹时 decisionId 逐位不变。

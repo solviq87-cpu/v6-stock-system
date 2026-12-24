@@ -1,3 +1,11 @@
+## 2026-12-24 · WB-20261224-50 风控证据门、传输退避接线与版本回显清洗
+
+[验证证据](docs/validation/workbuddy-risk-circuit-version-20261224.json)及 [C37 阶段性统一复验](docs/validation/workbuddy-c37-unified-recheck-20261224.json)。父提交 `e4e3d1f`。三处均为既有真实消费者上的门禁/接线闭合，未新增引擎、依赖或阈值：`risk-filter.js` 不再把未知/伪造的成交额与风险分经 `Number()` 补成中性 0 通过，门槛无效或证据未知一律失败关闭，真实消费者为 `scripts/strategy-smoke.js`；`market-data-center.js` 的 `receive` 接收既有 governor receipt 并上报 `fetchStart`/`fetchStatus`，使 503 与传输超时计入原 `market-request-governor` 退避门，持续故障不再重复打原行情源；`decision-center.js` 只在完整小写 sha256 时回显 `ruleFingerprint`，与身份层和 `daily-pick-review` 冻结链的未知语义一致。
+
+修前风控 1/3、退避 0/3、版本回显 3/4；修后 3/3、3/3、4/4，`npm run smoke:strategy` 通过。合并定向 46/46、风控相邻 43/43、行情中心六文件 87 项组合与 HEAD 基线同为 49/38 且 38 个失败编号一致、项目检查 failures=[]。C37 入选总账与冻结卡片双向一致性、版本与证据校验的阶段性统一复验为 61/85，24 项失败全部止于既有 `研究目录须为0700` 与 ENV-WIN-FLOCK 前置门，业务断言未执行，不计通过，也不把局部通过写成全系统验收。
+
+C03、C37 与 1229 项五类均未改；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用。继续按依赖顺序推进后续可执行项。
+
 ## 2026-12-24 · WB-20261224-49 攻防回放准入与决策身份版本证据
 
 [验证证据](docs/validation/workbuddy-strategy-admission-identity-20261224.json)。父提交 `635bd66`。第4段策略研究链上，既有 `marketEvidenceAdverse` 门禁只接在 `strategy-evidence-replay.js` 的分层维度路径，主链 signals 与 `independent-strategy-attribution.js` 的白名单重建把不利来源标记全部丢弃，伪造信号可一路走到 `buildPaperIntentPlan` 的纸面委托；现只在白名单重建前于原始信号/证据上复用同一门禁，覆盖 `offline-research-closure` 入口，不新造第二套门禁。11 种不利标记逐例拒绝，干净原生证据仍产出 paper-estimate 与 1 条委托，修前 14/16、修后 16/16，相邻五文件 40/40 无回归。

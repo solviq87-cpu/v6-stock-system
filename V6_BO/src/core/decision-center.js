@@ -302,7 +302,11 @@ async function buildDecisionCenter(state={}, {now=Date.now(),config}={}){
   scanState!=='finished'||board.unassessed>0||board.weather.missing.length?'incomplete':
   board.weather.canConsider===false?'risk-blocked':'screened-empty';
  board.decisionLedger=validateDecisionLedger(board);
- return {...board,authority:AUTHORITY,schemaVersion:SCHEMA,calculatedAt:now,ruleVersion,ruleFingerprint:state.decisionRuleFingerprint||null,resonanceByCode,conclusions,qualityByCode,evidenceByCode,
+ // Only a complete sha256 evaluator release may be published to the card and
+ // freeze chain; an absent or unverified source stays explicitly unknown,
+ // matching the identity canonical rule instead of echoing a raw string.
+ const publishedRuleFingerprint=typeof state.decisionRuleFingerprint==='string'&&/^[a-f0-9]{64}$/.test(state.decisionRuleFingerprint)?state.decisionRuleFingerprint:null;
+ return {...board,authority:AUTHORITY,schemaVersion:SCHEMA,calculatedAt:now,ruleVersion,ruleFingerprint:publishedRuleFingerprint,resonanceByCode,conclusions,qualityByCode,evidenceByCode,
   approvedFactorRanking:state.decisionApprovedRanking?{...state.decisionApprovedRanking,rows:undefined}:null,
   authorityNote:'价格、仓位、天气与会商由服务端生成；模拟成交仍通过原 paperBuy，前端只展示与校验。'};
 }

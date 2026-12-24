@@ -78,6 +78,10 @@ test('centre keeps card/entry identity agreement for unknown, missing and invali
  assert.equal(entryOf(unknown,unknown.cards[0]).decisionId,unknown.cards[0].decisionId);
  for(const invalid of [null,'','INVALID','A'.repeat(64),'a'.repeat(63),123,{A}]){
   const s=centered(invalid),board=await buildDecisionCenter(s,{now});
+  // The board fingerprint is consumed by daily-pick-review's freeze chain
+  // (pick-review-protocol.registration) and must never echo an unverified
+  // source release as if it were a known version.
+  assert.equal(board.ruleFingerprint,null,'invalid fingerprint must not be echoed as a version: '+String(invalid));
   assert.equal(board.cards.length,1);
   assert.equal(board.cards[0].decisionId,unknown.cards[0].decisionId,
    'invalid fingerprint must not manufacture a version: '+String(invalid));
