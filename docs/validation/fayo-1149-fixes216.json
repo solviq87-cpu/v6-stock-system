@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "c4ccd7f8bdb32f913d8d25ebda1b791ceb32b322",
+  "through": "3a4e93e872805599f29c180d869c8193afecf911",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -626,6 +626,27 @@
       "evidence": [
         "fayo-1149-sector254.json",
         "fayo-1149-upgrade254.json"
+      ]
+    },
+    {
+      "commit": "3a4e93e872805599f29c180d869c8193afecf911",
+      "ids": [
+        "STATE03",
+        "STATE05",
+        "STATE06",
+        "STATE08"
+      ],
+      "issue": "首页异动监控的过期记录仍保留绿色状态",
+      "cause": "首页扁平化异动记录后丢失源端时点，只有顶部读取状态随失败变化",
+      "repair": "复用异动详情时效检查及现有页面计时器，按每笔报价时点转为历史，失败时撤回当前标识，恢复后以新回执判定",
+      "result": "19项通过。15秒边界有效，下一毫秒只撤对应记录。断网及失败轮均保留历史，恢复回读，无写入。",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-1149-radar-age.py"
+      ],
+      "evidence": [
+        "fayo-1149-radarAge255.json",
+        "fayo-1149-upgrade255.json"
       ]
     }
   ],
