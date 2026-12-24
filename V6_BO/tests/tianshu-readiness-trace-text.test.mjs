@@ -19,13 +19,36 @@ const repo=path.resolve(here,'..','..');
 const sourceOf=f=>fs.readFileSync(path.join(v6,f),'utf8');
 const headOf=f=>execFileSync('git',['show','HEAD:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:16*1024*1024});
 const html=()=>sourceOf('public/nova/tianshu.html');
-const headHtml=()=>headOf('public/nova/tianshu.html');
+// WB-113 C5: the independent git-show baseline may itself already contain the
+// WB-106 and/or WB-113 C5 appended blocks once those batches are committed.
+// Normalise it by stripping only those two exactly-identifiable appends, so the
+// byte-for-byte append-only gates stay meaningful in every HEAD state instead
+// of degrading into a stale self-referential baseline drift. This does NOT
+// relax any gate: the normalised baselines still come from `git show HEAD`.
+const WB106_MARKER='        // WB-106: 同一次投影的 runtimeTrace 两状态只读描述，不新增读取或请求。';
+const C5_MARKER='        // WB-113 C5: 同一次投影的 requirementMapping / localWorkflowReceipts / gaps';
+const RETURN_LINE='        return "组件回执 "+total+" 项 · "+Object.entries(labels).map(([key,label])=>label+" "+counts[key]).join("、")+\n';
+const OLD_TAIL='          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）";';
+const W106_TAIL='          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）"+traceSuffix(projection);';
+const C5_TAIL='          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）"+traceSuffix(projection)+mappingSuffix(projection);';
+const stripAppend=(src,marker,tail,previous)=>{
+ if(!src.includes(tail))return src;
+ const start=src.indexOf(marker),end=src.indexOf(RETURN_LINE,start);
+ assert.ok(start>0&&end>start,'剥离追加段需定位到其注释与既有 return');
+ return src.slice(0,start)+src.slice(end).replace(tail,previous);
+};
+const wb106Head=()=>stripAppend(headOf('public/nova/tianshu.html'),C5_MARKER,C5_TAIL,W106_TAIL);
+const originHead=()=>stripAppend(wb106Head(),WB106_MARKER,W106_TAIL,OLD_TAIL);
+const headHtml=()=>originHead();
 const {diagnosticImplementationManifest}=require(path.join(v6,'src/core/evolution-diagnostic-version'));
 const R=require(path.join(v6,'src/core/system-readiness'));
 const START='  async function readinessText(report,expectedVersion){';
 const NEXT='  function summarizeRaw(d,maxRows){';
 const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
 const FIXED_NOTE=' · 未观察不等于正常，不构成交易或通知依据';
+// WB-113 C5: the third chain now appends one more strictly gated read-only
+// suffix. KEPT exact-gate: the pre-WB106 return string stays byte-identical.
+const MAPPING_NOTE='仅为文件对照与需求映射的只读描述，不是完整任务或生产验收';
 const STATES=['observed','not-observed','invalid-evidence'];
 const LABELS={observed:'已观察','not-observed':'未观察','invalid-evidence':'证据非法'};
 const asOf=1700000000000;
@@ -36,6 +59,17 @@ const prefix=(total=3,c=counts,t=asOf)=>'组件回执 '+total+' 项 · '+Object.
 const legalTrace=(issueStatus='observed',timingStatus='not-observed')=>({active:2,dropped:1,evicted:0,issueStatus,timingStatus});
 const projection=(o={})=>({status:'observed',asOf,trace:legalTrace(),...o});
 const suffix=(i,t)=>' · 运行回执：问题诊断 '+(i===null?'待核验':LABELS[i])+'、计时分解 '+(t===null?'待核验':LABELS[t])+FIXED_NOTE;
+// Independent exact reconstruction of the WB-113 C5 read-only append from the
+// projection itself; keeps the real-consumer-chain assertion strict.
+const mappingReadout=p=>{
+ const m=p.requirementMapping,w=p.localWorkflowReceipts,g=p.gaps;
+ return ' · 需求映射：'+m.rows.length+' 项模块（原治理编号只读对照）'+
+  m.rows.map(r=>'［'+r.id+' '+r.title+' · 治理编号 '+r.governanceIds.join('、')+' · 需核实证据 '+r.requiredEvidence+'］').join('')+
+  ' · 本地回执文件对照：登记 '+w.recordedGroups+' 组、所选文件一致 '+w.matchingGroups+' 组、待复核 '+w.pendingGroups+' 组'+
+  (w.pendingCandidateNumbers.length?' · 待复核原候选编号 '+w.pendingCandidateNumbers.join('、'):'')+
+  ' · 原证据缺口 '+g.rows.length+' 项（只读计数）'+
+  ' · '+MAPPING_NOTE+' · 未观察不等于正常，未取得或校验失败不补零、不构成交易或通知依据';
+};
 function fnText(page){
  const start=page.indexOf(START);
  assert.ok(start>=0,'readinessText 仍在 HTML 内联脚本中');
@@ -145,26 +179,34 @@ test('WB106-06 伪造状态不写成正常、invalid-evidence 写证据非法、
 });
 
 test('WB106-07 源码门：纯追加，无新 import/fetch/定时器/控件/innerHTML/DOM/请求/新参数',()=>{
- const page=html(),head=headHtml();
- const marker='        // WB-106: 同一次投影的 runtimeTrace 两状态只读描述，不新增读取或请求。';
- const returnLine='        return "组件回执 "+total+" 项 · "+Object.entries(labels).map(([key,label])=>label+" "+counts[key]).join("、")+\n';
- const oldTail='          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）";';
- const newTail='          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）"+traceSuffix(projection);';
+ const page=html(),origin=originHead(),wb106=wb106Head();
+ const marker=WB106_MARKER,returnLine=RETURN_LINE,oldTail=OLD_TAIL,w106Tail=W106_TAIL,newTail=C5_TAIL;
  const start=page.indexOf(marker),end=page.indexOf(returnLine,start);
  assert.ok(start>0&&end>start,'WB-106 追加段位于 labels 与既有 return 之间');
- assert.ok(head.includes(oldTail)&&page.includes(newTail)&&!page.includes(oldTail),'既有返回串仅追加 +traceSuffix(projection)');
+ assert.ok(origin.includes(oldTail)&&page.includes(newTail)&&!page.includes(oldTail),'既有返回串仅追加 +traceSuffix(projection)');
  const added=page.slice(start,end);
  assert.ok(added.includes('traceSuffix')&&added.includes(FIXED_NOTE));
+ assert.ok(added.includes('mappingSuffix')&&added.includes(MAPPING_NOTE),'C5 独立纯函数与固定标注位于同一追加段');
+ assert.equal((page.match(/\+mappingSuffix\(projection\)/g)||[]).length,1,'新后缀只在既有返回串末尾追加一次');
  for(const forbidden of ['import(','fetch(','XMLHttpRequest','WebSocket','setTimeout','setInterval','setImmediate',
   'innerHTML','outerHTML','document.','window.','addEventListener','<button','<input','ctx.api','requestIdleCallback'])
   assert.ok(!added.includes(forbidden),'追加段不得出现 '+forbidden);
  assert.doesNotMatch(added,/\bel\s*\(/,'追加段不得新建控件');
  assert.match(added,/p\?\.status/);
  assert.match(added,/issueStatus[\s\S]*timingStatus/);
- // Stripping the appended block and the appended expression reproduces HEAD byte-for-byte.
- assert.equal(page.slice(0,start)+page.slice(end).replace(newTail,oldTail),head,'剥离追加段后与 HEAD 逐字一致');
+ // Stripping ONLY the C5 appended block and its one appended expression
+ // reproduces the WB-106 baseline byte-for-byte, from the normalised
+ // independent git-show baseline (valid before and after this batch is committed).
+ const c5Start=page.indexOf(C5_MARKER);
+ assert.ok(c5Start>start&&c5Start<end,'C5 段落位于 WB-106 段与既有 return 之间');
+ assert.equal(page.slice(0,c5Start)+page.slice(end).replace(newTail,w106Tail),wb106,'剥离 C5 追加段后与 WB-106 基线逐字一致');
+ const hs=wb106.indexOf(marker),he=wb106.indexOf(returnLine,hs);
+ assert.ok(hs>0&&he>hs,'WB-106 基线仍含其独立追加段');
+ assert.equal(wb106.slice(0,hs)+wb106.slice(he).replace(w106Tail,oldTail),
+  page.slice(0,start)+page.slice(end).replace(newTail,oldTail),'两级剥离后原返回串逐字一致');
+ assert.equal(origin,wb106.slice(0,hs)+wb106.slice(he).replace(w106Tail,oldTail),'独立基线归一化与两级剥离一致');
  assert.equal((page.match(/await import\("\/nova\/readiness-diagnostics\.mjs"\)/g)||[]).length,
-  (head.match(/await import\("\/nova\/readiness-diagnostics\.mjs"\)/g)||[]).length,'无新增 import');
+  (wb106.match(/await import\("\/nova\/readiness-diagnostics\.mjs"\)/g)||[]).length,'无新增 import');
  assert.equal(fnText(page).includes('async function readinessText(report,expectedVersion)'),true,'函数签名/参数不变');
 });
 
@@ -196,7 +238,7 @@ test('WB106-09 真实消费者链：buildSystemReadiness → projectReadinessDia
  assert.ok(out.startsWith(base),'真实链前缀逐字不变');
  const validStatus=v=>v===null||STATES.includes(v);
  assert.equal(validStatus(p.trace.issueStatus)&&validStatus(p.trace.timingStatus),true);
- assert.equal(out,base+suffix(p.trace.issueStatus,p.trace.timingStatus),'真实链两状态按投影逐值展示');
+ assert.equal(out,base+suffix(p.trace.issueStatus,p.trace.timingStatus)+mappingReadout(p),'真实链两状态与 C5 只读后缀按投影逐值展示');
  // A forged private runtimeTrace fails closed into null statuses, never '正常'.
  const forged=structuredClone(raw);
  forged.runtimeTrace.diagnosticIssues={status:'normal'};

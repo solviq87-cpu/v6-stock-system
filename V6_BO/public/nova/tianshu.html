@@ -2680,8 +2680,41 @@ window.TIANSHU_CLUES = [
           return " · 运行回执：问题诊断 "+label(t.issueStatus)+"、计时分解 "+label(t.timingStatus)+
             " · 未观察不等于正常，不构成交易或通知依据";
         };
+        // WB-113 C5: 同一次投影的 requirementMapping / localWorkflowReceipts / gaps
+        // 逐项只读描述。仅 observed 且严格形状门通过后追加；不符一律整段不追加。
+        const mappingSuffix=p=>{
+          if(p?.status!=="observed")return "";
+          const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+          const text=(v,max)=>typeof v==="string"&&v.length>0&&v.length<=max&&!/[\x00-\x1f\x7f]/.test(v);
+          const safe=v=>Number.isSafeInteger(v)&&v>=0;
+          const m=p.requirementMapping,w=p.localWorkflowReceipts,g=p.gaps;
+          const mKeys=["rows","completionRate","effectiveTaskDenominator","schemaVersion","scope"];
+          const rowKeys=["id","title","chapter","requiredEvidence","governanceIds","linkageIds","status"];
+          if(!obj(m)||Object.keys(m).length<3||Object.keys(m).length>5||!Object.keys(m).every(k=>mKeys.includes(k))||
+           (m.schemaVersion!==undefined&&m.schemaVersion!==1)||(m.scope!==undefined&&m.scope!=="static-v3-requirements-not-acceptance")||
+           m.completionRate!==null||m.effectiveTaskDenominator!==null||!Array.isArray(m.rows)||!m.rows.length||m.rows.length>32||
+           !m.rows.every(r=>obj(r)&&Object.keys(r).every(k=>rowKeys.includes(k))&&/^V3-M\d{2}$/.test(r.id)&&
+            text(r.title,80)&&text(r.requiredEvidence,512)&&r.status==="unverified"&&
+            Array.isArray(r.governanceIds)&&r.governanceIds.length>0&&r.governanceIds.length<=50&&
+            r.governanceIds.every(n=>Number.isSafeInteger(n)&&n>=1&&n<=50)))return "";
+          const wKeys=["observedAt","recordedGroups","matchingGroups","pendingGroups","pendingCandidateNumbers"];
+          if(!obj(w)||Object.keys(w).length!==wKeys.length||!wKeys.every(k=>Object.hasOwn(w,k))||
+           !Number.isFinite(w.observedAt)||!Number.isSafeInteger(w.observedAt)||w.observedAt<=0||w.observedAt>Date.now()||
+           ![w.recordedGroups,w.matchingGroups,w.pendingGroups].every(safe)||
+           w.matchingGroups+w.pendingGroups!==w.recordedGroups||
+           !Array.isArray(w.pendingCandidateNumbers)||w.pendingCandidateNumbers.length!==w.pendingGroups||
+           !w.pendingCandidateNumbers.every((n,i,a)=>Number.isSafeInteger(n)&&n>=1&&n<=51&&(!i||n>a[i-1])))return "";
+          if(!obj(g)||!Array.isArray(g.rows)||g.rows.length>4224||!g.rows.every(r=>obj(r)&&text(r.id,128)&&text(r.reason,96)&&text(r.kind,64)&&text(r.action,96))||
+           !obj(g.counts)||!Object.values(g.counts).every(safe)||Object.values(g.counts).reduce((a,b)=>a+b,0)!==g.rows.length)return "";
+          return " · 需求映射："+m.rows.length+" 项模块（原治理编号只读对照）"+
+            m.rows.map(r=>"［"+r.id+" "+r.title+" · 治理编号 "+r.governanceIds.join("、")+" · 需核实证据 "+r.requiredEvidence+"］").join("")+
+            " · 本地回执文件对照：登记 "+w.recordedGroups+" 组、所选文件一致 "+w.matchingGroups+" 组、待复核 "+w.pendingGroups+" 组"+
+            (w.pendingCandidateNumbers.length?" · 待复核原候选编号 "+w.pendingCandidateNumbers.join("、"):"")+
+            " · 原证据缺口 "+g.rows.length+" 项（只读计数）"+
+            " · 仅为文件对照与需求映射的只读描述，不是完整任务或生产验收 · 未观察不等于正常，未取得或校验失败不补零、不构成交易或通知依据";
+        };
         return "组件回执 "+total+" 项 · "+Object.entries(labels).map(([key,label])=>label+" "+counts[key]).join("、")+
-          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）"+traceSuffix(projection);
+          " · "+new Date(projection.asOf).toISOString()+"（UTC，仅核对本次回执）"+traceSuffix(projection)+mappingSuffix(projection);
       }
     }catch{}
     return null;
