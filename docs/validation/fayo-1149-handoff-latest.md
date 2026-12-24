@@ -2,6 +2,14 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy WB-34 离线依赖包夹具Windows字节固定
+
+- 独立候选PR #1150的WB-34父提交为 `bedd33a398493115b36fab7bc2f0cae33711c059`（WB-33，仅本地），[唯一新增证据](workbuddy-p0-offline-kit-fixture-bytes-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前原始Node包装0/1，内部Python八项为1 failure＋3 errors，首见 `git-source-contract-mismatch`。临时仓库探针证明Windows文本写入产生 `CRLF`，而临时仓库继承 `core.autocrlf=true` 后提交为 `LF`；生产验证器逐字节拒绝该差异属于正确失败关闭，不能靠忽略换行或放宽Git合同修复。
+- 现只把 `test_offline_dependency_kit.py` 的合法夹具生成及恢复改为共享 `SOURCE_CONTRACT` 二进制常量；生产 `verify-offline-dependencies.py` Blob保持 `260bcf5781e402262623dc71484b7360e70cc387`，Git提交/工作树比较、外部manifest pin及符号链接安全门均不变，未删除断言、修改期望或新增跳过。
+- 修后七个非符号链接用例7/7；原始Node入口仍0/1，内部八项为7项OK、1项ERROR。唯一剩余为创建文件符号链接时的 `WinError 1314`，发生在反例建立阶段，后续 `symlink-in-kit` 断言尚未执行，未计通过。`npm run check`、433个前端模块、Python语法和diff检查通过。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称完整离线依赖包、Linux或发布兼容通过，也未安装依赖或授予生产/金融数据权限。未改生产服务器、认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
 ## 2026-12-24 · WorkBuddy WB-33 命令选股显式冲突归集修复
 
 - 独立候选PR #1150的WB-33父提交为 `319c804352d0c0b1da9122fa8a5275da046b0a06`（WB-32，仅本地），[唯一新增证据](workbuddy-p0-selection-conflict-admission-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。

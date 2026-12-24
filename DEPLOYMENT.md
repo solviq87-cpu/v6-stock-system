@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-34 离线依赖包夹具Windows字节固定
+
+仅在独立候选工作树变更，父提交 `bedd33a398493115b36fab7bc2f0cae33711c059`（WB-33，仅本地）。[验证证据](docs/validation/workbuddy-p0-offline-kit-fixture-bytes-20261224.json)记录原始Node入口修前0/1，内部Python八项为1 failure＋3 errors，首先拒绝 `git-source-contract-mismatch: V6_BO/package.json`。最小临时仓库探针证明Windows文本写入产生 `CRLF`，而临时Git仓库继承 `core.autocrlf=true` 后提交为 `LF`；验证器按设计逐字节比较Git提交、工具包合同和工作树，因此属于测试宿主夹具漂移，不是生产安全门失效。
+
+现只把合法夹具及反例恢复值统一为 `SOURCE_CONTRACT = b"fixture source contract\n"` 并以 `write_bytes` 写入；生产 `verify-offline-dependencies.py` Blob前后均为 `260bcf5781e402262623dc71484b7360e70cc387`，Git/工作树字节比较、外部manifest pin和 `symlink-in-kit` 拒绝均未改。没有删除断言、放宽期望、条件跳过或用目录junction代替文件符号链接。
+
+修后七个非符号链接用例7/7，覆盖合法包只读、篡改与截断、外部pin、Git/工作树双绑定、危险路径、平台边界及重复条目。原始Node包装入口仍0/1，内部八项为7项OK、1项ERROR：当前Windows宿主创建文件符号链接时得到 `WinError 1314`，故后续 `symlink-in-kit` 断言尚未执行，未计通过。`npm run check`、433个前端模块、Python语法和diff检查通过；未重跑完整 `npm test`，不改写WB-18汇总，不宣称完整离线包、Linux或发布兼容通过。未推送、未合并、未部署、未签收、未实发、未交易、未新增费用，原1229项及五类数量不变。回退本批提交恢复WB-33测试夹具，后续依赖先逆序回退。
+
 ## 2026-12-24 · #1150 WB-33 命令选股显式冲突归集修复
 
 仅在独立候选工作树变更，父提交 `319c804352d0c0b1da9122fa8a5275da046b0a06`（WB-32，仅本地）。[验证证据](docs/validation/workbuddy-p0-selection-conflict-admission-20261224.json)记录命令选股修前30项28通过、2失败：基础行的交易日、报价时点和来源均合法，同代码同时点异价本可返回 `evidence-conflict`，但显式 `sourceConflict` 与 `evidenceStatus=conflict` 会先被共享 `eligiblePick` 过滤，使冲突归集不可达并误报 `data-missing`。

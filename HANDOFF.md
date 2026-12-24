@@ -1,3 +1,11 @@
+## 2026-12-24 · #1150 WB-34 离线依赖包夹具Windows字节固定
+
+[验证证据](docs/validation/workbuddy-p0-offline-kit-fixture-bytes-20261224.json)。父提交 `bedd33a398493115b36fab7bc2f0cae33711c059`（WB-33，仅本地）。修前原始Node入口0/1，内部八项1 failure＋3 errors；临时仓库探针证明 `write_text` 在Windows生成 `CRLF`，而 `core.autocrlf=true` 的Git提交为 `LF`，触发生产验证器正确的 `git-source-contract-mismatch` 失败关闭。
+
+现仅以二进制常量生成和恢复合法夹具，不改生产验证器、外部manifest pin、Git/工作树双重绑定或符号链接拒绝；生产脚本Blob保持 `260bcf5781e402262623dc71484b7360e70cc387`。修后七个非链接用例7/7，`npm run check`、433个前端模块、Python语法及diff检查通过。
+
+原始Node入口仍0/1：内部八项仅余文件符号链接创建阶段的 `WinError 1314`，`symlink-in-kit` 断言尚未执行，未删除、跳过或计通过。未重跑完整套件，不改写WB-18全量失败，不宣称完整离线包、Linux或发布兼容通过。未推送、未合并、未部署、未签收，原1229项和五类数量不变；继续第①阶段下一项无外部阻断的基线/P0缺口。
+
 ## 2026-12-24 · #1150 WB-33 命令选股显式冲突归集修复
 
 [验证证据](docs/validation/workbuddy-p0-selection-conflict-admission-20261224.json)。父提交 `319c804352d0c0b1da9122fa8a5275da046b0a06`（WB-32，仅本地）。修前30项28通过、2失败：显式冲突标记被 `eligiblePick` 前置过滤，后续冲突归集不可达，误报 `data-missing`；同代码同时点异价原本已能正确报冲突，测试夹具并未缺少现行交易日或报价字段。
