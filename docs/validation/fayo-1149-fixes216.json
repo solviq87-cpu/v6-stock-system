@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "f2e3b7ea0b065d0b5ad821faf1c87215064e6911",
+  "through": "d91e21a9bf9279edcf369a238923bcfb72c9d018",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -480,6 +480,29 @@
       "evidence": [
         "fayo-1149-amount243.json",
         "fayo-1149-upgrade243.json"
+      ]
+    },
+    {
+      "commit": "d91e21a9bf9279edcf369a238923bcfb72c9d018",
+      "ids": [
+        "UI12",
+        "C07",
+        "C25",
+        "STATE05",
+        "STATE06",
+        "STATE08"
+      ],
+      "issue": "推送偏好保存与回读期间仍可改写表单，后续回读会覆盖新草稿",
+      "cause": "保存标记仅防重复提交，未锁定同一修订的可编辑字段",
+      "repair": "从提交至权威回读结束暂禁编辑。缺回读或缺权限保持禁用，不重发，不改通道",
+      "result": "两宽各三项中断，写入各一次。失败前后版本、回读、拒权和409保留并发值已核，未外发",
+      "files": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/scripts/verify-push-policy.py"
+      ],
+      "evidence": [
+        "fayo-1149-policy247.json",
+        "fayo-1149-upgrade247.json"
       ]
     }
   ],

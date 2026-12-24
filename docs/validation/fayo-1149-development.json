@@ -114,8 +114,8 @@
   },
   "exclusiveCounts": {
     "正式签收": 949,
-    "候选完成": 46,
-    "已完成开发、等待集成": 122,
+    "候选完成": 47,
+    "已完成开发、等待集成": 121,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 62,
     "外部条件阻断": 42
@@ -142,8 +142,8 @@
     "5": "外部条件阻断"
   },
   "counts": {
-    "已完成开发及验证": 995,
-    "已完成开发、等待集成": 122,
+    "已完成开发及验证": 996,
+    "已完成开发、等待集成": 121,
     "已完成开发、等待交易时段验证": 8,
     "仍需实际开发": 62,
     "外部条件阻断": 42
@@ -396,7 +396,6 @@
         "SYS47",
         "UI03",
         "UI04",
-        "UI12",
         "UI13",
         "ACT14"
       ],
@@ -669,7 +668,7 @@
       ]
     }
   },
-  "candidateVerified": 46,
+  "candidateVerified": 47,
   "totals": {
     "read": 64,
     "outstandingRoutes": 4,
@@ -3729,7 +3728,7 @@
       ],
       "reviewProof": "fayo-1149-prefs216.json",
       "state": 2,
-      "basis": "双端取消不写，60/0/5 分钟冷却只变更原字段，C07/C25 与服务端逐版一致。实际外发未授权，未签收。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
+      "basis": "双端取消不写，60/0/5 分钟冷却只变更原字段，C07/C25 与服务端逐版一致。实际外发未授权，未签收。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
       "isolatedSessionTransitionProof": "fayo-1149-session-transition.json",
       "cooldownProof": "fayo-1149-preference-cooldown.json",
       "watchCapacityProof": "fayo-1149-watch-capacity.json",
@@ -3747,7 +3746,8 @@
         "fayo-1149-push-policy.json",
         "fayo-1149-policy-start.json"
       ],
-      "logRefreshProof": "fayo-1149-logs239.json"
+      "logRefreshProof": "fayo-1149-logs239.json",
+      "policy247Proof": "fayo-1149-policy247.json"
     },
     {
       "id": "C08",
@@ -4068,14 +4068,15 @@
       ],
       "reviewProof": "fayo-1149-prefs216.json",
       "state": 2,
-      "basis": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。",
+      "basis": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
       "cooldownProof": "fayo-1149-preference-cooldown.json",
       "policyProof": [
         "fayo-1149-push-policy.json",
         "fayo-1149-policy-start.json"
       ],
       "channelEntryProof": "fayo-1149-channel-entry.json",
-      "channelInterruptionProof": "fayo-1149-channel217.json"
+      "channelInterruptionProof": "fayo-1149-channel217.json",
+      "policy247Proof": "fayo-1149-policy247.json"
     },
     {
       "id": "C26",
@@ -10574,7 +10575,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮25条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮26条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10600,6 +10601,7 @@
       "basis": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。 e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
+      "upgrade247Proof": "fayo-1149-upgrade247.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "rankMatrixProof": "fayo-1149-matrix211.json",
       "matrix218Proof": "fayo-1149-matrix218.json",
@@ -11486,6 +11488,7 @@
       "basis": "0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。 e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
+      "upgrade247Proof": "fayo-1149-upgrade247.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "rankMatrixProof": "fayo-1149-matrix211.json",
       "matrix218Proof": "fayo-1149-matrix218.json",
@@ -11670,6 +11673,7 @@
       "basis": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。 e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。",
       "upgrade215Proof": "fayo-1149-upgrade215.json",
       "ci215Proof": "fayo-1149-ci215.json",
+      "upgrade247Proof": "fayo-1149-upgrade247.json",
       "matrix218Proof": "fayo-1149-matrix218.json",
       "upgrade217Proof": "fayo-1149-upgrade217.json",
       "checkRunProof": "fayo-1149-ci196.json",
@@ -12053,8 +12057,8 @@
     {
       "id": "UI12",
       "signed": false,
-      "state": 2,
-      "basis": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
+      "state": 1,
+      "basis": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
       "manualInspectionProof": [
         "fayo-1149-frozen-inspection.json",
         "fayo-1149-detail-inspection.json"
@@ -12068,7 +12072,10 @@
       "channelEntryProof": "fayo-1149-channel-entry.json",
       "channelInterruptionProof": "fayo-1149-channel217.json",
       "logRefreshProof": "fayo-1149-logs239.json",
-      "remainingCondition": "从 C07 到 C11、C25 在隔离配置核保存、拒权、失败回滚与刷新回读，不调用真实发送。"
+      "policy247Proof": "fayo-1149-policy247.json",
+      "paperRevisionProof": "fayo-1149-paper-revisions-193.json",
+      "reviewWindow": "配置、巡检和回读回执已备，可复核",
+      "remainingCondition": "仅复核写入回执迁移，覆盖隔离双盘、持仓静音与风险巡检。真实外发、验证码和通道送达另按原号待验。"
     },
     {
       "id": "UI13",
@@ -12301,9 +12308,10 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
       "offline202Proof": "fayo-1149-offline202.json",
       "logRefreshProof": "fayo-1149-logs239.json",
+      "policy247Proof": "fayo-1149-policy247.json",
       "remainingCondition": "断网后核旧快照标记、写操作限制和重连后的权威回读。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
@@ -12311,13 +12319,14 @@
       "signed": false,
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "archiveMatrixProof": "fayo-1149-matrix207.json",
       "rankMatrixProof": "fayo-1149-matrix211.json",
       "channelInterruptionProof": "fayo-1149-channel217.json",
       "newsContentionProof": "fayo-1149-contention234.json",
       "deviceActionProof": "fayo-1149-device237.json",
+      "policy247Proof": "fayo-1149-policy247.json",
       "remainingCondition": "逐依赖注入超时、错误码和坏回包，核独立模块继续读取。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {
@@ -12344,7 +12353,7 @@
       "reviewProof": "fayo-1149-offline-recovery.json",
       "marketRecoveryProof": "fayo-1149-snapshot-interruption.json",
       "state": 2,
-      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
+      "basis": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "offline202Proof": "fayo-1149-offline202.json",
       "sessionRecoveryProof": "fayo-1149-session214.json",
@@ -12357,6 +12366,7 @@
       "newsContentionProof": "fayo-1149-contention234.json",
       "deviceActionProof": "fayo-1149-device237.json",
       "logRefreshProof": "fayo-1149-logs239.json",
+      "policy247Proof": "fayo-1149-policy247.json",
       "remainingCondition": "从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {

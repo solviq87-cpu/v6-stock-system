@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==25
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==26
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,9 +5038,31 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮25条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮26条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
+    file247,pol247=receipt('policy247')
+    upgrade247,up247=receipt('upgrade247')
+    failures247,controls247,permissions247=pol247['interrupted'],pol247['regression'],pol247['permissions']
+    require(pol247['commit']==fixes['through']==fixes['rows'][-1]['commit']==up247['packages'][-1]['sha']
+            and up247['packages'][-1]['sha256']=='0c52e079c82eb33ff583cd176ddefbd0ae463800830278b4427e811cc6656b4b'
+            and not up247['completeForScope'] and [v['checked'] for v in up247['views']]==[13,25,13,25]
+            and all(r['isolated'] and not r['notifications'] and not r['errors'] for r in [failures247,controls247])
+            and permissions247['viewerConfigDenied'] and permissions247['conflict']==409
+            and permissions247['conflictingCapPreserved'] and not permissions247['pushCalls']
+            and [(v['width'],v['phase']) for v in failures247['checks']]==[
+                (w,phase) for w in (1440,390) for phase in ('read','before-send','after-commit','readback')]
+            and [v['revision'] for v in failures247['checks']]==[0,0,1,2,3,3,4,5]
+            and all(v['daily']==v['serverDaily']==[15,15,0,7,0,0,7,0][i]
+                    and v['cards']==['C07','C25'] and (v['phase']=='read' or
+                    v['requests']==[['POST',True],['GET',True]]) for i,v in enumerate(failures247['checks'])),
+            '设置提交、回读、权限或升级验证不符')
+    for entry in result:
+        if entry['id']=='UI12':
+            require(entry['state']==2 and not entry['signed'],'UI12 原状态变更')
+            entry.update(state=1)
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade247Proof=upgrade247)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -7713,7 +7735,7 @@ def build():
             and all(h242['listingDates'].values()) and h242['downloaded']==0 and h242['retained']==2658
             and h242['shortListings']==[dict(code='301661',listedDate='2026-12-08',maxBars=11)]
             and h242['commit']==fixes['rows'][23]['commit']==up243['packages'][0]['sha']
-            and a243['commit']==fixes['through']==fixes['rows'][-1]['commit']==up243['packages'][-1]['sha']
+            and a243['commit']==fixes['rows'][24]['commit']==up243['packages'][-1]['sha']
             and up243['packages'][-1]['sha256']=='ab3f750e1287ab408403957ea2f971c85a08b88b9439a7de811ec5fd517dcc38'
             and not up243['completeForScope'] and [v['checked'] for v in up243['views']]==[13,25,13,25]
             and a243['before']['matchedDigest']==a243['after']['matchedDigest']
@@ -7743,6 +7765,15 @@ def build():
     for entry in result:
         if entry['id'] in ('REPORT04','C03','C20','REPORT14'):
             entry.update(matrix244Proof=file244)
+    require(controls247['checks']==checks96,'设置回执与原双宽正常及残缺回执对照不符')
+    for entry in result:
+        if entry['id'] in ('UI12','C07','C25','STATE05','STATE06','STATE08'):
+            entry.update(policy247Proof=file247)
+            entry['basis']+=' C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。'
+        if entry['id']=='UI12':
+            entry.update(paperRevisionProof=paper193_file,
+                         reviewWindow='配置、巡检和回读回执已备，可复核',
+                         remainingCondition='仅复核写入回执迁移，覆盖隔离双盘、持仓静音与风险巡检。真实外发、验证码和通道送达另按原号待验。')
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
