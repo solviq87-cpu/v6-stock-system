@@ -10156,7 +10156,8 @@
       "signed": false,
       "proof": "fayo-1149-radar191.json",
       "state": 1,
-      "basis": "按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。"
+      "basis": "按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。",
+      "signalContentionProof": "fayo-1149-signal235.json"
     },
     {
       "id": "R09",
@@ -10546,7 +10547,7 @@
       "id": "REPORT12",
       "signed": false,
       "state": 1,
-      "basis": "本轮17条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+      "basis": "本轮18条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
       "repairProof": "fayo-1149-fixes216.json",
       "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
     },
@@ -10586,7 +10587,8 @@
       "upgrade224Proof": "fayo-1149-upgrade224.json",
       "upgrade227Proof": "fayo-1149-upgrade227.json",
       "upgrade228Proof": "fayo-1149-upgrade228.json",
-      "ci231Proof": "fayo-1149-ci231.json"
+      "ci231Proof": "fayo-1149-ci231.json",
+      "upgrade235Proof": "fayo-1149-upgrade235.json"
     },
     {
       "id": "MD01",
@@ -11147,8 +11149,9 @@
       ],
       "reviewProof": "fayo-1149-rule224.json",
       "state": 2,
-      "basis": "原台账留证（待集成复核） · 隔离工程证据 · sys81tap 29/32/34 冻结得分、迟到特征和修改标签，不代表全部风险或外发已追溯。",
+      "basis": "原代码完整待集成 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。",
       "invalidationProof": "fayo-1149-transition221.json",
+      "signalContentionProof": "fayo-1149-signal235.json",
       "remainingCondition": "同一信号记录原报价、规则版本、命中与排除、风险判据及通知决策，核对只读复查可重现原判断。"
     },
     {
@@ -11270,10 +11273,11 @@
       ],
       "reviewProof": "fayo-1149-workspace173.json",
       "state": 2,
-      "basis": "原代码完整待集成 另核486条新闻和17股694条雷达，按时间截点保留483条，五类查询完整回包摘要一致。未证长期并发。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。",
+      "basis": "原代码完整待集成 另核486条新闻和17股694条雷达，按时间截点保留483条，五类查询完整回包摘要一致。未证长期并发。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。",
       "archiveMixProof": "fayo-1149-mix208.json",
       "remainingCondition": "已核新闻写锁与雷达并行读，仍需其他存储的多写者竞争与跨窗口增长记录。",
-      "newsContentionProof": "fayo-1149-contention234.json"
+      "newsContentionProof": "fayo-1149-contention234.json",
+      "signalContentionProof": "fayo-1149-signal235.json"
     },
     {
       "id": "SYS17",
@@ -11458,7 +11462,8 @@
       "upgrade224Proof": "fayo-1149-upgrade224.json",
       "upgrade227Proof": "fayo-1149-upgrade227.json",
       "upgrade228Proof": "fayo-1149-upgrade228.json",
-      "ci231Proof": "fayo-1149-ci231.json"
+      "ci231Proof": "fayo-1149-ci231.json",
+      "upgrade235Proof": "fayo-1149-upgrade235.json"
     },
     {
       "id": "SYS33",
@@ -11631,7 +11636,8 @@
       "upgrade224Proof": "fayo-1149-upgrade224.json",
       "upgrade227Proof": "fayo-1149-upgrade227.json",
       "upgrade228Proof": "fayo-1149-upgrade228.json",
-      "ci231Proof": "fayo-1149-ci231.json"
+      "ci231Proof": "fayo-1149-ci231.json",
+      "upgrade235Proof": "fayo-1149-upgrade235.json"
     },
     {
       "id": "STR01",
@@ -12224,9 +12230,10 @@
       "id": "STATE04",
       "signed": false,
       "state": 2,
-      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。",
+      "basis": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。",
       "batchOrderProof": "fayo-1149-batch-order.json",
       "decimalScanProof": "fayo-1149-decimal209.json",
+      "signalContentionProof": "fayo-1149-signal235.json",
       "remainingCondition": "保留两份矛盾原件，核异常隔离与同批无关证券继续处理。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。"
     },
     {

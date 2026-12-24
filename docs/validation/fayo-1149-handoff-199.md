@@ -154,3 +154,7 @@ node --test --test-name-pattern='SYS23:' V6_BO/tests/risk-workbench-runtime-noti
 ## SYS16、STR08、STATE06、STATE08 · 234
 
 在 V6_BO 下执行 node scripts/verify-archive-contention.cjs /workspace/live/saved140/public-evidence。复用208原件，隔离副本追加末批3条，第一条链接后暂停，第二进程无法读半批或竞争写入，独立雷达17股694条摘要与208相同。写毕重试3条均按原事件复用。历史截点483条与全量486条摘要均未变。python scripts/verify-news-contention.py 输出路径 /workspace/live/saved140/public-evidence/news-evidence 单独验证原页。双宽编辑000560同截点200、受控锁422、解锁200，旧标题清除，恢复原事件。未覆盖长稳及其他库写入。
+
+## SYS16 / R08 信号并发写入 · 235
+
+c8243106 修复并发落盘后错误报告新增及未核目标身份。两例修复前失败，修复后相关130项通过、0跳过。node V6_BO/scripts/verify-signal-contention.cjs /workspace/live/saved140/public-evidence/signal-evidence 用两个独立进程重放12月22日17股694份公开原件。合计新增694、复用694，全部内容和原记录时间一致。不是盘中新命中验证。候选包按直接父提交 c65d61e2 与 c8243106 核对两宽历史样本13命中25评分，SHA256 5b8f5d0d107f0787268a9892238df7cd2a08ff5163d24a85a205fca2d2d5636b。旧包7979c9cf并非直接父提交，首次校验拒绝，未放宽包内文件核验。

@@ -1,6 +1,6 @@
 {
   "base": "c0ee8a98b4cffc7ac4bbf7d7c177ebd49d75943b",
-  "through": "7979c9cfbe263c294bd22282f42c29402933f7dd",
+  "through": "c8243106e8b8c85be0b2885fe4dfeb65de25e45a",
   "rows": [
     {
       "commit": "2531f20f375223a4476a30753324a641d2062a21",
@@ -318,6 +318,24 @@
       "evidence": [
         "fayo-1149-pressure229.json",
         "fayo-1149-upgrade228.json"
+      ]
+    },
+    {
+      "commit": "c8243106e8b8c85be0b2885fe4dfeb65de25e45a",
+      "ids": [
+        "SYS16",
+        "R08"
+      ],
+      "issue": "两个进程写入同一信号可同时报告新增，冲突原件未被拒绝",
+      "cause": "竞争路径只校验文件完整性，未核信号身份和证据指纹",
+      "repair": "初读和并发写入共用身份核验，竞争失败方返回复用，清理本次创建的临时文件",
+      "result": "130项通过，双进程各写694条原档，694新增、694复用，逐条保留首份原件",
+      "files": [
+        "V6_BO/src/core/production-signal-journal.js"
+      ],
+      "evidence": [
+        "fayo-1149-signal235.json",
+        "fayo-1149-upgrade235.json"
       ]
     }
   ],

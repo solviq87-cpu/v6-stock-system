@@ -5030,7 +5030,7 @@ def build():
             and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
             and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
             '候选运行包、CI及修复范围需要一致')
-    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==17
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==18
             and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
                     and all(r[k].strip() for k in ('issue','cause','repair','result'))
                     and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
@@ -5038,7 +5038,7 @@ def build():
     for entry in result:
         if entry['id']=='REPORT12':
             require(entry['state']==4,'修复记录原始状态不符')
-            entry.update(state=1,repairProof=fixes_file,basis='本轮17条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮18条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
         if entry['id'] in ('REPORT14','SYS32','SYS49'):
             entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
@@ -7492,7 +7492,7 @@ def build():
             and stress['openingSell']==dict(locked=1000,oneTickInside=1000)
             and stress['buy']==dict(orders=1004,blocked=1003,filled=1,cash=0,repeatedFills=0)
             and up227['packages'][-1]['sha']==up228['packages'][0]['sha']==fixes['rows'][15]['commit']
-            and up228['packages'][-1]['sha']==fixes['through']==fixes['rows'][16]['commit']
+            and up228['packages'][-1]['sha']==fixes['rows'][16]['commit']
             and up228['packages'][-1]['sha256']=='06dcfa8fd6e4331faf2ccdb1074d91d17f538df51b0fdbdd30fbb71ffe617f8c'
             and all(not r['completeForScope'] and [v['checked'] for v in r['views']]==[13,25,13,25] for r in (up227,up228)),
             '离线压力验证或候选运行包不匹配')
@@ -7572,6 +7572,23 @@ def build():
             entry['basis']+=' 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。'
         if entry['id']=='SYS16':
             entry.update(remainingCondition='已核新闻写锁与雷达并行读，仍需其他存储的多写者竞争与跨窗口增长记录。')
+    file235,signals235=receipt('signal235')
+    upgrade235,up235=receipt('upgrade235')
+    require(signals235['day']==mixed['inputs']['day'] and not signals235['live']
+            and signals235['originalsEqual'] and len(signals235['totals'])==2
+            and signals235['total']==mixed['inputs']['signals']==694
+            and all(r['reused']+r['added']==694 for r in signals235['totals'])
+            and all(sum(r[k] for r in signals235['totals'])==694 for k in ('reused','added'))
+            and signals235['commit']==fixes['through']==fixes['rows'][-1]['commit']==up235['packages'][-1]['sha']
+            and up235['packages'][-1]['sha256']=='5b8f5d0d107f0787268a9892238df7cd2a08ff5163d24a85a205fca2d2d5636b'
+            and not up235['completeForScope'] and [v['checked'] for v in up235['views']]==[13,25,13,25],
+            '雷达信号跨进程新增、复用与候选包不一致')
+    for entry in result:
+        if entry['id'] in ('SYS16','R08','SYS06','STATE04'):
+            entry.update(signalContentionProof=file235)
+            entry['basis']+=' 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade235Proof=upgrade235)
     signed_count=apply_signoffs(result,tasks)
     retention_file223,ret223=receipt('retention223')
     _,inv223=receipt('integration211')
