@@ -3,6 +3,17 @@
 [验证证据](docs/validation/workbuddy-staged-uniform-recheck-20261225-15.json)。批前 `git ls-remote` 与本地同为 `cd775109`、无未推送提交、台账五类不变；按 recon-wb112 侦察的前三项直接并行开发，C4/C5 保留为下一批备料。4 个测试文件（3 新 + 1 既有断言同步）组合 38/38/0、0 skipped；各代理以 `git show HEAD` 覆盖做红态（C1 0/6→6/6、C2 1/6→6/6、C3 1/8→8/8 且含同步既有测试 1/9→26/0），主代理另以 HEAD 覆盖 3 个生产文件做统一红态 21/2/19（19 项功能失败 + 两份冻结门通过；`runtime-acceptance-view.test.mjs` 因 HEAD 缺导出而 ESM 链接错误中止，属预期红态）→ 绝对路径恢复后复跑绿态 38/38/0，恢复后 `git diff --stat` 与批前逐字一致。C37 86/62/24、C03 40/33/7 失败编号 `[13,14,16,22,27,29,38]` 与基线逐条一致；三项相邻组合主代理独立复跑 68/68/0、79/79/0、51/51/0，C3 B 既有失败组合 53/46/7 编号 `[22,23,41,42,43,44,50]` 改前/改后一致，C3 所有权组合 47 项既有 Windows 环境门失败编号不变，均为既有登记失败（0700 研究目录、util-linux flock 缺失、acceptance-private-permissions-required 及同源断言），条件跳过 0、不计通过。`npm run check` failures=[]、`git diff --check`=0、7 个代码文件语法检查全通过；4 个已跟踪文件共 320 insertions/3 deletions（含 `runtime-acceptance-view.test.mjs` 一处导入与一处精确断言同步，属真实测试合同变更非环境门）；闭包 456 文件、implementationFingerprint `8ed5dc7b…`、SEEDS=26、policyFiles=16、research-workspace 24、signal FILES=25 与 buildSignalRuleSourceManifest 25 文件/complete 不变，旧诊断不需重跑。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
 
 
+
+## 2026-12-25 · WB-20261225-114 交易成本压力回测完整业务闭环（停止零碎接线，闭合核心业务）
+
+- 证据：V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-20261225.json、V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-display-20261225.json。
+- 根因：src/strategy/cost-stress.js 已实现四场景成本压力回测（未复权价格、公司行为、样本外区间、OHLCV、source/strategyId 严格门）且有单测，但生产代码零消费者；src/core/complete-workbench.js 已有对称的 multiWindowValidation 全链模板。
+- 完整闭环：runCompleteWorkbench 新增 includeCostStress 布尔门与 costStressOptions 数值白名单（feeBps/slippageBps/sellTaxBps/splitDay/end/initialCash，未知键拒绝）→ 同一份 validateDataset(history) 严格映射 splitDay/end/tradingDates/source/上下文键白名单 → 唯一 require('../strategy/cost-stress').costStress(options) → 四场景形状门与 costStressPassed 描述性三态 → 17 键 observed 或 try/catch 诚实 unavailable（不补零、不改既有回测/纸面/策略结果）→ 返回字段纯追加 → public/assets/complete-workbench.js 既有渲染链 renderCostStress 逐项列示四场景、dl/dt/dd 与固定只读标注 → 三处既有 cleanup/render 精确断言最小同步。
+- 契约：observed 17 键、unavailable 8 键、四场景 12 键固定名顺序、五项不变量（canTrade/verifiedLive/weightsChanged/autoModified/readOnly）、scope=offline-cost-stress-readonly、costStressPassed 三态；固定标注写明不等于真实交易成本/收益认证/策略准入/验收通过，未观察不等于正常，禁止缺失补零与固定亏损承诺。前后端逐字一致。
+- 主代理统一复验：统一红态（HEAD 覆盖两生产文件）67/18/49 → 绝对路径恢复绿态见本批统一复验证据；后端 36/36/0（红 36/1/35）、前端新测试 11/11/0、六文件组合 42/41/1（仅已登记 #15）；相邻 7 文件组合改前/改后 66/65/1（#4，HEAD 覆盖实测同源），失败编号逐条一致；条件跳过 0。
+- 项目检查 npm run check failures=[]、git diff --check 0、生产与两新测试语法通过；闭包 456 文件、指纹 8ed5dc7b…、SEEDS 26 / policyFiles 16 / research-workspace 24 / signal FILES 25、buildSignalRuleSourceManifest complete/25 全不变。
+- 同花顺接入直接继承提交 37c0300e（hithink-history.js 等），本批零同花顺改动、零重复开发；1229 项五类不变，C03/C37 未签收；未合并、未部署、未实发、未交易、零新增费用。
+
 ## 2026-12-25 · WB-20261225-113 C4/C5 两项真实业务增量（风险工作台运行时只读明细、第三链需求映射只读文本）
 
 - 证据：V6_BO/docs/validation/workbuddy-risk-workbench-runtime-readout-20261225.json、V6_BO/docs/validation/workbuddy-tianshu-readiness-mapping-readout-20261225.json。

@@ -3,6 +3,11 @@
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
 
+
+## 2026-12-25 · WorkBuddy WB-114 交易成本压力回测完整业务闭环
+
+证据：V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-20261225.json、V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-display-20261225.json。闭合 runCompleteWorkbench → costStress → 17 键 observed/8 键 unavailable 回执 → renderCostStress 四场景逐项只读明细 → 三处精确断言同步；描述性 costStressPassed 三态不构成准入或验收。同花顺接入继承 37c0300e，零重复开发。闭包 456 / 指纹 8ed5dc7b… / 四名单不变；未合并、未部署、不擅自签收、零新增费用。下批继续按「完成一个完整业务闭环再进入下一个」推进自主学习净化与行情历史底座核心链。
+
 ## 2026-12-25 · WorkBuddy WB-113 C4/C5 两项真实业务增量与自指基线门根因修复
 
 证据：V6_BO/docs/validation/workbuddy-risk-workbench-runtime-readout-20261225.json、V6_BO/docs/validation/workbuddy-tianshu-readiness-mapping-readout-20261225.json。C4 把 risk-workbench-runtime.js 的 runtime 14 键只读诊断逐项接进原风险工作台页；C5 把 requirementMapping/localWorkflowReceipts/gaps 严格门只读文本接进 tianshu.html 第三链。统一红 26/12/14 → 绿 26/26/0，C5 一次复核 18/18/0，项目检查与闭包指纹/四名单全通过。tianshu-readiness-trace-text.test.mjs 归一化 git show HEAD 自指基线，未放宽门。保留阻塞：Windows 0700/flock/symlink/网络 schannel 等环境门；零新增费用，不合并、不部署、不擅自签收。
