@@ -31,6 +31,21 @@ function timeLabel(value){
   ?digits.replace(/(..)(..)(..)/,'$1:$2:$3'):null;
 }
 const rate=(numerator,denominator)=>denominator?format(numerator/denominator*100,1)+'%':'—';
+// 封单占流通市值的只读描述性比值：与凤凰交接的 sealRatio = fund/ltsz*100 同口径。
+// 仅当同源两项观测均为有限数且流通市值为正、比值落在 0~100% 时才计算；
+// 缺失、非法或口径不明一律返回 null，不补零、不拿成交额或总市值代入。
+// 总市值筛选口径（沪深主板 50 至 150 亿元）是另一条独立口径，不与流通市值混用。
+export function sealFloatCapRatioPct(row){
+ const cap=row?.floatCap,seal=row?.sealAmount;
+ if(!finite(cap)||cap<=0||!finite(seal)||seal<0)return null;
+ const ratio=100*seal/cap;
+ return Number.isFinite(ratio)&&ratio>=0&&ratio<=100?ratio:null;
+}
+export function sealFloatCapFacts(row){
+ const ratio=sealFloatCapRatioPct(row);
+ return [['流通市值',money(row?.floatCap)],['封单 / 流通市值',ratio==null?'—':format(ratio,2)+'%']];
+}
+const SEAL_FLOAT_CAP_NOTE='封单 / 流通市值为只读描述性比值，只使用流通市值口径；本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不与流通市值混用；不等于可成交性、收益或风险认证。';
 
 export function cloudReport(state,supplement){
  const day=closeSessionDay(state)||reviewDate(state.review?.date);
@@ -315,9 +330,11 @@ export function renderCloseReview(ctx,additional){
    h('dl',{class:'fy-close-facts'},[
     ['连板高度',levelName(chosen.level)],['首次封板',chosen.firstSeal||'—'],['最后封板',chosen.lastSeal||'—'],
     ['开板次数',count(chosen.breakCount,' 次')],['换手率',finite(chosen.turnover)?format(chosen.turnover,2)+'%':'—'],
-    ['成交额',money(chosen.amount)],['封单金额',money(chosen.sealAmount)],['主力净额',money(chosen.mainInflow)]
+    ['成交额',money(chosen.amount)],['封单金额',money(chosen.sealAmount)],...sealFloatCapFacts(chosen),
+    ['主力净额',money(chosen.mainInflow)]
    ].filter(([,value])=>value!=='—').map(([label,value])=>h('div',{},h('dt',{},label),h('dd',{},value)))),
    chosen.flowSource&&h('small',{class:'fy-muted'},chosen.flowSource+' · '+report.day),
+   h('small',{class:'fy-muted','data-seal-float-cap-note':true},SEAL_FLOAT_CAP_NOTE),
    chosen.streak&&h('p',{class:'fy-muted'},'区间累计 '+chosen.streak),
    chosen.reasonUrl?safeLink(chosen.reasonUrl,chosen.reasonSource):chosen.reason?h('small',{class:'fy-muted'},chosen.reasonSource+' · '+report.day):
     safeLink('https://basic.10jqka.com.cn/'+chosen.code+'/event.html','核对同花顺 F10')):null;
