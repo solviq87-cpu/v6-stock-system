@@ -65,3 +65,38 @@ test('same close uses existing three-lot comparison, preserves share precision a
  write([lots,{...shares,volume:40301}]);assert.equal(read(at),null);
  write([lots,{...shares,quoteSource:'tencent'}]);assert.equal(read(at),null);
 });
+
+test('adverse provenance declarations never enter the closing reference map',t=>{
+ const {read,write}=fixture(t);
+ for(const adverse of [
+  {retracted:true},{withdrawn:true},{revoked:true},{invalidated:true},{superseded:true},{expired:true},
+  {simulated:true},{synthetic:true},{fixture:true},{mock:true},{testSample:true},
+  {retractedAt:at},{withdrawnAt:at},{revokedAt:at},{invalidatedAt:at},{supersededAt:at},{expiredAt:at},
+  {quoteRetractedAt:at},{quoteWithdrawnAt:at},{quoteRevokedAt:at},{quoteInvalidatedAt:at},
+  {quoteSupersededAt:at},{quoteExpiredAt:at},
+  {evidenceStatus:'conflict'},{evidenceStatus:'conflicting'},{evidenceStatus:'retracted'},
+  {evidenceStatus:'simulated'},{quoteStatus:'expired'},{quoteStatus:'mock'}]){
+  write([{...row,...adverse}]);
+  assert.equal(read(at),null,`不利声明 ${JSON.stringify(adverse)} 不应进入 reference`);
+ }
+});
+
+test('clean rows and explicit false declarations keep the original reference behaviour',t=>{
+ const {read,write}=fixture(t);
+ write([row]);assert.deepEqual(read(at).get(row.code),row);
+ write([{...row,retracted:false,simulated:false,expiredAt:null,evidenceStatus:'consistent-research-only'}]);
+ assert.deepEqual(read(at).get(row.code).price,row.price);
+ assert.equal(read(at).get(row.code).retracted,false);
+});
+
+test('an adverse row is skipped without poisoning clean codes or duplicate selection',t=>{
+ const {read,write}=fixture(t);
+ const clean={...row,code:'600519',price:1800};
+ write([{...row,retracted:true},clean]);
+ assert.equal(read(at).has(row.code),false);
+ assert.deepEqual(read(at).get(clean.code),clean);
+ write([row,{...row,retracted:true,quoteAt:at-4000}]);
+ assert.deepEqual(read(at).get(row.code),row);
+ write([{...row,quoteAt:at-4000},{...row,simulated:true}]);
+ assert.deepEqual(read(at).get(row.code).quoteAt,at-4000);
+});
