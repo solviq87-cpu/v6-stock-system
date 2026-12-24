@@ -1,0 +1,41 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-99",
+ "workItem": "dtlRerunConsumerRegistry.gaps 逐项接进系统就绪后端投影、前端投影与原面板",
+ "capturedAt": "2026-12-24T22:40:00+08:00",
+ "baselineHead": "df63e2e",
+ "scope": "V6_BO/src/core/system-readiness.js（:12-42 新增 projectDtlRerunGapRows 七键白名单严格门、:57 单次投影、:65 用 !gapRows 替换旧 !gaps.every 门、:70 返回 12 键含 gaps）、V6_BO/public/nova/readiness-diagnostics.mjs（:90 regKeys 11→12、:94-115 regGapRows 逐项门、:116-128 追加 gapCount/算术校验与 gaps 投影）、V6_BO/public/nova/operations.js（:2039-2040 dtl-receipts 段追加固定标注 notice + 七列只读 table slice(0,128)）、既有测试 V6_BO/tests/system-readiness-dtl-rerun-registry.test.js（:13-15 PROJECTED_KEYS 11→12）与 V6_BO/tests/readiness-dtl-frontend-readout.test.mjs（:68 伪造项 r.gaps=[]→'none'、:110 合法缺口用例补合规 gaps 行）、新建 V6_BO/tests/readiness-dtl-registry-gaps-readout.test.mjs（309 行、7 用例）、新增本证据。fayo-readiness-diagnostics.test.mjs 无精确键断言、未改。",
+ "rootCause": "V6_BO/src/core/dtl-rerun-schedule.js:50-62 dtlRerunRegistryReport 的 gaps[] 由 map.rows 过滤 missingActions 后映射 7 键；中间 V6_BO/src/core/system-readiness.js:20-42 压成 gapCount（11 键白名单）、挂 :386；前端 readiness-diagnostics.mjs:87-100 只校 gapCount 算术、operations.js:2025-2035 只显「缺口 N」。同面板 operations.js:2018 的 evidenceGapLedger.gaps 却已有逐行 table，门禁强度明显不一致；grep -rn 'missingActions|no-original-consumer-in-repo' V6_BO/public/ 原为 0。",
+ "consumer": "dtlRerunRegistryReport() → buildSystemReadiness → /api/system/readiness（server.js:31038-31050）→ projectReadinessDiagnostics → readinessPanel（WB-84/91 已闭合链）。",
+ "implementation": "后端只允许投影严格 allowlist 的 gaps 逐项（7 键白名单）：key 字符串、conditionIds 字符串数组、owner、kind、missingActions[] 仅含 consume/withdraw 且长度 1 或 2（去重）、gap 恰为 'no-original-consumer-in-repo'、resolution 恰为固定串；算术 fullyRegistered+gaps.length===totalKeys、gapCount===gaps.length、registeredConsume/registeredWithdraw≤totalKeys；flags acceptanceClaimed=false、canTrade=false、researchOnly=true；无 64hex。任一不符整个 dtlRerunConsumerRegistry 保持 null（fail-closed，不补零、不把未注册写成已验收）；前端投影门同步扩 gaps 并逐项校验、不符整块 null；面板在 dtl-receipts 段内追加只读 table（沿用既有 el/table/notice/date 与 data-readiness-detail 风格），列出 key/conditionIds/owner/kind/missingActions/gap/resolution，空 gaps 提示不补造行，registry=null 逐项「待核验」。固定标注「仅为原注册表缺口对照，不等于验收声明或生产注册完成」「不补造消费者、不生成交易或通知入口」。不改既有三段面板文案与顺序、不新增请求/定时器/控件/innerHTML、不动 projectReadinessDiagnostics 其它七类投影与 dtl 两门。",
+ "verification": {
+  "redGreen": "同一命令 node --test 四文件（新测试 + readiness-dtl-frontend-readout.test.mjs + system-readiness-dtl-rerun-registry.test.js + fayo-readiness-diagnostics.test.mjs）：绿1 27/26/1 → git show HEAD 分别覆盖三生产文件得红 27/16/11（新测试 7 项全红、gaps 逐项缺失）→ 恢复修复版绿2 27/26/1；skipped 0。主代理独立复跑同为 27/26/1，唯一失败 #27 与下述既有断言一致。",
+  "existingFailure": "V6_BO/tests/system-readiness-dtl-rerun-registry.test.js:108『pre-existing readiness fields equal the HEAD baseline』在 HEAD 生产文件状态（红态 test 27）同样失败：filter 去掉 dtlRerunConsumerRegistry 后 20 键 vs 未过滤 baseline 21 键，为 HEAD 既有断言 bug（WB-91 阶段已登记同一条），与本次改动无关，未擅自修改；无环境门、无条件跳过、不计通过。",
+  "testSync": "3 处既有精确键断言属真实测试合同变更（非环境门）：PROJECTED_KEYS 11→12、:58/:105 断言保留；readiness-dtl-frontend-readout.test.mjs 两处同步；两文件原有算术/flags 断言与 HEAD_BASELINE 冻结断言均未删改，:46 的 Object.keys().length 相对比较不受影响。新测试复用 raw()/HEAD_BASELINE/pick()、显式 V6_BO/repo 根路径（WB-93，无 cwd 依赖），覆盖合法逐行回显/固定标注、空 gaps 不补零、后端+前端伪造 key/枚举/去重/固定串/算术/flags 一律 null、七类投影逐字不变、无新 IO，以及「剥离新增块后与 HEAD 逐字一致」的源码纯度断言。",
+  "projectCheck": "node --check / node --input-type=module --check 全过；git diff --check 干净；三生产文件除新增/精确键同步块外与 HEAD 逐字一致；既有三段面板文案与顺序未动。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-12；3 个新测试组合 21/21/0，C37 86/62/24、C03 40/33/7 与 HEAD 基线一致。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "三落点均 OUT 456 文件闭包且不在四份名单，diagnosticImplementationManifest 实测 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4，旧诊断不需重跑；上游 dtl-rerun-schedule.js（IN 闭包）与 server.js 未动。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "真实注册表当前 17/17 全注册、gaps=[]，故线上真实面板暂时走「空缺口」只读提示；逐行表由合规 gaps 到达时生效。",
+  "既有基线断言 bug 如实登记、不擅自修改，避免以修测试之名降低既有验收强度。"
+ ],
+ "boundaries": {
+  "environmentGates": "项目既有 Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时、studio fixture 与间歇性网络集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": ["不改 dtl-rerun-schedule.js、server.js 或其它 public/ 文件", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "同面板门禁强度不一致与 dtl 注册缺口上下游接口缺口已闭合，gaps 逐项进入原系统就绪用户路径；红→绿 27/26/1→27/16/11→27/26/1 且唯一失败为既有断言 bug（HEAD 同样失败、已如实登记），闭包与指纹不变。不是全系统验收或正式签收。"
+}

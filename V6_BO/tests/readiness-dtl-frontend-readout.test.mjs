@@ -65,7 +65,7 @@ test('伪造注册表、字段缺失、算术或权限标志一律 fail-closed �
   r=>{r.fullyRegistered=16;},r=>{r.registeredConsume=16;},r=>{r.registeredWithdraw=16;},
   r=>{r.totalKeys=18;},r=>{r.fullyRegistered=NaN;},r=>{r.gapCount=Infinity;},
   r=>{r.totalKeys=-1;},r=>{r.registeredWithdraw=1.5;},r=>{r.gapCount='0';},
-  r=>{r.gaps=[];},r=>{r.gapCount=null;}]){
+  r=>{r.gaps='none';},r=>{r.gapCount=null;}]){
   const f=clone(base);mutate(f.dtlRerunConsumerRegistry);
   const p=project(f);assert.equal(p.status,'observed');
   assert.equal(p.dtlRerunConsumerRegistry,null);
@@ -107,6 +107,7 @@ test('伪造数据回执准备范围、状态枚举、counts 与非有限值一�
 test('合法缺口的注册表保持缺口与未验收，不把未注册写成已验收或零',()=>{
  const f=raw(),r=f.dtlRerunConsumerRegistry;
  r.fullyRegistered=16;r.gapCount=1;r.registeredConsume=16;r.registeredWithdraw=17;
+ r.gaps=[{key:'source-scope-receipt',conditionIds:['09.a'],owner:'DAT/C',kind:'receipt',missingActions:['consume','withdraw'],gap:'no-original-consumer-in-repo',resolution:'catalog owner registers consume/withdraw in code review'}];
  const p=project(f);assert.equal(p.status,'observed');
  assert.equal(p.dtlRerunConsumerRegistry.gapCount,1);
  assert.equal(p.dtlRerunConsumerRegistry.fullyRegistered,16);

@@ -12,7 +12,7 @@ const schedulePath=require.resolve('../src/core/dtl-rerun-schedule');
 const {dtlRerunRegistryReport}=require(schedulePath);
 const PROJECTED_KEYS=['schemaVersion','scope','registryValid','totalKeys',
  'registeredConsume','registeredWithdraw','fullyRegistered','gapCount',
- 'acceptanceClaimed','canTrade','researchOnly'];
+ 'acceptanceClaimed','canTrade','researchOnly','gaps'];
 const READINESS={now:9000,version:'v1'};
 const projected=()=>buildSystemReadiness(READINESS).dtlRerunConsumerRegistry;
 // Stub only the already-cached original module export; the production code

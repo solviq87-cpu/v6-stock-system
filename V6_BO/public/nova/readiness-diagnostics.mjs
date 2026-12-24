@@ -84,19 +84,48 @@ export function projectReadinessDiagnostics(raw,{now=Date.now(),expectedVersion=
  // fields already on buildSystemReadiness. A forged enum, a missing or extra
  // field, broken arithmetic or any non-finite/non-integer count stays unknown;
  // nothing is zero-filled and unregistered consumers never read as accepted.
+ // WB-99: the original registry's per-key gaps are projected row by row with
+ // the same strict seven-field allowlist as the backend summary.
  const reg=raw.dtlRerunConsumerRegistry;let dtlRerunConsumerRegistry=null;
- const regKeys=['schemaVersion','scope','registryValid','totalKeys','registeredConsume','registeredWithdraw','fullyRegistered','gapCount','acceptanceClaimed','canTrade','researchOnly'];
+ const regKeys=['schemaVersion','scope','registryValid','totalKeys','registeredConsume','registeredWithdraw','fullyRegistered','gapCount','acceptanceClaimed','canTrade','researchOnly','gaps'];
+ const regGapKeys=['key','conditionIds','owner','kind','missingActions','gap','resolution'];
+ const regText=v=>typeof v==='string'&&v.length>0&&v.length<=200&&
+  !/[\x00-\x1f\x7f]/.test(v)&&!/^[a-f0-9]{64}$/.test(v);
+ const regGapRows=rows=>{
+  if(!Array.isArray(rows)||rows.length>128)return null;
+  const seen=new Set(),out=[];
+  for(const row of rows){
+   if(!row||typeof row!=='object'||Array.isArray(row)||
+    Object.keys(row).length!==regGapKeys.length||!regGapKeys.every(k=>Object.hasOwn(row,k))||
+    !regText(row.key)||seen.has(row.key)||
+    !Array.isArray(row.conditionIds)||row.conditionIds.length<1||row.conditionIds.length>32||
+    !row.conditionIds.every(regText)||new Set(row.conditionIds).size!==row.conditionIds.length||
+    !regText(row.owner)||!regText(row.kind)||
+    !Array.isArray(row.missingActions)||row.missingActions.length<1||row.missingActions.length>2||
+    !row.missingActions.every(a=>a==='consume'||a==='withdraw')||
+    new Set(row.missingActions).size!==row.missingActions.length||
+    row.gap!=='no-original-consumer-in-repo'||
+    row.resolution!=='catalog owner registers consume/withdraw in code review')return null;
+   seen.add(row.key);
+   out.push({key:row.key,conditionIds:[...row.conditionIds],owner:row.owner,kind:row.kind,
+    missingActions:[...row.missingActions],gap:row.gap,resolution:row.resolution});
+  }
+  return out;
+ };
+ const gapRows=regGapRows(reg?.gaps);
  if(reg&&typeof reg==='object'&&!Array.isArray(reg)&&Object.keys(reg).length===regKeys.length&&regKeys.every(k=>Object.hasOwn(reg,k))&&
   reg.schemaVersion===1&&reg.scope==='dtl-rerun-consumer-registry-report'&&reg.registryValid===true&&
   reg.acceptanceClaimed===false&&reg.canTrade===false&&reg.researchOnly===true&&
   ['totalKeys','registeredConsume','registeredWithdraw','fullyRegistered','gapCount'].every(k=>count(reg[k])!==null)&&
-  reg.fullyRegistered+reg.gapCount===reg.totalKeys&&reg.registeredConsume<=reg.totalKeys&&
+  gapRows&&gapRows.length===reg.gapCount&&
+  reg.fullyRegistered+gapRows.length===reg.totalKeys&&reg.registeredConsume<=reg.totalKeys&&
   reg.registeredWithdraw<=reg.totalKeys&&reg.fullyRegistered<=reg.registeredConsume&&
   reg.fullyRegistered<=reg.registeredWithdraw){
   dtlRerunConsumerRegistry={schemaVersion:1,scope:reg.scope,registryValid:true,
    totalKeys:reg.totalKeys,registeredConsume:reg.registeredConsume,
    registeredWithdraw:reg.registeredWithdraw,fullyRegistered:reg.fullyRegistered,
-   gapCount:reg.gapCount,acceptanceClaimed:false,canTrade:false,researchOnly:true};
+   gapCount:reg.gapCount,acceptanceClaimed:false,canTrade:false,researchOnly:true,
+   gaps:gapRows};
  }
  const dtl=raw.dtlDataReceiptReadiness;let dtlDataReceiptReadiness=null;
  const dtlKeys=['schemaVersion','scope','asOf','conditionCount','checkCount','counts','rows','fingerprint','unknownEvidenceKeyCount','acceptanceClaimed','completeCoverage','actualDispatch','researchOnly','canTrade','canNotify','canTrain','productionCertified'];

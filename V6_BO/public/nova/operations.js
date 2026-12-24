@@ -2035,7 +2035,9 @@ function diagnostics(ctx){
      el('div',{},el('dt',{},'DTL 证据状态'),el('dd',{},known(d.dtlEvidenceStatus))),
      el('div',{},el('dt',{},'DTL 回执观察时间'),el('dd',{},dtl?date(dtl.asOf):'待核验'))),
     notice(dtl?'DTL 数据准备：验收声明 '+dtl.acceptanceClaimed+' · 完整覆盖 '+dtl.completeCoverage+' · 实际派发 '+dtl.actualDispatch+' · 仅研究 '+dtl.researchOnly+' · 可交易 '+dtl.canTrade+'。':'DTL 数据准备回执未取得或校验失败，状态计数不显示为零。'),
-    notice(registry?'DTL 消费者注册：验收声明 '+registry.acceptanceClaimed+' · 可交易 '+registry.canTrade+' · 仅研究 '+registry.researchOnly+'，仅为原注册表对照。':'DTL 消费者注册表未取得或校验失败，注册缺口不显示为零。')),
+    notice(registry?'DTL 消费者注册：验收声明 '+registry.acceptanceClaimed+' · 可交易 '+registry.canTrade+' · 仅研究 '+registry.researchOnly+'，仅为原注册表对照。':'DTL 消费者注册表未取得或校验失败，注册缺口不显示为零。'),
+    notice('仅为原注册表缺口对照，不等于验收声明或生产注册完成；不补造消费者、不生成交易或通知入口。'),
+    registry?(registry.gaps.length?table([['原注册键',r=>known(r.key)],['原条件编号',r=>Array.isArray(r.conditionIds)&&r.conditionIds.length?r.conditionIds.join('、'):'待核验'],['原 owner',r=>known(r.owner)],['类别',r=>known(r.kind)],['缺失动作',r=>Array.isArray(r.missingActions)&&r.missingActions.length?r.missingActions.join('、'):'待核验'],['缺口',r=>known(r.gap)],['处理约定',r=>known(r.resolution)]],registry.gaps.slice(0,128)):notice('原注册表缺口逐行回执为空（缺口 0）；不补造缺口行，也不显示为零缺口验收。')):notice('原注册表缺口逐行回执未取得或校验失败，逐项字段待核验，不能显示为零。')),
    notice('原运行链路：在途 '+known(d.trace?.active)+' · 丢弃 '+known(d.trace?.dropped)+' · 淘汰 '+known(d.trace?.evicted)+' · 问题回执 '+known(d.trace?.issueStatus)+' · 计时回执 '+known(d.trace?.timingStatus)),
    ...['background','risk'].map(key=>{const lane=d.resources?.[key];return notice((key==='background'?'后台研究':'风险独立通道')+' · '+(lane?'线程 '+lane.active+'/'+lane.max+' · 声明内存 '+lane.declaredMb+'/'+lane.maxMb+' MiB':'资源回执待核验')+'（非实际主机内存）');}));
  }
