@@ -10,10 +10,13 @@ function section(start, end) {
   assert.ok(from >= 0 && to > from, start);
   return source.slice(from, to);
 }
-function scanner(stocks) {
+const at=Date.parse('2026-12-10T10:00:00+08:00');
+function scanner(stocks,live=true) {
   const modelInputs = [], neutralInputs = [];
   const ctx = vm.createContext({
-    S: {stocks, candidatePool: []},
+    require:require("node:module").createRequire(require.resolve("../server.js")),marketDisplaySession:()=>({trading:live,day:'20261210'}),
+    Date:class extends Date{static now(){return at;}},exchangeRoster:{forDay:()=>null},
+    S: {stocks,stocksAt:at,stocksVersion:'b'.repeat(64),candidatePool: []},
     A: {isJunkName: () => false, limitUpProbability: input => { modelInputs.push(input); return 0.5; }},
     sectorOfStock: () => '', sectorHeat: () => null, numGapRaw: () => 5,
     scoreSmoothOf: (_code, score) => ({score, rawScore: score, trend: 'flat', trendText: ''}),
@@ -28,11 +31,13 @@ function scanner(stocks) {
   vm.runInContext(section('function fundsNumber(', 'function fundsWindowSum(') +
     section('const INTRADAY_STRONG_CACHE_MS', '// ── 洗盘趋势扫描') +
     '\nthis.scan = intradayStrongScan;', ctx);
-  return {scan: ctx.scan, modelInputs, neutralInputs};
+  return {state:ctx.S, scan: ctx.scan, modelInputs, neutralInputs};
 }
 function stock(code = '000001', extra = {}) {
   return {code, name: '正常股票', price: 10, pct: 4, speed: 0.5, turnover: 5,
-    amount: 3e8, floatCap: 1e10, ...extra};
+    amount: 3e8, floatCap: 1e10, quoteAt:at-1000,receivedAt:at-500,quoteSource:'eastmoney',priceBasis:'unadjusted',
+    fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+    fundsSourceTimestamp:at-1000,fundsRetrievedAt:at-500,canNotify:true,...extra};
 }
 
 test('intraday strong rows keep missing and invalid funds unknown at the API boundary', async () => {
@@ -85,5 +90,37 @@ test('intraday strong validates each funds field independently and cache retains
   assert.equal(rows.get('000001').mainInflow, 12345678);
   assert.equal(rows.get('000002').mainPct, 2.5);
   assert.equal(rows.get('000002').mainInflow, null);
+  assert.equal(rows.get('000002').fundsPercentOnly,true);
+  assert.equal(rows.get('000002').rawScore,32);assert.equal(rows.get('000002').canNotify,false);
+  assert.equal(api.modelInputs[1].mainPct,0);
   assert.equal(await api.scan(), initial, 'normal 30-second cache retains the same truthful rows');
+});
+
+test('same array cannot renew intraday evidence when the source clock or revision changes',async()=>{
+ const rows=[stock()],api=scanner(rows,false);
+ api.state.stocksAt=Date.now()-100;api.state.stocksVersion='a'.repeat(64);
+ assert.equal((await api.scan()).count,1);
+ rows[0].price=0;api.state.stocksVersion='b'.repeat(64);
+ const missing=await api.scan();
+ assert.equal(missing.status,'unavailable');
+ assert.equal(missing.count,undefined);
+ rows[0].price=10;api.state.stocksAt++;
+ assert.equal((await api.scan()).count,1);
+});
+test('intraday scan errors cannot disclose internal messages or certify zero hits',async()=>{
+ const row=stock();
+ Object.defineProperty(row,'price',{get(){throw Error('sensitive path');}});
+ const failure=await scanner([row]).scan();
+ assert.equal(failure.status,'error');
+ assert.equal(failure.ok,false);
+ assert.equal(failure.count,undefined);
+ assert.doesNotMatch(JSON.stringify(failure),/sensitive path/);
+});
+
+test('isolated percentage is display only and requires its own same-tick EM provenance',async()=>{
+ for(const bad of [{fundsSourceTimestamp:null},{fundsSourceTimestamp:at-2000},{fundsMethod:'vendor-active-order-estimate'},
+  {fundsConflict:true},{fundsUnit:'USD'},{fundsRetrievedAt:null},{fieldIssues:{f184:'invalid'}},{mainPctUnit:'ratio'}]){
+  const api=scanner([stock('000001',{mainPct:8,mainInflow:null,...bad})]);
+  const row=(await api.scan()).items[0];assert.equal(row.mainPct,null);assert.equal(row.rawScore,32);
+ }
 });

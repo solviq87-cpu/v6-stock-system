@@ -1,4 +1,4 @@
-// hj/hl 轮 K 线面板守门（hr2 轮：分时图已取消）——当日聚焦简析 + 同花顺大单兜底 + 懒加载 + 聚焦。
+// hj/hl 轮 K 线面板守门（hr2 轮：分时图已取消）——当日聚焦简析、同花顺主动买卖观察、懒加载与聚焦。
 // 抽 server.js 纯函数做单测，避开模块 TDZ；另做结构断言（含「分时图已移除」反向断言，防复活）。
 const fs = require('fs');
 const path = require('path');
@@ -51,8 +51,9 @@ ok(!/klDrawIntraday|klLoadIntraday/.test(require('fs').readFileSync(path.join(__
 ok(!/fetchIntradayEM|fetchMinutesEM/.test(EM), 'em.js 不再有 fetchIntradayEM/fetchMinutesEM');
 
 // ── 结构断言：蜡烛图/资金流/懒加载/聚焦仍在位（不受移除影响）──
-ok(/source: 'ths'/.test(SRC), 'klineFlowOf 同花顺兜底标 source=ths');
-ok(/await em\.fetchThsActive\(c\)/.test(SRC), 'klineFlowOf 调 fetchThsActive 兜底');
+const klineFlow = extractFn(SRC, 'klineFlowOf');
+ok(/source: 'ths'/.test(klineFlow), '个股同花顺观察标明来源');
+ok(/em\.readThsActiveObservation\?\.\(c, Date\.now\(\)\)/.test(klineFlow) && !/em\.fetchThsActive/.test(klineFlow), '个股兜底只读已有同股回执');
 ok(SRC.includes("get('end')"), '/api/kline 支持 end 懒加载');
 ok(SRC.includes('focusDate'), '/api/kline-marks 支持 date 聚焦');
 ok(/briefOfDay\(tail,\s*fi,\s*mk/.test(SRC), '/api/kline-marks 调 briefOfDay 产当日简析');

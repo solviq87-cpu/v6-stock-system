@@ -1,0 +1,208 @@
+{
+  "receipt": "../../fayo-strategy-comparison-20261128/source-receipt.json",
+  "replay": [
+    {
+      "partial": false,
+      "result": {
+        "id": "price_volume",
+        "name": "量价齐升",
+        "family": "flow",
+        "version": "1.0.0",
+        "weight": 1,
+        "experimental": true,
+        "productionEnabled": false,
+        "canTrade": false,
+        "configHash": "a3f05a225ae14faf48c552026d1ad13b5a19085a4638240851c7a2b6451fe10c",
+        "status": "not_matched",
+        "score": 0,
+        "scoreKind": "condition-coverage-not-probability",
+        "support": [],
+        "opposition": [
+          {
+            "field": "dailyReturnPct",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "percent",
+            "value": -1.585820895522383,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "600000",
+              "source": "sina",
+              "evidenceId": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+              "observedAt": 1795794481090,
+              "availableAt": 1795794481090,
+              "recordedAt": 1795794481090,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "volumeRatio",
+            "op": "gte",
+            "threshold": 1.5,
+            "unit": "ratio",
+            "value": 1.0615607521318031,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "600000",
+              "source": "sina",
+              "evidenceId": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+              "observedAt": 1795794481090,
+              "availableAt": 1795794481090,
+              "recordedAt": 1795794481090,
+              "unit": "ratio"
+            }
+          }
+        ],
+        "missing": [],
+        "checks": [
+          {
+            "field": "dailyReturnPct",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "percent",
+            "value": -1.585820895522383,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "600000",
+              "source": "sina",
+              "evidenceId": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+              "observedAt": 1795794481090,
+              "availableAt": 1795794481090,
+              "recordedAt": 1795794481090,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "volumeRatio",
+            "op": "gte",
+            "threshold": 1.5,
+            "unit": "ratio",
+            "value": 1.0615607521318031,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "600000",
+              "source": "sina",
+              "evidenceId": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+              "observedAt": 1795794481090,
+              "availableAt": 1795794481090,
+              "recordedAt": 1795794481090,
+              "unit": "ratio"
+            }
+          }
+        ],
+        "invalidation": "放量滞涨或回落",
+        "action": "观望",
+        "predictionProbability": null
+      },
+      "canNotify": false,
+      "canTrade": false,
+      "display": "量价齐升\n\n未满足\n\n条件分\n0\n支持\n0\n反对\n2\n缺失\n0\n失效条件\n放量滞涨或回落\n逐项证据\ndailyReturnPct · 不满足\n判断条件\n大于 0\n实际值\n-1.585820895522383\n单位\npercent\n缺项原因\n无\n证券\n600000\n来源\nsina\n原始时间\n2026/11/27 23:48:01\n可得时间\n2026/11/27 23:48:01\n记录时间\n2026/11/27 23:48:01\n证据编号\n897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3\nvolumeRatio · 不满足\n判断条件\n大于等于 1.5\n实际值\n1.0615607521318031\n单位\nratio\n缺项原因\n无\n证券\n600000\n来源\nsina\n原始时间\n2026/11/27 23:48:01\n可得时间\n2026/11/27 23:48:01\n记录时间\n2026/11/27 23:48:01\n证据编号\n897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3\n原始分组\n支持\n\n暂无记录。\n\n反对\n记录 1\nfield\ndailyReturnPct\nop\ngt\nthreshold\n0\nunit\npercent\nvalue\n-1.585820895522383\npass\n否\n缺失证据\n未知\n证据\n证券代码\n600000\n来源\nsina\nevidenceId\n897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3\nobservedAt\n2026/11/27 23:48:01\navailableAt\n2026/11/27 23:48:01\n归档时间\n2026/11/27 23:48:01\nunit\npercent\n记录 2\nfield\nvolumeRatio\nop\ngte\nthreshold\n1.5\nunit\nratio\nvalue\n1.0615607521318031\npass\n否\n缺失证据\n未知\n证据\n证券代码\n600000\n来源\nsina\nevidenceId\n897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3\nobservedAt\n2026/11/27 23:48:01\navailableAt\n2026/11/27 23:48:01\n归档时间\n202"
+    },
+    {
+      "partial": true,
+      "result": {
+        "id": "price_volume",
+        "name": "量价齐升",
+        "family": "flow",
+        "version": "1.0.0",
+        "weight": 1,
+        "experimental": true,
+        "productionEnabled": false,
+        "canTrade": false,
+        "configHash": "a3f05a225ae14faf48c552026d1ad13b5a19085a4638240851c7a2b6451fe10c",
+        "status": "insufficient_data",
+        "score": null,
+        "scoreKind": "condition-coverage-not-probability",
+        "support": [],
+        "opposition": [
+          {
+            "field": "dailyReturnPct",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "percent",
+            "value": -1.585820895522383,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "600000",
+              "source": "sina",
+              "evidenceId": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+              "observedAt": 1795794481090,
+              "availableAt": 1795794481090,
+              "recordedAt": 1795794481090,
+              "unit": "percent"
+            }
+          }
+        ],
+        "missing": [
+          {
+            "field": "volumeRatio",
+            "op": "gte",
+            "threshold": 1.5,
+            "unit": "ratio",
+            "value": null,
+            "pass": null,
+            "missing": "证据不完整或尚未定稿",
+            "evidence": {
+              "code": "600000",
+              "source": "sina",
+              "evidenceId": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+              "observedAt": 1795794481090,
+              "availableAt": 1795794481090,
+              "recordedAt": 1795794481090,
+              "unit": "ratio"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "field": "dailyReturnPct",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "percent",
+            "value": -1.585820895522383,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "600000",
+              "source": "sina",
+              "evidenceId": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+              "observedAt": 1795794481090,
+              "availableAt": 1795794481090,
+              "recordedAt": 1795794481090,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "volumeRatio",
+            "op": "gte",
+            "threshold": 1.5,
+            "unit": "ratio",
+            "value": null,
+            "pass": null,
+            "missing": "证据不完整或尚未定稿",
+            "evidence": {
+              "code": "600000",
+              "source": "sina",
+              "evidenceId": "897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3",
+              "observedAt": 1795794481090,
+              "availableAt": 1795794481090,
+              "recordedAt": 1795794481090,
+              "unit": "ratio"
+            }
+          }
+        ],
+        "invalidation": "放量滞涨或回落",
+        "action": "等待数据",
+        "predictionProbability": null
+      },
+      "canNotify": false,
+      "canTrade": false,
+      "display": "量价齐升\n\n证据不足\n\n条件分\n未知\n支持\n0\n反对\n1\n缺失\n1\n失效条件\n放量滞涨或回落\n逐项证据\ndailyReturnPct · 不满足\n判断条件\n大于 0\n实际值\n-1.585820895522383\n单位\npercent\n缺项原因\n无\n证券\n600000\n来源\nsina\n原始时间\n2026/11/27 23:48:01\n可得时间\n2026/11/27 23:48:01\n记录时间\n2026/11/27 23:48:01\n证据编号\n897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3\nvolumeRatio · 未知\n判断条件\n大于等于 1.5\n实际值\n未知\n单位\nratio\n缺项原因\n证据不完整或尚未定稿\n证券\n600000\n来源\nsina\n原始时间\n2026/11/27 23:48:01\n可得时间\n2026/11/27 23:48:01\n记录时间\n2026/11/27 23:48:01\n证据编号\n897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3\n原始分组\n支持\n\n暂无记录。\n\n反对\n记录 1\nfield\ndailyReturnPct\nop\ngt\nthreshold\n0\nunit\npercent\nvalue\n-1.585820895522383\npass\n否\n缺失证据\n未知\n证据\n证券代码\n600000\n来源\nsina\nevidenceId\n897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3\nobservedAt\n2026/11/27 23:48:01\navailableAt\n2026/11/27 23:48:01\n归档时间\n2026/11/27 23:48:01\nunit\npercent\n缺失证据\n记录 1\nfield\nvolumeRatio\nop\ngte\nthreshold\n1.5\nunit\nratio\nvalue\n未知\npass\n未知\n缺失证据\n证据不完整或尚未定稿\n证据\n证券代码\n600000\n来源\nsina\nevidenceId\n897cc0471978459dca8f1f2d0f191fd9c77ad7a4d76f0b30e0f2ab6b645b1bf3\nobservedAt\n2026/11/27 23:48:01\navailableAt\n2026/11/27 23:48:01\n归档时间\n2026/11/27 "
+    }
+  ]
+}

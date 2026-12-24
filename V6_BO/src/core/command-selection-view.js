@@ -2,6 +2,7 @@
 
 // Read-only projection of already collected daily funds. The request must never
 // turn an absent history, an unknown amount or reception time into market data.
+const {verifiedRows} = require('./fund-history-cache');
 const LIMIT = 200;
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 function dayOf(value) {
@@ -37,32 +38,32 @@ function commandSelectionContext(state, {day: rawDay, days = 5, now = Date.now()
   if (day > new Date(now + 28800000).toISOString().slice(0, 10))
     return {ok: false, status: 'future-day', error: '不能读取未来交易日的选股依据。'};
   const expectedDays = expectedWindow(day, days, isTradingDay);
+  const cutoff = Math.min(now, Date.parse(day + 'T23:59:59.999+08:00'));
   const original = Array.isArray(state?.candidatePool) ? state.candidatePool : [];
   const allCodes = [...new Set(original.map(row => row?.code).filter(code => /^\d{6}$/.test(code || '')))];
   const codes = allCodes.slice(0, LIMIT), flowHistory = Object.create(null);
   let complete = 0, rejectedRecords = 0;
   for (const code of codes) {
     const history = state?.fundDays instanceof Map ? state.fundDays.get(code) : null;
-    const projected = [];
+    const projected = [], invalid = new Set();
     for (const row of Array.isArray(history) ? history : []) {
-      const date = dayOf(row?.date), knownAt = observedAt(row?.retrievedAt, now);
-      const conflict = row?.tradeDate != null && row.tradeDate !== '' && dayOf(row.tradeDate) !== date;
-      // The provider supplies a daily date even when its intraday timestamp is
-      // unknown. Keep the two separate; never borrow the stock's price time.
-      if (!date || date > day || conflict || !knownAt || knownAt < Date.parse(date + 'T00:00:00+08:00') ||
-          ['synthetic', 'fixture', 'mock', 'simulated'].some(key => row?.[key] === true)) {
-        rejectedRecords++; continue;
+      const date = dayOf(row?.date);
+      // Check the raw provider record before dropping its identity, units
+      // and revision flags. A rejected duplicate must not clear a conflict.
+      if (!verifiedRows([row], {code, day, now: cutoff})) {
+        rejectedRecords++;
+        if (date) invalid.add(date);
+        continue;
       }
-      const source = boundedText(row.source || row.upstream), method = boundedText(row.fundsMethod);
-      const unit = boundedText(row.fundsUnit || row.unit, 12);
-      const sourceTimestamp = row.sourceTimestamp == null ? null : observedAt(row.sourceTimestamp, knownAt);
-      if (!source || /synthetic|fixture|mock|demo/i.test(source) || method !== 'vendor-order-size-estimate' || unit !== 'CNY' ||
-          (row.sourceTimestamp != null && (!sourceTimestamp || new Date(sourceTimestamp + 28800000).toISOString().slice(0, 10) !== date))) { rejectedRecords++; continue; }
-      projected.push({date, main: finite(row.main) ? row.main : null, source, fundsMethod: method, unit,
-        retrievedAt: knownAt, knownAt, sourceTimestamp, canTrade: false});
+      const source = boundedText(row.source || row.upstream);
+      projected.push({date, main: row.main, source, fundsMethod: row.fundsMethod, unit: 'CNY',
+        retrievedAt: row.retrievedAt, knownAt: row.retrievedAt, sourceTimestamp: row.sourceTimestamp ?? null, canTrade: false});
     }
-    // Do not deduplicate contradictory same-day records: the consumer rejects
-    // ambiguous windows instead of choosing whichever amount happens to sort first.
+    // Retain valid duplicates for explicit ambiguity checks. If a rejected
+    // copy existed, withhold the whole date from ranking and coverage.
+    for (let i = projected.length - 1; i >= 0; i--) {
+      if (invalid.has(projected[i].date)) projected.splice(i, 1);
+    }
     projected.sort((a, b) => a.date.localeCompare(b.date));
     flowHistory[code] = projected.filter(row => !expectedDays.length || row.date >= expectedDays[0]).slice(-24);
     if (expectedDays.length && expectedDays.every(date => {
@@ -70,7 +71,7 @@ function commandSelectionContext(state, {day: rawDay, days = 5, now = Date.now()
       return matches.length === 1 && finite(matches[0].main);
     }) && new Set(projected.filter(row => expectedDays.includes(row.date)).map(row => row.source)).size === 1) complete++;
   }
-  return {ok: true, status: expectedDays.length ? 'observed' : 'missing-calendar', day, days, expectedDays, flowHistory,
+  return {ok: true, status: !expectedDays.length ? 'missing-calendar' : !complete ? 'data-missing' : complete < allCodes.length ? 'partial' : 'observed', day, days, expectedDays, flowHistory,
     coverage: {scope: 'existing-candidate-pool', total: allCodes.length, returned: codes.length, complete,
       missing: codes.length - complete, truncated: codes.length < allCodes.length, rejectedRecords},
     note: expectedDays.length ? '仅投影已采集候选的逐日资金回执；不触发采集。' : '缺少覆盖此窗口的交易日历，无法核对连续交易日。',
@@ -128,4 +129,50 @@ function commandConditionContext(state,{day,now,isTradingDay,financials}){
   }
   return {ok:true,day,until:cutoff,byCode,financialByCode,researchOnly:true,canTrade:false};
 }
-module.exports = {commandSelectionContext,commandConditionContext};
+// Explicit historical filter, separate from the original live candidate pool.
+// Work only from the bounded local daily cache. Do not fetch missing history,
+// score a stock, or reuse the current market price as its prior close.
+async function closedDailyContext({day,now,roster,codes,read,isTradingDay,averages}){
+  if(dayOf(day)!==day||!day||!observedAt(now,now)||Date.parse(day+'T15:10:00+08:00')>now||
+    !isTradingDay(day)||roster?.day!==day||!roster.identity?.verifiedMembership||
+    !observedAt(roster.receivedAt,now)||!(roster.codes instanceof Set))
+    return {ok:false,error:'缺少已收盘的同日交易日或交易所名册'};
+  const window=expectedWindow(day,21,isTradingDay);
+  if(window.length!==21||window.at(-1)!==day)return {ok:false,error:'未核齐连续交易日历'};
+  const {klineObservation}=require('./quote-observation-view');
+  const {trendHygiene,trendVerdict,isJunkName}=require('../../analysis');
+  const available=[...new Set(codes)].filter(code=>roster.codes.has(code)).sort();
+  const items=[],gaps={identity:0,history:0,session:0,excluded:0};
+  for(const code of available.slice(0,LIMIT)){
+    try{
+      const h=await read(code),rows=h?.rows;
+      if(!Array.isArray(rows)||rows.length<21||rows.at(-1)?.date!==day){gaps.history++;continue;}
+      const v=klineObservation(h,rows,{expectedCode:code,session:isTradingDay,now});
+      if(v.securityIdentity!=='matched'){gaps.identity++;continue;}
+      const name=roster.names?.get(code);
+      if(!name||isJunkName(name)){gaps.excluded++;continue;}
+      if(!v.learningEligible||!v.dailyBarFinalityUsable||v.priceBasis!=='qfq'||
+        !['tx','em','ths'].includes(v.source)||!observedAt(v.receivedAt,now)||
+        v.receivedAt<Date.parse(day+'T15:10:00+08:00')||v.receivedAt>=Date.parse(day+'T00:00:00+08:00')+86400000||
+        [h,...rows].some(x=>x.conflict||x.withdrawn||x.retracted||x.mock||x.simulated||x.synthetic||x.fixture)){
+        gaps.history++;continue;
+      }
+      const sample=rows.slice(-21);
+      if(sample.some((r,i)=>r.date!==window[i]||![r.close,r.high,r.low].every(x=>finite(x)&&x>0)||
+        r.close<r.low||r.close>r.high||r.suspended||r.halt||r.tradable===false||
+        i>0&&(!finite(r.pct)||Math.abs((r.close/sample[i-1].close-1)*100-r.pct)>0.00501))){
+        gaps.session++;continue;
+      }
+      const close=sample.at(-1).close,ma=averages(sample);
+      const risk=trendHygiene(sample,close,null),gentle=trendVerdict(risk,'温和'),strong=trendVerdict(risk,'强势');
+      items.push({code,name,tradeDate:day,src:v.source,receivedAt:v.receivedAt,priceBasis:'qfq',price:close,
+        ma5:ma.ma5.at(-1),ma10:ma.ma10.at(-1),ma20:ma.ma20.at(-1),priorMa20:ma.ma20.at(-2),
+        risk:{from:sample[1].date,through:day,amp20:risk.amp20,maxUp:risk.maxUp,maxDown:risk.maxDown,
+          swingDays:risk.swingDays,gentle:gentle.jumpy,strong:strong.jumpy},
+        canTrade:false,canNotify:false,canTrain:false});
+    }catch{gaps.history++;}
+  }
+  return {ok:true,scope:'closed-daily-cache',day,asOf:now,listed:roster.codes.size,stored:available.length,
+    reviewed:Math.min(LIMIT,available.length),gaps,items,retrospective:true,canTrade:false,canNotify:false,canTrain:false};
+}
+module.exports = {closedDailyContext,commandSelectionContext,commandConditionContext};

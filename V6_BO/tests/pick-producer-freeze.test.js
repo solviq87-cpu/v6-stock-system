@@ -60,6 +60,8 @@ test('every original producer horizon consumes compatible frozen history, retain
  for(const task of row.tasks){assert.equal(task.status,'observed');assert.ok(Math.abs(task.changePct+5)<1e-8);assert.equal(task.netReturn,null);}
  assert.equal(result.producerReview.performanceCertified,false);
  const research=readPickReviewResearch({...cfg,day:originDay,now:now+1000});
+ assert.deepEqual(research.producerReview.rows[0].tasks.map(t=>t.originalWindowVerified),[true,true,true,true,true]);
+ assert.ok(row.tasks.every(t=>!Object.hasOwn(t,'originalWindowVerified')));
  assert.equal(research.strategyEvaluation.summary.selected,0,'independent selections do not acquire central admission');
  const evaluation=research.producerStrategyEvaluation;
  assert.equal(evaluation.mode,'independent-producer-strategy-evidence-v1');

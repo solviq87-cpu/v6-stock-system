@@ -94,7 +94,7 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now=Date
   phenomena:reviewMarketPhenomena(snapshot,{asOf:timingClock,minCoverage:Math.max(.8,minCoverage),expansion:marketExpansion,crowding:turnoverCrowding,sectorBreadth,blocked:blockedCapture}),
   turnoverCrowding:{...turnoverCrowding,dormantActivity},
   ...(sectorBreadth===undefined?{}:{sectorBreadth}),
-  riskEvidence:assessCandidateEvidence(snapshot,breadth,regime,candidates,candidateIntersection,{requireOriginalQuoteTime:true}),
+  riskEvidence:assessCandidateEvidence(snapshot,breadth,regime,candidates,candidateIntersection,{requireOriginalQuoteTime:true,asOf:decisionAt}),
   note:'公开行情请求日期不等于逐股原始报价时点，缺f124原始时间不可判为近期可信行情；供应商自报时间也不是交易所认证'};
 }
 module.exports={researchLiveMarket};

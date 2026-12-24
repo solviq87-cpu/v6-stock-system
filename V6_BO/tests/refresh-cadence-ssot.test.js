@@ -6,9 +6,9 @@ const {createPanelRefreshPolicy,INTERVALS}=require('../src/core/panel-refresh-po
 const {createMarketSourceCadence}=require('../src/core/market-source-cadence');
 const server=fs.readFileSync(path.resolve(__dirname,'..','server.js'),'utf8');
 
-test('cadence layers keep 重点5s/板块流60s/全市场90s without conflating the 10s board tick',()=>{
+test('cadence layers keep 重点5s/板块流60s/全市场10分钟 without conflating the 10s board tick',()=>{
  assert.equal(REFRESH_LAYERS.focus.producerMs,5000);
- assert.equal(REFRESH_LAYERS.allMarket.producerMs,90000);
+ assert.equal(REFRESH_LAYERS.allMarket.producerMs,600000);
  assert.equal(REFRESH_LAYERS.sectorFlow.sourceCadenceMs,60000);
  // Board producer ticks at 10s for limit pools; 60s is only sector-flow recollection.
  assert.equal(REFRESH_LAYERS.sectorFlow.producerMs,10000);
@@ -16,9 +16,9 @@ test('cadence layers keep 重点5s/板块流60s/全市场90s without conflating 
  assert.deepEqual({...SOURCE_CADENCE_MS},{'industry-flow':60000,'concept-flow':60000,'cls-review-pool':60000,'limit-up-clock':10000,'limit-down-count':10000});
 });
 
-test('panel intervals are the SSOT budgets with production values unchanged',()=>{
+test('panel intervals are the SSOT budgets with the new ten-minute universe budget',()=>{
  assert.equal(INTERVALS,PANEL_INTERVALS);
- assert.deepEqual({...INTERVALS},{allStocks:90000,global:60000,sectorsZT:60000,auction:60000,pre:120000,
+ assert.deepEqual({...INTERVALS},{allStocks:600000,global:60000,sectorsZT:60000,auction:60000,pre:120000,
   review:300000,nextplan:300000,myrules:360000,news:120000,pool:300000,bigmoney:60000,abmove:60000,strategycards:15000});
  assert.deepEqual([...PANEL_UNBUDGETED],['paper','holdings']);
 });
@@ -27,17 +27,17 @@ test('panel budget exceeded degrades to cache with retry time; unknown module ca
  let at=Date.parse('2026-12-15T10:00:00+08:00');
  const policy=createPanelRefreshPolicy({now:()=>at});
  const first=policy.admit('allStocks');
- assert.deepEqual([first.allowed,first.degraded,first.intervalMs,first.nextAllowedAt],[true,false,90000,at+90000]);
+ assert.deepEqual([first.allowed,first.degraded,first.intervalMs,first.nextAllowedAt],[true,false,600000,at+600000]);
  at+=1000;
  const over=policy.admit('allStocks');
  assert.deepEqual([over.allowed,over.degraded,over.reason,over.retryAfterMs,over.nextAllowedAt],
-  [false,true,'budget-exceeded',89000,at+89000]);
+  [false,true,'budget-exceeded',599000,at+599000]);
  // Separate module keeps its own budget; explicit account actions stay unbudgeted.
  assert.equal(policy.admit('sectorsZT').allowed,true);
  assert.deepEqual([policy.admit('paper').allowed,policy.admit('paper').budgeted],[true,false]);
  const unknown=policy.admit('typo-module');
  assert.deepEqual([unknown.allowed,unknown.degraded,unknown.reason],[false,true,'unknown-panel-module']);
- at+=89000;assert.equal(policy.admit('allStocks').allowed,true);
+ at+=599000;assert.equal(policy.admit('allStocks').allowed,true);
 });
 
 test('server timers and source cadence calls consume the SSOT, no drift literals remain',()=>{
@@ -57,7 +57,7 @@ test('server timers and source cadence calls consume the SSOT, no drift literals
 test('countdown derives only from a real pull start; missing evidence stays unknown',()=>{
  const t0=Date.parse('2026-12-15T10:00:00+08:00');
  assert.deepEqual(countdownState('allMarket',{now:t0}),
-  {layer:'allMarket',status:'unknown',producerMs:90000,lastStartedAt:null,lastFinishedAt:null,lastOk:null,ageMs:null,nextDueAt:null,remainingMs:null,overdue:false});
+  {layer:'allMarket',status:'unknown',producerMs:600000,lastStartedAt:null,lastFinishedAt:null,lastOk:null,ageMs:null,nextDueAt:null,remainingMs:null,overdue:false});
  const waiting=countdownState('focus',{lastStartedAt:t0,lastFinishedAt:t0+800,lastOk:true,now:t0+2000});
  assert.deepEqual([waiting.status,waiting.ageMs,waiting.remainingMs,waiting.nextDueAt,waiting.overdue],
   ['waiting',2000,3000,t0+5000,false]);
@@ -89,9 +89,30 @@ test('nova snapshot poll consumes the focus cadence SSOT, no second literal cloc
  const client=await import('data:text/javascript;base64,'+Buffer.from(clientSource).toString('base64'));
  assert.equal(client.SNAPSHOT_POLL_MS,REFRESH_LAYERS.focus.producerMs);
  assert.equal(client.SNAPSHOT_POLL_CLOSED_MS,REFRESH_LAYERS.focus.producerMs*2);
- // 板块流60s/全市场90s stay server clocks; nova must not re-derive them.
- assert.doesNotMatch(clientSource,/SNAPSHOT_POLL\w*\s*=\s*(?:60000|90000)\b/);
+ // 板块流60s/全市场10分钟 stay server clocks; nova must not re-derive them.
+ assert.doesNotMatch(clientSource,/SNAPSHOT_POLL\w*\s*=\s*(?:60000|90000|600000)\b/);
  assert.match(appSource,/delay:\(\)=>state\?\.marketClock\?\.trading===false\?SNAPSHOT_POLL_CLOSED_MS:SNAPSHOT_POLL_MS/);
  assert.doesNotMatch(appSource,/delay:\(\)=>[^\n]*\b(?:5000|10000)\b/);
  assert.doesNotMatch(clientSource,/delay=\(\)=>5000|:5000;/);
+});
+
+test('one acquisition slot per ten minutes in continuous hours, no midday or weekend credit',()=>{
+ const {baseCollectionSlot}=require('../src/core/refresh-cadence');
+ const at=(t,d='2026-12-18')=>Date.parse(d+'T'+t+'+08:00');
+ const slot=t=>baseCollectionSlot(at(t),true);
+ for(const time of ['09:29:59','11:30:00','11:30:51','12:59:59','14:57:00','15:00:00'])assert.equal(slot(time),null);
+ assert.equal(slot('09:30:00'),slot('09:39:59.999'));
+ assert.equal(slot('09:40:00')-slot('09:30:00'),600000);
+ assert.equal(slot('13:00:00'),at('13:00:00'));
+ assert.equal(baseCollectionSlot(at('13:01:00'),false),null);
+ assert.equal(baseCollectionSlot(at('13:01:00','2026-12-19'),true),null);
+ assert.equal(REFRESH_LAYERS.focus.maxGapMs,10000);
+ assert.equal(require('../src/core/quote-observation-view').QUOTE_NOTIFY_MAX_AGE_MS,15000);
+});
+
+test('base scan starts at the upcoming exchange bucket even after a late pre-open restart',()=>{
+ const {nextBaseDelay}=require('../src/core/refresh-cadence');
+ for(const [t,delay] of [['09:29:59.500',500],['12:59:59.000',1000],['13:00:00.000',600000],['13:02:00.000',480000]]){
+  assert.equal(nextBaseDelay(Date.parse('2026-12-18T'+t+'+08:00')),delay);
+ }
 });

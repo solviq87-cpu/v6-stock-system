@@ -4152,8 +4152,72 @@ document.addEventListener("click",function(e){
 });
 
 /* ---------- 弹窗 / 提示 ---------- */
-var modalCb=null;
+function openRecoveryPhone(){
+  const controller=new AbortController(),signal=controller.signal,auth=TianShuAPI.auth;
+  openModal("更换找回手机号（真实接口）",
+    "<p>仅更新找回标识，不验证号码所有权。需要核验时请通过私密飞书获取验证码。</p>"+
+    "<fieldset id='bindFields' style='border:0;min-width:0'><div class='field'><label for='bindPhoneNum'>新手机号</label><input class='input num' type='tel' id='bindPhoneNum' maxlength='11' autocomplete='off'></div>"+
+    "<div class='field'><label for='bindPhonePwd'>当前编辑口令</label><input class='input' id='bindPhonePwd' type='password' autocomplete='off'></div></fieldset>"+
+    "<p role='status' id='bindStatus'></p>","确认更换",null,true);
+  const ok=$("#modalOk"),fields=$("#bindFields"),number=$("#bindPhoneNum"),password=$("#bindPhonePwd"),status=$("#bindStatus");
+  let challenge=null,busy=false,uncertain=false;
+  modalCleanup=()=>{controller.abort();password.value=number.value="";fields.remove();ok.disabled=false;};
+  async function request(path,{body}){
+    const {purpose,ticket,code}=body;
+    const result=await (path==="/api/lock/forgot"?auth.requestOtp(purpose):
+      path==="/api/lock/verify-code"?auth.verifyOtp(purpose,ticket,code):auth.otpDelivery(purpose,ticket));
+    if(result.status!=="ok")throw Error(result.error.message);
+    return result.data;
+  }
+  modalCb=async function submit(){
+    if(busy||signal.aborted||uncertain)return;
+    if(!/^1\d{10}$/.test(number.value)||!password.value){status.textContent="请填 11 位手机号与当前口令，未提交";return}
+    busy=fields.disabled=ok.disabled=true;
+    try{
+      const me=await auth.me();
+      if(signal.aborted)return;
+      if(me.status!=="ok"||me.data?.identity?.trusted!==true){status.textContent="仅已登录的编辑可换绑，未提交";return}
+      const token=challenge?.take();
+      if(challenge&&!token){status.textContent="请先完成验证码核验";return}
+      const phone=number.value;
+      status.textContent="正在提交，请勿重复操作";
+      uncertain=true;
+      const result=await auth.bindPhone(phone,password.value,token,"bind");
+      if(signal.aborted)return;
+      if(result.status==="error"){
+        uncertain=result.error.code==="UNCONFIRMED";
+        status.textContent=result.error.message;
+        if(result.error.code==="OTP_REQUIRED"){
+          if(!challenge){
+            const {privateChallenge}=await import("./ui.js");
+            if(signal.aborted)return;
+            challenge=privateChallenge({api:request,purpose:"bind-phone",signal});
+            challenge.element.querySelectorAll("button").forEach(b=>b.className="btn small");
+            challenge.element.querySelectorAll("input").forEach(i=>i.className="input");
+            fields.append(challenge.element);
+          }
+          status.textContent="请请求并验证私密飞书验证码，再确认更换";
+        }
+        return;
+      }
+      password.value="";
+      const now=await auth.phone();
+      if(signal.aborted)return;
+      if(result.data?.ok!==true||result.data.bound!==true||now.status!=="ok"||now.data?.bound!==true||
+         result.data.masked!==now.data.masked||now.data.masked!==phone.slice(0,3)+"******"+phone.slice(-2)){
+        status.textContent="保存回执与找回标识未能核对，请关闭并刷新核实，勿重复提交";return;
+      }
+      closeModal();toast("找回标识已更新，已核对脱敏回读");reloadSoon();
+    }catch{
+      if(!signal.aborted)status.textContent=uncertain?"结果未确认，请刷新核实，勿重复提交":"核验不可用，请重新打开";
+    }finally{
+      if(!signal.aborted){busy=false;fields.disabled=ok.disabled=uncertain;}
+    }
+  };
+}
+var modalCb=null,modalCleanup=null;
 function openModal(title,bodyHtml,okText,cb,danger){
+  if(modalCleanup)closeModal();
   $("#modalTitle").textContent=title;
   $("#modalBody").innerHTML=bodyHtml;
   var ok=$("#modalOk"); ok.textContent=okText||"确认";
@@ -4161,10 +4225,10 @@ function openModal(title,bodyHtml,okText,cb,danger){
   modalCb=cb||null;
   $("#modalBack").classList.add("open");
 }
-function closeModal(){$("#modalBack").classList.remove("open");modalCb=null}
+function closeModal(){if(modalCleanup){modalCleanup();modalCleanup=null;}$("#modalBack").classList.remove("open");modalCb=null}
 $("#modalCancel").addEventListener("click",closeModal);
 $("#modalBack").addEventListener("click",function(e){if(e.target===this)closeModal()});
-$("#modalOk").addEventListener("click",function(){var cb=modalCb;closeModal();if(cb)cb()});
+$("#modalOk").addEventListener("click",function(){var cb=modalCb;if(!modalCleanup)closeModal();if(cb)cb()});
 var toastTimer=null;
 function toast(msg){
   var t=$("#toast");t.textContent=msg;t.classList.add("show");
@@ -4223,17 +4287,7 @@ document.addEventListener("click",function(e){
       return;
     }
     if(label.indexOf("更换找回手机号")===0){
-      openModal("更换找回手机号（真实接口）",
-        "<p>走 /api/lock/bind-phone，需当前编辑口令；后端要求验证码时会明确拒绝，不冒充成功。</p>"+
-        "<div class='field' style='margin-top:10px'><label>新手机号</label><input class='input num' id='bindPhoneNum' maxlength='11' placeholder='11 位手机号'></div>"+
-        "<div class='field'><label>当前编辑口令</label><input class='input' id='bindPhonePwd' type='password' autocomplete='off'></div>",
-        "确认更换",async function(){
-          var phone=($("#bindPhoneNum")||{}).value||"",pwd=($("#bindPhonePwd")||{}).value||"";
-          if(!/^1\d{10}$/.test(phone)||!pwd){toast("请填 11 位手机号与当前口令，未提交");return}
-          var env=await TianShuAPI.auth.bindPhone(phone,pwd,null,"bind");
-          if(env.status==="error"){toast(env.error.message);return}
-          toast("找回手机号已更新，正在回读");reloadSoon();
-        },true);
+      openRecoveryPhone();
       return;
     }
     toast("该入口已接真实卡片读取：请用卡内「读取真实数据」或对应页面操作，不模拟成功");

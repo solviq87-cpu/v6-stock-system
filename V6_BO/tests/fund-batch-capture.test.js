@@ -82,7 +82,7 @@ test('actual adapter to capture to authorized worker preserves a true zero and i
  const source=fs.readFileSync(require.resolve('../em.js'),'utf8');
  const context=vm.createContext({Date,EM:'https://eastmoney.invalid',delay:async()=>{},_srcWarn(){},
   get:async()=>({data:{diff:[{f12:'600000',f62:0,f184:0}]}}),curlGet:async()=>assert.fail('unexpected transport'),dedup:async(k,run)=>run()});
- for(const name of ['pool','observedFlowNumber','uniqueFlowRows','flowProvenance','fetchBatchFlowEM']){
+ for(const name of ['pool','observedFlowNumber','uniqueFlowRows','flowProvenance','orderSizeFields','fetchBatchFlowEM']){
   let a=source.indexOf('function '+name+'('),b=source.indexOf('\n}\n',a)+2;
   assert.ok(a>=0&&b>a);if(source.slice(a-6,a)==='async ')a-=6;vm.runInContext(source.slice(a,b),context);
  }
@@ -110,7 +110,7 @@ test('actual adapter to capture to authorized worker preserves a true zero and i
 test('actual pool fallback captures only its requested subset on success and provider failure',async t=>{
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const a=source.indexOf('function captureFundsBatch('),b=source.indexOf('\n}\n',a)+2;
- const start=source.indexOf('  // push2 批量主力资金兜底通道'),end=source.indexOf('  // 腾讯备用K线',start);
+ const start=source.indexOf('  // push2 批量主力资金兜底通道'),end=source.indexOf('  const fundReview=',start);
  assert.ok(a>=0&&b>a&&start>0&&end>start);
  for(const fail of [false,true]){
   const s=setup(t,p=>accepted(p)),rows=frame().rows,coverage=rows.fundsCoverage;

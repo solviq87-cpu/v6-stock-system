@@ -24,13 +24,14 @@ test('public research quotes reuse the candidate projector without disclosing th
  assert.deepEqual(q,dashboardView({...batch([unrelated,row]),candidatePool:[original]},null,now).rows[0].currentQuote);
  const {currentCardObservation,...rest}=research.items[0];
  assert.deepEqual(rest,original);assert.equal(research.count,1);
+ assert.equal(currentCardObservation.baseQuote.quoteRecordId,q.quoteRecordId);
  assert.equal(payload.items[0].currentCardObservation,undefined);
  assert.doesNotMatch(JSON.stringify(research),/600002|internalHolding|not sent|rawEvidence/);
 });
 
 test('reject old, future, invalid, conflicted and uncommitted source receipts; keep private and closed payloads unchanged',()=>{
  for(const patch of [{quoteAt:now-15001},{quoteAt:now+1},{receivedAt:now-10},{sourceConflict:true},
-  {withdrawn:true},{quoteStatus:'stale'},{fixture:true},{canTrade:false,canNotify:false},{quoteMode:'delayed'},
+  {withdrawn:true},{quoteStatus:'stale'},{fixture:true},{canTrade:false,canNotify:false},{quoteMode:'delayed'},{delayed:true},{isDelayed:true},
   {price:null},{priceBasis:'qfq'},{tradeDate:'2026-11-13'},{vendorQuoteAt:now-801}]){
   assert.equal(byCode(overlay([{...approved,...patch}])),null,JSON.stringify(patch));
  }
@@ -45,6 +46,45 @@ test('reject old, future, invalid, conflicted and uncommitted source receipts; k
   const value={...payload,...patch};assert.equal(overlay([approved],value),value);
  }
  assert.equal(projectMarketCardQuotes('quant',payload,{...batch([approved]),stocksVersion:null},now),payload);
+});
+
+test('dashboard and research cards show an original ten-minute basic quote without restoring realtime or rewriting a record',()=>{
+ const row={...approved,quoteAt:now-600000,receivedAt:now-599000,canTrade:false,canNotify:false};
+ const d=dashboardView({...batch([row]),candidatePool:[original]},null,now);
+ const published=overlay([row]).items[0].currentCardObservation;
+ const q=published.baseQuote;
+ assert.deepEqual(d.rows[0].baseQuote,q);
+ assert.deepEqual([q.code,q.price,q.pct,q.quoteAt,q.receivedAt,q.publishedAt,q.tradeDate,q.quoteSource,q.quoteAgeMs],
+  [stock,12,0,row.quoteAt,row.receivedAt,publishedAt,row.tradeDate,row.quoteSource,600000]);
+ assert.deepEqual([q.quoteStatus,q.quoteUse,q.canTrade,q.canNotify,q.verifiedLive],
+  ['base-observation','display-only',false,false,false]);
+ assert.match(q.quoteRecordId,/^[a-f0-9]{64}$/);
+ assert.equal(q.volumeStats,undefined);
+ assert.equal(published.quote,null);
+ assert.equal(d.rows[0].currentQuote,null);
+ assert.deepEqual([d.rows[0].price,d.rows[0].quoteAt,d.rows[0].priceBasis],[original.price,original.quoteAt,'qfq']);
+ assert.equal(d.pushes.items[0].price,original.price);
+ assert.equal(projectMarketCardQuotes('quant',payload,batch([row]),now+1).items[0].currentCardObservation.baseQuote,null);
+});
+
+test('basic quotes reject clocks outside the published session, contradictions and unsupported sources',()=>{
+ const quoteAt=now-300000;
+ const row={...approved,quoteAt,receivedAt:quoteAt+1000};
+ const read=rows=>overlay(rows).items[0].currentCardObservation.baseQuote;
+ assert.equal(read([row]).quoteAt,quoteAt);
+ for(const patch of [{receivedAt:now-10},{sourceConflict:true},{withdrawn:true},{fixture:true},{delayed:true},
+  {priceBasis:'qfq'},{tradeDate:'2026-11-13'},{vendorQuoteAt:quoteAt-1}]){
+  assert.equal(read([{...row,...patch}]),null,JSON.stringify(patch));
+ }
+ for(const other of [{...row,price:13},{...row,pct:1},{...row,withdrawn:true}]){
+  assert.equal(read([row,other]),null);
+  assert.equal(read([other,row]),null);
+ }
+ const reopen=Date.parse('2026-11-16T13:00:10+08:00');
+ const lunchtime={...approved,quoteAt:reopen-20000,receivedAt:reopen-19000};
+ assert.equal(projectMarketCardQuotes('quant',payload,{...batch([lunchtime]),stocksAt:reopen-1},reopen).items[0].currentCardObservation.baseQuote,null);
+ const closedCalendar=day=>{assert.equal(day,row.tradeDate);return false;};
+ assert.equal(projectMarketCardQuotes('quant',payload,{...batch([row]),measureSession:closedCalendar},now).items[0].currentCardObservation.baseQuote,null);
 });
 
 test('card refuses superseded, contradictory or expired observations without overwriting historical prices',async()=>{
@@ -119,6 +159,12 @@ test('original durable publisher reaches the existing authenticated public resea
  assert.notEqual(nowState.dashboard.snapshotVersion,initial.snapshotVersion);
  assert.match(priceIn(oldRow,nowState)[0],/待核验/);
  assert.match(priceIn((await read(routes[0])).items[0],nowState)[0],/15\.67/);
+ f.advance(16000);
+ const afterRealtimeWindow=(await read(routes[0])).items[0];
+ assert.equal(afterRealtimeWindow.currentCardObservation.quote,null);
+ assert.equal(afterRealtimeWindow.currentCardObservation.baseQuote.price,15.67);
+ assert.equal(afterRealtimeWindow.currentCardObservation.baseQuote.quoteUse,'display-only');
+ assert.equal(afterRealtimeWindow.price,oldRow.price);
  for(const mode of ['withdrawn','future','missing']){
   await f.publish({mode});
   const value=await read(routes[0]),state=await read('state');
@@ -129,4 +175,58 @@ test('original durable publisher reaches the existing authenticated public resea
  f.advance(3600000);
  const frozen=await read(routes[0]);assert.equal(frozen.marketFrozen,true);
  assert.ok(frozen.items.every(item=>!Object.hasOwn(item,'currentCardObservation')));
+});
+
+test('card, detail and batch evaluator refer to the same original receipt without extending freshness',async()=>{
+ const {quoteRecordId}=require('../src/core/quote-observation-view');
+ const {stockMeasurements,latestQuote}=require('../src/core/stock-measurements');
+ const {createMarketBatchEvidence}=require('../src/core/market-batch-evidence');
+ const row={...approved,turnover:3,amount:3e8,floatCap:9e9};
+ const work=createMarketBatchEvidence({clock:()=>now,active:()=>true,readHistory:()=>new Map(),readFunds:()=>null,candidates:()=>[],prior:()=>null});
+ await work.onBatch([row]);await work.finish();
+ const ref=quoteRecordId(row);assert.match(ref,/^[a-f0-9]{64}$/);
+ assert.equal(byCode(overlay([row])).quoteRecordId,ref);
+ assert.equal(stockMeasurements(latestQuote([row],stock,now),null,{now}).quoteRecordId,ref);
+ assert.equal(work.commit([row],mode.snapshotVersion,now).prepared.get(stock).quoteRecordId,ref);
+ assert.notEqual(quoteRecordId({...row,receivedAt:row.receivedAt+1}),ref);
+ assert.equal(quoteRecordId({...row,sourceConflict:true}),null);
+ assert.equal(byCode(projectMarketCardQuotes('quant',payload,batch([row]),row.quoteAt+15001)),null);
+});
+
+test('arrival order cannot revive older stock prices across card and dashboard publications',async()=>{
+ const [{independentCardQuote},{projectCardPrices}]=await ui;
+ const quote=byCode(overlay([approved]));
+ const make=(delta,age,price=11,quoteSource='tencent')=>({...quote,publishedAt:publishedAt+delta,quoteAt:approved.quoteAt-age,price,quoteSource});
+ const read=(shared,local)=>{
+  const state={dashboard:{observedAt:shared.publishedAt,rows:[{code:stock,currentQuote:shared}]},marketClock:{trading:true}};
+  const card={...original,currentCardObservation:{publishedAt:local.publishedAt,snapshotVersion:mode.snapshotVersion,quote:local}};
+  return projectCardPrices(card,independentCardQuote(state,card,now),now);
+ };
+ const late=make(20,1000);
+ for(const x of [read(quote,late),read(late,quote)]){
+  assert.notEqual(x.current?.price,11);
+  assert.equal(x.record.price,8.25);
+ }
+ assert.equal(read(quote,late).current?.price,12);
+ assert.equal(read(late,quote).current,null);
+ for(const q of [make(20,0,11,'sina'),make(-20,0,11,'sina')]){
+  const x=read(quote,q);
+  assert.equal(x.current,null);assert.match(x.reason,/冲突/);
+ }
+ assert.equal(read({...quote,quoteRecordId:'f'.repeat(64)},quote).current,null);
+});
+
+test('a partial tick cannot hide two conflicting measurements at one source instant',()=>{
+ const {latestQuote}=require('../src/core/stock-measurements');
+ const a={...approved,turnover:0},partial={...approved,receivedAt:now-400},b={...approved,turnover:3,receivedAt:now-300};
+ for(const rows of [[a,partial,b],[b,a,partial],[partial,b,a],[a,b,partial],[b,partial,a],[partial,a,b]]){
+  const review={};
+  assert.equal(latestQuote(rows,stock,now,review),null);
+  assert.equal(byCode(overlay(rows)),null);
+  assert.deepEqual(review.conflictFields,['turnover']);
+  assert.deepEqual(review.observations.map(x=>x.turnover).sort(),[0,3]);
+ }
+ const newer={...partial,quoteAt:now-250,receivedAt:now-150};
+ assert.equal(latestQuote([a,partial,b,newer],stock,now),newer);
+ assert.equal(byCode(overlay([a,partial,b,newer])).turnover,null);
 });

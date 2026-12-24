@@ -58,7 +58,8 @@ function scanCoverage({universe,prescreened,scored},stages){
  return {funnel,expectedListed:null,uniqueReceived:rows.size,invalidIdentifiers,duplicates:duplicates.size,positivePrices,
   lowerQuartile,groups:[...groups.values()],scope:'source-rows-only'};
 }
-function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
+function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall,baseAt=null,tradeDay=null}){
+  const inspect=baseAt===null?null:require('./quote-observation-view').baseQuoteEligibility;
   const seen=new Set(),ambiguous=new Set();
   for(const row of universe){
     if(!codeOK(row?.code))continue;
@@ -70,6 +71,7 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
   // prescreen receipt carries the reason counts (selection unchanged).
   const exclusions={'invalid-code':0,'duplicate-source-security':0,'missing-name':0,'source-conflict':0,
    'synthetic-or-simulated':0,'junk-name':0,'listed-under-30d':0,'price-unavailable':0,'board-excluded':0,'cap-too-small':0};
+  if(inspect)exclusions['base-quote-unavailable']=0;
   const eligible=[];
   for(const s of universe){
     const listed=s?.listedDate?listedDaysAgo(s.listedDate):null;
@@ -80,6 +82,7 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
      isJunkName(s.name)||s.name.includes('N')||s.name.includes('C ')?'junk-name':
      s.listedDate&&listed!=null&&!(listed>=30)?'listed-under-30d': // 上市满30日；备用源无上市日期时放行
      !positive(s.price)?'price-unavailable':
+     inspect&&!inspect(s,baseAt).screeningEligible?'base-quote-unavailable':
      s.code.startsWith('30')||s.code.startsWith('68')?'board-excluded': // 用户要求：剔除创业板/科创板仅主板
      capTooSmall(s)?'cap-too-small':null; // lj 全模块<40亿不选
     if(reason)exclusions[reason]++;else eligible.push(s);
@@ -90,13 +93,39 @@ function prescreenCandidates(universe,{isJunkName,listedDaysAgo,capTooSmall}){
   const all=eligible.map(s=>({...s}));
   // 预筛：换手/涨幅/主力流入/超跌 取并集，控制K线请求数（byDown 专供"筹码峰<11%""低位启动"这类底部条件候选）
   const byTurnover = all.filter(s=>Number.isFinite(s.turnover)&&s.turnover>=0).sort((a, b) => b.turnover - a.turnover).slice(0, 300);
-  const byInflow = all.filter(s=>Number.isFinite(s.mainInflow)).sort((a, b) => b.mainInflow - a.mainInflow).slice(0, 200);
+  const {candidateMainFlow}=require('./candidate-fund-evidence');
+  const at=baseAt??Date.now();
+  const byInflow = all.filter(s=>Number.isFinite(s.mainInflow)&&candidateMainFlow(s,at,tradeDay,baseAt!==null)).sort((a, b) => b.mainInflow - a.mainInflow).slice(0, 200);
   const byPct = all.filter(s => Number.isFinite(s.pct) && s.pct > 0 && s.pct <= 9.5).sort((a, b) => b.pct - a.pct).slice(0, 150);
   const byDown = all.filter(s => Number.isFinite(s.pct) && s.pct < 0).sort((a, b) => a.pct - b.pct).slice(0, 220); // 跌幅榜：超跌/低位筹码密集
   const set = new Map();
-  for (const s of [...byTurnover, ...byInflow, ...byPct, ...byDown]) set.set(s.code, s);
-  return {all,set,exclusions:{...exclusions,providedRows:universe.length,eligible:all.length,
-   prescreened:set.size,rankingCut:all.length-set.size}};
+  Object.assign(exclusions,{providedRows:universe.length,eligible:all.length});
+  function select(inflows,checked){
+    set.clear();
+    for(const s of [...byTurnover,...inflows,...byPct,...byDown])set.set(s.code,checked?.get(s.code)??s);
+    exclusions.prescreened=set.size;
+    exclusions.rankingCut=all.length-set.size;
+  }
+  select(byInflow);
+  // A supplemental conflict can remove a top-200 slot. Reconcile against
+  // the original universe before scoring, retaining independent paths. No
+  // additional requests; a replacement without history stays unscored.
+  function reconcileFunds(review,applyObservedFunds){
+    const checked=new Map(),ranked=[];
+    let conflicts=0;
+    for(const s of all){
+      if(!set.has(s.code)&&!Number.isFinite(s.mainInflow))continue;
+      const row=review.scoringRow(s,baseAt!==null,applyObservedFunds);
+      checked.set(s.code,row);
+      if(row.candidateFlow.status==='conflict')conflicts++;
+      if(Number.isFinite(row.mainInflow))ranked.push(row);
+    }
+    const before=new Set(set.keys());
+    select(ranked.sort((a,b)=>b.mainInflow-a.mainInflow).slice(0,200),checked);
+    return {conflicts,added:[...set.keys()].filter(code=>!before.has(code)).length,
+      removed:[...before].filter(code=>!set.has(code)).length};
+  }
+  return {all,set,exclusions,reconcileFunds};
 }
 function twoDayTurnover(stock,bars,day){
  if(!Array.isArray(bars)||bars.length<5||bars.at(-1)?.date!==day)return null;
@@ -306,8 +335,8 @@ function buildScanEvidence({coverage,prescreened,published,day}={}){
 const quantStages=['invalidIdentifiers','duplicateRows','ambiguousSymbols','invalidQuote',
  'outsideBoard','excludedByPolicy','missingHistory','invalidHistory','evaluated'];
 const quantFields=['missingPct','missingTurnover','missingQuoteTime','missingQuoteSource','shortHistory','missingTurnoverRank'];
-function quantUniverse(rows,now){
- const {quoteObservationView,quoteSourceIsLiveObservation}=require('./quote-observation-view');
+function quantUniverse(rows,now,{live=false,baseResearch=false,outside=null}={}){
+ const {baseQuoteEligibility,quoteObservationView,quoteSourceIsLiveObservation,quoteSourceAllowsUse}=require('./quote-observation-view');
  const day=new Date(now+28800000).toISOString().slice(0,10);
  const counts=Object.fromEntries([...quantStages,...quantFields].map(k=>[k,0]));
  counts.receivedRows=rows.length;counts.diskHistory=0;
@@ -317,16 +346,24 @@ function quantUniverse(rows,now){
   if(unique.has(row.code)){counts.duplicateRows++;unique.set(row.code,null);}
   else unique.set(row.code,row);
  }
- for(const row of unique.values()){
+ counts.excludedOutsideListing=0;
+ for(const [code,row] of unique){
+  if(outside?.has(code)){counts.excludedOutsideListing++;continue;}
   if(!row){counts.ambiguousSymbols++;continue;}
   const price=row.price;
   if(!positive(price)||typeof row.name!=='string'||!row.name.trim()){counts.invalidQuote++;continue;}
-  const q=quoteObservationView(row,now);
-  if(!quoteSourceIsLiveObservation(row)||q.missingReason==='conflicting-quote-evidence'||q.missingReason==='invalid-reception-time'||
-    q.quoteStatus==='future'||q.tradeDate&&q.tradeDate!==day||row.quoteAt!=null&&q.quoteAt==null||
-    row.suspended===true||row.halt===true||row.retracted===true||row.invalidated===true||
-    row.quoteStatus==='future'||row.quoteStatus==='invalid'){
-   counts.invalidQuote++;continue;
+  if(baseResearch){
+   if(!baseQuoteEligibility(row,now).screeningEligible){counts.invalidQuote++;continue;}
+  }else{
+   const q=quoteObservationView(row,now);
+   if(live&&(q.quoteStatus!=='recent-unverified'||q.missingReason!==null||q.receivedAt===null||
+        !quoteSourceAllowsUse(row)||q.tradeDate!==day)){counts.invalidQuote++;continue;}
+   if(!quoteSourceIsLiveObservation(row)||q.missingReason==='conflicting-quote-evidence'||q.missingReason==='invalid-reception-time'||
+     q.quoteStatus==='future'||q.tradeDate&&q.tradeDate!==day||row.quoteAt!=null&&q.quoteAt==null||
+     row.suspended===true||row.halt===true||row.retracted===true||row.invalidated===true||
+     row.quoteStatus==='future'||row.quoteStatus==='invalid'){
+    counts.invalidQuote++;continue;
+   }
   }
   stocks.push({...row,pct:Number.isFinite(row.pct)?row.pct:null,
    turnover:Number.isFinite(row.turnover)&&row.turnover>=0?row.turnover:null});
@@ -344,10 +381,21 @@ function quantCoverage(counts,evaluated,hotSectorsReady){
  }
  if(counts.diskHistory!=null&&(!Number.isSafeInteger(counts.diskHistory)||counts.diskHistory<0||counts.diskHistory>evaluated))return null;
  clean.diskHistory=counts.diskHistory??null;
- if(quantStages.reduce((sum,key)=>sum+clean[key],0)!==clean.receivedRows)return null;
+ // Older archived passes counted outsiders inside their existing stages.
+ const excluded=counts.excludedOutsideListing===undefined?0:counts.excludedOutsideListing;
+ if(!Number.isSafeInteger(excluded)||excluded<0||excluded>clean.receivedRows||
+    quantStages.reduce((sum,key)=>sum+clean[key],excluded)!==clean.receivedRows)return null;
+ if(counts.excludedOutsideListing!==undefined)clean.excludedOutsideListing=excluded;
  const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)?v:null;
  clean.stockSnapshotAt=Number.isSafeInteger(counts.stockSnapshotAt)&&counts.stockSnapshotAt>0?counts.stockSnapshotAt:null;
  clean.stockSnapshotVersion=clean.stockSnapshotAt?hash(counts.stockSnapshotVersion):null;
+ if(counts.baseResearchUntil!=null){
+  if(!Number.isSafeInteger(counts.baseResearchUntil)||counts.baseResearchUntil<=0)return null;
+  clean.baseResearchUntil=counts.baseResearchUntil;
+  clean.quoteUse='base-research-only';
+  clean.canTrade=false;
+  clean.canNotify=false;
+ }
  clean.rosterHash=hash(counts.rosterHash);
  for(const key of ['expectedListed','listedWithoutSource','outsideListing']){
   if(counts[key]!=null&&(!Number.isSafeInteger(counts[key])||counts[key]<0))return null;
@@ -359,6 +407,7 @@ function quantCoverage(counts,evaluated,hotSectorsReady){
      clean.expectedListed-clean.listedWithoutSource+clean.outsideListing!==
       clean.receivedRows-clean.invalidIdentifiers-clean.duplicateRows)return null;
  }else if([clean.expectedListed,clean.listedWithoutSource,clean.outsideListing].some(x=>x!=null))return null;
+ if(excluded&&(excluded!==clean.outsideListing||!clean.rosterHash))return null;
  const completeForScope=evaluated>0&&!clean.invalidIdentifiers&&!clean.ambiguousSymbols&&
   !clean.invalidQuote&&!clean.missingHistory&&!clean.invalidHistory&&!clean.missingPct&&!clean.missingTurnover;
  return Object.freeze({...clean,completeForScope,rule5:hotSectorsReady===true?'available':'not-evaluated',

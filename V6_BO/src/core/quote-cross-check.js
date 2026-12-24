@@ -50,7 +50,7 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     return result;
   }
 
-  async function compare(code,faultMark) {
+  async function compare(code,faultMark,freshOnly) {
     // Reuse the existing cadence, single flight and request governor.
     const extra=typeof readIfind==='function'?Promise.resolve().then(()=>readIfind(code,{clock:captureClock,isOpenDay:open}))
       .catch(()=>({id:'ifind',status:'unavailable',reason:'provider-or-contract-failure',requestAttempted:false})):null;
@@ -58,7 +58,7 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
       fetchImpl:(url,options)=>governor.run(url,async()=>{
         options.signal.throwIfAborted();
         if(!open(captureClock()))throw Error('Outside market session');
-        const response=await fetchImpl(url,options);
+        const response=await fetchImpl(url,freshOnly?{...options,cache:'no-store'}:options);
         governor.checkResponse(url,response.status,response.headers);
         return response;
       })}).sync();
@@ -87,12 +87,16 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
 
   }
 
-  return async function check(code) {
+  return async function check(code,options) {
     if(!supportsQuoteCheck(code))throw Error('需要沪深A股六位代码');
     const at=readClock();
     if(at===null)return status(code,'clock-invalid',null);
     if(!open(at))return status(code,'session-closed',at);
     // Never expose the original shared or cached receipt to a mutable caller.
+    // Manual checks and anomaly probes must start a new read. No joining a
+    // pre-trigger comparison, no cached answer and no extra governor slots.
+    const freshOnly=options?.freshOnly===true;
+    if(freshOnly&&(active||at<nextStart))return status(code,'rate-limited',at);
     if(active?.code===code)return copyReceipt(await active.promise);
     if(last?.code===code&&at<last.reuseUntil)return copyReceipt(reuse(last.result,at));
     if(active||at<nextStart)return status(code,'rate-limited',at);
@@ -100,7 +104,7 @@ function createQuoteCrossCheck({isOpenDay, clock=Date.now, governor=marketReques
     const faultMark=clockFaults;
     // Preserve the start of the actual shared comparison, not the time at
     // which a later caller joined or consumed its cached result.
-    const promise=compare(code,faultMark).then(result=>result?.mode==='multi-source-price-consensus-research'?
+    const promise=compare(code,faultMark,freshOnly).then(result=>result?.mode==='multi-source-price-consensus-research'?
       {...result,comparisonStartedAt:at}:result).catch(()=>{
       const ended=readClock();
       return ended===null||clockFaults!==faultMark?status(code,'clock-invalid',null):status(code,'unavailable',ended);

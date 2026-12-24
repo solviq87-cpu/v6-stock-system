@@ -212,10 +212,16 @@ function sourceTime(v){
  if(local.slice(0,19)!==value.slice(0,19))throw Error('INVALID_SOURCE_TIME');
  return t;
 }
+function providerEventId(code){
+ // Never coerce arrays or objects into another event's identifier.
+ return typeof code==='string'||Number.isSafeInteger(code)?String(code||''):'';
+}
 function providerInput(raw,last,{now=Date.now(),includeUnchanged=false}={}){
- const base={schemaVersion:1,source:'eastmoney-fast-news',eventId:String(raw.code||''),
+ if(raw.stockList!=null&&(!Array.isArray(raw.stockList)||raw.stockList.some(s=>typeof s!=='string')))
+  throw Error('INVALID_NEWS_SECURITIES');
+ const base={schemaVersion:1,source:'eastmoney-fast-news',eventId:providerEventId(raw.code),
   title:raw.title||'',body:raw.summary||'',bodyScope:'provider-summary',url:raw.url||raw.link||null,
-  securities:[...new Set((raw.stockList||[]).map(s=>/^[013]\.(\d{6})$/.exec(String(s))?.[1]).filter(Boolean))].sort(),
+  securities:[...new Set((raw.stockList||[]).map(s=>/^[013]\.(\d{6})$/.exec(s)?.[1]).filter(Boolean))].sort(),
   publishedAt:sourceTime(raw.showTime),receivedAt:now,revisedAt:sourceTime(raw.revisedAt),
   kind:raw.retracted===true?'retracted':last?'revised':'original',supersedes:last?.eventHash||null};
  // A first local capture cannot erase an explicitly impossible source revision
@@ -245,7 +251,7 @@ function prepareProviderBatch(raw,events,{now=Date.now()}={}){
  const index=buildChainIndex(events),groups=new Map();
  const inputs=[],rejectedEventIds=[];let rejected=0;
  for(const row of raw){
-  const id=String(row?.code||''),k=JSON.stringify(['eastmoney-fast-news',id]);
+  const id=providerEventId(row?.code),k=JSON.stringify(['eastmoney-fast-news',id]);
   const group=groups.get(k)||{id,count:0,invalid:false,normalized:null,row:null,last:index.get(k)?.last};
   groups.set(k,group);group.count++;
   try{

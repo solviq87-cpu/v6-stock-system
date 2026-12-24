@@ -1,7 +1,7 @@
 import {daySeriesChart} from './review-day-series.mjs';
 import {createFrozenOpportunities} from './frozen-opportunities.mjs';
 import {h,dateTime,format ,createLocalRenderQueue} from './ui.js';
-import {createProducerReviewReadout} from './producer-review-readout.mjs';
+import {createProducerReviewReadout,frozenScanText} from './producer-review-readout.mjs';
 import {createProducerStrategyEvaluation,completeDaySpread} from './producer-strategy-evaluation.mjs';
 
 const labels={'calendar-unknown':'日历缺失','pending-close':'待收盘','missing-bar':'缺少同口径收盘档案',
@@ -193,6 +193,58 @@ function observationExecutionReadout(row){
   h('p',{},'人工对账不是模拟账本收益或券商核验成交。次日价格观察在上方独立展示，本执行回执未提供已认证的后续路径极值。'));
  return detail;
 }
+// The current selection and controls share one response and an as-of clock.
+// A missing freeze is not an empty cohort, even if the projection has zero rows.
+export function reviewCaseLines(data){
+ const c=data?.caseFeatureEvidence,p=data?.controlCaseProjection;
+ const count=n=>Number.isSafeInteger(n)&&n>=0;
+ const pct=n=>Number.isFinite(n)?format(n,2)+'%':'未知';
+ const limit='共同上涨不能证明统计优势，排除后下跌也不能证明过滤有效。仅供复核，不自动调整规则。';
+ if(data?.status==='no-freeze')return ['当日没有冻结名单。成功、漏选及正确拒绝数量未知，无法比较基准收益或判断过滤效果。',limit];
+ const invalid=['案例身份、时点或样本分母未核齐，暂不展示分类结论。',limit];
+ if(!frozenReviewCounts(data)||!Array.isArray(data.rows)||!/^\d{4}-\d{2}-\d{2}$/.test(data.day)||!Number.isSafeInteger(data.asOf)||data.asOf<=0||
+    p?.kind!=='dtl-review-control-case-projection'||p.day!==data.day||p.asOf!==data.asOf||
+    ![1,3,5,10,20].includes(p.horizonDays)||c?.kind!=='dtl-case-feature-evidence'||c.reconciled!==true||c.researchOnly!==true||c.canTrade!==false||c.canNotify!==false||
+    ![c.denominator,c.verifiedCases,c.unverifiedExcluded,c.duplicateExcluded].every(count)||
+    c.denominator!==c.verifiedCases+c.unverifiedExcluded+c.duplicateExcluded)return invalid;
+ const lines=['T+'+p.horizonDays+' · 原始案例 '+c.denominator+'，核对 '+c.verifiedCases+'，未核实 '+c.unverifiedExcluded+'，重复排除 '+c.duplicateExcluded+'。同日多股可能相关。'];
+ if(p.thresholdsStatus!=='caller-declared'||!Number.isFinite(p.thresholds?.successPct)||!Number.isFinite(p.thresholds?.missedPct))
+  return [...lines,'成功与漏选阈值未预先声明，分类及效果未知。',limit];
+ lines.push('成功阈值 '+pct(p.thresholds.successPct)+' · 漏选阈值 '+pct(p.thresholds.missedPct));
+ const labels={success:'成功',failure:'失败',missed:'漏选','correct-rejection':'正确拒绝','ordinary-non-hit':'普通未命中',unknown:'未判定'};
+ let sum=0;
+ for(const [key,label] of Object.entries(labels)){
+  const group=c.classes?.[key],x=group?.excessPct;
+  if(!count(group?.samples)||!count(group.changePct?.known)||!count(group.changePct.missing)||group.changePct.known+group.changePct.missing!==group.samples||!count(x?.known)||!count(x.missing)||x.known+x.missing!==group.samples)return invalid;
+  sum+=group.samples;
+  lines.push(label+' '+group.samples+' · 变动均值 '+pct(group.changePct?.known>0?group.changePct.mean:null)+
+   ' · 超额均值 '+pct(x.known?x.mean:null)+'（可核 '+x.known+'，缺 '+x.missing+'）');
+ }
+ if(sum!==c.verifiedCases)return invalid;
+ const reasons={'normal-exclusion':'正常排除','missing-data':'数据缺失','missed-scan':'漏扫','late-signal':'信号滞后','out-of-scope':'范围外','design-defect':'设计缺陷',unknown:'未核实'};
+ let misses=0;
+ for(const [key,label] of Object.entries(reasons)){
+  const m=c.missedReasons?.[key];
+  if(!count(m?.samples)||m.denominator!==c.classes.missed.samples)return invalid;
+  misses+=m.samples;
+  if(m.samples)lines.push('漏选原因记录 · '+label+' '+m.samples+' / '+m.denominator+'，仍须核对原始证据');
+ }
+ if(misses!==c.classes.missed.samples)return invalid;
+ const gates={'held-position':'已持有','sealed-limit':'封板','plan-incomplete':'计划不完整','risk-reward-discipline':'盈亏比','conclusion-not-watchable':'非关注结论','weather-position-cap':'仓位限制','quote-gate':'报价门禁','score-or-evidence-insufficient':'评分或依据不足'};
+ let blocked=0;
+ for(const [gate,g] of Object.entries(c.exclusionStrataByKind||{})){
+  if(![g?.samples,g?.correctRejection,g?.missed,g?.excessPctKnown].every(count)||
+    g.correctRejection+g.missed>g.samples||g.excessPctKnown>g.samples)return invalid;
+  blocked+=g.samples;
+  lines.push('排除后效 · '+(Object.hasOwn(gates,gate)?gates[gate]:'归属未核实')+' '+g.samples+'，正确拒绝 '+g.correctRejection+'，漏选 '+g.missed+
+   '，超额均值 '+pct(g.excessPctKnown?g.meanExcessPct:null)+'（可核 '+g.excessPctKnown+'）');
+ }
+ if(blocked!==c.blockedDenominator)return invalid;
+ if(!blocked)lines.push('无可观察的排除样本，过滤效果未知。');
+ lines.push(c.benchmarkComparison?.status==='descriptive-only'?'基准比较仅有描述性结果。':'样本或基准依据不足，统计优势未知。',limit);
+ return lines;
+}
+
 export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLink?.target==='assets/daily-review'?ctx.researchLink:null}={}){
  if(ctx.role!=='edit')linked=null;
  const title=h('h2',{},'上一交易日选股复盘'),summary=h('p',{class:'fy-pick-review-summary','aria-live':'polite'},ctx.role==='edit'?'正在读取冻结名单':'仅编辑可见');
@@ -208,12 +260,28 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   h('label',{class:'fy-field'},h('span',{},'案例证券'),caseCode),h('label',{class:'fy-field'},h('span',{},'案例类型'),caseCategory),
   h('label',{class:'fy-field'},h('span',{},'回验记录'),caseHistory),h('button',{type:'submit',class:'fy-button quiet'},'检索原案例'),caseNotice);
  const filterStatus=h('p',{class:'fy-review-filter-status',role:'status'},'尚未读取冻结名单');
- const reset=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{producers.filterCode('');filter.value='';roleFilter.value='all';stateFilter.value='all';limit=15;redraw();}},'清除筛选');
+ const reset=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{clearScan();producers.filterCode('');filter.value='';roleFilter.value='all';stateFilter.value='all';limit=15;redraw();}},'清除筛选');
  const filterBar=h('div',{class:'fy-review-filter-bar'},h('label',{class:'fy-field'},h('span',{},'冻结名单日期'),day),
   h('label',{class:'fy-field'},h('span',{},'股票或策略'),filter),h('label',{class:'fy-field'},h('span',{},'冻结角色'),roleFilter),
   h('label',{class:'fy-field'},h('span',{},'次日回验状态'),stateFilter),reset);
+ const scanInfo=h('p',{class:'fy-muted',role:'status',style:'overflow-wrap:anywhere'});
+ let scanGeneration=0;
+ const clearScan=()=>{scanGeneration++;scanInfo.textContent='';};
+ day.addEventListener('input',clearScan);filter.addEventListener('input',clearScan);
+ const scan=h('button',{type:'button',class:'fy-button quiet',onClick:async()=>{
+  const code=filter.value.trim(),date=day.value,token=++scanGeneration;
+  if(ctx.role!=='edit'||ctx.signal?.aborted)return;
+  if(!/^\d{6}$/.test(code)){scanInfo.textContent='请在股票或策略中输入六位股票代码。';return;}
+  if(!date||data?.day!==date||reviewAsOf){scanInfo.textContent='请先读取该日最新复盘，历史版本不引入后续扫描。';return;}
+  scanInfo.textContent='正在读取原扫描档案…';
+  const current=()=>token===scanGeneration&&!ctx.signal?.aborted&&ctx.role==='edit'&&day.value===date&&filter.value.trim()===code;
+  try{
+   const value=await ctx.api('/api/decision-center?scanCode='+code+'&scanDay='+date,{signal:ctx.signal});
+   if(current())scanInfo.textContent=frozenScanText(value,code,date);
+  }catch{if(current())scanInfo.textContent='原扫描档案暂不可读。';}
+ }},'核对当日最后一次冻结扫描');
  const reload=h('button',{type:'button',class:'fy-button quiet',onClick:()=>{if(!reload.disabled)void refresh();}},'重新读取原复盘');
- const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),h('div',{class:'fy-toolbar'},reload),filterBar,filterStatus,body);
+ const detail=h('details',{class:'fy-details fy-pick-review-detail'},h('summary',{},'逐股依据和后续走势'),h('div',{class:'fy-toolbar'},reload),filterBar,scan,scanInfo,filterStatus,body);
  let node;
  if(embedded){
   detail.firstElementChild.replaceChildren(title);
@@ -223,7 +291,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
  let data=null,fullRead=false,sequence=0,limit=15,accountLimit=15,requested=linked?.day||'',busyRetry=null,caseOffset=0,reviewAsOf='';
  const producers=createProducerReviewReadout(ctx);
  const opportunities=createFrozenOpportunities(ctx,code=>{
-  filter.value=code;roleFilter.value=stateFilter.value='all';limit=15;
+  clearScan();filter.value=code;roleFilter.value=stateFilter.value='all';limit=15;
   producers.filterCode(code);opportunities.node.open=false;redraw();filter.focus();
  });
  const producerEvaluation=createProducerStrategyEvaluation(ctx);
@@ -241,6 +309,13 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
   if(account)body.append(account);
   producerEvaluation.update(data?.producerStrategyEvaluation,{asOf:data?.asOf});body.append(producerEvaluation.node);
   producers.update(data?.producerReview);body.append(producers.node);
+  if(fullRead&&data&&ctx.readOnlyPreview===true&&ctx.role==='edit'){
+   const panel=h('details',{'data-review-case-study':true,style:'overflow-wrap:anywhere'},
+    h('summary',{},'成功、漏选与排除后效 · '+(data.day||'日期待核对')),
+    h('p',{},'依据当日入选和对照档案 · 查阅截止 '+dateTime(data.asOf)+' · 不代表全市场分母'),
+    ...reviewCaseLines(data).map(line=>h('p',{},line)));
+   body.prepend(panel);
+  }
   if(!data?.counts||!Array.isArray(data.rows)){filterStatus.textContent='冻结名单尚不可读取，记录数未知';return;}
   const diag=data.diagnostics;
   const evaluation=data.strategyEvaluation;
@@ -379,6 +454,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    redraw();
  }
  async function refresh(attempt=0){
+  clearScan();
   cancelRetry();retry.hidden=true;reload.disabled=true;const id=++sequence;
   if(ctx.role!=='edit'||ctx.signal?.aborted||typeof ctx.api!=='function'){data=null;detail.hidden=true;summary.textContent=ctx.role!=='edit'?'仅编辑可见':'复盘读取通道不可用';redraw();return;}
   detail.hidden=false;

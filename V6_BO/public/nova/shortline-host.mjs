@@ -56,7 +56,7 @@ export function createResearchSession(ctx,state,book=activeBook()){
     for(let attempt=0;;attempt++){
       active();
       try{
-        const data=await ctx.api(endpoint,{signal:ctx.signal,headers});
+        const data=await ctx.api(endpoint,{signal:ctx.signal,headers,retryWorkspaceBusy:false});
         active();
         return data;
       }catch(error){

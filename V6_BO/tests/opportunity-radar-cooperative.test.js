@@ -3,15 +3,16 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {createRequire}=require('node:module'),realRequire=createRequire(require.resolve('../server.js'));
 const {createOpportunityRadar}=require('../src/server/opportunity-radar');
 const now=Date.parse('2026-12-03T10:30:00+08:00');
-const quote=(n,extra={})=>({code:String(600000+n),name:'合成行情',price:10,pct:4,speed:2,amount:3e8,turnover:4,floatCap:1e10,volume:300000,quoteAt:now-100,receivedAt:now-20,quoteSource:'eastmoney',quoteMode:'live',canNotify:true,canTrade:true,...extra});
+const quote=(n,extra={})=>({code:String(600000+n),name:'合成行情',price:10,pct:4,speed:2,amount:3e8,turnover:4,floatCap:1e10,volume:300000,quoteAt:now-100,receivedAt:now-20,quoteSource:'eastmoney',priceBasis:'unadjusted',quoteMode:'live',canNotify:true,canTrade:true,...extra});
 function fixture(t){
+ let clock=now;
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'radar-cooperative-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
- const radar=createOpportunityRadar({root,clock:()=>now,canWrite:()=>true}),tasks=[],batches=[],state={replica:false,fail:false,open:true},source=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const radar=createOpportunityRadar({root,clock:()=>clock,canWrite:()=>true}),tasks=[],batches=[],state={replica:false,fail:false,open:true},source=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const start=source.indexOf('let _radarEvaluatedQuotes='),end=source.indexOf('\nfunction observeOpportunityRadar(',start);assert.ok(start>0&&end>start);
- const context=vm.createContext({require:realRequire,Date:class extends Date{static now(){return now;}},Map,Set,JSON,Number,Array,console:{warn(){}},setImmediate:fn=>tasks.push(fn),SCAN_YIELD_EVERY:10,S:{klines:new Map(),fundDays:new Map(),candidatePool:[]},isReplica:()=>state.replica,isContinuousTrading:()=>state.open,productionSignalVersion:()=> 'isolated-native-producer',reviewRecommendationNews:()=>({status:'clear'}),sseSend(){},opportunityRadar:()=>({...radar,observe(input){if(state.fail)throw Error('isolated disk failure');batches.push(input.quotes);return radar.observe(JSON.parse(JSON.stringify(input))); }})});
+ const context=vm.createContext({require:realRequire,Date:class extends Date{static now(){return clock;}},Map,Set,JSON,Number,Array,console:{warn(){}},setImmediate:fn=>tasks.push(fn),SCAN_YIELD_EVERY:10,S:{klines:new Map(),fundDays:new Map(),candidatePool:[]},isReplica:()=>state.replica,isContinuousTrading:()=>state.open,productionSignalVersion:()=> 'isolated-native-producer',reviewRecommendationNews:()=>({status:'clear'}),sseSend(){},opportunityRadar:()=>({...radar,observe(input){if(state.fail)throw Error('isolated disk failure');batches.push(input.quotes);return radar.observe(JSON.parse(JSON.stringify(input))); }})});
  vm.runInContext(source.slice(start,end)+'\nglobalThis.enqueue=observePublicRadarQuotes;',context);
  async function drain(){let budget=50;while(tasks.length&&budget--){tasks.shift()();await new Promise(setImmediate);}assert.ok(budget>0,'bounded original consumer must stop without new input');}
- return {enqueue:rows=>context.enqueue(rows,'isolated-original-publication'),tasks,batches,state,radar,drain};
+ return {cold:gate=>{context.prevTradeDay=()=> '2026-12-02';context.quantHistoryBatches=async function*(){await gate;yield []};},advance:ms=>{clock+=ms;},enqueue:rows=>context.enqueue(rows,'isolated-original-publication'),tasks,batches,state,radar,drain};
 }
 test('native public producer yields between bounded batches, coalesces pending quotes and finishes without a timer',async t=>{
  const f=fixture(t);f.enqueue(Array.from({length:25},(_,i)=>quote(i)));assert.equal(f.tasks.length,1);assert.equal(f.batches.length,0);
@@ -107,4 +108,38 @@ test('a later arrival with an older original quote cannot retract the public mat
  assert.equal(after.currentValid,true);
  assert.equal(after.revision,before.revision);
  assert.equal(after.currentPrice,newer.price);
+});
+
+test('equal-time disagreement cannot win a queue race or revive by repeat, newer ticks recover',async t=>{
+ for(const consumed of [false,true]){
+  const f=fixture(t),a=quote(2),b=quote(2,{price:11,quoteSource:'tencent'});
+  f.enqueue([a]);if(consumed)await f.drain();
+  f.enqueue([b]);await f.drain();
+  assert.equal(f.batches.at(-1)[0].sourceConflict,true);
+  if(consumed)assert.equal(f.radar.view({day:'2026-12-03'}).items[0]?.currentValid,false);
+  f.enqueue([a]);await f.drain();assert.equal(f.batches.at(-1)[0].sourceConflict,true);
+  f.enqueue([quote(2,{quoteAt:now-40})]);await f.drain();
+  assert.notEqual(f.batches.at(-1)[0].sourceConflict,true);
+  // Even a later observation from before withdrawal cannot revive it.
+  if(consumed)assert.equal(f.radar.view({day:'2026-12-03'}).items[0]?.currentValid,false);
+  f.advance(2000);
+  f.enqueue([quote(2,{quoteAt:now+1000,receivedAt:now+1500})]);await f.drain();
+  assert.equal(f.radar.view({day:'2026-12-03'}).items[0]?.currentValid,true);
+ }
+});
+
+test('an invalid source clock cannot displace an already eligible pending quote',async t=>{
+ for(const patch of [{quoteAt:now+1},{quoteAt:now-10,receivedAt:now-30},{receivedAt:now+20}]){
+  const f=fixture(t);f.enqueue([quote(1)]);f.enqueue([quote(1,{price:12,...patch})]);await f.drain();
+  assert.equal(f.batches.at(-1)[0].price,10);
+ }
+});
+
+test('a disagreeing packet arriving during cold history read vetoes both observations',async t=>{
+ const f=fixture(t);let release;
+ f.cold(new Promise(resolve=>{release=resolve}));
+ f.enqueue([quote(1)]);const running=f.tasks.shift()();await Promise.resolve();
+ f.enqueue([quote(1,{turnover:0})]);release();await new Promise(setImmediate);await f.drain();await running;
+ assert.equal(f.batches.length,2);
+ assert.ok(f.batches.every(rows=>rows[0].sourceConflict===true));
 });

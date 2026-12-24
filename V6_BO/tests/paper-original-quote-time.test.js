@@ -77,7 +77,7 @@ test('monitoring includes a held stock after it leaves the candidate pool', asyn
   const c = {
     S: { loop: {}, candidatePool: Array.from({ length: 100 }, (_, i) => ({ code: String(i).padStart(6, '0') })), sectors: [] },
     PAPER: { a: { positions: { '600519': { shares: 100 } } } },
-    fastStockWatch: { read: () => [] }, Set
+    fastStockWatch: { read: () => [] }, _radarPublicObservations:new Map(), Set
   };
   c.require=c.require||require('node:module').createRequire(require.resolve('../server.js'));vm.createContext(c);
   const codes = vm.runInContext(`(() => { let monitorCodes; ${source.slice(start, end)}; return monitorCodes; })()`, c);

@@ -110,3 +110,52 @@ test('the initial statistics explanation and actual relay cards do not claim cal
   assert.match(elements.yierList.innerHTML, /次日封板研究排序值，未独立校准/);
   assert.doesNotMatch(elements.yeInfo.innerHTML, /实测校准|融合概率/);
 });
+
+test('历史换手缺失不崩溃、不虚构获利筹码，零换手保留原值',async()=>{
+ const rows=fixture()[0].rows;
+ for(const value of [null,undefined,NaN,-1,'4']){
+   const incomplete=rows.map(row=>({...row,turnover:value}));
+   assert.equal(A.calcProfitRatio(incomplete),null);
+   const result=await A.backtestAsync([{code:'600000',rows:incomplete}],10);
+   assert.equal(result.总样本,9);
+   for(const {scoreBasis} of result.明细样本){
+     assert.ok(scoreBasis.missing.includes('今日换手'));
+     assert.ok(scoreBasis.missing.includes('获利筹码'));
+   }
+ }
+ const zero=rows.map(row=>({...row,turnover:0}));
+ const score=A.scoreStock({rows:zero,pct:1,profitRatio:null});
+ assert.equal(score.detail['今日换手'],'0.0%');
+ assert.equal(score.detail['获利筹码'],'未知');
+ assert.equal(A.calcProfitRatio(zero),null);
+});
+
+test('缺失涨幅不能获得温和涨幅加分，已观测零涨幅按原规则处理',()=>{
+ const rows=fixture()[0].rows.slice(-3).map(row=>({...row,pct:0}));
+ const valid=A.scoreStock({rows,pct:0});
+ rows[0].pct=null;
+ const missing=A.scoreStock({rows,pct:0});
+ assert.equal(valid.score-missing.score,8);
+ assert.equal(valid.basis.avail-missing.basis.avail,18);
+ assert.equal(missing.detail['3日最大涨幅'],'未知');
+});
+
+test('historical samples preserve both dates, missing score inputs and original observation basis',()=>{
+ const [st]=fixture();st.rows[40].pct=null;
+ const r=A.backtest([{...st,source:'tx',adjust:'qfq',observedAt:1797500414067}],10);
+ for(const row of r.明细样本){
+   assert.equal(row.scoreDetail['90日涨停'],'未知');
+   assert.equal(row.source,'tx');assert.equal(row.adjust,'qfq');
+   assert.equal(row.observedAt,1797500414067);
+   assert.equal(row.nextDate,st.rows[st.rows.findIndex(b=>b.date===row.date)+1].date);
+ }
+});
+
+test('获利筹码不把坏价格或异常区间解释成有效分布',()=>{
+ for(const bad of [{close:null},{open:'10'},{low:0},{high:9},{low:11},{close:Infinity}]){
+  const rows=fixture()[0].rows;
+  Object.assign(rows.at(-1),bad);
+  assert.equal(A.calcProfitRatio(rows),null);
+ }
+ assert.ok(Number.isFinite(A.calcProfitRatio(fixture()[0].rows)));
+});

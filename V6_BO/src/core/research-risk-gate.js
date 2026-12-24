@@ -2,6 +2,7 @@
 /** Read-only evidence gate. No orders, no rewriting legacy scores. */
 const {isDeepStrictEqual}=require('node:util');
 const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote-time');
+const {QUOTE_NOTIFY_MAX_AGE_MS,negativeQuoteDeclaration,declaredDelayedQuote}=require('./quote-observation-view');
 const {hasQuoteConflict}=require('../strategy/feed-quality');
 const declared=x=>typeof x==='string'&&x.trim().length>0?x:null;
 const rank=x=>Number.isSafeInteger(x)&&x>0?x:null;
@@ -63,7 +64,7 @@ function compatibleCandidates(rows){
  const first=content(rows[0]);
  return rows.every(row=>isDeepStrictEqual(first,content(row)));
 }
-function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], intersection={}, {requireOriginalQuoteTime=false}={}) {
+function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], intersection={}, {requireOriginalQuoteTime=false,asOf}={}) {
  const originals=groupRows(snapshot?.stocks),joined=groupRows(intersection?.items),candidateGroups=groupRows(candidates);
  const snapshotReady=record(snapshot)&&dateOK(snapshot.date)&&typeof snapshot.source==='string'&&!!snapshot.source.trim()&&
   !conflict(snapshot)&&!invalidated(snapshot)&&!artificial(snapshot)&&Array.isArray(snapshot.stocks);
@@ -100,10 +101,15 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
    // may increase age relative to the receipt; it cannot decrease that age.
    const {originalRetrievedAt:receipt,invalidStart}=snapshotCaptureWindow(snapshot);
    if(receipt!==null&&!invalidStart){
-    const original=classifyQuoteTime(observed,{requestDate:snapshot.date,retrievedAt:receipt,invalidStart});
+    const cutoff=asOf===undefined?receipt:asOf;
+    const original=Number.isSafeInteger(cutoff)&&cutoff>=receipt&&cutoff<=8e15?
+      classifyQuoteTime(observed,{requestDate:snapshot.date,retrievedAt:cutoff,originalRetrievedAt:receipt,
+       maxAgeMs:QUOTE_NOTIFY_MAX_AGE_MS,invalidStart}):{};
     timeReady=original.quoteTimeStatus==='recent-source-unverified'&&match.source===snapshot.source&&match.requestDate===snapshot.date&&
      match.quoteAt===original.quoteAt&&match.quoteDate===original.quoteDate&&Number.isSafeInteger(match.quoteAgeMs)&&
-     match.quoteAgeMs>=original.quoteAgeMs&&match.quoteAgeMs<=90000;
+     match.quoteAgeMs>=original.quoteAgeMs&&match.quoteAgeMs<=QUOTE_NOTIFY_MAX_AGE_MS&&
+     (asOf===undefined||match.quoteAgeMs===original.quoteAgeMs)&&
+     ![snapshot,observed,match].some(r=>negativeQuoteDeclaration(r)||declaredDelayedQuote(r));
    }
    if(!timeReady)timeStatus='unknown';
   }

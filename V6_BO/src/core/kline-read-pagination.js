@@ -2,7 +2,7 @@
 // Strict historical cursor: end is an EXCLUSIVE China trading-date cutoff.
 // Date cursor is not a provider quote timestamp. No market requests or orders.
 function dateKey(x){
- const s=typeof x==='string'?x.replace(/-/g,''):'';
+ const s=typeof x==='string'&&/^(?:\d{8}|\d{4}-\d{2}-\d{2})$/.test(x)?x.replace(/-/g,''):'';
  return /^\d{8}$/.test(s)?s:'';
 }
 function validCursor(s){
@@ -15,8 +15,8 @@ function validCursor(s){
 function paginateKlineRows(rows,{n=60,end=''}={}){
  if(!Array.isArray(rows))throw Error('历史K线必须是数组');
  const limit=Math.max(20,Math.min(240,Number(n)||60));
- const cutoff=end==null||end===''?'':dateKey(end);
- if(end!=null&&end!==''&&!validCursor(cutoff))throw Error('K线结束日期必须是有效YYYYMMDD');
+ const cutoff=parseCursor(end);
+ if(cutoff===null)throw Error('K线结束日期必须是有效YYYYMMDD');
  // klineRows returns chronological rows. Refuse malformed ordering rather than
  // leaking future bars into earlier pages or silently duplicating sessions.
  let prev='';
@@ -45,4 +45,23 @@ function paginateKlineRows(rows,{n=60,end=''}={}){
  return {rows:page,n:page.length,asOf:page.at(-1)?.date||null,
   hasMore,nextEnd:hasMore?dateKey(page[0].date):null};
 }
-module.exports={paginateKlineRows};
+function parseCursor(value){
+ if(value==null||value==='')return '';
+ const key=dateKey(value);
+ return validCursor(key)?key:null;
+}
+// A page selects dates, not the history from which a moving average is
+// measured. Only the prior 59 bars are needed for the existing longest MA.
+// Keep unfinished or truncated periods on the chart, outside completed MAs.
+function pageAverages(series,page,calculate){
+ if(!page.length)return null;
+ const last=series.findIndex(row=>row.date===page.at(-1).date);
+ const start=last+1-page.length;
+ if(start<0||!page.every((row,i)=>row.date===series[start+i].date))
+  throw Error('K线均线与分页日期不匹配');
+ const window=series.slice(Math.max(0,start-59),last+1)
+   .map(row=>row.periodComplete===true&&row.close>0?row:{close:null});
+ const averages=calculate(window);
+ return Object.fromEntries(Object.entries(averages).map(([k,values])=>[k,values.slice(-page.length)]));
+}
+module.exports={paginateKlineRows,parseCursor,pageAverages};

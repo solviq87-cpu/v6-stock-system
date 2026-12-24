@@ -55,9 +55,11 @@ test('board quality does not turn empty strings, booleans or negative counts int
 test('the existing view expiry queue tracks the independent current quote beside an old selection record',()=>{
  const ui=fs.readFileSync(require.resolve('../public/nova/market.js'),'utf8');
  const s=ui.indexOf('export function independentCardQuote('),e=ui.indexOf('export function stockPriceReadout(',s);
- const body=ui.match(/^const quoteAt=.*$/m)[0]+'\n'+ui.slice(s,e).replace(/^export /,'')+'\n'+
-  ui.match(/^const quoteExpiries=.*$/m)[0]+'\n globalThis.read=quoteExpiries;';
- const q={quoteAt:now-1000},ctx=vm.createContext({Date:class extends Date{static now(){return now;}},independentQuote:state=>state.quote??null});
+ const expiry=ui.slice(ui.indexOf('function quoteExpiries('),ui.indexOf('const symbolName'));
+ const body=ui.match(/^const quoteAt=.*$/m)[0]+'\n'+ui.slice(s,e).replace(/^export /gm,'')+'\n'+
+  expiry+'\n globalThis.read=quoteExpiries;';
+ const q={quoteAt:now-1000},ctx=vm.createContext({Date:class extends Date{static now(){return now;}},
+  independentQuote:state=>state.quote??null,reviewDate:value=>value});
  vm.runInContext(body,ctx);
  const old={code:'002197',quoteAt:now-86400000};
  assert.ok(Array.from(ctx.read([old],{quote:q})).includes(now+14001));
@@ -66,6 +68,63 @@ test('the existing view expiry queue tracks the independent current quote beside
  const research={...old,currentCardObservation:overlay};
  assert.ok(Array.from(ctx.read([research],{marketClock:{trading:true}})).includes(now+14001));
  assert.ok(!Array.from(ctx.read([research],{marketClock:{trading:true},dashboard:{observedAt:publishedAt+1}})).includes(now+14001));
+ const baseQuote={code:old.code,quoteAt:now-300000,receivedAt:now-299000,publishedAt,tradeDate:'2026-12-04',
+  quoteSource:'eastmoney',quoteRecordId:'a'.repeat(64),priceBasis:'unadjusted',price:10,pct:0,
+  quoteStatus:'base-observation',quoteUse:'display-only',canTrade:false,canNotify:false,verifiedLive:false};
+ const state={marketClock:{trading:true,day:baseQuote.tradeDate}};
+ const card={code:old.code,currentCardObservation:{...overlay,quote:null,baseQuote}};
+ assert.deepEqual(Array.from(ctx.read([card],state)),[now+300001]);
+ assert.deepEqual(Array.from(ctx.read([{...card,historicalStrategyArchive:true}],state)),[]);
+});
+
+test('market cards preserve the current and archival price roles around a verified base quote',async()=>{
+ const {independentCardBaseQuote,stockPriceReadout}=await import('../public/nova/market.js');
+ const code='600001',day='2026-12-04',publishedAt=now-10,snapshotVersion='a'.repeat(64);
+ const baseQuote={code,price:12,pct:0,quoteAt:now-300000,receivedAt:now-299900,publishedAt,tradeDate:day,
+  quoteSource:'eastmoney',priceBasis:'unadjusted',quoteRecordId:'b'.repeat(64),
+  quoteStatus:'base-observation',quoteUse:'display-only',canTrade:false,canNotify:false,verifiedLive:false};
+ const overlay={publishedAt,snapshotVersion,quote:null,baseQuote};
+ const row={code,price:8.25,pct:4,poolDay:day,currentCardObservation:overlay};
+ const shared={code,currentQuote:null,baseQuote};
+ const state={marketClock:{trading:true,day},dashboard:{observedAt:publishedAt,snapshotVersion,rows:[shared]}};
+ const read=(input=row,frame=state,at=now)=>independentCardBaseQuote(frame,input,at);
+ const expiry=now+300000;
+ assert.deepEqual(read(),{quote:baseQuote,expiresAt:expiry+1});
+ assert.equal(read({...row,currentCardObservation:null}).quote,baseQuote);
+ assert.equal(read(row,{marketClock:state.marketClock}).quote,baseQuote);
+ assert.equal(read(row,state,expiry).quote,baseQuote);
+ assert.equal(read(row,state,expiry+1),null);
+ for(const patch of [{code:'600000'},{quoteRecordId:'bad'},{quoteRecordId:'c'.repeat(64)},{price:21},
+  {receivedAt:publishedAt+1},{sourceConflict:true},{withdrawn:true},{tradeDate:'2026-12-03'},
+  {priceBasis:'qfq'},{canTrade:true},{canNotify:true},{quoteUse:'current'}]){
+  assert.equal(read({...row,currentCardObservation:{...overlay,baseQuote:{...baseQuote,...patch}}}),null);
+ }
+ for(const patch of [{historicalStrategyArchive:true},{historicalClose:true},{poolDay:'2026-12-03'},{quoteSourceConflict:true}])
+  assert.equal(read({...row,...patch}),null);
+ for(const patch of [{observedAt:publishedAt+1},{snapshotVersion:'c'.repeat(64)},{rows:[shared,{...shared}]}])
+  assert.equal(read(row,{...state,dashboard:{...state.dashboard,...patch}}),null);
+ assert.equal(read(row,{...state,marketClock:{...state.marketClock,trading:false}}),null);
+
+ class LocalNode {
+  constructor(text=''){this.text=text;this.attrs={};this.children=[];}
+  append(...children){this.children.push(...children);}
+  setAttribute(key,value){this.attrs[key]=value;}
+  get textContent(){return this.text+this.children.map(n=>n.textContent).join('');}
+ }
+ const previous={Node:globalThis.Node,document:globalThis.document,now:Date.now};
+ Object.assign(globalThis,{Node:LocalNode,document:{createElement:()=>new LocalNode(),createTextNode:s=>new LocalNode(s)}});
+ Date.now=()=>now;
+ try{
+  const node=stockPriceReadout(row,{state}),role=id=>node.children.find(n=>n.attrs['data-price-role']===id).textContent;
+  assert.match(role('current'),/待核验/);
+  assert.match(role('base'),/10 分钟基础价.*12\.00/);
+  assert.match(role('record'),/8\.25/);
+  Date.now=()=>expiry+1;
+  assert.equal(stockPriceReadout(row,{state}).children.some(n=>n.attrs['data-price-role']==='base'),false);
+ }finally{
+  for(const k of ['Node','document'])if(previous[k]===undefined)delete globalThis[k];else globalThis[k]=previous[k];
+  Date.now=previous.now;
+ }
 });
 test('a historical drawer still expires its separate current quote without replacing the historical observation',()=>{
  const ui=fs.readFileSync(require.resolve('../public/nova/market.js'),'utf8'),s=ui.indexOf('function armExpiry()'),e=ui.indexOf('function refreshQuoteLabel()',s);

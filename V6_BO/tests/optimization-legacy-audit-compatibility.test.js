@@ -10,14 +10,14 @@ const root = path.resolve(__dirname, '..');
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const audit = fs.readFileSync(path.join(root, '_test_logic_audit.js'), 'utf8');
 
-function check(source, configSource) {
+function check(source, configSource, feed, zt) {
   const messages = [];
   let code = null;
   // 原检查脚本原样执行，只替换它读到的server字节；其余真实模块均保持，绝不执行正式服务。
   const io = new Proxy(fs, {get(target, key) {
     if (key !== 'readFileSync') return Reflect.get(target, key);
     return (file, ...options) => path.resolve(file) === path.join(root, 'server.js')
-      ? source : configSource!==undefined && path.resolve(file)===path.join(root,'src/server/user-config-store.js')
+      ? source : zt!==undefined && path.resolve(file)===path.join(root,'ztpre.js') ? zt : feed !== undefined && path.resolve(file)===path.join(root, 'em.js') ? feed : configSource!==undefined && path.resolve(file)===path.join(root,'src/server/user-config-store.js')
         ? configSource : fs.readFileSync(file, ...options);
   }});
   vm.runInNewContext(audit, {__dirname: root, require: name => name === 'fs' ? io : require(name),
@@ -114,4 +114,32 @@ test('legacy atomic journal gate rejects bypass, wrong file, comment decoy and p
 test('legacy atomic audit rejects a non-atomic push-log writer after original preservation',()=>{
  const result=check(changed(server, 'atomicWrite(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf(\'pushLog\'))))', 'fs.writeFileSync(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf(\'pushLog\'))))'));
  assert.equal(result.code,1);assert.ok(result.failures.some(message=>message.includes('pushlog.json 走原子写')));
+});
+
+test('audit rejects silent zero substitution at either turnover boundary', () => {
+  const feed = fs.readFileSync(path.join(root, 'em.js'), 'utf8');
+  for (const altered of [
+    changed(feed, 'turnover: observed(d.hs),', 'turnover: +d.hs || 0,'),
+    changed(feed, 'return Number.isFinite(n) && n >= 0 ? n : null;', 'return Number.isFinite(n) && n >= 0 ? n : 0;')
+  ]) {
+    const result = check(server, undefined, altered);
+    assert.equal(result.code, 1);
+    assert.ok(result.failures.some(m => m.includes('turnover 主源')));
+  }
+  const review = check(changed(server, 'turnover: Number.isFinite(z.turnover) ? +z.turnover.toFixed(1) : null,',
+    'turnover: +(Number(z.turnover) || 0).toFixed(1),'));
+  assert.equal(review.code, 1);
+  assert.ok(review.failures.some(m => m.includes('复盘取值')));
+});
+
+test('legacy audit detects loss of durable pattern writer and corrupted archive protection',()=>{
+  const original=fs.readFileSync(path.join(root,'ztpre.js'),'utf8');
+  for(const [before,after,label] of [
+    ['.atomicWrite(DB_FILE,','.writeFileSync(DB_FILE,','ztpre.js 原子写'],
+    ["throw Error('形态库损坏，已停写并保留原档')",'return newDb()','ztpre.js 解析失败留档']
+  ]){
+    const result=check(server,undefined,undefined,changed(original,before,after));
+    assert.equal(result.code,1);
+    assert.ok(result.failures.some(message=>message.includes(label)));
+  }
 });

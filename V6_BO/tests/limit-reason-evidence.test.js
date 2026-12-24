@@ -30,11 +30,11 @@ test('a partial undated refresh cannot erase a previously verified reason for th
  let count=0;const a=cache(async()=>new Map([['600000',++count===1?{reason:'有效同日',firstTime:new Date('2026-11-16T09:31:00+08:00')}:{reason:'未知新包',firstTime:null}]]));
  await a.api('20261116');a.advance(11*60000);const kept=(await a.api('20261116')).get('600000');assert.equal(kept.reason,'有效同日');assert.equal(kept.reasonDateStatus,'matched');
 });
-function injection(rows,map,previous=[],throws=false,reviewRows=[]){
+function injection(rows,map,previous=[],throws=false,reviewRows=[],onRead){
  const start=source.indexOf('    let thsTopics = [];',source.indexOf('async function refreshSectorsZT()'));
  const end=source.indexOf('    // ---- 同花顺涨停原因 →',start);
- const c=vm.createContext({zt:rows,_ztDay:'20261116',_previousZtByCode:new Map(previous.map(row=>[row.code,row])),requestedTradeDate:'2026-11-16',S:{ztReviewPool:reviewRows,ztReviewPoolMeta:{tradeDate:'2026-11-16'}},
-  require:require('node:module').createRequire(path.join(root,'server.js')),ztTopics:()=>[],ztReasonCached:async()=>{if(throws)throw Error('fixture');return map;},console:{error(){}}});
+ const c=vm.createContext({zt:rows,_ztDay:'20261116',_previousZtByCode:new Map(previous.map(row=>[row.code,row])),requestedTradeDate:'2026-11-16',S:{ztPool:rows,ztDay:'20261116',ztReviewPool:reviewRows,ztReviewPoolMeta:{tradeDate:'2026-11-16'}},
+  require:require('node:module').createRequire(path.join(root,'server.js')),ztTopics:()=>[],ztReasonCached:async()=>{onRead?.(c.S);if(throws)throw Error('fixture');return map;},console:{error(){}}});
  return vm.runInContext('(async()=>{'+source.slice(start,end)+'return zt;})()',c);
 }
 const verified=(day='2026-11-16',code='600000')=>({code,reason:'原始原因',reasonTradeDate:day,reasonSource:'ths',reasonDateStatus:'matched',reasonReceivedAt:monday-1000});
@@ -62,4 +62,12 @@ test('readonly CLS reasons survive THS injection without entering the strategy p
  const readonly={...verified(),sources:['cls'],reasonSource:'cls',reason:'CLS完整原因'};
  const [strategy]=await injection([{code:'600000'}],new Map([['600000',verified()]]),[],false,[readonly]);
  assert.equal(strategy.reasonSource,'ths');assert.equal(strategy.reason,'原始原因');assert.equal(readonly.reasonSource,'cls');assert.equal(readonly.reason,'CLS完整原因');
+});
+
+test('late reason cannot attach to a new publication or mutate an obsolete row',async()=>{
+ for(const replace of [s=>{s.ztDay='20261117';},s=>{s.ztPool=[{code:'600000'}];}]){
+  const rows=[{code:'600000'}];
+  const result=await injection(rows,new Map([['600000',verified()]]),[],false,[],replace);
+  assert.equal(result,undefined);assert.deepEqual(rows,[{code:'600000'}]);
+ }
 });

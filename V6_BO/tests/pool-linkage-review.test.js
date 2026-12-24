@@ -9,7 +9,7 @@ function harness(n,options={}){
  const S={ztDay:'20261113',ztDayProbed:true,ztPool:pool,ztBySector:{'板块':pool},klines:new Map(),sectors:[],stocks:[],review:{date:'20261112',items:[{code:'old'}]},news:{goodCodes:new Set()}};
  const c=vm.createContext({require:require('node:module').createRequire(require.resolve('../server')),S,Date,Map,Set,JSON,console:{log(){},warn(){},error(){}},path:{join:(...x)=>x.join('/')},__dirname:'/fixture',KLINE_CACHE:'/fixture/cache',fs:{writeFileSync(){}},
   poolConfirmedEmpty:()=>false,staleMark:(k,v)=>states.push([k,v]),klineSet:(code,k)=>S.klines.set(code,k),_klineWriteErr(){},
-  em:{pool:async(items,work,limit)=>{batches.push({items:[...items],limit});for(const item of items)await work(item);},fetchKline:async code=>{requests.push(code);if(options.fail===code)throw Error('fixture unavailable');return {rows:bars()};},fetchBatchSnapshot:async()=>{options.mutate?.(S);return [];}},
+  em:{pool:async(items,work,limit)=>{batches.push({items:[...items],limit});for(const item of items)await work(item);},fetchKline:async code=>{requests.push(code);if(options.fail===code)throw Error('fixture unavailable');return {rows:bars()};},fetchBatchSnapshot:async()=>{options.mutate?.(S);return options.snapshots||[];}},
   A:{reviewFlags:r=>r?.length>=25?{aboveMa5:true,brokeHighHold:true,volPriceUp:true}:null,nextDayLimitProb:()=>60,buildZTReason:()=>'',isJunkName:n=>n==='ST样本'},
   secStrongOf:()=>[],classifySectorRoles:arr=>({map:new Map(arr.map(x=>[x.code,'follow']))}),ztThemesOf:()=>[],todayHead:()=> 'fixture',todayStr:()=> '20261113',
   atomicWrite:(_p,b)=>saved.push(JSON.parse(b)),pushYiEr:()=>pushes.push('yier'),pushLianbanRelay:()=>pushes.push('relay'),sentToday:()=>true,
@@ -46,10 +46,39 @@ test('unknown board levels never become first-board candidates and known stages 
  assert.deepEqual(Array.from(h.c.scanYiEr(),x=>x.code),['600004']);
  const relay=h.c.scanLianbanRelay();assert.deepEqual(Array.from(relay,x=>x.level).sort(),[2,3]);
  assert.ok(relay.every(x=>x.targetLevel===x.level+1));
+ assert.ok(relay.every(x=>x.maxLb===null));
+ assert.match(relay.find(x=>x.level===3).why,/市场最高板待核验/);
+ h.S.ztPool[5].streakCont=false;
+ assert.deepEqual(Array.from(h.c.scanLianbanRelay(),x=>x.level),[3]);
 });
 test('equal-ranked relay candidates remain deterministic across provider ordering',()=>{
  const h=harness(10),a=Array.from(h.c.scanYiEr(),x=>x.code);h.S.ztPool.reverse();
  assert.deepEqual(Array.from(h.c.scanYiEr(),x=>x.code),a);
  h.S.ztPool.forEach(x=>x.limitUpCount=2);const b=Array.from(h.c.scanLianbanRelay(),x=>x.code);h.S.ztPool.reverse();
  assert.deepEqual(Array.from(h.c.scanLianbanRelay(),x=>x.code),b);
+});
+
+test('review excludes a conflicted witness but retains an observed zero main percentage',async()=>{
+ const h=harness(2,{snapshots:[{code:'600000',mainPct:21,sourceConflict:true},{code:'600001',mainPct:0}]});
+ await h.c._computeReviewInner();
+ assert.equal(h.S.review.items.find(x=>x.code==='600000').mainPct,null);
+ assert.equal(h.S.review.items.find(x=>x.code==='600001').mainPct,0);
+});
+
+test('review reuses a settled matching archive and cannot shrink a wider receipt while awaiting a fallback',async()=>{
+ const cutoff=Date.parse('2026-11-13T16:00:00+08:00');
+ const rows=[];
+ for(let d=cutoff;rows.length<122;d-=86400000)if(![0,6].includes(new Date(d).getUTCDay()))rows.unshift({...bars()[0],date:new Date(d).toISOString().slice(0,10)});
+ const archive={code:'600000',src:'tx',adjust:'qfq',receivedAt:cutoff,rows};
+ for(const concurrent of [false,true]){
+  const h=harness(1),writes=[];let disk=concurrent?null:archive;
+  h.c.fs={readFileSync:()=>JSON.stringify(disk),writeFileSync:(_,data)=>writes.push(data)};
+  let calls=0;
+  h.c.em.fetchKline=async()=>{calls++;disk=archive;return {...archive,rows:rows.slice(-96),fallback:true};};
+  await h.c._computeReviewInner();
+  assert.equal(calls,concurrent?1:0);
+  assert.equal(writes.length,0);
+  assert.equal(h.S.klines.get('600000')?.rows?.length,122);
+  assert.equal(h.S.klines.get('600000').receivedAt,cutoff);
+ }
 });

@@ -110,3 +110,12 @@ test('research interface displays pool and individual pattern evidence',()=>{
  assert.match(js,/insufficient_data/);
  assert.match(js,/confluencePoints/);
 });
+
+test('research readout keeps actual end date, exact 20-session reference and MA50 separate from an unavailable window',()=>{
+ const bars=makeBars(50);bars[49].close=11;bars[49].high=11;
+ const full=detectPatterns({symbol:'600000',bars});
+ assert.equal(full.inputs.end,bars[49].date);
+ assert.equal(full.inputs.prior20,bars[29].date);
+ assert.equal(full.inputs.close20,10);assert.equal(full.inputs.ma50,10.02);
+ assert.equal(detectPatterns({symbol:'600000',bars:bars.slice(1)}).inputs.ma50,null);
+});

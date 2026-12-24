@@ -420,3 +420,25 @@ test('restart restores the first signal even behind 200 unrelated later observat
  assert.equal(item.rootSignalId,'a'.repeat(64));
  assert.equal(item.firstPrice,10);
 });
+
+test('SSE rechecks the original quote at delivery without erasing an archived discovery',()=>{
+ const {signalStreamPayload,intradayDiscoveries}=require('../src/core/intraday-discoveries');
+ const pub=signal(base),privateSignal={...pub,publicMarketDiscovery:false};
+ for(const [row,scope] of [[pub,'public'],[privateSignal,'editor']]){
+  const send=(at,patch={})=>signalStreamPayload([{...row,...patch}],scope,at).items.length;
+  assert.equal(send(row.quoteAt+15000),1);
+  assert.equal(send(row.quoteAt+15001),0);
+  for(const patch of [{receivedAt:null},{quoteAt:base+1},{qualityEvidence:{canNotify:false}},
+   {quoteSource:null},{price:0},{quoteMode:'replay'},{sourceConflict:true}])assert.equal(send(base,patch),0);
+ }
+ assert.equal(intradayDiscoveries([pub],day,base+60000).items.length,1);
+});
+
+test('an archived SSE quote cannot cross lunch, an auction boundary or the close',()=>{
+ const {signalStreamPayload}=require('../src/core/intraday-discoveries');
+ for(const edge of ['09:30','11:30','14:57','15:00']){
+  const now=Date.parse(day+'T'+edge+':00+08:00'),row=signal(now-100);
+  assert.equal(signalStreamPayload([row],'public',now-1).items.length,1);
+  assert.equal(signalStreamPayload([row],'public',now).items.length,0);
+ }
+});

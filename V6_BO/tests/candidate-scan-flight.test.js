@@ -77,7 +77,10 @@ test('real pool refuses superseded market or parameter inputs and the pending sc
    isReplica:()=>false,followSystemPicks:async()=>{follow.push(s.candidateScanReceipt.receivedAt);publicationOrder.push('follow');},
    opportunityStudy:()=>({recordScores:(_picked,stocks)=>archive.push(stocks)}),
    staleMark(){throw Error('stop after verified publication');}});
-  vm.runInContext(src.slice(begin,end),context);
+  // Use the real funds merge alongside rebuildPool, including for a zero-row scan.
+  const helpers=src.slice(src.indexOf('function fundsNumber('),src.indexOf('function fundsWindowSum('));
+  const merge=src.indexOf('function applyObservedFunds(');
+  vm.runInContext(helpers+src.slice(merge,src.indexOf('\n}\n',merge)+2)+'\n'+src.slice(begin,end),context);
   const first=context.rebuildPool({follow:true});
   await ready.promise;
   if(change==='universe')Object.assign(s,{stocks:[{code:'600002'}],stocksAt:200,stocksVersion:'b'.repeat(64)});

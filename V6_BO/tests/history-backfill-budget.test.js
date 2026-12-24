@@ -153,6 +153,25 @@ test('real function refreshes stale and missing histories, skips fresh cache, an
   assert.equal(y.learns(), 1, 'no progress does not run expensive ingestion');
 });
 
+test('backfill preserves a wider disk receipt and lets the budget retry a full replacement',async t=>{
+ const x=fixture(t);x.warm();
+ const snapshot=(day,count)=>({...bars(day,count),code:'000001',src:'tx',adjust:'qfq',
+  rows:bars(day,count).rows.map(row=>({...row,open:10,high:11,low:9,volume:100}))});
+ const retained={...snapshot('2026-11-12',121),receivedAt:ANCHOR-86400000};
+ let response={...snapshot('2026-11-13',96),coverage:{requested:95,observed:96,complete:false},fallback:true};
+ const y=wireFunction(x,{snapshots:{'000001':retained},transport:async()=>response});
+ const file=path.join(x.cache,'000001.json'),original=fs.readFileSync(file,'utf8');
+ assert.equal((await y.fn(60,95)).addedThis,0);
+ assert.equal(y.calls[0].n,121);
+ assert.equal(fs.readFileSync(file,'utf8'),original);
+ assert.equal(y.learns(),0);
+ assert.equal(JSON.parse(fs.readFileSync(x.ledger)).items['000001'].reason,'source-incomplete-history');
+ response=snapshot('2026-11-13',122);
+ x.clock.at+=POLICY.failureDelayMs;
+ assert.equal((await y.fn(60,95)).addedThis,1);
+ assert.deepEqual(JSON.parse(fs.readFileSync(file,'utf8')),response);
+});
+
 test('actual backfill refreshes a touched intraday cache and rejects unfinished replacements before learning',async t=>{
  const intraday=Date.parse('2026-11-13T10:00:00+08:00');
  const x=fixture(t);x.warm();

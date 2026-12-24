@@ -1,0 +1,58 @@
+上游位置,构建组件,版本或观测提交,许可声明或缺口,核验依据
+dsa/.github/workflows/release.yml,actions/attest-build-provenance@v2,e8998f949152b193b063cb0ec769d69d929409be,MIT,https://raw.githubusercontent.com/actions/attest-build-provenance/e8998f949152b193b063cb0ec769d69d929409be/LICENSE
+dsa/.github/workflows/ci.yml dsa/.github/workflows/release.yml,actions/cache@v5,caa296126883cff596d87d8935842f9db880ef25,MIT,https://raw.githubusercontent.com/actions/cache/caa296126883cff596d87d8935842f9db880ef25/LICENSE
+tsp/.github/workflows/ci.yml tsp/.github/workflows/dco.yml tsp/.github/workflows/dependency-checks.yml tsp/.github/workflows/docker.yml tsp/.github/workflows/release.yml,actions/checkout@v4,11d5960a326750d5838078e36cf38b85af677262,MIT,https://raw.githubusercontent.com/actions/checkout/11d5960a326750d5838078e36cf38b85af677262/LICENSE
+dsa/.github/workflows/00-daily-analysis.yml dsa/.github/workflows/auto-tag.yml dsa/.github/workflows/ci.yml dsa/.github/workflows/ghcr-dockerhub.yml dsa/.github/workflows/network-smoke.yml dsa/.github/workflows/pr-review.yml dsa/.github/workflows/release.yml,actions/checkout@v5,fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09,MIT,https://raw.githubusercontent.com/actions/checkout/fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09/LICENSE
+tsp/.github/workflows/release.yml,actions/download-artifact@v4,d3f86a106a0bac45b974a628896c90dbdf5c8093,MIT,https://raw.githubusercontent.com/actions/download-artifact/d3f86a106a0bac45b974a628896c90dbdf5c8093/LICENSE
+dsa/.github/workflows/pr-review.yml dsa/.github/workflows/release.yml,actions/download-artifact@v7,37930b1c2abaa49bbe596cd826c3c89aef350131,MIT,https://raw.githubusercontent.com/actions/download-artifact/37930b1c2abaa49bbe596cd826c3c89aef350131/LICENSE
+dsa/.github/workflows/pr-review.yml,actions/github-script@v8,ed597411d8f924073f98dfc5c65a23a2325f34cd,MIT,https://raw.githubusercontent.com/actions/github-script/ed597411d8f924073f98dfc5c65a23a2325f34cd/LICENSE.md
+tsp/.github/workflows/ci.yml tsp/.github/workflows/release.yml,actions/setup-node@v4,49933ea5288caeca8642d1e84afbd3f7d6820020,MIT,https://raw.githubusercontent.com/actions/setup-node/49933ea5288caeca8642d1e84afbd3f7d6820020/LICENSE
+dsa/.github/workflows/ci.yml dsa/.github/workflows/release.yml,actions/setup-node@v6,249970729cb0ef3589644e2896645e5dc5ba9c38,MIT,https://raw.githubusercontent.com/actions/setup-node/249970729cb0ef3589644e2896645e5dc5ba9c38/LICENSE
+dsa/.github/workflows/00-daily-analysis.yml dsa/.github/workflows/ci.yml dsa/.github/workflows/network-smoke.yml dsa/.github/workflows/pr-review.yml dsa/.github/workflows/release.yml,actions/setup-python@v6,ece7cb06caefa5fff74198d8649806c4678c61a1,MIT,https://raw.githubusercontent.com/actions/setup-python/ece7cb06caefa5fff74198d8649806c4678c61a1/LICENSE
+dsa/.github/workflows/stale.yml,actions/stale@v10,1e223db275d687790206a7acac4d1a11bd6fe629,MIT,https://raw.githubusercontent.com/actions/stale/1e223db275d687790206a7acac4d1a11bd6fe629/LICENSE
+tsp/.github/workflows/release.yml,actions/upload-artifact@v4,ea165f8d65b6e75b540449e92b4886f43607fa02,MIT,https://raw.githubusercontent.com/actions/upload-artifact/ea165f8d65b6e75b540449e92b4886f43607fa02/LICENSE
+dsa/.github/workflows/00-daily-analysis.yml dsa/.github/workflows/ci.yml dsa/.github/workflows/network-smoke.yml dsa/.github/workflows/pr-review.yml dsa/.github/workflows/release.yml,actions/upload-artifact@v6,b7c566a772e6b6bfb58ed0dc250532a479d7789f,MIT,https://raw.githubusercontent.com/actions/upload-artifact/b7c566a772e6b6bfb58ed0dc250532a479d7789f/LICENSE
+dsa/.github/workflows/auto-tag.yml,anothrNick/github-tag-action@v1,4ed44965e0db8dab2b466a16da04aec3cc312fd8,MIT,https://raw.githubusercontent.com/anothrNick/github-tag-action/4ed44965e0db8dab2b466a16da04aec3cc312fd8/LICENSE
+tsp/.github/workflows/ci.yml tsp/.github/workflows/release.yml,astral-sh/setup-uv@v3,caf0cab7a618c569241d31dcd442f54681755d39,MIT,https://raw.githubusercontent.com/astral-sh/setup-uv/caf0cab7a618c569241d31dcd442f54681755d39/LICENSE
+dsa/.github/workflows/ci.yml dsa/.github/workflows/network-smoke.yml dsa/.github/workflows/release.yml tsp/.github/workflows/dependency-checks.yml,astral-sh/setup-uv@v6,d0cc045d04ccac9d8b7881df0226f9e82c39688e,MIT,https://raw.githubusercontent.com/astral-sh/setup-uv/d0cc045d04ccac9d8b7881df0226f9e82c39688e/LICENSE
+dsa/.github/workflows/ci.yml dsa/.github/workflows/ghcr-dockerhub.yml dsa/.github/workflows/release.yml tsp/.github/workflows/docker.yml,docker/build-push-action@v6,10e90e3645eae34f1e60eeb005ba3a3d33f178e8,Apache-2.0,https://raw.githubusercontent.com/docker/build-push-action/10e90e3645eae34f1e60eeb005ba3a3d33f178e8/LICENSE
+dsa/.github/workflows/ghcr-dockerhub.yml dsa/.github/workflows/release.yml tsp/.github/workflows/docker.yml,docker/login-action@v3,c94ce9fb468520275223c153574b00df6fe4bcc9,Apache-2.0,https://raw.githubusercontent.com/docker/login-action/c94ce9fb468520275223c153574b00df6fe4bcc9/LICENSE
+dsa/.github/workflows/ghcr-dockerhub.yml tsp/.github/workflows/docker.yml,docker/metadata-action@v5,c299e40c65443455700f0fdfc63efafe5b349051,Apache-2.0,https://raw.githubusercontent.com/docker/metadata-action/c299e40c65443455700f0fdfc63efafe5b349051/LICENSE
+dsa/.github/workflows/ci.yml dsa/.github/workflows/ghcr-dockerhub.yml dsa/.github/workflows/release.yml tsp/.github/workflows/docker.yml,docker/setup-buildx-action@v3,8d2750c68a42422c14e847fe6c8ac0403b4cbd6f,Apache-2.0,https://raw.githubusercontent.com/docker/setup-buildx-action/8d2750c68a42422c14e847fe6c8ac0403b4cbd6f/LICENSE
+dsa/.github/workflows/ghcr-dockerhub.yml tsp/.github/workflows/docker.yml,docker/setup-qemu-action@v3,c7c53464625b32c7a7e944ae62b3e17d2b600130,Apache-2.0,https://raw.githubusercontent.com/docker/setup-qemu-action/c7c53464625b32c7a7e944ae62b3e17d2b600130/LICENSE
+dsa/.github/workflows/ci.yml,dorny/paths-filter@v3,0e4a8c6effa4802afeda77dc8d303f8176d7dfad,MIT,https://raw.githubusercontent.com/dorny/paths-filter/0e4a8c6effa4802afeda77dc8d303f8176d7dfad/LICENSE
+tsp/.github/workflows/ci.yml tsp/.github/workflows/dependency-checks.yml tsp/.github/workflows/release.yml,pnpm/action-setup@v4,b906affcce14559ad1aafd4ab0e942779e9f58b1,MIT,https://raw.githubusercontent.com/pnpm/action-setup/b906affcce14559ad1aafd4ab0e942779e9f58b1/LICENSE.md
+dsa/.github/workflows/release.yml tsp/.github/workflows/release.yml,softprops/action-gh-release@v2,3bb12739c298aeb8a4eeaf626c5b8d85266b0e65,MIT,https://raw.githubusercontent.com/softprops/action-gh-release/3bb12739c298aeb8a4eeaf626c5b8d85266b0e65/LICENSE
+tsp/.github/workflows/release.yml,pyinstaller,6.22.3,GPLv2+ with bootloader exception,PyPI 版本元数据
+tsp/Dockerfile,@openai/codex,0.144.3,Apache-2.0,npm 版本元数据
+tsp/Dockerfile,uv,备查 0.14.0,MIT OR Apache-2.0,PyPI 版本元数据
+dsa/.github/workflows/pr-review.yml,google-genai,备查 3.12.0,Apache-2.0,PyPI 版本元数据
+dsa/.github/workflows/pr-review.yml,httpx,备查 0.29.0,BSD-3-Clause,PyPI 版本元数据
+dsa/scripts/build-backend.ps1 dsa/scripts/build-backend-macos.sh,pyinstaller,备查 6.22.3,GPLv2+ with bootloader exception,PyPI 版本元数据
+dsa/.github/workflows/00-daily-analysis.yml,pip,备查 26.3.1,MIT,PyPI 版本元数据
+tsp/.github/workflows/release.yml,python3-gi,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/.github/workflows/release.yml,python3-gi-cairo,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/.github/workflows/release.yml,gir1.2-gtk-3.0,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/.github/workflows/release.yml,gir1.2-webkit2-4.1,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/.github/workflows/release.yml,xvfb,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/.github/workflows/release.yml,xauth,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/.github/workflows/release.yml,xdotool,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/.github/workflows/release.yml,innosetup,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/.github/workflows/release.yml,create-dmg,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/Dockerfile,node:20-alpine,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/Dockerfile,node:20-bookworm-slim,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/Dockerfile,python:3.11-slim,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/Dockerfile,tesseract-ocr,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/Dockerfile,tesseract-ocr-eng,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+tsp/Dockerfile,pnpm@9,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,node:20-slim,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,python:3.11-slim-bookworm,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,gcc,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,curl,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,gosu,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,wkhtmltopdf,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,fontconfig,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,fonts-noto-cjk,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,libjpeg62-turbo,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,libxrender1,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明
+dsa/docker/Dockerfile,libxext6,未锁定构建产物,暂停，未核实际安装包与二次依赖,工作流或镜像声明

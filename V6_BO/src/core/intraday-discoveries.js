@@ -31,12 +31,19 @@ function publicSignals(rows){
 // its own opaque SSE ID, so a retry can refer to the same business event.
 function signalStreamPayload(rows,scope,now) {
  const items=[],seen=new Set();
+ const {quoteUseEligibility}=require('./quote-observation-view');
+ const {chinaMarketWindowHint}=require('./market-snapshot-quote-time');
+ const window=chinaMarketWindowHint(now).window;
  const {aShareCalendarDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
  for(const row of rows){
   if(row?.evidenceArchiveStatus!=='archived'||!/^\d{6}$/.test(row.code)||!/^[a-f0-9]{64}$/.test(row.signalId)||
     !Number.isSafeInteger(row.ts)||row.ts<=0||row.ts>MAX_MARKET_INSTANT||row.ts>now||seen.has(row.signalId))continue;
   const isPublic=row.publicMarketDiscovery===true;
   if(scope!==(isPublic?'public':'editor'))continue;
+  // The archive survives expiry. Only its live notification expires.
+  if(row.qualityEvidence?.canNotify!==true||row.receivedAt>row.ts||
+     !quoteUseEligibility(row,now).canNotify||chinaMarketWindowHint(row.quoteAt).window!==window||
+     ['weekend','pre-market','lunch-break','post-market'].includes(window))continue;
   seen.add(row.signalId);
   const quoteAt=Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&row.quoteAt<=row.ts?row.quoteAt:null;
   const receivedAt=quoteAt!==null&&Number.isSafeInteger(row.receivedAt)&&row.receivedAt>=quoteAt&&row.receivedAt<=row.ts?row.receivedAt:null;

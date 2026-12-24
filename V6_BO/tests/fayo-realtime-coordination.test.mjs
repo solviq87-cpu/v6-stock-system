@@ -404,6 +404,63 @@ test('an invalidation while the form is blocked resumes after focus leaves',asyn
  f.reads[1].resolve('current');await turn();assert.deepEqual(f.painted,['initial','current']);
 });
 
+async function securityFixture({role='edit',readOnlyPreview=false,initial={},receipt={},readback={}}={}){
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../public/nova/operations.js',import.meta.url),'utf8');
+ const start=source.indexOf('function recoveryReadout('),end=source.indexOf('function sourceTools(',start);
+ assert.ok(start>=0&&end>start);
+ const reads=[],writes=[],forms=[],challenges=[],nodes=[];
+ const previous={ok:true,bound:true,masked:'155******01',ownershipVerified:false};
+ const updated={ok:true,bound:true,masked:'155******02',ownershipVerified:false};
+ const node=(tag,props={},...children)=>({tag,props,children,append(...items){children.push(...items);},addEventListener(){},setAttribute(key,value){props[key]=value;}});
+ const security=runInNewContext(source.slice(start,end)+'\nsecurity',{
+  editor:ctx=>ctx.role==='edit',privateView:()=>null,
+  settingsRead:async(_ctx,read,render)=>render(await read()),el:node,notice:text=>node('notice',{},text),
+  metric(label,value,hint){const strong={textContent:value};const metricNode={...node('metric',{},label,hint),querySelector:()=>strong,strong};nodes.push(metricNode);return metricNode;},
+  field:node,input:node,confirmPassword:node,select:(name,values,value)=>({...node('select',{name}),value,options:values.map(([,textContent])=>({textContent}))}),
+  settingForm(_ctx,form){const formNode={...node('form'),form};forms.push(formNode);return formNode;},
+  challengeFor(_ctx,purpose){challenges.push(purpose);return {element:node('otp'),take:()=> 'fixture-grant',clear(){}};},
+  panel:node,action:node,
+  async request(_ctx,path){
+   reads.push(path);
+   if(path==='/api/lock/status')return {role:'edit',hasPassword:true,hasViewPassword:true,hasBoundPhone:true,boundPhone:previous.masked};
+   return writes.length?{...updated,...readback}:{...previous,...initial};
+  },
+  async mutation(_ctx,path,body){writes.push({path,body});return {...updated,...receipt};}
+ });
+ await security({role,readOnlyPreview,state:{feishuSecReady:true}});
+ return {reads,writes,forms,challenges,masked:nodes.find(n=>n.children[0]==='找回标识'),
+  save:()=>forms.find(n=>n.form.title==='找回手机号').form.save(new Map([['action','bind'],['phone','15500000002'],['password','fixture-password']]))};
+}
+test('security preview exposes only a masked status to the editor and no private reads to the viewer',async()=>{
+ const editor=await securityFixture({readOnlyPreview:true});
+ assert.equal(editor.masked.strong.textContent,'155******01');
+ assert.deepEqual(editor.reads,['/api/lock/status','/api/lock/phone']);
+ assert.equal(editor.forms.length,0);assert.deepEqual(editor.challenges,[]);assert.deepEqual(editor.writes,[]);
+ assert.equal(editor.masked.props['data-recovery-phone-status'],'true');
+ const viewer=await securityFixture({readOnlyPreview:true,role:'view'});
+ assert.deepEqual(viewer.reads,[]);assert.deepEqual(viewer.writes,[]);
+});
+test('security binding reports success only for matching masked receipts with explicit unverified ownership',async()=>{
+ const valid=await securityFixture();
+ assert.equal(await valid.save(),'已读回脱敏找回标识。');
+ assert.equal(valid.writes[0].path,'/api/lock/bind-phone');
+ assert.equal(valid.writes[0].body.otpToken,'fixture-grant');
+ assert.equal(valid.reads.at(-1),'/api/lock/phone');
+ assert.equal(valid.masked.strong.textContent,'155******02');
+ for(const scenario of [{receipt:{ownershipVerified:true}},{readback:{ownershipVerified:undefined}},
+   {receipt:{bound:false}},{readback:{masked:'155******03'}}]){
+  const invalid=await securityFixture(scenario);
+  await assert.rejects(invalid.save(),/读回不一致/);
+  assert.equal(invalid.masked.strong.textContent,'155******01');
+  assert.equal(invalid.writes.length,1);
+ }
+ const invalid=await securityFixture({initial:{ownershipVerified:true}});
+ assert.equal(invalid.masked.strong.textContent,'找回标识待核对');
+ assert.ok(!invalid.forms.some(n=>n.form.title==='找回手机号'));
+ assert.equal(valid.forms.find(n=>n.form.title==='找回手机号').props.id,'recoveryPhoneForm');
+});
+
 
 // Exercise actual channelCard source with a deterministic minimal DOM boundary.
 async function channelCardFixture(kind='private',initialReceipt='previous receipt'){

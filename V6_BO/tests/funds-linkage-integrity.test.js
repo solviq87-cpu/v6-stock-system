@@ -72,10 +72,16 @@ test('sector aggregation counts known zero but never mixes THS or unmarked funds
 
 test('K-line funds consumer keeps partial EM evidence unknown and handles THS zero without substitution', async () => {
   const {aShareCalendarDate}=require('../src/core/a-share-calendar');
+  const now = Date.now();
+  let readCount = 0;
   const ctx = context({Date, Map, aShareCalendarDate, KL_FLOW_TTL: 60000, _klFlowCache: new Map(),
     em: {fetchBatchFlowEM: async () => [{pct: null, today: 0, bigNet: 0,
       fundsMethod: 'vendor-order-size-estimate', retrievedAt: 123}],
-      fetchThsActive: async () => ({netAmt: 0, activePct: 0,providerTradeDate:aShareCalendarDate(),providerUpdatedAt:Date.now()})}});
+      fetchThsActive: async () => assert.fail('Fallback must not make a supplier request'),
+      readThsActiveObservation: code => {
+        readCount++;
+        return {code, netAmt: 0, activePct: 0, retrievedAt: now, providerTradeDate:aShareCalendarDate(now),providerUpdatedAt:now};
+      }}});
   vm.runInContext(extract(server, 'async function klineFlowOf(code)', '// 洗盘 vs 出货'), ctx);
   const first = (await ctx.klineFlowOf('000001')).data;
   assert.equal(first.today, 0);
@@ -83,14 +89,26 @@ test('K-line funds consumer keeps partial EM evidence unknown and handles THS ze
   assert.equal(first.superNet, null);
   assert.equal(first.bigNet, 0);
   assert.equal(first.sourceTimestamp, null);
-  ctx.em.fetchBatchFlowEM = async () => [];
-  const fallback = (await ctx.klineFlowOf('000002')).data;
+  assert.equal(readCount, 0);
+  ctx.em.fetchBatchFlowEM = async () => { throw Object.assign(new Error(), {code:'FUNDS_SOURCE_UNAVAILABLE'}); };
+  const alternate = await ctx.klineFlowOf('000002');
+  assert.equal(alternate.data, null);
+  const fallback = alternate.observation;
   assert.equal(fallback.source, 'ths');
-  assert.equal(fallback.today, 0);
-  assert.equal(fallback.mainPct, 0);
-  assert.equal(fallback.superNet, null);
-  ctx.em.fetchThsActive=async()=>({netAmt:999,activePct:50});
-  assert.equal((await ctx.klineFlowOf('000003')).data,null);
+  assert.equal(fallback.activeNetAmt, 0);
+  assert.equal(fallback.activePct, 0);
+  assert.equal(fallback.sourceTimestamp, null);
+  assert.equal(fallback.providerUpdatedAt, now);
+  assert.equal(fallback.retrievedAt, now);
+  assert.equal(fallback.canTrade, false);
+  assert.equal(fallback.canNotify, false);
+  for (const field of ['today','mainPct','superNet','bigNet','midNet','smallNet']) assert.equal(field in fallback, false);
+  assert.equal(readCount, 1);
+  ctx.em.fetchBatchFlowEM = async () => { throw Object.assign(new Error(), {code:'MARKET_RESTRICTED'}); };
+  assert.equal((await ctx.klineFlowOf('000003')).observation,undefined);
+  assert.equal(readCount, 1);
+  ctx.em.readThsActiveObservation=()=>null;
+  assert.equal((await ctx.klineFlowOf('000002')).observation,undefined,'An invalidated receipt cannot be retained by the panel cache');
 });
 
 test('trend funds check distinguishes unknown history from three positive days', () => {
@@ -216,11 +234,11 @@ test('funds observations store unknown and replace prior sector baseline with un
 });
 
 test('big-money cache and in-flight funds enrichment cannot cross a committed market publication', async () => {
-  const mk = (price) => ({code:'000001',name:'样本',price,pct:3,floatCap:5e9});
+  const mk = (price) => ({code:'000001',name:'样本',price,pct:3,floatCap:5e9,quoteAt:Date.parse('2026-12-10T02:00:00Z'),receivedAt:Date.parse('2026-12-10T02:00:00Z'),quoteSource:'tencent',canNotify:true});
   const initial = [mk(10)];
   const S = {stocks:initial,stocksAt:100,stocksVersion:'a',bigMoney:{time:null,items:[]}};
   const marks=[], tasks=[];
-  const ctx=context({S,Date,console:{error(){},log(){}},staleMark:(pool,kind)=>marks.push(kind),
+  const ctx=context({S,Date:class extends Date{static now(){return initial[0].quoteAt;}},console:{error(){},log(){}},staleMark:(pool,kind)=>marks.push(kind),
     taskSet:(pool,value)=>tasks.push(value),outN:()=>1,outWhy:()=>'',A:{isJunkName:()=>false},
     capTooSmall:()=>false,_govCfg:()=>6,marketReady:()=>true});
   vm.runInContext(extract(server,'let _bmBusy = false','// 取K线（内存'),ctx);
@@ -262,4 +280,21 @@ test('big-money cache and in-flight funds enrichment cannot cross a committed ma
   assert.equal((await ctx.scanBigMoney(true)).length,0);
   assert.equal(S.bigMoney,retained);
   assert.equal((await ctx.scanBigMoney()).length,0);
+});
+
+test('funds inspection preserves raw zero and never renews stale observations from cache',async()=>{
+ const {aShareCalendarDate}=require('../src/core/a-share-calendar');
+ let now=Date.parse('2026-12-17T10:00:00+08:00');
+ const original=now;let calls=0;
+ const ctx=context({Date:class extends Date{static now(){return now}},Map,aShareCalendarDate,KL_FLOW_TTL:30000,_klFlowCache:new Map(),
+  em:{fetchBatchFlowEM:async ([code])=>{calls++;return [{code,today:0,pct:0,sourceTimestamp:code==='000001'?original:null,retrievedAt:now}]}}});
+ vm.runInContext(extract(server,'async function klineFlowOf(code)','// 洗盘 vs 出货'),ctx);
+ const undated=await ctx.klineFlowOf('000002');
+ assert.equal(undated.observation.today,0);assert.equal(undated.observation.canNotify,false);
+ assert.equal((await ctx.klineFlowOf('000001')).observation,undefined);
+ now+=15000;
+ assert.equal((await ctx.klineFlowOf('000001')).observation,undefined);
+ now++;
+ const old=await ctx.klineFlowOf('000001');
+ assert.equal(old.observation.sourceTimestamp,original);assert.equal(old.observation.canTrade,false);assert.equal(calls,2);
 });

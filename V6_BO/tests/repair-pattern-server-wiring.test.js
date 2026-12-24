@@ -130,7 +130,7 @@ function fixture({stocks = [stock()], tracked = [], newsBlocked = false, primary
     const result = actualRelay(...args); calls.relay.at(-1).result = result; return result;
   };
   vm.runInContext([productionFunction('capTooSmall'), productionFunction('repairHistoryInput'), productionFunction('washTrendScan'),
-    productionFunction('nextPlanUniverse')].join('\n'), context);
+    productionFunction('boardHeight'),productionFunction('nextPlanUniverse')].join('\n'), context);
   return {context, state, calls, runtime, bars,
     scan: () => context.washTrendScan({force: true}),
     nextPlan: () => context.nextPlanUniverse(),
@@ -158,6 +158,39 @@ function attachDependentDraft(x, signal) {
   x.state.nextplan = {plan: {repairResearch: {drafts: [draft], updates: []}}};
   return draft;
 }
+
+test('next-day plan scores only a bound closing receipt or verified dated funds', async () => {
+  const close=Date.parse(day+'T15:00:00+08:00');
+  const receipt={priceBasis:'unadjusted',quoteSource:'eastmoney',quoteAt:close,receivedAt:close+2000,
+    mainInflow:2e7,mainPct:2,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+    fundsUnit:'CNY',fundsSourceTimestamp:close,fundsRetrievedAt:close+2000};
+  const original=stock(receipt);
+  const untimed=stock({...receipt,code:'600002',fundsSourceTimestamp:null});
+  const dated=stock({...receipt,code:'600003',mainInflow:null,quoteAt:close+2700000,receivedAt:close+2701000});
+  const x=fixture({stocks:[original,untimed,dated]});
+  x.advance(6*60*60000);
+  x.state.ztPool=[original,untimed,dated];
+  x.state.ztDay=day;
+  const bars=[...x.bars,{...x.bars.at(-1),date:day,knownAt:close+1200000}];
+  x.state.fundDays=new Map([[dated.code,[{date:day,code:dated.code,source:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+    fundsUnit:'CNY',retrievedAt:close+1200000,main:2e7,super:1e7,big:1e7,mid:-1e7,small:-1e7}]]]);
+  const NP=serverRequire('./nextplan'), inputs=[];
+  Object.assign(x.context,{
+    NP:{...NP,buildPlan(universe,options){inputs.push(...universe);return NP.buildPlan(universe,options);}},
+    em:{pool:(rows,worker)=>Promise.all(rows.map(worker))}, klineRows:async()=>bars,
+    themeStrengthOf:()=>({theme:'电子',sectorZT:0,inflowSum:null}),
+    researchQuoteFields:row=>row,nextTradeDay:()=> '2026-12-01',staleMark(){},marketReady:()=>true
+  });
+  vm.runInContext(productionFunction('computeNextPlan'),x.context);
+  await x.context.computeNextPlan(80);
+  const byCode=new Map(inputs.map(input=>[input.stock.code,input]));
+  const evaluate=code=>NP.evaluate(byCode.get(code),{allowLimitUp:true});
+  assert.equal(evaluate(untimed.code).dims.资金,0);
+  assert.equal(byCode.get(untimed.code).stock.mainInflow,null);
+  assert.equal(evaluate(original.code).dims.资金,8);
+  assert.equal(evaluate(dated.code).dims.资金,10);
+  assert.equal(byCode.get(dated.code).fundDays.length,1);
+});
 
 test('actual retained unadjusted evidence reaches a bounded original planner draft and later withdrawal', async t => {
   const x = fixture({stocks: [stock({price: 13.7, turnover: 6, mainInflow: 2e7})]});
@@ -192,6 +225,7 @@ test('actual retained unadjusted evidence reaches a bounded original planner dra
   x.state.ztPool = Array.from({length: 80}, (_, index) => stock({code: String(601000 + index), mainInflow: 2e7}));
   x.state.sectors = [{name: '电子', pct: 3}];
   x.state.fundDays = new Map([['600001', observedRows.slice(-3).map(row => ({date: row.date,
+    code:'600001',source:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:initialTime-2000,
     main: 2e7, super: 1e7, big: 1e7, mid: -1e7, small: -1e7}))]]);
   const NP = serverRequire('./nextplan'), planCalls = [];
   Object.assign(x.context, {
@@ -663,6 +697,8 @@ test('confirmation regression uses the original correction priority and only byp
       }, options: {repairPatternEvent: {eventId: pending.eventId}}};
     }
   } : originalRequire(id);
+  await x.context.washTrendScan({interactive:true,force:true});
+  assert.equal(x.calls.push.length,0,"a page cannot flush even priority corrections");
   await x.scan();
   const sent = x.calls.push.map(([, , options]) => options.repairPatternEvent?.eventId).filter(Boolean);
   assert.equal(sent.length, 3);

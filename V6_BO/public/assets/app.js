@@ -1488,6 +1488,8 @@ function forceRefreshToLatest() {
   u.searchParams.set('_v', Date.now());
   u.searchParams.set('_r', Math.random().toString(36).slice(2));
   const go = () => { location.replace(u.toString()); };
+  // Recovery documents must never unregister the active product's worker.
+  if (location.pathname.startsWith('/legacy/')) return go();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
       if (!regs || !regs.length) { go(); return; }
@@ -1698,7 +1700,10 @@ async function checkAppVer() {
   try {
     st = await fetch('/api/lock/status?v=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
   } catch (e) { return false; } // 自检失败不影响正常进入
-  if (!st || typeof st.appVer !== 'string' || !st.appVer || st.appVer === APP_VER) return false;
+  // The recovery controller is pinned independently of the active Nova release.
+  const recoveryVersion = st?.recoveryAppVer;
+  if (typeof recoveryVersion !== 'string' || !/^[0-9]{8}[a-z]{2}$/.test(recoveryVersion) || recoveryVersion === APP_VER) return false;
+  if (location.pathname.startsWith('/legacy/') && new URL(location.href).searchParams.has('_r')) return false;
 
   const busy = draftHas();                       // 有草稿 = 用户很可能还在编辑
   const typing = document.activeElement &&
@@ -1706,12 +1711,12 @@ async function checkAppVer() {
   draftSnap();                                   // 无论如何先把字存住，刷新也不丢
   if (busy || typing) {
     // 不打断正在编辑的人：给一条提示条，他自己点更新（更新前同样会先存草稿）
-    topBar('🆕 有新版本 <b>' + st.appVer + '</b>（当前页 ' + APP_VER + '）· 你正在输入的内容<b>已暂存</b>，点右侧按钮更新后会自动填回' +
+    topBar('🆕 有新版本 <b>' + recoveryVersion + '</b>（当前页 ' + APP_VER + '）· 你正在输入的内容<b>已暂存</b>，点右侧按钮更新后会自动填回' +
       ' <button class="btn" style="padding:3px 10px;font-size:12px;margin-left:8px" onclick="applyUpdate()">立即更新</button>' +
       ' <button class="btn ghost" style="padding:3px 10px;font-size:12px" onclick="hideTopBar()">稍后</button>', { warn: true });
     return false;                                // 不 return true —— 让后面的登录/渲染流程照常跑完
   }
-  console.log('[版本自检] 本地 ' + APP_VER + ' ≠ 服务端 ' + st.appVer + ' → 刷新到最新版（已暂存草稿）');
+  console.log('[版本自检] 本地 ' + APP_VER + ' ≠ 服务端 ' + recoveryVersion + ' → 刷新到最新版（已暂存草稿）');
   draftSnap();
   forceRefreshToLatest();
   return true;

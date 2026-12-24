@@ -1,0 +1,628 @@
+{
+  "base": "07f8f3540d18a09043065f2e243918bf6caa1f39",
+  "scope": "12/18 北京时间盘后，时戳为 Unix 毫秒。原 /nova/muse-live.html 与 /nova/muse-wiring-preview.html 隔离。390 Chromium 触控仿真和 1440 鼠标。仅 RT093 路由签收，既有签收保留。无真机、盘中、真实账号、写业务或通知验收。",
+  "accepted": {
+    "RT093": "匿名及失效凭证无条目，跨会话及重复凭证拒绝。重复词与控制符 400，三种写方法 405。双角色返回同一六位代码。空词、15 条上限、断网重试和重启恢复通过，五份原档哈希不变。"
+  },
+  "filesSha256": {
+    "server.js": "3fe1bdbafb047acaeb73579f00c4027e38a0bc797256328cf3b952a04983d0bf",
+    "src/core/closing-card-snapshot.js": "b8b5ad1c873474231910f79e1b811ddaa457c0b6944cf13128bd7830a4e46c2f",
+    "src/core/market-response-snapshot.js": "afdc4f3030433a5770b68be19d23049d0ed0c6c184ba6d0acdd80042d70a1a93",
+    "public/nova/muse-live.js": "ba7dafc27023ad15d020fbdafe050e162e1744154e14d37c5ce62954c915c4ba",
+    "public/nova/market.js": "0153c4401ce9f5f737f9d3a46ee24645c351adcc39edf8f5098ff8a1f02ceb18",
+    "public/nova/client.js": "e62ef0d71697ea199e2c4a0dd07f8232e1f88c62c86ecabeb676517fbd32aa71"
+  },
+  "inputsSha256": {
+    "data/closing-card-snapshots.json": "68d6fd6df5c49f21ff2972277fddb8a72c1e824969a684f9aa1103947a97ae6d",
+    "data/market-display-snapshot.json": "e667642720a07244b188034edfca5fe7ee87103db6b2afd210f7cb3338b12dfc",
+    "stocks_snapshot.json": "9e5f1a3d256682644935f5c0bceee0e1dd2718d1d1ca3c1494f5ef96c647c02f",
+    "ztPool_snapshot.json": "9881725152e1cc9f658274a8a0bcc81ca9e9f5f97a18ea44f00434b13c07ff8c",
+    ".kline_cache/000586.json": "68ca043539302ad1a3df9a637f8fbad862bb03a1250bf0708df4257dbfc9eea2",
+    ".kline_cache/600000.json": "e22ac651316dcf9a3dd9af32d2a61d7f1fb711be90186426039d6cd24d3574d7"
+  },
+  "originalUI": {
+    "start": 1797589807748,
+    "end": 1797589833115,
+    "poolBuildBeforeFinalGuards": {
+      "server.js": "cf89b1530a9e876f80fe5cb1fca0fb7783be5d2aaad1301e6a98d7447741ecda",
+      "src/core/closing-card-snapshot.js": "a7d6662ddc03ded73bb13c541a8bba4231f8b6eb3d633e05c2bb315090834091",
+      "src/core/market-response-snapshot.js": "afdc4f3030433a5770b68be19d23049d0ed0c6c184ba6d0acdd80042d70a1a93"
+    },
+    "runs": [
+      {
+        "width": 390,
+        "role": "view",
+        "steps": 66,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "privateNoRead": [
+          "relay-first",
+          "relay-second",
+          "relay-next",
+          "wash",
+          "preseal",
+          "shortline"
+        ],
+        "rechecked": [
+          "quant",
+          "auction",
+          "intraday",
+          "matches"
+        ]
+      },
+      {
+        "width": 390,
+        "role": "edit",
+        "steps": 72,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "privateNoRead": [],
+        "rechecked": [
+          "quant",
+          "auction",
+          "intraday",
+          "matches",
+          "wash",
+          "preseal",
+          "shortline"
+        ]
+      },
+      {
+        "width": 1440,
+        "role": "view",
+        "steps": 66,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "privateNoRead": [
+          "relay-first",
+          "relay-second",
+          "relay-next",
+          "wash",
+          "preseal",
+          "shortline"
+        ],
+        "rechecked": [
+          "quant",
+          "auction",
+          "intraday",
+          "matches"
+        ]
+      },
+      {
+        "width": 1440,
+        "role": "edit",
+        "steps": 72,
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overflow": false,
+        "privateNoRead": [],
+        "rechecked": [
+          "quant",
+          "auction",
+          "intraday",
+          "matches",
+          "wash",
+          "preseal",
+          "shortline"
+        ]
+      }
+    ],
+    "ids": [
+      "ranked",
+      "quant",
+      "auction",
+      "intraday",
+      "relay-first",
+      "relay-second",
+      "relay-next",
+      "movement",
+      "conditions",
+      "focused",
+      "matches",
+      "trend",
+      "ztpre",
+      "scan",
+      "steady",
+      "smallyang",
+      "pre",
+      "buzhang",
+      "wash",
+      "preseal",
+      "shortline",
+      "limits"
+    ],
+    "display": "每组逐点 22 入口。仅 limits 有可核结果。逐行对交易日与代码，独立按分累加封单金额并按金额排序，开板次数零与正值分计，切板块、搜股、选中、核对日线、返回保留三个筛选条件。其他池缺归档、未就绪或缺可核分母，未计零命中。",
+    "review": {
+      "source": "eastmoney",
+      "day": "2026-12-17",
+      "count": 48,
+      "zero": 25,
+      "other": 23,
+      "sealCentsMatch": true,
+      "allSorted": true,
+      "sectorFiltered": true,
+      "stock": "000586",
+      "asOf": "2026-12-18",
+      "historyAndCurrentVisible": true,
+      "backRetainedFilters": true
+    },
+    "state": [
+      "C01",
+      "C02",
+      "C17",
+      "C38"
+    ],
+    "clock": "四组实核结构 1、角色、服务端日期 2026-12-18、非交易、快照 20261218、面板原档 1797576878774。FD132–137 仍需真机、开市及跨时段。",
+    "finalGetAfterGuards": {
+      "start": 1797590323686,
+      "end": 1797590325691,
+      "byRole": {
+        "view": [
+          [
+            "quant-picks",
+            "freezeUnavailable"
+          ],
+          [
+            "auction-resonance",
+            "freezeUnavailable"
+          ],
+          [
+            "intraday-strong",
+            "freezeUnavailable"
+          ],
+          [
+            "wash-trend",
+            "locked"
+          ],
+          [
+            "preseal",
+            "locked"
+          ],
+          [
+            "shortline",
+            "locked"
+          ],
+          [
+            "v6/matches",
+            "not-ready"
+          ]
+        ],
+        "edit": [
+          [
+            "quant-picks",
+            "freezeUnavailable"
+          ],
+          [
+            "auction-resonance",
+            "freezeUnavailable"
+          ],
+          [
+            "intraday-strong",
+            "freezeUnavailable"
+          ],
+          [
+            "wash-trend",
+            "freezeUnavailable"
+          ],
+          [
+            "preseal",
+            "freezeUnavailable"
+          ],
+          [
+            "shortline",
+            "freezeUnavailable"
+          ],
+          [
+            "v6/matches",
+            "not-ready"
+          ]
+        ]
+      },
+      "noSourceWrites": true
+    }
+  },
+  "route": "GET /api/search。修复前混合身份与重复词接受首个值。处理后要求同一会话，拒绝歧义参数。200 的拒绝以无业务载荷或 ok=false 判别。",
+  "before": {
+    "start": 1797590159364,
+    "checks": [
+      {
+        "label": "anonymous",
+        "status": 200,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "unknown",
+        "status": 200,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "view",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "edit",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "both",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "multiple",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "twoQueries",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "control",
+        "status": 200,
+        "ok": true,
+        "count": 0,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "POST",
+        "status": 404,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "PUT",
+        "status": 404,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "DELETE",
+        "status": 404,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "empty",
+        "status": 200,
+        "ok": true,
+        "count": 0,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "broad",
+        "status": 200,
+        "ok": true,
+        "count": 15,
+        "code": "300001",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "retry",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "restart",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      }
+    ],
+    "noSourceWrites": true,
+    "end": 1797590161390
+  },
+  "after": {
+    "start": 1797590177436,
+    "checks": [
+      {
+        "label": "anonymous",
+        "status": 200,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "unknown",
+        "status": 200,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "view",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "edit",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "both",
+        "status": 200,
+        "ok": false,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "multiple",
+        "status": 200,
+        "ok": false,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "twoQueries",
+        "status": 400,
+        "ok": false,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "control",
+        "status": 400,
+        "ok": false,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "POST",
+        "status": 405,
+        "ok": false,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "PUT",
+        "status": 405,
+        "ok": false,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "DELETE",
+        "status": 405,
+        "ok": false,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "empty",
+        "status": 200,
+        "ok": true,
+        "count": 0,
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "broad",
+        "status": 200,
+        "ok": true,
+        "count": 15,
+        "code": "300001",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "retry",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      },
+      {
+        "label": "restart",
+        "status": 200,
+        "ok": true,
+        "count": 1,
+        "code": "000586",
+        "private": false,
+        "noStore": true
+      }
+    ],
+    "noSourceWrites": true,
+    "end": 1797590179074
+  },
+  "jointOrder": "真实 GET 延后交付 000586 的响应，等 600000 可见后释放。原联调页再离线查 60000，恢复后重查 000586。试接页点 600000，检查主图、C40 代码输入与改词后的上下文。",
+  "joint": {
+    "start": 1797590223709,
+    "rows": [
+      {
+        "width": 390,
+        "role": "view",
+        "page": "muse-live",
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "lateIgnored": true,
+        "noStaleOffline": true,
+        "retryLeadingZero": true
+      },
+      {
+        "width": 390,
+        "role": "edit",
+        "page": "muse-live",
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "lateIgnored": true,
+        "noStaleOffline": true,
+        "retryLeadingZero": true
+      },
+      {
+        "width": 1440,
+        "role": "view",
+        "page": "muse-live",
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "lateIgnored": true,
+        "noStaleOffline": true,
+        "retryLeadingZero": true
+      },
+      {
+        "width": 1440,
+        "role": "edit",
+        "page": "muse-live",
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "lateIgnored": true,
+        "noStaleOffline": true,
+        "retryLeadingZero": true
+      },
+      {
+        "width": 390,
+        "role": "view",
+        "page": "muse-wiring-preview",
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overviewRole": true,
+        "lateIgnored": true,
+        "klineRows": 60,
+        "detailCode": "600000",
+        "evidenceCode": "",
+        "selectedCard": "C40",
+        "mainChartLoading": true,
+        "chartTable": 0,
+        "staleSearchSelection": true,
+        "overflow": 1197
+      },
+      {
+        "width": 1440,
+        "role": "edit",
+        "page": "muse-wiring-preview",
+        "errors": 0,
+        "external": 0,
+        "writes": 0,
+        "overviewRole": true,
+        "lateIgnored": true,
+        "klineRows": 60,
+        "detailCode": "600000",
+        "evidenceCode": "",
+        "selectedCard": "C40",
+        "mainChartLoading": true,
+        "chartTable": 0,
+        "staleSearchSelection": true,
+        "overflow": 311
+      }
+    ],
+    "end": 1797590242048
+  },
+  "muse": {
+    "batch5": "083a95036c4bece05a787c1446f88d6b13da178b",
+    "C06": [
+      {
+        "width": 390,
+        "role": "view",
+        "rows": 60,
+        "lost": [],
+        "rendered": 0,
+        "meta": "加载中…",
+        "overflow": 193
+      },
+      {
+        "width": 1440,
+        "role": "edit",
+        "rows": 60,
+        "lost": [],
+        "rendered": 0,
+        "meta": "加载中…",
+        "overflow": 0
+      }
+    ],
+    "batch6": "c2555af9526b0db3a4dd22f92638c296b8d901a4",
+    "C05": "见 joint。选 C40 未传 qcode，改词未清旧上下文。主图取 60 根仍加载。",
+    "batch7": "f938ccba2b050e65d5b0fe2f09244cd0570f5ff9",
+    "writePanel": {
+      "when": 1797590286236,
+      "client": [
+        "api",
+        "invalidate"
+      ],
+      "choices": [
+        [
+          "C15",
+          4
+        ],
+        [
+          "C25",
+          2
+        ],
+        [
+          "C28",
+          2
+        ],
+        [
+          "C13",
+          2
+        ],
+        [
+          "C35",
+          2
+        ]
+      ],
+      "external": 0,
+      "writes": 0,
+      "errs": 0
+    },
+    "blocked": "仅 390 查看身份实点禁写列表。executeWrite 尚未匹配 createClient().api，未启用任何写操作。"
+  },
+  "checks": [
+    "4 个缺陷复现先失败。修复后 closing-card-snapshot、close-freeze-http、market-response-snapshot、real-world-session-lifecycle 通过。加固后仅复核前两项与 quant-scan-coverage-http。",
+    "kline-history-pagination 的 stock detail uses 会话用例、_test_search_analyze_wash 和 release-compatibility 通过。旧断言只读前 700 字符，已改为读整个路由。工程测试不算盘中签收。"
+  ]
+}

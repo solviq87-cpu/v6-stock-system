@@ -20,7 +20,10 @@ function monitor(n, respond = requested => requested.map(code => ({ code, price:
     PAPER: { pool: { positions: positions(n) }, pre: { positions: {} } }, monitorCodes: [],
     fastStockWatch: { read: () => watch.map(code => ({ code })) },
     ingestPx(rows) { ingested.push(Array.from(rows, row => row.code)); },
-    em: { async fetchBatchSnapshot(requested) { requests.push(Array.from(requested)); return respond(requested); } }
+    em: { async fetchBatchSnapshot(requested, options) {
+      requests.push(Array.from(requested));
+      return respond(requested, options);
+    } }
   });
   const a = source.indexOf('const observeFastStockMoves =');
   const b = source.indexOf('    const alerts = [];', a);
@@ -28,7 +31,7 @@ function monitor(n, respond = requested => requested.map(code => ({ code, price:
   // Close the original try block and tracing callback without executing the
   // later signal/account/notification code; keep the real collection prefix.
   vm.runInContext(source.slice(a, b) + '\n} finally { strategies.end(); S.loop.running = false; } }); }', c);
-  return { c, requests, ingested, watch, run: () => c.tick() };
+  return { c, requests, ingested, watch, observations: vm.runInContext('_radarPublicObservations', c), run: () => c.tick() };
 }
 
 test('normal monitoring keeps pool-external holdings before candidates and deduplicates across accounts', async () => {
@@ -66,6 +69,89 @@ test('private watch uses spare capacity without entering strategy prices or publ
   assert.equal(h.c.S.marketFastStockMoves.watchRequested, undefined);
 });
 
+test('normal monitor and both reads expose native ticks only to the original role and outside closing storage',async()=>{
+ const h=monitor(1,requested=>requested.map(code=>({code,price:10,priceBasis:'unadjusted',quoteAt:now-1000,
+  receivedAt:now,quoteSource:'eastmoney',speed:0,fiveMinuteChangePct:-1.2,canTrade:true})));
+ h.watch.push('300001');
+ await h.run();
+ let trading=true,edit=false,asOf=now;
+ const persisted=[];
+ const marketCard=source.slice(source.indexOf('function marketCardState('),source.indexOf('function marketCardResponse('));
+ const from=source.indexOf("  if (p === '/api/fast-stock-moves' && req.method === 'GET')");
+ const route=source.slice(from,source.indexOf("  if (p === '/api/fast-stock-moves/watch'",from));
+ Object.assign(h.c,{marketCardContext:()=>({session:{trading}}),marketDisplaySession:()=>({trading}),
+  closingCardSnapshots:{project(_kind,value){persisted.push(JSON.stringify(value));return value},read(){return null}},
+  extData:{prepareExternalSnapshot:()=>null,displayExternalSnapshot:()=>null},isEditorReq:()=>edit,
+  json:(_res,body)=>body});
+ h.c.em.backoffStats=()=>({marketRequests:null});
+ h.c.Date.now=()=>asOf;
+ vm.runInContext(marketCard+`\nfunction readMoves(p,req,res){${route}}`,h.c);
+ const read=[()=>h.c.marketCardState('state',{marketFastStockMoves:h.c.S.marketFastStockMoves,
+  ...(edit?{privateFastStockMoves:h.c.S.fastStockMoves}:{})}).fastStockMoves,
+ ()=>h.c.readMoves('/api/fast-stock-moves',{method:'GET'},{setHeader(){}}).fastStockMoves];
+ for(const get of read){
+  edit=false;
+  assert.deepEqual(Array.from(get().nativeTicks,r=>r.code),['000001']);
+  edit=true;
+  assert.deepEqual(Array.from(get().nativeTicks,r=>r.code),['600000','000001','300001']);
+  assert.equal(get().nativeTicks[0].sourceFields.speed.value,0);
+ }
+ assert(persisted.every(saved=>!saved.includes('nativeTicks')&&!saved.includes('privateFastStockMoves')&&!saved.includes('300001')));
+ trading=false;
+ for(const get of read)assert.equal(get().nativeTicks,undefined);
+ trading=true;asOf=now+14001;
+ for(const get of read)assert.equal(get().nativeTicks,undefined);
+});
+
+test('real tick requests evidenced public matches and active observations and stops on withdrawal', async () => {
+  const h = monitor(1);
+  h.watch.push('300005');
+  const quote = { price: 10, quoteSource: 'tencent', quoteAt: now - 1000, receivedAt: now, canTrade: true, canNotify: true };
+  const signal = { ...quote, code: '600010', publicMarketDiscovery: true, evidenceArchiveStatus: 'archived',
+    signalId: 'fixture', type: '趋势票', ts: now, qualityEvidence: { canNotify: true } };
+  const observation = { ...quote, code: '600020', publicMarketDiscovery: true, ts: now, matchedStrategies: [{ id: 'trend' }] };
+  h.c.S.signals = [signal, { ...signal, code: '600011', publicMarketDiscovery: false },
+    { ...signal, code: '600012', ts: now + 1 },
+    { ...signal, code: '600013', quoteAt: now - 86401000, receivedAt: now - 86400000, ts: now - 86400000 },
+    { ...signal, code: '600014', watchCondition: { price: 10 } }];
+  const observations = [[observation.code, observation],
+    ['600021', { ...observation, code: '600021', status: 'withdrawn' }],
+    ['600022', { ...observation, code: '600022', quoteAt: now - 15001 }],
+    ['600023', { ...observation, code: '600023', publicMarketDiscovery: false }],
+    ['600024', { ...observation, code: '600024', quoteAt: now - 91001, receivedAt: now - 91000, ts: now - 91000 }]];
+  for (const [code, row] of observations) h.observations.set(code, row);
+  await h.run();
+  assert.deepEqual(h.requests[0], ['600000', '000001', '300005', '600010', '600020']);
+  assert.deepEqual(h.ingested[0], ['600000', '000001', '600010', '600020']);
+  assert.equal(h.c.S.marketFastStockMoves.observed, 3);
+  h.observations.set(signal.code, { ...observation, code: signal.code, retracted: true });
+  await h.run();
+  assert.deepEqual(h.requests[1], ['600000', '000001', '300005', '600020']);
+});
+
+test('the original rotation covers new market candidates and tracked matches under pressure', () => {
+  const { monitorPlan } = require('../src/core/monitor-capacity');
+  const held = { pool: { positions: positions(216) } };
+  const quote = { name: '公开样本', price: 10, quoteSource: 'eastmoney', priceBasis:'unadjusted', quoteAt: now - 1000,
+    receivedAt: now, canTrade: true, canNotify: true };
+  const rows = Array.from({ length: 12 }, (_, i) => ({ ...quote, code: String(601000 + i),
+    pct: 4, speed: 12 - i, turnover: 3, amount: 3e8, floatCap: 40e8 }));
+  const observations = new Map(Array.from({ length: 12 }, (_, i) => {
+    const code = String(602000 + i);
+    return [code, { ...quote, code, publicMarketDiscovery: true, ts: now, matchedStrategies: [{ id: 'trend' }] }];
+  }));
+  let afterCode;
+  const seen = new Set();
+  for (let round = 0; round < 12; round++) {
+    const plan = monitorPlan(held, [], [], 0, [], { rows, now, receivedAt: now, observations, afterCode });
+    assert.equal(plan.codes.length, 220);
+    assert.deepEqual(plan.marketCodes.slice(0, 2), ['602000', '601000']);
+    for (const code of plan.marketCodes) seen.add(code);
+    afterCode = plan.nextDiscoveryCode;
+  }
+  assert.deepEqual([...seen].sort(), [...rows.map(row => row.code), ...observations.keys()]);
+});
+
 test('overflow records an explicit incomplete snapshot and retains original quote ages', async () => {
   const h = monitor(221);
   await h.run();
@@ -93,12 +179,17 @@ test('missing, stale, future and observation-only rows cannot inflate held cover
   assert.equal(h.c.S.loop.monitor.maxHeldQuoteAgeMs, 15000);
 });
 
-test('collection failure exposes zero fresh coverage and a failed snapshot', async () => {
-  const h = monitor(221, () => { throw Error('fixture outage'); });
+test('collection failure preserves the failed held receipt and keeps source conflicts in focus diagnostics', async () => {
+  const h = monitor(221, (_requested, {rejected}) => {
+    rejected.set('600000', 'conflict');
+    throw Error('fixture outage');
+  });
   await assert.rejects(h.run(), /fixture outage/);
   assert.equal(h.c.S.loop.monitor.status, 'fetch-failed');
   assert.equal(h.c.S.loop.monitor.heldFresh, 0);
   assert.equal(h.c.S.loop.monitor.heldUncovered, 221);
+  assert.equal(h.c.S.loop.monitor.heldConflicting, 0);
+  assert.equal(h.c.S.fastStockMoves.cadence.conflict, 1);
 });
 
 test('a deferred stock loses its old funds baseline, even when it returns in the next tick', async () => {
@@ -181,6 +272,46 @@ test('contradictory held quote duplicates cannot inflate original monitor covera
   assert.equal(r.heldConflicting,2);assert.equal(r.heldFresh,1);assert.equal(r.heldUncovered,2);assert.equal(r.complete,false);
 });
 
+test('held coverage counts withheld source conflicts once and a newer recovered quote clears them', async () => {
+  const {monitorEvidenceForRuntime} = require('../src/core/monitor-capacity');
+  let recovered = false;
+  const h = monitor(5, (requested, {rejected}) => {
+    const rows = requested.map(code => ({code, price: 10, quoteAt: now - (recovered ? 500 : 1000),
+      receivedAt: now, quoteSource: 'tencent', canTrade: true}));
+    if (recovered) return rows;
+    rejected.set('600000', 'conflict');
+    rejected.set('600001', 'conflict');
+    rejected.set('600002', 'expiredWaiting');
+    rejected.set('000001', 'conflict');
+    rejected.set('000002', 'conflict');
+    return rows.filter(row => ['600001', '600004'].includes(row.code))
+      .map(row => row.code === '600001' ? {...row, sourceConflict: true} : row);
+  });
+  h.c.HD = {
+    reserveFocus: () => ['000002'],
+    async collectFocus(publicCodes, extra, load) {
+      return (await load([...publicCodes, ...extra], extra)).filter(row => publicCodes.includes(row.code));
+    }
+  };
+  await h.run();
+  const first = h.c.S.loop.monitor;
+  assert.equal(first.heldConflicting, 2);
+  assert.equal(first.heldFresh, 1);
+  assert.equal(first.heldUncovered, 4);
+  assert.equal(first.complete, false);
+  const receipt = monitorEvidenceForRuntime(first, h.c.PAPER, now);
+  assert.equal(receipt.conflictingSymbols, 2);
+  assert.equal(receipt.freshSymbols, 1);
+  assert.doesNotMatch(JSON.stringify(receipt), /"000002"|"600000"/);
+
+  recovered = true;
+  await h.run();
+  const next = h.c.S.loop.monitor;
+  assert.equal(next.heldConflicting, 0);
+  assert.equal(next.heldFresh, 5);
+  assert.equal(next.complete, true);
+});
+
 test('runtime uses only original monitor receipts for unchanged holdings and re-ages each original quote', async () => {
   const {monitorEvidenceForRuntime,heldPopulationHash}=require('../src/core/monitor-capacity');
   const h=monitor(3,requested=>requested.map((code,i)=>({code,price:10,quoteAt:now-([1000,14999,15000][i]??1000),receivedAt:now,quoteSource:'tencent',canTrade:true})));
@@ -233,4 +364,384 @@ test('A27 watch budget refuses malformed, duplicate and over-cap identities whil
  assert.deepEqual(reserved.strategyCodes,['600001']);
  assert.equal(reserved.watchTotal,2);
  assert.equal(reserved.watchRequested,2);
+});
+
+test('real tick gives manual holdings spare seats without public strategy or radar exposure',async()=>{
+ const h=monitor(1);
+ h.c.HD={reserveFocus(used,seats){assert.ok(!used.has('000002'));assert.ok(seats>0);return ['000002'];},
+  async collectFocus(publicCodes,extra,load){
+   const rows=await load([...publicCodes,...extra],extra);
+   return rows.filter(row=>publicCodes.includes(row.code));
+  }};
+ await h.run();
+ assert.deepEqual(h.requests[0],['600000','000001','000002']);
+ assert.deepEqual(h.ingested[0],['600000','000001']);
+ assert.equal(JSON.stringify(h.c.S).includes('"000002"'),false);
+});
+
+test('spare places can reobserve a valid roster candidate but cannot waive native speed or displace watches',()=>{
+ const {monitorPlan,recoveredSpeedCodes}=require('../src/core/monitor-capacity');
+ const quote={code:'600030',priceBasis:'unadjusted',quoteSource:'tencent',name:'观察',price:11,pct:3,turnover:4,
+  amount:3e8,floatCap:6e9,quoteAt:now-1000,receivedAt:now,canTrade:true,speed:null};
+ const batch={rows:[quote],now,receivedAt:now,enableSpeedObservation:true,rosterCodes:new Set([quote.code])};
+ const plan=monitorPlan({},[],[],0,[],batch);
+ assert.deepEqual(plan.speedCodes,[quote.code]);assert.deepEqual(plan.strategyCodes,[]);assert.deepEqual(plan.marketCodes,[]);
+ for(const override of [{rosterCodes:new Set()},{rows:[quote,quote]},{enableSpeedObservation:false},{now:now+90001}])
+  assert.deepEqual(monitorPlan({},[],[],0,[],{...batch,...override}).speedCodes,[]);
+ assert.deepEqual(monitorPlan({},[],[],0,[quote.code],batch).speedCodes,[]);
+ assert.deepEqual(monitorPlan({},[],[],0,[],{...batch,reserveFocus:()=>220}).speedCodes,[]);
+ const raw={...quote,speed:2,quoteSource:'eastmoney'};
+ assert.deepEqual(recoveredSpeedCodes(plan,[raw],now),[raw.code]);
+ for(const rows of [[quote],[raw,raw],[{...raw,sourceConflict:true}],[{...raw,priceBasis:'qfq'}],
+  [{...raw,quoteSource:'tencent'}],[{...raw,speed:0}],[{...raw,pct:1}],[{...raw,quoteAt:now-15001}]])
+  assert.deepEqual(recoveredSpeedCodes(plan,rows,now),[]);
+});
+
+test('base nominations re-age frozen rows and missing-speed probes without extending their nomination lifetime',()=>{
+ const {batchDiscoveryCodes}=require('../src/core/monitor-capacity');
+ const {quoteUseEligibility}=require('../src/core/quote-observation-view');
+ const quote={code:'600030',priceBasis:'unadjusted',quoteSource:'eastmoney',name:'观察',price:11,
+  pct:3,turnover:4,amount:3e8,floatCap:6e9,quoteAt:now-540000,receivedAt:now-539500,canTrade:true,speed:2};
+ const probe={...quote,code:'600031',quoteSource:'tencent',speed:null};
+ const recent={...quote,code:'600032',quoteAt:now-300000,receivedAt:now-299500,speed:1};
+ const rows=Object.freeze([quote,probe,recent].map(row=>Object.freeze(row)));
+ const batch={rows,receivedAt:now,now};
+ assert.equal(quoteUseEligibility(quote,now).canNotify,false);
+ assert.deepEqual(batchDiscoveryCodes(batch),[quote.code,recent.code]);
+ assert.deepEqual(batchDiscoveryCodes(batch,true),[probe.code]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+60000}),[quote.code,recent.code]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+60001}),[recent.code]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+60001},true),[]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+90000}),[recent.code]);
+ assert.deepEqual(batchDiscoveryCodes({...batch,now:now+90001}),[]);
+ const projected={...quote,code:'600033',quoteFreshness:'stale',quoteMissingReason:'stale',baseAnalysisAllowed:true,canTrade:false,canNotify:false};
+ const denied={...quote,code:'600034',canNotify:false};
+ const unproven={...projected,code:'600035',baseAnalysisAllowed:undefined};
+ assert.deepEqual(batchDiscoveryCodes({...batch,rows:[projected,denied,unproven]}),[projected.code]);
+ assert.equal(quoteUseEligibility(projected,now).canNotify,false);
+});
+
+test('base nominations keep two-receipt speed identity and stop at a trading window boundary',()=>{
+ const {batchDiscoveryCodes,completeDiscoveryFields,recoveredSpeedCodes}=require('../src/core/monitor-capacity');
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const quoteAt=Date.parse('2026-11-13T11:29:30+08:00');
+ const quote={code:'600030',priceBasis:'unadjusted',quoteSource:'tencent',name:'观察',price:11,
+  pct:3,turnover:4,amount:3e8,floatCap:6e9,quoteAt,receivedAt:quoteAt+500,canTrade:true,speed:null};
+ const source={...quote,quoteSource:'eastmoney',speedStatus:'reported',speed:2,receivedAt:quoteAt+1000};
+ const joined=supplementQuoteFields(quote,source,quoteAt+1000);
+ const receivedAt=quoteAt+1500,scanAt=quoteAt+15001;
+ assert.equal(completeDiscoveryFields(joined,scanAt),true);
+ assert.equal(completeDiscoveryFields({...joined,speedEvidence:{...joined.speedEvidence,priceRecordId:'mismatch'}},scanAt),false);
+ assert.equal(completeDiscoveryFields(joined,quoteAt+999),false);
+ assert.deepEqual(batchDiscoveryCodes({rows:[joined],receivedAt,now:scanAt}),[quote.code]);
+ assert.deepEqual(batchDiscoveryCodes({rows:[joined],receivedAt:quoteAt+999,now:scanAt}),[]);
+ assert.deepEqual(batchDiscoveryCodes({rows:[joined],receivedAt,now:quoteAt+30001}),[]);
+ assert.deepEqual(recoveredSpeedCodes({speedCodes:[quote.code]},[joined],scanAt),[],
+  'the focused strategy recovery still needs its original 15-second authority');
+});
+
+function speedObservation(now, overrides={}) {
+ const {monitorPlan,createSpeedObservationContinuation}=require('../src/core/monitor-capacity');
+ const code='600030',price={code,priceBasis:'unadjusted',quoteSource:'tencent',name:'观察票',price:10,
+  pct:3,turnover:4,amount:3e8,floatCap:6e9,quoteAt:now-2000,receivedAt:now-1000,canTrade:true,speed:null};
+ const recorder=createSpeedObservationContinuation();
+ const batch={rows:[price],receivedAt:now,enableSpeedObservation:true,rosterCodes:new Set([code]),
+  publicationStartedAt:now-2000,publicationVersion:'a'.repeat(64),isSpeedPublicationCurrent:()=>true,speedContinuation:recorder,...overrides};
+ const plan=(at,accounts={},settings={})=>monitorPlan(accounts,[],[],0,[],{...batch,now:at,...settings});
+ const receipt=(at,fields={})=>({...price,price:10+(at-now)/1000000,quoteAt:at-1000,receivedAt:at,...fields});
+ return {code,batch,plan,receipt,observe:recorder.observe};
+}
+
+test('the same spare-seat focus request reaches an exact 300-second receipt after the 90-second nomination expires',()=>{
+ const {createFastStockMoves}=require('../src/core/fast-stock-moves');
+ const {quoteRecordId}=require('../src/core/quote-observation-view');
+ const {batchDiscoveryCodes,recoveredSpeedCodes}=require('../src/core/monitor-capacity');
+ const focus=createFastStockMoves(), h=speedObservation(now);
+ let exact;
+ for(let offset=0;offset<=300000;offset+=5000){
+  const at=now+offset,plan=h.plan(at),row=h.receipt(at);
+  const afterNomination=offset>90000;
+  assert.deepEqual(plan.codes,[h.code]);
+  assert.deepEqual(plan.speedCodes,afterNomination?[]:[h.code]);
+  assert.deepEqual(plan.speedContinuationCodes,afterNomination?[h.code]:[]);
+  assert.deepEqual(plan.strategyCodes,[]);
+  assert.deepEqual(plan.marketCodes,[]);
+  if(afterNomination){
+   assert.deepEqual(batchDiscoveryCodes({...h.batch,now:at},true),[]);
+   assert.deepEqual(recoveredSpeedCodes(plan,[{...row,quoteSource:'eastmoney',speed:2}],at),[]);
+  }
+  const sampled=h.observe(plan,[row],at);
+  assert.deepEqual(sampled.codes,afterNomination?[h.code]:[]);
+  const result=focus([...plan.marketCodes,...plan.speedCodes,...sampled.codes],[row],at);
+  assert.equal(result.fiveMinuteReturns.length,Number(offset===300000));
+  assert.equal(sampled.endpoints.size,Number(offset===300000));
+  if(offset===300000)exact=result.fiveMinuteReturns[0];
+ }
+ const first=h.receipt(now),last=h.receipt(now+300000);
+ assert.equal(exact.quoteAt-exact.baseAt,300000);
+ assert.equal(exact.baseRecordId,quoteRecordId(first));
+ assert.equal(exact.recordId,quoteRecordId(last));
+ assert.deepEqual([exact.canTrade,exact.canNotify],[false,false]);
+ assert.deepEqual(h.plan(now+305000).codes,[]);
+});
+
+test('a continuation needs a measured uninterrupted seed in the same current publication and actual spare seats',()=>{
+ const failures=[
+  ['failed request',(_h,at)=>({timing:{failed:true},rows:[]})],
+  ['no quote',()=>({rows:[]})],
+  ['halted quote',(h,at)=>({rows:[h.receipt(at,{suspended:true})]})],
+  ['conflict',(h,at)=>({timing:{conflictTicks:[h.receipt(at)]}})],
+  ['upstream rejection',(h)=>({timing:{rejected:new Map([[h.code,'conflict']])}})],
+  ['repeated source time',(h,at)=>({rows:[h.receipt(at,{quoteAt:at-6000})]})],
+  ['source switch',(h,at)=>({rows:[h.receipt(at,{quoteSource:'eastmoney'})]})],
+  ['prior response reused',(h,at)=>({rows:[h.receipt(at-5000)]})],
+  ['duplicate evidence',(h,at)=>({rows:[h.receipt(at),h.receipt(at)]})],
+  ['base identity changed',(h)=>({edit:()=>{h.batch.rows[0].price++;}})],
+  ['await crossed publication',()=>({settings:{isSpeedPublicationCurrent:()=>live},edit:()=>{live=false;}})],
+ ];
+ let live;
+ for(const [label,fail] of failures){
+  live=true;
+  const h=speedObservation(now),at=now+95000;
+  for(let t=now;t<at;t+=5000)h.observe(h.plan(t),[h.receipt(t)],t);
+  const {rows=[h.receipt(at)],timing,edit,settings}=fail(h,at);
+  const planned=h.plan(at,{},settings);
+  assert.deepEqual(planned.speedContinuationCodes,[h.code],label);
+  edit?.();
+  assert.deepEqual(h.observe(planned,rows,at,timing).codes,[],label);
+  assert.deepEqual(h.plan(at+5000).speedContinuationCodes,[],label);
+ }
+ for(const [label,settings,accounts,gap] of [
+  ['all seats held',{}, {pool:{positions:positions(220)}},5000],
+  ['market publication replaced',{publicationVersion:'b'.repeat(64)},{},5000],
+  ['roster membership lost',{rosterCodes:new Set()},{},5000],
+  ['detached publication',{isSpeedPublicationCurrent:()=>false},{},5000],
+  ['skipped focus round',{}, {},11000],
+ ]){
+  const h=speedObservation(now),at=now+90000;
+  for(let t=now;t<=at;t+=5000)h.observe(h.plan(t),[h.receipt(t)],t);
+  const planned=h.plan(at+gap,accounts,settings);
+  assert.deepEqual(planned.speedContinuationCodes,[],label);
+  h.observe(planned,[h.receipt(at+gap)],at+gap);
+  assert.deepEqual(h.plan(at+gap+5000).speedContinuationCodes,[],label);
+ }
+ const h=speedObservation(now);
+ assert.deepEqual(h.plan(now+95000).codes,[],'an expired nomination has no seed');
+ const previous=speedObservation(now,{publicationStartedAt:now-500});
+ for(let t=now;t<=now+90000;t+=5000){
+  const planned=previous.plan(t);
+  assert.deepEqual(planned.speedCodes,[previous.code]);
+  previous.observe(planned,[previous.receipt(t)],t);
+ }
+ assert.deepEqual(previous.plan(now+95000).codes,[],'a prior-round base receipt cannot seed continuation');
+});
+
+test('the continuation preserves original base expiry and the continuous trading window',()=>{
+ for(const h of [
+  speedObservation(now,{rows:speedObservation(now-505000).batch.rows,publicationStartedAt:now-506000}),
+  speedObservation(Date.parse('2026-11-13T11:28:25+08:00')),
+ ]){
+  const first=h.batch.receivedAt;
+  for(let t=first;t<=first+90000;t+=5000)h.observe(h.plan(t),[h.receipt(t)],t);
+  assert.deepEqual(h.plan(first+95000).speedContinuationCodes,[]);
+ }
+});
+
+test('production tick keeps observation continuity only in spare places without restoring strategy or private inputs',async()=>{
+ let at=now,flip=false;
+ const {code,batch,receipt}=speedObservation(now);
+ const h=monitor(0,requested=>{
+  if(flip)h.c.S.stocksVersion='b'.repeat(64);
+  return requested.includes(code)?[receipt(at)]:[];
+ });
+ const roster={identity:{verifiedMembership:true},codes:batch.rosterCodes,sha256:'c'.repeat(64),receivedAt:now-10000};
+ Object.assign(h.c,{aShareCalendarDate:()=> '2026-11-13',isContinuousTrading:()=>true,isReplica:()=>false,exchangeRoster:{forDay:()=>roster}});
+ h.c.Date.now=()=>at;
+ Object.assign(h.c.S,{candidatePool:[],stocks:batch.rows,stocksAt:now,stocksVersion:batch.publicationVersion,
+  marketAcquisition:{captureSession:{status:'continuous',endWindow:'morning-continuous-window'},
+   startedAt:batch.publicationStartedAt,snapshotVersion:batch.publicationVersion,rosterSha256:roster.sha256,
+   listings:{day:'2026-11-13',expected:1}}});
+ for(;at<=now+300000;at+=5000){
+  await h.run();
+  assert.deepEqual(h.requests.at(-1),[code],String(at-now));
+  assert.equal(h.ingested.at(-1).length,0);assert.equal(h.c.monitorCodes.length,0);
+  const moves=h.c.S.marketFastStockMoves;
+  assert.equal(moves.speedRecovered,0);
+  assert.equal(moves.fiveMinuteReturns.length,Number(at===now+300000));
+  if(at===now+300000)assert.equal(moves.fiveMinuteReturns[0].canNotify,false);
+ }
+ await h.run();assert.deepEqual(h.requests.at(-1),[],'no rolling extension past the five-minute endpoint');
+ // A change while a continuation is in flight cancels the publication.
+ h.c.S.stocksAt=at;h.c.S.marketAcquisition.startedAt=at-5000;
+ h.c.S.stocks=[receipt(at)];
+ for(let i=0;i<=18;i++){await h.run();at+=5000;}
+ flip=true;await h.run();assert.deepEqual(h.requests.at(-1),[code]);
+ assert.equal(h.c.S.marketFastStockMoves.observed,0);
+ assert.equal(h.c.S.fastStockMoves.observed,0);
+});
+
+test('a returning f22 cannot promote a superseded public probe into strategies or marks',async()=>{
+ for(const scenario of ['same','replacement','late','roster','withdrawn']){
+  const {code,batch,receipt}=speedObservation(now);
+  let at=now;
+  const roster={identity:{verifiedMembership:true},codes:batch.rosterCodes,sha256:'c'.repeat(64),receivedAt:now-10000};
+  const h=monitor(0,()=>{
+   if(scenario==='replacement'){h.c.S.stocks=[...batch.rows];h.c.S.stocksAt=now+1;}
+   if(scenario==='roster')roster.identity.verifiedMembership=false;
+   if(scenario==='late')at+=90001;
+   if(scenario==='withdrawn')batch.rows[0].withdrawn=true;
+   return [receipt(at,{quoteSource:'eastmoney',speed:1.5,speedStatus:'reported'})];
+  });
+  Object.assign(h.c,{aShareCalendarDate:()=> '2026-11-13',isContinuousTrading:()=>true,isReplica:()=>false,exchangeRoster:{forDay:()=>roster}});
+  h.c.Date.now=()=>at;
+  Object.assign(h.c.S,{candidatePool:[],stocks:batch.rows,stocksAt:now,stocksVersion:batch.publicationVersion,
+   marketAcquisition:{captureSession:{status:'continuous',endWindow:'morning-continuous-window'},
+    startedAt:batch.publicationStartedAt,snapshotVersion:batch.publicationVersion,rosterSha256:roster.sha256,
+    listings:{day:'2026-11-13',expected:1}}});
+  await h.run();assert.deepEqual(h.requests[0],[code]);
+  const expected=scenario==='same'?[code]:[];
+  assert.deepEqual(h.ingested[0],expected,scenario);
+  assert.deepEqual(Array.from(h.c.monitorCodes),expected,scenario);
+  assert.equal(h.c.S.marketFastStockMoves.speedRecovered,expected.length,scenario);
+ }
+});
+
+test('public-only nominations need a distinct later source tick from the planned read before strategy admission',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ for(const probe of [false,true])for(const scenario of ['new','same-price','same-time','older','prior-receipt','replay',
+   'duplicate','conflict','rejected','resolved','wrong-code','missing','expired','exact-limit','previous-f22','expired-nomination','membership','lost-roster','roster-version','unverified']){
+  if(!probe&&scenario==='previous-f22')continue;
+  const {code,batch,receipt}=speedObservation(now);
+  const native={speed:1.5,speedStatus:'reported',quoteSource:'eastmoney'};
+  if(!probe)Object.assign(batch.rows[0],native);
+  if(['same-price','older','exact-limit','expired','expired-nomination'].includes(scenario))
+   batch.rows=Object.freeze(batch.rows.map(row=>Object.freeze(row)));
+  let at=now;
+  const h=monitor(0,(requested,options)=>{
+   assert.equal(options.monitor,true);
+   at+=scenario==='expired'?15001:scenario==='expired-nomination'?90001:scenario==='exact-limit'?15000:3000;
+   const row=receipt(at,native);
+   if(scenario==='same-price')row.price=batch.rows[0].price;
+   if(scenario==='same-time')row.quoteAt=now-2000;
+   if(scenario==='older')row.quoteAt=now-5000;
+   if(scenario==='prior-receipt')Object.assign(row,{receivedAt:now-1,quoteAt:now-500});
+   if(scenario==='previous-f22'){
+    const quoted=receipt(at,{quoteAt:now-500});
+    const joined=supplementQuoteFields(quoted,{...quoted,...native,receivedAt:now-1},at);
+    assert.equal(joined.speedEvidence.receivedAt,now-1);
+    return [joined];
+   }
+   if(scenario==='replay')row.mode='replay';
+   if(scenario==='duplicate')return [row,{...row}];
+   if(scenario==='conflict'||scenario==='resolved')options.conflictTicks.push({code,quoteSource:'eastmoney',
+     quoteAt:row.quoteAt-(scenario==='resolved'?1000:0)});
+   if(scenario==='rejected')options.rejected.set(code,'conflict');
+   if(scenario==='membership')h.c.exchangeRoster.forDay=()=>({...roster,codes:new Set(['600031'])});
+   if(scenario==='lost-roster')h.c.exchangeRoster.forDay=()=>null;
+   if(scenario==='roster-version')h.c.exchangeRoster.forDay=()=>({...roster,sha256:'d'.repeat(64)});
+   if(scenario==='unverified')h.c.exchangeRoster.forDay=()=>({...roster,identity:{verifiedMembership:false}});
+   if(scenario==='wrong-code')row.code='600031';
+   if(scenario==='missing')return [];
+   if(scenario==='expired'||scenario==='exact-limit')row.quoteAt=now;
+   return [row];
+  });
+  const roster={identity:{verifiedMembership:true},codes:batch.rosterCodes,sha256:'c'.repeat(64),receivedAt:now-10000};
+  Object.assign(h.c,{aShareCalendarDate:()=> '2026-11-13',isContinuousTrading:()=>true,isReplica:()=>false,exchangeRoster:{forDay:()=>roster}});
+  h.c.Date.now=()=>at;
+  Object.assign(h.c.S,{candidatePool:[],stocks:batch.rows,stocksAt:now,stocksVersion:batch.publicationVersion,
+   marketAcquisition:{captureSession:{status:'continuous',endWindow:'morning-continuous-window'},
+    startedAt:batch.publicationStartedAt,snapshotVersion:batch.publicationVersion,rosterSha256:roster.sha256,
+    listings:{day:'2026-11-13',expected:1}}});
+  h.c.S.inflowHistory.set(code,[{t:at-5000}]);
+  await h.run();
+  const label=(probe?'f22 ':'ordinary ')+scenario;
+  const accepted=['new','same-price','exact-limit','resolved'].includes(scenario),expected=accepted?[code]:[];
+  assert.deepEqual(h.requests,[[code]],label);
+  assert.deepEqual(h.ingested,[expected],label);
+  assert.deepEqual(Array.from(h.c.monitorCodes),expected,label);
+  assert.equal(h.c.S.marketFastStockMoves.speedRecovered,Number(probe&&accepted),label);
+  assert.equal(h.c.S.marketFastStockMoves.requested,1,label);
+  if(['membership','lost-roster','roster-version','unverified','rejected'].includes(scenario))
+    assert.equal(h.c.S.marketFastStockMoves.observed,0,label);
+  if(!accepted)assert.equal(h.c.S.inflowHistory.has(code),false,label);
+ }
+});
+
+test('public discovery is withdrawn in flight without consuming independent follow or private seats',async()=>{
+ for(const scenario of ['replaced','version','withdrawn','price','factor','expired','duplicate','accessor']){
+  const {code,batch,receipt}=speedObservation(now);
+  const identities=['600000','000001','600040','600050','600060',code];
+  const rows=identities.map(code=>({...batch.rows[0],code,speed:1.5,quoteSource:'eastmoney'}));
+  let at=now;
+  const h=monitor(1,requested=>{
+   at+=scenario==='expired'?90001:3000;
+   if(scenario==='replaced')h.c.S.stocks=rows.slice();
+   if(scenario==='version')h.c.S.stocksVersion='b'.repeat(64);
+   if(scenario==='withdrawn')for(const row of rows)row.withdrawn=true;
+   if(scenario==='price')rows.at(-1).price+=1;
+   if(scenario==='factor')rows.at(-1).turnover+=1;
+   if(scenario==='duplicate')rows.push({...rows.at(-1)});
+   if(scenario==='accessor')Object.defineProperty(rows,rows.length-1,{get(){throw Error('changed publication must not be read');}});
+   return requested.map(code=>receipt(at,{code}));
+  });
+  h.c.Date.now=()=>at;
+  Object.assign(h.c.S,{sectors:[{leaderCode:'600040'}],stocks:rows,stocksAt:now,stocksVersion:batch.publicationVersion});
+  h.observations.set('600050',receipt(now,{code:'600050',ts:now,publicMarketDiscovery:true,matchedStrategies:[{id:'trend'}]}));
+  h.watch.push('600060');
+  await h.run();
+  assert.equal(h.requests.length,1,scenario);
+  assert.deepEqual(h.requests[0].slice().sort(),identities.slice().sort(),scenario);
+  const independent=identities.slice(0,4);
+  assert.deepEqual(h.ingested,[independent],scenario);
+  assert.deepEqual(Array.from(h.c.monitorCodes),independent,scenario);
+  assert.equal(h.c.S.fastStockMoves.observed,5,scenario);
+  assert.equal(h.c.S.marketFastStockMoves.observed,3,scenario);
+  assert.equal(h.c.S.marketFastStockMoves.requested,4,scenario);
+  assert.equal(h.c.S.loop.monitor.heldFresh,1,scenario);
+  assert.doesNotMatch(JSON.stringify(h.c.S.loop.monitor),/600060|600030|discoveryNominations/);
+ }
+});
+
+test('a withdrawn continuation still quarantines its original conflict when the same code becomes watched',async()=>{
+ const {code,batch,receipt}=speedObservation(now);
+ let at=now,replayed;
+ const dispute=receipt(now+95000);
+ const h=monitor(0,(_requested,options)=>{
+  if(at===now+95000){
+   options.conflictTicks.push({code,quoteSource:dispute.quoteSource,quoteAt:dispute.quoteAt});
+   options.rejected.set(code,'conflict');return [];
+  }
+  if(at===now+100000){
+   replayed=options.disputesEndpoint({...dispute,receivedAt:at});
+   return replayed?[]:[dispute];
+  }
+  return [receipt(at)];
+ });
+ const roster={identity:{verifiedMembership:true},codes:batch.rosterCodes,sha256:'c'.repeat(64),receivedAt:now-10000};
+ Object.assign(h.c,{aShareCalendarDate:()=> '2026-11-13',isContinuousTrading:()=>true,isReplica:()=>false,exchangeRoster:{forDay:()=>roster}});
+ h.c.Date.now=()=>at;
+ Object.assign(h.c.S,{candidatePool:[],stocks:batch.rows,stocksAt:now,stocksVersion:batch.publicationVersion,
+  marketAcquisition:{captureSession:{status:'continuous',endWindow:'morning-continuous-window'},
+   startedAt:batch.publicationStartedAt,snapshotVersion:batch.publicationVersion,rosterSha256:roster.sha256,
+   listings:{day:'2026-11-13',expected:1}}});
+ for(;at<=now+95000;at+=5000)await h.run();
+ assert.equal(h.c.S.marketFastStockMoves.cadence.conflict,1);assert.equal(h.c.S.marketFastStockMoves.observed,0);
+ h.watch.push(code);await h.run();
+ assert.equal(replayed,true);assert.equal(h.c.S.fastStockMoves.observed,0);
+ assert.equal(h.c.S.marketFastStockMoves.requested,0);
+});
+
+test('continued observation rechecks actual roster membership after the request',()=>{
+ let members=new Set(['600030']);
+ const h=speedObservation(now,{currentRosterCodes:()=>members});
+ for(let at=now;at<=now+100000;at+=5000){
+  const plan=h.plan(at);
+  assert.deepEqual(plan.codes,[h.code]);
+  if(at===now+100000){
+   assert.deepEqual(plan.speedContinuationCodes,[h.code]);
+   members=new Set(['600031']);
+  }
+  const out=h.observe(plan,[h.receipt(at)],at,{startedAt:at});
+  assert.deepEqual(out.codes,at===now+95000?[h.code]:[]);
+ }
 });

@@ -19,7 +19,7 @@ function fn(source,name){
 function run(source,names,extra={}){
  const c=vm.createContext({Date:Clock,console:{log(){},error(){},warn(){}},
   require:name=>{
-   assert.ok(['./src/core/paper-realized-series','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
+   assert.ok(['./src/core/stock-measurements','./src/core/kline-source-continuity','./src/core/paper-realized-series','./src/core/paper-unified-view','./src/core/market-snapshot-quote-time','./src/core/quote-observation-view'].includes(name),name);
    return serverRequire(name);
   },...extra});
  // Execute dedup with its actual lexical counter declaration from the same source.
@@ -69,16 +69,17 @@ test('sector funds require causal timestamps and keep stale observations dated',
 });
 
 test('full-A EM uses its own f124 while price time never becomes funds time',()=>{
- const c=run(em,['normalizeStock','observedFlowNumber','batchQuoteAtPublication']);
- const input={f12:'000001',f14:'fixture',f2:9,f62:0,f184:0,f124:(now-1000)/1000};
+ const c=run(em,['orderSizeFields','normalizeStock','observedFlowNumber','batchQuoteAtPublication']);
+ const input={f12:'000001',f14:'fixture',f2:9,f62:0,f184:0,f66:-80,f72:80,f78:0,f84:'-',f10:2.3,f11:-0.21,f22:0.4,f124:(now-1000)/1000};
  const q=c.normalizeStock(input);
  assert.equal(q.quoteAt,now-1000);assert.equal(q.receivedAt,now);assert.equal(q.quoteSource,'eastmoney');
  assert.equal(q.canNotify,true);assert.equal(q.mainInflow,0);assert.equal(q.fundsSourceTimestamp,null);
+ assert.deepEqual([q.superNet,q.bigNet,q.midNet,q.smallNet,q.volumeRatio,q.fiveMinuteChangePct,q.speed],[-80,80,0,null,2.3,-0.21,0.4]);
  for(const at of [undefined,null,'-',[now/1000],Number.MAX_SAFE_INTEGER]){
   const r=c.normalizeStock({...input,f124:at});assert.equal(r.quoteAt,null);assert.equal(r.canNotify,false);
  }
  for(const at of [now-16000,now+1000])assert.equal(c.normalizeStock({...input,f124:at/1000}).canNotify,false);
- assert.match(em,/fields=f12,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f26,f62,f184,f124/);
+ assert.match(em,/fields=f12,f13,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f26,f62,f184,f124,f10,f11,f66,f69,f72,f75,f78,f81,f84,f87/);
 });
 
 test('Sina full-A cannot guess the original date from HH:MM or the local clock',async()=>{
@@ -188,7 +189,9 @@ test('paper snapshot exposes per-position quality and cannot manufacture a buy t
   PAPER:{pool:{enabled:false,cash:9000,realized:0,positions:{'000001':pp},trades:[]}},
   S:{stocks:[quote({price:8,quoteAt:null})],lastPx:new Map(),news:{badCodes:new Set()}},
   paperEquity:()=>9800,tradeDaysSince:()=>1,paperAudit:()=>({ok:true}),isReplica:()=>false,quoteBasis:()=>null});
- const row=c.paperSnap('pool',new Map([['000001',8]])).positions[0];
+ const snapshot=c.paperSnap('pool',new Map([['000001',8]])),row=snapshot.positions[0];
+ assert.equal(snapshot.cash,9000);assert.equal(snapshot.availableCash,null);assert.equal(snapshot.reservedCash,null);
+ assert.equal(snapshot.cashEvidence.status,'unknown');
  assert.equal(row.lastPrice,8);assert.equal(row.valuationQuote.quoteStatus,'unknown');assert.equal(row.valuationQuote.canTrade,false);
  assert.equal(row.natDays,null);assert.equal(row.buyTs,null);assert.equal(row.buyDate,'2026-11-12');assert.equal(row.days,1);
 });
@@ -270,14 +273,19 @@ test('old full-A holding fallback remains valued and observed without trading ad
 });
 test('THS fallback never claims its local retrieval is the original price time',async t=>{
  const {api,messages}=holdingFixture(t,{ths:new Map([['000001',{price:8,netAmt:0,activePct:0,retrievedAt:now}]])});
- const row=(await api.compute(true)).items[0];
- assert.equal(row.price,8);assert.equal(row.quoteQuality.quoteAt,null);assert.equal(row.quoteQuality.receivedAt,now);
+ const row=(await api.readForDisplay()).items[0];
+ assert.equal(row.price,null);assert.equal(row.quoteQuality.quoteAt,null);assert.equal(row.quoteQuality.receivedAt,null);
+ assert.equal(row.activeOrderObservation,null);assert.equal(row.mainIn,null);assert.equal(row.mainPct,null);
  assert.equal(row.quoteQuality.canNotify,false);assert.equal((await api.checkNow()).fired,0);assert.equal(messages.length,0);
 });
 test('a fresh same-row allowed holding quote preserves the established risk action and mock notification',async t=>{
  const {api,messages}=holdingFixture(t,{batch:[quote({price:8,mainInflow:0,mainPct:0})]});
  const row=(await api.compute(true)).items[0];assert.equal(row.valuationOnly,false);
- assert.equal(row.mainIn,0);assert.equal(row.mainPct,0);assert.equal(row.fundsQuality.value,0);
+ assert.equal(row.mainIn,null);assert.equal(row.mainPct,null);assert.equal(row.fundsQuality.value,0);
+ const proven=holdingFixture(t,{batch:[quote({price:8,mainInflow:0,mainPct:0,fundsSource:'eastmoney',
+  fundsSourceTimestamp:now-1000,fundsRetrievedAt:now,fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY'})]});
+ const verified=(await proven.api.compute(true)).items[0];
+ assert.equal(verified.mainIn,0);assert.equal(verified.mainPct,0);assert.equal(verified.fundsQuality.value,0);
  assert.equal(row.fundsQuality.quoteAt,null,'price original time is not funds original time');
  assert.ok(row.acts.some(a=>a.type==='止损'&&a.canNotify));
  assert.ok((await api.checkNow()).fired>0);assert.equal(messages.length,1);
@@ -295,5 +303,63 @@ test('valuation cache retains explicit conflicting source and trade date evidenc
   assert.equal(actual.quoteAt,base.quoteAt);assert.equal(actual.receivedAt,base.receivedAt);
   assert.equal(actual.canTrade,false);assert.equal(actual.canNotify,false);
   assert.deepEqual(cache,{...base,...patch});
+ }
+});
+test('partial universe preserves dated fallback even when the number of symbols stays unchanged',async()=>{
+ const listed=Array.from({length:1200},(_,i)=>quote({code:String(600000+i),quoteSource:'sina',quoteAt:null,
+   quoteFreshness:'unknown',canTrade:false,canNotify:false}));
+ const c=run(em,['fetchAllStocksOnce','fetchAllStocksTx','batchQuoteAtPublication'],{
+  FULL_MIN_OK:4800,FULL_MIN_USE:800,UNIVERSE_CACHE:'isolated-unused',fs:{existsSync:()=>false},
+  saveUniverse(){},loadUniverse:()=>[],fetchAllStocksSina:async()=>listed,fetchAllStocksEM:async()=>[],
+  fetchBatchSnapshotTx:async codes=>codes.slice(0,3).map(code=>quote({code,volume:100,priceBasis:'unadjusted',quoteSource:'tencent'}))
+ });
+ const rows=await c.fetchAllStocksOnce();
+ assert.equal(rows.length,1200);assert.equal(rows.filter(r=>r.quoteSource==='tencent').length,3);
+ assert.equal(rows[3].quoteAt,null);assert.equal(rows[3].canNotify,false);
+ assert.equal(require('../src/core/market-breadth').currentMarketRows(rows,now).quality.fullMarketCertified,false);
+});
+test('sparse official roster keeps valid observations when an undated list is larger',async()=>{
+ const listed=Array.from({length:4800},(_,i)=>({code:String(600000+i),quoteSource:'sina',quoteAt:null,canTrade:false,canNotify:false}));
+ const codes=new Set(listed.map(r=>r.code));
+ const c=run(em,['fetchAllStocksOnce','fetchAllStocksTx','batchQuoteAtPublication'],{
+  Set,FULL_MIN_OK:4800,FULL_MIN_USE:800,UNIVERSE_CACHE:'isolated-unused',fs:{existsSync:()=>false},
+  saveUniverse(){},loadUniverse:()=>[],fetchAllStocksSina:async()=>[...listed,{code:'999999'}],fetchAllStocksEM:async()=>[],
+  fetchBatchSnapshotTx:async ids=>ids.slice(0,2).map(code=>quote({code,volume:100,priceBasis:'unadjusted',quoteSource:'tencent'}))
+ });
+ const rows=await c.fetchAllStocksOnce({roster:{codes,day:'2026-11-13',receivedAt:now}});
+ assert.equal(rows.length,4800);assert.equal(rows.filter(r=>r.quoteSource==='tencent').length,2);
+ assert.equal(rows.some(r=>!codes.has(r.code)),false);assert.equal(rows[2].quoteAt,null);
+});
+test('a failed spare cannot bypass roster scoping or reopen an unresolved primary tick',async()=>{
+ const codes=new Set(Array.from({length:4800},(_,i)=>String(600000+i)));
+ for(const blocked of [false,true]){
+  let attempts=0;const base=[quote({code:'600000'}),quote({code:'600000',price:10}),quote({code:'000001'}),
+   ...[...codes].slice(1,1200).map(code=>quote({code}))];
+  const c=run(em,['duplicateEvidence','conflictPair','fetchAllStocksOnce','fetchAllStocksTx','batchQuoteAtPublication'],{
+   Set,FULL_MIN_OK:4800,FULL_MIN_USE:800,UNIVERSE_CACHE:'unused',fs:{existsSync:()=>false},
+   saveUniverse(){},loadUniverse:()=>[],fetchAllStocksSina:async()=>[],fetchAllStocksEM:async()=>base,
+   fetchBatchSnapshotTx:async()=>{attempts++;throw Object.assign(Error('spare failed'),{code:blocked?'MARKET_RESTRICTED':'ETIMEDOUT'});}
+  });
+  const rows=await c.fetchAllStocksOnce({roster:{codes,day:'2026-11-13',receivedAt:now}});
+  assert.equal(attempts,1);assert.equal(rows.some(row=>!codes.has(row.code)),false);
+  assert.equal(rows.length,1200);
+  assert.equal(rows[0].sourceConflict,true);assert.equal(rows[0].canNotify,false);
+  assert.equal(rows[1].code,'600001');assert.equal(rows[1].quoteAt,now-1000);
+ }
+});
+test('an entirely out-of-scope primary cannot mask an empty or restricted backup',async()=>{
+ const codes=new Set(Array.from({length:4800},(_,i)=>String(600000+i)));
+ const outside=Array.from({length:810},(_,i)=>quote({code:String(100000+i)}));
+ const roster={codes,day:'2026-11-13',receivedAt:now};
+ for(const blocked of [true,false]){
+  let attempts=0,lists=0;
+  const c=run(em,['fetchAllStocksOnce','fetchAllStocksTx','batchQuoteAtPublication'],{
+   Set,FULL_MIN_OK:4800,FULL_MIN_USE:800,UNIVERSE_CACHE:'unused',fs:{existsSync:()=>false},
+   saveUniverse(){},loadUniverse:()=>[],fetchAllStocksSina:async()=>{lists++;return outside;},fetchAllStocksEM:async()=>outside,
+   fetchBatchSnapshotTx:async()=>{attempts++;if(blocked)throw Object.assign(Error('blocked'),{code:'MARKET_RESTRICTED'});return [];}
+  });
+  if(blocked)await assert.rejects(c.fetchAllStocksOnce({roster}),{code:'MARKET_RESTRICTED'});
+  else assert.equal((await c.fetchAllStocksOnce({roster})).length,0);
+  assert.equal(attempts,1);assert.equal(lists,blocked?0:1);
  }
 });

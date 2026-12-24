@@ -3,8 +3,8 @@
 const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const {quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
-const {quoteNumbers,stockMeasurements,comparableConflict}=require('./stock-measurements');
+const {baseQuoteEligibility,quoteRecordId,quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
+const {quoteNumbers,stockMeasurements,comparisonWitnesses}=require('./stock-measurements');
 const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
 const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
 const factorPack=require('../../strategies/extended-factor-pack.json');
@@ -354,15 +354,34 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
 // Display-only current observations from the existing original market feed.
 const publishedAtFor=(state,now)=>Number.isSafeInteger(state?.stocksAt)&&state.stocksAt>0&&state.stocksAt<=now?state.stocksAt:null;
 const snapshotVersionFor=state=>typeof state?.stocksVersion==='string'&&/^[a-f0-9]{64}$/.test(state.stocksVersion)?state.stocksVersion:null;
+const emptyCardQuotes=Object.freeze({currentQuote:null,baseQuote:null});
+function cardQuoteFields(row,q,publishedAt){
+ return {code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+   tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,publishedAt,
+   canTrade:false,canNotify:false,verifiedLive:false};
+}
 function originalCardQuote(row,publishedAt,now){
  const q=quoteUseEligibility(row,now);
  if(q.missingReason!==null||q.quoteStatus!=='recent-unverified'||!q.canTrade&&!q.canNotify||
    !Number.isSafeInteger(q.receivedAt)||q.receivedAt>publishedAt||
    row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt||
    row.priceBasis!=null&&row.priceBasis!=='unadjusted')return null;
- return {...quoteNumbers(row),code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
-   tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,
-   quoteStatus:'recent-unverified',publishedAt,canTrade:false,canNotify:false,verifiedLive:false};
+ return {...cardQuoteFields(row,q,publishedAt),quoteStatus:'recent-unverified'};
+}
+function baseCardQuote(row,publishedAt,now,session){
+ const q=baseQuoteEligibility(row,now);
+ if(!q.eligible||q.receivedAt>publishedAt||session&&session(q.tradeDate)!==true)return null;
+ return {...cardQuoteFields(row,q,publishedAt),quoteStatus:'base-observation',quoteUse:'display-only',quoteAgeMs:q.ageMs};
+}
+function selectCardQuote(rows,project){
+ let selected=null;
+ for(const row of rows){
+  const q=project(row);
+  if(!q)return null;
+  if(!selected||q.receivedAt>selected.q.receivedAt||q.receivedAt===selected.q.receivedAt&&selected.q.pct===null&&q.pct!==null)
+   selected={row,q};
+ }
+ return selected;
 }
 function currentCardQuotes(state,items,now,session=state.measureSession){
  const wanted=new Set(items.map(r=>r?.code).filter(isCode)),latest=new Map(),result=new Map();
@@ -374,16 +393,18 @@ function currentCardQuotes(state,items,now,session=state.measureSession){
   if(!wanted.has(row?.code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>publishedAt)continue;
   const old=latest.get(row.code);
   if(old&&row.quoteAt<old.at)continue;
-  const q=originalCardQuote(row,publishedAt,now);
-  if(!old||row.quoteAt>old.at){latest.set(row.code,{at:row.quoteAt,row,q,conflict:false});continue;}
-  if(!q||!old.q||comparableConflict(q,old.q))old.conflict=true;
-  else if(q.receivedAt>old.q.receivedAt||q.receivedAt===old.q.receivedAt&&old.q.pct===null&&q.pct!==null){
-   old.q=q;old.row=row;
-  }
+  if(!old||row.quoteAt>old.at){latest.set(row.code,{at:row.quoteAt,rows:[row]});continue;}
+  old.rows.push(row);
  }
- for(const [code,{q,row,conflict}] of latest)if(q&&!conflict){
-  const measurements=stockMeasurements(row,state.klines?.get?.(code),{now,session});
-  result.set(code,{...q,...measurements});
+ for(const [code,{rows}] of latest){
+  if(rows.length>1&&rows.slice(1).some(comparisonWitnesses(rows[0])))continue;
+  const current=selectCardQuote(rows,row=>originalCardQuote(row,publishedAt,now));
+  const base=selectCardQuote(rows,row=>baseCardQuote(row,publishedAt,now,session));
+  if(!current&&!base)continue;
+  result.set(code,{
+   currentQuote:current?{...current.q,...stockMeasurements(current.row,state.klines?.get?.(code),{now,session})}:null,
+   baseQuote:base?{...quoteNumbers(base.row),...base.q,quoteRecordId:quoteRecordId(base.row)}:null
+  });
  }
  return result;
 }
@@ -395,8 +416,11 @@ function projectMarketCardQuotes(kind,value,state,now=Date.now()){
     value.locked||value.needAuth||value.ok===false||value.error||value.marketFrozen||value.snapshotRetained||
     value.status!=null&&value.status!=='ready')return value;
  const quotes=currentCardQuotes(state,items,now);
- return {...value,items:items.map(row=>!isCode(row?.code)?row:{...row,
-  currentCardObservation:{publishedAt,snapshotVersion,quote:quotes.get(row.code)||null}})};
+ return {...value,items:items.map(row=>{
+  if(!isCode(row?.code))return row;
+  const {currentQuote,baseQuote}=quotes.get(row.code)||emptyCardQuotes;
+  return {...row,currentCardObservation:{publishedAt,snapshotVersion,quote:currentQuote,baseQuote}};
+ })};
 }
 function recordedPriceBasis(row){
  const declared=['priceBasis','adjust','adjustment'].filter(k=>row?.[k]!=null).map(k=>row[k]);
@@ -411,7 +435,7 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const fourteenCodes=new Set((state.myrules?.items||[]).filter(Boolean).map(x=>x.code));
  const sectorCounts=new Map(Object.entries(state.ztBySector||{}).map(([name,list])=>[name,Array.isArray(list)?list.length:0]));
  const currentQuotes=currentCardQuotes(state,pool,now,meta.measureSession);
- const rows=pool.map(c=>({...quoteObservationView(c,now),priceBasis:recordedPriceBasis(c),currentQuote:currentQuotes.get(c.code)||null,code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
+ const rows=pool.map(c=>({...quoteObservationView(c,now),priceBasis:recordedPriceBasis(c),...(currentQuotes.get(c.code)||emptyCardQuotes),code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
    ...quoteMeasureFields(c),
    volume:number(c.volume),amount:number(c.amount),turnover:number(c.turnover),mainInflow:number(c.mainInflow),mainPct:number(c.mainPct),
    blocked:['excluded','blocked','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','bad'].some(key=>c[key]===true)||

@@ -52,7 +52,7 @@ async function shortlineHttp(req,res,{body,url,authenticate,isReplica,root,readS
  if(!noticesRead)payload.input=input;
  const result=noticesRead
   ?await require('./research-workspace-job').readWorkspaceReceipt(payload,{active,read:job})
-  :await job(payload,{authorize:active});
+  :await job(payload,{authorize:active,connected:()=>res.destroyed!==true});
  // A queued read/write must not return private state after its caller loses
  // access. The same live authorization also guards worker publication.
  if(!active())return fail(403,'V6 编辑授权或主实例角色已变更，请重新读取');

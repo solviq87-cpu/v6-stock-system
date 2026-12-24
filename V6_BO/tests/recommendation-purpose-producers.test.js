@@ -121,14 +121,19 @@ test('actual sector scan shares its normalized key with message construction and
 
 
 function boardCardFixture(src, run) {
-  const quote=(price)=>({code:'000001',name:'样本',price,pct:3,mainPct:7,mainInflow:1e7,amount:3e8,floatCap:5e9,turnover:4,mktCap:6e9});
+  const at=Date.parse('2026-11-13T10:15:00+08:00');
+  class Clock extends Date{constructor(...args){super(...(args.length?args:[at]));}static now(){return at;}}
+  const quote=(price)=>({code:'000001',name:'样本',price,pct:3,mainPct:7,mainInflow:1e7,
+    quoteAt:at-20000,receivedAt:at-19000,quoteSource:'eastmoney',priceBasis:'unadjusted',canNotify:true,
+    fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+    fundsSourceTimestamp:at-20000,fundsRetrievedAt:at-19000,amount:3e8,floatCap:5e9,turnover:4,mktCap:6e9});
   const leader={code:'000009',name:'龙头',limitUpCount:2};
   const S={stocks:[quote(11)],stocksAt:100,stocksVersion:'a',pre:{time:null,items:[]},buzhang:{time:null,items:[]},
     ztPool:[leader],ztBySector:{板块:[leader]},sectors:[{name:'板块',code:'BK1',pct:3,mainInflow:1}],bkOfSector:()=> 'BK1',secStocks:new Map()};
   const bars=Array.from({length:25},()=>({close:9,high:12,low:8,amount:1e8}));
   const marks={},tasks=[],board={...quote(10),mainPct:40,mainInflow:9e7};
   let boardCalls=0;
-  const globals={S,Date,require:createRequire(serverPath),console:{log(){},error(){}},marketReady:()=>S.stocks.length>0,
+  const globals={S,Date:Clock,require:createRequire(serverPath),console:{log(){},error(){}},marketReady:()=>S.stocks.length>0,
     staleMark:(pool,kind)=>marks[pool]=kind,staleOf:pool=>marks[pool],
     taskSet:(pool,value)=>tasks.push(value),outN:()=>1,outWhy:()=>'',emptyWhyOf:()=>'',A:{isJunkName:()=>false},
     em:{fetchBoardStocks:async()=>{boardCalls++;return [board];}},klineRows:async()=>bars,laProb:()=>null,
@@ -136,7 +141,7 @@ function boardCardFixture(src, run) {
     annotateSignalConditions(){},classifySectorRoles:arr=>({leader:arr[0]}),isTradingTime:()=>false};
   const a=src.indexOf('let _preBusy = false'),b=src.indexOf('async function scanPrePush()',a);
   const c=src.indexOf('async function computeBuZhang()'),d=src.indexOf('\n}\n',c)+2;
-  const code=src.slice(a,b)+'\n'+src.slice(c,d);
+  const code=src.slice(src.indexOf('function fundsNumber('),src.indexOf('// Carry the original funds stream'))+'\n'+src.slice(a,b)+'\n'+src.slice(c,d);
   const engine=run(code,globals);
   return {S,marks,tasks,bars,quote,board,globals,engine,boardCalls:()=>boardCalls};
 }
@@ -203,4 +208,31 @@ test('all five actual daily technical observation senders keep risk review indep
   e.c.S.news.badAll=[];e.c.newsEvidenceCurrent=()=>({unknown:true,latest:new Map()});
   assert.equal(e.c.prepareRecommendationDelivery(text,options,close).ok,false,name+' preserves archive integrity veto');
  }
+});
+
+test('unclocked stocks and sectors cannot affect the catch-up score, top-ten cut or zero evidence',async()=>{
+ const fixture=()=>boardCardFixture(source,(code,globals)=>{const c=vm.createContext(globals);vm.runInContext(code,c);return c;});
+ const {S,engine,quote}=fixture();
+ const clean=quote(11);
+ S.stocks=[{...clean,mainPct:null,mainInflow:null}];
+ await engine.computeBuZhang();
+ const plain=S.buzhang.items[0];
+ const score=plain.prob;
+ assert.equal(plain.mainInflow,null);assert.doesNotMatch(plain.reason,/净流入/);
+ for(const problem of [{fundsSourceTimestamp:null},{fundsMethod:'vendor-active-order-estimate'},{fundsConflict:true}]){
+  S.stocks=[{...clean,...problem}];await engine.computeBuZhang();
+  assert.equal(S.buzhang.items[0].mainInflow,null);assert.equal(S.buzhang.items[0].prob,score);
+ }
+ S.stocks=[{...clean,mainInflow:0,mainPct:0}];await engine.computeBuZhang();
+ assert.equal(S.buzhang.items[0].mainInflow,0);assert.equal(S.buzhang.items[0].prob,score);
+ S.stocks=[clean];await engine.computeBuZhang();
+ assert.equal(S.buzhang.items[0].prob,score+11);
+ const at=engine.Date.now();
+ Object.assign(S.sectors[0],{source:'eastmoney',sourceTimestamp:at-1000,retrievedAt:at,
+  fundsUnit:'CNY',fundsMethod:'vendor-order-size-estimate'});
+ await engine.computeBuZhang();assert.equal(S.buzhang.items[0].prob,score+16);
+ const bad={...clean,code:'600010',mainInflow:1e12,amount:1e6,fundsSourceTimestamp:null};
+ S.stocks=[bad,...Array.from({length:10},(_,i)=>({...clean,code:String(600000+i)}))];
+ engine.em.fetchBoardStocks=async()=>S.stocks;
+ await engine.computeBuZhang();assert.equal(S.buzhang.items.length,10);assert.ok(!S.buzhang.items.some(x=>x.code===bad.code));
 });

@@ -5,7 +5,7 @@
  * is ever used to construct a second request.
  */
 const {performance}=require('node:perf_hooks');
-const {address,parse,safeClock,boundedQuoteBody,decodeQuote,quoteTransportFailureKind,BodyLimitError}=require('./public-market');
+const {readPublicQuote,address,parse,safeClock,boundedQuoteBody,decodeQuote,quoteTransportFailureKind,BodyLimitError}=require('./public-market');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const {session}=require('./quote-dual-source-diagnostic');
 const IDS=Object.freeze(['tencent','eastmoney','sina']);
@@ -21,9 +21,9 @@ async function inspectOne({id,code,clock,fetchImpl,timeoutMs}){
  const work=(async()=>{
   try{
    const requestUrl=address(id,code);
-   const response=await fetchImpl(requestUrl,{
+   return await readPublicQuote(requestUrl,{
     method:'GET',redirect:'manual',signal:controller.signal
-   });
+   },fetchImpl,async response=>{
    if(hasQuoteRedirect(response,requestUrl))
     return reason('redirect-refused',Number.isInteger(response?.status)&&response.status>=300&&response.status<400?response.status:null);
    if(!response||!Number.isInteger(response.status)||response.status<100||response.status>599)
@@ -60,7 +60,10 @@ async function inspectOne({id,code,clock,fetchImpl,timeoutMs}){
    return {status:fresh?'fresh-source-unverified':'dated-snapshot',
     httpStatus,quoteAt:q.timestamp,quoteAgeMs:age,
     price:q.price,previousClose:q.previousClose};
-  }catch(e){return {...reason(controller.signal.aborted?'timeout':'transport-error'),
+   });
+  }catch(e){
+   if(e?.code==='MARKET_RESTRICTED')return reason(e.stateUnavailable?'state-unavailable':'cooldown');
+   return {...reason(controller.signal.aborted?'timeout':'transport-error'),
    failureKind:controller.signal.aborted?'timeout':quoteTransportFailureKind(e)};}
  })();
  try{

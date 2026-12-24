@@ -7,7 +7,7 @@ const {minuteEnd}=require('./shortline-minute-archive');
 
 // Read-only view of the same public minutes used by shortline research. Never
 // read a private workbook, start a research capture, or touch holdings on GET.
-function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now}={}){
+function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now,session}={}){
  const cache=new Map();let active=0,epoch=0,lastClock=null;
  function sample(){
   let n;try{n=clock();}catch{n=null;}
@@ -21,6 +21,12 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
   const empty=(status)=>({code,day,status,minuteBars:[]}),now=sample();
   if(now===null||typeof code!=='string'||!/^(?:60|68|00|30|92)\d{4}$/.test(code)||typeof day!=='string'||!day||day!==normalizeDay(day)||
      !assessDailyBarFinality(day,{observedAt:now,now}).usable)return empty('no-closed-session');
+  // Finality only verifies a clock boundary. Check the same trading
+  // calendar as the daily path before a cache hit or supplier dispatch.
+  if(session!==undefined){
+   try{if(session(day)!==true)return empty('no-closed-session');}
+   catch{return empty('no-closed-session');}
+  }
   const key=code+'/'+day,previous=cache.get(key);
   if(previous&&(previous.pending||previous.until>now))return previous.job.then(copy);
   if(active>=2)return empty('busy');
@@ -65,7 +71,10 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
     }
     const minuteBars=[...byKey.values()].sort((a,b)=>a.date.localeCompare(b.date));
     slot.until=finished+(minuteBars.length?900000:30000);
-    const status=minuteBars.length?'observed':data?.attempts?.some(a=>a.status==='unavailable')?'unavailable':'empty';
+    // A rejected packet (including an entire series of conflicting
+    // duplicates) cannot establish that the security had no observations.
+    const status=minuteBars.length?'observed':
+     !Array.isArray(data?.bars)||data.bars.length||data.attempts?.some(a=>a.status==='unavailable')?'unavailable':'empty';
     return {code,day,status,minuteBars};
    }).catch(()=>{const finished=sample();if(finished!==null&&slot.epoch===epoch)slot.until=finished+30000;return empty('unavailable');})
    .finally(()=>{active--;slot.pending=false;});

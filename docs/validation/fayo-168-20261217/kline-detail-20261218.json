@@ -1,0 +1,702 @@
+{
+ "base": "5416869971dc3968b39c6f125d87bced311b1ba2",
+ "muse": "200d234b82c0540bdaf0e5c1fdad585c77bab576",
+ "baseIntegrationTree": "2f22c7681bf0e883027e4ea3bc06cc7071d55253",
+ "sha256": {
+  "server.js": "fd53d899e9d045bd3be2a460d5a6029d117ddbf4f4fa02d468cd71a9b1d22587",
+  "src/core/stock-measurements.js": "38207d564968c636402d5737a51d6adc91537cb9620924cf26a48ab75aeb508e",
+  "src/core/kline-read-pagination.js": "7d4f5dd27de608595669ea30511226847bd9f7d4419d8f0d6f36a45e054be75a",
+  "src/research/drawer-minutes.js": "3ef2c4c0587d33574c19fd0dd834e701f84762d86a4da89a38daef582d9f75b0",
+  "public/nova/muse-live.js": "ba7dafc27023ad15d020fbdafe050e162e1744154e14d37c5ce62954c915c4ba",
+  "public/nova/muse-charts.js": "722964afbc9f01e9842f94229f1873a84b57544127ef5ebd6d8f5e6da1876839"
+ },
+ "accepted": {
+  "FD040": "原未复权价逐股核对。隔离副本移除报价后，600376 无证券绑定的日线未补价，接口明确返回 null，页面显示未知，恢复后价格和原时点与源记录一致。",
+  "FD041": "按同笔未复权现价减前收再除前收，转百分数独立复算。300009 原值 0% 与 600376 缺值、恢复后的非零值在两端分别核验。"
+ },
+ "scope": "隔离 Chromium 1440 鼠标编辑身份及 390 触摸模拟只读身份。对照本地原始报价、日线和涨停档案。未使用外网、模拟行情、正式账户或推送。手机真机与盘中另验。",
+ "path": "/nova/muse-live.html → 涨停复盘 → 筛选 000586 → 个股 → 展开十四条件 → 选择 12/17、12/18 → 月、年、日线 → 返回。另由搜索入口分别查 300009 与 600376。未绑定日线不填当前价。重启无快照副本，恢复原文件后重启，未改原行情。",
+ "before": [
+  {
+   "query": "&n=30",
+   "ok": true,
+   "n": 30,
+   "last": "2026-12-18",
+   "partial": false,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": false
+  },
+  {
+   "query": "&n=120",
+   "ok": true,
+   "n": 120,
+   "last": "2026-12-18",
+   "partial": false,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": true
+  },
+  {
+   "query": "&period=month&n=120",
+   "ok": true,
+   "n": 7,
+   "last": "2026-12-18",
+   "partial": true,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": false
+  },
+  {
+   "query": "&end=20261218&n=30",
+   "ok": true,
+   "n": 30,
+   "last": "2026-12-17",
+   "partial": false,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": false
+  },
+  {
+   "query": "&period=minute&day=2026-12-13",
+   "ok": true,
+   "status": "unavailable",
+   "partial": false,
+   "err": false,
+   "hasMA5": false,
+   "hasMA60": false
+  },
+  {
+   "query": "&period=minute&day=2026-10-01",
+   "ok": true,
+   "status": "unavailable",
+   "partial": false,
+   "err": false,
+   "hasMA5": false,
+   "hasMA60": false
+  },
+  {
+   "query": "&n=21&n=30",
+   "ok": true,
+   "n": 21,
+   "last": "2026-12-18",
+   "partial": false,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": false
+  },
+  {
+   "query": "&n=20.5",
+   "ok": true,
+   "n": 21,
+   "last": "2026-12-18",
+   "partial": false,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": false
+  },
+  {
+   "query": "&day=2026-12-17&period=day",
+   "ok": true,
+   "n": 60,
+   "last": "2026-12-18",
+   "partial": false,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": true
+  },
+  {
+   "query": "&period=minute&day=2026-12-18&end=20261217",
+   "ok": true,
+   "status": "unavailable",
+   "partial": false,
+   "err": false,
+   "hasMA5": false,
+   "hasMA60": false
+  }
+ ],
+ "after": [
+  {
+   "query": "&n=30",
+   "ok": true,
+   "n": 30,
+   "last": "2026-12-18",
+   "partial": false,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": true
+  },
+  {
+   "query": "&n=120",
+   "ok": true,
+   "n": 120,
+   "last": "2026-12-18",
+   "partial": false,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": true
+  },
+  {
+   "query": "&period=month&n=120",
+   "ok": true,
+   "n": 7,
+   "last": "2026-12-18",
+   "partial": true,
+   "err": false,
+   "hasMA5": false,
+   "hasMA60": false
+  },
+  {
+   "query": "&end=20261218&n=30",
+   "ok": true,
+   "n": 30,
+   "last": "2026-12-17",
+   "partial": false,
+   "err": false,
+   "hasMA5": true,
+   "hasMA60": true
+  },
+  {
+   "query": "&period=minute&day=2026-12-13",
+   "ok": true,
+   "status": "no-closed-session",
+   "partial": false,
+   "err": false,
+   "hasMA5": false,
+   "hasMA60": false
+  },
+  {
+   "query": "&period=minute&day=2026-10-01",
+   "ok": true,
+   "status": "no-closed-session",
+   "partial": false,
+   "err": false,
+   "hasMA5": false,
+   "hasMA60": false
+  },
+  {
+   "query": "&n=21&n=30",
+   "ok": false,
+   "partial": false,
+   "err": true,
+   "hasMA5": false,
+   "hasMA60": false
+  },
+  {
+   "query": "&n=20.5",
+   "ok": false,
+   "partial": false,
+   "err": true,
+   "hasMA5": false,
+   "hasMA60": false
+  },
+  {
+   "query": "&day=2026-12-17&period=day",
+   "ok": false,
+   "partial": false,
+   "err": true,
+   "hasMA5": false,
+   "hasMA60": false
+  },
+  {
+   "query": "&period=minute&day=2026-12-18&end=20261217",
+   "ok": false,
+   "partial": false,
+   "err": true,
+   "hasMA5": false,
+   "hasMA60": false
+  }
+ ],
+ "priceGapBefore": {
+  "ok": true,
+  "status": "unverified",
+  "quote": true,
+  "price": "undefined",
+  "pct": "undefined",
+  "nullPrice": false,
+  "nullPct": false
+ },
+ "independentPercent": [
+  {
+   "code": "300009",
+   "tradeDate": "2026-12-18",
+   "source": "tencent",
+   "quoteAt": 1797578055000,
+   "receivedAt": 1797578088671,
+   "basis": "unadjusted",
+   "percentMatches": true,
+   "zeroPercent": true
+  },
+  {
+   "code": "600376",
+   "tradeDate": "2026-12-18",
+   "source": "tencent",
+   "quoteAt": 1797578088000,
+   "receivedAt": 1797578092507,
+   "basis": "unadjusted",
+   "percentMatches": true,
+   "zeroPercent": false
+  },
+  {
+   "code": "000586",
+   "tradeDate": "2026-12-18",
+   "source": "tencent",
+   "quoteAt": 1797578076000,
+   "receivedAt": 1797578085669,
+   "basis": "unadjusted",
+   "percentMatches": true,
+   "zeroPercent": false
+  },
+  {
+   "code": "600000",
+   "tradeDate": "2026-12-18",
+   "source": "tencent",
+   "quoteAt": 1797578086000,
+   "receivedAt": 1797578091004,
+   "basis": "unadjusted",
+   "percentMatches": true,
+   "zeroPercent": false
+  }
+ ],
+ "averageCheck": "600000 按分求和后除窗口长度，结果保留四位小数。核 30 根、截至 12/17 的 30 根和 120 根的 MA5/10/20/60。共核 720 个数值或空位。只使用所选日及以前的完整记录。",
+ "pageAndRole": {
+  "start": 1797594708373,
+  "route": [
+   {
+    "kind": "anonymous",
+    "http": 200,
+    "noStore": true,
+    "ok": false,
+    "rows": 0
+   },
+   {
+    "kind": "invalid",
+    "http": 200,
+    "noStore": true,
+    "ok": false,
+    "rows": 0
+   },
+   {
+    "kind": "post",
+    "http": 405,
+    "noStore": true,
+    "ok": false,
+    "rows": 0
+   },
+   {
+    "kind": "mixed",
+    "http": 200,
+    "noStore": true,
+    "ok": false,
+    "rows": 0
+   },
+   {
+    "kind": "invalid-day",
+    "http": 200,
+    "noStore": true,
+    "ok": false,
+    "rows": 0
+   },
+   {
+    "kind": "mixed-date",
+    "http": 200,
+    "noStore": true,
+    "ok": false,
+    "rows": 0
+   },
+   {
+    "kind": "closed",
+    "http": 200,
+    "noStore": true,
+    "status": "no-closed-session",
+    "ok": true,
+    "rows": 0
+   },
+   {
+    "kind": "weekend",
+    "http": 200,
+    "noStore": true,
+    "status": "no-closed-session",
+    "ok": true,
+    "rows": 0
+   },
+   {
+    "kind": "offline",
+    "http": 200,
+    "noStore": true,
+    "status": "unavailable",
+    "ok": true,
+    "rows": 0
+   },
+   {
+    "kind": "retry",
+    "http": 200,
+    "noStore": true,
+    "status": "unavailable",
+    "ok": true,
+    "rows": 0
+   },
+   {
+    "kind": "daily",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "rows": 30,
+    "checked": 120,
+    "last": "2026-12-18",
+    "ma60Hash": "e50983847271188acfccb452fadbb0b2ce035bad5961f8723727c458796a017b"
+   },
+   {
+    "kind": "cursor",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "rows": 30,
+    "checked": 120,
+    "last": "2026-12-17",
+    "ma60Hash": "1553edfbf2e444bca0a862b44026d40ec3f10572a88a6d0019a74282760b5ec6"
+   },
+   {
+    "kind": "daily-long",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "rows": 120,
+    "checked": 480,
+    "last": "2026-12-18",
+    "ma60Hash": "e50983847271188acfccb452fadbb0b2ce035bad5961f8723727c458796a017b"
+   }
+  ],
+  "ui": [
+   {
+    "width": 1440,
+    "role": "edit",
+    "errors": 0,
+    "writes": 0,
+    "external": 0,
+    "actions": [
+     "#limits",
+     "#poolRows [data-code=\"000586\"]",
+     "#fourteenReview .rule-proof summary",
+     "[data-period=month]",
+     "[data-period=year]",
+     "[data-period=day]",
+     "[aria-label=\"返回上一页\"]"
+    ],
+    "dates": [
+     {
+      "date": "2026-12-17",
+      "archiveSupplement": 1,
+      "closeEvidence": false,
+      "readoutHash": "f03b403c87100084d1d9a57c50bb3daf92fb2ac01a0e7d385cf97a286c0c6ae4"
+     },
+     {
+      "date": "2026-12-18",
+      "archiveSupplement": 0,
+      "closeEvidence": true,
+      "readoutHash": "e8c9f883e0725ec9eb2657672d057c0ac385e7068191bd41079192ef4b5d5b4a"
+     }
+    ],
+    "periods": [
+     [
+      "month",
+      6,
+      false
+     ],
+     [
+      "year",
+      1,
+      false
+     ],
+     [
+      "day",
+      97,
+      true
+     ]
+    ],
+    "rules": [
+     [
+      1,
+      "未命中"
+     ],
+     [
+      2,
+      "命中"
+     ],
+     [
+      3,
+      "未命中"
+     ],
+     [
+      4,
+      "未命中"
+     ],
+     [
+      5,
+      "未判定"
+     ],
+     [
+      6,
+      "未判定"
+     ],
+     [
+      7,
+      "未判定"
+     ],
+     [
+      8,
+      "未判定"
+     ],
+     [
+      9,
+      "未判定"
+     ],
+     [
+      10,
+      "命中"
+     ],
+     [
+      11,
+      "未判定"
+     ],
+     [
+      12,
+      "未判定"
+     ],
+     [
+      13,
+      "未命中"
+     ],
+     [
+      14,
+      "未判定"
+     ]
+    ],
+    "quoteHash": "9a6141f415dd0004c709b49e6fda342ee14f96ab6e434874220282aedb39e430",
+    "archiveDay": "2026-12-17",
+    "day": "2026-12-18",
+    "version": "v6-fourteen-native-2",
+    "legend": "0d0e1195297645cf49d6d7866eef1e54aca65db22b99568ceffc7c07db18c678",
+    "overflow": 0,
+    "returned": true
+   },
+   {
+    "width": 390,
+    "role": "view",
+    "errors": 0,
+    "writes": 0,
+    "external": 0,
+    "actions": [
+     "#limits",
+     "#poolRows [data-code=\"000586\"]",
+     "#fourteenReview .rule-proof summary",
+     "[data-period=month]",
+     "[data-period=year]",
+     "[data-period=day]",
+     "[aria-label=\"返回上一页\"]"
+    ],
+    "dates": [
+     {
+      "date": "2026-12-17",
+      "archiveSupplement": 1,
+      "closeEvidence": false,
+      "readoutHash": "d91813ac407bceab276a927dfb46dae9c483c3bbcb6583b28fa2b60c13257f7d"
+     },
+     {
+      "date": "2026-12-18",
+      "archiveSupplement": 0,
+      "closeEvidence": true,
+      "readoutHash": "aced563e1b78b277ff150b2bc4869d5359d9389f346ad569d20f649ba004cf20"
+     }
+    ],
+    "periods": [
+     [
+      "month",
+      6,
+      false
+     ],
+     [
+      "year",
+      1,
+      false
+     ],
+     [
+      "day",
+      97,
+      true
+     ]
+    ],
+    "rules": [
+     [
+      1,
+      "未命中"
+     ],
+     [
+      2,
+      "命中"
+     ],
+     [
+      3,
+      "未命中"
+     ],
+     [
+      4,
+      "未命中"
+     ],
+     [
+      5,
+      "未判定"
+     ],
+     [
+      6,
+      "未判定"
+     ],
+     [
+      7,
+      "未判定"
+     ],
+     [
+      8,
+      "未判定"
+     ],
+     [
+      9,
+      "未判定"
+     ],
+     [
+      10,
+      "命中"
+     ],
+     [
+      11,
+      "未判定"
+     ],
+     [
+      12,
+      "未判定"
+     ],
+     [
+      13,
+      "未命中"
+     ],
+     [
+      14,
+      "未判定"
+     ]
+    ],
+    "quoteHash": "9a6141f415dd0004c709b49e6fda342ee14f96ab6e434874220282aedb39e430",
+    "archiveDay": "2026-12-17",
+    "day": "2026-12-18",
+    "version": "v6-fourteen-native-2",
+    "legend": "0d0e1195297645cf49d6d7866eef1e54aca65db22b99568ceffc7c07db18c678",
+    "overflow": 0,
+    "returned": true
+   }
+  ],
+  "before": {
+   ".kline_cache/000586.json": "c5b0183bb5bb571261c9ddc40c30c249fb55bf7e035aa8c7dee595ef42e531ad",
+   ".kline_cache/600000.json": "41703a5281b416a3cbc8a3ea5ebe33cc1aca95e7e769276cba16272875125b03",
+   "stocks_snapshot.json": "ff0c884f5a9052645b36a45505aa21ffe2708229aca92640556ce0ea3d59ee0d",
+   "ztPool_snapshot.json": "b28dab3d5afcd576fee652cabd678180b012615f51bed7ceadaacba9ff696f4a",
+   "data/closing-card-snapshots.json": "99114faf478d77dfb665fd6d8c0a1c8103cffcea69fe0f510d743fbcb587c6e2",
+   "data/order-accounts/pool.json": "c06ea5fd6a4d6b15126ec3cb2634d12cf9b8e664af2719790f4fb503063c4abc",
+   "data/order-accounts/pre.json": "5cc933d35f2aca00b19fb6bd323d539aa8344b6bb418b522ea18066fd910cfcd"
+  },
+  "after": {
+   ".kline_cache/000586.json": "c5b0183bb5bb571261c9ddc40c30c249fb55bf7e035aa8c7dee595ef42e531ad",
+   ".kline_cache/600000.json": "41703a5281b416a3cbc8a3ea5ebe33cc1aca95e7e769276cba16272875125b03",
+   "stocks_snapshot.json": "ff0c884f5a9052645b36a45505aa21ffe2708229aca92640556ce0ea3d59ee0d",
+   "ztPool_snapshot.json": "b28dab3d5afcd576fee652cabd678180b012615f51bed7ceadaacba9ff696f4a",
+   "data/closing-card-snapshots.json": "99114faf478d77dfb665fd6d8c0a1c8103cffcea69fe0f510d743fbcb587c6e2",
+   "data/order-accounts/pool.json": "c06ea5fd6a4d6b15126ec3cb2634d12cf9b8e664af2719790f4fb503063c4abc",
+   "data/order-accounts/pre.json": "5cc933d35f2aca00b19fb6bd323d539aa8344b6bb418b522ea18066fd910cfcd"
+  },
+  "end": 1797594717415
+ },
+ "missingAndRecovery": {
+  "start": 1797594831439,
+  "ui": [
+   {
+    "width": 390,
+    "role": "view",
+    "errors": 0,
+    "writes": 0,
+    "external": 0,
+    "zero": {
+     "code": "300009",
+     "quoteAt": 1797578055000,
+     "quoteHash": "2a116784992b256558e7392a0b71f81e721cfe344ea682f74c11a302c59da0f4",
+     "originalPriceMatches": true,
+     "originalPercentMatches": true,
+     "stale": true
+    },
+    "gap": {
+     "code": "600376",
+     "status": "unverified",
+     "price": null,
+     "pct": null,
+     "bothUnknown": true,
+     "noQuote": true,
+     "alertsOff": true
+    },
+    "overflow": 0,
+    "recovered": {
+     "quoteAt": 1797578088000,
+     "quoteHash": "783010157d175d373416a4ce19477fd3d5bf197dbc5fec2034b0b0fefd6c591c",
+     "priceMatches": true,
+     "pctMatches": true,
+     "stale": true
+    }
+   },
+   {
+    "width": 1440,
+    "role": "edit",
+    "errors": 0,
+    "writes": 0,
+    "external": 0,
+    "zero": {
+     "code": "300009",
+     "quoteAt": 1797578055000,
+     "quoteHash": "2a116784992b256558e7392a0b71f81e721cfe344ea682f74c11a302c59da0f4",
+     "originalPriceMatches": true,
+     "originalPercentMatches": true,
+     "stale": true
+    },
+    "gap": {
+     "code": "600376",
+     "status": "unverified",
+     "price": null,
+     "pct": null,
+     "bothUnknown": true,
+     "noQuote": true,
+     "alertsOff": true
+    },
+    "overflow": 0,
+    "recovered": {
+     "quoteAt": 1797578088000,
+     "quoteHash": "783010157d175d373416a4ce19477fd3d5bf197dbc5fec2034b0b0fefd6c591c",
+     "priceMatches": true,
+     "pctMatches": true,
+     "stale": true
+    }
+   }
+  ],
+  "dated": {
+   "priceAsOf": "2026-12-18",
+   "source": "daily-bar",
+   "pctBasis": "qfq-adjacent-session",
+   "agrees": true,
+   "realTime": false
+  },
+  "unchanged": true,
+  "end": 1797594840564
+ },
+ "pending": "RT022 已核错误方法、身份、重复参数、休市、断源、重试及日线恢复。分时断源重试仍不可用，缺恢复后的真实分钟成交。EV02 核对 14 条呈现和时点，8 条仍无判据。未签整卡、实时、真实手机。",
+ "artifacts": {
+  "tests.tap": "269053f14031257d2ee06f0e3e786abb043ac7c4eb6d4f94a6200f4b9fea9217",
+  "gaptests.tap": "b1458e4ed7a5200b5a97b33690a898500a494bc5a2e7441e5b9a92018705aaa6",
+  "compat.tap": "b07fd5e02ca28823238543d236ffd2c3880b66e26f59db06040695dbebb7da6e",
+  "app/check.cjs": "cb32ad9c004341b3cd732f1d9f3da755347e37507bc26b58976b5cb36e99c1b3",
+  "app/lost.cjs": "69bed9af3679bf81e180e2ecb71f25e2f210c9d55e74f0db1785052f36abc90d"
+ }
+}

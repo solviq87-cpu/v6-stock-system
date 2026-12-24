@@ -11,7 +11,10 @@ const { stripNoise } = require('./_codescan.js');
 
 const SV = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
 const SVK = stripNoise(SV, { keepStrings: true });
-const HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+const shell = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+if(!/<script[^>]*src="\/assets\/app\.js(?:\?[^"]*)?"/.test(shell))throw Error('入口未引用原业务资源');
+if(!shell.includes('/assets/app.css?'))throw Error('未加载提示样式');
+const HTML = fs.readFileSync(path.join(__dirname,'public','assets','app.css'),'utf8') + shell + '\n' + fs.readFileSync(path.join(__dirname,'public','assets','app.js'),'utf8');
 const HTMLK = stripNoise(HTML, { keepStrings: true });
 
 let pass = 0, fail = 0;
@@ -37,7 +40,7 @@ console.log('\n[1] 后端接口契约：/api/kline 与 /api/kline-marks');
 {
   const klBlk = (() => {
     const i = SVK.indexOf("p === '/api/kline' && req.method === 'GET'");
-    return i < 0 ? '' : SVK.slice(i, i + 1400);
+    return i < 0 ? '' : SVK.slice(i, SVK.indexOf("p === '/api/kline-marks'",i));
   })();
   const mkBlk = (() => {
     const i = SVK.indexOf("p === '/api/kline-marks' && req.method === 'GET'");
@@ -45,19 +48,21 @@ console.log('\n[1] 后端接口契约：/api/kline 与 /api/kline-marks');
     const j = SVK.indexOf("p === '/api/smallyang' && req.method === 'GET'");
     return i < 0 ? '' : SVK.slice(i, j < 0 ? i + 3200 : j);
   })();
-  ok(!!klBlk && /klineRows\(code\)/.test(klBlk), 'K线接口走 klineRows（与精选池同源三级缓存，不新开通道）');
-  ok(!!klBlk && /rows\.slice\(-n\)|rows\.slice\(-60\)|slice\(-n\)/.test(klBlk), 'K线接口默认返回最近 60 根（③d 支持 n 参数懒加载更早数据）');
+  const paginate = require('./src/core/kline-read-pagination').paginateKlineRows;
+  const page = paginate(Array.from({length:80},(_,i)=>({date:new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10)})));
+  ok(!!klBlk && /detailBars\(code,cursor\)/.test(klBlk) && /parseCursor\(u\.searchParams\.get\('end'\)\)/.test(klBlk) && /klineRows\(code,60,/.test(bodyAt(SVK,'detailBars')), 'K线接口走 klineRows（与精选池同源三级缓存，不新开通道）');
+  ok(!!klBlk && /paginateKlineRows/.test(klBlk) && page.rows.length===60 && page.rows[0].date==='2026-01-21', 'K线接口默认返回最近 60 根（③d 支持 n 参数懒加载更早数据）');
   ok(!!klBlk && /klineMaOf/.test(klBlk), 'K线接口下发均线 ma（前端不另算一套）');
   ok(!!mkBlk && /isEditorReq\(req, mkTok\)/.test(mkBlk), '标注接口用 isEditorReq(req, tok) 判私密（签名不许写反）');
   ok(!!mkBlk && /out\.paper = mk\.paper/.test(mkBlk) && /paperHidden/.test(mkBlk), '只读身份不返回模拟盘层，且给出隐藏说明');
-  ok(!!mkBlk && /pullPaperDownstream/.test(mkBlk) && /isReplica\(\)/.test(mkBlk), '副本打开面板时后台回拉线上（用户要求实时一致）');
+  ok(!!mkBlk && /if \(canPaper && isReplica\(\)\)\s*\{\s*try \{ pullPaperDownstream\(/.test(mkBlk), '副本打开面板时后台回拉线上（用户要求实时一致）');
   ok(!!mkBlk && /syncedAt/.test(mkBlk), '返回 syncedAt（数据是哪一刻的必须可见）');
   ok(!!mkBlk && /flow:/.test(mkBlk) && /wash,/.test(mkBlk), '新增：下发当日资金流 flow + 洗盘/出货判定 wash');
   ok(!!mkBlk && /flowWhy/.test(mkBlk), '资金流取不到时下发 flowWhy（不静默为 null）');
 }
 console.log('\n[2] 洗盘/出货判定：沙箱真跑生产源码');
 {
-  const src = SV.slice(SV.indexOf('function klineMaOf('), SV.indexOf('// 给大单卡片补'));
+  const src = 'function fundsNumber(value)' + bodyAt(SV, 'fundsNumber') + '\n' + SV.slice(SV.indexOf('function klineMaOf('), SV.indexOf('// 给大单卡片补'));
   // ⛔ hz 轮补注：washVsDistribute 内部用了 todayStr，沙箱必须注入
   const todayStr = () => { const d = new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
   const mod = eval('(function(){ ' + src + '; return { washVsDistribute }; })()');
@@ -149,7 +154,15 @@ console.log('\n[5] 不重犯 TDZ（hi 轮铁律）+ 版本一致');
   ok(!!klTop && !/dataCapOf/.test(klTop), '新增顶层块不调用 dataCapOf（hi 轮 TDZ 反例）');
   ok(!/readJsonSafe\(/.test(klTop), '新增顶层块不做磁盘载入（容量裁剪推迟到运行时）');
   const v1 = (SV.match(/const APP_VER = '([^']+)'/) || [])[1] || '';
-  const v2 = (HTML.match(/const APP_VER = '([^']+)'/) || [])[1] || '';
+  // The recovery bundle and the active entry have separate version contracts.
+  const readAsset = name => fs.readFileSync(path.join(__dirname,'public',name),'utf8');
+  const entry = readAsset('nova/index.html');
+  const v2 = entry.match(/name="application-version" content="([^"]+)"/)?.[1];
+  ok(!!v2 && entry.includes('/nova/app.js?v='+v2) && entry.includes('/nova/fayo.css?v='+v2) &&
+    readAsset('sw.js').includes("const APP_VER = '"+v2+"'"), '正式双端资源与缓存一致');
+  const recovery = (HTML.match(/const APP_VER = '([^']+)'/) || [])[1];
+  ok(recovery==='20261115dc' && shell.includes('/assets/app.js?v='+recovery) &&
+    readAsset('mobile.html').includes("const APP_VER = '"+recovery+"'"),'保留双端恢复包的锁定版本');
   ok(!!v1 && v1 === v2, '两端 APP_VER 一致（不一致会无限 reload）', v1 + '/' + v2);
   ok(/^\d{8}[a-z]{2}$/.test(v1), '版本号格式 ^\\d{8}[a-z]{2}$', v1);
 }

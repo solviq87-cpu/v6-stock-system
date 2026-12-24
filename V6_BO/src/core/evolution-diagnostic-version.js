@@ -49,6 +49,21 @@ function sourceDependencies(code){
  for(const pattern of patterns)for(const match of code.matchAll(pattern))if(local(match[2]))names.add(match[2]);
  return [...names].sort();
 }
+// Only literal import names from the exact source bytes may be reused. The
+// worker never reuses a manifest, file, resolved path, stat or input result
+// between calls. The two passes still open, read and hash the entire closure.
+const importsByDigest=new Map();
+function literalImports(bytes,digest){
+ const previous=importsByDigest.get(digest);
+ if(previous)return previous;
+ const names=sourceDependencies(bytes.toString('utf8'));
+ if(names.length<=128&&names.reduce((total,s)=>total+s.length,0)<=2048){
+  if(importsByDigest.size>=MAX_FILES)importsByDigest.delete(importsByDigest.keys().next().value);
+  // Copy small captures so a sliced string cannot pin the entire source file.
+  importsByDigest.set(digest,names.map(name=>Buffer.from(name,'utf8').toString('utf8')));
+ }
+ return names;
+}
 // File metadata is a read-stability guard, not part of the portable content
 // fingerprint. Nanosecond change times and inode identity catch replacements
 // even when the byte count or mtime has been deliberately preserved.
@@ -60,7 +75,7 @@ function diagnosticImplementationManifest({root=ROOT}={}){
  const base=path.resolve(root),rootStat=fs.lstatSync(base,statOptions);
  if(fs.realpathSync(base)!==base||!rootStat.isDirectory()||rootStat.isSymbolicLink())throw Error('诊断源码根目录禁止链接');
  const rootIdentity=directoryIdentity(rootStat);
- let total=0;const files=new Map(),snapshots=new Map(),edges=[],pending=[...SEEDS];
+ let total=0;const files=new Map(),snapshots=new Map(),lookups=new Map(),pending=[...SEEDS];
  function relative(filename){const rel=path.relative(base,filename).split(path.sep).join('/');if(!rel||rel==='..'||rel.startsWith('../')||path.isAbsolute(rel)||!permitted(rel))throw Error('诊断依赖越出允许的源码范围');return rel;}
  function assertRoot(){
   const stat=fs.lstatSync(base,statOptions);
@@ -82,8 +97,7 @@ function diagnosticImplementationManifest({root=ROOT}={}){
   const current=inspect(filename);
   if(!current||current.identity!==expected.identity||current.parents!==expected.parents)throw Error('诊断源码在读取期间变化');
  }
- function resolve(from,name){
-  const filename=path.resolve(base,path.dirname(from),name);
+ function resolve(filename,from,name){
   // Reject an out-of-tree or private path before any filesystem access.
   const candidates=path.extname(filename)?[filename]:[filename+'.js',filename+'.cjs',filename+'.mjs',filename+'.json',path.join(filename,'index.js'),path.join(filename,'index.mjs')];
   for(const candidate of candidates){
@@ -112,15 +126,22 @@ function diagnosticImplementationManifest({root=ROOT}={}){
   snapshots.set(rel,info);
   // Bind the adapter receipt/cutoff semantics by bytes, retaining the original
   // calculation graph and exclusion of unrelated archive/UI readers.
-  const dependencies=/\.(?:js|cjs|mjs)$/.test(rel)&&rel!=='src/core/intelligence-evolution.js'?sourceDependencies(bytes.toString('utf8')).map(name=>{
-   const target=resolve(rel,name);edges.push({from:rel,name,target});return target;
+  const digest=sha(bytes);
+  const dependencies=/\.(?:js|cjs|mjs)$/.test(rel)&&rel!=='src/core/intelligence-evolution.js'?literalImports(bytes,digest).map(name=>{
+   // Multiple modules can ask the same absolute question. Keep every edge
+   // in the fingerprint, and independently re-resolve each lookup below.
+   const filename=path.resolve(base,path.dirname(rel),name);
+   const previous=lookups.get(filename);
+   if(previous)return previous.target;
+   const target=resolve(filename,rel,name);
+   lookups.set(filename,{from:rel,name,target});return target;
   }):[];
-  files.set(rel,{path:rel,bytes:bytes.length,sha256:sha(bytes),dependencies:dependencies.sort()});pending.push(...dependencies);
+  files.set(rel,{path:rel,bytes:bytes.length,sha256:digest,dependencies:dependencies.sort()});pending.push(...dependencies);
  }
  // The closure must still resolve the same paths, including a newly created
  // higher-priority extension candidate. Recheck all source identities after
  // traversing the graph, not only the file most recently read.
- for(const edge of edges)if(resolve(edge.from,edge.name)!==edge.target)throw Error('诊断源码依赖解析已变化');
+ for(const [filename,edge] of lookups)if(resolve(filename,edge.from,edge.name)!==edge.target)throw Error('诊断源码依赖解析已变化');
  for(const [rel,info] of snapshots)assertUnchanged(path.join(base,rel),info);
  assertRoot();
  const manifest={schemaVersion:2,protocol:'evolution-diagnostic-implementation-v2',runtime:{node:process.versions.node},files:[...files.values()].sort((a,b)=>a.path.localeCompare(b.path))};

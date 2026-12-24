@@ -1,0 +1,117 @@
+﻿原编号,验收对象,原状态,二次分组,分级,有提取器,输入路由,空载状态,缺项,原程序剩余,原依赖,仍需
+C01,刷新与时点状态胶囊 · 交易日、行情时点、收件时间分列，切后台再返回不能刷新旧时点,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同日名册、源时点、行情身份与诊断分区,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C02,市场脉冲 · 同一批次核对两端指数、涨跌家数、样本范围和更新时间，缺数保留未判定,处理中,后续加入383的21,simple,是,,missing,batchId、indices、upCount、downCount、sampleTotal、updatedAt,正式入口真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C03,机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分,处理中,内部开发326,complex,是,/api/quant-picks、/api/auction-resonance、/api/intraday-strong、/api/wash-trend、/api/preseal、/api/shortline、/api/v6/matches,missing,pools、day,七池分母/分页真实回包逐池核对,同轮扫描、池批次、快照及候选标识,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C04,竞价复盘 · 同代码与竞价日核对冻结信号、日线字段和下个交易日，缺档显示原因,处理中,内部开发326,complex,是,/api/auction-review,missing,code、auctionDay、frozenSignal、nextTradingDay,竞价冻结信号存档与交易日历来源,当日指数、行业成分、雷达批次及复盘档案,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C05,全局搜索 · 保留六位代码前导零，快速连搜只显示最后一次的结果,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,证券身份、复权、行情编号与证据游标,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C06,个股详情 · 日线与标注按所选日期对齐。无成交量或资金流保持未知，只读不展示私有成交,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,证券身份、复权、行情编号与证据游标,缺部分证券身份、部分日线实报、全场景逐证据及真机。
+C08,持仓资产簿 · 持仓申报与其他账户分开。资本、仓位与缺价状态一致，修改受权限与回读保护,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,编辑身份、账户、交易日、账本版本和指纹,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C10,模拟盘 · 按独立模拟账户及原始交易日核委托、成交和拒绝。杜绝切换后显示上一账户结果,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,编辑身份、账户、交易日、账本版本和指纹,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C11,推送记录与回执 · 以 log 和单条真实回执为准。受理、拒绝、超时、未知与终端确认分列,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,授权设置、事件、发送流水与回执标识,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C12,检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同日名册、源时点、行情身份与诊断分区,等待盘中原批次核对。空时点、倒序不填零，不把计算等待解释为网络耗时。
+C17,板块主线与指数 · 板块日期只传一次，与成分生效范围、个股、指数交易日匹配,处理中,后续加入383的21,simple,是,,missing,sectorDay、constituentFrom、constituentTo、indexDay,正式入口真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C18,ETF 及大资金 · 资金金额和比例带单位、来源、时钟，不能把估计值当作成交记录,处理中,独立外部43,complex,是,/api/research/deep/capital-policy,missing,amount、unit、source、clockAt、isEstimate、claimedAsTrade,ETF 份额/大资金成交数据源,当日指数、行业成分、雷达批次及复盘档案,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C19,政策事件与新闻公告 · 区分发布时间与可知时间，撤回、失效、缺源时不得生成确定判断,处理中,独立外部43,complex,是,/api/research/news-evidence,missing,publishedAt、knownAt、source、withdrawn、conclusion,政策新闻数据源与撤回标记来源,当日指数、行业成分、雷达批次及复盘档案,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C20,策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同股同日同版本的规则输出和证据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C21,AI 研究与因子 · 当前模型、样本外验证、缺失因子与未启用功能分别列示,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,任务编号、样本首次可知时间、版本与运行收据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C22,历史回测 · 核对任务身份和结果归属，查询取消不能显示已停止后台作业,处理中,内部开发326,complex,是,/api/backtest/result,missing,taskId、resultTaskId、cancelQueried、claimedStopped,回测任务运行与后台停止回读,任务编号、样本首次可知时间、版本与运行收据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C23,复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,任务编号、样本首次可知时间、版本与运行收据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C24,研究档案 · 指定工作台 mode 后再读，标明原件、来源与不可用原因,处理中,后续加入383的21,simple,是,/api/research/workspace,missing,mode、source,正式入口真实回包逐卡核对,任务编号、样本首次可知时间、版本与运行收据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C26,数据采集与研究证据 · 股票代码与 provider 同时提供。区分已有档案读取和主动采集、导入，核实影响,处理中,内部开发326,complex,是,,missing,code、provider、mode、impactChecked,采集/导入写动作显式触发与授权（本层不执行）,同日名册、源时点、行情身份与诊断分区,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C29,36 规则 · 各规则观察记录与正式选股分列，未运行、无证据和零命中分列,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同股同日同版本的规则输出和证据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C30,自适应与完整实验 · 验证任务、进度、失败和完成时点，关闭页面不等于终止后台任务,处理中,后续加入383的21,simple,是,/api/research/adaptive-latest,missing,taskId、progressPct、failed、pageClosed、claimedTerminated,正式入口真实回包逐卡核对,任务编号、样本首次可知时间、版本与运行收据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C31,缓存磁盘实验 · 区分扫描、缓存及持久化，写入须确认并回读，失败保留原状态,处理中,内部开发326,complex,是,/api/research/cache-ledger,missing,scanState、cacheState、persisted、writeConfirmed、readbackOk、priorStateKept,缓存磁盘写入执行与回读（本层不写盘）,任务编号、样本首次可知时间、版本与运行收据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C32,模型运行与容量检测 · 资源不足时展示拒绝原因和上次成功，实验可用性与生产就绪分列,处理中,后续加入383的21,simple,是,/api/research/capabilities,missing,capacityOk、experimentReady、productionReady,正式入口真实回包逐卡核对,任务编号、样本首次可知时间、版本与运行收据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C33,系统就绪与版本 · 页面版本、服务运行版本、部署提交独立显示。未知版本不能标为已更新,处理中,代码完整候核362,simple,是,,missing,pageVersion、serviceVersion、deployCommit、claimedUpdated,正式入口真实回包逐卡核对,隔离身份、会话权限、原路由与存储版本,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C36,外观与本机偏好 · 只核本机偏好与不同屏幕适配，保留定版设计，不声称云端同步,开发待验,代码完整候核362,simple,是,,missing,theme、density,正式入口真实回包逐卡核对,冻结布局、导航、双角色与端侧环境,待真机及完整逐按钮业务验收，不宣称跨设备同步。
+C37,决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母,处理中,内部开发326,complex,是,/api/decision-center,missing,decisionId、batchId、version、denominator、selected、rejected、pending、arrived,决策分母/实际到账后端账本,任务编号、样本首次可知时间、版本与运行收据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C38,机会雷达与异动盯盘 · 雷达接收与异动订阅区分。目标身份、启用状态和支持的触发条件必须可回读,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C39,投资助手 · 只读预览与配置保存分开。历史不可用或分页变化时不显示空历史与送达,处理中,内部开发326,complex,是,/api/investment-assistant,missing,mode、historyAvailable、historyShownEmpty、deliveredClaimed,助手历史来源与送达回执,任务编号、样本首次可知时间、版本与运行收据,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+C40,证据工作台与深度研究 · 提供代码、日期和实际模式，区分长任务超时和查无证据，确认回包归属后展示,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,证券身份、复权、行情编号与证据游标,真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因
+FN003,quant · 量化候选 GET /api/quant-picks,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/quant-picks,按 view 权限在冻结位置完成业务动作和结果核对
+FN004,auction · 竞价共振 GET /api/auction-resonance,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/auction-resonance,按 view 权限在冻结位置完成业务动作和结果核对
+FN005,intraday · 盘中强势 GET /api/intraday-strong,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/intraday-strong,按 view 权限在冻结位置完成业务动作和结果核对
+FN006,wash · 洗盘趋势 GET /api/wash-trend,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/wash-trend,按 edit 权限在冻结位置完成业务动作和结果核对
+FN007,preseal · 封板前哨 GET /api/preseal,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/preseal,按 edit 权限在冻结位置完成业务动作和结果核对
+FN008,shortline · 短线速览 GET /api/shortline,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/shortline,按 edit 权限在冻结位置完成业务动作和结果核对
+FN009,matches · 全部命中分页 GET /api/v6/matches,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/v6/matches,按 view 权限在冻结位置完成业务动作和结果核对
+FN010,indices · 指数雷达 GET /api/reference-indexes,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/reference-indexes,按 view 权限在冻结位置完成业务动作和结果核对
+FN011,strategyStats · 原策略比较统计 GET /api/reference-strategy-stats,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/reference-strategy-stats,按 view 权限在冻结位置完成业务动作和结果核对
+FN015,marks · K线策略标记/指定日解释 GET /api/kline-marks,处理中,后续加入383的21,simple,是,/api/kline-marks,missing,code、day、marks,正式入口真实回包逐卡核对,GET /api/kline-marks,按 edit 权限在冻结位置完成业务动作和结果核对
+FN016,auctionLog · 竞价复盘列表 GET /api/auction-log,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/auction-log,按 view 权限在冻结位置完成业务动作和结果核对
+FN017,auctionReview · 竞价原分时与次日表现 GET /api/auction-review,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/auction-review,按 view 权限在冻结位置完成业务动作和结果核对
+FN018,strategyDashboard · 策略仪表盘 GET /api/strategy/dashboard,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/strategy/dashboard,按 view 权限在冻结位置完成业务动作和结果核对
+FN021,holdings.read · 读取持仓 GET /api/holdings,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/holdings,按 edit 权限在冻结位置完成业务动作和结果核对
+FN047,devices · 受信设备 GET /api/lock/devices,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/lock/devices,按 edit 权限在冻结位置完成业务动作和结果核对
+FN048,online · 在线设备 GET /api/devices,处理中,代码完整候核362,simple,是,/api/devices,missing,count、devices,正式入口真实回包逐卡核对,GET /api/devices,按 edit 权限在冻结位置完成业务动作和结果核对
+FN049,phone · 找回手机状态 GET /api/lock/phone,处理中,代码完整候核362,simple,是,/api/lock/phone,missing,findState,正式入口真实回包逐卡核对,GET /api/lock/phone,按 edit 权限在冻结位置完成业务动作和结果核对
+FN050,pushLog · 推送记录 GET /api/push-log,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/push-log,按 edit 权限在冻结位置完成业务动作和结果核对
+FN053,releaseRequests · 发布请求 GET /api/release/requests,处理中,代码完整候核362,simple,是,/api/release/requests,missing,count、items,正式入口真实回包逐卡核对,GET /api/release/requests,按 edit 权限在冻结位置完成业务动作和结果核对
+FN067,authStatus · 身份状态 GET /api/lock/status,处理中,代码完整候核362,simple,是,/api/lock/status,missing,authenticated、role、expiresAt、nowAt,正式入口真实回包逐卡核对,GET /api/lock/status,按 public 权限在冻结位置完成业务动作和结果核对
+FN072,pendingStatus · 等待批准 GET /api/lock/pending-status,处理中,代码完整候核362,simple,是,/api/lock/pending-status,missing,pendingCount、oldestPendingAt、nowAt,正式入口真实回包逐卡核对,GET /api/lock/pending-status,剩余原权限真实设备、异常恢复和冻结页面迁移复核；临时实例未实发。
+FN076,workspaceRead · 研究档案分页/回放/导出 GET /api/research/workspace,处理中,后续加入383的21,simple,是,/api/research/workspace,missing,page、pageSize、total、items,正式入口真实回包逐卡核对,GET /api/research/workspace,按 edit 权限在冻结位置完成业务动作和结果核对
+FN079,captureRead · 读取同股历史 GET /api/research/stock-observations,处理中,后续加入383的21,simple,是,/api/research/stock-observations,missing,code、rows,正式入口真实回包逐卡核对,GET /api/research/stock-observations,按 edit 权限在冻结位置完成业务动作和结果核对
+FN080,captureStatus · 采集队列状态 GET /api/research/stock-observation-status,处理中,后续加入383的21,simple,是,/api/research/stock-observation-status,missing,queued、running、failed、done,正式入口真实回包逐卡核对,GET /api/research/stock-observation-status,按 edit 权限在冻结位置完成业务动作和结果核对
+FN081,sectorSaved · 读取板块档案 GET /api/research/public-sectors,处理中,后续加入383的21,simple,是,/api/research/public-sectors,missing,sectorId、archiveDay、source,正式入口真实回包逐卡核对,GET /api/research/public-sectors,按 edit 权限在冻结位置完成业务动作和结果核对
+FN084,newsEvidence · 新闻证据 GET /api/research/news-evidence,处理中,后续加入383的21,simple,是,/api/research/news-evidence,missing,code、publishedAt、knownAt、source,正式入口真实回包逐卡核对,GET /api/research/news-evidence,按 edit 权限在冻结位置完成业务动作和结果核对
+FN085,stockMemory · 个股研究记忆 GET /api/research/stock-memory,处理中,后续加入383的21,simple,是,/api/research/stock-memory,missing,code、memoryDay、source,正式入口真实回包逐卡核对,GET /api/research/stock-memory,按 edit 权限在冻结位置完成业务动作和结果核对
+FN091,riskCenter · 风险研究中心 GET /api/research/risk-center,处理中,代码完整候核362,simple,是,/api/research/risk-center,missing,day、riskLevel、evidenceCount,正式入口真实回包逐卡核对,GET /api/research/risk-center,按 edit 权限在冻结位置完成业务动作和结果核对
+FN092,agentStatus · 研究代理状态 GET /api/research/agent-status,处理中,后续加入383的21,simple,是,/api/research/agent-status,missing,agentState、heartbeatAt、nowAt,正式入口真实回包逐卡核对,GET /api/research/agent-status,按 edit 权限在冻结位置完成业务动作和结果核对
+FN094,adaptiveLatest · 最近自适应研究 GET /api/research/adaptive-latest,处理中,后续加入383的21,simple,是,/api/research/adaptive-latest,missing,runId、status,正式入口真实回包逐卡核对,GET /api/research/adaptive-latest,按 edit 权限在冻结位置完成业务动作和结果核对
+FN098,learnRead · 学习状态 GET /api/learn-status,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,GET /api/learn-status,按 edit 权限在冻结位置完成业务动作和结果核对
+FN100,runtimeRead · 研究运行条件 GET /api/research/learning-runtime,处理中,后续加入383的21,simple,是,/api/research/learning-runtime,missing,runtimeReady、conditions,正式入口真实回包逐卡核对,GET /api/research/learning-runtime,按 edit 权限在冻结位置完成业务动作和结果核对
+FN102,capabilities · 研究容量 GET /api/research/capabilities,处理中,后续加入383的21,simple,是,/api/research/capabilities,missing,capacity、used、unit,正式入口真实回包逐卡核对,GET /api/research/capabilities,按 edit 权限在冻结位置完成业务动作和结果核对
+POOL01,01 系统精选 · 智能选股→22池目录→系统精选详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL02,02 量化发现 · 智能选股→22池目录→量化发现详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL03,03 竞价引力 · 智能选股→22池目录→竞价引力详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL04,04 盘中动量 · 智能选股→22池目录→盘中动量详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL05,05 一进二 · 智能选股→22池目录→一进二详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL06,06 二进三 · 智能选股→22池目录→二进三详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL07,07 连板接力 · 智能选股→22池目录→连板接力详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL08,08 异动轨迹 · 智能选股→22池目录→异动轨迹详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL09,09 十四条件 · 智能选股→22池目录→十四条件详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL10,10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL11,11 全部命中 · 智能选股→22池目录→全部命中详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL12,12 趋势轨道 · 智能选股→22池目录→趋势轨道详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL13,13 形态前沿 · 智能选股→22池目录→形态前沿详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL14,14 全市场扫描 · 智能选股→22池目录→全市场扫描详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL15,15 稳态上行 · 智能选股→22池目录→稳态上行详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL16,16 小阳线 · 智能选股→22池目录→小阳线详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL17,17 蓄势池 · 智能选股→22池目录→蓄势池详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL18,18 补涨链 · 智能选股→22池目录→补涨链详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL19,19 涨停图谱 · 智能选股→22池目录→涨停图谱详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL20,20 洗盘观察 · 智能选股→22池目录→洗盘观察详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL21,21 封板前哨 · 智能选股→22池目录→封板前哨详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+POOL22,22 短线信号 · 智能选股→22池目录→短线信号详情（七大聚合亦可达）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零
+R04,R04 公开扫描批次统计 · Radar→原24项对应（高级/详情按需展开）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,待含信号原档与盘中完整流程核验，回执须授权现场验
+R05,R05 过期状态识别 · Radar→原24项对应（高级/详情按需展开）,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,真实运行证据待后台，取得新版真实页面及结果证据
+R14,R14 实时运行日志 · Radar→原24项对应（高级/详情按需展开）,处理中,内部开发326,complex,是,,missing,runId、logLines、lastLineAt、startedAt,实时运行日志后端来源（通知日志不替代）,当日指数、行业成分、雷达批次及复盘档案,待含信号原档与盘中完整流程核验，回执须授权现场验
+R15,R15 动态策略扫描界面 · Radar→原24项对应（高级/详情按需展开）,处理中,内部开发326,complex,是,,missing,strategyId、paramKeys、scanning、lastScanAt,动态扫描任务后端状态来源,当日指数、行业成分、雷达批次及复盘档案,待含信号原档与盘中完整流程核验，回执须授权现场验
+R17,R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）,处理中,独立外部43,complex,是,,missing,strategyId、factors、totalScore,策略因子权重/总分正式口径,当日指数、行业成分、雷达批次及复盘档案,待含信号原档与盘中完整流程核验，回执须授权现场验
+R18,R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）,处理中,内部开发326,complex,是,,missing,day、signalCount、hitCount、claimedHitRate,每日信号全集分母与命中账本,当日指数、行业成分、雷达批次及复盘档案,待含信号原档与盘中完整流程核验，回执须授权现场验
+R20,R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）,处理中,内部开发326,complex,是,,missing,samplePeriod、rows、rankedBy,策略历史表现长周期样本,当日指数、行业成分、雷达批次及复盘档案,待含信号原档与盘中完整流程核验，回执须授权现场验
+R22,R22 手机与电脑双端 · Radar→原24项对应（高级/详情按需展开）,处理中,独立外部43,complex,是,,missing,desktopOk、mobileOk、sameDataDay、desktopDay、mobileDay,手机/电脑真机双端实测,当日指数、行业成分、雷达批次及复盘档案,真实运行证据待后台，取得新版真实页面及结果证据
+REVIEW01,01 每日市场复盘 · 复盘绩效→13项目录→每日市场复盘,处理中,代码完整候核362,simple,是,/api/state,missing,day、upCount、downCount、sampleTotal,正式入口真实回包逐卡核对,任务编号、样本首次可知时间、版本与运行收据,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+REVIEW02,02 涨停池 · 复盘绩效→13项目录→涨停池,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,待冻结版对应目录及历史多日真机核对，池外补充不推定板位
+REVIEW03,03 炸板池 · 复盘绩效→13项目录→炸板池,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+REVIEW04,04 跌停分析 · 复盘绩效→13项目录→跌停分析,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+REVIEW05,05 连板梯队 · 复盘绩效→13项目录→连板梯队,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,待冻结版对应目录及历史多日真机核对，池外补充不推定板位
+REVIEW06,06 题材主线 · 复盘绩效→13项目录→题材主线,处理中,后续加入383的21,simple,是,,missing,day、themes,正式入口真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+REVIEW07,07 龙头榜 · 复盘绩效→13项目录→龙头榜,处理中,后续加入383的21,simple,是,,missing,day、leaders,正式入口真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+REVIEW08,08 集合竞价复盘 · 复盘绩效→13项目录→集合竞价复盘,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,当日指数、行业成分、雷达批次及复盘档案,真实数据待接入，取得新版真实页面及结果证据
+REVIEW09,09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘,处理中,内部开发326,complex,是,,missing,day、denominator、selected、hitCount,选股复盘分母/命中后端账本,任务编号、样本首次可知时间、版本与运行收据,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+REVIEW10,10 持续性复盘 · 复盘绩效→13项目录→持续性复盘,处理中,后续加入383的21,simple,是,,missing,day、cohortSize、stillValid、claimedRate,正式入口真实回包逐卡核对,任务编号、样本首次可知时间、版本与运行收据,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+REVIEW11,11 策略复盘 · 复盘绩效→13项目录→策略复盘,处理中,内部开发326,complex,是,,missing,day、strategyId、sampleSize、winCount、claimedWinRate,策略胜率样本账本,任务编号、样本首次可知时间、版本与运行收据,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+REVIEW12,12 明日观察计划 · 复盘绩效→13项目录→明日观察计划,处理中,内部开发326,complex,是,,missing,day、planDay、watchCodes,明日观察计划来源,任务编号、样本首次可知时间、版本与运行收据,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+REVIEW13,13 历史复盘 · 复盘绩效→13项目录→历史复盘,处理中,内部开发326,complex,是,,missing,day、archiveDay、source,历史复盘档案来源,任务编号、样本首次可知时间、版本与运行收据,待同日完整来源、正式冻结及历史留档后按原口径逐项复验。
+EV02,十四条件逐条准入与排除证据,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同股同日同版本的规则输出和证据,按该项原标准取得独立证据、实操并复查
+EV03,36规则逐条展示与独立判据,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,同股同日同版本的规则输出和证据,按该项原标准取得独立证据、实操并复查
+EV06,复盘结论和图表逐值回查当时原始记录,处理中,后续加入383的21,simple,是,,missing,conclusionDay、chartValues、rawValues,正式入口真实回包逐卡核对,任务编号、样本首次可知时间、版本与运行收据,按该项原标准取得独立证据、实操并复查
+EV07,策略证据工作台切股清空，按股、日、场景匹配,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,证券身份、复权、行情编号与证据游标,按该项原标准取得独立证据、实操并复查
+EV08,无行池区分没运行、未判及有效零命中,处理中,后续加入383的21,simple,是,,missing,poolId、rowCount、poolState,正式入口真实回包逐卡核对,同轮扫描、池批次、快照及候选标识,按该项原标准取得独立证据、实操并复查
+EV09,学习池13和全市场池14补充模型和学习档案,处理中,内部开发326,complex,是,,missing,poolId、modelVersion、learningProfileDay,modelVersion/learningProfileDay 后端字段与池13/14 关联,同轮扫描、池批次、快照及候选标识,待真实ztpre和learnall原档及模型训练回执，不将未加载当零。
+EV10,系统精选518/55输入与失效隔离追踪,处理中,内部开发326,complex,是,,missing,inputCount、keptCount、invalidatedCount,518/55 输入与失效隔离后端账本,同轮扫描、池批次、快照及候选标识,待定位原批次518与55逐票差集、2股失效凭证及通知隔离，不根据摘要推断当前信号。
+EV11,异动3006候选的批次与汇总时效核对,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,原生事件、接收时刻、重点报价及监控状态,原3006不是该次样本，待其原明细及自然盘同轮源时点、接收、判断与发布复核；本地判断不作供应商事件。
+EV12,接力05、06、07分开核对真实封单和晋级,处理中,独立外部43,complex,是,,missing,poolId、null:sealedAmount、null:promoted、null:sealVerified,真实封单金额与晋级后端核验,同轮扫描、池批次、快照及候选标识,按该项原标准取得独立证据、实操并复查
+EV13,分时与历史图表逐点取值及来源追踪,处理中,代码完整候核362,simple,否,,awaiting-real-payload,realPayload,正式入口挂载取数+真实回包逐卡核对,证券身份、复权、行情编号与证据游标,按该项原标准取得独立证据、实操并复查
+EV14,缺项、错误、原因、影响和复验条件页面呈现,处理中,代码完整候核362,simple,是,,missing,missingItems、errorText、cause、impact、recheckCondition,正式入口真实回包逐卡核对,冻结布局、导航、双角色与端侧环境,按该项原标准取得独立证据、实操并复查

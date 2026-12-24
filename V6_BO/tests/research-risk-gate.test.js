@@ -73,3 +73,22 @@ test('conflicting quote-time evidence remains unknown in the strict live consume
  assert.equal(r.items[0].riskStatus,'unknown');
  assert.equal(r.canTrade,false);
 });
+
+test('a fresh majority cannot qualify an expired constituent at decision time',()=>{
+ const at=Date.parse('2026-11-05T10:00:00+08:00');
+ const {analyzeMarketBreadth}=require('../src/core/market-breadth');
+ const {joinObservedCandidates}=require('../src/core/live-candidate-bridge');
+ const {candidateOpportunityReview}=require('../src/core/research-opportunity-review');
+ const candidates=[{code:'000001',finalScore:77}];
+ for(const age of [15000,15001,40000]){
+  const s={...snapshot,retrievedAt:new Date(at).toISOString(),universeSize:5,
+   stocks:Array.from({length:5},(_,i)=>({code:'00000'+(i+1),latestPrice:10,pctChange:1,vendorQuoteAt:at-(i?100:age)}))};
+  const b=analyzeMarketBreadth(s,{asOf:at});assert.equal(b.decisionUsable,true);
+  const join=joinObservedCandidates(s,b,candidates,{asOf:at});
+  const [r]=assessCandidateEvidence(s,b,{usable:true},candidates,join,{requireOriginalQuoteTime:true,asOf:at}).items;
+  assert.equal(r.evidenceReady,age<=15000,String(age));
+  const v=candidateOpportunityReview(candidates[0],r,join,at);
+  assert.equal(v.quote.ageMs,age);assert.equal(v.canTrade,false);assert.equal(v.canNotify,false);
+  assert.equal(v.quoteStatus,age<=15000?'recent-source-unverified':'stale-for-15s-gate');
+ }
+});

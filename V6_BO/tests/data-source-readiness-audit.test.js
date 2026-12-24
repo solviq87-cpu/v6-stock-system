@@ -309,8 +309,10 @@ test('both npm entry points invoke the existing read-only readiness CLI',()=>{
 test('all registered routes keep static adapter, actual attempt, successful data and business execution phases separate',()=>{
  const r=audit({asOf:NOW}),s=r.summary,byId=new Map(r.routes.map(x=>[x.id,x]));
  assert.equal(s.registeredRoutes,126);assert.equal(new Set(r.routes.map(x=>x.id)).size,126);
- assert.equal(s.candidateRegistrationOnlyRoutes,96);assert.equal(s.namedAdapterCodeReviewedRoutes,25);
- assert.equal(s.genericGatewayContractRoutes,2);assert.equal(s.manualImportContractRoutes,3);
+ assert.equal(s.candidateRegistrationOnlyRoutes,96);assert.equal(s.namedAdapterCodeReviewedRoutes,26);
+ assert.equal(s.genericGatewayContractRoutes,1);assert.equal(s.manualImportContractRoutes,3);
+ assert.equal(s.byDeclaredIntegrationKind['authorized-gateway'],2);
+ assert.equal(s.byDeclaredIntegrationKind['named-adapter'],25);
  assert.equal(s.namedAdapterNotReviewedRoutes,0);assert.equal(s.staticBusinessAnalysisPathRoutes,4);
  assert.equal(s.businessAnalysisExecutionRoutesVerified,0);assert.equal(s.productionActiveSourcesVerified,0);
  assert.equal(byId.get('itick').integration.staticWiringScope,'conditional-diagnostic-only');
@@ -324,6 +326,29 @@ test('all registered routes keep static adapter, actual attempt, successful data
  assert.equal(q.routes.find(x=>x.id==='tencent').phases.businessAnalysis,'unknown');
  assert.equal(q.routes.find(x=>x.id==='sina').phases.dataReturn,'no-usable-quote');
  assert.equal(q.routes.find(x=>x.id==='easyquotation-sina').phases.actualCall,'unknown');
+});
+test('iFinD retains its gateway declaration and reviewed budgeted diagnostic without activating either path',()=>{
+ const report=audit({asOf:NOW}),routes=new Map(report.routes.map(row=>[row.id,row]));
+ const route=routes.get('ifind'),choice=routes.get('choice');
+ for(const r of [route,choice]){
+  assert.equal(r.declaredAdapter,'authorized-gateway');
+  assert.equal(r.access,'credentials-required');
+  assert.equal(r.phases.actualCall,'unknown');
+  assert.equal(r.phases.authorization,'unknown');
+  assert.equal(r.integration.businessAnalysisPathReviewed,false);
+  assert.equal(r.licensedForLive,null);
+  assert.equal(r.productionEnabled,null);
+  assert.equal(r.canTrade,false);
+  assert.equal(r.activeByThisAudit,false);
+ }
+ const gateway=['V6_BO/src/core/parallel-market.js','V6_BO/scripts/parallel-market.js'];
+ assert.equal(choice.integration.adapterStage,'generic-gateway-contract');
+ assert.deepEqual(choice.integration.sourcePaths,gateway);
+ assert.equal(route.integration.adapterStage,'named-adapter-code-reviewed');
+ assert.equal(route.integration.staticWiringScope,'conditional-diagnostic-only');
+ assert.deepEqual(route.integration.sourcePaths,['V6_BO/server.js','V6_BO/src/core/quote-cross-check.js',
+   'V6_BO/src/core/ifind-stock-quote.js','V6_BO/src/core/ifind-free-budget.js','V6_BO/scripts/multi-source-quote.js',...gateway]);
+ for(const file of route.integration.sourcePaths)assert.ok(fs.existsSync(path.resolve(__dirname,'../..',file)),file);
 });
 test('all failure families require compatible HTTP status and never accept contradictory source or symbol',()=>{
  const fail={provider:'tencent',status:'timeout',httpStatus:null,quoteAt:null,quoteAgeMs:null,price:null,previousClose:null,elapsedMs:10};

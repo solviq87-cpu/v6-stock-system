@@ -6,7 +6,7 @@ const {marketRequests,createMarketRequestGovernor}=require('./market-request-gov
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const ENDPOINT='https://push2.eastmoney.com/api/qt/clist/get';
 // Each row is one provider quote. f5 is provider-native lots (手), NOT shares.
-const FIELDS='f12,f14,f3,f6,f13,f2,f124,f5,f8,f20,f21,f62,f184,f17,f18';
+const FIELDS='f12,f14,f3,f6,f13,f2,f124,f5,f8,f10,f11,f20,f21,f22,f62,f184,f17,f18';
 const DEFAULT_FS='m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23';
 const BEIJING_FS=DEFAULT_FS+',m:0+t:81+s:2048';
 function sourceNumber(value,{min=-Infinity,max=Infinity}={}){
@@ -51,6 +51,10 @@ function toStock(item){
  };
  return {code,pctChange:pct,
   ...Object.fromEntries(Object.entries(extra).filter(([,v])=>v!==undefined)),
+  // Keep the provider's volume ratio, five-minute change and speed independent.
+  volumeRatio:sourceNumber(item?.f10)??null,
+  fiveMinuteChangePct:sourceNumber(item?.f11)??null,
+  speed:sourceNumber(item?.f22)??null,
   vendorQuoteAt:sourceQuoteTimeSeconds(item?.f124)};
 }
 async function fetchEastmoneySnapshot(options={}){

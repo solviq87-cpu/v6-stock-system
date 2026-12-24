@@ -118,6 +118,8 @@ function detectPatterns(stock={}){
  const positives=matched.filter(x=>x.side==='bullish'),risks=matched.filter(x=>x.side==='bearish');
  return {symbol,usable:true,positiveCount:positives.length,riskCount:risks.length,
   confluencePoints:Math.min(100,positives.length*5),matched,checks,
+  inputs:{end:last.date??null,close:last.close,prior20:enough(21)?bars[n-21].date??null:null,
+   close20:enough(21)?close20:null,ma50,ma5,ma20,ma5Prev,ma20Prev,vol20,atr14:atr,rsi14:rsi},
   note:'独立研究分，仅表示匹配条件数；未经收益率校准，不加入V6正式总分'};
 }
 function attachRps(stocks,items,{period=120,minUniverse=10}={}){
