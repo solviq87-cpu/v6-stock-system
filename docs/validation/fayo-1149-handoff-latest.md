@@ -2,6 +2,12 @@
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
 
+## 2026-12-24 · WorkBuddy 阶段性统一复验（WB-51～57 后，只读）
+
+- [本批证据](workbuddy-staged-uniform-recheck-20261224.json)。`b252e43` 定向复跑：C37 统一复验 85/61/24 与 `e4e3d1f` 基线一致（23 项『研究目录须为0700』+ 1 项 flock/目录 fsync 派生）；C03 定向 40/33/7，失败编号 13/14/16/22/27/29/38 逐条一致（6 项 0600 mode 门 + 1 项 studio fixture/flock 派生 ECONNREFUSED）；12 文件相邻组合 90/90、0 skipped；项目检查 failures=[]。均为既有 Windows 环境门，业务断言未执行、不计通过，无新增业务失败。
+- 远端经 GitHub 只读 API 核为 `362f6da`，WB-56/57 尚未送达；`wb-unpushed-wb56-57-20261224.bundle`（19K，prerequisite 362f6da，目标 b252e43）在浅基线独立副本完整恢复，两提交 SHA 与 tree SHA 逐条一致、fsck 干净。仓库本身为 shallow，故用 uploadpack.allowReachableSHA1InWant 的 --depth=1 基线副本验证；未强推、未逐文件覆盖、未重做提交。
+- 完整原 Linux 门禁、真实双角色、真机与盘中 8 项仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用，本证据不等于全系统验收。
+
 ## 2026-12-24 · WorkBuddy WB-20261224-57 影子运行健康门消费无效运行回执
 
 - 父提交 `362f6da`（WB-56 为直接前序）。[本批证据](workbuddy-shadow-runtime-receipt-health-gate-20261224.json)。`assessShadowRuntimeHealth` 原样返回 `runtimeProjection` 结果，但 `invalid-runtime-receipt` / `manifest-unmatched-or-unknown` 既不进 issues 也不影响 status，被改写 attempt（canTrade:true）或清单不匹配的伪造心跳仍可得 `recent-heartbeat-only-not-live-certified`。现归集为 `invalid-runtime-receipt` / `runtime-manifest-unmatched` 并在心跳判定之后、日历复核之前失败关闭为既有 `watch-not-confirmed`，不新增状态枚举。

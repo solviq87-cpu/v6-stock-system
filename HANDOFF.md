@@ -1,3 +1,9 @@
+## 2026-12-24 · 阶段性统一复验（WB-51～57 后，只读）
+
+[验证证据](docs/validation/workbuddy-staged-uniform-recheck-20261224.json)。在 `b252e43` 定向复跑：C37 统一复验 85 项 61 通过 24 失败（23 项『研究目录须为0700』+ 1 项 flock/目录 fsync 派生），与 `e4e3d1f` 基线一致；C03 定向 40 项 33 通过 7 失败，失败编号 13/14/16/22/27/29/38 逐条一致（6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture/flock 派生 ECONNREFUSED）；12 文件相邻组合 90/90、0 skipped；项目检查 failures=[]。全部为既有 Windows 环境门，业务断言未执行、不计通过，无新增业务失败。
+
+传输：远端经 GitHub 只读 API 核为 `362f6da`，WB-56/57 尚未送达；`wb-unpushed-wb56-57-20261224.bundle`（19K，prerequisite 362f6da，目标 b252e43）在浅基线独立副本完整恢复，两提交 SHA 与 tree SHA 逐条一致、fsck 干净。未强推、未逐文件覆盖、未重做提交；完整原 Linux 门禁、真实双角色、真机与盘中 8 项仍留待适用阶段。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-24 · WB-20261224-57 影子运行健康门消费无效运行回执
 
 [验证证据](docs/validation/workbuddy-shadow-runtime-receipt-health-gate-20261224.json)。父提交 `362f6da`（WB-56 为其直接前序）。`assessShadowRuntimeHealth` 已用 `runtimeProjection` 产出 `runtimeReceipt` 并原样返回，但既不进 `issues` 也不影响 `status`：pulse.attempt 被改写（如 canTrade:true）或清单指纹不匹配时，伪造心跳仍可得到 `recent-heartbeat-only-not-live-certified` 的近期有效结论。现把 `invalid-runtime-receipt`、`manifest-unmatched-or-unknown` 分别归集为 `invalid-runtime-receipt` / `runtime-manifest-unmatched`，并在心跳判定之后、`calendarAgeDays>=7` 之前失败关闭为既有 `watch-not-confirmed`，不新增状态枚举。真实消费者链为 `scripts/factor-shadow-worker.js#runHealth` → `assessShadowRuntimeHealth`，回执由 `fayo-final-model-review.js#runtimeAttempt` 生成、`readWatchHeartbeat` 读取；readOnly/verifiedLive/canTrade/canTrain 全保持原值。

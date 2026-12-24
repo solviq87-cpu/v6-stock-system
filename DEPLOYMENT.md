@@ -1,3 +1,9 @@
+## 2026-12-24 · 阶段性统一复验（WB-51～57 后，只读）
+
+[本批证据](docs/validation/workbuddy-staged-uniform-recheck-20261224.json)。`b252e43` 定向复跑：C37 85/61/24 与 `e4e3d1f` 基线一致；C03 40/33/7 且失败编号逐条一致；12 文件相邻组合 90/90、0 skipped；项目检查 failures=[]、git diff --check 与 node --check 通过。既有 Windows 0700/0600、flock、目录 fsync、隔离 HTTP 夹具超时与网络 502/schannel 集中登记保留，条件跳过不计通过，无新增业务失败。
+
+远端仍 `362f6da`（GitHub 只读 API 核实），`wb-unpushed-wb56-57-20261224.bundle` 已在浅基线独立副本验证可完整恢复至 `b252e43`（仓库本身为 shallow，故用 uploadpack.allowReachableSHA1InWant 的 --depth=1 基线副本）。未跑完整 Linux 回归/真实双角色/真机/发布兼容，未合并、未部署、未实发、未交易、未新增费用；C03/C37 未签收，五类数量不变。
+
 ## 2026-12-24 · WB-20261224-57 影子运行健康门消费无效运行回执
 
 父提交 `362f6da`。[本批证据](docs/validation/workbuddy-shadow-runtime-receipt-health-gate-20261224.json)。`factor-shadow-runtime-health.js` 复用已计算的 `runtimeProjection`，把 `invalid-runtime-receipt` 与 `manifest-unmatched-or-unknown` 纳入 issues 并把整体状态失败关闭为既有 `watch-not-confirmed`；`scripts/factor-shadow-worker.js#runHealth` 的健康结论不再把伪造心跳报为近期有效心跳。未新增状态枚举、未改 `runtimeAttempt`/`runtimeProjection`、`readWatchHeartbeat`、私有心跳 integrity、预注册或预算；readOnly/verifiedLive/canTrade/canTrain 保持原值。
