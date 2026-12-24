@@ -233,13 +233,19 @@ test('面板 dtl-receipts 段逐行回显 gaps 七列并带固定标注，无新
  const block=details[0],text=block.textContent;
  assert.match(text,/仅为原注册表缺口对照，不等于验收声明或生产注册完成/);
  assert.match(text,/不补造消费者、不生成交易或通知入口/);
- assert.equal(tags(block,'table').length,1,'仅追加一张只读表');
- assert.equal(tags(block,'tr').length,3,'表头一行 + 两条缺口逐行');
+ // WB-109: the dtl-receipts block now also carries the read-only
+ // dtlDataReceiptReadiness.rows table; keep the WB-99 seven-column/three-row
+ // gate scoped to the original gaps table and add exact totals (no loosening).
+ const tables=tags(block,'table').filter(n=>n.tagName==='table');
+ assert.equal(tables.length,2,'WB-99 七列 gaps 表 + WB-109 rows 只读表');
+ assert.equal(tags(tables[0],'th').length,7,'WB-99 七列门逐字不变');
+ assert.equal(tags(tables[0],'tr').length,3,'表头一行 + 两条缺口逐行');
+ assert.equal(tags(block,'tr').length,3+18,'WB-109 追加表头一行 + 17 条逐行回执');
  for(const s of ['原注册键','原条件编号','原 owner','类别','缺失动作','缺口','处理约定',
   'source-scope-receipt','fund-flow-receipt','09.a','09.h、30.c','DAT/C','DAT/C资金owner',
   'receipt','consume、withdraw',GAP,RESOLUTION])assert.ok(text.includes(s),'缺少逐行回显 '+s);
  assert.equal(tags(block,'dl').length,1);assert.ok(tags(block,'dt').length>=9);
- assert.equal(tags(block,'th').length,7);
+ assert.equal(tags(block,'th').length,7+7);
  for(const name of ['button','input','form','select','a'])assert.equal(tags(block,name).length,0,'不得新增可操作控件');
  let listeners=0;walk(block,n=>{listeners+=Object.keys(n.listeners).length;});assert.equal(listeners,0);
  assert.equal(root.textContent.includes('后端原始运行回执'),true);
@@ -250,7 +256,8 @@ test('空 gaps（gapCount=0）不补零、注册表缺失或伪造字段时显�
  const zero=await render(t,withRows([]));
  assert.equal(zero.details.length,1);
  assert.match(zero.details[0].textContent,/原注册表缺口逐行回执为空（缺口 0）；不补造缺口行/);
- assert.equal(tags(zero.details[0],'table').length,0,'空缺口不得补造行或表');
+ assert.equal(tags(zero.details[0],'table').length,1,'空缺口不得补造行或表；仅 WB-109 rows 只读表');
+ assert.doesNotMatch(zero.details[0].textContent,/原注册键|处理约定/,'空缺口仍无七列 gaps 表');
  assert.equal(project(withRows([])).dtlRerunConsumerRegistry.gapCount,0);
  assert.deepEqual(project(withRows([])).dtlRerunConsumerRegistry.gaps,[]);
  for(const mutate of [r=>{delete r.dtlRerunConsumerRegistry;},r=>{r.dtlRerunConsumerRegistry.gaps=[{...row(),gap:'registered'}];},
@@ -262,7 +269,8 @@ test('空 gaps（gapCount=0）不补零、注册表缺失或伪造字段时显�
   const text=details[0].textContent;
   assert.match(text,/原注册表缺口逐行回执未取得或校验失败，逐项字段待核验/);
   assert.match(text,/待核验/);
-  assert.equal(tags(details[0],'table').length,0);
+  assert.equal(tags(details[0],'table').length,1,'仅 WB-109 rows 只读表；伪造注册表不得补造 gaps 表');
+  assert.doesNotMatch(text,/原注册键|处理约定/);
   assert.deepEqual(urls,HEAD_REQUESTS);assert.equal(timers,0);
  }
 });
