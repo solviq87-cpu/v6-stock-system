@@ -143,12 +143,26 @@ function reportedAmounts(k){
         k.rows.every(b=>Number.isFinite(b.amount)&&b.amount>=0&&b.volume>0&&
           (b.amountMethod==null||b.amountMethod==='reported')&&(b.amountStatus==null||b.amountStatus==='reported'));
 }
+// The THS amount may sit exactly between two whole 万元 ticks. Only
+// accept the lower tick with corroborating OHLC and volume and an unchanged
+// original price/amount proxy. Never replace either source measurement.
+function stableCloseAmountTie(q,k,last){
+ if(!/^(00|30|60|68)\d{4}$/.test(q.code)||!Number.isSafeInteger(q.amount)||q.amount%10000!==0||
+    last.amount-q.amount!==5000||5000>q.amount*.001||last.amountConflict||k.rows.length<25||
+    !Number.isSafeInteger(last.reportedVolumeShares)||last.reportedVolumeShares<=0||
+    !matchingVolume(q,k,last)||['open','high','low'].some(key=>!Number.isFinite(q[key])||q[key]!==last[key]))return false;
+ const check=rows=>A.trendPoolCheck({rows,price:q.price,code:q.code,name:q.name,floatCap:q.floatCap,
+  fundDays:null,mainInflow:null,thsNetAmt:null});
+ const original=check(k.rows),alternate=check([...k.rows.slice(0,-1),{...last,amount:q.amount}]);
+ return !!original&&!!alternate&&original.fundIn===alternate.fundIn&&original.ok===alternate.ok&&
+  original.trendScore===alternate.trendScore;
+}
 // Apply the same independent receipt check before publication and on replay.
 function reportedCloseMatches(q,k,day,now){
  const last=k.rows?.at(-1);
  return !!(comparableHistory(q,k,day,now,['ths'])&&reportedAmounts(k)&&
   q.amountMethod==='reported'&&q.amountUnit==='CNY'&&!q.amountConflict&&
-  last.amount>0&&sameTencentCloseAmount(q.code,q.amount,last.amount));
+  last.amount>0&&(sameTencentCloseAmount(q.code,q.amount,last.amount)||stableCloseAmountTie(q,k,last)));
 }
 // Keep the configured order among equally trusted archives. A TX close ×
 // volume estimate must not hide an independently confirmed THS close.

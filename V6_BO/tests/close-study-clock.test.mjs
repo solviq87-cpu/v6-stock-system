@@ -53,3 +53,13 @@ test('browser checks the same Tencent precision at both sides of the half step',
   }
  }
 });
+
+test('the Shanghai half-step needs a reported THS close receipt and cannot stack a volume tolerance',async()=>{
+ const {closeAmountReceipt}=await import('../public/nova/stock-close-binding.mjs');
+ const m={source:'tencent',scope:'market-close',historySource:'ths',amountUnit:'CNY',code:'601988',
+  volumeComparison:'rounded-lots',amountYuan:1483240000,historyAmountYuan:1483245000};
+ assert.equal(closeAmountReceipt(m),true);
+ for(const patch of [{amountUnit:'万元'},{historySource:'tx'},{source:'sina'},{historyAmountYuan:1483245000.01},
+  {amountYuan:1000000,historyAmountYuan:1005000},{volumeComparison:'within-three-lots'}])
+  assert.equal(closeAmountReceipt({...m,...patch}),false);
+});

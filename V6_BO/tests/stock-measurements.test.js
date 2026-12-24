@@ -773,3 +773,25 @@ test('eligible backfill preserves too-short listings as gaps without spending a 
  await assert.rejects(run(false),/名册/);
  assert.equal(calls.length,2);
 });
+
+test('reported close half-step requires the same trend result, aligned prices and rounded volume',()=>{
+ const {reportedCloseMatches}=require('../src/core/close-market-scan');
+ const k={...series(),src:'ths',receivedAt:at('15:12:00')};
+ for(const r of k.rows)Object.assign(r,{pct:0,reportedVolumeShares:r.volume*100});
+ const b=k.rows.at(-1);
+ Object.assign(b,{amount:10005000,volume:10005,reportedVolumeShares:1000490});
+ const q={...stock,name:'证券',canTrade:false,canNotify:false,quoteAt:at('15:00:01'),receivedAt:at('15:09:00'),
+   open:b.open,high:b.high,low:b.low,price:b.close,pct:0,volume:b.volume,amount:10000000,floatCap:100e8};
+ const check=(change={})=>reportedCloseMatches({...q,...change},k,day,at('15:13:00'));
+ const original=JSON.stringify([q,k]);
+ assert.equal(check(),true);
+ assert.equal(JSON.stringify([q,k]),original);
+ assert.equal(check({volume:q.volume-1}),false);
+ assert.equal(check({high:q.high+0.01}),false);
+ assert.equal(check({amountConflict:true}),false);
+ b.amount+=.01;
+ assert.equal(check(),false);
+ b.amount=10005000;
+ k.rows.at(-2).amount=10002000/.98;
+ assert.equal(check(),false);
+});

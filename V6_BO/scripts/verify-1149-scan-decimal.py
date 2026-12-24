@@ -16,7 +16,7 @@ const day='2026-12-22',now=Date.parse(day+'T22:50:00+08:00');
 const data=process.argv[1]+'/close22/fayo-history';
 const dirs=['close22/ths','auction152','frozen189'].map(p=>path.join(process.argv[1],p));
 const scan=buildCloseScan(data,dirs,day,now,null,'2026-12-21');
-assert.equal(scan.counts.evaluated,2652);
+assert.equal(scan.counts.evaluated,2653);
 console.log(JSON.stringify({snapshot:scan.snapshotId,counts:scan.counts,rules:scan.ruleCoverage,hits:scan.items.map(x=>[x.code,x.hit.map(h=>h.id)])}));
 const quotes=localReviewContext({marketClock:{trading:false},closeSession:{day,archiveOnlyRead:true}},data);
 const excluded=[];
@@ -38,18 +38,18 @@ for(const q of quotes.observations()){
  const c=reported?.turnoverCheck;
  console.log(JSON.stringify([code,q.pct,c?.turnover??q.turnover,c?.selectedSource,rows.slice(-90).map(x=>[x.close,x.high,x.volume,x.turnover,x.ma5,x.open,x.low,x.pct,x.date]),q.floatCap]));
 }
-assert.deepEqual(excluded,['601988']);
+assert.deepEqual(excluded,[]);
 """
 if not __debug__:raise RuntimeError('assertions required')
 raw=subprocess.check_output(['node','-e',source,sys.argv[1]])
 head,*rows=[json.loads(x,parse_float=D) for x in raw.splitlines()]
-assert len(rows)==len(set(r[0] for r in rows))==head['counts']['evaluated']==2652
+assert len(rows)==len(set(r[0] for r in rows))==head['counts']['evaluated']==2653
 published=dict(head['hits'])
 # The verified sample has no sector membership. The unobserved roster
 # members also prevent positive certification of a top-100 rank.
 means={code:(D(turn)+bars[-2][3])/2 for code,_,turn,_,bars,_ in rows
        if bars[-2][8]=='2026-12-21' and bars[-2][3] is not None and 0<=bars[-2][3]<=100}
-assert len(means)==head['counts']['marketTurnoverInputs']==1650
+assert len(means)==head['counts']['marketTurnoverInputs']==1651
 ranks={code:i for i,code in enumerate(sorted(means,key=means.get,reverse=True),1)}
 assert head['counts']['roster']-len(ranks)>100
 
@@ -132,5 +132,5 @@ for view in views['views']:
                     rowsHash=view['rowsHash'],rankHash=hashlib.sha256(json.dumps(shown,sort_keys=True).encode()).hexdigest()))
 assert checks[0]['changes']==checks[1]['changes'] and checks[0]['rowsHash']==checks[1]['rowsHash']
 print(json.dumps(dict(snapshot=head['snapshot'],counts=head['counts'],rules=totals,
-    sourceDay='2026-12-22',rankChecks=checks,publishedMembershipMismatches=diff,live=False,quarantined=['601988'],
+    sourceDay='2026-12-22',rankChecks=checks,publishedMembershipMismatches=diff,live=False,quarantined=[],
     inputHash=hashlib.sha256(raw).hexdigest(),outputHash=hashlib.sha256(json.dumps(details,sort_keys=True).encode()).hexdigest()),indent=2))

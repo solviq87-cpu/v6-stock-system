@@ -83,7 +83,11 @@ export function sameSessionArchive(m,date){
 export function closeAmountReceipt(m){
  const step=/^920[0-9]{3}$/.test(m.code)?100:10000;
  return Number.isSafeInteger(m.amountYuan)&&m.amountYuan>0&&Number.isFinite(m.historyAmountYuan)&&
-  m.historyAmountYuan>0&&m.amountYuan===Math.round(m.historyAmountYuan/step)*step;
+  m.historyAmountYuan>0&&(m.amountYuan===Math.round(m.historyAmountYuan/step)*step||
+    (m.source==='tencent'&&m.scope==='market-close'&&m.historySource==='ths'&&m.amountUnit==='CNY'&&
+     /^(00|30|60|68)\d{4}$/.test(m.code)&&m.amountYuan%step===0&&
+     m.historyAmountYuan-m.amountYuan===step/2&&step/2<=m.amountYuan*.001&&
+     ['exact','rounded-lots'].includes(m.volumeComparison)));
 }
 // Validate the original server decision against both measurements. There
 // is no tolerance for a changed bar, archived amount or receipt identity.

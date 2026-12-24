@@ -374,7 +374,9 @@ function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverC
      history.amountMethod!=='reported'||original.amountStatus!=='reported'||
      !(original.amountYuan>0)||row.amountMethod!=='reported'||q.amountStatus!=='reported'||
      row.amountUnit!=='CNY'||row.amountConflict||row.amount%cnyStep!==0||Math.abs(row.amount-original.amountYuan)>cnyStep/2)return null;
-  const scanRow=require('./close-market-scan').evaluate(row,history,date,now,null,null,resolve);
+  const scan=require('./close-market-scan');
+  if(cnyStep===10000&&original.amountYuan-row.amount===5000&&!scan.reportedCloseMatches(row,history,date,now))return null;
+  const scanRow=scan.evaluate(row,history,date,now,null,null,resolve);
   if(!scanRow)return null;
   volumeCheck=scanRow.volumeCheck;
  }else if(q.volumeShares!==original.volumeShares)return null;
