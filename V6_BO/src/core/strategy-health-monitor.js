@@ -230,7 +230,7 @@ function matchedOriginalPaperSettlement(row,asOf){
 // Consume the existing frozen daily-pick journal without treating its gross
 // endpoint observations as the separate four-system paper account above.
 function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus='available',maxGroups=200}={}){
- const {originalWindowObserved}=require('./pick-review-diagnostics');
+ const {originalWindowObserved,originalManualNonexecutionVerified}=require('./pick-review-diagnostics');
  const {describeGrossChanges}=require('./gross-change-summary');
  const {isAShareCalendarDate}=require('./a-share-calendar');
  const S=require('./research-workspace-store'),groups=new Map(),seen=new Set(),references=[],groupKeys=new Set();
@@ -257,10 +257,9 @@ function frozenPickStrategyEvaluation(reviews,{asOf,expectedDays=[],sourceStatus
    const strategies=declaredStrategies.length<=16?[...new Set(declaredStrategies.map(s=>s?.id).filter(validId))]:[];
    const validIdentity=fingerprint!==null&&protocolValid&&hashOK(row.freezeHash)&&/^\d{6}$/.test(row.code||'')&&validId(row.source)&&row.priceBasis==='unadjusted'&&strategies.length>0;
    if(!validIdentity)summary.missingIdentity++;
-   const execution=row.execution?.settledReturn;
    if(matchedOriginalManualSettlement(row,asOf)){
     summary.manualSettled++;summary.manualReconciled++;
-   }else if(execution?.status==='not-executed'&&hashOK(execution.planRecordId)&&execution.decisionId===row.decisionId&&execution.symbol===row.code)summary.manualNonexecution++;
+   }else if(originalManualNonexecutionVerified(row,asOf))summary.manualNonexecution++;
    else summary.executionUnknown++;
    if(matchedOriginalPaperSettlement(row,asOf))summary.paperSettled++;
    for(const strategy of strategies.length?strategies:['unknown'])for(const days of [1,3,5,10,20]){

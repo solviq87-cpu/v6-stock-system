@@ -98,6 +98,37 @@ test('C37 manual reconciliation consumes only the original same-decision validat
  }
 });
 
+test('C37 manual nonexecution summary reuses the original identity-checked receipt rule',()=>{
+ const {executionEvidence}=require('../src/core/pick-execution-evidence');
+ const produced=row('600003'),at=Date.parse(day+'T09:30:00+08:00');produced.at=at;
+ const plan={id:hash('original-nonexecution-plan'),symbol:produced.code,frozenAt:at+1,
+  participationPlan:{signalId:produced.decisionId},fills:[],notExecuted:{recordedAt:at+1000,reason:'未达到原冻结条件'}};
+ produced.execution=executionEvidence({code:produced.code,decisionId:produced.decisionId,at,price:10,quoteAt:at-1000,
+  receivedAt:at-500,source:'tencent',freezeHash:produced.freezeHash,priceBasis:'unadjusted'},day,{confirmed:{plans:[plan]}},asOf);
+ assert.equal(produced.execution.settledReturn.status,'not-executed');assert.deepEqual(produced.execution.observationExecution.manualFills,[]);
+ const valid=summary([produced]);assert.equal(valid.manualNonexecution,1);assert.equal(valid.executionUnknown,0);
+ const {buildReviewCaseIndex}=require('../src/core/pick-review-diagnostics');
+ const indexed=buildReviewCaseIndex({day,rows:[produced],asOf});
+ assert.ok(indexed.cases.some(c=>c.kind==='manual-nonexecution'&&c.status==='recorded-not-executed'&&c.usableForResearch===true));
+ for(const mutate of [
+  x=>{delete x.execution.observationExecution;},
+  x=>{x.execution.observationExecution.version=2;},
+  x=>{x.execution.observationExecution.decisionId=hash('wrong-parent-decision');},
+  x=>{x.execution.observationExecution.canTrade=true;},
+  x=>{x.execution.observationExecution.manualFills=null;},
+  x=>{x.execution.observationExecution.manualFills.push({id:hash('fabricated-fill')});},
+  x=>{x.execution.confirmed.push({side:'buy',quantity:100});},
+  x=>{x.execution.settledReturn.basis='fabricated-nonexecution';},
+  x=>{x.execution.settledReturn.reason='fabricated-nonexecution';},
+  x=>{x.execution.settledReturn.recordedAt=asOf+1;},
+  x=>{x.execution.settledReturn.brokerVerified=true;},
+  x=>{x.at=null;}
+ ]){
+  const changed=structuredClone(produced);mutate(changed);const result=summary([changed]);
+  assert.equal(result.selected,1);assert.equal(result.manualNonexecution,0);assert.equal(result.executionUnknown,1);
+ }
+});
+
 test('C37 revision readout uses only that revision saved windows and never borrows the first version',async()=>{
  const {revisionOutcomeReadout}=await import('../public/nova/daily-pick-review.mjs');
  const first=hash('first-revision'),revision=hash('later-revision');

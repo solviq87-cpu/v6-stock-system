@@ -1,3 +1,11 @@
+## 2026-12-24 · C37 WB-20261224-47 人工未执行同源回执闭合
+
+父提交 `d1dd36a49a6c850cd0f3961d72e714e6884dfad4`。[本批证据](docs/validation/workbuddy-c37-manual-nonexecution-identity-20261224.json)修复汇总只凭裸 `not-executed` 状态便关闭人工分母的缺口。现从原复盘案例索引抽取并复用 `originalManualNonexecutionVerified`，两个真实消费者共同核对决策／证券／冻结身份、有效时点、只读投影、原basis／reason及双视图零成交；旧档缺投影或证据遭篡改保持执行未知，不回填历史、不另造账本。
+
+目标反例修前6/7，修后7/7，实际走通原 `executionEvidence → buildReviewCaseIndex / frozenPickStrategyEvaluation` 纯内存链；原投影与执行一致性10/10、L32可执行分组1/1通过。原人工私有案例文件集成0/1，仍在既有0700门前置停止，未执行后续业务断言。项目检查及433个前端模块通过，未跑完整回归、Linux、真实双角色或真机。
+
+人工未执行不是成交、收益或券商到账；无券商原始回执时仍 `brokerArrived=null`。C37仍 `state=2、signed=false`，1229项五类不变；未合并、未部署、未实发、未交易、未新增费用。回退本批提交恢复WB-46汇总口径及原案例索引内联校验，后续依赖先逆序回退。用户已授权本批完成后正常push候选分支，不包括force、合并或部署。
+
 ## 2026-12-24 · C37 WB-20261224-46 人工对账同源身份与算术闭合
 
 父提交 `01872665038af0bb33b3c3fd23325caba6d51b4e`。[本批证据](docs/validation/workbuddy-c37-manual-settlement-identity-20261224.json)修复汇总只凭 `settledReturn` 状态和三个哈希便计为人工已对账的缺口。现复用原 `observationExecution.manualSettlement` 投影，交叉绑定入选 `decisionId`／代码、计划、对账、成交身份、只读权限、兼容视图及净收益算术；缺投影、错身份或篡改均转为执行未知，不改生产schema或另造账本。

@@ -114,6 +114,16 @@ function originalWindowObserved(row,w,asOf){
   o.high>=Math.max(o.open,o.close,o.low)&&o.low<=Math.min(o.open,o.close,o.high)&&
   Math.abs(w.changePct-100*(o.close/row.price-1))<=1e-8&&complete;
 }
+function originalManualNonexecutionVerified(row,asOf){
+ const execution=row?.execution,projected=execution?.observationExecution,settled=execution?.settledReturn;
+ return caseTime(asOf)&&caseHash(row?.decisionId)&&caseHash(row?.freezeHash)&&/^\d{6}$/.test(row?.code||'')&&
+  projected?.version===1&&projected.symbol===row.code&&projected.decisionId===row.decisionId&&
+  projected.researchOnly===true&&projected.canTrade===false&&projected.canNotify===false&&projected.accountMutated===false&&projected.brokerVerified===false&&
+  settled?.status==='not-executed'&&settled.basis==='manual-reconciled-round-trip'&&settled.reason==='manual-nonexecution-receipt'&&
+  settled.brokerVerified===false&&caseHash(settled.planRecordId)&&settled.symbol===row.code&&settled.decisionId===row.decisionId&&
+  caseTime(row.at)&&caseTime(settled.recordedAt)&&settled.recordedAt>=row.at&&settled.recordedAt<=asOf&&
+  Array.isArray(projected.manualFills)&&projected.manualFills.length===0&&Array.isArray(execution.confirmed)&&execution.confirmed.length===0;
+}
 // Descriptive long-window comparisons of the same frozen decisions. The
 // registered T+1 pairedDay, outcome journal, and original denominator stay
 // unchanged; these windows grant no research promotion or net-return claim.
@@ -280,10 +290,7 @@ function buildReviewCaseIndex({day,rows,knowledge,asOf,reviewHash=null,offset=0,
   const projectionMatches=caseHash(row.decisionId)&&projected?.version===1&&projected.symbol===row.code&&projected.decisionId===row.decisionId&&
    projected.researchOnly===true&&projected.canTrade===false&&projected.canNotify===false&&projected.accountMutated===false&&projected.brokerVerified===false;
   if(settled?.status==='not-executed'){
-   const verified=projectionMatches&&settled.basis==='manual-reconciled-round-trip'&&settled.reason==='manual-nonexecution-receipt'&&
-    settled.brokerVerified===false&&caseHash(settled.planRecordId)&&settled.symbol===row.code&&settled.decisionId===row.decisionId&&
-    caseTime(settled.recordedAt)&&settled.recordedAt>=row.at&&settled.recordedAt<=asOf&&
-    Array.isArray(projected.manualFills)&&projected.manualFills.length===0&&Array.isArray(execution.confirmed)&&execution.confirmed.length===0;
+   const verified=originalManualNonexecutionVerified(row,asOf);
    offer({...identity,kind:verified?'manual-nonexecution':'execution-evidence',category:verified?'nonexecution':'missing',horizon:null,target:null,
     status:verified?'recorded-not-executed':'unknown',reason:verified?'original-manual-nonexecution-receipt':'manual-nonexecution-identity-unverified',
     nonexecutionReason:verified&&caseText(settled.nonexecutionReason)?settled.nonexecutionReason:null,
@@ -595,7 +602,7 @@ function projectScoreCalibration(rows,{edges=null,minSample=null}={}){
   highScoreAdvantage,comparisonBasis:'equal-symbol-means-within-bucket-descriptive-only',
   note:'按信号时点冻结分数分桶，保留未知后效。原复盘按桶内成熟证券去重核对调用方样本要求，描述性均值不证明统计优势。'};
 }
-module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved,aggregateReviewDiagnosticsHistory,WARNING_CODES,FAILURE_KINDS,projectRepeatRecommendationDecay,projectScoreCalibration};
+module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved,originalManualNonexecutionVerified,aggregateReviewDiagnosticsHistory,WARNING_CODES,FAILURE_KINDS,projectRepeatRecommendationDecay,projectScoreCalibration};
 
 // Shared by original case and strategy readers. A retained control has a
 // freeze identity, but unlike a selection it need not have a decision ID.
