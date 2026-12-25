@@ -410,7 +410,7 @@ function poolConsumerPaths(c, row) {
   // 弱证据（分组名册）仅在强证据不足时补充，避免通用 'trend'/'pool' 字样冒充消费者。
   const strong = isRoute ? [src] : [...new Set([src, `state.${key}`, `state:${key}`, `key: "${key}"`,
     `'${row.key}','${row.pool}'`, `"${row.key}", pool: "${row.pool}"`])];
-  const weak = [`['${row.key}']`, `['重点研究',[`, `state:${row.key}`];
+  const weak = [`['${row.key}']`, `state:${row.key}`];
   for (const tokens of [strong, weak]) {
     for (const rel of POOL_CONSUMER_FILES) {
       const f = c.index.files.find(x => x.rel === rel);

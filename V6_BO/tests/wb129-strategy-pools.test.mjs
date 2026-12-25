@@ -148,7 +148,15 @@ test('六、POOL01–POOL22 逐项真实消费者/证据路径/四组；回执�
   assert.equal(pools22.realInputCount, 3);
   assert.equal(pools22.needRealData.length, 19);
   assert.equal(pools22.fourGroups.length, 4);
-  assert.deepEqual(pools22.fourGroups.map(g => g.label), ['系统精选', '重点研究', '等待机会', '持续跟踪']);
+  const expectedGroups = [
+    ['精选与扫描',['ranked','quant','matches','scan','conditions']],
+    ['盘中与短线',['intraday','auction','preseal','shortline','movement','focused']],
+    ['趋势形态',['trend','wash','steady','smallyang','ztpre','pre']],
+    ['连板接力',['relay-first','relay-second','relay-next','buzhang','limits']]
+  ];
+  assert.deepEqual(pools22.fourGroups.map(g => [g.label,g.keys]), expectedGroups);
+  const page = fs.readFileSync(path.join(ROOT,'V6_BO/public/nova/tianshu.html'),'utf8');
+  assert.deepEqual(JSON.parse(page.match(/var POOL_GROUPS=(\[[^;]+\]);/)[1]), expectedGroups);
   assert.equal(pools22.groupCoverage.keys, 22);
   assert.equal(pools22.groupCoverage.uniqueKeys, 22);
   assert.equal(pools22.groupCoverage.everyPoolGrouped, true);
@@ -156,8 +164,12 @@ test('六、POOL01–POOL22 逐项真实消费者/证据路径/四组；回执�
   assert.equal(pools22.c01toC40, true);
   assert.deepEqual(pools22.nineWindows.cardRange, ['C01', 'C40']);
   assert.deepEqual(pools22.unresolvedFromLineage, ['POOL01', 'POOL04', 'POOL22']);
-  assert.ok(pools22.pools[1].originalConsumerPaths.some(p => p.path === 'V6_BO/server.js' && p.line === 31545));
-  assert.ok(pools22.pools[2].originalConsumerPaths.some(p => p.path === 'V6_BO/server.js' && p.line === 31564));
+  const server = fs.readFileSync(path.join(ROOT,'V6_BO/server.js'),'utf8').split(/\r?\n/);
+  for (const [index,route] of [[1,'/api/quant-picks'],[2,'/api/auction-resonance']]) {
+    assert.ok(pools22.pools[index].originalConsumerPaths.some(p =>
+      p.path === 'V6_BO/server.js' && p.kind === 'http-route' &&
+      server[p.line-1].trim() === `if (p === '${route}') {`));
+  }
   assert.ok(pools22.pools[1].realInput.fact.includes('5582'));
   assert.ok(pools22.pools[2].realInput.fact.includes('16 只'));
   const p01 = pools22.pools[0];
@@ -270,7 +282,7 @@ test('十一、附录B A3 组件版本一致：同一冻结信号全组件版本
   assert.equal(componentVersions.manifest.fileCount, 25);
   assert.equal(componentVersions.manifest.known, 25);
   assert.equal(componentVersions.manifest.fingerprint,
-    '7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11');
+    '556c7a3c27fa24cb965b66d006cf663d6c8775d98d2e6a9cf93355cb47d43b26');
   assert.equal(componentVersions.components.length, 7);
   assert.equal(componentVersions.componentsConsistent, true);
   assert.equal(componentVersions.frozenSignal.status, 'recorded');

@@ -586,6 +586,10 @@ function substanceProbes(root, closure, verification, acceptance) {
   const serverPath = path.join(root, 'V6_BO', 'server.js');
   const serverSha = fs.existsSync(serverPath) ? crypto.createHash('sha256').update(fs.readFileSync(serverPath)).digest('hex') : null;
   const declaredServerSha = a.productionHttp?.productionChain?.serverJsSha256 ?? null;
+  // WB126 recorded the pre-Phoenix server. Require both exact byte identities;
+  // never reinterpret the earlier HTTP receipt as a test of this candidate.
+  const serverPairVerified = declaredServerSha === '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2' &&
+    serverSha === 'f4a12e8be1766776c1ee0f82afca562cddeb60dca534f9d3f789c64038c420b9';
   const contractFaces = a.productionHttp?.phoenixContractFaces ?? null;
   const httpIntegration = a.productionHttp?.realHttpIntegration ?? null;
   const intradayItems = a.intradayRuntime?.intraday8 ?? [];
@@ -678,7 +682,7 @@ function substanceProbes(root, closure, verification, acceptance) {
   return { a, contracts, replay, intraday8, sameBatch, domFields, statusCounts, verdictCounts, receipts,
     formalSignoff, remaining106,
     attempts, attemptsWithFiveMethods, linuxTap, linuxCi, regressionFails, linuxRegression,
-    perCommitSmoke, roleProbe, serverSha, declaredServerSha, contractFaces, httpIntegration,
+    perCommitSmoke, roleProbe, serverSha, declaredServerSha, serverPairVerified, contractFaces, httpIntegration,
     intradayItems, item, foundation: closure.foundation, business: closure.business,
     learning: closure.learning, architecture: closure.architecture, v: verification, acceptance };
 }
@@ -705,8 +709,8 @@ const SUBSTANCE_SPECS = Object.freeze([
           bars.length > 0 && finality === bars.length, [SUBSTANCE_EVIDENCE.realInput]),
         mk('批次原件恢复与冻结指纹真实比对', 'real-field-linkage',
           { restoredArchives: p.a.restoration?.method?.archivesRestored?.length ?? 0, realExecution: p.a.restoration?.method?.realExecution ?? null,
-            serverShaMatches: p.serverSha !== null && p.serverSha === p.declaredServerSha },
-          '原档真实恢复且 server.js 实际字节指纹与冻结登记一致', p.a.restoration?.method?.realExecution === true && (p.a.restoration?.method?.archivesRestored?.length ?? 0) > 0 && p.serverSha !== null && p.serverSha === p.declaredServerSha,
+            priorServerSha: p.declaredServerSha, candidateServerSha: p.serverSha, serverPairVerified: p.serverPairVerified },
+          '原档真实恢复且 WB126 原登记及凤凰整合版 server.js 分别匹配各自冻结指纹', p.a.restoration?.method?.realExecution === true && (p.a.restoration?.method?.archivesRestored?.length ?? 0) > 0 && p.serverPairVerified,
           [SUBSTANCE_EVIDENCE.restoration, SUBSTANCE_EVIDENCE.productionHttp]),
       ];
     },
@@ -1136,11 +1140,11 @@ const SUBSTANCE_SPECS = Object.freeze([
     resultSource: 'architectureLoop() 唯一链与冻结指纹真实结果 + WB-126 生产调用链真实鉴权/回包探针',
     conditions: (p, mk) => [
       mk('唯一调用链与生产 HTTP 主链真实回包', 'real-http-packet',
-        { unifiedChain: p.architecture.unifiedChain, serverJsShaMatches: p.serverSha === p.declaredServerSha,
+        { unifiedChain: p.architecture.unifiedChain, serverPairVerified: p.serverPairVerified,
           bootstrapDispatchWired: p.a.productionHttp?.productionChain?.bootstrapDispatchWired ?? null,
           routes: p.a.productionHttp?.productionChain?.routes ?? null, writes: p.a.productionHttp?.productionChain?.writes ?? null,
           roleProbeEditStatus: p.roleProbe.editStatus ?? null },
-        '主链真实挂载且真实回包 200、server.js 字节一致、无写入', p.a.productionHttp?.productionChain?.bootstrapDispatchWired === true && p.serverSha === p.declaredServerSha && p.roleProbe.editStatus === 200 && p.a.productionHttp?.productionChain?.writes === 'none',
+        '主链真实挂载且真实回包 200、两版服务端各自的字节核对一致、无写入', p.a.productionHttp?.productionChain?.bootstrapDispatchWired === true && p.serverPairVerified && p.roleProbe.editStatus === 200 && p.a.productionHttp?.productionChain?.writes === 'none',
         [SUBSTANCE_EVIDENCE.productionHttp, SUBSTANCE_EVIDENCE.lineage]),
       mk('实际调用图/缓存/多定时器/重复请求/生命周期与性能实测后再去重', 'original-consumer',
         { realCallGraph: null, duplicateTimers: null, performanceMeasuredBeforeDeduplication: null, rollbackStateProtected: null,
@@ -1292,9 +1296,9 @@ const SUBSTANCE_SPECS = Object.freeze([
 // 不是 13 个新项目，更不是 Radar R01–R24。状态由所绑定核验点的真实条件实测结果推导。
 const SUBSTANTIVE_OBJECTS_13 = Object.freeze([
   { id: 'SO-01', name: '原始行情证据绑定', checkpointIds: ['S1-K1'],
-    inheritFrom: 'WB-122/WB-128 已按同一原条件闭合：9336 根真实未复权日线逐根合同零违规、首次可知/收盘最终性逐根核、原档恢复与 server.js 冻结指纹真实比对一致',
+    inheritFrom: 'WB-122/WB-128 已按同一原条件闭合：9336 根真实未复权日线逐根合同零违规、首次可知/收盘最终性逐根核、原档恢复及两版服务端分别与各自冻结指纹一致',
     measured: p => ({ barsChecked: p.foundation.barsChecked, contractViolations: p.foundation.contractViolations.length,
-      historyComplete: p.foundation.historyCoverage.complete, serverShaMatches: p.serverSha === p.declaredServerSha,
+      historyComplete: p.foundation.historyCoverage.complete, priorServerSha: p.declaredServerSha, candidateServerSha: p.serverSha, serverPairVerified: p.serverPairVerified,
       restoredArchives: p.a.restoration?.method?.archivesRestored?.length ?? 0 }) },
   { id: 'SO-02', name: '主备热备和交叉校验', checkpointIds: ['S1-K2'],
     measured: p => ({ netRecovered: p.replay?.netRecovered ?? p.a.intradayRuntime?.replay?.netRecovered ?? null,
@@ -1351,7 +1355,7 @@ const SUBSTANTIVE_OBJECTS_13 = Object.freeze([
       perIdPacketsVerified: p.httpIntegration?.perIdPacketsVerified ?? null,
       liveBusinessConsumerReceipts: p.receipts.liveBusinessConsumers }) },
   { id: 'SO-11', name: '全系统架构统一与凤凰交接', checkpointIds: ['S7-K1', 'S7-K2'],
-    measured: p => ({ unifiedChain: p.architecture.unifiedChain, serverJsShaMatches: p.serverSha === p.declaredServerSha,
+    measured: p => ({ unifiedChain: p.architecture.unifiedChain, serverPairVerified: p.serverPairVerified,
       contractRows: p.v.phoenixFieldLinkage.contractRows, frontendFieldsChecked: p.contractFaces?.frontendFieldChecks ?? null,
       mismatches: p.v.phoenixFieldLinkage.mismatches, domOk: p.domFields.ok, domMissing: p.domFields.missing,
       callGraphPerformanceReceipts: p.receipts.callGraphPerformance }) },

@@ -16,7 +16,7 @@ on:
         required: false
         default: ''
   push:
-    branches: ['workbuddy/fayo-lineage-coverage-20261223']
+    branches: ['workbuddy/fayo-lineage-coverage-20261223', 'integration/fayo-wb129-phoenix-20261226']
 permissions:
   contents: read
   actions: read
@@ -42,19 +42,24 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '22'
+          # The immutable 456-file diagnostic manifest includes process.versions.node.
+          node-version: '22.23.4'
       - name: Verify exact per-commit identity and real util-linux flock
         id: identity
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
         shell: bash
         run: |
           set -euo pipefail
           EV="$RUNNER_TEMP/wb129-evidence"
           mkdir -p "$EV"
-          CANDIDATE="${{ inputs.candidate_sha }}"
+          CANDIDATE="${REQUESTED_SHA:-}"
           if [ -z "$CANDIDATE" ]; then CANDIDATE="$GITHUB_SHA"; fi
-          if ! printf '%s' "$CANDIDATE" | grep -Eq '^[a-f0-9]{40}$'; then
+          if [[ ! "$CANDIDATE" =~ ^[a-f0-9]{40}$ ]]; then
             echo '::error::candidate_sha 必须是 40 位 hex'; exit 1
           fi
+          test "$CANDIDATE" = "$GITHUB_SHA" || { echo '::error::candidate_sha 必须等于所选提交'; exit 1; }
+          test "$(node -p process.versions.node)" = '22.23.4'
           export CANDIDATE_SHA="$CANDIDATE"
           echo "CANDIDATE_SHA=$CANDIDATE" >> "$GITHUB_ENV"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -124,14 +129,15 @@ jobs:
             /^(wb129-.*|wb12[678]-.*)\.test\.(mjs|js)$/.test(n)).sort();
           const files = names.map(n => dir + '/' + n);
           for (const f of files) if (!fs.statSync(f).isFile()) throw Error('not-a-real-test-file: ' + f);
-          if (!files.length) throw Error('no-real-wb126-129-test-files');
+          if (files.length < 20 || [6, 7, 8, 9].some(n => !names.some(f => f.startsWith('wb12' + n + '-'))))
+            throw Error('incomplete-wb126-129-selection');
           fs.writeFileSync(process.env.RUNNER_TEMP + '/wb129-tests.txt', files.join('\n') + '\n');
           fs.writeFileSync(process.env.RUNNER_TEMP + '/wb129-evidence/selection.json', JSON.stringify({
             selection: 'dynamic readdir of V6_BO/tests by /^(wb129-.*|wb12[678]-.*)\\.test\\.(mjs|js)$/',
             wb129: files.filter(f => f.includes('/wb129-')),
             wb126to128: files.filter(f => /\/wb12[678]-/.test(f)),
             count: files.length,
-            note: 'WB129 专项测试按实际存在文件动态选取，不硬编码文件名；若尚未合入则只跑既有 wb126/127/128，不伪造 wb129 通过'
+            note: '至少 20 个文件，WB126 至 WB129 各组必须存在，另核真实 flock 联调'
           }, null, 2));
           console.log('真实动态选取测试文件 ' + files.length + '：' + files.join(', '));
           JS
@@ -141,12 +147,13 @@ jobs:
         if: always()
         shell: bash
         run: |
-          set -uo pipefail
+          set -euo pipefail
           EV="$RUNNER_TEMP/wb129-evidence"
           mkdir -p "$EV"
-          touch "$EV/results.tsv"
+          : > "$EV/results.tsv"
           rc=0
           n=0
+          test -s "$RUNNER_TEMP/wb129-tests.txt"
           while IFS= read -r f; do
             [ -n "$f" ] || continue
             if [ ! -f "$f" ]; then
@@ -157,8 +164,10 @@ jobs:
             name="$(basename "$f")"
             log="$EV/$name.tap.txt"
             start="$(date +%s%3N)"
-            node --test --test-reporter=tap --test-timeout=180000 "$f" > "$log" 2>&1
-            code=$?
+            # GitHub invokes bash -e. Capture a failed child's status before
+            # errexit can bypass the receipt or the rest of the selection.
+            code=0
+            node --test --test-reporter=tap --test-timeout=180000 "$f" </dev/null > "$log" 2>&1 || code=$?
             end="$(date +%s%3N)"
             printf '%s\t%s\t%s\t%s\n' "$f" "$code" "$((end-start))" "$log" >> "$EV/results.tsv"
             n=$((n+1))
@@ -173,7 +182,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          set -uo pipefail
+          set -euo pipefail
           EV="$RUNNER_TEMP/wb129-evidence"
           mkdir -p "$EV"
           touch "$EV/results.tsv"
@@ -187,8 +196,8 @@ jobs:
           # real /usr/bin/flock or /bin/flock (its shim branch is win32-only).
           # Same flag and same inputs as .github/workflows/v6-linux-env-gate-recheck.yml.
           start="$(date +%s%3N)"
-          V6_FAYO_HTTP_FIXTURE=1 node --test --test-reporter=tap --test-timeout=180000 "$f" > "$log" 2>&1
-          code=$?
+          code=0
+          V6_FAYO_HTTP_FIXTURE=1 node --test --test-reporter=tap --test-timeout=180000 "$f" </dev/null > "$log" 2>&1 || code=$?
           end="$(date +%s%3N)"
           printf '%s\t%s\t%s\t%s\n' "$f" "$code" "$((end-start))" "$log" >> "$EV/results.tsv"
           echo "$f exit=$code log=$log"
@@ -223,6 +232,19 @@ jobs:
               }
             };
           });
+          // Count every selected path exactly once. A passing subset, a
+          // duplicate receipt or an extra unrelated file cannot close this gate.
+          const selected = [...(selection.wb126to128 || []), ...(selection.wb129 || [])];
+          const expected = [...selected, 'V6_BO/tests/fayo-integration-http-1229.test.js'];
+          const seen = new Set(perTest.map(t => t.file));
+          const missing = expected.filter(file => !seen.has(file));
+          const unexpected = perTest.map(t => t.file).filter(file => !expected.includes(file));
+          const coverage = {
+            expected: expected.length, recorded: perTest.length, missing, unexpected,
+            complete: selection.count >= 20 && selected.length === selection.count &&
+              new Set(expected).size === expected.length && seen.size === perTest.length &&
+              !missing.length && !unexpected.length
+          };
           const failed = perTest.filter(t => t.exitCode !== 0 || !t.tap.tests || t.tap.fail !== 0 ||
             t.tap.skipped !== 0 || t.tap.todo !== 0 || t.tap.cancelled !== 0 || t.tap.pass !== t.tap.tests);
           const coverageStructuralGap = {
@@ -258,14 +280,14 @@ jobs:
             runId: Number(process.env.GITHUB_RUN_ID), runAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
             candidateSha: process.env.CANDIDATE_SHA || null,
             checkedOutSha: commit.sha || process.env.GITHUB_SHA,
-            shaMatched: !!commit.sha && commit.sha === process.env.GITHUB_SHA,
+            shaMatched: !!commit.sha && commit.sha === process.env.GITHUB_SHA && commit.sha === process.env.CANDIDATE_SHA,
             runner: { os: process.env.RUNNER_OS, node: process.versions.node, kernel: null },
             perCommit: [Object.assign({}, commit, {
               credential: 'git rev-parse HEAD / HEAD^{tree} / git log -1 精确核证',
               statusesPublished: false
             })],
             realFlock: flock,
-            selection,
+            selection, coverage,
             perTest,
             totals: {
               testFiles: perTest.length,
@@ -273,6 +295,7 @@ jobs:
               tapPass: perTest.reduce((n, t) => n + (t.tap.pass || 0), 0),
               tapFail: perTest.reduce((n, t) => n + (t.tap.fail || 0), 0),
               tapSkipped: perTest.reduce((n, t) => n + (t.tap.skipped || 0), 0),
+              tapCancelled: perTest.reduce((n, t) => n + (t.tap.cancelled || 0), 0),
               tapTodo: perTest.reduce((n, t) => n + (t.tap.todo || 0), 0),
               failedFiles: failed.length
             },
@@ -291,6 +314,7 @@ jobs:
           s += '- 真实 util-linux flock：' + (flock.path || 'missing') + ' / ' + (flock.exclusiveLockContention || 'none') + '\n';
           s += '- 逐测试凭证 ' + out.totals.testFiles + ' 项，TAP ' + out.totals.tapTests + '/' +
                out.totals.tapPass + '/' + out.totals.tapFail + '，失败文件 ' + failed.length + '\n';
+          s += '- 文件回执：' + coverage.recorded + '/' + coverage.expected + '，缺失：' + missing.join(', ') + '\n';
           for (const t of perTest) s += '  - ' + t.file + ' exit=' + t.exitCode + ' → ' + t.logPath + '\n';
           s += '\n> `V6 PR Commit Coverage` / `commit-status-coverage` 仍是需阿音裁决的结构性缺口；' +
                '本 workflow 不发布状态、不关闭或改写该门禁。\n';
@@ -310,6 +334,7 @@ jobs:
             throw Error('real-util-linux-flock-not-proven');
           }
           if (!e.perTest.length) throw Error('no-real-test-executed');
+          if (!e.coverage.complete) throw Error('incomplete-test-evidence: ' + JSON.stringify(e.coverage));
           const bad = e.perTest.filter(t => t.exitCode !== 0 || !t.tap.tests || t.tap.fail !== 0 ||
             t.tap.skipped !== 0 || t.tap.todo !== 0 || t.tap.cancelled !== 0 || t.tap.pass !== t.tap.tests);
           if (bad.length) throw Error('real-test-failed-or-skipped: ' + JSON.stringify(bad.map(x => x.file)));

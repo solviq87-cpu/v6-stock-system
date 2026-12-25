@@ -86,9 +86,10 @@ test('一、8 个原编号各自绑定原条件、真实消费者调用与真实
   assert.equal(R.boundaries.externalRequests, 0);
   assert.equal(R.boundaries.notifications, 0);
   assert.equal(R.boundaries.newFees, 0);
-  // server.js 字节不变（与 WB-126 已登记指纹一致）
+  // 历史 WB126 和当前凤凰服务端各自核对，不复用旧版本的回执
   const declared = read('fayo-wb126-production-http-integration-20261226.json').productionChain.serverJsSha256;
-  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), declared);
+  assert.equal(declared, '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2');
+  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), 'f4a12e8be1766776c1ee0f82afca562cddeb60dca534f9d3f789c64038c420b9');
 });
 
 test('二、FD182/FD191：原量化池 GET/POST 消费者输出同股即时价、可用时间与参照分母', () => {

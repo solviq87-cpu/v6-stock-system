@@ -9,12 +9,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-// 接口冻结基线（WB-119/WB-120 起沿用；由 verifyFrozenInterfaces 真实复算校验）。
+// 整合基线由 verifyFrozenInterfaces 复算。凤凰 9846b205 的 server.js 改变信号源清单，诊断闭包不变。
 const FROZEN = Object.freeze({
   diagnosticFiles: 456,
   diagnosticFingerprint: '43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e',
   signalFiles: 25,
-  signalFingerprint: '7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11',
+  signalFingerprint: '556c7a3c27fa24cb965b66d006cf663d6c8775d98d2e6a9cf93355cb47d43b26',
   seeds: 26,
 });
 

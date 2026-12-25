@@ -71,11 +71,48 @@ test('共同祖先 6defad00 由本地 git merge-base / cat-file / is-ancestor �
   assert.equal(V.mergeBase, B.mergeBase);
   assert.equal(V.mergeBaseConsistent, true);
   assert.equal(V.ancestorCheckPassed, true);
-  // 凤凰 head 对象在本地共享对象库不可解析：status=diverged 的本地侧诚实证据。
-  assert.notEqual(gitStatus('cat-file', '-e', B.phoenixHead), 0);
-  for (const sha of M.PHOENIX_COMMITS) assert.notEqual(gitStatus('cat-file', '-e', sha), 0);
+  // V replays the original API-only receipt. Verify the actual integration
+  // graph separately; absence of the Phoenix objects must no longer pass.
   assert.equal(V.localPhoenixObjectAvailable, false);
   assert.equal(B.compareStatus, 'diverged');
+});
+
+test('整合候选完整父图、九次凤凰提交逐文件及双方同路径原件核证', () => {
+  assert.equal(git('merge-base', B.qilinHead, B.phoenixHead).trim(), B.mergeBase);
+  for (const head of [B.qilinHead, B.phoenixHead]) {
+    assert.equal(gitStatus('merge-base', '--is-ancestor', head, 'HEAD'), 0);
+  }
+  assert.deepEqual(independentRevList(git('rev-list', B.mergeBase + '..' + B.phoenixHead)), M.PHOENIX_COMMITS);
+  // The original 07a761db API response stopped at row 30. Keep that receipt,
+  // but require its six remaining paths against the immutable commit as well.
+  const recoveryTest = 'V6_BO/tests/restore-1229-original-archives.test.mjs';
+  const recoveryProof = 'docs/validation/fayo-wb122-original-archive-restoration-20261225.json';
+  const omitted = [
+    ['A', 'V6_BO/tests/phoenix-tianshu-closeout.test.mjs'],
+    ['A', 'V6_BO/tests/phoenix-tianshu-layout-dedup.test.mjs'],
+    ['A', recoveryTest],
+    ['M', 'V6_BO/tests/tianshu-ui-integration.test.js'],
+    ['M', 'docs/validation/fayo-muse-handoff-20261215/integration/cards.csv'],
+    ['A', recoveryProof],
+  ];
+  const paths = new Set();
+  for (const [i, sha] of M.PHOENIX_COMMITS.entries()) {
+    const parent = M.PHOENIX_API_CHAIN[i + 1];
+    assert.equal(git('show', '-s', '--format=%P', sha).trim(), parent);
+    const actual = independentNameStatus(git('diff', '--name-status', parent, sha));
+    const expected = [...M.PHOENIX_FILE_LEDGER[sha]];
+    if (sha === '07a761db33a72e1937690a2a6de3f9fc6d3d18c5') expected.push(...omitted);
+    assert.deepEqual(actual.map(r => r.status + '\t' + r.path).sort(), expected.map(r => r.join('\t')).sort(), sha);
+    for (const row of actual) paths.add(row.path);
+  }
+  assert.equal(paths.size, 61);
+  const shared = independentNameStatus(qilinNameStatus).map(r => r.path).filter(f => paths.has(f));
+  assert.deepEqual(shared.sort(), [recoveryTest, recoveryProof].sort());
+  for (const file of shared) {
+    const blob = git('rev-parse', B.qilinHead + ':' + file).trim();
+    assert.equal(git('rev-parse', B.phoenixHead + ':' + file).trim(), blob, file);
+    assert.equal(git('rev-parse', 'HEAD:' + file).trim(), blob, file);
+  }
 });
 
 test('麒麟侧 22 提交清单：git rev-list / git log 与解析结果逐项一致', () => {

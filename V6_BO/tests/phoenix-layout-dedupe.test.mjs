@@ -27,8 +27,10 @@ const all=(el,pred)=>[el,...(el.children||[]).flatMap(c=>all(c,pred))].filter(pr
 const read=n=>readFileSync(new URL('../public/nova/'+n,import.meta.url),'utf8');
 const {marketOverviewParts,ticker,indexChartPanel}=await import('../public/nova/market.js');
 
-const day=new Date(Date.now()+28800000).toISOString().slice(0,10);
+// A 10:00 receipt is in the future if the runner starts before market open.
+const day='2026-12-25';
 const at=Date.parse(day+'T10:00:00+08:00');
+test.beforeEach(t=>t.mock.timers.enable({apis:['Date'],now:at+1000}));
 const quote=(code,price,pct,quoteAt=at)=>({code,price,pct,quoteAt,receivedAt:quoteAt+1000,
  vendorQuoteAt:quoteAt,quoteSource:'tencent-index'});
 const state=()=>({marketClock:{day,trading:true},dashboard:{indices:[
@@ -62,7 +64,7 @@ test('ticker is one compact strip with a single provenance footer',()=>{
  assert.match(text,/最新源端/);
 });
 
-test('index chart panel switches locally with zero requests and accumulates observed points',()=>{
+test('index chart panel switches locally with zero requests and accumulates observed points',t=>{
  const listeners=[];let apiCalls=0;
  const ctx={state:state(),signal:new AbortController().signal,
   api:async()=>{apiCalls++;return{};},onState:cb=>listeners.push(cb)};
@@ -70,6 +72,7 @@ test('index chart panel switches locally with zero requests and accumulates obse
  assert.match(textOf(panel),/上证指数/);
  assert.match(textOf(panel),/服务端未提供指数分时序列/);
  // A later state tick with a newer original quote time adds one observed point.
+ t.mock.timers.tick(60000);
  ctx.state.dashboard.indices[0]=quote('1.000001',3215,0.76,at+60000);
  listeners.forEach(cb=>cb());
  assert.equal(all(panel,el=>el.tag==='svg').length,1,'two observed points draw the intraday line');
@@ -101,4 +104,13 @@ test('layout dedupe wiring: home summary, market-window detail, folded evidence'
  assert.doesNotMatch(market,/指数雷达/);
  assert.doesNotMatch(terminal,/全部指数与报价来源/);
  assert.doesNotMatch(terminal,/ticker\(state/);
+});
+
+test('future index observations remain unavailable until their receipt',t=>{
+ t.mock.timers.setTime(at-1);
+ const pending=state();
+ pending.marketRecovery.indexSeries=[];
+ assert.ok(marketOverviewParts(pending).indexRows.every(r=>!r.ready));
+ t.mock.timers.tick(1001);
+ assert.ok(marketOverviewParts(pending).indexRows.every(r=>r.ready&&r.at===at));
 });

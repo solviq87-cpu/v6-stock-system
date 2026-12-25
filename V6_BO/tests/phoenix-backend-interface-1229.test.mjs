@@ -140,7 +140,7 @@ test('WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台
   assert.equal(m.fingerprint, '43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e');
   const s = buildSignalRuleSourceManifest(path.join(ROOT, 'V6_BO'));
   assert.equal(s.files.length, 25);
-  assert.equal(s.fingerprint, '7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11');
+  assert.equal(s.fingerprint, '556c7a3c27fa24cb965b66d006cf663d6c8775d98d2e6a9cf93355cb47d43b26');
   assert.equal(SEEDS.length, 26);
   assert.equal(m.files.some(f => String(f).includes('phoenix-backend-interface')), false);
   assert.equal(s.files.some(f => f.path === 'src/core/phoenix-backend-interface.cjs'), false);
