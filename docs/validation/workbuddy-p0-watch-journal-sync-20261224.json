@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-14",
+  "date": "2026-12-24",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "619810e6eccad5f617ffb848a11776b0a4fb045b",
+  "executionStage": "①基线与P0修复（包括WB10）",
+  "workItem": "回补WB10遗留research-watch-journal Windows目录同步失败",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "baselineEvidence": {
+    "source": "docs/validation/workbuddy-windows-directory-sync-20261224.json",
+    "inheritedFinding": "WB-10已修复云快照和板块归档，但更大Windows组合仍有一项eight-point-flow的research-watch-journal目录fsync失败；WB-11证据继续保留该缺口",
+    "originalLedgerIdsSigned": [],
+    "note": "本批只关闭一个已复现的前置工程缺陷，不据此把任何原1229编号标记为签收或把第①阶段写成全部完成"
+  },
+  "reproductionBeforeFix": {
+    "files": [
+      "V6_BO/tests/eight-point-flow.test.js",
+      "V6_BO/tests/research-watch-journal.test.js"
+    ],
+    "tests": 14,
+    "pass": 9,
+    "fail": 5,
+    "skipped": 0,
+    "durationMs": 3595.9155,
+    "error": "EPERM: operation not permitted, fsync",
+    "origin": "V6_BO/src/core/research-watch-journal.js第104行直接对父目录句柄调用fs.fsyncSync",
+    "affectedConsumers": [
+      "scripts/eight-point-closure.js的真实commitWatchJournal调用",
+      "观察日志跨日推进、同日幂等、CAS失败关闭、篡改隔离及未来日期拒绝"
+    ]
+  },
+  "fix": {
+    "productionFile": "V6_BO/src/core/research-watch-journal.js",
+    "change": "目录同步复用WB-10已经验证并导出的settings-paths.js syncDirectory(fs,fd)，不再直接fsync目录",
+    "unsupportedDirectorySync": "仅Windows EPERM、EINVAL、EISDIR按平台不支持处理并返回false",
+    "stillMandatory": [
+      "临时文件写入及文件fsync",
+      "非上述目录同步错误和其他I/O故障继续抛出",
+      "绝对普通目录、锁文件、摘要CAS、同日输入身份、跨日previousDigest、篡改拒绝和1MB上限",
+      "canTrade=false与canNotify=false"
+    ],
+    "newStorageMechanism": false,
+    "schemaChanged": false
+  },
+  "platformTestBoundaries": {
+    "afterProductionFixBeforeFixtureAdjustment": {
+      "tests": 14,
+      "pass": 12,
+      "fail": 2,
+      "skipped": 0,
+      "durationMs": 4354.6671,
+      "classification": [
+        "目录fsync及完整eight-point-flow原失败已消失",
+        "一项Windows stat.mode返回438而原POSIX断言期望384",
+        "一项Windows创建文件符号链接返回EPERM，尚未进入业务拒绝断言"
+      ]
+    },
+    "testAdjustment": [
+      "POSIX私有0600模式位断言继续只在非Windows执行；Windows只核对普通文件，不把模式位当ACL证明",
+      "Windows无文件符号链接权限时明确诊断并把该子断言留给适用环境，不删除Linux/macOS断言",
+      "目录链接在Windows改用junction，继续实际执行safeFile的父目录符号链接拒绝",
+      "没有把整个测试标记skip，最终skipped=0；但未执行的Windows文件符号链接子断言不得计为已验证"
+    ]
+  },
+  "finalValidation": {
+    "runtime": "Node v22.23.4 win32",
+    "watchJournalAndEightPointFlow": {
+      "files": [
+        "V6_BO/tests/eight-point-flow.test.js",
+        "V6_BO/tests/research-watch-journal.test.js"
+      ],
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 4450.9485,
+      "diagnostic": "Windows文件符号链接权限不可用；目录junction反例仍执行"
+    },
+    "wb10SelfContainedRegression": {
+      "files": [
+        "V6_BO/tests/cloud-market-publication.test.js",
+        "V6_BO/tests/cloud-market-uncertain-recovery.test.js",
+        "V6_BO/tests/settings-paths-windows.test.js",
+        "V6_BO/tests/sector-rotation-history.test.js",
+        "V6_BO/tests/product-market-scope.test.js"
+      ],
+      "tests": 44,
+      "pass": 44,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 2685.3254
+    },
+    "wb13CombinedRegression": {
+      "files": 20,
+      "tests": 173,
+      "pass": 173,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 7171.0258
+    },
+    "syntaxAndDiffCheck": true
+  },
+  "unchanged": [
+    "行情、策略阈值、评分、交易、通知、账户权限、认证和发布入口未改",
+    "WB-13公开因子和A08等成果继续作为隔离候选，没有因本批重写或提前复验金融有效性",
+    "949已签收、43候选、123待集成、64待开发、8盘中待验、42外部阻断及原1229项分母不变"
+  ],
+  "residualLimits": [
+    "本批不是完整Windows全量、Linux Node 22全量或发布兼容通过；条件未覆盖的子断言不计通过",
+    "Windows文件符号链接创建及POSIX私有模式位仍须适用环境核验",
+    "既有studio fatal-runtime、模型训练依赖、Windows flock、其他时间夹具和POSIX权限位问题不因本批自动关闭",
+    "没有真实行情、真实账户、通知、部署或自然盘中证据"
+  ],
+  "releaseCompatibility": {
+    "changedReleaseMechanism": false,
+    "changedAuthenticationOrAccountPermissions": false,
+    "changedPersistence": "只改变观察日志父目录同步的平台边界；文件内容、锁、摘要和磁盘schema不变",
+    "requiredFollowup": "准确SHA仍须Linux Node 22完整适用回归及发布兼容核验"
+  },
+  "nextAction": "继续第①阶段，对照WB-11/ WB-10遗留反例和原台账定位下一个无外部阻断的基线/P0缺口；不得提前进入策略因子扩展",
+  "rollback": "回退WB-14提交恢复WB-13的观察日志目录同步及原测试；保留全部私有档案，后续依赖提交须先逆序回退"
+}

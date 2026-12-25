@@ -1,0 +1,113 @@
+'use strict';
+// Official HiThink Financial-API, isolated research-only daily bar fallback.
+// https://github.com/Hithink-Tech-Org/Financial-API/blob/main/docs/api/a-share/prices.md
+const {createHash}=require('node:crypto');
+const {aShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
+const {marketRequests}=require('./market-request-governor');
+const ENDPOINT='https://fuyao.aicubes.cn/api/a-share/prices/historical-batch';
+const SOURCE='hithink-finance', MAX_BYTES=512*1024, DAY=86400000;
+const keyPresent=k=>typeof k==='string'&&k.length>0&&k.length<=1024&&!/[\r\n\s]/.test(k);
+const sourceError=code=>Object.assign(new Error(code),{code});
+const clockOK=t=>Number.isSafeInteger(t)&&t>0&&Number.isFinite(new Date(t+28800000).getTime());
+const validSymbol=s=>typeof s==='string'&&/^(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}$/.test(s);
+const number=v=>typeof v==='number'&&Number.isFinite(v);
+function identity(symbol){if(!validSymbol(symbol))throw sourceError('HITHINK_INVALID_SYMBOL');return symbol+(symbol.startsWith('6')?'.SH':'.SZ');}
+function requestFor(symbol,historyDays,at){
+ if(!Number.isSafeInteger(historyDays)||historyDays<1||historyDays>500||!clockOK(at))throw sourceError('HITHINK_INVALID_REQUEST');
+ const dayStart=Date.parse(aShareCalendarDate(at)+'T00:00:00+08:00');
+ const start=dayStart-(historyDays*2+30)*DAY;
+ if(start<0)throw sourceError('HITHINK_INVALID_REQUEST');
+ const thscode=identity(symbol);
+ const url=ENDPOINT+'?'+new URLSearchParams({thscodes:thscode,interval:'1d',start:String(start),end:String(at),adjust:'none'});
+ return {url,start,end:at,thscode,symbol,historyDays};
+}
+function parseHistory(raw,request,receivedAt){
+ if(!Buffer.isBuffer(raw)||!raw.length||raw.length>MAX_BYTES||!clockOK(receivedAt)||receivedAt<request.end)
+  throw sourceError('HITHINK_INVALID_RECEIPT');
+ const packet=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)),d=packet?.data;
+ if(packet?.code!==0||!d||d.interval!=='1d'||d.adjust!=='none'||!Array.isArray(d.item)||d.item.length!==1||
+  [packet,d].some(x=>marketEvidenceAdverse(x,{historical:true})))throw sourceError('HITHINK_INVALID_ENVELOPE');
+ const group=d.item[0];
+ if(!group||group.thscode!==request.thscode||!Array.isArray(group.item)||group.item.length>2000||
+    marketEvidenceAdverse(group,{historical:true}))throw sourceError('HITHINK_IDENTITY_MISMATCH');
+ if(!group.item.length){if(group.timestamp!==null)throw sourceError('HITHINK_INVALID_EMPTY');throw sourceError('HITHINK_NO_BARS');}
+ if(!clockOK(group.timestamp)||group.timestamp>receivedAt)throw sourceError('HITHINK_INVALID_SOURCE_TIME');
+ let prior='',priorMs=0;const bars=[],unclosedObservations=[];
+ for(const row of group.item){
+  if(!row||marketEvidenceAdverse(row,{historical:true})||!clockOK(row.date_ms)||row.date_ms<request.start||row.date_ms>request.end||
+   row.date_ms<=priorMs||row.date_ms>group.timestamp||
+   (row.thscode!=null&&row.thscode!==request.thscode)||(row.ticker!=null&&row.ticker!==request.symbol))
+   throw sourceError('HITHINK_INVALID_BAR_IDENTITY_TIME');
+  const date=aShareCalendarDate(row.date_ms),{open_price:open,high_price:high,low_price:low,close_price:close,volume,turnover:amount}=row;
+  if(date<=prior||![open,high,low,close].every(x=>number(x)&&x>0)||high<Math.max(open,close)||low>Math.min(open,close)||high<low||
+   !Number.isSafeInteger(volume)||volume<0||!number(amount)||amount<0)throw sourceError('HITHINK_INVALID_OHLCV');
+  prior=date;priorMs=row.date_ms;
+  if(!assessDailyBarFinality(date,{observedAt:receivedAt,now:receivedAt}).usable){unclosedObservations.push({date,knownAt:receivedAt,reason:'session-not-closed'});continue;}
+  bars.push({date,open,high,low,close,volume,amount,knownAt:receivedAt});
+ }
+ if(!bars.length)throw sourceError('HITHINK_NO_CLOSED_BARS');
+ const rawHash=createHash('sha256').update(raw).digest('hex');
+ return {schemaVersion:1,status:'observed-unverified',provider:SOURCE,source:SOURCE,priceBasis:'unadjusted',startedAt:request.end,retrievedAt:receivedAt,sourceTimestamp:null,
+  stock:{symbol:request.symbol,provider:SOURCE,source:SOURCE,priceBasis:'unadjusted',observedAt:receivedAt,bars:bars.slice(-request.historyDays)},
+  rawHash,rawEvidence:{encoding:'base64',data:raw.toString('base64'),sha256:rawHash,byteLength:raw.length},
+  provenance:{provider:SOURCE,source:SOURCE,requestUrl:request.url,retrievedAt:receivedAt,firstObservedAt:receivedAt,sourceTimestamp:null,
+   supplierDataReadyAt:group.timestamp,supplierFinalityConfirmed:false,sourceAuthenticated:false,hashBasis:'raw-response-bytes',rawHash,rawByteLength:raw.length},
+  units:{price:'CNY',volume:'shares',sourceVolume:'shares',volumeMultiplier:1,amount:'CNY'},unclosedObservations,
+  completeness:'upstream-does-not-declare-complete-history',researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false};
+}
+async function boundedBody(response){
+ const length=response.headers?.get?.('content-length');
+ if(length!=null&&(!/^\d+$/.test(length)||!Number.isSafeInteger(Number(length))||Number(length)>MAX_BYTES))throw sourceError('HITHINK_BODY_LIMIT');
+ if(!response.body||typeof response.body[Symbol.asyncIterator]!=='function')throw sourceError('HITHINK_INVALID_BODY');
+ const chunks=[];let size=0;
+ for await(const chunk of response.body){
+  if(!(chunk instanceof Uint8Array))throw sourceError('HITHINK_INVALID_BODY');
+  size+=chunk.byteLength;if(size>MAX_BYTES)throw sourceError('HITHINK_BODY_LIMIT');chunks.push(Buffer.from(chunk));
+ }
+ const encoding=response.headers?.get?.('content-encoding');
+ if(length!=null&&(!encoding||encoding.toLowerCase()==='identity')&&size!==Number(length))throw sourceError('HITHINK_INVALID_BODY');
+ return Buffer.concat(chunks);
+}
+function retryHeadersForDaily(headers,now){
+ const nextChinaMidnight=(Math.floor((now+28800000)/DAY)+1)*DAY-28800000;
+ const seconds=Math.ceil((nextChinaMidnight-now)/1000);
+ // The provider documents a daily limit but not the account reset time. Use a
+ // conservative 24-hour cooldown rather than assume midnight is a reset.
+ const existing=headers?.get?.('retry-after');
+ const retryAt=existing&&/^\d+$/.test(existing)?Number(existing):Math.max(0,Math.ceil((Date.parse(existing)-now)/1000));
+ return {'retry-after':String(Math.max(86400,seconds,Number.isFinite(retryAt)?retryAt:0))};
+}
+async function fetchHithinkHistory({symbol,historyDays=30}={},{
+ key=process.env.HITHINK_FINANCE_API_KEY,fetchImpl=globalThis.fetch,clock=Date.now,governor=marketRequests
+}={}){
+ if(!keyPresent(key))return null;
+ let request;
+ try{request=requestFor(symbol,historyDays,clock());}catch{return null;}
+ const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),12000);
+ try{
+  return await governor.run(request.url,async receipt=>{
+   if(ctrl.signal.aborted)throw sourceError('HITHINK_TIMEOUT');
+   receipt?.fetchStart?.();
+   const response=await fetchImpl(request.url,{headers:{'X-api-key':key,Accept:'application/json'},redirect:'manual',signal:ctrl.signal});
+   receipt?.fetchStatus?.(response?.status);
+   if(hasQuoteRedirect(response,request.url))throw sourceError('HITHINK_REDIRECT');
+   if(response?.status===403){governor.checkResponse(request.url,403,response.headers);throw sourceError('HITHINK_FORBIDDEN');}
+   if(response?.status===429){
+    let daily=false;try{const raw=await boundedBody(response);daily=JSON.parse(raw.toString('utf8'))?.message==='daily_limited';}catch{}
+    governor.checkResponse(request.url,429,daily?retryHeadersForDaily(response.headers,clock()):response.headers);
+    throw sourceError('HITHINK_LIMITED');
+   }
+   if(response?.status!==200||response.ok!==true)throw sourceError('HITHINK_HTTP');
+   const raw=await boundedBody(response);
+   return parseHistory(raw,request,clock());
+  },{signal:ctrl.signal});
+ }catch(error){
+  // A transport or upstream error must never expose credentials, body or URL.
+  return {schemaVersion:1,status:'unknown',provider:SOURCE,source:SOURCE,stock:null,
+   error:typeof error?.code==='string'&&/^HITHINK_[A-Z_]+$/.test(error.code)?error.code:error?.code==='MARKET_RESTRICTED'?'HITHINK_RESTRICTED':'HITHINK_UNAVAILABLE',
+   researchOnly:true,verifiedLive:false,canTrade:false,canNotify:false};
+ }finally{clearTimeout(timer);ctrl.abort();}
+}
+module.exports={fetchHithinkHistory,requestFor,parseHistory,SOURCE};

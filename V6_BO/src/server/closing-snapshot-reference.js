@@ -3,6 +3,7 @@ const fs=require('node:fs');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
 const {assertMarketSnapshotRecoverable}=require('./market-snapshot-commit');
 const {snapshotVersionOf}=require('./market-snapshot-runtime');
+const {marketEvidenceAdverse}=require('../core/market-evidence-quality');
 
 function generation(file,io){
   const st=io.lstatSync(file);
@@ -50,7 +51,8 @@ function closingReference(file,io=fs){
         if(tradeDate==null&&quoteAt==null||tradeDate!=null&&tradeDate!==day||
            quoteAt!=null&&(!Number.isSafeInteger(quoteAt)||quoteAt<close||quoteAt>at)||
            receivedAt!=null&&(!Number.isSafeInteger(receivedAt)||receivedAt<(quoteAt??close)||receivedAt>at)||
-           row.quoteFreshness==='stale'||row.sourceConflict||row.quoteSourceConflict||row.conflict)continue;
+           row.quoteFreshness==='stale'||row.sourceConflict||row.quoteSourceConflict||row.conflict||
+           marketEvidenceAdverse(row))continue;
         const prior=map.get(code);
         const selected=prior?chooseDuplicate(prior,row,day):row;
         if(!selected){

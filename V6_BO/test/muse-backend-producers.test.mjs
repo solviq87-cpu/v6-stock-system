@@ -332,6 +332,11 @@ test('P1-A内部17强化:分母隔离/授权门/回读/样本不足/并列名次
   assert.equal(p1aProducers.C37({ decisionId: 'd', batchId: 'b',
     version: 1, selected: 2, rejected: 1, pending: 0, arrived: 9 })
     .state, 'undetermined');
+  const arrivedWithoutSelection = p1aProducers.C37({ decisionId: 'd',
+    batchId: 'b', version: 1, selected: 0, rejected: 2, pending: 0,
+    arrived: 2, denominator: 2 });
+  assert.equal(arrivedWithoutSelection.state, 'undetermined');
+  assert.ok(arrivedWithoutSelection.missing.includes('arrived<=selected'));
   assert.equal(p1aProducers.C39({ mode: 'preview',
     historyAvailable: true, historyCount: 0 }).value.historyShownEmpty,
     true);

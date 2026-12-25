@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261223-01",
+  "date": "2026-12-23",
+  "base": "c82505631c3ec60f2d92276f44a3a3a026297738",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "scope": "清单【行情源扩展授权及执行顺序】② 与【现有模块融合架构】阶段3源治理；MD17 沿现有合法数据源继续",
+  "taskRefs": ["清单②逐股来源/原钟/接收/首次可知/交易日/批次/单位/复权身份", "清单②覆盖完整度与主源真实故障 vs 未派发", "MD17 行情源合规核查（AKShare 安装受阻单列）"],
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "differences": [
+    "新增 V6_BO/src/core/source-coverage-audit.js 导出 quoteIdentity：逐股来源、原钟、接收时钟、首次可知、交易日、批次、单位、复权身份；require 现有 data-source-lineage 的已验证 registry 快照与 resolveEvidenceUpstream",
+    "同模块新增 auditQuoteCoverage：覆盖完整度、来源冲突、主源真实故障 vs 未派发、无效行计数；分母未知一律拒绝假完整",
+    "该模块不取数、不调度、不持有 registry 副本，不构成第二套行情/调度/数据底座；src/core/data-source-lineage.js 保持基线原样",
+    "缺失保持 unknown / stale / legal-close / true-zero 显式状态，不补价、量、时间或涨速；imputed 恒为 false",
+    "未启用任何新数据源、未提升正式权重、未改测试门槛、未做全仓格式化、未修改正式台账或验收分母"
+  ],
+  "businessConsumers": {
+    "status": "research-only extension, production wiring not claimed",
+    "calledBy": ["V6_BO/tests/source-coverage-audit.test.js"],
+    "existingConsumersUntouched": ["src/core/data-source-readiness-audit.js", "src/core/market-data-quality.js", "src/core/center-history.js", "src/core/decision-quality.js"],
+    "note": "新函数未接入正式策略、通知、风控或行情调度链路；接线须交原负责人裁定，不自报已集成"
+  },
+  "upstreamSources": [
+    "config/data-source-registry-2026.json（原登记，未新增源、未改 access）",
+    "config/data-source-catalog.json（原始14源，未改）",
+    "src/core/data-source-lineage.js 既有 resolveUpstream / resolveEvidenceUpstream / validateRegistry"
+  ],
+  "eolCheck": {
+    "command": "git ls-files --eol V6_BO/server.js",
+    "result": "i/lf w/lf attr/",
+    "originalCommitBlob": "CRLF 0 / LF 32448",
+    "conclusion": "原提交与当前独立工作区均为 LF；先前批量失败源于克隆检出的 CRLF，不属于基线代码缺陷"
+  },
+  "falseVsRealFailure": {
+    "crlfFalseFailures": ["tests/feishu-self-test-history.test.js 11/11 通过", "tests/feishu-signing-runtime.test.js 6/6 通过"],
+    "fixtureSourceMismatch": ["tests/assistant-legacy-digest-routing.test.js：fixture 正则要求 function tracedInterval(name,fn,ms){...}，生产签名已含 schedule=setInterval，与换行符无关"],
+    "fixtureMissingGlobal": ["tests/1149-state-card-lines.test.js：抽取的 stateObservationLines 引用 TianShuAPI，测试未提供全局 stub，与换行符无关"],
+    "unrelatedControl": ["tests/skills-manager.test.js 8/8 通过"],
+    "action": "未修改任何测试或门槛；仅记录区分结论，交原负责人复核"
+  },
+  "targetedTests": {
+    "command": "node --test tests/source-coverage-audit.test.js tests/data-source-lineage.test.js tests/data-source-lineage-invalid-catalog.test.js tests/multi-source-publisher-lineage.test.js",
+    "tests": 43,
+    "pass": 43,
+    "fail": 0,
+    "skipped": 0,
+    "newCases": 10
+  },
+  "wsl": "wsl.exe 被安全策略禁止，未绕过；按指令复用现有 GitHub Linux CI",
+  "ci": "推送独立候选分支后核对真实执行、跳过及准确提交；最终仍须通过原完整门禁",
+  "akshare": "安装受阻单列，未重启；沿现有合法登记源继续，不新增费用",
+  "rollback": "删除独立候选分支即可；dev / main / #1149 原分支、正式签收与生产均未改动",
+  "signoff": "不自行签收，交原负责人裁定"
+}

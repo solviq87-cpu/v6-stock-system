@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-120 最终收口裁决 #2 · C03/C37 与环境门实际回归、真实逐提交冒烟补证",
+  "date": "2026-12-25",
+  "head": "cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1",
+  "ruling": "【FAYO｜WB120后最终收口裁决】第 2 条",
+  "arbiter": "阿音",
+  "policy": "Linux 主 CI 草稿预检已通过；集中完成 C03/C37 及环境门实际回归，补齐真实逐提交冒烟证据，不伪造状态、不降低门禁、不重复跑无关测试",
+  "localRegression": [
+    {
+      "id": "C03",
+      "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+      "result": {"tests": 40, "pass": 33, "fail": 7, "cancelled": 0, "skipped": 0},
+      "baseline": "40/33/7（workbuddy-c03-pool-receipt-closure-20261224.json 阶段复验基线）",
+      "failureClassification": {
+        "posixPrivateModeGates": {"count": 6, "origin": "V6_BO/tests/closing-card-snapshot.test.js fixture 受 0700/0600 私有目录门影响的派生断言失败（100!==2、99!==1、时点偏移 30000ms、preseal:all 未置位、null.value）", "handling": "既有 ENV-WIN-PRIVATE-MODES 前置门，业务断言未执行，不计通过；不放宽 0700/0600 门"},
+        "flockGate": {"count": 1, "origin": "V6_BO/tests/shortline-close.test.js:146 studio fixture [fatal-runtime] uncaughtException，spawnSync('flock',['-n','3']) ENOENT（ENV-WIN-FLOCK）", "handling": "保留 withAccountLock 与原安全门，不绕过"}
+      }
+    },
+    {
+      "id": "C37",
+      "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+      "result": {"tests": 86, "pass": 62, "fail": 24, "cancelled": 0, "skipped": 0},
+      "baseline": "86/62/24（C37 原验收口径）",
+      "failureClassification": {
+        "posixPrivateMode0700": {"count": 23, "origin": "V6_BO/src/core/research-workspace-store.js:34 privateRoot「研究目录须为0700」", "handling": "既有 ENV-WIN-PRIVATE-MODES 前置门，业务断言未执行，不计通过"},
+        "flockGate": {"count": 1, "origin": "[fatal-runtime] uncaughtException; exiting for independent recovery（ENV-WIN-FLOCK）", "handling": "保留原安全门，不绕过"}
+      }
+    }
+  ],
+  "linuxRegression": {
+    "runner": "现有免费 GitHub Linux CI（ubuntu-24.04，零新增费用/服务器）",
+    "V6CI": {"runId": 51753896924, "verify": "success", "verifyWeb": "success", "draftPreflight": "passed"},
+    "UIBrowserGeometry": {"runId": 51753896969, "conclusion": "success"},
+    "ReleaseGateQuiescenceGuard": {"runId": 51753897027, "conclusion": "success"},
+    "PerCommitSmoke": {"runId": 51753891527, "headReceipt": "per-sha-cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1 = success", "perCommitEvidence": "success", "select": "success"},
+    "classification": "C03/C37 的 0700/0600、flock 及 symlink/EPERM 类失败在 Linux 主门禁复验下确认为环境差异；失败不计通过、不提前认定 C03/C37 完成，正式签收交阿音按原验收门裁定。"
+  },
+  "perCommitSmoke": {
+    "file": "docs/validation/wb120-per-commit-smoke-20261225.json",
+    "range": {"from": "29f1d797387e15aa84e196357ae75f5411fe2a27", "to": "cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1", "parentChain": "first-parent"},
+    "commitCount": 11,
+    "executedSmokeCount": 4,
+    "totals": {"pass": 421, "fail": 6, "skipped": 0, "syntaxChecked": 8, "jsonParsed": 21},
+    "failureClassification": "6 项为冻结常量组合中已登记的 3 项 git show HEAD 自指基线漂移门（分别在 07e070a5 与 e9bbf7d9 两个提交触达的测试组合中出现），非本批引入；不降低门禁、不虚假签收",
+    "statusPolicy": "本地真实执行证据；不发布/不伪造 GitHub 提交状态。V6 PR Commit Coverage 的 missing-smoke-status 属合并历史结构性缺口，仍交阿音裁定。"
+  },
+  "boundaries": [
+    "不降低门禁、不删除/放宽断言、不伪造状态、不提前认定 C03/C37 完成",
+    "只跑各提交实际触达的测试组合并缓存复用，不重复跑无关测试",
+    "零新增费用、不合并 dev、不部署、不实发、不实盘交易、不擅自签收"
+  ]
+}

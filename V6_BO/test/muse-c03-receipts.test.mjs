@@ -6,7 +6,7 @@ import { createV6MatchesSnapshotStore } from '../src/core/v6-matches-snapshot.js
 import { quantUniverse } from '../src/core/candidate-scan-coverage.js';
 import { page,display } from '../src/server/close-scan-runtime.js';
 import { projectMarketCardQuotes } from '../src/core/dashboard-view.js';
-import { POOLS,closedPoolArchiveState,emptyPoolOutcome,reviewDate,rowsFrom,poolReportedCount,poolMatchFirst,poolMatchAppend,poolMatchUrl,independentCardQuote,independentCardBaseQuote } from '../public/nova/market.js';
+import { POOLS,closedPoolArchiveState,emptyPoolOutcome,reviewDate,rowsFrom,poolReportedCount,poolMatchFirst,poolMatchAppend,poolMatchUrl,independentCardQuote,independentCardBaseQuote,shortlineScope } from '../public/nova/market.js';
 import { projectCardPrices } from '../public/nova/market-evidence.js';
 
 const day='2026-11-16',now=Date.parse(day+'T14:00:01+08:00'),version='a'.repeat(64);
@@ -89,7 +89,7 @@ test('C03 top-list counts cannot override unavailable, duplicate or partial rows
 // remain explicit even when both the GET and POST requests succeeded.
 test('C03 retains actual 2026-12-21 missing inputs in all eleven recorded responses',()=>{
  const src=readFileSync(new URL('../public/nova/muse-live.js',import.meta.url),'utf8');
- const scope={closedPoolArchiveState,poolReportedCount,reviewDate,document:{createElement:()=>({})},state:{},
+ const scope={closedPoolArchiveState,poolReportedCount,reviewDate,shortlineScope,document:{createElement:()=>({})},state:{},
   archiveCheck(){},text:String,stamp:String,num:n=>Number.isFinite(n)?String(n):'未知',kv:JSON.stringify};
  vm.runInNewContext(src.slice(src.indexOf('function dateOf('),src.indexOf('function sameDayRows('))+
   src.slice(src.indexOf('function poolReceipt('),src.indexOf('function reviewGroupCoverage(')),scope);

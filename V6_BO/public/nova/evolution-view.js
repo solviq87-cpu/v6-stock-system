@@ -351,7 +351,7 @@ export function renderEvolution(ctx){
      facts([['实际取得时点',dateTime(item.inputKnownAt)],['未算原因',item.reason||'已列证据与适用限制']]),evidence({数值:item.metrics,限制:item.limits,证据摘要:item.evidenceIds})))),
    details('研究校验、缺失与共同样本对照',h('p',{class:'fy-muted'},'运行原诊断后读取。仅比较同一候选范围、版本、成本和成熟结果；缺少研究前提时保留未知，尚未认证样本外增益。'),
     (diagnostics||s.diagnostics)?.stage4Validation?.reason?h('p',{},(diagnostics||s.diagnostics).stage4Validation.reason):null,
-    ...arr((diagnostics||s.diagnostics)?.stage4Validation?.items).map(item=>details(item.taskId+' · '+({E04:'缺失输入',E05:'冻结因子交互',E06:'跨窗口目标',E08:'分布外界限',F01:'伪事件对照',F02:'条件内排列',F04:'时序误差',F05:'同日配对',F08:'极端样本影响'})[item.taskId]+' · '+text(item.status),
+    ...arr((diagnostics||s.diagnostics)?.stage4Validation?.items).map(item=>details(item.taskId+' · '+({E03:'分组层级收缩',E04:'缺失输入',E05:'冻结因子交互',E06:'跨窗口目标',E07:'样本权重三口径',E08:'分布外界限',F01:'伪事件对照',F02:'条件内排列',F04:'时序误差',F05:'同日配对',F08:'极端样本影响'})[item.taskId]+' · '+text(item.status),
      facts([['实际取得时点',dateTime(item.inputKnownAt)],['样本外效果已认证',false]]),
      item.reason?h('p',{class:'fy-muted'},'资料尚未满足本项研究前提；原策略与权限不受影响。'):null,
      professionalDetails('原数值、样本与适用限制',evidence({数值:item.metrics,未算原因:item.reason,限制:item.limits,证据摘要:item.evidenceIds}))))),

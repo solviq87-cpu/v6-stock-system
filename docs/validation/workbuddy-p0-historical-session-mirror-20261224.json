@@ -1,0 +1,129 @@
+{
+  "id": "WB-20261224-28",
+  "phase": "①基线与P0修复",
+  "scope": "回补V6_WEB历史会话镜像的交易所开盘边界、参考价和回执时点合同，并将WB-25新增四组纯函数镜像纳入总注册表；不改后端历史会话、交易规则或既有镜像实现",
+  "baseline": {
+    "head": "2d55141a0cbffe43807498383d27311969e57164",
+    "headId": "WB-20261224-27",
+    "parent": "defc241d6302407ca33da64b2470636f84275ffa",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/engineering-source-mirrors.test.js V6_BO/tests/phase4-execution-limit-integrity.test.js",
+    "tests": 28,
+    "pass": 25,
+    "fail": 3,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 532.1822,
+    "failures": [
+      "V6_WEB/src/vendor/historical-session.js与后端源漂移",
+      "every BO/WEB same-name source is registered注册表拒绝WB-25新增但未登记的四组同名源",
+      "phase4浏览器历史会话精确镜像断言失败"
+    ],
+    "historicalSessionBlobs": {
+      "backend": "bbeafc6c72ecbba2b221d0cb574eadd5da082188",
+      "browser": "3a6ccd4ed36d2444d711a640f6a24bc484c488dc"
+    },
+    "boundary": "失败均为纯函数源码或Node原生浏览器模块断言，不涉及0700/0600、flock、符号链接、外部网络或真实账户"
+  },
+  "rootCause": {
+    "browserDrift": "浏览器历史会话仍只读upperLimit/lowerLimit和corporateAction.referenceClose，缺少后端已有openingLimitError、limitUpPrice/limitDownPrice/limitReferencePrice别名、整数分及冲突校验、limitKnownAt开盘可知门，以及openingLimitError/historicalCloseClock导出",
+    "oppositeSideReview": "逐字节对齐探针额外确认opposite-side必须使用已归一的lower/upper别名，不能只迁移请求方向边界而保留旧字段",
+    "registryDrift": "WB-25新增model-evidence-clock、research-context-evidence、observed-market-timing、a-share-calendar四组镜像，browser-contract-parity已覆盖其用途，但engineering-source-mirrors总注册表仍缺四项，当前BO/WEB同名JS实际共14种",
+    "decision": "逐字节回补真实后端历史会话实现，并把四组既有镜像加入pairs；不注册为异构投影、不删除注册门、不修改后端规则"
+  },
+  "implementation": {
+    "browserMirror": {
+      "source": "V6_BO/src/strategy/historical-session.js",
+      "target": "V6_WEB/src/vendor/historical-session.js",
+      "blobBefore": "3a6ccd4ed36d2444d711a640f6a24bc484c488dc",
+      "blobAfter": "bbeafc6c72ecbba2b221d0cb574eadd5da082188",
+      "sourceUnchangedBlob": "bbeafc6c72ecbba2b221d0cb574eadd5da082188",
+      "sha256After": "faca30a652afde40866e77cd212a71922118550f7a68b912c47c3e06dbf4f8db",
+      "bytesAfter": 15143,
+      "byteIdentical": true
+    },
+    "registryTest": {
+      "file": "V6_BO/tests/engineering-source-mirrors.test.js",
+      "blobBefore": "b55a709e7ff1c86903f3b112dffa9eae2a736641",
+      "blobAfter": "5d94e5a2ff4e78b6a275b3ed9111cb68879a7190",
+      "change": "pairs新增model-evidence-clock、research-context-evidence、observed-market-timing、a-share-calendar四个既有逐字节镜像，原heterogeneous投影和完整同名扫描不变"
+    },
+    "behaviorTest": {
+      "file": "V6_BO/tests/phase4-execution-limit-integrity.test.js",
+      "blobBefore": "02e26c48f5f3b4a1244536c3de97bf55eafcf2f4",
+      "blobAfter": "8c28e7c281b5fcc0d458d7be2240e08b87036cf0",
+      "change": "新增真实浏览器模块的交易所别名有效例、缺limitKnownAt拒绝、上下界冲突拒绝、非整数分拒绝及historicalCloseClock平价",
+      "assertionsAdded": 6,
+      "assertionsRemovedOrRelaxed": 0
+    }
+  },
+  "verification": {
+    "after": {
+      "command": "node --test V6_BO/tests/engineering-source-mirrors.test.js V6_BO/tests/phase4-execution-limit-integrity.test.js",
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 290.6427,
+      "additionalTestsFromBaseline": 5
+    },
+    "coveredBehavior": [
+      "14项逐字节镜像与完整BO/WEB同名源注册扫描全部通过，新增同名文件仍不能绕过登记",
+      "有效limitUpPrice/limitDownPrice及开盘前limitKnownAt在浏览器与后端返回一致且允许非锁定开盘价",
+      "缺失limitKnownAt时，即使边界数值有效也失败关闭",
+      "limitUpPrice与upperLimit冲突、limitDownPrice非整数分均返回与后端完全相同的拒绝回执",
+      "opposite-side同样消费归一化别名，historicalCloseClock与后端一致",
+      "原容量、股数、成交额、涨跌停、最小变动价位、除权参考价、历史快照和真实账本成交反例继续通过"
+    ],
+    "syntax": {
+      "changedMirrorAndTwoTestsNodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-28后重跑完整npm test；33项联合结果不改写WB-18完整Windows失败汇总",
+    "browserGeometryAndRealDevices": "未执行Chromium九视口、真机或视觉验证；本批证据仅覆盖Node原生加载的真实浏览器模块、逐字节镜像和纯函数行为"
+  },
+  "unchanged": {
+    "backendHistoricalSessionBlob": "bbeafc6c72ecbba2b221d0cb574eadd5da082188",
+    "registeredExistingMirrorBlobs": {
+      "model-evidence-clock.js": "487bc6b756565a8ef9a898da21088bd53595df96",
+      "research-context-evidence.js": "df86fafcf55284f7180b7118a46d4fb54e219f49",
+      "observed-market-timing.js": "ac1e08757061f44ba2167c5531fb2c4b35763a7a",
+      "a-share-calendar.js": "b38cfc0c389861411bf139f7e43680bb26007533"
+    },
+    "backendStrategyAndTradingRules": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-28独立提交恢复WB-27旧浏览器历史会话及两份测试；先逆序回退后续依赖，保留修前25/28、修后33/33与最终逐字节相等证据"
+}

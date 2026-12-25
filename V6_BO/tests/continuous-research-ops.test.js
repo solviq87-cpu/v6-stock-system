@@ -41,8 +41,12 @@ test('篡改状态文件不能伪造四策略绩效，恢复必须重验运行�
  assert.equal(restarted.status().lastSummary.runId,first.summary.runId);
 });
 test('输入软链接和非法轮询间隔在运行前被拒绝',t=>{
- const f=setup(t),link=path.join(f.folder,'link.json');fs.symlinkSync(f.historyPath,link);
- assert.throws(()=>makeOperations({...f,historyPath:link}),/符号链接/);
+ const f=setup(t),link=path.join(f.folder,'link.json');let fileLinkCreated=true;
+ try{fs.symlinkSync(f.historyPath,link,'file');}catch(e){
+  if(process.platform==='win32'&&['EPERM','EACCES'].includes(e.code)){fileLinkCreated=false;t.diagnostic('Windows文件符号链接权限不可用；原初始化链接拒绝子断言保留给适用环境，轮询间隔反例仍执行');}
+  else throw e;
+ }
+ if(fileLinkCreated)assert.throws(()=>makeOperations({...f,historyPath:link}),/符号链接/);
  assert.throws(()=>makeOperations({...f,pollMs:10}),/间隔/);
 });
 test('本地双端研究界面只读、鉴权、禁缓存，报告与健康接口一致',async t=>{
@@ -90,8 +94,14 @@ test('缺少历史或可选证据时保持待补数据，后续导入后自动�
 test('待补路径被符号链接替换时拒绝读取，不把错误输入当缺数',t=>{
  const f=setup(t),missing=path.join(f.folder,'later.json'),ops=makeOperations({...f,historyPath:missing});
  assert.equal(ops.runOnce().reason,'waiting-for-data');
- fs.symlinkSync(f.historyPath,missing);
- assert.match(ops.runOnce().error,/符号链接/);assert.equal(ops.status().state,'failed');
+ let fileLinkCreated=true;
+ try{fs.symlinkSync(f.historyPath,missing,'file');}catch(e){
+  if(process.platform==='win32'&&['EPERM','EACCES'].includes(e.code)){
+   fileLinkCreated=false;fs.mkdirSync(missing);
+   t.diagnostic('Windows文件符号链接权限不可用；链接子断言保留给适用环境，本机继续验证目录替换不得当成待补输入');
+  }else throw e;
+ }
+ assert.match(ops.runOnce().error,fileLinkCreated?/符号链接/:/普通文件/);assert.equal(ops.status().state,'failed');
  assert.equal(ops.status().lastSuccess,null);
 });
 
@@ -111,11 +121,14 @@ test('经过原档案重放的重启无需再次makeBundle，状态篡改不能�
 });
 
 test('监控启动后程序文件变化要求重启，不能继续沿旧模块缓存回放',t=>{
- const f=setup(t),ops=makeOperations(f),original=fs.readSync;let changed=0;
+ const f=setup(t),ops=makeOperations(f),original=fs.readSync,open=fs.openSync,close=fs.closeSync;let changed=0,targetFd;
  const target=path.resolve(__dirname,'../analysis.js');
- fs.readSync=function(...args){const n=original.apply(this,args);if(n>0&&fs.readlinkSync('/proc/self/fd/'+args[0])===target){args[1][args[2]||0]^=1;changed++;}return n;};
+ // Track the actual bounded source-reader descriptor instead of requiring Linux /proc.
+ fs.openSync=function(p,...args){const fd=open.call(fs,p,...args);if(typeof p==='string'&&path.resolve(p)===target)targetFd=fd;return fd;};
+ fs.closeSync=function(fd){if(fd===targetFd)targetFd=undefined;return close.call(fs,fd);};
+ fs.readSync=function(...args){const n=original.apply(this,args);if(n>0&&args[0]===targetFd){args[1][args[2]||0]^=1;changed++;}return n;};
  try{assert.match(ops.runOnce().error,/程序文件已变化.*重启/);}
- finally{fs.readSync=original;}
+ finally{fs.readSync=original;fs.openSync=open;fs.closeSync=close;}
  assert.ok(changed>0);assert.equal(ops.status().successfulRuns,0);assert.equal(ops.status().lastSummary,null);
 });
 

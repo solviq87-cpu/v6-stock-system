@@ -83,3 +83,46 @@ test('future frozen dates, duplicate dates and corrupt pulse fail closed',()=>{
 });
 
 test('F50 original runtime health exposes only same-manifest bound local receipt',()=>{const M=require('../src/core/fayo-final-model-review'),id='a'.repeat(64),a=M.runtimeAttempt({manifestFingerprint:id,canonical:true,operatorMode:true,startedAt:pulse.observedAt,elapsedMs:1,outcome:pulse.outcome,lastStatus:pulse.lastStatus});const r=assess({manifestFingerprint:id,pulse:{...pulse,attempt:a,lastFailure:null}});assert.equal(r.runtimeReceipt.status,'local-process-receipt');assert.equal(r.runtimeReceipt.attempt.elapsedMs,1);assert.equal(r.verifiedLive,false);assert.equal(r.trainingProgressCertified,false);});
+
+const {runtimeAttempt}=require('../src/core/fayo-final-model-review');
+const fingerprint='a'.repeat(64);
+const legalAttempt=()=>runtimeAttempt({manifestFingerprint:fingerprint,canonical:true,
+ operatorMode:true,startedAt:pulse.observedAt,elapsedMs:1,outcome:pulse.outcome,
+ lastStatus:pulse.lastStatus});
+
+test('反例：被改写的本地运行回执不得被当作近期有效心跳',()=>{
+ const forged={...legalAttempt(),canTrade:true};
+ const r=assess({manifestFingerprint:fingerprint,
+  pulse:{...pulse,attempt:forged,lastFailure:null}});
+ assert.equal(r.runtimeReceipt.status,'invalid-runtime-receipt');
+ assert.equal(r.runtimeReceipt.currentManifestMatches,null);
+ assert.ok(r.issues.includes('invalid-runtime-receipt'),'无效回执必须进入既有 issues');
+ assert.notEqual(r.status,'recent-heartbeat-only-not-live-certified');
+ assert.equal(r.status,'watch-not-confirmed');
+ assert.equal(r.verifiedLive,false);
+ assert.equal(r.canTrade,false);
+});
+
+test('反例：清单不匹配或未知的运行回执同样 fail-closed',()=>{
+ const r=assess({manifestFingerprint:'b'.repeat(64),
+  pulse:{...pulse,attempt:legalAttempt(),lastFailure:null}});
+ assert.equal(r.runtimeReceipt.status,'manifest-unmatched-or-unknown');
+ assert.equal(r.runtimeReceipt.currentManifestMatches,false);
+ assert.ok(r.issues.includes('runtime-manifest-unmatched'));
+ assert.notEqual(r.status,'recent-heartbeat-only-not-live-certified');
+ assert.equal(r.status,'watch-not-confirmed');
+});
+
+test('正例：合法同源回执与 pulse 无 attempt 的旧心跳保持原状态与 issues',()=>{
+ const legal=assess({manifestFingerprint:fingerprint,
+  pulse:{...pulse,attempt:legalAttempt(),lastFailure:null}});
+ assert.equal(legal.runtimeReceipt.status,'local-process-receipt');
+ assert.equal(legal.runtimeReceipt.currentManifestMatches,true);
+ assert.equal(legal.status,'recent-heartbeat-only-not-live-certified');
+ assert.deepEqual(legal.issues,[]);
+ const legacy=assess();
+ assert.equal(legacy.runtimeReceipt.status,'unknown');
+ assert.equal(legacy.heartbeat.status,'recent-heartbeat-observed');
+ assert.equal(legacy.status,'recent-heartbeat-only-not-live-certified');
+ assert.deepEqual(legacy.issues,[]);
+});

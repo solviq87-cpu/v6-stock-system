@@ -92,6 +92,16 @@ test('22.b index path binds a continuous calendar and the baseline without subst
  assert.equal(r.volumeRatio,null);
  assert.equal(r.classification,'unknown');
  assert.equal(r.confirmationSessions,1);
+ assert.equal(r.candidateFactor.id,'22.b:0.1.0');
+ assert.equal(r.candidateFactor.consumer,'src/core/close-shanghai-index.js#closeIndexPath');
+ assert.equal(r.candidateFactor.status,'descriptive-unvalidated');
+ assert.equal(r.candidateFactor.preregistered,false);
+ assert.equal(r.candidateFactor.holdoutInspected,false);
+ assert.equal(r.candidateFactor.trialBudgetConsumed,false);
+ assert.equal(r.candidateFactor.shadowWorkerEligible,false);
+ assert.equal(r.candidateFactor.promotionEligible,false);
+ assert.equal(r.canTrade,false);
+ assert.equal(r.canNotify,false);
  assert.equal(read(stock,[4,7,0,10]).quantityRatio,null);
  assert.equal(read({...stock,retrievedAt:at+1}),null);
  assert.equal(read({...stock,records:stock.records.filter((_,i)=>i!==1)}),null);

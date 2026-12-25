@@ -6,6 +6,7 @@ const {readBoundedEvidenceBytes} = require('../core/bounded-evidence-json');
 const {withAccountLock} = require('../core/account-process-lock');
 const {aShareCalendarDate, MAX_MARKET_INSTANT} = require('../core/a-share-calendar');
 const {adaptCachedKline} = require('./cached-kline-adapter');
+const {syncDirectory:syncDirectoryHandle} = require('../server/settings-paths');
 
 const allowed = new Set(['imported','simulated','eastmoney-cache','akshare-cache','tonghuashun-cache']);
 const codeOk = code => /^\d{6}$/.test(String(code));
@@ -117,7 +118,7 @@ function createPersistentResearchCache(adapt) {
     };
     const syncDirectory=()=>{
       const directory=fs.openSync(dir,fs.constants.O_RDONLY|(fs.constants.O_DIRECTORY||0));
-      try{fs.fsyncSync(directory);}finally{fs.closeSync(directory);}
+      try{syncDirectoryHandle(fs,directory);}finally{fs.closeSync(directory);}
     };
     const file=path.join(dir,code+'.json');
     const publicationIssue=value=>Object.assign(Error('缓存已发布，持久性或清理未确认'),
@@ -131,7 +132,10 @@ function createPersistentResearchCache(adapt) {
       try{
         const evidence=readBoundedEvidenceBytes(file,readOptions);
         if(checkedPacket(evidence.raw,code).hash!==value.hash)throw Error('缓存已变化，请重新核对');
-        handle=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
+        // Windows cannot fsync a read-only file handle. Use a writable handle only
+        // to flush the already verified inode; no bytes are written or replaced.
+        const access=process.platform==='win32'?fs.constants.O_RDWR:fs.constants.O_RDONLY;
+        handle=fs.openSync(file,access|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
         const unchanged=()=>identity(fs.fstatSync(handle,{bigint:true}))===identity(evidence.stat)&&
           identity(fs.lstatSync(file,{bigint:true}))===identity(evidence.stat);
         if(!unchanged())throw Error('缓存身份已变化，请重新核对');

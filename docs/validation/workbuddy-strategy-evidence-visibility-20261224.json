@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-11",
+  "date": "2026-12-24",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "302ad9adc72baf33ac39e5350f1c3b496947a037",
+  "workItem": "第4段首批策略证据真实消费者接线与P0历史可见性门禁",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "scope": [
+    "historicalExplanations复用early-opportunity、sector-rotation、multihorizon-relative-strength和ohlc-volatility现有公式，并经complete-workbench真实消费者返回附加研究证据",
+    "early/sector在历史投影中只作附加证据；baseline candidateRationale重算隔离其对watchEligible、researchWatchlist顺序和review lane的影响",
+    "barEvidenceAsOf经historicalExplanations、scanUniverseWithRationale、universe-scanner传入validateFeed，在原evaluateCandidate前拒绝截止后才可见或未完成的声明K线",
+    "仅唯一末柱迟到且其他质量及feed新鲜度全部合法时，RPS才可使用此前可见历史前缀；该例外不恢复原评分、模型通过或观察资格",
+    "RPS逐窗口拒绝混合priceBasis、corporateAction、exRights和adjustmentEvent，并返回真实观察及收益起止日期",
+    "RPS组合closedResearchBarClock与dailyModelClock，统一处理revisedAt及revisionReceiptCovered、quoteAt、final和其他显式质量时钟，避免未来修订进入可见前缀",
+    "early-opportunity补识别adjustmentEvent，显式公司行为不再被缺字段别名绕过"
+  ],
+  "unchanged": [
+    "原策略阈值、正式权重、评分公式、QS44、六形态和36规则未调整",
+    "真实workbench对照中的backtest、paper、reconciliation和strategies保持相同",
+    "官方候选、canTrade、canNotify、账户权限、部署入口和通知权限未开放",
+    "原1229项分母、949项已签收、43候选、123待集成、64待开发、8盘中待验和42外部阻断不变"
+  ],
+  "redCounterexamplesBeforeFix": {
+    "command": "node --test V6_BO/tests/research-explanation-projection.test.js V6_BO/tests/multihorizon-relative-strength.test.js",
+    "tests": 24,
+    "pass": 20,
+    "fail": 4,
+    "observed": [
+      "early_low_base从原watchEligible=false变成true并进入观察池",
+      "early_volume_stall把原观察顺序600001、600002改为600002、600001",
+      "迟到末柱仍保留原97.8分和模型通过",
+      "合法RPS前缀断言与新增评分门禁同批执行"
+    ]
+  },
+  "independentAudit": {
+    "initialBlockingFinding": "末柱revisedAt晚于评估时点且没有覆盖修订的新receipt时，原评分已关闭，但RPS仍使用修订后的999价格并标currentSession=true",
+    "additionalBoundary": "stale feed叠加唯一末柱迟到时，原visiblePrefixResearchEligible仍可能为true",
+    "fixesVerifiedByFreshAgent": [
+      "未来revisedAt+999、迟到quoteAt+999、final:false+999均退回前一可见交易日，currentSession=false，逐字段等于显式删除末柱后的direct RPS",
+      "已发生但无新receipt覆盖的revisedAt同样只使用可见前缀；合法revisedAt+receivedAt covered对照保留当期证据",
+      "fresh feed合法前缀保留；stale feed、future feed、额外质量错误和重复证券均取消前缀资格",
+      "旧receipt配未来修订、旧receivedAt配过去修订、早sourceTimestamp掩盖晚quoteAt、final:0、complete:false及bar quality.fresh:false均失败关闭"
+    ],
+    "targetedTests": 31,
+    "targetedPass": 31,
+    "targetedFail": 0,
+    "independentProbesExitCode": 0,
+    "finalBlocking": false
+  },
+  "finalRegression": {
+    "command": "node --test <19个策略、行情身份和真实消费者测试文件绝对路径>",
+    "files": [
+      "V6_BO/tests/candidate-rationale.test.js",
+      "V6_BO/tests/close-sequence-research.test.js",
+      "V6_BO/tests/quant-research-numeric-boundaries.test.js",
+      "V6_BO/tests/dtl-strategy-history-boundaries.test.js",
+      "V6_BO/tests/early-opportunity-sector-phase.test.js",
+      "V6_BO/tests/feed-date-integrity-regression.test.js",
+      "V6_BO/tests/feed-scan-backtest.test.js",
+      "V6_BO/tests/multihorizon-relative-strength.test.js",
+      "V6_BO/tests/ohlc-volatility-research.test.js",
+      "V6_BO/tests/research-explanation-projection.test.js",
+      "V6_BO/tests/research-integration.test.js",
+      "V6_BO/tests/research-workbench.test.js",
+      "V6_BO/tests/sector-rotation-history.test.js",
+      "V6_BO/tests/market-feed-input-integrity.test.js",
+      "V6_BO/tests/feed-discrepancy-quarantine.test.js",
+      "V6_BO/tests/historical-indicator-context.test.js",
+      "V6_BO/tests/eight-core-opportunity-workbench.test.js",
+      "V6_BO/tests/eight-core-close-clock-and-failure-class.test.js",
+      "V6_BO/tests/intelligent-linkage-feed-pool-identity.test.js"
+    ],
+    "tests": 150,
+    "pass": 150,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 5199.7504,
+    "syntaxAndDiffCheck": true
+  },
+  "broaderWindowsSuiteLimits": {
+    "executedBeforeFinalClockFix": true,
+    "tests": 116,
+    "pass": 111,
+    "fail": 5,
+    "skipped": 0,
+    "failures": [
+      "complete-development时间夹具期望fallback但实际unavailable",
+      "eight-point-flow的research-watch-journal目录fsync在Windows返回EPERM",
+      "ohlc-volatility-http隔离studio启动fatal-runtime，未进入业务断言",
+      "strategy-registry-coverage两项Windows 0700权限位限制"
+    ],
+    "notClaimedAsFullSuitePass": true,
+    "requiredFollowup": "相关Windows目录同步与权限夹具继续分批修复；最终仍须Linux Node 22完整回归和发布兼容核验"
+  },
+  "effectivenessBoundary": {
+    "syntheticFixturesOnly": true,
+    "naturalMarketSample": false,
+    "icIrValidated": false,
+    "layeredBacktestValidated": false,
+    "outOfSampleValidated": false,
+    "costAndCapacityValidated": false,
+    "formalStrategyEnabled": false,
+    "note": "本批证明现有公式进入真实解释消费者及PIT/复权/风险边界，不证明因子有效性、超额收益或可交易性；后续仍须真实样本、IC/IR、分层、成本、样本外和walk-forward验证"
+  },
+  "nextBatchCandidates": [
+    "把已计算但被投影丢弃的closeSequenceResearch以白名单描述字段接回主历史解释，后验replay继续隔离",
+    "复用public-factor-features及factorHistory隔离接入独立publicFactorResearch，不重复实现CORD/VSUMD/WVMA/Amihud",
+    "评估A08下行偏差与MAD稳健波动进入主历史风险解释的计算预算和交易日历门"
+  ],
+  "openSourceBoundary": "Qlib、RQAlpha、VeighNa固定源码与许可证深读已完成；本批未移植其代码，独立蒸馏证据与后续消费者反例另批封存",
+  "releaseCompatibility": {
+    "changedReleaseMechanism": false,
+    "localWindowsFullCompatibilityPassed": false,
+    "requiredFollowup": "新准确SHA仍须Linux Node 22适用CI和发布兼容核验；本地Windows process.getuid限制不能计为通过"
+  },
+  "evidenceLimits": [
+    "本批只形成独立候选，不签收任何原编号，不修改Issue #168正式状态",
+    "未合并、未部署、未发送真实通知、未交易、未新增费用",
+    "16个策略族、64项候选和26项补充候选的全量实施仍未完成，本批不是第4段终点"
+  ],
+  "rollback": "回退WB-11提交即可恢复WB-10行为；保留全部私有档案和原始数据，后续依赖提交须先逆序回退"
+}

@@ -1,0 +1,116 @@
+{
+  "id": "UNIFIED-18 / WB-118",
+  "date": "2026-12-25",
+  "scope": "原1229项任务接力收口：#1150 WB117 与 PR #1149 最新候选无损整合、台账逐项核实、CI 真实根因修复、证据链接与逐提交冒烟、统一整合与完整回归",
+  "authority": "Issue #168 唯一正式台账；原 1229 项编号、分母与验收标准保持不变；不新增任务",
+  "integration": {
+    "mergeCommit": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+    "parents": ["29f1d797387e15aa84e196357ae75f5411fe2a27", "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d"],
+    "mergeBase": "c82505631c3ec60f2d92276f44a3a3a026297738",
+    "method": "git merge --no-ff（绕过代理 + openssl + HTTP/1.1 拉取 refs/pull/1149/head 后执行；逐字继承，原 SHA 未改写）",
+    "wb117Preserved": true,
+    "pr1149Inherited": true,
+    "conflicts": 0,
+    "pr1149Side": {"commits": 91, "files": 200, "added": 127, "modified": 73, "insertions": 38490, "deletions": 585},
+    "wb1150Side": {"commits": 155},
+    "changedInBoth": ["V6_BO/public/nova/operations.js", "V6_BO/public/nova/research.js", "V6_BO/public/nova/tianshu.html", "V6_BO/server.js", "V6_BO/src/core/daily-pick-review.js"],
+    "changedInBothContentConflicts": 0,
+    "closureHits": 10,
+    "signalHits": 2
+  },
+  "frozenBaselines": {
+    "diagnosticImplementationManifest": {"files": 456, "fingerprint": "cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1"},
+    "buildSignalRuleSourceManifest": {"status": "complete", "files": 25, "fingerprint": "422197402571641699f1e322e02679ad721cd078e3dd8ed5186ddfc18562d320"},
+    "fourNameLists": {"policyFiles": 16, "SEEDS": 26, "researchWorkspaceFiles": 24, "signalRuleManifestFILES": 25},
+    "historyEvidenceUntouched": true
+  },
+  "constantSync": {
+    "closureFingerprint": {"from": "7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9", "to": "cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1", "testFiles": 22, "occurrences": 22},
+    "signalFingerprint": {"from": "35480dd4832de4f58d8b679a1157647d019f06208dfd6a0de81d28cd112248ec", "to": "422197402571641699f1e322e02679ad721cd078e3dd8ed5186ddfc18562d320", "testFiles": 1, "occurrences": 1},
+    "assertionsRemovedOrRelaxed": 0
+  },
+  "ciRootCauseFix": {
+    "selfReferentialGates": {
+      "rootCause": "既有测试以 git show HEAD:<file> 作纯追加基线；合并后 HEAD 变为含本批追加段与 #1149 独立修改的 merge commit，基线漂移，属真实根因而非环境门",
+      "method": "按 UNIFIED-17 先例把基线钉到各测试引入前的不可变 SHA（断言强度不变、不放宽门）",
+      "pinned": [
+        {"test": "intelligence-decay-reasons-readout.test.mjs", "sha": "9a2b967988f0beea951891687000e91307dde2de", "result": "pass"},
+        {"test": "readiness-dtl-data-receipt-rows-display.test.mjs", "sha": "be9953c8a87d169af9d8cb3397361a4cca4d23d0", "result": "registered"},
+        {"test": "research-ledger-diff-readout.test.mjs", "sha": "cd7751090e8a3344eba55b50e156fba23448cd6e", "result": "registered"},
+        {"test": "risk-workbench-runtime-readout.test.mjs", "sha": "cad02af987bce62755257bd06e645814dcc48198", "result": "pass"},
+        {"test": "tianshu-readiness-mapping-readout.test.mjs", "sha": "63fc9678a1b61ff44177b085a9fec59ef272bc16", "result": "registered"}
+      ],
+      "passed": 3,
+      "registered": 3,
+      "registeredReason": "#1149 侧对 operations.js(39 行)、research.js(7 行)、tianshu.html(426 行) 有独立修改，工作树相对批前不可变基线的差异不再只有本批追加段；在不降低门禁前提下需原负责人按不可变 SHA + 差异归一化重钉，本批不放宽、不覆盖历史证据"
+    }
+  },
+  "taskbookReconciliation": {
+    "report": "docs/validation/wb118-taskbook-reconciliation-20261225.json",
+    "total": 1229,
+    "distribution": {"正式签收": 949, "仍需实际开发": 62, "已完成开发、等待集成": 121, "候选完成/复核": 47, "已完成开发、等待交易时段验证": 8, "外部条件阻断": 42},
+    "matchesLatestTarget": true,
+    "oldLedgerDeltaSlots": 8,
+    "realIdTransitions": 5,
+    "inheritanceRule": "已有成果直接继承，不因分支不同重复计数；949 已签收不重做"
+  },
+  "integrationDevelopmentClosure": {
+    "report": "docs/validation/wb118-integration-development-closure-20261225.json",
+    "integration": {"total": 121, "A": 34, "B": 33, "C": 26, "D": 28},
+    "development": {"total": 62, "A": 12, "B": 6, "C": 39, "D": 5},
+    "legend": "A 已闭合并可直接继承 / B 需补证或原负责人裁定 / C 真实缺口登记 / D 外部条件或交易时段登记",
+    "noDuplicateDevelopment": true,
+    "noDoubleCount": true
+  },
+  "evidenceLinks": {
+    "report": "docs/validation/wb118-evidence-links-20261225.json",
+    "documentsScanned": 125,
+    "refs": 1256,
+    "broken": 38,
+    "fixed": 38,
+    "resolvedAfterFix": 1256,
+    "cause": "证据实际位于 V6_BO/docs/validation/，交接文档引用缺前缀",
+    "changedDocs": ["HANDOFF.md", "DEPLOYMENT.md", "docs/validation/fayo-1149-handoff-latest.md"],
+    "evidenceValuesUnchanged": true
+  },
+  "perCommitSmoke": {
+    "report": "docs/validation/wb118-per-commit-smoke-20261225.json",
+    "commits": 168,
+    "executedSmoke": 33,
+    "nodeTestRuns": 14,
+    "nodeCheckFiles": 24,
+    "pass": 345,
+    "fail": 42,
+    "skipped": 0,
+    "failureNature": "整合前旧指纹/四名单 ERR_ASSERTION（本批已一次同步常量）；另有 1 个 180s 超时复核补正，均如实记录未隐瞒",
+    "executedOnIntegratedHead": true
+  },
+  "fullRegression": {
+    "constantTestCombo": {"tests": 196, "pass": 193, "fail": 3, "skipped": 0},
+    "constantComboFailures": "3 项均为已登记的合并基线漂移自指门（readiness-dtl / research-ledger / tianshu-mapping）",
+    "C37": {"tests": 86, "pass": 62, "fail": 24, "skipped": 0, "matchesBaseline": true},
+    "C03": {"tests": 40, "pass": 33, "fail": 7, "skipped": 0, "matchesBaseline": true, "failedIds": [13, 14, 16, 22, 27, 29, 38]},
+    "npmRunCheck": {"exit": 0, "failures": []},
+    "gitDiffCheck": 0,
+    "syntax": "changed JS/MJS all pass node --check",
+    "conditionalSkips": 0
+  },
+  "remainingRegistered": [
+    "3 项合并基线漂移自指门（不放宽，待原负责人按不可变 SHA + 差异归一化重钉）",
+    "research-context-request-budget.test.js 12/13/1 既有失败（在 2524a82f 与接线前 HEAD 上同样存在，非本批引入）",
+    "62 待开发中 C39 真实缺口、121 待集成中 C26 真实缺口（见闭合核实报告，禁止擅自开发）",
+    "47 候选复核按原验收条件补证后交原负责人裁定",
+    "8 盘中待验与 42 外部阻断按实际条件登记（真实交易时段、供应商授权、跨年官方日历、外部账本）",
+    "C03/C37 正式签收需 Linux CI 复核 Windows 0700/0600、flock、python3、symlink/EPERM、HTTP fixture 环境门",
+    "凤凰九项评分仅候选研究，转正式策略需样本外回测与成本/可成交性验证"
+  ],
+  "boundaries": [
+    "零新增费用",
+    "不擅自签收（C03/C37 未签收）",
+    "不合并到 dev / 不部署 / 不实发通知 / 不实盘交易",
+    "未加 schedule、未解禁 publisher=retired、未新增计划任务或消息渠道",
+    "不新增任务、不改 1229 项编号/分母/验收标准",
+    "不重复开发、不重复计数、不循环空耗积分",
+    "推送只走 PR #1150 原候选分支 workbuddy/fayo-lineage-coverage-20261223 并核实远端 SHA"
+  ]
+}

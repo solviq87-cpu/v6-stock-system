@@ -391,6 +391,10 @@ function readEpisodeReport(file){
  * inspect the prior worker and its immutable trial archives.
  */
 const HEARTBEAT_NAME='.shadow-worker-heartbeat.json';
+// scripts/factor-health.js evaluate writes the sealed input-quality diagnostic
+// into the SAME private model directory that the health command already reads.
+// Absence is an explicit "no diagnostic supplied", never fabricated evidence.
+const FACTOR_HEALTH_REPORT='factor-health-diagnostic.json';
 const {runtimeAttempt,validAttempt}=require('../src/core/fayo-final-model-review');
 function writeWatchHeartbeat(dir,{now=Date.now(),intervalMs=60000,
  outcome='tick-success',lastStatus='unknown',attempt=null}={}){
@@ -436,6 +440,21 @@ function readWatchHeartbeat(dir){
   throw Error('研究心跳内容完整性无效');
  return body;
 }
+function readFactorHealthDiagnostic(dir){
+ const file=safeNew(path.join(dir,FACTOR_HEALTH_REPORT));
+ try{
+  const stat=fs.lstatSync(file);
+  if(!stat.isFile()||stat.isSymbolicLink())
+   throw Error('因子健康诊断档案不是普通私有文件');
+ }catch(e){if(e.code==='ENOENT')return null;throw e;}
+ // Reuse the original bounded, symlink-checked private JSON reader; a
+ // malformed/oversized/substituted archive fails closed instead of being
+ // skipped, while a genuinely absent archive keeps the legacy receipt.
+ const report=readJson(file);
+ if(report?.mode!=='factor-health-diagnostic')
+  throw Error('因子健康诊断档案模式无效，拒绝跳过');
+ return report;
+}
 function runHealth({manifestFile,outputDir,now=Date.now()}={}){
  const conf=parse(['health',manifestFile,outputDir]);
  const manifest=readJson(conf.manifestFile);
@@ -462,9 +481,11 @@ function runHealth({manifestFile,outputDir,now=Date.now()}={}){
   cooldown=latestCooldown(conf.outputDir,accepted),
   registration=latestCandidateRegistration(conf.outputDir,accepted,trial),
   budget=globalTrialBudget(conf.outputDir,days),
-  pulse=readWatchHeartbeat(conf.outputDir);
+  pulse=readWatchHeartbeat(conf.outputDir),
+  factorHealth=readFactorHealthDiagnostic(conf.outputDir);
  return assessShadowRuntimeHealth({now,signalDays:days,reportFilesPresent,
-  accepted,trial,cooldown,registration,budget,pulse,manifestFingerprint:manifest.integrity});
+  accepted,trial,cooldown,registration,budget,pulse,factorHealth,
+  manifestFingerprint:manifest.integrity});
 }
 function withResearchLock(dir,work){
  const lock=safeNew(path.join(dir,'.shadow-worker.lock'));

@@ -1,0 +1,42 @@
+{
+  "id": "WB-20261225-116-RULING",
+  "title": "闭包指纹基线变更与总市值真实口径 —— 需单独裁决",
+  "date": "2026-12-25",
+  "trigger": "用户裁决 1=A（逐字继承同花顺官方历史回退并验证真正热备）与裁决 6（必须是真实总市值；确需修改指纹再单独裁决，不能为保指纹而放弃正确口径）",
+  "fingerprintChange": {
+    "old": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4",
+    "new": "dc04a878a22402d9bf1a39c15fdcd20532ae1dd9b492aea929fbbdce2994185f",
+    "closureFiles": 456,
+    "closureFilesUnchanged": true,
+    "soleChangedClosureFile": "src/core/market-request-governor.js",
+    "shaBefore": "459d3f3aaee9236250fb85fae6472b8189ac2cf92758938902d0a458fa71c2d8",
+    "shaAfter": "8493f69cc172dcc840e71d35f724d4008a41680f244066e4cbb871d82f2865d7",
+    "cause": "37c0300ef45a07169c1c7822c8e4bd8a5febd943（用户裁决 1=A 逐字继承）把 fuyao.aicubes.cn 归入 provider=ths 与 legacyOtherEligible，使官方同花顺历史回退与三源热备共享同一物理预算/冷却/熔断。此改动是正确热备口径所必需，不可为保旧指纹而撤销。",
+    "affectedAssertions": 20,
+    "affectedTestSample": "V6_BO/tests/history-session-inventory-limit-gate.test.mjs:6 断言 assert.equal(manifest.fingerprint, FINGERPRINT) 实测 actual=dc04a878… expected=8ed5dc7b…；同类常量见 eight-point-watch-journal-receipt.test.mjs:17 等 20 个测试文件",
+    "affectedDocs": ["HANDOFF.md", "DEPLOYMENT.md", "docs/validation/fayo-1149-handoff-latest.md", "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:51"],
+    "noSelfHelp": "本批未擅自批量改写 20 个硬编码常量、未改断言、未冻结新基线、未覆盖历史证据；仅定位根因并集中登记，等待单独裁决。"
+  },
+  "marketCapFinding": {
+    "ruling": "裁决 6=A：必须是真实总市值",
+    "alreadyCorrect": "行情主链已使用真实总市值：em.js:745 mktcap:numeric('f20')（东财 f20 总市值）与 floatCap:numeric('f21')（流通市值）分离；em.js:2939 mktcap:scaled(f[45],8)、em.js:3020-3030 observedFlowNumber(d.mktcap) 均按总市值口径。",
+    "notConfused": "四池链只暴露 floatCapCny:number(row.ltsz)（src/core/public-market-context.js:60），命名与语义均为流通市值，系统未把流通市值冒充总市值；凤凰九项评分的 25~200 亿档位也明确标注为流通市值口径，不与本人筛选总市值 50~150 亿元混用。",
+    "remainingGap": "东财四池响应的 tshare（总市值）尚无独立字段承载；本人筛选总市值口径（沪深主板 50 至 150 亿元）在四池数据链缺独立字段，见 V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json:81-86,162。",
+    "costOfCorrectWiring": [
+      "src/core/public-market-context.js（parsePool）在 456 文件诊断闭包内，接线必改闭包指纹",
+      "server.js 在 signal-rule-manifest.js:5 FILES(25) 名单内，接线必改名单/指纹代价",
+      "因此正确口径接线与本次指纹基线变更应合并为一次单独裁决，不擅自接线、不混用流通市值、不补零"
+    ],
+    "decisionPrinciple": "不为保指纹而放弃正确口径；也不在未经单独裁决前擅自改动闭包/名单。"
+  },
+  "newModulesOutsideClosure": [
+    "V6_BO/src/core/shadow-rollback-executor.js",
+    "V6_BO/src/server/http-watch-journal.js",
+    "V6_BO/src/server/research-worker.js（原有文件，不在 456 闭包）"
+  ],
+  "rulingOptions": {
+    "A_recommended": "确认 dc04a878a22402d9bf1a39c15fdcd20532ae1dd9b492aea929fbbdce2994185f 为 37c0300e 继承后的新闭包基线；同步 20 个测试常量与三处交接文档（历史证据文件不改，保留原值作为历史记录）；并授权 tshare 真实总市值接线（允许再改一次闭包指纹与 signal 名单）",
+    "B": "仅确认新指纹基线，暂不授权 tshare 接线，总市值仍由行情主链 mktcap 承载、四池链保持 floatCapCny 不混用",
+    "C": "撤销 37c0300e 继承以恢复 8ed5dc7b 旧指纹（将丢失同花顺官方回退与真正热备，不建议）"
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-PHOENIX-MAPPING",
+  "batch": "WB-111",
+  "title": "凤凰《A股复盘工作台-技术交接-完整版-20261224.txt》对照：四文件/真实业务消费者核查、十项字段逐项映射与封单占流通市值消费链补齐",
+  "date": "2026-12-25",
+  "head": "eff6a3dc315ed5819004ae40bb76d261c88de0a6",
+  "root": "V6_BO",
+  "sourceDocument": {
+    "title": "《A股复盘工作台》技术交接文档（供绯曜 FAYO 开发者直接复用）",
+    "date": "2026-12-24",
+    "companionPackage": "A股复盘工作台-复刻代码包-20261224.zip",
+    "localReadPath": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/phoenix-handoff-20261224.txt",
+    "bytes": 42332,
+    "lines": 765,
+    "boundary": "原工作台源码运行在 Muse 平台 web artifact 运行时（slug agu-fu-pan-gong-zuo-tai），平台不提供源码导出；交接文档与 Python 复刻包是按 2026-12-24 真实接口响应、getrecap 全量 JSON、原始池落盘文件逐项核对后的可移植复刻实现，九项评分档位阈值由 15 只候选 parts 明细反推并标注 INFERRED。数据源均为公开网页接口、非授权数据服务，个人研究低频使用，接口无 SLA。"
+  },
+  "preflight": {
+    "remotePull": "批前正常快进推送 e5089e7f..eff6a3dc 成功（无 force），git ls-remote 与本地同为 eff6a3dc315ed5819004ae40bb76d261c88de0a6；工作树干净、无未推送提交。",
+    "ledgerRecheck": "workbuddy-total-taskbook-20261223.txt 与 docs/validation/fayo-1149-development.json#exclusiveCounts 五类 949 / 43 / 123 / 64 / 8 / 42（合计 1229）不变。",
+    "currentBatch": "本批为 UNIFIED-15 正常提交推送后自动接续，未丢弃 WB-107～110 在途有效成果。"
+  },
+  "designatedFiles": [
+    {
+      "file": "src/core/public-market-context.js",
+      "lines": 132,
+      "role": "统一公共行情研究底座：FLOW 资金流 + push2ex 涨停/炸板两池，parsePool 字段映射源自 AKShare stock/quote/stock_ztb_em.py",
+      "consumers": ["src/research/shortline-market-backfill.js:4 fetchReviewLimitPool", "src/core/close-review-evidence.js / src/core/relay-close-review.js", "src/server/close-fourteen-page.js:54", "public/nova/close-review.js cloudReport（extra.sealed.records）", "tests/public-market-context.test.js", "tests/backend-pool-source-evidence.test.js"]
+    },
+    {
+      "file": "src/research/shortline-market-backfill.js",
+      "lines": 410,
+      "role": "收盘历史补采与口径融合：东财跌停/昨涨停两池（emUrl）、同花顺涨停揭秘（thsUrl/thsBook）、Agu 收盘复盘、打板客连板梯队，createMarketBackfill 输出 rows/structurePools/fieldSources",
+      "consumers": ["src/research/market-recovery.js:7 fields", "src/core/close-review-evidence.js", "public/nova/close-review.js（promotion.stages / distribution / dabanke）", "tests/shortline-structure.test.js", "tests/shortline-market-backfill*.test.js"]
+    },
+    {
+      "file": "src/research/auction-display.js",
+      "lines": 192,
+      "role": "09:25 竞价可成交性观察：同花顺 first/last_limit_up_time 识别 09:25 封板、腾讯逐笔成交与分时配对、截止冻结回执",
+      "consumers": ["src/core/quote-observation-view.js quoteSourceIsLiveObservation", "src/core/public-market.js timestamp / quoteTransportFailureKind", "tests/auction-display*.test.js", "canTrade:false / canNotify:false"]
+    },
+    {
+      "file": "src/core/public-market.js",
+      "lines": 180,
+      "role": "并行公开报价：tencent / eastmoney / sina 三源、Referer 与 GB18030 解码、market-request-governor 调度、失败如实归类、canTrade:false / verifiedLive:false",
+      "consumers": ["src/research/auction-display.js:6", "src/core/research-curl-bytes.js", "src/core/market-request-governor.js", "public/nova/market.js conflictLines", "tests/market-proxy-transport.test.js", "tests/market-request-governor.test.js"]
+    }
+  ],
+  "existingInterfaces": {
+    "conclusion": "凤凰交接列出的东财四池、同花顺和新浪接口在绯曜均已存在且被真实业务消费者使用，本批零新增接口、零重复开发。",
+    "eastmoneyFourPools": {
+      "zt": "src/core/public-market-context.js:9 getTopicZTPool（sort=fbt:asc），em.js:952 fetchZTPool 主池（ut=7eea3edcaed734bea9cbfc24409ed989、pagesize=1000）",
+      "zb": "src/core/public-market-context.js:9 getTopicZBPool（sort=fbt:asc）",
+      "dt": "src/research/shortline-market-backfill.js:164-168 emUrl('down') → getTopicDTPool（sort=fund:asc），em.js:1034 跌停计数",
+      "yzt": "src/research/shortline-market-backfill.js:164-168 emUrl('yesterday') → getYesterdayZTPool（sort=zs:desc）",
+      "qdateGuard": "public-market-context.js:55 qdate→tradeDate、:62 complete 判定、:74 dateMatched 拒绝不同交易日；shortline-market-backfill.js:187 asDay(d.qdate)!==day 校验；与凤凰『qdate 校验防非交易日旧池冒充当日』同口径",
+      "emptyPoolGuard": "shortline-market-backfill.js:187 d.pool.length!==d.tc 拒绝；凤凰 2.1『sort 选错时 tc>0 但 pool=[]』同类防护"
+    },
+    "ths": "src/research/shortline-market-backfill.js:66-71 thsUrl（data.10jqka.com.cn/dataapi/limit_up/limit_up_pool，field=199112,10,9001,330324,133971,133970,1968584,3475914,9002,330329，filter=HS,GEM2STAR）、:72-97 thsBook；em.js:1089 fetchZTPoolThs 兜底、:1255 涨停原因批采；src/research/auction-display.js:54 fetchSeals",
+    "sina": "src/core/public-market.js:25 address id=sina → https://hq.sinajs.cn/list=；:125 Referer: https://finance.sina.com.cn/；:21 GBK 字段序解析；:81 decodeQuote gb18030。新浪 K 线接口见 public/nova/muse-multitimeframe-kline.mjs 等既有归档消费者",
+    "governance": "src/core/market-request-governor.js 统一供应商预算/频率/冷却、src/core/research-curl-bytes.js 传输、src/core/public-quote-redirect-policy.js 重定向拒绝；未另起调度或引擎"
+  },
+  "fieldMapping": [
+    {
+      "field": "封单金额",
+      "phoenix": "东财涨停池 fund（元，样本 002212 天融信 214427983 = 2.14 亿）；同花顺 order_amount（元）",
+      "fayo": "src/core/public-market-context.js:60 sealedFundsCny:number(row.fund)；em.js:986 sealAmount:observed(d.fund)、:1123/:1270 sealAmount:observedFlowNumber(x.order_amount)",
+      "consumers": "server.js:22279/:22323/:22416/:22423/:22635 构造 sealRatio/sealStrength 与 items；public/nova/market.js:402 detailedStockCard『封单额』；public/nova/close-review.js cloudReport→sealAmount→『封单金额』；src/core/relay-close-review.js:63/:116；src/research/shortline-v6-data.js:272/:315；src/core/intelligence-templates.js:39/:130",
+      "status": "已映射且消费链完整，本批不重复开发"
+    },
+    {
+      "field": "封单占流通市值",
+      "phoenix": "sealRatio = fund/ltsz*100（%），天融信 2.39%；九项评分『封单强度』20 分档位 >=5:20 >=3:17 >=2:14 >=1:10 >=0.5:6 其余2",
+      "fayo": "server.js:22280/:22419/:22638 sealStrength = 封单额/流通市值(%)（打板第一因子，>0.5% 强板 / <0.3% 弱板）；public/nova/market.js:402『封单 / 流通市值』；src/strategy/rule-comparison.js、analysis.js:1150/:1160 nextDayLimitProb 封单强度比；tests/fayo-news-action-boundary.test.js:192 缺项必须为 null",
+      "gap": "public/nova/close-review.js 的『涨停原因』逐股只读明细原为 8 项，cloudReport 已产出 floatCap 与 sealAmount 但未计算/展示该比值",
+      "fix": "WB-111：新增 export 纯函数 sealFloatCapRatioPct(row) 与 sealFloatCapFacts(row)，在既有 reasons 明细内以展开式追加『流通市值』『封单 / 流通市值』两项，并加固定口径标注；严格门仅当两项同源观测均有限、流通市值>0、比值在 0~100% 才计算，否则 '—'（既有 filter 自动剔除），不补零",
+      "status": "已有字段补齐消费链，零新增接口/引擎/卡片"
+    },
+    {
+      "field": "总市值",
+      "phoenix": "东财涨停池条目 tshare（总市值），ltsz 为流通市值；九项评分『流通市值』8 分档位 25~200 亿:8、10~25 或 200~400:6、其余3（口径明确为流通市值）",
+      "fayo": "public/nova/market.js:77 conflictLines 有 mktcap:'总市值' 冲突字段标签；public/nova/muse-live.js:1763/:1776/:2046 实时报价总市值展示；src/core/intelligence-visuals.js:95 热力图按总市值",
+      "gap": "东财四池 tshare 未被 public-market-context.js parsePool 或 em.js fetchZTPool 映射，server.js 无 mktcap/totalCapCny/tshare 字段；本人筛选总市值口径（沪深主板 50 至 150 亿元）在当前四池数据链无独立字段承载",
+      "caliber": "用户硬约束：本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不得与流通市值混用。现有 myrules.js:288 capLo:50/capHi:100 注释为『流通市值（亿）』、analysis.js:625 趋势票池 ≥50 亿明确用流通市值作保守代理（流通市值≥50 ⇒ 总市值必然≥50），均已声明两者不同口径；本批不擅自修改正式规则或阈值，并在新增标注中明示差异",
+      "ruling": "public-market-context.js 与 public-market.js 均在 diagnosticImplementationManifest 的 456 文件闭包内（改动会使 implementationFingerprint 变化），em.js 为 OUT 闭包但 S.ztPool 到 server.js items 的逐字段挑选需改 server.js（在 signal-rule-manifest.js:5 FILES(25) 名单内）。按既有名单/指纹代价裁决规则保留阻塞，不在本批伪造总市值或拿流通市值冒充",
+      "status": "缺失字段，合法来源已定位（同一东财四池响应的 tshare），须先裁决指纹/名单代价后接线"
+    },
+    {
+      "field": "首末封时间",
+      "phoenix": "东财 fbt 首封时间整数 92500=09:25、lbt 末封时间；同花顺 first/last_limit_up_time Unix 秒；九项评分『首封时间』15 分 <=09:35:15 <=10:00:12 <=11:30:8 <=14:00:5 其余2",
+      "fayo": "public-market-context.js:52 poolTime（6 位整数校验）、:60 firstSealTime / lastSealTime；em.js:987 firstSeal:sealTime(d.fbt)、:1259 firstTime；shortline-market-backfill.js:87-89 thsBook firstSealTime/lastSealTime 与 :84-85 时点门；auction-display.js:45-49 thsSeals 09:25 精确识别；src/core/shortline-structure.js sealTime",
+      "consumers": "server.js:22286/:22423/:22642 firstSeal、analysis.js:1218 H2 封板时间因子（一进二人群 n=602 实证）、public/nova/close-review.js『首次封板』『最后封板』、public/nova/market.js:402『开板次数』旁列、src/research/shortline-v6-data.js:417",
+      "status": "已映射且消费链完整；em.js 主池未取 lbt，但收盘复盘链由 public-market-context.js/thsBook 供应，不重复开发"
+    },
+    {
+      "field": "开板次数",
+      "phoenix": "东财 zbc、跌停池 oc；同花顺 open_num；九项评分『封板质量』10 分开板0:10、1:6、2:3、>=3:1；风险提示开板>=3",
+      "fayo": "public-market-context.js:60 breakCount:number(row.zbc)；em.js:986 breakCount:count(d.zbc)、:1124 observedFlowCount(x.open_num)；shortline-market-backfill.js:88 thsBook breakCount",
+      "consumers": "server.js:22286/:22423/:22642 nextDayLimitProb breakCount、myrules.js:211-213『首板·硬板·封单大』、public/nova/market.js:402、public/nova/close-review.js『开板次数』、src/core/intelligence-templates.js、public/nova/shortline/recognize.mjs",
+      "status": "已映射且消费链完整"
+    },
+    {
+      "field": "板型",
+      "phoenix": "同花顺 limit_up_type（一字板/换手板/T字板）；缺陷 6.3 一字板首封 09:25、开板 0 次天然吃满首封+封板质量 25 分，评分系统性偏向买不到的票；建议 A 硬过滤或 B 扣可买性分",
+      "fayo": "不依赖 THS 标签：analysis.js:183-190 isOneLineBoard 从 OHLC 判『开盘即涨停、全天贴在涨停价无波动』（可成交性证据），server.js:2174-2178 nd.oneLine/openGap、:20101/:21790 模拟盘买入封板票拦截、public/nova/shortline/catalog.json:527『一字板避坑因子』、_backtest_nd.js:36-39 单列次日一字板",
+      "assessment": "绯曜既有实现比凤凰标签层更严谨（有 OHLC 与真实可成交性证据、明确『买不到不追高』与单列统计），已覆盖缺陷 6.3 的修法目标；不重复开发同花顺标签型板型字段，不把标签当作催化成立或可买入认证",
+      "status": "以既有可成交性证据链覆盖，无需新增字段"
+    },
+    {
+      "field": "连板晋级",
+      "phoenix": "晋级率正确口径 = 昨首板(ylbc=1)中今日 lbc==2 数 / 昨首板数 = 7/27 = 25.9%；工作台 29.6%(8/27) 分子误含 2进3 广东鸿图（缺陷 6.5）；totalPromotionRate 9/32=28.125% 分子来源不明；修法分子分母同口径并页面标注",
+      "fayo": "public/nova/close-review.js:102-105/:154/:347 promotion.stages 按 level 分组，promoted/total 同口径逐档展示『昨日连板晋级』并标注『昨日至少二板』；shortline-market-backfill.js:190-191 emUrl('yesterday') outcomes、:370-395 cohorts（premium / leader / firstBoardPremium）、:303-313 positions levels/leaders/first；src/strategy/research-v2-limit-ladder-engine.js:34『一进二候选/二进三候选』",
+      "assessment": "绯曜按 level 分档的 promoted/total 已是分子分母同口径，无凤凰 6.5 的 8/27 混算缺陷；但『昨首板→今二板』的一进二晋级率没有独立分子分母展示（firstBoardPremium 是涨幅均值而非晋级率），如需该口径须补既有 ladder/outcomes 只读投影并真实验证，不在本批用估算冒充",
+      "status": "已有同口径分档展示；一进二晋级率独立口径登记为后续候选"
+    },
+    {
+      "field": "板块成员",
+      "phoenix": "recap sectors[{code,name,pct,ztCount,contCount,high,stockCodes}]、个股 concepts[]；缺陷 6.6 概念成分（885/886 概念代码与 stockCodes）来源未核实到可复现接口，板块强度 12 分与主线判断全受影响；修法成员源落盘留痕并标注来源与日期，或改用东财行业 hybk + 同花顺标签自建题材归组并明示口径差异",
+      "fayo": "em.js:1278 fetchStockBoards（东财 slist spt=3 取个股全部所属板块）、server.js secOfStock 四层归属 / themeOfSec、shortline-market-backfill.js:353-367 diffusion（thsTags/cls 财联社原池/aguTags 三源按 canonicalTheme 归组、完整封板池同题材助攻比例）、public/nova/close-review.js groups/themes（tags→groups→codes/roles）、src/research/shortline-v6-data.js:289 members",
+      "assessment": "绯曜已按凤凰 6.6 的『改用东财行业 + 同花顺标签自建题材归组并明示口径差异』实现，且 diffusion/clsPool 带来源与 receivedAt 留痕；未验证的 885/886 概念成分源未被伪造或补造，板块强度输入与主线判断均沿用既有归属链，不重复建卡",
+      "status": "以合法既有来源与口径标注覆盖，未验证成员源如实保留阻塞"
+    },
+    {
+      "field": "详细原因",
+      "phoenix": "同花顺 reason_type 标签 62/62 非空；reasonInfo 长文仅 50/62（缺陷 6.1），猜测路径 limit_up_reason/reason/limit_up_detail 均 404，不编造；修法标签层兜底展示、长文缺失标『详细原因未覆盖』、原因链最终以公告源核对为准",
+      "fayo": "src/core/limit-reason-evidence.js:8-37 normalizeReasonEvidence / reasonMatchesDay / applyDatedLimitReason（供应商时点、reasonTradeDate、reasonSource、日期冲突判 unknown，不用查询日期冒充原因日期）；em.js:1263 reason:reason_type、:1255 涨停原因批采；public/nova/close-review.js:56-95 acquiredReasons/existing/official/reasonSource/reasonUrl 与 reasonStatus『尚未取得与本交易日匹配的同花顺逐股原标注』；shortline-market-backfill.js:55-58 tags() 标签清洗",
+      "assessment": "与凤凰 6.1 修法一致：标签层兜底（永不空白）、长文缺失不编造、来源与交易日双重门；绯曜额外有 F10 复核与打板客梯队 reason 补充，均带来源标注",
+      "status": "已映射且消费链完整"
+    },
+    {
+      "field": "评分归因",
+      "phoenix": "九项评分满分 100（封单强度20/封单额15/首封时间15/封板质量10/换手率10/板块强度12/流通市值8/价格5/趋势与位置5），verdict >=65『能干』否则『观察』；档位 INFERRED 由 15 只候选 parts 反推；candidates.parts[{label,points,max,note}] 九项明细、conditions、risks、invalidation、planLossPct、gain5d、trendNote；建议评分档位用历史多日数据回测校准后再定版",
+      "fayo": "既有候选因子研究链：src/core/candidate-factor-registry.js、src/core/factor-candidate-prereg.js、src/core/factor-research-boundary.js、src/core/factor-shadow-candidate-proposer.js、src/core/factor-shadow-evolution.js、src/core/factor-daily-research-cycle.js、src/core/historical-validation.js；既有回测/归因消费者：public/nova/shortline/backtest.mjs:87（样本外字段集）、catalog.json 因子目录、public/nova/shortline/recognize.mjs、pattern-evidence.mjs、derived-factor-observations.mjs、public/assets/learning-workbench.js:49『事件命中不等于可交易收益』；正式模型 analysis.js:1150 nextDayLimitProb 14 因子（.kline_cache 涨停日切片实证口径）",
+      "constraint": "用户硬约束：九项评分只作为候选策略研究，经过多交易日样本外回测、交易成本及实际可成交性验证后才考虑正式使用，禁止缺失补零和固定 3% 亏损承诺。本批不把九项档位、verdict『能干/观察』、planLossPct=3 或失效位涨停价*0.97 接进任何正式准入、风险门、通知或交易链；不改变正式权重、策略池或签收状态",
+      "assessment": "绯曜已有『候选因子研究→预注册→样本外/交易成本/可成交性门禁→正式准入』的同形链路，凤凰 INFERRED 档位若引入只能走该链的候选侧并保留 INFERRED 标注；一字板可买性在绯曜由 auction-display.js / nd.oneLine / 模拟盘拦截提供独立证据，不靠评分降权",
+      "status": "仅登记为候选策略研究，未正式使用、未新增第二套引擎或卡片"
+    }
+  ],
+  "implementation": {
+    "file": "public/nova/close-review.js",
+    "diff": "+18/-1（OUT 闭包、非四份名单、非 signal FILES(25)）",
+    "changes": [
+      "新增 export function sealFloatCapRatioPct(row)：严格门仅当 floatCap 有限正数、sealAmount 有限非负、比值 100*seal/cap 有限且 0<=ratio<=100 才返回百分比数，否则 null（不补零、不拿成交额/总市值代入）",
+      "新增 export function sealFloatCapFacts(row)：返回 [['流通市值',money(row.floatCap)],['封单 / 流通市值',ratio==null?'—':format(ratio,2)+'%']]，复用既有 money/format 与 .filter(([,value])=>value!=='—') 自动剔除缺项",
+      "既有 reasons『涨停原因』明细数组在『封单金额』之后以 ...sealFloatCapFacts(chosen) 追加两项，既有 8 项、dl/dt/dd 结构、filter、渲染顺序与文案逐字保留",
+      "追加固定只读标注 h('small',{'data-seal-float-cap-note':true},SEAL_FLOAT_CAP_NOTE)：『封单 / 流通市值为只读描述性比值，只使用流通市值口径；本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不与流通市值混用；不等于可成交性、收益或风险认证。』"
+    ],
+    "boundaries": "纯只读展示接线，复用 cloudReport 已产出的 floatCap/sealAmount；无新增接口、请求、定时器、控件、写入、状态枚举、阈值、第二套引擎或新卡；不产出晋级/交易/通知结论；无 3% 亏损承诺、无缺失补零"
+  },
+  "verification": {
+    "newTest": "tests/close-review-seal-float-cap-readout.test.mjs（6 项）",
+    "green": "6/6/0、0 skipped；仓库根与 V6_BO 两种 cwd 均 6/6/0（显式 ROOT，无 cwd 依赖）",
+    "redGreen": "主代理以 git show HEAD:V6_BO/public/nova/close-review.js 覆盖生产文件做红态 6/1/5（5 项失败），恢复后 6/6/0；证明断言依赖本批生产改动而非恒绿。采用 namespace access 让 HEAD 态表现为『缺少严格门纯函数』的红断言而非 ESM 链接错误",
+    "realChain": "凤凰真实样本 fund=214427983 经 RECORD.sealedFundsCny/floatCapCny → cloudReport → view.rows[0].sealAmount/floatCap → sealFloatCapFacts 得 ['流通市值','50.00 亿']、['封单 / 流通市值','4.29%']；同时断言 cloudReport 既有 17 键、stats、promotion、poolRejections 合同逐字不变",
+    "negativeCases": "16 类缺失/非法/负/零市值/超范围负例全部返回 null 且比值显示 '—'；成交额与总市值额外字段不参与计算",
+    "adjacentCombination": "4 个既有相邻文件组合（close-review-history / close-review-evidence / local-close-review / fayo-shared-authority-http）：改前（HEAD 版 close-review.js）与改后同为 36/25/11，失败编号 [10,17,18,19,20,21,22,23,24,29,35] 逐条一致，均为既有 Windows 0700/symlink/权限/设备回执环境门；追加本批新测试后 42/31/11，失败名称与编号集合不变，无新增失败，条件跳过 0、不计通过。",
+    "C37C03": "C37 8 文件组合 86/62/24、C03 4 文件组合 40/33/7，与 UNIFIED-13/14/15 的 HEAD 独立基线失败编号逐条一致，无新增失败。",
+    "projectChecks": "npm run check failures=[]；git diff --check=0；close-review.js 与新增测试 node --input-type=module --check 均 exit=0",
+    "fingerprint": "独立实测 diagnosticImplementationManifest({root}) = 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4、闭包内 public 文件 0；buildSignalRuleSourceManifest 25 文件 / complete；SEEDS=26；落点 OUT 闭包且不在四份名单"
+  },
+  "registeredBlocksAndNext": [
+    "总市值 tshare：合法来源已定位为同一东财四池响应，但 parsePool 在 IN 闭包（指纹必变）、server.js 在 signal FILES(25) 名单内；须先裁决名单/指纹代价再做零编造的独立字段接线，本批不混用流通市值",
+    "凤凰缺陷 6.6 概念成员源（885/886 概念代码与 stockCodes）仍未核实到可复现接口，绯曜以 hybk + 标签归组 + 来源留痕覆盖，不伪造成员",
+    "凤凰缺陷 6.1 详细原因长文接口未验证到，绯曜用带交易日/来源门的标签层兜底，不编造长文",
+    "九项评分 INFERRED 档位、verdict、planLossPct=3、失效位涨停价*0.97 均不作为正式准入或交易依据；如需研究，须走既有候选因子预注册与多交易日样本外回测/交易成本/实际可成交性验证链，并保留 INFERRED 标注",
+    "一进二晋级率（昨首板→今二板）独立分子分母展示尚未接入；现有 promotion.stages 为按 level 分档的同口径展示，firstBoardPremium 为涨幅均值，不得混作晋级率",
+    "完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核"
+  ],
+  "boundaries": {
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false,
+    "duplicateInterface": false,
+    "secondEngine": false,
+    "duplicateCard": false
+  }
+}

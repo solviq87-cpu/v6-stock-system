@@ -1,0 +1,40 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-89",
+ "workItem": "eightCoreOpportunityReview 八大核心机会研究回执接进原完整工作台渲染列表",
+ "capturedAt": "2026-12-24T21:45:00+08:00",
+ "baselineHead": "5939f03",
+ "scope": "V6_BO/public/assets/complete-workbench.js（:674-848 新增 renderEightCoreOpportunityReview 与 8 个 eo* 严格校验 helper，:886 渲染列表追加一次调用；176 insertions / 0 deletions）、新增 V6_BO/tests/complete-workbench-eight-core-opportunity-display.test.mjs（6 测试）、新增本证据。未改 src/、server.js、research.html 或任何其它代理独占文件。",
+ "rootCause": "V6_BO/src/core/eight-core-opportunity-review.js:73 产出合法回执（schemaVersion=1、status='research-only'|'unavailable'、rows、dynamicComparison、replay、flags），由 V6_BO/src/core/complete-workbench.js:150-153/:237 在 payload.eightCoreOpportunityResearch!==undefined 时挂进 complete-run 响应；public/ 下 eightCoreOpportunityReview 字面消费者为 0，:705-711 渲染列表已覆盖 selectionEvidence/publicRuleForwardAudit/eightPointFlow/multiWindowValidation/patternEnvironmentQuality，唯独缺此段。:702 的 result=data.result||data 已兼容扁平回执，非取值缺陷。",
+ "consumer": "V6_BO/public/research.html → /assets/complete-workbench.js :875 POST /api/research/complete-run → V6_BO/server.js:30057 → V6_BO/src/server/research-worker.js → runCompleteWorkbench → :877 result → :883-887 渲染列表 → 新增面板。",
+ "implementation": "严格门：schemaVersion===1、status 枚举、8 个 flags 全等、asOf 有限且属 tradeDate 同日收盘时点、source=imported、provider/coverage/lifecycle/watchlist/dynamicComparison/replay 分层形状、rows 逐行字段与非有限值门；门不符输出『回执状态 未知｜…｜未知/未评估；原因 X』。unavailable 仅 reason + 未知状态、不补零；research-only 才展示逐行/覆盖/比较/回放/flags 并固定标注『仅研究、不构成交易或通知依据』。沿用 el/completeSummary/createElement+textContent，无 innerHTML、无定时器、无新增 fetch、无排名/交易/晋级控件。",
+ "verification": {
+  "redGreen": "绿 6/6/0 → git show HEAD:V6_BO/public/assets/complete-workbench.js 覆盖得红 1 pass/5 fail（编号 1,2,3,4,6）→ cmp 逐字恢复再绿 6/6/0；skipped 0。",
+  "adjacent": "HEAD 基线 45/44/1（唯一 #4『既有段落整树文本与 HEAD 基线 IDENTICAL』）；相邻四份红/绿均 39/38/1 #4；含新测试 6 文件组合红 51/45/6、绿 51/50/1（仅 #4），两态既有失败编号逐条一致。",
+  "projectCheck": "npm run check exit=0；git diff --check OK；改动两文件 node --check OK；按 -U0 精确剥离 176 个新增行后与 HEAD 逐字一致（725/725 行 JSON 相同）。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-10；六文件组合 40/40/0，C37 86/62/24、C03 40/33/7 与 HEAD 基线一致。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25，四份均不含本生产文件；diagnosticImplementationManifest({root}) 红绿两态均 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4，闭包不含 public/assets 任何文件；policyFiles 16 份未改，currentResearchCodeFingerprint()=9a6f65df…73c 不变。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "清理列表保持原 5 项不动（WB-83 测试对其精确 deepEqual），新段靠 renderer 自清理；paper 动作不主动移除该段残留，属有意的边界取舍。",
+  "research.html:156 的 payload textarea 默认不含 eightCoreOpportunityResearch，需用户显式 opt-in 才触发挂载；保留原 opt-in 语义，不改默认载荷。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": ["不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式权重、风险门、试验预算、预注册或历史冻结档", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "八大核心机会回执首次进入原完整工作台真实渲染列表，严格门与 unavailable 缺项语义保证不伪造研究结论；红→绿、相邻组合与项目检查均无新增业务失败，指纹与四份名单不变。不是全系统验收或正式签收。"
+}

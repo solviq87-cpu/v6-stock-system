@@ -1,0 +1,196 @@
+'use strict';
+/*
+ * Independent next-day low-open risk evaluation. Research-only: no network,
+ * orders, notifications, portfolio writes, and no changes to official
+ * strategy weights or thresholds. The "next-day limit-up opportunity" model
+ * (analysis.js:1150 nextDayLimitProb) is a separate, single logit scalar;
+ * this module never converts an opportunity score into a risk score and never
+ * folds a risk conclusion back into an opportunity score.
+ *
+ * All thresholds below are borrowed from already numbered evidence in the
+ * original chain (stock-risk-evidence.mjs:621-623 显著低开, recognize.mjs:89
+ * 竞价低开, dtl-nextbatch2-consumers.test.js:87/95 auctionGapPct /
+ * maxFadeFromOpenPct). No new strategy weight, threshold or return is defined.
+ */
+const CN_OFFSET=8*3600000;
+const validCode=x=>typeof x==='string'&&/^(?:60|68|00|30)\d{4}$/.test(x);
+const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
+ Number.isFinite(Date.parse(x+'T00:00:00Z'))&&
+ new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
+const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const round=x=>finite(x)?Math.round(x*10000)/10000:null;
+const dayOf=t=>new Date(t+CN_OFFSET).toISOString().slice(0,10);
+const minuteOf=t=>{const d=new Date(t+CN_OFFSET);return d.getUTCHours()*60+d.getUTCMinutes()+d.getUTCSeconds()/60;};
+
+const PHASES=Object.freeze(['pre-close','auction-0925','post-open']);
+// Distinct, mutually exclusive move classes with their own reference price.
+const CATEGORIES=Object.freeze({
+ 'overnight-gap-down':{basis:'prevClose',label:'隔夜低开'},
+ 'intraday-adverse':{basis:'openPrice',label:'开盘后不利波动'},
+ 'rebound':{basis:'spike.price',label:'低开/下探后反弹'}
+});
+// Single declared unit for the historically ambiguous `openGap` name.
+// -3.5 means -3.5%; a fraction (-0.035) must enter through unifyOpenGap.
+const OPEN_GAP_UNIT='percent';
+const MAX_ABS_OPEN_GAP_PCT=21; // A-share ±20% price limit plus 1% tolerance.
+const SIGNIFICANT_LOW_OPEN_PCT=-5; // stock-risk-evidence.mjs:623 显著低开(≤-5)
+const ELEVATED_LOW_OPEN_PCT=-3;    // explicit 3% band named in the task book
+const FLAGS=Object.freeze({researchOnly:true,canTrade:false,canNotify:false,
+ certifiedLive:false,weightsChanged:false,probability:null});
+
+function phaseCutoff(day,phase){
+ const base=Date.parse(day+'T00:00:00+08:00');
+ if(!Number.isFinite(base))return null;
+ if(phase==='pre-close')return base+15*3600000;          // T15:00 close
+ if(phase==='auction-0925')return base+9*3600000+26*60000; // T09:26 (566 min)
+ return base+10*3600000;                                  // T10:00 intraday window
+}
+function phaseFloor(day,phase){
+ const base=Date.parse(day+'T00:00:00+08:00');
+ if(!Number.isFinite(base))return null;
+ if(phase==='pre-close')return base;
+ if(phase==='auction-0925')return base+9.25*3600000;     // T09:15 (555 min)
+ return base+9.5*3600000;                                 // T09:30 (570 min)
+}
+function unknown(reason,extra={}){
+ return {status:'insufficient-data',reason,phase:null,level:'unknown',
+  category:null,openGapPct:null,openGapUnit:OPEN_GAP_UNIT,factors:{},
+  evidenceClock:null,knownAt:null,evidence:null,
+  riskTarget:'lowOpenNext',opportunityScoreInfluence:null,
+  allowOpportunityUpgrade:true,thresholdsBasis:null,limitations:[],...FLAGS,...extra};
+}
+// Explicit-unit normalisation entry: an undeclared `openGap` is rejected rather
+// than guessed. This is the single place where percent/fraction is reconciled.
+function unifyOpenGap(value,unit){
+ if(!finite(value))return null;
+ if(unit==='percent')return Math.abs(value)<=MAX_ABS_OPEN_GAP_PCT?round(value):null;
+ if(unit==='fraction')return Math.abs(value*100)<=MAX_ABS_OPEN_GAP_PCT?round(value*100):null;
+ return null;
+}
+function clockValid(t,day,phase,asOf){
+ if(!Number.isSafeInteger(t)||t<=0||dayOf(t)!==day)return false;
+ const floor=phaseFloor(day,phase),cutoff=phaseCutoff(day,phase);
+ if(minuteOf(t)<minuteOf(floor)||t>cutoff)return false;
+ return !Number.isSafeInteger(asOf)||t<=asOf;
+}
+
+function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClose,
+ openPrice,openGap,openGapPct,openGapUnit,knownAt,factors={},auctionEvidence,
+ postOpenEvidence,announcements,previous}={}){
+ if(!validCode(code)||!validDay(tradeDate)||!Number.isSafeInteger(asOf)||
+    asOf<=0||asOf>8640000000000000-CN_OFFSET||dayOf(asOf)!==tradeDate||
+    !PHASES.includes(phase))return unknown('invalid-clock-security-or-phase',{code:code??null,tradeDate:tradeDate??null});
+ if(!finite(prevClose)||prevClose<=0)return unknown('缺少独立核验的前收盘价',{code,tradeDate,phase});
+ const cutoff=phaseCutoff(tradeDate,phase);
+ if(cutoff===null)return unknown('invalid-phase-cutoff',{code,tradeDate,phase});
+ // Future functions are rejected before any risk fact is admitted.
+ if(!Number.isSafeInteger(knownAt)||!clockValid(knownAt,tradeDate,phase,asOf)||
+    knownAt>asOf)return unknown('已知时点超出该阶段允许窗口或晚于评估时刻',{code,tradeDate,phase});
+ if(previous&&PHASES.indexOf(previous.phase)>=PHASES.indexOf(phase))
+  return unknown('阶段不得回退或重复迁移',{code,tradeDate,phase});
+ if(previous&&Number.isSafeInteger(previous.knownAt)&&previous.knownAt>knownAt)
+  return unknown('证据时钟不得倒退',{code,tradeDate,phase});
+ // Unit reconciliation: a bare `openGap` without an explicit unit is ambiguous.
+ let gap=null;
+ if(openGapPct!==undefined&&openGapPct!==null){
+  if(!finite(openGapPct)||openGapUnit!==undefined&&openGapUnit!==OPEN_GAP_UNIT||
+     Math.abs(openGapPct)>MAX_ABS_OPEN_GAP_PCT)
+   return unknown('openGapPct 单位声明或范围无效',{code,tradeDate,phase});
+  gap=round(openGapPct);
+ }else if(openGap!==undefined&&openGap!==null){
+  gap=unifyOpenGap(openGap,openGapUnit);
+  if(gap===null)return unknown('openGap 缺少显式单位声明或超出合理范围',{code,tradeDate,phase});
+ }
+ if(phase!=='pre-close'&&gap===null&&openGapPct!==undefined&&openGapPct===null)
+  return unknown('竞价/开盘后阶段缺少真实竞价缺口',{code,tradeDate,phase});
+ const f={};
+ const TEXT_FACTORS=new Set(['firstSealTime','lastSealTime','announcementType']);
+ for(const [key,value] of Object.entries(factors)){
+  if(value===undefined||value===null)continue;
+  if(TEXT_FACTORS.has(key)){
+   if(typeof value!=='string'||value.length>64)return unknown('时间/公告因子格式无效：'+key,{code,tradeDate,phase});
+   f[key]=value;continue;
+  }
+  if(!finite(value))return unknown('风险因子必须为有限数或缺失：'+key,{code,tradeDate,phase});
+  f[key]=round(value);
+ }
+ // Announcements are time-known risk facts only, never an opportunity bonus.
+ const notices=Array.isArray(announcements)?announcements.filter(a=>a&&
+  Number.isSafeInteger(a.publishedAt)&&Number.isSafeInteger(a.knownAt)&&
+  a.publishedAt<=a.knownAt&&a.knownAt<=knownAt&&typeof a.id==='string'&&
+  typeof a.source==='string'&&a.source.trim()).slice(0,10):[];
+ if(Array.isArray(announcements)&&notices.length!==announcements.length)
+  return unknown('公告时点或来源不可信',{code,tradeDate,phase});
+ if(auctionEvidence!==undefined&&auctionEvidence!==null){
+  const a=auctionEvidence;
+  if(phase!=='auction-0925'||!Number.isSafeInteger(a.quoteAt)||
+     !Number.isSafeInteger(a.receivedAt)||a.quoteAt>a.receivedAt||
+     a.receivedAt>knownAt||a.quoteAt>knownAt||
+     !clockValid(a.quoteAt,tradeDate,phase,asOf)||
+     !clockValid(a.receivedAt,tradeDate,phase,asOf)||
+     minuteOf(a.quoteAt)<565||minuteOf(a.quoteAt)>=566)
+   return unknown('竞价原始时点/采集时点不可信',{code,tradeDate,phase});
+ }
+ if(postOpenEvidence!==undefined&&postOpenEvidence!==null){
+  const p=postOpenEvidence;
+  if(phase!=='post-open'||!Number.isSafeInteger(p.knownAt)||
+     p.knownAt>knownAt||!clockValid(p.knownAt,tradeDate,phase,asOf)||
+     !finite(openPrice)||openPrice<=0)
+   return unknown('开盘后承接证据或开盘价不可信',{code,tradeDate,phase});
+ }
+ // Three mutually exclusive move classes, each measured against its own basis.
+ let category=null;
+ const maxFade=f.maxFadeFromOpenPct??postOpenEvidence?.maxFadeFromOpenPct??null;
+ const reversal=f.reversalAfterSpikePct??postOpenEvidence?.reversalAfterSpikePct??null;
+ if(reversal!==null&&finite(reversal)&&reversal>0)category='rebound';
+ else if(maxFade!==null&&finite(maxFade)&&maxFade<0)category='intraday-adverse';
+ else if(gap!==null&&gap<0)category='overnight-gap-down';
+ // A previous-day (or any) evaluation without a real auction gap and without
+ // an observed adverse/rebound move is evidence-insufficient. It must never
+ // default to a "low risk" verdict that could later be read as a clearance.
+ if(gap===null&&category===null)
+  return unknown('缺少真实低开/竞价风险证据，不得默认低风险',{code,tradeDate,phase,
+   knownAt,evidenceClock:knownAt,
+   limitations:['独立风险评价，不与次日触板机会分相互折算或抵消',
+    '收盘前只使用当时已知证据；9:25 用真实竞价更新；开盘后用量价承接确认',
+    '证据不足保持 unknown，不得默认低风险，也不否决机会分',
+    '研究结论不证明因果、收益或实盘预测能力，未取得合法历史样本外验证前不调整正式规则']});
+ let level='low';
+ if(gap!==null){
+  if(gap<=SIGNIFICANT_LOW_OPEN_PCT)level='high';
+  else if(gap<=ELEVATED_LOW_OPEN_PCT)level='elevated';
+ }
+ if(category==='intraday-adverse'&&finite(maxFade)&&maxFade<=-9&&level!=='high')level='elevated';
+ const evidence={firstSealTime:f.firstSealTime??null,lastSealTime:f.lastSealTime??null,
+  breakCount:f.breakCount??null,sealStrengthPct:f.sealStrengthPct??null,
+  turnoverPct:f.turnoverPct??null,cumulativeGainPct:f.cumulativeGainPct??null,
+  sectorLinkage:f.sectorLinkage??null,marketMood:f.marketMood??null,
+  announcementType:f.announcementType??null,
+  announcements:notices.map(a=>({id:a.id,source:a.source,publishedAt:a.publishedAt,knownAt:a.knownAt}))};
+ return {status:'evaluated',reason:null,code,tradeDate,asOf,phase,
+  level,category,categoryBasis:category?CATEGORIES[category].basis:null,
+  openGapPct:gap,openGapUnit:OPEN_GAP_UNIT,factors:f,
+  evidenceClock:knownAt,knownAt,evidence,riskTarget:'lowOpenNext',
+  opportunityScoreInfluence:null,allowOpportunityUpgrade:level!=='high',
+  thresholdsBasis:['stock-risk-evidence.mjs:621-623 显著低开(≤-5)',
+   'recognize.mjs:89 竞价低开','任务书点名的 3%/5% 低开分档（仅评价分档，非策略阈值）'],
+  limitations:['独立风险评价，不与次日触板机会分相互折算或抵消',
+   '收盘前只使用当时已知证据；9:25 用真实竞价更新；开盘后用量价承接确认',
+   '公告只作时点已知的风险事实，不转为机会加分，不新建采集通道',
+   '研究结论不证明因果、收益或实盘预测能力，未取得合法历史样本外验证前不调整正式规则'],
+  ...FLAGS};
+}
+// A high independent downside risk forbids upgrading or listing on the sole
+// basis of a high opportunity score. The opportunity score is returned intact.
+function riskOverridesOpportunity(risk){
+ return !!risk&&risk.status==='evaluated'&&risk.level==='high'&&
+  risk.allowOpportunityUpgrade===false;
+}
+function gateOpportunity(opportunityScore,risk){
+ const blocked=riskOverridesOpportunity(risk);
+ return {allowed:!blocked,reason:blocked?'独立次日低开风险否决：高机会分不得上调或出榜':'未触发独立风险否决',
+  opportunityScore,riskLevel:risk?.level??'unknown',riskTarget:'lowOpenNext'};
+}
+module.exports={evaluateOvernightGapRisk,riskOverridesOpportunity,gateOpportunity,
+ unifyOpenGap,PHASES,CATEGORIES,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT,
+ SIGNIFICANT_LOW_OPEN_PCT,ELEVATED_LOW_OPEN_PCT};

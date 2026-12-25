@@ -1,0 +1,41 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-93",
+ "workItem": "复用两个零消费者投影闭环 80.d/80.e 双套口径冲突，接进 finalEvaluation80 原 workbench 回执链",
+ "capturedAt": "2026-12-24T21:45:00+08:00",
+ "baselineHead": "5939f03",
+ "scope": "V6_BO/src/core/complete-workbench.js（:226-290 finalEvaluation80 内追加 environmentStrategyMatrix80d / allStrategyEvaluation80e 两只读字段；65 insertions / 0 deletions）、新增 V6_BO/tests/final-evaluation-80de-projections.test.js（250 行、7 测试）、新增本证据。未改 IN 闭包的 strategy-registry-coverage.js、任何 public/ 或 server.js 文件。",
+ "rootCause": "V6_BO/src/core/strategy-registry-coverage.js:458 projectEnvironmentStrategyMatrix、:500 projectAllStrategyEvaluation（:534-535 导出，originalConditions ['80.d']/['80.e']）零生产消费者，仅 tests/dtl-nextbatch4-consumers.test.js:136/151 直接调用；同一 80.d/80.e 条件在 src/core/complete-workbench.js:162-176、:199-226 有第二套并行汇编（buildEnvironmentMatrix + buildFinalEvaluationEvidence + projectStrategyRegistryEvidence，产出 environmentMatrix80d / historicalEvaluation80e），状态词与字段口径不同，形成双套口径且前者完全不被消费。",
+ "consumer": "V6_BO/scripts/eight-point-closure.js:42（CLI）与 V6_BO/src/server/research-worker.js:4（worker）→ runCompleteWorkbench → finalEvaluation80 → V6_BO/public/nova/research.js:137/432（WB-86 已接线的 renderReport 回执）。",
+ "implementation": "两个字段各为独立 IIFE，输入为同一次形成的 environmentMatrix.environments、envInput.cells、evidence80de.leafEvaluations；用 require('./strategy-registry-coverage') 命中 :11 已加载缓存，无新文件读取/请求/端点/状态枚举/第二套引擎。每个字段 try/catch + 严格门：schemaVersion=1、kind、originalConditions、canTrade=false、contentMature/allStrategiesEvaluated（或 allStrategiesIndependentlyVerified）/acceptanceRegistered=false、completeness=pending-owner-ruling、registryScope、matrixFingerprint 64hex、行/格状态枚举、supplied/evaluated 证据 hash 校验、计数自洽且 evaluated<declaredLeaves。不合格或抛错返回 unknown + 可核原因 readout，另一字段与既有字段不受影响。environmentMatrix80d / historicalEvaluation80e 既有字段、:162-198 与其它 return 段落逐字未动。",
+ "verification": {
+  "redGreen": "绿 7/7 → git show HEAD:V6_BO/src/core/complete-workbench.js 覆盖得红 1 pass/6 fail（仅闭包测试通过）→ 恢复再绿 7/7；相关定向 dtl-final-evaluation-consumer.test.js + dtl-nextbatch4-consumers.test.js 19/19。",
+  "defaultFixture": "纯内存 runCompleteWorkbench({history})：54 strategies / 378 cells 全 unknown-not-supplied、评价 0 evaluated / 43 pending-owner-ruling / 11 unknown；提供 ['up','down'] 得 108 cells。伪造 cells 不产生 supplied-descriptive 或假 evaluated；合法 cell 仅 supplied-descriptive，仍 contentMature=false/canTrade=false/无排名。",
+  "cwdDependencyFix": "主代理统一复验发现测试把 root 取 process.cwd()，从仓库根跑六文件组合时第 13 项闭包测试报 ENOENT lstat analysis.js（evolution-diagnostic-version.js:88/111）；已改为 :3 const ROOT=require('path').resolve(__dirname,'..') 与 :245 diagnosticImplementationManifest({root:ROOT})，全文件 process.cwd() 出现 0 次。修正后仓库根单文件 7/7、V6_BO 目录单文件 7/7、仓库根六文件组合 40/40/0，不属条件跳过、不计环境门。",
+  "projectCheck": "node --check 两文件 OK；git diff --check OK；git diff --numstat 65/0；脚本剥离插入的 6042 字节后 18622 字节与 HEAD 逐字相等。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-10；六文件组合 40/40/0，C37 86/62/24、C03 40/33/7 与 HEAD 基线一致。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "红绿两树 diagnosticImplementationManifest({root}) 均 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4；src/core/complete-workbench.js OUT 闭包，strategy-registry-coverage.js IN 闭包但字节不变、不新增可达依赖边，故指纹不变、旧诊断按既有 fail-closed 不需重跑。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效；与 WB-87 使闭包 455→456 的机制不同。"
+ },
+ "tradeoffs": [
+  "两新字段随 finalEvaluation80 进入 WB-86 已接线的 renderReport 回执链（原 workbench 入口真实消费者）；逐字段前端展示仍需后续接线，本次未虚报已展示。",
+  "严格门在『全部叶已评价』时反而 fail-closed，因 completeness 仍为 pending-owner-ruling，不宣称全策略已独立验证。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": ["不改 strategy-registry-coverage.js、四份名单或诊断闭包", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "零消费者投影首次接进原 workbench 真实回执链，双套 80.d/80.e 口径在同一份历史/环境/证据上闭环；无新增引擎、无指纹变化、无排名或晋级声明；测试 cwd 依赖缺陷已由主代理统一复验发现并修正。不是全系统验收或正式签收。"
+}

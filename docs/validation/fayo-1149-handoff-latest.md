@@ -1,6 +1,662 @@
 # 绯曜 FAYO #1149 跨账号接续开发总指令
+## 2026-12-25 · WB-121 真实历史样本外回测、5 项失败统一核对与最终统一交接
+
+- 指令来源：用户《请主代理直接继承 G1～G3 已完成的全部成果，不要重复开发……完成真实历史样本外回测，核实筑底识别、次日低开风险、误报漏报率及交易成本，不以单元测试代替实际效果验证》；直接继承 WB-119 已闭合的 LAUNCH-G1/G2、GAP-G1～G3、BT-G1/G2、DISPLAY-G3，零重复开发、零新增回测引擎、不调参、不改正式权重/阈值、不扩范围、不放宽验收标准。
+- 提交与远端核实：`14adcc3508b2d8841d2f9e3176e5f7bd90661b08`（WB-121 真实历史样本外回测与实际效果验证）已推送候选分支 `workbuddy/fayo-lineage-coverage-20261223`；GitHub API 核实 PR #1150 head=`14adcc35…`、state=open、draft=true、merged=false、commits=170；本交接提交及最终 SHA 以推送后再次核实为准，见最终统一交接报告。
+- 关联测试 5 项失败统一核对：冻结常量组合 196/193/3 + 相邻组合 161/159/2 共 5 项，逐项定位为 3 项既有合并基线漂移自指门（钉不可变 SHA `be9953c8` / `cd775109` / `63fc9678` 与 #1149 侧独立修改 operations.js / research.js / tianshu.html）与 2 项既有 Windows 环境门（symlink EPERM、隔离 learning HTTP 服务未启动）；`batchIntroduced=0`、`existing=5`。本批未改任何源码或测试断言，不放宽门禁、不改写原负责人基线、不虚假签收；Linux CI 复验确认环境差异，失败不计通过。证据 `docs/validation/fayo-wb121-real-history-holdout-20261225.json`。
+- 真实历史样本外回测（不以单元测试代替实际效果验证）：合法免费公开源、零新增费用、不落生产行情数据；新浪不复权 400 根真实日线 × 6 标的（600519/601318/600036/000001/000858/601899），腾讯 qfq 仅价格口径交叉核对、不混入未复权成交/限价判定；共同交易日 400（2025-05-09～2026-12-25），`splitDay=280`，样本内 280 / 样本外 120 个交易日（2026-07-03～2026-12-25）；720 名义单元、714 个有次日证据的可评价单元，末日 6 单元保留未知、不补零；严格门拒绝 mock/simulated/fixture/synthetic/dummy/stub/test-sample 来源标识。可复现输入 `docs/validation/fayo-wb121-holdout-real-input-20261225.json`（SHA `4f5a0f451290b17e6e3e178fd0ac956c851864d53765414dd4e47b656b4b9535`）。
+- 真实执行：复用既有 `evaluateEarlyOpportunity`（60 根真实未复权收盘 bar 滚动）、`evaluateOvernightGapRisk` / `riskOverridesOpportunity` / `gateOpportunity`、`validateLaunchGapHoldout`、`costStress`、`barsToIndicators`；CLI `node V6_BO/tools/research-runner.js launch-gap-holdout docs/validation/fayo-wb121-holdout-real-input-20261225.json` 真实执行 status=0，CLI 与进程内报告 `datasetFingerprint=56cf14956d4666f79cd231040c43f2ed66f62d59ac88673ac460e302d69e78f5` 一致，六类指标均 `descriptive-only`。
+- 实际效果（描述性观测，不构成收益承诺、校准概率、因果或独立样本认证）：筑底识别信号命中 129，其中 `early_ma_convergence`=16、`early_macd_near_zero`=16（G1/G2 如实统计、无补零）；次日低开风险 level low=704 / elevated=10 / high=0 / unknown=0，类别 overnight-gap-down=461 / none=253，低开 >3% 10 次、>5% 0 次、veto 0，平均缺口 -0.1997%；混淆矩阵 TP=17/FP=14/FN=351/TN=332（denom=714），误报率 0.0405、漏报率 0.9538（沿用"同股命中/未命中日期与次日收盘方向"既有口径，非全市场漏选率）；突破失败 8/714（0.0112）；最大不利波动 -7.1509%；往返成本口径 2×8+2×10+5=41 bps，四场景成本压力零成交（`selectCandidates=null`、`returnPct=0`），仅登记成本敏感性与口径、不宣称收益或可成交认证；次日 9:25 竞价证据与前日预测分离，前日缺证据返回 insufficient-data/unknown、不默认低风险。
+- 证据链保护测试：`V6_BO/tests/real-history-holdout-effect.test.mjs`（4/4/0）仅保护输入/证据/CLI/5 项分类逐链一致，明确"实际效果验证来自真实 CLI 执行，不以单元测试代替"。一次必要统一复验：关联 8 文件组合 49/49/0、`npm run check` failures=[]、`git diff --check 4baad166 HEAD`=0、工作区提交后干净；本批仅新增 3 文件（1 测试 + 2 证据），未改任何正式源码。
+- CI 结论（head_sha=`14adcc35…`）：6 次运行中 5 项 success（`V6 CI`、`V6 UI Browser Geometry`、`V6 Release Gate Quiescence Guard` PR/push 两次、`V6 Per-Commit Smoke`）；`V6 PR Commit Coverage` 于 `Check exact PR head against each real per-SHA test result` 步骤 failure，经查该 workflow 连续 8 批（7aea0622、9d2e293b、99e976b5、cb64f4ca、9a35bc41、80ad698b、b014c939、14adcc35）均 failure，属既有合并历史结构性缺 `v6/per-commit-smoke` 状态，交阿音统一裁定，不擅自发布状态、不改门禁、不伪造结论。
+- 接口冻结核实：`diagnosticImplementationManifest` 456 文件 / `43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e`；`buildSignalRuleSourceManifest` complete/25 / `7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11`；SEEDS=26、policyFiles=16、research-workspace files=24、signal-rule-manifest FILES=25 未变；本批新增文件均不在冻结闭包内，指纹与 WB-119/WB-120 一致。
+- 凤凰（MUSE）交接：本索引与 HANDOFF / DEPLOYMENT / handoff-latest 四处交接已同步 WB-121 真实回测结论、SHA、CI 与指纹；凤凰九项评分正式化、**原卡片逐卡接线**与**真机双端验收**仍属 MUSE 侧，验证有效后再提交晋级申请；零新增接口、零重复开发。证据目录 `docs/validation/`（本批 2 份 WB-121 证据 + 1 个证据链保护测试）。
+- 剩余集中登记（交阿音统一裁定，单项不停止任务）：3 项自指基线漂移门与 2 项 Windows 环境门、C03/C37 正式签收、`V6 PR Commit Coverage` 结构性缺状态、47 项候选技术签收结论、C65 原数据/观察期、8 项盘中只读验证延期、42 项外部条件阻断、BSE 2027 原站休市证据、凤凰九项评分与真机双端验收。
+- 边界：零新增费用、不合并 dev、不部署、不实发通知、不实盘交易、不擅自签收、不改正式策略权重/阈值、不新增任务或重复卡片、不覆盖历史证据、不重做 949 项已签收、不放宽验收标准。
+
+## 2026-12-25 · WB120 后最终收口裁决、最终整合与凤凰（MUSE）交接
+
+- 裁决来源：用户 16:04《【FAYO｜WB120后最终收口裁决】》，阿音已核对最新远端提交 `99e976b5`，由其承担技术裁决与验收；直接执行、不再反复请示，单项阻塞不停止整个任务，全部可自主完成事项收口后一次性交付。
+- 批前不可变 SHA：`99e976b57337212eb444d5a27ec73365771e7a84`（用户裁决时核实的远端提交）；本批提交序列 `cb64f4ca`（裁决 #3/#1）→ `9a35bc41`（裁决 #2/#5）→ `80ad698b`（裁决 #4）→ 本交接提交；最终远端 SHA 以推送后 GitHub API 核实为准，见最终报告。候选分支 `workbuddy/fayo-lineage-coverage-20261223` 仍独立，PR #1150 仍 open/draft、未合并 dev、未部署、未上线。
+- 台账不变：1229 项唯一台账与六类 949/62/121/47/8/42 分母不变；949 已签收不重做、禁止重复计数；C/QS/DAT 维持原正式口径；影子回滚仅影子、正式权重不动；凤凰九项评分维持候选研究；定时发布/publisher 暂不解禁。62/121 内部闭合判定 A46/B39/C65/D33=183 分布不变。
+- 裁决 #1：47 项候选按各自原验收条件复核，不叠加其他任务验收条件；REPORT03/REPORT12/REPORT13/UI12 复用 `fayo-1149-development.json` 对应 *Proof 索引共 17 份既有证据文件，禁止重复开发；47/47 证据齐备，全部提交阿音技术签收（不擅自签收）。证据 `fayo-wb120-final-candidate-recheck-20261225.json`。
+- 裁决 #2：C03 40/33/7、C37 86/62/24 与原基线一致；Linux 主 CI 草稿预检通过，`V6 CI` verify/verify-web success，`V6 UI Browser Geometry`、`V6 Release Gate Quiescence Guard`、`V6 Per-Commit Smoke`（per-sha 收据与 per-commit-evidence）success；Windows 0700/0600、flock、symlink/EPERM 归为环境差异，失败不计通过、不提前认定 C03/C37 完成。第一亲链 11 提交真实逐提交冒烟 421/6/0（6 项为已登记的自指基线漂移门），不伪造状态、不降低门禁、不重复跑无关测试。证据 `fayo-wb120-regression-acceptance-20261225.json`、`wb120-per-commit-smoke-20261225.json`。
+- 裁决 #3：上交所 `c_20261223_10841920.shtml` 与深交所 `stcn id=10140063` 公告原文哈希留证；按原格式补齐 2027 研究日历，七个休市区间、五个周末休市声明、复市日与沪深公告逐项一致；跨年切换 2026-12-31 → 2027-01-01..03（休市）→ 2027-01-04（首个交易日）无缺口无重叠；来源发表日期 2026-12-23 不倒填；冻结接口（BUNDLED_CALENDAR 仍指 2026 文件）与 456/25 指纹不变。证据 `fayo-wb120-calendar-2027-closure-20261225.json`、`V6_BO/tests/research-calendar-2027-crossyear.test.js`（5/5/0）。
+- 裁决 #4：日历/数据条件阻塞解除后，A46 直接继承、B39 并入候选复核补证、C65 逐项补证登记（剩余仅原日序列/同日冻结原档/观察期）、D33 按实际条件登记；8 项盘中验证本轮延期、42 项外部阻断保留且不再反复排查，不影响其他任务推进。证据 `fayo-wb120-remaining-1229-closure-20261225.json`。
+- 裁决 #5：筑底启动与隔夜低开风险沿原任务验收三契约——前一日缺真实风险证据不得默认低风险（最小加严：`gap===null && category===null` 返回 insufficient-data/unknown，保留时钟、既有 G4 断言不变）；次日 9:25 竞价证据与前日预测分离（三段状态机、previous 仅作阶段/时钟门、post-open 独立类别）；未验证策略不得改变正式准入（researchOnly/canTrade/canNotify/certifiedLive/weightsChanged 与 server.js 三处 veto、四处 nextDayLimitProb 形态不变）。组合 40/40/0。证据 `fayo-wb120-launch-gap-acceptance-20261225.json`、`V6_BO/tests/overnight-gap-final-acceptance.test.js`。
+- 接口冻结核实：`diagnosticImplementationManifest` 456 文件 / `43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e`；`buildSignalRuleSourceManifest` complete/25 / `7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11`；本批新增/修改文件均不在冻结闭包内，指纹与 WB-119 一致。SEEDS=26、policyFiles=16、research-workspace files=24、signal-rule-manifest FILES=25 未变。
+- 一次必要统一复验：`npm run check` failures=[]；`git diff --check 4baad166 HEAD` 0；`changedDocs` 草稿预检复现 OK；关键组合（日历 5/5/0、裁决 #5 40/40/0、draft 49/49/0、Windows 五组合 56/49/7 环境门）条件跳过 0；工作区干净。
+- 凤凰（MUSE）交接：本索引与 HANDOFF / DEPLOYMENT / handoff-latest 四处交接已同步并核实最终 SHA、CI 结论与指纹；九项评分正式化、**原卡片逐卡接线**与**真机双端验收**由 MUSE 侧接手，验证有效后再提交晋级申请；零新增接口、零重复开发。证据目录 `docs/validation/`（本批 9 份 WB-120 证据 + 日历配置与两个测试文件）。
+- 剩余集中登记（交阿音统一裁定，单项不停止任务）：`V6 PR Commit Coverage` 合并历史结构性缺 `v6/per-commit-smoke` 状态（不擅自发布状态、不改门禁）；C03/C37 正式签收与 3 项自指基线门、2 项 Windows 环境门；47 项候选技术签收结论；C65 原数据/观察期；8 项盘中延期、42 项外部条件；BSE 2027 原站休市证据未取得；凤凰九项评分与真机双端验收属 MUSE 侧。
+- 边界：零新增费用、不合并 dev、不部署、不实发通知、不实盘交易、不擅自签收、不改正式策略权重/阈值、不新增任务或重复卡片、不覆盖历史证据、不重做 949 项已签收。
+
+## 2026-12-25 · WB-120 统一裁决落地、现有 CI 根因修复与凤凰交接核实
+
+- 裁决来源：用户 15:08《【FAYO统一裁决】》，由阿音代表用户承担技术裁决与验收，替代 15:06 的逐项裁决回复；不再逐项提出选择题，在已有授权内持续推进，单项阻塞不停止整个任务，全部可自主完成事项闭合后统一交付。
+- 批前不可变 SHA（经核实、按裁决第 5 条钉住）：`7aea0622695fde34504dca477453191195d0e26c`；候选分支 `workbuddy/fayo-lineage-coverage-20261223` 仍独立，未合并 dev、未部署、未上线。
+- 台账：1229 项唯一台账与六类 949/62/121/47/8/42 分母不变；949 已签收不重做；C/QS/DAT 维持原正式口径；影子回滚仅影子、正式权重不动；凤凰九项评分维持候选研究（验证有效后再提交晋级申请）；定时发布/publisher 暂不解禁。
+- 本批完成：47 项候选逐项按原标准复核补证（43 项证据齐备可提交阿音裁定、4 项需补证）；42 项外部阻断逐项登记真实阻断与解除条件（不擅自采购或解除权限限制）；8 项真实交易时段只读验证安排（2026-12-25 15:08 已收盘，待下一真实交易时段，不实盘交易、不实发通知、不伪造结果）；C26/C39 共 65 项逐项核实点名证据并登记真实剩余动作；现有 CI 失败根因定位与最小修复。
+- CI 根因与修复：`V6 CI` run `51743382623` 的 `Draft batch preflight without repeating complete acceptance` 因 `scripts/ci/runner.cjs` → `changedDocs(p)` 末尾 `git diff --check 4baad166 HEAD` 失败：两个文件以 CRLF 提交进 blob，共 384 行被判 trailing whitespace。仅将 `V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json` 与 `V6_BO/tests/governance-factor-attempt-coverage-readout.test.mjs` 行尾 CRLF→LF，内容逐字等价（JSON 解析、`node --check` 通过），不降低任何断言、不掩盖真实变化。`V6 PR Commit Coverage` run `51743382684` 因 PR #1150 commits=162 中 #1149 侧并入提交缺 `v6/per-commit-smoke` 状态而失败，属合并历史结构性状态缺口，不擅自发布状态、不改门禁，交阿音裁定。
+- 指纹核实：`diagnosticImplementationManifest` 456 文件 / `43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e`；`buildSignalRuleSourceManifest` complete/25 / `7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11`；修复文件不在闭包内，指纹与 WB-119 一致。
+- 一次必要复验：`npm run check` failures=[]；修复后 `git diff --check 4baad166` 通过；draft 四组合 49/49/0；Windows 五组合 56/49/7（7 项均为 `ci-smart-runtime.test.js` 的 symlink/EPERM 环境门，须 Linux 真实复验后再分类，失败不得直接计为通过）；条件跳过 0。C03/C37 通过 Linux 及原验收门禁后交阿音统一裁定，不提前认定完成。
+- 数据条件（裁决第 3 条）：腾讯/新浪合法免费历史行情源只读探测可达（18/30 根真实日线，未落生产数据），东财源不稳定已如实登记；跨年官方日历已取得国务院办公厅 2027 年节假日安排权威原文（国办发明电〔2026〕10号，2026-11-05）；【WB120后最终收口裁决 #3】已取得上证函〔2026〕4229号与深证会〔2026〕492号休市公告原文，按原系统格式补齐 `V6_BO/config/research-calendar-2027.json`（365 日显式 sessions / 243 交易日）并验证跨年切换 5/5，2026 内置日历与冻结接口不变、BSE 原站证据未取得、FLAGS 不认证交易资格；详见 `docs/validation/fayo-wb120-calendar-2027-closure-20261225.json` 与 `fayo-unified-ruling-free-data-20261225.json`。使用现有免费 GitHub Linux CI 与合规推送通道（代理 http://127.0.0.1:51220），不新增费用、服务器或付费服务。
+- 本批证据：`docs/validation/fayo-unified-ruling-20261225.json`、`fayo-unified-ruling-candidate-recheck-20261225.json`、`fayo-unified-ruling-external-blockers-20261225.json`、`fayo-unified-ruling-intraday-20261225.json`、`fayo-unified-ruling-c39-c26-20261225.json`、`fayo-unified-ruling-ci-rootcause-20261225.json`、`fayo-unified-ruling-free-data-20261225.json`。
+- 凤凰实际接收结果：本索引与 HANDOFF / DEPLOYMENT / handoff-latest 四处交接已更新并核实最终 SHA、CI 结论与指纹；凤凰（MUSE）侧九项评分正式化、真实卡片逐卡接线与真机双端验收仍属 MUSE 侧事项。
+- 边界：零新增费用、不合并 dev、不部署、不实发通知、不实盘交易、不擅自签收、不改正式策略权重/阈值、不新增任务或重复卡片、不覆盖历史证据。
+
+## 2026-12-25 · WB-119 策略风控完善与最终收口（统一接续、只闭合真实缺口）
+
+证据 [UNIFIED-19 收口证据](workbuddy-wb119-core-closure-20261225.json)，三份只读侦察：[筑底启动](wb119-launch-breakout-recon-20261225.json)、[隔夜低开](wb119-overnight-gap-recon-20261225.json)、[回测/CI/展示](wb119-backtest-ci-display-recon-20261225.json)。批前用替代通道补齐 WB-118 三提交推送并核实远端 `7e47716a`。按"已有成果直接继承、不重复开发"只闭合 11 项真实缺口：筑底启动 `early_ma_convergence` / `early_macd_near_zero` 两观察信号（复用既有指标与观察池链）；新增独立 `overnight-gap-risk-evaluation.js`（风险对象与机会分不可折算、三段状态机、三类互斥波动、`OPEN_GAP_UNIT='percent'` 归一化、反未来函数、公告时点复用），`probability-contract` 加 `RISK_TARGETS.lowOpenNext`，`learning-outcome-integrity` 加单位声明与范围拒绝，`server.js` 三处消费链及 9:25 竞价链加独立 veto 门；`launch-gap-holdout` 只读样本外编排与六类专有指标；机会池隔夜风险只读投影。最终基线：闭包 456 / `43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e`，signal complete/25 / `7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11`，四名单 26/16/24/25；一次同步 22+1 个常量并加严 runner 合同断言，历史证据不覆盖。真实根因修复：veto 门 `typeof` 守卫使源码切片 vm 上下文不再 ReferenceError（HEAD 对照 161/159/2 一致）。回归：新测试 33/33/0、相邻 161/159/2、冻结组合 196/193/3、C37 86/62/24、C03 40/33/7、`npm run check` failures=[]、`git diff --check`=0、条件跳过 0。剩余阻塞集中登记于 UNIFIED-19 与凤凰交接索引：3 项自指漂移门、62/121 真实缺口、47 候选裁定、8 盘中待验、42 外部阻断、C03/C37 正式签收（需 Linux CI）、凤凰九项评分正式化与逐卡双端验收。边界：未改正式策略权重与阈值、未擅自签收、未合并 dev、未部署、未实发、未交易、未加 schedule、未解禁 publisher=retired、1229 项不变、零新增费用。
+
+## 2026-12-25 · WB-118 原 1229 项接力收口：#1149 最新候选无损整合、台账核实与统一回归
+
+证据 [UNIFIED-18 统一整合证据](workbuddy-wb118-unified-integration-20261225.json)（位于 `docs/validation/`）。以 Issue #168 为唯一正式台账，逐字继承 #1150 WB117 `29f1d797` 与 PR #1149 最新候选 `4baad166`：替代网络通道拉取 `refs/pull/1149/head` 后 `git merge --no-ff` 得 `a77917d4`，merge-base `c8250563`、零冲突，#1149 侧 91 提交/200 文件（127 新增、73 修改）全部入链，两侧原头均为 HEAD 祖先。整合后新冻结基线：闭包 456 文件 / `cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1`，signal complete/25 / `422197402571641699f1e322e02679ad721cd078e3dd8ed5186ddfc18562d320`，四名单 26/16/24/25 不变；一次同步 22 个测试闭包常量 + 1 处 signal 常量，历史证据保留原值、未放宽任何断言。台账六类 949/62/121/47/8/42 逐类核实相符（[核实报告](wb118-taskbook-reconciliation-20261225.json)）；183 个 62/121 编号逐项闭合判定（[闭合核实](wb118-integration-development-closure-20261225.json)）；125 份文档 1256 链接中 38 处失效已修正至 1256/1256 可达（[链接报告](wb118-evidence-links-20261225.json)）；168 提交逐提交冒烟 33 个真实执行（[冒烟报告](wb118-per-commit-smoke-20261225.json)）。CI 根因修复把 5 处 `git show HEAD` 自指门钉到批前不可变 SHA，3 项转绿、3 项因 #1149 独立前端修改登记不放宽。完整回归：常量组合 196/193/3、C37 86/62/24、C03 40/33/7、`npm run check` failures=[]、`git diff --check`=0、语法全通过；条件跳过 0。C03/C37 未签收、1229 项编号/分母/验收标准不变；未加 schedule、未解禁 publisher=retired、未合并、未部署、未实发、未交易、未新增费用。
 
 2026-12-21 北京时间午后交接。用户要求保留现有成果、优先消化等待集成、统一公共底层、持续清零自主项，直到原始 1229 项全部完成、接入并真实验证。先交付能运行的候选，再完成长期稳定性和最终验收。后续按下列用户授权与正式批次执行。
+
+
+
+
+
+## 2026-12-25 · WB-117 裁决 6=A：真实总市值完整接线与最终指纹冻结
+
+按用户单独裁决 A 完成 `tshare` 真实总市值接线（合法来源同一东财四池响应，与 `ltsz` 流通市值独立口径、不混用、不补零、不改正式阈值）：两条四池映射 → `server.js` items 逐字段挑选 → 复盘/短线消费链 → `close-review.js` 只读明细；接线后计算最终指纹 `7d5186f0…`（456 文件名单不变）、signal manifest complete/25 `35480dd4…`，四名单 26/16/24/25 冻结。一次同步 21 个测试常量与 7 处真实测试合同断言，历史证据 JSON 保留原值不覆盖、不放宽任何门。复验：新测试 5/5/0、相邻 65/65/0、常量组合 196/191/5（5 项既往 `git show HEAD` 自指漂移门，所比对文件 HEAD 与工作树逐字一致）、C37 86/62/24、C03 40/33/7、`npm run check` failures=[]、`git diff --check`=0。证据 `docs/validation/workbuddy-total-market-cap-wiring-20261225.json`。C03/C37 未签收、1229 五类不变；未加 schedule、未解禁 publisher、未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-25 · WorkBuddy WB-116 用户授权裁决批（A/A/A/A/B/A/A）
+
+按用户裁决逐项收口：1=A 逐字继承同花顺提交 `37c0300e`（git merge --no-ff，原 SHA 未改写，5 文件无冲突面；`em.js:1728` 三源 [em,tx,ths] 与 governor/failover/cross-check/ths-close-history 真正热备链验证，新增测试 9/9/0、15 文件热备组合 173/143/27，27 项均为既有 Windows 环境门且其中 2 项在继承前 `f4a0f237` 上同样失败、非回归，`npm run check` failures=[]）；2=A 影子环境回滚执行器 `src/core/shadow-rollback-executor.js`（仅 environment='shadow'、复用原 `learning-profile-registry.rollback` 原子写链、requiresOriginalHumanApproval/approvedUses/productionWeightsChanged 严格门、append-only 回执不覆盖、正式权重不动，9/9/0）；3=A 策略 C/QS/DAT 分类草案仅出文档不改台账；4=A HTTP 侧 watchJournal 私有卷持久化（复用 `V6_USER_SETTINGS_DIR` 原私有设置权威，客户端不可传路径，同一 CLI 严格门与只读回执二次跑同一 `runCompleteWorkbench`，8/8/0）；5=B 暂不解禁 schedule/publisher，定位当前 CI 失败真实根因为闭包指纹硬编码断言；6=A 真实总市值核查（行情主链 `em.js:745/2939` 已有 mktcap 总市值与 floatCap 分离，四池只暴露 floatCapCny 未混用，tshare 接线需改闭包/名单故登记单独裁决）；7=A 凤凰九项评分仍仅候选研究。证据：`docs/validation/workbuddy-hithink-hotstandby-20261225.json`、`docs/validation/workbuddy-strategy-classification-draft-20261225.md`、`docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json`。
+
+需单独裁决：同花顺继承使闭包内 `src/core/market-request-governor.js` 由 `459d3f3a…` 变为 `8493f69c…`，456 文件名单不变但指纹由 `8ed5dc7b…` 变为 `dc04a878…`；20 个测试硬编码旧指纹断言因此失败（当前 CI 真实失败根因），本批未擅自批量改写或冻结新基线。不合并到 dev、不部署、不实发、不实盘、不新增费用；C03/C37 未签收，1229 项五类不变。
+
+## 2026-12-25 · WorkBuddy 整合阶段第一批：UNIFIED-17 与凤凰（MUSE）交接索引
+
+统一复验证据 docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json；剩余任务与完成证据清单 docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md（九项能力闭合状态、十类真实阻塞、接口冻结面、最终回归验收现状、凤凰交接指针）。本批零生产代码/CI 配置改动，仅修自指基线门根因。C37 86/62/24、C03 40/33/7 与基线一致；闭包 456 / 指纹 8ed5dc7b… / 四名单不变；1229 五类不变，不擅自签收、不合并、不部署、零新增费用。
+
+## 2026-12-25 · WorkBuddy WB-115 九项核心能力集中收口与全系统整合前状态
+
+四份证据见 V6_BO/docs/validation/workbuddy-*-20261225.json（audit-archived-funds-dated / research-runner-walk-forward-v2 / history-session-inventory-limit-gate / eight-point-watch-journal-receipt）。三份只读审计证明 9 项能力绝大多数已闭合，本批只闭合 4 处真实缺口，均为原业务链的执行入口或回执一致性修复，非零碎展示接线。统一红 33/12/21 → 绿 33/33/0，闭包 456 / 指纹 8ed5dc7b… / 四名单不变。同花顺 37c0300e 继承不重做。保留阻塞集中登记：CI cron/publisher、影子回滚执行器、22.b 晋级、策略分母裁定、过拟合证据、供应商授权与真实交易时段、Windows 环境门；不擅自签收、不合并、不部署、零新增费用。下阶段：全系统整合、修复 CI、最终回归并交接凤凰 MUSE。
+
+## 2026-12-25 · WorkBuddy WB-114 交易成本压力回测完整业务闭环
+
+证据：V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-20261225.json、V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-display-20261225.json。闭合 runCompleteWorkbench → costStress → 17 键 observed/8 键 unavailable 回执 → renderCostStress 四场景逐项只读明细 → 三处精确断言同步；描述性 costStressPassed 三态不构成准入或验收。同花顺接入继承 37c0300e，零重复开发。闭包 456 / 指纹 8ed5dc7b… / 四名单不变；未合并、未部署、不擅自签收、零新增费用。下批继续按「完成一个完整业务闭环再进入下一个」推进自主学习净化与行情历史底座核心链。
+
+## 2026-12-25 · WorkBuddy WB-113 C4/C5 两项真实业务增量与自指基线门根因修复
+
+证据：V6_BO/docs/validation/workbuddy-risk-workbench-runtime-readout-20261225.json、V6_BO/docs/validation/workbuddy-tianshu-readiness-mapping-readout-20261225.json。C4 把 risk-workbench-runtime.js 的 runtime 14 键只读诊断逐项接进原风险工作台页；C5 把 requirementMapping/localWorkflowReceipts/gaps 严格门只读文本接进 tianshu.html 第三链。统一红 26/12/14 → 绿 26/26/0，C5 一次复核 18/18/0，项目检查与闭包指纹/四名单全通过。tianshu-readiness-trace-text.test.mjs 归一化 git show HEAD 自指基线，未放宽门。保留阻塞：Windows 0700/flock/symlink/网络 schannel 等环境门；零新增费用，不合并、不部署、不擅自签收。
+
+## 2026-12-25 · WorkBuddy WB-112 C1/C2/C3 三项真实业务增量与阶段性统一复验
+
+- 证据：[C1 研究页 80 台账差集只读回执](../../V6_BO/docs/validation/workbuddy-research-ledger-diff-readout-20261225.json)、[C2 智能中心衰减原因逐项明细](../../V6_BO/docs/validation/workbuddy-intelligence-decay-reasons-20261225.json)、[C3 深研运行验收逐项只读明细](../../V6_BO/docs/validation/workbuddy-deep-research-acceptance-readout-20261225.json)（位于 `V6_BO/docs/validation/`），[统一复验 UNIFIED-16](workbuddy-staged-uniform-recheck-20261225-15.json)（位于 `docs/validation/`）。
+- 批前核对：`git ls-remote` 与本地同为 `cd7751090e8a3344eba55b50e156fba23448cd6e`、无未推送提交；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变；在途 WB-112 三代理成果按互不重叠文件所有权全部保留。按 recon-wb112 侦察的前三项直接并行开发，C4/C5 保留为下一批备料。
+- C1（`public/nova/research.js` +119/-0）：把 `finalEvaluation80.ledgerDiffReadout`（WB-105 产出但 `public/` 零字面消费者）接进原 integrated-research 报告。`:991-1033` 新增只读 box/detail 段与一次条件 append；`:1200-1274` 独立可测纯投影 `projectLedgerDiffReadout` 逐项复刻生产者 15 键 `LEGAL_KEYS` 与 10 键 `UNKNOWN_KEYS` 形状（64hex `dataFingerprint`、三计数非负安全整数、两 idArray 唯一非空、issueCode 正则、`consistent` 与逐项证据一致、空输入拒绝、`autoModified/canTrade=false`、`readOnly=true`、两种 status 与 consistent 对齐、固定 scope/limitations）；不符整段「80 台账剩余差集 · 整段未知」+ 可核原因，不补零；合法时原样列 452/51/51、两差集 3 表、issues 与固定标注。`:3097` 命名导出，既有 2978 行逐字未动、既有断言 0 行同步。
+- C2（`public/nova/intelligence-view.mjs` +78/-2）：把 `governance.decay.reasons[]` 五类逐项严格门明细接进智能中心 L2。`:281-354` 纯追加五类 code/scope 白名单与逐类精确键集、`decayReasonRejection`、`decayReasonsReadout` 纯投影、`decayReasonsView`（`h('dl')` dt/dd 逐项只读）；`:361`/`:380` 两处既有 `governanceDriftReadout` 的 `h('div')` 调用仅追加尾参数。固定标注「衰减未验证；不等于因果归因、权重认证或晋级结论」，沿用 `verifiedDecay:false`；门不符 `reasons=[]`、无 dl/table/控件、不补零。`:494` 原单句 `reasons.map(r=>r.meaning).join('；')` 按既有调用逐字未动，建议另批。
+- C3（`public/nova/deep-research.js` +114/-0）：把运行验收 `distinctions` 六项与 `missingCostEvidence` 四类逐项只读明细接进 deep-research acceptance 页。`:217-330` 新增 `acceptanceReadoutReason`（10 类可核原因严格门，逐项复刻 `src/core/runtime-acceptance.js:555-635` 键名/枚举/scope/计时覆盖三态/响应目标状态/提案算法/成本与 CPU 认证标志）与 `acceptanceReadoutBlock`（原六项区别表、四类成本证据缺项表、原标志位与口径 dl/dt/dd 原样列示）；`:528` 在既有导出按钮后纯追加一次 `output.append`。`:602` 回复合同、既有六段调用与渲染顺序逐字未动；`monetaryCostEvidence:'unknown'` 与 `totalCpuTimeCertified:false` 只原样列示。同步 `tests/runtime-acceptance-view.test.mjs` `:3` 导入两个导出与 `:137-144` 追加 1 个精确断言，既有计数/顺序/文案断言逐行核对后无需改写、未放宽门。
+- 三项均为既有能力接进原三条真实用户路径，无独立函数/测试/文档式完成声明，未新增端点/请求/定时器/控件/写入、未新增第二套引擎或重复建卡。三个落点均 OUT 闭包、非四份名单：实测闭包 456 文件、fingerprint `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4`、SEEDS=26、policyFiles=16、research-workspace 24、signal FILES=25、buildSignalRuleSourceManifest 25 文件/complete 与 `367a8d1b…` 全不变，旧诊断不需重跑。
+- 主代理统一复验：4 测试文件组合 38/38/0、0 skipped；各代理红→绿（C1 0/6→6/6 含 48 负例、C2 1/6→6/6 含 25 负例、C3 1/8→8/8 且含同步既有测试 1/9→26/0），主代理以 HEAD 覆盖 3 生产文件做统一红态 21/2/19（19 项功能失败 + 两份冻结门通过；`runtime-acceptance-view.test.mjs` 因 HEAD 缺导出而 ESM 链接错误中止，属预期红态）→ 绝对路径恢复后绿态 38/38/0，恢复后 `git diff --stat` 与批前逐字一致。三项相邻组合独立复跑 68/68/0、79/79/0、51/51/0，C3 B 53/46/7 失败编号 `[22,23,41,42,43,44,50]` 改前/改后一致，C3 所有权组合 47 项既有 Windows 环境门失败编号不变；C37 86/62/24、C03 40/33/7 编号 `[13,14,16,22,27,29,38]` 与 UNIFIED-13/14/15 基线一致；`npm run check` failures=[]、`git diff --check`=0、7 个代码文件语法检查全通过。条件跳过 0、不计通过。
+- 下一批备料与保留阻塞：recon-wb112 候选 C4（`public/nova/risk-workbench-view.mjs` 账户错误/检查/时点/通知来源零字面消费者）与 C5（`public/nova/tianshu.html` 第三链 `requirementMapping`/`localWorkflowReceipts`/`gaps` 等零字面消费者，且涉及 WB-106 自指基线门）为本批未派发、依赖已满足的备料；总市值 `tshare` 独立字段接线须先裁决 IN 闭包指纹与 signal FILES(25) 名单代价；一进二晋级率独立分子分母、凤凰 6.1 长文源、6.6 概念成员源按原条件保留；九项评分如需研究须走既有候选因子预注册与样本外/交易成本/可成交性门禁并保留 INFERRED 标注，禁止缺失补零与固定 3% 亏损承诺。既有须先裁决项（`core-C3`/`core-C4`/`core-C5`、80.e 上游口径差异、三项名单/指纹代价候选、`recon-wb107` 候选 E）按原条件保留。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-25 · WorkBuddy WB-111 凤凰技术交接对照与封单占流通市值消费链补齐
+
+- 证据：[凤凰交接对照与十项字段逐项映射](../../V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json)（位于 `V6_BO/docs/validation/`），源文档《A股复盘工作台-技术交接-完整版-20261224.txt》765 行 / 42332 字节已下载读取到工作区根（不进 git）。四文件核查：`src/core/public-market-context.js`（132 行）、`src/research/shortline-market-backfill.js`（410 行）、`src/research/auction-display.js`（192 行）、`src/core/public-market.js`（180 行）。
+- 批前核对：上一批正常快进推送 `e5089e7f..eff6a3dc` 成功，`git ls-remote` 与本地同为 `eff6a3dc315ed5819004ae40bb76d261c88de0a6`，工作树干净、无未推送提交；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。
+- 已有接口不重复开发：东财四池（ZT/ZB 在 `public-market-context.js:9`，DT/YZT 在 `shortline-market-backfill.js:164-168 emUrl`，主池 `em.js:952`）、同花顺 `limit_up_pool`（`thsUrl`/`fetchZTPoolThs`/`auction-display.js:54`）、新浪 `hq.sinajs.cn`（`public-market.js:25/:125`，Referer + GB18030）全部已存在并被真实业务消费；qdate 交易日校验、tc>0 但 pool 空防护、`market-request-governor` 频率冷却与 `research-curl-bytes` 传输沿用原调度与治理。零新增接口、零新增请求、不新增第二套引擎、不重复建卡。
+- 逐项映射（十项）结论：封单金额（`fund`→`sealedFundsCny`/`sealAmount`）、首末封时间（`fbt`/`lbt`→`firstSealTime`/`lastSealTime` + `poolTime` 门）、开板次数（`zbc`/`open_num`→`breakCount`）、详细原因（`limit-reason-evidence.js` 供应商时点与交易日双重门 + 标签层兜底）、板块成员（`em.js fetchStockBoards` + `secOfStock` 四层归属 + `diffusion` canonicalTheme 三源归组带来源留痕）、连板晋级（`close-review.js promotion.stages` 按 level 分档 `promoted/total` 同口径，无凤凰 6.5 的 8/27 混算）、评分归因（既有 `candidate-factor-registry`/`factor-candidate-prereg`/`factor-shadow-*`/`historical-validation` 候选因子链与 `backtest.mjs`/`catalog.json`/`recognize.mjs` 回测归因、`analysis.js nextDayLimitProb` 14 因子正式模型）均已有既有真实消费链。板型由 `analysis.js isOneLineBoard` + `nd.oneLine/openGap` + 模拟盘买入封板票拦截 + `catalog.json` 一字板避坑因子的可成交性证据链覆盖，比同花顺 `limit_up_type` 标签更严谨（对应凤凰缺陷 6.3）。
+- 唯一缺失字段**总市值**：东财四池 `tshare` 未被 `parsePool` 或 `em.js fetchZTPool` 映射，`server.js` 无 `mktcap`/`totalCapCny`；`public/nova/market.js:77` 与 `muse-live.js` 只在实时报价冲突标签/展示层出现。用户硬约束「本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不得与流通市值混用」：`myrules.js:288 capLo:50/capHi:100` 注释为流通市值（亿）、`analysis.js:625` 趋势票池 ≥50 亿用流通市值作保守代理并声明「流通市值≥50 ⇒ 总市值必然≥50」，两者均承认口径不同，本批不擅自修改正式规则或阈值。合法来源已定位为同一东财四池响应，但 `public-market-context.js` 在 diagnosticImplementationManifest 456 文件闭包内（指纹必变）、`server.js` 在 `signal-rule-manifest.js:5 FILES(25)` 名单内，须先裁决名单/指纹代价，按既有规则保留阻塞、不拿流通市值冒充。
+- 真实接线：`public/nova/close-review.js` +18/-1（OUT 闭包、非四份名单），把 `cloudReport` 已产出的 `floatCap`/`sealAmount` 接进既有「涨停原因」逐股只读明细。新增 `export function sealFloatCapRatioPct(row)` 严格门与 `export function sealFloatCapFacts(row)` 纯投影，仅当两项同源观测有限、流通市值>0、`100*seal/cap` 有限且 0~100% 才计算，否则 null / '—'（既有 `.filter(([,value])=>value!=='—')` 自动剔除缺项），不补零、不拿成交额或总市值代入；在「封单金额」之后以 `...sealFloatCapFacts(chosen)` 追加「流通市值」「封单 / 流通市值」两项，既有 8 项、dl/dt/dd 结构、filter、渲染顺序与文案逐字保留；追加固定只读标注「封单 / 流通市值为只读描述性比值，只使用流通市值口径；本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不与流通市值混用；不等于可成交性、收益或风险认证」。无新增接口/请求/定时器/控件/写入/状态枚举，不产出晋级/交易/通知结论，无 3% 亏损承诺。
+- 用户硬约束登记：九项评分（INFERRED 档位、verdict「能干/观察」、`planLossPct=3`、失效位涨停价*0.97）只作为候选策略研究，须经多交易日样本外回测、交易成本及实际可成交性验证后才考虑正式使用；本批未接进任何正式准入、风险门、通知或交易链，禁止缺失补零和固定 3% 亏损承诺；未改正式权重、策略池或签收状态。凤凰 6.1 长文源、6.6 概念成员源与一进二晋级率独立分子分母展示按原条件保留阻塞。
+- 主代理统一复验：新测试 `V6_BO/tests/close-review-seal-float-cap-readout.test.mjs` 6 项绿 6/6/0（仓库根与 V6_BO 两种 cwd 一致，显式 ROOT 无 cwd 依赖）；以 `git show HEAD` 覆盖生产文件做红态 6/1/5 → 恢复绿态 6/6/0（namespace access 令 HEAD 态表现为缺少纯函数的红断言而非 ESM 链接错误）。真实链用凤凰样本 `fund=214427983` 经 `sealedFundsCny`/`floatCapCny` → `cloudReport` 得 4.29% 与「50.00 亿」，并断言 `cloudReport` 既有 17 键/stats/promotion/poolRejections 合同不变；16 类负例与源码门/口径门/闭包名单冻结门全过。4 个既有相邻文件组合改前（HEAD 版）与改后同为 36/25/11，失败编号 `[10,17,18,19,20,21,22,23,24,29,35]` 逐条一致（既有 Windows 0700/symlink/权限/设备回执环境门），加新测试 42/31/11 无新增失败、条件跳过不计通过；C37 86/62/24、C03 40/33/7 与 UNIFIED-13/14/15 基线一致；`npm run check` failures=[]、`git diff --check`=0、两文件语法检查全通过；闭包 456 文件、fingerprint `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4`、SEEDS=26、buildSignalRuleSourceManifest 25 文件/complete 均不变，旧诊断不需重跑。
+- 下一批备料与保留阻塞：总市值 `tshare` 独立字段接线须先裁决 IN 闭包指纹与 signal FILES(25) 名单代价；一进二晋级率独立分子分母、凤凰 6.1/6.6 未验证源按原条件保留；九项评分如需研究须走既有候选因子预注册与样本外/交易成本/可成交性门禁并保留 INFERRED 标注。既有须先裁决项（`core-C3` classifyFrozenReview、`core-C4` identityReconciliation、`core-C5` reviewEvidenceTransition、80.e 上游口径差异、三项名单/指纹代价候选、`recon-wb107` 候选 E）按原条件保留。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-25 · WorkBuddy WB-107～110 四项真实业务增量（研究/终端/就绪/完整四条链只读明细接线）
+
+- 证据：[WB-107 I03 任务模式前端严格门](../../V6_BO/docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json)、[WB-108 逐项计时与问题分组明细](../../V6_BO/docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json)、[WB-109 DTL 回执逐行段](../../V6_BO/docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json)、[WB-110 80.p 真实运行证据接线](../../V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json)、[阶段性统一复验 UNIFIED-15](workbuddy-staged-uniform-recheck-20261224-14.json)。四项均把既有能力接进原真实用户路径，无独立函数/测试/文档式完成声明。
+- 批前核对：`git ls-remote origin workbuddy/fayo-lineage-coverage-20261223` 遇 `schannel: server closed abruptly (missing close_notify)`，按用户规则不反复重试失败通道，改用已连接 GitHub 只读 API `list_commits` 独立核实远端分支 HEAD 与本地同为 `e5089e7f9d1fc88e519f0eaaca2908702aaedea2`、前 4 条提交 SHA/message 逐条一致；工作树干净、无未推送提交；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。`recon-wb107` 只读侦察返回 5 候选：A/B/C/D 为零指纹/名单代价、落点互不重叠的 OUT 闭包，E（`strategy-registry-coverage.js` 为 IN 闭包、改动会变 implementationFingerprint）须先裁决；主代理按 A/B/C/D 派发四个互不重叠文件所有权的实现代理，候选 E 与 B/C/D 的须先裁决变体按原条件保留。
+- 业务链追踪：WB-107 沿 `src/server/research-interaction-http.js` WB-104 已挂进的 `taskSchemaReceipt` → /api/research/evidence-workbench → `public/nova/evidence-workbench.mjs:420-421 researchLayerDetails`，新增 `:320-379 taskSchemaReceiptBlock(receipt)` 严格门纯投影，仅在 `Object.hasOwn(result,'taskSchemaReceipt')` 时条件 push 第 4 块；WB-108 沿 `src/core/runtime-trace.js` → `src/core/system-readiness.js projectTimingBreakdown / projectRuntimeIssues` → /api/system/readiness → `public/nova/terminal-workbench.js:554-694 timingDetailGate / issueGroupsGate`，`:709` 追加 `...timingDetailBlock`；WB-109 沿 `src/core/system-readiness.js dtlDataReceiptReadiness.rows[]` → `readiness-diagnostics.mjs` WB-91 投影 → `public/nova/operations.js:2041-2068 dtl-receipts` details 内追加只读 IIFE（17 键 / 逐行 14 键严格门、合法才 `slice(0,128)` 七列）；WB-110 沿 `src/core/complete-workbench.js finalEvaluation80.runEvidence80p`（WB-86 已产出） → /api/research/complete-run → `public/assets/complete-workbench.js:849-975 renderRunEvidence80p` 纯 DOM 构造，`:1016` 在既有六 render 后追加、`:1022` 补 else remove。四项均不改 IN 闭包生产者或 server.js，未新增端点/请求/定时器/控件/写入。
+- 主代理统一复验：4 个新增测试组合 32/32/0、0 skipped；各代理以 `git show HEAD` 覆盖做红→绿 0/9→9/9、1/6→6/6、2/9→9/9、1/8→8/8；主代理另以 HEAD 覆盖 4 个生产文件做统一红态 32/4/28 → 恢复绿态 32/32/0，恢复后 `git diff --stat` 与批前逐字一致。相邻组合主代理独立复跑：WB-107 定向 5 文件 26/26/0（`.baseline-wb105` 同 26/26/0）、宽组合 38/29/9 编号 [1,8,9,10,11,13,15,16,18] 为既有 0700 门且与基线逐条一致、withNewTest 35/35/0；WB-108 九文件 97/95/2[66,71]，HEAD 覆盖对照同为 [66,71]、独立基线 87/87/0、既有两测试 12/12 全绿；WB-109 七文件改前/改后同为 51/46/5[27,37,41,43,48]、加新测试 60/55/5 仅 +9 位移、`.baseline-wb105` 六文件基线 41/38/3 前三项逐条一致；WB-110 八文件 50/50/0（改前 42/42/0）、额外 6 harness 28/27/1 唯一失败编号 4 与基线一致。C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致；`npm run check` failures=[]、`git diff --check`=0、10 个代码文件语法检查全通过，6 个已跟踪文件共 386 insertions/13 deletions；闭包 456 文件、fingerprint `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4`、buildSignalRuleSourceManifest 25 文件 / complete 与四份名单不变，旧诊断不需重跑。
+- 必要取舍如实登记：WB-107 规格内在矛盾（条件 push 与 WB-95 `receipt()` 夹具仅 3 键）按真实测试合同处理，代理先说明方案并继续实现，最终同步 6 行（3 行断言 `:84`/`:112`/`:162` + 3 行夹具/import/解构改用真实 `taskSchemaReceiptFor()`），`baseline.length===2`、`slice(0,2)`、`walk` 与纯函数断言全部保留，不删断言、不放宽门；WB-109 同步既有测试时仅把 WB-99 七列/三行门 scoped 到原 gaps 表 + 新增定值断言，`HEAD_BASELINE`/`HEAD_REQUESTS`/deepEqual 语义完全保留、`:346` 已登记 HEAD 漂移门保持失败；WB-110 既有 `complete-workbench-*-display.test.mjs` fixture 不含 `finalEvaluation80`，新 renderer 收到 undefined 即 return，0 行同步，固定标注「可追溯投影不等于独立验收通过；来源真实性、真实执行及独立效果仍须原验收证据」静态保留。既有失败 `[66,71]`（tianshu-readiness-trace-text 自指基线门，HEAD 已含 WB-106 `traceSuffix`）、`[27,37,41,43,48]`（既有 HEAD 漂移门与 WB-106 登记失败）、`[4]`（`complete-workbench-descriptive-research-ui.test.js:189` historicalSelection 基线门）及 0700 环境门均如实登记、不擅自修改、条件跳过不计通过。主代理统一红态 trap 因 `cd` 后相对路径失效导致一次备份恢复失败，立即用绝对路径恢复并复跑绿态后继续，未污染在途成果，属复核过程事件非业务缺陷。
+- 下一批备料与保留阻塞：最新 Phoenix《A股复盘工作台-技术交接-完整版-20261224.txt》对照任务已到达，按用户「保留其他代理有效改动、不重复开发、每批真实验证后正常上传」规则，本批正常提交推送后转入交接文件只读核查、核查 `public-market-context.js`/`shortline-market-backfill.js`/`auction-display.js`/`public-market.js` 及真实业务消费者、逐项映射封单金额/封单占流通市值/总市值/首末封时间/开板次数/板型/连板晋级/板块成员/详细原因/评分归因并补齐已有字段消费链；已有东财四池、同花顺和新浪接口不得重复开发；九项评分只作候选策略研究，多交易日样本外回测/交易成本/可成交性验证前不正式使用，禁止缺失补零与固定 3% 亏损承诺；本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不得与流通市值混用；使用原统一数据底座、原调度、风险及归档接口，不新增第二套引擎、不重复建卡。仍须先裁决名单/指纹代价者：`core-C3` classifyFrozenReview（daily-pick-review.js IN 闭包、implementationFingerprint 必变）、`core-C4` identityReconciliation（server.js 在 signal FILES(25) 名单首位）、`core-C5` reviewEvidenceTransition（需追加只读截点参数）；80.e 上游口径差异、既有三项名单/指纹代价候选（public-stock-history.js 外层 receipt、research-explanation-contract 接 validateResearchOutput、quoteSsot 第五健康族）及 `recon-wb107` 候选 E 按原条件保留。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-105～106 两项真实业务增量（台账差集回执与第三链只读文本）
+
+- 证据：[WB-105 80 台账差集回执接进 finalEvaluation80](../../V6_BO/docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json)、[WB-106 timingBreakdown/diagnosticIssues 状态接进 tianshu readinessText](../../V6_BO/docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json)、[阶段性统一复验 UNIFIED-14](workbuddy-staged-uniform-recheck-20261224-13.json)。两项均把既有能力接进原真实用户路径，无独立函数/测试/文档式完成声明。
+- 批前核对：`git ls-remote origin workbuddy/fayo-lineage-coverage-20261223` 与本地 HEAD 同为 `5adcd2478188bec47b881990f4af2a9d54878d28`，工作树干净、无未推送提交；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。上一批正常快进推送后网络稳定。按 UNIFIED-13 已登记的 `core-C2`（80 台账差集回执）与 `UI-C5`（timingBreakdown/diagnosticIssues 第三链只读文本）两项备料直接开发，未重新侦察；建 `.baseline-wb105` HEAD 独立基线工作树（5adcd247）供统一复验比对，另派 `recon-wb107` 只读侦察为 WB-107+ 备料（结果不计入本批验收）。
+- 业务链追踪：WB-105 沿 `src/core/acceptance-ledger-validator.js:20 remainingLedgerDiff` / `:100 readLedgerProjection`（同模块兄弟 `projectRunEvidenceTraceability` :131 已由 WB-86 接线，差集能力仅 CLI 自入口与测试消费）→ `src/core/complete-workbench.js runCompleteWorkbench()` → `finalEvaluation80` → `src/server/research-worker.js:4` / `research-job.js` → `server.js:30057-30064 /api/research/complete-run` → `public/nova/research.js:158 renderReport`；复用既有 `readLedgerProjection()` 默认目录只读能力，不新增端点/请求/定时器/payload 入参/写入。WB-106 沿 `src/core/runtime-trace.js:65-110 projectRuntimeIssues` / `:234-266 summary()` → `src/core/system-readiness.js:386 runtimeTrace` / `:467-504 projectTimingBreakdown` → `server.js:31038-31053 /api/system/readiness` → 三条前端链，其中 `readiness-diagnostics.mjs:59` 已映射 timingStatus/issueStatus、`operations.js:2042` 只展示状态串、`tianshu.html:2668-2680 readinessText` 连 trace 都不用；本次用同一次 `projectReadinessDiagnostics` 投影补只读文本。两项均不改 IN 闭包生产者或 server.js。
+- 主代理统一复验：2 个新增测试组合 16/16/0、0 skipped；各代理红→绿 6 测试 1/6→6/6、10 项 3/10→10/10，恢复 cmp 逐字一致；主代理另以 HEAD 覆盖 3 个已跟踪文件做统一红态 16/4/12 → 恢复绿态 16/16/0。相邻组合与 HEAD 独立基线失败编号逐条一致（WB-105 7 文件 47/45/2、6 文件子集 41/39/2 与 `.baseline-wb100` 同为 ID [39,40]；WB-106 改前/改后 42/41/1[42]、加新测试 52/51/1[42]，主代理 5 文件与 `.baseline-wb105` 同为 42/41/1）。唯一相邻失败 #42 为 `tests/readiness-worker-admission-frontend-readout.test.mjs:346`『两处生产改动剥离后与 HEAD 逐字一致』的既有 HEAD 漂移门（剥离 WB-101 块后与 git show HEAD 比对，当前 HEAD 已含该块），红态与基线同样失败，如实登记、不擅自修改、条件跳过不计通过。C37 86/62/24、C03 40/33/7 与 HEAD 基线失败编号逐条一致；`npm run check` failures=[]、`git diff --check`=0、3 个 JS/MJS 文件与 tianshu.html 两个内联 <script> 块语法检查全通过，3 个已跟踪文件共 52 insertions/2 deletions（含 `final-evaluation-80de-projections.test.js` EXISTING_KEYS 13→14 精确键断言同步，属真实测试合同变更非环境门）；闭包 456 文件、fingerprint `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4`、buildSignalRuleSourceManifest `367a8d1b…` 与四份名单不变，旧诊断不需重跑。
+- 必要取舍如实登记：WB-105 两个台账原档为仓库内既有真实原档（acceptance-80.json 80 items / 452 条件，MUSE_REMAINING_96_20261213.json 51 rows），实测 consistent=true、51 未验收 / 51 剩余行、两差集与 issues 皆空，未用合成数据冒充；同步读约 1.5MB 实测 11/12/14ms、无超时、无新增失败。WB-106 既有返回串前缀逐字不变，只在 `projection.status==='observed'` 且 trace 合规时追加两状态只读文本，null 一律「待核验」、invalid-evidence 写「证据非法」，不补零、不写认证/送达/健康/成功结论，无新 import/fetch/定时器/控件/innerHTML；额外定向补跑 `tianshu-ui-integration.test.js` + `tianshu-session-http.test.js` 被宿主 'Hook operation cancelled' 取消，属非必需组合、未计通过、未掩盖。
+- 下一批备料：`recon-wb107` 只读侦察在途（明确排除本批两落点、已改的 `readiness-diagnostics.mjs` 及全部须先裁决项）。仍须先裁决名单/指纹代价者：`core-C3` classifyFrozenReview（`src/core/daily-pick-review.js:700-711` IN 闭包、implementationFingerprint 必变、旧诊断按 WB-87 先例 fail-closed 需重跑）、`core-C4` identityReconciliation（`server.js:14569-14580` 在 signal-rule-manifest.js:5 FILES(25) 名单首位）、`core-C5` reviewEvidenceTransition（`scripts/audit-data-source-readiness.js` 需追加只读截点参数、依赖部分满足）。80.e 上游口径差异与既有三项名单/指纹代价候选（public-stock-history.js 外层 receipt、research-explanation-contract 接 validateResearchOutput、quoteSsot 第五健康族）与既有排除项按原条件保留。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-100～104 五项真实业务增量（前端零消费者清零、门控回执与 I03 任务模式）
+
+- 证据：[WB-100 marketPublicationTiming 接进终端工作台](../../V6_BO/docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json)、[WB-101 worker-budget 八项门控回执接进就绪前端](../../V6_BO/docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json)、[WB-102 strategies 五键接进原研究页](../../V6_BO/docs/validation/workbuddy-research-strategy-registry-readout-20261224.json)、[WB-103 modelHistory.candidates 逐候选明细接进 L2](../../V6_BO/docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json)、[WB-104 I03 任务模式接进研究 HTTP 回执](../../V6_BO/docs/validation/workbuddy-research-interaction-task-schema-20261224.json)、[阶段性统一复验 UNIFIED-13](workbuddy-staged-uniform-recheck-20261224-12.json)。五项均把既有能力接进原真实用户路径或原 HTTP/workbench 回执链，无独立函数/测试/文档式完成声明。
+- 批前核对：`git ls-remote origin workbuddy/fayo-lineage-coverage-20261223` 与本地 HEAD 同为 `e143864e1b19cff2b990bf7f82cb4373258b2804`，工作树干净、无未推送提交；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。上一批正常快进推送后网络稳定恢复。UNIFIED-12 登记的下一批备料清零，重新派两路只读侦察：recon-wb100-ui 前端链 5 候选、recon-wb100-core 后端/core 链 5 候选（编号统一前缀 `core-C*` 消歧；两路落点无重叠，前端链全在 public/nova、后端链全在 src/、scripts/、server.js）。筛 5 项依赖已满足、文件所有权两两不相交、零指纹代价者并行开发，并建 `.baseline-wb100` HEAD 独立基线工作树（e143864）用于统一红态与相邻组合比对。
+- 业务链追踪：WB-100 沿 runtime-trace.js:114-151/:266 → system-readiness.js:450-466 projectMarketPublication → server.js:15102 → /api/system/readiness（:31038-31053）→ client.js:287/app.js:653 → terminal-workbench.js:399 paintReadiness，修 hooks 段无算术门与 :407-495 scheduleGate 的相邻强度短板；WB-101 沿 worker-admission-budget.js:204/208 stats() → system-readiness.js:350-370 component('worker-budget',…,{extra}) → 同一 /api/system/readiness → operations.js:2008 projectReadinessDiagnostics / readinessPanel，补 readiness 三链共同强度短板；WB-102 沿 strategy-registry-coverage.js:318-337 projectStrategyRegistryEvidence → complete-workbench.js:159 Object.assign(strategies,…) → /api/research/complete-run（server.js:30057-30064）→ research.js:158 renderReport，该投影另被 native-adaptive-adapter.js、native-strategy-experiment.js、research-causal-diagnostics.js、unified-strategy-project.js 等 6 处真实业务消费者复用；WB-103 沿 fayo-research-governance.js:388 → intelligence-research.js:1041-1045 → intelligence-view.mjs modelHistoryDetail，纯门模块 model-history-readout.mjs:95-114 已产出 view.candidates；WB-104 沿 research-task-contract.js:10 createResearchTaskSchema（零生产消费者，同模块兄弟 checkReverseEvidence 已由 WB-94/95 接线）→ /api/research/evidence-workbench → research-interaction-http.js handle() → research-workspace-job.js（IN 闭包 job）→ research-interaction-workbench.js run():805-807（IN 闭包）。五项均不改 IN 闭包生产者或 server.js。
+- 主代理统一复验：5 个新增测试组合 36/36/0、0 skipped；各代理红→绿 0/5→5/5、4/10→10/10、1/5→5/5、2/7→7/7、1/9→9/9，恢复 cmp 逐字一致；主代理另以 HEAD 覆盖 6 个生产文件做统一红态 36/8/28 → 恢复绿态 36/36/0，证明新增断言依赖本批生产改动而非恒绿。相邻组合与 `.baseline-wb100` HEAD 基线失败编号逐条一致（WB-100 8 文件 87/87/0、WB-101 7 文件 44/35/9、WB-102 8 文件 50/47/3 编号 #4/#48/#49、WB-103 8 文件 79/74/5 与基线 72/67/5 编号 6/7/9/12/13、WB-104 7 文件 29/20/9 编号 [1,8,9,10,11,13,15,16,18]），均为既有 Windows 0700/0600、flock、陈旧基线断言与 HEAD 基线断言 bug，如实登记、不擅自修改、条件跳过不计通过。C37 86/62/24、C03 40/33/7 与 HEAD 基线失败编号逐条一致；`npm run check` failures=[]、`git diff --check`=0、12 个代码文件语法检查全通过，7 个已跟踪文件共 393 insertions/9 deletions（含 WB-104 一处既有精确键断言同步，属真实测试合同变更非环境门）；闭包 456 文件、fingerprint `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4`、buildSignalRuleSourceManifest `367a8d1b…` 与四份名单不变，旧诊断不需重跑。
+- 必要取舍如实登记：WB-100 严格口径下 clockBasis 仅 observed、不可用时四计数与两百分位全 null，后端「原始回执合法但零配对样本」投影前端 fail-closed 显示「未知 · 可核原因」（gate.strictnessNote）；stamp 用 `JSON.stringify([...schedule])+JSON.stringify(publication)` 保留 WB-97 字面子串。WB-101 投影挂 `resources.workerAdmission` 保持既有 15 键断言与 HEAD 冻结基线不变。WB-103 因 WB-98 既有测试逐字断言 block 内 table 数==1 且 L2 全部 details 标题序列，采用 detail + h('dl') 的 dt/dd 结构并复用已过滤标题，不新增 table 标签或 details 标题。WB-104 I03 validate 结果绝不用作正式准入或拒绝依据，正式门八行逐字断言通过，「通过校验仅代表结构合法；研究结论仍须证据绑定（I01）与逐字段认证（I02）」原串语义保留。
+- 下一批备料：下批首项 `core-C2` 80 台账差集回执（`remainingLedgerDiff`/`readLedgerProjection` 接进 `src/core/complete-workbench.js:291-294`，OUT 闭包零指纹；pure 版不新增读取，目录版会新增两个私有台账文件读取须先裁决；需同步 `tests/final-evaluation-80de-projections.test.js` 的 EXISTING_KEYS/ALL_KEYS 与 Object.keys 精确断言、`tests/dtl-final-evaluation-consumer.test.js:9-17`）；`UI-C5`（timingBreakdown/diagnosticIssues 明细在 `tianshu.html:2668-2680` 第三条前端链缺失）只做只读文本依赖已满足，做 groups/rows 明细须与 WB-101 同文件串行。须先裁决名单/指纹代价者：`core-C3` classifyFrozenReview（`src/core/daily-pick-review.js:700-711` IN 闭包、implementationFingerprint 必变、旧诊断按 WB-87 先例 fail-closed 需重跑）、`core-C4` identityReconciliation（`server.js:14569-14580` 在 signal-rule-manifest.js:5 FILES(25) 名单首位）、`core-C5` reviewEvidenceTransition（`scripts/audit-data-source-readiness.js` 需追加只读截点参数、依赖部分满足）。保留阻塞：80.e 上游口径差异、既有三项名单/指纹代价候选（public-stock-history.js 外层 receipt、research-explanation-contract 接 validateResearchOutput、quoteSsot 第五健康族）与既有排除项按原条件保留。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-97～99 三项真实业务增量（调度回执、治理历史与注册缺口逐项）
+
+- 证据：[WB-97 scheduleTrace 接进终端工作台](workbuddy-terminal-workbench-schedule-trace-20261224.json)、[WB-98 modelHistory 接进智能中心 L2](workbuddy-intelligence-view-model-history-20261224.json)、[WB-99 dtl 注册缺口逐项接进就绪面](workbuddy-readiness-dtl-registry-gaps-20261224.json)、[阶段性统一复验 UNIFIED-12](workbuddy-staged-uniform-recheck-20261224-11.json)。三项均把既有能力接进原真实用户路径，无独立函数/测试/文档式完成声明。
+- 批前核对：上一批网络恢复后远端与本地同为 `df63e2e6f7d5c986ee2eb372b78e752d72d48a54`（git ls-remote / fetch tracking / GitHub API 一致）、无未推送提交、工作树干净；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。按 UNIFIED-11 已登记的 recon-wb97 前 3 候选直接开发，备料清零。
+- 业务链追踪：WB-97 沿 server.js:739-740/:25502-25510 的 tracedInterval 真实定时器 → system-readiness.js:359 projectScheduledTrace（runtime-trace.js:411-462）→ /api/system/readiness → client.js:287 → app.js:653 → terminal-workbench.js:399 paintReadiness，并把 schedule 纳入 :406 stamp 去重键；WB-98 沿 fayo-research-governance.js:388 → intelligence-research.js:1041-1045 → research-workspace-job.js:280 → /api/decision-center/research → intelligence-view.mjs L2 panel；WB-99 沿 dtl-rerun-schedule.js:50-62 gaps[] → buildSystemReadiness → /api/system/readiness → projectReadinessDiagnostics → readinessPanel（WB-84/91 已闭合链），并同步 3 处既有精确键断言（真实测试合同变更，非环境门）。三项均不改 IN 闭包生产者或 server.js。
+- 主代理统一复验：3 个新增测试组合 21/21/0、0 skipped；各项红→绿 7/7→0/7→7/7、7/7→0/7→7/7、27/26/1→27/16/11→27/26/1；WB-97 三文件组合 43/43/0、WB-98 组合 19/19/0、WB-99 四文件组合唯一失败 #27 为 `system-readiness-dtl-rerun-registry.test.js:108` 的 HEAD 既有基线断言 bug（WB-91 阶段已登记同一条，红态 HEAD 生产文件状态同样失败），如实登记、不擅自修改、条件跳过不计通过。C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致；`npm run check` failures=[]、`git diff --check`=0、11 个代码文件语法检查全通过，7 个已跟踪文件共 195 insertions/14 deletions；闭包 456 文件、fingerprint `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4` 与四份名单不变，旧诊断不需重跑。
+- 下一批备料清零，需重新侦察识别下一项依赖已满足的未完成任务。本批新登记的小缺口：`marketPublicationTiming` 仍 public 0 消费；`readiness-diagnostics.mjs` 未纳入 scheduleTrace；`modelHistory.candidates` 逐候选明细需另立合同；WB-97 时效基准用 result.asOf、客户端时钟偏差需外部监督确认。保留阻塞：80.e 上游口径差异（真实链恒 unknown，修复需改 IN 闭包或归属方裁定）、C4（public-stock-history.js:230-242 外层 receipt，IN 闭包字节变更）、C3（research-explanation-contract 接 validateResearchOutput 会令闭包 456→457）、第五健康族（落点 server.js 在 signal FILES(25) 名单内），均须先裁决名单/指纹代价；既有排除项按原条件保留。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-95～96 两项真实业务增量（上下游缺口闭合）
+
+- 证据：[WB-95 I05 反证 contract 只读 verdict 接进证据工作台](workbuddy-evidence-workbench-reverse-evidence-20261224.json)、[WB-96 两投影只读回执接进原研究页](workbuddy-environment-strategy-registry-readout-20261224.json)、[阶段性统一复验 UNIFIED-11](workbuddy-staged-uniform-recheck-20261224-10.json)。两项均把既有能力接进原真实用户路径，无独立函数/测试/文档式完成声明。
+- 批前核对：本地 HEAD `f2b5fda`，`9ac1290..f2b5fda` 共 11 条未推送提交与 `wb-unpushed-wb89-94-20261224.bundle`（136K，prerequisite `9ac1290`、目标 `f2b5fda`）完整；远端经 GitHub 只读 API 读回仍 `9ac1290`，HTTPS 通道仍遇 `CONNECT tunnel 502`/`schannel`，属已登记真实外部网络阻塞，未强推、未覆盖他人成果、未反复排查，恢复后及时补传。总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。
+- 本批由 UNIFIED-10 已登记的 2 项真实上下游缺口直接开发，备料清零；另派 recon-wb97 只读侦察得 4 个 WB-97+ 候选与优先级前 3。业务链追踪：WB-95 沿 /api/research/evidence-workbench → handle（:81 挂字段）→ research-workspace-job → explain → buildCounterEvidence → 前端 get()（:49 返回 response.result、仅 noWrite 检查）→ createModelTools 的 r → researchLayerDetails，核实字段可达、无需改后端；WB-96 沿 CLI/worker → runCompleteWorkbench → finalEvaluation80 → complete-run 回执 → research.js renderReport → :990 新条件调用。
+- 主代理统一复验：2 个新增测试组合 13/13/0、0 skipped；各项红→绿 6 项 6/6→0/6→6/6、7 项 7/7→0/7→7/7，恢复 cmp 逐字一致；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致；`npm run check` failures=[]、`git diff --check`=0、4 个代码文件 node --check 全通过，2 个生产文件共 286 insertions/0 deletions；闭包 456 文件、fingerprint `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4` 与四份名单不变，旧诊断不需重跑。条件跳过不计通过。
+- 沿完整业务链核实并保留一处真实上游口径差异（非本批可修范围）：`src/core/final-evaluation-evidence.js:226-235` 的 leafEvaluations.status 为 `evaluated-on-supplied-history`|`unknown-insufficient-input` 且不含 evidenceHash/scope/samples，而 `src/core/strategy-registry-coverage.js:500 projectAllStrategyEvaluation` 只在 status==='evaluated' 且 evidenceHash 64hex、scope 非空时标 evaluated-descriptive，故真实链 80.e 恒 unknown（0 evaluated/43 pending-owner-ruling/11 unknown）。简单映射状态名等于伪造评价凭据且会产生 invalidEvaluations；修复需改 IN 闭包文件（指纹变化、旧诊断按 WB-87 先例 fail-closed 需重跑）或由归属方裁定 80.e 凭据来源。按「宁可诚实拒判、不填假数」保留阻塞，WB-93/WB-96 的 unknown fail-closed 展示即正确行为。
+- 下一批备料（recon-wb97 优先级前 3，落点集合两两不相交、均零指纹变化）：C1 `scheduleTrace` 接进 `public/nova/terminal-workbench.js:399-405`（顶层合法纯投影 + 真实定时器供给 + HTTP 回执链、前端两条链均 0 字面消费）；C2 `governance.modelHistory` 接进 `public/nova/intelligence-view.mjs:451-474` L2（可新建 `model-history-readout.mjs` 纯门模块，须保留 WB-79/WB-82 条件渲染语义）；C3 `dtlRerunConsumerRegistry.gaps` 逐项接进 `src/core/system-readiness.js:20-42` + `readiness-diagnostics.mjs:87-100` + `operations.js:2025-2035`（需同步 3 处既有精确键断言，属真实测试合同变更非环境门）。C4（public-stock-history.js:230-242 外层 receipt，IN 闭包字节变更）与既有暂缓两项（research-explanation-contract 接 validateResearchOutput；quoteSsot 第五健康族落点 server.js 在 signal FILES(25) 名单内）须先裁决名单/指纹代价。既有排除项按原条件保留。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-89～94 六项真实业务增量（前端零消费者接线、双套口径闭环与合同适配）
+
+- 证据：[WB-89 八大核心机会回执接进完整工作台](workbuddy-eight-core-opportunity-workbench-readout-20261224.json)、[WB-90 80.d 环境矩阵接进原研究页](workbuddy-environment-matrix-research-readout-20261224.json)、[WB-91 dtl 三项接进系统就绪前端](workbuddy-readiness-dtl-frontend-readout-20261224.json)、[WB-92 去重审计接进风险工作台前端](workbuddy-risk-workbench-dedup-audit-frontend-20261224.json)、[WB-93 双套 80.d/80.e 口径闭环](workbuddy-final-evaluation-80de-projections-20261224.json)、[WB-94 I05 反证合同接进研究 HTTP 回执](workbuddy-research-interaction-reverse-evidence-20261224.json)、[阶段性统一复验 UNIFIED-10](workbuddy-staged-uniform-recheck-20261224-09.json)。六项均把既有能力/回执接进原真实用户路径或原 workbench/HTTP 回执链，无独立函数/测试/文档式完成声明。
+- 批前核对：本地 HEAD `5939f03`；四个未推送提交 `e1bcfd3`/`125ed46`/`351baae`/`5939f03` 与保底增量 bundle `wb-unpushed-wb86-88-20261224.bundle`（prerequisite `9ac1290`）完整；远端读取与两次正常快进补传均遇 `CONNECT tunnel failed, response 502` / `schannel: server closed abruptly`，属已登记真实外部网络阻塞，未强推、未覆盖他人成果、未反复排查，恢复后及时补传。总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。
+- 本批由两路只读侦察识别 8 个候选，筛 6 项依赖满足、文件所有权互不重叠且指纹零变化者并行开发；另 2 项代价明确暂缓：I01 输出合同适配（`src/core/research-explanation-contract.js` 接 validateResearchOutput 会把 research-output-contract.js 拉入闭包，456→457、implementationFingerprint 变化、旧诊断按 WB-87 先例 fail-closed 需重跑）与第五健康族 quoteSsot 接线（唯一合理落点 `server.js` 在 signal-rule-manifest FILES(25) 名单内，会变更 buildSignalRuleSourceManifest fingerprint 并影响 3 个既有测试）。须先裁决名单/指纹代价，不擅自改动正式名单。
+- 业务链追踪：WB-93 沿 CLI/worker → runCompleteWorkbench → finalEvaluation80 → WB-86 已接线的 renderReport 追踪，确认两投影零生产消费者与第二套汇编口径冲突，用同一次 environments/cells/evidence80de 复用而非新建引擎；WB-94 沿 /api/research/evidence-workbench → handle → runWorkspaceJob → explain → buildCounterEvidence → HTTP 回执 → researchLayerDetails 追踪，用同一次 counterEvidence 做适配，不新增读取或权限；WB-89～92 各自核实后端已产出而 public/ 下 0 字面消费者，落点均为既有渲染列表/面板/投影返回对象，未改服务端正式合同。
+- 主代理统一复验：6 个新增测试组合首轮 40/39/1，唯一失败为 WB-93 测试 `root=process.cwd()` 的 cwd 依赖（ENOENT lstat analysis.js），已要求改为显式 V6_BO 根路径并复验仓库根/V6_BO 单文件均 7/7、组合 40/40/0；该失败按真实测试缺陷修复，不作条件跳过、不绕过。C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致；`npm run check` failures=[]、`git diff --check`=0、13 个代码文件 node --check 全通过；7 个生产文件共 633 insertions/3 deletions；闭包 456 文件、fingerprint `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4`、四份名单与 currentResearchCodeFingerprint 不变，旧诊断不需重跑。
+- 会话压缩后的在途纠偏：误判 WB-91 未落盘而重派 impl-wb91，核实旧代理成果已在树后立即停掉重复代理并把 `.wb91-backup/` 本地排除；WB-89/90 的旧代理与新代理双报告逐一核对为同一份等价实现（cmp 逐字一致、无冲突残留）。未重复开发、未覆盖他人有效改动。
+- 下一批备料（真实上下游缺口，本批未虚报已闭环）：`public/nova/evidence-workbench.mjs:262` 仍未展示 `reverseEvidenceContract.verdict`；`public/nova/research.js` 仍未逐字段展示 `environmentStrategyMatrix80d` / `allStrategyEvaluation80e`。两项依赖已满足、文件所有权可互不重叠。既有排除项（strategy-report.js#buildStrategyReport、30.c/30.h 注册表扩展、板块成员接线、指数广度背离接天气/仓位上限、center-history.js:133、intelligence-visuals.js:77、iFinD 挂起传输、evidence-followup-executor.js 的 RESEARCH-ISOLATED 锁）按原条件保留。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-86～88 三项真实业务增量（最终评价、调度预检与风险工作台回执）
+
+- 证据：[WB-86 最终评价 80j/80p 接进原研究页](workbuddy-data-factor-increment-research-readout-20261224.json)、[WB-87 到期 horizon 预检接进 15s 调度链](workbuddy-daily-pick-horizon-precheck-wiring-20261224.json)、[WB-88 预留去重只读审计接进风险工作台](workbuddy-risk-workbench-dedup-audit-20261224.json)、[阶段性统一复验 UNIFIED-09](workbuddy-staged-uniform-recheck-20261224-08.json)。三项均把既有能力/回执接进原真实用户路径或原调度/风险工作台链，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 批前核对：`git fetch`/`git ls-remote` 与 GitHub API 读回确认远端/本地 HEAD 同为 `9ac1290`、无未推送提交、工作树干净；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。按 UNIFIED-08 已登记的 3 项备料直接开发，备料清零。
+- 业务链追踪：WB-87 的 worker 复用同一次日历读/名册读/请求时点追加只读预检，runtime 用精确 allowlist + fail-closed null 校验并进 status()，既有 sweep/冻结/复盘判定逐字未动，无新定时器或调度；WB-88 复用同一次 alertView.groups[].notificationReview.rows 与同一 now，无第二读取或预留来源；WB-86 未触碰 WB-68 的 market-judgment 段与 :420 既有渲染顺序。
+- 诊断实现指纹变化（本批唯一例外，如实登记）：WB-87 落点 `src/server/research-workspace-job.js` 在 455 文件诊断闭包内，新增 require 边把 `src/core/pick-review-precheck.js` 拉入闭包，闭包 455→456、implementationFingerprint `5256ca6a…`→`8ed5dc7b…`；实测 `assertDiagnosticImplementationFingerprint(旧值)` 抛 DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE，旧诊断复用按 intelligence-evolution.js:352 既有 fail-closed 需重跑。与 policyFiles 预注册算法源码指纹失效不同；未改 policyFiles 名单、intelligence-evolution.js 或任何 SEEDS 去『修复』指纹，也未跑诊断复用绕过。WB-86/88 生产文件均 OUT 闭包，本批自身不产生指纹变化。
+- 主代理统一复验：3 个新增测试 18/18、0 skipped；统一红态覆盖 4 个已跟踪生产文件得 1/18（17 fail），恢复 cmp 逐字验证后 18/18/0；十二文件相邻大组合与 HEAD `9ac1290` 独立基线工作树同为 93/50/43（失败编号 11-26、32、34、59、72-93 共 43 项逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、`git diff --check=0`。条件跳过不计通过。
+- 下一批备料已清零，需重新侦察识别下一项依赖已满足的未完成任务；既有排除项（strategy-report.js#buildStrategyReport、30.c/30.h 注册表扩展、板块成员接线、指数广度背离接天气/仓位上限、center-history.js:133、intelligence-visuals.js:77、iFinD 挂起传输、evidence-followup-executor.js 的 RESEARCH-ISOLATED 锁）按原条件保留。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-81～85 五项真实业务增量（缺陷闭环与零消费者接线）
+
+- 证据：[WB-81 ETF 月报 partial 状态门修复](workbuddy-etf-monthly-partial-archive-fix-20261224.json)、[WB-82 尝试覆盖回执接进 L2](workbuddy-attempt-coverage-l2-readout-20261224.json)、[WB-83 形态环境投影接进工作台](workbuddy-pattern-environment-workbench-readout-20261224.json)、[WB-84 重跑注册表接进就绪面](workbuddy-dtl-rerun-readiness-registry-20261224.json)、[WB-85 通知身份对账接进日报链](workbuddy-notification-identity-review-wiring-20261224.json)、[阶段性统一复验 UNIFIED-08](workbuddy-staged-uniform-recheck-20261224-07.json)。五项均把既有能力/回执接进原真实用户路径或原调度/就绪链，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 批前核对：`git fetch`/`git ls-remote` 与 GitHub API 读回确认远端/本地 HEAD 同为 `28df3d3`、无未推送提交；总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变。上一批备料清零后派两路只读侦察（前端只读消费者缺口、后端链接线缺口），共 8 个候选，筛 5 项依赖已满足且文件所有权互不重叠者直接开发。
+- 业务链追踪与缺陷闭环：WB-81 发现 `etf-monthly-facts.mjs:4` 的 `archiveStatus!=='available'` 丢弃合法 partial 档案（后端枚举含 partial、overview 门不限状态、月报档案仍显示而「相邻月份成交额」整块消失），单行放宽为 `['available','partial']` 并保留逐行校验与 flags 门；不改后端正式回执合同。WB-84/WB-85 分别把零生产消费者的 `dtlRerunRegistryReport` 与 `reconcileNotificationIdentities` 接进 /api/system/readiness 链与推送复盘日报唯一写者，均复用同一次读取与同一把锁，无新增读写。
+- 必要取舍：WB-82 沿用 WB-79 条件渲染保护旧夹具整树文本；WB-83 三处新增剥离后全文与 HEAD 逐字一致、invalid 与字段篡改整段未知；WB-84 懒 require 防循环、严格白名单与算术一致性 fail-closed null、闭包内被调用文件字节未变；WB-85 未读源不传、matched 恒 0 不伪造、写前合同门不符写 null。本批 5 个生产文件全不在四份指纹名单与 455 文件闭包内，实测两树 implementationFingerprint 同为 `5256ca6a…`，旧诊断复用不受影响、无需重跑。
+- 主代理统一复验：5 个新增测试 28/28、0 skipped；统一红态覆盖 5 个已跟踪生产文件得 8/28（20 fail），恢复 cmp 逐字验证后 28/28/0；十九文件相邻大组合与 HEAD `28df3d3` 独立基线工作树同为 155/134/21（失败编号 8,12,14,15,16,17,18,19,20,21,22,25,26,35,74,75,76,124,128,135,155 逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、436 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 下一批备料：第一路 C4（`public/nova/research.js` 的 dataFactorIncrement80j / incrementalStudy / runEvidence80p 前端只读回执）；第二路候选3（`src/server/research-workspace-job.js:211` 的 pickReviewHorizonPrecheck 接线，落点在 455 闭包内，需登记 implementationFingerprint 变化与旧诊断重跑）；第二路候选4（`src/server/risk-workbench-runtime.js:176` 的 notificationDedupAudit，环境门噪声较大）。两路侦察补充确认这些落点与历史备料无重叠。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-78～80 三项真实业务增量（真实缺陷闭环与只读展示）
+
+- 证据：[WB-78 live-market 扁平回执缺陷与市场判断只读投影](workbuddy-live-market-flat-reply-judgment-20261224.json)、[WB-79 行业多期限 IC 冻结诊断接进 L2](workbuddy-industry-horizon-frontend-readout-20261224.json)、[WB-80 深研生命周期六态与四级 condition](workbuddy-deep-risk-lifecycle-readout-20261224.json)、[阶段性统一复验 UNIFIED-07](workbuddy-staged-uniform-recheck-20261224-06.json)。三项均把既有能力/回执接进原真实用户路径，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 批前核对：`git fetch origin` 与 `git ls-remote` 确认远端/本地 HEAD 同为 `566500c`、本地无未推送提交；复核总任务书与 `fayo-1149-development.json#exclusiveCounts` 五类（949/43/123/64/8/42）不变；工作树仅三个并行代理的 9 个有效改动，文件所有权互不重叠、全部保留。自动识别上一批登记的下一批备料，依赖已满足即直接开发。
+- 业务链追踪：WB-78 发现 /api/research/live-market 用 `reply(200,{ok:true,...result,candidateInputScope})` 把结论展开到顶层，而 `research-workbench.js:247` 的 `data.analysis||data.result||{}` 使四卡/候选交集/风险证据全显「不可用」；grep 全仓确认唯一前端消费者（其余命中均为服务端路由/冒烟断言），故在该点修复即闭合，不改服务端正式回执合同，也未留下断开的同类入口。同时以同源 module 桥复用既有 `projectMarketJudgment` 纯投影，桥缺失时可选链守卫使原流程逐字不变。
+- 必要取舍：WB-79 生产者合法回执不自带 readout.schemaVersion，按「缺省或 ===1」校验，字段完全不存在时不渲染新块以保护 WB-72 整树文本合同；WB-80 以 lifecycle 六态全 null 为合法强约束，六态未确认不等于未发生或已发生，不改变原风险阈值或交易权限。本批生产改动全在 public/ 前端目录，实测 implementationFingerprint 两树同为 `5256ca6a…`、闭包 455 文件不变，四份名单均不含本批文件，旧诊断复用不受影响、无需重跑。
+- 主代理统一复验：3 个新增测试 16/16、0 skipped；统一红态覆盖 4 个已跟踪生产文件得 3/16，恢复后 16/16/0（cmp 逐字验证）；十五文件相邻组合与 HEAD `566500c` 独立基线工作树同为 136/124/12（失败编号 25,26,44,45,46,48,51,55,56,57,58,64 逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、435 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-74～77 四项真实业务增量（治理回执与只读展示）
+
+- 证据：[WB-74 风险中心治理只读回执](workbuddy-risk-center-governance-readout-20261224.json)、[WB-75 成本压力与同口径配对比较](workbuddy-research-records-cost-stress-readout-20261224.json)、[WB-76 三类描述性研究接进工作台](workbuddy-complete-workbench-descriptive-research-20261224.json)、[WB-77 attemptCoverage 治理回执](workbuddy-attempt-coverage-governance-readout-20261224.json)、[阶段性统一复验 UNIFIED-06](workbuddy-staged-uniform-recheck-20261224-05.json)。四项均把既有能力/回执接进原真实用户路径或原治理链，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 必要取舍：WB-74 放宽的是前端过严状态门（三态均属后端合法状态），其余 shape 断言逐字保留；源码 REASONS 实为 5 个白名单码而非侦察文案所称 6 个，按源码落实。WB-77 的 fayo-research-governance.js / intelligence-research.js 在 455 文件诊断闭包内，implementationFingerprint `541fb4a8…`→`5256ca6a…`，旧诊断复用按既有 fail-closed 需重跑（与 policyFiles 预注册失效不同），未改 intelligence-evolution.js 或任何 SEEDS。
+- 主代理统一复验：4 个新增测试 25/25、0 skipped；十五文件相邻组合与 HEAD `44658d5` 独立基线工作树同为 147/143/4（失败编号 131,142,143,144 逐条一致）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、433 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 下一批备料：recon-fusion-next2 候选2（public/assets/research-workbench.js 的 live-market 扁平回执 + research.html + market-judgment-summary.js）、候选3（public/nova/intelligence-view.mjs 的 industryHorizonReadout 前端回执）与 recon-risk-next2 候选C（public/nova/deep-research.js 深研风险生命周期），文件所有权互不重叠，尚未执行。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-70～73 四项真实业务增量（研究能力接线与只读展示）
+
+- 证据：[WB-70 E03/E07 分组收缩与样本权重](workbuddy-evolution-group-shrinkage-readout-20261224.json)、[WB-71 多窗口样本外评估接进工作台](workbuddy-multi-window-workbench-consumer-20261224.json)、[WB-72 配对漂移接进智能中心 L2](workbuddy-governance-drift-readout-20261224.json)、[WB-73 逐策略判据接进天枢策略引擎分解页](workbuddy-strategy-dashboard-rules-readout-20261224.json)、[阶段性统一复验 UNIFIED-05](workbuddy-staged-uniform-recheck-20261224-04.json)。四项均把既有能力接进原真实用户路径或原研究入口，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 配套同步：TASKS 9→11 项后，两处原消费者读回断言（`tests/stage4-validation-wiring-http.test.js`、`scripts/fayo-evolution-browser-check.js`）同步为 11 项同序，消除本批引入的 Linux CI/浏览器回读回归；其余断言逐字不变。`research-stage4-validation-review.js` 在 455 文件诊断闭包内，implementationFingerprint 变化使旧诊断复用按既有 fail-closed 需重跑（与 policyFiles 预注册失效不同），未改 intelligence-evolution.js 或任何 SEEDS。
+- 主代理统一复验：6 个新增测试文件 49/49、0 skipped；十文件相邻组合与 HEAD `fcd69aa` 独立基线工作树同为 106/106/0；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、433 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 侦察裁决：`strategy-report.js#buildStrategyReport` 因零生产消费者且可接入点都在 signal-FILES / workspace files 名单内明确排除；recon-fusion-next 候选1（stockDetail 三类描述性研究）因与 WB-71 同文件所有权冲突，登记为下一批优先项；两路新侦察共 6 个候选已登记为再下一批备料。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-66～69 四项真实业务增量（只读投影与治理回执）
+
+- 证据：[WB-66 组合攻防五类明细](workbuddy-portfolio-defense-readout-20261224.json)、[WB-67 G06 收缩协方差](workbuddy-archive-shrinkage-consumer-20261224.json)、[WB-68 同源采样现象与日广度](workbuddy-market-judgment-readout-20261224.json)、[WB-69 行业多期限 IC 治理回执](workbuddy-governance-horizon-readout-20261224.json)。四项均把既有后端能力接进原真实用户路径，无独立函数/测试/文档式完成声明，未新增接口或第二套引擎。
+- 主代理统一复验：5 个新增测试文件 24/24、0 skipped；七文件相邻组合 HEAD 与修复版同为 64/63/1（唯一为 util-linux flock 环境门）；C37 86/62/24、C03 40/33/7 失败编号逐条一致；`npm run check` failures=[]、433 前端模块、`git diff --check=0`。条件跳过不计通过。
+- 侦察裁决：30.c/30.h 纳入 `candidate-factor-registry.js` 被否（已正式签收且 registry 会把状态降为 shadow-candidate，需重写评估内核并触碰 policyFiles 算法指纹）；板块成员接线缺合法归档成员原件、指数广度背离接天气/仓位上限会触正式阈值与冻结档，均按原条件保留阻塞或排除。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy 阶段性统一复验（WB-56～65 后，只读）
+
+- [本批证据](workbuddy-staged-uniform-recheck-20261224-02.json)。`c44355f` 定向复跑：10 个本阶段新增/改动测试文件 97/97、0 skipped；C37 86/62/24（较 85/61/24 基线多 WB-64 的 1 条纯 JS 反例，24 个环境门失败编号逐条一致）；C03 40/33/7 失败编号逐条一致；项目检查 failures=[]、git diff --check 通过。无新增业务失败。
+- 侦察排除项：center-history.js:133 归 other 族属刻意设计；intelligence-visuals.js:77 的 <=day 与回退 sourceTimes 是合法财报历史回执设计；server.js:30097 已由 WB-65 在 buildSession 共用内核闭合；iFinD 超时后忽略 signal 的挂起传输因 governor.complete() 不执行仍不进门禁，未放宽。
+- 完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用，本证据不等于全系统验收。
+
+## 2026-12-24 · WorkBuddy WB-20261224-64 开盘撮合回执复用既有不利来源门
+
+- 父提交 `68165a3`。[本批证据](workbuddy-expectation-gap-adverse-gate-20261224.json)。`expectation-gap-replay.js:45-47` 的 09:30 分支只挡 3 个标记，同函数 :61 收盘历史分支已用 declaredObservationProblem；现追加 `!marketEvidenceAdverse(r)`。未复用 declaredObservationProblem 的原因已实测：同构 identity 会因开盘行 source 误挡全部干净行，且其时钟名单不含 quoteRetractedAt。
+- 真实消费者：/api/research/workspace → research-workspace-job.js:154,161-170,364 → daily-pick-review.js:354,508-509 复盘投影。红绿 43/18/25 → 43/19/24（新增反例转绿，24 个既有 0700/隔离进程环境门编号一致）；相邻四文件组合 85/45/40（基线 84/44/40）失败编号按文件归属一致；项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-65 交互账户会话复用历史不利证据门
+
+- 父提交 `3e4d629`。[本批证据](workbuddy-paper-session-adverse-gate-20261224.json)。`server.js:30097` 的 /api/research/paper-account append 只调 validateDataset 而 market-data-quality 已把 ADVERSE_MARKET_EVIDENCE 列为 blocker；现于 `paper-session.js#buildSession` 的 normalize 之后复用 `assertAdmissibleHistoricalEvidence`。选 buildSession 而非 server.js 单点，因其实测为 server.js:30100、scripts/paper-session.js:13、paper-monitor.js:49、complete-workbench.js:63 四条真实会话链共用内核，单点修复会留三个 fail-open 入口；未改 server.js 与读取/恢复链。
+- 红绿 6 项 3 通过 3 失败 → 6/6；五文件必复验 43/32/11 与 HEAD 基线及 11 项 util-linux flock 环境门编号逐条一致，六文件组合 HEAD 49/35/14 → 修复版 49/38/11，恰为新增 3 个红项转绿；项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-61 决策中心与冻结链共用扫描回执证据门
+
+- 父提交 `17da0f6`。[本批证据](workbuddy-decision-center-scan-receipt-gate-20261224.json)。`decision-center.js#scanState` 与 `daily-pick-review.js#completedEmptyScan` 原先只核当日性/时钟/版本/覆盖与自报计数，现抽出共用 `scanReceiptEvidenceGate` 复用 marketEvidenceAdverse / validateScanEvidence / ok-error-pending / stocksVersion 绑定；真实消费者 /api/decision-center → decision-brief.mjs / tianshu.html 与 freezeBoard → pick-close-scorecard.js。
+- legacy 注入分支只跳过版本绑定与「必须带漏斗」，adverse/失败声明与带 funnel 时的校验始终生效（6 条 legacy 反例）；无 require 循环，board 仅在版本已声明时附带同源 stocksVersion 供冻结链回放，前端逐字段读取、无精确键集合断言。
+- 红绿 5 项 0 通过 5 失败 → 5/5；既有四套 102/77/25 与 HEAD 基线及 25 个『研究目录须为0700』失败编号逐条一致，加新测试 107/82/25 无新增失败；项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-63 收盘快照行不利声明门
+
+- 父提交 `cd2fb65`。[本批证据](workbuddy-closing-snapshot-adverse-gate-20261224.json)。`src/server/closing-snapshot-reference.js:50-53` 行级只拒 stale / sourceConflict / quoteSourceConflict / conflict，未覆盖 marketEvidenceAdverse 的撤回/模拟/失效标记；现在行级 continue 复用该门禁，保留原时钟/身份/冲突判定与 chooseDuplicate。真实消费者 em.js:1346-1349 → :1464、:1538 → :1352 当日 K 线重建。
+- 红绿 7 项 5 通过 2 失败（not ok 5、7）→ 7/7；相邻组合 A 8 文件 102/102（HEAD 共享 95/95）、组合 B 74/68/6 与 HEAD 失败编号逐条一致（既有 Windows 环境门）。项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-62 机会雷达合法空结果不利证据门
+
+- 父提交 `4ffae9c`。[本批证据](workbuddy-opportunity-radar-adverse-scan-gate-20261224.json)。`src/server/opportunity-radar.js` 的 emptyMissing 对透传的 `candidateScanReceipt.scanEvidence` 只核漏斗与当日性，撤回/模拟/冲突/失效声明仍得 valid-empty；现复用 marketEvidenceAdverse 并补 ok/error/pending 与 checkedAt 当日性，向既有 statusEvidenceMissing 追加原因，不新增状态枚举或改 status 优先级。
+- 红绿 23 项 1 通过 22 失败 → 23/23；相邻 5 文件 51/38/13，13 个既有 Windows 环境门失败编号（24,25,30,31,32,37,39,40,41,42,43,44,50）与 HEAD 基线逐条一致，条件跳过 0。项目检查 failures=[]、node --check 通过。干净合法空池仍 valid-empty。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-60 雷达事实分支不利来源门
+
+- 父提交 `69faaf1`。[本批证据](workbuddy-radar-fact-adverse-gate-20261224.json)。`intelligence-visuals.js:82` fact 条件追加 `!marketEvidenceAdverse(fact)`（默认参数，与 scan-market-scores.js、strategy-evidence-replay.js:57 一致），阻断撤回/冲突/失效/模拟的 factorScores 成为 observed 轴。
+- 不误伤真实财报历史回执：`chinaDay(fact.knownAt)<=day`、attributedTimes 与 factTimes 为空时回退 sourceTimes 均未改；真实 fundamental/liquidity/risk 对象在默认与 historical:true 两种口径下 adverse 均 false，decision-evidence.test.js #9 真实决策中心链 radar.known===9 通过。红绿 14 项 13 通过 1 失败（not ok 13）→ 14/14；决策中心 7 文件组合 HEAD 90/73/17 → 92/75/17，17 个既有环境门失败编号逐条一致。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-59 回测与归因复用历史不利证据门
+
+- 父提交 `022d26c`。[本批证据](workbuddy-historical-adverse-evidence-gate-20261224.json)。`assertAdmissibleHistoricalEvidence` 原只有行情中心与 feed consensus 两个消费者；现 `runValidatedBacktest` 与 `attributeIndependentStrategies` 入口复用同一门禁，被 market-data-quality 列为 ADVERSE_MARKET_EVIDENCE 的 history 不再出完整回测/归因/离线闭合/统一研究投影报告，抛原消息含 dataset/股票/bar 的 where 定位，干净正例不误杀。
+- 红绿 8 项 2 通过 6 失败（not ok 3-8）→ 8/8；相邻 6 文件 55/42/13，5 个既有文件与 HEAD 基线同为 47/34/13 且 13 个 Windows 环境门编号一致。项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 取舍：historical:true 口径比非 historical 质量审计更严（complete=false / readOnlyBackup 亦 fail-closed），单独覆盖、不改质量审计口径；`server.js:30097` 直调 validateDataset 登记为 relatedCandidate。未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-20261224-58 iFinD 报价链接入既有退避门回执
+
+- 父提交 `b275451`。[本批证据](workbuddy-ifind-quote-circuit-wiring-20261224.json)。全仓最后一个忽略 receipt 的真实 governor.run：`ifind-stock-quote.js:86` 任务接 fetchStart/fetchStatus（fetchImpl 前 / checkResponse 前），使 ths 族 5xx 与无状态传输失败计入既有退避门；同链 429/403 cooldown 早已复用。真实消费者 /api/quote-cross-check → quote-cross-check.js:55 → createBudgetedIfindQuote，另有自动决策链与 scripts/multi-source-quote.js CLI。
+- 红绿 9 项 2 通过 7 失败（1,2,3,4,6,7,9）→ 9/9；相邻 5 文件组合 63/63（HEAD 基线 56/63，失败编号即新增用例）。项目检查及 433 个前端模块通过、git diff --check 与 node --check 通过。实测吞异常不阻断结算；唯一剩余空白是超时后既不响应 signal 也不结算的挂起传输（governor.complete() 不执行），已登记未放宽。`center-history.js:133` 的 other 族排除属刻意设计，未改。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交，未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy 阶段性统一复验（WB-51～57 后，只读）
+
+- [本批证据](workbuddy-staged-uniform-recheck-20261224.json)。`b252e43` 定向复跑：C37 统一复验 85/61/24 与 `e4e3d1f` 基线一致（23 项『研究目录须为0700』+ 1 项 flock/目录 fsync 派生）；C03 定向 40/33/7，失败编号 13/14/16/22/27/29/38 逐条一致（6 项 0600 mode 门 + 1 项 studio fixture/flock 派生 ECONNREFUSED）；12 文件相邻组合 90/90、0 skipped；项目检查 failures=[]。均为既有 Windows 环境门，业务断言未执行、不计通过，无新增业务失败。
+- 远端经 GitHub 只读 API 核为 `362f6da`，WB-56/57 尚未送达；`wb-unpushed-wb56-57-20261224.bundle`（19K，prerequisite 362f6da，目标 b252e43）在浅基线独立副本完整恢复，两提交 SHA 与 tree SHA 逐条一致、fsck 干净。仓库本身为 shallow，故用 uploadpack.allowReachableSHA1InWant 的 --depth=1 基线副本验证；未强推、未逐文件覆盖、未重做提交。
+- 完整原 Linux 门禁、真实双角色、真机与盘中 8 项仍留待适用阶段。C03、C37 未签收，1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用，本证据不等于全系统验收。
+
+## 2026-12-24 · WorkBuddy WB-20261224-57 影子运行健康门消费无效运行回执
+
+- 父提交 `362f6da`（WB-56 为直接前序）。[本批证据](workbuddy-shadow-runtime-receipt-health-gate-20261224.json)。`assessShadowRuntimeHealth` 原样返回 `runtimeProjection` 结果，但 `invalid-runtime-receipt` / `manifest-unmatched-or-unknown` 既不进 issues 也不影响 status，被改写 attempt（canTrade:true）或清单不匹配的伪造心跳仍可得 `recent-heartbeat-only-not-live-certified`。现归集为 `invalid-runtime-receipt` / `runtime-manifest-unmatched` 并在心跳判定之后、日历复核之前失败关闭为既有 `watch-not-confirmed`，不新增状态枚举。
+- 真实消费者：`scripts/factor-shadow-worker.js#runHealth` → `assessShadowRuntimeHealth`，回执由 `fayo-final-model-review.js#runtimeAttempt` 生成、`readWatchHeartbeat` 读取；未改 runtimeProjection、validAttempt、私有心跳 integrity、预注册或预算，readOnly/verifiedLive/canTrade/canTrain 保持原值。
+- 主代理红绿对照（HEAD 生产文件覆盖）本批 3 个新增反例修前全失败，修后本批相关 16/16；12 文件相邻组合 90/90、0 skipped，项目检查 failures=[]。反例含完整 CLI 链 writeWatchHeartbeat → 改写 attempt 并重算 integrity → readWatchHeartbeat → runHealth fail-closed；正例含合法同源回执与无 attempt 旧心跳不误杀。
+- 未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-56 公共历史日K第4链退避门回执接线
+
+- 父提交 `362f6da`。[本批证据](workbuddy-public-history-fourth-circuit-20261224.json)。WB-55 后仍存同根因第4链：`public-stock-history.js:79` 的 `requestPublicStockJson` 自有 curl 传输与 `:230` 注入适配器的 task 都忽略冻结 receipt，持续 503/无 HTTP 头传输失败不进 settleCircuit。现分别接 `start('curl')`/`endWire()`（含 headers 解析失败分支）/`response(status)` 与 `fetchStart/fetchStatus`，均位于既有 `checkResponse` 之前。
+- 真实消费者链：/api/shortline → `shortline-v6-data.js:335` → `public-history-fallback.js:6` → `fetchPublicStockHistory`，另有 `stock-observation-research.js:157`、`history-receipt-projection.js:58`、`replay-archived-history.js:25`。403/429 cooldown、MARKET_RESTRICTED、host 族隔离、默认物理分支单次预约与 WB-48/50-B/55 接线均未破坏。
+- 主代理红绿对照修前 0/9 → 修后 9/9；离线 Module._compile 注入、假时钟、stateFile:null、minIntervalMs:0，无网络/无真实 curl 成功依赖。断言 `transports.curl.attempts/responses=3`、`unobservedDispatches=0`、`historyCircuit.failures=3/openings=1` 且第 4/5 次不再物理发送，退避到期单次探测、429/403 不打开退避、腾讯端点不受牵连。12 文件相邻组合 90/90、0 skipped，项目检查 failures=[]、git diff --check 与 node --check 通过。
+- 未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-55 三条真实消费链的退避门回执接线
+
+- 父提交 `34e83fa`。[本批证据](workbuddy-transport-circuit-wiring-20261224.json)。同根因：governor.run 的冻结 receipt 未被任务上报时，settleCircuit 因 !started 早退，5xx/传输超时永不累加熔断；WB-50-B 只修行情中心一条链。现东财快照（/api/breadth、/api/research/live-market）、主备切换（scripts/market-failover-sync.js status.json）、研究 curl（公共历史日K研究请求）三条链分别接 fetchStart/fetchStatus 与 start/response/endWire。
+- 必要偏离：market-data-center.js 仅当存在 outerReceipt 且非 MARKET_RESTRICTED 时上抛 wire 异常，避免外层 governor.run 把被 catch 吞掉的失败当成 published 完成而重置退避；无外层 receipt 的 WB-50-B 直连路径不变。403/429 cooldown、cached-degraded、WB-48 olderThanPersisted 未破坏。
+- 主代理红绿对照（HEAD 四生产文件覆盖）5/17 → 17/17；三链 + 必复验 26/26，market-data-center-circuit-wiring 3/3、phase4-market-failover-recovery 6/6 不回归；相邻组合 18/17/1、24/22/2、33/32/1→76/75/1、74/67/7 与 HEAD 基线失败编号逐条一致（既有隔离 HTTP 超时、Windows 路径分隔/私有目录/原子写环境门），不计通过、无新增失败。项目检查 failures=[]、node --check 七文件通过。
+- 相邻项登记：public-stock-history.js:230 的 governor.run 中 request 仍忽略 receipt，仅注入适配器路径启用，生产默认走已闭合的 createResearchRequest；下一批评估是否构成同根因第4链。未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归/真实双角色/真机。
+- C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-54 RT052/FN011 参考策略统计发布回执门
+
+- 父提交 `865459c`。[本批证据](workbuddy-reference-stats-publication-gate-20261224.json)。`src/ui/reference-strategy-stats.js#completeScan` 原只查名册/时点/版本/数量，不读 receivedAt、scanEvidence、adverse 标记、当日性与 ok/error/pending，与 scan-market-scores.js / market-display-snapshot.js#candidatePublication / decision-center.js 的同一回执合同不一致。现复用既有三个门禁函数追加四组条件，旧档、未来时点、伪造/撤回/冲突标记、缺证据回执不再 matched，也不展示旧 day/旧版本。
+- 真实消费者：server.js:6367-6383 产出 scanReceipt → :30886 /api/reference-strategy-stats → research-extensions.js:111-135 归属批次展示。未改 server.js、未走导出 candidatePublication 路线。
+- 主代理红绿对照（HEAD 源码覆盖）8/9 → 9/9；三处玩具时钟夹具补为真实同日时钟与合法闭合漏斗 scanEvidence，原断言语义保留；新增 10 个 patch 反例与六天前完整旧档反例，干净同日正例仍 matched。七文件相邻组合 72/69/3 对 HEAD 基线 72/68/4（含新增反例），失败编号逐条一致（#16、#17、#72；#17 为『研究目录须为0700』，另两项为同类前置门派生断言失败），业务断言未执行、不计通过、无新增失败。
+- 未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-53 雷达归因时点的跨日来源门
+
+- 父提交 `679d1bd`。[本批证据](workbuddy-radar-crossday-clock-20261224.json)。WB-51 的 attributedTimes 用 `chinaDay(e.sourceAt)<=day`，仍允许任意更早交易日来源；现收紧为 `===day`（与同函数 dated 合同一致），factTimes 过滤与全伪造回退不变。未做 source 身份绑定以免误杀可能多来源拼接的真实 council evidence。
+- 真实消费者链：decision-center.js evidenceByCode → /api/decision-center/visuals → intelligence-view.mjs 九维雷达；decision-evidence.js 产出的真实 sourceTimes 均为同日同名册原钟。
+- 主代理红绿对照（HEAD 源码覆盖）9/12 → 12/12；五文件组合 76/76（基线 73/73 + 新增 3）；decision-evidence.test.js 第 #9 真实九维消费者通过，HEAD 基线失败编号同为 #7 #8 的既有 Windows 0700/0600 私有目录门，无新增失败、条件跳过不计通过。
+- 未改正式阈值、schema、权重、预算或历史冻结档；未跑完整 Linux 回归/真实双角色/真机。C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-52 地基一真实缺项接入同批计账证书
+
+- 父提交 `fb0ee46`。[本批证据](workbuddy-market-missing-field-gate-20261224.json)。`normalized-quote-view.js#batchConsistency` 原只累计 `missingFields` 作诊断，批次 conflicts 与整体 `consistent` 忽略缺项；`market-governance-projection.js` 的 `complete` 也不消费，导致缺 volume/turnover/speed 时 Muse 仍显示「本批计账一致」。现新增 `MISSING_FIELD` 批次冲突、`missingFieldCount` 并纳入 `consistent`，`complete` 追加 `missingFieldCount===0`，`normalized`/`consistency` 透出计数与 `missingFieldReasons`。
+- 真实消费者链：`market-batch-evidence.js:613` commit → `marketQuoteGovernance` → server `/api/state`、`/api/diag` → `muse-live.js:2215-2221`。显式缺项保持 null + missing 列表、不填 0；声明式 unknown/stale/legal-close/true-zero 全 null 属既有设计，不进批次冲突以免改变既有 `['ADJUST_MIX']` 精确断言，但 `missingFieldCount` 仍统计全部缺项、complete 门对两类都封死。
+- 主代理红绿对照（HEAD 生产文件覆盖）68/69 → 69/69；投影+视图 23/23、批次证据 46/46、源覆盖/血缘/日历/Muse 诊断 96/96、`node -e` 核验 HTTP 夹具 `complete=true`，项目检查 failures=[]，无条件跳过计入通过。未跑完整 Linux 回归/真实双角色/真机。
+- 未改正式阈值、schema、权重、预算或历史冻结档；C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-51 残差IC独立门禁接线与雷达归因时点合同
+
+- 父提交 `faee0c5`。[本批证据](workbuddy-factor-purification-visuals-20261224.json)。第五章净化：`factor-shadow-evolution.js` 原生产出 `factorMarginalContribution` 残差IC记分卡，但 `factor-shadow-candidate-proposer.js#proposeFromSealedResearch` 不读取；现新增 `reviewMarginalContribution`，声明时校验记分卡身份、布尔块门、有害／不可比 id 列表及可选 `factors` 的 comparable/confirmedHarm 一致性，`blocksPromotion` 为真即失败关闭，门禁状态挂到既有 `evidenceReview`。真实消费者 `scripts/factor-shadow-worker.js#registerCandidateLocked` 与 `src/core/local-model-learning-proposer.js#proposeLocalModel`，门禁失败前不发起本地模型请求。
+- 第六章模块融合／接口交接：`intelligence-visuals.js` 抽出共用 `attributedTimes` 合同，使 `fact.sourceTimes` 与 council 证据同样要求非空来源、合法且不过未来／当日之后的时点，全为伪造时回退原 `knownAt`；阻断未来／空／无时点来源进入原 `/api/decision-center/visuals` 九维雷达，只改展示层证据归因。
+- 修前 0/4 与 8/9，修后 4/4 与 9/9，主代理以 HEAD 原版生产文件覆盖独立做红→绿对照。模块融合五文件 73/73；净化相邻十文件 130/116/14 对基线 114/100/14（14 个失败编号一致）；prereg/预算 115/72/43、提议者消费者 114/102/12 与修前基线一致；主代理 15 文件组合 203/189/14 对基线 199/184/15，14 个失败编号一致，失败全为既有 Windows 0700/0600、symlink、flock、fsync 环境门，不计通过。
+- 按 `factor-candidate-prereg.js` 原 policyFiles 规则，算法源码指纹 `fd4df16c…` → `9a6f65df…`，旧指纹历史预注册按既有 fail-closed 自然失效、须重新事前预注册；未绕过、未改 prereg 文件、未把指纹错配当环境门。未改正式权重、风险门、6次/90日预算、预注册规则、schema 或历史冻结档；未跑完整 Linux 回归／真实双角色／真机。
+- C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-50 风控证据门、传输退避接线与版本回显清洗
+
+- 父提交 `e4e3d1f`。[本批证据](workbuddy-risk-circuit-version-20261224.json)与 [C37 阶段性统一复验](workbuddy-c37-unified-recheck-20261224.json)。`risk-filter.js` 不再把未知/伪造证据经 `Number()` 补成中性 0 通过（真实消费者 `scripts/strategy-smoke.js`）；`market-data-center.js` 的 `receive` 接收原 governor receipt 并上报 fetchStart/fetchStatus，503 与传输超时计入既有退避门；`decision-center.js` 仅合法 64hex 时回显 `ruleFingerprint`。
+- 修前风控 1/3、退避 0/3、版本回显 3/4；修后 3/3、3/3、4/4。合并定向 46/46、风控相邻 43/43、行情中心六文件 87 项组合与 HEAD 基线同为 49/38 且失败编号一致、`npm run smoke:strategy` 通过、项目检查和 433 个前端模块通过。
+- C37 入选总账与冻结卡片双向一致性、版本与证据校验的阶段性统一复验 61/85，24 项失败全部止于既有 `研究目录须为0700` 与 ENV-WIN-FLOCK 前置门，业务断言未执行，不计通过，不写成全系统验收。
+- 未改正式阈值、schema、权重、预算或历史冻结档；C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-49 攻防回放准入与决策身份版本证据
+
+- 父提交 `635bd66`。[本批证据](workbuddy-strategy-admission-identity-20261224.json)。既有 `marketEvidenceAdverse` 只接在分层维度路径，主链 signals 与归因白名单把不利来源标记丢弃，伪造信号可走到纸面委托；现于白名单重建前在原始信号/证据上复用同一门禁，覆盖 `offline-research-closure` 入口，11 种标记逐例拒绝且干净原生证据不误杀。
+- `decisionIdentity` 的 canonical 仅在完整小写 sha256 时纳入 `ruleFingerprint`，`decision-center.js` 两处调用传入 `state.decisionRuleFingerprint`；缺档或非法值保持原冻结哈希，不伪造版本、不重写历史，cards 与 decisionEntries 同指纹下仍一致。
+- 修前回放 14/16、身份 0/4；修后 16/16、4/4，相邻五文件 40/40、`fayo-decision-model` 31/32（唯一 0700 门）、C37 7/7、生产者 24/24、合并定向 51/51、项目检查和 433 个前端模块通过。
+- 未改阈值、白名单、正式权重、试验预算或验收状态；C03、C37 未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy WB-20261224-48 C03 七池回执、行情主备与内部学习真实接线
+
+- 父提交 `0a42016f5de3cb53eff15cab1f5b17759b398856`。[本批证据](workbuddy-c03-pool-receipt-closure-20261224.json)。C03 回执测试 VM 漏掉 `market.js` 的 `shortlineScope`，现只回补该真实依赖，11 份 2026-12-21 原始响应的零行、归档日、unjudged 与「未判定／板块不足／同批绑定否／来源声明数量未知」断言实际执行；生产 Blob 与七池路由不变。
+- 行情底座 `market-failover.js` 在原 `sync()` 验证与缓存降级分支接入 `olderThanPersisted`，拒绝比已持久化投影更旧的主备值，真实消费者 `scripts/market-failover-sync.js`；内部学习把原 `factor-health.js` 冻结诊断经 `scripts/factor-health.js → factor-health-diagnostic.json → factor-shadow-worker.js health → assessShadowRuntimeHealth` 接成只读链路，缺档保持原回执、伪造／越权诊断失败关闭。
+- 修前 C03 定向 32/40、行情反例 5/6、健康反例 1/4；修后 33/40、6/6、含相邻 16/16。C37 统一复验 62/63（唯一 0700 门）、接口交接 8/8、三模块组合 24/24、项目检查和 433 个前端模块通过，PR #1150 远端 27 检查 16 success／11 skipped／0 failed。六文件关联组合 37/46 的 9 个失败编号与 HEAD 基线一致。
+- C03 剩余 7 项失败集中登记为 6 项 0600 mode 门与 1 项 ENV-WIN-FLOCK，预置账本绕过 `withAccountLock` 的尝试已回退；不放宽安全门、不把局部通过写成整组通过。C03、C37 均未签收，1229 项五类不变；正常提交与推送，未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy C37 WB-20261224-47 人工未执行同源回执闭合
+
+- 父提交 `d1dd36a49a6c850cd0f3961d72e714e6884dfad4`。[本批证据](workbuddy-c37-manual-nonexecution-identity-20261224.json)把原案例索引的人工未执行校验抽成共享规则并接入原策略汇总，不再接受只有裸 `not-executed` 状态和三个身份字段的计数。
+- 两个真实消费者共同要求同决策／证券／冻结身份、有效回执时钟、version=1只读投影、原basis／reason及双视图零成交；缺投影、错父级、越权标志、伪造成交或未来回执均保留执行未知。生产schema、账本、券商口径和正式权重不变。
+- 修前6/7、修后7/7，同一原 `executionEvidence` 正例实际通过案例索引和策略汇总；原投影与执行一致性10/10、L32可执行分组1/1通过。原人工案例文件集成0/1停在0700前置门，未计通过；项目检查和433个前端模块通过，未跑完整回归、Linux、真实双角色或真机。
+- 无券商回执仍 `brokerArrived=null`。C37继续 `state=2、signed=false`，原1229项五类不变；未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。用户已要求本批完成后正常推送既有候选成果，远端状态仅以实际push回执为准。
+
+## 2026-12-24 · WorkBuddy C37 WB-20261224-46 人工对账同源身份与算术闭合
+
+- 父提交 `01872665038af0bb33b3c3fd23325caba6d51b4e`。[本批证据](workbuddy-c37-manual-settlement-identity-20261224.json)使原汇总只消费 `observationExecution.manualSettlement` 已验证投影，绑定当前决策／代码、计划、对账、成交与只读权限，并交叉核对兼容视图及净收益算术；缺投影、错身份和篡改不再计入人工已对账。
+- 修前5/6、修后6/6，含原投影器到汇总的真实纯内存调用；原投影3/3、执行一致性7/7、L32可执行分组1/1通过。人工私有账本文件集成0/7均停在0700，安全门及业务断言未改；项目检查和433个前端模块通过，未跑完整回归、Linux、真实双角色或真机。
+- 无券商回执仍 `brokerArrived=null`。C37继续 `state=2、signed=false`，原1229项五类不变；未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy C37 WB-20261224-45 同源总账、版本回执与到账分类展示
+
+- 父提交 `b0ccd8dfaa495ef8bfe8d62a63ae81978ef692b0`。[本批证据](workbuddy-c37-review-readout-execution-20261224.json)将完整总账及逐股条目接入原复盘页，决策时待评估与入选后到期回验分开；后续冻结版本展示自身五期限回执，不借用首次版本。
+- 人工对账、人工未执行、人工执行未知与模拟账本结算分别展示，可重叠不相加；无券商回执时 `brokerArrived=null`，实际到账显示未知而非0。目标反例最终5/5，篡改、错误身份及伪造pending／券商标志均拒绝。
+- L32完整文件仍1/11、10项0700前置阻断，可执行纯函数相邻1/1；项目检查及433个前端模块通过，未跑完整回归、真实双角色或真机。此前推送502补记随本批纳入，不force、不循环重试。C37仍 `state=2、signed=false`，原1229项五类不变；未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy C37 WB-20261224-44 完整决策总账与稳定身份
+
+- 父提交 `29befab32f3673abb045db97b4bc2dbad4725ef5`。[本批证据](workbuddy-c37-decision-ledger-20261224.json)以全量 `decisionEntries` 取代“5条留样即分母”的缺口，共享入选／拒绝ID算法；pending不编ID，weather-cap及排名溢出有稳定身份，决策时分母闭合且冲突失败关闭。
+- 新总账进入冻结键与文件校验，入选卡和留样必须匹配；复盘只在保存总账重验ready时投影全量条目，旧档缺字段保持missing。修前26/31，修后31/32，5个C37合同全通过；唯一目标失败仍为0700，文件业务断言未执行。
+- 相邻排除／调用8/24、后台／研究计划36/41均保留环境失败；`npm run check`、433个前端模块及目标语法通过，未跑完整回归或Linux。本批不纳入主线在途UI／到账分类及环境JSON补记。C37仍 `state=2、signed=false`，原1229项及五类不变；未合并、未部署、未实发、未交易、未新增费用，本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy C37 WB-20261224-43 实际到账分母与环境边界
+
+- 父提交 `cc34d84a925c2a8a9ec456a1de76513b10f1ef26`。[到账口径证据](workbuddy-c37-arrival-selected-bound-20261224.json)只改隔离producer：实际到账不得超过 `selected`，不再使用含拒绝和待回验的总分母；正式extractor逻辑不变。
+- 修前 `selected=0、arrived=2` 反例为produced、定向0/1；修后生产者定向1/1、extractor相邻2/2，完整受影响测试文件19/19和5/5，目标语法检查通过。隔离 `countsAsReal=false` 不变，不认定真实券商到账。
+- [环境与外部真值集中登记](workbuddy-environment-external-boundaries-20261224.json)纳入同一候选，6类宿主/工具链及4类外部真值边界保留原安全门，不再以重复Windows排查占据业务主线。
+- C03四份定向文件实测32/40、8失败，VM/持久化/fixture边界未转绿；静态穿透确认最低C03复用既有shortline与quant/matches，不另造七池或制造零命中，自然盘中及真实完整范围证据仍缺。
+- WB-42经主执行线独立复验28/28；两项0700阻断集成仍未计通过。C37继续 `state=2、signed=false`，原1229项及五类数量不变。未推送、未合并、未部署、未实发、未交易、未新增费用；本批不等于总任务完成。
+
+## 2026-12-24 · WorkBuddy C37 WB-20261224-42 后续冻结版本独立到期结果
+
+- 独立候选父提交为 `2d67736b9781e85008aac971fdd3e88a72bd3065`，[本批证据](workbuddy-c37-frozen-revision-outcomes-20261224.json)只覆盖原C37后续冻结版本独立到期结果，不扩原1229项，不签收也不改写历史冻结哈希。
+- 同一 `calculateRevisionOutcome` 复用原T+1/3/5/10/20算法计算全部 `(freezeHash,code,role)`；facts仍用原四元组但覆盖全部修订。主 `rows/counts.selected`、pairedDay独立日口径、scanStage及dailyDiagnostics首次行T+1不变，只有longHorizonDiagnostics消费全修订outcomes。
+- `frozenRevision` 复用原严格读链和最新outcomes回执，只对精确revision+code+role且唯一无歧义的fact附windows；无fact为missing、畸形为unknown、重复/冲突为conflict，均不借用首次版本价格、收益或窗口。原D07/B21“后续版本没有自己回执”仍必须missing-frozen-receipt。
+- 新增集成两项修前和修后均0/2：都在首次 `freezeBoard → privateRoot` 被 `研究目录须为0700` 阻断，未执行到期facts/windows业务断言。未修Windows、未mock安全门、未删除或跳过断言。可执行的D07/B21、horizons、长窗、A36与review-case合计28/28通过，另一直接全修订长窗纯函数探针1/1通过；`npm --prefix V6_BO run check`、433个前端模块、目标语法及diff检查通过。
+- 两项新增集成、完整npm test、Linux Node 22和发布兼容仍未通过验收，不以28项局部绿色代替。C37继续 `state=2、signed=false`；949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。未推送、未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-41 策略包读取拦截Windows路径回补
+
+- 独立候选PR #1150的WB-41父提交为 `e1408add9dd46ab8f8922d144cb54326d38c02fc`（WB-40，仅本地），[唯一新增证据](workbuddy-p0-strategy-pack-read-interceptor-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前 `strategy-run` 2项0通过，legacy与research-v2均在首次扫描后得到 `reads=0` 而预期1。真实探针显示生产以 `V6_BO\strategies\a-share-strategy-pack.json` 读取配置，原测试却只接受 `/a-share-strategy-pack.json` 后缀，故mock未命中，后续绑定、排名、回测和脱敏断言均未执行。
+- 现只在测试mock匹配前把反斜杠归一为 `/`，非目标文件仍委托原 `readFileSync`。生产 `strategy-run.js`、两个strategy-service及策略JSON Blob不变，未改AsyncLocalStorage、快照、配置哈希、策略阈值、权限、锁、schema或任何原断言。
+- 修后目标2/2，策略元数据与扫描生命周期相邻合同18/18，`npm run check`、433个前端模块及语法/diff检查通过。每次扫描一次读取、跨扫描变化、私有字段不导出、篡改拒绝、排名共享配置、13个回测时点及空候选不重复读取均实际通过。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux实机或发布兼容通过。仅使用合成股票和真实本地策略JSON，未连接真实行情供应商、实发通知、操作账户或交易。未推送、未合并、未部署、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-40 行情代理传输VM真实闭包回补
+
+- 独立候选PR #1150的WB-40父提交为 `9752a5483a69fd86e1278a05ca7716a1dcec1244`（WB-39，仅本地），[唯一新增证据](workbuddy-p0-market-proxy-vm-closure-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 当前HEAD修前 `market-proxy-transport` 8项0通过，八项均在业务断言完成前报 `wireBudget is not defined`。生产 `em.js` 已真实定义该函数及 `wireMarks`、`wireSequence`、`startWire`、`markWire`；测试VM只加载 `usesMarketProxy`、`nodeGetBytes`、`curlGet`，遗漏其词法闭包，因此不是生产接口缺失。
+- 现只修改测试宿主，从生产原文截取状态与 `startWire`/`markWire` 块并补抽真实 `wireBudget`，再加载原三个入口。`em.js` Blob保持 `89253a422c89794202b07e6c0ac59fe7feffdaf7`，未使用恒等budget或空helper stub，未改八项测试、原断言、供应商限制、权限、锁、schema或跳过条件。
+- 修后目标8/8，行情预算与资金恢复相邻合同77/77，`npm run check`、433个前端模块及语法/diff检查通过。真实本地回环物理传输仍8/10，剩余两个governor私有状态持久化用例与WB-18完整TAP相同，未计入上述绿色，0700/0600门未放宽。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称外部供应商、Linux实机或发布兼容通过。目标与相邻测试使用合成传输，物理测试仅访问自建回环服务；未连接真实行情供应商、实发通知、操作账户或交易。未推送、未合并、未部署、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-39 助手配额持久化Windows同步与延迟提交
+
+- 独立候选PR #1150的WB-39父提交为 `b6b31711f195107e83579315c7cfd396a64aec11`（WB-38，仅本地），[唯一新增证据](workbuddy-p0-assistant-quota-durability-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前 `assistant-message-quota-persistence` 42项17通过、25失败。一次性诊断副本透出真实首因：Windows对只读 `r` 文件句柄执行 `fsync` 返回 `EPERM`，使初始保存及后续追加失败关闭；系统探针证明 `r+` 文件同步成功、目录同步仍不受支持。表面 `release is not a function` 是gate拒绝后的派生现象，不是生产接口漂移。
+- 现只修改 `server.js`：Windows用可写文件句柄执行强制同步，非Windows保持原句柄；目录仍打开、实际尝试并关闭，只兼容win32的 `EACCES/EPERM/EINVAL/EISDIR`，`EIO` 等继续抛出。仅同步候选达到40/42后，另两项穿透为加载后的eager空归档提交；现保留 `loadPushGov()` 和内存采集起点，移除该次保存，首个有效转换仍走原唯一写入器、CAS、原子替换和读回。测试Blob不变，未改schema、权限、锁或断言，不宣称Windows目录项耐久同步。
+- 修后目标42/42，相邻助手预留与归档查询22/22，`npm run check`、433个前端模块及语法/diff检查通过；五类故障注入、跨日、重启、释放、隐私和防重复发送反例均保留并实际执行。另一 `assistant-delivery-history` 文件仍5/25，通知与推送准入组合仍14/16，均未计入本批绿色。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux实机或发布兼容通过。未连接真实通知网关、实发通知、操作账户或交易；未改认证、权限、锁、行情规则、策略、发布入口或磁盘schema。未推送、未合并、未部署、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-38 资金批量回退VM扫描闭包回补
+
+- 独立候选PR #1150的WB-38父提交为 `adc94cf8232a26fb7739796c956e44a471d3c455`（WB-37，仅本地），[唯一新增证据](workbuddy-p0-fund-batch-vm-scan-guard-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前 `fund-batch-capture` 8项6通过、2失败。目标用例抽取 `server.js` 候选池资金回退片段，却未注入 `rebuildPool` 在5837行定义的 `scanIsCurrent` 词法闭包，在首个检查即抛ReferenceError；生产快照、集合、规则/模型、基础行情及lease有效性检查均真实存在。
+- 现只在该VM上下文加入 `scanIsCurrent:()=>true`，表达本用例所需的扫描有效前提，不替代生产权限、供应商限制或私有存储授权。`server.js` Blob及归档runtime不变；成功和失败供应商、只处理缺失的600000、不纳入600001、消费者精确范围、调用次数及私有错误脱敏断言全部保留。
+- 修后定向1/1、完整文件7/8，资金覆盖与候选证据15/15，`npm run check`、433个前端模块及语法/diff检查通过。剩余真实adapter经同输入直接归档探针确认 `研究目录须为0700`，当前Windows临时目录为0666；`fund-batch-archive` 仍0/6，0700/0600及后续未达断言未计通过。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux实机私有归档或发布兼容通过。未连接真实供应商、使用付费服务、实发通知或交易；未改认证、权限、锁、行情规则、策略、发布入口或磁盘schema。未推送、未合并、未部署、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-37 六图批量行情VM真实依赖回补
+
+- 独立候选PR #1150的WB-37父提交为 `4413abfc3d2a0d18d3e7edd26d866abca992f039`（WB-36，仅本地），[唯一新增证据](workbuddy-p0-six-photo-vm-require-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前定向0/1。`em.js` 真实从 `quote-observation-view` 解构并调用 `nonMarketQuote`，定义与导出均存在；失败是测试VM的 `require` 忽略模块ID，把该依赖也替换成只有 `photoQuoteFallback` 的对象，且后续真值保护不会恢复真实require。不是生产函数缺失或批量回退规则缺陷。
+- 现只以 `em.js` 为锚点创建 `localRequire`，精确拦截 `./src/core/six-photo-backups` 并保留合成只读行和计数，其他模块全部真实解析。生产 `em.js`、报价观察视图和六图核心Blob均不变；两个原始源失败、空返回、成功原源及备份只读标志的原断言保留，未删除用例、放宽期望或新增跳过。
+- 修后定向1/1，完整六图29项26通过、3失败：原27项24/3，WB-36新增两项仍2/2。相邻来源合同32/32、真实报价观察视图15/15，`npm run check`、433个前端模块及语法/diff检查通过。剩余三项仍为JS `EPERM` 和两个Python `WinError 1314`，均停在原生符号链接创建，后续链接拒绝断言未执行。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux实机或发布兼容通过。未连接真实供应商、安装SDK、使用付费服务、实发通知或交易；未改认证、权限、锁、行情规则、策略、发布入口或磁盘schema。未推送、未合并、未部署、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-36 六图发布与激活目录同步Windows兼容
+
+- 独立候选PR #1150的WB-36父提交为 `363e6a57f3dffa34be1ef2b4fccaa1d687f4bbba`（WB-35，仅本地），[唯一新增证据](workbuddy-p0-six-photo-directory-sync-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前 `six-photo-backups` 27项23通过、4失败。`publish` 和 `activate` 分别完成普通文件fsync与 `os.link`/`os.replace` 后，在Windows目录 `os.open` 以 `errno=13` 失败；另两项是既有JS符号链接 `EPERM` 和独立 `nonMarketQuote` 夹具缺口，本批未混修。
+- 现两个入口只在 `win32` 的 `EACCES/EPERM/EINVAL/EISDIR` 目录打开或fsync错误下使用受限兼容；目录描述符强制关闭，Windows `EIO` 和非Windows错误原样抛出。`safe_path`、普通文件fsync、不可覆盖硬链接、原子替换及临时清理不变，不宣称Windows目录项耐久同步。
+- 新增两平台×两阶段×五类错误故障矩阵和真实非链接发布/激活两项回归均通过，相邻六图、读取与目录合同32/32，`npm run check`、433个前端模块及语法/diff检查通过。合计29项25通过、4失败：原27项仍为23/4，两个Python项已越过目录首因但随后在 `link.symlink_to` 得到 `WinError 1314`，符号链接断言未执行；新增两项不与原项混作全绿。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux实机目录fsync或发布兼容通过。未连接真实供应商、安装SDK、使用付费服务、实发通知或交易；未改认证、权限、锁、行情规则、策略、发布入口或磁盘schema。未推送、未合并、未部署、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-35 Python研究证据目录同步Windows兼容
+
+- 独立候选PR #1150的WB-35父提交为 `32acc711fceecfc89c001927f2e0d35822bf78b9`（WB-34，仅本地），[唯一新增证据](workbuddy-p0-python-directory-sync-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前 `optional-research-sources` 12项11通过、1失败。真实探针证明可写普通文件fsync、不可覆盖硬链接及字节读回均成功，只有Windows目录 `os.open` 以 `PermissionError errno=13` 失败；不能用跳过测试或吞掉所有I/O错误处理。
+- 现新增 `sync_directory`，只在 `win32` 的 `EACCES/EPERM/EINVAL/EISDIR` 目录打开或fsync错误下返回不可用；已打开描述符始终关闭，Windows `EIO` 和非Windows错误原样抛出。普通文件flush/fsync、`os.link` 不可覆盖、FileExistsError、原字节保护及临时文件清理均保持原顺序，不宣称Windows目录项耐久同步已实现。
+- 修后完整13/13，含两平台、两阶段、五类错误的20组故障矩阵及正常成功/关闭路径；真实二次发布仍拒绝且不改原字节、不留临时文件。相邻读取与来源合同43/43、目录及注册11/11，`npm run check`、433个前端模块、Python/JS语法和diff检查通过。数据源就绪审计仍23/24，唯一剩余为创建原生符号链接 `EPERM`，未计通过。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux实机目录fsync或发布兼容通过。未连接真实供应商、安装SDK、实发通知或交易；未改认证、权限、锁、行情规则、策略、发布入口或磁盘schema。未推送、未合并、未部署、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-34 离线依赖包夹具Windows字节固定
+
+- 独立候选PR #1150的WB-34父提交为 `bedd33a398493115b36fab7bc2f0cae33711c059`（WB-33，仅本地），[唯一新增证据](workbuddy-p0-offline-kit-fixture-bytes-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前原始Node包装0/1，内部Python八项为1 failure＋3 errors，首见 `git-source-contract-mismatch`。临时仓库探针证明Windows文本写入产生 `CRLF`，而临时仓库继承 `core.autocrlf=true` 后提交为 `LF`；生产验证器逐字节拒绝该差异属于正确失败关闭，不能靠忽略换行或放宽Git合同修复。
+- 现只把 `test_offline_dependency_kit.py` 的合法夹具生成及恢复改为共享 `SOURCE_CONTRACT` 二进制常量；生产 `verify-offline-dependencies.py` Blob保持 `260bcf5781e402262623dc71484b7360e70cc387`，Git提交/工作树比较、外部manifest pin及符号链接安全门均不变，未删除断言、修改期望或新增跳过。
+- 修后七个非符号链接用例7/7；原始Node入口仍0/1，内部八项为7项OK、1项ERROR。唯一剩余为创建文件符号链接时的 `WinError 1314`，发生在反例建立阶段，后续 `symlink-in-kit` 断言尚未执行，未计通过。`npm run check`、433个前端模块、Python语法和diff检查通过。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不宣称完整离线依赖包、Linux或发布兼容通过，也未安装依赖或授予生产/金融数据权限。未改生产服务器、认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-33 命令选股显式冲突归集修复
+
+- 独立候选PR #1150的WB-33父提交为 `319c804352d0c0b1da9122fa8a5275da046b0a06`（WB-32，仅本地），[唯一新增证据](workbuddy-p0-selection-conflict-admission-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前命令选股30项28通过、2失败。纯函数探针证明基础夹具的交易日、报价时点和来源合法，同代码同时点异价已返回 `evidence-conflict`；显式 `sourceConflict`、`evidenceStatus=conflict` 却被共享 `eligiblePick` 前置过滤，使冲突归集不可达、覆盖计数归零并误报 `data-missing`，不是夹具漂移或异价检测失效。
+- 现只在只读命令选股归集中集中识别五种显式冲突标记；普通记录路径不变，显式冲突记录仅在副本上中性化这五个标记后重新执行完整资格检查，原记录不改写。撤回、quoteConflict、身份错配、伪造数据、未来报价、停牌及风险阻断均不能借冲突绕过，新增九组负面反例和 `null/undefined` 兼容断言；共享浏览器/后端规则Blob不变。
+- 修后31/31，共享规则与浏览器平价10/10。三个直接消费者53项为50通过、3失败，另一重叠组合16项为14通过、2失败，剩余均为研究目录 `0700` 前置边界；重叠范围不相加、未计通过。因修改预缓存模块，既有生成器仅把CACHE_NAME由 `aaae21b1fac5` 续签为 `a518df19f847`，离线安装1/1、缓存合同5/5，`npm run check`、433个前端模块及语法/diff检查通过。
+- 未重跑完整npm test或完整产品合同，不改写WB-18全量失败分母，不宣称真实浏览器离线、Linux或发布兼容通过。未改认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-32 旧审计与现行调度/目录同步合同对齐
+
+- 独立候选PR #1150的WB-32父提交为 `508c0c02a0530392ee38f49c756330ff3e7821f6`（WB-31，仅本地），[唯一新增证据](workbuddy-p0-legacy-audit-contract-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 旧审计仍寻找三参数 `tracedInterval` 和提交路径直接 `io.fsyncSync(dirFd)`，生产则已使用四参数可注入 `schedule` 与 `syncDirectory(io, dirFd)`；修前13项10通过、3失败。当前代码审计误报、timer锚点不存在及shared snapshot `pos=-1` 均属审计合同漂移，不写成生产调度或原子写缺陷已由本批修复。
+- 现只修改 `_test_logic_audit.js` 和其变异测试。定时器反例保留注入调度器、只移除观察包装器；持久化审计同时要求提交路径调用辅助函数、辅助函数内部仍执行真实 `fsync`、仅兼容win32的EPERM/EINVAL/EISDIR且其他错误继续抛出，并保持全部耐久步骤顺序。新增辅助函数内部 `fsync` 绕过反例；生产 `server.js` Blob保持 `54fc6f2252e8cd02c29e36c611ce3de81e76963a`，`settings-paths.js` 保持 `55936c02f132122cbd6acaed7adcbcf111b132e4`。
+- 修后独立13/13、原审计CLI 104通过/0失败；六个直接及相邻文件合计57项为56通过、0失败、0取消、1个Linux `/dev/full` 条件跳过，其中WB-20三个真实消费者29通过/1条件跳过、调度活跃度13/13、Windows目录同步1/1。两文件语法、`npm run check`、433个前端模块和diff检查通过。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不将局部结果写成完整调度/持久化、Linux或发布兼容通过。未改认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-31 离线eager依赖图补齐
+
+- 独立候选PR #1150的WB-31父提交为 `5db83802b3b343a955c7c95d8a1bbfed7c2bd632`（WB-30，仅本地），[唯一新增证据](workbuddy-p0-offline-eager-graph-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 原PRECACHE有116个公开条目，但app.js真实静态相对import闭包有92个模块，其中九项已存在于public/nova却未进入安装缓存；离线单项修前0/1，首先在 `/nova/pool-receipt.mjs` 失败关闭，完整探针继续找齐其余八项而非只修首个报错。
+- 现只补入 `pool-receipt`、`market-batch-timing`、`exchange-turnover`、`reference-index-read`、`fourteen-receipt`、`muse-wiring-batch10`、`muse-wiring-batch12`、`muse-wiring-sensitive` 和 `takeover-04`，清单增至125项；APP_VER、运行时模块和测试断言不变，既有生成器续签CACHE_NAME为 `aaae21b1fac5`。
+- 修后完整依赖图 `missing=[]`，离线单项1/1，缓存与版本平价8/8，独立 `--check` 通过且不写文件；`npm run check`、433个前端模块语法和diff检查通过。完整产品合同为1/2，另一项仍在业务请求前因studio fixture fatal-runtime退出，未计本批通过。
+- 未执行Chromium九视口、真机或真实浏览器离线安装，未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux、产品入口HTTP或发布兼容通过。未改认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-30 Service Worker内容哈希续签
+
+- 独立候选PR #1150的WB-30父提交为 `2f471335ebca0a196e79811e0dce322316b6e6ba`（WB-29，仅本地），[唯一新增证据](workbuddy-p0-sw-cache-hash-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 当前 `public/sw.js` 嵌入 `47e36c6d505c`，既有算法对当前worker和预缓存资产计算为 `220d2191c27b`，修前5项3通过，源检查与CLI --check均真实拒绝。
+- 现按源码指定运行既有生成器，只续签CACHE_NAME一行；APP_VER=20261217ao、预缓存清单、所有资产及生成器Blob不变，未修改校验或测试期望。
+- 缓存与版本平价修后8/8、0取消、0跳过，独立 `--check` 通过且不写文件；`npm run check`、433个前端模块语法和diff检查通过。未执行Chromium九视口、真机或离线安装，未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux或发布兼容通过。
+- 未改认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-29 策略规则加载竞态Windows路径回补
+
+- 独立候选PR #1150的WB-29父提交为 `ddb184e1f5e7e9ae9c145730857a5cb1e7780204`（WB-28，仅本地），[唯一新增证据](workbuddy-p0-policy-loader-windows-path-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 真实加载器在指纹与require之间文件变化时本已返回重启型版本变更，VM夹具却只识别斜杠，Windows下源选择和模块注入先后失效，表面报成 `RULE_MODULE_MISSING`；修前13项12通过。
+- 三组探针分别保留原写法5次读取、只修existsSync仍2次读取后失败、全部路径匹配可移植后4次读取并得到 `RULE_VERSION_CHANGED_RESTART_REQUIRED`。现只改测试宿主，生产加载器Blob不变。
+- 修后13/13、0取消、0跳过，`npm run check`、433个前端模块语法和diff检查通过。未重跑完整npm test，不改写WB-18全量失败分母，未实发通知或执行手机/网关验收，不宣称Linux或发布兼容通过。
+- 未改规则目录、认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-28 历史会话镜像与总注册表回补
+
+- 独立候选PR #1150的WB-28父提交为 `2d55141a0cbffe43807498383d27311969e57164`（WB-27，仅本地），[唯一新增证据](workbuddy-p0-historical-session-mirror-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 浏览器 `historical-session` 缺少后端交易所边界别名、参考价、整数分/冲突及 `limitKnownAt` 开盘可知门，WB-25新增四组依赖镜像也未列入总注册表；修前28项25通过，三项失败分层保留。
+- 现浏览器与后端历史会话Blob均为 `bbeafc6c…`，opposite-side也消费归一别名；注册表补入 `model-evidence-clock`、`research-context-evidence`、`observed-market-timing`、`a-share-calendar`，后端与四组既有实现未改。
+- 新增真实浏览器模块有效边界、缺时点、冲突、非法分值及收盘时钟反例，修后33/33、0取消、0跳过；`npm run check`、433个前端模块语法和diff检查通过。未执行Chromium九视口或真机，未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux或发布兼容通过。
+- 未改后端策略、认证、权限、锁、行情供应商、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-27 日历标签显式成熟时钟回补
+
+- 独立候选PR #1150的WB-27父提交为 `defc241d6302407ca33da64b2470636f84275ffa`（WB-26，仅本地），[唯一新增证据](workbuddy-p0-calendar-explicit-clock-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 日历用例给 `usableBars` 传入2027-01-05的 `now`，却在 `validNext` 漏传并落回真实2026-12-24；探针证明默认窗口为pending、显式窗口为matured，生产最终时点门没有误判，联合修前35项34通过。
+- 现只在有效标签和无效日历两处补齐同一显式 `now`，并新增目标日15:09:59仍拒绝的反例；生产 `learning-outcome-integrity.js` Blob不变，未改系统时间或放宽成熟规则。
+- 修后35/35、0取消、0跳过，`npm run check`、433个前端模块语法和diff检查通过。未重跑完整npm test，不改写WB-18全量失败分母，不宣称Linux或发布兼容通过。
+- 未改认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-26 旧版控制器双版本精确迁移
+
+- 独立候选PR #1150的WB-26父提交为 `12c1100a8c8ef9b5c3f5262b117dea6e27f39159`（WB-25，仅本地），[唯一新增证据](workbuddy-p0-legacy-controller-migration-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 当前 `public/assets/app.js` 已是 `d2929d30…` 集合竞价分母与披露修正版，旧迁移器只接受修正前 `f7a0d9ce…`，导致锁会话测试在真实迁移入口抛 `Unknown legacy controller`；修前两文件联合9项8通过。
+- 现旧版与修正版分别精确绑定 `4fd5d0ad…`、`2a08917a…` 受保护输出。新输出仅反向移除两处批准修正后逐字节等于旧输出；双输出幂等、两版追加换行及截断拒绝均保留，页面和 `legacy-source-editor.js` Blob不变，未接受任意哈希。
+- 修后9/9、0取消、0跳过，`npm run check`、433个前端模块语法和diff检查通过。多源故障切换另穿透为Windows目录0700不可满足边界，未改权限门、未计通过。未重跑完整npm test，不改写WB-18全量失败分母，不将Node VM结果写成九视口、真机、Linux或发布兼容通过。
+- 未改认证、权限、锁、行情供应商、策略、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-25 浏览器行情质量镜像与证据时钟平价
+
+- 独立候选PR #1150的WB-25父提交为 `6232ea8aecaafab0f235c2ee4db64e98b38a5ed0`（WB-24，仅本地），[唯一新增证据](workbuddy-p0-browser-feed-mirror-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前纯函数平价6项仅4通过：V6_WEB旧 `feed-quality` 缺少后端 `visiblePrefixResearchEligible`，并未同步精确成交量、`barEvidenceAsOf` 和重复身份撤销逻辑。没有忽略字段或修改expected。
+- 现逐字节镜像行情质量及 `model-evidence-clock`、`research-context-evidence`、`observed-market-timing`、`a-share-calendar` 最小依赖闭包，五份后端源Blob不变；源相等断言覆盖五组镜像，并新增浏览器端可见前缀正例及不新鲜撤销反例。
+- 浏览器七项与后端日期五项联合12/12、0取消、0跳过。未执行Chromium九视口或真机，未重跑完整npm test，不改写WB-18全量失败分母，不将Node原生模块结果写成Linux或发布兼容通过。
+- 未改后端策略、认证、权限、锁、行情供应商、交易、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-24 Windows npm与融合清单可移植基线
+
+- 独立候选PR #1150的WB-24父提交为 `39e92c83dcdbdce94cfe81bba9b846f0e5c3374f`（WB-23，仅本地），[唯一新增证据](workbuddy-p0-windows-npm-artifact-path-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 三个真实npm消费者修前均受Windows启动边界阻断：`npm` 为ENOENT，简单改 `npm.cmd` 为EINVAL。现共享helper优先使用 `npm_execpath`，否则由当前Node执行随附 `npm-cli.js`，不启用shell；数据源双cwd、根check和融合验证均仍走真实npm入口。
+- 穿透启动后未掩盖后续失败：根check实测39.338秒成功，30秒上限改为有界120秒；融合actual路径统一 `as_posix()`，并按自绑定门要求只续签 `verify.py` 的真实4758字节及SHA256，未改基线、其他证据或完整集合断言。
+- 三文件修前24/28，最终27/28、0取消、0跳过。三个npm入口、根check、融合哈希/大小/集合及逃逸反例均通过；唯一剩余是原生 `fs.symlinkSync EPERM`，未删除、跳过或放宽，仍需适用环境。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不将局部结果写成Linux或发布兼容通过。未改生产服务器、认证、权限、锁、行情、策略、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-23 台账验证器Python UTF-8宿主契约
+
+- 独立候选PR #1150的WB-23父提交为 `0f4d2f5af9fd621603751058ebb8ec51d112887f`（WB-22，仅本地），[唯一新增证据](workbuddy-p0-ledger-python-utf8-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 修前12项仅2通过、10失败。首因是Windows中文locale下Python stdin/stdout/stderr均为GBK，而测试按UTF-8写补丁、读JSON；canonical目录键和变异sheet键分别是同一双向编码首因的出站、入站表现。只读探针已确认工作簿sheet名及60/78目录完整，未将两者虚构为业务台账内容缺失。
+- 现只在解释器发现、内存变异、验证器调用及Git版本绑定四处加入 `-X utf8` 并保留隔离参数，修后12/12、0取消、0跳过，原结构、变异、安全和版本绑定断言均未删除或放宽。生产验证器Blob保持 `84e32ac6300ec6b0a05057dac3390cc0e3663837`，工作簿Blob保持 `7da3911afa8eea0ff4ce32744c9532e97eda6761`。
+- 未重跑完整npm test，不改写WB-18全量失败分母，不将定向结果写成Linux或发布兼容通过。228项/50模块工作簿不是1229项总台账；未改认证、权限、锁、行情、策略、发布或磁盘schema，未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-22 宏观模块68缺档空值保护
+
+- 独立候选PR #1150的WB-22父提交为 `122427bb1224814359b745483f83e961b55e22d2`（WB-21，仅本地），[唯一新增证据](workbuddy-p0-macro-missing-module-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- `renderDeepResearch` 的模块68数据本就可缺失，生产却直接读取 `data.macroStudy`，WB-18完整TAP和当前定向均触发既有可选链接线断言。现只改为 `data?.macroStudy`，缺档交给原未知展示，正常数据和宏观时序政策不变；没有修改测试来接受直接解引用。
+- 修前12项11通过、1失败，修后12/12；宏观、关系、UX及运行验收五文件58/58、0跳过，`npm run check` 通过并覆盖433个前端模块。未执行九视口浏览器或真机，未重跑完整npm test，不改写WB-18全量失败分母，不将局部结果写成Linux或发布兼容通过。
+- 未改认证、权限、锁、行情、策略、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-21 TAP保留证据主机路径回补
+
+- 独立候选PR #1150的WB-21父提交为 `11d021c4758495cd58cb0e217a68b8530d2550b7`（WB-20，仅本地），[唯一新增证据](workbuddy-p0-tap-host-path-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- WB-18已单列的 `tap-completeness` 缺口在WB-20基线复现为15项14通过、1失败：MSYS回报 `/tmp/...`，Windows Node误读为 `C:\tmp\...`，在诊断断言前ENOENT。现只在win32测试宿主以现有 `cygpath -w` 转换保留路径并验证实际可读；非Windows路径不变，运行器和TAP校验器未改。
+- 修后15/15通过、0取消、0跳过。首次超时、runner/writer、失败位置、shim清理、重试成功以及首次TAP SHA不被覆盖的原断言全部保留。未重跑完整npm test，不改写WB-18全量失败分母，不将定向结果写成Linux或发布兼容通过。
+- 未改生产、认证、权限、锁、行情、策略、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-20 共享调度测试夹具签名回补
+
+- 独立候选PR #1150的WB-20父提交为 `f348cc7bc8a2ce24fd80956735afc3672009079e`（WB-19，仅本地），[唯一新增证据](workbuddy-p0-traced-scheduler-fixture-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- WB-01原审计已登记共享helper与生产签名漂移：生产 `tracedInterval(name,fn,ms,schedule=setInterval)` 使用注入适配器，helper仍只识别旧三参数 `setInterval` 声明。修前三个真实消费者30项为10通过、19失败、1条件跳过；现只接受旧三参数配 `setInterval`、当前四参数配注入 `schedule` 两种完整精确声明，原trace注册和全部业务断言不变。
+- 修后三个真实消费者29通过、0失败、0取消、1个Linux `/dev/full` 条件跳过；相邻调度活跃度13/13通过。生产 `server.js` Git Blob前后均为 `54fc6f2252e8cd02c29e36c611ce3de81e76963a`。第一版精确正则的右括号转义错误及修正均写入证据，没有将模块加载失败计为业务验证。
+- 未在本批后重跑完整npm test，不改写WB-18全量失败分母。未改生产调度、通知、认证、权限、锁、行情、策略、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-19 状态卡抽取夹具依赖回补
+
+- 独立候选PR #1150的WB-19父提交为 `256edddaf60150753d8d4f7167ccd624c5428efd`（WB-18，仅本地），[唯一新增证据](workbuddy-p0-state-card-fixture-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- WB-01原审计和WB-18完整TAP均指向 `1149-state-card-lines` 抽取的 `stateObservationLines` 缺 `TianShuAPI.closeReceipt`，新基线定向修前0/2。现以显式形参注入无收盘档案边界，新增原state调用一次、空雷达保留及不生成 `reviewDashboard.*` 的反例；只改测试，生产页面Git Blob保持 `5477c7a7aa353654a9c33c944d986e36bd5a5454`。
+- 修后定向3/3、原登记与状态卡五文件56/56，均0失败、0取消、0跳过。六个直接页面文件44项为30通过、13失败、1个Linux专用跳过；13项为10个既有studio启动终止、1个离线依赖缺失、2个Windows符号链接EPERM，未计通过。
+- 未在夹具修复后重跑完整npm test，不改写WB-18全量失败分母。未改生产、认证、权限、行情、策略、发布或磁盘schema；未推送、未合并、未部署、未实发、未交易、未新增费用。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-18 完整回归 Windows 参数边界
+
+- 独立候选PR #1150的WB-18父提交为 `227fb28c72fc5bca05cabc023afaa31af94ea360`（WB-17，仅本地），[唯一新增证据](workbuddy-p0-full-regression-glob-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- 原运行器由shell展开1,829个目标文件（1,740 JS、89 MJS），命令行74,997字符超过Windows上限，修前退出126且未执行测试。现两条reporter路径均把两组加引号的glob交给Node 22.6+展开；编译器预检、Python shim、超时、tee、退出码及TAP完整性校验不变。
+- 新增永久回归修前0/1、修后定向2/2，临时完整套件实际写回JS和MJS两个成功标记；语法、diff和 `npm run check` 通过。没有修改业务生产代码、测试选择范围或 `verify-tap-completeness.js`。
+- 完整Windows Node 22.23.4回归实际结束：唯一结束计划和顶层结果17,782，Node汇总 tests=17,794、14,069通过、3,653失败、31取消、41跳过，runner=1、writer=0，耗时1,620,618.0656ms。完整性校验因失败摘要拒绝通过；原始TAP SHA256 `ccca2e1262c11c84f6f5dda3baad85270d8a65bf62066ddcf3abf38b62670899` 及本地保留位置见证据。
+- 3,684个not ok仅按公开错误文本分类：2,412个具有显式类别，其余1,272个不得未经复核写成环境问题。下一项无外部依赖基线为 `1149-state-card-lines` 两项缺 `TianShuAPI` 的既有夹具缺口；TAP临时MSYS路径ENOENT另列，均不借本批提前宣称修复。
+- 远端PR实读仍为open draft、未合并、head `1990a9e2d89bd7b3b4d12d68e815a28dd36b3014`（WB-15）；WB-16～WB-18未推送、无对应远端checks。未合并、未部署、未实发、未交易、未新增费用；949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变。
+
+## 2026-12-24 · WorkBuddy WB-17 持久研究缓存目录同步与同字节恢复
+
+- 独立候选PR #1150的WB-17父提交为 `0d5ffede5163d41b74d2fc5c5837f77f4a310326`（WB-16，本批开始时仅本地），[唯一新增证据](workbuddy-p0-persistent-cache-durability-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- `persistent-research-cache` 首次 `link` 后仍直接目录 `fsync`，同字节重放及目录故障后的恢复又以只读文件句柄同步，Windows均在已见缓存字节后返回 `CACHE_PUBLICATION_UNCONFIRMED`。目录同步现复用共享边界；非Windows保持只读，Windows只以 `O_RDWR` 同步已核验inode，不写字节、不替换、不重命名。
+- 新增回归证明同字节重放hash不变、文件和目录各同步一次、零写入、零 `link/rename`，字节及inode不变。文件 `EPERM` 由独立计数器证明实际注入一次，只断言公开 `CACHE_PUBLICATION_UNCONFIRMED`；初版要求公共异常包含内部探针标记的测试写法已修正，生产脱敏未改。
+- 主脚本18项断言通过；工作器11项8通过、3项既有 `flock` 前置阻断，`cache66` 11项9通过、2项同样阻断；账本回执4/4、重复读取单跑1/1。WB-10至WB-16十四文件加无锁账本消费者联合151/151，0失败、0取消、0跳过，但不是完整Windows/Linux全量。
+- 其他直接消费者仍有Windows文件/目录符号链接权限、系统 `flock`、锁持窗子进程取消及完整HTTP末尾同回执重放空 `saved` 等限制，均未计通过。已有缓存内容变化继续使用 `withAccountLock`，没有mock锁、删除断言或把前置失败写成业务算法结论。
+- 缓存schema、哈希、origin白名单、27至500行及400KB边界、首次文件写入和同步、发布协议、授权复核、原档/较新回执保护均不变。WB-16/WB-17不得写成已推送或已有远端检查；准确SHA仍须Linux Node 22完整适用回归与发布兼容核验。
+- 949已签收、43候选、123待集成、64待开发、8盘中待验、42外部阻断及1229分母不变。未合并、未部署、未实发、未交易、未新增费用；下一步继续无外部阻断的基线/P0缺口，不提前扩展策略因子。
+
+## 2026-12-24 · WorkBuddy WB-16 统一研究运行包与持续研究持久化
+
+- 独立候选PR #1150的WB-16父提交为 `1990a9e2d89bd7b3b4d12d68e815a28dd36b3014`，[唯一新增证据](workbuddy-p0-integrated-run-durability-20261224.json)仍属第①阶段基线与P0修复，不签收原编号，也不关闭第①阶段。
+- `integrated-run-bundle` 修前54项27通过、27失败，其中25项堵在归档文件只读句柄 `fsync EPERM`。现五个文件都在独占可写 `wx`/0600句柄上写入并同步；文件EPERM仍失败关闭，只有重命名后的根目录同步复用 `syncDirectory`。
+- 真实消费者 `continuous-research-ops` 的运行包已可生成，但状态文件父目录仍直接 `fsync`，首跑返回 `updated:false`。该目录步骤也已复用同一边界；文件同步、输入身份、程序指纹、重放、旧档案复用和状态篡改拒绝不变。
+- 最终运行包三文件57/57、持续研究13/13、WB-10至本批十四文件147/147，均0失败、0跳过。新增故障注入证明文件EPERM和目录EIO均不会吞错。Windows目录junction继续实际执行路径拒绝；文件符号链接权限不可用的子断言明确未覆盖。源码变化反例不再依赖 `/proc`，本机已实际验证重启门。
+- WB-15准确SHA远端检查已实读为11成功、11条件跳过、0失败；draft scoped verify和条件跳过不得冒充完整Linux Node 22/L4 acceptance。云CAS的 `0700`、DTL agent前置配置/证据/锁、收盘卡片 `0600` 和系统 `flock` 仍保留到相应前置阶段。
+- 949已签收、43候选、123待集成、64待开发、8盘中待验、42外部阻断及1229分母不变。未合并、未部署、未实发、未交易、未新增费用；下一步继续无外部阻断的基线/P0缺口，不提前扩展策略因子。
+
+## 2026-12-24 · WorkBuddy WB-15 第①阶段历史回补预算目录同步
+
+- 独立候选PR #1150的WB-15父提交为 `5cdca48ad22afd9ae95df9ccb2e13ca3342edd14`，[唯一新增证据](workbuddy-p0-history-budget-sync-20261224.json)对应最新八阶段顺序的①基线与P0修复。不得把本批写成#1149正式分支或Issue #168签收。
+- `history-backfill-budget` 的真实保存路径仍直接对目录 `fsync`；修前16项2通过、14失败，全部堵在 `历史预算无法持久化：EPERM`。现复用 `settings-paths.js syncDirectory`，只处理Windows不支持的目录同步，文件fsync、固定路径、每日6000/单批60、任务身份、其他I/O失败关闭、磁盘schema及“先持久化后供应商调用”不变。
+- 生产修复后曾余2项Windows文件符号链接EPERM；最终定向16/16、WB-10/WB-14及本批八文件74/74、WB-13二十文件173/173，均0失败、0跳过。支持链接的环境保留原断言；Windows未覆盖的链接子断言不计通过，第二项另以真实临时路径目录冲突验证两次持久化失败均不进入供应商。
+- 根因复核已纠正旧分类：`complete-development` 和注册覆盖的首因为研究目录 `0700`，studio fatal首因为系统 `util-linux flock`；相邻归档51项中50项也明确停在 `0700`。收盘卡片一次性同步探针后仍被自身 `0600` 回读门拒绝，探索补丁已撤回。这些均留第③阶段，不删除安全门，不冒充相邻业务已验证。
+- WB-14远端11项成功、11项条件跳过、0失败；workflow实读确认draft `verify` 执行的是scoped preflight，只有L4 acceptance且未复用证据时才运行完整 `npm run check && npm test` 等步骤。本批准确SHA仍须Linux Node 22完整适用回归与发布兼容核验，条件跳过不计通过。
+- 本批不关闭第①阶段，不签收任何原编号，949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断不变。继续下一项无外部阻断且不依赖 `0700/flock` 的基线/P0缺口，不提前扩展A08或公开因子；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-14 第①阶段观察日志目录同步回补
+
+- 独立候选PR #1150的WB-14父提交为 `619810e6eccad5f617ffb848a11776b0a4fb045b`，[唯一新增证据](workbuddy-p0-watch-journal-sync-20261224.json)对应最新八阶段顺序的①基线与P0修复。不得把本批写成#1149正式分支或Issue #168签收。
+- WB-10遗留的 `research-watch-journal` 直接目录 `fsync` 已在当前Windows实复现：同组14项9通过、5失败。现复用 `settings-paths.js syncDirectory`，只处理Windows不支持的目录同步，文件fsync、锁、摘要CAS、其他I/O故障、磁盘schema及 `canTrade/canNotify=false` 不变。
+- 修后观察日志及八段流程14/14、WB-10自包含44/44、既有二十文件联合173/173，均0失败、0跳过。Windows无文件符号链接权限的子断言明确留给适用环境，目录junction拒绝已执行；POSIX 0600模式位不冒充Windows ACL验证，准确SHA仍须Linux Node 22完整适用回归与发布兼容核验。
+- 本批不关闭第①阶段，不签收任何原编号，949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断不变。继续回补下一项无外部阻断的基线/P0缺口，不提前扩展A08或公开因子；未合并、未部署、未实发、未交易、未新增费用。
+
+## 2026-12-24 · WorkBuddy WB-13 公开因子真实消费者与执行隔离
+
+- 独立候选PR #1150的WB-13父提交为 `4e4fd0df33142cdb2be4a1ef2376f1e3e70a4939`，[唯一新增证据](workbuddy-public-factor-consumer-20261224.json)记录四个公开因子的真实历史消费者。不得把本批写成#1149正式分支或Issue #168签收。
+- 复用 `featureObservation` 的 CORD20、VSUMD20、WVMA20、Amihud 原公式和全部PIT门，只读 `stock.factorHistory`、共享 `decisionAt` 下已知的显式研究日历；原 `stock.bars` 继续服务评分、未复权执行价、回测和paper账本，候选因子不进入规则、资格、排序、训练、通知、正式权重或自动晋级。
+- 最终定向44/44、20文件联合173/173、研究回复权限46/46，均0失败、0跳过。新增因子输入合法改变数据集指纹及派生信号ID；测试先复用原审计核哈希与订单引用，再归一化身份并深比较完整paper、backtest、reconciliation和strategies，未删除产品指纹或掩盖执行差异。
+- 扩展31项组合实测26通过、5失败，失败为既有studio启动、3项模型训练依赖和Windows `flock`；另一模型文件6项中3通过、3项训练依赖失败。未安装依赖或删除断言，Windows及Linux完整门禁不得写成通过，仍须按本批准确SHA核验。
+- 只读独立终审复跑44/44及173/173，无P0/P1阻断，可形成隔离候选；明确保留P2：当前workbench对照为91个signals、0个orders，完整空订单深比较不等于非空订单/成交路径已覆盖，须在第④阶段增加非零成交隔离对照。
+- 本批只有隔离合成夹具，不证明IC/IR、分层、样本外、walk-forward、成本、容量或正式策略有效性。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断不变；未合并、未部署、未实发、未交易、未新增费用。按最新指令，执行顺序固定为①基线与P0（含WB10）→②行情及证据底座→③调度、容错、持久化与权限稳定→④回测、模拟交易、风控及评价基准→⑤攻防策略与因子扩展→⑥自主学习及净化→⑦全系统统一融合、减负及接口冻结→⑧完整回归验收和MUSE（凤凰）交接。当前策略因子成果保留为隔离候选，先回补前置依赖，A08及Qlib、RQAlpha、VeighNa证据不得用于跳过前置阶段。
+
+## 2026-12-24 · WorkBuddy WB-12 序列研究真实消费者与统一时钟
+
+- 独立候选PR #1150的WB-12父提交为 `5d455b12a5fded94dae365363662fe4468056bce`，[唯一新增证据](workbuddy-close-sequence-consumer-20261224.json)记录序列描述接入与独立终审。不得把本批写成#1149正式分支或Issue #168签收。
+- 原历史投影固定15:00与序列模块15:10完成门使合法序列不可达。现未提供 `history.decisionAt` 时旧合同不变；显式时只接受末柱当日15:00至23:59:59.999（北京时间）且不在未来，扫描、评分、RPS、OHLC和序列共用实际 `evidenceAsOf`。
+- `closeSequenceResearch` 只经白名单投影当期描述字段；`responseReplay`、`positiveRun3`和其他后验结果不进入当期解释、训练或权限。连续收涨明确是close-to-close，不冒充完整阳线。
+- 最终定向37/37、19文件联合153/153，均0失败、0跳过。独立终审用旧版内存对照及原始攻击探针确认无P0/P1阻断；后补上游诊断reason和边界断言后重跑通过。Windows既有studio、时间夹具、目录fsync限制及Linux Node 22完整门禁仍待准确SHA核验。
+- 本批不证明IC/IR、样本外、成本、容量或因子有效性，不启用正式策略。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断不变；未合并、未部署、未实发、未交易、未新增费用。下一批继续publicFactorResearch、A08及固定开源源码证据。
+
+## 2026-12-24 · WorkBuddy WB-11 策略证据真实消费者与P0时钟门
+
+- 独立候选PR #1150的WB-11父提交为 `302ad9adc72baf33ac39e5350f1c3b496947a037`，[唯一新增证据](workbuddy-strategy-evidence-visibility-20261224.json)记录第4段首批真实消费者接线和独立反例终审。不得把本批写成#1149正式分支或Issue #168签收。
+- early、板块、RPS与OHLC波动复用原模块进入 `historicalExplanations → complete-workbench`；early/sector只作附加证据，不再创造原观察资格或改变观察顺序。真实workbench对照的backtest、paper、reconciliation和strategies保持相同。
+- `barEvidenceAsOf` 在原评分前拒绝迟到、修订未覆盖、非最终K线；RPS统一 `closedResearchBarClock + dailyModelClock`，逐柱拒绝混合复权和公司行为。只有唯一末柱迟到且其他质量及feed新鲜度全合法时才保留前一可见日前缀，且不恢复原评分或观察资格。
+- 19个策略、行情身份和真实消费者测试文件实测150/150、0跳过。独立终审原始未来修订999、quoteAt、final:false、stale feed及扩展探针均通过；更大116项Windows组合在最终修复前111通过、5失败，环境/夹具缺口继续保留，Linux Node 22完整门禁仍待新准确SHA。
+- 本批不证明IC/IR、样本外、成本、容量或因子有效性，不启用正式策略。949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断不变；未合并、未部署、未实发、未交易、未新增费用。下一批继续closeSequence、publicFactorResearch、A08及固定开源源码证据。
+
+## 2026-12-24 · WorkBuddy WB-10 Windows目录同步与下一批策略证据
+
+- 独立候选 PR #1150 的 WB-10 父提交为 `14b5f1b6b060f1f8445f94c3382cc4ea62c5b1ac`，[唯一新增证据](workbuddy-windows-directory-sync-20261224.json)记录统一目录同步边界。不得把本批写入 #1149 正式分支或 Issue #168 签收。
+- `market-snapshot-commit.js` 与板块不可变归档不再绕过 `settings-paths.js` 直接对目录 `fsync`；Windows 不支持的目录同步单独处理，文件同步、读回、回滚、其他 I/O 故障及 pending marker 恢复不确定门保持严格。
+- 云快照发布 15/15、恢复 5/5、Windows 同步边界 1/1、板块归档 7/7，均 0 跳过。WB-09 的 `product-market-scope.test.js` replay 断言已补跑 16/16，不再保留“新增断言未本地执行”的当前缺口。
+- 本地发布兼容脚本因 Windows 无 `process.getuid` 失败，未计通过；完整 Linux Node 22 门禁仍待新 SHA 核验。更大 Windows 组合仍有既有 POSIX 权限位、文件符号链接及时间夹具问题，不得宣称全量回归绿色。
+- WB-09 推送后的 PR 已实读：head `14b5f1b6b060f1f8445f94c3382cc4ea62c5b1ac`，open draft、未合并，11 项成功、11 项条件跳过；标题和正文仍停留 WB-01～08，下一候选推送时必须更新。
+- 949 已签收、43 候选、123 待集成、64 待开发、8 盘中、42 外部阻断不变。本批不签收、不晋级、不部署、不实发、不交易、不新增费用。继续第4段策略因子和固定开源源码蒸馏，不以 WB-10 为终点。
+
+## 2026-12-23 · WorkBuddy WB-09 名册覆盖门与下一检查点
+
+- 独立候选 PR #1150 的父提交为 `7938369a8350cbbe02cf025defdb0e6243f77f8c`，不得把本批写入 #1149 正式分支或 Issue #168 签收。`workbuddy-roster-bound-breadth-20261223.json` 是本批唯一新增证据入口。
+- 原 `currentMarketRows → marketMood/computeBreadth → /api/state、/api/mobile-digest` 现要求同日已回放名册、同批发布身份、整体及逐板块覆盖；小样本、偏置样本、名册外证券和畸形板块映射不得取得市场级决策资格。合法完整批次仍走原业务路径，`fullMarketCertified=false`，不等于生产或交易授权。
+- 实测 24/24、144/144、5/5 和真实隔离 HTTP 5/5，均 0 跳过。所有行情和名册夹具均为合成样本。原 `product-market-scope.test.js` 已补 replay 后五板块映射断言，但受本地安全命令限制未执行，不计通过；新 SHA 须核适用 Linux CI。
+- 云市场两组联合回归实测 16 项中 3 通过、13 失败，底层已定位 Windows 目录 `fsync` 的 `EPERM` 与 pending marker 留存。WB-10 直接复用 `settings-paths.js` 的 `syncDirectory` 边界，保留文件同步、替换读回、恢复不确定门及其他 I/O 故障；不得通过忽略所有同步错误或删除门禁转绿。
+- 949 已签收、43 候选、123 待集成、64 待开发、8 盘中、42 外部阻断的原分母不变。本批不签收、不晋级、不部署、不实发、不交易、不新增费用。完成后继续 MD17 官方文档与合规免费备选、逐章进度证据和后续自主项，不以 WB-09 或 WB-10 为终点。
 
 ## 2026-12-23 · 下午收盘前补验结果
 

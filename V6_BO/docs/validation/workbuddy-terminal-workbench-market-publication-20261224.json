@@ -1,0 +1,130 @@
+{
+  "id": "WB-20261224-100",
+  "batch": "WB-100",
+  "item": "C1",
+  "title": "runtimeTrace.marketPublicationTiming 接入原终端工作台就绪面板只读回执",
+  "head": "e143864e1b19cff2b990bf7f82cb4373258b2804",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "date": "2026-12-24",
+  "rootCause": {
+    "summary": "后端 marketPublicationTiming 已严格成形并经生产测试消费，但前端 public 全树 0 字面命中，终端工作台就绪面板只按 stage 白名单展示 hooks 计数，没有对应的算术/时效/认证门，形成相邻门禁强度不一致。",
+    "backendShape": [
+      "V6_BO/src/core/runtime-trace.js:114-151 summarizeMarketPublication",
+      "V6_BO/src/core/runtime-trace.js:234-266 summary() 产出 marketPublicationTiming",
+      "V6_BO/src/core/system-readiness.js:386 挂入 runtimeTrace",
+      "V6_BO/src/core/system-readiness.js:450-466 projectMarketPublication 严格成形",
+      "V6_BO/tests/runtime-trace.test.js:176-200",
+      "V6_BO/tests/system-readiness.test.js:163-168"
+    ],
+    "frontendGap": [
+      "V6_BO/public/nova/terminal-workbench.js:405-406 原 stamp 去重键未纳入新回执",
+      "V6_BO/public/nova/terminal-workbench.js:500-510(HEAD) hooks 段仅按 stage 白名单 filter 直接展示 samples/completed/p50/p95，无算术门",
+      "V6_BO/public/nova/terminal-workbench.js:407-495(HEAD) scheduleGate 已有 9 顶层/15 任务键白名单、11 状态、算术与时效门",
+      "V6_BO/public/nova/readiness-diagnostics.mjs:59 只投影 active/dropped/evicted/issueStatus/timingStatus"
+    ]
+  },
+  "realConsumerChain": [
+    "V6_BO/server.js:15090-15114 systemReadinessFor(): trace:require('./src/core/runtime-trace').summary()",
+    "V6_BO/server.js:31038-31053 GET /api/system/readiness",
+    "V6_BO/public/nova/client.js:287",
+    "V6_BO/public/nova/app.js:653",
+    "V6_BO/public/nova/terminal-workbench.js:399(HEAD) ctx.state.systemReadiness",
+    "V6_BO/public/nova/terminal-workbench.js:400-510(HEAD) paintReadiness",
+    "修复后 V6_BO/public/nova/terminal-workbench.js:405-406 publication 回执与 stamp 去重键",
+    "修复后 V6_BO/public/nova/terminal-workbench.js:496-548 publicationGate/publicationView/publicationBlock",
+    "修复后 V6_BO/public/nova/terminal-workbench.js:564 updateReadout(...hooks 列表, ...publicationBlock, ...scheduleBlock)"
+  ],
+  "implementation": {
+    "files": [
+      {
+        "path": "V6_BO/public/nova/terminal-workbench.js",
+        "change": "56 insertions, 3 deletions (含 stamp 追加 publication、严格门与只读 DOM 段、updateReadout 追加 ...publicationBlock)",
+        "lines": "405-406, 496-548, 564"
+      },
+      {
+        "path": "V6_BO/tests/terminal-workbench-market-publication-readout.test.mjs",
+        "change": "新增 266 行 / 5 个 test，import.meta.url 解析显式 V6_BO 根，无 process.cwd()",
+        "lines": "1-266"
+      },
+      {
+        "path": "V6_BO/docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json",
+        "change": "新增证据"
+      }
+    ],
+    "gate": {
+      "scope": "retained-original-pool-acquisition-publication-spans-only",
+      "statuses": ["not-observed", "invalid-evidence", "observed"],
+      "clockBasis": "local-monotonic 仅 observed",
+      "topLevelKeys": "12 项固定白名单（observed 加 clockBasis 共 13），精确键数 + 多余键一律拒绝",
+      "counts": "marketSpans/candidateSpans/pairedSamples/unpairedCandidateSpans 为 0..1024 安全整数",
+      "arithmetic": [
+        "pairedSamples+unpairedCandidateSpans===candidateSpans",
+        "marketSpans===hooks['market.universe'].samples",
+        "candidateSpans===hooks['candidate.publish'].samples",
+        "pairedSamples<=两 hook completed",
+        "两 hook 唯一且 samples/completed 可核验"
+      ],
+      "percentiles": "pairedSamples>0 时 p50Ms/p95Ms 有限非负 <=8e15 且 p50<=p95，否则两者必须 null",
+      "fixedFlags": "externalMarketChangeAt=null、realRerankLatencyMs=null、endToEndCertified=false、rankingChangeCertified=false",
+      "unavailable": "not-observed/invalid-evidence 时四计数与两百分位全 null（invalid-evidence 不写 0），不生成计数行",
+      "annotation": "不等于端到端／真实重排延迟或外部行情变化认证、不构成交易或通知依据",
+      "onReject": "整块显示「未知 · 可核原因」，不补零、不写已认证结论",
+      "strictnessNote": "按指定严格形状，后端「合法原始回执但零配对样本」投影（status=not-observed 且带 clockBasis 与计数）不匹配「clockBasis 仅 observed / 不可用时全 null」口径，前端 fail-closed 落为未知；不伪造零行、不认证。"
+    },
+    "readOnly": "仅 h()/updateReadout 构造 DOM；用 h5 作新段标题以保留既有 h4 顺序断言；无 fetch/XMLHttpRequest/定时器/innerHTML/button/input/form/事件监听；无端点、请求或控件；既有文案与渲染顺序未改；WB-97 scheduleBlock 与 stamp 的 schedule 键语义不变"
+  },
+  "redGreen": {
+    "method": "git show HEAD:V6_BO/public/nova/terminal-workbench.js 覆盖工作树该文件做红态（cmp 逐字验证等于 HEAD），跑新测试；恢复修复版后 cmp 与保存的修复版逐字一致，再跑得绿态。HEAD 未改，未跳过此步。",
+    "red": {
+      "command": "node --test tests/terminal-workbench-market-publication-readout.test.mjs",
+      "tests": 5,
+      "pass": 0,
+      "fail": 5,
+      "failureNumbers": [1, 2, 3, 4, 5],
+      "exitCode": 1
+    },
+    "green": {
+      "command": "node --test tests/terminal-workbench-market-publication-readout.test.mjs",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "failureNumbers": [],
+      "exitCode": 0,
+      "restoredByteIdentical": true
+    },
+    "testCoverage": "真实 runtimeTrace + 生产 tracedInterval VM 夹具、stamp 去重/WB-97 保留、四态形状夹具（forged pairedSamples=5→invalid-evidence / 删字段→not-observed / legacy scope→not-observed / 错 clockBasis→invalid-evidence）、observed 合法正例、34 项算术/白名单/多余键/百分位/认证标志/hook 对账负例、渲染顺序与 canEdit 门"
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/v6-terminal-workbench.test.js tests/terminal-workbench-schedule-trace-readout.test.mjs tests/fayo-scheduler-liveness.test.js tests/runtime-trace.test.js tests/system-readiness.test.js tests/fayo-readiness-diagnostics.test.mjs tests/fayo-ux-readiness-gaps.test.js tests/dtl-original-market-timing.test.js",
+    "headBaseline": {"tests": 87, "pass": 87, "fail": 0, "failureNumbers": []},
+    "afterFix": {"tests": 87, "pass": 87, "fail": 0, "failureNumbers": []},
+    "failureNumbersIdenticalToHeadBaseline": true,
+    "withNewTest": {"tests": 92, "pass": 92, "fail": 0, "failureNumbers": []},
+    "additionalSourceReaders": {
+      "command": "node --test tests/cockpit-centers.test.mjs tests/fayo-dual-reference.test.js tests/v6-ui-cross-workspace-integration.test.js",
+      "tests": 13, "pass": 13, "fail": 0, "failureNumbers": []
+    },
+    "note": "既有环境门/基线失败如实登记为 0；未作条件跳过，未把基线失败计为通过。"
+  },
+  "projectChecks": {
+    "npm_run_check": {"exitCode": 0, "failures": []},
+    "git_diff_check": {"exitCode": 0, "result": "clean"},
+    "node_check": ["V6_BO/public/nova/terminal-workbench.js OK", "V6_BO/tests/terminal-workbench-market-publication-readout.test.mjs OK"],
+    "git_diff_numstat_my_file": "56 insertions, 3 deletions"
+  },
+  "closureInvariant": {
+    "call": "diagnosticImplementationManifest({root:显式V6_BO根})",
+    "before": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "after": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4", "src/core/runtime-trace.js in closure": true},
+    "unchanged": true
+  },
+  "boundaries": {
+    "changedProductionFiles": ["V6_BO/public/nova/terminal-workbench.js"],
+    "notChanged": ["src/", "server.js", "闭包 IN 文件", "四份名单", "runtime-trace.js（456 文件闭包 IN 且 research-workspace.js:15 files(24) 成员，只读）", "正式台账/分母/签收状态"],
+    "noNew": ["端点", "定时器", "请求", "控件", "依赖安装"],
+    "git": "未 git add/commit/push，未改 HEAD",
+    "execution": "未跑无差别全量测试；零新增费用；未合并/部署/实发/交易",
+    "concurrentWork": "工作树中 V6_BO/public/nova/operations.js、readiness-diagnostics.mjs、research.js 及 tests/research-strategy-registry-readout.test.mjs、.baseline-wb100/ 为其它并行代理在途改动，未由本任务触碰或计入本任务改动"
+  },
+  "uncompleted": []
+}

@@ -46,9 +46,9 @@ test('full suite checks the local locked compiler before any test child or netwo
  const api=path.join(root,'node_modules/typescript/index.js');
  const run=()=>spawnSync('bash',['scripts/run-full-regression.sh'],{cwd:root,encoding:'utf8',timeout:20000,
   env:{PATH:process.env.PATH,V6_NATIVE_PYTHON:process.execPath,V6_TEST_CONCURRENCY:'1'}});
- const marker=path.join(root,'started');
+ const marker=path.join(root,'started'),moduleMarker=path.join(root,'module-started');
  fs.writeFileSync(path.join(root,'tests/check.test.js'),"const test=require('node:test');test('loaded',()=>require('node:fs').writeFileSync('started','1'));");
- fs.writeFileSync(path.join(root,'tests/check.test.mjs'),"import test from 'node:test';test('module',()=>{});");
+ fs.writeFileSync(path.join(root,'tests/check.test.mjs'),"import test from 'node:test';import fs from 'node:fs';test('module',()=>fs.writeFileSync('module-started','1'));");
  for(const wrong of [null,'module.exports={version:"0.0.1",createSourceFile(){}}','throw Error("not loadable")']){
   if(wrong)fs.writeFileSync(api,wrong);
   const r=run();assert.equal(r.status,2,r.stderr);assert.match(r.stderr,/TypeScript.*npm ci/);
@@ -56,6 +56,16 @@ test('full suite checks the local locked compiler before any test child or netwo
  }
  fs.writeFileSync(api,'module.exports={version:'+JSON.stringify(require('../package-lock.json').packages['node_modules/typescript'].version)+',createSourceFile(){}}');
  const r=run();assert.equal(r.status,0,r.stdout+r.stderr);assert.equal(fs.readFileSync(marker,'utf8'),'1');
+ assert.equal(fs.readFileSync(moduleMarker,'utf8'),'1');
+});
+
+test('full suite passes bounded glob patterns to Node instead of expanding every test path',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const script=fs.readFileSync(path.resolve(__dirname,'../scripts/run-full-regression.sh'),'utf8');
+ const commands=script.split(/\r?\n/).filter(line=>line.includes('"$NODE_BIN"')&&line.includes('--test '));
+ assert.equal(commands.length,2);
+ for(const command of commands)
+  assert.match(command,/"tests\/\*\.test\.js" "tests\/\*\.test\.mjs"/);
 });
 
 test('a failed TAP retains the first timeout, preserves failure status, and does not overwrite evidence on retry',t=>{
@@ -74,7 +84,11 @@ test('a failed TAP retains the first timeout, preserves failure status, and does
   cwd:root,encoding:'utf8',timeout:20000,env:{TMPDIR:root,PATH:process.env.PATH,V6_NATIVE_PYTHON:process.execPath,V6_TEST_CONCURRENCY:'1'}});
  const result=run();
  assert.ok(result.status>0,result.stderr);
- const log=result.stderr.match(/Retained failed TAP: (.*)/)[1];
+ const logged=result.stderr.match(/Retained failed TAP: (.*)/)[1].trim();
+ const translated=process.platform==='win32'?require('node:child_process').spawnSync('cygpath',['-w',logged],{encoding:'utf8'}):null;
+ if(translated)assert.equal(translated.status,0,translated.stderr);
+ const log=translated?translated.stdout.trim():logged;
+ assert.equal(fs.existsSync(log),true,'retained TAP must be readable through the host path');
  const report=JSON.parse(fs.readFileSync(log+'.failure.json','utf8'));
  assert.equal(report.complete,false);
  assert.equal(report.runner,result.status);

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-45",
+  "item": "C37",
+  "parent": "b0ccd8dfaa495ef8bfe8d62a63ae81978ef692b0",
+  "scope": "same-source daily review ledger UI, per-revision saved outcomes, and distinct execution/arrival classifications",
+  "implementation": {
+    "decisionLedgerReadout": "Validates the latest freeze hash, complete entry count, unique symbols, selected/rejected/pending counts, qualified coverage and decision identities before showing totals or all per-code entries.",
+    "pendingMeaning": "The ledger pending count is decision-time unassessed input. Post-selection T+1/3/5/10/20 pending review remains separate.",
+    "revisionOutcomeReadout": "The existing revision selector now shows the selected revision's own five saved windows. Missing, unknown, malformed or conflict outcomes never borrow the first revision's price or return; observed/raw return mismatches fail closed.",
+    "executionSummary": "manualReconciled (with the existing manualSettled compatibility alias), manualNonexecution and executionUnknown close the manual denominator. paperSettled is a separate non-additive identity-checked original-paper-ledger count.",
+    "brokerArrived": null,
+    "browserText": "The original strategy evaluation readout explicitly separates manual reconciliation, paper settlement, unknown manual execution and unavailable broker arrival; these categories may overlap and are never summed as arrivals."
+  },
+  "tests": {
+    "initialClassificationPreChange": {
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "detail": "manualReconciled/paperSettled/brokerArrived fields and the browser summary function were absent."
+    },
+    "revisionPreChange": {
+      "tests": 4,
+      "pass": 3,
+      "fail": 1,
+      "detail": "revisionOutcomeReadout was absent; the other already implemented classification tests passed."
+    },
+    "ledgerReadoutPreChange": {
+      "tests": 5,
+      "pass": 4,
+      "fail": 1,
+      "detail": "decisionLedgerReadout was absent."
+    },
+    "finalTarget": {
+      "file": "V6_BO/tests/fayo-c37-execution-outcome-summary.test.js",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "coverage": [
+        "manual and paper classifications on the same decision without additive accounting",
+        "forged broker flags, wrong decision/report identity and inconsistent paper P&L rejection",
+        "selected revision windows without first-version borrowing",
+        "missing/unknown/conflict revision outcomes and altered change/rawChange rejection",
+        "ready/missing/conflict ledger UI and duplicate/pending-identity/denominator tampering"
+      ]
+    },
+    "strategyAdjacent": {
+      "fullFileBeforeChange": "V6_BO/tests/fayo-l32-strategy-review-linkage.test.js: 11 tests, 1 pass, 10 fail; all ten stopped at the pre-existing 0700 private-directory gate.",
+      "executablePureContract": "within-budget original cohorts: 1/1 passed after the change.",
+      "permissionGateChanged": false
+    },
+    "wb44CommittedRecheck": "V6_BO/tests/fayo-decision-model.test.js remains 32 tests, 31 pass, 1 fail at the same 0700 gate; all five C37 ledger tests pass.",
+    "projectCheck": "npm --prefix V6_BO run check passed after the combined WB-44/WB-45 code; 433 independent native frontend modules verified and no checked-in configuration failures.",
+    "fullSuiteRun": false,
+    "realTwoRoleBrowserRun": false,
+    "realMobileRun": false
+  },
+  "boundaries": {
+    "syntheticDataRole": "pure projection and rejection tests only; not real quotes, real broker arrivals or business signoff",
+    "actualBrokerReceiptSource": "unavailable",
+    "actualBrokerArrivalCount": null,
+    "paperSettlementIsBrokerArrival": false,
+    "manualSettlementIsBrokerArrival": false,
+    "environmentRegister": "docs/validation/workbuddy-environment-external-boundaries-20261224.json",
+    "includedEnvironmentUpdate": "The previously uncommitted 2026-12-24T11:53:22+08:00 GitHub CONNECT 502 push attempt is included unchanged; no force or retry loop was used.",
+    "remainingIntegration": "Run the real private journal integrations under an applicable POSIX permission environment, then perform real two-role/mobile evidence collection without weakening gates."
+  },
+  "formalC37": {
+    "state": 2,
+    "signed": false,
+    "countsAsReal": false,
+    "realTrading": false,
+    "merged": false,
+    "deployed": false,
+    "totalTaskCountChanged": false
+  }
+}

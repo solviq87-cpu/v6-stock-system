@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-120 最终收口裁决 #5 · 筑底启动与隔夜低开风险沿原任务继续验收",
+  "date": "2026-12-25",
+  "head": "cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1",
+  "ruling": "【FAYO｜WB120后最终收口裁决】第 5 条",
+  "scope": "继承 WB-119 筑底启动两观察信号、独立次日低开风险评价与 veto 门、样本外只读编排与展示投影；沿原任务继续验收，不重复开发",
+  "contracts": [
+    {
+      "id": "A1",
+      "contract": "前一天缺少真实风险证据不得默认低风险",
+      "finding": "原实现 pre-close 阶段在无真实竞价缺口、无观测不利波动时仍返回 status:evaluated / level:low，与裁决语义冲突",
+      "minimalHardening": "V6_BO/src/core/overnight-gap-risk-evaluation.js：gap===null 且 category===null 时返回 unknown('缺少真实低开/竞价风险证据，不得默认低风险')，level:unknown，保留 knownAt/evidenceClock；仅加严，不降低门禁",
+      "acceptance": "status:insufficient-data、level:unknown、reason 命中「不得默认低风险」；riskOverridesOpportunity=false（既不否决也不认证低风险）；gateOpportunity 机会分 92 原样返回；显式 -1% 真实缺口仍可 evaluated/low；缺 prevClose、未来 knownAt、未声明单位、pre-close 传竞价证据一律 insufficient-data",
+      "frozenClosureUnchanged": "该模块不在 diagnosticImplementationManifest 456 文件冻结闭包内，指纹不变"
+    },
+    {
+      "id": "A2",
+      "contract": "次日竞价证据与前日预测分离",
+      "acceptance": "pre-close 结论仅作为 previous 参与阶段/时钟门；次日 auction-0925 用真实 openGapPct:-5.5 与 9:25 竞价原始时点独立评价，evidenceClock 为次日 09:25:30 且不等于前日 15:00；结论对象不携带 previous/prediction；pre-close 接收竞价证据被拒、阶段回退被拒；post-open 的 maxFadeFromOpenPct 归入独立 intraday-adverse 类并以 openPrice 为基准，不回灌隔夜低开结论；PHASES 三段不变"
+    },
+    {
+      "id": "A3",
+      "contract": "未验证策略不得改变正式准入",
+      "acceptance": "FLAGS 保持 researchOnly:true / canTrade:false / canNotify:false / certifiedLive:false / weightsChanged:false / probability:null / opportunityScoreInfluence:null；gateOpportunity 原样返回机会分，否决仅由 evaluated+high+allowOpportunityUpgrade:false 触发；源码门核实 server.js 三处 OvernightGapRisk.riskOverridesOpportunity veto、四处 overnightGapRiskOf、四处 A.nextDayLimitProb 调用形态不变且无第二套 nextDayLimitProb"
+    }
+  ],
+  "testFile": "V6_BO/tests/overnight-gap-final-acceptance.test.js",
+  "verification": {
+    "command": "node --test V6_BO/tests/overnight-gap-final-acceptance.test.js V6_BO/tests/overnight-gap-risk-evaluation.test.js V6_BO/tests/early-opportunity-ma-macd-gates.test.mjs V6_BO/tests/early-opportunity-sector-phase.test.js V6_BO/tests/launch-gap-holdout-validation.test.mjs V6_BO/tests/opportunity-radar-overnight-projection.test.mjs",
+    "result": {"tests": 40, "pass": 40, "fail": 0, "cancelled": 0, "skipped": 0},
+    "existingGateIntact": "既有 G4 三段状态机断言 pre.evidenceClock 仍为前日 15:00，未因最小加严而被改写或放宽"
+  },
+  "boundaries": [
+    "不重复开发 WB-119 已有能力；仅针对裁决三条契约做最小加严与验收补证",
+    "不改正式策略权重/阈值、不改 nextDayLimitProb logit、不改本地加分系数、不改正式准入",
+    "零新增费用、不合并 dev、不部署、不实发、不实盘交易、不擅自签收"
+  ]
+}

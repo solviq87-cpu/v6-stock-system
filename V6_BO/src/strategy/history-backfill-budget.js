@@ -4,6 +4,7 @@
 // governor. Reserve before network I/O so a crash cannot refund an attempted batch.
 const fs = require('node:fs');
 const path = require('node:path');
+const { syncDirectory } = require('../server/settings-paths');
 const DAY_MS = 86400000;
 const POLICY = Object.freeze({ dailyLimit: 6000, batchLimit: 60, minIntervalMs: 60000,
   failureDelayMs: 15 * 60000, maxFailureDelayMs: 6 * 3600000, bootstrapDelayMs: 15 * 60000 });
@@ -42,7 +43,7 @@ function createHistoryBackfillBudget({ file, now = Date.now, dailyLimit = POLICY
       try { fs.writeFileSync(fd, JSON.stringify(state)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
       fs.renameSync(tmp, file);
       const directory = fs.openSync(dir, 'r');
-      try { fs.fsyncSync(directory); } finally { fs.closeSync(directory); }
+      try { syncDirectory(fs, directory); } finally { fs.closeSync(directory); }
     } catch (e) { storageError = '历史预算无法持久化：' + e.message; throw Error(storageError); }
   }
   function load(at) {

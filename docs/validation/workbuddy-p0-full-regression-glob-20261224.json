@@ -1,0 +1,191 @@
+{
+  "id": "WB-20261224-18",
+  "phase": "①基线与P0修复",
+  "scope": "完整原生回归在Windows进程参数上限前的启动失败；不改变任何业务测试、权限门、锁语义或签收状态",
+  "baseline": {
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "candidateBranch": "workbuddy/fayo-lineage-coverage-20261223",
+    "head": "227fb28c72fc5bca05cabc023afaa31af94ea360",
+    "parent": "0d5ffede5163d41b74d2fc5c5837f77f4a310326",
+    "remoteRead": {
+      "pull": 1150,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "head": "1990a9e2d89bd7b3b4d12d68e815a28dd36b3014",
+      "base": "feat/muse-frontend-wiring-20261218",
+      "issue168State": "open",
+      "devHead": "9afcee50a5de318aa48b6bfa10e152120ec534f1"
+    }
+  },
+  "before": {
+    "dependencyPreflight": {
+      "task": "Mj0WgC",
+      "result": "缺少工作树锁定的TypeScript 5.9.3，尚未执行测试",
+      "resolution": "npm ci --omit=optional --ignore-scripts --no-audit --no-fund",
+      "installedPackages": 1,
+      "controlledManifestChanged": false
+    },
+    "pythonShimPreflight": {
+      "task": "rbijgg",
+      "result": "ln创建临时python3符号链接时Operation not permitted，尚未执行测试",
+      "resolution": "只对测试进程设置MSYS=winsymlinks:sys；独立探针实际执行Python 3.13.14",
+      "productionCodeChanged": false
+    },
+    "windowsArgv": {
+      "task": "o6INAh",
+      "runnerExit": 126,
+      "writerExit": 0,
+      "error": "scripts/run-full-regression.sh: line 59: node: Argument list too long",
+      "testsStarted": false,
+      "failureReason": "全量TAP缺少唯一结束计划",
+      "emptyTapSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "failureDiagnostic": "C:/Users/28957/AppData/Local/Temp/tmp.28DyOQOHPb/full.tap.failure.json",
+      "selectedFiles": 1829,
+      "selectedJsFiles": 1740,
+      "selectedMjsFiles": 89,
+      "expandedCommandCharacters": 74997,
+      "windowsCommandCharactersLimit": 32767
+    },
+    "newRegressionFirst": {
+      "command": "node --test --test-reporter=tap --test-name-pattern=bounded glob patterns tests/tap-completeness.test.js",
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "observed": "两条Node测试命令均仍含未加引号的tests/*.test.js tests/*.test.mjs"
+    }
+  },
+  "implementation": {
+    "scripts/run-full-regression.sh": [
+      "TAP和其他reporter两条路径均把\"tests/*.test.js\"与\"tests/*.test.mjs\"作为两个字面参数交给Node",
+      "Node 22.6+自行展开glob，避免shell把1,829个路径展开为Windows命令行",
+      "TypeScript锁定预检、Node版本flags、Python桥接、超时、并发、tee、退出码和TAP完整性校验均不变"
+    ],
+    "tests/tap-completeness.test.js": [
+      "新增永久回归，锁定两条Node命令都使用有界字面glob，不能退回shell逐文件展开",
+      "原临时完整套件除了JS成功标记，再以独立MJS成功标记证明两种扩展名均实际执行",
+      "未修改verify-tap-completeness.js，未删除或放宽任何既有断言"
+    ],
+    "officialReference": "https://nodejs.org/docs/latest-v22.x/api/test.html；Node 22命令行支持位置glob，官方要求加引号防止shell提前展开；globPatterns自22.6.0加入"
+  },
+  "verification": {
+    "targetedAfter": {
+      "command": "MSYS=winsymlinks:sys node --test --test-reporter=tap --test-name-pattern=bounded glob patterns|full suite checks tests/tap-completeness.test.js",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 2161.9608,
+      "jsExecuted": true,
+      "mjsExecuted": true
+    },
+    "syntax": {
+      "bashN": "pass",
+      "nodeCheckChangedTest": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "staticCheck": {
+      "command": "npm run check",
+      "result": "pass",
+      "nativeFrontendModules": 433,
+      "configurationFailures": [],
+      "remoteEnforcement": "not-assessed"
+    },
+    "fullNativeRegression": {
+      "task": "MkGYCd",
+      "command": "MSYS=winsymlinks:sys npm test",
+      "runtime": "v22.23.4",
+      "platform": "win32",
+      "arch": "x64",
+      "concurrency": 6,
+      "startedAt": "2026-12-23T21:20:11.000Z",
+      "finishedAt": "2026-12-23T21:47:13.059Z",
+      "durationMs": 1620618.0656,
+      "runnerExit": 1,
+      "writerExit": 0,
+      "uniqueFinalPlan": 17782,
+      "topLevelResults": 17782,
+      "nodeSummaryTests": 17794,
+      "pass": 14069,
+      "fail": 3653,
+      "cancelled": 31,
+      "skipped": 41,
+      "todo": 0,
+      "notOkRows": 3684,
+      "notOkReconciliation": "3653 fail + 31 cancelled = 3684",
+      "timeouts": 12,
+      "nestedFailureRows": 0,
+      "complete": false,
+      "completenessDecision": "TAP结束摘要包含失败用例；拒绝认定全量通过",
+      "tapBytes": 11489047,
+      "tapSha256": "ccca2e1262c11c84f6f5dda3baad85270d8a65bf62066ddcf3abf38b62670899",
+      "retainedTap": "C:/Users/28957/AppData/Local/Temp/tmp.L8HL45sWFb/full.tap",
+      "failureDiagnostic": "C:/Users/28957/AppData/Local/Temp/tmp.L8HL45sWFb/full.tap.failure.json",
+      "result": "原E2BIG启动故障已消失，所有结果来自真实测试执行；完整Windows套件不通过，不是Linux、发布兼容或正式验收"
+    }
+  },
+  "failureClassification": {
+    "method": "只按3,684个顶层not ok块的公开error/failureType文本分类；类别可重叠，不以文件名推断根因",
+    "explicitUnique": 2412,
+    "otherOrUncategorized": 1272,
+    "categories": {
+      "flockOrOccupancy": 803,
+      "private0700OrPrivateDirectory": 1433,
+      "private0600OrPrivateFile": 9,
+      "symlinkEperm": 99,
+      "windowsProcessGetuid": 37,
+      "eventLoopPending": 19,
+      "cancelledByParent": 19,
+      "testTimeout": 12,
+      "fixtureTianShuApiMissing": 2
+    },
+    "explicitCaveat": "显式平台或权限前置不等于对应业务算法已通过；Expected values等其余失败也不能未经复核归为环境问题",
+    "nextIndependentBaseline": {
+      "file": "tests/1149-state-card-lines.test.js",
+      "count": 2,
+      "error": "TianShuAPI is not defined",
+      "priorEvidence": "docs/validation/workbuddy-source-coverage-audit-20261223.json已登记同一fixtureMissingGlobal",
+      "boundary": "抽取的stateObservationLines新增closeReceipt依赖，测试只截取函数却未提供依赖；后续只修夹具注入并增加无收盘档案语义，不改生产页面"
+    },
+    "retainedRunnerFixtureFailure": {
+      "file": "tests/tap-completeness.test.js",
+      "test": "a failed TAP retains the first timeout, preserves failure status, and does not overwrite evidence on retry",
+      "error": "Windows Node读取MSYS回报的/tmp路径时ENOENT",
+      "status": "本批未修复；与本次glob定向两项通过分开记录"
+    }
+  },
+  "unchanged": {
+    "businessProductionCode": true,
+    "testSelectionPatterns": [
+      "tests/*.test.js",
+      "tests/*.test.mjs"
+    ],
+    "tapVerifier": true,
+    "flockAndPermissionGates": true,
+    "strategyThresholds": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecksForThisChange": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxNode22Complete": false,
+    "releaseCompatibility": false
+  },
+  "rollback": "回退WB-18独立提交即可恢复WB-17运行器与测试；须先逆序回退后续依赖，保留原始失败TAP和诊断"
+}

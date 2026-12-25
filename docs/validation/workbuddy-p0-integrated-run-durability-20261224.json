@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-16",
+  "date": "2026-12-24",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "1990a9e2d89bd7b3b4d12d68e815a28dd36b3014",
+  "executionStage": "①基线与P0修复（包括WB10）",
+  "workItem": "统一研究运行包文件持久化、目录同步及持续研究真实消费者回补",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "baselineEvidence": {
+    "sources": [
+      "docs/validation/workbuddy-windows-directory-sync-20261224.json",
+      "docs/validation/workbuddy-p0-watch-journal-sync-20261224.json",
+      "docs/validation/workbuddy-p0-history-budget-sync-20261224.json"
+    ],
+    "finding": "WB-10/WB-14/WB-15已统一若干目录同步边界，但integrated-run-bundle仍先写文件、再以只读句柄fsync；continuous-research-ops的状态文件也仍直接fsync目录",
+    "originalLedgerIdsSigned": [],
+    "note": "本批只关闭已复现的基线持久化缺陷，不把任何原1229编号标记为签收，也不把第①阶段写成全部完成"
+  },
+  "reproductionBeforeFix": {
+    "integratedRunBundleCombined": {
+      "files": [
+        "V6_BO/tests/integrated-run-bundle.test.js",
+        "V6_BO/tests/integrated-run-bundle-input-bounds.test.js",
+        "V6_BO/tests/integrated-run-bundle-verification-bounds.test.js"
+      ],
+      "tests": 54,
+      "pass": 27,
+      "fail": 27,
+      "skipped": 0,
+      "durationMs": 6750.0042,
+      "source": "WB-15后基线筛查的完整三文件结果，本批又以核心文件及另两文件分组复现同一堆栈"
+    },
+    "localSplitRecheck": [
+      {
+        "file": "V6_BO/tests/integrated-run-bundle.test.js",
+        "tests": 11,
+        "pass": 3,
+        "fail": 8,
+        "skipped": 0,
+        "durationMs": 1122.7722
+      },
+      {
+        "files": [
+          "V6_BO/tests/integrated-run-bundle-input-bounds.test.js",
+          "V6_BO/tests/integrated-run-bundle-verification-bounds.test.js"
+        ],
+        "tests": 43,
+        "pass": 24,
+        "fail": 19,
+        "skipped": 0,
+        "durationMs": 7269.3701
+      }
+    ],
+    "failurePartition": {
+      "readOnlyArchiveFileFsync": 25,
+      "windowsSymlinkCreationBeforeBusinessAssertion": 2,
+      "inputBoundaryTestsAlreadyPassing": 24,
+      "firstError": "EPERM: operation not permitted, fsync at integrated-run-bundle.js:63",
+      "explanation": "25项在归档文件写入后以'r'重新打开并fsync时失败；不能调用只针对目录的兼容辅助函数吞掉文件同步错误"
+    }
+  },
+  "fix": {
+    "integratedRunBundle": {
+      "file": "V6_BO/src/core/integrated-run-bundle.js",
+      "fileWrite": "history/snapshots/python-evidence/report/manifest五个文件均用'wx'和0600独占打开，在同一个可写描述符上writeFileSync并fsyncSync后关闭，不再重开只读句柄同步",
+      "directorySync": "staging重命名为最终runId目录后，根目录句柄复用settings-paths.js syncDirectory(fs,fd)",
+      "unsupportedDirectorySync": "仅Windows EPERM、EINVAL、EISDIR按平台不支持处理；其他目录错误继续抛出",
+      "fileErrors": "所有文件写入和文件fsync错误均原样失败关闭，包括EPERM"
+    },
+    "continuousResearchConsumer": {
+      "file": "V6_BO/src/core/continuous-research-ops.js",
+      "change": "operations-status.json仍使用独占临时可写文件、文件fsync和rename；仅rename后的父目录同步复用syncDirectory",
+      "actualFirstRunBeforeFix": {
+        "updated": false,
+        "error": "EPERM: operation not permitted, fsync",
+        "successfulRuns": 0,
+        "lastSummary": null
+      },
+      "note": "运行包此时已经能够生成；首跑失败发生在持续研究状态持久化的目录同步，不是报告、哈希或确定性重放算法失败"
+    },
+    "unchangedContracts": [
+      "manifest schemaVersion=1、runId、输入哈希和字节数",
+      "immutable-offline-research、canTrade=false、verifiedLive=false",
+      "输入30MiB及归档256MiB边界、UTF-8和读取期间身份校验",
+      "报告哈希、运行标识、确定性重放和篡改拒绝",
+      "持续研究输入身份、程序指纹、缺数等待、旧档案复用及状态篡改拒绝",
+      "文件独占创建、0600请求、文件fsync、rename和其他I/O失败关闭"
+    ],
+    "schemaChanged": false,
+    "networkOrProviderPolicyChanged": false,
+    "securityGateRelaxed": false
+  },
+  "platformTestBoundaries": {
+    "afterIntegratedProductionFixBeforeFixtureAdjustment": {
+      "tests": 54,
+      "pass": 51,
+      "fail": 3,
+      "skipped": 0,
+      "durationMs": 9900.2625,
+      "classification": "25项只读文件fsync失败已消失；剩余3项均在创建符号链接时被Windows EPERM阻断，尚未进入对应链接业务断言"
+    },
+    "continuousAfterProductionFixBeforeFixtureAdjustment": {
+      "file": "V6_BO/tests/continuous-research-ops.test.js",
+      "tests": 13,
+      "pass": 10,
+      "fail": 3,
+      "skipped": 0,
+      "durationMs": 20835.9327,
+      "remaining": "两项Windows文件符号链接权限，一项测试硬编码Linux /proc/self/fd"
+    },
+    "testAdjustment": [
+      "两个目录路径反例在Windows使用真实目录junction；已实测lstat.isSymbolicLink()=true并继续执行原路径拒绝断言，非Windows仍使用原dir符号链接",
+      "归档清单文件链接不可用时，保留原链接断言给适用环境，本机另以目录替换验证非普通文件不能冒充清单，并明确诊断该链接子断言未覆盖",
+      "持续研究两个文件链接子断言同样保留给适用环境；本机继续执行轮询间隔、缺数后目录替换失败及不得伪造成功状态断言",
+      "源码变化反例改为跟踪readBoundedEvidenceBytes实际打开的目标描述符，不再依赖/proc；本机实际修改读取字节并验证程序文件变化必须重启",
+      "新增三个运行包回归：五文件都在独占可写句柄写入和同步、文件EPERM仍失败并清理staging、目录EIO不得被吞掉",
+      "没有把测试整体标记skip，最终skipped=0；未执行的文件符号链接子断言仍留给适用环境"
+    ]
+  },
+  "finalValidation": {
+    "runtime": "Node v22.23.4 win32",
+    "integratedRunBundleTargeted": {
+      "files": 3,
+      "tests": 57,
+      "pass": 57,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 9792.4598
+    },
+    "continuousResearchTargeted": {
+      "file": "V6_BO/tests/continuous-research-ops.test.js",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 21263.8014
+    },
+    "wb10ThroughWb16Combined": {
+      "files": [
+        "V6_BO/tests/integrated-run-bundle.test.js",
+        "V6_BO/tests/integrated-run-bundle-input-bounds.test.js",
+        "V6_BO/tests/integrated-run-bundle-verification-bounds.test.js",
+        "V6_BO/tests/continuous-research-ops.test.js",
+        "V6_BO/tests/continuous-research-status-input.test.js",
+        "V6_BO/tests/g07-archive-retention-check.test.js",
+        "V6_BO/tests/cloud-market-publication.test.js",
+        "V6_BO/tests/cloud-market-uncertain-recovery.test.js",
+        "V6_BO/tests/settings-paths-windows.test.js",
+        "V6_BO/tests/sector-rotation-history.test.js",
+        "V6_BO/tests/product-market-scope.test.js",
+        "V6_BO/tests/eight-point-flow.test.js",
+        "V6_BO/tests/research-watch-journal.test.js",
+        "V6_BO/tests/history-backfill-budget.test.js"
+      ],
+      "tests": 147,
+      "pass": 147,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 29153.0434,
+      "tapSummaryComplete": true,
+      "coverage": "本批运行包及真实持续研究/归档保留消费者，加WB-10五文件、WB-14两文件和WB-15历史预算，无重复文件",
+      "notACompleteWindowsOrLinuxSuite": true
+    },
+    "syntaxAndDiffCheck": true
+  },
+  "wb15RemoteChecksReadback": {
+    "sha": "1990a9e2d89bd7b3b4d12d68e815a28dd36b3014",
+    "total": 22,
+    "success": 11,
+    "skipped": 11,
+    "failure": 0,
+    "pr": 1150,
+    "draft": true,
+    "merged": false,
+    "scope": "包含draft scoped verify、精确SHA检查及静态/兼容检查；11项条件跳过不计通过，不冒充L4 acceptance完整npm check/test或自然盘中验收"
+  },
+  "remainingDiagnosticQueue": {
+    "cloudRecordsCas": {
+      "tests": 38,
+      "pass": 7,
+      "fail": 31,
+      "observedFirstCause": "PRIVATE_DIRECTORY_PERMISSIONS",
+      "deferredStage": "③调度、容错、持久化与权限稳定",
+      "changedInThisBatch": false
+    },
+    "dtlRerunScheduleWiring": {
+      "tests": 6,
+      "pass": 3,
+      "fail": 3,
+      "observedState": "factor-research-agent-stopped-check-private-config-evidence-and-lock",
+      "classification": "私有配置、证据或锁的首因尚未拆解；不得误写为dtl-rerun-schedule目录同步失败",
+      "changedInThisBatch": false
+    },
+    "existing0700AndFlock": "complete-development、studio、相邻归档、云记录CAS和收盘卡片等权限/系统锁依赖仍按第③阶段处理，没有借本批删除或绕过"
+  },
+  "unchanged": [
+    "行情供应商、策略评分、正式阈值和权重、交易、通知、账户权限、认证和发布入口未改",
+    "WB-11至WB-13、A08及其他策略因子继续作为隔离候选，没有丢弃、重写或提前宣称金融有效性",
+    "949已签收、43候选、123待集成、64待开发、8盘中待验、42外部阻断及原1229项分母不变"
+  ],
+  "residualLimits": [
+    "本批不是完整Windows全量、Linux Node 22全量、L4 acceptance或发布兼容通过",
+    "Windows文件符号链接创建仍待适用环境核验；对应POSIX/支持环境断言没有删除",
+    "0700/0600私有权限、util-linux flock及DTL agent前置状态仍未闭合",
+    "WB-13非零订单/成交隔离对照仍待第④阶段",
+    "没有真实行情、真实账户、通知、部署或自然盘中证据"
+  ],
+  "releaseCompatibility": {
+    "changedReleaseMechanism": false,
+    "changedAuthenticationOrAccountPermissions": false,
+    "changedPersistence": "只调整归档文件同步所用描述符及两个真实目录同步的平台边界；文件内容、schema、文件fsync、输入身份和其他错误处理不变",
+    "requiredFollowup": "WB-16准确SHA仍须Linux Node 22完整适用回归及发布兼容核验；draft preflight和复用/跳过证据不得冒充完整全量"
+  },
+  "nextAction": "提交并推送WB-16独立候选后实读准确SHA检查；继续第①阶段其他无外部阻断且不依赖0700/flock整改的基线/P0缺口，不提前扩展策略因子",
+  "rollback": "回退WB-16提交恢复WB-15的运行包和持续研究持久化行为及原测试；保留全部私有档案，后续依赖提交须先逆序回退"
+}

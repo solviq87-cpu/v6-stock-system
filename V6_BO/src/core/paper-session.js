@@ -3,7 +3,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
-const {validateDataset}=require('./historical-validation');
+const {validateDataset,assertAdmissibleHistoricalEvidence}=require('./historical-validation');
 const {reconcileAccount}=require('./account-reconciliation');
 const {replayPaperAccount}=require('./paper-replay');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
@@ -95,6 +95,10 @@ function assertAppend(oldData,next){
 }
 function buildSession(history,config={},previous=null){
  const data=normalize(history);
+ // Same historical admission gate as runValidatedBacktest / quality auditing:
+ // a withdrawn, conflicting, simulated or unclosed evidence row must not be
+ // admitted into any persistent or interactive paper-account session.
+ assertAdmissibleHistoricalEvidence(data);
  if(previous){
   validateSession(previous);
   if(sha(config)!==sha(previous.config))throw Error('已创建账户的交易参数不可修改');

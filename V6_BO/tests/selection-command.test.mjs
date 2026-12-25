@@ -257,7 +257,9 @@ test('shared template controls delete through the original endpoint and do not r
 test('conflicting original quotes and future score receipts cannot select a security', () => {
   const first=stock('600001'), changed={...first,price:first.price+1};
   const rank=pool=>evaluateSelectionCommand('精选评分前5',{state:{pool},day,now});
-  for(const pool of [[first,changed],[changed,first],[{...first,sourceConflict:true}]]){
+  const declared=[{sourceConflict:true},{quoteSourceConflict:true},{conflict:true},
+    {evidenceStatus:'conflict'},{quoteStatus:'conflict'}].map(patch=>[{...first,...patch}]);
+  for(const pool of [[first,changed],[changed,first],...declared]){
     const result=rank(pool);
     assert.equal(result.status,'evidence-conflict');
     assert.equal(result.coverage.conflicting,1);
@@ -273,6 +275,20 @@ test('conflicting original quotes and future score receipts cannot select a secu
   assert.equal(mixed.status,'partial');assert.deepEqual(mixed.items.map(row=>row.code),['600002']);
   for(const late of [{receivedAt:now+1},{strategyAt:now+1}]){
     assert.equal(rank([{...first,...late}]).status,'data-missing');
+  }
+});
+
+test('conflict visibility cannot bypass withdrawal, identity, artificial-data, trading or risk vetoes',()=>{
+  const first=stock('600001');
+  const rank=patch=>evaluateSelectionCommand('精选评分前5',{state:{pool:[{...first,sourceConflict:true,...patch}],marketClock:{day}},day,now});
+  for(const patch of [{withdrawn:true},{quoteConflict:true},{quoteMissingReason:'conflicting-quote-evidence'},
+    {missingReason:'invalid-reception-time'},{quoteStatus:'future'},{symbol:'600002'},{synthetic:true},
+    {tradeStatus:'suspended'},{riskBlocked:true}]){
+    const result=rank(patch);
+    assert.equal(result.status,'data-missing',JSON.stringify(patch));
+    assert.equal(result.coverage.observed,0);
+    assert.equal(result.coverage.conflicting,0);
+    assert.deepEqual(result.items,[]);
   }
 });
 
@@ -408,6 +424,7 @@ test('an invalid duplicate cannot leave an apparently unique good match or leak 
 test('no verifiable candidate rows cannot be described as a checked negative result',()=>{
  const result=evaluateSelectionCommand('精选评分前3',{state:{marketClock:{day},pool:[]},now});
  assert.equal(result.status,'data-missing');
+ assert.equal(evaluateSelectionCommand('精选评分前3',{state:{marketClock:{day},pool:[null,undefined]},now}).status,'data-missing');
  assert.equal(commandSelectionContext({candidatePool:[]},{day,days:5,now,isTradingDay}).status,'data-missing');
  assert.match(result.message,/无法判断命中/);
  assert.deepEqual(result.items,[]);

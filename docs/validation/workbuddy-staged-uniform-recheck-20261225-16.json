@@ -1,0 +1,79 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261225-UNIFIED-17",
+ "workItem": "WB-114/115 后全系统整合阶段第一批：阶段性统一复验（只读定向，不替代正式验收）",
+ "capturedAt": "2026-12-25T04:16:00+08:00",
+ "head": "2524a82f0f6b4d6f50d92089154df1ba1a3e8153",
+ "purpose": "按用户要求停止重复思考与重复派发，直接读取当前工作区、保留全部有效改动，只执行一次必要的统一复验、项目检查和指纹校验；单项测试失败只修真实根因，无法解决则登记阻塞；不把局部通过当作全系统验收，不改正式状态、分母或签收，不另立验收台账。",
+ "preflight": {
+  "remotePull": "批前 git ls-remote 曾遇 CONNECT tunnel 502 / schannel: server closed abruptly，按用户规则不反复重试失败通道；改用已连接 GitHub 只读 API list_commits 独立核实远端分支 HEAD 与本地同为 2524a82f0f6b4d6f50d92089154df1ba1a3e8153，前 5 条提交与本地逐条一致。",
+  "ledgerRecheck": "workbuddy-total-taskbook-20261223.txt 与 docs/validation/fayo-1149-development.json#exclusiveCounts 复核：正式签收 949、候选完成 43、已完成开发等待集成 123、已完成开发等待交易时段验证 8、仍需实际开发 64、外部条件阻断 42，合计 1229，不变。",
+  "localUnpushed": "批前工作树干净、无未推送提交；WB-115 五次提交 c27067cc/d88bdd76/578453c7/abaed406/2524a82f 已正常快进推送并核对远端 SHA。",
+  "nextItemSelection": "整合阶段只读侦察（integration-recon）实证：CI 修复面无真实配置缺陷（10 个 yml 自初始提交未改、workflow 引用路径与 steps id 全存在、npm run check 不含 node --test 与 yml 语法由 Linux actionlint 覆盖），架构融合无第二套引擎或重复回执；故本批不派实现代理、不改生产代码或 CI 配置，只生成统一复验与凤凰 MUSE 交接索引。"
+ },
+ "checks": [
+  {
+   "id": "new-and-modified-tests",
+   "command": "cd V6_BO && node --test tests/audit-archived-funds-dated.test.mjs tests/research-runner-walk-forward-v2.test.mjs tests/history-session-inventory-limit-gate.test.mjs tests/eight-point-watch-journal-receipt.test.mjs tests/complete-workbench-cost-stress-display.test.mjs",
+   "result": {"tests": 44, "pass": 44, "fail": 0, "skipped": 0},
+   "baseline": "首次组合 44/42/2（#31/#33）；根因为 history-session-inventory-limit-gate.test.mjs:26 用 `git show HEAD:...` 作基线，WB-115 C 提交后 HEAD 已含修复版，使「差异恰 3 行 [12,50,51]」与「工作树≠基线」两门退化为空断言。",
+   "delta": "按用户「只修真实根因」把基线钉到不可变批前 SHA 47f7ef079682fb5494a70ee4e1a61821e15c4852 并同步注释，2 行最小改动、未放宽或删除任何断言（镜像与 HEAD 逐字一致、闭包/四名单冻结、三处调用源码门全部保留）；修后单文件 8/8/0、组合 44/44/0。",
+   "classification": "真实根因修复后通过"
+  },
+  {
+   "id": "adjacent-combination",
+   "command": "cd V6_BO && node --test tests/audit-archived-funds-dated.test.mjs tests/research-runner-walk-forward-v2.test.mjs tests/history-session-inventory-limit-gate.test.mjs tests/eight-point-watch-journal-receipt.test.mjs tests/eight-point-flow.test.js tests/dated-market-coverage.test.js tests/parallel-market-risk.test.js tests/a-share-price-limit-b.test.js tests/history-receipt-projection.test.js tests/complete-workbench-multi-window-readout.test.js",
+   "result": {"tests": 100, "pass": 95, "fail": 5, "skipped": 0},
+   "baseline": "失败编号 [39,62,63,64,66] 首因逐条核实均为 `研究目录须为0700`（Windows POSIX 权限位既有环境门），与本批改动无关；条件跳过 0、不计通过。",
+   "delta": "与 WB-115 各代理相邻组合失败编号扣除偏移后逐条一致，无新增失败。",
+   "classification": "既有环境门，登记保留"
+  },
+  {
+   "id": "C37-unified-recheck",
+   "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+   "result": {"tests": 86, "pass": 62, "fail": 24, "skipped": 0},
+   "baseline": "86/62/24 与 UNIFIED-13/14/15/16 基线一致；24 项均为 0700/flock 派生的既有环境门。",
+   "delta": "无新增失败；C37 正式签收状态未改。",
+   "classification": "定向基线一致"
+  },
+  {
+   "id": "C03-targeted",
+   "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+   "result": {"tests": 40, "pass": 33, "fail": 7, "skipped": 0},
+   "baseline": "40/33/7 与既有基线一致，失败编号 [13,14,16,22,27,29,38]。",
+   "delta": "失败编号逐条一致；C03 正式签收状态未改。",
+   "classification": "定向基线一致"
+  },
+  {
+   "id": "project-check",
+   "command": "cd V6_BO && npm run check; git diff --check; 10 个代码文件 node --check",
+   "result": {"tests": 0, "pass": 0, "fail": 0, "skipped": 0},
+   "baseline": "npm run check exit 0 / failures: []；git diff --check exit 0；WB-115 十个代码文件语法全通过。",
+   "delta": "本批仅新增 2 行测试基线修复与文档/证据，node --check 对修改文件通过。",
+   "classification": "项目检查通过"
+  }
+ ],
+ "implementationFingerprint": {
+  "detail": "diagnosticImplementationManifest({root}) = 456 文件，指纹 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4；buildSignalRuleSourceManifest = complete / 25 文件；SEEDS=26、policyFiles=16、research-workspace files=24、signal-rule-manifest FILES=25。",
+  "distinction": "全部冻结不变；本批零生产代码改动，无落点进入 456 闭包或四份名单。"
+ },
+ "reconDecisions": [
+  "CI 根因修复：交叉核查 10 个 workflow 的引用脚本/测试路径、steps.<id>.outcome 对应 id、package.json check 转发链，未发现可自主修复的真实配置缺陷；无 schedule cron、publisher=retired、workflow_run 分支不可达均属 retired 设计/部署与人工批准边界，不擅自解禁或加 cron。",
+  "架构融合：WB-114/115 六提交只做接进原链，无第二套引擎/重复回执；complete-workbench.js 的 bindRun 第二参数透传经 strategy-run.js:41-46 验证不丢。残留仅 scripts/eight-point-closure.js:55 注释措辞与 holding-watch 事后覆写行为不一致（后者需裁决、触及 WB-115 D 收口范围），本批不动已闭合文件。",
+  "接口冻结：原 V6_BO 接口、策略池、研究与历史档案、456 闭包与四份名单、C03/C37 正式签收边界、1229 五类状态全部冻结。",
+  "真实阻塞集中登记：同花顺提交 37c0300e 继承/合入裁决（本地对象库无此提交、hithink-history.js 不存在，按禁令不新建不重做）；影子因子模型回滚执行器与 22.b 候选因子晋级（人工批准 + policyFiles=16/456 闭包）；策略分母与 adaptive 三规则分类需 C/QS/DAT 裁定；过拟合正反证据需完整试验账本；供应商授权、真实交易时段、真实线路、外部账本、跨年官方日历、5/20/60 真实交易日；CI cron/publisher 解禁与 Linux actionlint；Windows 0700/0600、util-linux flock、python3、symlink/fsync EPERM、隔离 HTTP fixture 超时、网络 CONNECT 502/schannel。"
+ ],
+ "boundaries": {
+  "environmentGates": "条件跳过 0、不计通过；上述 Windows 环境门失败需 Linux CI 复核。",
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 8 / 64 / 42（合计 1229）不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "整合阶段第一批只做统一复验 + 一处自指基线门真实根因修复 + 凤凰 MUSE 交接索引，不重复开发已闭合核心业务、不改生产代码或 CI 配置、不擅自签收；C37/C03 与相邻组合失败编号与基线逐条一致，闭包指纹与四名单冻结不变。剩余任务与完成证据清单见 docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md。"
+}

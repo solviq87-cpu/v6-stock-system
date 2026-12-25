@@ -1,0 +1,194 @@
+{
+  "id": "WB-20261224-32",
+  "phase": "①基线与P0修复",
+  "scope": "将旧逻辑审计及其变异测试对齐当前可注入tracedInterval与syncDirectory持久化合同，同时保留对真实fsync、Windows限定兼容和其他错误抛出的检查；不改生产调度或持久化实现",
+  "baseline": {
+    "head": "508c0c02a0530392ee38f49c756330ff3e7821f6",
+    "headId": "WB-20261224-31",
+    "parent": "5db83802b3b343a955c7c95d8a1bbfed7c2bd632",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/optimization-legacy-audit-compatibility.test.js",
+    "tests": 13,
+    "pass": 10,
+    "fail": 3,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 1268.3673,
+    "failures": [
+      "当前生产代码审计未通过，旧审计把atomicWrite、配置正本CAS、ztpre/holdings原子写和sectors共享锁报成缺口",
+      "traced timer变异找不到旧三参数生产锚点",
+      "shared snapshot变异仍查找io.fsyncSync(dirFd)，pos=-1后在assert.ok(pos>0)失败"
+    ]
+  },
+  "rootCause": {
+    "timer": {
+      "oldAuditExpectation": "function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}",
+      "currentProduction": "function tracedInterval(name,fn,ms,schedule=setInterval){return schedule(_scheduleTrace.wrap(name,fn,ms),ms);}",
+      "classification": "生产定时器已支持注入schedule，旧审计仍只接受三参数setInterval声明；不是本批新发现的生产调度算法缺陷"
+    },
+    "directorySync": {
+      "oldAuditExpectation": "io.fsyncSync(dirFd)",
+      "currentProductionCommitStep": "syncDirectory(io, dirFd)",
+      "currentHelperRequirement": "辅助函数内部仍执行try { io.fsyncSync(fd); }，仅win32下EPERM/EINVAL/EISDIR可返回，其他错误继续throw error",
+      "classification": "目录同步已经收口到共享兼容边界，旧审计仍要求提交路径直接调用目录fsync；不是本批新发现的生产原子写缺陷"
+    }
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/_test_logic_audit.js",
+      "V6_BO/tests/optimization-legacy-audit-compatibility.test.js"
+    ],
+    "productionFilesChanged": [],
+    "timerMutation": "保留当前四参数注入签名和schedule，只把_scheduleTrace.wrap(name,fn,ms)替换为fn，精确证明绕过观察包装器会失败关闭",
+    "directorySyncAudit": {
+      "commitPathMustCall": "syncDirectory(io, dirFd)",
+      "helperMustRetain": [
+        "try { io.fsyncSync(fd); }",
+        "process.platform === 'win32' && ['EPERM','EINVAL','EISDIR'].includes(error?.code)",
+        "throw error;"
+      ],
+      "orderedDurableSteps": [
+        "io.openSync(temp, 'wx', 0o600)",
+        "io.writeFileSync(fd, text)",
+        "io.fsyncSync(fd)",
+        "io.readFileSync(temp).equals(expected)",
+        "io.renameSync(temp, file)",
+        "syncDirectory(io, dirFd)",
+        "io.readFileSync(file).equals(expected)"
+      ],
+      "sharedConsumers": [
+        "server.js atomicWrite",
+        "src/server/user-config-store.js配置正本CAS",
+        "ztpre.js",
+        "holdings.js持仓及审计流水"
+      ]
+    },
+    "newNegativeMutation": "将syncDirectory辅助函数内真实的try { io.fsyncSync(fd); }改为try { false; }，要求atomicWrite rename与审计流水原子写两项检查都失败，防止只识别辅助函数名而不检查其实现",
+    "assertionsRemoved": 0,
+    "expectationsRelaxed": 0
+  },
+  "verification": {
+    "targetedAfter": {
+      "command": "node --test --test-reporter=tap V6_BO/tests/optimization-legacy-audit-compatibility.test.js",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 1579.6658
+    },
+    "directLegacyAudit": {
+      "command": "node V6_BO/_test_logic_audit.js",
+      "pass": 104,
+      "fail": 0,
+      "exitCode": 0
+    },
+    "combinedAdjacent": {
+      "command": "node --test --test-reporter=tap V6_BO/tests/optimization-legacy-audit-compatibility.test.js V6_BO/tests/assistant-legacy-digest-routing.test.js V6_BO/tests/cloud-sector-entry-closeout.test.js V6_BO/tests/limit-review-verification.test.js V6_BO/tests/fayo-scheduler-liveness.test.js V6_BO/tests/settings-paths-windows.test.js",
+      "tests": 57,
+      "pass": 56,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 1,
+      "todo": 0,
+      "durationMs": 1851.6952,
+      "breakdown": [
+        {
+          "scope": "optimization-legacy-audit-compatibility",
+          "tests": 13,
+          "pass": 13,
+          "fail": 0,
+          "skipped": 0
+        },
+        {
+          "scope": "WB-20三个真实调度消费者",
+          "files": [
+            "V6_BO/tests/assistant-legacy-digest-routing.test.js",
+            "V6_BO/tests/cloud-sector-entry-closeout.test.js",
+            "V6_BO/tests/limit-review-verification.test.js"
+          ],
+          "tests": 30,
+          "pass": 29,
+          "fail": 0,
+          "skipped": 1
+        },
+        {
+          "scope": "fayo-scheduler-liveness",
+          "tests": 13,
+          "pass": 13,
+          "fail": 0,
+          "skipped": 0
+        },
+        {
+          "scope": "settings-paths-windows",
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "covered": "Windows目录EPERM不跳过文件fsync、写入及读回；目录EIO仍抛出并回滚到原文件"
+        }
+      ],
+      "skipCondition": "真实内核ENOSPC用例仅在Linux且存在/dev/full时执行；当前Windows条件跳过，不计通过"
+    },
+    "syntax": {
+      "modifiedFilesNodeCheck": "pass",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "coveredBehavior": [
+      "当前生产源码可通过旧逻辑审计，且缺await、非原子写、错误日锁、公共OTP通道和共享锁移除等原反例仍失败关闭",
+      "观察包装器被移除时，即使保留可注入schedule也会被识别",
+      "提交路径缺少staging、文件写入、文件fsync、临时读回、rename、目录同步或最终读回任一步骤均被识别",
+      "辅助函数名仍存在但内部fsync被移除时，共享写入消费者不能被误判为合格",
+      "Windows目录兼容不改变真实文件同步与EIO等其他错误的失败关闭"
+    ],
+    "fullSuite": "未在WB-32后重跑完整npm test；13项、57项及104项审计结果不改写WB-18完整Windows失败汇总",
+    "releaseCompatibility": "本批只修改审计和变异测试，没有改认证、权限、锁、备份恢复或发布实现；准确SHA的Linux Node 22完整适用回归和发布兼容核验仍未取得"
+  },
+  "unchanged": {
+    "productionServer": {
+      "file": "V6_BO/server.js",
+      "blobBeforeAndAfter": "54fc6f2252e8cd02c29e36c611ce3de81e76963a"
+    },
+    "productionSettingsWriter": {
+      "file": "V6_BO/src/server/settings-paths.js",
+      "blobBeforeAndAfter": "55936c02f132122cbd6acaed7adcbcf111b132e4"
+    },
+    "schedulerRegistrationAndObservation": true,
+    "fileAndDirectoryDurabilityRules": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false
+  },
+  "rollback": "回退WB-32独立提交恢复WB-31的旧审计及变异测试；先逆序回退后续依赖，保留修前10/13、修后13/13、直接审计104/0及联合57项中1个Linux条件跳过的真实证据"
+}

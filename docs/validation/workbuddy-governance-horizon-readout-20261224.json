@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-69",
+  "workItem": "行业/市值中性多期限 IC 冻结诊断接进研究治理报告只读回执（质量诊断→更新研究评价）",
+  "capturedAt": "2026-12-24T17:39:35+08:00",
+  "baselineHead": "07134e7",
+  "scope": "V6_BO/src/core/factor-industry-multihorizon.js（只增只读校验导出）、V6_BO/src/core/fayo-research-governance.js、V6_BO/src/core/intelligence-research.js（独占改），新增 V6_BO/tests/governance-industry-horizon-readout.test.js 与本证据。严格不碰 factor-candidate-prereg.js / factor-global-trial-budget.js / scripts/factor-shadow-worker.js / factor-daily-research-cycle.js（policyFiles，改算法源码指纹会使历史预注册 fail-closed 失效），不改 evolution-diagnostic-version.js、research-governance-cache.js、正式阈值/预算/冻结档/签收状态。",
+  "rootCause": "V6_BO/src/core/factor-industry-multihorizon.js:293-310 auditStoredFactorHorizonSeries 与 :264-274 consistency（1/5/20/60 日行业内双侧去均值 IC，含 safeForAutomaticProductionPromotion:false、windows、factorIds、fingerprint、limitations、sourceStatus:'imported-unverified'）此前只被 V6_BO/scripts/factor-horizon-neutral.js:6,22-43 消费并写入私有目录，无 server/worker/治理消费者。既有真实链：intelligence-research.js:1042 调 buildGovernance → report.governance → :1053 hash(report) fingerprint → src/server/research-workspace-job.js:272、scripts/fayo-intelligence-browser-check.js:39、src/core/research-governance-cache.js#project；buildGovernance:291 返回已带 canTrade:false,canApprove:false,canNotify:false,productionWeightsChanged:false,writesAccount:false。",
+  "modules": [
+    {
+      "id": "WB-69-A",
+      "workItem": "新增冻结档校验器 + buildGovernance 只读 industryHorizonReadout + buildIntelligenceResearch 透传",
+      "consumer": "buildIntelligenceResearch({...,industryHorizonAudit}) → buildGovernance({...,industryHorizonAudit}) → report.governance.industryHorizonReadout → hash(report) fingerprint → research-workspace-job.js:272 / fayo-intelligence-browser-check.js:39 / research-governance-cache.js#project（测试断言 createResearchGovernanceCache().remember(report)===true）。",
+      "implementation": "factor-industry-multihorizon.js:312-396 新增并导出 validateIndustryHorizonAudit(payload,{now})：校验 schemaVersion/mode、64hex fingerprint 且复用文件内 sha(JSON.stringify(x)) 排除 fingerprint 重算一致、factorIds 非空唯一字符串、4 个 HORIZONS 窗口字段、各因子 meanIndustryNeutralIC/industryNeutralICDays、consistency 三态且 safeForAutomaticProductionPromotion===false、六个 flags、limitations 非空、sourceStatus、asOf 有效且 <=now；不符返回 {valid:false,reason}；既有 auditFactorHorizonSeries/auditStoredFactorHorizonSeries 输出未动（diff 84 行全为新增）。fayo-research-governance.js:272-304 新增 INDUSTRY_HORIZON_NOTE/FLAGS、白名单投影 helper 与 industryHorizonReadout；:305 buildGovernance 增可选 industryHorizonAudit；:324 return 末尾追加 industryHorizonReadout（既有 decay/factors/modelComparison/environments/probability 与五个标志原样保留）。descriptive-unverified 时投影同源 windows（沿用 tradingDays 作 horizon，缺字段省略不补零）、consistency、fingerprint、feedFingerprint、limitations、sourceStatus、note；校验失败/缺档返回 unknown + 可核 reason，batchCount/fingerprint 为 null、windows/factorIds 空、flags 全 false。intelligence-research.js:905 增可选 industryHorizonAudit、:1042 透传，其它组包逻辑未动，report.fingerprint 由 hash(report) 自然变化。",
+      "before": "红（git show HEAD 覆盖三个生产文件）：新测试 0 通过 3 失败（#1 validateIndustryHorizonAudit is not a function；#2/#3 readout undefined）。",
+      "after": "绿：3 项 3 通过 0 失败 0 skipped（主代理独立复跑同为 3/3）。",
+      "test": "V6_BO/tests/governance-industry-horizon-readout.test.js（3 用例，同型 episode 构造调 auditFactorHorizonSeries 生成 15 日 frozen payload）：断言 windows/consistency/fingerprint 与输入同源、missing/tampered fingerprint/consistency.safeForAutomaticProductionPromotion:true/canTrade:true/asOf 未来 全部回落 unknown 且 reason 可核、governance 既有 decay.reasons 与 factors 不变、report.fingerprint 为合法 64hex、report.canTrade===false、createResearchGovernanceCache().remember(report)===true。"
+    }
+  ],
+  "verification": {
+    "mainAgentRecheck": "主代理复核 diff：buildGovernance 返回对象除末尾追加 industryHorizonReadout 外逐字未变；intelligence-research.js 仅两行；research-governance-cache.js#project 只基于 sourceFingerprint/day/status/reasons 计算 identity，新增字段不影响缓存合同。独立定向复跑 3/3 通过 0 skipped。",
+    "newTestsCombined": "五个本批新增测试文件组合 24/24 通过 0 skipped。",
+    "adjacent": "实现代理：node --test factor-industry-multihorizon + intelligence-research + center-history + intelligence-feedback-bridge：修复版 74/59/15、HEAD 基线 74/59/15，失败编号 6,7,8,9,10,11,12,13,14,15,16,17,18,27,37 逐条一致（既有 Windows 0700/0600/flock/HTTP 门，首因『研究目录须为0700』）；research-governance-cache.test.js 6/6。主代理七文件相邻组合 HEAD 64/63/1、修复版 64/63/1，唯一失败同为 not ok 33 的 ENV-WIN-FLOCK。",
+    "uniformRecheck": "C37 8 文件 86/62/24、C03 4 文件 40/33/7，与 HEAD 基线失败编号逐条一致。",
+    "projectCheck": "npm --prefix V6_BO run check 退出码 0（failures=[]）、git diff --check=0、node --check 四文件通过；主代理独立复跑 npm run check 退出码 0、failures=[]。",
+    "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+  },
+  "tradeoffs": [
+    "校验器允许冻结档的额外字段（兼容 auditStored 的 pendingCaptureDays/sourceCaptureDays），但不接受任何 flag 或 consistency 变更；horizon 采用既有 tradingDays 字段而非新造字段；asOf 以 UTC 日界 <= now 判定未来档。",
+    "只读回执不触发 decay.reasons、review-decay/review-coverage 之类既有判定，不改 modelComparison、environments、probability 与批准/交易权限；缺档或伪造一律 unknown 而非补零。",
+    "严格不碰 policyFiles（factor-candidate-prereg.js、factor-global-trial-budget.js、scripts/factor-shadow-worker.js、factor-daily-research-cycle.js）与 evolution-diagnostic-version.js，避免 WB-51 已有的算法源码指纹变动导致历史预注册 fail-closed 失效。",
+    "测试用内存 episode 经 auditFactorHorizonSeries 生成合法 frozen payload，不依赖私有目录、真实网络或盘中样本；不声称盈利或可成交净收益。"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未重试网络、未安装依赖、未跑全量回归。",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "auditFactorHorizonSeries/auditStoredFactorHorizonSeries 的既有输出、scripts/factor-horizon-neutral.js 私有目录链未改",
+      "buildGovernance 的 decay/factors/modelHistory/environments/probability/executionAttribution 与五个只读标志未改"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退三个生产文件的新增导出/字段/透传、删除新增测试与本文档即可恢复旧治理报告；不涉及历史档案、账户文件、通知或部署。"
+}

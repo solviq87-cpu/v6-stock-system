@@ -1,0 +1,53 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-80",
+ "workItem": "深研渐进风险观察接回 lifecycle 六态与四级 condition 只读展示",
+ "capturedAt": "2026-12-24T19:42:30+08:00",
+ "baselineHead": "566500c",
+ "scope": "V6_BO/public/nova/deep-research.js（:118-167 renderDeepRiskObservations 最小 diff +45/-1）、新增 V6_BO/tests/deep-research-risk-lifecycle-readout.test.mjs（181 行，6 用例）、新增本证据。未改 deep-research-workspace.js、server.js 或任何后端合同；无新请求、无新接口、无阈值/状态枚举/可操作控件，不改研究观察权限或交易权限。",
+ "rootCause": "V6_BO/src/core/deep-research-workspace.js 的 RISK_LEVELS 为四级 {level,condition}，projectDeepRisks 产出 lifecycle 六态全 null 且 researchOnly:true / canTrade:false / canNotify:false，报告字段为 riskObservations / riskLevels；但 public/nova/deep-research.js#renderDeepRiskObservations 只按 8 字段列展示观察表，四级 condition 与六态生命周期无任何前端消费者，研究页无法区分「展示/排队/送达/执行意图/委托提交/成交确认」的未确认状态与真实回执。",
+ "modules": [
+  {
+   "id": "WB-80-A",
+   "workItem": "renderDeepRiskObservations 追加只读生命周期段",
+   "consumer": "public/nova/deep-research.js#renderDeepRiskObservations 由原深研档案页调用；本次把原 section 返回值赋给 host，再 append 唯一 details（data-risk-lifecycle-readout）。:450（原 :406）relations 调用点、:58-114 covarianceReadout/shrinkageView 与既有 8 字段列文本及顺序逐字未动。",
+   "implementation": "新增 RISK_LEVEL_TERMS=['苗头','积累','触发','紧急防御']、RISK_LIFECYCLE_TERMS 六组 [key,中文]、RISK_LIFECYCLE_BOUNDARY 固定边界文案、riskText、riskLifecycleReason、riskLifecycleReadout。riskLifecycleReason 严格校验 riskLevels 恰为四项且 level 逐项等于白名单、condition 非空且每项仅两键；逐行校验 level 属四级、status∈{observed,resolved}、uncertainty 非空、researchOnly===true/canTrade===false/canNotify===false、lifecycle 恰为六键且全为 null；任一不符整块 unknown + 可核原因，不产指标、不补零、不把未知写成送达或成交。合法时用既有 note/table/facts 展示四级条件表与逐观察六态明细。",
+   "before": "代理用 git show HEAD 覆盖 deep-research.js 后新测试 6 项 1 pass / 5 fail。",
+   "after": "恢复修复版 6 pass / 0 fail；主代理统一红态覆盖三新测试合计 16 项 3 pass / 13 fail，恢复后 16/16/0。",
+   "test": "tests/deep-research-risk-lifecycle-readout.test.mjs（6 用例）：合法回执四级 condition 与六态保持未知、伪造 delivered/fillConfirmed 整块 unknown、riskLevels 严格校验、逐行级别/状态/不确定性/只读权限合同、只读增量不新增请求/innerHTML/阈值/可操作控件、既有文本与 detail 顺序不变。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 deep-research.js 的 git diff +45/-1 与四份名单/闭包：四名单（16/26/24/25）均不含 public/nova/deep-research.js，455 文件闭包也不含该文件；确认 facts/table/note/section 均为文件内既有 helper，node --check 通过。",
+  "adjacent": "代理跑 6 个既有 deep-research* 组合 69/57/12 与 HEAD 基线失败编号逐条一致，含新测试全组合 75/63/12；主代理相邻 15 文件组合修复树 136/124/12 与 HEAD 566500c 独立基线同为 136/124/12，失败编号逐条一致。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-07；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致。",
+  "projectCheck": "npm run check exit=0、failures=[]（435 前端模块）；git diff --check=0；两个文件 node --check 全通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "实测诊断实现指纹修复树与 HEAD 基线树同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356、闭包 455 文件不变；本批唯一生产改动 public/nova/deep-research.js 不在闭包内。四份名单均不含该文件。",
+  "distinction": "既无 implementationFingerprint 变化，也无 policyFiles 预注册算法源码指纹失效；未改 intelligence-evolution.js 或任何 SEEDS。"
+ },
+ "tradeoffs": [
+  "以「六态全 null」为合法回执的强约束，六态未确认不等于未发生或已发生；预警/送达/成交分别由原后台门禁回执确认，前端只做描述性展示，不改变原风险阈值或交易权限。",
+  "复用既有 note/table/facts/section 与固定边界文案，不复制后端枚举为可操作控件、不新增请求或状态机。",
+  "原 8 字段列文本与顺序、relations 调用点、covarianceReadout/shrinkageView 逐字未动，最小 diff 降低对既有深研页合同的回归面。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时、浏览器回读需 Playwright/真机与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "src/core/deep-research-workspace.js、server.js、public/nova/intelligence-view.mjs、public/assets/research-workbench.js 等其它代理独占文件均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 deep-research.js:118-167 的新增块与 :167 的 append 调用、删除新增测试即可恢复旧深研风险观察段；不涉及历史档案、账户文件、通知、部署或后端合同。"
+}

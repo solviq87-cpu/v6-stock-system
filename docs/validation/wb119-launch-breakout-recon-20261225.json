@@ -1,0 +1,177 @@
+{
+  "scope": "筑底启动与真假突破识别",
+  "requirements": [
+    {
+      "id": 1,
+      "text": "复用趋势池、MACD、横盘放量、平台突破、hasLaunchConditions、hasBreakoutConditions 等现有模块",
+      "status": "已闭合",
+      "evidence": [
+        "V6_BO/analysis.js:564 function trendPoolCheck；V6_BO/analysis.js:516 function trendHygiene；V6_BO/analysis.js:546 function trendVerdict；V6_BO/analysis.js:1444 module.exports 同列导出",
+        "V6_BO/analysis.js:1386 function calcMACD(rows,fast=12,slow=26,sig=9)；:1408 aboveWater: dif>0 && dea>0；:1444 导出；消费于 V6_BO/server.js:6059-6061 'MACD水上金叉' 与 V6_BO/server.js:5745 口径说明",
+        "V6_BO/analysis.js:1433 function hengPanFangLiang(rows)（前10日高低振幅<25% 且今日量≥前5日均量1.6倍）；消费于 V6_BO/server.js:6064-6065 与 V6_BO/server.js:5743 '横盘放量'；V6_BO/server.js:6206 VP_PATHS 含 '横盘放量'",
+        "V6_BO/analysis.js:1727 function candlePatternOf(rows)；:1841-1849 '12. 平台突破：近15日横盘（振幅<15%），今日放量突破区间上沿'；只读投影见 V6_BO/src/core/native-technical-pattern-evidence.js:55,66-67",
+        "V6_BO/analysis.js:1479 function hasLaunchConditions；:1454 导出；消费于 V6_BO/server.js:9550 x.launchReady",
+        "V6_BO/analysis.js:1552 function hasBreakoutConditions；:1456 导出；消费于 V6_BO/server.js:9553 x.breakoutReady",
+        "V6_BO/analysis.js:1519 hasMomentumConditions、:1584 classifyZT、:1412 weeklyCross 同族；V6_BO/server.js:9546-9556 startSignal/launchReady/momentumReady/breakoutReady/ztType 一次挂到候选",
+        "V6_BO/src/strategy/research-playbook-engine.js:16 add('platform_breakout',history&&ind.breakout20&&volRatio>=1.5,...)；指标源 V6_BO/src/strategy/historical-indicators.js:143-145,155,159-162；V6_BO/src/strategy/preopen-watch.js:20-24 按该 id 产出下一交易日观察名单",
+        "V6_BO/src/core/shortline/recognize.mjs:7 inferEvidence 已有平台宽度<=12%（:36）、前5日均量<=平台均量八成（:43）、f.structure==='突破' && f.ratio>=1.3（:40）、MA 多头排列（:38-39）、20日位置（:33）、最大回撤<=10%（:42）、题材阶段（:29,32）等证据门",
+        "测试：V6_BO/_test_good_conditions.js:12-15 导出断言、:27-35 launch 阈值口径、:83 突破型 breakout 为真、:85 突破型 launch 为假；V6_BO/tests/historical-indicator-context.test.js:103 platform_breakout；V6_BO/tests/research-playbooks.test.js"
+      ],
+      "gap": "无。该条是复用约束而非功能要求，全部点名模块真实存在、已导出且有生产消费点；无需新增代码，也不应重写这些函数或另建第二套指标/形态引擎。"
+    },
+    {
+      "id": 2,
+      "text": "提前识别底部抬高、均线收拢、波动收窄、缩量蓄势、MACD 靠近零轴，进入观察池",
+      "status": "部分闭合",
+      "evidence": [
+        "底部抬高：V6_BO/src/strategy/repair-pattern-research.js:95-98 catalog[3] 'higher_lows'（最近15根三个5根窗口低点依次抬高≥0.5%、收盘高于不下行MA20）；:397-399 实现；测试 V6_BO/tests/repair-pattern-research.test.js:382；另 V6_BO/src/strategy/a-share-patterns.js:43 红三兵『收盘和低点抬高』、V6_BO/analysis.js:1379 缩量吸筹『重心仍在抬升』",
+        "波动收窄：V6_BO/server.js:17443-17446 relayWashOf 加强项『波动率收敛 amp5<amp20*0.8』『布林带收口至近60日最低20%分位』『ATR 收敛 atr5<atr20*0.8』；V6_BO/src/strategy/repair-pattern-research.js:84,381-383 range_contraction 末5日振幅≤此前10日75%；V6_BO/src/strategy/early-opportunity-research.js:37,60 compression<=.65；V6_BO/src/core/shortline/recognize.mjs:36 前20日区间宽度<=12%；正式因子 V6_BO/src/core/shortline-factor-catalog.json:830 '波动收窄'（id=73 指数缩量磨底因子）、V6_BO/src/data/tactics.ts:123 '布林收口'",
+        "缩量蓄势：V6_BO/src/strategy/early-opportunity-research.js:38,60 volumeContraction<=.8 且 :63-64 'low_base'『低位收敛蓄势观察』；V6_BO/src/strategy/repair-pattern-research.js:84,382 volume_contraction 末5日均量≤此前15日85%、:411 'volume_contracts'；V6_BO/src/core/shortline/recognize.mjs:43 前5日均量不高于平台均量八成；V6_BO/src/core/shortline-factor-catalog.json:551 '底部持续缩量'、:41 '平台缩量横盘'",
+        "提前识别与观察池：V6_BO/src/strategy/early-opportunity-research.js:63-66 'low_base'/'pre_breakout'（60日位置≤45%、距此前20日高点0~4%、区间收敛缩量、未大幅拉升）、:97 stage='observe'、:103-107 alert.invalidation；:110-119 opportunityLifecycleItems 把 signals/riskSignals 投影进 patterns.matched",
+        "观察池实体：V6_BO/src/strategy/signal-pool-lifecycle.js:4 VALID=['observe','focus','risk-review','weakening','archived']、:141,147-148,154-156 状态迁移与『任意一套完整战法命中即入观察』；持久化 V6_BO/src/core/research-watch-journal.js:11,64-68,113",
+        "接线闭环：V6_BO/src/strategy/universe-scanner.js:46,60 与 V6_BO/src/strategy/research-v2-universe-scanner.js:50,62 调 evaluateEarlyOpportunity → opportunityLifecycleItems → updateLifecycle；V6_BO/src/core/eight-point-research-pipeline.js:9 亦引用 updateLifecycle",
+        "测试：V6_BO/tests/early-opportunity-sector-phase.test.js:18 'lifecycle projection retains original patterns' 断言 item.earlyResearch.stage==='observe'；:19 'risk phase adds independent risk and no positive promotion'",
+        "均线收拢现状（仅分类/词表，无量化门）：V6_BO/src/core/shortline/backtest.mjs:262 与 V6_BO/public/nova/kline-factor-engine.js:153 maState 三态 '多头排列'/'空头排列'/'缠绕震荡'；V6_BO/public/nova/muse-four-domain-classify.mjs:27 与 V6_BO/public/nova/muse-indicator-governance.mjs:27 词表含 '均线粘合'（非判据）",
+        "MACD 靠近零轴现状（只有零轴上方/绿柱/金叉，无趋近零轴门）：V6_BO/analysis.js:1385,1407-1408 gold/aboveWater；V6_BO/server.js:17447 'MACD 绿柱缩短'、:17449 difNow>0 'MACD 零轴上方回调'；V6_BO/src/strategy/research-playbook-engine.js:18 momentum_acceleration 用 ind.macd.hist>0；V6_BO/src/strategy/signal-confirmation-research.js:9-10,64 'MACD金叉＋30日均线趋势确认'"
+      ],
+      "gap": "5 个形态信号中 3 个（底部抬高、波动收窄、缩量蓄势）与『进入观察池』均已完整实现并已接线（evaluateEarlyOpportunity → opportunityLifecycleItems → updateLifecycle → research-watch-journal），无需新引擎。真实未闭合仅 2 项：①『均线收拢』没有量化收敛门——现有只有 maState='缠绕震荡' 离散三态分类与 Muse 词表 '均线粘合'，没有 (ma5/ma10/ma20) 离散度阈值或逐日收窄判定，也未作为观察信号进入 evaluateEarlyOpportunity；②『MACD 靠近零轴』没有量化门——calcMACD 只产 gold/aboveWater，relayWashOf 只用绿柱缩短与 difNow>0，全库无 |dif|/|dea| 趋近零轴或 DIF 自下方靠近零轴的判据（grep Math.abs(dif/nearZero/零轴附近/靠近零轴 在 V6_BO/src、V6_BO/analysis.js、V6_BO/server.js 零命中）。这两项是观察信号缺口，不是识别引擎缺口。"
+    },
+    {
+      "id": 3,
+      "text": "突破平台后结合价格站稳、成交量同步确认、板块联动、市场环境及时识别启动",
+      "status": "已闭合",
+      "evidence": [
+        "价格站稳：V6_BO/src/strategy/repair-pattern-research.js:353 confirmation=Math.max(ma10,high(prior3))*1.003、:372 'completed_price_break' 收盘越过事前结构位置0.3%、:373 收在日内上部35%；:381-399 六个形态各自 confirmationLevel；V6_BO/analysis.js:1573-1575 hasBreakoutConditions price>=prevHigh20*.99 && price>ma20；V6_BO/src/core/shortline/recognize.mjs:44 最低<=ma20*1.01 且 收盘>=ma20",
+        "成交量同步确认：V6_BO/src/strategy/repair-pattern-research.js:370 volumeConfirmed=volumeRatio>=1.25 && closeStrong && lastReturn>0（量价同向且当日上涨）；V6_BO/src/strategy/research-playbook-engine.js:16 volumeRatio>=1.5；V6_BO/src/core/shortline/recognize.mjs:40 f.ratio>=1.3；V6_BO/analysis.js:1576 vr>1.2；V6_BO/src/core/shortline/backtest.mjs:277 '放量突破观察'",
+        "板块联动：V6_BO/src/strategy/repair-pattern-research.js:99-102 catalog[4] 'sector_relative_strength'（板块5/20日为正且5日改善、个股超市场/板块2个百分点）、:400-403 实现；V6_BO/src/core/shortline/recognize.mjs:24 板块助攻>=minAssist(2)、:28 板块涨幅/指数共振、:86 同期板块涨幅；正式因子 V6_BO/src/core/shortline-factor-catalog.json:41-47 id=4 '二波启动战法'（平台缩量横盘/关键位置放量突破/题材有延续性/板块共振/无高位利空）、:171-178 id=15 '趋势突破战法'",
+        "市场环境：V6_BO/server.js:17469-17475 触发分级双轨动力与 dynTh（mktAvg>=1.5 热市1.7 / <=-1 冷市2.0 / 常态1.9）、:17456 相对抗跌跑赢全A均值≥1pt；V6_BO/src/core/shortline/recognize.mjs:29 三日市场情绪 stage、:31 昨日涨停溢价>=1%；V6_BO/src/strategy/early-opportunity-research.js:91-93 context.market/marketBreadth、sector、sectorPhase",
+        "及时识别启动（触发分级/正式路径）：V6_BO/server.js:17480 yellow（cl>ma5 && pct>0.5 && 量比>1.5 或峰值回归>=0.5）、:17488 red（cl>ma10 && powered && !suspect）、:17489-17497 breakout 分级文案；V6_BO/server.js:5743,6057-6058 '低位启动' 路径；V6_BO/analysis.js:1479 hasLaunchConditions 与 :1552 hasBreakoutConditions 经 V6_BO/server.js:9550,9553 挂 launchReady/breakoutReady；V6_BO/public/nova/kline-factor-engine.js:206 '二波启动'（platform==='突破' && maState==='多头排列' && relativeVolume>=1.5）",
+        "战法失效口径：V6_BO/src/data/tactics.ts:121 '平台突破'（此前20日振幅低于12%，放量突破平台高点｜次日跌回平台｜观察平台上沿）、:118 '海龟突破'、:84 break_high20"
+      ],
+      "gap": "无。四要素（价格站稳、量同步、板块联动、市场环境）均已有严格门与正式消费链，且已有『启动』分级 yellow/red 与 launchReady/breakoutReady 字段；无需新增代码。注意这些链分散在正式打分层与 research-only 研究层，属于既有边界而非缺口。"
+    },
+    {
+      "id": 4,
+      "text": "放量冲高回落、长上影、跌回平台、破位或板块退潮时转风险观察，禁止把放量下跌误判为放量突破",
+      "status": "已闭合",
+      "evidence": [
+        "放量冲高回落：V6_BO/src/strategy/early-opportunity-research.js:48-49 'failed_breakout'（盘中超过此前20日高点0.5%、收盘失守且量≥1.3倍）、:50-51 'gap_fade'（高开≥2.5%、自开盘回落≥2.5%、收盘接近日内低位）；V6_BO/server.js:17483 '长上影冲高回落（上影占>35%、收盘在日内<55% 低位）——突破未守住'、:17484 尾盘偷袭式拉升、:17485 换手>15% 分歧/对倒",
+        "长上影：V6_BO/src/core/shortline/backtest.mjs:250 shape='长上影'（上影>振幅*.55）、:281 '高位兑现观察' type='兑现信号'；V6_BO/public/nova/kline-factor-engine.js:149-150 upper>=.5 → '长上影'；V6_BO/server.js:17477 upperPct",
+        "跌回平台/破位：V6_BO/src/strategy/volume-process-research.js:265 'false_breakout'（已发生突破后重新失守原结构）、:292 last.close < breakout.boundary*.99；V6_BO/src/strategy/repair-pattern-research.js:86 invalidation『跌破观察时冻结的结构支撑1%，或突破后重新跌回冻结确认位1%以下』、:357-359 priorBroken/structureBroken；V6_BO/src/core/shortline/backtest.mjs:253 structure='破位'（b.close<min20）；V6_BO/public/nova/kline-factor-engine.js:154 platform='破位'；V6_BO/src/data/tactics.ts:121 失效条件『次日跌回平台』",
+        "板块退潮：V6_BO/src/strategy/early-opportunity-research.js:112-118 'early_sector_phase_risk'、:96-97 riskReview→stage='risk-review'；V6_BO/src/core/shortline/stock-risk-evidence.mjs:637 ['分歧','退潮'] && breakRate>=40、:776-778 '67:0 冻结战法与退潮环境错配'；V6_BO/src/core/shortline/recognize.mjs:29 stage!=='退潮'、:32 个股题材阶段!=='退潮'；V6_BO/public/nova/kline-factor-engine.js:209 f.sectorStage!=='退潮'",
+        "转风险观察（独立、不可被看涨覆盖）：V6_BO/src/strategy/early-opportunity-research.js:58-59 independentRisk、:96 riskReview、:97 stage='risk-review'、:108 '风险独立且不允许由看涨条件抵消'；V6_BO/src/strategy/signal-pool-lifecycle.js:141,147-148,154 '风险独立处理，不允许被看涨命中覆盖'；V6_BO/src/strategy/repair-pattern-research.js:377 riskBucket='risk_isolated' 时 status 不判 matched；测试 V6_BO/tests/early-opportunity-sector-phase.test.js:19",
+        "『禁止把放量下跌误判为放量突破』已有反例门：V6_BO/src/strategy/repair-pattern-research.js:366 heavyDrop=lastReturn<=-3 && volumeRatio>=1.5、:367 distributionRisk、:370 volumeConfirmed 强制 lastReturn>0（放量下跌不可能满足确认量）、:415 'heavy_down_after_rise 上涨后放量回落，存在派发风险的量价证据'；V6_BO/src/strategy/volume-process-research.js:287 breakout 必须 rows[i].close > boundary*1.003 且 volume>=baseline*1.25，:295 'expanded_support_break' 把『放量跌破前20日结构低点』单列为 risk、:267-268 另有 high_volume_stall / price_volume_divergence；V6_BO/src/strategy/early-opportunity-research.js:86-89 把 'price_volume_divergence','high_volume_stall','false_breakout','expanded_support_break' 作为原量价风险证据复用；V6_BO/src/core/shortline/stock-risk-evidence.mjs:844-849 '62:0 全A近三日 … 当日放量下跌（当日≤−2%）'；V6_BO/src/core/shortline/market.mjs:37,186 「放量下跌 → 指数放量杀跌，停止新开仓」；V6_BO/src/core/shortline/backtest.mjs:253,277 结构先分『突破/破位』再判『放量突破观察』",
+        "测试：V6_BO/tests/volume-process-research.test.js、V6_BO/tests/repair-pattern-research.test.js、V6_BO/tests/repair-pattern-evaluation.test.js、V6_BO/tests/early-opportunity-sector-phase.test.js:19"
+      ],
+      "gap": "无。5 类风险形态各有显式判据，且『风险独立 veto』已有 stage='risk-review' / risk_isolated / independentRisk 三层实现；放量下跌被单列为 risk 且确认量强制要求当日上涨，不存在把它判成放量突破的路径。无需新增代码。"
+    },
+    {
+      "id": 5,
+      "text": "保持沪深主板总市值 50~150 亿元主筛选口径",
+      "status": "已闭合",
+      "evidence": [
+        "硬约束明文：V6_BO/public/nova/close-review.js:37,48 '本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不与流通市值混用'；:54 TOTAL_CAP_NOTE 同口径",
+        "口径裁定：V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json:83-84 caliber『用户硬约束：本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不得与流通市值混用』；docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json:23-24；docs/validation/workbuddy-total-market-cap-wiring-20261225.json caliber『本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不与流通市值混用；myrules.js、analysis.js、a-share-price-limit.js、signal-rule-manifest.js 字节未改』；docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:48",
+        "真实总市值独立字段已接线（WB-117-A，HEAD 内）：docs/validation/workbuddy-total-market-cap-wiring-20261225.json wiring.chain 列 V6_BO/em.js:985 totalCap:observed(d.tshare)、V6_BO/src/core/public-market-context.js:60 totalCapCny、V6_BO/server.js:13786、V6_BO/src/core/relay-close-review.js:116、V6_BO/src/research/shortline-v6-data.js:417、V6_BO/public/nova/close-review.js totalCapFacts 严格门（有限正数才回显，缺失/非法/零/负不补零、不拿流通市值代入）",
+        "不混用对照：V6_BO/myrules.js:288 capLo:50/capHi:100 注释『流通市值（亿）』、:103-108；V6_BO/analysis.js:625,535 capOk=capYi>=50 明确『用流通市值（比总市值更苛刻）』；凤凰九项 25~200 亿档为流通市值口径（docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json:23）",
+        "测试：V6_BO/tests/total-market-cap-wiring.test.mjs:138 assert.match(note,/50 至 150 亿元/)；V6_BO/tests/close-review-seal-float-cap-readout.test.mjs:93,106"
+      ],
+      "gap": "无。该条要求『保持』既有口径，现有固定只读标注、独立 tshare 字段与严格门已落地且 myrules.js/analysis.js 正式阈值字节未改；无需新增代码。注意 50~150 亿是筛选口径声明而非新建可执行筛选器，按既有规则不得擅自新增/修改正式阈值或把流通市值代入。"
+    }
+  ],
+  "reusableModules": [
+    {"path": "V6_BO/analysis.js", "exports": ["trendPoolCheck", "trendHygiene", "trendVerdict", "calcMACD", "weeklyCross", "hengPanFangLiang", "hasLaunchConditions", "hasMomentumConditions", "hasBreakoutConditions", "classifyZT", "candlePatternOf", "chipPeakOf", "volTenOf", "nextDayLimitProb"], "role": "正式阈值与形态/启动判据单一真源；:1841-1849 平台突破公式、:1433 横盘放量、:1386 MACD、:1479/:1552 启动与突破条件"},
+    {"path": "V6_BO/src/strategy/early-opportunity-research.js", "exports": ["RULE_VERSION", "evaluateEarlyOpportunity", "opportunityLifecycleItems", "replayEarlyOpportunity", "summarizeOpportunityReplay"], "role": "收盘研究假设层：低位收敛蓄势/平台突破前观察、failed_breakout/gap_fade/volume_stall 风险、stage=observe/confirmation-candidate/risk-review、evidenceFingerprint；唯一需要追加两个观察信号的落点"},
+    {"path": "V6_BO/src/strategy/signal-pool-lifecycle.js", "exports": ["updateLifecycle", "readProducerIdentity"], "role": "五态观察池状态机 observe/focus/risk-review/weakening/archived，风险独立优先"},
+    {"path": "V6_BO/src/core/research-watch-journal.js", "exports": ["readWatchJournal", "commitWatchJournal", "validateStates"], "role": "观察池持久状态与指纹校验"},
+    {"path": "V6_BO/src/strategy/repair-pattern-research.js", "exports": ["VERSION", "MIN_BARS", "MAX_FEATURE_BARS", "MAX_REPAIR_BATCH_SIGNALS", "SIGNAL_TTL_MS", "catalog", "repairRuleManifest", "evaluateRepairPattern", "validateRepairSignal", "verifyRepairHistory", "emptyRepairState", "reduceRepairSignal", "reduceRepairSignals", "expireRepairSignals"], "role": "6 个形态的 setup/confirmation/invalidation 三段式（platform_contraction、higher_lows、sector_relative_strength 等），volumeConfirmed 与 heavyDrop/distributionRisk 反例门"},
+    {"path": "V6_BO/src/strategy/volume-process-research.js", "exports": ["VERSION", "FAMILY", "MAX_ROWS", "volumeProcessManifest", "evaluateVolumeProcess", "summarizeVolumeProcess"], "role": "7 个量价过程（含 false_breakout、expanded_support_break、high_volume_stall、price_volume_divergence）与 breakout_retest_hold"},
+    {"path": "V6_BO/src/strategy/research-playbook-engine.js", "exports": ["evaluatePlaybooks"], "role": "platform_breakout/trend_pullback/momentum_acceleration 候选研究信号（autoTrade:false）"},
+    {"path": "V6_BO/src/strategy/historical-indicators.js", "exports": ["barsToIndicators"], "role": "ma5/ma10/ma20、macd{dif,dea,hist}、rsi14、volumeRatio、breakout20 原始指标（仅供复用，不重写）"},
+    {"path": "V6_BO/src/strategy/preopen-watch.js", "exports": ["preopenWatch"], "role": "按 platform_breakout 产出下一交易日观察名单，autoTrade:false"},
+    {"path": "V6_BO/src/core/shortline/recognize.mjs", "exports": ["inferEvidence"], "role": "收盘可见事实证据门（平台宽度、缩量、突破量比、MA、题材阶段、风险标签）"},
+    {"path": "V6_BO/src/core/shortline/backtest.mjs", "exports": ["extract/classify 内部函数（非导出）"], "role": "shape（长上影）、structure（突破/破位/横盘箱体）、maState、放量突破观察/高位兑现观察等部分技术形态"},
+    {"path": "V6_BO/src/core/shortline/stock-risk-evidence.mjs", "exports": ["addStockRiskEvidence", "buildChaseRiskResearch", "selectFrozenRiskPlan"], "role": "已编号风险事实 62:0 放量下跌、67:0 退潮错配等"},
+    {"path": "V6_BO/src/core/native-technical-pattern-evidence.js", "exports": ["projectNativeTechnicalPatterns", "createTechnicalPatternWindow"], "role": "只读精确原生谓词投影（analysis/analysis-platform-break、analysis/strong-trend-shape），不产生实盘信号"},
+    {"path": "V6_BO/public/nova/kline-factor-engine.js", "exports": ["HORIZONS", "parseCSV", "normalizeCSV", "labelHistory", "debounceLearningSamples", "applyCorrections", "freezeSplit", "analyzeFactors"], "role": "导入观察价因子：长上影、platform 突破/破位、二波启动候选，明确『收盘形态候选，未经完整战法原生评估器确认』"},
+    {"path": "V6_BO/src/data/tactics.ts", "exports": ["战法表（非模块导出）"], "role": "平台突破/布林收口/海龟突破的入场与失效文案口径（『次日跌回平台』）"},
+    {"path": "V6_BO/src/core/shortline-factor-catalog.json", "exports": ["目录 JSON"], "role": "正式因子编号 id=4 二波启动战法、id=15 趋势突破战法、id=28 箱体震荡战法、id=48 远端超跌反弹战法、id=73 指数缩量磨底因子"},
+    {"path": "V6_BO/src/core/trend-pool-order.js", "exports": ["compareTrend", "smallYangBoard"], "role": "趋势池排序与连续小阳线判定"},
+    {"path": "V6_BO/src/core/volume-consistency.js", "exports": ["LOT", "MAX_DIFFERENCE", "shares", "compareVolumes", "dailyVolume"], "role": "成交量单位/口径一致性核对"},
+    {"path": "V6_BO/src/strategy/qualified-volume-research.js", "exports": ["evaluateQualifiedVolumeResearch"], "role": "把 volume-process 的 risk 侧 processes 汇总为 riskIds，供早期机会层复用"},
+    {"path": "V6_BO/src/strategy/quality-volume-reversal-research.js", "exports": ["catalog", "evaluateQualityMomentumResearch"], "role": "marketRisk risk_off 时『弱市可保留历史观察但禁止自动升权或绕过风控』"}
+  ],
+  "existingStrictGates": [
+    {"gate": "前20日高低区间宽度<=12%", "source": "V6_BO/src/core/shortline/recognize.mjs:35-36"},
+    {"gate": "前5日均量<=平台20日均量*.8 且宽度<=12%", "source": "V6_BO/src/core/shortline/recognize.mjs:43"},
+    {"gate": "f.structure==='突破' && f.ratio>=minVolume（breakoutVolumeRatio 默认 1.3）", "source": "V6_BO/src/core/shortline/recognize.mjs:9,40"},
+    {"gate": "近20日累计涨幅<=15%；前20日最大回撤<=10%；f.maState==='多头排列' && f.ma20>ma60", "source": "V6_BO/src/core/shortline/recognize.mjs:34,38,41-42"},
+    {"gate": "题材阶段不判退潮/市场情绪 stage 门/板块助攻>=2/换手 2~20%", "source": "V6_BO/src/core/shortline/recognize.mjs:8,24-25,29,32"},
+    {"gate": "平台突破：近15日振幅<15%、C(last)>=hiPlat*.99、pct(last)>3、V(last)>vAvg*1.5", "source": "V6_BO/analysis.js:1841-1849"},
+    {"gate": "横盘放量：前10日高低振幅<25% 且今日量>=前5日均量1.6倍", "source": "V6_BO/analysis.js:1433-1441"},
+    {"gate": "hasLaunchConditions：amp20 15~45、cum5 0~12、price>ma20*.985、gap20 3~20、dd60 5~25、upCons>=1、lastPct>0", "source": "V6_BO/analysis.js:1507-1515；口径钉死 V6_BO/_test_good_conditions.js:27-35"},
+    {"gate": "hasBreakoutConditions：price>=prevHigh20*.99、cum5>10、price>ma20、vr>1.2、upDays>=2、lastPct>0", "source": "V6_BO/analysis.js:1571-1579"},
+    {"gate": "platform_breakout：至少27根有效K线 && breakout20 && volumeRatio>=1.5", "source": "V6_BO/src/strategy/research-playbook-engine.js:14-16；V6_BO/src/strategy/historical-indicators.js:155,159"},
+    {"gate": "platform_contraction setup：前20日区间<=12%、末5日振幅<=此前10日75%、末5日均量<=此前15日85%、MA20不下行；confirmation：收盘越过高点0.3%、量>=前20日1.25倍、收在日内上部35%；invalidation：跌破冻结支撑1%或跌回冻结确认位1%以下", "source": "V6_BO/src/strategy/repair-pattern-research.js:83-86,370-383"},
+    {"gate": "higher_lows：三个5根窗口低点各抬高>=0.5% 且 收盘高于不下行MA20", "source": "V6_BO/src/strategy/repair-pattern-research.js:95-98,397-399"},
+    {"gate": "volumeConfirmed=volumeRatio>=1.25 && closeStrong && lastReturn>0", "source": "V6_BO/src/strategy/repair-pattern-research.js:370,373"},
+    {"gate": "early quiet：compression<=.65 && volumeContraction<=.8；low_base position<=.45；pre_breakout distPct 0~4；nonChase dayReturn<=3 && fiveReturn<=8 && relativeVolume<=2.5", "source": "V6_BO/src/strategy/early-opportunity-research.js:37-38,60-66"},
+    {"gate": "量价过程 riskRules：volumeExpansion 1.5、contraction .7、breakoutBufferPct .3、failedBreakPct 1、stallMaximumReturnPct 1；breakout 需 close>boundary*1.003 且 volume>=baseline*1.25；false_breakout 需 close<boundary*.99；expanded_support_break 需 close<min(before20)*.99 且 relativeVolume20>=1.5", "source": "V6_BO/src/strategy/volume-process-research.js:54,284-298"},
+    {"gate": "真假突破分级：dynTh 热市1.7/冷市2.0/常态1.9；yellow cl>ma5&&pct>0.5&&(量比>1.5||峰值回归>=.5)；fakeBits upperPct>0.35&&closePosDay<0.55、closePosDay<0.6&&pct>3、turnover>15；red=yellow&&cl>ma10&&powered&&!suspect", "source": "V6_BO/server.js:17469-17497"},
+    {"gate": "观察池五态与风险独立：VALID=['observe','focus','risk-review','weakening','archived']；stage=blocked||hasRisk?'risk-review':...", "source": "V6_BO/src/strategy/signal-pool-lifecycle.js:4,141,147-148,154-156"},
+    {"gate": "趋势池市值下门 capOk=capYi>=50（流通市值，缺数据不拦）", "source": "V6_BO/analysis.js:533-536,625"},
+    {"gate": "总市值严格门 totalCapFacts：仅同源观测为有限正数才回显，缺失/非法/零/负不补零、不拿流通市值代入", "source": "docs/validation/workbuddy-total-market-cap-wiring-20261225.json strictGate；V6_BO/public/nova/close-review.js:54"}
+  ],
+  "risk": [
+    {"item": "放量下跌误判为放量突破", "exists": true, "evidence": "V6_BO/src/strategy/repair-pattern-research.js:366-367 heavyDrop/distributionRisk、:370 volumeConfirmed 强制 lastReturn>0、:415 heavy_down_after_rise；V6_BO/src/strategy/volume-process-research.js:287 breakout 需收盘越界且放量、:295 expanded_support_break 单列 risk、:265-268 false_breakout/high_volume_stall/price_volume_divergence；V6_BO/src/strategy/early-opportunity-research.js:86-89 复用四类原量价风险；V6_BO/src/core/shortline/stock-risk-evidence.mjs:844-849 62:0；V6_BO/src/core/shortline/market.mjs:186 指数放量杀跌停止新开仓；V6_BO/src/core/shortline/backtest.mjs:253,277 先分『突破/破位』再判『放量突破观察』", "note": "反例门已存在且分层（结构定义层/确认量层/风险 veto 层/市场环境层），无需新增"},
+    {"item": "放量冲高回落 / 长上影 / 尾盘偷袭 / 高换手分歧", "exists": true, "evidence": "V6_BO/server.js:17477-17487 fakeBits 与 suspect；V6_BO/src/strategy/early-opportunity-research.js:48-53 failed_breakout/gap_fade/volume_stall；V6_BO/src/core/shortline/backtest.mjs:250,281；V6_BO/public/nova/kline-factor-engine.js:149-150"},
+    {"item": "跌回平台 / 破位", "exists": true, "evidence": "V6_BO/src/strategy/volume-process-research.js:265,292；V6_BO/src/strategy/repair-pattern-research.js:86,357-359；V6_BO/src/core/shortline/backtest.mjs:253；V6_BO/public/nova/kline-factor-engine.js:154；V6_BO/src/data/tactics.ts:121"},
+    {"item": "板块退潮 / 题材阶段风险", "exists": true, "evidence": "V6_BO/src/strategy/early-opportunity-research.js:112-118 early_sector_phase_risk；V6_BO/src/core/shortline/stock-risk-evidence.mjs:637,776-778；V6_BO/src/core/shortline/recognize.mjs:29,32；V6_BO/public/nova/kline-factor-engine.js:209"},
+    {"item": "风险独立、不得被看涨命中抵消", "exists": true, "evidence": "V6_BO/src/strategy/early-opportunity-research.js:58-59,96-97,108；V6_BO/src/strategy/signal-pool-lifecycle.js:141,147-148,154；V6_BO/src/strategy/repair-pattern-research.js:377 risk_isolated；V6_BO/tests/early-opportunity-sector-phase.test.js:19"},
+    {"item": "风险观察状态落地（转风险观察）", "exists": true, "evidence": "stage='risk-review'（V6_BO/src/strategy/early-opportunity-research.js:97 与 V6_BO/src/strategy/signal-pool-lifecycle.js:4,141）；research-watch-journal.js:11 持久化；V6_BO/src/strategy/quality-volume-reversal-research.js:138 marketRisk==='risk_off' 禁止自动升权"}
+  ],
+  "marketCapFilter": {
+    "caliber": "本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不得与流通市值混用；只读描述性标注，不等于可成交性、收益或风险认证",
+    "declarationLocations": [
+      "V6_BO/public/nova/close-review.js:37,48 SEAL_FLOAT_CAP_NOTE",
+      "V6_BO/public/nova/close-review.js:54 TOTAL_CAP_NOTE",
+      "V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json:83-84",
+      "docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json:23-24",
+      "docs/validation/workbuddy-total-market-cap-wiring-20261225.json caliber",
+      "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:48",
+      "docs/validation/fayo-1149-handoff-latest.md:56-57,69"
+    ],
+    "totalCapLegalSource": "同一东方财富四池响应的 tshare（真实总市值），与 ltsz（流通市值）为两条独立口径；行情主链另有 V6_BO/em.js:745 mktcap:numeric('f20')",
+    "wiredChain": [
+      "V6_BO/em.js:985 fetchZTPool totalCap:observed(d.tshare)",
+      "V6_BO/src/core/public-market-context.js:60 parsePool totalCapCny:number(row.tshare)",
+      "V6_BO/server.js:13786 nextPlanUniverse totalCap:s.totalCap ?? null",
+      "V6_BO/src/core/relay-close-review.js:116 totalCap 严格门",
+      "V6_BO/src/research/shortline-v6-data.js:417 closeDetails totalCap:r.totalCapCny",
+      "V6_BO/public/nova/close-review.js totalCapFacts 纯门 + 逐股只读明细"
+    ],
+    "strictGate": "totalCapFacts 仅当同源观测为有限正数才回显；缺失/非法/零/负一律不补零、不拿流通市值代入",
+    "notToBeConfusedWith": [
+      "V6_BO/myrules.js:288 capLo:50/capHi:100 明确为『流通市值（亿）』（:103-108）",
+      "V6_BO/analysis.js:625,535 trendHygiene capOk=capYi>=50 用流通市值作保守代理并声明『流通市值≥50 ⇒ 总市值必然≥50』",
+      "凤凰九项评分 25~200 亿档位为流通市值口径（docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json:23）"
+    ],
+    "unchangedFormalThresholds": "myrules.js、analysis.js、a-share-price-limit.js、signal-rule-manifest.js 字节未改（docs/validation/workbuddy-total-market-cap-wiring-20261225.json caliber）",
+    "tests": ["V6_BO/tests/total-market-cap-wiring.test.mjs:138", "V6_BO/tests/close-review-seal-float-cap-readout.test.mjs:93,106"],
+    "conclusion": "要求 5 是口径保持，已闭合；无可执行 50~150 亿新筛选器，且按既有规则不得擅自新增/改写正式阈值"
+  },
+  "realGaps": [
+    {"id": "G1", "title": "『均线收拢』无量化收敛门，也未作为提前观察信号", "evidence": "V6_BO/src/core/shortline/backtest.mjs:262、V6_BO/public/nova/kline-factor-engine.js:153 仅有 maState 三态分类 '多头排列/空头排列/缠绕震荡'；V6_BO/public/nova/muse-four-domain-classify.mjs:27 与 V6_BO/public/nova/muse-indicator-governance.mjs:27 仅为词表 '均线粘合'；V6_BO/src/strategy/historical-indicators.js:140-141,160 已产出 ma5/ma10/ma20；V6_BO/src/strategy/early-opportunity-research.js:60-66 的 quiet 只用区间 compression 与 volumeContraction，不含均线离散度", "minimalClosure": "在 evaluateEarlyOpportunity 内以既有 60 根 bars 计算 (max(ma5,ma10,ma20)-min(...))/ma20 的收敛度并追加一个 bullish 观察信号（如 early_ma_convergence），沿用 quiet/nonChase/orderly 与 stage='observe'；不改状态机、不新建指标引擎"},
+    {"id": "G2", "title": "『MACD 靠近零轴』无量化门", "evidence": "V6_BO/analysis.js:1385,1404-1409 calcMACD 仅 gold/aboveWater；V6_BO/server.js:17447 'MACD 绿柱缩短'、:17449 difNow>0 零轴上方；V6_BO/src/strategy/research-playbook-engine.js:18 只用 macd.hist>0；V6_BO/src/strategy/signal-confirmation-research.js:9-10,64 金叉+SMA30；全库 grep Math.abs(dif)/nearZero/零轴附近/靠近零轴 在 V6_BO/src、V6_BO/analysis.js、V6_BO/server.js 零命中", "minimalClosure": "复用 calcMACD 或 historical-indicators 的 dif/dea，在 evaluateEarlyOpportunity 内追加一个『DIF/DEA 绝对值趋近零轴且柱体收敛』的 bullish 观察信号；不重写 MACD 公式、不改 aboveWater/gold 语义、不新建 MACD 模块"}
+  ],
+  "recommendedMinimalImplementation": "结论：5 条要求中 1/3/4/5 已完整实现，无需新增代码；仅要求 2 有两个真实缺口 G1/G2，且都是『观察信号』层面的缺口，识别引擎、严格门、观察池状态机、风险 veto 与市值口径全部已存在。最小闭环落点限于 V6_BO/src/strategy/early-opportunity-research.js 的 evaluateEarlyOpportunity：在该函数已有的 60 根 bars、metrics、positive()/risk()、quiet/nonChase/orderly 与 stage='observe' 框架内追加两个 bullish 观察信号（均线收拢、MACD 靠近零轴），复用 V6_BO/src/strategy/historical-indicators.js:140-141,143-145,160-162 或 V6_BO/analysis.js:1386 的既有指标算法，让 signals 经既有 opportunityLifecycleItems（:110-119）→ updateLifecycle（V6_BO/src/strategy/universe-scanner.js:60、V6_BO/src/strategy/research-v2-universe-scanner.js:62）→ observe/focus/risk-review 链自然进入观察池；追加一个针对性测试文件覆盖两信号的正例、负例、缺失数据 unknown、风险独立不被看涨覆盖。若新增信号导致 RULE_VERSION/evidenceFingerprint 变化，须按既有指纹与名单规则核实归属并单独同步对应测试合同常量，不擅自批量改写历史证据常量。明确禁止重复开发/重写以下文件：V6_BO/analysis.js（trendPoolCheck/trendHygiene/calcMACD/hengPanFangLiang/hasLaunchConditions/hasBreakoutConditions/candlePatternOf 平台突破公式及其阈值）、V6_BO/server.js:17347-17501 relayWashOf 及真假突破触发分级 dynTh/fakeBits、V6_BO/src/strategy/research-playbook-engine.js 与 historical-indicators.js、V6_BO/src/strategy/repair-pattern-research.js（6 形态 setup/confirmation/invalidation 与 heavyDrop/volumeConfirmed）、V6_BO/src/strategy/volume-process-research.js（7 个量价过程与反例门）、V6_BO/src/strategy/signal-pool-lifecycle.js 与 V6_BO/src/core/research-watch-journal.js（五态观察池及持久化）、V6_BO/src/core/shortline/recognize.mjs 与 backtest.mjs / stock-risk-evidence.mjs / market.mjs（既有证据门与风险事实）、V6_BO/src/core/native-technical-pattern-evidence.js、V6_BO/public/nova/kline-factor-engine.js、V6_BO/src/data/tactics.ts、V6_BO/src/core/shortline-factor-catalog.json（正式因子编号）、V6_BO/public/nova/close-review.js 与 myrules.js/analysis.js 的市值阈值。不得新建第二套观察池、第二套 MACD/均线引擎或新的交易/通知通道；不得改动沪深主板 50~150 亿总市值口径或把流通市值代入。",
+  "boundaries": [
+    "本次为只读核实：未修改任何生产代码、测试、正式台账，未 git 提交，未运行全量测试；核实基线 HEAD=7e47716a，开始时工作区干净（git status --porcelain 为空，仅有同批侦察产物 docs/validation/wb119-overnight-gap-recon-20261225.json 为未跟踪文件）",
+    "docs/validation/fayo-168-20261217/items.csv 为 Issue #168 唯一正式台账（GBK）；相关既有条目 17.a『冲高回落与突破失败 · 研究放量冲高回落、假突破、诱多、价格资金背离』（:111，处理中）、32.g『六大形态专项验证 · 研究其他已有形态』（:164，正式验收，已钉 analysis.candlePatternOf 平台突破 15bar 公式）、C03『机会池（七池）』（:456，处理中）；本报告不新增、不改动台账编号与分母",
+    "研究层普遍带 researchOnly/canTrade:false/canNotify:false/effectVerified:false/probability:null（V6_BO/src/strategy/early-opportunity-research.js:8,107-108；V6_BO/src/strategy/research-playbook-engine.js:13,27；V6_BO/src/strategy/preopen-watch.js:23-24）；本报告的最小实现建议不授予交易/推送权限、不宣称预测或收益",
+    "口径边界：V6_BO/src/core/shortline-factor-catalog.json:830 '波动收窄' 属 id=73 指数缩量磨底因子（市场层），与个股平台收敛（repair-pattern-research.js:84、early-opportunity-research.js:37）不是同一层；V6_BO/public/nova/muse-four-domain-classify.mjs:27 与 muse-indicator-governance.mjs:27 的 '均线粘合' 是词表/治理说明而非可执行判据，不应被当作已有门",
+    "总市值口径相关：docs/validation/workbuddy-total-market-cap-wiring-20261225.json 记录闭包指纹 final=7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9、closureFiles=456、signalFiles=25；V6_BO/src/core/signal-rule-manifest.js:5 FILES(25) 名单不含 early-opportunity-research.js。任何生产改动仍须按既有指纹/名单代价单独裁决，本报告不授权改码",
+    "线索校正：'volume-process-research.js' 与 'volume-profile-research.js' 实际位于 V6_BO/src/strategy/ 而非 V6_BO/src/core/；V6_BO/src/core/ 下只有 volume-consistency.js。V6_BO/src/core/trend-pool-order.js、research-kalman-trend.js、research-trend-scan-labels.js、qualified-volume-research.js、quality-volume-reversal-research.js 均真实存在但属排序/研究辅助，未承担本域真假突破判据",
+    "所有 evidence 中的路径与行号均经 grep/sed 逐条核对；exports 字段取自各文件 module.exports/export 实际内容，未编造函数名或文件"
+  ]
+}

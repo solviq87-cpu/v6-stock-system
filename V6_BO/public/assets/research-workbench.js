@@ -244,7 +244,7 @@ $('fetchLiveMarket').onclick=async()=>{
   const response=await fetch('/api/research/live-market',{method:'POST',
    headers:{'Content-Type':'application/json',...(token?{'Authorization':'Bearer '+token}:{})},body:JSON.stringify(payload)});
   const data=await response.json();if(!response.ok||!data.ok)throw Error(data.error||'实时市场研究失败');
-  const r=data.analysis||data.result||{},b=r.breadth||{},regime=r.regime||{},join=r.candidateIntersection||{},meta=r.snapshotMetadata||{};
+  const r=data.analysis||data.result||(data.ok===true?data:{}),b=r.breadth||{},regime=r.regime||{},join=r.candidateIntersection||{},meta=r.snapshotMetadata||{};
   const risk=r.riskEvidence||{},riskBox=$('liveMarketRisk');
   riskBox.innerHTML='<p class="muted">'+esc(risk.warning||'风险证据不可用')+'</p>'+
     '<table><thead><tr><th>股票</th><th>原评分</th><th>风险状态</th><th>缺失证据 / 说明</th></tr></thead><tbody>'+
@@ -256,6 +256,7 @@ $('fetchLiveMarket').onclick=async()=>{
    card('上涨 / 下跌 / 平盘',b.usable?`${b.up} / ${b.down} / ${b.flat}`:'不可用')+
    card('市场环境',regime.usable?regime.regime:'不可判定')+
    card('候选行情匹配',join.usable?`${join.matched} 只`:'不可用');
+  globalThis.V6MarketJudgmentSummary?.render?.(r);
   if(!b.usable)status.textContent+=' 市场宽度不可用：'+(b.reason||'数据质量不足');
   if(!regime.usable)status.textContent+=' 市场环境：'+(regime.reason||'缺少独立评分');
   if(!join.usable){table.textContent=join.reason||'候选交集不可用';return;}

@@ -100,13 +100,18 @@ async function collectEastmoneySnapshot(options){
   const url=new URL(ENDPOINT);url.searchParams.set('pn',String(pn));url.searchParams.set('pz',String(pageSize));
   url.searchParams.set('po','1');url.searchParams.set('np','1');url.searchParams.set('fltt','2');
   url.searchParams.set('fid','f3');url.searchParams.set('fs',includeBeijing?BEIJING_FS:DEFAULT_FS);url.searchParams.set('fields',FIELDS);
-  const target=url.toString(),request=async()=>{
+  const target=url.toString(),request=async receipt=>{
    // Queue time counts toward the sampling span, but never consumes a wire
    // timeout. Recheck after waiting so an expired snapshot sends no new page.
    verifyClock();
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
    try{
+    // Report the physical native-fetch dispatch and its observed HTTP status to
+    // the governor owning this reservation. Without the receipt, 5xx/socket
+    // failures never reach the existing circuit and the backoff never opens.
+    receipt?.fetchStart?.();
     const response=await fetchImpl(target,{signal:controller.signal,redirect:'manual',headers:{'Accept':'application/json'}});
+    receipt?.fetchStatus?.(response?.status);
     if(hasQuoteRedirect(response,target))throw Error('行情网关重定向，拒绝非原始来源响应');
     governor.checkResponse(target,response?.status,response?.headers);
     // Only the legacy injected transport may omit its HTTP status.

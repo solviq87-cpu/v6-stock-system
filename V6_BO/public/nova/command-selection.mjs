@@ -210,6 +210,20 @@ function parseFlatSelection(input){
  return {...ranking,filters,raw:input.trim()};
 }
 
+function declaredQuoteConflict(row) {
+  return row.sourceConflict === true || row.quoteSourceConflict === true || row.conflict === true ||
+    row.evidenceStatus === 'conflict' || row.quoteStatus === 'conflict';
+}
+function eligibleSelectionObservation(row) {
+  if (!row) return false;
+  if (eligiblePick(row)) return true;
+  if (!declaredQuoteConflict(row)) return false;
+  // Keep declared conflicts visible to read-only coverage without allowing those
+  // markers to bypass withdrawal, identity, synthetic-data, trading or risk vetoes.
+  return eligiblePick({...row, sourceConflict: false, quoteSourceConflict: false, conflict: false,
+    evidenceStatus: row.evidenceStatus === 'conflict' ? undefined : row.evidenceStatus,
+    quoteStatus: row.quoteStatus === 'conflict' ? undefined : row.quoteStatus});
+}
 function candidateRows(state, day, now) {
   const first = list(state?.pool), fallback = list(state?.dashboard?.rows);
   const rows = Array.isArray(state?.pool) ? first : fallback;
@@ -218,7 +232,7 @@ function candidateRows(state, day, now) {
   const unique = new Map(), conflicts = new Set();
   const quoteTime = row => row?.vendorQuoteAt ?? row?.quoteAt ?? row?.quoteTimestamp ?? 0;
   for (const row of rows) {
-    if (!eligiblePick(row) || !row.code || systemPickDay(row, poolDay, now) !== day) continue;
+    if (!eligibleSelectionObservation(row) || !row.code || systemPickDay(row, poolDay, now) !== day) continue;
     const source = row.quoteSource || row.source;
     if (typeof source !== 'string' || !source.trim() || /synthetic|fixture|mock|demo/i.test(source)) continue;
     // One whole record owns its source and date. A duplicate must not lend its
@@ -230,8 +244,7 @@ function candidateRows(state, day, now) {
       unique.set(row.code, row);
       conflicts.delete(row.code);
     }
-    if (row.sourceConflict === true || row.quoteSourceConflict === true || row.conflict === true ||
-        row.evidenceStatus === 'conflict' || row.quoteStatus === 'conflict' ||
+    if (declaredQuoteConflict(row) ||
         (previous && priorAt === at && finite(previous.price) && finite(row.price) && previous.price !== row.price)) {
       conflicts.add(row.code);
     }

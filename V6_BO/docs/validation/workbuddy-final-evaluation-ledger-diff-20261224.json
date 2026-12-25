@@ -1,0 +1,145 @@
+{
+  "id": "WB-20261224-105",
+  "batch": "core-C2",
+  "title": "80 台账差集能力以最小只读接线接入 finalEvaluation80 回执链",
+  "date": "2026-12-24",
+  "head": "5adcd2478188bec47b881990f4af2a9d54878d28",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "owner": "impl-wb105-ledger-diff",
+  "rootCause": {
+    "summary": "acceptance-ledger-validator.js 中 remainingLedgerDiff（:20）与 readLedgerProjection（:100）形成的 80 台账未验收集合/MUSE_REMAINING_96 清单差集能力，改动前在 V6_BO/src、scripts、server.js、public 全树只有生产者自身、:115/:119 的 CLI 自入口与 tests/acceptance-ledger-validator.test.js:3,54,60 消费，无任何生产消费者；同模块兄弟 projectRunEvidenceTraceability（:131）已由 complete-workbench.js:291 的 runEvidence80p 消费、并由 WB-86 接进 public/nova/research.js:432-514，因此构成同模块能力接线不对称的真实缺口。",
+    "zeroConsumerEvidence": "改动前 grep remainingLedgerDiff|readLedgerProjection 于 src scripts server.js public：仅 src/core/acceptance-ledger-validator.js:20,100,115,119,184；src/server 与 server.js 零命中，scripts 零命中，public 零命中。",
+    "producer": "V6_BO/src/core/acceptance-ledger-validator.js:20 remainingLedgerDiff、:100 readLedgerProjection、:184 module.exports；只读、永不自动改 accepted；MAX_LEDGER_BYTES=16MiB，缺档/不可解析 fail-closed。",
+    "siblingWiring": "V6_BO/src/core/complete-workbench.js:291 runEvidence80p 消费 projectRunEvidenceTraceability；WB-86 已把 dataFactorIncrement80j 接进 public/nova/research.js:432-514。",
+    "originalFiles": {
+      "acceptance-80.json": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json，1464727 字节，items 80 项",
+      "MUSE_REMAINING_96_20261213.json": "120291 字节，rows 51 项",
+      "readLedgerProjectionDefault": "{schemaVersion:1,kind:'dtl-remaining-ledger-diff',canonicalValidator:'V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py',totalConditions:452,unacceptedConditions:51,remainingRows:51,missingFromRemaining:[],extraInRemaining:[],issues:[],consistent:true,autoModified:false,canTrade:false,sourceFiles:['acceptance-80.json','MUSE_REMAINING_96_20261213.json']}"
+    },
+    "gapType": "只读能力零生产消费者（仅 CLI/测试消费）；以最小只读接线接入既有回执链，不改正式台账/分母/签收状态"
+  },
+  "realConsumerChain": [
+    {"file": "V6_BO/src/core/acceptance-ledger-validator.js", "line": 20, "role": "remainingLedgerDiff 生产者（只读差集，fail-closed）"},
+    {"file": "V6_BO/src/core/acceptance-ledger-validator.js", "line": 100, "role": "readLedgerProjection 既有只读原档消费入口（CLI :119 已在用）"},
+    {"file": "V6_BO/src/core/complete-workbench.js", "line": 299, "role": "本批落点：finalEvaluation80.ledgerDiffReadout IIFE 在 :306 调 readLedgerProjection()"},
+    {"file": "V6_BO/src/core/complete-workbench.js", "line": 340, "role": "runCompleteWorkbench return 结构含 finalEvaluation80（未改）"},
+    {"file": "V6_BO/src/server/research-worker.js", "line": 4, "role": "worker 调 runCompleteWorkbench(workerData)"},
+    {"file": "V6_BO/src/server/research-job.js", "line": 21, "role": "Worker(require.resolve('./research-worker'))"},
+    {"file": "V6_BO/server.js", "line": 30057, "role": "/api/research/complete-run；:30037 引 research-job"},
+    {"file": "V6_BO/public/nova/research.js", "line": 158, "role": "renderReport 消费完整回执；:1906/:2002/:2039/:2040 调 /api/research/complete-run"}
+  ],
+  "changes": [
+    {
+      "file": "V6_BO/src/core/complete-workbench.js",
+      "lines": "294-335（+42 行，纯新增；原 :291-294 的 runEvidence80p 与 proofLimit 文案逐字未动，:336 为原 proofLimit）",
+      "detail": "在 finalEvaluation80 内 runEvidence80p 之后、proofLimit 之前新增 ledgerDiffReadout IIFE try/catch，调既有 require('./acceptance-ledger-validator').readLedgerProjection()（不传 dir，用其默认目录），按严格 allowlist 投影成只读回执；异常/形状不符返回 unknown + 可核原因；不改 finalEvaluation80 既有字段、不改 return 结构、不新增 payload 入参、不改 proofLimit 文案。"
+    },
+    {
+      "file": "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js",
+      "lines": "1-252（新增）",
+      "detail": "require('path').resolve(__dirname,'..') 显式 V6_BO 根，无 cwd 查找；复用 final-evaluation-80de-projections.test.js:8 的 history(65) 夹具 + runCompleteWorkbench，及 acceptance-ledger-validator.test.js:5-73 真实台账夹具与变异负例；6 个测试：真实消费链形状、合法正例（452/51/51/consistent=true 只读回执）、33 条逐字段伪造负例（含 kind/canonicalValidator/count/consistent 矛盾/多余键/空输入一致/sourceFiles 错/抛错）、fail-closed unknown 不补零、既有字段不受影响、指纹/四名单冻结；负例通过 test-only require.cache 桩替换 readLedgerProjection，其余 validator 导出（含 projectRunEvidenceTraceability）仍跑真实代码，finally 恢复。"
+    },
+    {
+      "file": "V6_BO/tests/final-evaluation-80de-projections.test.js",
+      "lines": "13（1 行，13 项→14 项）",
+      "detail": "EXISTING_KEYS 在 'runEvidence80p' 与 'proofLimit' 之间插入 'ledgerDiffReadout'，按新字段在 finalEvaluation80 中的实际位置同步；:14-15 的 ALL_KEYS 表达式 [...EXISTING_KEYS.slice(0,11),两个矩阵键,...EXISTING_KEYS.slice(11)] 自动从 15 项变为 16 项且顺序与实际键序一致；:8 的 FINGERPRINT 冻结断言未动。"
+    }
+  ],
+  "contractGate": {
+    "inputTopLevelAllowlist": ["schemaVersion", "kind", "canonicalValidator", "totalConditions", "unacceptedConditions", "remainingRows", "missingFromRemaining", "extraInRemaining", "issues", "consistent", "autoModified", "canTrade", "sourceFiles"],
+    "extraKeysRejected": true,
+    "schemaAndKind": "schemaVersion===1 且 kind==='dtl-remaining-ledger-diff'",
+    "canonicalValidator": "恰为 'V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py'",
+    "counts": "totalConditions / unacceptedConditions / remainingRows 均为非负安全整数",
+    "idArrays": "missingFromRemaining / extraInRemaining 为字符串 id 数组，元素非空字符串且去重",
+    "issueCodeRegex": "^(?:ledger-items-missing-or-empty|ledger-item-\\d+-conditions-missing-or-empty|ledger-condition-malformed:\\S+|ledger-condition-duplicate-id:\\S+|ledger-conditions-empty|remaining-rows-missing|remaining-row-malformed|remaining-row-duplicate-id:\\S+|ledger-file-unreadable:[A-Za-z0-9_.-]+)$",
+    "consistent": "consistent 必须 === (issues.length===0 && missingFromRemaining.length===0 && extraInRemaining.length===0)；totalConditions===0 或 remainingRows===0 的空输入绝不算 consistent",
+    "invariants": "autoModified===false、canTrade===false、sourceFiles 恰为 ['acceptance-80.json','MUSE_REMAINING_96_20261213.json']",
+    "legalReadoutKeys": ["schemaVersion", "kind", "totalConditions", "unacceptedConditions", "remainingRows", "missingFromRemaining", "extraInRemaining", "issues", "consistent", "autoModified", "canTrade", "readOnly", "status", "scope", "limitations"],
+    "legalStatus": "consistent?'consistent-descriptive':'unknown'；readOnly:true；scope:'dtl-80-ledger-remaining-diff-readonly'",
+    "unknownKeys": ["schemaVersion", "kind", "status", "reason", "readOnly", "autoModified", "canTrade", "acceptanceRegistered", "scope", "limitations"],
+    "annotation": "差集一致仅为只读描述性回执，不等于正式验收通过或台账可改；不自动修改 accepted、不构成交易或通知依据",
+    "failClosed": "任一不符整块 unknown + 可核原因（projection-contract-violation:* / projection-call-failed:*），不补零、不写 0 当一致、不自动修改台账、不写验收/交易/通知结论；reason 限长 180 字符。"
+  },
+  "existingAssertionSync": {
+    "changedLines": "V6_BO/tests/final-evaluation-80de-projections.test.js:13（EXISTING_KEYS 13→14 项，插入 'ledgerDiffReadout'）；:14-15 的 ALL_KEYS 定义未改但依 slice 自动同步为 16 项",
+    "unchangedAssertions": [":97 assert.deepEqual(Object.keys(f),ALL_KEYS)", ":132 assert.deepEqual(Object.keys(f),ALL_KEYS)", ":136 assert.deepEqual(Object.keys(rest),EXISTING_KEYS)", ":240 assert.deepEqual(Object.keys(f),ALL_KEYS)", ":8 FINGERPRINT 冻结断言及 :243-250 的 456 文件/指纹断言"],
+    "whyNotLoosening": "这是真实测试合同变更：finalEvaluation80 新增一个字段后，精确键断言必须按实际位置同步才能继续表达「键集合逐字精确且顺序固定」这一更强的约束；全部 4 处 deepEqual、指纹冻结断言、:156 proofLimit 文案断言与负例门均逐字保留，未删除、未改成 includes/subset、未放宽任何数值或状态断言。同步后 80de-projections 6 个测试全绿（组合中 0 失败）。",
+    "notChanged": "V6_BO/tests/dtl-final-evaluation-consumer.test.js 只读复核：:122-123 的 environmentMatrix80d / historicalEvaluation80e 字段 deepEqual 不受新字段影响，组合中该文件 0 失败，未改动。"
+  },
+  "redGreen": {
+    "method": "cp 修复版到 /tmp/wb105-workbench-fixed.js；git -C .. show HEAD:V6_BO/src/core/complete-workbench.js > V6_BO/src/core/complete-workbench.js 覆盖做红态并跑新测试；cp 恢复修复版后 cmp -s 逐字一致验证（CMP_OK），再跑得绿态。HEAD 未改，未跳过此步。",
+    "red": {
+      "state": "HEAD 5adcd247... 原 complete-workbench.js（无 ledgerDiffReadout）",
+      "tests": 6,
+      "pass": 1,
+      "fail": 5,
+      "failedIds": [1, 2, 3, 4, 5],
+      "failedNames": [
+        "real consumer chain: the diff is wired into finalEvaluation80 on the original research receipt",
+        "legal positive case: real original ledger diff is a strictly allowlisted read-only descriptive receipt",
+        "forged each-field negatives: whole block becomes unknown with a verifiable reason, no zero-fill",
+        "fail-closed: unreadable originals and real mutated ledger fixtures never become consistent-descriptive",
+        "existing finalEvaluation80 fields and the exact key order are unaffected by the new readout"
+      ],
+      "duration_ms": 2143
+    },
+    "cmp": "CMP_OK（/tmp/wb105-workbench-fixed.js 与恢复后的 V6_BO/src/core/complete-workbench.js 逐字一致）",
+    "green": {
+      "state": "修复版（+42 行 ledgerDiffReadout 门）",
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "duration_ms": 11614
+    }
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/final-evaluation-ledger-diff-readout.test.js tests/final-evaluation-80de-projections.test.js tests/dtl-final-evaluation-consumer.test.js tests/acceptance-ledger-validator.test.js tests/research-data-factor-increment-readout.test.mjs tests/dtl-final-evidence-boundaries.test.js tests/strategy-registry-coverage.test.js",
+    "files": ["final-evaluation-ledger-diff-readout.test.js", "final-evaluation-80de-projections.test.js", "dtl-final-evaluation-consumer.test.js", "acceptance-ledger-validator.test.js", "research-data-factor-increment-readout.test.mjs", "dtl-final-evidence-boundaries.test.js（final-evaluation-artifacts 相关）", "strategy-registry-coverage.test.js"],
+    "tests": 47,
+    "pass": 45,
+    "fail": 2,
+    "failedIds": [45, 46],
+    "duration_ms": 15897,
+    "sixExistingFileSubset": {"tests": 41, "pass": 39, "fail": 2, "failedIds": [39, 40], "duration_ms": 9555},
+    "baseline": {
+      "tree": ".baseline-wb100（独立 HEAD=e143864e1b19cff2b990bf7f82cb4373258b2804）",
+      "command": "同 6 个既有测试文件（不含本批新增测试）",
+      "tests": 41,
+      "pass": 39,
+      "fail": 2,
+      "failedIds": [39, 40],
+      "duration_ms": 17502
+    },
+    "baselineComparison": "失败编号 [39,40] 逐条一致，失败名与原因一致：'registered experiment journal archives sub-strategy evidence; readback and retry are lossless and idempotent'、'identity conflicts are rejected before archiving, never silently dropped or repaired'，两处均为 research-workspace-store.js:34 的 '研究目录须为0700' Windows 权限环境门；既有环境门/基线失败如实登记，未作条件跳过、未计入通过、未新增失败。含新测试的 7 文件组合中编号顺延为 [45,46]。",
+    "noNewFailures": true
+  },
+  "projectChecks": {
+    "npm_run_check": "cd V6_BO && npm run check：退出码 0；node --check server.js / src/server/bootstrap.js / src/core/strategy-engine.js / public/assets/app.js 与 scripts/check-fayo.js、scripts/audit-fayo-integration-gates.js 均通过，failures: []",
+    "git_diff_check": "git diff --check：DIFF_CHECK_OK（无空白错误）",
+    "node_check_changed_files": "node --check V6_BO/src/core/complete-workbench.js、tests/final-evaluation-ledger-diff-readout.test.js、tests/final-evaluation-80de-projections.test.js：NODE_CHECK_OK",
+    "fingerprintFrozenAssertion": "V6_BO/tests/final-evaluation-80de-projections.test.js:8,243-250 的 456 文件/指纹冻结断言保持通过；新增测试 :244-252 复验四份名单"
+  },
+  "fingerprintAndLists": {
+    "before": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4", "measuredAt": ".baseline-wb100/V6_BO 独立基线 diagnosticImplementationManifest({root:显式V6_BO根})"},
+    "after": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4", "measuredAt": "修复版 V6_BO diagnosticImplementationManifest({root:显式V6_BO根})"},
+    "closureNote": "complete-workbench.js 与 acceptance-ledger-validator.js 均在 OUT 456 文件闭包（实测 m.files 不含 src/core/complete-workbench.js），也不在四份名单；新增 require 字面不引入新闭包边。",
+    "fourLists": {"policyFiles": 16, "SEEDS": 26, "files": 24, "FILES": 25, "status": "不变，已在新增测试中用源码正则逐项实测"}
+  },
+  "syncReadCost": {
+    "description": "readLedgerProjection() 同步读约 1.5MB 既有原档（1464727 + 120291 字节），使 runCompleteWorkbench 相关测试略慢；这是既有 CLI 入口已在用的只读能力，不是新增外部请求/端点/定时器。",
+    "readLedgerProjection_ms": [14, 11, 12],
+    "runCompleteWorkbench_ms": [545, 280, 264],
+    "greenDuration_ms": 11614,
+    "redDuration_ms": 2143,
+    "note": "红态多数测试在首条断言即失败而提前结束，故绿态耗时主要来自 33 条伪造负例与多次 runCompleteWorkbench 调用全部执行；每次同步读仅 11-14ms。node --test 默认无测试超时，组合 15897ms 与六文件子集 9555ms 均无超时；与基线比对无新增失败。",
+    "noTimeout": true,
+    "noNewFailures": true
+  },
+  "boundary": {
+    "filesOwned": ["V6_BO/src/core/complete-workbench.js", "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js", "V6_BO/docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json", "V6_BO/tests/final-evaluation-80de-projections.test.js（仅限精确键断言同步）"],
+    "notChanged": ["V6_BO/src/core/acceptance-ledger-validator.js（只读）", "两份台账原档", "src/server、server.js、scripts、public", "任何闭包 IN 文件与四份名单", "正式台账/分母/签收状态", "runCompleteWorkbench 的 return 结构与 payload 入参", "proofLimit 文案"],
+    "declarations": "不新增端点、请求、定时器、控件、外部数据源；不 git add/commit/push；未跑无差别全量测试、未安装依赖；零新增费用；不合并/部署/实发/交易。同批另一代理独占 V6_BO/public/nova/tianshu.html，本批未触碰（git status 中该文件的改动属于另一代理）。",
+    "unresolved": "无。两项既有环境门失败（'研究目录须为0700'）与 HEAD 独立基线逐条一致，已如实登记、不作条件跳过、不计通过。"
+  }
+}

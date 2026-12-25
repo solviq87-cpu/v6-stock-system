@@ -1,0 +1,87 @@
+{
+  "id": "UNIFIED-19",
+  "scope": "绯曜 FAYO 原1229项接管、策略风控完善与最终收口（WB-119）",
+  "date": "2026-12-25",
+  "batchStartBaseline": "7e47716acc817805af8bf9b6979ad8cb88d815a3",
+  "pushChannel": "替代网络通道（openssl + HTTP/1.1 + 绕过代理），WB-118 三个本地提交已补齐推送并核实远端",
+  "reconReports": [
+    "docs/validation/wb119-launch-breakout-recon-20261225.json",
+    "docs/validation/wb119-overnight-gap-recon-20261225.json",
+    "docs/validation/wb119-backtest-ci-display-recon-20261225.json"
+  ],
+  "inheritanceDecision": {
+    "原则": "已有成果直接继承，不因分支不同重复计数；只闭合三份只读侦察确认的真实缺口",
+    "筑底启动与真假突破": "5 条要求中 1/3/4/5 已闭合（趋势池/MACD/横盘放量/平台突破/hasLaunchConditions/hasBreakoutConditions、四要素启动分级、五类风险形态、放量下跌误判反例门、沪深主板总市值50~150亿口径）；仅要求2有 G1/G2 两个观察信号缺口",
+    "回测与学习净化": "A（策略因子融合/个股决策/模拟盘/回测风控/自主学习）与 C（不依赖外部大模型、影子验证/衰减淘汰/受控回滚）已闭合，禁止重复开发",
+    "CI": "证据链接 38 处修正与 168 提交/33 个真实逐提交冒烟已由 WB-118 闭合，不列为待办",
+    "展示七字段": "命中条件/实际数值/入选原因/反证/失效位已有真实落点；上涨机会刻意不输出校准概率属合规约束；仅缺机会池侧隔夜风险只读投影"
+  },
+  "realGapsClosed": [
+    {"id": "LAUNCH-G1", "gap": "均线收拢无量化收敛门", "closure": "early_ma_convergence：复用 barsToIndicators 的 ma5/ma10/ma20，(max-min)/ma20 ≤ 0.02，配合 quiet/position≤.45/orderly/nonChase", "file": "V6_BO/src/strategy/early-opportunity-research.js"},
+    {"id": "LAUNCH-G2", "gap": "MACD 靠近零轴无量化门", "closure": "early_macd_near_zero：复用 12/26/9 语义，|DIF|/现价、|DEA|/现价 ≤ 0.01 且 |hist|/现价 ≤ 0.01 且柱体不放大", "file": "V6_BO/src/strategy/early-opportunity-research.js"},
+    {"id": "GAP-G1", "gap": "缺与次日触板机会并列的独立次日低开风险评价对象", "closure": "新增独立风险对象 {status,level,category,factors,evidenceClock,knownAt,riskTarget,opportunityScoreInfluence:null}；probability-contract 增加 RISK_TARGETS.lowOpenNext，既有 TARGETS/targetFor 语义逐字未变", "files": ["V6_BO/src/core/overnight-gap-risk-evaluation.js", "V6_BO/src/core/probability-contract.js"]},
+    {"id": "GAP-G2", "gap": "缺高风险覆盖高机会分的聚合门", "closure": "riskOverridesOpportunity / gateOpportunity；server.js 三处消费链（复盘外的一进二/连板/9:25竞价链）加独立 veto 门，机会分原样返回、不改 logit 与本地加分系数", "files": ["V6_BO/src/core/overnight-gap-risk-evaluation.js", "V6_BO/server.js"]},
+    {"id": "GAP-G3", "gap": "openGap 同名百分数/小数双口径未统一", "closure": "显式 OPEN_GAP_UNIT='percent' 与 unifyOpenGap 归一化入口（未声明单位拒绝）；learning-outcome-integrity 增单位声明与 |openGap|>21 范围拒绝；computeNdOutcome 小数公式语义未改", "files": ["V6_BO/src/core/overnight-gap-risk-evaluation.js", "V6_BO/src/core/learning-outcome-integrity.js"]},
+    {"id": "GAP-G4", "gap": "收盘前/9:25/开盘后三段门未串成同一风险对象的状态迁移", "closure": "PHASES=['pre-close','auction-0925','post-open']，阶段不得回退、时钟不得倒退、未来时点拒绝；9:25 真实竞价缺口经 scanYiErAuction 接线", "file": "V6_BO/src/core/overnight-gap-risk-evaluation.js"},
+    {"id": "GAP-G5", "gap": "隔夜低开/开盘后不利波动/反弹三类未落到评价字段", "closure": "CATEGORIES 三类互斥，各自基准 prevClose / openPrice / spike.price；显著低开 ≤-5 与 3% 分档取自既有证据口径，未新增策略阈值", "file": "V6_BO/src/core/overnight-gap-risk-evaluation.js"},
+    {"id": "GAP-G6", "gap": "末封时间/累计涨幅/真实公告未进任何低开风险评价", "closure": "evidence 装配首末封时间、炸板次数、换手、板块联动、市场情绪、公告时点；公告只作时点已知风险事实、pub<=known<=knownAt、不转机会加分", "file": "V6_BO/src/core/overnight-gap-risk-evaluation.js"},
+    {"id": "BT-G1", "gap": "筑底启动与低开风险缺专项真实历史样本外回测编排", "closure": "research-runner 加 'launch-gap-holdout' → validateLaunchGapHoldout，复用 holdoutBacktest/walkForward/public-rule-forward-audit 口径，模拟源与日期不对齐 fail-closed", "files": ["V6_BO/tools/research-runner.js", "V6_BO/src/strategy/launch-gap-holdout-validation.js"]},
+    {"id": "BT-G2", "gap": "六类专有指标口径化汇总缺失", "closure": "并列输出发现时间、误报/漏报混淆矩阵、突破失败率、低开超过3%/5%概率、最大不利波动、交易成本与可成交性；缺证据写 insufficient-evidence，不承诺收益/权重/阈值", "file": "V6_BO/src/strategy/launch-gap-holdout-validation.js"},
+    {"id": "DISPLAY-G3", "gap": "机会池卡片缺隔夜风险只读投影", "closure": "opportunity-radar.js 既有 details 链追加 1 行只读投影（隔夜风险 + 验证状态三态），既有渲染顺序与断言逐字未改、不补零、不造概率", "file": "V6_BO/public/nova/opportunity-radar.js"}
+  ],
+  "newTests": [
+    "V6_BO/tests/overnight-gap-risk-evaluation.test.js",
+    "V6_BO/tests/early-opportunity-ma-macd-gates.test.mjs",
+    "V6_BO/tests/launch-gap-holdout-validation.test.mjs",
+    "V6_BO/tests/opportunity-radar-overnight-projection.test.mjs"
+  ],
+  "finalBaselines": {
+    "diagnosticImplementationManifest": {"files": 456, "fingerprint": "43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e"},
+    "buildSignalRuleSourceManifest": {"status": "complete", "files": 25, "fingerprint": "7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11"},
+    "fourLists": {"SEEDS": 26, "policyFiles": 16, "research-workspace files": 24, "signal-rule-manifest FILES": 25},
+    "constantSync": {"closure": "22 个测试常量 cacae711…→43ee211c…", "signal": "1 个测试常量 42219740…→7c04181f…", "historyEvidence": "历史证据 JSON 全部保留原值未覆盖"}
+  },
+  "contractAssertionSync": [
+    "V6_BO/tests/research-runner-walk-forward-v2.test.mjs：新增 EXTRA_MODE='launch-gap-holdout'，用法串 8→9 键、require 9→10、有效行 20→21（加严，未删除断言）",
+    "V6_BO/tests/total-market-cap-wiring.test.mjs：signal 常量同步"
+  ],
+  "realRootCauseFixes": [
+    {"issue": "server.js 三处 veto 门依赖模块级 overnightGapRiskOf，导致源码切片 vm 上下文 ReferenceError（5 项真实回归）", "fix": "加 typeof 守卫：生产链门完整生效，隔离上下文安全降级，HEAD 版对照证实 5 项回归全部转绿", "evidence": "HEAD 版 server.js 基线对照 161/159/2 与本批复跑 161/159/2 一致"}
+  ],
+  "verification": {
+    "newTestCombo": "33/33/0",
+    "adjacentChainCombo": "161/159/2（2 项为既有 Windows 环境门：offline CLI、learning HTTP）",
+    "frozenConstantCombo": "196/193/3（3 项为 WB-118 登记的合并基线漂移自指门：readiness-dtl / research-ledger / tianshu-mapping）",
+    "C37": "86/62/24",
+    "C03": "40/33/7，失败编号 [13,14,16,22,27,29,38] 逐条一致",
+    "npmRunCheck": "failures=[]",
+    "gitDiffCheck": 0,
+    "syntaxCheck": "全部改动 JS/MJS 通过",
+    "conditionalSkips": 0,
+    "note": "局部通过不等于全系统验收；条件跳过 0、不计通过"
+  },
+  "remainingRegistered": [
+    "3 项合并基线漂移自指门（需原负责人按不可变 SHA + 差异归一化重钉，不放宽门、不覆盖历史证据）",
+    "62 待开发中 C39、121 待集成中 C26 真实缺口禁止擅自开发；47 候选复核按原验收条件补证交原负责人裁定",
+    "8 项盘中待验、42 项外部阻断按实际条件登记",
+    "C03/C37 正式签收需完整 Linux 回归复核 Windows 0700/0600、flock、python3、symlink EPERM、HTTP fixture 超时、CONNECT 502/schannel",
+    "B 专项真实历史样本外验证需合法授权全市场历史行情、完整交易日历、供应商定稿与原始回执；跨年官方日历仅至 2026-12-31",
+    "凤凰九项评分仍仅候选研究，须样本外回测、成本与可成交性验证后才议正式化",
+    "真实卡片逐卡接线与真机双端验收属凤凰（MUSE）平台侧；不得把只读诊断计为逐卡双端验收",
+    "策略分母 C/QS/DAT 裁定（草案已出）"
+  ],
+  "boundaries": {
+    "零新增费用": true,
+    "未合并到dev": true,
+    "未部署": true,
+    "未实发通知": true,
+    "未实盘交易": true,
+    "未修改正式策略权重与阈值": true,
+    "未擅自签收": true,
+    "未加schedule": true,
+    "未解禁publisherRetired": true,
+    "1229项编号分母验收标准不变": true,
+    "不重复开发与计数": true,
+    "同花顺官方日K/真实总市值/影子回滚/观察池持久化成果": "全部继承，未重做"
+  }
+}

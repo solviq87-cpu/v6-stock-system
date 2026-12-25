@@ -359,7 +359,7 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
  }
  const quoteInputs=new Map(),resonance=decisionResonance(state,{day,now,ranked:[...byCode.values()],quoteInputs});
  let validQuotes=0,unassessed=0;
- const controls=[];
+ const controls=[],decisionEntries=[];
  function control(row,reasons,exclusionKind){
   if(controls.length>=5)return;
   // 结构化排除码由生产者分支直接写入（词表见 review-case-contract
@@ -368,6 +368,22 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
    score:finite(row.score)?row.score:null,frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},
    price:row.price,priceBasis:row.priceBasis||null,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource});
  }
+ // Full decision accounting is independent of the five-row display sample.
+ // Keep only identity and decision evidence, not council/account copies.
+ function track(row,status,reasons,exclusionKind,plan,qualified=false,decisionStage='decision-board-control'){
+  const source=row.quoteBasis||{},entry={code:row.code,day,status,decisionId:null,
+   identityStatus:status==='pending'?'insufficient-evidence':'pending-center',reason:array(reasons).join('；'),
+   exclusionKind,decisionStage,qualified,score:finite(row.score)?row.score:null,strategyAt:row.strategyAt??null,
+   priceBasis:row.priceBasis||null,frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},
+   quoteBasis:{code:row.code,price:source.price??row.price??null,quoteAt:source.quoteAt??row.quoteAt??null,
+    receivedAt:source.receivedAt??row.receivedAt??null,source:source.source??row.quoteSource??null,
+    mode:source.mode??row.quoteMode??row.mode??null},
+   plan:plan?{buyLow:plan.buyLow??null,buyHigh:plan.buyHigh??null,stop:plan.stop??null,target:plan.target??null,
+    positionPct:plan.positionPct??null}:null};
+  if(row.factorRanking?.rankingApplied)entry.factorRanking={rankingApplied:true,modelFingerprint:row.factorRanking.modelFingerprint,
+   sourceCheckId:row.factorRanking.sourceCheckId,signalDay:row.factorRanking.signalDay,targetDay:row.factorRanking.targetDay};
+  decisionEntries.push(entry);
+ }
  const block=reason=>{blockedCounts[reason]=(blockedCounts[reason]||0)+1;};
  // 结构化分母按股计数（每股每分支一次），与自由文本 blockedCounts 并存：
  // quote-gate/score 分支无 control 行时仍有结构化计数，不冒充逐股证据。
@@ -375,17 +391,17 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
  for(const raw of byCode.values()){
   const row={...raw,poolDay:systemPickDay(raw,poolDay,now)||raw.poolDay};
   const gate=decisionQuoteGate(row,{day,now,poolDay}),plan=decisionPlan(row,state.paper?.pool),reasons=pickReasons(row);
-  if(!gate.ok){unassessed++;gate.reasons.forEach(block);blockKind('quote-gate');continue;}
+  if(!gate.ok){unassessed++;gate.reasons.forEach(block);blockKind('quote-gate');track(row,'pending',gate.reasons,'quote-gate',plan,false,'decision-board-quote-gate');continue;}
   validQuotes++;
-  if(held.has(row.code)){control(row,['原模拟盘已持有该股'],'held-position');block('原模拟盘已持有该股');blockKind('held-position');continue;}
-  if(sealed.has(row.code)||row.sealed===true||row.isSealed===true){control(row,['当前已封板，原模拟盘不能成交'],'sealed-limit');block('当前已封板，原模拟盘不能成交');blockKind('sealed-limit');continue;}
-  if(!finite(row.score)||row.score<0||row.score>100||!reasons.length){unassessed++;block('精选评分或入选依据不足');blockKind('score-or-evidence-insufficient');continue;}
-  if(!plan.complete){unassessed++;control(row,plan.missing,'plan-incomplete');plan.missing.forEach(block);blockKind('plan-incomplete');continue;}
+  if(held.has(row.code)){control(row,['原模拟盘已持有该股'],'held-position');track(row,'rejected',['原模拟盘已持有该股'],'held-position',plan);block('原模拟盘已持有该股');blockKind('held-position');continue;}
+  if(sealed.has(row.code)||row.sealed===true||row.isSealed===true){control(row,['当前已封板，原模拟盘不能成交'],'sealed-limit');track(row,'rejected',['当前已封板，原模拟盘不能成交'],'sealed-limit',plan);block('当前已封板，原模拟盘不能成交');blockKind('sealed-limit');continue;}
+  if(!finite(row.score)||row.score<0||row.score>100||!reasons.length){unassessed++;block('精选评分或入选依据不足');blockKind('score-or-evidence-insufficient');track(row,'pending',['精选评分或入选依据不足'],'score-or-evidence-insufficient',plan);continue;}
+  if(!plan.complete){unassessed++;control(row,plan.missing,'plan-incomplete');track(row,'pending',plan.missing,'plan-incomplete',plan);plan.missing.forEach(block);blockKind('plan-incomplete');continue;}
   // A complete price order does not imply attractive remaining upside.
   // Never automatically resize the original account or move its risk levels.
-  if(plan.riskReward.status!=='meets-gross-discipline'){control(row,[plan.riskReward.reason],'risk-reward-discipline');block(plan.riskReward.reason);blockKind('risk-reward-discipline');continue;}
+  if(plan.riskReward.status!=='meets-gross-discipline'){control(row,[plan.riskReward.reason],'risk-reward-discipline');track(row,'rejected',[plan.riskReward.reason],'risk-reward-discipline',plan);block(plan.riskReward.reason);blockKind('risk-reward-discipline');continue;}
   const conclusion=stockConclusion(row,{day,now});
-  if(conclusion.label!=='可关注'){control(row,[conclusion.reason],'conclusion-not-watchable');block(conclusion.reason);blockKind('conclusion-not-watchable');continue;}
+  if(conclusion.label!=='可关注'){control(row,[conclusion.reason],'conclusion-not-watchable');track(row,'rejected',[conclusion.reason],'conclusion-not-watchable',plan);block(conclusion.reason);blockKind('conclusion-not-watchable');continue;}
   const strategies=resonance.get(row.code)||[];
   qualified.push({...row,day,exclusionKind:null,decisionStage:'decision-board-qualified',frozenWeather:{...frozenWeather,missing:[...frozenWeather.missing]},reason:reasons.slice(0,2).join('；'),themes:themesOf(row),plan,
    sharedQuoteGroups:[...(quoteInputs.get(row.code)?.values()||[])].filter(group=>group.size>1).map(group=>[...group].sort()),
@@ -393,6 +409,9 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
  }
  const ranked=rankDecisionCandidates(qualified,state.decisionApprovedRanking,{day,now});
  const cards=sessionOpen&&weather.canConsider?ranked.slice(0,3):[];
+ for(const row of ranked){const selected=cards.some(card=>card.code===row.code);
+  track(row,selected?'selected':'rejected',[row.reason],null,row.plan,true,'decision-board-qualified');
+ }
  const reasons=[];
  if(!sessionOpen)reasons.push('当前不在已确认的连续竞价时段，历史行情保留在研究区。');
  if(weather.missing.length)reasons.push(weather.summary);
@@ -437,5 +456,5 @@ export function buildDecisionBoard(state={}, {now=Date.now()}={}){
   }
  }
  for(const row of ranked.slice(3,6))retain(row,'near','通过个股筛选，排名未进入前三');
- return {day,generatedAt:now,sessionOpen,weather,cards,reviewStudy:study,reviewControls:[...contrast.values()],emptyMessage:'暂无入选，等待信号',reasons,blockedCounts,blockedKindCounts,qualifiedCount:qualified.length,examined:byCode.size,validQuotes,unassessed,checklist};
+ return {day,generatedAt:now,sessionOpen,weather,cards,decisionEntries,reviewStudy:study,reviewControls:[...contrast.values()],emptyMessage:'暂无入选，等待信号',reasons,blockedCounts,blockedKindCounts,qualifiedCount:qualified.length,examined:byCode.size,validQuotes,unassessed,checklist};
 }

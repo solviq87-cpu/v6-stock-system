@@ -4,6 +4,12 @@ const {targetFor}=require('./probability-contract');
 const {createTradingCalendar}=require('./trading-calendar');
 const {isAShareCalendarDate}=require('./a-share-calendar');
 const finite=Number.isFinite;
+// `result.openGap` originates from server.js:2186 as a percentage (-3.5 means
+// -3.5%). computeNdOutcome (server.js:14380) uses a fraction instead; the two
+// must never be compared without an explicit unit declaration. ±20% price
+// limit plus 1% tolerance bounds the only admissible percentage here.
+const OPEN_GAP_UNIT='percent';
+const MAX_ABS_OPEN_GAP_PCT=21;
 const iso=x=>{
  if(typeof x!=='string'&&!Number.isSafeInteger(x))return '';
  const raw=String(x),s=/^\d{8}$/.test(raw)?raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6):raw;
@@ -91,7 +97,8 @@ function outcomeWindow(signal,sameDay,now=Date.now()){
  if(sameDay){
   if(iso(signal.date)!==day||!tradeDay(day)||typeof result.hit!=='boolean'||typeof result.limitUp!=='boolean')return 'invalid';
  }else if(result.integrity?.version!=='calendar-final-ohlcv-v1'||result.integrity.targetDate!==day||
-   !finite(result.closeGain)||(result.openGap!==null&&!finite(result.openGap))||nextDay(signal.date)!==day)return 'invalid';
+   !finite(result.closeGain)||(result.openGap!==null&&(!finite(result.openGap)||
+    Math.abs(result.openGap)>MAX_ABS_OPEN_GAP_PCT))||nextDay(signal.date)!==day)return 'invalid';
  const finalAt=Date.parse(day+'T15:10:00+08:00');
  let knownAt=finalAt;
  for(const row of [result,result.integrity]){
@@ -225,4 +232,4 @@ function status(signals,operation,now=Date.now()){
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status};
+module.exports={outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT};

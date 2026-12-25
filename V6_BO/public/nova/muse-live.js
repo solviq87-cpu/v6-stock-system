@@ -2211,11 +2211,29 @@ function updateFastMoveFrame(next){
  renderFastMoveEvidence(panel,fastMoveFrame);
  refreshQuoteLabels();
 }
+function quoteGovernanceReadout(g){
+ const missing=g?.normalized?.missingFields||{};
+ const fields=g?.normalized?.missingFields?(Object.entries(missing).filter(([,count])=>Number.isSafeInteger(count)&&count>0)
+  .map(([key,count])=>text(key)+' '+num(count)).join(' · ')||'无已计数缺值'):'未知';
+ const conflicts=(g?.consistency?.batches||[]).flatMap(batch=>Array.isArray(batch?.conflicts)?batch.conflicts:[]);
+ const dispatch=g?.coverage?.primaryFailure===true?'主源失败':g?.coverage?.undispatched===true?'主源未派发':
+  g?.dispatchStatus==='unknown'||!g?'回执未知':text(g.dispatchStatus);
+ return '<details id="quoteGovernance"><summary>规范行情与来源覆盖 · '+(g?.complete===true?'本批计账一致':'未完整认证')+'</summary>'+
+  (g?kv([['名册分母',num(g.coverage?.denominator)],['发布时有效观察',num(g.coverage?.covered)],
+   ['发布时未覆盖',num(g.coverage?.missing)],['无效身份或字段',num(g.coverage?.invalid)],
+   ['过期 / 未知',num(g.observationStates?.stale)+' / '+num(g.observationStates?.unknown)],
+   ['来源或价格冲突',num(g.coverage?.conflictCount)],['重复记录',num(g.duplicateRows)],
+   ['未解析上游',num(g.normalized?.unresolvedUpstream)],['主源回执',dispatch],['规范缺值（含过期与未知）',fields],
+   ['同批一致性',conflicts.length?conflicts.map(text).join('、'):g.consistency?'未发现单位、复权或交易日混用':'未知']])+
+  '<p>首次可知时点按本次原始市场发布记录，不代表上游或其他进程的首次可见时点。规范缺值保留为空，不补零；本批计账一致也不是独立行情、实时交易或最终成交量认证。</p>':
+  '<p>本次发布未提供规范行情投影，不能以报价条数代替有效覆盖。</p>')+'</details>';
+}
 function acquisitionPanel(){
- const a=state.marketAcquisition;
+ const a=state.marketAcquisition,topGovernance=state.marketQuoteGovernance;
+ const governance=a?.quoteGovernance||(!a||topGovernance?.snapshotVersion===a.snapshotVersion?topGovernance:null);
  const cadence=cadenceReadout(state,true)+speedCoverageReadout(state,true);
  if(!a||!a.snapshotVersion||stamp(a.publishedAt).slice(0,10)!==state.marketClock.day)
-  return card('全市场分批回执','未取得本交易日对应版本的发布回执',cadence+'<p>无法核算主备救回、时效及六形态命中。名册报价数不能代替有效覆盖。</p>','span12');
+  return card('全市场分批回执','未取得本交易日对应版本的发布回执',cadence+quoteGovernanceReadout(governance)+'<p>无法核算主备救回、时效及六形态命中。名册报价数不能代替有效覆盖。</p>','span12');
  const l=a.listings,c=a.sourceComparison,q=a.rosterQuality;
  const session=a.captureSession;
  const windows={'pre-market':'盘前','pre-open-or-auction-window':'开盘前或竞价时段',
@@ -2315,7 +2333,7 @@ function acquisitionPanel(){
   a.primarySkipped==='not-dispatched'?'东财首批请求未发出，暂停期或排队限制不代表本轮收到供应商应答。无法核算主源缺码或独立补回。':
   c?.outcome==='failed'&&!c.returned?'东财本轮请求失败，缺少可供对照的东财报价，无法独立校价。':'本回执未提供独立校价证据。';
  return card('全市场分批回执','快照 '+text(a.snapshotVersion)+' · 开始 '+stamp(a.startedAt)+' · 发布 '+stamp(a.publishedAt),
-  cadence+'<details><summary>原 15 秒时差诊断 · 不计全市场基础失败</summary>'+sessionPanel+'<p class="hint">'+independent+'</p>'+previousPanel+grid+quality+
+  cadence+quoteGovernanceReadout(governance)+'<details><summary>原 15 秒时差诊断 · 不计全市场基础失败</summary>'+sessionPanel+'<p class="hint">'+independent+'</p>'+previousPanel+grid+quality+
   '<h3>同一名册 · 东财主源与腾讯补读的时差诊断</h3>'+(c?kv([
    ['东财本轮状态',outcomes[c.outcome]||'未记录'],['东财本轮耗时',num(c.durationMs,' 毫秒')],['东财缺码',num(c.absent)],['东财有记录但不可用',num(c.primaryUnusable)],
    ['其中重复代码',num(c.duplicatePrimary)],['东财取回时符合时差',num(c.primaryFresh)],['东财名册外',num(c.outside)],

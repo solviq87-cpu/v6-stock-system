@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-83",
+ "workItem": "patternEnvironmentQuality 形态环境纯投影接进原完整工作台只读展示",
+ "capturedAt": "2026-12-24T20:30:00+08:00",
+ "baselineHead": "28df3d3",
+ "scope": "V6_BO/public/assets/complete-workbench.js（新增 :539-673、:676 清理列表、:711 调用列表三处）、新增 V6_BO/tests/complete-workbench-pattern-environment-display.test.mjs（193 行，6 测试）、新增本证据。未改 src/core 两文件、public/research.html、三处文档或其它代理独占文件。",
+ "rootCause": "src/core/research-pattern-candidates.js:96-171 的 projectPatternEnvironmentQuality 产出 status observed|invalid、definition/patterns/environmentByDate/cells{main,sensitivity}、canTrade:false、statisticalAdvantageVerified:false；src/core/complete-workbench.js:236-238（代理复核为 :243-244）仅在 payload.patternEnvironmentArchives!==undefined 时把结果挂到顶层 patternEnvironmentQuality。grep -rl patternEnvironmentQuality public/ 为空，前端字面消费者为 0；public/assets/complete-workbench.js 的既有清理列表与调用列表只 renderSelection/renderForwardAudit/renderEightPointFlow/renderMultiWindowValidation，:582 仅 JSON.stringify 原样吐出。",
+ "modules": [
+  {
+   "id": "WB-83-A",
+   "workItem": "renderPatternEnvironmentQuality 只读回执",
+   "consumer": "public/research.html:65 → public/assets/complete-workbench.js:565 POST /api/research/complete-run → server.js:30057 → src/server/research-worker.js:4 → runCompleteWorkbench(src/core/complete-workbench.js) → :567 result=data.result||data → 各 render → 原工作台页面。",
+   "implementation": "新增 :539-673（pe* 校验助手 + renderPatternEnvironmentQuality，仿 :486-530 风格，createElement+textContent）；:676 清理列表追加 'patternEnvironmentQualitySummary'；:711 调用列表追加 renderPatternEnvironmentQuality(result.patternEnvironmentQuality)；动态 section 用 el('completeSummary').after(root)。invalid 显示 reason、cells 空数组不补零；observed 列 formationRows/indexPairs/from/through/patterns(5)/environmentByDate(25)/cells{main,sensitivity} 各 150 格的计数与逐格描述，meanPct/medianPct=null 与独立样本量显示「未知」；文案写明不认证统计优势、不生成交易结论/晋级/通知入口、不改正式权重。status、mode、canTrade/verifiedLive/statisticalAdvantageVerified、schemaVersion、definition、样本时点、overlappingWindows、independentSamples、patterns/counts、逐日环境、单元格字段类型与有限数值全量校验，任一不符整段未知 + 可核字段名原因；无 innerHTML、无新增 fetch/定时器/可操作控件。实测剥除三处新增后全文与 HEAD 逐字 IDENTICAL，既有四 render、WB-71 多窗口段、WB-76 stockDetail 段与全部文案未动。",
+   "before": "git show HEAD 覆盖生产文件后新测试 6 项 0 pass / 6 fail（#1-#6）。",
+   "after": "恢复修复版（cmp 逐字验证）6 pass / 0 fail；主代理统一红态覆盖 5 个生产文件后 28 项 8 pass / 20 fail，恢复后 28/28/0。",
+   "test": "tests/complete-workbench-pattern-environment-display.test.mjs（6 测试）：复用 complete-workbench-multi-window-display.test.mjs:8-50 的 vm/DOM harness 与 dtl-pattern-environment-quality.test.js:7-25 的 archives()，:31 用真实 runCompleteWorkbench 生成 80 段回执（status=observed、patterns=5、cells 150/150）；测试点 :79 展示、:121 opt-in、:130 invalid、:147 伪造 flags/枚举/非有限值（10 例）、:171 缺席与清理列表、:183 paper/请求/innerHTML。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 git diff stat（本文件 +138/-1）、独立复跑新测试 6/6/0；确认三处新增外全文与 HEAD 一致、未触碰 WB-71/WB-76 段落。",
+  "adjacent": "相邻三件（dtl-pattern-environment-quality、multi-window-display、descriptive-research-ui）红/绿均 16/15/1，唯一失败 #4 为 WB-76 已进 HEAD 导致的历史基线长度断言失败，两态逐条一致；含新测试组合 22 项：红 15/7（#4 + #12-#17）、绿 21/1（仅 #4）。主代理 19 文件相邻大组合两树同为 155/134/21。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-08；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线一致。",
+  "projectCheck": "npm run check exit=0、failures=[]；git diff --check=0；两个文件 node --check 全通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "实测两树 diagnosticImplementationManifest({root}) 同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356、闭包 455 文件；四份名单（16/26/24/25）均不含 public/assets/complete-workbench.js 且不含任何 complete-workbench 条目。src/core/research-pattern-candidates.js 在闭包内且只读，src/core/complete-workbench.js 与前端文件均不在闭包，本批零指纹变化。",
+  "distinction": "既无 implementationFingerprint 变化，也无 policyFiles 预注册算法源码指纹失效；未改任何名单或 SEEDS。"
+ },
+ "tradeoffs": [
+  "只做描述性只读回执，用 details 折叠 300 格（与既有 render 等价写法），不新增第二套引擎/依赖/接口/请求/阈值/状态枚举。",
+  "opt-in 载荷仍经原 /api/research/complete-run 发出，paper 动作不残留展示、不新增请求；invalid 与字段篡改一律整段未知而非补零。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时、浏览器回读需 Playwright/真机与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "src/core/complete-workbench.js、src/core/research-pattern-candidates.js、public/research.html 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 public/assets/complete-workbench.js 的 :539-673、:676、:711 三处新增，删除新增测试与本文档即可恢复旧工作台；不涉及历史档案、账户文件、通知、部署或后端合同。"
+}

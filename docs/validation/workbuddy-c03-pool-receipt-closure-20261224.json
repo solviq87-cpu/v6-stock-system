@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-48",
+  "workItem": "C03 七池回执真实依赖闭合与阶段性统一复验",
+  "capturedAt": "2026-12-24T13:33:50+08:00",
+  "baselineHead": "0a42016f5de3cb53eff15cab1f5b17759b398856",
+  "scope": "仅回补 C03 历史回执测试的 VM 真实依赖，使 11 份 2026-12-21 原始响应体的缺项断言实际执行；不改生产 muse-live.js、market.js、七池路由、正式台账、账户、通知或交易。",
+  "rootCause": {
+    "observed": "V6_BO/test/muse-c03-receipts.test.mjs 的用例「C03 retains actual 2026-12-21 missing inputs in all eleven recorded responses」报 shortlineScope is not defined，业务断言未执行。",
+    "cause": "测试用 vm.runInNewContext 载入 muse-live.js 的 poolReceipt 切片，但 scope 只注入了 closedPoolArchiveState/poolReportedCount/reviewDate 等；生产 poolReceipt 的 shortline 分支调用从 ./market.js 导入的 shortlineScope(data)，该真实 helper 未进入 VM 词法环境。与 WB-37/38/40 的 VM 闭包回补同根因。",
+    "productionIntact": "V6_BO/public/nova/market.js:133 的 shortlineScope 已要求 screening.bound、候选数组、五项非负整数及送评/符合/排除/未判定/截断的完整算术闭合，否则返回 null；生产校验未被绕过，缺口只在测试宿主。"
+  },
+  "implementation": {
+    "changed": [
+      "V6_BO/test/muse-c03-receipts.test.mjs：import 增加 shortlineScope，并把该真实函数注入 VM scope；其余注入项、切片范围、11 份原始回执与全部断言不变。"
+    ],
+    "unchanged": [
+      "生产 muse-live.js 与 market.js 的 Blob",
+      "七池定义、poolReceipt 明细字段与只读证据口径",
+      "不新增跳过、不删除断言、不放宽权限或超时"
+    ]
+  },
+  "verification": {
+    "before": {
+      "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+      "tests": 40,
+      "pass": 32,
+      "fail": 8,
+      "observed": "C03 十一回执用例以 ReferenceError 终止，历史响应断言未执行"
+    },
+    "after": {
+      "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+      "tests": 40,
+      "pass": 33,
+      "fail": 7,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "targetFile": {
+      "command": "node --test V6_BO/test/muse-c03-receipts.test.mjs",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "businessAssertion": "11 份原始响应体均保持 rowsFrom=0、归档日 2026-12-21、emptyPoolOutcome=unjudged，且回执 HTML 保留未判定/板块不足/同批绑定否/来源声明数量未知"
+    },
+    "c37UnifiedRecheck": {
+      "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs V6_BO/test/producer-review-readout.test.mjs V6_BO/tests/fayo-decision-model.test.js",
+      "tests": 63,
+      "pass": 62,
+      "fail": 1,
+      "soleFailure": "a completed empty scan belongs to the declared current market publication 在 research-workspace-store.js:34 的既有『研究目录须为0700』前置门停止，业务断言未执行，不计通过"
+    },
+    "interfaceHandoffAdjacent": {
+      "command": "node --test V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/test/muse-ledger26-handoff-08.test.mjs",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0
+    },
+    "parallelModuleMarketFailover": {
+      "workItem": "行情数据底座 · 主备切换不接受更旧值（MD07 同根因）",
+      "changed": [
+        "V6_BO/src/core/market-failover.js：在 createMarketFailover 内新增 olderThanPersisted，复用原 readData 有界读取/校验与 asOf 字段，比较其它源已持久化投影；接入原验证分支（拒绝时走原 persisted-evidence-rejected 状态机）与原 cached-degraded 分支。",
+        "V6_BO/tests/phase4-market-failover-recovery.test.js：新增更旧 asOf 反例与同日 asOf 正例。"
+      ],
+      "consumer": "V6_BO/scripts/market-failover-sync.js 真实创建 createMarketFailover 并轮询 center.sync()，结果经 atomicWrite 写入 outputFile；修复落在原 sync() 主备/缓存降级路径，非独立函数。",
+      "before": "修前定向 5/5 基线，新增反例使 6 项 5 通过 1 失败：更旧 asOf=2026-11-24 的 backup 被当作 fallback 发布，覆盖已持久化的 asOf=2026-11-25 原投影",
+      "after": "node --test V6_BO/tests/phase4-market-failover-recovery.test.js → 6/6、0 失败 0 跳过",
+      "adjacent": "六文件关联组合 node --test phase4-market-failover-recovery / fayo-d-failover-recovery-integrity / fayo-d-failover-archive-binding / fayo-d-history-archive-combination / fayo-h02-failover-receipts / complete-development → 46 项 37 通过 9 失败；9 个失败编号与 git show HEAD 基线完全一致（symlink EPERM、importer adapter-unavailable、governor 状态刷新等既有门），无新增失败",
+      "unchanged": "不新增引擎/依赖/接口/阈值，不放宽门禁，canTrade/verifiedLive 仍恒 false"
+    },
+    "parallelModuleFactorHealth": {
+      "workItem": "第五章内部自主学习与净化 · 冻结输入质量诊断接入既有真实健康消费者",
+      "changed": [
+        "V6_BO/src/core/factor-shadow-runtime-health.js：assessShadowRuntimeHealth 新增只读 factorHealth 入参，projectFactorHealth 严格复用原 factor-health.js 诊断协议（mode/schemaVersion/fingerprint/状态与理由枚举/权限标志/学习门禁），输出 factorInputHealth 并把 factor-input-watch、factor-input-insufficient-data、market-shock-learning-deferred 等纳入原 issues；不重算健康、不新增第二套学习状态、不把缺样本写成坏因子或填 0。",
+        "V6_BO/scripts/factor-shadow-worker.js：runHealth 通过原 safeNew/readJson 有界读取私有模型目录的 factor-health-diagnostic.json，缺档返回 null 保持原回执，模式不符失败关闭，并作为 factorHealth 传给原 assessShadowRuntimeHealth。",
+        "V6_BO/tests/factor-health-runtime-consumer.test.js、V6_BO/tests/factor-health-worker-consumer.test.js：新增反例、正例与真实 CLI 链路测试。"
+      ],
+      "consumer": "V6_BO/scripts/factor-health.js evaluate 产出冻结诊断 → 私有模型目录 factor-health-diagnostic.json → V6_BO/scripts/factor-shadow-worker.js health 的 runHealth → assessShadowRuntimeHealth；不是只有独立函数或测试。",
+      "before": "修前新增反例 1/4（3 项失败：真实健康回执静默丢弃输入质量 watch 与市场冲击延后状态、伪造/越权诊断未被拒）",
+      "after": "node --test V6_BO/tests/factor-health-worker-consumer.test.js V6_BO/tests/factor-health-runtime-consumer.test.js V6_BO/tests/factor-shadow-runtime-health.test.js → 16/16、0 失败 0 跳过",
+      "adjacent": "node --test V6_BO/test/muse-c03-receipts.test.mjs V6_BO/tests/phase4-market-failover-recovery.test.js V6_BO/tests/factor-health-runtime-consumer.test.js V6_BO/tests/factor-shadow-runtime-health.test.js → 24/24",
+      "unchanged": "不新增引擎/依赖/接口/阈值/预算，未窥视留出，canTrade/verifiedLive/productionWeightsChanged 仍恒 false，readOnly 恒 true"
+    },
+    "projectCheck": "npm --prefix V6_BO run check 通过，failures=[]；node --check 与 git diff --check 通过",
+    "remoteChecks": {
+      "pullRequest": 1150,
+      "head": "0a42016f5de3cb53eff15cab1f5b17759b398856",
+      "total": 27,
+      "success": 16,
+      "skipped": 11,
+      "failed": 0,
+      "note": "verify、verify-web、commit-status-coverage、per-commit-evidence 与 WB-42～47 逐提交检查均 success；11 项条件跳过不计通过"
+    },
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "concentratedEnvironmentBoundary": {
+    "id": "ENV-WIN-PRIVATE-MODES-C03-SNAPSHOT",
+    "affected": "closing-card-snapshot.test.js 6 项持久化/恢复断言（13/14/16/22/27/29）",
+    "singleRootCause": "V6_BO/src/core/closing-card-snapshot.js:277 拒绝恢复 st.mode & 0o077 非零的存档；Windows 宿主不能生成 0600 文件，flush 后的新 store 一律失败关闭，故所有恢复派生断言同源失败。",
+    "handling": "保留原 0600/0700 安全门与失败关闭，不按 Windows 假红推断生产逻辑失败，也不写成通过；已在 workbuddy-environment-external-boundaries-20261224.json 的 ENV-WIN-PRIVATE-MODES 项下集中登记，留待 POSIX 适用环境复核，不在本批反复排查。",
+    "businessMainlineBlocked": false
+  },
+  "concentratedEnvironmentBoundaryFlock": {
+    "id": "ENV-WIN-FLOCK",
+    "affected": "V6_BO/tests/shortline-close.test.js 用例「implicit overnight and explicit shortline archives both require the editor」，即 C03 四份定向文件 40 项中剩余的 1 项失败",
+    "singleRootCause": "一次诊断捕获真实异常『账户锁需要可用的系统util-linux flock工具』，栈为 server.js:19358 refreshPaperAuthority → paper-application-service.js:365 adoptLegacy → account-process-lock.js:150 withAccountLock → spawnSync('flock',['-n','3'])；夹具把子进程 PATH 限为 fixture-bin，Windows 宿主无 /usr/bin/flock，异常上抛为 uncaughtException → [fatal-runtime] exit(1)，业务断言从未执行。",
+    "handling": "保留 withAccountLock 与原安全门，不使用 mock 锁/空锁/预置快照绕开 adoptLegacy 路径，不删除反例；一次性预置初始账本快照的尝试虽曾令整文件 11/11，但绕开既有 flock 门且带来 ECONNREFUSED 偶发，已彻底回退到 HEAD。C03 定向维持 33/40，7 项失败为 6 项快照 mode 门 + 1 项 flock 门，均已在环境登记中集中留待 POSIX 适用环境复核。",
+    "businessMainlineBlocked": false
+  },
+  "boundaries": {
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 已签收 / 43 候选 / 123 待集成 / 64 待开发 / 8 盘中 / 42 外部阻断，合计 1229，不变",
+    "externalEvidenceStillRequired": [
+      "自然连续竞价中的同批非空短线候选",
+      "真实完整范围零命中及完整名册/分母",
+      "双宽实读与实体手机证据",
+      "C37 入选总账与冻结卡片双向一致性、版本与证据校验的完整 Linux 统一复验"
+    ],
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/test/muse-c03-receipts.test.mjs 的两处 shortlineScope 注入即可恢复旧行为，不涉及历史档案、生产 Blob、账户或通知。"
+}

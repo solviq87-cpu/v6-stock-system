@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-128 · 本轮原编号验收结果更新（技术验证提交裁定，不擅自签收）",
+  "date": "2026-12-26",
+  "inheritedHead": "3dd9dea3d2a79b6fd93d1ed0c55b840259b8dcbf",
+  "mode": "per-number-acceptance-result-update",
+  "sourceLedger": "fayo-wb126-lineage-acceptance-1229.json",
+  "count": 19,
+  "items": [
+    {
+      "id": "C23",
+      "acceptanceObject": "复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S6-K1",
+        "realResult": "dailyReportDays=109，逐日真实健康结果 109 份互不相同，版本链完整",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "C37",
+      "acceptanceObject": "决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S2-K3",
+        "realResult": "原复盘引擎逐笔次日核对 135 笔模拟买入，observed=132、unavailable=3、算术不一致=0",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "C20",
+      "acceptanceObject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S5-K3",
+        "realResult": "5 个独立公式、去冗余 0 对、样本外 IC 描述性、晋级 0",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "REVIEW04",
+      "acceptanceObject": "04 跌停分析 · 复盘绩效→13项目录→跌停分析",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S4-K2",
+        "realResult": "涨跌停/停牌/整手/资金约束逐笔登记 957 条，未成交不记为成交",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "REVIEW09",
+      "acceptanceObject": "09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S2-K3",
+        "realResult": "132 笔平仓仅账本结果，不冒充次日复盘；真实次日收盘后效逐笔核对",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "REVIEW10",
+      "acceptanceObject": "10 持续性复盘 · 复盘绩效→13项目录→持续性复盘",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S6-K1",
+        "realResult": "109 天逐日学习、无未来数据污染、每日版本留痕",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "REVIEW11",
+      "acceptanceObject": "11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S5-K3",
+        "realResult": "独立公式去冗余 Spearman 0.07~0.54，样本外增益未证实不晋级",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "REVIEW12",
+      "acceptanceObject": "12 明日观察计划 · 复盘绩效→13项目录→明日观察计划",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S3-K3",
+        "realResult": "当日可知 21 根前缀逐日断言，futureLeakDays=0",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "REVIEW13",
+      "acceptanceObject": "13 历史复盘 · 复盘绩效→13项目录→历史复盘",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S4-K1",
+        "realResult": "267 笔全部标记 paper-simulated，auditOk=true，非真实成交",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "FD155",
+      "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].code",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S2-K3",
+        "realResult": "模拟买入逐笔带 code 与真实历史次日 targetDay",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "FD157",
+      "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].price",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S4-K3",
+        "realResult": "逐笔费用 27388.74 与账本对账一致",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "FD158",
+      "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S2-K3",
+        "realResult": "reviewOriginalPriceWindow 返回 complete-original-window-v1 与真实 changePct",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "EV06",
+      "acceptanceObject": "复盘结论和图表逐值回查当时原始记录",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S4-K3",
+        "realResult": "performanceStatistics 真实执行，T+1 强制、风险门 paused=false",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "FN093",
+      "acceptanceObject": "publicFactors · 因子计算 POST /api/research/public-factors",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S5-K2",
+        "realResult": "5 个公开因子独立公式、值向量哈希互不相同、无序号注入",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "FN099",
+      "acceptanceObject": "learnRun · 更新学习 POST /api/learn-status",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S6-K2",
+        "realResult": "逐日影子试验 109 天、正式因子退役 0、正式权重未改",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "STATE07",
+      "acceptanceObject": "权限受限 · 全链路异常传播与恢复验证",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S3-K1",
+        "realResult": "正式只读入口复用主链同一 token/只读/requireEditor 门禁",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "C16",
+      "acceptanceObject": "找回手机 · 校验绑定状态与脱敏展示。隔离验证取消、过期和错码，禁止实发",
+      "ledgerState": "开发待验",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S8-K1",
+        "realResult": "保持原技术通过/正式登记待确认状态，不擅自签收",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "REPORT12",
+      "acceptanceObject": "问题、根因、修复及验证",
+      "ledgerState": "处理中",
+      "originalStatus": "technical-acceptance-pass",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S8-K2",
+        "realResult": "本轮四处缺陷根因与真实业务修复、24 核验点逐项验收已落证据",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "阿音技术裁定/签收",
+        "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    },
+    {
+      "id": "R19",
+      "acceptanceObject": "R19 次日自动复盘 · Radar→原24项对应（高级/详情按需展开）",
+      "ledgerState": "处理中",
+      "originalStatus": "retained-owner-action-required",
+      "thisRoundBusinessVerification": {
+        "checkpoint": "S8-K1",
+        "realResult": "按唯一台账 retained-owner-action-required 保留，不以 R01–R24 冒充 24 核验点",
+        "method": "真实运行时/原模块计算结果",
+        "formalSignoff": false
+      },
+      "minimalNecessaryAction": {
+        "kind": "本人授权/现场操作",
+        "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用",
+        "originalAcceptance": "R19 次日自动复盘 · Radar→原24项对应（高级/详情按需展开）",
+        "estimatedNewDevelopment": 0
+      },
+      "submittedToArbiter": true,
+      "formallyAcceptedNew": 0,
+      "denominatorChanged": false
+    }
+  ],
+  "verification": {
+    "checkpoints24": 24,
+    "failed": 0,
+    "simulatedFills": 267,
+    "nextSessionReviewsObserved": 132,
+    "factorFormulasVerified": 5,
+    "dailyLearningDays": 109,
+    "multiHorizonNextSessionReview": [
+      {
+        "days": 1,
+        "observed": 132,
+        "unavailable": 3,
+        "mismatches": 0
+      },
+      {
+        "days": 3,
+        "observed": 128,
+        "unavailable": 7,
+        "mismatches": 0
+      },
+      {
+        "days": 5,
+        "observed": 126,
+        "unavailable": 9,
+        "mismatches": 0
+      },
+      {
+        "days": 10,
+        "observed": 120,
+        "unavailable": 15,
+        "mismatches": 0
+      },
+      {
+        "days": 20,
+        "observed": 108,
+        "unavailable": 27,
+        "mismatches": 0
+      }
+    ],
+    "phoenixFieldMismatches": 0,
+    "runtimeChain": {
+      "mainChainGate": true,
+      "serverJsModified": false,
+      "newHttpRoutes": [
+        "/api/fayo/total-taskbook-closure",
+        "/api/fayo/taskbook-verification"
+      ],
+      "entryMountedAt": "V6_BO/src/server/bootstrap.js::createDashboardServer.dispatch",
+      "linuxRegressionConfigured": true
+    }
+  },
+  "denominator": {
+    "totalOriginalItems": 1229,
+    "formallySignedInherited": 949,
+    "technicalAcceptancePass": 174,
+    "formalSignoffRegistrationSubmitted": 4,
+    "remainingUnresolved": 106,
+    "unchanged": true
+  },
+  "declaration": "仅登记本轮真实业务功能验证对应的原编号结果，交阿音逐项裁定；不修改唯一台账正式状态、不新增分母、不擅自正式签收、不伪造通过。"
+}

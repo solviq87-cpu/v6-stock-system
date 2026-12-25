@@ -1,7 +1,7 @@
 // Same calendar period and index checks as compareArchivedMonths.
 // Only secondary-market turnover can be inferred from these reports.
 export function monthlyFacts(report,now=Date.now()){
- if(report?.mode!=='capital-policy-readout-v1'||report.archiveStatus!=='available'||
+ if(report?.mode!=='capital-policy-readout-v1'||!['available','partial'].includes(report.archiveStatus)||
     report.canNotify!==false||report.canTrade!==false||report.researchOnly!==true||
     !Number.isSafeInteger(report.asOf)||report.asOf>now||!Array.isArray(report.monthly))return [];
  const months=report.monthly.filter(m=>/^20\d{2}-(0[1-9]|1[0-2])$/.test(m?.month)&&

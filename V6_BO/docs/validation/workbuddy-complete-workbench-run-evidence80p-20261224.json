@@ -1,0 +1,194 @@
+{
+ "id": "WB-20261224-110",
+ "batch": "candidate-D / P4",
+ "title": "finalEvaluation80.runEvidence80p 接进原完整工作台 assets 页只读展示（80.p 严格门）并交付红→绿证据",
+ "date": "2026-12-24",
+ "head": "e5089e7f9d1fc88e519f0eaaca2908702aaedea2",
+ "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+ "owner": "impl-wb110-run-evidence80p",
+ "rootCause": {
+  "summary": "80.p 逐条件运行证据可追溯性投影由 V6_BO/src/core/acceptance-ledger-validator.js:131 projectRunEvidenceTraceability 生成，经 V6_BO/src/core/complete-workbench.js:291 挂到 finalEvaluation80.runEvidence80p，再经 src/server/research-worker.js:4 → src/server/research-job.js:6 → server.js:30057-30064 的 /api/research/complete-run 返回。但原完整工作台前端 V6_BO/public/assets/complete-workbench.js 对该回执零消费：该文件 :881-887 的 if(action==='complete') 分支只调用六个 renderXxx，HEAD :894 仅把整个 result 塞进 completeOutput 的 JSON.stringify，未形成任何严格门 readout。同一次回执在 V6_BO/public/nova/research.js:425/:580/:772/:998 已有四个严格门 readout（80.p 门在 :508-520），两条链门禁强度不一致，构成真实消费者断链。",
+  "zeroConsumerEvidence": "改动前 grep -c 四键于 V6_BO/public/assets/complete-workbench.js（900 行）：runEvidence80p=0、environmentStrategyMatrix80d=0、allStrategyEvaluation80e=0、dataFactorIncrement80j=0；HEAD :881-887 的 if(action==='complete') 分支仅六个 render（:882-887），:894 原 completeOutput 仅 JSON.stringify(result,null,2)。本批只按任务书「具体改动」接入 runEvidence80p 一个 readout（其余三键为零命中同链上下文，仍为 0，不属本候选范围）。",
+  "producer": "V6_BO/src/core/acceptance-ledger-validator.js:131-183 projectRunEvidenceTraceability（只读投影，永不登记验收、不改台账；reportOnly 恒 not-traceable；核原件字节并绑定 runId/scope/entryPoint/conditionId）；被调用点 V6_BO/src/core/complete-workbench.js:291-293。",
+  "novaGate": "V6_BO/public/nova/research.js:508-520 的 80.p 门（kind/schemaVersion/status/canTrade/acceptanceRegistered/autoModified/completeness/denominator/计数/originalConditions/rows/limitations/undeclaredEvidence，含 :536-538 计数自洽），逐行枚举在 :523-535；:551-552 摘要、:567-571 逐行明细。",
+  "gapType": "真实消费链前端零消费者 / 两条链门禁强度不一致；以最小纯 DOM 只读回执补齐，不改生产核心、端点、台账或签收状态"
+ },
+ "realConsumerChain": [
+  {"file": "V6_BO/src/core/acceptance-ledger-validator.js", "line": 131, "role": "projectRunEvidenceTraceability 生产者（只读，fail-closed）"},
+  {"file": "V6_BO/src/core/complete-workbench.js", "line": 291, "role": "finalEvaluation80.runEvidence80p = projectRunEvidenceTraceability({declaredConditionIds:15 项, evidence:payload.finalEvaluationRunEvidence??[]})（WB-105 已改，本批只读）"},
+  {"file": "V6_BO/src/core/complete-workbench.js", "line": 340, "role": "runCompleteWorkbench return 结构含 finalEvaluation80"},
+  {"file": "V6_BO/src/server/research-worker.js", "line": 4, "role": "worker 调 runCompleteWorkbench(workerData)"},
+  {"file": "V6_BO/src/server/research-job.js", "line": 6, "role": "Worker(require.resolve('./research-worker'))"},
+  {"file": "V6_BO/server.js", "line": 30057, "role": "/api/research/complete-run 端点（FILES(25) 首位变体，本批严禁改动）"},
+  {"file": "V6_BO/public/assets/complete-workbench.js", "line": 1003, "role": "原完整工作台 fetch('/api/research/complete-run')；:1005 const result=data.result||data"},
+  {"file": "V6_BO/public/assets/complete-workbench.js", "line": 1016, "role": "本批落点：if(action==='complete') 六个既有 render 之后追加 renderRunEvidence80p(result.finalEvaluation80?.runEvidence80p)"},
+  {"file": "V6_BO/public/nova/research.js", "line": 508, "role": "对照链：同回执已有 80.p 严格门 readout 于 :508-520"}
+ ],
+ "changes": [
+  {
+   "file": "V6_BO/public/assets/complete-workbench.js",
+   "lines": "849-975 新增（+127 行，纯新增）；1016 追加 1 行 render 调用；1022 追加 1 行 else 分支 remove；合计 900→1030 行（+130）",
+   "detail": "新增 renderRunEvidence80p(readout) 纯 DOM 构造函数（常量组 rp*、严格 validate()、unknown/描述性两支、有界 slice 20 项逐行明细），风格与既有 renderPatternEnvironmentQuality / renderEightCoreOpportunityReview 一致：先 el('runEvidence80pSummary') 移除旧段，document.createElement('section') + className='card' + el('completeSummary').after(root)，全部用 child.textContent，无 innerHTML。既有六个 render 逐字未动；else 分支补一行同风格 remove 使 paper 动作清理新段（语义不变，for 清理列表 5 项逐字未动）；completeOutput / completeStatus 文案逐字未动；不新增请求、端点、定时器、控件或 payload 入参。"
+  },
+  {
+   "file": "V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs",
+   "lines": "1-280（新增）",
+   "detail": "用 fileURLToPath(import.meta.url) 解析显式 V6_BO 根（ROOT=path.resolve(dirname,'..')），严禁 process.cwd()；复用 complete-workbench-eight-core-opportunity-display.test.mjs:39-74 的 vm/Element/harness 与 final-evaluation-ledger-diff-readout.test.js:35 / dtl-final-evaluation-consumer.test.js 的 runCompleteWorkbench 真实 history(65) 夹具取 finalEvaluation80.runEvidence80p（unknown，denominator=15/rows=15）；descriptive-only 正例由真实生产者 projectRunEvidenceTraceability 在 os.tmpdir() 临时 artifactRoot 上生成 25 条件/1 可追溯行（不写生产文件，finally 清理）。8 个测试：真实消费链、合法 descriptive-only 有界明细、unknown 只显状态与原因、32 条逐字段负例（kind/schema/枚举/算术/64hex/多余键/伪造 artifactVerified 等）、既有六 render 与 completeOutput/completeStatus 不变、纯展示源码门、缺席与 paper 清理、456 文件/指纹与四名单冻结。"
+  }
+ ],
+ "contractGate": {
+  "topLevelAllowlist": ["schemaVersion", "kind", "originalConditions", "status", "denominator", "completeness", "traceable", "notTraceable", "invalidEvidenceRows", "undeclaredEvidence", "rows", "acceptanceRegistered", "autoModified", "canTrade", "limitations"],
+  "extraOrMissingKeysRejected": true,
+  "rowAllowlist": ["conditionId", "status", "missing", "runId", "evidenceHash", "scope", "entryPoint", "artifactVerified"],
+  "schemaAndKind": "schemaVersion===1 且 kind==='dtl-run-evidence-traceability'",
+  "originalConditions": "恰为 ['80.p']（长度 1 且首项为 '80.p'）",
+  "status": "unknown | descriptive-only",
+  "flags": "canTrade===false、acceptanceRegistered===false、autoModified===false",
+  "denominator": "null 或正整数（Number.isSafeInteger 且 >0）；非 null 时须等于 rows.length",
+  "completeness": "unknown-denominator-not-declared | all-declared-traceable-descriptive | incomplete；与分母/可追溯计数自洽",
+  "counts": "traceable / notTraceable / invalidEvidenceRows 均为非负安全整数；traceable+notTraceable===rows.length；可追溯计数须等于逐条 traceable-descriptive 行数；status 须与可追溯计数一致",
+  "rowStatuses": ["unknown-duplicate-evidence", "unknown-not-supplied", "not-traceable", "traceable-descriptive"],
+  "traceableDescriptiveRow": "需 runId/scope/entryPoint 非空字符串、evidenceHash 为 /^[0-9a-f]{64}$/、artifactVerified===true；其它状态不得携带这五个字段",
+  "undeclaredEvidence": "非空字符串数组",
+  "limitations": "固定数组，恰为生产者两条原文（含可追溯投影不等于独立验收通过、来源真实性/真实执行/独立效果仍须原验收证据）",
+  "boundedDetail": "仅 descriptive-only 展示逐行明细，rows.slice(0,20) 有界；超出部分只写省略项数，不补零",
+  "unknownBranch": "仅显示状态、完整性与可核原因，不列逐行明细、不列计数",
+  "failClosed": "任一不符整段「未知 · 可核原因」；不补零、不写全部条件可追溯/已验收/可交易，不产出晋级/交易/通知结论",
+  "annotation": "固定标注「可追溯投影不等于独立验收通过；来源真实性、真实执行及独立效果仍须原验收证据」在每段首行静态保留，且 limitations 冻结数组原样列示"
+ },
+ "existingAssertionSync": {
+  "filesChecked": [
+   "V6_BO/tests/complete-workbench-eight-core-opportunity-display.test.mjs",
+   "V6_BO/tests/complete-workbench-multi-window-display.test.mjs",
+   "V6_BO/tests/complete-workbench-pattern-environment-display.test.mjs",
+   "V6_BO/tests/complete-workbench-descriptive-research-ui.test.js",
+   "V6_BO/tests/complete-workbench-multi-window-readout.test.js",
+   "V6_BO/tests/linked-rule-audit-ui.test.js",
+   "V6_BO/tests/public-rule-audit-ui.test.js",
+   "V6_BO/tests/quality-rule-audit-ui.test.js",
+   "V6_BO/tests/research-explanation-ui.test.js",
+   "V6_BO/tests/research-cache-version-parity.test.js"
+  ],
+  "changedLines": "无（0 行改动）。任务书所允许同步的既有测试均未修改。",
+  "whyNoSyncNeeded": "三个 complete-workbench-*-display.test.mjs 的 make()/existing fixture 均不含 finalEvaluation80，故 renderRunEvidence80p(result.finalEvaluation80?.runEvidence80p) 收到 undefined，函数先移除旧段再 return，不创建 section、不触发 completeSummary.after：:108/:145 的 assert.deepEqual(h.afterLog,order)、:185 的 five、:175 的 order.slice(0,4)、:89 的 four-id afterLog、:179-180 与 :189-190 的 cleanup 5 项断言逐字保持且实测全绿。:120-130 的渲染序列断言只检查六个既有调用的 indexOf 顺序，新增第七个调用不影响。:189-190 的 cleanup 正则取首个 for(const id of [...]) 列表，本批未改该列表。descriptive-research-ui.test.js 的 HEAD 基线 samePrefix 比较只针对 historicalSelection 子树，未变。",
+  "whyNotLoosening": "本批未删除、未改弱、未跳过任何既有严格门/负例/序列/元素计数断言；三个 display harness 18 个测试与其它 harness 逐项复跑均保持原语义与通过状态。新增严格门只作用于新段落，由新增测试独立验证。",
+  "verification": "三个 display harness 18/18 通过；descriptive-research-ui 等 6 文件组合 28 项中 27 通过、1 项既有 HEAD 基线环境门失败（见 adjacentCombination.extraHarness），与独立基线编号逐条一致；multi-window-readout 24/24 通过。"
+ },
+ "redGreen": {
+  "method": "cp 修复版到 /tmp/wb110-complete-workbench-fixed.js（BACKUP_OK）；git show HEAD:V6_BO/public/assets/complete-workbench.js > V6_BO/public/assets/complete-workbench.js 覆盖做红态（900 行、runEvidence80p 0 命中），跑新测试；cp 恢复修复版后 cmp -s 逐字一致验证（CMP_OK，1030 行），再跑得绿态。HEAD 未改（仍为 e5089e7f...），未跳过此步。",
+  "red": {
+   "state": "HEAD e5089e7f 原 public/assets/complete-workbench.js（无 renderRunEvidence80p）",
+   "tests": 8,
+   "pass": 1,
+   "fail": 7,
+   "failedIds": [1, 2, 3, 4, 5, 6, 7],
+   "failedNames": [
+    "真实消费链：runEvidence80p 经 runCompleteWorkbench 到原完整工作台 assets 页",
+    "合法 descriptive-only 正例：逐行明细有界展示且只写描述性投影",
+    "unknown 态只显示状态与可核原因，不列逐行明细、不补零",
+    "kind/schema/枚举/算术/64hex/多余键/伪造 artifactVerified 负例整段未知",
+    "既有六个 render 与 completeOutput / completeStatus 文案不变",
+    "纯展示源码门：无新增请求/定时器/控件/innerHTML",
+    "回执缺席时不新增段落/请求，paper 动作按既有 remove 风格清理"
+   ],
+   "duration_ms": 1073.6798
+  },
+  "cmp": "CMP_OK（/tmp/wb110-complete-workbench-fixed.js 与恢复后的 V6_BO/public/assets/complete-workbench.js 逐字一致，1030 行）",
+  "green": {
+   "state": "修复版（+130 行，含 80.p 严格门 readout）",
+   "tests": 8,
+   "pass": 8,
+   "fail": 0,
+   "duration_ms": 1131.6745
+  }
+ },
+ "adjacentCombination": {
+  "command": "cd V6_BO && node --test tests/complete-workbench-eight-core-opportunity-display.test.mjs tests/complete-workbench-multi-window-display.test.mjs tests/complete-workbench-pattern-environment-display.test.mjs tests/nova-research-observation.test.mjs tests/research-data-factor-increment-readout.test.mjs tests/final-evaluation-ledger-diff-readout.test.js tests/dtl-final-evaluation-consumer.test.js tests/complete-workbench-run-evidence80p-display.test.mjs",
+  "files": [
+   "complete-workbench-eight-core-opportunity-display.test.mjs",
+   "complete-workbench-multi-window-display.test.mjs",
+   "complete-workbench-pattern-environment-display.test.mjs",
+   "nova-research-observation.test.mjs",
+   "research-data-factor-increment-readout.test.mjs",
+   "final-evaluation-ledger-diff-readout.test.js",
+   "dtl-final-evaluation-consumer.test.js",
+   "complete-workbench-run-evidence80p-display.test.mjs（本批新增）"
+  ],
+  "tests": 50,
+  "pass": 50,
+  "fail": 0,
+  "duration_ms": 12372.2203,
+  "beforeChange": {
+   "command": "同 7 个既有测试文件（不含本批新增测试）",
+   "tests": 42,
+   "pass": 42,
+   "fail": 0,
+   "duration_ms": 18280.6781
+  },
+  "baseline": {
+   "tree": ".baseline-wb105（独立 HEAD=5adcd2478188bec47b881990f4af2a9d54878d28）",
+   "command": "同 6 个既有测试文件（该基线不含 final-evaluation-ledger-diff-readout.test.js，也不含本批新增测试）",
+   "tests": 36,
+   "pass": 36,
+   "fail": 0,
+   "failedIds": [],
+   "duration_ms": 11899.1475
+  },
+  "baselineComparison": "工作树组合与独立基线的失败编号集合均为空，逐条一致；改动前 42/42/0 → 改动后 50/50/0（新增测试 8 项全绿），无新增失败，既有环境门/基线失败如实登记，未作条件跳过、未计入通过。",
+  "extraHarness": {
+   "command": "cd V6_BO && node --test tests/complete-workbench-descriptive-research-ui.test.js tests/linked-rule-audit-ui.test.js tests/public-rule-audit-ui.test.js tests/quality-rule-audit-ui.test.js tests/research-explanation-ui.test.js tests/research-cache-version-parity.test.js",
+   "tests": 28,
+   "pass": 27,
+   "fail": 1,
+   "failedIds": [4],
+   "failedName": "既有段落整树文本与 HEAD 基线 IDENTICAL，仅在末尾追加只读段落",
+   "cause": "complete-workbench-descriptive-research-ui.test.js:189 的 assert.ok(fixedText.length>baseText.length) 要求工作树相对 git show HEAD 的 historicalSelection 子树有新增文本；该既有 UI 追加已落在 HEAD 内，故 clean 基线与工作树均失败，与本批新增段落无关（本批不触碰 historicalSelection）。",
+   "baseline": ".baseline-wb105 同命令同样 28/27/1、失败编号 [4]，逐条一致",
+   "singleFile": "complete-workbench-multi-window-readout.test.js：24/24/0"
+  },
+  "noNewFailures": true
+ },
+ "projectChecks": {
+  "npm_run_check": "cd V6_BO && npm run check：退出码 0，failures: []；既有静态/浏览器检查脚本清单全部通过",
+  "git_diff_check": "git diff --check：DIFF_CHECK_OK（无空白错误）",
+  "node_check_changed_files": "node --check V6_BO/public/assets/complete-workbench.js、V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs：NODE_CHECK_OK",
+  "head_unchanged": "git rev-parse HEAD 仍为 e5089e7f9d1fc88e519f0eaaca2908702aaedea2；红态只用 git show 覆盖工作树，未改 HEAD"
+ },
+ "fingerprintAndLists": {
+  "before": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4", "measuredAt": "改动前 diagnosticImplementationManifest({root:显式V6_BO根})"},
+  "after": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4", "measuredAt": "修复版 diagnosticImplementationManifest({root:显式V6_BO根})"},
+  "closureNote": "src/core/complete-workbench.js 在 OUT 456 文件闭包（实测 m.files 不含该路径）；public/assets/complete-workbench.js 与新增测试均不在闭包与四份名单；新增源码不引入新闭包边。",
+  "fourLists": {
+   "policyFiles": 16,
+   "SEEDS": 26,
+   "files": 24,
+   "FILES": 25,
+   "status": "不变，已在新增测试中用源码正则逐项实测，并额外以独立脚本复核"
+  },
+  "fourKeysAfter": {
+   "runEvidence80p": 5,
+   "environmentStrategyMatrix80d": 0,
+   "allStrategyEvaluation80e": 0,
+   "dataFactorIncrement80j": 0,
+   "note": "本批仅接入 runEvidence80p；其余三键为零命中同链上下文，不属本候选具体改动范围"
+  }
+ },
+ "boundary": {
+  "filesOwned": [
+   "V6_BO/public/assets/complete-workbench.js",
+   "V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs",
+   "V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json",
+   "V6_BO/tests/complete-workbench-*-display.test.mjs 等既有 harness（允许同步，实测无需改动）"
+  ],
+  "notChanged": [
+   "V6_BO/src/core/complete-workbench.js（WB-105 已改，硬性排除，只读）",
+   "V6_BO/src/、V6_BO/server.js（尤其 :30057 属 FILES(25) 首位变体）、V6_BO/public/nova/",
+   "任何闭包 IN 文件与四份名单",
+   "正式台账 / 分母 / 签收状态",
+   "既有六个 render、completeOutput / completeStatus 文案、for 清理列表",
+   "同批其它代理独占的 public/nova/evidence-workbench.mjs、public/nova/terminal-workbench.js、public/nova/operations.js（git status 中这些改动属于其它代理，本批未触碰）"
+  ],
+  "declarations": "不新增端点、请求、定时器、控件、payload 入参或外部数据源；不 git add/commit/push；未跑无差别全量测试、未安装依赖；零新增费用；不合并/部署/实发/交易；新测试的临时原件目录在系统临时目录内创建并于 finally 清理，未写任何生产文件。",
+  "unresolved": "无。extraHarness 中 1 项既有 HEAD 基线环境门失败（编号 4）与 .baseline-wb105 独立基线逐条一致，已如实登记、不作条件跳过、不计通过。"
+ }
+}

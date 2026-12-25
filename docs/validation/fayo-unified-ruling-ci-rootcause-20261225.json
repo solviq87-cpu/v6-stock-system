@@ -1,0 +1,44 @@
+{
+  "title": "现有 CI 失败根因、最小修复与 Linux 回归待复验（统一裁决第3/5条）",
+  "date": "2026-12-25",
+  "headBefore": "7aea0622695fde34504dca477453191195d0e26c",
+  "pinnedImmutablePreBatchSha": "7aea0622695fde34504dca477453191195d0e26c",
+  "ciRuns": [
+    {
+      "runId": 51743382623,
+      "name": "V6 CI",
+      "event": "pull_request",
+      "conclusion": "failure",
+      "failedJob": "verify (id 159959498310)",
+      "failedStep": "Draft batch preflight without repeating complete acceptance",
+      "rootCause": "scripts/ci/runner.cjs draft → changedDocs(p) 末尾 git diff --check 4baad166 HEAD 失败：两个文件以 CRLF 提交进 blob，384 行被判 trailing whitespace",
+      "affectedFiles": [
+        "V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json",
+        "V6_BO/tests/governance-factor-attempt-coverage-readout.test.mjs"
+      ],
+      "fix": "仅将两文件行尾 CRLF→LF（内容逐字等价，JSON 解析/ node --check 通过），不降低任何断言、不掩盖真实变化"
+    },
+    {
+      "runId": 51743382684,
+      "name": "V6 PR Commit Coverage",
+      "event": "pull_request",
+      "conclusion": "failure",
+      "failedJob": "commit-status-coverage (id 159959324557)",
+      "rootCause": "PR #1150 commits=162（base 4baad166 / head 7aea0622，draft），#1149 侧并入的提交未作为本仓库分支 push 事件引入，缺 v6/per-commit-smoke 状态",
+      "annotation": "unverified-pr-commits: 多个 missing-smoke-status",
+      "fix": "不擅自发布状态、不改门禁；如实登记为合并历史带来的结构性状态缺口，交阿音裁定处理方式"
+    }
+  ],
+  "localReproduction": {
+    "draftFourSuites": "49/49/0 通过",
+    "draftFiveSuitesWindows": "56/49/7，7 项均为 ci-smart-runtime.test.js 的 Windows symlink/EPERM 环境门",
+    "changedDocsBefore": "git diff --check 4baad166 HEAD 失败（384 trailing whitespace / 2 文件）",
+    "changedDocsAfterFix": "git diff --check 4baad166 (index) 通过",
+    "fingerprintUnchanged": {
+      "files": 456,
+      "fingerprint": null
+    }
+  },
+  "linuxCi": "修复提交推送到原候选分支后由既有免费 GitHub Linux CI 复验（Q9）；环境门/C03/C37 复验结论交阿音统一裁定",
+  "noGateRelaxation": true
+}

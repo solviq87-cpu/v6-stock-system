@@ -23,8 +23,28 @@ const {classifyFeishuReceipt} = require('./src/core/feishu-receipt');
 const feishuSettings = require('./src/server/feishu-settings');
 const {readPrincipalIdentity,preparePrincipalIdentity}=require('./src/server/assistant-principal-identity');
 const probabilityContract = require('./src/core/probability-contract');
+const OvernightGapRisk = require('./src/core/overnight-gap-risk-evaluation');
 const LearningSampleAudit = require('./src/core/learning-sample-audit');
 const LearningIntegrity = require('./src/core/learning-outcome-integrity');
+// Independent next-day low-open risk object. It is never folded into the
+// nextDayLimitProb logit or into the local opportunity-score adjustments;
+// a high downside risk only forbids upgrading/listing on opportunity alone.
+function overnightGapRiskOf(z,flags,state,historical,auctionGapPct,explicitDay){
+ const day=explicitDay??flags?.sigDate??z?.researchEvidence?.tradeDate??(historical?state?.ztDay:null);
+ if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
+ const phase=auctionGapPct===undefined?'pre-close':'auction-0925';
+ const at=Date.parse(day+(phase==='auction-0925'?'T09:25:00+08:00':'T15:00:00+08:00'));
+ if(!Number.isFinite(at))return null;
+ const prevClose=Number.isFinite(z?.price)&&Number.isFinite(z?.pct)&&1+z.pct/100>0?
+  z.price/(1+z.pct/100):null;
+ return OvernightGapRisk.evaluateOvernightGapRisk({code:z?.code,tradeDate:day,asOf:at,phase,
+  prevClose:prevClose>0?prevClose:null,
+  openGapPct:auctionGapPct===undefined?undefined:auctionGapPct,
+  openGapUnit:auctionGapPct===undefined?undefined:'percent',knownAt:at,
+  factors:{firstSealTime:z?.firstSeal??null,lastSealTime:z?.lastSealTime??null,
+   breakCount:z?.breakCount??null,turnoverPct:z?.turnover??null,
+   sectorLinkage:Number.isFinite(z?.sectorZT)?z.sectorZT:null}});
+}
 const SignalEvidence = require('./src/core/signal-evidence-chain');
 const SignalJournal = require('./src/core/production-signal-journal');
 const RepairPatterns = require('./src/strategy/repair-pattern-research');
@@ -848,8 +868,11 @@ function marketMood() {
   const usAvg=avg(['usIXIC','usINX','usDJI']),cnAvg=avg(['hkHSI','hkHSTECH']);
   const externalDecisionEligible=false,externalEvidenceStatus=globalRows.length?'unverified-session-display-only':'unknown';
   // ⛔ 真正的全市场温度：基于全A实时快照，不是精选池前60只的删减版
-  const stocks = S.stocks || [];
-  const {rows:valid,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(stocks,Date.now());
+  const stocks = S.stocks || [],marketPublication=S.marketAcquisition;
+  const marketRoster=marketPublication?.listings?.day&&typeof exchangeRoster!=='undefined'
+    ?exchangeRoster.forDay(marketPublication.listings.day):null;
+  const {rows:valid,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(stocks,Date.now(),{
+    roster:marketRoster,acquisition:marketPublication,snapshotVersion:S.stocksVersion,stockSnapshotAt:S.stocksAt});
   const upN = valid.filter(s => s.pct > 0).length;
   const downN = valid.filter(s => s.pct < 0).length;
   const flatN = valid.length - upN - downN;
@@ -892,7 +915,10 @@ function marketMood() {
   const fmtExternal=x=>x===null?'未知':(x>0?'+':'')+x.toFixed(2)+'%';
   evidence.push(`外围观察：美股${fmtExternal(usAvg)} · 港股${fmtExternal(cnAvg)}（原交易时段未核验，不参与当前温度评分）`);
   evidence.push(`有效报价样本：涨${upN} / 跌${downN} / 平${flatN}（涨跌比 ${Math.round(upRatio * 100)}%；采集${breadthQuality.uniqueSymbols}只，排除${breadthQuality.excludedSymbols}只；非全市场认证）`);
-  evidence.push(`涨跌停：涨停${ztN}家 · 跌停${dtN}家（${dtSrc}）`);
+  evidence.push(breadthQuality.universeSize===null
+    ? '名册覆盖：缺少同批已核验交易所名册，仅作样本观察；市值独立分母未知'
+    : `名册覆盖：${valid.length}/${breadthQuality.universeSize}（${Math.round(breadthQuality.coverage*100)}%），逐板块同门核验；市值独立分母未知`);
+  evidence.push(`样本涨跌停：涨停${ztN}家 · 跌停${dtN}家（${dtSrc}）`);
   // ── 涨停池封板质量（硬板/开板回封）—— 只作情绪展示，不进 envCold 降级判据（不放宽/收紧推送闸门）──
   const _bq = boardQualityOf(S.ztDay === todayStr() ? S.ztPool : []);
   if (_bq.hardRate != null) evidence.push(`涨停池封板：硬板${_bq.hard}只 · 开板回封${_bq.weak}只${_bq.missing ? `（${_bq.missing}只缺炸板数据）` : ''} · 硬板率${_bq.hardRate}%`);
@@ -915,8 +941,10 @@ function marketMood() {
   // ── 一句话结论（手机速览页第一屏大字用）：动作词 → 「今天能不能做」 + 一句话真实理由 ──
   // ⛔ 只做展示层翻译，不改 advice 判定逻辑（那是仓位/推送闸门口径，另案处理）。
   const _verdictMap = { '加仓': '今天能做', '减仓': '今天谨慎', '空仓': '今天别做', '观望': '今天观望' };
-  const verdict = _verdictMap[advice] || '今天观望';
-  const why = [mood, upN >= downN ? '涨多跌少' : '跌多涨少', mktFlow != null ? (mktFlow > 0 ? '资金净流入' : mktFlow < 0 ? '资金净流出' : '资金净额为零') : '', '涨停' + ztN + '家'].filter(Boolean).join('，');
+  const verdict = breadthQuality.decisionEligible ? (_verdictMap[advice] || '今天观望') : '市场资料待核验';
+  const why = breadthQuality.decisionEligible
+    ? [mood, `样本涨${upN}/跌${downN}/平${flatN}`, mktFlow != null ? (mktFlow > 0 ? '资金净流入' : mktFlow < 0 ? '资金净流出' : '资金净额为零') : '', '样本涨停' + ztN + '家'].filter(Boolean).join('，')
+    : `未判定，样本涨${upN}/跌${downN}/平${flatN}，${breadthQuality.decisionMissingReason||'覆盖证据不足'}`;
   return {
     usAvg:usAvg===null?null:+usAvg.toFixed(2),cnAvg:cnAvg===null?null:+cnAvg.toFixed(2),mood,
     externalDecisionEligible,externalEvidenceStatus,usAnalysisAvg:null,cnAnalysisAvg:null,temperatureBasis:'domestic-evidence-only',
@@ -1632,8 +1660,11 @@ function computeBreadth() {
   //    也不要用旧快照造一条假的今天。⛔ 判据走 quoteBasis()（与 reviewDataDay 同口径）。
   const _qb = quoteBasis(15 * 60 * 1000);
   if (!_qb.isToday) return null;
-  const {rows:arr,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(S.stocks,Date.now());
-  if (arr.length < 200) return null;
+  const marketPublication=S.marketAcquisition,marketRoster=marketPublication?.listings?.day
+    ?exchangeRoster.forDay(marketPublication.listings.day):null;
+  const {rows:arr,quality:breadthQuality}=require('./src/core/market-breadth').currentMarketRows(S.stocks,Date.now(),{
+    roster:marketRoster,acquisition:marketPublication,snapshotVersion:S.stocksVersion,stockSnapshotAt:S.stocksAt});
+  if (arr.length < 200 || !breadthQuality.decisionEligible) return null;
   const pcts = arr.map(s => +s.pct).sort((a, b) => a - b);
   const avg = +(pcts.reduce((a, c) => a + c, 0) / pcts.length).toFixed(2);
   const med = +pcts[Math.floor(pcts.length / 2)].toFixed(2);
@@ -1649,18 +1680,23 @@ function computeBreadth() {
   }
   const xl = _mean(bk.xl), lg = _mean(bk.l), md = _mean(bk.m), sm = _mean(bk.s), xs = _mean(bk.xs);
   const idx = S.marketBeta[normDate(todayStr())];      // 三个指数平均（旧口径，留作对照物）
+  // A partial set of vendor market-cap fields cannot establish a market-wide
+  // size effect. Keep descriptive group means, but require every roster member.
+  const weightPullEligible=breadthQuality.missingUniverseSymbols===0&&
+    breadthQuality.capitalObserved===breadthQuality.universeSize&&breadthQuality.capitalMissing===0;
   // 「护指数拉权重」：超大市值明显强于小微盘（差 ≥1.5 个百分点）
-  const weightPull = !!(xl != null && xs != null && (xl - xs) >= 1.5);
+  const weightPull = weightPullEligible?!!(xl != null && xs != null && (xl - xs) >= 1.5):null;
   // 「假红盘」：指数翻红，但个股平均是负的、或上涨家数不到一半
   const fakeGreen = !!(Number.isFinite(idx) && idx > 0 && (avg < 0 || upRatio < 45));
   const notes = [];
-  if (fakeGreen) notes.push(`指数${idx > 0 ? '+' : ''}${idx}%看似红盘，但全市场个股平均${avg}%、上涨家数仅${upRatio}% —— 指数是权重撑的，个股体验差`);
-  if (weightPull) notes.push(`超大市值(≥500亿)平均${xl > 0 ? '+' : ''}${xl}% vs 微盘(<20亿)${xs > 0 ? '+' : ''}${xs}%，资金在拉权重`);
+  if (fakeGreen) notes.push(`指数${idx > 0 ? '+' : ''}${idx}%看似红盘，但名册内合格样本平均${avg}%、上涨家数占比仅${upRatio}% —— 指数是权重撑的，个股体验差`);
+  if (weightPull===true) notes.push(`名册内超大市值(≥500亿)平均${xl > 0 ? '+' : ''}${xl}% vs 微盘(<20亿)${xs > 0 ? '+' : ''}${xs}%，资金在拉权重`);
   const b = {
     time: new Date().toLocaleTimeString('zh-CN'), day: _qb.day, at: breadthQuality.oldestQuoteAt, n: arr.length, breadthQuality, upRatioBasis:'up/(up+down); excludes flat',
     avg, med, upRatio, up, down: dn, idx: Number.isFinite(idx) ? idx : null,
-    xl, l: lg, m: md, s: sm, xs, fakeGreen, weightPull,
-    distort: fakeGreen || weightPull, note: notes.join('；')
+    xl, l: lg, m: md, s: sm, xs, fakeGreen, weightPull, weightPullEligible,
+    weightPullStatus:weightPullEligible?'observed-unverified':'unknown-incomplete-roster-capital-fields',
+    distort: fakeGreen || weightPull===true, note: notes.join('；')
   };
   S.breadth[normDate(todayStr())] = b;
   atomicWrite(BREADTH_FILE, JSON.stringify(S.breadth));
@@ -11226,8 +11262,15 @@ function savePushGov() {
     // presence/value. Ordinary valid quotas must not erase or unlock that domain.
     const text = JSON.stringify(doc);
     if (atomicWrite(PUSH_GOV_FILE, text) !== true) return blockPushGovStorage('pushgov-write-unconfirmed');
-    const fd = fs.openSync(PUSH_GOV_FILE, 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-    const dir = fs.openSync(path.dirname(PUSH_GOV_FILE), 'r'); try { fs.fsyncSync(dir); } finally { fs.closeSync(dir); }
+    // Windows 对只读文件句柄执行 fsync 会返回 EPERM；刚完成原子替换的文件须用可写句柄同步。
+    const fd = fs.openSync(PUSH_GOV_FILE, process.platform === 'win32' ? 'r+' : 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    const dir = fs.openSync(path.dirname(PUSH_GOV_FILE), 'r');
+    try {
+      try { fs.fsyncSync(dir); } catch (error) {
+        // Windows 不支持经 Node fsync 目录项；仍实际尝试，EIO 等其他错误继续失败关闭。
+        if (process.platform !== 'win32' || !['EACCES', 'EPERM', 'EINVAL', 'EISDIR'].includes(error?.code)) throw error;
+      }
+    } finally { fs.closeSync(dir); }
     if (fs.readFileSync(PUSH_GOV_FILE, 'utf8') !== text) return blockPushGovStorage('pushgov-readback-unconfirmed');
     _pushGovPersistence.text = text; _pushGovPersistence.document = doc;
     if (doc.messageQuota && !_pushGovPersistence.quotaBlocked) _pushGovPersistence.quota = doc.messageQuota;
@@ -11235,15 +11278,8 @@ function savePushGov() {
   } catch { return blockPushGovStorage('pushgov-write-unconfirmed'); }
 }
 loadPushGov();
-// Commit the initial capture checkpoint before serving reads. A new
-// writer can prove only this instant onward. Never repair an existing,
-// unreadable, legacy or replica archive here, and never write on GET.
-if (_pushGovPersistence.loaded && !_pushGovPersistence.error &&
-    _pushGovPersistence.text === null && _pushGovPersistence.assistantHistory &&
-    !_pushGovPersistence.assistantHistoryBlocked && !isReplica() &&
-    String(S.config?.pushRole || 'primary') === 'primary') {
-  savePushGov();
-}
+// 空文件上的初始采集边界先只保留在内存；未提交的检查点不是持久化回执。
+// 首个有效业务转换仍由原唯一写入器提交，读取及非法记录不得创建索引文件。
 
 // Insert these helpers beside the existing governance persistence block.
 function readAssistantDispatchLog({ day, eventId } = {}) {
@@ -13784,7 +13820,8 @@ function nextPlanUniverse() {
       from,
       reason: s.reason || '',   // ⛔ 供主线归并识别当日真实驱动（themeKeyOf 优先看 reason）
       limitUpCount: boardHeight(s), sealAmount: Number.isFinite(s.sealAmount)&&s.sealAmount>=0?s.sealAmount:null,
-      floatCap: s.floatCap ?? null, amount: s.amount ?? null, breakCount: s.breakCount,
+      // totalCap (vendor tshare / 总市值) stays distinct from floatCap (ltsz / 流通市值).
+      floatCap: s.floatCap ?? null, totalCap: s.totalCap ?? null, amount: s.amount ?? null, breakCount: s.breakCount,
       // Retain the uncoerced original input for fourteen-rule research only.
       fourteenRaw: { ...s },
     });
@@ -15142,6 +15179,9 @@ function sharedMarketRead(kind,edit) {
   if(acquisition&&acquisition.snapshotVersion===S.stocksVersion&&
     (!day||day.replaceAll('-','')===new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-','')))
     state.marketAcquisition=acquisition;
+  if(kind==='state'&&acquisition?.snapshotVersion===S.stocksVersion&&
+    acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
+    state.marketQuoteGovernance=acquisition.quoteGovernance;
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
   if(kind==='state'&&state.exchangeListing?.listed&&state.ztReviewPoolMeta){
     const date=state.exchangeListing.day;
@@ -22493,6 +22533,11 @@ function scanYiEr(state=S,trace=null) {
     if (secStrength.inflowSum >= 1e8) { prob += 2; why.push('主线资金涌入'); }
     why.push('主流·' + _ml.reason);   // ge 轮：把"为什么推它"写在依据里，不瞎推
     prob = Math.max(15, Math.min(92, Math.round(prob)));
+    const _ogr=typeof overnightGapRiskOf==='function'?overnightGapRiskOf(z,flags,state,historical):null;
+    if(typeof OvernightGapRisk!=='undefined'&&OvernightGapRisk.riskOverridesOpportunity(_ogr)){
+     trace?.set(z.code,{status:'excluded',score:prob,reason:'独立次日低开风险否决'});
+     continue;
+    }
     const _fz = fusedProb(z.code, z.name, historical?k.rows:krowsOf(z.code), 'yier', prob,undefined,historical);
     const useProb = _fz.prob;
     if (!Number.isFinite(useProb)||useProb < ZT_INFER_PUSH_PROB) {
@@ -22706,6 +22751,11 @@ function scanLianbanRelay(state=S,trace=null) {
       if (secStrength.inflowSum >= 1e8) { prob += 2; why.push('主线资金涌入'); }
       why.push('主流·' + _ml.reason);   // ge 轮：把"为什么推它"写在依据里，不瞎推
       prob = Math.max(15, Math.min(92, Math.round(prob)));
+      const _ogrL=typeof overnightGapRiskOf==='function'?overnightGapRiskOf(z,flags,state,historical):null;
+      if(typeof OvernightGapRisk!=='undefined'&&OvernightGapRisk.riskOverridesOpportunity(_ogrL)){
+       trace?.set(z.code,{status:'excluded',score:prob,reason:'独立次日低开风险否决'});
+       continue;
+      }
       const _fz = fusedProb(z.code, z.name, historical?k.rows:krowsOf(z.code), 'lianban', prob,undefined,historical);
       const useProb = _fz.prob;
       if (!Number.isFinite(useProb)||useProb < ZT_INFER_PUSH_PROB) {
@@ -22921,6 +22971,13 @@ function scanYiErAuction() {
     // 竞价门槛：高开≥2% 且 主力净占比>0 且 竞价金额居前35%
     const good = (a.auctionPct || 0) >= 2 && (a.mainPct || 0) > 0;
     if (!good) continue;
+    // Independent next-day low-open risk: a real 9:25 auction gap must not be
+    // masked by a high opportunity score. Opportunity scores stay untouched.
+    const _ts=(typeof todayStr==='function')?todayStr():'';
+    const _aDay=/^\d{8}$/.test(_ts)?_ts.slice(0,4)+'-'+_ts.slice(4,6)+'-'+_ts.slice(6,8):null;
+    const _ogrA=typeof overnightGapRiskOf==='function'?overnightGapRiskOf(a,null,S,false,
+     Number.isFinite(a.auctionPct)?a.auctionPct:undefined,_aDay):null;
+    if(typeof OvernightGapRisk!=='undefined'&&OvernightGapRisk.riskOverridesOpportunity(_ogrA))continue;
     // 额外加分：高开≥5%且量能前5% = 极强
     const strong = (a.auctionPct || 0) >= 5 && ((zi && zi.score) || 0) >= 60;
     out.push({
@@ -26821,6 +26878,9 @@ function handle(req, res, u, body) {
           scored,matched,knownAt:retained.knownAt};
       }
     }
+    const acquisition=S.marketAcquisition;
+    if(acquisition?.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
+      diag.marketQuoteGovernance=acquisition.quoteGovernance;
     const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);
     return json(res, {...diag,clientDiagnostics:clientJournal.status(),publicComparisons,focusRuntime:{
       isolated:process.env.V6_ISOLATED_BOOT_SMOKE==='1',readAt:Date.now()

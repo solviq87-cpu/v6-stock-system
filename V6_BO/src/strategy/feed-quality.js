@@ -1,6 +1,7 @@
  'use strict';
 const {barsToIndicators}=require('./historical-indicators');
 const {barOwnersMatch,aShareIdentity,completeOHLCV}=require('./kline-bar-validation');
+const {dailyModelClock,clockFields}=require('./model-evidence-clock');
 const SOURCES=new Set(['eastmoney','tonghuashun','akshare','simulated','imported']);
 const num=x=>typeof x==='number'&&Number.isFinite(x);
 const scalarNumber=x=>num(x)||(typeof x==='string'&&x.trim()!==''&&Number.isFinite(Number(x)));
@@ -49,7 +50,7 @@ function validateBars(bars,{requireDates=false}={},checkConflicts){
 // consumers that independently quarantine each disputed bar may use it.
 function validateHistoricalBarStructure(bars,options){return validateBars(bars,options,false);}
 function validateHistoricalBars(bars,options){return validateBars(bars,options,true);}
-function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,indicatorContext}={}){
+function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,indicatorContext,barEvidenceAsOf}={}){
  const errors=[],warnings=[],safeStock=stock&&typeof stock==='object'?stock:{},feed=safeStock.feed&&typeof safeStock.feed==='object'?safeStock.feed:{},bars=safeStock.bars;
  const validClock=validTime(now);
  const validTimestamp=validTime(feed.timestamp);
@@ -57,7 +58,7 @@ function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,in
  if(provenanceRows.some(disputed))errors.push('行情或历史K线来源冲突，禁止用于研究信号');
  const simulated=provenanceRows.some(row=>flagged(row,['simulated','synthetic','mock','fixture','test'])||tagged(row,syntheticTag));
  const historical=provenanceRows.some(row=>flagged(row,['imported','readOnlyBackup'])||tagged(row,historicalTag));
- let barDate=null,barAgeDays=null;
+ let barDate=null,barAgeDays=null,lateBarCount=0,lateBarIndex=-1;
  const validAge=num(maxAgeMs)&&maxAgeMs>=0;
  if(!validClock||!validAge)errors.push('行情校验时间或新鲜度阈值无效');
  if(!SOURCES.has(feed.source))errors.push('缺少受支持的行情来源');
@@ -69,6 +70,21 @@ function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,in
   if(now-feed.timestamp>maxAgeMs)warnings.push('行情超过允许延迟');
  }
  if(!Array.isArray(bars)||bars.length<27)errors.push('历史K线少于27根');
+ // Dated replay must reject a declared future receipt before any original
+ // strategy consumes the bars. Fully undeclared legacy rows keep their old
+ // unverified contract; an explicit clock/finality declaration is strict.
+ if(barEvidenceAsOf!==undefined){
+  if(!validTime(barEvidenceAsOf))errors.push('历史K线证据截止时点无效');
+  else if(Array.isArray(bars))for(let i=0;i<bars.length;i++){
+   const bar=bars[i];if(!bar||typeof bar!=='object')continue;
+   const declared=[...clockFields,'complete','closed','isClosed','final'].some(k=>Object.hasOwn(bar,k));
+   if(!declared)continue;
+   const close=Date.parse(bar.date+'T15:00:00+08:00');
+   if(!Number.isFinite(close)||dailyModelClock(bar,close,false)>barEvidenceAsOf){
+    lateBarCount++;lateBarIndex=i;errors.push(`第${i}根K线证据在评估时点后才可用或未完成`);break;
+   }
+  }
+ }
  const ind=barOwnersMatch(safeStock,bars)?barsToIndicators(bars,indicatorContext):
   {valid:false,ready:false,reason:'历史K线证券或市场身份不一致'};
  if(!ind.valid)errors.push(ind.reason);
@@ -108,8 +124,10 @@ function validateFeed(stock,{now=Date.now(),maxAgeMs=900000,requireReal=false,in
  if(safeStock.isST||safeStock.suspended||safeStock.tradable===false)warnings.push('风险或不可交易标的');
  if(simulated)warnings.push('模拟行情，禁止作为实盘信号');
  if(historical)warnings.push('导入历史数据，非实时行情');
- return {usable:errors.length===0,fresh:errors.length===0&&validClock&&validAge&&validTimestamp&&feed.timestamp<=now&&now-feed.timestamp<=maxAgeMs,
-  source:feed.source||null,timestamp:validTimestamp?feed.timestamp:null,simulated,historical,
+ const feedFresh=validClock&&validAge&&validTimestamp&&feed.timestamp<=now&&now-feed.timestamp<=maxAgeMs;
+ const visiblePrefixResearchEligible=lateBarCount===1&&lateBarIndex===(Array.isArray(bars)?bars.length-1:-1)&&errors.length===1&&feedFresh;
+ return {usable:errors.length===0,fresh:errors.length===0&&feedFresh,
+  source:feed.source||null,timestamp:validTimestamp?feed.timestamp:null,simulated,historical,visiblePrefixResearchEligible,
   barDate,barAgeDays,freshnessBasis:'feed-timestamp-only',errors,warnings,indicatorReady:ind.valid&&ind.ready};
 }
 // Count the entire input before evaluating any candidate. The first copy of
@@ -129,7 +147,7 @@ function applyScanIdentityGate(quality,symbol,counts){
  const key=scanKey(symbol);
  if(!key||counts.get(key)!==1){
   quality.errors.push(key?'重复股票代码':'股票代码缺失');
-  quality.usable=false;quality.fresh=false;
+  quality.usable=false;quality.fresh=false;quality.visiblePrefixResearchEligible=false;
  }
  return quality;
 }

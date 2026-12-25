@@ -1,0 +1,53 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-77",
+ "workItem": "研究尝试覆盖诊断（factors.attemptCoverage）接进治理报告只读回执",
+ "capturedAt": "2026-12-24T19:22:00+08:00",
+ "baselineHead": "44658d5",
+ "scope": "V6_BO/src/core/fayo-research-governance.js、V6_BO/src/core/intelligence-research.js（仅 :1042 传参一行）、新增 V6_BO/tests/governance-factor-attempt-coverage-readout.test.mjs（190 行，5 用例）、新增本证据。与已提交 WB-69 行业多期限 IC 回执完全同型、不同能力；不新增接口/请求/状态枚举/阈值/审批逻辑，不改缓存投影合同、正式权重或正式签收状态。",
+ "rootCause": "V6_BO/src/core/intelligence-research.js:1015 用 research-cohort-coverage.js#researchCohortCoverage 已算出 report.factors.attemptCoverage（mode='research-attempt-coverage-v1'、status/attempts/aligned/excluded/duplicateChecks/coverage/reasons、factors[] 逐因子 factorId/attempts/observed/unknown/observedZero/aligned/notAlignedOrUnknown/coverage、canTrade/canApprove/productionWeightsChanged 全 false），随 report 与 hash(report) 返回；但 :1042 的 buildGovernance 不传该字段，治理回执与前端都拿不到，实测 attemptCoverage 文件外生产消费者为 0。",
+ "modules": [
+  {
+   "id": "WB-77-A",
+   "workItem": "buildGovernance 新增 factorAttemptCoverageReadout 并透传",
+   "consumer": "src/server/research-workspace-job.js:272 → buildIntelligenceResearch → report.governance → hash(report) → src/core/research-governance-cache.js#project（sourceFingerprint 绑定）与 server.js 治理回执；不新增接口，缓存投影合同未动。",
+   "implementation": "fayo-research-governance.js:305-370 复用 :287 industryHorizonReadout 的 unknown 骨架，新增 ATTEMPT_COVERAGE_NOTE/FLAGS/LIMITATIONS/FACTOR_FIELDS、attemptCoverageReason 严格校验与 factorAttemptCoverageReadout(coverage,{now})；:371 buildGovernance 签名增可选 factorAttemptCoverage=null；:388 返回对象在 industryHorizonReadout 后并列追加 factorAttemptCoverageReadout。严格校验 mode==='research-attempt-coverage-v1'、status∈{observed-coverage,no-observations,unknown}、attempts/aligned/excluded/duplicateChecks 非负安全整数且 aligned+excluded<=attempts、coverage 为 null 或 [0,1] 有限数、reasons 值为非负整数、factors[] 每项 factorId 非空唯一且逐因子满足 observed+unknown===attempts、aligned+notAlignedOrUnknown===attempts、observedZero<=observed、aligned<=observed、coverage 与 aligned/attempts 算术自洽、canTrade/canApprove/productionWeightsChanged 全 false、asOf 用 buildGovernance 现有 now；任一不符或缺档/未来 now 一律 unknown 固定空字段 + 可核 reason，未观测不写成失败或零、不补造 factors。合法时输出 descriptive-unverified 与固定白名单字段，注明「描述性尝试覆盖，不是因子晋级、训练批准或交易权限；未知不填 0」。既有 decay/factors/modelComparison/modelHistory/environments/probability/executionAttribution 与五个标志逐字不变。intelligence-research.js:1042 仅在 industryHorizonAudit 后加 factorAttemptCoverage:factors.attemptCoverage，其余透传与 hash(report) 不变。",
+   "before": "git show HEAD 覆盖两个生产文件后新测试 5 项 1 pass / 4 fail（#2 真实消费者投影、#3 no-observations/unknown、#4 反例、#5 HEAD 基线指纹合同）。",
+   "after": "恢复修复版 5 pass / 0 fail。",
+   "test": "tests/governance-factor-attempt-coverage-readout.test.mjs（190 行，5 用例）纯内存直调 buildIntelligenceResearch / buildGovernance；断言合法 observed-coverage 时字段与 researchCohortCoverage 直接调用一致、no-observations/unknown 保持未知且保留原因、篡改状态/算术不自洽/非有限 coverage/重复 factorId/canTrade:true/未来 now 一律 unknown、既有 governance 其它字段（含 industryHorizonReadout 与五个标志）与 HEAD 基线逐字段一致、report.hash 仅因新增字段变化而不得破坏既有指纹合同。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 fayo-research-governance.js 的 :305-370 与 :371/:388 接线、intelligence-research.js:1042 一行透传，确认既有 governance 字段与五个标志未动、缓存投影合同未改、hash(report) 结构不变。",
+  "adjacent": "实现代理 5 文件组合（fayo-research-governance / governance-industry-horizon-readout / research-governance-cache / intelligence-research / research-cohort-coverage）：HEAD 态 54/54、修复版 54/54，失败编号集合均为空、逐条一致；既有 Windows 0700/0600/flock/HTTP 夹具门不在该定向组合内，不计通过也未绕过。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-06；C37/C03 定向与 HEAD 独立基线工作树失败编号逐条一致。",
+  "projectCheck": "npm run check exit=0、failures=[]；git diff --check=0；三个文件 node --check 全通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "两个生产文件均在 diagnosticImplementationManifest 的 455 文件闭包内。实测改前 541fb4a8b931d4ac111287c0747200bbc8219ef1c310a6f2cd3fd77deb12878c、改后 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356；HEAD 态复测仍为 541fb4…，并行代理的 public/assets、public/nova 文件均不在闭包内，故变化完全由本批两个生产文件产生。intelligence-evolution.js:352 的旧诊断复用按既有 fail-closed 失效需重跑。",
+  "distinction": "与 factor-candidate-prereg.js 的 policyFiles 预注册算法源码指纹是不同机制；两文件均不在 policyFiles(16)/SEEDS(26)/research-workspace.js:15 files(24)/signal-rule-manifest.js:5 FILES(25) 四份名单内，未改任何名单、SEEDS、intelligence-evolution.js 或正式签收状态。"
+ },
+ "tradeoffs": [
+  "沿用 WB-69 的 unknown 骨架与固定字段白名单，避免另造一套治理回执结构；逐因子算术自洽作为强约束，缺档不补造 factors。",
+  "只读回执挂在 governance 对象上，不改 research-governance-cache.js#project 的 sourceFingerprint/day/status/reasons 投影合同，也不改前端。",
+  "implementationFingerprint 变化按既有 fail-closed 机制如实登记，不绕过、不改写诊断复用判定。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "src/core/research-cohort-coverage.js、src/core/research-governance-cache.js、public/nova/intelligence-view.mjs、server.js 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 fayo-research-governance.js 的 :305-370 与 :371/:388 接线、intelligence-research.js:1042 一行透传，删除新增测试与本文档即可恢复旧治理回执；implementationFingerprint 恢复后旧诊断复用按既有 fail-closed 规则自然恢复。不涉及历史档案、账户文件、通知或部署。"
+}

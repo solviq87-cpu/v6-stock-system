@@ -2033,6 +2033,7 @@ function diagnostics(ctx){
   const d=projectReadinessDiagnostics(ctx.state?.systemReadiness,{expectedVersion:ctx.auth?.appVer});
   const known=v=>v==null?'待核验':String(v),labels={normal:'已有回执','missing-data':'缺证据',unconfigured:'未配置',failed:'失败','historical-snapshot':'历史观察',unverified:'待核验'};
   if(d.status!=='observed')return panel('后端原始运行回执','当前不能确认该回执的版本、时钟或完整性。',notice(d.status));
+  const dtl=d.dtlDataReceiptReadiness,registry=d.dtlRerunConsumerRegistry;
   const missing=d.components.filter(r=>r.status!=='normal').length,gaps=d.gaps,distribution=summarizeReadinessDisplay(d);
   return panel('后端原始运行回执','仅核对原权威快照；未授权补证、重启、通知或交易。',notice((d.instanceRole==='primary'?'主实例':'只读副本')+' · 后端版本 '+known(d.version)+' · 原回执 '+date(d.asOf)+' · 距当前 '+Math.floor(d.ageMs/1000)+' 秒'),
    el('div',{class:'fy-metrics'},metric('运行回执非正常项',missing+' / '+d.components.length),metric('外部待验条件',d.dependencies.filter(r=>!r.ready).length+' / '+d.dependencies.length),metric('原证据缺口',gaps?gaps.rows.length:'待核验')),
@@ -2046,6 +2047,74 @@ function diagnostics(ctx){
       (d.localWorkflowReceipts.pendingGroups?'待复核原候选编号：'+d.localWorkflowReceipts.pendingCandidateNumbers.join('、')+'。':'')+
       '仅为文件对照，不是完整任务或生产验收。核对时间 '+date(d.localWorkflowReceipts.observedAt):'本地回执文件对照未取得或校验失败，不能视为零缺口。'),
     d.requirementMapping?table([['模块',r=>r.id+' · '+r.title],['原治理编号',r=>r.governanceIds.join('、')],['需核实的证据',r=>r.requiredEvidence],['验收',r=>'待核验']],d.requirementMapping.rows):notice('需求映射未取得或校验失败，不能视为零缺口。')),
+   el('details',{class:'fy-details','data-readiness-detail':'dtl-receipts'},el('summary',{},'DTL 数据回执、消费者注册与证据状态（只读）'),
+    notice('仅显示原系统就绪面已通过严格形状门的三项 DTL 只读回执；回执缺失、字段或算术不符一律待核验，不补零、不把未注册写成已验收。'),
+    el('dl',{class:'fy-facts'},
+     el('div',{},el('dt',{},'DTL 数据回执准备 · 原范围'),el('dd',{},known(dtl?.scope))),
+     el('div',{},el('dt',{},'DTL 数据回执准备 · 条件 / 检查'),el('dd',{},dtl?dtl.conditionCount+' / '+dtl.checkCount:'待核验')),
+     el('div',{},el('dt',{},'DTL 数据回执准备 · 状态计数'),el('dd',{},dtl?Object.entries(dtl.counts).map(([key,value])=>key+' '+value).join(' · '):'待核验')),
+     el('div',{},el('dt',{},'DTL 数据回执准备 · 未知证据键'),el('dd',{},dtl?String(dtl.unknownEvidenceKeyCount):'待核验')),
+     el('div',{},el('dt',{},'DTL 重跑消费者注册 · 已完整注册 / 总键'),el('dd',{},registry?registry.fullyRegistered+' / '+registry.totalKeys:'待核验')),
+     el('div',{},el('dt',{},'DTL 重跑消费者注册 · consume / withdraw'),el('dd',{},registry?registry.registeredConsume+' / '+registry.registeredWithdraw:'待核验')),
+     el('div',{},el('dt',{},'DTL 重跑消费者注册 · 缺口'),el('dd',{},registry?String(registry.gapCount):'待核验')),
+     el('div',{},el('dt',{},'DTL 证据状态'),el('dd',{},known(d.dtlEvidenceStatus))),
+     el('div',{},el('dt',{},'DTL 回执观察时间'),el('dd',{},dtl?date(dtl.asOf):'待核验'))),
+    notice(dtl?'DTL 数据准备：验收声明 '+dtl.acceptanceClaimed+' · 完整覆盖 '+dtl.completeCoverage+' · 实际派发 '+dtl.actualDispatch+' · 仅研究 '+dtl.researchOnly+' · 可交易 '+dtl.canTrade+'。':'DTL 数据准备回执未取得或校验失败，状态计数不显示为零。'),
+    notice(registry?'DTL 消费者注册：验收声明 '+registry.acceptanceClaimed+' · 可交易 '+registry.canTrade+' · 仅研究 '+registry.researchOnly+'，仅为原注册表对照。':'DTL 消费者注册表未取得或校验失败，注册缺口不显示为零。'),
+    notice('仅为原注册表缺口对照，不等于验收声明或生产注册完成；不补造消费者、不生成交易或通知入口。'),
+    registry?(registry.gaps.length?table([['原注册键',r=>known(r.key)],['原条件编号',r=>Array.isArray(r.conditionIds)&&r.conditionIds.length?r.conditionIds.join('、'):'待核验'],['原 owner',r=>known(r.owner)],['类别',r=>known(r.kind)],['缺失动作',r=>Array.isArray(r.missingActions)&&r.missingActions.length?r.missingActions.join('、'):'待核验'],['缺口',r=>known(r.gap)],['处理约定',r=>known(r.resolution)]],registry.gaps.slice(0,128)):notice('原注册表缺口逐行回执为空（缺口 0）；不补造缺口行，也不显示为零缺口验收。')):notice('原注册表缺口逐行回执未取得或校验失败，逐项字段待核验，不能显示为零。'),
+    (()=>{const receipt=ctx.state?.systemReadiness?.dtlDataReceiptReadiness;
+     const keys=['schemaVersion','scope','asOf','conditionCount','checkCount','counts','rows','fingerprint','unknownEvidenceKeyCount','acceptanceClaimed','completeCoverage','actualDispatch','researchOnly','canTrade','canNotify','canTrain','productionCertified'];
+     const rowKeys=['key','conditionIds','kind','owner','releaseCondition','nextAction','acceptanceClaimed','dispatchAllowed','status','missing','detail','receiptHash','receiptHashes','contentFingerprint'];
+     const statuses=['waiting-receipt','waiting-data','ready-to-consume','invalid-receipt'];
+     const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+     const ok=receipt&&typeof receipt==='object'&&!Array.isArray(receipt)&&
+      Object.keys(receipt).length===keys.length&&keys.every(k=>Object.hasOwn(receipt,k))&&
+      receipt.schemaVersion===1&&receipt.scope==='dtl-data27-receipt14-preparation-only'&&
+      receipt.asOf===d.asOf&&
+      ['conditionCount','checkCount','unknownEvidenceKeyCount'].every(k=>count(receipt[k])!==null)&&
+      Array.isArray(receipt.rows)&&receipt.rows.length===receipt.checkCount&&receipt.rows.length<=128&&
+      receipt.rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&
+       Object.keys(row).length===rowKeys.length&&rowKeys.every(k=>Object.hasOwn(row,k))&&
+       statuses.includes(row.status))&&
+      typeof receipt.fingerprint==='string'&&/^[a-f0-9]{64}$/.test(receipt.fingerprint)&&
+      receipt.acceptanceClaimed===false&&receipt.completeCoverage===false&&receipt.actualDispatch===false&&
+      receipt.researchOnly===true&&receipt.canTrade===false&&receipt.canNotify===false&&
+      receipt.canTrain===false&&receipt.productionCertified===false&&
+      receipt.counts&&typeof receipt.counts==='object'&&!Array.isArray(receipt.counts)&&
+      Object.keys(receipt.counts).every(key=>statuses.includes(key))&&
+      Object.values(receipt.counts).every(value=>count(value)!==null)&&
+      Object.values(receipt.counts).reduce((a,b)=>a+b,0)===receipt.checkCount&&
+      statuses.every(status=>(receipt.counts[status]??0)===receipt.rows.filter(row=>row.status===status).length);
+     const note=notice('仅逐行回显原系统就绪回执中已通过同形严格门的 DTL 数据回执准备 rows；范围、枚举、算术、指纹或键白名单任一不符则整段待核验，不补零、不派生派发或交易入口。');
+     if(!ok)return [note,notice('DTL 数据回执准备逐行明细未取得或校验失败，逐项字段待核验，不能显示为零。')];
+     if(!receipt.rows.length)return [note,notice('原数据回执准备逐行明细为空（检查 0）；不补造检查行，也不显示为零缺口验收。')];
+     return [note,table([['原检查键',r=>known(r.key)],['状态',r=>known(r.status)],['原条件编号',r=>Array.isArray(r.conditionIds)&&r.conditionIds.length?r.conditionIds.join('、'):'待核验'],['类别',r=>known(r.kind)],['原 owner',r=>known(r.owner)],['待补证据',r=>Array.isArray(r.missing)&&r.missing.length?r.missing.join('、'):'待核验'],['原核对动作',r=>known(r.nextAction)]],receipt.rows.slice(0,128))];
+    })()),
+   (()=>{const wa=d.resources?.workerAdmission;
+    const pressure=v=>v?'后台 '+known(v.background)+' · 风险 '+known(v.risk):'待核验';
+    const kinds=v=>Array.isArray(v)&&v.length?v.slice(0,128).join('、'):'待核验';
+    const rows=wa?[
+     {name:'declaredAdmissionPressure',scope:known(wa.scope),value:pressure(wa.declaredAdmissionPressure)},
+     {name:'admissionPressure',scope:known(wa.adaptiveAdmission?.scope),value:pressure(wa.admissionPressure)},
+     {name:'admissionPressureBasis',scope:known(wa.scope),value:known(wa.admissionPressureBasis)},
+     {name:'adaptiveAdmission',scope:known(wa.adaptiveAdmission?.scope),value:known(wa.adaptiveAdmission?.status)+' · '+known(wa.adaptiveAdmission?.mode)+' · '+known(wa.adaptiveAdmission?.backgroundLimit)+' · '+known(wa.adaptiveAdmission?.backgroundState)},
+     {name:'localObservation',scope:known(wa.adaptiveAdmission?.localObservation?.sampleBasis),value:known(wa.adaptiveAdmission?.localObservation?.status)+' · '+known(wa.adaptiveAdmission?.localObservation?.logicalCpus)+' · '+known(wa.adaptiveAdmission?.localObservation?.availableBytes)+' · '+known(wa.adaptiveAdmission?.localObservation?.cooldownMs)},
+     {name:'optionalAdmission',scope:known(wa.optionalAdmission?.scope),value:known(wa.optionalAdmission?.status)+' · '+kinds(wa.optionalAdmission?.pausedKinds)},
+     {name:'runtimeOptionalAdmission',scope:known(wa.runtimeOptionalAdmission?.scope),value:known(wa.runtimeOptionalAdmission?.status)+' · '+kinds(wa.runtimeOptionalAdmission?.pausedKinds)},
+     {name:'pausedKinds',scope:known(wa.optionalAdmission?.scope),value:'进程启动 '+kinds(wa.optionalAdmission?.pausedKinds)+' · 进程内 '+kinds(wa.runtimeOptionalAdmission?.pausedKinds)}
+    ].slice(0,128):[];
+    return el('details',{class:'fy-details','data-readiness-detail':'worker-admission'},
+     el('summary',{},'共享线程准入门控回执（只读）'),
+     notice('仅回显原 worker-budget 组件已通过严格形状门的准入回执；范围、枚举、算术、标志或多余字段任一不符则整块待核验，不补零、不生成启停、恢复或通知入口。'),
+     el('dl',{class:'fy-facts'},
+      el('div',{},el('dt',{},'原组件范围'),el('dd',{},known(wa?.scope))),
+      el('div',{},el('dt',{},'准入门控回执 · 原范围'),el('dd',{},known(wa?.adaptiveAdmission?.scope))),
+      el('div',{},el('dt',{},'准入门控回执 · 依据'),el('dd',{},known(wa?.admissionPressureBasis))),
+      el('div',{},el('dt',{},'准入门控回执 · 观察'),el('dd',{},known(wa?.adaptiveAdmission?.localObservation?.status)))),
+     notice('原回执范围与状态为既有声明，不代表当前主机容量、进程内存或实际负载；逐项字段只作只读对照。'),
+     wa?table([['原回执',r=>r.name],['原范围',r=>r.scope],['状态 / 取值',r=>r.value]],rows):notice('准入门控回执未取得或校验失败，逐项字段待核验，不能显示为零。'))
+    })(),
    notice('原运行链路：在途 '+known(d.trace?.active)+' · 丢弃 '+known(d.trace?.dropped)+' · 淘汰 '+known(d.trace?.evicted)+' · 问题回执 '+known(d.trace?.issueStatus)+' · 计时回执 '+known(d.trace?.timingStatus)),
    ...['background','risk'].map(key=>{const lane=d.resources?.[key];return notice((key==='background'?'后台研究':'风险独立通道')+' · '+(lane?'线程 '+lane.active+'/'+lane.max+' · 声明内存 '+lane.declaredMb+'/'+lane.maxMb+' MiB':'资源回执待核验')+'（非实际主机内存）');}));
  }

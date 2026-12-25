@@ -29,7 +29,9 @@ function harness({env={},status=200,body=Buffer.from([0xc4,0xe3,0xba,0xc3]),fail
    return req;
   }}
  });
- vm.runInContext(['usesMarketProxy','nodeGetBytes','curlGet'].map(fn).join('\n')+'\nthis.read=nodeGetBytes;this.json=curlGet;',context);
+ const stateStart=source.indexOf('const wireMarks=new WeakMap();'),stateEnd=source.indexOf('function focusAdmission(',stateStart);
+ assert.ok(stateStart>=0&&stateEnd>stateStart,'wire provenance state');
+ vm.runInContext(source.slice(stateStart,stateEnd)+['wireBudget','usesMarketProxy','nodeGetBytes','curlGet'].map(fn).join('\n')+'\nthis.read=nodeGetBytes;this.json=curlGet;',context);
  return {read:context.read,json:context.json,calls,events,dirs,active:()=>active,destroyed:()=>destroyed};
 }
 test('a native request with no socket event still expires and releases its existing supplier slot',async()=>{

@@ -142,12 +142,77 @@ function strategyDashboard(ctx){
   return strategyDashboardReadout(data);
  },{readOnOpen:true});return p.root;
 }
+/* Read-only projection of the per-strategy criteria already returned by
+   /api/strategy/dashboard. Values are never inferred, defaulted to zero or
+   turned into an approval, a review conclusion or a new request. */
+const readoutText=value=>typeof value==='string'&&value.trim()?value:'未知';
+const readoutNumber=value=>finite(value)?format(value,2):'未知';
+const readoutDecision=value=>value===true?'通过':value===false?'未通过':'未知';
+const ruleObservations=Object.freeze({'negative-weight-match':'负权命中','condition-not-met':'未满足','input-unavailable':'缺少输入'});
+function strategyRulesReadout(row,incomplete=false){
+ const object=row&&typeof row==='object'&&!Array.isArray(row)?row:null;
+ const rawRules=object&&Array.isArray(object.rulesByStrategy)?object.rulesByStrategy:null;
+ const number=value=>incomplete?'未知':readoutNumber(value);
+ const text=value=>incomplete?'未知':readoutText(value);
+ const decision=value=>incomplete?'未知':readoutDecision(value);
+ const reasons=[];
+ if(incomplete)reasons.push('市场输入不全或评分未完成，服务端评分分量一律保持未知。');
+ if(!object)reasons.push('逐策略判据来源不是对象，保持未知。');
+ if(!rawRules)reasons.push('逐策略判据缺失或格式不符，保持未知，不补零、不推导评分。');
+ const finalScore=object?number(object.finalScore):'未知',riskPenalty=object?number(object.riskPenalty):'未知';
+ if(object&&!finite(object.finalScore))reasons.push('服务端总分非有限或缺失，保持未知。');
+ if(object&&!finite(object.riskPenalty))reasons.push('风险扣分非有限或缺失，保持未知。');
+ const rules=rawRules?rawRules.map(rule=>rule&&typeof rule==='object'&&!Array.isArray(rule)?rule:{}):[];
+ if(rawRules?.some(rule=>!rule||typeof rule!=='object'||Array.isArray(rule)))
+  reasons.push('存在非对象的逐策略条目，该条目分量保持未知。');
+ if(rules.some(rule=>['score','minScore','weight','multiplier','adjusted'].some(key=>!finite(rule[key]))))
+  reasons.push('存在非有限或缺失的逐策略评分分量，一律保持未知，不补零。');
+ const regimeParts=[],regime=object?object.regimeEvidence:null;
+ if(incomplete||regime==null)regimeParts.push(note('环境证据：未知（缺失或市场输入不全，不推导环境判定）。'));
+ else if(typeof regime==='string')regimeParts.push(facts([['环境证据',text(regime)]]));
+ else if(typeof regime==='object'&&!Array.isArray(regime)){
+  const entries=Object.entries(regime),flat=entries.filter(([,value])=>value==null||typeof value!=='object');
+  if(flat.length)regimeParts.push(facts(flat.map(([key,value])=>['环境证据 · '+key,
+   typeof value==='number'?number(value):val(value)])));
+  for(const [key,value]of entries)if(value!==null&&typeof value==='object')
+   regimeParts.push(note('环境证据 · '+key+'：子项不展开推算，保持未知。'));
+  if(!entries.length)regimeParts.push(note('环境证据：未知（无逐项字段）。'));
+ }else regimeParts.push(note('环境证据：未知（格式不符，不推导环境判定）。'));
+ const invalid=rules.some(rule=>rule.valid===false);
+ const columns=rawRules&&rules.length?table([{label:'策略',value:r=>text(r.name)},
+  {label:'判定',value:r=>decision(r.pass)},
+  {label:'配置',value:r=>r.valid===true?'有效':r.valid===false?'配置无效':'未知'},
+  {label:'规则分',value:r=>number(r.score)},{label:'门槛',value:r=>number(r.minScore)},
+  {label:'权重',value:r=>number(r.weight)},{label:'环境倍数',value:r=>number(r.multiplier)},
+  {label:'调整分',value:r=>number(r.adjusted)}],rules):
+  note('缺逐策略判据：逐项保持未知，不补零、不推导评分。');
+ const details=rawRules?rules.map((rule,index)=>{
+  const hits=incomplete?[]:arr(rule.hits),counter=incomplete?[]:arr(rule.counterEvidence),lines=[facts([
+   ['策略序号',index+1],['策略',text(rule.name)],['判定',decision(rule.pass)],
+   ['配置',rule.valid===false?'配置无效':rule.valid===true?'有效':'未知']])];
+  if(rule.valid===false)lines.push(note('配置无效：该策略的服务端配置无效提示，仅作只读核对。'));
+  for(const hit of hits){const entry=hit&&typeof hit==='object'&&!Array.isArray(hit)?hit:{};
+   lines.push(note('命中 · '+text(entry.label)+' · '+text(entry.id)+' · 权重 '+number(entry.weight)));}
+  for(const item of counter){const entry=item&&typeof item==='object'&&!Array.isArray(item)?item:{};
+   const label=Object.hasOwn(ruleObservations,entry.status)?ruleObservations[entry.status]:'待核对';
+   lines.push(note('反面或待核验条件 · '+label+' · '+text(entry.label)+' · 字段 '+text(entry.field)+' · 观测 '+number(entry.observedValue)));
+   if(label==='待核对')lines.push(note('反面条件状态未识别，保持未知，不补零、不推导。'));}
+  if(!hits.length&&!counter.length)lines.push(note('命中与反面或待核验条件：未知（服务端未提供可核条目）。'));
+  return section('策略 '+(index+1)+' · '+text(rule.name)+' · 命中与反面或待核验条件（只读）','',...lines);
+ }):[];
+ return section('逐策略判据（只读）','服务端评分分量仅作只读展示，未校准分值不代表胜率，不改变通过/拦截判定、不生成交易或通知入口。',
+  facts([['服务端总分',finalScore],['风险扣分',riskPenalty],['聚合状态',object?text(object.aggregationStatus):'未知']]),
+  ...regimeParts,
+  invalid?note('配置无效：存在 valid===false 的策略；仅作服务端配置无效提示，不改变通过/拦截判定，不作为已认证增益或复核结论。'):null,
+  columns,...details,...reasons.map(reason=>note(reason)));
+}
 export function strategyDashboardReadout(data){
   if(!data||!Array.isArray(data.items)||!Array.isArray(data.evidence?.missing)||
      (data.ok!==true&&(data.code!=='MARKET_INPUTS_INCOMPLETE'||!data.evidence.missing.length||data.items.length))||
      (data.evidence.missing.length&&data.items.length))throw Error('策略样本或市场输入状态冲突，未展示评分');
   const details=h('div',{class:'fy-stack'}),items=arr(data.items),choose=row=>{
-   details.replaceChildren(section(row.name+' / '+row.code,'各分量来自本次服务端评分。',metric(['trend','momentum','breakout','quality','reversal'].map((key,index)=>[['趋势','动量','突破','质量','反转'][index],finite(row.contributions?.[key])?format(row.contributions[key],2):'未知'])),facts([['策略版本',row.strategyVersion],['配置摘要',row.strategyConfigHash],['硬过滤',row.blocked===true?'已触发':row.blocked===false?'未触发':'未知'],['策略状态',row.regime],['命中原因',arr(row.reasons).join('；')||'尚无已提供原因']]),evidence('风险条件',row.risk)));
+   const incomplete=arr(data.evidence?.missing).length>0||data.code==='MARKET_INPUTS_INCOMPLETE'||data.ok!==true;
+   details.replaceChildren(section(row.name+' / '+row.code,'各分量来自本次服务端评分。',metric(['trend','momentum','breakout','quality','reversal'].map((key,index)=>[['趋势','动量','突破','质量','反转'][index],finite(row.contributions?.[key])?format(row.contributions[key],2):'未知'])),facts([['策略版本',row.strategyVersion],['配置摘要',row.strategyConfigHash],['硬过滤',row.blocked===true?'已触发':row.blocked===false?'未触发':'未知'],['策略状态',row.regime],['命中原因',arr(row.reasons).join('；')||'尚无已提供原因']]),evidence('风险条件',row.risk)),strategyRulesReadout(row,incomplete));
   };
   const deck=table([{label:'股票',value:row=>button(row.name+' '+row.code,()=>choose(row),'quiet')},{label:'服务端总分',value:row=>format(row.finalScore,2)},{label:'条件',value:row=>row.pass===true?'通过':row.pass===false?'观察':'未知'},{label:'硬过滤',value:row=>row.blocked===true?'已触发':row.blocked===false?'未触发':'未知'}],items);
   if(items.length)choose(items[0]);

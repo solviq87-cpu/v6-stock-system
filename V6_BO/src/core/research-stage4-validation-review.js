@@ -5,12 +5,14 @@ const crypto=require('node:crypto');
 const S=require('./research-workspace-store');
 const numeric=require('./numeric-factor-model.js');
 const {numericDiagnosticInputState}=require('./evolution-model-causality');
-const {fitOutOfDistributionBoundary}=require('./research-group-learning');
+const {fitOutOfDistributionBoundary,hierarchicalShrinkage,weightedEstimate}=require('./research-group-learning');
 const {interactionGainStudy}=require('./research-interaction-study');
 const {spearman}=require('./factor-redundancy');
 const Stats=require('./research-stats-validity');
-const TASKS=['E04','E05','E06','E08','F01','F02','F04','F05','F08'];
+const TASKS=['E03','E04','E05','E06','E07','E08','F01','F02','F04','F05','F08'];
 const LIMITS=Object.freeze({events:2000,numericRows:2000,scoringVectors:4,factors:12,cohortRows:2000,cohortGroups:24,candidates:20,wallMs:5000});
+// E07 decay is an explicit, fixed training assumption; the tunable value is capped.
+const DECAY_HALF_LIFE_DAYS=20,DECAY_HALF_LIFE_MAX_DAYS=90;
 const SYSTEMS=['fourteen','bazi','gpt','python'];
 const finite=x=>typeof x==='number'&&Number.isFinite(x),time=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
 const day=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -66,6 +68,60 @@ function pairedReviews(cohorts,asOf){
    '四体系不相加投票；固定十四条作为对照，未按本次收益选择对照。',
    '先按信号日形成共同样本的配对均值。HAC以已观测信号日序列至多5滞后，无缺口补零；未认证等间隔交易日、跨日独立或平稳。',
    '重叠5日标签仍有跨期依赖；这里只做描述性误差/影响诊断，不给策略优越性、因果或精确概率认证。']}));
+}
+const SHRINKAGE_LIMITS=Object.freeze(['E03 只读复用原共同候选的四体系 pass/fail 计数；分组身份、successes 与 trials 均来自已核验回执，不补造样本或计数。',
+ 'shrunkRate 只是正态经验贝叶斯部分池化的描述性层级估计，不是成功率、概率、胜率或已认证的策略优势；低样本组 note 原样保留。',
+ 'grandRate 与 tau2 只描述本批共同样本；未按本次收益选择对照，不认证组间可交换性、跨期独立或样本外增益。']);
+const WEIGHT_LIMITS=Object.freeze(['E07 等权 / 时间衰减 / 显式权重三口径并列，互不替代；三者只复用同一批原共同候选的成熟净收益。',
+ '时间衰减仅是训练假设，须固定参数后分时期评估；halfLifeDays 为显式固定值且有上限，不按结果挑选。',
+ '显式权重仅当原回执确实带有正权重时计算，不补造权重；estimate 与 effectiveN 是描述性统计量，不是认证收益或概率。']);
+// E03: descriptive hierarchical shrinkage over the ORIGINAL source-checked
+// common cohorts. No producer here invents verdicts, successes or trials.
+function groupShrinkageReview(cohorts,asOf){
+ const fail=reason=>unknown('E03',reason,{limits:SHRINKAGE_LIMITS});
+ const input=cohortInput(cohorts,asOf);
+ if(input.reason)return fail(input.reason);
+ if(input.groups.length<2)return fail('insufficient-original-common-cohort-groups');
+ if(new Set(input.groups.map(g=>g.id)).size!==input.groups.length)return fail('duplicate-group');
+ const groups=input.groups.map(g=>{
+  let successes=0,trials=0;
+  for(const r of g.rows)for(const system of SYSTEMS){trials++;if(r.verdicts[system]==='pass')successes++;}
+  return {id:g.id,successes,trials};
+ });
+ const result=hierarchicalShrinkage(groups);
+ if(result.status!=='ok')return fail(result.reason||'original-group-shrinkage-unavailable');
+ const evidence=[...new Set(input.groups.flatMap(g=>g.rows.flatMap(r=>r.evidence)))],known=input.groups.flatMap(g=>g.rows.map(r=>r.outcomeKnownAt));
+ return item('E03','descriptive-group-shrinkage',{metrics:{grandRate:result.grandRate,tau2:result.tau2,
+  groups:result.groups.map(g=>({id:g.id,trials:g.trials,successes:g.successes,rawRate:g.rawRate,lambda:g.lambda,shrunkRate:g.shrunkRate,note:g.note})),
+  systems:[...SYSTEMS],sourceFingerprint:S.digest(input.groups),shrinkageInputFingerprint:S.digest(groups)},
+  inputKnownAt:Math.max(...known),evidenceIds:evidence.slice(0,200),evidenceCount:evidence.length,evidenceIdsTruncated:evidence.length>200,
+  limits:SHRINKAGE_LIMITS});
+}
+// E07: three parallel weighted-estimate readings of the SAME original
+// observed signal-day series. Decay is a fixed training assumption only.
+function weightedEstimateReview(cohorts,asOf,halfLifeDays=DECAY_HALF_LIFE_DAYS){
+ const fail=reason=>unknown('E07',reason,{limits:WEIGHT_LIMITS});
+ const input=cohortInput(cohorts,asOf);
+ if(input.reason)return fail(input.reason);
+ const rows=input.groups.flatMap(g=>g.rows),points=rows.map(r=>({day:r.signalDate,value:r.netReturnPct}));
+ if(new Set(points.map(p=>p.day)).size!==points.length)return fail('duplicate-signal-day');
+ const hasOriginalWeights=rows.every(r=>finite(r.sampleWeight)&&r.sampleWeight>0);
+ const explicitPoints=hasOriginalWeights?points.map((p,i)=>({...p,weight:rows[i].sampleWeight})):null;
+ const halfLife=finite(halfLifeDays)&&halfLifeDays>0&&halfLifeDays<=DECAY_HALF_LIFE_MAX_DAYS?halfLifeDays:DECAY_HALF_LIFE_DAYS;
+ const calls=[['equal',weightedEstimate(points,{mode:'equal'})],
+  ['decay',weightedEstimate(points,{mode:'decay',halfLifeDays:halfLife})],
+  ['explicit',explicitPoints?weightedEstimate(explicitPoints,{mode:'explicit'}):{status:'unknown',reason:'no-original-explicit-sample-weight'}]];
+ const modes=calls.map(([mode,result])=>({mode,status:result.status,
+  estimate:result.status==='ok'?result.estimate:null,effectiveN:result.status==='ok'?result.effectiveN:null,
+  n:result.status==='ok'?result.n:null,halfLifeDays:result.status==='ok'?result.halfLifeDays:null,
+  note:result.status==='ok'?result.note:null,reason:result.status==='ok'?null:result.reason||'original-weighted-estimate-unavailable'}));
+ if(modes[0].status!=='ok')return fail(modes[0].reason);
+ const evidence=[...new Set(rows.flatMap(r=>r.evidence))],known=rows.map(r=>r.outcomeKnownAt);
+ return item('E07','descriptive-weighted-estimate-comparison',{metrics:{modes,pointsFingerprint:S.digest(points),
+  sourceFingerprint:S.digest(input.groups),halfLifeDays:halfLife,halfLifeDaysMax:DECAY_HALF_LIFE_MAX_DAYS,
+  originalExplicitWeightsSupplied:hasOriginalWeights},
+  inputKnownAt:Math.max(...known),evidenceIds:evidence.slice(0,200),evidenceCount:evidence.length,evidenceIdsTruncated:evidence.length>200,
+  limits:WEIGHT_LIMITS});
 }
 function definitionMatches(model,vector,id){return numeric.stable(model.definitions[id])===numeric.stable(vector?.definitions?.[id]);}
 async function numericReviews(archive,asOf,code,deadlineAt){
@@ -163,14 +219,16 @@ async function interactionReview(state,validationArchive,asOf,deadlineAt){
    '原交互计算无法评估时保留未知与原原因；已登记冻结候选不代表交互比较已完成。',
    '候选创建时间和首次查看最终数据是否事前各自保留；相关性、入选与原五关通过都不证明真实因果或新交易权限。']});
 }
-async function buildStage4ValidationReview({archive={},events=[],cohorts=null,validationArchive={},asOf=Date.now(),code,deadlineAt:outerDeadlineAt}={}){
+async function buildStage4ValidationReview({archive={},events=[],cohorts=null,validationArchive={},asOf=Date.now(),code,decayHalfLifeDays,deadlineAt:outerDeadlineAt}={}){
  if(!time(asOf)||asOf>Date.now()||!Array.isArray(events)||events.length>LIMITS.events||code!==undefined&&code!==''&&!/^\d{6}$/.test(code))throw Error('研究校验输入或时点超出原诊断范围');
  const started=Date.now(),deadlineAt=Math.min(started+LIMITS.wallMs,Number.isSafeInteger(outerDeadlineAt)?outerDeadlineAt:Infinity);
  let model;
  try{model=await numericReviews(archive,asOf,code,deadlineAt);}catch{model={e04:unknown('E04','original-numeric-review-unavailable'),e08:unknown('E08','original-numeric-review-unavailable'),state:null};}
  let e05;try{e05=await interactionReview(model.state?{...model.state,archive}:null,validationArchive,asOf,deadlineAt);}catch{e05=unknown('E05','original-candidate-review-unavailable');}
  const paired=Date.now()<deadlineAt?pairedReviews(cohorts,asOf):['F04','F05','F08'].map(x=>unknown(x,'validation-budget-exhausted'));
- const byId=new Map([model.e04,e05,model.e08,...paired,
+ const grouped=Date.now()<deadlineAt?[groupShrinkageReview(cohorts,asOf),weightedEstimateReview(cohorts,asOf,decayHalfLifeDays)]:
+  [unknown('E03','validation-budget-exhausted'),unknown('E07','validation-budget-exhausted')];
+ const byId=new Map([model.e04,e05,model.e08,...paired,...grouped,
   candidate('E06','no-original-matching-event-probability-producer','research-crosswindow-consistency.checkNestedPredictions'),
   candidate('F01','real-event-window-and-predeclared-cluster-preserving-placebo-not-supplied','research-stats-validity.placeboShift'),
   candidate('F02','exchangeability-strata-and-preregistered-test-not-supplied','research-stats-validity.conditionalPermutation')].map(x=>[x.taskId,x]));

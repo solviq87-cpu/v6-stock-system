@@ -608,6 +608,11 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    withinBudget:bound&&elapsed!==null?elapsed<=baseMs:null,
    rosterComplete:bound?base.eligible===base.expected&&base.missingPct===0:null,
    missing:result.listings?.missing??null};
+  // Extend the original committed receipt in place. This projection cannot
+  // affect admission, prepared decisions, notifications or quote storage.
+  try{result.quoteGovernance=require('./market-governance-projection').marketQuoteGovernance({rows,roster,acquisition:result});}
+  catch{result.quoteGovernance={schemaVersion:1,status:'unavailable',reason:'PROJECTION_UNAVAILABLE',
+   complete:false,imputed:false,verifiedIndependent:false,canTrade:false,canNotify:false};}
   return {result,prepared,basePrepared};
  }
  return {onPrimary,onBatch,finish:()=>pending,commit};

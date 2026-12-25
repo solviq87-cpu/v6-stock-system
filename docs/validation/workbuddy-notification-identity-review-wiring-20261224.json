@@ -1,0 +1,53 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-85",
+ "workItem": "reconcileNotificationIdentities 四源身份级只读对账接进已调度的推送复盘日报真实链路",
+ "capturedAt": "2026-12-24T20:30:00+08:00",
+ "baselineHead": "28df3d3",
+ "scope": "V6_BO/scripts/pushed-outcome-review.js（:4 require、:9-27 reconcileIdentities 写前合同门、:53-54 result 追加只读字段，22+/1-）、新增 V6_BO/tests/pushed-outcome-review-identity-reconciliation.test.js（5 用例）、新增本证据。未改 server.js、src/core 下任何生产者、三处文档或其它代理独占文件；无新增读写/接口/请求/阈值/状态枚举/依赖。",
+ "rootCause": "src/core/notification-identity-reconciliation.js:74,179 的 reconcileNotificationIdentities 仅被 tests/notification-identity-reconciliation.test.js 调用，core 反向引用图确认 0 生产 importer；batch41 #5 四源（pushlog 回执／机会池／复盘样本／归档）身份级只读对账已实现，但没有任何真实写/读链接它。其自身依赖 pushed-outcome-review、pushlog-original-archive#recordHash、notification-delivery-view 均为现役生产模块。",
+ "modules": [
+  {
+   "id": "WB-85-A",
+   "workItem": "唯一写者 result 追加只读 identityReconciliation",
+   "consumer": "server.js:25280 调度 → pushOutcomesReport()(server.js:14596) → createPushedOutcomeReviewTask(scripts/pushed-outcome-review.js:51,67) → writePushedOutcomeReview(:27-38) 写 learn_pushed_outcomes_review.json → buildOutcomesReport()(server.js:14543) 回读；另有 CLI main()(:75) / _learn_pushed_outcomes.js。",
+   "implementation": ":4 require core 对账模块；:9-27 reconcileIdentities({date,pushlog,samples,now}) 用同一批 pushlog/samples/report.date/now 调 reconcileNotificationIdentities，只传 receipts+reviewSamples，不传 archive/opportunityPool（避免伪造 accepted-not-archived 或虚构匹配）；写前严格校验 schemaVersion=1、kind、diagnosticOnly=true、canTrade/canNotify/receiverConfirmed=false（另 archiveVerified=false、inputCounts.archive/opportunityPool=null、rows 各源 null、无 accepted-not-archived、date/generatedAt/inputCounts 同批），不符写 null 保持未知；不补零、无新增读写。:53-54 在 result 追加 identityReconciliation:reconcileIdentities(...)。fsync/lock/原子写(:55-57) 与既有 samples/summary 合同未动。",
+   "before": "git show HEAD:V6_BO/scripts/pushed-outcome-review.js 覆盖后新测试 5 项 0 pass / 5 fail（#1-#5）。",
+   "after": "恢复修复版（cmp 逐字验证）5 pass / 0 fail；主代理统一红态覆盖 5 个生产文件后 28 项 8 pass / 20 fail，恢复后 28/28/0。",
+   "test": "tests/pushed-outcome-review-identity-reconciliation.test.js（5 项）：用仓库既有惯例 mock.method(fs,'fsyncSync',()=>{})（非条件跳过）跑 createPushedOutcomeReviewTask，断言 identityReconciliation 字段与形状、matched 与 mismatch 反例（同身份冲突回执触发 receipt-states-conflict）、重复运行不改写既有日报、未开启对账数据时不伪造、6 类合同门篡改均写 null。干净夹具只能 identities=1/partial=1/issues={}、matched 恒 0。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 git diff（22+/1-），确认只在唯一写者 result 上追加只读字段、fsync/原子写与既有 samples/summary 未动；独立复跑新测试 5/5/0。",
+  "adjacent": "notification-identity-reconciliation.test.js 6/6/0；pushed-outcome-review.test.js 16/13/3（fsync EPERM 环境门 :29、:54、:107）；fayo-a-pushed-outcome-integrity.test.js 13/13/0。HEAD 基线组合 35/32/3（失败 #24、#28、#35）；含新测试组合绿 40/37/3、红 40/32/8，两态公共失败编号 #29、#33、#40 逐条一致（同一三处位置，因新文件 5 项占位编号整体 +5），红态多出 #20-#24 为 5 个新测试。额外 assistant-outcomes-report-consumer.test.js 两态均 23/12/11、失败 #8,#12,#14-#22 完全一致。主代理 19 文件相邻大组合两树同为 155/134/21。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-08；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线一致。",
+  "projectCheck": "npm run check 通过（failures=[]）；git diff --check 通过；两个文件 node --check 通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "四份名单（policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25）均不含本批生产文件；diagnosticImplementationManifest({root}) 两树同为 455 文件、fingerprint 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356，落点及关联 core 文件均 OUT 闭包与名单，旧诊断复用不受影响。",
+  "distinction": "既无 implementationFingerprint 变化，也无 policyFiles 预注册算法源码指纹失效；未改任何名单或 SEEDS。"
+ },
+ "tradeoffs": [
+  "未读源不传 → 干净夹具只能 identities=1/partial=1/issues={}、matched 恒 0，不伪造 accepted-not-archived 或投递确认。",
+  "写前严格合同门（schemaVersion/kind/diagnosticOnly/五个 flags/inputCounts/rows/时点同批）+ try/catch 降级为 null，不把审计写成投递或成交证据。",
+  "复用同一把锁下已读的 pushlog/samples/date/now，无新增读写、无第二套引擎。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows fsync EPERM、0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过、未绕过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式权重、风险门、试验预算、预注册或历史冻结档",
+   "server.js、src/core/notification-identity-reconciliation.js、src/core/pushed-outcome-review.js 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 scripts/pushed-outcome-review.js 的 :4、:9-27、:53-54，删除新增测试与本文档即可恢复旧日报；不涉及历史档案、账户文件、通知、部署或后端调度。"
+}

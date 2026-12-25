@@ -385,6 +385,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
     h('p',{},'同板块当前候选 '+(row.peerCount??'未知')+' · '+(row.peerCodes||[]).join('、')),
     h('p',{},'独立强度、历史有效样本、完整价格路径与校准概率待原研究回执'),
     h('p',{},'完整路径最大涨跌 '+(row.extremaReason||'待核验')+' · 概率暂不输出'),
+    h('p',{'data-radar-overnight-projection':'readonly'},'隔夜风险（只读投影）· 风险工作台「隔夜、连续下跌及冻结买单压力」段落口径 · G1 编排入口 '+({verified:'已验证',unverified:'未验证','insufficient-evidence':'证据不足'}[radar?.launchGapHoldoutValidation?.g1]||'证据不足')+' · G2 六类指标样本外验证 '+({verified:'已验证',unverified:'未验证','insufficient-evidence':'证据不足'}[radar?.launchGapHoldoutValidation?.g2]||'证据不足')+' · 不补零、不输出上涨概率或收益'),
     ...(reversal?[h('p',{},'同一信号相邻记录 · 确认 '+dateTime(reversal.confirmedAt)+' · 失效 '+dateTime(reversal.invalidAt)+
       ' · 间隔 '+reversal.elapsedMs+' 毫秒，原因以原证据为准')]:[]),
     ...row.history.map(event=>h('small',{class:'fy-muted'},dateTime(event.at)+' · '+event.kind+' · '+(event.price===null?'价格未知':format(event.price))+' · '+event.signalId.slice(0,12))),

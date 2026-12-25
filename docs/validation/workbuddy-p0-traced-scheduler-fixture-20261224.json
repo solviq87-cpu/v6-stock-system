@@ -1,0 +1,115 @@
+{
+  "id": "WB-20261224-20",
+  "phase": "①基线与P0修复",
+  "scope": "修复共享调度测试夹具仍只识别旧tracedInterval三参数声明的问题；不改生产调度、通知、权限或锁",
+  "baseline": {
+    "head": "f348cc7bc8a2ce24fd80956735afc3672009079e",
+    "headId": "WB-20261224-19",
+    "parent": "256edddaf60150753d8d4f7167ccd624c5428efd",
+    "branch": "workbuddy/fayo-wb04-local-20261223"
+  },
+  "rootCause": {
+    "priorReference": "docs/validation/workbuddy-source-coverage-audit-20261223.json falseVsRealFailure.fixtureSourceMismatch",
+    "oldFixtureExpectation": "function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}",
+    "currentProduction": "function tracedInterval(name,fn,ms,schedule=setInterval){return schedule(_scheduleTrace.wrap(name,fn,ms),ms);}",
+    "classification": "生产已提供可注入定时器适配器，测试helper仍用旧三参数正则抽取，尚未注册真实定时器即断言失败；不是生产调度签名缺陷"
+  },
+  "before": {
+    "assistantLegacyDigest": {
+      "command": "node --test --test-reporter=tap tests/assistant-legacy-digest-routing.test.js",
+      "tests": 10,
+      "pass": 0,
+      "fail": 10,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 243.3033,
+      "error": "production tracedInterval declaration must exist"
+    },
+    "otherDirectConsumers": {
+      "files": [
+        "tests/cloud-sector-entry-closeout.test.js",
+        "tests/limit-review-verification.test.js"
+      ],
+      "tests": 20,
+      "pass": 10,
+      "fail": 9,
+      "cancelled": 0,
+      "skipped": 1,
+      "durationMs": 286.7359,
+      "error": "9项均在同一helper声明断言处失败"
+    },
+    "combinedReconciliation": "30项合计10通过、19失败、1跳过"
+  },
+  "implementation": {
+    "file": "V6_BO/tests/helpers/fayo-traced-scheduler-fixture.js",
+    "change": "声明匹配只接受两种完整精确形式：旧版三参数且调用setInterval，或当前四参数且调用注入schedule；两种都保留原_scheduleTrace.wrap(name,fn,ms)和ms参数",
+    "rejectedAmbiguity": "不接受旧签名配schedule、新签名配setInterval、任意函数体或缺trace的近似声明",
+    "productionFilesChanged": [],
+    "productionServerBlobBeforeAndAfter": "54fc6f2252e8cd02c29e36c611ce3de81e76963a",
+    "assertionsRemoved": 0
+  },
+  "developmentError": {
+    "result": "第一版精确正则漏转义return调用的右括号，Node --check及30项加载均报告Unmatched ')'，未计验证通过",
+    "fix": "只修正该正则两处右括号转义，随后重新执行语法检查和全部三个真实消费者",
+    "finalResult": "语法通过，真实业务断言29通过、0失败、1条件跳过"
+  },
+  "verification": {
+    "allHelperConsumersAfter": {
+      "files": [
+        "tests/assistant-legacy-digest-routing.test.js",
+        "tests/cloud-sector-entry-closeout.test.js",
+        "tests/limit-review-verification.test.js"
+      ],
+      "tests": 30,
+      "pass": 29,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 1,
+      "durationMs": 328.0757,
+      "skipCondition": "真实内核ENOSPC用例仅Linux且存在/dev/full；当前Windows不计通过"
+    },
+    "adjacentSchedulerLiveness": {
+      "file": "tests/fayo-scheduler-liveness.test.js",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 205.6471,
+      "includes": "注册证据、超时、拒绝脱敏、互斥释放及恢复"
+    },
+    "syntax": {
+      "nodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "fullSuite": "未在本helper修复后重跑完整npm test；不以30项或13项局部结果改写WB-18完整失败汇总"
+  },
+  "unchanged": {
+    "productionCode": true,
+    "schedulerRegistrationAndTraceWrapper": true,
+    "notificationPermissionsAndRealSend": true,
+    "accountLocks": true,
+    "strategyAndMarketRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-20独立提交恢复WB-19共享测试helper；先逆序回退后续依赖，保留修前与中途失败证据"
+}

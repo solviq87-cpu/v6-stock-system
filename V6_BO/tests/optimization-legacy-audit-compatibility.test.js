@@ -78,8 +78,8 @@ test('actual legacy audit rejects removal of the sector shared guard under the t
   assert.ok(result.failures.some(message=>message.includes('模块 sectors 走 _g 防重入')));
 });
 test('actual legacy audit rejects a traced timer that bypasses its observation wrapper', () => {
-  const result=check(changed(server, "function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}",
-    "function tracedInterval(name,fn,ms){return setInterval(fn,ms);}"));
+  const result=check(changed(server, "function tracedInterval(name,fn,ms,schedule=setInterval){return schedule(_scheduleTrace.wrap(name,fn,ms),ms);}",
+    "function tracedInterval(name,fn,ms,schedule=setInterval){return schedule(fn,ms);}"));
   assert.equal(result.code,1);
   assert.ok(result.failures.some(message=>message.includes('模块 sectors 走 _g 防重入')));
 });
@@ -149,7 +149,7 @@ test('legacy audit detects loss of durable pattern writer and corrupted archive 
 test('shared snapshot audit rejects missing staging, rename, durability, readback and detached callers',()=>{
  const writer=fs.readFileSync(path.join(root,'src/server/settings-paths.js'),'utf8');
  for(const step of ["io.openSync(temp, 'wx', 0o600)",'io.writeFileSync(fd, text)','io.fsyncSync(fd)',
-  'io.readFileSync(temp).equals(expected)','io.renameSync(temp, file)','io.fsyncSync(dirFd)','io.readFileSync(file).equals(expected)']){
+  'io.readFileSync(temp).equals(expected)','io.renameSync(temp, file)','syncDirectory(io, dirFd)','io.readFileSync(file).equals(expected)']){
   const pos=writer.indexOf(step,writer.indexOf('function writePrivateSettings('));
   assert.ok(pos>0);
   const bad=writer.slice(0,pos)+'false'+writer.slice(pos+step.length);
@@ -157,6 +157,11 @@ test('shared snapshot audit rejects missing staging, rename, durability, readbac
   assert.ok(result.failures.some(x=>x.includes('atomicWrite 用 rename')),step);
   assert.ok(result.failures.some(x=>x.includes('审计流水原子写')),step);
  }
+ const helperBypass=check(server,undefined,undefined,undefined,
+  changed(writer,'try { io.fsyncSync(fd); }','try { false; }'));
+ assert.equal(helperBypass.code,1);
+ assert.ok(helperBypass.failures.some(x=>x.includes('atomicWrite 用 rename')),'directory sync helper must retain its real fsync');
+ assert.ok(helperBypass.failures.some(x=>x.includes('审计流水原子写')),'directory sync helper bypass must fail shared consumers');
  const ops=fs.readFileSync(path.join(root,'holdings.js'),'utf8');
  assert.ok(check(server,undefined,undefined,undefined,writer,changed(ops,'writePrivateSettings(OPS_FILE','writeFileSync(OPS_FILE'))
   .failures.some(x=>x.includes('审计流水原子写')));

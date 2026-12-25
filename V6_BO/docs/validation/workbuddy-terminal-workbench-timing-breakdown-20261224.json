@@ -1,0 +1,184 @@
+{
+  "id": "WB-20261224-108",
+  "batch": "WB-108",
+  "item": "候选 B / P2",
+  "title": "runtimeTrace.timingBreakdown.hooks[] 与 diagnosticIssues.groups[] 逐项只读明细接入原终端工作台就绪面板",
+  "head": "e5089e7f9d1fc88e519f0eaaca2908702aaedea2",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "date": "2026-12-25",
+  "rootCause": {
+    "summary": "同一次 /api/system/readiness 回执的两条链门禁强度不一致：marketPublicationTiming 与 scheduleTrace 在 terminal-workbench.js 已有严格门，而后端纯门模块已产出逐项数组的 timingBreakdown.hooks[] 与 diagnosticIssues.groups[] 在 public/ 全树零消费者，前端只经 readiness-diagnostics.mjs:59 投影 issueStatus/timingStatus 两个状态串，operations.js:2065 只显示状态串；elapsedSpan、sumOfActualCalls、groups、observedSpanCount 在 public/ 全 0 命中。状态串不足以暴露逐行算术/百分位/阶段对账，因此补齐同一次回执的只读明细门。",
+    "backendShape": [
+      "V6_BO/src/core/runtime-trace.js:62-111 projectRuntimeIssues / :264-266 summary() 原始 timingBreakdown 与 diagnosticIssues.groups",
+      "V6_BO/src/core/system-readiness.js:385-386 timingBreakdown=projectTimingBreakdown(trace,hooks)、diagnosticIssues=projectRuntimeIssues(trace,now,hooks) 挂入 runtimeTrace",
+      "V6_BO/src/core/system-readiness.js:467-503 projectTimingBreakdown（逐 stage 对账、同源算术、samples 合计对 observedSpanCount）",
+      "V6_BO/tests/system-readiness.test.js:137-149 H11 elapsed/batch 计时人群夹具",
+      "V6_BO/tests/runtime-trace.test.js:130-160 H05 分离 elapsed 与 sumOfActualCalls 夹具"
+    ],
+    "frontendGap": [
+      "V6_BO/public/nova/readiness-diagnostics.mjs:59 只投影 active/dropped/evicted/issueStatus/timingStatus",
+      "V6_BO/public/nova/operations.js:2065 只显示状态串",
+      "V6_BO/public/nova/terminal-workbench.js:400-406(HEAD) stamp 去重键只含 rows/check/hooks/trace 计数/schedule/publication",
+      "V6_BO/public/nova/terminal-workbench.js:407-495(HEAD) scheduleGate 严格门、:496-548(HEAD) publicationGate 严格门（WB-100）",
+      "V6_BO/public/nova/terminal-workbench.js:560-564(HEAD) hooks 段仅按 stage 白名单 filter 直接展示计数，无逐项计时门"
+    ]
+  },
+  "realConsumerChain": [
+    "V6_BO/src/core/system-readiness.js:385-386 生产者（projectTimingBreakdown / projectRuntimeIssues）",
+    "V6_BO/server.js:31038-31053 GET /api/system/readiness -> systemReadinessFor() -> buildSystemReadiness",
+    "V6_BO/public/nova/client.js:287",
+    "V6_BO/public/nova/app.js:653",
+    "V6_BO/public/nova/terminal-workbench.js:399 ctx.state.systemReadiness、:400-561(HEAD) paintReadiness",
+    "修复后 V6_BO/public/nova/terminal-workbench.js:554-694 timingDetailGate / issueGroupsGate / timingDetailBlock",
+    "修复后 V6_BO/public/nova/terminal-workbench.js:709 updateReadout(...hooks 列表, ...timingDetailBlock, ...publicationBlock, ...scheduleBlock)"
+  ],
+  "implementation": {
+    "files": [
+      {
+        "path": "V6_BO/public/nova/terminal-workbench.js",
+        "change": "146 insertions, 1 deletion；新增 :554-694 纯门段与 :709 追加 ...timingDetailBlock；stamp 去重键 :406 未改",
+        "lines": "554-694, 709"
+      },
+      {
+        "path": "V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+        "change": "新增 412 行 / 6 个 test；import.meta.url 显式解析 V6_BO 根，无 process.cwd()；复用 El/dom/locate harness、fayo-traced-scheduler-fixture.js、H11/H05 夹具、四名单冻结写法",
+        "lines": "1-412"
+      },
+      {
+        "path": "V6_BO/docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json",
+        "change": "新增证据"
+      }
+    ],
+    "gate": {
+      "timingScope": "bounded-original-trace-timing",
+      "timingStatuses": ["not-observed", "invalid-evidence", "observed"],
+      "timingTopLevelKeys": "精确 5 键白名单 scope/status/hooks/endToEndCertified/receiverDeliveryCertified，多余键或缺失键一律拒绝",
+      "timingRowKeys": "精确 3 键 stage/elapsedSpan/sumOfActualCalls；timingValue 精确 4 键 samples/timedSamples/p50Ms/p95Ms",
+      "fixedFlags": "endToEndCertified=false、receiverDeliveryCertified=false",
+      "hooksReconciliation": "raw.hooks.length===同一次 trace.hooks.length===shownHooks.length（observed 时）；逐 stage 唯一、stage 必须来自同一次链路；trace 五个 outcome 计数之和===samples、timedSamples<=samples、status 与 samples 自洽；row 与 hook 的 samples/timedSamples/五 outcome 逐项相等",
+      "arithmetic": [
+        "elapsedSpan.samples+sumOfActualCalls.samples===hook.samples",
+        "elapsedSpan.timedSamples+sumOfActualCalls.timedSamples===hook.timedSamples",
+        "timedSamples<=samples；timedSamples=0 时 p50Ms/p95Ms 必须同为 null，否则须有限非负 <=8e15 且 p50Ms<=p95Ms",
+        "samples 合计为 0..1024 安全整数，且 status===(samples?'observed':'not-observed')",
+        "若 projected trace 带 observedSpanCount，则必须等于 samples 合计（后端该键未透传，前端用已对账的 hook 计数重建同一合计，并对显式值再对账）"
+      ],
+      "issueShape": {
+        "scope": "bounded-original-trace-observations",
+        "grouping": "same-stage-outcome-and-code-only",
+        "statuses": ["not-observed", "invalid-evidence", "observed", "no-classified-issues-in-retained-window"],
+        "topLevelKeys": "精确 10 键白名单",
+        "fixedFlags": "rootCauseCertified/currentFaultCertified/recoveryAuthorized/deliveryCertified/canTrade/canNotify 全 false",
+        "groupRows": "精确 11 键白名单；reasonCode 须命中 10 条 ISSUE_RULES 且与 outcome/severity/nextAction 一致；affectedStage===stage；rootCauseStatus==='unverified'；observations/unknownTimeCount 有界且 unknownTimeCount<=observations；同 [stage,outcome,reasonCode] 去重；同 [stage,outcome] 累计不超过 hook outcome 数；failed/unknown 结果须完整分类；时点须 <=asOf 且自洽；汇总状态由 groups 与 samples 反推并核对"
+      },
+      "unavailable": "status=not-observed/invalid-evidence 时 raw.hooks 必须为空、问题分组不得夹带逐项；只显示状态与固定标注，绝不补造 hooks 行或补零计数",
+      "onReject": "整段 h6「原始链路计时拆分与问题分组」+「未知 · 可核原因：原因」+固定标注；不补零、不写端到端延迟/送达/根因认证、不产出交易或通知依据",
+      "annotations": [
+        "仅本进程有界的原始链路计时人群：阶段跨度与同批实际调用耗时分列，不推断端到端耗时或接收端送达",
+        "问题分组只按同阶段、同结果、同原因码；根因与当前故障未认证，不授权恢复",
+        "不构成交易或通知依据"
+      ],
+      "strictnessNote": "后端 projectTimingBreakdown 在 samples===0 时仍返回 30 行零值明细（status=not-observed）；前端按指定口径要求非 observed 状态 hooks 为空，该边界形状 fail-closed 落为未知，不伪造零行、不认证。后端 raw observedSpanCount 不在 ready.runtimeTrace 上，前端以已逐项对账的 hook samples 合计重建同一口径，并对显式出现的 observedSpanCount 做额外对账。"
+    },
+    "readOnly": "仅 h()/updateReadout 构造 DOM；用 h6 作新段标题，保持既有 h4/h5 精确顺序断言不变；无 fetch/XMLHttpRequest/WebSocket/EventSource/定时器/innerHTML/button/input/form/事件监听/端点/请求/控件；既有文案、hookLabels、scheduleGate、publicationGate、stamp 去重键与渲染顺序未改；...timingDetailBlock 插在 hooks 段之后、...publicationBlock 之前"
+  },
+  "redGreen": {
+    "method": "git show HEAD:V6_BO/public/nova/terminal-workbench.js 覆盖工作树该文件做红态（cmp 逐字等于 HEAD 输出），跑新测试；恢复修复版后 cmp 与保存的修复版逐字一致，再跑得绿态。HEAD 未改，未跳过此步。",
+    "red": {
+      "command": "node --test tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+      "tests": 6,
+      "pass": 1,
+      "fail": 5,
+      "failureNumbers": [1, 2, 3, 4, 5],
+      "exitCode": 1,
+      "note": "唯一通过项 #6 为指纹/四名单冻结基线，红态即通过；不影响红→绿结论"
+    },
+    "green": {
+      "command": "node --test tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "failureNumbers": [],
+      "exitCode": 0,
+      "restoredByteIdentical": true
+    },
+    "testCoverage": "真实消费链字面门 + 生产 tracedInterval VM 夹具、合法 observed 正例（逐行算术、p50<=p95、observedSpanCount 对账、5 行非零计时明细、groups 只读展示）、三态逐态回显、79 项伪造/矛盾/多余键/补零负例整段未知、stamp 未改与既有文案/顺序/两 Gate、纯投影源码门、指纹与四名单冻结；负例含未注册原因码、分组重复、分类不完整、时点超前、六枚认证标志、hook 算术与阶段对账"
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/terminal-workbench-market-publication-readout.test.mjs tests/terminal-workbench-schedule-trace-readout.test.mjs tests/v6-terminal-workbench.test.js tests/fayo-scheduler-liveness.test.js tests/runtime-trace.test.js tests/system-readiness.test.js tests/fayo-readiness-diagnostics.test.mjs tests/fayo-ux-readiness-gaps.test.js tests/tianshu-readiness-trace-text.test.mjs",
+    "afterFix": {"tests": 97, "pass": 95, "fail": 2, "failureNumbers": [66, 71]},
+    "headOverrideControl": {"tests": 97, "pass": 95, "fail": 2, "failureNumbers": [66, 71], "note": "把本任务独占文件覆盖为 HEAD 版后同组合复跑，失败编号逐条一致"},
+    "independentHeadBaseline": {
+      "worktree": ".baseline-wb105",
+      "head": "5adcd2478188bec47b881990f4af2a9d54878d28",
+      "command": "同上组合",
+      "tests": 87,
+      "pass": 87,
+      "fail": 0,
+      "failureNumbers": [],
+      "note": "基线 HEAD 早于 WB-106，缺少 tests/tianshu-readiness-trace-text.test.mjs 等 10 个用例，故用例总数 87 而非 97；基线 0 失败，未作条件跳过"
+    },
+    "failureNumbersIdenticalToHeadBaseline": true,
+    "failureDetail": [
+      "66 / WB106-02 既有返回串前缀逐字不变：HEAD 版同输入输出恰为前缀",
+      "71 / WB106-07 源码门：纯追加，无新 import/fetch/定时器/控件/innerHTML/DOM/请求/新参数"
+    ],
+    "failureRootCause": "两项均为 V6_BO/tests/tianshu-readiness-trace-text.test.mjs 的既有自指基线门：该测试以 git show HEAD:V6_BO/public/nova/tianshu.html 取 HEAD 函数体，而 HEAD 的 tianshu.html 已含 WB-106 追加的 traceSuffix（实测 2 处命中），因此 HEAD 版输出已带后缀，前缀/纯追加断言在当前 HEAD 上固有失败；与本任务改动无关，HEAD 覆盖对照与本任务绿态失败编号逐条一致，不作条件跳过、不计通过。",
+    "withNewTest": {
+      "command": "上述组合 + tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+      "tests": 103,
+      "pass": 101,
+      "fail": 2,
+      "failureNumbers": [72, 77],
+      "note": "编号 +6 仅因新测试 6 个用例先行；失败项仍为上述两项既有基线门"
+    },
+    "existingTestsUnchanged": {
+      "command": "node --test tests/terminal-workbench-market-publication-readout.test.mjs tests/terminal-workbench-schedule-trace-readout.test.mjs",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0
+    }
+  },
+  "existingAssertionSync": {
+    "needed": false,
+    "reason": "新段用 h6 作标题，未动 :406 stamp 去重键、未动 scheduleGate/publicationGate/hooks/hookLabels/check、未动既有文案与 h4/h5 顺序；...publicationBlock,...scheduleBlock) 与 ...scheduleBlock) 字面保留。因此 tests/terminal-workbench-market-publication-readout.test.mjs:137-140/184/238/260/264 与 tests/terminal-workbench-schedule-trace-readout.test.mjs:136/221-245 的源码门、stamp 与顺序精确断言均无需同步、未删断言、未放宽门，四份允许同步的既有测试文件均未改。"
+  },
+  "projectChecks": {
+    "npm_run_check": {"command": "cd V6_BO && npm run check", "exitCode": 0, "failures": []},
+    "git_diff_check": {"exitCode": 0, "result": "clean"},
+    "node_check": [
+      "V6_BO/public/nova/terminal-workbench.js OK",
+      "V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs OK"
+    ],
+    "git_diff_numstat_my_file": "146 insertions, 1 deletion"
+  },
+  "closureInvariant": {
+    "call": "diagnosticImplementationManifest({root:显式V6_BO根})",
+    "before": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "after": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4", "public/nova/terminal-workbench.js in closure": false},
+    "fourNameLists": {
+      "src/core/factor-candidate-prereg.js policyFiles": 16,
+      "src/core/evolution-diagnostic-version.js SEEDS": 26,
+      "src/core/research-workspace.js files": 24,
+      "src/core/signal-rule-manifest.js FILES": 25,
+      "sha256EqualsHead": true,
+      "hashes": [
+        "841fcb6b2ed8521f5385b005ebc810330b8ae0b41e1a15312b73dc369c9a1b9e",
+        "f0fcbb6ad4c7f0678f4361e9dbab0380122cc6a73ebdff19ae78cae719e366b9",
+        "b1d1ee4f2adf73acd1fd84dbee71316fda13e8acdbe774669ac98999439036f8",
+        "f6810f0c1d064ad24f0b225dd3a38a80e8d61ae7eac92f47723b0a8dccf42c44"
+      ]
+    },
+    "unchanged": true
+  },
+  "boundaries": {
+    "changedProductionFiles": ["V6_BO/public/nova/terminal-workbench.js"],
+    "changedTestAndEvidence": ["V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs", "V6_BO/docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json"],
+    "notChanged": ["src/", "server.js", "V6_BO/public/nova/readiness-diagnostics.mjs（WB-101 硬性排除）", "operations.js", "tianshu.html", "任何闭包 IN 文件", "四份名单", "正式台账/分母/签收状态", "四份允许同步的既有测试"],
+    "noNew": ["端点", "定时器", "请求", "控件", "依赖安装", "stamp 去重键"],
+    "git": "未 git add/commit/push，未改 HEAD",
+    "execution": "未跑无差别全量测试；零新增费用；未合并/部署/实发/交易",
+    "concurrentWork": "工作树中 V6_BO/public/nova/evidence-workbench.mjs、operations.js、public/assets/complete-workbench.js 及若干 tests/、docs/validation/ 文件为同批另一代理在途改动，本任务未触碰、未计入本任务改动与失败归因"
+  },
+  "uncompleted": []
+}

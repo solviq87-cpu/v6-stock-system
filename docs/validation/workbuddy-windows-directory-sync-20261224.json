@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-10",
+  "date": "2026-12-24",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "14b5f1b6b060f1f8445f94c3382cc4ea62c5b1ac",
+  "workItem": "WB-10 Windows目录同步与云快照恢复回归",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "scope": [
+    "复用settings-paths.js已有syncDirectory边界，只在Windows对目录句柄的EPERM、EINVAL、EISDIR作不支持处理；文件fsync、替换读回、其他I/O异常及回滚门不变",
+    "market-snapshot-commit.js的pending marker同步、替换后同步和marker清理后同步统一调用同一边界，不再绕过辅助函数直接fsync目录",
+    "sector-rotation-history.js不可变归档复用同一边界，保留相同字节幂等、冲突拒绝覆盖、符号链接拒绝及交易日历门",
+    "Windows测试用directory junction执行同一符号链接拒绝断言；POSIX私有权限位仍在POSIX核验，Windows不伪装支持POSIX模式位"
+  ],
+  "unchanged": [
+    "快照及设置磁盘schema、认证、账户权限、通知、交易和部署入口不变",
+    "真实目录同步故障、替换读回错误、回滚失败和恢复不确定仍失败关闭",
+    "原始历史文件、私有目录、正式签收和Issue #168不变"
+  ],
+  "regressionBefore": {
+    "command": "node --test V6_BO/tests/settings-paths-windows.test.js V6_BO/tests/cloud-market-publication.test.js V6_BO/tests/cloud-market-uncertain-recovery.test.js",
+    "tests": 21,
+    "pass": 4,
+    "fail": 17,
+    "skipped": 0,
+    "observed": "Windows目录fsync EPERM导致正常保存失败、消费者错误归因改变及write-pending遗留"
+  },
+  "tests": {
+    "cloudPublication": {
+      "file": "V6_BO/tests/cloud-market-publication.test.js",
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 1623.1966
+    },
+    "cloudUncertainRecovery": {
+      "file": "V6_BO/tests/cloud-market-uncertain-recovery.test.js",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 696.7406
+    },
+    "windowsDirectoryBoundary": {
+      "file": "V6_BO/tests/settings-paths-windows.test.js",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 200.2437
+    },
+    "sectorArchive": {
+      "file": "V6_BO/tests/sector-rotation-history.test.js",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 490.9483
+    },
+    "wb09ProductMarketScopeFollowup": {
+      "file": "V6_BO/tests/product-market-scope.test.js",
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 3790.5012,
+      "note": "WB-09已加入的交易所replay板块映射断言现已本地实际执行"
+    },
+    "syntaxAndDiff": {
+      "nodeCheck": "market-snapshot-commit.js、sector-rotation-history.js及策略生产文件通过",
+      "gitDiffCheck": true
+    }
+  },
+  "selfContainedRegression": {
+    "files": [
+      "V6_BO/tests/cloud-market-publication.test.js",
+      "V6_BO/tests/cloud-market-uncertain-recovery.test.js",
+      "V6_BO/tests/settings-paths-windows.test.js",
+      "V6_BO/tests/sector-rotation-history.test.js",
+      "V6_BO/tests/product-market-scope.test.js"
+    ],
+    "tests": 44,
+    "pass": 44,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 3216.1524
+  },
+  "releaseCompatibility": {
+    "command": "node scripts/ci/release-compatibility.cjs",
+    "status": "failed-windows-platform-unsupported",
+    "reason": "隔离R2发布测试调用process.getuid，Windows返回process.getuid is not a function",
+    "notPassed": true,
+    "requiredFollowup": "必须由新准确SHA的Linux Node 22发布兼容与适用CI复核；本地失败不得写成37项通过"
+  },
+  "broaderWindowsSuiteLimits": [
+    "更大的78项消费者组合实测74通过、4失败；其中一项为research-watch-journal同类目录fsync，另含时间夹具和Windows 0700权限位问题，不能宣称全量回归通过",
+    "另一组15项认证与持久化组合实测8通过、7失败，主要为Windows POSIX权限位和文件符号链接创建权限；未删除断言或放宽门禁",
+    "这些边界不抵消本批云快照20/20及板块归档7/7的真实通过，也不构成生产或Linux验收"
+  ],
+  "remoteWb09VerifiedBeforeCommit": {
+    "pullRequest": 1150,
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "head": "14b5f1b6b060f1f8445f94c3382cc4ea62c5b1ac",
+    "base": "feat/muse-frontend-wiring-20261218",
+    "baseSha": "c82505631c3ec60f2d92276f44a3a3a026297738",
+    "checkRunsSuccess": 11,
+    "checkRunsSkipped": 11,
+    "titleBodyStatus": "仍为WB-01～08，未反映WB-09；后续候选推送时须更新",
+    "note": "per-commit-smoke和check success不等于完整Linux回归，条件跳过不计通过"
+  },
+  "evidenceLimits": [
+    "所有市场及策略样本均为隔离合成夹具，不是自然盘中或真实供应商认证",
+    "本批不签收任何原编号，不修改949项已签收及1229项原分母",
+    "未合并、未部署、未发送真实通知、未交易、未新增费用"
+  ],
+  "rollback": "回退WB-10提交即可恢复WB-09行为；保留全部私有档案和原始数据，后续依赖提交须先逆序回退"
+}

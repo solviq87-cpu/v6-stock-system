@@ -661,8 +661,8 @@ export const p1aProducers = Object.freeze({
     const sum = parts.every(int) ? parts.reduce((a, b) => a + b, 0) : null;
     if (denominator !== undefined && denominator !== sum)
       missing.push('sumParts=denominator');
-    if (arrived !== undefined && !(int(arrived) && sum !== null
-      && arrived <= sum)) missing.push('arrived<=denominator');
+    if (arrived !== undefined && !(int(arrived) && int(selected)
+      && arrived <= selected)) missing.push('arrived<=selected');
     return pOut('C37', { decisionId: str(decisionId),
       batchId: str(batchId),
       version: str(version) ?? (fin(version) ? version : null),

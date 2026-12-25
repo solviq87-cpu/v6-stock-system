@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261223-09",
+  "date": "2026-12-23",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "7938369a8350cbbe02cf025defdb0e6243f77f8c",
+  "originalItems": [
+    "P0-small-sample-breadth",
+    "MD08",
+    "MD17"
+  ],
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "scope": [
+    "currentMarketRows 新增同批已核验交易所名册、发布快照版本、名册SHA、快照时钟和连续采集会话绑定；无名册的小样本不再取得市场级决策资格",
+    "整体覆盖率沿用原0.8门，新增逐板块同门覆盖；没有通过降低样本门或覆盖率门换取可用状态",
+    "readRoster 仅在原交易所档案完整回放成功后提供非枚举 boards 映射，不按证券代码前缀猜板块，不改变磁盘名册schema",
+    "名册外证券被排除出决策集合并形成partial质量证据；重复、冲突、过期、身份不符等原严格排除门继续保留",
+    "合法完整同批观察保留原市场温度正常业务路径，但decisionEligible不等于交易所认证、生产准入或交易授权，fullMarketCertified始终为false",
+    "marketMood、computeBreadth、/api/state、/api/mobile-digest及viewer只读身份复用同一名册和发布回执，没有新增第二套行情数据库、调度器或取数底座",
+    "市值独立分母保持未知；只有名册成员完整且全部具有有效floatCap字段时才保留原1.5个百分点拉权重计算，否则weightPull=null且不触发distort"
+  ],
+  "counterexamples": [
+    "只有两只合法上涨报价但没有已核验名册时，市场温度为未判定",
+    "整体覆盖率达到0.8但单板块只有0.5时，偏置样本仍拒绝市场级判断",
+    "快照版本、名册SHA、未来快照时钟、名册外证券、额外板块映射均拒绝",
+    "null、数组、字符串计数等畸形板块计数返回roster-board-coverage-invalid，不抛出可中断市场状态读取的异常",
+    "缺少任一有效市值字段时不输出拉权重结论，也不把缺失字段当成零市值"
+  ],
+  "tests": {
+    "marketQualityAndExternalEvidence": {
+      "command": "node --test --test-timeout=90000 V6_BO/tests/current-market-quality.test.js V6_BO/tests/phase4-external-market-evidence.test.js",
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 494.4932
+    },
+    "consumerContracts": {
+      "command": "node --test --test-timeout=90000 V6_BO/tests/market-consumer-contract.test.js V6_BO/tests/quote-contract-integrity.test.js V6_BO/tests/muse-brief-scope.test.js V6_BO/tests/market-batch-evidence.test.js",
+      "tests": 144,
+      "pass": 144,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 1282.3619
+    },
+    "fundsAndColdMarketConsumers": {
+      "command": "node --test --test-timeout=90000 V6_BO/tests/fayo-market-funds-scoring-eligibility.test.js",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 223.1599
+    },
+    "realIsolatedHttp": {
+      "command": "node --test --test-timeout=240000 V6_BO/tests/market-governance-http.test.js",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 102057.2035,
+      "mode": "真实server.js临时副本、合成账号、明确合成行情、禁止外网、原replica只读角色",
+      "checks": [
+        "无名册的同样上涨样本保持未判定",
+        "注入明确合成的已验证名册后，完整同批样本保留偏暖正常路径",
+        "/api/state、/api/mobile-digest和viewer只读身份得到同源质量证据",
+        "快照版本不匹配、价格冲突和过期报价原反例继续通过"
+      ],
+      "initialRun": "90秒整组上限在两项通过后将文件级测试取消；没有业务断言失败。仅在最终复验提高node整组上限到240秒，原80次readiness探测、5秒请求预算和业务断言均未放宽"
+    },
+    "exchangeReplayBoardAssertion": {
+      "file": "V6_BO/tests/product-market-scope.test.js",
+      "status": "assertion-added-not-locally-executed",
+      "checks": "在原隔离迷你交易所档案完整replay用例中断言五个代码的boards映射、Map尺寸及非枚举性",
+      "note": "此前product-market-scope与research-publication联合命令被安全策略拒绝；本批未重试或规避，也未把该新增断言称为本地通过。node --check已通过，须由新准确SHA的适用Linux CI或明确允许的后续本地执行复核"
+    },
+    "syntaxAndDiff": {
+      "status": "passed",
+      "nodeCheck": "生产文件及相关测试文件通过",
+      "gitDiffCheck": true
+    }
+  },
+  "knownUnresolvedRegression": {
+    "batch": "WB-20261223-10",
+    "files": [
+      "V6_BO/tests/cloud-market-consumer-integration.test.js",
+      "V6_BO/tests/cloud-market-publication.test.js"
+    ],
+    "tests": 16,
+    "pass": 3,
+    "fail": 13,
+    "diagnosis": "Windows目录句柄fsync返回EPERM，market-snapshot-commit.js未复用settings-paths.js已有目录同步边界，留下snapshot.json.write-pending并传播保存/恢复失败",
+    "status": "unresolved-at-WB09-evidence-sealing",
+    "note": "不能将这13项写成已通过或全部归因已闭合；WB-10须保留文件同步、读回、pending marker、回滚及其他I/O错误失败门"
+  },
+  "evidenceLimits": [
+    "协议、VM及HTTP名册和行情均为明确标注的合成样本；真实HTTP传输不等于真实交易所原始档案或自然盘中行情验收",
+    "完整Linux正式门禁、自然盘中真实样本、供应商真实性、独立最终性和生产验收未闭合",
+    "MD17官方文档、数据授权与合规免费备选核查仍是独立待办，本批不宣称完成",
+    "本批不构成MD08、MD17或任何原任务正式签收，不修改949已签收及1229原分母"
+  ],
+  "remoteBeforeCommit": {
+    "branchHead": "7938369a8350cbbe02cf025defdb0e6243f77f8c",
+    "pullRequestHead": "7938369a8350cbbe02cf025defdb0e6243f77f8c",
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "mergeableState": "clean",
+    "base": "feat/muse-frontend-wiring-20261218",
+    "baseSha": "c82505631c3ec60f2d92276f44a3a3a026297738"
+  },
+  "ci": "提交并推送后仅按新准确SHA核验真实检查；条件跳过不计通过，per-commit-smoke不冒充完整Linux回归",
+  "nonGoals": [
+    "不合并",
+    "不部署",
+    "不交易",
+    "不发送真实通知",
+    "不新增费用",
+    "不修改dev、main、PR #1149原分支或Issue #168正式台账",
+    "不自行签收或晋级"
+  ]
+}

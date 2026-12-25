@@ -35,17 +35,25 @@ async function requestResearchBytes(target,options={}){
  // between the actual execFile invocations. Queue rejection also cleans the dir.
  const directory=await mkdtemp(join(tmpdir(),'v6-research-')),body=join(directory,'body');let primaryError;
  try{
-  return await governor.run(target,async()=>{
+  return await governor.run(target,async receipt=>{
    if(options.signal?.aborted)throw problem('request-aborted','公共研究请求已取消');
    const current={...options,...(options.beforeStart?.()||{})},{maxBytes,timeoutMs,processTimeoutMs}=bounds(current);
    if(options.signal?.aborted)throw problem('request-aborted','公共研究请求已取消');
    let stdout,wireError;
+   // Attribute the curl invocation, its observed HTTP status and wire end to
+   // the governor owning this reservation. Otherwise sustained 5xx/socket
+   // failures never reach the existing transport circuit and backoff never opens.
+   receipt?.start?.('curl');
    try{({stdout}=await run('curl',['--disable','--silent','--show-error',...(current.compressed?['--compressed']:[]),'--max-redirs','0','--max-time',String(timeoutMs/1000),'--max-filesize',String(maxBytes),'--proto','=https','--user-agent','Mozilla/5.0','--header','Accept: application/json',...(officialReferers[u.hostname]?['--referer',officialReferers[u.hostname]]:[]),'--dump-header','-','--output',body,target],{timeout:Math.ceil(processTimeoutMs),maxBuffer:MAX_HEADER_BYTES,encoding:'buffer',...(options.signal?{signal:options.signal}:{})}));}
    catch(error){wireError=error;stdout=error.stdout;}
-   let metadata;try{metadata=headersFrom(stdout||Buffer.alloc(0));}catch(error){throw wireError||error;}
+   let metadata;try{metadata=headersFrom(stdout||Buffer.alloc(0));}
+   catch(error){receipt?.endWire?.();throw wireError||error;}
+   // Receipt of body/end/error precedes local decoding and governor checks.
+   receipt?.endWire?.();
    let raw,bodyError;
    try{if((await stat(body)).size>maxBytes)throw problem('response-too-large','公共研究响应超过字节上限');raw=await readFile(body);}catch(error){bodyError=error;}
    const response={...metadata,...(raw?{raw}:{})};
+   receipt?.response?.(metadata.status);
    checkResponse(governor,target,response);
    if(wireError)throw wireError;
    if(bodyError)throw bodyError;
@@ -60,10 +68,12 @@ function createResearchRequest(requestJson,defaultRequest,requestGovernor){
  // or persistent state. Production defaults always reach the shared singleton.
  const governor=requestGovernor??(physical?marketRequests:createMarketRequestGovernor({minIntervalMs:0,maxActive:2}));
  return async(target,options={})=>{
-  const invoke=async()=>{
+  const invoke=async receipt=>{
    if(options.signal?.aborted)throw problem('request-aborted','公共研究请求已取消');
    const current=physical?options:{...options,...(options.beforeStart?.()||{})};
+   receipt?.fetchStart?.();
    const response=await requestJson(target,{...current,requestGovernor:governor});
+   receipt?.fetchStatus?.(response?.status);
    return checkResponse(governor,target,response);
   };
   try{return await (physical?invoke():governor.run(target,invoke,{signal:options.signal}));}

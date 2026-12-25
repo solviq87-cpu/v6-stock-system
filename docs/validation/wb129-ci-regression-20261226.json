@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "title": "WB129 阶段⑧「完整回归与交付」固定候选 SHA 的 CI 真实结果与回归复验凭证",
+  "date": "2026-12-26",
+  "scope": "以同一固定最新 SHA 和原冻结合同为准核证真实的免费 Linux/Node22 CI 事实；新建仅用于真实回归复验的独立 workflow；如实登记未能闭合的结构性缺口，不伪造/关闭/重写门禁",
+  "candidate": {
+    "fixedSha": "f8feacf8fdd27475167bb9a57eb39f2ca0839917",
+    "repo": "solviq87-cpu/v6-stock-system",
+    "branch": "workbuddy/fayo-lineage-coverage-20261223",
+    "localBranch": "workbuddy/fayo-wb04-local-20261223",
+    "localHead": "f8feacf8fdd27475167bb9a57eb39f2ca0839917",
+    "pr": 1150,
+    "prState": "open",
+    "prCommits": 193,
+    "prBaseSha": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+    "headMatchesLocalHead": true,
+    "frozenContract": "原冻结合同 / 原 1229 项与 24 核验点口径；949 已签收不重做，不另增分母",
+    "fallback": "不合并 dev/main、不部署、不实盘、不实发通知；回退以固定候选 SHA 为唯一基准，不改写历史提交"
+  },
+  "ci": {
+    "source": "GitHub REST API 只读核实（TOKEN=git credential fill；curl --http1.1 --ssl-no-revoke，仅 GET）",
+    "verifiedAtUtc": "2026-12-25T20:14:50Z",
+    "endpointRuns": "/repos/solviq87-cpu/v6-stock-system/actions/runs/{run_id}",
+    "endpointCheckRuns": "/repos/solviq87-cpu/v6-stock-system/commits/f8feacf8fdd27475167bb9a57eb39f2ca0839917/check-runs?per_page=100",
+    "runCount": 7,
+    "successCount": 6,
+    "failureCount": 1,
+    "runs": [
+      {
+        "runId": 51835393926,
+        "name": "V6 Linux Env Gate Recheck",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "f8feacf8fdd27475167bb9a57eb39f2ca0839917",
+        "createdAt": "2026-12-25T19:19:02Z",
+        "attempt": 1
+      },
+      {
+        "runId": 51835393936,
+        "name": "V6 Release Gate Quiescence Guard",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "f8feacf8fdd27475167bb9a57eb39f2ca0839917",
+        "createdAt": "2026-12-25T19:19:02Z",
+        "attempt": 1
+      },
+      {
+        "runId": 51835393938,
+        "name": "V6 Per-Commit Smoke",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "f8feacf8fdd27475167bb9a57eb39f2ca0839917",
+        "createdAt": "2026-12-25T19:19:02Z",
+        "attempt": 1
+      },
+      {
+        "runId": 51835401067,
+        "name": "V6 PR Commit Coverage",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure",
+        "headSha": "f8feacf8fdd27475167bb9a57eb39f2ca0839917",
+        "createdAt": "2026-12-25T19:19:05Z",
+        "attempt": 1
+      },
+      {
+        "runId": 51835401078,
+        "name": "V6 Release Gate Quiescence Guard",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "f8feacf8fdd27475167bb9a57eb39f2ca0839917",
+        "createdAt": "2026-12-25T19:19:05Z",
+        "attempt": 1
+      },
+      {
+        "runId": 51835401105,
+        "name": "V6 CI",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "f8feacf8fdd27475167bb9a57eb39f2ca0839917",
+        "createdAt": "2026-12-25T19:19:05Z",
+        "attempt": 1
+      },
+      {
+        "runId": 51835401127,
+        "name": "V6 UI Browser Geometry",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "success",
+        "headSha": "f8feacf8fdd27475167bb9a57eb39f2ca0839917",
+        "createdAt": "2026-12-25T19:19:05Z",
+        "attempt": 1
+      }
+    ],
+    "checkRuns": {
+      "total": 23,
+      "success": 11,
+      "skipped": 11,
+      "failure": 1,
+      "failureName": "commit-status-coverage",
+      "successNames": [
+        "per-commit-evidence",
+        "verify",
+        "release-gate static invariants",
+        "visual-geometry",
+        "verify-web",
+        "live quiescence regression (only when runtime deps are supplied)",
+        "recheck",
+        "select",
+        "per-sha-f8feacf8fdd27475167bb9a57eb39f2ca0839917"
+      ],
+      "skippedNames": [
+        "workbuddy-readonly-audit",
+        "cloud-records-ledger-anchor-audit",
+        "cloud-records-backup-preflight",
+        "cloud-records-cas-client",
+        "cloud-ledger-failclosed",
+        "cloud-records-http-auth",
+        "multi-source-data-lineage",
+        "a-share-session-data-quality",
+        "cloud-records-cas",
+        "cloud-records-real-login",
+        "merge-history"
+      ],
+      "draftCiSkippedNotCountedAsPass": true,
+      "note": "11 项 skipped 为 V6 CI 条件性 L4 验收 job 与 merge-history；按阶段⑧口径草稿 CI 跳过不计通过"
+    },
+    "existingSixSuccessEvidenceReused": true,
+    "reuseRule": "同 SHA 同输入的既有 6 项 success 直接复用证据，新 workflow 只做真实回归复验，不重跑原 949、不重复全量完整回归"
+  },
+  "coverageStructuralGap": {
+    "type": "结构性缺口（需原负责人阿音裁决，不得伪造/关闭/重写门禁）",
+    "workflow": "V6 PR Commit Coverage",
+    "workflowPath": ".github/workflows/v6-pr-commit-coverage.yml",
+    "job": "commit-status-coverage",
+    "jobId": 160253600753,
+    "runId": 51835401067,
+    "failedStep": "Check exact PR head against each real per-SHA test result",
+    "stepNumber": 3,
+    "conclusion": "failure",
+    "startedAt": "2026-12-25T19:19:08Z",
+    "completedAt": "2026-12-25T19:25:37Z",
+    "annotation": "Unhandled error: Error: unverified-pr-commits: 多个 missing-smoke-status（脚本 details.slice(0,1000) 截断，日志可见 29 个完整 + 1 个截断前缀）",
+    "measurableFacts": {
+      "prCommits": 193,
+      "withV6PerCommitSmokeSuccess": 155,
+      "missingV6PerCommitSmokeStatus": 38,
+      "headSmokeStatus": "success",
+      "headSmokeJobId": 160253634921,
+      "perCommitEvidenceJobId": 160253828480,
+      "statusSource": "GET /repos/solviq87-cpu/v6-stock-system/commits/{sha}/status 逐 SHA 只读核实（193/193 全部取回）"
+    },
+    "missingSmokeStatusShas": [
+      "e1bcfd3fbe8c426e643a6144ac178d78b48a328f",
+      "125ed464552e874c28ae41ee28e330fd9f1680a7",
+      "351baaef62586ffaea84ffb122ce70c818feb2bf",
+      "5939f0370656f661ac676081a6493b13c024436c",
+      "6fba4e5075d1c6049d427dcf6e566571cdc6e37f",
+      "fca4b388d62d8144f3159294b07d36219a142987",
+      "a51139856c4ca8c893fd3ebfdf4c867d05fdd48b",
+      "6837fe899666a96d909d9a6caa9f66341f05849c",
+      "7c6b167a3b09e7184a64508e700442b1e5aa7d5e",
+      "f7e9e6970583f8c299310b0d0ba9a5817b1c7979",
+      "f2b5fda71ef24737752f1c08ee82abaf04b56ea4",
+      "7b6d38f8ab7738342163af1145e2a08aea63aae7",
+      "d543099270c81015477eb0067265c1b098b954f6",
+      "df63e2e6f7d5c986ee2eb372b78e752d72d48a54",
+      "f5268342197567f74e4cae7545c3bf01014e08d6",
+      "9aaac7d9c96336b9d4ae50161722849fe65fa956",
+      "a3af265207b241b4c900327a635f339c1d64d6e2",
+      "e143864e1b19cff2b990bf7f82cb4373258b2804",
+      "22b02dac2a478164d12748daca7c6f07b27396ba",
+      "d763c823ec25e7cae113c70f4ec5f344372f0424",
+      "f72e87d366db1d5b064cd754e36ef78cdffc4241",
+      "f029deb091a6a98cc21b3ccef04fb04587355859",
+      "f31fc8baf4d9d0e1cc61f1fceceb2b22f758629f",
+      "5adcd2478188bec47b881990f4af2a9d54878d28",
+      "51eca1ee75358283f19f622770d9f64be005bafd",
+      "be9953c8a87d169af9d8cb3397361a4cca4d23d0",
+      "ed5e3f9014ae2bbcaa9e74b86cf127e187226144",
+      "746b1a6d6dd57015c3ca70d54e924ab15f92ec39",
+      "eff6a3dc315ed5819004ae40bb76d261c88de0a6",
+      "e7c7677b5caebcb0fd07c2f325c6839765fb0e74",
+      "cd7751090e8a3344eba55b50e156fba23448cd6e",
+      "63fc9678a1b61ff44177b085a9fec59ef272bc16",
+      "7f20000efad8717c1c482daa257eb8a3984914f1",
+      "87c108236727e647ba2544caccff2bcfbd41f20a",
+      "a77917d4ee4f60018a28093a2923e0d0fb450243",
+      "07e070a53965be5602d7e20cafbafd06c6adbe7a",
+      "a66f84379f0a1a01fd9b071c99976e6158a7a950",
+      "7e47716acc817805af8bf9b6979ad8cb88d815a3"
+    ],
+    "rootCause": "PR #1150 193 个提交中，部分由 #1149 侧并入的历史提交未作为本仓库分支 push 事件引入，因而没有 v6/per-commit-smoke 真实状态；commit-status-coverage 逐 SHA 精确核证时如实失败",
+    "rootCauseEvidence": "docs/validation/fayo-unified-ruling-ci-rootcause-20261225.json（统一裁决第3/5条，head 7aea0622 时 commits=162，同源结论）",
+    "requiredResolution": "历史 per-SHA 缺状态须真实逐提交执行凭证，或由原负责人阿音裁决处理方式；二者未取得前不得声称该门禁通过",
+    "requiresOwnerRuling": true,
+    "arbiter": "阿音",
+    "noStatusPublishing": true,
+    "noGateClosure": true,
+    "noGateRewrite": true,
+    "noGateRelaxation": true,
+    "notMaskedByNewWorkflow": true,
+    "verifierScript": "V6_BO/scripts/verify-pr-commit-statuses.js（只读门禁，未修改）",
+    "existingGateWorkflowUnmodified": ".github/workflows/v6-linux-env-gate-recheck.yml（既有门禁，未修改）"
+  },
+  "regressionWorkflow": {
+    "path": ".github/workflows/wb129-full-regression.yml",
+    "name": "WB129 Full Regression Reverify",
+    "purpose": "仅真实回归复验；不削弱/跳过/关闭/改写任何既有 workflow 或门禁",
+    "runner": "ubuntu-24.04（既有免费 GitHub Linux runner，零新增费用）",
+    "node": "22",
+    "triggers": ["workflow_dispatch（可传 40 位固定候选 SHA）", "push 到 workbuddy/fayo-lineage-coverage-20261223"],
+    "permissions": { "contents": "read", "actions": "read", "statuses": "read" },
+    "publishesCommitStatus": false,
+    "timeoutMinutes": 20,
+    "yamlValidatedWith": "PyYAML 6.0.5 yaml.safe_load（on 被 YAML 1.1 解析为布尔 True，属解析器特性）；全部 run 块 bash -n 通过；全部内嵌 JS node --check 通过",
+    "unchangedExistingWorkflows": true
+  },
+  "realTestSet": {
+    "selection": "运行时 fs.readdirSync('V6_BO/tests') 按 /^(wb129-.*|wb12[678]-.*)\\.test\\.(mjs|js)$/ 动态选取，不硬编码文件名；文件不存在时不伪造对应通过",
+    "wb129Pattern": "V6_BO/tests/wb129-*.test.mjs / V6_BO/tests/wb129-*.test.js",
+    "wb126to128Pattern": "V6_BO/tests/wb12[678]-*.test.mjs / .js",
+    "wb129FilesPresentInFixedSha": 0,
+    "wb129FilesPresentInFixedShaNote": "wb129 各专项测试为 WB129 本轮新产出，在固定候选 SHA f8feacf8 中尚未合入；一旦随后续提交进入工作树即由动态选取自动纳入，不以不存在的测试冒充通过",
+    "filesPresentInFixedSha": [
+      "V6_BO/tests/wb126-lineage-acceptance-1229.test.mjs",
+      "V6_BO/tests/wb127-total-taskbook-closure.test.mjs",
+      "V6_BO/tests/wb128-real-verification.test.mjs",
+      "V6_BO/tests/fayo-integration-http-1229.test.js"
+    ],
+    "wb129SnapshotOnWorkspaceAtWriteTime": [
+      "V6_BO/tests/wb129-architecture-audit.test.mjs",
+      "V6_BO/tests/wb129-closure-substance.test.mjs",
+      "V6_BO/tests/wb129-execution-constraints.test.mjs",
+      "V6_BO/tests/wb129-research-evidence.test.mjs",
+      "V6_BO/tests/wb129-scheduler-fault-recovery.test.mjs"
+    ],
+    "snapshotNote": "仅为写作时工作树快照，均属未提交（??）；随其它代理并行产出会增减，动态选取以 CI 实际 checkout 的文件为准",
+    "extraRealFlockTest": "V6_BO/tests/fayo-integration-http-1229.test.js（与 v6-linux-env-gate-recheck.yml 同输入 V6_FAYO_HTTP_FIXTURE=1；该 fixture 在 Linux 上只强制真实 util-linux flock，shim 分支仅 win32）",
+    "realFlock": {
+      "requiredPaths": ["/usr/bin/flock", "/bin/flock"],
+      "utilLinuxBinaryRequired": true,
+      "elfMagicChecked": "7f454c46",
+      "exclusiveLockContentionProof": "flock -n 与持锁 flock 真实竞争，必须观察到 real-exclusive-lock-confirmed 才继续",
+      "windowsShimHardcoded": false,
+      "windowsCompatSymlink": false,
+      "pathShimRejected": true
+    },
+    "noSkip": "逐文件 node --test --test-reporter=tap 单独执行；断言 0 fail / 0 skipped / 0 todo / 0 cancelled 且 pass == tests，任一不满足即 job 失败"
+  },
+  "perCommitCredential": {
+    "conclusion": "固定候选 SHA f8feacf8fdd27475167bb9a57eb39f2ca0839917 已有真实逐提交凭证：per-sha-f8feacf8 冒烟 job 160253634921 success、per-commit-evidence job 160253828480 success、v6/per-commit-smoke 状态 success；PR #1150 共 193 提交中 155 个有 success 状态",
+    "unclosed": "38 个历史 SHA 缺 v6/per-commit-smoke 状态，尚无真实逐提交执行凭证，也无原负责人裁决；按阶段⑧不得伪造、关闭或重写门禁",
+    "workflowCredential": "新 workflow 用 git rev-parse HEAD / HEAD^{tree} / git log -1 对精确 SHA 生成 commit.json，并明确 statusPublished=false，绝不发布 commit status",
+    "evidencePath": "wb129-full-regression-evidence.json → perCommit[] / commit.json（CI artifact wb129-full-regression-evidence-<sha>）"
+  },
+  "perTestCredentialPaths": [
+    {
+      "path": "${{ runner.temp }}/wb129-evidence/wb129-full-regression-evidence.json",
+      "content": "逐提交/逐测试真实凭证汇总：perCommit[]、perTest[]、totals、realFlock、coverageStructuralGap、unmetConditions",
+      "status": "待新 workflow 真实 Linux CI 执行后产生（本轮未推送、未触发，不冒充已通过）"
+    },
+    {
+      "path": "${{ runner.temp }}/wb129-evidence/results.tsv",
+      "content": "每个真实测试文件一行：file / exitCode / durationMs / logPath",
+      "status": "待真实 CI 执行"
+    },
+    {
+      "path": "${{ runner.temp }}/wb129-evidence/<test-file-name>.tap.txt",
+      "content": "每个测试文件独立的 node --test TAP 原始凭证，逐测试记录 logSha256 与 # tests/# pass/# fail/# skipped/# todo/# cancelled",
+      "status": "待真实 CI 执行"
+    },
+    {
+      "path": "${{ runner.temp }}/wb129-evidence/commit.json",
+      "content": "精确 SHA、tree、parents、提交时间、verifiedBy、statusesPublished=false",
+      "status": "待真实 CI 执行"
+    },
+    {
+      "path": "${{ runner.temp }}/wb129-evidence/flock.json",
+      "content": "真实 util-linux flock 路径、版本、ELF magic、排他锁竞争结论",
+      "status": "待真实 CI 执行"
+    },
+    {
+      "path": "${{ runner.temp }}/wb129-evidence/selection.json",
+      "content": "动态选取的真实测试集合与 wb129 / wb126-128 分组",
+      "status": "待真实 CI 执行"
+    },
+    {
+      "path": "actions/upload-artifact@v4 → wb129-full-regression-evidence-${{ github.sha }}",
+      "content": "上述全部凭证文件作为 CI artifact 留存 14 天",
+      "status": "待真实 CI 执行"
+    },
+    {
+      "path": "docs/validation/fayo-wb123-linux-env-gate-recheck-20261225.json",
+      "content": "既有免费 Linux CI 真实 flock=/usr/bin/flock、15/15/0 TAP 的只读复验证据（同 SHA 同输入证据复用）",
+      "status": "已存在，只读继承"
+    },
+    {
+      "path": "docs/validation/fayo-unified-ruling-ci-rootcause-20261225.json",
+      "content": "commit-status-coverage 结构性缺口的历史根因与「交阿音裁定」登记",
+      "status": "已存在，只读继承"
+    }
+  ],
+  "validation": {
+    "yaml": "PyYAML 6.0.5 safe_load 通过（triggers=workflow_dispatch/push，permissions 全 read，9 steps）",
+    "bashSyntax": "全部 6 个 run 块 bash -n 通过",
+    "embeddedJs": "全部 5 段内嵌 JS node --check 通过",
+    "json": "本文件 python3 json.load 严格合法",
+    "npmRunCheck": "pass（exit 0）",
+    "gitDiffCheck": "pass（exit 0）",
+    "localSimulation": "仅结构模拟：动态选取步骤在本地工作树选出 8 个真实文件，聚合脚本产出可被 json.load 的空凭证 JSON；该模拟不是 CI 通过证据"
+  },
+  "unmetConditions": [
+    {
+      "id": "U1",
+      "condition": "V6 PR Commit Coverage / commit-status-coverage 仍为 failure（run 51835401067，job 160253600753）",
+      "requires": "原负责人阿音就 38 个历史 per-SHA 缺状态给出裁决；或为这 38 个 SHA 提供真实逐提交执行凭证",
+      "notAllowed": "伪造状态、关闭门禁、重写 v6-pr-commit-coverage.yml 或 verify-pr-commit-statuses.js、用新 workflow 掩盖"
+    },
+    {
+      "id": "U2",
+      "condition": "新建的 .github/workflows/wb129-full-regression.yml 尚未推送、尚未触发真实 Linux CI 运行",
+      "requires": "所有者/主代理决定在固定候选 SHA 上触发一次真实运行，产生 perTest/perCommit 凭证 artifact",
+      "notAllowed": "把本地 YAML/语法/结构模拟冒充 CI 通过"
+    },
+    {
+      "id": "U3",
+      "condition": "WB129 各专项测试尚未合入固定候选 SHA f8feacf8",
+      "requires": "本轮专项测试与源码随后续提交进入同一固定候选后，由动态选取纳入真实回归复验",
+      "notAllowed": "以不存在的测试文件或计数/哈希冒充真实通过"
+    },
+    {
+      "id": "U4",
+      "condition": "11 项 skipped check-runs 与草稿 CI 跳过不算通过",
+      "requires": "按原条件该运行的 L4 条件性 job 与 merge-history 各自真实结果",
+      "notAllowed": "把 skipped 计为 success 或复用其它 SHA/输入的结果"
+    },
+    {
+      "id": "U5",
+      "condition": "真实原入口/角色/双端、自然盘中窗口、真机、实发通知、实盘历史凭据等现场验证",
+      "requires": "仅在所有者另有批准后按原冻结合同与 24 核验点现场取证",
+      "notAllowed": "未到窗口造证据、越权实发/实盘/部署/合并 dev"
+    },
+    {
+      "id": "U6",
+      "condition": "正式签收与整体完成判定",
+      "requires": "阿音/所有者按 1229 项与 24 核验点逐项回读后统一裁决",
+      "notAllowed": "由麒麟或本代理自行判全部正式完成、擅自签收、另增分母"
+    }
+  ],
+  "boundaries": [
+    "零新增费用：仅既有免费 ubuntu-24.04 / Node 22 runner 与只读 GitHub REST API",
+    "不改任何既有 workflow（尤其 .github/workflows/v6-linux-env-gate-recheck.yml 与 v6-pr-commit-coverage.yml）、不改 V6_BO 源码或测试、不改 package.json、不改 docs/validation 下 fayo-wb129-* 前缀文件",
+    "不 git add / commit / push，不触发实发，不写 GitHub（不发布 commit status、不改 PR）",
+    "不合并 dev/main、不部署生产、不实盘、不改正式策略权重/阈值、不改 server.js 字节",
+    "不削弱/跳过/关闭门禁，不降低标准，不伪造证据，不擅自正式签收，不另增分母，原 949 不重做"
+  ]
+}

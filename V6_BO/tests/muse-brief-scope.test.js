@@ -4,13 +4,13 @@ const fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
 const block=src.slice(src.indexOf('function klineMaOf('),src.indexOf('\n}',src.indexOf('function briefOfDay('))+2);
 
-function batchReceiptReadout(acquisition,day='2026-12-17',exchangeListing){
+function batchReceiptReadout(acquisition,day='2026-12-17',exchangeListing,marketQuoteGovernance){
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
  const charts=fs.readFileSync(require.resolve('../public/nova/muse-charts.js'),'utf8');
  const numLine=ui.split('\n').find(line=>line.includes('const main='));
  const stampLine=ui.split('\n').find(line=>line.startsWith('const stamp='));
  const textLine=ui.split('\n').find(line=>line.startsWith('const text='));
- const scope={document:{querySelector:()=>null},state:{marketClock:{day},marketAcquisition:acquisition,exchangeListing}};
+ const scope={document:{querySelector:()=>null},state:{marketClock:{day},marketAcquisition:acquisition,exchangeListing,marketQuoteGovernance}};
  vm.runInNewContext(charts.slice(0,charts.indexOf('function bar(')),scope);
  return vm.runInContext([numLine,stampLine,textLine,
   ui.slice(ui.indexOf('function cadenceReadout('),ui.indexOf('function fundsPanel(')),
@@ -1529,7 +1529,32 @@ test('C06 chart turnover is bound to the Tencent daily version, closing price, v
  const text=(patch={},q={})=>focusTurnoverText({...m,...patch},code,bar,{...quality,...q},m.checkedAt);
  assert.match(text(),/北交所流通股本 1600000000 股，复算换手率 0.63%，与腾讯原报不同/);
  for(const patch of [{code:'920001'},{price:11},{volumeShares:1},{snapshotVersion:null},{canTrain:true},
-   {receivedAt:closeAt-1},{checkedAt:m.checkedAt+1},{exchangeTurnover:null}])assert.equal(text(patch),'');
+  {receivedAt:closeAt-1},{checkedAt:m.checkedAt+1},{exchangeTurnover:null}])assert.equal(text(patch),'');
  assert.equal(text({},{receivedAt:quality.receivedAt-1}),'');
  assert.equal(text({},{securityIdentity:'unknown'}),'');
+});
+
+test('WB04 Muse consumes the committed governance projection without granting live authority',()=>{
+ const day='2026-12-17',at=Date.parse(day+'T10:00:00+08:00');
+ const quoteGovernance={schemaVersion:1,status:'projected',snapshotVersion:'governance-receipt',complete:false,dispatchStatus:'not-dispatched',
+  coverage:{denominator:2,covered:1,missing:1,invalid:0,conflictCount:1,undispatched:true},
+  observationStates:{observed:1,stale:1,unknown:0},duplicateRows:0,
+  normalized:{unresolvedUpstream:0,missingFields:{price:0,volume:1,turnover:0,upRatio:0,speed:2}},
+  consistency:{batches:[{conflicts:[]}],inconsistentBatches:0}};
+ const a={snapshotVersion:'governance-receipt',publishedAt:at,startedAt:at-1000,
+  listings:{day,expected:2,covered:1,missing:1,receivedAt:at-2000},quoteGovernance};
+ const html=batchReceiptReadout(a)();
+ assert.match(html,/id="quoteGovernance"/);assert.match(html,/未完整认证/);
+ matchReceipt(html,'发布时有效观察','1');matchReceipt(html,'发布时未覆盖','1');
+ matchReceipt(html,'来源或价格冲突','1');matchReceipt(html,'主源回执','主源未派发');
+ assert.match(html,/volume 1 · speed 2/);assert.match(html,/不补零/);assert.match(html,/不是独立行情、实时交易或最终成交量认证/);
+ const without={...a};delete without.quoteGovernance;
+ assert.match(batchReceiptReadout(without)(),/本次发布未提供规范行情投影/);
+ const fallback=batchReceiptReadout(without,'2026-12-17',undefined,quoteGovernance)();
+ assert.match(fallback,/id="quoteGovernance"/);matchReceipt(fallback,'发布时有效观察','1');
+ const mismatched={...quoteGovernance,snapshotVersion:'other-receipt'};
+ assert.match(batchReceiptReadout(without,'2026-12-17',undefined,mismatched)(),/本次发布未提供规范行情投影/);
+ const orphan=batchReceiptReadout(null,'2026-12-17',undefined,quoteGovernance)();
+ assert.match(orphan,/未取得本交易日对应版本的发布回执/);assert.match(orphan,/id="quoteGovernance"/);
+ matchReceipt(orphan,'发布时有效观察','1');
 });

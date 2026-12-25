@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-62",
+  "workItem": "机会雷达合法空结果门禁：透传的 scanEvidence 带不利来源/撤销/失败声明时不得产出 valid-empty",
+  "capturedAt": "2026-12-24T16:11:19+08:00",
+  "baselineHead": "b252e43",
+  "scope": "只修 V6_BO/src/server/opportunity-radar.js 的 view() 空池门禁，复用既有 market-evidence-quality.js#marketEvidenceAdverse 与 candidate-scan-coverage.js#validateScanEvidence，向既有 statusEvidenceMissing 数组追加原因；新增 1 个定向测试与本证据 JSON。不新增状态枚举、阈值或第二套引擎，不改正式权重、预算、预注册、历史冻结档，不改 server.js 路由。",
+  "rootCause": "V6_BO/src/server/opportunity-radar.js:523-531（HEAD 版本）的 emptyMissing / status='valid-empty' 只核 receipt.day、checkedAt<=now、qualified>0 与 validateScanEvidence(...,{day,requireZero:true}).missing；对 observe() :198 接收、:384-387 存入 publicScanReceipt 的 S.candidateScanReceipt?.scanEvidence 透传证据不做不利来源/撤销/ok-error-pending 检查，而 radar 自身信号与报价在 :40、:226、:244、:268 明确拒绝 retracted/withdrawn。带合法零发布漏斗且 evidenceStatus:'retracted' 或 retractedAt 的证据仍得「合法空结果」，与相邻同回执消费者 V6_BO/src/ui/reference-strategy-stats.js:81-96（WB-54）、V6_BO/src/core/market-display-snapshot.js:199-213、V6_BO/src/core/scan-market-scores.js:15-22 的合同不一致。",
+  "consumer": "V6_BO/server.js:7746 与 :7765 把 S.candidateScanReceipt?.scanEvidence 交给 observe(scanEvidence) → V6_BO/src/server/opportunity-radar.js:384-387 存 publicScanReceipt/scanReceipt → :521-534 view() 的 status 与 statusEvidenceMissing → V6_BO/server.js:7568 dashboardRadar → V6_BO/server.js:15157 机会雷达投影、:31060-31079 及 :31080 /api/opportunity-radar → V6_BO/tests/opportunity-radar-empty-state.test.mjs:6-7 的「合法空结果 / 不能当作零机会」文案。",
+  "modules": [
+    {
+      "id": "WB-62-A",
+      "workItem": "view() 空池门禁补齐不利 provenance / 撤回 / ok-error-pending / 当日性检查",
+      "consumer": "opportunity-radar.js:525-531 emptyMissing → :533 statusEvidenceMissing → :531 status；上游 observe({scanEvidence}) 与 server.js:7746、:7765 透传路径不变。",
+      "implementation": "V6_BO/src/server/opportunity-radar.js:14 引入 marketEvidenceAdverse；:526-539 在 emptyMissing 里追加 adverseMissing()：对 receipt.scanEvidence 与 receipt 信封调用 marketEvidenceAdverse（涵盖 simulated/synthetic/conflict/retracted/withdrawn/expired 等标记、retractedAt/expiredAt/quoteRetractedAt 等时点与 evidenceStatus/quoteStatus 状态串），并核 ok===false / error / pending，分别向既有 statusEvidenceMissing 追加 'scan-evidence-adverse'、'scan-evidence-not-ok'、'scan-evidence-error'、'scan-evidence-pending'；另用 validInstant(checkedAt) 与 dayOf(checkedAt)===day 补当日性，不符时追加 'receipt-day'。validateScanEvidence(...,{day,requireZero:true}).missing 与 qualified-quotes 原因、既有 status 优先级链、scanReceipt 透传内容全部保持原样。共 12 行新增，无删除。",
+      "before": "离线注入 createOpportunityRadar({clock,io})，observe({publicOnly:true,quotes:[合法报价],scanEvidence:{...buildScanEvidence(干净零漏斗),retractedAt:now,evidenceStatus:'retracted'}}) 后 view() 返回 status='valid-empty'、statusEvidenceMissing=[]；20 组不利标记与 editor 非公开回执路径、后续干净回执复验均无法区分。",
+      "after": "同上注入返回 status='data-unavailable'，statusEvidenceMissing 含 'scan-evidence-adverse'（ok:false/error/pending 分别含 'scan-evidence-not-ok'/'scan-evidence-error'/'scan-evidence-pending'），scanReceipt.scanEvidence.published 仍为 0（合法漏斗原样透传）；干净合法零发布漏斗仍 status='valid-empty' 且 statusEvidenceMissing=[]。",
+      "test": "V6_BO/tests/opportunity-radar-adverse-scan-gate.test.js（23 用例）：干净正例 1、参数化 20 组不利标记、editor 非公开回执路径 1、干净回执不被前一次不利回执污染 1；node --test 离线注入 clock/root，无网络与真实行情依赖。"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD:V6_BO/src/server/opportunity-radar.js > V6_BO/src/server/opportunity-radar.js 覆盖跑红，再恢复修复版（备份文件）跑绿；对照后 git diff 显示工作区为修复版（12 行新增）",
+      "before": "23 项 1 通过 22 失败（编号 2-23；首例断言 status 应为 data-unavailable，实际 'valid-empty'）",
+      "after": "23 项 23 通过 0 失败 0 skipped"
+    },
+    "adjacent": "组合 node --test V6_BO/tests/opportunity-radar-adverse-scan-gate.test.js V6_BO/tests/opportunity-radar-cooperative.test.js V6_BO/tests/opportunity-radar-empty-state.test.mjs V6_BO/tests/opportunity-radar-receiver.test.js V6_BO/tests/opportunity-radar-ui-notifier.test.mjs（glob 展开既有 4 文件 + 新增 1 文件）：修复版 51 项 38 通过 13 失败，HEAD 基线同组合 51 项 16 通过 35 失败；既有 Windows 环境门失败编号 24,25,30,31,32,37,39,40,41,42,43,44,50 在两版逐条一致（receiver 0600/私有目录、隔离 HTTP 夹具 fatal、状态未保存等），条件跳过 0 项、不计通过；新增测试在 HEAD 基线失败 22 项，修复版 23 项全通过。",
+    "projectCheck": "npm --prefix V6_BO run check 通过 failures=[]；git diff --check 退出 0；node --check V6_BO/src/server/opportunity-radar.js 与 V6_BO/tests/opportunity-radar-adverse-scan-gate.test.js 均通过",
+    "fullRegression": "未执行；完整原生回归与 Linux CI 门禁按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "不利原因只追加到既有 statusEvidenceMissing 数组（沿用其既有「缺项原因」语义），不新造展示字段、状态枚举或阈值；不利声明不改变 scanReceipt 内容，仍原样透传给其他消费者。",
+    "marketEvidenceAdverse 同时作用于 receipt 信封与 receipt.scanEvidence，与 market-display-snapshot.js 的 adverseEnvelope(r)||adverseEnvelope(e) 对齐；当日性沿用 receipt.day===day、checkedAt<=now 与 validateScanEvidence 的 evidence-day 检查，未新增独立时钟源。",
+    "仅当空池（!items.length）时参与判定；有 items 时 status='observed' 的原有优先级完全不变。"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP 进程超时与网络 502/schannel 按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 集中登记保留；相邻组合既有 13 个失败编号修前修后一致，条件跳过不计通过；未重试网络、未安装依赖、未跑全量回归、未提交或推送",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "server.js 路由与 observe 透传路径、正式状态机、qualified/scanEvidence 校验、radar 自身信号与报价的撤回拒绝语义均未破坏"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/src/server/opportunity-radar.js 的 12 行新增、删除新增测试与本证据 JSON 即可恢复旧行为；不涉及历史档案、账户、通知或路由。"
+}

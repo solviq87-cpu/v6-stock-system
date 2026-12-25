@@ -9,6 +9,7 @@ const {mkdtemp,readFile,stat,rm}=require('node:fs/promises');
 const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const {marketRequests,createMarketRequestGovernor,isMarketRestrictionError}=require('./market-request-governor');
+const {researchInstant}=require('./observed-market-timing');
 const run=promisify(execFile),MAX_BYTES=2*1024*1024,MAX_HEADER_BYTES=64*1024;
 const ENDPOINTS={eastmoney:'https://push2his.eastmoney.com/api/qt/stock/kline/get',tencent:'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get'};
 const REFERENCES={
@@ -75,17 +76,24 @@ async function requestPublicStockJson(target,{requestGovernor=marketRequests}={}
  const directory=await mkdtemp(join(tmpdir(),'v6-public-history-')),body=join(directory,'body');
  let requestError;
  try{
-  return await requestGovernor.run(target,async()=>{
+  return await requestGovernor.run(target,async receipt=>{
    // Keep inherited proxy/CA, no shell, redirects or retries. --fail would hide
    // restriction bodies, so status is checked after bounded byte collection.
+   // Attribute this curl invocation, its observed HTTP status and wire end to
+   // the governor owning the reservation, so sustained 5xx/socket failures
+   // reach the existing transport circuit instead of an endless fallback loop.
    let stdout,wireError;
+   receipt?.start?.('curl');
    try{({stdout}=await run('curl',['--silent','--show-error','--max-time','12','--max-filesize',String(MAX_BYTES),'--proto','=https','--user-agent','Mozilla/5.0','--header','Accept: application/json','--dump-header','-','--output',body,target],{timeout:13000,maxBuffer:MAX_HEADER_BYTES,encoding:'buffer'}));}
    catch(error){wireError=error;stdout=error.stdout;}
    let metadata;
-   try{metadata=responseHeaders(stdout||Buffer.alloc(0));}catch(error){throw wireError||error;}
+   try{metadata=responseHeaders(stdout||Buffer.alloc(0));}catch(error){receipt?.endWire?.();throw wireError||error;}
+   // Receipt of body/end/error precedes local decoding and governor checks.
+   receipt?.endWire?.();
    let raw,bodyError;
    try{if((await stat(body)).size>MAX_BYTES)throw failure('response-too-large','响应超过2MiB');raw=await readFile(body);}catch(error){bodyError=error;}
    const response={...metadata,...(raw?{raw}:{})};
+   receipt?.response?.(metadata.status);
    // A timeout/oversized body must not hide a received 429/403 and allow a new
    // same-supplier attempt. Retain bounded bytes when available, then fail closed.
    checkResponse(requestGovernor,target,response);
@@ -164,6 +172,48 @@ function normalize(rows,{provider,symbol,receivedAt,historyDays}){
  }
  return {bars:bars.slice(-historyDays),unclosedObservations,futureCount,duplicateCount,unitSupported:multiplier!==null,units:{price:'CNY',volume:multiplier===null?'unknown':'shares',sourceVolume:multiplier===null?'unverified-board-unit':'lots-of-100-shares',volumeMultiplier:multiplier,amount:provider==='eastmoney'?'CNY':null}};
 }
+// Re-read an original unadjusted daily response before using it as close evidence.
+// A digest over caller-authored metadata is not accepted here: the digest must
+// seal the exact response bytes, and the close price/volume must parse from them.
+function parsePublicStockCloseEvidence(close,{symbol=close?.symbol,sourceId=close?.sourceId,tradingDay=close?.tradingDay}={}){
+ const fail=()=>{throw failure('invalid-close-evidence','收盘原件、身份、时点或量价校验失败');};
+ try{
+  if(!close||typeof close!=='object'||!symbolOK(symbol)||!dateOK(tradingDay)||
+   !['eastmoney','tencent'].includes(sourceId)||close.symbol!==symbol||close.sourceId!==sourceId||
+   close.tradingDay!==tradingDay||close.recordType!=='original-daily-close'||close.sessionPhase!=='post-market'||
+   close.state!=='observed'||close.volumeStatus!=='reported'||!['CNY','CNY/share/ratio'].includes(close.unit)||
+   !['none','unadjusted'].includes(close.adjust))fail();
+  const originAt=researchInstant(close.originClock),receivedAt=researchInstant(close.receivedAt),firstKnownAt=researchInstant(close.firstKnownAt);
+  if(![originAt,receivedAt,firstKnownAt].every(Number.isFinite)||originAt>receivedAt||receivedAt>firstKnownAt||
+   new Date(originAt+8*3600000).toISOString().slice(0,10)!==tradingDay)fail();
+  const p=close.provenance,e=close.rawEvidence;
+  if(!p||p.source!==sourceId||p.provider!==sourceId||p.hashBasis!=='raw-response-bytes'||
+   p.sourceTimestamp!==null||p.supplierFinalityConfirmed!==false||p.retrievedAt!==receivedAt||
+   p.firstObservedAt!==firstKnownAt||p.endpoint!==ENDPOINTS[sourceId]||typeof p.requestUrl!=='string')fail();
+  const url=new URL(p.requestUrl),param=url.searchParams.get('param')||'';
+  const days=sourceId==='eastmoney'?Number(url.searchParams.get('lmt')):Number(/^(?:sh|sz|bj)\d{6},day,,,(\d+),$/.exec(param)?.[1]);
+  if(!Number.isSafeInteger(days)||days<1||days>500||p.requestUrl!==targetFor(sourceId,symbol,days))fail();
+  if(!e||e.encoding!=='base64'||typeof e.data!=='string'||!Number.isSafeInteger(e.byteLength)||
+   e.byteLength<1||e.byteLength>MAX_BYTES||e.data.length!==4*Math.ceil(e.byteLength/3))fail();
+  const raw=Buffer.from(e.data,'base64'),decoded=rawResponse({raw});
+  if(!raw.length||raw.toString('base64')!==e.data||raw.length!==e.byteLength||
+   decoded.rawHash!==e.sha256||decoded.rawHash!==close.rawHash||decoded.rawHash!==p.rawHash||
+   decoded.rawByteLength!==p.rawByteLength)fail();
+  const {rows}=rowsFor(decodeHistory({headers:close.responseHeaders},raw),sourceId,symbol);
+  const normalized=normalize(rows,{provider:sourceId,symbol,receivedAt,historyDays:days});
+  if(!normalized.unitSupported||normalized.futureCount!==0||
+   normalized.unclosedObservations.some(row=>row.date===tradingDay))fail();
+  const matches=normalized.bars.filter(row=>row.date===tradingDay);
+  if(matches.length!==1)fail();
+  const bar=matches[0];
+  if(close.price!==bar.close||close.volume!==bar.volume||
+   close.turnover!==undefined&&close.turnover!==null&&bar.amount!==undefined&&close.turnover!==bar.amount)fail();
+  return Object.freeze({symbol,sourceId,tradingDay,price:bar.close,volume:bar.volume,
+   amount:bar.amount??null,unit:'CNY',adjust:'unadjusted',receivedAt:close.receivedAt,firstKnownAt:close.firstKnownAt,
+   evidenceSha256:decoded.rawHash,rawByteLength:decoded.rawByteLength,hashBasis:'raw-response-bytes',
+   sourceAuthenticated:false,supplierFinalityConfirmed:false,verifiedIndependent:false,canTrade:false,canNotify:false});
+ }catch(error){if(error?.code==='invalid-close-evidence')throw error;fail();}
+}
 async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}={}, {now=Date.now,requestJson=requestPublicStockJson,requestGovernor}={}){
  if(!symbolOK(symbol))throw Error('A股代码无效');
  if(!Number.isSafeInteger(historyDays)||historyDays<1||historyDays>500)throw Error('历史长度须为1至500');
@@ -183,7 +233,12 @@ async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}=
   };
   try{
    if(attempts.length)readClock();
-   const request=async()=>checkResponse(governor,target,await requestJson(target,{maxBytes:MAX_BYTES,timeoutMs:12000,requestGovernor:governor}));
+   const request=async receipt=>{
+    receipt?.fetchStart?.();
+    const response=await requestJson(target,{maxBytes:MAX_BYTES,timeoutMs:12000,requestGovernor:governor});
+    receipt?.fetchStatus?.(response?.status);
+    return checkResponse(governor,target,response);
+   };
    const response=await (requestJson!==requestPublicStockJson&&requestGovernor?governor.run(target,request):request());
    capture(response);
    const {rows,name}=rowsFor(decodeHistory(response,decoded.raw),selected,symbol),normalized=normalize(rows,{provider:selected,symbol,receivedAt,historyDays});
@@ -209,4 +264,4 @@ async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}=
  // No received raw bytes means no successful observation clock to publish.
  return {...base,retrievedAt:null};
 }
-module.exports={fetchPublicStockHistory,requestPublicStockJson};
+module.exports={fetchPublicStockHistory,requestPublicStockJson,parsePublicStockCloseEvidence,isPublicAshareSymbol:symbolOK};

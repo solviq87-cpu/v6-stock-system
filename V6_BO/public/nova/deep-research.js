@@ -55,7 +55,7 @@ function evidence(data,depth=0){
  }
  return h('div',{class:'fy-stack'},facts(simple),...details);
 }
-function covarianceReadout(result,asOf){
+export function covarianceReadout(result,asOf){
  const host=h('details',{class:'fy-details','data-covariance-diagnostics':true,style:'overflow-wrap:anywhere'},h('summary',{},'共同窗口协方差质量（只读）'));
  const validTime=n=>Number.isSafeInteger(n)&&n>0&&n<8e15;
  const symbols=result?.symbols,n=symbols?.length;
@@ -78,6 +78,27 @@ function covarianceReadout(result,asOf){
  const properties=d=>facts([['半正定（PSD）',d.psd],['正定（PD）',d.positiveDefinite],['数值秩',d.numericalRank],
   ['最小特征值（同方差单位）',number(d.minimumEigenvalue)],['条件数（奇异则未知）',number(d.conditionNumber)],['相对数值容差',number(d.relativeTolerance)]]);
  const matrixView=m=>table([{label:'标的',value:r=>r.symbol},...symbols.map((s,i)=>({label:s,value:r=>number(r.values[i])}))],m.map((values,i)=>({symbol:symbols[i],values})));
+ // G06 shrinkage research: descriptive only, bound to the exact same aligned
+ // archive fingerprint as the diagnostics above; an unverified block stays
+ // visibly unknown and never turns a non-PSD raw matrix into a PD claim.
+ const sc=result.shrinkageComparison,boolean=v=>typeof v==='boolean';
+ const scUsable=!!sc&&typeof sc==='object'&&!Array.isArray(sc)&&sc.schemaVersion===1&&sc.status==='descriptive-aligned-history'&&
+  /^[a-f0-9]{64}$/.test(sc.sampleFingerprint||'')&&sc.sampleFingerprint===result.sampleFingerprint&&
+  sc.source===result.source&&sc.knownAt===result.knownAt&&sc.asOf===result.asOf&&sc.priceBasis===result.priceBasis&&
+  sc.researchOnly===true&&sc.canTrade===false&&sc.canNotify===false&&sc.weightsChanged===false&&sc.actualExecutionClaim===false&&
+  Number.isSafeInteger(sc.assets)&&sc.assets===result.symbols.length&&Number.isSafeInteger(sc.days)&&sc.days===result.sampleCount&&
+  sc.estimator==='ledoit-wolf-style-intensity-not-optimal'&&typeof sc.note==='string'&&Array.isArray(sc.limitations)&&
+  typeof sc.shrinkageIntensity==='number'&&Number.isFinite(sc.shrinkageIntensity)&&sc.shrinkageIntensity>=0&&sc.shrinkageIntensity<=1&&
+  boolean(sc.rawPSD)&&boolean(sc.shrunkPSD)&&boolean(sc.smallSample);
+ const reason=typeof sc?.reason==='string'?sc.reason:typeof result.reason==='string'?result.reason:null;
+ const shrinkageView=h('details',{class:'fy-details','data-shrinkage-comparison':true},
+  h('summary',{},'G06 收缩协方差研究对照（只读）'),
+  scUsable?h('div',{class:'fy-stack'},
+   note('仅描述同一封存共同窗口的 Ledoit–Wolf 风格收缩强度对照；强度由样本协方差元素离散度归一化得到，不是参数寻优结论，也不是方向判断或收益保证；原始半正定不等于正定，不认证组合权重、预测或交易权限。'),
+   facts([['收缩强度（描述性对照）',number(sc.shrinkageIntensity)],['原始样本半正定（PSD）',value(sc.rawPSD)],
+    ['收缩后半正定（PSD）',value(sc.shrunkPSD)],['小样本提示',value(sc.smallSample)],['样本指纹',sc.sampleFingerprint],['研究备注',sc.note]])):
+   h('div',{class:'fy-stack'},note('收缩协方差研究对照未知；未取得同源指纹、完整窗口与匹配时点的可用估计，不补零、不拼接不同样本，也不认证权重。'),
+    reason?note('原回执原因：'+reason):null));
  host.append(note('仅描述原封存共同窗口；半正定与正定分别展示。预先固定的缩放单位阵收缩比较不是 Ledoit–Wolf 最优强度估计，不改变原组合权重。'),
   facts([['共同标的',symbols.join('、')],['共同成熟窗口数',result.sampleCount],['每窗交易日',result.horizonDays],['起止日期',result.firstDate+' → '+result.lastDate],
    ['原窗口可知时点',dateTime(result.knownAt)],['研究截点',dateTime(result.asOf)],['来源',result.source],['价格口径',result.priceBasis],
@@ -88,17 +109,62 @@ function covarianceReadout(result,asOf){
    table([{label:'固定强度',value:r=>r.intensity},{label:'半正定',value:r=>value(r.diagnostics.psd)},{label:'正定',value:r=>value(r.diagnostics.positiveDefinite)},
     {label:'数值秩',value:r=>r.diagnostics.numericalRank},{label:'最小特征值',value:r=>number(r.diagnostics.minimumEigenvalue)},{label:'条件数',value:r=>number(r.diagnostics.conditionNumber)}],result.comparisons),
    ...result.comparisons.map(c=>h('details',{class:'fy-details'},h('summary',{},'强度 '+c.intensity+' 的原矩阵'),matrixView(c.matrix)))),
+  shrinkageView,
   ...arr(result.limitations).map(text=>note(text)));return host;
 }
 function exportReport(report,name){const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  const link=h('a',{href:url,download:name});link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
+// The four level conditions and the six lifecycle states are a read-only
+// projection of the original server contract: researchOnly, canTrade:false,
+// canNotify:false and lifecycle six keys all null. Any mismatch stays unknown
+// instead of turning an unconfirmed state into a delivery or fill claim.
+const RISK_LEVEL_TERMS=Object.freeze(['苗头','积累','触发','紧急防御']);
+const RISK_LIFECYCLE_TERMS=Object.freeze([['displayed','展示'],['queued','排队'],['delivered','送达'],
+ ['executionIntent','执行意图'],['orderSubmitted','委托提交'],['fillConfirmed','成交确认']]);
+const RISK_LIFECYCLE_BOUNDARY='研究观察本身不提交订单；预警/送达/成交分别由原后台门禁回执确认，六态未确认不等于未发生或已发生；不改变原风险阈值或交易权限';
+const riskText=x=>typeof x==='string'&&!!x.trim();
+function riskLifecycleReason(result,observations){
+ const levels=result?.riskLevels;
+ if(!Array.isArray(levels)||levels.length!==RISK_LEVEL_TERMS.length)return '风险级别清单缺失或不是原四项';
+ for(const [index,row] of levels.entries()){
+  if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).length!==2||
+   !riskText(row.level)||!riskText(row.condition)||row.level!==RISK_LEVEL_TERMS[index])return '风险级别标签或条件与原四级不一致';
+ }
+ for(const [index,row] of observations.entries()){
+  if(!row||typeof row!=='object'||Array.isArray(row))return '第'+(index+1)+'行风险观察格式不符';
+  if(!RISK_LEVEL_TERMS.includes(row.level))return '第'+(index+1)+'行程度不属于原四级';
+  if(row.status!=='observed'&&row.status!=='resolved')return '第'+(index+1)+'行状态不属于原两种研究状态';
+  if(!riskText(row.uncertainty))return '第'+(index+1)+'行不确定性说明缺失或非字符串';
+  if(row.researchOnly!==true||row.canTrade!==false||row.canNotify!==false)return '第'+(index+1)+'行只读与交易、通知权限合同不符';
+  const lifecycle=row.lifecycle,keys=lifecycle&&typeof lifecycle==='object'&&!Array.isArray(lifecycle)?Object.keys(lifecycle):null;
+  if(!keys||keys.length!==RISK_LIFECYCLE_TERMS.length||
+   !RISK_LIFECYCLE_TERMS.every(([key])=>Object.hasOwn(lifecycle,key))||
+   keys.some(key=>lifecycle[key]!==null))return '第'+(index+1)+'行生命周期六态未保持六键全未知';
+ }
+ return null;
+}
+function riskLifecycleReadout(result,observations){
+ const host=h('details',{class:'fy-details','data-risk-lifecycle-readout':true},
+  h('summary',{},'渐进风险级别条件与生命周期六态（只读）'));
+ const reason=riskLifecycleReason(result,observations);
+ if(reason){host.append(note('渐进风险级别条件与生命周期六态未知；'+reason+'。不产指标、不补零，也不把未知写成送达或成交。'),
+  riskText(result?.reason)?note('原回执原因：'+result.reason):null);return host;}
+ host.append(note(RISK_LIFECYCLE_BOUNDARY),
+  h('details',{class:'fy-details'},h('summary',{},'四级程度与条件'),
+   table([{label:'程度',value:r=>r.level},{label:'条件',value:r=>r.condition}],result.riskLevels)),
+  ...observations.map((row,index)=>h('details',{class:'fy-details'},h('summary',{},'观察 '+(index+1)+' · '+row.level),
+   facts([['状态',row.status],['不确定性',row.uncertainty],
+    ...RISK_LIFECYCLE_TERMS.map(([key,label])=>[label,row.lifecycle[key]])]))));
+ return host;
+}
 export function renderDeepRiskObservations(result){
  const observations=arr(result?.observations||result?.riskObservations);
- return section('渐进风险观察','预警、送达与成交分别核对。研究观察本身不提交订单。',
+ const host=section('渐进风险观察','预警、送达与成交分别核对。研究观察本身不提交订单。',
   observations.length?table([{label:'程度',value:r=>r.level},{label:'风险与对象',value:r=>(r.risk||'研究观察')+' · '+arr(r.affected).join('、')},
    {label:'依据与限制',value:r=>h('details',{class:'fy-details'},h('summary',{},r.stale?'证据已过时，请重新核对':'查看条件'),
     facts([['原始时点',dateTime(r.dataAt)],['触发',r.triggerCondition],['升级',r.escalationCondition],['解除',r.releaseCondition],['限制',arr(r.restrictions).join('；')]]),evidence(r.evidence))}],observations):empty('尚无新增风险证据，不能据此认定没有风险'));
+ host.append(riskLifecycleReadout(result,observations));return host;
 }
 
 // Runtime summaries are observation evidence, not full-market coverage. Keep
@@ -146,6 +212,119 @@ export function renderRuntimeObservationCoverage(observation){
   byDay.size>60?note('仅显示最近60个已知交易日，完整记录可导出。'):null,
   duplicates.size||invalidDays?note('重复或无效交易日不计入本表的有效回执；原报告保留。'):null,
   note('此处的已尝试分钟不是完整交易时段；未尝试和缺失分钟不进入已取得覆盖率的分母，但完整窗口评价仍需保留这些缺口。没有原回执时保持未知。'));
+}
+
+// WB-112: read-only, item-by-item projection of the original runtime acceptance
+// report. The six distinctions (:635) and the four missing cost-evidence terms
+// (:622) are restated with their exact keys and enums; journal/response/workload
+// scopes and flags come from :555-635. Any mismatch keeps the whole section
+// unknown instead of filling zeros or granting an acceptance conclusion.
+const ACCEPTANCE_DISTINCTIONS=Object.freeze([
+ ['warning','observation only'],['queued','not delivery'],['delivered','receipt required'],
+ ['intent','not an order'],['submittedOrder','not a fill'],['confirmedFill','original execution evidence only']]);
+const ACCEPTANCE_MISSING_COST_EVIDENCE=Object.freeze(['electricity-meter-and-tariff','hosting-invoices','authorized-data-invoices','operator-time-and-rate']);
+const ACCEPTANCE_JOURNAL_SCOPE='verified-runtime-observation-journal-files-only';
+const ACCEPTANCE_RESPONSE_SCOPE='five-comparable-local-collector-days';
+const ACCEPTANCE_WORKLOAD_SCOPE='qualified-local-collector-attempts-and-verified-journal-bytes-only';
+const ACCEPTANCE_TIMING_COVERAGE=Object.freeze(['complete-recorded-attempts','partial-or-invalid-total','not-observed']);
+const ACCEPTANCE_RESPONSE_STATUS=Object.freeze(['pending-comparable-local-measurement','remediation-required','ready-for-target-review']);
+const ACCEPTANCE_PROPOSAL_METHOD='worst-daily-p95-plus-25-percent-rounded-up-100ms-capped-by-existing-criterion';
+const ACCEPTANCE_WORKLOAD_KEYS=Object.freeze(['scope','attemptSamples','timedSamples','missingTimingSamples','observedCollectionWallMs',
+ 'totalRecordedCollectionWallMs','timingCoverage','verifiedJournalBytes','costMinor','currency','monetaryCostEvidence','missingCostEvidence',
+ 'totalCpuTimeCertified','totalMaintenanceCostCertified']);
+const ACCEPTANCE_JOURNAL_KEYS=Object.freeze(['scope','listedDays','verifiedDays','knownBytes','totalBytes','days','maxDayBytes','maxDays',
+ 'atomicSnapshot','wholeDatabaseCertified','growthCertified']);
+const ACCEPTANCE_RESPONSE_KEYS=Object.freeze(['scope','status','comparableDays','configuredCollectionP95Ms','worstObservedDailyP95Ms',
+ 'logicalCpus','expectedSymbols','minAvailableBytes','proposedReviewTargetMs','proposalMethod','criteriaChanged','hostIdentityCertified',
+ 'securityPopulationIdentityCertified','externalEndToEndCertified']);
+const ACCEPTANCE_BOUNDARY='仅原样列示原运行验收回执的六项区别与四类成本证据缺项；不认证费用、CPU 总时长、健康或送达结论，不写完成率或验收结论。';
+const acceptancePlain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const acceptanceExact=(value,keys)=>acceptancePlain(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
+const acceptanceCount=n=>countValue(n)!==null;
+const acceptanceNumber=n=>n===null||typeof n==='number'&&Number.isFinite(n)&&n>=0;
+const acceptanceDay=day=>typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day+'T00:00:00Z'))&&new Date(day+'T00:00:00Z').toISOString().slice(0,10)===day;
+export function acceptanceReadoutReason(observation){
+ if(!acceptancePlain(observation))return 'acceptance-readout-missing';
+ if(typeof observation.criteriaHash!=='string'||!/^[a-f0-9]{64}$/.test(observation.criteriaHash))return 'acceptance-criteria-hash-invalid';
+ const d=observation.distinctions;
+ if(!acceptanceExact(d,ACCEPTANCE_DISTINCTIONS.map(([key])=>key))||ACCEPTANCE_DISTINCTIONS.some(([key,text])=>d[key]!==text))return 'acceptance-distinctions-invalid';
+ const j=observation.journalStorage;
+ if(!acceptanceExact(j,ACCEPTANCE_JOURNAL_KEYS)||j.scope!==ACCEPTANCE_JOURNAL_SCOPE||
+  ['listedDays','verifiedDays','knownBytes','maxDayBytes','maxDays'].some(key=>!acceptanceCount(j[key]))||
+  j.verifiedDays>j.listedDays||j.maxDayBytes===0||j.maxDays===0||
+  !Array.isArray(j.days)||j.days.length!==j.listedDays||
+  j.days.some(row=>!acceptanceExact(row,['day','bytes'])||!acceptanceDay(row.day)||!(row.bytes===null||acceptanceCount(row.bytes)))||
+  j.verifiedDays!==j.days.filter(row=>row.bytes!==null).length||
+  j.knownBytes!==j.days.reduce((total,row)=>total+(row.bytes??0),0)||
+  !(j.totalBytes===null||j.listedDays>0&&j.verifiedDays===j.listedDays&&j.totalBytes===j.knownBytes)||
+  j.atomicSnapshot!==false||j.wholeDatabaseCertified!==false||j.growthCertified!==false)return 'acceptance-journal-storage-invalid';
+ const w=observation.maintenanceWorkload;
+ if(!acceptanceExact(w,ACCEPTANCE_WORKLOAD_KEYS)||w.scope!==ACCEPTANCE_WORKLOAD_SCOPE||
+  ['attemptSamples','timedSamples','missingTimingSamples'].some(key=>!acceptanceCount(w[key]))||
+  w.timedSamples>w.attemptSamples||w.missingTimingSamples!==w.attemptSamples-w.timedSamples||
+  !acceptanceNumber(w.observedCollectionWallMs)||w.verifiedJournalBytes!==j.totalBytes||
+  !(w.totalRecordedCollectionWallMs===null||w.totalRecordedCollectionWallMs===w.observedCollectionWallMs)||
+  !ACCEPTANCE_TIMING_COVERAGE.includes(w.timingCoverage)||
+  w.timingCoverage==='not-observed'&&(w.timedSamples!==0||w.totalRecordedCollectionWallMs!==null)||
+  w.timingCoverage==='complete-recorded-attempts'&&(w.attemptSamples===0||w.missingTimingSamples!==0||
+   w.observedCollectionWallMs===null||w.totalRecordedCollectionWallMs===null)||
+  w.timingCoverage==='partial-or-invalid-total'&&(w.timedSamples===0||w.totalRecordedCollectionWallMs!==null)||
+  w.costMinor!==null||w.currency!==null||w.monetaryCostEvidence!=='unknown'||
+  w.totalCpuTimeCertified!==false||w.totalMaintenanceCostCertified!==false)return 'acceptance-maintenance-workload-invalid';
+ if(!Array.isArray(w.missingCostEvidence)||w.missingCostEvidence.length!==ACCEPTANCE_MISSING_COST_EVIDENCE.length||
+  w.missingCostEvidence.some((term,i)=>term!==ACCEPTANCE_MISSING_COST_EVIDENCE[i]))return 'acceptance-missing-cost-evidence-invalid';
+ const o=observation.responseObjective;
+ if(!acceptanceExact(o,ACCEPTANCE_RESPONSE_KEYS)||o.scope!==ACCEPTANCE_RESPONSE_SCOPE||
+  !ACCEPTANCE_RESPONSE_STATUS.includes(o.status)||!acceptanceNumber(o.configuredCollectionP95Ms)||
+  o.proposalMethod!==ACCEPTANCE_PROPOSAL_METHOD||o.criteriaChanged!==false||o.hostIdentityCertified!==false||
+  o.securityPopulationIdentityCertified!==false||o.externalEndToEndCertified!==false||
+  o.comparableDays!==0&&o.comparableDays!==5||!acceptanceNumber(o.worstObservedDailyP95Ms)||!acceptanceNumber(o.proposedReviewTargetMs)||
+  [o.logicalCpus,o.expectedSymbols,o.minAvailableBytes].some(x=>x!==null&&!acceptanceCount(x))||o.logicalCpus===0||
+  o.status==='pending-comparable-local-measurement'&&(o.comparableDays!==0||o.worstObservedDailyP95Ms!==null||
+   o.logicalCpus!==null||o.expectedSymbols!==null||o.minAvailableBytes!==null||o.proposedReviewTargetMs!==null)||
+  o.status!=='pending-comparable-local-measurement'&&(o.comparableDays!==5||o.worstObservedDailyP95Ms===null)||
+  o.status==='remediation-required'&&!(o.worstObservedDailyP95Ms>o.configuredCollectionP95Ms)||
+  o.status==='ready-for-target-review'&&!(o.worstObservedDailyP95Ms<=o.configuredCollectionP95Ms)||
+  !(o.proposedReviewTargetMs===null||o.worstObservedDailyP95Ms>0&&o.worstObservedDailyP95Ms<=o.configuredCollectionP95Ms&&
+   o.proposedReviewTargetMs===Math.min(o.configuredCollectionP95Ms,Math.max(100,Math.ceil(o.worstObservedDailyP95Ms*1.25/100)*100)))
+  )return 'acceptance-response-objective-invalid';
+ const isolated=observation.isolatedOrUnverifiedDays,excluded=observation.excludedDayEvidence,missing=observation.missingTradingDays;
+ if(!Array.isArray(isolated)||isolated.some(day=>!acceptanceDay(day)))return 'acceptance-isolated-days-invalid';
+ if(!Array.isArray(excluded)||excluded.length!==isolated.length||excluded.some((row,i)=>!acceptancePlain(row)||row.day!==isolated[i]))
+  return 'acceptance-excluded-day-evidence-invalid';
+ if(!Array.isArray(missing)||missing.some(day=>!acceptanceDay(day)))return 'acceptance-missing-trading-days-invalid';
+ return null;
+}
+const acceptanceLiteral=x=>x===null?'null':typeof x==='boolean'?String(x):typeof x==='number'&&Number.isFinite(x)?format(x,Number.isInteger(x)?0:6):String(x);
+const acceptanceFacts=rows=>h('dl',{class:'fy-facts'},rows.map(([k,v])=>h('div',{class:'fy-fact'},h('dt',{},k),h('dd',{},acceptanceLiteral(v)))));
+export function acceptanceReadoutBlock(observation){
+ const host=h('details',{class:'fy-details','data-acceptance-readout':true},h('summary',{},'运行验收回执逐项区别与成本证据缺项（只读）'));
+ const reason=acceptanceReadoutReason(observation);
+ if(reason){host.append(note('运行验收回执逐项明细未知 · '+reason+'；不补零、不拼接其他样本，也不把未知写成验收结论。'),note(ACCEPTANCE_BOUNDARY));return host;}
+ const w=observation.maintenanceWorkload,j=observation.journalStorage,o=observation.responseObjective;
+ host.append(note(ACCEPTANCE_BOUNDARY),
+  h('details',{class:'fy-details'},h('summary',{},'原六项区别（distinctions）'),
+   table([{label:'原回执键',value:r=>r.key},{label:'原回执值',value:r=>r.text}],ACCEPTANCE_DISTINCTIONS.map(([key,text])=>({key,text})))),
+  h('details',{class:'fy-details'},h('summary',{},'四类成本证据缺项（missingCostEvidence）'),
+   table([{label:'序号',value:r=>r.index},{label:'原回执缺项',value:r=>r.text}],ACCEPTANCE_MISSING_COST_EVIDENCE.map((text,index)=>({index:index+1,text})))),
+  h('details',{class:'fy-details'},h('summary',{},'原标志位与口径（原样列示）'),
+   acceptanceFacts([['criteriaHash',observation.criteriaHash],['maintenanceWorkload.scope',w.scope],['timingCoverage',w.timingCoverage],
+    ['monetaryCostEvidence',w.monetaryCostEvidence],['totalCpuTimeCertified',w.totalCpuTimeCertified],
+    ['totalMaintenanceCostCertified',w.totalMaintenanceCostCertified],['costMinor',w.costMinor],['currency',w.currency],
+    ['attemptSamples',w.attemptSamples],['timedSamples',w.timedSamples],['missingTimingSamples',w.missingTimingSamples],
+    ['observedCollectionWallMs',w.observedCollectionWallMs],['totalRecordedCollectionWallMs',w.totalRecordedCollectionWallMs],
+    ['verifiedJournalBytes',w.verifiedJournalBytes],['journalStorage.scope',j.scope],['journalStorage.listedDays',j.listedDays],
+    ['journalStorage.verifiedDays',j.verifiedDays],['journalStorage.knownBytes',j.knownBytes],['journalStorage.totalBytes',j.totalBytes],
+    ['journalStorage.atomicSnapshot',j.atomicSnapshot],['journalStorage.wholeDatabaseCertified',j.wholeDatabaseCertified],
+    ['journalStorage.growthCertified',j.growthCertified],['responseObjective.scope',o.scope],['responseObjective.status',o.status],
+    ['responseObjective.comparableDays',o.comparableDays],['responseObjective.configuredCollectionP95Ms',o.configuredCollectionP95Ms],
+    ['responseObjective.worstObservedDailyP95Ms',o.worstObservedDailyP95Ms],['responseObjective.proposedReviewTargetMs',o.proposedReviewTargetMs],
+    ['responseObjective.proposalMethod',o.proposalMethod],['responseObjective.criteriaChanged',o.criteriaChanged],
+    ['responseObjective.hostIdentityCertified',o.hostIdentityCertified],['responseObjective.securityPopulationIdentityCertified',o.securityPopulationIdentityCertified],
+    ['responseObjective.externalEndToEndCertified',o.externalEndToEndCertified],['excludedDayEvidence 条数',observation.excludedDayEvidence.length],
+    ['isolatedOrUnverifiedDays 条数',observation.isolatedOrUnverifiedDays.length],['missingTradingDays 条数',observation.missingTradingDays.length]])),
+  note('以上字段仅取自同一份原报告；缺少任一项原形状时整段保持未知，原始证据仍可导出。'));
+ return host;
 }
 
 export function renderBackgroundArchive(overview){
@@ -329,7 +508,7 @@ export function renderDeepResearch(ctx){
   const summary=(id===67?'原始事件关联 '+arr(data?.events).length+' 条 · 成熟结果 ': '可用观察 ')+count+' 条'+
    (data?.status==='unknown'?' · 证据不足，暂不能判定':'')+(data?.missing?.length?'。'+data.missing.join('。'):'');
   if(id===69)return section(titles[id],summary,renderRelationshipLogic(data,{asOf:report.research.asOf}),evidence(data));
-  if(id===68)return section(titles[id],summary,renderMacroCurrentContext(data.macroStudy),
+  if(id===68)return section(titles[id],summary,renderMacroCurrentContext(data?.macroStudy),
    h('details',{class:'fy-details'},h('summary',{},'历史宏观、事前预期与原始研究证据'),evidence(data)));
   return section(titles[id],summary,evidence(data));
  });}
@@ -346,6 +525,7 @@ export function renderDeepResearch(ctx){
     renderTaskDeliveryStatus(acceptance.tasks??observation.tasks),
     h('details',{class:'fy-details'},h('summary',{},'逐日缺口与版本分段'),evidence({days:observation.days,versionSegments:observation.versionSegments,criteria:observation.criteria})),
     button('导出版本与运行证据',()=>exportReport(acceptance,'fayo-runtime-acceptance.json'),'secondary'));
+   output.append(acceptanceReadoutBlock(observation));
    return;
   }
   if(!report)return output.append(empty('等待服务器研究证据'));

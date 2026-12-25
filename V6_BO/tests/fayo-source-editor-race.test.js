@@ -45,7 +45,7 @@ test('locking the desktop session invalidates pending source reads and clears th
  const recover=fs.readFileSync(require.resolve('../public/assets/app.js'));
  const render=require('../src/server/legacy-controller');
  const served=render(recover);
- assert.equal(require('node:crypto').createHash('sha256').update(served).digest('hex'),'4fd5d0adc107f7a1da96489f6be3bf96cebebf10083c715e21dd2eb70285bc77');
+ assert.equal(require('node:crypto').createHash('sha256').update(served).digest('hex'),'2a08917a3facc0c6a61e50f9cad8cd560670aa63afab3ca611da66a28dc1b9f4');
  assert.deepEqual(render(served),served);
  assert.throws(()=>render(recover.subarray(0,-1)),/Unknown/);
  const src=served.toString('utf8');

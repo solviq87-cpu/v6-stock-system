@@ -1,0 +1,85 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-UNIFIED-10",
+ "workItem": "WB-89～94（六项真实业务增量）后的阶段性统一复验（只读定向，不替代正式验收）",
+ "capturedAt": "2026-12-24T21:50:00+08:00",
+ "head": "5939f03（修复树为未提交工作树，提交后 HEAD 见提交记录）",
+ "purpose": "按用户要求每批开始前核对最新远端版本、原任务台账和本地未推送成果，保留其他代理有效改动；自动识别下一项依赖满足的任务直接开发；发现真实缺陷、上下游接口缺口或模块冲突时沿完整业务链追踪根因并同步修复相关模块及测试；合理并行、主代理统一整合验证；本批达适用验收标准后正常提交并上传 PR #1150 原候选分支，网络受阻则保全本地成果、恢复后及时补传。统一复验只做只读定向复验与失败归类，不改正式状态、分母或签收，不另立验收台账。",
+ "preflight": {
+  "remotePull": "远端 / PR #1150 候选分支已知 SHA 9ac12901f9e844cc39005211bfd4600dee0f63f5；本轮两次正常快进推送尝试与多次 git ls-remote 均遇 CONNECT tunnel failed, response 502 / schannel: server closed abruptly (missing close_notify)，属已登记的真实外部网络阻塞，未强推、未反复排查。",
+  "ledgerRecheck": "workbuddy-total-taskbook-20261223.txt 与 docs/validation/fayo-1149-development.json#exclusiveCounts 复核：正式签收 949、候选完成 43、已完成开发等待集成 123、已完成开发等待交易时段验证 8、仍需实际开发 64、外部条件阻断 42，合计 1229，不变。任务书第八章实施顺序（阶段 2 接线与可用、阶段 3 提升与研究）与第九章『不另建正式台账、不新增验收分母』复核执行。",
+  "localUnpushed": "本地 HEAD 5939f0370656f661ac676081a6493b13c024436c；四个未推送提交 e1bcfd3（WB-86）、125ed46（WB-87）、351baae（WB-88）、5939f03（UNIFIED-09）完整；保底增量 bundle wb-unpushed-wb86-88-20261224.bundle（46K，prerequisite 9ac1290、目标 5939f03）已 git bundle verify 并在浅基线独立副本恢复核验、fsck 干净。",
+  "inflightReconciliation": "会话压缩后核对发现上一批三项实现代理已退出且生产改动未落盘（工作树与 HEAD 逐字一致，仅留 WB-91 的 8 项冻结基线测试）；随后旧代理完成报告延迟到达，其 WB-91 修复版实际已落盘。主代理据此立即停掉重复派发的 impl-wb91，并对 WB-89/WB-90 的旧代理与新代理双报告逐一核对为同一份等价实现（cmp 逐字一致、无冲突残留）。.wb91-backup/ 加入 .git/info/exclude 本地排除，不提交。",
+  "nextItemSelection": "两路只读侦察共识别 8 个候选：前端链 C3 八大核心机会、C1 80.d 环境矩阵、C2 系统就绪 dtl 三项、C4 风险工作台去重审计；后端链 C2 双套 80.d/80.e 口径、C1 I05 四方向适配、C3 I01 输出合同（闭包有代价）、C4 第五健康族（server.js 名单有代价）。依依赖满足度与文件所有权互不重叠，直接开发依赖最干净、指纹零变化的 6 项为 WB-89～94；有代价的两项登记留待裁决，不在本批虚报已闭环。"
+ },
+ "checks": [
+  {
+   "id": "new-and-modified-tests",
+   "command": "node --test V6_BO/tests/complete-workbench-eight-core-opportunity-display.test.mjs V6_BO/tests/research-environment-matrix-readout.test.mjs V6_BO/tests/readiness-dtl-frontend-readout.test.mjs V6_BO/tests/risk-workbench-dedup-audit-frontend-readout.test.mjs V6_BO/tests/final-evaluation-80de-projections.test.js V6_BO/tests/research-interaction-reverse-evidence-wiring.test.js",
+   "result": {"tests": 40, "pass": 40, "fail": 0, "skipped": 0},
+   "note": "6 个本批新增测试文件（6+7+7+7+7+6 项）；各实现代理另以 git show HEAD:<生产文件> 覆盖做红→绿对照：WB-89 6 项 1/5→6/0、WB-90 7 项 0/7→7/0、WB-91 7 项 0/7→7/0、WB-92 7 项 0/7→7/0、WB-93 7 项 1/6→7/0、WB-94 6 项 0/6→6/0，恢复后均 cmp 逐字一致复跑绿态。主代理首次组合复验得 40/39/1，唯一失败为 WB-93 测试 root=process.cwd() 的 cwd 依赖（ENOENT lstat analysis.js），已要求该代理改为显式 V6_BO 根路径（+1 行 ROOT、替换 1 行），修正后仓库根单文件 7/7、V6_BO 目录单文件 7/7、六文件组合 40/40/0；该失败不作为条件跳过或环境门放行，属真实测试缺陷已修复。"
+  },
+  {
+   "id": "adjacent-combination",
+   "result": "各实现代理分别做定向相邻组合与 HEAD 基线比对：WB-89 6 文件组合红 51/45/6→绿 51/50/1（仅既有 #4 陈旧基线断言）；WB-90 组合红 27/18/9→绿 27/25/2（仅既有 #10、#11）；WB-91 组合红 55/47/8→绿 55/54/1（仅既有的 WB-84 陈旧基线断言）；WB-92 6 文件 38/37/1（唯一 util-linux flock 环境门，同文件第 2 项面板接线断言通过）；WB-93 dtl-final-evaluation-consumer + dtl-nextbatch4-consumers 19/19；WB-94 4 文件 10 项修后 9/1、HEAD 基线 3/7，唯一 0700 门失败编号一致。全部两态既有失败编号逐条一致，无新增业务失败。",
+   "classification": "既有失败均为 Windows 0700/0600、util-linux flock 缺失、symlink、目录 fsync、隔离 HTTP/私有夹具超时，以及以 git show HEAD:<文件> 为基线而本地 HEAD 已含该批改动造成的历史基线断言；业务断言未执行或基线陈旧，均不计通过",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C37-unified-recheck",
+   "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+   "result": {"tests": 86, "pass": 62, "fail": 24, "skipped": 0},
+   "baseline": "UNIFIED-09 的 HEAD 9ac1290 独立基线工作树同为 86/62/24；24 项为 23 项『研究目录须为0700』+ 1 项 studio fixture / flock 派生，失败编号集一致",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C03-targeted",
+   "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+   "result": {"tests": 40, "pass": 33, "fail": 7, "skipped": 0},
+   "baseline": "UNIFIED-09 的 HEAD 9ac1290 独立基线同为 40/33/7；6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture / flock 派生，失败编号 13,14,16,22,27,29,38 一致",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "project-check",
+   "command": "npm run check（cd V6_BO）；git diff --check；node --check 全部改动/新增代码文件",
+   "result": "npm run check ok=true、failures=[]；git diff --check=0；13 个改动/新增代码文件（7 生产 + 6 测试）node --check 全通过；git diff --numstat 7 文件共 633 insertions / 3 deletions"
+  },
+  {
+   "id": "baseline-method",
+   "command": "各实现代理以 git show HEAD:<生产文件> 覆盖做红态、cmp 逐字恢复做绿态；主代理以既有 HEAD 独立基线工作树（.baseline-wb86 = 9ac1290）与 UNIFIED-09 已记录的失败编号集比对 C37/C03/相邻组合；本批 6 项均为纯附加或最小 exports/落点行替换，未新增可达闭包依赖边",
+   "result": "C37/C03 与相邻组合失败编号集与 HEAD 基线逐条一致；剥离新增块后各生产文件与 git show HEAD 逐字一致（各代理与 WB-93 脚本分别做字节级 cmp）；指纹与闭包两态实测一致"
+  }
+ ],
+ "batches": [
+  "WB-89 eightCoreOpportunityReview 接进 public/assets/complete-workbench.js :705-711 渲染列表（+176）",
+  "WB-90 environmentMatrix80d / existingResearchPaths / proofLimit 接进 public/nova/research.js renderReport（+193）",
+  "WB-91 dtl 三项只读回执接进 public/nova/readiness-diagnostics.mjs 与 operations.js readinessPanel（+44/-1、+15）",
+  "WB-92 notificationDedupAudit 只读回执接进 public/nova/risk-workbench-view.mjs『提醒与查看闭环』（+93/-1）",
+  "WB-93 projectEnvironmentStrategyMatrix / projectAllStrategyEvaluation 复用进 src/core/complete-workbench.js finalEvaluation80，闭环双套口径（+65）",
+  "WB-94 checkReverseEvidence 适配层接进 src/server/research-interaction-http.js 研究 HTTP 回执（+47/-1）"
+ ],
+ "implementationFingerprint": {
+  "detail": "主代理与实现代理多次独立实测：diagnosticImplementationManifest({root}) = 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4；闭包内 public 文件 0、含 src/core/pick-review-precheck.js；research-task-contract.js 与 src/server/research-interaction-http.js 均不在闭包；src/core/complete-workbench.js OUT 闭包，strategy-registry-coverage.js IN 闭包但字节不变（sha256=8034dbba…）。四份名单 policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25 均不含本批任何生产文件；currentResearchCodeFingerprint()=9a6f65df…73c 不变；assertDiagnosticImplementationFingerprint(8ed5dc7b…) 通过，旧诊断不需重跑。WB-87 造成的 455→456 变化已在 UNIFIED-09 按 fail-closed 登记，本批未绕过、未改 intelligence-evolution.js 或任何 SEEDS/policyFiles 名单。",
+  "distinction": "本批 6 项均无 implementationFingerprint 变化、无 policyFiles 预注册算法源码指纹失效；与 WB-87 的新增 require 边拉入闭包是不同机制。"
+ },
+ "reconDecisions": [
+  "UNIFIED-09 登记的 3 项下一批备料（WB-86～88）已全部交付并保全为本地提交与 bundle；本批 6 项来自新一轮两路只读侦察，不构成重复开发。",
+  "两路侦察中代价明确的两项暂不排批：C3（research-explanation-contract.js 接 validateResearchOutput，会把 research-output-contract.js 拉入闭包，456→457、implementationFingerprint 变化、旧诊断按 fail-closed 需重跑）与 C4（第五健康族 quoteSsot 接线，唯一合理落点 server.js 在 signal-rule-manifest FILES(25) 名单内，会变更 buildSignalRuleSourceManifest fingerprint 并影响 3 个既有测试）。须先裁决名单/指纹代价，不在本批擅自改动正式名单。",
+  "本批新登记两处真实上下游缺口，留待下一批：WB-94 的 public/nova/evidence-workbench.mjs:262 仍不展示 reverseEvidenceContract.verdict；WB-93 的 environmentStrategyMatrix80d / allStrategyEvaluation80e 两字段尚无逐字段前端展示（全仓检索无引用）。两项均未虚报已闭环。",
+  "WB-89 的 research.html:156 payload textarea 默认不含 eightCoreOpportunityResearch（需显式 opt-in）与 run() 清理列表 5 项未含新段，属保留原 opt-in 语义与 WB-83 既有 deepEqual 边界取舍，已登记。",
+  "既有排除项（strategy-report.js#buildStrategyReport、30.c/30.h 注册表扩展、板块成员接线、指数广度背离接天气/仓位上限、center-history.js:133、intelligence-visuals.js:77、iFinD 挂起传输、evidence-followup-executor.js 的 RESEARCH-ISOLATED 锁）按原条件保留。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失（22 项）、目录 fsync/fsync EPERM、私有配置与锁、隔离 HTTP/私有夹具超时、studio fixture fatal-runtime、浏览器回读需 Playwright/真机，以及间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户",
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "本批六项均为『既有能力/回执接进原真实用户路径或原 workbench/HTTP 回执链』的正向增量，其中 WB-93 闭环了零消费者投影与双套 80.d/80.e 口径的模块冲突、WB-94 闭合了 I05 合同的上下游接口缺口；每项各带红→绿对照与严格合同门，主代理发现并修正了一处测试 cwd 依赖缺陷后才放行。最终六文件组合 40/40/0、C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致、npm run check failures=[]、闭包 456 文件与指纹 8ed5dc7b… 不变、四份名单与正式签收状态不变。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

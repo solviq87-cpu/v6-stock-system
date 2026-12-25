@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-13",
+  "date": "2026-12-24",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "4e4fd0df33142cdb2be4a1ef2376f1e3e70a4939",
+  "workItem": "第4段publicFactorResearch真实历史消费者与执行输入隔离",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "rootCause": {
+    "finding": "public-factor-features已经实现并验证四个公开因子及严格PIT门，但主historicalExplanations和complete-workbench没有publicFactorResearch输出，独立worker和模型实验不能替代该真实消费者",
+    "beforeWiring": {
+      "tests": 27,
+      "pass": 24,
+      "fail": 3,
+      "observed": "三个新增真实消费者反例均因publicFactorResearch尚不存在而失败"
+    }
+  },
+  "scope": [
+    "复用featureObservation的qlib_cord20、qlib_vsumd20、qlib_wvma20和amihud_illiq20_rmb原公式，不新增第二套计算",
+    "只把stock.factorHistory.bars及当期metadataByDate/metadata送入公开因子计算，并从readResearchCalendar读取统一截止前已知的显式交易日历",
+    "公开因子观察使用与主历史评分、RPS、OHLC和序列研究相同的history.decisionAt；未提供decisionAt的旧调用仍使用末柱当日15:00",
+    "输出factorHistoryProvided、factorInput、executionPriceInput、decisionEvidenceAsOf、研究日历状态/原因/SHA256/可知时点及原featureObservation provenance",
+    "publicFactorResearch保持researchOnly=true、canTrain=false、canTrade=false、canNotify=false、productionWeightsChanged=false、autoPromotion=false"
+  ],
+  "realConsumers": [
+    "V6_BO/src/core/research-explanation-projection.js historicalExplanations",
+    "V6_BO/src/core/complete-workbench.js runCompleteWorkbench",
+    "POST /api/research/complete-run经既有research worker消费runCompleteWorkbench"
+  ],
+  "inputAndExecutionIsolation": {
+    "factorInput": "stock.factorHistory-only",
+    "executionPriceInput": "stock.bars继续服务原评分、未复权执行价、回测和paper账本；调整后factorHistory价格不作为执行价",
+    "calendar": "不从个股raw/adjusted bars推断交易日；只使用readResearchCalendar在共享截止前已知的显式日历",
+    "futureEvidence": "未来调整bar及未来metadata不得改变当期publicFactorResearch或原选股结果",
+    "lateEvidence": "末根因子bar的knownAt晚于共享截止时返回unavailable和BAR_NOT_AVAILABLE_AT_CUTOFF，全部values为null，原评分及观察资格不变",
+    "identity": "保留featureObservation原有证券身份、21交易日窗口、完整OHLCV、逐柱本地回执、修订覆盖、复权版本、股数单位、真实未复权CNY成交额、零成交/停牌/非最终和数值溢出门",
+    "inputMutation": false
+  },
+  "fingerprintDiagnosis": {
+    "initialIntegration": {
+      "tests": 50,
+      "pass": 46,
+      "fail": 4,
+      "classification": "3项为原模型训练依赖缺失；1项为完整workbench paper深比较失败"
+    },
+    "actualDifferences": [
+      "新增factorHistory进入原history输入身份，因此paper.fingerprint和各datasetFingerprint必须变化",
+      "91个signalId由包含datasetFingerprint的信号载荷SHA-256派生，因此随输入身份合法变化",
+      "strategies.replay.datasetFingerprint同样绑定该history身份"
+    ],
+    "unsafeAlternativesRejected": [
+      "未删除产品fingerprint/datasetFingerprint，未把输入身份变化写成执行退化，也未把整个paper/strategies差异静默忽略",
+      "未为转绿安装模型依赖、修改训练门或把环境失败写成通过",
+      "未只比较订单数量或少数汇总指标来代替完整执行对照"
+    ],
+    "finalComparison": [
+      "先复用auditPaperReplayProvenance逐条验证原信号SHA-256、datasetFingerprint一致性、canTrade=false及订单到信号引用",
+      "仅把根/嵌套数据集身份归一到固定值，按归一化后的载荷重算并映射全部signalId及订单引用，不删除任何字段",
+      "随后深比较完整paper，覆盖订单、成交、持仓、现金、现金流、权益、指标、配置、位置和对账；backtest与reconciliation直接逐字段深比较",
+      "strategies仅归一化已核对等于paper.fingerprint的replay.datasetFingerprint，coverage、details和其余replay字段仍完整深比较"
+    ]
+  },
+  "finalValidation": {
+    "targeted": {
+      "files": [
+        "V6_BO/tests/research-explanation-projection.test.js",
+        "V6_BO/tests/public-factor-features.test.js"
+      ],
+      "tests": 44,
+      "pass": 44,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 5127.1514
+    },
+    "combined": {
+      "command": "node --test <WB-11证据所列19个文件> V6_BO/tests/public-factor-features.test.js",
+      "files": 20,
+      "tests": 173,
+      "pass": 173,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 7348.2859
+    },
+    "replyAuthority": {
+      "file": "V6_BO/tests/fayo-r-legacy-research-reply-authority.test.js",
+      "tests": 46,
+      "pass": 46,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 429.4711,
+      "includes": "public-factors与complete-run在授权、撤权及角色恢复后的原有回执边界"
+    },
+    "syntaxAndDiffCheck": true
+  },
+  "independentFinalAudit": {
+    "auditor": "public-factor-final-auditor",
+    "mode": "read-only",
+    "filesModified": false,
+    "p0": 0,
+    "p1": 0,
+    "candidateAllowed": true,
+    "reproduced": [
+      "公开因子定向44/44与20文件联合173/173",
+      "WB-12旧默认行为剔除新增字段后的两组内存逐字段对照相等",
+      "九类迟到、身份、复权、缺口及未覆盖修订探针失败关闭",
+      "未来数据隔离与输入不变异",
+      "核对并归一化93个dataset身份和91个signalId后，完整paper相等",
+      "backtest、reconciliation、strategies、eightPointFlow及finalEvaluation80相等"
+    ],
+    "p2CoverageLimit": {
+      "severity": "P2",
+      "blockingThisCandidate": false,
+      "signals": 91,
+      "orders": 0,
+      "finding": "workbench完整深比较覆盖空订单路径下的成交、持仓、现金等字段，但没有实际演练非空订单/成交路径",
+      "requiredFollowup": "在第④阶段回测、模拟交易、风控及评价基准中增加非零订单/成交隔离对照；不得把本批空订单深比较写成非空成交路径已验证"
+    }
+  },
+  "environmentAndDependencyLimits": {
+    "extendedFactorAndWorkerRun": {
+      "files": [
+        "V6_BO/tests/quant-public-factor-evidence.test.js",
+        "V6_BO/tests/worker-budget-jobs.test.js",
+        "V6_BO/tests/runtime-trace-worker.test.js"
+      ],
+      "tests": 31,
+      "pass": 26,
+      "fail": 5,
+      "skipped": 0,
+      "durationMs": 18504.9125,
+      "failures": [
+        "quant-public-factor-evidence的隔离studio在业务断言前以fatal-runtime退出",
+        "quant-public-factor-evidence三项原models CLI因tools/requirements-models.txt训练依赖缺失失败",
+        "worker-budget-jobs一项账户锁测试因当前Windows缺少系统util-linux flock失败"
+      ]
+    },
+    "modelPublicFeaturesRun": {
+      "file": "V6_BO/tests/model-public-features.test.js",
+      "tests": 6,
+      "pass": 3,
+      "fail": 3,
+      "skipped": 0,
+      "durationMs": 1065.5178,
+      "classification": "三项训练测试均因既有模型依赖缺失失败；三项不依赖训练的边界测试通过，未将失败归为业务通过"
+    },
+    "notClaimedAsFullSuitePass": true,
+    "actionTaken": "未安装新依赖、未新增费用、未删除断言；准确SHA仍须适用Linux Node 22环境完整核验"
+  },
+  "unchanged": [
+    "公开因子不进入rules、score、watchEligible、researchWatchlist排序、正式策略权重或自动晋级",
+    "合法或不可用publicFactorResearch均不改变原selection和originalContract",
+    "完整workbench的回测数值、paper执行与账本、reconciliation、strategies和eightPointFlow股票观察结果不变；仅输入身份及其派生ID随新增factorHistory合法变化",
+    "原策略阈值、账户权限、通知权限、部署入口和正式签收不变",
+    "949已签收、43候选、123待集成、64待开发、8盘中待验、42外部阻断及原1229项分母不变"
+  ],
+  "effectivenessBoundary": {
+    "syntheticFixturesOnly": true,
+    "naturalMarketSample": false,
+    "icIrValidated": false,
+    "layeredBacktestValidated": false,
+    "outOfSampleValidated": false,
+    "walkForwardValidated": false,
+    "costAndCapacityValidated": false,
+    "formalStrategyEnabled": false,
+    "note": "本批只证明四个公开因子的工程计算、PIT/复权/时钟/身份合同、真实消费者和原执行隔离；不证明IC/IR、分层单调性、样本外有效性、成本后收益、容量、可交易性或正式策略晋级条件"
+  },
+  "releaseCompatibility": {
+    "changedReleaseMechanism": false,
+    "changedAuthenticationStorageOrPermissions": false,
+    "localWindowsFullCompatibilityPassed": false,
+    "requiredFollowup": "本批准确SHA仍须Linux Node 22适用CI、完整回归和发布兼容核验；条件跳过不计通过"
+  },
+  "executionOrder": [
+    "①基线与P0修复（包括WB10）",
+    "②行情及证据底座",
+    "③调度、容错、持久化与权限稳定",
+    "④回测、模拟交易、风控及评价基准",
+    "⑤攻防策略与因子扩展",
+    "⑥自主学习及净化",
+    "⑦全系统统一融合、减负及接口冻结",
+    "⑧完整回归验收和MUSE（凤凰）交接"
+  ],
+  "nextBatchCandidates": [
+    "本批及A08、Qlib、RQAlpha、VeighNa已有成果保留为隔离候选，不丢弃、不重写，不用于跳过前置依赖",
+    "立即按原1229项台账回补①基线与P0（包括WB10）的首个无外部阻断缺口",
+    "①至④逐项验证后才复验既有策略因子并继续⑤；第④阶段补充本批遗留的非零订单/成交隔离对照"
+  ],
+  "evidenceLimits": [
+    "未合并、未部署、未发送真实通知、未交易、未新增费用",
+    "不签收任何原编号，不修改Issue #168正式状态",
+    "16个策略族、64项候选和26项补充候选仍未全部完成，本批不是第4段或原1229项终点"
+  ],
+  "rollback": "回退WB-13提交恢复WB-12行为；保留全部私有档案和原始数据，后续依赖提交须先逆序回退"
+}
