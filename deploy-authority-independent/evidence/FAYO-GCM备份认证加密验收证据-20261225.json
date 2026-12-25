@@ -1,0 +1,119 @@
+{
+  "generatedAt": "2026-12-25T17:16:51.599974",
+  "cipher": "aes-256-gcm",
+  "cases": [
+    {
+      "name": "正确口令GCM加密备份成功",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "outPath": "/workspace/.fayo-gcm-evidence-0kvwz9um/backup.enc",
+        "cipher": "aes-256-gcm",
+        "encryptedBytes": 356,
+        "encryptedSha256": "bc887675384f9accb74e84d003230570b8e98721fbabe1767333c98e2930d850",
+        "plainBytes": 304,
+        "plainSha256": "ff3364532de9092b8bb80837db41ac7cfd2c83a9b28824da98b864639ed7d323",
+        "baseline": {
+          "server.js": {
+            "bytes": 27,
+            "sha256": "5b336ad3ed926846e22257d6"
+          },
+          "package.json": {
+            "bytes": 16,
+            "sha256": "43689a5907ddde39bf3a9379"
+          },
+          "deploy-gateway/tx/freeze.flag": {
+            "bytes": 17,
+            "sha256": "1c1532c3b577a78677a21142"
+          }
+        }
+      }
+    },
+    {
+      "name": "正确口令GCM校验通过",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "cipher": "aes-256-gcm",
+        "sha256": "bc887675384f9accb74e84d003230570b8e98721fbabe1767333c98e2930d850",
+        "shaMatches": true,
+        "fileCount": 6,
+        "bytes": 356,
+        "note": "GCM 认证标签校验通过，错误口令/密文篡改/文件缺失均被拒绝"
+      }
+    },
+    {
+      "name": "正确口令隔离恢复演练通过且生产零变化",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "mode": "isolated-restore-drill",
+        "cipher": "aes-256-gcm",
+        "compared": [
+          "server.js",
+          "package.json",
+          "deploy-gateway/tx/freeze.flag"
+        ],
+        "diffCount": 0,
+        "diffs": [],
+        "productionUntouched": true,
+        "note": "GCM 认证通过；解压仅在 /tmp 隔离目录，逐文件只读比对生产 SHA，未覆盖生产"
+      }
+    },
+    {
+      "name": "错误口令被GCM拒绝",
+      "ok": true,
+      "detail": {
+        "raw": "{\"ok\":false,\"error\":\"GCM_AUTH_FAILED: Unsupported state or unable to authenticate data\"}"
+      }
+    },
+    {
+      "name": "密文篡改1bit即使重算SHA256仍被GCM标签拒绝",
+      "ok": true,
+      "detail": {
+        "raw": "{\"ok\":false,\"error\":\"GCM_AUTH_FAILED: Unsupported state or unable to authenticate data\"}"
+      }
+    },
+    {
+      "name": "SHA256SUMS文件缺失被拒绝",
+      "ok": true,
+      "detail": {
+        "raw": "{\"ok\":false,\"error\":\"SHA256SUMS_MISSING: 校验文件缺失\"}"
+      }
+    },
+    {
+      "name": "密文文件缺失被拒绝",
+      "ok": true,
+      "detail": {
+        "raw": "{\"ok\":false,\"error\":\"BACKUP_FILE_MISSING: 密文文件缺失\"}"
+      }
+    },
+    {
+      "name": "临时目录输出fail-closed",
+      "ok": true,
+      "detail": {
+        "raw": "{\"ok\":false,\"error\":\"GATE_TEMP_PATH_FORBIDDEN:out: 加密备份不得依赖临时目录或旧会话目录\"}"
+      }
+    },
+    {
+      "name": "备份缺失access.json时隔离恢复演练判失败(不跳过)",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "missing": [
+          {
+            "file": "access.json",
+            "side": "backup"
+          }
+        ],
+        "required": 8
+      }
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0
+  },
+  "note": "口令仅存在于测试子进程环境变量；隔离目录已清理，现网未动；第9项专验基线缺失不再静默跳过"
+}

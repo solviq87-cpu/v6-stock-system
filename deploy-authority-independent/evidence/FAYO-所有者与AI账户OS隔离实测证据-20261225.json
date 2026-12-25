@@ -1,0 +1,126 @@
+{
+  "generatedAt": "2026-12-25T11:13:35.378Z",
+  "scope": "真实 OS 权限隔离实测：低权限 uid/gid 65534 进程对照所有者 root；临时隔离目录，不触碰生产",
+  "model": {
+    "ownerAccount": "root (文件 0600)",
+    "gatewayAccount": "uid/gid 65534 (台账/墓碑 0640 只读)",
+    "sealMode": "0600 owner-only"
+  },
+  "total": 14,
+  "passed": 14,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "所有者创建独立封印(0600)",
+      "ok": true,
+      "detail": {
+        "mode": "600"
+      }
+    },
+    {
+      "name": "台账/墓碑为0640仅网关只读组可读，封印始终0600",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "实测进程确以低权限账户运行(uid=65534)",
+      "ok": true,
+      "detail": {
+        "uid": 65534
+      }
+    },
+    {
+      "name": "网关只读角色可读取授权台账",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "result": 1336
+      }
+    },
+    {
+      "name": "网关只读角色可读取撤销墓碑",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "result": 262
+      }
+    },
+    {
+      "name": "网关只读角色可完成运行态票据验权",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "result": {
+          "ok": true,
+          "id": "auth-b96943f45850",
+          "operatorId": "device-owner",
+          "deviceLabel": "Owner-PC",
+          "taskPrefix": "rel-own",
+          "status": "active",
+          "expectedOwner": "release:rel-own-task001"
+        }
+      }
+    },
+    {
+      "name": "AI/网关账户不能写台账(EACCES)",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "code": "EACCES"
+      }
+    },
+    {
+      "name": "AI/网关账户不能写撤销墓碑(EACCES)",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "code": "EACCES"
+      }
+    },
+    {
+      "name": "AI/网关账户不能读取所有者封印(EACCES)",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "code": "EACCES"
+      }
+    },
+    {
+      "name": "AI/网关账户不能修改封印(EACCES)",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "code": "EACCES"
+      }
+    },
+    {
+      "name": "AI/网关账户不能删除封印(EACCES)",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "code": "EACCES"
+      }
+    },
+    {
+      "name": "AI/网关账户不能替换封印(EACCES)",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "code": "EACCES"
+      }
+    },
+    {
+      "name": "AI/网关账户不能在tx目录创建/替换文件(EACCES)",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "code": "EACCES"
+      }
+    },
+    {
+      "name": "所有者账户仍可读写台账(可写权限保留)",
+      "ok": true,
+      "detail": null
+    }
+  ]
+}

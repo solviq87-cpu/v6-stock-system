@@ -1,0 +1,82 @@
+{
+  "backup": {
+    "exit": 0,
+    "data": {
+      "ok": true,
+      "outPath": "/tmp/fayo-enc-selftest-xe0t23kc/backup.enc",
+      "encryptedBytes": 746768,
+      "encryptedSha256": "722fc1631d1a7e4a909b8d667aca8c27a66b6018e7f6e8dad84c1187af5913f7",
+      "plainBytes": 746749,
+      "plainSha256": "86f37d9e939fa5eed67dd076918206f1cde0b40de8a051942c1517e7a54974c0",
+      "baseline": {
+        "server.js": {
+          "bytes": 2090936,
+          "sha256": "f6f8540ec638461bf2cc4011"
+        },
+        "package.json": {
+          "bytes": 9068,
+          "sha256": "83e0247eb6a35a0222d1f792"
+        }
+      }
+    }
+  },
+  "verify": {
+    "exit": 0,
+    "data": {
+      "ok": true,
+      "sha256": "722fc1631d1a7e4a909b8d667aca8c27a66b6018e7f6e8dad84c1187af5913f7",
+      "shaMatches": true,
+      "fileCount": 5,
+      "bytes": 746768
+    }
+  },
+  "restore_drill": {
+    "exit": 0,
+    "data": {
+      "ok": true,
+      "mode": "isolated-restore-drill",
+      "drillDir": "/tmp/fayo-enc-drill-P2PGra",
+      "compared": [
+        "server.js",
+        "package.json"
+      ],
+      "diffCount": 0,
+      "diffs": [],
+      "productionUntouched": true,
+      "note": "解压仅在 /tmp 隔离目录，逐文件只读比对生产 SHA，未覆盖生产"
+    }
+  },
+  "existing_backup": {
+    "tar_integrity": true,
+    "listed_entries": 39810,
+    "baseline_diff": [
+      {
+        "file": "server.js",
+        "backup_sha": "77a483eb401f82fc",
+        "live_sha": "f6f8540ec638461b",
+        "same": false
+      },
+      {
+        "file": "package.json",
+        "backup_sha": "183e9728fb453a09",
+        "live_sha": "83e0247eb6a35a02",
+        "same": false
+      },
+      {
+        "file": "deploy-gateway/mcp.js",
+        "backup_sha": "7603e1d602350abd",
+        "live_sha": "7603e1d602350abd",
+        "same": true
+      },
+      {
+        "file": "deploy-gateway/guardian.js",
+        "backup_sha": "966c5375fad98ea8",
+        "live_sha": "966c5375fad98ea8",
+        "same": true
+      }
+    ],
+    "note": "12-11 备份早于现网 d6b9211a(12-17)，差异属预期；证明隔离恢复比对真实有效，不伪造零差异"
+  },
+  "generatedAt": "2026-12-25T17:00:49.067250",
+  "note": "口令仅存在于本测试子进程环境变量，未写入任何文件/聊天；密文包与临时目录已清理"
+}

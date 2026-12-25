@@ -1,0 +1,113 @@
+绯曜 FAYO｜部署权限独立化一次性受控发布方案（2026-12-25）
+
+状态：准备完成，等待管理员最终确认；未执行实际发布、未停服、未停写、未撤销旧麒麟权限、未改动现网任何文件。
+范围：仅「部署权限独立化 / 最高管理权与电脑版独立接管」，不改 server.js 业务程序、不上线其他绯曜新版本、不迁移服务器、不新增费用。
+
+零、强制发布门禁（MANDATORY GATES，任一未过即中止，不得豁免）
+
+依 2026-12-25《FAYO｜部署权限独立化最终裁决》设立，优先于后续所有步骤。
+
+门禁 G1｜变更前停写 + 与现网一致的加密全量备份 + 完整性与隔离恢复验证
+- 正式变更前必须先路线 A 停写（freeze → watchdog 暂停 → SIGTERM → 三方停写探针），再生成与现网 d6b9211a 一致的 AES-256-GCM + PBKDF2-SHA256(210000) 加密全量冷备及 SHA256SUMS、manifest。
+- 必须实测 --verify（密文 SHA + GCM 认证 + 解密列目录）与 --restore-drill（/tmp 隔离解压、逐基线关键文件只读比对生产 SHA、diffs.length === 0 为成功必要条件、基线缺失/差异判失败、真实采集生产前后 SHA 零变化、不覆盖生产）全部通过；错误口令、密文篡改、文件缺失、基线差异均须被拒绝；任一项失败立即中止，不进入变更。
+- fail-closed 实现：fayo-secure-backup.cjs 对 --out/--in 拒绝 /tmp、/dev/shm、codebuddy/artifact 临时/旧会话目录；口令仅交互终端输入，不入盘/聊天/GitHub。
+
+门禁 G2｜管理员最高授权、恢复凭据与加密备份独立掌控，不依赖旧对话或临时目录
+- 最高管理权根为部署节点系统账户 + 管理员本人在节点 /dev/tty 交互创建的所有者独立封印（0600，仅存管理员密钥指纹）与加密备份口令，不绑定任何 AI、对话、设备或单一云端环境；首次管理员授权与台账写权必须由封印匹配，任何执行者自造密钥或注入环境变量均无法抢注管理员；原云端麒麟、原设备、原云端全部不可用时，仍可由管理员在节点交互终端凭封印执行 --init-seal / --admin owner-recovery 重建台账签发新设备，并用离线加密备份恢复系统。
+- fail-closed 实现：fayo-operator-authority.cjs v4 与补丁后的网关拒绝台账/稳定根指向 /tmp 或 codebuddy/artifact；9 个网关文件默认稳定根改为持久路径 /workspace/.fayo-private，对临时目录直接抛 FAYO_STABLE_ROOT_MUST_BE_STABLE；未配置 FAYO_AUTHORITY_STORE 时网关一律 AUTHORITY_NOT_CONFIGURED 拒绝，不退回单一静态 token；所有写入口（mcp.js 全方法、guardian.js /mcp 与 /action、gateway.js /deploy）均要求独立票据；独立撤销墓碑防止旧备份恢复导致权限复活。
+- 授权模块 v5 51/51 PASS、网关源码隔离接入测试 33/33 PASS、GCM 加密备份 9/9 + diffs.length===0 严格反例 1/1 PASS、现网真实系统独立恢复演练 16/16 PASS。
+- 本轮按阿音复核第三版两项收口逐行修复并复验：① 并发写权限改用两个独立 OS 进程 + 两张有效票据经真实部署写入口 /action?action=freeze 同时争抢，guardian 停写锁 owner 由补丁绑定执行者 taskId，实测恰一方获锁、另一方 FREEZE_OWNER_MISMATCH（连续 3 次稳定）；② 补 9 项「AI 无法自行签发/撤销/重签替换封印/篡改台账」反例（授权模块 51/51）并新增《FAYO-所有者独立授权操作手册-20261225.md》明确本人签发/撤销/保管；前轮五项缺陷与四项原问题修复全部保留。
+
+门禁 G3｜新电脑真实接管验收全部通过前，不撤销旧麒麟写入权限（承原裁决）
+- 真实 tools/call 正反例、真实带 actor 的 HMAC 审计链、真实隔离恢复演练、真实撤销旧票据后拒绝，四项全过才由管理员撤销旧权限；不接受文档声明或模拟成功。
+
+一、准备阶段已完成并实证的产物
+
+| 产物 | 真实结果 |
+| /workspace/fayo-operator-authority.cjs（v5） | 51/51 PASS：所有者独立封印（0600、仅 /dev/tty 交互可创建）控制首次写台账与台账丢失后重建；管理员自主注册任意设备/AI 身份、签发、撤销、重签、按身份/全量撤销、停用、运行态免管理员密钥验权、所有者独立恢复；管理员指纹绑定防任意 ≥16 字符密钥冒充；台账仅存票据 SHA-256 指纹；补 9 项「AI 无密钥签发/撤销/注册/创建封印/所有者恢复全路径拒绝、重签替换封印拒绝、篡改台账 fail-closed、0600 权限」反例 |
+| /workspace/fayo-gateway-authority-patch.cjs | 真实源码接入补丁：MCP 全部非 META RPC 与 tools/call、guardian /mcp 与 /action、gateway /deploy 前置验权 + actor 审计；guardian /action 停写锁 owner 绑定执行者 taskId（真实部署写入口并发争抢仅一方成功）；消除 9 个网关文件对会话 artifact 临时目录的硬编码 |
+| /workspace/fayo-authority-isolation-test.cjs | 持久卷隔离目录复制真实网关源码打补丁并运行：33/33 PASS（两个独立 OS 进程 + 两张有效票据经真实 /action?action=freeze 同时争抢写权限、恰一方获锁另一方 FREEZE_OWNER_MISMATCH、无封印/错封印拒绝首次写台账、所有写入口静态 token 旁路拒绝、越权拒绝、撤权生效、冻结损坏 fail-closed、票据重放/延迟任务/进程重启/旧备份恢复权限复活反例、HMAC 审计链连续且 actor 区分、所有者独立恢复） |
+| /workspace/FAYO-独立授权网关接入隔离测试证据-20261225.json | 上述 33 项逐条证据 |
+| /workspace/FAYO-所有者独立授权操作手册-20261225.md | 本人独立操作说明：一次性创建封印、签发/撤销/重签/全量撤销、应急 owner-recovery、加密备份，及四类关键物分介质保管与 OS 信任边界 |
+| /workspace/fayo-secure-backup.cjs | 管理员交互口令 AES-256-GCM + PBKDF2-SHA256(210000) 认证加密全量备份、校验、隔离恢复演练；manifest 明文/密文 SHA 双验；成功条件严格包含 diffs.length === 0，基线缺失/差异判失败；拒绝错误口令/密文篡改/文件缺失；无上传逻辑；FAYO-GCM备份认证加密验收证据-20261225.json 9/9 + FAYO-GCM-diffs-zero-反例证据-20261225.json 1/1 PASS |
+| /workspace/fayo-independent-recovery-drill.cjs | 现网真实系统字节级隔离副本（67969 文件、真实 server.js 2,090,936 字节）全灭后仅凭管理员口令调用交付备份工具解密恢复，全量逐项 SHA 一致 + 所有者封印重新授权 + 真实启动 server.js（appVer 20261212am）与 patched guardian 的 HTTP 正反例；FAYO-独立环境恢复演练证据-20261225.json 16/16 PASS |
+| /workspace/FAYO-加密备份与恢复演练证据-20261225.json | 早期加密/校验/隔离恢复记录；现以真实系统独立恢复演练 16/16 与严格零差异证据为准 |
+
+如实声明：以上均为隔离自测与准备，现网尚未生效；实际生效以受控窗口内真实 tools/call 正反例与审计落盘为准。
+
+二、最小变更文件清单（现网 SHA 前 24 位）
+
+| 文件 | 现网 SHA / 状态 | 变更 |
+| deploy-gateway/operator-authority.cjs | 新增 | 由 /workspace/fayo-operator-authority.cjs 落地（v5，含所有者独立封印、管理员指纹绑定、墓碑先落盘与 AI 越权反例） |
+| deploy-gateway/gateway.js | 2c0a323a096fd76499212219 | 补入清单：/deploy 前置独立授权二次验权 + x-operator-ticket 等执行者凭据透传 + actor 可追溯；封堵仅静态 token 直打旁路 |
+| deploy-gateway/mcp.js | 7603e1d602350abd8f6e172c | 全部非 META RPC 方法与 tools/call 前置 verifyTicket + 冻结状态损坏 fail-closed + 审计 actor 改为 票据id@operatorId |
+| deploy-gateway/guardian.js | 966c5375fad98ea862c13a73 | /mcp、/action 前置验权；/action 停写锁 owner 绑定执行者 taskId；冻结状态损坏 fail-closed；稳定私有根与 token 可配置 |
+| deploy-gateway/guardian-proxy.js | 15bfdfcfcfc48701d3970e41 | 稳定私有根可配置 |
+| deploy-gateway/dev-fetch.js | d69bba6e3422c85d643cebb1 | 去 artifact 硬编码（FAYO_STABLE_ROOT） |
+| deploy-gateway/dev-package.js | 0aab2d8585014a06cb22dfeb | 同上 |
+| deploy-gateway/ops-extended.js | 4f36a35cdf178daf0345e461 | 同上 |
+| deploy-gateway/release-gates.js | bfbd1993a194e8813c236c01 | 同上 |
+| deploy-gateway/tx/operator-authority.json | 新增（0600） | 管理员在节点交互终端凭所有者独立封印初始化，仅存注册身份与票据指纹 |
+| /workspace/.fayo-private/owner-authority-seal.json | 新增（0600，仅 /dev/tty 可创建） | 所有者独立授权封印，仅存管理员密钥指纹；首次写台账与台账丢失后重建的写权根 |
+| 环境变量（不入盘、不入聊天/GitHub） | FAYO_ADMIN_KEY、FAYO_OWNER_SEAL、FAYO_AUTHORITY_STORE、FAYO_PRIVATE_DIR、FAYO_STABLE_ROOT、FAYO_GUARDIAN_TOKEN | 由管理员本人在部署节点安全配置；网关运行态不接触管理员密钥与封印 |
+
+不变更：server.js（f6f8540ec638461bf2cc4011）、access.json（8bdead40e54532d5e4d3e522）、账户/持仓/历史/模拟盘/飞书凭据、业务发布版本 d6b9211a。
+
+三、预计影响时间、停写与重启范围
+
+| 阶段 | 预计耗时 | 说明 |
+| 只读基线复核 + 现网一致加密全量冷备 | 1–2 分钟 | 只读预演实测 421.6 MB / 70476 文件 / 35 秒 + AES 加密与 SHA；管理员交互输入口令，密文包离线保管 |
+| freeze + 暂停 guardian watchdog + SIGTERM 停写 + 三方停写探针 | 20–40 秒 | freeze.owner = release:<taskId>；/proc + 3000 端口 + freeze.flag 交叉，fail-closed |
+| 变更文件 SHA 强校验覆盖 + 授权台账初始化 + 稳定私有目录配置 | 30–60 秒 | 仅上表网关文件；管理员密钥不进入网关进程 |
+| 受控复起 + 数据零差异验收 | 30–60 秒 | 复起 guardian（PID 24118）与停写期间受控暂停的业务进程（PID 24072）；逐项比对基线 SHA |
+| 真实接管验收与证据落盘 | 3–5 分钟 | tools/call 正反例、审计链、隔离恢复演练、只读业务核验 |
+| 停写影响窗口 | 约 2–3 分钟 | 期间页面不可提交/交易、飞书推送延后；guardian 独立存活可回滚 |
+| 总窗口 | 约 10–12 分钟 | 失败自动回滚额外 3–5 分钟 |
+
+不影响：不迁服务器、不新增公网部署口、不触发真实飞书测试推送、不改动账户/持仓/历史/模拟盘/凭据。
+
+四、一次性受控发布执行顺序（路线 A）
+
+1. 管理员本人在节点交互终端运行 fayo-secure-backup.cjs --backup，生成与现网 d6b9211a 一致的加密全量冷备 + SHA256SUMS + manifest，离线加密保管，严禁上传公开仓库。
+2. 路线 A 真实停写：freeze → watchdog 暂停 → SIGTERM → 内置停写探针三方核验 → 专属前像确认。
+3. 按上表 SHA 强校验覆盖变更文件；管理员终端初始化 operator-authority.json（0600，仅指纹）与稳定私有目录凭据迁移；配置网关运行所需环境变量（不含管理员密钥）。
+4. 受控复起；核验 server.js SHA 仍为 f6f8540e…、发布仍 d6b9211a、数据零差异、HMAC 审计链连续。
+5. 真实鉴权正反例（新电脑票据成功；跨身份/命名空间不符/撤销票据/他人持冻结锁全部真实拒绝），审计 actor 落盘为具体执行者。
+6. 电脑版按四项只读/隔离验收逐项回报后，才由管理员撤销旧麒麟写入权限；任一项失败立即停止接管并回滚。
+
+五、失败回滚条件与动作
+
+| 触发条件 | 动作 |
+| G1 未过：加密全量备份生成/完整性校验/隔离恢复演练任一项失败 | 立即中止，不进入变更；保持原运行态，恢复 watchdog |
+| G2 未过：管理员密钥、恢复凭据或加密备份未由管理员独立掌控，或台账/稳定根/备份路径指向临时目录、旧对话目录 | 立即中止，不进入变更；fail-closed，不退回单一静态 token |
+| 停写探针三方任一失败 / freeze.owner 不匹配 | 立即中止，不动任何文件，保持原运行态 |
+| 变更文件 SHA 强校验不通过 | 中止并用专属前像恢复原网关文件，受控复起 |
+| 复起后 3000/4317 端口未监听或 /health 失败 | guardian rollback / full_rollback 恢复专属备份并复起 |
+| 真实鉴权正反例任一不符预期 / 出现静态 token 旁路 | 撤销新票据、恢复原网关文件、受控复起，本次发布判失败 |
+| 审计链 verifyChain() 失败 | 立即停写并 full_rollback |
+| 账户/持仓/历史/模拟盘/飞书凭据/access.json 任一 SHA 差异 | 立即 full_rollback，不尝试在线修补 |
+| 隔离恢复演练出现生产文件 SHA 变化 | 立即中止并回滚，恢复 watchdog |
+
+六、管理员自助操作（不依赖任何 AI 或对话）
+
+以部署节点系统账户在交互终端执行，密钥/口令均不回显、不进 shell 历史、参数、聊天或 GitHub：
+
+sh
+① 首次管理员授权：仅在节点交互终端 /dev/tty 由所有者本人创建 0600 独立封印（不回显、不进环境变量/聊天/仓库）
+node /workspace/fayo-operator-authority.cjs --init-seal
+export FAYO_AUTHORITY_STORE=<0600授权台账绝对路径>
+export FAYO_OWNER_SEAL=/workspace/.fayo-private/owner-authority-seal.json
+export FAYO_ADMIN_KEY=<管理员本人安全保管，仅本终端导出>
+node /workspace/fayo-operator-authority.cjs --admin register --operatorId=<任意身份> --taskPrefix=<唯一前缀>
+node /workspace/fayo-operator-authority.cjs --admin issue --operatorId=<身份> --deviceLabel=<设备名>
+node /workspace/fayo-operator-authority.cjs --admin list
+node /workspace/fayo-operator-authority.cjs --admin revoke --id=<授权ID>   # 或 --operatorId / --all
+
+
+原云端麒麟完全离线/失效时：--admin owner-recovery --operatorId=... --taskPrefix=... --deviceLabel=... 凭所有者独立封印重建干净台账并签发新设备，历史全部票据即时失效。
+
+完整步骤、四类关键物（管理员密钥 / 所有者封印 / 加密备份口令 / 加密备份密文）分介质保管清单与「AI 执行者应运行于独立低权限账户」的 OS 信任边界，见 /workspace/FAYO-所有者独立授权操作手册-20261225.md。
+
+七、脱敏回执（可直接转发）
+
+绯曜 FAYO｜部署权限独立化一次性受控发布方案（2026-12-25，阿音复核第三版两项收口版）：准备完成，未发布、未停服、未停写、未撤销旧权限、未改动现网。两项强制门禁已设为 fail-closed：G1 变更前必须停写并生成与现网 d6b9211a 一致的 AES-256-GCM 加密全量冷备，实测完整性/manifest SHA/隔离恢复（成功条件严格包含 diffs.length===0，基线缺失或差异判失败，真实采集生产前后 SHA 零变化）全通过后才进入变更；G2 管理员最高授权、恢复凭据与加密备份由本人独立掌控，首次管理员授权与台账写权由节点 /dev/tty 创建的 0600 所有者独立封印控制，台账/稳定根/备份路径禁止指向 /tmp 或旧会话临时目录，原麒麟、原设备、原云端全部不可用仍可独立授权与恢复，不依赖旧对话或临时目录。最高管理权根为部署节点系统账户 + 管理员本人掌控的管理员密钥指纹与所有者封印，不绑定任何 AI/对话/设备/单一云端环境。授权模块 v5 51/51 通过（含无封印/错封印拒绝首次写台账、管理员指纹绑定、墓碑先落盘）；真实网关源码隔离接入 33/33 通过（含 gateway.js /deploy 二次验权、冻结损坏 fail-closed、两个独立进程经真实部署写入口并发争抢写权限互斥、撤权/重放/延迟任务/重启/旧备份恢复权限复活反例、HMAC 审计链连续且 actor 区分、所有者独立恢复）；AES-256-GCM 加密备份 9/9 + diffs-zero 严格反例 1/1 通过；现网真实系统独立恢复演练 16/16 通过（不使用 demoServer 或 synthetic 数据，67969 个真实文件全量逐项 SHA 一致，真实启动 server.js appVer 20261212am 与 patched guardian 验证 HTTP 正反例，敏感凭据路径未入包）。变更清单已补齐 gateway.js（2c0a323a096fd76499212219），共 9 个网关/授权文件 + 新增 0600 台账、撤销墓碑与所有者封印；不改 server.js（f6f8540e…）、不改发布 d6b9211a、不迁服务器、零新增费用。预计停写 2–3 分钟、总窗口 10–12 分钟，失败按路线 A 专属备份自动回滚。等待管理员确认维护窗口；新电脑四项真实验收全通过后才撤销旧麒麟写入权限。禁止密钥/token/访问码/口令明文进入聊天、源码或 GitHub，备份加密后由所有者离线保管。

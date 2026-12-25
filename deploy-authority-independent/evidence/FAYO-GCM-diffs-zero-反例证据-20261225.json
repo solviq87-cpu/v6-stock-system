@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-25T10:40:05.030Z",
+  "name": "备份与现网出现1处基线SHA差异时 --restore-drill 判失败(diffs.length===0 必要条件)",
+  "ok": true,
+  "detail": {
+    "clean": {
+      "ok": true,
+      "diffCount": 0,
+      "compared": 8
+    },
+    "afterTamper": {
+      "ok": false,
+      "diffCount": 1,
+      "diffs": [
+        {
+          "file": "package.json",
+          "backup": "bdfc4463b79e950b",
+          "live": "18c44a067d57be22"
+        }
+      ],
+      "productionUntouched": true
+    }
+  }
+}

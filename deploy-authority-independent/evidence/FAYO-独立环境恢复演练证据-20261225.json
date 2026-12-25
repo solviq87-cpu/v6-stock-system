@@ -1,0 +1,169 @@
+{
+  "generatedAt": "2026-12-25T11:13:03.672Z",
+  "scope": "现网真实系统字节级隔离副本；原环境全灭后仅凭管理员口令经交付备份工具解密恢复完整真实系统；真实启动 server.js 与 patched guardian 并验证业务 HTTP 正反例",
+  "backupCipher": "aes-256-gcm",
+  "backupTool": "/workspace/fayo-secure-backup.cjs",
+  "sourceRoot": "/workspace/v6-fayo",
+  "realSystemFiles": 68208,
+  "realServerBytes": 2090936,
+  "isolatedSafety": {
+    "bootSmoke": "1",
+    "pushRole": "replica",
+    "sanitizedOutboundConfigKeys": [
+      "feishuWebhook",
+      "feishuSecWebhook",
+      "qqMail"
+    ],
+    "ports": [
+      18889,
+      14319
+    ]
+  },
+  "ownerSealControl": {
+    "firstWriteRequiresSeal": true,
+    "sealMode": "0600",
+    "adminKeyInNetEnv": false,
+    "adminKeyInEvidence": false,
+    "passwordInEvidence": false
+  },
+  "summary": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "name": "隔离副本来自现网真实系统(关键文件SHA一致、非demoServer/synthetic)",
+      "ok": true,
+      "detail": {
+        "checked": 14,
+        "serverBytes": 2090936,
+        "liveFileChangedWarning": true
+      }
+    },
+    {
+      "name": "首次管理员授权缺所有者独立封印时拒绝写台账",
+      "ok": true,
+      "detail": {
+        "code": "OWNER_SEAL_REQUIRED"
+      }
+    },
+    {
+      "name": "原环境旧设备签发成功(所有者封印管控)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "原环境撤销旧票据并落独立墓碑",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "备份前采集真实系统全量SHA清单",
+      "ok": true,
+      "detail": {
+        "files": 68208
+      }
+    },
+    {
+      "name": "交付工具 AES-256-GCM 加密全量真实系统成功(含所有者私有资料)",
+      "ok": true,
+      "detail": {
+        "bytes": 422826513,
+        "plainBytes": 422826461
+      }
+    },
+    {
+      "name": "交付工具 --verify 通过(含 manifest 明文/密文 SHA)",
+      "ok": true,
+      "detail": {
+        "fileCount": 70940
+      }
+    },
+    {
+      "name": "交付工具 --restore-drill 基线齐全、diffs.length===0 且零变化",
+      "ok": true,
+      "detail": {
+        "required": 8,
+        "compared": 8,
+        "diffCount": 0
+      }
+    },
+    {
+      "name": "真实敏感凭据路径未进入备份密文",
+      "ok": true,
+      "detail": {
+        "leaked": []
+      }
+    },
+    {
+      "name": "原环境、旧台账与原始封印已彻底删除",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "完整真实系统全量逐项SHA一致(含真实data/源码/台账/墓碑/审计)",
+      "ok": true,
+      "detail": {
+        "before": 68208,
+        "restored": 68208,
+        "mismatched": [],
+        "extra": []
+      }
+    },
+    {
+      "name": "所有者封印已从备份密文恢复到全新目录且SHA一致",
+      "ok": true,
+      "detail": {
+        "restored": true
+      }
+    },
+    {
+      "name": "恢复环境无所有者封印不得重建授权台账",
+      "ok": true,
+      "detail": {
+        "code": "OWNER_SEAL_REQUIRED"
+      }
+    },
+    {
+      "name": "独立环境所有者重新授权且旧票据全失效",
+      "ok": true,
+      "detail": {
+        "oldCode": "OPERATOR_UNKNOWN_OR_DISABLED",
+        "previousRevoked": 0
+      }
+    },
+    {
+      "name": "隔离恢复副本已切断外发通知并设为replica副本角色",
+      "ok": true,
+      "detail": {
+        "outboundKeys": [],
+        "pushRole": "replica"
+      }
+    },
+    {
+      "name": "独立环境真实 server.js 与 patched guardian 均启动",
+      "ok": true,
+      "detail": {
+        "appVer": "20261212am",
+        "pushRole": "replica",
+        "guardPort": 14319
+      }
+    },
+    {
+      "name": "独立环境新票据200/旧票据401/仅静态token401",
+      "ok": true,
+      "detail": {
+        "newStatus": 200,
+        "oldStatus": 401,
+        "tokenOnlyStatus": 401
+      }
+    },
+    {
+      "name": "现网生产全程零改动",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "note": "全程隔离目录，现网只读零改动；口令/管理员密钥/票据明文均未写入证据文件，演练目录已清理"
+}

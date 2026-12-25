@@ -1,0 +1,272 @@
+{
+  "generatedAt": "2026-12-25T11:07:53.468Z",
+  "scope": "持久卷隔离目录真实网关源码打补丁并运行；现网未改动；不依赖 /tmp 或会话 artifact",
+  "isoDir": "<isolated-and-removed>",
+  "summary": {
+    "total": 33,
+    "passed": 33,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "name": "六文件去artifact硬编码补丁应用",
+      "ok": true,
+      "detail": {
+        "files": [
+          "dev-fetch.js",
+          "dev-package.js",
+          "guardian-proxy.js",
+          "guardian.js",
+          "ops-extended.js",
+          "release-gates.js"
+        ]
+      }
+    },
+    {
+      "name": "补丁后代码不含旧会话artifact绝对路径",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "持久根临时目录fail-closed校验存在",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "补丁后六文件语法均通过",
+      "ok": true,
+      "detail": {
+        "files": [
+          "dev-fetch.js",
+          "dev-package.js",
+          "guardian-proxy.js",
+          "guardian.js",
+          "ops-extended.js",
+          "release-gates.js"
+        ]
+      }
+    },
+    {
+      "name": "首次管理员授权缺所有者封印时拒绝写台账",
+      "ok": true,
+      "detail": {
+        "code": "OWNER_SEAL_REQUIRED"
+      }
+    },
+    {
+      "name": "非所有者封印不能首次写台账",
+      "ok": true,
+      "detail": {
+        "code": "OWNER_SEAL_MISMATCH"
+      }
+    },
+    {
+      "name": "所有者封印创建成功(0600)",
+      "ok": true,
+      "detail": {
+        "mode": "600"
+      }
+    },
+    {
+      "name": "管理员注册任意身份(非写死)",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "双身份票据签发",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "MCP合法票据放行",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "第二执行者合法票据放行",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "MCP越权(跨身份)拒绝",
+      "ok": true,
+      "detail": {
+        "msg": "Unauthorized: OPERATOR_MISMATCH"
+      }
+    },
+    {
+      "name": "MCP越权(命名空间不符)拒绝",
+      "ok": true,
+      "detail": {
+        "msg": "Unauthorized: TASK_NAMESPACE_MISMATCH"
+      }
+    },
+    {
+      "name": "MCP防双写(他人持冻结锁)拒绝",
+      "ok": true,
+      "detail": {
+        "msg": "Unauthorized: FREEZE_OWNER_MISMATCH"
+      }
+    },
+    {
+      "name": "冻结状态文件损坏时 fail-closed 拒绝",
+      "ok": true,
+      "detail": {
+        "msg": "Unauthorized: FREEZE_STATE_UNREADABLE"
+      }
+    },
+    {
+      "name": "撤权立即生效",
+      "ok": true,
+      "detail": {
+        "revoked": 1
+      }
+    },
+    {
+      "name": "未授权台账 fail-closed 拒绝",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "隔离guardian独立启动",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "guardian合法票据放行",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "guardian撤销后票据拒绝",
+      "ok": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "name": "guardian /mcp撤销票据拒绝",
+      "ok": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "name": "仅旧静态token直打gateway/deploy被拒绝",
+      "ok": true,
+      "detail": {
+        "status": 401,
+        "error": "Unauthorized: TICKET_MISSING"
+      }
+    },
+    {
+      "name": "延迟任务/过期票据重放拒绝",
+      "ok": true,
+      "detail": {
+        "code": "AUTH_EXPIRED"
+      }
+    },
+    {
+      "name": "并发双写前置: 两张票据单独验权均有效",
+      "ok": true,
+      "detail": {
+        "a": "OK",
+        "b": "OK"
+      }
+    },
+    {
+      "name": "并发争抢 guardian 独立启动(真实HTTP写入口)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "并发双写(两独立进程真实部署写入口争抢、恰一方获写锁、另一方被拒、最终owner=胜出方)",
+      "ok": true,
+      "detail": {
+        "racerA": {
+          "httpStatus": 401,
+          "body": {
+            "ok": false,
+            "error": "Unauthorized: FREEZE_OWNER_MISMATCH"
+          }
+        },
+        "racerB": {
+          "httpStatus": 200,
+          "body": {
+            "ok": true,
+            "active": true,
+            "owner": "release:rel-rsi-task001",
+            "note": "仅暂停Guardian watchdog；实际业务/隧道停写须另验"
+          }
+        },
+        "finalFreeze": {
+          "active": true,
+          "owner": "release:rel-rsi-task001",
+          "reason": "guardian",
+          "since": "2026-12-25T11:07:53.292Z"
+        }
+      }
+    },
+    {
+      "name": "进程重启后独立启动",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "重启后有效票据放行/撤销票据仍拒绝",
+      "ok": true,
+      "detail": {
+        "ok": 200,
+        "deny": 401
+      }
+    },
+    {
+      "name": "旧备份恢复不导致已撤销权限复活",
+      "ok": true,
+      "detail": {
+        "code": "AUTH_REVOKED_BY_TOMBSTONE"
+      }
+    },
+    {
+      "name": "HMAC审计链连续",
+      "ok": true,
+      "detail": {
+        "count": 9
+      }
+    },
+    {
+      "name": "审计actor按执行者区分",
+      "ok": true,
+      "detail": {
+        "actors": [
+          "auth-35cacbb858d5@owner-pc",
+          "auth-3fb966d222e5@rescue-ai",
+          "authority"
+        ]
+      }
+    },
+    {
+      "name": "所有者独立恢复(旧票据全失效+新设备可用)",
+      "ok": true,
+      "detail": {
+        "revokedPrevious": 4
+      }
+    },
+    {
+      "name": "恢复后审计链仍连续",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "auditChain": {
+    "ok": true,
+    "count": 9
+  },
+  "actors": [
+    "auth-35cacbb858d5@owner-pc",
+    "auth-3fb966d222e5@rescue-ai",
+    "authority"
+  ]
+}

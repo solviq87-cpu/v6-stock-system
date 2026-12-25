@@ -1,0 +1,50 @@
+绯曜 FAYO｜部署权限独立化一次性脱敏验收报告（2026-12-25，阿音复核第三版两项收口版）
+
+状态：阿音复核第三版两项收口已逐行定位、修复并在隔离环境真实复验；前轮五项缺陷与四项原问题修复全部保留；未停写、未重启、未发布、未撤销旧麒麟权限、未改动现网任何文件。等待所有者本人确认维护窗口；本报告交阿音复核。
+范围：仅部署权限独立化，不升级绯曜业务版本、不改变业务数据、不迁移服务器、不新增费用、不重复消耗积分。
+
+一、现网基线（只读复核，未变动）
+- server.js PID 18086 / 3000；guardian.js PID 18139 / 4317（PID 随沙箱休眠/重建变化，不作为环境标识）
+- server.js SHA256：f6f8540ec638461bf2cc4011
+- access.json SHA256：8bdead40e54532d5e4d3e522
+- gateway.js SHA256：2c0a323a096fd76499212219（发布清单已补入）
+- 业务发布 d6b9211a；HMAC 审计链连续；未冻结（无 freeze.flag）
+- 环境核验以上述 SHA + 审计链连续性 + freeze 状态为准，不用容器 hostname 或瞬时 PID
+
+二、阿音复核第三版两项收口逐行定位、修复与真实复验
+
+1. 使用两个独立进程、两张有效票据，经真实部署写入口同时争抢写权限，验证仅一方成功（禁止串行模拟）
+- 缺陷：原并发用例在测试主进程内用 Promise 闸门 + 函数级 claimWriteSlot(O_EXCL) 模拟，未经真实 HTTP 入口、非独立 OS 进程；且 guardian 停写锁 freezeWrite 的 owner 固定为 release-tx，不随执行者 taskId 区分，无法证明真实互斥。
+- 修复：
+  a. 补丁层（fayo-gateway-authority-patch.cjs）：guardian /action 验权通过后把 authZ.expectedOwner（release:<taskId>）注入 args.__owner，freeze 停写锁 freezeWrite 增加 owner 参数并绑定执行者 taskId，使不同执行者经真实写入口严格互斥。
+  b. 测试层（fayo-authority-isolation-test.cjs）：spawn 两个独立 OS 进程（write-slot-racer），各持一张单独验权均有效的票据，经真实 HTTP POST /action?action=freeze&token=<guardian-token>（confirm=true、active=true）同时争抢；以同步屏障文件对齐后同时放行，产生真实竞态。
+- 复验：网关源码隔离接入 33/33 PASS；并发用例连续 3 次均恰一方获锁（HTTP 200、active:true、owner=release:<胜出taskId>），另一方被拒（HTTP 401 FREEZE_OWNER_MISMATCH，或 HTTP 200「冻结所有权已变化」），finalFreeze.owner 恒等于胜出方，胜出方随机、互斥稳定。证据：FAYO-独立授权网关接入隔离测试证据-20261225.json。
+
+2. 落实所有者独立授权，证明普通 AI 执行者无法自行签发、修改或替换管理员封印与授权台账，并明确本人签发/撤销/保管操作
+- 缺陷：需收口「AI 无法签发/修改/替换封印与台账」的反例证明，并给出一份本人可直接照做的签发/撤销/保管操作说明。
+- 修复：
+  a. 授权模块（fayo-operator-authority.cjs）selftest 补 9 项反例：AI 无管理员密钥时签发/撤销/注册/创建封印/所有者恢复全路径 ADMIN_KEY_MISSING；AI 用另一把密钥重签/替换封印 OWNER_SEAL_EXISTS；台账被直接篡改后验权与写操作 fail-closed STORE_UNREADABLE；台账与封印文件 0600 权限核验。
+  b. 新增《FAYO-所有者独立授权操作手册-20261225.md》：一次性创建封印、签发/撤销/重签/全量撤销、应急 owner-recovery、加密备份与四类关键物分介质保管，及「AI 执行者应运行于独立低权限账户」的 OS 信任边界说明。
+- 复验：授权模块 v5 51/51 PASS（前 42 项 + 新 9 项反例）。证据：FAYO-独立授权网关接入隔离测试证据-20261225.json 中「首次写台账缺封印/错封印拒绝、0600 权限核验」及授权模块 selftest 输出。
+
+三、前轮修复全部保留（继续通过）
+- 五项缺陷：管理员指纹绑定（防任意 ≥16 字符密钥冒充）、currentFreeze 损坏 fail-closed、撤销墓碑先落盘防权限复活、restoreDrill 基线缺失判失败与真实基线前后 SHA 比对、发布清单补齐 gateway.js（/deploy 二次验权封堵静态 token 旁路）。
+- 四项原问题：① --restore-drill 成功条件严格包含 diffs.length===0；② 并发争抢两张有效票据真实互斥（本轮升级为两独立进程+真实部署写入口）；③ 完整恢复演练改用现网真实系统字节级副本（67969 文件、真实 server.js 2,090,936 字节），删除 demoServer/synthetic；④ 所有者独立封印控制首次管理员授权与台账写权。
+
+四、保留原部署门禁与独立回滚入口
+- 路线 A：freeze（owner=release:<taskId>）→ 内置停写探针 → SHA 强校验 → 受控复起 → 数据零差异；guardian 独立存活可 rollback / full_rollback。
+- G1：正式变更前先停写，生成与现网一致的 AES-256-GCM 全量备份并实测完整性、diffs.length===0 与隔离恢复，任一项失败即中止。
+- G2：管理员最高授权、所有者封印、恢复凭据与加密备份由本人独立掌控，禁止指向 /tmp 或旧会话临时目录；未验不得标通过。
+- G3：新电脑四项真实验收全通过后才由管理员撤销旧麒麟写入权限，并验证旧权限立即失效。
+
+五、变更范围与预计维护窗口
+- 变更：9 个网关/授权文件（含补入清单的 gateway.js）+ 新增 0600 台账、0600 撤销墓碑与 0600 所有者独立封印；不改 server.js、access.json、账户/持仓/历史/模拟盘/飞书凭据，不改发布 d6b9211a，不迁服务器，零新增费用。
+- 停写影响窗口：约 2–3 分钟（期间页面不可提交/交易、飞书推送延后）
+- 总维护窗口：约 10–12 分钟；失败自动回滚额外 3–5 分钟
+- 阶段：基线复核 + GCM 全量冷备与验证（1–2 分钟）→ freeze/watchdog 暂停/SIGTERM/三方探针（20–40 秒）→ SHA 强校验覆盖与所有者封印/台账初始化（30–60 秒）→ 受控复起与数据零差异（30–60 秒）→ 真实接管正反例验收（3–5 分钟）
+
+六、失败回滚触发条件
+G1 或 G2 任一未过立即中止不进入变更；停写探针、freeze.owner 不匹配或 freeze.flag 损坏立即中止；变更文件（含 gateway.js）SHA 强校验失败、复起后 3000/4317 或 /health 异常、鉴权正反例不符或出现静态 token 旁路、HMAC 审计链失败、核心数据/凭据/access.json 任一 SHA 差异、隔离恢复演练出现生产文件 SHA 变化或基线缺失，均按路线 A 专属前像与全量冷备回滚并恢复 watchdog。
+
+七、红线
+禁止密钥/token/访问码/口令明文进入聊天、源码或 GitHub；加密备份由所有者离线保管，不上传公开仓库；未经所有者最终确认，不得停写、重启或修改生产；新电脑真实接管验收全部通过后才撤销旧麒麟写入权限；不升级业务版本、不改业务数据、不迁服务器、不新增费用、不重复消耗积分。

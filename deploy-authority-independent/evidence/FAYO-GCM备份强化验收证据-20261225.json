@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-25T11:09:16.669Z",
+  "scope": "临时隔离根的真实备份工具端到端验证；未触碰生产",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "AES-256-GCM 全量加密备份成功且包含所有者私有资料",
+      "ok": true,
+      "detail": {
+        "enc": true
+      }
+    },
+    {
+      "name": "备份密文与清单权限私有(0600)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "--verify 通过且强制校验 manifest",
+      "ok": true,
+      "detail": {
+        "fileCount": 14
+      }
+    },
+    {
+      "name": "错误口令被 GCM 认证拒绝",
+      "ok": true,
+      "detail": {
+        "status": 1
+      }
+    },
+    {
+      "name": "缺失 SHA256SUMS 判失败",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "缺失 manifest 一律失败(不再静默通过)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "manifest 校验不一致判失败",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "密文被篡改被拒绝",
+      "ok": true,
+      "detail": {
+        "raw": "{\"ok\":false,\"error\":\"SHA256_MISMATCH: 密文校验失败\"}\n"
+      }
+    },
+    {
+      "name": "隔离恢复演练通过且 diffs.length===0",
+      "ok": true,
+      "detail": {
+        "compared": 8
+      }
+    },
+    {
+      "name": "备份密文包含所有者封印私有资料",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "hasSeal": true,
+        "entries": 14
+      }
+    },
+    {
+      "name": "现网与备份出现 1 处差异时隔离恢复判失败",
+      "ok": true,
+      "detail": {
+        "diffCount": 1
+      }
+    },
+    {
+      "name": "明文临时目录/文件已清理无残留",
+      "ok": true,
+      "detail": {
+        "residue": []
+      }
+    }
+  ]
+}
