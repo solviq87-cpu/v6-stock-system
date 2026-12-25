@@ -244,7 +244,7 @@
     },
     {
       "id": "45.a",
-      "group": "C39",
+      "group": "C26",
       "disposition": "real-execution-descriptive",
       "fact": "真实日线与既有回测引擎已可执行",
       "remainingCondition": "策略门禁排除后的后效原档仍待验"
@@ -363,14 +363,14 @@
     },
     {
       "id": "STR04",
-      "group": "C26",
+      "group": "C39",
       "disposition": "real-execution-descriptive",
       "fact": "24 只真实日线分层输入已取得",
       "remainingCondition": "不同市场环境的样本、收益及风险仍需同日冻结原档"
     },
     {
       "id": "STR05",
-      "group": "C26",
+      "group": "C39",
       "disposition": "real-execution-descriptive",
       "fact": "既有引擎零成交、无共振增益宣称",
       "remainingCondition": "同一可比样本的单策略/共振对照仍需原档"
@@ -384,7 +384,7 @@
     },
     {
       "id": "STR09",
-      "group": "C26",
+      "group": "C39",
       "disposition": "retained-external-condition",
       "fact": "真实当时名册的合法免费来源已核实",
       "remainingCondition": "包含后来退市/停牌证券的当时真实名册属外部条件"
