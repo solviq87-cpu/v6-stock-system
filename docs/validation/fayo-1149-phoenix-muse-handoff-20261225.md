@@ -1,7 +1,7 @@
 # 绯曜 FAYO · 凤凰（MUSE）交接索引 · 剩余任务与完成证据清单
 
 - 生成时间：2026-12-25
-- 交接基线：本地与 PR #1150 候选分支同为 `2524a82f0f6b4d6f50d92089154df1ba1a3e8153`；本地分支 `workbuddy/fayo-wb04-local-20261223`，远端/PR 分支 `workbuddy/fayo-lineage-coverage-20261223`。
+- 交接基线：最新整合提交 `a77917d4ee4f60018a28093a2923e0d0fb450243`（WB-117 `29f1d797` 与 PR #1149 最新候选 `4baad166` 无损合并，双亲保留、merge-base `c8250563`、零冲突）；本地分支 `workbuddy/fayo-wb04-local-20261223`，远端/PR 分支 `workbuddy/fayo-lineage-coverage-20261223`，每批推送后以 `git ls-remote` 核实远端 SHA。
 - 定位：整合阶段交付索引，供凤凰（MUSE）接续核对。只做索引与集中登记，不新增需求、不改正式台账/状态/分母/签收，不合并、不部署、零新增费用。
 - 统一复验证据：`docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json`（UNIFIED-17，head 2524a82f）。
 
@@ -17,6 +17,7 @@
 | WB-115 A-D | 九项核心能力集中收口：日期名册/覆盖审计 CLI、v2 滚动回测 CLI、涨跌停整数分严格门复用、跨日观察池回执语义收口 | `V6_BO/docs/validation/workbuddy-{audit-archived-funds-dated,research-runner-walk-forward-v2,history-session-inventory-limit-gate,eight-point-watch-journal-receipt}-20261225.json` |
 | WB-117 | 裁决 6=A：`tshare` 真实总市值完整接线 + 最终闭包指纹 `7d5186f0…` 冻结 + 21 常量一次同步 | `docs/validation/workbuddy-total-market-cap-wiring-20261225.json` |
 | 整合第一批 | UNIFIED-17 统一复验 + 自指基线门真实根因修复 | `docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json` |
+| WB-118 | #1149 最新候选无损整合 + 台账六类核实 + 62/121 闭合判定 + 38 处证据链接修正 + 168 提交逐提交冒烟 + 完整回归 | `docs/validation/workbuddy-wb118-unified-integration-20261225.json`（UNIFIED-18） |
 | WB-116 | 用户裁决 A/A/A/A/B/A/A：同花顺逐字继承与真正热备、影子环境回滚执行器、策略分类草案、观察池私有卷持久化、CI 失败根因、总市值口径 | `docs/validation/workbuddy-hithink-hotstandby-20261225.json`、`docs/validation/workbuddy-strategy-classification-draft-20261225.md`、`docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json` |
 
 三处交接文档：`HANDOFF.md`、`DEPLOYMENT.md`、`docs/validation/fayo-1149-handoff-latest.md`（均已同步至 WB-115，最新条目见文件头部）。
@@ -49,9 +50,11 @@
 10. **需裁决的小项**：`scripts/eight-point-closure.js:55` 注释与 holding-watch 事后覆写、第二套 status 枚举仍保留。HTTP 侧 `watchJournal` 持久化**已闭合（裁决 4=A）**：`src/server/http-watch-journal.js` 复用 `V6_USER_SETTINGS_DIR` 原私有设置权威，客户端不可传路径，与离线 CLI 同严格门/只读回执，`src/server/research-worker.js` 二次跑同一 `runCompleteWorkbench`，8/8/0。
 11. ~~需单独裁决：闭包指纹新基线 + 真实总市值接线（裁决 6）~~ **已闭合（WB-117，单独裁决 A）**：`tshare` 真实总市值已完整接线（两条四池映射 → items 逐字段挑选 → 复盘/短线消费链 → 只读明细），与流通市值独立口径、不混用、不补零、不改正式阈值；最终闭包指纹 `7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9`（456 文件名单不变）、signal manifest complete/25 `35480dd4…`，21 个测试常量与 7 处真实测试合同断言一次同步，历史证据保留原值。见 `docs/validation/workbuddy-total-market-cap-wiring-20261225.json`。
 
+12. **WB-118 整合后真实剩余（集中登记，不循环消耗积分）**：3 项合并基线漂移自指门（`readiness-dtl-data-receipt-rows-display` / `research-ledger-diff-readout` / `tianshu-readiness-mapping-readout`）因 #1149 侧对 `operations.js`(39 行)、`research.js`(7 行)、`tianshu.html`(426 行) 的独立修改，工作树相对批前不可变基线的差异不再只有本批追加段；本批已把 5 处自指门钉到各批前不可变 SHA（`9a2b9679`/`be9953c8`/`cd775109`/`cad02af9`/`63fc9678`），3 项转绿、此 3 项**不放宽、不覆盖历史证据**，待原负责人按不可变 SHA + 差异归一化重钉。62 待开发中 C39 项、121 待集成中 C26 项为真实缺口，47 候选复核按原验收条件补证交原负责人裁定，8 盘中待验与 42 外部阻断按实际条件登记；详见 `docs/validation/wb118-integration-development-closure-20261225.json`。`research-context-request-budget.test.js` 12/13/1 为既有失败（在 `2524a82f` 与接线前 HEAD 上同样存在，非本批引入）。
+
 ## 四、接口冻结面与最终回归验收现状
 
-- 冻结：原 V6_BO 接口、策略池、研究与历史档案；`diagnosticImplementationManifest` 456 文件 / 最终指纹 `7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9`（裁决 1=A 继承后 `dc04a878…`，裁决 6=A 真实总市值接线后本值，456 名单不变，见三·11 与 WB-117 证据）；`buildSignalRuleSourceManifest` complete/25；`SEEDS=26`、`policyFiles=16`、`research-workspace files=24`、`signal-rule-manifest FILES=25`；1229 项五类（949/43/123/8/64/42）与 C03/C37 正式签收状态。
+- 冻结：原 V6_BO 接口、策略池、研究与历史档案；`diagnosticImplementationManifest` 456 文件 / **WB-118 整合后最终指纹** `cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1`（历史链：原 `8ed5dc7b…` → 裁决 1=A 继承 `dc04a878…` → 裁决 6=A 接线 `7d5186f0…` → WB-118 无损整合本值；456 名单不变）；`buildSignalRuleSourceManifest` complete/25 / `422197402571641699f1e322e02679ad721cd078e3dd8ed5186ddfc18562d320`；`SEEDS=26`、`policyFiles=16`、`research-workspace files=24`、`signal-rule-manifest FILES=25`；1229 项编号/分母/验收标准不变，最新六类为 949/62/121/47/8/42（见 `wb118-taskbook-reconciliation-20261225.json`），C03/C37 未正式签收。
 - CI 根因修复结论：交叉核查 workflow 引用路径、steps id、`package.json` check 转发链（`V6_BO/scripts/check-fayo.js` + `audit-fayo-integration-gates.js`），未发现可自主修复的真实配置缺陷；yml 语法由 Linux actionlint 覆盖。本批唯一根因修复为 `history-session-inventory-limit-gate.test.mjs` 的 `git show HEAD` 自指基线门钉到不可变批前 SHA，2 行、未放宽门。
 - 统一复验（UNIFIED-17）：新测试组合 44/44/0（修根因后）、十文件相邻组合 100/95/5（5 项 0700 环境门）、C37 86/62/24、C03 40/33/7、`npm run check` failures=[]、`git diff --check` 0、语法通过；条件跳过 0、不计通过。
 - 不把局部通过当作全系统验收：以上为只读定向复验，正式验收仍需上述真实条件。
@@ -60,4 +63,4 @@
 
 - 十项字段逐项映射与九项评分硬约束：`HANDOFF.md:43-55`、`docs/validation/fayo-1149-handoff-latest.md:31-41`、`V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json`。
 - 已有东财四池、同花顺、新浪接口清单与合法复用条件见上述映射证据；零新增接口、零重复开发。
-- 证据目录：根 `docs/validation/`（1642 文件，含 15 份 staged-uniform-recheck，最新 UNIFIED-17）、`V6_BO/docs/validation/`（39 文件，含 WB-114/115 六份证据）。
+- 证据目录：根 `docs/validation/`（含 15 份 staged-uniform-recheck 最新 UNIFIED-17，及 WB-118 五份：`workbuddy-wb118-unified-integration-20261225.json`(UNIFIED-18)、`wb118-taskbook-reconciliation-20261225.json`、`wb118-integration-development-closure-20261225.json`、`wb118-evidence-links-20261225.json`、`wb118-per-commit-smoke-20261225.json`）、`V6_BO/docs/validation/`（含 WB-114/115 六份证据）。
