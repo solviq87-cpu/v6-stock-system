@@ -44,11 +44,14 @@ const {diagnosticImplementationManifest}=require(path.join(v6,'src/core/evolutio
 const R=require(path.join(v6,'src/core/system-readiness'));
 const START='  async function readinessText(report,expectedVersion){';
 const NEXT='  function summarizeRaw(d,maxRows){';
+// 闭包指纹含 runtime.node 版本，冻结值对应 Node 22.23.4；闭包内容未变时
+// 不得因本机 Node 大版本不同改常量（内容变更经裁决后一次同步，历史证据保留原值）。
 const FINGERPRINT='43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e';
 const FIXED_NOTE=' · 未观察不等于正常，不构成交易或通知依据';
 // WB-113 C5: the third chain now appends one more strictly gated read-only
 // suffix. KEPT exact-gate: the pre-WB106 return string stays byte-identical.
-const MAPPING_NOTE='仅为文件对照与需求映射的只读描述，不是完整任务或生产验收';
+// 研发展示清理（HEAD cb9c1c71）后后缀缩为「只读描述」，期望按现行文案同步。
+const MAPPING_NOTE='只读描述';
 const STATES=['observed','not-observed','invalid-evidence'];
 const LABELS={observed:'已观察','not-observed':'未观察','invalid-evidence':'证据非法'};
 const asOf=1700000000000;

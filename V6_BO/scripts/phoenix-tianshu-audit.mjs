@@ -12,7 +12,7 @@ let failures = 0;
 const check = (name, ok) => { console.log((ok ? 'PASS' : 'FAIL') + ' ' + name); if (!ok) failures++; };
 
 // ① C40 structured evidence, no summarizeRaw for C40
-check('C40 uses evidenceRows', html.includes('rows=evidenceRows(env.data)'));
+check('C40 uses evidenceRows+evidenceExtraRows', html.includes('rows=evidenceRows(env.data).concat(readout.evidenceExtraRows(env.data))'));
 check('C40 not in summarizeRaw key loop', !html.includes('["C17","C22","C26","C38","C40"]'));
 check('evidenceRows marks missing as unjudged', html.includes('未判定 · 回包未提供'));
 check('empty not stale in evidence()', html.includes('out.emptyNotes=empties'));
