@@ -8,8 +8,31 @@ export function bjTime(v) {
 }
 const MISSING = '未判定 · 待后台补齐';
 
+// learnHistory 日期归一：后端流水 date 可能是 YYYYMMDD 或 YYYY-MM-DD，
+// 只认这两种形状，其余不猜、不归入任何一天。
+export function normalizeLearnDate(v) {
+  if (typeof v !== 'string') return null;
+  const m = v.trim().match(/^(\d{4})-?(\d{2})-?(\d{2})$/);
+  if (!m) return null;
+  const day = `${m[1]}-${m[2]}-${m[3]}`;
+  const at = Date.parse(day + 'T00:00:00Z');
+  return Number.isFinite(at) && new Date(at).toISOString().slice(0, 10) === day ? day : null;
+}
+// learnHistory 中实际存在的日期（降序去重），供日期切换器只列有记录的日子。
+export function learnHistoryDates(learnHistory) {
+  return [...new Set(arr(learnHistory).map(h => normalizeLearnDate(h?.date)).filter(Boolean))]
+    .sort().reverse();
+}
+// 按选定日期过滤 learnHistory；selectedDate 缺省/无效时不冒充某一天，返回空并由调用方明示。
+export function learnHistoryForDate(learnHistory, selectedDate) {
+  const day = normalizeLearnDate(selectedDate);
+  if (!day) return [];
+  return arr(learnHistory).filter(h => h && normalizeLearnDate(h.date) === day);
+}
+
 // 1. 每日学习日报：learn-status / learn-fused / learnall-status / agent-status / learnHistory
-export function learningDailyRows({ learnStatus, learnFused, learnall, agent, learnHistory, today } = {}) {
+// selectedDate 为日期切换选定日（优先于 today）；两者都缺省时只列可切换日期，不把全部流水冒充当日。
+export function learningDailyRows({ learnStatus, learnFused, learnall, agent, learnHistory, today, selectedDate } = {}) {
   const rows = [];
   const counts = learnStatus?.status?.counts || {};
   const audit = learnFused?.report?.audit || {};
@@ -33,9 +56,17 @@ export function learningDailyRows({ learnStatus, learnFused, learnall, agent, le
   const op = learnStatus?.status?.operation || {};
   rows.push(['学习日报 · 学习完成时间',
     `信号学习 ${op.finishedAt ? bjTime(op.finishedAt) : '未判定'} · 全市场学习入库日 ${txt(learnall?.lastDay) || '未判定'} · 落盘 ${learnall?.updatedAt ? bjTime(learnall.updatedAt) : '未判定'}`]);
-  const hist = arr(learnHistory).filter(h => h && (!today || h.date === today)).slice(0, 8);
-  rows.push(['学习日报 · 历史学习记录',
-    hist.length ? hist.map(h => `${h.date || ''} ${h.time || ''} ${txt(h.kind) || ''} ${txt(h.item) || ''}`.trim()).join('；') : '暂无当日记录（按日日报存档' + MISSING + '）']);
+  const dates = learnHistoryDates(learnHistory);
+  const day = normalizeLearnDate(selectedDate) || normalizeLearnDate(today);
+  rows.push(['学习日报 · 可切换日期',
+    dates.length ? dates.slice(0, 14).join('、') + (dates.length > 14 ? ` 等共 ${dates.length} 天` : '') +
+      '（仅 learnHistory 已有记录的日期；按日日报存档实体' + MISSING + '）'
+      : 'learnHistory 无可识别日期记录（按日日报存档' + MISSING + '）']);
+  const hist = day ? learnHistoryForDate(learnHistory, day).slice(0, 8) : [];
+  rows.push(['学习日报 · 历史学习记录' + (day ? `（${day}）` : ''),
+    !day ? '未选定日期，不把全部流水冒充当日记录；请按可切换日期选择'
+      : hist.length ? hist.map(h => `${normalizeLearnDate(h.date) || ''} ${h.time || ''} ${txt(h.kind) || ''} ${txt(h.item) || ''}`.trim()).join('；')
+      : `${day} 暂无记录（按日日报存档` + MISSING + '）']);
   return rows;
 }
 
@@ -58,9 +89,130 @@ export function strategyEvalRows({ evaluation, dashboard, agent } = {}) {
   rows.push(['权重变更前后与原因', MISSING]);
   rows.push(['审批状态', '未自动晋级 · 真实审批流' + MISSING]);
   rows.push(['因子评价', MISSING + '（命中/样本/胜率/收益/回撤/排名/环境适用性均无真实字段）']);
+  // C20 串联：本地因子表是浏览器内导入 CSV 计算，与后台因子评价层分开标注，
+  // 不把本地胜率/研究权重冒充后台评价。入口为既有 lab/learning 历史K线样本分区。
+  rows.push(['本地因子表入口',
+    '历史K线样本因子表（训练样本/胜率95%区间/盈亏比/大亏比例/研究权重）为本地导入计算、非后台因子评价层；' +
+    '入口 /nova/index.html#/lab/learning（历史K线样本），导入 CSV 后在本机计算，不发送服务器']);
   const regime = txt(dashboard?.regime?.label) || txt(dashboard?.regime);
   rows.push(['市场环境', regime ? `当前 ${regime} · 逐策略适用范围见策略竞争证据（单环境不外推）` : '未判定']);
   if (agent?.agent?.shadowStatus) rows.push(['影子研究状态', agent.agent.shadowStatus]);
+  return rows;
+}
+
+// 2b. C21 公开因子：注册表来自 agent-status.catalog（GET 只读），
+// 计算结果来自显式 POST /api/research/public-factors 的既有回包。
+// 本投影不触发计算：无计算回包时明示未执行，不把注册表冒充因子值。
+export function publicFactorRows({ agent, publicFactors } = {}) {
+  const rows = [];
+  const catalog = arr(agent?.catalog).length ? arr(agent.catalog)
+    : arr(publicFactors?.result?.catalog).length ? arr(publicFactors.result.catalog)
+    : arr(publicFactors?.catalog);
+  if (catalog.length) {
+    for (const f of catalog.slice(0, 12)) {
+      if (!f || typeof f !== 'object') continue;
+      rows.push([`公开因子注册表 · ${txt(f.label) || txt(f.id) || '因子'}`,
+        [`id ${txt(f.id) || '未判定'}`, f.version ? `版本 ${f.version}` : null,
+         txt(f.formula) ? `公式 ${txt(f.formula)}` : null,
+         num(f.minBars) != null ? `最少日线 ${f.minBars}` : null,
+         arr(f.requiredFields).length ? `所需字段 ${arr(f.requiredFields).join('、')}` : null,
+         txt(f.unit) ? `单位 ${txt(f.unit)}` : null,
+         txt(f.orientation) ? `方向 ${txt(f.orientation)}（未验证不作信号）` : null,
+         txt(f.sourceLicense) ? `许可 ${txt(f.sourceLicense)}` : null,
+        ].filter(Boolean).join(' · ')]);
+    }
+  } else rows.push(['公开因子注册表', MISSING + '（agent-status 未下发 catalog）']);
+  const result = publicFactors?.result && typeof publicFactors.result === 'object'
+    ? publicFactors.result : publicFactors;
+  const observations = arr(result?.observations);
+  if (!observations.length) {
+    rows.push(['公开因子计算',
+      '未执行计算（POST /api/research/public-factors 为显式计算，导航/开卡不自动触发；请在因子工作台核对逐股缺项后计算）']);
+    return rows;
+  }
+  for (const ob of observations.slice(0, 8)) {
+    if (!ob || typeof ob !== 'object') continue;
+    const parts = arr(ob.factors).map(f => {
+      if (!f || typeof f !== 'object') return null;
+      const id = txt(f.id) || '因子';
+      if (f.status === 'available' && num(f.value) != null) return `${id} ${f.value}`;
+      const reasons = arr(f.reasons).filter(r => typeof r === 'string' && r.trim());
+      return `${id} 未判定${reasons.length ? '（' + reasons.join('、') + '）' : ''}`;
+    }).filter(Boolean);
+    rows.push([`公开因子计算 · ${txt(ob.symbol) || txt(ob.code) || '证券'}`,
+      (txt(ob.asOf) ? `截至 ${txt(ob.asOf)} · ` : '') +
+      (parts.length ? parts.join(' · ') : '回包无逐因子结果，未判定') +
+      ' · 仅研究，不交易、不自动晋级']);
+  }
+  return rows;
+}
+
+// 2c. selection-command/context 三种既有回包（资金窗口/条件/收盘日线）的
+// 前端可接呈现：字段存在才显，缺失不补零、不把覆盖数冒充全市场。
+export function selectionContextRows(reply) {
+  const d = reply && typeof reply === 'object' ? reply : null;
+  if (!d) return [];
+  const rows = [];
+  const push = (label, value) => { if (value != null && value !== '') rows.push([label, String(value)]); };
+  if (d.ok === false) {
+    push('选股上下文', txt(d.error) || txt(d.status) || '未取得');
+    return rows;
+  }
+  push('选股上下文 · 交易日', txt(d.day));
+  push('选股上下文 · 状态', txt(d.status));
+  if (num(d.days) != null) push('选股上下文 · 资金窗口', `${d.days} 个交易日`);
+  if (arr(d.expectedDays).length)
+    push('选股上下文 · 期望交易日', arr(d.expectedDays).join('、'));
+  const cov = d.coverage && typeof d.coverage === 'object' ? d.coverage : null;
+  if (cov) {
+    const parts = [
+      num(cov.total) != null ? `候选 ${cov.total}` : null,
+      num(cov.returned) != null ? `返回 ${cov.returned}` : null,
+      num(cov.complete) != null ? `资金完整 ${cov.complete}` : null,
+      num(cov.missing) != null ? `缺失 ${cov.missing}` : null,
+      num(cov.rejectedRecords) != null ? `拒绝记录 ${cov.rejectedRecords}` : null,
+      cov.truncated === true ? '已截断（非全量）' : null,
+      txt(cov.scope) ? `范围 ${txt(cov.scope)}` : null,
+    ].filter(Boolean);
+    if (parts.length) push('选股上下文 · 覆盖', parts.join(' · '));
+  }
+  if (d.byCode && typeof d.byCode === 'object')
+    push('选股上下文 · 条件依据', `${Object.keys(d.byCode).length} 只已有条件字段（字段存在才判，缺失为未知）`);
+  if (d.financialByCode && typeof d.financialByCode === 'object')
+    push('选股上下文 · 财务依据', `${Object.keys(d.financialByCode).length} 只已有财务证据投影`);
+  if (num(d.until) != null) push('选股上下文 · 依据截止', bjTime(d.until));
+  if (txt(d.scope)) push('选股上下文 · 范围', txt(d.scope) + (d.retrospective === true ? ' · 回顾性' : ''));
+  if (num(d.listed) != null || num(d.stored) != null || num(d.reviewed) != null)
+    push('选股上下文 · 收盘日线',
+      [`名册 ${d.listed ?? '未判定'}`, `缓存 ${d.stored ?? '未判定'}`,
+       `本批核对 ${d.reviewed ?? '未判定'}`, `可核 ${arr(d.items).length}`].join(' · '));
+  const gaps = d.gaps && typeof d.gaps === 'object' ? d.gaps : null;
+  if (gaps) {
+    const parts = [['history', '历史不足'], ['identity', '身份待核'],
+      ['session', '连续性异常'], ['excluded', '范围排除']]
+      .filter(([k]) => num(gaps[k]) != null).map(([k, label]) => `${label} ${gaps[k]}`);
+    if (parts.length) push('选股上下文 · 缺项', parts.join(' · '));
+  }
+  push('选股上下文 · 说明', txt(d.note));
+  if (d.canTrade === false) push('选股上下文 · 边界', '仅研究观察，不构成交易依据');
+  return rows;
+}
+
+// 2d. state.indexWindowResearch（edit+盘中才下发）前端可接呈现：
+// 字段存在才显；无字段（只读/休市未下发）返回空，不冒充无异动。
+export function indexWindowRows(view) {
+  const d = view && typeof view === 'object' ? view : null;
+  if (!d) return [];
+  const rows = [];
+  const parts = [
+    txt(d.mode) ? `模式 ${txt(d.mode)}` : null,
+    num(d.priorDaysObserved) != null || num(d.priorDaysRequired) != null
+      ? `可比历史日 ${d.priorDaysObserved ?? '未判定'}/${d.priorDaysRequired ?? '未判定'}` : null,
+    Array.isArray(d.events) ? `当前窗口异动 ${d.events.length} 条` : null,
+    Array.isArray(d.continuity) ? `连续性版本 ${d.continuity.length} 条` : null,
+    d.canTrade === false ? '仅研究线索，原因待核，不构成交易依据' : null,
+  ].filter(Boolean);
+  if (parts.length) rows.push(['指数窗口研究', parts.join(' · ')]);
   return rows;
 }
 

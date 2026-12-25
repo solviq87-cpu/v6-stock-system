@@ -6,6 +6,8 @@
 // 缺字段一律标「未判定」，不硬编、不以空值填 0、不把研究证据冒充交易信号。
 // 扫描/账本/保存/历史刷新为 POST-only，本投影只给说明态，不触发任何写动作。
 
+import { isSensitiveKey, scrubSensitiveString } from "./phoenix-sensitive.mjs";
+
 const UNJUDGED = "未判定";
 const isInt = (v) => Number.isSafeInteger(v);
 const isCount = (v) => isInt(v) && v >= 0;
@@ -275,11 +277,32 @@ export function releaseCardRows(reply) {
     ? [] : ["发布请求 count 与列表不一致"] };
 }
 
+// C38 雷达范围：publicOnly 为后端按身份裁剪的范围旗（true=仅公开发现、
+// false=含编辑私有记录）。字段存在（布尔）才呈现；回包未下发时不猜身份范围。
+// 可传多个回包（radar market-frame / receiver / abnormal），取首个布尔值。
+export function radarScopeRows(...replies) {
+  const levels = [];
+  for (const reply of replies) {
+    if (!reply || typeof reply !== "object") continue;
+    levels.push(reply, reply.result, reply.frame, reply.receiver, reply.result?.receiver);
+  }
+  for (const level of levels) {
+    if (level && typeof level === "object" && typeof level.publicOnly === "boolean") {
+      return [["雷达范围 publicOnly", level.publicOnly
+        ? "true · 仅公开市场发现（只读范围，私有记录未下发）"
+        : "false · 含编辑私有记录（编辑范围）"]];
+    }
+  }
+  return [];
+}
+
 // C38 异动证据（abnormal-move GET cacheOnly 只读呈现）。
-export function abnormalMoveRows(reply) {
+// 第二参可选传雷达回包（market-frame/receiver），用于呈现 publicOnly 范围旗。
+export function abnormalMoveRows(reply, radarReply) {
   const d = reply && typeof reply === "object" ? reply : null;
   if (!d || typeof d.status !== "string")
-    return { rows: [["异动证据", UNJUDGED + " · abnormal-move 回包未核平"]],
+    return { rows: [["异动证据", UNJUDGED + " · abnormal-move 回包未核平"],
+        ...radarScopeRows(d, radarReply)],
       issues: ["异动证据回包未通过核对"] };
   const issues = [];
   const statusNames = { ok: "已取得", partial: "部分覆盖", unavailable: "不可用",
@@ -307,6 +330,7 @@ export function abnormalMoveRows(reply) {
   }
   if (items && !items.length && d.status === "ok")
     rows.push(["异动条目", "本次缓存扫描无命中（不等于全市场无异动）"]);
+  rows.push(...radarScopeRows(d, radarReply));
   rows.push(["触发边界", "本卡只读缓存结果（GET cacheOnly），不强制扫描；强制扫描请到编辑工作区"]);
   return { rows, issues };
 }
@@ -350,6 +374,64 @@ export function scanStatusRows(state) {
     line("涨停前形态 ztpre", s.ztPre, s.ztPreProg, s.ztPreBasis),
     ["扫描触发", "手动触发为编辑身份 POST（trend-scan / steady-up / ztpre）；只读身份禁用，请到编辑工作区触发。scan-now 为巡检自检、可能发送自检消息，不作普通扫描按钮"],
   ];
+}
+
+// C40 证据白名单（与 tianshu evidenceRows 同口径的键名集合）：
+// 白名单内字段由结构化行呈现，白名单外字段走 evidenceExtraRows 安全展示。
+export const EVIDENCE_KNOWN_KEYS = Object.freeze([
+  "runId", "symbol", "tradeDate", "day", "asOf", "generatedAt", "observedAt",
+  "triggerAt", "knownAt", "sourceAt", "updatedAt", "source", "sourceLabel",
+  "score", "finalScore", "evidenceScore", "totalScore", "threshold",
+  "thresholds", "verdict", "status", "contra", "opposition",
+  "counterEvidence", "knownRisks", "risk", "risks", "invalid",
+  "invalidation", "invalidWhen",
+]);
+
+// C40 白名单外字段安全展示：只取各证据路顶层（result 解包后）标量与
+// 数组计数/标量前几项，对象只报字段数不展开，避免把不同记录分支拼成一条证据。
+// 敏感键整键过滤、普通键下敏感字符串脱敏、长串截断、总行数封顶并明示截断。
+export function evidenceExtraRows(data, { maxRows = 24 } = {}) {
+  const sections = [["workbench", "封存研究档案"], ["deep", "深度研究"],
+    ["automatic", "自动研究证据"], ["closeReview", "收盘复盘证据"],
+    ["signals", "冻结信号证据"]];
+  const known = new Set(EVIDENCE_KNOWN_KEYS);
+  const rows = [];
+  let omitted = 0;
+  const showScalar = (v) => {
+    if (v == null) return null;
+    if (typeof v === "number" && Number.isFinite(v)) return String(v);
+    if (typeof v === "boolean") return String(v);
+    if (typeof v === "string" && v.trim()) {
+      const scrubbed = scrubSensitiveString(v.trim());
+      return scrubbed.length > 160 ? scrubbed.slice(0, 160) + "…" : scrubbed;
+    }
+    return null;
+  };
+  for (const [key, label] of sections) {
+    let value = data && typeof data === "object" ? data[key] : null;
+    if (value && value.result && typeof value.result === "object" &&
+        !Array.isArray(value.result)) value = value.result;
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    for (const field of Object.keys(value)) {
+      if (known.has(field) || isSensitiveKey(field)) continue;
+      const v = value[field];
+      let shown = showScalar(v);
+      if (shown == null && Array.isArray(v)) {
+        const scalars = v.slice(0, 5).map(showScalar).filter(x => x != null);
+        shown = v.length + " 项" + (scalars.length ? "：" + scalars.join("；") : "（条目为对象，未展开）") +
+          (v.length > 5 ? "；…余 " + (v.length - 5) + " 项" : "");
+      } else if (shown == null && v && typeof v === "object") {
+        shown = "对象 · " + Object.keys(v).filter(k => !isSensitiveKey(k)).length +
+          " 个非敏感字段（未展开，不与白名单字段拼凑）";
+      }
+      if (shown == null) continue;
+      if (rows.length >= maxRows) { omitted++; continue; }
+      rows.push([label + " · 其他字段 " + field, shown + "（字段 " + key + "." + field + "）"]);
+    }
+  }
+  if (omitted)
+    rows.push(["其他字段截断", "还有 " + omitted + " 个白名单外字段未展示（行数封顶 " + maxRows + "，不等于不存在）"]);
+  return rows;
 }
 
 // C24 空档案 422 识别：仅明确空档案语义才算空态，真错误不吞。

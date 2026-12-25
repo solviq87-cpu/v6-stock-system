@@ -22,6 +22,7 @@ import {marketExpansionView} from './market-expansion-view.mjs';
 import {turnoverCrowdingView} from './turnover-crowding-view.mjs';
 import {projectMarketJudgment} from './market-judgment-view.mjs';
 import {projectLearningProgress,projectLearningFusion,projectLearningRuntime,learningRuntimeRefusal} from './learning-readout.mjs';
+import {learnHistoryDates,learnHistoryForDate,normalizeLearnDate} from './phoenix-business-readouts.mjs';
 import {redactSensitive,isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
 
 const arr=value=>Array.isArray(value)?value:[];
@@ -2356,7 +2357,13 @@ const actions={'run-capture-research-cycle':'封存今天的研究信号','run-o
         ['研究版本',a.version??'未记录'],['记录中的模型',a.modelName??'未记录'],['模型摘要',a.modelDigest??'未记录'],
         ['影子研究',outcome],['自动晋级','禁止'],['研究记录摘要',a.eventFingerprint??'未确认']]),
       n('p','仅供研究，未改变生产权重。记录中的模型与因子目录不能证明当前已启用或通过样本外验证。','fy-note'),
-      dataTable([['因子',f=>f.label],['最少日线',f=>f.minBars],['计算口径',f=>f.formula]],data.catalog),
+      // C21 公开因子注册表（agent-status.catalog 只读下发）：与显式 POST 计算分开，
+      // 注册表存在不等于已计算因子值。
+      dataTable([['因子',f=>f.label],['id',f=>f.id],['版本',f=>f.version],
+        ['最少日线',f=>f.minBars],['所需字段',f=>Array.isArray(f.requiredFields)?f.requiredFields.join('、'):null],
+        ['单位',f=>f.unit],['方向',f=>f.orientation],['许可',f=>f.sourceLicense],
+        ['计算口径',f=>f.formula]],data.catalog),
+      n('p','公开因子计算为显式 POST（/api/research/public-factors），读取代理状态不自动触发计算；上方为注册表，不是因子值。','fy-note'),
       renderReport(data,ctx));
   }};
 }
@@ -2448,7 +2455,31 @@ function learningStatus(ctx){
   runtime.action('检查当前运行条件',()=>request(ctx,'/api/research/learning-runtime'),runtimeOptions(false));
   runtime.action('核对本地模型摘要',()=>request(ctx,'/api/research/learning-runtime',{probeModel:true}),runtimeOptions(true));
   runtime.action('读取研究代理状态',()=>request(ctx,'/api/research/agent-status'),agentStatusOptions(ctx));
-  root.append(runtime.body);return root;
+  root.append(runtime.body);
+  // 学习日报日期切换：只复用 state.learnHistory 已有流水按日过滤，
+  // 不新增请求；按日日报存档实体仍待后台，缺失明示不编。
+  const history=Array.isArray(ctx.state?.learnHistory)?ctx.state.learnHistory:[];
+  const dates=learnHistoryDates(history);
+  const dailyBody=n('div',undefined,'fy-stack');
+  const paintDaily=day=>{
+    const rows=day?learnHistoryForDate(history,day):[];
+    dailyBody.replaceChildren(
+      n('p',dates.length?'可切换日期仅列 learnHistory 已有记录的日期；按日学习日报存档实体待后台补齐，此处为流水回看，不是日报本体。'
+        :'当前状态未下发可识别日期的 learnHistory 记录，未判定，不把空流水冒充无学习。','fy-note'),
+      ...(day?[facts([['选定日期',day],['当日记录',rows.length+' 条']]),
+        ...(rows.length?rows.slice(0,20).map(row=>n('p',
+          [normalizeLearnDate(row.date)||'',row.time||'',row.kind||'',row.item||'']
+            .filter(Boolean).join(' · ')))
+          :[n('p','该日暂无 learnHistory 记录。','fy-muted')])]:[]));
+  };
+  const dailySelect=select(dates.map(day=>[day,day]),dates[0]||'');
+  dailySelect.setAttribute('aria-label','学习日报日期切换');
+  dailySelect.disabled=!dates.length;
+  dailySelect.addEventListener('change',()=>paintDaily(dailySelect.value||null));
+  paintDaily(dates[0]||null);
+  root.append(box('学习日报 · 日期切换','按日回看 learnHistory 学习流水。',
+    field('日期',dailySelect),dailyBody));
+  return root;
 }
 function learning(ctx){
   const root=n('div',undefined,'fy-stack'),tabs=n('nav',undefined,'fy-tabs'),content=n('div',undefined,'fy-stack');

@@ -20,6 +20,7 @@ import {mainlineReadout} from './mainline-readout.mjs';
 import {opportunityRadarPanel} from './opportunity-radar.js';
 import {createResearchReplay} from './evidence-workbench.mjs';
 import {indexContinuityRows,indexHistoryDisclosure,indexHypothesisDisclosure} from './index-continuity-view.mjs';
+import {indexWindowRows} from './phoenix-business-readouts.mjs';
 import {minutePoint,archivePoints,priceLine,stockDetailTabScrollDelta,projectStockRadarTimeline,stockRadarTimelineView} from './stock-timeline.js';
 import {conclusionBar,linkedDecisionPanel} from './decision-view.mjs';
 import {stockDailyFacts} from './stock-daily-facts.mjs';
@@ -661,6 +662,8 @@ export function recoveryDisclosure(state){
  const sources=(Array.isArray(r?.sources)?r.sources:[]).filter(x=>x?.name);
  return h('details',{class:'fy-details fy-recovery-status'},h('summary',{},'行情来源与补采状态'),
   indexHistoryDisclosure(state.indexWindowResearch?.history)?h('p',{},indexHistoryDisclosure(state.indexWindowResearch.history)):null,
+  // indexWindowResearch 仅 edit+盘中下发；字段存在才显模式/可比日/条数，缺失不冒充无异动。
+  indexWindowRows(state.indexWindowResearch).map(([label,value])=>h('p',{},label+'：'+value)),
   state.indexWindowResearch?.events?.filter(event=>event.validUntil>Date.now()).map(event=>h('p',{},
    event.code+' · '+event.windowMinutes+'分钟变动 '+format(event.returnPct)+'% · 超出此前 '+event.referenceDays+
    ' 个可比日同时段的绝对变动范围 · 原因待核 · '+indexProvider(event.source)+' '+dateTime(event.quoteAt)+
