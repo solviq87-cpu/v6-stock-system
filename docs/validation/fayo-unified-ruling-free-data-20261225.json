@@ -64,8 +64,27 @@
       "2027-09-26",
       "2027-10-09"
     ],
-    "limitation": "国务院节假日安排不是交易所休市安排；A 股 2027 交易日历仍需 SSE/SZSE 官方休市通知及有效观察时点。本批只登记权威原文，不生成、不回填、不认证任何交易日历文件；现有 V6_BO/config/research-calendar-2026.json（至 2026-12-31）保持不变",
-    "exchangeNoticeStatus": "未取得 2027 年交易所休市安排官方原文，按条件登记，不擅自推断或补零"
+    "limitation": "国务院节假日安排不等同交易所休市安排；本轮已取得沪深交易所休市通知并补齐 2027 研究日历，但 BSE 2027 原站证据未取得，sourceAuthenticated/verifiedExternal/tradeEligible/runtimeEligible/realTime 全部保持 false，计划日期不证明行情可用或可交易",
+    "exchangeNoticeStatus": "已取得沪深 2027 年部分节假日休市安排权威原文（上证函〔2026〕4229号、深证会〔2026〕492号，均 2026-12-23 发布）；按原系统格式补齐 V6_BO/config/research-calendar-2027.json（365 日显式 sessions / 243 交易日），2026 内置日历与冻结接口不变，跨年切换 5/5 测试通过；详见 docs/validation/fayo-wb120-calendar-2027-closure-20261225.json",
+    "exchangeNotices": [
+      {
+        "exchange": "SSE",
+        "documentId": "上证函〔2026〕4229号",
+        "publicationDate": "2026-12-23",
+        "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20261223_10841920.shtml",
+        "rawHash": "sha256:90ae1b77491a42aaa8054f477da772fa3a68843eff2c59b0e5b31f2de507418c"
+      },
+      {
+        "exchange": "SZSE",
+        "documentId": "深证会〔2026〕492号",
+        "publicationDate": "2026-12-23",
+        "url": "https://www.stcn.com/xinpi/jg-detail.html?id=10140063",
+        "rawHash": "sha256:545468498fbdb89f24fedf8c1c356a403335e04bc0a4939f603acc61a9948fb7",
+        "note": "证券时报信披平台转载的深交所通知原文，如实标注来源类型"
+      }
+    ],
+    "calendarFile": "V6_BO/config/research-calendar-2027.json",
+    "crossYearSwitchVerified": true
   },
   "freeHistorySources": [
     {
@@ -124,5 +143,11 @@
     "不改正式策略权重/阈值",
     "不擅自签收",
     "不覆盖历史证据"
-  ]
+  ],
+  "ruling3Resolution": {
+    "ruling": "【FAYO｜WB120后最终收口裁决】第 3 条",
+    "status": "calendar-source-blocker-resolved",
+    "evidence": "docs/validation/fayo-wb120-calendar-2027-closure-20261225.json",
+    "noProductionDataChange": true
+  }
 }
