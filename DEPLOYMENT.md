@@ -1,3 +1,7 @@
+## 2026-12-25 · WB-116 用户授权裁决批（A/A/A/A/B/A/A）
+
+按用户裁决继承与收口，不扩范围、不碰生产：同花顺 `37c0300e` 逐字继承（merge --no-ff，5 文件无冲突面，opt-in `HITHINK_FINANCE_ENABLED=1` + API_KEY 才启用，零新增费用、未访问外部源），三源真正热备链实证见 `docs/validation/workbuddy-hithink-hotstandby-20261225.json`；影子回滚执行器、策略分类草案、观察池私有卷持久化、总市值口径核查与 CI 失败根因定位同上批 HANDOFF 条目。新增模块均在 456 文件闭包与四份名单之外；唯一闭包内容变化来自 37c0300e 的 `market-request-governor.js`（`459d3f3a…`→`8493f69c…`），指纹 `8ed5dc7b…`→`dc04a878…`，需单独裁决（含 20 个测试硬编码常量与 tshare 真实总市值接线）。5=B：未加 schedule、未解禁 publisher=retired、未部署、未新增计划任务或消息渠道。C03/C37 未签收、1229 项五类不变；未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-25 · WB-112 C1/C2/C3 三项真实业务增量与阶段性统一复验
 
 父提交 `cd775109`。证据见 [C1 研究页 80 台账差集只读回执](V6_BO/docs/validation/workbuddy-research-ledger-diff-readout-20261225.json)、[C2 智能中心衰减原因逐项明细](V6_BO/docs/validation/workbuddy-intelligence-decay-reasons-20261225.json)、[C3 深研运行验收逐项只读明细](V6_BO/docs/validation/workbuddy-deep-research-acceptance-readout-20261225.json) 与 [统一复验 UNIFIED-16](docs/validation/workbuddy-staged-uniform-recheck-20261225-15.json)。批前 `git ls-remote` 与本地同为 `cd7751090e8a3344eba55b50e156fba23448cd6e`、无未推送提交、台账五类（949/43/123/64/8/42，合计 1229）不变；在途 WB-112 三代理成果文件所有权互不重叠，全部保留。

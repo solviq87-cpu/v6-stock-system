@@ -16,6 +16,7 @@
 | WB-114 | 交易成本压力回测完整业务闭环（主入口→引擎→回执/风控判定→原用户页→断言同步） | `V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress{,-display}-20261225.json` |
 | WB-115 A-D | 九项核心能力集中收口：日期名册/覆盖审计 CLI、v2 滚动回测 CLI、涨跌停整数分严格门复用、跨日观察池回执语义收口 | `V6_BO/docs/validation/workbuddy-{audit-archived-funds-dated,research-runner-walk-forward-v2,history-session-inventory-limit-gate,eight-point-watch-journal-receipt}-20261225.json` |
 | 整合第一批 | UNIFIED-17 统一复验 + 自指基线门真实根因修复 | `docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json` |
+| WB-116 | 用户裁决 A/A/A/A/B/A/A：同花顺逐字继承与真正热备、影子环境回滚执行器、策略分类草案、观察池私有卷持久化、CI 失败根因、总市值口径 | `docs/validation/workbuddy-hithink-hotstandby-20261225.json`、`docs/validation/workbuddy-strategy-classification-draft-20261225.md`、`docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json` |
 
 三处交接文档：`HANDOFF.md`、`DEPLOYMENT.md`、`docs/validation/fayo-1149-handoff-latest.md`（均已同步至 WB-115，最新条目见文件头部）。
 
@@ -35,20 +36,21 @@
 
 ## 三、剩余任务清单（真实阻塞集中登记，不反复消耗积分）
 
-1. **同花顺接入继承裁决**：提交 `37c0300ef45a07169c1c7822c8e4bd8a5febd943`（新增 `hithink-history.js` 等）不在本地对象库，`git cat-file -t`/`git log --all` 均无、`hithink-history.js` 全仓不存在；按「直接继承、禁止重复开发」不新建模块，需裁决是否合入该提交。
-2. **CI 定时与外部监督**：10 个 workflow 全无 `schedule:`；`workbuddy-auto-update.yml:3,110` 与 `config/repository-auto-update-owner.json` publisher=retired；`SAFE_AUTO_UPDATE_OPERATIONS.md:86` 未启用计划任务/消息渠道；`system-readiness.js:389-390` 明示服务完全失联须外部监督确认。需部署与人工批准。
-3. **影子因子回滚执行器 / 净化淘汰写操作**：`factor-shadow-evolution.js:781-787,805-806`、`factor-shadow-worker.js:719-723` 明确 `requiresOriginalHumanApproval:true`、不自动撤销既有档案；补执行器落在 `policyFiles=16` 与 456 闭包内，需裁决。
+1. **同花顺接入继承裁决 —— 已闭合（裁决 1=A）**：`37c0300ef45a07169c1c7822c8e4bd8a5febd943` 经一次 `git fetch` 可达，父提交 `5adcd247` 即当前分支 merge-base，已 `git merge --no-ff` 逐字继承（原 SHA 未改写、5 文件无冲突面）；真正热备链实证与 opt-in 边界见 `workbuddy-hithink-hotstandby-20261225.json`。
+2. **CI 定时与外部监督**：10 个 workflow 全无 `schedule:`；`workbuddy-auto-update.yml:3,110` 与 `config/repository-auto-update-owner.json` publisher=retired；`SAFE_AUTO_UPDATE_OPERATIONS.md:86` 未启用计划任务/消息渠道；`system-readiness.js:389-390` 明示服务完全失联须外部监督确认。裁决 5=B：暂不解禁，先修当前 CI 失败，避免意外执行和费用。
+3. **影子因子回滚执行器 / 净化淘汰写操作 —— 已闭合（裁决 2=A，仅影子环境）**：新增 `src/core/shadow-rollback-executor.js`，只接受 `environment='shadow'`，复用原 `learning-profile-registry.rollback` 原子写链，严格门保持 `requiresOriginalHumanApproval:true`/`approvedUses:[]`/`productionWeightsChanged:false`，append-only 回执不覆盖既有档案，正式权重不动；补执行器**落在 456 闭包与 policyFiles 之外**，未改闭包内文件。
 4. **22.b 候选因子接入预注册/影子晋级**：`candidate-factor-registry.js:76-93`、`close-shanghai-index.js:88-95` 自报 `promotionEligible:false`；需多交易日独立样本、完整试验历史与人工批准。
-5. **策略分母与 adaptive 三规则分类**：`strategy-registry-coverage.js:121,133,140-149` 明确需 C/QS/DAT 裁定，且该文件在 456 闭包内。
+5. **策略分母与 adaptive 三规则分类 —— 草案已出（裁决 3=A），裁定未做**：`docs/validation/workbuddy-strategy-classification-draft-20261225.md` 给出 C/QS/DAT 三方职责与逐条建议，未改台账、未改 `strategy-registry-coverage.js`（该文件仍在 456 闭包内）、未改 1229 项五类与分母。
 6. **过拟合正反证据闭合**：`evolution-research-statistics.js:1018,1031-1033,1059` 需完整同期非重叠收益矩阵与持久化诊断。
 7. **正式验收边界**：供应商授权、真实交易时段、真实线路、外部权威账本、跨年官方日历（`config/research-calendar-2026.json` 至 2026-12-31）、5/20/60 真实交易日、HTTPS/持久化恢复/真机验收、C03/C37 正式签收。
 8. **凤凰九项评分**：仅作候选策略研究，须多交易日样本外回测、交易成本及实际可成交性验证后才考虑正式使用；禁止缺失补零与固定 3% 亏损承诺；本人筛选总市值口径仍为沪深主板 50-150 亿元，不与流通市值混用。
 9. **环境门**：Windows 0700/0600、util-linux flock、python3、symlink/fsync EPERM、隔离 HTTP fixture 超时、网络 CONNECT 502/schannel；C37 86/62/24、C03 40/33/7（[13,14,16,22,27,29,38]）、相邻组合既有失败需 Linux CI 复核。
-10. **需裁决的小项**：`scripts/eight-point-closure.js:55` 注释与 holding-watch 事后覆写、第二套 status 枚举；HTTP 侧 `watchJournal` 持久化需私有路径/人工批准；tshare 总市值映射会改 IN 闭包指纹。
+10. **需裁决的小项**：`scripts/eight-point-closure.js:55` 注释与 holding-watch 事后覆写、第二套 status 枚举仍保留。HTTP 侧 `watchJournal` 持久化**已闭合（裁决 4=A）**：`src/server/http-watch-journal.js` 复用 `V6_USER_SETTINGS_DIR` 原私有设置权威，客户端不可传路径，与离线 CLI 同严格门/只读回执，`src/server/research-worker.js` 二次跑同一 `runCompleteWorkbench`，8/8/0。
+11. **需单独裁决：闭包指纹新基线 + 真实总市值接线（裁决 6）**：同花顺继承改了闭包内 `market-request-governor.js`（`459d3f3a…`→`8493f69c…`），456 文件名单不变但指纹 `8ed5dc7b…`→`dc04a878…`，导致 20 个测试硬编码断言失败（当前 CI 真实失败根因）；行情主链 `em.js:745/2939` 已有真实总市值 `mktcap` 与 `floatCap` 分离、四池仅 `floatCapCny` 未混用，但 `tshare` 独立字段接线必改 `public-market-context.js`（456 闭包）与 `server.js`（signal FILES(25)）。按"不能为保指纹而放弃正确口径、确需改指纹再单独裁决"，本批未擅自改写常量或接线，选项见 `docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json`。
 
 ## 四、接口冻结面与最终回归验收现状
 
-- 冻结：原 V6_BO 接口、策略池、研究与历史档案；`diagnosticImplementationManifest` 456 文件 / 指纹 `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4`；`buildSignalRuleSourceManifest` complete/25；`SEEDS=26`、`policyFiles=16`、`research-workspace files=24`、`signal-rule-manifest FILES=25`；1229 项五类（949/43/123/8/64/42）与 C03/C37 正式签收状态。
+- 冻结：原 V6_BO 接口、策略池、研究与历史档案；`diagnosticImplementationManifest` 456 文件 / 批前指纹 `8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4`（裁决 1=A 继承 37c0300e 后实测 `dc04a878a22402d9bf1a39c15fdcd20532ae1dd9b492aea929fbbdce2994185f`，456 名单不变，新基线待单独裁决，见三·11）；`buildSignalRuleSourceManifest` complete/25；`SEEDS=26`、`policyFiles=16`、`research-workspace files=24`、`signal-rule-manifest FILES=25`；1229 项五类（949/43/123/8/64/42）与 C03/C37 正式签收状态。
 - CI 根因修复结论：交叉核查 workflow 引用路径、steps id、`package.json` check 转发链（`V6_BO/scripts/check-fayo.js` + `audit-fayo-integration-gates.js`），未发现可自主修复的真实配置缺陷；yml 语法由 Linux actionlint 覆盖。本批唯一根因修复为 `history-session-inventory-limit-gate.test.mjs` 的 `git show HEAD` 自指基线门钉到不可变批前 SHA，2 行、未放宽门。
 - 统一复验（UNIFIED-17）：新测试组合 44/44/0（修根因后）、十文件相邻组合 100/95/5（5 项 0700 环境门）、C37 86/62/24、C03 40/33/7、`npm run check` failures=[]、`git diff --check` 0、语法通过；条件跳过 0、不计通过。
 - 不把局部通过当作全系统验收：以上为只读定向复验，正式验收仍需上述真实条件。

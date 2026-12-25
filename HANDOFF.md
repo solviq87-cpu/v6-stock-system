@@ -1,3 +1,11 @@
+## 2026-12-25 · WB-116 用户授权裁决批（A/A/A/A/B/A/A）
+
+- 1=A 逐字继承 `37c0300e` 同花顺官方历史回退（merge --no-ff，原 SHA 未改写），实证 `em.js:1728` 三源 [em,tx,ths]、governor/failover/cross-check/ths-close-history 真正热备；新增测试 9/9/0，15 文件热备组合 173/143/27（27 项均为既有 Windows 环境门，2 项在继承前同样失败、非回归）。
+- 2=A 影子环境回滚执行器：`src/core/shadow-rollback-executor.js` 仅 environment='shadow'，复用原 `learning-profile-registry.rollback` 原子写链，严格门保持 requiresOriginalHumanApproval/approvedUses/productionWeightsChanged，append-only 回执不覆盖，正式权重不动，9/9/0。
+- 3=A 策略 C/QS/DAT 分类草案（仅文档、不改台账）；4=A HTTP 侧 watchJournal 用 `V6_USER_SETTINGS_DIR` 原私有设置权威持久化，客户端不可传路径，与 CLI 同严格门/只读回执并二次跑同一 `runCompleteWorkbench`，8/8/0；5=B 暂不解禁 schedule/publisher；6=A 真实总市值核查（主链 mktcap 已分离、四池 floatCapCny 未混用）；7=A 凤凰九项评分仍仅候选研究。
+- 当前 CI 失败真实根因：同花顺继承改了闭包内 `market-request-governor.js`，456 文件名单不变、指纹 `8ed5dc7b…`→`dc04a878…`，20 个测试硬编码旧值断言失败。本批不擅自改写/冻结新基线，需单独裁决，见 `docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json`。
+- `npm run check` failures=[]、`git diff --check` 0；C03/C37 未签收、1229 项五类不变；未合并到 dev、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-25 · 阶段性统一复验（WB-112 C1/C2/C3 后，只读）
 
 [验证证据](docs/validation/workbuddy-staged-uniform-recheck-20261225-15.json)。批前 `git ls-remote` 与本地同为 `cd775109`、无未推送提交、台账五类不变；按 recon-wb112 侦察的前三项直接并行开发，C4/C5 保留为下一批备料。4 个测试文件（3 新 + 1 既有断言同步）组合 38/38/0、0 skipped；各代理以 `git show HEAD` 覆盖做红态（C1 0/6→6/6、C2 1/6→6/6、C3 1/8→8/8 且含同步既有测试 1/9→26/0），主代理另以 HEAD 覆盖 3 个生产文件做统一红态 21/2/19（19 项功能失败 + 两份冻结门通过；`runtime-acceptance-view.test.mjs` 因 HEAD 缺导出而 ESM 链接错误中止，属预期红态）→ 绝对路径恢复后复跑绿态 38/38/0，恢复后 `git diff --stat` 与批前逐字一致。C37 86/62/24、C03 40/33/7 失败编号 `[13,14,16,22,27,29,38]` 与基线逐条一致；三项相邻组合主代理独立复跑 68/68/0、79/79/0、51/51/0，C3 B 既有失败组合 53/46/7 编号 `[22,23,41,42,43,44,50]` 改前/改后一致，C3 所有权组合 47 项既有 Windows 环境门失败编号不变，均为既有登记失败（0700 研究目录、util-linux flock 缺失、acceptance-private-permissions-required 及同源断言），条件跳过 0、不计通过。`npm run check` failures=[]、`git diff --check`=0、7 个代码文件语法检查全通过；4 个已跟踪文件共 320 insertions/3 deletions（含 `runtime-acceptance-view.test.mjs` 一处导入与一处精确断言同步，属真实测试合同变更非环境门）；闭包 456 文件、implementationFingerprint `8ed5dc7b…`、SEEDS=26、policyFiles=16、research-workspace 24、signal FILES=25 与 buildSignalRuleSourceManifest 25 文件/complete 不变，旧诊断不需重跑。C03、C37 与 1229 项五类均未改，未合并、未部署、未实发、未交易、未新增费用。

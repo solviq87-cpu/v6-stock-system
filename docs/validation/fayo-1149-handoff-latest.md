@@ -6,6 +6,12 @@
 
 
 
+## 2026-12-25 · WorkBuddy WB-116 用户授权裁决批（A/A/A/A/B/A/A）
+
+按用户裁决逐项收口：1=A 逐字继承同花顺提交 `37c0300e`（git merge --no-ff，原 SHA 未改写，5 文件无冲突面；`em.js:1728` 三源 [em,tx,ths] 与 governor/failover/cross-check/ths-close-history 真正热备链验证，新增测试 9/9/0、15 文件热备组合 173/143/27，27 项均为既有 Windows 环境门且其中 2 项在继承前 `f4a0f237` 上同样失败、非回归，`npm run check` failures=[]）；2=A 影子环境回滚执行器 `src/core/shadow-rollback-executor.js`（仅 environment='shadow'、复用原 `learning-profile-registry.rollback` 原子写链、requiresOriginalHumanApproval/approvedUses/productionWeightsChanged 严格门、append-only 回执不覆盖、正式权重不动，9/9/0）；3=A 策略 C/QS/DAT 分类草案仅出文档不改台账；4=A HTTP 侧 watchJournal 私有卷持久化（复用 `V6_USER_SETTINGS_DIR` 原私有设置权威，客户端不可传路径，同一 CLI 严格门与只读回执二次跑同一 `runCompleteWorkbench`，8/8/0）；5=B 暂不解禁 schedule/publisher，定位当前 CI 失败真实根因为闭包指纹硬编码断言；6=A 真实总市值核查（行情主链 `em.js:745/2939` 已有 mktcap 总市值与 floatCap 分离，四池只暴露 floatCapCny 未混用，tshare 接线需改闭包/名单故登记单独裁决）；7=A 凤凰九项评分仍仅候选研究。证据：`docs/validation/workbuddy-hithink-hotstandby-20261225.json`、`docs/validation/workbuddy-strategy-classification-draft-20261225.md`、`docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json`。
+
+需单独裁决：同花顺继承使闭包内 `src/core/market-request-governor.js` 由 `459d3f3a…` 变为 `8493f69c…`，456 文件名单不变但指纹由 `8ed5dc7b…` 变为 `dc04a878…`；20 个测试硬编码旧指纹断言因此失败（当前 CI 真实失败根因），本批未擅自批量改写或冻结新基线。不合并到 dev、不部署、不实发、不实盘、不新增费用；C03/C37 未签收，1229 项五类不变。
+
 ## 2026-12-25 · WorkBuddy 整合阶段第一批：UNIFIED-17 与凤凰（MUSE）交接索引
 
 统一复验证据 docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json；剩余任务与完成证据清单 docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md（九项能力闭合状态、十类真实阻塞、接口冻结面、最终回归验收现状、凤凰交接指针）。本批零生产代码/CI 配置改动，仅修自指基线门根因。C37 86/62/24、C03 40/33/7 与基线一致；闭包 456 / 指纹 8ed5dc7b… / 四名单不变；1229 五类不变，不擅自签收、不合并、不部署、零新增费用。
