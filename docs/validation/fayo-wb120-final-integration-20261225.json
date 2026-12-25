@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "title": "WB120 后最终收口裁决 · 最终整合、冻结接口核实与凤凰（MUSE）交接",
+  "date": "2026-12-25",
+  "ruling": "【FAYO｜WB120后最终收口裁决】（阿音技术裁决与验收）",
+  "arbiter": "阿音",
+  "preRulingHead": "99e976b57337212eb444d5a27ec73365771e7a84",
+  "candidateBranch": "workbuddy/fayo-lineage-coverage-20261223",
+  "pr": 1150,
+  "commitSequence": [
+    {"sha": "cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1", "scope": "裁决 #3 2027 日历补齐与跨年切换；裁决 #1 47 项候选最终复核"},
+    {"sha": "9a35bc41585c9c128d1e99e50a3b4069ba5283df", "scope": "裁决 #2 C03/C37 环境门回归与逐提交冒烟补证；裁决 #5 缺证据不得默认低风险最小加严验收"},
+    {"sha": "80ad698b2bcaf8d9d4a77a8ad132e3196889cbd6", "scope": "裁决 #4 日历阻塞解除后 1229 项剩余可自主补证收口"},
+    {"sha": "final-handoff-commit", "scope": "裁决 #6 四处交接/凤凰索引同步与最终整合证据（SHA 以推送后 GitHub API 核实为准，见最终报告）"}
+  ],
+  "sixRulings": [
+    {"id": 1, "result": "47 项按各自原验收条件复核、4 项复用原台账索引（17 份既有证据文件），47/47 证据齐备提交阿音技术签收", "evidence": "fayo-wb120-final-candidate-recheck-20261225.json"},
+    {"id": 2, "result": "C03/C37 与环境门实际回归、Linux 主门禁复验、第一亲链 11 提交真实逐提交冒烟 421/6/0", "evidence": "fayo-wb120-regression-acceptance-20261225.json / wb120-per-commit-smoke-20261225.json"},
+    {"id": 3, "result": "沪深 2027 休市公告核实、按原格式补齐日历、跨年切换 5/5 验证、冻结接口不变", "evidence": "fayo-wb120-calendar-2027-closure-20261225.json"},
+    {"id": 4, "result": "183 项 A/B/C/D 分布不变，日历/数据条件补证收口；8 项盘中延期、42 项外部保留", "evidence": "fayo-wb120-remaining-1229-closure-20261225.json"},
+    {"id": 5, "result": "三契约验收 40/40/0，最小加严不默认低风险，未验证策略不改正式准入", "evidence": "fayo-wb120-launch-gap-acceptance-20261225.json"},
+    {"id": 6, "result": "最终整合、SHA/CI/指纹核实、接口冻结、凤凰交接与一次性最终报告", "evidence": "fayo-wb120-final-integration-20261225.json"}
+  ],
+  "deliverables": {
+    "calendar": "V6_BO/config/research-calendar-2027.json（365 显式 sessions / 243 交易日 / 7 休市区间 / 5 周末休市声明 / 2 条来源证据）",
+    "tests": ["V6_BO/tests/research-calendar-2027-crossyear.test.js（5/5/0）", "V6_BO/tests/overnight-gap-final-acceptance.test.js（3 契约）"],
+    "minimalHardening": "V6_BO/src/core/overnight-gap-risk-evaluation.js（缺真实风险证据时 insufficient-data/unknown，保留时钟，冻结闭包外）",
+    "evidenceFiles": [
+      "fayo-wb120-final-candidate-recheck-20261225.json",
+      "fayo-wb120-calendar-2027-closure-20261225.json",
+      "fayo-wb120-regression-acceptance-20261225.json",
+      "wb120-per-commit-smoke-20261225.json",
+      "fayo-wb120-launch-gap-acceptance-20261225.json",
+      "fayo-wb120-remaining-1229-closure-20261225.json",
+      "fayo-wb120-final-integration-20261225.json",
+      "fayo-unified-ruling-free-data-20261225.json（exchangeNoticeStatus 已解除）",
+      "fayo-unified-ruling-c39-c26-20261225.json（dataCondition 已刷新）"
+    ],
+    "handoffs": ["HANDOFF.md", "DEPLOYMENT.md", "docs/validation/fayo-1149-handoff-latest.md", "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md"]
+  },
+  "frozenInterfaces": {
+    "diagnosticImplementationManifest": {"files": 456, "fingerprint": "43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e"},
+    "signalRuleSourceManifest": {"status": "complete", "files": 25, "fingerprint": "7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11"},
+    "SEEDS": 26, "policyFiles": 16, "researchWorkspaceFiles": 24, "signalRuleManifestFiles": 25,
+    "bundledCalendar": "V6_BO/config/research-calendar-2026.json（BUNDLED_CALENDAR 不变，2027 文件仅经 operator-only calendarFile 入口）",
+    "unchanged": true
+  },
+  "finalVerification": {
+    "npmRunCheck": {"exit": 0, "failures": []},
+    "gitDiffCheck": "git diff --check 4baad166 HEAD = 0",
+    "changedDocsPreflight": "复现 OK",
+    "calendarTests": "5/5/0",
+    "launchGapAcceptance": "40/40/0",
+    "draftFourCombinations": "49/49/0",
+    "windowsFiveCombinations": "56/49/7（7 项 symlink/EPERM 环境门，失败不计通过）",
+    "conditionalSkips": 0,
+    "workspaceClean": true
+  },
+  "phoenixMuseHandoff": {
+    "index": "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md",
+    "nineScoreCriteria": "维持候选研究，验证有效后再提交晋级申请",
+    "originalCardWiring": "由凤凰（MUSE）侧进行原卡片逐卡接线",
+    "dualDeviceAcceptance": "由凤凰（MUSE）侧进行真机双端验收",
+    "fieldMapping": ["HANDOFF.md:43-55", "docs/validation/fayo-1149-handoff-latest.md:31-41", "V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json"],
+    "receipt": "四处交接与凤凰索引已更新并核实 SHA、CI 结论与指纹；零新增接口、零重复开发"
+  },
+  "remainingBlockers": [
+    "V6 PR Commit Coverage 合并历史结构性缺 v6/per-commit-smoke 状态（不擅自发布状态、不改门禁，交阿音裁定）",
+    "C03/C37 正式签收、3 项自指基线漂移门、相邻组合 2 项 Windows 环境门：按 Linux 与原验收门结论交阿音，不虚假签收",
+    "47 项候选技术签收结论由阿音裁定；C65 剩余原日序列/同日冻结原档/观察期，不擅自开发",
+    "8 项盘中只读验证本轮延期；42 项外部阻断按解除条件处理，不采购、不解权限",
+    "BSE 2027 原站休市证据未取得，不以沪深公告推定",
+    "凤凰九项评分正式化、原卡片逐卡接线与真机双端验收属 MUSE 侧"
+  ],
+  "boundaries": [
+    "1229 项唯一台账与六类分母、原验收标准不变；949 已签收不重做、禁止重复计数",
+    "零新增费用、不合并 dev、不部署、不实发通知、不实盘交易、不擅自签收",
+    "不改正式策略权重/阈值、不新增任务或重复卡片、不覆盖历史证据"
+  ]
+}
