@@ -4,7 +4,7 @@ import {sectorRoles,roleBadge,recordedRole,observedBadge} from './stock-roles.js
 // All figures come from the existing authenticated state and retain their original evidence.
 // No synthetic quotes, trade actions or new backend contracts are introduced here.
 import {h,updateReadout,button,empty,section,format,money,percent,direction,dayLabel,dateTime,table,icon} from './ui.js';
-import {ticker,quoteLabel,rowsFrom,summarizeReview,reviewCount,reviewBreakCount,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,replaceKeepingStockFocus,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,closingWatch,closingWatchPanel,distributionPanel,publishedReasons,sectorCapitalGroups,sectorMeter} from './market.js';
+import {quoteLabel,rowsFrom,summarizeReview,reviewCount,reviewBreakCount,reviewCoverage,reviewDate,projectDecisionBrief,selectResearchPicks,researchPickPanel,replaceKeepingStockFocus,recoveryDisclosure,observedMarketValues,coveragePanel,closeSessionDay,closingWatch,closingWatchPanel,distributionPanel,publishedReasons,sectorCapitalGroups,sectorMeter} from './market.js';
 import {newsRows,stockReasons,limitReasonEvidence,reviewSupplier,recoveredMetric} from './market-evidence.js';
 import {createDecisionBrief} from './decision-brief.mjs';
 import {createTradingHome,homeEmpty,adaptivePanel} from './home-layout.js';
@@ -371,8 +371,10 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   view.append(title,status,statsHost,panelsHost,reviewHost,quick);
  }else{
   view.classList.add('fy-home-layout');
+  // Home keeps summaries only: the大盘K线 detail lives in the market window
+  // (entries in quick/mobileLinks), not repeated as a second chart here.
   const researchBody=h('div',{class:'fy-home-research-body'},title,status,indexHost,statsHost,prioritiesHost,
-   signalPanel,candidateSlot.host,fundsSlot.host,reviewHost,panelsHost,ladderPanel,newsPanel,chartPanel,
+   signalPanel,candidateSlot.host,fundsSlot.host,reviewHost,panelsHost,ladderPanel,newsPanel,
    strategiesPanel,decisionsHost,riskPanel,syncPanel,mobileLinks,quick);
   const more=h('details',{class:'fy-home-research'},h('summary',{},h('strong',{},'更多研究'),
    h('span',{},'复盘、策略与同步')),researchBody);
@@ -767,8 +769,10 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
    ...(marketDay?[h('span',{},'大盘快照：'+marketDay)]:[]),
    h('span',{},source?'源端 '+number(source.reportedCount)+' 只 · 实收 '+number(source.returnedCount)+' 条 · 明细 '+number(coverage.analyzed)+' 只':reported!==null?'报告自述总数 '+number(reported)+' 只（未完成源端核验） · 明细 '+number(coverage.analyzed)+' 只':review?'复盘明细 '+number(coverage.analyzed)+' 只':''),
    h('span',{class:'fy-terminal-evidence-tag'},state.trading===false||state.isSnapshot===true||state.dashboard?.isSnapshot===true?'最近交易日快照 · 非实时交易信号':'每项仍需核对原始时点'));
-  const indexEvidence=ticker(state,{verifiedOnly:true});
-  updateReadout(indexHost,...(indexEvidence.childElementCount?[h('details',{class:'fy-details'},h('summary',{},'全部指数与报价来源'),indexEvidence)]:[]));
+  // No second index snapshot here: the home strip above already shows the
+  // same quotes with unified provenance; detail lives in the market window.
+  if(!indexHost.childElementCount)indexHost.append(
+   moduleButton('指数行情 · 分时/日K与原始回执','pulse','market-overview',ctx));
   const recovery=state.marketRecovery,upObs=recoveredMetric(recovery,'upLimit'),heightObs=recoveredMetric(recovery,'height');
   const useUp=upObs&&(!source||!day||upObs.date>day),useHeight=heightObs&&(summary.highest==null||!day||heightObs.date>day);
   const sourceText=r=>(r.historical?'上次有效 · ':'')+r.date+' · '+r.source+' · 取得 '+dateTime(r.knownAt);
@@ -856,7 +860,7 @@ export function renderTerminalOverview(ctx,{reviewOnly=false}={}) {
   const accountValues=[['参考权益',paper?.equity],['账面现金',paper?.cash],['可用资金',paper?.availableCash],['参考持仓市值',paper?.marketValue],['参考累计盈亏',paper?.totalPnl]];
   const hasPositions=Array.isArray(paper?.positions),hasAccount=hasPositions||accountValues.some(([,value])=>valid(value));
   updateReadout(accountContent,...(hasAccount?[
-   h('small',{class:'fy-muted'},'A · 跟单盘'),
+   h('small',{class:'fy-muted'},'A · 跟单盘 · 模拟盘口径，非申报持仓、非真实账户；申报持仓在持仓页单独核对，不相加'),
    h('dl',{class:'fy-reference-account-values'},accountValues.filter(([,value])=>valid(value)).map(([label,value])=>
     h('div',{},h('dt',{},label),h('dd',{class:label==='参考累计盈亏'?direction(value):null},format(value)))))
   ]:[h('div',{class:'fy-reference-account-status'},ctx.role==='edit'?'暂无模拟盘估值':'观察者 · 资产已隐藏')]));

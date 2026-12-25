@@ -6,7 +6,7 @@
 <title>绯曜 FAYO · 候选正式入口（未签收）</title>
 <style>
 *{box-sizing:border-box}
-html,body{max-width:100%;overflow-x:hidden}
+html,body{max-width:100%}
 body{margin:0;background:#030816;color:#eef5ff;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
 main{max-width:1120px;margin:0 auto;padding:16px 16px 96px}
 header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 4px}
@@ -94,6 +94,27 @@ section,[id^=REVIEW],[id^=R0]{scroll-margin-top:80px}
  .centerHead{padding:4px;gap:4px;font-size:14px}
  .centerHead button{padding-inline:6px}
 }
+/* 补验收B 几何：不靠全局 overflow-x:hidden 掩盖溢出（已移除）。本页未加载
+   fayo.css，ui.js 的 .fy-table-wrap 须在此隔离宽表；402 由 430 档覆盖。 */
+.fy-table-wrap{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}
+img,svg,video{max-width:100%}
+pre{max-width:100%;overflow-x:auto}
+@media(max-width:430px){
+ main{padding-inline:10px}section{padding:12px;border-radius:14px}
+ h1{font-size:20px}.step{flex-basis:calc(50% - 4px)}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+}
+@media(max-width:375px){
+ main{padding-inline:8px}section{padding:10px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+ table{min-width:420px}.centerHead b{letter-spacing:.08em}
+}
+@media(min-width:1024px){main{max-width:1180px}}
+@media(min-width:1280px){
+ main{max-width:1240px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
+@media(min-width:1440px){#shell{max-width:1680px}main{max-width:1360px}}
 </style>
 </head>
 <body>

@@ -18,8 +18,8 @@ const quoteTrail=createQuoteTrail();
 const MAIN=[['pulse','脉冲','pulse'],['opportunities','机会','spark'],['lab','实验室','lab'],['assets','资产','assets'],['settings','中枢','settings']];
 /* Two user-supplied reference screens. Labels are navigation only, never trading commands. */
 const REFERENCE_TOP=[
- ['大盘','pulse','overview','pulse'],['机会','opportunities','ranked','spark'],
- ['我的票','assets','holdings','user'],['提醒','inbox','all','bell'],['复盘','pulse','review','lab']
+ ['市场','pulse','overview','pulse'],['选股','opportunities','ranked','spark'],
+ ['持仓','assets','holdings','user'],['推送','inbox','all','bell'],['复盘','pulse','review','lab']
 ];
 const REFERENCE_MOBILE=REFERENCE_TOP;
 // User-approved original V6 business navigation. Every entry points to an existing route;
@@ -63,15 +63,15 @@ function workspaceFor(view,sub){
 }
 const brandMark='/nova/mark.svg';
 const mobileLabels={};
-const primaryOf={首页:'大盘',行情:'大盘',资金流:'大盘',选股:'机会',我的:'我的票',模拟盘:'我的票',风控:'我的票',资讯:'提醒',策略:'复盘',回测:'复盘',复盘:'复盘'};
+const primaryOf={首页:'市场',行情:'市场',资金流:'市场',选股:'机会',我的:'持仓',模拟盘:'持仓',风控:'持仓',资讯:'推送',策略:'复盘',回测:'复盘',复盘:'复盘'};
 function secondary(leaf,view,sub){
  const r=WORKSPACE_ROUTES,lab=['实验室','lab','strategies'];
  if(['策略','回测'].includes(leaf)||view==='opportunities'&&sub==='scan')return [lab,...r.策略.filter(x=>x[2]!=='strategies'),...r.回测,['全市场评分','opportunities','scan'],['返回复盘','pulse','review']];
  switch(primaryOf[leaf]){
-  case '大盘':return [['首页总览','pulse','overview'],...r.行情,...r.资金流];
+  case '市场':return [['首页总览','pulse','overview'],...r.行情,...r.资金流];
   case '机会':return [...r.选股.filter(x=>x[2]!=='scan'),lab];
-  case '我的票':return [...r.我的,...r.模拟盘,...r.风控];
-  case '提醒':return [...r.资讯,['飞书通知','settings','channels','edit']];
+  case '持仓':return [...r.我的,...r.模拟盘,...r.风控];
+  case '推送':return [...r.资讯,['飞书通知','settings','channels','edit']];
   default:return [r.复盘[0],lab,...r.复盘.slice(1)];
  }
 }
@@ -306,6 +306,24 @@ function context(signal,researchLink=null) {
   onFastMoves(fn){return subscribeReadListener(fastMoveListeners,fn,signal);}
  };
 }
+// The refresh countdown only reads an explicit next-refresh timestamp from
+// state/scheduling fields. The snapshot poll cadence and the last page read
+// are never turned into a fabricated countdown; without a real next point
+// the resident label stays 未判定.
+function nextRefreshAt(){
+ const candidates=[state?.nextRefreshAt,state?.refreshCountdown?.nextDueAt,state?.marketClock?.nextRefreshAt];
+ for(const value of candidates)if(Number.isSafeInteger(value)&&value>0)return value;
+ return null;
+}
+function paintCountdown(){
+ if(!statusCountdown)return;
+ const due=nextRefreshAt();
+ if(due===null){statusCountdown.textContent='刷新 未判定';statusCountdown.title='后端未下发下一次刷新时点，不以页面读取节奏推算。';return;}
+ const remain=Math.ceil((due-Date.now())/1000);
+ statusCountdown.textContent=remain>0?'刷新 '+remain+'s':'刷新 到期';
+ statusCountdown.title='下一次刷新时点（后端调度字段）：'+new Date(due).toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
+}
+const clockText=at=>new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(at);
 function snapshotStatus() {
  publishReadListeners(connectionListeners,[online],{active:()=>!!role,report:reportReadFailure('connection')});
  if(!connection||!snapshot)return;
@@ -318,7 +336,28 @@ function snapshotStatus() {
  snapshot.hidden=false;
  snapshot.textContent='数据基准日 · '+(tradeDay||(!lastRead?'加载中…':'源端未提供交易日'))+
   (!online?' · 连接中断，保留上次快照':historical?' · 最近交易日快照':state?.trading===true?' · 今日盘中':'');
-
+ // Resident one-line status: market state, last update, real countdown only.
+ const trading=state?.marketClock?.trading??state?.trading;
+ const marketLabel=!online?'连接中断':trading===true?'盘中':trading===false?'休市':'市场未判定';
+ if(statusMarket){statusMarket.textContent=marketLabel;statusMarket.dataset.state=!online?'offline':trading===true?'open':trading===false?'closed':'unknown';}
+ if(statusUpdated)statusUpdated.textContent=lastRead?clockText(lastRead):'加载中…';
+ statusUpdated.title='最近完整状态读取时间';
+ paintCountdown();
+ if(sidebarStatus)sidebarStatus.textContent=marketLabel+(tradeDay?' · 基准日 '+tradeDay:'');
+ if(diagnosticsBody){
+  const source=typeof state?.dashboard?.source==='string'&&state.dashboard.source?state.dashboard.source:'源端未提供';
+  const observed=Number.isSafeInteger(state?.dashboard?.observedAt)&&state.dashboard.observedAt>0?clockText(state.dashboard.observedAt):'未判定';
+  const nextOpen=Number.isSafeInteger(state?.marketClock?.nextOpenAt)&&state.marketClock.nextOpenAt>0?
+   new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(state.marketClock.nextOpenAt):'未判定';
+  const components=Array.isArray(state?.systemReadiness?.components)?state.systemReadiness.components:null;
+  const running=components?'运行状态 · 组件 '+components.length+' 项'+
+    ' · 正常 '+components.filter(row=>row?.status==='ready'||row?.status==='ok').length+
+    ' · 待核对 '+components.filter(row=>row?.status!=='ready'&&row?.status!=='ok').length:
+    '运行状态 · 当前身份未下发组件状态';
+  diagnosticsBody.replaceChildren(
+   h('span',{},'行情来源 · '+source),h('span',{},'行情观察时间 · '+observed),
+   h('span',{},'下一开盘 · '+nextOpen),h('span',{},running));
+ }
 }
 function revealCurrentTab(nav) {
  if(!nav.clientWidth||nav.scrollWidth<=nav.clientWidth)return;
@@ -331,6 +370,7 @@ function revealCurrentTab(nav) {
  else if(item.right>right)nav.scrollLeft+=item.right-right+4;
 }
 let productBar=null, favoriteButton=null;
+let statusMarket=null,statusUpdated=null,statusCountdown=null,diagnosticsBody=null,sidebarStatus=null;
 const recentWorkspaces=[];
 let favorites=[];
 let favoritesRevision=null,favoritesReadTurn=0;
@@ -382,7 +422,7 @@ const CENTERS=[
  ['智能选股',[['picks','◎','智能选股中心'],['radar','◉','Radar 实时雷达中心']]],
  ['智能决策',[['home','⌂','全局指挥中心'],['stock','◍','个股深度分析中心']]],
  ['成绩与复盘',[['evolution','↺','复盘与绩效中心']]],
- ['数字孪生',[['ops','⬡','数字孪生与系统健康中心']]],
+ ['运行状态',[['ops','⬡','系统运行状态中心']]],
  ['量化研究',[['strategy','◆','六大策略中心']]],
  ['风险管理',[['portfolio','⬢','持仓与风险管理中心']]],
  ['系统运行',[['notice','✉','消息与飞书通知中心'],['settings','⚙','系统设置与管理中心']]]
@@ -419,7 +459,7 @@ function productNav(){
  nav.append(extra);
  // The single-file review artifact has no sibling HTML files.
  if(!document.querySelector('meta[name="fayo-artifact-scope"]')){
-  nav.append(h('a',{href:'/nova/muse-live.html'},'卡片与证据目录'));
+  nav.append(h('a',{href:'/nova/muse-live.html'},'数据状态与证据'));
  }
  return nav;
 }
@@ -451,8 +491,17 @@ function createFrame() {
   if(getComputedStyle(dock).display!=='none')centerSheet.showModal();
   else frame.classList.toggle('fy-centers-hidden');
  }},'☰');
- const header=h('header',{class:'fy-header'},toggle,brand,referenceTop,nav,actions);
- const sidebar=h('aside',{class:'fy-product-sidebar'},h('a',{class:'fy-product-brand',href:'#/pulse/overview','aria-label':'绯曜首页'},h('i',{'aria-hidden':'true'}),h('b',{},'FAYO'),h('span',{},'绯曜')),productNav(),h('div',{class:'fy-product-version'},'终端版本',h('code',{},authInfo?.appVer||'待核验')));
+ statusMarket=h('span',{class:'fy-topbar-market','data-state':'unknown'},'市场未判定');
+ statusUpdated=h('span',{class:'fy-topbar-updated'},'加载中…');
+ statusCountdown=h('span',{class:'fy-topbar-countdown'},'刷新 未判定');
+ const diagnosticsPanel=h('section',{class:'fy-topbar-diagnostics',hidden:true,'aria-label':'数据来源与运行状态'});
+ const statusCluster=h('button',{type:'button',class:'fy-topbar-status','aria-expanded':'false',
+  'aria-label':'市场状态，展开数据来源与运行状态',onClick:()=>{
+   diagnosticsPanel.hidden=!diagnosticsPanel.hidden;
+   statusCluster.setAttribute('aria-expanded',String(!diagnosticsPanel.hidden));
+  }},statusMarket,statusUpdated,statusCountdown,h('span',{class:'fy-topbar-caret','aria-hidden':'true'},'▾'));
+ const header=h('header',{class:'fy-header'},toggle,brand,referenceTop,nav,statusCluster,actions);
+ const sidebar=h('aside',{class:'fy-product-sidebar'},h('a',{class:'fy-product-brand',href:'#/pulse/overview','aria-label':'绯曜首页'},h('i',{'aria-hidden':'true'}),h('b',{},'FAYO'),h('span',{},'绯曜')),productNav(),h('div',{class:'fy-sidebar-status'},h('span',{},'数据状态'),sidebarStatus=h('span',{class:'fy-sidebar-status-value'},'加载中…')));
  productBar=h('div',{class:'fy-product-title'});
  favoriteButton=role==='edit'?button('收藏工作区',toggleFavorite,'quiet'):null;
  let reading;
@@ -488,11 +537,9 @@ function createFrame() {
  main=h('main',{class:'fy-main',id:'fayo-content',tabindex:'-1'});
  workspaceNav=h('nav',{class:'fy-workspace-nav','aria-label':'当前标签功能',hidden:true});
  snapshot=h('div',{class:'fy-snapshot',role:'status',hidden:true});
- const deploymentGuide=role==='edit'?h('a',{class:'fy-deployment-guide fy-button secondary',
-  href:'https://github.com/solviq87-cpu/v6-stock-system/blob/dev/DEPLOYMENT.md',target:'_blank',rel:'noopener noreferrer'},'部署交接文档'):null;
- const meta=h('div',{class:deploymentGuide?'fy-connection-bar fy-has-deployment-guide':'fy-connection-bar'},
-  h('span',{class:'fy-connection-caption'},'你的投资研究空间'),deploymentGuide,connection);
-  frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,businessNav,meta,snapshot,workspaceTitle,workspaceNav,main,dock);
+ diagnosticsBody=h('div',{class:'fy-topbar-diagnostics-body'});
+ diagnosticsPanel.append(h('div',{class:'fy-connection-bar'},connection),snapshot,diagnosticsBody);
+  frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,diagnosticsPanel,businessNav,workspaceTitle,workspaceNav,main,dock);
  frame.append(centerSheet);
  frame.dataset.design='research';
  root.replaceChildren(frame);
@@ -506,7 +553,72 @@ function createFrame() {
   revealCurrentTab(referenceTop);revealCurrentTab(workspaceNav);
  },{signal:sessionController.signal});
  drawer=createStockDrawer(context(null));root.append(drawer.element);
+ const countdownTimer=setInterval(paintCountdown,1000);
+ sessionController.signal.addEventListener('abort',()=>clearInterval(countdownTimer),{once:true});
+ attachFoldMemory(main,sessionController.signal);
  snapshotStatus();
+}
+// Card fold memory: only booleans under route-scoped keys are persisted.
+// Keys use a stable element id when present, otherwise a hash of the summary
+// text plus its occurrence index among same-summary cards, so same-named
+// cards never share state and no card content is stored.
+const FOLD_STORE_KEY='fayo-card-fold-v1',FOLD_STORE_MAX=500;
+function readFoldStore(){
+ try{
+  const parsed=JSON.parse(localStorage.getItem(FOLD_STORE_KEY)||'{}');
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return {};
+  return Object.fromEntries(Object.entries(parsed).filter(([key,value])=>key.length<=200&&typeof value==='boolean'));
+ }catch{return {};}
+}
+function writeFoldStore(store){
+ try{
+  const keys=Object.keys(store);
+  for(const key of keys.slice(0,Math.max(0,keys.length-FOLD_STORE_MAX)))delete store[key];
+  localStorage.setItem(FOLD_STORE_KEY,JSON.stringify(store));
+ }catch{}
+}
+const foldHash=text=>{let hash=0x811c9dc5;for(let i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,0x01000193)>>>0;}return hash.toString(36);};
+function foldKeyFor(node,siblings){
+ const route=activeViewKey||'unknown';
+ if(node.id){
+  const same=siblings.filter(item=>item.id===node.id);
+  return route+'|id:'+node.id+'#'+same.indexOf(node);
+ }
+ const label=(node.querySelector(':scope > summary')?.textContent||'').replace(/\s+/g,' ').trim().slice(0,80);
+ const hash=foldHash(label);
+ const same=siblings.filter(item=>!item.id&&foldHash((item.querySelector(':scope > summary')?.textContent||'').replace(/\s+/g,' ').trim().slice(0,80))===hash);
+ return route+'|s:'+hash+'#'+same.indexOf(node);
+}
+function applyFoldMemory(scope){
+ if(!scope||!activeViewKey)return;
+ const store=readFoldStore(),nodes=[...scope.querySelectorAll('details')];
+ for(const node of nodes){
+  // Professional-mode disclosures are owned by the reading mode, not fold memory.
+  if(node.dataset.fyFoldKey||node.matches('[data-fy-professional]')||node.querySelector('input[type="password"]'))continue;
+  const key=foldKeyFor(node,nodes);
+  node.dataset.fyFoldKey=key;
+  if(Object.hasOwn(store,key))node.open=store[key];
+ }
+}
+function attachFoldMemory(scope,signal){
+ let queued=false;
+ const observer=new MutationObserver(()=>{
+  if(queued)return;queued=true;
+  requestAnimationFrame(()=>{queued=false;if(!signal.aborted)applyFoldMemory(scope);});
+ });
+ observer.observe(scope,{childList:true,subtree:true});
+ const onToggle=event=>{
+  const node=event.target;
+  if(!(node instanceof HTMLDetailsElement)||!scope.contains(node)||!node.dataset.fyFoldKey||node.matches('[data-fy-professional]'))return;
+  const store=readFoldStore();
+  delete store[node.dataset.fyFoldKey];
+  store[node.dataset.fyFoldKey]=node.open;
+  writeFoldStore(store);
+ };
+ // toggle does not bubble; capture sees card folds without touching nav/gate details.
+ document.addEventListener('toggle',onToggle,true);
+ signal.addEventListener('abort',()=>{observer.disconnect();document.removeEventListener('toggle',onToggle,true);},{once:true});
+ applyFoldMemory(scope);
 }
 async function renderRoute() {
  if(!role||!main)return;
@@ -522,7 +634,7 @@ async function renderRoute() {
  frame.dataset.workspace=workspace;
  const [productId,productTitle]=activeProduct(route.view,sub||'overview');
  rememberProduct(productId);
- const productGroup=PRODUCT_GROUPS.find(([,items])=>items.some(([id])=>id===productId))?.[0]||'决策终端';
+ const productGroup=PRODUCT_GROUPS.find(([,items])=>items.some(([id])=>id===productId))?.[0]||'工作区';
  const leafLabel=workspaceSubLabel(Object.values(WORKSPACE_ROUTES).flat(),role,route.view,sub||'overview');
  productBar.replaceChildren(h('small',{},productGroup+(leafLabel&&leafLabel!==productTitle?' / '+leafLabel:'')),h('h1',{},productTitle));
  main.dataset.fyCurrentRoute=route.view+'/'+(sub||'overview');
@@ -925,7 +1037,7 @@ function openSearch() {
  if(existing){existing.querySelector('input[type="search"]')?.focus();return;}
  const previous=replaceCommandLayer();
  const controller=new AbortController();searchController=controller;
- const results=h('div',{class:'fy-command-results'}),input=h('input',{type:'search',placeholder:'搜索股票、观察池或工作空间','aria-label':'搜索股票与工作空间'}),status=note('输入名称或六位代码；也可以直接打开一个工作空间。');
+ const results=h('div',{class:'fy-command-results'}),input=h('input',{type:'search',class:'fy-search-input',placeholder:'搜索股票、观察池或工作空间','aria-label':'搜索股票与工作空间'}),status=note('输入名称或六位代码；也可以直接打开一个工作空间。');
   const close=()=>{controller.abort();input.blur();layer.remove();previous?.focus?.({preventScroll:true});};
  const closeButton=button(icon('close'),close,'quiet');closeButton.setAttribute('aria-label','关闭搜索');
  const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'全局搜索'},h('header',{class:'fy-inline'},icon('search'),input,closeButton),status,results);
@@ -960,12 +1072,21 @@ function openSearch() {
  input.addEventListener('focus',()=>{if(destinationsPending&&!input.value.trim())showDestinations();});
  let timer,epoch=0;
  controller.signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
- input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<2)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=r?.items;
+ input.addEventListener('input',()=>{const query=input.value.trim();clearTimeout(timer);const turn=++epoch;showDestinations(query);if(query.length<1)return;timer=setTimeout(async()=>{try{status.textContent='搜索中…';const r=await api('/api/search?q='+encodeURIComponent(query),{signal:controller.signal});if(turn!==epoch||controller.signal.aborted)return;const rows=r?.items;
  if(r?.ok!==true||!Array.isArray(rows)||new Set(rows.map(x=>x?.code)).size!==rows.length||
     rows.some(x=>typeof x?.code!=='string'||!/^\d{6}$/.test(x.code)||typeof x.name!=='string'||
      !(x.code.includes(query)||x.name.toLowerCase().includes(query.toLowerCase()))))
   throw Error('证券搜索回包与查询不符，请重试');
- status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>button(row.name+' / '+row.code,()=>{close();selectStock(row.code,row);},'quiet'))));}catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}},250);});
+ status.textContent='找到 '+rows.length+' 只股票';if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.slice(0,15).map(row=>{
+ const price=typeof row.price==='number'&&Number.isFinite(row.price)?row.price:null;
+ const pct=typeof row.pct==='number'&&Number.isFinite(row.pct)?row.pct:null;
+ const quote=price===null&&pct===null?null:h('span',{class:'fy-search-quote'+(pct===null?'':pct>0?' fy-up':pct<0?' fy-down':'')},
+  (price===null?'':'¥'+price.toFixed(2))+(price!==null&&pct!==null?' · ':'')+(pct===null?'':(pct>0?'+':'')+pct.toFixed(2)+'%'));
+ // Name wraps, code never truncates: separate spans so narrow screens
+ // wrap the name instead of ellipsising name/code/quote together.
+ const choice=button([h('span',{class:'fy-search-main'},h('span',{class:'fy-search-name'},row.name),h('span',{class:'fy-search-code'},row.code)),quote],()=>{close();selectStock(row.code,row);},'quiet');
+ choice.classList.add('fy-search-row');return choice;
+})));}catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}},250);});
  showDestinations();document.body.append(layer);input.focus();
 }
 document.addEventListener('click',event=>{

@@ -437,8 +437,10 @@ function decisionCenterRows(input){
  if(Array.isArray(board.cards)){
   const names=board.cards.map(card=>/^\d{6}$/.test(card?.code||'')?
    card.code+(reviewText(card.name)?' '+card.name.trim():''):null).filter(Boolean);
-  rows.push(['当期入选',board.cards.length+' 只'+(names.length?' · '+names.join('、'):'')+
-   (names.length!==board.cards.length?' · 部分入选身份待核验':'')]);
+  // 畸形回包：任意数组不得直接计数；无有效身份不标 N 只（M8）。
+  rows.push(['当期入选',board.cards.length&&!names.length?'身份待核验（回包 '+board.cards.length+
+    ' 条均无有效代码，不标入选数）':names.length+' 只'+(names.length?' · '+names.join('、'):'')+
+   (names.length!==board.cards.length?' · 另 '+(board.cards.length-names.length)+' 条身份待核验':'')]);
  }else rows.push(['当期入选','未取得（入选数未知，不标 0 只）']);
  const scan=board.scan;
  if(scan&&typeof scan==='object')rows.push(['扫描回执',
@@ -458,14 +460,19 @@ function accountSummaryRows(input){
  const issue={'WORKSPACE_BUSY':'确认成交档案繁忙','WORKSPACE_HOME_TIMEOUT':'确认成交档案读取超时'}[summary.archiveIssue];
  if(issue)rows.push(['档案状态',issue+'；受影响部分未知，其余已取得部分照常展示']);
  const positions=summary.positions;
+ const posContradiction=(positions?.state==='empty'&&reviewCount(positions.open)>0)||
+  (positions?.state==='observed'&&positions.open===0);
  rows.push(['确认成交持仓',positions?.state==='unavailable'?'原档案不可读（未知，不标空仓）':
+  posContradiction?'状态与数量矛盾，待核验（不标空仓/数量）':
   (positions?.state==='observed'||positions?.state==='empty')&&reviewCount(positions.open)!==null?
    positions.open+' 个持仓期'+(reviewTime(positions.lastFillAt)?' · 最近确认成交 '+dateTime(positions.lastFillAt):' · 最近成交时点未知'):
    '待核验（数量未知）']);
  for(const [key,label] of [['pool','精选模拟账本'],['pre','预选模拟账本']]){
   const account=summary[key];
   if(account?.state==='unavailable'||!account){rows.push([label,'不可读（未知，不标 0 条）']);continue;}
-  if(account.state==='empty'){rows.push([label,(account.authoritative?'':'副本 · ')+'已核现存 0 条'+
+  if(account.state==='empty'){
+   if(reviewCount(account.count)>0){rows.push([label,'状态与数量矛盾，待核验（不标 0 条）']);continue;}
+   rows.push([label,(account.authoritative?'':'副本 · ')+'已核现存 0 条'+
    (reviewCount(account.dropped)?'（有更早流水 '+account.dropped+' 条）':'')]);continue;}
   const last=account.last;
   rows.push([label,account.state==='observed'?
@@ -507,9 +514,13 @@ export function reviewEnvelopeState({selectedCount=null,decisionCenter=null,acco
  const has=acquired===true||reviewCount(selectedCount)>0||
   !!(decisionCenter&&typeof decisionCenter==='object'&&decisionCenter.ok!==false&&
    (reviewText(decisionCenter.day)||reviewTime(decisionCenter.calculatedAt)||
-    Array.isArray(decisionCenter.cards)||decisionCenter.weather))||
-  !!(summary&&(summary.schemaVersion===1||summary.positions||summary.pool||summary.pre||summary.notice))||
-  !!(cases&&typeof cases==='object'&&(cases.empty||cases.identity?.length||cases.lines?.length||cases.independent));
+    (Array.isArray(decisionCenter.cards)&&decisionCenter.cards.some(card=>/^\d{6}$/.test(card?.code||'')))||
+    (decisionCenter.weather&&typeof decisionCenter.weather==='object'&&
+     (reviewText(decisionCenter.weather.label)||reviewText(decisionCenter.weather.summary)))))||
+  !!(summary&&summary.schemaVersion===1&&reviewTime(summary.asOf)&&
+   [summary.positions,summary.pool,summary.pre,summary.notice].some(part=>
+    part&&typeof part==='object'&&reviewText(part.state)))||
+  !!(cases&&typeof cases==='object'&&(cases.empty===true||cases.identity?.length||cases.lines?.length||cases.independent));
  if(!has)return 'empty';
  return Array.isArray(partialErrors)&&partialErrors.length?'stale':'ok';
 }

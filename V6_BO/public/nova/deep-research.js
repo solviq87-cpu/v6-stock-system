@@ -1,3 +1,4 @@
+import {redactSensitive} from './phoenix-sensitive.mjs';
 import {researchReadFailure} from './evidence-workbench.mjs';
 import {h,button,section,field,note,empty,table,dateTime,format,safeLink} from './ui.js';
 const arr=value=>Array.isArray(value)?value:[];
@@ -112,7 +113,7 @@ export function covarianceReadout(result,asOf){
   shrinkageView,
   ...arr(result.limitations).map(text=>note(text)));return host;
 }
-function exportReport(report,name){const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+function exportReport(report,name){const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(report),null,2)],{type:'application/json'}));
  const link=h('a',{href:url,download:name});link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
 // The four level conditions and the six lifecycle states are a read-only
