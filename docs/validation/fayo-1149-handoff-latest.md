@@ -6,6 +6,10 @@
 
 
 
+## 2026-12-25 · WB-117 裁决 6=A：真实总市值完整接线与最终指纹冻结
+
+按用户单独裁决 A 完成 `tshare` 真实总市值接线（合法来源同一东财四池响应，与 `ltsz` 流通市值独立口径、不混用、不补零、不改正式阈值）：两条四池映射 → `server.js` items 逐字段挑选 → 复盘/短线消费链 → `close-review.js` 只读明细；接线后计算最终指纹 `7d5186f0…`（456 文件名单不变）、signal manifest complete/25 `35480dd4…`，四名单 26/16/24/25 冻结。一次同步 21 个测试常量与 7 处真实测试合同断言，历史证据 JSON 保留原值不覆盖、不放宽任何门。复验：新测试 5/5/0、相邻 65/65/0、常量组合 196/191/5（5 项既往 `git show HEAD` 自指漂移门，所比对文件 HEAD 与工作树逐字一致）、C37 86/62/24、C03 40/33/7、`npm run check` failures=[]、`git diff --check`=0。证据 `docs/validation/workbuddy-total-market-cap-wiring-20261225.json`。C03/C37 未签收、1229 五类不变；未加 schedule、未解禁 publisher、未合并、未部署、未实发、未交易、未新增费用。
+
 ## 2026-12-25 · WorkBuddy WB-116 用户授权裁决批（A/A/A/A/B/A/A）
 
 按用户裁决逐项收口：1=A 逐字继承同花顺提交 `37c0300e`（git merge --no-ff，原 SHA 未改写，5 文件无冲突面；`em.js:1728` 三源 [em,tx,ths] 与 governor/failover/cross-check/ths-close-history 真正热备链验证，新增测试 9/9/0、15 文件热备组合 173/143/27，27 项均为既有 Windows 环境门且其中 2 项在继承前 `f4a0f237` 上同样失败、非回归，`npm run check` failures=[]）；2=A 影子环境回滚执行器 `src/core/shadow-rollback-executor.js`（仅 environment='shadow'、复用原 `learning-profile-registry.rollback` 原子写链、requiresOriginalHumanApproval/approvedUses/productionWeightsChanged 严格门、append-only 回执不覆盖、正式权重不动，9/9/0）；3=A 策略 C/QS/DAT 分类草案仅出文档不改台账；4=A HTTP 侧 watchJournal 私有卷持久化（复用 `V6_USER_SETTINGS_DIR` 原私有设置权威，客户端不可传路径，同一 CLI 严格门与只读回执二次跑同一 `runCompleteWorkbench`，8/8/0）；5=B 暂不解禁 schedule/publisher，定位当前 CI 失败真实根因为闭包指纹硬编码断言；6=A 真实总市值核查（行情主链 `em.js:745/2939` 已有 mktcap 总市值与 floatCap 分离，四池只暴露 floatCapCny 未混用，tshare 接线需改闭包/名单故登记单独裁决）；7=A 凤凰九项评分仍仅候选研究。证据：`docs/validation/workbuddy-hithink-hotstandby-20261225.json`、`docs/validation/workbuddy-strategy-classification-draft-20261225.md`、`docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json`。
