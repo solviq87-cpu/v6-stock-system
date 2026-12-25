@@ -145,6 +145,16 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
  if(reversal!==null&&finite(reversal)&&reversal>0)category='rebound';
  else if(maxFade!==null&&finite(maxFade)&&maxFade<0)category='intraday-adverse';
  else if(gap!==null&&gap<0)category='overnight-gap-down';
+ // A previous-day (or any) evaluation without a real auction gap and without
+ // an observed adverse/rebound move is evidence-insufficient. It must never
+ // default to a "low risk" verdict that could later be read as a clearance.
+ if(gap===null&&category===null)
+  return unknown('缺少真实低开/竞价风险证据，不得默认低风险',{code,tradeDate,phase,
+   knownAt,evidenceClock:knownAt,
+   limitations:['独立风险评价，不与次日触板机会分相互折算或抵消',
+    '收盘前只使用当时已知证据；9:25 用真实竞价更新；开盘后用量价承接确认',
+    '证据不足保持 unknown，不得默认低风险，也不否决机会分',
+    '研究结论不证明因果、收益或实盘预测能力，未取得合法历史样本外验证前不调整正式规则']});
  let level='low';
  if(gap!==null){
   if(gap<=SIGNIFICANT_LOW_OPEN_PCT)level='high';
