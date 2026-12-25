@@ -52,6 +52,10 @@ export function totalCapFacts(row){
  return finite(row?.totalCap)&&row.totalCap>0?[['总市值',money(row.totalCap)]]:[];
 }
 const TOTAL_CAP_NOTE='总市值来自同一东财四池响应的 tshare；封单 / 流通市值仍只使用 ltsz 口径，本人筛选总市值口径仍为沪深主板 50 至 150 亿元，两者不混用；只读描述，不等于可成交性、收益或风险认证。';
+// Read-only presentation: refreshing only re-reads review archives. Broker
+// arrival has no receipt in this system and is outside this page's scope,
+// so it stays unknown and is never replaced by review records.
+export const CLOSE_REVIEW_READONLY_TEXT='只读呈现：本页不下单、不改账户、不发通知，刷新仅重新读取复盘档案；券商实际到账不在本页核验范围内，保持未知，不以复盘记录替代。';
 
 export function cloudReport(state,supplement){
  const day=closeSessionDay(state)||reviewDate(state.review?.date);
@@ -156,8 +160,16 @@ export function cloudReport(state,supplement){
  const named=match=>themes.flatMap(group=>Object.entries(group.roles||{}).filter(([,role])=>role===match).map(([code])=>code)).slice(0,4);
  return {day,rows,groups:themes,themeRisk,poolRejections:denied,dabanke:sameStudy,thsBrief:extra?.thsBrief||state.marketRecovery?.thsBrief,broken,failed,promotion,retained:arr(extra?.retained).map(key=>retainedLabels[key]).filter(Boolean),seats:arr(extra?.seats),seatsStatus:extra?.seatsStatus,
   sources:{market:providerLink,stocks:providerLink,seats:seatLink,ladder:external.sealed?['打板客同日复盘',index.url]:null,themes:extra?.thsBrief?.day===day?['同花顺每日复盘',extra.thsBrief.url]:thsLink,north:northLink,turnover:marketLink},
+  // An empty ladder must not mask sections already acquired for the day
+  // (seats, turnover, promotion, retained records): say the ladder itself
+  // is missing instead of claiming the whole day is still loading.
   coverage:blockSealed||blockBroken||blockPromotion?'原专题证据已拒绝或档案不可用；独立来源保留其单独口径，不补写原专题结论。':sealed?'梯队按东方财富同日涨停池。涨停及炸板统计采用同一供应商口径。':
-   raw?'梯队按原始复盘返回的股票。源端总数与分析明细分别保留。':external.rows?'梯队来自打板客同日短线池，按全组封板数量核对。':'正在读取该交易日的公开复盘。',
+   !rows.length&&((extra&&(arr(extra.seats).length||finite(extra.marketTurnover)||finite(extra.northTurnover)||
+    Number.isSafeInteger(extra.down)||extra.broken?.complete||arr(extra.promotion?.stages).length||
+    arr(extra.retained).length||arr(extra.reasons).length||extra.dabanke))||
+    external.distribution||arr(external.broken).length||arr(external.stages).length)?
+    '涨停梯队名单未取得；已取得的统计、席位、成交与晋级等在各分区分别展示，不以空梯队掩盖。':
+   raw?'梯队按原始复盘返回的股票。源端总数与分析明细分别保留。':external.rows?.length?'梯队来自打板客同日短线池，按全组封板数量核对。':'正在读取该交易日的公开复盘。',
   reasonStatus:extra?.reasonChannels?.primaryCount===0?
    '同花顺涨停聚焦未返回可核实的同日原标注。F10 复核 '+extra.reasonChannels.f10Count+' / '+extra.reasonChannels.f10Attempted+' 只前排样本。':
    rows.some(row=>row.reason)?'逐股列出同日原标注及来源，同花顺优先。':
@@ -206,7 +218,8 @@ export function renderCloseReview(ctx,additional){
   try{if(!selected)await ctx.refresh();await loadDates(true);await loadSupplement(true);}finally{refresh.disabled=false;}
  },'primary');
  const header=h('header',{class:'fy-close-hero'},
-  h('div',{},h('h1',{},'A 股收盘复盘'),status),
+  h('div',{},h('h1',{},'A 股收盘复盘'),status,
+   h('p',{class:'fy-muted','data-close-readonly':true},CLOSE_REVIEW_READONLY_TEXT)),
   h('div',{class:'fy-close-actions'},dateSelect,
    button('原始报告',()=>ctx.navigate('pulse','review-details')),refresh));
  const cards=h('div',{class:'fy-close-grid'});

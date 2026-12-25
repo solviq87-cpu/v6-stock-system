@@ -4819,7 +4819,7 @@ function refreshAllStocks() {
     if(slot!==null&&!status.inFlight&&status.status==='normal'&&status.consumerKind==='live-collection'&&
        status.lastAttemptAt>=slot&&status.lastAttemptAt<=S.stocksAt&&S.stocksAt<=at&&
        status.consumerVersion&&status.consumerVersion===S.stocksVersion&&
-       S.marketAcquisition?.snapshotVersion===S.stocksVersion&&S.marketAcquisition.startedAt>=slot&&
+       S.marketAcquisition&&S.marketAcquisition.snapshotVersion===S.stocksVersion&&S.marketAcquisition.startedAt>=slot&&
        S.marketAcquisition.publishedAt<=at&&Array.isArray(S.stocks)&&S.stocks.length===status.acceptedRows)
       return Promise.resolve(S.stocks);
   }
@@ -15179,7 +15179,7 @@ function sharedMarketRead(kind,edit) {
   if(acquisition&&acquisition.snapshotVersion===S.stocksVersion&&
     (!day||day.replaceAll('-','')===new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-','')))
     state.marketAcquisition=acquisition;
-  if(kind==='state'&&acquisition?.snapshotVersion===S.stocksVersion&&
+  if(kind==='state'&&acquisition&&acquisition.snapshotVersion===S.stocksVersion&&
     acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
     state.marketQuoteGovernance=acquisition.quoteGovernance;
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
@@ -26879,7 +26879,7 @@ function handle(req, res, u, body) {
       }
     }
     const acquisition=S.marketAcquisition;
-    if(acquisition?.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
+    if(acquisition&&acquisition.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
       diag.marketQuoteGovernance=acquisition.quoteGovernance;
     const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);
     return json(res, {...diag,clientDiagnostics:clientJournal.status(),publicComparisons,focusRuntime:{
