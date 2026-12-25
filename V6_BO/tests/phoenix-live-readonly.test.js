@@ -116,7 +116,7 @@ test('batch J wiring: form locks, C34 auth, C33 source, C05 unmatched, input fon
   // C33 改读既有 lock/status.installedSource，弃不存在的 acceptance 路由，长期采样标后端阻塞
   assert.match(live,/status\.installedSource/);
   assert.doesNotMatch(live,/research\/deep\/acceptance/);
-  assert.match(live,/长期采样','后端阻塞/);
+  assert.match(live,/长期采样','暂无长期采样记录/);
   // C05 有卡片命中时股票未匹配提示仍显示（优先级括号）
   assert.match(live,/box\.innerHTML=cards\+\(items\.length\?/);
   assert.match(live,/当前行情名册未匹配/);

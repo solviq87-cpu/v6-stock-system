@@ -1,5 +1,5 @@
 import {h,button,updateReadout,dateTime,percent,format,createExpiryRepaint} from './ui.js';
-import {auctionDeadlines,indicativeCurrent,listingLabel,intradayDiscoveryPanel,POOLS,closeSessionDay,marketOverviewParts,poolStateResult,selectResearchPicks} from './market.js';
+import {auctionDeadlines,indicativeCurrent,listingLabel,intradayDiscoveryPanel,POOLS,closeSessionDay,marketOverviewParts,poolStateResult,selectResearchPicks,homeCommandReadout} from './market.js';
 import {projectHomeSession} from './home-session.mjs';
 import {projectHomePick} from './home-pick-readout.mjs';
 
@@ -68,8 +68,9 @@ export function createTradingHome(ctx,accountPanel,brief){
  const indexHost=h('div',{class:'fy-home-indices fy-terminal-index'}),climate=h('div',{class:'fy-home-climate'});
  const coverage=h('p',{class:'fy-muted'});
  const stamp=h('small',{class:'fy-home-stamp'});
+ const command=h('div',{class:'fy-home-command','aria-label':'首页指挥台'});
  const market=h('section',{class:'fy-home-section fy-home-market','aria-label':'大盘一眼看'},
-  h('header',{},h('h2',{},'大盘一眼看'),stamp),indexHost,climate,coverage);
+  h('header',{},h('h2',{},'大盘一眼看'),stamp),indexHost,climate,command,coverage);
  const detail=h('div',{class:'fy-home-opportunity-detail'}),tabList=h('div',{class:'fy-home-tabs',role:'group','aria-label':'机会类型'});
  // View memory belongs to this mounted route, not whichever route is active later.
  const memory=ctx.viewMemory;
@@ -90,8 +91,9 @@ export function createTradingHome(ctx,accountPanel,brief){
   h('header',{},h('h2',{},'今日机会'),go),h('p',{class:'fy-muted'},'下方为研究观察，与上方后台正式决策分开。'),featured,tabList,detail,button('集合竞价与冻结回执',()=>ctx.navigate('opportunities','auction'),'quiet'));
  const riskFacts=h('div',{class:'fy-home-risk-facts'}),portfolio=h('div',{class:'fy-home-portfolio'});
  const positionCount=h('small',{class:'fy-home-position-count'});
+ const holdingScope=h('div',{class:'fy-home-holding-scope','aria-label':'持仓口径'});
  const risk=h('section',{class:'fy-home-section fy-home-risk','aria-label':'风险与持仓'},
-  h('header',{},h('h2',{},'风险与持仓'),positionCount,ctx.role==='edit'?button('查看风控',()=>{if(live()&&ctx.role==='edit')ctx.navigate('assets','risk');},'quiet'):null),riskFacts,portfolio);
+  h('header',{},h('h2',{},'风险与持仓'),positionCount,ctx.role==='edit'?button('查看风控',()=>{if(live()&&ctx.role==='edit')ctx.navigate('assets','risk');},'quiet'):null),riskFacts,holdingScope,portfolio);
  let accountReady,lastPaint=null;
  // Repaint existing evidence when the 15-second display boundary expires. No request.
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:()=>{if(lastPaint&&live())paint(...lastPaint);}});
@@ -125,10 +127,15 @@ export function createTradingHome(ctx,accountPanel,brief){
    return;
   }
   const channel=active;
-  const stock=({row,why,source,readout},i)=>h('button',{type:'button',class:'fy-stock-card fy-home-stock','data-code':row.code,
-   onClick:event=>{if(lastRole===ctx.role&&active===channel&&remember(channel))ctx.selectStock(row.code,row,event.currentTarget);}},
-   h('strong',{},row.name||row.code),h('small',{},row.code),i===0?h('span',{class:'fy-home-pick-source'},source):null,
-   h('span',{class:'fy-home-pick-why'},why||'原记录未提供具体依据'),researchFacts(readout));
+  // Compact row first (name/code/why in one line); evidence folds away so a
+  // phone list stays scannable and a wide screen does not stretch one card.
+  const stock=({row,why,source,readout},i)=>h('article',{class:'fy-stock-card fy-home-stock','data-code':row.code},
+   h('button',{type:'button',class:'fy-home-stock-main',
+    onClick:event=>{if(lastRole===ctx.role&&active===channel&&remember(channel))ctx.selectStock(row.code,row,event.currentTarget);}},
+    h('strong',{},row.name||row.code),h('small',{},row.code),
+    h('span',{class:'fy-home-pick-why'},why||'原记录未提供具体依据')),
+   h('details',{class:'fy-fold-detail fy-home-stock-evidence'},h('summary',{},'证据与风险'),
+    i===0?h('span',{class:'fy-home-pick-source'},source):null,researchFacts(readout)));
   const others=rows.slice(1,3);
   const more=others.length?h('details',{class:'fy-home-other',id:'fy-home-other-'+channel,
    onToggle:event=>{if(lastRole===ctx.role&&active===channel&&event.currentTarget.open)remember(channel);}},
@@ -144,7 +151,11 @@ export function createTradingHome(ctx,accountPanel,brief){
   stamp.dataset.marketPhase=session.phase;
   stamp.dataset.dataDay=session.day||'';
   const quotes=parts.indexAvailability;
-  if(quotes.some(q=>q.ready))updateReadout(indexHost,...parts.indices.map((node,i)=>quotes[i].ready?node:homeEmpty(quotes[i].name,quotes[i].conflict?'来源冲突，待核验':'暂未收到报价',node)));
+  // One compact strip card for all three indices (point + change in a row);
+  // the switchable chart detail lives in the market window, linked below.
+  if(parts.indexStrip)updateReadout(indexHost,parts.indexStrip,
+   button('指数行情 · 分时/日K →',()=>{if(live())ctx.navigate('pulse','market-overview');},'quiet'));
+  else if(quotes.some(q=>q.ready))updateReadout(indexHost,...parts.indices.map((node,i)=>quotes[i].ready?node:homeEmpty(quotes[i].name,quotes[i].conflict?'来源冲突，待核验':'暂未收到报价',node)));
   else updateReadout(indexHost,homeEmpty('三大指数',quotes.some(q=>q.conflict)?'来源冲突，待核验':'暂未收到当期报价',...parts.indices));
   // The account panel itself must not stay mounted in an unauthorized disclosure.
   const canReadAccount=ctx.role==='edit';
@@ -155,6 +166,24 @@ export function createTradingHome(ctx,accountPanel,brief){
   updateReadout(climate,parts.hasSentiment?parts.sentiment:homeEmpty('市场情绪','数据不足，暂不判断',parts.sentiment),
    parts.hasEnvironment?parts.environment:homeEmpty('市场环境','尚无同日判断',parts.environment));
   updateReadout(riskFacts,parts.hasRisk?parts.risk:homeEmpty('市场风险','本期暂无可核对指标',parts.risk));
+  const cmd=homeCommandReadout(state,{role:ctx.role,positions});
+  updateReadout(command,
+   h('p',{class:'fy-home-command-headline','data-home-headline':''},h('strong',{},cmd.headline)),
+   h('div',{class:'fy-count-strip fy-home-command-cells'},cmd.cells.map(([label,value,detail])=>
+    h('div',{'data-home-cell':label},h('span',{},label),h('strong',{},value),h('small',{},detail)))),
+   h('div',{class:'fy-grid two'},
+    h('article',{class:'fy-item','data-home-focused':''},h('h3',{},'重点跟踪'),
+     h('p',{},cmd.focused.count===null?'未判定':'共 '+cmd.focused.count+' 只',' · ',cmd.focused.detail),
+     cmd.focused.names.length?h('p',{class:'fy-muted'},cmd.focused.names.join('、')):
+      h('p',{class:'fy-muted'},'当前名单未返回可展示名称'),
+     button('查看重点跟踪名单',()=>{if(live())ctx.navigate('opportunities','focused');},'quiet')),
+    h('article',{class:'fy-item','data-home-nextplan':''},h('h3',{},'次日计划'),
+     h('p',{},cmd.nextplan.summary),h('p',{class:'fy-muted'},cmd.nextplan.invalid),
+     button('查看次日计划',()=>{if(live())ctx.navigate('pulse','plans');},'quiet'))));
+  updateReadout(holdingScope,
+   h('p',{'data-holding-scope':'declared'},cmd.holding.declared),
+   h('p',{'data-holding-scope':'paper'},cmd.holding.paper),
+   ctx.role==='edit'?button('核对申报持仓',()=>{if(live()&&ctx.role==='edit')ctx.navigate('assets','holdings');},'quiet'):null);
   const accountMode=!canReadAccount?'locked':hasAccount?'ready':'missing';
   if(accountReady!==accountMode){
    portfolio.replaceChildren(accountMode==='ready'?accountPanel:accountMode==='missing'?homeEmpty('我的账户 · 模拟盘','本期暂无账户估值',accountPanel):homeEmpty('我的账户 · 模拟盘','仅研究账户可查看'));
@@ -168,10 +197,14 @@ export function createTradingHome(ctx,accountPanel,brief){
   const selected=lastLists.ranked.filter(item=>item.row.pickSource==='V6 策略命中');
   updateReadout(featured,h('h3',{},rankedScope?'系统精选 · '+selected.length+' 只 ':'系统精选 · 待核验 ',
     h('abbr',{class:'fy-term',tabindex:'0',title:'评分用于比较候选排序，最高展示三只。','aria-label':'什么是精选评分','data-help':'评分用于比较候选排序，最高展示三只。'},'?')),
-   ...(selected.length?selected.map(({row,why,readout})=>h('button',{type:'button',class:'fy-stock-card fy-home-stock','data-code':row.code,
-    onClick:event=>{if(live()&&lastRole===ctx.role)ctx.selectStock(row.code,row,event.currentTarget);}},h('strong',{},row.name||row.code),h('small',{},row.code),
-    h('b',{class:'fy-home-pick-score'},readout.score!==null?readout.score+' 分':'源端未提供评分'),
-    h('span',{class:'fy-home-pick-why'},why||'原记录未提供具体依据'),researchFacts(readout))):[h('p',{class:'fy-muted'},'尚无同日可核验的精选结果；有效零入选以上方后台决策回执为准。')]));
+   ...(selected.length?selected.map(({row,why,readout})=>h('article',{class:'fy-stock-card fy-home-stock','data-code':row.code},
+    h('button',{type:'button',class:'fy-home-stock-main',
+     onClick:event=>{if(live()&&lastRole===ctx.role)ctx.selectStock(row.code,row,event.currentTarget);}},
+     h('strong',{},row.name||row.code),h('small',{},row.code),
+     h('b',{class:'fy-home-pick-score'},readout.score!==null?readout.score+' 分':'源端未提供评分'),
+     h('span',{class:'fy-home-pick-why'},why||'原记录未提供具体依据')),
+    h('details',{class:'fy-fold-detail fy-home-stock-evidence'},h('summary',{},'证据与风险'),researchFacts(readout))))
+    :[h('p',{class:'fy-muted'},'尚无同日可核验的精选结果；有效零入选以上方后台决策回执为准。')]));
   paintSelection();
  }
  paintSelection();

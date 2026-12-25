@@ -6,6 +6,7 @@ import {createResearchStatusCard} from './research-status-card.mjs';
 import {createSealedResearchCatalogue} from './sealed-research-catalogue.mjs';
 import {similarCaseReadout} from './similar-case-readout.mjs';
 import {researchCutoffInput} from './product-workspaces.mjs';
+import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
 
 // Native, editor-only read model. All text is inserted as textContent by h().
 const arr=x=>Array.isArray(x)?x:[];
@@ -35,12 +36,12 @@ const details=(title,...children)=>h('details',{class:'fy-details'},h('summary',
 const rowTable=(defs,rows)=>table(defs.map(([name,get])=>({label:name,value:get})),arr(rows));
 function evidence(value,depth=0){
  if(value==null)return h('p',{class:'fy-muted'},'尚无归档证据。');
- if(typeof value!=='object')return h('p',{},text(value));
+ if(typeof value!=='object')return h('p',{},typeof value==='string'?scrubSensitiveString(value):text(value));
  if(depth>5)return h('p',{class:'fy-muted'},'完整层级可从私有导出查阅。');
  if(Array.isArray(value))return h('div',{class:'fy-stack'},value.length?value.slice(0,80).map((row,i)=>typeof row==='object'?details(text(row?.label||row?.name||row?.code||row?.id||('记录 '+(i+1))),evidence(row,depth+1)):h('p',{},text(row))):h('p',{class:'fy-muted'},'无记录。'),value.length>80?h('p',{},'页面展示前 80 项；完整记录保留在导出中。'):null);
  const scalars=[],nested=[];
  for(const [key,v]of Object.entries(value)){
-  if(/secret|password|webhook|otp|authorization|bearer|apiKey|cookie|credential|authCode|token|machineKey/i.test(key))continue;
+  if(isSensitiveKey(key))continue;
   if(v&&typeof v==='object')nested.push(details(label[key]||key,evidence(v,depth+1)));
   else scalars.push([label[key]||key,typeof v==='number'&&/At$|asOf/.test(key)?dateTime(v):v]);
  }
@@ -145,7 +146,7 @@ export function stratifiedConclusionLines(c){
    ' · 状态 '+stratifiedText(c.status)+' · 验证 '+stratifiedText(c.verificationStatus),
   '晋级正式策略：'+(promotion===false?'否（不晋级）':promotion===true?'原字段为是，须统一裁定，前端不晋级':'未判定')+
    ' · 影子工作者：'+identityBool(shadow,'原字段为可启用，须统一裁定','否（未启用）')+
-   ' · 已验证：'+identityBool(validated,'是','否')+
+   ' · 已验证：'+identityBool(validated,'原字段为是，须统一裁定','否')+
    (factor?' · 候选因子 '+identityText(factor.id)+' · 版本 '+identityText(factor.version):' · 候选因子：未判定（后端未返回 candidateFactor）'),
   '共同样本 '+(Number.isSafeInteger(c.commonSamples)&&c.commonSamples>=0?c.commonSamples:'未判定')+
    ' · 平均净变化 '+(finite(c.meanNetReturnPct)?pct(c.meanNetReturnPct):'未判定')+
@@ -171,7 +172,7 @@ export function stratifiedCandidateSummary(stratified){
   EVOLUTION_NINE_AXIS_NOTE,
   ...arr(stratified.limitations).filter(x=>typeof x==='string'&&x.trim()).map(x=>'限制：'+x)
  ];
- const allNotPromoted=stratified.conclusions.length>0&&stratified.conclusions.every(c=>c?.promotionEligible===false);
+ const allNotPromoted=stratified.conclusions.length>0&&stratified.conclusions.every(c=>c&&typeof c==='object'&&(Object.hasOwn(c,'promotionEligible')?c.promotionEligible:c.candidateFactor?.promotionEligible)===false);
  return {present:true,status:allNotPromoted?'candidate-research':'undetermined',conclusions,lines};
 }
 export function stratifiedPanel(stratified){

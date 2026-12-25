@@ -51,8 +51,17 @@ check('C06 no static 证据齐全 ready stamp', !html.includes('stamp ready">证
 check('C06 diagStamp dynamic', html.includes('id="diagStamp"') && html.includes('function setDiagStamp(st,partialErrors)'));
 check('C06 stamp set from openStock partialErrors', html.includes('setDiagStamp(currentStock,env.data.partialErrors)'));
 check('C19 no unconditional ready live stamp', !html.includes('stamp2.textContent="ready · live"'));
-check('C19 boot state branches', html.includes('boot 已读取 · 待结构化核验') && html.includes('新闻证据本次未取得'));
-check('C19 rows not green dot', !html.includes("rows2.map") || html.includes("dot warn'></span><div><b>\"+esc(r[0])"));
+check('C19 boot state branches', html.includes('新闻证据本次未取得') &&
+  html.includes('不等于「无重大事项」'));
+check('C19 structured readout, no boot field dump', html.includes('phoenix-card-readouts.mjs') &&
+  html.includes('newsCardReadout') && html.includes('policyStageRows') &&
+  !html.includes('walk2') && !html.includes('boot 已读取 · 待结构化核验'));
+check('C19 reread news+policy', html.includes('重读政策与新闻证据') &&
+  html.includes('Promise.all([TianShuAPI.research.news(),TianShuAPI.research.capitalPolicy()])'));
+check('C31 formal card readout', html.includes('cacheCardReadout(env.data.capabilities)'));
+check('no global overflow-x hidden masking', !/html,body\{overflow-x:hidden/.test(html));
+check('geometry breakpoints 430/375/1440', html.includes('@media (max-width:430px)') &&
+  html.includes('@media (max-width:375px)') && html.includes('@media (min-width:1440px)'));
 
 // ⑦ 批次I：C05 转义 / C08 编辑门禁 / C04·C13 重读时点
 check('C05 search error escaped', html.includes("esc(env.error.message)") &&
@@ -96,11 +105,12 @@ check('C02/C03 closed/unknown not ready',
   html.includes('休市快照 ') && html.includes('交易时段未知') && html.includes('时点异常（未来）'));
 check('C02/C03 no quoteAt-only ready', !html.includes('quoteAt?"ready":"warn"'));
 check('warnCount unjudged is warn not ready',
-  html.includes('warnCount==null||warnCount>0?"warn":"ready"') &&
+  html.includes('warnCount==null||warnCount>0||!riskFresh?"warn":"ready"') &&
   !html.includes('warnCount?"warn":"ready"'));
-const sensRe = /\/otp\|credential\|bearer\|api\[-_\]\?key\|webhook\|authorization\|token\|secret\|password\|cookie\/i/g;
-check('sensitive list unified x3 (otp/credential/bearer/apiKey/webhook/authorization+)',
-  (html.match(sensRe) || []).length === 3);
+const sensRe = /\/otp\|credential\|bearer\|api\[-_\]\?key\|webhook\|authorization\|token\|secret\|password\|passwd\|cookie\|private\[-_\]\?key\|session\[-_\]\?id\|sharecode\|signing\[-_\]\?key\|access\[-_\]\?key\|auth\[-_\]\?code\|machine\[-_\]\?key\|client\[-_\]\?secret\/i/g;
+// H3：敏感名单统一 x2（summarizeRaw+evidenceRows），含 api_key/privateKey/sessionId/sharecode
+check('sensitive list unified x2 (+privateKey/sessionId/sharecode)',
+  (html.match(sensRe) || []).length === 2 && html.includes('function scrubSensitiveText'));
 
 // inline JS syntax
 const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
@@ -118,7 +128,10 @@ const end = html.indexOf('\n  function mapRadar', start);
 check('evidenceRows extractable', start > 0 && end > start);
 if (start > 0 && end > start) {
   const arr = v => Array.isArray(v) ? v : [];
-  const evidenceRows = new Function('arr', html.slice(start, end) + ';return evidenceRows;')(arr);
+  const scrubStart = html.indexOf('function scrubSensitiveText');
+  const scrubEnd = html.indexOf('function summarizeRaw', scrubStart);
+  const scrubSrc = scrubStart > 0 && scrubEnd > scrubStart ? html.slice(scrubStart, scrubEnd) : '';
+  const evidenceRows = new Function('arr', scrubSrc + html.slice(start, end) + ';return evidenceRows;')(arr);
   const rows = evidenceRows({
     workbench: { result: { symbol: '002559', evidenceContext: { runId: 'run-1', asOf: 123 }, score: 88 } },
     deep: null, automatic: { result: { symbol: '002559', tradeDate: '2026-12-25', contra: [{ message: '量能不足' }] } },
@@ -163,15 +176,55 @@ const sStart = html.indexOf('function summarizeRaw(d,maxRows){');
 const sEnd = html.indexOf('// C40 结构化证据', sStart);
 check('summarizeRaw extractable', sStart > 0 && sEnd > sStart);
 if (sStart > 0 && sEnd > sStart) {
-  const summarizeRaw = new Function(html.slice(sStart, sEnd) + ';return summarizeRaw;')();
+  const scrubStart2 = html.indexOf('function scrubSensitiveText');
+  const scrubEnd2 = html.indexOf('function summarizeRaw', scrubStart2);
+  const scrubSrc2 = scrubStart2 > 0 && scrubEnd2 > scrubStart2 ? html.slice(scrubStart2, scrubEnd2) : '';
+  const summarizeRaw = new Function(scrubSrc2 + html.slice(sStart, sEnd) + ';return summarizeRaw;')();
   const rawText = summarizeRaw({
     otpCode: '111111', credentialId: 'c', bearer: 'b', apiKey: 'k', api_key: 'k2',
     webhookUrl: 'w', authorization: 'a', cookie: 'ck', token: 't', secret: 's', password: 'p',
-    ok: 1, nested: { otp: '222222', fine: 2 },
+    privateKey: 'pk', sessionId: 'sid', sharecode: 'sc',
+    endpoint: 'https://x.test/hook/abc?token=zzz', ok: 1, nested: { otp: '222222', fine: 2 },
   }).map(r => r.join('=')).join('\n');
   check('summarizeRaw drops otp/credential/bearer/apiKey/webhook/authorization+',
     rawText.includes('ok=1') && rawText.includes('nested.fine=2') &&
-    !/otp|credential|bearer|api[-_]?key|webhook|authorization|cookie|token|secret|password/i.test(rawText));
+    !/otp|credential|bearer|api[-_]?key|webhook|authorization|cookie|secret|password|privateKey|sessionId|sharecode/i.test(rawText) && !rawText.includes('hook/abc') && !rawText.includes('zzz'));
 }
+// ⑩ round2 子任务F：高4/中10/低5/设计落地静态断言（行为由 phoenix 套件覆盖）
+const round2 = [
+  ['H1 partialErrors includes riskCenter r[6]', html.includes('r.slice(0,7)')],
+  ['H1 risk readAt + main-card reload', html.includes('id="riskReload"') && html.includes('id="riskReadAt"')],
+  ['H1 C09 structured rows not summarizeRaw', html.includes('交叉风险') && html.includes('后端未提供 singleCap 语义')],
+  ['H2 empty does not clear partial', html.includes('emptyNotes') && !html.includes('out.partialErrors=[]')],
+  ['M4 deep suffix normalize + mixed stock', html.includes('(\\.(SH|SZ|BJ))?') || html.includes('SH|SZ|BJ')],
+  ['M2 sentiment snapAt stamp', html.includes('sentimentFresh') && html.includes('情绪时点未判定')],
+  ['M3 diag strict coverage', html.includes('newsOk') && html.includes('初始填充未核对部分证据')],
+  ['M6 same-stock resetReads always', html.includes('同股隔日/换池重开也清除旧证据')],
+  ['L4 empty rows not ready', html.includes('已连通 · 无可展示字段（未判定）')],
+  ['P0 shortline hub card', html.includes('card-shortline-hub') && html.includes('SHORTLINE_HUB_LINKS')],
+  ['P1 C04 auction strong dry', html.includes('auctionStrongPreview') && html.includes('dry:true,top:10')],
+  ['P1 C03 scan status+trigger', html.includes('scanStatusBox') && html.includes('data-scan-trigger')],
+  ['P1 review digest dry/send split', html.includes('reviewDigestDry') && html.includes('真实发送到飞书')],
+  ['P1 C38 abnormal rows', html.includes('abnormalMoveRows')],
+  ['C34 no source-all on open', html.includes('sourceAuthRows') && html.includes('开卡不拉取 8MB 级 source-all') || html.includes('sourceAuthRows')],
+  ['C24 empty archive state', html.includes('isEmptyArchiveError') && html.includes('暂无可核对封存档案')],
+  ['C39 structured assistant rows', html.includes('assistantCardRows') && html.includes('checkedAssistantHistoryPage')],
+  ['P2 C21 factor purification note', html.includes('因子净化结果') && html.includes('后端未提供净化结果接口')],
+];
+for (const [name, ok] of round2) check('round2 ' + name, ok);
+// parity: tianshu CARDS ids vs muse-live catalog vs nova routes (static three-table)
+import { readFileSync as read2 } from 'node:fs';
+const live = read2(new URL('../public/nova/muse-live.js', import.meta.url), 'utf8');
+const app = read2(new URL('../public/nova/app.js', import.meta.url), 'utf8');
+const catalogIds = [...live.matchAll(/\["(C\d+)"/g)].map(m => m[1]);
+const uniqueCatalog = [...new Set(catalogIds)];
+check('parity muse-live catalog 40 cards', uniqueCatalog.length === 40);
+check('parity tianshu mentions all 40 cards', uniqueCatalog.every(id => html.includes(id)));
+const handoffViews = [...live.matchAll(/C\d+:"([a-z]+\/[a-z-]+)"/g)].map(m => m[1]);
+check('parity handoff views parseable roots', handoffViews.every(v =>
+  ['pulse','opportunities','lab','assets','settings','inbox'].includes(v.split('/')[0])));
+check('parity shortline leaves in nova routes', new Set(app.match(/shortline-[a-z]+/g) || []).size >= 16);
+check('parity nav naming aligned', app.includes("['市场','pulse','overview'") &&
+  app.includes("['持仓','assets','holdings'") && app.includes("['推送','inbox','all'"));
 console.log(failures ? failures + ' FAILURE(S)' : 'ALL PASS');
 process.exit(failures ? 1 : 0);

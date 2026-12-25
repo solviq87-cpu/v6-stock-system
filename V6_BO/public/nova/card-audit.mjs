@@ -63,7 +63,7 @@ function unavailableReason(path,value){
  if(path==='/api/learn-fused'&&value.report?.ready===false&&value.report.fusedN===0&&
     value.report.rows?.every?.(x=>x.rawN===0&&x.fusedN===0))return '尚无历史学习样本，未计算命中率';
  if(path==='/api/reference-strategy-stats'&&value.items&&Object.keys(value.items).length&&
-    Object.values(value.items).every(x=>x?.status==='unavailable'))return '暂无可核验的策略统计';
+    Object.values(value.items).every(x=>x?.status==='unavailable'))return '暂无可确认的策略统计';
  return null;
 }
 function validDay(value,limit){
@@ -98,7 +98,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
   const state=await read('/api/state');
   if(state?.sessionRole!==role||state.authenticated!==true||state.snapshotSchemaVersion!==1||!state.marketClock?.day)throw new Error('无法确认身份或市场日期，请刷新后重试');
   const projected=projectStateRead(state);
-  if(payloadRejection(projected.state))throw new Error('状态证据无效');
+  if(payloadRejection(projected.state))throw new Error('数据状态异常');
   return {...projected,state:historicalDisplay(projected.state)};
  };
  const {state,excluded}=await snapshot(),day=state.marketClock.day;
@@ -118,7 +118,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    active.throwIfAborted();
    const request=queue.shift(),{path}=request;
    if(!date&&dated.has(path)){
-    failures.set(path,'缺少可验证的交易日');
+    failures.set(path,'缺少可确认的交易日');
     progress(++done,total);
     continue;
    }
@@ -143,7 +143,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
      if(!rules.closeSnapshotId||rules.closeSnapshotId!==state.closeScan?.snapshotId||
         rules.result.evidence?.closeSnapshotId!==rules.closeSnapshotId||
         !verifiedCloseRules(rules,code,date)||!Number.isSafeInteger(rules.result.asOf))
-       throw Error('策略原档批次不符');
+       throw Error('策略原始记录批次不符');
      url=path+'?'+new URLSearchParams({symbol:code,provider:history.provider,asOf:rules.result.asOf,
        observationHash:history.hash,view:'bars'});
     }
@@ -151,7 +151,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     received=true;
     if(history&&(!archiveMatches(raw?.result,code,history.provider)||raw.result.history.tradeDate!==date||
        raw.result.observation.observationHash!==history.hash||raw.result.observation.observedAt!==history.receivedAt||
-       raw.result.asOf!==rules.result.asOf))throw Error('原档版本或时点不符');
+       raw.result.asOf!==rules.result.asOf))throw Error('原始记录版本或时间不符');
     if(reference){
      if(!strategy)checkCloseStock(raw,reference);
      else if(raw.closeSnapshotId!==reference.snapshot)throw Error('策略批次与日线不一致');
@@ -161,7 +161,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(labels)labelFacts(raw,state.closeScan);
     if(digest)digestFacts(state,raw);
     if(close)checkedPage(path,state.closeScan,raw);
-    if(path==='/api/stock-news-risk'&&raw?.code!==code)throw Error('新闻证据与所选证券不一致');
+    if(path==='/api/stock-news-risk'&&raw?.code!==code)throw Error('新闻数据与所选证券不一致');
     let value=path==='/api/opportunity-radar/receiver'?receiverAuditReceipt(raw,date):
      path==='/api/paper/execution-score'?executionScoreReceipt(raw,results.get('/api/paper'),date):
      path==='/api/holdings'?declaredBookForReview(raw):
@@ -181,7 +181,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
       throw Error('模拟执行日期不符');
     const rejection=cardReadIssue(path,value);
     const reason=unavailableReason(path,value);
-    if(value==null||rejection)failures.set(path,reason?'业务条件未满足 · '+reason:'回包未通过 · '+(rejection||'缺失'));
+    if(value==null||rejection)failures.set(path,reason?'业务条件未满足 · '+reason:'数据异常 · '+(rejection||'缺失'));
     else {
      if(path==='/api/push-log'){
       const {result:ignored,...listing}=value;
@@ -208,7 +208,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(error.status===200&&['/api/strategy/dashboard','/api/v6/matches'].includes(path)&&
        error.body?.closeReview?.kind==='local-close-review')diagnostics.set(path,error.body);
     failures.set(path,error.status===200?'业务条件未满足':error.status?'HTTP '+Number(error.status):
-     received?'回包未通过 · 已收到响应，未通过本地证据核验':'请求失败或超时');
+     received?'数据异常 · 已收到响应，内容与预期不符':'请求失败或超时');
    }
    active.throwIfAborted();
    progress(++done,total);
@@ -226,10 +226,10 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  queue.push(...requests.filter(r=>shared(r)&&!archiveRequest(r)),...requests.filter(archiveRequest));
  await worker();
  const final=(await snapshot()).state;
- if(final.closeScan?.snapshotId!==state.closeScan?.snapshotId||final.marketClock.day!==day||(final.snapshotDay||null)!==(state.snapshotDay||null)||final.localCloseBreadth?.day!==state.localCloseBreadth?.day)throw new Error('市场日期已变更，请重新核验');
+ if(final.closeScan?.snapshotId!==state.closeScan?.snapshotId||final.marketClock.day!==day||(final.snapshotDay||null)!==(state.snapshotDay||null)||final.localCloseBreadth?.day!==state.localCloseBreadth?.day)throw new Error('市场日期已变更，请重新查看');
  if(state.opportunityRadar&&JSON.stringify(state.opportunityRadar.items)!==JSON.stringify(final.opportunityRadar?.items)){
   delete state.opportunityRadar;
-  excluded.push({key:'opportunityRadar',reason:'原档已变更，请重新核对'});
+  excluded.push({key:'opportunityRadar',reason:'原始记录已变更，请重新核对'});
  }
  // A reference read can populate the separate close receipt during this batch.
  if(state.dashboard?.historicalOnly&&final.dashboard?.historicalOnly&&
@@ -245,16 +245,16 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    if(diagnostics.has(path))raw[path]=diagnostics.get(path);
    if(value!=null)table[path]=value;
    const empty=path==='/api/opportunity-radar/receiver'&&value&&!['observed','valid-empty'].includes(value.result.status)?
-      '已核对接收设置，扫描结果尚未核实':
-    path==='/api/research/workspace'&&value?.result?.status==='empty'?'暂无该证券的封存研究':
+      '已确认接收设置，扫描结果尚未确认':
+    path==='/api/research/workspace'&&value?.result?.status==='empty'?'暂无该证券的历史研究记录':
     path==='/api/holdings'&&value?.valuationStatus==='empty'&&value.items?.length===0?'暂无手工申报持仓':
     path==='/api/fast-stock-moves/watch'&&value?.items?.length===0?'尚未设置异动关注':
     path==='/api/push-log'&&value?.log?.length===0?'暂无推送记录':
     path.startsWith('/api/paper/execution-')&&value?.dailyReport?.report?.score?.status==='无冻结计划'?'模拟账户无冻结计划，不计算评分':'';
    const omitted=empty?' · '+empty:value?.result?.scope==='closing-measurements'?' · 收盘量价与规则覆盖，不含知识库':
     value?.result?.source==='eastmoney+tencent'&&path==='/api/close-review-evidence'?' · 收盘两池逐股核对':
-    ['dated-close-scan','dated-close-digest','dated-close-labels','dated-close-sectors'].includes(value?.source)?' · 历史收盘复算':path==='/api/reference-indexes'&&value?.historicalOnly?' · 原时点收盘参考，不可交易':path==='/api/state'&&excluded.length?' · 未采信 '+excluded.map(x=>x.key+'('+x.reason+')').join('、'):'';
-   routes.push({path,reason:failures.get(path)??(table[path]?'已读取'+omitted:'回包未通过')});
+    ['dated-close-scan','dated-close-digest','dated-close-labels','dated-close-sectors'].includes(value?.source)?' · 历史收盘复算':path==='/api/reference-indexes'&&value?.historicalOnly?' · 原时点收盘参考，不可交易':path==='/api/state'&&excluded.length?' · 未采用 '+excluded.map(x=>x.key+'('+x.reason+')').join('、'):'';
+   routes.push({path,reason:failures.get(path)??(table[path]?'已读取'+omitted:'数据异常')});
   }
   const context={role,...params,tradeDay:date,now:Date.now()};
   const check=verifyCardWithTier(cardId,table,context);
@@ -293,7 +293,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    if((cardId==='C10'||cardId==='C27')&&role==='edit')facts.push(...paperCardCheck(results));
   }catch{
    radarFacts=null;
-   facts=['本卡证据结构无法核对，未展示结论。'];
+   facts=['本卡数据结构异常，未展示结论；异常原因：结构无法核对。'];
   }
   const fields=(check.fieldStates??[]).map(f=>{
    const data=table[f.route];
@@ -309,19 +309,31 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  return {day,date,code,cards};
 }
 
+// 数据状态业务口径：内部状态码只在详情中对照，正文先说人话。
+export function fieldStateLabel(state){
+ return {ok:'数据正常',consumed:'已采用',conflict:'数据冲突，待核对',missing:'数据缺失',
+  invalid:'数据异常',rejected:'数据被拒绝',stale:'数据已过期',simulated:'模拟数据',
+  undetermined:'待确认',unknown:'待确认'}[state]||state||'待确认';
+}
+// 卡片汇总：异常卡逐张计数，缺项不补零、不把待确认算正常。
+export function cardDataSummary(cards){
+ const abnormal=cards.filter(card=>card.issues>0||
+  card.fields?.some(f=>f.state!=='ok'&&!f.empty)).length;
+ return {total:cards.length,abnormal,normal:cards.length-abnormal};
+}
 function dependencyPanel(ctx,code){
- const query=h('input',{type:'search','aria-label':'查找指标依赖',placeholder:'原编号、字段、接口或卡片'}),
-  select=h('select',{'aria-label':'字段契约',style:'max-width:100%'}),
+ const query=h('input',{type:'search','aria-label':'查找指标依赖',placeholder:'编号、数据项、接口或卡片'}),
+  select=h('select',{'aria-label':'数据项说明',style:'max-width:100%'}),
   description=h('div',{}),status=h('p',{role:'status'}),receipt=h('div',{'aria-live':'polite'});
  let all=[],selected,run;
  const reset=()=>{run?.abort();run=null;receipt.replaceChildren();read.disabled=selected?.method!=='GET';};
- const read=button('核对所选字段',async()=>{
+ const read=button('查看所选数据项状态',async()=>{
   reset();
   const row=selected;
   if(!row||row.method!=='GET'||ctx.role!=='edit'||ctx.signal.aborted)return;
-  if(!/^\d{6}$/.test(code.value.trim())){receipt.textContent='请先输入六位核验证券代码。';return;}
+  if(!/^\d{6}$/.test(code.value.trim())){receipt.textContent='请先输入六位证券代码。';return;}
   const current=run=new AbortController();
-  read.disabled=true;receipt.textContent='正在核对原接口和快照…';
+  read.disabled=true;receipt.textContent='正在读取数据来源与更新时间…';
   try{
    const report=await readCardEvidence({api:ctx.api,role:ctx.role,code:code.value.trim(),
     signal:current.signal,onlyPaths:[row.route]});
@@ -333,7 +345,7 @@ function dependencyPanel(ctx,code){
      const route=card?.routes.find(r=>r.path===row.route),field=card?.fields.find(f=>f.route===row.route&&f.field===row.field);
      const [label,...detail]=(route?.reason||'未读取').split(' · ');
      if(detail.length)reasons.add(detail.join(' · '));
-     const verdict=field?.empty?'暂无个人记录':field?.state==='ok'?'字段符合':field?.state==='conflict'?'跨字段冲突，待核对':field?.state||'未判定';
+     const verdict=field?.empty?'暂无个人记录':field?.state==='ok'?'数据正常':field?.state==='conflict'?'数据冲突，待核对':fieldStateLabel(field?.state);
      return h('p',{},id+' · '+label+' · '+verdict);
     }));
    if(row.field==='opportunityRadar.items[]'){
@@ -341,7 +353,7 @@ function dependencyPanel(ctx,code){
     if(summary)receipt.append(h('details',{'data-radar-audit':''},h('summary',{},summary),records.map(line=>h('p',{},line))));
    }
    if(reasons.size)receipt.append(h('details',{},h('summary',{},'数据范围与排除原因'),...[...reasons].map(x=>h('p',{},x))));
-  }catch{if(current===run)receipt.textContent='会话、行情或接口证据未能核对，请重新读取。';}
+  }catch{if(current===run)receipt.textContent='会话、行情或数据来源未能确认，请重新读取。';}
   finally{current.abort();if(current===run){run=null;read.disabled=false;}}
  });
  function show(){
@@ -357,61 +369,65 @@ function dependencyPanel(ctx,code){
    h('p',{},row.timing),
    ...links('上级字段 ',row.parents),...links('同口径核对依据（仅供复核） ',row.checks),
    ...links('直接受影响字段 ',row.affected),
-   h('p',{},'证据异常时需复核 '+row.impact+'，不可据此推断未命中。'),
+   h('p',{},'数据异常时需复核 '+row.impact+'，不可据此推断未命中。'),
    ...row.cards.map(id=>{
     const url=cardWorkspace(id,ctx.role),label=id+' '+registry.cards.find(c=>c.id===id).name;
     return url?h('p',{},h('a',{href:url},label)):h('p',{},label);
    }));
-  if(row.method!=='GET')receipt.textContent='仅查看写入契约，不提交操作。';
+  if(row.method!=='GET')receipt.textContent='仅查看写入说明，不提交操作。';
  }
  function filter(){
   const key=query.value.trim().toLowerCase();
   const exact=all.find(r=>r.id.toLowerCase()===key);
   const rows=exact?[exact]:all.filter(r=>[r.id,r.interface,r.field,r.meaning,r.impact,r.calc,...r.deps].some(s=>s.toLowerCase().includes(key)));
   select.replaceChildren(...rows.map(r=>h('option',{value:r.id},r.id+' · '+r.meaning+' · '+r.interface+' '+r.field)));
-  status.textContent='匹配 '+rows.length+' / '+all.length+' 个字段。契约说明不代表实测通过。';
+  status.textContent='匹配 '+rows.length+' / '+all.length+' 个数据项。说明文字不代表当前数据正常，状态以读取结果为准。';
   show();
  }
  try{all=fieldDependencies();filter();}
- catch{status.textContent='字段依赖无法核对，已停止本项查询。';read.disabled=true;}
+ catch{status.textContent='数据依赖关系无法确认，已停止本项查询。';read.disabled=true;}
  query.addEventListener('input',filter);select.addEventListener('change',show);
  return {reset,element:h('details',{class:'fy-details'},h('summary',{},'指标依赖与异常影响'),
   h('div',{class:'fy-stack'},query,status,select,description,read,receipt))};
 }
 
 export function cardAuditPanel(ctx){
- const input=h('input',{'aria-label':'核验证券代码',inputmode:'numeric',maxlength:6,value:ctx.stock||'',placeholder:'六位证券代码'});
+ const input=h('input',{'aria-label':'证券代码',inputmode:'numeric',maxlength:6,value:ctx.stock||'',placeholder:'六位证券代码'});
  const status=h('p',{role:'status'}),list=h('div',{class:'fy-stack'});
  let run,day=ctx.state?.marketClock?.day,scanId=ctx.state?.closeScan?.snapshotId;
  const dependencies=dependencyPanel(ctx,input);
  const reset=()=>{dependencies.reset();run?.abort();run=null;start.disabled=false;list.replaceChildren();status.textContent='';};
- const start=button('核验 40 张卡片',async()=>{
+ const start=button('查看 '+registry.cards.length+' 张卡片数据状态',async()=>{
   reset();
   const current=run=new AbortController();
   start.disabled=true;
-  status.textContent='正在核对服务端身份与市场日期…';
+  status.textContent='正在确认身份与市场日期…';
   try{
    const report=await readCardEvidence({api:ctx.api,role:ctx.role,code:input.value.trim(),signal:current.signal,
     progress:(n,total)=>{status.textContent='正在读取 '+n+' / '+total;}});
    if(run!==current)return;
    day=report.day;
-   status.textContent=report.code+' · 系统日期 '+day+' · 查询交易日 '+(report.date||'待核')+' · 以下为字段核验结果，数据时点以各卡来源为准。';
+   status.textContent=report.code+' · 系统日期 '+day+' · 数据日期 '+(report.date||'待确认')+' · 更新时间以各卡数据来源为准，异常原因在各卡详情中。';
+   const totals=cardDataSummary(report.cards);
+   list.append(h('p',{role:'status'},'数据状态汇总：共 '+totals.total+' 张卡 · 正常 '+totals.normal+' 张 · 有异常或待确认 '+totals.abnormal+' 张；逐卡详情见下。'));
    for(const card of report.cards){
     const destination=cardWorkspace(card.cardId,ctx.role);
     const ok=card.fields.filter(f=>f.state==='ok').length;
-    const summary=card.fields.length?'字段符合 '+ok+'/'+card.fields.length:card.cardId==='C36'?'本机偏好':card.facts.length?'查看专项核验':'无逐字段契约';
+    const summary=card.fields.length?'数据正常 '+ok+'/'+card.fields.length+' 项':card.cardId==='C36'?'本机偏好':card.facts.length?'查看详情':'无逐项数据';
     list.append(h('details',{class:'fy-details',dataset:{cardAudit:card.cardId}},
-     h('summary',{},card.cardId+' '+card.name+' · '+summary+(card.issues?' · 待核对 '+card.issues:'')),
+     h('summary',{},card.cardId+' '+card.name+' · '+summary+(card.issues?' · 异常 '+card.issues+' 项':'')),
      destination?h('a',{href:destination},'打开工作区'):null,
      card.facts.map(line=>h('p',{},line)),
      ['C06','C19','C40'].includes(card.cardId)?issuerNote(ctx.api,report.code,{day:report.date,snapshot:scanId}):null,
-     card.routes.map(r=>h('p',{},r.path+' · '+r.reason)),
-     card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+f.state+(f.state==='conflict'?' · 跨字段冲突，待核对':'')+(f.empty?' · 暂无个人记录，不计实值':''))),
-     card.present?.length?h('p',{},'已见字段 '+card.present.join('、')):null,
-     card.absent?.length?h('p',{},'未见字段 '+card.absent.join('、')):null));
+     h('details',{class:'fy-details'},h('summary',{},'数据来源与异常原因'),
+      card.routes.map(r=>h('p',{},r.path+' · '+r.reason))),
+     h('details',{class:'fy-details'},h('summary',{},'逐项数据状态'),
+      card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+(f.empty?'暂无个人记录，不计实值':fieldStateLabel(f.state)))),
+      card.present?.length?h('p',{},'已返回数据项 '+card.present.join('、')):null,
+      card.absent?.length?h('p',{},'未返回数据项 '+card.absent.join('、')):null)));
    }
   }catch(error){
-   if(run===current)status.textContent=/^\d{6}$/.test(input.value.trim())?'核验中止，请检查会话和市场日期后重试':'请输入六位证券代码';
+   if(run===current)status.textContent=/^\d{6}$/.test(input.value.trim())?'查看中止，请检查会话和市场日期后重试':'请输入六位证券代码';
   }finally{current.abort();if(run===current)start.disabled=false;}
  });
  input.addEventListener('input',reset);
@@ -422,6 +438,6 @@ export function cardAuditPanel(ctx){
    reset();day=next?.marketClock?.day;scanId=next?.closeScan?.snapshotId;
   }
  });
- return h('section',{class:'fy-panel',style:'overflow-wrap:anywhere'},h('h2',{},'业务卡片数据核验'),
-  h('p',{},'仅读取当前身份可见的数据。写操作与正式验收单独核对。'),input,start,status,dependencies.element,list);
+ return h('section',{class:'fy-panel',style:'overflow-wrap:anywhere'},h('h2',{},'卡片数据状态'),
+  h('p',{},'数据来源：当前身份可见的业务数据，只读查看，不修改任何内容；先看汇总，更新时间与异常原因在各卡详情中。'),input,start,status,dependencies.element,list);
 }

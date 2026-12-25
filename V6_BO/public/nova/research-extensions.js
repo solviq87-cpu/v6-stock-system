@@ -10,19 +10,20 @@ import {renderAdvancedAccountRisk} from './advanced-risk-view.js';
    existing service contract; no legacy page/controller is loaded. */
 import {h,button,section,field,note,empty,table,format,dateTime,safeLink} from './ui.js';
 import {renderWorkbookImport} from './workbook-view.js';
+import {redactSensitive,isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
 const arr=value=>Array.isArray(value)?value:[];
 const val=value=>value==null||value===''?'未知':String(value);
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const editor=ctx=>ctx.role==='edit'||ctx.canEdit===true;
 const facts=rows=>h('dl',{class:'fy-facts'},rows.map(([label,value])=>h('div',{class:'fy-fact'},h('dt',{},label),h('dd',{},val(value)))));
 const metric=rows=>h('div',{class:'fy-grid'},rows.map(([label,value])=>h('article',{class:'fy-metric'},h('small',{},label),h('strong',{},val(value)))));
-function exportResult(result,name='fayo-research.json'){const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'})),a=h('a',{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportResult(result,name='fayo-research.json'){const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(result),null,2)],{type:'application/json'})),a=h('a',{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function evidence(title,value){
  const root=h('details',{class:'fy-details'},h('summary',{},title));
  if(value==null){root.append(h('p',{},'尚无证据。'));return root;}
- if(Array.isArray(value)){for(const row of value){if(row&&typeof row==='object')root.append(facts(Object.entries(row).filter(([key,v])=>!/secret|password|webhook|otp|authorization|bearer|apiKey|cookie|credential|authCode|token|machineKey/i.test(key)&&(v==null||typeof v!=='object'))));else root.append(h('p',{},val(row)));}}
- else if(typeof value==='object')for(const [key,item]of Object.entries(value)){if(/secret|password|webhook|otp|authorization|bearer|apiKey|cookie|credential|authCode|token|machineKey/i.test(key))continue;root.append(item&&typeof item==='object'?evidence(key,item):h('p',{},key+'：'+val(item)));}
- else root.append(h('p',{},val(value)));return root;
+ if(Array.isArray(value)){for(const row of value){if(row&&typeof row==='object')root.append(facts(Object.entries(row).filter(([key,v])=>!isSensitiveKey(key)&&(v==null||typeof v!=='object'))));else root.append(h('p',{},val(row)));}}
+ else if(typeof value==='object')for(const [key,item]of Object.entries(value)){if(isSensitiveKey(key))continue;root.append(item&&typeof item==='object'?evidence(key,item):h('p',{},key+'：'+val(item)));}
+ else root.append(h('p',{},typeof value==='string'?scrubSensitiveString(value):val(value)));return root;
 }
 function pane(ctx,title,description){
  const status=note('尚未读取；不会自动启动任务。'),output=h('div',{class:'fy-stack'}),actions=h('div',{class:'fy-toolbar'}),root=section(title,description,actions,status,output);let revision=0;

@@ -1,3 +1,4 @@
+import {redactSensitive} from './phoenix-sensitive.mjs';
 import {relativeCharts} from './relative-charts.mjs';
 import {readCardArchive} from './research-card-archive.mjs';
 import {readAutomatic,researchCode} from './automatic-research.js';
@@ -28,7 +29,7 @@ function miniCandles(rows){
     svg.append(line,rect);
   }return svg;
 }
-const exportJSON=(name,value)=>{const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);};
+const exportJSON=(name,value)=>{const blob=new Blob([JSON.stringify(redactSensitive(value),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);};
 function sourceInput(label){const file=input('file',{accept:'.csv','aria-label':label});return {file,element:field(label,file)};}
 const strategyNames=['首板套利','连板接力','断板反包','龙头首阴','二波启动','龙头战法','弱转强','半路','分歧低吸','尾盘套利'];
 

@@ -37,8 +37,8 @@ test('missing candidate identity fields stay undetermined instead of formal',()=
 });
 
 test('push throttle never reports ok from missing or reached quota',()=>{
-  assert.match(pushThrottleLine(null),/推送节流未判定.*不标正常/);
-  assert.match(pushThrottleLine({}),/未判定/);
+  assert.match(pushThrottleLine(null),/推送节流暂未取得.*不标正常/);
+  assert.match(pushThrottleLine({}),/暂未取得/);
   const reached=pushThrottleLine({used:10,quota:10,left:0,throttled:3,lowProb:2,
     maxPerCode:2,cooldownMin:30,day:'20261225'});
   assert.match(reached,/已达今日上限/);
@@ -57,8 +57,8 @@ test('sector coverage keeps denominator, rejected rows and partial scope',()=>{
   assert.match(partial,/数据年龄 42 秒/);
   assert.match(partial,/部分覆盖，不代表全板块/);
   const missing=sectorCoverageLine({rows:[],total:0,rejected:[]},{});
-  assert.match(missing,/覆盖率 未判定（无原始分母，不标 0% 或 100%）/);
-  assert.match(missing,/数据年龄 未判定/);
+  assert.match(missing,/覆盖率 暂未取得（无原始分母，不标 0% 或 100%）/);
+  assert.match(missing,/数据年龄 暂未取得/);
 });
 
 test('data quality lines combine push throttle and sector coverage from state',()=>{
@@ -126,18 +126,19 @@ test('candidate identity in dailyMarketDetails is gated on movement validity',()
   assert.doesNotMatch(source,/^\s*candidateIdentityNode\(path,true\),/m);
 });
 
-test('evidence dumps share one sensitive-key filter, including the array branch',()=>{
-  const sensitive='/secret|password|webhook|otp|authorization|bearer|apiKey|cookie|credential|authCode|token|machineKey/i';
+test('evidence dumps share one sensitive-key filter, including the array branch',async()=>{
+  // H3：统一 phoenix-sensitive 模块（api_key/privateKey/sessionId/sharecode 等）
   const evolution=fs.readFileSync(path.join(here,'../public/nova/evolution-view.js'),'utf8');
   const research=fs.readFileSync(path.join(here,'../public/nova/research-extensions.js'),'utf8');
-  // market renderEvidence, evolution evidence, research evidence object+array branches
-  assert.equal(source.split(sensitive).length-1,1,'market renderEvidence');
-  assert.equal(evolution.split(sensitive).length-1,1,'evolution evidence');
-  assert.equal(research.split(sensitive).length-1,2,'research evidence object and array branches');
-  assert.match(research,/Object\.entries\(row\)\.filter\(\(\[key,v\]\)=>!\/secret\|/,'array branch filters by key');
-  const re=new RegExp(sensitive.slice(1,-2),'i');
+  for(const [label,text] of [['market',source],['evolution',evolution],['research',research]]){
+    assert.match(text,/phoenix-sensitive\.mjs/,label+' imports shared filter');
+    assert.match(text,/isSensitiveKey/,label+' uses isSensitiveKey');
+  }
+  const {isSensitiveKey}=await import('../public/nova/phoenix-sensitive.mjs');
   for(const key of ['clientSecret','password','webhookUrl','otpCode','Authorization','bearerToken',
-    'apiKey','sessionCookie','credentialId','authCode','accessToken','machineKey'])
-    assert.ok(re.test(key),key);
-  for(const key of ['code','name','score','source','evidenceCount'])assert.ok(!re.test(key),key);
+    'apiKey','api_key','sessionCookie','sessionId','credentialId','authCode','accessToken',
+    'machineKey','privateKey','sharecode'])
+    assert.ok(isSensitiveKey(key),key);
+  for(const key of ['code','name','score','source','evidenceCount'])
+    assert.ok(!isSensitiveKey(key),key);
 });

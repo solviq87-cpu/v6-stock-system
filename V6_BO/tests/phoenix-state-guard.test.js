@@ -16,7 +16,7 @@ function extractCondition(pattern,label){
 }
 // sharedMarketRead: attaches state.marketQuoteGovernance for kind==='state'.
 const stateCondition=extractCondition(
-  /if\((kind==='state'&&[^\n]*\n[^\n]*quoteGovernance)\)\s*\n\s*state\.marketQuoteGovernance=acquisition\.quoteGovernance;/,
+  /if\((kind==='state'&&[\s\S]*?quoteGovernance)\)\s*\n\s*state\.marketQuoteGovernance=acquisition\.quoteGovernance;/,
   '/api/state');
 // /api/diag: attaches diag.marketQuoteGovernance under the same receipt.
 const diagCondition=extractCondition(

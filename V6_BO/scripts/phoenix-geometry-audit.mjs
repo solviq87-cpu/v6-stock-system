@@ -151,22 +151,39 @@ function estimateHeight(decls, baseDecls) {
 function checkBreakpoints(surface, rules, texts, out) {
   const mediaConds = [...new Set(rules.flatMap((r) => r.media))];
   const jsText = Object.values(texts).join("\n");
+  // 补验收B 分类修正（依据：里程碑2要求的是 375/402/430/1024/1280/1440
+  // 矩阵实测，不是每个宽度各写一条媒体查询；流式布局由更宽的 max-width
+  // 查询覆盖即生效，为凑显式断点加空查询属形式主义）。显式/覆盖/桌面基础
+  // 布局均判覆盖 PASS，矩阵未实测另列未验证；但固定宽布局（html/body/
+  // main/.shell 等 width/min-width 超过该宽度且无覆盖查询）仍 FAIL。
+  const fixedLayout = rules.filter((r) =>
+    /^(html|body|main|\.shell|#shell|#main)$/.test(r.selector) &&
+    [px(r.decls.width), px(r.decls["min-width"])].some((v) => v != null));
   for (const w of BREAKPOINTS) {
     const explicitMedia = mediaConds.filter((c) => new RegExp(`(?:max|min)-width\\s*:\\s*${w}px`).test(c));
     const explicitJs = new RegExp(`innerWidth\\s*(?:>=|>|<=|<|===?)\\s*${w}\\b|matchMedia\\([^)]*${w}px`).test(jsText);
-    // 覆盖关系仅作说明：max-width≥w 的查询在该宽度生效，桌面宽度靠基础布局。
     const covering = mediaConds.filter((c) => {
       const m = c.match(/max-width\s*:\s*([\d.]+)px/);
       return m && Number(m[1]) >= w;
     });
-    if (explicitMedia.length || explicitJs) {
-      out.push({ surface, check: `断点 ${w}px 显式存在`, status: "PASS",
-        detail: explicitMedia.length ? `@media ${explicitMedia.join(" / ")}` : `JS innerWidth 与 ${w} 比较（双版本切换）` });
+    const fixedWide = fixedLayout.filter((r) =>
+      [px(r.decls.width), px(r.decls["min-width"])].some((v) => v != null && v > w));
+    if (fixedWide.length && !covering.length && !explicitMedia.length) {
+      out.push({ surface, check: `断点 ${w}px 覆盖`, status: "FAIL",
+        detail: `固定宽布局 ${fixedWide.map((r) => `${r.selector} (${r.file}:${r.line})`).join("、")} ` +
+          `超过 ${w}px 且无覆盖查询，该宽度必然横向溢出` });
+    } else if (explicitMedia.length || explicitJs) {
+      out.push({ surface, check: `断点 ${w}px 覆盖`, status: "PASS",
+        detail: explicitMedia.length ? `显式 @media ${explicitMedia.join(" / ")}` : `JS innerWidth 与 ${w} 比较（双版本切换）` });
+    } else if (covering.length) {
+      out.push({ surface, check: `断点 ${w}px 覆盖`, status: "PASS",
+        detail: `无 ${w}px 显式断点，由 ${covering.join(" / ")} 流式覆盖（显式空查询不作要求）；该宽度几何实测见矩阵未验证项` });
+    } else if (w >= 1024) {
+      out.push({ surface, check: `断点 ${w}px 覆盖`, status: "PASS",
+        detail: `靠基础（桌面）流式布局，无固定宽布局超过 ${w}px；该宽度几何实测见矩阵未验证项` });
     } else {
-      out.push({ surface, check: `断点 ${w}px 显式存在`, status: "FAIL",
-        detail: `无 ${w}px 显式断点` + (covering.length
-          ? `；仅由 ${covering.join(" / ")} 覆盖，该宽度几何未实测`
-          : "；靠基础（桌面）布局，该宽度几何未实测") });
+      out.push({ surface, check: `断点 ${w}px 覆盖`, status: "FAIL",
+        detail: `无 ${w}px 显式断点且无更宽 max-width 查询覆盖，移动宽度无响应式规则` });
     }
   }
   out.push({ surface, check: "断点矩阵实测（375/402/430/1024/1280/1440×明暗×edit/view）", status: "未验证",
@@ -310,14 +327,42 @@ function checkOverflow(surface, rules, texts, out) {
   }
   const scrollContainers = [...new Set(rules.filter((r) => /auto|scroll/.test(r.decls["overflow-x"] || ""))
     .map((r) => `${r.selector} (${r.file}:${r.line})`))];
-  if (globalHidden.length) {
+  // 补验收B 分类修正：overflow-x:hidden 本身不是缺陷（防装饰出血的合法护栏），
+  // 缺陷是它掩盖未隔离的宽内容。宽表若有横向滚动容器（.twrap/.fy-table-wrap
+  // 等 overflow-x:auto 规则）视为已隔离；其余 width/min-width>375 且无
+  // max-width 护栏者为未隔离宽内容。hidden+未隔离=掩盖实证 FAIL；
+  // 未隔离宽内容无论有无 hidden 均 FAIL；hidden 单独存在=未验证
+  // （boundingBox 未实测另列），无 hidden 且无未隔离宽内容=PASS。
+  const hasTableWrap = rules.some((r) =>
+    /(twrap|table-wrap)/.test(r.selector) && /auto|scroll/.test(r.decls["overflow-x"] || r.decls.overflow || ""));
+  const uncontained = [];
+  for (const r of rules) {
+    for (const prop of ["min-width", "width"]) {
+      const v = px(r.decls[prop]);
+      if (v == null || v <= 375) continue;
+      if (/^(table|\.fy-table|\.dash-table)$/.test(r.selector) && hasTableWrap) continue;
+      if (r.decls["max-width"] && /100%|100vw|calc\(|min\(/.test(r.decls["max-width"])) continue;
+      uncontained.push(`${r.selector} ${prop}:${v}px (${r.file}:${r.line})`);
+    }
+    const mm = (r.decls["grid-template-columns"] || "").match(/minmax\(([\d.]+)px/);
+    if (mm && Number(mm[1]) > 375)
+      uncontained.push(`${r.selector} grid minmax:${mm[1]}px (${r.file}:${r.line})`);
+  }
+  const wideNote = `宽内容风险点 ${wide.length} 处：${[...new Set(wide)].slice(0, 12).join("；") || "无"}` +
+    `；横向滚动容器（已隔离）：${scrollContainers.join("；") || "无"}`;
+  if (uncontained.length) {
     out.push({ surface, check: "overflow-x:hidden 假绿风险", status: "FAIL",
-      detail: `全局 ${globalHidden.map((r) => `${r.selector} (${r.file}:${r.line})`).join("、")} 会裁掉横向溢出，` +
-        `只查 scrollWidth 必假绿；须查 boundingBox 出界/遮挡。宽内容风险点 ${wide.length} 处：${[...new Set(wide)].slice(0, 12).join("；") || "无"}` +
-        `；横向滚动容器（已隔离）：${scrollContainers.join("；") || "无"}` });
+      detail: (globalHidden.length
+        ? `全局 ${globalHidden.map((r) => `${r.selector} (${r.file}:${r.line})`).join("、")} 掩盖未隔离宽内容，只查 scrollWidth 必假绿；`
+        : "存在未隔离宽内容，窄屏必然横向溢出；") +
+        `未隔离：${[...new Set(uncontained)].slice(0, 12).join("；")}。${wideNote}` });
+  } else if (globalHidden.length) {
+    out.push({ surface, check: "overflow-x:hidden 假绿风险", status: "未验证",
+      detail: `全局 ${globalHidden.map((r) => `${r.selector} (${r.file}:${r.line})`).join("、")} 存在，` +
+        `但静态未发现未隔离宽内容；是否掩盖真实溢出须 boundingBox 实测，不冒充通过。${wideNote}` });
   } else {
     out.push({ surface, check: "overflow-x:hidden 假绿风险", status: "PASS",
-      detail: `无全局 overflow-x:hidden；宽内容风险点 ${wide.length} 处：${[...new Set(wide)].slice(0, 12).join("；") || "无"}` });
+      detail: `无全局 overflow-x:hidden 且无未隔离宽内容（宽表由滚动容器隔离）；${wideNote}` });
   }
   out.push({ surface, check: "横向出界/遮挡实测（boundingBox）", status: "未验证",
     detail: "静态审计无法判定真实布局出界与遮挡；待 CI 几何检查/真机" });

@@ -57,6 +57,85 @@ const TOTAL_CAP_NOTE='总市值来自同一东财四池响应的 tshare；封单
 // so it stays unknown and is never replaced by review records.
 export const CLOSE_REVIEW_READONLY_TEXT='只读呈现：本页不下单、不改账户、不发通知，刷新仅重新读取复盘档案；券商实际到账不在本页核验范围内，保持未知，不以复盘记录替代。';
 
+// 自动复盘报告入口：仅用户点击并二次确认后才 POST /api/review-digest，
+// 本页打开/刷新不外发。生成状态只读接口回包或投递流水（push-log），
+// 网关受理≠手机送达，未取得设备回执不称已送达。
+export function reviewDigestReadout(reply,log){
+  const rows=arr(log).filter(row=>row&&typeof row==='object'&&
+    (String(row.title||'').includes('每日复盘')||String(row.status||'').includes('复盘')));
+  if(rows.length){
+    const at=row=>{const v=row.ts??row.at??row.recordedAt;const t=typeof v==='number'?v:Date.parse(v);return Number.isFinite(t)?t:null;};
+    const row=rows.reduce((best,item)=>(at(item)??-Infinity)>=(at(best)??-Infinity)?item:best,rows[0]);
+    const reason=typeof row.error==='string'&&row.error?row.error:
+      typeof row.note==='string'&&row.note?row.note:null;
+    const accepted=/✅|已发送|已受理|受理|推送成功/.test(String(row.status||''));
+    return {state:'log',text:'投递流水最新复盘记录：'+(row.status||'状态未知')+
+      (at(row)?' · '+dateTime(at(row)):'')+(reason?' · '+reason:'')+
+      (accepted?' · 网关受理≠手机送达，未取得设备回执。':'')};
+  }
+  if(reply?.ok===true&&reply.pending===true)return {state:'pending',
+    text:'已受理生成请求，正在计算'+(typeof reply.note==='string'&&reply.note?'：'+reply.note:'')+
+    '；受理≠送达，完成后按原通道推送，可刷新生成状态或查投递追踪核对。'};
+  if(reply?.ok===false||reply?.error)return {state:'failed',
+    text:'生成失败：'+(reply.error||reply.message||'接口未返回具体原因')+'；未确认已外发，勿重复点击，先刷新状态核对。'};
+  if(reply?.ok===true)return {state:'accepted',
+    text:'接口已回包'+(typeof reply.note==='string'&&reply.note?'：'+reply.note:'')+'；受理≠送达，未取得设备回执。'};
+  return {state:'unknown',text:'未判定 · 待补：尚未取得生成回包或投递流水中的复盘记录，不代表已生成或已送达。'};
+}
+function reviewDigestPanel(ctx){
+  const editable=ctx.role==='edit';
+  const status=h('p',{class:'fy-muted',role:'status','data-review-digest-status':true},
+    editable?'尚未读取生成状态。':'需要编辑身份才能生成或补发自动复盘报告；只读身份不外发。');
+  const confirmBox=h('div',{class:'fy-stack','data-review-digest-confirm':true,hidden:true},
+    h('p',{},'确认后将调用 POST /api/review-digest 生成自动复盘，并按原通道推送到手机。不点击确认不会外发；网关受理≠手机送达。'));
+  let busy=false;
+  const generate=button('生成 / 补发自动复盘报告',()=>{
+    if(!editable||busy)return;
+    confirmBox.hidden=false;
+    confirmBox.querySelector('[data-review-digest-confirm-yes]')?.focus();
+  },'primary');
+  generate.disabled=!editable;
+  generate.dataset.reviewDigestGenerate='true';
+  const refreshStatus=button('刷新生成状态',()=>{void loadStatus();},'quiet');
+  refreshStatus.disabled=!editable;
+  async function loadStatus(){
+    if(!editable||ctx.signal?.aborted||!ctx.api)return;
+    try{
+      const data=await ctx.api('/api/push-log?n=50',{signal:ctx.signal});
+      if(ctx.signal?.aborted)return;
+      status.textContent=reviewDigestReadout(null,arr(data?.log)).text;
+    }catch(error){
+      if(!ctx.signal?.aborted)status.textContent='生成状态未判定 · 待补：投递流水读取失败（'+
+        (error?.message||'未知原因')+'），不代表已生成或已送达。';
+    }
+  }
+  const confirmYes=button('确认生成并推送',async()=>{
+    if(!editable||busy||ctx.signal?.aborted)return;
+    busy=true;confirmYes.disabled=true;generate.disabled=true;
+    status.textContent='正在提交生成请求…';
+    try{
+      const reply=await ctx.api('/api/review-digest',{method:'POST',body:{},signal:ctx.signal});
+      if(ctx.signal?.aborted)return;
+      status.textContent=reviewDigestReadout(reply,null).text;
+      confirmBox.hidden=true;
+    }catch(error){
+      if(ctx.signal?.aborted)return;
+      status.textContent='生成失败：'+(error?.body?.error||error?.message||'未知原因')+
+        '；未确认是否已受理，勿重复点击，先刷新生成状态或查投递追踪。';
+    }finally{busy=false;confirmYes.disabled=false;generate.disabled=!editable;}
+  },'danger');
+  confirmYes.dataset.reviewDigestConfirmYes='true';
+  const cancel=button('取消',()=>{confirmBox.hidden=true;generate.focus();},'quiet');
+  confirmBox.append(h('div',{class:'fy-toolbar'},cancel,confirmYes));
+  const panelNode=section('自动复盘报告',
+    '上方复盘呈现为只读；本入口仅在你点击并二次确认后才生成并按原通道推送，不擅自外发。',
+    status,h('div',{class:'fy-toolbar'},generate,refreshStatus,
+      button('查看投递追踪',()=>ctx.navigate('inbox','push'),'quiet')),confirmBox);
+  panelNode.dataset.reviewDigest='true';
+  if(editable)queueMicrotask(()=>{void loadStatus();});
+  return panelNode;
+}
+
 export function cloudReport(state,supplement){
  const day=closeSessionDay(state)||reviewDate(state.review?.date);
  const raw=day&&reviewDate(state.review?.date)===day?state.review:null;
@@ -229,7 +308,7 @@ export function renderCloseReview(ctx,additional){
  const pool=renderSourceReviewPool({
   get state(){return ctx.state;},signal:ctx.signal,selectStock:(...args)=>ctx.selectStock(...args),onState:fn=>{updatePool=fn;}
  },stockCard);
- view.append(header,nav,cards,pool,deferredOpportunityMap(ctx,{getDay:()=>selected||activeDay,review:true}),additional);
+ view.append(header,reviewDigestPanel(ctx),nav,cards,pool,deferredOpportunityMap(ctx,{getDay:()=>selected||activeDay,review:true}),additional);
  let selected='',activeKey='',activeDay='',fingerprint='',renderedScope='';
  let selectedStock='',seatFilter='全部',latest='',listed=[],listKey='',listAt=0,listRequest=null;
  const receipts=new Map(),pending=new Map(),failures=new Map(),refreshAt=new Map();

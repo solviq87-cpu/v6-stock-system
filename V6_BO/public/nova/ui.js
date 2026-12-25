@@ -1,3 +1,66 @@
+// Phoenix shared sensitive-data filter (presentation/export layer only).
+// Backend authorization remains the security boundary; this module only
+// prevents credentials from being dumped into cards or downloaded JSON.
+// One canonical key list + string scrubbing so every surface agrees.
+export const SENSITIVE_KEY_RE =
+  /otp|credential|bearer|api[-_]?key|webhook|authorization|token|secret|password|passwd|cookie|private[-_]?key|session[-_]?id|sharecode|signing[-_]?key|access[-_]?key|auth[-_]?code|machine[-_]?key|client[-_]?secret|refresh[-_]?token|id[-_]?token/i;
+
+export const isSensitiveKey = key => SENSITIVE_KEY_RE.test(String(key ?? ''));
+
+const REDACTED = '[已过滤]';
+
+// Scrub secrets hiding under ordinary keys (url/endpoint/channel/...):
+// URL userinfo, sensitive query params, Bearer tokens, webhook URLs,
+// sharecode/token assignments in free text.
+export function scrubSensitiveString(value) {
+  if (typeof value !== 'string') return value;
+  let out = value;
+  // scheme://user:pass@host  ->  scheme://[已过滤]@host
+  out = out.replace(/([a-z][a-z0-9+.-]*:\/\/)[^/@\s:]+(?::[^/@\s]*)?@/gi, '$1' + REDACTED + '@');
+  // ?token=...&sharecode=... etc (query or fragment params)
+  out = out.replace(
+    /([?&#](?:otp|credential|bearer|api[-_]?key|webhook|authorization|token|secret|password|passwd|cookie|private[-_]?key|session[-_]?id|sharecode|signing[-_]?key|access[-_]?key|auth[-_]?code|machine[-_]?key|client[-_]?secret|refresh[-_]?token|id[-_]?token)=)[^&#\s]*/gi,
+    '$1' + REDACTED);
+  // Bearer <token>
+  out = out.replace(/\bbearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer ' + REDACTED);
+  // Feishu / generic webhook URLs carry the secret in the path.
+  out = out.replace(/(https?:\/\/[^\s"']*\/hook\/)[^\s"'/?#]+/gi, '$1' + REDACTED);
+  out = out.replace(/(https?:\/\/[^\s"']*webhook[^\s"']*\/)[A-Za-z0-9._~+/=-]{12,}/gi, '$1' + REDACTED);
+  // key=value / key: value assignments in free text
+  out = out.replace(
+    /\b(otp|credential|api[-_]?key|webhook|authorization|token|secret|password|passwd|cookie|private[-_]?key|session[-_]?id|sharecode|signing[-_]?key|access[-_]?key|auth[-_]?code|machine[-_]?key|client[-_]?secret)\s*[:=]\s*[^\s,;"']+/gi,
+    '$1=' + REDACTED);
+  return out;
+}
+
+// Deep-copy with sensitive keys dropped and string values scrubbed.
+// Cycles / non-plain values: keep primitives, drop functions/symbols.
+export function redactSensitive(value, seen = new WeakSet()) {
+  if (typeof value === 'string') return scrubSensitiveString(value);
+  if (value === null || typeof value !== 'object') {
+    return (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint')
+      ? undefined : value;
+  }
+  if (seen.has(value)) return '[循环引用已省略]';
+  seen.add(value);
+  let out;
+  if (Array.isArray(value)) {
+    out = value.map(item => {
+      const redacted = redactSensitive(item, seen);
+      return redacted === undefined ? null : redacted;
+    });
+  } else {
+    out = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (isSensitiveKey(key)) continue;
+      const redacted = redactSensitive(item, seen);
+      if (redacted !== undefined) out[key] = redacted;
+    }
+  }
+  seen.delete(value);
+  return out;
+}
+
 const eventBindings=new WeakMap();
 // A single local deadline for a visible view. This only repaints existing
 // evidence; it never fetches data, refreshes its source time or grants a permit.
@@ -253,11 +316,11 @@ export function displayValue(value) {
   if(typeof value==='number')return format(value);
   if(typeof value==='boolean')return value?'是':'否';
   if(Array.isArray(value))return value.map(displayValue).join(' · ');
-  if(typeof value==='object')return Object.entries(value).filter(([,v])=>v!=null&&typeof v!=='object').slice(0,10).map(([k,v])=>k+'：'+displayValue(v)).join(' · ');
-  return String(value);
+  if(typeof value==='object')return Object.entries(value).filter(([k,v])=>!isSensitiveKey(k)&&v!=null&&typeof v!=='object').slice(0,10).map(([k,v])=>k+'：'+displayValue(v)).join(' · ');
+  return scrubSensitiveString(String(value));
 }
 export function downloadJSON(filename,value) {
-  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+  const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(value),null,2)],{type:'application/json'}));
   const a=h('a',{href:url,download:filename});a.click();setTimeout(()=>URL.revokeObjectURL(url),500);
 }
 export function icon(name,attrs={}) {
