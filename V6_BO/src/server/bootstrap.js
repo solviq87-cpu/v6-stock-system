@@ -58,7 +58,9 @@ function createDashboardServer({ handle, sameOriginOk, bodyLimit, onListen, port
         // 同一 token / 只读 / requireEditor 门禁做真实探针；仅 GET、只读、不写盘。
         const fayoEntry = require('../core/fayo-integration-runtime.cjs');
         if (fayoEntry.ROUTES.includes(u.pathname)) {
-          return fayoEntry.serveEntry({ req, res, u, body, handle, root: path.resolve(__dirname, '../..') });
+          // WB-129：serveEntry 在同一 dispatch / 同一 handle 上真实执行业务链消费者探针，
+          // 需等真实回执回来再回包；错误仍走原有 fail() 统一出口。
+          return Promise.resolve(fayoEntry.serveEntry({ req, res, u, body, handle, root: path.resolve(__dirname, '../..') })).catch(fail);
         }
         // Only decorate the existing authorized, successful stock result response.
         // No new route or write access; disabled unless explicitly configured.

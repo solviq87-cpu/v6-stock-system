@@ -1,0 +1,325 @@
+# WB129 phase-8 real regression re-verification ONLY.
+# - New independent free Linux / Node 22 workflow. No existing gate, workflow,
+#   assertion, test, status writer or source file is changed, skipped, closed
+#   or rewritten by this file.
+# - Read-only on GitHub: contents/actions/statuses are read. This workflow
+#   NEVER publishes a commit status, so it cannot mask or close the existing
+#   V6 PR Commit Coverage / commit-status-coverage structural failure.
+# - Real util-linux flock is required on Linux (/usr/bin/flock or /bin/flock).
+#   No Windows compat shim, no symlink shim and no fixture override is injected.
+name: WB129 Full Regression Reverify
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: '固定候选 SHA（40 位 hex）；留空则按本次 github.sha 精确核证'
+        required: false
+        default: ''
+  push:
+    branches: ['workbuddy/fayo-lineage-coverage-20261223']
+permissions:
+  contents: read
+  actions: read
+  statuses: read
+concurrency:
+  group: wb129-full-regression-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  reverify:
+    name: wb129-real-regression
+    if: github.repository == 'solviq87-cpu/v6-stock-system'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Verify exact per-commit identity and real util-linux flock
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          EV="$RUNNER_TEMP/wb129-evidence"
+          mkdir -p "$EV"
+          CANDIDATE="${{ inputs.candidate_sha }}"
+          if [ -z "$CANDIDATE" ]; then CANDIDATE="$GITHUB_SHA"; fi
+          if ! printf '%s' "$CANDIDATE" | grep -Eq '^[a-f0-9]{40}$'; then
+            echo '::error::candidate_sha 必须是 40 位 hex'; exit 1
+          fi
+          export CANDIDATE_SHA="$CANDIDATE"
+          echo "CANDIDATE_SHA=$CANDIDATE" >> "$GITHUB_ENV"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          TREE="$(git rev-parse 'HEAD^{tree}')"
+          PARENTS="$(git log -1 --format='%P' HEAD)"
+          SUBJECT="$(git log -1 --format='%s' HEAD)"
+          COMMITTED_AT="$(git log -1 --format='%cI' HEAD)"
+          export TREE PARENTS SUBJECT COMMITTED_AT
+          node -e '
+            const fs=require("fs"),p=process.env.RUNNER_TEMP+"/wb129-evidence/commit.json";
+            fs.writeFileSync(p,JSON.stringify({sha:process.env.GITHUB_SHA,candidateSha:process.env.CANDIDATE_SHA,
+              tree:process.env.TREE,parents:(process.env.PARENTS||"").split(" ").filter(Boolean),
+              subject:process.env.SUBJECT,committedAt:process.env.COMMITTED_AT,
+              verifiedBy:"git rev-parse HEAD == github.sha",statusesPublished:false},null,2));
+          '
+          # Real util-linux flock only; never a Windows shim or a symlink shim.
+          FLOCK=''
+          for candidate in /usr/bin/flock /bin/flock; do
+            if [ -x "$candidate" ] && [ -f "$candidate" ]; then FLOCK="$candidate"; break; fi
+          done
+          if [ -z "$FLOCK" ]; then echo '::error::Linux 必须存在真实 util-linux flock (/usr/bin/flock 或 /bin/flock)'; exit 1; fi
+          RESOLVED="$(command -v flock || true)"
+          if [ "$RESOLVED" != '/usr/bin/flock' ] && [ "$RESOLVED" != '/bin/flock' ]; then
+            echo "::error::PATH 中 flock 被 shim 取代：$RESOLVED"; exit 1
+          fi
+          MAGIC="$(head -c 4 "$FLOCK" | od -An -tx1 | tr -d ' \n')"
+          if [ "$MAGIC" != '7f454c46' ]; then echo '::error::flock 不是真实 ELF 二进制'; exit 1; fi
+          VERSION="$("$FLOCK" --version 2>&1 | head -1)"
+          echo "$VERSION" | grep -qi 'util-linux' || { echo '::error::flock 非 util-linux'; exit 1; }
+          # Real kernel lock, not a shim: prove exclusivity with actual contention.
+          LOCK="$EV/flock-probe.lock"
+          "$FLOCK" "$LOCK" -c 'sleep 3; echo real-flock-held' > "$EV/flock-hold.txt" 2>&1 &
+          HOLDER=$!
+          CONTENTION='not-proven'
+          for probe in {1..20}; do
+            if "$FLOCK" -n "$LOCK" -c 'true' > /dev/null 2>&1; then
+              sleep 0.1
+              continue
+            fi
+            CONTENTION='real-exclusive-lock-confirmed'
+            break
+          done
+          wait "$HOLDER"
+          if [ "$CONTENTION" != 'real-exclusive-lock-confirmed' ]; then
+            echo "::error::flock 无法证明真实排他锁：$CONTENTION"; exit 1
+          fi
+          export FLOCK RESOLVED VERSION MAGIC CONTENTION
+          node -e '
+            const fs=require("fs"),p=process.env.RUNNER_TEMP+"/wb129-evidence/flock.json";
+            fs.writeFileSync(p,JSON.stringify({path:process.env.FLOCK,resolved:process.env.RESOLVED,
+              version:process.env.VERSION,elfMagic:process.env.MAGIC,utilLinux:true,
+              exclusiveLockContention:process.env.CONTENTION,windowsShim:false,
+              requiredPaths:["/usr/bin/flock","/bin/flock"]},null,2));
+          '
+          echo "runner=$RUNNER_OS $(uname -a)"
+          echo "commit=$GITHUB_SHA candidate=$CANDIDATE node=$(node --version)"
+          echo "flock=$FLOCK $VERSION contention=$CONTENTION"
+      - name: Dynamically select real WB129 and WB126/127/128 test files
+        id: select
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'JS'
+          const fs = require('fs');
+          const dir = 'V6_BO/tests';
+          const names = fs.readdirSync(dir).filter(n =>
+            /^(wb129-.*|wb12[678]-.*)\.test\.(mjs|js)$/.test(n)).sort();
+          const files = names.map(n => dir + '/' + n);
+          for (const f of files) if (!fs.statSync(f).isFile()) throw Error('not-a-real-test-file: ' + f);
+          if (!files.length) throw Error('no-real-wb126-129-test-files');
+          fs.writeFileSync(process.env.RUNNER_TEMP + '/wb129-tests.txt', files.join('\n') + '\n');
+          fs.writeFileSync(process.env.RUNNER_TEMP + '/wb129-evidence/selection.json', JSON.stringify({
+            selection: 'dynamic readdir of V6_BO/tests by /^(wb129-.*|wb12[678]-.*)\\.test\\.(mjs|js)$/',
+            wb129: files.filter(f => f.includes('/wb129-')),
+            wb126to128: files.filter(f => /\/wb12[678]-/.test(f)),
+            count: files.length,
+            note: 'WB129 专项测试按实际存在文件动态选取，不硬编码文件名；若尚未合入则只跑既有 wb126/127/128，不伪造 wb129 通过'
+          }, null, 2));
+          console.log('真实动态选取测试文件 ' + files.length + '：' + files.join(', '));
+          JS
+          echo "count=$(wc -l < "$RUNNER_TEMP/wb129-tests.txt")" >> "$GITHUB_OUTPUT"
+      - name: Run every selected test with real per-test TAP credentials
+        id: pertest
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          EV="$RUNNER_TEMP/wb129-evidence"
+          mkdir -p "$EV"
+          touch "$EV/results.tsv"
+          rc=0
+          n=0
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            if [ ! -f "$f" ]; then
+              printf '%s\t127\t0\tmissing\n' "$f" >> "$EV/results.tsv"
+              rc=1
+              continue
+            fi
+            name="$(basename "$f")"
+            log="$EV/$name.tap.txt"
+            start="$(date +%s%3N)"
+            node --test --test-reporter=tap --test-timeout=180000 "$f" > "$log" 2>&1
+            code=$?
+            end="$(date +%s%3N)"
+            printf '%s\t%s\t%s\t%s\n' "$f" "$code" "$((end-start))" "$log" >> "$EV/results.tsv"
+            n=$((n+1))
+            echo "$f exit=$code log=$log"
+            [ "$code" -eq 0 ] || rc=1
+          done < "$RUNNER_TEMP/wb129-tests.txt"
+          echo "files=$n" >> "$GITHUB_OUTPUT"
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+      - name: Existing 1229 real-flock HTTP integration recheck (same inputs as Linux gate)
+        id: flocktest
+        if: always()
+        shell: bash
+        run: |
+          set -uo pipefail
+          EV="$RUNNER_TEMP/wb129-evidence"
+          mkdir -p "$EV"
+          touch "$EV/results.tsv"
+          f='V6_BO/tests/fayo-integration-http-1229.test.js'
+          log="$EV/fayo-integration-http-1229.test.js.tap.txt"
+          if [ ! -f "$f" ]; then
+            printf '%s\t127\t0\tmissing\n' "$f" >> "$EV/results.tsv"
+            echo '::error::既有 1229 真实 flock 联调测试缺失'; exit 1
+          fi
+          # V6_FAYO_HTTP_FIXTURE=1 on Linux is only the test's own guard requiring
+          # real /usr/bin/flock or /bin/flock (its shim branch is win32-only).
+          # Same flag and same inputs as .github/workflows/v6-linux-env-gate-recheck.yml.
+          start="$(date +%s%3N)"
+          V6_FAYO_HTTP_FIXTURE=1 node --test --test-reporter=tap --test-timeout=180000 "$f" > "$log" 2>&1
+          code=$?
+          end="$(date +%s%3N)"
+          printf '%s\t%s\t%s\t%s\n' "$f" "$code" "$((end-start))" "$log" >> "$EV/results.tsv"
+          echo "$f exit=$code log=$log"
+          exit "$code"
+      - name: Build per-commit / per-test real evidence JSON
+        if: always()
+        shell: bash
+        run: |
+          node - <<'JS'
+          const fs = require('fs'), crypto = require('crypto');
+          const EV = process.env.RUNNER_TEMP + '/wb129-evidence';
+          const read = (p, d) => fs.existsSync(EV + '/' + p) ? JSON.parse(fs.readFileSync(EV + '/' + p, 'utf8')) : d;
+          const commit = read('commit.json', {}), flock = read('flock.json', {}), selection = read('selection.json', {});
+          const rows = fs.existsSync(EV + '/results.tsv')
+            ? fs.readFileSync(EV + '/results.tsv', 'utf8').trim().split('\n').filter(Boolean).map(l => l.split('\t'))
+            : [];
+          const num = (text, key) => {
+            const m = new RegExp('^# ' + key + ' ([0-9]+(?:\\.[0-9]+)?)', 'm').exec(text);
+            return m ? Number(m[1]) : null;
+          };
+          const perTest = rows.map(([file, code, dur, log]) => {
+            const exists = log && fs.existsSync(log);
+            const text = exists ? fs.readFileSync(log, 'utf8') : '';
+            return {
+              file, exitCode: Number(code), durationMs: Number(dur),
+              logPath: log || null,
+              logSha256: exists ? crypto.createHash('sha256').update(text).digest('hex') : null,
+              tap: {
+                tests: num(text, 'tests'), pass: num(text, 'pass'), fail: num(text, 'fail'),
+                cancelled: num(text, 'cancelled'), skipped: num(text, 'skipped'),
+                todo: num(text, 'todo'), durationMs: num(text, 'duration_ms')
+              }
+            };
+          });
+          const failed = perTest.filter(t => t.exitCode !== 0 || !t.tap.tests || t.tap.fail !== 0 ||
+            t.tap.skipped !== 0 || t.tap.todo !== 0 || t.tap.cancelled !== 0 || t.tap.pass !== t.tap.tests);
+          const coverageStructuralGap = {
+            type: '结构性缺口，需原负责人阿音裁决',
+            workflow: 'V6 PR Commit Coverage',
+            job: 'commit-status-coverage',
+            failedStep: 'Check exact PR head against each real per-SHA test result',
+            runId: 51835401067, jobId: 160253600753, conclusion: 'failure',
+            reason: 'unverified-pr-commits: 历史 per-SHA 缺 v6/per-commit-smoke 状态',
+            requiresOwnerRuling: true,
+            arbiter: '阿音',
+            notClosedByThisWorkflow: true,
+            noStatusPublishing: true,
+            noGateRewrite: true,
+            noGateRelaxation: true,
+            note: '本 workflow 不发布 commit status、不改写既有 workflow、不把新回归当作该门禁通过'
+          };
+          const unmetConditions = [
+            'V6 PR Commit Coverage / commit-status-coverage 仍为 failure，须阿音就历史 per-SHA 缺状态给出裁决',
+            '历史缺状态 SHA 须真实逐提交执行凭证或原负责人裁决，不得伪造、关闭或重写门禁',
+            '草稿 CI 跳过不算通过；skipped check-runs 与 skipped 子测试不得计入通过',
+            '自然盘中窗口、真机/双端、实发通知、实盘历史凭据等仅在所有者另有批准后现场验证',
+            '真实原入口/角色/双端与完整 Linux/CI 门禁仍按原冻结合同与 24 核验点逐项验收',
+            '本 workflow 仅回归复验，不重做原 949，不另增分母，不擅自正式签收'
+          ];
+          const out = {
+            schemaVersion: 1,
+            title: 'WB129 阶段⑧ 固定 SHA 真实回归复验：逐提交/逐测试真实凭证',
+            generatedAt: new Date().toISOString(),
+            workflow: 'WB129 Full Regression Reverify',
+            workflowPath: '.github/workflows/wb129-full-regression.yml',
+            purpose: '仅真实回归复验；不削弱/跳过/关闭/改写任何既有门禁',
+            runId: Number(process.env.GITHUB_RUN_ID), runAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+            candidateSha: process.env.CANDIDATE_SHA || null,
+            checkedOutSha: commit.sha || process.env.GITHUB_SHA,
+            shaMatched: !!commit.sha && commit.sha === process.env.GITHUB_SHA,
+            runner: { os: process.env.RUNNER_OS, node: process.versions.node, kernel: null },
+            perCommit: [Object.assign({}, commit, {
+              credential: 'git rev-parse HEAD / HEAD^{tree} / git log -1 精确核证',
+              statusesPublished: false
+            })],
+            realFlock: flock,
+            selection,
+            perTest,
+            totals: {
+              testFiles: perTest.length,
+              tapTests: perTest.reduce((n, t) => n + (t.tap.tests || 0), 0),
+              tapPass: perTest.reduce((n, t) => n + (t.tap.pass || 0), 0),
+              tapFail: perTest.reduce((n, t) => n + (t.tap.fail || 0), 0),
+              tapSkipped: perTest.reduce((n, t) => n + (t.tap.skipped || 0), 0),
+              tapTodo: perTest.reduce((n, t) => n + (t.tap.todo || 0), 0),
+              failedFiles: failed.length
+            },
+            coverageStructuralGap,
+            unmetConditions,
+            noStatusPublishing: true,
+            noGateRewrite: true,
+            evidenceFiles: [
+              'wb129-full-regression-evidence.json', 'commit.json', 'flock.json',
+              'selection.json', 'results.tsv', 'flock-hold.txt'
+            ]
+          };
+          fs.writeFileSync(EV + '/wb129-full-regression-evidence.json', JSON.stringify(out, null, 2) + '\n');
+          let s = '## WB129 真实回归复验凭证\n\n';
+          s += '- 精确 SHA：' + out.checkedOutSha + '（候选 ' + out.candidateSha + '，核证 ' + out.shaMatched + '）\n';
+          s += '- 真实 util-linux flock：' + (flock.path || 'missing') + ' / ' + (flock.exclusiveLockContention || 'none') + '\n';
+          s += '- 逐测试凭证 ' + out.totals.testFiles + ' 项，TAP ' + out.totals.tapTests + '/' +
+               out.totals.tapPass + '/' + out.totals.tapFail + '，失败文件 ' + failed.length + '\n';
+          for (const t of perTest) s += '  - ' + t.file + ' exit=' + t.exitCode + ' → ' + t.logPath + '\n';
+          s += '\n> `V6 PR Commit Coverage` / `commit-status-coverage` 仍是需阿音裁决的结构性缺口；' +
+               '本 workflow 不发布状态、不关闭或改写该门禁。\n';
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, s);
+          JS
+      - name: Assert every real test executed and passed (no skip, no draft shortcut)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'JS'
+          const fs = require('fs');
+          const p = process.env.RUNNER_TEMP + '/wb129-evidence/wb129-full-regression-evidence.json';
+          const e = JSON.parse(fs.readFileSync(p, 'utf8'));
+          if (!e.shaMatched) throw Error('exact-commit-credential-mismatch');
+          if (!e.realFlock.utilLinux || e.realFlock.exclusiveLockContention !== 'real-exclusive-lock-confirmed') {
+            throw Error('real-util-linux-flock-not-proven');
+          }
+          if (!e.perTest.length) throw Error('no-real-test-executed');
+          const bad = e.perTest.filter(t => t.exitCode !== 0 || !t.tap.tests || t.tap.fail !== 0 ||
+            t.tap.skipped !== 0 || t.tap.todo !== 0 || t.tap.cancelled !== 0 || t.tap.pass !== t.tap.tests);
+          if (bad.length) throw Error('real-test-failed-or-skipped: ' + JSON.stringify(bad.map(x => x.file)));
+          console.log('真实逐测试凭证 ' + e.perTest.length + ' 项全部执行：0 fail / 0 skipped / 0 todo');
+          JS
+      - name: Upload per-commit / per-test real evidence artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wb129-full-regression-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/wb129-evidence/
+          if-no-files-found: error
+          retention-days: 14
