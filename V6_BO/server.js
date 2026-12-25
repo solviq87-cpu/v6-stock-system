@@ -23,8 +23,28 @@ const {classifyFeishuReceipt} = require('./src/core/feishu-receipt');
 const feishuSettings = require('./src/server/feishu-settings');
 const {readPrincipalIdentity,preparePrincipalIdentity}=require('./src/server/assistant-principal-identity');
 const probabilityContract = require('./src/core/probability-contract');
+const OvernightGapRisk = require('./src/core/overnight-gap-risk-evaluation');
 const LearningSampleAudit = require('./src/core/learning-sample-audit');
 const LearningIntegrity = require('./src/core/learning-outcome-integrity');
+// Independent next-day low-open risk object. It is never folded into the
+// nextDayLimitProb logit or into the local opportunity-score adjustments;
+// a high downside risk only forbids upgrading/listing on opportunity alone.
+function overnightGapRiskOf(z,flags,state,historical,auctionGapPct,explicitDay){
+ const day=explicitDay??flags?.sigDate??z?.researchEvidence?.tradeDate??(historical?state?.ztDay:null);
+ if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
+ const phase=auctionGapPct===undefined?'pre-close':'auction-0925';
+ const at=Date.parse(day+(phase==='auction-0925'?'T09:25:00+08:00':'T15:00:00+08:00'));
+ if(!Number.isFinite(at))return null;
+ const prevClose=Number.isFinite(z?.price)&&Number.isFinite(z?.pct)&&1+z.pct/100>0?
+  z.price/(1+z.pct/100):null;
+ return OvernightGapRisk.evaluateOvernightGapRisk({code:z?.code,tradeDate:day,asOf:at,phase,
+  prevClose:prevClose>0?prevClose:null,
+  openGapPct:auctionGapPct===undefined?undefined:auctionGapPct,
+  openGapUnit:auctionGapPct===undefined?undefined:'percent',knownAt:at,
+  factors:{firstSealTime:z?.firstSeal??null,lastSealTime:z?.lastSealTime??null,
+   breakCount:z?.breakCount??null,turnoverPct:z?.turnover??null,
+   sectorLinkage:Number.isFinite(z?.sectorZT)?z.sectorZT:null}});
+}
 const SignalEvidence = require('./src/core/signal-evidence-chain');
 const SignalJournal = require('./src/core/production-signal-journal');
 const RepairPatterns = require('./src/strategy/repair-pattern-research');
@@ -22513,6 +22533,11 @@ function scanYiEr(state=S,trace=null) {
     if (secStrength.inflowSum >= 1e8) { prob += 2; why.push('主线资金涌入'); }
     why.push('主流·' + _ml.reason);   // ge 轮：把"为什么推它"写在依据里，不瞎推
     prob = Math.max(15, Math.min(92, Math.round(prob)));
+    const _ogr=typeof overnightGapRiskOf==='function'?overnightGapRiskOf(z,flags,state,historical):null;
+    if(typeof OvernightGapRisk!=='undefined'&&OvernightGapRisk.riskOverridesOpportunity(_ogr)){
+     trace?.set(z.code,{status:'excluded',score:prob,reason:'独立次日低开风险否决'});
+     continue;
+    }
     const _fz = fusedProb(z.code, z.name, historical?k.rows:krowsOf(z.code), 'yier', prob,undefined,historical);
     const useProb = _fz.prob;
     if (!Number.isFinite(useProb)||useProb < ZT_INFER_PUSH_PROB) {
@@ -22726,6 +22751,11 @@ function scanLianbanRelay(state=S,trace=null) {
       if (secStrength.inflowSum >= 1e8) { prob += 2; why.push('主线资金涌入'); }
       why.push('主流·' + _ml.reason);   // ge 轮：把"为什么推它"写在依据里，不瞎推
       prob = Math.max(15, Math.min(92, Math.round(prob)));
+      const _ogrL=typeof overnightGapRiskOf==='function'?overnightGapRiskOf(z,flags,state,historical):null;
+      if(typeof OvernightGapRisk!=='undefined'&&OvernightGapRisk.riskOverridesOpportunity(_ogrL)){
+       trace?.set(z.code,{status:'excluded',score:prob,reason:'独立次日低开风险否决'});
+       continue;
+      }
       const _fz = fusedProb(z.code, z.name, historical?k.rows:krowsOf(z.code), 'lianban', prob,undefined,historical);
       const useProb = _fz.prob;
       if (!Number.isFinite(useProb)||useProb < ZT_INFER_PUSH_PROB) {
@@ -22941,6 +22971,13 @@ function scanYiErAuction() {
     // 竞价门槛：高开≥2% 且 主力净占比>0 且 竞价金额居前35%
     const good = (a.auctionPct || 0) >= 2 && (a.mainPct || 0) > 0;
     if (!good) continue;
+    // Independent next-day low-open risk: a real 9:25 auction gap must not be
+    // masked by a high opportunity score. Opportunity scores stay untouched.
+    const _ts=(typeof todayStr==='function')?todayStr():'';
+    const _aDay=/^\d{8}$/.test(_ts)?_ts.slice(0,4)+'-'+_ts.slice(4,6)+'-'+_ts.slice(6,8):null;
+    const _ogrA=typeof overnightGapRiskOf==='function'?overnightGapRiskOf(a,null,S,false,
+     Number.isFinite(a.auctionPct)?a.auctionPct:undefined,_aDay):null;
+    if(typeof OvernightGapRisk!=='undefined'&&OvernightGapRisk.riskOverridesOpportunity(_ogrA))continue;
     // 额外加分：高开≥5%且量能前5% = 极强
     const strong = (a.auctionPct || 0) >= 5 && ((zi && zi.score) || 0) >= 60;
     out.push({
