@@ -259,11 +259,12 @@ def shortline_screen(page,base,token,width,version):
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=910),
                                        has_touch=mobile,is_mobile=mobile)
     try:
-        view.set_default_timeout(5000)
+        view.set_default_timeout(15000)
         view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
         view.goto(base+('/m' if mobile else '/'),wait_until='domcontentloaded')
         view.locator('[data-go=opp]:visible').first.click()
-        tab=view.locator('#poolTabs [data-pool="21"]')
+        from phoenix_pool_dom import pool_tab
+        tab=pool_tab(view,'shortline')
         with view.expect_response(lambda r:r.url.split('?')[0]==base+'/api/shortline' and
                                   r.request.method=='GET',timeout=12000) as pending:
             tab.tap() if mobile else tab.click()

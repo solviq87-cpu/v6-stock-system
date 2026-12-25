@@ -105,3 +105,27 @@ test("C05 不空搜、C06 不读 market、C14 安全摘要、抽屉与 C23 接�
   assert.match(html, /分层刷新下一次时点未判定（后台未下发 nextDueAt/);
   assert.match(html, /learningNewOutcomeRow\(learn\.status\)/);
 });
+
+test("C01 reads actual scheduled callbacks, never substitutes retry or page time", async () => {
+  const {createScheduledTrace}=(await import("../src/core/runtime-trace.js")).default;
+  const {buildSystemReadiness}=(await import("../src/core/system-readiness.js")).default;
+  const project=new Function(e1+";return callbackDeadlineRows")();
+  const now=Date.parse("2026-12-25T09:35:00+08:00");
+  const trace=createScheduledTrace({clock:()=>now,monotonic:()=>0});
+  const specs=["market-tick","sectorszt","allstocks"].map((id,i)=>({
+    id,intervalMs:[5000,10000,600000][i],maxRunMs:600000
+  }));
+  trace.expect(specs);
+  const state=()=>({systemReadiness:buildSystemReadiness({now,schedules:trace.report()})});
+  assert.deepEqual(project(state(),now),[]);
+  for(const spec of specs)await trace.wrap(spec.id,()=>undefined,spec.intervalMs)();
+  const observed=state(),rows=project(observed,now);
+  assert.equal(rows.length,3);
+  assert.match(rows[0][1],/09:35:05.*不代表已采集/);
+  assert.match(rows[1][1],/09:35:10/);
+  assert.match(rows[2][1],/09:45:00/);
+  assert.match(project(observed,now+5000)[0][1],/已到期/);
+  assert.deepEqual(project(observed,now+15001),[]);
+  assert.deepEqual(project(observed,now-1),[]);
+  assert.deepEqual(project({},now),[]);
+});

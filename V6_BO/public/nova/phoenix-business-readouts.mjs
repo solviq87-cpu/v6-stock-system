@@ -13,7 +13,7 @@ const MISSING = '未判定 · 待后台补齐';
 export function normalizeLearnDate(v) {
   if (typeof v !== 'string') return null;
   const m = v.trim().match(/^(\d{4})-?(\d{2})-?(\d{2})$/);
-  if (!m) return null;
+  if (!m || ![8, 10].includes(v.trim().length)) return null;
   const day = `${m[1]}-${m[2]}-${m[3]}`;
   const at = Date.parse(day + 'T00:00:00Z');
   return Number.isFinite(at) && new Date(at).toISOString().slice(0, 10) === day ? day : null;
@@ -28,6 +28,15 @@ export function learnHistoryForDate(learnHistory, selectedDate) {
   const day = normalizeLearnDate(selectedDate);
   if (!day) return [];
   return arr(learnHistory).filter(h => h && normalizeLearnDate(h.date) === day);
+}
+
+export function learningHistoryRow(learnHistory, selectedDate) {
+  const day = normalizeLearnDate(selectedDate);
+  const hist = day ? learnHistoryForDate(learnHistory, day).slice(0, 8) : [];
+  return ['学习日报 · 历史学习记录' + (day ? `（${day}）` : ''),
+    !day ? '未选定日期，不把全部流水冒充当日记录；请按可切换日期选择'
+      : hist.length ? hist.map(h => `${normalizeLearnDate(h.date) || ''} ${h.time || ''} ${txt(h.kind) || ''} ${txt(h.item) || ''}`.trim()).join('；')
+      : `${day} 暂无记录（按日日报存档` + MISSING + '）'];
 }
 
 // 1. 每日学习日报：learn-status / learn-fused / learnall-status / agent-status / learnHistory
@@ -62,11 +71,7 @@ export function learningDailyRows({ learnStatus, learnFused, learnall, agent, le
     dates.length ? dates.slice(0, 14).join('、') + (dates.length > 14 ? ` 等共 ${dates.length} 天` : '') +
       '（仅 learnHistory 已有记录的日期；按日日报存档实体' + MISSING + '）'
       : 'learnHistory 无可识别日期记录（按日日报存档' + MISSING + '）']);
-  const hist = day ? learnHistoryForDate(learnHistory, day).slice(0, 8) : [];
-  rows.push(['学习日报 · 历史学习记录' + (day ? `（${day}）` : ''),
-    !day ? '未选定日期，不把全部流水冒充当日记录；请按可切换日期选择'
-      : hist.length ? hist.map(h => `${normalizeLearnDate(h.date) || ''} ${h.time || ''} ${txt(h.kind) || ''} ${txt(h.item) || ''}`.trim()).join('；')
-      : `${day} 暂无记录（按日日报存档` + MISSING + '）']);
+  rows.push(learningHistoryRow(learnHistory, day));
   return rows;
 }
 

@@ -1,0 +1,157 @@
+{
+  "snapshot": "0e68cff9016f842566b44e8f",
+  "day": "2026-12-22",
+  "views": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "edit",
+      "cards": {
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "digest": "d0f3e81777a54e0dad9a1b649b648a2d0e6a15ec3e071918ebd3d7202a624c16",
+          "length": 1581,
+          "localDateRoundTrip": "2026-12-22",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "view",
+      "cards": {
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "digest": "5441a2cf42c8d179431cd8e2d90b428ac650450f9fa56bc0dcf61a5daac45f92",
+          "length": 13,
+          "httpDuringView": []
+        }
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "edit",
+      "cards": {
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "digest": "9278ad3a8b5a5e8ca846f0447d1ab9b75764cd8c68a3578f5b5a69c8d2dbcecd",
+          "length": 1581,
+          "localDateRoundTrip": "2026-12-22",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "view",
+      "cards": {
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "digest": "5441a2cf42c8d179431cd8e2d90b428ac650450f9fa56bc0dcf61a5daac45f92",
+          "length": 13,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "notifications": 0,
+  "mode": "catalog",
+  "scope": "Original close archive, two browser widths only",
+  "archiveReplay": "2026-12-22T22:50:00+08:00",
+  "live": false,
+  "physicalDevice": false
+}

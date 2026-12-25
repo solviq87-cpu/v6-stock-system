@@ -1169,6 +1169,7 @@ body.desk .idx-item .vl{font-size:19px}
         <button class="btn small" data-scan-trigger="ztpre">触发涨停前形态扫描</button>
         <span class="small muted" id="scanTriggerNote">扫描触发为编辑身份动作；只读身份禁用。</span>
       </div>
+      <div id="poolDetailEntry"></div>
       <div id="poolList"></div>
       <div id="poolClose"></div>
       <div class="card-src" id="poolSrc">—</div>
@@ -2999,6 +3000,20 @@ window.TIANSHU_CLUES = [
       rows.push(["摘要完整性",parts.join(" · ")]);
     }
     return rows;
+  }
+  function callbackDeadlineRows(state,now){
+    var ready=state?.systemReadiness,list=ready?.callbackDeadlines;
+    var names={focus:"重点",sectorFlow:"板块轮询",allMarket:"全市场"};
+    if(!Array.isArray(list)||!Number.isSafeInteger(ready.asOf)||ready.asOf>now||now-ready.asOf>15000)return [];
+    return list.filter(function(r){
+      return r&&Object.hasOwn(names,r.layer)&&r.businessSuccessCertified===false&&
+        Number.isSafeInteger(r.lastStartedAt)&&r.lastStartedAt>0&&r.lastStartedAt<=ready.asOf&&
+        Number.isSafeInteger(r.nextDueAt)&&r.nextDueAt>r.lastStartedAt&&r.nextDueAt<8e15;
+    }).map(function(r){
+      var at=new Date(r.nextDueAt+28800000).toISOString().slice(0,19).replace("T"," ");
+      return [names[r.layer]+"回调计划",at+" 北京时间"+(now>=r.nextDueAt?" · 已到期，待新回执":"")+
+        (r.status==="callback-rejected"?" · 上次回调失败":"")+" · 不代表已采集"];
+    });
   }
   /* 来源下次允许重试：只认 state.systemReadiness.sourceCadenceHealth 的原口径
      （existing-process-cadence-only、未认证、不可交易），字段缺失标未判定；
@@ -5271,7 +5286,10 @@ window.TIANSHU_CLUES = [
             }),
             ctx.status!=="error"?liveGet(CFG.endpoints.radarReceiver+"?day="+
               encodeURIComponent(ctx.data.day),"radarReceiver()"):ctx,
-            liveGet(CFG.endpoints.abnormalMove+"?max=100","abnormalMove()")]);
+            // The editor-only endpoint returns locked:true for viewers. Never
+            // send that request from a public Radar view or retire its session.
+            watchContext.role==="edit"?liveGet(CFG.endpoints.abnormalMove+"?max=100","abnormalMove()"):
+              Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:"涨幅异动明细仅编辑身份可见"}))]);
         }).then(function(r){
             if(r.every(function(e){return e.status==="error"}))return r[0];
             return partialEnvelope({radar:r[0].status!=="error"?r[0].data:null,
@@ -5318,9 +5336,9 @@ window.TIANSHU_CLUES = [
             rows=rows.concat(decisionAccountReviewRows({decisionCenter:env.data.decisionCenter,
               accountSummary:env.data.accountSummary}));
           }catch{partialErrors.push("决策中心与账户摘要待核对")}
-          var learnDates=[],learnSelectedDate="";
+          var learnDates=[],learnSelectedDate="",historyRowFor=null;
           try{
-            const {learningDailyRows,learnHistoryDates}=await import("/nova/phoenix-business-readouts.mjs");
+            const {learningDailyRows,learnHistoryDates,learningHistoryRow}=await import("/nova/phoenix-business-readouts.mjs");
             var learnHistory=readSelection().market?.raw?.learnHistory;
             learnDates=learnHistoryDates(learnHistory);
             var wantedLearnDate=cardId==="C23"?document.getElementById("cardData-C23")?.dataset.learnDate:"";
@@ -5328,18 +5346,20 @@ window.TIANSHU_CLUES = [
             /* 当日新增样本以 learn-status operation.newOutcomes 守卫行替换占位行，
                字段缺失/非当日完成仍标未判定（见 learningNewOutcomeRow）。 */
             var newOutcome=learningNewOutcomeRow(learn.status);
+            var readDay=new Date(Date.now()+28800000).toISOString().slice(0,10);
+            historyRowFor=function(day){return learningHistoryRow(learnHistory,day||readDay)};
             var daily=learningDailyRows({learnStatus:learn.status,
               learnFused:learn.fused,learnall:learn.learnall,agent:learn.agent,
               learnHistory:learnHistory,
               selectedDate:learnSelectedDate||undefined,
-              today:new Date(Date.now()+28800000).toISOString().slice(0,10).replaceAll("-","")})
+              today:readDay})
               .map(function(row){return row[0]==="学习日报 · 当日新增样本"?newOutcome:row});
             if(!daily.some(function(row){return row[0]==="学习日报 · 当日新增样本"}))daily.push(newOutcome);
             rows=rows.concat(daily);
             if(learn.agentError)rows.push(["学习日报 · 影子状态","未判定 · "+learn.agentError]);
           }catch{partialErrors.push("学习日报待核对");rows.push(learningNewOutcomeRow(learn.status))}
           rows=rows.concat(summarizeRaw({learnall:learn.learnall,fused:learn.fused},12));
-          return envelope({card:cardId,rows,raw:env.data,partialErrors,learnDates,learnSelectedDate},
+          return envelope({card:cardId,rows,raw:env.data,partialErrors,learnDates,learnSelectedDate,historyRowFor},
             partialErrors.length?"stale":
               env.status==="empty"&&!(cardId==="C23"&&learn.status)?"empty":"ok",
             null,env.sourceAt);
@@ -5353,7 +5373,8 @@ window.TIANSHU_CLUES = [
         }
         if(cardId==="C01"){
           /* 刷新卡先显各来源下次允许重试（state 原字段），再接诊断通用摘要。 */
-          var cadence=cadenceRetryRows(readSelection().market?.raw);
+          var raw=readSelection().market?.raw;
+          var cadence=callbackDeadlineRows(raw,Date.now()).concat(cadenceRetryRows(raw));
           rows=cadence.concat(summarizeRaw(env.data,Math.max(0,28-cadence.length)));
         }else if(cardId==="C05"){
           var hits=arr(env.data?.hits);
@@ -5548,9 +5569,10 @@ window.TIANSHU_CLUES = [
   API.diagnostics.models = function(){ return API.system.models(); };
   API.diagnostics.readiness = function(){ return API.system.readiness(); };
   API.cadenceRetryRows = cadenceRetryRows;
+  API.callbackDeadlineRows = callbackDeadlineRows;
   API._test = { mapMarket:mapMarket, mapForms:mapForms, regStock:regStock,
     poolItems:poolItems, summarizeRaw:summarizeRaw, sourceAtOf:sourceAtOf,
-    cadenceRetryRows:cadenceRetryRows, learningNewOutcomeRow:learningNewOutcomeRow,
+    callbackDeadlineRows:callbackDeadlineRows, cadenceRetryRows:cadenceRetryRows, learningNewOutcomeRow:learningNewOutcomeRow,
     liveStocks:function(){return LIVE_STOCKS} };
   API.poolObservation=function(raw,state,historical,now){
     if(historical)return {text:"归档记录不叠加当前行情"};
@@ -6059,7 +6081,9 @@ function chanRender(c){
         TianShuAPI.cadenceRetryRows(rawState).forEach(function(row){
           lines.push(row[0]+" "+row[1]);
         });
-        lines.push("分层刷新下一次时点未判定（后台未下发 nextDueAt，不自造倒计时）");
+        var deadlines=TianShuAPI.callbackDeadlineRows(rawState,Date.now());
+        deadlines.forEach(function(row){lines.push(row.join(" "))});
+        if(!deadlines.length)lines.push("分层刷新下一次时点未判定（后台未下发 nextDueAt，不自造倒计时）");
       }
       if(paused||c.fetching||c.fails>0)lines.push(s);
       s=lines.join("\n");
@@ -6658,7 +6682,20 @@ function poolGeneration(state){
   return JSON.stringify([inputs,state?.sessionRole,state?.marketClock?.trading,state?.marketClock?.day,
     state?.marketClock?.nextOpenAt,state?.closeScan?.day,state?.closeScan?.snapshotId,state?.closeInputGap]);
 }
+// Keep re-computation on the native guarded action. Opening a pool only reads it.
+function syncPoolDetailEntry(){
+  var host=$("#poolDetailEntry"),id=POOLS[curPool]?.id;
+  if(!host)return;
+  host.replaceChildren();
+  if(!isLive()||!editorMenu()||!["quant","auction","intraday","wash"].includes(id))return;
+  var link=document.createElement("a");
+  link.className="btn small";
+  link.href="/nova/index.html#/opportunities/"+id;
+  link.textContent="本池明细与盘中重算";
+  host.append(link);
+}
 async function renderPools(append){
+  syncPoolDetailEntry();
   var seq=++poolReqSeq;
   var POOL_GROUPS=[["精选与扫描",["ranked","quant","matches","scan","conditions"]],
     ["盘中与短线",["intraday","auction","preseal","shortline","movement","focused"]],
@@ -6674,7 +6711,7 @@ async function renderPools(append){
     if(!members.length)return "";
     return '<details class="pool-group"'+(members.includes(curPool)?" open":"")+'><summary>'+g[0]+"（"+members.length+'池）</summary><div class="tabs">'+
      members.map(function(i){var p=POOLS[i];
-      return '<button role="tab" data-pool="'+i+'" class="'+(i===curPool?"active":"")+'">'+p.name+
+      return '<button role="tab" data-pool="'+i+'" data-pool-key="'+esc(p.id)+'" class="'+(i===curPool?"active":"")+'">'+p.name+
       '<span class="fresh">'+p.fresh+"</span></button>"}).join("")+"</div></details>";
    }).join("");
   var p=POOLS[curPool];
@@ -8199,6 +8236,8 @@ function renderCardRows(cardId,env){
     stamp.textContent="已核对 36 条 · 收盘复盘";stamp.className="stamp ready";return;
   }
   box.innerHTML=warning+(rows.length?"<dl class='kv'>"+rows.map(function(r){
+      if(cardId==="C23"&&r[0].startsWith("学习日报 · 历史学习记录"))
+        return "<dt data-learning-history>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>";
       if(cardId==="C17"&&Array.isArray(r[2]))return "<dt>"+esc(r[0])+"</dt><dd>"+r[2].map(function(x){
         return "<button class='btn small' data-sector-stock='"+esc(x.code)+"'>"+esc(x.code+" "+x.name)+"</button>";
       }).join(" ")+"</dd>";
@@ -8219,12 +8258,12 @@ function renderCardRows(cardId,env){
     }
     box.prepend(list);
   }
-  if(cardId==="C23"&&Array.isArray(env.data?.learnDates)&&env.data.learnDates.length){
+  if(cardId==="C23"&&env.data?.historyRowFor&&Array.isArray(env.data?.learnDates)&&env.data.learnDates.length){
     var learnWrap=document.createElement("div");
     learnWrap.style.margin="0 0 10px";
     var learnLabel=document.createElement("label");
     learnLabel.className="small";
-    learnLabel.textContent="学习日报日期（仅 learnHistory 已有记录） ";
+    learnLabel.textContent="学习流水日期（仅切换历史学习记录，样本统计和影子状态仍为本次读取值） ";
     var learnSel=document.createElement("select");
     learnSel.className="input";learnSel.id="learnDailyDate";
     learnSel.setAttribute("aria-label","学习日报日期选择");
@@ -8237,8 +8276,11 @@ function renderCardRows(cardId,env){
     learnSel.value=env.data.learnSelectedDate||"";
     learnSel.addEventListener("change",function(){
       box.dataset.learnDate=learnSel.value;
-      var btn=document.querySelector("[data-card-load='C23']");
-      if(btn)btn.click();
+      var label=box.querySelector("[data-learning-history]");
+      if(!label||!label.nextElementSibling||!box.contains(learnSel))return;
+      var row=env.data.historyRowFor(learnSel.value);
+      label.textContent=row[0];
+      label.nextElementSibling.textContent=row[1];
     });
     learnLabel.append(learnSel);learnWrap.append(learnLabel);box.prepend(learnWrap);
   }
@@ -9395,6 +9437,7 @@ async function renderScanStatus(){
     box.innerHTML="<dl class='kv'>"+rows.map(function(r){
       return "<dt>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>"}).join("")+"</dl>";
   }catch{box.innerHTML="<p class='small muted'>扫描状态未判定 · 投影读取失败。</p>"}
+  syncPoolDetailEntry();
   $$("[data-scan-trigger]").forEach(function(b){b.disabled=!editorMenu()});
   var note=$("#scanTriggerNote");
   if(note)note.textContent=editorMenu()

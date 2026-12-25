@@ -245,6 +245,23 @@ function buildSelfCheck(components){
  return {scope:'original-runtime-receipts-only',status:selfCheckState(modules.map(m=>m.status)),
   modules,counts,productionCertified:false,tradePermissionCertified:false};
 }
+// Nominal callback deadlines only. A callback can skip collection outside trading
+// hours or on a busy producer. Never derive publication success from its return.
+function callbackDeadlines(trace,now){
+ if(!['warming','callbacks-observed','fault'].includes(trace.status))return [];
+ const {countdownState,REFRESH_LAYERS}=require('./refresh-cadence');
+ const rows=[];
+ for(const layer of ['focus','sectorFlow','allMarket']){
+  const spec=REFRESH_LAYERS[layer];
+  const task=trace.tasks.find(t=>t.id===spec.producer.toLowerCase());
+  if(!task||task.intervalMs!==spec.producerMs||task.dropped||
+     !['callback-returned','callback-running','callback-rejected'].includes(task.status))continue;
+  const {lastStartedAt,nextDueAt}=countdownState(layer,{lastStartedAt:task.lastCallbackAt,now});
+  if(!Number.isSafeInteger(nextDueAt))continue;
+  rows.push({layer,lastStartedAt,nextDueAt,status:task.status,businessSuccessCertified:false});
+ }
+ return rows;
+}
 // Exact pre-existing cadence keys, never arbitrary caller-supplied metadata.
 const cadenceKeys=['limit-up-clock','cls-review-pool','industry-flow','concept-flow','limit-down-count'];
 function projectSourceCadenceHealth(input,now){
@@ -397,7 +414,7 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  ];
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
   instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),
-  sourceCadenceHealth,
+  sourceCadenceHealth,callbackDeadlines:callbackDeadlines(scheduleTrace,now),
   requirementMapping:requirementMapping?JSON.parse(JSON.stringify(requirementMapping)):null,
   localWorkflowReceipts:localWorkflowReceipts&&localWorkflowReceipts.observedAt<=now?JSON.parse(JSON.stringify(localWorkflowReceipts)):null,
   evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),

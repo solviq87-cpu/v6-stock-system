@@ -1,5 +1,5 @@
 """Delay original archive replies in the frozen desktop and mobile entries."""
-import json,re
+import json,re,os
 from urllib.parse import parse_qs,urlsplit
 from verify_pages85 import main,prepare,local_pair,wait_for_scan,expect
 
@@ -12,6 +12,8 @@ def verify(browser,base,password,root):
     views=[]
     for width,entry in [(1440,'/'),(390,'/m')]:
         for role,key in [('edit',token),('view',visitor)]:
+            profile=os.getenv('FAYO_PHOENIX_PROFILE')
+            if os.getenv('FAYO_PHOENIX_CATALOG')=='1' and profile and f'{width}-{role}' not in profile.split(','):continue
             p=browser.new_page(service_workers='block',viewport=dict(width=width,height=930),has_touch=width==390)
             p.set_default_timeout(16000)
             if (root/'replay.cjs').is_file():
@@ -27,6 +29,18 @@ def verify(browser,base,password,root):
             expect(p.locator("#bootStatus")).to_have_count(0)
             def click(node):
                 node.tap() if width==390 else node.click()
+            if os.environ.get('FAYO_PHOENIX_CATALOG')=='1':
+                from verify_phoenix_catalog import audit
+                cards=audit(p,base,click,role)
+                assert not errors,errors
+                views.append(dict(width=width,entry=entry,role=role,cards=cards))
+                from pathlib import Path
+                import sys
+                with Path(sys.argv[1]+f'.{width}-{role}.partial').open('x') as fp:
+                    json.dump(dict(snapshot=meta['snapshotId'],live=False,view=views[-1]),fp,ensure_ascii=False)
+                print(width,role,len(cards))
+                p.close()
+                continue
             if p.locator('#searchBtn').is_visible():
                 click(p.locator('#searchBtn'))
             else:
@@ -76,9 +90,10 @@ def verify(browser,base,password,root):
                                cleared=3,late=codes[1],selected=codes[-1],readout=before))
             print(views[-1])
             p.close()
-    assert 'push' not in events.read_text()
+    assert views and 'push' not in events.read_text()
     return dict(snapshot=meta['snapshotId'],day=meta['day'],views=views,notifications=0,
-                scope='Original close archive, delayed browser delivery, two browser widths only')
+                mode='catalog' if os.environ.get('FAYO_PHOENIX_CATALOG')=='1' else 'delayed-kline',
+                scope='Original close archive, two browser widths only')
 
 if __name__=='__main__':
     import datetime,os,time

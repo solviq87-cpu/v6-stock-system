@@ -39,7 +39,8 @@ def verify(browser,base,password,root):
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(base+('/m' if mobile else '/'),wait_until='domcontentloaded')
         page.locator('[data-go="opp"]:visible').first.click()
-        tab=page.locator('#poolTabs [data-pool="20"]')
+        from phoenix_pool_dom import pool_tab
+        tab=pool_tab(page,'preseal')
         def hit(button):button.tap() if mobile else button.click()
         def read():
             with page.expect_response(lambda r:r.url.startswith(url+'?') and 'scope=close' not in r.url) as response:hit(tab)

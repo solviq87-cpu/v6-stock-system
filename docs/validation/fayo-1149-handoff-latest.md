@@ -1,4 +1,16 @@
 # 绯曜 FAYO #1149 跨账号接续开发总指令
+
+## 2026-12-26 · 统一隔离候选 #1151
+
+仅在 `integration/fayo-wb129-phoenix-20261226` 继续。实际 head 和门禁见 [PR 1151](https://github.com/solviq87-cpu/v6-stock-system/pull/1151)。尚未获准合并或上线。下文历史批次按其原时间、原范围保留。
+
+- dev 为 `9afcee50a5de318aa48b6bfa10e152120ec534f1`，共同基点为 `e59f7a05baefb499200029ae86561e6c90e84fbf`。#1149 的 `4baad166ee0d8c879e1f4cfce30fc55188e2fc0d` 已在两支。WB129 `9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65` 与凤凰 `9846b205729ff05d543923cb872fce27922c828d` 从 `6defad0079b8517109cc7914fdf3062244e4756f` 分开。统一提交 `a846db3347735896dd44eb0e9f4457e0cd351610` 保留两父提交。回退联调时另建隔离工作树检出该提交，回到整合前则分别检出两个父提交。不得强推或改写 dev。
+- [Issue 168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) 在 2026-12-25T23:24:51Z 的正文已登记本人确认的 C16、RT013、RT015、REPORT12 原范围。953 正式签收，170 待技术裁定，23 缺口、33 依赖、8 盘中、42 外部。原 949 是历史基线。用 `python V6_BO/scripts/verify-unified-168.py issue.json export.csv` 交叉核对，更新 Issue 后须重新核实版本。处置事实、汇总和候选均不能代签。
+- [46 个缺失的逐提交回执](fayo-1151-per-sha.json) 已逐项核对实际作业。WB129 的 38 个之外，另 8 个来自原 #1149。候选 76e3cc5f 的 [全历史覆盖](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51866263067/job/160352608541) 和 [Linux 回归](https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51866256196/job/160352587169) 成功。后续 SHA 须以其独立门禁为准。
+- 真实原档隔离浏览器取证见 [逐字段](fayo-1151-browser/matrix3.json)、[128 项对照](fayo-1151-browser/compare3.json)、[连切三股](fayo-1151-browser/switch.json)、[四组 22 池](fayo-1151-browser/pools.json)、[原入口及只读限制](fayo-1151-browser/pool-entry.json)。编辑与只读均未发起重算。POOL01 缺完整扫描回执，POOL04 缺 65 条原生涨速，POOL22 缺同批候选。
+- [40 项目录四组操作](fayo-1151-browser/catalog.json) 分开记录页面可见、定位标题、查看内容与超时。HTTP 清单记录操作期间请求，含并发刷新。只读 C38 两次超时源于误请求编辑专用异动明细导致会话失效，修复后[两种宽度回读](fayo-1151-browser/readonly-radar.json)均保留会话，数据不完整仍展示部分未接通。另见 [C23 日期选择回读](fayo-1151-browser/learning.json)。浏览器宽度不代替真机。复核命令为设置原档环境后在 V6_BO/scripts 下运行 `FAYO_PHOENIX_CATALOG=1 python verify-frozen-switch.py 新文件.json`。可用 FAYO_PHOENIX_ONLY=C38 与 FAYO_PHOENIX_PROFILE=1440-view,390-view 限定增量范围。
+- 调度计划取自原回调实际开始时间及统一周期，来源退避、页面读取、回调、业务成功和报价时效分别处理。未观测到回调时不预测。12 月 25 日下午原档复核 12 批，上午 11 批缺同批名册，不能用下午名册替代。后续守候已补同批归档及摘要核对。FD182、FD191、FD200、FD209、FD229、MD14、MD15、R17 保持盘中待验。
+- 长版 24 点仍按 S1-K1 至 S8-K3 各自原条件。原核证程序本轮复算为继承 2、通过 2、部分完成 18、未通过 2。上述新增证据只补相应子条件，未自动晋级整点。不得以 Radar 编号代替。
 ## 2026-12-25 · WB-121 真实历史样本外回测、5 项失败统一核对与最终统一交接
 
 - 指令来源：用户《请主代理直接继承 G1～G3 已完成的全部成果，不要重复开发……完成真实历史样本外回测，核实筑底识别、次日低开风险、误报漏报率及交易成本，不以单元测试代替实际效果验证》；直接继承 WB-119 已闭合的 LAUNCH-G1/G2、GAP-G1～G3、BT-G1/G2、DISPLAY-G3，零重复开发、零新增回测引擎、不调参、不改正式权重/阈值、不扩范围、不放宽验收标准。
