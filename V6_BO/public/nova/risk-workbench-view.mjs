@@ -613,6 +613,82 @@ export function riskRuntimePanel(report){
  return root;
 }
 
+// 申报持仓展开：后端 manualHoldings 已透传 positions/alerts（见
+// research-risk-center / manual-holding-risk-watch）。逐票只回显后端字段；
+// 盈亏金额仅由申报成本×股数与现价同票推导并标注口径。仓位上限/失效位/
+// 止损/最大风险四件套后端有字段才显数值，缺失逐项标未判定待补，不编造。
+export const MANUAL_HOLDINGS_DISCLAIMER='申报≠正式成交：以下为手工申报持仓观察，未认证为权威账户，不并入模拟盘权益，也不证明券商实际持仓、成交或到账。';
+export const MANUAL_UNJUDGED='未判定 · 待补';
+const manualPick=(row,keys)=>{
+  const scopes=[row,row?.risk,row?.discipline,row?.plan,row?.limits].filter(v=>v&&typeof v==='object');
+  for(const scope of scopes)for(const key of keys)if(finite(scope[key]))return scope[key];
+  return null;
+};
+export function manualHoldingRows(manual){
+  const alerts=list(manual?.alerts);
+  return list(manual?.positions).map(row=>{
+    const cost=finite(row?.cost)&&row.cost>0?row.cost:null;
+    const price=finite(row?.price)&&row.price>0?row.price:null;
+    const shares=Number.isSafeInteger(row?.shares)&&row.shares>0?row.shares:null;
+    const pnlPct=finite(row?.drawdownFromCostPct)?row.drawdownFromCostPct:
+      price!==null&&cost!==null?100*(price-cost)/cost:null;
+    const pnlYuan=price!==null&&cost!==null&&shares!==null?(price-cost)*shares:null;
+    const limit=manualPick(row,['positionLimitPct','maxPositionPct','positionCapPct','weightLimitPct']);
+    const invalidation=manualPick(row,['invalidationPrice','invalidPrice','failurePrice','invalidation']);
+    const stop=manualPick(row,['stopPrice','stopLossPrice','stopLoss']);
+    const maxRiskPct=manualPick(row,['maxRiskPct','maxLossPct']);
+    const maxRiskYuan=manualPick(row,['maxRiskYuan','maxRiskAmount','maxLossYuan','maxRisk']);
+    return {
+      symbol:typeof row?.symbol==='string'?row.symbol:'代码待核验',
+      name:typeof row?.name==='string'&&row.name?row.name:null,
+      cost:cost===null?MANUAL_UNJUDGED:yuan(cost),
+      price:price===null?MANUAL_UNJUDGED:yuan(price),
+      shares:shares===null?MANUAL_UNJUDGED:shares+' 股（申报）',
+      pnl:pnlYuan===null&&pnlPct===null?MANUAL_UNJUDGED:
+        [pnlYuan===null?null:yuan(pnlYuan),pnlPct===null?null:percent(pnlPct)].filter(Boolean).join(' · ')+
+        '（按申报成本推导，未含费）',
+      weight:finite(row?.weightPct)?percent(row.weightPct)+'（申报）':MANUAL_UNJUDGED,
+      positionLimit:limit===null?MANUAL_UNJUDGED:percent(limit),
+      invalidation:invalidation===null?MANUAL_UNJUDGED:yuan(invalidation),
+      stop:stop===null?MANUAL_UNJUDGED:yuan(stop),
+      maxRisk:maxRiskPct!==null?percent(maxRiskPct):maxRiskYuan!==null?yuan(maxRiskYuan):MANUAL_UNJUDGED,
+      quoteStatus:typeof row?.quoteStatus==='string'?row.quoteStatus:null,
+      quoteAt:row?.quoteAt??null,
+      alerts:alerts.filter(a=>a?.symbol===row?.symbol)
+        .map(a=>typeof a?.message==='string'?a.message:null).filter(Boolean)
+    };
+  });
+}
+export function manualHoldingsPanel(report,ctx){
+  const manual=report?.manualHoldings;
+  if(!manual||typeof manual!=='object')return section('手工申报持仓观察',
+    note(MANUAL_HOLDINGS_DISCLAIMER),
+    note(MANUAL_UNJUDGED+'：本次风险回执未透传 manualHoldings，逐票成本/现价/盈亏/仓位与四件套均未判定，不以模拟盘持仓替代。'),
+    button('管理原申报持仓',()=>ctx.navigate('assets','holdings'),'quiet'));
+  const rows=manualHoldingRows(manual);
+  const alerts=list(manual.alerts);
+  const status={evaluated:'已评估',unconfigured:'未配置申报观察资料',unavailable:'申报资料不可读或校验失败'}[manual.status]||('状态 '+(manual.status||'未知'));
+  const quoteLabels={'recent-provider-unverified':'现价为供应商报价，未经独立认证','source-conflict':'双源报价冲突，停止浮亏计算',
+    'quote-unusable':'报价不可用','quote-missing':'报价缺失'};
+  return section('手工申报持仓观察',
+    note(typeof manual.label==='string'&&manual.label?manual.label:'手工申报持仓，非权威账户'),
+    note(MANUAL_HOLDINGS_DISCLAIMER),
+    note(status+(manual.asOf?' · 评估时点 '+dateTime(manual.asOf):'')+
+      (manual.counts&&Number.isSafeInteger(manual.counts.positions)?' · 申报 '+manual.counts.positions+' 只':'')+
+      ' · 与模拟盘分开呈现，不并入上方权益。'),
+    rows.length?table(['股票','成本（申报）','现价','股数','盈亏','仓位','仓位上限','失效位','止损','最大风险'],
+      rows.map(row=>[(row.name?row.name+' ':'')+row.symbol,row.cost,row.price,row.shares,row.pnl,row.weight,
+        row.positionLimit,row.invalidation,row.stop,row.maxRisk])) :
+      note('未返回申报持仓逐票记录；不能据此确认实际账户为空，仓位上限/失效位/止损/最大风险'+MANUAL_UNJUDGED+'。'),
+    ...rows.filter(row=>row.quoteStatus||row.alerts.length).map(row=>note(row.symbol+'：'+
+      [quoteLabels[row.quoteStatus]||null,row.quoteAt?'报价时点 '+dateTime(row.quoteAt):null,...row.alerts]
+        .filter(Boolean).join('；'))),
+    alerts.length?table(['申报提醒股票','级别','提醒','证据口径'],alerts.map(a=>[a.symbol||'—',
+      severity[a.severity]||a.severity||'未知',a.message||'—',a.evidence||'—'])):null,
+    typeof manual.note==='string'&&manual.note?note(manual.note):null,
+    button('管理原申报持仓',()=>ctx.navigate('assets','holdings'),'quiet'));
+}
+
 export function renderRiskWorkbench(ctx){
   const host=h('div',{class:'fy-stack','data-risk-workbench':true});
   if(!edit(ctx))return h('section',{class:'fy-empty'},h('h2',{},'这是你的私人工作区'),note('编辑身份可查看账户风险与提醒记录。'));
@@ -691,8 +767,7 @@ export function renderRiskWorkbench(ctx){
         note('网关受理仍未证明接收端收到；本页不提供伪造接收确认的入口。'),
         notificationHistoryPanel(report),
         dedupAuditPanel(report)),
-      report.manualHoldings?section('手工申报持仓观察',note(report.manualHoldings.label),
-        note('状态 '+report.manualHoldings.status+' · 未认证为权威账户'),button('管理原申报持仓',()=>ctx.navigate('assets','holdings'),'quiet')):null,
+      manualHoldingsPanel(report,ctx),
       riskRuntimePanel(report));
     for(const node of content.querySelectorAll('details[id]'))if(open.has(node.id))node.open=true;
   };

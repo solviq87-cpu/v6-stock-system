@@ -1,3 +1,4 @@
+import {redactSensitive} from './phoenix-sensitive.mjs';
 import {verifyArchiveView} from './research-card-archive.mjs';
 import {forecastHorizonView} from './forecast-horizon-view.mjs';
 import {createResearchReplay,createModelTools,renderComparableSamples} from './evidence-workbench.mjs';
@@ -114,7 +115,7 @@ function restoreStorageReading(panel,reading){
 }
 function empty(title,description){return append(n('div',null,'empty-state'),n('strong',title),n('p',description));}
 function grid(rows){return append(n('div',null,'detail-grid'),...rows);}
-function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=n('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
+function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(data),null,2)],{type:'application/json'}));const a=n('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
 function link(url,label){try{const parsed=new URL(url);if(parsed.protocol!=='https:')return n('span','来源地址无效');const a=n('a',label);a.href=parsed.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return n('span','来源地址未知');}}
 function jsonFile(control,max=60000){const f=control.files?.[0];if(!f)throw Error('请先选择 JSON 文件');if(f.size>max)throw Error(`文件超过 ${Math.floor(max/1000)}KB`);return f.text().then(text=>JSON.parse(text));}
 const requestId=()=>globalThis.crypto?.randomUUID?.()||`fayo-${Date.now()}-${Math.random().toString(36).slice(2)}`;

@@ -1,5 +1,6 @@
 import {h, button, money, note, dateTime} from './ui.js';
 import {eligiblePick, systemPickDay} from './system-picks.mjs';
+import {selectionContextRows} from './phoenix-business-readouts.mjs';
 
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const list = value => Array.isArray(value) ? value : Array.isArray(value?.items) ? value.items : [];
@@ -677,7 +678,11 @@ export function createCommandSelection(ctx,{templatesOnly=false}={}) {
     const value = evaluateSelectionCommand(query, {state, frame, context, flowContext: history, resonanceByCode: ctx.decisionResonance});
     host.dataset.commandStatus = value.status || 'unsupported';
     if (!value.ok) {result.replaceChildren(note(value.error || value.message));return;}
+    // selection-command/context 已取得时呈现其覆盖/缺项（字段存在才显），
+    // 与候选结果分开，不把上下文覆盖冒充全市场命中。
+    const contextRows=[...selectionContextRows(history),...selectionContextRows(context)];
     result.replaceChildren(note(value.message), h('small', {class: 'fy-muted'}, value.scope + ' · 观察结果，执行仍需原门禁'),
+      ...contextRows.map(([label,text])=>h('small',{class:'fy-muted'},label+'：'+text)),
       ...value.items.map(row => h('button', {type: 'button', class: 'fy-stock-card fy-command-stock', 'data-code': row.code, 'data-date': value.day,
         onClick: event => ctx.selectStock(row.code, row, event.currentTarget)},
       h('strong', {}, row.name || row.code), h('small', {}, row.code), h('span', {}, row.selectionWhy))));

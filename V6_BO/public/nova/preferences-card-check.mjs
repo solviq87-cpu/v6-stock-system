@@ -3,7 +3,8 @@ import {readLayout} from './workbench-layout.mjs';
 // C36 reads only the two settings consumed by ui.js and research-workbench.mjs.
 // Never enumerate storage, echo malformed values, or probe writes on a read.
 export function preferencesCardCheck(){
- const rows=[];
+ // C36 live 语义：本机偏好是真实本机读取，不是演示数据；无后端、不云同步。
+ const rows=['来源 · 本机偏好（live 真实本机读取，非演示信封；不进后端、未同步云端）'];
  const themes=new Map([['dark','深色'],['light','浅色'],['system','跟随系统']]);
  const modes=new Map([['plain','普通模式'],['professional','专业模式']]);
  const doc=globalThis.document;

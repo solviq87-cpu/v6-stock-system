@@ -7,14 +7,14 @@ export function partitionResearchPicks(picks){
 }
 export function opportunityPoolGroups(pools,role){
  const membership=[
-  ['系统精选',['ranked']],
-  ['重点研究',['quant','conditions','matches','trend','scan','steady','smallyang','limits','shortline']],
-  ['等待机会',['auction','ztpre','pre','buzhang','preseal','relay-first','relay-second','relay-next']],
-  ['持续跟踪',['focused','movement','intraday','wash']]
+  ['精选与扫描',['ranked','quant','matches','scan','conditions']],
+  ['盘中与短线',['intraday','auction','preseal','shortline','movement','focused']],
+  ['趋势形态',['trend','wash','steady','smallyang','ztpre','pre']],
+  ['连板接力',['relay-first','relay-second','relay-next','buzhang','limits']]
  ];
  const allowed=pools.filter(row=>!row[4]||row[4]===role);
  const known=new Set(membership.flatMap(([,keys])=>keys));
- return membership.map(([label,keys],i)=>[label,allowed.filter(row=>keys.includes(row[0])||i===1&&!known.has(row[0]))]);
+ return membership.map(([label,keys],i)=>[label,[...keys.map(key=>allowed.find(row=>row[0]===key)).filter(Boolean),...(i===0?allowed.filter(row=>!known.has(row[0])):[])]]);
 }
 // Search only the caller's already role-filtered original directory.
 export function filterOpportunityPoolGroups(groups,query=''){

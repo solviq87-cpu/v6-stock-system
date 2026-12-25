@@ -52,6 +52,89 @@ export function totalCapFacts(row){
  return finite(row?.totalCap)&&row.totalCap>0?[['总市值',money(row.totalCap)]]:[];
 }
 const TOTAL_CAP_NOTE='总市值来自同一东财四池响应的 tshare；封单 / 流通市值仍只使用 ltsz 口径，本人筛选总市值口径仍为沪深主板 50 至 150 亿元，两者不混用；只读描述，不等于可成交性、收益或风险认证。';
+// Read-only presentation: refreshing only re-reads review archives. Broker
+// arrival has no receipt in this system and is outside this page's scope,
+// so it stays unknown and is never replaced by review records.
+export const CLOSE_REVIEW_READONLY_TEXT='只读呈现：本页不下单、不改账户、不发通知，刷新仅重新读取复盘档案；券商实际到账不在本页核验范围内，保持未知，不以复盘记录替代。';
+
+// 自动复盘报告入口：仅用户点击并二次确认后才 POST /api/review-digest，
+// 本页打开/刷新不外发。生成状态只读接口回包或投递流水（push-log），
+// 网关受理≠手机送达，未取得设备回执不称已送达。
+export function reviewDigestReadout(reply,log){
+  const rows=arr(log).filter(row=>row&&typeof row==='object'&&
+    (String(row.title||'').includes('每日复盘')||String(row.status||'').includes('复盘')));
+  if(rows.length){
+    const at=row=>{const v=row.ts??row.at??row.recordedAt;const t=typeof v==='number'?v:Date.parse(v);return Number.isFinite(t)?t:null;};
+    const row=rows.reduce((best,item)=>(at(item)??-Infinity)>=(at(best)??-Infinity)?item:best,rows[0]);
+    const reason=typeof row.error==='string'&&row.error?row.error:
+      typeof row.note==='string'&&row.note?row.note:null;
+    const accepted=/✅|已发送|已受理|受理|推送成功/.test(String(row.status||''));
+    return {state:'log',text:'投递流水最新复盘记录：'+(row.status||'状态未知')+
+      (at(row)?' · '+dateTime(at(row)):'')+(reason?' · '+reason:'')+
+      (accepted?' · 网关受理≠手机送达，未取得设备回执。':'')};
+  }
+  if(reply?.ok===true&&reply.pending===true)return {state:'pending',
+    text:'已受理生成请求，正在计算'+(typeof reply.note==='string'&&reply.note?'：'+reply.note:'')+
+    '；受理≠送达，完成后按原通道推送，可刷新生成状态或查投递追踪核对。'};
+  if(reply?.ok===false||reply?.error)return {state:'failed',
+    text:'生成失败：'+(reply.error||reply.message||'接口未返回具体原因')+'；未确认已外发，勿重复点击，先刷新状态核对。'};
+  if(reply?.ok===true)return {state:'accepted',
+    text:'接口已回包'+(typeof reply.note==='string'&&reply.note?'：'+reply.note:'')+'；受理≠送达，未取得设备回执。'};
+  return {state:'unknown',text:'未判定 · 待补：尚未取得生成回包或投递流水中的复盘记录，不代表已生成或已送达。'};
+}
+function reviewDigestPanel(ctx){
+  const editable=ctx.role==='edit';
+  const status=h('p',{class:'fy-muted',role:'status','data-review-digest-status':true},
+    editable?'尚未读取生成状态。':'需要编辑身份才能生成或补发自动复盘报告；只读身份不外发。');
+  const confirmBox=h('div',{class:'fy-stack','data-review-digest-confirm':true,hidden:true},
+    h('p',{},'确认后将调用 POST /api/review-digest 生成自动复盘，并按原通道推送到手机。不点击确认不会外发；网关受理≠手机送达。'));
+  let busy=false;
+  const generate=button('生成 / 补发自动复盘报告',()=>{
+    if(!editable||busy)return;
+    confirmBox.hidden=false;
+    confirmBox.querySelector('[data-review-digest-confirm-yes]')?.focus();
+  },'primary');
+  generate.disabled=!editable;
+  generate.dataset.reviewDigestGenerate='true';
+  const refreshStatus=button('刷新生成状态',()=>{void loadStatus();},'quiet');
+  refreshStatus.disabled=!editable;
+  async function loadStatus(){
+    if(!editable||ctx.signal?.aborted||!ctx.api)return;
+    try{
+      const data=await ctx.api('/api/push-log?n=50',{signal:ctx.signal});
+      if(ctx.signal?.aborted)return;
+      status.textContent=reviewDigestReadout(null,arr(data?.log)).text;
+    }catch(error){
+      if(!ctx.signal?.aborted)status.textContent='生成状态未判定 · 待补：投递流水读取失败（'+
+        (error?.message||'未知原因')+'），不代表已生成或已送达。';
+    }
+  }
+  const confirmYes=button('确认生成并推送',async()=>{
+    if(!editable||busy||ctx.signal?.aborted)return;
+    busy=true;confirmYes.disabled=true;generate.disabled=true;
+    status.textContent='正在提交生成请求…';
+    try{
+      const reply=await ctx.api('/api/review-digest',{method:'POST',body:{},signal:ctx.signal});
+      if(ctx.signal?.aborted)return;
+      status.textContent=reviewDigestReadout(reply,null).text;
+      confirmBox.hidden=true;
+    }catch(error){
+      if(ctx.signal?.aborted)return;
+      status.textContent='生成失败：'+(error?.body?.error||error?.message||'未知原因')+
+        '；未确认是否已受理，勿重复点击，先刷新生成状态或查投递追踪。';
+    }finally{busy=false;confirmYes.disabled=false;generate.disabled=!editable;}
+  },'danger');
+  confirmYes.dataset.reviewDigestConfirmYes='true';
+  const cancel=button('取消',()=>{confirmBox.hidden=true;generate.focus();},'quiet');
+  confirmBox.append(h('div',{class:'fy-toolbar'},cancel,confirmYes));
+  const panelNode=section('自动复盘报告',
+    '上方复盘呈现为只读；本入口仅在你点击并二次确认后才生成并按原通道推送，不擅自外发。',
+    status,h('div',{class:'fy-toolbar'},generate,refreshStatus,
+      button('查看投递追踪',()=>ctx.navigate('inbox','push'),'quiet')),confirmBox);
+  panelNode.dataset.reviewDigest='true';
+  if(editable)queueMicrotask(()=>{void loadStatus();});
+  return panelNode;
+}
 
 export function cloudReport(state,supplement){
  const day=closeSessionDay(state)||reviewDate(state.review?.date);
@@ -156,8 +239,16 @@ export function cloudReport(state,supplement){
  const named=match=>themes.flatMap(group=>Object.entries(group.roles||{}).filter(([,role])=>role===match).map(([code])=>code)).slice(0,4);
  return {day,rows,groups:themes,themeRisk,poolRejections:denied,dabanke:sameStudy,thsBrief:extra?.thsBrief||state.marketRecovery?.thsBrief,broken,failed,promotion,retained:arr(extra?.retained).map(key=>retainedLabels[key]).filter(Boolean),seats:arr(extra?.seats),seatsStatus:extra?.seatsStatus,
   sources:{market:providerLink,stocks:providerLink,seats:seatLink,ladder:external.sealed?['打板客同日复盘',index.url]:null,themes:extra?.thsBrief?.day===day?['同花顺每日复盘',extra.thsBrief.url]:thsLink,north:northLink,turnover:marketLink},
+  // An empty ladder must not mask sections already acquired for the day
+  // (seats, turnover, promotion, retained records): say the ladder itself
+  // is missing instead of claiming the whole day is still loading.
   coverage:blockSealed||blockBroken||blockPromotion?'原专题证据已拒绝或档案不可用；独立来源保留其单独口径，不补写原专题结论。':sealed?'梯队按东方财富同日涨停池。涨停及炸板统计采用同一供应商口径。':
-   raw?'梯队按原始复盘返回的股票。源端总数与分析明细分别保留。':external.rows?'梯队来自打板客同日短线池，按全组封板数量核对。':'正在读取该交易日的公开复盘。',
+   !rows.length&&((extra&&(arr(extra.seats).length||finite(extra.marketTurnover)||finite(extra.northTurnover)||
+    Number.isSafeInteger(extra.down)||extra.broken?.complete||arr(extra.promotion?.stages).length||
+    arr(extra.retained).length||arr(extra.reasons).length||extra.dabanke))||
+    external.distribution||arr(external.broken).length||arr(external.stages).length)?
+    '涨停梯队名单未取得；已取得的统计、席位、成交与晋级等在各分区分别展示，不以空梯队掩盖。':
+   raw?'梯队按原始复盘返回的股票。源端总数与分析明细分别保留。':external.rows?.length?'梯队来自打板客同日短线池，按全组封板数量核对。':'正在读取该交易日的公开复盘。',
   reasonStatus:extra?.reasonChannels?.primaryCount===0?
    '同花顺涨停聚焦未返回可核实的同日原标注。F10 复核 '+extra.reasonChannels.f10Count+' / '+extra.reasonChannels.f10Attempted+' 只前排样本。':
    rows.some(row=>row.reason)?'逐股列出同日原标注及来源，同花顺优先。':
@@ -206,7 +297,8 @@ export function renderCloseReview(ctx,additional){
   try{if(!selected)await ctx.refresh();await loadDates(true);await loadSupplement(true);}finally{refresh.disabled=false;}
  },'primary');
  const header=h('header',{class:'fy-close-hero'},
-  h('div',{},h('h1',{},'A 股收盘复盘'),status),
+  h('div',{},h('h1',{},'A 股收盘复盘'),status,
+   h('p',{class:'fy-muted','data-close-readonly':true},CLOSE_REVIEW_READONLY_TEXT)),
   h('div',{class:'fy-close-actions'},dateSelect,
    button('原始报告',()=>ctx.navigate('pulse','review-details')),refresh));
  const cards=h('div',{class:'fy-close-grid'});
@@ -216,7 +308,7 @@ export function renderCloseReview(ctx,additional){
  const pool=renderSourceReviewPool({
   get state(){return ctx.state;},signal:ctx.signal,selectStock:(...args)=>ctx.selectStock(...args),onState:fn=>{updatePool=fn;}
  },stockCard);
- view.append(header,nav,cards,pool,deferredOpportunityMap(ctx,{getDay:()=>selected||activeDay,review:true}),additional);
+ view.append(header,reviewDigestPanel(ctx),nav,cards,pool,deferredOpportunityMap(ctx,{getDay:()=>selected||activeDay,review:true}),additional);
  let selected='',activeKey='',activeDay='',fingerprint='',renderedScope='';
  let selectedStock='',seatFilter='全部',latest='',listed=[],listKey='',listAt=0,listRequest=null;
  const receipts=new Map(),pending=new Map(),failures=new Map(),refreshAt=new Map();

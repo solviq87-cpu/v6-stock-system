@@ -1,8 +1,9 @@
+import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
 import {deviceTiming} from './device-timing.mjs';
 import {paperMaintenanceMatches} from './paper-maintenance.mjs';
 import {accountReadbackRoute,writeAccount,holdingCheckLine} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
-import {privateChallenge,createLocalRenderQueue} from './ui.js';
+import {privateChallenge,createLocalRenderQueue,createThemePreference} from './ui.js';
 import {paperAuthorityResult,checkedRiskCoverage,checkedSettlement,bindDeclarationSummary,declarationValuation,declarationTerms,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
 import {channelReceiptMatches,checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
 import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
@@ -925,7 +926,7 @@ function pushLog(ctx) {
   search.addEventListener('input',()=>{limit=30;historyRender.schedule();});
   for(const control of [search,filter,dayFilter,groupFilter])control.addEventListener('focusout',()=>queueMicrotask(()=>{if(pendingHistory)synchronizeHistory();}));
   ctx.signal?.addEventListener('abort',()=>{lastSlice=null;generation++;container.replaceChildren();},{once:true});
-  host.append(channelHost,panel('投递追踪','查看通道回执和各道推送门槛的处理结果。',
+  host.append(channelHost,panel('投递追踪','查看通道回执和各道推送门槛的处理结果。网关受理≠手机送达，未取得设备回执不称已送达。',
    el('div',{class:'fy-toolbar fy-push-filters'},field('消息分类',groupFilter),field('投递状态',filter),field('流水日期',dayFilter),field('本页搜索',search),action('重新读取',reload)),historyHint,container));
   reader.subscribe(paintChannels,ctx.signal);ctx.onState?.((_state,meta)=>{paintChannels();if(meta?.manual||meta?.invalidate&&(!meta.domains||meta.domains.includes('push')))synchronizeHistory();});
   queueMicrotask(()=>loadHistory(true));return host;
@@ -1089,6 +1090,84 @@ function investmentAssistant(ctx) {
   return renderInvestmentAssistant(ctx,{el,action,empty,panel,metric,notice,field,input,select,toggle,table,date,
     privateView,request,asyncRegion,settingForm});
 }
+// 设置页补齐入口（只读/深链，不新增后端）：缓存与磁盘深链既有
+// lab/backtest?focus=cache 并回显 capabilities 计数（有字段才显数值）；
+// 外观复用顶栏 createThemePreference 本机逻辑；模型容量只读声明值口径。
+export const SETTINGS_UNJUDGED='未判定 · 待补';
+export function settingsCacheReadout(reply){
+  const caps=reply&&typeof reply==='object'&&reply.capabilities&&typeof reply.capabilities==='object'?reply.capabilities:null;
+  if(!reply||reply.ok!==true||!caps)return [['缓存与磁盘',SETTINGS_UNJUDGED+'（capabilities 回包未核平）']];
+  const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+  const flag=v=>v===true?'可用':v===false?'不可用':SETTINGS_UNJUDGED;
+  const memory=count(reply.memoryKlineCount);
+  const disk=count(reply.diskKlineCountAtMost100);
+  return [
+    ['内存 K 线条目',memory===null?SETTINGS_UNJUDGED:String(memory)],
+    ['磁盘证券文件',typeof reply.diskError==='string'&&reply.diskError?'未知 · '+reply.diskError:
+      disk===null||disk>100?SETTINGS_UNJUDGED:(disk===100?'至少 100':String(disk))+'（按证券文件计数，最多列 100 份）'],
+    ['导入扫描 / 导入账本',flag(caps.uploadScan)+' / '+flag(caps.uploadLedger)],
+    ['内存扫描能力',flag(caps.memoryCacheScan)],
+    ['磁盘扫描 / 磁盘账本能力',flag(caps.diskCacheScan)+' / '+flag(caps.diskCacheLedger)],
+    ['实时供应商已验证',caps.liveProviderVerified===true?'是':caps.liveProviderVerified===false?'否 · 数据来源未经供应商认证':SETTINGS_UNJUDGED]
+  ];
+}
+export function modelCapacityReadout(reply){
+  const capacity=reply?.result?.capacity??reply?.capacity;
+  const active=Number.isSafeInteger(capacity?.active)&&capacity.active>=0?capacity.active:null;
+  const max=Number.isSafeInteger(capacity?.maxWorkers)&&capacity.maxWorkers>=0?capacity.maxWorkers:null;
+  if(active===null||max===null)return '模型容量（声明值 · 只读口径）：'+SETTINGS_UNJUDGED+
+    '，声明值未返回；不代表实际主机容量、进程内存或负载实测，本页不启动模型、不改容量。';
+  return '模型容量（声明值 · 只读口径）：工作进程 '+active+' / '+max+
+    (capacity.paused===true?' · 已暂停准入':capacity.paused===false?'':' · 准入状态'+SETTINGS_UNJUDGED)+
+    '；为后端声明值，非实际主机容量/负载实测，本页不启动模型、不改容量。';
+}
+export const DEVICE_PHONE_NOTE='设备管理说明：已授权设备可撤销、新设备只读申请须编辑者明确放行、另一台设备可用五分钟一次性授权码登录。无短信验证：本系统不向手机号发送短信验证码，手机绑定仅作找回身份匹配（验证码如需经已配置的私密飞书投递），无法验证号码所有权；绑定/换绑在「访问安全」页操作。';
+function settingsExtras(ctx){
+  const theme=createThemePreference(document.documentElement,{signal:ctx.signal});
+  const themeSelect=select('appearance-theme',[['system','跟随系统'],['light','浅色'],['dark','深色']],theme.mode);
+  themeSelect.setAttribute('aria-label','外观主题');
+  themeSelect.addEventListener('change',()=>{
+    if(theme.setMode(themeSelect.value)){
+      const top=document.querySelector('.fy-theme-select');
+      if(top)top.value=theme.mode;
+    }
+  });
+  const cacheStatus=notice('尚未读取缓存计数。');
+  const cacheTable=el('div');
+  const loadCache=async()=>{
+    if(ctx.signal?.aborted)return;
+    cacheStatus.textContent='正在读取 capabilities 计数…';
+    try{
+      const reply=await request(ctx,'/api/research/capabilities');
+      if(ctx.signal?.aborted)return;
+      cacheStatus.textContent='计数来自 GET /api/research/capabilities 回包，有字段才显数值；扫描/保存/刷新在缓存分区内按原门禁操作，本页不自动触发。';
+      cacheTable.replaceChildren(table([['项目',r=>r[0]],['回包值',r=>r[1]]],settingsCacheReadout(reply)));
+    }catch(error){
+      if(!ctx.signal?.aborted){cacheStatus.textContent='缓存计数'+SETTINGS_UNJUDGED+'：'+error.message;cacheTable.replaceChildren();}
+    }
+  };
+  const capacityStatus=notice(modelCapacityReadout(null));
+  const loadCapacity=async()=>{
+    if(ctx.signal?.aborted)return;
+    try{
+      const reply=await request(ctx,'/api/research/learning-runtime');
+      if(!ctx.signal?.aborted)capacityStatus.textContent=modelCapacityReadout(reply);
+    }catch(error){
+      if(!ctx.signal?.aborted)capacityStatus.textContent=modelCapacityReadout(error?.body);
+    }
+  };
+  queueMicrotask(()=>{void loadCache();void loadCapacity();});
+  return el('div',{class:'fy-stack','data-settings-extras':true},
+    panel('外观偏好','复用顶栏主题逻辑，仅保存本机外观（fayo-ui-theme-v2），不修改账户配置。',
+      field('外观主题',themeSelect,'跟随系统 / 浅色 / 深色，与顶栏选择同步本机保存。')),
+    panel('缓存与磁盘','深链既有缓存分区；计数只读回显，不在本页扫描、保存或写磁盘。',
+      cacheStatus,cacheTable,
+      el('div',{class:'fy-toolbar'},
+        action('打开缓存与磁盘分区',()=>ctx.navigate('lab','backtest?focus=cache'),'primary'),
+        action('重新读取缓存计数',loadCache))),
+    panel('模型容量','只读口径，标注声明值。',capacityStatus,
+      action('重新读取模型容量（只读）',loadCapacity)));
+}
 function preferences(ctx) {
   if(!editor(ctx))return privateView();
   const controlsPanel=settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
@@ -1133,7 +1212,7 @@ function preferences(ctx) {
       ...rows.map(item=>el('p',{},item.code+(item.muted?' · 已暂停提醒':' · 未单独静音'))),
       el('div',{class:'fy-toolbar'},action('核对申报提醒范围',reload),action('管理持仓提醒',()=>ctx.navigate('assets','holdings'))));
   });
-  return el('div',{class:'fy-stack'},controlsPanel,scope);
+  return el('div',{class:'fy-stack'},controlsPanel,settingsExtras(ctx),scope);
 }
 
 function confirmPassword() {
@@ -1380,7 +1459,7 @@ function channels(ctx) {
       }}),action('放弃邮件草稿并重新读取',reload));
   },true);
   const channelStatus=el('div',{'aria-live':'polite'});
-  watchChannelStatus(ctx,()=>{if(!editor(ctx)||ctx.signal?.aborted){channelStatus.replaceChildren();return;}const pub=channelStatusFor(ctx,'public'),priv=channelStatusFor(ctx,'private');replacePassiveReadout(channelStatus,el('div',{class:'fy-channel-health-grid'},[['public','公共 / 主推送',pub],['private','私密推送',priv]].map(([kind,label,v])=>el('section',{class:'fy-push-channel-summary','data-channel-kind':kind,'data-channel-health':v.status},el('h3',{},label),el('strong',{},v.label),el('p',{},v.reason),el('small',{},'设备送达未核验')))));});
+  watchChannelStatus(ctx,()=>{if(!editor(ctx)||ctx.signal?.aborted){channelStatus.replaceChildren();return;}const pub=channelStatusFor(ctx,'public'),priv=channelStatusFor(ctx,'private');replacePassiveReadout(channelStatus,el('div',{class:'fy-channel-health-grid'},[['public','公共 / 主推送',pub],['private','私密推送',priv]].map(([kind,label,v])=>el('section',{class:'fy-push-channel-summary','data-channel-kind':kind,'data-channel-health':v.status},el('h3',{},label),el('strong',{},v.label),el('p',{},v.reason),el('small',{},'网关受理≠设备送达 · 未取得设备回执')))));});
   const host=el('div',{class:'fy-stack'},panel('当前双通道状态','原配置表单与实时状态分离，读取失败不代表未配置。',channelStatus),feishu,mail);
   if(!ctx.readOnlyPreview&&ctx.auth?.pushRole!=='replica'){
     const receipt=el('p',{role:'status','data-private-probe':true});
@@ -1419,6 +1498,8 @@ function devices(ctx) {
   const stats={pending:'待处理',allowed:'已允许',denied:'已拒绝',superseded:'已替代'};
   let pendingShown=false;
   const listPending=passive=>request(ctx,'/api/lock/pending-list',locked||passive?{}:{method:'POST',body:{}});
+  host.append(panel('设备管理与手机绑定说明','说明态，不在此页绑定手机号。',notice(DEVICE_PHONE_NOTE),
+    action('去访问安全绑定 / 换绑手机号',()=>ctx.navigate('settings','security'))));
   host.append(asyncRegion(ctx,async()=>{
     // A direct entry can render before the current device registers its event stream.
     const readOnline=async()=>{
@@ -1541,7 +1622,7 @@ function security(ctx,preview=ctx.readOnlyPreview) {
     const host=el('div',{class:'fy-stack'});
     const recovery=recoveryReadout(phone,status);
     const masked=metric('找回标识',recovery??'找回标识待核对',
-      phone.ownershipVerified===false?'未验证号码归属':'号码归属待核对');
+      phone.ownershipVerified===false?'未验证号码归属 · 无短信验证':'号码归属待核对 · 无短信验证');
     masked.setAttribute('data-recovery-phone-status','true');
     const viewSet=metric('只读口令',status.hasViewPassword===true?'已设置':status.hasViewPassword===false?'未设置':'待核对');
     host.append(el('div',{class:'fy-metrics'},metric('当前身份','编辑'),metric('编辑口令',status.hasPassword===true?'已设置':status.hasPassword===false?'未设置':'待核对'),viewSet,masked));
@@ -1597,7 +1678,7 @@ function security(ctx,preview=ctx.readOnlyPreview) {
       let bound=phone.bound;
       const syncMode=()=>{number.disabled=phoneMode.value==='unbind';number.required=!number.disabled;phoneMode.options[1].disabled=!bound;};
       syncMode();phoneMode.addEventListener('change',syncMode);
-      const phoneForm=settingForm(ctx,{title:'找回手机号',description:'号码用于账户找回身份匹配。验证码通过已配置的私密飞书投递，绑定操作无法验证手机所有权。',
+      const phoneForm=settingForm(ctx,{title:'找回手机号',description:'号码用于账户找回身份匹配。无短信验证：本系统不向该号码发送短信验证码；验证码（如需）通过已配置的私密飞书投递，绑定操作无法验证手机所有权。',
         controls:[field('操作',phoneMode),field('新的手机号',number),confirmPassword(),otp.element],
         cancel:()=>{otp.clear();syncMode();},save:async values=>{
           const action=values.get('action');
@@ -2012,17 +2093,22 @@ function overview(ctx) {
   host.insertBefore(createRiskSummary(ctx,{title:'策略跟踪模拟账户风险'}),host.lastChild);
   return host;
 }
+// 运行状态摘要口径：只数有/无记录，缺项逐项点名，不补零、不推断正常。
+export function runtimeRecordSummary(entries){
+ const missing=entries.filter(([, ,value])=>value==null).map(([,title])=>title);
+ return {total:entries.length,present:entries.length-missing.length,missing};
+}
 function diagnostics(ctx){
  if(!editor(ctx))return privateView();
- const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['skipStat','跳过台账'],['ztPreProg','形态扫描进度'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
+ const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选范围'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['skipStat','跳过记录'],['ztPreProg','形态扫描进度'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
  function record(value,depth=0,path=null,expanded=new Set()){
   if(value==null)return el('span',{class:'fy-muted'},'尚无记录');
-  if(typeof value!=='object')return el('span',{},String(value));
+  if(typeof value!=='object')return el('span',{},typeof value==='string'?scrubSensitiveString(value):String(value));
   if(depth>5)return el('span',{},'深层记录');
   // Array positions are not stable identities: do not restore disclosures
   // from one security/record to a different item after a reorder.
   if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1,null,expanded))));
-  return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>{
+  return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!isSensitiveKey(key)).map(([key,item])=>{
    const next=path?[...path,key]:null,id=next?JSON.stringify(next):null;
    return el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?
     el('details',{class:'fy-details','data-diagnostic-path':id,open:id!==null&&expanded.has(id)},el('summary',{},'查看记录'),record(item,depth+1,next,expanded)):
@@ -2031,16 +2117,16 @@ function diagnostics(ctx){
  }
  function readinessPanel(){
   const d=projectReadinessDiagnostics(ctx.state?.systemReadiness,{expectedVersion:ctx.auth?.appVer});
-  const known=v=>v==null?'待核验':String(v),labels={normal:'已有回执','missing-data':'缺证据',unconfigured:'未配置',failed:'失败','historical-snapshot':'历史观察',unverified:'待核验'};
-  if(d.status!=='observed')return panel('后端原始运行回执','当前不能确认该回执的版本、时钟或完整性。',notice(d.status));
+  const known=v=>v==null?'待核验':String(v),labels={normal:'正常','missing-data':'数据缺失',unconfigured:'未配置',failed:'失败','historical-snapshot':'历史数据',unverified:'待确认'};
+  if(d.status!=='observed')return panel('运行状态摘要','数据状态：暂不能确认来源版本、更新时间或完整性，异常原因见下。',notice('异常原因：'+d.status));
   const dtl=d.dtlDataReceiptReadiness,registry=d.dtlRerunConsumerRegistry;
   const missing=d.components.filter(r=>r.status!=='normal').length,gaps=d.gaps,distribution=summarizeReadinessDisplay(d);
-  return panel('后端原始运行回执','仅核对原权威快照；未授权补证、重启、通知或交易。',notice((d.instanceRole==='primary'?'主实例':'只读副本')+' · 后端版本 '+known(d.version)+' · 原回执 '+date(d.asOf)+' · 距当前 '+Math.floor(d.ageMs/1000)+' 秒'),
-   el('div',{class:'fy-metrics'},metric('运行回执非正常项',missing+' / '+d.components.length),metric('外部待验条件',d.dependencies.filter(r=>!r.ready).length+' / '+d.dependencies.length),metric('原证据缺口',gaps?gaps.rows.length:'待核验')),
-   distribution.counts?el('div',{class:'fy-signal-readiness-grid','aria-label':'已读取组件回执状态分布'},Object.entries(distribution.counts).map(([key,count])=>el('div',{class:'fy-signal-delivery-count','data-readiness-state':key},el('small',{},labels[key]),el('strong',{},count)))):notice('组件状态分布待核验。'),
-   notice('仅统计本次通过原协议核验的组件回执，不代表任务完成率或生产健康认证。'),
-   el('details',{class:'fy-details','data-readiness-detail':'components'},el('summary',{},'后端组件与原始时间'),table([['组件',r=>r.id],['状态',r=>labels[r.status]],['最近尝试',r=>date(r.lastAttemptAt)],['最后正常',r=>date(r.lastSuccessAt)]],d.components)),
-   el('details',{class:'fy-details','data-readiness-detail':'gaps'},el('summary',{},'原缺口与建议核对动作'),gaps?table([['原模块',r=>r.id],['原因',r=>r.reason],['只读核对动作',r=>r.action]],gaps.rows):notice('原缺口账本不完整或未取得，不能显示为零。')),
+  return panel('运行状态摘要','数据状态、来源与更新时间见下；异常原因在各详情入口中，只读查看，不重启、不通知、不交易。',notice('数据来源：'+(d.instanceRole==='primary'?'主实例':'只读副本')+' · 版本 '+known(d.version)+' · 更新时间 '+date(d.asOf)+'（距当前 '+Math.floor(d.ageMs/1000)+' 秒）'),
+   el('div',{class:'fy-metrics'},metric('异常组件',missing+' / '+d.components.length),metric('待确认的外部条件',d.dependencies.filter(r=>!r.ready).length+' / '+d.dependencies.length),metric('数据缺口',gaps?gaps.rows.length:'待确认')),
+   distribution.counts?el('div',{class:'fy-signal-readiness-grid','aria-label':'组件数据状态分布'},Object.entries(distribution.counts).map(([key,count])=>el('div',{class:'fy-signal-delivery-count','data-readiness-state':key},el('small',{},labels[key]),el('strong',{},count)))):notice('组件数据状态分布待确认。'),
+   notice('以上按本次读取到的组件记录统计；有异常不等于全部功能不可用，异常原因见下方详情。'),
+   el('details',{class:'fy-details','data-readiness-detail':'components'},el('summary',{},'组件数据状态与更新时间（后端原始运行回执）'),table([['组件',r=>r.id],['状态',r=>labels[r.status]],['最近尝试',r=>date(r.lastAttemptAt)],['最后正常',r=>date(r.lastSuccessAt)]],d.components)),
+   el('details',{class:'fy-details','data-readiness-detail':'gaps'},el('summary',{},'数据缺口与异常原因'),gaps?table([['模块',r=>r.id],['异常原因',r=>r.reason],['核对动作',r=>r.action]],gaps.rows):notice('数据缺口记录不完整或未取得，不能显示为零。')),
    el('details',{class:'fy-details','data-readiness-detail':'v3-requirements'},el('summary',{},'V3 需求与原治理编号'),notice('此处为需求映射，尚未取得完整验收。有效任务分母和完成率待审计；不计为32项已完成任务。'),
     el('p',{class:'fy-note','data-local-workflow-receipts':d.localWorkflowReceipts?'observed':'unverified'},d.localWorkflowReceipts?
      '既有本地回执登记 '+d.localWorkflowReceipts.recordedGroups+' 组，所选文件一致 '+d.localWorkflowReceipts.matchingGroups+' 组，待复核 '+d.localWorkflowReceipts.pendingGroups+' 组。'+
@@ -2115,21 +2201,21 @@ function diagnostics(ctx){
      notice('原回执范围与状态为既有声明，不代表当前主机容量、进程内存或实际负载；逐项字段只作只读对照。'),
      wa?table([['原回执',r=>r.name],['原范围',r=>r.scope],['状态 / 取值',r=>r.value]],rows):notice('准入门控回执未取得或校验失败，逐项字段待核验，不能显示为零。'))
     })(),
-   notice('原运行链路：在途 '+known(d.trace?.active)+' · 丢弃 '+known(d.trace?.dropped)+' · 淘汰 '+known(d.trace?.evicted)+' · 问题回执 '+known(d.trace?.issueStatus)+' · 计时回执 '+known(d.trace?.timingStatus)),
-   ...['background','risk'].map(key=>{const lane=d.resources?.[key];return notice((key==='background'?'后台研究':'风险独立通道')+' · '+(lane?'线程 '+lane.active+'/'+lane.max+' · 声明内存 '+lane.declaredMb+'/'+lane.maxMb+' MiB':'资源回执待核验')+'（非实际主机内存）');}));
+   notice('原运行链路：在途 '+known(d.trace?.active)+' · 丢弃 '+known(d.trace?.dropped)+' · 淘汰 '+known(d.trace?.evicted)+' · 问题状态 '+known(d.trace?.issueStatus)+' · 计时状态 '+known(d.trace?.timingStatus)),
+   ...['background','risk'].map(key=>{const lane=d.resources?.[key];return notice((key==='background'?'后台研究':'风险独立通道')+' · '+(lane?'线程 '+lane.active+'/'+lane.max+' · 声明内存 '+lane.declaredMb+'/'+lane.maxMb+' MiB':'资源状态待确认')+'（非实际主机内存）');}));
  }
  function transportPanel(){
   const d=ctx.transportDiagnostics;if(!d)return null;
   const states={unknown:'未观察',connecting:'正在连接',connected:'已连接',retry:'正在等待重连',stopped:'已停止'};
   const reasons={'network':'网络或服务未响应','header-timeout':'连接响应超时','idle-timeout':'心跳超时','http':'HTTP失败','authorization':'授权未通过','content-type':'响应类型异常','empty-body':'响应体缺失','eof':'连接已关闭','parse':'事件格式异常'};
-  const version=d.version||{},s=d.stream||{},known=v=>v==null?'待核验':String(v);
-  return panel('当前设备通信诊断','仅记录本浏览器会话的真实请求回执，不代表行情实时性、后端根因或全系统健康。',
-   el('div',{class:'fy-metrics'},metric('事件连接',states[s.state]||'待核验'),metric('进行中请求',known(d.pending)),metric('成功读取P95',d.p95Ms==null?'待核验':d.p95Ms+' ms'),metric('近端样本',known(d.windowSize)+' / '+known(d.capacity))),
+  const version=d.version||{},s=d.stream||{},known=v=>v==null?'待确认':String(v);
+  return panel('当前设备连接状态','数据来源：本浏览器会话的请求记录；不代表行情是否实时，也不代表全系统健康。',
+   el('div',{class:'fy-metrics'},metric('事件连接',states[s.state]||'待确认'),metric('进行中请求',known(d.pending)),metric('成功读取P95',d.p95Ms==null?'待确认':d.p95Ms+' ms'),metric('近端样本',known(d.windowSize)+' / '+known(d.capacity))),
    notice((d.networkHint?'浏览器报告联网':'浏览器报告离线')+' · 当前连接 '+known(s.active)+' · 本会话连接尝试 '+known(s.attempts)+' · 已收事件字节 '+known(s.bytes)),
-   notice((s.reason?reasons[s.reason]||'原因待核验':'暂无已记录的断线原因')+(s.retryMs==null?'':' · 重试等待 '+s.retryMs+' ms')),
-   notice('部署提交 '+(version.installedSource?version.installedSource+'（启动时安装清单声明，未证明发布完整性）':'未知，未取得可核对的启动安装清单')),
-   notice('页面版本 '+known(version.frontend)+' · 后端版本 '+known(version.backend)+' · 页面修订 '+known(version.revision)+' · '+(version.status==='label-match'?'版本标签一致，非发布完整性证明':version.status==='mismatch'?'版本标签不一致，请核对发布':'版本待核验')),
-   el('details',{class:'fy-details','data-readiness-detail':'transport'},el('summary',{},'请求分类及最近回执（无业务载荷）'),
+   notice((s.reason?reasons[s.reason]||'异常原因待确认':'暂无已记录的断线原因')+(s.retryMs==null?'':' · 重试等待 '+s.retryMs+' ms')),
+   notice('当前版本标识 '+(version.installedSource?version.installedSource+'（来源：启动时安装清单；仅为标识，不保证内容完整）':'未知，未取得可核对的启动安装清单')),
+   notice('页面版本 '+known(version.frontend)+' · 后端版本 '+known(version.backend)+' · 页面修订 '+known(version.revision)+' · '+(version.status==='label-match'?'版本标识一致（仅标识一致，不保证内容完整）':version.status==='mismatch'?'版本标识不一致，请核对版本来源':'版本待确认')),
+   el('details',{class:'fy-details','data-readiness-detail':'transport'},el('summary',{},'请求分类与最近记录（不含业务内容）'),
     table([['分类',r=>r.scope],['样本',r=>known(r.samples)],['成功',r=>known(r.success)],['失败',r=>known(r.failed)],['取消',r=>known(r.cancelled)]],Object.entries(d.groups||{}).map(([scope,value])=>({scope,...value}))),
     table([['本机追踪号',r=>r.id],['接口分类',r=>r.scope],['结果',r=>r.outcome],['HTTP',r=>known(r.status)],['耗时 ms',r=>known(r.ms)]],d.recent||[])));
  }
@@ -2141,16 +2227,16 @@ function diagnostics(ctx){
   const v=channelReadout(reader.snapshot(),channelRuntime(ctx),'private',channelReplica(ctx));
   const pub=channelReadout(reader.snapshot(),channelRuntime(ctx),'public',channelReplica(ctx));
   const issues=[pub,v].filter(c=>c.status!=='configured'||c.conflict);
-  replacePassiveReadout(health,el('strong',{},issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'),
+  replacePassiveReadout(health,el('strong',{},issues.length?'配置需核对':'配置已读取；连接、保存与手机送达仍待确认'),
    el('p',{class:'fy-muted'},'主推送：'+pub.label+' · 私密推送：'+v.label+' · '+v.instance),
-   ...issues.map(c=>notice(c.reason)),notice(v.persistence+'。站内诊断不发送消息，不证明设备已接收。'));
+   ...issues.map(c=>notice(c.reason)),notice(v.persistence+'。本页只读查看，不发送消息，也不证明手机已接收。'));
  }
  const market=el('div',{class:'fy-stack','aria-live':'polite'});
- const refresh=action('重新读取采集回执',loadMarket);
+ const refresh=action('重新读取行情来源状态',loadMarket);
  async function loadMarket(){
   if(!active()||refresh.disabled)return;
   refresh.disabled=true;
-  market.replaceChildren(notice('正在读取采集回执…'));
+  market.replaceChildren(notice('正在读取行情来源状态…'));
   try{
    const d=await ctx.api('/api/diag',{signal:ctx.signal}).catch(e=>{
     if(e.status===200&&e.body?.ok===false&&e.body?.financial?.error)return e.body;
@@ -2171,23 +2257,23 @@ function diagnostics(ctx){
    const journalStatus=validJournal?
     (journal.fault==='append'?'最近写入失败':journal.fault==='retention'?'归档检查失败':journal.saved?'最近写入成功':'本次启动后暂无记录')+
     ' · 已保存 '+journal.saved+' 条 · 失败 '+journal.failed+' 次 · 最多 '+journal.maxDays+' 天，'+journal.segments+' 份，每份 '+journal.segmentBytes/1024+' KiB':
-    '留存回执待核验';
-   market.replaceChildren(el('section',{'data-comparison-summary':true},renderBlocks(comparisonReceipt(d))),notice('读取于 '+date(d.at)+(d.ok===false?' · 其他诊断项异常':'')),
-    el('p',{class:'fy-muted','data-client-journal':true},'前端错误日志 · '+journalStatus),
+    '日志留存状态待确认';
+   market.replaceChildren(el('section',{'data-comparison-summary':true},renderBlocks(comparisonReceipt(d))),notice('更新时间 '+date(d.at)+(d.ok===false?' · 异常：其他诊断项异常':'')),
+    el('p',{class:'fy-muted','data-client-journal':true},'本机错误日志 · '+journalStatus),
     ...sources.map(s=>{
      const rows=marketTransportMetrics(s);
      const focus=focusReceipt(d,s.provider);
      return el('details',{class:'fy-details','data-transport-source':s.provider},
-      el('summary',{},names[s.provider]+' · '+(rows?'查看传输记录':'回执待核验')),
-      rows?el('div',{class:'fy-metrics'},rows.map(([k,v])=>metric(k,v))):notice('传输统计来源或样本分母待核。'),
+      el('summary',{},names[s.provider]+' · '+(rows?'查看传输记录':'状态待确认')),
+      rows?el('div',{class:'fy-metrics'},rows.map(([k,v])=>metric(k,v))):notice('异常原因：传输统计来源或样本范围待确认。'),
       focus.length?el('section',{'data-focus-source':s.provider},renderBlocks(focus)):null);
     }));
-  }catch{if(active())market.replaceChildren(notice('采集回执读取失败，请重新读取。'));}
+  }catch{if(active())market.replaceChildren(notice('行情来源状态读取失败，请重新读取。'));}
   finally{refresh.disabled=false;}
  }
- const marketPanel=panel('行情请求与排队','本进程 Node HTTPS 与 curl 实际发起次数含在途，观察窗口最长 60 秒。耗时与完成率取最近最多 128 个已结束任务，含失败。传输回调前计入连接和接收，任务结束还包含本地处理。传输完成不代表行情有效。',market,refresh);
+ const marketPanel=panel('行情来源状态','数据来源：各行情源的实际请求记录（含进行中），观察窗口最长 60 秒；耗时与完成率取最近最多 128 个已结束请求（含失败，含本地处理时间）。请求完成不代表行情有效，更新时间与异常原因见各来源详情。',market,refresh);
  queueMicrotask(loadMarket);
- const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,security(ctx,true),
+ const host=el('div',{class:'fy-stack'},panel('通知通道状态','数据来源：站内配置读取；不代表飞书已送达手机。',health,security(ctx,true),
   el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),marketPanel,details);
  const paint=()=>{if(active()){
   const previousMapping=details.querySelector('[data-readiness-detail="v3-requirements"]');
@@ -2198,7 +2284,16 @@ function diagnostics(ctx){
   const opened=new Set([...details.querySelectorAll('details[open][data-readiness-detail]')].map(n=>n.dataset.readinessDetail));
   const readiness=readinessPanel(),transport=transportPanel();
   for(const n of readiness.querySelectorAll('details[data-readiness-detail]'))n.open=opened.has(n.dataset.readinessDetail);
-  const nextNodes=[...[readiness,transport].filter(Boolean),...fields.map(([key,title])=>panel(title,key==='empSkip'?'样本存活按实际进档数统计。按规则排除的样本不参与标定，不是数据丢失。':'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded)))];
+  // 同一份共享运行状态不再铺十二张卡：先给摘要，逐项记录收进详情入口。
+  const openedFields=new Set([...details.querySelectorAll('details[open][data-diagnostic-field]')].map(n=>n.dataset.diagnosticField));
+  const recordSummary=runtimeRecordSummary(fields.map(([key,title])=>[key,title,ctx.state?.[key]]));
+  const recordsPanel=panel('任务与扫描记录','数据来源：共享运行状态；先看数据状态摘要，逐项记录在详情入口中。',
+   notice('数据状态：'+recordSummary.present+' / '+recordSummary.total+' 项有记录'+(recordSummary.missing.length?' · 尚无记录：'+recordSummary.missing.join('、'):' · 无缺项')),
+   ...fields.map(([key,title])=>el('details',{class:'fy-details','data-diagnostic-field':key,open:openedFields.has(key)},
+    el('summary',{},title+' · '+(ctx.state?.[key]==null?'尚无记录':'有记录')),
+    key==='empSkip'?notice('样本存活按实际进档数统计。按规则排除的样本不参与标定，不是数据丢失。'):null,
+    record(ctx.state?.[key],0,[key],expanded))));
+  const nextNodes=[...[readiness,transport].filter(Boolean),recordsPanel];
   const unchanged=details.childNodes.length===nextNodes.length&&nextNodes.every((node,i)=>details.childNodes[i].isEqualNode?.(node));
   if(!unchanged){
    const nextMapping=readiness.querySelector('[data-readiness-detail="v3-requirements"]');

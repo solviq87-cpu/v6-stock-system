@@ -4819,8 +4819,11 @@ function refreshAllStocks() {
     if(slot!==null&&!status.inFlight&&status.status==='normal'&&status.consumerKind==='live-collection'&&
        status.lastAttemptAt>=slot&&status.lastAttemptAt<=S.stocksAt&&S.stocksAt<=at&&
        status.consumerVersion&&status.consumerVersion===S.stocksVersion&&
-       S.marketAcquisition?.snapshotVersion===S.stocksVersion&&S.marketAcquisition.startedAt>=slot&&
-       S.marketAcquisition.publishedAt<=at&&Array.isArray(S.stocks)&&S.stocks.length===status.acceptedRows)
+       S.marketAcquisition&&S.marketAcquisition.snapshotVersion!==undefined&&
+       S.marketAcquisition.snapshotVersion===S.stocksVersion&&
+       Number.isSafeInteger(S.marketAcquisition.startedAt)&&S.marketAcquisition.startedAt>=slot&&
+       Number.isSafeInteger(S.marketAcquisition.publishedAt)&&S.marketAcquisition.publishedAt<=at&&
+       Array.isArray(S.stocks)&&S.stocks.length===status.acceptedRows)
       return Promise.resolve(S.stocks);
   }
   return runtime.refresh();
@@ -15176,10 +15179,15 @@ function sharedMarketRead(kind,edit) {
   // This receipt describes one original acquisition, never a historical card
   // selected for a different day or evidence of execution authority.
   const acquisition=S.marketAcquisition;
-  if(acquisition&&acquisition.snapshotVersion===S.stocksVersion&&
-    (!day||day.replaceAll('-','')===new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-','')))
+  const acquisitionDay=acquisition&&Number.isSafeInteger(acquisition.publishedAt)&&
+    acquisition.publishedAt>0&&acquisition.publishedAt<=8640000000000000-28800000
+    ?new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-',''):null;
+  if(acquisition&&acquisition.snapshotVersion!==undefined&&
+    acquisition.snapshotVersion===S.stocksVersion&&acquisitionDay&&
+    (!day||day.replaceAll('-','')===acquisitionDay))
     state.marketAcquisition=acquisition;
-  if(kind==='state'&&acquisition?.snapshotVersion===S.stocksVersion&&
+  if(kind==='state'&&acquisition&&acquisition.snapshotVersion!==undefined&&
+    acquisition.snapshotVersion===S.stocksVersion&&
     acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
     state.marketQuoteGovernance=acquisition.quoteGovernance;
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
@@ -26879,7 +26887,7 @@ function handle(req, res, u, body) {
       }
     }
     const acquisition=S.marketAcquisition;
-    if(acquisition?.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
+    if(acquisition&&acquisition.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
       diag.marketQuoteGovernance=acquisition.quoteGovernance;
     const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);
     return json(res, {...diag,clientDiagnostics:clientJournal.status(),publicComparisons,focusRuntime:{
@@ -30802,14 +30810,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       paths:stockObservationOptions,getDay:latestResearchClose,canPersist:()=>!isReplica(),
       defaultSymbol:async day=>{
         const watch=marketRecovery().display().closeWatch;
-        const code=S.candidatePool?.[0]?.code||(watch?.day===day&&watch.items[0]?.code);
+        const code=S.candidatePool?.[0]?.code||(watch?.day===day&&Array.isArray(watch.items)&&watch.items[0]?.code);
         if(code)return code;
         const report=await readCloseReviewEvidence(day,previousResearchDay(day),{});
         return report?.sealed?.tradeDate===day?report.sealed.records?.[0]?.symbol:null;
       },
       publicReview:(code,day,asOf)=>{
         const study=dabankeReview.summary(day,'收盘');
-        return study?.day===day&&study.knownAt<=asOf&&study.facts[code]?{day,knownAt:study.knownAt,source:'打板客同日公开复盘',facts:study.facts[code]}:null;
+        return study?.day===day&&study.knownAt<=asOf&&study.facts&&typeof study.facts==='object'&&study.facts[code]?{day,knownAt:study.knownAt,source:'打板客同日公开复盘',facts:study.facts[code]}:null;
       },
       closeInputs:(code,day,asOf)=>{
         const scan=closeScanRuntime?.read();
@@ -30822,7 +30830,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       },
       closeMember:(code,day)=>{
         const watch=marketRecovery().display().closeWatch;
-        const row=watch?.day===day&&watch.items.find(r=>r.code===code);
+        const row=watch?.day===day&&Array.isArray(watch.items)?watch.items.find(r=>r&&r.code===code):null;
         return row?{...row,knownAt:watch.knownAt}:null;
       }
     });

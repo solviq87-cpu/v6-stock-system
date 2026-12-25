@@ -61,11 +61,11 @@ test('final integration: locked never success, no external fonts, holdings boole
   assert.ok(!/action:"mute"[^}]*mute:/.test(page), 'mute action uses muted not mute');
 });
 
-test('live-data special: 40 cards / 105 routes registered and every endpoint consumed', () => {
+test('live-data special: 40 cards / 112 routes registered and every endpoint consumed', () => {
   const cards = fs.readFileSync(path.join(root, '..',
     'docs/validation/fayo-muse-handoff-20261215/integration/cards.csv'), 'utf8');
   const wanted = [...new Set([...cards.matchAll(/\/api\/[A-Za-z0-9_./-]+/g)].map(m => m[0]))].sort();
-  assert.equal(wanted.length, 105, 'cards.csv route denominator');
+  assert.equal(wanted.length, 112, 'cards.csv route denominator');
   const start = page.lastIndexOf('window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {');
   const block = page.slice(start).match(/endpoints: \{([\s\S]*?)\n  \}/)[1];
   const present = [...new Set([...block.matchAll(/"(\/api\/[^"]+)"/g)].map(m => m[1]))].sort();

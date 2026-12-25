@@ -34,7 +34,7 @@ function fixture({role='edit',memory={},hasMemory=true}={}){
  const ctx={role,signal:controller.signal,get viewMemory(){return hasMemory?currentMemory:undefined;},navigate:(...args)=>calls.push(['navigate',...args]),selectStock:(code)=>calls.push(['stock',code])};
  const create=vm.runInNewContext(auctionClock+discovery+source+'\ncreateTradingHome',{Date,readDecisionBoard,h,opportunityRadarPanel:()=>h('section',{}),button:(label,onClick)=>h('button',{onClick},label),updateReadout:(node,...children)=>node.replaceChildren(...children),dateTime:String,percent:String,format:String,projectHomeSession,projectHomePick,createExpiryRepaint,
   POOLS:[['relay-first']],closeSessionDay:s=>s.closeSession?.day??null,reviewDate:v=>v||null,marketOverviewParts:()=>({indexAvailability:[],indices:[],sentiment:h('p',{}),environment:h('p',{}),risk:h('p',{}),hasSentiment:true,hasEnvironment:true,hasRisk:true}),
-  poolStateResult:(pool,state)=>state.relay,selectResearchPicks:(_state,{native})=>native||{day,items:[]}});
+  poolStateResult:(pool,state)=>state.relay,homeCommandReadout:()=>({headline:'',cells:[],focused:{count:null,detail:'',names:[]},nextplan:{summary:'',invalid:''},holding:{declared:'',paper:''}}),selectResearchPicks:(_state,{native})=>native||{day,items:[]}});
  const home=create(ctx,h('div',{}));const nodes=()=>descendants(home.opportunity);
  const tab=label=>nodes().find(n=>n.tag==='button'&&n.textContent===label);
  const detail=()=>nodes().find(n=>n.attrs.class==='fy-home-opportunity-detail');

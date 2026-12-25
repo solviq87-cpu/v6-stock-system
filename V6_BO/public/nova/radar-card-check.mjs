@@ -116,6 +116,9 @@ function receiver(data,code){
  if(!validRadar(data)||!validReceiver(r))
   return ['雷达接收设置缺失或版本、提醒阈值、关注范围无法核对。'];
  const lines=['接收设置版本 '+r.revision+'，最低提醒优先级 '+p.minimumPriority+'，关注 '+r.focus.length+' 只。'];
+ // publicOnly 范围旗：字段存在（布尔）才呈现，未下发不猜身份范围。
+ if(typeof data.publicOnly==='boolean')
+  lines.push('雷达范围 publicOnly='+(data.publicOnly?'true，仅公开市场发现（只读范围）':'false，含编辑私有记录（编辑范围）')+'。');
  if(symbol(code))lines.push(r.focus.includes(code)?'当前证券在关注范围内。':'当前证券未列入关注范围。');
  if(data.status!=='observed'&&data.status!=='valid-empty'){
   lines.push('雷达扫描尚无完整观察证据，不能据此判断市场零命中。');

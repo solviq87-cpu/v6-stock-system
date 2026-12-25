@@ -10,19 +10,20 @@ import {renderAdvancedAccountRisk} from './advanced-risk-view.js';
    existing service contract; no legacy page/controller is loaded. */
 import {h,button,section,field,note,empty,table,format,dateTime,safeLink} from './ui.js';
 import {renderWorkbookImport} from './workbook-view.js';
+import {redactSensitive,isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
 const arr=value=>Array.isArray(value)?value:[];
 const val=value=>value==null||value===''?'未知':String(value);
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const editor=ctx=>ctx.role==='edit'||ctx.canEdit===true;
 const facts=rows=>h('dl',{class:'fy-facts'},rows.map(([label,value])=>h('div',{class:'fy-fact'},h('dt',{},label),h('dd',{},val(value)))));
 const metric=rows=>h('div',{class:'fy-grid'},rows.map(([label,value])=>h('article',{class:'fy-metric'},h('small',{},label),h('strong',{},val(value)))));
-function exportResult(result,name='fayo-research.json'){const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'})),a=h('a',{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportResult(result,name='fayo-research.json'){const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(result),null,2)],{type:'application/json'})),a=h('a',{href:url,download:name});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function evidence(title,value){
  const root=h('details',{class:'fy-details'},h('summary',{},title));
  if(value==null){root.append(h('p',{},'尚无证据。'));return root;}
- if(Array.isArray(value)){for(const row of value){if(row&&typeof row==='object')root.append(facts(Object.entries(row).filter(([,v])=>v==null||typeof v!=='object')));else root.append(h('p',{},val(row)));}}
- else if(typeof value==='object')for(const [key,item]of Object.entries(value)){if(/token|password|secret|credential|cookie/i.test(key))continue;root.append(item&&typeof item==='object'?evidence(key,item):h('p',{},key+'：'+val(item)));}
- else root.append(h('p',{},val(value)));return root;
+ if(Array.isArray(value)){for(const row of value){if(row&&typeof row==='object')root.append(facts(Object.entries(row).filter(([key,v])=>!isSensitiveKey(key)&&(v==null||typeof v!=='object'))));else root.append(h('p',{},val(row)));}}
+ else if(typeof value==='object')for(const [key,item]of Object.entries(value)){if(isSensitiveKey(key))continue;root.append(item&&typeof item==='object'?evidence(key,item):h('p',{},key+'：'+val(item)));}
+ else root.append(h('p',{},typeof value==='string'?scrubSensitiveString(value):val(value)));return root;
 }
 function pane(ctx,title,description){
  const status=note('尚未读取；不会自动启动任务。'),output=h('div',{class:'fy-stack'}),actions=h('div',{class:'fy-toolbar'}),root=section(title,description,actions,status,output);let revision=0;
@@ -227,10 +228,15 @@ export function riskCenter(ctx){
  const p=pane(ctx,'交叉风险观察','市场来源、手工持仓、新闻修订与研究状态共同核对。缺失项保持未知。');
  p.action('读取交叉风险证据',()=>ctx.api('/api/research/risk-center?advanced=1',{signal:ctx.signal,timeoutMs:15000}),data=>{
   const r=data.result;if(r?.mode!=='research-risk-center-readonly'||r.canTrade!==false||r.canNotify!==false||!Array.isArray(r.supports)||!Array.isArray(r.contra)||!Array.isArray(r.missing))throw Error('风险证据格式无效，不能判断当前风险。');
+  // 部分子接口失败必须在主视图逐项列示，不能只藏在折叠证据或以空结果冒充安全。
+  const partialErrors=[...arr(data.partialErrors),...arr(r.partialErrors)]
+   .map(item=>typeof item==='string'?item:item?.message||item?.reason||'子接口失败，原因未提供');
+  const partialView=partialErrors.length?section('部分子接口未接通','以下缺项未纳入本次风险判断，结论按证据不足处理。',
+   h('ul',{},partialErrors.map(message=>h('li',{},message)))):null;
   const q=r.market?.quotes,summary=metric([['近期原始报价',q?q.recent+' / '+q.total:'未知'],['过期报价',q?.stale??'未知'],['未来时点',q?.future??'未知'],['时点或证据未知',q?.unknown??'未知']]);
   const holdings=r.manualHoldings||{},news=r.news||{};
   const items=h('div',{class:'fy-grid'},...[[r.supports,'已有观察'],[r.contra,'冲突与限制'],[r.missing,'缺失证据']].map(([rows,title])=>section(title,'',rows.length?h('ul',{},rows.map(row=>h('li',{},row.message||'证据说明未知'))):empty('尚无充分证据'))));
-  return h('div',{class:'fy-stack'},summary,...riskCloseCoverageFacts(r.historicalQuoteCoverage,r.generatedAt).map(text=>note(text)),items,renderDeepRiskObservations(r.deepResearch),renderAdvancedAccountRisk(ctx,r.advancedAccounts,{onChanged:message=>p.invalidate(message)}),section('手工持仓观察','成本和权重来自手工申报，不表示已读取真实账户。',table([{label:'代码',value:x=>x.symbol},{label:'成本涨跌',value:x=>finite(x.drawdownFromCostPct)?format(x.drawdownFromCostPct)+'%':'未知'},{label:'申报仓位',value:x=>finite(x.weightPct)?format(x.weightPct)+'%':'未知'}],arr(holdings.positions))),section('新闻证据修订','撤稿和已替代版本不能继续作为支持依据。',facts([['当前事件',news.summary?.currentEvents],['已撤稿',news.summary?.retractedEvents],['未知事件',news.summary?.unknownEvents]]),...arr(news.rows).map(row=>h('article',{class:'fy-item'},h('strong',{},row.title||'标题未知'),h('p',{},val(row.source)+' · '+(row.current?'当前版本':'已被后续替代')+' · '+dateTime(row.publishedAt)),row.url&&safeLink(row.url,'原始来源')))),facts([['研究代理',r.researchAgent?.status],['代理资料日',r.researchAgent?.sourceDay],['策略衰减',r.strategyDecay?.reason||'证据不足，保持未知'],['生成',dateTime(r.generatedAt)]]));
+  return h('div',{class:'fy-stack'},partialView,summary,...riskCloseCoverageFacts(r.historicalQuoteCoverage,r.generatedAt).map(text=>note(text)),items,renderDeepRiskObservations(r.deepResearch),renderAdvancedAccountRisk(ctx,r.advancedAccounts,{onChanged:message=>p.invalidate(message)}),section('手工持仓观察','成本和权重来自手工申报，不表示已读取真实账户。',table([{label:'代码',value:x=>x.symbol},{label:'成本涨跌',value:x=>finite(x.drawdownFromCostPct)?format(x.drawdownFromCostPct)+'%':'未知'},{label:'申报仓位',value:x=>finite(x.weightPct)?format(x.weightPct)+'%':'未知'}],arr(holdings.positions))),section('新闻证据修订','撤稿和已替代版本不能继续作为支持依据。',facts([['当前事件',news.summary?.currentEvents],['已撤稿',news.summary?.retractedEvents],['未知事件',news.summary?.unknownEvents]]),...arr(news.rows).map(row=>h('article',{class:'fy-item'},h('strong',{},row.title||'标题未知'),h('p',{},val(row.source)+' · '+(row.current?'当前版本':'已被后续替代')+' · '+dateTime(row.publishedAt)),row.url&&safeLink(row.url,'原始来源')))),facts([['研究代理',r.researchAgent?.status],['代理资料日',r.researchAgent?.sourceDay],['策略衰减',r.strategyDecay?.reason||'证据不足，保持未知'],['生成',dateTime(r.generatedAt)],['本页读取完成',dateTime(Date.now())]]));
  },{needEdit:true});return p.root;
 }
 // The latest saved result and the job currently consuming the worker
@@ -254,7 +260,7 @@ function scoreJobStatus(r){
 }
 export function legacyBacktest(ctx){
  const root=section('全市场历史评分检验','沿用已有日K与评分后端，明确区分保存结果和本次任务。只读身份可以读取已存结果。'),status=note('尚未读取结果。'),output=h('div',{class:'fy-stack'});let generation=0,controller=null,running=false,waitingId=null;
- function stop(message){generation++;controller?.abort();controller=null;running=false;waitingId=null;read.disabled=false;start.disabled=!editor(ctx);cancel.disabled=true;if(message)status.textContent=message;}
+ function stop(message){generation++;controller?.abort();controller=null;running=false;waitingId=null;read.disabled=false;start.disabled=!editor(ctx)||ctx.readOnlyPreview===true;cancel.disabled=true;if(message)status.textContent=message;}
  ctx.signal?.addEventListener('abort',()=>{stop();output.replaceChildren();},{once:true});
  function display(r,label){
   output.replaceChildren(section(label,'统计下一根日K收盘涨停或涨幅≥5%的历史频率，不是可成交收益。',metric([['当前股票',r.股票数??'未知'],['观测交易日',r.交易日数??'未知'],['有效样本',r.总样本??'未知'],['后续涨幅未知',r.unknownOutcomeCount??'未知'],['高分样本',r.高分样本数??'未知'],...(r.inputQuality?[['排除的未合格日线观察',r.inputQuality.excludedBars??'未知']]:[])]),table([{label:'评分段',value:x=>x.band},{label:'样本数',value:x=>x.样本数},{label:'事件数',value:x=>x.事件数??'未知'},{label:'历史事件频率',value:x=>x.历史事件频率??x.次日涨停或涨5pct概率??'未知'}],Object.entries(r.分数段命中率||{}).map(([band,row])=>({band,...row}))),facts([['高分段历史频率（≥70分）',r.高分事件频率??r.高分胜率??'未知'],['结果生成时间',Number.isFinite(r.recordedAt)?dateTime(r.recordedAt):'历史时间未知'],['任务身份', r.runId||'旧结果缺少运行编号'],...(r.inputQuality?[['输入截止',dateTime(r.inputQuality.asOf)],['评分版本',r.inputQuality.scoreVersion],['日线完成性','仅按原始采集时点筛选，未认证供应商最终值']]:[])]),button('导出此结果',()=>exportResult(r,'fayo-score-backtest.json'))));
@@ -325,7 +331,7 @@ export function legacyBacktest(ctx){
   }catch(error){if(turn===generation&&!ctx.signal?.aborted)status.textContent=error.name==='AbortError'?'已停止等待，服务端任务可能仍在运行。':error.message;}
   finally{if(turn===generation&&!ctx.signal?.aborted)stop();}
  },'primary');
- start.disabled=!editor(ctx);const cancel=button('停止等待结果',()=>stop('已停止本页等待。后台任务状态需另行查询。'+(waitingId?' · 任务 '+waitingId:'')),'quiet');cancel.disabled=true;
+ start.disabled=!editor(ctx)||ctx.readOnlyPreview===true;if(ctx.readOnlyPreview===true)start.title='只读联调已禁用：启动历史评分检验。请到编辑工作区操作。';const cancel=button('停止等待结果',()=>stop('已停止本页等待。后台任务状态需另行查询。'+(waitingId?' · 任务 '+waitingId:'')),'quiet');cancel.disabled=true;
  root.append(h('div',{class:'fy-toolbar'},read,start,cancel),status,output);
  queueMicrotask(()=>{if(!ctx.signal?.aborted&&generation===0)read.click();});return root;
 }
@@ -370,7 +376,9 @@ function nativeReplay(ctx){
   const result=data.research;if(result?.mode!=='native-daily-research'||result.canTrade!==false)throw Error('原生逐日研究返回格式无效。');
   const coverage=result.coverage||{},names={fourteen:'十四条',bazi:'八字口诀',gpt:'GPT 五策略',python:'Python 三轮'};
   return h('div',{class:'fy-stack'},metric(Object.entries(names).map(([key,label])=>[label+' · 已评价 / 未知',val(coverage[key]?.evaluated)+' / '+val(coverage[key]?.unknown)])),nativeSignalPages(result),evidence('历史评测账本',result.replay),h('ul',{},arr(result.limitations).map(x=>h('li',{},x))),button('导出全部逐日证据',()=>exportResult(result,'fayo-native-daily-research.json')));
- },{needEdit:true,kind:'primary'});return p.root;
+ },{needEdit:true,kind:'primary'});
+ if(ctx.readOnlyPreview===true)for(const control of p.actions.querySelectorAll('button')){control.disabled=true;control.title='只读联调已禁用：逐日回放为 POST，请到编辑工作区操作。';}
+ return p.root;
 }
 // Match every displayed sector to the same frozen selection and observation.
 // A missing capture can document a gap, but cannot establish a relationship.
@@ -416,9 +424,13 @@ export function sectorRelationReadout(r,ids){
 function sectorRelations(ctx){
  const category=h('select',{},h('option',{value:'industry'},'行业'),h('option',{value:'concept'},'概念')),code=h('input',{placeholder:'BK代码或已冻结目录ID',maxlength:30,'aria-label':'冻结板块代码'}),selection=h('div',{class:'fy-toolbar'});let ids=[];
  const p=pane(ctx,'冻结板块关系实验','只分析明确选择的冻结板块成员和行情。当前成员归属不回填历史，重叠与同日相关分别核对。');
+ // 冻结目录与关系分析均为 POST-only：GET-only 联调页整组只读禁用，不发起请求。
+ const readOnly=ctx.readOnlyPreview===true;
+ if(readOnly)p.root.insertBefore(note('只读联调：冻结板块目录与关系分析已禁用，请到编辑工作区操作。'),p.actions);
  function render(){selection.replaceChildren(...ids.map(id=>button('移除 '+id,()=>{ids=ids.filter(x=>x!==id);render();p.invalidate('所选冻结板块已变化，请重新分析。');},'quiet')));}
  const add=button('加入关系实验',()=>{const id=category.value+'|'+code.value.trim();if(!/^(?:industry|concept)\|[A-Za-z0-9_-]{2,30}$/.test(id)){p.status.textContent='请选择类别并输入2至30位目录代码。';return;}if(ids.includes(id))return;if(ids.length>=30){p.status.textContent='最多选择30个冻结板块。';return;}ids.push(id);code.value='';render();p.invalidate('所选冻结板块已变化，请重新分析。');},'quiet');
  p.root.insertBefore(h('div',{class:'fy-toolbar'},field('类别',category),field('冻结目录代码',code),add),p.actions);p.root.insertBefore(selection,p.actions);
+ if(readOnly)for(const control of [category,code,add]){control.disabled=true;control.title='只读联调已禁用，请到编辑工作区操作。';}
  const controls=observationControls(ctx);
  const directory=h('div',{class:'fy-stack'});
  p.root.insertBefore(directory,p.actions);
@@ -475,7 +487,9 @@ function sectorRelations(ctx){
   return h('div',{class:'fy-stack'},summary,pairTable,note('仅描述已归档成员，不代表官方指数或资金转移。'),
     evidence('同日关系与成员重叠',r.report),evidence('数据来源与覆盖',r.provenance),
     button('导出板块关系证据',()=>exportResult(r,'fayo-sector-relations.json')));
- },{needEdit:true,kind:'primary'}));return p.root;
+ },{needEdit:true,kind:'primary'}));
+ if(readOnly)for(const control of p.actions.querySelectorAll('button')){control.disabled=true;control.title='只读联调已禁用：冻结板块为 POST-only，请到编辑工作区操作。';}
+ return p.root;
 }
 
 export function appendResearchExtensions(root,route,ctx){
@@ -483,7 +497,7 @@ export function appendResearchExtensions(root,route,ctx){
  if(route.sub==='strategies')root.append(tacticsCenter(ctx),referenceStats(ctx),strategyDashboard(ctx));
  if(route.sub==='backtest')root.append(legacyBacktest(ctx),nativeReplay(ctx));
  if(route.sub==='sources')root.append(renderWorkbookImport(ctx),sectorRelations(ctx));
- if(route.sub==='desk'||route.sub==='evidence'&&!ctx.readOnlyPreview&&ctx.canEdit)root.append(renderDeepResearch(ctx));
+ if((route.sub==='desk'||route.sub==='evidence')&&!ctx.readOnlyPreview&&ctx.canEdit)root.append(renderDeepResearch(ctx));
  if(route.sub==='desk')root.append(riskCenter(ctx));
  return root;
 }

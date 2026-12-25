@@ -6,6 +6,7 @@ import {createResearchStatusCard} from './research-status-card.mjs';
 import {createSealedResearchCatalogue} from './sealed-research-catalogue.mjs';
 import {similarCaseReadout} from './similar-case-readout.mjs';
 import {researchCutoffInput} from './product-workspaces.mjs';
+import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
 
 // Native, editor-only read model. All text is inserted as textContent by h().
 const arr=x=>Array.isArray(x)?x:[];
@@ -35,12 +36,12 @@ const details=(title,...children)=>h('details',{class:'fy-details'},h('summary',
 const rowTable=(defs,rows)=>table(defs.map(([name,get])=>({label:name,value:get})),arr(rows));
 function evidence(value,depth=0){
  if(value==null)return h('p',{class:'fy-muted'},'尚无归档证据。');
- if(typeof value!=='object')return h('p',{},text(value));
+ if(typeof value!=='object')return h('p',{},typeof value==='string'?scrubSensitiveString(value):text(value));
  if(depth>5)return h('p',{class:'fy-muted'},'完整层级可从私有导出查阅。');
  if(Array.isArray(value))return h('div',{class:'fy-stack'},value.length?value.slice(0,80).map((row,i)=>typeof row==='object'?details(text(row?.label||row?.name||row?.code||row?.id||('记录 '+(i+1))),evidence(row,depth+1)):h('p',{},text(row))):h('p',{class:'fy-muted'},'无记录。'),value.length>80?h('p',{},'页面展示前 80 项；完整记录保留在导出中。'):null);
  const scalars=[],nested=[];
  for(const [key,v]of Object.entries(value)){
-  if(/token|password|secret|credential|cookie|bearer/i.test(key))continue;
+  if(isSensitiveKey(key))continue;
   if(v&&typeof v==='object')nested.push(details(label[key]||key,evidence(v,depth+1)));
   else scalars.push([label[key]||key,typeof v==='number'&&/At$|asOf/.test(key)?dateTime(v):v]);
  }
@@ -123,6 +124,66 @@ export function competitionPanel(c,{asOf,horizon}){
   h('div',{class:'fy-research-status fy-stack','data-competition-scope':true},
    h('div',{class:'fy-toolbar'},field('环境分组',groups),field('原体系',systems)),body),raw);
 }
+// C23 candidate-research identity for statistics.stratified conclusions.
+// Presentation only: a missing backend field stays 未判定, and no value here
+// promotes a conclusion (or the nine-axis score) into a formal strategy.
+export const EVOLUTION_NINE_AXIS_NOTE='九项评分（九维雷达）与本分层结论均为候选研究评分/结论，未验证、不晋级正式策略；缺失维度与缺失字段标未判定、不补零、不标正常。';
+const stratifiedStatus={active:'研究结论（未晋级）',withdrawn:'已撤回',superseded:'已被取代',degraded:'近期退化（研究观察）',improved:'近期改善（研究观察）',inconclusive:'差异不确定',unverified:'未独立验证','independently-verified':'已独立验证（仍不晋级）','research-only':'仅研究观察','not-evaluated':'尚不可评估'};
+const identityBool=(value,yes,no)=>value===true?yes:value===false?no:'未判定';
+const identityText=value=>typeof value==='string'&&value.trim()?value.trim():'未判定';
+const stratifiedText=value=>Object.hasOwn(stratifiedStatus,value)?stratifiedStatus[value]:identityText(value);
+export function stratifiedConclusionLines(c){
+ if(!c||typeof c!=='object'||Array.isArray(c))return ['分层结论未判定 · 后端未返回该条结论，不推断为正式策略'];
+ const factor=c.candidateFactor&&typeof c.candidateFactor==='object'&&!Array.isArray(c.candidateFactor)?c.candidateFactor:null;
+ const promotion=Object.hasOwn(c,'promotionEligible')?c.promotionEligible:factor?.promotionEligible;
+ const shadow=Object.hasOwn(c,'shadowWorkerEligible')?c.shadowWorkerEligible:factor?.shadowWorkerEligible;
+ const validated=Object.hasOwn(c,'validated')?c.validated:factor?.validated;
+ const range=Array.isArray(c.signalDateRange)&&c.signalDateRange.length===2?c.signalDateRange.join(' → '):'未判定';
+ return [
+  '候选研究身份 · '+(Object.hasOwn(competitionNames,c.system)?competitionNames[c.system]:identityText(c.system))+
+   ' · T+'+(Number.isSafeInteger(c.horizon)&&c.horizon>0?c.horizon:'未判定')+
+   ' · 环境 '+(Object.hasOwn(environmentNames,c.regime)?environmentNames[c.regime]:'未判定')+
+   ' · 状态 '+stratifiedText(c.status)+' · 验证 '+stratifiedText(c.verificationStatus),
+  '晋级正式策略：'+(promotion===false?'否（不晋级）':promotion===true?'原字段为是，须统一裁定，前端不晋级':'未判定')+
+   ' · 影子工作者：'+identityBool(shadow,'原字段为可启用，须统一裁定','否（未启用）')+
+   ' · 已验证：'+identityBool(validated,'原字段为是，须统一裁定','否')+
+   (factor?' · 候选因子 '+identityText(factor.id)+' · 版本 '+identityText(factor.version):' · 候选因子：未判定（后端未返回 candidateFactor）'),
+  '共同样本 '+(Number.isSafeInteger(c.commonSamples)&&c.commonSamples>=0?c.commonSamples:'未判定')+
+   ' · 平均净变化 '+(finite(c.meanNetReturnPct)?pct(c.meanNetReturnPct):'未判定')+
+   ' · 信号日 '+range+
+   ' · 时间窗 '+stratifiedText(c.timeWindowStatus)+' · 分数分层 '+stratifiedText(c.scoreStatus)+
+   ' · 环境分层 '+stratifiedText(c.weatherStatus)+' · 基准超额 '+stratifiedText(c.benchmarkStatus),
+  '环境范围 '+identityText(c.environmentScope)+' · 环境限定 '+identityText(c.environmentQualification)+
+   (c.crossHorizon?' · 跨期限 '+stratifiedText(c.crossHorizon.status)+' · 限定 '+identityText(c.crossHorizon.qualification):' · 跨期限：未判定')+
+   ' · 输入可知时点 '+(Number.isSafeInteger(c.inputKnownAt)&&c.inputKnownAt>0?dateTime(c.inputKnownAt):'未判定')
+ ];
+}
+export function stratifiedCandidateSummary(stratified){
+ if(!stratified||typeof stratified!=='object'||Array.isArray(stratified)||!Array.isArray(stratified.conclusions))
+  return {present:false,status:'undetermined',conclusions:[],
+   lines:['分层候选结论未判定 · 后端未返回 statistics.stratified.conclusions，不推断为正式策略，也不标正常',EVOLUTION_NINE_AXIS_NOTE]};
+ const conclusions=stratified.conclusions.map(stratifiedConclusionLines);
+ const ranked=Array.isArray(stratified.ranking?.ranked)?stratified.ranking.ranked:null;
+ const lines=[
+  '分层评估状态 '+stratifiedText(stratified.status)+
+   ' · 结论 '+stratified.conclusions.length+' 条'+
+   (stratified.reason?' · '+stratified.reason:'')+
+   ' · 排名 '+(ranked?ranked.length+' 条入围（研究排名，不晋级、不调权）':'未判定（后端未返回 ranking.ranked）'),
+  EVOLUTION_NINE_AXIS_NOTE,
+  ...arr(stratified.limitations).filter(x=>typeof x==='string'&&x.trim()).map(x=>'限制：'+x)
+ ];
+ const allNotPromoted=stratified.conclusions.length>0&&stratified.conclusions.every(c=>c&&typeof c==='object'&&(Object.hasOwn(c,'promotionEligible')?c.promotionEligible:c.candidateFactor?.promotionEligible)===false);
+ return {present:true,status:allNotPromoted?'candidate-research':'undetermined',conclusions,lines};
+}
+export function stratifiedPanel(stratified){
+ const summary=stratifiedCandidateSummary(stratified);
+ return section('分层候选结论（候选研究）','statistics.stratified · 四维分层描述性结论，未独立验证不进排名、不晋级',
+  h('div',{class:'fy-candidate-research','data-stratified-candidate':summary.status},
+   summary.lines.map(line=>h('p',{class:'fy-note'},line)),
+   summary.conclusions.length?summary.conclusions.map(lines=>h('article',{class:'fy-metric'},
+    lines.map(line=>h('p',{},line)))):h('p',{class:'fy-muted'},'暂无分层结论记录；缺失不等于条件通过。')),
+  professionalDetails('分层原始样本与检验限制',evidence(stratified)));
+}
 function riskSummary(r){
  const counter=r.workflow?.counterEvidence,validity=r.market?.signalValidity;
  return [...arr(counter?.opposition).map(x=>x.reason||x.text),...arr(r.market?.financialHealth?.risks).map(x=>x.reason),...arr(validity?.reasons)].filter(Boolean).join('；')||'缺少可核对的风险结论，请检查来源与失效条件。';
@@ -190,7 +251,7 @@ export function renderEvolution(ctx){
     staleRestore=saved&&(receiptTurn!==layoutReceiptTurn||preferences.revision<revision);
     retainedRestore=saved&&(staleRestore||restoreTurn!==draftTurn);
     if(retainedRestore){draft=capture();if(restoreTurn!==draftTurn)dirty=true;}
-    else{draft={...defaults(),...preferences.value};if(!preferences.revision)draft.expanded=['workflow','market','lifecycle'];dirty=false;pending=null;}
+    else{draft={...defaults(),...preferences.value};if(!preferences.revision)draft.expanded=['workflow','market','lifecycle','research'];dirty=false;pending=null;}
     revision=Math.max(revision,preferences.revision);
    }
    if(!retainedRestore)applyControls();if(!symbol.value)symbol.value=data.code||draft.selectedCode;
@@ -335,6 +396,7 @@ export function renderEvolution(ctx){
   const research=panel('research',reportSummary(s.competition),
    section('历史相似案例','相似度用于检索；收益分布只来自已成熟且合格的标签。',similarCaseReadout(similar,{symbol:data.code,asOf:data.asOf},ctx,{onResearch:code=>{if(!at.value)at.value=researchCutoffInput({cutoff:data.asOf});symbol.value=code;draft.selectedCode=code;ctx.setReadingStock?.(code);void load();}}),details('分布、失败样本与维度',evidence({distributions:similar.distributions,failures:similar.failure,excursions:similar.excursions,missing:similar.missing,optionalMissing:similar.optionalMissing,dimensions:similar.dimensions}))),
    competition,
+   stratifiedPanel(s.stratified),
    ...[['benchmarks','同窗基准'],['robustness','稳健性与敏感性'],['overfitting','多重试验与过拟合'],['fusion','研究融合与消融'],['expectation','净交易期望']].map(([id,title])=>section(title,reportSummary(s[id]),professionalDetails('专业指标、原始样本与检验限制',evidence(s[id])))),
    section('未来泄漏审计与指标预热','使用原策略函数检查截断、未来扰动、增量更新及重启恢复。',diagnosticButton,evidence(diagnostics||s.diagnostics)),
    details('第四阶段指标与成熟标签',h('p',{class:'fy-muted'},'复用原日线和已保存诊断，按真实取得时点读取。当前只展示研究值；增量选股效果和成交能力尚未认证。'),

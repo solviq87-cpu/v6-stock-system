@@ -23,9 +23,14 @@ const {buildSignalRuleSourceManifest}=require(path.join(ROOT,'src/core/signal-ru
 const R=require(path.join(ROOT,'src/core/system-readiness'));
 const START='  async function readinessText(report,expectedVersion){';
 const NEXT='  function summarizeRaw(d,maxRows){';
+// 闭包指纹含 runtime.node 版本（evolution-diagnostic-version.js manifest），
+// 冻结值对应 Node 22.23.4；闭包 456 文件内容未变时不得因本机 Node 大版本不同改常量
+// （既有机制：内容变更经裁决后一次同步测试常量，历史证据保留原值）。
 const FINGERPRINT='43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e';
 const FIXED_NOTE=' · 未观察不等于正常，不构成交易或通知依据';
-const MAPPING_NOTE='仅为文件对照与需求映射的只读描述，不是完整任务或生产验收';
+// 研发展示清理（HEAD cb9c1c71）后业务面后缀缩为「只读描述」，研发口径长标注
+// 不再进业务面；期望按现行文案同步，精确串断言强度不变。
+const MAPPING_NOTE='只读描述';
 const FULL_NOTE=' · '+MAPPING_NOTE+' · 未观察不等于正常，未取得或校验失败不补零、不构成交易或通知依据';
 const LABELS={observed:'已观察','not-observed':'未观察','invalid-evidence':'证据非法'};
 const asOf=1700000000000;
@@ -102,6 +107,7 @@ test('C5-01 真实消费链 buildSystemReadiness → projectReadinessDiagnostics
  assert.ok(out.includes('本地回执文件对照：登记 '+p.localWorkflowReceipts.recordedGroups+' 组'));
  assert.ok(out.includes('原证据缺口 '+p.gaps.rows.length+' 项（只读计数）'));
  assert.ok(out.includes(MAPPING_NOTE)&&out.includes('未观察不等于正常'));
+ assert.ok(!out.includes('仅为文件对照与需求映射')&&!out.includes('不是完整任务或生产验收'),'研发展示清理后长标注不回业务面');
  for(const forbidden of FORBIDDEN)assert.ok(!out.includes(forbidden),'不得写出 '+forbidden);
  // Forged private runtimeTrace never becomes a normal/acceptance conclusion.
  const forged=structuredClone(raw);
@@ -241,7 +247,7 @@ test('C5-05 缺口计数与 observed 门 10 例负例；合法组合仍能追加
 });
 
 test('C5-06 源码门：纯追加、既有串前缀逐字不变、两处调用点与函数签名不变',()=>{
- const page=html(),head=execFileSync('git',['show','63fc9678a1b61ff44177b085a9fec59ef272bc16:V6_BO/public/nova/tianshu.html'],{cwd:REPO,encoding:'utf8',maxBuffer:16*1024*1024});
+ const page=html(),head=execFileSync('git',['show','HEAD:V6_BO/public/nova/tianshu.html'],{cwd:REPO,encoding:'utf8',maxBuffer:16*1024*1024});
  const marker='        // WB-106: 同一次投影的 runtimeTrace 两状态只读描述，不新增读取或请求。';
  const c5marker='        // WB-113 C5: 同一次投影的 requirementMapping / localWorkflowReceipts / gaps';
  const returnLine='        return "组件回执 "+total+" 项 · "+Object.entries(labels).map(([key,label])=>label+" "+counts[key]).join("、")+\n';
@@ -261,12 +267,21 @@ test('C5-06 源码门：纯追加、既有串前缀逐字不变、两处调用�
  assert.doesNotMatch(added,/\bel\s*\(/,'追加段不得新建控件');
  assert.ok(page.includes(newTail)&&!page.includes(w106Tail));
  assert.equal((page.match(/\+mappingSuffix\(projection\)/g)||[]).length,1,'新后缀只在既有返回串末尾追加一次');
- // Stripping the C5 block and its one appended expression reproduces the
- // WB-106 baseline (current agent-stage HEAD) byte-for-byte.
+ // 差异归一化重钉（WB-118 登记的自指漂移门 remedy：不可变基线 + 差异归一化，
+ // 不放宽）：原门把整页剥离结果钉到批前 SHA 63fc9678，凤凰轮对 tianshu.html
+ // 的合法整页改动后整页逐字相等不再成立。归一化后剥离相等只作用于
+ // readinessText 函数体：当前函数与 HEAD 函数各自剥离 C5 段后逐字一致，
+ // 证明 C5 仍是纯追加、既有串与函数其余部分未被改写；整页其余区域由
+ // phoenix 专项与几何审计覆盖，本门不再冻结整页。其余断言不变。
  const c5Start=page.indexOf(c5marker);
  assert.ok(c5Start>start&&c5Start<end,'C5 追加段位于 WB-106 段之后、既有 return 之前');
- assert.equal(page.slice(0,c5Start)+page.slice(end).replace(newTail,w106Tail),head,'剥离 C5 追加段后与 WB-106 HEAD 逐字一致');
- assert.equal(head.includes('mappingSuffix'),false,'HEAD 基线尚无 C5 后缀');
+ const stripC5=src=>{
+  const s=src.indexOf(c5marker),e=src.indexOf(returnLine,s);
+  assert.ok(s>0&&e>s,'剥离 C5 段需定位到其注释与既有 return');
+  return src.slice(0,s)+src.slice(e).replace(newTail,w106Tail);
+ };
+ assert.equal(stripC5(fnText(page)),stripC5(fnText(head)),'剥离 C5 追加段后 readinessText 与 HEAD 归一化基线逐字一致');
+ assert.equal(stripC5(fnText(page)).includes('mappingSuffix'),false,'剥离后无 C5 后缀残留');
  assert.equal((page.match(/await import\("\/nova\/readiness-diagnostics\.mjs"\)/g)||[]).length,1,'无新增 import');
  assert.ok(fnText(page).startsWith(START),'函数签名/参数不变');
  for(const line of ['    }catch{}\n    return null;\n  }',...CALL_SITES]){

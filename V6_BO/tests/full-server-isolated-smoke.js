@@ -78,7 +78,9 @@ async function stop(child){
  if(child.exitCode===null&&child.signalCode===null){child.kill('SIGKILL');await exited;}
 }
 async function port(){return new Promise((resolve,reject)=>{const s=net.createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});}
-function get(port,url,headers={}){return new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port,path:url,headers,timeout:1000},res=>{let b='';res.on('data',c=>b+=c);res.on('end',()=>resolve({status:res.statusCode,body:b,headers:res.headers}));});req.on('error',reject);req.on('timeout',()=>req.destroy(Error('timeout')));});}
+// Buffer 拼接后再解码：逐 chunk 字符串拼接会切坏跨界多字节字符，
+// 使同面逐字相等断言随机差 1 字符。
+function get(port,url,headers={}){return new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port,path:url,headers,timeout:1000},res=>{const chunks=[];res.on('data',c=>chunks.push(c));res.on('end',()=>resolve({status:res.statusCode,body:Buffer.concat(chunks).toString('utf8'),headers:res.headers}));});req.on('error',reject);req.on('timeout',()=>req.destroy(Error('timeout')));});}
 (async()=>{
  const before=sourceDataInventory(),fixture=isolatedFixture();let child,logs='',startError;
  try {
@@ -114,18 +116,27 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
   assert.equal(retired.status,404,'retired hardcoded review asset cannot be served');
   const releaseVersion=JSON.parse(status.body).appVer;
   const nativeVersion=response=>response.body.match(/<meta\b[^>]*\bname=["']application-version["'][^>]*\bcontent=["']([^"']+)["']/i)?.[1];
-  function nativeEntry(response,url){
+  // 现行入口（server.js fayoEntries）：/、/m、旧别名页全部映射到
+  // public/nova/tianshu.html 单文件面（内联样式/脚本 + 动态 import 只读模块），
+  // 不再加载 /nova/app.js + fayo.css；后者是 /nova/index.html 工作台壳的资源。
+  function tianshuEntry(response,url){
     assert.equal(response.status,200,url+' must serve the current product');
     assert.match(response.headers['content-type'],/text\/html/,url+' must be HTML');
-    assert.equal(nativeVersion(response),releaseVersion,url+' native HTML and authenticated service release must agree');
-    assert.match(response.body,/绯曜\s+FAYO|FAYO\s*·/,url+' must identify the new product');
-    assert.match(response.body,/<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["']\/nova\/app\.js(?:\?[^"']*)?["']/i,url+' must load the independent native app');
-    assert.match(response.body,/href=["']\/nova\/fayo\.css(?:\?[^"']*)?["']/i,url+' must use the independent native stylesheet');
+    assert.equal(nativeVersion(response),releaseVersion,url+' tianshu HTML and authenticated service release must agree');
+    assert.match(response.body,/<title>天枢智策 · 绯曜 FAYO<\/title>/,url+' must identify the current tianshu product');
+    assert.match(response.body,/import\("\/nova\/readiness-diagnostics\.mjs"\)/,url+' must wire the readiness diagnostics module');
+    assert.doesNotMatch(response.body,/<script\b[^>]*\bsrc=["']\/nova\/app\.js/i,url+' tianshu entry must not load the nova shell app');
+    assert.doesNotMatch(response.body,/href=["']\/nova\/fayo\.css/i,url+' tianshu entry must not use the nova shell stylesheet');
     assert.doesNotMatch(response.body,/<iframe\b|\/assets\/(?:app|terminal-dashboard|unified-workspace|original-workspace)\.(?:js|css)/i,url+' must not silently return or embed the old interface');
   }
-  nativeEntry(index,'/');
-  // Every former entry now opens the independent product, while its concrete
-  // client route still reaches the corresponding existing business capability.
+  tianshuEntry(index,'/');
+  // Every former entry now opens the same tianshu surface byte-for-byte, while
+  // the nova shell keeps its concrete entry-to-workspace route map reachable.
+  const nativeShell=await get(p,'/nova/index.html');
+  assert.equal(nativeShell.status,200,'nova shell must remain reachable');
+  assert.equal(nativeVersion(nativeShell),releaseVersion,'nova shell and service release must agree');
+  assert.match(nativeShell.body,/<script\b[^>]*\bsrc=["']\/nova\/app\.js(?:\?[^"']*)?["']/i,'nova shell must load the native app');
+  assert.match(nativeShell.body,/href=["']\/nova\/fayo\.css(?:\?[^"']*)?["']/i,'nova shell must use the native stylesheet');
   const nativeApp=await get(p,'/nova/app.js');
   const aliasSource=nativeApp.body.match(/\bconst\s+ALIASES\s*=\s*(\{[\s\S]*?\n\});/);
   assert.ok(aliasSource,'native client must publish a concrete entry-to-workspace map');
@@ -138,8 +149,10 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
     ['/model-library.html',['lab','models']],
     ['/research.html',['lab','desk']],
   ]){
-    nativeEntry(await get(p,url),url);
-    assert.deepEqual(routes.get(url),target,url+' must retain its business destination in the new product');
+    const alias=await get(p,url);
+    tianshuEntry(alias,url);
+    assert.equal(alias.body,index.body,url+' must serve the same tianshu surface as /');
+    assert.deepEqual(routes.get(url),target,url+' must retain its business destination in the nova shell');
   }
   const workbookDenied=await get(p,'/api/research/import-workbook');
   assert.equal(JSON.parse(workbookDenied.body).locked,true,'Excel parser must require real authentication before spawning');
@@ -173,7 +186,7 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
   assert.ok(!Array.isArray(denied.devices) && !Array.isArray(denied.items));
   const post=(url,data,headers={},timeout=1000)=>new Promise((resolve,reject)=>{
     const body=JSON.stringify(data),req=http.request({hostname:'127.0.0.1',port:p,path:url,method:'POST',headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(body),...headers},timeout},res=>{
-      let b='';res.on('data',c=>b+=c);res.on('end',()=>resolve({status:res.statusCode,body:b}));
+      const chunks=[];res.on('data',c=>chunks.push(c));res.on('end',()=>resolve({status:res.statusCode,body:Buffer.concat(chunks).toString('utf8')}));
     });req.on('error',reject);req.on('timeout',()=>req.destroy(Error('timeout '+url)));req.end(body);
   });
   const revoke=await post('/api/lock/revoke',{id:'nonexistent',token:''});
@@ -208,7 +221,7 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
   assert.equal(JSON.parse((await get(p,'/api/quote-cross-check?code=600001',headers)).body).ok,false,'GET must never contact providers');
   const missing=await get(p,'/nonexistent-test-asset-xyz');assert.ok([200,404].includes(missing.status));
   if(offlineBoot){
-    nativeEntry(await get(p,'/m'),'/m');
+    tianshuEntry(await get(p,'/m'),'/m');
     const compared=JSON.parse((await post('/api/research/rule-comparison',{scores:{trendScore:80}},headers)).body);
     assert.equal(compared.ok,true);
     assert.equal(compared.analysis.rankingModified,false);
@@ -221,7 +234,7 @@ function get(port,url,headers={}){return new Promise((resolve,reject)=>{const re
     assert.ok(child.exitCode===null,'正常启动路径应保持可用');
     console.log('PASS: 正常初始化、禁止出站连接、PC/手机共用服务、缺失证据保持未知');
   }
-  console.log('PASS: 完整服务、绯曜原生入口/版本/业务路由映射、恢复资产、404与真实鉴权拒绝/登录');
+  console.log('PASS: 完整服务、天枢入口/版本/别名同面与 nova 壳业务路由映射、恢复资产、404与真实鉴权拒绝/登录');
  } finally {
   await stop(child);
   const violations=fs.existsSync(fixture.violations)?fs.readFileSync(fixture.violations,'utf8'):'';
