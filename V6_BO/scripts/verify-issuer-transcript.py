@@ -63,7 +63,7 @@ def verify(browser, base, password, root):
     edit.on('request',lambda r:reads.append(1) if '/api/analyze?view=issuer&code=600884' in r.url else None)
     edit.goto(base+'/nova/index.html#/settings/diagnostics',wait_until='domcontentloaded')
     edit.get_by_label('核验证券代码').fill('600884')
-    edit.get_by_role('button',name='核验 40 张卡片').click()
+    edit.get_by_role('button',name='查看 40 张卡片数据状态',exact=True).click()
     cards=['C06','C19','C40']
     for card in cards:
         area=edit.locator('[data-card-audit="'+card+'"]')

@@ -1029,11 +1029,8 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
         stocks.append(dict(code=code, close=row['price'], day=day,
                            rules=page.locator('[data-rule]').count()))
     page.goto(base + '/nova/index.html?symbol=' + quotes[0]['code'] + '#/settings/diagnostics')
-    page.get_by_text('核验 40 张卡片', exact=True).click()
-    page.wait_for_function("document.querySelectorAll('[data-card-audit]').length===40",
-                           timeout=240000)
-    cards = page.locator('[data-card-audit]').evaluate_all(
-        'els=>els.map(el=>[...el.children].map(c=>c.textContent))')
+    from phoenix_card_dom import card_rows, TOTAL
+    cards = card_rows(page)
     assert [card[0][:3] for card in cards] == [f'C{i:02d}' for i in range(1, 41)]
     for width in [1440, 390]:
         page.set_viewport_size(dict(width=width, height=900))
@@ -1045,13 +1042,13 @@ def verify(browser, base, password, quotes, breadth, scan=False, delta=False, bu
         routes = {}
         fields = []
         for card in cards:
-            match = re.search(r'字段符合 (\d+)/(\d+)', card[0])
+            match = TOTAL.search(card[0])
             if match:
                 fields.append(tuple(map(int, match.groups())))
             for line in card[1:]:
                 parts = line.split(' · ')
                 if (line.startswith('/api/') and len(parts) > 1 and
-                        parts[1].startswith(('已读取', '业务条件', '回包未通过', 'HTTP ', '请求失败'))):
+                        parts[1].startswith(('已读取', '业务条件', '数据异常', '证券代码不匹配', '缺少可验证', '回包未通过', 'HTTP ', '请求失败'))):
                     assert routes.setdefault(parts[0], parts[1]) == parts[1]
         passed = sum(v == '已读取' for v in routes.values())
         actual = sum(a for a, _ in fields)

@@ -996,7 +996,7 @@ body.desk .idx-item .vl{font-size:19px}
     <div class="dgroup"><button class="dgroup-head" aria-expanded="false"><span class="ic" aria-hidden="true">研</span><span class="lb">研究工具</span><span class="cnt">C20–C24</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="research" data-anchor="card-C20"><span class="cid">C20</span>策略竞争<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C21"><span class="cid">C21</span>AI 研究与因子<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C22"><span class="cid">C22</span>历史回测<span class="arr">›</span></button><button class="ditem" data-go="review"><span class="cid">C23</span>次日成绩单 · 复盘<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C23"><span class="cid">C23</span>复盘进化与学习<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C24"><span class="cid">C24</span>研究档案<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C26"><span class="cid">C26</span>数据采集<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C39"><span class="cid">C39</span>投资助手<span class="arr">›</span></button><button class="ditem" data-go="research" data-anchor="card-C40"><span class="cid">C40</span>证据工作台<span class="arr">›</span></button></div></div>
     <div class="dgroup"><button class="dgroup-head" aria-expanded="false"><span class="ic" aria-hidden="true">系</span><span class="lb">系统与高级</span><span class="cnt">C26–C36</span><span class="chev">▾</span></button><div class="dgroup-body"><button class="ditem" data-go="advanced" data-anchor="card-C33"><span class="cid">C33</span>系统就绪与版本<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C27"><span class="cid">C27</span>权威账本<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C28"><span class="cid">C28</span>风险证据导入<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C29"><span class="cid">C29</span>36 规则<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C30"><span class="cid">C30</span>自适应实验<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C31"><span class="cid">C31</span>缓存磁盘<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C32"><span class="cid">C32</span>模型容量<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C34"><span class="cid">C34</span>受控源码<span class="arr">›</span></button><button class="ditem" data-go="advanced" data-anchor="card-C35"><span class="cid">C35</span>发布收件箱<span class="arr">›</span></button><button class="ditem" data-go="account" data-anchor="themeCard"><span class="cid">C36</span>外观与本机偏好<span class="arr">›</span></button><button class="ditem" data-go="more"><span class="cid">C01–C40</span>全部 40 张功能卡<span class="arr">›</span></button><button class="ditem danger" data-go="advanced" data-anchor="dangerZone">危险区<span class="arr">›</span></button></div></div>
   </div>
-  
+
   <div class="desk-side-foot">
     <span class="side-demo"><i></i>原型 · 演示数据，未接真实行情 / 账户 / 飞书</span>
   </div>
@@ -1912,12 +1912,12 @@ body.desk .idx-item .vl{font-size:19px}
         <div class="card-head"><span class="card-title">运行说明</span>
           <span class="stamp">只读看盘</span></div>
         <div class="steps">
-          
+
           <div class="step-row"><span class="no">第二步</span><p><b>完成最终 UI 设计</b>（本页即交付形态，接口口已留好）。</p></div>
           <div class="step-row"><span class="no">第三步</span><p><b>界面集成进仓库</b>：源码导出复用，落 <span class="num">V6_BO/public/nova</span>，只接适配层。</p></div>
           <div class="step-row"><span class="no">第四步</span><p><b>真实数据核对</b>：逐卡核对数据来源与时点口径。</p></div>
           <div class="step-row"><span class="no">第五步</span><p><b>统一正式上线</b>：原界面保留为回退入口，确认稳定后再收。</p></div>
-          
+
         </div>
         <p class="small muted" style="margin-top:12px">源码可导出则直接复用本文件（样式 / 结构 / 适配层已分区注释）；不可导出则按原型在仓库还原，两种方式都能接入。不需要重新开发后台，也不推倒之前的成果。</p>
       </article>
@@ -1943,7 +1943,7 @@ body.desk .idx-item .vl{font-size:19px}
     <span style="font-family:var(--serif);font-weight:900;font-size:15px;letter-spacing:.06em">天枢<span style="color:var(--accent)">智策</span></span>
     <span style="font-size:9px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase">Tianshu Strategy</span>
     <span class="small muted" id="footMode">原型 · 演示数据，未接真实行情 / 账户</span>
-    
+
   </footer>
   </main>
 </div>
@@ -9614,7 +9614,7 @@ document.addEventListener("click",async function(e){
     ["集成时以仓库最新代码核对为准","已按 40 卡 / 105 路由核对"],
     ["其余卡片接口与仓库功能清单逐项核对后再填入 endpoints；未核实一律标「待核」，不猜路径。nova 页面映射：pulse/market-overview · opportunities/ranked · lab/desk · pulse/review · lab/records · lab/models · assets/risk · settings/diagnostics，沿用现有页面与路由，不另建八套后台。",
      "105 条路由已逐项接通或以确认动作调用；空、锁定、只读、未运行与失败分别明示，不猜路径、不造数。"],
-    
+
     ["完成最终 UI 设计","界面设计已确认"],
     ["界面集成进仓库","界面已集成进仓库"],
     ["真实数据核对：逐卡核对数据来源与时点口径。","真实数据核对：来源与时点逐卡明示。"],

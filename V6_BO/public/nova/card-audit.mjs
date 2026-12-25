@@ -55,6 +55,8 @@ function unavailableReason(path,value){
  if(path==='/api/fast-stock-moves'&&value?.trading===false&&value.isSnapshot===true&&value.fastStockMoves===null)
   return '非交易时段，暂无异动快照';
  if(value?.ok!==true||value.error)return null;
+ if(path==='/api/decision-center/account-summary'&&value.summary?.schemaVersion===1&&
+    value.summary.notice?.state==='unavailable')return '通知历史无法核对，账户摘要不计完整证据';
  if(path==='/api/stock-news-risk'&&value.status==='unknown'&&value.canRecommend===false&&
     value.verified===false&&value.reason==='NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE')return '新闻覆盖快照缺失或过期，风险未知，不能推荐';
  const r=value.result;
@@ -422,7 +424,7 @@ export function cardAuditPanel(ctx){
      h('details',{class:'fy-details'},h('summary',{},'数据来源与异常原因'),
       card.routes.map(r=>h('p',{},r.path+' · '+r.reason))),
      h('details',{class:'fy-details'},h('summary',{},'逐项数据状态'),
-      card.fields.map(f=>h('p',{},f.route+' · '+f.field+' · '+(f.empty?'暂无个人记录，不计实值':fieldStateLabel(f.state)))),
+      card.fields.map(f=>h('p',{dataset:{fieldState:f.state}},f.route+' · '+f.field+' · '+(f.empty?'暂无个人记录，不计实值':fieldStateLabel(f.state)))),
       card.present?.length?h('p',{},'已返回数据项 '+card.present.join('、')):null,
       card.absent?.length?h('p',{},'未返回数据项 '+card.absent.join('、')):null)));
    }

@@ -60,7 +60,7 @@ def verify(browser,base,password,root):
     editor.on('request',lambda r:issuerReads.append(r.url.split('code=')[-1][:6]) if '/api/analyze?view=issuer' in r.url else None)
     editor.goto(base+'/nova/index.html#/settings/diagnostics',wait_until='domcontentloaded')
     editor.get_by_label('核验证券代码').fill('600884')
-    editor.get_by_role('button',name='核验 40 张卡片').click()
+    editor.get_by_role('button',name='查看 40 张卡片数据状态',exact=True).click()
     for card in ['C06','C19','C40']:
         shared=editor.locator('[data-card-audit="'+card+'"]')
         expect(shared.locator('[data-issuer-version]')).to_have_attribute('data-issuer-version',results[0]['version'],timeout=120000)

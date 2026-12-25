@@ -346,12 +346,24 @@ function simBoolHit(nk, v) {
     return typeof v === 'string' && provenanceSimulated(v, 0, false);
   return isSimBoolKey(nk) && isSimulatedFlagValue(v);
 }
-// Only the dated chart and index evidence readers understand these producer
-// labels. Keep generic/live consumers strict, including nested look-alikes.
+// Scope producer labels to their own reader. Generic/live consumers stay strict.
+function readOnlySchemaChild(scope, p, k, v) {
+  if (scope === 'workbench' && k === 'result' && p.ok === true &&
+      v.researchOnly === true && v.canTrade === false && v.canNotify === false &&
+      v.accountMutated === false && v.productionWeightsChanged === false &&
+      Array.isArray(v.templates) && Array.isArray(v.removed)) return 'template-list';
+  if (scope === 'template-list' && k === 'taskSchemaReceipt' &&
+      v.schemaVersion === 1 && v.kind === 'i03-research-task-schema-readout' &&
+      v.diagnosticOnly === true && v.canTrade === false && v.canNotify === false &&
+      v.status === 'unknown' && v.reason === 'read-only-get-no-task-input') return 'schema-readout';
+  if (scope === 'schema-readout' && k === 'enums') return 'schema-enums';
+  return null;
+}
 export function observationSimulated(route, payload) {
   const scope = route === '/api/kline' ? 'chart' : route === '/api/state' ? 'market'
     : route === '/api/analyze' ? 'analysis' : null;
-  if (simulatedMarker(payload, 0, new WeakSet(), scope)) return true;
+  const reader = route === '/api/research/evidence-workbench' ? 'workbench' : scope;
+  if (simulatedMarker(payload, 0, new WeakSet(), reader)) return true;
   if (!payload || typeof payload !== 'object') return false;
   // An explicit replay flag in the producer or its rows vetoes observation,
   // even when a different field on the envelope names a real vendor.
@@ -442,6 +454,11 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null
     for (const k of probeKeys) {
       let v; try { v = p[k]; } catch { return true; }
       const nk = normKey(typeof k === 'symbol' ? (k.description ?? '') : k);
+      // This is the list of permitted input modes, never a selected task mode.
+      if (scope === 'schema-enums' && k === 'mode' && Array.isArray(v) &&
+          v.length === 2 && Object.getOwnPropertyDescriptor(v,'0')?.value === 'replay' &&
+          Object.getOwnPropertyDescriptor(v,'1')?.value === 'shadow' &&
+          Object.getPrototypeOf(v) === Array.prototype && Reflect.ownKeys(v).length === 3) continue;
       if (scope === 'level-reason' && depth === 7 && k === 'kind' && levelKinds.has(v)) continue;
       if (scope === 'quality' && k === 'mode' && v === 'historical-bars'
           && p.frequency === '1d' && p.verifiedLive === false
@@ -457,7 +474,7 @@ export function simulatedMarker(p, depth = 0, seen = new WeakSet(), scope = null
       const child = scope === 'chart' && k === 'dataQuality' ? 'quality'
         : scope === 'market' && k === 'dashboard' ? 'dashboard'
         : scope === 'dashboard' && k === 'riskEvidence' ? 'risk' : null;
-      if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen, child || closeLevelChild(scope, p, k, v))) return true;
+      if (v && typeof v === 'object' && simulatedMarker(v, depth + 1, seen, child || closeLevelChild(scope, p, k, v) || readOnlySchemaChild(scope, p, k, v))) return true;
     }
     return false;
   } finally { seen.delete(p); }

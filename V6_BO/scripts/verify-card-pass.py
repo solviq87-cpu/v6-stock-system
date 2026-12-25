@@ -37,9 +37,8 @@ def verify(browser,base,password,root,*,pair=None):
             name=urlsplit(response.url).path
             if name in paper and response.request.method=='GET':paper[name].append(response)
         editor.on('response',collect)
-    editor.get_by_text('核验 40 张卡片',exact=True).click()
-    editor.wait_for_function("document.querySelectorAll('[data-card-audit]').length===40",timeout=240000)
-    cards=editor.locator('[data-card-audit]').evaluate_all('els=>els.map(el=>[...el.children].map(c=>c.textContent))')
+    from phoenix_card_dom import card_rows, TOTAL
+    cards = card_rows(editor)
     assert [row[0][:3] for row in cards]==[f'C{i:02}' for i in range(1,41)]
     routes={}
     fields={}
@@ -54,10 +53,10 @@ def verify(browser,base,password,root,*,pair=None):
             if key in keys:
                 assert key not in fields and len(parts)>=3
                 fields[key]=parts[2]
-            elif path in reference['routes'] and (value.startswith(('已读取','业务条件','回包未通过','HTTP ','请求失败','缺少可验证'))):
+            elif path in reference['routes'] and (value.startswith(('已读取','业务条件','数据异常','证券代码不匹配','回包未通过','HTTP ','请求失败','缺少可验证'))):
                 assert routes.setdefault(path,value)==value
                 reasons[path]=line[len(path)+3:]
-        total=re.search('字段符合 (\\d+)/(\\d+)',row[0])
+        total=TOTAL.search(row[0])
         states=[v for k,v in fields.items() if k[0]==card]
         if total:assert [int(x) for x in total.groups()]==[states.count('ok'),len(states)]
     print('routes',len(routes),set(reference['routes'])-set(routes),'fields',len(fields),list(keys-set(fields))[:4],Counter(fields.values()),errors,flush=True)
