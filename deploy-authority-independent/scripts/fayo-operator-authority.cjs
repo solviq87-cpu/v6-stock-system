@@ -95,6 +95,55 @@ function loadTombstones(storePath) {
   }
   return d.entries;
 }
+/**
+ * 原子替换时保持既有权限身份：所有者可写、网关只读组可读、普通 AI 不可写，
+ * 不得因 tmp+rename 把 0640 owner:readgroup 重置为 0600 或丢失 gid / Windows DACL。
+ * 目标不存在（首次写）时沿用既有默认 0o600；已有文件的 mode/uid/gid/ACL 一律原样保留，
+ * 既不收紧也不放宽，恢复台账与签发/撤销/重签走同一入口。
+ */
+function psQuote(s) { return "'" + String(s).replace(/'/g, "''") + "'"; }
+function readWindowsDacl(target) {
+  if (process.platform !== 'win32' || !fs.existsSync(target)) return null;
+  const script = '$ErrorActionPreference="Stop";$a=Get-Acl -LiteralPath ' + psQuote(target) +
+    ';[Console]::Out.Write($a.GetSecurityDescriptorSddlForm("Access"))';
+  return require('child_process').execFileSync('powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', windowsHide: true }).trim();
+}
+function applyWindowsDacl(target, sddl) {
+  const script = '$ErrorActionPreference="Stop";$a=New-Object System.Security.AccessControl.FileSecurity;' +
+    '$a.SetSecurityDescriptorSddlForm(' + psQuote(sddl) + ',"Access");Set-Acl -LiteralPath ' + psQuote(target) + ' -AclObject $a';
+  require('child_process').execFileSync('powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', windowsHide: true });
+}
+function atomicReplacePreservingIdentity(tmp, target, defaultMode) {
+  const exists = fs.existsSync(target);
+  const st = exists ? fs.statSync(target) : null;
+  const mode = exists ? (st.mode & 0o7777) : defaultMode;
+  const uid = exists ? st.uid : null;
+  const gid = exists ? st.gid : null;
+  let dacl = null;
+  try {
+    dacl = readWindowsDacl(target);
+    fs.chmodSync(tmp, mode);
+    if (dacl) applyWindowsDacl(tmp, dacl);
+    if (exists && process.platform !== 'win32' && typeof fs.chownSync === 'function') {
+      fs.chownSync(tmp, uid, gid);
+    }
+  } catch (e) {
+    try { fs.rmSync(tmp, { force: true }); } catch (_) {}
+    throw new Error('PERMISSION_IDENTITY_PRESERVE_FAILED: 原子替换须保持既有权限身份，不允许降级重置');
+  }
+  fs.renameSync(tmp, target);
+  const after = fs.statSync(target);
+  if ((after.mode & 0o7777) !== mode) fs.chmodSync(target, mode);
+  if (exists && process.platform !== 'win32' && (after.uid !== uid || after.gid !== gid)) {
+    throw new Error('PERMISSION_IDENTITY_PRESERVE_FAILED: 原子替换后属主/属组不一致');
+  }
+  if (dacl && readWindowsDacl(target) !== dacl) {
+    throw new Error('PERMISSION_IDENTITY_PRESERVE_FAILED: 原子替换后 Windows DACL 不一致');
+  }
+  return { mode, uid, gid, aclPreserved: !!dacl };
+}
 function appendTombstones(storePath, items, at) {
   const p = tombstonePath(storePath);
   let d = { entries: {} };
@@ -110,8 +159,17 @@ function appendTombstones(storePath, items, at) {
   for (const it of items) {
     const fp = typeof it === 'string' ? it : (it && it.fingerprint);
     const graceUntil = typeof it === 'string' ? null : ((it && it.graceUntil) || null);
-    if (fp && !Object.prototype.hasOwnProperty.call(d.entries, fp)) {
-      d.entries[fp] = { revokedAt: at, graceUntil };
+    // immediate: 立即撤销（含重签宽限期内的旧票据），同步清除已有墓碑的宽限期，
+    // 确保旧票据即时失效且不会因旧备份恢复台账而复活。
+    const immediate = !!it && typeof it === 'object' && it.immediate === true;
+    if (!fp) continue;
+    if (!Object.prototype.hasOwnProperty.call(d.entries, fp)) {
+      d.entries[fp] = { revokedAt: at, graceUntil: immediate ? null : graceUntil };
+    } else if (immediate) {
+      const e = d.entries[fp];
+      e.graceUntil = null;
+      e.revokedAt = at;
+      e.immediateRevokedAt = at;
     }
   }
   d.schema = 'fayo-revocation-tombstone/v1';
@@ -121,8 +179,8 @@ function appendTombstones(storePath, items, at) {
   try {
     fs.writeFileSync(fd, JSON.stringify(d, null, 2) + '\n', 'utf8');
     fs.fsyncSync(fd);
-  } finally { fs.closeSync(fd); fs.chmodSync(tmp, 0o600); }
-  fs.renameSync(tmp, p);
+  } finally { fs.closeSync(fd); }
+  atomicReplacePreservingIdentity(tmp, p, 0o600);
 }
 
 function requireAdmin(adminKey, envKey = process.env.FAYO_ADMIN_KEY) {
@@ -211,7 +269,7 @@ function saveStore(storePath, data, boundFingerprint) {
     fs.writeFileSync(fd, JSON.stringify(data, null, 2) + '\n', 'utf8');
     fs.fsyncSync(fd);
   } finally { fs.closeSync(fd); }
-  fs.renameSync(tmp, storePath);
+  atomicReplacePreservingIdentity(tmp, storePath, 0o600);
 }
 
 /** 管理员注册任意设备/AI 执行者身份，每个身份拥有独立任务命名空间。 */
@@ -297,17 +355,24 @@ function revoke({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, id, 
   if (!adm.ok) return { ok: false, code: adm.code };
   let data;
   try { data = loadStore(storePath); } catch { return { ok: false, code: 'STORE_UNREADABLE' }; }
+  const t = Date.parse(at);
+  // 重签宽限期内的旧票据仍可验权，必须能被立即撤销（不会因 revokedAt 已设置而漏选）。
+  const stillUsable = r => {
+    if (!r.revokedAt) return true;
+    return !!(r.graceUntil && Number.isFinite(t) && t <= Date.parse(r.graceUntil));
+  };
   const targets = data.records.filter(r => {
-    if (all) return !r.revokedAt;
-    if (id) return r.id === id && !r.revokedAt;
-    if (operatorId && deviceLabel) return r.operatorId === operatorId && r.deviceLabel === deviceLabel && !r.revokedAt;
-    if (operatorId) return r.operatorId === operatorId && !r.revokedAt;
-    if (deviceLabel) return r.deviceLabel === deviceLabel && !r.revokedAt;
+    if (all) return stillUsable(r);
+    if (id) return r.id === id && stillUsable(r);
+    if (operatorId && deviceLabel) return r.operatorId === operatorId && r.deviceLabel === deviceLabel && stillUsable(r);
+    if (operatorId) return r.operatorId === operatorId && stillUsable(r);
+    if (deviceLabel) return r.deviceLabel === deviceLabel && stillUsable(r);
     return false;
   });
   if (!targets.length) return { ok: false, code: 'AUTH_NOT_FOUND' };
-  // 墓碑先落盘，再更新台账：崩溃窗口下必定 fail-closed，不会出现「台账已撤销但墓碑未写」的复活窗口
-  try { appendTombstones(storePath, targets.map(r => ({ fingerprint: r.fingerprint, graceUntil: null })), at); }
+  // 墓碑先落盘，再更新台账：崩溃窗口下必定 fail-closed；立即撤销同步清除墓碑宽限期，
+  // 撤销记录与台账一致，旧票据即时失效且不会经旧备份恢复复活。
+  try { appendTombstones(storePath, targets.map(r => ({ fingerprint: r.fingerprint, graceUntil: null, immediate: true })), at); }
   catch (e) { return { ok: false, code: 'TOMBSTONE_UNREADABLE' }; }
   for (const r of targets) {
     r.revokedAt = at;

@@ -1,0 +1,426 @@
+{
+  "generatedAt": "2026-12-25T12:26:55.714Z",
+  "scope": "两处授权故障针对性复验：重签宽限期旧票据立即撤销+撤销记录同步；签发/撤销/重签/恢复台账后权限身份保持",
+  "platform": "win32",
+  "isolatedOnly": true,
+  "productionTouched": false,
+  "inheritedTests": "既有已通过测试不重跑、不修改；本脚本仅覆盖本次两处修复",
+  "permissionModel": "Windows DACL：当前用户 FA / BUILTIN\\Users FR / 无 Everyone 写允许",
+  "cases": [
+    {
+      "name": "前置：所有者独立封印创建",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "前置：注册隔离执行者身份",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "前置：首次签发",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "前置：撤销记录（墓碑）已生成",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "前置：部署态权限已施加且契约成立",
+      "ok": true,
+      "detail": {
+        "store": {
+          "mode": "666",
+          "uid": 0,
+          "gid": 0,
+          "dacl": "b9433d84caf1c7a9"
+        },
+        "tomb": {
+          "mode": "666",
+          "uid": 0,
+          "gid": 0,
+          "dacl": "b9433d84caf1c7a9"
+        }
+      }
+    },
+    {
+      "name": "签发：成功",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "签发：台账与撤销记录权限身份保持（不因原子替换重置）",
+      "ok": true,
+      "detail": {
+        "before": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        },
+        "after": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        }
+      }
+    },
+    {
+      "name": "签发：仍为所有者可写/网关只读/普通AI不可写",
+      "ok": true,
+      "detail": {
+        "storeMode": "666",
+        "dacl": "b9433d84caf1c7a9"
+      }
+    },
+    {
+      "name": "重签：成功并产生宽限期旧票据",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "重签：台账与撤销记录权限身份保持（不因原子替换重置）",
+      "ok": true,
+      "detail": {
+        "before": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        },
+        "after": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        }
+      }
+    },
+    {
+      "name": "重签：仍为所有者可写/网关只读/普通AI不可写",
+      "ok": true,
+      "detail": {
+        "storeMode": "666",
+        "dacl": "b9433d84caf1c7a9"
+      }
+    },
+    {
+      "name": "复现基线：宽限期内旧票据仍可验权",
+      "ok": true,
+      "detail": {
+        "code": "OK"
+      }
+    },
+    {
+      "name": "复现基线：重签后新票据可用",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "缺陷①：宽限期内旧票据可立即撤销（按 id）",
+      "ok": true,
+      "detail": {
+        "revokedCount": 1
+      }
+    },
+    {
+      "name": "缺陷①：台账记录同步（graceUntil 清空 / status=revoked）",
+      "ok": true,
+      "detail": {
+        "graceUntil": null,
+        "status": "revoked"
+      }
+    },
+    {
+      "name": "缺陷①：撤销记录同步（墓碑宽限期清除、留立即撤销标记）",
+      "ok": true,
+      "detail": {
+        "hasTombstone": true,
+        "graceUntil": null,
+        "immediate": true
+      }
+    },
+    {
+      "name": "缺陷①：旧票据立即失效(AUTH_REVOKED)",
+      "ok": true,
+      "detail": {
+        "code": "AUTH_REVOKED"
+      }
+    },
+    {
+      "name": "缺陷①：新票据不受按 id 撤销影响",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "撤销：台账与撤销记录权限身份保持（不因原子替换重置）",
+      "ok": true,
+      "detail": {
+        "before": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        },
+        "after": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        }
+      }
+    },
+    {
+      "name": "撤销：仍为所有者可写/网关只读/普通AI不可写",
+      "ok": true,
+      "detail": {
+        "storeMode": "666",
+        "dacl": "b9433d84caf1c7a9"
+      }
+    },
+    {
+      "name": "全量撤销前置：再次重签产生宽限期旧票据",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "缺陷①：全量撤销覆盖宽限期内旧票据",
+      "ok": true,
+      "detail": {
+        "revokedCount": 2
+      }
+    },
+    {
+      "name": "缺陷①：全量撤销后宽限期旧票据立即失效",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "全量撤销：台账与撤销记录权限身份保持（不因原子替换重置）",
+      "ok": true,
+      "detail": {
+        "before": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        },
+        "after": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        }
+      }
+    },
+    {
+      "name": "全量撤销：仍为所有者可写/网关只读/普通AI不可写",
+      "ok": true,
+      "detail": {
+        "storeMode": "666",
+        "dacl": "b9433d84caf1c7a9"
+      }
+    },
+    {
+      "name": "缺陷②：所有者独立恢复台账成功",
+      "ok": true,
+      "detail": {
+        "recoveredFrom": "existing"
+      }
+    },
+    {
+      "name": "缺陷②：恢复后旧票据仍失效",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "缺陷②：恢复后新票据可用",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "恢复台账：台账与撤销记录权限身份保持（不因原子替换重置）",
+      "ok": true,
+      "detail": {
+        "before": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        },
+        "after": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        }
+      }
+    },
+    {
+      "name": "恢复台账：仍为所有者可写/网关只读/普通AI不可写",
+      "ok": true,
+      "detail": {
+        "storeMode": "666",
+        "dacl": "b9433d84caf1c7a9"
+      }
+    },
+    {
+      "name": "缺陷②：恢复后再次签发与撤销均成功",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "恢复后签发+撤销：台账与撤销记录权限身份保持（不因原子替换重置）",
+      "ok": true,
+      "detail": {
+        "before": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        },
+        "after": {
+          "store": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          },
+          "tomb": {
+            "mode": "666",
+            "uid": 0,
+            "gid": 0,
+            "dacl": "b9433d84caf1c7a9"
+          }
+        }
+      }
+    },
+    {
+      "name": "恢复后签发+撤销：仍为所有者可写/网关只读/普通AI不可写",
+      "ok": true,
+      "detail": {
+        "storeMode": "666",
+        "dacl": "b9433d84caf1c7a9"
+      }
+    }
+  ],
+  "total": 33,
+  "passed": 33,
+  "failed": 0,
+  "evidenceRedaction": "不含票据、管理员密钥、票据指纹或完整 DACL 明文；DACL 仅记录 SHA-256 前16位",
+  "redBaseline": {
+    "scope": "同一针对性复验脚本，模块替换为继承提交 9a538e4c 的原始版本（未改任何断言）",
+    "inheritedCommit": "9a538e4c2bf5de7fcda56551f7026c1f5cd07567",
+    "total": 33,
+    "passed": 19,
+    "failed": 14,
+    "failedCases": [
+      "签发：台账与撤销记录权限身份保持（不因原子替换重置）",
+      "签发：仍为所有者可写/网关只读/普通AI不可写",
+      "重签：台账与撤销记录权限身份保持（不因原子替换重置）",
+      "重签：仍为所有者可写/网关只读/普通AI不可写",
+      "缺陷①：宽限期内旧票据可立即撤销（按 id）(AUTH_NOT_FOUND)",
+      "缺陷①：台账记录同步（graceUntil 清空 / status=revoked）",
+      "缺陷①：撤销记录同步（墓碑宽限期清除、留立即撤销标记）",
+      "缺陷①：旧票据立即失效(AUTH_REVOKED)",
+      "撤销：仍为所有者可写/网关只读/普通AI不可写",
+      "缺陷①：全量撤销覆盖宽限期内旧票据",
+      "缺陷①：全量撤销后宽限期旧票据立即失效",
+      "全量撤销：仍为所有者可写/网关只读/普通AI不可写",
+      "恢复台账：仍为所有者可写/网关只读/普通AI不可写",
+      "恢复后签发+撤销：仍为所有者可写/网关只读/普通AI不可写"
+    ],
+    "conclusion": "红对照精确复现两处故障；修复后同一脚本 33/33，未修改任何测试断言"
+  }
+}
