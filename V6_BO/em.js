@@ -982,7 +982,7 @@ async function fetchZTPool(date) {
     const rows = j.data.pool.map(d => ({
       poolEvidence,
       code: d.c, name: d.n, price: observed(d.p)>0 ? Number(d.p)/1000 : null, pct: observed(d.zdp),
-      amount: observed(d.amount), floatCap: observed(d.ltsz), turnover: observed(d.hs),
+      amount: observed(d.amount), floatCap: observed(d.ltsz), totalCap: observed(d.tshare), turnover: observed(d.hs),
       limitUpCount: count(d.lbc,1), sealAmount: observed(d.fund), breakCount: count(d.zbc),
       sector: d.hybk, streak: count(d.zttj?.days,1), firstSeal: sealTime(d.fbt),
       src: 'em', tradeDate, sourceTradeDate: tradeDate, sourceDateStatus: 'matched', receivedAt

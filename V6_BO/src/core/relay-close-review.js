@@ -114,6 +114,7 @@ async function rankRelayClose(report,proof,context,scan,dirs,engine){
      !Number.isFinite(r.turnoverPct)||r.turnoverPct<0||x.breakCount==null||!/^\d{6}$/.test(r.firstSealTime))return null;
   const z={code:x.code,name:x.name,sector:engine.themeOfSec(x.industry),tradeDate:day,price:x.price,pct:x.pct,
    amount:r.amountCny,sealAmount:r.sealedFundsCny,floatCap:r.floatCapCny,turnover:r.turnoverPct,
+   totalCap:Number.isFinite(r.totalCapCny)&&r.totalCapCny>0?r.totalCapCny:null,
    firstSeal:r.firstSealTime,limitUpCount:x.level,breakCount:x.breakCount};
   state.ztPool.push(z);
   (state.ztBySector[z.sector]??=[]).push(z);

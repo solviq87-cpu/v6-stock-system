@@ -13783,7 +13783,8 @@ function nextPlanUniverse() {
       from,
       reason: s.reason || '',   // ⛔ 供主线归并识别当日真实驱动（themeKeyOf 优先看 reason）
       limitUpCount: boardHeight(s), sealAmount: Number.isFinite(s.sealAmount)&&s.sealAmount>=0?s.sealAmount:null,
-      floatCap: s.floatCap ?? null, amount: s.amount ?? null, breakCount: s.breakCount,
+      // totalCap (vendor tshare / 总市值) stays distinct from floatCap (ltsz / 流通市值).
+      floatCap: s.floatCap ?? null, totalCap: s.totalCap ?? null, amount: s.amount ?? null, breakCount: s.breakCount,
       // Retain the uncoerced original input for fourteen-rule research only.
       fourteenRaw: { ...s },
     });
