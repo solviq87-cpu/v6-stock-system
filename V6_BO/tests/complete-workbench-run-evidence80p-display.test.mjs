@@ -15,7 +15,7 @@ const script=read('public/assets/complete-workbench.js');
 const {runCompleteWorkbench}=require('../src/core/complete-workbench');
 const {projectRunEvidenceTraceability}=require('../src/core/acceptance-ledger-validator');
 const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnostic-version');
-const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
+const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
 // history() fixture copied from tests/final-evaluation-ledger-diff-readout.test.js:35
 // and tests/dtl-final-evaluation-consumer.test.js real workbench fixtures.
 const history=(n=65)=>({source:'fixture',asOf:'2026-04-30',stocks:[{symbol:'000001',market:'main',volumeUnit:'shares',
@@ -101,7 +101,9 @@ test('真实消费链：runEvidence80p 经 runCompleteWorkbench 到原完整工�
  assert.match(workbench,/projectRunEvidenceTraceability\(/);
  assert.match(workbench,/runEvidence80p:require\('\.\/acceptance-ledger-validator'\)/);
  assert.match(workbench,/return \{schemaVersion:1,mode:'integrated-research'/);
- assert.match(read('src/server/research-worker.js'),/runCompleteWorkbench\(workerData\)/);
+ // WB-116 裁决 4=A：worker 改为 options 首跑 + 观察池回执二次跑同一生产链。
+ assert.match(read('src/server/research-worker.js'),/let result=runCompleteWorkbench\(workerData,options\)/);
+ assert.match(read('src/server/research-worker.js'),/if\(journal\)result=runCompleteWorkbench\(workerData,\{\.\.\.options,watchJournal:journal\}\)/);
  assert.match(read('src/server/research-job.js'),/require\.resolve\('\.\/research-worker'\)/);
  assert.match(read('server.js'),/p === '\/api\/research\/complete-run'/);
  assert.match(script,/renderRunEvidence80p\(result\.finalEvaluation80\?\.runEvidence80p\);/);

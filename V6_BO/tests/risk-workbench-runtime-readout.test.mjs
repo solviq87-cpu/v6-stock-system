@@ -18,7 +18,7 @@ const RELATIVE='V6_BO/public/nova/risk-workbench-view.mjs';
 const source=fs.readFileSync(path.join(ROOT,'public/nova/risk-workbench-view.mjs'),'utf8');
 const head=execFileSync('git',['show','HEAD:'+RELATIVE],{cwd:REPO,encoding:'utf8',maxBuffer:4*1024*1024});
 const producer=fs.readFileSync(path.join(ROOT,'src/server/risk-workbench-runtime.js'),'utf8');
-const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
+const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
 // Frozen sha256 of the four name-list source files at HEAD.
 const LIST_HASHES={
  'src/core/factor-candidate-prereg.js':'841fcb6b2ed8521f5385b005ebc810330b8ae0b41e1a15312b73dc369c9a1b9e',

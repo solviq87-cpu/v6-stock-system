@@ -13,7 +13,7 @@ const script=read('public/assets/complete-workbench.js');
 const {runCompleteWorkbench}=require('../src/core/complete-workbench');
 const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnostic-version');
 const {buildSignalRuleSourceManifest}=require('../src/core/signal-rule-manifest');
-const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
+const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
 const ANNOTATION='仅为当前留出样本在假设成本压力下的描述性重放，不等于真实交易成本、收益认证、策略准入或验收通过；未观察不等于正常；禁止缺失补零、禁止固定亏损承诺';
 const MODE='offline-cost-stress-backtest';
 const SCOPE='offline-cost-stress-readonly';
@@ -116,7 +116,9 @@ test('真实消费链：includeCostStress 经 runCompleteWorkbench 到原完整�
  assert.equal(runCompleteWorkbench({history:history()}).costStress,undefined,'opt-in 缺省时字段不出现');
  assert.match(read('src/core/complete-workbench.js'),/payload\.includeCostStress===true/);
  assert.match(read('src/core/complete-workbench.js'),/require\('\.\.\/strategy\/cost-stress'\)\.costStress\(options\)/);
- assert.match(read('src/server/research-worker.js'),/runCompleteWorkbench\(workerData\)/);
+ // WB-116 裁决 4=A：worker 改为 options 首跑 + 观察池回执二次跑同一生产链。
+ assert.match(read('src/server/research-worker.js'),/let result=runCompleteWorkbench\(workerData,options\)/);
+ assert.match(read('src/server/research-worker.js'),/if\(journal\)result=runCompleteWorkbench\(workerData,\{\.\.\.options,watchJournal:journal\}\)/);
  assert.match(read('src/server/research-job.js'),/require\.resolve\('\.\/research-worker'\)/);
  assert.match(read('server.js'),/p === '\/api\/research\/complete-run'/);
  assert.match(script,/renderCostStress\(result\.costStress\);/);

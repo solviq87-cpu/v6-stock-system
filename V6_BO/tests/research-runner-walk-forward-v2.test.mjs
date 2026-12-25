@@ -13,7 +13,7 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(ROOT,file),'utf8');
 const RUNNER='tools/research-runner.js';
 const ENGINE='../src/strategy/research-v2-walk-forward-backtest';
-const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
+const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
 const BASE_MODES=['scan','ledger','holdout','models','public-factors','preopen','stress'];
 const MODE='walk-forward-v2';
 const {walkForward}=require(ENGINE);

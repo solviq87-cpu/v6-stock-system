@@ -15,7 +15,7 @@ const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnost
 const {remainingLedgerDiff,readLedgerProjection}=require('../src/core/acceptance-ledger-validator');
 const VALIDATOR_PATH=require.resolve('../src/core/acceptance-ledger-validator');
 const HEX64=/^[a-f0-9]{64}$/;
-const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
+const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
 const CANONICAL='V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py';
 const ANNOTATION='差集一致仅为只读描述性回执，不等于正式验收通过或台账可改；不自动修改 accepted、不构成交易或通知依据';
 const SOURCE_FILES=['acceptance-80.json','MUSE_REMAINING_96_20261213.json'];
@@ -93,7 +93,10 @@ test('real consumer chain: the diff is wired into finalEvaluation80 on the origi
   assert.ok(workbench.includes("readLedgerProjection()"));
   assert.ok(workbench.includes('ledgerDiffReadout'));
   assert.ok(workbench.includes('return {schemaVersion:1,mode:\'integrated-research\''));
-  assert.ok(src('src/server/research-worker.js').includes("require('../core/complete-workbench').runCompleteWorkbench(workerData)"));
+  // WB-116 裁决 4=A：worker 复用同一生产链，options 首跑 + 观察池回执二次跑。
+  assert.ok(src('src/server/research-worker.js').includes("const {runCompleteWorkbench}=require('../core/complete-workbench')"));
+  assert.ok(src('src/server/research-worker.js').includes("let result=runCompleteWorkbench(workerData,options)"));
+  assert.ok(src('src/server/research-worker.js').includes("if(journal)result=runCompleteWorkbench(workerData,{...options,watchJournal:journal})"));
   assert.ok(src('src/server/research-job.js').includes("require.resolve('./research-worker')"));
   assert.ok(src('server.js').includes("p === '/api/research/complete-run'"));
   assert.ok(src('public/nova/research.js').includes('function renderReport(result,ctx,includeRules=true)'));

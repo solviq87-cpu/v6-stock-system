@@ -18,7 +18,7 @@ const {runCompleteWorkbench}=require(path.join(ROOT,'src/core/complete-workbench
 const {diagnosticImplementationManifest,SEEDS}=require(path.join(ROOT,'src/core/evolution-diagnostic-version'));
 const {buildSignalRuleSourceManifest}=require(path.join(ROOT,'src/core/signal-rule-manifest'));
 
-const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
+const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
 const ANNOTATION='差集一致仅为只读描述性回执，不等于正式验收通过或台账可改；不自动修改 accepted、不构成交易或通知依据';
 const SCOPE='dtl-80-ledger-remaining-diff-readonly';
 const LEGAL_KEYS=['schemaVersion','kind','totalConditions','unacceptedConditions','remainingRows',

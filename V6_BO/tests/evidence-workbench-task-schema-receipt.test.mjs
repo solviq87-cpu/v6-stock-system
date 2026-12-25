@@ -306,7 +306,7 @@ test('WB107-08 既有 3 块标题、顺序与文案逐字不变',t=>{
 test('WB107-09 指纹与四名单冻结（显式 V6_BO 根，不使用 cwd）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
  assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,'8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4');
+ assert.equal(manifest.fingerprint,'7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9');
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{
   const source=fs.readFileSync(path.join(ROOT,file),'utf8');

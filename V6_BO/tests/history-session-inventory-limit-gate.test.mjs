@@ -30,7 +30,7 @@ const SOURCE=fs.readFileSync(path.join(ROOT,'src/core/history-session-inventory.
 // HEAD state without relaxing any assertion.
 const PRE_BATCH_HEAD='47f7ef079682fb5494a70ee4e1a61821e15c4852';
 const HEAD_SOURCE=execFileSync('git',['show',PRE_BATCH_HEAD+':V6_BO/src/core/history-session-inventory.js'],{cwd:REPO,encoding:'utf8'});
-const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
+const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
 const KEYS=['up','down','broken','observedStreak','leftCensored','regime','status'];
 const REGIME='main-board-2026-10pct-including-risk-warning';
 const EVIDENCE='baseline-table-pending-2026-audit';

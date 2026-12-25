@@ -46,8 +46,9 @@ test('真实消费链：四池字段经 cloudReport 到达复盘逐股明细，�
  assert.ok(Math.abs(sealFloatCapRatioPct(row)-100*SEAL/5e9)<1e-9);
  assert.deepEqual(sealFloatCapFacts(row),[['流通市值','50.00 亿'],['封单 / 流通市值','4.29%']]);
  // 既有 cloudReport 合同逐字不变：8 项旧明细字段、tags、统计与拒绝状态未被改写
+ // WB-20261225-117-A：tshare 真实总市值独立接线，cloudReport 规范视图新增 totalCap 单键。
  assert.deepEqual(Object.keys(row).sort(),['amount','breakCount','code','firstSeal','floatCap','flowSource',
-  'lastSeal','level','mainInflow','name','reason','reasonSource','reasonUrl','sector','sealAmount','tags','turnover'].sort());
+  'lastSeal','level','mainInflow','name','reason','reasonSource','reasonUrl','sector','sealAmount','tags','totalCap','turnover'].sort());
  assert.equal(view.stats[0][0],'涨停');
  assert.equal(view.promotion,undefined);
  assert.equal(view.poolRejections,null);
@@ -111,7 +112,7 @@ test('口径边界：九项评分未作为正式准入，总市值口径不与�
 test('诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变',()=>{
  const m=diagnosticImplementationManifest({root:ROOT});
  assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,'8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4');
+ assert.equal(m.fingerprint,'7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9');
  assert.equal(m.files.some(f=>String(f.path).includes('public/nova/close-review.js')),false);
  assert.equal(SEEDS.length,26);
  const s=buildSignalRuleSourceManifest(ROOT);

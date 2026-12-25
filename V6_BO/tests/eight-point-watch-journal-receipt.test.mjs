@@ -14,7 +14,7 @@ const {run}=require('../scripts/eight-point-closure');
 const {commitWatchJournal,readWatchJournal}=require('../src/core/research-watch-journal');
 const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnostic-version');
 const {buildSignalRuleSourceManifest}=require('../src/core/signal-rule-manifest');
-const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
+const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
 const HEX64=/^[a-f0-9]{64}$/;
 const GAP='连续跨交易日观察池状态尚未由本次一键研究持久化；未验证券商行情和企业行为';
 const LOCAL='连续跨交易日观察池状态仅由本机私有文件保存，来源未经外部验证；未验证券商行情和企业行为';
@@ -90,8 +90,11 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 test('真实消费链：/api/research/complete-run → research-worker → runCompleteWorkbench → buildEightPointEvidence',()=>{
  assert.match(read('server.js'),/if \(p === '\/api\/research\/complete-run'\)/);
  assert.match(read('src/server/research-job.js'),/require\.resolve\('\.\/research-worker'\)/);
+ // WB-116 裁决 4=A：worker 复用同一 runCompleteWorkbench 生产链，options 首跑 + 回执二次跑。
  assert.match(read('src/server/research-worker.js'),
-  /require\('\.\.\/core\/complete-workbench'\)\.runCompleteWorkbench\(workerData\)/);
+  /const \{runCompleteWorkbench\}=require\('\.\.\/core\/complete-workbench'\)/);
+ assert.match(read('src/server/research-worker.js'),/let result=runCompleteWorkbench\(workerData,options\)/);
+ assert.match(read('src/server/research-worker.js'),/if\(journal\)result=runCompleteWorkbench\(workerData,\{\.\.\.options,watchJournal:journal\}\)/);
  const workbench=read('src/core/complete-workbench.js');
  assert.match(workbench,/function runCompleteWorkbench\(payload,\{previousWatchStates=\[\],watchJournal=null\}=\{\}\)/);
  assert.match(workbench,/buildEightPointEvidence\(\{history,selectionEvidence,/);
@@ -112,12 +115,18 @@ test('真实消费链：/api/research/complete-run → research-worker → runCo
  for(const forbidden of ['flow.dimensions.stock.journal=','flow.dimensions.stock.notPersistedAcrossDates=',
   'flow.dimensions.stock.previousStateCount=','flow.dimensions.stock.watchStates='])
   assert.equal(cli.includes(forbidden),false,'禁止事后覆写 '+forbidden);
- // HTTP/worker chain stays free of new persistence knobs.
+ // WB-116 裁决 4=A：仅 research-worker 允许经 http-watch-journal 提交只读回执；
+ // 客户端路径与私有设置权威不得进入 worker/job/server，job 与 server 仍无持久化旋钮。
  for(const file of ['src/server/research-worker.js','src/server/research-job.js','server.js']){
   const source=read(file);
   assert.equal(source.includes('watchStatePath'),false,file+' 不得出现 watchStatePath');
-  assert.equal(source.includes('watchJournal'),false,file+' 不得出现 watchJournal');
+  assert.equal(source.includes('V6_USER_SETTINGS_DIR'),false,file+' 不得暴露私有设置权威');
+  if(file!=='src/server/research-worker.js')assert.equal(source.includes('watchJournal'),false,file+' 不得出现 watchJournal');
  }
+ const worker=read('src/server/research-worker.js');
+ assert.match(worker,/const \{watchJournalOptions,commitHttpWatchJournal\}=require\('\.\/http-watch-journal'\)/);
+ assert.match(worker,/const journal=commitHttpWatchJournal\(workerData,result\.eightPointFlow\)/);
+ assert.equal(worker.includes('flow.dimensions.stock.journal='),false,'不得事后覆写报告字段');
  for(const file of ['src/core/complete-workbench.js','src/core/eight-point-research-pipeline.js']){
   const source=read(file);
   for(const forbidden of ['setTimeout','setInterval','fetch(','fs.write','http.request','axios',

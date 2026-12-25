@@ -11,7 +11,7 @@ const {runCompleteWorkbench}=require('../src/core/complete-workbench');
 const {costStress}=require('../src/strategy/cost-stress');
 const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnostic-version');
 const {buildSignalRuleSourceManifest}=require('../src/core/signal-rule-manifest');
-const FINGERPRINT='8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4';
+const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
 const HEX64=/^[a-f0-9]{64}$/;
 // Same in-memory fixture contract as
 // tests/complete-workbench-multi-window-display.test.mjs:10 and
@@ -84,7 +84,10 @@ function scenariosVerbatim(readout,direct,label){
 
 test('真实业务链：原 /api/research/complete-run → research-worker → runCompleteWorkbench → costStress',()=>{
  assert.match(read('server.js'),/if \(p === '\/api\/research\/complete-run'\)/);
- assert.match(read('src/server/research-worker.js'),/require\('\.\.\/core\/complete-workbench'\)\.runCompleteWorkbench\(workerData\)/);
+ // WB-116 裁决 4=A：worker 复用同一 runCompleteWorkbench 生产链，options 首跑 + 回执二次跑。
+ assert.match(read('src/server/research-worker.js'),/const \{runCompleteWorkbench\}=require\('\.\.\/core\/complete-workbench'\)/);
+ assert.match(read('src/server/research-worker.js'),/let result=runCompleteWorkbench\(workerData,options\)/);
+ assert.match(read('src/server/research-worker.js'),/if\(journal\)result=runCompleteWorkbench\(workerData,\{\.\.\.options,watchJournal:journal\}\)/);
  const source=read('src/core/complete-workbench.js');
  assert.match(source,/if\(payload\.includeCostStress===true\)\{/);
  assert.match(source,/require\('\.\.\/strategy\/cost-stress'\)\.costStress\(options\)/);
