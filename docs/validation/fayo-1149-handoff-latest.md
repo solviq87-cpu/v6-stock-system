@@ -1,5 +1,19 @@
 # 绯曜 FAYO #1149 跨账号接续开发总指令
 
+## 2026-12-25 · WB-120 统一裁决落地、现有 CI 根因修复与凤凰交接核实
+
+- 裁决来源：用户 15:08《【FAYO统一裁决】》，由阿音代表用户承担技术裁决与验收，替代 15:06 的逐项裁决回复；不再逐项提出选择题，在已有授权内持续推进，单项阻塞不停止整个任务，全部可自主完成事项闭合后统一交付。
+- 批前不可变 SHA（经核实、按裁决第 5 条钉住）：`7aea0622695fde34504dca477453191195d0e26c`；候选分支 `workbuddy/fayo-lineage-coverage-20261223` 仍独立，未合并 dev、未部署、未上线。
+- 台账：1229 项唯一台账与六类 949/62/121/47/8/42 分母不变；949 已签收不重做；C/QS/DAT 维持原正式口径；影子回滚仅影子、正式权重不动；凤凰九项评分维持候选研究（验证有效后再提交晋级申请）；定时发布/publisher 暂不解禁。
+- 本批完成：47 项候选逐项按原标准复核补证（43 项证据齐备可提交阿音裁定、4 项需补证）；42 项外部阻断逐项登记真实阻断与解除条件（不擅自采购或解除权限限制）；8 项真实交易时段只读验证安排（2026-12-25 15:08 已收盘，待下一真实交易时段，不实盘交易、不实发通知、不伪造结果）；C26/C39 共 65 项逐项核实点名证据并登记真实剩余动作；现有 CI 失败根因定位与最小修复。
+- CI 根因与修复：`V6 CI` run `51743382623` 的 `Draft batch preflight without repeating complete acceptance` 因 `scripts/ci/runner.cjs` → `changedDocs(p)` 末尾 `git diff --check 4baad166 HEAD` 失败：两个文件以 CRLF 提交进 blob，共 384 行被判 trailing whitespace。仅将 `V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json` 与 `V6_BO/tests/governance-factor-attempt-coverage-readout.test.mjs` 行尾 CRLF→LF，内容逐字等价（JSON 解析、`node --check` 通过），不降低任何断言、不掩盖真实变化。`V6 PR Commit Coverage` run `51743382684` 因 PR #1150 commits=162 中 #1149 侧并入提交缺 `v6/per-commit-smoke` 状态而失败，属合并历史结构性状态缺口，不擅自发布状态、不改门禁，交阿音裁定。
+- 指纹核实：`diagnosticImplementationManifest` 456 文件 / `43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e`；`buildSignalRuleSourceManifest` complete/25 / `7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11`；修复文件不在闭包内，指纹与 WB-119 一致。
+- 一次必要复验：`npm run check` failures=[]；修复后 `git diff --check 4baad166` 通过；draft 四组合 49/49/0；Windows 五组合 56/49/7（7 项均为 `ci-smart-runtime.test.js` 的 symlink/EPERM 环境门，须 Linux 真实复验后再分类，失败不得直接计为通过）；条件跳过 0。C03/C37 通过 Linux 及原验收门禁后交阿音统一裁定，不提前认定完成。
+- 数据条件（裁决第 3 条）：合法免费历史行情源本次探测不稳定（schannel 连接中断），跨年官方日历未取得权威原文，均未据此生成或回填数据；使用现有免费 GitHub Linux CI 与合规推送通道，不新增费用、服务器或付费服务。
+- 本批证据：`docs/validation/fayo-unified-ruling-20261225.json`、`fayo-unified-ruling-candidate-recheck-20261225.json`、`fayo-unified-ruling-external-blockers-20261225.json`、`fayo-unified-ruling-intraday-20261225.json`、`fayo-unified-ruling-c39-c26-20261225.json`、`fayo-unified-ruling-ci-rootcause-20261225.json`。
+- 凤凰实际接收结果：本索引与 HANDOFF / DEPLOYMENT / handoff-latest 四处交接已更新并核实最终 SHA、CI 结论与指纹；凤凰（MUSE）侧九项评分正式化、真实卡片逐卡接线与真机双端验收仍属 MUSE 侧事项。
+- 边界：零新增费用、不合并 dev、不部署、不实发通知、不实盘交易、不擅自签收、不改正式策略权重/阈值、不新增任务或重复卡片、不覆盖历史证据。
+
 ## 2026-12-25 · WB-119 策略风控完善与最终收口（统一接续、只闭合真实缺口）
 
 证据 [UNIFIED-19 收口证据](workbuddy-wb119-core-closure-20261225.json)，三份只读侦察：[筑底启动](wb119-launch-breakout-recon-20261225.json)、[隔夜低开](wb119-overnight-gap-recon-20261225.json)、[回测/CI/展示](wb119-backtest-ci-display-recon-20261225.json)。批前用替代通道补齐 WB-118 三提交推送并核实远端 `7e47716a`。按"已有成果直接继承、不重复开发"只闭合 11 项真实缺口：筑底启动 `early_ma_convergence` / `early_macd_near_zero` 两观察信号（复用既有指标与观察池链）；新增独立 `overnight-gap-risk-evaluation.js`（风险对象与机会分不可折算、三段状态机、三类互斥波动、`OPEN_GAP_UNIT='percent'` 归一化、反未来函数、公告时点复用），`probability-contract` 加 `RISK_TARGETS.lowOpenNext`，`learning-outcome-integrity` 加单位声明与范围拒绝，`server.js` 三处消费链及 9:25 竞价链加独立 veto 门；`launch-gap-holdout` 只读样本外编排与六类专有指标；机会池隔夜风险只读投影。最终基线：闭包 456 / `43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e`，signal complete/25 / `7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11`，四名单 26/16/24/25；一次同步 22+1 个常量并加严 runner 合同断言，历史证据不覆盖。真实根因修复：veto 门 `typeof` 守卫使源码切片 vm 上下文不再 ReferenceError（HEAD 对照 161/159/2 一致）。回归：新测试 33/33/0、相邻 161/159/2、冻结组合 196/193/3、C37 86/62/24、C03 40/33/7、`npm run check` failures=[]、`git diff --check`=0、条件跳过 0。剩余阻塞集中登记于 UNIFIED-19 与凤凰交接索引：3 项自指漂移门、62/121 真实缺口、47 候选裁定、8 盘中待验、42 外部阻断、C03/C37 正式签收（需 Linux CI）、凤凰九项评分正式化与逐卡双端验收。边界：未改正式策略权重与阈值、未擅自签收、未合并 dev、未部署、未实发、未交易、未加 schedule、未解禁 publisher=retired、1229 项不变、零新增费用。

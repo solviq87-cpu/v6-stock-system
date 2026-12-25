@@ -1,0 +1,1206 @@
+{
+  "title": "C39/C26 真实缺口继续推进逐项核实（统一裁决第2条）",
+  "date": "2026-12-25",
+  "head": "7aea0622695fde34504dca477453191195d0e26c",
+  "basis": "docs/validation/wb118-integration-development-closure-20261225.json（A/B/C/D 分类）+ items.csv",
+  "totals": {
+    "C26_integration": 26,
+    "C39_development": 39
+  },
+  "method": "逐项核实点名证据路径与提交是否真实存在；仅在真实消费链/原验收口径下推进；缺原始数据或观察期者登记真实剩余动作，禁止擅自开发",
+  "dataCondition": "合法免费历史行情源本次探测不稳定（schannel 连接中断）；跨年官方日历未取得权威原文，均未据此生成或回填数据",
+  "noNewTasks": true,
+  "C26": [
+    {
+      "id": "45.a",
+      "kind": "integration",
+      "acceptanceObject": "正确拒绝研究 · 观察风险条件/策略门禁排除后的后效",
+      "originalBoundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "closureReason": "待集成·45.a「正确拒绝研究 · 观察风险条件/策略门禁排除后的后效」〔缺原始数据或观察期〕；现仅留 fayo-1149-control-review.json 及 307 原号/台账文字留证，缺 等事前冻结的未选、排除与入选分母和目标日成熟后按原基准归因；属真实缺口，需登记剩余任务：沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "FD155",
+      "kind": "integration",
+      "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].code",
+      "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "closureReason": "待集成·FD155「C23、C37 GET /api/decision-center/pick-review result.rows[].code」〔缺原始数据或观察期〕；现仅留 fayo-1149-close-audit.json 及 307 原号/台账文字留证，缺 缺同日正式冻结与后效原档。在两张原卡按日期、批次及期限核对，观察不替代正式计划；属真实缺口，需登记剩余任务：核对原值、计算口径、时间、页面展示、缺值与真零；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-close-audit.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-close-audit.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "FD156",
+      "kind": "integration",
+      "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash",
+      "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "closureReason": "待集成·FD156「C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash」〔缺原始数据或观察期〕；现仅留 fayo-1149-close-audit.json 及 307 原号/台账文字留证，缺 缺同日正式冻结与后效原档。在两张原卡按日期、批次及期限核对，观察不替代正式计划；属真实缺口，需登记剩余任务：核对原值、计算口径、时间、页面展示、缺值与真零；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-close-audit.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-close-audit.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "FD157",
+      "kind": "integration",
+      "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].price",
+      "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "closureReason": "待集成·FD157「C23、C37 GET /api/decision-center/pick-review result.rows[].price」〔缺原始数据或观察期〕；现仅留 fayo-1149-close-audit.json 及 307 原号/台账文字留证，缺 缺同日正式冻结与后效原档。在两张原卡按日期、批次及期限核对，观察不替代正式计划；属真实缺口，需登记剩余任务：核对原值、计算口径、时间、页面展示、缺值与真零；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-close-audit.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-close-audit.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "FD158",
+      "kind": "integration",
+      "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]",
+      "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "closureReason": "待集成·FD158「C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]」〔缺原始数据或观察期〕；现仅留 fayo-1149-close-audit.json 及 307 原号/台账文字留证，缺 缺同日正式冻结与后效原档。在两张原卡按日期、批次及期限核对，观察不替代正式计划；属真实缺口，需登记剩余任务：核对原值、计算口径、时间、页面展示、缺值与真零；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-close-audit.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-close-audit.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "REVIEW09",
+      "kind": "integration",
+      "acceptanceObject": "09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘",
+      "originalBoundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "closureReason": "待集成·REVIEW09「09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘」〔缺原始数据或观察期〕；现仅留 fayo-1149-scope221.json 及 307 原号/台账文字留证，缺 缺同日正式冻结与后效原档。在两张原卡按日期、批次及期限核对，观察不替代正式计划；属真实缺口，需登记剩余任务：待同日完整来源、正式冻结及历史留档后按原口径逐项复验；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-scope221.json",
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-scope221.json",
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "REVIEW10",
+      "kind": "integration",
+      "acceptanceObject": "10 持续性复盘 · 复盘绩效→13项目录→持续性复盘",
+      "originalBoundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "closureReason": "待集成·REVIEW10「10 持续性复盘 · 复盘绩效→13项目录→持续性复盘」〔缺原始数据或观察期〕；现仅留 fayo-1149-review-core.json 及 307 原号/台账文字留证，缺 缺同日正式冻结与后效原档。在两张原卡按日期、批次及期限核对，观察不替代正式计划；属真实缺口，需登记剩余任务：待同日完整来源、正式冻结及历史留档后按原口径逐项复验；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-review-core.json",
+        "V6_BO/src/core/forward-signal-observer.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-review-core.json",
+        "V6_BO/src/core/forward-signal-observer.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "REVIEW11",
+      "kind": "integration",
+      "acceptanceObject": "11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+      "originalBoundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "closureReason": "待集成·REVIEW11「11 策略复盘 · 复盘绩效→13项目录→策略复盘」〔缺原始数据或观察期〕；现仅留 fayo-1149-review-price-windows.json 及 307 原号/台账文字留证，缺 缺同日正式冻结与后效原档。在两张原卡按日期、批次及期限核对，观察不替代正式计划；属真实缺口，需登记剩余任务：待同日完整来源、正式冻结及历史留档后按原口径逐项复验；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "docs/validation/fayo-1149-review-core.json",
+        "V6_BO/src/core/research-decision-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "docs/validation/fayo-1149-review-core.json",
+        "V6_BO/src/core/research-decision-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "REVIEW13",
+      "kind": "integration",
+      "acceptanceObject": "13 历史复盘 · 复盘绩效→13项目录→历史复盘",
+      "originalBoundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "closureReason": "待集成·REVIEW13「13 历史复盘 · 复盘绩效→13项目录→历史复盘」〔缺原始数据或观察期〕；现仅留 fayo-1149-review-core.json 及 307 原号/台账文字留证，缺 缺同日正式冻结与后效原档。在两张原卡按日期、批次及期限核对，观察不替代正式计划；属真实缺口，需登记剩余任务：待同日完整来源、正式冻结及历史留档后按原口径逐项复验；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-review-core.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-review-core.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "STR02",
+      "kind": "integration",
+      "acceptanceObject": "后续上涨概率与收益分布 · 按持有期统计完整分母、上涨比例、收益分位数及未成熟样本。",
+      "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "closureReason": "待集成·STR02「后续上涨概率与收益分布 · 按持有期统计完整分母、上涨比例、收益分位数及未成熟样本。」〔缺原始数据或观察期〕；现仅留 fayo-1149-review-price-windows.json 及 307 原号/台账文字留证，缺 缺按当期名册和策略版本事前冻结并成熟的比较组；属真实缺口，需登记剩余任务：使用真实成熟样本独立复算，保留成本、样本量与失败案例；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/src/core/forward-signal-observer.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "docs/validation/fayo-1149-review-entry.json",
+        "V6_BO/src/core/forward-signal-observer.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "STR10",
+      "kind": "integration",
+      "acceptanceObject": "参数过拟合 · 冻结参数版本，记录试验与选择过程，禁止为历史成绩改阈值。",
+      "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "closureReason": "待集成·STR10「参数过拟合 · 冻结参数版本，记录试验与选择过程，禁止为历史成绩改阈值。」〔可先做部分验证〕；现仅留 V6_BO/src/core/factor-global-trial-budget.js 及 307 原号/台账文字留证，缺 可直接核原冻结输入、费用或评估逻辑。全量结论仍依赖当时可知的独立原件；属真实缺口，需登记剩余任务：使用真实成熟样本独立复算，保留成本、样本量与失败案例；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/factor-global-trial-budget.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/factor-global-trial-budget.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "STR13",
+      "kind": "integration",
+      "acceptanceObject": "失效与预警 · 检验绩效衰减和风险预警，真实历史独立验证前不得自动晋级或改策略。",
+      "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "closureReason": "待集成·STR13「失效与预警 · 检验绩效衰减和风险预警，真实历史独立验证前不得自动晋级或改策略。」〔可先做部分验证〕；现仅留 V6_BO/src/core/factor-health.js 及 307 原号/台账文字留证，缺 可直接核原冻结输入、费用或评估逻辑。全量结论仍依赖当时可知的独立原件；属真实缺口，需登记剩余任务：使用真实成熟样本独立复算，保留成本、样本量与失败案例；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/factor-health.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/factor-health.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "FLOW09",
+      "kind": "integration",
+      "acceptanceObject": "跟踪到自动复盘 · 核同一真实样本全链标识",
+      "originalBoundary": "缺同号持续跟踪和自动复盘回执。原1/5/20/60与复盘1/3/5/10/20分列。",
+      "closureReason": "待集成·FLOW09「跟踪到自动复盘 · 核同一真实样本全链标识」〔缺原始数据或观察期〕；现仅留 fayo-1149-pick-journal.json 及 307 原号/台账文字留证，缺 缺同一信号原始冻结、自动跟踪、复盘和成熟期限的完整关联；属真实缺口，需登记剩余任务：缺同号持续跟踪和自动复盘回执。原1/5/20/60与复盘1/3/5/10/20分列；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-pick-journal.json",
+        "V6_BO/src/core/radar-next-session-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-pick-journal.json",
+        "V6_BO/src/core/radar-next-session-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "FLOW10",
+      "kind": "integration",
+      "acceptanceObject": "复盘到效果评估 · 核同一真实样本全链标识",
+      "originalBoundary": "缺真实成熟五期限同一信号、复盘及效果评估档案，样本外和基准待验。",
+      "closureReason": "待集成·FLOW10「复盘到效果评估 · 核同一真实样本全链标识」〔缺原始数据或观察期〕；现仅留 fayo-1149-pick-journal.json 及 307 原号/台账文字留证，缺 缺同一信号原始冻结、自动跟踪、复盘和成熟期限的完整关联；属真实缺口，需登记剩余任务：缺真实成熟五期限同一信号、复盘及效果评估档案，样本外和基准待验；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-pick-journal.json",
+        "V6_BO/src/strategy/holdout-backtest.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-pick-journal.json",
+        "V6_BO/src/strategy/holdout-backtest.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "STR03",
+      "kind": "integration",
+      "acceptanceObject": "最大回撤及失败案例 · 重建净值路径、峰谷及失败原因。",
+      "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "closureReason": "待集成·STR03「最大回撤及失败案例 · 重建净值路径、峰谷及失败原因。」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/portfolio-adverse-path-evidence.js 及 307 原号/台账文字留证，缺 缺按当期名册和策略版本事前冻结并成熟的比较组；属真实缺口，需登记剩余任务：使用真实成熟样本独立复算，保留成本、样本量与失败案例；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/portfolio-adverse-path-evidence.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/portfolio-adverse-path-evidence.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "STR06",
+      "kind": "integration",
+      "acceptanceObject": "交易成本与限制 · 扣除适用费用和滑点，核实停牌、涨跌停、流动性、T+1 等可成交约束。",
+      "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "closureReason": "待集成·STR06「交易成本与限制 · 扣除适用费用和滑点，核实停牌、涨跌停、流动性、T+1 等可成交约束。」〔可先做部分验证〕；现仅留 V6_BO/src/core/paper-order-state-machine.js 及 307 原号/台账文字留证，缺 可直接核原冻结输入、费用或评估逻辑。全量结论仍依赖当时可知的独立原件；属真实缺口，需登记剩余任务：使用真实成熟样本独立复算，保留成本、样本量与失败案例；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/paper-order-state-machine.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/paper-order-state-machine.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "EV05",
+      "kind": "integration",
+      "acceptanceObject": "风险提示逐笔绑定行情、来源与计算时点",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "closureReason": "待集成·EV05「风险提示逐笔绑定行情、来源与计算时点」〔可先做部分验证〕；现仅留 V6_BO/src/core/execution-risk.js 及 307 原号/台账文字留证，缺 核原始时钟、行情和复盘截点，原分母或同轮证据不全时保留未知；属真实缺口，需登记剩余任务：按该项原标准取得独立证据、实操并复查；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/execution-risk.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/execution-risk.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "FN083",
+      "kind": "integration",
+      "acceptanceObject": "sectorRelations · 板块关联采集 POST /api/research/sector-capture-relations",
+      "originalBoundary": "待真实同刻冻结的成员与行情档案，核对重叠和相关。",
+      "closureReason": "待集成·FN083「sectorRelations · 板块关联采集 POST /api/research/sector-capture-relations」〔缺原始数据或观察期〕；现仅留 fayo-1149-sectors-receipts.json 及 307 原号/台账文字留证，缺 缺同日同刻成员、资金及消息原件与首次可知时间，不能事后补做首次观察；属真实缺口，需登记剩余任务：待真实同刻冻结的成员与行情档案，核对重叠和相关；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-sectors-receipts.json",
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-sectors-receipts.json",
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "RT082",
+      "kind": "integration",
+      "acceptanceObject": "/api/research/sector-capture-relations 路由权限及异常边界 POST E",
+      "originalBoundary": "仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。",
+      "closureReason": "待集成·RT082「/api/research/sector-capture-relations 路由权限及异常边界 POST E」〔缺原始数据或观察期〕；现仅留 fayo-1149-sector153.json 及 307 原号/台账文字留证，缺 缺同期冻结板块成员与行情。原目录失败，24期受控样例不作实证；属真实缺口，需登记剩余任务：仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-sector153.json",
+        "docs/validation/fayo-1149-sector-scope.json",
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-sector153.json",
+        "docs/validation/fayo-1149-sector-scope.json",
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "R18",
+      "kind": "integration",
+      "acceptanceObject": "R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "closureReason": "待集成·R18「R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）」〔缺原始数据或观察期〕；现仅留 fayo-1149-review-price-windows.json 及 307 原号/台账文字留证，缺 缺首次根对应的下一交易日未复权终值与实收时点。已存前复权未收盘条目不适用；属真实缺口，需登记剩余任务：待含信号原档与盘中完整流程核验，回执须授权现场验；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "docs/validation/fayo-1149-radar-daily-roots.json",
+        "V6_BO/src/core/radar-public-strategy-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "docs/validation/fayo-1149-radar-daily-roots.json",
+        "V6_BO/src/core/radar-public-strategy-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "R19",
+      "kind": "integration",
+      "acceptanceObject": "R19 次日自动复盘 · Radar→原24项对应（高级/详情按需展开）",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "closureReason": "待集成·R19「R19 次日自动复盘 · Radar→原24项对应（高级/详情按需展开）」〔缺原始数据或观察期〕；现仅留 fayo-1149-radar-daily-roots.json 及 307 原号/台账文字留证，缺 缺首次根对应的下一交易日未复权终值与实收时点。已存前复权未收盘条目不适用；属真实缺口，需登记剩余任务：待含信号原档与盘中完整流程核验，回执须授权现场验；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-radar-daily-roots.json",
+        "V6_BO/src/core/radar-next-session-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-radar-daily-roots.json",
+        "V6_BO/src/core/radar-next-session-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "R20",
+      "kind": "integration",
+      "acceptanceObject": "R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "closureReason": "待集成·R20「R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）」〔缺原始数据或观察期〕；现仅留 fayo-1149-review-price-windows.json 及 307 原号/台账文字留证，缺 缺首次根对应的下一交易日未复权终值与实收时点。已存前复权未收盘条目不适用；属真实缺口，需登记剩余任务：待含信号原档与盘中完整流程核验，回执须授权现场验；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "docs/validation/fayo-1149-radar-daily-roots.json",
+        "V6_BO/src/core/radar-strategy-cohort.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-review-price-windows.json",
+        "docs/validation/fayo-1149-radar-daily-roots.json",
+        "V6_BO/src/core/radar-strategy-cohort.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "MD25",
+      "kind": "integration",
+      "acceptanceObject": "板块行业、指数与涨停结构同日联动",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "closureReason": "待集成·MD25「板块行业、指数与涨停结构同日联动」〔缺原始数据或观察期〕；现仅留 fayo-1149-sector-links.json 及 307 原号/台账文字留证，缺 缺同日同刻成员、资金及消息原件与首次可知时间，不能事后补做首次观察；属真实缺口，需登记剩余任务：按该项原标准取得独立证据、实操并复查；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-sector-links.json",
+        "V6_BO/src/core/market-sector-stock-linkage.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-sector-links.json",
+        "V6_BO/src/core/market-sector-stock-linkage.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "EV15",
+      "kind": "integration",
+      "acceptanceObject": "公告政策、新闻及资金按首次可知时点取证",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "closureReason": "待集成·EV15「公告政策、新闻及资金按首次可知时点取证」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/capital-policy-readout.js 及 307 原号/台账文字留证，缺 缺同日同刻成员、资金及消息原件与首次可知时间，不能事后补做首次观察；属真实缺口，需登记剩余任务：按该项原标准取得独立证据、实操并复查；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/capital-policy-readout.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/capital-policy-readout.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "SYS14",
+      "kind": "integration",
+      "acceptanceObject": "通知失败、队列阻塞与资源报警，记录自愈",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "closureReason": "待集成·SYS14「通知失败、队列阻塞与资源报警，记录自愈」〔可先做部分验证〕；现仅留 V6_BO/src/core/notification-delivery-view.js 及 307 原号/台账文字留证，缺 核隔离故障、队列与恢复。真实投递或现场故障另取授权证据；属真实缺口，需登记剩余任务：按该项原标准取得独立证据、实操并复查；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/notification-delivery-view.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/notification-delivery-view.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "MD02",
+      "kind": "integration",
+      "acceptanceObject": "逐源市场、品种、字段、交易所及证券覆盖",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "closureReason": "待集成·MD02「逐源市场、品种、字段、交易所及证券覆盖」〔可先做部分验证〕；现仅留 V6_BO/src/core/market-data-center.js 及 307 原号/台账文字留证，缺 复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断；属真实缺口，需登记剩余任务：按该项原标准取得独立证据、实操并复查；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/market-data-center.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/market-data-center.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    }
+  ],
+  "C39": [
+    {
+      "id": "09.a",
+      "kind": "development",
+      "acceptanceObject": "近期A股真实行情专项 · 纳入2026年12月以来已发生且有合法完整数据支持的阶段",
+      "originalBoundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+      "closureReason": "待开发·09.a「近期A股真实行情专项 · 纳入2026年12月以来已发生且有合法完整数据支持的阶段」〔可先做部分验证〕；现仅留 V6_BO/src/core/dtl-original-research-consumers.js 及 307 原号/台账文字留证，缺 沿原500只研究核对样本取得时点、分母及失败组，扩大覆盖须有原日序列；属真实缺口，需登记剩余任务：复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/dtl-original-research-consumers.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/dtl-original-research-consumers.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "09.o",
+      "kind": "development",
+      "acceptanceObject": "近期A股真实行情专项 · 研究正确拒绝的股票",
+      "originalBoundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+      "closureReason": "待开发·09.o「近期A股真实行情专项 · 研究正确拒绝的股票」〔可先做部分验证〕；现仅留 V6_BO/src/core/dtl-original-research-consumers.js 及 307 原号/台账文字留证，缺 沿原500只研究核对样本取得时点、分母及失败组，扩大覆盖须有原日序列；属真实缺口，需登记剩余任务：复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/dtl-original-research-consumers.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/dtl-original-research-consumers.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "09.p",
+      "kind": "development",
+      "acceptanceObject": "近期A股真实行情专项 · 研究明显退化策略",
+      "originalBoundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+      "closureReason": "待开发·09.p「近期A股真实行情专项 · 研究明显退化策略」〔可先做部分验证〕；现仅留 V6_BO/src/core/dtl-original-research-consumers.js 及 307 原号/台账文字留证，缺 沿原500只研究核对样本取得时点、分母及失败组，扩大覆盖须有原日序列；属真实缺口，需登记剩余任务：复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/dtl-original-research-consumers.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/dtl-original-research-consumers.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "09.r",
+      "kind": "development",
+      "acceptanceObject": "近期A股真实行情专项 · 研究行情异常导致漏选",
+      "originalBoundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+      "closureReason": "待开发·09.r「近期A股真实行情专项 · 研究行情异常导致漏选」〔可先做部分验证〕；现仅留 V6_BO/src/core/dtl-original-research-consumers.js 及 307 原号/台账文字留证，缺 沿原500只研究核对样本取得时点、分母及失败组，扩大覆盖须有原日序列；属真实缺口，需登记剩余任务：复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/dtl-original-research-consumers.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/dtl-original-research-consumers.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "41.c",
+      "kind": "development",
+      "acceptanceObject": "四类样本体系 · 研究未选中但后来表现突出的股票",
+      "originalBoundary": "沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败。",
+      "closureReason": "待开发·41.c「四类样本体系 · 研究未选中但后来表现突出的股票」〔缺原始数据或观察期〕；现仅留 fayo-1149-control-review.json 及 307 原号/台账文字留证，缺 等事前冻结的未选、排除与入选分母和目标日成熟后按原基准归因；属真实缺口，需登记剩余任务：沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "41.d",
+      "kind": "development",
+      "acceptanceObject": "四类样本体系 · 研究被排除且后来表现不佳的股票",
+      "originalBoundary": "沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败。",
+      "closureReason": "待开发·41.d「四类样本体系 · 研究被排除且后来表现不佳的股票」〔缺原始数据或观察期〕；现仅留 fayo-1149-control-review.json 及 307 原号/台账文字留证，缺 等事前冻结的未选、排除与入选分母和目标日成熟后按原基准归因；属真实缺口，需登记剩余任务：沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "42.b",
+      "kind": "development",
+      "acceptanceObject": "成功案例研究 · 区分统计优势和偶然市场上涨",
+      "originalBoundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "closureReason": "待开发·42.b「成功案例研究 · 区分统计优势和偶然市场上涨」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/daily-pick-review.js 及 307 原号/台账文字留证，缺 等事前冻结的未选、排除与入选分母和目标日成熟后按原基准归因；属真实缺口，需登记剩余任务：沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "44.a",
+      "kind": "development",
+      "acceptanceObject": "漏选案例研究 · 分析明显上涨股票未选原因",
+      "originalBoundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "closureReason": "待开发·44.a「漏选案例研究 · 分析明显上涨股票未选原因」〔缺原始数据或观察期〕；现仅留 fayo-1149-control-review.json 及 307 原号/台账文字留证，缺 等事前冻结的未选、排除与入选分母和目标日成熟后按原基准归因；属真实缺口，需登记剩余任务：沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "45.b",
+      "kind": "development",
+      "acceptanceObject": "正确拒绝研究 · 验证过滤条件真实价值",
+      "originalBoundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "closureReason": "待开发·45.b「正确拒绝研究 · 验证过滤条件真实价值」〔缺原始数据或观察期〕；现仅留 fayo-1149-control-review.json 及 307 原号/台账文字留证，缺 等事前冻结的未选、排除与入选分母和目标日成熟后按原基准归因；属真实缺口，需登记剩余任务：沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-control-review.json",
+        "docs/validation/fayo-1149-close-partial.json",
+        "V6_BO/src/core/daily-pick-review.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "48.c",
+      "kind": "development",
+      "acceptanceObject": "因子消融实验 · 识别有效因子",
+      "originalBoundary": "直接复用本批替换研究、三股完整五期限六组和全部失败；600050差异保留交原owner诊断，48.c/e按各自真实数据/独立有效性缺口接续，不重跑旧600000或本组凑绿。",
+      "closureReason": "待开发·48.c「因子消融实验 · 识别有效因子」〔可先做部分验证〕；现仅留 V6_BO/src/core/factor-marginal-contribution.js 及 307 原号/台账文字留证，缺 先复核已存分组、失败和样本量；因子结论缺独立完整样本与同口径五期结果；属真实缺口，需登记剩余任务：直接复用本批替换研究、三股完整五期限六组和全部失败；600050差异保留交原owner诊断，48.c/e按各自真实数据/独立有效性缺口接续，不重跑旧600000…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "48.e",
+      "kind": "development",
+      "acceptanceObject": "因子消融实验 · 识别无效因子",
+      "originalBoundary": "直接复用本批替换研究、三股完整五期限六组和全部失败；600050差异保留交原owner诊断，48.c/e按各自真实数据/独立有效性缺口接续，不重跑旧600000或本组凑绿。",
+      "closureReason": "待开发·48.e「因子消融实验 · 识别无效因子」〔可先做部分验证〕；现仅留 V6_BO/src/core/factor-marginal-contribution.js 及 307 原号/台账文字留证，缺 先复核已存分组、失败和样本量；因子结论缺独立完整样本与同口径五期结果；属真实缺口，需登记剩余任务：直接复用本批替换研究、三股完整五期限六组和全部失败；600050差异保留交原owner诊断，48.c/e按各自真实数据/独立有效性缺口接续，不重跑旧600000…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "49.b",
+      "kind": "development",
+      "acceptanceObject": "数据增量价值实验 · 研究资金独立贡献",
+      "originalBoundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+      "closureReason": "待开发·49.b「数据增量价值实验 · 研究资金独立贡献」〔可先做部分验证〕；现仅留 V6_BO/src/core/factor-marginal-contribution.js 及 307 原号/台账文字留证，缺 先复核已存分组、失败和样本量；因子结论缺独立完整样本与同口径五期结果；属真实缺口，需登记剩余任务：直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "49.e",
+      "kind": "development",
+      "acceptanceObject": "数据增量价值实验 · 研究基本面独立贡献",
+      "originalBoundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+      "closureReason": "待开发·49.e「数据增量价值实验 · 研究基本面独立贡献」〔可先做部分验证〕；现仅留 V6_BO/src/core/factor-marginal-contribution.js 及 307 原号/台账文字留证，缺 先复核已存分组、失败和样本量；因子结论缺独立完整样本与同口径五期结果；属真实缺口，需登记剩余任务：直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "49.g",
+      "kind": "development",
+      "acceptanceObject": "数据增量价值实验 · 研究历史经验独立贡献",
+      "originalBoundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+      "closureReason": "待开发·49.g「数据增量价值实验 · 研究历史经验独立贡献」〔可先做部分验证〕；现仅留 V6_BO/src/core/factor-marginal-contribution.js 及 307 原号/台账文字留证，缺 先复核已存分组、失败和样本量；因子结论缺独立完整样本与同口径五期结果；属真实缺口，需登记剩余任务：直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/factor-marginal-contribution.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "53.e",
+      "kind": "development",
+      "acceptanceObject": "策略衰减检测 · 区分真实策略退化",
+      "originalBoundary": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+      "closureReason": "待开发·53.e「策略衰减检测 · 区分真实策略退化」〔可先做部分验证〕；现仅留 V6_BO/src/core/factor-health.js 及 307 原号/台账文字留证，缺 先复核已存分组、失败和样本量；因子结论缺独立完整样本与同口径五期结果；属真实缺口，需登记剩余任务：复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/factor-health.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/factor-health.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "FN095",
+      "kind": "development",
+      "acceptanceObject": "adaptiveRun · 自适应研究 POST /api/research/adaptive-market",
+      "originalBoundary": "补可知时点覆盖、样本外及市场权重原证。",
+      "closureReason": "待开发·FN095「adaptiveRun · 自适应研究 POST /api/research/adaptive-market」〔可先做部分验证〕；现仅留 V6_BO/server.js 及 307 原号/台账文字留证，缺 先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功；属真实缺口，需登记剩余任务：补可知时点覆盖、样本外及市场权重原证；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "STR04",
+      "kind": "development",
+      "acceptanceObject": "市场分层 · 分别核对不同市场环境的样本、收益及风险。",
+      "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "closureReason": "待开发·STR04「市场分层 · 分别核对不同市场环境的样本、收益及风险。」〔缺原始数据或观察期〕；现仅留 fayo-1149-strategy-scope.json 及 307 原号/台账文字留证，缺 缺按当期名册和策略版本事前冻结并成熟的比较组；属真实缺口，需登记剩余任务：使用真实成熟样本独立复算，保留成本、样本量与失败案例；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-strategy-scope.json",
+        "V6_BO/src/core/market-regime.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-strategy-scope.json",
+        "V6_BO/src/core/market-regime.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "STR09",
+      "kind": "development",
+      "acceptanceObject": "幸存者偏差 · 使用当时真实名册，包含后来退市、停牌证券。",
+      "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "closureReason": "待开发·STR09「幸存者偏差 · 使用当时真实名册，包含后来退市、停牌证券。」〔缺原始数据或观察期〕；现仅留 fayo-1149-strategy-scope.json 及 307 原号/台账文字留证，缺 缺按当期名册和策略版本事前冻结并成熟的比较组；属真实缺口，需登记剩余任务：使用真实成熟样本独立复算，保留成本、样本量与失败案例；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-strategy-scope.json",
+        "V6_BO/src/core/historical-universe.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-strategy-scope.json",
+        "V6_BO/src/core/historical-universe.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "14.b",
+      "kind": "development",
+      "acceptanceObject": "连续阴跌与慢性风险 · 检查长期重复推荐逐渐失效信号",
+      "originalBoundary": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
+      "closureReason": "待开发·14.b「连续阴跌与慢性风险 · 检查长期重复推荐逐渐失效信号」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/forward-signal-observer.js 及 307 原号/台账文字留证，缺 未匹配形态缺真实连续事件，保留已观察形态，不以其他形态代入；属真实缺口，需登记剩余任务：直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/forward-signal-observer.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/forward-signal-observer.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "30.d",
+      "kind": "development",
+      "acceptanceObject": "市场风险恢复研究 · 分析板块恢复顺序",
+      "originalBoundary": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+      "closureReason": "待开发·30.d「市场风险恢复研究 · 分析板块恢复顺序」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/dtl-original-market-consumers.js 及 307 原号/台账文字留证，缺 缺逐日板块归属、核心股和当时实际策略记录，不能从当前归属回推；属真实缺口，需登记剩余任务：按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/dtl-original-market-consumers.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/dtl-original-market-consumers.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "30.f",
+      "kind": "development",
+      "acceptanceObject": "市场风险恢复研究 · 分析核心股票恢复顺序",
+      "originalBoundary": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+      "closureReason": "待开发·30.f「市场风险恢复研究 · 分析核心股票恢复顺序」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/dtl-original-market-consumers.js 及 307 原号/台账文字留证，缺 缺逐日板块归属、核心股和当时实际策略记录，不能从当前归属回推；属真实缺口，需登记剩余任务：按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/dtl-original-market-consumers.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/dtl-original-market-consumers.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "30.g",
+      "kind": "development",
+      "acceptanceObject": "市场风险恢复研究 · 分析策略信号恢复顺序",
+      "originalBoundary": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+      "closureReason": "待开发·30.g「市场风险恢复研究 · 分析策略信号恢复顺序」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/dtl-original-market-consumers.js 及 307 原号/台账文字留证，缺 缺逐日板块归属、核心股和当时实际策略记录，不能从当前归属回推；属真实缺口，需登记剩余任务：按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/dtl-original-market-consumers.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/dtl-original-market-consumers.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "40.a",
+      "kind": "development",
+      "acceptanceObject": "机会容量与可成交性 · 研究不同成交量、股票规模和市场流动性下的策略可执行程度",
+      "originalBoundary": "具备合法同源PIT市值/量额联合cohort时，复用原factor-eod-capture并显式给原monitor --capacity-input-manifest私有0600清单；按新输入身份补跑/旧身份确认复用。真实正向/规模与市场流动性结果成熟后再验40a；不重算旧1071或未执行528d标签组，不改正式策略。",
+      "closureReason": "待开发·40.a「机会容量与可成交性 · 研究不同成交量、股票规模和市场流动性下的策略可执行程度」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/dtl40-capacity-intake.js 及 307 原号/台账文字留证，缺 缺当时可知的同源市值、成交量额联合样本；属真实缺口，需登记剩余任务：具备合法同源PIT市值/量额联合cohort时，复用原factor-eod-capture并显式给原monitor --capacity-input-manif…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/dtl40-capacity-intake.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/dtl40-capacity-intake.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "21.a",
+      "kind": "development",
+      "acceptanceObject": "大小盘严重分化 · 研究权重、小盘、成长、价值分化",
+      "originalBoundary": "以现有单股/两指数描述作来源检查，继续取得合法风格成员、大小盘分组及策略信号后研究实际适配；不将该单股命名为大小盘样本。",
+      "closureReason": "待开发·21.a「大小盘严重分化 · 研究权重、小盘、成长、价值分化」〔可先做部分验证〕；现仅留 V6_BO/src/core/market-regime.js 及 307 原号/台账文字留证，缺 先核同窗、归属和来源；完整对照依赖当期成分、权重和事件原件；属真实缺口，需登记剩余任务：以现有单股/两指数描述作来源检查，继续取得合法风格成员、大小盘分组及策略信号后研究实际适配；不将该单股命名为大小盘样本；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/market-regime.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/market-regime.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "21.b",
+      "kind": "development",
+      "acceptanceObject": "大小盘严重分化 · 评价各策略适配范围",
+      "originalBoundary": "以现有单股/两指数描述作来源检查，继续取得合法风格成员、大小盘分组及策略信号后研究实际适配；不将该单股命名为大小盘样本。",
+      "closureReason": "待开发·21.b「大小盘严重分化 · 评价各策略适配范围」〔可先做部分验证〕；现仅留 V6_BO/src/core/market-regime.js 及 307 原号/台账文字留证，缺 先核同窗、归属和来源；完整对照依赖当期成分、权重和事件原件；属真实缺口，需登记剩余任务：以现有单股/两指数描述作来源检查，继续取得合法风格成员、大小盘分组及策略信号后研究实际适配；不将该单股命名为大小盘样本；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/market-regime.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/market-regime.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "25.a",
+      "kind": "development",
+      "acceptanceObject": "市场状态分类 · 研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+      "originalBoundary": "25.b自身有限能力已完成；25.a仍沿原数据/责任接续真实阶段研究，日线可独立部分不泛挂分钟不足，不改正式分类阈值或另建分类器。",
+      "closureReason": "待开发·25.a「市场状态分类 · 研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态」〔可先做部分验证〕；现仅留 V6_BO/src/core/observed-market-regime.js 及 307 原号/台账文字留证，缺 先核同窗、归属和来源；完整对照依赖当期成分、权重和事件原件；属真实缺口，需登记剩余任务：25.b自身有限能力已完成；25.a仍沿原数据/责任接续真实阶段研究，日线可独立部分不泛挂分钟不足，不改正式分类阈值或另建分类器；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/observed-market-regime.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/observed-market-regime.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "27.a",
+      "kind": "development",
+      "acceptanceObject": "全策略市场适配矩阵 · 全部现有策略按环境建立历史表现矩阵",
+      "originalBoundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "closureReason": "待开发·27.a「全策略市场适配矩阵 · 全部现有策略按环境建立历史表现矩阵」〔可先做部分验证〕；现仅留 V6_BO/src/core/native-strategy-experiment.js 及 307 原号/台账文字留证，缺 核原注册表到评估器的冻结准入及遗漏，公平比较只取同日同股票同成本样本；属真实缺口，需登记剩余任务：从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/native-strategy-experiment.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/native-strategy-experiment.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "28.a",
+      "kind": "development",
+      "acceptanceObject": "策略生存能力 · 研究极端下仍有统计优势和明显退化的策略",
+      "originalBoundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "closureReason": "待开发·28.a「策略生存能力 · 研究极端下仍有统计优势和明显退化的策略」〔可先做部分验证〕；现仅留 V6_BO/src/core/portfolio-stress-evidence.js 及 307 原号/台账文字留证，缺 核原注册表到评估器的冻结准入及遗漏，公平比较只取同日同股票同成本样本；属真实缺口，需登记剩余任务：从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/portfolio-stress-evidence.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/portfolio-stress-evidence.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "31.a",
+      "kind": "development",
+      "acceptanceObject": "全策略独立实验 · 全部现有正式策略独立历史验证",
+      "originalBoundary": "C沿原一次评估/原注册归档两hook保存覆盖并接一致性；DAT/C/QS另补真实PIT与各原生输入。DTL先复用原已存结果，不重算四family×500或追填旧报告，不签31.a/b。",
+      "closureReason": "待开发·31.a「全策略独立实验 · 全部现有正式策略独立历史验证」〔可先做部分验证〕；现仅留 V6_BO/src/core/native-strategy-experiment.js 及 307 原号/台账文字留证，缺 核原注册表到评估器的冻结准入及遗漏，公平比较只取同日同股票同成本样本；属真实缺口，需登记剩余任务：C沿原一次评估/原注册归档两hook保存覆盖并接一致性；DAT/C/QS另补真实PIT与各原生输入。DTL先复用原已存结果，不重算四family×500或追填旧…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/native-strategy-experiment.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/native-strategy-experiment.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "31.b",
+      "kind": "development",
+      "acceptanceObject": "全策略独立实验 · 全部现有研究策略独立历史验证",
+      "originalBoundary": "C沿原一次评估/原注册归档两hook保存覆盖并接一致性；DAT/C/QS另补真实PIT与各原生输入。DTL先复用原已存结果，不重算四family×500或追填旧报告，不签31.a/b。",
+      "closureReason": "待开发·31.b「全策略独立实验 · 全部现有研究策略独立历史验证」〔可先做部分验证〕；现仅留 V6_BO/src/core/native-strategy-experiment.js 及 307 原号/台账文字留证，缺 核原注册表到评估器的冻结准入及遗漏，公平比较只取同日同股票同成本样本；属真实缺口，需登记剩余任务：C沿原一次评估/原注册归档两hook保存覆盖并接一致性；DAT/C/QS另补真实PIT与各原生输入。DTL先复用原已存结果，不重算四family×500或追填旧…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/native-strategy-experiment.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/native-strategy-experiment.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "32.j",
+      "kind": "development",
+      "acceptanceObject": "六大形态专项验证 · 分析实际可成交表现",
+      "originalBoundary": "复用已有五形态与六风险谓词/具体不利后效；32.i有限失败模式已验收，32.h环境与32.j成交各自待真实合格资料；四股风险首次扩样另行准确冻结，不重算既有后效标签。",
+      "closureReason": "待开发·32.j「六大形态专项验证 · 分析实际可成交表现」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/radar-pattern-execution.js 及 307 原号/台账文字留证，缺 未匹配形态缺真实连续事件，保留已观察形态，不以其他形态代入；属真实缺口，需登记剩余任务：复用已有五形态与六风险谓词/具体不利后效；32.i有限失败模式已验收，32.h环境与32.j成交各自待真实合格资料；四股风险首次扩样另行准确冻结，不重算既有后效…；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/radar-pattern-execution.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/radar-pattern-execution.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "STR05",
+      "kind": "development",
+      "acceptanceObject": "多策略共振 · 用同一可比样本对照单策略，共振是否带来真实增益。",
+      "originalBoundary": "不推断共振改善，待事前独立样本和对照。",
+      "closureReason": "待开发·STR05「多策略共振 · 用同一可比样本对照单策略，共振是否带来真实增益。」〔缺原始数据或观察期〕；现仅留 fayo-1149-strategy-scope.json 及 307 原号/台账文字留证，缺 缺按当期名册和策略版本事前冻结并成熟的比较组；属真实缺口，需登记剩余任务：不推断共振改善，待事前独立样本和对照；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-strategy-scope.json",
+        "V6_BO/src/core/multi-strategy-engine.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-strategy-scope.json",
+        "V6_BO/src/core/multi-strategy-engine.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "REPORT01",
+      "kind": "development",
+      "acceptanceObject": "底层架构体检结果",
+      "originalBoundary": "见架构体检各项。",
+      "closureReason": "待开发·REPORT01「底层架构体检结果」〔可自主实施〕；现仅留 V6_BO/server.js 及 307 原号/台账文字留证，缺 按同一候选提交对照原件、调用入口及未覆盖路径，逐项列出失败和跳过，不套用累计通过数；属真实缺口，需登记剩余任务：见架构体检各项；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "REPORT07",
+      "kind": "development",
+      "acceptanceObject": "完整业务流程实际运行",
+      "originalBoundary": "缺真实策略入池和后续关联。等待封存及自然成熟。",
+      "closureReason": "待开发·REPORT07「完整业务流程实际运行」〔缺原始数据或观察期〕；现仅留 V6_BO/server.js 及 307 原号/台账文字留证，缺 缺同一信号原始冻结、自动跟踪、复盘和成熟期限的完整关联；属真实缺口，需登记剩余任务：缺真实策略入池和后续关联。等待封存及自然成熟；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "REPORT09",
+      "kind": "development",
+      "acceptanceObject": "安全、权限、风控和故障恢复",
+      "originalBoundary": "恢复临时数据通过，须补现场授权、通知和重启去重。",
+      "closureReason": "待开发·REPORT09「安全、权限、风控和故障恢复」〔可先做部分验证〕；现仅留 V6_BO/scripts/secure-backup.js 及 307 原号/台账文字留证，缺 核隔离故障、队列与恢复。真实投递或现场故障另取授权证据；属真实缺口，需登记剩余任务：恢复临时数据通过，须补现场授权、通知和重启去重；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/scripts/secure-backup.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/scripts/secure-backup.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "STATE01",
+      "kind": "development",
+      "acceptanceObject": "正常 · 全链路异常传播与恢复验证",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "closureReason": "待开发·STATE01「正常 · 全链路异常传播与恢复验证」〔可自主实施〕；现仅留 V6_BO/public/nova/muse-live.js 及 307 原号/台账文字留证，缺 在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤；属真实缺口，需登记剩余任务：按该项原标准取得独立证据、实操并复查；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/public/nova/muse-live.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/public/nova/muse-live.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "EV09",
+      "kind": "development",
+      "acceptanceObject": "学习池13和全市场池14补充模型和学习档案",
+      "originalBoundary": "待真实ztpre和learnall原档及模型训练回执，不将未加载当零。",
+      "closureReason": "待开发·EV09「学习池13和全市场池14补充模型和学习档案」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/candidate-scan-coverage.js 及 307 原号/台账文字留证，缺 须取原训练档或原批次差集，不以当前重算替代；属真实缺口，需登记剩余任务：待真实ztpre和learnall原档及模型训练回执，不将未加载当零；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/candidate-scan-coverage.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/candidate-scan-coverage.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "EV10",
+      "kind": "development",
+      "acceptanceObject": "系统精选518/55输入与失效隔离追踪",
+      "originalBoundary": "待定位原批次518与55逐票差集、2股失效凭证及通知隔离，不根据摘要推断当前信号。",
+      "closureReason": "待开发·EV10「系统精选518/55输入与失效隔离追踪」〔缺原始数据或观察期〕；现仅留 V6_BO/src/core/candidate-scan-coverage.js 及 307 原号/台账文字留证，缺 须取原训练档或原批次差集，不以当前重算替代；属真实缺口，需登记剩余任务：待定位原批次518与55逐票差集、2股失效凭证及通知隔离，不根据摘要推断当前信号；禁止擅自开发。",
+      "evidence": [
+        "V6_BO/src/core/candidate-scan-coverage.js"
+      ],
+      "evidencePathsExist": [
+        "V6_BO/src/core/candidate-scan-coverage.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    },
+    {
+      "id": "FN086",
+      "kind": "development",
+      "acceptanceObject": "publicContext · 读取公共上下文 POST /api/research/public-context",
+      "originalBoundary": "待同日资金原行与完整板块来源，且采集时间须不晚于研究截点。",
+      "closureReason": "待开发·FN086「publicContext · 读取公共上下文 POST /api/research/public-context」〔缺原始数据或观察期〕；现仅留 fayo-1149-sectors-receipts.json 及 307 原号/台账文字留证，缺 缺同日同刻成员、资金及消息原件与首次可知时间，不能事后补做首次观察；属真实缺口，需登记剩余任务：待同日资金原行与完整板块来源，且采集时间须不晚于研究截点；禁止擅自开发。",
+      "evidence": [
+        "docs/validation/fayo-1149-sectors-receipts.json",
+        "docs/validation/fayo-1149-context-isolation.json",
+        "V6_BO/server.js"
+      ],
+      "evidencePathsExist": [
+        "docs/validation/fayo-1149-sectors-receipts.json",
+        "docs/validation/fayo-1149-context-isolation.json",
+        "V6_BO/server.js"
+      ],
+      "allEvidencePathsExist": true,
+      "pointedCommits": [],
+      "remainingAction": "按原验收口径取得可核原始样本/同日冻结原档/观察期后按原门复验；不擅自开发、不补零、不预填全市场",
+      "promotion": "需要原数据或观察期；交阿音统一裁定"
+    }
+  ]
+}

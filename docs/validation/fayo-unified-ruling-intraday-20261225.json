@@ -1,0 +1,179 @@
+{
+  "title": "8 项真实盘中只读验证安排（统一裁决第2条）",
+  "date": "2026-12-25",
+  "head": "7aea0622695fde34504dca477453191195d0e26c",
+  "checkedAt": "2026-12-25T15:08:46+08:00",
+  "sessionState": "closed",
+  "total": 8,
+  "noSimulatedResult": true,
+  "items": [
+    {
+      "id": "FD182",
+      "acceptanceObject": "C03 GET /api/quant-picks items[].currentCardObservation.quote",
+      "checkState": "处理中",
+      "evidenceOrStatus": "字段实测 183 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "priorSession": [
+        "2026-12-22",
+        "morning-continuous-window"
+      ],
+      "listedInPriorUnverified": true,
+      "readonlyArrangement": "真实交易时段只读观察：核原时点、原批次、原分母、原回执与页面展示；缺值保留未判定，不补零",
+      "prohibited": [
+        "不实盘交易",
+        "不实发通知",
+        "不伪造盘中结果",
+        "不把只读观察计为正式签收"
+      ],
+      "requiredCondition": "下一真实交易时段（当前 2026-12-25 15:08 已收盘）",
+      "status": "awaiting-real-session"
+    },
+    {
+      "id": "FD191",
+      "acceptanceObject": "C03 POST /api/quant-picks items[].currentCardObservation.quote",
+      "checkState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · items[].currentCardObservation.quote=无股票，无法核对报价",
+      "boundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "priorSession": [
+        "2026-12-22",
+        "morning-continuous-window"
+      ],
+      "listedInPriorUnverified": true,
+      "readonlyArrangement": "真实交易时段只读观察：核原时点、原批次、原分母、原回执与页面展示；缺值保留未判定，不补零",
+      "prohibited": [
+        "不实盘交易",
+        "不实发通知",
+        "不伪造盘中结果",
+        "不把只读观察计为正式签收"
+      ],
+      "requiredCondition": "下一真实交易时段（当前 2026-12-25 15:08 已收盘）",
+      "status": "awaiting-real-session"
+    },
+    {
+      "id": "FD200",
+      "acceptanceObject": "C03 GET /api/auction-resonance items[].currentCardObservation.quote",
+      "checkState": "处理中",
+      "evidenceOrStatus": "字段实测 201 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "priorSession": [
+        "2026-12-22",
+        "morning-continuous-window"
+      ],
+      "listedInPriorUnverified": true,
+      "readonlyArrangement": "真实交易时段只读观察：核原时点、原批次、原分母、原回执与页面展示；缺值保留未判定，不补零",
+      "prohibited": [
+        "不实盘交易",
+        "不实发通知",
+        "不伪造盘中结果",
+        "不把只读观察计为正式签收"
+      ],
+      "requiredCondition": "下一真实交易时段（当前 2026-12-25 15:08 已收盘）",
+      "status": "awaiting-real-session"
+    },
+    {
+      "id": "FD209",
+      "acceptanceObject": "C03 POST /api/auction-resonance items[].currentCardObservation.quote",
+      "checkState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · items[].currentCardObservation.quote=无股票，无法核对报价",
+      "boundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "priorSession": [
+        "2026-12-22",
+        "morning-continuous-window"
+      ],
+      "listedInPriorUnverified": true,
+      "readonlyArrangement": "真实交易时段只读观察：核原时点、原批次、原分母、原回执与页面展示；缺值保留未判定，不补零",
+      "prohibited": [
+        "不实盘交易",
+        "不实发通知",
+        "不伪造盘中结果",
+        "不把只读观察计为正式签收"
+      ],
+      "requiredCondition": "下一真实交易时段（当前 2026-12-25 15:08 已收盘）",
+      "status": "awaiting-real-session"
+    },
+    {
+      "id": "FD229",
+      "acceptanceObject": "C03 GET /api/intraday-strong items[].currentCardObservation.quote",
+      "checkState": "处理中",
+      "evidenceOrStatus": "字段实测 230 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "priorSession": [
+        "2026-12-22",
+        "morning-continuous-window"
+      ],
+      "listedInPriorUnverified": true,
+      "readonlyArrangement": "真实交易时段只读观察：核原时点、原批次、原分母、原回执与页面展示；缺值保留未判定，不补零",
+      "prohibited": [
+        "不实盘交易",
+        "不实发通知",
+        "不伪造盘中结果",
+        "不把只读观察计为正式签收"
+      ],
+      "requiredCondition": "下一真实交易时段（当前 2026-12-25 15:08 已收盘）",
+      "status": "awaiting-real-session"
+    },
+    {
+      "id": "R17",
+      "acceptanceObject": "R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）",
+      "checkState": "处理中",
+      "evidenceOrStatus": "C38 · radar86after 25 同口径得分与条件变化恢复，未取得有值样本。 r86view/edit 390触控、1440鼠标。",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "priorSession": [
+        "2026-12-22",
+        "morning-continuous-window"
+      ],
+      "listedInPriorUnverified": false,
+      "readonlyArrangement": "真实交易时段只读观察：核原时点、原批次、原分母、原回执与页面展示；缺值保留未判定，不补零",
+      "prohibited": [
+        "不实盘交易",
+        "不实发通知",
+        "不伪造盘中结果",
+        "不把只读观察计为正式签收"
+      ],
+      "requiredCondition": "下一真实交易时段（当前 2026-12-25 15:08 已收盘）",
+      "status": "awaiting-real-session"
+    },
+    {
+      "id": "MD14",
+      "acceptanceObject": "增量更新断档补采、缺页检测与去重",
+      "checkState": "处理中",
+      "evidenceOrStatus": "12/18 隔离复核。撤回缓存不挡有效回拉，拒绝后同票冷却，日线整段校验休市日期。 12/18 同刻补齐批。副本先查缓存，回拉保留来源、原钟和复权，拒错股、未定稿或未落盘覆盖。历史翻页取原档。 12/18 7423897 后续批。研究日线复用有效 120 日，缺尾部 1–5 日先补短窗及 5 日重叠。 12月18日见 HANDOFF 分块受限批次。主备限频保留证据及 C12 统计分母整改，盘中待核。red31 非空短页漏补、重复页膨胀、连续503提前中断；green31b 仅补异常页、同刻价冲突隔离，保留完整页原回执，403/429仍拒绝。。重复分页仅新胜出记录交付，失败补页与原限频不变。缺页策略和覆盖待盘中复验。 wire115red、wire115b：失败、空页、无新增报价分别记录，空批无策略读取时点。 red180 复现名册切换、主源恢复后迟到补读污染；green180 在原缺码槽校验归属，拒绝不可信、跨日、延迟补价。",
+      "boundary": "在自然盘中同名册核增量断档、补回及发布时效，未签真实全市。",
+      "priorSession": [
+        "2026-12-22",
+        "morning-continuous-window"
+      ],
+      "listedInPriorUnverified": true,
+      "readonlyArrangement": "真实交易时段只读观察：核原时点、原批次、原分母、原回执与页面展示；缺值保留未判定，不补零",
+      "prohibited": [
+        "不实盘交易",
+        "不实发通知",
+        "不伪造盘中结果",
+        "不把只读观察计为正式签收"
+      ],
+      "requiredCondition": "下一真实交易时段（当前 2026-12-25 15:08 已收盘）",
+      "status": "awaiting-real-session"
+    },
+    {
+      "id": "MD15",
+      "acceptanceObject": "自然盘中同名册核主源缺口及备用净救回",
+      "checkState": "等待外部",
+      "evidenceOrStatus": "12/18 14:44 用户正式确认分层验收。基础10分钟与定向5–10秒独立，15秒保留实时门禁。原15秒历史诊断保留，不作为全市场阻断。详见 HANDOFF 分层验收。12/18 逐源核验。12/18 13:13–13:30 十轮分段真实输入逐代码核对，每轮腾讯 5582，东财无报价。未验证价格独立性。 12/18 7423897 后续批。旧版 13:00:20、13:01:49、13:03:19 同名册 5582，东财各缺 5582，腾讯各返回 5582。无主源配对价，不能确认独立校价。 12/18 午间核验 7409dde 后续批。午间主源失败，腾讯匹配 5582。540 只仅合发布时间差。拒发不再记为已查缺码或补回，独立救回未验证。 12月18日见 HANDOFF 分块受限批次。主备限频保留证据及 C12 统计分母整改，盘中待核。盘后不签。原名册窗口对比待盘中，不将5581收盘样本当实盘。",
+      "boundary": "按十分钟基础轮核主备真实补回。保留物理失败与本地拒发、授权和独立性核验。",
+      "priorSession": [
+        "2026-12-22",
+        "morning-continuous-window"
+      ],
+      "listedInPriorUnverified": true,
+      "readonlyArrangement": "真实交易时段只读观察：核原时点、原批次、原分母、原回执与页面展示；缺值保留未判定，不补零",
+      "prohibited": [
+        "不实盘交易",
+        "不实发通知",
+        "不伪造盘中结果",
+        "不把只读观察计为正式签收"
+      ],
+      "requiredCondition": "下一真实交易时段（当前 2026-12-25 15:08 已收盘）",
+      "status": "awaiting-real-session"
+    }
+  ]
+}
