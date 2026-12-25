@@ -1,6 +1,7 @@
 'use strict';
 const {requestResearchBytes}=require('../core/research-curl-bytes');
 const {fetchResearchHistory}=require('./public-history-fallback');
+const {fetchHithinkHistory}=require('../core/hithink-history');
 const {marketEvidenceAdverse}=require('../core/market-evidence-quality');
 const {reviewFlags}=require('../../analysis');
 
@@ -46,10 +47,23 @@ async function fetchCloseFlow(code,day,{request=requestResearchBytes,clock=Date.
  }
  return null;
 }
-async function fetchCloseFlags(code,day,{history=fetchResearchHistory,clock=Date.now}={}){
+async function fetchCloseFlags(code,day,{history=fetchResearchHistory,clock=Date.now,
+ hithinkHistory=fetchHithinkHistory,hithinkEnabled=process.env.HITHINK_FINANCE_ENABLED==='1'&&Boolean(process.env.HITHINK_FINANCE_API_KEY)}={}){
  const cutoff=Date.parse(day+'T15:10:00+08:00');
  if(!Number.isFinite(cutoff)||clock()<cutoff)return null;
- const result=await history({symbol:code,historyDays:30,provider:'auto'}),stock=result?.stock;
+ const input={symbol:code,historyDays:30,provider:'auto'};
+ let result=await history(input);
+ // Existing providers retain priority. Only an explicit operator opt-in permits
+ // the credentialed official fallback; never replace a populated or adverse receipt.
+ if(hithinkEnabled&&!result?.stock?.bars?.length&&
+    ![result,result?.stock,result?.provenance].some(x=>marketEvidenceAdverse(x,{historical:true}))&&
+    (result?.errors==null||Array.isArray(result.errors)&&!result.errors.some(e=>/conflict|identity|adverse|invalid-bar|unordered|duplicate/i.test(e?.code||'')))){
+  const candidate=await hithinkHistory(input,{clock});
+  if(candidate?.status==='observed-unverified'&&candidate.provider==='hithink-finance'&&
+     candidate.stock?.provider===candidate.provider&&candidate.researchOnly===true&&candidate.canTrade===false&&
+     candidate.canNotify===false&&candidate.verifiedLive===false)result=candidate;
+ }
+ const stock=result?.stock;
  if(result?.status!=='observed-unverified'||result.priceBasis!=='unadjusted'||stock?.symbol!==code||!Array.isArray(stock?.bars)||
    !Number.isSafeInteger(result.retrievedAt)||result.retrievedAt<cutoff||result.retrievedAt>clock())return null;
  const bars=stock.bars.filter(b=>b.date<=day&&Number.isSafeInteger(b.knownAt)&&b.knownAt<=result.retrievedAt);
