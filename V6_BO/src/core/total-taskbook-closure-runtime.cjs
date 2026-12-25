@@ -391,6 +391,25 @@ function architectureLoop(root) {
   const radar24 = lineage.items.map(x => x.id).filter(id => /^R\d\d$/.test(id)).sort();
   const api = readJson(root, 'fayo-muse-handoff-20261215/API.json');
   const windowCards = api.cards.filter(c => /window|窗口|时点|刷新/i.test(c.title + ' ' + (c.notes || '')));
+  const routeSet = new Set(api.routes.map(r => r.path));
+  const cards40 = api.cards.map(c => ({ id: c.id, title: c.title, priority: c.priority,
+    targetRoutes: c.targetRoutes, targetRoutesInApiIndex: c.targetRoutes.filter(r => routeSet.has(r)).length }));
+  const groups8 = REQUIREMENT_GROUPS.map(g => ({
+    id: g.id, name: g.name, ids: g.ids,
+    items: g.ids.map(id => {
+      const it = byId.get(id) || {};
+      const files = (it.evidenceFiles || []).map(f => evidence(root, f));
+      const declared = it.evidenceSha256Verified || [];
+      return { id, status: it.status ?? null, ledgerState: it.ledgerState ?? null,
+        acceptanceObject: it.acceptanceObject ?? null, evidenceFiles: files.length,
+        evidenceSha256Verified: files.length > 0 && files.every((f, i) => f.exists && declared[i] === f.sha256),
+        minimalNecessaryAction: it.minimalNecessaryAction?.minimalNecessaryAction ?? null };
+    }),
+    contractIds: contracts.filter(c => g.ids.some(id => (c.gapIds || []).includes(id))).map(c => c.contractId),
+    technicalPass: g.ids.filter(id => byId.get(id)?.status === 'technical-acceptance-pass').length,
+    signedInherited: g.ids.filter(id => byId.get(id)?.status === 'formally-signed-inherited').length,
+    retained: g.ids.filter(id => (byId.get(id)?.status || '').startsWith('retained-')).length,
+  }));
   return {
     unifiedChain: 'V6_BO/src/server/bootstrap.js → fayo-integration-runtime.cjs → phoenix-backend-runtime / intraday-quote-runtime / total-taskbook-closure-runtime；server.js 字节未改',
     newHttpRoutes: [ROUTE], serverJsModified: false, secondSystemCreated: false,
@@ -412,6 +431,15 @@ function architectureLoop(root) {
       windowRelatedCards: windowCards.map(c => ({ id: c.id, title: c.title, targetRoutes: c.targetRoutes })),
       wiring: '42 条契约经凤凰 backendContractList()/SPECS_423 逐字段联调 mismatches=0（WB-125/126 真实回包）',
       note: '九窗口定版布局属凤凰独立分支，本仓库无可核清单故不臆造九窗口编号；本运行时只核后端真实接口与字段，不重做前端、不另建第二套界面' },
+    phoenixBackendRequirementGroups: { count: groups8.length, groups: groups8,
+      totalIds: groups8.reduce((n, g) => n + g.ids.length, 0),
+      uniqueIds: new Set(groups8.flatMap(g => g.ids)).size,
+      itemsWithRealEvidence: groups8.reduce((n, g) => n + g.items.filter(x => x.evidenceSha256Verified).length, 0),
+      note: '凤凰交接八组后端接口要求按原编号逐项核真实状态、证据 SHA256、42 契约关联与最少必要操作；不另立分母、不重复开发' },
+    cards40: { count: cards40.length, cards: cards40,
+      targetRoutesInApiIndex: cards40.reduce((n, c) => n + c.targetRoutesInApiIndex, 0),
+      apiRoutes: api.routes.length,
+      note: 'C01–C40 卡片按凤凰权威接口索引逐项核 targetRoutes 是否落在 195 条真实路由；九窗口定版布局属凤凰独立分支，不臆造编号' },
     radar24Checkpoints: { count: radar24.length, ids: radar24,
       statuses: radar24.map(id => ({ id, status: byId.get(id)?.status ?? null, ledgerState: byId.get(id)?.ledgerState ?? null,
         minimalNecessaryAction: byId.get(id)?.minimalNecessaryAction ?? null })),
@@ -423,6 +451,18 @@ function architectureLoop(root) {
 // ---------------------------------------------------------------------------
 // 六、八阶段 / 24 核验点 / 1229 项原编号逐项真实验收
 // ---------------------------------------------------------------------------
+// 凤凰交接的「全部后端接口要求」八组（原 1229 内处理，不另立分母）。
+const REQUIREMENT_GROUPS = [
+  { id: 'G1', name: '学习日报', ids: ['C23', 'FN099', 'FN093'] },
+  { id: 'G2', name: '因子评价', ids: ['C20', 'C21', 'FN093'] },
+  { id: 'G3', name: '影子审批', ids: ['C20'] },
+  { id: 'G4', name: '刷新调度', ids: ['C01', 'C12', 'STATE05', 'STATE06', 'STATE08'] },
+  { id: 'G5', name: '持仓风险', ids: ['C08', 'C09', 'EV05', 'FN038', 'FN039', 'FN043'] },
+  { id: 'G6', name: '复盘', ids: ['C23', 'C37', 'REVIEW04', 'REVIEW09', 'REVIEW10', 'REVIEW11', 'REVIEW12', 'REVIEW13', 'FD155', 'FD156', 'FD157', 'FD158', 'EV06', 'R18', 'R19', 'R20'] },
+  { id: 'G7', name: '行情与逐票', ids: ['C02', 'C03', 'C06', 'C17', 'C38'] },
+  { id: 'G8', name: '其他接口与统一权威口径', ids: ['C20', 'C33', 'C26', 'C07', 'C22', 'C11'] },
+];
+
 const PHASES = [
   { id: 'P0', name: '阶段0 接续而非重开', source: '任务书第八章阶段0' },
   { id: 'P1', name: '阶段1 先止血', source: '任务书第八章阶段1' },
@@ -487,6 +527,8 @@ function buildClosure(root, options = {}) {
       frozenCohortSignals: learning.frozenCohort.signalCount, dailyReportDays: learning.dailyReportDays,
       productionWeightsChanged: learning.shadowWeight.productionWeightsChanged,
       pools22: architecture.pools22.count, pools22EvidenceMatched: architecture.pools22.evidenceSha256Matched,
+      phoenixGroups8: architecture.phoenixBackendRequirementGroups.count,
+      cards40: architecture.cards40.count,
       radar24: architecture.radar24Checkpoints.count,
       contractMismatches: architecture.phoenixContracts.contractsWithMismatches,
       totalOriginalItems: acceptance.totalOriginalItems, formallySignedInherited: acceptance.formallySignedInherited,

@@ -19,6 +19,8 @@
     "productionWeightsChanged": false,
     "pools22": 22,
     "pools22EvidenceMatched": 3,
+    "phoenixGroups8": 8,
+    "cards40": 40,
     "radar24": 24,
     "contractMismatches": 0,
     "totalOriginalItems": 1229,
@@ -4788,6 +4790,1028 @@
       ],
       "wiring": "42 条契约经凤凰 backendContractList()/SPECS_423 逐字段联调 mismatches=0（WB-125/126 真实回包）",
       "note": "九窗口定版布局属凤凰独立分支，本仓库无可核清单故不臆造九窗口编号；本运行时只核后端真实接口与字段，不重做前端、不另建第二套界面"
+    },
+    "phoenixBackendRequirementGroups": {
+      "count": 8,
+      "groups": [
+        {
+          "id": "G1",
+          "name": "学习日报",
+          "ids": [
+            "C23",
+            "FN099",
+            "FN093"
+          ],
+          "items": [
+            {
+              "id": "C23",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FN099",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "learnRun · 更新学习 POST /api/learn-status",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FN093",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "publicFactors · 因子计算 POST /api/research/public-factors",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 3,
+          "signedInherited": 0,
+          "retained": 0
+        },
+        {
+          "id": "G2",
+          "name": "因子评价",
+          "ids": [
+            "C20",
+            "C21",
+            "FN093"
+          ],
+          "items": [
+            {
+              "id": "C20",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C21",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "AI 研究与因子 · 当前模型、样本外验证、缺失因子与未启用功能分别列示",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "FN093",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "publicFactors · 因子计算 POST /api/research/public-factors",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 2,
+          "signedInherited": 1,
+          "retained": 0
+        },
+        {
+          "id": "G3",
+          "name": "影子审批",
+          "ids": [
+            "C20"
+          ],
+          "items": [
+            {
+              "id": "C20",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 1,
+          "signedInherited": 0,
+          "retained": 0
+        },
+        {
+          "id": "G4",
+          "name": "刷新调度",
+          "ids": [
+            "C01",
+            "C12",
+            "STATE05",
+            "STATE06",
+            "STATE08"
+          ],
+          "items": [
+            {
+              "id": "C01",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "刷新与时点状态胶囊 · 交易日、行情时点、收件时间分列，切后台再返回不能刷新旧时点",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C12",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "STATE05",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "断网 · 全链路异常传播与恢复验证",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "STATE06",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "接口异常 · 全链路异常传播与恢复验证",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "STATE08",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "恢复 · 全链路异常传播与恢复验证",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 4,
+          "signedInherited": 1,
+          "retained": 0
+        },
+        {
+          "id": "G5",
+          "name": "持仓风险",
+          "ids": [
+            "C08",
+            "C09",
+            "EV05",
+            "FN038",
+            "FN039",
+            "FN043"
+          ],
+          "items": [
+            {
+              "id": "C08",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "持仓资产簿 · 持仓申报与其他账户分开。资本、仓位与缺价状态一致，修改受权限与回读保护",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C09",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "风控巡检 · 静音按 muted 布尔值回读，风险证据缺失时不报安全，巡检与通知分别核对",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "EV05",
+              "status": "retained-owner-action-required",
+              "ledgerState": "处理中",
+              "acceptanceObject": "风险提示逐笔绑定行情、来源与计算时点",
+              "evidenceFiles": 3,
+              "evidenceSha256Verified": true,
+              "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用"
+            },
+            {
+              "id": "FN038",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "paper.repairPositions · 修复持仓账实 POST /api/paper",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FN039",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "paper.archivePhantomTrades · 归档虚假交易 POST /api/paper",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FN043",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "authority.settle · 导入权益结算 POST /api/research/order-account",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 3,
+          "signedInherited": 2,
+          "retained": 1
+        },
+        {
+          "id": "G6",
+          "name": "复盘",
+          "ids": [
+            "C23",
+            "C37",
+            "REVIEW04",
+            "REVIEW09",
+            "REVIEW10",
+            "REVIEW11",
+            "REVIEW12",
+            "REVIEW13",
+            "FD155",
+            "FD156",
+            "FD157",
+            "FD158",
+            "EV06",
+            "R18",
+            "R19",
+            "R20"
+          ],
+          "items": [
+            {
+              "id": "C23",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C37",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW04",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "04 跌停分析 · 复盘绩效→13项目录→跌停分析",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW09",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW10",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "10 持续性复盘 · 复盘绩效→13项目录→持续性复盘",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW11",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW12",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "12 明日观察计划 · 复盘绩效→13项目录→明日观察计划",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW13",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "13 历史复盘 · 复盘绩效→13项目录→历史复盘",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FD155",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].code",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FD156",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FD157",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].price",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FD158",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "EV06",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "复盘结论和图表逐值回查当时原始记录",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "R18",
+              "status": "retained-owner-action-required",
+              "ledgerState": "处理中",
+              "acceptanceObject": "R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）",
+              "evidenceFiles": 10,
+              "evidenceSha256Verified": true,
+              "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用"
+            },
+            {
+              "id": "R19",
+              "status": "retained-owner-action-required",
+              "ledgerState": "处理中",
+              "acceptanceObject": "R19 次日自动复盘 · Radar→原24项对应（高级/详情按需展开）",
+              "evidenceFiles": 10,
+              "evidenceSha256Verified": true,
+              "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用"
+            },
+            {
+              "id": "R20",
+              "status": "retained-owner-action-required",
+              "ledgerState": "处理中",
+              "acceptanceObject": "R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）",
+              "evidenceFiles": 10,
+              "evidenceSha256Verified": true,
+              "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用"
+            }
+          ],
+          "contractIds": [
+            "BC-P2A-03",
+            "BC-P1A-R18",
+            "BC-P1A-R20",
+            "BC-P1A-C37",
+            "BC-P1A-REVIEW09",
+            "BC-P1A-REVIEW11",
+            "BC-P1A-REVIEW12",
+            "BC-P1A-REVIEW13"
+          ],
+          "technicalPass": 13,
+          "signedInherited": 0,
+          "retained": 3
+        },
+        {
+          "id": "G7",
+          "name": "行情与逐票",
+          "ids": [
+            "C02",
+            "C03",
+            "C06",
+            "C17",
+            "C38"
+          ],
+          "items": [
+            {
+              "id": "C02",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "市场脉冲 · 同一批次核对两端指数、涨跌家数、样本范围和更新时间，缺数保留未判定",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C03",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C06",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "个股详情 · 日线与标注按所选日期对齐。无成交量或资金流保持未知，只读不展示私有成交",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C17",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "板块主线与指数 · 板块日期只传一次，与成分生效范围、个股、指数交易日匹配",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C38",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "机会雷达与异动盯盘 · 雷达接收与异动订阅区分。目标身份、启用状态和支持的触发条件必须可回读",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            }
+          ],
+          "contractIds": [
+            "BC-P1A-C03"
+          ],
+          "technicalPass": 1,
+          "signedInherited": 4,
+          "retained": 0
+        },
+        {
+          "id": "G8",
+          "name": "其他接口与统一权威口径",
+          "ids": [
+            "C20",
+            "C33",
+            "C26",
+            "C07",
+            "C22",
+            "C11"
+          ],
+          "items": [
+            {
+              "id": "C20",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C33",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "系统就绪与版本 · 页面版本、服务运行版本、部署提交独立显示。未知版本不能标为已更新",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C26",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "数据采集与研究证据 · 股票代码与 provider 同时提供。区分已有档案读取和主动采集、导入，核实影响",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C07",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "自动推送偏好与实发 · 按通道和规则展示实际范围，配置版本冲突须重读，未经确认不得外发",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C22",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "历史回测 · 核对任务身份和结果归属，查询取消不能显示已停止后台作业",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C11",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "推送记录与回执 · 以 log 和单条真实回执为准。受理、拒绝、超时、未知与终端确认分列",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [
+            "BC-P1A-C26",
+            "BC-P1A-C22"
+          ],
+          "technicalPass": 4,
+          "signedInherited": 2,
+          "retained": 0
+        }
+      ],
+      "totalIds": 45,
+      "uniqueIds": 41,
+      "itemsWithRealEvidence": 4,
+      "note": "凤凰交接八组后端接口要求按原编号逐项核真实状态、证据 SHA256、42 契约关联与最少必要操作；不另立分母、不重复开发"
+    },
+    "cards40": {
+      "count": 40,
+      "cards": [
+        {
+          "id": "C01",
+          "title": "刷新与时点状态胶囊",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/state",
+            "/api/diag"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C02",
+          "title": "市场脉冲",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/state",
+            "/api/mobile-digest"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C03",
+          "title": "机会池（七池）",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/quant-picks",
+            "/api/auction-resonance",
+            "/api/intraday-strong",
+            "/api/wash-trend",
+            "/api/preseal",
+            "/api/shortline",
+            "/api/v6/matches"
+          ],
+          "targetRoutesInApiIndex": 7
+        },
+        {
+          "id": "C04",
+          "title": "竞价复盘",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/auction-log",
+            "/api/auction-review",
+            "/api/review-detail"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C05",
+          "title": "全局搜索",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/search"
+          ],
+          "targetRoutesInApiIndex": 1
+        },
+        {
+          "id": "C06",
+          "title": "个股详情",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/analyze",
+            "/api/kline",
+            "/api/kline-marks",
+            "/api/stock-news-risk"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C07",
+          "title": "自动推送偏好与实发",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/config",
+            "/api/holdings",
+            "/api/fast-stock-moves/watch",
+            "/api/investment-assistant"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C08",
+          "title": "持仓资产簿",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/holdings",
+            "/api/holdings/ops"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C09",
+          "title": "风控巡检",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/holdings",
+            "/api/risk-workbench",
+            "/api/risk-workbench/alerts"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C10",
+          "title": "模拟盘",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/paper",
+            "/api/paper/ledger",
+            "/api/paper/execution-score",
+            "/api/paper/execution-report"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C11",
+          "title": "推送记录与回执",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/push-log",
+            "/api/investment-assistant/history",
+            "/api/test-push"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C12",
+          "title": "检测中心",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/diag"
+          ],
+          "targetRoutesInApiIndex": 1
+        },
+        {
+          "id": "C13",
+          "title": "身份与访问",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/lock/status",
+            "/api/lock/unlock",
+            "/api/lock/trust"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C14",
+          "title": "口令安全（修改密码）",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/lock/change",
+            "/api/lock/forgot",
+            "/api/lock/otp-delivery",
+            "/api/lock/verify-code"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C15",
+          "title": "设备授权与管理",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/lock/devices",
+            "/api/lock/pending-list",
+            "/api/lock/pending-approve",
+            "/api/lock/revoke",
+            "/api/auth/code"
+          ],
+          "targetRoutesInApiIndex": 5
+        },
+        {
+          "id": "C16",
+          "title": "找回手机",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/lock/phone",
+            "/api/lock/bind-phone",
+            "/api/lock/forgot",
+            "/api/lock/verify-code"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C17",
+          "title": "板块主线与指数",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/state",
+            "/api/decision-sector-context",
+            "/api/reference-indexes"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C18",
+          "title": "ETF 及大资金",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/deep/capital-policy"
+          ],
+          "targetRoutesInApiIndex": 1
+        },
+        {
+          "id": "C19",
+          "title": "政策事件与新闻公告",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/news-evidence",
+            "/api/stock-news-risk"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C20",
+          "title": "策略竞争",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/strategy/dashboard",
+            "/api/reference-strategy-stats",
+            "/api/reference-strategy-research"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C21",
+          "title": "AI 研究与因子",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/agent-status",
+            "/api/research/public-factors",
+            "/api/research/learning-runtime"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C22",
+          "title": "历史回测",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/backtest",
+            "/api/backtest/result",
+            "/api/research/paper-account"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C23",
+          "title": "复盘进化与学习",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/decision-center/pick-review",
+            "/api/learn-status",
+            "/api/learnall-status",
+            "/api/learn-fused"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C24",
+          "title": "研究档案",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/workspace",
+            "/api/research/shortline",
+            "/api/research/evidence-workbench"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C25",
+          "title": "通知路由与通道",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/settings/feishu",
+            "/api/config",
+            "/api/test-push"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C26",
+          "title": "数据采集与研究证据",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/stock-observation-status",
+            "/api/research/stock-observations",
+            "/api/research/stock-memory",
+            "/api/research/observe-stock",
+            "/api/research/public-sectors",
+            "/api/research/sector-capture-relations",
+            "/api/research/eastmoney-breadth",
+            "/api/research/decision-pipeline",
+            "/api/research/import-workbook"
+          ],
+          "targetRoutesInApiIndex": 9
+        },
+        {
+          "id": "C27",
+          "title": "权威账本",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/order-account",
+            "/api/paper/ledger"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C28",
+          "title": "风险证据导入",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/order-account"
+          ],
+          "targetRoutesInApiIndex": 1
+        },
+        {
+          "id": "C29",
+          "title": "36 规则",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/strategy36",
+            "/api/research/strategy36/observe"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C30",
+          "title": "自适应与完整实验",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/adaptive-latest",
+            "/api/research/adaptive-market",
+            "/api/research/complete-run"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C31",
+          "title": "缓存磁盘实验",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/cache-scan",
+            "/api/research/cache-ledger",
+            "/api/research/disk-save",
+            "/api/research/disk-scan",
+            "/api/research/disk-ledger",
+            "/api/research/history-refresh"
+          ],
+          "targetRoutesInApiIndex": 6
+        },
+        {
+          "id": "C32",
+          "title": "模型运行与容量检测",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/learning-runtime",
+            "/api/research/agent-status",
+            "/api/research/capabilities"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C33",
+          "title": "系统就绪与版本",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/system/readiness",
+            "/api/lock/status"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C34",
+          "title": "受控源码",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/source",
+            "/api/source-all"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C35",
+          "title": "发布收件箱",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/release/requests",
+            "/api/release/command",
+            "/api/release/update",
+            "/api/release/publish"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C36",
+          "title": "外观与本机偏好",
+          "priority": "P2",
+          "targetRoutes": [],
+          "targetRoutesInApiIndex": 0
+        },
+        {
+          "id": "C37",
+          "title": "决策中心与每日选股复盘",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/decision-center",
+            "/api/decision-center/pick-review",
+            "/api/decision-center/account-summary"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C38",
+          "title": "机会雷达与异动盯盘",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/state",
+            "/api/opportunity-radar",
+            "/api/opportunity-radar/receiver",
+            "/api/fast-stock-moves",
+            "/api/fast-stock-moves/watch"
+          ],
+          "targetRoutesInApiIndex": 5
+        },
+        {
+          "id": "C39",
+          "title": "投资助手",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/investment-assistant",
+            "/api/investment-assistant/history"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C40",
+          "title": "证据工作台与深度研究",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/evidence-workbench",
+            "/api/signals/evidence",
+            "/api/close-review-evidence",
+            "/api/research/automatic-evidence",
+            "/api/research/deep"
+          ],
+          "targetRoutesInApiIndex": 5
+        }
+      ],
+      "targetRoutesInApiIndex": 126,
+      "apiRoutes": 195,
+      "note": "C01–C40 卡片按凤凰权威接口索引逐项核 targetRoutes 是否落在 195 条真实路由；九窗口定版布局属凤凰独立分支，不臆造编号"
     },
     "radar24Checkpoints": {
       "count": 24,

@@ -135,6 +135,21 @@ test('五、架构统一：不新建第二套系统，42 契约/22 池/24 核验
   assert.ok(a.radar24Checkpoints.statuses.every(s => typeof s.status === 'string'));
   assert.ok(a.nineWindows.phoenixApiCards >= 40 && a.nineWindows.phoenixApiRoutes >= 195);
   assert.match(a.nineWindows.note, /不臆造/);
+  const g = a.phoenixBackendRequirementGroups;
+  assert.equal(g.count, 8);
+  assert.equal(g.totalIds, 45);
+  assert.equal(g.uniqueIds, 41);
+  assert.ok(g.itemsWithRealEvidence > 0);
+  for (const group of g.groups) {
+    assert.equal(group.items.length, group.ids.length, group.id);
+    assert.equal(Array.isArray(group.contractIds), true, group.id);
+    assert.ok(group.items.every(x => typeof x.status === 'string' && x.evidenceSha256Verified !== undefined), group.id);
+    assert.equal(group.technicalPass + group.signedInherited + group.retained, group.ids.length, group.id);
+  }
+  assert.equal(a.cards40.count, 40);
+  assert.equal(a.cards40.apiRoutes, 195);
+  assert.ok(a.cards40.targetRoutesInApiIndex > 0);
+  assert.ok(a.cards40.cards.every(c => Array.isArray(c.targetRoutes) && c.id));
 });
 
 test('六、八阶段/24 核验点/1229 项原编号同步收口，最少必要操作集中列明', () => {
