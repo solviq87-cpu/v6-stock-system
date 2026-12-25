@@ -22,6 +22,7 @@ import {marketExpansionView} from './market-expansion-view.mjs';
 import {turnoverCrowdingView} from './turnover-crowding-view.mjs';
 import {projectMarketJudgment} from './market-judgment-view.mjs';
 import {projectLearningProgress,projectLearningFusion,projectLearningRuntime,learningRuntimeRefusal} from './learning-readout.mjs';
+import {redactSensitive,isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
 
 const arr=value=>Array.isArray(value)?value:[];
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
@@ -49,11 +50,11 @@ function metrics(rows){const grid=n('div',undefined,'fy-grid');for(const [label,
 function empty(title='等待研究证据',description='选择对象或导入真实历史，再执行所需的研究操作。'){return box(title,description);}
 function linked(label,url){try{const parsed=new URL(url);if(!['https:','http:'].includes(parsed.protocol)||parsed.username||parsed.password)throw Error();const a=n('a',label);a.href=parsed.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return n('span',label);}}
 function dataTable(columns,rows){const wrap=n('div',undefined,'fy-table-wrap'),table=n('table',undefined,'fy-table'),head=n('thead'),tr=n('tr'),body=n('tbody');for(const [label]of columns)tr.append(n('th',label));head.append(tr);for(const row of arr(rows)){const line=n('tr');for(const [,get]of columns){const td=n('td'),value=get(row);append(td,value instanceof Node?value:val(value));line.append(td);}body.append(line);}if(!arr(rows).length){const line=n('tr'),cell=n('td','本次没有可展示的记录，缺失不等于未命中。');cell.colSpan=columns.length;line.append(cell);body.append(line);}table.append(head,body);wrap.append(table);return wrap;}
-function download(name,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=n('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function download(name,data){const blob=new Blob([JSON.stringify(redactSensitive(data),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=n('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 const labels={relativeStrengthResearch:'同样本多周期强度研究',horizon:'历史观察根数',cohortCount:'同日期样本数量',rankImprovement:'较前一根排名上升',percentile:'样本内强度分位',benchmarkExcessPct:'指数超额',sectorExcessPct:'行业超额',calendarContinuityCertified:'交易日连续性已核验',status:'状态',source:'来源',provider:'数据源',version:'版本',asOf:'证据时点',tradeDate:'交易日',date:'日期',checkedAt:'核对时间',recordedAt:'归档时间',generatedAt:'生成时间',symbol:'证券代码',code:'证券代码',name:'名称',reason:'依据',note:'说明',warning:'限制',missing:'缺失证据',errors:'错误',warnings:'待核查',coverage:'覆盖率',riskStatus:'风险状态',invalidReason:'失效原因',nextAction:'下一步',objective:'研究目标',current:'当前状态',lastRun:'上次记录',model:'模型条件',configuration:'配置',counts:'数量',conditions:'逐项条件',support:'支持',opposition:'反对',evidence:'证据',revisions:'历史版本',forwardValidation:'后续验证',newProtocolForwardValidation:'新协议验证',legacyForwardValidation:'旧协议验证',researchFollowups:'研究复访',priceEventResearch:'价格事件研究',systems:'独立策略体系',historical:'历史检验',releaseGate:'发布门禁',backtest:'回测',metrics:'研究指标',reconciliation:'核对',selectionEvidence:'选股证据',eightPointFlow:'研究闭环',publicRuleForwardAudit:'战法后续验证',total:'总数',evaluated:'已评价',matched:'已命中',independentTargetDays:'独立目标日',brier:'Brier评分',memory:'个股记忆',strategies:'策略',history:'历史',stock:'个股',hypothesis:'冻结判断',sectorRelations:'板块关联',market:'市场',sectors:'板块',summary:'摘要'};
 function evidenceTree(data,depth=0){
   if(data===null||data===undefined)return n('p','尚未提供该项证据。','fy-muted');
-  if(typeof data!=='object')return n('p',val(data));
+  if(typeof data!=='object')return n('p',typeof data==='string'?scrubSensitiveString(data):val(data));
   if(depth>7)return n('p','证据层级较深，可导出本次结果查看完整记录。','fy-muted');
   if(Array.isArray(data)){
     const list=n('div',undefined,'fy-stack');
@@ -85,8 +86,8 @@ function evidenceTree(data,depth=0){
   }
   const el=n('div',undefined,'fy-stack'),primitive=[],complex=[];
   for(const [key,value]of Object.entries(data)){
-    if(/token|password|secret|credential|cookie|bearer/i.test(key))continue;
-    if(value&&typeof value==='object')complex.push([key,value]);else primitive.push([labels[key]||key,/At$|Timestamp$|decisionAt$/.test(key)?clock(value):value]);
+    if(isSensitiveKey(key))continue;
+    if(value&&typeof value==='object')complex.push([key,value]);else primitive.push([labels[key]||key,/At$|Timestamp$|decisionAt$/.test(key)?clock(value):typeof value==='string'?scrubSensitiveString(value):value]);
   }
   if(primitive.length)el.append(facts(primitive));
   for(const [key,value]of complex)el.append(detail(labels[key]||key,evidenceTree(value,depth+1)));
