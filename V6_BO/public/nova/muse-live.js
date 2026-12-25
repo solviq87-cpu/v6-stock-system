@@ -272,16 +272,14 @@ async function identityPanel(host,signal,id){
  host.innerHTML=kv([['当前会话',state.sessionRole==='view'?'只读':'编辑（本页限制写入）'],
   ['状态结构版本',num(state.snapshotSchemaVersion)],['服务端日期（北京）',text(state.marketClock.day)],
   ['下一开市',stamp(state.marketClock.nextOpenAt)],['页面版本',text(label('application-version'))],
-  ['联调修订',text(label('frontend-revision'))],['服务端版本',text(status.appVer)]]);
+  ['服务端版本',text(status.appVer)]]);
  if(id!=='C33')return;
  // 部署提交只读既有 /api/lock/status.installedSource（编辑身份才返回，
  // 启动时安装清单声明）；长期采样/验收记录无后端接口，标后端阻塞不假绿。
  const src=typeof status.installedSource==='string'&&/^(?!0{40}$)[a-f0-9]{40}$/.test(status.installedSource)
   ?status.installedSource:null;
  host.insertAdjacentHTML('beforeend',kv([
-  ['部署提交',src||(state.sessionRole==='edit'?'未取得可核实的启动安装清单':'需编辑权限读取')],
-  ['长期采样','后端阻塞：暂无长期采样/验收记录接口，未取得不判通过']])+
-  '<p>部署提交来自启动时安装清单声明，未证明发布完整性；版本号相同不能证明已更新。</p>');
+  ['长期采样','暂无长期采样记录，未取得不判通过']]));
 }
 const readWorkspace=createWorkspaceReader(api);
 function openRadarStock(code,row){
@@ -392,7 +390,17 @@ const PHOENIX_READONLY_ACTIONS={
  C34:[/^读取文件$/, /^下载已读取文件$/, /^下载源代码汇总$/, /^预览保存$/, /^确认执行$/],
  C35:[/^发布所选请求$/, /^更新所选处理阶段$/, /^确认执行$/],
  C38:[/^保存观察条件$/, /^移除条件$/],
- C39:[/^保存$/, /^确认保存$/]
+ C39:[/^保存$/, /^确认保存$/],
+ C19:[/^补发新闻摘要$/, /^发送新闻摘要$/],
+ C22:[/形态扫描/,/账本实验/,/保存指定历史/,/明确更新历史/,/启动历史评分检验/,/逐日运行四套原生策略/,
+  /^运行完整实验$/, /^仅扫描形态与条件$/, /^仅重建研究账本$/,
+  /^原策略历史对照$/, /^原策略同条件回放$/, /^多期限原回测$/,
+  /^恢复账本$/, /^追加历史至模拟账本$/],
+ C27:[/^预览风险配置$/, /^确认执行$/],
+ C30:[/^运行自适应研究$/, /形态扫描/,/账本实验/,/保存指定历史/,/明确更新历史/,/启动历史评分检验/,
+  /^运行完整实验$/, /^仅扫描形态与条件$/, /^仅重建研究账本$/, /^原策略历史对照$/,
+  /^原策略同条件回放$/, /^多期限原回测$/, /^恢复账本$/],
+ C37:[/补发.*复盘/, /发送.*复盘/]
 };
 function phoenixReadOnlyAction(id,label){
  const patterns=PHOENIX_READONLY_ACTIONS[id];
@@ -419,12 +427,25 @@ const PHOENIX_HANDOFF_NOTES={
  C34:'本页为只读联调：仅显示受控源码授权清单，不读取、不下载、不保存源码内容。请到编辑工作区处理。',
  C35:'本页为只读联调：发布所选请求与更新处理阶段已禁用，本阶段不入发布队列，仅核对请求列表。请到编辑工作区处理。',
  C38:'本页为只读联调：自定义价格观察表单已整表只读，接收偏好、异动证据与盯盘记录仍可核对。请到编辑工作区设置。',
- C39:'本页为只读联调：助理订阅设置表单已整表只读、保存已禁用，发送条件与历史查询保留。请到编辑工作区修改。'
+ C39:'本页为只读联调：助理订阅设置表单已整表只读、保存已禁用，发送条件与历史查询保留。请到编辑工作区修改。',
+ C19:'本页为只读联调：补发新闻摘要已禁用（会向通知通道真实发送），新闻与公告证据仍可核对。请到编辑工作区补发。',
+ C22:'本页为只读联调说明态：完整实验、形态扫描、账本重建/恢复、原策略对照/回放、多期限回测与保存到磁盘已禁用；此处仅核对已有回测结果。请到编辑工作区运行。',
+ C27:'本页为只读联调：「统一新增仓位边界」表单已整表只读，权威账本与对账仍可读取核对。请到编辑工作区修改边界。',
+ C30:'本页为只读联调说明态：运行自适应研究与完整实验等写动作已禁用；此处仅核对已有实验结果。请到编辑工作区运行。'
+};
+// Handoff 落点必须是 app.js parseRoute 可解析的真实路由；views 内部落点
+// （market/*、identity、scores、theme、receiver）不可直接作深链（M5）。
+const PHOENIX_HANDOFF_VIEWS={
+ C04:'pulse/auction-review',C13:'settings/security',C17:'pulse/sectors',
+ C20:'lab/strategies',C33:'settings/diagnostics',C36:'settings/preferences',
+ C37:'pulse/review',C38:'opportunities/intraday'
 };
 function applyPhoenixReadOnlyGuard(host,id,signal){
  const note=PHOENIX_HANDOFF_NOTES[id];
  if(!note||signal.aborted)return;
- let focused=false;
+ let focused=false,interacted=false;
+ for(const type of ['pointerdown','keydown','wheel','touchstart'])
+  host.addEventListener(type,()=>{interacted=true;},{capture:true,passive:true});
  const disable=(control,label)=>{
   if(control.dataset.phoenixReadonly!==label){
    control.dataset.phoenixReadonly=label;
@@ -436,23 +457,23 @@ function applyPhoenixReadOnlyGuard(host,id,signal){
  const apply=()=>{
   if(signal.aborted||!host.isConnected)return;
   if(!host.querySelector('[data-phoenix-handoff]')){
-   const banner=document.createElement('div');
-   banner.className='fy-note';banner.dataset.phoenixHandoff=id;
-   banner.setAttribute('role','note');
+   const handoffBanner=document.createElement('div');
+   handoffBanner.className='fy-note';handoffBanner.dataset.phoenixHandoff=id;
+   handoffBanner.setAttribute('role','note');
    const textNode=document.createElement('span');textNode.textContent=note+' ';
    const link=document.createElement('a');
-   link.href='/nova/index.html#/'+views[id];link.textContent='前往编辑工作区';
+   link.href='/nova/index.html#/'+(PHOENIX_HANDOFF_VIEWS[id]||views[id]);link.textContent='前往编辑工作区';
    link.referrerPolicy='no-referrer';
-   banner.append(textNode,link);
+   handoffBanner.append(textNode,link);
    if(id==='C09'){
     const at=document.createElement('span');
     at.dataset.phoenixReadAt='';at.textContent=' 本卡读取时点 '+stamp(Date.now())+'（北京时间）。';
     const refresh=document.createElement('button');
     refresh.type='button';refresh.className='btn ghost sm';refresh.textContent='刷新本卡（只读）';
     refresh.onclick=()=>{if(!signal.aborted){moduleFlight?.abort();mountPanel();}};
-    banner.append(at,refresh);
+    handoffBanner.append(at,refresh);
    }
-   host.prepend(banner);
+   host.prepend(handoffBanner);
   }
   for(const control of host.querySelectorAll('button')){
    if(control.closest('[data-phoenix-handoff]'))continue;
@@ -465,7 +486,7 @@ function applyPhoenixReadOnlyGuard(host,id,signal){
    for(const control of form.querySelectorAll('input,select,textarea,button'))
     disable(control,control.textContent.trim()||'只读表单字段');
   };
-  if(id==='C28')for(const form of host.querySelectorAll('form'))
+  if(id==='C27'||id==='C28')for(const form of host.querySelectorAll('form'))
    if(form.querySelector('h3')?.textContent.trim()==='统一新增仓位边界')lockForm(form);
   if(id==='C38')for(const details of host.querySelectorAll('details'))
    if(details.querySelector(':scope > summary')?.textContent.trim()==='自定义价格观察')
@@ -493,14 +514,14 @@ function applyPhoenixReadOnlyGuard(host,id,signal){
      for(const control of details.querySelectorAll('input[type="file"],textarea'))
       disable(control,'导入证据输入');
   };
-  if(['C21','C29','C31','C23'].includes(id))lockImports();
+  if(['C21','C29','C31','C23','C22','C30'].includes(id))lockImports();
   if(['C21','C29','C23'].includes(id)){
    // 规则目录的纳入/权重/阈值只服务采集检验（渲染器已禁，守卫再兜底）。
    lockFields(['纳入研究','研究权重']);
    for(const control of host.querySelectorAll('input[aria-label$="阈值"]'))
     disable(control,'研究阈值（只读表单字段）');
   }
-  if(['C31','C23'].includes(id))
+  if(['C31','C23','C22','C30'].includes(id))
    lockFields(['验证公开规则','加入联动规则','加入质量规则','股票代码（逗号分隔）','研究账户ID'],
     ['磁盘账本按共同交易日回测']);
   if(id==='C23'){
@@ -517,17 +538,18 @@ function applyPhoenixReadOnlyGuard(host,id,signal){
   if(id==='C34'){
    for(const control of host.querySelectorAll('select,textarea'))
     disable(control,'受控源码授权清单');
-   const banner=host.querySelector('[data-phoenix-handoff]');
+   const handoffBanner=host.querySelector('[data-phoenix-handoff]');
    const select=host.querySelector('select');
-   if(banner&&select&&!banner.querySelector('[data-phoenix-auth-count]')){
+   if(handoffBanner&&select&&!handoffBanner.querySelector('[data-phoenix-auth-count]')){
     const count=document.createElement('span');
     count.dataset.phoenixAuthCount='';
     count.textContent=' 授权文件 '+select.options.length+' 个（仅清单，不读内容）。';
-    banner.append(count);
+    handoffBanner.append(count);
    }
   }
   // 敏感表单整表只读：含密码输入或 webhook/secret/OTP 字段的 form，
   // 全部控件禁用且拦截提交，避免在本页填入或外发凭据。
+  if(id==='C07')for(const form of host.querySelectorAll('form'))lockForm(form);
   if(id==='C07'||id==='C25'){
    for(const form of host.querySelectorAll('form')){
     const sensitive=form.querySelector('input[type="password"]')||
@@ -539,22 +561,24 @@ function applyPhoenixReadOnlyGuard(host,id,signal){
      disable(control,control.textContent.trim()||'敏感表单字段');
    }
   }
-  if(!focused&&(id==='C21'||id==='C29')){
+  if(!focused&&!interacted&&(id==='C21'||id==='C29')){
    const target=[...host.querySelectorAll('h2,h3,strong')].find(node=>
     node.textContent.includes(id==='C21'?'因子与研究代理':'战法实验台'));
    if(target){focused=true;target.dataset.phoenixFocus=id;target.scrollIntoView({block:'center'});}
   }
-  if(!focused&&id==='C23'){
+  if(!focused&&!interacted&&id==='C23'){
    const tab=[...host.querySelectorAll('button')].find(node=>node.textContent.trim()==='已有学习进度');
    if(tab){focused=true;tab.click();}
   }
  };
  host.addEventListener('submit',event=>{
-  if(event.target.closest?.('[data-phoenix-sensitive-form],[data-phoenix-readonly-form]'))event.preventDefault();
+  if(event.target.closest?.('[data-phoenix-sensitive-form],[data-phoenix-readonly-form]')){
+   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+  }
  },true);
  apply();
  const observer=new MutationObserver(apply);
- observer.observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+ observer.observe(host,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled']});
  signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
 }
 async function mountPanel(){
@@ -712,8 +736,8 @@ async function mountPanel(){
    if(!signal.aborted){const review=createDailyPickReview(ctx).node;host.prepend(review);review.querySelector('.fy-pick-review-detail').open=true;}
   }
   if(id==='C37'){
-   const banner=host.querySelector('[data-phoenix-handoff]');
-   if(banner)host.prepend(banner);
+   const handoffBanner=host.querySelector('[data-phoenix-handoff]');
+   if(handoffBanner)host.prepend(handoffBanner);
   }
   if(id==='C32'){
    const slot=document.createElement('section');slot.className='fy-panel';host.prepend(slot);
@@ -743,7 +767,25 @@ async function mountPanel(){
     ['实时供应商已验证',caps?.capabilities?text(caps.capabilities.liveProviderVerified):'未知']])+
     '<p>本页未启动模型。实验可用性与生产就绪分列，生产就绪仍待运行证据，不以预检通过冒充。</p>';
   }
-  if(id==='C31')Array.from(host.querySelectorAll('h2,h3,strong')).find(h=>h.textContent==='服务端历史库')?.scrollIntoView({block:'center'});
+  if(id==='C31'){
+   // C31 正式卡面：GET capabilities 计数/能力旗结构化呈现；扫描/账本/保存/
+   // 历史刷新 POST-only 只给说明态，本页不触发。原工作区保留在下方（只读守卫）。
+   const slot=document.createElement('section');slot.className='fy-panel';host.prepend(slot);
+   slot.textContent='读取缓存与磁盘能力…';
+   const [caps,readout]=await Promise.allSettled([
+    ctx.api('/api/research/capabilities'),import('./phoenix-card-readouts.mjs')]);
+   if(signal.aborted)return;
+   if(readout.status!=='fulfilled'){
+    slot.innerHTML='<h3>缓存磁盘实验</h3><p>结构化呈现组件未取得，待核验；未触发扫描或写磁盘。</p>';
+   }else{
+    const {rows,issues}=readout.value.cacheCardReadout(
+     caps.status==='fulfilled'?caps.value:null);
+    slot.innerHTML='<h3>缓存磁盘实验</h3>'+kv(rows)+
+     (issues.length?'<p>'+issues.map(x=>text(x)).join('；')+'</p>':'')+
+     '<p>本页为只读联调：扫描、账本、保存与历史刷新已禁用，请到编辑工作区操作并回读。</p>';
+   }
+   Array.from(host.querySelectorAll('h2,h3,strong')).find(h=>h.textContent==='服务端历史库')?.scrollIntoView({block:'center'});
+  }
   if(id==='C40'){
    const {createResearchReplay}=await import('./evidence-workbench.mjs');
    if(!signal.aborted)host.prepend(createResearchReplay(ctx,{signal}));
@@ -1628,7 +1670,7 @@ function render(){
   else body+=card('最近一次涨停复盘',text(state.ztReviewPoolMeta?.tradeDate)+' · 保留档案，非实时，点击查看封板依据',review().slice(0,6).map(r=>'<div class="kv">'+link(r,'review')+'<b>'+num(r.price,' 元')+'</b></div>').join('')||'暂无原始记录，需重新核对来源。','span12');
  }else if(cur==='twin'){
   const l=state.exchangeListing,m=state.marketRecovery;
-  body=card('采集与恢复','仅展示当前只读会话的服务端记录',kv([['会话',text(state.sessionRole)],['快照结构版本',num(state.snapshotSchemaVersion)],['名册接收',stamp(l?.receivedAt)],['数据日',text(l?.day)],['恢复阶段',text(m?.phase)],['最近成功',stamp(m?.lastSuccessAt)]])+'<p style="overflow-wrap:anywhere">名册 SHA-256 · '+text(l?.sha256)+'</p><p>市场缺项 · '+text(m?.missingFields?.join('、'))+'</p>','span12');
+  body=card('采集与恢复','仅展示当前只读会话的服务端记录',kv([['会话',text(state.sessionRole)],['快照结构版本',num(state.snapshotSchemaVersion)],['名册接收',stamp(l?.receivedAt)],['数据日',text(l?.day)],['恢复阶段',text(m?.phase)],['最近成功',stamp(m?.lastSuccessAt)]])+'<p>市场缺项 · '+text(m?.missingFields?.join('、'))+'</p>','span12');
  }else if(cur==='radar'){
   const r=state.opportunityRadar;
   const now=Date.now(),progress=publicationProgress(r,now);
@@ -1637,7 +1679,7 @@ function render(){
     ['实算 / 名册',progress?progress.evaluated+'/'+progress.listed:'待核验'],['全市场核验','未确认']])+
    '<div id="radarLinks">'+((r?.items||[]).filter(row=>valid(row?.code)).map(row=>'<button class="btn text stock-link" data-code="'+row.code+'">'+text(row.name)+' · '+row.code+'</button>').join('')||'没有可展示的信号证据，待盘中扫描，不能判定全市场无命中。')+'</div>','span12');
  }else if(!modules[cur]){
-  body=card(page.name,'联调中 · 尚未完成真实业务验收','本页暂缺对应的真实数据、权限或操作回执。未接通内容不提供判断或写入。<button class="btn ghost" onclick="showDirectory()">40 卡目录</button><div class="acts"><a class="btn ghost" href="/nova/tianshu.html?live=1">打开原版</a></div>','span12');
+  body=card(page.name,'暂无可用数据','本页暂缺对应的真实数据、权限或操作回执。未接通内容不提供判断或写入。<button class="btn ghost" onclick="showDirectory()">40 卡目录</button><div class="acts"><a class="btn ghost" href="/nova/tianshu.html?live=1">打开原版</a></div>','span12');
  }
  if(cur==='review'||cur==='market'||cur==='pick'&&selectedPool==='limits')body+=comparisonCard();
  if(cur==='strategy'||cur==='radar'||cur==='twin')body+=acquisitionPanel();
