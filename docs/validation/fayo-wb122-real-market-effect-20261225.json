@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-122 · 合法免费真实行情取得与既有 CLI 真实执行（按原编号补齐证据）",
+  "date": "2026-12-25",
+  "scope": "继承 WB-121 与 PR #1150 全部有效成果；不新增任务、不重复开发、不扩大验收标准、不虚假签收",
+  "dataAcquisition": {
+    "provider": "sina-cn-marketdata",
+    "endpoint": "CN_MarketDataService.getKLineData?scale=240&datalen=400",
+    "legalFree": true,
+    "zeroNewCost": true,
+    "priceAdjustment": "unadjusted",
+    "symbolsRequested": 24,
+    "symbolsAcquired": 24,
+    "barsPerSymbol": 400,
+    "commonTradeDates": 389,
+    "from": "2025-05-09",
+    "to": "2026-12-25",
+    "note": "sz000586 与 sh688981 起始日分别为 2025-04-29 / 2025-04-28，共同交易日按真实交集取 389 日，不补齐、不伪造",
+    "reproducibleInput": "docs/validation/fayo-wb122-real-market-input-20261225.json",
+    "inputSha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+    "alignsWithRestoredArchive": "10 只与 FREE_DATA_v0 恢复档案标的对齐，6 只与 WB-121 历史输入对齐"
+  },
+  "realCliExecutions": {
+    "runner": "V6_BO/tools/research-runner.js",
+    "modes": [
+      "public-factors",
+      "holdout",
+      "walk-forward-v2",
+      "scan"
+    ],
+    "results": {
+      "public-factors": {
+        "status": "executed",
+        "bytes": 38414,
+        "sha256": "02b9cea0434b3f1f501eedb317af1577512fca73f2f335d9c62055b75e19cdbc",
+        "topLevelKeys": [
+          "schemaVersion",
+          "mode",
+          "catalog",
+          "batchSha256",
+          "observations",
+          "canTrade",
+          "productionWeightsChanged",
+          "autoPromotion"
+        ]
+      },
+      "holdout": {
+        "status": "executed",
+        "bytes": 65028,
+        "sha256": "3bb4ec746ccefcc10a964a87e727bf1e9fd1ecfbf054afad1d4af3eb88c96bc4",
+        "topLevelKeys": [
+          "splitDay",
+          "inSample",
+          "outOfSample",
+          "method"
+        ]
+      },
+      "walk-forward-v2": {
+        "status": "executed",
+        "bytes": 82273,
+        "sha256": "98d9bd9433499649bde2d0203a27a5eb1dee144a5558be84fc45aabb469cd097",
+        "topLevelKeys": [
+          "historicalStatusPolicy",
+          "signalExecution",
+          "dataProvenance",
+          "cashFlows",
+          "statistics",
+          "equity",
+          "orders",
+          "trades",
+          "openPositions",
+          "cash",
+          "warnings",
+          "metrics",
+          "assumptions",
+          "skipped",
+          "dailyEquity"
+        ]
+      },
+      "scan": {
+        "status": "executed",
+        "bytes": 78604,
+        "sha256": "0ca6911b2c49a5b47f2d7835e9a58ba965c96acb8b896f665e70cd9a16b42be4",
+        "topLevelKeys": [
+          "screeningFunnel",
+          "asOf",
+          "total",
+          "eligible",
+          "rejected",
+          "simulated",
+          "patternPoolCount",
+          "patternPools",
+          "issuerPools",
+          "linkagePools",
+          "lifecycle",
+          "issuerEvidenceSource",
+          "items",
+          "disclaimer"
+        ]
+      }
+    },
+    "publicFactorsFullContract": {
+      "batchSha256": "dd9bca86524e9aa3720b31b29bdcc85537e01886006f737dac2f2a44f36410d6",
+      "asOf": "2026-12-25",
+      "observedAt": "2026-12-25T15:30:00+08:00",
+      "tradingDates": "同可复现输入 389 日",
+      "status": "unavailable(24/24)",
+      "reason": "SOURCE_METADATA_REQUIRED",
+      "missing": "split-dividend-adjusted 复权元数据、来源/版本/证据时钟",
+      "statement": "不复权合法免费源无法满足既有因子元数据门，如实登记真实数据条件，不伪造满足"
+    }
+  },
+  "realEffect": {
+    "publicFactors": {
+      "catalog": [
+        {
+          "id": "qlib_cord20",
+          "orientation": "unverified",
+          "minBars": 21
+        },
+        {
+          "id": "qlib_vsumd20",
+          "orientation": "unverified",
+          "minBars": 21
+        },
+        {
+          "id": "qlib_wvma20",
+          "orientation": "unverified",
+          "minBars": 21
+        },
+        {
+          "id": "amihud_illiq20_rmb",
+          "orientation": "unverified",
+          "minBars": 21
+        }
+      ],
+      "observations": 24,
+      "status": "unavailable(24/24)",
+      "canTrade": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "holdout": {
+      "splitDay": 280,
+      "inSample": {
+        "observations": 253,
+        "returnPct": 0,
+        "maxDrawdownPct": 0,
+        "closedTrades": 0,
+        "orders": 0
+      },
+      "outOfSample": {
+        "observations": 109,
+        "returnPct": 0,
+        "maxDrawdownPct": 0,
+        "closedTrades": 0,
+        "orders": 0
+      }
+    },
+    "walkForwardV2": {
+      "status": "descriptive-only",
+      "statisticsObservations": 361,
+      "returnPct": 0,
+      "maxDrawdownPct": 0,
+      "closedTrades": 0,
+      "orders": 0,
+      "trades": 0,
+      "rankedSignals": 0,
+      "executionCertified": false,
+      "canTrade": false,
+      "canTrain": false,
+      "equityPoints": 181,
+      "dailyEquityPoints": 361
+    },
+    "scan": {
+      "total": 24,
+      "eligible": 0,
+      "rejected": 24,
+      "simulated": 0,
+      "patternPoolCount": 0,
+      "funnelRemaining": 0,
+      "firstGate": "quality（缺少受支持的行情来源；缺少有效毫秒时间戳）",
+      "canTrade": false,
+      "canNotify": false
+    },
+    "statement": "四个既有 CLI 均在真实合法免费数据上执行；全部为描述性/门禁拒绝结果，零成交、returnPct=0、canTrade=false，不宣称收益、可成交性或独立样本认证。"
+  },
+  "itemDisposition": [
+    {
+      "id": "09.a",
+      "group": "C39",
+      "disposition": "data-acquired-and-executed",
+      "fact": "24 只合法免费真实日线 × 389 共同交易日已取得并落盘，4 个既有 CLI 真实执行",
+      "remainingCondition": "原 500 只研究取得时点、分母与失败组仍按原验收条件待验"
+    },
+    {
+      "id": "09.o",
+      "group": "C39",
+      "disposition": "data-acquired-and-executed",
+      "fact": "正确拒绝样本的日线口径已可核；scan 24/24 在质量门真实拒绝",
+      "remainingCondition": "当日正式冻结的拒绝后效原档仍待验"
+    },
+    {
+      "id": "09.p",
+      "group": "C39",
+      "disposition": "data-acquired-and-executed",
+      "fact": "walk-forward-v2 与 holdout 真实执行，status=descriptive-only、零成交",
+      "remainingCondition": "明显退化策略的同日冻结归因原档仍待验"
+    },
+    {
+      "id": "09.r",
+      "group": "C39",
+      "disposition": "data-acquired-and-executed",
+      "fact": "真实共同交易日对齐（389 日，2 只标的起始日不同如实保留）",
+      "remainingCondition": "行情异常导致漏选的原档仍待验"
+    },
+    {
+      "id": "41.c",
+      "group": "C39",
+      "disposition": "data-acquired-partial",
+      "fact": "未选中样本真实日线已取得，可与恢复档案 10 只标的交叉核对",
+      "remainingCondition": "同日冻结四类样本归因原档仍待验"
+    },
+    {
+      "id": "41.d",
+      "group": "C39",
+      "disposition": "data-acquired-partial",
+      "fact": "被排除样本真实日线已取得",
+      "remainingCondition": "后来表现不佳的后效原档仍待验"
+    },
+    {
+      "id": "42.b",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "holdout 样本内外各 253/109 观察、returnPct=0、零成交",
+      "remainingCondition": "区分统计优势与偶然上涨仍需原信号与观察期"
+    },
+    {
+      "id": "44.a",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "scan 筛选漏斗 24→0 各步真实记录",
+      "remainingCondition": "明显上涨股票未选原因的原档仍待验"
+    },
+    {
+      "id": "45.a",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "真实日线与既有回测引擎已可执行",
+      "remainingCondition": "策略门禁排除后的后效原档仍待验"
+    },
+    {
+      "id": "45.b",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "质量门/风险门真实拒绝链已记录",
+      "remainingCondition": "过滤条件真实价值仍需同日冻结后效"
+    },
+    {
+      "id": "48.c",
+      "group": "C39",
+      "disposition": "real-gate-rejection",
+      "fact": "public-factors 4 因子目录真实执行；24 只全部 unavailable(SOURCE_METADATA_REQUIRED)",
+      "remainingCondition": "需 split-dividend-adjusted 复权元数据与来源证据，不伪造满足"
+    },
+    {
+      "id": "48.e",
+      "group": "C39",
+      "disposition": "real-gate-rejection",
+      "fact": "因子消融的无效因子口径同受该元数据门约束",
+      "remainingCondition": "复权元数据与证据时钟属真实数据条件"
+    },
+    {
+      "id": "49.b",
+      "group": "C39",
+      "disposition": "real-gate-rejection",
+      "fact": "资金独立贡献的公开因子入口真实执行并核到真实拒绝原因",
+      "remainingCondition": "复权元数据与独立贡献实验原档仍待验"
+    },
+    {
+      "id": "49.e",
+      "group": "C39",
+      "disposition": "real-gate-rejection",
+      "fact": "基本面独立贡献的公开因子入口真实执行",
+      "remainingCondition": "复权元数据与基本面原档仍待验"
+    },
+    {
+      "id": "49.g",
+      "group": "C39",
+      "disposition": "real-gate-rejection",
+      "fact": "历史经验独立贡献的公开因子入口真实执行",
+      "remainingCondition": "复权元数据与历史经验原档仍待验"
+    },
+    {
+      "id": "21.a",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "24 只跨主板/中小/创业/科创的真实日线已取得",
+      "remainingCondition": "权重、小盘、成长、价值分化的同日冻结原档仍待验"
+    },
+    {
+      "id": "21.b",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "walk-forward-v2 真实执行、零成交、无自动晋级",
+      "remainingCondition": "策略适配范围仍需原信号与观察期"
+    },
+    {
+      "id": "25.a",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "389 日真实共同交易日序列已取得",
+      "remainingCondition": "牛熊震荡等市场状态标注仍需同日冻结原档"
+    },
+    {
+      "id": "27.a",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "既有回测引擎真实执行并保留 statistics/metrics",
+      "remainingCondition": "全部现有策略历史表现矩阵仍需原档"
+    },
+    {
+      "id": "28.a",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "零成交、returnPct=0 如实记录，不宣称统计优势",
+      "remainingCondition": "极端下策略生存能力仍需真实历史独立验证"
+    },
+    {
+      "id": "31.a",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "holdout 样本内外分段真实执行",
+      "remainingCondition": "全部现有正式策略独立历史验证仍需原档"
+    },
+    {
+      "id": "31.b",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "walk-forward-v2 181 段净值、361 日逐日净值真实产出",
+      "remainingCondition": "全部现有研究策略独立历史验证仍需原档"
+    },
+    {
+      "id": "32.j",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "scan 形态池 0、lifecycle canTrade=false 如实记录",
+      "remainingCondition": "六大形态实际可成交表现仍需原档"
+    },
+    {
+      "id": "40.a",
+      "group": "C39",
+      "disposition": "real-execution-descriptive",
+      "fact": "真实成交量字段 389 日 × 24 只已取得",
+      "remainingCondition": "不同成交量/规模/流动性下的可执行程度仍需原档"
+    },
+    {
+      "id": "STR03",
+      "group": "C26",
+      "disposition": "real-execution-descriptive",
+      "fact": "holdout/walk-forward 真实 maxDrawdownPct=0（零成交）",
+      "remainingCondition": "重建净值路径、峰谷及失败原因仍需真实成交样本"
+    },
+    {
+      "id": "STR04",
+      "group": "C26",
+      "disposition": "real-execution-descriptive",
+      "fact": "24 只真实日线分层输入已取得",
+      "remainingCondition": "不同市场环境的样本、收益及风险仍需同日冻结原档"
+    },
+    {
+      "id": "STR05",
+      "group": "C26",
+      "disposition": "real-execution-descriptive",
+      "fact": "既有引擎零成交、无共振增益宣称",
+      "remainingCondition": "同一可比样本的单策略/共振对照仍需原档"
+    },
+    {
+      "id": "STR06",
+      "group": "C26",
+      "disposition": "real-execution-descriptive",
+      "fact": "既有引擎 cost 口径未触发成交",
+      "remainingCondition": "停牌、涨跌停、流动性、T+1 可成交约束仍需原档"
+    },
+    {
+      "id": "STR09",
+      "group": "C26",
+      "disposition": "retained-external-condition",
+      "fact": "真实当时名册的合法免费来源已核实",
+      "remainingCondition": "包含后来退市/停牌证券的当时真实名册属外部条件"
+    },
+    {
+      "id": "STR10",
+      "group": "C26",
+      "disposition": "unchanged-boundary",
+      "fact": "productionWeightsChanged=false、autoPromotion=false 真实核实",
+      "remainingCondition": "冻结参数版本与试验选择过程仍按原条件待验"
+    },
+    {
+      "id": "STR13",
+      "group": "C26",
+      "disposition": "unchanged-boundary",
+      "fact": "canTrade=false、未自动晋级真实核实",
+      "remainingCondition": "绩效衰减和风险预警的真实历史独立验证前不得改策略"
+    }
+  ],
+  "counts": {
+    "itemDisposition": 31,
+    "byDisposition": {
+      "data-acquired-and-executed": 4,
+      "data-acquired-partial": 2,
+      "real-execution-descriptive": 17,
+      "real-gate-rejection": 5,
+      "retained-external-condition": 1,
+      "unchanged-boundary": 2
+    },
+    "realCliModes": 4,
+    "symbols": 24,
+    "commonTradeDates": 389
+  },
+  "boundaries": [
+    "零新增费用；合法免费公开源，不采购、不解除权限限制",
+    "不改正式策略权重/阈值、不自动晋级、不合并 dev、不部署、不实盘交易",
+    "门禁拒绝如实登记，不伪造满足条件的元数据或来源",
+    "不新增任务或重复卡片、不覆盖历史证据、不放宽验收标准"
+  ]
+}
