@@ -11,7 +11,7 @@ const {runCompleteWorkbench}=require('../src/core/complete-workbench');
 const {costStress}=require('../src/strategy/cost-stress');
 const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnostic-version');
 const {buildSignalRuleSourceManifest}=require('../src/core/signal-rule-manifest');
-const FINGERPRINT='cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1';
+const FINGERPRINT='43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e';
 const HEX64=/^[a-f0-9]{64}$/;
 // Same in-memory fixture contract as
 // tests/complete-workbench-multi-window-display.test.mjs:10 and

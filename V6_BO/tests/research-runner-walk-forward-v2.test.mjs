@@ -13,9 +13,10 @@ const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>fs.readFileSync(path.join(ROOT,file),'utf8');
 const RUNNER='tools/research-runner.js';
 const ENGINE='../src/strategy/research-v2-walk-forward-backtest';
-const FINGERPRINT='cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1';
+const FINGERPRINT='43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e';
 const BASE_MODES=['scan','ledger','holdout','models','public-factors','preopen','stress'];
 const MODE='walk-forward-v2';
+const EXTRA_MODE='launch-gap-holdout';
 const {walkForward}=require(ENGINE);
 const {ledgerBacktest}=require('../src/strategy/research-v2-position-ledger-backtest');
 const {holdoutBacktest}=require('../src/strategy/holdout-backtest');
@@ -92,8 +93,8 @@ test('Object.hasOwn 模式门与用法提示：非法 mode/缺 file 一律 fail-
   expectFail([MODE],/用法: node tools\/research-runner\.js /);
   const bad=expectFail(['not-a-mode'],/用法: node tools\/research-runner\.js /);
   assert.match(bad.stderr,new RegExp('用法: node tools/research-runner\\.js '+
-   [...BASE_MODES,MODE].join('\\|')+' 输入\\.json'));
-  assert.equal(bad.stderr.split('|').length,8);
+   [...BASE_MODES,MODE,EXTRA_MODE].join('\\|')+' 输入\\.json'));
+  assert.equal(bad.stderr.split('|').length,9);
  });
 });
 
@@ -155,10 +156,10 @@ test('引擎参数门逐项保持不包装、不预填默认值',()=>{
  assert.equal(read(RUNNER).includes('start=27'),false);
 });
 
-test('既有 7 个模式键/顺序/行为逐字不变，仅追加新模式',()=>{
+test('既有 7 个模式键/顺序/行为逐字不变，仅追加模式',()=>{
  const usage=expectFail(['unused-mode'],/用法/).stderr;
  const keys=usage.match(/research-runner\.js ([^ ]+) 输入\.json/)[1].split('|');
- assert.deepEqual(keys,[...BASE_MODES,MODE]);
+ assert.deepEqual(keys,[...BASE_MODES,MODE,EXTRA_MODE]);
  const payload={...legalPayload(),splitDay:34};
  withFixture(payload,file=>{
   for(const [mode,engine] of [['ledger',ledgerBacktest],['holdout',holdoutBacktest]]){
@@ -180,8 +181,8 @@ test('源码门：唯一 require、无新引擎/认证字段/写盘/定时器/�
  for(const forbidden of ['canTrade','verifiedLive','module.exports','function walkForward','new ',
   'writeFileSync','setInterval','setTimeout','http.createServer','fetch(','app.get(','axios',
   'dataProvenance','trades:',"require('http",'require(\'node:timer'])assert.equal(src.includes(forbidden),false,forbidden);
- assert.equal((src.match(/require\(/g)||[]).length,9);
- assert.equal(src.split('\n').filter(Boolean).length,20);
+ assert.equal((src.match(/require\(/g)||[]).length,10);
+ assert.equal(src.split('\n').filter(Boolean).length,21);
 });
 
 test('456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变',()=>{

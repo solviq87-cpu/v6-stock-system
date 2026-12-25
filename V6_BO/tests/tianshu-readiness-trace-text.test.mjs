@@ -44,7 +44,7 @@ const {diagnosticImplementationManifest}=require(path.join(v6,'src/core/evolutio
 const R=require(path.join(v6,'src/core/system-readiness'));
 const START='  async function readinessText(report,expectedVersion){';
 const NEXT='  function summarizeRaw(d,maxRows){';
-const FINGERPRINT='cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1';
+const FINGERPRINT='43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e';
 const FIXED_NOTE=' · 未观察不等于正常，不构成交易或通知依据';
 // WB-113 C5: the third chain now appends one more strictly gated read-only
 // suffix. KEPT exact-gate: the pre-WB106 return string stays byte-identical.
