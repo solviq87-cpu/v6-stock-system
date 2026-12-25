@@ -6,7 +6,7 @@
 
 | 缺陷 | 原实现问题 | 真实修复 | 真实结果 |
 |---|---|---|---|
-| 1 模拟成交/次日复盘 | `businessLoop` 把 267 笔账本撮合写作成交、132 笔平仓写作次日复盘 | 267 笔逐笔标 `paper-simulated`／`fillsAreRealTrades:false`；接入 `daily-pick-review.js::reviewOriginalPriceWindow` 对每笔模拟买入逐笔做真实历史次日后效核对；补齐逐笔约束/成本/风险 | 267 笔模拟成交标记完整、audit ok；135 笔买入逐笔核对，observed 132、unavailable 3（末尾无后续交易日，不补零）、算术不一致 0；957 条成交约束、费用 27388.74 逐笔对账一致、T+1 强制、`performanceStatistics` 真实执行 |
+| 1 模拟成交/次日复盘 | `businessLoop` 把 267 笔账本撮合写作成交、132 笔平仓写作次日复盘 | 267 笔逐笔标 `paper-simulated`／`fillsAreRealTrades:false`；接入 `daily-pick-review.js::reviewOriginalPriceWindow` 对每笔模拟买入按原任务书五期限 `[1,3,5,10,20]` 逐笔做真实历史后效核对；补齐逐笔约束/成本/风险 | 267 笔模拟成交标记完整、audit ok；135 笔买入逐笔核对，次日 observed 132、unavailable 3（末尾无后续交易日，不补零）；五期限 observed 依次 132/128/126/120/108，未成熟期限如实 unavailable，算术不一致 0；957 条成交约束、费用 27388.74 逐笔对账一致、T+1 强制、`performanceStatistics` 真实执行 |
 | 2 因子同分数/序号注入 | 304–313 行 `mkRows` 给所有因子赋同一个动量 `score`，掺 `idx % 3` 后标 `simulated:false` | 改用 `public-research-factors.json` 的 5 个**独立公式** + 21 根当日可知真实未复权日线，附公式/来源/许可证/实现 SHA256；用 `factor-redundancy.js::spearman` 逐对去冗余、留出期逐日截面 IC 做样本外增益验证 | 5 个公式、4 个真实产出有限值（2592 次/因子）、第 5 个因档案无真实成交额如实 `ACTUAL_CNY_AMOUNT_REQUIRED`；5 个值向量哈希互不相同；10 对 Spearman 0.07~0.54、冗余对 0；108 天样本外 IC 描述性、晋级 0 |
 | 3 日报重复引用 | 330–335 行 109 天日报全部引用同一份 `health.factors` | 新增 `taskbook-real-verification-runtime.cjs`，按当日可知前缀逐日调用 `freezeHealthBaseline`/`evaluateFactorHealth`/`assessGlobalTrialBudget`，形成版本链、审批与回滚 | 109 天逐日真实学习，109 份健康结果互不相同、109 个版本 ID、版本链完整；`noFutureData:true`、futureLeakDays=0；影子试验 109 天、正式因子退役 0、晋级 0、正式权重未改、可回退 |
 | 4 核验点口径错置 | 498–499 行用 Radar `R01–R24` 冒充长版任务书 24 个核验点 | 恢复 12月23日长版总任务书「最新直接指令指定的八阶段」唯一开发顺序（①基线/P0→②行情证据底座→③调度容错持久化权限→④回测模拟风控评价→⑤攻防因子→⑥自主学习净化→⑦统一融合接口冻结→⑧完整回归与 MUSE 交接），按 8×3 建立 24 核验点，每项绑定任务书原文与**真实业务功能结果**判定 | 24/24 真实业务验收通过；R01–R24 明确回归为唯一台账「Radar→原24项对应」原编号，仍按 1229 项逐号保留 |
@@ -17,6 +17,7 @@
 - `server.js` 字节未改、零第二套行情/策略/学习/回测系统；冻结指纹 456 文件 `43ee211c…`、25 文件 `7c04181f…`、SEEDS=26 均未变。
 - 凤凰 42 条契约与定版界面 151 个真实回包字段逐字段联调 `mismatches=0`；POOL01–POOL22、八组后端接口要求（45 引用/41 唯一）、C01–C40 卡片按原编号逐项核证。
 - 隔离夹具真实 HTTP 联调：新增 WB-128 入口的摘要／阶段／核验点查询、门禁拒绝、重复标识、`section=verification` 全部实测通过。
+- `/api/fayo/lineage-acceptance?id=<原编号>` 不再只回档案：真实执行本轮业务功能运行时并返回 `liveBusinessVerification`（对应核验点、真实业务结果、五期限复盘统计、凤凰字段联调、正式签收=false），以实际业务功能替代"档案查询接口／证据哈希／重复报告"充当完成。
 
 ## 三、验收与回归
 

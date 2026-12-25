@@ -377,7 +377,50 @@
     "simulatedFills": 267,
     "nextSessionReviewsObserved": 132,
     "factorFormulasVerified": 5,
-    "dailyLearningDays": 109
+    "dailyLearningDays": 109,
+    "multiHorizonNextSessionReview": [
+      {
+        "days": 1,
+        "observed": 132,
+        "unavailable": 3,
+        "mismatches": 0
+      },
+      {
+        "days": 3,
+        "observed": 128,
+        "unavailable": 7,
+        "mismatches": 0
+      },
+      {
+        "days": 5,
+        "observed": 126,
+        "unavailable": 9,
+        "mismatches": 0
+      },
+      {
+        "days": 10,
+        "observed": 120,
+        "unavailable": 15,
+        "mismatches": 0
+      },
+      {
+        "days": 20,
+        "observed": 108,
+        "unavailable": 27,
+        "mismatches": 0
+      }
+    ],
+    "phoenixFieldMismatches": 0,
+    "runtimeChain": {
+      "mainChainGate": true,
+      "serverJsModified": false,
+      "newHttpRoutes": [
+        "/api/fayo/total-taskbook-closure",
+        "/api/fayo/taskbook-verification"
+      ],
+      "entryMountedAt": "V6_BO/src/server/bootstrap.js::createDashboardServer.dispatch",
+      "linuxRegressionConfigured": true
+    }
   },
   "denominator": {
     "totalOriginalItems": 1229,

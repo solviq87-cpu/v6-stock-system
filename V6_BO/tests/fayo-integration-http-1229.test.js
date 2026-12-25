@@ -23,6 +23,7 @@ const CORE_FILES = [
   'fayo-wb125-intraday-runtime-20261226.json',
   'fayo-wb126-production-http-integration-20261226.json',
   'fayo-wb127-total-taskbook-closure-20261226.json',
+  'fayo-wb128-per-number-acceptance-update-20261226.json',
   'fayo-muse-handoff-20261215/API.json',
 ];
 const ARCHIVE_FILES = [...new Set(Object.values(rt.ARCHIVE_SOURCES).flat())];
@@ -134,6 +135,15 @@ test('WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除�
   assert.equal(one.status, 200);
   assert.equal(one.body.item.id, 'FD182');
   assert.equal(one.body.item.formalSignoff, false, '不虚假签收');
+  // WB-128：原编号查询真实执行业务功能运行时，不再只回档案/证据哈希。
+  const live = await f.request('/api/fayo/lineage-acceptance?id=C23');
+  assert.equal(live.status, 200, live.raw);
+  assert.equal(live.body.liveBusinessVerification.runtimeExecuted, true);
+  assert.equal(live.body.liveBusinessVerification.checkpoint, 'S6-K1');
+  assert.equal(live.body.liveBusinessVerification.formalSignoff, false);
+  assert.equal(live.body.liveBusinessVerification.checkpoints24.passed, 24);
+  assert.equal(live.body.liveBusinessVerification.simulatedFills, 267);
+  assert.deepEqual(live.body.liveBusinessVerification.nextSessionReview.horizons, [1, 3, 5, 10, 20]);
 
   // 4c. WB-127 长版总任务书六大类闭环正式只读入口（真实 HTTP 回包，非离线报告）。
   const closure = await f.request('/api/fayo/total-taskbook-closure?view=summary');

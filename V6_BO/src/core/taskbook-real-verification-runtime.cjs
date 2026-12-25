@@ -249,15 +249,26 @@ function verifyFactors(root, dates, syms, bySym, split) {
 // ---------------------------------------------------------------------------
 // 二、原复盘引擎逐笔真实历史次日后效核对（132 笔平仓不冒充复盘）
 // ---------------------------------------------------------------------------
+const REVIEW_HORIZONS = Object.freeze([1, 3, 5, 10, 20]); // 原任务书第九章五期限口径
 function nextSessionReview(root, business, dates, bySym, syms) {
   const bu = business.candidate;
   const buys = bu.fillsDetail.filter(f => f.side === 'BUY');
-  const detail = [];
+  const detail = [], horizonDetail = [];
   let observed = 0, unavailable = 0, arithmeticMismatches = 0;
+  const horizonStats = REVIEW_HORIZONS.map(days => ({ days, observed: 0, unavailable: 0, mismatches: 0 }));
   for (const f of buys) {
     const i = dates.indexOf(f.tradingDay);
-    const sessions = dates.slice(i + 1, i + 6);
-    if (sessions.length < 1) { unavailable++; detail.push({ fillId: f.id, status: 'no-next-session' }); continue; }
+    const sessions = dates.slice(i + 1, i + 21); // 最多 20 个真实后续交易日
+    if (sessions.length < 1) {
+      unavailable++;
+      for (const h of horizonStats) h.unavailable++;
+      detail.push({ fillId: f.id, status: 'no-next-session' });
+      horizonDetail.push({ fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
+        sessionsAvailable: 0, windows: Object.fromEntries(REVIEW_HORIZONS.map(d => [d,
+          { status: 'no-next-session', targetDay: null, changePct: null, targetClose: null,
+            recomputedChangePct: null, arithmeticConsistent: true }])) });
+      continue;
+    }
     const bars = sessions.map(d => {
       const b = bySym.get(f.code).get(d);
       return { date: d, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
@@ -268,30 +279,50 @@ function nextSessionReview(root, business, dates, bySym, syms) {
       data: { provider: PROVIDER, symbol: f.code, priceBasis: 'unadjusted',
         observationHash: sha256(JSON.stringify(bars)), asOf, bars } };
     const pick = { code: f.code, source: PROVIDER, priceBasis: 'unadjusted', price: f.price };
-    let w;
-    try { w = reviewOriginalPriceWindow(pick, sessions, 1, [ev], now, false); }
-    catch (e) { unavailable++; detail.push({ fillId: f.id, status: 'engine-error', reason: e.message }); continue; }
-    const target = sessions[0], bar = bySym.get(f.code).get(target);
-    const recomputed = (bar.close / f.price - 1) * 100;
-    const consistent = w.status === 'observed' && finite(w.changePct)
-      ? Math.abs(w.changePct - recomputed) < 1e-8 && Math.abs((w.ohlc?.close ?? NaN) - bar.close) < 1e-9 : true;
-    if (!consistent) arithmeticMismatches++;
-    if (w.status === 'observed') observed++; else unavailable++;
+    const windows = {};
+    for (const days of REVIEW_HORIZONS) {
+      if (sessions.length < days) {
+        horizonStats.find(h => h.days === days).unavailable++;
+        windows[days] = { status: 'insufficient-real-sessions', targetDay: null, changePct: null,
+          targetClose: null, recomputedChangePct: null, arithmeticConsistent: true,
+          note: '真实后续交易日不足，不补零、不推断后效' };
+        continue;
+      }
+      let w;
+      try { w = reviewOriginalPriceWindow(pick, sessions.slice(0, days), days, [ev], now, false); }
+      catch (e) { w = { status: 'engine-error', reason: e.message }; }
+      const target = sessions[days - 1], bar = bySym.get(f.code).get(target);
+      const recomputed = (bar.close / f.price - 1) * 100;
+      const consistent = w.status === 'observed' && finite(w.changePct)
+        ? Math.abs(w.changePct - recomputed) < 1e-8 && Math.abs((w.ohlc?.close ?? NaN) - bar.close) < 1e-9 : true;
+      if (!consistent) { horizonStats.find(h => h.days === days).mismatches++; arithmeticMismatches++; }
+      if (w.status === 'observed') horizonStats.find(h => h.days === days).observed++;
+      else horizonStats.find(h => h.days === days).unavailable++;
+      windows[days] = { status: w.status, targetDay: w.target ?? target,
+        changePct: finite(w.changePct) ? round(w.changePct, 6) : null,
+        targetClose: w.ohlc?.close ?? null, recomputedChangePct: round(recomputed, 6),
+        corporateActionEvidence: w.corporateActionEvidence ?? null,
+        windowEvidenceVersion: w.windowEvidenceVersion ?? null, arithmeticConsistent: consistent };
+    }
+    horizonDetail.push({ fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
+      sessionsAvailable: sessions.length, windows });
+    const w1 = windows[1];
+    if (w1.status === 'observed') observed++; else unavailable++;
     detail.push({ fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
-      buyPrice: f.price, targetDay: w.target ?? target, status: w.status,
-      changePct: finite(w.changePct) ? round(w.changePct, 6) : null,
-      targetClose: w.ohlc?.close ?? null, recomputedChangePct: round(recomputed, 6),
+      buyPrice: f.price, targetDay: w1.targetDay, status: w1.status,
+      changePct: w1.changePct, targetClose: w1.targetClose, recomputedChangePct: w1.recomputedChangePct,
       engine: 'daily-pick-review.reviewOriginalPriceWindow',
-      corporateActionEvidence: w.corporateActionEvidence ?? null,
-      windowEvidenceVersion: w.windowEvidenceVersion ?? null, arithmeticConsistent: consistent });
+      corporateActionEvidence: w1.corporateActionEvidence,
+      windowEvidenceVersion: w1.windowEvidenceVersion, arithmeticConsistent: w1.arithmeticConsistent });
   }
   return {
-    mode: 'original-review-engine-per-fill-next-session',
+    mode: 'original-review-engine-per-fill-multi-horizon',
     engine: 'V6_BO/src/core/daily-pick-review.js::reviewOriginalPriceWindow',
     engineSha256: fileSha(root, 'V6_BO/src/core/daily-pick-review.js'),
     simulatedFillsReviewed: buys.length, closedTradesNotUsedAsReview: bu.reviewCount,
+    horizons: REVIEW_HORIZONS, horizonStats, horizonDetail,
     observed, unavailable, arithmeticMismatches, detail,
-    declaration: '对每笔模拟买入逐笔调用原复盘引擎价格窗口，用真实历史次日未复权收盘核对后效；132 笔平仓仅为账本结果，不作为次日复盘；不补零、不拿模拟撮合冒充真实次日后效标签',
+    declaration: '对每笔模拟买入逐笔调用原复盘引擎价格窗口，按原任务书五期限 [1,3,5,10,20] 用真实历史未复权收盘核对后效；132 笔平仓仅为账本结果，不作为次日复盘；不补零、不拿模拟撮合冒充真实后效标签；后续交易日不足的期限如实 unavailable',
   };
 }
 

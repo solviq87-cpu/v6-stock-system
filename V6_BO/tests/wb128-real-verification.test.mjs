@@ -36,6 +36,15 @@ test('缺陷1：267 笔明确标记模拟成交，132 笔平仓不冒充次日�
   assert.equal(r.closedTradesNotUsedAsReview, 132);
   assert.equal(r.simulatedFillsReviewed, c.buyFills);
   assert.equal(r.observed + r.unavailable, r.simulatedFillsReviewed);
+  // 原任务书第九章五期限：每笔模拟买入逐笔真实历史后效核对，未成熟期限如实 unavailable。
+  assert.deepEqual(r.horizons, [1, 3, 5, 10, 20]);
+  assert.equal(r.horizonStats.length, 5);
+  assert.equal(r.horizonDetail.length, c.buyFills);
+  assert.ok(r.horizonStats.every(h => h.mismatches === 0 && h.observed + h.unavailable === c.buyFills));
+  assert.ok(r.horizonStats[0].observed > 100 && r.horizonStats[4].observed > 0);
+  assert.ok(r.horizonStats.every((h, k) => k === 0 || h.unavailable >= r.horizonStats[k - 1].unavailable));
+  assert.ok(r.horizonDetail.every(x => x.simulatedFill === true && Object.keys(x.windows).length === 5));
+  assert.ok(r.horizonDetail.flatMap(x => Object.values(x.windows)).every(w => w.arithmeticConsistent === true));
   assert.ok(r.observed > 100, '次日复盘必须由真实历史价格成熟，不得用平仓数冒充');
   assert.equal(r.arithmeticMismatches, 0);
   assert.ok(r.detail.every(x => x.fillId));
@@ -167,6 +176,8 @@ test('WB-128 正式只读入口复用同一主链门禁，可按摘要/阶段/�
   assert.equal(s.body.checkpoints24.length, 24);
   assert.equal(s.body.factorVerification.allValueVectorsDistinct, true);
   assert.equal(s.body.nextSessionReview.closedTradesNotUsedAsReview, 132);
+  assert.deepEqual(s.body.nextSessionReview.horizons, [1, 3, 5, 10, 20]);
+  assert.equal(s.body.nextSessionReview.horizonStats.length, 5);
   assert.equal(s.body.dailyLearning.days, 109);
   assert.equal(s.body.phoenixFieldLinkage.mismatches, 0);
   const phase = I.replyFor(ROOT, route, u(route + '?phase=S4'), 'edit');
@@ -188,6 +199,26 @@ test('WB-128 正式只读入口复用同一主链门禁，可按摘要/阶段/�
   const detail = I.replyFor(ROOT, C.ROUTE, u(C.ROUTE + '?view=detail'), 'edit');
   assert.equal(detail.body.verification.passed, 24);
   assert.equal(detail.body.summary.simulatedFillMode, 'paper-simulated');
+  // 1229 项原编号查询不再只回档案：真实执行本轮业务运行时并返回可核验结果。
+  const ledger = I.replyFor(ROOT, '/api/fayo/lineage-acceptance',
+    u('/api/fayo/lineage-acceptance?id=C23'), 'edit');
+  assert.equal(ledger.status, 200);
+  assert.equal(ledger.body.item.id, 'C23');
+  const live = ledger.body.liveBusinessVerification;
+  assert.equal(live.runtimeExecuted, true);
+  assert.equal(live.checkpoint, 'S6-K1');
+  assert.equal(live.formalSignoff, false);
+  assert.equal(live.submittedToArbiter, true);
+  assert.equal(live.checkpoints24.passed, 24);
+  assert.equal(live.simulatedFills, 267);
+  assert.deepEqual(live.nextSessionReview.horizons, [1, 3, 5, 10, 20]);
+  assert.equal(live.nextSessionReview.arithmeticMismatches, 0);
+  assert.equal(live.dailyLearning.noFutureData, true);
+  assert.equal(live.phoenixFieldLinkage.mismatches, 0);
+  const ledgerOther = I.replyFor(ROOT, '/api/fayo/lineage-acceptance',
+    u('/api/fayo/lineage-acceptance?id=FD182'), 'edit');
+  assert.equal(ledgerOther.body.item.formalSignoff, false);
+  assert.equal(ledgerOther.body.liveBusinessVerification.runtimeExecuted, true);
 });
 
 test('凤凰真实字段联调、运行时调用链与冻结接口均未削弱', () => {

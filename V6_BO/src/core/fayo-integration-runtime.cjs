@@ -278,6 +278,7 @@ function replyFor(root, p, u, role, options) {
       nextSessionReview: { simulatedFillsReviewed: v.nextSessionReview.simulatedFillsReviewed,
         observed: v.nextSessionReview.observed, unavailable: v.nextSessionReview.unavailable,
         arithmeticMismatches: v.nextSessionReview.arithmeticMismatches,
+        horizons: v.nextSessionReview.horizons, horizonStats: v.nextSessionReview.horizonStats,
         closedTradesNotUsedAsReview: v.nextSessionReview.closedTradesNotUsedAsReview },
       dailyLearning: { days: v.dailyLearning.days, distinctHealthResults: v.dailyLearning.distinctHealthResults,
         versionChainIntact: v.dailyLearning.versionChainIntact, noFutureData: v.dailyLearning.noFutureData,
@@ -294,9 +295,35 @@ function replyFor(root, p, u, role, options) {
     }
     const d = readJson(root, file);
     const id = q('id');
+    // WB-128：原编号查询不再只回档案，而是真实执行本轮业务功能运行时并返回可核验结果。
+    // 只读、不写盘、不签收；档案查询接口本身不冒充业务功能完成。
+    let liveBusinessVerification = null;
+    if (id) {
+      const closure = CLOSURE.buildClosure(root, { today });
+      const v = closure.verification;
+      const updateFile = path.join(root, VALIDATION, 'fayo-wb128-per-number-acceptance-update-20261226.json');
+      const update = fs.existsSync(updateFile) ? readJson(root, 'fayo-wb128-per-number-acceptance-update-20261226.json') : null;
+      const row = update?.items.find(x => x.id === id) ?? null;
+      liveBusinessVerification = { runtimeExecuted: true, runtime: 'total-taskbook-closure-runtime + taskbook-real-verification-runtime',
+        checkpoint: row?.thisRoundBusinessVerification?.checkpoint ?? null,
+        realResult: row?.thisRoundBusinessVerification?.realResult ?? null,
+        submittedToArbiter: row?.submittedToArbiter ?? false,
+        formalSignoff: false,
+        checkpoints24: { passed: v.passed, failed: v.failed },
+        simulatedFills: closure.business.candidate.totalFills,
+        nextSessionReview: { horizons: v.nextSessionReview.horizons,
+          horizonStats: v.nextSessionReview.horizonStats,
+          arithmeticMismatches: v.nextSessionReview.arithmeticMismatches },
+        dailyLearning: { days: v.dailyLearning.days, noFutureData: v.dailyLearning.noFutureData },
+        phoenixFieldLinkage: { contractRows: v.phoenixFieldLinkage.contractRows,
+          frontendFieldsChecked: v.phoenixFieldLinkage.frontendFieldsChecked,
+          mismatches: v.phoenixFieldLinkage.mismatches },
+        note: '真实运行时业务功能结果，不是证据哈希或重复报告；正式签收仍归阿音/所有者' };
+    }
     return { status: 200, body: Object.assign({}, base, { ok: true,
       view: id || 'summary', summary: d.summary,
       item: id ? (d.items.find(x => x.id === id) || { id, error: 'ID_NOT_FOUND' }) : null,
+      liveBusinessVerification,
     }) };
   }
   return { status: 404, body: Object.assign({}, base, { ok: false, error: { code: 'ROUTE_NOT_FOUND' } }) };
