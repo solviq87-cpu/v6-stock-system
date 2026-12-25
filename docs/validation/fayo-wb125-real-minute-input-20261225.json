@@ -1509,7 +1509,160 @@
      "cumulativeVolumeLots": 401138,
      "cumulativeAmountYuan": 438503934.01
     }
-   ]
+   ],
+   "postCloseRepeatedBars": [
+    {
+     "time": "1506",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401277,
+     "cumulativeAmountYuan": 438655444.01
+    },
+    {
+     "time": "1507",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401277,
+     "cumulativeAmountYuan": 438655444.01
+    },
+    {
+     "time": "1508",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401277,
+     "cumulativeAmountYuan": 438655444.01
+    },
+    {
+     "time": "1509",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401277,
+     "cumulativeAmountYuan": 438655444.01
+    },
+    {
+     "time": "1510",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401327,
+     "cumulativeAmountYuan": 438709944.01
+    },
+    {
+     "time": "1511",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401327,
+     "cumulativeAmountYuan": 438709944.01
+    },
+    {
+     "time": "1512",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401327,
+     "cumulativeAmountYuan": 438709944.01
+    },
+    {
+     "time": "1513",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401328,
+     "cumulativeAmountYuan": 438711034.01
+    },
+    {
+     "time": "1514",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401328,
+     "cumulativeAmountYuan": 438711034.01
+    },
+    {
+     "time": "1515",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401328,
+     "cumulativeAmountYuan": 438711034.01
+    },
+    {
+     "time": "1516",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401328,
+     "cumulativeAmountYuan": 438711034.01
+    },
+    {
+     "time": "1517",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401328,
+     "cumulativeAmountYuan": 438711034.01
+    },
+    {
+     "time": "1518",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401347,
+     "cumulativeAmountYuan": 438731744.01
+    },
+    {
+     "time": "1519",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401347,
+     "cumulativeAmountYuan": 438731744.01
+    },
+    {
+     "time": "1520",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401382,
+     "cumulativeAmountYuan": 438769894.01
+    },
+    {
+     "time": "1521",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401382,
+     "cumulativeAmountYuan": 438769894.01
+    },
+    {
+     "time": "1522",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401382,
+     "cumulativeAmountYuan": 438769894.01
+    },
+    {
+     "time": "1523",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401387,
+     "cumulativeAmountYuan": 438775344.01
+    },
+    {
+     "time": "1524",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401387,
+     "cumulativeAmountYuan": 438775344.01
+    },
+    {
+     "time": "1525",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401387,
+     "cumulativeAmountYuan": 438775344.01
+    },
+    {
+     "time": "1526",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401387,
+     "cumulativeAmountYuan": 438775344.01
+    },
+    {
+     "time": "1527",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401387,
+     "cumulativeAmountYuan": 438775344.01
+    },
+    {
+     "time": "1528",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401392,
+     "cumulativeAmountYuan": 438780794.01
+    },
+    {
+     "time": "1529",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401392,
+     "cumulativeAmountYuan": 438780794.01
+    },
+    {
+     "time": "1530",
+     "price": 10.9,
+     "cumulativeVolumeLots": 401392,
+     "cumulativeAmountYuan": 438780794.01
+    }
+   ],
+   "postCloseNote": "15:00 后原始响应的重复采样值，非交易时段，不计入 sessionBars；仅用于同页同值去重的真实数据验证"
   },
   {
    "symbol": "600519",
@@ -2995,7 +3148,160 @@
      "cumulativeVolumeLots": 20681,
      "cumulativeAmountYuan": 3166649548.45
     }
-   ]
+   ],
+   "postCloseRepeatedBars": [
+    {
+     "time": "1506",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20683,
+     "cumulativeAmountYuan": 3166955846.45
+    },
+    {
+     "time": "1507",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20684,
+     "cumulativeAmountYuan": 3167108995.45
+    },
+    {
+     "time": "1508",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20684,
+     "cumulativeAmountYuan": 3167108995.45
+    },
+    {
+     "time": "1509",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20684,
+     "cumulativeAmountYuan": 3167108995.45
+    },
+    {
+     "time": "1510",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20684,
+     "cumulativeAmountYuan": 3167108995.45
+    },
+    {
+     "time": "1511",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20684,
+     "cumulativeAmountYuan": 3167108995.45
+    },
+    {
+     "time": "1512",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20684,
+     "cumulativeAmountYuan": 3167108995.45
+    },
+    {
+     "time": "1513",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1514",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1515",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1516",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1517",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1518",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1519",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1520",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1521",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1522",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1523",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1524",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1525",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1526",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1527",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1528",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1529",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    },
+    {
+     "time": "1530",
+     "price": 1531.49,
+     "cumulativeVolumeLots": 20685,
+     "cumulativeAmountYuan": 3167262144.45
+    }
+   ],
+   "postCloseNote": "15:00 后原始响应的重复采样值，非交易时段，不计入 sessionBars；仅用于同页同值去重的真实数据验证"
   }
  ],
  "totalSessionBars": 484,
