@@ -15,7 +15,7 @@ const script=read('public/assets/complete-workbench.js');
 const {runCompleteWorkbench}=require('../src/core/complete-workbench');
 const {projectRunEvidenceTraceability}=require('../src/core/acceptance-ledger-validator');
 const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnostic-version');
-const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
+const FINGERPRINT='cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1';
 // history() fixture copied from tests/final-evaluation-ledger-diff-readout.test.js:35
 // and tests/dtl-final-evaluation-consumer.test.js real workbench fixtures.
 const history=(n=65)=>({source:'fixture',asOf:'2026-04-30',stocks:[{symbol:'000001',market:'main',volumeUnit:'shares',

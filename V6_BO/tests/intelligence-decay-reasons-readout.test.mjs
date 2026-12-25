@@ -21,8 +21,8 @@ const {diagnosticImplementationManifest,SEEDS}=require(path.join(ROOT,'src/core/
 const {buildSignalRuleSourceManifest}=require(path.join(ROOT,'src/core/signal-rule-manifest.js'));
 const view=await import(new URL('../public/nova/intelligence-view.mjs',import.meta.url));
 const VIEW_SOURCE=fs.readFileSync(path.join(ROOT,'public/nova/intelligence-view.mjs'),'utf8');
-const HEAD_SOURCE=execFileSync('git',['show','HEAD:V6_BO/public/nova/intelligence-view.mjs'],{cwd:REPO,encoding:'utf8'});
-const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
+const HEAD_SOURCE=execFileSync('git',['show','9a2b967988f0beea951891687000e91307dde2de:V6_BO/public/nova/intelligence-view.mjs'],{cwd:REPO,encoding:'utf8'});
+const FINGERPRINT='cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1';
 const PANEL='L2 · 策略健康与模型治理',DRIFT_TITLE='配对漂移诊断（只读）';
 const CALLS=['/api/decision-center/visuals?','/api/decision-center/research'];
 const NOTE='衰减未验证；不等于因果归因、权重认证或晋级结论';

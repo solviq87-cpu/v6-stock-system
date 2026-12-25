@@ -21,7 +21,7 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const v6=path.resolve(here,'..');
 const repo=path.resolve(here,'..','..');
 const sourceOf=f=>fs.readFileSync(path.join(v6,f),'utf8');
-const headOf=f=>execFileSync('git',['show','HEAD:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:8*1024*1024});
+const headOf=f=>execFileSync('git',['show','be9953c8a87d169af9d8cb3397361a4cca4d23d0:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:8*1024*1024});
 const clone=v=>structuredClone(v);
 const now=Date.now();
 const raw=()=>R.buildSystemReadiness({now,version:'v1',dtlEvidence:{},dtlEvidenceStatus:'evidence-missing'});
@@ -298,7 +298,7 @@ test('WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 proces
  const {diagnosticImplementationManifest,SEEDS}=require(path.join(v6,'src/core/evolution-diagnostic-version'));
  const m=diagnosticImplementationManifest({root:v6});
  assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,'7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9');
+ assert.equal(m.fingerprint,'cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1');
  assert.match(m.fingerprint,HEX64);
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{

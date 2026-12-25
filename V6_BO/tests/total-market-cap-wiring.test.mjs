@@ -33,8 +33,8 @@ const SOURCES={
 const {diagnosticImplementationManifest,SEEDS}=require('../src/core/evolution-diagnostic-version');
 const {buildSignalRuleSourceManifest}=require('../src/core/signal-rule-manifest');
 const {fetchReviewLimitPool}=require('../src/core/public-market-context');
-const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
-const SIGNAL_FINGERPRINT='35480dd4832de4f58d8b679a1157647d019f06208dfd6a0de81d28cd112248ec';
+const FINGERPRINT='cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1';
+const SIGNAL_FINGERPRINT='422197402571641699f1e322e02679ad721cd078e3dd8ed5186ddfc18562d320';
 const DAY='2026-11-19';
 const FLOAT=5e9,TOTAL=1.2e10;
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');

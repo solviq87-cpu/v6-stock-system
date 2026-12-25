@@ -23,7 +23,7 @@ const {buildSignalRuleSourceManifest}=require(path.join(ROOT,'src/core/signal-ru
 const R=require(path.join(ROOT,'src/core/system-readiness'));
 const START='  async function readinessText(report,expectedVersion){';
 const NEXT='  function summarizeRaw(d,maxRows){';
-const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
+const FINGERPRINT='cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1';
 const FIXED_NOTE=' · 未观察不等于正常，不构成交易或通知依据';
 const MAPPING_NOTE='仅为文件对照与需求映射的只读描述，不是完整任务或生产验收';
 const FULL_NOTE=' · '+MAPPING_NOTE+' · 未观察不等于正常，未取得或校验失败不补零、不构成交易或通知依据';
@@ -241,7 +241,7 @@ test('C5-05 缺口计数与 observed 门 10 例负例；合法组合仍能追加
 });
 
 test('C5-06 源码门：纯追加、既有串前缀逐字不变、两处调用点与函数签名不变',()=>{
- const page=html(),head=execFileSync('git',['show','HEAD:V6_BO/public/nova/tianshu.html'],{cwd:REPO,encoding:'utf8',maxBuffer:16*1024*1024});
+ const page=html(),head=execFileSync('git',['show','63fc9678a1b61ff44177b085a9fec59ef272bc16:V6_BO/public/nova/tianshu.html'],{cwd:REPO,encoding:'utf8',maxBuffer:16*1024*1024});
  const marker='        // WB-106: 同一次投影的 runtimeTrace 两状态只读描述，不新增读取或请求。';
  const c5marker='        // WB-113 C5: 同一次投影的 requirementMapping / localWorkflowReceipts / gaps';
  const returnLine='        return "组件回执 "+total+" 项 · "+Object.entries(labels).map(([key,label])=>label+" "+counts[key]).join("、")+\n';

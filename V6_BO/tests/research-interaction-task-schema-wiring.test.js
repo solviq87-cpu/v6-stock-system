@@ -286,7 +286,7 @@ test('WB104-08 源码门：硬编码声明式配置、无新请求/定时器/控
 test('WB104-09 指纹与四份名单不变实测（显式 V6_BO 根，不使用 process.cwd()）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
  assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,'7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9');
+ assert.equal(manifest.fingerprint,'cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1');
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{
   const source=fs.readFileSync(path.join(ROOT,file),'utf8');

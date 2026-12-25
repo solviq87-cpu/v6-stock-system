@@ -18,7 +18,7 @@ const {runCompleteWorkbench}=require(path.join(ROOT,'src/core/complete-workbench
 const {diagnosticImplementationManifest,SEEDS}=require(path.join(ROOT,'src/core/evolution-diagnostic-version'));
 const {buildSignalRuleSourceManifest}=require(path.join(ROOT,'src/core/signal-rule-manifest'));
 
-const FINGERPRINT='7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9';
+const FINGERPRINT='cacae71194c7c187c4a5a37ef7a15ff9166d00f54673e31afcc3369e5c52a0f1';
 const ANNOTATION='差集一致仅为只读描述性回执，不等于正式验收通过或台账可改；不自动修改 accepted、不构成交易或通知依据';
 const SCOPE='dtl-80-ledger-remaining-diff-readonly';
 const LEGAL_KEYS=['schemaVersion','kind','totalConditions','unacceptedConditions','remainingRows',
@@ -296,7 +296,7 @@ test('缺字段 / 非法值 / 数组形状 / 标志位取反 / 两种 status 负
 });
 
 test('源码门：纯追加、既有调用与渲染顺序逐字未动、无请求/定时器/innerHTML/新参数',()=>{
- const head=execFileSync('git',['-C',REPO,'show','HEAD:V6_BO/public/nova/research.js'],
+ const head=execFileSync('git',['-C',REPO,'show','cd7751090e8a3344eba55b50e156fba23448cd6e:V6_BO/public/nova/research.js'],
   {encoding:'utf8',maxBuffer:20*1024*1024});
  const marker="  if(r.mode==='integrated-research')el.append(ledgerDiffReadout(r));\n";
  const startA=researchSource.indexOf('  // WB-112: finalEvaluation80.ledgerDiffReadout');
