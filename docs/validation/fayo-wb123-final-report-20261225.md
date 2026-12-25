@@ -1,9 +1,9 @@
 # WB-123 最终统一验收报告
 
 **日期**：2026-12-25　**继承基线**：`0b0101d3e756af9c49a4e67f50ea1e54328adb11`（WB-122）
-**最终 SHA**：`47a1b28a1e2a9fc4bb9c4c1089ef85cb80cabb94` = 本地 HEAD = 远端分支 head = PR #1150 head
-**PR #1150**：`open` / `draft=true` / `merged=false` / `commits=178` / base `feat/muse-frontend-wiring-20261218`
-**提交链**：`0b0101d3` → `ac5db97e` → `f84c457d` → `2699e1a3` → `47a1b28a`（每批真实通过后提交推送并核实远端 SHA）
+**最终 SHA**：`94d7b83b973875b6408a90ae4fe7f41144113597` = 本地 HEAD = 远端分支 head = PR #1150 head
+**PR #1150**：`open` / `draft=true` / `merged=false` / `commits=179` / base `feat/muse-frontend-wiring-20261218`
+**提交链**：`0b0101d3` → `ac5db97e` → `f84c457d` → `2699e1a3` → `47a1b28a` → `94d7b83b`（每批真实通过后提交推送并核实远端 SHA）
 
 ## 一、本轮四批真实工作（不是重新整理台账）
 
@@ -33,7 +33,7 @@
 
 ## 四、CI 与统一复验
 
-最终 head 共 7 次 CI 运行：**6 success**（`V6 Linux Env Gate Recheck`、`V6 CI`、`V6 UI Browser Geometry`、`V6 Release Gate Quiescence Guard`×2、`V6 Per-Commit Smoke`）；**1 failure**：`V6 PR Commit Coverage` 在 `Check exact PR head against each real per-SHA test result` 步骤失败，且该 workflow 连续多批同类 failure，属既有合并历史结构性缺 `v6/per-commit-smoke` 状态，交阿音裁定，不擅自发布状态、不改门禁。`V6 Linux Env Gate Recheck` 在本轮 4 个 head（`ac5db97e`、`f84c457d`、`2699e1a3`、`47a1b28a`）均 success。
+最终报告 head `94d7b83b` 共 6 次 CI 运行：**5 success**（`V6 Linux Env Gate Recheck`、`V6 CI`、`V6 UI Browser Geometry`、`V6 Release Gate Quiescence Guard`、`V6 Per-Commit Smoke`）；**1 failure**：`V6 PR Commit Coverage` 在 `Check exact PR head against each real per-SHA test result` 步骤失败，且该 workflow 连续多批同类 failure，属既有合并历史结构性缺 `v6/per-commit-smoke` 状态，交阿音裁定，不擅自发布状态、不改门禁。前一批 head `47a1b28a` 为 7 runs / 6 success / 1 同类 failure。`V6 Linux Env Gate Recheck` 在本轮 5 个 head（`ac5db97e`、`f84c457d`、`2699e1a3`、`47a1b28a`、`94d7b83b`）均 success。
 
 本地关联测试 **15/15/0**（Linux 环境门 5、逐编号 5、缺口闭环 5）；`npm run check` `failures=[]`；`git diff --check`=0；工作区提交后干净。冻结接口未变：`diagnosticImplementationManifest` 456 文件 / `43ee211c…b3e`，`buildSignalRuleSourceManifest` complete/25 / `7c04181f…b11`，SEEDS=26。
 
