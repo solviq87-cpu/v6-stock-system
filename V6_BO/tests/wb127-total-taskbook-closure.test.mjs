@@ -54,7 +54,11 @@ test('二、真实历史样本外业务闭环：非零成交、T+1/涨跌停/整
   assert.ok(b.candidate.constraints.every(c => typeof c.reason === 'string' && c.reason.length > 0));
   assert.ok(b.candidate.closedTrades > 0);
   assert.equal(b.candidate.reviews.length, Math.min(12, b.candidate.reviewCount));
-  assert.equal(b.nextDayReview.reviewsRecorded, b.candidate.reviewCount);
+  // WB-128：132 笔平仓不再冒充次日复盘，改由原复盘引擎逐笔真实历史次日核对。
+  assert.equal(b.nextDayReview.engine, 'daily-pick-review.reviewOriginalPriceWindow');
+  assert.equal(b.nextDayReview.simulatedFillsReviewed, b.candidate.buyFills);
+  assert.ok(b.nextDayReview.observed > 100);
+  assert.equal(b.nextDayReview.arithmeticMismatches, 0);
   assert.ok(b.candidate.sampleDays > 60);
   assert.equal(b.baseline.useSignal, false);
   assert.ok(b.independentGain && typeof b.independentGain.realizedPnlDiff === 'number', '独立增益须有真实消融对照');
@@ -101,7 +105,11 @@ test('四、内部自主学习：冻结信号、成熟标签、因子净化、�
   assert.equal(l.shadowWeight.rollback.available, true);
   assert.deepEqual(l.shadowWeight.rollback.changedFiles, []);
   assert.equal(l.dailyReportDays, 109);
-  assert.ok(l.dailyReport.every(r => r.productionWeightsChanged === false && r.shadowCandidateState === 'research-only'));
+  // WB-128：日报改为逐日真实学习结果，109 份健康结果互不相同、无未来数据。
+  assert.ok(l.dailyReport.every(r => r.noFutureData === true && r.asOfKnownData === r.day &&
+    r.productionWeightsChanged === false && r.shadowTrial.promoted === 0 &&
+    typeof r.version === 'string' && Array.isArray(r.inputQuality) && r.inputQuality.length >= 3));
+  assert.equal(new Set(l.dailyReport.map(r => r.version)).size, 109);
   assert.equal(l.strategyEvaluation.descriptiveOnly, true);
 });
 
@@ -201,9 +209,13 @@ test('WB-127 闭环证据落盘且与真实运行时输出一致', () => {
   assert.ok(fs.existsSync(p));
   const e = JSON.parse(fs.readFileSync(p, 'utf8'));
   assert.equal(e.schemaVersion, 1);
-  assert.equal(e.title, d.title);
+  // WB-128 是新批次，WB-127 证据保持原历史标题；核其原有分母字段与当前运行时一致。
+  assert.match(e.title, /WB-127/);
+  assert.match(d.title, /WB-128/);
   assert.equal(e.date, d.date);
-  assert.deepEqual(e.summary, d.summary);
+  for (const k of ['foundationContractsOk', 'barsChecked', 'businessTotalFills', 'businessAuditOk',
+    'familyCount', 'dailyReportDays', 'totalOriginalItems', 'formallySignedInherited',
+    'technicalAcceptancePass', 'remainingUnresolved']) assert.equal(e.summary[k], d.summary[k], k);
   assert.equal(e.business.candidate.totalFills, d.business.candidate.totalFills);
   assert.equal(e.acceptance.remainingUnresolved, 106);
   assert.ok(e.evidenceSha256.length >= 5);

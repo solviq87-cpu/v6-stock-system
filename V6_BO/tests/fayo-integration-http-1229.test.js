@@ -38,6 +38,13 @@ function seedArchives(tmp) {
   const bo = path.join(tmp, 'V6_BO');
   fs.mkdirSync(bo, { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'V6_BO/server.js'), path.join(bo, 'server.js'));
+  // WB-128：真实公式定义/实现与复盘引擎源码需随隔离夹具落盘（只读取哈希与定义，不执行第二套系统）。
+  for (const f of ['V6_BO/strategies/public-research-factors.json', 'V6_BO/strategies/extended-factor-pack.json',
+    'V6_BO/src/strategy/public-factor-features.js', 'V6_BO/src/core/daily-pick-review.js']) {
+    const target = path.join(tmp, f);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, f), target);
+  }
 }
 
 // Windows 缺 util-linux flock 的既有环境门：仅在隔离夹具内补齐工具差异，
@@ -159,6 +166,42 @@ test('WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除�
   assert.equal(closurePost.status, 405);
   const closureDup = await f.request('/api/fayo/total-taskbook-closure?section=learning&section=business');
   assert.equal(closureDup.status, 400);
+
+  // 4d. WB-128 原八阶段 24 核验点真实业务验收入口（真实 HTTP 回包，非离线报告）。
+  const verify = await f.request('/api/fayo/taskbook-verification?view=summary');
+  assert.equal(verify.status, 200, verify.raw);
+  assert.equal(verify.body.ok, true);
+  assert.equal(verify.body.route, '/api/fayo/taskbook-verification');
+  assert.equal(verify.body.passed, 24);
+  assert.equal(verify.body.failed, 0);
+  assert.equal(verify.body.phases8.length, 8);
+  assert.equal(verify.body.checkpoints24.length, 24);
+  assert.equal(verify.body.factorVerification.allValueVectorsDistinct, true);
+  assert.equal(verify.body.factorVerification.redundantPairs, 0);
+  assert.equal(verify.body.nextSessionReview.closedTradesNotUsedAsReview, 132);
+  assert.equal(verify.body.nextSessionReview.arithmeticMismatches, 0);
+  assert.equal(verify.body.dailyLearning.days, 109);
+  assert.equal(verify.body.dailyLearning.noFutureData, true);
+  assert.equal(verify.body.phoenixFieldLinkage.mismatches, 0);
+  const verifyPhase = await f.request('/api/fayo/taskbook-verification?phase=S4');
+  assert.equal(verifyPhase.status, 200);
+  assert.equal(verifyPhase.body.phase.total, 3);
+  assert.equal(verifyPhase.body.checkpoints.length, 3);
+  const verifyCp = await f.request('/api/fayo/taskbook-verification?checkpoint=S5-K2');
+  assert.equal(verifyCp.status, 200);
+  assert.equal(verifyCp.body.checkpoint.status, 'real-business-verification-pass');
+  const verifyBad = await f.request('/api/fayo/taskbook-verification?phase=BAD');
+  assert.equal(verifyBad.status, 404);
+  const verifyReadonly = await f.request('/api/fayo/taskbook-verification?view=summary', 'GET', null, f.viewerToken);
+  assert.equal(verifyReadonly.status, 403);
+  assert.equal(verifyReadonly.body.error.code, 'PERMISSION_DENIED');
+  const verifyPost = await f.request('/api/fayo/taskbook-verification?view=summary', 'POST', {});
+  assert.equal(verifyPost.status, 405);
+  const verifyDup = await f.request('/api/fayo/taskbook-verification?phase=S4&phase=S5');
+  assert.equal(verifyDup.status, 400);
+  const verifySection = await f.request('/api/fayo/total-taskbook-closure?section=verification');
+  assert.equal(verifySection.status, 200);
+  assert.equal(verifySection.body.data.passed, 24);
 
   // 5. 门禁不削弱：只读身份、非 GET、未授权均明确拒绝。
   const readonly = await f.request('/api/fayo/phoenix-contract?view=summary', 'GET', null, f.viewerToken);

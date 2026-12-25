@@ -18,6 +18,7 @@ const { freezeCohort, evaluateForward, HORIZONS } = require('./forward-signal-ob
 const { freezeHealthBaseline, evaluateFactorHealth } = require('./factor-health.js');
 const { assessGlobalTrialBudget, MAX_TRIALS, WINDOW_DAYS } = require('./factor-global-trial-budget.js');
 const pack = require('../../strategies/extended-factor-pack.json');
+const VERIFY = require('./taskbook-real-verification-runtime.cjs');
 
 const VALIDATION = 'docs/validation';
 const ROUTE = '/api/fayo/total-taskbook-closure';
@@ -116,7 +117,11 @@ function businessLoop(root) {
   }
   function run(useSignal) {
     const ledger = createPaperOrderLedger({ initialCash, feeBps, sellTaxBps, lotSize });
-    const pending = new Map(), constraints = [], reviews = [], equity = [], signals = [];
+    const pending = new Map(), constraints = [], constraintChecks = [], reviews = [], equity = [], signals = [];
+    const check = (code, day, side, name, passed, reason) => {
+      constraintChecks.push({ code, day, side, name, passed, reason: reason ?? null, realBarPrices: true });
+      if (!passed) constraints.push({ code, day, side, reason: name });
+    };
     let first = true;
     for (let i = split; i < dates.length; i++) {
       const day = dates[i];
@@ -126,15 +131,17 @@ function businessLoop(root) {
         const bar = bySym.get(code).get(day), lim = limitFor(code, i), oc = priceToTickCents(bar.open);
         if (lim?.status === 'ok' && isLimitDown(oc, lim.limitDownCents)) {
           pos.sellDay = dates[Math.min(i + 1, dates.length - 1)];
-          constraints.push({ code, day, side: 'SELL', reason: 'limit-down-no-execution-deferred' });
+          check(code, day, 'SELL', 'limit-down-no-execution-deferred', false, '跌停不可成交，顺延下一交易日');
           continue;
         }
+        check(code, day, 'SELL', 't-plus-one-sellable', i > dates.indexOf(pos.buyDay), 'T+1 可卖');
         const oid = 'S-' + code + '-' + pos.buyDay.replace(/-/g, '') + '-' + i;
         try {
           ledger.submit({ id: oid, side: 'SELL', code, quantity: pos.shares, limitPrice: bar.open, tradingDay: day });
           ledger.fill(oid, { quantity: pos.shares, price: bar.open, tradingDay: day });
           pending.delete(code);
-          reviews.push({ code, buyDay: pos.buyDay, sellDay: day, holdDays: i - dates.indexOf(pos.buyDay), buyPrice: pos.buyPrice, sellPrice: bar.open, shares: pos.shares, grossPnl: round((bar.open - pos.buyPrice) * pos.shares, 2), signalMomentum: round(pos.mom, 6) });
+          const grossPnl = (bar.open - pos.buyPrice) * pos.shares;
+          reviews.push({ code, buyDay: pos.buyDay, sellDay: day, holdDays: i - dates.indexOf(pos.buyDay), buyPrice: pos.buyPrice, sellPrice: bar.open, shares: pos.shares, grossPnl: round(grossPnl, 2), netPnl: round(grossPnl - (pos.buyFee ?? 0), 2), signalMomentum: round(pos.mom, 6), simulated: true });
         } catch (e) { constraints.push({ code, day, side: 'SELL', reason: 'ledger-rejected:' + e.message }); }
       }
       let candidates;
@@ -145,21 +152,26 @@ function businessLoop(root) {
         candidates = syms.slice((i - split) % syms.length, (i - split) % syms.length + 3).map(sym => ({ sym, mom: null }));
       }
       for (const c of candidates) {
-        if (pending.has(c.sym)) continue;
+        if (pending.has(c.sym)) { check(c.sym, day, 'BUY', 'already-holding-skip', false, '同标的已有持仓，不重复开仓'); continue; }
         const bar = bySym.get(c.sym).get(day), lim = limitFor(c.sym, i);
-        if (!bar || !lim || bar.volume <= 0) { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'missing-bar-or-suspended' }); continue; }
+        if (!bar || !lim || bar.volume <= 0) { check(c.sym, day, 'BUY', 'missing-bar-or-suspended', false); continue; }
+        check(c.sym, day, 'BUY', 'real-bar-and-volume', true, '真实未复权日线与成交量');
         const oc = priceToTickCents(bar.open);
-        if (lim.status !== 'ok') { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'limit-table-unavailable' }); continue; }
-        if (isLimitUp(oc, lim.limitUpCents)) { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'limit-up-no-execution' }); continue; }
-        if (isLimitDown(oc, lim.limitDownCents)) { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'limit-down-no-execution' }); continue; }
+        if (lim.status !== 'ok') { check(c.sym, day, 'BUY', 'limit-table-unavailable', false); continue; }
+        check(c.sym, day, 'BUY', 'limit-table-available', true);
+        if (isLimitUp(oc, lim.limitUpCents)) { check(c.sym, day, 'BUY', 'limit-up-no-execution', false); continue; }
+        if (isLimitDown(oc, lim.limitDownCents)) { check(c.sym, day, 'BUY', 'limit-down-no-execution', false); continue; }
+        check(c.sym, day, 'BUY', 'limit-up-down-not-locked', true, '开盘价未触涨跌停');
         const shares = Math.floor(budget / (bar.open * lotSize)) * lotSize;
-        if (shares < lotSize) { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'lot-or-cash-constraint' }); continue; }
+        if (shares < lotSize) { check(c.sym, day, 'BUY', 'lot-or-cash-constraint', false); continue; }
+        check(c.sym, day, 'BUY', 'lot-size-and-cash', true, '整手与单标的资金上限');
         const oid = 'B-' + c.sym + '-' + i;
         signals.push({ day, code: c.sym, momentum: round(c.mom, 6), open: bar.open, shares, limitUpCents: lim.limitUpCents, limitDownCents: lim.limitDownCents });
         try {
           ledger.submit({ id: oid, side: 'BUY', code: c.sym, quantity: shares, limitPrice: bar.open, tradingDay: day });
           ledger.fill(oid, { quantity: shares, price: bar.open, tradingDay: day });
-          pending.set(c.sym, { shares, buyDay: day, buyPrice: bar.open, mom: c.mom, sellDay: dates[Math.min(i + holdDays, dates.length - 1)] });
+          const buyFee = ledger.snapshot().fills.at(-1)?.fee ?? 0;
+          pending.set(c.sym, { shares, buyDay: day, buyPrice: bar.open, buyFee, mom: c.mom, sellDay: dates[Math.min(i + holdDays, dates.length - 1)] });
         } catch (e) { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'ledger-rejected:' + e.message }); }
       }
       const snap = ledger.snapshot();
@@ -176,6 +188,8 @@ function businessLoop(root) {
     const feeTotal = fills.reduce((n, f) => n + f.fee, 0);
     return {
       useSignal, initialCash, feeBps, sellTaxBps, lotSize, holdDays,
+      executionMode: 'paper-simulated', fillsAreRealTrades: false,
+      simulatedFillDeclaration: '267 笔为 createPaperOrderLedger 在真实历史未复权日线上的模拟撮合，明确非真实成交、非实盘、非券商回执',
       sampleDays: dates.length - split, firstDay: dates[split], lastDay: dates[dates.length - 1],
       signals: signals.length, ordersSubmitted: signals.length + reviews.length,
       buyFills: buyFills.length, sellFills: sellFills.length, totalFills: fills.length,
@@ -184,10 +198,16 @@ function businessLoop(root) {
       finalEquity: equity.length ? equity[equity.length - 1].equity : initialCash,
       maxDrawdownPct: round(maxDrawdown * 100, 4), winRate: reviews.length ? round(wins / reviews.length, 4) : null,
       executionRate: signals.length ? round(buyFills.length / signals.length, 4) : null,
-      constraints, constraintCount: constraints.length,
-      reviews: reviews.slice(0, 12), reviewCount: reviews.length,
-      equityTail: equity.slice(-8), auditOk: audit.ok, auditErrors: audit.errors,
-      ledgerFillsSample: fills.slice(0, 6),
+      constraints, constraintCount: constraints.length, constraintChecks,
+      unfilledNotCounted: fills.length === buyFills.length + sellFills.length,
+      closedTradeDetails: reviews, reviewCount: reviews.length,
+      reviews: reviews.slice(0, 12),
+      equityCurve: equity, equityTail: equity.slice(-8), auditOk: audit.ok, auditErrors: audit.errors,
+      fillsDetail: fills.map(f => ({ id: f.tradeId.split(':')[0], tradeId: f.tradeId, side: f.side,
+        code: f.code, quantity: f.shares, price: f.amount / f.shares,
+        tradingDay: new Date(f.t).toISOString().slice(0, 10), amount: f.amount, fee: f.fee,
+        simulated: true, executionMode: 'paper-simulated' })),
+      ledgerFillsSample: fills.slice(0, 6).map(f => ({ ...f, simulated: true })),
       descriptiveOnly: true, formalWeightsChanged: false,
     };
   }
@@ -207,14 +227,20 @@ function businessLoop(root) {
       '涨停/跌停/停牌/整手/资金约束逐条登记，未成交不得记为成交',
       '离线样本外价格观察非净收益认证、非实盘、非真实自然窗口'],
   };
+  const nextSessionReview = VERIFY.nextSessionReview(root, { candidate }, dates, bySym, syms);
   return {
     mode: 'real-history-sample-out-of-sample-paper-closure',
+    nextSessionReview,
     inputArchive: evidence(root, REAL_INPUT),
     source: input.source, provider: input.provider, priceBasis: 'unadjusted',
     candidateRule: '研究候选：20日跳过末5日动量排序前3 → 次日开盘限价买入 → T+1 后可卖 → 持有3个交易日卖出；不是正式策略、不晋级、不改正式权重/阈值',
     candidate, baseline, independentGain: delta, counterEvidence: contra,
-    nextDayReview: { reviewsRecorded: candidate.reviewCount, basis: '真实开盘价成交、真实收盘价逐日权益、既有账本 realizedPnl；无成交则明确不记为收益' },
-    declaration: '既有 createPaperOrderLedger / a-share-price-limit 真实执行，T+1 由 advanceTradingDay 的可卖持仓实现；成交约束与成本为账本真实结果，不以零成交或门禁拒绝冒充策略有效，不宣称盈利。',
+    nextDayReview: { engine: 'daily-pick-review.reviewOriginalPriceWindow',
+      simulatedFillsReviewed: nextSessionReview.simulatedFillsReviewed,
+      observed: nextSessionReview.observed, unavailable: nextSessionReview.unavailable,
+      arithmeticMismatches: nextSessionReview.arithmeticMismatches,
+      basis: '逐笔模拟买入 → 原复盘引擎真实历史次日未复权收盘后效核对；132 笔平仓仅账本结果，不冒充次日复盘；无成交不记为收益' },
+    declaration: '既有 createPaperOrderLedger / a-share-price-limit 真实执行；267 笔全部标记模拟成交、非真实成交；T+1 由 advanceTradingDay 的可卖持仓实现；成交约束与成本为账本真实结果并逐笔可核，不以零成交或门禁拒绝冒充策略有效，不宣称盈利。',
   };
 }
 
@@ -301,60 +327,47 @@ function learningLoop(root, foundation, business) {
   };
   const forward = evaluateForward(cohort, market, { now });
 
-  const factors = (pack.factors || []).slice(0, 3);
-  const fields = factors.map(f => f.field);
-  const mkRows = (day, nowMs) => {
-    const i = dates.indexOf(day);
-    return syms.map((sym, idx) => {
-      const m = bySym.get(sym), a = m.get(dates[i - 6])?.close, b = m.get(dates[i - 1])?.close;
-      const score = Math.max(0, Math.min(100, 50 + (a > 0 && b > 0 ? (b / a - 1) * 500 : 0) + (idx % 3)));
-      const row = { symbol: sym, factorEvidence: {} };
-      for (const f of fields) { row[f] = score; row.factorEvidence[f] = { source: PROVIDER, timestamp: nowMs - 3600000, simulated: false }; }
-      return row;
-    });
-  };
-  const policy = { maxAgeMs: 86400000 * 7, minValidSamples: 8, minValidFraction: 0.5, maxMeanShift: 25 };
-  const baseDay = dates[split], baseNow = cutoff(baseDay);
-  const baseline = freezeHealthBaseline({
-    schemaVersion: 1, feed, factorIds: factors.map(f => f.id), policy,
-    baseline: { schemaVersion: 1, feed, asOf: baseNow, rows: mkRows(baseDay, baseNow) },
-  }, { now: baseNow });
-  const curDay = dates[dates.length - 1], curNow = cutoff(curDay);
-  const health = evaluateFactorHealth(baseline, { schemaVersion: 1, feed, asOf: curNow, rows: mkRows(curDay, curNow) }, { now: curNow });
+  // WB-128 缺陷2修复：原因子独立计算公式 + 真实输入 + 来源证据，禁止同一动量分数/排序序号。
+  const defs = VERIFY.factorDefinitions(resolveRoot(root));
+  const factorIds = defs.defs.map(d => d.id);
+  const factorVerification = VERIFY.verifyFactors(resolveRoot(root), dates, syms, bySym, split);
+  // WB-128 缺陷3修复：按历史当日可知数据逐日真实学习，不复用同一份健康结果。
+  const learning = VERIFY.dailyLearning(resolveRoot(root), dates, syms, bySym, split, factorIds);
+  const health = learning.dailyReport.at(-1).health;
   const budget = assessGlobalTrialBudget([], dates, crypto.createHash('sha256').update(JSON.stringify(pack)).digest('hex'));
 
   const observedByHorizon = HORIZONS.map((h, i) => ({
     tradingDays: h, observed: forward.records.reduce((n, r) => n + (r.windows[i].status === 'observed' ? 1 : 0), 0),
     pendingOrMissing: forward.records.reduce((n, r) => n + (r.windows[i].status !== 'observed' ? 1 : 0), 0),
   }));
-  const dailyReport = dates.slice(split).map(day => ({
-    day, matureForwardLabels: forward.records.filter(r => r.signalDate === day && r.windows.some(w => w.status === 'observed')).length,
-    inputQuality: health.factors.map(f => ({ factorId: f.factorId, status: f.status, reasons: f.reasons })),
-    shadowCandidateState: 'research-only', productionWeightsChanged: false,
-    rollbackPointer: 'inherited-head-' + LINEAGE,
-  }));
   return {
-    mode: 'existing-module-internal-learning-loop',
+    mode: 'point-in-time-daily-internal-learning-loop',
     externalLlmDependency: false,
-    reusedModules: ['forward-signal-observer.js', 'factor-health.js', 'factor-global-trial-budget.js', 'factor-candidate-prereg.js', 'paper-order-lifecycle.js'],
+    reusedModules: ['forward-signal-observer.js', 'factor-health.js', 'factor-global-trial-budget.js',
+      'factor-redundancy.js', 'daily-pick-review.js', 'taskbook-real-verification-runtime.cjs'],
     frozenCohort: { fingerprint: cohort.fingerprint, signalCount: cohort.signals.length, signalDays: signalDays.length, canTrade: false },
     forwardObservation: { asOf: forward.asOf, returnBasis: forward.returnBasis, horizons: HORIZONS,
       observedByHorizon, recordCount: forward.records.length, groups: forward.groups.length,
       note: '仅冻结信号后的真实价格观察，非T+1成交、净收益或概率；未成熟/缺失不补零' },
-    factorHealth: { baselineFingerprint: health.baselineFingerprint, packVersion: health.packVersion,
-      factors: health.factors.map(f => ({ factorId: f.factorId, status: f.status, reasons: f.reasons, validFraction: round(f.validFraction, 4), meanShift: round(f.meanShift, 4) })),
-      weightsChanged: health.weightsChanged, warning: health.warning },
-    purification: { mode: 'shadow-only', retiredFormalFactors: 0,
-      watchReasons: health.factors.flatMap(f => f.reasons.map(r => f.factorId + ':' + r)),
-      declaration: '仅标记影子候选与输入质量原因；不删除正式因子、不改正式权重、不把无证据写成坏因子或补0' },
+    factorIds, factorVerification,
+    factorHealth: { lastDay: learning.lastDay, factors: health, weightsChanged: false,
+      note: '逐日 evaluateFactorHealth 的最后一日真实结果；不再把同一份健康结果复制到 109 份日报' },
+    purification: { mode: 'shadow-only', retiredFormalFactors: learning.retiredFormalFactors,
+      watchReasons: health.flatMap(f => f.reasons.map(r => f.factorId + ':' + r)),
+      declaration: '逐日仅标记影子候选与输入质量原因；不删除正式因子、不改正式权重、不把无证据写成坏因子或补0' },
     strategyEvaluation: { candidate: { realizedPnl: business.candidate.realizedPnl, maxDrawdownPct: business.candidate.maxDrawdownPct, winRate: business.candidate.winRate, executionRate: business.candidate.executionRate },
       ablation: business.independentGain, descriptiveOnly: true },
     shadowWeight: { proposals: 0, promoted: 0, productionWeightsChanged: false,
       trialBudget: { maxTrials: MAX_TRIALS, windowDays: WINDOW_DAYS, usedTrials: budget.usedTrials,
         remainingTrials: budget.remainingTrials, status: budget.status, archiveEvidence: budget.archiveEvidence },
-      rollback: { available: true, pointer: LINEAGE, changedFiles: [] } },
-    dailyReport, dailyReportDays: dailyReport.length,
-    declaration: '真实冻结信号→等真实交易日标签成熟→输入健康诊断→影子候选状态→不晋级→原版本可回退；断外网仍可从已存冻结档运行，不依赖外部大模型。',
+      rollback: { available: true, pointer: learning.versionChainHead, changedFiles: [] } },
+    dailyLearning: learning,
+    dailyReport: learning.dailyReport.map(r => ({ day: r.day, asOfKnownData: r.asOfKnownData,
+      noFutureData: r.noFutureData, inputQuality: r.health, shadowTrial: r.shadowTrial,
+      purification: r.purification, version: r.version.versionId,
+      productionWeightsChanged: r.version.productionWeightsChanged })),
+    dailyReportDays: learning.days,
+    declaration: '真实冻结信号→等真实交易日标签成熟→按当日可知前缀逐日真实学习/评价/净化/影子试验→版本链留痕与审批→不晋级→可回退；断外网仍可从已存冻结档运行，不依赖外部大模型，未经验证不改正式策略权重。',
   };
 }
 
@@ -463,16 +476,9 @@ const REQUIREMENT_GROUPS = [
   { id: 'G8', name: '其他接口与统一权威口径', ids: ['C20', 'C33', 'C26', 'C07', 'C22', 'C11'] },
 ];
 
-const PHASES = [
-  { id: 'P0', name: '阶段0 接续而非重开', source: '任务书第八章阶段0' },
-  { id: 'P1', name: '阶段1 先止血', source: '任务书第八章阶段1' },
-  { id: 'P2', name: '阶段2 接线与可用', source: '任务书第八章阶段2' },
-  { id: 'P3', name: '阶段3 提升与研究', source: '任务书第八章阶段3' },
-  { id: 'P4', name: '阶段4 稳态运行与减负', source: '任务书第八章阶段4' },
-  { id: 'P5', name: '阶段5 独立交付', source: '任务书第八章阶段5' },
-  { id: 'P6', name: '共同工程质量门禁', source: '任务书第七章九条门禁' },
-  { id: 'P7', name: '封顶与最终交付', source: '任务书第七章最终执行路线·封顶' },
-];
+// WB-128 缺陷4修复：恢复 12月23日长版总任务书「最新直接指令指定的八阶段」唯一开发顺序，
+// 不再用 Radar R01–R24 冒充 24 个核验点。
+const PHASES = VERIFY.PHASES_8;
 function acceptanceLoop(root, closure) {
   const lineage = readJson(root, LINEAGE);
   const attempts = lineage.resolutionAttempts106;
@@ -486,7 +492,7 @@ function acceptanceLoop(root, closure) {
     { verdict: 'external-authorization-required', count: verdicts['external-authorization-required'] || 0,
       action: '取得原标准指定的外部授权或供应商真实回执（只读），由所有者确认后归档' },
   ];
-  return {
+  const acceptance = {
     totalOriginalItems: lineage.summary.totalOriginalItems,
     formallySignedInherited: lineage.summary.formallySignedInherited,
     technicalAcceptancePass: lineage.summary.technicalAcceptancePass,
@@ -494,15 +500,21 @@ function acceptanceLoop(root, closure) {
     remainingUnresolved: lineage.summary.remainingUnresolved,
     remainingByVerdict: lineage.summary.remainingByVerdict,
     remainingByCategory: lineage.summary.remainingByCategory,
-    phases8: PHASES.map(p => ({ ...p, status: '真实证据逐项核证（见六大类闭环与本轮证据）', newFormalSignoff: 0 })),
-    checkpoints24: { ids: closure.architecture.radar24Checkpoints.ids, count: closure.architecture.radar24Checkpoints.count,
-      note: 'R01–R24 原编号逐项状态取自唯一台账，不新增核验点、不跳级' },
     resolutionAttempts106: attempts.length, verdicts, minimalActions,
     linuxRegression: '免费 Linux ubuntu-24.04 真实 util-linux flock 复验同一集成测试（既有 V6 Linux Env Gate Recheck）',
-    endToEnd: '隔离夹具真实 HTTP 启动联调 + 真实历史行情样本外闭环 + 凤凰契约逐字段联调',
+    endToEnd: '隔离夹具真实 HTTP 启动联调 + 真实历史行情样本外闭环 + 凤凰契约逐字段联调 + 原复盘引擎逐笔次日核对',
     thisRoundNoNewFormalSignoff: 0,
     declaration: '949 已签收不重做；174 技术通过待阿音逐项裁定；4 项正式登记待所有者确认；106 项集中列最少必要操作，不笼统阻断其他任务。',
   };
+  const verification = VERIFY.buildVerification(root, closure, acceptance);
+  acceptance.phases8 = verification.phases8;
+  acceptance.checkpoints24 = { count: verification.checkpoints24.length, items: verification.checkpoints24,
+    passed: verification.passed, failed: verification.failed,
+    source: '12月23日长版总任务书八阶段×3 核验口径（非 Radar R01–R24）' };
+  acceptance.radarR01R24 = { count: closure.architecture.radar24Checkpoints.count,
+    note: 'R01–R24 是唯一台账「Radar→原24项对应」原编号，仍按 1229 项逐项保留；不是长版总任务书 24 个核验点' };
+  acceptance.verification = verification;
+  return acceptance;
 }
 
 function buildClosure(root, options = {}) {
@@ -515,9 +527,11 @@ function buildClosure(root, options = {}) {
   const architecture = architectureLoop(r);
   const closure = { foundation, business, distillation, learning, architecture };
   const acceptance = acceptanceLoop(r, closure);
+  const verification = acceptance.verification;
+  delete acceptance.verification; // 单独以 verification 顶层输出，避免整体验证结果被序列化两遍
   return {
-    schemaVersion: 1, title: 'WB-127 · 长版总任务书六大类统一闭环与 1229 项同步收口',
-    date: today, route: ROUTE, inheritedHead: '955b23061bc6eba638daf983641cc6f0a39c44bf',
+    schemaVersion: 1, title: 'WB-128 · 四处真实缺陷修复、原八阶段 24 核验点与 1229 项同步收口',
+    date: today, route: ROUTE, inheritedHead: '3dd9dea3d2a79b6fd93d1ed0c55b840259b8dcbf',
     method: '真实运行既有模块、真实历史档案（含 SHA256）与凤凰契约回包；不新建第二套系统、不改正式权重/阈值、不联网、不实盘',
     summary: {
       foundationContractsOk: foundation.sameSourceUnadjustedContract, barsChecked: foundation.barsChecked,
@@ -533,9 +547,16 @@ function buildClosure(root, options = {}) {
       contractMismatches: architecture.phoenixContracts.contractsWithMismatches,
       totalOriginalItems: acceptance.totalOriginalItems, formallySignedInherited: acceptance.formallySignedInherited,
       technicalAcceptancePass: acceptance.technicalAcceptancePass, remainingUnresolved: acceptance.remainingUnresolved,
+      simulatedFills: business.candidate.totalFills, simulatedFillMode: business.candidate.executionMode,
+      nextSessionReviewsObserved: verification.nextSessionReview.observed,
+      factorFormulasVerified: verification.factorVerification.formulaDefs,
+      factorVectorsDistinct: verification.factorVerification.allValueVectorsDistinct,
+      dailyLearningDays: verification.dailyLearning.days,
+      dailyLearningVersionsDistinct: verification.dailyLearning.distinctHealthResults,
+      checkpoints24Passed: verification.passed, checkpoints24Failed: verification.failed,
       formallyAcceptedNew: 0,
     },
-    ...closure, acceptance,
+    ...closure, acceptance, verification,
     boundaries: [
       '零新增费用、不合并 dev、不部署生产、不实盘、不实发通知、不改正式策略权重/阈值',
       '不削弱权限与验收门禁、不重复开发/有效测试、不降低标准、不伪造证据、不擅自正式签收',

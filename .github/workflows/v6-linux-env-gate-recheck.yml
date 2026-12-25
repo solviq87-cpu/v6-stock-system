@@ -31,8 +31,9 @@ jobs:
             V6_BO/tests/auction-evidence-rules.test.js \
             V6_BO/tests/learning-status-http.test.js \
             V6_BO/tests/evolution-workflow-diagnostic-version.test.js
-      - name: WB-126/127 real-flock closure and integration HTTP recheck (no compat shim on Linux)
+      - name: WB-126/127/128 real-flock closure and integration HTTP recheck (no compat shim on Linux)
         run: |
           V6_FAYO_HTTP_FIXTURE=1 node --test \
             V6_BO/tests/wb127-total-taskbook-closure.test.mjs \
+            V6_BO/tests/wb128-real-verification.test.mjs \
             V6_BO/tests/fayo-integration-http-1229.test.js

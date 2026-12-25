@@ -12,12 +12,14 @@ const PHOENIX = require('./phoenix-backend-runtime.cjs');
 const INTRADAY = require('./intraday-quote-runtime.cjs');
 const IFACE = require('./phoenix-backend-interface.cjs');
 const CLOSURE = require('./total-taskbook-closure-runtime.cjs');
+const VERIFY_ROUTE = '/api/fayo/taskbook-verification';
 
 const ROUTES = Object.freeze([
   '/api/fayo/phoenix-contract',
   '/api/fayo/intraday-runtime',
   '/api/fayo/lineage-acceptance',
   CLOSURE.ROUTE,
+  VERIFY_ROUTE,
 ]);
 
 const VALIDATION = 'docs/validation';
@@ -233,7 +235,7 @@ function replyFor(root, p, u, role, options) {
     // WB-127 · 长版总任务书六大类统一闭环（只读编排，复用既有模块与真实档案）。
     const d = CLOSURE.buildClosure(root, { today });
     const section = q('section');
-    const sections = ['foundation', 'business', 'distillation', 'learning', 'architecture', 'acceptance'];
+    const sections = ['foundation', 'business', 'distillation', 'learning', 'architecture', 'acceptance', 'verification'];
     if (section && !sections.includes(section)) {
       return { status: 400, body: Object.assign({}, base, { ok: false, error: { code: 'SECTION_UNKNOWN' } }) };
     }
@@ -241,10 +243,49 @@ function replyFor(root, p, u, role, options) {
     if (section) return { status: 200, body: Object.assign({}, base, { ok: true, view: 'section', section, data: d[section] }) };
     if (view === 'detail') return { status: 200, body: Object.assign({}, base, { ok: true, view, date: d.date, summary: d.summary,
       foundation: d.foundation, business: d.business, distillation: d.distillation,
-      learning: d.learning, architecture: d.architecture, acceptance: d.acceptance, boundaries: d.boundaries }) };
+      learning: d.learning, architecture: d.architecture, acceptance: d.acceptance,
+      verification: d.verification, boundaries: d.boundaries }) };
     return { status: 200, body: Object.assign({}, base, { ok: true, view: 'summary', date: d.date,
       summary: d.summary, minimalNecessaryActions: d.acceptance.minimalActions,
-      phases8: d.acceptance.phases8.map(x => x.name), boundaries: d.boundaries }) };
+      phases8: d.acceptance.phases8.map(x => x.name),
+      checkpoints24: { passed: d.verification.passed, failed: d.verification.failed },
+      boundaries: d.boundaries }) };
+  }
+  if (p === VERIFY_ROUTE) {
+    // WB-128 · 原八阶段 24 核验点真实业务验收只读入口（不新增鉴权、不写盘）。
+    const d = CLOSURE.buildClosure(root, { today });
+    const v = d.verification;
+    const phase = q('phase'), checkpoint = q('checkpoint');
+    if (checkpoint) {
+      const item = v.checkpoints24.find(x => x.id === checkpoint);
+      if (!item) return { status: 404, body: Object.assign({}, base, { ok: false, error: { code: 'CHECKPOINT_NOT_FOUND' } }) };
+      return { status: 200, body: Object.assign({}, base, { ok: true, view: 'checkpoint', checkpoint: item,
+        factorIds: v.factorVerification.factorIds, engine: v.nextSessionReview.engine }) };
+    }
+    if (phase) {
+      const p8 = v.phases8.find(x => x.id === phase);
+      if (!p8) return { status: 404, body: Object.assign({}, base, { ok: false, error: { code: 'PHASE_NOT_FOUND' } }) };
+      return { status: 200, body: Object.assign({}, base, { ok: true, view: 'phase', phase: p8,
+        checkpoints: v.checkpoints24.filter(x => x.phase === phase) }) };
+    }
+    return { status: 200, body: Object.assign({}, base, { ok: true, view: 'summary', date: d.date,
+      title: v.title, phases8: v.phases8, checkpoints24: v.checkpoints24,
+      passed: v.passed, failed: v.failed,
+      factorVerification: { formulaDefs: v.factorVerification.formulaDefs,
+        allValueVectorsDistinct: v.factorVerification.allValueVectorsDistinct,
+        outOfSample: v.factorVerification.outOfSample.perFactor,
+        redundantPairs: v.factorVerification.redundancy.redundantPairs },
+      nextSessionReview: { simulatedFillsReviewed: v.nextSessionReview.simulatedFillsReviewed,
+        observed: v.nextSessionReview.observed, unavailable: v.nextSessionReview.unavailable,
+        arithmeticMismatches: v.nextSessionReview.arithmeticMismatches,
+        closedTradesNotUsedAsReview: v.nextSessionReview.closedTradesNotUsedAsReview },
+      dailyLearning: { days: v.dailyLearning.days, distinctHealthResults: v.dailyLearning.distinctHealthResults,
+        versionChainIntact: v.dailyLearning.versionChainIntact, noFutureData: v.dailyLearning.noFutureData,
+        productionWeightsChanged: v.dailyLearning.productionWeightsChanged },
+      phoenixFieldLinkage: { contractRows: v.phoenixFieldLinkage.contractRows,
+        frontendFieldsChecked: v.phoenixFieldLinkage.frontendFieldsChecked,
+        mismatches: v.phoenixFieldLinkage.mismatches },
+      radarR01R24Clarification: v.radarR01R24Clarification }) };
   }
   if (p === '/api/fayo/lineage-acceptance') {
     const file = 'fayo-wb126-lineage-acceptance-1229.json';
@@ -291,7 +332,7 @@ function serveEntry({ req, res, u, body, handle, root }) {
     res.end(JSON.stringify(obj));
   };
   if (req.method !== 'GET') return send(405, { ok: false, error: '仅允许 GET' });
-  for (const key of ['symbol', 'code', 'date', 'day', 'scope', 'provider', 'scanCode', 'scanDay', 'cursor', 'view', 'period', 'id', 'contract', 'section']) {
+  for (const key of ['symbol', 'code', 'date', 'day', 'scope', 'provider', 'scanCode', 'scanDay', 'cursor', 'view', 'period', 'id', 'contract', 'section', 'phase', 'checkpoint']) {
     if (u.searchParams.getAll(key).length > 1) return send(400, { ok: false, error: '查询标识重复' });
   }
   const auth = authorizeWithMainChain({ req, u, body, handle });
@@ -306,6 +347,6 @@ function serveEntry({ req, res, u, body, handle, root }) {
 }
 
 module.exports = {
-  ROUTES, resolveRoot, archiveEvidence, buildArchiveResolutions,
+  ROUTES, VERIFY_ROUTE, resolveRoot, archiveEvidence, buildArchiveResolutions,
   replyFor, authorizeWithMainChain, serveEntry, FIELD_READERS, ARCHIVE_SOURCES,
 };
