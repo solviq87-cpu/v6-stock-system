@@ -17,6 +17,7 @@ const CORE_FILES = [
   'fayo-wb125-phoenix-semantic-specs-20261226.json',
   'fayo-wb122-real-market-input-20261225.json',
   'fayo-1149-intraday-108.json',
+  'fayo-wb126-lineage-acceptance-1229.json',
 ];
 const ARCHIVE_FILES = [...new Set(Object.values(rt.ARCHIVE_SOURCES).flat())];
 
@@ -105,6 +106,19 @@ test('WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除�
   assert.equal(FD200.status, 200);
   assert.equal(FD200.body.items.length, 1);
   assert.equal(FD200.body.items[0].id, 'FD200');
+
+  // 4b. 1229 项逐号验收状态由同一正式只读入口提供。
+  const ledger = await f.request('/api/fayo/lineage-acceptance?view=summary');
+  assert.equal(ledger.status, 200, ledger.raw);
+  assert.equal(ledger.body.ok, true);
+  assert.equal(ledger.body.summary.totalOriginalItems, 1229);
+  assert.equal(ledger.body.summary.formallySignedInherited, 949);
+  assert.equal(ledger.body.summary.technicalAcceptancePass, 174);
+  assert.equal(ledger.body.summary.remainingUnresolved, 106);
+  const one = await f.request('/api/fayo/lineage-acceptance?id=FD182');
+  assert.equal(one.status, 200);
+  assert.equal(one.body.item.id, 'FD182');
+  assert.equal(one.body.item.formalSignoff, false, '不虚假签收');
 
   // 5. 门禁不削弱：只读身份、非 GET、未授权均明确拒绝。
   const readonly = await f.request('/api/fayo/phoenix-contract?view=summary', 'GET', null, f.viewerToken);
