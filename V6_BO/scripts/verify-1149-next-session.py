@@ -114,11 +114,14 @@ def service_start(block,start):
     return start-dt.timedelta(minutes=17) if block=='am' else start
 
 
-def run(block,day,work,source,start,stop,sha,prior_history=None):
+def run(block,day,work,source,start,stop,sha,prior_history=None,*,sys11=False):
     probe=runpy.run_path(str(HERE/'verify-1149-intraday.py'))
     clock=probe['clock']
     session=probe['session']
     if not service_start(block,start).timestamp()<=time.time()<stop.timestamp():return
+    # Explicit PM tradeoff: reserve the last natural scan, never launch another collector.
+    detach=stop.replace(hour=14,minute=44)
+    detached=sys11 and block=='pm' and time.time()<detach.timestamp()-120
     roster=work/'roster'
     dest=work/day/block
     dest.mkdir(mode=0o700)
@@ -152,12 +155,18 @@ def run(block,day,work,source,start,stop,sha,prior_history=None):
             with sync_playwright() as pw:
                 browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
                 page=browser.new_page(service_workers='block')
-                seconds=int(stop.timestamp()-time.time())-35
+                seconds=int((detach if detached else stop).timestamp()-time.time())-35
                 if seconds<30 or not session(clock()):return
                 result=probe['collect'](page,root,base,password,True,seconds,recompute=True,skip_lock=True,
                     paired=True,mobile_first=block=='pm',nominations=True,focus_page=True,checkpoint=dest/'partial.json')
                 browser.close()
                 with (dest/'report.json').open('x') as out:json.dump(result,out,ensure_ascii=False)
+                if detached:
+                    try:
+                        observe=runpy.run_path(str(HERE/'verify-sys11-detached.py'))['observe']
+                        observe(pw,probe,proc,root,dest,base,password,stop)
+                    except Exception as error:
+                        (dest/'sys11.failed').write_text(type(error).__name__)
         finally:
             proc.terminate()
             try:proc.wait(timeout=10)
@@ -176,6 +185,7 @@ def main():
     parser.add_argument('--seed',type=Path,required=True)
     parser.add_argument('--prior-history',type=Path,help='只读上个交易日的独立日线目录，不带入行情快照')
     parser.add_argument('--arm',action='store_true')
+    parser.add_argument('--sys11',action='store_true',help='仅下午提前至14:44结束页面轮询，双端关闭后原进程观察至复盘落盘或16:00')
     args=parser.parse_args()
     os.umask(0o077)
     os.environ.update(NODE_USE_ENV_PROXY='1',NODE_USE_SYSTEM_CA='1')
@@ -191,6 +201,7 @@ def main():
     daydir=work/day
     seed=args.seed.resolve(strict=True)
     print('plan',day,[(k,str(service_start(k,t)),str(t),str(end)) for k,t,end in windows],flush=True)
+    if args.sys11:print('SYS11: 14:44 双端关闭观察，16:00 截止；仅当下午及时启动',flush=True)
     if not args.arm:return
     daydir.mkdir(mode=0o700,exist_ok=True)
     with (daydir/'watch.lock').open('a') as lock:
@@ -208,7 +219,7 @@ def main():
             wait_until(boot)
             if time.time()>=stop.timestamp() or git('branch','--show-current')!=BRANCH:continue
             if block=='pm' and (daydir/'am/market-requests').exists():seed=daydir/'am'
-            try:run(block,day,work,seed,start,stop,git('rev-parse','HEAD'),args.prior_history)
+            try:run(block,day,work,seed,start,stop,git('rev-parse','HEAD'),args.prior_history,sys11=args.sys11)
             except Exception as error:
                 print(block,type(error).__name__,flush=True)
                 (daydir/(block+'.failed')).write_text(type(error).__name__)

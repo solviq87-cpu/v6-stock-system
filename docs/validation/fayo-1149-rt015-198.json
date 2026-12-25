@@ -1,0 +1,25 @@
+{
+  "reportSHA256": "0400090bc256cb314f0d55d34a2d15991aadc77ce254b2d2a19f7356b8d41744",
+  "views": 13,
+  "distinctWindows": 7,
+  "pairedWindows": 6,
+  "recovery": {
+    "width": 390,
+    "readHash": "a8bbdb7cdd480693c21734c3bc2f5609de949eaf0e2442c2836b9c131c3fa8a6",
+    "observedVersion": "e6aa0c9426d15dd195bdbce5da92166a52e64eb4aa0fab8b0ed81322bbe7c4f7",
+    "servedAt": 1798004475968,
+    "interruptedAt": 1798004470981,
+    "confirmation": {
+      "checkedAt": 1798004471532,
+      "nominated": 44,
+      "admitted": 0,
+      "withdrawn": 0,
+      "pending": 44,
+      "missingDispatch": 0
+    },
+    "display": "本轮公开提名 44 只，复核准入 0，撤回 0，待核 44。其中 0 只回包缺少本轮请求发起凭据。准入仅表示可进入策略判断。",
+    "observed": 46,
+    "noStore": true
+  },
+  "scope": "仅12月23日隔离服务编辑角色真实盘中GET页面回执。窗口版本为观察上下文，非同秒报价。另有角色与参数检查，不推断策略准入或实收。"
+}

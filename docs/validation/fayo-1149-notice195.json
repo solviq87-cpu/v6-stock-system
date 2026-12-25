@@ -1,0 +1,110 @@
+{
+  "synthetic": true,
+  "realDevice": false,
+  "liveDelivery": false,
+  "treeSource": "existing native server, archived synthetic condition and original Nova views",
+  "authorized": {
+    "checkedAt": 1795831200000,
+    "canTrade": false,
+    "accountMutated": false,
+    "status": "historical",
+    "reason": "当前时段或交易日已超出原条件的核验范围",
+    "original": {
+      "code": "600000",
+      "kind": "entry",
+      "decisionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "planId": "plan-00000000-0000-4000-8000-000000000001",
+      "planVersion": "89497ee8ad9284153883f3e4e54c578880ef5e1a920191b924d8ae6e509e567c",
+      "observationId": "57a5fc6d98d381b6005618ddc45c866d321260a4fd4f284a29aedbb9f5e2ae5a",
+      "alertId": "bcef5dfaf989650132770d135855e6bd5dc24cc017a37216febf3861532652c5",
+      "inputProvenanceFingerprint": "a4aed82eb4bba15de2300f39eb9593445f28bd10a24dea21c38c29360e721445",
+      "intendedDate": "2026-11-25",
+      "frozenAt": "2026-11-25T01:59:54.000Z",
+      "observedAt": 1795572000008,
+      "quoteAt": 1795571999000,
+      "receivedAt": 1795571999500,
+      "originalQuoteValidUntil": 1795572014000,
+      "entryEventId": null,
+      "remainingQuantity": 0,
+      "actionWindow": "original-entry-trading-day-only",
+      "price": 10,
+      "source": "tencent",
+      "gate": "allowed",
+      "reason": "同一原始报价满足当前计划及原模拟账户可核对约束；不代表真实盘口可成交",
+      "entryMin": 9.8,
+      "entryMax": 10.1,
+      "stop": 9.4,
+      "target": 10.8,
+      "sampledPath": {
+        "status": "descriptive-only",
+        "sampleCount": 1,
+        "first": {
+          "price": 10,
+          "quoteAt": 1795571999000,
+          "observedAt": 1795572000008,
+          "observationId": "57a5fc6d98d381b6005618ddc45c866d321260a4fd4f284a29aedbb9f5e2ae5a",
+          "source": "tencent"
+        },
+        "peak": {
+          "price": 10,
+          "quoteAt": 1795571999000,
+          "observedAt": 1795572000008,
+          "observationId": "57a5fc6d98d381b6005618ddc45c866d321260a4fd4f284a29aedbb9f5e2ae5a",
+          "source": "tencent"
+        },
+        "trough": {
+          "price": 10,
+          "quoteAt": 1795571999000,
+          "observedAt": 1795572000008,
+          "observationId": "57a5fc6d98d381b6005618ddc45c866d321260a4fd4f284a29aedbb9f5e2ae5a",
+          "source": "tencent"
+        },
+        "last": {
+          "price": 10,
+          "quoteAt": 1795571999000,
+          "observedAt": 1795572000008,
+          "observationId": "57a5fc6d98d381b6005618ddc45c866d321260a4fd4f284a29aedbb9f5e2ae5a",
+          "source": "tencent"
+        },
+        "originalOpen": null,
+        "originalPreviousClose": null,
+        "openingGapPct": null,
+        "peakToTriggerPct": 0,
+        "firstToTriggerPct": 0,
+        "observedPattern": null,
+        "maximumSampleGapMs": null,
+        "completeIntradayPath": false,
+        "canTrade": false,
+        "canTrain": false,
+        "basis": "same-plan-version/source/mode/lot and continuous session; archive prefix at original trigger",
+        "reason": "仅原触发前已保存的离散采样；首笔不是开盘价，未证实高低开、回踩支撑、逐笔路径或成交"
+      }
+    },
+    "current": null
+  },
+  "viewerAllowed": false,
+  "views": [
+    {
+      "route": "/nova/index.html",
+      "width": 1536,
+      "height": 1000,
+      "overflow": 0,
+      "reviewResponses": [
+        200
+      ],
+      "external": [],
+      "writes": []
+    },
+    {
+      "route": "/nova/index.html",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "reviewResponses": [
+        200
+      ],
+      "external": [],
+      "writes": []
+    }
+  ]
+}

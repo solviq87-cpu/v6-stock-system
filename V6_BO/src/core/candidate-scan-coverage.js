@@ -145,6 +145,11 @@ function twoDayTurnover(stock,bars,day){
   const date=bars[i]?.date;
   if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||i&&date<=bars[i-1].date)return null;
  }
+ // Restore exact ties before the stable rank sort. Only use scaled
+ // integers when both provider decimals round-trip without losing digits.
+ const scale=1e6,a=Math.round(stock.turnover*scale),b=Math.round(previous*scale);
+ if(Number.isSafeInteger(a+b)&&a/scale===stock.turnover&&b/scale===previous)
+  return (a+b)/(2*scale);
  return (stock.turnover+previous)/2;
 }
 

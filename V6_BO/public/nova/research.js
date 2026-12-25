@@ -1377,7 +1377,10 @@ function workbench(ctx,title,description,inputs=[]){
       // This opt-in is for a workbench with its own immutable file input.
       // File changes and identity/route cancellation still invalidate the result.
       if(manualScope){
-        if(manualScope.key && manualScope.key===manualScope.read())return;
+        // An editor can query a provider without a local archive (undefined).
+        // A receipt-only update is unrelated. A denied scope (null) is never stable.
+        if((manualScope.key || (manualScope.key===undefined && preserveManual)) &&
+           manualScope.key===manualScope.read())return;
         manualScope=null;
       }else if(preserveManual||independentInput)return;
       stopWaiting();revision++;
@@ -1486,7 +1489,7 @@ function desk(ctx){
   const o=workbench(ctx,'观测市场环境','自动读取盘面宽度，核对交易日、覆盖范围及来源。',[observed.element]);
   o.action('验证市场观测',async({signal})=>observed.chosen()?request(ctx,'/api/research/observed-regime',await observed.read(),signal):automaticMarket(ctx,signal),{
     archive:'market',clearOnRead:true,isIndependentInput:()=>observed.chosen(),
-    scopeKey:()=>observed.chosen()?null:publishedScope(ctx.state)?.key??researchBreadthScope(ctx.state)?.key,
+    scopeKey:()=>observed.chosen()?null:publishedScope(ctx.state)?.key??researchBreadthScope(ctx.state)?.key??null,
     resultIssue:data=>data.analysis?.usable===false?data.analysis.reason:null,
     render:data=>{
       const report=renderReport(data,ctx);

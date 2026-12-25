@@ -9,7 +9,7 @@ import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.m
 import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
-import {createPoolEvidence,originalRules,ruleCard} from './pool-evidence.mjs';
+import {createPoolEvidence,originalRules,ruleCard,originalMovement,movementUntil} from './pool-evidence.mjs';
 import {mountFourteen} from './close-fourteen.mjs';
 import {verifiedArchiveBreadth,retainedReviewUrl,checkedPage,closeUrl,digestUrl,digestFacts,bindScan,quantResearchClock,matchScopeText,reconciledQuantStages,completeQuantInputs,liveMatchPageIssue,checkRuleWindow,matchedCloseMarket,sectorFacts,scanFacts,scanOmissionFacts} from './close-scan-panel.mjs';
 import {writeWatch,validWatchList} from './account-write.mjs';
@@ -426,15 +426,20 @@ export function sectorRoleCards(state,day,ctx) {
 export function nextPlanCards(state,day,ctx) {
  const plan=state.nextplan,sourceDay=poolArchiveDate(plan?.date);
  if(!sourceDay)return note('未取得可核验的计划生成日，不能判定为零命中。需补同日扫描及计划记录后核对。');
- if(plan?.plan?.date!=null&&poolArchiveDate(plan.plan.date)!==sourceDay||
-    plan?.plan?.applyDate!=null&&poolArchiveDate(plan.plan.applyDate)!==poolArchiveDate(plan.applyDate))
+ // Missing calendar coverage is represented by the server's 下一交易日 marker.
+ // Never reinterpret a corrupt date as that marker or guess the next open day.
+ const apply=poolArchiveDate(plan.applyDate),nested=plan.plan?.applyDate;
+ const malformed=value=>value!=null&&value!==''&&value!=='下一交易日'&&!poolArchiveDate(value);
+ if(plan.plan?.date!=null&&poolArchiveDate(plan.plan.date)!==sourceDay||
+    malformed(plan.applyDate)||malformed(nested)||
+    nested!=null&&poolArchiveDate(nested)!==apply||
+    apply&&(apply<=sourceDay||[0,6].includes(new Date(apply).getUTCDay())))
   return note('计划日期冲突，暂停展示，待核对原计划。');
  if(!day||sourceDay!==day)return note('次日计划生成日 '+(sourceDay||'未知')+'，未与本次复盘一致，暂不混入。');
  const picked=plan.plan?.picked??plan.picked;
- const apply=poolArchiveDate(plan.applyDate);
  const rows=[...(Array.isArray(picked)?picked:[]),...(Array.isArray(plan.relay)?plan.relay:[])];
  const values=(arr,alt)=>Array.isArray(arr)&&arr.length?arr.join('；'):alt||'未返回';
- return h('div',{class:'fy-stack'},h('p',{},'生成日 '+sourceDay+' · 适用 '+(apply&&apply>day?apply:'下一交易日（日期待核验）')),
+ return h('div',{class:'fy-stack'},h('p',{},'生成日 '+sourceDay+' · 适用 '+(apply||'下一交易日（日期待核验）')),
   rows.length?rows.map(row=>{
    const p=row?.participationPlan;
    const stop=p?.state==='invalid'||p?.state==='over-limit'||p?.monitoringDegraded||
@@ -1198,6 +1203,8 @@ export function momentumReasons(c){
 // The producer may shorten the validity window for auxiliary inputs.
 // Expire the whole live result, including mixed hits, not just its explanation.
 export function poolExpiry(key,data,now=Date.now()){
+ if(key==='movement'&&data.movementUntil!=null)
+  return {deadline:data.movementUntil+1,message:'异动扫描已过期，原记录仅供回查，请读取最新批次。'};
  if(data.marketFrozen===true||data.freezeUnavailable===true)return null;
  if(key==='shortline'&&(data.screening?.bound===true||data.candidates?.length)){
   const at=data.screening?.stockSnapshotAt,close=baseWindowClose(now);
@@ -1569,11 +1576,12 @@ export function renderOpportunities(route,ctx) {
  function expirePool(){
   if(!liveExpiry)return;
   const {message}=liveExpiry;
+  if(active[0]==='movement')evidence?.update(ctx.state,true);
   clearPoolResult();
   delete status.dataset.poolOutcome;
   status.textContent=message;
  }
- const poolTimer=['intraday','wash','shortline'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
+ const poolTimer=['intraday','wash','shortline','movement'].includes(active[0])?createExpiryRepaint({signal:ctx.signal,repaint:expirePool}):null;
  let researchBatch=null;
  const researchNote=h('p',{class:'fy-note','aria-live':'polite'});
  const researchExpiry=createExpiryRepaint({signal:ctx.signal,repaint:paintResearchClock});
@@ -1604,7 +1612,7 @@ export function renderOpportunities(route,ctx) {
  const readTime=curated?h('time',{class:'fy-muted','data-system-picks-read-time':'true'}):null;
  // Explicit editor action only. Polls, board selections, pagination and
  // automatic retries stay on the original publication read path.
- const canRecompute=()=>ctx.canEdit===true&&ctx.role==='edit'&&!ctx.readOnlyPreview&&!ctx.signal.aborted&&
+ const canRecompute=()=>ctx.connected!==false&&ctx.canEdit===true&&ctx.role==='edit'&&!ctx.readOnlyPreview&&!ctx.signal.aborted&&
   ctx.state?.trading===true&&!ctx.state?.closeSession;
  let recomputing=false;
  const executablePool=['quant','auction','intraday','wash'].includes(active[0]);
@@ -1615,7 +1623,10 @@ export function renderOpportunities(route,ctx) {
    try{await load(false,false,true);}
    finally{recomputing=false;recompute.disabled=!canRecompute();}
   },'quiet'):null;
- if(recompute)recompute.disabled=!canRecompute();
+ if(recompute){
+  recompute.disabled=!canRecompute();
+  ctx.onConnection?.(()=>{recompute.disabled=recomputing||!canRecompute();});
+ }
  const refreshResults=button(curated?'刷新结果':'读取最新结果',()=>curated||ctx.state?.closeSession?ctx.refresh({showSuccess:false}):load(),'primary');
  if(curated)view.append(
   h('header',{class:'fy-view-heading'},h('div',{},h('h1',{},active[1]),h('p',{},active[2])),refreshResults),
@@ -1746,8 +1757,9 @@ export function renderOpportunities(route,ctx) {
      if(!recalculate)params.set('publishedOnly','1');
     }
     const url=active[3]+'?'+params;
-    data=recalculate?await ctx.api(url,{method:'POST',body:{},signal:ctx.signal,timeoutMs:60000}):
-     await ctx.readPool(active[0]+':'+requestedBoard,()=>ctx.api(url,{signal:ctx.signal,timeoutMs:60000}),{append});
+    data=await ctx.readPool(active[0]+':'+requestedBoard,()=>ctx.api(url,{
+     ...(recalculate?{method:'POST',body:{}}:{}),signal:ctx.signal,timeoutMs:60000
+    }),{append,recalculate});
     if(ctx.signal.aborted||turn!==loadGeneration)return;
     if(recalculate){
      if(auctionHost&&canRecompute()&&!data?.marketFrozen&&!data?.snapshotRetained&&
@@ -1935,7 +1947,7 @@ function trendPublication(basis,items){
  return p;
 }
 
-export function poolStateResult(pool,state) {
+export function poolStateResult(pool,state,now=Date.now()) {
  const key=pool[3].slice(6);
  if(boardPoolHeld(state,key))return {items:[],snapshotDay:null,boardHeld:true};
  let items=rowsFrom(key==='focused'?state.dashboard?.rows:state[key]);
@@ -1949,6 +1961,15 @@ export function poolStateResult(pool,state) {
   });
  }
  const isSnapshot=state.isSnapshot||state.dashboard?.isSnapshot;
+ if(key==='abMove'){
+  const scan=originalMovement(state.abMove,now);
+  if(!scan)return {items:[],snapshotDay:null,isSnapshot,note:'异动原批次未核实，待重新读取。'};
+  const until=movementUntil(scan);
+  if(until!=null&&now>until)return {items:[],snapshotDay:null,isSnapshot,note:'异动扫描已过期，原记录仅供回查。'};
+  const days=new Set(items.map(r=>r.evidenceDay));
+  return {items,isSnapshot,snapshotDay:days.size===1?items[0].evidenceDay:null,
+   movementUntil:until,totalScanned:scan.totalScanned};
+ }
  if(['trendScan','steadyUp','ztPre'].includes(key)){
   const basis=state[key+'Basis'],p=trendPublication(basis,items);
   if(!items.length){

@@ -337,6 +337,15 @@ def export(out, sha=None):
             routes.append([k,obj,t['read'],exclusive(k),proof,other,latest['routes'][obj.split()[0]],pass_file,links(k)])
         for card,value in t.get('fields',{}).items():
             fields.append([card,k,obj,value,'是' if value=='ok' else '否',proof,other,observed[k,card],exclusive(k),pass_file,links(k)])
+    # The original browser capture predates the single-run field sample.
+    # Keep it separately attributed, including cards without a GET contract.
+    page_report=tasks['REPORT03'].get('pageChecklistProof')
+    headings=''
+    if page_report:
+        pages=json.loads(read(page_report))['cards']
+        require(len(pages)==40 and all(len(row)>1 and row[0].startswith(f'C{i:02d} ')
+                for i,row in enumerate(pages,1)), '卡片原页面记录缺失或串卡')
+        headings='|历史页面原件|历史页面标题|历史页面逐行记录（不计入单轮）|单轮缺口中累计曾符合|单轮核对原件|本次清单提交'
     for i in range(1,41):
         k = f'C{i:02d}'
         t = tasks[k]
@@ -349,6 +358,11 @@ def export(out, sha=None):
                       len(subset)-len(single_gaps) if subset else '未纳入','、'.join(single_gaps),
                       len(post_ids),'、'.join(fid for fid in post_ids if not tasks[fid]['signed']),
                       t['basis'],meta[k]['未完动作或边界']])
+        if page_report:
+            page=pages[i-1]
+            lost=[r[1] for r in subset if r[3]=='ok' and r[7]!='ok']
+            cards[-1].extend([page_report,page[0],json.dumps(page[1:],ensure_ascii=False),
+                              '、'.join(lost),pass_file if subset else '未纳入',sha])
     save('post-fields.csv','卡片|原编号|写入契约|当前互斥状态|核验依据|证据索引|原验收边界',
          ([card,k,meta[k]['独立验收对象'],exclusive(k),tasks[k]['basis'],links(k),meta[k]['未完动作或边界']]
           for (card,_,_),k in sorted(writes.items())))
@@ -356,7 +370,7 @@ def export(out, sha=None):
     require(len(fields)==sum(r[4] for r in cards)==297 and sum(r[3]=='ok' for r in fields)==ledger['totals']['exactFields'],
             '字段位置或结果不符')
     save('FAYO-1149.csv','原编号|模块|原验收对象|当前互斥状态|正式签收|候选依据|本次或既有核对|接口读取|字段逐卡结果|补充核验|仍需外部条件|授权或资料|候选提交|原归并引用|原要求定位|复核缺口|证据入库提交与时间|依赖或已核依据|下一复验窗口|全部关联证据',rows)
-    save('40-cards.csv','卡片|原要求|整卡互斥状态|累计严格符合|读取字段位置|累计未符合编号与状态|整卡关联证据|签收|单轮严格符合|单轮未符合编号与状态|写入字段位置|未签收写入字段|当前依据|原验收边界',cards)
+    save('40-cards.csv','卡片|原要求|整卡互斥状态|累计严格符合|读取字段位置|累计未符合编号与状态|整卡关联证据|签收|单轮严格符合|单轮未符合编号与状态|写入字段位置|未签收写入字段|当前依据|原验收边界'+headings,cards)
     save('297-fields.csv','卡片|原编号|原契约|累计逐卡实测|累计符合|证据文件|补充证据|单轮实测|字段任务互斥状态|单轮原件|全部关联证据',sorted(fields))
     save('68-routes.csv','原编号|原接口|累计读取|业务互斥状态|证据文件|补充证据|单轮读取|单轮原件|全部关联证据',routes)
     # Old commit exports must remain reproducible for independent review.
@@ -397,13 +411,53 @@ def export(out, sha=None):
                     elif k=='SYS46':
                         when='若12月22日冻结，随后60个交易日暂估2027-03-25，实际起点待证'
                 elif t['state']==3 or k in ('C12','FD104','MD36'):
-                    when='最早2026-12-23开市且出现合格触发，未触发则顺延'
+                    when='下一实际连续交易窗口，需真实触发，未触发则顺延'
                     if t['state']==3:
                         need=basis
                 if k not in external and t.get('reviewWindow'):
                     when=t['reviewWindow']
                 yield [k,m['独立验收对象'],exclusive(k),group,m['复用分类'],basis,need,when,links(k) or m['代码或证据入口']]
         save('closure-remaining.csv','原编号|任务|状态|依赖或模块|原复用分类|已有进展与阻断|解除条件|最早复验（北京时间）|证据或入口',remaining_rows())
+        actions='fayo-1149-closure-actions.json'
+        if actions in snapshots:
+            routes_by_id={}
+            for g in json.loads(read(actions)):
+                for key in g['ids']:
+                    require(key in tasks and key not in routes_by_id,'执行分流原号重复或未知 '+key)
+                    routes_by_id[key]=(g['mode'],g['action'])
+            def assignments():
+                for k,title,status_name,group,_,basis,need,when,source in remaining_rows():
+                    state=tasks[k]['state']
+                    if state==3: mode,action='原盘中待验',need
+                    elif state==5: mode,action='原外部阻断',need
+                    else: mode,action=routes_by_id[k]
+                    yield [k,title,status_name,mode,action,basis,need,when,source,sha]
+            save('closure-actions.csv','原编号|任务|互斥状态|本轮可执行性|本轮处理|已有依据|具体缺口与复核条件|最早复验（北京）|证据或入口|受测提交',assignments())
+            if tasks['UI13'].get('openPostIndex')=='post-open.csv':
+                # A shared write can appear on several cards. Keep all entry
+                # points but only one work item per unsigned original field.
+                locations={}
+                for (card,_,_),key in sorted(writes.items()):
+                    locations.setdefault(key,[]).append(card)
+                require(len(locations)==87,'写入原编号分母不符')
+                save('post-open.csv','原编号|卡片位置|接口|原契约|状态|执行条件|已核依据|缺口|最早复验|证据或入口|提交',
+                     ([key,'、'.join(locations[key]),title.split()[2],title,status,mode,basis,need,when,source,version]
+                      for key,title,status,mode,_,basis,need,when,source,version in assignments() if key in locations))
+            if tasks['REPORT14'].get('ci231Proof'):
+                ready=[]
+                for k,title,state,mode,action,basis,need,when,source,version in assignments():
+                    if mode!='提交复核':
+                        continue
+                    require(state=='候选完成' and proofs[k] and all(f in snapshots for f in proofs[k]),
+                            '复核必须为未签候选且有原件 '+k)
+                    ready.append([k,meta[k]['执行模块'],title,action,basis,need,source,version])
+                save('ready-review.csv','原编号|模块|原验收对象|本次复核范围|本轮证据|复核边界|包内原件|提交版本',ready)
+    repairs=tasks['REPORT12'].get('repairProof')
+    if repairs:
+        report=json.loads(read(repairs))
+        save('repairs.csv','关联原号|问题|根因|修复|验证与边界|修复提交|涉及文件|验证原件|起始提交（不含）|截至提交',
+             ([' '.join(row['ids']),row['issue'],row['cause'],row['repair'],row['result'],row['commit'],
+               ' '.join(row['files']),' '.join(row['evidence']),report['base'],report['through']] for row in report['rows']))
     def review_rows(keys):
         return ([k,baseline[k]['originalTask'],exclusive(k),reviewed[k]['group'],reviewed[k]['previousGap'],
                  decisions[k][5] if intraday is not None and k in decisions else reviewed[k]['action'],
@@ -429,6 +483,9 @@ def export(out, sha=None):
             z.write(path,path.name)
         for path in ['AGENTS.md','docs/requirements/fayo-stock-deep-analysis.md',
                      'docs/requirements/fayo-online-ai-integration.md','docs/validation/fayo-1149-handoff-latest.md']:
+            z.writestr(path,git('show',sha+':'+path))
+        if tasks['REPORT04'].get('rankMatrixProof'):
+            path='docs/validation/fayo-1149-handoff-199.md'
             z.writestr(path,git('show',sha+':'+path))
         z.writestr('original/data-source-registry-2026.json',registry)
         for name in ['source-review.csv','items.csv','scope.csv','overlaps.csv','counts.csv']:

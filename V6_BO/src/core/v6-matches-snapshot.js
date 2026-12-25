@@ -163,7 +163,12 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
         const checksum=archiveDigest(body),text=JSON.stringify({...body,checksum});
         if(Buffer.byteLength(text)>MAX_ARCHIVE_BYTES)throw Error('snapshot too large');
         fs.mkdirSync(path.dirname(file),{recursive:true});
-        require('../server/settings-paths').writePrivateSettings(file,text,{beforeRename:guardArchive});
+        // Two first writers can both observe ENOENT before either rename.
+        // Keep the guard through staged writes, rename and any rollback.
+        const guard=require('./account-process-lock').acquireAccountGuard(file,'命中快照正在写入');
+        try{
+          require('../server/settings-paths').writePrivateSettings(file,text,{beforeRename:guardArchive});
+        }finally{fs.closeSync(guard);}
         priorDigest=digest(text);
         archiveChecksum=checksum;
         archiveStatus='saved';

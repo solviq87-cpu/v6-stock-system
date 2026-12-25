@@ -93,16 +93,25 @@ async function auditOnce({github,owner,repo,pr},previous,waitForPush=false){
    const retry=shas.filter(sha=>failed.has(sha.slice(0,12)));
    if(retry.length&&retry.length<shas.length){
      const probe=await auditReceipts({github,owner,repo,shas:retry});
-     if(!probe.ok)return {...previous,failures:probe.failures,passed:n-probe.failures.length};
+     if(!probe.ok)return {...previous,failures:probe.failures,passed:previous.statusesOnly?0:n-probe.failures.length};
    }
  }
- const result=await auditReceipts({github,owner,repo,shas});
+ const result=await auditReceipts({github,owner,repo,shas,preflight:waitForPush});
  if(result.ok)ensure((await current()).commits===n,'pr-commit-count-changed');
  return {...result,head:pr.head.sha};
 }
 // GitHub's Status.context returns the current value for the named context.
 // Resolve by immutable OID, never by branch or by searching for a green run.
-async function bulkReceipts(github,owner,repo,shas){
+function checkedAttempt(record){
+ if(!record)pending('missing-smoke-status');
+ ensure(record.creator?.login==='github-actions[bot]','unexpected-status-source');
+ const runRef=parseRunUrl(record.target_url);
+ ensure(runRef,'untrusted-status-run-link');
+ if(record.state==='pending')pending('smoke-status-pending');
+ ensure(record.state==='success','failed-smoke-status');
+ return runRef;
+}
+async function bulkReceipts(github,owner,repo,shas,preflight){
  const records=new Map(),runs=new Map(),needed=new Set();
  for(let start=0;start<shas.length;start+=50){
   const batch=shas.slice(start,start+50);
@@ -129,6 +138,17 @@ async function bulkReceipts(github,owner,repo,shas){
     creator:{login:trusted?'github-actions[bot]':null}});
   });
  }
+ // During PR polling, missing or invalid statuses already rule out a
+ // pass. Do not spend hundreds of job reads or credit unverified SHAs.
+ // The final successful sweep still checks every run and exact attempt.
+ if(preflight){
+  const failures=[];
+  for(const [sha,record] of records){
+   try{checkedAttempt(record);}
+   catch(error){failures.push({sha:sha.slice(0,12),reason:error.message,retryable:error.retryable===true});}
+  }
+  if(failures.length)return {blocked:{ok:false,checked:shas.length,passed:0,failures,statusesOnly:true}};
+ }
  // This index only saves per-run metadata requests. Missing older runs are
  // read individually. Jobs are always fetched for the precise run attempt.
  for(let page=1;needed.size&&page<=10;page++){
@@ -144,11 +164,12 @@ async function currentStatus(github,owner,repo,sha){
  ensure(raw.data.length<100,'status-pagination-not-covered:'+sha.slice(0,12));
  return statusCandidate(raw.data);
 }
-async function auditReceipts({github,owner,repo,shas}){
+async function auditReceipts({github,owner,repo,shas,preflight=false}){
  const failures=[];
  const cache=new Map();
  const bulk=shas.length>250&&typeof github.graphql==='function'?
-   await bulkReceipts(github,owner,repo,shas):null;
+   await bulkReceipts(github,owner,repo,shas,preflight):null;
+ if(bulk?.blocked)return bulk.blocked;
  let cursor=0,limited=false;
  async function worker(){
   while(cursor<shas.length){
@@ -159,12 +180,7 @@ async function auditReceipts({github,owner,repo,shas}){
    }
    try{
      const record=bulk?bulk.records.get(sha):await currentStatus(github,owner,repo,sha);
-     if(!record)pending('missing-smoke-status');
-     ensure(record.creator?.login==='github-actions[bot]','unexpected-status-source');
-     const runRef=parseRunUrl(record.target_url);
-     ensure(runRef,'untrusted-status-run-link');
-     if(record.state==='pending')pending('smoke-status-pending');
-     ensure(record.state==='success','failed-smoke-status');
+     const runRef=checkedAttempt(record);
      const key=runRef.run_id+'/'+runRef.attempt_number;
      let saved=cache.get(key);
      if(!saved){

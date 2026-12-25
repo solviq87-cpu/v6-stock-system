@@ -416,13 +416,29 @@ export function checkedNoticeReview(reply,row){
  if(!['code','kind','quoteAt','observationId','alertId'].every(k=>old[k]===ref[k])||
     !Number.isFinite(old.price)||old.price<=0||!['unknown','historical','waiting','blocked','observed'].includes(r.status))
   throw Error('计划与原始通知不一致');
+ // Mirror the original observer's quote -> receipt -> observation order.
+ // Legacy archives can lack the entire timing block, never just part of it.
+ const timed=q=>Number.isSafeInteger(q.receivedAt)&&Number.isSafeInteger(q.observedAt)&&
+   q.quoteAt<=q.receivedAt&&q.receivedAt<=q.observedAt&&q.observedAt<=r.checkedAt&&q.observedAt-q.quoteAt<=15000;
+ if(['receivedAt','observedAt','originalQuoteValidUntil'].some(k=>Object.hasOwn(old,k))&&
+    (!timed(old)||old.originalQuoteValidUntil!==old.quoteAt+15000))
+  throw Error('原计划报价与观察时点不一致');
  const point=r.current;
- if(point!=null&&(!Number.isFinite(point.price)||point.price<=0||!hash(point.observationId)||
-    !Number.isSafeInteger(point.quoteAt)||point.quoteAt<old.quoteAt||point.quoteAt>r.checkedAt||
-    point.validUntil!==point.quoteAt+15000||point.validUntil<r.checkedAt)||
-    ['waiting','observed','blocked'].includes(r.status)&&!point||
-    r.status==='observed'&&(point?.sameOriginalContext!==true||point.conditionObserved!==true||point.gate!==true))
+ if(point==null){
+  if(!['historical','unknown'].includes(r.status))throw Error('本次计划复核缺少同批次有效报价');
+  return r;
+ }
+ if(!Number.isFinite(point.price)||point.price<=0||!hash(point.observationId)||!Number.isSafeInteger(point.quoteAt)||
+    point.quoteAt<old.quoteAt||point.quoteAt===old.quoteAt&&point.price!==old.price||!timed(point)||
+    point.validUntil!==point.quoteAt+15000||point.validUntil<r.checkedAt)
   throw Error('本次计划复核缺少同批次有效报价');
+ // A precheck belongs only to the original lot. Its outcome is distinct
+ // from whether the price condition still holds when the user reads it.
+ if(typeof point.sameOriginalContext!=='boolean'||typeof point.conditionObserved!=='boolean'||
+    ![true,false,null].includes(point.gate)||!point.sameOriginalContext&&(point.conditionObserved||point.gate!==null))
+  throw Error('当前计划批次与预检不一致');
+ const expected=!point.conditionObserved?'waiting':point.gate===true?'observed':point.gate===false?'blocked':'unknown';
+ if(r.status!==expected)throw Error('计划状态与本次条件及预检不一致');
  return r;
 }
 

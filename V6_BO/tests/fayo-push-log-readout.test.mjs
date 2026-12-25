@@ -268,3 +268,28 @@ test('channel card limits its output to verified masks and keeps independent cha
    assert.equal(channelSummary(invalid).revision,null);
  }
 });
+
+test('plan detail cross-checks current and historical clocks, context and precheck state',async()=>{
+ const {checkedNoticeReview:check}=await import('../public/nova/push-log-readout.mjs');
+ const ref={code:'600418',kind:'entry',quoteAt:10000,deliveryId:'a'.repeat(64),alertId:'b'.repeat(64),
+   accountEpoch:'c'.repeat(64),observationId:'d'.repeat(64)};
+ const row={extra:{planNotice:ref,signalRefs:[{code:ref.code,type:'plan-entry',ts:ref.quoteAt,signalId:ref.alertId}]}};
+ const original={...ref,price:10,receivedAt:10010,observedAt:10020,originalQuoteValidUntil:25000};
+ const current={price:10,quoteAt:15000,receivedAt:15010,observedAt:15020,validUntil:30000,observationId:'e'.repeat(64),
+   sameOriginalContext:true,conditionObserved:true,gate:true};
+ const read=(status,point,old=original)=>check({ok:true,deliveryId:ref.deliveryId,result:{status,current:point,
+   original:old,reason:'review',checkedAt:30000,canTrade:false,accountMutated:false}},row);
+ assert.equal(read('observed',current).current,current);
+ assert.equal(read('waiting',{...current,conditionObserved:false,gate:false}).status,'waiting');
+ assert.equal(read('blocked',{...current,gate:false}).status,'blocked');
+ assert.equal(read('unknown',{...current,gate:null}).status,'unknown');
+ for(const status of ['waiting','blocked','historical','unknown'])assert.throws(()=>read(status,current));
+ for(const patch of [{receivedAt:14999},{observedAt:15009},{observedAt:30001},{receivedAt:null},{sameOriginalContext:false}])
+   assert.throws(()=>read('observed',{...current,...patch}));
+ for(const patch of [{originalQuoteValidUntil:25001},{observedAt:25001},{receivedAt:9999}])
+   assert.throws(()=>read('historical',null,{...original,...patch}));
+ const later={...original,quoteAt:ref.quoteAt,price:11,validUntil:25000,receivedAt:10001,observedAt:10002,
+   sameOriginalContext:true,conditionObserved:true,gate:true};
+ assert.throws(()=>check({ok:true,deliveryId:ref.deliveryId,result:{status:'observed',current:later,
+   original,reason:'review',checkedAt:20000,canTrade:false,accountMutated:false}},row));
+});

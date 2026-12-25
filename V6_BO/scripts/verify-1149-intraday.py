@@ -172,21 +172,42 @@ def inspect_market(state,diag,now):
     return found
 
 
+def pool_quote_issue(row,stamp,now):
+    if not isinstance(row,dict):return 'invalid'
+    proof=row.get('currentCardObservation')
+    if proof is None:return 'missing'
+    if not isinstance(proof,dict):return 'invalid'
+    q=proof.get('quote')
+    if q is None:return 'missing'
+    if not isinstance(q,dict):return 'invalid'
+    if proof.get('snapshotVersion')!=stamp['snapshotVersion']:return 'differentVersion'
+    if not counts(q.get('quoteAt')):return 'invalid'
+    if q['quoteAt']>now:return 'future'
+    if now-q['quoteAt']>15000:return 'expired'
+    if any(q.get(k) for k in ('sourceConflict','quoteSourceConflict','stale','simulated','missingReason')):
+        return 'disputed'
+    if not (isinstance(q.get('code'),str) and re.fullmatch('[0-9]{6}',q['code']) and q['code']==row.get('code')
+            and type(q.get('price')) in (float,int) and math.isfinite(q['price']) and q['price']>0
+            and counts(q.get('receivedAt'),q.get('publishedAt'),proof.get('publishedAt'))
+            and isinstance(q.get('quoteSource'),str) and q['quoteSource'].strip()
+            and q.get('quoteStatus')=='recent-unverified' and q.get('canTrade') is q.get('canNotify') is False
+            and q.get('priceBasis') in (None,'unadjusted') and not q.get('verifiedLive')):return 'invalid'
+    if not proof.get('snapshotVersion') or not (proof['publishedAt']==q['publishedAt']==
+            stamp.get('stockSnapshotAt',stamp['publishedAt'])<=stamp['publishedAt']):return 'differentPublication'
+    if not q['quoteAt']<=q['receivedAt']<=q['publishedAt']<=now:return 'invalidClock'
+    current=session(now)
+    if not current or q.get('tradeDate')!=current[0] or session(q['quoteAt'])!=current:return 'differentSession'
+
+
 def pool_sample(payload,stamp,now):
+    if not isinstance(payload,dict):return
     rows=payload.get('items')
-    if (not session(now) or not rows or payload.get('marketFrozen') or payload.get('snapshotRetained') or
-        payload.get('locked') or payload.get('ok') is False): return
-    for row in rows:
-        proof=row.get('currentCardObservation') or {}
-        q=proof.get('quote') or {}
-        if not (isinstance(q,dict) and q and q.get('code')==row.get('code') and q.get('tradeDate')==session(now)[0]
-                and type(q.get('price')) in (float,int)
-                and counts(q.get('quoteAt'),q.get('receivedAt'),q.get('publishedAt'))
-                and proof.get('snapshotVersion') and proof.get('publishedAt')
-                and q.get('quoteSource') and q.get('price')>0 and q.get('quoteStatus')=='recent-unverified'
-                and proof['snapshotVersion']==stamp['snapshotVersion'] and proof['publishedAt']==q['publishedAt']==stamp.get('stockSnapshotAt',stamp['publishedAt'])<=stamp['publishedAt']
-                and q['quoteAt']<=q['receivedAt']<=q['publishedAt']<=now and now-q['quoteAt']<=15000
-                and session(q['quoteAt'])==session(now) and q.get('canTrade') is q.get('canNotify') is False): return
+    if (not session(now) or not isinstance(rows,list) or not rows or payload.get('marketFrozen')
+            or payload.get('snapshotRetained') or payload.get('locked') or payload.get('ok') is False
+            or payload.get('stockSnapshotVersion',stamp['snapshotVersion'])!=stamp['snapshotVersion']
+            or payload.get('stockSnapshotAt',stamp.get('stockSnapshotAt',stamp['publishedAt']))!=
+               stamp.get('stockSnapshotAt',stamp['publishedAt'])):return
+    if any(pool_quote_issue(row,stamp,now) for row in rows) or len({r['code'] for r in rows})!=len(rows):return
     return dict(version=stamp['snapshotVersion'],rows=len(rows),at=now,
         quotes=[r['currentCardObservation']['quote'] for r in rows])
 
@@ -199,7 +220,7 @@ def matched_recompute(data,stamp,now,cards):
     by_code={c['code']:c for c in cards}
     for row,q in zip(data['items'],sample['quotes']):
         card=by_code.get(row['code'])
-        if (not card or q.get('verifiedLive') is not False or q.get('priceBasis') not in (None,'unadjusted')
+        if (not card or card.get('visible') is not True or q.get('verifiedLive') is not False or q.get('priceBasis') not in (None,'unadjusted')
                 or not isinstance(row.get('price'),(float,int)) or row['price']<=0
                 or card['current']!=q['price'] or card['record']!=row['price']):
             return None
@@ -417,6 +438,7 @@ def batch_screen(page,base,token,width,a,*,offline_replay=False):
 
 def pool_gap(payload,stamp,at):
     """Only classify failed observations. Never turn a partial read into a pass."""
+    if not isinstance(payload,dict):return dict(reason='invalid-response',rows=0)
     rows=payload.get('items')
     if not isinstance(rows,list) or not rows:
         gap=dict(reason='empty-or-unavailable',rows=0)
@@ -427,11 +449,14 @@ def pool_gap(payload,stamp,at):
         return gap
     counts=dict(missing=0,differentVersion=0,expired=0)
     for row in rows:
-        proof=row.get('currentCardObservation') or {}
-        quote=proof.get('quote') or {}
-        if not quote:counts['missing']+=1
-        elif proof.get('snapshotVersion')!=stamp['snapshotVersion']:counts['differentVersion']+=1
-        elif isinstance(quote.get('quoteAt'),int) and at-quote['quoteAt']>15000:counts['expired']+=1
+        issue=pool_quote_issue(row,stamp,at)
+        if issue:counts[issue]=counts.get(issue,0)+1
+        if issue=='missing' and (row.get('currentCardObservation') or {}).get('baseQuote'):
+            counts['baseOnly']=counts.get('baseOnly',0)+1
+    if payload.get('stockSnapshotVersion',stamp['snapshotVersion'])!=stamp['snapshotVersion']:
+        counts['otherPoolVersion']=True
+    if 'stockSnapshotAt' in payload and payload['stockSnapshotAt']!=stamp.get('stockSnapshotAt',stamp.get('publishedAt')):
+        counts['otherPoolPublication']=True
     return dict(reason='unverified',rows=len(rows),**counts)
 
 
@@ -442,6 +467,9 @@ def observed_post_rows(rows):
     result=[]
     for row in rows:
         record=project(row,'code price quoteAt quoteSource score canTrade canNotify quoteUse historyThrough historyScope historySource historyReceivedAt')
+        speed=row.get('speedObservation')
+        if isinstance(speed,dict):
+            record['speedObservation']=project(speed,'kind source field unit code price priceBasis value quoteAt receivedAt recordId priceRecordId supplemented')
         opening=row.get('openingEvidence')
         if isinstance(opening,dict):
             record['openingEvidence']=project(opening,'code price quoteAt receivedAt amount source')
@@ -497,7 +525,66 @@ def recompute_receipt(data,stamp,now,panel,cards):
                 bodySha256=hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':')).encode()).hexdigest())
 
 
-def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gaps=None):
+def rendered_pool_cards(view):
+    return view.locator('.fy-stock-card[data-code]').evaluate_all("""els=>els.map(el=>{
+            const price=role=>{
+                const node=el.querySelector('[data-price-role='+role+'] strong');
+                if(!node?.checkVisibility({visibilityProperty:true,opacityProperty:true}))return null;
+                const raw=node.innerText.trim().replaceAll(',','');
+                return raw&&Number.isFinite(Number(raw))?Number(raw):null;
+            };
+            const speed=el.querySelector('[data-native-speed]');
+            const opening=el.querySelector('[data-opening-code]');
+            return {code:el.dataset.code,current:price('current'),record:price('record'),
+                visible:el.getClientRects().length>0,
+                nativeSpeed:speed?.dataset.nativeSpeed===el.dataset.code&&speed.getClientRects().length?speed.innerText:null,
+                opening:opening?.dataset.openingCode===el.dataset.code?opening.innerText:null,
+                reasons:[...el.querySelectorAll('.fy-reason-tags .fy-tag')].map(t=>t.innerText)};
+
+        })""")
+
+
+def alternate_layout(view,panel,data,stamp,width,first):
+    """Observe only responsive layout. Never use this as another POST or fresh price."""
+    other=1440 if width==390 else 390
+    view.set_viewport_size(dict(width=other,height=900))
+    actual=view.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(innerWidth))))")
+    if actual!=other or not panel.is_visible():return
+    text=panel.inner_text(timeout=1000)
+    cards=rendered_pool_cards(view)
+    now=clock()
+    if not 0<=now-stamp['stockSnapshotAt']<=600000:return
+    second=recompute_receipt(data,stamp,now,text,cards)
+    if (second and second['sameBatch'] and second['sameCodes'] and first['readout']==text
+            and first['bodySha256']==second['bodySha256'] and all(c['visible'] for c in cards)):
+        return dict(width=other,observedAt=now,rendered=cards,readout=text,
+                    fieldComparisons=second['fieldComparisons'],mode='same-page-resize')
+
+
+def native_screen(data,stamp,now,cards):
+    # Trigger only on a visible native receipt for this publication. A price
+    # movement or a valid current quote by itself cannot certify f22.
+    sample=matched_recompute(data,stamp,now,cards)
+    if not sample or data.get('stockSnapshotVersion')!=stamp['snapshotVersion'] or data.get('stockSnapshotAt')!=stamp.get('stockSnapshotAt'):
+        return
+    shown={c['code']:c for c in cards}
+    for row in data['items']:
+        p=row.get('speedObservation') or {}
+        card=shown[row['code']]
+        line=re.match(r'^东财 f22 原生涨速 ([0-9]+(?:[.][0-9]+)?)%',card.get('nativeSpeed') or '')
+        if not (isinstance(p,dict) and card.get('visible') and line and float(line[1])==p.get('value')
+                and p.get('kind')=='native' and p.get('source')=='eastmoney' and p.get('field')=='f22'
+                and p.get('unit')=='percent' and p.get('code')==row['code'] and p.get('price')==row['price']
+                and p.get('priceBasis')==row.get('priceBasis')=='unadjusted'
+                and all(isinstance(p.get(k),str) and re.fullmatch(r'[a-f0-9]{64}',p[k]) for k in ('recordId','priceRecordId'))
+                and type(p.get('value')) in (float,int) and math.isfinite(p['value']) and p['value']>=0
+                and counts(p.get('quoteAt'),p.get('receivedAt'),stamp.get('stockSnapshotAt'))
+                and row.get('quoteAt')==p['quoteAt']<=p['receivedAt']<=now
+                and now-p['quoteAt']<=15000 and session(p['quoteAt'])==session(now)):return
+    return dict(sample,records=observed_post_rows(data['items']))
+
+
+def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gaps=None,paired_post=None):
     mobile=width==390
     view=page.context.browser.new_page(service_workers='block',viewport=dict(width=width,height=900),
                                        has_touch=mobile,is_mobile=mobile)
@@ -520,55 +607,104 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
         else:
             with view.expect_response(lambda r:matching(r,'GET'),timeout=60000) as initial:
                 view.goto(entry,wait_until='domcontentloaded')
-            initial.value.json()
+            publication=initial.value.json()
+            if name=='wash' and not wash_ready(publication,stamp,clock()):return None
         if read_only:
             panel.filter(has_text='读取结果').wait_for()
         if session(clock())!=session(stamp['publishedAt']):return None
-        if not read_only:
-            with view.expect_response(lambda r:matching(r,'POST'),timeout=60000) as ack:
-                view.get_by_role('button',name='盘中重算本池',exact=True).click()
-            data=ack.value.json()
+        def capture(read_only,data,panel,gaps):
+            if not read_only:
+                if paired_post is not None:
+                    oldest=min(min(q['quoteAt'] for q in initial_sample['quotes']),
+                               min(r['speedObservation']['quoteAt'] for r in initial_sample['records']))
+                    remaining=15000-(clock()-oldest)
+                    if remaining<=0:return
+                with view.expect_response(lambda r:matching(r,'POST'),timeout=60000) as ack:
+                    view.get_by_role('button',name='盘中重算本池',exact=True).click(timeout=remaining if paired_post is not None else 15000)
+                data=ack.value.json()
+                now=clock()
+                if ack.value.status!=200 or data.get("locked") or data.get("ok") is False:
+                    if gaps is not None:
+                        gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,http=ack.value.status,
+                                         **pool_gap(data,stamp,now)))
+                    return None
+                panel=panel.filter(has_text='主动重算')
+                try:
+                    panel.wait_for(timeout=2000)
+                    panel.locator('summary').evaluate("el=>{if(!el.parentElement.open)el.click()}")
+                    panel.locator('p').first.wait_for(timeout=1000)
+                    readout=panel.inner_text()
+                except Exception:
+                    if gaps is not None:
+                        issue=view.locator('.fy-note:visible').filter(has_text='竞价共振未判定 · 当日竞价证据不可用')
+                        reason=issue.first.inner_text()[:180] if name=='auction' and issue.count() else None
+                        gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,missingReceipt=True,
+                                         displayedReason=reason,
+                                         **pool_gap(data,stamp,now)))
+                    return None
+            cards=rendered_pool_cards(view)
             now=clock()
-            if ack.value.status!=200 or data.get("locked") or data.get("ok") is False:
-                if gaps is not None:
-                    gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,http=ack.value.status,
-                                     **pool_gap(data,stamp,now)))
-                return None
-            panel=panel.filter(has_text='主动重算')
+            if name=='wash':
+                receipt=recompute_receipt(data,stamp,now,readout,cards)
+                if receipt:
+                    receipt.update(width=width,coverage=data.get('washCoverage'),until=data.get('baseResearchUntil'))
+                return receipt
+            sample=(native_screen if name=='intraday' else matched_recompute)(data,stamp,now,cards)
+            receipt={} if read_only else dict(postReceipt=recompute_receipt(data,stamp,now,readout,cards))
+            if not read_only:
+                post=receipt.get('postReceipt')
+                if not post or not post['sameBatch'] or not post['sameCodes']:sample=None
+            if not sample and gaps is not None:
+                first=receipt.get('postReceipt')
+                if first and first['sameBatch'] and first['sameCodes'] and now-stamp['publishedAt']>15000:
+                    # The instant window has closed. Keep the original even if resizing fails.
+                    try:
+                        layout=alternate_layout(view,panel,data,stamp,width,first)
+                        if layout:first['alternateLayout']=layout
+                    except Exception as error:
+                        first['layoutError']=type(error).__name__
+                gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,screenRows=len(cards),
+                                 **receipt,**pool_gap(data,stamp,now)))
+            return dict(sample,width=width,**receipt) if sample else None
+        initial_sample=capture(read_only,data if read_only else None,panel,gaps)
+        if (initial_sample and paired_post is not None and name=='intraday' and read_only
+                and re.fullmatch(r'http://127[.]0[.]0[.]1:[0-9]+',base)):
             try:
-                panel.wait_for(timeout=2000)
-                panel.locator('summary').evaluate("el=>{if(!el.parentElement.open)el.click()}")
-                panel.locator('p').first.wait_for(timeout=1000)
-                readout=panel.inner_text()
-            except Exception:
-                if gaps is not None:
-                    issue=view.locator('.fy-note:visible').filter(has_text='竞价共振未判定 · 当日竞价证据不可用')
-                    reason=issue.first.inner_text()[:180] if name=='auction' and issue.count() else None
-                    gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,missingReceipt=True,
-                                     displayedReason=reason,
-                                     **pool_gap(data,stamp,now)))
-                return None
-        cards=view.locator('.fy-stock-card[data-code]').evaluate_all("""els=>els.map(el=>{
-            const price=role=>{
-                const raw=el.querySelector('[data-price-role='+role+'] strong')?.textContent.trim().replaceAll(',','');
-                return raw&&Number.isFinite(Number(raw))?Number(raw):null;
-            };
-            const opening=el.querySelector('[data-opening-code]');
-            return {code:el.dataset.code,current:price('current'),record:price('record'),
-                visible:el.getClientRects().length>0,
-                opening:opening?.dataset.openingCode===el.dataset.code?opening.innerText:null,
-                reasons:[...el.querySelectorAll('.fy-reason-tags .fy-tag')].map(t=>t.innerText)};
-
-        })""")
-        now=clock()
-        sample=matched_recompute(data,stamp,now,cards)
-        receipt={} if read_only else dict(postReceipt=recompute_receipt(data,stamp,now,readout,cards))
-        if not sample and gaps is not None:
-            gaps.append(dict(version=stamp['snapshotVersion'],at=now,width=width,screenRows=len(cards),
-                             **receipt,**pool_gap(data,stamp,now)))
-        return dict(sample,width=width,**receipt) if sample else None
+                paired_post['screen']=capture(False,None,panel,paired_post['gaps'])
+            except Exception as exc:
+                paired_post['gaps'].append(dict(version=stamp['snapshotVersion'],width=width,at=clock(),error=type(exc).__name__))
+        return initial_sample
     finally:
         view.close()
+
+
+def radar_publication_stamp(acquisition,radar,read_at):
+    """Record a public queue observation, never infer a signal's origin from co-presence."""
+    if not isinstance(acquisition,dict) or not isinstance(radar,dict):return None
+    scan=radar.get('scanProgress')
+    c=scan.get('publicationCoverage') if isinstance(scan,dict) else None
+    listing=acquisition.get('listings')
+    if not isinstance(c,dict) or not isinstance(listing,dict) or radar.get('error'):return None
+    def digest(v):return isinstance(v,str) and bool(re.fullmatch('[a-f0-9]{64}',v))
+    if any(not digest(c.get(k)) or c[k]!=acquisition.get(k) for k in ('snapshotVersion','rosterSha256')):return None
+    if (c.get('scope')!='original-market-publication-dated-listing' or c.get('schemaVersion')!=1
+            or any(c.get(k) is not False for k in ('canTrade','fullMarketCertified','allRulesCertified'))):return None
+    stamps=[c.get(k) for k in ('rosterReceivedAt','receivedAt','checkedAt')]+[read_at]
+    if (not counts(*stamps) or stamps!=sorted(stamps) or not 0<read_at<4102444800000
+            or c['receivedAt']!=acquisition.get('stockSnapshotAt') or c['rosterReceivedAt']!=listing.get('receivedAt')):return None
+    window=session(read_at)
+    if (not window or session(c['receivedAt'])!=window or not window[0]==listing.get('day')==radar.get('day')==c.get('day')
+            or dt.datetime.fromtimestamp(c['rosterReceivedAt']/1000,ZONE).date().isoformat()!=window[0]):return None
+    numbers=c.get('counts')
+    if not isinstance(numbers,dict):return None
+    counters={k:numbers.get(k) for k in ('pending','evaluated','reused','duplicate','quote-blocked','older-quote','superseded','abandoned')}
+    totals={k:c.get(k) for k in ('listed','receivedListed','processedListed','evaluatedListed')}
+    if (not counts(*counters.values(),*totals.values()) or totals['listed']!=listing.get('expected')
+            or not 0<totals['listed']<=6500 or sum(counters.values())!=totals['receivedListed']
+            or totals['receivedListed']>totals['listed'] or totals['evaluatedListed']!=counters['evaluated']
+            or totals['processedListed']!=sum(counters[k] for k in ('evaluated','reused','duplicate','quote-blocked','older-quote'))):return None
+    return dict(snapshotVersion=c['snapshotVersion'],rosterSha256=c['rosterSha256'],day=c['day'],
+                receivedAt=c['receivedAt'],checkedAt=c['checkedAt'],counts=counters,**totals)
 
 
 def radar_score_matches(receipt,shown):
@@ -588,6 +724,27 @@ def pending_radar_scores(items,attempts):
             and r.get('strategyEvidence') and isinstance(r.get('scoreReview'),dict)
             and type(r['scoreReview'].get('value')) in (int,float) and math.isfinite(r['scoreReview']['value'])
             and attempts.get((r['code'],r['revision']),0)<2}
+
+
+def radar_queue_panel(view):
+    """Read the existing public panel atomically. No navigation or additional market request."""
+    return view.evaluate("""()=>{
+      const host=document.querySelector('[data-radar-receipt-panel]');
+      const queue=host?.querySelector('[data-radar-queue]');
+      if(!queue||!queue.getClientRects().length)return null;
+      const version=queue.dataset.radarQueue;
+      if(!/^[0-9a-f]{64}$/.test(version))return null;
+      const levels=Array.from(host.querySelectorAll('[data-radar-publication-progress] progress'),p=>[p.value,p.max]);
+      const log=host.querySelector('[data-radar-runtime-log]');
+      return {version,levels,logContainsBatch:!!log?.textContent.includes('批次 '+version.slice(0,12))};
+    }""")
+
+
+def same_radar_panel(before,after,views):
+    if not before or before!=after or [v['width'] for v in views]!=[1440,390]:return False
+    levels=[[before[k],before['listed']] for k in ('evaluatedListed','processedListed')]
+    return all(isinstance(v.get('queue'),dict) and v['queue'].get('version')==before['snapshotVersion']
+               and v['queue'].get('levels')==levels for v in views)
 
 
 def radar_screens(page,base,token,window,targets=None):
@@ -611,8 +768,9 @@ def radar_screens(page,base,token,window,targets=None):
             assert state['marketClock']['trading'] and session(clock())==window
             radar=state['opportunityRadar']
             assert radar['day']==window[0] and not radar.get('error')
-            return {r['code']:r for r in radar['items']}
-        initial=snapshot()
+            stamp=radar_publication_stamp(state.get('marketAcquisition') or {},radar,clock())
+            return {r['code']:r for r in radar['items']},stamp
+        initial,prior_queue=snapshot()
         codes=[v.locator('[data-opportunity-radar] [data-radar-code]').evaluate_all(
             'nodes=>nodes.map(n=>n.dataset.radarCode)') for v in views]
         eligible=[c for c in codes[0] if c in codes[1] and initial.get(c,{}).get('strategyEvidence')]
@@ -639,7 +797,9 @@ def radar_screens(page,base,token,window,targets=None):
             results.append(dict(width=view.viewport_size['width'],at=clock(),code=code,lines=lines,score=score,
                                 missingFactorArchive='逐因子分值贡献待原模型归档' in text,
                                 confirmed='确认所用报价' in text,visible=card.is_visible()))
-        current=snapshot().get(code)
+            results[-1]['queue']=radar_queue_panel(view)
+        latest,last_queue=snapshot()
+        current=latest.get(code)
         same=bool(current and all(current.get(k)==row.get(k) for k in
                     ('rootSignalId','revision','firstQuoteAt','lastConfirmedAt','strategyEvidence','scoreReview')))
         rules=[{k:r.get(k) for k in ('id','version','source','quoteAt','firstSeenAt')} for r in row['strategyEvidence']]
@@ -650,6 +810,8 @@ def radar_screens(page,base,token,window,targets=None):
                     score=(row.get('scoreReview') or {}).get('value'),firstQuoteAt=row.get('firstQuoteAt'),
                     lastConfirmedAt=row.get('lastConfirmedAt'))
         shown=page.evaluate('v=>Number.isFinite(v)?v.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2}):null',receipt['score'])
+        receipt['samePublicationPanel']=same_radar_panel(prior_queue,last_queue,results)
+        if receipt['samePublicationPanel']:receipt['publication']=prior_queue
         receipt['scoreVerified']=bool(shown and radar_score_matches(receipt,shown))
         return receipt
     finally:
@@ -788,36 +950,107 @@ def matched_pair(samples,version):
     current=[x for x in samples if x.get('version')==version]
     if sorted(x['width'] for x in current)!=[390,1440]:return
     def identity(sample):
-        return sorted((q['code'],q['quoteSource'],q['price'],q['quoteAt'],q['receivedAt']) for q in sample['quotes'])
+        return sorted((q['code'],q['quoteSource'],q['price'],q['quoteAt'],q['receivedAt'],q.get('publishedAt')) for q in sample['quotes'])
     if not current[0]['quotes'] or identity(current[0])!=identity(current[1]):return
+    if any('cards' in s for s in current):
+        def prices(s):
+            return sorted((c['code'],c['record'],c['current']) for c in s.get('cards',[]))
+        if prices(current[0])!=prices(current[1]):return
+    if any('postReceipt' in s for s in current):
+        if not all((s.get('postReceipt') or {}).get('sameBatch') and s['postReceipt'].get('sameCodes')
+                   for s in current):return
+    if any('records' in s for s in current):
+        # For momentum, both screens must also agree on the original speed observation.
+        def speeds(screen):
+            return {r['code']:r.get('speedObservation') for r in screen.get('records',[])}
+        a,b=map(speeds,current)
+        if not a or a!=b or not all(a.values()):return
     return dict(version=version,verifiedWidths=[390,1440],screens=current)
+
+
+def wash_ready(data,stamp,now):
+    if not isinstance(data,dict) or data.get('locked') or data.get('ok') is False:return False
+    rows=data.get('items')
+    until=data.get('baseResearchUntil')
+    return (data.get('publishedOnly') is True and data.get('marketFrozen') is False and data.get('board')=='all'
+            and stamp.get('snapshotVersion') and data.get('stockSnapshotVersion')==stamp['snapshotVersion']
+            and counts(data.get('stockSnapshotAt'),data.get('asOf'),stamp.get('publishedAt'),data.get('count'))
+            and data['stockSnapshotAt']==stamp.get('stockSnapshotAt')<=stamp['publishedAt']<=now
+            and data['stockSnapshotAt']<=data['asOf']<=now
+            and session(now) is not None and session(now)==session(data['stockSnapshotAt'])
+            and counts(until) and now<=until
+            and isinstance(rows,list) and 0<len(rows)==min(30,data['count'])
+            and all(isinstance(r,dict) and re.fullmatch('[0-9]{6}',str(r.get('code',''))) for r in rows))
+
+
+def wash_window(result,page,base,token,stamp,read):
+    # FD251/252 are base research, not an immediate quotation or a trading signal.
+    if not re.fullmatch(r'http://127[.]0[.]0[.]1:[0-9]+',base) or result.get('washPair'):return
+    version=stamp['snapshotVersion']
+    attempts=result.setdefault('washAttempts',{})
+    if version in attempts:return
+    data=read('wash-trend?publishedOnly=1&board=all&max=30')
+    if not wash_ready(data,stamp,clock()):return
+    attempt=attempts[version]=dict(screens=[],gaps=[])
+    for width in (1440,390):
+        if not wash_ready(data,stamp,clock()):return
+        try:
+            item=recompute_screen(page,base,token,width,'wash','wash-trend',stamp,gaps=attempt['gaps'])
+            if not item:return
+            attempt['screens'].append(item)
+            if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:return
+            if not (counts(item.get('until'),item.get('observedAt')) and item['observedAt']<=item['until']
+                    and item['sameBatch'] and item['sameCodes'] and item['fieldComparisons']['count']
+                    and item['raw']['count']==len(item['records'])):return
+        except Exception as error:
+            attempt['gaps'].append(dict(width=width,error=type(error).__name__,at=clock()))
+            return
+    first,second=attempt['screens']
+    if first['records']==second['records']:
+        result['washPair']=version  # candidate receipts only, never stored in evidence
 
 
 def paired_window(result,page,base,token,stamp,read,post_first):
     """At most one manual operation per width and pool in this publication."""
     version=stamp['snapshotVersion']
     reads=[(key,next(n for n,p in RECOMPUTE.values() if p==path),path,True) for key,path in POOLS.items()]
-    posts=[(key,*RECOMPUTE[key],False) for key in ('FD191','FD209')]
+    posts=[(key,*RECOMPUTE[key],False) for key in ('FD191','FD209') if key in result.get('ids',RECOMPUTE)]
     for key,name,path,readonly in (posts+reads if post_first else reads+posts):
-        if key in result['evidence']:continue
+        strong=key=='FD229' and 'FD238' in result.get('ids',[]) and 'FD238' not in result['evidence']
+        if key in result['evidence'] and not strong:continue
         group='pool' if readonly else 'recompute'
         screens=result.setdefault(group+'Screens',{}).setdefault(key,[])
         gaps=result.setdefault(group+'Gaps',{}).setdefault(key,[])
         for width in ((390,1440) if post_first else (1440,390)):
-            if session(clock())!=session(stamp['publishedAt']):return
-            # The youngest possible published quote has expired. No clicks on stale batches.
-            if clock()-stamp['publishedAt']>15000:return
+            now=clock()
+            if session(now)!=session(stamp['publishedAt']):return
+            # Publication can lag the stock batch. No quote can be newer than that batch.
+            batch_at=stamp.get('stockSnapshotAt',stamp['publishedAt'])
+            if not counts(batch_at) or not batch_at<=stamp['publishedAt']<=now or now-batch_at>15000:
+                gaps.append(dict(version=version,at=now,width=width,stockSnapshotAt=batch_at,
+                                 publishedAt=stamp['publishedAt'],reason='no-current-quote-window'))
+                return
             try:
-                item=recompute_screen(page,base,token,width,name,path,stamp,read_only=readonly,gaps=gaps)
-                if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:return
+                before=len(gaps)
+                extra={'gaps':result.setdefault('recomputeGaps',{}).setdefault('FD238',[])} if strong else None
+                item=recompute_screen(page,base,token,width,name,path,stamp,read_only=readonly,gaps=gaps,paired_post=extra)
+                if (read('state').get('marketAcquisition') or {}).get('snapshotVersion')!=version:
+                    gaps.append(dict(version=version,at=clock(),width=width,reason='publication-changed'))
+                    return
+                if extra and extra.get('screen'):
+                    posted=result.setdefault('recomputeScreens',{}).setdefault('FD238',[])
+                    posted.append(extra['screen'])
+                    pair=matched_pair(posted,version)
+                    if pair:result['evidence']['FD238']=pair
                 if not item:
                     # A missing instant quote does not invalidate the independent
                     # POST field observations. Keep both widths if time permits.
-                    if not readonly and gaps and (gaps[-1].get('postReceipt') or {}).get('sameBatch'):continue
+                    if (not readonly and len(gaps)>before and gaps[-1].get('version')==version
+                            and gaps[-1].get('width')==width and (gaps[-1].get('postReceipt') or {}).get('sameBatch')):continue
                     break
                 screens.append(item)
                 pair=matched_pair(screens,version)
-                if pair:result['evidence'][key]=pair
+                if pair:result['evidence'].setdefault(key,pair)
             except Exception as exc:
                 gaps.append(dict(version=version,width=width,at=clock(),error=type(exc).__name__))
                 break
@@ -863,9 +1096,10 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
     shortline_attempts=set()
     radar_attempts={}
     next_radar_check=0
+    next_wash_check=0
     if paired:
         pending=[]
-        ids=[k for k in ids if k!='FD238']+['R17']
+        ids.append('R17')
     if skip_lock:ids.remove('FN029')
     attempted=skip_lock
     def issue(key,err):
@@ -972,6 +1206,12 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                             if evidence.get('scoreVerified'):radar_attempts[target]=2
                         except Exception as error:issue('R17',error)
                         next_radar_check=clock()+30000
+                stamp=radar_publication_stamp(a,radar,read_state)
+                if stamp is not None:
+                    progress=result.setdefault('radarPublicationReads',[])
+                    if not progress or progress[-1]['receipt']!=stamp:
+                        progress.append(dict(firstReadAt=read_state,lastReadAt=read_state,receipt=stamp))
+                    else:progress[-1]['lastReadAt']=read_state
                 radar_log=result.setdefault('radarWindows',[])
                 fingerprint=hashlib.sha256(json.dumps([a['snapshotVersion'],rows],sort_keys=True).encode()).hexdigest()
                 if radar_log and radar_log[-1]['sha256']==fingerprint:
@@ -980,6 +1220,13 @@ def collect(page,root,base,password,live,seconds,*,recompute=False,switch=False,
                 else:
                     radar_log.append(dict(firstReadAt=read_state,lastReadAt=read_state,reads=1,
                                           version=a['snapshotVersion'],rows=rows,sha256=fingerprint))
+            # Background publication may lag the initial scan. Only read its local cache
+            # on later passes, after the time-sensitive pool and radar checks.
+            if (paired and recompute and 'FD137' in batch and a['snapshotVersion'] in visited
+                    and clock()>=next_wash_check and session(clock())==session(start)):
+                next_wash_check=clock()+30000
+                try:wash_window(result,page,base,token,a,read)
+                except Exception as error:issue('wash-publication',error)
             if 'FD137' in batch and a['snapshotVersion']!=version:
                 version=a['snapshotVersion']
                 # Capture whole receipts; never combine counts from two roster versions.

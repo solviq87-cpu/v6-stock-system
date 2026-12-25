@@ -168,3 +168,49 @@ test('a depleted jobs quota stops further requests without granting unchecked SH
  assert.equal(result.failures.length,406);
  assert.equal(result.failures.at(-1).reason,'api-rate-limit-unverified');
 });
+
+test('long PR polling with a missing status does not fetch or credit unrelated jobs',async()=>{
+ const {auditUntilReady}=require('../scripts/verify-pr-commit-statuses');
+ for(const reason of ['missing','pending','failed','issuer']){
+  const f=batched({change(node,row){
+   if(reason==='missing')node.status=null;
+   if(reason==='pending')row.state='PENDING';
+   if(reason==='failed')row.state='FAILURE';
+   if(reason==='issuer')row.creator.databaseId=42;
+  }});
+  const pr=(await f.github.rest.pulls.get()).data;
+  const result=await auditUntilReady({github:f.github,owner,repo,pr,maxAttempts:1});
+  assert.equal(result.ok,false);
+  assert.equal(result.passed,0);
+  assert.equal(result.checked,406);
+  assert.equal(result.failures[0].sha,f.commits[32].slice(0,12));
+  assert.equal(result.failures[0].retryable,['missing','pending'].includes(reason));
+  assert.equal(f.calls.lists,0);
+  assert.deepEqual(f.jobsRead,[405]); // head probe only
+ }
+});
+test('once a missing status appears all exact jobs are required, including historical failures',async()=>{
+ const {auditUntilReady}=require('../scripts/verify-pr-commit-statuses');
+ for(const missingJob of [undefined,136]){
+  let ready=false;
+  const f=batched({missingJob,change(node){if(!ready)node.status=null;}});
+  const pr=(await f.github.rest.pulls.get()).data;
+  const result=await auditUntilReady({github:f.github,owner,repo,pr,maxAttempts:2,wait:async()=>{
+   assert.deepEqual(f.jobsRead,[405]);ready=true;
+  }});
+  assert.equal(result.attempts,2);
+  assert.equal(result.ok,missingJob===undefined);
+  assert.equal(result.passed,missingJob===undefined?406:405);
+  assert.deepEqual(f.jobsRead.slice(-406).sort((a,b)=>a-b),f.commits.map((_,i)=>i));
+ }
+});
+test('a partial retry after a status-only sweep never grants job credit',async()=>{
+ const {auditUntilReady}=require('../scripts/verify-pr-commit-statuses');
+ const f=batched({missing:32,change(node){node.status=null;}});
+ const pr=(await f.github.rest.pulls.get()).data;
+ const result=await auditUntilReady({github:f.github,owner,repo,pr,maxAttempts:2,wait:async()=>{}});
+ assert.equal(result.timedOut,true);
+ assert.equal(result.passed,0);
+ assert.equal(result.checked,406);
+ assert.deepEqual(f.jobsRead,[405]);
+});

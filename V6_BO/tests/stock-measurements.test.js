@@ -745,3 +745,53 @@ test('bounded daily backfill skips attempted gaps without counting them as retai
  assert.deepEqual(inspect.missingCodes,['600000']);
  assert.equal(inspect.remaining,1);
 });
+
+test('eligible backfill preserves too-short listings as gaps without spending a provider slot',async t=>{
+ const {prepare}=require('../scripts/prepare-scan-history');
+ const fs=require('node:fs'),path=require('node:path');
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'listed-history-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const stocks=['600000','600001','600002'].map(code=>({...stock,code,name:'证券',floatCap:100e8}));
+ t.mock.method(require('../src/core/local-close-breadth'),'localReviewContext',()=>({
+  observations:()=>stocks,rosterCodes:stocks.map(q=>q.code)}));
+ const sessions=require('../src/core/research-calendar-source').readResearchCalendar({symbol:'600000'}).tradeDates.filter(d=>d<=day);
+ const listedDates=new Map([['600000',sessions.at(-20)],['600001',sessions.at(-21)]]);
+ const roster=t.mock.method(require('../src/server/exchange-roster'),'readRoster',()=>({listedDates,receivedAt:now,sha256:'f'.repeat(64)}));
+ const calls=[],pass=new Set(),em={fetchKlineEM:async code=>{calls.push(code);return null;}};
+ const run=inspect=>prepare(dir,day,dir,'em','eligible',em,inspect,inspect?null:1,[dir],inspect?null:pass,dir);
+ const inventory=await run('codes');
+ assert.deepEqual(inventory.missingCodes,stocks.map(x=>x.code));
+ assert.deepEqual(inventory.shortListings,[{code:'600000',listedDate:sessions.at(-20),maxBars:20}]);
+ assert.equal(inventory.remaining,3);
+ const a=await run(false),b=await run(false);
+ assert.deepEqual(calls,['600001','600002']);
+ assert.equal(a.received+b.received,0);
+ assert.equal(a.remaining,2);
+ assert.equal(b.remaining,2);
+ assert.equal(pass.has('600000'),false);
+ roster.mock.mockImplementation(()=>null);
+ await assert.rejects(run(false),/名册/);
+ assert.equal(calls.length,2);
+});
+
+test('reported close half-step requires the same trend result, aligned prices and rounded volume',()=>{
+ const {reportedCloseMatches}=require('../src/core/close-market-scan');
+ const k={...series(),src:'ths',receivedAt:at('15:12:00')};
+ for(const r of k.rows)Object.assign(r,{pct:0,reportedVolumeShares:r.volume*100});
+ const b=k.rows.at(-1);
+ Object.assign(b,{amount:10005000,volume:10005,reportedVolumeShares:1000490});
+ const q={...stock,name:'证券',canTrade:false,canNotify:false,quoteAt:at('15:00:01'),receivedAt:at('15:09:00'),
+   open:b.open,high:b.high,low:b.low,price:b.close,pct:0,volume:b.volume,amount:10000000,floatCap:100e8};
+ const check=(change={})=>reportedCloseMatches({...q,...change},k,day,at('15:13:00'));
+ const original=JSON.stringify([q,k]);
+ assert.equal(check(),true);
+ assert.equal(JSON.stringify([q,k]),original);
+ assert.equal(check({volume:q.volume-1}),false);
+ assert.equal(check({high:q.high+0.01}),false);
+ assert.equal(check({amountConflict:true}),false);
+ b.amount+=.01;
+ assert.equal(check(),false);
+ b.amount=10005000;
+ k.rows.at(-2).amount=10002000/.98;
+ assert.equal(check(),false);
+});

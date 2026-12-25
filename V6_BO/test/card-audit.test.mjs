@@ -240,3 +240,17 @@ test('MD27 核对依据反查到直接使用者，区分同口径历史与原接
   for(const id of r.deps.slice(1))assert.ok(byId.get(id).affected.includes(r.id));
  }
 });
+
+test('distinguish rejected receiver evidence from a failed request without exposing either body',async()=>{
+ const path='/api/opportunity-radar/receiver';
+ for(const received of [true,false]){
+  const result=await readCardEvidence({...options(async url=>{
+   if(url==='/api/state')return state({snapshotDay:'2026-12-18'});
+   if(!received)throw Error('PRIVATE');
+   return {ok:true,result:{error:'PRIVATE'}};
+  }),onlyPaths:[path]});
+  const entry=result.cards.flatMap(c=>c.routes).find(r=>r.path===path);
+  assert.equal(entry.reason,received?'回包未通过 · 已收到响应，未通过本地证据核验':'请求失败或超时');
+  assert.doesNotMatch(JSON.stringify(result),/PRIVATE/);
+ }
+});

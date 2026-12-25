@@ -14,7 +14,7 @@ function completedHistory(k,code,provider,day,now=Date.now()){
   k.adjust==='qfq'&&dailySecurityIdentity(k,code)==='matched'&&dailyKlineMetadataValid(k,{expectedBasis:'qfq'})&&
   dailyProviderRowsValid(k.rows,now)&&dailyKlineResearchEvidenceValid(k,{observedAt:k.receivedAt,now}));
 }
-async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em'),inspect=false,limit=null,historyDirs=[],pass=null){
+async function prepare(directory,day,dest,provider='ths',scope='all',em=require('../em'),inspect=false,limit=null,historyDirs=[],pass=null,rosterDir=null){
  // A caller may share the attempted symbols within one dated, single-source
  // pass. Never infer completion from this set: only validated files count.
  if(pass!==null&&(!(pass instanceof Set)||limit===null||inspect))throw Error('续采记录仅适用于限量批次');
@@ -75,13 +75,31 @@ async function prepare(directory,day,dest,provider='ths',scope='all',em=require(
  }
  // Validate the entire retained set before dispatch.
  for(const code of codes)if(!retained(code,now))queue.push(code);
+ // An IPO can supply at most one bar per open session. Only defer when
+ // the dated exchange roster proves the original close screen cannot run.
+ if(rosterDir!=null){
+  if(!dirs.length||scope!=='eligible')throw Error('上市日核验需要原收盘筛选的共享日线目录');
+  const roster=require('../src/server/exchange-roster').readRoster(rosterDir,day);
+  if(!roster||roster.receivedAt>now)throw Error('同日交易所名册未通过核验');
+  const calendar=require('../src/core/research-calendar-source').readResearchCalendar({symbol:'600000',asOf:now});
+  const end=calendar.tradeDates?.indexOf(day)??-1;
+  if(calendar.status!=='available'||end<20)throw Error('缺少收盘核验所需的21个交易日');
+  const dates=calendar.tradeDates.slice(end-20,end+1);
+  result.rosterSha256=roster.sha256;
+  result.shortListings=[];
+  for(const code of queue){
+   const listedDate=roster.listedDates.get(code);
+   if(listedDate>dates[0])result.shortListings.push({code,listedDate,maxBars:dates.filter(d=>d>=listedDate).length});
+  }
+ }
  if(inspect)return {...result,inspect:true,remaining:queue.length,
   ...(inspect==='codes'?{missingCodes:queue}:{}),...(selectedFiles?{selectedFiles}:{})};
  // Keep unsuccessful attempts in the outstanding denominator without
  // spending the next batch on the same leading holes.
  let held=0;
- if(pass){
-  const pending=queue.filter(code=>!pass.has(code));
+ if(pass||result.shortListings?.length){
+  const short=new Set(result.shortListings?.map(row=>row.code));
+  const pending=queue.filter(code=>!short.has(code)&&!pass?.has(code));
   held=queue.length-pending.length;
   queue.length=0;queue.push(...pending);
   result.held=held;
@@ -197,13 +215,13 @@ async function collectTurnover(directory,day,dest,...symbols){
  return require('../src/core/close-turnover-check').collect(dest,day,context.rosterCodes,symbols);
 }
 const sharedDirs=scope=>scope==='eligible'?(process.env.V6_CLOSE_HISTORY_DIR||'').split(path.delimiter).filter(Boolean):[];
-// --batch LIMIT DIRECTORY DAY DEST PROVIDER [SCOPE] is one resumable pass.
+// --batch LIMIT DIRECTORY DAY DEST PROVIDER [SCOPE] [EXCHANGE_ROSTER_DIR] is one resumable pass.
 if(require.main===module)(process.argv[2]==='--stage-prior'?
  stagePrior(process.argv[3],process.argv[4],sharedDirs('eligible'),process.argv[5]):
  process.argv[2]==='--batch'?
- prepare(process.argv[4],process.argv[5],process.argv[6],process.argv[7],process.argv[8],undefined,false,Number(process.argv[3]),sharedDirs(process.argv[8])):
+ prepare(process.argv[4],process.argv[5],process.argv[6],process.argv[7],process.argv[8],undefined,false,Number(process.argv[3]),sharedDirs(process.argv[8]),null,process.argv[9]):
  process.argv[2]==='--inspect'?
- prepare(process.argv[3],process.argv[4],process.argv[5],process.argv[6],process.argv[7],{},true,null,sharedDirs(process.argv[7])):
+ prepare(process.argv[3],process.argv[4],process.argv[5],process.argv[6],process.argv[7],{},true,null,sharedDirs(process.argv[7]),null,process.argv[8]):
  process.argv[2]==='--context'?
  require('../src/core/close-stock-context').collectContext(...process.argv.slice(3)):
  process.argv[2]==='--turnover'?collectTurnover(...process.argv.slice(3)):

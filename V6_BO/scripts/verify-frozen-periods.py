@@ -1,6 +1,6 @@
 """Frozen chart controls on actual close receipts. Only the interrupted request is injected."""
 import json,re
-from verify_pages85 import main,prepare,local_pair,wait_for_scan,expect
+from verify_pages85 import main,local_pair,wait_for_scan,expect,chart_ticks,chart_preopen,chart_clock
 
 def verify(browser,base,password,root):
     editor,viewer,token,visitor,*_=local_pair(browser,base,password)
@@ -8,6 +8,7 @@ def verify(browser,base,password,root):
     results=[]
     for p,entry,role,key in [(editor,'/','edit',token),(viewer,'/m','view',visitor)]:
         if role=="view":p.set_viewport_size(dict(width=375,height=930))
+        chart_clock(p)
         p.add_init_script("localStorage.setItem('qd_device',"+json.dumps(key)+");localStorage.setItem('qd_role',"+json.dumps(role)+")")
         p.route('**/*',lambda r:r.fallback() if r.request.url.startswith(base+'/') else r.abort())
         p.goto(base+entry,wait_until='domcontentloaded')
@@ -70,12 +71,12 @@ def verify(browser,base,password,root):
                                ('低',min(x['low'] for x in rows)),('收',rows[-1]['close'])]:
                 assert name+' '+format(value,'.2f') in text,text
             assert '成交量 '+str(sum(x['volumeShares'] for x in rows))+' 股' in text
-            checks.append(dict(mode=mode,count=bars.count(),selected=text))
+            checks.append(dict(mode=mode,count=bars.count(),selected=text,ticks=chart_ticks(p)))
         click(p.locator('#stockBack'))
         expect(p.locator('.view.active')).to_have_id(origin)
         results.append(dict(role=role,width=p.viewport_size['width'],entry=entry,returned=origin,stack=[origin,target],retryCount=1,retryVisible=True,
                             symbol=d['code'],clearedOnFailure=True,retried=True,checks=checks))
         p.close()
-    return dict(snapshot=meta['snapshotId'],day=meta['day'],results=results,physicalDevice=False)
+    return dict(displayReplay="2026-12-22T09:05:00+08:00",browserReplay="2026-12-22T09:06:00+08:00",live=False,snapshot=meta['snapshotId'],day=meta['day'],results=results,physicalDevice=False)
 
-if __name__=='__main__':main(verify,prepare)
+if __name__=='__main__':main(verify,chart_preopen)

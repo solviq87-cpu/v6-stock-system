@@ -1,0 +1,24 @@
+{
+  "day": "2026-12-22",
+  "live": false,
+  "total": 694,
+  "totals": [
+    {
+      "reused": 346,
+      "added": 348
+    },
+    {
+      "reused": 348,
+      "added": 346
+    }
+  ],
+  "originalsEqual": true,
+  "commit": "c8243106e8b8c85be0b2885fe4dfeb65de25e45a",
+  "logSha256": {
+    "pre": "efb70eee48d51c397587853ac97afad38392831df7f105eeb84940306c0a6351",
+    "post": "9aa18ade2d4bf759bcc7bbb8b7d5e8e937d4bad7b7b539c5b8055400e9bc30f6"
+  },
+  "beforeFailed": 2,
+  "afterPassed": 130,
+  "skipped": 0
+}

@@ -4,6 +4,9 @@ from datetime import datetime,timedelta,timezone
 from verify_brief58 import main,local_pair,expect
 
 def verify(browser,base,password,root):
+    # Wait for the 15 s startup log compaction before creating duplicate pairing rows.
+    import time
+    time.sleep(16)
     edit,_,token,visitor,origin,headers=local_pair(browser,base,password)
     events=root/'wash-events'
     setup=events.read_text().count('push;')

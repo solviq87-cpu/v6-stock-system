@@ -808,7 +808,9 @@ def build():
             set(r['rendered'])=={'C10','C24','C27','C28','C30'} for r in links),'卡片原入口不完整')
     maintenance_file,maintenance=receipt('paper-maintenance')
     require({x['width'] for x in maintenance}=={390,1440},'模拟双宽缺失')
-    for x in maintenance:
+    paper193_file,paper193=receipt('paper-revisions-193')
+    require(sorted((x['width'],x['lostReplies']) for x in paper193)==[(390,3),(1440,0)],'模拟盘回执丢失覆盖不完整')
+    for x in maintenance+paper193:
         base=120000+x['width']
         require(x['unchanged_other'] and not x['brokerConnected'] and x['viewer_anonymous_mutations']=='rejected',
                 '模拟维护越界')
@@ -818,6 +820,9 @@ def build():
             ack,paper_readback=operation['receipt'],operation['readback']
             require(ack['ok'] and ack['accountId']==paper_readback['accountId']=='pre' and ack['revision']==paper_readback['trackingRevision']==rev
                     and paper_readback['initial']==initial and paper_readback['cash']==cash,'模拟账本回读不一致')
+            if x in paper193:
+                require(ack['replica'] is False and ack['fingerprint']==paper_readback['trackingFingerprint']
+                        and paper_readback['enabled'] is False,'模拟账户版本指纹与实际回读不符')
     study_file,study=receipt('research-workspaces')
     require(set(study['widths'])=={'390','1440'},'研究双宽缺失')
     for width,x in study['widths'].items():
@@ -4987,6 +4992,77 @@ def build():
         if entry['id']=='FD176':
             entry.update(basis='两身份实读 C03 六条件快照，覆盖不全原值 false，旧档恢复仍为否。保留原 true 契约缺口。',
                          remainingCondition='需原批实评非空、原时点同版、条件5可用且全部必需输入齐全，核对 completeForScope=true。')
+    notice_file195,notice195=receipt('notice195')
+    require(notice195['synthetic'] and not notice195['liveDelivery'] and not notice195['viewerAllowed']
+            and not notice195['authorized']['accountMutated'] and not notice195['authorized']['canTrade']
+            and notice195['authorized']['status']=='historical'
+            and [v['width'] for v in notice195['views']]==[1536,390]
+            and all(not v['external'] and not v['writes'] and v['reviewResponses']==[200] for v in notice195['views']),
+            '计划回执隔离页面缺失或越界')
+    for entry in result:
+        if entry['id']=='FD017':
+            require(entry['state']==4,'FD017 复核前置状态不符')
+            entry.update(state=2,noticeDetailProof=notice_file195,
+                         remainingCondition='缺同笔真实私密投递流水、原触发记录和观察归档。仅按授权核已有实值，不补发。')
+    rem_file195,rem195=receipt('remaining195')
+    require(rem195['rows']==rem195['unique']==sum(rem195['states'].values())==sum(rem195['closureActions'].values())==280
+            and rem195['index']==659 and set(rem195['hashes'])=={'closure-actions.csv','closure-remaining.csv','evidence-index.csv'}
+            and all(re.fullmatch('[0-9a-f]{64}',v) for v in rem195['hashes'].values()),'未签收项复验记录不完整')
+    for entry in result:
+        if entry['id']=='REPORT13':
+            require(entry['state']==2,'REPORT13 必须由待集成进入候选')
+            entry.update(state=1,closureProof=rem_file195)
+    pages203=json.loads(read('fayo-1149-close-audit.json'))['cards']
+    require(len(pages203)==40 and sum(len(r)-1 for r in pages203)==558 and
+            all(len(r)>1 and r[0].split()[0]==f'C{i:02d}' for i,r in enumerate(pages203,1)),
+            '原逐卡页面清单不完整')
+    for entry in result:
+        if entry['id']=='REPORT03':
+            require(entry['state']==2,'逐卡清单状态不符')
+            entry.update(state=1,pageChecklistProof='fayo-1149-close-audit.json',
+                         basis='逐卡清单对齐40个原要求与558行历史页面记录，单轮、累计、无GET契约和写入未签收编号分列。只复核清单。')
+    fixes_file,fixes=receipt('fixes216')
+    ci215_file,ci215=receipt('ci215')
+    up215_file,up215=receipt('upgrade215')
+    require(ci215['commit']=='55faece906d27bd0313b2b1d9f9b44c54424bb7b' and ci215['commit']==up215['packages'][-1]['sha']
+            and up215['packages'][-1]['sha256']=='137b0d0377526875cc861377bd329e5af70602fb78220e8a6ec65ba13d5aa20e'
+            and not up215['completeForScope'] and [v['checked'] for v in up215['views']]==[13,25,13,25]
+            and len(ci215['checks'])==25 and sum(v['conclusion']=='success' for v in ci215['checks'])==14
+            and sum(v['conclusion']=='skipped' and bool(v['condition']) for v in ci215['checks'])==11,
+            '候选运行包、CI及修复范围需要一致')
+    require(len({r['commit'] for r in fixes['rows']})==len(fixes['rows'])==37
+            and all(r['ids'] and set(r['ids'])<=set(tasks) and r['files'] and r['evidence']
+                    and all(r[k].strip() for k in ('issue','cause','repair','result'))
+                    and all(json.loads(read(name)) for name in r['evidence']) for r in fixes['rows']),
+            '修复记录必须回指原号与验证依据')
+    for entry in result:
+        if entry['id']=='REPORT12':
+            require(entry['state']==4,'修复记录原始状态不符')
+            entry.update(state=1,repairProof=fixes_file,basis='本轮37条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。')
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade215Proof=up215_file,ci215Proof=ci215_file)
+    file247,pol247=receipt('policy247')
+    upgrade247,up247=receipt('upgrade247')
+    failures247,controls247,permissions247=pol247['interrupted'],pol247['regression'],pol247['permissions']
+    require(pol247['commit']==fixes['rows'][25]['commit']==up247['packages'][-1]['sha']
+            and up247['packages'][-1]['sha256']=='0c52e079c82eb33ff583cd176ddefbd0ae463800830278b4427e811cc6656b4b'
+            and not up247['completeForScope'] and [v['checked'] for v in up247['views']]==[13,25,13,25]
+            and all(r['isolated'] and not r['notifications'] and not r['errors'] for r in [failures247,controls247])
+            and permissions247['viewerConfigDenied'] and permissions247['conflict']==409
+            and permissions247['conflictingCapPreserved'] and not permissions247['pushCalls']
+            and [(v['width'],v['phase']) for v in failures247['checks']]==[
+                (w,phase) for w in (1440,390) for phase in ('read','before-send','after-commit','readback')]
+            and [v['revision'] for v in failures247['checks']]==[0,0,1,2,3,3,4,5]
+            and all(v['daily']==v['serverDaily']==[15,15,0,7,0,0,7,0][i]
+                    and v['cards']==['C07','C25'] and (v['phase']=='read' or
+                    v['requests']==[['POST',True],['GET',True]]) for i,v in enumerate(failures247['checks'])),
+            '设置提交、回读、权限或升级验证不符')
+    for entry in result:
+        if entry['id']=='UI12':
+            require(entry['state']==2 and not entry['signed'],'UI12 原状态变更')
+            entry.update(state=1)
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade247Proof=upgrade247)
     counts = {s: sum(x['state'] == i for x in result) for i, s in enumerate(STATES, 1)}
     require(sum(counts.values()) == 1229, '状态未互斥覆盖')
     passed = sum(v == '已读取' for v in routes.values())
@@ -5367,6 +5443,62 @@ def build():
     for entry in result:
         if entry['id']=='RT088':
             entry.update(basis=batch99['items'][0]['finding'],captureRecovery=recovery_file)
+    increment_file,increment=pass_file,observed
+    pass_file,observed=receipt('matrix207')
+    require(observed['baseVersion']=='0d0b8fb646a3652ec5d109b52ffbd63811fb378b'
+            and observed['snapshot']==receipt('history199')[1]['views']['snapshot']
+            and observed['day']==increment['day'] and observed['code']==increment['code']
+            and observed['cards']==40 and observed['radar']==dict(day=observed['day'],status='observed',total=17)
+            and not observed['live'] and not observed['physicalDevice'] and not observed['pushCalls']
+            and not observed['paper']['accountMutated'] and observed['paper']['negativeControls']==5
+            and observed['routes'].keys()==increment['routes'].keys()
+            and sorted(r[:3] for r in observed['fields'])==sorted(r[:3] for r in increment['fields'])
+            and observed['totals']==dict(read=58,exactFields=225),'同一时钟的单轮页面证据不完整')
+    for entry in result:
+        if entry['id'] in ('REPORT04','STATE06','REPORT14','SYS32'):
+            entry['archiveMatrixProof']=pass_file
+        if entry['id']=='REPORT04':
+            entry.update(basis='600884 同一快照40卡实测，读取58/68、严格符合225/297。原单轮228单列，累计270不覆盖本轮。写入另核。',
+                         remainingCondition='逐项核对单轮未符合的72处和118个写入位置。未核实原件不能按累计结果回填。')
+    matrix_file207,matrix207=pass_file,observed
+    pass_file,observed=receipt('matrix211')
+    require(observed['version']=='741c98f0c749e88b7656a11f6c017174827e24ca'
+            and observed['snapshot']==receipt('rank210')[1]['browser']['snapshot']
+            and all(observed[k]==matrix207[k] for k in ('scope','fields','radar','day','archiveReplay','code','cards','live','physicalDevice','pushCalls'))
+            and observed['routes']=={**matrix207['routes'],'/api/fast-stock-moves':'业务条件未满足'}
+            and observed['paper']['negativeControls']==5 and not observed['paper']['accountMutated'],
+            '同值排序修复后的同批字段、范围或身份不符')
+    for entry in result:
+        if entry['id'] in ('REPORT04','STATE06','REPORT14','SYS32','RT015'):
+            entry['rankMatrixProof']=pass_file
+        if entry['id']=='REPORT04':
+            entry.update(basis='741c98f0，600884 同一历史批次40卡实测。读取57/68、严格符合225/297，含非交易时段异动快照缺失。累计270不覆盖本轮。写入另核。')
+        if entry['id']=='SYS49':
+            entry['basis']+=' 741c98f0 的 select 159509174101 和 commit-status-coverage 159509208883 均因安装限流失败。'
+    matrix_file211,matrix211=pass_file,observed
+    pass_file,observed=receipt('matrix218')
+    up217file,up217=receipt('upgrade217')
+    policy_path='/api/research/deep/capital-policy'
+    require(observed['version']==up217['packages'][-1]['sha']=='7df006ce2ac13ffdcf5eb0f9942846e802238a8a'
+            and up217['packages'][-1]['sha256']=='1f6b9f687be6eb2bf214e3e590e18d379948f0db1c3b46a267b32d3554fafaaa'
+            and not up217['completeForScope'] and [v['checked'] for v in up217['views']]==[13,25,13,25]
+            and all(observed[k]==matrix211[k] for k in ('scope','snapshot','radar','day','archiveReplay','code','cards','live','physicalDevice','pushCalls'))
+            and observed['paper']['negativeControls']==5 and not observed['paper']['accountMutated']
+            and observed['backgroundSources']==receipt('capital-readout')[1]['views'][0]['sources']
+            and observed['routes']=={**matrix211['routes'],policy_path:'已读取','/api/fast-stock-moves':'已读取'}
+            and observed['fields']==[[card,path,key,'ok' if card=='C18' and path==policy_path else value]
+                                     for card,path,key,value in matrix211['fields']]
+            and observed['totals']==dict(read=59,exactFields=230),'单轮月报原件、路由或逐卡字段不符')
+    for entry in result:
+        if entry['id'] in ('REPORT04','REPORT14','SYS32','SYS49','RT015','RT067','C18','FD096','FD097','FD098','FD099','FD100'):
+            entry.update(matrix218Proof=pass_file)
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade217Proof=up217file)
+        if entry['id']=='REPORT04':
+            entry.update(basis='7df006ce，600884 同一历史批次40卡实测。读取59/68、严格符合230/297。C18原月报5字段，非盘中资金证明。',
+                         remainingCondition='核对本轮未符合的67处和118个写入位置。累计与单轮分列，不跨轮回填。')
+        if entry['id']=='SYS49':
+            entry['basis']+=' 7df006ce 提交覆盖检查159528941211触发安装限流，未计通过。'
     whole=dict(read=sum(v=='已读取' for v in observed['routes'].values()),
                exactFields=sum(r[3]=='ok' for r in observed['fields']))
     require(whole==observed['totals'],'单次总计与页面不符')
@@ -5380,7 +5512,7 @@ def build():
             missing_now[path].append([card,fid,state])
     isolated_pass=dict(proof=pass_file,day=observed['day'],code=observed['code'],scope=observed['scope'],
                        totals=whole,pairedReadAfterFix=paired_file,snapshot=observed['snapshot'],
-                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file,radar_file,close_file],
+                       priorPasses=[previous_file,input_file,level_file,session_file,volume_file,paper_file,radar_file,close_file,increment_file,matrix_file207,matrix_file211],
                        previouslyReadNowUnavailable=[path for path,value in observed['routes'].items()
                             if value!='已读取' and routes[route_ids[path]]=='已读取'],
                        previouslyExactNowUnavailable=dict(missing_now))
@@ -5998,7 +6130,7 @@ def build():
         if item['id'] in ('C11','SYS24'):
             item['basis']='冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。'
         if item['id']=='FD017':
-            item['basis']='仅缺失原计划的隔离拒绝路径已核。待可追溯的真实投递及对应原触发归档，未计实值。'
+            item['basis']='C11 原生计划详情已接入。双宽隔离样例读取历史结果，拒绝矛盾状态及失序报价。未计真实送达或实值。'
     bound_file,bound=receipt('bound-rules')
     require(bound['snapshot']==detail_chain['snapshot']==bound['switch']['snapshot']
             and all(detail_chain['sample'][k]==v for k,v in bound['original'].items())
@@ -7031,7 +7163,876 @@ def build():
             entry.update(afternoon23Proof=pm_file,basis=notes23[entry['id']])
             if entry['id'] in ('FD200','FD209'):
                 entry['reviewWindow']='下一实际交易日 09:15–09:25 采集，开盘后核入选及即时价'
+    up_file196,up196=receipt('upgrade196')
+    ci_file196,ci196=receipt('ci196')
+    recovery_file196,recovery196=receipt('shared-market-recovery')
+    require(up196['packages'][1]['sha']==rem195['commit']==ci196['prior']['commit']
+            and not up196['completeForScope'] and not up196['physicalDevice']
+            and [x['checked'] for x in up196['views']]==[13,25,13,25]
+            and all(not x['production'] and x['files']==2642 for x in up196['packages']),'相邻包样本不符')
+    require(sum(x['conclusion']=='success' for x in ci196['checks'])==14
+            and sum(x['conclusion']=='skipped' and bool(x['condition']) for x in ci196['checks'])==11
+            and ci196['livePreviewRechecked'] and ci196['preview']['matchingPrefixBytes']==476513
+            and ci196['preview']['suffixBytes']==680 and not ci196['preview']['wholeDocumentEqual']
+            and len(ci196['originalChecks'])==17 and ci196['originalStatus']['v6/per-commit-smoke']=='success'
+            and receipt('prototype-identity')[1]['sha256']==[ci196['prototypeSha256']]*2,
+            '原型或 CI 分项不符')
+    require(len(recovery196['pages'])==1 and recovery196['pages'][0]['status']==502
+            and not recovery196['samePublication'] and not recovery196['notifications']
+            and {x['endpoint'] for x in recovery196['views']}=={'eastmoney-breadth','live-market','decision-pipeline'}
+            and all(x['outputCleared'] and x['sourceErrorVisible'] and not x['ok'] for x in recovery196['views']),
+            '共享市场失败证据不符')
+    for entry in result:
+        k=entry['id']
+        if k=='REPORT13':
+            entry.update(basis='92040233 原包逐项核验280个未签收原号、状态、依据和复验条件，659份原件摘要与 Git 对齐。已提交候选复核。',
+                         remainingCondition='复核候选，后续版本按同一 SHA 重建核验，不代表其他任务通过。')
+        if k=='FD007':
+            entry.update(basis='两角色1440/390、初始/来源错误/财报三场景，C01和C12每批共享一次GET，原布尔false与可见值一致。',
+                         remainingCondition='提请复核诊断字段本身。未认证不证明实收，实收另按通知原任务核验。')
+        if k in ('REPORT14','SYS49','UI02','SYS32'):entry.update(checkRunProof=ci_file196)
+        if k in ('SYS32','REPORT14'):entry.update(upgrade196Proof=up_file196)
+        if k=='UI02':
+            entry.update(basis='12月24日重新核对#1146原件，17检查及1状态成功。公开内页前476513字节相符，尾部新增680字节跨域点击脚本，整页哈希不同。',
+                         remainingCondition='保留整页差异，须由预览方提供与原件完全一致的内页或确认注入脚本的交付范围。')
+        if k=='SYS32':
+            entry.update(basis='2531f20f 与 92040233 各2642文件核对，隔离升级前后双角色同样本13命中、25评分相符。仅历史样本。')
+        if k=='SYS49':
+            entry.update(basis='59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。')
+        if k in ('RT065','RT071'):
+            entry.update(sharedRecoveryProof=recovery_file196,remainingCondition='三入口共用一次实际请求，东财502，已核清旧。待上游恢复后核全页、同批身份、分母及展示。')
+        if k=='RT082':
+            entry['remainingCondition']='原目录无冻结成员，缺同一行业与概念连续至少20个有效匹配期。24期受控样例不作实证。'
+    wick_file198,wick198=receipt('wick198')
+    require(wick198['symbol']=='600000' and wick198['exactChecks']==wick198['prefixes']*2==228
+            and wick198['disagreements']==0 and wick198['oldDifferences']==39
+            and wick198['oldPredicateDifferences']==[dict(type='predicate-state',date='2026-11-18',
+                id='pattern/shooting-star',expected='matched',actual='not_matched')],'影线算术边界与独立验证不符')
+    fast_file198,fast198=receipt('rt015-198')
+    fast_rc=fast198['recovery']
+    require(fast198['reportSHA256']==pm23['reportSHA256'] and fast198['views']==13
+            and fast198['pairedWindows']==6 and fast198['distinctWindows']==7
+            and fast_rc['noStore'] and fast_rc['width']==390 and fast_rc['servedAt']-fast_rc['interruptedAt']==4987
+            and fast_rc['observed']==46 and fast_rc['confirmation']['nominated']==fast_rc['confirmation']['pending']==44
+            and fast_rc['confirmation']['admitted']==0 and '复核准入 0，撤回 0，待核 44' in fast_rc['display'],
+            '盘中提名路由恢复记录不符')
+    cold_file199,cold199=receipt('cold199')
+    require([(r['role'],r['width']) for r in cold199['results']]==[('edit',1440),('view',390)]
+            and not cold199['notifications'] and all(not r['errors'] and not r['blocked']
+                and not r['hiddenFocusable'] and not r['unavailable'] and
+                {v['view'] for v in r['visited'] if v['length']>0}==
+                set('home opp stock review push assets detect account research advanced more api'.split())
+                for r in cold199['results']),'首开十二页角色、焦点或写操作异常')
+    for entry in result:
+        key=entry['id']
+        if key in ('16.a','16.b','17.a','22.b'):
+            entry.update(wickProof=wick_file198,
+                basis='研究谓词边界已修复，114个截点双谓词独立分数复核一致。'+entry['basis'].split(' · ')[-1],
+                remainingCondition=entry['basis'].split(' · ')[-1]+' 不把日线模式当盘中路径。')
+        if key=='RT015':
+            entry.update(nominationProof=fast_file198,
+                basis='原GET匿名、观看、编辑、错误方法与重复参数已核。12月23日13次真实盘中页面读取，390中断后4987毫秒恢复，46只观察、44待核。',
+                remainingCondition='复核只读路由及恢复，角色验证与实际盘中编辑端取证分别留档。无策略准入及送达结论。')
+        if key=='RT013':
+            entry['remainingCondition']='缺同日板块主力净额及成员原档。只读拒绝、降级和重读已核，不以缺数代替业务正例。'
+        if key in ('UI03','UI04','STATE02'):
+            entry.update(coldNavigationProof=cold_file199)
+            if key in ('UI03','UI04'):
+                entry['basis']='空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。'
+    history_file199,h199=receipt('history199')
+    replay199=h199['views']
+    count199=replay199['counts']
+    require(not h199['live'] and replay199['historicalOnly'] and not replay199['physicalDevice'] and not replay199['pushCalls']
+            and replay199['snapshot']=='41e22afc2b9320a0010e134e' and replay199['day']==h199['prior']['inventory']['day']=='2026-12-22'
+            and len(set(h199['missingCodes']))==len(h199['missingCodes'])==count199['missingHistory']==334
+            and count199['evaluated']==h199['prior']['inventory']['retained']==2652 and count199['invalidHistory']==1
+            and count199['evaluated']+count199['missingHistory']+count199['invalidHistory']==h199['prior']['inventory']['requested']
+            and count199['evaluated']==h199['prior']['notDirect']+h199['prior']['calendarGap']+h199['seed']['files']
+            and h199['seed']['files']==h199['prior']['copied']==2127 and not h199['seed']['liveQuote']
+            and [(v['role'],v['width']) for v in replay199['views']]==[('edit',1440),('view',390)]
+            and len({v['rowsHash'] for v in replay199['views']})==1
+            and all(v['scores']==count199['scored']==502 and v['matches']==count199['matched']==330
+                    and len(v['common'])==75 and v['pages']==dict(scores=11,matches=7)
+                    and v['retryStable'] and v['wrongCursors']==2 for v in replay199['views']),
+            '历史日线复算或双端逐股回执不符')
+    for entry in result:
+        if entry['id'] in ('MD18','C03','C20','FD176','STR01','SYS42'):
+            entry['history199Proof']=history_file199
+        if entry['id']=='MD18':
+            entry.update(basis='12月22日复算2652/2987，复用旧档233，累计补入2419。缺334、隔离1。编辑及观看各核502评分、330命中；2127份连续直采底稿已核摘要。',
+                         remainingCondition='按原件 missingCodes 续核334只，先区分停牌及上市日期，601988冲突单独处理。不覆盖现有有效日线。')
+    hfile200,h200=receipt('history200')
+    added200={v['code'] for v in h200['inputs']}
+    require(h200['originalSnapshot']==replay199['snapshot'] and h200['day']==replay199['day']
+            and not h200['live'] and h200['downloaded']==0 and len(added200)==h200['received']==6
+            and all(v['source']=='ths' and v['rows']==95 and v['receivedAt']<=h200['knownAt']
+                    and re.fullmatch('[a-f0-9]{64}',v['sha256']) for v in h200['inputs'])
+            and set(h200['remaining'])==set(h199['missingCodes'])-added200
+            and len(h200['remaining'])==h200['counts']['missingHistory']==h200['market']['positiveVolumeAndAmount']==328
+            and h200['market']['listingDates']==0 and h200['counts']['invalidHistory']==1
+            and h200['counts']['evaluated']==count199['evaluated']+6
+            and h200['counts']['marketTurnoverInputs']==count199['marketTurnoverInputs']+6,
+            '晚收日线与原缺口、时间或复算不符')
+    for entry in result:
+        if entry['id']=='MD18':
+            entry.update(history200Proof=hfile200,
+                         basis='原双端批次2652；另将次日实收6份日线补入独立历史复算至2658。未改首次可知时间，未用后取数据补签原批。',
+                         remainingCondition='原件 remaining 中328只当日均有量额，缺上市日期及合格完整序列。需原上市及停牌区间和独立日线核准。601988冲突隔离。')
+    upfile201,up201=receipt('upgrade201')
+    offFile202,off202=receipt('offline202')
+    require([p['sha'] for p in up201['packages']]==['6a327f116ac516ceb01781369a79723a20e9b374',off202['coverageFailure']['commit']]
+            and all(p['files']==2644 and not p['production'] for p in up201['packages'])
+            and not up201['completeForScope'] and not up201['physicalDevice']
+            and [v['checked'] for v in up201['views']]==[13,25,13,25],'升级样本变化')
+    require(not off202['live'] and not off202['physicalDevice']
+            and [v['width'] for v in off202['views']]==[1440,390]
+            and all(v['offlineDisabled'] and v['automaticPosts']==0 and v['manualPosts']==1
+                    and v['recovery']==200 and v['reported']==66 and v['returned']==50 for v in off202['views'])
+            and [v['width'] for v in off202['staleReplay']]==[1440,1440,390,390]
+            and all('当日竞价证据不可用' in v['auction'] if i%2 else v['sameBatch'] and v['sameCodes']
+                    for i,v in enumerate(off202['staleReplay'])),'重连重算回执不匹配')
+    for entry in result:
+        k=entry['id']
+        if k in ('SYS32','REPORT14'):
+            entry.update(upgrade201Proof=upfile201)
+        if k=='SYS32':
+            entry.update(basis='6a327f11 与 6cee552b 各2644文件核对，隔离升级双角色原样本13命中、25评分一致。后续断网修复不在此包内。')
+        if k in ('STATE03','STATE05','STATE08','UI13','SYS49'):
+            entry.update(offline202Proof=offFile202)
+        if k in ('STATE05','STATE08','UI13'):
+            entry['basis']+=' 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。'
+        if k=='SYS49':
+            entry['basis']+=' 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。'
+    mixed_file,mixed=receipt('mix208')
+    require(not mixed['live'] and [mixed['inputs'][k] for k in ('news','past','codes','signals','stock')]==[486,483,17,694,1]
+            and set(mixed['baseline'])==set(mixed['changed'])=={'news','stock','cutoff','radar','radarId'}
+            and all(r['hash']==mixed['baseline'][k]['hash'] and len(r['ms'])==len(mixed['baseline'][k]['ms'])==5
+                    for k,r in mixed['changed'].items()),'跨库历史截点与读回不一致')
+    for entry in result:
+        if entry['id'] in ('SYS16','STR08'):
+            entry.update(archiveMixProof=mixed_file)
+        if entry['id']=='SYS16':
+            entry['basis']+=' 另核486条新闻和17股694条雷达，按时间截点保留483条，五类查询完整回包摘要一致。未证长期并发。'
+            entry['remainingCondition']='新闻、雷达和单条索引已在实档交替读，待多进程读写竞争、其他库及长期增长实测。'
+    decimal_file,decimal209=receipt('decimal209')
+    require(not decimal209['live'] and decimal209['snapshot']==h199['views']['snapshot']
+            and decimal209['outputHash']==decimal209['priorOutputHash']
+            and decimal209['publishedMembershipMismatches']==[] and decimal209['quarantined']==['601988']
+            and decimal209['counts']['evaluated']==2652 and decimal209['counts']['matched']==330
+            and [(r['hits'],r['misses'],r['unknown']) for r in
+                 (decimal209['rules'][k] for k in ('2','3','4','6'))]==
+                [(247,2405,0),(4,1646,1002),(2,1648,1002),(83,2569,0)],'独立计算与原批命中不符')
+    for entry in result:
+        if entry['id'] in ('EV04','STR01','STATE04'):
+            entry.update(decimalScanProof=decimal_file)
+        if entry['id']=='EV04':
+            entry.update(basis='同一历史批次2652股按原输入用十进制独立核2、3、4、6四条。逐股命中与三态总数一致，未补缺失换手。原两股17项研究形态仅独立抽样。',
+                         remainingCondition='未独立重算1、5的全市场排名和板块条件。待全策略、历史首次可知时间与Muse编辑链路。')
+    rank_file210,rank210=receipt('rank210')
+    dec210,views210=rank210['decimal'],rank210['browser']
+    require(dec210['snapshot']==views210['snapshot']=='b230795f6c1dddcb60c87a93'
+            and views210['counts']==decimal209['counts']==dec210['counts']
+            and views210['historicalOnly'] and views210['batchRead'] and not views210['live']
+            and not views210['physicalDevice'] and not views210['pushCalls']
+            and dec210['outputHash']==rank210['priorOutputHash'] and not dec210['publishedMembershipMismatches']
+            and len(dec210['rules'])==6 and sum(r['hits'] for r in dec210['rules'].values())==336
+            and all(dec210['rules'][k]==v for k,v in decimal209['rules'].items())
+            and [(v['role'],v['width']) for v in views210['views']]==[('edit',1440),('view',390)]
+            and len(dec210['rankChecks'])==2 and len({v['rowsHash'] for v in views210['views']})==1,
+            '六条件复算和双端排名证据不符')
+    for old,new,check in zip(h199['views']['views'],views210['views'],dec210['rankChecks']):
+        before,after=old['rankRanges'],new['rankRanges']
+        require(before.keys()==after.keys() and len(after)==check['compared']==282
+                and check['rowsHash']==new['rowsHash'] and new['signals']==336
+                and new['scores']==502 and new['matches']==330
+                and len(check['changes'])==6 and check['changes']=={k:[before[k],v] for k,v in after.items() if v!=before[k]},
+                '排名修正范围异常')
+    for entry in result:
+        if entry['id'] in ('EV04','STR01','MD30','C03','C20','SYS42'):
+            entry.update(rank210Proof=rank_file210)
+        if entry['id']=='EV04':
+            entry.update(basis='2652股按归档口径独立复算六条件，逐股命中名单与三态合计相符。双宽各核282个排名区间并修正6处同值偏移。',
+                         remainingCondition='全市场排名及板块无正例，需完整换手与板块批次、全策略及首次可知时间证据。')
+    ci_file,ci=receipt('ci212')
+    upgrade_file,upgrade=receipt('upgrade212')
+    target=upgrade['packages'][-1]
+    require(ci['commit']==target['sha']=='8ad99488f37c2aff52251bb62de5290f04ebebd1'
+            and target['sha256']=='e12ca8bdda28d65112215648c4cb3bd7abcfdb25dc44646a72d8d8de59bb0d26'
+            and [sum(x['conclusion']==state for x in ci['checks']) for state in ('success','skipped')]==[14,11]
+            and len(ci['checks'])==25 and not upgrade['completeForScope']
+            and (upgrade['counts']['matched'],upgrade['counts']['scored'])==(13,25),'核对候选包与逐提交检查范围')
+    radar_file,radar=receipt('radar213')
+    cov=radar['coverage']
+    require(not radar['live'] and not radar['pushCalls'] and radar['archivedRoots']==8
+            and cov['day']=='2026-12-23' and cov['listed']==cov['processedListed']==5583
+            and not cov['fullMarketCertified'] and not cov['canTrade']
+            and [(p['role'],p['width']) for p in radar['paths']]==[('edit',1440),('view',390)]
+            and all('处理中' in p['states'][0]['queue'] and '待处理已清空' in p['states'][-1]['queue']
+                    and p['states'][-1]['levels']==[[5583,5583]]*2
+                    and all(x['version']==cov['snapshotVersion'] for x in p['states']) for p in radar['paths']),
+            '12月23日历史队列批次或双宽进度不符')
+    for entry in result:
+        k=entry['id']
+        if k in ('SYS32','REPORT14','SYS49'):
+            entry.update(upgrade212Proof=upgrade_file,ci212Proof=ci_file)
+        if k=='SYS32':
+            entry['basis']='0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。'
+        if k=='SYS49':
+            entry['basis']+=' 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。'
+        if k in ('R07','R14','R15'):
+            entry.update(queue213Proof=radar_file,basis='12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。缺同批新信号联动，非盘中验收。')
+    session214_file,session214=receipt('session214')
+    require(session214['temporary'] and not session214['physicalDevice'] and not session214['pushCalls']
+            and [(v['entry'],v['width']) for v in session214['observations']
+                 if v['privateDomRemoved'] and not v['writes'] and v['roles']==['view','edit','anonymous','view']]
+                ==[('/',1440),('/m',390)],'双入口会话恢复或退出清理异常')
+    for entry in result:
+        if entry['id'] in ('STATE07','STATE08'):
+            entry.update(sessionRecoveryProof=session214_file,authorityIsolationProof=iso_file,
+                         isolatedSessionTransitionProof=transition_file,browserSessionProof=session_file)
+            entry['basis']+=' 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。'
+    provider_file,provider=receipt('provider215')
+    aligned=provider['aligned']
+    require(provider['retry']['viewerDenied'] and provider['retry']['anonymousDenied']
+            and not provider['retry']['providerAvailable'] and not aligned['samePublication']
+            and not aligned['notifications'] and len(aligned['pages'])==1
+            and aligned['pages'][0]['transport']=='TypeError'
+            and [(v['endpoint'],v['status']) for v in aligned['views']
+                 if not v['ok'] and v['outputCleared'] and v['sourceErrorVisible'] and not v['invalidated']]
+                ==[('decision-pipeline',503),('live-market',200),('eastmoney-breadth',200)],
+            '三入口未保留真实来源错误，或误计同批供数')
+    for entry in result:
+        if entry['id'] in ('RT065','RT071'):
+            entry.update(providerFailureProof=provider_file,
+                         remainingCondition='东财前次502，本次并发共一次首屏传输失败。已清旧并展示来源错误，待取得同批全页、核对分母及展示。')
+    for entry in result:
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry['basis']+=' 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。'
+    file217_channel,channel217=receipt('channel217')
+    require(channel217['localFixture'] and not channel217['externalDelivery']
+            and [(r['width'],r['drop']) for r in channel217['views']
+                 if r['posts']==r['localInbox']==r['revision']==1 and r['restored'] and r['cleared'] and r['privateUnchanged']]
+            ==[(w,loss) for w in (1440,390) for loss in ('post','readback')]
+            and all(channel217['control'][k]==v for k,v in channel84.items() if k!='at'),
+            '通道中断后草稿、版本、重复写或重启恢复异常')
+    for entry in result:
+        if entry['id'] in ('UI12','C25','STATE06','STATE08'):
+            entry.update(channelInterruptionProof=file217_channel)
+            entry['basis']+=' 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。'
+    decline_file219,decline219=receipt('decline219')
+    down219=decline219['downside']
+    require(decline219['historicalOnly'] and not decline219['live'] and decline219['sourceSha256']==exposure['sourceSha256']
+            and decline219['snapshot']==dec210['snapshot'] and down219['declines']==1930
+            and [(v['width'],v['role'],v['pages'],v['matched']) for v in decline219['views']]==[(1440,'edit',7,330),(390,'view',7,330)]
+            and decline219['views'][0]['lines']==decline219['views'][1]['lines']
+            and '4404/5574' in decline219['views'][0]['lines'][0] and '1930/2652' in decline219['views'][0]['lines'][0]
+            and len(down219['rules'])==len(decline219['coverage'])==6
+            and all(c==dict(dec210['rules'][str(i)],id=i) and sum(v.values())==1930
+                    and all(0<=v[k]<=c[k] for k in ('hits','misses','unknown'))
+                    for i,(v,c) in enumerate(zip(down219['rules'],decline219['coverage']),1)),
+            '两宽七页下跌样本及三态分母与同一快照独立核算不一致')
+    for entry in result:
+        if entry['id'] in ('11.a','11.b'):
+            entry.update(declineExpandedProof=decline_file219,rank210Proof=rank_file210)
+        if entry['id']=='11.a':
+            entry.update(basis='12月22日下跌4404/5574，扩大历史复算下跌1930/2652。两宽原页面与六条件分母一致。',
+                         remainingCondition='原名册仍有8只缺有效报价。缺同范围盘中恐慌扩散、抛售时序及策略退化依据。')
+        if entry['id']=='11.b':
+            entry.update(basis='历史双宽各7页330只命中代码与涨跌逐一核对。六条件逐项区分无样本、真零与未判定。',
+                         remainingCondition='需事前真实入选和同股同期限过滤前后对照，不能用当日下跌比例判错选。')
+    file220,threshold220=receipt('threshold220')
+    require(threshold220['scope']=='manual-engineering-example' and not threshold220['realMarket']
+            and not threshold220['pushCalls'] and threshold220['inputs']['stockEnd']==[4.9,4.900001,4.900001]
+            and [v['width'] for v in threshold220['views']]==[1440]*3+[390]*3
+            and all(v['task']=='15.A' and expected in v['text'] for v,expected in zip(threshold220['views'],
+                    ['范围为指数、板块、个股 ·','范围为指数、板块 ·','未判定']*2)),
+            '同窗跌幅边界或不一致样本的双宽判定不符')
+    for entry in result:
+        if entry['id']=='15.a':
+            entry.update(thresholdProof=file220,remainingCondition='人工边界双宽已核，仍缺指数、板块、个股同步原生行情和系统实际排队时点。')
+    transitions_file,shifts=receipt('transition221')
+    up220file,up220=receipt('upgrade220')
+    require(fixes['rows'][13]['commit']==up220['packages'][-1]['sha']=='d1daa440919571a0fe337b4be88f316e14a4115b'
+            and up220['packages'][-1]['sha256']=='5e6809720dfec27b6b57a35d16d36154e17442ce46623334787aa2be54145822'
+            and not up220['completeForScope'] and [v['checked'] for v in up220['views']]==[13,25,13,25],
+            '升级记录未对齐修复清单范围')
+    require(shifts['day']=='2026-12-23' and shifts['cutoff']==1798009020000
+            and (shifts['files'],shifts['symbols'])==(215,9) and not shifts['live'] and not shifts['pushCalls']
+            and not shifts['limitPathVerified'] and len({v['sourceSha256'] for v in shifts['transitions']})==7
+            and all(v['elapsedMs']>0 for v in shifts['transitions'])
+            and [(v['role'],v['width']) for v in shifts['paths']]==[('edit',1440),('view',390)]
+            and all(v['shown']=={'000573':8,'000795':2,'002191':40,'002338':15} for v in shifts['paths']),
+            '确认至失效的原始记录与角色读屏不一致')
+    for entry in result:
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade220Proof=up220file)
+        if entry['id'] in ('18.a','SYS06','R23'):
+            entry.update(invalidationProof=transitions_file)
+        if entry['id']=='18.a':
+            entry.update(basis='12月23日215份公开原件9股，4股7次同信号相邻确认至失效，双宽已核各股最近一组间隔。',
+                         remainingCondition='缺同期逐笔或足以确认先后顺序的双向触限原价与同一信号时点，不能用日线或事后记录代替。')
+    turnover_file222,t222=receipt('turnover222')
+    series222=t222['samples']
+    require(t222['day']=='2026-12-23' and t222['historicalOnly'] and not t222['decisionUsable'] and not t222['verifiedLive']
+            and len(series222)==len({x['sha256'] for x in series222})==7
+            and [x['at'] for x in series222]==sorted({x['at'] for x in series222})
+            and all(x['rows']==5583 and x['unavailable']==2320 and set(x['stats'])=={'szse','bse'}
+                    and all(v['consistent']+v['different']==(360 if k=='bse' else 2903)
+                            and not v['smallBoundary'] and v['within005']+len(v['boundary'])<=v['different']
+                            for k,v in x['stats'].items()) for x in series222)
+            and [sum(v[key] for x in series222 for v in x['stats'].values())
+                 for key in ('consistent','different','within005')]==[20722,2119,1408]
+            and sum(len(x['stats']['szse']['boundary']) for x in series222)==40
+            and not any(x['stats']['bse']['boundary'] for x in series222),'MD23 历史逐股换手样本或边界记录不一致')
+    for entry in result:
+        if entry['id']=='MD23':
+            entry.update(turnoverReplayProof=turnover_file222)
+            entry['basis']+=' 12月23日午后7批深北22841条可复算，1408条微差无绝对阈值跨界，另40条跨界待核。'
+    session_file225,s225=receipt('session225')
+    manual_file226,manual226=receipt('session226')
+    require(manual226['views']==[dict(v,manualReread=True) for v in s225['views']]
+            and manual226['historicalSha256']==s225['historicalSha256']
+            and manual226['isolated'] and not manual226['externalDelivery'],'自选手动读回与重载不一致')
+    upgrade_file224,up224=receipt('upgrade224')
+    require(up224['packages'][-1]['sha']==s225['commit']==fixes['rows'][14]['commit']
+            and up224['packages'][-1]['sha256']=='baff6eafe9a10aab99f381937f963d3233d8fab9ba764a71c3e0e22329d6f192'
+            and [v['checked'] for v in up224['views']]==[13,25,13,25] and not up224['completeForScope']
+            and s225['isolated'] and s225['sessionAbortControl'] and not s225['externalDelivery']
+            and [(v['width'],v['code'],v['items']) for v in s225['views']]==[(1440,'600884',1),(390,'600276',2)]
+            and all(v['calls']==['POST','GET'] and v['saved'] and '请勿重复' in v['duplicate']
+                    and '会话已失效' in v['expired'] for v in s225['views']),'跨视图重复写入控制、过期会话或升级样本不符')
+    for entry in result:
+        if entry['id'] in ('UI13','STATE07','STATE08'):
+            entry.update(sessionWriteProof=session_file225,manualWatchProof=manual_file226)
+            entry['basis']+=' 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。'
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade224Proof=upgrade_file224)
+    pressure_file229,stress=receipt('pressure229')
+    file227,up227=receipt('upgrade227')
+    file228,up228=receipt('upgrade228')
+    require(stress['synthetic'] and not stress['brokerConnected'] and not stress['live'] and stress['inputsUnchanged']
+            and stress['openingSell']==dict(locked=1000,oneTickInside=1000)
+            and stress['buy']==dict(orders=1004,blocked=1003,filled=1,cash=0,repeatedFills=0)
+            and up227['packages'][-1]['sha']==up228['packages'][0]['sha']==fixes['rows'][15]['commit']
+            and up228['packages'][-1]['sha']==fixes['rows'][16]['commit']
+            and up228['packages'][-1]['sha256']=='06dcfa8fd6e4331faf2ccdb1074d91d17f538df51b0fdbdd30fbb71ffe617f8c'
+            and all(not r['completeForScope'] and [v['checked'] for v in r['views']]==[13,25,13,25] for r in (up227,up228)),
+            '离线压力验证或候选运行包不匹配')
+    for entry in result:
+        if entry['id'] in ('12.a','13.a'):
+            entry.update(limitPressureProof=pressure_file229)
+            entry['basis']+=' 人工压力核对千笔触限拦截、参与量、滑点、剩余现金与续跑不重复。无真实排队依据。'
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(upgrade227Proof=file227,upgrade228Proof=file228)
+    market_file230,market230=receipt('radar230')
+    _,previous213=receipt('radar213')
+    paths230=market230['paths']
+    require(not market230['live'] and not market230['pushCalls']
+            and market230['at']==previous213['replayAt']==series222[-1]['at']+300000
+            and market230['sha256']==series222[-1]['sha256']
+            and [(p['role'],p['width']) for p in paths230]==[('edit',1440),('view',390)]
+            and paths230[0]['codes']==paths230[1]['codes']
+            and all(len(set(p['codes']))==len(p['codes'])==previous213['archivedRoots']==8
+                and p['counts']==dict(batchAt=series222[-1]['at'],rising=688,falling=4831,flat=55,changeUnknown=9)
+                and p['coverage']=={k:previous213['coverage'][k] for k in ('snapshotVersion','rosterSha256','processedListed','fullMarketCertified')}
+                and '5583 / 5583' in p['label'] and '可交易数待核验' in p['label'] for p in paths230),
+            '原行情与雷达往返、名册版本、报价批次或历史信号不一致')
+    for entry in result:
+        if entry['id'] in ('R01','R02'):
+            entry.update(marketReturnProof=market_file230,queue213Proof=radar_file,
+                         basis='12月23日14:30:35原件同批回放。编辑与观看均从雷达进入原行情总览，5583只名册版本一致。返回8只原信号无重复、无丢失，全部保持非当前。',
+                         remainingCondition='仅复核新版入口复用与历史查阅。新信号、盘中时效及全策略进度另核。')
+    ci_file231,ci231=receipt('ci231')
+    require(ci231['commit']=='df83537ed943a36e0ff6f234bfa183a85b9fed10'
+            and len(ci231['checks'])==len({v['id'] for v in ci231['checks']})==25
+            and sum(c['conclusion']=='success' for c in ci231['checks'])==14
+            and {c['name']:c['condition'] for c in ci231['checks'] if c['conclusion']=='skipped'}
+                =={c['name']:c['condition'] for c in ci215['checks'] if c['conclusion']=='skipped'}
+            and {a['id'] for a in ci231['artifacts']}=={17780829536,17780818937},
+            '候选安装包或条件跳过与该次CI不符')
+    for entry in result:
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(ci231Proof=ci_file231)
+            entry['basis']+=' df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。'
+    denial_file232,d232=receipt('maintenance232')
+    require(d232['isolated'] and not d232['realAnomaly'] and not d232['pushCalls'] and d232['booksUnchanged']
+            and d232['views']==[dict(width=w,requests=0,controls=0) for w in (1440,390)]
+            and len(d232['denials'])==8 and {(v['account'],v['action'],v['role']) for v in d232['denials']}
+                =={(a,k,r) for a in ('pool','pre') for k in ('repairPositions','archivePhantomTrades') for r in ('anonymous','view')}
+            and all(v['status']==200 and v['locked'] and (v['readOnly'] is True and v['ok'] is False
+                    if v['role']=='view' else v['needPassword'] and v['ok'] is None) for v in d232['denials']),
+            '双模拟盘维护拒权与页面隔离不完整')
+    for entry in result:
+        if entry['id'] in ('FN038','FN039','UI13','STATE07'):
+            entry.update(maintenanceDenialProof=denial_file232)
+            entry['basis']+=' 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。'
+        if entry['id'] in ('FN038','FN039'):
+            entry.update(remainingCondition='需脱敏的真实异常模拟盘历史副本及完整原流水，隔离核对操作前后与重启，不接入真实账户。')
+    notice_file233,n233=receipt('notice233')
+    require(n233['isolated'] and n233['localCallbacks']==1 and not n233['receiverConfirmed']
+            and n233['externalMessages']==n233['foreignRows']==n233['duplicateReservations']==0
+            and n233['states']==['unconfirmed','gateway-accepted']
+            and n233['sha256']=='d3418d7c6b4dd99ab2b76a8aebef1578a3cdae7490515cdff616f3edd833e921','隔离通知防重或错期验证与实收边界不符')
+    for entry in result:
+        if entry['id'] in ('SYS23','SYS24','FLOW07'):
+            entry.update(coldNoticeProof=notice_file233,
+                         remainingCondition='需同一真实风险事件、收件身份及设备原始回执，既有脱敏原件优先，无授权不外发。')
+            entry['basis']+=' 隔离计划关联观察与投递编号。跨进程超时与迟到回执均未重排，错期拒绝，非设备实收。'
+    contention_file234,c234=receipt('contention234')
+    sample234=c234['browser']
+    require(c234['historicalOnly'] and c234['before']==mixed['inputs']['past']==483
+            and c234['after']==mixed['inputs']['news']==486 and c234['reused']==3
+            and c234['peer']==dict(readBlocked=True,writeBlocked=True,visibleFiles=484,radarHash=mixed['baseline']['radar']['hash'])
+            and c234['pastHash']==mixed['baseline']['cutoff']['hash'] and c234['fullHash']==mixed['baseline']['news']['hash']
+            and sample234['symbol']==mixed['inputs']['sample'] and sample234['asOf']<=mixed['inputs']['asOf']
+            and sample234['lockControl'] and not sample234['live'] and not sample234['pushCalls']
+            and sample234['views']==[dict(width=w,statuses=[200,422,200],oldTitleCleared=True) for w in (1440,390)],
+            '新闻跨进程锁、雷达分离、旧截点或页面恢复证据不一致')
+    for entry in result:
+        if entry['id'] in ('SYS16','STR08','STATE06','STATE08'):
+            entry.update(newsContentionProof=contention_file234)
+            entry['basis']+=' 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。'
+        if entry['id']=='SYS16':
+            entry.update(remainingCondition='已核新闻写锁与雷达并行读，仍需其他存储的多写者竞争与跨窗口增长记录。')
+    file235,signals235=receipt('signal235')
+    upgrade235,up235=receipt('upgrade235')
+    require(signals235['day']==mixed['inputs']['day'] and not signals235['live']
+            and signals235['originalsEqual'] and len(signals235['totals'])==2
+            and signals235['total']==mixed['inputs']['signals']==694
+            and all(r['reused']+r['added']==694 for r in signals235['totals'])
+            and all(sum(r[k] for r in signals235['totals'])==694 for k in ('reused','added'))
+            and signals235['commit']==fixes['rows'][17]['commit']==up235['packages'][-1]['sha']
+            and up235['packages'][-1]['sha256']=='5b8f5d0d107f0787268a9892238df7cd2a08ff5163d24a85a205fca2d2d5636b'
+            and not up235['completeForScope'] and [v['checked'] for v in up235['views']]==[13,25,13,25],
+            '雷达信号跨进程新增、复用与候选包不一致')
+    for entry in result:
+        if entry['id'] in ('SYS16','R08','SYS06','STATE04'):
+            entry.update(signalContentionProof=file235)
+            entry['basis']+=' 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade235Proof=upgrade235)
+    file236,pwd236=receipt('password236')
+    upgrade236,up236=receipt('upgrade236')
+    require(pwd236['viewerDisabled'] and pwd236['isolated'] and not pwd236['externalDelivery']
+            and pwd236['beforeBlockedRole']=='edit' and [v['width'] for v in pwd236['views']]==[1440,390]
+            and all(v['roles']==['view'] and v['navigationCleared'] and v['viewPending']
+                    and v['editorUnchanged'] for v in pwd236['views'])
+            and pwd236['commit']==fixes['rows'][18]['commit']==up236['packages'][-1]['sha']
+            and up236['packages'][-1]['sha256']=='9912eff6ed9d5cf0165369d76d925147bb0a88ccf4d03a01123ba05c06a87603'
+            and not up236['completeForScope'] and [v['checked'] for v in up236['views']]==[13,25,13,25],
+            '口令目标、实际账户回读或候选包不一致')
+    for entry in result:
+        if entry['id'] in ('UI04','UI13','STATE07'):
+            entry.update(passwordRoleProof=file236)
+            entry['basis']+=' C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade236Proof=upgrade236)
+    file237,device237=receipt('device237')
+    upgrade237,up237=receipt('upgrade237')
+    require(device237['isolated'] and not device237['externalDelivery']
+            and [(v['width'],v['allowed'],v['revoked'],v['actions']) for v in device237['views']]==[
+                (390,True,True,['pending-approve','revoke']),(1440,False,False,['pending-approve'])]
+            and all(v['cancelNoWrite'] and v['readBack'] and v['pendingRecovered'] for v in device237['views'])
+            and device237['commit']==fixes['rows'][19]['commit']==up237['packages'][-1]['sha']
+            and up237['packages'][-1]['sha256']=='53017ed9013631d536e86cf17da1a4aa634ae1be3c0a5d8e5289e98a41342ea8'
+            and not up237['completeForScope'] and [v['checked'] for v in up237['views']]==[13,25,13,25],
+            '设备审批、撤销、回读或候选包不一致')
+    for entry in result:
+        if entry['id'] in ('UI13','STATE07','STATE08','STATE06'):
+            entry.update(deviceActionProof=file237)
+            entry['basis']+=' C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade237Proof=upgrade237)
+    file238,grant238=receipt('grant238')
+    upgrade238,up238=receipt('upgrade238')
+    require(grant238['isolated'] and not grant238['externalDelivery'] and grant238['invalidRolesRejected']
+            and grant238['before']=={'requests':['edit'],'blocked':True}
+            and [(v['width'],v['sessionRole']) for v in grant238['views']]==[(390,'view'),(1440,'edit')]
+            and all(v['cancelNoWrite'] and v['cleared'] and v['secondRejected']
+                    and v['requested']==[v['redeemed']]==[v['sessionRole']] for v in grant238['views'])
+            and grant238['commit']==fixes['rows'][20]['commit']==up238['packages'][-1]['sha']
+            and up238['packages'][-1]['sha256']=='c28135b5494e62c1bf77e6b801c70ce7fb757cae2607f8142e1b7c92c85f36aa'
+            and not up238['completeForScope'] and [v['checked'] for v in up238['views']]==[13,25,13,25],
+            '一次性授权身份、会话角色或候选包不一致')
+    for entry in result:
+        if entry['id'] in ('UI13','STATE07','UI04'):
+            entry.update(grantRoleProof=file238)
+            entry['basis']+=' C15修复只读误发编辑请求，两宽临时授权码签发、兑换、会话角色一致，重复兑换拒绝。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade238Proof=upgrade238)
+    file239,logs239=receipt('logs239')
+    upgrade239,up239=receipt('upgrade239')
+    require(logs239['isolated'] and not logs239['externalDelivery']
+            and logs239['readChecks']['viewerDenied'] and logs239['readChecks']['readCallsToPush']==0
+            and logs239['before']=={'serverCount':6,'pageCount':4}
+            and [v['width'] for v in logs239['views']]==[390,1440]
+            and all(v['cleared'] and v['sentToday']==0 and v['initial']<v['filteredTotal']==v['recovered']
+                    for v in logs239['views'])
+            and logs239['commit']==fixes['rows'][21]['commit']==up239['packages'][-1]['sha']
+            and up239['packages'][-1]['sha256']=='7c9a3915aa046c53596a6f638cca48c55189612bc1f747b6ca846ac7dad06e74'
+            and not up239['completeForScope'] and [v['checked'] for v in up239['views']]==[13,25,13,25],
+            '推送记录刷新、计数、恢复或候选包不一致')
+    for entry in result:
+        if entry['id'] in ('C07','C11','STATE05','STATE08','UI12'):
+            entry.update(logRefreshProof=file239)
+            entry['basis']+=' C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade239Proof=upgrade239)
+    file240,scan240=receipt('radar240')
+    upgrade240,up240=receipt('upgrade240')
+    c240,h240=scan240['coverage'],scan240['hits']
+    require(not scan240['live'] and not scan240['pushCalls'] and not scan240['archivedInputRoots']
+            and c240['receivedAt']==1798005030870 and c240['rosterReceivedAt']<=c240['receivedAt']
+            and c240['listed']==c240['processedListed']==c240['evaluatedListed']==5583
+            and not c240['fullMarketCertified'] and not c240['canTrade']
+            and len(h240)==7 and {code for code,v in h240.items() if v['sameBatch']}==
+                {'000795','002101','002104','002191','002338','002519'}
+            and all(v['quoteAt']<=v['receivedAt']<=c240['receivedAt']<=scan240['admittedAt']
+                    <=v['discoveredAt']<=v['quoteAt']+15000 and v['rules'] for v in h240.values())
+            and [(p['role'],p['width']) for p in scan240['paths']]==[('edit',1440),('view',390)]
+            and all('处理中' in p['states'][0]['queue'] and '待处理已清空' in p['states'][-1]['queue']
+                    and p['states'][-1]['levels']==[[5583,5583]]*2 and set(p['cards'])==set(h240)
+                    and all(x['version']==c240['snapshotVersion'] for x in p['states'])
+                    and all(any(rule in line and version in line for line in p['cards'][code])
+                            for code,v in h240.items() for rule,version in v['rules'].items()) for p in scan240['paths'])
+            and scan240['commit']==fixes['rows'][22]['commit']==up240['packages'][-1]['sha']
+            and up240['packages'][-1]['sha256']=='40b8d84fbf76899a11dd5d82b16c09d736447a54fbfbbbd279ed70ca857d3b80'
+            and not up240['completeForScope'] and [v['checked'] for v in up240['views']]==[13,25,13,25],
+            '雷达空库回放、原行情联动、进度或候选包不一致')
+    for entry in result:
+        if entry['id'] in ('R03','R04','R07','R08','R09','R14','R15'):
+            entry.update(radarDiscoveryProof=file240)
+            entry['basis']=entry['basis'].replace('缺同批新信号联动，非盘中验收。','')+' 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。'
+            if entry['id']=='R07':
+                entry.update(remainingCondition='仅复核迁移后进度真实性。全策略认证、盘中实测及投递均未据此通过。',reviewWindow='已有历史原件及页面证据，可复核')
+            else:
+                entry.update(remainingCondition='待真实盘中同批队列、信号和日志现场核验。运行版本与历史版本分别保留。')
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade240Proof=upgrade240)
+    ci_file241,ci241=receipt('ci241')
+    panel_file241,panel241=receipt('queue241')
+    require(ci241['commit']=='e52be6784827d61d4318732461df0f5f0a115256'
+            and len(ci241['checks'])==25 and sum(x['conclusion']=='success' for x in ci241['checks'])==14
+            and sum(x['conclusion']=='skipped' and bool(x['condition']) for x in ci241['checks'])==11
+            and len({x['head'] for x in ci241['smokeRetries'] if x['second']=='success'})==13
+            and not panel241['live'] and panel241['archiveProjection']
+            and panel241['stamp']['snapshotVersion']==c240['snapshotVersion']
+            and [p['width'] for p in panel241['panels']]==[1440,390]
+            and all(p['queue']['version']==c240['snapshotVersion'] and p['queue']['logContainsBatch']
+                    and p['queue']['levels']==[[5583,5583]]*2 for p in panel241['panels']),
+            'CI、限流重试或新版盘中取证的离线验证不符')
+    for entry in result:
+        if entry['id'] in ('R03','R04','R07','R14','R15'):
+            entry.update(queuePanelProof=panel_file241)
+        if entry['id'] in ('REPORT14','SYS32','SYS49'):
+            entry.update(ci241Proof=ci_file241)
+            entry['basis']+=' e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。'
+    file242,h242=receipt('history242')
+    file243,a243=receipt('amount243')
+    upgrade243,up243=receipt('upgrade243')
+    ui243,dec243=a243['archive'],a243['decimal']
+    require(set(h242['missingCodes'])==set(h242['listingDates'])==set(h200['remaining'])
+            and all(h242['listingDates'].values()) and h242['downloaded']==0 and h242['retained']==2658
+            and h242['shortListings']==[dict(code='301661',listedDate='2026-12-08',maxBars=11)]
+            and h242['commit']==fixes['rows'][23]['commit']==up243['packages'][0]['sha']
+            and a243['commit']==fixes['rows'][24]['commit']==up243['packages'][-1]['sha']
+            and up243['packages'][-1]['sha256']=='ab3f750e1287ab408403957ea2f971c85a08b88b9439a7de811ec5fd517dcc38'
+            and not up243['completeForScope'] and [v['checked'] for v in up243['views']]==[13,25,13,25]
+            and a243['before']['matchedDigest']==a243['after']['matchedDigest']
+            and a243['after']['snapshot']=='1a48c0815785a8ee0150ffb1'
+            and a243['after']['counts']['evaluated']==2659 and a243['after']['counts']['invalidHistory']==0
+            and ui243['snapshot']==dec243['snapshot']=='0e68cff9016f842566b44e8f'
+            and ui243['counts']==dec243['counts'] and ui243['counts']['evaluated']==2653
+            and not dec243['publishedMembershipMismatches'] and not ui243['live'] and not ui243['pushCalls']
+            and [(v['width'],v['scores'],v['matches']) for v in ui243['views']]==[(1440,502,330),(390,502,330)]
+            and all(v['compared']==282 for v in dec243['rankChecks']), '上市核验、半档收盘复算或升级记录不一致')
+    for entry in result:
+        if entry['id'] in ('MD18','C03','C20','STR01'):
+            entry.update(amount243Proof=file243)
+        if entry['id']=='MD18':
+            entry.update(history242Proof=file242,basis='601988半档核验后，当晚原件复算2653，次日增量库独立复算2659。两批均保留原取证时点。',
+                         remainingCondition='328只已查得上市日。301661截至当日最多11根。其余327只需合格历史或停牌等依据。')
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade243Proof=upgrade243)
+    file244,m244=receipt('matrix244')
+    require(m244['version']==a243['commit'] and m244['snapshot']==ui243['snapshot']
+            and not m244['live'] and not m244['pushCalls'] and not m244['paper']['accountMutated']
+            and m244['cards']==40 and len(m244['routes'])==68 and len(m244['fields'])==297
+            and sum(s=='已读取' for s in m244['routes'].values())==58
+            and sum(row[-1]=='ok' for row in m244['fields'])==225
+            and ['C03','/api/v6/matches','completeForScope','invalid'] in m244['fields'],
+            '冻结批页面取证版本、覆盖缺口或字段数变化')
+    for entry in result:
+        if entry['id'] in ('REPORT04','C03','C20','REPORT14'):
+            entry.update(matrix244Proof=file244)
+    require(controls247['checks']==checks96,'设置回执与原双宽正常及残缺回执对照不符')
+    for entry in result:
+        if entry['id'] in ('UI12','C07','C25','STATE05','STATE06','STATE08'):
+            entry.update(policy247Proof=file247)
+            entry['basis']+=' C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。'
+        if entry['id']=='UI12':
+            entry.update(paperRevisionProof=paper193_file,
+                         reviewWindow='配置、巡检和回读回执已备，可复核',
+                         remainingCondition='仅复核写入回执迁移，覆盖隔离双盘、持仓静音与风险巡检。真实外发、验证码和通道送达另按原号待验。')
+    file248,chart248=receipt('ticks248')
+    upgrade248,up248=receipt('upgrade248')
+    period248,cache248=chart248['periods'],chart248['minutes']
+    minute248=cache248['first']
+    require(chart248['commit']==fixes['rows'][26]['commit']==up248['packages'][-1]['sha']
+            and up248['packages'][-1]['sha256']=='6fd79b71d541d04017c260891f09b5ec7a98c0f4bcf55861fefa26e9f154766c'
+            and not up248['completeForScope'] and [v['checked'] for v in up248['views']]==[13,25,13,25]
+            and chart248['before'][-1]['right']>640 and period248['snapshot']==minute248['snapshot']
+            and not period248['live'] and not minute248['live'] and minute248['rawHash']==minute104['rawHash']
+            and minute248['rawReads']==1 and cache248['offlineRestart']==dict(minute248,rawReads=0)
+            and len(cache248['unchangedFiles'])==2,'图表、分钟恢复或候选包版本不符')
+    def inside248(ticks):
+        return bool(ticks) and all(0<=t['left']<t['right']<=640 and t['bottom']<=250 for t in ticks) and all(
+            a['right']<b['left'] for a,b in zip(ticks,ticks[1:]))
+    for chart,original in ((period248,periods103),(minute248,minute104)):
+        require(chart['day']==original['day'] and len(chart['results'])==2,'图表交易日或双宽分母不符')
+        for current,prior in zip(chart['results'],original['results']):
+            compared=json.loads(json.dumps(current))
+            if 'weekTicks' in compared:require(inside248(compared.pop('weekTicks')),'周线刻度越界')
+            for row in compared.get('checks',[]) + list(compared.get('periods',{}).values()):
+                require(inside248(row.pop('ticks')),'日期或时间刻度越界')
+            require(compared==prior,'图表点选量价或跳转与原件不符')
+    for entry in result:
+        if entry['id'] in ('UI03','STATE08'):
+            entry.update(chart248Proof=file248)
+            entry['basis']+=' 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade248Proof=upgrade248)
+    file249,m249=receipt('match249')
+    upgrade249,up249=receipt('upgrade249')
+    require(m249['commit']==fixes['rows'][27]['commit']==up249['packages'][-1]['sha']
+            and up249['packages'][-1]['sha256']=='32a02b4ea523133c7e74f8c651a883fc34985dd2f3379c55fdaa6db12afc75a1'
+            and not up249['completeForScope'] and [v['checked'] for v in up249['views']]==[13,25,13,25]
+            and m249['historicalOnly'] and not m249['allStrategies'] and m249['sameContent']
+            and m249['concurrent']==dict(status='save-failed',checksum=False)
+            and m249['acrossDay']==m249['afterRestart']=='snapshot-changed' and m249['staleWrite']=='superseded'
+            and [(v['sourceSnapshot'],v['pages'],v['scanned'],v['matched'],v['signals']) for v in m249['batches']]
+                ==[(period248['snapshot'],4,83,40,40),(ui243['snapshot'],33,2653,330,336)]
+            and len(m249['searchFollowup']['runs'])==2 and m249['searchFollowup']['priorTimeoutUnresolved']
+            and all([v['role'] for v in run]==['edit']*3+['view']*3 and
+                    all(v['error'] is None and {r[0] for r in v['log'] if r[1]==200}==
+                        {'/api/search','/api/analyze','/api/kline-marks','/api/kline'} for v in run)
+                    for run in m249['searchFollowup']['runs']),'命中库并发、跨日游标、搜索响应或升级核对失败')
+    for entry in result:
+        if entry['id'] in ('SYS16','SYS42','STATE08'):
+            entry.update(match249Proof=file249)
+            entry['basis']+=' 六条件归档12月21和22日共370只，分37页核对，跨进程首次写入互斥，跨日及重启旧游标拒绝。'
+            if entry['id']=='SYS42':
+                entry['remainingCondition']='六条件库已核跨日和重启。仍需全策略原始命中库的各来源行、母数、版本和对应产品入口核验。'
+        if entry['id'] in ('UI03','SYS49'):
+            entry.update(searchFollowupProof=file249)
+            entry['basis']+=' 两个隔离进程双宽12次搜索600276均取得行情分析与K线，原超时未归因。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade249Proof=upgrade249)
+    file251,d251=receipt('device251')
+    upgrade251,up251=receipt('upgrade251')
+    require(d251['commit']==fixes['rows'][28]['commit']==up251['packages'][-1]['sha']
+            and up251['packages'][-1]['sha256']=='4ccfed10ef83cef2e0d78deb4e016cae3d326cf611c9f47b111fc242804583d4'
+            and not up251['completeForScope'] and [v['checked'] for v in up251['views']]==[13,25,13,25]
+            and d251['isolated'] and not d251['externalDelivery'] and d251['tests']==15 and not d251['skipped']
+            and [(v['width'],v['allowed'],v['actions']) for v in d251['views']]==
+                [(390,True,['pending-approve','revoke']),(1440,False,['pending-approve'])]
+            and all(all(v[k] for k in ('unknownOnPartial','staleActionsCleared','pendingRecovered',
+                'confirmedEmpty','cancelNoWrite','readBack')) for v in d251['views']),'设备审批读回、断网恢复或升级核对失败')
+    for entry in result:
+        if entry['id'] in ('UI04','UI13','STATE02','STATE05','STATE08'):
+            entry.update(device251Proof=file251)
+            entry['basis']+=' 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade251Proof=upgrade251)
+    file252,c252=receipt('case252')
+    upgrade252,up252=receipt('upgrade252')
+    require(c252['commit']==fixes['rows'][29]['commit']==up252['packages'][-1]['sha']
+            and up252['packages'][-1]['sha256']=='0fb588a6063d7638fbbb81738cfca0b5ff722286a055412ade468403082c0d1d'
+            and not up252['completeForScope'] and [v['checked'] for v in up252['views']]==[13,25,13,25]
+            and c252['tests']==114 and not c252['skipped'] and c252['before']['syntheticOnly'] and c252['after']['syntheticOnly']
+            and c252['before']['rows'][0]['study']==0
+            and [(r['scenario'],r['features'],r['study'],r['studyUnknown']) for r in c252['after']['rows']]==
+                [('valid',1,1,0),('expired',0,0,1),('missing',0,0,1)]
+            and c252['archive']['day']=='2026-12-23' and len({r['hash'] for r in c252['archive']['central']})==15
+            and all(r['status']=='unavailable' and not r['selected'] and not r['controls'] for r in c252['archive']['central']),
+            '四类案例核验或中央冻结依据不符')
+    for entry in result:
+        if entry['id']=='80.i':
+            entry.update(case252Proof=file252,pickJournalProof=file88,
+                basis='同批复核时间与归档转交已修。12月22日5批中央覆盖不全，23日15批中央均无选中及对照行，独立策略不能替代。',
+                remainingCondition='缺完整中央冻结与选中、排除身份、预先声明的成功及漏选阈值和同期限真实后效。',
+                reviewWindow='首个合格冻结的约定窗口成熟后，起点尚未确定')
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade252Proof=upgrade252)
+    file253,l253=receipt('layout253')
+    upgrade253,up253=receipt('upgrade253')
+    nav253=l253['navigation']['results']
+    require(l253['commit']==fixes['rows'][30]['commit']==up253['packages'][-1]['sha']
+            and up253['packages'][-1]['sha256']=='8fefc44be913b81c3e0ee8299d131f02a752a13938e5dd25dd7e9c846ae6753b'
+            and not up253['completeForScope'] and [v['checked'] for v in up253['views']]==[13,25,13,25]
+            and len({x['head'] for x in l253['smokeRetries'] if x['second']=='success'})==12
+            and l253['tests']==15 and not l253['skipped'] and not l253['notifications'] and not l253['navigation']['notifications']
+            and [(v['role'],v['widths']) for v in l253['views']]==[('edit',[1440,390,1440]),('view',[390,1440,390])]
+            and all(v['reads']==1 and v['samePanel'] and not v['errors'] and v['stamp'].startswith('部分未接通') for v in l253['views'])
+            and [(v['role'],v['width'],sum(x['layout']['back'] for x in v['visited'])) for v in nav253]==[('edit',1440,0),('view',390,7)]
+            and all(not v['errors'] and not v['unavailable'] and not v['blocked'] and not v['hiddenFocusable']
+                    and [x['view'] for x in v['visited']]==[x['view'] for x in prior['visited']]
+                    and all(not x['layout']['outside'] and x['layout']['overflow']<=1 for x in v['visited'])
+                    for v,prior in zip(nav253,cold199['results'])),'双宽菜单、返回、雷达读数保留或升级不符')
+    for entry in result:
+        if entry['id'] in ('UI03','UI04'):
+            entry.update(layout253Proof=file253)
+            entry['basis']+=' 两宽各12页无整页横溢，移动抽屉七次返回。C38修复桌面隐藏，切宽保留同一读取区及部分缺项提示。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade253Proof=upgrade253,layout253Proof=file253)
+    file254,s254=receipt('sector254')
+    upgrade254,up254=receipt('upgrade254')
+    ci254=s254['before']['checks']
+    require(s254['commit']==fixes['rows'][31]['commit']==up254['packages'][-1]['sha']
+            and up254['packages'][-1]['sha256']=='d77d869590827e2531fefb7090a54ad175833496351544d2c421980a7de2a482'
+            and not up254['completeForScope'] and [v['checked'] for v in up254['views']]==[13,25,13,25]
+            and s254['before']['commit']==up254['packages'][0]['sha'] and s254['before']['staleVisible']
+            and len(ci254)==25 and sum(c['conclusion']=='success' for c in ci254)==14
+            and sum(c['conclusion']=='skipped' and bool(c['condition']) for c in ci254)==11
+            and s254['tests']==21 and not s254['skipped'] and not s254['notifications'] and s254['syntheticOnly']
+            and [(v['role'],v['width']) for v in s254['views']]==[('edit',1440),('view',390)]
+            and all(not v['staleVisible'] and all(v['cases'][k]==[] for k in ('wrong','missing','mismatch','staleRow','mock'))
+                    and v['cases']['mixed']==v['cases']['sameDay']==[['测试',1.2,None,2]] for v in s254['views']),
+            '板块日期隔离或升级回放证据不符')
+    for entry in result:
+        if entry['id'] in ('UI04','STATE02','STATE03','STATE04'):
+            entry.update(sector254Proof=file254)
+            entry['basis']+=' 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade254Proof=upgrade254,sector254Proof=file254)
+    file255,r255=receipt('radarAge255')
+    upgrade255,up255=receipt('upgrade255')
+    require(r255['commit']==fixes['rows'][32]['commit']==up255['packages'][-1]['sha']
+            and up255['packages'][-1]['sha256']=='f5930f6dce2431952c24ae037a4e475a4138c88927d94950316b64a0b24a0cff'
+            and not up255['completeForScope'] and [v['checked'] for v in up255['views']]==[13,25,13,25]
+            and r255['before']==dict(commit=up255['packages'][0]['sha'],green=3)
+            and r255['tests']==19 and not r255['skipped'] and not r255['notifications'] and not r255['writes']
+            and r255['syntheticOnly'] and r255['width']==390 and r255['agesMs']==[15000,1000,15001]
+            and [(v['step'],v['active']) for v in r255['steps']]==[
+                ('boundary',[1,2]),('expired',[2]),('offline',[]),('failed',[]),('recover',[1,2])],
+            '首页异动时效和恢复或升级回放不符')
+    for entry in result:
+        if entry['id'] in ('STATE03','STATE05','STATE06','STATE08'):
+            entry.update(radarAge255Proof=file255)
+            entry['basis']+=' 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade255Proof=upgrade255)
+    file256,p256=receipt('poolCheck256')
+    ci256=p256['priorChecks']
+    require(p256['commit']=='9b961b7fd3580cea5dc9d283908c492db445bda4' and p256['tests']==28
+            and p256['prior']=='b8c2aefaa77cde588f9d77ca231483737b2c15c3'
+            and len(ci256)==25 and sum(c['conclusion']=='success' for c in ci256)==14
+            and sum(c['conclusion']=='skipped' and bool(c['condition']) for c in ci256)==11
+            and not p256['live'] and not p256['physicalDevice'] and not p256['notifications']
+            and p256['sourceSha256']==sampler['sourceSha256']
+            and [x['width'] for x in p256['observations']]==[1440,1440,390,390]
+            and all(x['missingReceipt'] and x['rows']==0 for x in p256['observations'][1::2]),
+            '股票池重算取证来源或历史边界不符')
+    for obs256,orig256 in zip(p256['observations'][::2],sampler['observations'][::2]):
+        post256=obs256['postReceipt']
+        require(obs256['missing']==obs256['rows']==obs256['baseOnly']==50 and obs256['reason']=='unverified'
+                and post256['sameBatch'] and post256['sameCodes'] and len(post256['fieldComparisons'])==7
+                and all(post256['fieldComparisons'].values()) and all(r['visible'] and r['current'] is None for r in post256['rows'])
+                and [(r['code'],r['record']) for r in post256['rows']]==[(r['code'],r['record']) for r in orig256['postReceipt']['rendered']]
+                and sorted((r['code'],r['record']) for r in post256['rows'])==sorted((r['code'],r['price']) for r in orig256['postReceipt']['records']),
+                '两宽入选代码、价格、可见性或即时价缺项与原样本不符')
+    for entry in result:
+        if entry['id'] in ('FD182','FD191','FD200','FD209','FD229','FD238','UI13','STATE03','STATE04'):
+            entry.update(poolCheck256Proof=file256)
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(checkRun256Proof=file256)
+    file257,r257=receipt('move257')
+    upgrade257,up257=receipt('upgrade257')
+    require(r257['commit']==fixes['rows'][33]['commit']==up257['packages'][-1]['sha']
+            and up257['packages'][-1]['sha256']=='1ed113bbea081e154e9a846514a43a20a50f4b862f4355a5856b727bf3049aae'
+            and not up257['completeForScope'] and [v['checked'] for v in up257['views']]==[13,25,13,25]
+            and r257['before']==dict(commit=up257['packages'][0]['sha'],failed=1)
+            and r257['tests']==23 and not r257['skipped'] and not r257['notifications']
+            and r257['syntheticOnly'] and [(v['role'],v['width']) for v in r257['views']]==[('edit',1440),('view',390)]
+            and all(v[k] is True for v in r257['views'] for k in ('withdrawn','restored','boundaryIncluded','expiredBoth','historyRetained')),
+            '异动轨迹撤回、到期与恢复或升级回放不符')
+    for entry in result:
+        if entry['id'] in ('EV11','STATE03','STATE08'):
+            entry.update(move257Proof=file257)
+            entry['basis']+=' 异动轨迹同日名单变化、报价到期和原件保留已隔离核对，未作盘中验收。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade257Proof=upgrade257)
+    file258,r258=receipt('refresh258')
+    upgrade258,up258=receipt('upgrade258')
+    require(r258['commit']==fixes['rows'][34]['commit']==up258['packages'][-1]['sha']
+            and up258['packages'][-1]['sha256']=='676521949f4985c7ad803fe909775e532bd0cde3a22335401c6ddb2fc87a0b1a'
+            and not up258['completeForScope'] and [v['checked'] for v in up258['views']]==[13,25,13,25]
+            and r258['before']==dict(commit=up258['packages'][0]['sha'],failed=1)
+            and r258['tests']==26 and not r258['skipped'] and not r258['notifications']
+            and r258['syntheticOnly'] and [(v['role'],v['width'],v['pool']) for v in r258['views']]==[
+                (role,width,label) for role,width in [('edit',1440),('view',390)] for label in
+                ['十四条件','全市场扫描','稳态上行','形态前沿','小阳线','趋势轨道','涨停图谱']+(['一进二','二进三','连板接力'] if role=='edit' else [])]
+            and all(v['withdrawn'] is True and v['restored'] is True for v in r258['views']),
+            '同日机会池撤回与恢复或升级回放不符')
+    for entry in result:
+        if entry['id'] in ('C03','STATE02','STATE08'):
+            entry.update(refresh258Proof=file258)
+            entry['basis']+=' 同日机会池撤回及恢复已隔离验证编辑10池、查看7池，未作真实入选或信号验收。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade258Proof=upgrade258)
+    file259,r259=receipt('links259')
+    upgrade259,up259=receipt('upgrade259')
+    links259={'C20','C21','C22','C23','C24','C26','C39','C40'}|{f'C{i}' for i in range(27,36)}
+    require(r259['commit']==fixes['rows'][35]['commit']==up259['packages'][-1]['sha']
+            and up259['packages'][-1]['sha256']=='0441dbb97e8458245a6eecc328ed972081afc11997786648020c257d12c4deb4'
+            and not up259['completeForScope'] and [v['checked'] for v in up259['views']]==[13,25,13,25]
+            and r259['before']['commit']==up259['packages'][0]['sha'] and set(r259['before']['desktop'])==links259-{'C26'}
+            and r259['tests']==15 and not r259['skipped'] and not r259['notifications']
+            and r259['prototypeSha256']==ci196['prototypeSha256'] and r259['originalTargets']['C26']=='res:collect'
+            and [(v['role'],v['width']) for v in r259['results']]==[('edit',1440),('view',390)]
+            and all(v['index']==[f'C{i:02}' for i in range(1,41)] and set(v['index'])==set(r259['originalTargets'])
+                    and sorted(v['visited'])==sorted(links259)==sorted(v['direct']) for v in r259['results']),
+            '原目录编号、研究与高级分区直达或升级回放不符')
+    for entry in result:
+        if entry['id'] in ('UI03','C26'):
+            entry.update(links259Proof=file259)
+            entry['basis']+=' 两宽40编号比对、17个研究和高级卡片目录落点与C26菜单实点已核，未替代字段或采集验收。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade259Proof=upgrade259)
+    file260,r260=receipt('catalog260')
+    upgrade260,up260=receipt('upgrade260')
+    require(r260['commit']==fixes['through']==fixes['rows'][-1]['commit']==up260['packages'][-1]['sha']
+            and up260['packages'][-1]['sha256']=='a2306575154c146fccc79c7c99ac17e9fce7678f5158d48f553d672486ce4574'
+            and not up260['completeForScope'] and [v['checked'] for v in up260['views']]==[13,25,13,25]
+            and r260['before']==dict(commit=up260['packages'][0]['sha'],absent='C01')
+            and r260['tests']==15 and not r260['skipped'] and not r260['notifications']
+            and [(v['role'],v['width'],v['restricted']) for v in r260['results']]==[('edit',1440,[]),('view',390,['C37'])]
+            and all(sorted(v['visited']+v['research']+v['restricted'])==v['ids']==sorted(r259['originalTargets'])
+                    and sorted(v['research'])==sorted(links259) for v in r260['results']),
+            '40卡目录、角色落点或升级回放不符')
+    for entry in result:
+        if entry['id'] in ('UI03','C37'):
+            entry.update(catalog260Proof=file260)
+            entry['basis']+=' 目录实点1440编辑40项、390查看39项及C37仅编辑限制。仅核入口，未推定数据或写链通过。'
+        if entry['id'] in ('SYS32','SYS49','REPORT14'):
+            entry.update(upgrade260Proof=upgrade260)
     signed_count=apply_signoffs(result,tasks)
+    retention_file223,ret223=receipt('retention223')
+    _,inv223=receipt('integration211')
+    remaining223=[k for k in inv223['requiresFurtherEvidence'] if k not in {r['id'] for r in result if r['signed']}]
+    require(ret223['original']==inv223['secondParent'] and ret223['current']=='365b7c2203864a2d4a8320141488ed6533639941'
+            and ret223['paths']==141 and len(set(ret223['changedAfterIntegration']))==34
+            and {r['file'] for r in ret223['modules']}=={p for group in inv223['actions'].values()
+                 for p in group if p.startswith('V6_BO/src/') and p.endswith('.js')}
+            and sum(r['original'] for r in ret223['modules'])==138
+            and all(r['wasReachable'] and r['reachable'] and not r['missing'] and r['importers'] for r in ret223['modules'])
+            and ret223['oldRoutes']==156 and ret223['currentRoutes']==158 and not ret223['removedComparisons'],
+            '#1148 原路径、模块入口或显式路由判断缺失')
+    for entry in result:
+        if entry['id'] in ('REPORT11','SYS50'):
+            entry.update(retentionProof=retention_file223,
+                         basis='#1148 保留141路径，22模块138导出和156个显式路由判断静态可追踪。未推断业务等价。',
+                         remainingCondition='对照迁移后34条变更路径与业务实证。原14个补证编号尚未签收：'+'、'.join(remaining223)+'。')
     # Conditions are instructions for the next evidence collection, never pass flags.
     next_checks = {
         'MD01':'逐路对照 126-sources.csv 与供应商原条款，注明允许场景、额度、留存和再分发限制，未明不启用。',
@@ -7041,7 +8042,7 @@ def build():
         'MD08':'追溯主源与校验源的原始上游，排除同源转发，按同股同刻最小报价单位核价并保留冲突。',
         'MD17':'从原条款明确允许的免费渠道选缺失字段，按原采集限额留小样本，对照原接口验证单位和延迟。',
         'MD18':'逐股比对交易日历与已有日线，先分离停牌和未上市日，仅在来源限制解除后补缺页，复扫比较实评分母。',
-        'MD23':'同股匹配行情日有效流通股本及当时已知时间，按成交股数复算换手率，核对策略边界两侧。',
+        'MD23':'补沪市有效股本与盘中变更时点，核对深市40条跨界分母及五日均值，不据阈值变化推断命中。',
         'MD25':'同一交易日保存行业成分、指数与涨停池原件，对照 C17、C38 和复盘页的代码、分母及时间。',
         'MD30':'跨过原报价 10 分钟和午休边界，核排名和初筛撤回，再核定向复取至发布不超过 15 秒。',
         'SYS06':'同一信号记录原报价、规则版本、命中与排除、风险判据及通知决策，核对只读复查可重现原判断。',
@@ -7061,9 +8062,11 @@ def build():
         'UI03':'以冻结原型为基准，按原卡路径核两宽布局、交互、图表与返回状态，保存差异及影响。',
         'UI04':'在新私有目录逐模块核首次打开与缺数据页，排除演示、占位行情和未经授权写入。',
         'UI12':'从 C07 到 C11、C25 在隔离配置核保存、拒权、失败回滚与刷新回读，不调用真实发送。',
-        'UI13':'按 post-fields.csv 分组验证编辑写入、查看拒绝、重复点击和重启回读，禁止真实外发与交易。',
+        'UI13':'按 post-open.csv 的原编号与接口补编辑写入、查看拒绝、重复点击和重启回读。已签收位置不重做，禁止真实外发与交易。',
         'FLOW07':'按风险事件 ID 关联通知决策、收件身份及去重键；仅核已有回执，涉及实际外发须另获授权。',
         'REPORT01':'汇总十二层调用入口、数据契约、复用分支与异常隔离结果，逐条定位未覆盖原编号。',
+        'REPORT03':'按同一提交逐行回查原页面与字段、写入和正式记录，清单不代替卡片验收。',
+        'REPORT12':'按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。',
         'REPORT13':'对本提交导出的未签收编号、状态、阻断、复验路径和证据链接做独立核对，不合并跨版本结果。',
     }
     for idx,action in enumerate((
@@ -7077,15 +8080,38 @@ def build():
         '从失败、断网和撤权状态恢复，核重新授权、同批回读与无重复写入',
     ),1):
         next_checks[f'STATE{idx:02d}']=action+'。按实际市场、策略、风险、模拟盘与研究入口留存双宽操作及原响应。'
+    quant_file,quant23=receipt('quant-post-20261223')
+    require(quant23['reportSHA256']==pm23['reportSHA256'] and quant23['instantVerified'] is False
+            and [b['count'] for b in quant23['batches']]==[255,232,242]
+            and len({b['version'] for b in quant23['batches']})==3
+            and all(b['width']==390 and b['rows']==50 and set(b['fields'])==
+                    set('count boardFallback marketFrozen snapshotRetained freezeUnavailable snapshotDay note'.split())
+                    for b in quant23['batches']),'量化 POST 单宽原件不一致')
     # Earliest evidence windows, not acceptance dates or commitments.
     watch_23=set('C12 FD104 FD116 FD179 FD187 FD188 FD189 FD190 FD192 FD193 FD194 FD195 FD205 FD206 FD207 FD208 FD212 MD07 MD13 MD30 MD36 RT015 POOL04 POOL22 SYS11'.split())
     for entry in result:
         if entry['signed']:continue
         key=entry['id']
         if key in watch_23 and entry['state']!=5:
-            entry['reviewWindow']='最早 2026-12-23 盘中取证，须出现合格真实批次或事件，未触发则顺延'
+            entry['reviewWindow']='下一实际交易窗口，须出现合格真实批次或事件，未触发则顺延'
+        if key in {f'FD{i}' for i in range(187,196)}:
+            entry.update(quantPostProof=quant_file,reviewWindow='下一真实连续交易窗口')
+            if key!='FD191':
+                entry.update(basis='12月23日午后三批量化主动重算，390视口共150行来源、报价时刻、记录价、原因及七字段与同批原件相符。仅基础研究。',
+                             remainingCondition='补同一自然盘中批次的双端逐值验证。单页改宽仅补布局证据，不代替双端或即时价。')
+        if key=='RT015':entry['reviewWindow']='原盘中恢复回执已取得，可复核'
+        if key=='SYS10':
+            entry['remainingCondition']='已验证600884隔离中断续跑。待真实触发及跨队列中断时游标、幂等键和待办一致性核对。'
+        if key=='SYS11':
+            entry.update(reviewWindow='下一真实交易日下午14:42前进入原守候，观察至复盘落盘或16:00',
+                         remainingCondition='原隔离守候启用 --sys11，核双端关闭后原服务扫描、跟踪、复盘和重开双端版本。')
+        if key=='UI13':
+            entry.update(paperRevisionProof=paper193_file,openPostIndex='post-open.csv',
+                         basis=entry['basis'].removeprefix('原代码完整待集成 ').strip()+' 模拟盘本金调整、重置、改本金并清空已核对连续版本、双账隔离、旧请求拒绝及390丢失回执回读。其余写入按原清单继续。')
+        if key=='REVIEW12':
+            entry['remainingCondition']='已拦截矛盾及不合法日期。仍需同日完整来源、正式冻结计划及下一交易日历史留档逐值验证。'
         if key in ('SYS01','SYS02'):
-            entry['reviewWindow']='2026-12-23 零时、盘前及开盘取证，休市分支另需真实休市窗口'
+            entry['reviewWindow']='下一交易日零时、盘前及开盘取证，休市分支另需真实休市窗口'
         if key=='ACT14':
             entry['reviewWindow']='最早 2026-12-26 周六，需前一交易日真实信号'
         if key in next_checks:

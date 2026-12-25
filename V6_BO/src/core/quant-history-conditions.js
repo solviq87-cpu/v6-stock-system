@@ -3,6 +3,8 @@
 // The live scan and retrospective view share the same four single-security
 // rules. Neither a source-wide turnover rank nor a sector list can be derived
 // from a security's own daily bars (conditions 1 and 5).
+const moderatePrice=pct=>pct>3.1&&pct<7;
+const expansionPrice=pct=>pct>3&&pct<=5;
 function quantHistoryConditions(rows, pct, turnover) {
   const last=rows.at(-1), prev=rows.at(-2);
   const average=n=>rows.length>=n?rows.slice(-n).reduce((a,r)=>a+r.close,0)/n:null;
@@ -21,8 +23,8 @@ function quantHistoryConditions(rows, pct, turnover) {
   const bull=ma5!=null&&ma10!=null&&ma20!=null&&ma5>ma10&&ma10>ma20;
   return {ma5,ma10,ma20,high20,volume5,turnoverRatio,
     shrink:pct>0&&!!prev&&last.volume<prev.volume&&ma5!=null&&last.close>=ma5*0.995,
-    moderate:turnoverRatio==null||!Number.isFinite(pct)?null:pct>3.1&&pct<7&&turnoverRatio>=0.7&&turnoverRatio<=1.92&&turnover>4.5&&turnover<10,
-    expansion:turnoverRatio==null||!Number.isFinite(pct)?null:turnoverRatio>1.4&&turnover>5&&turnover<=10&&pct>3&&pct<=5,
+    moderate:turnoverRatio==null||!Number.isFinite(pct)?null:moderatePrice(pct)&&turnoverRatio>=0.7&&turnoverRatio<=1.92&&turnover>4.5&&turnover<10,
+    expansion:turnoverRatio==null||!Number.isFinite(pct)?null:turnoverRatio>1.4&&turnover>5&&turnover<=10&&expansionPrice(pct),
     breakout:bull&&high20>0&&last.close>=high20&&volume5>0&&last.volume>volume5*1.3};
 }
 // Identical adjustment for the scheduled scan and the read-only reconstruction.
@@ -42,4 +44,4 @@ function quantAdjustment(analysis,rows,price,historicalPriceBasis){
   }catch{return {adjustment,description,chipUsable:false,volumeUsable:false};}
 }
 const quantRawScore=(hits,pct,adjustment)=>hits*20+(pct??0)+adjustment;
-module.exports={quantHistoryConditions,quantAdjustment,quantRawScore};
+module.exports={moderatePrice,expansionPrice,quantHistoryConditions,quantAdjustment,quantRawScore};

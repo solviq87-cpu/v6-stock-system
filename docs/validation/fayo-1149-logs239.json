@@ -1,0 +1,75 @@
+{
+  "views": [
+    {
+      "width": 390,
+      "initial": 4,
+      "filteredTotal": 6,
+      "recovered": 6,
+      "sentToday": 0,
+      "cleared": true
+    },
+    {
+      "width": 1440,
+      "initial": 6,
+      "filteredTotal": 8,
+      "recovered": 8,
+      "sentToday": 0,
+      "cleared": true
+    }
+  ],
+  "isolated": true,
+  "externalDelivery": false,
+  "commit": "6c4f400edb686b49933b0b675304fcf509a9905f",
+  "before": {
+    "serverCount": 6,
+    "pageCount": 4
+  },
+  "readChecks": {
+    "scope": "isolated pairing, no channels, no external delivery",
+    "setupCalls": 2,
+    "readCallsToPush": 0,
+    "count": 4,
+    "rowsDigest": "4f8d7e4fe523f3291f7552b266186016b964a9c92d719a80bfeaa8df8e56139a",
+    "anonymousDenied": true,
+    "viewerDenied": true,
+    "duplicate": 400,
+    "post": 405,
+    "unchangedAfterRecovery": true,
+    "views": [
+      {
+        "width": 390,
+        "all": "流水总数 4 · 本次读取 4 · 今日外发 0（含结果未知，不代表送达）",
+        "filtered": "流水总数 4 · 本次读取 0 · 今日外发 0（含结果未知，不代表送达）",
+        "omissionsRejected": [
+          "count",
+          "shown",
+          "sentToday",
+          "log"
+        ],
+        "beijingTimesMatched": 4,
+        "titlesMatched": 4
+      },
+      {
+        "width": 1440,
+        "all": "流水总数 4 · 本次读取 4 · 今日外发 0（含结果未知，不代表送达）",
+        "filtered": "流水总数 4 · 本次读取 0 · 今日外发 0（含结果未知，不代表送达）",
+        "omissionsRejected": [
+          "count",
+          "shown",
+          "sentToday",
+          "log"
+        ],
+        "beijingTimesMatched": 4,
+        "titlesMatched": 4
+      }
+    ],
+    "physicalDevice": false
+  },
+  "suites": [
+    "fayo-push-log-readout.test.mjs",
+    "tianshu-ui-integration.test.js"
+  ],
+  "passed": 42,
+  "skipped": 0,
+  "command": "python V6_BO/scripts/verify-frozen-log-refresh.py /tmp/result.json"
+}

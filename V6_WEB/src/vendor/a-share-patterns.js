@@ -46,8 +46,19 @@ function detectPatterns(stock={}){
   last.open<=prev.close&&last.close>=prev.open&&bodyFraction(last)>=.5,'前阴后阳，后者实体包住前者实体');
  record('bearish_engulfing','看跌吞没','bearish','形态风险池',2,up(prev)&&down(last)&&
   last.open>=prev.close&&last.close<=prev.open&&bodyFraction(last)>=.5,'前阳后阴，后者实体包住前者实体');
- const hammer=candleRange(last)>0&&bodyFraction(last)<=.35&&lower(last)>=Math.max(body(last)*2,.001)&&upper(last)<=Math.max(body(last),.001);
- const star=candleRange(last)>0&&bodyFraction(last)<=.35&&upper(last)>=Math.max(body(last)*2,.001)&&lower(last)<=Math.max(body(last),.001);
+ // Compare wick lengths in integer units only when all prices round-trip.
+ // Do not round higher precision bars onto a tick or relax the thresholds.
+ const scale=1e6;
+ const prices=[last.open,last.close,last.low,last.high];
+ const units=prices.map(v=>Math.round(v*scale));
+ const exact=units.every((v,i)=>v<=Number.MAX_SAFE_INTEGER/20&&v/scale===prices[i]);
+ const [o,c,l,h]=exact?units:prices;
+ const size=Math.abs(c-o),bottom=Math.min(o,c)-l,top=h-Math.max(o,c);
+ const smallBody=h>l&&(exact?size*20<=(h-l)*7:bodyFraction(last)<=.35);
+ const minimum=exact?1000:.001;
+ const longWick=Math.max(size*2,minimum),shortWick=Math.max(size,minimum);
+ const hammer=smallBody&&bottom>=longWick&&top<=shortWick;
+ const star=smallBody&&top>=longWick&&bottom<=shortWick;
  const priorDown=enough(7)&&bars[n-2].close<bars[n-7].close;
  const priorUp=enough(7)&&bars[n-2].close>bars[n-7].close;
  record('hammer_rebound','下跌后锤头线','bullish','K线看涨池',7,hammer&&priorDown,'此前下行，末根下影线至少是实体两倍；需后续确认',enough(7));

@@ -129,7 +129,13 @@ export function calcSpeed(series=[],windowMs=60000,now=Date.now()){
   if(now-pts[pts.length-1].at>FRESH.decisionMs)return miss('latest-stale');
   const a=pts[0],b=pts[pts.length-1];
   if(b.at-a.at<1000)return miss('window-too-short');
-  return wrap((b.price/a.price-1)*100,'calculated',{windowMs:b.at-a.at});
+  // Divide only once at the threshold (5 -> 4.9 is exactly -2%).
+  // Preserve finer inputs instead of rounding an actual near miss to a hit.
+  const scale=1e6,start=Math.round(a.price*scale),end=Math.round(b.price*scale);
+  const change=(end-start)*100;
+  const exact=Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&Number.isSafeInteger(change)
+    &&start/scale===a.price&&end/scale===b.price;
+  return wrap(exact?change/start:(b.price/a.price-1)*100,'calculated',{windowMs:b.at-a.at});
 }
 // 主力资金：逐笔+方向+大单阈值明确才native方向口径，否则估算/缺失
 export function mainFundFlow(trades=[],threshold=null){

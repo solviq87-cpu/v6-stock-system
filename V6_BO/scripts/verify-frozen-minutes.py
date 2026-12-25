@@ -2,7 +2,7 @@
 import hashlib,json,os,re,subprocess,sys,tempfile
 from pathlib import Path
 from unittest.mock import patch
-from verify_pages85 import main,prepare,local_pair,wait_for_scan,expect
+from verify_pages85 import main,local_pair,wait_for_scan,expect,chart_ticks,chart_preopen,chart_clock
 
 digest='d56984bd580c17039b00261b249b11adeb67f391643cb255bab31a1abc4eda1b'
 received=1797901274182
@@ -17,12 +17,12 @@ def isolated(launch):
             assert hashlib.sha256(raw).hexdigest()==digest
         spawn=subprocess.Popen
         def hook(cmd,*a,**kw):
-            if cmd==['node','server.js']:
+            if cmd==['node','--require',str(args[0]/'replay.cjs'),'server.js']:
                 root=Path(kw['cwd'])
                 assert root==args[0] and kw['env']['V6_ISOLATED_BOOT_SMOKE']=='1'
                 if cache:kw['env']['V6_KLINE_CACHE_DIR']=str(cache)
                 if not restore:(root/'receipt.raw').write_bytes(raw)
-                (root/'replay.cjs').write_text("""
+                (root/'minute.cjs').write_text("""
 const fs=require('node:fs');
 const api=require('./src/research/shortline-quote-fallback');
 const create=api.createShortlineQuoteFallback;
@@ -33,17 +33,17 @@ api.createShortlineQuoteFallback=()=>create({clock:()=>"""+str(received)+""",req
 }});
 """)
                 if restore:
-                    (root/'replay.cjs').write_text("""
+                    (root/'minute.cjs').write_text("""
 const api=require('./src/research/shortline-quote-fallback');
 api.createShortlineQuoteFallback=()=>({readIntraday(){
  require('node:fs').appendFileSync('minute-reads','1');
  throw Error('offline restart');
 }});
 """)
-                cmd=['node','--require','./replay.cjs','server.js']
+                cmd=cmd[:-1]+['--require','./minute.cjs','server.js']
             return spawn(cmd,*a,**kw)
         with patch.object(subprocess,'Popen',hook):
-            return prepare(launch)(*args,**kwargs)
+            return chart_preopen(launch)(*args,**kwargs)
     return start
 
 def verify(browser,base,password,root):
@@ -52,6 +52,7 @@ def verify(browser,base,password,root):
     results=[]
     for p,entry,role,key in [(editor,'/','edit',token),(viewer,'/m','view',visitor)]:
         if role=="view":p.set_viewport_size(dict(width=375,height=930))
+        chart_clock(p)
         p.add_init_script("localStorage.setItem('qd_device',"+json.dumps(key)+");localStorage.setItem('qd_role',"+json.dumps(role)+")")
         p.route('**/*',lambda r:r.fallback() if r.request.url.startswith(base+'/') else r.abort())
         p.goto(base+entry,wait_until='domcontentloaded')
@@ -76,11 +77,13 @@ def verify(browser,base,password,root):
         from datetime import date
         weeks={date.fromisoformat(x['date']).isocalendar()[:2] for x in d['rows']}
         expect(bars).to_have_count(len(weeks))
+        week_ticks=chart_ticks(p)
         counts={}
         for step in [5,15,30,60]:
             with p.expect_response(pat) as minute:
                 click(tab(str(step)+'m'))
             data=minute.value.json()
+            print('restart' if restore else 'initial',role,step,data.get('status'),data.get('archiveStatus'),flush=True)
             assert data['status']=='observed' and len(data['minuteBars'])==48,(data.get('status'),data.get('error'))
             if cache:assert data.get('archiveStatus')==('restored' if restore else 'stored'),data.get('archiveStatus')
             raw=data['minuteBars']
@@ -91,7 +94,7 @@ def verify(browser,base,password,root):
             tail=raw[-(step//5):]
             text=read.inner_text()
             assert '2026-12-21 15:00' in text and '收 45.17' in text and '成交量 '+str(sum(x['volume'] for x in tail))+' 股' in text,text
-            counts[str(step)]=dict(bars=bars.count(),last=text)
+            counts[str(step)]=dict(bars=bars.count(),last=text,ticks=chart_ticks(p))
         def wrong_day(route):
             res=route.fetch()
             route.fulfill(response=res,json={**res.json(),'day':'2026-12-18'})
@@ -102,11 +105,11 @@ def verify(browser,base,password,root):
         click(tab('day'))
         expect(read).to_contain_text('日K · 前复权')
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        results.append(dict(role=role,width=p.viewport_size['width'],week=len(weeks),periods=counts,wrongDayRejected=True,dailyRestored=True))
+        results.append(dict(role=role,width=p.viewport_size['width'],week=len(weeks),weekTicks=week_ticks,periods=counts,wrongDayRejected=True,dailyRestored=True))
         p.close()
     if restore:assert not (root/'minute-reads').exists()
     else:assert (root/'minute-reads').read_text()=='1'
-    return dict(day=meta['day'],snapshot=meta['snapshotId'],code='600276',rawHash=digest,receivedAt=received,
+    return dict(day=meta['day'],displayReplay="2026-12-22T09:05:00+08:00",browserReplay="2026-12-22T09:06:00+08:00",live=False,snapshot=meta['snapshotId'],code='600276',rawHash=digest,receivedAt=received,
                 rawReads=int(not restore),results=results,scope='隔离回放新浪原响应，仅错日为负控。非自然盘中或全市场覆盖。')
 
 if __name__=='__main__':

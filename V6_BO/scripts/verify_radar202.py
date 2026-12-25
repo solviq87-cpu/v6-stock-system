@@ -1,6 +1,6 @@
 """R14/15. Observe original public scan transitions via the product event stream.
 The temporary instance replays a retained batch, not an intraday verification."""
-import json,sys,time
+import json,sys,time,subprocess
 from pathlib import Path
 from verify_momentum200 import replay_at
 from verify_publication194 import prepare,local_pair,main,expect
@@ -43,15 +43,19 @@ def run(browser,base,password,root):
         page.wait_for_function('window.observed.some(o=>o.queue.includes("待处理已清空"))',timeout=30000)
         states=page.evaluate('window.observed')
         print(role,[(x['queue'],x['levels']) for x in states],flush=True)
-        assert len(states)>=2 and any('处理中' in x['queue'] and x['levels'][1][0]<5582 for x in states)
-        assert all(x['version']==batch['snapshotVersion'] and len(x['levels'])==2 and all(y[1]==5582 for y in x['levels']) for x in states)
-        assert states[-1]['levels'][1][0]==5582 and all('中止 0 只' in x['queue'] for x in states)
+        assert len(states)>=2 and any('处理中' in x['queue'] and x['levels'][1][0]<total for x in states)
+        assert all(x['version']==batch['snapshotVersion'] and len(x['levels'])==2 and all(y[1]==total for y in x['levels']) for x in states)
+        assert states[-1]['levels'][1][0]==total and all('中止 0 只' in x['queue'] for x in states)
         assert any('仅基础筛选' in line for x in states for line in x['lines'])
         assert any(batch['snapshotVersion'][:12] in line for x in states for line in x['lines'])
         assert all(a['levels'][1][0]<=b['levels'][1][0] for a,b in zip(states,states[1:]))
         page.wait_for_function('document.documentElement.scrollWidth<=innerWidth')
         paths.append(dict(role=role,width=page.viewport_size['width'],states=states))
     final=radar()
+    coverage=final['scanProgress']['publicationCoverage']
+    assert coverage['day']==day and coverage['rosterSha256']==roster['sha256']
+    assert coverage['snapshotVersion']==batch['snapshotVersion'] and coverage['listed']==total
+    assert coverage['processedListed']==total and not coverage['fullMarketCertified']
     assert initial=={r['code']:r['rootSignalId'] for r in final['items']}
     assert not events.read_text() and all(not r['currentValid'] for r in final['items'])
     return dict(paths=paths,live=False,replayAt=at,archivedRoots=len(initial),pushCalls=0,coverage=final['scanProgress']['publicationCoverage'])
@@ -59,5 +63,12 @@ def run(browser,base,password,root):
 if __name__=='__main__':
     raw=(Path(sys.argv[2])/'stocks_snapshot.json').read_bytes()
     batch=json.loads(raw)
+    day=time.strftime('%Y-%m-%d',time.gmtime(batch['at']/1000+8*3600))
+    roster=json.loads(subprocess.check_output(['node','-e',"""
+const r=require('./src/server/exchange-roster').createExchangeRoster(process.argv[1]).forDay(process.argv[2]);
+console.log(JSON.stringify({total:r.codes.size,sha256:r.sha256,receivedAt:r.receivedAt}));
+""",str(Path(sys.argv[3]).resolve()),day],cwd=Path(__file__).resolve().parents[1]))
+    total=roster['total']
+    assert total and roster['receivedAt']<=batch['at']+300000
     at=batch['at']+300000
     main(run,lambda original:replay_at(original,at,prepare))

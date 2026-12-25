@@ -26,7 +26,7 @@ const declared = holdings + '?view=declared';
 const pending = new WeakMap();
 
 function editable(ctx) {
-  if (ctx.signal?.aborted || ctx.role !== 'edit' || ctx.readOnlyPreview) throw Error('编辑会话已失效，请重新核对账户');
+  if (ctx.sessionSignal?.aborted || ctx.signal?.aborted || ctx.role !== 'edit' || ctx.readOnlyPreview) throw Error('编辑会话已失效，请重新核对账户');
 }
 
 function completeBook(data) {
@@ -97,7 +97,7 @@ export async function writeAccount(ctx, path, input, request) {
   if (!readPath || (path === paper && !['pool','pre'].includes(body.account))) throw Error('不支持此账户操作');
   const mute=path===holdings&&body.action==='mute';
   if(mute&&typeof body.muted!=='boolean')throw Error('静音状态须为布尔值');
-  const owner = ctx.signal || ctx;
+  const owner = ctx.sessionSignal || ctx.signal || ctx;
   const busy = pending.get(owner) || new Set();
   if (busy.has(path)) throw Error('正在核对账户变更，请勿重复操作');
   pending.set(owner, busy);
@@ -171,7 +171,7 @@ export async function writeWatch(ctx, input, signal = ctx.signal) {
     if (signal?.aborted) throw Error('已切换股票，请重新核对自选监控');
   };
   check();
-  const owner = ctx.signal || ctx;
+  const owner = ctx.sessionSignal || ctx.signal || ctx;
   const busy = pending.get(owner) || new Set();
   if (busy.has(watch)) throw Error('正在核对自选监控，请勿重复操作');
   pending.set(owner, busy);

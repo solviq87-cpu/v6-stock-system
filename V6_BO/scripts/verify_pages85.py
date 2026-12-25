@@ -1,6 +1,6 @@
 """UI11, ACT05. Delayed, mismatched and retried pages of one historical scan."""
 from pathlib import Path
-import json,os
+import json,os,time
 from verify_brief58 import local_pair,main
 from verify_flow55 import wait_for_scan,checked_receipt,is_close_response,MATCHES
 from playwright.sync_api import expect
@@ -107,3 +107,35 @@ if __name__=='__main__':
     native='--native' in sys.argv
     if native:sys.argv.remove('--native')
     main(partial(verify,native=native),prepare)
+
+
+def chart_ticks(page):
+    """Measure actual SVG text in chart coordinates after font selection."""
+    ticks=page.locator('#kline').evaluate("""async svg=>{
+      await document.fonts.ready;
+      return Array.from(svg.querySelectorAll('text[y="242"]'),t=>{
+        const b=t.getBBox();
+        return {label:t.textContent,left:b.x,right:b.x+b.width,bottom:b.y+b.height};
+      });
+    }""")
+    assert ticks and all(0<=t['left']<t['right']<=640 and t['bottom']<=250 for t in ticks),ticks
+    assert all(a['right']<b['left'] for a,b in zip(ticks,ticks[1:])),ticks
+    return ticks
+
+
+def chart_preopen(launch):
+    # Keep the same time origin across the isolated restart. A fresh epoch
+    # would make the archive just persisted appear to come from the future.
+    from datetime import datetime
+    from verify_momentum200 import replay_at
+    at=int(datetime.fromisoformat('2026-12-22T09:05:00+08:00').timestamp()*1000)
+    return replay_at(launch,at,prepare,origin_ms=chart_origin)
+
+
+def chart_clock(page):
+    from datetime import datetime
+    start=datetime.fromisoformat('2026-12-22T09:06:00+08:00')
+    page.clock.install(time=start.timestamp()+(time.time_ns()//1000000-chart_origin)/1000)
+
+
+chart_origin=time.time_ns()//1000000

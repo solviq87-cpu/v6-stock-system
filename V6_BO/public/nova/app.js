@@ -85,7 +85,7 @@ const ALIASES={
 };
 const LEGACY_ANCHORS={holdSec1:['assets','holdings'],holdSec2:['assets','holdings'],'v6-paper':['assets','paper'],'v6-market':['pulse','sectors'],'v6-stock':['opportunities','quant'],'v6-news':['inbox','all'],'v6-plan':['pulse','plans'],'v6-review':['pulse','review'],'v6-strategy':['lab','strategies'],'v6-release':['settings','release'],'workspace-settings':['settings','preferences'],researchWorkspace:['lab','records'],decisionWorkspace:['lab','desk'],newsEvidence:['lab','evidence'],stockCapture:['lab','sources'],linkedIntelligence:['lab','memory'],completeHeading:['lab','backtest'],learningWorkbench:['lab','learning']};
 let authInfo=null,state=null,role=null,route={view:'pulse',sub:'overview'},selectedStock=(/^\d{6}$/.test(new URLSearchParams(location.search).get('symbol')||'')?new URLSearchParams(location.search).get('symbol'):''),frame=null,main=null,workspaceNav=null,connection=null,snapshot=null,toast=null,drawer=null,routeController=null,sessionController=null,refreshQueue=null,online=true,lastRead=0,poll=null,searchController=null,gateGeneration=0,gateController=null;
-const poolReadGuard=createLatestReadGuard(),listeners=new Set(),configListeners=new Set(),stockListeners=new Set();
+const poolReadGuard=createLatestReadGuard(),connectionListeners=new Set(),listeners=new Set(),configListeners=new Set(),stockListeners=new Set();
 const commandReturnTargets=new WeakMap();
 let stockSelectionRevision=0;
 let lastReadMonotonic=-Infinity;
@@ -231,10 +231,13 @@ async function loadDecisionCenter(){
  decisionPending=pending;
  try{return await pending;}finally{if(decisionPending===pending)decisionPending=null;poolReadGuard.finish('@decision',ticket);}
 }
-async function readPool(key,loader,{append=false,signal}={}) {
+async function readPool(key,loader,{append=false,recalculate=false,signal}={}) {
  const controller=sessionController,scope=poolScope(state);
  const assertScope=()=>{
   const clock=state?.marketClock,until=clock?.nextOpenAt;
+  if(recalculate&&!online)throw new DOMException('连接中断，等待最新状态后再重算','AbortError');
+  if(recalculate&&(role!=='edit'||state?.trading!==true||state.closeSession||clock?.trading===false))
+   throw new DOMException('当前时段或权限不允许重算','AbortError');
   if(poolScope(state)!==scope||clock?.trading===false&&until!=null&&(!Number.isSafeInteger(until)||Date.now()>=until))
    throw new DOMException('交易时段或收盘批次已变化','AbortError');
  };
@@ -245,7 +248,7 @@ async function readPool(key,loader,{append=false,signal}={}) {
  const token=append?null:poolReadGuard.begin(key);
  try{
   const [kind,board]=key.split(':');
-  const archived=board==='all'&&!append&&state?.closeSession?.cards?.[kind];
+  const archived=!recalculate&&board==='all'&&!append&&state?.closeSession?.cards?.[kind];
   const result=archived||await loader();
   assertActive();assertScope();
   // A superseded response is obsolete for the caller as well as shared views.
@@ -287,6 +290,8 @@ function context(signal,researchLink=null) {
    return {...transportMonitor.snapshot(),networkHint:navigator.onLine!==false,lastStateRead:lastRead||null,
     version:{frontend,backend,installedSource:/^(?!0{40}$)[a-f0-9]{40}$/.test(authInfo?.installedSource||'')?authInfo.installedSource:null,revision:label(document.querySelector('meta[name="frontend-revision"]')?.content),status:!frontend||!backend?'unknown':frontend===backend?'label-match':'mismatch'}};
   },
+  get connected(){return online;},
+  onConnection(fn){return subscribeReadListener(connectionListeners,fn,signal);},
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,
   get viewMemory(){const key=signal?memoryKey:activeViewKey;if(!viewMemories.has(key))viewMemories.set(key,{});return viewMemories.get(key);},
@@ -302,6 +307,7 @@ function context(signal,researchLink=null) {
  };
 }
 function snapshotStatus() {
+ publishReadListeners(connectionListeners,[online],{active:()=>!!role,report:reportReadFailure('connection')});
  if(!connection||!snapshot)return;
  connection.textContent=!online?'连接中断 · 保留上次内容':lastRead?'最近读取 '+new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(lastRead):'正在读取云端';
  connection.dataset.offline=String(!online);
@@ -628,7 +634,7 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
   next=retainMarket(state,incoming);
  }catch(error){
   if(!active())return false;
-  online=false;
+  online=false;poolReadGuard.reset();
   runReadConsumer(()=>{
    channelReader?.runtimeChanged();
    if(!channelsRefreshed&&channelReader?.hasSubscribers())return channelReader.refresh(manual);
@@ -978,8 +984,8 @@ addEventListener('hashchange',event=>{
 addEventListener('beforeunload',event=>{
  if(pendingSettings()){event.preventDefault();event.returnValue='';}
 });
-addEventListener('offline',()=>{online=false;cancelFastRead();channelReader?.invalidate('网络已断开，配置待核验');if(role){transportMonitor.observe('fault','network');transportMonitor.observe('retry',null);}snapshotStatus();});
-addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
+addEventListener('offline',()=>{online=false;poolReadGuard.reset();cancelFastRead();channelReader?.invalidate('网络已断开，配置待核验');if(role){transportMonitor.observe('fault','network');transportMonitor.observe('retry',null);}snapshotStatus();});
+addEventListener('online',()=>{if(role&&!online)void refresh(false);else if(!role&&getSession())void restoreSession();});
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&role){event.preventDefault();openSearch();}});
 async function restoreSession(){
  if(role||gateActionBusy||restoreController)return;

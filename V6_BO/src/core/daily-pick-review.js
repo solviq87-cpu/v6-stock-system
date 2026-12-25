@@ -741,7 +741,7 @@ function readPickReviewResearch(options={}){
     horizonDays:result.controlCaseProjection.horizonDays}:null;
  result.fourTypeSampleStudy=evo.projectFourTypeSampleStudy(
   {classification:{cases:allCases},thresholds:caseThresholds,
-   minSamples:options.caseFeatureMinSamples??null});
+   minSamples:options.caseFeatureMinSamples??null,asOf:now,evidenceIndex:history});
  const recentScopeReason=!expectedDays.length?'original-calendar-window-unavailable':
   missingFreezeDays.length?'original-freeze-days-missing':
   incompleteFreezeDays.length?'original-freeze-days-incomplete':
@@ -750,7 +750,8 @@ function readPickReviewResearch(options={}){
  const recentClassification=require('./review-case-contract').classifyReviewCases(recentRows,draftThresholds);
  result.recentStrategyCaseEvidence=evo.projectRecentStrategyCaseEvidence({classification:recentClassification,
   period:{from:expectedDays[0]??result.day,to:aShareCalendarDate(now)},
-  declaredDenominator:{frozenSignals:recentScopeReason===null?frozenRowsRead:null},thresholds:caseThresholds});
+  declaredDenominator:{frozenSignals:recentScopeReason===null?frozenRowsRead:null},thresholds:caseThresholds,
+  asOf:now,evidenceIndex:history});
  result.recentStrategyCaseEvidence.frozenScope={basis:'original-frozen-role-code-rows-per-day',
   from:expectedDays[0]??null,through:result.day,days:[...expectedDays],missingFreezeDays,incompleteFreezeDays,
   frozenRowsRead,checkedRows:recentCheckedRows,omittedRows:frozenRowsRead-recentCheckedRows,rowBudget,
@@ -772,7 +773,7 @@ function readPickReviewResearch(options={}){
  result.fourTypeHypothesisFormation=require('./review-case-contract')
   .projectFourTypeHypothesisFormation({classification:{cases:allCases},
    declarations:options.hypothesisDraftDeclarations||[],
-   thresholds:draftThresholds});
+   thresholds:draftThresholds,asOf:now,evidenceIndex:history});
  result.multiHorizonClassification=require('./review-case-contract')
   .classifyReviewCasesMultiHorizon(currentCases,draftThresholds);
  result.researchNextActions=[result.caseFeatureEvidence.nextAction,

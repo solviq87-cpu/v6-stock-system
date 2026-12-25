@@ -1,0 +1,51 @@
+{
+  "views": [
+    {
+      "endpoint": "decision-pipeline",
+      "width": 1440,
+      "status": 503,
+      "ok": false,
+      "sourceFailed": "eastmoney-market-snapshot",
+      "error": "市场研究失败，未取得可核实的东方财富行情快照，当前决策未判定",
+      "noCurrentArchive": true,
+      "outputCleared": true,
+      "sourceErrorVisible": true,
+      "invalidated": false
+    },
+    {
+      "endpoint": "live-market",
+      "width": 390,
+      "status": 200,
+      "ok": false,
+      "sourceFailed": "eastmoney-market-snapshot",
+      "error": "市场研究失败，未取得可核实的东方财富行情快照，当前决策未判定",
+      "noCurrentArchive": true,
+      "outputCleared": true,
+      "sourceErrorVisible": true,
+      "invalidated": false
+    },
+    {
+      "endpoint": "eastmoney-breadth",
+      "width": 1440,
+      "status": 200,
+      "ok": false,
+      "sourceFailed": "eastmoney-breadth",
+      "error": "东方财富市场宽度未取得 HTTP 502",
+      "noCurrentArchive": true,
+      "outputCleared": true,
+      "sourceErrorVisible": true,
+      "invalidated": false
+    }
+  ],
+  "pages": [
+    {
+      "pn": "1",
+      "at": 1798119856578,
+      "end": 1798119858001,
+      "status": 502
+    }
+  ],
+  "samePublication": false,
+  "notifications": 0,
+  "scope": "concurrent /lab/desk editor tabs, observed fetch responses"
+}

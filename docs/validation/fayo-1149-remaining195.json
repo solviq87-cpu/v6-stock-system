@@ -1,0 +1,29 @@
+{
+  "commit": "92040233c0f321f9d6886e61dc878541b0817aa3",
+  "closureActions": {
+    "原外部阻断": 42,
+    "可先做部分验证": 102,
+    "缺原始数据或观察期": 42,
+    "可自主实施": 31,
+    "需真实交易窗口": 36,
+    "需外部授权或设备": 18,
+    "原盘中待验": 8,
+    "核验后提交复核": 1
+  },
+  "rows": 280,
+  "unique": 280,
+  "states": {
+    "外部条件阻断": 42,
+    "仍需实际开发": 63,
+    "已完成开发、等待集成": 124,
+    "候选完成": 43,
+    "已完成开发、等待交易时段验证": 8
+  },
+  "index": 659,
+  "hashes": {
+    "closure-actions.csv": "696fcfc2296b28a44f65da7cb83954f0a08a3abf07bd4915427db5e0142c84a5",
+    "closure-remaining.csv": "531509ecada23e6aeba8a08dd279487401ada957bc452e2007bde4cc55927de8",
+    "evidence-index.csv": "0ebbf7b8cf8c85d9f96110662b6f852ee3068d7411d73219e9c6ae46cc5941bb"
+  },
+  "check": "verify-1149-export.py / exact git snapshot and independent row, source and evidence checks"
+}

@@ -1,0 +1,148 @@
+{
+  "replayClock": "2026-12-22T09:05:00+08:00",
+  "packages": [
+    {
+      "sha": "21a935661886625e45e0d2d3d02e571701549073",
+      "sha256": "377bfc2f5d7de42e6cfbebc7d0eb8b507e6cfd47d0f27c0fece07560a0e2e5a6",
+      "files": 2664,
+      "controls": 26,
+      "controlsTree": "ff09af4246758979ea557c4fc216b05016185099",
+      "node": "v22.24.0",
+      "production": false,
+      "signed": false,
+      "permissions": {
+        "edit": {
+          "privateSettingsVisible": true
+        },
+        "view": {
+          "privateSettingsVisible": false,
+          "deniedRecomputations": [
+            "quant-picks",
+            "auction-resonance",
+            "intraday-strong",
+            "wash-trend"
+          ]
+        }
+      },
+      "snapshot": "754e8ae7aaf9df0d14f8358b",
+      "replaySha256": "b46f8ee507a504b8aa23d2f9d3872c553584120b1a165b73035f9e918e432352"
+    },
+    {
+      "sha": "d61fbd1cbe9141b386cebcc3b05b5edb784cfa19",
+      "sha256": "0fb588a6063d7638fbbb81738cfca0b5ff722286a055412ade468403082c0d1d",
+      "files": 2664,
+      "controls": 26,
+      "controlsTree": "ff09af4246758979ea557c4fc216b05016185099",
+      "node": "v22.24.0",
+      "production": false,
+      "signed": false,
+      "permissions": {
+        "edit": {
+          "privateSettingsVisible": true
+        },
+        "view": {
+          "privateSettingsVisible": false,
+          "deniedRecomputations": [
+            "quant-picks",
+            "auction-resonance",
+            "intraday-strong",
+            "wash-trend"
+          ]
+        }
+      },
+      "snapshot": "754e8ae7aaf9df0d14f8358b",
+      "replaySha256": "b46f8ee507a504b8aa23d2f9d3872c553584120b1a165b73035f9e918e432352"
+    }
+  ],
+  "baseline": "fayo-1149-close-partial.json",
+  "baselineHash": "040f4a1f55667bf6aea3cbd41f2c7525e29090184109946142cf95374a1cd603",
+  "day": "2026-12-21",
+  "counts": {
+    "roster": 5582,
+    "observed": 5574,
+    "unobserved": 8,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2543,
+    "missingCapital": 0,
+    "missingHistory": 3005,
+    "invalidHistory": 0,
+    "evaluated": 26,
+    "prescreened": 566,
+    "scored": 25,
+    "rankingCut": 1458,
+    "matched": 13,
+    "marketTurnoverInputs": 0,
+    "turnoverInputs": 0
+  },
+  "rules": [
+    {
+      "id": 1,
+      "hits": 0,
+      "misses": 20,
+      "unknown": 6
+    },
+    {
+      "id": 2,
+      "hits": 5,
+      "misses": 21,
+      "unknown": 0
+    },
+    {
+      "id": 3,
+      "hits": 0,
+      "misses": 0,
+      "unknown": 26
+    },
+    {
+      "id": 4,
+      "hits": 0,
+      "misses": 0,
+      "unknown": 26
+    },
+    {
+      "id": 5,
+      "hits": 0,
+      "misses": 7,
+      "unknown": 19
+    },
+    {
+      "id": 6,
+      "hits": 8,
+      "misses": 18,
+      "unknown": 0
+    }
+  ],
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "kind": "matches",
+      "checked": 13,
+      "scope": "2026-12-21 收盘复算 · 行情 5574/5582 · 日线通过 26 · 缺失 3005 · 不符 0 · 按原规则排除 2543 · 板块范围外 0 · 缺流通市值 0 · 全市场两日换手输入 0/5582 · 预筛换手输入 0/566 · 已知命中 13 · 预筛中已评分 25/566 · 只读，未完成全市场认证"
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "kind": "scores",
+      "checked": 25,
+      "scope": "2026-12-21 收盘复算 · 行情 5574/5582 · 日线通过 26 · 缺失 3005 · 不符 0 · 按原规则排除 2543 · 板块范围外 0 · 缺流通市值 0 · 全市场两日换手输入 0/5582 · 预筛换手输入 0/566 · 已知命中 13 · 预筛中已评分 25/566 · 只读，未完成全市场认证"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "kind": "matches",
+      "checked": 13,
+      "scope": "2026-12-21 收盘复算 · 行情 5574/5582 · 日线通过 26 · 缺失 3005 · 不符 0 · 按原规则排除 2543 · 板块范围外 0 · 缺流通市值 0 · 全市场两日换手输入 0/5582 · 预筛换手输入 0/566 · 已知命中 13 · 预筛中已评分 25/566 · 只读，未完成全市场认证"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "kind": "scores",
+      "checked": 25,
+      "scope": "2026-12-21 收盘复算 · 行情 5574/5582 · 日线通过 26 · 缺失 3005 · 不符 0 · 按原规则排除 2543 · 板块范围外 0 · 缺流通市值 0 · 全市场两日换手输入 0/5582 · 预筛换手输入 0/566 · 已知命中 13 · 预筛中已评分 25/566 · 只读，未完成全市场认证"
+    }
+  ],
+  "physicalDevice": false,
+  "completeForScope": false,
+  "scope": "isolated local payloads, no Windows installation, immutable historical inputs"
+}

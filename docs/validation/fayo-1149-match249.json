@@ -1,0 +1,603 @@
+{
+  "historicalOnly": true,
+  "allStrategies": false,
+  "concurrent": {
+    "status": "save-failed",
+    "checksum": false
+  },
+  "batches": [
+    {
+      "day": "2026-12-21",
+      "sourceSnapshot": "4c83a12feab1af5220f62758",
+      "knownAt": 1797877022123,
+      "pages": 4,
+      "scanned": 83,
+      "matched": 40,
+      "signals": 40,
+      "rowsHash": "4a2d8e6e29dbf388cb828b93da83d184d4bb66522648268d6259428ad1950d21"
+    },
+    {
+      "day": "2026-12-22",
+      "sourceSnapshot": "0e68cff9016f842566b44e8f",
+      "knownAt": 1797950302096,
+      "pages": 33,
+      "scanned": 2653,
+      "matched": 330,
+      "signals": 336,
+      "rowsHash": "27d05fb1e2729fb094fcc90395be29aef211695f774c0072b138bdf21db1e685"
+    }
+  ],
+  "staleWrite": "superseded",
+  "acrossDay": "snapshot-changed",
+  "afterRestart": "snapshot-changed",
+  "sameContent": true,
+  "commit": "0d9f124f7b008c0d61d2fb21b8425592d492b605",
+  "tests": 51,
+  "skipped": 0,
+  "before": "两个进程首次保存均返回 saved。较早批次覆盖已落盘新批。",
+  "command": "node V6_BO/scripts/verify-match-restart.cjs /workspace/live",
+  "boundary": "真实归档复算命中行导入临时分页器，只验证六条件存储、分页、重启和版本隔离。竞争失败方内存可读但无持久化凭证。未外发。",
+  "searchFollowup": {
+    "commit": "69e2bc60af5f5f749dadc77a7f8ebfb220ee18db",
+    "priorTimeoutUnresolved": true,
+    "scope": "两个独立盘前隔离回放进程，各按首页搜索600276，双宽各三轮。仅保留公开路径、响应和相对秒数，不追认首次超时。",
+    "runs": [
+      [
+        {
+          "role": "edit",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              5.74
+            ],
+            [
+              "/api/search",
+              200,
+              5.77
+            ],
+            [
+              "/api/analyze",
+              "start",
+              6.07
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              6.07
+            ],
+            [
+              "/api/analyze",
+              200,
+              6.24
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              6.24
+            ],
+            [
+              "/api/kline",
+              "start",
+              6.28
+            ],
+            [
+              "/api/kline",
+              200,
+              6.36
+            ]
+          ]
+        },
+        {
+          "role": "edit",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              3.31
+            ],
+            [
+              "/api/search",
+              200,
+              3.32
+            ],
+            [
+              "/api/analyze",
+              "start",
+              3.55
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              3.55
+            ],
+            [
+              "/api/analyze",
+              200,
+              3.64
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              3.64
+            ],
+            [
+              "/api/kline",
+              "start",
+              3.66
+            ],
+            [
+              "/api/kline",
+              200,
+              3.73
+            ]
+          ]
+        },
+        {
+          "role": "edit",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              3.74
+            ],
+            [
+              "/api/search",
+              200,
+              3.83
+            ],
+            [
+              "/api/analyze",
+              "start",
+              4.37
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              4.37
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              4.75
+            ],
+            [
+              "/api/analyze",
+              200,
+              4.76
+            ],
+            [
+              "/api/kline",
+              "start",
+              4.77
+            ],
+            [
+              "/api/kline",
+              200,
+              4.9
+            ]
+          ]
+        },
+        {
+          "role": "view",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              3.7
+            ],
+            [
+              "/api/search",
+              200,
+              3.99
+            ],
+            [
+              "/api/analyze",
+              "start",
+              4.35
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              4.35
+            ],
+            [
+              "/api/analyze",
+              200,
+              4.48
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              4.49
+            ],
+            [
+              "/api/kline",
+              "start",
+              4.52
+            ],
+            [
+              "/api/kline",
+              200,
+              4.61
+            ]
+          ]
+        },
+        {
+          "role": "view",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              2.44
+            ],
+            [
+              "/api/search",
+              200,
+              2.54
+            ],
+            [
+              "/api/analyze",
+              "start",
+              2.75
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              2.75
+            ],
+            [
+              "/api/analyze",
+              200,
+              2.86
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              2.86
+            ],
+            [
+              "/api/kline",
+              "start",
+              2.87
+            ],
+            [
+              "/api/kline",
+              200,
+              2.9
+            ]
+          ]
+        },
+        {
+          "role": "view",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              1.98
+            ],
+            [
+              "/api/search",
+              200,
+              2.01
+            ],
+            [
+              "/api/analyze",
+              "start",
+              2.27
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              2.27
+            ],
+            [
+              "/api/analyze",
+              200,
+              2.35
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              2.35
+            ],
+            [
+              "/api/kline",
+              "start",
+              2.37
+            ],
+            [
+              "/api/kline",
+              200,
+              2.43
+            ]
+          ]
+        }
+      ],
+      [
+        {
+          "role": "edit",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              6.32
+            ],
+            [
+              "/api/search",
+              200,
+              6.36
+            ],
+            [
+              "/api/analyze",
+              "start",
+              6.65
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              6.65
+            ],
+            [
+              "/api/analyze",
+              200,
+              6.82
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              6.82
+            ],
+            [
+              "/api/kline",
+              "start",
+              6.85
+            ],
+            [
+              "/api/kline",
+              200,
+              6.96
+            ]
+          ]
+        },
+        {
+          "role": "edit",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              2.91
+            ],
+            [
+              "/api/search",
+              200,
+              2.93
+            ],
+            [
+              "/api/analyze",
+              "start",
+              3.28
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              3.29
+            ],
+            [
+              "/api/analyze",
+              200,
+              3.41
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              3.42
+            ],
+            [
+              "/api/kline",
+              "start",
+              3.43
+            ],
+            [
+              "/api/kline",
+              200,
+              3.51
+            ]
+          ]
+        },
+        {
+          "role": "edit",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              3.02
+            ],
+            [
+              "/api/search",
+              200,
+              3.04
+            ],
+            [
+              "/api/analyze",
+              "start",
+              3.27
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              3.29
+            ],
+            [
+              "/api/analyze",
+              200,
+              3.37
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              3.37
+            ],
+            [
+              "/api/kline",
+              "start",
+              3.39
+            ],
+            [
+              "/api/kline",
+              200,
+              3.47
+            ]
+          ]
+        },
+        {
+          "role": "view",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              3.72
+            ],
+            [
+              "/api/search",
+              200,
+              3.74
+            ],
+            [
+              "/api/analyze",
+              "start",
+              4.13
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              4.14
+            ],
+            [
+              "/api/analyze",
+              200,
+              4.41
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              4.41
+            ],
+            [
+              "/api/kline",
+              "start",
+              4.46
+            ],
+            [
+              "/api/kline",
+              200,
+              4.77
+            ]
+          ]
+        },
+        {
+          "role": "view",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              2.88
+            ],
+            [
+              "/api/search",
+              200,
+              2.91
+            ],
+            [
+              "/api/analyze",
+              "start",
+              3.19
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              3.19
+            ],
+            [
+              "/api/analyze",
+              200,
+              3.27
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              3.27
+            ],
+            [
+              "/api/kline",
+              "start",
+              3.28
+            ],
+            [
+              "/api/kline",
+              200,
+              3.37
+            ]
+          ]
+        },
+        {
+          "role": "view",
+          "error": null,
+          "log": [
+            [
+              "/api/search",
+              "start",
+              2.32
+            ],
+            [
+              "/api/search",
+              200,
+              2.37
+            ],
+            [
+              "/api/analyze",
+              "start",
+              2.56
+            ],
+            [
+              "/api/kline-marks",
+              "start",
+              2.56
+            ],
+            [
+              "/api/analyze",
+              200,
+              2.61
+            ],
+            [
+              "/api/kline-marks",
+              200,
+              2.61
+            ],
+            [
+              "/api/kline",
+              "start",
+              2.62
+            ],
+            [
+              "/api/kline",
+              200,
+              2.68
+            ]
+          ]
+        }
+      ]
+    ]
+  }
+}

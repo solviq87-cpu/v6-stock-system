@@ -1413,15 +1413,15 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
       <p>编辑口令与只读口令分开管理；明文显示密码是历史不安全功能，新界面不做、不回显、不缓存。</p>
       <div class="rule"></div>
     </div>
-    <div class="notice" style="margin-bottom:16px"><b>原型提醒：请勿在此输入真实密码。</b>下面所有提交只做本地模拟并立即清空输入框，不发送、不保存。</div>
+    <div id="pwdLiveNotice" class="notice" style="margin-bottom:16px"><b>原型提醒：请勿在此输入真实密码。</b>下面所有提交只做本地模拟并立即清空输入框，不发送、不保存。</div>
 
     <div class="grid cols-2">
       <article class="card" id="pwdCard">
         <div class="card-head"><span class="card-id p0">C14</span><span class="card-title">修改密码</span>
           <span class="stamp warn">高敏感</span></div>
         <div class="tabs" id="pwdTabs">
-          <button class="active" data-pwd="编辑口令">修改编辑口令</button>
-          <button data-pwd="只读观看口令">修改只读口令</button>
+          <button class="active" data-pwd="编辑口令" data-secret-role="edit">修改编辑口令</button>
+          <button data-pwd="只读观看口令" data-secret-role="view">修改只读口令</button>
         </div>
         <form id="pwdForm" autocomplete="off">
           <div class="field"><label for="pwdCur">当前<span class="pwdKind">编辑口令</span>（演示，勿输真实）</label>
@@ -1438,7 +1438,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
               <button type="button" class="btn" id="sendCode" style="flex:none">发送验证码</button>
             </div></div>
           <p class="small muted">修改后已有设备授权可能失效，需要重新批准；真实版成功后会撤权并要求重新登录。</p>
-          <button type="submit" class="btn primary" style="margin-top:12px">确认修改<span class="pwdKind">编辑口令</span>（模拟）</button>
+          <button type="submit" class="btn primary" style="margin-top:12px">确认修改<span class="pwdKind">编辑口令</span><span id="pwdMockOnly">（模拟）</span></button>
         </form>
         <div class="card-src">数据入口：TianShuAPI.auth.changePassword() · 后端路径待核 · edit 角色</div>
       </article>
@@ -1490,7 +1490,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
           <h4 style="margin-bottom:10px">生成一次性授权码</h4>
           <div class="form-row">
             <div class="field"><label for="authRole">授权角色</label>
-              <select class="input" id="authRole"><option>只读观看</option><option>编辑</option></select></div>
+              <select class="input" id="authRole"><option value="view">只读观看</option><option value="edit">编辑</option></select></div>
             <div class="field"><label>有效期</label><input class="input" value="5 分钟 · 一次有效" disabled></div>
           </div>
           <button class="btn primary" id="genAuthCode">生成授权码（模拟）</button>
@@ -1806,7 +1806,7 @@ body.mobi .shell{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 
 <!-- 侧边抽屉：非股票功能全收这里，组内折叠 -->
 <div class="side-back" id="sideBack"></div>
-<aside class="side-drawer" id="sideDrawer" aria-label="功能菜单" aria-hidden="true">
+<aside class="side-drawer" id="sideDrawer" aria-label="功能菜单" aria-hidden="true" inert>
   <div class="side-head">
     <div style="display:flex;align-items:baseline;gap:9px;margin-bottom:13px">
       <span style="font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:.06em">天枢<span style="color:var(--accent)">智策</span></span>
@@ -2190,7 +2190,7 @@ window.TIANSHU_CLUES = [
   }
   var sessionPromise=null,focusReadout,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
   var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,bindDeclarationSummary,declaredBookForReview;
-  var stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,turnoverDetails;
+  var stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,projectSectorBoard,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
@@ -2212,7 +2212,7 @@ window.TIANSHU_CLUES = [
     ({matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
     ({indexReceiptRows,checkedIndexClose}=await import("/nova/reference-index-read.mjs"));
     ({historicalDisplay}=await import("/nova/market-read-scope.mjs"));
-    ({projectSectorFlows}=await import("/nova/decision-sector-context.mjs"));
+    ({projectSectorFlows,projectSectorBoard}=await import("/nova/decision-sector-context.mjs"));
   }
   function nativeSession(){
     if(!sessionPromise)sessionPromise=import("/nova/tianshu-session.mjs").then(function(m){return m.createTianshuSession()});
@@ -2754,11 +2754,18 @@ window.TIANSHU_CLUES = [
       if(x&&(x.code||x.symbol))regStock(x,"机会雷达");
     });
     var fm=d&&(d.fastStockMoves||d.marketFastStockMoves);
+    const now=Date.now(),windowInfo=nativeMarket.fastObservationWindow(fm,now);
+    const current=fm?.phase&&!fm.failed&&fm.tradeDate===dayAt(now)&&
+      (d.marketClock?.trading??d.trading)===true&&!d.marketFrozen&&!d.isSnapshot&&!d.snapshotRetained;
     arr(fm&&(fm.items||fm.moves||fm.list)).forEach(function(x){
+      if(!x||typeof x!=="object")return;
+      const fresh=current&&windowInfo.fresh(x)&&dayAt(x.quoteAt)===fm.tradeDate&&
+        !x.sourceConflict&&!x.quoteSourceConflict&&x.quoteStatus!=="conflict";
       out.push([(firstStr(x,["name","title"])||x.code||"异动")+(x.code?" "+x.code:""),
         evidenceText(x).join("；")||("涨跌幅 "+fmtPct(firstNum(x,["pct","changePct"]))),
-        num(x.pct)!=null&&x.pct<0?"warn":"ok"]);
-      if(x.code)regStock(x,"异动盯盘");
+        num(x.pct)!=null&&x.pct<0?"warn":"ok",
+        {until:fresh?x.quoteAt+15001:0,clock:timeText(x.quoteAt)}]);
+      if(fresh&&x.code)regStock(x,"异动盯盘");
     });
     arr(d&&d.intradayDiscoveries&&(d.intradayDiscoveries.items||d.intradayDiscoveries.signals))
       .forEach(function(x){
@@ -2882,12 +2889,14 @@ window.TIANSHU_CLUES = [
             ["平盘",flat,flat/total*100,"var(--faint)"],
             ["下跌",down,down/total*100,"var(--mint)"]];
     }
-    var checked=projectSectorFlows({...d,sectors:sectorsRaw},{day:tradeDate});
+    var board=projectSectorBoard({...d,sectors:sectorsRaw},{day:tradeDate});
+    var checked=board.flows;
     var values=new Map(checked.rows.map(row=>[row.raw,row.value]));
-    var sectors=sectorsRaw.slice(0,20).map(function(x){
+    var sectors=board.quotes.slice(0,20).map(function(x){
       return [x.name,num(x.pct),values.get(x)??null,num(x.ztCount)];
     });
-    var funds=sectors.filter(function(s){return s[2]!=null})
+    var funded=sectors.filter(function(s){return s[2]!=null});
+    var funds=funded
       .sort(function(a,b){return Math.abs(b[2])-Math.abs(a[2])}).slice(0,5)
       .map(function(s){return [s[0],s[2]/1e8]});
     var paper=d.paper||{};
@@ -2919,7 +2928,7 @@ window.TIANSHU_CLUES = [
        "私密 "+(d.feishuSecMask||"未配置")+" · 公共 "+(d.feishuMask||"未配置")+"（掩码）"],
       ["ok","推送节流状态","今日已发 "+fmtNum(d.pushGov&&d.pushGov.sentToday!=null?d.pushGov.sentToday:
         d.pushGov&&d.pushGov.today)+" · 上限 "+fmtNum(d.pushGov&&(d.pushGov.cap!=null?d.pushGov.cap:d.pushGov.limit))],
-      [checked.rows.length?"ok":"warn","板块资金","资金已核 "+checked.rows.length+" / "+sectors.length+" 个 · 板块日 "+(d.sectorsDay||"未知")+
+      [funded.length?"ok":"warn","板块资金","资金已核 "+funded.length+" / "+sectors.length+" 个 · 板块日 "+(d.sectorsDay||"未知")+
         " · 年龄 "+fmtNum(d.sectorsAgeSec)+" 秒"]
     ];
     // Sector reads and rejected focus responses must not mutate the stock registry.
@@ -2988,6 +2997,16 @@ window.TIANSHU_CLUES = [
     bindDeclarationSummary:function(node,view){bindDeclarationSummary(node,view)},
     declarationValuation:function(book){return declarationValuation(book)},
     declarationTerms:function(book){return declarationTerms(book)},
+    // A same-day withdrawal or corrected receipt can leave the close snapshot unchanged.
+    // Compare only the current state-backed tab. Route-backed tabs have their own receipts.
+    statePoolRevision:function(state,id){
+      const field=STATE_POOLS[id]?.[1];
+      if(!field)return null;
+      const date=field==="yierList"?state.yierAsOf:field==="lianbanList"?state.lianbanAsOf:null;
+      return [state[field],state.snapshotFieldDays?.[field],date,state[field+"Basis"],
+        state.dailyPoolRuns?.[field],state.staleState?.[field]?.kind,state.staleState?.[field]?.t,
+        field==="ztPool"?[state.ztDay,state.limitMapReceipt]:null,state.isSnapshot,state.marketFrozen];
+    },
     pickRevision:function(row){return nativeMarket?.pickRevision(row)},
     focusFacts:function(d,provider){
       if(!focusReadout)return [];
@@ -3100,6 +3119,10 @@ window.TIANSHU_CLUES = [
             var day=result.snapshotDay||result.day||null;
             var pool=poolMeta(poolId,(day||"原交易日未提供")+" · "+(result.label||"state:"+sp[1]),!!(d.marketFrozen||d.isSnapshot));
             pool.snapshotDay=day;
+            if(poolId==="movement"){
+              pool.expiry=nativeMarket.poolExpiry(poolId,result);
+              if(result.note)pool.note=result.note;
+            }
             if(poolId!=="focused"&&poolId!=="ranked"&&d[sp[1]]==null)pool.note="后端未下发该池字段";
             var rows=result.items,seen={};
             if(poolId==="ranked"){
@@ -3609,12 +3632,12 @@ window.TIANSHU_CLUES = [
       finally{riskMutationBusy=false}
       return envelope(null,"error",{code:"UNCONFIRMED",message:"静音未核实，请刷新回读，勿重复提交"});
     },
-    pushLog: async function(onlyAccepted){
+    pushLog: async function(onlyAccepted,listOnly){
       if(CFG.mode!=="live")return mockEnv({logs:MOCK.logs});
       try{
         const [reply,history,reader]=await Promise.all([
           liveGet(CFG.endpoints.pushLog+"?n=200"+(onlyAccepted===true?"&only=accepted":""),"pushLog()"),
-          onlyAccepted===true?null:liveGet(CFG.endpoints.assistantHistory,"assistantHistory()"),
+          onlyAccepted===true||listOnly===true?null:liveGet(CFG.endpoints.assistantHistory,"assistantHistory()"),
           import("/nova/push-log-readout.mjs")
         ]);
         if(reply.status==="error")return reply;
@@ -4027,7 +4050,8 @@ window.TIANSHU_CLUES = [
          非本机且私密飞书就绪时后端回 OTP_REQUIRED，须先 forgot(purpose=change-password)+verifyCode 取 otpToken */
       changePassword: function(kind, cur, next, otpToken){
         if (CFG.mode !== "live") return writeResult("auth.changePassword(" + kind + ")");
-        var body={ role: kind==="view"?"view":"edit", password: cur||"", newPassword: next||"" };
+        if(kind!=="view"&&kind!=="edit")return Promise.resolve(envelope(null,"error",{code:"INVALID_ROLE",message:"请选择有效口令身份"}));
+        var body={ role: kind, password: cur||"", newPassword: next||"" };
         if(otpToken)body.otpToken=otpToken;
         return livePost(CFG.endpoints.lockChange, body, "auth.changePassword()");
       },
@@ -4061,14 +4085,16 @@ window.TIANSHU_CLUES = [
                               livePost(CFG.endpoints.pendingList,{},"auth.pendingList()")])
           .then(function(r){
             if(r[0].status==="error")return r[0];
-            var items=(r[0].data&&r[0].data.items)||[];
+            if(!Array.isArray(r[0].data?.items))return envelope(null,"error",{message:"设备列表未确认"});
+            var items=r[0].data.items;
             var devs=items.map(function(d){return { id:d.id, name:d.name||"未命名设备",
               meta:(d.role==="edit"?"编辑":"只读")+" · "+(d.ip||"IP未知")+" · "+(d.at||(d.ts?new Date(d.ts).toLocaleString("zh-CN"):"时间未知")),
               st:"ok", act:"revoke" };});
-            var pend=(r[1].status!=="error"&&r[1].data&&r[1].data.list)||[];
-            pend.forEach(function(d){devs.unshift({ id:d.req, req:d.req, name:d.name||"只读设备申请",
+            var pendingKnown=r[1].status!=="error"&&Array.isArray(r[1].data?.list);
+            var pend=pendingKnown?r[1].data.list:[];
+            pend.forEach(function(d){devs.unshift({ id:d.req, req:d.req, ts:d.ts, name:d.name,
               meta:"待批准 · "+(d.ip||"IP未知")+" · "+(d.at||""), st:"warn", act:"pending" });});
-            return envelope({ devices:devs }, "ok");
+            return envelope({ devices:devs, pendingKnown:pendingKnown }, "ok");
           });
         return mockEnv({ devices: MOCK.devices });
       },
@@ -4082,7 +4108,7 @@ window.TIANSHU_CLUES = [
         if(!dev||!dev.id)return Promise.resolve(envelope(null,"error",{code:"NO_ID",message:"设备 id 缺失，未执行"}));
         if(action==="revoke")return livePost(CFG.endpoints.lockRevoke,{id:dev.id},"auth.revoke()");
         if(action==="approve"||action==="reject")
-          return livePost(CFG.endpoints.pendingApprove,{req:dev.req||dev.id,allow:action==="approve"},"auth.pendingApprove()");
+          return livePost(CFG.endpoints.pendingApprove,{req:dev.req,allow:action==="approve",expectedTs:dev.ts,expectedName:dev.name},"auth.pendingApprove()");
         if(action==="prune")return livePost(CFG.endpoints.lockDevices,{action:"prune",days:30},"auth.prune()");
         return Promise.resolve(notWired("auth.deviceAction("+action+")"));
       },
@@ -4090,8 +4116,14 @@ window.TIANSHU_CLUES = [
         if (CFG.mode !== "live")
           return mockEnv({ code: String(Math.floor(100000 + Math.random() * 900000)),
             role: role, expiresInSec: 300, simulated: true });
-        return livePost(CFG.endpoints.authCode,{role:role==="view"?"view":"edit"},"auth.genAuthCode()")
-          .then(function(r){ if(r.status!=="error")r.data.expiresInSec=(r.data.expMin||5)*60; return r; });
+        if(role!=="view"&&role!=="edit")return Promise.resolve(envelope(null,"error",{code:"INVALID_ROLE",message:"请选择有效授权身份"}));
+        return livePost(CFG.endpoints.authCode,{role:role},"auth.genAuthCode()").then(function(r){
+          if(r.status==="error")return r;
+          var d=r.data;
+          if(d.role!==role||d.expMin!==5||typeof d.code!=="string"||!/^[1-9]\d{5}$/.test(d.code))
+            return envelope(null,"error",{message:"授权回执身份、期限或格式不符，未展示"});
+          return envelope({role:role,code:d.code,expiresInSec:d.expMin*60},"ok");
+        });
       },
       phone: function(){
         if (CFG.mode === "live") return liveGet(CFG.endpoints.lockPhone,"auth.phone()",function(d){
@@ -4967,6 +4999,7 @@ window.addEventListener("pagehide",function(){if(scoreScope)resetReads(["C22"])}
 function go(view,anchor,restoring){
   if(!restoring&&view!=="stock")returnCtx=null;
   if(view!=="stock"&&Number.isInteger(stockReqSeq))stockReqSeq++;
+  if(view!=="account"&&$("#view-account").classList.contains("active")){clearPasswordInputs();_otpTicket=null;pwdTurn++;clearDeviceCode();}
   if(view!=="advanced")leaveExperiments();
   if(view!=="research"&&scoreScope)resetReads(["C22"]);
   $$(".view").forEach(function(v){v.classList.toggle("active",v.id==="view-"+view)});
@@ -4996,6 +5029,8 @@ document.addEventListener("click",function(e){
     const day=b.closest("article").querySelector("[id^=cardData-]").dataset.reviewDay;
     if(day)loadReviewDay(day);
   }
+  if(b?.dataset.catalog==="C01"){setDrawer(true);return}
+  if(b?.dataset.catalog==="C05"){$("#searchBtn").click();return}
   if(b){go(b.getAttribute("data-go"),b.getAttribute("data-anchor"))}
 });
 
@@ -5180,8 +5215,9 @@ document.addEventListener("click",function(e){
     if(name.indexOf("重置模拟盘")===0){
       openPaperBook(true);return;
     }
-    if(name.indexOf("清理旧设备")===0||name.indexOf("撤销设备")===0){
-      confirmWrite("清理旧设备","调用设备清理（30 天未活跃），待批准与撤销请在设备列表逐台确认。",
+    if(name.indexOf("撤销设备")===0){go("account","deviceList");return}
+    if(name.indexOf("清理旧设备")===0){
+      confirmWrite("清理旧设备","清理30天未活跃设备、重复指纹和重复占位记录，待批准与撤销请在设备列表逐台确认。",
         "确认清理",function(){return TianShuAPI.auth.deviceAction("prune",-1,{id:"prune"})});return;
     }
     if(name.indexOf("更换口令")===0){go("account","pwdCard");toast("在修改密码卡完成验证码挑战后提交");return}
@@ -5251,6 +5287,7 @@ function chanRender(c){
     if(isLive()){
       c.age=_mkt.quoteAt?Math.max(0,(Date.now()-_mkt.quoteAt)/1000):0;
       renderPulseStatus();
+      if(radarDeadline<=Date.now()||radarSuspended!==!!(paused||c.fails))renderRadar();
     }
     var ageText=isLive()&&!_mkt.quoteAt?"指数时点未核实":"行情年龄 "+Math.floor(c.age)+" 秒";
     $("#refreshNow").disabled=c.fetching;
@@ -5701,9 +5738,16 @@ $("#homeStockList").innerHTML=list.length?list
 fitAllTracks();
 }
 renderHomeStocks();
+var radarDeadline,radarSuspended;
 function renderRadar(){
+const now=Date.now();
+radarDeadline=Infinity;
+radarSuspended=!!(paused||chKey.fails);
 $("#radarList").innerHTML=RADAR.length?RADAR.map(function(r){
-  return '<div class="list-item"><span class="dot '+r[2]+'"></span><div><b>'+esc(r[0])+'</b><div class="small muted">'+esc(r[1])+"</div></div></div>";
+  const move=isLive()&&r[3],active=move&&!radarSuspended&&move.until>now;
+  if(active)radarDeadline=Math.min(radarDeadline,move.until);
+  const label=move?(active?"异动观察":"历史观察")+" · "+move.clock+" · ":"";
+  return '<div class="list-item"><span class="dot '+(move&&!active?"warn":r[2])+'"></span><div><b>'+esc(r[0])+'</b><div class="small muted">'+esc(label+r[1])+"</div></div></div>";
 }).join(""):"<p class='small muted' style='padding:10px 2px'>异动盯盘当前无真实信号（零命中与未接通分开：接口状态见检测中心）。</p>";
 
 }
@@ -5713,10 +5757,7 @@ renderRadar();
 var curPool=0,poolReqSeq=0,lastPool=null,poolController=null;
 function poolGeneration(state){
   var key=POOLS[curPool]?.id,inputs=null;
-  if(state&&(key==="pre"||key==="buzhang")){
-    const pool=state[key],status=state.staleState?.[key];
-    inputs=[status?.kind,status?.t,pool?.boardHeld,pool?.time,pool?.items?.map?.(r=>[r?.code,r?.quoteAt,r?.prob])];
-  }
+  if(state&&key!=="ranked"&&key!=="focused")inputs=TianShuAPI.statePoolRevision(state,key);
   if(state&&(key==="ranked"||key==="focused")){
     var rows=Array.isArray(state.dashboard?.rows)&&state.dashboard.rows.length?state.dashboard.rows:state.pool;
     inputs=[state.closeSession?.day,state.trading,state.poolDay,state.snapshotFieldDays?.pool,state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool,state.dashboard?.snapshotDay,
@@ -6022,7 +6063,9 @@ async function drawKline(){
   html+="<text x='"+(X0-6)+"' y='"+(VY1+4)+"' font-size='11' fill='var(--faint)' text-anchor='end'>量</text>";
   Array.from(new Set([0,Math.floor(n/2),n-1])).forEach(function(i2){
     var cx=X0+step*i2+step/2;
-    html+="<text x='"+cx+"' y='242' font-size='11' fill='var(--faint)' text-anchor='middle' font-family='var(--mono)'>"+esc(period.endsWith("m")?raw[i2].label.slice(-5):raw[i2].label)+"</text>";
+    // Keep the final date inside the fixed chart viewport on dense series.
+    var anchor=i2===n-1&&cx>600?"end":"middle";
+    html+="<text x='"+cx+"' y='242' font-size='11' fill='var(--faint)' text-anchor='"+anchor+"' font-family='var(--mono)'>"+esc(period.endsWith("m")?raw[i2].label.slice(-5):raw[i2].label)+"</text>";
   });
   svg.innerHTML=html;
   var last=kCandles[kCandles.length-1],pname=$("#kTabs [data-k='"+period+"']")?.textContent||period;
@@ -6216,10 +6259,17 @@ $("#excStar").addEventListener("click",function(){
   if(starredStocks[si])toast(STOCKS[si].name+" 已经是特别关注");else toggleStar(si);
 });
 var prefSaving=false;
+function syncPrefControls(){
+  if(!isLive())return;
+  // Readback replaces the displayed values. Do not accept a second draft in between.
+  var disabled=prefSaving||prefUnavailable();
+  document.querySelectorAll("#prefOn,#prefLevel,#prefQuiet,#prefCap,#prefDigest,#prefForm button[type=submit]")
+    .forEach(function(el){el.disabled=disabled});
+}
 async function saveDisplayedPrefs(patch){
   if(!isLive())return TianShuAPI.savePushPrefs(patch);
   if(prefSaving)return {status:"error",error:{message:"正在核对上次保存。"}};
-  prefSaving=true;
+  prefSaving=true;syncPrefControls();
   try{
     var result=await TianShuAPI.savePushPrefs(patch,_pp.revision);
     if(result.status==="error"&&result.error?.code==="CONFIG_INVALID")return result;
@@ -6233,7 +6283,7 @@ async function saveDisplayedPrefs(patch){
         JSON.stringify(_pp.policy)!==JSON.stringify(result.policy))
       return {status:"error",error:{message:"保存后设置已变化或回读失败，请核对当前设置。"}};
     return result;
-  }finally{prefSaving=false;}
+  }finally{prefSaving=false;syncPrefControls();}
 }
 function prefUnavailable(){
   return isLive()&&(!editorMenu()||!_pp.prefs||_pp.writable!==true);
@@ -6308,7 +6358,7 @@ function initPrefForm(){
       return;
     }
   }
-  if(on){on.disabled=prefUnavailable();on.indeterminate=false;on.checked=!!pushPrefs.on;}
+  if(on){on.disabled=prefSaving||prefUnavailable();on.indeterminate=false;on.checked=!!pushPrefs.on;}
   setSel(lv,pushPrefs.level);setSel(qt,pushPrefs.quiet);setSel(dg,pushPrefs.digest);setSel(ch,pushPrefs.channel);
   if(cp&&pushPrefs.cap!=null)cp.value=pushPrefs.cap;
 }
@@ -6364,12 +6414,21 @@ $("#logTabs").addEventListener("click",async function(e){
 var b=e.target.closest("[data-f]");if(!b)return;
 $$("#logTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
 const filter=b.getAttribute("data-f"),version=++logReadVersion;
-if(isLive()&&filter==="ok"){
- if(!BOOT_AUTH.identity?.trusted){renderLogs(filter,[],"需要编辑身份");return;}
- renderLogs(filter,[],"正在核对网关受理记录…");
- const fresh=await TianShuAPI.pushLog(true);
- if(version!==logReadVersion||!b.isConnected)return;
- renderLogs(filter,fresh.data?.logs||[],fresh.error?.message,fresh.data??null);return;
+if(isLive()){
+ if(!editorMenu()||!BOOT_AUTH.identity?.trusted){renderLogs(filter,[],"需要编辑身份");return;}
+ const accepted=filter==="ok";
+ renderLogs(filter,[],accepted?"正在核对网关受理记录…":"正在核对推送流水…");
+ const fresh=await TianShuAPI.pushLog(accepted,true);
+ if(version!==logReadVersion||!b.isConnected||!editorMenu())return;
+ if(fresh.status==="error"){
+   BOOT_PUSHLOG={};logs=[];
+ }else if(accepted){
+   BOOT_PUSHLOG={...BOOT_PUSHLOG,sentToday:fresh.data.sentToday};
+ }else{
+   BOOT_PUSHLOG=fresh.data;logs=fresh.data.logs;
+ }
+ renderLogs(filter,fresh.data?.logs||[],fresh.error?.message,fresh.data??null);
+ renderPrefState();return;
 }
 renderLogs(filter,logs,boot.pushLog?.error?.message);
 });
@@ -6753,26 +6812,47 @@ $("#runAllDetect").addEventListener("click",function(){
 });
 
 /* ---------- 账户安全 ---------- */
-var pwdKind="编辑口令";
+var pwdKind="编辑口令",pwdRole="edit",pwdBusy=false,pwdTurn=0,_otpTicket=null;
+function clearPasswordInputs(){
+  ["pwdCur","pwdNew","pwdNew2","pwdCode"].forEach(function(id){$("#"+id).value=""});
+}
+if(isLive()){
+  const form=$("#pwdForm"),notice=$("#pwdLiveNotice");
+  notice.querySelector("b").textContent="口令安全提醒：";
+  notice.lastChild.nodeValue="确认后将向服务端提交口令变更。只读口令也须用当前编辑口令验证。";
+  form.querySelector("label[for=pwdCur]").textContent="当前编辑口令";
+  form.querySelector("label[for=pwdCode]").textContent="私密飞书验证码（按服务端要求）";
+  $("#pwdNew").placeholder="至少 8 位";
+  $("#pwdCode").placeholder="6 位验证码";
+  $("#pwdMockOnly").hidden=true;
+  $("#pwdCard .card-src").textContent="数据入口：POST /api/lock/change · 编辑身份";
+  if(!editorMenu()){
+    $$("#pwdCard input,#pwdCard button").forEach(function(el){el.disabled=true});
+    notice.lastChild.nodeValue="只有编辑身份可修改口令。";
+  }
+}
 $("#pwdTabs").addEventListener("click",function(e){
-  var b=e.target.closest("[data-pwd]");if(!b)return;
+  var b=e.target.closest("[data-pwd]");if(!b||pwdBusy||b.disabled)return;
+  var role=b.dataset.secretRole;
+  if(role!=="edit"&&role!=="view")return;
+  if(role!==pwdRole){clearPasswordInputs();_otpTicket=null;pwdTurn++;}
+  pwdRole=role;
   $$("#pwdTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
   pwdKind=b.getAttribute("data-pwd");
   $$(".pwdKind").forEach(function(el){el.textContent=pwdKind});
 });
-var _otpTicket=null;
 $("#sendCode").addEventListener("click",async function(){
-  var btn=this,left=60;btn.disabled=true;
-  if(TIANSHU_CONFIG.mode==="live"){
+  if(pwdBusy||isLive()&&!editorMenu())return;
+  var btn=this,left=60,turn=++pwdTurn;btn.disabled=true;
+  if(isLive()){
+    _otpTicket=null;$("#pwdCode").value="";
     var env=await TianShuAPI.auth.requestOtp("change-password");
-  if(env.status!=="error"&&env.data&&(env.data.ticket||env.data.otpTicket)){
-    var delivery=await TianShuAPI.auth.otpDelivery("change-password",
-      env.data.ticket||env.data.otpTicket);
-    if(delivery.status==="error")toast("验证码投递状态未知："+delivery.error.message);
-  }
-    if(env.status==="error"){btn.disabled=false;toast(env.error.message);return}
-    _otpTicket=env.data.ticket||env.data.resetToken||null;
-    toast("验证码已发私密飞书（受理≠送达），请填入后提交");
+    if(turn!==pwdTurn){btn.disabled=false;return}
+    if(env.status==="error"||!env.data?.ticket){btn.disabled=false;toast(env.error?.message||"未取得验证码请求凭据");return}
+    _otpTicket=env.data.ticket;
+    var delivery=await TianShuAPI.auth.otpDelivery("change-password",_otpTicket);
+    if(turn!==pwdTurn){btn.disabled=false;return}
+    toast(delivery.status==="error"?"验证码投递状态未知":"验证码请求已提交，送达请核对私密飞书");
   }else toast("验证码已发送到找回手机（模拟，未真实发送）");
   var iv=setInterval(function(){
     btn.textContent=left+" 秒后重发";left--;
@@ -6781,79 +6861,150 @@ $("#sendCode").addEventListener("click",async function(){
 });
 $("#pwdForm").addEventListener("submit",function(e){
   e.preventDefault();
+  var live=isLive(),role=pwdRole,label=pwdKind,turn=pwdTurn,ticket=_otpTicket;
+  if(pwdBusy||live&&!editorMenu())return;
   var cur=$("#pwdCur").value,n1=$("#pwdNew").value,n2=$("#pwdNew2").value,code=$("#pwdCode").value;
-  function clearAll(){$("#pwdCur").value="";$("#pwdNew").value="";$("#pwdNew2").value="";$("#pwdCode").value=""}
-  if(!cur||!n1||!code){toast("请填全：当前口令、新口令与验证码（演示任意填写）");return}
-  if(n1.length<8){toast("新口令至少 8 位（演示校验）");return}
+  if(!cur||!n1||!live&&!code){toast("请填写当前口令与新口令");return}
+  if(n1.length<8){toast("新口令至少 8 位");return}
   if(n1!==n2){toast("两次输入的新口令不一致");return}
-  var live=TIANSHU_CONFIG.mode==="live";
-  openModal("确认修改"+pwdKind,"<p>修改后已有设备授权失效并要求重新登录（预期行为）。</p>"+
-   (live?"<p style='margin-top:8px'>将真实提交后端，沿原权限与私密飞书验证码机制。</p>"
-        :"<p style='margin-top:8px'>原型只模拟：不发送、不保存，确认后立即清空。</p>"),
+  if(live&&(ticket||code||BOOT_AUTH.feishuReady)&&(!ticket||!/^\d{6}$/.test(code))){
+    toast("请先请求并填写有效的私密飞书验证码");return;
+  }
+  clearPasswordInputs();_otpTicket=null;
+  openModal("确认修改"+label,"<p>修改后已有设备授权可能失效。</p>"+
+   (live?"<p>本次将向服务端提交口令变更。</p>":"<p>原型只模拟，不发送、不保存。</p>"),
    live?"确认修改":"确认修改（模拟）",async function(){
-     var otpToken=null;
-     if(live&&_otpTicket&&code){
-       var v=await TianShuAPI.auth.verifyOtp("change-password",_otpTicket,code);
-       if(v.status==="error"){clearAll();toast(v.error.message+"，输入已清空");return}
-       otpToken=v.data.otpToken||v.data.grant||v.data.token||null;
-     }
-     var env=await TianShuAPI.auth.changePassword(pwdKind==="只读口令"?"view":"edit",cur,n1,otpToken);
-     clearAll();_otpTicket=null;
-     if(env.status==="error"){
-       toast(env.error.code==="OTP_REQUIRED"?"后端要求私密飞书验证码：先点发送验证码再提交":env.error.message+"，输入已清空");return}
-     toast(live?(env.data.note||pwdKind+"已修改"):(pwdKind+"已模拟修改，输入已清空，未发送未保存"));
+     if(pwdBusy||turn!==pwdTurn||role!==pwdRole||live&&!editorMenu())return;
+     pwdBusy=true;
+     try{
+       var otpToken=null;
+       if(live&&ticket){
+         var v=await TianShuAPI.auth.verifyOtp("change-password",ticket,code);
+         if(v.status==="error"||!v.data?.otpToken){toast(v.error?.message||"未取得口令变更凭据");return}
+         otpToken=v.data.otpToken;
+       }
+       if(turn!==pwdTurn||live&&!editorMenu())return;
+       var env=await TianShuAPI.auth.changePassword(role,cur,n1,otpToken);
+       if(env.status==="error"){toast(env.error.message+"，输入已清空");return}
+       if(!live){toast(label+"已模拟修改，输入已清空，未发送未保存");return}
+       var saved=env.data;
+       if(saved?.ok!==true||saved.role!==role||saved.purpose!=="change-password"||typeof saved.unchanged!=="boolean"){
+         toast("口令变更回执不符，请重新核对账户");return;
+       }
+       if(role==="edit"&&!saved.unchanged){await TianShuAPI.auth.logout();return}
+       if(role==="view"){
+         var latest=await TianShuAPI.auth.me();
+         if(!latest.data?.identity?.trusted||latest.data.hasViewPassword!==true){toast("只读口令设置状态未确认");return}
+       }
+       toast(saved.unchanged?label+"未变化":label+"已更新");
+     }finally{pwdBusy=false}
    },true);
 });
 
-function renderDevices(){
+var deviceRead=0,deviceBusy=false;
+function deviceStamp(unknown){
+  var stamp=$("#deviceCard .stamp"),pending=devices.filter(function(d){return d.act==="pending"}).length;
+  stamp.textContent=unknown?unknown:pending?pending+" 台待批准":"无待批准";
+  stamp.className="stamp "+(unknown||pending?"warn":"ready");
+}
+function resetDevices(message){
+  devices=[];
+  deviceStamp(editorMenu()?"待审批未确认":"需要编辑身份");
+  $("#deviceList").textContent=editorMenu()?message:"需要编辑身份";
+}
+function renderDevices(pendingUnknown){
+  deviceStamp(pendingUnknown?"待审批未确认":"");
+  if(isLive()&&!editorMenu()){$("#deviceList").textContent="需要编辑身份";return}
   $("#deviceList").innerHTML=devices.map(function(d,i){
     var btns="";
     if(d.act==="pending")btns="<button class='btn small primary' data-dev-ok='"+i+"'>批准</button> <button class='btn small danger' data-dev-no='"+i+"'>拒绝</button>";
     if(d.act==="revoke")btns="<button class='btn small danger' data-dev-revoke='"+i+"'>撤销</button>";
-    return "<div class='list-item'><span class='dot "+d.st+"'></span><div style='flex:1'><b>"+d.name+
-     "</b><div class='small muted'>"+d.meta+"</div></div><div style='display:flex;gap:6px'>"+btns+"</div></div>";
+    return "<div class='list-item'><span class='dot "+d.st+"'></span><div style='flex:1'><b>"+esc(d.name)+
+     "</b><div class='small muted'>"+esc(d.meta)+"</div></div><div style='display:flex;gap:6px'>"+btns+"</div></div>";
   }).join("")+
+  (pendingUnknown?"<p>待审批列表未确认，请重新读取</p>":"")+
   "<div style='margin-top:12px'><button class='btn small danger' data-danger='清理旧设备'>清理旧设备…</button></div>";
 }
-renderDevices();
-function readDevices(){return TianShuAPI.auth.devices().then(function(env){
-  if(env.status!=="error"){devices=env.data.devices;renderDevices()}
-  else toast("设备列表"+env.error.message);
-})}
-$("#deviceList").addEventListener("click",async function(e){
-  var ok=e.target.closest("[data-dev-ok]"),no=e.target.closest("[data-dev-no]"),rv=e.target.closest("[data-dev-revoke]");
-  async function act(action,i,msg){
-    var env=await TianShuAPI.auth.deviceAction(action,i,devices[i]);
-    if(env.status==="error"){toast(env.error.message);return}
-    if(TIANSHU_CONFIG.mode==="live"){
-      var fresh=await TianShuAPI.auth.devices();
-      if(fresh.status!=="error")devices=fresh.data.devices;
-    }else if(action==="approve"){var d=devices[i];if(d){d.meta="受信 · 只读 · 刚刚批准（模拟）";d.st="ok";d.act="revoke"}}
-    else devices.splice(i,1);
-    renderDevices();toast(msg);
+if(isLive())resetDevices("进入账户页读取设备列表");
+else renderDevices();
+async function readDevices(){
+  var turn=++deviceRead,env;
+  resetDevices("正在读取设备列表");
+  if(!editorMenu())return;
+  try{env=await TianShuAPI.auth.devices()}catch(e){env=null}
+  if(turn!==deviceRead||!editorMenu())return;
+  if(!env||env.status==="error"){
+    resetDevices("设备列表未确认，请重新进入本页");return;
   }
-  if(ok)act("approve",+ok.getAttribute("data-dev-ok"),"设备已批准（模拟）");
-  if(no)act("reject",+no.getAttribute("data-dev-no"),"已拒绝该设备请求（模拟）");
-  if(rv){
-    var i=+rv.getAttribute("data-dev-revoke");
-    openModal("撤销设备授权","<p>撤销后该设备立即失去访问，私有视图会被清理。原型只模拟。</p>","确认撤销（模拟）",
-      function(){act("revoke",i,"设备授权已撤销（模拟）")},true);
+  devices=env.data.devices;renderDevices(!env.data.pendingKnown);
+  return env.data;
+}
+$("#deviceList").addEventListener("click",function(e){
+  var btn=e.target.closest("[data-dev-ok],[data-dev-no],[data-dev-revoke]");
+  if(!btn||deviceBusy)return;
+  var live=isLive(),action=btn.hasAttribute("data-dev-ok")?"approve":btn.hasAttribute("data-dev-no")?"reject":"revoke";
+  var i=Number(btn.dataset.devOk??btn.dataset.devNo??btn.dataset.devRevoke),dev=devices[i];
+  if(!dev||live&&!editorMenu())return;
+  var revoke=action==="revoke",label=revoke?"撤销设备授权":action==="approve"?"批准只读访问":"拒绝只读访问";
+  if(live&&(!dev.id||devices.filter(function(d){return d.id===dev.id}).length!==1||
+     (!revoke&&(!dev.req||!Number.isSafeInteger(dev.ts)||typeof dev.name!=="string")))){
+    toast("设备或申请身份不明确，请重新读取");return;
   }
+  openModal(label,"<p>"+esc(dev.name)+" · "+esc(dev.meta)+"</p><p>"+
+    (live?"将提交至服务端，请确认目标设备。":"原型只模拟。")+"</p>",live?"确认"+label:"确认（模拟）",
+    async function(){
+      if(deviceBusy||devices[i]!==dev||live&&!editorMenu()){toast("状态已变化，请重新核对设备");return}
+      deviceBusy=true;
+      try{
+        var env=await TianShuAPI.auth.deviceAction(action,i,dev);
+        if(env.status==="error"){toast(env.error.message);return}
+        if(!live){renderDevices();toast(label+"（模拟）");return}
+        var r=env.data,valid=revoke?r.revoked===1:r.state===(action==="approve"?"allowed":"denied")&&r.name===dev.name;
+        var fresh=await readDevices();
+        if(!valid||!fresh||(!revoke&&!fresh.pendingKnown)||fresh.devices.some(function(d){return d.id===dev.id})){
+          toast("操作结果未确认，请重新读取设备列表");return;
+        }
+        toast(label+"已完成，已回读列表");
+      }finally{deviceBusy=false}
+    },true);
 });
-var authTimer=null;
-$("#genAuthCode").addEventListener("click",async function(){
-  var env=await TianShuAPI.auth.genAuthCode($("#authRole").value);
-  if(env.status==="error"){toast(env.error.message);return}
-  $("#authCodeBox").style.display="block";
-  $("#authCodeVal").textContent=env.data.code;
-  var left=env.data.expiresInSec||300;clearInterval(authTimer);
-  function tick(){$("#authCodeLeft").textContent=Math.floor(left/60)+":"+pad(left%60)}
-  tick();
-  authTimer=setInterval(function(){
-    left--;tick();
-    if(left<=0){clearInterval(authTimer);$("#authCodeVal").textContent="已失效";toast("授权码已过期，请重新生成")}
-  },1000);
-  toast("已生成"+$("#authRole").value+"授权码（"+(TIANSHU_CONFIG.mode==="live"?"真实，":"演示，")+"5 分钟一次有效）");
+var authTimer=null,authTurn=0,grantBusy=false;
+function clearDeviceCode(){
+  authTurn++;clearInterval(authTimer);
+  $("#authCodeBox").style.display="none";$("#authCodeVal").textContent="";
+}
+$("#authRole").addEventListener("change",clearDeviceCode);
+window.addEventListener("pagehide",clearDeviceCode);
+if(isLive()&&!editorMenu())$("#genAuthCode").disabled=$("#authRole").disabled=true;
+$("#genAuthCode").addEventListener("click",function(){
+  var live=isLive(),role=$("#authRole").value,btn=this;
+  if(grantBusy||live&&!editorMenu()||role!=="view"&&role!=="edit")return;
+  clearDeviceCode();
+  var turn=authTurn,label=role==="edit"?"编辑":"只读观看";
+  function current(){return turn===authTurn&&$("#authRole").value===role&&(!live||editorMenu())}
+  async function issue(){
+    if(!current()||grantBusy)return;
+    var start=performance.now(),wall=Date.now();
+    grantBusy=true;btn.disabled=true;
+    try{
+      var env=await TianShuAPI.auth.genAuthCode(role);
+      if(!current())return;
+      if(env.status==="error"){toast(env.error.message);return}
+      function tick(){
+        var left=Math.ceil(env.data.expiresInSec-Math.max(performance.now()-start,Date.now()-wall)/1000);
+        if(!current()||!(left>0)){clearDeviceCode();return false}
+        $("#authCodeLeft").textContent=Math.floor(left/60)+":"+pad(left%60);
+        return true;
+      }
+      if(!tick())return;
+      $("#authCodeVal").textContent=env.data.code;
+      $("#authCodeBox").style.display="block";
+      authTimer=setInterval(tick,1000);
+      toast("已生成"+label+"授权码（"+(live?"真实，":"演示，")+"5 分钟一次有效）");
+    }finally{grantBusy=false;btn.disabled=live&&!editorMenu()}
+  }
+  if(!live){issue();return}
+  openModal("确认生成"+label+"授权码","<p>新设备将获得"+label+"权限。授权码五分钟内可用一次，可能经私密通道发送。请勿外传。</p>","确认生成",issue,true);
 });
 function switchIdentity(){
   if(TIANSHU_CONFIG.mode==="live"){openModal("切换登录身份","<p>结束本页会话，并使用原安全入口重新验证身份。</p>","重新登录",function(){void TianShuAPI.auth.switchIdentity()});return}
@@ -6975,14 +7126,15 @@ if(isLive()){
     evidence.innerHTML="<span class='cid'>C28</span>风险证据导入<span class='arr'>›</span>";
     item.after(evidence);
   });
-  const archiveEntry=$('#sideDrawer [data-anchor="card-C24"]');
-  if(archiveEntry&&!$('.desk-groups [data-anchor="card-C24"]'))
-    $('.desk-groups [data-anchor="card-C39"]')?.before(archiveEntry.cloneNode(true));
-  var nextAdvanced=$('.desk-groups [data-anchor="card-C34"]');
-  ["C30","C31","C32"].forEach(function(id){
-    var item='[data-anchor="card-'+id+'"]',entry=$("#sideDrawer "+item);
-    if(nextAdvanced&&entry&&!$(".desk-groups "+item))nextAdvanced.before(entry.cloneNode(true));
-  });
+  function completeGroup(ids,before){
+    const next=$('.desk-groups [data-anchor="card-'+before+'"]');
+    ids.forEach(function(id){
+      const item='[data-anchor="card-'+id+'"]',entry=$("#sideDrawer "+item);
+      if(next&&entry&&!$(".desk-groups "+item))next.before(entry.cloneNode(true));
+    });
+  }
+  completeGroup(["C24","C26"],"C39");
+  completeGroup(["C30","C31","C32"],"C34");
   $("#ruleSymbol")?.addEventListener("input",function(){resetReads(["C29"])});
   $("#researchAccountId")?.addEventListener("input",function(){resetReads(["C22"])});
   // Explicit supplemental reads, never initiated by quote polling.
@@ -7188,16 +7340,32 @@ var CARDS=[
  ["C37","决策中心与每日选股复盘","P0","决策首页","home"],["C38","机会雷达与异动盯盘","P0","决策首页","home"],
  ["C39","投资助手","P1","研究工作台","research"],["C40","证据工作台与深度研究","P1","研究工作台","research"]
 ];
+// Point the directory at the original visible header, including long result cards.
+// Opening a card must never click its business action.
+const catalogHeaders=new Map();
+$$("section.view .card-head .card-id").forEach(function(label){
+  const id=label.textContent.trim(),head=label.closest(".card-head");
+  if(!/^C\d{2}$/.test(id)||!head)return;
+  if(!head.id)head.id="catalog-"+id;
+  catalogHeaders.set(id,head);
+});
 $("#cardIndex").innerHTML=CARDS.map(function(c){
+  const id=c[0],header=catalogHeaders.get(id);
+  const target=id==="C38"?$("#cardData-C38")?.parentElement:header;
+  if(target&&!target.id)target.id="catalog-"+id;
+  const restricted=isLive()&&id==="C37"&&!editorMenu();
+  const anchor=target?.closest(".view")?.id==="view-"+c[4]?" data-anchor='"+target.id+"'":"";
+  const action=restricted?"disabled":"data-catalog='"+id+"' data-go='"+c[4]+"'"+anchor;
   var tag=c[2]==="P0"?"red":c[2]==="P1"?"amber":"";
   return "<tr><td class='num'><b>"+c[0]+"</b></td><td>"+c[1]+"</td><td><span class='tag "+tag+"'>"+c[2]+
-   "</span></td><td class='muted'>"+c[3]+"</td><td class='r'><button class='btn small' data-go='"+c[4]+"'>打开</button></td></tr>";
+   "</span></td><td class='muted'>"+c[3]+"</td><td class='r'><button class='btn small' "+action+">"+(restricted?"仅编辑":"打开")+"</button></td></tr>";
 }).join("");
 
 
 /* ---------- 侧边抽屉 ---------- */
 function setSideDrawer(open){
   var d=$("#sideDrawer"); if(!d)return;
+  d.inert=!open;
   d.classList.toggle("open",open);
   d.setAttribute("aria-hidden",open?"false":"true");
   $("#sideBack").classList.toggle("open",open);
@@ -7210,8 +7378,12 @@ $("#bottomMore").addEventListener("click",function(){setSideDrawer(true)});
 $("#sideClose").addEventListener("click",function(){setSideDrawer(false)});
 $("#sideBack").addEventListener("click",function(){setSideDrawer(false)});
 $$(".dgroup-head").forEach(function(h){
+  // max-height hides the links visually but leaves them in the keyboard order.
+  var items=h.parentElement.querySelector(".dgroup-body");
+  if(items)items.inert=!h.parentElement.classList.contains("open");
   h.addEventListener("click",function(){
     var g=h.parentElement,open=g.classList.toggle("open");
+    if(items)items.inert=!open;
     h.setAttribute("aria-expanded",open?"true":"false");
   });
 });
@@ -7233,6 +7405,12 @@ chans.forEach(chanRender);
 var modePref="auto";
 function applyMode(){
   var desk = modePref==="desktop" || (modePref==="auto" && window.innerWidth>=1024);
+  // A single live read panel follows the visible layout, including in-flight results.
+  if(isLive()){
+    const radar=$("#cardData-C38")?.parentElement;
+    const host=desk?$("#dashStatusRows")?.parentElement:$("#radarList")?.parentElement;
+    if(radar&&host&&radar.parentElement!==host)host.appendChild(radar);
+  }
   document.body.classList.toggle("desk",desk);
   document.body.classList.toggle("mobi",!desk);
   document.body.classList.toggle("rail",desk && window.innerWidth<1024);
@@ -7245,6 +7423,7 @@ function applyMode(){
 $$(".mode-switch button").forEach(function(b){
   b.addEventListener("click",function(){
     modePref=b.getAttribute("data-mode"); applyMode();
+    if(isLive()){toast(modePref==="auto"?"已按屏幕宽度自动切换布局":modePref==="desktop"?"已切换桌面布局":"已切换手机布局");return}
     toast(modePref==="auto"?"已按屏幕宽度自动切换版本（演示）":
       modePref==="desktop"?"桌面版预览：左导航 + 量化盯盘台（演示）":"手机版预览：打开即行情，功能进抽屉（演示）");
   });
@@ -8294,11 +8473,6 @@ document.addEventListener("click",async function(e){
       stamp.className="stamp "+(env.data.bound?"ready":"error")}
     if(dd)dd.textContent=env.data.bound?(env.data.masked||"已绑定（掩码未返回）"):"未绑定";
   });
-  var pending=devices.filter(function(d){return d.act==="pending"}).length;
-  var devCard=$("#deviceCard");
-  if(devCard){var ds=devCard.querySelector(".stamp");
-    if(ds){ds.textContent=pending?pending+" 台待批准":"无待批准";
-      ds.className="stamp "+(pending?"warn":"ready")}}
   var dp=$("#detectProgress");
   if(dp)dp.textContent="共 "+DETECTS.length+" 项 · 上次全面检测：见逐项时间";
   chanRender(chKey);

@@ -257,12 +257,32 @@ test('next plan rejects conflicting dates or symbol and labels invalid legacy pr
  assert.match(read({}),/不能判定为零命中/);
 });
 
+test('next plans distinguish unknown trading dates from impossible or conflicting dates',async()=>{
+ dom();const {nextPlanCards}=await api,ctx=context({});
+ const read=(applyDate,nested=applyDate)=>text(nextPlanCards({nextplan:{
+  date:'20261120',applyDate,plan:{date:'2026-11-20',applyDate:nested,picked:[{code:'000001',name:'计划丙'}]}
+ }},'2026-11-20',ctx));
+ for(const day of ['20261119','20261120','20261121','20261122','20261131','2026-11-23bad',0]){
+  assert.match(read(day),/日期冲突/,String(day));
+  assert.doesNotMatch(read(day),/计划丙/);
+ }
+ assert.match(read('下一交易日','bad'),/日期冲突/);
+ for(const day of [null,undefined,'','下一交易日']){
+  assert.match(read(day),/日期待核验/);
+  assert.match(read(day),/计划丙/);
+ }
+ assert.match(read('20261123','2026-11-23'),/适用 2026-11-23.*计划丙/);
+ assert.match(read('20261125'),/适用 2026-11-25.*计划丙/);
+});
+
 test('only an explicit editor action submits a pool recompute, with one request per click group',async()=>{
  dom();
  const {renderOpportunities}=await api;
  for(const [sub,endpoint] of [['quant','quant-picks'],['auction','auction-resonance'],['intraday','intraday-strong'],['wash','wash-trend']]){
   const ctx=context({trading:true}),posts=[];
   ctx.canEdit=true;
+  const guarded=[];
+  ctx.readPool=(key,loader,options)=>{if(options.recalculate)guarded.push(key);return loader();};
   let resume;
   ctx.api=async(url,options)=>{
    if(options?.method==='POST'){
@@ -275,7 +295,7 @@ test('only an explicit editor action submits a pool recompute, with one request 
   const compute=find(view,e=>e.tag==='button'&&text(e).trim()==='盘中重算本池');
   assert.ok(compute,sub);assert.deepEqual(posts,[]);
   const pending=compute.listeners.click();
-  await compute.listeners.click();await tick();
+  await compute.listeners.click();assert.deepEqual(guarded,[sub+':all']);await tick();
   assert.deepEqual(posts,['/api/'+endpoint+'?board=all&max='+(sub==='wash'?30:50)]);
   resume();await pending;
   assert.match(text(view),/主动重算/);assert.match(text(view),/接口报告数量 待核验/);

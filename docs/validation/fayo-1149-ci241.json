@@ -1,0 +1,234 @@
+{
+  "commit": "e52be6784827d61d4318732461df0f5f0a115256",
+  "checks": [
+    {
+      "id": 159583048283,
+      "name": "Compile and safely install real Windows EXE",
+      "conclusion": "success"
+    },
+    {
+      "id": 159582059439,
+      "name": "windows-verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159582043334,
+      "name": "multi-source-data-lineage",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582043234,
+      "name": "cloud-records-http-auth",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582043113,
+      "name": "a-share-session-data-quality",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582042911,
+      "name": "cloud-records-backup-preflight",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582042614,
+      "name": "cloud-ledger-failclosed",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582042610,
+      "name": "cloud-records-ledger-anchor-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582042579,
+      "name": "cloud-records-real-login",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582042525,
+      "name": "cloud-records-cas",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582042522,
+      "name": "workbuddy-readonly-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582041911,
+      "name": "cloud-records-cas-client",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159582039911,
+      "name": "verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581864357,
+      "name": "per-commit-evidence",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581670459,
+      "name": "merge-history",
+      "conclusion": "skipped",
+      "condition": "needs.select.result == 'success' && needs.select.outputs.reuse != '0'"
+    },
+    {
+      "id": 159581668295,
+      "name": "per-sha-e52be6784827d61d4318732461df0f5f0a115256",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581644006,
+      "name": "visual-geometry",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581643875,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581643841,
+      "name": "build-offline-bundle",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581643670,
+      "name": "verify-web",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581643368,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581643099,
+      "name": "commit-status-coverage",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581607225,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581607029,
+      "name": "select",
+      "conclusion": "success"
+    },
+    {
+      "id": 159581606652,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    }
+  ],
+  "smokeRetries": [
+    {
+      "run": 51626996588,
+      "head": "490ef649a10ab7c2b642edfc38dd42a597e88718",
+      "failedSelect": 159576644952,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51626770628,
+      "head": "6c4f400edb686b49933b0b675304fcf509a9905f",
+      "failedSelect": 159575896411,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51625778069,
+      "head": "0b8513feace9ac9f4cda5660f19f4fbc170acb54",
+      "failedSelect": 159572546879,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51625538548,
+      "head": "cbcff8da62ef69c8b089278c93bc78835e0ed0ea",
+      "failedSelect": 159571751465,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51625183869,
+      "head": "c0f7dd63123d66a0dd0fb61a8422133336fe31cc",
+      "failedSelect": 159570597827,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51624957817,
+      "head": "50fb39109cf53728415702680265e59ec5f1c7c8",
+      "failedSelect": 159569846148,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51624395303,
+      "head": "d5c2942dfddc7962af5294b738f664ced6f0f692",
+      "failedSelect": 159567931147,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51624132558,
+      "head": "04dacd814f018d86b9f34559f9ae59c4beee33fe",
+      "failedSelect": 159567046632,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51622811390,
+      "head": "3238fb63ed56a9683f11f221b6f3fa07b78103ef",
+      "failedSelect": 159562579233,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51622439737,
+      "head": "c8243106e8b8c85be0b2885fe4dfeb65de25e45a",
+      "failedSelect": 159561352194,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51622089086,
+      "head": "c65d61e2aeb847bf6382e9dc870dd0639b8a2d17",
+      "failedSelect": 159560190375,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51621415356,
+      "head": "115e14dde7086dec773680c34838472627652988",
+      "failedSelect": 159557916918,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51620753903,
+      "head": "275f75a43c4099b0b21629b2255ba9b8ee585e3e",
+      "failedSelect": 159555703935,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    }
+  ]
+}

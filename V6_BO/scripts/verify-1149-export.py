@@ -66,6 +66,31 @@ def verify(package, expected_commit=None):
                     if t.get('reviewWindow'):assert r[7]==t['reviewWindow']
                     if t.get('remainingCondition') and t['state'] not in (3,5):
                         assert r[6]==t['remainingCondition']
+            if 'evidence/fayo-1149-closure-actions.json' in z.namelist():
+                actions=table('closure-actions')
+                sources=set(exporter['git']('ls-tree','-r','--name-only',sha).decode().splitlines())
+                assert len(actions)==len(remaining)==len({a[0] for a in actions})
+                rules=proof('fayo-1149-closure-actions.json')
+                planned={k:(g['mode'],g['action']) for g in rules for k in g['ids']}
+                for k,title,state,mode,action,basis,need,when,source,version in actions:
+                    r=open_rows[k]
+                    assert version==sha and title==originals[k] and state==by_id[k][3]
+                    assert [basis,need,when,source]==r[5:9] and mode and action
+                    if state=='外部条件阻断':assert mode=='原外部阻断'
+                    elif state=='已完成开发、等待交易时段验证':assert mode=='原盘中待验'
+                    else:assert planned[k]==(mode,action)
+                    if source.startswith('fayo-1149-'):
+                        for path in source.split('、'):assert 'evidence/'+path in z.NameToInfo,(k,path)
+                    else:
+                        path=re.split(r'[: （]',source)[0]
+                        assert path in sources or 'V6_BO/'+path in sources,(k,path)
+                if 'ready-review.csv' in z.namelist():
+                    ready=table('ready-review')
+                    assert len(ready)==len({r[0] for r in ready})
+                    assert ready==[[k,by_id[k][1],title,action,basis,need,source,version]
+                                   for k,title,state,mode,action,basis,need,when,source,version in actions
+                                   if mode=='提交复核' and state=='候选完成']
+                    assert all('evidence/'+p in z.NameToInfo for r in ready for p in r[6].split('、'))
         if 'intradayReview' in ledger:
             original_window=table('intraday-11')
             pending_window=table('current-intraday')
@@ -98,10 +123,60 @@ def verify(package, expected_commit=None):
             expected=[(card,k,title) for k,title in originals.items() if k.startswith('FD') and title.split()[1]==method
                       for card in title.split()[0].split('、')]
             assert sorted(expected)==sorted(tuple(r[:3]) for r in rows)
+        if 'post-open.csv' in z.namelist():
+            outstanding=table('post-open')
+            positions=collections.defaultdict(list)
+            for card,key,_,state,*_ in writes:
+                assert state==by_id[key][3]
+                positions[key].append(card)
+            assert len(positions)==87
+            assert len(outstanding)==len({r[0] for r in outstanding})
+            assert {r[0] for r in outstanding}==set(positions)&set(open_rows)
+            assigned={r[0]:r for r in actions}
+            for key,card_locations,url,title,state,mode,*rest in outstanding:
+                assert sorted(card_locations.split('、'))==sorted(positions[key])
+                assert title==originals[key] and url==title.split()[2]
+                assert [state,mode]==assigned[key][2:4] and rest==assigned[key][5:]
+        repairs=next(t for t in ledger['tasks'] if t['id']=='REPORT12').get('repairProof')
+        if repairs:
+            report=proof(repairs)
+            rows=table('repairs')
+            assert len(rows)==len(report['rows'])==len({r[5] for r in rows})
+            runtime=('V6_BO/scripts/prepare-scan-history.js','V6_BO/server.js','V6_BO/public/','V6_BO/src/','V6_WEB/src/')
+            recorded=set()
+            for ids,issue,cause,repair,result,commit,files,refs,base,end in rows:
+                assert set(ids.split())<=set(originals) and all([issue,cause,repair,result,files,refs])
+                assert base==report['base'] and end==report['through']
+                assert all('evidence/'+name in z.namelist() for name in refs.split())
+                recorded.add(commit)
+            assert recorded=={r['commit'] for r in report['rows']}
+            assert all(len(v)==40 and all(c in '0123456789abcdef' for c in v) for v in recorded|{base,end})
+            # A shallow clone can still verify the pinned files and CSV. When
+            # the base is available, also verify the actual first-parent diff.
+            commits=exporter['git']('rev-list','--first-parent',sha).decode().splitlines()
+            if base in commits:
+                assert commits.index(end)<commits.index(base)
+                covered=set(commits[commits.index(end):commits.index(base)])
+                assert recorded<=covered
+                changed=set(exporter['git']('log','--first-parent','--format=%H',base+'..'+end,'--',*runtime).decode().split())
+                assert changed<=recorded
+                for row in rows:
+                    paths=exporter['git']('diff','--name-only',row[5]+'^',row[5]).decode().splitlines()
+                    assert row[6].split()==[p for p in paths if p.startswith(runtime+('V6_BO/scripts/verify',))]
+        page_report=next(t for t in ledger['tasks'] if t['id']=='REPORT03').get('pageChecklistProof')
+        if page_report:
+            pages=proof(page_report)['cards']
+            assert len(pages)==40 and {r[0] for r in cards}=={f'C{i:02d}' for i in range(1,41)}
         for row in cards:
             k=row[0]
             a=[r for r in reads if r[0]==k]
             b=[r for r in writes if r[0]==k]
+            if page_report:
+                page=pages[int(k[1:])-1]
+                assert row[1]==originals[k] and row[14]==page_report and page[0].split()[0]==k
+                assert [row[15],*json.loads(row[16])]==page and len(page)>1
+                assert row[18]==(ledger['latestArchivePass']['proof'] if a else '未纳入') and row[19]==sha
+                assert sorted(filter(None,row[17].split('、')))==sorted(r[1] for r in a if r[3]=='ok' and r[7]!='ok')
             assert row[2]==by_id[k][3] and row[7]==by_id[k][4] and row[6]
             assert len(a)==int(row[4]) and len(b)==int(row[10])
             for source,total,gaps in [(3,3,5),(7,8,9)]:
@@ -129,6 +204,8 @@ def verify(package, expected_commit=None):
                     cumulative=sum(r[3]=='ok' for r in reads),single=sum(r[7]=='ok' for r in reads),
                     gaps=dict(collections.Counter(r[0] for r in reads if r[3]=='ok' and r[7]!='ok')),
                     routeGaps=[r[0] for r in routes if r[2]=='已读取' and r[6]!='已读取'])
+        if 'closure-actions.csv' in z.namelist():
+            result['closureActions']=dict(collections.Counter(r[3] for r in table('closure-actions')))
         assert {r[12] for r in tasks}=={result['commit']}
         return result
 
