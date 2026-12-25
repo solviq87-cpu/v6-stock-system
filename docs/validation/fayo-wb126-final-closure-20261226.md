@@ -32,6 +32,16 @@
 
 对其中原标准只要求字段/回包/只读证据的项，已由正式只读入口与真实 HTTP 联调取得等效真实证据；对原标准明确要求本人授权、真机现场、实发、外部授权或未来真实交易日/观察期的项，离线等效证据不能替代，逐项列明最少必要操作（见 fayo-wb126-lineage-acceptance-1229.json 的 resolutionAttempts106）。
 
+### 最少必要操作（按原标准分类，逐项见证据文件）
+
+| 类别 | 项数 | 最少必要操作 |
+| --- | --- | --- |
+| owner-action-required | 96 | 所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用 |
+| future-real-event-required | 9 | 等待原标准指定的真实交易日/观察期自然到达后，用既有只读入口取同日冻结回执；不预填、不补零 |
+| external-authorization-required | 1 | 取得原标准指定的外部授权或供应商真实回执（只读），由所有者确认后归档 |
+
+以上三类均**不需要新增开发、不需要新增费用、不需要重复跑有效测试**；逐项的原验收对象、实际缺口、已尝试方案、命中证据 SHA256 与最少必要操作均落盘在 `fayo-wb126-lineage-acceptance-1229.json`。
+
 ## 三之二、盘中 8 项：离线验证与实时验收严格区分
 
 - 离线/隔离验证已真实通过：50 行主备重放（缺价 48、超时 2、重试 100、备用补采 50、净救回 50、未恢复 0）、真实 5 分钟涨速 -0.18315%、R17 评分校验器无带分事件如实 not-evaluable、盘后重复 50 根按值去重保留 10 根、主备切换与缺页补采逻辑。
@@ -43,3 +53,11 @@
 - 零新增费用、不合并 dev、不部署生产、不实盘、不实发通知、不改正式策略权重和阈值、不削弱权限及验收门禁、不重复验证已有效项、不降低标准、不伪造证据、不擅自正式签收。
 
 - 全部逐号状态、证据 SHA256、最少必要操作已落盘 fayo-wb126-lineage-acceptance-1229.json，并可由 /api/fayo/lineage-acceptance 正式只读入口查询。
+
+## 五、最终交付与复验
+
+- 候选分支 `workbuddy/fayo-lineage-coverage-20261223` / PR #1150 head 最终为 `76eafeaffaad6af4da5e63872b2f44c16d096494`（commits=188，仍 open/draft、merged=false）；逐批核实远端 SHA：`8cbfb25a` → `e3a543bc` → `b5b82c83` → `76eafeaf`，均经既有 API 合规通道精确复现。
+- 本地组合复验 39/39/0（含真实 HTTP 启动联调 1/1/0、1229 项逐号验收 4/4/0 与既有 6 个冻结门测试）；`npm run check` failures=[]、`git diff --check`=0。
+- 免费 Linux `ubuntu-24.04` 的 `V6 Linux Env Gate Recheck` 新增同测试 step 在**真实 util-linux flock** 下 `recheck = success`；`verify`、`verify-web` success。首轮该 step 因在 Linux 检出字节下硬编码 Windows 侧诊断指纹而失败，已按「平台指纹由既有门禁测试核验、HTTP 集成测试只核闭包结构与门禁」修正，未改任何生产源码与断言强度。
+- `commit-status-coverage` / `V6 PR Commit Coverage` 为既有合并历史结构性状态缺口，继续交阿音裁定，不擅自发布状态、不改门禁。
+- 本轮零新增费用、零新增正式签收：949 项已签收继承不重做、174 项技术通过提交裁定、4 项正式登记等待所有者确认、106 项逐项列最少必要操作。
