@@ -45,7 +45,7 @@ function adaptLegacyFrontendSource(source,legacyController){
  return source.replace(versionDeclaration,`const APP_VER = '${legacyVersions[0][1]}';`)
   .replace(nativeEntries,"  if (p === '/') p = '/index.html';\n");
 }
-async function createFixture({count=250,serverSource,legacyFrontend=false,clockFile,clockOffsetMs=0,privateSettingsDir,loginPassword,loginToken,defaultPhone,bootstrap=false,seedDevices={},withQuoteClock=false,barEndAtLatestSession=false}={}){
+async function createFixture({count=250,serverSource,legacyFrontend=false,clockFile,clockOffsetMs=0,privateSettingsDir,loginPassword,loginToken,defaultPhone,bootstrap=false,seedDevices={},withQuoteClock=false,barEndAtLatestSession=false,extraGuard=''}={}){
  if(!Number.isSafeInteger(clockOffsetMs)||Math.abs(clockOffsetMs)>366*86400000||clockFile&&clockOffsetMs)throw Error('fixture clock configuration invalid');
  const root=path.resolve(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v6-studio-')),port=await freePort();
  for(const name of ['server.js','src','scripts','strategies','public','package.json','package-lock.json'])if(fs.existsSync(path.join(root,name)))fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
@@ -103,6 +103,7 @@ for (const stock of S.stocks) klineSet(stock.code,{code:stock.code,rows:studioFi
  fs.mkdirSync(tools,{mode:0o700});
  const flock=['/usr/bin/flock','/bin/flock'].find(file=>fs.existsSync(file));
  if(flock)fs.symlinkSync(flock,path.join(tools,'flock'));
+ if(extraGuard)fs.appendFileSync(guard,'\n'+extraGuard);
  const sandbox={V6_MARKET_REQUEST_STATE_DIR:path.join(tmp,'market-requests'),PATH:tools};
  const child=spawn(process.execPath,['--require',guard,'server.js'],{cwd:tmp,env:{...process.env,...sandbox,V6_USER_SETTINGS_DIR:privateSettingsDir || tmp,QD_BOUND_PHONE:defaultPhone || '',V6_FEISHU_PRIVATE_WEBHOOK:'',V6_FEISHU_PRIVATE_SECRET:'',PORT:String(port),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_OPTIONAL_RESEARCH_FILE:'',V6_SIX_PHOTO_FILE:'',...(bootstrap?{QD_REQUIRE_SETUP_TOKEN:'1',QD_SETUP_TOKEN:setupToken}:{})},stdio:['ignore','pipe','pipe']});
  let logs='';child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);

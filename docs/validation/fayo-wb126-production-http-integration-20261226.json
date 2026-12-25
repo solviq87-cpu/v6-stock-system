@@ -1,0 +1,2368 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-126 · 正式只读入口接入生产 HTTP 调用链与 10 项 NO_SOURCE_ROUTE 真实解除证据",
+  "date": "2026-12-26",
+  "inheritedHead": "8cbfb25a054c6aa45fd2431dea6e0110b0669c39",
+  "method": "真实运行 V6_BO/src/core/fayo-integration-runtime.cjs，经 V6_BO/src/server/bootstrap.js 的 createDashboardServer.dispatch 挂载到生产 server.js 的 HTTP 调用链；用同一主链 handle 的 token/只读/requireEditor 门禁做真实鉴权探针；隔离夹具真实启动 HTTP 服务逐项实测回包。",
+  "productionChain": {
+    "bootstrapDispatchWired": true,
+    "bootstrapPath": "V6_BO/src/server/bootstrap.js",
+    "serverJsUnchanged": true,
+    "serverJsSha256": "10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2",
+    "routes": [
+      "/api/fayo/phoenix-contract",
+      "/api/fayo/intraday-runtime",
+      "/api/fayo/lineage-acceptance"
+    ],
+    "permission": "authorizeWithMainChain 探针复用既有 /api/research/capabilities 的同一 token/只读/requireEditor 门禁，不另起鉴权",
+    "methods": "GET only；重复查询标识 400；非编辑身份 403 + PERMISSION_DENIED 明确拒绝信封（data=null）",
+    "writes": "none",
+    "externalRequests": "none",
+    "frozenFingerprints": {
+      "diagnosticImplementationManifest": {
+        "files": 456,
+        "fingerprint": "43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e"
+      },
+      "buildSignalRuleSourceManifest": {
+        "status": "complete",
+        "files": 25,
+        "fingerprint": "7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11"
+      },
+      "SEEDS": 26
+    }
+  },
+  "noSourceRouteResolution": {
+    "before": 10,
+    "after": 0,
+    "ids": [
+      "EV08",
+      "C02",
+      "C17",
+      "REVIEW06",
+      "REVIEW07",
+      "C24",
+      "C30",
+      "C32",
+      "EV06",
+      "REVIEW10"
+    ],
+    "fieldTotal": 39,
+    "fieldWithRealValue": 30,
+    "fieldNullPreserved": 9,
+    "items": [
+      {
+        "id": "EV08",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=EV08",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "poolId",
+          "rowCount",
+          "poolState"
+        ],
+        "fields": {
+          "poolId": "steadyUp",
+          "rowCount": 5582,
+          "poolState": "unavailable"
+        },
+        "fieldOrigin": {
+          "poolId": {
+            "file": "fayo-1149-daily-empty.json",
+            "sha256": "b5f75536ee3d0ce1d57e4dc4669ef756e909aa7c72a077f53edc6ca492719a9f",
+            "path": "archive-derived"
+          },
+          "rowCount": {
+            "file": "fayo-1149-momentum193.json",
+            "sha256": "4fa94acd81244c7fd405bfc133571f106483b14bd649512ef198f0f32c3ade3b",
+            "path": "archive-derived"
+          },
+          "poolState": {
+            "file": "fayo-1149-momentum193.json",
+            "sha256": "4fa94acd81244c7fd405bfc133571f106483b14bd649512ef198f0f32c3ade3b",
+            "path": "archive-derived"
+          }
+        },
+        "nullFields": [],
+        "unavailableReason": null,
+        "evidence": [
+          {
+            "file": "fayo-1149-daily-empty.json",
+            "exists": true,
+            "bytes": 4914,
+            "sha256": "b5f75536ee3d0ce1d57e4dc4669ef756e909aa7c72a077f53edc6ca492719a9f"
+          },
+          {
+            "file": "fayo-1149-momentum193.json",
+            "exists": true,
+            "bytes": 10107,
+            "sha256": "4fa94acd81244c7fd405bfc133571f106483b14bd649512ef198f0f32c3ade3b"
+          },
+          {
+            "file": "fayo-1149-momentum200.json",
+            "exists": true,
+            "bytes": 46505,
+            "sha256": "910335fa656fc309bd477c6bbebd4b25522bc09f3310a592b66c541189bb5147"
+          },
+          {
+            "file": "fayo-1149-native-momentum.json",
+            "exists": true,
+            "bytes": 1124,
+            "sha256": "24e3853c0fcb485c4c2d20143590d2a1fe12961c7612d4e4e5da237f87675795"
+          },
+          {
+            "file": "fayo-1149-signoff-19.json",
+            "exists": true,
+            "bytes": 2066,
+            "sha256": "dde9188df148576b2266f15c4e7ac8876b5bda69046762816c57aa02af620b3e"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      },
+      {
+        "id": "C02",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=C02",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "batchId",
+          "indices",
+          "upCount",
+          "downCount",
+          "sampleTotal",
+          "updatedAt"
+        ],
+        "fields": {
+          "batchId": "d16ddebc0da9cd5a4400d9cf",
+          "indices": {
+            "symbol": "sh000001",
+            "source": "tencent-index",
+            "day": "2026-12-18",
+            "priorDay": "2026-12-17",
+            "close": 3619.74,
+            "prior": 3616.04,
+            "receivedAt": 1797744864674,
+            "hash": "635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b"
+          },
+          "upCount": 1631,
+          "downCount": 3725,
+          "sampleTotal": 5577,
+          "updatedAt": 1797722175957
+        },
+        "fieldOrigin": {
+          "batchId": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          },
+          "indices": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          },
+          "upCount": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          },
+          "downCount": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          },
+          "sampleTotal": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          },
+          "updatedAt": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          }
+        },
+        "nullFields": [],
+        "unavailableReason": null,
+        "evidence": [
+          {
+            "file": "fayo-1149-bse-turnover.json",
+            "exists": true,
+            "bytes": 5405,
+            "sha256": "db0b61ca207554bdedfca97d3b6f180b36ee45e986da36e177e29e668578b32f"
+          },
+          {
+            "file": "fayo-1149-pulse-close.json",
+            "exists": true,
+            "bytes": 1853,
+            "sha256": "5a8bf32908a2741d2d3f9f56fae9faee5e643d6eda47074f7083ce0d38a5d404"
+          },
+          {
+            "file": "fayo-1149-signoff-84.json",
+            "exists": true,
+            "bytes": 66702,
+            "sha256": "35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d"
+          },
+          {
+            "file": "fayo-1149-turnover-rollover.json",
+            "exists": true,
+            "bytes": 950,
+            "sha256": "b178be4de8ff636e8eb3430080f09d88c85f7512c1ee71f911336d1298fdfa5b"
+          },
+          {
+            "file": "fayo-1149-daily-themes.json",
+            "exists": true,
+            "bytes": 45520,
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      },
+      {
+        "id": "C17",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=C17",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "sectorDay",
+          "constituentFrom",
+          "constituentTo",
+          "indexDay"
+        ],
+        "fields": {
+          "sectorDay": "2026-12-18",
+          "constituentFrom": null,
+          "constituentTo": null,
+          "indexDay": "2026-12-18"
+        },
+        "fieldOrigin": {
+          "sectorDay": {
+            "file": "fayo-1149-sector-links.json",
+            "sha256": "48a96089477e9669eaa34bb973ad15c98e3088fa07a22ad2a0dd6cbe7d4ffb4f",
+            "path": "archive-derived"
+          },
+          "constituentFrom": null,
+          "constituentTo": null,
+          "indexDay": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          }
+        },
+        "nullFields": [
+          "constituentFrom",
+          "constituentTo"
+        ],
+        "unavailableReason": "原档案未登记该字段真值，按缺值语义保留 null，不补零、不臆造",
+        "evidence": [
+          {
+            "file": "fayo-1149-sector-links.json",
+            "exists": true,
+            "bytes": 4354,
+            "sha256": "48a96089477e9669eaa34bb973ad15c98e3088fa07a22ad2a0dd6cbe7d4ffb4f"
+          },
+          {
+            "file": "fayo-1149-signoff-84.json",
+            "exists": true,
+            "bytes": 66702,
+            "sha256": "35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d"
+          },
+          {
+            "file": "fayo-1149-daily-themes.json",
+            "exists": true,
+            "bytes": 45520,
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      },
+      {
+        "id": "REVIEW06",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=REVIEW06",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "day",
+          "themes"
+        ],
+        "fields": {
+          "day": "2026-12-18",
+          "themes": [
+            {
+              "name": "海南自贸港",
+              "strength": 5,
+              "codes": [
+                "000572",
+                "000796",
+                "000955",
+                "002163",
+                "300086"
+              ]
+            },
+            {
+              "name": "“羊”字辈",
+              "strength": 3,
+              "codes": [
+                "001317",
+                "002724",
+                "002696"
+              ]
+            },
+            {
+              "name": "半导体设备",
+              "strength": 3,
+              "codes": [
+                "002248",
+                "603360",
+                "603690"
+              ]
+            },
+            {
+              "name": "海南自贸区",
+              "strength": 3,
+              "codes": [
+                "000566",
+                "002320",
+                "002693"
+              ]
+            },
+            {
+              "name": "人形机器人",
+              "strength": 3,
+              "codes": [
+                "000573",
+                "002031",
+                "002617"
+              ]
+            },
+            {
+              "name": "电力",
+              "strength": 2,
+              "codes": [
+                "600396",
+                "600719"
+              ]
+            },
+            {
+              "name": "国企改革",
+              "strength": 2,
+              "codes": [
+                "000721",
+                "002163"
+              ]
+            },
+            {
+              "name": "量子科技",
+              "strength": 2,
+              "codes": [
+                "002583",
+                "600658"
+              ]
+            },
+            {
+              "name": "青岛国资",
+              "strength": 2,
+              "codes": [
+                "000796",
+                "002696"
+              ]
+            },
+            {
+              "name": "央企",
+              "strength": 2,
+              "codes": [
+                "000881",
+                "002017"
+              ]
+            },
+            {
+              "name": "8英寸销售",
+              "strength": 1,
+              "codes": [
+                "002617"
+              ]
+            },
+            {
+              "name": "半导体存储",
+              "strength": 1,
+              "codes": [
+                "603316"
+              ]
+            },
+            {
+              "name": "半导体订单",
+              "strength": 1,
+              "codes": [
+                "603163"
+              ]
+            },
+            {
+              "name": "半导体封装材料",
+              "strength": 1,
+              "codes": [
+                "002119"
+              ]
+            },
+            {
+              "name": "半导体激光器芯片",
+              "strength": 1,
+              "codes": [
+                "300518"
+              ]
+            },
+            {
+              "name": "北京国资",
+              "strength": 1,
+              "codes": [
+                "600658"
+              ]
+            },
+            {
+              "name": "冰雪旅游",
+              "strength": 1,
+              "codes": [
+                "000888"
+              ]
+            },
+            {
+              "name": "餐饮",
+              "strength": 1,
+              "codes": [
+                "000721"
+              ]
+            },
+            {
+              "name": "草铵膦",
+              "strength": 1,
+              "codes": [
+                "002258"
+              ]
+            },
+            {
+              "name": "超卖反弹",
+              "strength": 1,
+              "codes": [
+                "603578"
+              ]
+            },
+            {
+              "name": "出口基地",
+              "strength": 1,
+              "codes": [
+                "000572"
+              ]
+            },
+            {
+              "name": "出售环保资产",
+              "strength": 1,
+              "codes": [
+                "603316"
+              ]
+            },
+            {
+              "name": "储能",
+              "strength": 1,
+              "codes": [
+                "603109"
+              ]
+            },
+            {
+              "name": "创新药",
+              "strength": 1,
+              "codes": [
+                "000566"
+              ]
+            },
+            {
+              "name": "存储设备集采",
+              "strength": 1,
+              "codes": [
+                "002642"
+              ]
+            },
+            {
+              "name": "存储芯片",
+              "strength": 1,
+              "codes": [
+                "002119"
+              ]
+            },
+            {
+              "name": "大连国资",
+              "strength": 1,
+              "codes": [
+                "600719"
+              ]
+            },
+            {
+              "name": "大消费",
+              "strength": 1,
+              "codes": [
+                "605188"
+              ]
+            },
+            {
+              "name": "道路客运",
+              "strength": 1,
+              "codes": [
+                "603069"
+              ]
+            },
+            {
+              "name": "低温储藏玻璃门体",
+              "strength": 1,
+              "codes": [
+                "603578"
+              ]
+            },
+            {
+              "name": "电力光缆",
+              "strength": 1,
+              "codes": [
+                "000586"
+              ]
+            },
+            {
+              "name": "电商直销",
+              "strength": 1,
+              "codes": [
+                "300518"
+              ]
+            },
+            {
+              "name": "端侧AI",
+              "strength": 1,
+              "codes": [
+                "002045"
+              ]
+            },
+            {
+              "name": "儿童药",
+              "strength": 1,
+              "codes": [
+                "300086"
+              ]
+            },
+            {
+              "name": "房地产",
+              "strength": 1,
+              "codes": [
+                "000573"
+              ]
+            },
+            {
+              "name": "非织造材料",
+              "strength": 1,
+              "codes": [
+                "000955"
+              ]
+            },
+            {
+              "name": "封关红利",
+              "strength": 1,
+              "codes": [
+                "002320"
+              ]
+            },
+            {
+              "name": "辅助生殖",
+              "strength": 1,
+              "codes": [
+                "002693"
+              ]
+            },
+            {
+              "name": "高端存储布局",
+              "strength": 1,
+              "codes": [
+                "603316"
+              ]
+            },
+            {
+              "name": "工业母机",
+              "strength": 1,
+              "codes": [
+                "002248"
+              ]
+            },
+            {
+              "name": "工业杀菌剂",
+              "strength": 1,
+              "codes": [
+                "603360"
+              ]
+            },
+            {
+              "name": "股权激励",
+              "strength": 1,
+              "codes": [
+                "002045"
+              ]
+            },
+            {
+              "name": "股权收购完成",
+              "strength": 1,
+              "codes": [
+                "000573"
+              ]
+            },
+            {
+              "name": "股权转让",
+              "strength": 1,
+              "codes": [
+                "300056"
+              ]
+            },
+            {
+              "name": "光伏玻璃关停",
+              "strength": 1,
+              "codes": [
+                "603578"
+              ]
+            },
+            {
+              "name": "光刻机",
+              "strength": 1,
+              "codes": [
+                "603360"
+              ]
+            },
+            {
+              "name": "光纤概念",
+              "strength": 1,
+              "codes": [
+                "000586"
+              ]
+            },
+            {
+              "name": "国企",
+              "strength": 1,
+              "codes": [
+                "000566"
+              ]
+            },
+            {
+              "name": "国资无偿划转",
+              "strength": 1,
+              "codes": [
+                "002660"
+              ]
+            },
+            {
+              "name": "国资云",
+              "strength": 1,
+              "codes": [
+                "002368"
+              ]
+            },
+            {
+              "name": "过滤材料",
+              "strength": 1,
+              "codes": [
+                "300056"
+              ]
+            },
+            {
+              "name": "海南国资",
+              "strength": 1,
+              "codes": [
+                "603069"
+              ]
+            },
+            {
+              "name": "海洋工程照明",
+              "strength": 1,
+              "codes": [
+                "002724"
+              ]
+            },
+            {
+              "name": "海洋文旅",
+              "strength": 1,
+              "codes": [
+                "000796"
+              ]
+            },
+            {
+              "name": "寒潮",
+              "strength": 1,
+              "codes": [
+                "600719"
+              ]
+            },
+            {
+              "name": "核电材料",
+              "strength": 1,
+              "codes": [
+                "000881"
+              ]
+            },
+            {
+              "name": "核电设备",
+              "strength": 1,
+              "codes": [
+                "002255"
+              ]
+            },
+            {
+              "name": "鸿蒙通行",
+              "strength": 1,
+              "codes": [
+                "002609"
+              ]
+            },
+            {
+              "name": "后量子密码",
+              "strength": 1,
+              "codes": [
+                "002017"
+              ]
+            },
+            {
+              "name": "户外用品",
+              "strength": 1,
+              "codes": [
+                "603307"
+              ]
+            },
+            {
+              "name": "华为昇腾",
+              "strength": 1,
+              "codes": [
+                "002642"
+              ]
+            },
+            {
+              "name": "回购",
+              "strength": 1,
+              "codes": [
+                "300518"
+              ]
+            },
+            {
+              "name": "混合键合",
+              "strength": 1,
+              "codes": [
+                "603360"
+              ]
+            },
+            {
+              "name": "机器人",
+              "strength": 1,
+              "codes": [
+                "002583"
+              ]
+            },
+            {
+              "name": "机器人电源",
+              "strength": 1,
+              "codes": [
+                "002660"
+              ]
+            },
+            {
+              "name": "机器人合作",
+              "strength": 1,
+              "codes": [
+                "603109"
+              ]
+            },
+            {
+              "name": "减速器",
+              "strength": 1,
+              "codes": [
+                "002031"
+              ]
+            },
+            {
+              "name": "洁净室",
+              "strength": 1,
+              "codes": [
+                "603163"
+              ]
+            },
+            {
+              "name": "精草铵膦",
+              "strength": 1,
+              "codes": [
+                "002258"
+              ]
+            },
+            {
+              "name": "精密传动",
+              "strength": 1,
+              "codes": [
+                "000573"
+              ]
+            },
+            {
+              "name": "可控核聚变",
+              "strength": 1,
+              "codes": [
+                "002255"
+              ]
+            },
+            {
+              "name": "可转债上市",
+              "strength": 1,
+              "codes": [
+                "603163"
+              ]
+            },
+            {
+              "name": "客滚运输",
+              "strength": 1,
+              "codes": [
+                "002320"
+              ]
+            },
+            {
+              "name": "空间数智化",
+              "strength": 1,
+              "codes": [
+                "600658"
+              ]
+            },
+            {
+              "name": "控股股东增持",
+              "strength": 1,
+              "codes": [
+                "000796"
+              ]
+            },
+            {
+              "name": "控股股东质押",
+              "strength": 1,
+              "codes": [
+                "300086"
+              ]
+            },
+            {
+              "name": "控股权变更",
+              "strength": 1,
+              "codes": [
+                "002258"
+              ]
+            },
+            {
+              "name": "乐山机场通航",
+              "strength": 1,
+              "codes": [
+                "000888"
+              ]
+            },
+            {
+              "name": "沥青物流",
+              "strength": 1,
+              "codes": [
+                "002682"
+              ]
+            },
+            {
+              "name": "零售主业",
+              "strength": 1,
+              "codes": [
+                "605188"
+              ]
+            },
+            {
+              "name": "龙岩国资",
+              "strength": 1,
+              "codes": [
+                "002682"
+              ]
+            },
+            {
+              "name": "绿电",
+              "strength": 1,
+              "codes": [
+                "600396"
+              ]
+            },
+            {
+              "name": "氯碱化工",
+              "strength": 1,
+              "codes": [
+                "000635"
+              ]
+            },
+            {
+              "name": "轮胎装备",
+              "strength": 1,
+              "codes": [
+                "002031"
+              ]
+            },
+            {
+              "name": "鳗苗配额",
+              "strength": 1,
+              "codes": [
+                "603668"
+              ]
+            },
+            {
+              "name": "鳗鱼全产业链",
+              "strength": 1,
+              "codes": [
+                "603668"
+              ]
+            },
+            {
+              "name": "免税重组",
+              "strength": 1,
+              "codes": [
+                "603069"
+              ]
+            },
+            {
+              "name": "拟购宝丰光伏",
+              "strength": 1,
+              "codes": [
+                "000635"
+              ]
+            },
+            {
+              "name": "宁德时代换电",
+              "strength": 1,
+              "codes": [
+                "002682"
+              ]
+            },
+            {
+              "name": "排水机器人",
+              "strength": 1,
+              "codes": [
+                "002682"
+              ]
+            },
+            {
+              "name": "汽车物流",
+              "strength": 1,
+              "codes": [
+                "001317"
+              ]
+            },
+            {
+              "name": "氢能汽车",
+              "strength": 1,
+              "codes": [
+                "000572"
+              ]
+            },
+            {
+              "name": "热电联产",
+              "strength": 1,
+              "codes": [
+                "600719"
+              ]
+            },
+            {
+              "name": "三季报扭亏",
+              "strength": 1,
+              "codes": [
+                "001317"
+              ]
+            },
+            {
+              "name": "商业航天",
+              "strength": 1,
+              "codes": [
+                "002565"
+              ]
+            },
+            {
+              "name": "商业综合体",
+              "strength": 1,
+              "codes": [
+                "605188"
+              ]
+            },
+            {
+              "name": "生态合作",
+              "strength": 1,
+              "codes": [
+                "002609"
+              ]
+            },
+            {
+              "name": "湿法清洗",
+              "strength": 1,
+              "codes": [
+                "603690"
+              ]
+            },
+            {
+              "name": "实控人拟变更",
+              "strength": 1,
+              "codes": [
+                "000635"
+              ]
+            },
+            {
+              "name": "受托生产",
+              "strength": 1,
+              "codes": [
+                "002693"
+              ]
+            },
+            {
+              "name": "数据安全",
+              "strength": 1,
+              "codes": [
+                "002368"
+              ]
+            },
+            {
+              "name": "数据要素",
+              "strength": 1,
+              "codes": [
+                "002368"
+              ]
+            },
+            {
+              "name": "数字身份安全",
+              "strength": 1,
+              "codes": [
+                "002017"
+              ]
+            },
+            {
+              "name": "水产加工",
+              "strength": 1,
+              "codes": [
+                "002696"
+              ]
+            },
+            {
+              "name": "水电",
+              "strength": 1,
+              "codes": [
+                "600868"
+              ]
+            },
+            {
+              "name": "饲料",
+              "strength": 1,
+              "codes": [
+                "603668"
+              ]
+            },
+            {
+              "name": "诉讼和解",
+              "strength": 1,
+              "codes": [
+                "002005"
+              ]
+            },
+            {
+              "name": "算力服务",
+              "strength": 1,
+              "codes": [
+                "002642"
+              ]
+            },
+            {
+              "name": "算力网",
+              "strength": 1,
+              "codes": [
+                "002368"
+              ]
+            },
+            {
+              "name": "算力租赁",
+              "strength": 1,
+              "codes": [
+                "300056"
+              ]
+            },
+            {
+              "name": "太空算力",
+              "strength": 1,
+              "codes": [
+                "002565"
+              ]
+            },
+            {
+              "name": "碳化硅衬底",
+              "strength": 1,
+              "codes": [
+                "002617"
+              ]
+            },
+            {
+              "name": "特种防伪环保纸",
+              "strength": 1,
+              "codes": [
+                "002565"
+              ]
+            },
+            {
+              "name": "锑银矿",
+              "strength": 1,
+              "codes": [
+                "600868"
+              ]
+            },
+            {
+              "name": "体育产业",
+              "strength": 1,
+              "codes": [
+                "603307"
+              ]
+            },
+            {
+              "name": "外销",
+              "strength": 1,
+              "codes": [
+                "603307"
+              ]
+            },
+            {
+              "name": "网络安全",
+              "strength": 1,
+              "codes": [
+                "002642"
+              ]
+            },
+            {
+              "name": "文旅产业",
+              "strength": 1,
+              "codes": [
+                "000888"
+              ]
+            },
+            {
+              "name": "物联网",
+              "strength": 1,
+              "codes": [
+                "300078"
+              ]
+            },
+            {
+              "name": "消费电子",
+              "strength": 1,
+              "codes": [
+                "002660"
+              ]
+            },
+            {
+              "name": "小家电",
+              "strength": 1,
+              "codes": [
+                "002005"
+              ]
+            },
+            {
+              "name": "小型发电机",
+              "strength": 1,
+              "codes": [
+                "603109"
+              ]
+            },
+            {
+              "name": "谐波减速器",
+              "strength": 1,
+              "codes": [
+                "002248"
+              ]
+            },
+            {
+              "name": "央企改革",
+              "strength": 1,
+              "codes": [
+                "600396"
+              ]
+            },
+            {
+              "name": "药品出海",
+              "strength": 1,
+              "codes": [
+                "002693"
+              ]
+            },
+            {
+              "name": "引线框架满产",
+              "strength": 1,
+              "codes": [
+                "002119"
+              ]
+            },
+            {
+              "name": "应急通信",
+              "strength": 1,
+              "codes": [
+                "002583"
+              ]
+            },
+            {
+              "name": "永续债",
+              "strength": 1,
+              "codes": [
+                "000566"
+              ]
+            },
+            {
+              "name": "余热锅炉",
+              "strength": 1,
+              "codes": [
+                "002255"
+              ]
+            },
+            {
+              "name": "鱼粉涨价",
+              "strength": 1,
+              "codes": [
+                "002696"
+              ]
+            },
+            {
+              "name": "在手订单",
+              "strength": 1,
+              "codes": [
+                "603690"
+              ]
+            },
+            {
+              "name": "在线监测",
+              "strength": 1,
+              "codes": [
+                "000586"
+              ]
+            },
+            {
+              "name": "质子治疗",
+              "strength": 1,
+              "codes": [
+                "000881"
+              ]
+            },
+            {
+              "name": "中广核旗下",
+              "strength": 1,
+              "codes": [
+                "000881"
+              ]
+            },
+            {
+              "name": "中华老字号",
+              "strength": 1,
+              "codes": [
+                "000721"
+              ]
+            },
+            {
+              "name": "珠海航展",
+              "strength": 1,
+              "codes": [
+                "002724"
+              ]
+            },
+            {
+              "name": "专业照明",
+              "strength": 1,
+              "codes": [
+                "002724"
+              ]
+            },
+            {
+              "name": "资产出售",
+              "strength": 1,
+              "codes": [
+                "000721"
+              ]
+            },
+            {
+              "name": "资产回购",
+              "strength": 1,
+              "codes": [
+                "300078"
+              ]
+            },
+            {
+              "name": "综艺",
+              "strength": 1,
+              "codes": [
+                "000888"
+              ]
+            },
+            {
+              "name": "AI停车",
+              "strength": 1,
+              "codes": [
+                "002609"
+              ]
+            },
+            {
+              "name": "AI智能硬件",
+              "strength": 1,
+              "codes": [
+                "002045"
+              ]
+            },
+            {
+              "name": "AI专网",
+              "strength": 1,
+              "codes": [
+                "002583"
+              ]
+            },
+            {
+              "name": "BIPV幕墙",
+              "strength": 1,
+              "codes": [
+                "002163"
+              ]
+            },
+            {
+              "name": "BPO",
+              "strength": 1,
+              "codes": [
+                "600868"
+              ]
+            },
+            {
+              "name": "LED封装",
+              "strength": 1,
+              "codes": [
+                "002005"
+              ]
+            },
+            {
+              "name": "LED驱动电源",
+              "strength": 1,
+              "codes": [
+                "002660"
+              ]
+            },
+            {
+              "name": "RFID",
+              "strength": 1,
+              "codes": [
+                "300078"
+              ]
+            }
+          ]
+        },
+        "fieldOrigin": {
+          "day": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          },
+          "themes": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          }
+        },
+        "nullFields": [],
+        "unavailableReason": null,
+        "evidence": [
+          {
+            "file": "fayo-1149-daily-themes.json",
+            "exists": true,
+            "bytes": 45520,
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71"
+          },
+          {
+            "file": "fayo-1149-signoff-84.json",
+            "exists": true,
+            "bytes": 66702,
+            "sha256": "35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d"
+          },
+          {
+            "file": "fayo-1149-source-review.json",
+            "exists": true,
+            "bytes": 1372,
+            "sha256": "e10896413cb905533269c0a6c1800c9d613cf1ed43c2c550f010d758beaf1a3c"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      },
+      {
+        "id": "REVIEW07",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=REVIEW07",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "day",
+          "leaders"
+        ],
+        "fields": {
+          "day": "2026-12-18",
+          "leaders": [
+            {
+              "sector": "IT服务Ⅱ",
+              "count": 4,
+              "maxLb": 2,
+              "lbSum": 5,
+              "points": 13
+            },
+            {
+              "sector": "通信设备",
+              "count": 3,
+              "maxLb": 3,
+              "lbSum": 6,
+              "points": 12
+            },
+            {
+              "sector": "电力",
+              "count": 4,
+              "maxLb": 1,
+              "lbSum": 4,
+              "points": 12
+            },
+            {
+              "sector": "消费电子",
+              "count": 2,
+              "maxLb": 3,
+              "lbSum": 5,
+              "points": 9
+            },
+            {
+              "sector": "化学制药",
+              "count": 3,
+              "maxLb": 1,
+              "lbSum": 3,
+              "points": 9
+            }
+          ]
+        },
+        "fieldOrigin": {
+          "day": {
+            "file": "fayo-1149-daily-themes.json",
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71",
+            "path": "archive-derived"
+          },
+          "leaders": {
+            "file": "fayo-1149-sector-links.json",
+            "sha256": "48a96089477e9669eaa34bb973ad15c98e3088fa07a22ad2a0dd6cbe7d4ffb4f",
+            "path": "archive-derived"
+          }
+        },
+        "nullFields": [],
+        "unavailableReason": null,
+        "evidence": [
+          {
+            "file": "fayo-1149-daily-themes.json",
+            "exists": true,
+            "bytes": 45520,
+            "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71"
+          },
+          {
+            "file": "fayo-1149-sector-links.json",
+            "exists": true,
+            "bytes": 4354,
+            "sha256": "48a96089477e9669eaa34bb973ad15c98e3088fa07a22ad2a0dd6cbe7d4ffb4f"
+          },
+          {
+            "file": "fayo-1149-signoff-84.json",
+            "exists": true,
+            "bytes": 66702,
+            "sha256": "35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      },
+      {
+        "id": "C24",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=C24",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "mode",
+          "original",
+          "source",
+          "unavailableReason"
+        ],
+        "fields": {
+          "mode": "native-empty",
+          "original": "d197ace790b48cfd469d7aff3671c9d6e15747fe0a96faac7b034538b31efe44",
+          "source": "eastmoney-fast-news",
+          "unavailableReason": null
+        },
+        "fieldOrigin": {
+          "mode": {
+            "file": "fayo-1149-archive-entry.json",
+            "sha256": "c7dceeea9f9dfd4f101a66b3a769c6d4e1ed7066cbf02313b1d2ceb23b2941ab",
+            "path": "archive-derived"
+          },
+          "original": {
+            "file": "fayo-1149-archive-entry.json",
+            "sha256": "c7dceeea9f9dfd4f101a66b3a769c6d4e1ed7066cbf02313b1d2ceb23b2941ab",
+            "path": "archive-derived"
+          },
+          "source": {
+            "file": "fayo-1149-archive-identity.json",
+            "sha256": "b235fee672f7cfac41bf82ebe9952e6d8d2d864c3327a514cfc2ff1af9221e68",
+            "path": "archive-derived"
+          },
+          "unavailableReason": null
+        },
+        "nullFields": [
+          "unavailableReason"
+        ],
+        "unavailableReason": "原档案未登记该字段真值，按缺值语义保留 null，不补零、不臆造",
+        "evidence": [
+          {
+            "file": "fayo-1149-archive-entry.json",
+            "exists": true,
+            "bytes": 1139,
+            "sha256": "c7dceeea9f9dfd4f101a66b3a769c6d4e1ed7066cbf02313b1d2ceb23b2941ab"
+          },
+          {
+            "file": "fayo-1149-archive-identity.json",
+            "exists": true,
+            "bytes": 5309,
+            "sha256": "b235fee672f7cfac41bf82ebe9952e6d8d2d864c3327a514cfc2ff1af9221e68"
+          },
+          {
+            "file": "fayo-1149-research-workspaces.json",
+            "exists": true,
+            "bytes": 3122,
+            "sha256": "05ddf38bd2a68329551e1b03ba349d17128465aa48fcd49059fc2cf901863919"
+          },
+          {
+            "file": "fayo-1149-signoff-46.json",
+            "exists": true,
+            "bytes": 4088,
+            "sha256": "f4208408c8d75d8500a532ab690985d798f19e5bcde4e6df374cfa469e6f2064"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      },
+      {
+        "id": "C30",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=C30",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "taskId",
+          "progressPct",
+          "failed",
+          "finishedAt",
+          "pageClosed",
+          "claimedTerminated"
+        ],
+        "fields": {
+          "taskId": "3ae4b80c-e720-4245-893b-cb98becb5095",
+          "progressPct": null,
+          "failed": {
+            "id": "e276d3d3-e46e-41f5-aa63-50312c2a3175",
+            "state": "failed",
+            "startedAt": 1797798377410,
+            "finishedAt": 1797798389539
+          },
+          "finishedAt": 1797798362422,
+          "pageClosed": true,
+          "claimedTerminated": null
+        },
+        "fieldOrigin": {
+          "taskId": {
+            "file": "fayo-1149-experiment-tasks.json",
+            "sha256": "2ad7066afe7a6381a2332e623db02ab5ee43b05ca0541615229740486ec6adac",
+            "path": "archive-derived"
+          },
+          "progressPct": null,
+          "failed": {
+            "file": "fayo-1149-experiment-tasks.json",
+            "sha256": "2ad7066afe7a6381a2332e623db02ab5ee43b05ca0541615229740486ec6adac",
+            "path": "archive-derived"
+          },
+          "finishedAt": {
+            "file": "fayo-1149-experiment-tasks.json",
+            "sha256": "2ad7066afe7a6381a2332e623db02ab5ee43b05ca0541615229740486ec6adac",
+            "path": "archive-derived"
+          },
+          "pageClosed": {
+            "file": "fayo-1149-experiment-tasks.json",
+            "sha256": "2ad7066afe7a6381a2332e623db02ab5ee43b05ca0541615229740486ec6adac",
+            "path": "archive-derived"
+          },
+          "claimedTerminated": null
+        },
+        "nullFields": [
+          "progressPct",
+          "claimedTerminated"
+        ],
+        "unavailableReason": "原档案未登记该字段真值，按缺值语义保留 null，不补零、不臆造",
+        "evidence": [
+          {
+            "file": "fayo-1149-card-destinations.json",
+            "exists": true,
+            "bytes": 442,
+            "sha256": "c51594832d33fa230378dab0ad68221a3f7db483176d5f6f3c4c2a398d75afca"
+          },
+          {
+            "file": "fayo-1149-experiment-tasks.json",
+            "exists": true,
+            "bytes": 1745,
+            "sha256": "2ad7066afe7a6381a2332e623db02ab5ee43b05ca0541615229740486ec6adac"
+          },
+          {
+            "file": "fayo-1149-history-observation-conflict.json",
+            "exists": true,
+            "bytes": 1843,
+            "sha256": "6840b6cc2863df09b80371e5e6f06784d44bd4a82dd6a11bb9c32246ae79f62b"
+          },
+          {
+            "file": "fayo-1149-research-viewer.json",
+            "exists": true,
+            "bytes": 709,
+            "sha256": "4433a0370cfea56952ae6a0bac4921afa31934412490b6f6529b57bc4d9dce00"
+          },
+          {
+            "file": "fayo-1149-signoff-51.json",
+            "exists": true,
+            "bytes": 3760,
+            "sha256": "9d5560786d269a84886edaa0dc6043ae9e806e27d11408c3a0bf7f02e1de2214"
+          },
+          {
+            "file": "fayo-1149-split-review.json",
+            "exists": true,
+            "bytes": 2125,
+            "sha256": "caaf67039ad77804405d3c35262f82363f12519327e11f9534de9462265a11ca"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      },
+      {
+        "id": "C32",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=C32",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "capacityOk",
+          "rejectReason",
+          "lastSuccessAt",
+          "experimentReady",
+          "productionReady"
+        ],
+        "fields": {
+          "capacityOk": false,
+          "rejectReason": [
+            "研究运行检查已暂停",
+            "上次通过预检 · 无记录",
+            "研究后台工作进程",
+            "生产就绪 · 未验证",
+            "推理验证 · 未验证",
+            "研究试验 ·",
+            "磁盘证券文件",
+            "预检未完成"
+          ],
+          "lastSuccessAt": null,
+          "experimentReady": false,
+          "productionReady": null
+        },
+        "fieldOrigin": {
+          "capacityOk": {
+            "file": "fayo-1149-runtime-capacity.json",
+            "sha256": "c54a3aa96c06cac76156b4e1699a8dbd55b56724138d37d8ba1e8287dd6b0f9a",
+            "path": "archive-derived"
+          },
+          "rejectReason": {
+            "file": "fayo-1149-runtime-capacity.json",
+            "sha256": "c54a3aa96c06cac76156b4e1699a8dbd55b56724138d37d8ba1e8287dd6b0f9a",
+            "path": "archive-derived"
+          },
+          "lastSuccessAt": null,
+          "experimentReady": {
+            "file": "fayo-1149-learn-workflow.json",
+            "sha256": "659af47034e9d83e0337a0d60e17184e3b69d544dd1748b16b6360a5d7f33e56",
+            "path": "archive-derived"
+          },
+          "productionReady": null
+        },
+        "nullFields": [
+          "lastSuccessAt",
+          "productionReady"
+        ],
+        "unavailableReason": "原档案未登记该字段真值，按缺值语义保留 null，不补零、不臆造",
+        "evidence": [
+          {
+            "file": "fayo-1149-agent-authority.json",
+            "exists": true,
+            "bytes": 564,
+            "sha256": "19d8d90082c8da63d06bfbcff11a7b30b1ec7a6aad8ad51b516e0889358411e5"
+          },
+          {
+            "file": "fayo-1149-learn-workflow.json",
+            "exists": true,
+            "bytes": 8378,
+            "sha256": "659af47034e9d83e0337a0d60e17184e3b69d544dd1748b16b6360a5d7f33e56"
+          },
+          {
+            "file": "fayo-1149-runtime-capacity.json",
+            "exists": true,
+            "bytes": 3115,
+            "sha256": "c54a3aa96c06cac76156b4e1699a8dbd55b56724138d37d8ba1e8287dd6b0f9a"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      },
+      {
+        "id": "EV06",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=EV06",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "conclusionDay",
+          "chartValues",
+          "rawValues"
+        ],
+        "fields": {
+          "conclusionDay": "2026-12-21",
+          "chartValues": [
+            {
+              "code": "600276",
+              "bars": 60,
+              "checked": [
+                4,
+                4.5,
+                4.4,
+                4.1,
+                5.3,
+                4.6,
+                6.3
+              ]
+            },
+            {
+              "code": "600410",
+              "bars": 60,
+              "checked": [
+                10.4,
+                4.1,
+                6.1,
+                4.4,
+                4.5,
+                6.4,
+                5.5,
+                5,
+                4.1,
+                7.2,
+                6.1,
+                8.9,
+                6,
+                4.8,
+                6.3,
+                4.7,
+                4.8,
+                4.8,
+                5.5,
+                13.5,
+                5.5,
+                6.6,
+                9.9,
+                10.2,
+                8.3,
+                6.2,
+                12.1,
+                13.7,
+                9.4,
+                12.4,
+                9.4,
+                14.4,
+                9.1,
+                6.8,
+                8.9,
+                7.7,
+                9,
+                7.1,
+                10.2,
+                5.9,
+                7.5,
+                12,
+                11.4,
+                10.6,
+                5.2,
+                7.3,
+                4.2
+              ]
+            },
+            {
+              "code": "600797",
+              "bars": 60,
+              "checked": [
+                5.2,
+                4.3,
+                6.9,
+                5.8,
+                4.8,
+                4.7,
+                5.5,
+                5,
+                7,
+                4.9,
+                5.9,
+                5.2,
+                5.4,
+                8.6,
+                6.5,
+                6.9,
+                11.9,
+                4.4,
+                7.7,
+                7.2,
+                6.1,
+                9.9,
+                11.4,
+                11.4,
+                14.4,
+                11,
+                14.9,
+                14.9
+              ]
+            }
+          ],
+          "rawValues": [
+            {
+              "code": "600276",
+              "dailyShares": 46608781,
+              "baseline": [
+                {
+                  "date": "2026-12-14",
+                  "volumeShares": 39832526,
+                  "turnover": 0.624
+                },
+                {
+                  "date": "2026-12-15",
+                  "volumeShares": 32260816,
+                  "turnover": 0.506
+                },
+                {
+                  "date": "2026-12-16",
+                  "volumeShares": 28457018,
+                  "turnover": 0.446
+                },
+                {
+                  "date": "2026-12-17",
+                  "volumeShares": 95804357,
+                  "turnover": 1.502
+                },
+                {
+                  "date": "2026-12-18",
+                  "volumeShares": 56109686,
+                  "turnover": 0.88
+                }
+              ]
+            },
+            {
+              "code": "600410",
+              "dailyShares": 193367890,
+              "baseline": [
+                {
+                  "date": "2026-12-14",
+                  "volumeShares": 408965900,
+                  "turnover": 37.298
+                },
+                {
+                  "date": "2026-12-15",
+                  "volumeShares": 397961330,
+                  "turnover": 36.294
+                },
+                {
+                  "date": "2026-12-16",
+                  "volumeShares": 302300760,
+                  "turnover": 27.57
+                },
+                {
+                  "date": "2026-12-17",
+                  "volumeShares": 283601730,
+                  "turnover": 25.864
+                },
+                {
+                  "date": "2026-12-18",
+                  "volumeShares": 233395470,
+                  "turnover": 21.286
+                }
+              ]
+            },
+            {
+              "code": "600797",
+              "dailyShares": 205752320,
+              "baseline": [
+                {
+                  "date": "2026-12-14",
+                  "volumeShares": 17668969,
+                  "turnover": 1.72
+                },
+                {
+                  "date": "2026-12-15",
+                  "volumeShares": 441795770,
+                  "turnover": 42.996
+                },
+                {
+                  "date": "2026-12-16",
+                  "volumeShares": 367202930,
+                  "turnover": 35.737
+                },
+                {
+                  "date": "2026-12-17",
+                  "volumeShares": 303218960,
+                  "turnover": 29.51
+                },
+                {
+                  "date": "2026-12-18",
+                  "volumeShares": 324600650,
+                  "turnover": 31.591
+                }
+              ]
+            }
+          ]
+        },
+        "fieldOrigin": {
+          "conclusionDay": {
+            "file": "fayo-1149-chart-marks.json",
+            "sha256": "7ecd8688297998cc9dc2644d1f4fd51651dc59f9a049407f3c3e9698984abccf",
+            "path": "archive-derived"
+          },
+          "chartValues": {
+            "file": "fayo-1149-chart-marks.json",
+            "sha256": "7ecd8688297998cc9dc2644d1f4fd51651dc59f9a049407f3c3e9698984abccf",
+            "path": "archive-derived"
+          },
+          "rawValues": {
+            "file": "fayo-1149-volume-readout.json",
+            "sha256": "2534dfd9f24279e01e440ce5a98f091b367f84191451a7f98637e1c050351baf",
+            "path": "archive-derived"
+          }
+        },
+        "nullFields": [],
+        "unavailableReason": null,
+        "evidence": [
+          {
+            "file": "fayo-1149-chart-marks.json",
+            "exists": true,
+            "bytes": 25097,
+            "sha256": "7ecd8688297998cc9dc2644d1f4fd51651dc59f9a049407f3c3e9698984abccf"
+          },
+          {
+            "file": "fayo-1149-chart-retry.json",
+            "exists": true,
+            "bytes": 463,
+            "sha256": "a98e7f8fcc82e8e5491e7eb92f533feefb4beb566f1faede297fb4032d159b36"
+          },
+          {
+            "file": "fayo-1149-volume-readout.json",
+            "exists": true,
+            "bytes": 7818,
+            "sha256": "2534dfd9f24279e01e440ce5a98f091b367f84191451a7f98637e1c050351baf"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      },
+      {
+        "id": "REVIEW10",
+        "sourceRoute": "/api/fayo/phoenix-contract?id=REVIEW10",
+        "sourceKind": "real-history-archive-backed-readonly",
+        "requiredFields": [
+          "day",
+          "cohortSize",
+          "stillValid",
+          "claimedRate"
+        ],
+        "fields": {
+          "day": "2026-12-22",
+          "cohortSize": 48,
+          "stillValid": null,
+          "claimedRate": null
+        },
+        "fieldOrigin": {
+          "day": {
+            "file": "fayo-1149-review-core.json",
+            "sha256": "ea4b736d13b315ba08dd9fe767d74c7787e714dd99328406a0ca1701be68bbe2",
+            "path": "archive-derived"
+          },
+          "cohortSize": {
+            "file": "fayo-1149-review-core.json",
+            "sha256": "ea4b736d13b315ba08dd9fe767d74c7787e714dd99328406a0ca1701be68bbe2",
+            "path": "archive-derived"
+          },
+          "stillValid": null,
+          "claimedRate": null
+        },
+        "nullFields": [
+          "stillValid",
+          "claimedRate"
+        ],
+        "unavailableReason": "原档案未登记该字段真值，按缺值语义保留 null，不补零、不臆造",
+        "evidence": [
+          {
+            "file": "fayo-1149-review-core.json",
+            "exists": true,
+            "bytes": 2373,
+            "sha256": "ea4b736d13b315ba08dd9fe767d74c7787e714dd99328406a0ca1701be68bbe2"
+          }
+        ],
+        "envelope": {
+          "ok": true,
+          "state": "produced",
+          "stale": true,
+          "tradeDay": "2026-12-25",
+          "dataAt": "2026-12-25T15:00:00+08:00",
+          "permissionLetter": "E",
+          "clauses": [
+            "envelope",
+            "null-semantics",
+            "freshness",
+            "permission",
+            "sensitive",
+            "evidence"
+          ],
+          "formallyAcceptedNew": 0
+        },
+        "resolution": "formal-readonly-entry-mounted",
+        "notProductionLive": true,
+        "offlineArchiveEquivalent": true
+      }
+    ]
+  },
+  "phoenixContractFaces": {
+    "contracts": 42,
+    "fieldContracts": 20,
+    "missingRouteContracts": 22,
+    "contractsWithRealData": 42,
+    "routeAssignedVerified": 9,
+    "semanticRuled": 13,
+    "awaitingRealPayloadDeduped": 21,
+    "frontendFieldChecks": 142,
+    "contractsWithMismatches": 0
+  },
+  "intradayRuntime": {
+    "items": 8,
+    "ids": [
+      "FD182",
+      "FD191",
+      "FD200",
+      "FD209",
+      "FD229",
+      "R17",
+      "MD14",
+      "MD15"
+    ],
+    "summary": {
+      "intradayItems": 8,
+      "replayRows": 50,
+      "primaryMissing": 48,
+      "timedOut": 2,
+      "backupRecovered": 50,
+      "netRecovered": 50,
+      "unrecovered": 0,
+      "realRiseSpeedPct": -0.18315,
+      "realRiseSpeedWindowMinutes": 5,
+      "formallyAcceptedNew": 0,
+      "newHttpRoutes": 0,
+      "serverJsModified": false,
+      "notProductionLive": true
+    }
+  },
+  "realHttpIntegration": {
+    "fixture": "V6_BO/tests/fayo-integration-http-1229.test.js（createFixture 真实启动 HTTP 服务）",
+    "result": "1/1/0",
+    "summaryEnvelopeOk": true,
+    "perIdPacketsVerified": 10,
+    "contractPacketVerified": "BC-P2A-01",
+    "phoenixFrontendFieldPathsCompared": true,
+    "intradaySummaryAndFD200Verified": true,
+    "readonlyIdentity": {
+      "status": 403,
+      "error": "PERMISSION_DENIED",
+      "data": null
+    },
+    "postMethod": 405,
+    "duplicateQueryKey": 400,
+    "windowsFlockCompatShim": "仅 win32 隔离夹具生效；不改生产 account-process-lock 源码与断言",
+    "linuxCiRealFlockRecheck": ".github/workflows/v6-linux-env-gate-recheck.yml 新增同测试 step（ubuntu-24.04 真实 util-linux flock）"
+  },
+  "inputArchives": [
+    {
+      "file": "fayo-1149-daily-empty.json",
+      "sha256": "b5f75536ee3d0ce1d57e4dc4669ef756e909aa7c72a077f53edc6ca492719a9f"
+    },
+    {
+      "file": "fayo-1149-momentum193.json",
+      "sha256": "4fa94acd81244c7fd405bfc133571f106483b14bd649512ef198f0f32c3ade3b"
+    },
+    {
+      "file": "fayo-1149-momentum200.json",
+      "sha256": "910335fa656fc309bd477c6bbebd4b25522bc09f3310a592b66c541189bb5147"
+    },
+    {
+      "file": "fayo-1149-native-momentum.json",
+      "sha256": "24e3853c0fcb485c4c2d20143590d2a1fe12961c7612d4e4e5da237f87675795"
+    },
+    {
+      "file": "fayo-1149-signoff-19.json",
+      "sha256": "dde9188df148576b2266f15c4e7ac8876b5bda69046762816c57aa02af620b3e"
+    },
+    {
+      "file": "fayo-1149-bse-turnover.json",
+      "sha256": "db0b61ca207554bdedfca97d3b6f180b36ee45e986da36e177e29e668578b32f"
+    },
+    {
+      "file": "fayo-1149-pulse-close.json",
+      "sha256": "5a8bf32908a2741d2d3f9f56fae9faee5e643d6eda47074f7083ce0d38a5d404"
+    },
+    {
+      "file": "fayo-1149-signoff-84.json",
+      "sha256": "35a5442874717639c5f7bbc36d04421549187c036acfee3a7d0a3dab4a494d3d"
+    },
+    {
+      "file": "fayo-1149-turnover-rollover.json",
+      "sha256": "b178be4de8ff636e8eb3430080f09d88c85f7512c1ee71f911336d1298fdfa5b"
+    },
+    {
+      "file": "fayo-1149-daily-themes.json",
+      "sha256": "d9f0cbab7b7fc2e9ac143f8cbe809edf74d9deb907ec66307ab699dc18d9cd71"
+    },
+    {
+      "file": "fayo-1149-sector-links.json",
+      "sha256": "48a96089477e9669eaa34bb973ad15c98e3088fa07a22ad2a0dd6cbe7d4ffb4f"
+    },
+    {
+      "file": "fayo-1149-source-review.json",
+      "sha256": "e10896413cb905533269c0a6c1800c9d613cf1ed43c2c550f010d758beaf1a3c"
+    },
+    {
+      "file": "fayo-1149-archive-entry.json",
+      "sha256": "c7dceeea9f9dfd4f101a66b3a769c6d4e1ed7066cbf02313b1d2ceb23b2941ab"
+    },
+    {
+      "file": "fayo-1149-archive-identity.json",
+      "sha256": "b235fee672f7cfac41bf82ebe9952e6d8d2d864c3327a514cfc2ff1af9221e68"
+    },
+    {
+      "file": "fayo-1149-research-workspaces.json",
+      "sha256": "05ddf38bd2a68329551e1b03ba349d17128465aa48fcd49059fc2cf901863919"
+    },
+    {
+      "file": "fayo-1149-signoff-46.json",
+      "sha256": "f4208408c8d75d8500a532ab690985d798f19e5bcde4e6df374cfa469e6f2064"
+    },
+    {
+      "file": "fayo-1149-card-destinations.json",
+      "sha256": "c51594832d33fa230378dab0ad68221a3f7db483176d5f6f3c4c2a398d75afca"
+    },
+    {
+      "file": "fayo-1149-experiment-tasks.json",
+      "sha256": "2ad7066afe7a6381a2332e623db02ab5ee43b05ca0541615229740486ec6adac"
+    },
+    {
+      "file": "fayo-1149-history-observation-conflict.json",
+      "sha256": "6840b6cc2863df09b80371e5e6f06784d44bd4a82dd6a11bb9c32246ae79f62b"
+    },
+    {
+      "file": "fayo-1149-research-viewer.json",
+      "sha256": "4433a0370cfea56952ae6a0bac4921afa31934412490b6f6529b57bc4d9dce00"
+    },
+    {
+      "file": "fayo-1149-signoff-51.json",
+      "sha256": "9d5560786d269a84886edaa0dc6043ae9e806e27d11408c3a0bf7f02e1de2214"
+    },
+    {
+      "file": "fayo-1149-split-review.json",
+      "sha256": "caaf67039ad77804405d3c35262f82363f12519327e11f9534de9462265a11ca"
+    },
+    {
+      "file": "fayo-1149-agent-authority.json",
+      "sha256": "19d8d90082c8da63d06bfbcff11a7b30b1ec7a6aad8ad51b516e0889358411e5"
+    },
+    {
+      "file": "fayo-1149-learn-workflow.json",
+      "sha256": "659af47034e9d83e0337a0d60e17184e3b69d544dd1748b16b6360a5d7f33e56"
+    },
+    {
+      "file": "fayo-1149-runtime-capacity.json",
+      "sha256": "c54a3aa96c06cac76156b4e1699a8dbd55b56724138d37d8ba1e8287dd6b0f9a"
+    },
+    {
+      "file": "fayo-1149-chart-marks.json",
+      "sha256": "7ecd8688297998cc9dc2644d1f4fd51651dc59f9a049407f3c3e9698984abccf"
+    },
+    {
+      "file": "fayo-1149-chart-retry.json",
+      "sha256": "a98e7f8fcc82e8e5491e7eb92f533feefb4beb566f1faede297fb4032d159b36"
+    },
+    {
+      "file": "fayo-1149-volume-readout.json",
+      "sha256": "2534dfd9f24279e01e440ce5a98f091b367f84191451a7f98637e1c050351baf"
+    },
+    {
+      "file": "fayo-1149-review-core.json",
+      "sha256": "ea4b736d13b315ba08dd9fe767d74c7787e714dd99328406a0ca1701be68bbe2"
+    }
+  ],
+  "boundaries": [
+    "零新增费用",
+    "不合并 dev",
+    "不部署生产",
+    "不实盘",
+    "不实发通知",
+    "不改正式策略权重/阈值",
+    "不削弱权限及验收门禁",
+    "不伪造验收",
+    "不补零/不臆造路由",
+    "真实交易时段与未来外部条件单独保留"
+  ],
+  "formallyAcceptedNew": 0
+}

@@ -30,3 +30,6 @@ jobs:
             V6_BO/tests/research-live-http-isolated.test.js \
             V6_BO/tests/auction-evidence-rules.test.js \
             V6_BO/tests/learning-status-http.test.js
+      - name: WB-126 real-flock integration HTTP recheck (no compat shim on Linux)
+        run: |
+          V6_FAYO_HTTP_FIXTURE=1 node --test V6_BO/tests/fayo-integration-http-1229.test.js
