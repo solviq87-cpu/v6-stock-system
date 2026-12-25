@@ -1,0 +1,87 @@
+'use strict';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const V = path.join(ROOT, 'docs/validation');
+const read = p => JSON.parse(fs.readFileSync(path.join(V, p), 'utf8'));
+const d = read('fayo-wb123-per-item-acceptance-20261225.json');
+const wb122 = read('fayo-wb122-unified-acceptance-20261225.json');
+const re47 = read('fayo-wb120-final-candidate-recheck-20261225.json');
+
+const all = [...d.candidateReview47.items, ...d.evidenceSupplement39.items, ...d.inherited46.items];
+
+test('WB-123 三组逐编号 47/39/46，全部证据真实核验通过且零正式签收', () => {
+  assert.equal(d.candidateReview47.summary.total, 47);
+  assert.equal(d.evidenceSupplement39.summary.total, 39);
+  assert.equal(d.inherited46.summary.total, 46);
+  assert.equal(all.length, 132);
+  assert.equal(new Set(all.map(x => x.id)).size, 132);
+  for (const x of all) {
+    assert.equal(x.checks.evidenceVerified, true, x.id);
+    assert.equal(x.checks.formalSignoff, false, x.id);
+    assert.equal(x.checks.criteriaScopeOwnOriginalOnly, true, x.id);
+    assert.ok(x.ledger && x.ledger['独立验收对象'], x.id);
+    assert.ok(x.developmentLedger && x.developmentLedger.basis, x.id);
+  }
+  assert.equal(d.conversion.technicalAcceptanceOnly, true);
+  assert.equal(d.conversion.formalSignoffBy, '阿音（技术裁决与验收）');
+});
+
+test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内容核验，非路径存在）', () => {
+  let checked = 0;
+  for (const x of all) for (const e of x.evidence) {
+    if (e.kind !== 'file' || !e.sha256) continue;
+    const p = path.join(ROOT, e.path);
+    assert.equal(fs.existsSync(p), true, e.path);
+    const b = fs.readFileSync(p);
+    assert.equal(b.length, e.bytes, e.path);
+    assert.equal(crypto.createHash('sha256').update(b).digest('hex'), e.sha256, e.path);
+    checked++;
+  }
+  const entries = all.flatMap(x => x.evidence);
+  const gitObjects = entries.filter(e => e.kind === 'git-object');
+  for (const e of gitObjects) assert.equal(e.exists, true, e.path);
+  assert.equal(checked + gitObjects.length, d.candidateReview47.summary.evidenceFiles +
+    d.evidenceSupplement39.summary.evidenceFiles + d.inherited46.summary.evidenceFiles);
+  assert.equal(checked + gitObjects.length, 355);
+  assert.ok(checked >= 270 && gitObjects.length > 0);
+});
+
+test('WB-123 47 候选证据集与 WB-120 原复核记录逐项一致（按各自原验收条件，不叠加）', () => {
+  const expect = new Map(re47.items.map(x => [x.id, new Set(x.proofs.map(p => 'docs/validation/' + p))]));
+  for (const x of d.candidateReview47.items) {
+    assert.equal(expect.has(x.id), true, x.id);
+    assert.deepEqual(new Set(x.evidence.map(e => e.path)), expect.get(x.id), x.id);
+    assert.equal(x.disposition, 'submit-to-ayin');
+    assert.equal(x.arbiter, '阿音（技术裁决与验收）');
+  }
+  assert.equal(d.candidateReview47.recheckRecordCoverage, 47);
+  assert.equal(d.candidateReview47.criteriaPolicy.ownOriginalAcceptanceCriteriaOnly, true);
+  assert.equal(d.candidateReview47.criteriaPolicy.noCrossTaskCriteriaStacking, true);
+});
+
+test('WB-123 39 项 B 补证与 46 项 A 直接继承口径正确，不重复开发/计数', () => {
+  for (const x of d.evidenceSupplement39.items) assert.equal(x.disposition, 'evidence-supplemented-submit-to-ayin');
+  for (const x of d.inherited46.items) assert.equal(x.disposition, 'direct-inherit-no-redevelopment');
+  const remainingB = new Set(wb122.remaining183.items.filter(x => x.class === 'B').map(x => x.id));
+  const inheritedA = new Set(wb122.inherited46.items.map(x => x.id));
+  assert.deepEqual(new Set(d.evidenceSupplement39.items.map(x => x.id)), remainingB);
+  assert.deepEqual(new Set(d.inherited46.items.map(x => x.id)), inheritedA);
+});
+
+test('WB-123 台账分母、183 分布与继承基线不变', () => {
+  assert.deepEqual(d.ledger.sixStateDenominators, wb122.ledger.sixStateDenominators);
+  assert.deepEqual(d.classDistribution183, { C: 65, B: 39, A: 46, D: 33 });
+  assert.equal(d.ledger.denominatorUnchanged, true);
+  assert.equal(d.ledger.signedNotRedone, 949);
+  assert.equal(d.inheritedHead, '0b0101d3e756af9c49a4e67f50ea1e54328adb11');
+  assert.equal(d.boundaries.length, 4);
+  assert.equal(d.conversion.notClaimed.includes('不等于 1229 项全部完成'), true);
+});
