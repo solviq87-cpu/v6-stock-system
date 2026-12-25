@@ -11,11 +11,13 @@ const crypto = require('node:crypto');
 const PHOENIX = require('./phoenix-backend-runtime.cjs');
 const INTRADAY = require('./intraday-quote-runtime.cjs');
 const IFACE = require('./phoenix-backend-interface.cjs');
+const CLOSURE = require('./total-taskbook-closure-runtime.cjs');
 
 const ROUTES = Object.freeze([
   '/api/fayo/phoenix-contract',
   '/api/fayo/intraday-runtime',
   '/api/fayo/lineage-acceptance',
+  CLOSURE.ROUTE,
 ]);
 
 const VALIDATION = 'docs/validation';
@@ -227,6 +229,23 @@ function replyFor(root, p, u, role, options) {
       items: id ? report.items.filter(x => x.id === id) : report.items,
     }) };
   }
+  if (p === CLOSURE.ROUTE) {
+    // WB-127 · 长版总任务书六大类统一闭环（只读编排，复用既有模块与真实档案）。
+    const d = CLOSURE.buildClosure(root, { today });
+    const section = q('section');
+    const sections = ['foundation', 'business', 'distillation', 'learning', 'architecture', 'acceptance'];
+    if (section && !sections.includes(section)) {
+      return { status: 400, body: Object.assign({}, base, { ok: false, error: { code: 'SECTION_UNKNOWN' } }) };
+    }
+    const view = q('view') || 'summary';
+    if (section) return { status: 200, body: Object.assign({}, base, { ok: true, view: 'section', section, data: d[section] }) };
+    if (view === 'detail') return { status: 200, body: Object.assign({}, base, { ok: true, view, date: d.date, summary: d.summary,
+      foundation: d.foundation, business: d.business, distillation: d.distillation,
+      learning: d.learning, architecture: d.architecture, acceptance: d.acceptance, boundaries: d.boundaries }) };
+    return { status: 200, body: Object.assign({}, base, { ok: true, view: 'summary', date: d.date,
+      summary: d.summary, minimalNecessaryActions: d.acceptance.minimalActions,
+      phases8: d.acceptance.phases8.map(x => x.name), boundaries: d.boundaries }) };
+  }
   if (p === '/api/fayo/lineage-acceptance') {
     const file = 'fayo-wb126-lineage-acceptance-1229.json';
     if (!fs.existsSync(path.join(root, VALIDATION, file))) {
@@ -272,7 +291,7 @@ function serveEntry({ req, res, u, body, handle, root }) {
     res.end(JSON.stringify(obj));
   };
   if (req.method !== 'GET') return send(405, { ok: false, error: '仅允许 GET' });
-  for (const key of ['symbol', 'code', 'date', 'day', 'scope', 'provider', 'scanCode', 'scanDay', 'cursor', 'view', 'period', 'id', 'contract']) {
+  for (const key of ['symbol', 'code', 'date', 'day', 'scope', 'provider', 'scanCode', 'scanDay', 'cursor', 'view', 'period', 'id', 'contract', 'section']) {
     if (u.searchParams.getAll(key).length > 1) return send(400, { ok: false, error: '查询标识重复' });
   }
   const auth = authorizeWithMainChain({ req, u, body, handle });

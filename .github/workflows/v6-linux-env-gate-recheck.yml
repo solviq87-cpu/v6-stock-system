@@ -24,12 +24,15 @@ jobs:
           echo "commit=$GITHUB_SHA"
           echo "flock=$(command -v flock || echo absent)"
           node --version
-      - name: Recheck the three Windows-blocked tests on Linux without changing assertions
+      - name: Recheck Windows-blocked tests on Linux without changing assertions
         run: |
           node --test \
             V6_BO/tests/research-live-http-isolated.test.js \
             V6_BO/tests/auction-evidence-rules.test.js \
-            V6_BO/tests/learning-status-http.test.js
-      - name: WB-126 real-flock integration HTTP recheck (no compat shim on Linux)
+            V6_BO/tests/learning-status-http.test.js \
+            V6_BO/tests/evolution-workflow-diagnostic-version.test.js
+      - name: WB-126/127 real-flock closure and integration HTTP recheck (no compat shim on Linux)
         run: |
-          V6_FAYO_HTTP_FIXTURE=1 node --test V6_BO/tests/fayo-integration-http-1229.test.js
+          V6_FAYO_HTTP_FIXTURE=1 node --test \
+            V6_BO/tests/wb127-total-taskbook-closure.test.mjs \
+            V6_BO/tests/fayo-integration-http-1229.test.js

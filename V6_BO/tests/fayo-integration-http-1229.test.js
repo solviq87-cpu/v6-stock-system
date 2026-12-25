@@ -18,6 +18,12 @@ const CORE_FILES = [
   'fayo-wb122-real-market-input-20261225.json',
   'fayo-1149-intraday-108.json',
   'fayo-wb126-lineage-acceptance-1229.json',
+  'fayo-wb122-original-archive-restoration-20261225.json',
+  'fayo-wb125-phoenix-backend-runtime-20261226.json',
+  'fayo-wb125-intraday-runtime-20261226.json',
+  'fayo-wb126-production-http-integration-20261226.json',
+  'fayo-wb127-total-taskbook-closure-20261226.json',
+  'fayo-muse-handoff-20261215/API.json',
 ];
 const ARCHIVE_FILES = [...new Set(Object.values(rt.ARCHIVE_SOURCES).flat())];
 
@@ -25,7 +31,9 @@ function seedArchives(tmp) {
   const dir = path.join(tmp, 'docs/validation');
   fs.mkdirSync(dir, { recursive: true });
   for (const f of [...new Set([...CORE_FILES, ...ARCHIVE_FILES])]) {
-    fs.copyFileSync(path.join(V, f), path.join(dir, f));
+    const target = path.join(dir, f);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(V, f), target);
   }
   const bo = path.join(tmp, 'V6_BO');
   fs.mkdirSync(bo, { recursive: true });
@@ -119,6 +127,38 @@ test('WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除�
   assert.equal(one.status, 200);
   assert.equal(one.body.item.id, 'FD182');
   assert.equal(one.body.item.formalSignoff, false, '不虚假签收');
+
+  // 4c. WB-127 长版总任务书六大类闭环正式只读入口（真实 HTTP 回包，非离线报告）。
+  const closure = await f.request('/api/fayo/total-taskbook-closure?view=summary');
+  assert.equal(closure.status, 200, closure.raw);
+  assert.equal(closure.body.ok, true);
+  assert.equal(closure.body.route, '/api/fayo/total-taskbook-closure');
+  assert.equal(closure.body.summary.barsChecked, 9336);
+  assert.equal(closure.body.summary.businessTotalFills, 267, '必须以真实非零成交回包');
+  assert.equal(closure.body.summary.businessAuditOk, true);
+  assert.equal(closure.body.summary.formallyAcceptedNew, 0);
+  assert.equal(closure.body.minimalNecessaryActions.length, 3);
+  assert.equal(closure.body.phases8.length, 8);
+  const closureDetail = await f.request('/api/fayo/total-taskbook-closure?view=detail');
+  assert.equal(closureDetail.status, 200, closureDetail.raw);
+  assert.equal(closureDetail.body.foundation.contractViolations.length, 0);
+  assert.equal(closureDetail.body.business.candidate.totalFills, 267);
+  assert.equal(closureDetail.body.learning.shadowWeight.productionWeightsChanged, false);
+  assert.equal(closureDetail.body.architecture.pools22.count, 22);
+  assert.equal(closureDetail.body.architecture.radar24Checkpoints.count, 24);
+  const closureSection = await f.request('/api/fayo/total-taskbook-closure?section=learning');
+  assert.equal(closureSection.status, 200);
+  assert.equal(closureSection.body.data.dailyReportDays, 109);
+  const closureBad = await f.request('/api/fayo/total-taskbook-closure?section=unknown');
+  assert.equal(closureBad.status, 400);
+  const closureReadonly = await f.request('/api/fayo/total-taskbook-closure?view=summary', 'GET', null, f.viewerToken);
+  assert.equal(closureReadonly.status, 403);
+  assert.equal(closureReadonly.body.error.code, 'PERMISSION_DENIED');
+  assert.equal(closureReadonly.body.data, null);
+  const closurePost = await f.request('/api/fayo/total-taskbook-closure?view=summary', 'POST', {});
+  assert.equal(closurePost.status, 405);
+  const closureDup = await f.request('/api/fayo/total-taskbook-closure?section=learning&section=business');
+  assert.equal(closureDup.status, 400);
 
   // 5. 门禁不削弱：只读身份、非 GET、未授权均明确拒绝。
   const readonly = await f.request('/api/fayo/phoenix-contract?view=summary', 'GET', null, f.viewerToken);
