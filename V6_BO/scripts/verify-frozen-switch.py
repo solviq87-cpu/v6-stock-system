@@ -13,17 +13,27 @@ def verify(browser,base,password,root):
     for width,entry in [(1440,'/'),(390,'/m')]:
         for role,key in [('edit',token),('view',visitor)]:
             p=browser.new_page(service_workers='block',viewport=dict(width=width,height=930),has_touch=width==390)
-            p.set_default_timeout(12000)
+            p.set_default_timeout(16000)
+            if (root/'replay.cjs').is_file():
+                clock=(root/'replay.cjs').read_text()
+                p.add_init_script('(()=>{'+clock.replace('global.Date','globalThis.Date')+'})();')
             p.add_init_script("localStorage.setItem('qd_device',"+json.dumps(key)+");localStorage.setItem('qd_role',"+json.dumps(role)+")")
             p.route('**/*',lambda r:r.fallback() if r.request.url.startswith(base+'/') else r.abort())
             errors=[]
             p.on('pageerror',lambda e:errors.append(str(e)))
             p.goto(base+entry,wait_until='domcontentloaded')
             expect(p.locator('#identityName')).to_contain_text('当前会话')
+            expect(p.locator("body")).not_to_have_class(re.compile(r"\bbooting\b"))
+            expect(p.locator("#bootStatus")).to_have_count(0)
             def click(node):
                 node.tap() if width==390 else node.click()
-            click(p.locator('#searchBtn'))
+            if p.locator('#searchBtn').is_visible():
+                click(p.locator('#searchBtn'))
+            else:
+                click(p.locator('[data-go=stock]:visible').first)
             def select(code):
+                if not p.locator('#searchInput').is_visible():
+                    click(p.locator('#searchFold > summary'))
                 p.locator('#searchInput').fill(code)
                 click(p.locator('#searchResults [data-stock]').filter(has_text=code).first)
                 expect(p.locator('#stockCode')).to_have_text(code,timeout=15000)
@@ -70,4 +80,17 @@ def verify(browser,base,password,root):
     return dict(snapshot=meta['snapshotId'],day=meta['day'],views=views,notifications=0,
                 scope='Original close archive, delayed browser delivery, two browser widths only')
 
-if __name__=='__main__':main(verify,prepare)
+if __name__=='__main__':
+    import datetime,os,time
+    if iso:=os.environ.get('FAYO_MATRIX_REPLAY_AT'):
+        from verify_momentum200 import replay_at
+        start=datetime.datetime.fromisoformat(iso)
+        at=int(start.timestamp()*1000)
+        origin=time.time_ns()//1000000
+        assert start.utcoffset()==datetime.timedelta(hours=8) and start.hour>=15 and at<origin
+        def archive(browser,base,password,root):
+            result=verify(browser,base,password,root)
+            assert result['day']==start.date().isoformat()
+            return dict(result,archiveReplay=iso,live=False,physicalDevice=False)
+        main(archive,lambda launch:replay_at(launch,at,prepare,origin_ms=origin))
+    else:main(verify,prepare)

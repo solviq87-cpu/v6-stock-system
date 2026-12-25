@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 HERE=Path(__file__).resolve().parent
 ZONE=ZoneInfo('Asia/Shanghai')
-BRANCH='feat/muse-frontend-wiring-20261218'
+BRANCHES=('feat/muse-frontend-wiring-20261218','integration/fayo-wb129-phoenix-20261226')
 
 
 def wait_until(at):
@@ -33,7 +33,41 @@ def wait_until(at):
 JOURNALS=('signal-evidence','news-evidence','daily-pick-research','auction-observations','fund-batch-archive')
 
 
-def retain_journals(data,dest,*,isolated_run=False):
+def retain_roster(data,dest,day):
+    """Save the server's actual day archive after shutdown, even on seed failure."""
+    if dt.date.fromisoformat(day).isoformat()!=day:
+        raise ValueError('非标准日期')
+    source=data/'exchange-roster'/day
+    if source.parent.is_symlink() or source.is_symlink():
+        raise ValueError('名册目录不能是链接')
+    manifest=source/'roster.json'
+    if manifest.is_symlink() or not manifest.is_file():
+        raise ValueError('缺失原始名册')
+    receipt=json.loads(manifest.read_bytes())
+    names=['roster.json']
+    for item in receipt['sources']:
+        if not re.fullmatch('[a-z0-9-]+',item['label']):
+            raise ValueError('非法名册来源')
+        names.append(item['label']+'.gz')
+    parent=dest/'exchange-roster'
+    parent.mkdir(mode=0o700)
+    digests={}
+    with tempfile.TemporaryDirectory(dir=parent) as temp:
+        stage=Path(temp)
+        for name in names:
+            path=source/name
+            if path.is_symlink() or not path.is_file():
+                raise ValueError('缺少交易所原始来源')
+            with path.open('rb') as src,(stage/name).open('xb') as out:
+                shutil.copyfileobj(src,out)
+            digests[str(path.relative_to(data))]=hashlib.sha256((stage/name).read_bytes()).hexdigest()
+        # Reconstruct membership offline from exactly the compressed copies we keep.
+        runpy.run_path(str(HERE/'exchange-roster.py'))['verified_archive'](stage,day)
+        stage.rename(parent/day)
+    return digests
+
+
+def retain_journals(data,dest,*,isolated_run=False,day=None):
     manifest={'files':{},'absent':[],'failed':[]}
 
     def retain_file(path,relative):
@@ -77,6 +111,18 @@ def retain_journals(data,dest,*,isolated_run=False):
                     manifest['absent'].append('research/'+name)
             except OSError:
                 manifest['failed'].append('research/'+name)
+        if day is not None:
+            try:
+                manifest['files'].update(retain_roster(data,dest,day))
+                report=dest/'report.json'
+                if report.is_file():
+                    expected=manifest['files']['exchange-roster/'+day+'/roster.json']
+                    if any(o.get('rosterSha256')!=expected for o in json.loads(report.read_bytes())['observations']
+                           if o.get('stockSnapshotAt') and o.get('base10m') is not None):
+                        raise ValueError('实采名册摘要不一致')
+            except Exception as error:
+                manifest['failed'].append('exchange-roster/'+day)
+                manifest['rosterError']=str(error)[:120]
     with (dest/'journal-index.json').open('x') as output:
         json.dump(manifest,output,sort_keys=True)
     if manifest['failed']:
@@ -172,7 +218,7 @@ def run(block,day,work,source,start,stop,sha,prior_history=None,*,sys11=False):
             try:proc.wait(timeout=10)
             except subprocess.TimeoutExpired:proc.kill();proc.wait()
             try:
-                retain_journals(root/'data',dest,isolated_run=True)
+                retain_journals(root/'data',dest,isolated_run=True,day=day)
             finally:
                 for target,seed in caches.items():
                     if (root/target).is_dir():shutil.copytree(root/target,dest/seed)
@@ -196,7 +242,8 @@ def main():
     def at(h,m):return dt.datetime.combine(args.date,dt.time(h,m),ZONE)
     def git(*args):
         return subprocess.check_output(['git',*args],cwd=HERE,text=True).strip()
-    if git('branch','--show-current')!=BRANCH:parser.error('不是指定开发分支')
+    branch=git('branch','--show-current')
+    if branch not in BRANCHES:parser.error('不是指定开发分支')
     windows=[('am',at(9,30),at(11,30)),('pm',at(13,0),at(14,57))]
     daydir=work/day
     seed=args.seed.resolve(strict=True)
@@ -210,14 +257,14 @@ def main():
             if time.time()>=stop.timestamp() or (daydir/block).exists():continue
             boot=service_start(block,start)
             wait_until(boot-dt.timedelta(minutes=6))
-            if git('branch','--show-current')!=BRANCH:raise RuntimeError('分支已变动')
+            if git('branch','--show-current')!=branch:raise RuntimeError('分支已变动')
             if not (work/'roster'/day/'roster.json').exists():
                 try:
                     subprocess.run([sys.executable,'-I','-B',str(HERE/'exchange-roster.py'),str(work/'roster')],
                                    timeout=300,check=True)
                 except subprocess.SubprocessError:print('名册未就绪，保留服务端原渠道复取',flush=True)
             wait_until(boot)
-            if time.time()>=stop.timestamp() or git('branch','--show-current')!=BRANCH:continue
+            if time.time()>=stop.timestamp() or git('branch','--show-current')!=branch:continue
             if block=='pm' and (daydir/'am/market-requests').exists():seed=daydir/'am'
             try:run(block,day,work,seed,start,stop,git('rev-parse','HEAD'),args.prior_history,sys11=args.sys11)
             except Exception as error:

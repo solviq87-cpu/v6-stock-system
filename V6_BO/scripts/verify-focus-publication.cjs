@@ -10,7 +10,25 @@ const [reportFile,rosterFile,...files]=process.argv.slice(2);
 const raw=fs.readFileSync(reportFile),d=JSON.parse(raw);
 const rosterBytes=fs.readFileSync(rosterFile),roster=JSON.parse(rosterBytes);
 assert.ok(d.live&&!d.partial&&d.end>d.start&&files.length);
-const scans=d.observations.filter(o=>o.stockSnapshotAt);
+// The morning validator may see a pre-open snapshot while the first
+// continuous scan is pending. Exclude only documented, unpublished captures.
+const excluded=[],scans=[];
+const {chinaMarketWindowHint}=require('../src/core/market-snapshot-quote-time');
+const {aShareCalendarDate}=require('../src/core/a-share-calendar');
+const pre='pre-open-or-auction-window',am='morning-continuous-window';
+for(const o of d.observations){
+ if(!o.stockSnapshotAt)continue;
+ const c=o.captureSession||{};
+ if(d.session?.[1]===am&&o.base10m===null&&c.startWindow===pre&&
+    aShareCalendarDate(o.startedAt)===d.session[0]&&aShareCalendarDate(o.publishedAt)===d.session[0]&&
+    chinaMarketWindowHint(o.startedAt).window===pre&&chinaMarketWindowHint(o.publishedAt).window===c.endWindow&&
+    o.startedAt<=o.stockSnapshotAt&&o.stockSnapshotAt<=o.publishedAt&&o.publishedAt<=o.at&&
+    ((c.status==='outside'&&c.endWindow===pre)||(c.status==='crossed'&&c.endWindow===am))&&
+    Array.isArray(d.publications)&&!d.publications.some(p=>p.version===o.snapshotVersion)){
+   excluded.push({snapshotVersion:o.snapshotVersion,startedAt:o.startedAt,
+    publishedAt:o.publishedAt,captureSession:c});
+ }else scans.push(o);
+}
 assert.equal(files.length,scans.length);
 const snapshots=new Map();
 for(const file of files){
@@ -66,4 +84,4 @@ const windows=d.focusSamples.map(({at,providers})=>({at,providers:Object.fromEnt
 const fields=['start','end','session','live','batchScreens','poolGaps','focusOverruns','emptyPairedWindow',
  'errors','storageChanges','unverified','readTimings','focusScreens'];
 const selected=Object.fromEntries(fields.map(k=>[k,d[k]]));
-console.log(JSON.stringify({...selected,rawSHA256:sha(raw),scans,windows},null,2));
+console.log(JSON.stringify({...selected,rawSHA256:sha(raw),scans,windows,...(excluded.length?{excluded}:{})},null,2));

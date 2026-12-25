@@ -6049,7 +6049,7 @@ function chanRender(c){
         "指数行情时点 "+(_mkt.quoteAt?timeText(_mkt.quoteAt):"未核实")];
       if(_mkt.closeBreadthAt)lines.push("收盘宽度时点 "+timeText(_mkt.closeBreadthAt));
       lines.push("页面收件时间 "+(c.lastOk?timeText(c.lastOk.getTime()):"无成功记录"));
-      var rawState=readSelection().market?.raw;
+      var rawState=_mkt?.raw;
       if(rawState){
         if(rawState.marketClock?.trading===false)lines.push("休市"+(rawState.marketClock.nextOpenAt?" · 下一开市 "+timeText(rawState.marketClock.nextOpenAt):"")+" · 不循环假刷新");
         if(rawState.stocksAt)lines.push("全市场上次成功 "+timeText(rawState.stocksAt));
