@@ -2419,7 +2419,7 @@ window.TIANSHU_CLUES = [
   }
   var sessionPromise=null,capSummary,focusReadout,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
   var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,bindDeclarationSummary,declaredBookForReview;
-  var matchScopeText,reconciledQuantStages,stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,projectSectorBoard,turnoverDetails;
+  var matchScopeText,quantResearchClock,reconciledQuantStages,completeQuantInputs,stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,projectSectorBoard,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
@@ -2439,7 +2439,7 @@ window.TIANSHU_CLUES = [
     focusReadout=await import("/nova/focus-receipt.mjs");
     ({turnoverDetails}=await import("/nova/exchange-turnover.mjs"));
     ({mountFourteen}=await import("/nova/close-fourteen.mjs"));
-    ({matchScopeText,reconciledQuantStages,matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
+    ({matchScopeText,quantResearchClock,reconciledQuantStages,completeQuantInputs,matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
     ({indexReceiptRows,checkedIndexClose}=await import("/nova/reference-index-read.mjs"));
     ({historicalDisplay}=await import("/nova/market-read-scope.mjs"));
     ({projectSectorFlows,projectSectorBoard}=await import("/nova/decision-sector-context.mjs"));
@@ -3675,6 +3675,12 @@ window.TIANSHU_CLUES = [
               nativeMarket.momentumDiagnostic(d,"all");
             var expiry;
             try{
+              if((id==="quant"||id==="matches")&&d.scanCoverage){
+                // Check the publication before registering any of its stocks, even on a zero-hit page.
+                const now=Date.now();
+                if(quantResearchClock(d,now)?.state==="unknown"||d.asOf>now||d.scanCoverage.stockSnapshotAt>now)
+                  throw Error("量化批次时点待核验，无法判断命中数量。请核对时钟后重读。");
+              }
               expiry=nativeMarket.poolExpiry(id,d);
               if(!pending)marketEvidence.requirePoolReady(d);
             }catch(err){return envelope({status:d?.status},"error",{code:"NOT_READY",message:err.message})}
@@ -3723,6 +3729,7 @@ window.TIANSHU_CLUES = [
             poolOutcome(pool,base,sharedState);
             if(pool.receipt||id==="quant"&&base.scanCoverage){
               pool.match=nativeMarket.matchSnapshotFacts(base);
+              pool.quantAsOf=base.asOf;
               pool.readout=pool.match.lines.concat(pool.readout||[]);
               pool.fresh=pool.match.label;
               pool.stale=pool.match.historical;
@@ -5259,7 +5266,7 @@ window.TIANSHU_CLUES = [
     card: function(cardId){
       var routes={
         C01:function(){return API.diagnostics()},C02:function(){return API.market()},
-        C03:function(){return API.opportunities()},C04:function(){return API.auctionReview()},
+        C03:function(){return API.opportunities("quant",readSelection().market?.raw)},C04:function(){return API.auctionReview()},
         C05:function(){
           /* 卡面与顶栏搜索同源：有关键词才真搜，空词不发空搜请求、不编热门/最近搜索。 */
           var q=(document.getElementById("searchInput")?.value||"").trim();
@@ -5503,6 +5510,23 @@ window.TIANSHU_CLUES = [
             ["批次",env.data.snapshot],["报价凭证",env.data.quote]];
           lines.slice(1).forEach(function(line,i){rows.push([i<lines.length-37?"原档":"规则",line])});
           return envelope({card:cardId,rows:rows},"ok",null,env.sourceAt);
+        }
+        if(cardId==="C03"){
+          // Use the same page and evidence as the quant tab, not the shared 22-pool directory.
+          const pool=env.data.pool,scan=env.data.raw;
+          const complete=scan.completeForScope===true&&scan.scanCoverage?.completeForScope===true&&
+            reconciledQuantStages(scan.scanCoverage)&&completeQuantInputs(scan.scanCoverage);
+          const outcome=pool.idx.length?"本页 "+pool.idx.length+" 只，报告数量 "+(pool.reportedCount??"待核"):
+            pool.outcome?.label||"命中数量未判定";
+          rows=[["量化候选",(pool.stale?"历史快照 · ":"")+outcome],["扫描覆盖",matchScopeText(scan)],
+            ["扫描时间",timeText(scan.asOf)+" · 原记录价仅供研究，非即时确认"]];
+          for(const i of pool.idx){
+            const row=pool.evidence[i];
+            rows.push([row.code+" "+row.name,(row.price==null?"价格待核":row.price.toFixed(2)+" 元")+" · "+timeText(row.quoteAt)]);
+          }
+          const note=pool.stale?"历史记录仅供核对":!pool.idx.length&&!pool.verifiedEmpty?outcome:!complete?"本批扫描范围或输入未齐":null;
+          return envelope({card:cardId,rows,raw:env.data,partialErrors:note?[note]:[]},note?"stale":env.status,
+            note?{code:"INCOMPLETE",message:note}:env.error,env.sourceAt);
         }
         if(cardId==="C01"){
           /* 刷新卡先显各来源下次允许重试（state 原字段），再接诊断通用摘要。 */
@@ -7103,7 +7127,7 @@ async function renderPools(append){
   $("#poolSrc").textContent="数据入口 TianShuAPI.opportunities('"+pool.id+"') · 池："+pool.name+
     " · 角色 "+pool.role+" · 新鲜度 "+pool.fresh+" · 已显示 "+pool.idx.length+" · 扫描 "+(pool.scanned??"范围未提供")+" · 来源时点 "+(env.sourceAt||"未提供")+
     (pool.preseal?" · "+pool.preseal:"")+(pool.stale?" · 过期结果仅供参考，不作实时依据":"")+" · 左右滑动看选中证据，点行情面看个股详情";
-  if(pool.match&&pool.idx.length){
+  if(pool.match&&(pool.idx.length||pool.stale&&pool.verifiedEmpty)){
     $("#poolStamp").textContent=pool.match.label;
     $("#poolStamp").className="stamp warn";
   }
@@ -7133,20 +7157,24 @@ async function renderPools(append){
     paint();
   }
   if(prior)signal=poolController.signal;
-  if(pool.expiry&&signal){
+  if((pool.expiry||pool.quantAsOf)&&signal){
     const {createExpiryRepaint}=await import("/nova/ui.js");
     if(!current()||signal.aborted)return;
     const expire=()=>{
       if(lastPool!==pool||signal.aborted)return;
       ++poolReqSeq;
       lastPool=null;
-      $("#poolList").textContent=pool.expiry.message;
-      $("#poolSrc").textContent=pool.name+" · 本批已过期";
+      const rolledBack=pool.quantAsOf>Date.now();
+      $("#poolList").textContent=rolledBack?"量化批次时点超前，请核对时钟后重读。":pool.expiry?.message||"本批时效待核验，请重读。";
+      $("#poolSrc").textContent=pool.name+(rolledBack?" · 时点待核验":" · 本批已过期");
       $("#poolStamp").className="stamp warn";
-      $("#poolStamp").textContent="已过期";
+      $("#poolStamp").textContent=rolledBack?"未判定":"已过期";
     };
-    if(Date.now()>=pool.expiry.deadline)expire();
-    else createExpiryRepaint({signal,repaint:expire}).watch([pool.expiry.deadline]);
+    if(pool.quantAsOf)document.addEventListener("visibilitychange",()=>{
+      if(!document.hidden&&pool.quantAsOf>Date.now())expire();
+    },{signal});
+    if(pool.quantAsOf>Date.now()||pool.expiry&&Date.now()>=pool.expiry.deadline)expire();
+    else if(pool.expiry)createExpiryRepaint({signal,repaint:expire}).watch([pool.expiry.deadline]);
   }
 }
 $("#poolTabs").addEventListener("click",function(e){

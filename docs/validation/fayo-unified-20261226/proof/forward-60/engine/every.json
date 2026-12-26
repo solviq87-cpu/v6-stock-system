@@ -1,0 +1,578 @@
+{
+  "started": "2026-12-26T13:17:34.947Z",
+  "simulated": true,
+  "realForwardDays": 0,
+  "daily": [
+    {
+      "day": "2026-11-16",
+      "k": 0,
+      "milliseconds": 710,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 0,
+      "observed": 0,
+      "source": "f88fbacb07f827da15416b579c38813e8a4930ceabee628dd2b7e3cd445bb5ce"
+    },
+    {
+      "day": "2026-11-17",
+      "k": 1,
+      "milliseconds": 264,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 1,
+      "observed": 0,
+      "source": "848c9156247ceae5e62e9c32a383478586b1db6666cb3a1da913a3d6f18a50a6"
+    },
+    {
+      "day": "2026-11-18",
+      "k": 2,
+      "milliseconds": 292,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 2,
+      "observed": 0,
+      "source": "1cc72e1c6f959b5775c23deeac755d0dd49e48b094e79e9981642c27125949c0"
+    },
+    {
+      "day": "2026-11-19",
+      "k": 3,
+      "milliseconds": 468,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 3,
+      "observed": 0,
+      "source": "da1b68990b835e98439f5e72a6d6128dbe440575f526605d628bcfd002c6f326"
+    },
+    {
+      "day": "2026-11-20",
+      "k": 4,
+      "milliseconds": 514,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 4,
+      "observed": 0,
+      "source": "c7393090f4ab72ef2d7bf5e5c75b295fa322491668368b9e191c98aa2f9ffd2a"
+    },
+    {
+      "day": "2026-11-23",
+      "k": 5,
+      "milliseconds": 523,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 5,
+      "observed": 0,
+      "source": "4298e586a25b6407d30d0f0aaeb5fd0d5f080659f234a72ad19e64defc37fb0b"
+    },
+    {
+      "day": "2026-11-24",
+      "k": 6,
+      "milliseconds": 320,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 6,
+      "observed": 0,
+      "source": "2b54a05bf21a6c876a2436c8d170f34a5a29b351cddd4a20aa75d20deecf1d0d"
+    },
+    {
+      "day": "2026-11-25",
+      "k": 7,
+      "milliseconds": 207,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 7,
+      "observed": 0,
+      "source": "6282a6ff8f6c0654f6855da8cabd30e9b34d4c1bfacf28c1aa8fc9127d47e587"
+    },
+    {
+      "day": "2026-11-26",
+      "k": 8,
+      "milliseconds": 239,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 8,
+      "observed": 0,
+      "source": "595d9cf098ea76b73b56fda770a7aa47fff272346dd516eedc8fc5e7abffdf3b"
+    },
+    {
+      "day": "2026-11-27",
+      "k": 9,
+      "milliseconds": 266,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 9,
+      "observed": 0,
+      "source": "6d5299df5a70f0ad20a4f2fa1145c14bdbf2e55412c86a692925ccbf24a46239"
+    },
+    {
+      "day": "2026-11-30",
+      "k": 10,
+      "milliseconds": 238,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 10,
+      "observed": 0,
+      "source": "4b46bddfcc54297825d9a629bdac41aa08a89eebf3c0cea8aa11cfd3a23a635c"
+    },
+    {
+      "day": "2026-12-01",
+      "k": 11,
+      "milliseconds": 279,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 11,
+      "observed": 0,
+      "source": "fd33de8ca69a0990ed118d319e6407cbfbe6d4ba33d44d63a2a77750a4a43557"
+    },
+    {
+      "day": "2026-12-02",
+      "k": 12,
+      "milliseconds": 300,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 12,
+      "observed": 0,
+      "source": "8b576bc07ca11356be3feaeaf8aaae7f237c8cbe16439d99867778a78a64c223"
+    },
+    {
+      "day": "2026-12-03",
+      "k": 13,
+      "milliseconds": 264,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 13,
+      "observed": 0,
+      "source": "47aeafbf175aad50f08e654af57b08f43b347667d8867e15a6e288adddd18d24"
+    },
+    {
+      "day": "2026-12-04",
+      "k": 14,
+      "milliseconds": 228,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 14,
+      "observed": 0,
+      "source": "13e5e44986d1ef97697a999c8d68809dd77971de615d7fdc38b826cee34b9f57"
+    },
+    {
+      "day": "2026-12-07",
+      "k": 15,
+      "milliseconds": 289,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 15,
+      "observed": 0,
+      "source": "bd4f0c265d3feb768bfacd22973097f8c7994ce8d26e85832f9add4ef70c8b14"
+    },
+    {
+      "day": "2026-12-08",
+      "k": 16,
+      "milliseconds": 239,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 16,
+      "observed": 0,
+      "source": "dcf3809fff899b4d0cdea3b67b1c8411bf150ff423ee134e319f634aa5951399"
+    },
+    {
+      "day": "2026-12-09",
+      "k": 17,
+      "milliseconds": 277,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 17,
+      "observed": 0,
+      "source": "43d3b15200442431225bc73d42ff37d6e0085aad198c9d803692394d98f206d1"
+    },
+    {
+      "day": "2026-12-10",
+      "k": 18,
+      "milliseconds": 212,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 18,
+      "observed": 0,
+      "source": "8df3f40f676a69b4ae51b36256863f82f685027a4d9bb35e32fbc2175a0b20bb"
+    },
+    {
+      "day": "2026-12-11",
+      "k": 19,
+      "milliseconds": 445,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 19,
+      "observed": 0,
+      "source": "22112af512dca7a68260670a9aa5006f46c9b7ea414fdbca3bff2c047f747ba9"
+    },
+    {
+      "day": "2026-12-14",
+      "k": 20,
+      "milliseconds": 280,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 20,
+      "observed": 0,
+      "source": "40516ccbd5786b3d2016680ce7a7a66fd053c82cb07c08f369d4bf17923c0f42"
+    },
+    {
+      "day": "2026-12-15",
+      "k": 21,
+      "milliseconds": 203,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 21,
+      "observed": 0,
+      "source": "b1a13855d40eb67a8dbe78663d67982ce60167596bb6b14656a609be2720da5d"
+    },
+    {
+      "day": "2026-12-16",
+      "k": 22,
+      "milliseconds": 278,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 22,
+      "observed": 0,
+      "source": "44915d64e675e6ee28b7f5c1136703decd44c65785c1bf8449b412a6d57493d0"
+    },
+    {
+      "day": "2026-12-17",
+      "k": 23,
+      "milliseconds": 247,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 23,
+      "observed": 0,
+      "source": "12fd4a728627c59bee37ef543cf1052235f2ac96692ccbabc41ec7136f136042"
+    },
+    {
+      "day": "2026-12-18",
+      "k": 24,
+      "milliseconds": 263,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 24,
+      "observed": 0,
+      "source": "d12ef05ddee5e60aa310e4862d1b47afd7004969f0ffcf35ef3912c75b19be7d"
+    },
+    {
+      "day": "2026-12-21",
+      "k": 25,
+      "milliseconds": 252,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 25,
+      "observed": 0,
+      "source": "f13418fdfbba1c172fe9497a455c4526196768da0391b1a7b733d77208bed138"
+    },
+    {
+      "day": "2026-12-22",
+      "k": 26,
+      "milliseconds": 302,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 26,
+      "observed": 0,
+      "source": "7732ccdae6733ec7a8fa78e79cfe39ede23dbc613b2a9f35a4923d392ca364f3"
+    },
+    {
+      "day": "2026-12-23",
+      "k": 27,
+      "milliseconds": 641,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 27,
+      "observed": 0,
+      "source": "2cbfda66000e193a9f59b8eec3ed255ba77c65469888c3ad6a104a3cdf9238f2"
+    },
+    {
+      "day": "2026-12-24",
+      "k": 28,
+      "milliseconds": 197,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 28,
+      "observed": 0,
+      "source": "5dbfae0137793e3a5a518580c20f5fe36897f7d0d6e7c70ce5696bef9f08d7ce"
+    },
+    {
+      "day": "2026-12-25",
+      "k": 29,
+      "milliseconds": 197,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 29,
+      "observed": 0,
+      "source": "ccbf7af37fa9a106c664f0025ac2cba46a1dc347bcf03733ce501f2505a4e457"
+    },
+    {
+      "day": "2026-12-28",
+      "k": 30,
+      "milliseconds": 208,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 30,
+      "observed": 0,
+      "source": "3b73e05227f28e23b973ea7f468d9a6507226dca8934de110349ce11b5e0c568"
+    },
+    {
+      "day": "2026-12-29",
+      "k": 31,
+      "milliseconds": 218,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 31,
+      "observed": 0,
+      "source": "22661527059cc22948e73eba2b3df71b039dea4c77adca2d4285bfbd094f94be"
+    },
+    {
+      "day": "2026-12-30",
+      "k": 32,
+      "milliseconds": 227,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 32,
+      "observed": 0,
+      "source": "b350ae2d8a83ce1cf9346b4a162be0c40561379a00611d8f49cbc089ede90342"
+    },
+    {
+      "day": "2026-12-31",
+      "k": 33,
+      "milliseconds": 273,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 33,
+      "observed": 0,
+      "source": "b5d4f637a2efd6de26542c962edf2cf67ce6939e12378d954cbd4ea20011babd"
+    },
+    {
+      "day": "2027-01-04",
+      "k": 34,
+      "milliseconds": 318,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 34,
+      "observed": 0,
+      "source": "1835b7bc2f8dbf53a850ae33fc3caf847c987824d97daae3b8709012031b7782"
+    },
+    {
+      "day": "2027-01-05",
+      "k": 35,
+      "milliseconds": 1035,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 35,
+      "observed": 0,
+      "source": "203f003947c0628a517f58536e9f4b018c2454f9a6cef09704e6d8c908341664"
+    },
+    {
+      "day": "2027-01-06",
+      "k": 36,
+      "milliseconds": 477,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 36,
+      "observed": 0,
+      "source": "3403bece152311ba7557a31a47bb73773404f4c25b937aaf9dbd4768e22ca77e"
+    },
+    {
+      "day": "2027-01-07",
+      "k": 37,
+      "milliseconds": 382,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 37,
+      "observed": 0,
+      "source": "dccbb83b708113feb083f6e3cbb4872061c9068c0ff4825710cd54a15ae1c7e6"
+    },
+    {
+      "day": "2027-01-08",
+      "k": 38,
+      "milliseconds": 299,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 38,
+      "observed": 0,
+      "source": "5292bedf1cf1c63c0df2f060e16dcb8018acca527d7aa8fe61129e654d2c682e"
+    },
+    {
+      "day": "2027-01-11",
+      "k": 39,
+      "milliseconds": 303,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 39,
+      "observed": 0,
+      "source": "8aa096420ec5707e98dd12e8f7573f10e799241a75781cd757b2759d93266740"
+    },
+    {
+      "day": "2027-01-12",
+      "k": 40,
+      "milliseconds": 309,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 40,
+      "observed": 0,
+      "source": "b91b18e400f9ac7f9747f5d2d845429ed57602cbd7ebe99957e0446b99310b25"
+    },
+    {
+      "day": "2027-01-13",
+      "k": 41,
+      "milliseconds": 558,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 41,
+      "observed": 0,
+      "source": "c8fd987be9e8d06fc3ce36b8e4451e060a5285eb6caaaceff1dda5e2d891f3a1"
+    },
+    {
+      "day": "2027-01-14",
+      "k": 42,
+      "milliseconds": 324,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 42,
+      "observed": 0,
+      "source": "0dd163ac3fbc418d4ecc12186c094e713fae41bebdbd51082060df40bd538689"
+    },
+    {
+      "day": "2027-01-15",
+      "k": 43,
+      "milliseconds": 297,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 43,
+      "observed": 0,
+      "source": "44f9fb95104697e5a89815b7d909bd2a1c0079ed0648299f955af112c34dc071"
+    },
+    {
+      "day": "2027-01-18",
+      "k": 44,
+      "milliseconds": 309,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 44,
+      "observed": 0,
+      "source": "01ee39b4b0202f2f4535d099db2f77cbaf42b3c6c1f45d3981a175fa41cf331f"
+    },
+    {
+      "day": "2027-01-19",
+      "k": 45,
+      "milliseconds": 258,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 45,
+      "observed": 0,
+      "source": "c4d2d32f5578b18836f2f7ad3d73bce8fb4f4a9b84d8ffb1c0dff7e95944801f"
+    },
+    {
+      "day": "2027-01-20",
+      "k": 46,
+      "milliseconds": 298,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 46,
+      "observed": 0,
+      "source": "0f09744d07d8ae40cb3095b73f92619471e7636b6e6eb4b7f320658e79e1504c"
+    },
+    {
+      "day": "2027-01-21",
+      "k": 47,
+      "milliseconds": 316,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 47,
+      "observed": 0,
+      "source": "5077356bcf54cb79259d51835c42b8c813664e9f11ad0b6caa2be177abf7924a"
+    },
+    {
+      "day": "2027-01-22",
+      "k": 48,
+      "milliseconds": 775,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 48,
+      "observed": 0,
+      "source": "97cf9cdb986e2bc8444b3c32e774b4a06f668180a3df20eba06bbda092a4f4af"
+    },
+    {
+      "day": "2027-01-25",
+      "k": 49,
+      "milliseconds": 347,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 49,
+      "observed": 0,
+      "source": "8f421ba817ff0693655c168436309dfa8f9c7a6e2376a2efcaef31145bda2ace"
+    },
+    {
+      "day": "2027-01-26",
+      "k": 50,
+      "milliseconds": 294,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 50,
+      "observed": 0,
+      "source": "f451e448035d8290e30d2bff0030857b350bae4869e22f751539c809494f326a"
+    },
+    {
+      "day": "2027-01-27",
+      "k": 51,
+      "milliseconds": 347,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 51,
+      "observed": 0,
+      "source": "e638ea2916986a2a0367356ad26c5f5ac71742014529563b560f56a4b1744a78"
+    },
+    {
+      "day": "2027-01-28",
+      "k": 52,
+      "milliseconds": 397,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 52,
+      "observed": 0,
+      "source": "c7800d0ccc829a5e11d43e7643eb4193facdc8217aeed4f7c3cd541dc66b22b5"
+    },
+    {
+      "day": "2027-01-29",
+      "k": 53,
+      "milliseconds": 646,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 53,
+      "observed": 0,
+      "source": "b8870da5448d6188dc33d819b256b8191c15376fbe7e9c39cdd03588b1e0097c"
+    },
+    {
+      "day": "2027-02-01",
+      "k": 54,
+      "milliseconds": 461,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 54,
+      "observed": 0,
+      "source": "3858beb070967bb00a96ce99514f03b7fa4b43b4908b4e16dccf6e64aa9b40d7"
+    },
+    {
+      "day": "2027-02-02",
+      "k": 55,
+      "milliseconds": 433,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 55,
+      "observed": 0,
+      "source": "388ad5d01905dd912221c7e4e4cf2e8bdb6c852f8066a493f75c59a2a4e35a38"
+    },
+    {
+      "day": "2027-02-03",
+      "k": 56,
+      "milliseconds": 454,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 56,
+      "observed": 0,
+      "source": "cc1253a8ce0f990c5158bff5731f3b2f30d00e469d47b1a1483140c96fecd99f"
+    },
+    {
+      "day": "2027-02-04",
+      "k": 57,
+      "milliseconds": 415,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 57,
+      "observed": 0,
+      "source": "38429d8c3c25cf900d584a144d732fa8391865734333c9c84c58052b84ab4e67"
+    },
+    {
+      "day": "2027-02-15",
+      "k": 58,
+      "milliseconds": 592,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 58,
+      "observed": 0,
+      "source": "e0248daf97736d369e52b96cd86a9e30133a7390707516ec29e48e1c29702fa6"
+    },
+    {
+      "day": "2027-02-16",
+      "k": 59,
+      "milliseconds": 419,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 59,
+      "observed": 0,
+      "source": "d657966fbf6ab1e9d13e68362e80539c183110eeee230eb1a7ffe9b61c1419d4"
+    },
+    {
+      "day": "2027-02-17",
+      "k": 60,
+      "milliseconds": 516,
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "recorded": 60,
+      "observed": 6,
+      "source": "a6af184f1f5f61aa7f8fa51eb8a21134d1b4a15f5dbb3e81b7501933f7b62f9b"
+    }
+  ],
+  "elapsedMs": 22625,
+  "final": {
+    "stage": "reflection",
+    "status": "research-cycle-completed-not-certified",
+    "nextAction": "await-next-source-or-research-lineage",
+    "sourceDay": "2027-02-17",
+    "captureDays": 1,
+    "shadowStatus": "skipped-insufficient-matured-h5-days",
+    "version": null,
+    "eventFingerprint": "a6af184f1f5f61aa7f8fa51eb8a21134d1b4a15f5dbb3e81b7501933f7b62f9b",
+    "checkTime": 1802851440000,
+    "researchOnly": true,
+    "canTrade": false,
+    "productionWeightsChanged": false,
+    "autoPromotion": false,
+    "canNotify": false,
+    "eligibleForPromotion": false
+  },
+  "events": 61,
+  "captures": 1,
+  "archives": 61,
+  "ended": "2026-12-26T13:17:57.615Z"
+}

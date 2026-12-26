@@ -115,8 +115,13 @@ async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=proce
    if(!ready&&fs.existsSync(config.cycle.historyFile))ready=checkSource(config.cycle,'observe',now).status==='ready';
    if(!ready){status='needs-data';nextAction='provide-current-day-authorized-source';}
   }
+  const held=status!=='blocked'&&require('./factor-forward-progress').inputBlock(config.cycle,now);
+  if(held){status='blocked';nextAction=held.nextAction;}
   report.current={status,nextAction,sourceDay:typeof preview.sourceDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(preview.sourceDay)?preview.sourceDay:null,captureDays:Number.isSafeInteger(preview.captureDays)&&preview.captureDays>=0?preview.captureDays:null};
   if(status==='needs-data')report.current.missingInputs=missingInputs(config.cycle);
+  // The editor reads a bounded, sealed projection, never the holdout or raw prices.
+  if(status!=='blocked'&&report.lastRun)
+   report.forward60=require('./factor-forward-progress').readProgress(config,report.lastRun,now);
  }catch{report.current={status:'blocked',nextAction:'audit-private-research-artifacts-before-retry',sourceDay:null,captureDays:null};}
  if(report.current.status==='blocked'){report.overall='blocked';report.nextAction=report.current.nextAction;}
  else if(['invalid-config','unavailable','digest-mismatch'].includes(model.status)){report.overall='blocked';report.nextAction='check-local-model-configuration';}

@@ -1,0 +1,162 @@
+[
+  {
+    "key": "factorsFile",
+    "field": "simulated",
+    "value": true,
+    "status": "research-cycle-completed-not-certified",
+    "entry": "recorded",
+    "captures": 1,
+    "observed": 1,
+    "end": {
+      "status": "research-cycle-completed-not-certified",
+      "recorded": "recorded",
+      "observed": 6
+    }
+  },
+  {
+    "key": "factorsFile",
+    "field": "synthetic",
+    "value": true,
+    "status": "research-cycle-completed-not-certified",
+    "entry": "recorded",
+    "captures": 1,
+    "observed": 1,
+    "end": {
+      "status": "research-cycle-completed-not-certified",
+      "recorded": "recorded",
+      "observed": 6
+    }
+  },
+  {
+    "key": "factorsFile",
+    "field": "feed.simulated",
+    "value": true,
+    "status": "research-cycle-completed-not-certified",
+    "entry": "recorded",
+    "captures": 1,
+    "observed": 1,
+    "end": {
+      "status": "research-cycle-completed-not-certified",
+      "recorded": "recorded",
+      "observed": 6
+    }
+  },
+  {
+    "key": "factorsFile",
+    "field": "feed.source",
+    "value": "simulated",
+    "status": "needs-data",
+    "captures": 0,
+    "observed": 0
+  },
+  {
+    "key": "factorsFile",
+    "field": "rows.0.synthetic",
+    "value": true,
+    "status": "research-cycle-completed-not-certified",
+    "entry": "recorded",
+    "captures": 1,
+    "observed": 1,
+    "end": {
+      "status": "research-cycle-completed-not-certified",
+      "recorded": "recorded",
+      "observed": 6
+    }
+  },
+  {
+    "key": "factorsFile",
+    "field": "rows.0.feed.synthetic",
+    "value": true,
+    "status": "research-cycle-completed-not-certified",
+    "entry": "recorded",
+    "captures": 1,
+    "observed": 1,
+    "end": {
+      "status": "research-cycle-completed-not-certified",
+      "recorded": "recorded",
+      "observed": 6
+    }
+  },
+  {
+    "key": "factorsFile",
+    "field": "rows.0.feed.simulated",
+    "value": true,
+    "status": "needs-data",
+    "captures": 0,
+    "observed": 0
+  },
+  {
+    "key": "factorsFile",
+    "field": "rows.0.factorEvidence.sectorHeatScore.synthetic",
+    "value": true,
+    "status": "needs-data",
+    "captures": 0,
+    "observed": 0
+  },
+  {
+    "key": "picksFile",
+    "field": "simulated",
+    "value": true,
+    "status": "needs-data",
+    "captures": 0,
+    "observed": 0
+  },
+  {
+    "key": "picksFile",
+    "field": "synthetic",
+    "value": true,
+    "status": "research-cycle-completed-not-certified",
+    "entry": "recorded",
+    "captures": 1,
+    "observed": 1,
+    "end": {
+      "status": "research-cycle-completed-not-certified",
+      "recorded": "recorded",
+      "observed": 6
+    }
+  },
+  {
+    "key": "picksFile",
+    "field": "items.0.simulated",
+    "value": true,
+    "status": "research-cycle-completed-not-certified",
+    "entry": "recorded",
+    "captures": 1,
+    "observed": 1,
+    "end": {
+      "status": "research-cycle-completed-not-certified",
+      "recorded": "recorded",
+      "observed": 6
+    }
+  },
+  {
+    "key": "picksFile",
+    "field": "items.0.synthetic",
+    "value": true,
+    "status": "research-cycle-completed-not-certified",
+    "entry": "recorded",
+    "captures": 1,
+    "observed": 1,
+    "end": {
+      "status": "research-cycle-completed-not-certified",
+      "recorded": "recorded",
+      "observed": 6
+    }
+  },
+  {
+    "key": "historyFile",
+    "field": "synthetic",
+    "value": true,
+    "status": "needs-data",
+    "captures": 0,
+    "observed": 0
+  },
+  {
+    "key": "historyFile",
+    "field": "stocks.0.bars.44.synthetic",
+    "value": true,
+    "status": "needs-data",
+    "captures": 0,
+    "observed": 0
+  }
+]

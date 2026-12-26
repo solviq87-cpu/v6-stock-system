@@ -1,0 +1,303 @@
+{
+ "sha": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+ "pageSHA": "c9de1d8ff895e79ebade4bf1b550120850577035616c6265cf2c37b0e35ac2c4",
+ "now": 1794808800000,
+ "api": {
+  "asOf": 1794808800000,
+  "totalScanned": 3,
+  "count": 0,
+  "completeForScope": true,
+  "snapshotDay": "20261116",
+  "stockSnapshotVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "snapshotId": "8e178d1e4b226d079c433fec",
+  "scanCoverage": {
+   "receivedRows": 3,
+   "invalidIdentifiers": 0,
+   "duplicateRows": 0,
+   "ambiguousSymbols": 0,
+   "invalidQuote": 0,
+   "outsideBoard": 0,
+   "excludedByPolicy": 0,
+   "missingHistory": 0,
+   "invalidHistory": 0,
+   "evaluated": 3,
+   "missingPct": 0,
+   "missingTurnover": 0,
+   "missingQuoteTime": 0,
+   "missingQuoteSource": 0,
+   "shortHistory": 0,
+   "missingTurnoverRank": 0,
+   "invalidBatchClock": 0,
+   "diskHistory": 0,
+   "excludedOutsideListing": 0,
+   "stockSnapshotAt": 1794808799500,
+   "stockSnapshotVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "baseResearchUntil": 1794808804000,
+   "quoteUse": "base-research-only",
+   "canTrade": false,
+   "canNotify": false,
+   "rosterHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "expectedListed": 3,
+   "listedWithoutSource": 0,
+   "outsideListing": 0,
+   "missingProfitRatio": 0,
+   "missingTurnoverRatio": 0,
+   "missingFloatCap": 0,
+   "missingSector": 0,
+   "missingVolumeHistory": 0,
+   "missingLimitHistory": 0,
+   "missingReceiptTime": 0,
+   "completeForScope": true,
+   "rule5": "available",
+   "scope": "received-stock-rows",
+   "fullMarketCertified": false,
+   "zeroHitsVerified": true
+  },
+  "note": "收到 3 行，实际判定 3 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 本轮不能证明全市场零命中。",
+  "marketFrozen": false,
+  "snapshotRetained": false,
+  "boardFallback": false,
+  "items": []
+ },
+ "scenario": "late-zero",
+ "fixture": true,
+ "roles": {
+  "edit": {
+   "width": 1280,
+   "errors": [],
+   "ui": {
+    "stamp": "零命中",
+    "cls": "stamp ready",
+    "source": "",
+    "receipt": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读批次 8e178d1e4b226d079c433fec · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116扫描范围完整 是（限六条件）本批仅供基础研究，不可用于即时确认。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。全部市场 · 2026-11-16接口报告数量 0 只 · 返回 0 行 · 范围回退 否收盘冻结 否 · 归档缺失 否 · 保留快照 否收到 3 行，实际判定 3 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 本轮不能证明全市场零命中。",
+    "empty": "本次已完成范围内零命中 · 20261116",
+    "label": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读",
+    "rows": [],
+    "output": null
+   },
+   "card": {
+    "status": "empty",
+    "err": null,
+    "rows": [
+     [
+      "量化候选",
+      "本次已完成范围内零命中"
+     ],
+     [
+      "扫描覆盖",
+      "收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读"
+     ],
+     [
+      "扫描时间",
+      "2026-11-16 14:00:00 北京时间 · 原记录价仅供研究，非即时确认"
+     ]
+    ],
+    "count": 0,
+    "verified": true,
+    "outcome": {
+     "state": "zero-hit",
+     "label": "本次已完成范围内零命中"
+    },
+    "match": {
+     "label": "研究快照",
+     "historical": false,
+     "lines": [
+      "六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读",
+      "批次 8e178d1e4b226d079c433fec · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116",
+      "扫描范围完整 是（限六条件）",
+      "本批仅供基础研究，不可用于即时确认。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。"
+     ],
+     "expiry": {
+      "deadline": 1794808804001,
+      "message": "命中快照研究期限已到，请重新读取。"
+     }
+    },
+    "expiry": {
+     "deadline": 1794808804001,
+     "message": "命中快照研究期限已到，请重新读取。"
+    },
+    "idx": [],
+    "sourceAt": null
+   },
+   "boundary": "零命中",
+   "expiry": {
+    "stamp": "已过期",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": null,
+    "empty": null,
+    "label": null,
+    "rows": [],
+    "output": "命中快照研究期限已到，请重新读取。"
+   },
+   "reread": {
+    "stamp": "历史快照",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": "读取结果 · 六条件 · 历史快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读批次 8e178d1e4b226d079c433fec · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116扫描范围完整 是（限六条件）历史记录仅供核对。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。全部市场 · 2026-11-16接口报告数量 0 只 · 返回 0 行 · 范围回退 否收盘冻结 否 · 归档缺失 否 · 保留快照 否收到 3 行，实际判定 3 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 本轮不能证明全市场零命中。",
+    "empty": "本次已完成范围内零命中 · 20261116",
+    "label": "读取结果 · 六条件 · 历史快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读",
+    "rows": [],
+    "output": null
+   },
+   "rereadCard": {
+    "status": "stale",
+    "err": "INCOMPLETE",
+    "rows": [
+     [
+      "量化候选",
+      "历史快照 · 本次已完成范围内零命中"
+     ],
+     [
+      "扫描覆盖",
+      "收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读"
+     ],
+     [
+      "扫描时间",
+      "2026-11-16 14:00:00 北京时间 · 原记录价仅供研究，非即时确认"
+     ]
+    ],
+    "count": 0,
+    "verified": true,
+    "outcome": {
+     "state": "zero-hit",
+     "label": "本次已完成范围内零命中"
+    },
+    "match": {
+     "label": "历史快照",
+     "historical": true,
+     "lines": [
+      "六条件 · 历史快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读",
+      "批次 8e178d1e4b226d079c433fec · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116",
+      "扫描范围完整 是（限六条件）",
+      "历史记录仅供核对。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。"
+     ],
+     "expiry": null
+    },
+    "expiry": null,
+    "idx": [],
+    "sourceAt": null
+   }
+  },
+  "view": {
+   "width": 390,
+   "errors": [],
+   "ui": {
+    "stamp": "零命中",
+    "cls": "stamp ready",
+    "source": "",
+    "receipt": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读批次 8e178d1e4b226d079c433fec · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116扫描范围完整 是（限六条件）本批仅供基础研究，不可用于即时确认。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。全部市场 · 2026-11-16接口报告数量 0 只 · 返回 0 行 · 范围回退 否收盘冻结 否 · 归档缺失 否 · 保留快照 否收到 3 行，实际判定 3 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 本轮不能证明全市场零命中。",
+    "empty": "本次已完成范围内零命中 · 20261116",
+    "label": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读",
+    "rows": [],
+    "output": null
+   },
+   "card": {
+    "status": "empty",
+    "err": null,
+    "rows": [
+     [
+      "量化候选",
+      "本次已完成范围内零命中"
+     ],
+     [
+      "扫描覆盖",
+      "收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读"
+     ],
+     [
+      "扫描时间",
+      "2026-11-16 14:00:00 北京时间 · 原记录价仅供研究，非即时确认"
+     ]
+    ],
+    "count": 0,
+    "verified": true,
+    "outcome": {
+     "state": "zero-hit",
+     "label": "本次已完成范围内零命中"
+    },
+    "match": {
+     "label": "研究快照",
+     "historical": false,
+     "lines": [
+      "六条件 · 研究快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读",
+      "批次 8e178d1e4b226d079c433fec · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116",
+      "扫描范围完整 是（限六条件）",
+      "本批仅供基础研究，不可用于即时确认。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。"
+     ],
+     "expiry": {
+      "deadline": 1794808804001,
+      "message": "命中快照研究期限已到，请重新读取。"
+     }
+    },
+    "expiry": {
+     "deadline": 1794808804001,
+     "message": "命中快照研究期限已到，请重新读取。"
+    },
+    "idx": [],
+    "sourceAt": null
+   },
+   "boundary": "零命中",
+   "expiry": {
+    "stamp": "已过期",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": null,
+    "empty": null,
+    "label": null,
+    "rows": [],
+    "output": "命中快照研究期限已到，请重新读取。"
+   },
+   "reread": {
+    "stamp": "历史快照",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": "读取结果 · 六条件 · 历史快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读批次 8e178d1e4b226d079c433fec · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116扫描范围完整 是（限六条件）历史记录仅供核对。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。全部市场 · 2026-11-16接口报告数量 0 只 · 返回 0 行 · 范围回退 否收盘冻结 否 · 归档缺失 否 · 保留快照 否收到 3 行，实际判定 3 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 本轮不能证明全市场零命中。",
+    "empty": "本次已完成范围内零命中 · 20261116",
+    "label": "读取结果 · 六条件 · 历史快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读",
+    "rows": [],
+    "output": null
+   },
+   "rereadCard": {
+    "status": "stale",
+    "err": "INCOMPLETE",
+    "rows": [
+     [
+      "量化候选",
+      "历史快照 · 本次已完成范围内零命中"
+     ],
+     [
+      "扫描覆盖",
+      "收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读"
+     ],
+     [
+      "扫描时间",
+      "2026-11-16 14:00:00 北京时间 · 原记录价仅供研究，非即时确认"
+     ]
+    ],
+    "count": 0,
+    "verified": true,
+    "outcome": {
+     "state": "zero-hit",
+     "label": "本次已完成范围内零命中"
+    },
+    "match": {
+     "label": "历史快照",
+     "historical": true,
+     "lines": [
+      "六条件 · 历史快照 · 收到 3 行，已评估 3 只，本批输入齐全 · 未保存，仅本次内存可读",
+      "批次 8e178d1e4b226d079c433fec · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116",
+      "扫描范围完整 是（限六条件）",
+      "历史记录仅供核对。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。"
+     ],
+     "expiry": null
+    },
+    "expiry": null,
+    "idx": [],
+    "sourceAt": null
+   }
+  }
+ },
+ "started": "2026-12-26T13:12:25.149853+00:00",
+ "browser": "156.0.8078.79",
+ "ended": "2026-12-26T13:12:39.162323+00:00"
+}
