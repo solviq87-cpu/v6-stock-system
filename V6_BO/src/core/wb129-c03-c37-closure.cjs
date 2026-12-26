@@ -117,14 +117,19 @@ function defaultChainConfig() {
 function marketFilter({config = defaultChainConfig(), calendar = null, day, now} = {}) {
   if (!isAShareCalendarDate(day)) throw TypeError('市场过滤需要合法 A 股日历日');
   const cal = calendar || readResearchCalendar({asOf: now});
-  const open = cal.status === 'available' && Array.isArray(cal.tradeDates) && cal.tradeDates.includes(day);
+  const sessions = cal.status === 'available' && Array.isArray(cal.tradeDates) ? cal.tradeDates : null;
+  const open = sessions?.includes(day) === true;
+  const yearPrefix = day.slice(0, 4) + '-';
+  const annual = sessions?.filter(d => typeof d === 'string' && d.startsWith(yearPrefix));
   const regime = classifyMarket({breadthScore: 55, indexTrendScore: 60, marketVolumeScore: 58,
     riskScore: 40, volatilityScore: 45, sentimentScore: 52});
   const finality = assessDailyBarFinality(day, {observedAt: now, now});
   return {
     block: 'marketFilter', sourceModule: 'research-calendar-source/market-regime/a-share-calendar',
     day, calendarStatus: cal.status, calendarSha256: cal.metadata?.sha256 ?? null,
-    openSessions: Array.isArray(cal.tradeDates) ? cal.tradeDates.length : null,
+    // Preserve the annual denominator when the verified archive rolls into another year.
+    openSessions: annual?.length ? annual.length : null,
+    calendarOpenSessions: sessions?.length ? sessions.length : null,
     openSession: open, regime: regime.regime, observationStatus: regime.observationStatus,
     regimeCoverage: regime.coverage, regimeWeights: regime.weights,
     barFinality: {usable: finality.usable, status: finality.status, reason: finality.reason ?? null},
