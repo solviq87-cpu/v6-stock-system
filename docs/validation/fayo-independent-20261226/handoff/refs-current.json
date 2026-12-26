@@ -1,0 +1,348 @@
+{
+ "fetchedAt": "2026-12-26T07:50:59+00:00",
+ "history": {
+  "dev": {
+   "ref": "refs/heads/dev",
+   "commit": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+   "tree": "4fdb9ad71d41b00f4c05c42a7870e9bae79008e6",
+   "commitTime": "2026-12-22T22:34:29-08:00",
+   "parents": [
+    "26fe6e2609d4aa19f367fe0a5a940c765bab5688"
+   ],
+   "ancestor": false
+  },
+  "pr1149": {
+   "ref": "refs/heads/feat/muse-frontend-wiring-20261218",
+   "commit": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+   "tree": "8d9a53f03a977a11fb18b52c080014c6848c29c1",
+   "commitTime": "2026-12-25T02:31:17+08:00",
+   "parents": [
+    "f54b06fd3f91a01e35353675a0e6afd8d2d6007e"
+   ],
+   "ancestor": true
+  },
+  "pr1150": {
+   "ref": "refs/heads/workbuddy/fayo-lineage-coverage-20261223",
+   "commit": "9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65",
+   "tree": "f51d5e3c8dc1e48fe65315b399798a6830fc90cc",
+   "commitTime": "2026-12-26T07:01:54+08:00",
+   "parents": [
+    "f8feacf8fdd27475167bb9a57eb39f2ca0839917"
+   ],
+   "ancestor": true
+  },
+  "phoenix": {
+   "ref": "refs/heads/feat/phoenix-ui-final-20261225",
+   "commit": "9846b205729ff05d543923cb872fce27922c828d",
+   "tree": "be055072cb57ff4a9ab00395f24326f50e978679",
+   "commitTime": "2026-12-25T23:09:41+08:00",
+   "parents": [
+    "8d6066bb2da4eb8d68fcc546e95a54b3b0c79391"
+   ],
+   "ancestor": true
+  },
+  "current": {
+   "ref": "refs/heads/integration/fayo-wb129-phoenix-20261226",
+   "commit": "82203c67b4e1b54c928e968d3b60ff10d089a8cb",
+   "tree": "d78ad7b71f3face84aa1ede6d37703ae16798b13",
+   "commitTime": "2026-12-26T15:43:22+08:00",
+   "parents": [
+    "79330c887717589ad616d877f7855ad2f4033106"
+   ],
+   "ancestor": true
+  },
+  "merge": {
+   "ref": "refs/pull/1151/merge",
+   "commit": "63bbc85857e700b813d3fd49ad29e3c5d18b8bdd",
+   "tree": "d78ad7b71f3face84aa1ede6d37703ae16798b13",
+   "commitTime": "2026-12-26T07:43:37Z",
+   "parents": [
+    "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+    "82203c67b4e1b54c928e968d3b60ff10d089a8cb"
+   ],
+   "ancestor": false
+  },
+  "layout": {
+   "ref": null,
+   "commit": "7ad3bbedab54fd7fb2ee4e27a0025879ec35014a",
+   "tree": "21b6da550beb8544532d94d53198875a4fb1caed",
+   "commitTime": "2026-12-25T22:40:21+08:00",
+   "parents": [
+    "ee42b5c3ee15fdb71c4e8201ed371197343bf5e7"
+   ],
+   "ancestor": true
+  },
+  "join": {
+   "ref": null,
+   "commit": "a846db3347735896dd44eb0e9f4457e0cd351610",
+   "tree": "b67a504118585a08d85c808f08ae9296cd01bddc",
+   "commitTime": "2026-12-26T07:21:45+08:00",
+   "parents": [
+    "9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65",
+    "9846b205729ff05d543923cb872fce27922c828d"
+   ],
+   "ancestor": true
+  },
+  "pr1151": {
+   "ref": null,
+   "commit": "5772158356d591292396e4a06db95ac7338f9374",
+   "tree": "c28cc26c8c82e6904d282fe84c3e616e350f7011",
+   "commitTime": "2026-12-26T12:01:05+08:00",
+   "parents": [
+    "f9779aec78d2f7ffa439e41d61c5bf2591fcd55c"
+   ],
+   "ancestor": true
+  },
+  "resume": {
+   "ref": null,
+   "commit": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "tree": "3f22411b657ce5703f6051b77044a40fb587e695",
+   "commitTime": "2026-12-26T12:27:43+08:00",
+   "parents": [
+    "5772158356d591292396e4a06db95ac7338f9374"
+   ],
+   "ancestor": true
+  },
+  "common": {
+   "ref": null,
+   "commit": "6defad0079b8517109cc7914fdf3062244e4756f",
+   "tree": "45217b24ac9ce5be31e9a3fb7854eedc81934808",
+   "commitTime": "2026-12-25T17:54:32+08:00",
+   "parents": [
+    "14adcc3508b2d8841d2f9e3176e5f7bd90661b08"
+   ],
+   "ancestor": true
+  }
+ },
+ "summary": {
+  "凤凰自分叉点": {
+   "整合后有变更": 19,
+   "同路径同内容": 42
+  },
+  "凤凰定版后": {
+   "同路径同内容": 7,
+   "整合后有变更": 9
+  },
+  "麒麟承接1149": {
+   "同路径同内容": 476,
+   "整合后有变更": 76
+  },
+  "旧1149至本候选": {
+   "同路径同内容": 896
+  },
+  "首次整合至本候选": {
+   "同路径同内容": 380
+  },
+  "首次实测至本候选": {
+   "同路径同内容": 183
+  }
+ },
+ "nonidentical": [
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/app.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/card-audit.mjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/evolution-view.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/home-layout.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/market.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/operations.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/phoenix-business-readouts.mjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/product-shell.css",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/radar-card-check.mjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/research.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/public/nova/tianshu.html",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰自分叉点",
+   "path": "V6_BO/server.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰定版后",
+   "path": "V6_BO/public/nova/market.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰定版后",
+   "path": "V6_BO/public/nova/phoenix-business-readouts.mjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰定版后",
+   "path": "V6_BO/public/nova/radar-card-check.mjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰定版后",
+   "path": "V6_BO/public/nova/research.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "凤凰定版后",
+   "path": "V6_BO/public/nova/tianshu.html",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/close-review.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/command-selection.mjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/daily-pick-review.mjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/deep-research.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/evolution-view.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/muse-live.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/operations.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/opportunity-radar.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/research-extensions.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/research-records.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/research.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/risk-workbench-view.mjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/terminal-workbench.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/nova/tianshu.html",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/public/sw.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/server.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/src/core/fayo-integration-runtime.cjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/src/core/shadow-rollback-executor.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/src/core/system-readiness.js",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/src/core/total-taskbook-closure-runtime.cjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/src/core/wb129-architecture-audit.cjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/src/core/wb129-learning-ledger.cjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/src/core/wb129-strategy-pools.cjs",
+   "reason": "整合后有变更"
+  },
+  {
+   "origin": "麒麟承接1149",
+   "path": "V6_BO/src/server/research-interaction-http.js",
+   "reason": "整合后有变更"
+  }
+ ],
+ "scope": "Git object, path and mode comparison only. Identical entries do not certify a working consumer. Overlapping ranges must not be summed."
+}

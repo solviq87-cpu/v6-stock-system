@@ -1,0 +1,17 @@
+{
+  "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "at": "2026-12-26T07:07:36.121+00:00",
+  "last": "2026-12-26T07:52:07.900+00:00",
+  "elapsed": 2640.002,
+  "planned": 7800,
+  "sampleCount": 45,
+  "silent": 27,
+  "terminatedForHandoff": true,
+  "complete": false,
+  "exit": {
+    "at": "2026-12-26T07:52:07.900+00:00",
+    "kind": "exit",
+    "status": -15
+  },
+  "sha256": "39e66381332ecd7735eed371c2ee593017768bc40f07436b390c5bb7b0cc586f"
+}
