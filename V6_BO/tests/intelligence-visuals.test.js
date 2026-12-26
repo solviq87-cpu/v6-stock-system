@@ -193,3 +193,40 @@ test('a real earlier-day financial receipt and a clean factor score still reach 
  assert.equal(axis(clean,'fundamental').source,'原财务回执');
  assert.deepEqual(axis(clean,'fundamental').sourceTimes,[{source:'原财务回执',sourceAt:now-3600000}]);
 });
+
+test('heatmap keeps same-day total CNY with no personal size exclusion, suppresses mismatched or revoked values',()=>{
+ for(const mktcap of [28e8,50e8,150e8,300e8,390e8]){
+  const active=quote({mktcap,floatCap:22e8,mktcapUnit:'CNY',quoteAt:now-1200000});
+  const value=build({stocks:[active]}).heatmap.items[0];
+  assert.equal(value.marketCapYuan,mktcap);assert.equal(value.quoteAt,now-1200000);
+ }
+ for(const patch of [{mktcap:null,floatCap:60e8},{mktcap:120,mktcapUnit:'亿元'},{mktcapConflict:true},
+  {floatCap:90e8},{totalCap:30e8},{sourceConflict:true},{withdrawnAt:now-10},{retracted:true},
+  {knownAt:now+1},{sourceAt:now+1},{quoteSource:'other'},{exchange:'SZSE'},{symbol:'600001'},{eastmoneyMarketId:0}]){
+  const raw=quote(patch),before=structuredClone(raw);
+  assert.equal(build({stocks:[raw]}).heatmap.observedCount,0,JSON.stringify(patch));
+  assert.deepEqual(raw,before);
+ }
+ const expired=quote({quoteAt:now-2000,withdrawn:true});
+ for(const stocks of [[quote(),expired],[expired,quote()]]){
+  assert.equal(build({stocks}).heatmap.observedCount,1);
+ }
+ for(const stocks of [[quote(),quote({withdrawn:true})],[quote({withdrawn:true}),quote()]]){
+  assert.equal(build({stocks}).heatmap.observedCount,0);
+ }
+});
+
+test('a later unambiguous heatmap observation supersedes old conflicts independent of order and keeps its true known time',()=>{
+ const first=quote({quoteAt:now-3000,receivedAt:now-2500,price:9});
+ const second={...first,price:11};
+ const latest=quote({knownAt:now-100});
+ for(const stocks of [[first,second,latest],[latest,first,second],[first,latest,second]]){
+  const h=build({stocks}).heatmap;
+  assert.equal(h.observedCount,1);
+  assert.equal(h.items[0].price,10);
+  assert.equal(h.items[0].knownAt,now-100);
+ }
+ const wrong=quote({knownAt:now+1});
+ assert.equal(build({stocks:[wrong]}).heatmap.observedCount,0);
+ assert.equal(build({stocks:[latest,quote({price:12})]}).heatmap.observedCount,0);
+});

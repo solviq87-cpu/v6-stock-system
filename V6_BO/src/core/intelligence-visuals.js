@@ -1,5 +1,6 @@
 'use strict';
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {barOwnersMatch}=require('../strategy/kline-bar-validation');
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const time=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
 const dayOf=v=>typeof v==='string'?v.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):'';
@@ -14,14 +15,37 @@ const observed=(row,day,now)=>row&&time(row.quoteAt)&&row.quoteAt<=now&&chinaDay
 // came from, and an absent radar dimension is never converted into a zero.
 function buildIntelligenceVisuals(state,decision,{day,now=Date.now(),code=''}={}){
  day=dayOf(day);
- const rows=Array.isArray(state.stocks)?state.stocks:[],byCode=new Map(),conflicts=new Set();
+ const rows=Array.isArray(state.stocks)?state.stocks:[],byCode=new Map(),invalidAt=new Map();
  for(const row of rows){
-  if(!/^\d{6}$/.test(row?.code||'')||!observed(row,day,now)||!finite(row.mktcap)||row.mktcap<=0||!finite(row.pct))continue;
-  if(byCode.has(row.code)){const old=byCode.get(row.code);if(old.quoteAt===row.quoteAt&&(old.marketCapYuan!==row.mktcap||old.pct!==row.pct||old.price!==row.price))conflicts.add(row.code);if(old.quoteAt>=row.quoteAt)continue;}
+  if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code)||!observed(row,day,now)||
+     !barOwnersMatch({code:row.code,feed:{source:row.quoteSource}},[row])||
+     row.eastmoneyMarketId!=null&&row.eastmoneyMarketId!==(row.code.startsWith('6')?1:0)||
+     row.sourceAt!=null&&(!time(row.sourceAt)||row.sourceAt<row.quoteAt||row.sourceAt>row.receivedAt)||
+     row.knownAt!=null&&(!time(row.knownAt)||row.knownAt<row.receivedAt||row.knownAt>now))continue;
+  // Historical same-day display has no instant signal TTL. A withdrawn or
+  // contradictory print cannot be restored by the order of duplicate rows.
+  const cny=row.mktcapUnit!=null?row.mktcapUnit==='CNY':['eastmoney','tencent','sina'].includes(row.quoteSource);
+  if(marketEvidenceAdverse(row)||!cny||row.mktcapConflict!=null&&row.mktcapConflict!==false||
+     row.totalCap!=null&&row.totalCap!==row.mktcap||
+     finite(row.floatCap)&&finite(row.mktcap)&&row.floatCap>row.mktcap){
+   invalidAt.set(row.code,Math.max(invalidAt.get(row.code)||0,row.quoteAt));continue;
+  }
+  if(!finite(row.mktcap)||row.mktcap<=0||!finite(row.pct))continue;
+  const old=byCode.get(row.code),price=finite(row.price)?row.price:null;
+  const knownAt=row.knownAt??row.receivedAt;
+  if(old&&old.quoteAt>row.quoteAt)continue;
+  if(old&&old.quoteAt===row.quoteAt){
+   if(old.marketCapYuan!==row.mktcap||old.pct!==row.pct||old.price!==price){
+    invalidAt.set(row.code,Math.max(invalidAt.get(row.code)||0,row.quoteAt));
+    continue;
+   }
+   // Equivalent prints may arrive through either adapter. Preserve the first known receipt.
+   if(old.knownAt<knownAt||old.knownAt===knownAt&&old.source<=row.quoteSource)continue;
+  }
   byCode.set(row.code,{code:row.code,name:typeof row.name==='string'?row.name:row.code,sector:typeof row.sector==='string'?row.sector:null,
-   marketCapYuan:row.mktcap,pct:row.pct,price:finite(row.price)?row.price:null,day,source:row.quoteSource,quoteAt:row.quoteAt,knownAt:row.receivedAt});
+   marketCapYuan:row.mktcap,pct:row.pct,price,day,source:row.quoteSource,quoteAt:row.quoteAt,knownAt});
  }
- for(const symbol of conflicts)byCode.delete(symbol);
+ for(const [symbol,at] of invalidAt)if(byCode.get(symbol)?.quoteAt<=at)byCode.delete(symbol);
  const stocks=[...byCode.values()].sort((a,b)=>b.marketCapYuan-a.marketCapYuan||a.code.localeCompare(b.code));
  const cycle=state.marketRecovery?.emotion||state.marketRecovery?.metrics?.emotion;
  const cycleOk=real(cycle)&&dayOf(cycle.date)===day&&time(cycle.knownAt)&&cycle.knownAt<=now&&typeof cycle.source==='string'&&cycle.source;
