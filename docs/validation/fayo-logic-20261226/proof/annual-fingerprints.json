@@ -1,0 +1,75 @@
+{
+ "node": "v22.23.4",
+ "at": "2026-12-26T08:49:53.649Z",
+ "runs": [
+  {
+   "reference": "2b95326ef37203ebb36bd76e149c5eee000f1372",
+   "compared": "8abf9361574dd1c48f3a7068469073e222bd2de9",
+   "diagnostic": {
+    "before": "1b6972955b1ef238784eabff097b681832999b4a50a5d4e49a648dc35e8b06a7",
+    "after": "39986953e93e9d968c3134e4464da7ef1a2f3ea0c04a1db70c429080f240cea1",
+    "counts": [
+     456,
+     456
+    ],
+    "changes": [
+     {
+      "path": "analysis.js",
+      "previous": "7c31b7ff0315371758ae110368c381dbfd2a6068a0d7d35de2747e386358216b",
+      "current": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca"
+     },
+     {
+      "path": "src/core/corporate-settlements.js",
+      "previous": "8cc22098e0ce7939af9dfea39c81451585545304db250f0524ce2c38d7dad78c",
+      "current": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5"
+     },
+     {
+      "path": "src/core/market-request-governor.js",
+      "previous": "8493f69cc172dcc840e71d35f724d4008a41680f244066e4cbb871d82f2865d7",
+      "current": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49"
+     },
+     {
+      "path": "src/core/paper-application-service.js",
+      "previous": "17f18ce0695946b69a0a127852414b7376bd19dedab75738380bfa8bcd10046d",
+      "current": "60b8df622e58b505da8bc7d66d469dc07af5f16ccb9a55c40b58e7092f020019"
+     },
+     {
+      "path": "src/core/research-calendar-source.js",
+      "previous": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "current": "ad4c7e1f54d061fb8b3e73ecf38f855147180a0d931dc438c08054331ab47d0d"
+     },
+     {
+      "path": "src/core/trading-fees.js",
+      "previous": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+      "current": "0b58fb09582d11f519eb89df10697afa07a99b66b202069c86554808c9b44fc8"
+     },
+     {
+      "path": "src/core/trend-pool-order.js",
+      "previous": "e8affe432f7f114a19edac59cfb88248503e9ec3086da06e6acf1b225aed900f",
+      "current": "e0cc03aec00ff8039e42c103859bc28e6788e6b84dcf39726ad92bd4e911b88e"
+     }
+    ]
+   },
+   "signal": {
+    "before": "f1457e432ff72a20fdef770e4fc9d4f4fb6e72421b48d5e3893daf6d50a474fa",
+    "after": "59a31a5eb40170052bbcfcadd8b6fbaf9f88694d90d1d8ac0a0ce31de2c4dd3f",
+    "counts": [
+     25,
+     25
+    ],
+    "changes": [
+     {
+      "path": "analysis.js",
+      "previous": "7c31b7ff0315371758ae110368c381dbfd2a6068a0d7d35de2747e386358216b",
+      "current": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca"
+     },
+     {
+      "path": "server.js",
+      "previous": "e9ef2c81545a29ae705a7d003607a39cc3729a959817aeb037c889687b724996",
+      "current": "78779189ab2972fb05ba8480e5130b36eeaaaad83bfdf2d0559613fdc2979c42"
+     }
+    ]
+   }
+  }
+ ]
+}

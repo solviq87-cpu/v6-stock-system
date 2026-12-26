@@ -1,0 +1,84 @@
+{
+ "asOf": "2026-12-26 08:43:25 UTC",
+ "repo": "solviq87-cpu/v6-stock-system",
+ "head": "2b95326ef37203ebb36bd76e149c5eee000f1372",
+ "issue": {
+  "number": 168,
+  "updated": "2026-12-25T23:24:51Z",
+  "lines": [
+   "- C16　隔离环境的找回流程与脱敏展示，含取消、错码和过期处理。不涵盖真实手机找回、号码归属或实际投递。",
+   "- RT013　仅原路由权限及异常边界。未配置或降级不计业务成功。",
+   "- RT015　仅原路由权限及异常边界。不代替其他编号的盘中验收。",
+   "- REPORT12　问题、根因、修复及验证记录。不代表全部业务签收。",
+   "**正式签收 953/1229，剩余 276 项**。其中 170 项待逐号技术裁定，106 项实际遗留包括 23 项真实缺口、33 项依赖、8 项盘中待验、42 项外部条件。其余编号未新增签收。合并 dev 与生产部署仍需另行批准。"
+  ]
+ },
+ "checks": [
+  {
+   "id": 51918212892,
+   "name": "V6 Release Gate Quiescence Guard",
+   "conclusion": "success",
+   "status": "completed"
+  },
+  {
+   "id": 51918212825,
+   "name": "V6 PR Commit Coverage",
+   "conclusion": "success",
+   "status": "completed"
+  },
+  {
+   "id": 51918212898,
+   "name": "V6 Windows One-Click Desktop",
+   "conclusion": "success",
+   "status": "completed"
+  },
+  {
+   "id": 51918212852,
+   "name": "V6 UI Browser Geometry",
+   "conclusion": "success",
+   "status": "completed"
+  },
+  {
+   "id": 51918212870,
+   "name": "V6 CI",
+   "conclusion": "failure",
+   "status": "completed"
+  },
+  {
+   "id": 51918206185,
+   "name": "V6 Per-Commit Smoke",
+   "conclusion": "success",
+   "status": "completed"
+  },
+  {
+   "id": 51918206206,
+   "name": "V6 Release Gate Quiescence Guard",
+   "conclusion": "success",
+   "status": "completed"
+  },
+  {
+   "id": 51918206116,
+   "name": "WB129 Full Regression Reverify",
+   "conclusion": "failure",
+   "status": "completed"
+  }
+ ],
+ "artifacts": [
+  {
+   "id": 17901045218,
+   "name": "wb129-full-regression-evidence-2b95326ef37203ebb36bd76e149c5eee000f1372",
+   "digest": "sha256:156c206d6c3f1313ebb101554ad0948652f696a034ab3826dd536a65b1369aa9",
+   "created_at": "2026-12-26T07:56:21Z",
+   "expires_at": "2027-01-09T07:56:20Z",
+   "size_in_bytes": 34610
+  },
+  {
+   "id": 17901471969,
+   "name": "ci-backend-dee79cc6abfc992010c00559ab96b47f207565e9",
+   "digest": "sha256:3dc4955d08237aefa3631b61d7e57759f7bc5ca9c4bb0cefacd0aa2aa9300dc8",
+   "created_at": "2026-12-26T08:15:54Z",
+   "expires_at": "2027-01-09T08:15:53Z",
+   "size_in_bytes": 305192
+  }
+ ]
+}

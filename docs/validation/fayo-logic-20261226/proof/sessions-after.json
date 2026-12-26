@@ -1,0 +1,128 @@
+{
+  "years": [
+    242,
+    243
+  ],
+  "rows": [
+    {
+      "symbol": "600000",
+      "day": "2026-12-26",
+      "source": "available",
+      "total": 485,
+      "year": 242,
+      "open": false
+    },
+    {
+      "symbol": "600000",
+      "day": "2026-12-31",
+      "source": "available",
+      "total": 485,
+      "year": 242,
+      "open": true
+    },
+    {
+      "symbol": "600000",
+      "day": "2027-01-04",
+      "source": "available",
+      "total": 485,
+      "year": 243,
+      "open": true
+    },
+    {
+      "symbol": "600000",
+      "day": "2027-05-03",
+      "source": "available",
+      "total": 485,
+      "year": 243,
+      "open": false
+    },
+    {
+      "symbol": "600000",
+      "day": "2027-05-06",
+      "source": "available",
+      "total": 485,
+      "year": 243,
+      "open": true
+    },
+    {
+      "symbol": "000001",
+      "day": "2026-12-26",
+      "source": "available",
+      "total": 485,
+      "year": 242,
+      "open": false
+    },
+    {
+      "symbol": "000001",
+      "day": "2026-12-31",
+      "source": "available",
+      "total": 485,
+      "year": 242,
+      "open": true
+    },
+    {
+      "symbol": "000001",
+      "day": "2027-01-04",
+      "source": "available",
+      "total": 485,
+      "year": 243,
+      "open": true
+    },
+    {
+      "symbol": "000001",
+      "day": "2027-05-03",
+      "source": "available",
+      "total": 485,
+      "year": 243,
+      "open": false
+    },
+    {
+      "symbol": "000001",
+      "day": "2027-05-06",
+      "source": "available",
+      "total": 485,
+      "year": 243,
+      "open": true
+    },
+    {
+      "symbol": "920001",
+      "day": "2026-12-26",
+      "source": "unavailable",
+      "total": null,
+      "year": null,
+      "open": false
+    },
+    {
+      "symbol": "920001",
+      "day": "2026-12-31",
+      "source": "unavailable",
+      "total": null,
+      "year": null,
+      "open": false
+    },
+    {
+      "symbol": "920001",
+      "day": "2027-01-04",
+      "source": "unavailable",
+      "total": null,
+      "year": null,
+      "open": false
+    },
+    {
+      "symbol": "920001",
+      "day": "2027-05-03",
+      "source": "unavailable",
+      "total": null,
+      "year": null,
+      "open": false
+    },
+    {
+      "symbol": "920001",
+      "day": "2027-05-06",
+      "source": "unavailable",
+      "total": null,
+      "year": null,
+      "open": false
+    }
+  ]
+}

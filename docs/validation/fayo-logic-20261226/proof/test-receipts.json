@@ -1,0 +1,392 @@
+{
+  "scope": "独立复算，保留失败，不合计独立重跑",
+  "sameTree": "8e82c93f1c41850a45bd2bcfd6aa7821eb3af935",
+  "fullSelections": {
+    "wb": {
+      "sha": "2b95326ef37203ebb36bd76e149c5eee000f1372",
+      "files": 22,
+      "failFiles": 5,
+      "tests": 201,
+      "pass": 188,
+      "fail": 13,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "failedCases": {
+        "V6_BO/tests/wb129-architecture-audit.test.mjs": [
+          "冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变",
+          "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节",
+          "the recovery fix leaves all other Phoenix signal dependencies byte-identical",
+          "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要",
+          "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",
+          "the aligned first callback changes only the timer adapter in the frozen Phoenix server"
+        ],
+        "V6_BO/tests/wb129-baseline-p0-audit.test.mjs": [
+          "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包"
+        ],
+        "V6_BO/tests/wb129-closure-substance.test.mjs": [
+          "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+          "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+          "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+          "S3-K3 requires both independent restores, the exact server and private-read denial"
+        ],
+        "V6_BO/tests/wb129-intraday-consumers.test.mjs": [
+          "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据"
+        ],
+        "V6_BO/tests/wb129-strategy-pools.test.mjs": [
+          "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行"
+        ]
+      }
+    },
+    "proof/linux": {
+      "sha": "90a8143f8b6f196c51759e5e8d18c9c2d2f471c2",
+      "files": 22,
+      "failFiles": 5,
+      "tests": 201,
+      "pass": 187,
+      "fail": 14,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "failedCases": {
+        "V6_BO/tests/wb129-architecture-audit.test.mjs": [
+          "冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变",
+          "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节",
+          "the recovery fix leaves all other Phoenix signal dependencies byte-identical",
+          "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要",
+          "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",
+          "the aligned first callback changes only the timer adapter in the frozen Phoenix server"
+        ],
+        "V6_BO/tests/wb129-baseline-p0-audit.test.mjs": [
+          "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包"
+        ],
+        "V6_BO/tests/wb129-closure-substance.test.mjs": [
+          "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+          "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+          "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+          "S3-K3 requires both independent restores, the exact server and private-read denial",
+          "S6-K3 cold restore retains later inspections and rejects an incomplete or unrelated copy"
+        ],
+        "V6_BO/tests/wb129-intraday-consumers.test.mjs": [
+          "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据"
+        ],
+        "V6_BO/tests/wb129-strategy-pools.test.mjs": [
+          "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行"
+        ]
+      }
+    },
+    "proof/linux-final": {
+      "sha": "0c0db843ab78c91991018c38d288b76eb633f11c",
+      "files": 22,
+      "failFiles": 6,
+      "tests": 201,
+      "pass": 183,
+      "fail": 18,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "failedCases": {
+        "V6_BO/tests/wb129-architecture-audit.test.mjs": [
+          "冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变",
+          "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节",
+          "the recovery fix leaves all other Phoenix signal dependencies byte-identical",
+          "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要",
+          "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",
+          "the aligned first callback changes only the timer adapter in the frozen Phoenix server"
+        ],
+        "V6_BO/tests/wb129-baseline-p0-audit.test.mjs": [
+          "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包"
+        ],
+        "V6_BO/tests/wb129-c03-c37-closure.test.mjs": [
+          "八、A4 收盘链：四类采集顺序、休市跳过、部分日线失败提前退出"
+        ],
+        "V6_BO/tests/wb129-closure-substance.test.mjs": [
+          "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+          "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+          "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+          "S3-K3 requires both independent restores, the exact server and private-read denial"
+        ],
+        "V6_BO/tests/wb129-intraday-consumers.test.mjs": [
+          "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据"
+        ],
+        "V6_BO/tests/wb129-strategy-pools.test.mjs": [
+          "二、require 字面量消费者索引真实落回原文件，不是文件存在或计数",
+          "四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同",
+          "九、用户主筛沪深主板总市值 50–150 亿元、趋势向上、不追高、整体风险优先",
+          "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行",
+          "十五、聚合入口可被既有调用链 require；逐项结果与未接通/需真实数据如实并存"
+        ]
+      }
+    },
+    "proof/linux-clock": {
+      "sha": "b07ee83bc3157458e1c3fe67006fe7eeecf409d7",
+      "files": 22,
+      "failFiles": 6,
+      "tests": 201,
+      "pass": 184,
+      "fail": 17,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "failedCases": {
+        "V6_BO/tests/wb129-architecture-audit.test.mjs": [
+          "冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变",
+          "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节",
+          "the recovery fix leaves all other Phoenix signal dependencies byte-identical",
+          "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要",
+          "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",
+          "the aligned first callback changes only the timer adapter in the frozen Phoenix server"
+        ],
+        "V6_BO/tests/wb129-baseline-p0-audit.test.mjs": [
+          "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包"
+        ],
+        "V6_BO/tests/wb129-c03-c37-closure.test.mjs": [
+          "八、A4 收盘链：四类采集顺序、休市跳过、部分日线失败提前退出"
+        ],
+        "V6_BO/tests/wb129-closure-substance.test.mjs": [
+          "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+          "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+          "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+          "S3-K3 requires both independent restores, the exact server and private-read denial"
+        ],
+        "V6_BO/tests/wb129-intraday-consumers.test.mjs": [
+          "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据"
+        ],
+        "V6_BO/tests/wb129-strategy-pools.test.mjs": [
+          "四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同",
+          "九、用户主筛沪深主板总市值 50–150 亿元、趋势向上、不追高、整体风险优先",
+          "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行",
+          "十五、聚合入口可被既有调用链 require；逐项结果与未接通/需真实数据如实并存"
+        ]
+      }
+    }
+  },
+  "targeted": {
+    "original/impact": {
+      "tests": 250,
+      "pass": 210,
+      "fail": 40,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": [
+        "WB115-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）",
+        "诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变",
+        "456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变",
+        "456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）",
+        "456 文件诊断闭包、冻结指纹与四份名单保持不变",
+        "WB112-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）",
+        "456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）",
+        "WB107-09 指纹与四名单冻结（显式 V6_BO 根，不使用 cwd）",
+        "both trees keep the 456-file diagnostic closure and the original fingerprint",
+        "456-file diagnostic closure, frozen fingerprint and the four name lists stay unchanged",
+        "6·闭包与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）",
+        "6·指纹与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）",
+        "真实输入档案与冻结接口未变",
+        "WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台账核实",
+        "真实分钟行情输入与冻结接口未变",
+        "WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 process.cwd()）",
+        "WB104-09 指纹与四份名单不变实测（显式 V6_BO 根，不使用 process.cwd()）",
+        "命名导出可独立调用；456 闭包、固定指纹、四份名单与 25 文件源码清单零代价",
+        "456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变",
+        "真实业务链产出的五键投影：形状、算术与一致性口径先于接线核实",
+        "新增段落为纯投影：不含请求、定时器、可操作控件、innerHTML 或结论派生",
+        "闭包 456 文件与四份名单冻结，落点在 IN 闭包之外（显式 ROOT）",
+        "诊断实现指纹 456 文件与四份名单冻结",
+        "C5-07 闭包与四名单冻结（显式 ROOT，不使用 cwd）",
+        "WB106-10 诊断实现指纹与 456 文件名单不变",
+        "5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete",
+        "冻结接口与本轮边界未变",
+        "冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变",
+        "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节",
+        "the recovery fix leaves all other Phoenix signal dependencies byte-identical",
+        "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要",
+        "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",
+        "the aligned first callback changes only the timer adapter in the frozen Phoenix server",
+        "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包",
+        "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+        "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+        "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+        "S3-K3 requires both independent restores, the exact server and private-read denial",
+        "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据",
+        "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行"
+      ]
+    },
+    "original/functional": {
+      "tests": 46,
+      "pass": 46,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": []
+    },
+    "control/impact": {
+      "tests": 250,
+      "pass": 249,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": [
+        "冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变"
+      ]
+    },
+    "control/identity": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": []
+    },
+    "control/functional": {
+      "tests": 46,
+      "pass": 45,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": [
+        "C26/C29 verify the contiguous same-source archive behind a short incremental response"
+      ]
+    },
+    "candidate/closure-new": {
+      "tests": 12,
+      "pass": 8,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": [
+        "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+        "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+        "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+        "S3-K3 requires both independent restores, the exact server and private-read denial"
+      ]
+    },
+    "verified/focus": {
+      "tests": 204,
+      "pass": 203,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": [
+        "settlement refuses an unrepresentable final cent before publishing the authority snapshot"
+      ]
+    },
+    "extended/latest": {
+      "tests": 76,
+      "pass": 65,
+      "fail": 11,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": [
+        "源码门：纯追加、既有八项与渲染顺序逐字保留，固定口径标注且无 3% 承诺",
+        "口径边界：九项评分未作为正式准入，总市值口径不与流通市值混用",
+        "诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变",
+        "3·源码门：五处逐字段挑选纯追加，既有字段与正式阈值逐字保留",
+        "4·口径边界：总市值与流通市值两条独立口径，固定标注且不作为准入",
+        "5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete",
+        "二、require 字面量消费者索引真实落回原文件，不是文件存在或计数",
+        "四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同",
+        "九、用户主筛沪深主板总市值 50–150 亿元、趋势向上、不追高、整体风险优先",
+        "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行",
+        "十五、聚合入口可被既有调用链 require；逐项结果与未接通/需真实数据如实并存"
+      ]
+    },
+    "clock/gap-old": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": []
+    },
+    "clock/gap-neutral": {
+      "tests": 10,
+      "pass": 1,
+      "fail": 9,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": [
+        "A1 前一天缺少真实风险证据：insufficient-data/unknown，不得默认低风险，且不改变机会分",
+        "A2 次日竞价证据与前日预测分离：三段状态机、前日仅作阶段/时钟门",
+        "A3 未验证策略不得改变正式准入：研究标志、机会分原样、server veto 形态不变",
+        "G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分",
+        "G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回",
+        "G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单位或超范围拒绝",
+        "G4 三段状态机：阶段不得回退、时钟不得倒退、未来时点一律拒绝",
+        "G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用",
+        "G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实"
+      ]
+    },
+    "clock/related": {
+      "tests": 84,
+      "pass": 67,
+      "fail": 17,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": [
+        "冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变",
+        "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节",
+        "the recovery fix leaves all other Phoenix signal dependencies byte-identical",
+        "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要",
+        "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",
+        "the aligned first callback changes only the timer adapter in the frozen Phoenix server",
+        "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包",
+        "八、A4 收盘链：四类采集顺序、休市跳过、部分日线失败提前退出",
+        "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+        "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+        "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+        "S3-K3 requires both independent restores, the exact server and private-read denial",
+        "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据",
+        "四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同",
+        "九、用户主筛沪深主板总市值 50–150 亿元、趋势向上、不追高、整体风险优先",
+        "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行",
+        "十五、聚合入口可被既有调用链 require；逐项结果与未接通/需真实数据如实并存"
+      ]
+    },
+    "clock/annual": {
+      "tests": 84,
+      "pass": 68,
+      "fail": 16,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": [
+        "冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变",
+        "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节",
+        "the recovery fix leaves all other Phoenix signal dependencies byte-identical",
+        "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要",
+        "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",
+        "the aligned first callback changes only the timer adapter in the frozen Phoenix server",
+        "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包",
+        "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+        "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+        "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+        "S3-K3 requires both independent restores, the exact server and private-read denial",
+        "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据",
+        "四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同",
+        "九、用户主筛沪深主板总市值 50–150 亿元、趋势向上、不追高、整体风险优先",
+        "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行",
+        "十五、聚合入口可被既有调用链 require；逐项结果与未接通/需真实数据如实并存"
+      ]
+    },
+    "clock/annual-http": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "failedCases": []
+    }
+  }
+}
