@@ -1,0 +1,343 @@
+{
+ "at": "2026-12-26T07:49:54.712357+00:00",
+ "snapshot": [
+  {
+   "path": "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/checks.json",
+   "sha256": "7c5e58fa2c9bf17b3ff1ccaa773525f52adc2a99811e81b3c45ff04657afa51e"
+  },
+  {
+   "path": "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/dom.json",
+   "sha256": "f249a4c279d66128f7dd8af0de2606b0df924dfa7783d366be7657236fb101d6"
+  },
+  {
+   "path": "docs/validation/fayo-1151-browser/review-4d7a387a/ev05/pinned-dom.json",
+   "sha256": "f67f74cacda536cc898ae9e0c25afcc7a555ec131aad8e52954c4c3d4f08e330"
+  }
+ ],
+ "historical": {
+  "sha": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+  "files": [
+   {
+    "path": "_shortline.js",
+    "status": "known",
+    "sha256": "dd92d6e6b1b1dd9c90394bda6609a5c9cbfd16fef58a0a2defe725550eb3ea7e"
+   },
+   {
+    "path": "analysis.js",
+    "status": "known",
+    "sha256": "7c31b7ff0315371758ae110368c381dbfd2a6068a0d7d35de2747e386358216b"
+   },
+   {
+    "path": "bazi.js",
+    "status": "known",
+    "sha256": "cc4b8b5f4946fefe2615e098fb968f72c4a9ecdd7c8aac8228eb9fdeb5a2882c"
+   },
+   {
+    "path": "kline_lang.js",
+    "status": "known",
+    "sha256": "f5b1e78eaf3fdcf8e82da35a1f3056773305b81606c1c8ccf33b823044c744ff"
+   },
+   {
+    "path": "learnall.js",
+    "status": "known",
+    "sha256": "d0240c7dd5ea2a975aeee54e154f010e91b961f83994263b39e6720441278241"
+   },
+   {
+    "path": "logic.js",
+    "status": "known",
+    "sha256": "3d28ec6fa0b0352d587a89be4302c419f26a88292a33d6ef823d5f1bd672b0e6"
+   },
+   {
+    "path": "myrules.js",
+    "status": "known",
+    "sha256": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+   },
+   {
+    "path": "nextplan.js",
+    "status": "known",
+    "sha256": "665025d5f2b0883ed487163f1f9991f6dec6f4cd0d4a8affde61c02c83c86c54"
+   },
+   {
+    "path": "server.js",
+    "status": "known",
+    "sha256": "6627042ff03283b6dc7f9f50e45c3b09308716d59096000362a75df48892ee6f"
+   },
+   {
+    "path": "src/core/intraday-discoveries.js",
+    "status": "known",
+    "sha256": "ea0fd820ac8ee6c228d20972005f6a710c444176781e6141a557f0c0180fc7f2"
+   },
+   {
+    "path": "src/core/news-evidence-journal.js",
+    "status": "known",
+    "sha256": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5"
+   },
+   {
+    "path": "src/core/news-sentiment.js",
+    "status": "known",
+    "sha256": "7e5efb84abbd7a23fd2476eb7be5e3c6051382b637a291c9aa8d7d2d5456ee91"
+   },
+   {
+    "path": "src/core/news-signal-evidence.js",
+    "status": "known",
+    "sha256": "a3850012c24024866821542459c9bcde845c89f04bd94af135269afd0676848b"
+   },
+   {
+    "path": "src/core/probability-contract.js",
+    "status": "known",
+    "sha256": "49209c3605db816b62d931abeb2655af5cf5ac379eeb0c5efcc08b8ac53918aa"
+   },
+   {
+    "path": "src/core/quote-observation-view.js",
+    "status": "known",
+    "sha256": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3"
+   },
+   {
+    "path": "src/core/radar-rule-execution.js",
+    "status": "known",
+    "sha256": "641b7534bb418fa87cc3c047a5320ce87f7bed3baf5e19a78b8f8944e0d9c7e5"
+   },
+   {
+    "path": "src/core/recommendation-board-risk.js",
+    "status": "known",
+    "sha256": "2d3acc1c066112b63fd7900d3e615f9e091d7d316cb349131b50fb2c2de5d3e0"
+   },
+   {
+    "path": "src/core/recommendation-evidence-review.js",
+    "status": "known",
+    "sha256": "a5da06eaed2543eaf9de4d083087e05f59db5f25fb16d6a1135b0cd42a726cd3"
+   },
+   {
+    "path": "src/core/release-provenance.js",
+    "status": "known",
+    "sha256": "3e91f58f521316d30d0ec8f498d5c7603fe7d153b002874ef8a6d4fcf405c872"
+   },
+   {
+    "path": "src/core/signal-evidence-chain.js",
+    "status": "known",
+    "sha256": "a84f21fb837cb043975224d5582cbf963f88f65c186b99beb01fb72e8ab5b327"
+   },
+   {
+    "path": "src/core/signal-rule-manifest.js",
+    "status": "known",
+    "sha256": "f6810f0c1d064ad24f0b225dd3a38a80e8d61ae7eac92f47723b0a8dccf42c44"
+   },
+   {
+    "path": "src/server/opportunity-radar.js",
+    "status": "known",
+    "sha256": "89a74b665c0d73600433dc082b35af8f603655528a8c728f236df90c00d319a4"
+   },
+   {
+    "path": "src/strategy/opportunity-observations.js",
+    "status": "known",
+    "sha256": "cebb952d1df7b52a04020f133276537d8bb11986c7ec68271a7353ac8cbb8a98"
+   },
+   {
+    "path": "src/strategy/strategy-service.js",
+    "status": "known",
+    "sha256": "815243ddc8b332006bbb2449b2d077199327060bbc29c406f18ea3bef3ea4f98"
+   },
+   {
+    "path": "ztpre.js",
+    "status": "known",
+    "sha256": "8841dd13621dc9b3d588812dca69f9e2c07ea2129c2ca711389ac327cb4a940d"
+   }
+  ],
+  "fingerprint": "cd9cb28a9a5557052ca21d82ee2e083147b3aaeec45fbd0a717bf977cd243540",
+  "functions": {
+   "tick": [
+    7768,
+    8271,
+    "a3550c9a9670e1922de0163898d435b1f4a0e2999993311bde0f076020cb7b43"
+   ],
+   "logSignal": [
+    1821,
+    1873,
+    "8f1c6870cf66d55e80b73126bd6b306fb722c037e323333345663f63f3965756"
+   ],
+   "fusedProb": [
+    3484,
+    3536,
+    "4ee20e43f914bb689d9b9fe5cbe77211c1a511f36940606763b5badfb3d97969"
+   ]
+  },
+  "derived": "live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89"
+ },
+ "current": {
+  "sha": "82203c67b4e1b54c928e968d3b60ff10d089a8cb",
+  "files": [
+   {
+    "path": "_shortline.js",
+    "status": "known",
+    "sha256": "dd92d6e6b1b1dd9c90394bda6609a5c9cbfd16fef58a0a2defe725550eb3ea7e"
+   },
+   {
+    "path": "analysis.js",
+    "status": "known",
+    "sha256": "7c31b7ff0315371758ae110368c381dbfd2a6068a0d7d35de2747e386358216b"
+   },
+   {
+    "path": "bazi.js",
+    "status": "known",
+    "sha256": "cc4b8b5f4946fefe2615e098fb968f72c4a9ecdd7c8aac8228eb9fdeb5a2882c"
+   },
+   {
+    "path": "kline_lang.js",
+    "status": "known",
+    "sha256": "f5b1e78eaf3fdcf8e82da35a1f3056773305b81606c1c8ccf33b823044c744ff"
+   },
+   {
+    "path": "learnall.js",
+    "status": "known",
+    "sha256": "d0240c7dd5ea2a975aeee54e154f010e91b961f83994263b39e6720441278241"
+   },
+   {
+    "path": "logic.js",
+    "status": "known",
+    "sha256": "3d28ec6fa0b0352d587a89be4302c419f26a88292a33d6ef823d5f1bd672b0e6"
+   },
+   {
+    "path": "myrules.js",
+    "status": "known",
+    "sha256": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+   },
+   {
+    "path": "nextplan.js",
+    "status": "known",
+    "sha256": "665025d5f2b0883ed487163f1f9991f6dec6f4cd0d4a8affde61c02c83c86c54"
+   },
+   {
+    "path": "server.js",
+    "status": "known",
+    "sha256": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e"
+   },
+   {
+    "path": "src/core/intraday-discoveries.js",
+    "status": "known",
+    "sha256": "ea0fd820ac8ee6c228d20972005f6a710c444176781e6141a557f0c0180fc7f2"
+   },
+   {
+    "path": "src/core/news-evidence-journal.js",
+    "status": "known",
+    "sha256": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5"
+   },
+   {
+    "path": "src/core/news-sentiment.js",
+    "status": "known",
+    "sha256": "7e5efb84abbd7a23fd2476eb7be5e3c6051382b637a291c9aa8d7d2d5456ee91"
+   },
+   {
+    "path": "src/core/news-signal-evidence.js",
+    "status": "known",
+    "sha256": "a3850012c24024866821542459c9bcde845c89f04bd94af135269afd0676848b"
+   },
+   {
+    "path": "src/core/probability-contract.js",
+    "status": "known",
+    "sha256": "092a1f2cc2eca1ce6d9b32de13c0e714e75d8b46900aad02e2e3a7e50bb59935"
+   },
+   {
+    "path": "src/core/quote-observation-view.js",
+    "status": "known",
+    "sha256": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3"
+   },
+   {
+    "path": "src/core/radar-rule-execution.js",
+    "status": "known",
+    "sha256": "641b7534bb418fa87cc3c047a5320ce87f7bed3baf5e19a78b8f8944e0d9c7e5"
+   },
+   {
+    "path": "src/core/recommendation-board-risk.js",
+    "status": "known",
+    "sha256": "2d3acc1c066112b63fd7900d3e615f9e091d7d316cb349131b50fb2c2de5d3e0"
+   },
+   {
+    "path": "src/core/recommendation-evidence-review.js",
+    "status": "known",
+    "sha256": "a5da06eaed2543eaf9de4d083087e05f59db5f25fb16d6a1135b0cd42a726cd3"
+   },
+   {
+    "path": "src/core/release-provenance.js",
+    "status": "known",
+    "sha256": "3e91f58f521316d30d0ec8f498d5c7603fe7d153b002874ef8a6d4fcf405c872"
+   },
+   {
+    "path": "src/core/signal-evidence-chain.js",
+    "status": "known",
+    "sha256": "a84f21fb837cb043975224d5582cbf963f88f65c186b99beb01fb72e8ab5b327"
+   },
+   {
+    "path": "src/core/signal-rule-manifest.js",
+    "status": "known",
+    "sha256": "f6810f0c1d064ad24f0b225dd3a38a80e8d61ae7eac92f47723b0a8dccf42c44"
+   },
+   {
+    "path": "src/server/opportunity-radar.js",
+    "status": "known",
+    "sha256": "30fa3b353c2f9bdd06a3745a49e740af94fe9df3a54f1a9f9c2bfd4e514daee6"
+   },
+   {
+    "path": "src/strategy/opportunity-observations.js",
+    "status": "known",
+    "sha256": "cebb952d1df7b52a04020f133276537d8bb11986c7ec68271a7353ac8cbb8a98"
+   },
+   {
+    "path": "src/strategy/strategy-service.js",
+    "status": "known",
+    "sha256": "815243ddc8b332006bbb2449b2d077199327060bbc29c406f18ea3bef3ea4f98"
+   },
+   {
+    "path": "ztpre.js",
+    "status": "known",
+    "sha256": "8841dd13621dc9b3d588812dca69f9e2c07ea2129c2ca711389ac327cb4a940d"
+   }
+  ],
+  "fingerprint": "208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9",
+  "functions": {
+   "tick": [
+    7807,
+    8310,
+    "a3550c9a9670e1922de0163898d435b1f4a0e2999993311bde0f076020cb7b43"
+   ],
+   "logSignal": [
+    1857,
+    1909,
+    "8f1c6870cf66d55e80b73126bd6b306fb722c037e323333345663f63f3965756"
+   ],
+   "fusedProb": [
+    3520,
+    3572,
+    "4ee20e43f914bb689d9b9fe5cbe77211c1a511f36940606763b5badfb3d97969"
+   ]
+  },
+  "derived": "live-signal-v3:complete:fcabc9595271b13a2d1667e046296750f03f03286e0029d172405efbda470afc"
+ },
+ "matched": true,
+ "unavailable": "实际触发原件与对应批次行情原页未在本次检出，不补造。",
+ "developmentArchive": {
+  "code": "002235",
+  "triggerSignal": "a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55",
+  "pairedRecord": "2764d7150dffa72b5ea902b5a91c712a82f5084e375cfd527d1da7f450aeede6",
+  "triggerAt": 1798169211553,
+  "quoteAt": 1798169205000,
+  "receivedAt": 1798169211542,
+  "source": "tencent",
+  "price": 7.26,
+  "pct": 10,
+  "age": 6553,
+  "missing": [
+   "INCOMPLETE_TRIGGER_CONDITIONS",
+   "NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN",
+   "INCOMPLETE_GOVERNANCE_RULES"
+  ]
+ },
+ "triggerThreshold": 9.75,
+ "gapAfterReceiptMs": 11,
+ "widths": [
+  1440,
+  390
+ ],
+ "textDigest": "e7e4bdf25e5f0194013ab275e7e5db5561be882f1ac8baf3a2c672bbd39da6e7",
+ "sameArchivedText": true,
+ "notes": "按 Git 对象重新算 25 件清单及三函数，核原档输出与盘中切片所述两端文字。阈值反例是计算控制。"
+}

@@ -1,0 +1,793 @@
+{
+ "sha": "82203c67b4e1b54c928e968d3b60ff10d089a8cb",
+ "at": "2026-12-26T07:49:37.187+00:00",
+ "platform": "Linux isolated network namespace, lo only",
+ "entry": "/nova/index.html#/opportunities/intraday",
+ "browser": "Chromium, Playwright CSS viewports",
+ "deployed": false,
+ "physicalDevice": false,
+ "liveMarket": false,
+ "marketTradeDay": "2026-12-25",
+ "actualNotifications": false,
+ "accounts": "temporary local identities only",
+ "note": "只用隔离派生双记录验证原链，临时目录，不计实源",
+ "controls": {
+  "source": "isolated-derived-control-not-market-evidence",
+  "rows": [
+   {
+    "code": "002235",
+    "pct": -1.36,
+    "limit": 10,
+    "near": false
+   },
+   {
+    "code": "002235",
+    "pct": 0,
+    "limit": 10,
+    "near": false
+   },
+   {
+    "code": "002235",
+    "pct": 9.74,
+    "limit": 10,
+    "near": false
+   },
+   {
+    "code": "002235",
+    "pct": 9.75,
+    "limit": 10,
+    "near": true
+   },
+   {
+    "code": "002235",
+    "pct": 9.76,
+    "limit": 10,
+    "near": true
+   },
+   {
+    "code": "002235",
+    "pct": 10,
+    "limit": 10,
+    "near": true
+   },
+   {
+    "code": "600006",
+    "pct": -1.36,
+    "limit": 10,
+    "near": false
+   },
+   {
+    "code": "600006",
+    "pct": 0,
+    "limit": 10,
+    "near": false
+   },
+   {
+    "code": "600006",
+    "pct": 9.74,
+    "limit": 10,
+    "near": false
+   },
+   {
+    "code": "600006",
+    "pct": 9.75,
+    "limit": 10,
+    "near": true
+   },
+   {
+    "code": "600006",
+    "pct": 9.76,
+    "limit": 10,
+    "near": true
+   },
+   {
+    "code": "600006",
+    "pct": 10,
+    "limit": 10,
+    "near": true
+   },
+   {
+    "code": "300001",
+    "pct": -1.36,
+    "limit": 20,
+    "near": false
+   },
+   {
+    "code": "300001",
+    "pct": 0,
+    "limit": 20,
+    "near": false
+   },
+   {
+    "code": "300001",
+    "pct": 19.74,
+    "limit": 20,
+    "near": false
+   },
+   {
+    "code": "300001",
+    "pct": 19.75,
+    "limit": 20,
+    "near": true
+   },
+   {
+    "code": "300001",
+    "pct": 19.76,
+    "limit": 20,
+    "near": true
+   },
+   {
+    "code": "300001",
+    "pct": 20,
+    "limit": 20,
+    "near": true
+   },
+   {
+    "code": "688001",
+    "pct": -1.36,
+    "limit": 20,
+    "near": false
+   },
+   {
+    "code": "688001",
+    "pct": 0,
+    "limit": 20,
+    "near": false
+   },
+   {
+    "code": "688001",
+    "pct": 19.74,
+    "limit": 20,
+    "near": false
+   },
+   {
+    "code": "688001",
+    "pct": 19.75,
+    "limit": 20,
+    "near": true
+   },
+   {
+    "code": "688001",
+    "pct": 19.76,
+    "limit": 20,
+    "near": true
+   },
+   {
+    "code": "688001",
+    "pct": 20,
+    "limit": 20,
+    "near": true
+   },
+   {
+    "code": "920001",
+    "pct": -1.36,
+    "limit": 30,
+    "near": false
+   },
+   {
+    "code": "920001",
+    "pct": 0,
+    "limit": 30,
+    "near": false
+   },
+   {
+    "code": "920001",
+    "pct": 29.74,
+    "limit": 30,
+    "near": false
+   },
+   {
+    "code": "920001",
+    "pct": 29.75,
+    "limit": 30,
+    "near": true
+   },
+   {
+    "code": "920001",
+    "pct": 29.76,
+    "limit": 30,
+    "near": true
+   },
+   {
+    "code": "920001",
+    "pct": 30,
+    "limit": 30,
+    "near": true
+   }
+  ],
+  "samples": [
+   {
+    "code": "002235",
+    "day": "2026-12-25",
+    "id": "44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+    "ts": 1798169211553,
+    "quote": {
+     "code": "002235",
+     "name": "隔离验证",
+     "price": 7.26,
+     "pct": 10,
+     "quoteAt": 1798169205000,
+     "receivedAt": 1798169211542,
+     "quoteSource": "tencent",
+     "quoteMode": "public-live-unverified",
+     "volume": 100
+    },
+    "strategyVersion": "isolation-control-v0",
+    "conditions": [
+     {
+      "id": "limit-price",
+      "label": "触及涨停区间",
+      "value": 10,
+      "threshold": 9.75,
+      "operator": ">=",
+      "source": "isolated-rule:limit-price",
+      "updatedAt": 1798169211553
+     },
+     {
+      "id": "sector-or-flow",
+      "label": "板块梯队或资金背书",
+      "value": 1,
+      "threshold": 1,
+      "operator": ">=",
+      "source": "isolated-rule:sector-or-flow",
+      "updatedAt": 1798169211553
+     }
+    ],
+    "risk": {
+     "text": "隔离风险0",
+     "stopLoss": "7.04",
+     "invalidWhen": "隔离失效条件0"
+    },
+    "status": "partial",
+    "missing": [
+     "INCOMPLETE_TRIGGER_CONDITIONS",
+     "STRATEGY_DEPENDENCIES_UNVERIFIED",
+     "NO_FROZEN_KLINE",
+     "NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN",
+     "QUOTE_USE_NOT_ELIGIBLE_OR_UNKNOWN"
+    ],
+    "hash": "b272f9b7137813b8bf81ab921946bb21255a33c08dd671e1a348d8c28be31250"
+   },
+   {
+    "code": "002235",
+    "day": "2026-12-25",
+    "id": "a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+    "ts": 1798169244553,
+    "quote": {
+     "code": "002235",
+     "name": "隔离验证",
+     "price": 7.25,
+     "pct": 9.85,
+     "quoteAt": 1798169242553,
+     "receivedAt": 1798169244499,
+     "quoteSource": "sina",
+     "quoteMode": "public-live-unverified",
+     "volume": 100
+    },
+    "strategyVersion": "isolation-control-v1",
+    "conditions": [
+     {
+      "id": "limit-price",
+      "label": "触及涨停区间",
+      "value": 9.85,
+      "threshold": 9.75,
+      "operator": ">=",
+      "source": "isolated-rule:limit-price",
+      "updatedAt": 1798169244553
+     },
+     {
+      "id": "sector-or-flow",
+      "label": "板块梯队或资金背书",
+      "value": 1,
+      "threshold": 1,
+      "operator": ">=",
+      "source": "isolated-rule:sector-or-flow",
+      "updatedAt": 1798169244553
+     }
+    ],
+    "risk": {
+     "text": "隔离风险1",
+     "stopLoss": "7.04",
+     "invalidWhen": "隔离失效条件1"
+    },
+    "status": "partial",
+    "missing": [
+     "INCOMPLETE_TRIGGER_CONDITIONS",
+     "STRATEGY_DEPENDENCIES_UNVERIFIED",
+     "NO_FROZEN_KLINE",
+     "NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN",
+     "QUOTE_USE_NOT_ELIGIBLE_OR_UNKNOWN"
+    ],
+    "hash": "61a8382f79e8944688d3d1b5586c1f6fb01f9062ca1ae7778fdb801e3405dd2c"
+   }
+  ],
+  "observed": [
+   {
+    "code": "002235",
+    "signalIds": [
+     "44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+     "a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e"
+    ],
+    "root": "44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+    "revision": 2
+   }
+  ]
+ },
+ "checks": [
+  {
+   "at": "2026-12-26T07:49:37.200+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "status": 200,
+   "method": "GET",
+   "bytes": 1939,
+   "digest": "fd0541022263502f61e831264ab7e82b32f766f52b1c8e276aef02179ed7ae2c",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "schemaVersion",
+    "canTrade",
+    "records",
+    "total"
+   ],
+   "case": "archive",
+   "role": "edit",
+   "rows": 1,
+   "canTrade": false,
+   "error": null,
+   "locked": null,
+   "ok": true
+  },
+  {
+   "at": "2026-12-26T07:49:37.205+00:00",
+   "path": "/api/signals/evidence?code=002236&date=2026-12-25&id=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "status": 422,
+   "method": "GET",
+   "bytes": 83,
+   "digest": "f8056f4510293135a06e5c65395c70f7a48cc288e9f7e802e80bf89a625a611d",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "error"
+   ],
+   "case": "wrong code",
+   "role": "edit",
+   "rows": 0,
+   "canTrade": null,
+   "error": "冻结证据不存在、身份无效或完整性校验失败",
+   "locked": null,
+   "ok": false
+  },
+  {
+   "at": "2026-12-26T07:49:37.210+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-24&id=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "status": 422,
+   "method": "GET",
+   "bytes": 83,
+   "digest": "f8056f4510293135a06e5c65395c70f7a48cc288e9f7e802e80bf89a625a611d",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "error"
+   ],
+   "case": "wrong date",
+   "role": "edit",
+   "rows": 0,
+   "canTrade": null,
+   "error": "冻结证据不存在、身份无效或完整性校验失败",
+   "locked": null,
+   "ok": false
+  },
+  {
+   "at": "2026-12-26T07:49:37.217+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "status": 200,
+   "method": "GET",
+   "bytes": 113,
+   "digest": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "error",
+    "locked",
+    "readOnly"
+   ],
+   "case": "viewer",
+   "role": "view",
+   "rows": 0,
+   "canTrade": null,
+   "error": "当前是只读（观看）权限，不能执行修改操作",
+   "locked": true,
+   "ok": false
+  },
+  {
+   "at": "2026-12-26T07:49:37.220+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "status": 200,
+   "method": "GET",
+   "bytes": 105,
+   "digest": "965cc7d3019ce479282f39f9e1aa1601dc2d22ec5d8f630b0865ea1b912fdedd",
+   "cache": "no-store",
+   "fields": [
+    "locked",
+    "needPassword",
+    "reason",
+    "msg"
+   ],
+   "case": "guest",
+   "role": "anon",
+   "rows": 0,
+   "canTrade": null,
+   "error": null,
+   "locked": true,
+   "ok": null
+  },
+  {
+   "at": "2026-12-26T07:49:37.224+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "status": 422,
+   "method": "GET",
+   "bytes": 83,
+   "digest": "f8056f4510293135a06e5c65395c70f7a48cc288e9f7e802e80bf89a625a611d",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "error"
+   ],
+   "case": "changed risk",
+   "role": "edit",
+   "rows": 0,
+   "canTrade": null,
+   "error": "冻结证据不存在、身份无效或完整性校验失败",
+   "locked": null,
+   "ok": false
+  },
+  {
+   "at": "2026-12-26T07:49:37.227+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "status": 200,
+   "method": "GET",
+   "bytes": 1939,
+   "digest": "fd0541022263502f61e831264ab7e82b32f766f52b1c8e276aef02179ed7ae2c",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "schemaVersion",
+    "canTrade",
+    "records",
+    "total"
+   ],
+   "case": "recover",
+   "role": "edit",
+   "rows": 1,
+   "canTrade": false,
+   "error": null,
+   "locked": null,
+   "ok": true
+  },
+  {
+   "at": "2026-12-26T07:49:42.867+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "status": 200,
+   "method": "GET",
+   "bytes": 1940,
+   "digest": "6cb68f08a9d64ecc98a23a4092358b91a287ab76955d2085cb71197e8ab554ab",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "schemaVersion",
+    "canTrade",
+    "records",
+    "total"
+   ],
+   "case": "archive",
+   "role": "edit",
+   "rows": 1,
+   "canTrade": false,
+   "error": null,
+   "locked": null,
+   "ok": true
+  },
+  {
+   "at": "2026-12-26T07:49:42.871+00:00",
+   "path": "/api/signals/evidence?code=002236&date=2026-12-25&id=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "status": 422,
+   "method": "GET",
+   "bytes": 83,
+   "digest": "f8056f4510293135a06e5c65395c70f7a48cc288e9f7e802e80bf89a625a611d",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "error"
+   ],
+   "case": "wrong code",
+   "role": "edit",
+   "rows": 0,
+   "canTrade": null,
+   "error": "冻结证据不存在、身份无效或完整性校验失败",
+   "locked": null,
+   "ok": false
+  },
+  {
+   "at": "2026-12-26T07:49:42.875+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-24&id=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "status": 422,
+   "method": "GET",
+   "bytes": 83,
+   "digest": "f8056f4510293135a06e5c65395c70f7a48cc288e9f7e802e80bf89a625a611d",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "error"
+   ],
+   "case": "wrong date",
+   "role": "edit",
+   "rows": 0,
+   "canTrade": null,
+   "error": "冻结证据不存在、身份无效或完整性校验失败",
+   "locked": null,
+   "ok": false
+  },
+  {
+   "at": "2026-12-26T07:49:42.878+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "status": 200,
+   "method": "GET",
+   "bytes": 113,
+   "digest": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "error",
+    "locked",
+    "readOnly"
+   ],
+   "case": "viewer",
+   "role": "view",
+   "rows": 0,
+   "canTrade": null,
+   "error": "当前是只读（观看）权限，不能执行修改操作",
+   "locked": true,
+   "ok": false
+  },
+  {
+   "at": "2026-12-26T07:49:42.881+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "status": 200,
+   "method": "GET",
+   "bytes": 105,
+   "digest": "965cc7d3019ce479282f39f9e1aa1601dc2d22ec5d8f630b0865ea1b912fdedd",
+   "cache": "no-store",
+   "fields": [
+    "locked",
+    "needPassword",
+    "reason",
+    "msg"
+   ],
+   "case": "guest",
+   "role": "anon",
+   "rows": 0,
+   "canTrade": null,
+   "error": null,
+   "locked": true,
+   "ok": null
+  },
+  {
+   "at": "2026-12-26T07:49:42.884+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "status": 422,
+   "method": "GET",
+   "bytes": 83,
+   "digest": "f8056f4510293135a06e5c65395c70f7a48cc288e9f7e802e80bf89a625a611d",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "error"
+   ],
+   "case": "changed risk",
+   "role": "edit",
+   "rows": 0,
+   "canTrade": null,
+   "error": "冻结证据不存在、身份无效或完整性校验失败",
+   "locked": null,
+   "ok": false
+  },
+  {
+   "at": "2026-12-26T07:49:42.887+00:00",
+   "path": "/api/signals/evidence?code=002235&date=2026-12-25&id=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "status": 200,
+   "method": "GET",
+   "bytes": 1940,
+   "digest": "6cb68f08a9d64ecc98a23a4092358b91a287ab76955d2085cb71197e8ab554ab",
+   "cache": "no-store",
+   "fields": [
+    "ok",
+    "schemaVersion",
+    "canTrade",
+    "records",
+    "total"
+   ],
+   "case": "recover",
+   "role": "edit",
+   "rows": 1,
+   "canTrade": false,
+   "error": null,
+   "locked": null,
+   "ok": true
+  }
+ ],
+ "ui": [
+  {
+   "id": "44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "at": "2026-12-26T07:49:37.231+00:00",
+   "role": "edit",
+   "width": 1440,
+   "entry": "/nova/index.html?symbol=002235&day=2026-12-25&signal=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9#/opportunities/intraday",
+   "read": [
+    {
+     "at": "2026-12-26T07:49:38.146+00:00",
+     "method": "GET",
+     "path": "/api/signals/evidence",
+     "status": 200,
+     "query": {
+      "code": "002235",
+      "date": "2026-12-25"
+     }
+    }
+   ],
+   "blocked": [],
+   "errors": [],
+   "http": 200,
+   "entryDigest": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+   "receipt": "历史归档，未经独立认证，不作当前交易依据 · 触发 2026/12/25 11:26:51.553 · isolation-control-v0 · 隔离条件0 · 原报价 7.26 元 · tencent · 行情 2026/12/25 11:26:45.000 · 接收 2026/12/25 11:26:51.542 · 风险 隔离风险0 · 失效条件 隔离失效条件0 · 触及涨停区间 10 >= 9.75（isolated-rule:limit-price，计算 2026/12/25 11:26:51.553）；板块梯队或资金背书 1 >= 1（isolated-rule:sector-or-flow，计算 2026/12/25 11:26:51.553） · 证据不完整 · INCOMPLETE_TRIGGER_CONDITIONS、STRATEGY_DEPENDENCIES_UNVERIFIED、NO_FROZEN_KLINE、NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN、QUOTE_USE_NOT_ELIGIBLE_OR_UNKNOWN",
+   "failed": [],
+   "otherRisk": false,
+   "overflow": 0
+  },
+  {
+   "id": "44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "at": "2026-12-26T07:49:38.265+00:00",
+   "role": "view",
+   "width": 1440,
+   "entry": "/nova/index.html?symbol=002235&day=2026-12-25&signal=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9#/opportunities/intraday",
+   "read": [],
+   "blocked": [],
+   "errors": [],
+   "http": 200,
+   "entryDigest": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+   "buttons": 0,
+   "hasPublicText": true,
+   "hasRiskText": false,
+   "overflow": 0
+  },
+  {
+   "id": "44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "at": "2026-12-26T07:49:40.169+00:00",
+   "role": "edit",
+   "width": 390,
+   "entry": "/nova/index.html?symbol=002235&day=2026-12-25&signal=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9#/opportunities/intraday",
+   "read": [
+    {
+     "at": "2026-12-26T07:49:40.839+00:00",
+     "method": "GET",
+     "path": "/api/signals/evidence",
+     "status": 200,
+     "query": {
+      "code": "002235",
+      "date": "2026-12-25"
+     }
+    }
+   ],
+   "blocked": [],
+   "errors": [],
+   "http": 200,
+   "entryDigest": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+   "receipt": "历史归档，未经独立认证，不作当前交易依据 · 触发 2026/12/25 11:26:51.553 · isolation-control-v0 · 隔离条件0 · 原报价 7.26 元 · tencent · 行情 2026/12/25 11:26:45.000 · 接收 2026/12/25 11:26:51.542 · 风险 隔离风险0 · 失效条件 隔离失效条件0 · 触及涨停区间 10 >= 9.75（isolated-rule:limit-price，计算 2026/12/25 11:26:51.553）；板块梯队或资金背书 1 >= 1（isolated-rule:sector-or-flow，计算 2026/12/25 11:26:51.553） · 证据不完整 · INCOMPLETE_TRIGGER_CONDITIONS、STRATEGY_DEPENDENCIES_UNVERIFIED、NO_FROZEN_KLINE、NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN、QUOTE_USE_NOT_ELIGIBLE_OR_UNKNOWN",
+   "failed": [],
+   "otherRisk": false,
+   "overflow": 0
+  },
+  {
+   "id": "44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9",
+   "at": "2026-12-26T07:49:40.910+00:00",
+   "role": "view",
+   "width": 390,
+   "entry": "/nova/index.html?symbol=002235&day=2026-12-25&signal=44faec63cfe748c00d9ce1a9ce69e9c124fe377523cf7d6293f64a161d1774a9#/opportunities/intraday",
+   "read": [],
+   "blocked": [],
+   "errors": [],
+   "http": 200,
+   "entryDigest": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+   "buttons": 0,
+   "hasPublicText": true,
+   "hasRiskText": false,
+   "overflow": 0
+  },
+  {
+   "id": "a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "at": "2026-12-26T07:49:42.891+00:00",
+   "role": "edit",
+   "width": 1440,
+   "entry": "/nova/index.html?symbol=002235&day=2026-12-25&signal=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e#/opportunities/intraday",
+   "read": [
+    {
+     "at": "2026-12-26T07:49:43.928+00:00",
+     "method": "GET",
+     "path": "/api/signals/evidence",
+     "status": 200,
+     "query": {
+      "code": "002235",
+      "date": "2026-12-25"
+     }
+    }
+   ],
+   "blocked": [],
+   "errors": [],
+   "http": 200,
+   "entryDigest": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+   "receipt": "历史归档，未经独立认证，不作当前交易依据 · 触发 2026/12/25 11:27:24.553 · isolation-control-v1 · 隔离条件1 · 原报价 7.25 元 · sina · 行情 2026/12/25 11:27:22.553 · 接收 2026/12/25 11:27:24.499 · 风险 隔离风险1 · 失效条件 隔离失效条件1 · 触及涨停区间 9.85 >= 9.75（isolated-rule:limit-price，计算 2026/12/25 11:27:24.553）；板块梯队或资金背书 1 >= 1（isolated-rule:sector-or-flow，计算 2026/12/25 11:27:24.553） · 证据不完整 · INCOMPLETE_TRIGGER_CONDITIONS、STRATEGY_DEPENDENCIES_UNVERIFIED、NO_FROZEN_KLINE、NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN、QUOTE_USE_NOT_ELIGIBLE_OR_UNKNOWN",
+   "failed": [],
+   "otherRisk": false,
+   "overflow": 0
+  },
+  {
+   "id": "a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "at": "2026-12-26T07:49:44.152+00:00",
+   "role": "view",
+   "width": 1440,
+   "entry": "/nova/index.html?symbol=002235&day=2026-12-25&signal=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e#/opportunities/intraday",
+   "read": [],
+   "blocked": [],
+   "errors": [],
+   "http": 200,
+   "entryDigest": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+   "buttons": 0,
+   "hasPublicText": true,
+   "hasRiskText": false,
+   "overflow": 0
+  },
+  {
+   "id": "a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "at": "2026-12-26T07:49:46.353+00:00",
+   "role": "edit",
+   "width": 390,
+   "entry": "/nova/index.html?symbol=002235&day=2026-12-25&signal=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e#/opportunities/intraday",
+   "read": [
+    {
+     "at": "2026-12-26T07:49:47.283+00:00",
+     "method": "GET",
+     "path": "/api/signals/evidence",
+     "status": 200,
+     "query": {
+      "code": "002235",
+      "date": "2026-12-25"
+     }
+    }
+   ],
+   "blocked": [],
+   "errors": [],
+   "http": 200,
+   "entryDigest": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+   "receipt": "历史归档，未经独立认证，不作当前交易依据 · 触发 2026/12/25 11:27:24.553 · isolation-control-v1 · 隔离条件1 · 原报价 7.25 元 · sina · 行情 2026/12/25 11:27:22.553 · 接收 2026/12/25 11:27:24.499 · 风险 隔离风险1 · 失效条件 隔离失效条件1 · 触及涨停区间 9.85 >= 9.75（isolated-rule:limit-price，计算 2026/12/25 11:27:24.553）；板块梯队或资金背书 1 >= 1（isolated-rule:sector-or-flow，计算 2026/12/25 11:27:24.553） · 证据不完整 · INCOMPLETE_TRIGGER_CONDITIONS、STRATEGY_DEPENDENCIES_UNVERIFIED、NO_FROZEN_KLINE、NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN、QUOTE_USE_NOT_ELIGIBLE_OR_UNKNOWN",
+   "failed": [],
+   "otherRisk": false,
+   "overflow": 0
+  },
+  {
+   "id": "a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e",
+   "at": "2026-12-26T07:49:47.396+00:00",
+   "role": "view",
+   "width": 390,
+   "entry": "/nova/index.html?symbol=002235&day=2026-12-25&signal=a34f421ae677d83246d3ae8d17e93d9e48b4ce801778cd2ccd64a09291e46f2e#/opportunities/intraday",
+   "read": [],
+   "blocked": [],
+   "errors": [],
+   "http": 200,
+   "entryDigest": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+   "buttons": 0,
+   "hasPublicText": true,
+   "hasRiskText": false,
+   "overflow": 0
+  }
+ ],
+ "marketSample": null
+}
