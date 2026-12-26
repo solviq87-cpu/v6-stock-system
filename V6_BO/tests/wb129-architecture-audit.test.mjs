@@ -22,7 +22,7 @@ const FROZEN = Object.freeze({
   diagnosticFiles: 456,
   diagnosticFingerprint: 'd5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9',
   signalFiles: 25,
-  signalFingerprint: '170037148ad2dceb2d055ec901c1c6644bc67e70aac4eacfd72a1e8b0ec87aed',
+  signalFingerprint: '208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9',
   seeds: 26,
 });
 const PATTERNS = [
@@ -313,7 +313,7 @@ test('冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模
   // Verify the exact Phoenix server and independently recover the previous WB129
   // fingerprint by replacing just this digest. All other 24 inputs must be identical.
   const server = sm.files.find(f=>f.path==='server.js');
-  assert.equal(server.sha256, '19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed');
+  assert.equal(server.sha256, '896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e');
   const previous = sm.files.map(f=>f===server?{...f,sha256:'10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2'}:f);
   assert.equal(sha(JSON.stringify({schemaVersion:sm.schemaVersion,status:sm.status,files:previous})),
     '7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11');
@@ -387,10 +387,25 @@ test('1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 �
   assert.equal(sha(JSON.stringify(manifest)),'43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e');
 });
 
-test('Manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest',()=>{
+function beforeAlignedTracing(){
+  const current=fs.readFileSync(path.join(BO_ROOT,'server.js'),'utf8');
+  const start=current.indexOf('  // Register the scheduled callback now');
+  const end=current.indexOf('  // ⛔ if 轮',start);
+  assert.ok(start>0 && end>start);
+  const legacy=current.slice(0,start)+[
+    '  setTimeout(()=>{',
+    "    tracedInterval('allstocks',baseRound,REFRESH_LAYERS.allMarket.producerMs);",
+    '    return baseRound();',
+    "  },require('./src/core/refresh-cadence').nextBaseDelay(Date.now()));",
+    ''
+  ].join('\n')+current.slice(end);
+  return legacy;
+}
+
+test('Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest',()=>{
   const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(BO_ROOT);
   assert.equal(fingerprint,FROZEN.signalFingerprint);
-  const candidate=require('node:fs').readFileSync(require('node:path').join(BO_ROOT,'server.js'),'utf8');
+  const candidate=beforeAlignedTracing();
   const source=require('node:child_process').execFileSync('git',[
     'show','12dc1a96d7c8bb3ac9d13c4a4dea72049991df31:V6_BO/server.js'
   ],{cwd:BO_ROOT,encoding:'utf8',maxBuffer:8*1024*1024});
@@ -429,4 +444,15 @@ test('Manual wash and watch identity bindings are the only deltas from the froze
   prior.files=prior.files.map(f=>f===server?{...f,sha256:restored}:f);
   assert.equal(restored,'1aae3b89bc4131d25ba4ded2f99e974af1058b93a3925787b9cd07870c44f549');
   assert.equal(digest(JSON.stringify(prior)),'533552d6d8614ce693a37d7dff3b559ec662b6447f430b3418b5c430fdcd0d17');
+});
+
+test('the aligned first callback changes only the timer adapter in the frozen Phoenix server',()=>{
+  const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(BO_ROOT);
+  assert.equal(fingerprint,FROZEN.signalFingerprint);
+  const legacy=beforeAlignedTracing();
+  const digest=crypto.createHash('sha256').update(legacy).digest('hex');
+  assert.equal(digest,'19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed');
+  prior.files=prior.files.map(f=>f.path==='server.js'?{...f,sha256:digest}:f);
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),
+    '170037148ad2dceb2d055ec901c1c6644bc67e70aac4eacfd72a1e8b0ec87aed');
 });

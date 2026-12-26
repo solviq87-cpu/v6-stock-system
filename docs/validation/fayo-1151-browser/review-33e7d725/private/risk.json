@@ -1,0 +1,165 @@
+{
+  "base": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "sources": {
+    "tianshu.html": "7b9aac7c37e7035e941ad8d9ad85650b0557c93894ed683c09f1baa06db4535b",
+    "account-readout.mjs": "3bfdf1dd9897d1d5660723c77544c283b78b483a117ce5fb3b62bb2c90122c63"
+  },
+  "snapshot": "0e68cff9016f842566b44e8f",
+  "day": "2026-12-22",
+  "archiveHash": "5447f109c521261f8a639aaac04924a6e234be6dff59b7603f41a4a12366f362",
+  "entries": [
+    {
+      "code": "600884",
+      "entry": "/",
+      "role": "edit",
+      "price": 9.85,
+      "record": "42921937f2175889652ecd41963da50ba37c2ec7d8e77ef914fc40c1be5b0e0b",
+      "checks": [
+        {
+          "kind": "sector",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        },
+        {
+          "kind": "previous-close",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        }
+      ],
+      "revision": 1,
+      "status": 200,
+      "rendered": "当前模拟账户策略未要求这些证据\n账户\n策略跟踪模拟账本 pool · 未连接券商\n核对范围\n600884 · 2026-12-22\n核对版本\n账户版本 1 · 规则版本 未配置\n核对结论\n当前策略未要求这两类凭据，不代表执行风险已通过。\n核对时间\n2026-12-22 22:50:20 北京时间\n行业归属\n未要求 · 不适用\n前收盘价\n未要求 · 不适用",
+      "rawHash": "aea9bc21dc54a6775a69f8570482a5d2c49aad13b90e5199e4a0722657c14136"
+    },
+    {
+      "code": "600797",
+      "entry": "/",
+      "role": "edit",
+      "price": 8.51,
+      "record": "51b484b47ee9785b5b24252e54c759b5287f61a53ea8f7ce146cf5f174422c90",
+      "checks": [
+        {
+          "kind": "sector",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        },
+        {
+          "kind": "previous-close",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        }
+      ],
+      "revision": 1,
+      "status": 200,
+      "rendered": "当前模拟账户策略未要求这些证据\n账户\n策略跟踪模拟账本 pool · 未连接券商\n核对范围\n600797 · 2026-12-22\n核对版本\n账户版本 1 · 规则版本 未配置\n核对结论\n当前策略未要求这两类凭据，不代表执行风险已通过。\n核对时间\n2026-12-22 22:50:22 北京时间\n行业归属\n未要求 · 不适用\n前收盘价\n未要求 · 不适用",
+      "rawHash": "d157ec0b032fd4eb60cae843bf6191152c56ea4529a3efeb534547400d019e9a"
+    },
+    {
+      "code": "688577",
+      "entry": "/",
+      "role": "edit",
+      "price": 53.74,
+      "record": "cb4e960ed5ccd491351a5c09bd2816c61f321482cdf1b2ff3562d22bacd28ce0",
+      "checks": [
+        {
+          "kind": "sector",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        },
+        {
+          "kind": "previous-close",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        }
+      ],
+      "revision": 1,
+      "status": 200,
+      "rendered": "当前模拟账户策略未要求这些证据\n账户\n策略跟踪模拟账本 pool · 未连接券商\n核对范围\n688577 · 2026-12-22\n核对版本\n账户版本 1 · 规则版本 未配置\n核对结论\n当前策略未要求这两类凭据，不代表执行风险已通过。\n核对时间\n2026-12-22 22:50:25 北京时间\n行业归属\n未要求 · 不适用\n前收盘价\n未要求 · 不适用",
+      "rawHash": "084f7c08259983756681245dce151f0888b6503c83b595bac9583faa2a887709"
+    },
+    {
+      "code": "600884",
+      "entry": "/m",
+      "role": "edit",
+      "price": 9.85,
+      "record": "42921937f2175889652ecd41963da50ba37c2ec7d8e77ef914fc40c1be5b0e0b",
+      "checks": [
+        {
+          "kind": "sector",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        },
+        {
+          "kind": "previous-close",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        }
+      ],
+      "revision": 1,
+      "status": 200,
+      "rendered": "当前模拟账户策略未要求这些证据\n账户\n策略跟踪模拟账本 pool · 未连接券商\n核对范围\n600884 · 2026-12-22\n核对版本\n账户版本 1 · 规则版本 未配置\n核对结论\n当前策略未要求这两类凭据，不代表执行风险已通过。\n核对时间\n2026-12-22 22:50:31 北京时间\n行业归属\n未要求 · 不适用\n前收盘价\n未要求 · 不适用",
+      "rawHash": "46ae74477cb94f423da0b6aba73da5c79d20e289ae3602485f2a26961b530cca"
+    },
+    {
+      "code": "600797",
+      "entry": "/m",
+      "role": "edit",
+      "price": 8.51,
+      "record": "51b484b47ee9785b5b24252e54c759b5287f61a53ea8f7ce146cf5f174422c90",
+      "checks": [
+        {
+          "kind": "sector",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        },
+        {
+          "kind": "previous-close",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        }
+      ],
+      "revision": 1,
+      "status": 200,
+      "rendered": "当前模拟账户策略未要求这些证据\n账户\n策略跟踪模拟账本 pool · 未连接券商\n核对范围\n600797 · 2026-12-22\n核对版本\n账户版本 1 · 规则版本 未配置\n核对结论\n当前策略未要求这两类凭据，不代表执行风险已通过。\n核对时间\n2026-12-22 22:50:34 北京时间\n行业归属\n未要求 · 不适用\n前收盘价\n未要求 · 不适用",
+      "rawHash": "f25ed6fc0f84565e62396f867b2e642d4e46f45637369e39ee11bbe3ab23e558"
+    },
+    {
+      "code": "688577",
+      "entry": "/m",
+      "role": "edit",
+      "price": 53.74,
+      "record": "cb4e960ed5ccd491351a5c09bd2816c61f321482cdf1b2ff3562d22bacd28ce0",
+      "checks": [
+        {
+          "kind": "sector",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        },
+        {
+          "kind": "previous-close",
+          "required": false,
+          "ready": true,
+          "reasonCodes": []
+        }
+      ],
+      "revision": 1,
+      "status": 200,
+      "rendered": "当前模拟账户策略未要求这些证据\n账户\n策略跟踪模拟账本 pool · 未连接券商\n核对范围\n688577 · 2026-12-22\n核对版本\n账户版本 1 · 规则版本 未配置\n核对结论\n当前策略未要求这两类凭据，不代表执行风险已通过。\n核对时间\n2026-12-22 22:50:36 北京时间\n行业归属\n未要求 · 不适用\n前收盘价\n未要求 · 不适用",
+      "rawHash": "602c2992662d3a840447c9a4c469271c1245dbf61268268b7af1e130c26c97d9"
+    }
+  ],
+  "historicalOnly": true,
+  "physicalDevice": false,
+  "notifications": 0
+}

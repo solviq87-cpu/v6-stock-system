@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, TimeoutError as BrowserTimeout
 
 
-def audit(page, base, click, role):
+def audit(page, base, click, role, *, extra_reads=(), inspect=None):
     paths=[]
     def received(response):
         url=urlsplit(response.url)
@@ -62,7 +62,7 @@ def audit(page, base, click, role):
         if anchor and page.locator('#'+anchor).is_visible():
             item['state']='anchor-visible'
         read=view.locator('[data-card-load='+cid+']:visible').first
-        if cid in {'C17','C20','C21','C23','C24','C26','C33','C37','C38','C40'} and read.is_visible() and read.is_enabled():
+        if (cid in extra_reads or cid in {'C17','C20','C21','C23','C24','C26','C33','C37','C38','C40'}) and read.is_visible() and read.is_enabled():
             before=time.monotonic()
             click(read)
             box=page.locator('#cardData-'+cid)
@@ -76,6 +76,8 @@ def audit(page, base, click, role):
                     text=box.inner_text()
                     item['status']=page.locator('#stamp-'+cid).inner_text()[:64] if page.locator('#stamp-'+cid).count() else None
                     item.update(state='readout',digest=hashlib.sha256(text.encode()).hexdigest(),length=len(text))
+                    if inspect is not None:
+                        inspect(cid, box, text, item)
                     if cid=='C38' and role=='view':
                         assert '涨幅异动明细仅编辑身份可见' in text
                         assert not any(path=='/api/abnormal-move' for _,path,_ in paths[start:])

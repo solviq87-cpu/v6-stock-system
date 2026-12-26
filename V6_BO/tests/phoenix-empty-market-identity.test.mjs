@@ -38,3 +38,28 @@ test('C38 checks both current authenticated role and watch permission before pri
   assert.deepEqual(calls,role==='edit'&&watchRole==='edit'?['fast','private?max=100']:['fast']);
  }
 });
+
+const renderer=html.slice(html.indexOf('card: function(cardId){'),html.indexOf('\n  };\n  API.ledger.riskEvidence'));
+function invokeCard(id, selection) {
+ const calls=[];
+ const record=async()=>{calls.push(id);return {status:'error',error:{code:'SERVER_PROBE'}}};
+ const api=runInNewContext('({'+renderer+'})',{
+  CFG:{mode:'live'},readSelection:()=>selection,envelope:(data,status,error)=>({data,status,error}),
+  API:{system:{cache:record,models:record,releases:record},research:{assistant:record}}
+ });
+ return api.card(id).then(result=>({calls,code:result.error.code}));
+}
+test('viewer, stale role or missing authority cannot start private card requests',async()=>{
+ for(const id of ['C31','C32','C35','C39']){
+  for(const selection of [
+   {stateRole:'view',identity:{trusted:true}},
+   {stateRole:'edit',market:{raw:{sessionRole:'view'}}},
+   {stateRole:null,market:{raw:{sessionRole:'edit'}}},
+   {stateRole:'edit',identity:{role:'只读身份'}},
+  ])assert.deepEqual(await invokeCard(id,selection),{calls:[],code:'READ_ONLY'},id);
+ }
+});
+test('an authenticated editor without quotes can still query capacity, model, releases and assistant',async()=>{
+ for(const id of ['C31','C32','C35','C39'])
+  assert.deepEqual(await invokeCard(id,{stateRole:'edit',identity:{trusted:true}}),{calls:[id],code:'SERVER_PROBE'},id);
+});

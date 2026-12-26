@@ -168,6 +168,6 @@ test('真实输入档案与冻结接口未变', () => {
   const s = buildSignalRuleSourceManifest(V6);
   assert.equal(s.status, 'complete');
   assert.equal(s.files.length, 25);
-  assert.equal(s.fingerprint, '170037148ad2dceb2d055ec901c1c6644bc67e70aac4eacfd72a1e8b0ec87aed');
+  assert.equal(s.fingerprint, '208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9');
   assert.equal(SEEDS.length, 26);
 });

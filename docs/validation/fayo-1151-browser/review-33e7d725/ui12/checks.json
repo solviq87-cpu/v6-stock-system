@@ -1,0 +1,119 @@
+{
+  "ids": [
+    "UI12"
+  ],
+  "signed": false,
+  "scope": "C07–C11 and C25 isolated settings and inspection readbacks. No real channel, delivery, device, account or system acceptance.",
+  "base": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "evidence": {
+    "docs/validation/fayo-1149-policy247.json": "20a8ee616148e44ba3ad9f2314462f7fb461bb6c4f5d836f0a8386b72ec2e5cc",
+    "docs/validation/fayo-1149-channel217.json": "cb00a2f522c64dec7a6efb9675b194effc6d77d16405eedb32f489289c990bef",
+    "docs/validation/fayo-1151-browser/review-33e7d725/ui12/holding-mute.json": "e21b0570d60b979741dbe849e30915b8072bcb1bacc177c1af142f28b6eadbea",
+    "docs/validation/fayo-1151-browser/review-33e7d725/ui12/frozen-inspection.json": "0eec3b9646f5ec7b14798d4217922d627cb286ca571e493b3a4c64df3a6ea470",
+    "docs/validation/fayo-1149-paper-revisions-193.json": "815b6a6048e79b8379df2e3b73c247659fd446fe8179e13a6e8a8a2179d3e52e",
+    "docs/validation/fayo-1151-browser/review-33e7d725/ui12/maintenance-permissions.json": "9d709205de52379c86798d95d2b85d8a57dfa906e9199e69eca7b375dc624e2c",
+    "docs/validation/fayo-1149-logs239.json": "3d575c3f1912a7911f8a1317bf21b93df2ad3de45997e7ea174c6a24fb1e6e51"
+  },
+  "code": {
+    "V6_BO/public/nova/tianshu.html": "7b9aac7c37e7035e941ad8d9ad85650b0557c93894ed683c09f1baa06db4535b",
+    "V6_BO/public/nova/operations.js": "b382119e73bc103a866380f2b8eb200548776780e889d3d3698836002e57330b",
+    "V6_BO/public/nova/account-readout.mjs": "3bfdf1dd9897d1d5660723c77544c283b78b483a117ce5fb3b62bb2c90122c63",
+    "V6_BO/server.js": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e",
+    "V6_BO/scripts/verify-holding-mute.py": "df7e4bcb9e424f3d8a3e63c01752d63b068ace014e108bbacde26e04bfc39f60",
+    "V6_BO/scripts/verify-frozen-inspection.py": "59c1bdb98cf7ea92dc1e2d978bf5174442d662cf45210e763b61ce3c33c7cdfa",
+    "V6_BO/scripts/verify-maintenance-permissions.py": "eb04debe2b523aa77e35982667b787c2bc0f86b499d1fa8723cc0c9ba52194fe"
+  },
+  "checks": [
+    {
+      "width": 1440,
+      "settingsVersions": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "channelInterruption": [
+        "post",
+        "readback"
+      ],
+      "holdingVersions": [
+        "b75bd9f53d0141943d8a0e0abfbecef5b79d5d2a9b265004e03c745bc10066d4",
+        "c2fde0c33e525f50e6501af4f82fc955ec71a2f63b45919d3c008d46ee8f3946"
+      ],
+      "inspection": {
+        "width": 1440,
+        "entry": "/",
+        "time": "14:42:49",
+        "fired": 0,
+        "serverWrites": 1,
+        "canceledWrites": 0,
+        "cards": [
+          "C09",
+          "C08",
+          "C07"
+        ],
+        "interceptedMissing": "fired",
+        "priorCleared": true
+      },
+      "paperActions": [
+        "setInitialKeep",
+        "reset",
+        "setInitial"
+      ],
+      "logReadback": {
+        "width": 1440,
+        "initial": 6,
+        "filteredTotal": 8,
+        "recovered": 8,
+        "sentToday": 0,
+        "cleared": true
+      }
+    },
+    {
+      "width": 390,
+      "settingsVersions": [
+        3,
+        3,
+        4,
+        5
+      ],
+      "channelInterruption": [
+        "post",
+        "readback"
+      ],
+      "holdingVersions": [
+        "b75bd9f53d0141943d8a0e0abfbecef5b79d5d2a9b265004e03c745bc10066d4",
+        "c2fde0c33e525f50e6501af4f82fc955ec71a2f63b45919d3c008d46ee8f3946"
+      ],
+      "inspection": {
+        "width": 390,
+        "entry": "/m",
+        "time": "14:42:59",
+        "fired": 0,
+        "serverWrites": 1,
+        "canceledWrites": 0,
+        "cards": [
+          "C09",
+          "C08",
+          "C07"
+        ],
+        "interceptedMissing": "time",
+        "priorCleared": true
+      },
+      "paperActions": [
+        "setInitialKeep",
+        "reset",
+        "setInitial"
+      ],
+      "logReadback": {
+        "width": 390,
+        "initial": 4,
+        "filteredTotal": 6,
+        "recovered": 6,
+        "sentToday": 0,
+        "cleared": true
+      }
+    }
+  ],
+  "delivery": false
+}

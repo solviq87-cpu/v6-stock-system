@@ -1,0 +1,415 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "archiveCommit": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+  "archiveDay": "2026-12-25",
+  "stockSnapshot": {
+    "version": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+    "at": 1798181452693,
+    "file": "stocks-1798181452693.json",
+    "sha256": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02"
+  },
+  "sourceManifest": "acdd2fbe060cc13cda1008015d6361a43865130885163efbd1eb41f50cfbe7c0",
+  "originalNews": 100,
+  "scope": "Isolated original candidate, actual stock news evidence and fresh supplier columns. Archived prices only identify securities; no live trading, no historical clock, no alert dispatch, no cross-run count.",
+  "roles": [
+    {
+      "entry": "/",
+      "role": "edit",
+      "width": 1440,
+      "items": [
+        {
+          "code": "002146",
+          "http": 200,
+          "response": {
+            "ok": true,
+            "schemaVersion": 1,
+            "code": "002146",
+            "status": "blocked",
+            "canRecommend": false,
+            "reason": "CURRENT_NEGATIVE_NEWS",
+            "matches": [
+              {
+                "eventId": "202612253963698477",
+                "eventHash": "52ce80678c1b0c444d9088e56ab9bf2f3a9ab828d3786c53966f72528aac0a91",
+                "source": "eastmoney-fast-news",
+                "publishedAt": 1798131382000,
+                "receivedAt": 1798176852178,
+                "knownAt": 1798176852178,
+                "association": "direct-security",
+                "sectors": [],
+                "sectorBasis": []
+              },
+              {
+                "eventId": "202612263964718371",
+                "eventHash": "6a3466753ac02bb6e1b6e61fd6e6e8c3371b355fcaf9836445b6295c94e6c9eb",
+                "source": "eastmoney-fast-news",
+                "publishedAt": 1798239600000,
+                "receivedAt": 1798266368726,
+                "knownAt": 1798266368726,
+                "association": "direct-security",
+                "sectors": [],
+                "sectorBasis": []
+              }
+            ],
+            "issuerDisclosureReview": {
+              "status": "not-observed",
+              "documentCount": 0,
+              "documents": [],
+              "limited": false,
+              "complete": false,
+              "riskConfirmed": false,
+              "canTrade": false,
+              "canNotify": false,
+              "scope": "direct-security-current-original-disclosure-three-calendar-days"
+            },
+            "checkedAt": 1798266370605,
+            "coverageStatus": "available",
+            "coverageRequired": true,
+            "snapshotCheckedAt": 1798266369068,
+            "sectorAssociation": {
+              "status": "unknown",
+              "values": [],
+              "basis": []
+            },
+            "scope": "direct-security-and-explicit-sector",
+            "verified": false,
+            "coverage": {
+              "schemaVersion": 1,
+              "status": "available",
+              "source": "eastmoney-fast-news",
+              "checkedAt": 1798266369068,
+              "validUntil": 1798266669068,
+              "columnsComplete": true,
+              "decisionScope": "direct-security-and-explicit-sector",
+              "sourceCoverage": "two-configured-news-columns-only",
+              "verified": false
+            }
+          },
+          "hash": "cdd0091a30a6c4df2298cdb9a749ee6957d3af0a4d1fb39869a19b6e43c5297d",
+          "text": "002146 · 东方财富两栏快讯（未经独立认证） · 2026-12-26 14:26:09 北京时间 · 利空命中 2 条，暂停推荐 · 板块归属未知 · 未观察到公告原件 · 个股 · 发布 2026-12-26 07:00:00 · 本地可知 2026-12-26 14:26:08 · 凭证 6a3466753ac0 · 个股 · 发布 2026-12-25 00:56:22 · 本地可知 2026-12-25 13:34:12 · 凭证 52ce80678c1b",
+          "checked": true
+        },
+        {
+          "code": "600537",
+          "http": 200,
+          "response": {
+            "ok": true,
+            "schemaVersion": 1,
+            "code": "600537",
+            "status": "blocked",
+            "canRecommend": false,
+            "reason": "CURRENT_NEGATIVE_NEWS",
+            "matches": [
+              {
+                "eventId": "202612243963580220",
+                "eventHash": "4b4267dbf567bd0628af76c94beaf49ab5a2e47342a95d0a4fc3dce03aee61ec",
+                "source": "eastmoney-fast-news",
+                "publishedAt": 1798151417000,
+                "receivedAt": 1798176852178,
+                "knownAt": 1798176852178,
+                "association": "direct-security",
+                "sectors": [],
+                "sectorBasis": []
+              }
+            ],
+            "issuerDisclosureReview": {
+              "status": "not-observed",
+              "documentCount": 0,
+              "documents": [],
+              "limited": false,
+              "complete": false,
+              "riskConfirmed": false,
+              "canTrade": false,
+              "canNotify": false,
+              "scope": "direct-security-current-original-disclosure-three-calendar-days"
+            },
+            "checkedAt": 1798266372437,
+            "coverageStatus": "available",
+            "coverageRequired": true,
+            "snapshotCheckedAt": 1798266369068,
+            "sectorAssociation": {
+              "status": "unknown",
+              "values": [],
+              "basis": []
+            },
+            "scope": "direct-security-and-explicit-sector",
+            "verified": false,
+            "coverage": {
+              "schemaVersion": 1,
+              "status": "available",
+              "source": "eastmoney-fast-news",
+              "checkedAt": 1798266369068,
+              "validUntil": 1798266669068,
+              "columnsComplete": true,
+              "decisionScope": "direct-security-and-explicit-sector",
+              "sourceCoverage": "two-configured-news-columns-only",
+              "verified": false
+            }
+          },
+          "hash": "178414e71fa5c5d604089993571b0291449f57d4220e019ddab280be1096ae8e",
+          "text": "600537 · 东方财富两栏快讯（未经独立认证） · 2026-12-26 14:26:09 北京时间 · 利空命中 1 条，暂停推荐 · 板块归属未知 · 未观察到公告原件 · 个股 · 发布 2026-12-25 06:30:17 · 本地可知 2026-12-25 13:34:12 · 凭证 4b4267dbf567",
+          "checked": true
+        },
+        {
+          "code": "600884",
+          "http": 200,
+          "response": {
+            "ok": true,
+            "schemaVersion": 1,
+            "code": "600884",
+            "status": "available",
+            "canRecommend": true,
+            "reason": "NO_CURRENT_NEGATIVE_NEWS",
+            "matches": [],
+            "issuerDisclosureReview": {
+              "status": "not-observed",
+              "documentCount": 0,
+              "documents": [],
+              "limited": false,
+              "complete": false,
+              "riskConfirmed": false,
+              "canTrade": false,
+              "canNotify": false,
+              "scope": "direct-security-current-original-disclosure-three-calendar-days"
+            },
+            "checkedAt": 1798266373333,
+            "coverageStatus": "available",
+            "coverageRequired": true,
+            "snapshotCheckedAt": 1798266369068,
+            "sectorAssociation": {
+              "status": "unknown",
+              "values": [],
+              "basis": []
+            },
+            "scope": "direct-security-and-explicit-sector",
+            "verified": false,
+            "coverage": {
+              "schemaVersion": 1,
+              "status": "available",
+              "source": "eastmoney-fast-news",
+              "checkedAt": 1798266369068,
+              "validUntil": 1798266669068,
+              "columnsComplete": true,
+              "decisionScope": "direct-security-and-explicit-sector",
+              "sourceCoverage": "two-configured-news-columns-only",
+              "verified": false
+            }
+          },
+          "hash": "9853c40785d03032a0823016190b5752427346aab35b76c1d98b198521599778",
+          "text": "600884 · 东方财富两栏快讯（未经独立认证） · 2026-12-26 14:26:09 北京时间 · 两栏中未匹配到当前利空，不能据此判定安全 · 板块归属未知 · 未观察到公告原件",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "entry": "/m",
+      "role": "view",
+      "width": 390,
+      "items": [
+        {
+          "code": "002146",
+          "http": 200,
+          "response": {
+            "ok": true,
+            "schemaVersion": 1,
+            "code": "002146",
+            "status": "blocked",
+            "canRecommend": false,
+            "reason": "CURRENT_NEGATIVE_NEWS",
+            "matches": [
+              {
+                "eventId": "202612253963698477",
+                "eventHash": "52ce80678c1b0c444d9088e56ab9bf2f3a9ab828d3786c53966f72528aac0a91",
+                "source": "eastmoney-fast-news",
+                "publishedAt": 1798131382000,
+                "receivedAt": 1798176852178,
+                "knownAt": 1798176852178,
+                "association": "direct-security",
+                "sectors": [],
+                "sectorBasis": []
+              },
+              {
+                "eventId": "202612263964718371",
+                "eventHash": "6a3466753ac02bb6e1b6e61fd6e6e8c3371b355fcaf9836445b6295c94e6c9eb",
+                "source": "eastmoney-fast-news",
+                "publishedAt": 1798239600000,
+                "receivedAt": 1798266368726,
+                "knownAt": 1798266368726,
+                "association": "direct-security",
+                "sectors": [],
+                "sectorBasis": []
+              }
+            ],
+            "issuerDisclosureReview": {
+              "status": "not-observed",
+              "documentCount": 0,
+              "documents": [],
+              "limited": false,
+              "complete": false,
+              "riskConfirmed": false,
+              "canTrade": false,
+              "canNotify": false,
+              "scope": "direct-security-current-original-disclosure-three-calendar-days"
+            },
+            "checkedAt": 1798266375201,
+            "coverageStatus": "available",
+            "coverageRequired": true,
+            "snapshotCheckedAt": 1798266369068,
+            "sectorAssociation": {
+              "status": "unknown",
+              "values": [],
+              "basis": []
+            },
+            "scope": "direct-security-and-explicit-sector",
+            "verified": false,
+            "coverage": {
+              "schemaVersion": 1,
+              "status": "available",
+              "source": "eastmoney-fast-news",
+              "checkedAt": 1798266369068,
+              "validUntil": 1798266669068,
+              "columnsComplete": true,
+              "decisionScope": "direct-security-and-explicit-sector",
+              "sourceCoverage": "two-configured-news-columns-only",
+              "verified": false
+            }
+          },
+          "hash": "5d45a5ba7c77b2f5d9b58358807717d88352616ef65abd6b2fd424466a9b1d03",
+          "text": "002146 · 东方财富两栏快讯（未经独立认证） · 2026-12-26 14:26:09 北京时间 · 利空命中 2 条，暂停推荐 · 板块归属未知 · 未观察到公告原件 · 个股 · 发布 2026-12-26 07:00:00 · 本地可知 2026-12-26 14:26:08 · 凭证 6a3466753ac0 · 个股 · 发布 2026-12-25 00:56:22 · 本地可知 2026-12-25 13:34:12 · 凭证 52ce80678c1b",
+          "checked": true
+        },
+        {
+          "code": "600537",
+          "http": 200,
+          "response": {
+            "ok": true,
+            "schemaVersion": 1,
+            "code": "600537",
+            "status": "blocked",
+            "canRecommend": false,
+            "reason": "CURRENT_NEGATIVE_NEWS",
+            "matches": [
+              {
+                "eventId": "202612243963580220",
+                "eventHash": "4b4267dbf567bd0628af76c94beaf49ab5a2e47342a95d0a4fc3dce03aee61ec",
+                "source": "eastmoney-fast-news",
+                "publishedAt": 1798151417000,
+                "receivedAt": 1798176852178,
+                "knownAt": 1798176852178,
+                "association": "direct-security",
+                "sectors": [],
+                "sectorBasis": []
+              }
+            ],
+            "issuerDisclosureReview": {
+              "status": "not-observed",
+              "documentCount": 0,
+              "documents": [],
+              "limited": false,
+              "complete": false,
+              "riskConfirmed": false,
+              "canTrade": false,
+              "canNotify": false,
+              "scope": "direct-security-current-original-disclosure-three-calendar-days"
+            },
+            "checkedAt": 1798266375823,
+            "coverageStatus": "available",
+            "coverageRequired": true,
+            "snapshotCheckedAt": 1798266369068,
+            "sectorAssociation": {
+              "status": "unknown",
+              "values": [],
+              "basis": []
+            },
+            "scope": "direct-security-and-explicit-sector",
+            "verified": false,
+            "coverage": {
+              "schemaVersion": 1,
+              "status": "available",
+              "source": "eastmoney-fast-news",
+              "checkedAt": 1798266369068,
+              "validUntil": 1798266669068,
+              "columnsComplete": true,
+              "decisionScope": "direct-security-and-explicit-sector",
+              "sourceCoverage": "two-configured-news-columns-only",
+              "verified": false
+            }
+          },
+          "hash": "b3136caa14d0e94d0d365627ccff23675b6846cea6a685f52a1f1b0235b52c5d",
+          "text": "600537 · 东方财富两栏快讯（未经独立认证） · 2026-12-26 14:26:09 北京时间 · 利空命中 1 条，暂停推荐 · 板块归属未知 · 未观察到公告原件 · 个股 · 发布 2026-12-25 06:30:17 · 本地可知 2026-12-25 13:34:12 · 凭证 4b4267dbf567",
+          "checked": true
+        },
+        {
+          "code": "600884",
+          "http": 200,
+          "response": {
+            "ok": true,
+            "schemaVersion": 1,
+            "code": "600884",
+            "status": "available",
+            "canRecommend": true,
+            "reason": "NO_CURRENT_NEGATIVE_NEWS",
+            "matches": [],
+            "issuerDisclosureReview": {
+              "status": "not-observed",
+              "documentCount": 0,
+              "documents": [],
+              "limited": false,
+              "complete": false,
+              "riskConfirmed": false,
+              "canTrade": false,
+              "canNotify": false,
+              "scope": "direct-security-current-original-disclosure-three-calendar-days"
+            },
+            "checkedAt": 1798266376494,
+            "coverageStatus": "available",
+            "coverageRequired": true,
+            "snapshotCheckedAt": 1798266369068,
+            "sectorAssociation": {
+              "status": "unknown",
+              "values": [],
+              "basis": []
+            },
+            "scope": "direct-security-and-explicit-sector",
+            "verified": false,
+            "coverage": {
+              "schemaVersion": 1,
+              "status": "available",
+              "source": "eastmoney-fast-news",
+              "checkedAt": 1798266369068,
+              "validUntil": 1798266669068,
+              "columnsComplete": true,
+              "decisionScope": "direct-security-and-explicit-sector",
+              "sourceCoverage": "two-configured-news-columns-only",
+              "verified": false
+            }
+          },
+          "hash": "cef65245e10f4a77bf613e12405f3c4b8b6a789c4d09ea9ca7d5ff2ef7852da3",
+          "text": "600884 · 东方财富两栏快讯（未经独立认证） · 2026-12-26 14:26:09 北京时间 · 两栏中未匹配到当前利空，不能据此判定安全 · 板块归属未知 · 未观察到公告原件",
+          "checked": true
+        }
+      ]
+    }
+  ],
+  "wire": [
+    {
+      "finished": 1798266366268,
+      "status": "200",
+      "exit": 0,
+      "url": "https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=101&sortEnd=&pageSize=100&req_trace=1798266364614101886",
+      "bytes": 71914,
+      "sha256": "47c08344241c2fd9a7fc85ef44730fac1fb56f933ef086bddbced8f0b8c6f660"
+    },
+    {
+      "finished": 1798266368714,
+      "status": "200",
+      "exit": 0,
+      "url": "https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=104&sortEnd=&pageSize=100&req_trace=17982663646331047",
+      "bytes": 67110,
+      "sha256": "cefead7a0e3b62ac3d375504f28c4d020832ad4833137e6648ad359ebbea3665"
+    }
+  ],
+  "after": 226,
+  "events": "",
+  "pass": true
+}

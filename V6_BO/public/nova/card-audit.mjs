@@ -12,7 +12,7 @@ const coveragePaths=new Set(['/api/system/readiness','/api/research/deep']);
 import {savedSectorSummary} from './research.js';
 import {riskAuditReadout} from './risk-audit.mjs';
 import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-view.mjs';
-import {cardReadIssue} from './card-read-integrity.mjs';
+import {cardReadIssue,diagnosticAuditReadout} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {retainedReviewUrl,closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
 import {radarCardCheck,radarItemFacts,receiverAuditReceipt} from './radar-card-check.mjs';
@@ -215,6 +215,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(path==='/api/stock-news-risk'&&raw?.code!==code)throw Error('新闻数据与所选证券不一致');
     let value=path==='/api/opportunity-radar/receiver'?receiverAuditReceipt(raw,date):
      path==='/api/paper/execution-score'?executionScoreReceipt(raw,results.get('/api/paper'),date):
+     path==='/api/diag'?diagnosticAuditReadout(raw):
      path==='/api/holdings'?declaredBookForReview(raw):
      path==='/api/stock-news-risk'&&raw?.status!=='unknown'?newsRiskReceipt(raw,code):
      path==='/api/investment-assistant'?assistantAuditReadout(raw):
@@ -297,7 +298,10 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
    const value=results.get(path);
    if(diagnostics.has(path))raw[path]=diagnostics.get(path);
    if(value!=null)table[path]=value;
-   const empty=path==='/api/opportunity-radar/receiver'&&value&&!['observed','valid-empty'].includes(value.result.status)?
+   const transportFailures=path==='/api/diag'&&raw[path]?.backoff?.marketRequests?.filter?.(s=>
+    s?.measurement?.rejectedBeforeStart>0||s?.measurement?.rejectedAfterStart>0);
+   const empty=transportFailures?.length?'有 '+transportFailures.length+' 个行情源记录过请求失败，详见检测中心':
+    path==='/api/opportunity-radar/receiver'&&value&&!['observed','valid-empty'].includes(value.result.status)?
       '已确认接收设置，扫描结果尚未确认':
     path==='/api/research/workspace'&&value?.result?.status==='empty'?'暂无该证券的历史研究记录':
     path==='/api/holdings'&&value?.valuationStatus==='empty'&&value.items?.length===0?'暂无手工申报持仓':

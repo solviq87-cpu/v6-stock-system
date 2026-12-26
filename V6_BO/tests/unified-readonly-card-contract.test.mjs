@@ -53,3 +53,34 @@ test('账户摘要的通知缺档不得算作完整回执',()=>{
  assert.equal(cardReadIssue('/api/decision-center/account-summary',
   {ok:true,summary:{schemaVersion:1,notice:{state:'unavailable'}}}),'rejected');
 });
+
+test('C01/C12 retain the governor’s failed transport counts without treating them as a rejected diagnostic',async()=>{
+ const {diagnosticAuditReadout:read}=await import('../public/nova/card-read-integrity.mjs');
+ const m={scope:'this-governor-instance-since-start',provider:'eastmoney',businessSuccessObserved:false,
+   providerEntitlementVerified:false,submitted:2,dispatched:2,rejectedBeforeStart:0,rejectedAfterStart:2,
+   circuit:{failures:2,lastFailureStatus:502},transports:{curl:{attempts:2,rejectedTasks:2}}};
+ const d={ok:true,at:1797951037414,ts:'2026-12-22T14:50:37.414Z',backoff:{marketRequests:[{provider:m.provider,measurement:m}]}};
+ const copy=structuredClone(d),path='/api/diag';
+ assert.equal(cardReadIssue(path,d),'rejected');
+ const projected=read(d);
+ assert.equal(cardReadIssue(path,projected),null);
+ assert.deepEqual(d,copy);
+ const seen=projected.backoff.marketRequests[0].measurement;
+ assert.equal(seen.circuit.previousHttp,502);
+ assert.equal(seen.transports.curl.unsuccessfulTasks,2);
+ assert.equal(seen.afterStartCount,2);
+ for(const id of ['C01','C12']){
+   const v=verifyCardWithTier(id,{[path]:projected},{role:'edit'});
+   assert.equal(v.fieldStates.find(f=>f.route===path&&f.field==='backoff').state,'ok');
+ }
+ for(const patch of [{provider:'other'},{scope:'other'},{businessSuccessObserved:true},{rejectedAfterStart:'2'},
+   {rejected:true},{revoked:true},{stale:true},{simulated:true},{circuit:{lastFailureStatus:502,ok:false}},
+   {transports:{curl:{rejectedTasks:2,revoked:true}}}]){
+  const bad=structuredClone(d);
+  Object.assign(bad.backoff.marketRequests[0].measurement,patch);
+  assert.ok(cardReadIssue(path,read(bad)),JSON.stringify(patch));
+ }
+ for(const patch of [{ok:false},{error:'denied'},{financial:{error:'unavailable'}},{stale:true}]){
+   assert.ok(cardReadIssue(path,read({...d,...patch})),JSON.stringify(patch));
+ }
+});

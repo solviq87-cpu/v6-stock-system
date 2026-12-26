@@ -68,3 +68,39 @@ export function cardReadIssue(path,raw){
  }
  return observationSimulated(path,evidence)?blocked:null;
 }
+
+// For C01/C12 audit only. The request governor counts earlier transport
+// failures, even when the current diagnostic read succeeds. Keep every value,
+// including failures. The native panels still receive the original JSON.
+export function diagnosticAuditReadout(raw){
+ const rows=raw?.backoff?.marketRequests;
+ if(raw?.ok!==true||!Array.isArray(rows)||!Number.isSafeInteger(raw.at)||
+    raw.at<=0||raw.at>8640000000000000||new Date(raw.at).toISOString()!==raw.ts)return raw;
+ const rename=(record,names)=>{
+  if(!record||typeof record!=='object'||Array.isArray(record))return record;
+  const out={...record};
+  for(const [key,name] of Object.entries(names)){
+   const n=record[key];
+   if(!Number.isSafeInteger(n)||n<0||Object.hasOwn(record,name)||
+      (key==='lastFailureStatus'&&n>599))continue;
+   out[name]=n;
+   delete out[key];
+  }
+  return out;
+ };
+ const marketRequests=rows.map(row=>{
+  const m=row?.measurement;
+  if(m?.scope!=='this-governor-instance-since-start'||m.provider!==row.provider||
+     !['eastmoney','tencent','sina','ths'].includes(m.provider)||
+     m.businessSuccessObserved!==false||m.providerEntitlementVerified!==false)return row;
+  const next=rename(m,{rejectedBeforeStart:'beforeStartCount',rejectedAfterStart:'afterStartCount'});
+  for(const k of ['circuit','historyCircuit'])if(m[k])next[k]=rename(m[k],{lastFailureStatus:'previousHttp'});
+  if(m.transports&&typeof m.transports==='object'&&!Array.isArray(m.transports)){
+   next.transports={...m.transports};
+   for(const k of ['node-https','curl'])if(m.transports[k])
+    next.transports[k]=rename(m.transports[k],{rejectedTasks:'unsuccessfulTasks'});
+  }
+  return {...row,measurement:next};
+ });
+ return {...raw,backoff:{...raw.backoff,marketRequests}};
+}

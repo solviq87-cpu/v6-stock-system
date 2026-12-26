@@ -103,6 +103,6 @@ def verify(browser,base,password,root,*,pair=None):
     return dict(scope='isolated-original-browser-archive',code=code,day=meta['day'],snapshot=meta['snapshotId'],
                 **build,**extra,cards=len(cards),pushCalls=0,
                 totals=dict(read=list(routes.values()).count('已读取'),exactFields=list(fields.values()).count('ok')),
-                routes=routes,fields=[[*k,v] for k,v in fields.items()])
+                routes=routes,routeReasons=reasons,fields=[[*k,v] for k,v in fields.items()])
 
 if __name__=='__main__':main(verify,prepare)

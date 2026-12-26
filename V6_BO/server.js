@@ -23888,10 +23888,13 @@ async function init() {
   const baseRound=guard('allStocks', async () => {
     if (marketDisplaySession().minute!==690 && isTradingTime()) await refreshAllStocks();
   });
-  setTimeout(()=>{
-    tracedInterval('allstocks',baseRound,REFRESH_LAYERS.allMarket.producerMs);
-    return baseRound();
-  },require('./src/core/refresh-cadence').nextBaseDelay(Date.now()));
+  // Register the scheduled callback now, including its first aligned run.
+  // Waiting for a slot can exceed the registration watchdog by several minutes.
+  tracedInterval('allstocks',baseRound,REFRESH_LAYERS.allMarket.producerMs,(run,period)=>
+    setTimeout(()=>{
+      setInterval(run,period);
+      return run();
+    },require('./src/core/refresh-cadence').nextBaseDelay(Date.now())));
   // ⛔ if 轮：A股四大指数 15s 实时 —— 市场情绪卡的秒级分量（全A基础层十分钟一轮，
   //    指数不是；两路各标各的数据时刻，挂在情绪卡上让「实时到什么程度」可见）。
   // The independent exchange-session clock starts the index collector on listen.

@@ -152,7 +152,12 @@ test('clientless guarded timers record failed scans before containment and recov
   block("  const baseRound=guard('allStocks'",'  // ⛔ if 轮')+
   block("  tracedInterval('holdings',",'  setTimeout(')+
   server.split('\n').filter(line=>/^  tracedInterval\('(pool|myrules)',/.test(line)).join('\n'),ctx);
+ const first=trace.report().tasks.find(t=>t.id==='allstocks');
+ assert.equal(first.status,'awaiting-first-callback');
+ assert.equal(first.calls,0);
+ assert.equal(timers.length,3);
  minute=690;await launch();assert.equal(attempts,0);
+ assert.equal(trace.report().tasks.find(t=>t.id==='allstocks').calls,1);
  assert.equal(timers.length,4);
  minute=600;
  await Promise.all(timers.map(run=>run()));

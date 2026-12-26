@@ -44,7 +44,7 @@ test('server timers and source cadence calls consume the SSOT, no drift literals
  assert.match(server,/require\('\.\/src\/core\/refresh-cadence'\)/);
  assert.match(server,/const TICK_MS = REFRESH_LAYERS\.focus\.producerMs/);
  assert.match(server,/const SECTORS_ZT_MS = REFRESH_LAYERS\.limitPool\.producerMs/);
- assert.match(server,/tracedInterval\('allstocks'[^\n]*REFRESH_LAYERS\.allMarket\.producerMs\)/);
+ assert.match(server,/tracedInterval\('allstocks',baseRound,REFRESH_LAYERS\.allMarket\.producerMs,\(run,period\)=>\s*setTimeout\(\(\)=>\{\s*setInterval\(run,period\);\s*return run\(\);\s*\},require\('\.\/src\/core\/refresh-cadence'\)\.nextBaseDelay\(Date\.now\(\)\)\)/);
  assert.match(server,/tracedInterval\('global'[^\n]*REFRESH_LAYERS\.global\.producerMs\)/);
  for(const key of Object.keys(SOURCE_CADENCE_MS))
   assert.ok(server.includes(`SOURCE_CADENCE_MS['${key}']`),key+' wired from SSOT');

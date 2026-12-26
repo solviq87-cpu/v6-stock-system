@@ -1,0 +1,25 @@
+{
+  "scope": "Only showDiagnosticReceipt changed after risk and UI12. Reverse these exact edits to compare the tested asset.",
+  "file": "V6_BO/public/nova/tianshu.html",
+  "before": "7b9aac7c37e7035e941ad8d9ad85650b0557c93894ed683c09f1baa06db4535b",
+  "after": "e0a55b2301a5cb7406f65717a0f667389e57cc6c7340e8415a62bf30b30070d1",
+  "changes": [
+    "--- ",
+    "+++ ",
+    "@@ -6,2 +6,9 @@",
+    "   function count(n){return Number.isSafeInteger(n)&&n>=0?n:\"未知\"}",
+    "+  var failureHistory=Array.isArray(sources)?sources.flatMap(function(s){",
+    "+    var m=s?.measurement;",
+    "+    if(m?.scope!==\"this-governor-instance-since-start\"||m.provider!==s.provider)return [];",
+    "+    var before=m.rejectedBeforeStart,after=m.rejectedAfterStart;",
+    "+    if(![before,after].every(n=>Number.isSafeInteger(n)&&n>=0)||before+after===0)return [];",
+    "+    return [s.provider+\" 启动以来失败 \"+(before+after)+\" 次\"];",
+    "+  }):[];",
+    "   var fields=[",
+    "@@ -10,3 +17,3 @@",
+    "     [\"ts\",\"检测时间（UTC）\",d?.ts,aligned?\"与检测时点一致\":\"时点待核验\"],",
+    "-    [\"backoff\",\"行情源退避\",d?.backoff,Array.isArray(sources)?sources.length+\" 个来源，冷却中 \"+sources.filter(x=>x?.cooldownLeftMs>0).length+\" 个\":\"\"],",
+    "+    [\"backoff\",\"行情源退避\",d?.backoff,Array.isArray(sources)?sources.length+\" 个来源，冷却中 \"+sources.filter(x=>x?.cooldownLeftMs>0).length+\" 个\"+(failureHistory.length?\" · \"+failureHistory.join(\"，\"):\"\"):\"\"],",
+    "     [\"dayGuard\",\"交易日守卫\",guard,guard&&!guard.error?\"丢弃 \"+count(guard.dropped)+\"，重建 \"+count(guard.rebuilt)+\"，待核验 \"+count(guard.unverified):\"\"],"
+  ]
+}

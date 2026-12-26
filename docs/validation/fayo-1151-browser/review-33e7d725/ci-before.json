@@ -1,0 +1,35 @@
+{
+  "complete": false,
+  "reason": "TAP结束摘要包含失败用例",
+  "runner": 1,
+  "writer": 0,
+  "startedAt": 1798266645000,
+  "finishedAt": 1798267790935,
+  "concurrency": 2,
+  "runtime": "v22.23.4",
+  "platform": "linux",
+  "arch": "x64",
+  "sha256": "40f523a04392fa7505424da84367778fd02cf533fa1cf1fd1f1ca26a6c58e556",
+  "failures": [
+    {
+      "number": 17709,
+      "title": "committed sw.js hash matches precache content (stale-hash gate)",
+      "duration_ms": "18.434137",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/sw-cache-version.test.js:11:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_ASSERTION",
+      "nested": false,
+      "timeout": false
+    },
+    {
+      "number": 17710,
+      "title": "CLI --check passes on the committed tree and writes nothing",
+      "duration_ms": "45.733932",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/sw-cache-version.test.js:22:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_TEST_FAILURE",
+      "nested": false,
+      "timeout": false
+    }
+  ]
+}

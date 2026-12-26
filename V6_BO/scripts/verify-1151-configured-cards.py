@@ -1,4 +1,4 @@
-"""Exercise FD092 and FD159–161 before one unmodified, read-only 40-card pass.
+"""Exercise FD092, optional FD006/101 and FD159–161 before one unmodified, read-only 40-card pass.
 
 Run with the same archived inputs as verify-1149-core-close.py replay_matrix.
 Only the isolated local browser writes preferences. No production data or delivery.
@@ -92,8 +92,52 @@ def verify(browser, base, password, root):
     assert writes == [urlsplit(watch).path, urlsplit(workbench).path] and not errors and not events.read_text()
     page.close()
     print('template stored', flush=True)
+    # FD101 covers the manually declared collection only. Input quantity is
+    # a local form choice. Neither price nor position is a broker statement.
+    declaration = None
+    holdings = base + '/api/holdings'
+    if os.environ.get('FAYO_VERIFY_DECLARATION') == '1':
+        stock = source['600276']
+        assert stock['tradeDate'] == day and stock['priceBasis'] == 'unadjusted'
+        assert stock['price'] > 0 and stock['canTrade'] is False
+        initial = editor.request.get(holdings + '?view=declared', headers=headers).json()
+        assert initial['ok'] and not initial['items'] and initial['canTrade'] is False
+        assert initial['brokerVerified'] is False
+        item = dict(code=stock['code'], name=stock['name'], cost=stock['price'],
+                    shares=100, locked=True, mute=False)
+        saved = editor.request.post(holdings, headers=headers, data=dict(
+            action='add', item=item, expectedDeclaration=initial['declarationRevision']))
+        assert saved.status == 200 and saved.json()['ok']
+        book = editor.request.get(holdings + '?view=declared', headers=headers).json()
+        assert book['declarationRevision'] != initial['declarationRevision']
+        assert len(book['items']) == 1 and book['items'][0]['code'] == item['code']
+        declaration = dict(scope='FD101 manual input only, disposable storage, never a broker position',
+                           revision=book['declarationRevision'], item=item, sourceAt=stock['quoteAt'],
+                           tradeDate=day, brokerVerified=False, canTrade=False)
+        print('declaration stored', item['code'], flush=True)
+    financial = None
+    if os.environ.get('FAYO_DIAG_FINANCIAL'):
+        payload = Path(os.environ['FAYO_DIAG_FINANCIAL']).read_bytes()
+        ext = json.loads(payload)
+        assert list(ext['items']) == ['financials'] and ext['ok']['financials'] is True
+        f = ext['items']['financials']
+        assert f['source'] == 'eastmoney' and f['coverage'] == 'provider-limited-latest-report-page'
+        assert f['updated'] == day and 0 < f['receivedAt'] <= at.timestamp()*1000
+        assert f['total'] == len({r['code'] for r in f['top']}) > 0
+        assert all(r['receivedAt']==f['receivedAt'] and r['reportdate']==f['reportSeason'] for r in f['top'])
+        assert not any(f[k] for k in ('verifiedLive','canTrade','canNotify','canTrain','decisionEligible'))
+        with (root/'external_data.json').open('xb') as file:
+            file.write(payload)
+        financial = dict(sha256=hashlib.sha256(payload).hexdigest(), coverage=f['coverage'])
     reads = {}
+    holdings_reads = []
+    provenance = {}
     def collect(r):
+        path = urlsplit(r.url).path
+        if path in ('/api/diag', '/api/research/deep/capital-policy') and r.request.method == 'GET':
+            provenance.setdefault(path, []).append(r)
+        if declaration and r.url.split('?')[0] == holdings and r.request.method == 'GET':
+            holdings_reads.append(r)
         if r.url in (watch, workbench+'?mode=templates') and r.request.method == 'GET':
             reads.setdefault(r.url, []).append(r)
     editor.on('response', collect)
@@ -110,6 +154,48 @@ def verify(browser, base, password, root):
             assert fields[card, urlsplit(watch).path, 'items[].'+k] == 'ok'
     for card in ('C24','C40'):
         assert fields[card, urlsplit(workbench).path, 'result.templates[]'] == 'ok'
+    if financial or declaration:
+        # Settings boot and the explicit audit have separate reads. Require
+        # consistency across every captured response, never select a best one.
+        responses = provenance['/api/diag']
+        audit['diagnoses'] = []
+        for response in responses:
+            d = response.json()
+            assert response.status == 200 and d['ok'] and d['notificationArchive']['receiverDeliveryCertified'] is False
+            m = [r['measurement'] for r in d['backoff']['marketRequests']]
+            failures = {s['provider']:s['rejectedBeforeStart']+s['rejectedAfterStart'] for s in m
+                        if s['rejectedBeforeStart'] or s['rejectedAfterStart']}
+            if failures:
+                assert f"有 {len(failures)} 个行情源记录过请求失败" in audit['routeReasons']['/api/diag']
+            receipt = dict(failures=failures,at=d['at'],sha256=hashlib.sha256(response.body()).hexdigest())
+            if financial:
+                assert d['financial'] == dict(source=f['source'], season=f['reportSeason'], updated=f['updated'],
+                                              receivedAt=f['receivedAt'], total=f['total'], stale=False)
+                for card in ('C01', 'C12'):
+                    for k in ('ok','at','ts','backoff','dayGuard','financial','notificationArchive.receiverDeliveryCertified'):
+                        assert fields[card, '/api/diag', k] == 'ok'
+                receipt.update(archive=financial, financial=d['financial'])
+            audit['diagnoses'].append(receipt)
+        assert audit['diagnoses']
+    if declaration:
+        for card in ('C07', 'C08', 'C09'):
+            assert fields[card, '/api/holdings', 'items[]'] == 'ok'
+        assert holdings_reads
+        for reply in holdings_reads:
+            b = reply.json()
+            assert reply.status == 200 and b['ok'] and b['declarationRevision'] == declaration['revision']
+            assert b['brokerVerified'] is False and b['canTrade'] is False
+            row, = b['items']
+            for key in ('code', 'cost', 'shares', 'locked'):
+                assert row[key] == item[key], key
+        declaration['readHashes'] = [hashlib.sha256(r.body()).hexdigest() for r in holdings_reads]
+        audit['declaration'] = declaration
+        audit['provenance'] = {p: [dict(status=r.status, sha256=hashlib.sha256(r.body()).hexdigest())
+                                   for r in replies] for p, replies in provenance.items()}
+        if os.environ.get('V6_BACKGROUND_EVIDENCE_DIR'):
+            background = Path(os.environ['V6_BACKGROUND_EVIDENCE_DIR'])
+            audit['backgroundFiles'] = sorted(hashlib.sha256(p.read_bytes()).hexdigest()
+                                              for p in background.rglob('*') if p.is_file())
     assert not events.read_text()
     return dict(audit, archiveReplay=at.isoformat(), live=False, physicalDevice=False,
                 radar={k: state.get('opportunityRadar',{}).get(k) for k in ('day','status','total')},

@@ -400,6 +400,27 @@ export function checkedRiskCoverage(result,query){
     result.evidenceReady!==checks.every(r=>r.ready))throw Error('风险证据与查询不匹配，请重新核对。');
  return checks;
 }
+// C28 and the account workbench share the verdict. An optional check can
+// legitimately have ready=true without any supporting observation.
+export function riskCoverageReadout(result,query){
+ const checks=checkedRiskCoverage(result,query);
+ const required=checks.some(r=>r.required);
+ const summary=!result.evidenceReady?'证据不完整，请查看缺失项目。':
+   !required?'当前策略未要求这两类凭据，不代表执行风险已通过。':'当前规则所需证据齐备，仍需通过执行风控。';
+ const version='账户版本 '+result.accountRevision+' · 规则版本 '+(result.policyVersion||'未配置');
+ const rows=[['核对范围',query.symbol+' · '+query.tradeDate],['核对版本',version],['核对结论',summary]];
+ if(visualTime(result.observedAt))rows.push(['核对时间',new Date(result.observedAt+28800000).toISOString().slice(0,19).replace('T',' ')+' 北京时间']);
+ for(const r of checks){
+  const name=r.kind==='sector'?'行业归属':'前收盘价';
+  rows.push([name,!r.required?'未要求 · 不适用':r.ready?'需要 · 齐备':'需要 · 缺失']);
+  for(const [key,label] of [['reasonCodes','原因'],['missingSymbols','缺失股票'],['evidenceRefs','证据引用']]){
+   const items=r[key];
+   if(Array.isArray(items)&&items.length)rows.push([name+' · '+label,
+    items.map(v=>typeof v==='string'?v:JSON.stringify(v)).join(' · ')]);
+  }
+ }
+ return {checks,required,summary,version,rows};
+}
 export function checkedSettlement(snapshot,expected,original){
  const records=Array.isArray(snapshot?.corporateEvents)?snapshot.corporateEvents.filter(x=>x?.eventId===expected.eventId):[];
  const row=records[0];

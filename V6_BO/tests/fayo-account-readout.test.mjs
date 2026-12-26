@@ -210,3 +210,25 @@ test('declared position expires in-place without another read or overwriting a r
  page.dispatchEvent(new Event('visibilitychange'));
  assert.equal(next.textContent,view.expiredSummary);
 });
+
+test('C28 and the evidence workbench distinguish not required, missing and covered on the requested stock',async()=>{
+ const {riskCoverageReadout}=await import('../public/nova/account-readout.mjs');
+ const q={symbol:'600884',tradeDate:'2026-12-22'};
+ const optional={kind:'previous-close',required:false,ready:true};
+ const sector={kind:'sector',required:false,ready:true};
+ const raw={...q,accountRevision:2,policyVersion:'test',checks:[optional,sector],
+  evidenceReady:true,observedAt:1797927275000,paperOnly:true,verifiedLive:false};
+ const before=JSON.stringify(raw),empty=riskCoverageReadout(raw,q);
+ assert.match(empty.summary,/不代表执行风险已通过/);
+ assert.equal(empty.rows.filter(r=>r[1].includes('不适用')).length,2);
+ assert.equal(JSON.stringify(raw),before);
+ const missing={...sector,required:true,ready:false,reasonCodes:['missing'],missingSymbols:[q.symbol]};
+ const declined=riskCoverageReadout({...raw,evidenceReady:false,checks:[missing,optional]},q);
+ assert.match(declined.summary,/证据不完整/);
+ assert.ok(declined.rows.some(r=>r[0].includes('缺失股票')&&r[1]===q.symbol));
+ const ready=riskCoverageReadout({...raw,checks:[optional,{...sector,required:true,evidenceRefs:[{id:'receipt'}]}]},q);
+ assert.match(ready.summary,/仍需通过执行风控/);
+ assert.match(JSON.stringify(ready.rows),/receipt/);
+ for(const patch of [{tradeDate:'2026-12-21'},{symbol:'600885'},{verifiedLive:true},{checks:[optional,optional]}])
+  assert.throws(()=>riskCoverageReadout({...raw,...patch},q));
+});

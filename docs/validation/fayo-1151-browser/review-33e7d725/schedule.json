@@ -1,0 +1,1175 @@
+{
+  "tasks": "SYS01 SYS02 S2-K2 S3-K2 S7-K1",
+  "scope": "Isolated server.js, native wall clock on a closed Saturday. Archived Friday snapshot, outbound disabled. Trace is not a scan or a live quote.",
+  "before": {
+    "serverJsSha256": "19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed",
+    "base": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+    "snapshotRows": 5584,
+    "states": [
+      {
+        "actual": 1798266931.6590784,
+        "http": {
+          "code": 200,
+          "length": 95299,
+          "ms": 628,
+          "sha": "98bef9ef9dbca675ddd9c1e9abdf08222ddcf780131967f1f5cd713a3362b14a"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "readiness": {
+          "code": 200,
+          "length": 60509,
+          "ms": 40,
+          "sha": "10566f09255b0f0b9c1da5b3021f79a9667279c59884652e9879d2302f050950"
+        },
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798266992.340161,
+        "http": {
+          "code": 200,
+          "length": 46742,
+          "ms": 359,
+          "sha": "8eedcbb9a292f6bee34ec9c4e11378a06a89b60605b0d73a5c0ee42850da2c2f"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267052.713836,
+        "http": {
+          "code": 200,
+          "length": 111614,
+          "ms": 405,
+          "sha": "4f91649d06421664ae5536e730e5a1e45e4738b4b3f7beb9ae6b2f80fabd3dac"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "readiness": {
+          "code": 200,
+          "length": 61280,
+          "ms": 46,
+          "sha": "4787330f65bf3b56ec8ccd1152580a349f26e4685428a7cb5ee3da6d39e2a110"
+        },
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267113.1865747,
+        "http": {
+          "code": 200,
+          "length": 47208,
+          "ms": 439,
+          "sha": "39733dafd7c4c112425d8333e396c873604d14806a5757131d080a7716de1275"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267173.6541657,
+        "http": {
+          "code": 200,
+          "length": 111873,
+          "ms": 687,
+          "sha": "424eebebe5b7ab11b52908025034b32aa2a3fed70bc0cbe1fbf5a4e4506c000b"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267234.3527904,
+        "http": {
+          "code": 200,
+          "length": 47332,
+          "ms": 1096,
+          "sha": "1408d40ce17fe948ffafeb64ad4e630071b705deeb045676c287406dc065afc0"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267295.4815235,
+        "http": {
+          "code": 200,
+          "length": 112134,
+          "ms": 777,
+          "sha": "3ce8bf6dd94a48f56a8b3920a1a3347756f0836d917772b0f8698f609ba75a6b"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267356.2832382,
+        "http": {
+          "code": 200,
+          "length": 47332,
+          "ms": 504,
+          "sha": "84eafda92f96ca9ec546b73da4246aab6ce2ecb1e7a0d2197e744efd77358413"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267416.792492,
+        "http": {
+          "code": 200,
+          "length": 112143,
+          "ms": 400,
+          "sha": "bb0f7d668785ec19b79fefd67dba4c45761f2b54b96664b9679ac634e32de267"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267477.2122266,
+        "http": {
+          "code": 200,
+          "length": 47332,
+          "ms": 254,
+          "sha": "0147e66b70696d2e09f5e278233484966d7f854deb8c643320945a62d24a2d2f"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267537.4775357,
+        "http": {
+          "code": 200,
+          "length": 112172,
+          "ms": 857,
+          "sha": "8a9d1960a5808f5834e4a024eb547156a889999d9762c49c4c26a7fb984d1bec"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267598.3643937,
+        "http": {
+          "code": 200,
+          "length": 47332,
+          "ms": 1639,
+          "sha": "58498d37d49a481608df6f01ff21a6868979e88bfaa8d016e82560f8069024c2"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267660.0859637,
+        "http": {
+          "code": 200,
+          "length": 112175,
+          "ms": 948,
+          "sha": "159269c9073c4436251a85c0a28b88577eb915029a919a04385fcedd56ad8dda"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267721.0653224,
+        "http": {
+          "code": 200,
+          "length": 47332,
+          "ms": 373,
+          "sha": "29d8acd165fd484adce08f2426cb8255124dda1fc3c5dff4e88366ef74b2489f"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267781.461675,
+        "http": {
+          "code": 200,
+          "length": 112173,
+          "ms": 596,
+          "sha": "b66c6d3913a326491f8a5028817b031a32864a3cde87fa26c340cf679b982b6c"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267819.0231059,
+        "http": {
+          "code": 200,
+          "length": 47332,
+          "ms": 724,
+          "sha": "6fca313c7b74fba42f40e823801467a7f08764f2fb3a297b20caef9e03d59cb1"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "readiness": {
+          "code": 200,
+          "length": 61656,
+          "ms": 46,
+          "sha": "dfaf177f97356c07cf3dfbac0cebc32db653a07b775655e240bfa489a9fbaf19"
+        },
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      }
+    ],
+    "readiness": [
+      {
+        "seq": 0,
+        "market-tick": {
+          "id": "market-tick",
+          "intervalMs": 5000,
+          "maxRunMs": 900000,
+          "status": "awaiting-first-callback",
+          "expectedAt": 1798266928061,
+          "registeredAt": 1798266928112,
+          "lastCallbackAt": null,
+          "lastSettledAt": null,
+          "lastReturnedAt": null,
+          "lastRejectedAt": null,
+          "calls": 0,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        },
+        "allstocks": {
+          "id": "allstocks",
+          "intervalMs": 600000,
+          "maxRunMs": 900000,
+          "status": "awaiting-registration",
+          "expectedAt": 1798266928061,
+          "registeredAt": null,
+          "lastCallbackAt": null,
+          "lastSettledAt": null,
+          "lastReturnedAt": null,
+          "lastRejectedAt": null,
+          "calls": 0,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        }
+      },
+      {
+        "seq": 2,
+        "market-tick": {
+          "id": "market-tick",
+          "intervalMs": 5000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798266928061,
+          "registeredAt": 1798266928112,
+          "lastCallbackAt": 1798267050306,
+          "lastSettledAt": 1798267050306,
+          "lastReturnedAt": 1798267050306,
+          "lastRejectedAt": null,
+          "calls": 24,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        },
+        "allstocks": {
+          "id": "allstocks",
+          "intervalMs": 600000,
+          "maxRunMs": 900000,
+          "status": "registration-missed",
+          "expectedAt": 1798266928061,
+          "registeredAt": null,
+          "lastCallbackAt": null,
+          "lastSettledAt": null,
+          "lastReturnedAt": null,
+          "lastRejectedAt": null,
+          "calls": 0,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        }
+      },
+      {
+        "seq": 15,
+        "market-tick": {
+          "id": "market-tick",
+          "intervalMs": 5000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798266928061,
+          "registeredAt": 1798266928112,
+          "lastCallbackAt": 1798267817714,
+          "lastSettledAt": 1798267817714,
+          "lastReturnedAt": 1798267817714,
+          "lastRejectedAt": null,
+          "calls": 176,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        },
+        "allstocks": {
+          "id": "allstocks",
+          "intervalMs": 600000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798266928061,
+          "registeredAt": 1798267200016,
+          "lastCallbackAt": 1798267800017,
+          "lastSettledAt": 1798267800017,
+          "lastReturnedAt": 1798267800017,
+          "lastRejectedAt": null,
+          "calls": 1,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        }
+      }
+    ]
+  },
+  "observedIntervalMs": 600002,
+  "after": {
+    "serverJsSha256": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e",
+    "base": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+    "snapshotRows": 5584,
+    "states": [
+      {
+        "actual": 1798267110.131218,
+        "http": {
+          "code": 200,
+          "length": 93726,
+          "ms": 492,
+          "sha": "eb283238982d1a0a7ea5db3521bb140a4fade2288c8708c67aa8df067b130154"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "readiness": {
+          "code": 200,
+          "length": 60608,
+          "ms": 136,
+          "sha": "20c05d2213f5f1fd3771e65654163aad7a50e2b93f90322da78e781de9a20ac0"
+        },
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267170.7938943,
+        "http": {
+          "code": 200,
+          "length": 45062,
+          "ms": 514,
+          "sha": "e873e13e095b2ebaf99deb297c375c935174a6ac54ffef8ef7bc057e00da4c06"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "readiness": {
+          "code": 200,
+          "length": 61236,
+          "ms": 73,
+          "sha": "fa869dec5239bfec32b2f734598d64b46b5afe63d43ae1939a4315cccf73014a"
+        },
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267231.391821,
+        "http": {
+          "code": 200,
+          "length": 110120,
+          "ms": 577,
+          "sha": "64e58ab4e117b93e72e14da128d4e20e9027d5a8c0cd25940382b54e3a6707ad"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "readiness": {
+          "code": 200,
+          "length": 61466,
+          "ms": 78,
+          "sha": "04514491884f377f7e8513818f59669d5affc97ef48c5c5c3aacb9157baecbdd"
+        },
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267292.057162,
+        "http": {
+          "code": 200,
+          "length": 45528,
+          "ms": 298,
+          "sha": "1c98e24964c293484b0a77ad73d26b0f122e679f768351156b90ed2b2b0094e6"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "readiness": {
+          "code": 200,
+          "length": 61468,
+          "ms": 36,
+          "sha": "5828167ce2fe3dd0028fe8d419d9a630f7071166512d1e873bbd57f44fab2680"
+        },
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267352.4006877,
+        "http": {
+          "code": 200,
+          "length": 110377,
+          "ms": 418,
+          "sha": "a86c7b82b958c73db883b57a732d51dad4d78b515e241cd99d7063fe8252813a"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "readiness": {
+          "code": 200,
+          "length": 61464,
+          "ms": 72,
+          "sha": "314517ac3a3252f980a298bfc79af69a77beef1e0fec6687559fa2cab8a6a79d"
+        },
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267412.9172547,
+        "http": {
+          "code": 200,
+          "length": 45652,
+          "ms": 771,
+          "sha": "76f1e6eac358cd90099977f5ce072f68b85860aba32db39550239840b502c4f8"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267473.7309797,
+        "http": {
+          "code": 200,
+          "length": 110658,
+          "ms": 1190,
+          "sha": "14d8c23d7bb18473827a82559c7da94d79dc010baa2cddab568c9685cb37784c"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267534.9379272,
+        "http": {
+          "code": 200,
+          "length": 45652,
+          "ms": 616,
+          "sha": "b65d565e900d6b48ed0415b60b22cc85ba87c3eedce6088574fdceb185cbc4c3"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267595.5873218,
+        "http": {
+          "code": 200,
+          "length": 110669,
+          "ms": 788,
+          "sha": "98673077ce60dd3d40a06655bfd453e461969f892c38e774dd1ddacb33422c4f"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267656.416468,
+        "http": {
+          "code": 200,
+          "length": 45652,
+          "ms": 1055,
+          "sha": "98194679eaeb03c18ac73c4f58a74541b60b2dcc1293ccc161598975ffe373c1"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267717.4956958,
+        "http": {
+          "code": 200,
+          "length": 110696,
+          "ms": 425,
+          "sha": "6ea1ab58f8365e01783061c2e0d376a41e913300a4209fbd11dd9f8596d36f10"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267777.9299314,
+        "http": {
+          "code": 200,
+          "length": 45652,
+          "ms": 263,
+          "sha": "89bdfaa5644be2d9729c43f77f826438eaf86bc6e7b4a4d1654db77624649cbf"
+        },
+        "role": "view",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      },
+      {
+        "actual": 1798267819.019056,
+        "http": {
+          "code": 200,
+          "length": 110697,
+          "ms": 754,
+          "sha": "a925a6d67b2092f51dfbd0e988d385d72d62cd0b2e6eeedbfc1374f34dfe51ea"
+        },
+        "role": "edit",
+        "stocksAt": 1798181452693,
+        "snapshotDay": "20261225",
+        "clock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "tick": null,
+        "dashboard": [
+          "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          1798181452693,
+          null
+        ],
+        "radar": "2026-12-25",
+        "readiness": {
+          "code": 200,
+          "length": 61658,
+          "ms": 69,
+          "sha": "a3b24604a0005a9a3cd3b8d784f6622332434f3b16598e2d463c69abcfa00038"
+        },
+        "fileHash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "alive": true
+      }
+    ],
+    "readiness": [
+      {
+        "seq": 0,
+        "market-tick": {
+          "id": "market-tick",
+          "intervalMs": 5000,
+          "maxRunMs": 900000,
+          "status": "awaiting-first-callback",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106996,
+          "lastCallbackAt": null,
+          "lastSettledAt": null,
+          "lastReturnedAt": null,
+          "lastRejectedAt": null,
+          "calls": 0,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        },
+        "allstocks": {
+          "id": "allstocks",
+          "intervalMs": 600000,
+          "maxRunMs": 900000,
+          "status": "awaiting-first-callback",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106997,
+          "lastCallbackAt": null,
+          "lastSettledAt": null,
+          "lastReturnedAt": null,
+          "lastRejectedAt": null,
+          "calls": 0,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        }
+      },
+      {
+        "seq": 1,
+        "market-tick": {
+          "id": "market-tick",
+          "intervalMs": 5000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106996,
+          "lastCallbackAt": 1798267167609,
+          "lastSettledAt": 1798267167609,
+          "lastReturnedAt": 1798267167609,
+          "lastRejectedAt": null,
+          "calls": 12,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        },
+        "allstocks": {
+          "id": "allstocks",
+          "intervalMs": 600000,
+          "maxRunMs": 900000,
+          "status": "awaiting-first-callback",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106997,
+          "lastCallbackAt": null,
+          "lastSettledAt": null,
+          "lastReturnedAt": null,
+          "lastRejectedAt": null,
+          "calls": 0,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        }
+      },
+      {
+        "seq": 2,
+        "market-tick": {
+          "id": "market-tick",
+          "intervalMs": 5000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106996,
+          "lastCallbackAt": 1798267228547,
+          "lastSettledAt": 1798267228547,
+          "lastReturnedAt": 1798267228547,
+          "lastRejectedAt": null,
+          "calls": 24,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        },
+        "allstocks": {
+          "id": "allstocks",
+          "intervalMs": 600000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106997,
+          "lastCallbackAt": 1798267200013,
+          "lastSettledAt": 1798267200014,
+          "lastReturnedAt": 1798267200014,
+          "lastRejectedAt": null,
+          "calls": 1,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        }
+      },
+      {
+        "seq": 3,
+        "market-tick": {
+          "id": "market-tick",
+          "intervalMs": 5000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106996,
+          "lastCallbackAt": 1798267288939,
+          "lastSettledAt": 1798267288939,
+          "lastReturnedAt": 1798267288939,
+          "lastRejectedAt": null,
+          "calls": 36,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        },
+        "allstocks": {
+          "id": "allstocks",
+          "intervalMs": 600000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106997,
+          "lastCallbackAt": 1798267200013,
+          "lastSettledAt": 1798267200014,
+          "lastReturnedAt": 1798267200014,
+          "lastRejectedAt": null,
+          "calls": 1,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        }
+      },
+      {
+        "seq": 4,
+        "market-tick": {
+          "id": "market-tick",
+          "intervalMs": 5000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106996,
+          "lastCallbackAt": 1798267349083,
+          "lastSettledAt": 1798267349083,
+          "lastReturnedAt": 1798267349083,
+          "lastRejectedAt": null,
+          "calls": 48,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        },
+        "allstocks": {
+          "id": "allstocks",
+          "intervalMs": 600000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106997,
+          "lastCallbackAt": 1798267200013,
+          "lastSettledAt": 1798267200014,
+          "lastReturnedAt": 1798267200014,
+          "lastRejectedAt": null,
+          "calls": 1,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        }
+      },
+      {
+        "seq": 12,
+        "market-tick": {
+          "id": "market-tick",
+          "intervalMs": 5000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106996,
+          "lastCallbackAt": 1798267819771,
+          "lastSettledAt": 1798267819771,
+          "lastReturnedAt": 1798267819771,
+          "lastRejectedAt": null,
+          "calls": 141,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        },
+        "allstocks": {
+          "id": "allstocks",
+          "intervalMs": 600000,
+          "maxRunMs": 900000,
+          "status": "callback-returned",
+          "expectedAt": 1798267106947,
+          "registeredAt": 1798267106997,
+          "lastCallbackAt": 1798267800015,
+          "lastSettledAt": 1798267800015,
+          "lastReturnedAt": 1798267800015,
+          "lastRejectedAt": null,
+          "calls": 2,
+          "active": 0,
+          "dropped": 0,
+          "businessSuccessCertified": false
+        }
+      }
+    ]
+  }
+}

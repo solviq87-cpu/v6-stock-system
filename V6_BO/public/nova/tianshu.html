@@ -5321,10 +5321,16 @@ window.TIANSHU_CLUES = [
       if(!fn)return Promise.resolve(envelope(null,"error",
         {code:"NOT_WIRED",message:cardId+" 无对应数据入口"}));
       if(CFG.mode!=="live")return mockEnv({note:"演示模式："+cardId+" 卡片数据为演示"});
-      if(cardId==="C21"||cardId==="C30"){
-        var selected=readSelection();
-        if(selected.market?.raw?.sessionRole==="view"||selected.identity?.role==="只读身份")
-          return Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:"研究记录需要编辑权限，当前只读会话仍有效"}));
+      // Check the current session before dispatching editor-only groups.
+      // C22, C33 and C34 keep the public part of their own readouts.
+      if(["C21","C30","C31","C32","C35","C39"].includes(cardId)){
+        var selected=readSelection(),role=selected.market?.raw?.sessionRole;
+        if(selected.stateRole!=="edit"||(role&&role!=="edit")||selected.identity?.role==="只读身份"){
+          const label=({"C31":"缓存记录","C32":"模型运行预检","C35":"发布收件箱","C39":"投资助手记录"})[cardId]||"研究记录";
+          const view=selected.stateRole==="view"||role==="view"||selected.identity?.role==="只读身份";
+          return Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:label+"需要编辑权限，"+
+            (view?"当前只读会话仍有效":"请先刷新确认当前身份")}));
+        }
       }
       return fn().then(async function(env){
         if(env.status==="error")return env;
@@ -5334,6 +5340,7 @@ window.TIANSHU_CLUES = [
           partialErrors=[env.error.message||String(env.error)];
         var rows=[];
         if(cardId==="C25"||cardId==="C24"||cardId==="C17"||cardId==="C20"||cardId==="C27"&&env.data?.card==="C27")return env;
+        if(cardId==="C28"&&env.data?.card==="C28")return env;
         if((cardId==="C23"||cardId==="C37")&&env.data?.cases){
           const {cases,learn,days}=env.data;
           rows=cases.identity.map(line=>["原始复盘",line]);
@@ -5564,23 +5571,17 @@ window.TIANSHU_CLUES = [
          query:{tradeDate:ctx.data.day,symbol:ctx.data.symbol}},
         "orderAccount(risk-evidence-status)").then(async function(response){
           if(response.status==="error")return response;
-          const {paperAuthorityResult,checkedRiskCoverage}=await import("/nova/account-readout.mjs");
+          const {paperAuthorityResult,riskCoverageReadout}=await import("/nova/account-readout.mjs");
           const receipt=response.data;
-          let result,checks;
+          let result,coverage;
           try{
             result=paperAuthorityResult(receipt,"pool");
-            checks=checkedRiskCoverage(result,{symbol:ctx.data.symbol,tradeDate:ctx.data.day});
+            coverage=riskCoverageReadout(result,{symbol:ctx.data.symbol,tradeDate:ctx.data.day});
           }catch{return envelope(null,"error",{code:"IDENTITY",message:"账户、证券、日期或风险检查回执不完整，已拒绝展示"})}
-          var failed=checks.filter(function(x){return x.ready!==true});
-          if(result.evidenceReady!==true||failed.length){
-            var reasons=failed.map(function(x){
-              return [x.kind].concat(x.reasonCodes||[],x.missingSymbols||[]).filter(Boolean).join(" · ");
-            }).filter(Boolean);
-            return envelope(receipt,"stale",{code:"RISK_INCOMPLETE",
-              message:"风险证据未齐备"+(reasons.length?"，"+reasons.join("；"):"")},result.observedAt);
-          }
-          if(!checks.some(function(x){return x.required}))return emptyRead(response,"当前模拟账户策略未要求这些证据");
-          return envelope(receipt,"ok",null,result.observedAt);
+          const data={card:"C28",rows:[["账户","策略跟踪模拟账本 pool · 未连接券商"],...coverage.rows],raw:receipt};
+          if(!result.evidenceReady)return envelope(data,"stale",{code:"RISK_INCOMPLETE",message:"风险证据未齐备"},result.observedAt);
+          if(!coverage.required)return envelope(data,"empty",{code:"EMPTY",message:"当前模拟账户策略未要求这些证据"},result.observedAt);
+          return envelope(data,"ok",null,result.observedAt);
         });
     });
   };
@@ -7687,11 +7688,18 @@ function showDiagnosticReceipt(d){
   var aligned=valid&&d.ts===new Date(d.at).toISOString();
   var guard=d?.dayGuard,fin=d?.financial,sources=d?.backoff?.marketRequests;
   function count(n){return Number.isSafeInteger(n)&&n>=0?n:"未知"}
+  var failureHistory=Array.isArray(sources)?sources.flatMap(function(s){
+    var m=s?.measurement;
+    if(m?.scope!=="this-governor-instance-since-start"||m.provider!==s.provider)return [];
+    var before=m.rejectedBeforeStart,after=m.rejectedAfterStart;
+    if(![before,after].every(n=>Number.isSafeInteger(n)&&n>=0)||before+after===0)return [];
+    return [s.provider+" 启动以来失败 "+(before+after)+" 次"];
+  }):[];
   var fields=[
     ["ok","自检结果",d?.ok,d?.ok===true?"通过":d?.ok===false?"存在异常":"待核验"],
     ["at","检测时点（毫秒）",d?.at],
     ["ts","检测时间（UTC）",d?.ts,aligned?"与检测时点一致":"时点待核验"],
-    ["backoff","行情源退避",d?.backoff,Array.isArray(sources)?sources.length+" 个来源，冷却中 "+sources.filter(x=>x?.cooldownLeftMs>0).length+" 个":""],
+    ["backoff","行情源退避",d?.backoff,Array.isArray(sources)?sources.length+" 个来源，冷却中 "+sources.filter(x=>x?.cooldownLeftMs>0).length+" 个"+(failureHistory.length?" · "+failureHistory.join("，"):""):""],
     ["dayGuard","交易日守卫",guard,guard&&!guard.error?"丢弃 "+count(guard.dropped)+"，重建 "+count(guard.rebuilt)+"，待核验 "+count(guard.unverified):""],
     ["financial","财务数据",fin,fin&&!fin.error?"报告期 "+(fin.season??"未知")+" · 更新 "+(fin.updated??"未知")+" · 仅披露页样本 "+count(fin.total)+" 家":""],
     ["notificationArchive.receiverDeliveryCertified","接收端交付认证",d?.notificationArchive?.receiverDeliveryCertified,"归档不证明设备实收"]

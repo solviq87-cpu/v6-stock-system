@@ -4,7 +4,7 @@ import {paperMaintenanceMatches} from './paper-maintenance.mjs';
 import {accountReadbackRoute,writeAccount,holdingCheckLine} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue,createThemePreference} from './ui.js';
-import {paperAuthorityResult,checkedRiskCoverage,checkedSettlement,bindDeclarationSummary,declarationValuation,declarationTerms,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
+import {paperAuthorityResult,riskCoverageReadout,checkedSettlement,bindDeclarationSummary,declarationValuation,declarationTerms,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
 import {channelReceiptMatches,checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
 import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 import {projectReadinessDiagnostics,summarizeReadinessDisplay,marketTransportMetrics} from './readiness-diagnostics.mjs';
@@ -2057,11 +2057,9 @@ function authority(ctx) {
     const turn=checkTurn,p=plan(),query={tradeDate:String(values.get('tradeDate')),symbol:String(values.get('symbol'))};
     const result=await call(p,'risk-evidence-status',{query});
     if(turn!==checkTurn)return {note:'查询条件已更改，请重新核对'};
-    const checks=checkedRiskCoverage(result,query);
+    const {checks,version,summary}=riskCoverageReadout(result,query);
     coverage.replaceChildren(notice(p.accountId+' · '+query.symbol+' · '+query.tradeDate+' · 核对于 '+date(result.observedAt)),
-      notice('账户版本 '+result.accountRevision+' · 规则版本 '+(result.policyVersion||'未配置')),
-      notice(!checks.some(r=>r.required)?'当前策略未要求这两类凭据，不代表执行风险已通过。':
-        result.evidenceReady?'当前规则所需证据齐备，仍需通过执行风控。':'证据不完整，请查看缺失项目。'),
+      notice(version),notice(summary),
       table([['证据类型',r=>text(r.kind)],['需要',r=>r.required?'需要':'未要求'],['覆盖',r=>!r.required?'不适用':r.ready?'齐备':'缺失'],
         ['原因',r=>arr(r.reasonCodes).join(' · ')||'—'],['缺失股票',r=>arr(r.missingSymbols).join('、')||'—'],
         ['证据引用',r=>arr(r.evidenceRefs).length?el('code',{style:'overflow-wrap:anywhere'},JSON.stringify(r.evidenceRefs)):'—']],checks));
