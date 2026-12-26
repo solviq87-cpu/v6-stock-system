@@ -152,14 +152,19 @@ async function verify(browser,f,width,role='edit'){
  const workspace=p.locator('[data-testid=evolution-workbench]');
  await workspace.waitFor();
  await workspace.getByText('研究进化工作台',{exact:true}).first().waitFor();
- await workspace.locator('input[maxlength="6"]').first().fill('600001');
+ // First let the native default-symbol lookup release its workspace slot.
+ const refresh=workspace.getByText('刷新证据',{exact:true}).first();
+ await p.waitForFunction(()=>[...document.querySelectorAll('[data-testid=evolution-workbench] button')].some(b=>b.textContent==='刷新证据'&&!b.disabled),undefined,{timeout:30000});
+ const input=workspace.locator('input[maxlength="6"]').first();
+ await input.fill('600001');
+ assert.equal(await input.inputValue(),'600001');
+ await workspace.locator('output').filter({hasText:'查询条件已改变'}).first().waitFor();
  // Follow only the native client's finite WORKSPACE_BUSY retries. Never issue a second read here.
  const response=p.waitForResponse(async r=>{
   const url=new URL(r.url());
   if(url.pathname!=='/api/research/evolution'||url.searchParams.get('symbol')!=='600001')return false;
   return r.status()!==503||(await r.json()).code!=='WORKSPACE_BUSY';
  },{timeout:30000});
- const refresh=workspace.getByText('刷新证据',{exact:true}).first();
  await click(refresh);
  const receipt=await response;
  assert.equal(receipt.status(),200);

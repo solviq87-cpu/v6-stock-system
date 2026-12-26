@@ -319,7 +319,8 @@ export function renderEvolution(ctx){
   if(!dirty&&!editing&&!formDraft)follow();
   else selectionNotice.replaceChildren(h('p',{},'联动证券已改变；当前输入与布局仍保留。'),button('切换研究到 '+code,follow,'quiet'));
  });
- for(const el of [symbol,at,horizon])el.addEventListener('change',()=>{
+ // Invalidate the previous read before blur, including a pending default-symbol lookup.
+ for(const el of [symbol,at,horizon])el.addEventListener(el===symbol?'input':'change',()=>{
   published.refresh();sealed.refresh();researchStatus.refresh();
   epoch++;reload.disabled=false;diagnosticButton.disabled=exportButton.disabled=true;changed();
   status.textContent='查询条件已改变，请点击“刷新证据”。'+(data?'当前报告仍属于 '+(data.code||'未选择证券')+' · '+dateTime(data.asOf):'');
