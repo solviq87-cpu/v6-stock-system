@@ -137,7 +137,7 @@ function gcmEncrypt(inTar, outPath, pass) {
     const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
     const key = crypto.pbkdf2Sync(String(pass), salt, Number(ITER), 32, 'sha256');
     const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-    const fd = fs.openSync(outPath, 'w', 0o600);
+    const fd = fs.openSync(outPath, 'wx', 0o600);
     try { fs.fchmodSync(fd, 0o600); } catch (_) {}
     const head = Buffer.concat([Buffer.from(MAGIC, 'ascii'), salt, iv, Buffer.alloc(16)]);
     fs.writeSync(fd, head, 0, head.length);
@@ -157,6 +157,7 @@ function gcmEncrypt(inTar, outPath, pass) {
       if (settled) return; settled = true;
       try {
         fs.writeSync(fd, cipher.getAuthTag(), 0, 16, 8 + 16 + 12);
+        fs.fsyncSync(fd);
         fs.closeSync(fd);
         resolve({ ok: true });
       } catch (e) { fail(e); }
@@ -165,45 +166,32 @@ function gcmEncrypt(inTar, outPath, pass) {
   });
 }
 
-function gcmDecrypt(inPath, pass, destPath) {
-  return new Promise((resolve, reject) => {
-    let fd;
+async function gcmDecrypt(inPath, pass, destPath) {
+  const input = fs.openSync(inPath, 'r');
+  let output;
+  try {
+    const head = Buffer.alloc(HEADER_LEN);
+    if (fs.readSync(input,head,0,HEADER_LEN,0) !== HEADER_LEN ||
+        head.subarray(0,8).toString('ascii') !== MAGIC) throw Error('GCM_BAD_HEADER');
+    const key = crypto.pbkdf2Sync(String(pass),head.subarray(8,24),Number(ITER),32,'sha256');
+    const decoder = crypto.createDecipheriv('aes-256-gcm',key,head.subarray(24,36));
+    decoder.setAuthTag(head.subarray(36,52));
+    output = fs.openSync(destPath,'wx',0o600);
     try {
-      fd = fs.openSync(inPath, 'r');
-      const head = Buffer.alloc(HEADER_LEN);
-      const n = fs.readSync(fd, head, 0, HEADER_LEN, 0);
-      if (n < HEADER_LEN || head.slice(0, 8).toString('ascii') !== MAGIC) {
-        throw new Error('GCM_BAD_HEADER: 密文头缺失或格式非法');
-      }
-      const salt = head.slice(8, 24), iv = head.slice(24, 36), tag = head.slice(36, 52);
-      const key = crypto.pbkdf2Sync(String(pass), salt, Number(ITER), 32, 'sha256');
-      const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-      decipher.setAuthTag(tag);
-      const inp = fs.createReadStream(inPath, { start: HEADER_LEN });
-      const out = fs.createWriteStream(destPath, { mode: 0o600 });
-      try { fs.chmodSync(destPath, 0o600); } catch (_) {}
-      let settled = false;
-      const fail = e => {
-        if (settled) return; settled = true;
-        try { fs.closeSync(fd); } catch (_) {}
-        try { fs.rmSync(destPath, { force: true }); } catch (_) {}
-        reject(new Error('GCM_AUTH_FAILED: ' + (e && e.message || e)));
-      };
-      inp.on('error', fail);
-      decipher.on('error', fail);
-      out.on('error', fail);
-      out.on('finish', () => {
-        if (settled) return; settled = true;
-        try { fs.closeSync(fd); } catch (_) {}
-        resolve({ ok: true });
-      });
-      inp.pipe(decipher).pipe(out);
-    } catch (e) {
-      try { if (fd !== undefined) fs.closeSync(fd); } catch (_) {}
-      try { fs.rmSync(destPath, { force: true }); } catch (_) {}
-      reject(e);
+      await require('node:stream/promises').pipeline(
+        fs.createReadStream(null,{fd:input,autoClose:false,start:HEADER_LEN}),
+        decoder, fs.createWriteStream(null,{fd:output,autoClose:false}));
+      fs.fsyncSync(output);
+      return {ok:true};
+    } catch (err) {
+      fs.rmSync(destPath,{force:true});
+      throw Error('GCM_AUTH_FAILED: '+err.message);
     }
-  });
+  } finally {
+    for (const fd of [input,output]) if (fd !== undefined) {
+      try { fs.closeSync(fd); } catch (e) { if (e.code !== 'EBADF') throw e; }
+    }
+  }
 }
 
 function dryRun() {
@@ -225,40 +213,63 @@ function dryRun() {
       note: '仅只读扫描，未生成密文文件、未修改现网；临时明文目录 0700/文件 0600 并在结束时清理' };
   } finally { try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {} }
 }
+// The manifest is the final commit marker. Never truncate a known-good package.
+function syncFile(file) {
+  const fd=fs.openSync(file,'r');
+  try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+}
 async function backup(outPath) {
   const safeOut = assertStablePath(outPath, 'out');
   const pass = process.env.FAYO_BACKUP_PASS || readPassFromTty();
   if (!pass || pass.length < 16) throw new Error('加密口令缺失或过短（需 >=16 字符，仅经交互终端输入）');
   fs.mkdirSync(path.dirname(safeOut), { recursive: true, mode: 0o700 });
+  const suffixes = ['', '.SHA256SUMS', '.manifest.json'];
+  if (suffixes.some(s => fs.existsSync(safeOut+s))) throw Error('BACKUP_EXISTS');
+  const parent = path.dirname(safeOut);
+  const inRoot = path.relative(fs.realpathSync(ROOT), fs.realpathSync(parent));
+  if (inRoot !== '..' && !inRoot.startsWith('..'+path.sep)) throw Error('OUTPUT_INSIDE_BACKUP_ROOT');
   const tmpDir = privateTmp('fayo-backup-');
   const tmpTar = path.join(tmpDir, 'plain.tar.gz');
-  precreatePrivateFile(tmpTar);
   try {
+    precreatePrivateFile(tmpTar);
     const ownerInclude = resolveOwnerPrivate();
+    if (OWNER_PRIVATE_DIR && process.env.FAYO_OWNER_PRIVATE_DIR && !ownerInclude) throw Error('OWNER_DIRECTORY_MISSING');
+    if (ownerInclude && (ownerInclude.name === BASE_NAME ||
+        fs.realpathSync(parent) === fs.realpathSync(ownerInclude.abs) ||
+        fs.realpathSync(parent).startsWith(fs.realpathSync(ownerInclude.abs)+path.sep))) throw Error('OWNER_PATH_CONFLICT');
     const tarArgs = ['--warning=no-file-changed', ...EXCLUDES, '-czf', tmpTar, '-C', PARENT, BASE_NAME];
     if (ownerInclude) tarArgs.push('-C', ownerInclude.parent, ownerInclude.name);
     await runCmd('tar', tarArgs);
     try { fs.chmodSync(tmpTar, 0o600); } catch (_) {}
     const plainSha = sha256File(tmpTar);
     const plainBytes = fs.statSync(tmpTar).size;
-    await gcmEncrypt(tmpTar, safeOut, pass);
-    const encSha = sha256File(safeOut);
-    const encBytes = fs.statSync(safeOut).size;
-    fs.writeFileSync(safeOut + '.SHA256SUMS', (encSha + '  ' + path.basename(safeOut) + '\n'), { mode: 0o600 });
-    const manifest = {
-      format: 'fayo-encrypted-full-backup/v2-gcm', createdAt: new Date().toISOString(),
-      sourceRoot: ROOT, cipher: 'aes-256-gcm', kdf: 'pbkdf2-sha256', iterations: Number(ITER),
-      header: 'MAGIC(8)|salt(16)|iv(12)|authTag(16)|ciphertext',
-      plainBytes, plainSha256: plainSha, encryptedBytes: encBytes, encryptedSha256: encSha,
-      excludes: EXCLUDES,
-      ownerPrivate: ownerInclude ? { included: true, basename: ownerInclude.name } : { included: false },
-      tempPrivate: '0700-dir/0600-file-cleaned',
-      baseline: baseline(),
-      note: '管理员离线/加密保管；禁止上传公开仓库；口令不保存在任何文件中',
-    };
-    fs.writeFileSync(safeOut + '.manifest.json', JSON.stringify(manifest, null, 2) + '\n', { mode: 0o600 });
-    return { ok: true, outPath: safeOut, cipher: 'aes-256-gcm', encryptedBytes: encBytes, encryptedSha256: encSha, plainBytes, plainSha256: plainSha,
-      ownerPrivateIncluded: !!ownerInclude, baseline: manifest.baseline };
+    const stage = fs.mkdtempSync(path.join(parent,'.fayo-encrypted-'));
+    try {
+      const staged = path.join(stage,'payload');
+      await gcmEncrypt(tmpTar, staged, pass);
+      const encSha = sha256File(staged);
+      const encBytes = fs.statSync(staged).size;
+      fs.writeFileSync(staged + '.SHA256SUMS', (encSha + '  ' + path.basename(safeOut) + '\n'), { mode: 0o600 });
+      const manifest = {
+        format: 'fayo-encrypted-full-backup/v2-gcm', createdAt: new Date().toISOString(),
+        sourceRoot: ROOT, cipher: 'aes-256-gcm', kdf: 'pbkdf2-sha256', iterations: Number(ITER),
+        header: 'MAGIC(8)|salt(16)|iv(12)|authTag(16)|ciphertext',
+        plainBytes, plainSha256: plainSha, encryptedBytes: encBytes, encryptedSha256: encSha,
+        excludes: EXCLUDES,
+        ownerPrivate: ownerInclude ? { included: true, basename: ownerInclude.name } : { included: false },
+        tempPrivate: '0700-dir/0600-file-cleaned',
+        baseline: baseline(),
+        note: '管理员离线/加密保管；禁止上传公开仓库；口令不保存在任何文件中',
+      };
+      fs.writeFileSync(staged + '.manifest.json', JSON.stringify(manifest, null, 2) + '\n', { mode: 0o600 });
+      for (const suffix of suffixes) {
+        syncFile(staged+suffix);
+        fs.linkSync(staged+suffix,safeOut+suffix);
+        syncFile(parent);
+      }
+      return { ok: true, outPath: safeOut, cipher: 'aes-256-gcm', encryptedBytes: encBytes, encryptedSha256: encSha, plainBytes, plainSha256: plainSha,
+        ownerPrivateIncluded: !!ownerInclude, baseline: manifest.baseline };
+    } finally { fs.rmSync(stage,{recursive:true,force:true}); }
   } finally { try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {} }
 }
 async function verify(inPath) {

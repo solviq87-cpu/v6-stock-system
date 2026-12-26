@@ -10,8 +10,8 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
-const BACKUP = require('/workspace/fayo-secure-backup.cjs');
-const CLI = '/workspace/fayo-secure-backup.cjs';
+const CLI = path.join(__dirname,'fayo-secure-backup.cjs');
+const BACKUP = require(CLI);
 const BASE = fs.mkdtempSync('/workspace/.fayo-backup-selftest-');
 const ROOT = path.join(BASE, 'v6-fayo');
 const OWNER = path.join(BASE, '.fayo-private');
@@ -89,7 +89,7 @@ try {
   const inspectDir = fs.mkdtempSync(path.join(BASE, 'inspect-'));
   const inspectTar = path.join(inspectDir, 'plain.tar.gz');
   const listRes = spawnSync(process.execPath, ['-e', `
-    const B=require('/workspace/fayo-secure-backup.cjs');
+    const B=require(${JSON.stringify(CLI)});
     B.gcmDecrypt(process.argv[1], process.argv[2], process.argv[3]).then(()=>{
       const {execFileSync}=require('child_process');
       const out=execFileSync('tar',['-tzf',process.argv[3]],{encoding:'utf8'});
@@ -113,6 +113,6 @@ try {
 }
 const passed = cases.filter(c => c.ok).length;
 const out = { generatedAt: new Date().toISOString(), scope: '临时隔离根的真实备份工具端到端验证；未触碰生产', total: cases.length, passed, failed: cases.length - passed, cases };
-fs.writeFileSync('/workspace/FAYO-GCM备份强化验收证据-20261225.json', JSON.stringify(out, null, 2) + '\n');
+fs.writeFileSync(process.env.DR_RECEIPT || '/workspace/FAYO-GCM备份强化验收证据-20261225.json', JSON.stringify(out, null, 2) + '\n');
 console.log('\nSUMMARY ' + JSON.stringify({ total: out.total, passed, failed: out.failed }));
 process.exit(out.failed ? 1 : 0);

@@ -1,0 +1,41 @@
+{
+  "scope": "isolated V6_BO, generated native account, no production volume or private gateway",
+  "revision": "d6b9211a62ee1adc145f79b592a3efe3508f7364",
+  "node": "v22.24.0",
+  "app": {
+    "version": "20261212am",
+    "revision": 1,
+    "favorites": [
+      "ops",
+      "strategy"
+    ],
+    "strategy": "9cc0d7892c7e7d63415f1605e9350e493fa3902c6aec6b4c6ac8310f30c04e8a",
+    "role": "edit"
+  },
+  "originalServer": "f6f8540ec638461bf2cc4011f520420b2159fb98cbd8915285ef2f2e1f322d96",
+  "encryptedBackup": "cc24bcb442a8bee0b2c4e083daf12b1bd75d77e5ed2ad0af43e6a6feee562c79",
+  "tree": "909b57700eca33e46c88f9823a2982ea1708da57c01b938ec0286f6268fd03aa",
+  "files": 2196,
+  "diffsBeforeBoot": 0,
+  "protectedAfterBoot": [
+    "access.json.guard",
+    "config.json",
+    "config.json.guard",
+    "data/order-accounts/pre.json",
+    "data/order-accounts/pool.json",
+    "changes_state.json",
+    "stats.json",
+    "src/core/strategy-engine.js",
+    "server.js"
+  ],
+  "originalAccountAndDevicesPreserved": true,
+  "expectedNewLoginRecords": 2,
+  "failuresRejected": [
+    "overwrite",
+    "wrong passphrase",
+    "ciphertext corruption"
+  ],
+  "sourceDeleted": true,
+  "restartedAfterKill": true,
+  "outboundConnect": "EPERM"
+}
