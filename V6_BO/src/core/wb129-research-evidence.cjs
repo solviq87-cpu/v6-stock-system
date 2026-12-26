@@ -717,11 +717,11 @@ function admissionGate(archives, defs, frame, factorIds, cost, business) {
     declaration: '档案无真实成交额/元单位/复权金额证据，不补价×量伪造、不把缺 IC 补 0' }));
   const noChase = frame.panels.flatMap(p => p.rows).filter(r => r.noChase === false).length;
   return { mode: 'missing-data-admission-gate', status: 'rejected',
-    userMainScreen: { rule: '沪深主板、总市值 50–150 亿元（用户主筛）',
+    userMainScreen: { rule: '沪深主板、总市值 50–300 亿元为偏好（区间外保留）',
       totalMarketCapFieldAvailable: barFields.has('totalMarketCapYi') || barFields.has('marketCap'),
       status: 'data-missing-rejected', reason: '档案只有未复权 OHLCV，无真实总市值/流通市值字段与元单位证据',
       mainBoardSymbols: mainBoard, boardCounts,
-      declaration: '不拿任意两股票、代码推断或演示阈值冒充 50–150 亿元真实主筛' },
+      declaration: '不拿任意两股票、代码推断或演示阈值冒充 真实总市值偏好分组' },
     trendUpNoChase: { engine: 'a-share-price-limit.js::exactLimitPrices/isLimitUp + 原动量候选',
       limitUpOpenRejections: noChase, declared: '保留原趋势向上判据，触及涨停开盘价不追高' },
     riskFirst: { originalMaxDrawdownPct: business.candidate.maxDrawdownPct,
@@ -795,7 +795,7 @@ function buildResearchEvidence(root) {
       declaration: '残差 IC/消融净收益/稳定性/多市场阶段/防过拟合/正控制共同判定；未证实不晋级，不谎称胜率/收益/正式评分' },
     unresolvedRealConditions: [
       '档案无真实成交额（元）/复权金额/首次可知源时点原件，第五个 amihud 因子与真实额单位缺口仍不可自主闭合',
-      '无真实总市值与流通市值 PIT 字段，用户主筛 50–150 亿元与市值分组稳定性不能自主核证',
+      '无真实总市值与流通市值 PIT 字段，总市值偏好 50–300 亿元与市值分组稳定性不能自主核证',
       '仅 24 只/389 共同日线，无真实指数、名册 PIT 与全市场阶段，等权代理不得冒全市场/牛熊震荡实证',
       '真实盘中、真机双端、实发通知、正式签收与部署生产需原负责人/所有者授权，不越权、不伪造',
     ],

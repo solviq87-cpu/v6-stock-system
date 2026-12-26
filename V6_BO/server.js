@@ -33,12 +33,12 @@ function overnightGapRiskOf(z,flags,state,historical,auctionGapPct,explicitDay){
  const day=explicitDay??flags?.sigDate??z?.researchEvidence?.tradeDate??(historical?state?.ztDay:null);
  if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
  const phase=auctionGapPct===undefined?'pre-close':'auction-0925';
- const at=Date.parse(day+(phase==='auction-0925'?'T09:25:00+08:00':'T15:00:00+08:00'));
- if(!Number.isFinite(at))return null;
- const prevClose=Number.isFinite(z?.price)&&Number.isFinite(z?.pct)&&1+z.pct/100>0?
-  z.price/(1+z.pct/100):null;
+ // Only the source can establish the receipt time and independent previous close.
+ const at=z?.receivedAt,prevClose=z?.preClose;
+ if(!Number.isSafeInteger(at)||at>Date.now())
+  return OvernightGapRisk.evaluateOvernightGapRisk({code:z?.code,tradeDate:day,phase});
  return OvernightGapRisk.evaluateOvernightGapRisk({code:z?.code,tradeDate:day,asOf:at,phase,
-  prevClose:prevClose>0?prevClose:null,
+  prevClose,auctionEvidence:phase==='auction-0925'?z:undefined,
   openGapPct:auctionGapPct===undefined?undefined:auctionGapPct,
   openGapUnit:auctionGapPct===undefined?undefined:'percent',knownAt:at,
   factors:{firstSealTime:z?.firstSeal??null,lastSealTime:z?.lastSealTime??null,
@@ -4446,11 +4446,8 @@ const MARKET_HOLIDAYS = new Set([
   '2026-06-19','2026-06-20','2026-06-21',                                       // 端午
   '2026-09-25','2026-09-26','2026-09-27',                                       // 中秋
   '2026-10-01','2026-10-02','2026-10-03','2026-10-04','2026-10-05','2026-10-06','2026-10-07', // 国庆（10/8 起照常开市·沪深北交易所官方休市安排）
-  // ── 2027 年（依据：2024-11《国务院关于修改〈全国年节及纪念日放假办法〉的决定》确立的调休原则）
-  //    ⚠️ 只填"能确定的休市日"。误把交易日写成休市 = 当天完全不推送，比漏写严重得多，
-  //       所以宁可少填：没填的假日最多是"休市日当交易日扫了一遍"（降级到原状）。
-  //    ⚠️ 待补：2027 劳动节调休（5/1 周六、5/2 周日法定两天都落在周末，需调休 1 天凑 5 天，
-  //       是挪 4/30 还是补休 5/3-5/4，要等国务院 2027 年放假通知 + 交易所休市公告才能定）。
+  // 沪深 2027 休市通知，上证函〔2026〕4229号、深证会〔2026〕492号。运营日历优先。
+  '2027-05-03','2027-05-04','2027-05-05',
   '2027-01-01',                                                                 // 元旦（周五，连周末共3天）
   '2027-02-05','2027-02-08','2027-02-09','2027-02-10','2027-02-11','2027-02-12', // 春节：除夕2/5(周五)起放假调休，逢周五再顺连周末共9天；2/6-2/7 本身是周末
   '2027-04-05',                                                                 // 清明（周一）
@@ -6511,7 +6508,7 @@ async function rebuildPool({follow = false} = {}) {
     if (t && t.steadyRun) syRaw.push({
       ...reviewSnapshotFields(s),
       code: s.code, name: s.name, price: s.price, pct: +(+s.pct).toFixed(2),
-      yang8: t.yang8, sum8: t.sum8, runMax: t.runMax, capYi: t.capYi, amp20: t.amp20,
+      yang8: t.yang8, sum8: t.sum8, runMax: t.runMax, capYi: t.capYi, capOk: t.capOk, amp20: t.amp20,
       dd60: t.dd60, r20: t.r20, trendScore: t.trendScore, aboveMa20: t.aboveMa20,
       jumpy: !!t.jumpy, jumpWhy: t.jumpWhy, inTrend: !!(t && t.ok), sector: sectorOfStock(s)
     });
@@ -6917,6 +6914,7 @@ async function captureAuction(force) {
       ...((_inAuction || _ph === 3) && s.price > 0 && pxo.px === s.price ? reviewSnapshotFields(s)
         : {quoteAt:null,receivedAt:null,quoteSource:null,canNotify:false,quoteMode:'historical-open-price'}),
       code: s.code, name: s.name,auctionEvidenceKind:s.auctionEvidenceKind,
+      preClose: s.preClose,
       auctionPct: +(((pxo.px - s.preClose) / s.preClose) * 100).toFixed(2),
       auctionAmount: Number.isFinite(s.amount)?s.amount:null,
       // Preserve original receipt and monetary value separately from the legacy display.
@@ -8038,9 +8036,22 @@ async function tick() {
       if (k && k.rows && k.rows.length >= 25 && originalFunds && s.mainInflow > 0 && !A.isNearLimitUp(s.code, s.name, s.pct, 0.25)) {
         const tr = strategies.run(()=>A.trendCheck({ rows: k.rows, fundDays: require('./src/core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,k.rows), price: s.price }));
         if (tr) {
-          const ts = S.trendState.get(s.code) || { belowMa5: !tr.aboveMa5, aboveTicks: 0, belowHigh: !tr.brokeHigh, highTicks: 0, firedMa5: false, firedHigh: false };
+          // A poll is not a new trade observation. Only link consecutive eligible
+          // ticks in the same funds history, on the same provider and price basis.
+          const prior = S.trendState.get(s.code);
+          const sameDay = prior && fundsObservationDay(prior.at) === fundsObservationDay(now);
+          const continuous = sameDay && h.length >= 2 && h.at(-2).t === prior.at &&
+            prior.source === s.quoteSource && prior.basis === (s.priceBasis??null) &&
+            s.quoteAt > prior.quoteAt && s.quoteAt - prior.quoteAt <= FUNDS_CONTINUITY_MAX_GAP_MS &&
+            prior.ma5 === tr.ma5 && prior.prevHigh20 === tr.prevHigh20;
+          const ts = continuous ? {...prior} : {
+            belowMa5: !tr.aboveMa5, aboveTicks: 0, belowHigh: !tr.brokeHigh, highTicks: 0,
+            firedMa5: !!(sameDay && prior.firedMa5), firedHigh: !!(sameDay && prior.firedHigh)
+          };
           const priorTrendState = {...ts};
-          // 状态推进：突破→站稳(≥3个采样点≈15秒)
+          Object.assign(ts,{at:now,quoteAt:s.quoteAt,source:s.quoteSource,basis:s.priceBasis??null,
+            ma5:tr.ma5,prevHigh20:tr.prevHigh20});
+          // 原规则仍为突破后连续三个独立采样点，保留同日已触发标记。
           if (tr.aboveMa5) { if (ts.belowMa5) ts.aboveTicks++; } else { ts.belowMa5 = true; ts.aboveTicks = 0; }
           if (tr.brokeHigh) { if (ts.belowHigh) ts.highTicks++; } else { ts.belowHigh = true; ts.highTicks = 0; }
           const holds = n => n >= 3;
@@ -8070,7 +8081,7 @@ async function tick() {
           }
         }
       }
-      // 涨停检测（实时价格触及涨停价）
+      // 涨停区间观察。保留原容差及事件类型，不能凭百分比宣称封板。
       // ⛔ 2026-10-08 修：没有板块效应的孤狼涨停不推（板块内涨停<2只=缺乏板块支撑，容易炸板）
       if (A.isNearLimitUp(s.code, s.name, s.pct, 0.25)) {
         const sec = sectorOfStock(s);
@@ -8081,19 +8092,22 @@ async function tick() {
         const fundsSupport = mainPct !== null && mainPct >= 3;
         if (secZT < 2 && !fundsSupport) { console.log(`[zt] 孤狼涨停跳过 ${s.name}(${s.code}) secZT=${secZT} mainPct=${mainPct}`); continue; }
         const _bad = newsWarnsCode(s.code);
+        const limitObservation = Number.isFinite(s.preClose) && Number.isFinite(s.price) &&
+          A.sealedAtLimit(s.code,s.name,s.price,s.preClose)
+          ? '现价与规则涨停价一致，封单待核' : '进入涨停观察区间，未确认封板';
         alerts.push({
             ...reviewSnapshotFields(s), originalQuote:Object.freeze({...s}),
           type: '涨停', code: s.code, name: s.name,
           price: s.price, pct: s.pct, prob: null, probKind:'unknown',eventTarget:null,riseEventTarget:null,sector: sec,
           mainPct, fastInDelta: '',
-          riseProb: null, // 已封板，不再谈上涨概率；关键风险是炸板
+          riseProb: null,
           conditionEvidence:[signalCondition('limit-price','触及涨停区间',s.pct,A.limitPctOf(s.code,s.name)-0.25,'>=',now),
             signalCondition('sector-or-flow','板块梯队或资金背书',secZT>=2||fundsSupport?1:0,1,'>=',now)],
           ruleInputs:{sectorCount:secZT,mainPct,limitPct:A.limitPctOf(s.code,s.name),tolerance:0.25},
-          logic: `封板：触及涨停价 + 板块【${sec}】(${secZT}只涨停) + 供应商大单净占比${mainPct===null?'待核验':mainPct.toFixed(1)+'%'}`,
+          logic: `${limitObservation} + 板块【${sec}】(${secZT}只涨停) + 供应商大单净占比${mainPct===null?'待核验':mainPct.toFixed(1)+'%'}`,
           risk: `炸板风险（封单不牢会被打开，追高易被套）${_bad ? ' | 负面资讯线索（原避险流程，未独立核实）' : ''}`,
-          stopRef: stopRefOf(s),invalidWhen:'价格离开原涨停容差区间，或原板块梯队和资金背书同时不再成立时，本次封板观察依据失效。',
-          msg: `【涨停】${s.name}(${s.code}) 封板！板块:${sec}(${secZT}只涨停) 供应商大单净占比${mainPct===null?'待核验':mainPct.toFixed(1)+'%'}`
+          stopRef: stopRefOf(s),invalidWhen:'价格离开原涨停容差区间，或原板块梯队和资金背书同时不再成立时，本次涨停区间观察依据失效。',
+          msg: `【涨停观察】${s.name}(${s.code}) ${limitObservation}。板块:${sec}(${secZT}只涨停) 供应商大单净占比${mainPct===null?'待核验':mainPct.toFixed(1)+'%'}`
         });
       }
     }
@@ -9573,7 +9587,13 @@ async function enrichHigh20(list) {
       try { x.launchReady = A.hasLaunchConditions({ rows, price: x.price, code: x.code, name: x.name }); } catch { x.launchReady = false; }
       try { x.momentumReady = A.hasMomentumConditions({ rows, price: x.price, code: x.code, name: x.name }); } catch { x.momentumReady = false; }
       // mb：20日新高突破 + 强动能，供大单/盘中信号额外加分
-      try { x.breakoutReady = A.hasBreakoutConditions({ rows, price: x.price, code: x.code, name: x.name }); } catch { x.breakoutReady = false; }
+      try {
+        const day = Number.isSafeInteger(x.quoteAt) && x.quoteAt>0 ? new Date(x.quoteAt+28800000).toISOString().slice(0,10) : null;
+        x.breakoutReady = !!day && day===rows.at(-1)?.date && (!x.tradeDate || x.tradeDate===day) &&
+          x.quoteAt>=Date.parse(day+'T09:30:00+08:00') && Number.isSafeInteger(x.receivedAt) &&
+          x.receivedAt>=x.quoteAt && x.receivedAt<=Date.now() && Number.isFinite(x.pct) && x.pct>0 &&
+          A.hasBreakoutConditions({ rows, price: x.price, code: x.code, name: x.name });
+      } catch { x.breakoutReady = false; }
       // mc：涨停形态分类（复盘用），挂到候选上供面板/学习库使用
       try { x.ztType = A.classifyZT({ rows, price: x.price, code: x.code, name: x.name }).type; } catch { x.ztType = '未知'; }
       // 板块归属与冷热依赖 K 线之外的板块快照，随时可重算一次（板块榜刷新后能立刻生效）；
@@ -13539,7 +13559,7 @@ function buildAlertsReport(list, opt) {
   const head = a => `${a.strong ? '🔥' : '▪'} ${a.name}(${a.code})`;
   const no = a => (a.pushNo && a.pushNo > 1) ? ` ·第${a.pushNo}次` : '';
   const probLine = a => (a.type === '涨停')
-    ? `  🎯 已封板（不再预判上涨概率，重点防炸板）`
+    ? `  🎯 涨停区间观察，封板状态需另核，留意回落风险`
     // ⛔「上涨概率」赌的到底是"涨多少、多久"必须由它自己说：它被回验的口径是 sig.nd
     //    =【次日最高涨幅≥HIT_THR%】。只写"上涨概率"等于把结论给了、前提没给。
     : a.type === '后排涨停概率'
@@ -13549,7 +13569,7 @@ function buildAlertsReport(list, opt) {
   for (const g of ORDER) {
     const items = list.filter(a => GROUP[a.type] === g);
     if (!items.length) continue;
-    lines.push(`【${g}】`);
+    lines.push(`【${g}】`+(g==='涨停封板'?'区间观察 · 含临近涨停':''));
     for (const a of items) {
       if(a.watchCondition){
         lines.push(`${head(a)} · ${a.type}\n  原参考价 ${a.price} 元 · 行情 ${new Date(a.quoteAt).toISOString()}\n  ${a.logic}\n  风险 ${a.risk}\n  有效至 ${new Date(a.watchCondition.expiresAt).toISOString()}\n  原条件失效或过期即停止确认；策略收益待验证。`);
@@ -13577,7 +13597,7 @@ function buildAlertsReport(list, opt) {
   }
   const anyStrong = list.some(a => a.strong);
   lines.push(anyStrong
-    ? '\n🔥=强势信号（封板/概率≥90/主力净占比>8）。'
+    ? '\n🔥=强势信号（涨停区间/概率≥90/主力净占比>8）。'
     : '');
   lines.push('普通盘中快报按 3 分钟间隔合并；发送仍需通过时效、权限及通道核验，同股同信号 10 分钟内去重。');
   lines.push('⚠️ 概率为模型预判，非投资建议；务必带止损，跌破参考位即离场。');
@@ -15181,6 +15201,16 @@ function indexDisciplineReadout(d,now) {
     fresh:d.day===aShareCalendarDate(now)&&now-d.at<30*60*1000,
     dailyBarStatus:finality.status,displayOnly:true,canTrade:false,canNotify:false};
 }
+// A published receipt must identify the exact snapshot, including on a retained day.
+function boundMarketReceipt(day=null,now=Date.now()){
+  const a=S.marketAcquisition,at=S.stocksAt,v=S.stocksVersion;
+  if(!a||typeof v!=='string'||!v.trim()||v!==a.snapshotVersion||
+     !Number.isSafeInteger(at)||at<=0||a.stockSnapshotAt!==at||
+     !Number.isSafeInteger(a.publishedAt)||a.publishedAt<at||a.publishedAt>now)return null;
+  const label=aShareCalendarDate(at);
+  if(label!==aShareCalendarDate(a.publishedAt)||(day&&day.replaceAll('-','')!==label.replaceAll('-','')))return null;
+  return a;
+}
 function sharedMarketRead(kind,edit) {
   const session=marketDisplaySession();
   const day=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
@@ -15189,17 +15219,9 @@ function sharedMarketRead(kind,edit) {
   if(kind==='mobile')state.idxDisc=indexDisciplineReadout(state.idxDisc,Date.now());
   // This receipt describes one original acquisition, never a historical card
   // selected for a different day or evidence of execution authority.
-  const acquisition=S.marketAcquisition;
-  const acquisitionDay=acquisition&&Number.isSafeInteger(acquisition.publishedAt)&&
-    acquisition.publishedAt>0&&acquisition.publishedAt<=8640000000000000-28800000
-    ?new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-',''):null;
-  if(acquisition&&acquisition.snapshotVersion!==undefined&&
-    acquisition.snapshotVersion===S.stocksVersion&&acquisitionDay&&
-    (!day||day.replaceAll('-','')===acquisitionDay))
-    state.marketAcquisition=acquisition;
-  if(kind==='state'&&acquisition&&acquisition.snapshotVersion!==undefined&&
-    acquisition.snapshotVersion===S.stocksVersion&&
-    acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
+  const acquisition=boundMarketReceipt(day||session.day);
+  if(acquisition)state.marketAcquisition=acquisition;
+  if(kind==='state'&&acquisition&&acquisition.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
     state.marketQuoteGovernance=acquisition.quoteGovernance;
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
   if(kind==='state'&&state.exchangeListing?.listed&&state.ztReviewPoolMeta){
@@ -21105,8 +21127,12 @@ async function refreshNews() {
   try {
     const rs = await Promise.allSettled([fetchNewsPage(101,'',100,{operationMode:'refresh-latest',pageOrdinal:0}),fetchNewsPage(104,'',100,{operationMode:'refresh-latest',pageOrdinal:0})]);
     const raw = [];
-    const complete=rs.length===2&&rs.every(r=>r.status==='fulfilled'&&Array.isArray(r.value?.data?.fastNewsList));
-    for (const r of rs) if (r.status === 'fulfilled' && Array.isArray(r.value?.data?.fastNewsList)) raw.push(...r.value.data.fastNewsList);
+    // A failed provider envelope can still contain an empty or cached list.
+    // Keep the existing legitimate zero-row contract and independent good column.
+    const usable=r=>r.status==='fulfilled'&&r.value?.success!==false&&r.value?.ok!==false&&
+      r.value?.data?.success!==false&&r.value?.data?.ok!==false&&Array.isArray(r.value?.data?.fastNewsList);
+    const complete=rs.length===2&&rs.every(usable);
+    for (const r of rs) if (usable(r)) raw.push(...r.value.data.fastNewsList);
     S.news.riskSnapshot={status:'unknown',checkedAt:Date.now(),source:'eastmoney-fast-news',columnsComplete:complete};
     captureNewsEvidence(raw);
     // Preserve successful evidence during partial outages, while holding recommendations.
@@ -26900,7 +26926,7 @@ function handle(req, res, u, body) {
           scored,matched,knownAt:retained.knownAt};
       }
     }
-    const acquisition=S.marketAcquisition;
+    const acquisition=boundMarketReceipt();
     if(acquisition&&acquisition.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
       diag.marketQuoteGovernance=acquisition.quoteGovernance;
     const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);
@@ -27050,6 +27076,28 @@ function handle(req, res, u, body) {
     const snap=require('./src/core/bounded-evidence-json').readBoundedJson(_syncBoxFile(),{maxBytes:8388608});
     if(!Number.isSafeInteger(snap?.at)||snap.at<=0||snap.at>Date.now())throw Error('invalid release snapshot');
     checkedInbox(snap.requests);
+    // A receipt written by this service must not become actionable again just
+    // because an older pending snapshot was reread. Do not edit the upstream copy.
+    const api=require('./_release_api.js');
+    const {readBoundedEvidenceBytes}=require('./src/core/bounded-evidence-json');
+    let available=8388608;
+    const labels=new Map([['verified','本地已复核'],['rejected','本地已拒绝'],
+      ['published','本地记录已发布'],['confirmed','本地已确认']]);
+    for(const row of snap.requests){
+      if(row.status!=='pending')continue;
+      const file=path.join(api.BOX,row.file);
+      try{fs.lstatSync(file);}catch(error){if(error.code==='ENOENT')continue;throw error;}
+      const {raw}=readBoundedEvidenceBytes(file,{maxBytes:available});
+      available-=raw.length;
+      const md=raw.toString('utf8');
+      if(!Buffer.from(md,'utf8').equals(raw))throw Error('Invalid local request');
+      const local=api.parseRequest(md,row.file);
+      if(local.status==='pending')continue;
+      const same=!row.summary||!local.summary||row.summary===local.summary;
+      const label=same&&labels.get(local.status);
+      row.status=(label||'本地状态待核')+' · 同步仍待处理';
+      row.statusConflict=true;
+    }
     return snap;
   }
   let releaseInput;

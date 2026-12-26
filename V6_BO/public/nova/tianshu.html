@@ -920,6 +920,19 @@ body.desk .idx-item .vl{font-size:19px}
 .search-fold summary{flex-wrap:wrap;gap:4px 8px}
 /* 宽屏并排不拉长单卡：机会面下半区双列、指数图限高，单卡不独占整行拉伸 */
 @media (min-width:1440px){.idx-chart-wrap{max-width:980px}}
+@media (min-width:900px) and (max-width:1420px){
+ body.desk .brandrow{gap:6px;padding-inline:10px}
+ body.desk .refresh-capsule{flex:1 1 auto;min-width:0;gap:6px;justify-content:flex-start}
+ body.desk .cap-rail-hide{display:none}
+ body.desk .cap-updated{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ body.desk .cap-market-state,body.desk .cap-state{max-width:14em;overflow:hidden;text-overflow:ellipsis}
+ body.desk .cap-seg,body.desk .cap-status-dot{flex:none}
+}
+@media (min-width:900px) and (max-width:1160px){
+ body.desk .desk-identity .demo-seg{display:none}
+ body.desk .mode-switch button{padding-inline:5px}
+ body.desk .cap-market-state{max-width:8em}
+}
 </style>
 </head>
 <body class="booting">
@@ -3077,7 +3090,11 @@ window.TIANSHU_CLUES = [
     if(!op||!Number.isSafeInteger(op.newOutcomes)||op.newOutcomes<0)
       return [label,"未判定 · 回包未提供 status.operation.newOutcomes"];
     var bj=function(ms){return new Date(ms+28800000).toISOString().slice(0,16).replace("T"," ")};
-    var today=bj(Number.isSafeInteger(now)?now:Date.now()).slice(0,10);
+    var cutoff=now===undefined?Date.now():now;
+    if(!Number.isSafeInteger(cutoff)||cutoff<=0||cutoff>8640000000000000-28800000||
+       (Number.isSafeInteger(op.finishedAt)&&op.finishedAt>cutoff))
+      return [label,"未判定 · 处理完成时点与读取时间不一致"];
+    var today=bj(cutoff).slice(0,10);
     if(op.state!=="success"||!Number.isSafeInteger(op.finishedAt)||op.finishedAt<=0)
       return [label,"未判定 · 最近一次学习处理状态 "+(op.state||"未知")+
         "，未提供完成时点；回包 newOutcomes="+op.newOutcomes+" 不作当日新增"];
@@ -4005,6 +4022,7 @@ window.TIANSHU_CLUES = [
       var base=nativeMarket.closeSessionDay(state)===day?state:{closeSession:{day:day}};
       var mod=await import("/nova/close-review.js");
       var report=mod.cloudReport(base,receipt||null);
+      report.rows=report.rows.map(function(row){return {...row,capSummary:mod.capSummary(row)}});
       return envelope({report:report,issue:response.error&&response.error.message});
     },
     review: function(date){
@@ -4677,9 +4695,15 @@ window.TIANSHU_CLUES = [
         if (CFG.mode === "live") return liveGet(CFG.endpoints.capitalPolicy,"research.capitalPolicy()");
         return mockEnv({ note: "只读研究（演示）：ETF 份额与政策阶段，researchOnly 不发信号" });
       },
-      news: function(){
+      news: function(asOf,offset=0,limit=50){
         if(CFG.mode!=="live")return mockEnv({note:"演示"});
-        return liveGet(CFG.endpoints.newsEvidence,"research.newsEvidence()");
+        if(!Number.isSafeInteger(offset)||offset<0||offset>10000||
+           !Number.isSafeInteger(limit)||limit<1||limit>50||
+           ((offset>0||asOf!==undefined)&&(!Number.isSafeInteger(asOf)||asOf<=0)))
+          return Promise.resolve(notWired("research.newsEvidence()"));
+        const query=new URLSearchParams({offset:String(offset),limit:String(limit)});
+        if(asOf!==undefined)query.set("asOf",String(asOf));
+        return liveGet(CFG.endpoints.newsEvidence+"?"+query,"research.newsEvidence()");
       },
       strategies: function(){
         if(CFG.mode!=="live")return mockEnv({note:"演示"});
@@ -4712,10 +4736,18 @@ window.TIANSHU_CLUES = [
             if(r[4].status==="error")notes.push(["影子研究状态","未判定 · "+(r[4].error?.message||"研究代理状态未取得")]);
             notes.forEach(function(n){parts.push(n[0]+"："+n[1])});
             import("/nova/phoenix-business-readouts.mjs").then(function(m){
-              box.innerHTML=m.strategyEvalRows({evaluation:evaluation,
+              const lines=m.strategyEvalRows({evaluation:evaluation,
                 dashboard:r[0].status!=="error"?r[0].data:null,
-                agent:r[4].status!=="error"?r[4].data:null}).concat(notes)
-                .map(function(row){return "<div class='row'><span>"+esc(row[0])+"</span><span>"+esc(row[1])+"</span></div>"}).join("");
+                agent:r[4].status!=="error"?r[4].data:null}).concat(notes);
+              const fragment=document.createDocumentFragment();
+              for(const [label,value] of lines){
+                const line=document.createElement("div");line.className="row";
+                for(const text of [label,value]){
+                  const cell=document.createElement("span");cell.textContent=String(text??"未判定");line.append(cell);
+                }
+                fragment.append(line);
+              }
+              box.replaceChildren(fragment);
             }).catch(function(){box.textContent="策略评价读取失败"});
             return box;
           });
@@ -5688,7 +5720,46 @@ var INDICES = _mkt.indices || [], SECTORS = _mkt.sectors || [], RADAR = _mkt.rad
 var DASH = _mkt.dashboard || { kpis: [], segs: [], funds: [], nav: [], bench: [], strats: [], statusRows: [] };
 var SENTIMENT = _mkt.sentiment || null, AUCTION = bootData(boot.auction, {}).auction || _mkt.auction || [];
 var loadCapitalCard=null;
-var BOOT_NEWS = bootData(boot.news, null);
+var BOOT_NEWS = bootData(boot.news, null),newsTurn=0,newsPanel=null;
+function clearNewsLinks(){
+  document.querySelectorAll("[data-news-link]").forEach(n=>n.remove());
+}
+function newsLink(target,text,action){
+  if(!target)return;
+  const b=document.createElement("button");b.type="button";b.className="btn small";
+  b.style.cssText="max-width:100%;white-space:normal;height:auto;min-height:44px;overflow-wrap:anywhere";
+  b.dataset.newsLink="1";b.textContent=text;b.onclick=()=>{if(editorMenu())action()};
+  target.after(b);
+}
+async function readEarlierNews(asOf,offset,limit){
+  if(!editorMenu())return null;
+  const turn=newsTurn;
+  const env=await TianShuAPI.research.news(asOf,offset,limit);
+  return turn===newsTurn&&editorMenu()&&env.status!=="error"?env.data:null;
+}
+function refreshNewsLinks(){
+  clearNewsLinks();
+  if(!newsPanel||!editorMenu())return;
+  const {data,root,m,codes}=newsPanel;
+  function open(symbol="",focus=""){
+    m.mountNews(root,data,{symbol,codes,page:readEarlierNews,update:refreshNewsLinks});
+    if(focus){
+      const select=root.querySelector('[aria-label="全部范围"]');
+      select.closest("details").open=true;select.value=focus;select.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+    go("opp","card-C19");
+  }
+  const first=data.items.find(x=>x.important);
+  if(first)newsLink($("#homeBreadthNote"),"公告档案 · "+first.date+" · "+first.title.slice(0,45),()=>open());
+  const held=data.items.filter(x=>x.securities.some(c=>codes.includes(c)));
+  if(held.length||(codes.length&&data.loaded<data.total))newsLink($("#riskReadAt"),"已读范围内持仓公告 "+held.length+" 条"+(data.loaded<data.total?" · 仍有未读":" · 仅供核对"),()=>open("","申报持仓"));
+  const st=currentStock;
+  if(st&&!st.binding&&/^\d{6}$/.test(st.code)){
+    const n=data.items.filter(x=>x.securities.includes(st.code)).length;
+    newsLink($("#stockRiskLine"),st.code+" · 本页关联公告 "+n+" 条 · 覆盖待核",()=>open(st.code));
+  }
+  newsLink($("#sectorList"),"按行业关键词查公告",()=>{open();root.querySelector("details").open=true;root.querySelector("input:nth-child(2)")?.focus()});
+}
 var BOOT_PUSHLOG = bootData(boot.pushLog, {}), BOOT_AUTH = bootData(boot.auth, {});
 var POOLS = _opp.pools || (TIANSHU_CONFIG.mode==="live"?TianShuAPI.pools():[]);
 function homeIndices(){
@@ -6192,7 +6263,7 @@ function applyQuoteData(data){
   if(isLive()){
     if(data.raw?.sessionRole!=="edit"){showHoldingCheck("");showDeclarationTerms("")}
     if(data.raw?.sessionRole!=="edit"&&_mkt.raw?.sessionRole!==data.raw?.sessionRole){resetReads(["C24","C26"]);SIM=null;renderPaperSummary(null);
-      RISK=null;_risk={};HOLDINGS=[];muteRevision=null;mutedStocks={};
+      RISK=null;_risk={};HOLDINGS=[];newsTurn++;newsPanel=null;clearNewsLinks();$("#card-C19 .list").textContent="仅编辑可见";$("#reviewNews")?.remove();muteRevision=null;mutedStocks={};
       $("#muteStatus").textContent="";$("#exceptionList").textContent="";renderMutedHoldings();
       for(const id of ["holdingRows","homeHoldings","riskAlerts","riskCenterBox","riskResult","riskCapital","riskSingleCap","riskTotalCap","riskExposure"])$("#"+id).textContent="";
     }
@@ -7191,6 +7262,7 @@ function setDiagStamp(st,partialErrors){
 function showStockNews(st){
   clearTimeout(stockNewsTimer);
   if(!isLive())return;
+  refreshNewsLinks();
   const note=$("#diagAnnouncement"),news=st.newsRisk;
   const facts=TianShuAPI.stockNewsFacts(news,st.code);
   function render(lines,summary){
@@ -8805,6 +8877,7 @@ function clearReviewSources(){
 }
 $("#reviewArchive").hidden=!isLive();
 if(isLive())$("#reviewDay").addEventListener("input",function(){
+  $("#reviewNews")?.remove();
   ++reviewSeq;
   resetReads(["C23","C37"]);
   clearReviewSources();
@@ -8813,12 +8886,31 @@ if(isLive())$("#reviewDay").addEventListener("input",function(){
 });
 $("#readReview").addEventListener("click",function(){loadReviewDay($("#reviewDay").value)});
 async function loadReviewDay(selected){
+  $("#reviewNews")?.remove();
   var seq=++reviewSeq,day=selected||(_mkt.closeSession||{}).day||_mkt.tradeDate;
   var output=$("#closeReport");
   reviewCases=null;REVIEW_DAYS=[];curReview=0;renderReview();
   if(!day){output.textContent="尚无已核实的收盘日，请选择交易日期";return}
   resetReads(["C23","C37"]);
   clearReviewSources();
+  if(isLive()&&editorMenu()&&/^\d{4}-\d{2}-\d{2}$/.test(day)){
+    const at=Date.parse(day+"T15:00:00+08:00");
+    if(at<=Date.now()){
+      const wrap=document.createElement("details"),label=document.createElement("summary"),slot=document.createElement("div");
+      wrap.id="reviewNews";label.textContent=day+" · 收盘时已入档公告（15:00 北京时间）";
+      wrap.append(label,slot);$("#reviewArchive").after(wrap);
+      wrap.ontoggle=async()=>{
+        if(!wrap.open||!editorMenu()||seq!==reviewSeq)return;
+        slot.textContent="读取中…";
+        try{
+          const [env,m]=await Promise.all([TianShuAPI.research.news(at),import("/nova/c19-digest.mjs")]);
+          if(!wrap.isConnected||seq!==reviewSeq||!editorMenu())return;
+          const data=env.status!=="error"&&env.data?.result?.asOf===at?m.digest(env.data,at):null;
+          m.mountNews(slot,data,{historical:true,page:readEarlierNews});
+        }catch{slot.textContent="原档读取失败，不能判断风险。"}
+      };
+    }
+  }
   $("#reviewDay").value=day;output.textContent="读取 "+day+" 收盘档案…";
   try{
     const allowed=!isLive()||editorMenu();
@@ -8850,7 +8942,7 @@ async function loadReviewDay(selected){
     if(report.thsBrief&&report.thsBrief.day===day)lines.push("同花顺 · "+report.thsBrief.summary);
     report.stats.forEach(function(x){lines.push(x.join(" · "))});
     report.groups.forEach(function(g){lines.push(g.name+" · "+g.codes.length+" 只 · "+g.codes.map(function(c){return c+" "+(g.roles[c]||"角色待核验")}).join("、"))});
-    report.rows.forEach(function(r){lines.push([r.name,r.code,r.level?r.level+" 板":"板数未知",r.reason||"涨停原因缺失",r.reasonSource].filter(Boolean).join(" · "))});
+    report.rows.forEach(function(r){lines.push([r.name,r.code,r.level?r.level+" 板":"板数未知",r.capSummary,r.reason||"涨停原因缺失",r.reasonSource].filter(Boolean).join(" · "))});
     if(report.broken)report.broken.forEach(function(x){lines.push("炸板 · "+x.join(" · "))});
     const watch=$("#reviewWatch");
     watch.textContent=day+" 收盘 · 下一交易日观察条件与风险（未核实正式计划生成日与失效条件，不计为正式计划）";
@@ -9833,28 +9925,28 @@ document.addEventListener("click",async function(e){
         if(stamp2){stamp2.textContent="仅编辑可见";stamp2.className="stamp warn"}
       }else{
         var paintNews=function(newsReply,policyReply,readAt){
-          return import("/nova/phoenix-card-readouts.mjs").then(function(m){
-            if(!card.isConnected||!editorMenu())return;
+          const turn=++newsTurn;
+          return Promise.all([import("/nova/phoenix-card-readouts.mjs"),import("/nova/c19-digest.mjs")]).then(function([m,feed]){
+            if(turn!==newsTurn||!card.isConnected||!editorMenu())return;
             var news=m.newsCardReadout(newsReply),policy=m.policyStageRows(policyReply);
             var head=news.rows.slice(0,5).concat(policy.rows);
-            var items=news.items.map(function(it){
-              var title=it.title||"未判定";
-              var head2=it.url?"<a href='"+esc(it.url)+"' target='_blank' rel='noopener noreferrer'>"+esc(title)+"</a>":esc(title);
-              return "<div class='list-item'><span class='dot warn'></span><div><b>"+head2+"</b>"+
-                "<div class='small muted'>"+esc([it.kind||"未判定",it.support||"未判定",
-                  "来源 "+(it.source||"未判定"),"发布 "+(it.publishedAt||"未判定"),
-                  "接收 "+(it.receivedAt||"未判定"),"入档 "+(it.recordedAt||"未判定"),
-                  "关联 "+(it.securities.length?it.securities.join("、"):"未判定"),
-                  it.uncertainty.length?"不确定性 "+it.uncertainty.join("、"):""].filter(Boolean).join(" · "))+
-                "</div></div></div>"});
-            if(list)list.innerHTML=head.map(function(r){
-              return "<div class='list-item'><span class='dot warn'></span><div><b>"+esc(r[0])+
-                "</b><div class='small muted'>"+esc(r[1])+"</div></div></div>"}).join("")+
-              (items.length?items.join(""):"<div class='state-box'>暂无已入档事件（不等于「无重大事项」）。</div>");
+            const data=feed.digest(newsReply);
+            const root=document.createElement("div"),audit=document.createElement("details");
+            root.id="newsDigest";
+            const summary=document.createElement("summary");
+            summary.textContent="政策阶段与证据覆盖";audit.append(summary);
+            head.forEach(([k,v])=>{const p=document.createElement("p");p.className="small muted";p.textContent=k+" · "+v;audit.append(p)});
+            const codes=HOLDINGS.map(h=>h.raw?.code).filter(c=>typeof c==="string"&&/^\d{6}$/.test(c));
+            list.replaceChildren(root,audit);
+            feed.mountNews(root,data,{codes,page:readEarlierNews,update:refreshNewsLinks});
+            newsPanel=data?{root,data,m:feed,codes}:null;refreshNewsLinks();
+            if(!data)news.issues.push("原档缺失或时钟待核");
             var issues=news.issues.concat(policy.issues);
             if(stamp2){stamp2.textContent=issues.length?"部分未判定 · "+readAt:"已结构化读取 · "+readAt;
               stamp2.className="stamp warn"}
           }).catch(function(){
+            if(turn!==newsTurn||!editorMenu())return;
+            newsPanel=null;clearNewsLinks();
             if(list)list.innerHTML="<div class='state-box'>新闻证据结构化呈现失败，待核验，不等于「无重大事项」。</div>";
             if(stamp2){stamp2.textContent="呈现失败 · 待核";stamp2.className="stamp error"}
           });

@@ -253,28 +253,48 @@ function reviewEngineCheck(ctx, queue, day, horizon) {
 }
 
 // 持久原试验记录 / 预注册 / 影子审批与真实回滚回执：只读扫描，找不到就如实列原因。
-function boundedJsonFiles(dir, budget) {
+function boundedJsonFiles(dir, budget, optional) {
+  // The receipt budget applies to candidates, not unrelated validation files.
+  // Never compute "unused" trials from a silently truncated scan.
   const out = [];
-  const walk = d => {
-    if (out.length >= budget) return;
-    let names;
-    try { names = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
-    for (const e of names) {
-      if (out.length >= budget) return;
-      const p = path.join(d, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (e.isFile() && /\.json$/i.test(e.name)) out.push(p);
-    }
-  };
-  walk(dir);
-  return out;
+  let entries = 0;
+  function walk(d,depth) {
+    if (depth>32) throw Error('学习档案目录层级超限，试验预算未判定');
+    const stat=fs.lstatSync(d);
+    if (!stat.isDirectory() || stat.isSymbolicLink()) throw Error('学习档案目录未核实，试验预算未判定');
+    const stream=fs.opendirSync(d);
+    try {
+      let e;
+      while ((e=stream.readSync())) {
+        if (++entries>50000) throw Error('学习档案目录过大，试验预算未判定');
+        const file=path.join(d,e.name);
+        if (e.isSymbolicLink()) throw Error('学习档案含链接，试验预算未判定');
+        if (e.isDirectory()) walk(file,depth+1);
+        else if (/\.json$/i.test(e.name) && /trial|shadow|evolution|prereg|holdout|rollback/i.test(e.name)) {
+          if (!e.isFile() || out.length>=budget) throw Error('学习档案未完整扫描，试验预算未判定');
+          out.push(file);
+        }
+      }
+    } finally { stream.closeSync(); }
+  }
+  if (optional) {
+    try { fs.lstatSync(dir); } catch (error) { if (error.code==='ENOENT') return []; throw error; }
+  }
+  walk(dir,0);
+  return out.sort();
 }
 function persistentRecords(ctx) {
   const roots = [path.join(ctx.root, VALIDATION), path.join(ctx.root, 'V6_BO', 'docs', 'validation')];
-  const files = roots.flatMap(d => boundedJsonFiles(d, 2500)).filter(p => /trial|shadow|evolution|prereg|holdout|rollback/i.test(path.basename(p)));
+  const files = roots.flatMap((d,i) => boundedJsonFiles(d, 2500, i===1));
+  const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
+  let remaining=64*1024*1024;
   const trialArchives = [], preregistrations = [], rollbackReceipts = [], promotionReviews = [];
   for (const file of files) {
-    let d; try { d = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; }
+    let d;
+    try {
+      const item=readBoundedJsonEvidence(file,{maxBytes:Math.min(8*1024*1024,remaining)});
+      remaining-=item.raw.length; d=item.data;
+    } catch { throw Error('学习档案读取不完整，试验预算未判定'); }
     const rel = path.relative(ctx.root, file).replace(/\\/g, '/');
     if (d?.mode === 'v6-factor-shadow-evolution-v1') trialArchives.push({ file: rel, report: d });
     if (d?.mode === 'v6-shadow-candidate-prereg-v1' || d?.mode === SEED_MODE) preregistrations.push({ file: rel, record: d });

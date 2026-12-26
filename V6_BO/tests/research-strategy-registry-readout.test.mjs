@@ -30,7 +30,7 @@ const projection=Object.fromEntries(STRATEGY_REGISTRY_EVIDENCE_KEYS.map(k=>[k,st
 const conditions=['27.a','27.b','28.a','31.a','31.b','51.a','51.b','51.c','51.d'];
 const identity=strategies.strategyRegistry.gptSubStrategies[0].identity;
 const fp=strategies.subStrategyEvidenceFingerprint;
-const FINGERPRINT='d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9';
+const FINGERPRINT='8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03';
 
 // Isolated DOM harness over the real helper/comparisonCoverage/renderReport body
 // of research.js, following research-environment-strategy-registry-readout.test.mjs:45-90.

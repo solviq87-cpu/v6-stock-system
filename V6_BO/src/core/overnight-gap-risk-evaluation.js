@@ -12,6 +12,8 @@
  * 竞价低开, dtl-nextbatch2-consumers.test.js:87/95 auctionGapPct /
  * maxFadeFromOpenPct). No new strategy weight, threshold or return is defined.
  */
+const {QUOTE_NOTIFY_MAX_AGE_MS,quoteSourceIsLiveObservation}=require('./quote-observation-view');
+const {projectAuctionIntradayWindows}=require('./market-mechanism-risk');
 const CN_OFFSET=8*3600000;
 const validCode=x=>typeof x==='string'&&/^(?:60|68|00|30)\d{4}$/.test(x);
 const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
@@ -57,7 +59,7 @@ function unknown(reason,extra={}){
   category:null,openGapPct:null,openGapUnit:OPEN_GAP_UNIT,factors:{},
   evidenceClock:null,knownAt:null,evidence:null,
   riskTarget:'lowOpenNext',opportunityScoreInfluence:null,
-  allowOpportunityUpgrade:true,thresholdsBasis:null,limitations:[],...FLAGS,...extra};
+  allowOpportunityUpgrade:false,thresholdsBasis:null,limitations:[],...FLAGS,...extra};
 }
 // Explicit-unit normalisation entry: an undeclared `openGap` is rejected rather
 // than guessed. This is the single place where percent/fraction is reconciled.
@@ -68,10 +70,44 @@ function unifyOpenGap(value,unit){
  return null;
 }
 function clockValid(t,day,phase,asOf){
- if(!Number.isSafeInteger(t)||t<=0||dayOf(t)!==day)return false;
+ if(!Number.isSafeInteger(t)||t<=0||t>8640000000000000-CN_OFFSET||dayOf(t)!==day)return false;
  const floor=phaseFloor(day,phase),cutoff=phaseCutoff(day,phase);
- if(minuteOf(t)<minuteOf(floor)||t>cutoff)return false;
+ if(t<floor||t>cutoff||phase==='auction-0925'&&t===cutoff)return false;
  return !Number.isSafeInteger(asOf)||t<=asOf;
+}
+
+// A single post-open tick can prove an adverse move against the open, but
+// cannot prove the session minimum or a reversal from a volume spike. Verify
+// those declarations against the existing minute-window producer, not scores.
+function postMovement(source, factors, tradeDate){
+ const {price,open,windowRows:rows}=source;
+ const tickMove=(price/open-1)*100;
+ if(!finite(tickMove))return null;
+ let fade=Math.min(0,tickMove),reversal=null;
+ if(rows!==undefined){
+  const lastMinute=Math.floor(minuteOf(source.quoteAt));
+  if(!Array.isArray(rows)||rows.length!==lastMinute-570+1||
+     rows.at(-1)?.price!==price)return null;
+  for(let i=0;i<rows.length;i++){
+   const r=rows[i];
+   if(!r||r.symbol!==source.code||r.date!==tradeDate||r.quoteSource!==source.quoteSource||
+      r.minute!==570+i||r.phase!==(i===0?'open':'minute')||r.prevClose!==source.preClose||
+      !quoteSourceIsLiveObservation(r)||r.halt||r.suspended||
+      !clockValid(r.knownAt,tradeDate,'post-open',source.knownAt))return null;
+  }
+  const result=projectAuctionIntradayWindows(rows,{thresholds:{volumeSpikeMultiple:source.volumeSpikeMultiple}});
+  const row=result.symbols[0];
+  if(!row||row.openPrice!==open||!finite(row.maxFadeFromOpenPct))return null;
+  fade=row.maxFadeFromOpenPct;
+  reversal=row.reversalAfterSpikePct;
+ }
+ for(const input of [source,factors]){
+  for(const [key,value] of [['maxFadeFromOpenPct',fade],['reversalAfterSpikePct',reversal]]){
+   if(input[key]==null)continue;
+   if(!rows||!finite(input[key])||!finite(value)||round(input[key])!==round(value))return null;
+  }
+ }
+ return {fade,reversal};
 }
 
 function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClose,
@@ -84,12 +120,49 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
  const cutoff=phaseCutoff(tradeDate,phase);
  if(cutoff===null)return unknown('invalid-phase-cutoff',{code,tradeDate,phase});
  // Future functions are rejected before any risk fact is admitted.
+ if(phase!=='pre-close'&&!clockValid(asOf,tradeDate,phase,asOf))
+  return unknown('评估不在本阶段时段内',{code,tradeDate,phase});
  if(!Number.isSafeInteger(knownAt)||!clockValid(knownAt,tradeDate,phase,asOf)||
     knownAt>asOf)return unknown('已知时点超出该阶段允许窗口或晚于评估时刻',{code,tradeDate,phase});
  if(previous&&PHASES.indexOf(previous.phase)>=PHASES.indexOf(phase))
   return unknown('阶段不得回退或重复迁移',{code,tradeDate,phase});
  if(previous&&Number.isSafeInteger(previous.knownAt)&&previous.knownAt>knownAt)
   return unknown('证据时钟不得倒退',{code,tradeDate,phase});
+ const reject=reason=>unknown(reason,{code,tradeDate,phase,knownAt,evidenceClock:knownAt});
+ const sessions=require('./learning-outcome-integrity');
+ if(!sessions.tradeDay(tradeDate))return reject('非已核交易日');
+ if(previous&&(previous.code!==code||!PHASES.includes(previous.phase)||!validDay(previous.tradeDate)||!Number.isSafeInteger(previous.knownAt)||!clockValid(previous.knownAt,previous.tradeDate,previous.phase,knownAt)||
+    (previous.phase==='pre-close'?sessions.nextDay(previous.tradeDate)!==tradeDate:previous.tradeDate!==tradeDate)))
+  return reject('证券或阶段交易日不一致');
+ if(!factors||typeof factors!=='object'||Array.isArray(factors))return reject('缺有效因子');
+ // There is no calibrated pre-close predictor. Never import the following day's outcomes.
+ if(phase==='pre-close')return reject('收盘阶段没有经过验证的前夜预测，不得默认低风险，仅保留观察时钟');
+ if(openGap!=null&&openGapPct!=null)return reject('重复缺口声明');
+ if(phase==='auction-0925'&&(openPrice!=null||factors.maxFadeFromOpenPct!=null||factors.reversalAfterSpikePct!=null))
+  return reject('竞价阶段不得使用连续交易数据');
+ const source=phase==='auction-0925'?auctionEvidence:postOpenEvidence;
+ if(!source||source.code!==code||source.preClose!==prevClose||
+    !['eastmoney','tencent'].includes(source.quoteSource)||source.suspended||source.halt||
+    !quoteSourceIsLiveObservation(source)||source.tradeDate!=null&&source.tradeDate!==tradeDate||
+    source.knownAt!=null&&(!Number.isSafeInteger(source.knownAt)||source.knownAt<source.receivedAt||source.knownAt>knownAt)||
+    !clockValid(source.quoteAt,tradeDate,phase,asOf)||!clockValid(source.receivedAt,tradeDate,phase,asOf)||
+    source.quoteAt>source.receivedAt||source.receivedAt>knownAt)return reject('缺同股、同阶段原始报价和接收证据');
+ if(phase==='auction-0925'&&minuteOf(source.quoteAt)<565)
+  return reject('竞价原始时点/采集时点不可信');
+ if(asOf-source.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)return reject('原始报价已过即时使用期');
+ if(phase==='auction-0925'&&source.open!=null&&source.open!==source.price)
+  return reject('开盘撮合价与原始开盘价冲突');
+ if(phase==='auction-0925'&&source.auctionEvidenceKind!=='provider-opening-field-before-continuous')
+  return reject('缺开盘撮合证据');
+ const observedOpen=phase==='auction-0925'?source.price:source.open;
+ if(!finite(observedOpen)||observedOpen<=0||phase==='post-open'&&(observedOpen!==openPrice||
+    source.receivedAt>source.knownAt||!finite(source.price)||source.price<=0||!finite(source.volume)||source.volume<=0))
+  return reject('缺真实开盘或承接记录');
+ if(previous?.phase==='auction-0925'&&previous.status==='evaluated'&&
+    (previous.evidence?.observedOpen!==observedOpen||previous.evidence?.prevClose!==prevClose))
+  return reject('竞价与开盘后证据的开盘价或前收不一致');
+ const actual=(observedOpen-prevClose)/prevClose*100;
+ if(!finite(actual)||Math.abs(actual)>MAX_ABS_OPEN_GAP_PCT)return reject('开盘缺口超出有效范围');
  // Unit reconciliation: a bare `openGap` without an explicit unit is ambiguous.
  let gap=null;
  if(openGapPct!==undefined&&openGapPct!==null){
@@ -103,6 +176,8 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
  }
  if(phase!=='pre-close'&&gap===null&&openGapPct!==undefined&&openGapPct===null)
   return unknown('竞价/开盘后阶段缺少真实竞价缺口',{code,tradeDate,phase});
+ if(gap===null||Math.abs(actual-gap)>0.00500001)return reject('开盘缺口与原价不一致');
+ gap=round(actual);
  const f={};
  const TEXT_FACTORS=new Set(['firstSealTime','lastSealTime','announcementType']);
  for(const [key,value] of Object.entries(factors)){
@@ -116,10 +191,10 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
  }
  // Announcements are time-known risk facts only, never an opportunity bonus.
  const notices=Array.isArray(announcements)?announcements.filter(a=>a&&
-  Number.isSafeInteger(a.publishedAt)&&Number.isSafeInteger(a.knownAt)&&
+  Number.isSafeInteger(a.publishedAt)&&a.publishedAt>0&&Number.isSafeInteger(a.knownAt)&&
   a.publishedAt<=a.knownAt&&a.knownAt<=knownAt&&typeof a.id==='string'&&
   typeof a.source==='string'&&a.source.trim()).slice(0,10):[];
- if(Array.isArray(announcements)&&notices.length!==announcements.length)
+ if(announcements!=null&&(!Array.isArray(announcements)||notices.length!==announcements.length))
   return unknown('公告时点或来源不可信',{code,tradeDate,phase});
  if(auctionEvidence!==undefined&&auctionEvidence!==null){
   const a=auctionEvidence;
@@ -140,8 +215,9 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
  }
  // Three mutually exclusive move classes, each measured against its own basis.
  let category=null;
- const maxFade=f.maxFadeFromOpenPct??postOpenEvidence?.maxFadeFromOpenPct??null;
- const reversal=f.reversalAfterSpikePct??postOpenEvidence?.reversalAfterSpikePct??null;
+ const movement=phase==='post-open'?postMovement(source,f,tradeDate):null;
+ if(phase==='post-open'&&!movement)return reject('承接原始价格或分钟窗口不足以核实波动因子');
+ const maxFade=movement?.fade??null,reversal=movement?.reversal??null;
  if(reversal!==null&&finite(reversal)&&reversal>0)category='rebound';
  else if(maxFade!==null&&finite(maxFade)&&maxFade<0)category='intraday-adverse';
  else if(gap!==null&&gap<0)category='overnight-gap-down';
@@ -157,11 +233,15 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
     '研究结论不证明因果、收益或实盘预测能力，未取得合法历史样本外验证前不调整正式规则']});
  let level='low';
  if(gap!==null){
-  if(gap<=SIGNIFICANT_LOW_OPEN_PCT)level='high';
-  else if(gap<=ELEVATED_LOW_OPEN_PCT)level='elevated';
+  if(actual<=SIGNIFICANT_LOW_OPEN_PCT+1e-10)level='high';
+  else if(actual<=ELEVATED_LOW_OPEN_PCT+1e-10)level='elevated';
  }
- if(category==='intraday-adverse'&&finite(maxFade)&&maxFade<=-9&&level!=='high')level='elevated';
- const evidence={firstSealTime:f.firstSealTime??null,lastSealTime:f.lastSealTime??null,
+ if(finite(maxFade)&&maxFade<=-9&&level!=='high')level='elevated';
+ const evidence={observationOnly:true,quoteAt:source.quoteAt,receivedAt:source.receivedAt,
+  quoteSource:source.quoteSource,prevClose,observedOpen,
+  ...(movement?{price:source.price,volume:source.volume,observedFadePct:round(maxFade),
+   reversalAfterSpikePct:round(reversal),windowMinutes:source.windowRows?.length??null}:{}),
+  firstSealTime:f.firstSealTime??null,lastSealTime:f.lastSealTime??null,
   breakCount:f.breakCount??null,sealStrengthPct:f.sealStrengthPct??null,
   turnoverPct:f.turnoverPct??null,cumulativeGainPct:f.cumulativeGainPct??null,
   sectorLinkage:f.sectorLinkage??null,marketMood:f.marketMood??null,
@@ -188,7 +268,11 @@ function riskOverridesOpportunity(risk){
 }
 function gateOpportunity(opportunityScore,risk){
  const blocked=riskOverridesOpportunity(risk);
- return {allowed:!blocked,reason:blocked?'独立次日低开风险否决：高机会分不得上调或出榜':'未触发独立风险否决',
+ // 'allowed' retains the original score. Unknown evidence cannot certify an upgrade.
+ const evaluated=risk?.status==='evaluated'&&['low','elevated','high'].includes(risk.level);
+ return {allowed:!blocked,allowOpportunityUpgrade:!!(evaluated&&risk.level!=='high'&&risk.allowOpportunityUpgrade===true),
+  reason:blocked?'独立次日低开风险否决：高机会分不得上调或出榜':
+   evaluated?'未触发独立风险否决':'证据不足，保留原机会分，不据此上调',
   opportunityScore,riskLevel:risk?.level??'unknown',riskTarget:'lowOpenNext'};
 }
 module.exports={evaluateOvernightGapRisk,riskOverridesOpportunity,gateOpportunity,

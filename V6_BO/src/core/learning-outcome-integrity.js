@@ -23,12 +23,13 @@ function calendarKey(stat){
  if(!stat.isFile()||stat.size<=0n||stat.size>BigInt(MAX_CALENDAR_BYTES))throw Error('交易日历文件无效');
  return [stat.dev,stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
 }
-function getCalendar(){
+function getCalendar(year=2026){
  let fd;
  try{
-  const file=path.resolve(process.env.V6_TRADING_CALENDAR_FILE||path.join(__dirname,'../../config/research-calendar-2026.json'));
+  const file=path.resolve(process.env.V6_TRADING_CALENDAR_FILE||path.join(__dirname,'../../config/research-calendar-'+year+'.json'));
   const key=calendarKey(fs.statSync(file,{bigint:true}));
-  if(cachedCalendar?.file===file&&cachedCalendar.key===key)return cachedCalendar.calendar;
+  if(cachedCalendar?.file===file&&cachedCalendar.key===key)
+   return cachedCalendar.firstKnown<=Date.now()?cachedCalendar.calendar:null;
   cachedCalendar=null;
   fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NONBLOCK);
   const stat=fs.fstatSync(fd,{bigint:true});
@@ -40,16 +41,32 @@ function getCalendar(){
    if(!n)throw Error('交易日历读取不完整');
    offset+=n;
   }
-  const calendar=createTradingCalendar(JSON.parse(bytes.toString('utf8')));
+  let firstKnown=0;
+  const data=JSON.parse(bytes.toString('utf8'));
+  if(!process.env.V6_TRADING_CALENDAR_FILE&&year===2027){
+   if(require('node:crypto').createHash('sha256').update(bytes).digest('hex')!=='77ca32214799ea31689ce6fc2e24fadec3176b7f8ac702785ea999f1c425da1b')return null;
+   const observed=Date.parse(data.firstObservedAt);
+   firstKnown=observed;
+   if(!Number.isFinite(observed)||observed>Date.now()||data.from!=='2027-01-01'||data.to!=='2027-12-31'||
+      data.exchange!=='SSE'||!data.supportedExchanges?.includes('SZSE'))return null;
+  }
+  const calendar=createTradingCalendar(data);
   if(calendarKey(fs.fstatSync(fd,{bigint:true}))!==key||calendarKey(fs.statSync(file,{bigint:true}))!==key)
    throw Error('读取期间交易日历发生变化');
-  cachedCalendar={file,key,calendar};
+  cachedCalendar={file,key,calendar,firstKnown};
   return calendar;
  }catch{cachedCalendar=null;return null;}
  finally{if(fd!==undefined)fs.closeSync(fd);}
 }
-function tradeDay(date){try{return !!getCalendar()?.isOpen(iso(date));}catch{return false;}}
-function nextDay(date){try{const c=getCalendar(),d=iso(date);if(!c||!c.isOpen(d))return null;return c.next(d);}catch{return null;}}
+function tradeDay(date){try{const d=iso(date);return !!getCalendar(d.startsWith('2027')?2027:2026)?.isOpen(d);}catch{return false;}}
+function nextDay(date){
+ try{
+  const d=iso(date),c=getCalendar(d.startsWith('2027')?2027:2026);
+  if(!c||!c.isOpen(d))return null;
+  if(!process.env.V6_TRADING_CALENDAR_FILE&&d==='2026-12-31')return getCalendar(2027)?.next('2027-01-01')??null;
+  return c.next(d);
+ }catch{return null;}
+}
 const badEvidence=x=>!!x&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(x,k)&&x[k]!==false)||
  ['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','stale','expired'].some(k=>[true,1,'true','1','是'].includes(x[k]))||
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>x[k]!=null)||['status','evidenceStatus','quoteStatus','mode'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired|simulation|simulated|synthetic|mock|fixture)$/i.test(x[k].trim())));
@@ -110,6 +127,17 @@ function outcomeWindow(signal,sameDay,now=Date.now()){
   }
  }
  if(time(signal.ts)&&signal.ts>now)return 'pending';
+ // A dated label must not make an observation first entered on the outcome day predictive.
+ if(!sameDay && signal.hist!==true && signal.type!=='histzt' && result.mode!=='历史回测'){
+  const origin=iso(signal.date);
+  if(!origin)return 'invalid';
+  for(const field of ['ts','firstKnownAt','firstObservedAt']){
+   if(!Object.hasOwn(signal,field))continue;
+   const t=signal[field];
+   if(!time(t)||new Date(t+28800000).toISOString().slice(0,10)!==origin)return 'invalid';
+   if(t>now)return 'pending';
+  }
+ }
  return now<knownAt?'pending':'matured';
 }
 function temporalNext(signal,now=Date.now()){return outcomeWindow(signal,false,now)==='matured';}

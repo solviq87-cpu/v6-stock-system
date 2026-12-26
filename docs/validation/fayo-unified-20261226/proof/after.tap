@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: focus trend must not count one repeated quote as three confirmations
+ok 1 - focus trend must not count one repeated quote as three confirmations
+  ---
+  duration_ms: 22.935656
+  type: 'test'
+  ...
+# Subtest: three distinct advancing observations still produce the two original trend reasons together
+ok 2 - three distinct advancing observations still produce the two original trend reasons together
+  ---
+  duration_ms: 5.663878
+  type: 'test'
+  ...
+# Subtest: monitor gaps, nonpositive flows, source changes and clock reversals interrupt the hold
+    # Subtest: omitted
+    ok 1 - omitted
+      ---
+      duration_ms: 4.104781
+      type: 'test'
+      ...
+    # Subtest: unknown funds clock
+    ok 2 - unknown funds clock
+      ---
+      duration_ms: 3.079727
+      type: 'test'
+      ...
+    # Subtest: withdrawn
+    ok 3 - withdrawn
+      ---
+      duration_ms: 3.684539
+      type: 'test'
+      ...
+    # Subtest: outflow
+    ok 4 - outflow
+      ---
+      duration_ms: 2.684222
+      type: 'test'
+      ...
+    # Subtest: source change
+    ok 5 - source change
+      ---
+      duration_ms: 2.770171
+      type: 'test'
+      ...
+    # Subtest: price rewind
+    ok 6 - price rewind
+      ---
+      duration_ms: 3.13443
+      type: 'test'
+      ...
+    # Subtest: funds replay
+    ok 7 - funds replay
+      ---
+      duration_ms: 3.102422
+      type: 'test'
+      ...
+    # Subtest: last stale millisecond
+    ok 8 - last stale millisecond
+      ---
+      duration_ms: 4.619075
+      type: 'test'
+      ...
+    1..8
+ok 3 - monitor gaps, nonpositive flows, source changes and clock reversals interrupt the hold
+  ---
+  duration_ms: 28.819415
+  type: 'test'
+  ...
+# Subtest: overnight or long pauses cannot turn morning ticks into a later hold
+ok 4 - overnight or long pauses cannot turn morning ticks into a later hold
+  ---
+  duration_ms: 5.328774
+  type: 'test'
+  ...
+# Subtest: original 0.25-point alert stays available without certifying a seal; stale quote never fires
+ok 5 - original 0.25-point alert stays available without certifying a seal; stale quote never fires
+  ---
+  duration_ms: 2.61653
+  type: 'test'
+  ...
+# Subtest: missing original funds time never borrows the independently advancing price time
+ok 6 - missing original funds time never borrows the independently advancing price time
+  ---
+  duration_ms: 2.440535
+  type: 'test'
+  ...
+# Subtest: resetting observations after a lapse does not reset same-day firing discipline
+ok 7 - resetting observations after a lapse does not reset same-day firing discipline
+  ---
+  duration_ms: 5.63213
+  type: 'test'
+  ...
+1..7
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 168.858338

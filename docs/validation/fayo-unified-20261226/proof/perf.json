@@ -1,0 +1,162 @@
+{
+ "sha": "ae9252dcf0643870bbd408753a2046b5a22cf608",
+ "at": "2026-12-26T09:33:28.059Z",
+ "node": "v22.23.4",
+ "platform": "linux",
+ "scope": "original archived rounds, plus separate synthetic time probes and CPU-only eligibility projection. No network.",
+ "real": {
+  "rounds": [
+   {
+    "evidence": "docs/validation/fayo-1149-intraday-108.json",
+    "startedAt": 1797903007288,
+    "publishedAt": 1797903060376,
+    "elapsedMs": 53088,
+    "expected": 5582,
+    "covered": 5582,
+    "eligible": 5582,
+    "expired": 0,
+    "unverified": 0,
+    "missingSpeed": 5582,
+    "complete": 0
+   },
+   {
+    "evidence": "docs/validation/fayo-1149-intraday-108.json",
+    "startedAt": 1797903600067,
+    "publishedAt": 1797903611710,
+    "elapsedMs": 11643,
+    "expected": 5582,
+    "covered": 2400,
+    "eligible": 2400,
+    "expired": 0,
+    "unverified": 3182,
+    "missingSpeed": 2400,
+    "complete": 0
+   },
+   {
+    "evidence": "docs/validation/fayo-1149-intraday-108.json",
+    "startedAt": 1797904200104,
+    "publishedAt": 1797904210228,
+    "elapsedMs": 10124,
+    "expected": 5582,
+    "covered": 2400,
+    "eligible": 2400,
+    "expired": 0,
+    "unverified": 3182,
+    "missingSpeed": 2400,
+    "complete": 0
+   },
+   {
+    "evidence": "docs/validation/fayo-1149-published-age.json",
+    "startedAt": 1797904741636,
+    "publishedAt": 1797904769463,
+    "elapsedMs": 27827,
+    "expected": 5582,
+    "covered": 5582,
+    "eligible": 5582,
+    "expired": 0,
+    "unverified": 0,
+    "missingSpeed": 5582,
+    "complete": 0
+   },
+   {
+    "evidence": "docs/validation/fayo-1149-focus-order.json",
+    "startedAt": 1797918022554,
+    "publishedAt": 1797918057098,
+    "elapsedMs": 34544,
+    "expected": 5582,
+    "covered": 5582,
+    "eligible": 5582,
+    "expired": 0,
+    "unverified": 0,
+    "missingSpeed": 5582,
+    "complete": 0
+   }
+  ],
+  "focus": {
+   "samples": 40,
+   "within15s": 27,
+   "withinGap": 1,
+   "maxGapMs": 12647
+  },
+  "base": {
+   "verdict": "未通过",
+   "reasons": [
+    "同轮名册逐股原报价10分钟覆盖、无过期无未核",
+    "逐股时效与字段完整性（含原生涨速）",
+    "发布时点对逐股原报价时效的独立诊断"
+   ]
+  },
+  "instant": {
+   "verdict": "未通过",
+   "reasons": [
+    "定向复取逐源原报价15秒内可用",
+    "发布前重核15秒的原模型带分事件与正式即时准入正例"
+   ]
+  }
+ },
+ "synthetic": {
+  "probes": [
+   {
+    "ageMs": -1,
+    "base": false,
+    "notify": false
+   },
+   {
+    "ageMs": 0,
+    "base": true,
+    "notify": true
+   },
+   {
+    "ageMs": 4999,
+    "base": true,
+    "notify": true
+   },
+   {
+    "ageMs": 5000,
+    "base": true,
+    "notify": true
+   },
+   {
+    "ageMs": 15000,
+    "base": true,
+    "notify": true
+   },
+   {
+    "ageMs": 15001,
+    "base": true,
+    "notify": false
+   },
+   {
+    "ageMs": 599999,
+    "base": true,
+    "notify": false
+   },
+   {
+    "ageMs": 600000,
+    "base": true,
+    "notify": false
+   },
+   {
+    "ageMs": 600001,
+    "base": false,
+    "notify": false
+   }
+  ],
+  "elapsed": {
+   "base": {
+    "firstMs": 79.90039400000003,
+    "p50Ms": 20.299149000000057,
+    "p95Ms": 28.78257400000001,
+    "admitted": 4801,
+    "n": 5582
+   },
+   "instant": {
+    "firstMs": 17.548530000000028,
+    "p50Ms": 7.503782000000001,
+    "p95Ms": 12.666847999999959,
+    "admitted": 121,
+    "n": 5582
+   }
+  }
+ }
+}

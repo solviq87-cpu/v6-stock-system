@@ -19,7 +19,7 @@
       "files": 5,
       "retained": 1,
       "removed": 0,
-      "createdAt": "2026-12-26T06:40:28.368Z"
+      "createdAt": "2026-12-26T09:35:39.692Z"
     },
     {
       "encrypted": true,
@@ -27,7 +27,7 @@
       "files": 5,
       "retained": 2,
       "removed": 0,
-      "createdAt": "2026-12-26T06:40:29.845Z"
+      "createdAt": "2026-12-26T09:35:41.196Z"
     },
     {
       "encrypted": true,
@@ -35,7 +35,7 @@
       "files": 5,
       "retained": 2,
       "removed": 1,
-      "createdAt": "2026-12-26T06:40:31.251Z"
+      "createdAt": "2026-12-26T09:35:42.393Z"
     }
   ],
   "scope": "disposable identities and settings, retained non-delivery logs only",
@@ -55,5 +55,6 @@
   "sent": 0,
   "setupNoticeAttempts": 2,
   "restorationPushCalls": 0,
-  "serverSha256": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e"
+  "serverSha256": "d72be671efe6ec3a53b236c69e385d2703fbdef006c27e24df7bf734936faee6",
+  "verifiedAt": "2026-12-26T09:35:53.068455+00:00"
 }

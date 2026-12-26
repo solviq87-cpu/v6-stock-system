@@ -113,7 +113,7 @@ test('四、十四条件逐项真实消费者与真实输入；unknown 不写成
   assert.deepEqual(fourteen.verdicts, { pass: 0, fail: 0, unknown: 510 });
   assert.equal(fourteen.userMainScreen.sameBasis, false);
   assert.equal(fourteen.userMainScreen.declaredFirstRule, '流通市值50-100亿');
-  assert.equal(fourteen.userMainScreen.requiredBasis, '沪深主板总市值 50–150 亿元（执行书阶段⑤/第四节第7项）');
+  assert.equal(fourteen.userMainScreen.requiredBasis, '沪深主板总市值 50–300 亿元偏好（区间外保留）');
   assert.ok(fourteen.conditions[0].realInput.invalidation.includes('失效'));
 });
 
@@ -220,7 +220,7 @@ test('八、admitSignal 缺真实输入/缺合法来源/身份不明/补假值�
   assert.match(S.admitSignal({ identity: 'research', clusters: good, fillValues: true }, ctx).reasons.join(), /不得补假值/);
 });
 
-test('九、用户主筛沪深主板总市值 50–150 亿元、趋势向上、不追高、整体风险优先', () => {
+test('九、用户主筛沪深主板总市值 50–300 亿元偏好、趋势向上、不追高、整体风险优先', () => {
   const base = { code: '600000', totalMarketCapCny: 100e8, capSource: 'tencent', capKnownAt: 1797818400000,
     trendScore: 70, trendSource: 'ths', pctChange: 2, distanceToHigh60Pct: 8,
     priceSource: 'tencent', avgTurnover: 5e8, riskScore: 20, finalScore: 90 };
@@ -231,7 +231,14 @@ test('九、用户主筛沪深主板总市值 50–150 亿元、趋势向上、�
   assert.equal(ok.canTrade, false);
   const cases = [
     [{ ...base, code: '300750' }, '非沪深主板证券身份'],
-    [{ ...base, totalMarketCapCny: 200e8 }, '总市值不在 50–150 亿元'],
+    [{ ...base, totalMarketCapCny: 200e8, trendScore: 10 }, '趋势未向上'],
+    [{ ...base, totalMarketCapCny: 400e8, suspended: true }, '风险否决优先'],
+    [{ ...base, totalMarketCapCny: 29e8, limitUpLocked: true }, '风险否决优先'],
+    [{ ...base, code: '000001', exchange: 'SSE' }, '非沪深主板证券身份'],
+    [{ ...base, code: '000001', securityType: 'index' }, '非沪深主板证券身份'],
+    [{ ...base, symbol: 'SH600001' }, '非沪深主板证券身份'],
+    [{ ...base, code: '688001' }, '非沪深主板证券身份'],
+    [{ ...base, code: '920001' }, '非沪深主板证券身份'],
     [{ ...base, pctChange: 9 }, '追高'],
     [{ ...base, isST: true, finalScore: 98 }, '风险否决优先'],
     [{ ...base, riskScore: 96, finalScore: 98 }, '风险否决优先'],
@@ -248,7 +255,35 @@ test('九、用户主筛沪深主板总市值 50–150 亿元、趋势向上、�
   assert.equal(unknown.admitted.length, 0, '缺合法来源不得补假值');
   assert.ok(unknown.unknown[0].unknown.join().includes('总市值'));
   assert.equal(S.CAP_MIN_CNY, 50e8);
-  assert.equal(S.CAP_MAX_CNY, 150e8);
+  assert.equal(S.CAP_MAX_CNY, 300e8);
+  assert.deepEqual(ok.capBasis, { hardFilter:false, preferredMinCny:50e8, preferredMaxCny:300e8,
+    unit:'CNY', field:'totalMarketCapCny（总市值）' });
+  // User revision supersedes the old 200e8 rejection: only the preference label changes.
+  const inputs = [29e8, 40e8, 50e8 - 1, 50e8, 150e8, 200e8, 300e8, 300e8 + 1, 500e8];
+  const rows = inputs.map((totalMarketCapCny, i) => Object.freeze({ ...base, totalMarketCapCny,
+    code: i % 2 ? '600000' : '000001', exchange: i % 2 ? 'SSE' : 'SZSE', floatCap:10e8 }));
+  const checked = S.verifyMainScreenUniverse(rows, { asOf:base.capKnownAt });
+  assert.deepEqual(checked.admitted.map(r => r.capCny), inputs);
+  assert.deepEqual(checked.admitted.map(r => r.preferredTotalCap),
+    [false, false, false, true, true, true, true, false, false]);
+  assert.deepEqual(checked.admitted.map(r => r.score), inputs.map(() => 90));
+  assert.equal(checked.formallyPromoted, 0);
+  assert.equal(checked.rejected.length + checked.unknown.length, 0);
+  const invalid = [
+    {capKnownAt:base.capKnownAt+1}, {capSourceAt:base.capKnownAt+1}, {capStale:true}, {capUnit:'万元'},
+    {capConflict:true}, {capSource:' '}, {totalMarketCapCny:null, floatCap:100e8},
+    {totalMarketCapCny:0}, {totalMarketCapCny:Infinity}, {totalMarketCapCny:'10000000000'}
+  ];
+  const blocked = S.verifyMainScreenUniverse([null,...invalid.map(x => ({...base,...x}))], {asOf:base.capKnownAt});
+  assert.equal(blocked.unknown.length, invalid.length+1);
+  assert.equal(blocked.admitted.length + blocked.rejected.length, 0);
+  for (const v of blocked.unknown) {
+    assert.equal(v.preferredTotalCap, null);
+    assert.equal(v.capCny, null);
+  }
+  const conflict = S.verifyMainScreenUniverse([{ ...base, totalMarketCapCny:null, isST:true }]);
+  assert.equal(conflict.unknown[0].riskPass, false);
+  assert.match(conflict.unknown[0].reasons.join(), /ST/);
   // 风险否决独立于高分：与评分类用例同时断言。
   assert.equal(riskVeto.highScore.finalScore >= 45, true);
   assert.equal(riskVeto.veto.pass, false);
@@ -282,7 +317,7 @@ test('十一、附录B A3 组件版本一致：同一冻结信号全组件版本
   assert.equal(componentVersions.manifest.fileCount, 25);
   assert.equal(componentVersions.manifest.known, 25);
   assert.equal(componentVersions.manifest.fingerprint,
-    '208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9');
+    'bbe2ddea47d5329fdfb80217f4f6e44538a82b34eedeaf65d137c6fc794b740d');
   assert.equal(componentVersions.components.length, 7);
   assert.equal(componentVersions.componentsConsistent, true);
   assert.equal(componentVersions.frozenSignal.status, 'recorded');
@@ -387,7 +422,7 @@ test('十五、聚合入口可被既有调用链 require；逐项结果与未接
   assert.equal(aggregate.a3.events.componentReplacementOrRestart.identical, true);
   assert.equal(aggregate.openSource.candidates.length, 3);
   assert.ok(aggregate.unresolvedRealConditions.length >= 5);
-  assert.ok(aggregate.unresolvedRealConditions.some(s => s.includes('50–150')));
+  assert.ok(aggregate.unresolvedRealConditions.some(s => s.includes('50–300 亿元偏好（区间外保留）') && s.includes('PIT')));
   assert.ok(aggregate.unresolvedRealConditions.some(s => s.includes('research_candidate')));
   assert.ok(aggregate.boundaries.some(s => s.includes('不改 server.js 字节')));
   // 只读核证不得写盘/改字节：server.js 与关键配置保持本次会话起始指纹。

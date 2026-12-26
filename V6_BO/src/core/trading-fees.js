@@ -66,7 +66,7 @@ function tradingFees({side,quantity,price,tradeDate,policy,schedules=null,priorF
 module.exports={tradingFees,validateFeePolicy,validateFeeSchedules};
 function maxAffordableQuantity({budget,price,lotSize=100,tradeDate,policy,schedules=null}){
  if(!Number.isFinite(budget)||budget<0||!Number.isFinite(price)||price<=0||!Number.isSafeInteger(lotSize)||lotSize<1)throw Error('可买数量输入无效');
- let lo=0,hi=Math.min(Math.floor(budget/price/lotSize),Math.floor(Number.MAX_SAFE_INTEGER/lotSize));
+ let lo=0,hi=Math.min(Math.ceil(budget/price/lotSize),Math.floor(Number.MAX_SAFE_INTEGER/lotSize));
  while(lo<hi){const mid=lo+Math.ceil((hi-lo)/2),q=mid*lotSize,fee=tradingFees({side:'buy',quantity:q,price,tradeDate,policy,schedules});if(q*price+fee.total<=budget+1e-8)lo=mid;else hi=mid-1;}
  return lo*lotSize;
 }

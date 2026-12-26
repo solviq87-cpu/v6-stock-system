@@ -33,10 +33,10 @@ const SOURCES={
 const {diagnosticImplementationManifest,SEEDS}=require('../src/core/evolution-diagnostic-version');
 const {buildSignalRuleSourceManifest}=require('../src/core/signal-rule-manifest');
 const {fetchReviewLimitPool}=require('../src/core/public-market-context');
-const FINGERPRINT='d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9';
+const FINGERPRINT='8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03';
 // 凤凰轮 server.js 接线（5d7527f1/60f5180d，signal FILES(25) 名单内）后按既有
 // 机制一次同步 signal 常量；历史证据 JSON 保留原值。闭包 FINGERPRINT 内容未变不改。
-const SIGNAL_FINGERPRINT='208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9';
+const SIGNAL_FINGERPRINT='bbe2ddea47d5329fdfb80217f4f6e44538a82b34eedeaf65d137c6fc794b740d';
 const DAY='2026-11-19';
 const FLOAT=5e9,TOTAL=1.2e10;
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -137,7 +137,7 @@ test('4·口径边界：总市值与流通市值两条独立口径，固定标�
  const note=cr.slice(cr.indexOf('const SEAL_FLOAT_CAP_NOTE'),cr.indexOf('export function cloudReport'));
  assert.match(note,/只读描述性比值/);
  assert.match(note,/只使用流通市值口径/);
- assert.match(note,/50 至 150 亿元/);
+ assert.match(note,/沪深主板总市值偏好 50 至 300 亿元，区间外不因此剔除/);
  assert.match(note,/不与流通市值混用/);
  assert.match(note,/不等于可成交性、收益或风险认证/);
  assert.match(note,/总市值来自同一东财四池响应的 tshare/);
@@ -168,4 +168,28 @@ test('5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件
  assert.equal(m.files.some(f=>f.path==='public/nova/close-review.js'),false);
  assert.equal(m.files.some(f=>f.path==='em.js'),false);
  assert.equal(rules.files.some(f=>f.path==='src/core/public-market-context.js'),false);
+});
+
+test('同一档案的市值偏好仅标注，区间外不移除，跨界显示不被两位小数掩盖',()=>{
+ const cases=[
+  [29e8,'29.00 亿',false],[50e8-1,'不足 50 亿',false],[50e8,'50.00 亿',true],
+  [200e8,'200.00 亿',true],[300e8,'300.00 亿',true],[300e8+1,'超过 300 亿',false],
+  [500e8,'500.00 亿',false]
+ ];
+ const state={closeSession:{day:DAY}};
+ for(const [v,label,preferred] of cases){
+  const view=cloudReport(state,supplement({totalCapCny:v,floatCapCny:15e8}));
+  assert.equal(view.rows.length,1);
+  const row=view.rows[0];
+  assert.equal(row.floatCap,15e8);
+  assert.deepEqual(totalCapFacts(row),[['总市值',label]]);
+  const note=preferred?'在偏好区间内 · 仅标注':'偏好区间外 · 不排除';
+  assert.deepEqual(closeReview.capPreferenceFacts(row),[['总市值偏好',note]]);
+  assert.equal(closeReview.capSummary(row),'总市值 '+label+' · '+note);
+ }
+ assert.equal(closeReview.capSummary(cloudReport(state,supplement()).rows[0]),'');
+ for(const code of ['300750','688001','920001',null]){
+  assert.deepEqual(closeReview.capPreferenceFacts({code,totalCap:100e8}),[]);
+ }
+ assert.deepEqual(cloudReport(state,{...supplement({totalCapCny:100e8}),day:'2026-11-18'}).rows,[]);
 });

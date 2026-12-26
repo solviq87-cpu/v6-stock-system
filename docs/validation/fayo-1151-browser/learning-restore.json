@@ -1,6 +1,6 @@
 {
   "scope": "isolated-offline-learning-restore-v1",
-  "parent": 246794,
+  "parent": 44483,
   "before": {
     "V6_BO/strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
     "V6_BO/strategies/extended-factor-pack.json": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
@@ -23,7 +23,7 @@
     {
       "archive": {
         "schema": 1,
-        "createdAt": "2026-12-26T06:24:35.598Z",
+        "createdAt": "2026-12-26T08:40:44.432Z",
         "files": [
           {
             "name": "market.json",
@@ -37,8 +37,8 @@
           },
           {
             "name": "reports.json",
-            "size": 1100519,
-            "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+            "size": 1127425,
+            "sha256": "a53df99e817efd95115cd41eab3ee12141f455f2ecfe1a5a5623f0eb2bf3ef32"
           },
           {
             "name": "trials.json",
@@ -52,14 +52,14 @@
           },
           {
             "name": "active.json",
-            "size": 10704,
-            "sha256": "305ed305155f4ad6bb687c03825c4523170dbaaf9de3eefde440d79c719e493c"
+            "size": 10941,
+            "sha256": "a186e3b0526ed4c22fd1b6b6b5a8fa2a45982f21caa6fb88ce743421c96823a0"
           }
         ]
       },
       "verified": true,
       "restored": true,
-      "process": 246837,
+      "process": 44490,
       "exitCode": 0,
       "readback": {
         "activeDay": "2026-10-27",
@@ -96,8 +96,8 @@
           },
           {
             "name": "reports.json",
-            "size": 1100519,
-            "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+            "size": 1127425,
+            "sha256": "a53df99e817efd95115cd41eab3ee12141f455f2ecfe1a5a5623f0eb2bf3ef32"
           },
           {
             "name": "trials.json",
@@ -111,8 +111,8 @@
           },
           {
             "name": "active.json",
-            "size": 10704,
-            "sha256": "305ed305155f4ad6bb687c03825c4523170dbaaf9de3eefde440d79c719e493c"
+            "size": 10941,
+            "sha256": "a186e3b0526ed4c22fd1b6b6b5a8fa2a45982f21caa6fb88ce743421c96823a0"
           }
         ]
       }
@@ -120,7 +120,7 @@
     {
       "archive": {
         "schema": 1,
-        "createdAt": "2026-12-26T06:24:36.114Z",
+        "createdAt": "2026-12-26T08:40:45.165Z",
         "files": [
           {
             "name": "market.json",
@@ -134,8 +134,8 @@
           },
           {
             "name": "reports.json",
-            "size": 1100519,
-            "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+            "size": 1127425,
+            "sha256": "a53df99e817efd95115cd41eab3ee12141f455f2ecfe1a5a5623f0eb2bf3ef32"
           },
           {
             "name": "trials.json",
@@ -149,14 +149,14 @@
           },
           {
             "name": "active.json",
-            "size": 10063,
-            "sha256": "ec312750bae5cca3b6ebbdf817886e1c1bf568f75ea9da41057b4046c7fb4498"
+            "size": 10300,
+            "sha256": "315d0797d600990250214f5a47fe37b463c4ce057c7a1e06a7c2509398a2e0d7"
           }
         ]
       },
       "verified": true,
       "restored": true,
-      "process": 246844,
+      "process": 44497,
       "exitCode": 0,
       "readback": {
         "activeDay": "2026-12-25",
@@ -193,8 +193,8 @@
           },
           {
             "name": "reports.json",
-            "size": 1100519,
-            "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+            "size": 1127425,
+            "sha256": "a53df99e817efd95115cd41eab3ee12141f455f2ecfe1a5a5623f0eb2bf3ef32"
           },
           {
             "name": "trials.json",
@@ -208,8 +208,8 @@
           },
           {
             "name": "active.json",
-            "size": 10063,
-            "sha256": "ec312750bae5cca3b6ebbdf817886e1c1bf568f75ea9da41057b4046c7fb4498"
+            "size": 10300,
+            "sha256": "315d0797d600990250214f5a47fe37b463c4ce057c7a1e06a7c2509398a2e0d7"
           }
         ]
       }

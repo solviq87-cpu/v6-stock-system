@@ -90,7 +90,7 @@ test('源码门：纯追加、既有八项与渲染顺序逐字保留，固定�
    "['最后封板',chosen.lastSeal||'—']","['开板次数',count(chosen.breakCount,' 次')]",
    "['换手率',finite(chosen.turnover)?format(chosen.turnover,2)+'%':'—']"])
   assert.ok(SOURCE.includes(old),'既有明细逐字保留 '+old);
- assert.match(SOURCE,/本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不与流通市值混用/);
+ assert.match(SOURCE,/沪深主板总市值偏好 50 至 300 亿元，区间外不因此剔除，不与流通市值混用/);
  assert.match(SOURCE,/'data-seal-float-cap-note':true/);
  // 禁止固定 3% 亏损承诺与缺失补零
  const added=SOURCE.slice(SOURCE.indexOf('const rate='),SOURCE.indexOf('export function cloudReport'));
@@ -103,7 +103,7 @@ test('口径边界：九项评分未作为正式准入，总市值口径不与�
  const note=SOURCE.slice(SOURCE.indexOf('const SEAL_FLOAT_CAP_NOTE'),SOURCE.indexOf('export function cloudReport'));
  assert.match(note,/只读描述性比值/);
  assert.match(note,/只使用流通市值口径/);
- assert.match(note,/50 至 150 亿元/);
+ assert.match(note,/沪深主板总市值偏好 50 至 300 亿元，区间外不因此剔除/);
  assert.match(note,/不与流通市值混用/);
  assert.match(note,/不等于可成交性、收益或风险认证/);
  assert.doesNotMatch(note,/能干|晋级|可买入|已验证|胜率/);
@@ -112,11 +112,28 @@ test('口径边界：九项评分未作为正式准入，总市值口径不与�
 test('诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变',()=>{
  const m=diagnosticImplementationManifest({root:ROOT});
  assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,'d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9');
+ assert.equal(m.fingerprint,'8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03');
  assert.equal(m.files.some(f=>String(f.path).includes('public/nova/close-review.js')),false);
  assert.equal(SEEDS.length,26);
  const s=buildSignalRuleSourceManifest(ROOT);
  assert.equal(s.status,'complete');
  assert.equal(s.files.length,25);
  assert.equal(s.files.some(f=>String(f.path).includes('close-review.js')),false);
+});
+
+test('复盘同股同日仍不得把两个批次的封单与流通市值拼成比值',()=>{
+ const old={code:RECORD.symbol,tradeDate:DAY,sealAmount:SEAL};
+ const state={closeSession:{day:DAY},review:{date:DAY,items:[old]}};
+ const receipt=supplement();
+ receipt.sealed.records=[{...RECORD,sealedFundsCny:null}];
+ const row=cloudReport(state,receipt).rows[0];
+ assert.equal(row.floatCap,5e9);
+ assert.equal(row.sealAmount,null);
+ assert.equal(sealFloatCapRatioPct(row),null);
+ receipt.sealed.records[0].sealedFundsCny=0;
+ const zero=cloudReport(state,receipt).rows[0];
+ assert.equal(zero.sealAmount,0);
+ assert.equal(sealFloatCapRatioPct(zero),0);
+ const rejected={...receipt,poolRejections:{day:DAY,sealed:true}};
+ assert.equal(cloudReport(state,rejected).rows.length,0);
 });

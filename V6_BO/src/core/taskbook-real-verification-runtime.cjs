@@ -718,6 +718,46 @@ function lockedTrialRecord({ day, status, inspected, holdout, packFingerprint, t
   return { ...payload, fingerprint: sha256(JSON.stringify(payload)) };
 }
 
+// Compare like identities across consecutive reports. Missing IC is neither
+// a negative observation nor evidence of an exit. Keep levels separate.
+function dailyPatternChanges(previous, states, effects) {
+  const keyed = rows => {
+    const items = new Map();
+    for (const row of rows) {
+      if (!row.id || items.has(row.id)) throw Error('学习日报因子身份无效或重复');
+      items.set(row.id, row);
+    }
+    return items;
+  };
+  const current=keyed(states), measures=keyed(effects);
+  const levels={
+    positiveIc:effects.filter(e=>finite(e.ic)&&e.ic>0).length,
+    nonPositiveIc:effects.filter(e=>finite(e.ic)&&e.ic<=0).length,
+    unknownIc:effects.filter(e=>!finite(e.ic)).length,
+    nonResearch:states.filter(s=>s.state!=='研究').length
+  };
+  if (!previous) return {basis:'first-observation',previousDay:null,levels,added:null,dropped:null,
+    candidateStateChanges:null,positiveIcEntries:null,positiveIcExits:null,icComparable:null,
+    addedIds:null,droppedIds:null,transitions:null};
+  const before=keyed(previous.candidateStates), prior=keyed(previous.factorEffect);
+  const addedIds=[...current.keys()].filter(id=>!before.has(id));
+  const droppedIds=[...before.keys()].filter(id=>!current.has(id));
+  const transitions=[];
+  let positiveIcEntries=0,positiveIcExits=0,icComparable=0;
+  for (const [id,row] of current) {
+    if (!before.has(id)) continue;
+    const from=before.get(id).state;
+    if (from!==row.state) transitions.push({id,from,to:row.state});
+    const a=prior.get(id)?.ic,b=measures.get(id)?.ic;
+    if (!finite(a)||!finite(b)) continue;
+    icComparable++;
+    if (a<=0&&b>0) positiveIcEntries++;
+    if (a>0&&b<=0) positiveIcExits++;
+  }
+  return {basis:'adjacent-factor-ids',previousDay:previous.day,levels,added:addedIds.length,dropped:droppedIds.length,
+    candidateStateChanges:transitions.length,positiveIcEntries,positiveIcExits,icComparable,addedIds,droppedIds,transitions};
+}
+
 function dailyLearning(root, dates, syms, bySym, split, factorIds) {
   const researchIds = factorIds.length ? [...factorIds] : [...registeredNames, 'qlib_sumd20'];
   const defs = factorDefinitions(root).defs;
@@ -851,10 +891,8 @@ function dailyLearning(root, dates, syms, bySym, split, factorIds) {
       newSamples: { maturedLabels: matured.length, forwardConsumerCalls, engineChecks: engineChecks.length,
         signalsFrozen: preRegistration?.signalCount ?? 0, distinctHorizons: [...new Set(matured.map(l => l.horizonKind + ':' + l.horizon))].length },
       dropped: { count: excluded.length, reasons: [...new Set(excluded.map(l => l.status))], noZeroFill: true },
-      patternChanges: { added: effect.filter(e => e.ic !== null && e.ic > 0).length,
-        dropped: effect.filter(e => e.ic !== null && e.ic <= 0).length,
-        qualityShift: qualityDrift.shiftFromPreviousDay, returnShift: returnDrift.shiftFromPreviousDay,
-        candidateStateChanges: purification.candidateStates.filter(s => s.state !== '研究').length },
+      patternChanges: { ...dailyPatternChanges(reports.at(-1), purification.candidateStates, effect),
+        qualityShift: qualityDrift.shiftFromPreviousDay, returnShift: returnDrift.shiftFromPreviousDay },
       factorQuality: quality, factorEffect: effect, qualityDrift, returnDrift,
       budget: { status: budget.status, usedTrials: budget.usedTrials, remainingTrials: budget.remainingTrials,
         maxTrials: MAX_TRIALS, windowDays: WINDOW_DAYS, archiveEvidence: budget.archiveEvidence,

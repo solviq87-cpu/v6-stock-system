@@ -110,12 +110,12 @@ test('冻结接口与本轮边界未变', () => {
   const { buildSignalRuleSourceManifest } = require(path.join(V6, 'src/core/signal-rule-manifest'));
   const d = diagnosticImplementationManifest(V6);
   assert.equal(d.files.length, 456);
-  assert.equal(d.fingerprint, 'd5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9');
+  assert.equal(d.fingerprint, '8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03');
   assert.equal(d.files.some(x => x.path === 'server.js'), false);
   const s = buildSignalRuleSourceManifest(V6);
   assert.equal(s.status, 'complete');
   assert.equal(s.files.length, 25);
-  assert.equal(s.fingerprint, '208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9');
+  assert.equal(s.fingerprint, 'bbe2ddea47d5329fdfb80217f4f6e44538a82b34eedeaf65d137c6fc794b740d');
   assert.equal(SEEDS.length, 26);
   assert.equal(e.summary.newHttpRoutes, 0);
   assert.equal(e.summary.serverJsModified, false);

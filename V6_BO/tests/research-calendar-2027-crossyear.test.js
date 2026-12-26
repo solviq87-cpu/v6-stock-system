@@ -117,15 +117,17 @@ test('year boundary: bundled 2026 calendar ends 2026-12-31 and the 2027 file sta
  const bundled=readResearchCalendar({asOf:'2026-12-25T08:00:00Z'});
  assert.equal(bundled.status,'available');
  assert.equal(bundled.calendar.to,'2026-12-31');
- assert.equal(readResearchCalendar({asOf:'2026-12-31T12:00:00+08:00'}).nextTradeDate,null);
+ assert.equal(readResearchCalendar({asOf:'2026-12-31T12:00:00+08:00'}).nextTradeDate,'2027-01-04');
+ assert.equal(readResearchCalendar({asOf:'2027-12-31T12:00:00+08:00'}).nextTradeDate,null);
  const c2026=createTradingCalendar({schemaVersion:1,exchange:y2026.exchange,source:y2026.source,from:y2026.from,to:y2026.to,sessions:y2026.sessions});
  const c2027=createTradingCalendar({schemaVersion:1,exchange:data.exchange,source:data.source,from:data.from,to:data.to,sessions:data.sessions});
  assert.equal(c2026.isOpen('2026-12-31'),true);
  assert.equal(c2027.isOpen('2027-01-01'),false);
  assert.equal(c2027.next('2027-01-01'),'2027-01-04');
  assert.equal(c2027.assertDates(['2027-01-04','2027-01-05']).sessions,2);
- // Neither calendar may answer for the other year's dates.
+ // A single explicit vintage cannot answer for other years. The combined default can.
  assert.equal(read({asOf:'2026-12-31T12:00:00+08:00'}).status,'unavailable');
  assert.equal(read({asOf:'2028-01-02T12:00:00+08:00'}).status,'unavailable');
- assert.equal(readResearchCalendar({asOf:'2027-01-04T01:00:00Z'}).status,'unavailable');
+ assert.equal(readResearchCalendar({asOf:'2027-01-04T01:00:00Z',calendarFile:BUNDLED}).status,'unavailable');
+ assert.equal(readResearchCalendar({asOf:'2027-01-04T01:00:00Z'}).status,'available');
 });

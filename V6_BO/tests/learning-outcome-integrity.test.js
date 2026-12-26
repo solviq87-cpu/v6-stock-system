@@ -7,7 +7,8 @@ const feed=()=>({src:'synthetic',adjust:'qfq',receivedAt:now,rows:[bar('2026-11-
 test('requires the exact supported next session, finalized complete bars and known basis',()=>{
  const signal={date:'20261109'};assert.equal(I.usableBars(signal,feed(),now).target,'2026-11-10');
  for(const mutate of [k=>k.rows[1].date='2026-11-12',k=>k.rows[1].volume=0,k=>delete k.rows[1].close,k=>k.adjust=null,k=>k.receivedAt=Date.parse('2026-11-10T14:00:00+08:00')]){const k=feed();mutate(k);assert.equal(I.usableBars(signal,k,now),null);}
- assert.equal(I.nextDay('20270104'),null);
+ assert.equal(I.nextDay('20270104'),'2027-01-05');
+ assert.equal(I.nextDay('20280104'),null);
 });
 test('legacy outcomes remain present but quarantined; current proof must match calendar',()=>{
  const s={date:'20261109',nd:{date:'20261112',hit:true,nextPct:5,maxGain:5,closeGain:2,openGap:0}};

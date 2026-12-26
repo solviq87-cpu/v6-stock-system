@@ -1,0 +1,10 @@
+{
+ "id":"FAYO-offline-A01","hypothesis":"收盘创新高且同日量能确认是否比单独创新高有独立增益。仅检验档案中条件收益差，不预测前夜低开。",
+ "data":"docs/validation/fayo-wb122-real-market-input-20261225.json","sha256":"0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+ "base":"12dc1a96d7c8bb3ac9d13c4a4dea72049991df31","scope":"档案沪深主板代码，2026按沪深日历要求连续，非点时市值池。弃用档案合成已知时点。不得推断前向表现。",
+ "windows":[[0,89,95,139],[0,139,145,179]],"holdout":[185,241],"embargo":5,
+ "feature":"T收盘严格超过前20日最高，量超过前20均量倍数。相同证券5日内首次突破为事件，基线所有突破及空仓，训练仅统计不选优。原有生产策略依赖缺失不代理。",
+ "ratios":[0,1.1,1.2,1.3],"primaryRatio":1.2,"horizon":5,"diagnostic":[1,3,5,10,20],
+ "metric":"T+1开至T+5收，扣双边合计20bp后的日等权平均减突破基线，缺成交条件仅为价格路径敏感性。折末按实际退出日purge，独立时段不跨界。压力50/100bp。","costBp":[20,50,100],
+ "minEvents":100,"minDays":40,"budget":4,"cooldownDays":60,"retest":false,"bootstrap":"时间块5交易日，1000次，固定种子168，探索性区间，无显著性声明","status":"仅历史工程复演，历史样本曾用于WB122，末段只读封存，并非首次独立测试，不升级或改权重"
+}

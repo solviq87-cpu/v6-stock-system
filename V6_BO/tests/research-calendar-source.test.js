@@ -60,10 +60,11 @@ test('source proof records raw hashes, real observation and separate historical 
  }
 });
 test('before actual first observation and outside annual coverage are unknown',()=>{
- for(const clock of [Date.parse(data.firstObservedAt)-1,'2026-01-01T12:00:00+08:00','2027-01-01T00:00:00+08:00','2025-12-31T00:00:00Z','bad-clock']){
+ for(const clock of [Date.parse(data.firstObservedAt)-1,'2026-01-01T12:00:00+08:00','2028-01-01T00:00:00+08:00','2025-12-31T00:00:00Z','bad-clock']){
   const r=readResearchCalendar({asOf:clock});assert.equal(r.status,'unavailable');assert.deepEqual(r.tradeDates,[]);assert.equal(r.nextTradeDate,null);
  }
- assert.equal(readResearchCalendar({asOf:'2026-12-31T12:00:00+08:00'}).nextTradeDate,null);
+ assert.equal(readResearchCalendar({asOf:'2026-12-31T12:00:00+08:00'}).nextTradeDate,'2027-01-04');
+ assert.equal(readResearchCalendar({asOf:'2027-12-31T12:00:00+08:00'}).nextTradeDate,null);
 });
 test('BSE is unsupported by bundled evidence; custom explicit BSE calendar can supply coverage',t=>{
  for(const symbol of ['920001','830001','bj.430001','430001.BJ'])assert.match(readResearchCalendar({asOf,symbol}).reason,/BSE/);

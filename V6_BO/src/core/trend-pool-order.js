@@ -15,7 +15,7 @@ function smallYangBoard(rows){
  const items=rows.filter(x=>{
   if(/银行/.test(x.sector||'')||/银行/.test(x.name||''))rejected.bank++;
   else if(x.jumpy)rejected.volatile++;
-  else if(x.capYi!=null&&x.capYi<50)rejected.capital++;
+  else if(x.capOk===false||x.capYi!=null&&x.capYi<50)rejected.capital++;
   else return true;
   return false;
  });

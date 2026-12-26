@@ -1,0 +1,104 @@
+{
+ "result": [
+  {
+   "label": "start",
+   "status": 200,
+   "ok": true,
+   "revision": 1,
+   "cash": 100000,
+   "paper": true,
+   "broker": false
+  },
+  {
+   "label": "buy",
+   "status": 200,
+   "ok": true,
+   "revision": 2,
+   "cash": 100000,
+   "unchanged": false,
+   "paper": true,
+   "broker": false
+  },
+  {
+   "label": "fill",
+   "status": 200,
+   "ok": true,
+   "revision": 3,
+   "cash": 98995,
+   "unchanged": false,
+   "paper": true,
+   "broker": false
+  },
+  {
+   "label": "cash",
+   "status": 200,
+   "ok": true,
+   "revision": 4,
+   "cash": 99005,
+   "count": 1,
+   "unchanged": false,
+   "paper": true,
+   "broker": false
+  },
+  {
+   "label": "same",
+   "status": 200,
+   "ok": true,
+   "revision": 4,
+   "cash": 99005,
+   "count": 1,
+   "unchanged": true,
+   "paper": true,
+   "broker": false
+  },
+  {
+   "label": "same-id-conflict",
+   "status": 400,
+   "ok": false,
+   "revision": 4,
+   "cash": 99005,
+   "count": 1,
+   "unchanged": true
+  },
+  {
+   "label": "view",
+   "status": 403,
+   "ok": false,
+   "revision": 4,
+   "cash": 99005,
+   "count": 1,
+   "unchanged": true
+  },
+  {
+   "label": "stale",
+   "status": 400,
+   "ok": false,
+   "revision": 4,
+   "cash": 99005,
+   "count": 1,
+   "unchanged": true
+  },
+  {
+   "label": "renamed",
+   "status": 400,
+   "ok": false,
+   "revision": 4,
+   "cash": 99005,
+   "count": 1,
+   "unchanged": true
+  },
+  {
+   "label": "reopen",
+   "status": 200,
+   "ok": true,
+   "revision": 4,
+   "cash": 99005,
+   "count": 1,
+   "unchanged": true,
+   "paper": true,
+   "broker": false
+  }
+ ],
+ "finalCash": 99005,
+ "protected": true
+}

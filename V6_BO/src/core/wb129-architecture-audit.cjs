@@ -9,12 +9,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-// 整合基线由 verifyFrozenInterfaces 复算。凤凰 9846b205 的 server.js 改变信号源清单，诊断闭包不变。
+// 整合基线由 verifyFrozenInterfaces 复算。统一候选独立锁定两份完整清单，历史 4d7a387a 的逐文件逆向核验见同名回归。
 const FROZEN = Object.freeze({
   diagnosticFiles: 456,
-  diagnosticFingerprint: 'd5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9',
+  diagnosticFingerprint: '8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03',
   signalFiles: 25,
-  signalFingerprint: '208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9',
+  signalFingerprint: 'bbe2ddea47d5329fdfb80217f4f6e44538a82b34eedeaf65d137c6fc794b740d',
   seeds: 26,
 });
 

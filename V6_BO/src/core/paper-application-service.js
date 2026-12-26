@@ -8,7 +8,7 @@ const {validateEntryPolicy,evaluateEntryRisk,consecutiveLosses}=require('./commo
 const {openingAccount,projectLegacy}=require('./legacy-paper-projection');
 const {withAccountLock}=require('./account-process-lock');
 const {atomicWrite}=require('./market-data-center');
-const {applySettlement,inspectSettlementAmounts,cents}=require('./corporate-settlements');
+const {applySettlement,inspectSettlementAmounts,cents,requireNewEntitlement}=require('./corporate-settlements');
 const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
 const {createFillEvidence,fillEvidenceOf}=require('./paper-fill-evidence');
@@ -445,6 +445,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(!s)throw Error('账户未创建');const old=(s.corporateEvents||[]).find(e=>e.eventId===event?.eventId);
   if(old){if(old.requestHash!==hash(event))throw Error('权益事件ID内容冲突');return {snapshot:s,noChange:true};}
   if(s.revision!==expectedRevision)throw Error('权益结算账户版本冲突');
+  requireNewEntitlement(s.corporateEvents||[],event);
   if(event.effectiveDate!==(require('./a-share-calendar').aShareCalendarDate(clock()))||event.effectiveDate<(s.lastTradeDate||''))throw Error('主账户权益只能按当前日期顺序入账');
   if(Object.values(s.orders).some(x=>!x.state.terminal&&x.state.symbol===String(event.symbol)))throw Error('权益结算前必须撤销该股票未完成委托');
   const frozenCash=reservedBuyCents(s,event.effectiveDate);

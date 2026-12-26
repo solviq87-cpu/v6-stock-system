@@ -1,0 +1,150 @@
+// Derived view over the same editor-only journal. No storage, ingestion, signal or polling.
+import {newsCardReadout,beijingTime} from './phoenix-card-readouts.mjs';
+import {scrubSensitiveString as scrub} from './phoenix-sensitive.mjs';
+const types=[
+ ['监管与风险',/处罚|立案|监管函|诉讼|仲裁|债务|退市|风险警示|停牌|复牌|违约|ST/],
+ ['股权变动',/减持|增持|解禁|回购|股权激励/],
+ ['财报与业绩',/报告|业绩|预告|快报/],
+ ['重组与分配',/重组|并购|收购|分红|除权|派息/],
+ ['政策与日历',/休市|政策|国务院|证监会|交易所|征求意见/]
+];
+const domains=['sse.com.cn','szse.cn','cninfo.com.cn','gov.cn','eastmoney.com','stcn.com'];
+function link(v){
+ try{
+  const u=new URL(v);
+  if(u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&scrub(v)===v&&
+     domains.some(d=>u.hostname===d||u.hostname.endsWith('.'+d)))return u.href;
+ }catch{}
+ return null;
+}
+export function digest(reply,asOf=Date.now()){
+ return readPage(reply,asOf,0);
+}
+function readPage(reply,asOf,offset){
+ const r=reply?.result??reply;
+ if(reply?.ok===false||r?.canTrain!==false||!Array.isArray(r?.rows)||!Number.isSafeInteger(r.total)||
+    r.total<r.rows.length||!Number.isSafeInteger(asOf)||asOf>Date.now())return null;
+ // The existing route returns a frozen prefix when offset is explicit.
+ const cut=r.asOf;
+ if(!Number.isSafeInteger(cut)||cut<=0||cut>asOf||!Number.isSafeInteger(r.limit)||r.limit<1||r.limit>50||
+    !Number.isSafeInteger(r.offset)||r.offset!==offset||r.offset<0||r.offset>r.total||r.total>10000||
+    r.rows.length!==Math.min(r.limit,r.total-r.offset)||
+    r.nextOffset!==(r.offset+r.rows.length<r.total?r.offset+r.rows.length:null)||
+    (r.total===0?r.headHash!==null:!/^[a-f0-9]{64}$/.test(r.headHash)))return null;
+ const projection=newsCardReadout(reply,{maxItems:r.rows.length});
+ if(projection.issues.length||projection.items.length!==r.rows.length)return null;
+ const items=[],seen=new Set(),hashes=new Set();
+ for(const [i,row] of r.rows.entries()){
+  const e=row.evidence, it=projection.items[i];
+  if(!e||row.sequence!==r.total-r.offset-i||!/^[a-f0-9]{64}$/.test(row.eventHash)||
+    (!r.offset&&!i&&row.eventHash!==r.headHash)||hashes.has(row.eventHash))return null;
+  if(row.canTrain!==false||row.canNotify!==false||row.canTrade!==false||row.associated!==true||
+     !Number.isSafeInteger(row.recordedAt)||!Number.isSafeInteger(e.receivedAt)||
+     (row.sequence===1?row.previousHash!==null:!/^[a-f0-9]{64}$/.test(row.previousHash))||
+     (i&&(r.rows[i-1].previousHash!==row.eventHash||row.recordedAt>r.rows[i-1].recordedAt))||
+     (e.bodyScope==='provider-summary'&&typeof e.body!=='string'))return null;
+  hashes.add(row.eventHash);
+  if(!e.eventId||!e.source||!it.title||!it.receivedAt||!it.recordedAt||typeof row.current!=='boolean'||
+     row.recordedAt>cut||e.receivedAt>row.recordedAt||
+     (e.publishedAt!=null&&(!it.publishedAt||e.publishedAt>e.receivedAt)))return null;
+  if(!row.current||row.associated===false||e.kind==='retracted')continue;
+  const key=JSON.stringify([e.source,e.eventId]);
+  if(seen.has(key))return null;
+  seen.add(key);
+  const title=scrub(it.title),type=types.find(([,re])=>re.test(title))?.[0]||'其他';
+  items.push({...it,title,source:scrub(it.source),id:scrub(e.eventId),url:link(it.url),type,
+   important:/处罚|立案|监管函|退市|风险|减持|解禁|停牌|重组|诉讼|违约|休市|预亏/.test(title),
+   summary:e.bodyScope==='provider-summary'?scrub(e.body.slice(0,160)):'请核对来源原文',
+   receivedMs:e.receivedAt,first:e.kind==='original'?it.receivedAt:null,
+   date:it.recordedAt.slice(0,10)});
+ }
+ return {items,total:r.total,loaded:r.rows.length,cut,limit:r.limit,offset:r.offset,next:r.nextOffset,
+   head:r.headHash,hashes,keys:seen,lastTime:r.rows.at(-1)?.recordedAt,
+   nextHash:r.rows.at(-1)?.previousHash};
+}
+export function extendNews(data,reply){
+ if(!data||data.next===null)return false;
+ const next=readPage(reply,data.cut,data.next);
+ const first=(reply?.result??reply)?.rows?.[0];
+ if(!next||first?.eventHash!==data.nextHash||first.recordedAt>data.lastTime||next.cut!==data.cut||next.head!==data.head||next.total!==data.total||
+    next.limit!==data.limit||next.offset!==data.next||data.next!==data.loaded||
+    [...next.hashes].some(v=>data.hashes.has(v))||[...next.keys].some(v=>data.keys.has(v)))return false;
+ for(const h of next.hashes)data.hashes.add(h);
+ for(const k of next.keys)data.keys.add(k);
+ data.nextHash=next.nextHash;data.lastTime=next.lastTime;
+ data.next=next.next;data.loaded+=next.loaded;data.items.push(...next.items);
+ return true;
+}
+function el(tag,label,cls=''){
+ const node=document.createElement(tag);node.textContent=label;node.className=cls;
+ return node;
+}
+export function mountNews(root,data,{symbol='',sector='',codes=[],historical=false,page,update}={}){
+ root.replaceChildren();
+ root.style.cssText='min-width:0;overflow-wrap:anywhere;max-width:100%';
+ if(!data){root.append(el('p','新闻读取失败或证据不完整，请重读。不能据此判断没有风险。'));return}
+ const form=el('div','');
+ form.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-block:8px';
+ const count=el('p','','small muted'),list=el('div','');
+ count.setAttribute('role','status');
+ function field(label,opts){
+  const x=el(opts?'select':'input','','input');
+  x.style.cssText='max-width:100%;min-width:0;width:auto;min-height:44px;font-size:16px';
+  x.setAttribute('aria-label',label);
+  if(opts){x.add(new Option(label,''));for(const v of new Set(opts))x.add(new Option(v,v))}
+  else{x.placeholder=label;x.size=12;x.maxLength=40;x.type='search'}
+  form.append(x);return x;
+ }
+ const code=field('证券代码'),word=field('标题关键词'),source=field('全部来源',data.items.map(x=>x.source));
+ const focus=field('全部范围',['市场及未关联','已关联证券','重点核对','申报持仓']);
+ const date=field('全部入档日',data.items.map(x=>x.date)),type=field('全部类型',data.items.map(x=>x.type));
+ code.value=symbol;word.value=sector;
+ const older=el('button','继续读取更早公告','btn small'),notice=el('p','','small muted');
+ older.type='button';older.style.minHeight='44px';notice.setAttribute('role','status');
+ older.onclick=async()=>{
+  if(!page||older.disabled||data.next===null)return;
+  older.disabled=true;notice.textContent='正在读取同一时点的较早记录…';
+  try{
+   const reply=await page(data.cut,data.next,data.limit);
+   if(!root.isConnected||!root.contains(older))return;
+   if(!extendNews(data,reply))throw Error('page mismatch');
+   for(const [select,k] of [[source,'source'],[date,'date'],[type,'type']]){
+    const existing=new Set([...select.options].map(x=>x.value));
+    for(const name of new Set(data.items.map(x=>x[k])))if(!existing.has(name))select.add(new Option(name,name));
+   }
+   notice.textContent='';render();update?.();
+  }catch{
+   if(root.contains(older))notice.textContent='未能核对下一页，保留已读记录。请重试或重新读取。';
+  }finally{older.disabled=false}
+ };
+ const more=el('button','展开更多','btn small');
+ more.type='button';more.style.minHeight='44px';
+ let limit=5;
+ function render(){
+  older.style.display=page&&data.next!==null?'inline-flex':'none';
+  const rows=data.items.filter(x=>(!code.value||x.securities.includes(code.value.trim()))&&
+   (!source.value||x.source===source.value)&&(!date.value||x.date===date.value)&&(!type.value||x.type===type.value)&&
+   (!word.value||x.title.includes(word.value.trim()))&&
+   (!focus.value||(focus.value==='重点核对'?x.important:focus.value==='申报持仓'?x.securities.some(c=>codes.includes(c)):
+    focus.value==='已关联证券'?x.securities.length:!x.securities.length)));
+  const last=data.items.length?beijingTime(Math.max(...data.items.map(x=>x.receivedMs))):'未知';
+  count.textContent=(historical?'历史截面':'本次读取')+' · 已读 '+data.loaded+'/'+data.total+' 版 · 匹配当前事件 '+rows.length+
+   ' 条 · 已读事件最近接收 '+last+'。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。';
+  list.replaceChildren();more.hidden=rows.length<=limit;more.style.display=more.hidden?'none':'inline-flex';
+  for(const x of rows.slice(0,limit)){
+   const d=el('details',''),s=el('summary',(x.important?'重点核对 · ':'')+x.type+' · '+x.title);
+   s.style.cssText='min-height:44px;padding:10px 0;cursor:pointer';
+   d.append(s,el('p',x.source+' · '+x.id+' · '+(x.securities.join('、')||'市场或未确认关联')+' · '+x.kind+' · '+(x.support||'待核')),
+    el('p','发布 '+(x.publishedAt||'精确时间未知')+' · 首次接收 '+(x.first||'需查首版')+' · 本版接收 '+x.receivedAt+' · 入档 '+x.recordedAt),
+    el('p','材料摘要 · '+x.summary),el('p','研究解读未提供，未独立核实，不触发交易或通知。','small muted'));
+   if(x.url){const a=el('a','查看来源原文','btn small');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}
+   list.append(d);
+  }
+ }
+ more.onclick=()=>{limit+=10;render()};
+ form.oninput=()=>{limit=5;render()};
+ const filters=el('details',''),summary=el('summary','筛选公告 · 证券、标题、来源、范围、日期、类型');
+ summary.style.cssText='min-height:44px;cursor:pointer';
+ filters.open=!!(symbol||sector);filters.append(summary,form);
+ root.append(filters,count,list,more,older,notice);render();
+}

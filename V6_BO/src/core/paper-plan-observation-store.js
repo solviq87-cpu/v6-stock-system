@@ -44,11 +44,12 @@ async function readJson(file, maxBytes, missing = null) {
   finally { if (handle) await handle.close(); }
 }
 
-async function writeJson(file, value, immutable = false) {
+async function writeJson(file, value, immutable, authorize) {
   const data = JSON.stringify(value) + '\n', temp = file + '.' + crypto.randomBytes(10).toString('hex') + '.tmp';
   let handle;
   try {
     handle = await fsp.open(temp, 'wx', 0o600); await handle.writeFile(data); await handle.sync(); await handle.close(); handle = null;
+    authorize();
     if (immutable) {
       try { await fsp.link(temp, file); }
       catch (error) {
@@ -109,13 +110,10 @@ function createPaperPlanObservationStore({root, clock = Date.now, canWrite = () 
     const dir = await privateDirectory(path.join(base, day), true);
     return guarded(path.join(dir, 'writer.guard'), async () => {
       const file = path.join(dir, 'manifest.json');
-      const before = manifestValid(await readJson(file, MAX_MANIFEST_BYTES, empty(day)), day);
+      // A valid head alone does not prove that the committed prefix is intact.
+      // Reuse the full reader while holding the existing writer lock.
+      const {manifest: before} = await readVerified(day, now);
       allowed();
-      if (before.head) {
-        const head = await readJson(path.join(dir, before.head.file), MAX_BATCH_BYTES);
-        if (!head || head.fingerprint !== before.head.fingerprint || head.revision !== before.revision || head.day !== day)
-          throw Error('计划观察末批证据缺失或损坏');
-      }
       const added = [], latest = {...before.latest};
       for (const record of records) {
         const last = latest[record.planId];
@@ -134,11 +132,12 @@ function createPaperPlanObservationStore({root, clock = Date.now, canWrite = () 
         researchOnly: true, accountMutated: false});
       const name = String(revision).padStart(8, '0') + '-' + chunk.fingerprint + '.json';
       if (Buffer.byteLength(JSON.stringify(chunk)) > MAX_BATCH_BYTES) throw Error('计划观察批次超过大小上限');
-      allowed(); await writeJson(path.join(dir, name), chunk, true);
+
       const next = seal({schemaVersion: 1, day, revision, head: {file: name, fingerprint: chunk.fingerprint},
         recordCount: before.recordCount + added.length, latest, alertIds: [...known], researchOnly: true, accountMutated: false});
       if (Buffer.byteLength(JSON.stringify(next)) > MAX_MANIFEST_BYTES) throw Error('计划观察索引超过大小上限');
-      allowed(); await writeJson(file, next);
+      allowed(); await writeJson(path.join(dir, name), chunk, true, allowed);
+      allowed(); await writeJson(file, next, false, allowed);
       const directory = await fsp.open(dir, 'r'); try { await directory.sync(); } finally { await directory.close(); }
       return {added: added.length, duplicate: records.length - added.length, alerts: freshAlerts};
     });
@@ -149,13 +148,24 @@ function createPaperPlanObservationStore({root, clock = Date.now, canWrite = () 
     return run;
   }
   async function read({day, now = clock()} = {}) {
+    return (await readVerified(day,now)).result;
+  }
+  async function readVerified(day, now) {
     if (!validDay(day) || !validTime(now)) throw Error('计划观察读取日期或时点无效');
     const base = await privateDirectory(root), dir = await privateDirectory(path.join(base, day));
     const manifest = manifestValid(await readJson(path.join(dir, 'manifest.json'), MAX_MANIFEST_BYTES, empty(day)), day);
+    // Even a valid older manifest cannot silently hide later commits. If an
+    // interruption left a loose batch its commit status needs reconciliation.
+    let names;
+    try { names = await fsp.readdir(dir); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; names = []; }
+    const files = new Set(names.filter(validFile));
+    if (files.size !== manifest.revision) throw Error('计划观察历史批次缺失或损坏，清单可能已回退或存在未核实批次');
     let head = manifest.head, revision = manifest.revision, count = 0;
     const batches = [];
     while (head) {
-      if (!validFile(head.file) || !validHash(head.fingerprint)) throw Error('计划观察批次引用无效');
+      if (!validFile(head.file) || !validHash(head.fingerprint) || !files.delete(head.file) ||
+          head.file !== String(revision).padStart(8,'0')+'-'+head.fingerprint+'.json') throw Error('计划观察批次引用无效');
       const chunk = await readJson(path.join(dir, head.file), MAX_BATCH_BYTES);
       if (!chunk || chunk.fingerprint !== head.fingerprint || chunk.schemaVersion !== 1 || chunk.day !== day || chunk.revision !== revision ||
           chunk.researchOnly !== true || chunk.accountMutated !== false || !Array.isArray(chunk.records) || !chunk.records.length ||
@@ -179,8 +189,8 @@ function createPaperPlanObservationStore({root, clock = Date.now, canWrite = () 
     for (const alert of alerts) { if (ids.has(alert.id)) throw Error('计划触发事件重复'); ids.add(alert.id); }
     if (JSON.stringify(latest) !== JSON.stringify(manifest.latest) || JSON.stringify([...ids].sort()) !== JSON.stringify([...manifest.alertIds].sort()))
       throw Error('计划观察索引与原始证据不一致');
-    return {day, records, alerts, revision: manifest.revision, status: records.length ? 'observed' : 'missing',
-      note: '触发记录仅证明曾观察到条件，不代表已经发送通知或产生买卖成交'};
+    return {manifest, result: {day, records, alerts, revision: manifest.revision, status: records.length ? 'observed' : 'missing',
+      note: '触发记录仅证明曾观察到条件，不代表已经发送通知或产生买卖成交'}};
   }
   return {append, read};
 }

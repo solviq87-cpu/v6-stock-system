@@ -5,14 +5,13 @@ const PC=require('../src/core/probability-contract');
 const LI=require('../src/core/learning-outcome-integrity');
 const ROOT=path.resolve(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
-const DAY='2026-12-25',NEXT_DAY='2026-12-26';
+const {DAY,NEXT:NEXT_DAY,auction,opening,continuous,post:postInput}=require('./overnight-gap-evidence');
 const at=s=>Date.parse(DAY+'T'+s+'+08:00');
-const atNext=s=>Date.parse(NEXT_DAY+'T'+s+'+08:00');
 const base=extra=>({code:'600001',tradeDate:DAY,asOf:at('15:00:00'),phase:'pre-close',
  prevClose:10,knownAt:at('15:00:00'),...extra});
 
 test('G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分',()=>{
- const r=R.evaluateOvernightGapRisk(base({openGapPct:-6,openGapUnit:'percent'}));
+ const r=R.evaluateOvernightGapRisk(auction(9.4,-6));
  assert.equal(r.status,'evaluated');
  assert.equal(r.level,'high');
  assert.equal(r.riskTarget,'lowOpenNext');
@@ -36,14 +35,14 @@ test('G1 独立风险对象：与次日触板机会分平级、不可折算、�
 });
 
 test('G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回',()=>{
- const high=R.evaluateOvernightGapRisk(base({openGapPct:-6,openGapUnit:'percent'}));
+ const high=R.evaluateOvernightGapRisk(auction(9.4,-6));
  assert.equal(R.riskOverridesOpportunity(high),true);
  const g=R.gateOpportunity(92,high);
  assert.equal(g.allowed,false);
  assert.equal(g.opportunityScore,92);
  assert.equal(g.riskLevel,'high');
  assert.match(g.reason,/独立次日低开风险否决/);
- const low=R.evaluateOvernightGapRisk(base({openGapPct:-1,openGapUnit:'percent'}));
+ const low=R.evaluateOvernightGapRisk(auction(9.9,-1));
  assert.equal(low.level,'low');
  assert.equal(R.riskOverridesOpportunity(low),false);
  assert.equal(R.gateOpportunity(88,low).allowed,true);
@@ -63,7 +62,7 @@ test('G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单
  assert.equal(R.unifyOpenGap(-25,'percent'),null);
  assert.equal(R.unifyOpenGap(-0.25,'fraction'),null);
  const fraction=R.evaluateOvernightGapRisk(base({openGap:-0.06,openGapUnit:'fraction',phase:'auction-0925',
-  asOf:at('09:25:30'),knownAt:at('09:25:30')}));
+  asOf:at('09:25:30'),knownAt:at('09:25:30'),auctionEvidence:opening(9.4,DAY)}));
  assert.equal(fraction.openGapPct,-6);
  assert.equal(fraction.openGapUnit,'percent');
  assert.equal(fraction.level,'high');
@@ -80,15 +79,11 @@ test('G4 三段状态机：阶段不得回退、时钟不得倒退、未来时�
  const pre=R.evaluateOvernightGapRisk(base());
  assert.equal(pre.phase,'pre-close');
  assert.equal(pre.evidenceClock,at('15:00:00'));
- const auc=R.evaluateOvernightGapRisk({code:'600001',tradeDate:NEXT_DAY,asOf:atNext('09:25:30'),
-  phase:'auction-0925',prevClose:10,knownAt:atNext('09:25:30'),openGapPct:-5.5,openGapUnit:'percent',previous:pre});
+ const auc=R.evaluateOvernightGapRisk(auction(9.45,-5.5,{previous:pre}));
  assert.equal(auc.status,'evaluated');
  assert.equal(auc.level,'high');
  assert.equal(auc.category,'overnight-gap-down');
- const post=R.evaluateOvernightGapRisk({code:'600001',tradeDate:NEXT_DAY,asOf:atNext('09:45:00'),
-  phase:'post-open',prevClose:10,openPrice:9.4,knownAt:atNext('09:45:00'),openGapPct:-5.5,
-  openGapUnit:'percent',previous:auc,
-  postOpenEvidence:{knownAt:atNext('09:45:00'),maxFadeFromOpenPct:-2.1}});
+ const post=R.evaluateOvernightGapRisk(postInput(auc));
  assert.equal(post.status,'evaluated');
  // Backward / repeated phase, reversed clock, future knownAt are all fail-closed.
  const bad=R.evaluateOvernightGapRisk({...base(),phase:'pre-close',previous:auc});
@@ -103,26 +98,32 @@ test('G4 三段状态机：阶段不得回退、时钟不得倒退、未来时�
 });
 
 test('G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用',()=>{
- const gap=R.evaluateOvernightGapRisk(base({openGapPct:-3.5,openGapUnit:'percent'}));
+ const gap=R.evaluateOvernightGapRisk(auction(9.65,-3.5));
  assert.equal(gap.category,'overnight-gap-down');
  assert.equal(gap.categoryBasis,'prevClose');
  assert.equal(gap.level,'elevated');
- const adverse=R.evaluateOvernightGapRisk({...base({openGapPct:-1,openGapUnit:'percent'}),
-  phase:'post-open',asOf:at('09:45:00'),knownAt:at('09:45:00'),openPrice:9.9,
-  postOpenEvidence:{knownAt:at('09:45:00'),maxFadeFromOpenPct:-9.5}});
+ // A 20% board allows this drawdown without crossing the lower price limit.
+ const minute=(mm,price,volume)=>({symbol:'300001',date:DAY,phase:mm===30?'open':'minute',minute:540+mm,
+  price,volume,knownAt:at('09:'+mm+':00'),prevClose:200,quoteSource:'tencent'});
+ const movement=(rows,extra={})=>R.evaluateOvernightGapRisk({...base({code:'300001',prevClose:200,openGapPct:-1,openGapUnit:'percent'}),
+  phase:'post-open',asOf:at('09:45:00'),knownAt:at('09:45:00'),openPrice:198,
+  postOpenEvidence:continuous(DAY,'300001',200,198,rows.at(-1).price,
+   {quoteAt:at("09:45:00"),receivedAt:at("09:45:00"),maxFadeFromOpenPct:-9.5,windowRows:rows,...extra})});
+ const first=[minute(30,198,500),minute(31,179.19,500)];
+ const adverse=movement([...first,...Array.from({length:14},(_,i)=>minute(32+i,179.19,500))]);
  assert.equal(adverse.category,'intraday-adverse');
  assert.equal(adverse.categoryBasis,'openPrice');
  assert.equal(adverse.level,'elevated');
- const rebound=R.evaluateOvernightGapRisk({...base({openGapPct:-1,openGapUnit:'percent'}),
-  phase:'post-open',asOf:at('09:45:00'),knownAt:at('09:45:00'),openPrice:9.9,
-  postOpenEvidence:{knownAt:at('09:45:00'),maxFadeFromOpenPct:-9.5,reversalAfterSpikePct:1.2}});
+ const rebound=movement([...first,minute(32,180,2000),...Array.from({length:13},(_,i)=>minute(33+i,182.16,1000))],
+  {volumeSpikeMultiple:2,reversalAfterSpikePct:1.2});
+ assert.equal(rebound.level,'elevated','反弹不能抹去已发生的早盘不利波动');
  assert.equal(rebound.category,'rebound');
  assert.equal(rebound.categoryBasis,'spike.price');
  assert.deepEqual(Object.keys(R.CATEGORIES),['overnight-gap-down','intraday-adverse','rebound']);
 });
 
 test('G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实',()=>{
- const r=R.evaluateOvernightGapRisk(base({openGapPct:-6,openGapUnit:'percent',
+ const r=R.evaluateOvernightGapRisk(auction(9.4,-6,{
   factors:{firstSealTime:'09:35',lastSealTime:'14:52',breakCount:3,turnoverPct:18.5,
    sectorLinkage:2,marketMood:-4,announcementType:'风险提示'},
   announcements:[{id:'a1',source:'cninfo',publishedAt:at('14:00:00'),knownAt:at('14:10:00')}]}));
@@ -135,19 +136,19 @@ test('G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只�
  assert.equal(r.evidence.announcements.length,1);
  assert.equal(r.opportunityScoreInfluence,null);
  assert.equal(r.factors.breakCount,3);
- const late=R.evaluateOvernightGapRisk(base({announcements:[{id:'a1',source:'cninfo',
-  publishedAt:at('14:00:00'),knownAt:at('16:00:00')}]}));
+ const late=R.evaluateOvernightGapRisk(auction(9.4,-6,{announcements:[{id:'a1',source:'cninfo',
+  publishedAt:at('14:00:00'),knownAt:at('16:00:00')+3*86400000}]}));
  assert.equal(late.status,'insufficient-data');
  assert.match(late.reason,/公告时点或来源不可信/);
- assert.equal(R.evaluateOvernightGapRisk(base({factors:{breakCount:'三'}})).status,'insufficient-data');
+ assert.equal(R.evaluateOvernightGapRisk(auction(9.4,-6,{factors:{breakCount:'三'}})).status,'insufficient-data');
  // Auction original quote/received timestamps must be within the 9:25 minute.
  const aucOk=R.evaluateOvernightGapRisk({code:'600001',tradeDate:DAY,asOf:at('09:25:30'),
   phase:'auction-0925',prevClose:10,knownAt:at('09:25:30'),openGapPct:-6,openGapUnit:'percent',
-  auctionEvidence:{quoteAt:at('09:25:10'),receivedAt:at('09:25:20')}});
+  auctionEvidence:{...opening(9.4,DAY),quoteAt:at('09:25:15'),receivedAt:at('09:25:20')}});
  assert.equal(aucOk.status,'evaluated');
  const aucBad=R.evaluateOvernightGapRisk({code:'600001',tradeDate:DAY,asOf:at('09:25:30'),
   phase:'auction-0925',prevClose:10,knownAt:at('09:25:30'),openGapPct:-6,openGapUnit:'percent',
-  auctionEvidence:{quoteAt:at('09:24:10'),receivedAt:at('09:24:20')}});
+  auctionEvidence:{...opening(9.4,DAY),quoteAt:at('09:24:10'),receivedAt:at('09:24:20')}});
  assert.equal(aucBad.status,'insufficient-data');
  assert.match(aucBad.reason,/竞价原始时点/);
 });

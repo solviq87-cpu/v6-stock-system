@@ -22,7 +22,7 @@ const {buildSignalRuleSourceManifest}=require(path.join(ROOT,'src/core/signal-ru
 const view=await import(new URL('../public/nova/intelligence-view.mjs',import.meta.url));
 const VIEW_SOURCE=fs.readFileSync(path.join(ROOT,'public/nova/intelligence-view.mjs'),'utf8');
 const HEAD_SOURCE=execFileSync('git',['show','9a2b967988f0beea951891687000e91307dde2de:V6_BO/public/nova/intelligence-view.mjs'],{cwd:REPO,encoding:'utf8'});
-const FINGERPRINT='d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9';
+const FINGERPRINT='8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03';
 const PANEL='L2 · 策略健康与模型治理',DRIFT_TITLE='配对漂移诊断（只读）';
 const CALLS=['/api/decision-center/visuals?','/api/decision-center/research'];
 const NOTE='衰减未验证；不等于因果归因、权重认证或晋级结论';

@@ -419,7 +419,7 @@ function groupFactorEvaluation(c, spec) {
     unavailable('FN093 报告成交额（元）/复权金额/首次可知源时点原件',
       c.research.unresolvedRealConditions[0],
       ['V6_BO/src/core/wb129-research-evidence.cjs::factorFormulaRegistry', '/api/research/public-factors', V(c, 'wb122')], V(c, 'wb124Interface')),
-    unavailable('真实总市值与流通市值 PIT 字段（用户主筛 50–150 亿元）',
+    unavailable('真实总市值与流通市值 PIT 字段（总市值偏好 50–300 亿元，区间外保留）',
       c.research.unresolvedRealConditions[1],
       ['V6_BO/src/core/wb129-research-evidence.cjs', V(c, 'quant184')], V(c, 'wb122')),
     unavailable('全市场/牛熊震荡阶段实证与正式评分校准',
