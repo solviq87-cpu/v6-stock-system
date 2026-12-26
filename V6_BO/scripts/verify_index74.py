@@ -14,7 +14,7 @@ def verify(browser,base,password,root):
         key=token if role=='edit' else visitor
         page.add_init_script("localStorage.setItem('qd_device','"+key+"');localStorage.setItem('qd_role','"+role+"')")
         page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
-        page.goto(base+'/nova/index.html#/pulse/sectors',wait_until='domcontentloaded')
+        page.goto(base+'/nova/index.html#/pulse/market-overview',wait_until='domcontentloaded')
         toggle=page.get_by_text('查看四大指数原始回执',exact=True)
         rows=page.locator('.fy-index-receipt-row')
         with page.expect_response(url) as response:

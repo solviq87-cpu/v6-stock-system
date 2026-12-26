@@ -831,3 +831,25 @@ test('manual wash deadline covers board fallback, drops late publication and per
  assert.equal(next.late,'discarded');
  assert.equal(next.items[0].code,'600002');
 });
+
+test('watch uses the same closed stock identity as search, never a client name, price or unrelated batch',async t=>{
+ const route=source.indexOf("  if (p === '/api/fast-stock-moves/watch')");
+ assert.ok(route>0);
+ const local=source.slice(0,route)+source.slice(route).replace('    const reply=(status,data)=>{',`
+    const marketDisplaySession=()=>({trading:body.includes('600004')});
+    const closeScanRuntime={read:()=>({day:'2026-12-22',candidates:[],reportedBars:new Map([
+      ['600001',{quote:{code:'600001',tradeDate:'2026-12-22',name:'同批',price:72}}],
+      ['600002',{quote:{code:'600002',tradeDate:'2026-12-21',name:'错日'}}],
+      ['600003',{quote:{code:'600001',tradeDate:'2026-12-22',name:'错股'}}],
+      ['600004',{quote:{code:'600004',tradeDate:'2026-12-22',name:'盘中禁用'}}]
+    ])})};
+    const reply=(status,data)=>{`);
+ const f=await fixture(t,'S.stocks=[];S.candidatePool=[];',1,local);
+ const path='/api/fast-stock-moves/watch';
+ for(const code of ['600001','600002','600003','600004']){
+  const result=await f.request(path,'POST',{code,enabled:true,name:'client'});
+  assert.equal(result.body.ok,true);
+  assert.deepEqual(result.body.items.find(x=>x.code===code),{code,name:code==='600001'?'同批':''});
+ }
+ assert.equal((await f.request(path)).body.items.length,4);
+});

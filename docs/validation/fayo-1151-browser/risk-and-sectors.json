@@ -1,0 +1,334 @@
+{
+  "scan": [
+    "0e68cff9016f842566b44e8f",
+    "2026-12-22",
+    0
+  ],
+  "http": {
+    "/api/stock-news-risk": {
+      "http": 200,
+      "query": {
+        "code": [
+          "600884"
+        ]
+      },
+      "ok": true,
+      "status": "unknown",
+      "reason": "NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE",
+      "canRecommend": false,
+      "verified": false,
+      "coverage": {
+        "schemaVersion": 1,
+        "status": "unknown",
+        "source": "eastmoney-fast-news",
+        "checkedAt": null,
+        "validUntil": null,
+        "columnsComplete": false,
+        "decisionScope": "direct-security-and-explicit-sector",
+        "sourceCoverage": "two-configured-news-columns-only",
+        "verified": false
+      },
+      "code": "600884"
+    },
+    "/api/risk-workbench": {
+      "http": 200,
+      "query": {
+        "account": [
+          "pool"
+        ],
+        "code": [
+          "600884"
+        ]
+      },
+      "ok": true,
+      "accountSummary": {
+        "status": "incomplete-evidence",
+        "actionable": 1,
+        "unknown": 16,
+        "highestRiskLevel": null,
+        "assessmentCounts": {
+          "detected": 0,
+          "notTriggered": 3,
+          "unable": 16
+        },
+        "categories": [
+          {
+            "id": "data",
+            "count": 1
+          },
+          {
+            "id": "market",
+            "count": 1
+          },
+          {
+            "id": "stock",
+            "count": 4
+          },
+          {
+            "id": "portfolio",
+            "count": 7
+          },
+          {
+            "id": "strategy",
+            "count": 2
+          },
+          {
+            "id": "execution",
+            "count": 1
+          },
+          {
+            "id": "system",
+            "count": 0
+          }
+        ]
+      },
+      "securitySummary": {
+        "code": "600884",
+        "roots": [],
+        "counts": null
+      },
+      "summary": {
+        "status": "incomplete-evidence",
+        "actionable": 1,
+        "unknown": 16,
+        "highestRiskLevel": null,
+        "assessmentCounts": {
+          "detected": 0,
+          "notTriggered": 3,
+          "unable": 16
+        },
+        "categories": [
+          {
+            "id": "data",
+            "count": 1
+          },
+          {
+            "id": "market",
+            "count": 1
+          },
+          {
+            "id": "stock",
+            "count": 4
+          },
+          {
+            "id": "portfolio",
+            "count": 7
+          },
+          {
+            "id": "strategy",
+            "count": 2
+          },
+          {
+            "id": "execution",
+            "count": 1
+          },
+          {
+            "id": "system",
+            "count": 0
+          }
+        ]
+      },
+      "readOnly": true,
+      "canTrade": false,
+      "writesAccount": false,
+      "risks": [
+        {
+          "status": "unknown",
+          "evidenceStatus": "partial",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "stock"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "execution"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "partial",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "portfolio"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "stock"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "market"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "stock"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "portfolio"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "portfolio"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "portfolio"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "portfolio"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "portfolio"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "portfolio"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "strategy"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "stock"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "unknown",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "strategy"
+        },
+        {
+          "status": "unknown",
+          "evidenceStatus": "missing",
+          "assessmentState": "unable-to-assess",
+          "dataState": "missing",
+          "category": "data"
+        },
+        {
+          "status": "resolved",
+          "evidenceStatus": "available",
+          "assessmentState": "not-triggered",
+          "dataState": "valid",
+          "category": "execution"
+        },
+        {
+          "status": "resolved",
+          "evidenceStatus": "available",
+          "assessmentState": "not-triggered",
+          "dataState": "valid",
+          "category": "portfolio"
+        },
+        {
+          "status": "resolved",
+          "evidenceStatus": "available",
+          "assessmentState": "not-triggered",
+          "dataState": "valid",
+          "category": "system"
+        }
+      ],
+      "unable": 16
+    },
+    "/api/research/public-sectors": {
+      "http": 200,
+      "query": {},
+      "ok": true,
+      "status": "unknown",
+      "catalogueFailures": [
+        {
+          "category": "industry",
+          "httpStatus": 503,
+          "reason": "http-error"
+        },
+        {
+          "category": "concept",
+          "httpStatus": 503,
+          "reason": "http-error"
+        }
+      ],
+      "archiveUsage": {
+        "observations": 1,
+        "snapshotBytes": 3219,
+        "rawFiles": 1,
+        "rawBytes": 95
+      },
+      "selectionRequired": true,
+      "canTrade": false,
+      "provider": "eastmoney-current-board-members",
+      "current": null,
+      "selection": [],
+      "schemaVersion": 1,
+      "archive": {
+        "retrievedAt": 1797933976450,
+        "recordedAt": 1797933976462,
+        "snapshotHash": "dcbdcd24f696403db268bfd3c5d4beee06a9303ee6fa5c09fdadb902a6891ec6"
+      }
+    }
+  },
+  "noLive": true,
+  "hash": "8e8e047abab8b3715325830814227d6c74ec1c4493ceb10212d4d5d43c5796e2",
+  "dom": {
+    "C06": [
+      "判断边界 · 盘中确认、催化影响和综合风险等级未判定。历史观察不授予交易资格。",
+      "/api/stock-news-risk · 业务条件未满足 · 未取得东方财富两栏快讯覆盖快照，风险未知，不能推荐"
+    ],
+    "C09": [
+      "A·跟单盘 · 600884 · 风险回执 2026/12/22 22:50:27",
+      "账户汇总 · 待处理 1 项 · 证据未知 16 项",
+      "暂无本股专属风险记录，风险仍待核验",
+      "风险证据不完整，当前风险待核验。",
+      "/api/risk-workbench/alerts · 非只读或待后台确认，不自动调用",
+      "/api/risk-workbench · 业务条件未满足 · 账户风险证据不完整，含共享约束的标的范围有 16 项无法评估 · 数据缺失 16 项"
+    ],
+    "C19": [
+      "新闻档案 0 条 · 本页 0 条，未检出不代表没有风险。",
+      "/api/stock-news-risk · 业务条件未满足 · 未取得东方财富两栏快讯覆盖快照，风险未知，不能推荐"
+    ],
+    "C26": [
+      "/api/research/public-sectors · 业务条件未满足 · 板块档案 · 东方财富 · 2026/12/22 18:06:16 · 行业目录 · HTTP 503 ｜ 概念目录 · HTTP 503。未核实完整范围，稍后可手动重新获取目录。"
+    ]
+  },
+  "push": 0,
+  "base": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+  "scope": "Historical isolated browser replay; no live, no account mutation, no notification, no signoff.",
+  "source": "close22/sector-archive"
+}

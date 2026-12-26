@@ -89,7 +89,7 @@ test('一、8 个原编号各自绑定原条件、真实消费者调用与真实
   // 历史 WB126 和当前凤凰服务端各自核对，不复用旧版本的回执
   const declared = read('fayo-wb126-production-http-integration-20261226.json').productionChain.serverJsSha256;
   assert.equal(declared, '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2');
-  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), '2cdc84f00695b5485b7d4bfc748ad0331d25e354436138491011161f50ab6854');
+  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), '19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed');
 });
 
 test('二、FD182/FD191：原量化池 GET/POST 消费者输出同股即时价、可用时间与参照分母', () => {

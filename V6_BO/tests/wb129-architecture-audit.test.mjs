@@ -22,7 +22,7 @@ const FROZEN = Object.freeze({
   diagnosticFiles: 456,
   diagnosticFingerprint: 'd5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9',
   signalFiles: 25,
-  signalFingerprint: '27ae64d4549d84bff2c09a2d099a55503bfbf44b9b787ea74b2531fa8b91209d',
+  signalFingerprint: '170037148ad2dceb2d055ec901c1c6644bc67e70aac4eacfd72a1e8b0ec87aed',
   seeds: 26,
 });
 const PATTERNS = [
@@ -313,7 +313,7 @@ test('冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模
   // Verify the exact Phoenix server and independently recover the previous WB129
   // fingerprint by replacing just this digest. All other 24 inputs must be identical.
   const server = sm.files.find(f=>f.path==='server.js');
-  assert.equal(server.sha256, '2cdc84f00695b5485b7d4bfc748ad0331d25e354436138491011161f50ab6854');
+  assert.equal(server.sha256, '19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed');
   const previous = sm.files.map(f=>f===server?{...f,sha256:'10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2'}:f);
   assert.equal(sha(JSON.stringify({schemaVersion:sm.schemaVersion,status:sm.status,files:previous})),
     '7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11');
@@ -387,20 +387,31 @@ test('1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 �
   assert.equal(sha(JSON.stringify(manifest)),'43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e');
 });
 
-test('C03 wash response limits are the only deltas from the frozen 93f0c765 signal manifest',()=>{
+test('Manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest',()=>{
   const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(BO_ROOT);
   assert.equal(fingerprint,FROZEN.signalFingerprint);
   const candidate=require('node:fs').readFileSync(require('node:path').join(BO_ROOT,'server.js'),'utf8');
   const source=require('node:child_process').execFileSync('git',[
     'show','12dc1a96d7c8bb3ac9d13c4a4dea72049991df31:V6_BO/server.js'
   ],{cwd:BO_ROOT,encoding:'utf8',maxBuffer:8*1024*1024});
+  const watchBase=require('node:child_process').execFileSync('git',[
+    'show','00b7cf19f18e09dd58b286a2a67241f00e538d77:V6_BO/server.js'
+  ],{cwd:BO_ROOT,encoding:'utf8',maxBuffer:8*1024*1024});
+  const outsideName=s=>{
+    const route=s.indexOf("  if (p === '/api/fast-stock-moves/watch')");
+    const first=s.indexOf('      const code = input.code;',route);
+    const last=s.indexOf('      return json(res, { ok:true, items:fastStockWatch.set',first);
+    assert.ok(route>0&&first>route&&last>first&&last-first<800);
+    return s.slice(0,first)+s.slice(last);
+  };
+  assert.ok(outsideName(candidate)===outsideName(watchBase));
   const outsideManualReply=s=>{
     const first=s.indexOf("    if(retainMarketCardResponse(res,'wash',board,max))");
     const last=s.indexOf('    })();',first);
     assert.ok(first>0&&last>first);
     return s.slice(0,first)+s.slice(last);
   };
-  assert.ok(outsideManualReply(candidate)===outsideManualReply(source));
+  assert.ok(outsideManualReply(watchBase)===outsideManualReply(source));
   const added=`        // A busy or fallback scan may return a wider shared publication.
         // Keep its reported count and never truncate the shared cache in place.
         if(Array.isArray(d?.items)&&d.items.length>max)d={...d,items:d.items.slice(0,max)};
@@ -408,6 +419,9 @@ test('C03 wash response limits are the only deltas from the frozen 93f0c765 sign
   assert.equal(source.split(added).length,2);
   const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
   const server=prior.files.find(f=>f.path==='server.js');
+  assert.equal(digest(watchBase),'2cdc84f00695b5485b7d4bfc748ad0331d25e354436138491011161f50ab6854');
+  assert.equal(digest(JSON.stringify({...prior,files:prior.files.map(f=>f===server?{...f,sha256:digest(watchBase)}:f)})),
+    '27ae64d4549d84bff2c09a2d099a55503bfbf44b9b787ea74b2531fa8b91209d');
   assert.equal(digest(source),'d294af4ce19a1af7a3dfd08ec74f42e1cc3b956a8f7d33b6adfe76382a7e67a4');
   assert.equal(digest(JSON.stringify({...prior,files:prior.files.map(f=>f===server?{...f,sha256:digest(source)}:f)})),
     '3c7f9df6ac91396bf8ae85a2f5707ea8e77d58562f62dccb59e6a8c785df9754');

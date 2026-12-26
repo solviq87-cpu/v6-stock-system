@@ -31382,8 +31382,15 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       if (!isWatchCode(input?.code) || typeof input.enabled !== 'boolean')
         return json(res, { ok:false, error:'请选择有效的 A 股代码与关注状态' });
       const code = input.code;
-      const name = S.stocks.find(item => item.code === code)?.name || S.candidatePool.find(item => item.code === code)?.name ||
-        (input.enabled && !marketDisplaySession().trading && closeScanRuntime?.read()?.candidates.find(item=>item.code===code)?.name);
+      let name = S.stocks.find(item => item.code === code)?.name || S.candidatePool.find(item => item.code === code)?.name;
+      if (!name && input.enabled && !marketDisplaySession().trading) {
+        // A stock can be searchable without qualifying for the scored shortlist.
+        // Use only the issuer name from the bound close quote, never its price.
+        const scan = closeScanRuntime?.read();
+        const quote = scan?.reportedBars?.get(code)?.quote;
+        name = quote?.code === code && quote.tradeDate === scan.day && quote.name ||
+          scan?.candidates.find(item => item.code === code)?.name;
+      }
       return json(res, { ok:true, items:fastStockWatch.set(code,input.enabled,name,input.condition), limit:MAX_WATCH });
     } catch (error) {
       return json(res, { ok:false, error:error.message==='watch capacity' ? '自选监控最多 '+MAX_WATCH+' 只' : '自选监控暂不可用' });

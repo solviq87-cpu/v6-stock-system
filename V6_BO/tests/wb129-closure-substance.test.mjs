@@ -178,7 +178,7 @@ test('四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四�
   const declaredServerSha = JSON.parse(fs.readFileSync(path.join(V, 'fayo-wb126-production-http-integration-20261226.json'), 'utf8'))
     .productionChain.serverJsSha256;
   assert.equal(declaredServerSha, '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2', '保留 WB126 历史服务端指纹');
-  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), '2cdc84f00695b5485b7d4bfc748ad0331d25e354436138491011161f50ab6854', '冻结凤凰整合版 server.js');
+  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), '19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed', '冻结凤凰整合版 server.js');
 });
 
 test('五、既有 wb127/wb128 只读入口与真实业务验收不回归', () => {
@@ -368,7 +368,7 @@ test('八、执行书第48行 13 个未完全闭合实质对象逐项落地，�
   const byId = Object.fromEntries(t.items.map(x => [x.id, x]));
   assert.equal(byId['SO-01'].status, '继承', '原始行情证据绑定已由真实证据确认继承');
   assert.equal(byId['SO-01'].measured.priorServerSha, '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2');
-  assert.equal(byId['SO-01'].measured.candidateServerSha, '2cdc84f00695b5485b7d4bfc748ad0331d25e354436138491011161f50ab6854');
+  assert.equal(byId['SO-01'].measured.candidateServerSha, '19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed');
   assert.equal(byId['SO-01'].measured.serverPairVerified, true);
   assert.equal(byId['SO-02'].status, '部分完成');
   assert.equal(byId['SO-12'].status, '未通过', '完整 Linux/CI 门禁不得用 3 个测试冒充');
@@ -441,7 +441,7 @@ test('九、partitionEvidence 真实发现机制、验证依据与未预填边�
   }
   assert.equal(total, 173, '17 份 wb129 专项测试 172 通过 + runtime-chain 的 fayo-integration-http-1229.test.js 1 通过（后者由正式 HTTP 集成测试单独实测，不计入 wb129 全量 172）');
   assert.equal(d.architecture.serverJsModified, false);
-  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), '2cdc84f00695b5485b7d4bfc748ad0331d25e354436138491011161f50ab6854');
+  assert.equal(sha(path.join(ROOT, 'V6_BO/server.js')), '19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed');
 });
 
 test('十、20 个分区全部 landed-verified 且文件/键/证据/哈希逐项可核', () => {

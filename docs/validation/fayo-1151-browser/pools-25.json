@@ -1,0 +1,1145 @@
+{
+  "sha": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+  "source": "stocks-1798181452693.json",
+  "sourceSha256": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+  "rosterSha256": "ec313b842de58a1d9c6e4312615f428dad365201a66c200945239b20bbd777f5",
+  "replayAt": 1798181610000,
+  "live": false,
+  "physicalDevice": false,
+  "scope": "Archived market only. No HTTP fixtures. Latest observed state response is a reference, not proof of positive supply. Numeric status is HTTP. Where only businessStatus survived capture, transport status is not asserted.",
+  "views": [
+    {
+      "entry": "/",
+      "width": 1440,
+      "role": "edit",
+      "rows": [
+        {
+          "key": "ranked",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('ranked') · 池：系统精选 · 角色 view · 新鲜度 2026-12-25 · 收盘观察精选 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "15f0379b56e00208fd24a34a9997aed5148920434e0fc01439e07427d761787f",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "pool",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "quant",
+          "stamp": "研究快照",
+          "route": "/api/quant-picks",
+          "detail": "数据入口 TianShuAPI.opportunities('quant') · 池：量化候选 · 角色 view · 新鲜度 研究快照 · 已显示 50 · 扫描 473 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "读取结果 · 六条件 · 研究快照 · 收到 5584 行，已评估 473 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读\n\n20261225 · 已显示 50 / 62 只 · 扫描 473 只 · 仅展示部分结果\n\n麦克奥迪300341\n条件2：缩量上涨·换手率倍数-·前一交易日收盘11.06 守五",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "ac9cb0a7ecc07eac15f2375865d93ff208fc452f681e3591af26420e690158f6",
+            "count": 62,
+            "totalScanned": 473,
+            "completeForScope": false,
+            "stockSnapshotVersion": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+            "asOf": 1798181620079,
+            "snapshotDay": "20261225",
+            "marketFrozen": false
+          },
+          "keys": [
+            "marketFrozen",
+            "freezeUnavailable",
+            "snapshotRetained",
+            "boardFallback",
+            "snapshotId",
+            "archiveStatus",
+            "asOf",
+            "stockSnapshotAt",
+            "stockSnapshotVersion",
+            "board",
+            "totalScanned",
+            "scanCoverage",
+            "priorArchiveUsed",
+            "expiredTailsRemoved",
+            "completeForScope",
+            "sectorView",
+            "count",
+            "items",
+            "note",
+            "sentinel",
+            "snapshotDay"
+          ],
+          "lengths": {
+            "sectorView": 0,
+            "items": 50,
+            "sentinel": 0
+          }
+        },
+        {
+          "key": "matches",
+          "stamp": "研究快照",
+          "route": "/api/v6/matches",
+          "detail": "数据入口 TianShuAPI.opportunities('matches') · 池：全部命中 · 角色 view · 新鲜度 研究快照 · 已显示 50 · 扫描 473 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "读取结果 · 六条件 · 研究快照 · 收到 5584 行，已评估 473 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读\n\n2026-12-25 · 已显示 50 / 62 只 · 扫描 473 只\n\n麦克奥迪300341\n条件2：缩量上涨·换手率倍数-·前一交易日收盘11.06 守五日线11.08\n",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "8c15a3f21317424d55bfb9aa6dca813c568443727ee6ceff7a945ba8a27e601b",
+            "ok": true,
+            "totalScanned": 473,
+            "completeForScope": false,
+            "asOf": 1798181620079,
+            "snapshotDay": "2026-12-25"
+          },
+          "keys": [
+            "ok",
+            "source",
+            "scope",
+            "archiveStatus",
+            "matchListComplete",
+            "completeForScope",
+            "liveCertified",
+            "scanCoverage",
+            "coverage",
+            "snapshotId",
+            "snapshotDay",
+            "asOf",
+            "totalScanned",
+            "totalStocks",
+            "totalSignals",
+            "offset",
+            "limit",
+            "items",
+            "hasMore",
+            "nextCursor"
+          ],
+          "lengths": {
+            "items": 50
+          }
+        },
+        {
+          "key": "scan",
+          "stamp": "未运行",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('scan') · 池：全市场扫描 · 角色 view · 新鲜度 原交易日未提供 · state:trendScan · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "本批次未运行（本次服务启动后）",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "5d28bcafab1bfc40a98906e9024ff63128ed31ef7b4ef445240f2c2ce793d5d0",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "trendScan",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "conditions",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('conditions') · 池：十四条件 · 角色 view · 新鲜度 原交易日未提供 · state:myrules · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "3837199c0d16e0d0920053feb63f2b68995255399de150263852223ad916f3dd",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "myrules",
+          "present": true,
+          "keys": [
+            "date",
+            "time",
+            "count",
+            "scanned",
+            "items",
+            "all"
+          ],
+          "lengths": {
+            "items": 0,
+            "all": 0
+          }
+        },
+        {
+          "key": "intraday",
+          "stamp": "未判定",
+          "route": "/api/intraday-strong",
+          "detail": "数据入口 TianShuAPI.opportunities('intraday') · 池：盘中强势 · 角色 view · 新鲜度 20261225 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "读取结果 · 全部市场 · 2026-12-25\n未判定 · 原批次 2026-12-25 14:50:52 北京时间 · 20261225 · 名册 5584 只 · 未收到报价 0 只 · 范围内 4423 只 · 条件排除 4372 只 · 未判定 51 只，其中缺原生涨速 51 只。仅供观察。",
+          "newReplies": 1,
+          "http": {
+            "bodySha256": "03de41a78a1a55d6bd07c04e4d7b6e285576f12fe7e38d0ec0c5c01ac2c4b038",
+            "count": null,
+            "total": null,
+            "completeForScope": false,
+            "stockSnapshotVersion": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+            "asOf": 1798181627989,
+            "snapshotDay": "20261225",
+            "marketFrozen": false,
+            "businessStatus": "unavailable"
+          },
+          "keys": [
+            "marketFrozen",
+            "freezeUnavailable",
+            "snapshotRetained",
+            "boardFallback",
+            "asOf",
+            "board",
+            "status",
+            "stockSnapshotAt",
+            "stockSnapshotVersion",
+            "count",
+            "total",
+            "items",
+            "sectorView",
+            "note",
+            "momentumScope",
+            "completeForScope",
+            "invalidQuote",
+            "sentinel",
+            "snapshotDay"
+          ],
+          "lengths": {
+            "items": 0,
+            "sectorView": 0,
+            "sentinel": 0
+          }
+        },
+        {
+          "key": "auction",
+          "stamp": "未判定",
+          "route": "/api/auction-resonance",
+          "detail": "数据入口 TianShuAPI.opportunities('auction') · 池：竞价共振 · 角色 view · 新鲜度 live · 已显示 0 · 扫描 4606 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 已运行，判定范围或输入不完整 · 【主板+创业板】扫描 4606 只，候选 0 只，展示 TOP 0；规则排除 2125 只，未达筛选条件 1248 只，缺少输入未判定 1233 只。评分仅计已取得的证据。板块视图按原始行情筛选未封板样本，仅供观察。",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "57b1aaab41665f988282059021cd3faa8a567bc99a731592ed56eab67393a043",
+            "count": 0,
+            "totalScanned": 4606,
+            "completeForScope": false,
+            "stockSnapshotVersion": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+            "asOf": 1798181628771,
+            "isSnapshot": true
+          },
+          "keys": [
+            "asOf",
+            "stockSnapshotAt",
+            "stockSnapshotVersion",
+            "board",
+            "auctionEvidence",
+            "isSnapshot",
+            "totalScanned",
+            "candidateCount",
+            "count",
+            "items",
+            "sectorView",
+            "screening",
+            "completeForScope",
+            "note",
+            "sentinel",
+            "auctionObservations"
+          ],
+          "lengths": {
+            "items": 0,
+            "sectorView": 0,
+            "sentinel": 0
+          }
+        },
+        {
+          "key": "preseal",
+          "stamp": "未判定",
+          "route": "/api/preseal",
+          "detail": "数据入口 TianShuAPI.opportunities('preseal') · 池：封板前哨 · 角色 edit · 新鲜度 20261225 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 2026-12-25 · 当日涨停池待确认 · 按全池去重统计，列表筛选不改变分母。 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "当日涨停池待确认\n\n读取结果 · 未核实 · 交易日待核验\n未判定 · 未取得完整扫描回执 · 20261225 · 当日涨停池尚未确认",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "fa4b9ed6b4dbaf03ce985bd4b9cc06d95939e743b862e2f3a001f5cb57528968",
+            "day": "20261225"
+          },
+          "keys": [
+            "day",
+            "sealedN",
+            "preN",
+            "preRate",
+            "items",
+            "note"
+          ],
+          "lengths": {
+            "items": 0
+          }
+        },
+        {
+          "key": "shortline",
+          "stamp": "未判定",
+          "route": "/api/shortline",
+          "detail": "数据入口 TianShuAPI.opportunities('shortline') · 池：短线速览 · 角色 edit · 新鲜度 20261225 · 2026-12-25 14:53:52 北京时间 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 回执不完整或记录冲突 · 20261225 · 没有可核对的同批精选或预选记录，入选数量待核验。",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "7e172db419f703c0429cde072bd55931fce957e337d860f3b172ee6963ff2041",
+            "completeForScope": false,
+            "snapshotDay": "20261225",
+            "canTrade": false,
+            "canNotify": false
+          },
+          "keys": [
+            "strongPositiveRate",
+            "cycle",
+            "timing",
+            "candidates",
+            "screening",
+            "generatedAt",
+            "snapshotDay",
+            "completeForScope",
+            "canNotify",
+            "canTrade",
+            "liveCertified",
+            "evidence",
+            "sourceErrors",
+            "note"
+          ],
+          "lengths": {
+            "candidates": 0,
+            "sourceErrors": 3
+          }
+        },
+        {
+          "key": "movement",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('movement') · 池：异动轨迹 · 角色 view · 新鲜度 原交易日未提供 · state:abMove · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "040089674a3f31892795971f97cf0957979057faa4dd52399c3fe5a5ac2f80cc",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "abMove",
+          "present": true
+        },
+        {
+          "key": "focused",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('focused') · 池：重点跟踪 · 角色 view · 新鲜度 原交易日未提供 · state:focused · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "041dbf5ddeeba93e58a4c38d494e1b499b174139d931bf772d2913f6112955a8",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "focused",
+          "present": false
+        },
+        {
+          "key": "trend",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('trend') · 池：趋势轨道 · 角色 view · 新鲜度 原交易日未提供 · state:trendPool · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "d4bb14c86df95965da979f1f1b464ca0f8921c028268705d809d2f0bdd1a0295",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "trendPool",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "wash",
+          "stamp": "未发布",
+          "route": "/api/wash-trend",
+          "detail": "数据入口 TianShuAPI.opportunities('wash') · 尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知",
+          "text": "尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知",
+          "newReplies": 1,
+          "http": {
+            "bodySha256": "142dad6ca3962e46a63af461fb35b6f9dbecedd6cb70b47ce468c6a0115ae82a",
+            "completeForScope": false,
+            "canTrade": false,
+            "canNotify": false,
+            "businessStatus": "not-ready"
+          },
+          "keys": [
+            "status",
+            "items",
+            "board",
+            "completeForScope",
+            "canTrade",
+            "canNotify",
+            "note"
+          ],
+          "lengths": {
+            "items": 0
+          }
+        },
+        {
+          "key": "steady",
+          "stamp": "未运行",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('steady') · 池：稳态上行 · 角色 view · 新鲜度 原交易日未提供 · state:steadyUp · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "本批次未运行（本次服务启动后）",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "b96695108f0bf73ea327020129648875bd802693ca94260ced94f01ef1cc7fd3",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "steadyUp",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "smallyang",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('smallyang') · 池：小阳线 · 角色 view · 新鲜度 原交易日未提供 · state:smallyang · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "a905b6ff0513c384d8916ebb2e65a40054d2d54336acfd1474da299af52d5f18",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "smallyang",
+          "present": true
+        },
+        {
+          "key": "ztpre",
+          "stamp": "未运行",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('ztpre') · 池：形态前沿 · 角色 view · 新鲜度 原交易日未提供 · state:ztPre · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "本批次未运行（本次服务启动后）",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "962bb97b0fd7c52fc9edcf50d0a99a4e05b3ee8a0cf50728f3e944b4a133e239",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "ztPre",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "pre",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('pre') · 池：蓄势池 · 角色 view · 新鲜度 原交易日未提供 · state:pre · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "b3cb4b1fd4e4cfb422c26dab676509560289423e306b8c08a0a734c3a024d5a0",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "pre",
+          "present": true,
+          "keys": [
+            "time",
+            "items"
+          ],
+          "lengths": {
+            "items": 0
+          }
+        },
+        {
+          "key": "relay-first",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('relay-first') · 池：一进二 · 角色 edit · 新鲜度 原交易日未提供 · state:yierList · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "682e7359e11a4468ab9ac00500c3213b80eb38ff8886487a9e01279a879647ae",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "yierList",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "relay-second",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('relay-second') · 池：二进三 · 角色 edit · 新鲜度 原交易日未提供 · state:lianbanList · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "22dacb9840b43974b3b373c880f17230bae263a25a48402f33f6e119cbfc8e62",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "lianbanList",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "relay-next",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('relay-next') · 池：连板接力 · 角色 edit · 新鲜度 原交易日未提供 · state:lianbanList · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "22a0ce88c041509ad6752005c64289693c24d0c284b4cf3876018ee32a1ee4a5",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "lianbanList",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "buzhang",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('buzhang') · 池：补涨链 · 角色 view · 新鲜度 原交易日未提供 · state:buzhang · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "a788a097972961ab03f13536529db1575ba3bd49435cadfc646ef89810815814",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "buzhang",
+          "present": true
+        },
+        {
+          "key": "limits",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('limits') · 池：涨停图谱 · 角色 view · 新鲜度 原交易日未提供 · state:ztPool · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "c4f5cd5028c3290bde4dba0319fb6cf17f6e3821826578eab18eef8e3116bfe8",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "edit",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "ztPool",
+          "present": true,
+          "length": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "entry": "/m",
+      "width": 390,
+      "role": "view",
+      "rows": [
+        {
+          "key": "ranked",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('ranked') · 池：系统精选 · 角色 view · 新鲜度 2026-12-25 · 收盘观察精选 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "5276e60e031236bae1e9de13637a4462ff0d0703ed9e93ab3d0a449fbee47c66",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "pool",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "quant",
+          "stamp": "研究快照",
+          "route": "/api/quant-picks",
+          "detail": "数据入口 TianShuAPI.opportunities('quant') · 池：量化候选 · 角色 view · 新鲜度 研究快照 · 已显示 50 · 扫描 473 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "读取结果 · 六条件 · 研究快照 · 收到 5584 行，已评估 473 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读\n\n20261225 · 已显示 50 / 62 只 · 扫描 473 只 · 仅展示部分结果\n\n麦克奥迪300341\n条件2：缩量上涨·换手率倍数-·前一交易日收盘11.06 守五",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "682ba0b49a46a84d4a3d78c483215772d70fd44d3e4ef049fa2e626a03f5ea39",
+            "count": 62,
+            "totalScanned": 473,
+            "completeForScope": false,
+            "stockSnapshotVersion": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+            "asOf": 1798181620079,
+            "snapshotDay": "20261225",
+            "marketFrozen": false
+          },
+          "keys": [
+            "marketFrozen",
+            "freezeUnavailable",
+            "snapshotRetained",
+            "boardFallback",
+            "snapshotId",
+            "archiveStatus",
+            "asOf",
+            "stockSnapshotAt",
+            "stockSnapshotVersion",
+            "board",
+            "totalScanned",
+            "scanCoverage",
+            "priorArchiveUsed",
+            "expiredTailsRemoved",
+            "completeForScope",
+            "sectorView",
+            "count",
+            "items",
+            "note",
+            "sentinel",
+            "snapshotDay"
+          ],
+          "lengths": {
+            "sectorView": 0,
+            "items": 50,
+            "sentinel": 0
+          }
+        },
+        {
+          "key": "matches",
+          "stamp": "研究快照",
+          "route": "/api/v6/matches",
+          "detail": "数据入口 TianShuAPI.opportunities('matches') · 池：全部命中 · 角色 view · 新鲜度 研究快照 · 已显示 50 · 扫描 473 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "读取结果 · 六条件 · 研究快照 · 收到 5584 行，已评估 473 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读\n\n2026-12-25 · 已显示 50 / 62 只 · 扫描 473 只\n\n麦克奥迪300341\n条件2：缩量上涨·换手率倍数-·前一交易日收盘11.06 守五日线11.08\n",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "8c15a3f21317424d55bfb9aa6dca813c568443727ee6ceff7a945ba8a27e601b",
+            "ok": true,
+            "totalScanned": 473,
+            "completeForScope": false,
+            "asOf": 1798181620079,
+            "snapshotDay": "2026-12-25"
+          },
+          "keys": [
+            "ok",
+            "source",
+            "scope",
+            "archiveStatus",
+            "matchListComplete",
+            "completeForScope",
+            "liveCertified",
+            "scanCoverage",
+            "coverage",
+            "snapshotId",
+            "snapshotDay",
+            "asOf",
+            "totalScanned",
+            "totalStocks",
+            "totalSignals",
+            "offset",
+            "limit",
+            "items",
+            "hasMore",
+            "nextCursor"
+          ],
+          "lengths": {
+            "items": 50
+          }
+        },
+        {
+          "key": "scan",
+          "stamp": "未运行",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('scan') · 池：全市场扫描 · 角色 view · 新鲜度 原交易日未提供 · state:trendScan · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "本批次未运行（本次服务启动后）",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "293c266893ade5acbc08418080289ac786e4c7cade13dd06d28247505b8a1160",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "trendScan",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "conditions",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('conditions') · 池：十四条件 · 角色 view · 新鲜度 原交易日未提供 · state:myrules · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "5cc51e2ac37accbb61d5635e2213ade3bd70b144a6d0ea1af0a45c767150191b",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "myrules",
+          "present": true,
+          "keys": [
+            "date",
+            "time",
+            "count",
+            "scanned",
+            "items",
+            "all"
+          ],
+          "lengths": {
+            "items": 0,
+            "all": 0
+          }
+        },
+        {
+          "key": "intraday",
+          "stamp": "未判定",
+          "route": "/api/intraday-strong",
+          "detail": "数据入口 TianShuAPI.opportunities('intraday') · 池：盘中强势 · 角色 view · 新鲜度 20261225 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "读取结果 · 全部市场 · 2026-12-25\n未判定 · 原批次 2026-12-25 14:50:52 北京时间 · 20261225 · 名册 5584 只 · 未收到报价 0 只 · 范围内 4423 只 · 条件排除 4372 只 · 未判定 51 只，其中缺原生涨速 51 只。仅供观察。",
+          "newReplies": 1,
+          "http": {
+            "bodySha256": "03de41a78a1a55d6bd07c04e4d7b6e285576f12fe7e38d0ec0c5c01ac2c4b038",
+            "count": null,
+            "total": null,
+            "completeForScope": false,
+            "stockSnapshotVersion": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+            "asOf": 1798181627989,
+            "snapshotDay": "20261225",
+            "marketFrozen": false,
+            "businessStatus": "unavailable"
+          },
+          "keys": [
+            "marketFrozen",
+            "freezeUnavailable",
+            "snapshotRetained",
+            "boardFallback",
+            "asOf",
+            "board",
+            "status",
+            "stockSnapshotAt",
+            "stockSnapshotVersion",
+            "count",
+            "total",
+            "items",
+            "sectorView",
+            "note",
+            "momentumScope",
+            "completeForScope",
+            "invalidQuote",
+            "sentinel",
+            "snapshotDay"
+          ],
+          "lengths": {
+            "items": 0,
+            "sectorView": 0,
+            "sentinel": 0
+          }
+        },
+        {
+          "key": "auction",
+          "stamp": "未判定",
+          "route": "/api/auction-resonance",
+          "detail": "数据入口 TianShuAPI.opportunities('auction') · 池：竞价共振 · 角色 view · 新鲜度 live · 已显示 0 · 扫描 4606 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 已运行，判定范围或输入不完整 · 【主板+创业板】扫描 4606 只，候选 0 只，展示 TOP 0；规则排除 2125 只，未达筛选条件 1248 只，缺少输入未判定 1233 只。评分仅计已取得的证据。板块视图按原始行情筛选未封板样本，仅供观察。",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "32299b315bb0a81f68e1800fe35d2dbe2c16360ccc100aadaf62c5f9889c227a",
+            "count": 0,
+            "totalScanned": 4606,
+            "completeForScope": false,
+            "stockSnapshotVersion": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+            "asOf": 1798181628771,
+            "isSnapshot": true
+          },
+          "keys": [
+            "asOf",
+            "stockSnapshotAt",
+            "stockSnapshotVersion",
+            "board",
+            "auctionEvidence",
+            "isSnapshot",
+            "totalScanned",
+            "candidateCount",
+            "count",
+            "items",
+            "sectorView",
+            "screening",
+            "completeForScope",
+            "note",
+            "sentinel",
+            "auctionObservations"
+          ],
+          "lengths": {
+            "items": 0,
+            "sectorView": 0,
+            "sentinel": 0
+          }
+        },
+        {
+          "key": "preseal",
+          "stamp": "仅编辑可见",
+          "route": "/api/preseal",
+          "detail": "数据入口 TianShuAPI.opportunities('preseal') · 该池需要编辑权限",
+          "text": "该池需要编辑权限",
+          "newReplies": 0
+        },
+        {
+          "key": "shortline",
+          "stamp": "仅编辑可见",
+          "route": "/api/shortline",
+          "detail": "数据入口 TianShuAPI.opportunities('shortline') · 该池需要编辑权限",
+          "text": "该池需要编辑权限",
+          "newReplies": 0
+        },
+        {
+          "key": "movement",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('movement') · 池：异动轨迹 · 角色 view · 新鲜度 原交易日未提供 · state:abMove · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "a1180ce97ec256b068d4f1ffd83c6bc19f99cb964df7f735b05ed5f50f646f4a",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "abMove",
+          "present": true
+        },
+        {
+          "key": "focused",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('focused') · 池：重点跟踪 · 角色 view · 新鲜度 原交易日未提供 · state:focused · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "364d34ed2bb215ed003bab1b4b39d1275e1f405458a73840f2cb1adb6b07cc9a",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "focused",
+          "present": false
+        },
+        {
+          "key": "trend",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('trend') · 池：趋势轨道 · 角色 view · 新鲜度 原交易日未提供 · state:trendPool · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "d1daea3aa25cdac882948a195dd3289773f22fcb4e8ffa9762a9f4dfd255824a",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "trendPool",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "wash",
+          "stamp": "仅编辑可见",
+          "route": "/api/wash-trend",
+          "detail": "数据入口 TianShuAPI.opportunities('wash') · 该池需要编辑权限",
+          "text": "该池需要编辑权限",
+          "newReplies": 0
+        },
+        {
+          "key": "steady",
+          "stamp": "未运行",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('steady') · 池：稳态上行 · 角色 view · 新鲜度 原交易日未提供 · state:steadyUp · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "本批次未运行（本次服务启动后）",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "216eb8e4b383d314ac2e2e7672c9dfa1fc9842faafb50769562fd11127f4982a",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "steadyUp",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "smallyang",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('smallyang') · 池：小阳线 · 角色 view · 新鲜度 原交易日未提供 · state:smallyang · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "efb50fe3b0ab92114cfd5cd03031076b0eb2a70cae950ee6f183037da4b88881",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "smallyang",
+          "present": true
+        },
+        {
+          "key": "ztpre",
+          "stamp": "未运行",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('ztpre') · 池：形态前沿 · 角色 view · 新鲜度 原交易日未提供 · state:ztPre · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "本批次未运行（本次服务启动后）",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "76b2dca2e89b4ce4ded0859ac78fb2bb8d562a4bc565db15e282097bbfefefd7",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "ztPre",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "pre",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('pre') · 池：蓄势池 · 角色 view · 新鲜度 原交易日未提供 · state:pre · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "afdb696dc780bb096196f4dc5d0c30ec66579b1b1af6269a8763f5af48d14d3d",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "pre",
+          "present": true,
+          "keys": [
+            "time",
+            "items"
+          ],
+          "lengths": {
+            "items": 0
+          }
+        },
+        {
+          "key": "relay-first",
+          "stamp": "仅编辑可见",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('relay-first') · 该池需要编辑权限",
+          "text": "该池需要编辑权限",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "01e56a6dbfb1aaba20dfac8bc236899dc8656dd3e24fb773c0196c7e01088339",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "yierList",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "relay-second",
+          "stamp": "仅编辑可见",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('relay-second') · 该池需要编辑权限",
+          "text": "该池需要编辑权限",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "28780bc0fb46557621dff8be66544c418e08949224c3e0c1adf03cf8997ed58a",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "lianbanList",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "relay-next",
+          "stamp": "仅编辑可见",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('relay-next') · 该池需要编辑权限",
+          "text": "该池需要编辑权限",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "71652047259271e7fb313403898a2cb0cdfbf36ccda15d0d4a2a202b563c63a1",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "lianbanList",
+          "present": true,
+          "length": 0
+        },
+        {
+          "key": "buzhang",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('buzhang') · 池：补涨链 · 角色 view · 新鲜度 原交易日未提供 · state:buzhang · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "5e45fc50a7c081da39888ddbd2ab9a17b61116ad6b721f5a68c37f48aed4b503",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "buzhang",
+          "present": true
+        },
+        {
+          "key": "limits",
+          "stamp": "未判定",
+          "route": "/api/state",
+          "detail": "数据入口 TianShuAPI.opportunities('limits') · 池：涨停图谱 · 角色 view · 新鲜度 原交易日未提供 · state:ztPool · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 左右滑动看选中证据，点行情面看个股详情",
+          "text": "未判定 · 未取得完整扫描回执",
+          "newReplies": 1,
+          "http": {
+            "status": 200,
+            "bodySha256": "6043c5eb557d1c316868d61ebf9a66790f91c8e2cca6931db1f657c46cbaff46",
+            "stocksAt": 1798181452693,
+            "snapshotDay": "20261225",
+            "isSnapshot": false,
+            "sessionRole": "view",
+            "marketFrozen": false,
+            "canTrade": false
+          },
+          "field": "ztPool",
+          "present": true,
+          "length": 0
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

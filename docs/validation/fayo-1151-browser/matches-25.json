@@ -1,0 +1,821 @@
+{
+  "sha": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+  "source": "stocks-1798181452693.json",
+  "sourceSha256": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+  "rosterSha256": "ec313b842de58a1d9c6e4312615f428dad365201a66c200945239b20bbd777f5",
+  "replayAt": 1798181610000,
+  "live": false,
+  "physicalDevice": false,
+  "notifications": 0,
+  "scope": "GET six-condition snapshot in memory only. No cross-strategy, complete market, or real-time confirmation.",
+  "views": [
+    {
+      "entry": "/",
+      "width": 1440,
+      "role": "edit",
+      "quantHttp": 200,
+      "quantSha256": "e7f14b086eeaa632b166b8644a746f5fec60e3f091f7f98f0b50ab5e918383ef",
+      "asOf": 1798181618412,
+      "snapshot": "d0fd53ced3b42522fa1b6f49",
+      "completeForScope": false,
+      "totalStocks": 62,
+      "totalSignals": 62,
+      "totalScanned": 473,
+      "pages": [
+        {
+          "offset": 0,
+          "rows": 50,
+          "http": 200,
+          "sha256": "de8cee7df21996c44b87a0e8e44f191d6e8c32f211fa2f55b64b89b0b856a1b6",
+          "hasMore": true
+        },
+        {
+          "offset": 50,
+          "rows": 12,
+          "http": 200,
+          "sha256": "353d4a102263019fcec8e49290542c26bede4f0209280b249d9812ab6efe11d7",
+          "hasMore": false
+        }
+      ],
+      "detail": "2026-12-25 · 已显示 62 / 62 只 · 扫描 473 只",
+      "rows": [
+        {
+          "code": "300341",
+          "price": "12.33",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002889",
+          "price": "18.33",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603232",
+          "price": "24.62",
+          "quoteAt": 1798181436000,
+          "signals": 1
+        },
+        {
+          "code": "002101",
+          "price": "10.66",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002212",
+          "price": "8.47",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002104",
+          "price": "13.43",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002645",
+          "price": "13.54",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "002882",
+          "price": "21.02",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "000795",
+          "price": "11.50",
+          "quoteAt": 1798181445000,
+          "signals": 1
+        },
+        {
+          "code": "002482",
+          "price": "1.22",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "000837",
+          "price": "13.38",
+          "quoteAt": 1798181445000,
+          "signals": 1
+        },
+        {
+          "code": "000888",
+          "price": "19.76",
+          "quoteAt": 1798181445000,
+          "signals": 1
+        },
+        {
+          "code": "003040",
+          "price": "14.23",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "603200",
+          "price": "46.64",
+          "quoteAt": 1798181430000,
+          "signals": 1
+        },
+        {
+          "code": "002338",
+          "price": "49.52",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603383",
+          "price": "30.05",
+          "quoteAt": 1798181443000,
+          "signals": 1
+        },
+        {
+          "code": "003029",
+          "price": "24.87",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "300073",
+          "price": "33.58",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "000026",
+          "price": "32.45",
+          "quoteAt": 1798181445000,
+          "signals": 1
+        },
+        {
+          "code": "002005",
+          "price": "2.51",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600111",
+          "price": "36.09",
+          "quoteAt": 1798181427000,
+          "signals": 1
+        },
+        {
+          "code": "300127",
+          "price": "22.73",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600873",
+          "price": "6.81",
+          "quoteAt": 1798181441000,
+          "signals": 1
+        },
+        {
+          "code": "300579",
+          "price": "28.92",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300346",
+          "price": "44.97",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600446",
+          "price": "10.52",
+          "quoteAt": 1798181441000,
+          "signals": 1
+        },
+        {
+          "code": "603707",
+          "price": "8.89",
+          "quoteAt": 1798181443000,
+          "signals": 1
+        },
+        {
+          "code": "603719",
+          "price": "10.60",
+          "quoteAt": 1798181441000,
+          "signals": 1
+        },
+        {
+          "code": "601398",
+          "price": "8.97",
+          "quoteAt": 1798181429000,
+          "signals": 1
+        },
+        {
+          "code": "603196",
+          "price": "17.66",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603659",
+          "price": "18.45",
+          "quoteAt": 1798181436000,
+          "signals": 1
+        },
+        {
+          "code": "601318",
+          "price": "55.01",
+          "quoteAt": 1798181444000,
+          "signals": 1
+        },
+        {
+          "code": "300035",
+          "price": "11.28",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603712",
+          "price": "13.98",
+          "quoteAt": 1798181443000,
+          "signals": 1
+        },
+        {
+          "code": "600887",
+          "price": "34.15",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603899",
+          "price": "24.65",
+          "quoteAt": 1798181435000,
+          "signals": 1
+        },
+        {
+          "code": "002017",
+          "price": "21.11",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603713",
+          "price": "72.90",
+          "quoteAt": 1798181444000,
+          "signals": 1
+        },
+        {
+          "code": "300059",
+          "price": "18.00",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600893",
+          "price": "33.14",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300017",
+          "price": "19.26",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600036",
+          "price": "44.13",
+          "quoteAt": 1798181444000,
+          "signals": 1
+        },
+        {
+          "code": "300014",
+          "price": "40.77",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600867",
+          "price": "7.45",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300119",
+          "price": "16.92",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300033",
+          "price": "196.23",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600519",
+          "price": "1534.80",
+          "quoteAt": 1798181441000,
+          "signals": 1
+        },
+        {
+          "code": "002530",
+          "price": "7.44",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600900",
+          "price": "30.95",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603009",
+          "price": "79.27",
+          "quoteAt": 1798181444000,
+          "signals": 1
+        },
+        {
+          "code": "300012",
+          "price": "16.39",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600862",
+          "price": "18.20",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603638",
+          "price": "18.23",
+          "quoteAt": 1798181435000,
+          "signals": 1
+        },
+        {
+          "code": "300124",
+          "price": "59.74",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300083",
+          "price": "10.81",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "002139",
+          "price": "12.27",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "000573",
+          "price": "7.15",
+          "quoteAt": 1798181439000,
+          "signals": 1
+        },
+        {
+          "code": "002368",
+          "price": "18.28",
+          "quoteAt": 1798181439000,
+          "signals": 1
+        },
+        {
+          "code": "003043",
+          "price": "47.51",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "688697",
+          "price": "13.79",
+          "quoteAt": 1798181435000,
+          "signals": 1
+        },
+        {
+          "code": "001283",
+          "price": "51.99",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002681",
+          "price": "4.87",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        }
+      ]
+    },
+    {
+      "entry": "/m",
+      "width": 390,
+      "role": "view",
+      "quantHttp": 200,
+      "quantSha256": "c07a9648cec7fe41e87e9ca10be1c20b1f146107f536b7a928e547c93d7aa29c",
+      "asOf": 1798181618412,
+      "snapshot": "d0fd53ced3b42522fa1b6f49",
+      "completeForScope": false,
+      "totalStocks": 62,
+      "totalSignals": 62,
+      "totalScanned": 473,
+      "pages": [
+        {
+          "offset": 0,
+          "rows": 50,
+          "http": 200,
+          "sha256": "de8cee7df21996c44b87a0e8e44f191d6e8c32f211fa2f55b64b89b0b856a1b6",
+          "hasMore": true
+        },
+        {
+          "offset": 50,
+          "rows": 12,
+          "http": 200,
+          "sha256": "353d4a102263019fcec8e49290542c26bede4f0209280b249d9812ab6efe11d7",
+          "hasMore": false
+        }
+      ],
+      "detail": "2026-12-25 · 已显示 62 / 62 只 · 扫描 473 只",
+      "rows": [
+        {
+          "code": "300341",
+          "price": "12.33",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002889",
+          "price": "18.33",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603232",
+          "price": "24.62",
+          "quoteAt": 1798181436000,
+          "signals": 1
+        },
+        {
+          "code": "002101",
+          "price": "10.66",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002212",
+          "price": "8.47",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002104",
+          "price": "13.43",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002645",
+          "price": "13.54",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "002882",
+          "price": "21.02",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "000795",
+          "price": "11.50",
+          "quoteAt": 1798181445000,
+          "signals": 1
+        },
+        {
+          "code": "002482",
+          "price": "1.22",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "000837",
+          "price": "13.38",
+          "quoteAt": 1798181445000,
+          "signals": 1
+        },
+        {
+          "code": "000888",
+          "price": "19.76",
+          "quoteAt": 1798181445000,
+          "signals": 1
+        },
+        {
+          "code": "003040",
+          "price": "14.23",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "603200",
+          "price": "46.64",
+          "quoteAt": 1798181430000,
+          "signals": 1
+        },
+        {
+          "code": "002338",
+          "price": "49.52",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603383",
+          "price": "30.05",
+          "quoteAt": 1798181443000,
+          "signals": 1
+        },
+        {
+          "code": "003029",
+          "price": "24.87",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "300073",
+          "price": "33.58",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "000026",
+          "price": "32.45",
+          "quoteAt": 1798181445000,
+          "signals": 1
+        },
+        {
+          "code": "002005",
+          "price": "2.51",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600111",
+          "price": "36.09",
+          "quoteAt": 1798181427000,
+          "signals": 1
+        },
+        {
+          "code": "300127",
+          "price": "22.73",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600873",
+          "price": "6.81",
+          "quoteAt": 1798181441000,
+          "signals": 1
+        },
+        {
+          "code": "300579",
+          "price": "28.92",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300346",
+          "price": "44.97",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600446",
+          "price": "10.52",
+          "quoteAt": 1798181441000,
+          "signals": 1
+        },
+        {
+          "code": "603707",
+          "price": "8.89",
+          "quoteAt": 1798181443000,
+          "signals": 1
+        },
+        {
+          "code": "603719",
+          "price": "10.60",
+          "quoteAt": 1798181441000,
+          "signals": 1
+        },
+        {
+          "code": "601398",
+          "price": "8.97",
+          "quoteAt": 1798181429000,
+          "signals": 1
+        },
+        {
+          "code": "603196",
+          "price": "17.66",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603659",
+          "price": "18.45",
+          "quoteAt": 1798181436000,
+          "signals": 1
+        },
+        {
+          "code": "601318",
+          "price": "55.01",
+          "quoteAt": 1798181444000,
+          "signals": 1
+        },
+        {
+          "code": "300035",
+          "price": "11.28",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603712",
+          "price": "13.98",
+          "quoteAt": 1798181443000,
+          "signals": 1
+        },
+        {
+          "code": "600887",
+          "price": "34.15",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603899",
+          "price": "24.65",
+          "quoteAt": 1798181435000,
+          "signals": 1
+        },
+        {
+          "code": "002017",
+          "price": "21.11",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603713",
+          "price": "72.90",
+          "quoteAt": 1798181444000,
+          "signals": 1
+        },
+        {
+          "code": "300059",
+          "price": "18.00",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600893",
+          "price": "33.14",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300017",
+          "price": "19.26",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600036",
+          "price": "44.13",
+          "quoteAt": 1798181444000,
+          "signals": 1
+        },
+        {
+          "code": "300014",
+          "price": "40.77",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600867",
+          "price": "7.45",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300119",
+          "price": "16.92",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300033",
+          "price": "196.23",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600519",
+          "price": "1534.80",
+          "quoteAt": 1798181441000,
+          "signals": 1
+        },
+        {
+          "code": "002530",
+          "price": "7.44",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600900",
+          "price": "30.95",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603009",
+          "price": "79.27",
+          "quoteAt": 1798181444000,
+          "signals": 1
+        },
+        {
+          "code": "300012",
+          "price": "16.39",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "600862",
+          "price": "18.20",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "603638",
+          "price": "18.23",
+          "quoteAt": 1798181435000,
+          "signals": 1
+        },
+        {
+          "code": "300124",
+          "price": "59.74",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "300083",
+          "price": "10.81",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "002139",
+          "price": "12.27",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "000573",
+          "price": "7.15",
+          "quoteAt": 1798181439000,
+          "signals": 1
+        },
+        {
+          "code": "002368",
+          "price": "18.28",
+          "quoteAt": 1798181439000,
+          "signals": 1
+        },
+        {
+          "code": "003043",
+          "price": "47.51",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        },
+        {
+          "code": "688697",
+          "price": "13.79",
+          "quoteAt": 1798181435000,
+          "signals": 1
+        },
+        {
+          "code": "001283",
+          "price": "51.99",
+          "quoteAt": 1798181442000,
+          "signals": 1
+        },
+        {
+          "code": "002681",
+          "price": "4.87",
+          "quoteAt": 1798181403000,
+          "signals": 1
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import {newsRiskFacts,newsRiskReceipt} from './news-risk-receipt.mjs';
 import {learningCardFacts} from './learning-readout.mjs';
 import {coverageFacts} from './coverage-readout.mjs';
 const coveragePaths=new Set(['/api/system/readiness','/api/research/deep']);
+import {savedSectorSummary} from './research.js';
 import {riskAuditReadout} from './risk-audit.mjs';
 import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-view.mjs';
 import {cardReadIssue} from './card-read-integrity.mjs';
@@ -69,18 +70,42 @@ function failedRead(path,error,code,date,received){
 }
 // Explain expected absences without converting a gated response to evidence.
 function unavailableReason(path,value,code){
- if(path==='/api/fast-stock-moves'&&value?.trading===false&&value.isSnapshot===true&&value.fastStockMoves===null)
-  return '非交易时段，暂无异动快照';
+ if(path==='/api/fast-stock-moves'&&value?.schemaVersion===1&&value.fastStockMoves===null){
+  if(value.trading===false&&value.isSnapshot===true)return '非交易时段，暂无异动快照';
+  if(value.trading===true&&value.isSnapshot===false)return '盘中尚无异动采样结果，不能判定是否触发';
+ }
  if(value?.ok!==true||value.error)return null;
  if(path==='/api/decision-center/account-summary'&&value.summary?.schemaVersion===1&&
     value.summary.notice?.state==='unavailable')return '通知历史无法核对，账户摘要不计完整证据';
  if(path==='/api/stock-news-risk'&&value.status==='unknown'&&value.canRecommend===false&&
-    value.verified===false&&value.reason==='NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE')return '新闻覆盖快照缺失或过期，风险未知，不能推荐';
+    value.verified===false&&value.reason==='NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE'){
+  const c=value.coverage;
+  if(c?.schemaVersion===1&&c.source==='eastmoney-fast-news'&&c.status==='unknown'){
+   if(c.checkedAt===null&&c.validUntil===null&&c.columnsComplete===false)return '未取得东方财富两栏快讯覆盖快照，风险未知，不能推荐';
+   if(Number.isSafeInteger(c.checkedAt)&&c.checkedAt>0&&c.validUntil===c.checkedAt+300000&&c.validUntil<Date.now())
+    return '东方财富两栏快讯覆盖快照已过期，风险未知，不能推荐';
+  }
+  return '新闻覆盖快照缺失或过期，风险未知，不能推荐';
+ }
  const r=value.result;
+ if(path==='/api/research/public-sectors'&&r?.status==='unknown'&&r.catalogueFailures?.length){
+  // A successful archive GET can describe failed upstream reads. Keep the
+  // original rejection and use the same validated receipt as the workspace.
+  const {failure}=savedSectorSummary(r);
+  if(failure)return '板块档案 · '+failure;
+ }
  if(path==='/api/research/public-sectors'&&r?.status==='not-observed'&&r.selectionRequired===true)
   return '未选择板块，无对应观察记录';
- if(path==='/api/risk-workbench'&&r?.accountSummary?.status==='incomplete-evidence'&&riskAuditReadout(value,code).length)
+ if(path==='/api/risk-workbench'&&r?.accountSummary?.status==='incomplete-evidence'&&riskAuditReadout(value,code).length){
+  const rows=r.risks.filter(x=>x.assessmentState==='unable-to-assess');
+  if(rows.length&&rows.length===r.summary.assessmentCounts?.unable){
+   const reasons=Object.entries({missing:'数据缺失',stale:'数据过期',interrupted:'数据断流'})
+    .map(([key,label])=>[label,rows.filter(x=>x.dataState===key).length])
+    .filter(([,n])=>n).map(([label,n])=>label+' '+n+' 项');
+   return '账户风险证据不完整，含共享约束的标的范围有 '+rows.length+' 项无法评估'+(reasons.length?' · '+reasons.join('、'):'');
+  }
   return '账户风险证据不完整，请核对账户和本股的未知项';
+ }
  if(path==='/api/research/learning-runtime'&&r?.overall==='unconfigured'&&r.model?.status==='disabled'&&
     r.readOnly===true&&r.researchOnly===true&&r.canTrade===false)return '尚未配置研究模型，未执行学习';
  if(path==='/api/learn-fused'&&value.report?.ready===false&&value.report.fusedN===0&&
@@ -207,7 +232,9 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
       throw Error('模拟执行日期不符');
     const rejection=cardReadIssue(path,value);
     const reason=unavailableReason(path,value,code);
-    if(value==null||rejection||path==='/api/research/public-sectors'&&value?.result?.status==='not-observed')
+    // Provider diagnostics do not establish that the sampler published a round.
+    if(value==null||rejection||path==='/api/fast-stock-moves'&&value.fastStockMoves==null||
+       path==='/api/research/public-sectors'&&value?.result?.status==='not-observed')
      failures.set(path,reason?'业务条件未满足 · '+reason:'数据异常 · '+(rejection||'缺失'));
     else {
      if(path==='/api/push-log'){
