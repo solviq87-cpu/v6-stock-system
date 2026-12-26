@@ -138,12 +138,27 @@ console.log('\n【④ 每日新闻先发后标记】');
 }
 
 console.log('\n【⑤ 原子写 + 坏文件留档】');
-{
-  const atomic = S.match(/function atomicWrite\(file, text, onFailure\)[\s\S]*?\n}/)?.[0] || '';
-  ok('server.js 定义 atomicWrite 且保留失败回执', /fs\.writeFileSync\(tmp, text\)/.test(atomic) && /fs\.renameSync\(tmp, file\)/.test(atomic) && /onFailure\(e\)/.test(atomic) && /return false;/.test(atomic));
-}
+const writer = strip(SETTINGS_WRITE).match(/function writePrivateSettings\(file, text,[\s\S]*?\n}/)?.[0] || '';
+const directorySync = strip(SETTINGS_WRITE).match(/function syncDirectory\(io, fd\)[\s\S]*?\n}/)?.[0] || '';
+// The production compatibility boundary still has to fsync on supported hosts;
+// only its three named Windows directory errors may return without success.
+const directorySyncAtCommit = writer.includes('syncDirectory(io, dirFd)') &&
+  directorySync.includes('try { io.fsyncSync(fd); }') &&
+  directorySync.includes("process.platform === 'win32' && ['EPERM','EINVAL','EISDIR'].includes(error?.code)") &&
+  /throw error;/.test(directorySync);
+// Check the actual shared writer in execution order, not an unrelated rename elsewhere.
+const durableSteps = [
+  "io.openSync(temp, 'wx', 0o600)", "io.writeFileSync(fd, text)", "io.fsyncSync(fd)",
+  "io.readFileSync(temp).equals(expected)", "io.renameSync(temp, file)",
+  "syncDirectory(io, dirFd)", "io.readFileSync(file).equals(expected)"
+];
+const durable = directorySyncAtCommit && durableSteps.every((step,i)=>writer.includes(step) &&
+  (!i || writer.indexOf(step)>writer.indexOf(durableSteps[i-1])));
+const atomic = S.match(/function atomicWrite\(file, text, onFailure\)[\s\S]*?\n}/)?.[0] || '';
+const usesWriter = atomic.includes("require('./src/server/settings-paths').writePrivateSettings(file,text,{io:fs,temporary:file+'.tmp'});");
+ok('server.js 定义 atomicWrite 且保留失败回执', usesWriter && durable && /onFailure\(e\)/.test(atomic) && /return false;/.test(atomic));
 ok('server.js 定义 readJsonSafe', /function readJsonSafe\(file, tag\)/.test(SRC));
-ok('atomicWrite 用 rename 原子替换', /fs\.renameSync\(tmp, file\)/.test(SRC));
+ok('atomicWrite 用 rename 原子替换', usesWriter && durable);
 ok('readJsonSafe 解析失败时留档 .corrupt-', /\.corrupt-/.test(SRC));
 ok('stats.json 走原子写', /const saveLearn = \(\) =>[\s\S]{0,80}atomicWrite\(STAT_FILE/.test(SRC));
 const pushFlush = S.match(/function pushLogFlush\(\) \{[\s\S]*?\n}/)?.[0] || '';
@@ -159,17 +174,25 @@ ok('access.json 零裸写', !/fs\.writeFileSync\(ACCESS_FILE/.test(SRC));
   const save = S.match(/const saveCfg = \(\) => \{[\s\S]*?\n};/)?.[0] || '';
   const commit = S.match(/function commitUserConfig\(patch,[\s\S]*?\n}/)?.[0] || '';
   const persist = cfgStore.slice(cfgStore.indexOf('function persist(candidate, expectedRevision)'), cfgStore.indexOf('return {initial:'));
-  ok('config.json 通过原设置正本 CAS 和可靠 writer 保存', /userConfigStore\.persist\(S\.config\)/.test(save) && /userConfigStore\.persist\(next, expectedRevision\)/.test(commit) && /Object\.assign\(S\.config, patch,/.test(commit) && commit.indexOf('userConfigStore.persist(') < commit.indexOf('Object.assign(') && /withAccountLock\(file,/.test(persist) && /const current = verify\(\)/.test(persist) && /expectedRevision !== current/.test(persist) && /const serialized = JSON\.stringify\(next, null, 2\)/.test(persist) && /const persisted = validateShape\(JSON\.parse\(serialized\)\)/.test(persist) && /persisted\.userSettingsRevision !== current \+ 1/.test(persist) && /writePrivateSettings\(file, serialized,\s*\{beforeRename:verify\}\)/.test(persist) && /saved = persisted;/.test(persist) && persist.indexOf('const persisted = validateShape(') < persist.indexOf('writePrivateSettings(') && persist.indexOf('writePrivateSettings(') < persist.indexOf('saved = persisted;') && persist.indexOf('expectedRevision !== current') < persist.indexOf('writePrivateSettings(') && /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) && /io\.fsyncSync\(dirFd\)/.test(SETTINGS_WRITE) && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
+  ok('config.json 通过原设置正本 CAS 和可靠 writer 保存', /userConfigStore\.persist\(S\.config\)/.test(save) && /userConfigStore\.persist\(next, expectedRevision\)/.test(commit) && /Object\.assign\(S\.config, patch,/.test(commit) && commit.indexOf('userConfigStore.persist(') < commit.indexOf('Object.assign(') && /withAccountLock\(file,/.test(persist) && /const current = verify\(\)/.test(persist) && /expectedRevision !== current/.test(persist) && /const serialized = JSON\.stringify\(next, null, 2\)/.test(persist) && /const persisted = validateShape\(JSON\.parse\(serialized\)\)/.test(persist) && /persisted\.userSettingsRevision !== current \+ 1/.test(persist) && /writePrivateSettings\(file, serialized,\s*\{beforeRename:verify\}\)/.test(persist) && /saved = persisted;/.test(persist) && persist.indexOf('const persisted = validateShape(') < persist.indexOf('writePrivateSettings(') && persist.indexOf('writePrivateSettings(') < persist.indexOf('saved = persisted;') && persist.indexOf('expectedRevision !== current') < persist.indexOf('writePrivateSettings(') && /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) && directorySyncAtCommit && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
 }
 ok('learnall.js 原子写', /function atomicWrite\(file, text\)/.test(LEA) && /fs\.renameSync\(tmp, file\)/.test(LEA));
 ok('learnall.js 解析失败留档（不再静默 freshDb）', /\.corrupt-/.test(LEA));
-ok('ztpre.js 原子写', /fs\.renameSync\(tmp, DB_FILE\)/.test(ZTP));
-ok('ztpre.js 解析失败留档', /\.corrupt-/.test(ZTP));
+const ztCenter=fs.readFileSync(path.join(__dirname,'src/core/market-data-center.js'),'utf8');
+ok('ztpre.js 原子写', ZTP.includes("require('./src/core/market-data-center').atomicWrite(DB_FILE,JSON.stringify({...d,updatedAt}))") &&
+  ztCenter.includes("return require('../server/settings-paths').writePrivateSettings(dest,content,{beforeRename})") &&
+  /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) &&
+  directorySyncAtCommit && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE) &&
+  !/fs\.(?:writeFileSync|appendFileSync)\(DB_FILE/.test(ZTP));
+ok('ztpre.js 解析失败留档', /try\s*\{\s*j=JSON\.parse\(txt\);\s*\}\s*catch\s*\{\s*throw Error\('形态库损坏，已停写并保留原档'\);\s*\}/.test(ZTP) &&
+  ZTP.includes("if(error.code!=='ENOENT') throw error;") && !/fs\.(?:unlinkSync|rmSync|renameSync)\(DB_FILE/.test(ZTP));
 ok('holdings.js 原子写', /writePrivateSettings\(HOLD_FILE, next, \{io:fs, temporary:tmp\}\)/.test(HLD) &&
   /io\.fsyncSync\(fd\)/.test(SETTINGS_WRITE) && /io\.renameSync\(temp, file\)/.test(SETTINGS_WRITE) &&
-  /io\.fsyncSync\(dirFd\)/.test(SETTINGS_WRITE) && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
+  directorySyncAtCommit && /io\.readFileSync\(file\)\.equals\(expected\)/.test(SETTINGS_WRITE));
 ok('holdings.js 坏文件留档（避免"持仓又没有了"）', /HOLD_FILE \+ '\.corrupt-'/.test(HLD));
-ok('holdings.js 审计流水原子写', /fs\.renameSync\(tmp, OPS_FILE\)/.test(HLD));
+const opsWriter=strip(HLD).match(/function writeOps\(list\)\s*\{[\s\S]*?\n  }/)?.[0] || '';
+ok('holdings.js 审计流水原子写', durable && opsWriter.includes("require('./src/server/settings-paths').writePrivateSettings(OPS_FILE, JSON.stringify(list.slice(-500)),") &&
+  opsWriter.includes("{io:fs, temporary:OPS_FILE + '.tmp'}"));
 
 console.log('\n【⑥ 节假日表过期告警】');
 ok('节假日表含 2027 年条目', /'2027-01-01'/.test(SRC));
@@ -252,9 +275,18 @@ console.log('\n【⑪ 日上限必须在占配额之前】');
 console.log('\n【⑫ 文案不得出现 null/NaN】');
 ok('八字四维度缺数据打 —（不再打 null）', /const _dim = v => \(v == null \? '—' : v\)/.test(SRC));
 ok('八字 dd60 为 null 时打 —', /dd60 == null \? '—' : dd60/.test(require('fs').readFileSync(path.join(__dirname, 'bazi.js'), 'utf8')));
-ok('turnover 主源已兜底（防复盘整份报废）',
-  /turnover: \+d\.hs \|\| 0/.test(require('fs').readFileSync(path.join(__dirname, 'em.js'), 'utf8')));
-ok('复盘取值也兜底', /turnover: \+\(Number\(z\.turnover\) \|\| 0\)\.toFixed\(1\)/.test(SRC));
+// 缺值不再降级成真实零。保留主源和复盘两个独立检查，实际样本见 limit-review 测试。
+{
+  const feed = require('fs').readFileSync(path.join(__dirname, 'em.js'), 'utf8');
+  const start = feed.indexOf('const observed = v => {',feed.indexOf('uniqueCount:new Set(j.data.pool.map'));
+  const end = feed.indexOf('limitUpCount: count(d.lbc,1)',start);
+  const mapping = feed.slice(start,end);
+  ok('turnover 主源已兜底（防复盘整份报废）',
+    start >= 0 && end > start && mapping.includes("if (typeof v !== 'number' && !(typeof v === 'string'") &&
+    mapping.includes('return Number.isFinite(n) && n >= 0 ? n : null;') &&
+    mapping.includes('turnover: observed(d.hs),'));
+}
+ok('复盘取值也兜底', SRC.includes('turnover: Number.isFinite(z.turnover) ? +z.turnover.toFixed(1) : null,'));
 
 console.log('\n【⑬ 配置白名单与实际读取对齐】');
 // ⛔ 2026-10-06 改：白名单已经从「接口里那段数组字面量」升级成取值域表 CFG_RANGE
@@ -285,7 +317,7 @@ for (const m of ['global', 'auction', 'sectors', 'pre', 'nextplan', 'myrules', '
   const lockName = m === 'sectors' ? 'sectorsZT' : m;
   const sectorShared = _rf.includes("if (_want('sectors')) tasks.push(_g('sectorsZT', () => refreshSectorsZT()));") &&
     SRC.includes("tracedInterval('sectorszt',guard('sectorsZT', async () => {") &&
-    SRC.includes("function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}") &&
+    SRC.includes("function tracedInterval(name,fn,ms,schedule=setInterval){return schedule(_scheduleTrace.wrap(name,fn,ms),ms);}") &&
     /async function guardedSectorRefresh\(\)[\s\S]*?await guard\('sectorsZT', async \(\) => \{\s*await refreshSectorsZT\(\);/.test(SRC) &&
     /if \(mod === 'review'\)[\s\S]{0,240}?await guardedSectorRefresh\(\)/.test(_rf) &&
     SRC.includes("initStep('复盘资料核验',guard('sectorsZT',()=>refreshLimitReviewEvidence()") &&

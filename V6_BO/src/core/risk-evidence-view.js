@@ -1,6 +1,6 @@
 'use strict';
 // Read-only view of legacy evidence; legacy sources are not authenticated feeds.
-const {quoteObservationView}=require('./quote-observation-view');
+const {quoteObservationView,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const txt=v=>typeof v==='string'?v.slice(0,240):'';
 const day=ms=>new Date(ms+28800000).toISOString().slice(0,10);
@@ -12,7 +12,12 @@ function riskEvidenceView(state,now=Date.now()){
  for(const row of Array.isArray(state.stocks)?state.stocks:[]){
   if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code))continue;
   const observation=quoteObservationView(row,now);
-  marketQuotes.total++;marketQuotes[observation.quoteStatus==='recent-unverified'?'recent':observation.quoteStatus]++;
+  // Age is diagnostic only. A retained dated quote is still ineligible for use.
+  const retainedStale=observation.quoteStatus==='unknown'&&observation.missingReason==='observation-only-source'&&
+   observation.quoteAgeMs>QUOTE_NOTIFY_MAX_AGE_MS&&observation.receivedAt>=observation.quoteAt&&
+   observation.receivedAt<=now&&observation.quoteSource&&num(row.price)>0&&retainableQuote(row);
+  marketQuotes.total++;
+  marketQuotes[retainedStale?'stale':observation.quoteStatus==='recent-unverified'?'recent':observation.quoteStatus]++;
  }
  const sectorDay=String(state.sectorsDay||'').replace(/-/g,'');
  const sectorFresh=sectorAge!==null&&sectorAge<=180000&&sectorDay===day(now).replace(/-/g,'');

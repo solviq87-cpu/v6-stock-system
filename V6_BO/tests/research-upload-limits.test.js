@@ -36,3 +36,8 @@ test('rejects dated bars newer than the declared observation date',()=>{
  const valid={...stock,feed:{source:'imported',timestamp:Date.parse('2026-11-01T08:00:00Z')}};
  assert.equal(validateUpload({stocks:[valid]},{now}),null);
 });
+test('uploaded daily rows and feed must belong to the declared security',()=>{
+ for(const item of [{code:'600000'},{feed:{...payload.stocks[0].feed,exchange:'SH'}},
+   {bars:[...bars.slice(1),{...bars[0],symbol:'002045'}]}])
+  assert.match(validateUpload({stocks:[{...payload.stocks[0],...item}]},{now}),/证券身份/);
+});

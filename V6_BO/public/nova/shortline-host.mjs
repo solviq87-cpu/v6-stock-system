@@ -48,6 +48,10 @@ export function createResearchSession(ctx,state,book=activeBook()){
     if(!ctx.canEdit)throw Error('当前设备需要研究编辑授权');
   }
   function accept(incoming){
+    if(!incoming||incoming.book?.id!==undefined&&incoming.book.id!==book||
+       incoming.permissions?.role!==undefined&&incoming.permissions.role!=='edit'||
+       state.book?.id===book&&(!Number.isSafeInteger(incoming.revision)||incoming.book?.id!==book))
+      throw Error('研究档案的账户或版本不匹配，请重新读取。');
     if(!Number.isSafeInteger(state.revision)||incoming.revision>=state.revision)replaceArchive(state,incoming);
   }
   // A page change can leave the previous read briefly occupying the worker.
@@ -56,7 +60,7 @@ export function createResearchSession(ctx,state,book=activeBook()){
     for(let attempt=0;;attempt++){
       active();
       try{
-        const data=await ctx.api(endpoint,{signal:ctx.signal,headers});
+        const data=await ctx.api(endpoint,{signal:ctx.signal,headers,retryWorkspaceBusy:false});
         active();
         return data;
       }catch(error){
@@ -81,15 +85,33 @@ export function createResearchSession(ctx,state,book=activeBook()){
   async function save(action,payload,attempt=0,isCurrent=()=>true){
     active();
     if(!state.permissions?.canWrite)throw Error(writeRequired);
+    const revision=state.revision;
     try{
       const data=await ctx.api(endpoint,{method:'POST',signal:ctx.signal,headers:bookHeaders(book),body:{revision:state.revision,action,payload}});
       active();
+      if(action==='review:note'&&(data?.ok!==true||data.state?.revision!==revision+1||
+        data.state.book?.id!==book||data.result?.text!==String(payload.text??'').trim().slice(0,4000)||
+        !data.result?.id||!data.state?.notes?.some(n=>n.id===data.result.id&&n.date===payload.date&&
+          n.kind===payload.kind&&n.text===data.result.text)))throw Error('批注回执无法核对。');
       accept(data.state);
       if(data.maintenance?.length)ctx.notify?.('档案已保存。'+data.maintenance.join('、'));
       return data.result;
     }catch(error){
       // Keep an obsolete automatic selection from replaying after a newer manual sync.
       if(error.status===409){await refresh();if(action==='v6:sync'&&attempt<2&&state.permissions?.canWrite&&isCurrent())return save(action,payload,attempt+1,isCurrent);throw Error('另一台设备已更新档案，已重读最新版本，请重新核对后保存。');}
+      // Lost acknowledgements are ambiguous. A second POST could duplicate a note.
+      if(action==='review:note'&&error.name!=='AbortError'&&(!error.status||error.status>=500)){
+        active();
+        let recovered=false;
+        try{await refresh();recovered=true;}
+        catch(readError){
+          if([401,403].includes(readError.status)||readError.name==='AbortError')throw readError;
+        }
+        throw Object.assign(Error(recovered?
+          '批注保存结果未确认，已重读当前账户。请关闭窗口核对复盘归档，未自动重发。':
+          '批注保存结果未确认，请先恢复连接并刷新研究档案，未自动重发。'),
+          {uncertainNote:true,recovered});
+      }
       throw error;
     }
   }
@@ -157,8 +179,11 @@ function modalFor(ctx,session,wrap){
       e.preventDefault();if(!submit||confirm.disabled)return;
       confirm.disabled=true;
       try{await submit(new FormData(form));if(dialog.open)dialog.close();}
-      catch(e){if(!ctx.signal.aborted)error.textContent=e.message;}
-      finally{confirm.disabled=false;}
+      catch(e){
+        if(!ctx.signal.aborted)error.textContent=e.message;
+        if(e.uncertainNote)confirm.dataset.uncertain='true';
+      }
+      finally{confirm.disabled=confirm.dataset.uncertain==='true';}
     });
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     dialog.append(form);wrap.append(dialog);dialog.showModal();
@@ -215,7 +240,13 @@ export async function renderShortline(route,ctx){
         ui.switchBook('demo','overview');
       }catch(e){if(!ctx.signal.aborted)ui.toast(e.message);}
     },
-    async save(action,payload){const result=await session.save(action,payload);updateRecovery();return result;},
+    async save(action,payload){
+      try{const result=await session.save(action,payload);updateRecovery();return result;}
+      catch(error){
+        if(error.uncertainNote&&error.recovered&&!ctx.signal.aborted){updateRecovery();render(ui);}
+        throw error;
+      }
+    },
     open(page,options={}){
       if(Object.hasOwn(pages,page))ctx.navigate('lab',linkedPage(page,{code:ui.stock,date:ui.date,sample:ui.sampleFilter,...options}));
     },

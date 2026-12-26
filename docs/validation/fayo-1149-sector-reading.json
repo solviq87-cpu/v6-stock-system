@@ -1,0 +1,78 @@
+{
+  "scope": "GET only; no original Eastmoney catalogue archive",
+  "snapshotId": "910041c8ce134e30ecc6eaa5",
+  "badQuery400": [
+    "?scope=unexpected",
+    "?day=2026-12-18",
+    "?scope=close",
+    "?scope=close&day=bad",
+    "?scope=close&day=2026-12-18&day=2026-12-18",
+    "?scope=close&scope=close&day=2026-12-18",
+    "?scope=close&day=2026-12-18&extra=1"
+  ],
+  "wrongMethod": 405,
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "wrongDayRejected": true,
+  "pages": [
+    {
+      "width": 1440,
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "directory": "not-observed",
+      "unreadable": 422,
+      "lostReplyCleared": true,
+      "retryRestored": true,
+      "archiveCreated": false,
+      "closeSource": "eastmoney+tencent",
+      "closeMembers": 67,
+      "knownAt": 1797767774603,
+      "separate": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "directory": "not-observed",
+      "unreadable": 422,
+      "lostReplyCleared": true,
+      "retryRestored": true,
+      "archiveCreated": false,
+      "closeSource": "eastmoney+tencent",
+      "closeMembers": 67,
+      "knownAt": 1797767774603,
+      "separate": true
+    }
+  ],
+  "pushCalls": 0,
+  "closeHash": "ab8f2dc14ffc786902909d1cf00428b36095fc59f189a1fd6c3822be479ad8ba"
+}

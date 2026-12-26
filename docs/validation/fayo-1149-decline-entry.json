@@ -1,0 +1,195 @@
+{
+  "source": "FREE_DATA_v0 沪深未复权日线（回溯名册，不含北交所）",
+  "views": [
+    {
+      "width": 1440,
+      "day": "2025-04-03",
+      "total": 5141,
+      "observed": 5128,
+      "excluded": [],
+      "down": 3054,
+      "up": 1917,
+      "inputSHA256": "3fb226628af077fcb59d91bf01589d660356078969cb519b84ae68ff8a119928",
+      "display": {
+        "实收下跌占比": "59.555%",
+        "名册下跌占比范围": "59.405% 至 59.658%",
+        "下跌股平均涨跌幅": "-2.126%",
+        "等权平均涨跌幅": "-0.648%",
+        "涨跌幅中位数": "-0.54%",
+        "涨跌幅四分位距": "2.526 个百分点"
+      },
+      "qualified": 0,
+      "distribution": {
+        "medianPct": -0.54025,
+        "meanPct": -0.647958170826833,
+        "declinerMeanPct": -2.126450589390963,
+        "downShare": 0.5955538221528861,
+        "minimumDownShare": 0.5940478506127213,
+        "maximumDownShare": 0.5965765415288854,
+        "returnIqrPctPoints": 2.525625,
+        "returnPopulationSdPctPoints": 2.7160494798893167
+      }
+    },
+    {
+      "width": 1440,
+      "day": "2025-04-07",
+      "total": 5141,
+      "observed": 5126,
+      "excluded": [],
+      "down": 5033,
+      "up": 92,
+      "inputSHA256": "fed9d85555a77e5ca2c127ec2afc3d774512f1efa248d6f3e61d1ccc56dabce5",
+      "display": {
+        "实收下跌占比": "98.186%",
+        "名册下跌占比范围": "97.899% 至 98.191%",
+        "下跌股平均涨跌幅": "-12.127%",
+        "等权平均涨跌幅": "-11.805%",
+        "涨跌幅中位数": "-10.009%",
+        "涨跌幅四分位距": "6.453 个百分点"
+      },
+      "qualified": 0,
+      "distribution": {
+        "medianPct": -10.00885,
+        "meanPct": -11.805317986734297,
+        "declinerMeanPct": -12.126813987681304,
+        "downShare": 0.981857198595396,
+        "minimumDownShare": 0.9789924139272516,
+        "maximumDownShare": 0.9819101342151333,
+        "returnIqrPctPoints": 6.453374999999999,
+        "returnPopulationSdPctPoints": 5.260085164692758
+      }
+    },
+    {
+      "width": 1440,
+      "day": "2025-04-08",
+      "total": 5142,
+      "observed": 5126,
+      "excluded": [
+        {
+          "code": "603257",
+          "pctChange": 386.8421,
+          "tradeDate": "2025-04-08"
+        }
+      ],
+      "down": 2045,
+      "up": 3036,
+      "inputSHA256": "9589fc4cefe6343139fc171d5ae9cdbc7a057de984a0aa79a4ad02d374e8b573",
+      "display": {
+        "实收下跌占比": "39.895%",
+        "名册下跌占比范围": "39.771% 至 40.082%",
+        "下跌股平均涨跌幅": "-4.555%",
+        "等权平均涨跌幅": "0.427%",
+        "涨跌幅中位数": "1.328%",
+        "涨跌幅四分位距": "6.927 个百分点"
+      },
+      "qualified": 0,
+      "distribution": {
+        "medianPct": 1.32765,
+        "meanPct": 0.427404369879048,
+        "declinerMeanPct": -4.555304792176039,
+        "downShare": 0.39894654701521653,
+        "minimumDownShare": 0.39770517308440295,
+        "maximumDownShare": 0.4008168028004667,
+        "returnIqrPctPoints": 6.92685,
+        "returnPopulationSdPctPoints": 4.946539398333637
+      }
+    },
+    {
+      "width": 390,
+      "day": "2025-04-03",
+      "total": 5141,
+      "observed": 5128,
+      "excluded": [],
+      "down": 3054,
+      "up": 1917,
+      "inputSHA256": "3fb226628af077fcb59d91bf01589d660356078969cb519b84ae68ff8a119928",
+      "display": {
+        "实收下跌占比": "59.555%",
+        "名册下跌占比范围": "59.405% 至 59.658%",
+        "下跌股平均涨跌幅": "-2.126%",
+        "等权平均涨跌幅": "-0.648%",
+        "涨跌幅中位数": "-0.54%",
+        "涨跌幅四分位距": "2.526 个百分点"
+      },
+      "qualified": 0,
+      "distribution": {
+        "medianPct": -0.54025,
+        "meanPct": -0.647958170826833,
+        "declinerMeanPct": -2.126450589390963,
+        "downShare": 0.5955538221528861,
+        "minimumDownShare": 0.5940478506127213,
+        "maximumDownShare": 0.5965765415288854,
+        "returnIqrPctPoints": 2.525625,
+        "returnPopulationSdPctPoints": 2.7160494798893167
+      }
+    },
+    {
+      "width": 390,
+      "day": "2025-04-07",
+      "total": 5141,
+      "observed": 5126,
+      "excluded": [],
+      "down": 5033,
+      "up": 92,
+      "inputSHA256": "fed9d85555a77e5ca2c127ec2afc3d774512f1efa248d6f3e61d1ccc56dabce5",
+      "display": {
+        "实收下跌占比": "98.186%",
+        "名册下跌占比范围": "97.899% 至 98.191%",
+        "下跌股平均涨跌幅": "-12.127%",
+        "等权平均涨跌幅": "-11.805%",
+        "涨跌幅中位数": "-10.009%",
+        "涨跌幅四分位距": "6.453 个百分点"
+      },
+      "qualified": 0,
+      "distribution": {
+        "medianPct": -10.00885,
+        "meanPct": -11.805317986734297,
+        "declinerMeanPct": -12.126813987681304,
+        "downShare": 0.981857198595396,
+        "minimumDownShare": 0.9789924139272516,
+        "maximumDownShare": 0.9819101342151333,
+        "returnIqrPctPoints": 6.453374999999999,
+        "returnPopulationSdPctPoints": 5.260085164692758
+      }
+    },
+    {
+      "width": 390,
+      "day": "2025-04-08",
+      "total": 5142,
+      "observed": 5126,
+      "excluded": [
+        {
+          "code": "603257",
+          "pctChange": 386.8421,
+          "tradeDate": "2025-04-08"
+        }
+      ],
+      "down": 2045,
+      "up": 3036,
+      "inputSHA256": "9589fc4cefe6343139fc171d5ae9cdbc7a057de984a0aa79a4ad02d374e8b573",
+      "display": {
+        "实收下跌占比": "39.895%",
+        "名册下跌占比范围": "39.771% 至 40.082%",
+        "下跌股平均涨跌幅": "-4.555%",
+        "等权平均涨跌幅": "0.427%",
+        "涨跌幅中位数": "1.328%",
+        "涨跌幅四分位距": "6.927 个百分点"
+      },
+      "qualified": 0,
+      "distribution": {
+        "medianPct": 1.32765,
+        "meanPct": 0.427404369879048,
+        "declinerMeanPct": -4.555304792176039,
+        "downShare": 0.39894654701521653,
+        "minimumDownShare": 0.39770517308440295,
+        "maximumDownShare": 0.4008168028004667,
+        "returnIqrPctPoints": 6.92685,
+        "returnPopulationSdPctPoints": 4.946539398333637
+      }
+    }
+  ],
+  "physicalDevice": false,
+  "notifications": 0,
+  "historicalOnly": true,
+  "scope": "回溯日线按各交易日名册统计，缺首次可知时点，不作为全市场或策略失效证明"
+}

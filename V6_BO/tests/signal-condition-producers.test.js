@@ -12,7 +12,8 @@ const bars=()=>Array.from({length:30},(_,i)=>({date:'2026-10-'+String(i+1).padSt
 const stock=overrides=>({code:'000001',name:'测试',price:11,pct:2,mainPct:6.04,mainInflow:1e7,amount:4e8,turnover:5,speed:1,high:11.1,floatCap:5e9,
  quoteSource:'vendor-original',quoteAt:now-1000,receivedAt:now,mode:'public-live-unverified',canNotify:true,volume:1e6,...overrides});
 function sandbox(src=source){
- class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}getHours(){return new Date(this.getTime()+28800000).getUTCHours();}}
+ let clock=now;
+ class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}getHours(){return new Date(this.getTime()+28800000).getUTCHours();}}
  const rows=bars(),logs=[],messages=[];
  const c=vm.createContext({Buffer,Date:Clock,require:load,SignalEvidence:Evidence,console:{log(){},error(){}},path,fs,
   S:{stocks:[],klines:new Map(),candidatePool:[],fundDays:new Map(),flow5d:new Map(),ztPool:[],ztBySector:{},sectors:[],news:{goodCodes:new Set(),badCodes:new Set()},learn:{paths:{}},secStocks:new Map(),prePushed:new Map(),bigMoneyPushed:new Map(),
@@ -45,7 +46,7 @@ function sandbox(src=source){
  if(src.includes('function bigMoneyBatchCurrent('))vm.runInContext(fn('bigMoneyBatchCurrent',src),c);
  for(const name of ['reviewRecommendation','reviewedRows','reviewSnapshotFields','researchSnapshotFields','researchQuoteFields',
   'freezeRecommendationRows','recommendationSendOptions','prepareRecommendationDelivery','auctionSendOptions'])vm.runInContext(fn(name),c);
- return {c,logs,messages,rows,run:name=>vm.runInContext(fn(name,src),c),src};
+ return {c,logs,messages,rows,run:name=>vm.runInContext(fn(name,src),c),setNow:value=>{clock=value;},src};
 }
 async function pair(names,setup,execute){
  const baseline=sandbox(withoutMetadata),after=sandbox(source);
@@ -119,7 +120,7 @@ test('actual seal broadcaster keeps selected records and snapshots the pre-mutat
  assert.equal(first.conditionEvidence.find(rule=>rule.id.endsWith(':seal-amount')).threshold,5e7);assert.equal(after.c._ztSentPushed.has('000001'),true);
 });
 test('actual bigmoney scanner freezes unrounded funds and the dynamic strict threshold',async()=>{
- const {result,after}=await pair(['scanBigMoneyInner'],({c})=>{c.S.stocks=[stock(),stock({code:'000002',mainPct:6.03})];},({c})=>c.scanBigMoneyInner());
+ const {result,after}=await pair(['applyObservedFunds','scanBigMoneyInner'],({c})=>{const proof={fundsSourceTimestamp:now-1000,fundsRetrievedAt:now,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY'};c.S.stocks=[stock(proof),stock({...proof,code:'000002',mainPct:6.03})];},({c})=>c.scanBigMoneyInner());
  assert.equal(result.length,1);assert.equal(result[0].mainPct,6);const rule=result[0].conditionEvidence.find(rule=>rule.id.endsWith(':main-percent'));
  assert.equal(rule.value,6.04);assert.equal(rule.threshold,6.03);assert.equal(rule.operator,'>');after.c.S.stocks[0].mainPct=99;assert.equal(rule.value,6.04);
 });
@@ -166,10 +167,12 @@ test('actual A/B bigmoney selection freezes the same raw hot-factor and cutoff g
  for(const src of [withoutMetadata,source]){
   const {c}=sandbox(src);Object.assign(c,{BM_HOT_FACTOR_MIN:2,BM_PUSH_END_MIN:870,BIGMONEY_GAP_HOT:1000,BIGMONEY_GAP_NORMAL:1000,BIGMONEY_CARD_PER_ROUND:2,
    bigMoneyLastPush:{hot:0,normal:0},bmEarlyWin:()=>true,bmBucket:()=> 'cell',bmEmpBuckets:()=>({cell:{rate:60}})});
-  c.scanBigMoney=async()=>[stock({code:'000001',prob:70,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true}),stock({code:'000002',prob:71,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true})];
+  c.scanBigMoney=async()=>['000001','000002'].map((code,i)=>stock({code,prob:70+i,ctx:{flowKind:'趋势中加仓'},heat:{hot:true},startSignal:true,launchReady:true,
+   fundsProof:{code,source:'eastmoney',mode:'vendor-order-size-estimate',unit:'CNY',analysisEligible:true,
+    analysisValue:1e7,quoteAt:now-1000,receivedAt:now,tradeDate:'2026-11-13'}}));
   // This test stubs scanBigMoney's successful result, so bind it to the same fixture publication.
   c._bmPublished={rows:c.S.stocks,at:c.S.stocksAt,version:c.S.stocksVersion};
-  vm.runInContext(fn('bmHotFactors',src),c);
+  vm.runInContext(fn('bmHotFactors',src)+'\n'+fn('fundsObservationDay',src),c);
   const original=fn('scanBigMoneyPush',src),end=original.indexOf('  const srcTag =');assert.ok(end>0);
   vm.runInContext(original.slice(0,end)+'return fresh;\n}',c);outputs.push(await c.scanBigMoneyPush());
  }
@@ -232,6 +235,70 @@ test('pre-breakout uses five reported amounts only, while preserving prices from
  const tx=await score('tx','close-times-volume-estimate'),em=await score('em','reported');
  assert.equal(tx.volRatio,null);assert.equal(em.volRatio,1.5);assert.equal(tx.aboveMa5,em.aboveMa5);
  assert.equal(tx.prob+10,em.prob);
+});
+test('pre-breakout ranks and scores only timed order-size funds and preserves verified zero',async()=>{
+ const {c,run,rows}=sandbox();
+ const proof={quoteSource:'eastmoney',priceBasis:'unadjusted',fundsSource:'eastmoney',
+  fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',fundsSourceTimestamp:now-1000,fundsRetrievedAt:now};
+ c.S.ztBySector={'板块':[stock({code:'000099',limitUpCount:2})]};
+ const unchecked=stock({...proof,code:'000001',pct:1,mainPct:8,fundsSourceTimestamp:null});
+ const opposition=Array.from({length:6},(_,i)=>stock({...proof,code:`00000${i+2}`,pct:2,
+  mainInflow:0,mainPct:0}));
+ c.S.stocks=[unchecked,...opposition];
+ c.em.fetchBoardStocks=async()=>c.S.stocks;
+ const inspected=[];
+ c.klineRows=async code=>{inspected.push(code);return rows;};
+ c.laProb=()=>null;
+ for(const helper of ['boardQuotePublication','boardQuotePublicationCurrent','boardQuoteIndex','boardQuoteRows','preBreakoutInner'])run(helper);
+ const first=await c.preBreakoutInner();
+ assert.deepEqual(inspected,opposition.map(row=>row.code));
+ assert.ok(first.every(row=>row.mainPct===0&&row.mainInflow===0));
+
+ c.S.stocks=[unchecked,stock({...unchecked,...proof,code:'000008'}),stock({...unchecked,...proof,code:'000009',
+  fundsSource:'ths',fundsMethod:'vendor-active-order-estimate'}),stock({...unchecked,...proof,code:'000010',mainInflow:null}),
+  stock({...unchecked,...proof,code:'000011',quoteAt:now-600000,fundsSourceTimestamp:now-600000}),
+  stock({...unchecked,...proof,code:'000012',quoteAt:now-600001,fundsSourceTimestamp:now-600001})];
+ const result=await c.preBreakoutInner(),byCode=new Map(result.map(row=>[row.code,row]));
+ assert.equal(byCode.has('000012'),false); // both price and funds expired
+ for(const code of ['000001','000009','000010']){
+  assert.equal(byCode.get(code).mainPct,null);
+  assert.equal(byCode.get(code).mainInflow,null);
+  assert.doesNotMatch(byCode.get(code).reason,/主力净占比/);
+ }
+ for(const code of ['000008','000011']){
+  assert.equal(byCode.get(code).mainPct,8);
+  assert.equal(byCode.get(code).mainInflow,1e7);
+  assert.equal(byCode.get(code).prob,byCode.get('000001').prob+12);
+  assert.match(byCode.get(code).reason,/主力净占比8\.0%/);
+ }
+ assert.equal(c.reviewRecommendation(byCode.get('000008'),'intraday-recommendation',now).canRecommend,true);
+ assert.equal(c.reviewRecommendation(byCode.get('000011'),'intraday-recommendation',now).canRecommend,false);
+});
+test('pre-breakout rechecks funds after K-line enrichment and requires timed sector flow for fallback',async()=>{
+ const {c,run,rows,setNow}=sandbox();
+ const at=now-600000;
+ c.S.stocks=[stock({quoteSource:'eastmoney',priceBasis:'unadjusted',quoteAt:at,
+  fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',fundsSourceTimestamp:at,fundsRetrievedAt:now})];
+ const sector={name:'板块',code:'BK0001',pct:2.5,mainInflow:1e8,source:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+  fundsUnit:'CNY',retrievedAt:now,sourceTimestamp:null};
+ c.S.sectors=[sector];
+ let boardReads=0;
+ c.em.fetchBoardStocks=async()=>{boardReads++;return c.S.stocks;};
+ c.klineRows=async()=>{setNow(now+1);return rows;};
+ c.emptyWhyOf=()=> '本轮无候选';
+ for(const helper of ['boardQuotePublication','boardQuotePublicationCurrent','boardQuoteIndex','boardQuoteRows','preBreakoutInner'])run(helper);
+ assert.equal((await c.preBreakoutInner()).length,0);
+ assert.equal(boardReads,0);
+ c.S.sectors=[{...sector,sourceTimestamp:now-1000}];
+ assert.equal((await c.preBreakoutInner()).length,0);
+ assert.equal(boardReads,1);
+ // A fresh price may still be screened, without borrowing the old funds tick.
+ c.S.stocks=[{...c.S.stocks[0],quoteAt:now}];
+ const [row]=await c.preBreakoutInner();
+ assert.ok(row);
+ assert.equal(row.mainPct,null);
+ assert.equal(row.mainInflow,null);
+ assert.doesNotMatch(row.reason,/主力净占比/);
 });
 test('trend amount proxy retains reported amounts but never scores estimates or absent prior amount',()=>{
  const {reportedAmountRows}=require('../src/core/kline-score-rows');

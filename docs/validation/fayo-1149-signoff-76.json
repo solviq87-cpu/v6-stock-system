@@ -1,0 +1,27 @@
+{
+  "batch": "1149-76",
+  "reviewedCommit": "c2e52bab1614a4d656fd1459b075aa0e858e17e4",
+  "testedCommit": "f9e3ae5cc6b33ef8676d3b713224ca892ec6bd64",
+  "reviewedAt": "2026-12-22T13:46:54+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按用户授权依据原标准签收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "SYS30 原进程的 CPU、内存、磁盘及资源释放。实际 C01 双角色持续运行，未连接上游。此结果不证明全市场满载、生产稳定性或其他任务通过。",
+  "impactReview": "核对自受测版本以来的变动。账本入口、审计列、行情请求调度和异动比较不在本次隔离状态页工作负载中。未合并各次中断的记录。",
+  "evidenceSHA256": {
+    "fayo-1149-state-soak.json": "bd14442e5ece49fb55c8047a3885f14250bda4272ca82895779bf71365862dfa"
+  },
+  "items": [
+    {
+      "id": "SYS30",
+      "subject": "持续运行CPU、内存、磁盘及资源释放",
+      "group": "持续运行与资源释放",
+      "decision": "正式验收",
+      "finding": "同一服务实例单段 7202.01 秒，编辑桌面 121 次、只读触控 120 次真实重载 C01。RSS 151855104→155049984 字节，峰值 156626944，累计 CPU 增量 147.99 秒，工作目录增量 3038 字节。关闭页面后另采样，确认监听端口关闭、进程退出、临时目录释放。无页面错误或通知。",
+      "evidence": [
+        "fayo-1149-state-soak.json"
+      ],
+      "exception": "按授权豁免手机实机，使用 390 触控浏览器。"
+    }
+  ]
+}

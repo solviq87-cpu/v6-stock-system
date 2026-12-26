@@ -6,7 +6,7 @@ const {marketRequests,createMarketRequestGovernor}=require('./market-request-gov
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const ENDPOINT='https://push2.eastmoney.com/api/qt/clist/get';
 // Each row is one provider quote. f5 is provider-native lots (手), NOT shares.
-const FIELDS='f12,f14,f3,f6,f13,f2,f124,f5,f8,f20,f21,f62,f184,f17,f18';
+const FIELDS='f12,f14,f3,f6,f13,f2,f124,f5,f8,f10,f11,f20,f21,f22,f62,f184,f17,f18';
 const DEFAULT_FS='m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23';
 const BEIJING_FS=DEFAULT_FS+',m:0+t:81+s:2048';
 function sourceNumber(value,{min=-Infinity,max=Infinity}={}){
@@ -51,9 +51,21 @@ function toStock(item){
  };
  return {code,pctChange:pct,
   ...Object.fromEntries(Object.entries(extra).filter(([,v])=>v!==undefined)),
+  // Keep the provider's volume ratio, five-minute change and speed independent.
+  volumeRatio:sourceNumber(item?.f10)??null,
+  fiveMinuteChangePct:sourceNumber(item?.f11)??null,
+  speed:sourceNumber(item?.f22)??null,
   vendorQuoteAt:sourceQuoteTimeSeconds(item?.f124)};
 }
-async function fetchEastmoneySnapshot(options={}){
+// Only the unparameterized production read has identical scope, transport
+// and wall clock across the three workbench actions. Never share a replay,
+// custom universe, or tracker output. Each consumer owns its mutable rows.
+const readDefaultSnapshot=singleFlight(()=>collectEastmoneySnapshot({}));
+async function fetchEastmoneySnapshot(options){
+ if(options!==undefined)return collectEastmoneySnapshot(options);
+ return structuredClone(await readDefaultSnapshot());
+}
+async function collectEastmoneySnapshot(options){
  const {fetchImpl=globalThis.fetch,now=Date.now(),pageSize=500,maxPages=15,timeoutMs=7000,maxSamplingMs=120000}=options;
  // Keep the request identity canonical before transport: a trusted caller may
  // select the existing full-A scope, never rewrite fs behind redirect checks.
@@ -88,13 +100,18 @@ async function fetchEastmoneySnapshot(options={}){
   const url=new URL(ENDPOINT);url.searchParams.set('pn',String(pn));url.searchParams.set('pz',String(pageSize));
   url.searchParams.set('po','1');url.searchParams.set('np','1');url.searchParams.set('fltt','2');
   url.searchParams.set('fid','f3');url.searchParams.set('fs',includeBeijing?BEIJING_FS:DEFAULT_FS);url.searchParams.set('fields',FIELDS);
-  const target=url.toString(),request=async()=>{
+  const target=url.toString(),request=async receipt=>{
    // Queue time counts toward the sampling span, but never consumes a wire
    // timeout. Recheck after waiting so an expired snapshot sends no new page.
    verifyClock();
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
    try{
+    // Report the physical native-fetch dispatch and its observed HTTP status to
+    // the governor owning this reservation. Without the receipt, 5xx/socket
+    // failures never reach the existing circuit and the backoff never opens.
+    receipt?.fetchStart?.();
     const response=await fetchImpl(target,{signal:controller.signal,redirect:'manual',headers:{'Accept':'application/json'}});
+    receipt?.fetchStatus?.(response?.status);
     if(hasQuoteRedirect(response,target))throw Error('行情网关重定向，拒绝非原始来源响应');
     governor.checkResponse(target,response?.status,response?.headers);
     // Only the legacy injected transport may omit its HTTP status.
@@ -145,11 +162,23 @@ async function fetchEastmoneySnapshot(options={}){
   sourceCoverage,
   startedAt:new Date(now).toISOString(),retrievedAt:new Date(completedAt).toISOString(),samplingDurationMs:completedAt-now,warning:'来源为东方财富公开接口，未认证交易所实时性；行情日期为请求日，非逐笔交易日期；不推断涨跌停'};
 }
-async function fetchEastmoneyBreadth(options={}){
+async function fetchEastmoneyBreadth(options){
  const snapshot=await fetchEastmoneySnapshot(options);
+ if(options===undefined)options={};
  return {snapshotMetadata:{date:snapshot.date,source:snapshot.source,universeSize:snapshot.universeSize,pages:snapshot.pages,
   verifiedLive:snapshot.verifiedLive,startedAt:snapshot.startedAt,retrievedAt:snapshot.retrievedAt,samplingDurationMs:snapshot.samplingDurationMs,sourceCoverage:snapshot.sourceCoverage,warning:snapshot.warning},
   recentStructure:summarizeRecentStructure(snapshot,options.minCoverage??0.8),
   breadth:analyzeMarketBreadth(snapshot,{asOf:options.now??Date.now(),minCoverage:options.minCoverage??0.8})};
 }
-module.exports={parsePage,toStock,fetchEastmoneySnapshot,fetchEastmoneyBreadth};
+// Do not cache a settled value, rejection or user session.
+function createDefaultBreadthReader(load=fetchEastmoneyBreadth){
+ return singleFlight(load);
+}
+function singleFlight(load){
+ let pending=null;
+ return function read(){
+  if(!pending)pending=Promise.resolve().then(()=>load()).finally(()=>{pending=null;});
+  return pending;
+ };
+}
+module.exports={createDefaultBreadthReader,parsePage,toStock,fetchEastmoneySnapshot,fetchEastmoneyBreadth};

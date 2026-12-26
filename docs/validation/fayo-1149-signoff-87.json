@@ -1,0 +1,48 @@
+{
+  "batch": "1149-87",
+  "reviewedCommit": "671f8aa9d39693de12c9a4edfa896b0053eaa172",
+  "reviewedAt": "2026-12-22T16:24:20+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "原ACT11与ACT17双端操作。",
+  "impactReview": "在已核验上版包上仅替换同批三个源文件，独立实例验证。",
+  "testedSHA256": {
+    "V6_BO/public/nova/muse-live.html": "127773889abf88646c50b7a874cf94d4f0d4d2302e0b95e03dd080c9af7ab8a1",
+    "V6_BO/public/nova/muse-candidate.html": "c95394a819fc934265fb5b1f9b0d190af31f64965e5bc6065454ce90b3898dfe",
+    "V6_BO/public/nova/muse-center-shell.mjs": "92ff1faa4be7b7008ac9648fa98ae5a4cc11b78ed1d02e00e082ce2f84134f08"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-chart-controls.json": "134fbb3d5242a4cbb3b21777c0e41e332f852c252ca0ccd3f05cb3899a14f7ba",
+    "fayo-1149-chart-workspaces.json": "08d904d0060712d49a3e0143b2ec85c83383f93f007dd06ff89f635583ff8f77",
+    "fayo-1149-stock-marks.json": "a0d3b6a1a644d0a31655057ed5fe10d49c5e2678dcdf5ff5a59a28e070796469",
+    "fayo-1149-stock-navigation.json": "e0e33eb9e578e5c13ab2b204c7e390e8f511e8f5c1dbf3846f3ab18114f281f5"
+  },
+  "items": [
+    {
+      "id": "ACT11",
+      "subject": "横屏K线 · 双端真实操作与状态校验",
+      "group": "图表双端操作",
+      "decision": "正式验收",
+      "finding": "正式入口读取600797同花顺实报日线，逐根与原档对照。桌面1440移动指针及320、375竖屏内旋、568、845设备横屏长按，各核10月19日与11月27日开高低收。已横屏禁止重复旋转，关闭、重开及Esc均清空。",
+      "evidence": [
+        "fayo-1149-chart-controls.json",
+        "fayo-1149-chart-workspaces.json"
+      ],
+      "exception": "真实历史原档与隔离回放时钟。按授权以触控浏览器代替手机，未认证实体 iOS 或盘中时效。"
+    },
+    {
+      "id": "ACT17",
+      "subject": "原生日期控件 · 双端真实操作与状态校验",
+      "group": "图表双端操作",
+      "decision": "正式验收",
+      "finding": "股票研究面板编辑1440、查看390使用原生日期控件核600797同批12月21日9.45元与18日8.59元，超批次日期清旧并拒绝。查看身份无私有成交，结合既有000887日期与错股证据。",
+      "evidence": [
+        "fayo-1149-chart-controls.json",
+        "fayo-1149-stock-marks.json",
+        "fayo-1149-stock-navigation.json"
+      ],
+      "exception": "真实历史原档与隔离回放时钟。按授权以触控浏览器代替手机，未认证实体 iOS 或盘中时效。"
+    }
+  ]
+}

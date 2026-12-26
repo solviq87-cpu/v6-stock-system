@@ -66,6 +66,10 @@ test('a delayed close never enters earlier price-rule replay and does not suppre
 test('unfinished, wrong-security, pre-close and suspended daily bars cannot supply native price verdicts',()=>{
  for(const fields of [{isClosed:false},{code:'600000'},{knownAt:dates[10]+'T11:22:00+08:00'},{suspended:true},{volume:0},{knownAt:null}]){
   const h=structuredClone(history);Object.assign(h.stocks[0].bars[10],fields);
+  if(fields.isClosed===false){
+   assert.throws(()=>runNativeDaily(h),{message:'历史行情冲突、失效或未闭合证据: 000001/'+dates[10]});
+   continue;
+  }
   const r=runNativeDaily(h).details[10].results;
   for(const system of ['fourteen','bazi'])assert.equal(r[system].verdict,'unknown');
   assert.match(r.fourteen.reason,/收盘K线在决策时点不可用/);
@@ -82,4 +86,16 @@ test('a malformed Python result is quarantined for its own security-day while th
  assert.equal(v.python.verdict,'unknown');assert.deepEqual(v.python.rejectedDataInputs,['pythonEvidence']);
  assert.match(v.python.reason,/Python评估器版本无效/);
  assert.equal(r.canTrade,false);
+});
+
+test('date-only replay separates declared post-close evidence and unavailable observations',()=>{
+ const input=structuredClone(history);
+ const bars=input.stocks[0].bars;
+ bars[0].firstKnownAt=dates[0]+'T15:01:00+08:00';
+ bars[1].receivedAt=dates[2]+'T15:01:00+08:00';
+ bars[2].knownAt=dates[2]+'T11:00:00+08:00';
+ const out=runNativeDaily(input,{splitDay:32});
+ assert.deepEqual(out.barTiming,{total:40,missingReceipt:37,visibleWithReceipt:1,unavailable:2});
+ assert.match(out.limitations.join(' '),/37 根日线缺少收盘后可知时点/);
+ assert.equal(out.canTrade,false);
 });

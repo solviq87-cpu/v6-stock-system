@@ -23,9 +23,17 @@ async function run(){
  assert.equal(first.reportVersion,1);assert.equal(first.report.score.score,null);
  at+=3600000;const late=executionInput({now:at,entered:true}),lateLedger=JSON.stringify(late.book),second=store.save(late),history=store.history({day});
  assert.equal(second.reportVersion,2);assert.equal(second.checklist.items[0].state,'reviewed');
+ // Mirror the account-scoped, versioned score and day evidence of the paper GET.
+ function receipt(book,score){
+  const identity={accountId:'pool',revision:book.revision,fingerprint:require('node:crypto').createHash('sha256').update(JSON.stringify(book)).digest('hex')};
+  const fillRows=book.account.events.filter(event=>event.tradeDate===day);
+  assert.deepEqual(book.orders,{});
+  return {paper:{pool:{...identity,...score}},evidence:{pool:{...identity,day,orders:0,orderRows:[],fills:fillRows.length,
+   fillRows,legacyOpening:0,rejected:{count:0,undated:0,total:0,head:null,rows:[]}}}};
+ }
  const complete={ok:true,day,dailyReport:second,reportHistory:history,checklist:second.checklist,
-  reportRuntime:{status:'saved',lastResult:{day,reportVersion:2}},paper:{pool:second.report.score},observer:{privateChannel:'unconfigured',recordCount:0,alerts:[]}};
- const firstPayload={...complete,dailyReport:first,reportHistory:firstHistory,checklist:first.checklist,paper:{pool:first.report.score}};
+  reportRuntime:{status:'saved',lastResult:{day,reportVersion:2}},...receipt(late.book,second.report.score),observer:{privateChannel:'unconfigured',recordCount:0,alerts:[]}};
+ const firstPayload={...complete,dailyReport:first,reportHistory:firstHistory,checklist:first.checklist,...receipt(original.book,first.report.score)};
  const pendingAt=stamp(day,'10:01:00'),pendingInput=executionInput({now:pendingAt});
  const intent=createConditionalOrderStore({root:path.join(base,'intents'),clock:()=>pendingAt})
   .create({requestId:'browser-ui-condition-001',plan:pendingInput.plans[0],authorization:{mode:'local',principal:null,generation:0}},{readBook:()=>pendingInput.book});
@@ -58,7 +66,11 @@ async function run(){
    requests.push({path:p,search:url.search,method:req.method,role:req.headers['x-fixture-role']});
    res.setHeader('Content-Type','application/json');
    if(req.method!=='GET'||req.headers['x-fixture-role']!=='edit'){res.writeHead(403);return res.end(JSON.stringify({ok:false,error:'isolated viewer/read-only boundary'}));}
-   if(p==='/api/paper')return res.end(JSON.stringify({ok:true,paper:{pool:account,pre:account}}));
+   if(p==='/api/paper'){
+    const pool=contract.evidence.pool;
+    return res.end(JSON.stringify({ok:true,paper:{pool:{...account,accountId:'pool',trackingRevision:pool.revision,
+     trackingFingerprint:pool.fingerprint},pre:{...account,accountId:'pre'}}}));
+   }
    if(p==='/api/paper/conditional-orders')return res.end(JSON.stringify({ok:true,orders:[],revision:0,engine:{privateChannel:'unconfigured'}}));
    if(p==='/api/paper/execution-score')return res.end(JSON.stringify(contract));
    res.writeHead(404);return res.end('{}');
@@ -105,7 +117,11 @@ async function run(){
     assert.equal(await evidence.locator('[data-execution-state="reviewed"]').count(),1);
     assert.equal(await evidence.getByRole('heading',{name:'执行评分',exact:true}).count(),1,'saved score does not duplicate the outer report date');
     assert.doesNotMatch(await page.locator('#mount').innerText(),/(?:^|\n)(?:null|undefined)(?:\n|$)/,'absent optional evidence is not a text node');
-    assert.ok(await evidence.evaluate(node=>node.parentElement.textContent.indexOf('已实现收益曲线')<node.parentElement.textContent.indexOf('持久执行日报')));
+    assert.ok(await evidence.evaluate(node=>{
+     const card=node.closest('[data-signal-account-scope="pool"]');
+     const curve=card?.querySelector('.fy-signal-settled-curve');
+     return curve?.textContent.includes('已实现收益曲线')&&!!(curve.compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING);
+    }));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'daily report layout fits '+viewport.width);
     await evidence.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(output,'execution-report-'+viewport.width+'.png'),fullPage:true});
     contract={...complete,dailyReport:{status:'missing',day,report:null,missing:['原日报尚未归档：等待后台收盘处理']},reportHistory:{day,total:0,versions:[]}};
@@ -114,8 +130,10 @@ async function run(){
     assert.equal(await evidence.getAttribute('data-report-version'),null);assert.match(await evidence.innerText(),/原日报尚未归档/);
     assert.equal(await evidence.getByRole('heading',{name:'执行评分',exact:true}).count(),0,'a live GET score is never shown as a saved daily report');
     contract={...complete,day:'2026-11-13'};await page.getByRole('button',{name:'刷新账户',exact:true}).first().click();
-    await page.locator('[data-execution-evidence][data-report-status="unknown"]').waitFor();
-    assert.equal(await evidence.getAttribute('data-report-version'),null);assert.match(await evidence.innerText(),/回执日期.*请求不一致/);
+    const pool=page.locator('[data-signal-account-scope="pool"][data-signal-account-kind="paper"]');
+    await pool.getByText(/回执日期.*请求不一致/).waitFor();
+    assert.equal(await evidence.count(),0,'wrong-day evidence is rejected before rendering a report');
+    assert.equal(await pool.locator('[data-report-version]').count(),0);
     for(const [state,checklist,now]of variants){
      const board=await buildDecisionCenter({}, {now});board.executionChecklist=checklist;
      await page.evaluate(({payload,now,day})=>window.renderEvidence({view:'home',payload,now,day}),{payload:board,now,day:checklist.day});

@@ -95,6 +95,10 @@ function validateBacktestConfig(history,barCount){
 }
 function runValidatedBacktest(history){
  const dataset=validateDataset(history);
+ // The admission gate used by the market-data center and feed consensus is the
+ // same one quality auditing treats as an ADVERSE_MARKET_EVIDENCE blocker. A
+ // rejected history must not still produce a complete backtest report.
+ assertAdmissibleHistoricalEvidence(history);
  assertUnadjustedExecutionPriceBasis(history);
  validateBacktestConfig(history,dataset.barsPerStock);
  require('./trading-fees').validateFeeSchedules(history.feeSchedules);require('./common-entry-risk').validateEntryPolicy(history.riskPolicy);
@@ -121,4 +125,4 @@ function runValidatedBacktest(history){
   trades:result.trades,orders:result.orders,equity:result.equity,openPositions:result.openPositions,
   releaseEligible:false,reason:'研究回测不构成实盘放行；需要真实来源校验、模拟盘和人工风控验收'};
 }
-module.exports={validateDataset,assertAdmissibleHistoricalEvidence,validateBacktestConfig,runValidatedBacktest};
+module.exports={validateDataset,assertAdmissibleHistoricalEvidence,validateBacktestConfig,runValidatedBacktest:require('../strategy/strategy-run').bind(runValidatedBacktest)};

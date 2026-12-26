@@ -1,0 +1,89 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261225-UNIFIED-16",
+ "workItem": "WB-112 C1/C2/C3（三项真实业务增量）后的阶段性统一复验（只读定向，不替代正式验收）",
+ "capturedAt": "2026-12-25T02:10:00+08:00",
+ "head": "cd7751090e8a3344eba55b50e156fba23448cd6e",
+ "purpose": "按用户要求每批开始前核对最新远端版本、原任务台账和本地未推送成果，保留其他代理有效改动；自动识别下一项依赖满足的未完成任务直接开发；沿完整业务链追踪上下游接口缺口并同步修复相关模块及测试；合理安排子代理并行、主代理统一整合验证；本批达到适用验收标准后正常提交并上传 PR #1150 原候选分支并核对远端 SHA。统一复验只做只读定向复验与失败归类，不改正式状态、分母或签收，不另立验收台账。",
+ "preflight": {
+  "remotePull": "批前 git ls-remote origin refs/heads/workbuddy/fayo-lineage-coverage-20261223 正常返回 cd7751090e8a3344eba55b50e156fba23448cd6e，与本地 HEAD 一致；无未推送提交、无他人新增成果被覆盖风险。",
+  "ledgerRecheck": "workbuddy-total-taskbook-20261223.txt 与 docs/validation/fayo-1149-development.json#exclusiveCounts 复核：正式签收 949、候选完成 43、已完成开发等待集成 123、已完成开发等待交易时段验证 8、仍需实际开发 64、外部条件阻断 42，合计 1229，不变。",
+  "localUnpushed": "批前本地 HEAD cd775109、工作树含 WB-112 三个实现代理在途成果（3 个已跟踪生产文件 + 1 个既有断言同步测试 + 3 个新测试 + 3 份证据 JSON），均为 recon-wb112 只读侦察备料的 C1/C2/C3 前三项，文件所有权互不重叠，全部保留。",
+  "nextItemSelection": "recon-wb112 候选 C1（finalEvaluation80.ledgerDiffReadout → public/nova/research.js）、C2（governance.decay.reasons[] → public/nova/intelligence-view.mjs）、C3（runtime-acceptance distinctions 六项与 missingCostEvidence 四类 → public/nova/deep-research.js）依赖已满足、均 OUT 闭包、零指纹/名单代价、落点互不重叠，直接开发为 WB-112 C1/C2/C3；候选 C4（risk-workbench-view.mjs 账户/检查/时点/通知来源零字面消费者）与 C5（tianshu.html 第三链 requirementMapping/localWorkflowReceipts/gaps 等零字面消费者，涉及 WB-106 自指基线门）保留为下一批备料，本批不派发。"
+ },
+ "checks": [
+  {
+   "id": "new-and-modified-tests",
+   "command": "node --test V6_BO/tests/research-ledger-diff-readout.test.mjs V6_BO/tests/intelligence-decay-reasons-readout.test.mjs V6_BO/tests/deep-research-acceptance-readout.test.mjs V6_BO/tests/runtime-acceptance-view.test.mjs",
+   "result": {
+    "tests": 38,
+    "pass": 38,
+    "fail": 0,
+    "skipped": 0
+   },
+   "note": "3 个本批新增测试（6+6+8 项）+ 1 个既有断言同步测试（18 项）。各代理以 git show HEAD:<生产文件> 覆盖做红→绿：C1 6 测试 0 pass / 6 fail → 6/6/0（48 负例）；C2 6 项 1 pass / 5 fail → 6/6/0（25 负例）；C3 8 项 1 pass / 7 fail → 8/8/0，含同步既有测试红 1/9→绿 26/0。主代理独立统一红态：备份修复版三个生产文件至 .unified15-backup/wb112，以 HEAD 版覆盖后 21/2/19（19 项功能失败 + 两份指纹/名单冻结门通过；tests/runtime-acceptance-view.test.mjs 因 HEAD 缺少 acceptanceReadoutBlock 导出而 ESM 链接错误提前中止，属预期红态），再用绝对路径恢复修复版并复跑 38/38/0；恢复后 git diff --stat 与批前逐字一致（4 文件 320 insertions / 3 deletions），证明新断言依赖本批生产改动而非恒绿。"
+  },
+  {
+   "id": "adjacent-combination",
+   "result": "主代理独立复跑三项相邻组合，全部与实现代理证据一致且无新增失败：C1 十文件组合 68/68/0（HEAD 独立基线 68/62/6，编号 58-63 全为新测试红态），C2 九文件组合 79/79/0（既有四份 intelligence-view 测试标题序列/table 计数/整树文本逐字不变），C3 A 六文件组合 51/51/0（含 VM 前缀源码消费者 fayo-r-macro-temporal-context.test.js），C3 B 三文件组合 53/46/7 失败编号 [22,23,41,42,43,44,50] 与代理证据及 HEAD 基线逐条一致。C3 所有权组合 70/23/47（红）→ 71/24/47（绿）的 47 项为既有登记 Windows 环境边界且失败编号不变。",
+   "classification": "C3 所有权组合 47 项失败为账户锁需 util-linux flock（39 例）、研究目录须为 0700（6 例）、acceptance-private-permissions-required（6 例）及同源断言，属既有登记 Windows 环境门；C3 B 的 7 项失败编号改前/改后一致；C1/C2 相邻组合无既有登记失败。全部如实登记、不擅自修改、不作条件跳过、不计通过。",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C37-unified-recheck",
+   "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+   "result": {
+    "tests": 86,
+    "pass": 62,
+    "fail": 24,
+    "skipped": 0
+   },
+   "baseline": "与 UNIFIED-13 / UNIFIED-14 / UNIFIED-15 的 86/62/24 一致；24 项均为『研究目录须为0700』/ util-linux flock 缺失派生",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C03-targeted",
+   "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+   "result": {
+    "tests": 40,
+    "pass": 33,
+    "fail": 7,
+    "skipped": 0
+   },
+   "baseline": "同 UNIFIED-13 / UNIFIED-14 / UNIFIED-15 的 40/33/7，失败编号 13,14,16,22,27,29,38 一致",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "project-check",
+   "command": "npm run check（cd V6_BO）；git diff --check；node --check / node --input-type=module --check 本批全部 3 个改动生产文件与 4 个改动/新增测试文件",
+   "result": "npm run check exit=0、failures=[]；git diff --check=0；7 个代码文件语法检查全部通过。"
+  }
+ ],
+ "batches": [
+  "WB-112 C1（public/nova/research.js，+119/-0）：把 finalEvaluation80.ledgerDiffReadout（WB-105 产出、public/ 零字面消费者）接进原 integrated-research 报告。:991-1033 新增 ledgerDiffReadout 只读 box/detail 段与一次条件 append；:1200-1274 独立可测纯投影 projectLedgerDiffReadout，逐项复刻生产者 15 键 LEGAL_KEYS 与 10 键 UNKNOWN_KEYS 形状：64hex dataFingerprint、非负安全整数三计数、两个 idArray 唯一非空、issueCode 正则、consistent 与逐项证据一致、空输入拒绝、autoModified/canTrade=false、readOnly=true、两种 status 枚举与 consistent 对齐、固定 scope/limitations。不符整段『80 台账剩余差集 · 整段未知』+ 可核原因，不补零；合法时原样列 452/51/51、两差集 3 表、issues 与固定标注。:3097 命名导出。既有 2978 行逐字未动，既有断言 0 行同步。",
+  "WB-112 C2（public/nova/intelligence-view.mjs，+78/-2）：把 governance.decay.reasons[] 五类逐项严格门明细接进智能中心 L2。:281-354 纯追加五类 code/scope 白名单与逐类精确键集、decayReasonRejection、decayReasonsReadout 纯投影、decayReasonsView 用 h('dl') dt/dd 逐项只读；:361/:380 两处既有 governanceDriftReadout 的 h('div') 调用仅追加尾参数（unknown/合法分支）。固定标注『衰减未验证；不等于因果归因、权重认证或晋级结论』，沿用 verifiedDecay:false；门不符 reasons=[]、无 dl/table/控件、不补零。原单句 :494 reasons.map(r=>r.meaning).join('；') 按既有调用逐字未动保持原样，建议另批。",
+  "WB-112 C3（public/nova/deep-research.js，+114/-0）：把运行验收 distinctions 六项与 missingCostEvidence 四类逐项只读明细接进 deep-research acceptance 页。:217-330 新增 acceptanceReadoutReason（10 类可核原因严格门，逐项复刻 src/core/runtime-acceptance.js:555-635 键名/枚举/scope/计时覆盖三态/响应目标状态/提案算法/成本与 CPU 认证标志）与 acceptanceReadoutBlock（原六项区别表、四类成本证据缺项表、原标志位与口径 dl/dt/dd 原样列示）；:528 在既有导出按钮后纯追加一次 output.append。:602 回复合同、既有六段调用与渲染顺序逐字未动；monetaryCostEvidence:'unknown' 与 totalCpuTimeCertified:false 只原样列示。同步 tests/runtime-acceptance-view.test.mjs :3 导入两个导出与 :137-144 追加 1 个精确断言，既有计数/顺序/文案断言逐行核对后无需改写、未放宽门。"
+ ],
+ "implementationFingerprint": {
+  "detail": "主代理独立实测 diagnosticImplementationManifest({root}) = 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4；三个落点 public/nova/research.js、public/nova/intelligence-view.mjs、public/nova/deep-research.js 均 OUT 闭包且不在四份名单（policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25）；buildSignalRuleSourceManifest 25 文件 / status=complete / 367a8d1b918c20032f3f61733e2393db45498946c11234d97a9ebaadbcad3a43 未变；未改 server.js、任何 IN 闭包文件或四份名单。三个新测试内含诊断实现指纹 456 文件与四份名单冻结断言且全绿。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "reconDecisions": [
+  "recon-wb112 候选 C4（public/nova/risk-workbench-view.mjs 账户错误/检查/时点/通知来源零字面消费者）与 C5（public/nova/tianshu.html 第三链 requirementMapping/localWorkflowReceipts/gaps 等零字面消费者，且涉及 WB-106 自指基线门）保留为下一批备料，未在本批派发，避免与 C1/C2/C3 文件所有权重叠。",
+  "WB-111 登记的『总市值 tshare 未映射』仍按原条件保留阻塞：public-market-context.js 在 456 文件闭包内、server.js 在 signal FILES(25) 名单内，须先裁决名单/指纹代价；不拿流通市值冒充总市值。",
+  "凤凰九项评分（INFERRED 档位、verdict、planLossPct=3、失效位涨停价*0.97）继续只作候选策略研究，未经多交易日样本外回测、交易成本及实际可成交性验证前不正式使用；禁止缺失补零与固定 3% 亏损承诺。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync/fsync EPERM、私有配置与锁、隔离 HTTP/私有夹具超时、浏览器回读需 Playwright/真机集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户",
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "本批三项均闭合了 recon-wb112 登记的只读投影缺口：80 台账剩余差集回执、治理衰减五类原因逐项明细、运行验收六项区别与四类成本证据缺项分别接进原研究页、智能中心 L2 与深研 acceptance 页三条既有真实用户路径，均为既有能力接进原真实消费者，无独立函数/测试/文档式完成声明，未新增端点/请求/定时器/控件/写入、未新增第二套引擎或重复建卡。最终四测试组合 38/38/0、统一红态 21/2/19→绿态 38/38/0、C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致，三项相邻组合 68/68/0、79/79/0、51/51/0 及 C3 B 53/46/7 无新增失败，npm run check failures=[]、git diff --check=0、7 个代码文件语法全通过，闭包 456 文件与指纹 8ed5dc7b… 不变、四份名单与正式签收状态不变。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

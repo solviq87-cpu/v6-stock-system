@@ -1,0 +1,49 @@
+{
+  "receipts": [
+    {
+      "path": "settings/preferences",
+      "revision": 1,
+      "fields": [
+        "revision",
+        "writable",
+        "investmentAssistant",
+        "cfgSet",
+        "cfgRange"
+      ],
+      "readBack": true,
+      "staleDenied": true
+    },
+    {
+      "path": "settings/channels",
+      "revision": 2,
+      "fields": [
+        "revision",
+        "writable",
+        "investmentAssistant",
+        "cfgSet",
+        "cfgRange"
+      ],
+      "readBack": true,
+      "staleDenied": true
+    },
+    {
+      "path": "inbox/assistant",
+      "revision": 3,
+      "fields": [
+        "revision",
+        "writable",
+        "investmentAssistant",
+        "cfgSet",
+        "cfgRange"
+      ],
+      "readBack": true,
+      "staleDenied": true
+    }
+  ],
+  "denied": [
+    "anonymous",
+    "viewer",
+    "out-of-range"
+  ],
+  "unchanged": true
+}

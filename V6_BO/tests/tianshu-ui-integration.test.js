@@ -61,26 +61,52 @@ test('final integration: locked never success, no external fonts, holdings boole
   assert.ok(!/action:"mute"[^}]*mute:/.test(page), 'mute action uses muted not mute');
 });
 
-test('live-data special: 40 cards / 105 routes registered and every endpoint consumed', () => {
+test('live-data special: 40 cards / 112 routes registered and every endpoint consumed', () => {
   const cards = fs.readFileSync(path.join(root, '..',
     'docs/validation/fayo-muse-handoff-20261215/integration/cards.csv'), 'utf8');
   const wanted = [...new Set([...cards.matchAll(/\/api\/[A-Za-z0-9_./-]+/g)].map(m => m[0]))].sort();
-  assert.equal(wanted.length, 105, 'cards.csv route denominator');
+  assert.equal(wanted.length, 112, 'cards.csv route denominator');
   const start = page.lastIndexOf('window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {');
   const block = page.slice(start).match(/endpoints: \{([\s\S]*?)\n  \}/)[1];
   const present = [...new Set([...block.matchAll(/"(\/api\/[^"]+)"/g)].map(m => m[1]))].sort();
   assert.deepEqual(present, wanted, 'adapter endpoints exactly cover card routes');
   const adapter = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
   const body = adapter.slice(adapter.indexOf('演示数据（mock 专用'));
-  for (const m of block.matchAll(/(\w+):\s*"\/api\/[^"]+"/g))
-    assert.ok(body.includes('CFG.endpoints.' + m[1]), 'endpoint consumed: ' + m[1]);
+  // C26 delegates three explicit editor actions to the original workbench.
+  // Check the full navigation and request chain, not a registry or unused key.
+  const nova=name=>fs.readFileSync(path.join(root,'public/nova',name),'utf8');
+  const research=nova('research.js'),extensions=nova('research-extensions.js');
+  const c26=page.slice(page.indexOf('if(isLive()&&cardId==="C26"&&editorMenu())'),page.indexOf('if(env.status==="error")toast(env.error.message);',page.indexOf('captureScope=new AbortController')));
+  assert.ok(c26.includes('a.href="/nova/index.html#/lab/"+link[1]'));
+  assert.match(research,/const renders=\{desk,.*sources,/);
+  const delegates={decisionPipeline:'desk',eastmoneyBreadth:'desk',sectorCapture:'sources'};
+  for (const m of block.matchAll(/(\w+):\s*"(\/api\/[^"]+)"/g)){
+    const [,key,route]=m;
+    if(!Object.hasOwn(delegates,key)){
+      assert.ok(body.includes('CFG.endpoints.' + key), 'endpoint consumed: ' + key);
+      continue;
+    }
+    assert.ok(c26.includes(',"'+delegates[key]+'"]'));
+    if(key==='sectorCapture'){
+      assert.match(nova('app.js'),/route.view==='lab'.*extra.appendResearchExtensions/);
+      assert.match(extensions,/route.sub==='sources'.*sectorRelations\(ctx\)/);
+      assert.ok(extensions.slice(extensions.indexOf('function sectorRelations(')).includes("ctx.api('"+route+"'"));
+    }else{
+      const desk=research.slice(research.indexOf('function desk(ctx)'),research.indexOf('function learning(ctx)'));
+      const action=key==='decisionPipeline'?'运行决策链':'读取市场宽度';
+      assert.ok(desk.includes("w.action('"+action+"',marketRead('"+route+"',"),key);
+      assert.match(desk,/function marketRead\(path,status,source\)\s*\{\s*return async\(\{signal,current\}\)=>\{[^]*?if\(!current\(\)\)throw[^]*?return await request\(ctx,path,payload,signal\)/);
+    }
+  }
 });
 
 test('live-data special: deterministic mapping errors stay fixed, no demo residue in live paths', () => {
   const mapMarket = page.slice(page.indexOf('function mapMarket'), page.indexOf('market: function'));
   assert.ok(!/MOCK\.forms/.test(mapMarket), 'live mapMarket forms never from mock');
   assert.ok(!/sim:\s*null/.test(page), 'paper not hard-coded null');
-  assert.match(page, /arr\(d\.log\|\|/, 'push log reads backend log[]');
+  assert.match(page,/import\("\/nova\/push-log-readout.mjs"\)[\s\S]*reader.projectReceiptList\(d\)/);
+  const log=fs.readFileSync(path.join(root,'public/nova/push-log-readout.mjs'),'utf8');
+  assert.match(log,/function projectReceiptList\(data\)[\s\S]*validHistoryResponse\(data\)[\s\S]*return data.log.map/, 'push log reads only validated backend log[]');
   assert.match(page, /windows/, 'review reads windows[]');
   assert.match(page, /var sum=d\.summary\|\|\{\}/, 'risk reads holdings summary');
   assert.match(page, /cfg\.maxPosPct|maxPosPct/, 'risk reads cfg cap');
@@ -102,7 +128,9 @@ test('live-data special: backend shape corrections (no navigation-triggered comp
   assert.ok(page.includes('sectorContext+"?date="'), 'sector context sends required date');
   assert.match(page, /action:"risk-evidence-status"/, 'order-account POST action');
   assert.match(page, /brief\.brief/, 'analyze brief path');
-  assert.match(page, /role==="selected"/, 'review controls excluded from denominator');
+  assert.match(page,/import\("\/nova\/daily-pick-review.mjs"\)[\s\S]*selectedCardRows\(res,date\)/);
+  const review=fs.readFileSync(path.join(root,'public/nova/daily-pick-review.mjs'),'utf8');
+  assert.match(review,/const selected=rows.filter\(row=>row\?\.role==='selected'\)/,'review controls excluded from denominator');
   assert.ok(!/liveGet\(CFG\.endpoints\.backtest,/.test(page),
     'backtest read never triggers GET /api/backtest');
   assert.ok(!/liveGet\(CFG\.endpoints\.publicFactors/.test(page),
@@ -169,4 +197,17 @@ test('batch2 interfaces: required params from backend context, partial errors do
   assert.match(page, /code:"PARTIAL"/);
   assert.match(page, /部分未接通/);
   assert.ok(!/return envelope\(out,"ok"\)/.test(page), 'aggregates never mask partial errors as ok');
+});
+
+test('review evidence keeps a missing mark, a flat price and sub-display changes distinct',()=>{
+  const start=page.indexOf('function reviewChange('),end=page.indexOf('function horizonLine(',start);
+  assert.ok(start>0&&end>start);
+  const {reviewEvidence,pctCell}=require('node:vm').runInNewContext(page.slice(start,end)+'\n({reviewEvidence,pctCell})',
+    {fmtPct:(n,d)=>n.toFixed(d)+'%'});
+  const text=reviewEvidence({raw:{code:'600000'},sel:null,freezeHash:'d'.repeat(64),windows:[
+    {days:1,value:0},{days:3,value:-0.001},{days:5,value:0.001},
+    {days:10,value:null,label:'缺少同口径收盘档案'},{days:20,value:null,label:'待收盘'}]});
+  for(const part of ['冻结价 待核验','T+1 平盘 0%','T+3 下跌不足 0.005%','T+5 上涨不足 0.005%',
+    'T+10 缺少同口径收盘档案','T+20 待收盘'])assert.ok(text.includes(part),part);
+  assert.match(pctCell({},-0.04,false,1),/下跌不足 0.05%/);
 });

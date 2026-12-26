@@ -1,0 +1,1007 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "version": "7e272c7d3c6bc9d152e45bdf59b46d3a8efd42e85e93eac285a67f97ad2e790e",
+  "rows": 510,
+  "counts": {
+    "gate-unknown": 486,
+    "verdict-unknown": 509,
+    "hit": 984,
+    "miss": 2124,
+    "unknown": 4032,
+    "gate-hit": 24,
+    "verdict-pass": 1
+  },
+  "samples": {
+    "unknown": {
+      "rank": 1,
+      "code": "002077",
+      "name": "大港股份",
+      "price": 14.63,
+      "score": 76,
+      "quoteRecordId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+      "status": "available",
+      "board": null,
+      "verdict": "unknown",
+      "hits": 3,
+      "known": 6,
+      "unknown": 8,
+      "excluded": [],
+      "exclusionPending": true,
+      "minHits": 6,
+      "evaluatorVersion": "v6-fourteen-native-2",
+      "historySource": "ths",
+      "historyReceivedAt": 1797727795341,
+      "quoteAt": 1797581694000,
+      "receivedAt": 1797722163531,
+      "inputSource": "tencent",
+      "delayedReceipt": true,
+      "availableAt": 1797727795341,
+      "rules": [
+        {
+          "i": 1,
+          "name": "流通市值50-100亿",
+          "branches": [
+            [
+              {
+                "field": "流通市值",
+                "val": 84.9,
+                "op": ">=",
+                "threshold": 50,
+                "unit": "亿元"
+              },
+              {
+                "field": "流通市值",
+                "val": 84.9,
+                "op": "<=",
+                "threshold": 100,
+                "unit": "亿元"
+              }
+            ]
+          ],
+          "state": "hit",
+          "note": "流通市值 84.9亿（原值判定；阈值 50~100亿）",
+          "source": "tencent",
+          "at": 1797727795341,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 2,
+          "name": "股价<40元",
+          "branches": [
+            [
+              {
+                "field": "股价",
+                "val": 14.63,
+                "op": "<",
+                "threshold": 40,
+                "unit": "元"
+              }
+            ]
+          ],
+          "state": "hit",
+          "note": "现价 14.63元",
+          "source": "tencent",
+          "at": 1797727795341,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 3,
+          "name": "均线多头/粘合突破/上升通道",
+          "branches": [
+            [
+              {
+                "field": "MA5",
+                "val": 13.975999999999999,
+                "op": ">",
+                "threshold": 13.781,
+                "unit": "元"
+              },
+              {
+                "field": "MA10",
+                "val": 13.781,
+                "op": ">",
+                "threshold": 13.500499999999997,
+                "unit": "元"
+              },
+              {
+                "field": "MA20",
+                "val": 13.500499999999997,
+                "op": ">",
+                "threshold": 12.723833333333333,
+                "unit": "元"
+              }
+            ],
+            [
+              {
+                "field": "均线离散度",
+                "val": 3.5220917743787425,
+                "op": "<",
+                "threshold": 5,
+                "unit": "%"
+              },
+              {
+                "field": "收盘价",
+                "val": 14.63,
+                "op": ">",
+                "threshold": 13.975999999999999,
+                "unit": "元"
+              }
+            ],
+            [
+              {
+                "field": "斜率",
+                "val": 0.077661654135339,
+                "op": ">",
+                "threshold": 0,
+                "unit": "元/日"
+              },
+              {
+                "field": "拟合优度",
+                "val": 0.3142969524503233,
+                "op": ">=",
+                "threshold": 0.6,
+                "unit": "R²"
+              }
+            ]
+          ],
+          "state": "hit",
+          "note": "多头排列 + 粘合突破(均线离散3.5%)",
+          "source": "ths",
+          "at": 1797727795341,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 4,
+          "name": "涨停基因+堆量",
+          "branches": [
+            [
+              {
+                "field": "涨停次数",
+                "val": 4,
+                "op": ">",
+                "threshold": 0,
+                "unit": "次"
+              },
+              {
+                "field": "均量比",
+                "val": 0.8550952140916338,
+                "op": ">=",
+                "threshold": 1.5,
+                "unit": "倍"
+              }
+            ]
+          ],
+          "state": "miss",
+          "note": "近40日原规则涨停近似 4 次 · 5日均量/20日均量（均不含最后一根）= 0.86",
+          "source": "ths",
+          "at": 1797727795341,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 5,
+          "name": "热点题材板块效应",
+          "branches": [],
+          "state": "unknown",
+          "note": "板块涨停数或涨幅证据不足",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 6,
+          "name": "竞价换手0.6-1.5%·涨幅3-6%",
+          "branches": [],
+          "state": "unknown",
+          "note": "竞价成交额、涨幅或流通市值证据不足",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 7,
+          "name": "竞价红柱多绿柱少",
+          "branches": [],
+          "state": "unknown",
+          "note": "缺有效竞价分时或同口径昨收",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 8,
+          "name": "竞流比/封流比/封成比/竞昨比",
+          "branches": [],
+          "state": "unknown",
+          "note": "四项比率需完整原金额；不以成交量代替昨成交额",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 9,
+          "name": "首板·硬板·封单大",
+          "branches": [],
+          "state": "unknown",
+          "note": "缺原始连板数、开板次数或封单/成交金额",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 10,
+          "name": "筹码密集突破/锁仓",
+          "branches": [
+            [
+              {
+                "field": "收盘价",
+                "val": 14.63,
+                "op": ">",
+                "threshold": 14.68,
+                "unit": "元"
+              },
+              {
+                "field": "获利盘",
+                "val": 93.87056794002697,
+                "op": "<=",
+                "threshold": 80,
+                "unit": "%"
+              }
+            ]
+          ],
+          "state": "miss",
+          "note": "突破20日高点 否 · 获利盘 93.9%",
+          "source": "ths",
+          "at": 1797727795341,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 11,
+          "name": "排除4连板以上",
+          "branches": [],
+          "state": "unknown",
+          "note": "连板数未知，暂不能确认排除条件",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 12,
+          "name": "大游资介入",
+          "branches": [],
+          "state": "unknown",
+          "note": "缺有效龙虎榜席位判断或净买金额",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 13,
+          "name": "倍量过左峰",
+          "branches": [
+            [
+              {
+                "field": "量比",
+                "val": 1.2248787998519883,
+                "op": ">=",
+                "threshold": 1.8,
+                "unit": "倍"
+              },
+              {
+                "field": "收盘价",
+                "val": 14.63,
+                "op": ">",
+                "threshold": 15.2,
+                "unit": "元"
+              }
+            ]
+          ],
+          "state": "miss",
+          "note": "量比昨日 1.22倍（需≥1.8） · 突破60日高点 否",
+          "source": "ths",
+          "at": 1797727795341,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 14,
+          "name": "竞价尾盘抢筹上翘",
+          "branches": [],
+          "state": "unknown",
+          "note": "缺前后竞价价格/量或前段量为零，不能计算尾量倍数",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        }
+      ]
+    },
+    "hit": {
+      "rank": 15,
+      "code": "002724",
+      "name": "海洋王",
+      "price": 11.59,
+      "score": 60,
+      "quoteRecordId": "bfef6362cd650d92785523a417c55596ab9497d9db2de178bd42d751422c7432",
+      "status": "available",
+      "board": {
+        "scope": "paired-close-sealed",
+        "source": "eastmoney",
+        "code": "002724",
+        "tradeDate": "2026-12-18",
+        "price": 11.59,
+        "quoteRecordId": "bfef6362cd650d92785523a417c55596ab9497d9db2de178bd42d751422c7432",
+        "receivedAt": 1797724923428,
+        "limitUpCount": 2,
+        "unit": "CNY",
+        "breakCount": 0,
+        "sealAmount": 92832712,
+        "amount": 696734752,
+        "retrospective": true,
+        "canTrade": false,
+        "canNotify": false,
+        "canTrain": false,
+        "boardVersion": "7e272c7d3c6bc9d152e45bdf59b46d3a8efd42e85e93eac285a67f97ad2e790e"
+      },
+      "verdict": "unknown",
+      "hits": 4,
+      "known": 8,
+      "unknown": 6,
+      "excluded": [],
+      "exclusionPending": false,
+      "minHits": 6,
+      "evaluatorVersion": "v6-fourteen-native-2",
+      "historySource": "ths",
+      "historyReceivedAt": 1797727822048,
+      "quoteAt": 1797581691000,
+      "receivedAt": 1797722164612,
+      "inputSource": "tencent",
+      "delayedReceipt": true,
+      "availableAt": 1797727822048,
+      "rules": [
+        {
+          "i": 1,
+          "name": "流通市值50-100亿",
+          "branches": [
+            [
+              {
+                "field": "流通市值",
+                "val": 65.73,
+                "op": ">=",
+                "threshold": 50,
+                "unit": "亿元"
+              },
+              {
+                "field": "流通市值",
+                "val": 65.73,
+                "op": "<=",
+                "threshold": 100,
+                "unit": "亿元"
+              }
+            ]
+          ],
+          "state": "hit",
+          "note": "流通市值 65.73亿（原值判定；阈值 50~100亿）",
+          "source": "tencent",
+          "at": 1797727822048,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 2,
+          "name": "股价<40元",
+          "branches": [
+            [
+              {
+                "field": "股价",
+                "val": 11.59,
+                "op": "<",
+                "threshold": 40,
+                "unit": "元"
+              }
+            ]
+          ],
+          "state": "hit",
+          "note": "现价 11.59元",
+          "source": "tencent",
+          "at": 1797727822048,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 3,
+          "name": "均线多头/粘合突破/上升通道",
+          "branches": [
+            [
+              {
+                "field": "MA5",
+                "val": 10.282,
+                "op": ">",
+                "threshold": 10.253,
+                "unit": "元"
+              },
+              {
+                "field": "MA10",
+                "val": 10.253,
+                "op": ">",
+                "threshold": 10.081500000000002,
+                "unit": "元"
+              },
+              {
+                "field": "MA20",
+                "val": 10.081500000000002,
+                "op": ">",
+                "threshold": 10.043333333333335,
+                "unit": "元"
+              }
+            ],
+            [
+              {
+                "field": "均线离散度",
+                "val": 1.9887913504934591,
+                "op": "<",
+                "threshold": 5,
+                "unit": "%"
+              },
+              {
+                "field": "收盘价",
+                "val": 11.59,
+                "op": ">",
+                "threshold": 10.282,
+                "unit": "元"
+              }
+            ],
+            [
+              {
+                "field": "斜率",
+                "val": 0.04848872180451139,
+                "op": ">",
+                "threshold": 0,
+                "unit": "元/日"
+              },
+              {
+                "field": "拟合优度",
+                "val": 0.16732765748772516,
+                "op": ">=",
+                "threshold": 0.6,
+                "unit": "R²"
+              }
+            ]
+          ],
+          "state": "hit",
+          "note": "多头排列 + 粘合突破(均线离散2%)",
+          "source": "ths",
+          "at": 1797727822048,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 4,
+          "name": "涨停基因+堆量",
+          "branches": [
+            [
+              {
+                "field": "涨停次数",
+                "val": 7,
+                "op": ">",
+                "threshold": 0,
+                "unit": "次"
+              },
+              {
+                "field": "均量比",
+                "val": 0.9516991844257543,
+                "op": ">=",
+                "threshold": 1.5,
+                "unit": "倍"
+              }
+            ]
+          ],
+          "state": "miss",
+          "note": "近40日原规则涨停近似 7 次 · 5日均量/20日均量（均不含最后一根）= 0.95",
+          "source": "ths",
+          "at": 1797727822048,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 5,
+          "name": "热点题材板块效应",
+          "branches": [],
+          "state": "unknown",
+          "note": "板块涨停数或涨幅证据不足",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 6,
+          "name": "竞价换手0.6-1.5%·涨幅3-6%",
+          "branches": [],
+          "state": "unknown",
+          "note": "竞价成交额、涨幅或流通市值证据不足",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 7,
+          "name": "竞价红柱多绿柱少",
+          "branches": [],
+          "state": "unknown",
+          "note": "缺有效竞价分时或同口径昨收",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 8,
+          "name": "竞流比/封流比/封成比/竞昨比",
+          "branches": [],
+          "state": "unknown",
+          "note": "四项比率需完整原金额；不以成交量代替昨成交额",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 9,
+          "name": "首板·硬板·封单大",
+          "branches": [
+            [
+              {
+                "field": "连板数",
+                "val": 2,
+                "op": "==",
+                "threshold": 1,
+                "unit": "板"
+              },
+              {
+                "field": "开板次数",
+                "val": 0,
+                "op": "==",
+                "threshold": 0,
+                "unit": "次"
+              },
+              {
+                "field": "封单成交比",
+                "val": 0.1332396751181431,
+                "op": ">=",
+                "threshold": 0.3,
+                "unit": "倍"
+              }
+            ]
+          ],
+          "state": "miss",
+          "note": "2连板 · 全天未开板（近似\"上板早且流畅\"） · 封单/成交 0.13",
+          "source": "eastmoney",
+          "at": 1797727822048,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 10,
+          "name": "筹码密集突破/锁仓",
+          "branches": [
+            [
+              {
+                "field": "收盘价",
+                "val": 11.59,
+                "op": ">",
+                "threshold": 11.48,
+                "unit": "元"
+              },
+              {
+                "field": "获利盘",
+                "val": 98.33266265163184,
+                "op": "<=",
+                "threshold": 80,
+                "unit": "%"
+              }
+            ]
+          ],
+          "state": "miss",
+          "note": "突破20日高点 是 · 获利盘 98.3%",
+          "source": "ths",
+          "at": 1797727822048,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 11,
+          "name": "排除4连板以上",
+          "branches": [
+            [
+              {
+                "field": "连板数",
+                "val": 2,
+                "op": "<",
+                "threshold": 4,
+                "unit": "板"
+              }
+            ]
+          ],
+          "state": "hit",
+          "note": "2板，未超限",
+          "source": "eastmoney",
+          "at": 1797727822048,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 12,
+          "name": "大游资介入",
+          "branches": [],
+          "state": "unknown",
+          "note": "缺有效龙虎榜席位判断或净买金额",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 13,
+          "name": "倍量过左峰",
+          "branches": [
+            [
+              {
+                "field": "量比",
+                "val": 0.690897199396277,
+                "op": ">=",
+                "threshold": 1.8,
+                "unit": "倍"
+              },
+              {
+                "field": "收盘价",
+                "val": 11.59,
+                "op": ">",
+                "threshold": 14.8,
+                "unit": "元"
+              }
+            ]
+          ],
+          "state": "miss",
+          "note": "量比昨日 0.69倍（需≥1.8） · 突破60日高点 否",
+          "source": "ths",
+          "at": 1797727822048,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        },
+        {
+          "i": 14,
+          "name": "竞价尾盘抢筹上翘",
+          "branches": [],
+          "state": "unknown",
+          "note": "缺前后竞价价格/量或前段量为零，不能计算尾量倍数",
+          "source": null,
+          "at": null,
+          "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+        }
+      ]
+    }
+  },
+  "viewerDenied": true,
+  "pushCalls": 0,
+  "paths": [
+    {
+      "role": "view",
+      "directory": true,
+      "aggregate": true,
+      "width": 390
+    },
+    {
+      "role": "edit",
+      "directory": true,
+      "aggregate": true,
+      "width": 1440
+    }
+  ],
+  "late": {
+    "rank": 11,
+    "code": "002931",
+    "name": "锋龙股份",
+    "price": 51.6,
+    "score": 63,
+    "quoteRecordId": "62f57be343149294b369f15afbbde2b1c9fd12700329c51b336eab495701ee8e",
+    "status": "available",
+    "board": null,
+    "turnoverCheck": {
+      "code": "002931",
+      "tradeDate": "2026-12-18",
+      "source": "sina-hs_a",
+      "page": 41,
+      "rawHash": "28ca7c3631de7a26cc9077e524c75399761607cb5764b29f5f77d2371a53a4e4",
+      "receivedAt": 1797745014699,
+      "volumeShares": 26367643,
+      "amountYuan": 1383620587,
+      "floatCapYuan": 10452914272.8,
+      "quoteTurnover": 13.02,
+      "historyTurnover": 12.765,
+      "sinaTurnover": 13.01618,
+      "selectedSource": "tencent",
+      "turnover": 13.02,
+      "prescreened": true
+    },
+    "verdict": "unknown",
+    "hits": 1,
+    "known": 6,
+    "unknown": 8,
+    "excluded": [],
+    "exclusionPending": true,
+    "minHits": 6,
+    "evaluatorVersion": "v6-fourteen-native-2",
+    "historySource": "ths",
+    "historyReceivedAt": 1797727800134,
+    "quoteAt": 1797581667000,
+    "receivedAt": 1797722164612,
+    "inputSource": "tencent",
+    "delayedReceipt": true,
+    "availableAt": 1797745014699,
+    "rules": [
+      {
+        "i": 1,
+        "name": "流通市值50-100亿",
+        "branches": [
+          [
+            {
+              "field": "流通市值",
+              "val": 104.53,
+              "op": ">=",
+              "threshold": 50,
+              "unit": "亿元"
+            },
+            {
+              "field": "流通市值",
+              "val": 104.53,
+              "op": "<=",
+              "threshold": 100,
+              "unit": "亿元"
+            }
+          ]
+        ],
+        "state": "miss",
+        "note": "流通市值 104.53亿（原值判定；阈值 50~100亿）",
+        "source": "tencent",
+        "at": 1797745014699,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 2,
+        "name": "股价<40元",
+        "branches": [
+          [
+            {
+              "field": "股价",
+              "val": 51.6,
+              "op": "<",
+              "threshold": 40,
+              "unit": "元"
+            }
+          ]
+        ],
+        "state": "miss",
+        "note": "现价 51.6元",
+        "source": "tencent",
+        "at": 1797745014699,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 3,
+        "name": "均线多头/粘合突破/上升通道",
+        "branches": [
+          [
+            {
+              "field": "MA5",
+              "val": 50.20199999999999,
+              "op": ">",
+              "threshold": 48.166999999999994,
+              "unit": "元"
+            },
+            {
+              "field": "MA10",
+              "val": 48.166999999999994,
+              "op": ">",
+              "threshold": 48.113,
+              "unit": "元"
+            },
+            {
+              "field": "MA20",
+              "val": 48.113,
+              "op": ">",
+              "threshold": 43.40249999999998,
+              "unit": "元"
+            }
+          ],
+          [
+            {
+              "field": "均线离散度",
+              "val": 4.341861866855094,
+              "op": "<",
+              "threshold": 5,
+              "unit": "%"
+            },
+            {
+              "field": "收盘价",
+              "val": 51.6,
+              "op": ">",
+              "threshold": 50.20199999999999,
+              "unit": "元"
+            }
+          ],
+          [
+            {
+              "field": "斜率",
+              "val": 0.17831578947368684,
+              "op": ">",
+              "threshold": 0,
+              "unit": "元/日"
+            },
+            {
+              "field": "拟合优度",
+              "val": 0.1136540888816081,
+              "op": ">=",
+              "threshold": 0.6,
+              "unit": "R²"
+            }
+          ]
+        ],
+        "state": "hit",
+        "note": "多头排列 + 粘合突破(均线离散4.3%)",
+        "source": "ths",
+        "at": 1797745014699,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 4,
+        "name": "涨停基因+堆量",
+        "branches": [
+          [
+            {
+              "field": "涨停次数",
+              "val": 7,
+              "op": ">",
+              "threshold": 0,
+              "unit": "次"
+            },
+            {
+              "field": "均量比",
+              "val": 0.9750040077277441,
+              "op": ">=",
+              "threshold": 1.5,
+              "unit": "倍"
+            }
+          ]
+        ],
+        "state": "miss",
+        "note": "近40日原规则涨停近似 7 次 · 5日均量/20日均量（均不含最后一根）= 0.98",
+        "source": "ths",
+        "at": 1797745014699,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 5,
+        "name": "热点题材板块效应",
+        "branches": [],
+        "state": "unknown",
+        "note": "板块涨停数或涨幅证据不足",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 6,
+        "name": "竞价换手0.6-1.5%·涨幅3-6%",
+        "branches": [],
+        "state": "unknown",
+        "note": "竞价成交额、涨幅或流通市值证据不足",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 7,
+        "name": "竞价红柱多绿柱少",
+        "branches": [],
+        "state": "unknown",
+        "note": "缺有效竞价分时或同口径昨收",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 8,
+        "name": "竞流比/封流比/封成比/竞昨比",
+        "branches": [],
+        "state": "unknown",
+        "note": "四项比率需完整原金额；不以成交量代替昨成交额",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 9,
+        "name": "首板·硬板·封单大",
+        "branches": [],
+        "state": "unknown",
+        "note": "缺原始连板数、开板次数或封单/成交金额",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 10,
+        "name": "筹码密集突破/锁仓",
+        "branches": [
+          [
+            {
+              "field": "收盘价",
+              "val": 51.6,
+              "op": ">",
+              "threshold": 54.96,
+              "unit": "元"
+            },
+            {
+              "field": "获利盘",
+              "val": 74.20194799313671,
+              "op": "<=",
+              "threshold": 80,
+              "unit": "%"
+            }
+          ]
+        ],
+        "state": "miss",
+        "note": "突破20日高点 否 · 获利盘 74.2%",
+        "source": "ths",
+        "at": 1797745014699,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 11,
+        "name": "排除4连板以上",
+        "branches": [],
+        "state": "unknown",
+        "note": "连板数未知，暂不能确认排除条件",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 12,
+        "name": "大游资介入",
+        "branches": [],
+        "state": "unknown",
+        "note": "缺有效龙虎榜席位判断或净买金额",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 13,
+        "name": "倍量过左峰",
+        "branches": [
+          [
+            {
+              "field": "量比",
+              "val": 1.1939630775082526,
+              "op": ">=",
+              "threshold": 1.8,
+              "unit": "倍"
+            },
+            {
+              "field": "收盘价",
+              "val": 51.6,
+              "op": ">",
+              "threshold": 62.26,
+              "unit": "元"
+            }
+          ]
+        ],
+        "state": "miss",
+        "note": "量比昨日 1.19倍（需≥1.8） · 突破60日高点 否",
+        "source": "ths",
+        "at": 1797745014699,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 14,
+        "name": "竞价尾盘抢筹上翘",
+        "branches": [],
+        "state": "unknown",
+        "note": "缺前后竞价价格/量或前段量为零，不能计算尾量倍数",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      }
+    ]
+  },
+  "detailMatched": true,
+  "evaluatedAt": 1797790086327
+}

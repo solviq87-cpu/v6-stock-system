@@ -21,7 +21,7 @@ function fixture(t){
    stock:{symbol:'600000',source:'tencent',provider:'tencent',priceBasis:'unadjusted',observedAt:clock,bars}};
  };
  const fetchContext=async()=>fetchPublicContext({date:dates[last],symbol:'600000'},{now:()=>clock,retainRawEvidence:true,requestJson:async target=>{
-  const u=new URL(target),json=u.pathname.includes('daykline')?{rc:0,data:{klines:[`${dates[last]},${flow},2,3,4,5,6,7,8,9,10,3300,0.5,12000,-0.2`]}}:
+  const u=new URL(target),json=u.pathname.includes('daykline')?{rc:0,data:{market:1,code:u.searchParams.get('secid').split('.')[1],klines:[`${dates[last]},${flow},2,3,4,5,6,7,8,9,10,3300,0.5,12000,-0.2`]}}:
    {rc:0,data:{qdate:Number(dates[last].replaceAll('-','')),tc:0,pool:[]}};
   return {json,raw:' '+JSON.stringify(json)+'\n'};
  }});

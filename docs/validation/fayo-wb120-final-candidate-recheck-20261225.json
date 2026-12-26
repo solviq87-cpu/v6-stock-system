@@ -1,0 +1,1475 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-120 最终收口裁决 #1 · 47 项候选按各自原验收条件复核",
+  "date": "2026-12-25",
+  "head": "99e976b57337212eb444d5a27ec73365771e7a84",
+  "ruling": "【FAYO｜WB120后最终收口裁决】第 1 条（阿音技术裁决与验收）",
+  "arbiter": "阿音",
+  "scope": "47 项候选复核；1229 项唯一台账、六类分母与原验收标准不变；949 项已签收不重做",
+  "criteriaPolicy": {
+    "ownOriginalAcceptanceCriteriaOnly": true,
+    "noCrossTaskCriteriaStacking": true,
+    "noRepeatedDevelopment": true,
+    "noDuplicateCounting": true,
+    "noSignoff": true,
+    "technicalSubmissionOnly": true
+  },
+  "total": 47,
+  "proofStats": {
+    "allExist": 47,
+    "partial": 0,
+    "reviewRecord": 47,
+    "ledgerOnly": 0
+  },
+  "dispositions": {
+    "submit-to-ayin": 47,
+    "evidence-supplement-required": 0
+  },
+  "indexReuse": [
+    {
+      "id": "REPORT03",
+      "ledgerEntry": "docs/validation/fayo-1149-development.json :: tasks[id=REPORT03]",
+      "indexFields": [
+        "exportIntegrityProof",
+        "pageChecklistProof",
+        "reviewProof"
+      ],
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-export-integrity.json",
+        "fayo-1149-export-reconciliation.json"
+      ],
+      "filesExist": true,
+      "repeatedDevelopment": false,
+      "ownAcceptanceObject": "全部卡片逐项验收清单",
+      "remainingCondition": "按同一提交逐行回查原页面与字段、写入和正式记录，清单不代替卡片验收。"
+    },
+    {
+      "id": "REPORT12",
+      "ledgerEntry": "docs/validation/fayo-1149-development.json :: tasks[id=REPORT12]",
+      "indexFields": [
+        "repairProof"
+      ],
+      "proofs": [
+        "fayo-1149-fixes216.json"
+      ],
+      "filesExist": true,
+      "repeatedDevelopment": false,
+      "ownAcceptanceObject": "问题、根因、修复及验证",
+      "remainingCondition": "按 repairs.csv 复核本轮修复与原件，不据此签收关联业务。"
+    },
+    {
+      "id": "REPORT13",
+      "ledgerEntry": "docs/validation/fayo-1149-development.json :: tasks[id=REPORT13]",
+      "indexFields": [
+        "closureProof",
+        "exportIntegrityProof"
+      ],
+      "proofs": [
+        "fayo-1149-export-integrity.json",
+        "fayo-1149-remaining195.json"
+      ],
+      "filesExist": true,
+      "repeatedDevelopment": false,
+      "ownAcceptanceObject": "未通过与未完成及解决方案",
+      "remainingCondition": "复核候选，后续版本按同一 SHA 重建核验，不代表其他任务通过。"
+    },
+    {
+      "id": "UI12",
+      "ledgerEntry": "docs/validation/fayo-1149-development.json :: tasks[id=UI12]",
+      "indexFields": [
+        "channelEntryProof",
+        "channelInterruptionProof",
+        "declarationTermsProof",
+        "holdingMuteProof",
+        "logRefreshProof",
+        "manualInspectionProof",
+        "paperRevisionProof",
+        "policy247Proof",
+        "policyProof"
+      ],
+      "proofs": [
+        "fayo-1149-channel-entry.json",
+        "fayo-1149-channel217.json",
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-detail-inspection.json",
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-holding-mute.json",
+        "fayo-1149-logs239.json",
+        "fayo-1149-paper-revisions-193.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-policy247.json",
+        "fayo-1149-push-policy.json"
+      ],
+      "filesExist": true,
+      "repeatedDevelopment": false,
+      "ownAcceptanceObject": "C07到C11、C25设置及风险巡检写入回执迁移",
+      "remainingCondition": "仅复核写入回执迁移，覆盖隔离双盘、持仓静音与风险巡检。真实外发、验证码和通道送达另按原号待验。"
+    }
+  ],
+  "items": [
+    {
+      "id": "C12",
+      "acceptanceObject": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "12/18 14:44 用户正式确认分层验收。基础10分钟与定向5–10秒独立，15秒保留实时门禁。原15秒历史诊断保留，不作为全市场阻断。详见 HANDOFF 分层验收。12/18 隔离复核。成交额与股数、同笔高低价按分核对，区间外保留原值并单列待核。 12/18 逐源核验。双视口两轮展开全部 22 字段、11 批，保持同份快照。局部只读投影，不是新版服务验收。 12/18 7423897 后续批。双宽度实点 11 批。最新代码另外区分初筛未启用、门禁拒绝、实际读取、计算异常和缺涨速。 12/18 d9d9504 后续批。双宽度逐批核对三段耗时、计算排队、六项日线摘要，未记录时点与零计数分开。 12/18 午间核验 7409dde 后续批。隔离静态新代码连原只读回执，双宽度展开 11 批。旧回执无时段不计盘中，已查 0 时命中未判定。 12月18日见 HANDOFF 分块受限批次。主备限频保留证据及 C12 统计分母整改，盘中待核。12月18日见 HANDOFF 并发收尾与 AKShare 核对，9947703 双端读屏 13 行，工作区实点，详见双端读屏。缺本卡全部原判据的逐项实证，写入和现场流程未签收。；circuit30v/e四源展开核对熔断、拦截、试读及恢复字段。 17a9818 cards168 双身份390触控/1440鼠标实点，入口读屏不签业务。；ui201log 390触控、1440鼠标实点 C12，显示本次生成UTC、暂无财报档案、未认证。red201→g201b 29/29，财报0及失败隔离控制。未证有财报正例、实际送达。；12/18 浏览器390触控模拟和1440鼠标，view、edit隔离会话实点C01→C12→返回。回读生成UTC、无财报、未认证。分批回执按原时点增列计算排队、开始读日线至首判和末组返回差值。 12/18 盘后 #1148 工程复核。隔离采集关闭、当前竞价时段、最新一批时效与历史读数分列。自然盘中待验。 12/18 #1148 双宽入口复核（7094617 只读，续改隔离编辑）。展开东财与腾讯采集状态，隔离重点采集未运行，实时覆盖未知。",
+      "originalBoundary": "等待盘中原批次核对。空时点、倒序不填零，不把计算等待解释为网络耗时。",
+      "codeOrProofEntry": "public/nova/muse-live.js:25 / public/nova/muse-live.js:185 / public/nova/muse-live.html #snapshotReadout / public/nova/muse-live.js render、diagnostics / scripts/fayo-account-browser.cjs / tests/muse-brief-scope.test.js",
+      "reviewRecord": true,
+      "reviewSubject": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补盘中检测中心同批诊断、时点与归档核对。",
+      "proofs": [
+        "fayo-1149-transport-clocks.json",
+        "fayo-1149-diagnostics-batch.json",
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json",
+        "fayo-1149-pool-session.json",
+        "fayo-1149-focus-afternoon.json",
+        "fayo-1149-history-circuit.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-transport-clocks.json",
+        "fayo-1149-diagnostics-batch.json",
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json",
+        "fayo-1149-pool-session.json",
+        "fayo-1149-focus-afternoon.json",
+        "fayo-1149-history-circuit.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "C16",
+      "acceptanceObject": "找回手机 · 校验绑定状态与脱敏展示。隔离验证取消、过期和错码，禁止实发",
+      "originalCheckState": "开发待验",
+      "evidenceOrStatus": "9947703 双端读屏 17 行，双宽度原登录页找回口令、旧会话失效。私密测试收件箱经原后台签码、等待、验证、换绑、只读拦截。天枢临时服务端完成换绑和脱敏回读。离线验证码测试取消、错码、过期、重发、只读拦截。未验真实通道和真实账户，Muse 共享预览只读。 17a9818 cards168 双身份390触控/1440鼠标实点，入口读屏不签业务。；隔离 green205 双角色390/1440，号码归属未验证，缺失、冲突、未脱敏三种异常拦截。只读无私密请求，未写入、未发送。。12/18 编辑在 Muse 同页转原安全工作区，临时账户保存回读，只读零私密请求。原验证码处理器隔离验证取消、错码、过期、单次消费 12/18 #1148 双宽入口复核（7094617 只读，续改隔离编辑）。只读未请求私有记录。另在隔离编辑身份打开该卡，仅核查看路径。可见安全工作区链接，未发码、未换绑。",
+      "originalBoundary": "实际设备和原身份现场验收待补。仅本地临时身份，未使用真实口令、手机或私密通道，未验真实送达。",
+      "codeOrProofEntry": "public/nova/muse-live.js:29 / public/nova/muse-live.js:324 / public/nova/operations.js:1158 / public/nova/muse-live.js pointToRecovery / public/nova/operations.js recoveryReadout、recoveryPhoneForm / server.js /api/lock/bind-phone",
+      "reviewRecord": true,
+      "reviewSubject": "找回手机 · 校验绑定状态与脱敏展示。隔离验证取消、过期和错码，禁止实发",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补私密通道及获授权身份现场闭环，隔离回执不等于实收。",
+      "proofs": [
+        "fayo-1149-masked-read.json",
+        "fayo-1149-phone220.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-masked-read.json",
+        "fayo-1149-phone220.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "C20",
+      "acceptanceObject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "9947703 双端读屏 21 行，市场输入缺项，不能进行真实排名。；已改读finalScore、策略版本与规则证据，实页独立核算2725/5576、48.87%，待真实策略输入。 17a9818 cards168 双身份390触控/1440鼠标实点，入口读屏不签业务。 12/18 #1148 双宽入口复核（7094617 只读，续改隔离编辑）。已打开工作区，内容和原始证据仍需逐项核对。",
+      "originalBoundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "codeOrProofEntry": "public/nova/muse-live.js:33 / public/nova/muse-live.js:324",
+      "reviewRecord": true,
+      "reviewSubject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补四套策略真实原标注及竞赛统计对照。",
+      "proofs": [
+        "fayo-1149-attribution-readback.json",
+        "fayo-1149-strategy-comparison.json",
+        "fayo-1149-shared-intake.json",
+        "fayo-1149-shared-history.json",
+        "fayo-1149-native-entry.json",
+        "fayo-1149-turnover-roster.json",
+        "fayo-1149-history-precedence.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-attribution-readback.json",
+        "fayo-1149-strategy-comparison.json",
+        "fayo-1149-shared-intake.json",
+        "fayo-1149-shared-history.json",
+        "fayo-1149-native-entry.json",
+        "fayo-1149-turnover-roster.json",
+        "fayo-1149-history-precedence.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "C32",
+      "acceptanceObject": "模型运行与容量检测 · 资源不足时展示拒绝原因和上次成功，实验可用性与生产就绪分列",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "9947703 双端读屏 33 行，首次读曾忙，复测两个尺寸均显示未配置。未调用模型。 17a9818 cards168 双身份390触控/1440鼠标实点，入口读屏不签业务。 12/18 #1148 双宽入口复核（7094617 只读，续改隔离编辑）。只读未请求私有记录。另在隔离编辑身份打开该卡，仅核查看路径。",
+      "originalBoundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "codeOrProofEntry": "public/nova/muse-live.js:45 / public/nova/muse-live.js:324",
+      "reviewRecord": true,
+      "reviewSubject": "模型运行与容量检测 · 资源不足时展示拒绝原因和上次成功，实验可用性与生产就绪分列",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补非空成功推理与失败后上一次有效结果核对。",
+      "proofs": [
+        "fayo-1149-learn-workflow.json",
+        "fayo-1149-runtime-capacity.json",
+        "fayo-1149-agent-authority.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-learn-workflow.json",
+        "fayo-1149-runtime-capacity.json",
+        "fayo-1149-agent-authority.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FN011",
+      "acceptanceObject": "strategyStats · 原策略比较统计 GET /api/reference-strategy-stats",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "C20 str23b、compare23，双身份双宽度读取和刷新，四套无归属。仅局部证据，非整项新版验收",
+      "originalBoundary": "按 view 权限在冻结位置完成业务动作和结果核对",
+      "codeOrProofEntry": "server.js:28293 / public/nova/research-extensions.js:39",
+      "reviewRecord": true,
+      "reviewSubject": "strategyStats · 原策略比较统计 GET /api/reference-strategy-stats",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补四套策略真实原标注及竞赛统计对照。",
+      "proofs": [
+        "fayo-1149-attribution-readback.json",
+        "fayo-1149-strategy-comparison.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-attribution-readback.json",
+        "fayo-1149-strategy-comparison.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FN043",
+      "acceptanceObject": "authority.settle · 导入权益结算 POST /api/research/order-account",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "原Nova 390触控/1440鼠标隔离临时输入，s47log、a47log。无效结算拒绝；临时模拟账本合法测试凭据首次增加10，重复提交仍一笔，来源与重复回执可查看",
+      "originalBoundary": "待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入",
+      "codeOrProofEntry": "server.js:27442 / public/nova/advanced-risk-view.js:80 / public/nova/muse-live.js:368",
+      "reviewRecord": true,
+      "reviewSubject": "authority.settle · 导入权益结算 POST /api/research/order-account",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补获授权的原账户结算回读，不能用模拟资金替代。",
+      "proofs": [
+        "fayo-1149-paper-maintenance.json",
+        "fayo-1149-authority-menus.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-paper-maintenance.json",
+        "fayo-1149-authority-menus.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FN061",
+      "acceptanceObject": "bindPhone · 绑定找回手机 POST /api/lock/bind-phone",
+      "originalCheckState": "开发待验",
+      "evidenceOrStatus": "mail17log 临时信箱签发、核验、换绑。仅局部证据，非整项新版验收。12/18 编辑身份从 Muse 进入原生表单，明确确认后本地换绑并回读。预览本身无 POST",
+      "originalBoundary": "实际设备和原身份现场验收待补。仅本地临时身份，未使用真实口令、手机或私密通道，未验真实送达。",
+      "codeOrProofEntry": "server.js:26963 / public/nova/operations.js:1206 / public/nova/muse-live.js:368 / public/nova/muse-live.js pointToRecovery / public/nova/operations.js recoveryReadout、recoveryPhoneForm / server.js /api/lock/bind-phone",
+      "reviewRecord": true,
+      "reviewSubject": "bindPhone · 绑定找回手机 POST /api/lock/bind-phone",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补私密通道及获授权身份现场闭环，隔离回执不等于实收。",
+      "proofs": [
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-phone220.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-phone220.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FN073",
+      "acceptanceObject": "forgot · 发送找回验证码 POST /api/lock/forgot",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "mail17log 临时信箱签发、核验、换绑。仅局部证据，非整项新版验收",
+      "originalBoundary": "按 public 权限在冻结位置完成业务动作和结果核对",
+      "codeOrProofEntry": "server.js:26827,24973 / public/nova/ui.js:303 / public/nova/muse-live.js:368",
+      "reviewRecord": true,
+      "reviewSubject": "forgot · 发送找回验证码 POST /api/lock/forgot",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补私密通道及获授权身份现场闭环，隔离回执不等于实收。",
+      "proofs": [
+        "fayo-1149-recovery-ui.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-recovery-ui.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD007",
+      "acceptanceObject": "C01、C12 GET /api/diag notificationArchive.receiverDeliveryCertified",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "字段实测 8 行 · 原 GET 请求 · 尚未逐项核实页面对应值；ui201log 390触控、1440鼠标实点 C12，显示本次生成UTC、暂无财报档案、未认证。red201→g201b 29/29，财报0及失败隔离控制。未证有财报正例、实际送达。；12/18 浏览器390触控模拟和1440鼠标，view、edit隔离会话实点C01→C12→返回。同次接口 receiverDeliveryCertified=false 对应未认证。",
+      "originalBoundary": "当前原接口固定为 false，不证明终端是否实收。待有授权且可核验的正例。",
+      "codeOrProofEntry": "server.js:25039 / public/nova/muse-live.js:187 / public/nova/muse-live.js:215 / public/nova/muse-live.html #snapshotReadout / public/nova/muse-live.js render、diagnostics / scripts/fayo-account-browser.cjs",
+      "reviewRecord": true,
+      "reviewSubject": "C01、C12 GET /api/diag notificationArchive.receiverDeliveryCertified",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补两处诊断页面接收认证字段同版核对。",
+      "proofs": [
+        "fayo-1149-financial.json",
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-financial.json",
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD139",
+      "acceptanceObject": "C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "字段实测 140 行 · 原 GET 请求 · 尚未逐项核实页面对应值",
+      "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "codeOrProofEntry": "server.js:28447 / public/nova/muse-live.js:1194（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补四卡同一状态版本逐值及缺值展示对照。",
+      "proofs": [
+        "fayo-1149-market-close.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-market-close.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD179",
+      "acceptanceObject": "C03 GET /api/quant-picks count",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "字段实测 180 行 · 原 GET 首屏查档及 /api/state · 核对首屏缺档，不能推断零命中，也无法验证逐股内容。",
+      "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "codeOrProofEntry": "server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 GET /api/quant-picks count",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补量化计数真实零与未判定的原页对照。",
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD187",
+      "acceptanceObject": "C03 POST /api/quant-picks items[]",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · items[]=空列表，缺档不能判零",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/quant-picks items[]",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD188",
+      "acceptanceObject": "C03 POST /api/quant-picks count",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · count=未返回，未知",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/quant-picks count",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD189",
+      "acceptanceObject": "C03 POST /api/quant-picks boardFallback",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · boardFallback=未返回，未验证回退",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/quant-picks boardFallback",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD190",
+      "acceptanceObject": "C03 POST /api/quant-picks note",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · note=本池尚无盘中归档",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/quant-picks note",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD192",
+      "acceptanceObject": "C03 POST /api/quant-picks marketFrozen",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · marketFrozen=true",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/quant-picks marketFrozen",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD193",
+      "acceptanceObject": "C03 POST /api/quant-picks freezeUnavailable",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · freezeUnavailable=true",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/quant-picks freezeUnavailable",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD194",
+      "acceptanceObject": "C03 POST /api/quant-picks snapshotRetained",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · snapshotRetained=false",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/quant-picks snapshotRetained",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD195",
+      "acceptanceObject": "C03 POST /api/quant-picks snapshotDay",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · snapshotDay=null，无归档日",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28670 / public/nova/muse-live.js:935（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/quant-picks snapshotDay",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD205",
+      "acceptanceObject": "C03 POST /api/auction-resonance items[]",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · items[]=空列表，缺档不能判零",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28689 / public/nova/market.js:28（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/auction-resonance items[]",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD206",
+      "acceptanceObject": "C03 POST /api/auction-resonance count",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · count=未返回，未知",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28689 / public/nova/market.js:28（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/auction-resonance count",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD207",
+      "acceptanceObject": "C03 POST /api/auction-resonance boardFallback",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · boardFallback=未返回，未验证回退",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28689 / public/nova/market.js:28（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/auction-resonance boardFallback",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD208",
+      "acceptanceObject": "C03 POST /api/auction-resonance note",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · note=本池尚无盘中归档",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28689 / public/nova/market.js:28（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/auction-resonance note",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "FD212",
+      "acceptanceObject": "C03 POST /api/auction-resonance snapshotRetained",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "probe74log 编辑隔离空目录盘后 POST max=50 · snapshotRetained=false",
+      "originalBoundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "codeOrProofEntry": "server.js:28689 / public/nova/market.js:28（接口级；首读行另列）",
+      "reviewRecord": true,
+      "reviewSubject": "C03 POST /api/auction-resonance snapshotRetained",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "RT013",
+      "acceptanceObject": "/api/decision-sector-context 路由权限及异常边界 GET V",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 rejected、GET 编辑:200 rejected。",
+      "originalBoundary": "仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。",
+      "codeOrProofEntry": "server.js:25772 / public/nova/decision-sector-context.mjs:98（处理入口，方法分支另核）",
+      "reviewRecord": true,
+      "reviewSubject": "/api/decision-sector-context 路由权限及异常边界 GET V",
+      "reviewDecision": "待补证",
+      "reviewMissing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-read-roles.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "RT015",
+      "acceptanceObject": "/api/fast-stock-moves 路由权限及异常边界 GET M",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "rt75log/retry75log 临时隔离 GET 匿名:200 locked、GET 观看:200 payload、GET 编辑:200 payload。",
+      "originalBoundary": "仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。",
+      "codeOrProofEntry": "server.js:28556 / public/nova/app.js:609（处理入口，方法分支另核）",
+      "reviewRecord": true,
+      "reviewSubject": "/api/fast-stock-moves 路由权限及异常边界 GET M",
+      "reviewDecision": "待补证",
+      "reviewMissing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-read-roles.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R01",
+      "acceptanceObject": "R01 原行情中心复用 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "Muse冻结迁移 66 行 · 待真实业务验证",
+      "originalBoundary": "真实运行证据待后台，取得新版真实页面及结果证据",
+      "codeOrProofEntry": "src/core/market-data-center.js:16",
+      "reviewRecord": true,
+      "reviewSubject": "R01 原行情中心复用 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补非空信号与原行情、雷达进度的同批联动。",
+      "proofs": [
+        "fayo-1149-radar-native.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-radar-native.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R02",
+      "acceptanceObject": "R02 原机会雷达复用 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "Muse冻结迁移 67 行 · 待真实业务验证",
+      "originalBoundary": "真实运行证据待后台，取得新版真实页面及结果证据",
+      "codeOrProofEntry": "src/server/opportunity-radar.js:27",
+      "reviewRecord": true,
+      "reviewSubject": "R02 原机会雷达复用 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补非空信号与原行情、雷达进度的同批联动。",
+      "proofs": [
+        "fayo-1149-radar-native.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-radar-native.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R03",
+      "acceptanceObject": "R03 真实扫描队列 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "C38 · radar86after 283/284 旧任务与空队列，实页公开队列未知。 r86view/edit 390触控、1440鼠标。",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "codeOrProofEntry": "src/core/radar-scan-readout.js:9",
+      "reviewRecord": true,
+      "reviewSubject": "R03 真实扫描队列 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-queue194.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-queue194.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R04",
+      "acceptanceObject": "R04 公开扫描批次统计 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "C38 · radar86after 191/196 公开批次分母及名册分类，实页无批次。 r86view/edit 390触控、1440鼠标。",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "codeOrProofEntry": "src/core/radar-publication-coverage.js:14",
+      "reviewRecord": true,
+      "reviewSubject": "R04 公开扫描批次统计 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-queue194.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-queue194.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R06",
+      "acceptanceObject": "R06 跨交易日数据隔离 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "ui216 盘前显式当日查询返回前收日。ui217 双屏确认历史与上一交易日分列，双角色拒绝错日，g217 17项。r214 雷达撤回后窗口偏移等6项失败，g215 误拒未来尾行前有效历史。修复后 g216 雷达281项通过。C38 · radar86after 286/295 跨日拦截，实页查16日、拒19日、返回17日。 r86view/edit 390触控、1440鼠标。",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "codeOrProofEntry": "src/core/radar-public-lifecycle.js:12",
+      "reviewRecord": true,
+      "reviewSubject": "R06 跨交易日数据隔离 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-scope205.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-scope205.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R07",
+      "acceptanceObject": "R07 进度真实性门禁 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "Muse冻结迁移 72 行 · 待真实业务验证",
+      "originalBoundary": "真实运行证据待后台，取得新版真实页面及结果证据",
+      "codeOrProofEntry": "src/core/radar-scan-readout.js:9",
+      "reviewRecord": true,
+      "reviewSubject": "R07 进度真实性门禁 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补非空信号与原行情、雷达进度的同批联动。",
+      "proofs": [
+        "fayo-1149-radar-native.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-radar-native.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R08",
+      "acceptanceObject": "R08 策略命中去重 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "C38 · radar86after 120/164 同规则去重及共享报价不计独立票。 r86view/edit 390触控、1440鼠标。",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "codeOrProofEntry": "src/core/radar-rule-execution.js:8",
+      "reviewRecord": true,
+      "reviewSubject": "R08 策略命中去重 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-radar191.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-radar191.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R09",
+      "acceptanceObject": "R09 策略版本区分 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "C38 · radar86after 67/166 版本隔离；origin86green 40 修顶部详情丢引用和合并错配。 r86view/edit 390触控、1440鼠标。",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "codeOrProofEntry": "src/core/radar-rule-execution.js:8",
+      "reviewRecord": true,
+      "reviewSubject": "R09 策略版本区分 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-scope205.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-scope205.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R13",
+      "acceptanceObject": "R13 六大策略完整识别 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "C38 · radar86after 131/144/203 六形态原路径与身份，缺公开事件。 r86view/edit 390触控、1440鼠标。",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "codeOrProofEntry": "src/core/radar-pattern-execution.js:24",
+      "reviewRecord": true,
+      "reviewSubject": "R13 六大策略完整识别 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-patterns195.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-patterns195.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R14",
+      "acceptanceObject": "R14 实时运行日志 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "C38 · radar86after 228/293 恢复日志，页面本进程未记录事件。 r86view/edit 390触控、1440鼠标。",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "codeOrProofEntry": "src/core/radar-scan-readout.js:9",
+      "reviewRecord": true,
+      "reviewSubject": "R14 实时运行日志 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-radar202.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-radar202.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "R15",
+      "acceptanceObject": "R15 动态策略扫描界面 · Radar→原24项对应（高级/详情按需展开）",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "C38 · radar86after 210/283 实算与处理分开，队列过时不认证；未观测进行中批次。 r86view/edit 390触控、1440鼠标。",
+      "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "codeOrProofEntry": "src/server/opportunity-radar.js:27",
+      "reviewRecord": true,
+      "reviewSubject": "R15 动态策略扫描界面 · Radar→原24项对应（高级/详情按需展开）",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-radar202.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-radar202.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "REVIEW04",
+      "acceptanceObject": "04 跌停分析 · 复盘绩效→13项目录→跌停分析",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "C37 rv92/rv94archive/rv96log 390触控、1440鼠标，两角色。缺跌停总数与逐股档案；原组件现场列明原因、板块和连续跌停不可判，未用2615家下跌替代。",
+      "originalBoundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "codeOrProofEntry": "src/core/limit-review-pool.js:4",
+      "reviewRecord": true,
+      "reviewSubject": "04 跌停分析 · 复盘绩效→13项目录→跌停分析",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补跌停原因逐股真实来源。",
+      "proofs": [
+        "fayo-1149-pool-recovered.json",
+        "fayo-1149-continuation-recovered.json",
+        "fayo-1149-closing-continuation.json",
+        "fayo-1149-down-archive.json",
+        "fayo-1149-close-supplier-budget.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-pool-recovered.json",
+        "fayo-1149-continuation-recovered.json",
+        "fayo-1149-closing-continuation.json",
+        "fayo-1149-down-archive.json",
+        "fayo-1149-close-supplier-budget.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "REPORT03",
+      "acceptanceObject": "全部卡片逐项验收清单",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "阶段记录 40卡原要求",
+      "originalBoundary": "四环境操作只证明打开，未签收全指标。",
+      "codeOrProofEntry": "public/nova/muse-live.js:65（报告输入）",
+      "reviewRecord": true,
+      "reviewSubject": "原台账索引 fayo-1149-close-audit.json,fayo-1149-export-integrity.json,fayo-1149-export-reconciliation.json",
+      "reviewDecision": "复用原台账既有证据文件，不重复开发",
+      "reviewMissing": "",
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-export-integrity.json",
+        "fayo-1149-export-reconciliation.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-export-integrity.json",
+        "fayo-1149-export-reconciliation.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "已有证据文件，复用 fayo-1149-development.json 对应 *Proof 索引（禁止重复开发）",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "REPORT12",
+      "acceptanceObject": "问题、根因、修复及验证",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "阶段记录 HANDOFF.md 与测试包",
+      "originalBoundary": "见修复记录与证据包，未签收全部业务。",
+      "codeOrProofEntry": "server.js:8（报告输入）",
+      "reviewRecord": true,
+      "reviewSubject": "原台账索引 fayo-1149-fixes216.json",
+      "reviewDecision": "复用原台账既有证据文件，不重复开发",
+      "reviewMissing": "",
+      "proofs": [
+        "fayo-1149-fixes216.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-fixes216.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "已有证据文件，复用 fayo-1149-development.json 对应 *Proof 索引（禁止重复开发）",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "REPORT13",
+      "acceptanceObject": "未通过与未完成及解决方案",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "阶段记录 各卡整改及复验列",
+      "originalBoundary": "持续补原数据及档案。实发、部署等须另获授权。",
+      "codeOrProofEntry": "server.js:8（报告输入）",
+      "reviewRecord": true,
+      "reviewSubject": "原台账索引 fayo-1149-export-integrity.json,fayo-1149-remaining195.json",
+      "reviewDecision": "复用原台账既有证据文件，不重复开发",
+      "reviewMissing": "",
+      "proofs": [
+        "fayo-1149-export-integrity.json",
+        "fayo-1149-remaining195.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-export-integrity.json",
+        "fayo-1149-remaining195.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "已有证据文件，复用 fayo-1149-development.json 对应 *Proof 索引（禁止重复开发）",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "SYS01",
+      "acceptanceObject": "交易日历、盘前中后及节假日切换",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "dbe7fc4，外置日历待核；red190→g194 开盘、午休、跨日、倒拨、节假日、未来日和并发验证。空日已探测误报 before191→after191 修正，档案与实时分列。",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "codeOrProofEntry": "src/core/a-share-calendar.js:12",
+      "reviewRecord": true,
+      "reviewSubject": "交易日历、盘前中后及节假日切换",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补原运行时自然跨日与休市切换证据。",
+      "proofs": [
+        "fayo-1149-calendar-boundaries.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-calendar-boundaries.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "SYS02",
+      "acceptanceObject": "禁止跨日污染、休市误扫与旧值回写",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "12月18日见 HANDOFF 量化评分与全量排名同步校验，撤回保留旧游标与归档。12月18日见 HANDOFF 竞价与动量延迟提交，撤换来源不写评分，缺档双宽观察，实盘待验。54c99c3；red193 旧池覆盖来源，g194 补读中旧日和换池后旧原因均拒绝。ladder191 390和1440各48条及38组，历史复盘。",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "codeOrProofEntry": "src/core/a-share-calendar.js:12",
+      "reviewRecord": true,
+      "reviewSubject": "禁止跨日污染、休市误扫与旧值回写",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补原运行时自然跨日与休市切换证据。",
+      "proofs": [
+        "fayo-1149-candidate-window.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-candidate-window.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "SYS32",
+      "acceptanceObject": "升级时自动回归功能、字段、策略及接口",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "077c6d5 远端四检查，整轮待核",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "codeOrProofEntry": "scripts/run-full-regression.sh（关联范围）",
+      "reviewRecord": true,
+      "reviewSubject": "升级时自动回归功能、字段、策略及接口",
+      "reviewDecision": "待补证",
+      "reviewMissing": "按最终候选版本核升级回归、原型哈希及检查结论。",
+      "proofs": [
+        "fayo-1149-upgrade-replay.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-upgrade-replay.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "UI02",
+      "acceptanceObject": "核仓库原型字节及预览哈希、PR最终检查",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "#1146 冻结资料，交接哈希不能替代最新公网核对",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "codeOrProofEntry": "fd1d898 docs/validation/fayo-ui-handoff-20261217/index.html",
+      "reviewRecord": true,
+      "reviewSubject": "核仓库原型字节及预览哈希、PR最终检查",
+      "reviewDecision": "待补证",
+      "reviewMissing": "按最终候选版本核升级回归、原型哈希及检查结论。",
+      "proofs": [
+        "fayo-1149-prototype-identity.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-prototype-identity.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "UI12",
+      "acceptanceObject": "C07到C11、C25设置及风险巡检写入回执迁移",
+      "originalCheckState": "处理中",
+      "evidenceOrStatus": "c366107 仅原页面写",
+      "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+      "codeOrProofEntry": "public/nova/operations.js:27",
+      "reviewRecord": true,
+      "reviewSubject": "原台账索引 fayo-1149-channel-entry.json,fayo-1149-channel217.json,fayo-1149-declaration-terms.json,fayo-1149-detail-inspection.json,fayo-1149-frozen-inspection.json,fayo-1149-holding-mute.json,fayo-1149-logs239.json,fayo-1149-paper-revisions-193.json,fayo-1149-policy-start.json,fayo-1149-policy247.json,fayo-1149-push-policy.json",
+      "reviewDecision": "复用原台账既有证据文件，不重复开发",
+      "reviewMissing": "",
+      "proofs": [
+        "fayo-1149-channel-entry.json",
+        "fayo-1149-channel217.json",
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-detail-inspection.json",
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-holding-mute.json",
+        "fayo-1149-logs239.json",
+        "fayo-1149-paper-revisions-193.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-policy247.json",
+        "fayo-1149-push-policy.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-channel-entry.json",
+        "fayo-1149-channel217.json",
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-detail-inspection.json",
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-holding-mute.json",
+        "fayo-1149-logs239.json",
+        "fayo-1149-paper-revisions-193.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-policy247.json",
+        "fayo-1149-push-policy.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "已有证据文件，复用 fayo-1149-development.json 对应 *Proof 索引（禁止重复开发）",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    },
+    {
+      "id": "MD36",
+      "acceptanceObject": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+      "originalCheckState": "等待外部",
+      "evidenceOrStatus": "12/18 14:44 用户正式确认分层验收。基础10分钟与定向5–10秒独立，15秒保留实时门禁。原15秒历史诊断保留，不作为全市场阻断。详见 HANDOFF 分层验收。12/18 隔离复核。同源单份迟到冲突可撤回已存端点，午间末秒只作历史观察。未签重点间隔。 12/18 同刻补齐批。原重点缓存按严格 300 秒配对另列端点、接收和记录编号。未放行策略、通知或实际时效。 12/18 逐源核验。合格名册及四输入只占剩余观察位，原判据不得放宽。实际重点批 0，未验证节拍。 12/18 7423897 后续批。复用 220 位轮转，接入当日公开命中、活动观察和申报持仓。5 秒发车，按真实相邻同股同源取价评估。旧进程无重点批实收样本。 12/18 d9d9504 后续批。修正被拦首批和补查的归因，尚无 5 秒采集实证。 12/18 午间核验 7409dde 后续批。截至午间未见重点批次，无法比较首笔合格价领先及 5 秒实际间隔，未启用插队。 12月18日见 HANDOFF 涨速面板焦点撤回、源时点过期和未知/零值分态。12月18日见 HANDOFF 异动同源端点撤回与 C38 单列计数，盘中待验。fast-stock-moves MIN_GAP_MS=5000 是比较间隔。C38两身份两宽度未见可比时点。原fast-stock-moves补同源间隔、重复时点及到达和等待过期分项，target36b 77项通过。原采集拒绝归因green37b 126项，runtime37 80项；12/17存档5581行到达已过期，未发布，非盘中签收。。事件到达、常规批次、首个有效重点价须同票实测，未启用插队。 12/18 盘后 #1148 工程复核。原 tick 第 95 秒退出已复现。仅同批连续合格的观察席位可续至精确 300 秒，未改变 90 秒提名或 220 位上限。未测实收。 12/18 盘后。重点批内存投影隔离身份，不延长原钟。待自然盘中核验。",
+      "originalBoundary": "重点股每 5–10 秒定向批量实收，按同股同源时点、延迟、漏轮及轮转核验。全市十五秒仅作诊断。",
+      "codeOrProofEntry": "src/core/fast-stock-moves.js:11 / tests/batch-quote-publication.test.js / src/core/monitor-capacity.js",
+      "reviewRecord": true,
+      "reviewSubject": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+      "reviewDecision": "待补证",
+      "reviewMissing": "补同股同源连续更新间隔、延迟及重复时钟隔离。",
+      "proofs": [
+        "fayo-1149-history-circuit.json",
+        "fayo-1149-closing-window.json",
+        "fayo-1149-final-hour.json",
+        "fayo-1149-intraday-108.json",
+        "fayo-1149-scan-storage.json",
+        "fayo-1149-pool-session.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-afternoon-base.json",
+        "fayo-1149-focus-afternoon.json",
+        "fayo-1149-focus-order.json"
+      ],
+      "proofsExist": [
+        "fayo-1149-history-circuit.json",
+        "fayo-1149-closing-window.json",
+        "fayo-1149-final-hour.json",
+        "fayo-1149-intraday-108.json",
+        "fayo-1149-scan-storage.json",
+        "fayo-1149-pool-session.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-afternoon-base.json",
+        "fayo-1149-focus-afternoon.json",
+        "fayo-1149-focus-order.json"
+      ],
+      "proofsAllExist": true,
+      "evidenceSupplement": "",
+      "recheck": "按该项自身原验收条件逐项复核，未叠加其他任务的验收条件；复用原台账既有证据索引，未重复开发；未签收、未改台账、未重复计数",
+      "disposition": "submit-to-ayin",
+      "criteriaScope": "own-original-criteria-only",
+      "noStackedCriteria": true,
+      "noRepeatedDevelopment": true,
+      "submittedTo": "阿音（技术裁决与验收）"
+    }
+  ],
+  "verification": {
+    "ledger": "docs/validation/fayo-168-20261217/items.csv",
+    "developmentLedger": "docs/validation/fayo-1149-development.json",
+    "originalReviewIndex": "docs/validation/fayo-1149-candidate-review-84.json",
+    "priorRecheck": "docs/validation/fayo-unified-ruling-candidate-recheck-20261225.json",
+    "everyProofFileExists": true,
+    "acceptanceCriteriaUnchanged": true
+  },
+  "boundaries": [
+    "不叠加其他任务的验收条件；每项仅按自身原独立验收对象与核对状态复核",
+    "REPORT03/REPORT12/REPORT13/UI12 复用原台账对应索引，禁止重复开发",
+    "证据充分者仅提交技术签收，最终签收由阿音裁定；不擅自签收",
+    "949 项已签收不重做，1229 项六类分母与原验收标准不变，不重复计数",
+    "零新增费用、不合并 dev、不部署、不实发、不实盘交易、不改正式策略权重/阈值"
+  ]
+}

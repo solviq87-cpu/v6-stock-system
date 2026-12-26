@@ -1,0 +1,12 @@
+{
+  "V6_BO/src/core/learning-outcome-integrity.js": {
+    "archive": "983c08ad7fed519a0b4c951975893efd2713ebbf392f60fbf301d61206aee8ce",
+    "audits": [
+      "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24"
+    ],
+    "base": "15b4ef8248a2f4fd9ca328771505b7738942469ca9da6a44fda9aaad622a028d",
+    "candidate": "bbc8cd0a4fd637393d7a7c9a550fbdc17d8d8369446143b1ba6829b5a9977c80",
+    "candidateSource": "4d83e93720024061b8505e5c3f62f4246ce16e48",
+    "source": "1e9469d84063fbc5449cd0c56b59e9b3d5f9d639"
+  }
+}

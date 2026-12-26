@@ -6,14 +6,58 @@
  */
 const {aShareCalendarAgeDays}=require('./a-share-calendar');
 const {runtimeProjection}=require('./fayo-final-model-review');
+const {evaluateFactorHealth}=require('./factor-health');
 const MIN_INTERVAL=30000,MAX_INTERVAL=3600000;
+// Reuse the ORIGINAL frozen input-quality diagnostic contract verbatim. This
+// consumer never recomputes health, never invents a second learning state and
+// never turns a missing/insufficient sample into a bad factor or a zero score.
+const FACTOR_HEALTH_MODE='factor-health-diagnostic';
+const FACTOR_HEALTH_STATUSES=['insufficient-data','watch','within-thresholds'];
+const FACTOR_HEALTH_REASONS=['insufficient-samples','low-coverage','mean-shift'];
+const FACTOR_HEALTH_GATE='market-shock-learning-gate';
+const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const seal=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const validMs=x=>Number.isSafeInteger(x)&&x>0&&Number.isFinite(new Date(x).getTime());
 const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
  Number.isFinite(Date.parse(x+'T00:00:00Z'))&&
  new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
+// A sealed factor-health-input diagnostic (or its frozen baseline + current
+// snapshot) is projected read-only into this existing operator health receipt.
+function projectFactorHealth(input,now){
+ if(input===null||input===undefined)return null;
+ let d=input;
+ if(record(input)&&record(input.frozen)&&record(input.snapshot))
+  d=evaluateFactorHealth(input.frozen,input.snapshot,
+   {now:input.now??now,...(Object.hasOwn(input,'marketContext')?{marketContext:input.marketContext}:{})});
+ const bad=()=>{throw Error('因子健康诊断协议或权限无效，拒绝推断输入质量');};
+ if(!record(d)||d.schemaVersion!==1||d.mode!==FACTOR_HEALTH_MODE||
+    d.canTrade!==false||d.weightsChanged!==false||d.verifiedLive!==false||
+    d.prospectiveCertified!==false||!validMs(d.generatedAt)||d.generatedAt>now||
+    !validMs(d.asOf)||d.asOf>d.generatedAt||!seal(d.baselineFingerprint)||
+    !seal(d.snapshotFingerprint)||!Array.isArray(d.factors)||
+    !d.factors.length||d.factors.length>100)bad();
+ const counts=Object.fromEntries(FACTOR_HEALTH_STATUSES.map(s=>[s,0])),reasons=new Set();
+ for(const f of d.factors){
+  if(!record(f)||!FACTOR_HEALTH_STATUSES.includes(f.status)||
+     !Array.isArray(f.reasons)||f.reasons.some(r=>!FACTOR_HEALTH_REASONS.includes(r)))bad();
+  counts[f.status]++;for(const r of f.reasons)reasons.add(r);
+ }
+ const gate=d.learningGate;
+ if(gate!==undefined&&(!record(gate)||gate.schemaVersion!==1||gate.mode!==FACTOR_HEALTH_GATE||
+    typeof gate.deferLearningUpdate!=='boolean'||gate.weightsChanged!==false||
+    gate.canTrade!==false||!['unverified','observed-unverified'].includes(gate.status)))bad();
+ return Object.freeze({mode:d.mode,asOf:d.asOf,generatedAt:d.generatedAt,
+  baselineFingerprint:d.baselineFingerprint,snapshotFingerprint:d.snapshotFingerprint,
+  factorCount:d.factors.length,insufficientDataCount:counts['insufficient-data'],
+  watchCount:counts.watch,withinThresholdsCount:counts['within-thresholds'],
+  reasons:Object.freeze([...reasons]),
+  learningGateStatus:gate?.status??'not-supplied',
+  learningDeferred:gate?.deferLearningUpdate===true,
+  inputQualityVerified:false,weightsChanged:false,canTrade:false,readOnly:true});
+}
 function assessShadowRuntimeHealth({now=Date.now(),signalDays=[],
  reportFilesPresent=[],pulse=null,budget=null,accepted=null,trial=null,
- registration=null,cooldown=null,manifestFingerprint=null}={}){
+ registration=null,cooldown=null,manifestFingerprint=null,factorHealth=null}={}){
  if(!validMs(now)||!Array.isArray(signalDays)||signalDays.length<36||
     signalDays.length>400||!Array.isArray(reportFilesPresent)||
     reportFilesPresent.length!==signalDays.length||
@@ -51,7 +95,15 @@ function assessShadowRuntimeHealth({now=Date.now(),signalDays=[],
   budgetState==='trial-budget-exhausted'?'research-budget-paused':
   !accepted&&!trial?'no-sealed-research-version':
   registration?'candidate-registration-present':'research-history-present';
+ const factorInputHealth=projectFactorHealth(factorHealth,now);
+ const runtimeReceipt=runtimeProjection(pulse,manifestFingerprint,now);
  const issues=[];
+ if(factorInputHealth){
+  if(factorInputHealth.insufficientDataCount)issues.push('factor-input-insufficient-data');
+  if(factorInputHealth.watchCount)issues.push('factor-input-watch');
+  for(const reason of factorInputHealth.reasons)issues.push('factor-input-'+reason);
+  if(factorInputHealth.learningDeferred)issues.push('market-shock-learning-deferred');
+ }
  if(heartbeat.status==='not-observed')issues.push('no-observed-watch-heartbeat');
  if(heartbeat.status==='heartbeat-stale')issues.push('watch-heartbeat-stale');
  if(heartbeat.status==='recent-tick-failure')issues.push('watch-tick-error');
@@ -62,12 +114,18 @@ function assessShadowRuntimeHealth({now=Date.now(),signalDays=[],
  if(!accepted&&!trial)issues.push('no-sealed-research-version');
  if(registration&&registration.latestFrozenSignalDay===lastManifestSignalDay)
   issues.push('candidate-awaits-post-registration-signals');
+ if(runtimeReceipt.status==='invalid-runtime-receipt')
+  issues.push('invalid-runtime-receipt');
+ if(runtimeReceipt.status==='manifest-unmatched-or-unknown')
+  issues.push('runtime-manifest-unmatched');
  const status=missingReportCount?'missing-research-evidence':
   budgetState==='trial-budget-exhausted'?'research-budget-paused':
   researchState==='research-decay-cooldown'?'research-decay-paused':
   heartbeat.status==='heartbeat-stale'?'watch-heartbeat-stale':
   heartbeat.status==='recent-tick-failure'?'watch-tick-failed':
   heartbeat.status==='not-observed'?'watch-not-confirmed':
+  runtimeReceipt.status==='invalid-runtime-receipt'||
+  runtimeReceipt.status==='manifest-unmatched-or-unknown'?'watch-not-confirmed':
   calendarAgeDays>=7?'research-calendar-age-needs-review':
   'recent-heartbeat-only-not-live-certified';
  return {schemaVersion:1,mode:'v6-factor-shadow-runtime-health-v1',
@@ -82,7 +140,8 @@ function assessShadowRuntimeHealth({now=Date.now(),signalDays=[],
    trial?.lastObservationDay??null,
   registrationStatus:registration?'sealed-candidate-present':'none',
   researchState,budgetState,remainingTrialBudget:budget?.remainingTrials??null,
-  heartbeat,runtimeReceipt:runtimeProjection(pulse,manifestFingerprint,now),issues,readOnly:true,verifiedLive:false,
+  heartbeat,runtimeReceipt,issues,
+  factorInputHealth,readOnly:true,verifiedLive:false,
   trainingProgressCertified:false,canTrain:false,canTrade:false,
   productionWeightsChanged:false};
 }

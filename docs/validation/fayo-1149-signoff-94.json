@@ -1,0 +1,38 @@
+{
+  "batch": "1149-94",
+  "reviewedCommit": "58b8e08d8536c29d2bc1ba0d95ed98eae3e751f6",
+  "reviewedAt": "2026-12-22T17:21:14+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "RT100 现有个股新闻风险路由。",
+  "impactReview": "复用 600418 原始新闻命中与匿名、重复参数、方法及越权拒绝证据。原页面使用相同 newsRiskFacts 核验，不增加网络请求，FD046 回放与第 92 批逐字一致。",
+  "testedSHA256": {
+    "V6_BO/public/nova/tianshu.html": "569e6532d2210c552294a52511bf3e6872d39d088a6d757964434dc6a5cc7775",
+    "V6_BO/public/nova/news-risk-receipt.mjs": "a15d252a55483782f6d347e5993ea91dce98eea429171f65450cc462aa5780f9",
+    "V6_BO/server.js": "1ac4127fce0f4ad769eaa1043273656c3d15f6a897106241ac94ff9bdeba006a",
+    "V6_BO/scripts/verify-1149-stock-news.py": "d11dfbbeac02b7f6bb9c4470939d813da9072bbe5e8fe43d759d3e715325f94a"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-stock-news.json": "7b49f758e46e64d3fbaad50b526fdb6b7b263b824af869f1bc8450e80414e1ec",
+    "fayo-1149-news-receipts.json": "90ef826585b62120b9f6dd5839f5814b21724f51670c6930408bf94a53d85e3c",
+    "fayo-1149-stockrisk-scope.json": "b267a7dba49ffa887706d281681fcb5c0a75ded97291388169caeeacb3a429f7",
+    "fayo-1149-flow-reason.json": "7361e5545bb5785a57e2c69a3b2c75d348eb9cc665bf957094fe6c0c5a6ab3e8"
+  },
+  "items": [
+    {
+      "id": "RT100",
+      "subject": "/api/stock-news-risk 路由权限及异常边界 GET V",
+      "group": "个股新闻风险",
+      "decision": "正式验收",
+      "finding": "603069 两栏新闻来源与时间、不能判定安全提示已在桌面编辑和触控查看实点核对，切换002617时断网不残留旧结论，恢复重读后到期清旧。原600418真实利空按事件哈希、首次留存及发布时间核对。",
+      "evidence": [
+        "fayo-1149-stock-news.json",
+        "fayo-1149-news-receipts.json",
+        "fayo-1149-stockrisk-scope.json",
+        "fayo-1149-flow-reason.json"
+      ],
+      "exception": "仅验原路由。过期使用加速浏览器时钟，未认证公告全覆盖、真实通知或推荐许可。"
+    }
+  ]
+}

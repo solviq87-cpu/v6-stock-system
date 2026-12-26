@@ -82,7 +82,13 @@ function appendEvidence(root,evidence,{clock=Date.now}={}) {
   const date=day(evidence.triggerAt),dir=safePath(path.join(privateRoot,date,evidence.code));
   fs.mkdirSync(dir,{recursive:true,mode:0o700});
   const file=path.join(dir,evidence.signalId+'.json');
-  if(fs.existsSync(file)){const old=readFile(file);if(old.evidence.evidenceFingerprint!==evidence.evidenceFingerprint)throw Error('信号证据标识冲突');return {signalId:evidence.signalId,reused:true,status:'archived'};}
+  function reuseExisting(){
+    const old=readFile(file).evidence;
+    if(old.signalId!==evidence.signalId||old.evidenceFingerprint!==evidence.evidenceFingerprint)
+      throw Error('信号证据标识冲突');
+    return {signalId:evidence.signalId,reused:true,status:'archived'};
+  }
+  if(fs.existsSync(file))return reuseExisting();
   // Do not rewrite a historical record. Only new writes are subject to
   // current semantic review, so legitimate partial observations are retained.
   const review=reviewProductionSignalEvidence(evidence);
@@ -91,8 +97,20 @@ function appendEvidence(root,evidence,{clock=Date.now}={}) {
   let bytes=0;for(const name of names)bytes+=fs.lstatSync(path.join(dir,name)).size;
   const payload={schemaVersion:1,recordedAt,evidence},event={...payload,archiveHash:hash(payload)},raw=JSON.stringify(event);
   if(names.length>=MAX_RECORDS||bytes+Buffer.byteLength(raw)>MAX_BYTES||Buffer.byteLength(raw)>MAX_FILE)throw Error('信号证据归档达到容量上限');
-  const temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd;
-  try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;fs.linkSync(temp,file);}catch(error){if(error.code!=='EEXIST')throw error;readFile(file);}finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch{}}
+  const temp=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';let fd,created=false;
+  try{
+    fd=fs.openSync(temp,'wx',0o600);created=true;
+    fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;
+    try{fs.linkSync(temp,file);}
+    catch(error){
+      if(error.code!=='EEXIST')throw error;
+      // A peer published first. Verify its original before reporting reuse.
+      return reuseExisting();
+    }
+  }finally{
+    if(fd!==undefined)fs.closeSync(fd);
+    if(created)try{fs.unlinkSync(temp);}catch{}
+  }
   const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
   return {signalId:evidence.signalId,reused:false,status:'archived'};
 }

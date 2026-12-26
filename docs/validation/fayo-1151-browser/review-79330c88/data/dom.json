@@ -1,0 +1,155 @@
+{
+  "task": "C26",
+  "revision": "79330c887717589ad616d877f7855ad2f4033106",
+  "files": {
+    "session36/observations/600884/180b178a7b5afb953947fdd4c4c70297553720586c0bf66ac6380d2f40a8a3aa/000001.json": "a8f19c9aa5a5083a15bcd266b1a2bbcd71c65f6339fbd94ec3ddec3db56c2b4b",
+    "session36/observations/source-responses/53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61.json": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61",
+    "close22/observations/600884/18a1bd4e10906323890b479c06a937bcbfd9478aa5c53bbe3cb706a27de9f8f1/000001.json": "3ecc8b9c8101abafba4463f2a28c4d09ac1f5676a3efba80e354866b9d006a03",
+    "close22/observations/source-responses/37d4871d4ac5ef891c53cbaed66353a64d27a93c138ad9aadc5b792bb20ca087.json": "37d4871d4ac5ef891c53cbaed66353a64d27a93c138ad9aadc5b792bb20ca087"
+  },
+  "paths": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "calls": [
+        [
+          "/api/research/risk-center?advanced=1",
+          "GET"
+        ],
+        [
+          "/api/research/agent-status",
+          "GET"
+        ],
+        [
+          "/api/research/capabilities",
+          "GET"
+        ],
+        [
+          "/api/research/learning-runtime",
+          "GET"
+        ],
+        [
+          "/api/research/news-evidence",
+          "GET"
+        ],
+        [
+          "/api/research/public-sectors",
+          "GET"
+        ],
+        [
+          "/api/research/stock-observation-status",
+          "GET"
+        ],
+        [
+          "/api/research/stock-observations?symbol=600884&provider=sina&view=bars",
+          "GET"
+        ],
+        [
+          "/api/research/stock-observations?symbol=600884&provider=tencent",
+          "GET"
+        ]
+      ],
+      "observations": [
+        {
+          "url": "/api/research/stock-observations?symbol=600884&provider=sina&view=bars",
+          "status": 200,
+          "bars": 120,
+          "day": "2026-12-21",
+          "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+          "rawHash": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61",
+          "readOnly": true
+        },
+        {
+          "url": "/api/research/stock-observations?symbol=600884&provider=tencent",
+          "status": 200,
+          "bars": 120,
+          "day": "2026-12-22",
+          "observationHash": "eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f",
+          "rawHash": "37d4871d4ac5ef891c53cbaed66353a64d27a93c138ad9aadc5b792bb20ca087",
+          "readOnly": true
+        }
+      ],
+      "providerSwitchCleared": true,
+      "symbolSwitchCleared": true,
+      "cancelledWrites": 0
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "calls": [
+        [
+          "/api/research/risk-center?advanced=1",
+          "GET"
+        ],
+        [
+          "/api/research/agent-status",
+          "GET"
+        ],
+        [
+          "/api/research/capabilities",
+          "GET"
+        ],
+        [
+          "/api/research/learning-runtime",
+          "GET"
+        ],
+        [
+          "/api/research/news-evidence",
+          "GET"
+        ],
+        [
+          "/api/research/public-sectors",
+          "GET"
+        ],
+        [
+          "/api/research/stock-observation-status",
+          "GET"
+        ],
+        [
+          "/api/research/stock-observations?symbol=600884&provider=sina&view=bars",
+          "GET"
+        ],
+        [
+          "/api/research/stock-observations?symbol=600884&provider=tencent",
+          "GET"
+        ]
+      ],
+      "observations": [
+        {
+          "url": "/api/research/stock-observations?symbol=600884&provider=sina&view=bars",
+          "status": 200,
+          "bars": 120,
+          "day": "2026-12-21",
+          "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+          "rawHash": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61",
+          "readOnly": true
+        },
+        {
+          "url": "/api/research/stock-observations?symbol=600884&provider=tencent",
+          "status": 200,
+          "bars": 120,
+          "day": "2026-12-22",
+          "observationHash": "eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f",
+          "rawHash": "37d4871d4ac5ef891c53cbaed66353a64d27a93c138ad9aadc5b792bb20ca087",
+          "readOnly": true
+        }
+      ],
+      "providerSwitchCleared": true,
+      "symbolSwitchCleared": true,
+      "cancelledWrites": 0
+    },
+    {
+      "width": 1440,
+      "role": "view",
+      "calls": []
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "calls": []
+    }
+  ],
+  "archiveUnchanged": true,
+  "completed": 1798270000282,
+  "pushCalls": 0
+}

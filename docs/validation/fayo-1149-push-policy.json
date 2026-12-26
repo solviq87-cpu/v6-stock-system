@@ -1,0 +1,169 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "revision": 0,
+      "writable": true,
+      "daily": 15,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": false,
+      "serverDaily": 15,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "read",
+      "hash": "09308bb1fb426d146cc623d8d676b62dc3f7926d508ff958fb939fd04d262b8f"
+    },
+    {
+      "width": 1440,
+      "revision": 1,
+      "writable": true,
+      "daily": 0,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": false,
+      "serverDaily": 0,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "save",
+      "hash": "56d5a050b01540f54ffbcce66fc01ad6441ed27139b9c4623f5987198cc3494c"
+    },
+    {
+      "width": 1440,
+      "revision": 2,
+      "writable": true,
+      "daily": 7,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": false,
+      "serverDaily": 7,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "omit-cfgSet",
+      "hash": "eaa8c9e60d219d7661b69687131b711531d45fe840e38ca881b01d25c47379c0"
+    },
+    {
+      "width": 1440,
+      "revision": 3,
+      "writable": true,
+      "daily": 0,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": false,
+      "serverDaily": 0,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "omit-revision",
+      "hash": "56d5a050b01540f54ffbcce66fc01ad6441ed27139b9c4623f5987198cc3494c"
+    },
+    {
+      "width": 1440,
+      "revision": 4,
+      "writable": true,
+      "daily": 7,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": false,
+      "serverDaily": 7,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "omit-investmentAssistant",
+      "hash": "eaa8c9e60d219d7661b69687131b711531d45fe840e38ca881b01d25c47379c0",
+      "readControl": "missingRange"
+    },
+    {
+      "width": 390,
+      "revision": 5,
+      "writable": true,
+      "daily": 0,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": true,
+      "serverDaily": 0,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "read",
+      "hash": "6c748980f9be5040256cd8b1564788d14105d1aa4e71d07870a165aaba27a11d"
+    },
+    {
+      "width": 390,
+      "revision": 6,
+      "writable": true,
+      "daily": 7,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": true,
+      "serverDaily": 7,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "save",
+      "hash": "3aa15d538b75cd4ed0e80e7393d534e10e2682ded7f61d6e1ebb889b2b4d78ca"
+    },
+    {
+      "width": 390,
+      "revision": 7,
+      "writable": true,
+      "daily": 0,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": true,
+      "serverDaily": 0,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "omit-cfgRange",
+      "hash": "6c748980f9be5040256cd8b1564788d14105d1aa4e71d07870a165aaba27a11d"
+    },
+    {
+      "width": 390,
+      "revision": 8,
+      "writable": true,
+      "daily": 7,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": true,
+      "serverDaily": 7,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "omit-writable",
+      "hash": "3aa15d538b75cd4ed0e80e7393d534e10e2682ded7f61d6e1ebb889b2b4d78ca"
+    },
+    {
+      "width": 390,
+      "revision": 9,
+      "writable": true,
+      "daily": 0,
+      "settings": 5,
+      "ranges": 10,
+      "digestSilent": true,
+      "serverDaily": 0,
+      "cards": [
+        "C07",
+        "C25"
+      ],
+      "phase": "omit-investmentAssistant",
+      "hash": "6c748980f9be5040256cd8b1564788d14105d1aa4e71d07870a165aaba27a11d",
+      "readControl": "readonly"
+    }
+  ],
+  "isolated": true,
+  "notifications": 0,
+  "errors": []
+}

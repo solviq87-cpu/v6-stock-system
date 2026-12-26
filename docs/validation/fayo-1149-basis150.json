@@ -1,0 +1,61 @@
+{
+  "mode": "historical-only",
+  "rawHash": "91eb3c3f02ce435677943cc573e3cf78f5f2142b38541d094bdbec8c0d629f01",
+  "previousUnadjusted": 1512,
+  "rawAt": 1797721953652,
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "review": {
+        "status": "aligned",
+        "code": "600519",
+        "tradeDate": "2026-12-18",
+        "previousDay": "2026-12-17",
+        "source": "tencent",
+        "quoteRecordId": "99ad71c3610de923c1eb58d14015a91ada4b76da60d3f0e0d7b4b7d2287cefff",
+        "quoteAt": 1797581693000,
+        "receivedAt": 1797721618294,
+        "historyReceivedAt": 1797721620572,
+        "preClose": 1486.4,
+        "adjustedPrevious": 1486.4,
+        "price": 1516.44,
+        "adjustedClose": 1516.44,
+        "reportedPct": 2.02,
+        "changePct": 2.02,
+        "label": "XD",
+        "retrospective": true,
+        "canTrade": false,
+        "canNotify": false,
+        "canTrain": false
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "review": {
+        "status": "aligned",
+        "code": "600519",
+        "tradeDate": "2026-12-18",
+        "previousDay": "2026-12-17",
+        "source": "tencent",
+        "quoteRecordId": "99ad71c3610de923c1eb58d14015a91ada4b76da60d3f0e0d7b4b7d2287cefff",
+        "quoteAt": 1797581693000,
+        "receivedAt": 1797721618294,
+        "historyReceivedAt": 1797721620572,
+        "preClose": 1486.4,
+        "adjustedPrevious": 1486.4,
+        "price": 1516.44,
+        "adjustedClose": 1516.44,
+        "reportedPct": 2.02,
+        "changePct": 2.02,
+        "label": "XD",
+        "retrospective": true,
+        "canTrade": false,
+        "canNotify": false,
+        "canTrain": false
+      }
+    }
+  ],
+  "notifications": 0
+}

@@ -1,0 +1,89 @@
+{
+  "batch": "1149-45",
+  "reviewedCommit": "b0e5942bc2b051cdd6e59590a3be2c8e0efcac28",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-close-page-expiry.py": "b19869a435a04d5ab32f35ed66de6794ce81e4bdb466b604f0945450f8d22a58",
+    "V6_BO/public/nova/close-scan-panel.mjs": "ea48dbdcb9dac630dd1a9e142bf16a5916117d2d061cc4b3ce2a03a9eb0e3890",
+    "V6_BO/public/nova/tianshu.html": "70b08202a1861cc349f893e73ea060f43c6b28411a01a11e92aab9afb4b51b3b"
+  },
+  "reviewedAt": "2026-12-22T05:13:06+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权批量正式验收，另准仅缺手机实机的项目通过。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅签列出的四个原始对象，移动为浏览器触控视口。未签实机、全市场完整度、自然盘中时效、跨日全策略、历史可成交或 C26 整卡。",
+  "impactReview": "复用既有双角色页面、错误恢复、账户和原市场证据。分页新增读取及点击时的有效期检查，未变更页长、筛选、游标或归档计算。verify-close-page-expiry.py 采用实际收盘档案，仅推进浏览器时钟和延迟响应。回测与导入不使用本批变更的收盘页组件。",
+  "evidenceSHA256": {
+    "fayo-1149-native-pool-pages.json": "41b562643265476a738f172b7d90838e5936e9317b283c5146768e68d7e2a134",
+    "fayo-1149-scan-navigation.json": "ca8bc3600e64c3841176f7326ba913a6ffae900593b5e0060356f0057d284d2b",
+    "fayo-1149-match-pages.json": "1314ef06bef09ee07c2c5113ef74f3817ad699750927ea3ad2dbfddf38085db9",
+    "fayo-1149-close-page-expiry.json": "a9e34dcc1110970342df4920d680ccf0b041c94b57ce411af9bfeaf402e99b5c",
+    "fayo-1149-scan-page-recovery.json": "a013326bce1e7afcdcf711c6402887410f9072ba62fce89e3c8c9174b4138651",
+    "fayo-1149-paging.json": "b1730464d411e7cf967c277781c552b1ce610eeb6e7bd38409e01bb9e32f3ab8",
+    "fayo-1149-chart-continuity.json": "81b5017c893972e7626a778ed5739cdf62bcf07229ca332a5b02d8ae9247cbb6",
+    "fayo-1149-two-scan-routes.json": "510de9833d775683ab3aa7651bbc06841d8ccd7c1df0b6b4d505f2dd97446ec9",
+    "fayo-1149-score-identity.json": "cfbca0deddcc3dd23c09414d8c4ad1463898ddd3438a886192449e7371ef46aa",
+    "fayo-1149-score-close-identity.json": "5b614e8a134ea5fcca3082d9f371cc27eca6ef5999096fa830625da397b7f232",
+    "fayo-1149-recess213.json": "d00f8820459f5d794bf7e7ab501ec664df1373d287e756f73908abb08435c0df",
+    "fayo-1149-paper-history.json": "58b1325d40510f31f496afbdd0a6805dd11804fdfd5af35f656d9de4f61b35ac",
+    "fayo-1149-workbook-import.json": "233a74ed9d16ac116de91c7e172bbe9ba9b984974d9fcf9748aaffaaa4fd459d",
+    "fayo-1149-native-workbook.json": "320ab9d5e3522ad81235a9097950100e54ae2a1b94c53366f81a395beb3cdb34",
+    "fayo-1149-workbook-receipts.json": "67188059864deb8262e5c80a586156582c8ecebbb9c4d25d5415b2d5751e841b",
+    "fayo-1149-c26-links.json": "37d3d9a23339ab8b05d4481f512cb6316cf675de057e80e1be4b61b501415b26"
+  },
+  "items": [
+    {
+      "id": "UI11",
+      "subject": "C03归档分页、跳转、返回、旧请求隔离",
+      "group": "C03 收盘分页",
+      "decision": "正式验收",
+      "finding": "原生双角色 50→100，错批保持原页并重试；打开 300759 同日 100 根日线，返回仍有 100 行。切池后迟到页未改量化页。另核 688192 筛选、浏览器前进后退、页内返回。新批收盘回放在开盘边界撤回已读和迟到页。",
+      "evidence": [
+        "fayo-1149-native-pool-pages.json",
+        "fayo-1149-scan-navigation.json",
+        "fayo-1149-scan-page-recovery.json",
+        "fayo-1149-close-page-expiry.json"
+      ]
+    },
+    {
+      "id": "ACT05",
+      "subject": "分页 · 双端真实操作与状态校验",
+      "group": "双端分页",
+      "decision": "正式验收",
+      "finding": "双角色五页合计 215 只，当批 227 次条件命中，编辑端重试。量化 215、评分 510 的分页分别核对断线重试，日线 240+10 跨页，编辑端另拒绝版本变更。各档案独立核对，未合并跨批样本。",
+      "evidence": [
+        "fayo-1149-match-pages.json",
+        "fayo-1149-paging.json",
+        "fayo-1149-native-pool-pages.json",
+        "fayo-1149-chart-continuity.json",
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-close-page-expiry.json"
+      ]
+    },
+    {
+      "id": "C22",
+      "subject": "历史回测 · 核对任务身份和结果归属，查询取消不能显示已停止后台作业",
+      "group": "历史回测卡片",
+      "decision": "正式验收",
+      "finding": "编辑启动后只停止本页等待，编号保留。查看角色无启动或私有请求，结果同号。单股 39 与九股 351 样本分开，各核 30 条明细。午休任务重启后同号，错归属拒绝。另核离线研究账户恢复、追加与幂等，未签历史成交或策略表现。",
+      "evidence": [
+        "fayo-1149-score-identity.json",
+        "fayo-1149-score-close-identity.json",
+        "fayo-1149-recess213.json",
+        "fayo-1149-paper-history.json"
+      ]
+    },
+    {
+      "id": "FN117",
+      "subject": "workbook · 表格导入 POST /api/research/import-workbook",
+      "group": "C26 表格导入",
+      "decision": "正式验收",
+      "finding": "双宽从冻结入口进入编辑预览，真实名册及收盘摘录切换 600000、600519，旧表拒绝并打开正确证券。查看角色不发导入请求。错格式、超限、空表、未知表、断线重试均留证。仅原清单预览，未写入持仓。",
+      "evidence": [
+        "fayo-1149-workbook-import.json",
+        "fayo-1149-workbook-receipts.json",
+        "fayo-1149-c26-links.json",
+        "fayo-1149-native-workbook.json"
+      ]
+    }
+  ]
+}

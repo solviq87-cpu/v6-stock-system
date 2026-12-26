@@ -705,12 +705,12 @@ function buildHypothesisDrafts(cases = [], declarations = [], thresholds = {}, o
 // no verified case or no caller declaration stays explicitly unformed and
 // no hypothesis text is ever invented here. Drafts remain
 // pending-owner-ruling (no adoption, promotion or weight change).
-function projectFourTypeHypothesisFormation({classification=null,declarations=[],thresholds=null}={}){
+function projectFourTypeHypothesisFormation({classification=null,declarations=[],thresholds=null,asOf=null,evidenceIndex=null}={}){
   const cases=Array.isArray(classification?.cases)?classification.cases:[];
-  const chain=buildHypothesisDrafts(cases,declarations,thresholds);
+  const chain=buildHypothesisDrafts(cases,declarations,thresholds,{asOf,evidenceIndex});
   const types={};
   for(const t of LEARNING_ELIGIBLE_TYPES){
-    const present=cases.filter(c=>c?.type===t&&!verifyCaseClassification(c,thresholds??undefined).reason).length;
+    const present=cases.filter(c=>c?.type===t&&!verifyCaseClassification(c,thresholds??undefined,{asOf,evidenceIndex}).reason).length;
     const formed=chain.drafts.filter(d=>d.caseType===t).length;
     types[t]={verifiedCasesPresent:present,draftsFormed:formed,
       status:formed>0?'formed-pending-owner-ruling':present>0?'case-present-no-declaration':'unknown-no-verified-case'};

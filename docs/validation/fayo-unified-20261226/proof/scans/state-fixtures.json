@@ -1,0 +1,3286 @@
+{
+  "success": {
+    "taskState": {
+      "trendScan": {
+        "ok": true,
+        "n": 2289,
+        "t": 1773216000001,
+        "done": "yield"
+      },
+      "steadyUp": {
+        "ok": true,
+        "n": 66,
+        "t": 1773216000001,
+        "done": "yield"
+      },
+      "ztpre": {
+        "ok": true,
+        "n": 4612,
+        "t": 1773216000001,
+        "done": "yield"
+      }
+    },
+    "dailyPoolRuns": {
+      "trendScan": "unconfirmed",
+      "steadyUp": "unconfirmed",
+      "ztPre": "unconfirmed"
+    },
+    "outN": {
+      "trendScan": {
+        "n": 2289,
+        "shown": 30
+      },
+      "steadyUp": {
+        "n": 66,
+        "shown": 12
+      },
+      "ztpre": {
+        "n": 4612,
+        "shown": 20
+      }
+    },
+    "marketClock": {
+      "day": "2026-03-11"
+    },
+    "trendScan": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600012",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600013",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600014",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600015",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600016",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600017",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600018",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600019",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600020",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600021",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600022",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600023",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600024",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600025",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600026",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600027",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600028",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600029",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "trendScanBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 2291,
+      "freshN": 2291,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011",
+          "600012",
+          "600013",
+          "600014",
+          "600015",
+          "600016",
+          "600017",
+          "600018",
+          "600019",
+          "600020",
+          "600021",
+          "600022",
+          "600023",
+          "600024",
+          "600025",
+          "600026",
+          "600027",
+          "600028",
+          "600029"
+        ],
+        "screened": 2289,
+        "scanned": 2291,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "trendScanProg": {
+      "ok": true,
+      "total": 2289,
+      "scanned": 2291,
+      "t": 1773216000001
+    },
+    "steadyUp": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "steadyUpBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 68,
+      "freshN": 68,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011"
+        ],
+        "screened": 66,
+        "scanned": 68,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPre": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600012",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600013",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600014",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600015",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600016",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600017",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600018",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600019",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "ztPreBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 4614,
+      "freshN": 4614,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011",
+          "600012",
+          "600013",
+          "600014",
+          "600015",
+          "600016",
+          "600017",
+          "600018",
+          "600019"
+        ],
+        "screened": 4612,
+        "scanned": 4614,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPreProg": {
+      "ok": true,
+      "total": 4612,
+      "scanned": 4614,
+      "t": 1773216000001
+    }
+  },
+  "failure": {
+    "taskState": {
+      "trendScan": {
+        "ok": false,
+        "n": 2289,
+        "t": 1773216000001,
+        "done": "fail",
+        "error": "扫描失败 token=PRIVATE"
+      },
+      "steadyUp": {
+        "ok": false,
+        "n": null,
+        "t": 1773216000001,
+        "done": "fail",
+        "error": "扫描失败 token=PRIVATE"
+      },
+      "ztpre": {
+        "ok": false,
+        "n": 4612,
+        "t": 1773216000001,
+        "done": "fail",
+        "error": "扫描失败 token=PRIVATE"
+      }
+    },
+    "dailyPoolRuns": {
+      "trendScan": "unconfirmed",
+      "steadyUp": "unconfirmed",
+      "ztPre": "unconfirmed"
+    },
+    "outN": {
+      "trendScan": {
+        "n": 2289,
+        "shown": 30
+      },
+      "steadyUp": {
+        "n": 66,
+        "shown": 12
+      },
+      "ztpre": {
+        "n": 4612,
+        "shown": 20
+      }
+    },
+    "marketClock": {
+      "day": "2026-03-11"
+    },
+    "trendScan": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600012",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600013",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600014",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600015",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600016",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600017",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600018",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600019",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600020",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600021",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600022",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600023",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600024",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600025",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600026",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600027",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600028",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600029",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "trendScanBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 2291,
+      "freshN": 2291,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011",
+          "600012",
+          "600013",
+          "600014",
+          "600015",
+          "600016",
+          "600017",
+          "600018",
+          "600019",
+          "600020",
+          "600021",
+          "600022",
+          "600023",
+          "600024",
+          "600025",
+          "600026",
+          "600027",
+          "600028",
+          "600029"
+        ],
+        "screened": 2289,
+        "scanned": 2291,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "trendScanProg": {
+      "ok": false,
+      "total": null,
+      "scanned": null,
+      "error": "扫描失败 token=PRIVATE"
+    },
+    "steadyUp": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "steadyUpBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 68,
+      "freshN": 68,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011"
+        ],
+        "screened": 66,
+        "scanned": 68,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPre": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600012",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600013",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600014",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600015",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600016",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600017",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600018",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600019",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "ztPreBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 4614,
+      "freshN": 4614,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011",
+          "600012",
+          "600013",
+          "600014",
+          "600015",
+          "600016",
+          "600017",
+          "600018",
+          "600019"
+        ],
+        "screened": 4612,
+        "scanned": 4614,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPreProg": {
+      "ok": false,
+      "total": null,
+      "scanned": null,
+      "error": "扫描失败 token=PRIVATE"
+    }
+  },
+  "empty": {
+    "taskState": {
+      "trendScan": {
+        "ok": true,
+        "n": 0,
+        "t": 1773216000001,
+        "done": "empty"
+      },
+      "steadyUp": {
+        "ok": true,
+        "n": 0,
+        "t": 1773216000001,
+        "done": "empty"
+      },
+      "ztpre": {
+        "ok": true,
+        "n": 0,
+        "t": 1773216000001,
+        "done": "empty"
+      }
+    },
+    "dailyPoolRuns": {
+      "trendScan": "empty",
+      "steadyUp": "empty",
+      "ztPre": "empty"
+    },
+    "outN": {
+      "trendScan": {
+        "n": 0,
+        "shown": 0
+      },
+      "steadyUp": {
+        "n": 0,
+        "shown": 0
+      },
+      "ztpre": {
+        "n": 0,
+        "shown": 0
+      }
+    },
+    "marketClock": {
+      "day": "2026-03-11"
+    },
+    "trendScan": [],
+    "trendScanBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 2,
+      "freshN": 2,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [],
+        "screened": 0,
+        "scanned": 2,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "trendScanProg": {
+      "ok": true,
+      "total": 0,
+      "scanned": 2,
+      "t": 1773216000001
+    },
+    "steadyUp": [],
+    "steadyUpBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 2,
+      "freshN": 2,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [],
+        "screened": 0,
+        "scanned": 2,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPre": [],
+    "ztPreBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 2,
+      "freshN": 2,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [],
+        "screened": 0,
+        "scanned": 2,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPreProg": {
+      "ok": true,
+      "total": 0,
+      "scanned": 2,
+      "t": 1773216000001
+    }
+  },
+  "stale": {
+    "taskState": {
+      "trendScan": {
+        "ok": true,
+        "n": 2289,
+        "t": 1773216000001,
+        "done": "yield"
+      },
+      "steadyUp": {
+        "ok": true,
+        "n": 66,
+        "t": 1773216000001,
+        "done": "yield"
+      },
+      "ztpre": {
+        "ok": true,
+        "n": 4612,
+        "t": 1773216000001,
+        "done": "yield"
+      }
+    },
+    "dailyPoolRuns": {
+      "trendScan": "unconfirmed",
+      "steadyUp": "unconfirmed",
+      "ztPre": "unconfirmed"
+    },
+    "outN": {
+      "trendScan": {
+        "n": 2289,
+        "shown": 30
+      },
+      "steadyUp": {
+        "n": 66,
+        "shown": 12
+      },
+      "ztpre": {
+        "n": 4612,
+        "shown": 20
+      }
+    },
+    "marketClock": {
+      "day": "2026-03-11"
+    },
+    "trendScan": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600012",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600013",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600014",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600015",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600016",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600017",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600018",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600019",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600020",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600021",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600022",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600023",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600024",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600025",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600026",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600027",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600028",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600029",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "trendScanBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": true,
+      "totalN": 2291,
+      "freshN": 2291,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011",
+          "600012",
+          "600013",
+          "600014",
+          "600015",
+          "600016",
+          "600017",
+          "600018",
+          "600019",
+          "600020",
+          "600021",
+          "600022",
+          "600023",
+          "600024",
+          "600025",
+          "600026",
+          "600027",
+          "600028",
+          "600029"
+        ],
+        "screened": 2289,
+        "scanned": 2291,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "trendScanProg": {
+      "ok": true,
+      "total": 2289,
+      "scanned": 2291,
+      "t": 1773216000001
+    },
+    "steadyUp": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "steadyUpBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": true,
+      "totalN": 68,
+      "freshN": 68,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011"
+        ],
+        "screened": 66,
+        "scanned": 68,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPre": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600012",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600013",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600014",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600015",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600016",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600017",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600018",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600019",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "ztPreBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": true,
+      "totalN": 4614,
+      "freshN": 4614,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011",
+          "600012",
+          "600013",
+          "600014",
+          "600015",
+          "600016",
+          "600017",
+          "600018",
+          "600019"
+        ],
+        "screened": 4612,
+        "scanned": 4614,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPreProg": {
+      "ok": true,
+      "total": 4612,
+      "scanned": 4614,
+      "t": 1773216000001
+    }
+  },
+  "computing": {
+    "taskState": {
+      "trendScan": {
+        "ok": true,
+        "n": 2289,
+        "t": 1773216000001,
+        "done": "yield"
+      },
+      "steadyUp": {
+        "ok": true,
+        "n": 66,
+        "t": 1773216000001,
+        "done": "yield"
+      },
+      "ztpre": {
+        "ok": true,
+        "n": 4612,
+        "t": 1773216000001,
+        "done": "yield"
+      }
+    },
+    "dailyPoolRuns": {
+      "trendScan": "computing",
+      "steadyUp": "computing",
+      "ztPre": "computing"
+    },
+    "outN": {
+      "trendScan": {
+        "n": 2289,
+        "shown": 30
+      },
+      "steadyUp": {
+        "n": 66,
+        "shown": 12
+      },
+      "ztpre": {
+        "n": 4612,
+        "shown": 20
+      }
+    },
+    "marketClock": {
+      "day": "2026-03-11"
+    },
+    "trendScan": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600012",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600013",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600014",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600015",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600016",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600017",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600018",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600019",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600020",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600021",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600022",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600023",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600024",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600025",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600026",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600027",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600028",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600029",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "trendScanBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 2291,
+      "freshN": 2291,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011",
+          "600012",
+          "600013",
+          "600014",
+          "600015",
+          "600016",
+          "600017",
+          "600018",
+          "600019",
+          "600020",
+          "600021",
+          "600022",
+          "600023",
+          "600024",
+          "600025",
+          "600026",
+          "600027",
+          "600028",
+          "600029"
+        ],
+        "screened": 2289,
+        "scanned": 2291,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "trendScanProg": {
+      "ok": true,
+      "total": 2289,
+      "scanned": 2291,
+      "t": 1773216000001
+    },
+    "steadyUp": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "steadyUpBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 68,
+      "freshN": 68,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011"
+        ],
+        "screened": 66,
+        "scanned": 68,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPre": [
+      {
+        "code": "600000",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600001",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600002",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600003",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600004",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600005",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600006",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600007",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600008",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600009",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600010",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600011",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600012",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600013",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600014",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600015",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600016",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600017",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600018",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      },
+      {
+        "code": "600019",
+        "trendScannedAt": 1773216000000,
+        "researchEvidence": {
+          "tradeDate": "2026-03-11",
+          "source": "tx",
+          "receivedAt": 1773215999999
+        }
+      }
+    ],
+    "ztPreBasis": {
+      "day": "2026-03-11",
+      "expect": "2026-03-11",
+      "stale": false,
+      "totalN": 4614,
+      "freshN": 4614,
+      "publication": {
+        "scannedAt": 1773216000000,
+        "codes": [
+          "600000",
+          "600001",
+          "600002",
+          "600003",
+          "600004",
+          "600005",
+          "600006",
+          "600007",
+          "600008",
+          "600009",
+          "600010",
+          "600011",
+          "600012",
+          "600013",
+          "600014",
+          "600015",
+          "600016",
+          "600017",
+          "600018",
+          "600019"
+        ],
+        "screened": 4612,
+        "scanned": 4614,
+        "excluded": 2,
+        "unjudged": 0,
+        "n": 100,
+        "ver": 2,
+        "model": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "skipped": {
+          "trJunk": 2
+        },
+        "reasons": [
+          {
+            "key": "trJunk",
+            "count": 2,
+            "label": "已剔除"
+          }
+        ]
+      }
+    },
+    "ztPreProg": {
+      "ok": true,
+      "total": 4612,
+      "scanned": 4614,
+      "t": 1773216000001
+    }
+  },
+  "missing": {
+    "taskState": {
+      "trendScan": {
+        "ok": null,
+        "n": 0,
+        "t": 0,
+        "done": ""
+      },
+      "steadyUp": {
+        "ok": null,
+        "n": 0,
+        "t": 0,
+        "done": ""
+      },
+      "ztpre": {
+        "ok": null,
+        "n": 0,
+        "t": 0,
+        "done": ""
+      }
+    },
+    "dailyPoolRuns": {
+      "trendScan": "not-run",
+      "steadyUp": "not-run",
+      "ztPre": "not-run"
+    },
+    "outN": {
+      "trendScan": {
+        "n": 0,
+        "shown": 0
+      },
+      "steadyUp": {
+        "n": 0,
+        "shown": 0
+      },
+      "ztpre": {
+        "n": 0,
+        "shown": 0
+      }
+    },
+    "marketClock": {
+      "day": "2026-03-11"
+    },
+    "trendScan": [],
+    "trendScanBasis": null,
+    "trendScanProg": {
+      "ok": false,
+      "t": 0,
+      "error": "",
+      "total": 0
+    },
+    "steadyUp": [],
+    "steadyUpBasis": null,
+    "ztPre": [],
+    "ztPreBasis": null,
+    "ztPreProg": {
+      "ok": false,
+      "t": 0,
+      "error": "",
+      "total": 0
+    }
+  }
+}

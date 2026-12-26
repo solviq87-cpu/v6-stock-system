@@ -1,0 +1,55 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-73",
+ "workItem": "阶段2/5 最终模块融合与接口交接：/api/strategy/dashboard 已返回的逐策略判据接进天枢原「策略引擎分解」详情面板",
+ "capturedAt": "2026-12-24T18:39:48+08:00",
+ "baselineHead": "fcd69aa",
+ "scope": "V6_BO/public/nova/research-extensions.js（独占改，仅 strategyDashboardReadout 的 choose(row) 内与同文件局部 helper）、新增 tests/strategy-dashboard-rules-readout.test.mjs（168 行）、新增本证据。纯前端只读展示增量，不是新后端能力、不是门禁收紧；不改 server.js、strategy-service.js、tianshu.html、muse-live.js 或任何调用点。",
+ "rootCause": "V6_BO/server.js:30958-30974 的 /api/strategy/dashboard 返回体每项已含 riskPenalty、aggregationStatus、regimeEvidence、rulesByStrategy[]={id,name,pass,score,minScore,weight,multiplier,adjusted,valid,hits,counterEvidence}、finalScore、strategyVersion、strategyConfigHash。但 public/nova/research-extensions.js:145-160 的 strategyDashboardReadout 里 choose(row)（:150）只投影 contributions 五分量、strategyVersion、strategyConfigHash、blocked、regime、reasons、risk，丢弃上述字段；全 public/nova 对该页 rulesByStrategy 命中 0。既有 public/nova/muse-live.js:207-216 的 strategyRow 已消费同批字段，本项是天枢原页面只读展示增量。",
+ "modules": [
+  {
+   "id": "WB-73-A",
+   "workItem": "choose(row) 追加只读逐策略判据段",
+   "consumer": "public/nova/tianshu.html:4105 的 r[2].strategyDashboardReadout(r[0].data)（liveGet(CFG.endpoints.strategyDashboard), :3007/:4089），以及 research-extensions.js:135-143 的 strategyDashboard → p.action('读取策略引擎') → ctx.api('/api/strategy/dashboard') → strategyDashboardReadout；后端 server.js:30900-30977 由 classifyMarket + rankCandidates({stocks,market})（src/strategy/strategy-service.js）逐字段映射。",
+   "implementation": "research-extensions.js:145-207 新增同文件局部 helper（readoutText/readoutNumber/readoutDecision/ruleObservations/strategyRulesReadout）；:214-215 仅在 choose(row) 内追加 incomplete 判定与 details.replaceChildren(既有 section 逐字不变，新增 strategyRulesReadout(row,incomplete))。:209-213 形状门、:217 deck、:218 choose(items[0])、labels/missing/scanScoreLines 全部逐字不变。新段标题「逐策略判据（只读）」，描述固定为「服务端评分分量仅作只读展示，未校准分值不代表胜率，不改变通过/拦截判定、不生成交易或通知入口。」；展示服务端总分、风险扣分、聚合状态、regimeEvidence 对象或字符串逐项 facts/note 投影（子项不展开推算）、valid===false 的「配置无效」提示、逐策略表（name/pass/valid/score/minScore/weight/multiplier/adjusted，仅有限值 format 否则「未知」）、hits 的 label/id/weight 与 counterEvidence 中文映射（negative-weight-match→负权命中、condition-not-met→未满足、input-unavailable→缺少输入、其余待核对）+label/field/observedValue。全部 section/facts/note 纯文本注入，无 innerHTML、无 fetch、无 ctx.api、无按钮/链接/表单/交易或通知入口；字段类型或有限性不符、缺失、非对象条目一律「未知」并附可核原因 note，绝不补零。incomplete（evidence.missing 非空 / MARKET_INPUTS_INCOMPLETE / ok!==true）时全部数值与判定保持未知。",
+   "before": "git show HEAD 覆盖原版后跑新测试：1 pass / 3 fail。",
+   "after": "恢复修复版：4 pass / 0 fail。",
+   "test": "tests/strategy-dashboard-rules-readout.test.mjs 四个用例（:69/:101/:118/:156）：夹具由 rankCandidates 真实输出按 server.js:30958-30974 逐字段映射构造（含重复策略→valid:false、负权→negative-weight-match、缺输入→input-unavailable），DOM/Element harness 参照 advanced-risk-view-defense-readout.test.mjs:1-25。断言合法 items 渲染中文标签与数值、MARKET_INPUTS_INCOMPLETE / evidence.missing 分支不展示评分、缺项/非有限值/valid===false/未识别 counterEvidence 状态一律未知不补零、既有原段落整树文本与 deck 表格文本与 HEAD 基线 IDENTICAL、无额外 fetch、无「胜率」承诺、无 innerHTML。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 research-extensions.js diff（66 insertions/1 deletion），确认 :146-148 形状门、deck 表格、choose(items[0]) 默认选中、labels/missing/scanScoreLines 逐字不变，val() 等既有 helper 定义齐备，node --check 通过。",
+  "adjacent": "实现代理针对性 4 文件组合（新测试 + tianshu-ui-integration + fayo-ux-acceptance-group1 + sector-relations-capture-bridge）49 测试：修复版 48 pass / 1 fail，HEAD 基线 45 pass / 4 fail，新增 3 个红态编号 #31/#33/#34 全转绿；唯一残留 #21（sector-relations-capture-bridge.test.js:152 'historical sampling keeps missing time windows and rejects private path and file violations'，:159 symlinkSync EPERM，Windows 权限夹具门）不计通过、未绕过。tianshu-ui-integration + fayo-ux-acceptance-group1 + 新测试 29/29 通过。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-05；C37/C03 定向与 HEAD 独立基线工作树失败编号逐条一致。",
+  "projectCheck": "npm run check exit=0（failures=[]）、git diff --check=0、两个文件 node --check 通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "reconExclusions": [
+  "V6_BO/src/core/strategy-report.js#buildStrategyReport 全仓零生产消费者（仅两个测试引用），可接入点只有 server.js（signal-FILES）或 src/strategy/strategy-service.js（signal-FILES 与 research-workspace.js:15 files 中的 ../strategy/strategy-service.js），任一改动会改变信号规则清单/研究工作台指纹并触发历史预注册 fail-closed；另造前端投影不等于该函数的真实消费者，明确排除。",
+  "server.js:30097 直调 validateDataset 相邻候选需改 signal-FILES 名单内文件，排除；public-stock-history.js:230 governor.run 注入适配器为后端传输电路接线且可能涉私有档案/网络，排除；RT024/RT052/RT075/RT091 属已登记权限与语义注册表闭合项，排除。",
+  "九维雷达 /api/decision-center/visuals 的 council 与 fact.sourceTimes 已由 intelligence-view.mjs:113 完整消费，不重复。"
+ ],
+ "tradeoffs": [
+  "只复用同文件既有 helper 与 server.js 已有字段投影，不新增后端能力、不改 tianshu.html:4105 调用点，保持 tests/tianshu-ui-integration.test.js 字符串断言通过。",
+  "muse-live.js#strategyRow 的 decision()/observation 中文标签仅作语义参考，未改动该文件；regimeEvidence 子项不展开推算，riskPenalty/aggregationStatus 属评分分量只展示不改判定。",
+  "incomplete 分支沿用 :146-148 既有形状门，全部数值保持未知，避免在市场输入不全时显出可误读的评分分量。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖。",
+  "fingerprints": "public/nova/research-extensions.js 不在 policyFiles(16, factor-candidate-prereg.js:106)/SEEDS(26, evolution-diagnostic-version.js:7)/research-workspace.js:15 files(24)/signal-rule-manifest.js:5 FILES(25) 任一名单内，public/nova 不在诊断实现闭包，零指纹风险。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "server.js、src/strategy/strategy-service.js、public/nova/tianshu.html、public/nova/muse-live.js 及任何 src/core 文件均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 research-extensions.js 的局部 helper 与 choose(row) 一处追加，删除新增测试与本文档即可恢复旧详情面板；不涉及历史档案、账户文件、通知或部署。"
+}

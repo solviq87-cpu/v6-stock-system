@@ -1,0 +1,93 @@
+{
+  "isolatedAccounts": true,
+  "physicalDevice": false,
+  "realNotifications": 0,
+  "isolatedResponseCases": [
+    "req",
+    "name",
+    "ts",
+    "duplicate",
+    "pending",
+    "recent",
+    "ack.name",
+    "ack.state"
+  ],
+  "staleApplicationRejected": true,
+  "anonymousAndViewerDenied": true,
+  "views": [
+    {
+      "width": 1440,
+      "pending": 2,
+      "recent": 0,
+      "namesAndShanghaiTimesMatched": true,
+      "countsMatched": true,
+      "requestSecretsHidden": true
+    },
+    {
+      "width": 1440,
+      "pending": 2,
+      "recent": 0,
+      "namesAndShanghaiTimesMatched": true,
+      "countsMatched": true,
+      "requestSecretsHidden": true
+    },
+    {
+      "width": 1440,
+      "pending": 2,
+      "recent": 0,
+      "namesAndShanghaiTimesMatched": true,
+      "countsMatched": true,
+      "requestSecretsHidden": true
+    },
+    {
+      "width": 1440,
+      "pending": 2,
+      "recent": 0,
+      "namesAndShanghaiTimesMatched": true,
+      "countsMatched": true,
+      "requestSecretsHidden": true
+    },
+    {
+      "width": 390,
+      "pending": 1,
+      "recent": 1,
+      "namesAndShanghaiTimesMatched": true,
+      "countsMatched": true,
+      "requestSecretsHidden": true
+    },
+    {
+      "width": 1440,
+      "pending": 0,
+      "recent": 2,
+      "namesAndShanghaiTimesMatched": true,
+      "countsMatched": true,
+      "requestSecretsHidden": true
+    },
+    {
+      "width": 390,
+      "pending": 0,
+      "recent": 2,
+      "namesAndShanghaiTimesMatched": true,
+      "countsMatched": true,
+      "requestSecretsHidden": true
+    }
+  ],
+  "decisions": [
+    {
+      "width": 1440,
+      "state": "allowed",
+      "submittedRequestMatched": true,
+      "receiptNameMatched": true,
+      "recentMatched": true,
+      "pendingAfter": 1
+    },
+    {
+      "width": 390,
+      "state": "denied",
+      "submittedRequestMatched": true,
+      "receiptNameMatched": true,
+      "recentMatched": true,
+      "pendingAfter": 0
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "states": [
+        {
+          "queue": "批次 dee8c6e96fb2 · 处理中 · 待处理 5582 只 · 替换 0 只 · 中止 0 只",
+          "version": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+          "levels": [
+            [
+              0,
+              5582
+            ],
+            [
+              0,
+              5582
+            ]
+          ],
+          "lines": [
+            "2026/12/21 11:05:24 · 原公开队列待处理 5582 只 · 批次 dee8c6e96fb2 · 原名册实算 0/5582 · 已处理 0/5582"
+          ]
+        },
+        {
+          "queue": "批次 dee8c6e96fb2 · 本批待处理已清空 · 待处理 0 只 · 替换 0 只 · 中止 0 只",
+          "version": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+          "levels": [
+            [
+              5582,
+              5582
+            ],
+            [
+              5582,
+              5582
+            ]
+          ],
+          "lines": [
+            "2026/12/21 11:05:26 · 原公开队列待处理 0 只 · 批次 dee8c6e96fb2 · 原名册实算 5582/5582 · 已处理 5582/5582",
+            "2026/12/21 11:05:26 · 公开子批 0/2 行满足即时门槛 · 仅基础筛选 2 行 · 实算 2 · 缓存 0",
+            "2026/12/21 11:05:26 · 原公开队列待处理 2 只 · 批次 dee8c6e96fb2 · 原名册实算 5580/5582 · 已处理 5580/5582"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "states": [
+        {
+          "queue": "批次 dee8c6e96fb2 · 处理中 · 待处理 4752 只 · 替换 0 只 · 中止 0 只",
+          "version": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+          "levels": [
+            [
+              830,
+              5582
+            ],
+            [
+              830,
+              5582
+            ]
+          ],
+          "lines": [
+            "2026/12/21 11:05:25 · 原公开队列待处理 4752 只 · 批次 dee8c6e96fb2 · 原名册实算 830/5582 · 已处理 830/5582",
+            "2026/12/21 11:05:25 · 公开子批 0/10 行满足即时门槛 · 仅基础筛选 10 行 · 实算 10 · 缓存 0",
+            "2026/12/21 11:05:25 · 原公开队列待处理 4762 只 · 批次 dee8c6e96fb2 · 原名册实算 820/5582 · 已处理 820/5582"
+          ]
+        },
+        {
+          "queue": "批次 dee8c6e96fb2 · 本批待处理已清空 · 待处理 0 只 · 替换 0 只 · 中止 0 只",
+          "version": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+          "levels": [
+            [
+              5582,
+              5582
+            ],
+            [
+              5582,
+              5582
+            ]
+          ],
+          "lines": [
+            "2026/12/21 11:05:26 · 原公开队列待处理 0 只 · 批次 dee8c6e96fb2 · 原名册实算 5582/5582 · 已处理 5582/5582",
+            "2026/12/21 11:05:26 · 公开子批 0/2 行满足即时门槛 · 仅基础筛选 2 行 · 实算 2 · 缓存 0",
+            "2026/12/21 11:05:26 · 原公开队列待处理 2 只 · 批次 dee8c6e96fb2 · 原名册实算 5580/5582 · 已处理 5580/5582"
+          ]
+        }
+      ]
+    }
+  ],
+  "live": false,
+  "replayAt": 1797822318697,
+  "archivedRoots": 13,
+  "pushCalls": 0,
+  "coverage": {
+    "schemaVersion": 1,
+    "patternExecution": {
+      "schemaVersion": 1,
+      "scope": "original-listed-publication-pattern-execution",
+      "evaluated": 5582,
+      "reused": 0,
+      "verifiedLive": false,
+      "canTrade": false,
+      "canNotify": false,
+      "sourceAndFinalityCertified": false,
+      "patterns": [
+        {
+          "id": "research/n-reversal",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "matched": 0,
+          "checkedNoHit": 129,
+          "notChecked": 5453,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5453,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "fourteen/volume-left-peak",
+          "version": "v6-fourteen-native-2",
+          "kind": "native",
+          "matched": 0,
+          "checkedNoHit": 126,
+          "notChecked": 5456,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5453,
+              "reused": 0
+            },
+            {
+              "reason": "history-window-insufficient",
+              "evaluated": 3,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "fourteen/ma-glue-break",
+          "version": "v6-fourteen-native-2",
+          "kind": "native",
+          "matched": 27,
+          "checkedNoHit": 99,
+          "notChecked": 5456,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5453,
+              "reused": 0
+            },
+            {
+              "reason": "history-window-insufficient",
+              "evaluated": 3,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "research/web-box-break-close",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "matched": 0,
+          "checkedNoHit": 129,
+          "notChecked": 5453,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5453,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "research/old-duck-head",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "matched": 0,
+          "checkedNoHit": 124,
+          "notChecked": 5458,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5453,
+              "reused": 0
+            },
+            {
+              "reason": "history-window-insufficient",
+              "evaluated": 5,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "analysis/strong-trend-shape",
+          "version": "native-analysis-shapes-v1",
+          "kind": "native",
+          "matched": 27,
+          "checkedNoHit": 99,
+          "notChecked": 5456,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5453,
+              "reused": 0
+            },
+            {
+              "reason": "history-window-insufficient",
+              "evaluated": 3,
+              "reused": 0
+            }
+          ]
+        }
+      ],
+      "adjustedHistory": {
+        "priceBasis": "qfq",
+        "evaluated": 129,
+        "reused": 0,
+        "earliestEnd": "2026-12-18",
+        "latestEnd": "2026-12-18"
+      }
+    },
+    "branches": {
+      "checked": 129,
+      "notChecked": 5453,
+      "missing": 0,
+      "withMatch": 32
+    },
+    "scope": "original-market-publication-dated-listing",
+    "day": "2026-12-21",
+    "snapshotVersion": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+    "rosterSha256": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+    "rosterReceivedAt": 1797814090481,
+    "receivedAt": 1797822018697,
+    "checkedAt": 1797822326609,
+    "listed": 5582,
+    "receivedListed": 5582,
+    "outsideRoster": 0,
+    "missingListed": 0,
+    "counts": {
+      "pending": 0,
+      "evaluated": 5582,
+      "reused": 0,
+      "duplicate": 0,
+      "quote-blocked": 0,
+      "older-quote": 0,
+      "superseded": 0,
+      "abandoned": 0
+    },
+    "processedListed": 5582,
+    "evaluatedListed": 5582,
+    "evaluationAccountedListed": 5582,
+    "processedPct": 100,
+    "evaluatedPct": 100,
+    "evaluationAccountedPct": 100,
+    "status": "settled-received-scope",
+    "fullMarketCertified": false,
+    "allRulesCertified": false,
+    "tradablePopulation": null,
+    "canTrade": false
+  }
+}

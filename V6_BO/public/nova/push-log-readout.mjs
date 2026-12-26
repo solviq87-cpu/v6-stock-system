@@ -1,4 +1,26 @@
 // Presentation only: never mutate history or authorize a send.
+// 信封判定接判定真源 payloadRejection+simulatedMarker；log 行内
+// 失败投递/通道业务子对象是合法业务内容，故剥离业务键后只核
+// 信封层（嵌套 meta 拒绝/键名变体/模拟标记不得绕过，getter
+// 访问器 fail-closed 不触发）。
+import { payloadRejection, simulatedMarker }
+  from './muse-wiring-state.mjs';
+function envelopeRejected(data,businessKeys){
+ try{
+  if(!data||typeof data!=='object'||Array.isArray(data))return true;
+  const envelope={};
+  for(const [key,desc] of
+      Object.entries(Object.getOwnPropertyDescriptors(data))){
+   if(desc.get||desc.set)return true;
+   if(businessKeys.includes(key))continue;
+   if('value' in desc)envelope[key]=desc.value;
+  }
+  return Boolean(payloadRejection(envelope)||
+    simulatedMarker(envelope));
+ }catch{return true;}
+}
+const settingsRejected=settings=>envelopeRejected(settings,
+ ['public','private','diagnostics','continuity']);
 export function pushLogTimestamp(value) {
  if (typeof value==='number') return Number.isSafeInteger(value)&&value>0&&value<8e15?value:null;
  const parts=typeof value==='string'&&/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
@@ -24,6 +46,45 @@ export function summarizePushDisplay(views){
  return {total:views.length,counts};
 }
 
+// Only known transport deadlines qualify. Provider text and notes may be private.
+function isReceiptTimeout(status,error){
+ if(status==='timeout')return true;
+ if(status==='⚠️ 送达结果未知(私密)')return error==='送达结果未知：请求超时（8 秒无响应）'||error==='送达结果未知：飞书请求超过8秒完整期限';
+ if(status==='⚠️ 送达结果未知')return error==='送达结果未知：请求超时（15s 无响应）'||error==='送达结果未知：飞书请求超过15秒完整期限';
+ return false;
+}
+
+// /api/test-push returns the request clock, a masked channel and a gateway
+// outcome. Do not display raw provider details or infer a device receipt.
+export function privateProbeReadout(data,completed){
+ const result=(msg,tone='info',label='')=>({msg,tone,line:label+msg});
+ const unknown='送达结果未知，请先核对飞书和投递记录，勿重复发送。';
+ if(!data||typeof data!=='object'||Array.isArray(data))return result(unknown);
+ if(!completed&&data.ok===false&&!Object.hasOwn(data,'gatewayStatus')){
+  if(data.code==='PROBE_IN_PROGRESS')return result('已有私密自检进行中，请先核对原回执，勿重复发送。');
+  if(data.error==='私密通道尚未配置，无法自检。公开机器人的测试请在通道设置中单独选择。')
+    return result('私密通道尚未配置，本次未发送。','error');
+ }
+ if(Object.keys(data).some(k=>!['ok','channel','mask','time','gatewayStatus','detail','tip'].includes(k))||
+    data.channel!=='飞书·私密'||typeof data.mask!=='string'||!/^(?:[\w-]{2}\*{4}|[\w-]{4}\*{4}[\w-]{4})$/.test(data.mask))return result(unknown);
+ // Validate server-local calendar fields without assigning a time zone to the label.
+ const parts=typeof data.time==='string'&&/^(\d{4})\/(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2}):(\d{2})$/.exec(data.time);
+ if(!parts)return result(unknown);
+ const [,year,month,day,hour,minute,second]=parts.map(s=>s.padStart(2,'0'));
+ if(pushLogTimestamp(year+'-'+month+'-'+day+'T'+hour+':'+minute+':'+second+'Z')===null)return result(unknown);
+ const prefix=[data.time,data.channel,data.mask].join(' · ')+' · ';
+ if(completed===true&&data.ok===true&&data.gatewayStatus==='accepted'&&(data.tip==null||data.tip===''))
+  return result('私密网关已受理，设备接收待确认。','success',prefix);
+ if(completed===false&&data.ok===false&&data.gatewayStatus==='rejected'){
+  const tip=typeof data.tip==='string'?data.tip:'';
+  const hint=tip.startsWith('飞书拒绝了请求参数')?'请检查消息格式。':
+   tip.startsWith('飞书限流了')?'请等待限流解除。':tip.startsWith('签名校验没过')?'请核对签名和服务器时间。':
+   tip.startsWith('这个机器人地址已失效')?'请核对机器人地址。':'请核对私密通道配置。';
+  return result('网关已拒绝，未发送。'+hint,'error',prefix);
+ }
+ return result(unknown,'info',prefix);
+}
+
 export function projectPushLogReadout(row={}) {
  row=row&&typeof row==='object'?row:{};
  const raw=typeof row.status==='string'?row.status:'';
@@ -36,6 +97,9 @@ export function projectPushLogReadout(row={}) {
   category='queued';label='已排队 · 尚未取得网关回执';
  }else if(proof==='not-sent'&&row.gatewayAccepted!==true){
   category=/拦截|闸门|静默|不外发/.test(raw)?'blocked':'not-sent';label=category==='blocked'?'已拦截 · 未外发':'本次未发送';
+  if(raw==='gateway-rejected'&&row.gatewayAccepted===false&&row.attemptFailed===false)label='网关已拒绝 · 本次未发送 · 设备未确认';
+ }else if(proof==='unconfirmed'&&row.gatewayAccepted===null&&row.attemptFailed===false&&isReceiptTimeout(raw,row.error)){
+  label='请求超时 · 投递状态未知 · 设备未确认';
  }else if(proof==='unconfirmed'&&row.attemptFailed===true&&row.gatewayAccepted!==true){
   category='failed';label='发送失败记录 · 设备未确认';
  }else if(proof==='unknown'&&row.gatewayAccepted!==true&&row.attemptFailed!==true){
@@ -50,13 +114,35 @@ export function projectPushLogReadout(row={}) {
 }
 
 
+// Inspect only the response envelope. A failed delivery inside log is valid history.
+// Older readers project just {log}. Preserve that contract when no status is provided.
+function validHistoryResponse(data){
+ if(!data || typeof data!=='object' || Array.isArray(data) ||
+    !Object.hasOwn(data,'log') || !Array.isArray(data.log))return false;
+ if(envelopeRejected(data,['log']))return false;
+ // Older archives may omit all counters. A partial or contradictory receipt
+ // cannot establish zero sends, a complete page or an empty history.
+ if(['count','shown','sentToday'].some(key=>Object.hasOwn(data,key))){
+  if(![data.count,data.shown,data.sentToday].every(n=>Number.isSafeInteger(n)&&n>=0)||
+     data.shown!==data.log.length||data.shown>data.count||data.sentToday>data.count)return false;
+ }
+ for(const key of ['ok','success'])if(key in data && data[key]!==true)return false;
+ for(const key of ['status','httpStatus']){
+  if(!(key in data))continue;
+  const status=data[key];
+  if(status!=='ok' && status!=='success' &&
+     !(Number.isInteger(status) && status>=200 && status<300))return false;
+ }
+ return true;
+}
+
  // Keep the diagnostic sample independent from the server-filtered sent list.
  // Each response has its own availability; invalid/missing arrays are not empty history.
 export async function readPushHistorySlices(read,onlySent=false){
  const fetchSlice=async suffix=>{
   try{
    const data=await read('/api/push-log?n=200'+suffix);
-   return data?.ok!==false&&Array.isArray(data?.log)?data:null;
+   return validHistoryResponse(data)?data:null;
   }catch{return null;}
  };
  const overview=fetchSlice('');
@@ -67,7 +153,7 @@ export async function readPushHistorySlices(read,onlySent=false){
 
 export function projectPrivateChannel(settings,replica) {
  const channel=settings?.private;
- if(settings?.ok!==true||!Number.isSafeInteger(settings.revision)||typeof channel?.configured!=='boolean'){
+ if(settings?.ok!==true||settingsRejected(settings)||!Number.isSafeInteger(settings.revision)||typeof channel?.configured!=='boolean'){
   return {status:'unknown',label:'当前私密通道配置待核验',writable:false};
  }
  const status=channel.status==='invalid'?'invalid':channel.configured?'configured':'missing';
@@ -81,7 +167,7 @@ const configReasons={missing:'未发现有效配置', 'explicit-disabled':'曾�
 const configSources={environment:'环境变量', 'user-config':'用户保存配置', 'runtime-config':'运行配置字段',
  'explicit-disabled':'已明确停用', missing:'未找到配置'};
 export function projectChannelOverview(settings,kind,replica,rows=[]){
- const valid=settings?.ok===true&&Number.isSafeInteger(settings.revision)&&settings.revision>=0&&typeof settings[kind]?.configured==='boolean';
+ const valid=settings?.ok===true&&!settingsRejected(settings)&&Number.isSafeInteger(settings.revision)&&settings.revision>=0&&typeof settings[kind]?.configured==='boolean';
  const raw=valid?settings[kind]:null, diagnostic=valid?settings.diagnostics?.[kind]:null;
  const status=!valid?'unknown':raw.status==='invalid'?'invalid':raw.configured?'configured':'missing';
  // Recognize only explicit Feishu channel identities, never infer from arbitrary message text.
@@ -138,7 +224,7 @@ export function channelReadout(snapshot,state,kind,replica,rows=[],alternate=nul
  return {...v,conflict:mismatch,runtime,alternate:other};
 }
 function safeSettings(value){
- if(value?.ok!==true||!Number.isSafeInteger(value.revision)||value.revision<0)return null;
+ if(value?.ok!==true||settingsRejected(value)||!Number.isSafeInteger(value.revision)||value.revision<0)return null;
  const safe={ok:true,revision:value.revision,diagnostics:{},continuity:{strictRequired:value.continuity?.strictRequired===true}};
  for(const kind of ['public','private']){
   const c=value[kind];if(typeof c?.configured!=='boolean')continue;
@@ -308,7 +394,7 @@ export function createPushHistoryReader({read,active=()=>true,onChange=()=>{}}){
  let current={status:'loading',data:null},generation=0,flight=null;
  const publish=(status,data=null)=>{current={status,data};onChange();return data;};
  const checked=data=>{
-  if(!Array.isArray(data?.log)||data.ok===false)throw Error('流水接口未返回有效记录集合');
+  if(!validHistoryResponse(data))throw Error('流水接口未返回有效记录集合');
   return data;
  };
  function full(force=false){
@@ -334,4 +420,105 @@ export function createPushHistoryReader({read,active=()=>true,onChange=()=>{}}){
   return diagnostic;
  }
  return {snapshot:()=>current,list};
+}
+
+// The list and the plan review are separate original reads. A list row by
+// itself cannot establish either a trigger price or a current observation.
+export function planReceiptId(row){
+ const ref=row?.extra?.planNotice;
+ const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ return ref&&[ref.deliveryId,ref.observationId,ref.alertId,ref.accountEpoch].every(hash)&&
+   typeof ref.code==='string'&&/^\d{6}$/.test(ref.code)&&['stop','entry','target'].includes(ref.kind)&&
+   Number.isSafeInteger(ref.quoteAt)&&ref.quoteAt>0&&Array.isArray(row.extra.signalRefs)&&
+   row.extra.signalRefs.some(s=>s?.code===ref.code&&s.ts===ref.quoteAt&&s.signalId===ref.alertId&&s.type==='plan-'+ref.kind)
+    ?ref.deliveryId:null;
+}
+
+// Retain every row returned by the server. Neither the status text nor a
+// successful HTTP response proves that a message reached the recipient.
+export function projectReceiptList(data){
+ if(!validHistoryResponse(data))return null;
+ return data.log.map(raw=>{
+  const view=projectPushLogReadout(raw);
+  const st=({accepted:'ok',failed:'fail',queued:'queue',blocked:'fail','not-sent':'fail'})[view.category]||'unknown';
+  return {raw,st,stText:view.label,recordedAt:view.recordedAt,noticeId:planReceiptId(raw)};
+ });
+}
+
+export function checkedNoticeReview(reply,row){
+ const ref=row?.extra?.planNotice,r=reply?.result,old=r?.original;
+ const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ if(reply?.ok!==true||!planReceiptId(row)||reply.deliveryId!==ref.deliveryId||
+    !Number.isSafeInteger(r?.checkedAt)||r.checkedAt<ref.quoteAt||r.canTrade!==false||r.accountMutated!==false||
+    typeof r.reason!=='string'||!r.reason.trim())throw Error('投递凭据或复核范围不符，未展示计划。');
+ if(old==null){
+  if(r.current!=null||!['busy','unknown','unavailable'].includes(r.status))throw Error('缺少原始触发证据');
+  return r;
+ }
+ if(!['code','kind','quoteAt','observationId','alertId'].every(k=>old[k]===ref[k])||
+    !Number.isFinite(old.price)||old.price<=0||!['unknown','historical','waiting','blocked','observed'].includes(r.status))
+  throw Error('计划与原始通知不一致');
+ // Mirror the original observer's quote -> receipt -> observation order.
+ // Legacy archives can lack the entire timing block, never just part of it.
+ const timed=q=>Number.isSafeInteger(q.receivedAt)&&Number.isSafeInteger(q.observedAt)&&
+   q.quoteAt<=q.receivedAt&&q.receivedAt<=q.observedAt&&q.observedAt<=r.checkedAt&&q.observedAt-q.quoteAt<=15000;
+ if(['receivedAt','observedAt','originalQuoteValidUntil'].some(k=>Object.hasOwn(old,k))&&
+    (!timed(old)||old.originalQuoteValidUntil!==old.quoteAt+15000))
+  throw Error('原计划报价与观察时点不一致');
+ const point=r.current;
+ if(point==null){
+  if(!['historical','unknown'].includes(r.status))throw Error('本次计划复核缺少同批次有效报价');
+  return r;
+ }
+ if(!Number.isFinite(point.price)||point.price<=0||!hash(point.observationId)||!Number.isSafeInteger(point.quoteAt)||
+    point.quoteAt<old.quoteAt||point.quoteAt===old.quoteAt&&point.price!==old.price||!timed(point)||
+    point.validUntil!==point.quoteAt+15000||point.validUntil<r.checkedAt)
+  throw Error('本次计划复核缺少同批次有效报价');
+ // A precheck belongs only to the original lot. Its outcome is distinct
+ // from whether the price condition still holds when the user reads it.
+ if(typeof point.sameOriginalContext!=='boolean'||typeof point.conditionObserved!=='boolean'||
+    ![true,false,null].includes(point.gate)||!point.sameOriginalContext&&(point.conditionObserved||point.gate!==null))
+  throw Error('当前计划批次与预检不一致');
+ const expected=!point.conditionObserved?'waiting':point.gate===true?'observed':point.gate===false?'blocked':'unknown';
+ if(r.status!==expected)throw Error('计划状态与本次条件及预检不一致');
+ return r;
+}
+
+// The frozen card never needs a pending challenge ticket or an unmasked address.
+export function channelSummary(settings){
+ const rows=[];
+ let verified=true;
+ for(const [kind,label] of [['private','私密通道'],['public','公共通道']]){
+  const view=projectChannelOverview(settings,kind,null);
+  const row=settings?.[kind],configured=view.status==='configured';
+  const valid=view.status!=='unknown'&&typeof row.hasSecret==='boolean'&&
+   row.status===(configured?'configured':view.status==='missing'?'unconfigured':'invalid')&&
+   (configured?typeof row.masked==='string'&&/^(?:[\w-]{2}\*{4}|[\w-]{4}\*{4}[\w-]{4})$/.test(row.masked):row.masked==='');
+  if(!valid)verified=false;
+  rows.push([label,valid?view.label+(configured?' '+row.masked:'')+' · '+view.reason+
+    ' · 签名密钥'+(row.hasSecret?'已设置':'未设置'):'配置状态待核验']);
+ }
+ return {card:'C25',revision:verified?settings.revision:null,rows};
+}
+
+export function channelReceiptMatches(previous,kind,action,reply,fresh){
+ if(!['public','private'].includes(kind)||!['test','disable','save','confirm'].includes(action)||
+    !Number.isSafeInteger(previous?.revision)||previous.revision<0||reply?.ok!==true||
+    reply.testedChannel!==kind||reply.gatewayStatus!==(action==='disable'?'not_sent':'accepted')||
+    settingsRejected(reply))return false;
+ if(action==='test')return reply.stage==='tested'&&reply.revision===previous.revision;
+ const revision=previous.revision+1;
+ if(channelSummary(reply).revision!==revision||channelSummary(fresh).revision!==revision)return false;
+ for(const channel of ['private','public']){
+  if(['configured','status','masked','hasSecret'].some(k=>fresh[channel][k]!==reply[channel][k]))return false;
+ }
+ if(action==='save'&&kind==='private'){
+  const p=reply.pending;
+  return reply.stage==='awaiting_confirmation'&&typeof p?.ticket==='string'&&!!p.ticket&&
+    p.ticket===fresh.pending?.ticket&&p.masked===fresh.pending.masked&&!!p.masked&&
+    Number.isSafeInteger(p.expiresAt)&&p.expiresAt===fresh.pending.expiresAt;
+ }
+ if(action==='confirm'&&(kind!=='private'||previous.pending?.masked!==reply.private.masked))return false;
+ return reply.stage==='saved'&&reply.pending===null&&fresh.pending===null&&
+   fresh[kind].status===(action==='disable'?'unconfigured':'configured');
 }

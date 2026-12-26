@@ -1,0 +1,8 @@
+{
+  "mode": "actual session-closed, browser timing and race controls only",
+  "realConsensus": false,
+  "separateDeadlines": true,
+  "automaticRequests": 0,
+  "lateReplyHidden": true,
+  "notifications": 0
+}

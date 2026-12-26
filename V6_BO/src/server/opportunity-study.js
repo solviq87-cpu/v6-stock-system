@@ -1,4 +1,5 @@
 'use strict';
+const {isPublicDiscovery}=require('../core/intraday-discoveries');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {privateRoot}=require('../core/research-workspace-store');
 const {withAccountLock}=require('../core/account-process-lock');
@@ -133,7 +134,7 @@ function createOpportunityStudy({root,file,clock=Date.now,canWrite=()=>false,rea
  function readCode(date,code,until,publicOnly,calendarCache=new Map()){
   const time=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
   const visible=records(date,code).filter(record=>{const e=record.evidence,s=e.inputs.metrics.opportunityRadar;
-   return [record.recordedAt,e.capturedAt,s.observedAt].every(t=>time(t)&&t<=until)&&(!publicOnly||s.publicMarketDiscovery===true);});
+   return [record.recordedAt,e.capturedAt,s.observedAt].every(t=>time(t)&&t<=until)&&(!publicOnly||isPublicDiscovery(s));});
   if(!visible.length)return null;
   const first=visible[0],item=first.evidence.inputs.metrics.opportunityRadar,quote=first.evidence.quote;
   const events=visible.flatMap(record=>{

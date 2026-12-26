@@ -10,7 +10,7 @@ test('the two original V6 references remain one authenticated desktop/mobile app
  const app=read('app.js');
  assert.match(app,/const REFERENCE_TOP=/);
  const primary=app.slice(app.indexOf('const REFERENCE_TOP='),app.indexOf('const REFERENCE_MOBILE='));
- assert.deepEqual([...primary.matchAll(/\['([^']+)'/g)].map(x=>x[1]),['大盘','机会','我的票','提醒','复盘']);
+ assert.deepEqual([...primary.matchAll(/\['([^']+)'/g)].map(x=>x[1]),['市场','选股','持仓','推送','复盘']);
  assert.match(app,/const REFERENCE_MOBILE=REFERENCE_TOP/);
  for(const sub of ['shortline-library','shortline-versions','backtest','scan','authority','release','history'])
   assert.ok(app.includes("'"+sub+"'"),'preserve secondary route '+sub);

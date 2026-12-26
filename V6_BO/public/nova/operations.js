@@ -1,8 +1,13 @@
+import {isSensitiveKey,scrubSensitiveString} from './phoenix-sensitive.mjs';
+import {deviceTiming} from './device-timing.mjs';
+import {paperMaintenanceMatches} from './paper-maintenance.mjs';
+import {accountReadbackRoute,writeAccount,holdingCheckLine} from './account-write.mjs';
 import {createStateRefreshQueue} from './client.js';
-import {privateChallenge,createLocalRenderQueue} from './ui.js';
-import {accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel} from './account-readout.mjs';
-import {projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
-import {projectReadinessDiagnostics,summarizeReadinessDisplay} from './readiness-diagnostics.mjs';
+import {privateChallenge,createLocalRenderQueue,createThemePreference} from './ui.js';
+import {paperAuthorityResult,riskCoverageReadout,checkedSettlement,bindDeclarationSummary,declarationValuation,declarationTerms,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
+import {privateProbeReadout,channelReceiptMatches,checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
+import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
+import {projectReadinessDiagnostics,summarizeReadinessDisplay,marketTransportMetrics} from './readiness-diagnostics.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
 import {projectDiscipline} from './research-review.mjs';
 import {priceLine} from './stock-timeline.js';
@@ -11,7 +16,7 @@ import {renderDailyReview} from './market.js';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {renderManualLoop} from './manual-loop.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
-import {executionDay,paperEvidenceDay,readExecutionChecklist,readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
+import {executionDay,paperDayEvidence,paperEvidenceDay,readExecutionChecklist,readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
 import {renderRiskWorkbench,createRiskSummary} from './risk-workbench-view.mjs';
 import {renderInvestmentAssistant} from './investment-assistant-view.mjs';
 /* FAYO operations: independent presentation over the existing account authority.
@@ -72,23 +77,74 @@ const privateView = () => empty('这是你的私人工作区','持仓、账户�
 function subnav(ctx,view,items,active) { return el('nav',{class:'fy-subnav','aria-label':'工作区分区'},items.map(([value,label])=>action(label,()=>ctx.navigate(view,value),value===active?'active':'secondary',{'aria-current':value===active?'page':undefined}))); }
 async function request(ctx,path,options) { const data=await ctx.api(path,{...options,signal:ctx.signal}); if(data?.ok===false) throw Error(data.error||data.message||'请求未完成'); return data; }
 function failure(container,error, retry) { container.replaceChildren(empty('暂时无法读取',error?.message||'请稍后重试'),retry&&action('重新读取',retry)); }
-function asyncRegion(ctx, read, render) {
+function asyncRegion(ctx, read, render, {protectPaperPreview=false}={}) {
   const box=el('div',{class:'fy-region'},notice('正在读取服务端记录…'));
   let generation=0,loading=false,dirty=false;
   box.addEventListener('input',()=>{dirty=true;});box.addEventListener('change',event=>{if(event.target.closest('form'))dirty=true;});
-  const load=async()=>{const turn=++generation;loading=true;dirty=false;try{const data=await read();if(turn===generation&&!ctx.signal?.aborted&&!dirty)box.replaceChildren(render(data,load));}catch(error){if(turn===generation&&!ctx.signal?.aborted&&!dirty&&error?.name!=='AbortError')failure(box,error,load);}finally{if(turn===generation)loading=false;}};
+  // Touch may not set :active. Keep the pressed target mounted even if the
+  // response arrives between pointerdown and the eventual synthesized click.
+  let pressRevision=0;
+  const pressed=new Set();
+  if(protectPaperPreview){
+    const view=box.ownerDocument.defaultView;
+    box.addEventListener('pointerdown',event=>{
+      if(!event.target.closest?.('[data-paper-maintenance] button'))return;
+      pressed.add(event.pointerId);pressRevision++;
+    },true);
+    const finish=event=>{if(pressed.delete(event.pointerId))pressRevision++;};
+    const options={capture:true,signal:ctx.signal};
+    view.addEventListener('pointerup',finish,options);
+    view.addEventListener('pointercancel',finish,options);
+    view.addEventListener('blur',()=>{if(pressed.size){pressed.clear();pressRevision++;}},options);
+  }
+  const load=async()=>{
+    const turn=++generation,priorPress=pressRevision;
+    const reviewAtStart=protectPaperPreview&&box.parentElement?.querySelector('[data-operation-review]');
+    const canRender=()=>{
+      if(turn!==generation||ctx.signal?.aborted||dirty)return false;
+      if(!protectPaperPreview)return true;
+      // A poll can start before the user presses a maintenance button and
+      // finish during the press or after preview. Never unmount that interaction.
+      // A readback started by the current confirmation still has to run.
+      const current=box.parentElement?.querySelector('[data-operation-review]');
+      if(current&&current!==reviewAtStart)return false;
+      return priorPress===pressRevision&&pressed.size===0;
+    };
+    loading=true;dirty=false;
+    if(protectPaperPreview)box.setAttribute('aria-busy','true');
+    try{
+      const data=await read();
+      if(canRender()){box.replaceChildren(render(data,load));return data;}
+    }catch(error){
+      if(canRender()&&error?.name!=='AbortError')failure(box,error,load);
+    }finally{
+      if(turn===generation){
+        loading=false;
+        if(protectPaperPreview)box.setAttribute('aria-busy','false');
+      }
+    }
+  };
   ctx.onState?.(()=>{if(!loading&&!dirty&&!box.parentElement?.querySelector('[data-operation-review]'))load();});
   queueMicrotask(()=>{const parent=box.parentElement;if(parent){parent.addEventListener('input',()=>{dirty=true;},ctx.signal?{signal:ctx.signal}:undefined);parent.addEventListener('change',event=>{if(event.target.closest('form'))dirty=true;},ctx.signal?{signal:ctx.signal}:undefined);}load();});return box;
 }
 function download(name,content,type='text/plain;charset=utf-8') { const url=URL.createObjectURL(new Blob([content],{type})); const a=el('a',{href:url,download:name}); a.click();setTimeout(()=>URL.revokeObjectURL(url),0); }
-function review(ctx,host,title,description,run) {
+function review(ctx,host,title,description,run,handoff=null) {
   host.querySelector('[data-operation-review]')?.remove();
   const box=el('section',{class:'fy-review',role:'alertdialog','aria-label':title,'data-operation-review':true,tabindex:'-1'},el('h3',{},title),el('p',{},description));
   const cancel=action('取消',()=>box.remove());
-  const confirm=action('确认执行',async()=>{confirm.disabled=true;cancel.disabled=true;try{const response=await run();if(ctx.signal?.aborted)return;box.remove();ctx.notify(response?.msg||response?.note||'操作已完成','success');}catch(error){if(ctx.signal?.aborted)return;confirm.disabled=false;cancel.disabled=false;box.append(notice(error.message));}},'danger');
+  if(ctx.readOnlyPreview&&handoff){
+    box.append(el('div',{class:'fy-toolbar'},cancel,handoff));host.prepend(box);box.focus();return box;
+  }
+  const confirm=action('确认执行',async()=>{confirm.disabled=true;cancel.disabled=true;try{const response=await run();if(ctx.signal?.aborted)return;box.remove();ctx.notify(response?.msg||response?.note||'操作已完成',response?.tone||'success');}catch(error){if(ctx.signal?.aborted)return;confirm.disabled=false;cancel.disabled=false;box.append(notice(error.message));}},'danger');
   box.append(el('div',{class:'fy-toolbar'},cancel,confirm));host.prepend(box);box.focus();return box;
 }
-async function mutation(ctx,path,body,reload) { const data=await request(ctx,path,{method:'POST',body}); if(reload&&!ctx.signal?.aborted)await reload(); return data; }
+async function mutation(ctx,path,body,reload) {
+  const data = accountReadbackRoute(path,body?.action)
+    ? await writeAccount(ctx,path,body,request)
+    : await request(ctx,path,{method:'POST',body});
+  if(reload&&!ctx.signal?.aborted)await reload();
+  return data;
+}
 function form(title, description, fields, submitLabel, submit) {
   const node=el('form',{class:'fy-form'},el('h3',{},title),description&&el('p',{class:'fy-muted'},description),el('div',{class:'fy-form-grid'},fields));
   const result=notice('');result.hidden=true;
@@ -113,24 +169,73 @@ function holdingCards(ctx,host,items,reload,selected,onSelectionChange=()=>{}) {
     const card=el('article',{class:'fy-holding-card fy-signal-declared-card','data-holding-code':item.code,'data-holding-alert':item.level==='danger'?'danger':item.level==='warn'?'warn':'unverified'});
     const choose=input('pick-'+item.code,'','checkbox',{'aria-label':'选择'+text(item.name||item.code)});choose.checked=selected.has(item.code);choose.addEventListener('change',()=>{if(choose.checked)selected.add(item.code);else selected.delete(item.code);onSelectionChange();});
     card.append(el('div',{class:'fy-item-head'},choose,action(text(item.name||item.code),()=>ctx.selectStock(item.code,item),'text'),el('code',{},item.code),el('strong',{class:number(item.floatPct)>0?'fy-up':number(item.floatPct)<0?'fy-down':''},pct(item.floatPct))),el('div',{class:'fy-tagline'},arr(item.tags).map(tag=>el('span',{class:'fy-tag'},tag)),item.locked&&el('span',{class:'fy-tag'},'锁定'),item.muted&&el('span',{class:'fy-tag'},'静音'),item.valuationOnly&&el('span',{class:'fy-tag'},'仅估值')));
-    const factRows=[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]];
+    const funds=item.fundsQuality;
+    const activeBasis=item.proxy===true||item.fundsSource==='ths'||funds?.source==='ths'||
+      item.fundsMethod==='vendor-active-order-estimate'||funds?.mode==='vendor-active-order-estimate';
+    const mainUnknown=activeBasis||number(item.mainIn)===null||
+      ['conflicting-funds-evidence','invalidated-funds-evidence','declared-funds-unavailable'].includes(funds?.missingReason);
+    const factRows=[['申报资产估值',yuan(item.price)],['申报成本价',yuan(item.cost)],['申报股数',fmt(item.shares,0)],['申报仓位比例',pct(item.weight)],['申报估算盈亏',yuan(item.profitAmt)],['申报当日估算',yuan(item.dayPnl)],['主力净额',mainUnknown?'未知':yuan(item.mainIn)],['行情近高回撤',pct(item.drawdown)]];
     const facts=rows=>el('dl',{class:'fy-detail-grid'},rows.map(([label,value])=>el('div',{},el('dt',{},label),el('dd',{},value))));
     card.append(el('p',{class:'fy-signal-account-scope'},'手工申报记录 · 非确认成交持仓'),el('p',{},item.level==='danger'?'原提醒：需要重点核对风险':item.level==='warn'?'原提醒：需要关注':item.valuationOnly?'仅估值，不是实时可执行报价':'本条风险以原提醒和证据为准'),facts(factRows.slice(0,6)),el('details',{class:'fy-details'},el('summary',{},'完整专业数据'),facts(factRows.slice(6))));
+    const active=item.activeOrderObservation;
+    const hasEstimate=active?.code===item.code&&active?.source==='ths'&&
+      active.fundsMethod==='vendor-active-order-estimate'&&active.sourceTimestamp===null&&
+      active.canTrade===false&&active.canNotify===false&&
+      (number(active.netAmt)!==null||number(active.activePct)!==null);
+    const observedTime=(value,precision)=>Number.isSafeInteger(value)&&value>0&&value<=8.64e15?
+      new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,
+        year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',
+        ...(precision==='second'?{second:'2-digit'}:{})}):'未知';
+    card.append(el('div',{'data-holding-active-orders':true},
+      el('strong',{},'同花顺主动买卖估算'),
+      hasEstimate?el('p',{},'主动净买额 '+(number(active.netAmt)===null?'未知':yuan(active.netAmt))+
+        ' · 主动净买占比 '+(number(active.activePct)===null?'未知':pct(active.activePct))):el('p',{},'暂无可核对的估算'),
+      hasEstimate&&el('p',{class:'fy-muted'},'仅供观察 · 交易日 '+(active.providerTradeDate||'未知')+
+        ' · 来源更新 '+observedTime(active.providerUpdatedAt,active.providerTimePrecision)+
+        ' · 系统接收 '+observedTime(active.retrievedAt,'second'))));
+    const basis=item.costObservation;
+    if(basis?.code===item.code&&basis.priceBasis==='unadjusted')card.append(el('p',{class:'fy-muted'},'锁仓时申报成本依据 · '+basis.quoteSource+' · 未复权 '+basis.price+' 元 · 原始时间 '+date(basis.quoteAt)+' · 接收 '+date(basis.receivedAt)+' · 记录 '+date(basis.observedAt)+' · 非成交回执'));
     if(item.note)card.append(el('p',{class:'fy-muted'},item.note));
-    const acts=accountRows(item.acts);
+    const acts=item.valuationOnly===true&&item.acts?.length===0?null:accountRows(item.acts);
     card.append(el('div',{class:'fy-action-reasons'},acts?.length?acts.map(a=>el('p',{},el('strong',{},a.type||'观察'),a.text&&' · '+a.text,el('small',{},a.why||''))):el('p',{class:'fy-status',role:'status'},el('strong',{},acts!==null?'未触发持仓处理条件':'持仓处理条件待核验'),acts!==null?'；本次未触发，不代表无风险。':'；原处理条件尚未返回或格式异常，风险不能确认。')));
     card.append(el('div',{class:'fy-toolbar'},action('编辑',()=>holdingForm(ctx,host,reload,item)),action(item.muted?'恢复提醒':'暂停提醒',async()=>{try{await mutation(ctx,'/api/holdings',{action:'mute',code:item.code,muted:!item.muted},reload);}catch(e){ctx.notify(e.message,'error');}}),action(item.locked?'解除锁定':'锁定仓位',async()=>{try{await mutation(ctx,'/api/holdings',{action:'setlocked',code:item.code,locked:!item.locked},reload);}catch(e){ctx.notify(e.message,'error');}}),action('移除',()=>review(ctx,host,'移除 '+text(item.name||item.code),'只移除资产簿记录，不会向券商卖出股票。',()=>mutation(ctx,'/api/holdings',{action:'remove',code:item.code},reload)),'danger')));
     return card;
   }));
 }
+// A manual check belongs to one authenticated editor session. Never persist
+// it in browser storage or replay the action when opening another card.
+const manualChecks=new WeakMap();
+function manualCheckLine(ctx){
+  const line=el('p',{role:'status','data-holding-check':true});
+  const last=editor(ctx)&&!ctx.sessionSignal?.aborted&&manualChecks.get(ctx.sessionSignal);
+  line.hidden=!last;
+  if(last)line.textContent=last;
+  return line;
+}
+function valuationLine(book){
+  const view=declarationValuation(book);
+  if(!view)return notice('申报估值待核验');
+  const summary=el('summary');
+  bindDeclarationSummary(summary,view);
+  return el('details',{'data-declared-marks':true},summary,
+    ...view.rows.map(line=>el('p',{},line)));
+}
 function holdings(ctx,risk=false) {
   const host=el('div',{class:'fy-stack'});if(!editor(ctx))return privateView();
+  const receipt=manualCheckLine(ctx);
+  host.append(receipt);
   if(!risk)host.append(renderParticipationLifecycle(ctx,{scope:'positions'}));
+  const owner=ctx;
   host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings?view=declared'),(data,reload)=>{
+    if(!/^[a-f0-9]{64}$/.test(data?.declarationRevision||''))
+      return panel('申报资产簿待核对','未取得账户版本，暂不能修改。',action('重新读取资产簿',reload));
+    const ctx=Object.create(owner,{declarationRevision:{value:data.declarationRevision}});
     const maintenanceOpen=host.querySelector('details[data-holdings-maintenance]')?.open===true;
     const items=accountRows(data?.items),summary=data?.summary||{},cfg=data?.cfg||{},selected=new Set();
     const wrap=el('div',{class:'fy-stack fy-signal-declared-book','data-signal-account-scope':'declared'},notice('原手工申报资产簿：保留既有录入与偏好。以下估值和盈亏按申报计算，不计入上方逐笔确认成交持仓；行情近高也不是本次持仓高点。'),el('div',{class:'fy-metrics'},metric('申报资产估值',yuan(summary.market)),metric('申报估算盈亏',yuan(summary.profit),pct(summary.floatPct)),metric('申报仓位',pct(summary.positionPct)),metric('申报总资金',yuan(summary.capital))));
+    wrap.append(el('p',{'data-declaration-terms':true},declarationTerms(data)),valuationLine(data));
     wrap.append(el('p',{class:'fy-signal-account-scope'},'手工申报 · '+accountCollectionReadout(items).label+'；不计入确认成交或模拟账户。'));
+    if(data.valuationStatus==='empty'&&items?.length===0)wrap.append(notice('暂无手工申报持仓。添加持仓后再核对估值和风险。'));
     if(data.valuationStatus==='pending')wrap.append(notice('已读回申报记录，行情估值与风险仍待核验。'));
     if(data.valuationStatus==='incomplete')wrap.append(notice('部分申报持仓缺少有效价格，总估值与盈亏待核验。'));
     if(items===null){wrap.append(panel('资产簿状态待核验','持仓集合未返回或格式异常；不代表空仓。',action('重新读取资产簿',reload)));return wrap;}
@@ -142,20 +247,59 @@ function holdings(ctx,risk=false) {
     const clearSelection=action('清除全部选择',()=>{selected.clear();render();},'quiet');
     search.addEventListener('input',render);tags.addEventListener('change',render);
     const tools=el('div',{class:'fy-toolbar fy-signal-asset-tools'},search,tags,clearSelection,action('记录持仓',()=>holdingForm(ctx,host,reload),'primary'),action('锁定一笔仓位',()=>{
-      const code=input('code','','text',{required:true,pattern:'[0-9]{6}',maxlength:6}),shares=input('shares','','number',{required:true,min:1,step:1});const node=form('快速锁仓','已存在的持仓会沿用服务器记录。',[field('股票代码',code),field('股数',shares)],'确认锁仓',data=>mutation(ctx,'/api/holdings',{action:'lock',item:{code:String(data.get('code')),shares:Number(data.get('shares'))}},reload));host.prepend(node);
+      const code=input('code','','text',{required:true,pattern:'[0-9]{6}',maxlength:6}),shares=input('shares','','number',{required:true,min:1,step:1});const node=form('快速锁仓','已有记录将以输入股数替换原股数，保留原成本。新增记录按有效未复权现价申报，不代表真实成交。',[field('股票代码',code),field('股数',shares)],'确认锁仓',data=>mutation(ctx,'/api/holdings',{action:'lock',item:{code:String(data.get('code')),shares:Number(data.get('shares'))}},reload));host.prepend(node);
     }),action('移除所选',()=>{if(!selected.size)return ctx.notify('先选择要移除的资产','info');const codes=[...selected],counts=holdingSelectionReadout(visibleRows,selected);review(ctx,host,'移除 '+codes.length+' 条持仓记录','其中当前筛选隐藏 '+counts.hidden+' 条；确认后这些记录会从资产簿移除，不会执行证券交易。',()=>mutation(ctx,'/api/holdings',{action:'removeMany',codes},reload));},'danger'),action('刷新',reload));
     if(risk){
       const thresholds=form('风险边界','所有阈值由服务端按原有规则判定，保存不会直接执行买卖。',[field('总资金（元）',input('capital',summary.capital??'','number',{min:0,step:0.01})),field('止损幅度 %',input('stopPct',cfg.stopPct==null?'':Math.abs(cfg.stopPct),'number',{min:0,step:0.1,required:true})),field('减仓预警 %',input('reducePct',cfg.reducePct==null?'':Math.abs(cfg.reducePct),'number',{min:0,step:0.1,required:true})),field('止盈幅度 %',input('takePct',cfg.takePct??'','number',{min:0,step:0.1,required:true})),field('仓位上限 %',input('maxPosPct',cfg.maxPosPct??'','number',{min:0,max:100,step:0.1,required:true}))],'保存边界',async values=>{
-        const settings=Object.fromEntries(['stopPct','reducePct','takePct','maxPosPct'].map(key=>[key,Number(values.get(key))]));
-        if(String(values.get('capital'))!=='')settings.capital=Number(values.get('capital'));
+        // Submit only edited fields: an older tab must not undo another device's risk changes.
+        const settings={};
+        for(const key of ['stopPct','reducePct','takePct','maxPosPct']){
+          const value=Number(values.get(key));
+          if(cfg[key]==null||value!==Math.abs(cfg[key]))settings[key]=value;
+        }
+        const capital=values.get('capital');
+        if(capital!==''&&Number(capital)!==summary.capital){
+          if(!Object.keys(settings).length)return mutation(ctx,'/api/holdings',{action:'capital',capital:Number(capital)},reload);
+          settings.capital=Number(capital);
+        }
+        if(!Object.keys(settings).length)return {note:'未修改资金或风控参数'};
+
         return mutation(ctx,'/api/holdings',{action:'cfg',cfg:settings},reload);
       });
-      wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{const response=await mutation(ctx,'/api/holdings',{action:'check'},reload);return{msg:'巡检完成 · 触发 '+text(response.fired)+' 项；提醒送达请查看投递追踪。'};}),'primary')),items.filter(item=>item.level==='danger'||item.level==='warn').length?holdingCards(ctx,host,items.filter(item=>item.level==='danger'||item.level==='warn'),reload,selected):empty(data.valuationStatus?'行情估值完整后可核对风险':'当前未返回需要处理的资产','这不代表行情或风险已完成实时认证。')));
+      const urgent=items.filter(item=>item.level==='danger'||item.level==='warn');
+      const other=items.filter(item=>item.level!=='danger'&&item.level!=='warn');
+      wrap.append(thresholds,panel('需要关注的资产','风险、暂停、锁定和估值状态均沿用服务端证据。',el('div',{class:'fy-toolbar'},action('立即巡检',()=>review(ctx,host,'立即巡检持仓','巡检会按现有策略检查持仓；符合条件时会向已配置的私密通道发送提醒。',async()=>{receipt.hidden=false;
+        const session=ctx.sessionSignal;
+        manualChecks.delete(session);
+        receipt.textContent='正在巡检申报持仓…';
+        try {
+          const response=await mutation(ctx,'/api/holdings',{action:'check'},reload);
+          if(ctx.signal?.aborted||session?.aborted||!editor(ctx))return;
+          receipt.textContent=holdingCheckLine(response);
+          if(session)manualChecks.set(session,receipt.textContent);
+          return {msg:'巡检完成 · 触发 '+response.fired+' 项'};
+        } catch(error) {
+          receipt.textContent='巡检结果未确认，请先核对投递追踪再决定是否重试。';
+          throw error;
+        }}),'primary')),urgent.length?holdingCards(ctx,host,urgent,reload,selected):
+          empty(!items.length?'暂无手工申报持仓':data.valuationStatus==='valued'?'当前未返回需要处理的资产':'行情估值完整后可核对风险',
+            '这不代表行情或风险已完成实时认证。'),
+        other.length?el('details',{class:'fy-details','data-other-declarations':true},
+          el('summary',{},'其余申报记录 · '+other.length+' 只（含待核验）'),
+          holdingCards(ctx,host,other,reload,selected)):null));
     }else wrap.append(panel('资产簿',data.time?'服务端更新时间 '+date(data.time):'同一服务端账户',tools,selectionStatus,list));
     wrap.append(el('details',{class:'fy-advanced','data-holdings-maintenance':true,open:maintenanceOpen},el('summary',{},'资产簿维护'),el('p',{},'清空仅影响资产簿，保留总资金和风险边界。'),action('清空资产簿',()=>review(ctx,host,'清空全部持仓记录','将移除 '+items.length+' 条持仓记录。建议先在变更历史中确认可用快照；不会执行券商交易。',()=>mutation(ctx,'/api/holdings',{action:'clear'},reload)),'danger')));render();return wrap;
   }));return host;
 }
-function holdingHistory(ctx) {if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings/ops?n=100'),(data,reload)=>el('div',{class:'fy-stack'},panel('资产变更轨迹','服务端留存的变更与备份，恢复前可先核对时间。',table([['发生时间',row=>date(row.at||row.ts||row.time)],['操作',row=>text(row.action||row.type||row.op)],['资产',row=>text(row.code||arr(row.codes).join('、'))],['记录',row=>text(row.note||row.msg||row.detail)]],arr(data.ops))),panel('可恢复快照','恢复会替换当前资产簿，操作前需要确认。',arr(data.snapshots).length?el('div',{class:'fy-list'},arr(data.snapshots).map(snapshot=>{const file=typeof snapshot==='string'?snapshot:snapshot.file||snapshot.name;return el('article',{class:'fy-item'},el('strong',{},text(file)),el('span',{},date(snapshot.at||snapshot.ts||snapshot.time)),action('恢复这一份',()=>review(ctx,host,'恢复资产簿快照',text(file)+' 将替换当前资产簿，请核对快照日期与账户。',()=>mutation(ctx,'/api/holdings/restore',{file},reload)),'danger'));})):empty('当前没有可恢复快照')))));return host;}
+async function restoreBook(ctx,file,expectedDeclaration,reload) {
+  if(!/^[a-f0-9]{64}$/.test(expectedDeclaration||''))throw Error('请刷新后重新确认资产簿版本');
+  const receipt=await request(ctx,'/api/holdings/restore',{method:'POST',body:{file,expectedDeclaration}});
+  const current=await reload();
+  if(!current || current.declarationRevision!==receipt.declarationRevision || current.count!==receipt.count)
+    throw Error('恢复后资产簿未核实，请刷新核对，勿重复提交');
+  return receipt;
+}
+function holdingHistory(ctx) {if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});host.append(asyncRegion(ctx,()=>request(ctx,'/api/holdings/ops?n=100'),(data,reload)=>el('div',{class:'fy-stack'},panel('资产变更轨迹','服务端留存的变更与备份，恢复前可先核对时间。',table([['发生时间',row=>date(row.t||row.at||row.ts||row.time)],['操作',row=>text(row.act||row.action||row.type||row.op)],['资产',row=>text(row.code||[...arr(row.codes),...arr(row.added),...arr(row.removed)].join('、'))],['记录',row=>text(Number.isInteger(row.beforeCount)&&Number.isInteger(row.afterCount)?row.beforeCount+' → '+row.afterCount+' 条':row.note||row.msg||row.detail)]],arr(data.ops))),panel('可恢复快照','恢复会替换当前资产簿，操作前需要确认。',arr(data.snapshots).length?el('div',{class:'fy-list'},arr(data.snapshots).map(snapshot=>{const file=typeof snapshot==='string'?snapshot:snapshot.file||snapshot.name;return el('article',{class:'fy-item'},el('strong',{},text(file)),el('span',{},date(snapshot.at||snapshot.ts||snapshot.time)),el('span',{},arr(snapshot.brief).join('、')),action('恢复这一份',()=>review(ctx,host,'恢复资产簿快照',text(file)+' 将替换当前资产簿，请核对快照日期与账户。',()=>restoreBook(ctx,file,data.declarationRevision,reload)),'danger'));})):empty('当前没有可恢复快照')))));return host;}
 function paperPlanDraft(ctx,host,onExecuted) {
   const box=el('section',{class:'fy-panel fy-paper-plan','aria-label':'条件计划预填','data-paper-plan':true});
   let signature='',frozen=null,queueRequestId=null;
@@ -284,9 +428,9 @@ function executionScorePanel(score,error,ctx,observer,title='当前证据核对 
       ['核验项',r=>r.fact.rule],['结论',r=>r.fact.status],['依据',r=>r.fact.evidence]],arr(score.rows).flatMap(r=>arr(r.facts).map(fact=>({...r,fact})))):
       notice('该日期没有可核对的事前冻结计划，不能据此生成满分。'));
 }
-function executionEvidencePanel(payload,ctx){
+function executionEvidencePanel(payload,ctx,selectedDay,archiveOnly=false){
   if(!editor(ctx))return privateView();
-  const day=paperEvidenceDay(ctx),aligned=executionDay(payload?.day)===day;
+  const day=selectedDay??paperEvidenceDay(ctx),aligned=executionDay(payload?.day)===day;
   const data=aligned?payload||{}:{error:payload?.error||payload?.note||'执行回执与所选日期尚未对应'};
   const saved=readExecutionReport(data.dailyReport,{day,role:ctx.role});
   const versions=readExecutionReportHistory(data.reportHistory,{day,role:ctx.role});
@@ -335,20 +479,192 @@ function executionEvidencePanel(payload,ctx){
     item.review?el('p',{},'对应持久日报 v'+item.review.reportVersion+' · '+date(item.review.recordedAt)):null,
     item.missing.length?el('ul',{},item.missing.map(reason=>el('li',{},reason))):null));
   box.append(states);
+  if(archiveOnly)return box;
   const preview=executionDay(data.paper?.pool?.day)===day?data.paper.pool:null;
   box.append(el('details',{class:'fy-advanced',id:'fy-execution-current-'+day},el('summary',{},'查看当前核对结果与观察记录'),
     executionScorePanel(preview,data.error||'当前证据核对尚未返回',ctx,data.observer)));
   return box;
+}
+// Isolated pool-account review. A historical lookup replaces only its
+// evidence, never the account valuation or the selected decision plan.
+function paperEvidencePicker(ctx,initial,accountId,account){
+  const day=input('execution-day',paperEvidenceDay(ctx),'date',{'data-paper-evidence-day':true});
+  function render(data,selected,archive){
+    if(archive)return executionEvidencePanel(data,ctx,selected,true);
+    const e=paperDayEvidence(data,account,accountId,selected);
+    if(!e)return notice(data?.error||data?.note||'账户版本、原交易日或明细未核平，请刷新账户后重查。');
+    const r=e.rejected;
+    const detail=el('details',{class:'fy-advanced'},el('summary',{},'查看原交易日明细 · 各类最多显示前 100 条'),
+      el('h3',{},'委托'),table([['原交易日',x=>x.tradeDate],['委托',x=>text(x.orderId)],['证券',x=>text(x.symbol)],
+        ['委托限价',x=>yuan(x.limitPrice)],['当前状态',x=>text(x.status)]],e.orderRows),
+      el('h3',{},'成交'),table([['原交易日',x=>x.tradeDate],['委托',x=>text(x.orderId)],['成交编号',x=>text(x.eventId)],
+        ['证券',x=>text(x.symbol)],['成交价',x=>yuan(x.price)],['股数',x=>fmt(x.quantity,0)]],e.fillRows),
+      el('h3',{},'拒绝记录'),r?table([['原交易日',x=>x.tradeDate],['序号',x=>x.sequence],['证券',x=>text(x.symbol)],
+        ['委托',x=>text(x.orderId)],['原因',x=>x.reasonCodes.join(' · ')]],r.rows):notice(e.rejectionError));
+    return el('div',{'data-paper-receipt':accountId,'data-day':selected},
+      notice(accountScopeLabel(accountId)+' · '+selected+' · 版本 '+e.revision+' · 原账本委托 '+e.orders+' · 成交 '+e.fills+
+        ' · 拒绝 '+(r?r.count:'待核验')),
+      r?.undated?notice('另有 '+r.undated+' 条拒绝记录缺原交易日，未分配到当天。'):null,
+      e.legacyOpening?notice('期初导入的 '+e.legacyOpening+' 条历史流水单列，不推断原始委托。'):null,detail,
+      el('a',{class:'btn ghost sm',href:'/nova/index.html#/assets/authority?focus=orders-'+accountId},'核对完整委托和拒单审计'),
+      accountId==='pool'?executionEvidencePanel(data,ctx,selected,false):
+        executionScorePanel(data.paper.pre,null,ctx,null,'机会预选账户执行核对'));
+  }
+  const output=el('div',{'aria-live':'polite'},render(initial,paperEvidenceDay(ctx),false));
+  let revision=0;
+  const buttons=[...(accountId==='pool'?[action('读取归档日报',()=>load(true))]:[]),action('核对该日执行',()=>load(false))];
+  const busy=value=>buttons.forEach(b=>{b.disabled=value;});
+  day.addEventListener('input',()=>{
+    revision++;busy(false);
+    output.replaceChildren(notice('已清除上次结果，请按选定交易日重新核对。'));
+  });
+  async function load(archive){
+    const key=++revision,selected=executionDay(day.value);
+    if(!selected||!editor(ctx)||ctx.signal?.aborted){
+      output.replaceChildren(notice('请用编辑身份选择有效交易日。'));return;
+    }
+    const active=()=>key===revision&&output.isConnected&&!ctx.signal?.aborted&&editor(ctx)&&day.value===selected;
+    busy(true);output.replaceChildren(notice('正在核对 '+selected+' 的原始记录…'));
+    try{
+      const path=archive?'/api/paper/execution-report':'/api/paper/execution-score';
+      const response=await request(ctx,path+'?'+new URLSearchParams({date:selected}));
+      if(!active())return;
+      if(response.replica)throw Error('副本不能核对原主实例执行记录。');
+      if(response.ok!==true||response.day!==selected||response.dailyReport?.day!==selected||
+         (!archive&&response.paper?.[accountId]?.day!==selected))
+        throw Error('执行记录与所选交易日不一致，请重新核对。');
+      output.replaceChildren(render(response,selected,archive));
+    }catch(error){if(active())output.replaceChildren(notice(error.message||'读取失败，请重试。'));}
+    finally{if(active())busy(false);}
+  }
+  return el('div',{class:'fy-stack'},field('模拟执行交易日',day,accountScopeLabel(accountId)+' · 账面资产仍为当前快照。'),
+    el('div',{class:'fy-toolbar'},...buttons),output);
 }
 function markSignalAccount(node,key,kind='paper') {
   node.classList.add('fy-signal-account-panel');node.setAttribute('data-signal-account-scope',key);node.setAttribute('data-signal-account-kind',kind);
   node.prepend(el('p',{class:'fy-signal-account-scope'},accountScopeLabel(key,kind)+' · 独立记录，不是实盘账户'));
   return node;
 }
+function paperCashDetail(account,key,name){
+  const funding=account.cashEvidence;
+  if(funding?.status!=='reconciled')return notice(funding?.reason||'缺少原始委托账本，无法核对可用资金。');
+  return el('details',{class:'fy-advanced','data-cash-proof':key},
+    el('summary',{},'核对可用资金'),
+    notice('可用资金 = 账面现金 − 待买冻结。冻结金额包含未完成买单的剩余委托金额及相应费用。条件意图不冻结资金。'),
+    el('p',{},name+' · 账本版本 '+funding.revision+' · 核对时间 '+date(funding.checkedAt)),
+    el('p',{style:'overflow-wrap:anywhere'},'原账本指纹 '+funding.fingerprint));
+}
+function paperTrackingControl(ctx,host,key,account,reload){
+  if(typeof account.enabled!=='boolean')return notice('自动跟踪状态未知，重新读取后操作。');
+  const label=account.enabled?'暂停策略跟踪':'恢复策略跟踪';
+  const title=accountScopeLabel(key)+' · '+label;
+  const description=account.enabled?'暂停后，该模拟账户停止自动跟踪。':'恢复后仍须通过策略、交易和风控门禁。';
+  return action(label,()=>{
+    if(ctx.readOnlyPreview){
+      const link=el('a',{href:'/nova/index.html#/assets/paper?focus='+key,referrerpolicy:'no-referrer',class:'btn ghost sm'},
+        '前往编辑工作区核对模拟盘 '+(key==='pool'?'A':'B'));
+      return review(ctx,host,title,'只读预览未修改账户。进入编辑工作区后请核对当前状态并重新确认。',null,link);
+    }
+    const replica=account.audit?.replica===true||ctx.auth?.pushRole==='replica';
+    const revision=account.trackingRevision,fp=account.trackingFingerprint;
+    if(account.accountId!==key||(!replica&&(!Number.isSafeInteger(revision)||revision<1||typeof fp!=='string'||!/^[a-f0-9]{64}$/.test(fp))))
+      return ctx.notify('缺少匹配的模拟账本版本，请刷新账户后重试。','error');
+    const body={account:key,action:'toggle',expectedEnabled:account.enabled};
+    if(!replica)Object.assign(body,{expectedRevision:revision,expectedFingerprint:fp});
+    let sent=false;
+    return review(ctx,host,title,description+(replica?'当前为副本，主实例的结果须另行核实。':' 当前账本版本 '+revision+'。'),async()=>{
+      if(sent||ctx.signal?.aborted)throw Error('请刷新账户并重新确认，未重复提交。');
+      sent=true;
+      let ack;
+      try{ack=await request(ctx,'/api/paper',{method:'POST',body});}
+      catch(error){
+        if(!ctx.signal?.aborted)await reload();
+        throw Error((error.message||'提交回执不可用')+'。请先核对账户最新状态，勿重复提交。');
+      }
+      const read=ctx.signal?.aborted?null:await reload();
+      if(!paperTrackingConfirmed(account,ack,read,key))
+        throw Error(replica?'副本回执不能确认主实例的跟踪状态，请核对主实例。':'未读回同一账户的本次版本，请刷新核对，勿重复提交。');
+      return {msg:accountScopeLabel(key)+(ack.enabled?'已恢复跟踪':'已暂停跟踪')+' · 已核对账本版本 '+ack.revision};
+    });
+  },'primary');
+}
+function paperMaintenance(ctx,host,key,account,reload,focusMaintenance){
+  const scope=accountScopeLabel(key);
+  const initial=input('amount',account.initial??'','number',{min:10000,max:1e9,step:1,required:true});
+  const maintenanceFocus='#/assets/paper?focus=maintenance-'+key;
+  const replica=account.audit?.replica===true||ctx.auth?.pushRole==='replica';
+  const primaryOnly=replica?{disabled:true}:{};
+  if(focusMaintenance){
+    requestAnimationFrame(()=>{
+      if(!ctx.signal?.aborted&&initial.isConnected){
+        initial.closest('details').open=true;
+        initial.scrollIntoView({block:'center'});initial.focus({preventScroll:true});
+      }
+    });
+  }
+  const preview=(kind,title,description,amount)=>{
+    if(amount!==undefined&&(!Number.isSafeInteger(amount)||amount<10000||amount>1e9))
+      throw Error('本金需为1万至10亿之间的整数元');
+    const binding=scope+' · '+description;
+    if(ctx.readOnlyPreview){
+      const handoff=el('a',{href:'/nova/index.html'+maintenanceFocus,referrerpolicy:'no-referrer',class:'btn ghost sm'},'前往编辑工作区核对'+scope);
+      return review(ctx,host,title,binding+' 进入编辑工作区后重新输入和确认。',null,handoff);
+    }
+    let sent=false;
+    return review(ctx,host,title,binding,async()=>{
+      if(sent||ctx.signal?.aborted)throw Error('请重新读取账户并确认，避免重复提交。');
+      if(amount!==undefined&&Number(initial.value)!==amount)throw Error('本金已修改，请重新预览。');
+      const before=(await request(ctx,'/api/paper')).paper?.[key];
+      if(before?.accountId!==key||before.initial!==account.initial||before.enabled!==account.enabled||
+         before.trackingRevision!==account.trackingRevision||before.trackingFingerprint!==account.trackingFingerprint)
+        throw Error('模拟账户已变化，请刷新账户后重新确认。');
+      if(!Number.isSafeInteger(before.trackingRevision)||before.trackingRevision<1||
+         !/^[a-f0-9]{64}$/.test(before.trackingFingerprint||'')||typeof before.enabled!=='boolean')
+        throw Error('无法核对原模拟账本版本，请在主实例重新读取。');
+      sent=true;
+      const body={account:key,action:kind,expectedRevision:before.trackingRevision,
+        expectedFingerprint:before.trackingFingerprint,expectedEnabled:before.enabled,
+        ...(amount===undefined?{}:{amount})};
+      let receipt;
+      try{receipt=await request(ctx,'/api/paper',{method:'POST',body});}
+      catch(error){
+        // Any maintenance action may already have committed before transport failed.
+        if(!ctx.signal?.aborted)await reload();
+        // Account readback remounts the tab and removes its review dialog.
+        return {tone:'error',msg:scope+' · '+(error.message||'未取得维护回执')+'。请核对最新账本，勿重复提交。'};
+      }
+      const latest=ctx.signal?.aborted?null:await reload();
+      if(!paperMaintenanceMatches(kind,key,amount,before,receipt,latest?.paper?.[key]))
+        return {tone:'error',msg:scope+' · 未能确认同一账户的最新账务，请重新读取核对，避免重复提交。'};
+      return {msg:receipt.msg+' · '+scope+'已回读核对'};
+    });
+  };
+  const amountPreview=(kind,title,description)=>{
+    const value=Number(initial.value);
+    return preview(kind,title,description(value),value);
+  };
+  const maintain=form('账户维护','调整本金或修复记录前，请核对将影响的账户。',[field('新本金（元）',initial)],'预览本金调整',async()=>{
+    amountPreview('setInitialKeep','调整模拟账户本金',amount=>'本金改为 '+yuan(amount)+'，保留现金、持仓与流水。');
+    return {note:'请核对账户和本金。'};
+  });
+  maintain.append(el('div',{class:'fy-toolbar'},
+    action('重新开始账户',()=>preview('reset','重置模拟账户','清空持仓与交易记录，现金回到 '+yuan(account.initial)+'，保留当前跟踪开关。'),'danger'),
+    action('改本金并清空记录',()=>{
+      if(!initial.reportValidity())return;
+      amountPreview('setInitial','改本金并重新开始',amount=>'本金改为 '+yuan(amount)+'，同时清空本账户持仓与交易记录。');
+    },'danger'),
+    action('核对并修复仓位',()=>preview('repairPositions','按完整流水修复仓位','以本账户完整流水修复持仓。'),'secondary',primaryOnly),
+    action('归档多余流水',()=>preview('archivePhantomTrades','归档未匹配的流水','以本账户仓位为依据，将未匹配的流水移入归档。'),'secondary',primaryOnly)));
+  if(replica)maintain.append(notice('副本不能修复仓位或归档流水，请在主实例核对。'));
+  return maintain;
+}
 function paper(ctx,ledger=false) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
   if(!ledger)host.append(createDisciplineWorkbench(ctx,{symbol:ctx.decisionSelection?.code||'',memory:ctx.viewMemory}));
-  let reloadAccounts=null,reloadConditions=null,scoreCache=null,scoreAt=0,scoreDay='';
+  let focused=false,maintenanceFocused=false;
+  let reloadAccounts=null,reloadConditions=null,scoreCache=null,scoreAt=0,scoreDay='',selectedBook=ctx.readOnlyPreview?'pool':'both';
+  const focusBook=globalThis.location?.hash?.match(/^#\/assets\/paper\?focus=(pool|pre)$/);
+  if(!ledger&&!ctx.readOnlyPreview&&focusBook)selectedBook=focusBook[1];
   if(!ledger)host.append(paperPlanDraft(ctx,host,async()=>{scoreCache=null;scoreAt=0;await reloadAccounts?.();await reloadConditions?.();ctx.refresh?.();}));
   if(!ledger)host.append(conditionalOrdersRegion(ctx,host,reload=>{reloadConditions=reload;}));
   const load=async()=>{
@@ -356,7 +672,8 @@ function paper(ctx,ledger=false) {
     if(ledger)return data;
     const day=paperEvidenceDay(ctx);
     if(!day)return {...data,executionScore:{error:'模拟计划日期无效，未借用其他交易日的日报'}};
-    if(!scoreCache||scoreDay!==day||Date.now()-scoreAt>30000){
+    if(!scoreCache||scoreDay!==day||Date.now()-scoreAt>30000||
+       (!scoreCache.error&&!scoreCache.replica&&['pool','pre'].some(key=>scoreCache.paper?.[key]?.fingerprint!==data.paper?.[key]?.trackingFingerprint))){
       try{
         const response=await request(ctx,'/api/paper/execution-score?'+new URLSearchParams({date:day}));
         if(executionDay(response.day)!==day&&!response.replica)throw Error('执行评分回执日期与本次请求不一致');
@@ -368,21 +685,38 @@ function paper(ctx,ledger=false) {
     return {...data,executionScore:scoreCache};
   };
   host.append(asyncRegion(ctx,load,(data,reload)=>{
+    const firstProjection=reloadAccounts===null;
     reloadAccounts=reload;
     const opened=new Set([...host.querySelectorAll('[data-execution-evidence] details[open][id], details[data-paper-maintenance][open][id]')].map(node=>node.id));
-    const records=data?.paper||{};if(records.hidden===true)return privateView();return el('div',{class:'fy-stack'},['pool','pre'].map(key=>{
+    const records=data?.paper||{};if(records.hidden===true)return privateView();
+    const accountPanel=key=>{
       const account=records[key];if(!account||typeof account!=='object'||Array.isArray(account))return panel(key==='pool'?'策略跟踪账户':'机会预选账户','',empty('账户数据尚未返回'));
+      if(account.accountId!=null&&account.accountId!==key)return empty('模拟账户身份不一致，请重新读取');
       if(ledger)return renderLedgerAccount(account,key,ctx);
+      const funding=account.cashEvidence;
+      if(funding?.status==='reconciled'&&funding.accountId!==key)return empty('可用资金与当前模拟账户不一致，请重新读取');
       const card=markSignalAccount(panel(account.name||(key==='pool'?'策略跟踪账户':'机会预选账户'),account.enabled===false?'自动跟踪已暂停':account.enabled===true?'保留策略、T+1与报价门禁':'自动跟踪状态待核验'),key);
       const quote=account.pxBasis;card.append(el('div',{class:'fy-metrics'},metric('账面参考权益',yuan(account.equity)),metric('账面现金',yuan(account.cash)),metric('可用资金',yuan(account.availableCash)),metric('参考累计盈亏',yuan(account.totalPnl),pct(account.totalPct)),metric('初始资金',yuan(account.initial))));
+      if(ctx.readOnlyPreview){
+        card.append(el('div',{class:'fy-metrics'},metric('持仓市值',yuan(account.marketValue)),
+          metric('已实现盈亏',yuan(account.realized)),metric('待买冻结',yuan(account.reservedCash))));
+        card.append(paperCashDetail(account,key,account.name));
+      }
       card.append(notice('报价缺失时以上估值可能沿用历史时点；风险中心分别展示核验时点权益、已结算与持仓浮盈亏。'),action('查看权益与风险证据',()=>ctx.navigate('assets','risk')));
       if(quote)card.append(notice(quote.note||quote.label||'账户估值沿用原始行情快照'));
-      card.append(el('div',{class:'fy-toolbar'},typeof account.enabled==='boolean'?action(account.enabled===false?'恢复策略跟踪':'暂停策略跟踪',()=>review(ctx,host,'切换策略跟踪状态',account.enabled===false?'恢复后，现有策略将在满足服务端交易与风控门禁时继续模拟跟踪。':'暂停后不再由该模拟账户继续自动跟踪。',()=>mutation(ctx,'/api/paper',{account:key,action:'toggle'},reload)),'primary'):notice('自动跟踪状态未知，重新读取后操作。'),action('刷新账户',()=>{scoreCache=null;scoreAt=0;return reload();})));
+      const tracking=paperTrackingControl(ctx,host,key,account,reload);
+      card.append(el('div',{class:'fy-toolbar'},tracking,action('刷新账户',()=>{scoreCache=null;scoreAt=0;return reload();})));
+      if(!ctx.readOnlyPreview&&!focused&&globalThis.location?.hash==='#/assets/paper?focus='+key)
+        requestAnimationFrame(()=>{
+          if(!focused&&!ctx.signal?.aborted&&tracking.isConnected){
+            focused=true;tracking.scrollIntoView({block:'center'});tracking.focus({preventScroll:true});
+          }
+        });
       const curve=arr(account.realizedSeries).map(x=>({at:Date.parse(x.day+'T00:00:00+08:00'),value:x.value,day:x.day}));
       card.append(el('section',{class:'fy-signal-settled-curve'},el('h3',{},'已实现收益曲线 · 非账户权益'),el('small',{},'仅本模拟账户按成交日累计，单位为元，未计持仓浮盈；不用于计算账户净值或连续回撤。'),
         curve.length?priceLine(curve,'模拟账户已实现收益曲线',{timeLabel:p=>p.day}):empty('暂无可核实的成交流水'),action('查看原权益与分段回撤',()=>ctx.navigate('assets','risk'),'quiet')));
-      if(key==='pool'){
-        const evidence=executionEvidencePanel(data.executionScore,ctx);
+      {
+        const evidence=paperEvidencePicker(ctx,data.executionScore,key,account);
         for(const details of evidence.querySelectorAll('details[id]'))if(opened.has(details.id))details.open=true;
         card.append(evidence);
       }
@@ -390,18 +724,53 @@ function paper(ctx,ledger=false) {
       card.append(el('h3',{},'当前仓位'),el('p',{class:'fy-signal-collection-receipt'},accountCollectionReadout(positions).label),positions===null?empty('模拟持仓待核验','缺少有效持仓集合，不代表空仓。'):table([['资产',row=>action(text(row.name||row.code),()=>ctx.selectStock(row.code,row),'text')],['股数',row=>fmt(row.shares,0)],['买入价',row=>yuan(row.buyPrice)],['估值价',row=>yuan(row.lastPrice)],['盈亏',row=>el('span',{class:accountValueDirection(row.pnl)},yuan(row.pnl))],['交易日',row=>fmt(row.days,0)],['报价状态',row=>text(row.valuationQuote?.status||row.valuationQuote?.note||'原始时点待核验') ]],positions));
       card.append(el('h3',{},'最近成交 · '+text(trades===null?null:account.tradesShown??trades.length)+' / '+text(account.tradesTotal)),el('p',{class:'fy-signal-collection-receipt'},accountCollectionReadout(trades).label+'；模拟成交流水'),trades===null?empty('模拟成交记录待核验','缺少有效成交集合，不代表零成交。'):table([['成交时间',row=>date(row.t||row.ts||row.time||row.tradeDate||row.date)],['报价时点',row=>date(row.quoteAt||row.fillEvidence?.quoteAt)],['方向',row=>text(row.side||row.action||row.type)],['资产',row=>action(text(row.name||row.code),()=>ctx.selectStock(row.code,row),'text')],['成交价',row=>yuan(row.price)],['股数',row=>fmt(row.shares,0)],['依据',row=>text(row.reason||row.note||row.source) ]],trades));
       const audit=account.audit||{};card.append(notice(audit.replica===true?'当前是副本视图，账户以主实例为准。':audit.incomplete===true?'对账证据不完整，保留未知。':audit.ok===true?'账户与流水核对通过':audit.note||'账户对账状态待核验'));
-      const initial=input('amount',account.initial??'','number',{min:10000,max:1e9,step:1,required:true});
-      const maintain=form('账户维护','调整本金或修复记录前，请核对将影响的账户。',[field('新本金（元）',initial)],'预览本金调整',async values=>{const amount=Number(values.get('amount'));review(ctx,host,'调整模拟账户本金',`将 ${account.name||key} 的本金改为 ${yuan(amount)}，保留当前持仓与流水。`,()=>mutation(ctx,'/api/paper',{account:key,action:'setInitialKeep',amount},reload));return{note:'请在上方预览中确认执行'};});
-      maintain.append(el('div',{class:'fy-toolbar'},action('重新开始账户',()=>review(ctx,host,'重置模拟账户',`将清空 ${account.name||key} 的持仓与交易记录，本金回到 ${yuan(account.initial)}。`,()=>mutation(ctx,'/api/paper',{account:key,action:'reset'},reload)),'danger'),action('改本金并清空记录',()=>{const amount=Number(initial.value);if(!Number.isFinite(amount)||amount<10000||amount>1e9)return ctx.notify('本金需在1万至10亿之间','error');review(ctx,host,'改本金并重新开始',`本金将改为 ${yuan(amount)}，同时清空本账户持仓与交易记录。`,()=>mutation(ctx,'/api/paper',{account:key,action:'setInitial',amount},reload));},'danger'),action('核对并修复仓位',()=>review(ctx,host,'按完整流水修复仓位','服务端将按原有权威规则处理；副本只转交主实例，不用本地混合流水重建。',()=>mutation(ctx,'/api/paper',{account:key,action:'repairPositions'},reload))),action('归档多余流水',()=>review(ctx,host,'归档未匹配的流水','以账户现有仓位为准，服务端会把未匹配的流水移入归档，保留证据。',()=>mutation(ctx,'/api/paper',{account:key,action:'archivePhantomTrades'},reload)))));
+      const focusMaintenance=!maintenanceFocused&&!ctx.readOnlyPreview&&globalThis.location?.hash==='#/assets/paper?focus=maintenance-'+key;
+      if(focusMaintenance)maintenanceFocused=true;
+      const maintain=paperMaintenance(ctx,host,key,account,reload,focusMaintenance);
       const maintenanceId='fy-paper-maintenance-'+key;
       const maintenance=el('details',{class:'fy-advanced',id:maintenanceId,'data-paper-maintenance':key},el('summary',{},'维护与校验'),maintain);
       maintenance.open=opened.has(maintenanceId);card.append(maintenance);return card;
-    }));
-  }));return host;
+    };
+    // Switch only the scoped account projection. Separate plan and research
+    // panels cannot certify a fill in either simulation account.
+    const tabs=el('div',{class:ctx.readOnlyPreview?'tabs':'fy-toolbar',role:'group','aria-label':'模拟盘账户切换'});
+    const current=el('div',{class:'fy-stack','aria-live':'polite'});
+    function activate(key,initial=false){
+      if(ctx.signal?.aborted)return;
+      // A slow account/score read may finish after the user has opened
+      // a conditional-order review. A tab switch or subsequent reload still cancels it.
+      if(!initial)host.querySelector('[data-operation-review]')?.remove();
+      selectedBook=key;
+      current.replaceChildren();
+      for(const btn of tabs.querySelectorAll('button')){
+        const active=btn.dataset.book===key;
+        btn.classList.toggle(ctx.readOnlyPreview?'on':'active',active);btn.setAttribute('aria-pressed',String(active));
+      }
+      current.append(...(key==='both'?['pool','pre']:[key]).map(accountPanel));
+    }
+    const choices=[['pool','模拟盘 A'],['pre','模拟盘 B']];
+    if(!ctx.readOnlyPreview)choices.push(['both','两账户并列']);
+    for(const [key,label]of choices){
+      tabs.append(action(label,()=>activate(key),'secondary',{'data-book':key,...(ctx.readOnlyPreview?{class:'chip'}:{})}));
+    }
+    activate(selectedBook,firstProjection);
+    return el('div',{class:'fy-stack'},tabs,
+      notice(ledger?'按所选模拟账户读取账务证据。':'仅切换下方模拟账户。条件计划与研究记录单独列示。缺少原委托编号和限价时，不能凭成交价反推委托价。'),current);
+  },{protectPaperPreview:!ledger}));return host;
 }
 function renderLedgerAccount(account,key,ctx) {
   const {totals,positions,events,audit}=ledgerReadout(account);const metrics=el('div',{class:'fy-metrics'},metric('账面现金',yuan(totals.cash)),metric('可用现金',yuan(totals.availableCash)),metric('初始资金',yuan(totals.initialCash)),metric('已实现盈亏',yuan(totals.realizedPnl??totals.realized)),metric('对账状态',audit));
-  return markSignalAccount(panel(account.name||(key==='pool'?'策略跟踪账本':'机会预选账本'),'账务投影来自账户权威，不创建第二本账。',metrics,el('p',{class:'fy-signal-collection-receipt'},'持仓 · '+accountCollectionReadout(positions).label),positions===null?empty('账本持仓待核验','原持仓集合缺失或格式异常，不代表空仓。'):table([['资产',r=>action(text(r.name||r.code||r.symbol),()=>ctx.selectStock(r.code||r.symbol,{...r,code:r.code||r.symbol}),'text')],['持有股数',r=>fmt(r.shares??r.quantity,0)],['可售股数',r=>fmt(r.sellableShares??r.sellable,0)],['账面成本',r=>yuan(r.cost??r.basis)],['估值',r=>yuan(r.marketValue??r.market)]],positions),el('h3',{},'账务事件'),el('p',{class:'fy-signal-collection-receipt'},accountCollectionReadout(events).label),events===null?empty('账务事件待核验','原事件集合缺失或格式异常，不代表无成交。'):table([['事件时间',r=>date(r.t||r.at||r.ts||r.time||r.tradeDate)],['报价时点',r=>date(r.quoteAt)],['类型',r=>text(r.type||r.side)],['资产',r=>text(r.code||r.symbol)],['金额',r=>yuan(r.amount??r.value)],['说明',r=>text(r.reason||r.note)]],events)),key,'ledger');
+  if(totals.cashEvidence?.status==='reconciled'&&totals.cashEvidence.accountId!==key)return empty('可用资金与当前模拟账本不一致，请重新读取');
+  const name=account.name||(key==='pool'?'策略跟踪账本':'机会预选账本');
+  metrics.append(metric('待买冻结',yuan(totals.reservedCash)));
+  const count=totals.audit?.settlementCount;
+  if(Number.isSafeInteger(count)&&count>=0)metrics.append(metric('权益结算',count+' 条'));
+  const link=editor(ctx)&&!ctx.readOnlyPreview&&account.accountId===key&&account.paperOnly===true&&
+    account.brokerConnected===false&&account.authoritative===true?
+    el('a',{href:'/nova/index.html#/assets/authority?focus=settlement-'+key,class:'btn ghost sm'},'核对'+name+'权益结算'):null;
+  return markSignalAccount(panel(name,'账务投影来自账户权威，不创建第二本账。',metrics,
+    paperCashDetail(totals,key,name),link,
+    el('p',{class:'fy-signal-collection-receipt'},'持仓 · '+accountCollectionReadout(positions).label),positions===null?empty('账本持仓待核验','原持仓集合缺失或格式异常，不代表空仓。'):table([['资产',r=>action(text(r.name||r.code||r.symbol),()=>ctx.selectStock(r.code||r.symbol,{...r,code:r.code||r.symbol}),'text')],['持有股数',r=>fmt(r.shares??r.quantity,0)],['可售股数',r=>fmt(r.sellableShares??r.sellable,0)],['账面成本',r=>yuan(r.cost??r.basis)],['估值',r=>yuan(r.marketValue??r.market)]],positions),el('h3',{},'账务事件'),el('p',{class:'fy-signal-collection-receipt'},accountCollectionReadout(events).label),events===null?empty('账务事件待核验','原事件集合缺失或格式异常，不代表无成交。'):table([['事件时间',r=>date(r.t||r.at||r.ts||r.time||r.tradeDate)],['报价时点',r=>date(r.quoteAt)],['类型',r=>text(r.type||r.side)],['资产',r=>text(r.code||r.symbol)],['金额',r=>yuan(r.amount??r.value)],['说明',r=>text(r.reason||r.note)]],events)),key,'ledger');
 }
 function newsFeed(ctx,kind) {
   let displayed='',pending=false;
@@ -458,7 +827,7 @@ function planNoticeDetails(ctx,row) {
     body.replaceChildren(notice('正在读取原始触发和本次计划复核…'));
     const active=()=>attempt===version && details.open && details.isConnected && !ctx.signal?.aborted && editor(ctx);
     try {
-      const {result}=await request(ctx,'/api/push-log?planNotice='+encodeURIComponent(id));
+      const result=checkedNoticeReview(await request(ctx,'/api/push-log?planNotice='+encodeURIComponent(id)),row);
       if(!active())return;
       const old=result.original,point=result.current;
       const status=el('p',{},result.reason);
@@ -562,7 +931,9 @@ function pushLog(ctx) {
       const receiptGrid=el('div',{class:'fy-signal-delivery-grid','aria-label':'当前筛选流水状态数量'},[['accepted','网关受理'],['queued','排队'],['blocked','拦截'],['not-sent','未外发'],['failed','失败'],['unknown','未知'],['released','退回占位'],['internal','内部记录']].map(([key,label])=>el('div',{class:'fy-signal-delivery-count','data-receipt-category':key},el('small',{},label),el('strong',{},receiptSummary.counts[key]))));
       const timeline=rows.length?el('div',{class:'fy-push-history'},rows.slice(0,limit).map(({row,view,content})=>el('article',{class:'fy-push-record','data-delivery-category':view.category,'data-reading-group':content.group},
        el('div',{class:'fy-push-record-head'},el('h3',{},row.title||'通知记录'),el('span',{class:'fy-push-status'},view.label)),
-       el('small',{},'流水时间 '+date(view.recordedAt)+(row.channel?' · '+row.channel:'')),
+       el('small',{},(Number.isSafeInteger(row.n)&&row.n>1?'首次记录 ':'流水时间 ')+date(view.recordedAt)+(row.channel?' · '+row.channel:'')),
+       Number.isSafeInteger(row.n)&&row.n>1?el('small',{'data-push-occurrences':row.n},
+         '同日同状态与标题合计 '+row.n+' 次 · 最后记录 '+date(Number.isSafeInteger(row.lastTs)&&row.lastTs>=row.ts?row.lastTs:null)+' · 不代表发送次数'):null,
        el('small',{},PUSH_READING_GROUPS.find(([key])=>key===content.group)?.[1]||'后台运行记录'),
        content.codes.length?pushSecurityLinks(ctx,content.codes,active):null,
        el('div',{class:'fy-signal-push-outline','aria-label':'消息阅读摘要'},
@@ -597,7 +968,7 @@ function pushLog(ctx) {
   search.addEventListener('input',()=>{limit=30;historyRender.schedule();});
   for(const control of [search,filter,dayFilter,groupFilter])control.addEventListener('focusout',()=>queueMicrotask(()=>{if(pendingHistory)synchronizeHistory();}));
   ctx.signal?.addEventListener('abort',()=>{lastSlice=null;generation++;container.replaceChildren();},{once:true});
-  host.append(channelHost,panel('投递追踪','查看通道回执和各道推送门槛的处理结果。',
+  host.append(channelHost,panel('投递追踪','查看通道回执和各道推送门槛的处理结果。网关受理≠手机送达，未取得设备回执不称已送达。',
    el('div',{class:'fy-toolbar fy-push-filters'},field('消息分类',groupFilter),field('投递状态',filter),field('流水日期',dayFilter),field('本页搜索',search),action('重新读取',reload)),historyHint,container));
   reader.subscribe(paintChannels,ctx.signal);ctx.onState?.((_state,meta)=>{paintChannels();if(meta?.manual||meta?.invalidate&&(!meta.domains||meta.domains.includes('push')))synchronizeHistory();});
   queueMicrotask(()=>loadHistory(true));return host;
@@ -739,12 +1110,109 @@ function configSnapshot(data) {
   if(data?.ok!==true||!Number.isSafeInteger(data.revision)||data.revision<0)throw Error('当前入口无法读取服务端配置。请连接已登录的完整后台。');
   return data;
 }
+function verifyConfigSave(previous,receipt,current,patch){
+  // Compare each submitted control to both the write and the subsequent read.
+  // A valid read alone cannot establish which revision the write acknowledged.
+  for(const snapshot of [receipt,current]){
+    if(snapshot.revision!==previous.revision+1||snapshot.writable!==true)
+      throw Error('保存回执待核对，请重新读取配置版本和编辑权限。');
+    if(!patch){
+      if(snapshot.mailReady!==true)throw Error('邮件路由保存回执待核对，请重新读取。');
+      continue;
+    }
+    for(const [key,value] of Object.entries(patch)){
+      const match=Object.hasOwn(previous.cfgSet||{},key)
+        ?snapshot.cfgSet?.[key]?.value===value
+        :snapshot.cfgRange?.[key]?.cur===value&&snapshot.cfgRange[key].using===value;
+      if(!match)throw Error('自动化偏好保存回执待核对，请重新读取并核对修改值。');
+    }
+  }
+}
 function investmentAssistant(ctx) {
   return renderInvestmentAssistant(ctx,{el,action,empty,panel,metric,notice,field,input,select,toggle,table,date,
     privateView,request,asyncRegion,settingForm});
 }
+// 设置页补齐入口（只读/深链，不新增后端）：缓存与磁盘深链既有
+// lab/backtest?focus=cache 并回显 capabilities 计数（有字段才显数值）；
+// 外观复用顶栏 createThemePreference 本机逻辑；模型容量只读声明值口径。
+export const SETTINGS_UNJUDGED='未判定 · 待补';
+export function settingsCacheReadout(reply){
+  const caps=reply&&typeof reply==='object'&&reply.capabilities&&typeof reply.capabilities==='object'?reply.capabilities:null;
+  if(!reply||reply.ok!==true||!caps)return [['缓存与磁盘',SETTINGS_UNJUDGED+'（capabilities 回包未核平）']];
+  const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+  const flag=v=>v===true?'可用':v===false?'不可用':SETTINGS_UNJUDGED;
+  const memory=count(reply.memoryKlineCount);
+  const disk=count(reply.diskKlineCountAtMost100);
+  return [
+    ['内存 K 线条目',memory===null?SETTINGS_UNJUDGED:String(memory)],
+    ['磁盘证券文件',typeof reply.diskError==='string'&&reply.diskError?'未知 · '+reply.diskError:
+      disk===null||disk>100?SETTINGS_UNJUDGED:(disk===100?'至少 100':String(disk))+'（按证券文件计数，最多列 100 份）'],
+    ['导入扫描 / 导入账本',flag(caps.uploadScan)+' / '+flag(caps.uploadLedger)],
+    ['内存扫描能力',flag(caps.memoryCacheScan)],
+    ['磁盘扫描 / 磁盘账本能力',flag(caps.diskCacheScan)+' / '+flag(caps.diskCacheLedger)],
+    ['实时供应商已验证',caps.liveProviderVerified===true?'是':caps.liveProviderVerified===false?'否 · 数据来源未经供应商认证':SETTINGS_UNJUDGED]
+  ];
+}
+export function modelCapacityReadout(reply){
+  const capacity=reply?.result?.capacity??reply?.capacity;
+  const active=Number.isSafeInteger(capacity?.active)&&capacity.active>=0?capacity.active:null;
+  const max=Number.isSafeInteger(capacity?.maxWorkers)&&capacity.maxWorkers>=0?capacity.maxWorkers:null;
+  if(active===null||max===null)return '模型容量（声明值 · 只读口径）：'+SETTINGS_UNJUDGED+
+    '，声明值未返回；不代表实际主机容量、进程内存或负载实测，本页不启动模型、不改容量。';
+  return '模型容量（声明值 · 只读口径）：工作进程 '+active+' / '+max+
+    (capacity.paused===true?' · 已暂停准入':capacity.paused===false?'':' · 准入状态'+SETTINGS_UNJUDGED)+
+    '；为后端声明值，非实际主机容量/负载实测，本页不启动模型、不改容量。';
+}
+export const DEVICE_PHONE_NOTE='设备管理说明：已授权设备可撤销、新设备只读申请须编辑者明确放行、另一台设备可用五分钟一次性授权码登录。无短信验证：本系统不向手机号发送短信验证码，手机绑定仅作找回身份匹配（验证码如需经已配置的私密飞书投递），无法验证号码所有权；绑定/换绑在「访问安全」页操作。';
+function settingsExtras(ctx){
+  const theme=createThemePreference(document.documentElement,{signal:ctx.signal});
+  const themeSelect=select('appearance-theme',[['system','跟随系统'],['light','浅色'],['dark','深色']],theme.mode);
+  themeSelect.setAttribute('aria-label','外观主题');
+  themeSelect.addEventListener('change',()=>{
+    if(theme.setMode(themeSelect.value)){
+      const top=document.querySelector('.fy-theme-select');
+      if(top)top.value=theme.mode;
+    }
+  });
+  const cacheStatus=notice('尚未读取缓存计数。');
+  const cacheTable=el('div');
+  const loadCache=async()=>{
+    if(ctx.signal?.aborted)return;
+    cacheStatus.textContent='正在读取 capabilities 计数…';
+    try{
+      const reply=await request(ctx,'/api/research/capabilities');
+      if(ctx.signal?.aborted)return;
+      cacheStatus.textContent='计数来自 GET /api/research/capabilities 回包，有字段才显数值；扫描/保存/刷新在缓存分区内按原门禁操作，本页不自动触发。';
+      cacheTable.replaceChildren(table([['项目',r=>r[0]],['回包值',r=>r[1]]],settingsCacheReadout(reply)));
+    }catch(error){
+      if(!ctx.signal?.aborted){cacheStatus.textContent='缓存计数'+SETTINGS_UNJUDGED+'：'+error.message;cacheTable.replaceChildren();}
+    }
+  };
+  const capacityStatus=notice(modelCapacityReadout(null));
+  const loadCapacity=async()=>{
+    if(ctx.signal?.aborted)return;
+    try{
+      const reply=await request(ctx,'/api/research/learning-runtime');
+      if(!ctx.signal?.aborted)capacityStatus.textContent=modelCapacityReadout(reply);
+    }catch(error){
+      if(!ctx.signal?.aborted)capacityStatus.textContent=modelCapacityReadout(error?.body);
+    }
+  };
+  queueMicrotask(()=>{void loadCache();void loadCapacity();});
+  return el('div',{class:'fy-stack','data-settings-extras':true},
+    panel('外观偏好','复用顶栏主题逻辑，仅保存本机外观（fayo-ui-theme-v2），不修改账户配置。',
+      field('外观主题',themeSelect,'跟随系统 / 浅色 / 深色，与顶栏选择同步本机保存。')),
+    panel('缓存与磁盘','深链既有缓存分区；计数只读回显，不在本页扫描、保存或写磁盘。',
+      cacheStatus,cacheTable,
+      el('div',{class:'fy-toolbar'},
+        action('打开缓存与磁盘分区',()=>ctx.navigate('lab','backtest?focus=cache'),'primary'),
+        action('重新读取缓存计数',loadCache))),
+    panel('模型容量','只读口径，标注声明值。',capacityStatus,
+      action('重新读取模型容量（只读）',loadCapacity)));
+}
 function preferences(ctx) {
-  return settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
+  if(!editor(ctx))return privateView();
+  const controlsPanel=settingsRead(ctx,async()=>configSnapshot(await request(ctx,'/api/config')),(data,reload)=>{
     if(data.writable!==true)return empty('此实例只读','请从有写入权限的主实例修改设置。');
     const controls=[],values=[];
     for(const [key,item] of Object.entries(data.cfgSet||{})){
@@ -764,16 +1232,29 @@ function preferences(ctx) {
       if(!Object.keys(patch).length)return '没有修改。';
       const result=configSnapshot(await mutation(ctx,'/api/config',{...patch,expectedRevision:data.revision}));
       const current=configSnapshot(await request(ctx,'/api/config'));
-      if(result.revision!==current.revision)throw Error('配置版本已变化，请重新读取后核对。');
-      for(const [key,value] of Object.entries(patch)){
-        const actual=current.cfgSet?.[key]?.value??current.cfgRange?.[key]?.cur??current.cfgRange?.[key]?.using;
-        if(!Object.is(value,actual))throw Error('已有写入回执，但读取值与修改不一致。请重新读取。');
-      }
+      verifyConfigSave(data,result,current,patch);
       ctx.notify('自动化偏好已保存并读回。','success');await reload();return '已保存并读回。';
     }});
     return el('div',{class:'fy-stack'},action('投资助理推送管理',()=>ctx.navigate('inbox','assistant')),
       form,action('放弃草稿并重新读取',reload));
   },true);
+  // Keep the read-only per-stock scope independent of the editable config
+  // revision. A missing portfolio response must not discard a settings draft.
+  const scope=settingsRead(ctx,async()=>{
+    const raw=await request(ctx,'/api/holdings?view=declared');
+    if(raw.hidden||raw.locked||raw.denied||raw.partial)throw Error('申报持仓提醒范围待核验');
+    return {rows:declaredBookForReview(raw).items,terms:declarationTerms(raw),marks:valuationLine(raw)};
+  },({rows,terms,marks},reload)=>{
+    const muted=rows.filter(x=>x.muted);
+    return el('details',{class:'fy-details','data-declared-notices':true},
+      el('summary',{},rows.length?'手工申报持仓提醒 · '+rows.length+' 只，暂停 '+muted.length+' 只':'暂无手工申报持仓'),
+      manualCheckLine(ctx),
+      el('p',{'data-declaration-terms':true},terms),marks,
+      notice('未单独静音的股票仍受原通知通道和风控规则约束。'),
+      ...rows.map(item=>el('p',{},item.code+(item.muted?' · 已暂停提醒':' · 未单独静音'))),
+      el('div',{class:'fy-toolbar'},action('核对申报提醒范围',reload),action('管理持仓提醒',()=>ctx.navigate('assets','holdings'))));
+  });
+  return el('div',{class:'fy-stack'},controlsPanel,settingsExtras(ctx),scope);
 }
 
 function confirmPassword() {
@@ -841,6 +1322,32 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
     emergency.addEventListener('toggle',()=>{if(!emergency.open)recovery.value='';});
     const fields=[field('操作',mode),el('div',{class:'fy-stack'},field('机器人地址',hook),reveal,el('small',{},'直接粘贴原始链接；请逐字符核对。格式正确不代表网关受理。')),field('签名密钥',secret),confirmPassword(),
       data.requiresOtp?otp.element:null,data.requiresOtp?emergency:null];
+    // A disconnected POST may already have committed. Retire the draft and
+    // the old revision together. Recovery must be a read, never another POST.
+    function uncertain(message){
+      if(activeCard()){
+        clearHook();
+        receipts.set(kind,message);
+        card.removeAttribute('data-setting-revision');
+        card.replaceChildren(notice(label+' · '+message),reload);
+      }
+      throw Error(message);
+    }
+    async function writeChannel(body){
+      const message='保存结果未确认，请重新读取通道状态后再操作。';
+      let result;
+      try{result=await mutation(ctx,'/api/settings/feishu',body);}
+      catch(error){
+        if(ctx.signal?.aborted||error?.body?.ok===false)throw error;
+        return uncertain(message);
+      }
+      if(result?.ok!==true)return uncertain(message);
+      return result;
+    }
+    async function readAfterWrite(){
+      try{return await request(ctx,'/api/settings/feishu');}
+      catch{return uncertain('已收到写入回执，当前状态未确认，请重新读取。');}
+    }
     const invoke=async(action,values)=>{
       const body={channel:kind,action,expectedRevision:data.revision};
       if(action!=='disable'){
@@ -858,28 +1365,26 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
         }
       }
       showHook(false);
-      return mutation(ctx,'/api/settings/feishu',body);
+      return action==='test'?mutation(ctx,'/api/settings/feishu',body):writeChannel(body);
     };
     const form=settingForm(ctx,{title:label+'配置',description:'地址从飞书机器人设置完整复制。签名与地址属于同一机器人；留空沿用已保存值。测试仅在明确操作后发送，停用将清除该路由凭据。',controls:fields,cancel:()=>{clearDraft();otp.clear();},confirmText:'请逐字符核对机器人地址与原始链接完全一致，再确认保存。',
       secondary:{label:'发送测试消息',run:async values=>{
         const r=await invoke('test',values);
-        if(!r?.ok||r.gatewayStatus!=='accepted')throw Error('测试消息未取得网关受理回执。');
+        if(!channelReceiptMatches(data,kind,'test',r))throw Error('测试消息未取得网关受理回执。');
         return '测试消息已获网关受理，终端接收待确认。';
       }},
       save:async values=>{
         const action=values.get('mode');
         const r=await invoke(action,values);
-        if(r?.ok!==true)throw Error('未取得保存回执。');
         // Even if the readback fails after a successful write, do not retain draft secrets.
         form.reset();otp.clear();clearDraft();
-        const fresh=await request(ctx,'/api/settings/feishu');
+        const fresh=await readAfterWrite();
+        if(!channelReceiptMatches(data,kind,action,r,fresh))
+          return uncertain('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
         if(r.stage==='awaiting_confirmation'){
-          if(!fresh.pending?.ticket||fresh.pending.ticket!==r.pending?.ticket)throw Error('未读回待确认通道，请重新读取。');
           readback(fresh,'候选通道已收到网关受理回执，请输入候选机器人中的确认码。');
           return '等待候选通道确认。';
         }
-        if(r.stage!=='saved'||fresh.revision!==r.revision||fresh[kind]?.configured!==(action!=='disable'))
-          throw Error('已有写入回执，但当前配置版本或状态已变化。请重新读取。');
         readback(fresh,'已保存并读回当前路由。');return '已保存并读回。';
       }});
     mode.addEventListener('change',()=>{hook.disabled=secret.disabled=reveal.disabled=mode.value==='disable';if(hook.disabled)clearDraft();});
@@ -893,7 +1398,7 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
       save:async values=>{
         let r;
         try{
-          r=await mutation(ctx,'/api/settings/feishu',{action:'confirm',channel:'private',ticket:data.pending.ticket,
+          r=await writeChannel({action:'confirm',channel:'private',ticket:data.pending.ticket,
             code:values.get('candidateCode'),expectedRevision:data.revision});
         }catch(error){
           if(error.body?.code==='FEISHU_CONFIRMATION_FAILED'&&activeCard()){
@@ -911,9 +1416,9 @@ function channelCard(ctx,kind,initial,receipts,onReadback,areaActivity=()=>0) {
           }
           throw error;
         }
-        const fresh=await request(ctx,'/api/settings/feishu');
-        if(r?.stage!=='saved'||r.revision!==fresh.revision||fresh.pending||!fresh.private?.configured)
-          throw Error('未能读回新私密通道，请刷新状态核对。');
+        const fresh=await readAfterWrite();
+        if(!channelReceiptMatches(data,kind,'confirm',r,fresh))
+          return uncertain('未能读回新私密通道，请刷新状态核对。');
         readback(fresh,'已确认并读回新的私密通道。');
         return '已保存并读回。';
       }
@@ -991,30 +1496,160 @@ function channels(ctx) {
         try{r=configSnapshot(await mutation(ctx,'/api/config',{expectedRevision:data.revision,qqMail,password:values.get('password'),...(grant?{otpToken:grant}:{})}));}
         catch(error){if(error.body?.code==='OTP_REQUIRED')otp.element.hidden=false;throw error;}
         const fresh=configSnapshot(await request(ctx,'/api/config'));
-        if(!fresh.mailReady||r.revision!==fresh.revision)throw Error('邮件路由读回状态有变化，请重新读取。');
+        verifyConfigSave(data,r,fresh,null);
         ctx.notify('邮件路由已保存并读回。','success');await reload();return '邮件路由已保存。';
       }}),action('放弃邮件草稿并重新读取',reload));
   },true);
   const channelStatus=el('div',{'aria-live':'polite'});
-  watchChannelStatus(ctx,()=>{if(!editor(ctx)||ctx.signal?.aborted){channelStatus.replaceChildren();return;}const pub=channelStatusFor(ctx,'public'),priv=channelStatusFor(ctx,'private');replacePassiveReadout(channelStatus,el('div',{class:'fy-channel-health-grid'},[['public','公共 / 主推送',pub],['private','私密推送',priv]].map(([kind,label,v])=>el('section',{class:'fy-push-channel-summary','data-channel-kind':kind,'data-channel-health':v.status},el('h3',{},label),el('strong',{},v.label),el('p',{},v.reason),el('small',{},'设备送达未核验')))));});
+  watchChannelStatus(ctx,()=>{if(!editor(ctx)||ctx.signal?.aborted){channelStatus.replaceChildren();return;}const pub=channelStatusFor(ctx,'public'),priv=channelStatusFor(ctx,'private');replacePassiveReadout(channelStatus,el('div',{class:'fy-channel-health-grid'},[['public','公共 / 主推送',pub],['private','私密推送',priv]].map(([kind,label,v])=>el('section',{class:'fy-push-channel-summary','data-channel-kind':kind,'data-channel-health':v.status},el('h3',{},label),el('strong',{},v.label),el('p',{},v.reason),el('small',{},'网关受理≠设备送达 · 未取得设备回执')))));});
   const host=el('div',{class:'fy-stack'},panel('当前双通道状态','原配置表单与实时状态分离，读取失败不代表未配置。',channelStatus),feishu,mail);
-  if(ctx.auth?.pushRole!=='replica')host.append(action('发送通道自检',()=>review(ctx,host,'发送一条私密通道自检消息',
-    '将向当前已配置的私密机器人发送一条自检消息。',async()=>{
-      const r=await mutation(ctx,'/api/test-push',{});
-      if(r?.gatewayStatus!=='accepted')throw Error('没有取得私密网关受理回执。');
-      return {msg:'私密网关已受理，设备接收待确认。'};
-    })));
+  if(!ctx.readOnlyPreview&&ctx.auth?.pushRole!=='replica'){
+    const receipt=el('p',{role:'status','data-private-probe':true});
+    receipt.hidden=true;
+    host.append(action('发送通道自检',()=>review(ctx,host,'发送一条私密通道自检消息',
+      '将向当前已配置的私密机器人发送一条自检消息。',async()=>{
+        receipt.hidden=false;
+        receipt.textContent='正在等待私密通道回执，请勿重复发送。';
+        let r,completed=true;
+        try { r=await mutation(ctx,'/api/test-push',{}); }
+        catch(error) {
+          if(ctx.signal?.aborted||!editor(ctx)){receipt.textContent='';throw error;}
+          if(!error.body?.gatewayStatus){
+            receipt.textContent='未取得自检回执，请先核对通道配置和投递记录，勿重复发送。';
+            throw error;
+          }
+          completed=false;
+          r=error.body;
+        }
+        if(ctx.signal?.aborted||!editor(ctx)){receipt.textContent='';return;}
+        const view=privateProbeReadout(r,completed);
+        receipt.textContent=view.line;
+        return {msg:view.msg,tone:view.tone};
+      })),receipt);
+  }
   return host;
 }
 function devices(ctx) {
-  if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
-  host.append(asyncRegion(ctx,async()=>{const results=await Promise.allSettled([request(ctx,'/api/lock/devices'),request(ctx,'/api/devices')]);return{authorized:results[0].status==='fulfilled'?results[0].value:null,online:results[1].status==='fulfilled'?results[1].value:null,errors:results.filter(x=>x.status==='rejected').map(x=>x.reason.message)};},(data,reload)=>{
-    const all=arr(data.authorized?.items),online=arr(data.online?.items);const wrap=el('div',{class:'fy-stack'},data.errors.length?notice(data.errors.join('；')):null,panel('已授权设备','撤销后，该设备需要重新认证。',table([['设备',d=>text(d.name||d.dev)],['身份',d=>d.role==='edit'?'编辑':'只读'],['最近活跃',d=>date(d.ts||d.at)],['网络',d=>text(d.ip)],['状态',d=>d.revoked?'已撤销':'已授权'],['操作',d=>action('撤销',()=>review(ctx,host,'撤销设备访问',text(d.name||d.id)+' 将失去当前访问授权。',()=>mutation(ctx,'/api/lock/revoke',{id:d.id},reload)),'danger')]],all),el('div',{class:'fy-toolbar'},action('刷新设备',reload),action('清理30天未活跃授权',()=>review(ctx,host,'清理历史授权','将按服务端规则合并重复设备，清理30天未活跃的授权。',()=>mutation(ctx,'/api/lock/devices',{action:'prune',days:30},reload))))),panel('正在访问','来自当前服务端的在线设备台账。',table([['设备',d=>text(d.name||d.dev)],['身份',d=>d.role==='edit'?'编辑':'只读'],['活跃时刻',d=>date(d.at||d.ts)],['设备ID',d=>text(d.id)]],online)));
-    const pending=el('div');const pendingButton=action('读取访问申请',async()=>{pendingButton.disabled=true;try{const r=await request(ctx,'/api/lock/pending-list',{method:'POST',body:{}});if(ctx.signal?.aborted)return;pending.replaceChildren(arr(r.list).length?el('div',{class:'fy-list'},arr(r.list).map(d=>el('article',{class:'fy-item'},el('strong',{},d.name||'新设备'),el('span',{},text(d.ip)+' · '+text(d.at)),el('div',{class:'fy-toolbar'},action('允许',()=>review(ctx,host,'允许只读访问',text(d.name||d.ip)+' 将可访问公开行情与研究结果，不能查看私人资产或修改配置。',()=>mutation(ctx,'/api/lock/pending-approve',{req:d.req,allow:true},reload)),'primary'),action('拒绝',()=>review(ctx,host,'拒绝访问申请',text(d.name||d.ip)+' 的本次访问申请将被拒绝。',()=>mutation(ctx,'/api/lock/pending-approve',{req:d.req,allow:false},reload)),'danger'))))):empty('没有待处理的访问申请'));}catch(e){failure(pending,e);}finally{pendingButton.disabled=false;}});
-    wrap.append(panel('新设备申请','只读设备输入正确口令后，仍需要你明确放行。',pendingButton,pending));return wrap;
+  if(!editor(ctx))return privateView();
+  const host=el('div',{class:'fy-stack'}),locked=!!ctx.readOnlyPreview;
+  const stats={pending:'待处理',allowed:'已允许',denied:'已拒绝',superseded:'已替代'};
+  let pendingShown=false;
+  const listPending=passive=>request(ctx,'/api/lock/pending-list',locked||passive?{}:{method:'POST',body:{}});
+  host.append(panel('设备管理与手机绑定说明','说明态，不在此页绑定手机号。',notice(DEVICE_PHONE_NOTE),
+    action('去访问安全绑定 / 换绑手机号',()=>ctx.navigate('settings','security'))));
+  host.append(asyncRegion(ctx,async()=>{
+    // A direct entry can render before the current device registers its event stream.
+    const readOnline=async()=>{
+      await ctx.waitForDeviceStream?.();
+      if(ctx.signal?.aborted)return;
+      return request(ctx,'/api/devices');
+    };
+    const results=await Promise.allSettled([request(ctx,'/api/lock/devices'),readOnline()]);
+    return {authorized:results[0].value,online:results[1].value,errors:results.filter(r=>r.status==='rejected').map(r=>r.reason.message)};
+  },(data,reload)=>{
+    const all=arr(data.authorized?.items),online=arr(data.online?.items);
+    const sampledAt=Date.now();
+    const {limit}=deviceTiming(null,data.authorized,sampledAt);
+    const times=new Map(),frequencies=new Map();
+    for(const d of all){
+      times.set(d,deviceTiming(d,data.authorized,sampledAt));
+      frequencies.set(d.id,(frequencies.get(d.id)||0)+1);
+    }
+    const timing=d=>times.get(d);
+    const unique=d=>typeof d.id==='string'&&/^[a-f0-9]{8}(?:[a-f0-9]{8})?$/.test(d.id)&&frequencies.get(d.id)===1;
+    const idleLabel=d=>{
+      const {valid,left}=timing(d);
+      if(!valid)return '待核对';
+      if(d.role==='edit')return '不适用';
+      return left===0?'0 小时 · 已到期，撤权待核':'约 '+left+' 小时';
+    };
+    const grantLabel=d=>{
+      if(d.revoked===true)return '已撤销';
+      const {valid,left}=timing(d);
+      return valid&&unique(d)&&left!==0?'已授权':'待核对';
+    };
+    const pending=el('div');
+    const revoke=d=>review(ctx,host,'撤销设备访问',text(d.name||d.dev)+' · '+text(d.id)+' 将失去当前访问授权。',async()=>{
+      const result=await mutation(ctx,'/api/lock/revoke',{id:d.id});
+      if(result?.revoked!==1)throw Error('未确认唯一设备撤销，请刷新列表');
+      let confirmed=false;
+      try{
+        const fresh=await request(ctx,'/api/lock/devices');
+        confirmed=Array.isArray(fresh.items)&&!fresh.items.some(x=>x.id===d.id);
+      }catch{}
+      await reload();
+      return {msg:confirmed?'已撤销 1 台并回读设备列表':'服务端报告撤销 1 台，列表回读待核对'};
+    });
+    const prune=()=>review(ctx,host,'清理历史授权','将按服务端规则合并重复设备，清理30天未活跃的授权。',async()=>{
+      const r=await mutation(ctx,'/api/lock/devices',{action:'prune',days:30});
+      if(ctx.signal?.aborted)return;
+      const fresh=(await reload())?.authorized;
+      const remaining=fresh?.items;
+      // Never repeat a write to resolve a missing receipt. A concurrent grant
+      // or changed short identifier also requires a fresh review.
+      if(r?.ok!==true||!Number.isSafeInteger(r.removed)||r.removed<0||
+         data.authorized?.ok!==true||!Array.isArray(data.authorized.items)||!all.every(unique)||
+         fresh?.ok!==true||!Array.isArray(remaining)||all.length-remaining.length!==r.removed||
+         new Set(remaining.map(d=>d.id)).size!==remaining.length||
+         !remaining.every(d=>all.some(prior=>prior.id===d.id&&prior.role===d.role)))
+        return {tone:'error',msg:'清理结果待核对，请刷新设备列表后再操作'};
+      return {msg:'本次清理 '+r.removed+' 条设备授权'};
+    });
+    const wrap=el('div',{class:'fy-stack'},data.errors.length?notice(data.errors.join('；')):null,
+      panel('已授权设备','撤销后，该设备需要重新认证。',
+        metric('只读空闲期限',limit===null?'待核对':limit+' 小时','含周末和休市日，剩余小时向上取整，以读取时为准。'),
+        !Array.isArray(data.authorized?.items)?notice('未能核对授权设备'):table([
+          ['设备',d=>text(d.name||d.dev)],['设备标识',d=>unique(d)?d.id:'标识待核对'],['身份',d=>d.role==='edit'?'编辑':d.role==='view'?'只读':'待核对'],
+          ['最近活跃',d=>date(timing(d).ts)],['网络',d=>text(d.ip)],['空闲剩余',idleLabel],['状态',grantLabel],
+          ['操作',d=>locked?'只读':!unique(d)?'标识待核对':action('撤销',()=>revoke(d),'danger')]
+        ],all),
+        el('div',{class:'fy-toolbar'},action('刷新设备',reload),locked?null:action('清理30天未活跃授权',prune))),
+      panel('正在访问','来自当前服务端的在线设备台账。',!Array.isArray(data.online?.items)?notice('在线记录暂不可读'):
+        table([['设备',d=>text(d.name||d.dev)],['身份',d=>text(d.role)],['活跃时刻',d=>date(d.at||d.ts)],['设备ID',d=>text(d.id)]],online)));
+    const decide=(d,allow)=>review(ctx,host,allow?'允许只读访问':'拒绝访问申请',
+      text(d.name||d.ip)+' · '+date(d.ts)+(allow?' 将可访问公开行情与研究结果，不能查看私人资产或修改配置。':' 的本次访问申请将被拒绝。'),async()=>{
+        const r=await mutation(ctx,'/api/lock/pending-approve',{req:d.req,allow,expectedTs:d.ts,expectedName:d.name});
+        if(r?.state!==(allow?'allowed':'denied')||r.name!==d.name)throw Error('审批结果与请求不符，请重新读取');
+        const verified=await loadPending(d.req);
+        if(!ctx.signal?.aborted)await reload();
+        return {msg:(allow?'已允许只读访问':'已拒绝申请')+(verified?'，已回读待处理列表':'，待核对申请列表')};
+      });
+    const pendingButton=action('读取访问申请',()=>loadPending());
+    async function loadPending(previous,passive=false){
+      pendingShown=true;pendingButton.disabled=true;
+      try{
+        const r=await listPending(passive);if(ctx.signal?.aborted)return false;
+        if(!Array.isArray(r.list)||!Array.isArray(r.recent)||r.stats?.pending!==r.list.length||
+           new Set(r.list.map(d=>d?.req)).size!==r.list.length||
+           r.list.some(d=>typeof d?.req!=='string'||!/^[a-f0-9]{24}$/.test(d.req)||typeof d.name!=='string'||!d.name||
+             !Number.isSafeInteger(d.ts)||d.ts<=0||!Number.isFinite(new Date(d.ts).getTime()))||
+           Object.keys(stats).some(k=>!Number.isSafeInteger(r.stats[k])||r.stats[k]<0)||
+           r.recent.some(d=>!d||!Object.hasOwn(stats,d.state)||d.state==='pending'||
+             typeof d.name!=='string'||!d.name||typeof d.at!=='string'||!d.at.trim()))throw Error('申请统计与清单未能核对');
+        pending.replaceChildren(
+          notice(Object.entries(stats).map(([k,name])=>name+' '+(Number.isSafeInteger(r.stats[k])?r.stats[k]:'未知')).join(' · ')),
+          r.list.length?el('div',{class:'fy-list'},r.list.map(d=>el('article',{class:'fy-item'},el('strong',{},d.name||'新设备'),
+            el('span',{},text(d.ip)+' · '+date(d.ts)),
+            locked?null:el('div',{class:'fy-toolbar'},action('允许',()=>decide(d,true),'primary'),action('拒绝',()=>decide(d,false),'danger'))))):empty('没有待处理的访问申请'),
+          el('h3',{},'最近处理'),table([['设备',d=>text(d.name)],['结果',d=>stats[d.state]||'未知'],['处理时间',d=>text(d.at)]],r.recent));
+        return !r.list.some(x=>x.req===previous);
+      }catch(e){failure(pending,e);return false;}finally{pendingButton.disabled=false;}
+    }
+    if(pendingShown)void loadPending(undefined,true);
+    wrap.append(panel('新设备申请','只读设备输入正确口令后，仍需要你明确放行。',pendingButton,pending));
+    return wrap;
   }));return host;
 }
-function security(ctx) {
+// Only render an already masked identifier. Snapshot disagreement is
+// neither proof of removal nor permission to show a raw identifier.
+function recoveryReadout(phone,status){
+  if(phone?.ok!==true||typeof phone.bound!=='boolean'||phone.ownershipVerified!==false)return null;
+  if(status&&(phone.bound!==status.hasBoundPhone||phone.masked!==status.boundPhone))return null;
+  if(!phone.bound)return phone.masked===null?'未绑定':null;
+  if(typeof phone.masked!=='string'||!/^\d{3}\*{2,10}\d{2}$/.test(phone.masked))return null;
+  return phone.masked;
+}
+function security(ctx,preview=ctx.readOnlyPreview) {
   if(!editor(ctx))return privateView();
   return settingsRead(ctx,async()=>{
     const [status,phone]=await Promise.all([request(ctx,'/api/lock/status'),request(ctx,'/api/lock/phone')]);
@@ -1022,10 +1657,17 @@ function security(ctx) {
     return {status,phone};
   },({status,phone})=>{
     const host=el('div',{class:'fy-stack'});
-    const masked=metric('找回标识',phone.bound?phone.masked||'已登记':'未绑定');
-    const viewSet=metric('只读口令',status.hasViewPassword?'已设置':'未设置');
-    host.append(el('div',{class:'fy-metrics'},metric('当前身份','编辑'),metric('编辑口令',status.hasPassword?'已设置':'未设置'),viewSet,masked));
+    const recovery=recoveryReadout(phone,status);
+    const masked=metric('找回标识',recovery??'找回标识待核对',
+      phone.ownershipVerified===false?'未验证号码归属 · 无短信验证':'号码归属待核对 · 无短信验证');
+    masked.setAttribute('data-recovery-phone-status','true');
+    const viewSet=metric('只读口令',status.hasViewPassword===true?'已设置':status.hasViewPassword===false?'未设置':'待核对');
+    host.append(el('div',{class:'fy-metrics'},metric('当前身份','编辑'),metric('编辑口令',status.hasPassword===true?'已设置':status.hasPassword===false?'未设置':'待核对'),viewSet,masked));
+    if(preview)return host;
     const secret=(name,attrs={})=>input(name,'','password',{required:true,minlength:4,maxlength:200,autocomplete:'new-password',...attrs});
+    if(typeof status.hasPassword!=='boolean'){
+      host.append(notice('口令状态待核对，请刷新后重试。'));return host;
+    }
     if(!status.hasPassword){
       host.append(settingForm(ctx,{title:'创建编辑口令',controls:[field('新的编辑口令',secret('password')),
         field('初始化凭证（按部署要求填写）',secret('setupToken',{required:false,minlength:32,maxlength:256,autocomplete:'off'}))],save:async values=>{
@@ -1055,65 +1697,136 @@ function security(ctx) {
           field('再次输入新口令',secret('repeat')),otp.element],cancel:otp.clear,save:async values=>{
           if(values.get('newPassword')!==values.get('repeat'))throw Error('两次输入的新口令不一致。');
           const result=await guarded('/api/lock/change',{role,password:values.get('password'),newPassword:values.get('newPassword')},otp);
-          if(result?.ok!==true||result.role!==role)throw Error('未取得密码更新回执。');
+          if(ctx.signal?.aborted)return;
+          if(result?.ok!==true||result.role!==role||result.purpose!=='change-password'||typeof result.unchanged!=='boolean')throw Error('未取得密码更新回执。');
           if(role==='edit'){ctx.logout('编辑口令已更换，请重新登录。');return '口令已更换。';}
           const latest=await request(ctx,'/api/lock/status');
-          if(latest.role!=='edit'||!latest.hasViewPassword)throw Error('未能读回只读口令的设置状态。');
+          if(latest.role!=='edit'||latest.hasViewPassword!==true)throw Error('未能读回只读口令的设置状态。');
           if(!ctx.signal?.aborted)viewSet.querySelector('strong').textContent='已设置';
           return result.unchanged?'只读口令与已保存值一致。':'只读口令已更新。';
         }}));
     }
-    const phoneMode=select('action',[['bind',phone.bound?'换绑找回标识':'绑定找回标识'],['unbind','解除绑定']],'bind');
-    const number=input('phone','','tel',{required:true,maxlength:32,autocomplete:'off'});
-    const otp=challenge('bind-phone');
-    let bound=phone.bound;
-    const syncMode=()=>{number.disabled=phoneMode.value==='unbind';number.required=!number.disabled;phoneMode.options[1].disabled=!bound;};
-    syncMode();phoneMode.addEventListener('change',syncMode);
-    host.append(settingForm(ctx,{title:'找回手机号',description:'号码用于账户找回身份匹配。验证码通过已配置的私密飞书投递，绑定操作无法验证手机所有权。',
-      controls:[field('操作',phoneMode),field('新的手机号',number),confirmPassword(),otp.element],
-      cancel:()=>{otp.clear();syncMode();},save:async values=>{
-        const action=values.get('action');
-        const r=await guarded('/api/lock/bind-phone',{action,password:values.get('password'),
-          ...(action==='bind'?{phone:values.get('phone')}:{})},otp);
-        const now=await request(ctx,'/api/lock/phone');
-        if(r?.ok!==true||r.bound!==(action==='bind')||now?.ok!==true||now.bound!==r.bound||now.masked!==r.masked)
-          throw Error('找回标识读回不一致，请刷新后核对。');
-        if(!ctx.signal?.aborted){bound=now.bound;masked.querySelector('strong').textContent=bound?now.masked:'未绑定';phoneMode.options[0].textContent=bound?'换绑找回标识':'绑定找回标识';}
-        return bound?'已读回脱敏找回标识。':'找回标识已解除绑定。';
-      }}));
+    if(recovery===null){
+      host.append(notice('绑定结果缺失、冲突或未脱敏。请重新读取后再操作。'));
+    }else{
+      const phoneMode=select('action',[['bind',phone.bound?'换绑找回标识':'绑定找回标识'],['unbind','解除绑定']],'bind');
+      const number=input('phone','','tel',{required:true,maxlength:32,autocomplete:'off'});
+      const otp=challenge('bind-phone');
+      let bound=phone.bound;
+      const syncMode=()=>{number.disabled=phoneMode.value==='unbind';number.required=!number.disabled;phoneMode.options[1].disabled=!bound;};
+      syncMode();phoneMode.addEventListener('change',syncMode);
+      const phoneForm=settingForm(ctx,{title:'找回手机号',description:'号码用于账户找回身份匹配。无短信验证：本系统不向该号码发送短信验证码；验证码（如需）通过已配置的私密飞书投递，绑定操作无法验证手机所有权。',
+        controls:[field('操作',phoneMode),field('新的手机号',number),confirmPassword(),otp.element],
+        cancel:()=>{otp.clear();syncMode();},save:async values=>{
+          const action=values.get('action');
+          const r=await guarded('/api/lock/bind-phone',{action,password:values.get('password'),
+            ...(action==='bind'?{phone:values.get('phone')}:{})},otp);
+          const [session,now]=await Promise.all([request(ctx,'/api/lock/status'),request(ctx,'/api/lock/phone')]);
+          const confirmed=session?.role==='edit'?recoveryReadout(now,session):null;
+          if(recoveryReadout(r)===null||r.bound!==(action==='bind')||confirmed===null||now.bound!==r.bound||now.masked!==r.masked)
+            throw Error('找回标识读回不一致，请刷新后核对。');
+          if(!ctx.signal?.aborted){bound=now.bound;masked.querySelector('strong').textContent=confirmed;phoneMode.options[0].textContent=bound?'换绑找回标识':'绑定找回标识';}
+          return bound?'已读回脱敏找回标识。':'找回标识已解除绑定。';
+        }});
+      phoneForm.setAttribute('id','recoveryPhoneForm');
+      host.append(phoneForm);
+      if(globalThis.location?.hash==='#/settings/security?focus=recovery-phone')
+        requestAnimationFrame(()=>{
+          if(!ctx.signal?.aborted&&phoneForm.isConnected)phoneForm.scrollIntoView({block:'center'});
+        });
+    }
     const role=select('role',[['view','只读观看'],['edit','编辑管理']],'view');
     const codeBox=notice('');
+    role.setAttribute('aria-label','授权身份');
+    codeBox.dataset.deviceGrant='hidden';
+    let version=0,expiry=null,confirmation=null;
+    const hide=()=>{
+      version++;
+      clearTimeout(expiry);
+      codeBox.textContent='';
+      codeBox.dataset.deviceGrant='hidden';
+      confirmation?.remove();
+      confirmation=null;
+    };
+    role.addEventListener('change',hide);
     host.append(panel('另一台设备登录','授权码五分钟内有效，可使用一次。',field('授权身份',role),
       action('生成一次性授权码',()=>{
-        const requestedRole=role.value;
-        review(ctx,host,'生成设备授权码','将签发'+(requestedRole==='edit'?'编辑':'只读')+'授权码。',async()=>{
+        hide();
+        const requestedRole=role.value,issuedVersion=version;
+        const label=requestedRole==='edit'?'编辑':'只读';
+        const current=()=>issuedVersion===version&&role.value===requestedRole&&!ctx.signal?.aborted&&
+          host.isConnected&&confirmation?.isConnected;
+        confirmation=review(ctx,host,'生成设备授权码','将签发'+label+'授权码。',async()=>{
+          if(!current())throw Error('授权身份已变更，请重新确认。');
+          const start=performance.now();
           const r=await mutation(ctx,'/api/auth/code',{role:requestedRole});
-          if(r?.ok!==true||!r.code)throw Error('未收到授权码');
-          if(!ctx.signal?.aborted)codeBox.textContent='临时授权码 '+text(r.code)+' · '+text(r.expMin)+' 分钟内有效';
+          if(!current())return {msg:'授权请求已结束，原回执已隐藏。'};
+          if(r?.ok!==true||r.role!==requestedRole||r.expMin!==5||typeof r.code!=='string'||!/^[1-9]\d{5}$/.test(r.code))
+            throw Error('授权回执的身份、有效期或格式不符，未显示授权码。');
+          const remaining=r.expMin*60000-(performance.now()-start);
+          if(!(remaining>0))throw Error('授权码已过期，请重新生成。');
+          codeBox.textContent=label+'临时授权码 '+r.code+' · 自签发起 '+r.expMin+' 分钟内有效';
+          codeBox.dataset.deviceGrant='visible';
+          expiry=setTimeout(hide,remaining);
           return {msg:'设备授权码已生成'};
         });
-      }),codeBox,action('隐藏授权码',()=>{codeBox.textContent='';},'quiet')));
-    ctx.signal?.addEventListener('abort',()=>{codeBox.textContent='';},{once:true});
+      }),codeBox,action('隐藏授权码',hide,'quiet')));
+    ctx.signal?.addEventListener('abort',hide,{once:true});
+    window.addEventListener('pagehide',hide,{signal:ctx.signal});
     return host;
   });
 }
 function sourceTools(ctx) {
-  if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'}),files=['public/nova/app.js','public/nova/index.html','public/nova/client.js','public/nova/ui.js','public/nova/market.js','public/nova/market-evidence.js','public/nova/workbook.js','public/nova/workbook-view.js','public/nova/research-extensions.js','public/nova/research.js','public/nova/research-records.js','public/nova/operations.js','public/nova/fayo.css','public/nova/mark.svg','server.js','analysis.js','em.js','mailer.js','themeMap.json','public/index.html'];
-  const file=select('source-file',files.map(f=>[f,f==='public/index.html'?'历史页面 · public/index.html':f.startsWith('public/nova/')?'当前系统 · '+f.slice(12):f]),files[0]),content=el('textarea',{class:'fy-input fy-code-input',rows:24,spellcheck:'false','aria-label':'源文件内容'}),status=notice('选择文件后读取。');let loaded='',generation=0,confirmationGeneration=0;
+  if(!editor(ctx)||ctx.auth?.role!=='edit')return privateView();
+  const allowed=ctx.auth.editableFiles;
+  if(!Array.isArray(allowed)||!allowed.length||new Set(allowed).size!==allowed.length||
+     allowed.some(f=>typeof f!=='string'||!/^(?:public\/(?:nova\/)?)?[a-zA-Z0-9_-]+\.(?:js|mjs|html|css|svg|json)$/.test(f)))
+    return panel('受控源文件','未取得有效许可清单，请重新登录后核对。');
+  const files=[...allowed].sort((a,b)=>Number(b==='public/nova/app.js')-Number(a==='public/nova/app.js'));
+  const host=el('div',{class:'fy-stack'});
+  const file=select('source-file',files.map(f=>[f,f==='public/index.html'?'历史页面 · public/index.html':f.startsWith('public/nova/')?'当前系统 · '+f.slice(12):f]),files[0]),content=el('textarea',{class:'fy-input fy-code-input',rows:24,spellcheck:'false','aria-label':'源文件内容'}),status=notice('选择文件后读取。');let loaded='',loadedContent='',revision,generation=0,confirmationGeneration=0,exportTurn=0;
   const invalidateReview=()=>{generation++;confirmationGeneration++;host.querySelector('[data-operation-review]')?.remove();};
   content.addEventListener('input',()=>{generation++;status.textContent=host.querySelector('[data-operation-review]')?'草稿已变化；现有确认只保存预览时的版本，新草稿仍需重新预览。':'内容已修改，请重新预览后保存。';});
-  const read=async()=>{invalidateReview();const turn=generation,selected=file.value;try{const r=await request(ctx,'/api/source?file='+encodeURIComponent(selected));if(ctx.signal?.aborted||turn!==generation||file.value!==selected)return;if(r.file!==selected||typeof r.content!=='string')throw Error('源文件回执与本次选择不一致，请重新读取。');loaded=r.file;content.value=r.content;status.textContent='已读取 '+loaded;}catch(e){if(!ctx.signal?.aborted&&turn===generation)status.textContent=e.message;}};
-  file.addEventListener('change',()=>{invalidateReview();loaded='';content.value='';status.textContent='文件已切换，请重新读取。';});
-  ctx.signal?.addEventListener('abort',()=>{invalidateReview();loaded='';content.value='';},{once:true});
-  host.append(panel('受控源文件','只列出服务端允许编辑的文件。读取与修改均需要编辑身份。',el('div',{class:'fy-toolbar'},file,action('读取文件',read),action('下载已读取文件',()=>{if(!loaded)return ctx.notify('先读取文件','info');download(loaded.replaceAll('/','-'),content.value);}),action('下载源代码汇总',async()=>{try{const r=await request(ctx,'/api/source-all');if(ctx.signal?.aborted)return;download('fayo-service-sources.txt',r.source||'');ctx.notify('已生成源代码汇总','success');}catch(e){ctx.notify(e.message,'error');}})),status,content,action('预览保存',()=>{if(!loaded||loaded!==file.value||!content.value.trim())return ctx.notify('先读取当前文件并输入有效内容','error');const sourceFile=loaded,sourceContent=content.value,turn=confirmationGeneration;review(ctx,host,'保存 '+sourceFile,'服务端会按原有流程先备份、检查，再保存文件。修改服务源码可能影响正在运行的功能。',async()=>{if(ctx.signal?.aborted||turn!==confirmationGeneration||file.value!==sourceFile||loaded!==sourceFile)throw Error('源文件或输入已变化，原确认已失效，请重新预览。');const r=await mutation(ctx,'/api/source',{file:sourceFile,content:sourceContent});if(!ctx.signal?.aborted&&turn===confirmationGeneration)status.textContent=content.value===sourceContent?'已保存 '+sourceFile+' · '+text(r.time):'已保存预览时的版本；当前草稿还有未保存修改。';return r;});},'primary')));return host;
+  const read=async()=>{invalidateReview();const turn=generation,selected=file.value;try{const r=await request(ctx,'/api/source?file='+encodeURIComponent(selected));if(ctx.signal?.aborted||turn!==generation||file.value!==selected)return;if(r.file!==selected||typeof r.content!=='string'||!/^[a-f0-9]{64}$/.test(r.revision||''))throw Error('源文件回执与本次选择不一致，请重新读取。');loaded=r.file;revision=r.revision;loadedContent=r.content;content.value=loadedContent;status.textContent='已读取 '+loaded;}catch(e){if(!ctx.signal?.aborted&&turn===generation)status.textContent=e.message;}};
+  file.addEventListener('change',()=>{invalidateReview();loaded=loadedContent=content.value='';revision=undefined;status.textContent='文件已切换，请重新读取。';});
+  ctx.signal?.addEventListener('abort',()=>{invalidateReview();loaded=loadedContent=content.value='';revision=undefined;},{once:true});
+  host.append(panel('受控源文件','只列出服务端允许编辑的文件。读取与修改均需要编辑身份。',el('div',{class:'fy-toolbar'},file,action('读取文件',read),action('下载已读取文件',()=>{if(!loaded)return ctx.notify('先读取文件','info');download(loaded.replaceAll('/','-'),loadedContent);}),action('下载源代码汇总',async()=>{
+    try{
+      const turn=++exportTurn;
+      const r=await request(ctx,'/api/source-all');if(ctx.signal?.aborted||turn!==exportTurn)return;
+      if(typeof r.source!=='string'||!r.source||r.size!==r.source.length||!Number.isSafeInteger(r.count)||r.count<=0||
+        !Array.isArray(r.missing)||r.expectedCount!==r.count+r.missing.length||r.complete!==(r.missing.length===0))
+        throw Error('源代码汇总回执不完整，未下载。');
+      download(r.complete?'fayo-service-sources.txt':'fayo-service-sources-partial.txt',r.source);
+      status.textContent='已导出 '+r.count+' / '+r.expectedCount+' 个原清单文件'+(r.complete?'。':'，未取得 '+r.missing.join('、'));
+      ctx.notify(status.textContent,r.complete?'success':'info');
+    }catch(e){if(!ctx.signal?.aborted)ctx.notify(e.message,'error');}
+  })),status,content,action('预览保存',()=>{if(!loaded||loaded!==file.value||!content.value.trim())return ctx.notify('先读取当前文件并输入有效内容','error');const sourceFile=loaded,sourceContent=content.value,expectedRevision=revision,turn=confirmationGeneration;review(ctx,host,'保存 '+sourceFile,'服务端会先检查语法和版本，再备份并保存文件。修改服务源码可能影响正在运行的功能。',async()=>{if(ctx.signal?.aborted||turn!==confirmationGeneration||file.value!==sourceFile||loaded!==sourceFile)throw Error('源文件或输入已变化，原确认已失效，请重新预览。');const r=await mutation(ctx,'/api/source',{file:sourceFile,content:sourceContent,expectedRevision});
+    if(!ctx.signal?.aborted&&turn===confirmationGeneration){
+      if(r?.ok!==true||r.file!==sourceFile||!/^[a-f0-9]{64}$/.test(r.revision||''))throw Error('无法确认写入版本，请重新读取。');
+      loadedContent=sourceContent;revision=r.revision;status.textContent=content.value===sourceContent?'已保存 '+sourceFile+' · '+text(r.time):'已保存预览时的版本；当前草稿还有未保存修改。';}return r;});},'primary')));return host;
 }
 function releaseTools(ctx) {
   if(!editor(ctx))return privateView();const host=el('div',{class:'fy-stack'});
   host.append(asyncRegion(ctx,()=>request(ctx,'/api/release/requests'),(data,reload)=>{
-    const requests=arr(data.requests),picked=new Set();const rows=requests.map(row=>{const check=input('release-'+row.file,'','checkbox',{'aria-label':'选择发布请求 '+text(row.summary||row.file)});check.addEventListener('change',()=>check.checked?picked.add(row.file):picked.delete(row.file));return{...row,check};});
+    if(!['unconfigured','local','local-readonly','synced'].includes(data.source)||!Array.isArray(data.requests)||
+       data.count!==data.requests.length||new Set(data.requests.map(r=>r?.file)).size!==data.count||
+       data.requests.some(r=>!r?.file||!r.status))
+      return panel('发布收件箱','请求数与记录不符，请重新读取。',action('重新读取',reload));
+    if(data.source==='unconfigured')return panel('发布收件箱','尚无收件箱同步记录，不能确认请求数量。',action('重新读取',reload));
+    if(!data.requests.length)return panel('发布收件箱','本次已读取，暂无发布请求。',
+      notice('当前服务版本 '+text(data.onlineVer)+' · '+(data.source?.startsWith('local')?'本地收件箱':'同步时刻 '+date(data.syncedAt))),action('重新读取',reload));
+    if(data.source==='local-readonly')return panel('发布收件箱','仅显示本地记录，待同步后方可核对发布权限。',
+      table([['请求',r=>text(r.summary||r.file)],['状态',r=>text(r.status||r.stage)],['文件',r=>text(r.file)]],data.requests),action('重新读取',reload));
+    const requests=arr(data.requests),picked=new Set();const rows=requests.map(row=>{const check=input('release-'+row.file,'','checkbox',{'aria-label':'选择发布请求 '+text(row.summary||row.file)});check.addEventListener('change',()=>{host.querySelector('[data-operation-review]')?.remove();if(check.checked)picked.add(row.file);else picked.delete(row.file);});return{...row,check};});
     const stage=select('stage',[['pending','待处理'],['verified','已复核'],['rejected','拒绝'],['published','已发布']],'verified');
     const detail=input('detail','','text',{placeholder:'处理说明或发布版本'});
-    return el('div',{class:'fy-stack'},panel('发布收件箱','这里显示现有发布流程的请求。只有明确确认后才会提交发布。',el('div',{class:'fy-metrics'},metric('请求数',fmt(requests.length,0)),metric('当前服务版本',text(data.onlineVer)),metric('同步时刻',date(data.syncedAt))),table([['选择',r=>r.check],['请求',r=>text(r.summary||r.title||r.file)],['状态',r=>text(r.status||r.stage)],['来源',r=>text(r.space||r.from)],['文件',r=>text(r.file)]],rows),el('div',{class:'fy-toolbar'},action('重新读取',reload),action('发布所选请求',()=>{if(!picked.size)return ctx.notify('先选择发布请求','info');const files=[...picked];review(ctx,host,'提交 '+files.length+' 个发布请求',files.join('、')+'。服务端将交给受控发布执行者处理；提交请求不等于已经上线。',async()=>{const response=await mutation(ctx,'/api/release/publish',{files,force:false},reload);return{msg:response.queued?'已加入发布队列，尚未确认上线':response.msg||'发布流程已提交，请核对实际回执。'};});},'primary')),el('div',{class:'fy-form-grid'},field('处理阶段',stage),field('处理说明',detail)),action('更新所选处理阶段',()=>{if(!picked.size)return ctx.notify('先选择请求','info');const files=[...picked],nextStage=stage.value,nextDetail=detail.value,nextLabel=stage.selectedOptions[0].textContent;review(ctx,host,'更新处理阶段','将 '+files.length+' 个请求标记为 '+nextLabel+'。标记已发布可能触发原有回执和复核。',async()=>{for(const file of files)await mutation(ctx,'/api/release/update',{file,stage:nextStage,detail:nextDetail});await reload();return{msg:'请求状态已更新'};});})),panel('最近一次发布','真实发布信息以业务服务回执为准。',data.lastRelease?el('dl',{class:'fy-detail-grid'},Object.entries(data.lastRelease).filter(([key,value])=>['version','ver','time','at','status','summary','sha','commit'].includes(key)&&typeof value!=='object').map(([key,value])=>el('div',{},el('dt',{},key),el('dd',{},text(value))))):empty('尚无发布回执')));
+    const invalidate=()=>host.querySelector('[data-operation-review]')?.remove();
+    stage.addEventListener('change',invalidate);detail.addEventListener('input',invalidate);
+    return el('div',{class:'fy-stack'},panel('发布收件箱','正式部署仅限 WorkBuddy。选择请求后可核对处理流程，确认前不会提交。',el('div',{class:'fy-metrics'},metric('请求数',fmt(requests.length,0)),metric('当前服务版本',text(data.onlineVer)),metric('同步时刻',date(data.syncedAt))),table([['选择',r=>r.check],['请求',r=>text(r.summary||r.title||r.file)],['状态',r=>text(r.status||r.stage)],['来源',r=>text(r.space||r.from)],['文件',r=>text(r.file)]],rows),el('div',{class:'fy-toolbar'},action('重新读取',reload),action('发布所选请求',()=>{if(!picked.size)return ctx.notify('先选择发布请求','info');
+      if(requests.some(r=>picked.has(r.file)&&(r.status!=='pending'||r.statusConflict===true)))
+        return ctx.notify('所选请求已处理或状态待核，请重新读取后只选择待处理项','info');
+      const files=[...picked];review(ctx,host,'提交 '+files.length+' 个发布请求',files.join('、')+'。服务端将交给受控发布执行者处理；提交请求不等于已经上线。',async()=>{const response=await mutation(ctx,'/api/release/publish',{files,force:false},reload);return{msg:response.queued?'已加入发布队列，尚未确认上线':response.msg||'发布流程已提交，请核对实际回执。'};});},'primary')),el('div',{class:'fy-form-grid'},field('处理阶段',stage),field('处理说明',detail)),action('更新所选处理阶段',()=>{if(!picked.size)return ctx.notify('先选择请求','info');const files=[...picked],nextStage=stage.value,nextDetail=detail.value,nextLabel=stage.selectedOptions[0].textContent;review(ctx,host,'更新处理阶段','将 '+files.join('、')+' 标记为 '+nextLabel+'。说明：'+(nextDetail||'未填写')+'。标记已发布可能触发原有回执和复核。',async()=>{for(const file of files)await mutation(ctx,'/api/release/update',{file,stage:nextStage,detail:nextDetail});await reload();return{msg:'请求状态已更新'};});})),panel('最近一次发布','真实发布信息以业务服务回执为准。',data.lastRelease?el('dl',{class:'fy-detail-grid'},Object.entries(data.lastRelease).filter(([key,value])=>['version','ver','time','at','status','summary','sha','commit'].includes(key)&&typeof value!=='object').map(([key,value])=>el('div',{},el('dt',{},key),el('dd',{},text(value))))):empty('尚无发布回执')));
   }));return host;
 }
 function accountEventTime(row) {
@@ -1128,17 +1841,99 @@ function authority(ctx) {
   const plan=()=>({accountId:account.value,generation});
   const live=p=>!ctx.signal?.aborted&&p.accountId===account.value&&p.generation===generation;
   const ensure=p=>{if(!live(p))throw Error('账户或文件已变更，请重新读取并预检。');};
-  const call=async(p,action,extra={})=>{ensure(p);const r=await request(ctx,'/api/research/order-account',{method:'POST',body:{accountId:p.accountId,action,...extra}});ensure(p);return r.result;};
+  const call=async(p,action,extra={})=>{
+    ensure(p);
+    const path='/api/research/order-account';
+    let r;
+    if(!ctx.accountProjection){
+      r=await request(ctx,path,{method:'POST',body:{accountId:p.accountId,action,...extra}});
+    }else{
+      if(!['read','audit','reconcile','risk-evidence-status'].includes(action))throw Error('隔离预览只允许查询，不导入或修改账户。');
+      const query=new URLSearchParams({accountId:p.accountId,view:action,...extra.query});
+      if(action==='audit')query.set('afterSequence',String(extra.pagination.afterSequence));
+      r=await request(ctx,path+'?'+query);
+    }
+    ensure(p);
+    return paperAuthorityResult(r,p.accountId);
+  };
+  // A mutation receipt alone cannot establish that the selected account
+  // still points at the same persisted version. Never replay a lost write.
+  async function verifyChange(p,receipt,revision,checkSnapshot=null){
+    ensure(p);
+    readTurn++;
+    resetCoverage();
+    previewTurn++;
+    if(!checkSnapshot)evidenceOutput.replaceChildren();
+    preview=null;
+    importButton.disabled=true;
+    if(!Number.isSafeInteger(revision)||receipt?.revision!==revision||
+       typeof receipt.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(receipt.fingerprint))
+      throw Error('未确认账户写入版本，请重新读取，勿重复提交。');
+    if(checkSnapshot)checkSnapshot(receipt);
+    const fresh=await call(p,'read');
+    if(fresh.revision!==revision||fresh.fingerprint!==receipt.fingerprint){
+      current=null;for(const node of Object.values(policyInputs))node.value='';output.replaceChildren();status.textContent='账户版本已变化，请重新读取。';
+      throw Error('保存回执与最新账户版本不一致，请重新核对，勿重复提交。');
+    }
+    if(checkSnapshot)checkSnapshot(fresh);
+    const reconciliation=await call(p,'reconcile');
+    if(reconciliation.accountRevision!==revision)throw Error('账务核验版本已变化，请重新读取。');
+    if(show(fresh,reconciliation).state==='unknown')throw Error('保存后核验回执未匹配，请重新读取，勿重复提交。');
+    status.textContent=p.accountId+' · 已回读账户版本 '+revision;
+  }
+  let readTurn=0;
+  async function audit(afterSequence=0,cursor=null){
+    const p=plan(),turn=++readTurn;
+    output.replaceChildren();status.textContent='正在核验拒单记录…';
+    try{
+      const result=await call(p,'audit',{pagination:{limit:100,afterSequence}});
+      if(!live(p)||turn!==readTurn)return;
+      const {events:rows,total,head}=result;
+      const digest=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+      if(cursor&&(cursor.total!==total||cursor.head!==head))
+        throw Error('拒单记录已变化，请从首页重新读取。');
+      if(result.verified!==true||!Array.isArray(rows)||!Number.isSafeInteger(total)||total<afterSequence||
+        rows.length!==Math.min(100,total-afterSequence)||(total===0?head!==null:!digest(head))||
+        rows.some((r,i)=>r?.sequence!==afterSequence+i+1||!digest(r.fingerprint)||
+          (i?r.previousHash!==rows[i-1].fingerprint:afterSequence===0?r.previousHash!==null:!digest(r.previousHash))||
+          !Array.isArray(r.reasonCodes)||!r.reasonCodes.length||r.reasonCodes.some(code=>typeof code!=='string'||!code.trim()))||
+        (rows.length&&afterSequence+rows.length===total&&rows.at(-1).fingerprint!==head)||
+        (cursor&&cursor.boundary!==(cursor.forward?rows[0]?.previousHash:rows.at(-1)?.fingerprint)))
+        throw Error('审计记录未核实，请重新读取。');
+      output.replaceChildren(notice('审计记录 '+total+' 条 · 本页 '+rows.length+' 条'),
+        table([['序号',r=>text(r.sequence)],['时间',r=>date(r.at)],
+        ['操作',r=>r.action==='settle'?'权益结算':r.action==='submit'?'提交委托':r.action==='fill'?'模拟成交':text(r.action)],
+        ['资产',r=>text(r.request?.symbol)],
+        ['委托',r=>text(r.request?.orderId)],['原交易日',r=>text(r.request?.tradeDate)],['原因',r=>arr(r.reasonCodes).join(' · ')||'未知'],
+        ['策略版本',r=>text(r.policyVersion)],['账户版本',r=>text(r.accountRevision)],['证据指纹',r=>el('code',{style:'overflow-wrap:anywhere'},text(r.fingerprint))]],rows));
+      if(afterSequence>0)output.append(action('上一页审计',()=>audit(Math.max(0,afterSequence-100),{total,head,forward:false,boundary:rows[0].previousHash})));
+      if(afterSequence+rows.length<total)output.append(action('下一页审计',()=>audit(afterSequence+rows.length,{total,head,forward:true,boundary:rows.at(-1).fingerprint})));
+      status.textContent='已读取拒单审计';
+    }catch(error){
+      if(!live(p)||turn!==readTurn)return;
+      status.textContent=error.message;
+      output.replaceChildren(action('从首页重读审计',()=>audit()));
+    }
+  }
   const show=(data,reconciliation)=>{
-    current=data;const root=data.account||{},availability=authorityAvailability(data,reconciliation?.positionReadout),positions=Object.entries(root.positions||{}).map(([symbol,item])=>({symbol,...item,readout:authorityPositionReadout(item)})),orders=Object.values(data.orders||{});
+    const root=data.account||{},positions=Object.entries(root.positions||{}).map(([symbol,item])=>({symbol,...item,readout:authorityPositionReadout(item)})),orders=Object.values(data.orders||{});
     const receipt=reconciliation?.positionReadout;
-    const matched=reconciliation?.accountRevision===data.revision&&(!receipt||receipt.snapshotFingerprint===data.fingerprint&&receipt.accountFingerprint===root.fingerprint);
+    const availability=receipt&&reconciliation.accountRevision===data.revision&&reconciliation.checkedAt===receipt.checkedAt
+      ?authorityAvailability(data,receipt):null;
+    const matched=!!availability;
+    // Even an unreconciled position snapshot renders the policy inputs.
+    // Remember only those displayed limits for concurrent-edit detection.
+    // Position and cash verification still require a matching receipt.
+    current={riskPolicy:{...data.riskPolicy}};
     const safety=authorityReconciliationReadout(matched?reconciliation:null);
     const safetySummary=el('div',{'data-authority-reconciliation':safety.state},notice('账务核验：'+safety.label+'；'+safety.exposure+'。'),
       el('p',{},safety.corporate),...safety.reasons.map(reason=>el('p',{},reason)),
       el('small',{},matched?'绑定原账户版本 '+data.revision+'；内部范围核验不代表独立券商对账。':'尚无同一账户版本的核验回执，不能沿用旧状态。'));
     const available=(r,key)=>{const value=availability?.positions.get(r.symbol)?.[key];return value==null?'待核验':fmt(value,0);};
-    const rules=authorityRuleReadout(reconciliation?.ruleExplanation);
+    const rules=matched&&reconciliation.ruleExplanation?.checkedAt===availability.checkedAt
+      ?authorityRuleReadout(reconciliation.ruleExplanation):null;
+    const cashVerified=safety.state==='consistent'&&reconciliation.cashReconciled===true&&
+      [reconciliation.reservedCash,reconciliation.availableCash].every(v=>Number.isFinite(v)&&v>=0);
     const ruleDetails=el('details',{class:'fy-details','data-rule-explanation':true},el('summary',{},'制度依据与未验范围'),
       notice('制度影子参考；不授予审批、通知或交易权限，原行情、风控及权限门禁继续独立生效。'),
       rules?el('div',{class:'fy-stack'},el('p',{},'核验时点 '+date(rules.checkedAt)+' · 适用观察日 '+rules.asOf),
@@ -1157,23 +1952,35 @@ function authority(ctx) {
     // wrapper scrolls locally; no column or backend holding is discarded.
     const holdingsTable=holdings.querySelector('table');
     if(holdingsTable){holdingsTable.style.minWidth='840px';holdingsTable.style.tableLayout='auto';for(const cell of holdingsTable.querySelectorAll('th,td'))cell.style.whiteSpace='nowrap';}
-    output.replaceChildren(safetySummary,el('div',{class:'fy-metrics'},metric('账户现金',yuan(root.cash)),metric('快照版本',fmt(data.revision,0)),metric('持有资产',fmt(positions.filter(p=>number(p.quantity)>0).length,0)),metric('账务事件',fmt(arr(root.events).length,0))),
+    output.replaceChildren(safetySummary,el('div',{class:'fy-metrics','data-authority-cash':cashVerified?'verified':'unknown'},metric('账户现金',yuan(root.cash)),
+      metric('买单冻结含费',cashVerified?yuan(reconciliation.reservedCash):'待核验'),metric('扣冻结后现金',cashVerified?yuan(reconciliation.availableCash):'待核验'),metric('快照版本',fmt(data.revision,0)),metric('持有资产',fmt(positions.filter(p=>number(p.quantity)>0).length,0)),metric('账务事件',fmt(arr(root.events).length,0))),
       holdings,
       availability?notice('原账务核验 '+availability.tradeDate+' · '+date(availability.checkedAt)+'；数量已扣对应预留，申报仍须原授权与风控核验。'):
         notice('可卖数量未知：尚无同快照、当日账务核验回执；不沿用上次账务缓存作为当前可卖。'),
       notice('剩余批次成本包含已归属的买入费用；缺成本或批次数量不一致时显示未知。可卖权限以当前日期的原账务核验为准。'),
-      el('h3',{},'委托状态'),table([['订单',r=>text(r.order?.orderId)],['资产',r=>text(r.order?.symbol)],['方向',r=>text(r.order?.side)],['状态',r=>text(r.state?.status||r.state?.phase)],['剩余数量',r=>fmt(r.state?.remainingQuantity,0)]],orders),
-      el('h3',{},'账户事件'),table([['成交时间',accountEventTime],['方向',r=>text(r.side)],['资产',r=>text(r.symbol)],['数量',r=>fmt(r.quantity,0)],['成交价',r=>yuan(r.price)],['手续费',r=>yuan(r.fee)]],arr(root.events)),ruleDetails);
+      el('h3',{},'委托状态'),table([['订单',r=>text(r.order?.orderId)],['原交易日',r=>text(r.order?.tradeDate)],['资产',r=>text(r.order?.symbol)],['方向',r=>text(r.order?.side)],['委托限价',r=>yuan(r.order?.limitPrice)],['状态',r=>text(r.state?.status||r.state?.phase)],['剩余数量',r=>fmt(r.state?.remainingQuantity,0)]],orders),
+      el('h3',{},'账户事件'),table([['原交易日',r=>text(r.tradeDate)],['成交时间',accountEventTime],['方向',r=>text(r.side)],['资产',r=>text(r.symbol)],['数量',r=>fmt(r.quantity,0)],['成交价',r=>yuan(r.price)],['手续费',r=>yuan(r.fee)]],arr(root.events)),ruleDetails);
+    const settled=data.corporateEvents;
+    if(Array.isArray(settled)&&settled.length){
+      const receipts=table([['证券',r=>text(r.symbol)],['类型',r=>text(r.kind)],['生效日',r=>text(r.effectiveDate)],
+        ['现金变动',r=>yuan(r.cashDelta)],['股数变动',r=>fmt(r.shareDelta,0)],['成本变动',r=>yuan(r.basisDelta)],
+        ['提供方',r=>text(r.provider)],['原始记录',r=>text(r.sourceRecordId)],['公布时间',r=>date(r.publishedAt)],
+        ['事件编号',r=>text(r.eventId)],['入账版本',r=>text(r.accountRevision)],
+        ['请求指纹',r=>el('code',{style:'overflow-wrap:anywhere'},text(r.requestHash))]],settled);
+      receipts.querySelector('table').style.minWidth='1380px';
+      output.append(el('details',{class:'fy-details','data-settlement-history':true},
+        el('summary',{},'权益结算凭据 · '+settled.length+' 条'),notice('模拟账户导入记录，未经外部核验。'),receipts));
+    }
     for(const [key]of fields)policyInputs[key].value=data.riskPolicy?.[key]??'';
     return safety;
   };
-  const read=async()=>{const p=plan();status.textContent='正在读取主账户…';try{const data=await call(p,'read');if(!live(p))return;let reconciliation=null;
-    try{reconciliation=await call(p,'reconcile');}catch{if(!live(p))return;}
-    if(!live(p))return;const safety=show(data,reconciliation);status.textContent=safety.state==='consistent'?'主账户已读取 · 原始账务与委托相互核对。':
+  const read=async()=>{const p=plan(),turn=++readTurn;current=null;for(const node of Object.values(policyInputs))node.value='';output.replaceChildren();status.textContent='正在读取主账户…';try{const data=await call(p,'read');if(!live(p)||turn!==readTurn)return;let reconciliation=null;
+    try{reconciliation=await call(p,'reconcile');}catch{if(!live(p)||turn!==readTurn)return;}
+    if(!live(p)||turn!==readTurn)return;const safety=show(data,reconciliation);status.textContent=safety.state==='consistent'?'主账户已读取 · 原始账务与委托相互核对。':
       safety.state==='restricted'?'主账户已读取 · 已限制新增风险，请查看原核验原因。':safety.state==='mismatch'?'主账户已读取 · 账务核验异常，请查看原核验原因。':'主账户已读取 · 账务核验未知，请核对当前版本。';
-  }catch(error){if(live(p))status.textContent=error.message;}};
+  }catch(error){if(live(p)&&turn===readTurn)status.textContent=error.message;}};
   account.addEventListener('change',()=>{generation++;preview=null;current=null;output.replaceChildren();for(const node of Object.values(policyInputs))node.value='';status.textContent='账户已切换，请重新读取；尚未发起任何账户写入。';});
-  host.append(panel('权威账务工作台','这是既有模拟订单与资金的同一份权威快照，和研究预演账户分开。',el('div',{class:'fy-toolbar'},account,action('读取账户',read,'primary'),action('读取拒单审计',async()=>{const p=plan();try{const result=await call(p,'audit',{pagination:{limit:100}});if(!live(p))return;output.replaceChildren(notice('审计记录 '+text(result.total)+' 条 · 当前最多显示100条'),table([['时间',r=>date(r.at||r.recordedAt||r.ts)],['资产',r=>text(r.symbol||r.order?.symbol)],['原因',r=>arr(r.reasonCodes).join(' · ')||text(r.reason)],['依据',r=>text(r.note||r.message)]],arr(result.items||result.records)));status.textContent='已读取拒单审计';}catch(error){if(live(p))status.textContent=error.message;}})),status,output));
+  host.append(panel('权威账务工作台','这是既有模拟订单与资金的同一份权威快照，和研究预演账户分开。',el('div',{class:'fy-toolbar'},account,action('读取账户',read,'primary'),action('读取拒单审计',()=>audit())),status,output));
   const policyFields=fields.map(([key,label,max])=>{const node=input(key,'','number',{min:key==='maxConsecutiveLosses'?1:0.01,max,step:key==='maxConsecutiveLosses'?1:0.01});policyInputs[key]=node;return field(label,node,'留空表示该项未配置');});
   host.append(form('统一新增仓位边界','保存前读取当前账户版本；账户已变化时，服务端拒绝覆盖。',policyFields,'预览风险配置',async values=>{
     const p=plan(),rendered=current,displayed=rendered?.riskPolicy||{},before=await call(p,'read');
@@ -1189,24 +1996,115 @@ function authority(ctx) {
     }
     if(!changed)return {note:'没有需要保存的风险边界修改。'};
     if(!fields.some(([key])=>riskPolicy[key]!=null))throw Error('至少填写一项风险边界。');
-    review(ctx,host,'保存账户风险边界','将更新 '+p.accountId+' 的风险配置，预检版本 '+before.revision+'；不会创建或成交任何委托。',async()=>{ensure(p);const result=await call(p,'configure',{configuration:{expectedRevision:before.revision,riskPolicy}});if(live(p))show(result);return{msg:'统一风险边界已保存'};});return{note:'请在上方核对并确认。'};
+    const changes=fields.filter(([key])=>(before.riskPolicy?.[key]??null)!==(riskPolicy[key]??null))
+      .map(([key,label])=>label+' '+(before.riskPolicy?.[key]??'未配置')+' → '+(riskPolicy[key]??'未配置'));
+    const draft=fields.map(([key])=>String(values.get(key)??''));
+    review(ctx,host,'保存账户风险边界','目标 '+p.accountId+' · 版本 '+before.revision+' · '+changes.join('，')+'。不会创建或成交任何委托。',async()=>{ensure(p);
+      if(fields.some(([key],i)=>policyInputs[key].value!==draft[i]))throw Error('参数已修改，请重新预览。');
+      const result=await call(p,'configure',{configuration:{expectedRevision:before.revision,riskPolicy}});if(result.riskPolicy?.version!==riskPolicy.version||fields.some(([k])=>(result.riskPolicy?.[k]??null)!==(riskPolicy[k]??null)))
+        throw Error('风险上限与预览不符，请重新核对。');
+      await verifyChange(p,result,before.revision+1);return{msg:'统一风险边界已保存'};});return{note:'请在上方核对并确认。'};
   }));
   const optional=el('details',{class:'fy-details'},el('summary',{},'补充账户结算或风险凭据（可选）'));host.append(optional);
-  const settlementFile=input('settlement','','file',{accept:'.json,application/json'});settlementFile.addEventListener('change',()=>{generation++;preview=null;});
-  optional.append(form('权益结算凭据','导入已有的公司行为结算凭据，服务端会核对账户版本与证据。',[field('结算 JSON',settlementFile)],'预览权益结算',async()=>{
+  if(ctx.readOnlyPreview){
+    optional.append(el('a',{href:'/nova/index.html#/assets/authority?focus=settlement-'+account.value,
+      referrerpolicy:'no-referrer',class:'btn ghost sm',onclick:event=>{
+        event.currentTarget.href='/nova/index.html#/assets/authority?focus=settlement-'+account.value;
+      }},'前往编辑工作区导入权益结算'));
+  }
+  const settlementFocus=globalThis.location?.hash?.match(/^#\/assets\/authority\?focus=(?:settlement|evidence)-(pool|pre)$/);
+  if(settlementFocus){account.value=settlementFocus[1];optional.open=true;}
+  const orderFocus=globalThis.location?.hash?.match(/^#\/assets\/authority\?focus=orders-(pool|pre)$/);
+  if(orderFocus){account.value=orderFocus[1];read();}
+  const settlementFile=input('settlement','','file',{accept:'.json,application/json'});settlementFile.addEventListener('change',()=>{generation++;preview=null;importButton.disabled=true;evidenceOutput.replaceChildren();});
+  if(!ctx.readOnlyPreview)optional.append(form('权益结算凭据','导入已有的公司行为结算凭据，服务端会核对账户版本与证据。',[field('结算 JSON',settlementFile)],'预览权益结算',async()=>{
     const p=plan(),file=settlementFile.files[0];if(!file||file.size>1024*1024)throw Error('请选择1MB以内的结算凭据。');const settlement=JSON.parse(await file.text());ensure(p);const before=await call(p,'read');
-    review(ctx,host,'导入权益结算','将以 '+file.name+' 结算 '+p.accountId+'，账户版本 '+before.revision+'。',async()=>{ensure(p);if(settlementFile.files[0]!==file)throw Error('结算文件已更换，请重新预览。');const result=await call(p,'settle',{settlement,expectedRevision:before.revision});show(result);return{msg:'权益结算已入账'};});return{note:'请在上方核对并确认。'};
+    const prior=arr(before.corporateEvents).find(row=>row.eventId===settlement?.eventId);
+    const summary=[file.name,p.accountId+' · 账户版本 '+before.revision,text(settlement?.symbol),text(settlement?.kind),
+      '生效日 '+text(settlement?.effectiveDate),'现金变动 '+yuan(settlement?.cashDelta),'股数变动 '+fmt(settlement?.shareDelta,0),
+      '成本变动 '+yuan(settlement?.basisDelta),'原始记录 '+text(settlement?.sourceRecordId),
+      prior?'已有同编号事件，将核对是否重复':'待服务端核验'].join(' · ');
+    review(ctx,host,'导入权益结算',summary,async()=>{
+      ensure(p);if(settlementFile.files[0]!==file)throw Error('结算文件已更换，请重新预览。');
+      const result=await call(p,'settle',{settlement,expectedRevision:before.revision});
+      const record=checkedSettlement(result,settlement,prior);
+      await verifyChange(p,result,before.revision+(prior?0:1),snapshot=>checkedSettlement(snapshot,settlement,record));
+      const msg=prior?'已核对原结算记录，未重复入账':'权益结算已入账';
+      output.prepend(notice(msg+' · '+settlement.symbol+' · 版本 '+record.accountRevision));
+      return{msg};
+    });return{note:'请在上方核对并确认。'};
   }));
+  // Match only the persisted schema. Extra fields in the original file
+  // are deliberately discarded by imported-risk-evidence.
+  let previewTurn=0,importing=false;
+  function verifyEvidence(records,snapshot){
+    const matches=(r,x)=>{
+      const same=k=>Object.hasOwn(x,k)&&x[k]===r[k];
+      if(!x||!['schemaVersion','source','kind','provider','version','sourceRecordId','tradeDate','publishedAt','knownAt'].every(same))return false;
+      if(r.kind==='previous-close')return ['observedThrough','priorEquity','priorPeak','previousEquity'].every(same);
+      return r.kind==='sector'&&same('classificationAsOf')&&x.sectors&&r.sectors&&
+        Object.keys(x.sectors).length===Object.keys(r.sectors).length&&
+        Object.entries(r.sectors).every(([code,value])=>x.sectors[code]===value);
+    };
+    if(!Array.isArray(snapshot.riskEvidence)||records.some(r=>!snapshot.riskEvidence.some(x=>matches(r,x))))
+      throw Error('导入版本或证据引用未确认，请重新读取账户。');
+  }
   const evidenceFile=input('evidence','','file',{accept:'.json,application/json'}),evidenceOutput=el('div'),importButton=action('导入已预检证据',()=>{
     const stored=preview;if(!stored||!live(stored)||evidenceFile.files[0]!==stored.file)return ctx.notify('请先预检当前账户与文件','info');
-    review(ctx,host,'导入 '+stored.records.length+' 条风险证据','目标账户 '+stored.accountId+' · 预检版本 '+stored.revision+'。证据齐备不代表允许开仓。',async()=>{ensure(stored);if(preview!==stored||evidenceFile.files[0]!==stored.file)throw Error('预检上下文已变更。');preview=null;importButton.disabled=true;const result=await call(stored,'import-risk-evidence-batch',{expectedRevision:stored.revision,evidenceList:stored.records});show(result);return{msg:'证据批次已导入'};});
+    review(ctx,host,'导入 '+stored.records.length+' 条风险证据','目标账户 '+stored.accountId+' · 预检版本 '+stored.revision+'。证据齐备不代表允许开仓。',async()=>{ensure(stored);if(preview!==stored||evidenceFile.files[0]!==stored.file)throw Error('预检上下文已变更。');preview=null;
+      previewTurn++;importing=true;
+      importButton.disabled=true;
+      evidenceOutput.firstElementChild.replaceWith(notice('正在核对导入与账户回读…'));
+      try{
+        const result=await call(stored,'import-risk-evidence-batch',{expectedRevision:stored.revision,evidenceList:stored.records});
+        await verifyChange(stored,result,stored.revision+1,snapshot=>verifyEvidence(stored.records,snapshot));
+        evidenceOutput.firstElementChild.replaceWith(notice(stored.accountId+' · 已导入 '+stored.imported+' 条 · 账户版本 '+result.revision));
+      }catch(error){
+        if(live(stored))evidenceOutput.replaceChildren(notice('导入结果未确认，请先重读账户并重新预检，勿直接重复提交。'));
+        throw error;
+      }finally{importing=false;}
+      return{msg:'证据批次已导入'};});
   },'primary');importButton.disabled=true;
   evidenceFile.addEventListener('change',()=>{generation++;preview=null;importButton.disabled=true;evidenceOutput.replaceChildren();});
-  optional.append(panel('风险证据入库','只有同一账户、同一文件的有效预检才能导入；每批1至100条。',field('证据 JSON 数组',evidenceFile),el('div',{class:'fy-toolbar'},action('预检文件',async()=>{
-    const p=plan(),file=evidenceFile.files[0];try{preview=null;importButton.disabled=true;if(!file||file.size>2*1024*1024)throw Error('请选择2MB以内的证据数组。');const records=JSON.parse(await file.text());if(!Array.isArray(records)||!records.length||records.length>100)throw Error('文件必须包含1至100条证据数组。');ensure(p);const before=await call(p,'read'),result=await call(p,'preview-risk-evidence-import',{expectedRevision:before.revision,evidenceList:records});ensure(p);if(evidenceFile.files[0]!==file)return;preview={...p,file,records,revision:result.accountRevision};importButton.disabled=false;evidenceOutput.replaceChildren(notice('预检通过 · 新增 '+text(result.imported)+' 条 · 重复 '+text(result.unchanged)+' 条 · 尚未导入'));}catch(error){if(live(p))evidenceOutput.replaceChildren(notice(error.message));}
+  if(!ctx.readOnlyPreview)optional.append(panel('风险证据入库','只有同一账户、同一文件的有效预检才能导入；每批1至100条。',field('证据 JSON 数组',evidenceFile),el('div',{class:'fy-toolbar'},action('预检文件',async()=>{
+    if(importing)return ctx.notify("导入核对中，请稍后预检","info");
+    const p=plan(),file=evidenceFile.files[0],turn=++previewTurn;try{preview=null;evidenceOutput.replaceChildren();importButton.disabled=true;if(!file||file.size>2*1024*1024)throw Error('请选择2MB以内的证据数组。');const records=JSON.parse(await file.text());if(!Array.isArray(records)||!records.length||records.length>100)throw Error('文件必须包含1至100条证据数组。');ensure(p);const before=await call(p,'read'),result=await call(p,'preview-risk-evidence-import',{expectedRevision:before.revision,evidenceList:records});ensure(p);if(turn!==previewTurn||evidenceFile.files[0]!==file)return;
+      if(result.previewOnly!==true||result.paperOnly!==true||result.verifiedLive!==false||
+         !Number.isSafeInteger(before.revision)||result.accountRevision!==before.revision||
+         ![result.imported,result.unchanged].every(n=>Number.isSafeInteger(n)&&n>=0)||
+         result.imported+result.unchanged!==records.length||!Array.isArray(result.evidenceRefs)||
+         result.evidenceRefs.length!==records.length||result.evidenceRefs.some((ref,i)=>
+           !ref||['kind','provider','version'].some(k=>ref[k]!==records[i][k])||typeof ref.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(ref.fingerprint)))
+        throw Error('预检版本、数量或凭据引用不匹配，请重新读取。');
+      if(result.imported>0){
+        preview={...p,file,records,revision:result.accountRevision,imported:result.imported};
+        importButton.disabled=false;
+      }
+      evidenceOutput.replaceChildren(notice(p.accountId+' · 版本 '+result.accountRevision+' · 预检通过 · 新增 '+result.imported+' 条 · 重复 '+result.unchanged+(result.imported?' 条 · 尚未导入':' 条 · 无需重复导入')),
+        table([['类型',r=>r.kind],['提供方',r=>r.provider],['版本',r=>r.version],
+          ['来源记录',(_,i)=>records[i].sourceRecordId],['交易日',(_,i)=>records[i].tradeDate],
+          ['公布时间',(_,i)=>date(records[i].publishedAt)],['首次获知',(_,i)=>date(records[i].knownAt)],
+          ['指纹',r=>el('code',{style:'overflow-wrap:anywhere'},r.fingerprint)]],result.evidenceRefs));}catch(error){if(live(p)&&turn===previewTurn)evidenceOutput.replaceChildren(notice(error.message));}
   }),importButton),evidenceOutput));
   const day=input('tradeDate','','date',{required:true}),symbol=input('symbol',ctx.stock||'','text',{required:true,pattern:'[0-9]{6}',maxlength:6});
-  host.append(form('检查证据覆盖','按指定交易日和股票核对当前风险规则所需证据。',[field('交易日',day),field('股票代码',symbol)],'核对所需证据',async values=>{const p=plan(),result=await call(p,'risk-evidence-status',{query:{tradeDate:String(values.get('tradeDate')),symbol:String(values.get('symbol'))}});evidenceOutput.replaceChildren(notice(result.evidenceReady?'当前规则所需证据齐备；仍需通过执行风控。':'证据不完整，请查看缺失项目。'),table([['证据类型',r=>text(r.kind)],['需要',r=>r.required?'需要':'未要求'],['覆盖',r=>r.ready?'齐备':'缺失'],['原因',r=>arr(r.reasonCodes).join(' · ')||'—'],['缺失股票',r=>arr(r.missingSymbols).join('、')||'—']],arr(result.checks)));return{note:'证据核对已完成'};}));
+  const coverage=el('div',{'role':'status'});
+  let checkTurn=0;
+  const resetCoverage=()=>{checkTurn++;coverage.replaceChildren();};
+  for(const node of [day,symbol,account])for(const event of ['change','input'])node.addEventListener(event,resetCoverage);
+  account.addEventListener('change',()=>{importButton.disabled=true;evidenceOutput.replaceChildren();});
+  host.append(form('检查证据覆盖','按指定交易日和股票核对当前风险规则所需证据。',[field('交易日',day),field('股票代码',symbol)],'核对所需证据',async values=>{
+    resetCoverage();
+    const turn=checkTurn,p=plan(),query={tradeDate:String(values.get('tradeDate')),symbol:String(values.get('symbol'))};
+    const result=await call(p,'risk-evidence-status',{query});
+    if(turn!==checkTurn)return {note:'查询条件已更改，请重新核对'};
+    const {checks,version,summary}=riskCoverageReadout(result,query);
+    coverage.replaceChildren(notice(p.accountId+' · '+query.symbol+' · '+query.tradeDate+' · 核对于 '+date(result.observedAt)),
+      notice(version),notice(summary),
+      table([['证据类型',r=>text(r.kind)],['需要',r=>r.required?'需要':'未要求'],['覆盖',r=>!r.required?'不适用':r.ready?'齐备':'缺失'],
+        ['原因',r=>arr(r.reasonCodes).join(' · ')||'—'],['缺失股票',r=>arr(r.missingSymbols).join('、')||'—'],
+        ['证据引用',r=>arr(r.evidenceRefs).length?el('code',{style:'overflow-wrap:anywhere'},JSON.stringify(r.evidenceRefs)):'—']],checks));
+    return{note:'证据核对已完成'};
+  }),coverage);
   return host;
 }
 
@@ -1236,17 +2134,22 @@ function overview(ctx) {
   host.insertBefore(createRiskSummary(ctx,{title:'策略跟踪模拟账户风险'}),host.lastChild);
   return host;
 }
+// 运行状态摘要口径：只数有/无记录，缺项逐项点名，不补零、不推断正常。
+export function runtimeRecordSummary(entries){
+ const missing=entries.filter(([, ,value])=>value==null).map(([,title])=>title);
+ return {total:entries.length,present:entries.length-missing.length,missing};
+}
 function diagnostics(ctx){
  if(!editor(ctx))return privateView();
- const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选口径'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
+ const fields=[['taskState','后台任务'],['staleState','更新时效'],['poolBasis','候选范围'],['needRule','条件门槛'],['empSkip','模型跳过原因'],['skipStat','跳过记录'],['ztPreProg','形态扫描进度'],['ztPreRules','形态规则'],['trendScanProg','扫描进度'],['ztPreBasis','形态来源'],['trendScanBasis','扫描来源'],['steadyUpBasis','稳态来源']];
  function record(value,depth=0,path=null,expanded=new Set()){
   if(value==null)return el('span',{class:'fy-muted'},'尚无记录');
-  if(typeof value!=='object')return el('span',{},String(value));
+  if(typeof value!=='object')return el('span',{},typeof value==='string'?scrubSensitiveString(value):String(value));
   if(depth>5)return el('span',{},'深层记录');
   // Array positions are not stable identities: do not restore disclosures
   // from one security/record to a different item after a reorder.
   if(Array.isArray(value))return el('div',{class:'fy-list'},value.map(item=>el('div',{class:'fy-item'},record(item,depth+1,null,expanded))));
-  return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!/(?:token|secret|password|webhook|credential)/i.test(key)).map(([key,item])=>{
+  return el('dl',{class:'fy-facts'},Object.entries(value).filter(([key])=>!isSensitiveKey(key)).map(([key,item])=>{
    const next=path?[...path,key]:null,id=next?JSON.stringify(next):null;
    return el('div',{},el('dt',{},key),el('dd',{},typeof item==='object'&&item?
     el('details',{class:'fy-details','data-diagnostic-path':id,open:id!==null&&expanded.has(id)},el('summary',{},'查看记录'),record(item,depth+1,next,expanded)):
@@ -1255,35 +2158,105 @@ function diagnostics(ctx){
  }
  function readinessPanel(){
   const d=projectReadinessDiagnostics(ctx.state?.systemReadiness,{expectedVersion:ctx.auth?.appVer});
-  const known=v=>v==null?'待核验':String(v),labels={normal:'已有回执','missing-data':'缺证据',unconfigured:'未配置',failed:'失败','historical-snapshot':'历史观察',unverified:'待核验'};
-  if(d.status!=='observed')return panel('后端原始运行回执','当前不能确认该回执的版本、时钟或完整性。',notice(d.status));
+  const known=v=>v==null?'待核验':String(v),labels={normal:'正常','missing-data':'数据缺失',unconfigured:'未配置',failed:'失败','historical-snapshot':'历史数据',unverified:'待确认'};
+  if(d.status!=='observed')return panel('运行状态摘要','数据状态：暂不能确认来源版本、更新时间或完整性，异常原因见下。',notice('异常原因：'+d.status));
+  const dtl=d.dtlDataReceiptReadiness,registry=d.dtlRerunConsumerRegistry;
   const missing=d.components.filter(r=>r.status!=='normal').length,gaps=d.gaps,distribution=summarizeReadinessDisplay(d);
-  return panel('后端原始运行回执','仅核对原权威快照；未授权补证、重启、通知或交易。',notice((d.instanceRole==='primary'?'主实例':'只读副本')+' · 后端版本 '+known(d.version)+' · 原回执 '+date(d.asOf)+' · 距当前 '+Math.floor(d.ageMs/1000)+' 秒'),
-   el('div',{class:'fy-metrics'},metric('运行回执非正常项',missing+' / '+d.components.length),metric('外部待验条件',d.dependencies.filter(r=>!r.ready).length+' / '+d.dependencies.length),metric('原证据缺口',gaps?gaps.rows.length:'待核验')),
-   distribution.counts?el('div',{class:'fy-signal-readiness-grid','aria-label':'已读取组件回执状态分布'},Object.entries(distribution.counts).map(([key,count])=>el('div',{class:'fy-signal-delivery-count','data-readiness-state':key},el('small',{},labels[key]),el('strong',{},count)))):notice('组件状态分布待核验。'),
-   notice('仅统计本次通过原协议核验的组件回执，不代表任务完成率或生产健康认证。'),
-   el('details',{class:'fy-details','data-readiness-detail':'components'},el('summary',{},'后端组件与原始时间'),table([['组件',r=>r.id],['状态',r=>labels[r.status]],['最近尝试',r=>date(r.lastAttemptAt)],['最后正常',r=>date(r.lastSuccessAt)]],d.components)),
-   el('details',{class:'fy-details','data-readiness-detail':'gaps'},el('summary',{},'原缺口与建议核对动作'),gaps?table([['原模块',r=>r.id],['原因',r=>r.reason],['只读核对动作',r=>r.action]],gaps.rows):notice('原缺口账本不完整或未取得，不能显示为零。')),
+  return panel('运行状态摘要','数据状态、来源与更新时间见下；异常原因在各详情入口中，只读查看，不重启、不通知、不交易。',notice('数据来源：'+(d.instanceRole==='primary'?'主实例':'只读副本')+' · 版本 '+known(d.version)+' · 更新时间 '+date(d.asOf)+'（距当前 '+Math.floor(d.ageMs/1000)+' 秒）'),
+   el('div',{class:'fy-metrics'},metric('异常组件',missing+' / '+d.components.length),metric('待确认的外部条件',d.dependencies.filter(r=>!r.ready).length+' / '+d.dependencies.length),metric('数据缺口',gaps?gaps.rows.length:'待确认')),
+   distribution.counts?el('div',{class:'fy-signal-readiness-grid','aria-label':'组件数据状态分布'},Object.entries(distribution.counts).map(([key,count])=>el('div',{class:'fy-signal-delivery-count','data-readiness-state':key},el('small',{},labels[key]),el('strong',{},count)))):notice('组件数据状态分布待确认。'),
+   notice('以上按本次读取到的组件记录统计；有异常不等于全部功能不可用，异常原因见下方详情。'),
+   el('details',{class:'fy-details','data-readiness-detail':'components'},el('summary',{},'组件数据状态与更新时间（后端原始运行回执）'),table([['组件',r=>r.id],['状态',r=>labels[r.status]],['最近尝试',r=>date(r.lastAttemptAt)],['最后正常',r=>date(r.lastSuccessAt)]],d.components)),
+   el('details',{class:'fy-details','data-readiness-detail':'gaps'},el('summary',{},'数据缺口与异常原因'),gaps?table([['模块',r=>r.id],['异常原因',r=>r.reason],['核对动作',r=>r.action]],gaps.rows):notice('数据缺口记录不完整或未取得，不能显示为零。')),
    el('details',{class:'fy-details','data-readiness-detail':'v3-requirements'},el('summary',{},'V3 需求与原治理编号'),notice('此处为需求映射，尚未取得完整验收。有效任务分母和完成率待审计；不计为32项已完成任务。'),
     el('p',{class:'fy-note','data-local-workflow-receipts':d.localWorkflowReceipts?'observed':'unverified'},d.localWorkflowReceipts?
      '既有本地回执登记 '+d.localWorkflowReceipts.recordedGroups+' 组，所选文件一致 '+d.localWorkflowReceipts.matchingGroups+' 组，待复核 '+d.localWorkflowReceipts.pendingGroups+' 组。'+
       (d.localWorkflowReceipts.pendingGroups?'待复核原候选编号：'+d.localWorkflowReceipts.pendingCandidateNumbers.join('、')+'。':'')+
       '仅为文件对照，不是完整任务或生产验收。核对时间 '+date(d.localWorkflowReceipts.observedAt):'本地回执文件对照未取得或校验失败，不能视为零缺口。'),
     d.requirementMapping?table([['模块',r=>r.id+' · '+r.title],['原治理编号',r=>r.governanceIds.join('、')],['需核实的证据',r=>r.requiredEvidence],['验收',r=>'待核验']],d.requirementMapping.rows):notice('需求映射未取得或校验失败，不能视为零缺口。')),
-   notice('原运行链路：在途 '+known(d.trace?.active)+' · 丢弃 '+known(d.trace?.dropped)+' · 淘汰 '+known(d.trace?.evicted)+' · 问题回执 '+known(d.trace?.issueStatus)+' · 计时回执 '+known(d.trace?.timingStatus)),
-   ...['background','risk'].map(key=>{const lane=d.resources?.[key];return notice((key==='background'?'后台研究':'风险独立通道')+' · '+(lane?'线程 '+lane.active+'/'+lane.max+' · 声明内存 '+lane.declaredMb+'/'+lane.maxMb+' MiB':'资源回执待核验')+'（非实际主机内存）');}));
+   el('details',{class:'fy-details','data-readiness-detail':'dtl-receipts'},el('summary',{},'DTL 数据回执、消费者注册与证据状态（只读）'),
+    notice('仅显示原系统就绪面已通过严格形状门的三项 DTL 只读回执；回执缺失、字段或算术不符一律待核验，不补零、不把未注册写成已验收。'),
+    el('dl',{class:'fy-facts'},
+     el('div',{},el('dt',{},'DTL 数据回执准备 · 原范围'),el('dd',{},known(dtl?.scope))),
+     el('div',{},el('dt',{},'DTL 数据回执准备 · 条件 / 检查'),el('dd',{},dtl?dtl.conditionCount+' / '+dtl.checkCount:'待核验')),
+     el('div',{},el('dt',{},'DTL 数据回执准备 · 状态计数'),el('dd',{},dtl?Object.entries(dtl.counts).map(([key,value])=>key+' '+value).join(' · '):'待核验')),
+     el('div',{},el('dt',{},'DTL 数据回执准备 · 未知证据键'),el('dd',{},dtl?String(dtl.unknownEvidenceKeyCount):'待核验')),
+     el('div',{},el('dt',{},'DTL 重跑消费者注册 · 已完整注册 / 总键'),el('dd',{},registry?registry.fullyRegistered+' / '+registry.totalKeys:'待核验')),
+     el('div',{},el('dt',{},'DTL 重跑消费者注册 · consume / withdraw'),el('dd',{},registry?registry.registeredConsume+' / '+registry.registeredWithdraw:'待核验')),
+     el('div',{},el('dt',{},'DTL 重跑消费者注册 · 缺口'),el('dd',{},registry?String(registry.gapCount):'待核验')),
+     el('div',{},el('dt',{},'DTL 证据状态'),el('dd',{},known(d.dtlEvidenceStatus))),
+     el('div',{},el('dt',{},'DTL 回执观察时间'),el('dd',{},dtl?date(dtl.asOf):'待核验'))),
+    notice(dtl?'DTL 数据准备：验收声明 '+dtl.acceptanceClaimed+' · 完整覆盖 '+dtl.completeCoverage+' · 实际派发 '+dtl.actualDispatch+' · 仅研究 '+dtl.researchOnly+' · 可交易 '+dtl.canTrade+'。':'DTL 数据准备回执未取得或校验失败，状态计数不显示为零。'),
+    notice(registry?'DTL 消费者注册：验收声明 '+registry.acceptanceClaimed+' · 可交易 '+registry.canTrade+' · 仅研究 '+registry.researchOnly+'，仅为原注册表对照。':'DTL 消费者注册表未取得或校验失败，注册缺口不显示为零。'),
+    notice('仅为原注册表缺口对照，不等于验收声明或生产注册完成；不补造消费者、不生成交易或通知入口。'),
+    registry?(registry.gaps.length?table([['原注册键',r=>known(r.key)],['原条件编号',r=>Array.isArray(r.conditionIds)&&r.conditionIds.length?r.conditionIds.join('、'):'待核验'],['原 owner',r=>known(r.owner)],['类别',r=>known(r.kind)],['缺失动作',r=>Array.isArray(r.missingActions)&&r.missingActions.length?r.missingActions.join('、'):'待核验'],['缺口',r=>known(r.gap)],['处理约定',r=>known(r.resolution)]],registry.gaps.slice(0,128)):notice('原注册表缺口逐行回执为空（缺口 0）；不补造缺口行，也不显示为零缺口验收。')):notice('原注册表缺口逐行回执未取得或校验失败，逐项字段待核验，不能显示为零。'),
+    (()=>{const receipt=ctx.state?.systemReadiness?.dtlDataReceiptReadiness;
+     const keys=['schemaVersion','scope','asOf','conditionCount','checkCount','counts','rows','fingerprint','unknownEvidenceKeyCount','acceptanceClaimed','completeCoverage','actualDispatch','researchOnly','canTrade','canNotify','canTrain','productionCertified'];
+     const rowKeys=['key','conditionIds','kind','owner','releaseCondition','nextAction','acceptanceClaimed','dispatchAllowed','status','missing','detail','receiptHash','receiptHashes','contentFingerprint'];
+     const statuses=['waiting-receipt','waiting-data','ready-to-consume','invalid-receipt'];
+     const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+     const ok=receipt&&typeof receipt==='object'&&!Array.isArray(receipt)&&
+      Object.keys(receipt).length===keys.length&&keys.every(k=>Object.hasOwn(receipt,k))&&
+      receipt.schemaVersion===1&&receipt.scope==='dtl-data27-receipt14-preparation-only'&&
+      receipt.asOf===d.asOf&&
+      ['conditionCount','checkCount','unknownEvidenceKeyCount'].every(k=>count(receipt[k])!==null)&&
+      Array.isArray(receipt.rows)&&receipt.rows.length===receipt.checkCount&&receipt.rows.length<=128&&
+      receipt.rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&
+       Object.keys(row).length===rowKeys.length&&rowKeys.every(k=>Object.hasOwn(row,k))&&
+       statuses.includes(row.status))&&
+      typeof receipt.fingerprint==='string'&&/^[a-f0-9]{64}$/.test(receipt.fingerprint)&&
+      receipt.acceptanceClaimed===false&&receipt.completeCoverage===false&&receipt.actualDispatch===false&&
+      receipt.researchOnly===true&&receipt.canTrade===false&&receipt.canNotify===false&&
+      receipt.canTrain===false&&receipt.productionCertified===false&&
+      receipt.counts&&typeof receipt.counts==='object'&&!Array.isArray(receipt.counts)&&
+      Object.keys(receipt.counts).every(key=>statuses.includes(key))&&
+      Object.values(receipt.counts).every(value=>count(value)!==null)&&
+      Object.values(receipt.counts).reduce((a,b)=>a+b,0)===receipt.checkCount&&
+      statuses.every(status=>(receipt.counts[status]??0)===receipt.rows.filter(row=>row.status===status).length);
+     const note=notice('仅逐行回显原系统就绪回执中已通过同形严格门的 DTL 数据回执准备 rows；范围、枚举、算术、指纹或键白名单任一不符则整段待核验，不补零、不派生派发或交易入口。');
+     if(!ok)return [note,notice('DTL 数据回执准备逐行明细未取得或校验失败，逐项字段待核验，不能显示为零。')];
+     if(!receipt.rows.length)return [note,notice('原数据回执准备逐行明细为空（检查 0）；不补造检查行，也不显示为零缺口验收。')];
+     return [note,table([['原检查键',r=>known(r.key)],['状态',r=>known(r.status)],['原条件编号',r=>Array.isArray(r.conditionIds)&&r.conditionIds.length?r.conditionIds.join('、'):'待核验'],['类别',r=>known(r.kind)],['原 owner',r=>known(r.owner)],['待补证据',r=>Array.isArray(r.missing)&&r.missing.length?r.missing.join('、'):'待核验'],['原核对动作',r=>known(r.nextAction)]],receipt.rows.slice(0,128))];
+    })()),
+   (()=>{const wa=d.resources?.workerAdmission;
+    const pressure=v=>v?'后台 '+known(v.background)+' · 风险 '+known(v.risk):'待核验';
+    const kinds=v=>Array.isArray(v)&&v.length?v.slice(0,128).join('、'):'待核验';
+    const rows=wa?[
+     {name:'declaredAdmissionPressure',scope:known(wa.scope),value:pressure(wa.declaredAdmissionPressure)},
+     {name:'admissionPressure',scope:known(wa.adaptiveAdmission?.scope),value:pressure(wa.admissionPressure)},
+     {name:'admissionPressureBasis',scope:known(wa.scope),value:known(wa.admissionPressureBasis)},
+     {name:'adaptiveAdmission',scope:known(wa.adaptiveAdmission?.scope),value:known(wa.adaptiveAdmission?.status)+' · '+known(wa.adaptiveAdmission?.mode)+' · '+known(wa.adaptiveAdmission?.backgroundLimit)+' · '+known(wa.adaptiveAdmission?.backgroundState)},
+     {name:'localObservation',scope:known(wa.adaptiveAdmission?.localObservation?.sampleBasis),value:known(wa.adaptiveAdmission?.localObservation?.status)+' · '+known(wa.adaptiveAdmission?.localObservation?.logicalCpus)+' · '+known(wa.adaptiveAdmission?.localObservation?.availableBytes)+' · '+known(wa.adaptiveAdmission?.localObservation?.cooldownMs)},
+     {name:'optionalAdmission',scope:known(wa.optionalAdmission?.scope),value:known(wa.optionalAdmission?.status)+' · '+kinds(wa.optionalAdmission?.pausedKinds)},
+     {name:'runtimeOptionalAdmission',scope:known(wa.runtimeOptionalAdmission?.scope),value:known(wa.runtimeOptionalAdmission?.status)+' · '+kinds(wa.runtimeOptionalAdmission?.pausedKinds)},
+     {name:'pausedKinds',scope:known(wa.optionalAdmission?.scope),value:'进程启动 '+kinds(wa.optionalAdmission?.pausedKinds)+' · 进程内 '+kinds(wa.runtimeOptionalAdmission?.pausedKinds)}
+    ].slice(0,128):[];
+    return el('details',{class:'fy-details','data-readiness-detail':'worker-admission'},
+     el('summary',{},'共享线程准入门控回执（只读）'),
+     notice('仅回显原 worker-budget 组件已通过严格形状门的准入回执；范围、枚举、算术、标志或多余字段任一不符则整块待核验，不补零、不生成启停、恢复或通知入口。'),
+     el('dl',{class:'fy-facts'},
+      el('div',{},el('dt',{},'原组件范围'),el('dd',{},known(wa?.scope))),
+      el('div',{},el('dt',{},'准入门控回执 · 原范围'),el('dd',{},known(wa?.adaptiveAdmission?.scope))),
+      el('div',{},el('dt',{},'准入门控回执 · 依据'),el('dd',{},known(wa?.admissionPressureBasis))),
+      el('div',{},el('dt',{},'准入门控回执 · 观察'),el('dd',{},known(wa?.adaptiveAdmission?.localObservation?.status)))),
+     notice('原回执范围与状态为既有声明，不代表当前主机容量、进程内存或实际负载；逐项字段只作只读对照。'),
+     wa?table([['原回执',r=>r.name],['原范围',r=>r.scope],['状态 / 取值',r=>r.value]],rows):notice('准入门控回执未取得或校验失败，逐项字段待核验，不能显示为零。'))
+    })(),
+   notice('原运行链路：在途 '+known(d.trace?.active)+' · 丢弃 '+known(d.trace?.dropped)+' · 淘汰 '+known(d.trace?.evicted)+' · 问题状态 '+known(d.trace?.issueStatus)+' · 计时状态 '+known(d.trace?.timingStatus)),
+   ...['background','risk'].map(key=>{const lane=d.resources?.[key];return notice((key==='background'?'后台研究':'风险独立通道')+' · '+(lane?'线程 '+lane.active+'/'+lane.max+' · 声明内存 '+lane.declaredMb+'/'+lane.maxMb+' MiB':'资源状态待确认')+'（非实际主机内存）');}));
  }
  function transportPanel(){
   const d=ctx.transportDiagnostics;if(!d)return null;
   const states={unknown:'未观察',connecting:'正在连接',connected:'已连接',retry:'正在等待重连',stopped:'已停止'};
   const reasons={'network':'网络或服务未响应','header-timeout':'连接响应超时','idle-timeout':'心跳超时','http':'HTTP失败','authorization':'授权未通过','content-type':'响应类型异常','empty-body':'响应体缺失','eof':'连接已关闭','parse':'事件格式异常'};
-  const version=d.version||{},s=d.stream||{},known=v=>v==null?'待核验':String(v);
-  return panel('当前设备通信诊断','仅记录本浏览器会话的真实请求回执，不代表行情实时性、后端根因或全系统健康。',
-   el('div',{class:'fy-metrics'},metric('事件连接',states[s.state]||'待核验'),metric('进行中请求',known(d.pending)),metric('成功读取P95',d.p95Ms==null?'待核验':d.p95Ms+' ms'),metric('近端样本',known(d.windowSize)+' / '+known(d.capacity))),
+  const version=d.version||{},s=d.stream||{},known=v=>v==null?'待确认':String(v);
+  return panel('当前设备连接状态','数据来源：本浏览器会话的请求记录；不代表行情是否实时，也不代表全系统健康。',
+   el('div',{class:'fy-metrics'},metric('事件连接',states[s.state]||'待确认'),metric('进行中请求',known(d.pending)),metric('成功读取P95',d.p95Ms==null?'待确认':d.p95Ms+' ms'),metric('近端样本',known(d.windowSize)+' / '+known(d.capacity))),
    notice((d.networkHint?'浏览器报告联网':'浏览器报告离线')+' · 当前连接 '+known(s.active)+' · 本会话连接尝试 '+known(s.attempts)+' · 已收事件字节 '+known(s.bytes)),
-   notice((s.reason?reasons[s.reason]||'原因待核验':'暂无已记录的断线原因')+(s.retryMs==null?'':' · 重试等待 '+s.retryMs+' ms')),
-   notice('页面版本 '+known(version.frontend)+' · 后端版本 '+known(version.backend)+' · 页面修订 '+known(version.revision)+' · '+(version.status==='label-match'?'版本标签一致，非发布完整性证明':version.status==='mismatch'?'版本标签不一致，请核对发布':'版本待核验')),
-   el('details',{class:'fy-details','data-readiness-detail':'transport'},el('summary',{},'请求分类及最近回执（无业务载荷）'),
+   notice((s.reason?reasons[s.reason]||'异常原因待确认':'暂无已记录的断线原因')+(s.retryMs==null?'':' · 重试等待 '+s.retryMs+' ms')),
+   notice('当前版本标识 '+(version.installedSource?version.installedSource+'（来源：启动时安装清单；仅为标识，不保证内容完整）':'未知，未取得可核对的启动安装清单')),
+   notice('页面版本 '+known(version.frontend)+' · 后端版本 '+known(version.backend)+' · 页面修订 '+known(version.revision)+' · '+(version.status==='label-match'?'版本标识一致（仅标识一致，不保证内容完整）':version.status==='mismatch'?'版本标识不一致，请核对版本来源':'版本待确认')),
+   el('details',{class:'fy-details','data-readiness-detail':'transport'},el('summary',{},'请求分类与最近记录（不含业务内容）'),
     table([['分类',r=>r.scope],['样本',r=>known(r.samples)],['成功',r=>known(r.success)],['失败',r=>known(r.failed)],['取消',r=>known(r.cancelled)]],Object.entries(d.groups||{}).map(([scope,value])=>({scope,...value}))),
     table([['本机追踪号',r=>r.id],['接口分类',r=>r.scope],['结果',r=>r.outcome],['HTTP',r=>known(r.status)],['耗时 ms',r=>known(r.ms)]],d.recent||[])));
  }
@@ -1295,12 +2268,54 @@ function diagnostics(ctx){
   const v=channelReadout(reader.snapshot(),channelRuntime(ctx),'private',channelReplica(ctx));
   const pub=channelReadout(reader.snapshot(),channelRuntime(ctx),'public',channelReplica(ctx));
   const issues=[pub,v].filter(c=>c.status!=='configured'||c.conflict);
-  replacePassiveReadout(health,el('strong',{},issues.length?'配置需核对':'配置已读取；连接、持久化及设备送达仍待现场验证'),
+  replacePassiveReadout(health,el('strong',{},issues.length?'配置需核对':'配置已读取；连接、保存与手机送达仍待确认'),
    el('p',{class:'fy-muted'},'主推送：'+pub.label+' · 私密推送：'+v.label+' · '+v.instance),
-   ...issues.map(c=>notice(c.reason)),notice(v.persistence+'。站内诊断不发送消息，不证明设备已接收。'));
+   ...issues.map(c=>notice(c.reason)),notice(v.persistence+'。本页只读查看，不发送消息，也不证明手机已接收。'));
  }
- const host=el('div',{class:'fy-stack'},panel('配置与私密通道健康','独立于飞书送达的站内诊断。',health,
-  el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),details);
+ const market=el('div',{class:'fy-stack','aria-live':'polite'});
+ const refresh=action('重新读取行情来源状态',loadMarket);
+ async function loadMarket(){
+  if(!active()||refresh.disabled)return;
+  refresh.disabled=true;
+  market.replaceChildren(notice('正在读取行情来源状态…'));
+  try{
+   const d=await ctx.api('/api/diag',{signal:ctx.signal}).catch(e=>{
+    if(e.status===200&&e.body?.ok===false&&e.body?.financial?.error)return e.body;
+    throw e;
+   });
+   if(!active())return;
+   const sources=d?.backoff?.marketRequests,names={tencent:'腾讯',eastmoney:'东方财富',sina:'新浪',ths:'同花顺'};
+   if(!Number.isSafeInteger(d?.at)||d.at<=0||new Date(d.at).toISOString()!==d.ts||
+      !Array.isArray(sources)||sources.length!==4||new Set(sources.map(s=>s.provider)).size!==4||
+      !sources.every(s=>Object.hasOwn(names,s.provider)))throw Error();
+   const renderBlocks=focus=>focus.map(block=>
+       block.rows?el('div',{class:'fy-metrics'},block.rows.map(([k,v])=>metric(k,v))):
+       block.title?el('h4',{},block.title):el('p',{class:'fy-muted'},block.message));
+   const journal=d.clientDiagnostics;
+   const validJournal=journal?.scope==='client-diagnostics'&&
+    ['saved','failed','rotated','expired','segments','segmentBytes','maxDays'].every(k=>Number.isSafeInteger(journal[k])&&journal[k]>=0)&&
+    [null,'append','retention'].includes(journal.fault);
+   const journalStatus=validJournal?
+    (journal.fault==='append'?'最近写入失败':journal.fault==='retention'?'归档检查失败':journal.saved?'最近写入成功':'本次启动后暂无记录')+
+    ' · 已保存 '+journal.saved+' 条 · 失败 '+journal.failed+' 次 · 最多 '+journal.maxDays+' 天，'+journal.segments+' 份，每份 '+journal.segmentBytes/1024+' KiB':
+    '日志留存状态待确认';
+   market.replaceChildren(el('section',{'data-comparison-summary':true},renderBlocks(comparisonReceipt(d))),notice('更新时间 '+date(d.at)+(d.ok===false?' · 异常：其他诊断项异常':'')),
+    el('p',{class:'fy-muted','data-client-journal':true},'本机错误日志 · '+journalStatus),
+    ...sources.map(s=>{
+     const rows=marketTransportMetrics(s);
+     const focus=focusReceipt(d,s.provider);
+     return el('details',{class:'fy-details','data-transport-source':s.provider},
+      el('summary',{},names[s.provider]+' · '+(rows?'查看传输记录':'状态待确认')),
+      rows?el('div',{class:'fy-metrics'},rows.map(([k,v])=>metric(k,v))):notice('异常原因：传输统计来源或样本范围待确认。'),
+      focus.length?el('section',{'data-focus-source':s.provider},renderBlocks(focus)):null);
+    }));
+  }catch{if(active())market.replaceChildren(notice('行情来源状态读取失败，请重新读取。'));}
+  finally{refresh.disabled=false;}
+ }
+ const marketPanel=panel('行情来源状态','数据来源：各行情源的实际请求记录（含进行中），观察窗口最长 60 秒；耗时与完成率取最近最多 128 个已结束请求（含失败，含本地处理时间）。请求完成不代表行情有效，更新时间与异常原因见各来源详情。',market,refresh);
+ queueMicrotask(loadMarket);
+ const host=el('div',{class:'fy-stack'},panel('通知通道状态','数据来源：站内配置读取；不代表飞书已送达手机。',health,security(ctx,true),
+  el('div',{class:'fy-toolbar'},action('重新核对配置',()=>reader.refresh(true)),action('查看通知路由',()=>{if(active())ctx.navigate('settings','channels');}))),marketPanel,details);
  const paint=()=>{if(active()){
   const previousMapping=details.querySelector('[data-readiness-detail="v3-requirements"]');
   const previousMappingWrap=previousMapping?.querySelector('.fy-table-wrap');
@@ -1310,7 +2325,16 @@ function diagnostics(ctx){
   const opened=new Set([...details.querySelectorAll('details[open][data-readiness-detail]')].map(n=>n.dataset.readinessDetail));
   const readiness=readinessPanel(),transport=transportPanel();
   for(const n of readiness.querySelectorAll('details[data-readiness-detail]'))n.open=opened.has(n.dataset.readinessDetail);
-  const nextNodes=[...[readiness,transport].filter(Boolean),...fields.map(([key,title])=>panel(title,'共享状态中的实际运行记录',record(ctx.state?.[key],0,[key],expanded)))];
+  // 同一份共享运行状态不再铺十二张卡：先给摘要，逐项记录收进详情入口。
+  const openedFields=new Set([...details.querySelectorAll('details[open][data-diagnostic-field]')].map(n=>n.dataset.diagnosticField));
+  const recordSummary=runtimeRecordSummary(fields.map(([key,title])=>[key,title,ctx.state?.[key]]));
+  const recordsPanel=panel('任务与扫描记录','数据来源：共享运行状态；先看数据状态摘要，逐项记录在详情入口中。',
+   notice('数据状态：'+recordSummary.present+' / '+recordSummary.total+' 项有记录'+(recordSummary.missing.length?' · 尚无记录：'+recordSummary.missing.join('、'):' · 无缺项')),
+   ...fields.map(([key,title])=>el('details',{class:'fy-details','data-diagnostic-field':key,open:openedFields.has(key)},
+    el('summary',{},title+' · '+(ctx.state?.[key]==null?'尚无记录':'有记录')),
+    key==='empSkip'?notice('样本存活按实际进档数统计。按规则排除的样本不参与标定，不是数据丢失。'):null,
+    record(ctx.state?.[key],0,[key],expanded))));
+  const nextNodes=[...[readiness,transport].filter(Boolean),recordsPanel];
   const unchanged=details.childNodes.length===nextNodes.length&&nextNodes.every((node,i)=>details.childNodes[i].isEqualNode?.(node));
   if(!unchanged){
    const nextMapping=readiness.querySelector('[data-readiness-detail="v3-requirements"]');

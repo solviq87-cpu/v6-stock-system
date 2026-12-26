@@ -177,6 +177,11 @@ function buildLinkedIntelligence(input,{memoryRoot}={}){
    contextConflict:linkage.riskConflict,memory:{status:'not-requested'},...flags};
  });
  // Validate every stock before publishing any archive. A storage failure is explicit.
+ // Reject the whole selection before the first archive write. The supplied
+ // tail may include rows that were unavailable at the requested cutoff.
+ if(input.selectedDay!==undefined&&(typeof input.selectedDay!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(input.selectedDay)||
+   stocks.some(row=>row.forecast.lastBarDate!==input.selectedDay)))
+  throw Error('所选交易日与可知日线截止日不一致');
  if(input.persist)for(let i=0;i<stocks.length;i++){
   const row=stocks[i];
   try{row.memory={status:'saved',...appendSnapshot(memoryRoot,{stock:input.stocks[i],forecast:row.forecast,decisionAt:asOf,

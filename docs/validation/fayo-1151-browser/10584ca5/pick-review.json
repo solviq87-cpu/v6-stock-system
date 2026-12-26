@@ -1,0 +1,239 @@
+{
+  "day": "2026-12-25",
+  "retained": {
+    "auction-observations": 1,
+    "daily-pick-research": 22,
+    "fund-batch-archive": 99,
+    "news-evidence": 100,
+    "research": 1,
+    "signal-evidence": 364
+  },
+  "absent": [
+    "research/auction_log.json",
+    "research/auction_snapshot.json"
+  ],
+  "centralFreezes": 18,
+  "centralStatus": "coverage-incomplete",
+  "centralReasons": [
+    "市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。",
+    "当前没有源端策略候选。"
+  ],
+  "producers": {
+    "534b94aa6293ae593e318045c98db9c0d9e92b958576f9f267670c4bc2bfd9cf": {
+      "producer": "yier",
+      "count": 6
+    },
+    "fc32990dce24370a00120d4c5fcd1d8ea52f38986bee7eb1446a9edca42e5357": {
+      "producer": "lianban",
+      "count": 2
+    }
+  },
+  "windows": [
+    {
+      "days": 1,
+      "registeredStatus": "registered",
+      "target": "2026-12-28",
+      "dueAt": 1798441800000,
+      "signals": 8
+    },
+    {
+      "days": 3,
+      "registeredStatus": "registered",
+      "target": "2026-12-30",
+      "dueAt": 1798614600000,
+      "signals": 8
+    },
+    {
+      "days": 5,
+      "registeredStatus": "calendar-unknown",
+      "target": null,
+      "dueAt": null,
+      "signals": 8
+    },
+    {
+      "days": 10,
+      "registeredStatus": "calendar-unknown",
+      "target": null,
+      "dueAt": null,
+      "signals": 8
+    },
+    {
+      "days": 20,
+      "registeredStatus": "calendar-unknown",
+      "target": null,
+      "dueAt": null,
+      "signals": 8
+    }
+  ],
+  "indexSha256": "acdd2fbe060cc13cda1008015d6361a43865130885163efbd1eb41f50cfbe7c0",
+  "viewerDenied": true,
+  "unchanged": true,
+  "views": [
+    {
+      "width": 1440,
+      "versions": 8,
+      "windows": 40,
+      "entry": "/",
+      "receipt": {
+        "target": "home",
+        "anchor": "catalog-C37",
+        "state": "readout",
+        "elapsedMs": 1304,
+        "status": "已读取 · 13:46:53",
+        "digest": "b0b9891433a54f07ecdfd87526c0e31d9472addae3950309d6604eed31665f30",
+        "length": 1529,
+        "httpDuringView": [
+          [
+            "GET",
+            "/api/decision-center",
+            200
+          ],
+          [
+            "GET",
+            "/api/decision-center/account-summary",
+            200
+          ],
+          [
+            "GET",
+            "/api/decision-center/pick-review",
+            200
+          ],
+          [
+            "GET",
+            "/api/learn-fused",
+            200
+          ],
+          [
+            "GET",
+            "/api/learn-status",
+            200
+          ],
+          [
+            "GET",
+            "/api/learnall-status",
+            200
+          ],
+          [
+            "GET",
+            "/api/research/agent-status",
+            200
+          ]
+        ]
+      },
+      "decisionHash": "d03b23974c341165b4e9a08268f24077ca190b2b89dbdf0d0cc8cd73e4e6255c",
+      "reasons": [
+        "市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。",
+        "当前没有源端策略候选。"
+      ],
+      "querySha256": "f2e9b04bbb33e70d112f930b2e26e6a35fb8c32261655619a2c20775f4346269",
+      "dayRoundTrip": [
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "http": 200,
+      "dateInvalidated": true,
+      "checked": [
+        "337cf75a0cd4d732b746bd16c478811147692073471d22cbce39b4966cbeaa51",
+        "1870a5e2021f37def93a2ee2ab2f65f55550949953c17517409709e0e8fbe091",
+        "4c5edea5975dbd98b74ffa3850d499e1bcf949df819f0b01fc067e4e0af2a148",
+        "51f4e658e3226a7d98949c1db8bd0e75a781ac6c03f22e82500be41d3474e1eb",
+        "16722314a9287fb0a1e3082cefd6914de4d4f05a72546de5160f494bd5d8402d",
+        "c3e27cff624162d1faf02b7928ef7b6a4c7b426b18504bfb2faf54f11d25fc74",
+        "19e4ac753ea42d83ca38071acdec31f1bec7d84829c25d2410b5ec1202d90ac5",
+        "848262119c21a07c94f06cfb576a7f4380a292976607ba5df2c331aa7b2e01b6"
+      ]
+    },
+    {
+      "width": 390,
+      "versions": 8,
+      "windows": 40,
+      "entry": "/m",
+      "receipt": {
+        "target": "home",
+        "anchor": "catalog-C37",
+        "state": "readout",
+        "elapsedMs": 1681,
+        "status": "已读取 · 13:47:08",
+        "digest": "d583120268cea60a8a0946033684ebfefddaf7aa1ef71f67b67ac462dd82e138",
+        "length": 1529,
+        "httpDuringView": [
+          [
+            "GET",
+            "/api/decision-center",
+            200
+          ],
+          [
+            "GET",
+            "/api/decision-center/account-summary",
+            200
+          ],
+          [
+            "GET",
+            "/api/decision-center/pick-review",
+            200
+          ],
+          [
+            "GET",
+            "/api/learn-fused",
+            200
+          ],
+          [
+            "GET",
+            "/api/learn-status",
+            200
+          ],
+          [
+            "GET",
+            "/api/learnall-status",
+            200
+          ],
+          [
+            "GET",
+            "/api/research/agent-status",
+            200
+          ]
+        ]
+      },
+      "decisionHash": "d03b23974c341165b4e9a08268f24077ca190b2b89dbdf0d0cc8cd73e4e6255c",
+      "reasons": [
+        "市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。",
+        "当前没有源端策略候选。"
+      ],
+      "querySha256": "8af126489a039bef33b350235add9e468887d3374a4fe892db0c1596818f2a0d",
+      "dayRoundTrip": [
+        "2026-12-24",
+        "2026-12-25"
+      ],
+      "http": 200,
+      "dateInvalidated": true,
+      "checked": [
+        "337cf75a0cd4d732b746bd16c478811147692073471d22cbce39b4966cbeaa51",
+        "1870a5e2021f37def93a2ee2ab2f65f55550949953c17517409709e0e8fbe091",
+        "4c5edea5975dbd98b74ffa3850d499e1bcf949df819f0b01fc067e4e0af2a148",
+        "51f4e658e3226a7d98949c1db8bd0e75a781ac6c03f22e82500be41d3474e1eb",
+        "16722314a9287fb0a1e3082cefd6914de4d4f05a72546de5160f494bd5d8402d",
+        "c3e27cff624162d1faf02b7928ef7b6a4c7b426b18504bfb2faf54f11d25fc74",
+        "19e4ac753ea42d83ca38071acdec31f1bec7d84829c25d2410b5ec1202d90ac5",
+        "848262119c21a07c94f06cfb576a7f4380a292976607ba5df2c331aa7b2e01b6"
+      ]
+    }
+  ],
+  "live": false,
+  "notifications": 0,
+  "baseVersion": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "ids": [
+    "C37",
+    "FD155",
+    "FD156",
+    "FD157",
+    "FD158",
+    "REVIEW09",
+    "REVIEW10"
+  ],
+  "archive": "2026-12-25/pm",
+  "physicalDevice": false,
+  "scripts": {
+    "verify-1151-pick-review.py": "e41801f9d465826230b7817c8a2788ca3e35d716b8738f51e8e347b178ba5cea",
+    "verify-1149-pick-journal.py": "7205fceb7002c40e715c0519b32f7b61fee17a75856f3f89baaed000c74d5add"
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "id": "WB-20261224-24",
+  "phase": "①基线与P0修复",
+  "scope": "回补Windows原生Node启动npm、根check有界超时及融合清单跨平台路径比较；不改行情、策略、交易、权限或签收语义",
+  "baseline": {
+    "head": "39e92c83dcdbdce94cfe81bba9b846f0e5c3374f",
+    "headId": "WB-20261224-23",
+    "parent": "0f4d2f5af9fd621603751058ebb8ec51d112887f",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test --test-reporter=tap data-source-readiness-audit.test.js repository-entrypoints.test.js fayo-fusion-artifact-maintenance.test.js",
+    "tests": 28,
+    "pass": 24,
+    "fail": 4,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 906.736,
+    "failures": [
+      "data-source-readiness-audit的双npm入口在断言前得到status=null，探针确认spawnSync npm ENOENT",
+      "repository-entrypoints的根check同样在spawnSync npm处得到status=null",
+      "fayo-fusion-artifact-maintenance的npm消费者直接报spawnSync npm ENOENT",
+      "data-source-readiness-audit原有符号链接反例在fs.symlinkSync处EPERM；该项不是本批修复目标且最终仍保留"
+    ],
+    "windowsNpmCmdProbe": "把命令简单改为npm.cmd仍因Node批处理启动边界返回EINVAL；没有采用shell:true或删除真实npm入口断言"
+  },
+  "rootCauses": {
+    "npmHost": "三个测试直接把npm作为Windows可执行文件启动，但当前原生Node只能看到npm启动脚本且不接受无shell的.cmd；应优先使用npm_execpath，并以当前process.execPath执行随Node安装的node_modules/npm/bin/npm-cli.js",
+    "rootCheckBudget": "解除ENOENT后，根npm run check实际成功但耗时39.338秒，超过原30秒测试上限；最终真实子测试耗时40.7414656秒，因此把仍有界上限调整为120秒，不改成无限等待",
+    "artifactPath": "MANIFEST.json统一登记POSIX相对路径，verify.py却用str(WindowsPath.relative_to(...))生成反斜杠路径，导致嵌套附件集合误判；实际文件和登记内容均存在，需统一as_posix而非重写业务证据",
+    "artifactSelfBinding": "verify.py修正后，清单按设计先拒绝其旧SHA256/大小；只更新verify.py对应记录为真实4758字节和新SHA，未取消自绑定或哈希检查"
+  },
+  "implementation": {
+    "newHelper": {
+      "file": "V6_BO/tests/helpers/npm-invocation.js",
+      "blobAfter": "acdecdd9d0515ee103f4b65da3b99e8b9d358a89",
+      "behavior": "npmInvocation(args)优先读取npm_execpath；Windows直接Node执行本地npm-cli.js，其他平台无npm_execpath时继续调用npm；始终不启用shell"
+    },
+    "consumers": [
+      {
+        "file": "V6_BO/tests/data-source-readiness-audit.test.js",
+        "blobBefore": "1e22912bfd9f5de179171012ae15903a251b2583",
+        "blobAfter": "081288e5d422e97e38a5c2b90846089962df0ed9",
+        "change": "根目录和V6_BO两个cwd都使用同一真实npm CLI调用，并新增spawn error必须不存在断言"
+      },
+      {
+        "file": "V6_BO/tests/repository-entrypoints.test.js",
+        "blobBefore": "b3afbca6261e93bd9d8e2aa493514f9845893e01",
+        "blobAfter": "bf190855ee80cdc531863e1caef8b9d085eb339e",
+        "change": "真实npm run check改用无shell CLI调用，新增spawn error断言，超时由30000调整为有界120000ms"
+      },
+      {
+        "file": "V6_BO/tests/fayo-fusion-artifact-maintenance.test.js",
+        "blobBefore": "d19354cfe35ab56932ae59d5c2454cc87a10a16c",
+        "blobAfter": "f78485022b9792a1d8255f5b0945871d26a98de1",
+        "change": "永久npm消费者改用同一npmInvocation，仍执行research:fusion:verify并匹配真实成功回执"
+      }
+    ],
+    "artifactVerifier": {
+      "file": "docs/research/fayo-capability-fusion-20261211/verify.py",
+      "blobBefore": "9218bd5eb4d69c19903bbaac3954b4ce54362215",
+      "blobAfter": "9f7fec8ae870d471bc8a4f4e166a57696f24193b",
+      "change": "actual集合由str(relative)改为relative.as_posix()，仅规范路径分隔符"
+    },
+    "manifest": {
+      "file": "docs/research/fayo-capability-fusion-20261211/MANIFEST.json",
+      "blobBefore": "4c49f80da3e0f361d825e1cfaa3cce6e55def958",
+      "blobAfter": "4abe06994c8a0ae11d383b17fd908e5316bdd8c6",
+      "onlyEntryChanged": "verify.py",
+      "bytesBefore": 4752,
+      "bytesAfter": 4758,
+      "sha256Before": "9cdc73390946f3d09c2508305107e6e7901b665dc1b815b31840a329ca5072a9",
+      "sha256After": "855b7d2ae6d33801ebd63b7a4c9b8a2591fa1f6a4589be9cde0f9520637c334d",
+      "baselineChanged": false,
+      "otherEvidenceRowsChanged": 0
+    },
+    "productionServerChanged": false,
+    "assertionsRemovedOrRelaxed": 0
+  },
+  "intermediateResults": {
+    "npmLauncherOnly": {
+      "tests": 28,
+      "pass": 25,
+      "fail": 3,
+      "durationMs": 30209.2144,
+      "revealed": "数据源npm入口通过；根check在30秒超时、融合集合不一致及原符号链接EPERM被分别保留，未计为通过"
+    },
+    "beforeManifestSelfHashRenewal": {
+      "tests": 28,
+      "pass": 26,
+      "fail": 2,
+      "durationMs": 41025.3652,
+      "fusionError": "研究附件大小或SHA256不一致: verify.py",
+      "interpretation": "自绑定安全门按预期拒绝旧哈希，随后只续签实际修改的verify.py记录"
+    }
+  },
+  "verification": {
+    "rootCheckProbe": {
+      "status": 0,
+      "durationMs": 39338,
+      "configurationFailures": [],
+      "stderr": ""
+    },
+    "after": {
+      "command": "node --test --test-reporter=tap data-source-readiness-audit.test.js repository-entrypoints.test.js fayo-fusion-artifact-maintenance.test.js",
+      "tests": 28,
+      "pass": 27,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 40927.5777,
+      "passedTargets": [
+        "根目录与V6_BO的数据源就绪npm入口均真实执行且保持registry-only/no-trade语义",
+        "融合附件永久npm消费者通过SHA256、大小和完整文件集合检查",
+        "融合portable verifier的变更事实、缺失/额外证据和逃逸路径反例继续通过",
+        "根check通过并实际进入V6_BO，根start/test工作目录契约不变"
+      ],
+      "remainingFailure": {
+        "test": "offline CLI reads bounded private records and never follows links, fetches or writes output files",
+        "location": "data-source-readiness-audit.test.js:196",
+        "code": "EPERM",
+        "operation": "fs.symlinkSync创建Windows原生符号链接",
+        "boundary": "未删除、跳过或放宽该反例；需适用符号链接环境单独验证，不能据此宣称私有CLI拒绝链已通过"
+      }
+    },
+    "syntax": {
+      "helperAndThreeConsumersNodeCheck": "pass",
+      "verifyAstParse": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "fullSuite": "未在WB-24后重跑完整npm test；27项通过和1项保留失败不改写WB-18完整Windows失败汇总",
+    "linux": "未执行Linux Node 22适用回归；as_posix修改和npm启动辅助函数不能冒充Linux或发布兼容验收"
+  },
+  "unchanged": {
+    "dataSourceRegistryAndReadinessRules": true,
+    "researchArtifactBaselineAndBusinessFacts": true,
+    "artifactHashSizeAndCompleteSetGates": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "strategyMarketAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-24独立提交恢复WB-23的三个npm测试调用、30秒根check上限和原融合验证器/清单；先逆序回退后续依赖，保留中间失败、最终27/28及符号链接边界证据"
+}

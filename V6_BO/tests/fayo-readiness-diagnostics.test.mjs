@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectReadinessDiagnostics as project} from '../public/nova/readiness-diagnostics.mjs';
+import {projectReadinessDiagnostics as project,marketTransportMetrics} from '../public/nova/readiness-diagnostics.mjs';
 const now=10000;
 function fixture(){
  const components=[{id:'quotes',status:'missing-data',lastAttemptAt:100,lastSuccessAt:null}],dependencies=[{id:'external',ready:false}];
@@ -38,4 +38,25 @@ test('V3 mapping projection drops unrecognized private values',async()=>{
  const f=fixture();f.requirementMapping=require('../src/core/system-readiness').buildSystemReadiness({now:9000}).requirementMapping;
  f.requirementMapping.secret='private-value-never-copy';f.requirementMapping.rows[0].token='private-value-never-copy';
  assert.doesNotMatch(JSON.stringify(project(f,{now})),/private-value-never-copy/);
+});
+
+test('C12 keeps incomplete transport clocks and contradictory counts unknown',()=>{
+ const m={provider:'tencent',scope:'this-governor-instance-since-start',
+  starts:{complete:false,durationMs:50000,count:128},
+  recent:{count:2,completed:1,completionPct:50,consecutiveFailures:1,queueP95Ms:73,
+   transportP95Ms:210,transferP95Ms:187,transferSamples:1}};
+ const row={provider:'tencent',measurement:m};
+ const read=()=>Object.fromEntries(marketTransportMetrics(row));
+ m.circuit={openings:0};m.historyCircuit={openings:2};
+ assert.equal(read()['供应商整体熔断次数'],'0');
+ const partial=read();
+ assert.equal(partial['窗口内实际发起'],'未知');
+ assert.equal(partial['发起至传输回调 P95'],'未知');
+ assert.equal(partial['提交至发起 P95'],'73 毫秒');
+ assert.equal(partial['发起至结束 P95'],'210 毫秒');
+ m.recent.transferSamples=2;
+ assert.equal(read()['发起至传输回调 P95'],'187 毫秒');
+ assert.equal(marketTransportMetrics({...row,provider:'sina'}),null);
+ m.recent.completed=3;
+ assert.equal(marketTransportMetrics(row),null);
 });

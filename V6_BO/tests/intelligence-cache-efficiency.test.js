@@ -132,12 +132,12 @@ test('repeated reads skip validation only for identical bytes, adapter, symbol a
 test('actual protected disk-save and disk-scan retain receipt, basis, symbol, source and finality',async t=>{
   const vm=require('node:vm');
   const server=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
-  const start=server.indexOf("  if (p === '/api/research/disk-save'"),end=server.indexOf('  // Explicit historical K-line refresh',start);
+  const start=server.indexOf("  function validResearchScope(input,fields)"),end=server.indexOf('  // Explicit historical K-line refresh',start);
   assert.ok(start>0&&end>start);
   const dir=temporary(t),rows=bars(),cachedAt=Date.now()-10000,receivedAt=cachedAt-500;
   const snapshot={code,name:'test',rows,src:'simulated',frequency:'1d',adjust:'qfq',finalized:true,receivedAt};
   const cache=require(adapters[0][1]),state={klines:new Map([[code,snapshot]])};
-  const context={require:require('node:module').createRequire(path.join(__dirname,'../server.js')),
+  const context={u:new URL("http://localhost/api/research/disk-save"),require:require('node:module').createRequire(path.join(__dirname,'../server.js')),
     process:{env:{V6_RESEARCH_CACHE_DIR:dir}},S:state,_klineAt:new Map([[code,cachedAt]]),V6DiskCache:cache,
     requireEditor:(_,token)=>token==='editor',json:(_,out)=>out,saveWorkspaceScan:()=>{},
     isEditorReq:(_,token)=>token==='editor',stockObservationOptions:()=>({workspaceRoot:path.join(dir,'workspace')}),

@@ -1,0 +1,162 @@
+{
+  "scope": "native product + original HTTP/worker; synthetic inputs; no production or physical device",
+  "mode": "research",
+  "completed": true,
+  "cases": [
+    {
+      "width": 1366,
+      "id": "ruleComparison",
+      "backendStatuses": [
+        "pass",
+        "fail",
+        "unknown"
+      ],
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "ruleComparison-input-change",
+      "oldResultRemoved": true,
+      "invalidJsonRejected": true
+    },
+    {
+      "width": 1366,
+      "id": "strategy36Catalog",
+      "uniqueRules": 36,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "scan",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "ledger",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "nativeDaily",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "complete",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 1366,
+      "id": "historicalPaper",
+      "originalWorker": true,
+      "nativeResultVisible": true,
+      "persistedRevision": 1,
+      "replayUpdated": false
+    },
+    {
+      "width": 1366,
+      "id": "workbook",
+      "serverImported": 2,
+      "duplicates": 1,
+      "nativeSelectable": 2,
+      "persisted": false
+    },
+    {
+      "width": 1366,
+      "id": "learnRead",
+      "total": 0,
+      "matured": 0,
+      "nativeResultVisible": true,
+      "realMaturedSamples": false
+    },
+    {
+      "width": 1366,
+      "id": "runtimeRead",
+      "nativeResultVisible": true,
+      "inferenceCertified": false
+    },
+    {
+      "width": 390,
+      "id": "ruleComparison",
+      "backendStatuses": [
+        "pass",
+        "fail",
+        "unknown"
+      ],
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "ruleComparison-input-change",
+      "oldResultRemoved": true,
+      "invalidJsonRejected": true
+    },
+    {
+      "width": 390,
+      "id": "strategy36Catalog",
+      "uniqueRules": 36,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "scan",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "ledger",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "nativeDaily",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "complete",
+      "originalWorker": true,
+      "nativeResultVisible": true
+    },
+    {
+      "width": 390,
+      "id": "historicalPaper",
+      "originalWorker": true,
+      "nativeResultVisible": true,
+      "persistedRevision": 1,
+      "replayUpdated": false
+    },
+    {
+      "width": 390,
+      "id": "workbook",
+      "serverImported": 2,
+      "duplicates": 1,
+      "nativeSelectable": 2,
+      "persisted": false
+    },
+    {
+      "width": 390,
+      "id": "learnRead",
+      "total": 0,
+      "matured": 0,
+      "nativeResultVisible": true,
+      "realMaturedSamples": false
+    },
+    {
+      "width": 390,
+      "id": "runtimeRead",
+      "nativeResultVisible": true,
+      "inferenceCertified": false
+    }
+  ],
+  "externalRequests": [],
+  "pageErrors": [],
+  "serviceClock": "wall clock; synthetic historical inputs retain their own dates"
+}

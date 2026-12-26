@@ -1,0 +1,463 @@
+{
+  "day": "2026-12-18",
+  "checks": {
+    "RT002": {
+      "role": "V",
+      "path": "/api/auction-log",
+      "anonymous": "locked",
+      "viewer": "public",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "count",
+        "items",
+        "ok"
+      ],
+      "noStore": true
+    },
+    "RT010": {
+      "role": "M",
+      "path": "/api/decision-center",
+      "anonymous": "locked",
+      "viewer": "public",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "approvedFactorRanking",
+        "authority",
+        "authorityNote",
+        "blockedCounts",
+        "blockedKindCounts",
+        "calculatedAt",
+        "cards",
+        "checklist",
+        "conclusions",
+        "day",
+        "emptyMessage",
+        "evidenceByCode",
+        "examined",
+        "executionChecklist",
+        "generatedAt",
+        "ok",
+        "qualifiedCount",
+        "qualityByCode",
+        "reasons",
+        "resonanceByCode",
+        "reviewControls",
+        "reviewIndices",
+        "reviewStudy",
+        "ruleFingerprint",
+        "ruleVersion",
+        "scan",
+        "schemaVersion",
+        "sessionOpen",
+        "unassessed",
+        "validQuotes",
+        "weather"
+      ],
+      "noStore": true
+    },
+    "RT012": {
+      "role": "E",
+      "path": "/api/decision-center/pick-review",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "ok",
+        "result"
+      ],
+      "noStore": true
+    },
+    "RT013": {
+      "role": "V",
+      "path": "/api/decision-sector-context",
+      "anonymous": "locked",
+      "viewer": "public",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "canNotify",
+        "canTrade",
+        "coverage",
+        "day",
+        "missing",
+        "ok",
+        "rows",
+        "sectorsDay"
+      ],
+      "noStore": true
+    },
+    "RT015": {
+      "role": "M",
+      "path": "/api/fast-stock-moves",
+      "anonymous": "locked",
+      "viewer": "public",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "fastStockMoves",
+        "isSnapshot",
+        "providerLimits",
+        "schemaVersion",
+        "servedAt",
+        "trading"
+      ],
+      "noStore": true
+    },
+    "RT021": {
+      "role": "E",
+      "path": "/api/investment-assistant/history",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "archiveDigest",
+        "archiveRevision",
+        "canTrade",
+        "capturedTransitions",
+        "coverage",
+        "matchedTransitions",
+        "nextCursor",
+        "offset",
+        "ok",
+        "priorHistory",
+        "query",
+        "readOnly",
+        "receiverConfirmed",
+        "rows",
+        "schemaVersion",
+        "scope",
+        "wholeHistoryComplete"
+      ],
+      "noStore": true
+    },
+    "RT022": {
+      "role": "V",
+      "path": "/api/kline",
+      "anonymous": "locked",
+      "viewer": "public",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "asOf",
+        "code",
+        "currentQuote",
+        "dataQuality",
+        "hasMore",
+        "levelReason",
+        "levels",
+        "ma",
+        "n",
+        "name",
+        "nextEnd",
+        "offlineTheme",
+        "ok",
+        "period",
+        "priceBasis",
+        "rows",
+        "volumeMAUnit"
+      ],
+      "noStore": true
+    },
+    "RT026": {
+      "role": "E",
+      "path": "/api/learnall-status",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "buckets",
+        "codes",
+        "days",
+        "hits",
+        "hitsZt",
+        "kline",
+        "labelThr",
+        "lastDay",
+        "n",
+        "ok",
+        "rate",
+        "rateZt",
+        "rulesUp3",
+        "rulesZt",
+        "updatedAt",
+        "ver"
+      ],
+      "noStore": true
+    },
+    "RT047": {
+      "role": "E",
+      "path": "/api/preseal",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "board",
+        "boardFallback",
+        "canNotify",
+        "canTrade",
+        "candidates",
+        "freezeUnavailable",
+        "isSnapshot",
+        "items",
+        "marketFrozen",
+        "note",
+        "snapshotDay",
+        "snapshotRetained"
+      ],
+      "noStore": true
+    },
+    "RT048": {
+      "role": "E",
+      "path": "/api/push-log",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "count",
+        "gov",
+        "log",
+        "ok",
+        "replica",
+        "sentToday",
+        "shown"
+      ],
+      "noStore": true
+    },
+    "RT050": {
+      "role": "V",
+      "path": "/api/reference-indexes",
+      "anonymous": "locked",
+      "viewer": "public",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "asOf",
+        "asOfKind",
+        "canNotify",
+        "canTrade",
+        "closeDay",
+        "crossValidated",
+        "items",
+        "missing",
+        "ok",
+        "rejected",
+        "source",
+        "verifiedLive"
+      ],
+      "noStore": true
+    },
+    "RT057": {
+      "role": "E",
+      "path": "/api/research/adaptive-latest",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "brokerConnected",
+        "canTrade",
+        "ok",
+        "status",
+        "verifiedLive"
+      ],
+      "noStore": true
+    },
+    "RT059": {
+      "role": "E",
+      "path": "/api/research/agent-status",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "agent",
+        "catalog",
+        "ok"
+      ],
+      "noStore": true
+    },
+    "RT060": {
+      "role": "E",
+      "path": "/api/research/automatic-evidence",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "ok",
+        "result",
+        "reuse"
+      ],
+      "noStore": true
+    },
+    "RT063": {
+      "role": "E",
+      "path": "/api/research/capabilities",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "capabilities",
+        "diskError",
+        "diskKlineCountAtMost100",
+        "memoryKlineCount",
+        "note",
+        "ok",
+        "verifiedLive"
+      ],
+      "noStore": true
+    },
+    "RT067": {
+      "role": "E",
+      "path": "/api/research/deep/capital-policy",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "ok",
+        "result"
+      ],
+      "noStore": true
+    },
+    "RT076": {
+      "role": "E",
+      "path": "/api/research/news-evidence",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "ok",
+        "result"
+      ],
+      "noStore": true
+    },
+    "RT084": {
+      "role": "E",
+      "path": "/api/research/stock-memory",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "ok",
+        "result"
+      ],
+      "noStore": true
+    },
+    "RT086": {
+      "role": "E",
+      "path": "/api/research/stock-observations",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "ok",
+        "result"
+      ],
+      "noStore": true
+    },
+    "RT090": {
+      "role": "V",
+      "path": "/api/review-detail",
+      "anonymous": "locked",
+      "viewer": "public",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "auction",
+        "code",
+        "date",
+        "name",
+        "nextDayK",
+        "ok"
+      ],
+      "noStore": true
+    },
+    "RT096": {
+      "role": "E",
+      "path": "/api/signals/evidence",
+      "anonymous": "locked",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "canTrade",
+        "ok",
+        "records",
+        "schemaVersion",
+        "total"
+      ],
+      "noStore": true
+    },
+    "RT101": {
+      "role": "V",
+      "path": "/api/strategy/dashboard",
+      "anonymous": "locked",
+      "viewer": "public",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "closeReview",
+        "code",
+        "error",
+        "evidence",
+        "items",
+        "market",
+        "ok",
+        "regime",
+        "updatedAt"
+      ],
+      "noStore": true
+    },
+    "RT104": {
+      "role": "V",
+      "path": "/api/v6/matches",
+      "anonymous": "locked",
+      "viewer": "public",
+      "unsupported": 405,
+      "duplicate": 400,
+      "recovered": 200,
+      "fields": [
+        "closeReview",
+        "error",
+        "ok",
+        "scope",
+        "status"
+      ],
+      "noStore": true
+    }
+  }
+}

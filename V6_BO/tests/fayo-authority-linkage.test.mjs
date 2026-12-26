@@ -46,7 +46,7 @@ function automaticHarness(api){
  return {box,ctx,functions,callbacks,controller};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-const evidence=version=>({result:{symbol:'600000',stock:{bars:[{date:'2026-12-01'}]},version}});
+const evidence=version=>({result:{symbol:'600000',tradeDate:'2026-12-01',stock:{symbol:'600000',bars:[{date:'2026-12-01'}]},version}});
 test('completed research invalidates the existing shared read once and bypasses only its own cooldown',async()=>{
  let calls=0;const h=automaticHarness(async()=>evidence(++calls));let runs=0;
  for(let i=0;i<2;i++)h.functions.onResearchRead(h.ctx,async()=>{runs++;await h.functions.readAutomatic(h.ctx);});
@@ -117,9 +117,38 @@ test('the actual quote publisher emits only after real recoverable persistence a
  const roster=sandbox.require('./src/server/exchange-roster');
  sandbox.exchangeRoster=roster.createExchangeRoster(root);
  sandbox.supplementMarketListings=roster.createListingSupplement();
- const context=vm.createContext(sandbox),runtime=vm.runInContext(take('ingestPx')+'\n'+take('marketSnapshotRuntime')+'\nmarketSnapshotRuntime()',context);
+ const context=vm.createContext(sandbox),runtime=vm.runInContext(take('marketSweepFocus')+'\n'+take('ingestPx')+'\n'+take('marketSnapshotRuntime')+'\nmarketSnapshotRuntime()',context);
  await runtime.refresh();assert.equal(runtime.status().status,'normal');assert.equal(sandbox.S.stocks,rows);assert.equal(sandbox.S.lastPx.size,0,'read-only fixture data cannot become executable prices');assert.deepEqual(events,['market']);
  await runtime.refresh();assert.deepEqual(events,['market'],'the same persisted version does not create another market event');
  const version=sandbox.S.stocksVersion;now++;sandbox.ingestPx=()=>{throw Error('isolated consumer failure');};
  await assert.rejects(runtime.refresh(),/MARKET_CONSUMER_PUBLICATION_FAILED/);assert.equal(sandbox.S.stocksVersion,version);assert.deepEqual(events,['market']);
+});
+
+test('SYS38 pool reads including paged continuations expire at open, a new server boot or a changed closing batch',async()=>{
+ const source=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
+ const code=source.slice(source.indexOf('async function readPool('),source.indexOf('\nfunction context('));
+ let now=1000;
+ const sandbox={role:'edit',sessionController:new AbortController(),poolReadGuard:client.createLatestReadGuard(),
+   Date:{now:()=>now},DOMException};
+ const read=vm.runInNewContext(code+'\nreadPool',sandbox);
+ for(const append of [true,false]){
+  for(const change of ['boot','batch','open','time']){
+   now=1000;
+   sandbox.state={marketClock:{day:'2026-12-21',trading:false,nextOpenAt:2000},
+      pushLogRevision:{boot:'one'},closeScan:{snapshotId:'old'}};
+   let finish;
+   const pending=read('matches:all',()=>new Promise(resolve=>finish=resolve),{append});
+   if(change==='boot')sandbox.state.pushLogRevision.boot='two';
+   if(change==='batch')sandbox.state.closeScan.snapshotId='new';
+   if(change==='open')sandbox.state.marketClock.trading=true;
+   if(change==='time')now=2000;
+   finish({items:[{}]});
+   await assert.rejects(pending,{name:'AbortError'});
+  }
+ }
+ const {closeUrl}=await import('../public/nova/close-scan-panel.mjs');
+ const day='2026-12-18',state={marketClock:{trading:false,nextOpenAt:Date.now()-1},
+  closeScan:{day,historicalOnly:true,canTrade:false,canNotify:false,liveCertified:false,decisionUsable:false},
+  localCloseBreadth:{day}};
+ assert.equal(closeUrl('/api/v6/matches',state,day),null);
 });

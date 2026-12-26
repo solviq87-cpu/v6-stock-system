@@ -1,0 +1,211 @@
+{
+  "id": "WB-20261224-39",
+  "phase": "①基线与P0修复",
+  "scope": "修复server.js助手配额与派发归档在Windows上的真实文件/目录同步边界，并取消空文件加载阶段的eager归档提交；保留原唯一写入器、CAS、原子替换、强制文件同步、读回、失败关闭、跨日、重启、释放及隐私反例",
+  "baseline": {
+    "head": "b6b31711f195107e83579315c7cfd396a64aec11",
+    "headId": "WB-20261224-38",
+    "parent": "adc94cf8232a26fb7739796c956e44a471d3c455",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "nodeRuntime": "v22.23.4",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/assistant-message-quota-persistence.test.js",
+    "tests": 42,
+    "pass": 17,
+    "fail": 25,
+    "cancelled": 0,
+    "skipped": 0,
+    "firstFailure": {
+      "test": "actual writer retains cross-day transitions despite display-log trimming and a new process",
+      "assertion": "assert.equal(h.append(first), true)",
+      "actual": false,
+      "expected": true,
+      "surfaceSymptoms": [
+        "appendAssistantDispatchRecord被catch { return false; }隐藏原始异常",
+        "普通配额gate失败关闭后，部分后续用例派生reservation.release/r.release is not a function"
+      ]
+    }
+  },
+  "rootCause": {
+    "diagnosticMethod": "只在一次性诊断副本中把savePushGov捕获异常写到标准错误流，通过FAYO_QUOTA_SERVER执行原测试；诊断副本位于V6_BO以保证真实相对模块解析，运行后删除，生产和测试原件未改",
+    "caughtError": "Error: EPERM: operation not permitted, fsync",
+    "stack": [
+      "Object.fsyncSync (node:fs:1305:11)",
+      "测试io.fsyncSync实际委托fs.fsyncSync",
+      "savePushGov对只读文件描述符执行fsyncSync的位置",
+      "loadPushGov之后的eager初始归档保存"
+    ],
+    "windowsSystemProbe": {
+      "openFileR": "ok",
+      "fsyncFileR": "EPERM:fsync",
+      "openFileRPlus": "ok",
+      "fsyncFileRPlus": "ok",
+      "openDirectoryR": "ok",
+      "directoryIsDirectory": true,
+      "fsyncDirectoryR": "EPERM:fsync",
+      "classification": "首个全局失败是生产savePushGov在Windows以只读文件句柄同步的真实跨平台缺陷，不是append记录校验、VM缺依赖或释放接口被删除；目录fsync不支持是随后必须分别处理的边界"
+    },
+    "eagerCommitDefect": {
+      "evidence": "仅加入受限Windows同步候选后，目标文件由17/42变为40/42；剩余两项分别为archiveStatus实际captured-range而预期unavailable，以及非法body/OTP追加前pushgov.json已存在",
+      "reason": "loadPushGov之后立即savePushGov，把没有任何有效业务转换的空采集检查点提前写成持久化回执，并在只应拒绝非法记录的用例前创建索引文件",
+      "requiredContract": "保留loadPushGov和内存采集起点，但空文件上的初始检查点须等首个有效业务转换由原唯一写入器提交；读取及非法记录不得创建文件"
+    }
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/server.js"
+    ],
+    "productionFilesChanged": 1,
+    "testFilesChanged": 0,
+    "serverBlobBefore": "54fc6f2252e8cd02c29e36c611ce3de81e76963a",
+    "serverBlobAfter": "de7c9ef82d217330323e28aa15bc7491ec573711",
+    "testBlobBefore": "ad613e3151a7e84fa908792b26ee4bf30fcfcc6a",
+    "testBlobAfter": "ad613e3151a7e84fa908792b26ee4bf30fcfcc6a",
+    "fileSync": "Windows改用r+句柄执行真实fsync，非Windows继续r；所有平台文件fsync均强制成功，描述符在finally关闭，不吞文件EPERM/EIO或其他错误",
+    "directorySync": "仍打开父目录并实际尝试fsync且在finally关闭；只兼容win32的EACCES/EPERM/EINVAL/EISDIR，Windows EIO及非Windows错误继续抛出并失败关闭",
+    "initialCommit": "删除空文件loadPushGov之后的eager savePushGov条件块，保留loadPushGov；初始采集边界只留在内存，首个有效业务转换仍执行原原子提交和读回",
+    "unchangedDurabilitySteps": [
+      "verifyPushGovStorage的原文/CAS校验",
+      "assistantMessages与assistantHistory同一文档提交",
+      "atomicWrite原子替换及其未确认错误",
+      "普通文件真实fsync",
+      "目录同步尝试",
+      "最终逐字节readback",
+      "写入未确认后的内存回滚与后续失败关闭"
+    ],
+    "testsAdded": 0,
+    "testsRemoved": 0,
+    "assertionsRemovedOrRelaxed": 0,
+    "conditionalSkipsAdded": 0,
+    "schemaChanged": false,
+    "permissionsOrLocksChanged": false,
+    "windowsDirectoryEntryDurabilityClaimed": false
+  },
+  "verification": {
+    "syncOnlyDiagnostic": {
+      "tests": 42,
+      "pass": 40,
+      "fail": 2,
+      "remaining": [
+        "未提交的空采集检查点被提前显示为captured-range",
+        "非法body/OTP记录之前已创建pushgov.json"
+      ],
+      "note": "证明同步修复独立解除23个连锁失败，同时分离出另外两个启动提交语义缺陷"
+    },
+    "combinedDiagnosticBeforeEdit": {
+      "tests": 42,
+      "pass": 42,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "targetFileAfter": {
+      "command": "node --test V6_BO/tests/assistant-message-quota-persistence.test.js",
+      "tests": 42,
+      "pass": 42,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 1539.7533,
+      "fullFilePassed": true,
+      "explicitlyRetained": [
+        "跨日转换、显示日志裁剪和独立进程恢复",
+        "旧日回执不替换今日索引且不能创建新的旧日预留",
+        "损坏归档不阻断合法普通配额，同时不得被普通保存擦除或解锁",
+        "write、write-after-rename、file-sync、directory-sync、readback五类未确认写入均失败关闭",
+        "文件与目录sync故障注入使用EIO，未被Windows目录兼容分支吞掉",
+        "配额释放幂等、失败释放回滚、重启后未确认预留、分类聚合上限",
+        "私有body和OTP扩展在创建任何索引文件之前拒绝",
+        "真实runtime在pending transport和write-after-rename后均不重复发送"
+      ]
+    },
+    "adjacentContracts": {
+      "command": "node --test V6_BO/tests/assistant-active-reservation.test.js V6_BO/tests/assistant-history-query.test.js",
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 2335.1442
+    },
+    "remainingObservedContracts": {
+      "assistantDeliveryHistory": {
+        "command": "node --test V6_BO/tests/assistant-delivery-history.test.js",
+        "tests": 25,
+        "pass": 5,
+        "fail": 20,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 5410.7373,
+        "firstFailure": "explicit cutover用例在该文件自有capture适配器第103行返回false",
+        "classification": "尚未穿透的独立后续候选；不计入本批42项目标或22项相邻通过数，不统一归为平台问题"
+      },
+      "notificationAndPushlogAdmission": {
+        "command": "node --test V6_BO/tests/notification-reservation-persistence.test.js V6_BO/tests/pushlog-preservation-admission.test.js",
+        "tests": 16,
+        "pass": 14,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 287.0803,
+        "remaining": [
+          "successful original preservation用例预期2而实际3",
+          "actual capped insertion用例预期1而实际0"
+        ],
+        "classification": "既存相邻失败，仅登记，不宣称由本批修复或计入通过"
+      }
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "syntaxAndDiff": {
+      "serverNodeCheck": "pass，由npm run check执行",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "fullSuite": "未在WB-39后重跑完整npm test；42项、22项及其他定向结果不改写WB-18完整Windows失败汇总",
+    "platformScope": "当前Windows Node 22.23.4真实生产抽取、真实临时文件及独立进程结果；没有取得Linux实机、完整适用回归、Windows目录项耐久同步或发布兼容结论",
+    "externalEffects": "只使用合成助手记录、自建临时目录和诊断副本；未连接真实通知网关、实发通知、操作账户、交易、部署或产生新费用"
+  },
+  "unchanged": {
+    "assistantMessageQuotaTest": true,
+    "assistantDispatchSchema": true,
+    "assistantDeliveryHistoryModule": true,
+    "singleWriterAndCas": true,
+    "atomicReplacementAndReadback": true,
+    "failureClosedFaultCounterexamples": true,
+    "privateDirectory0700AndFile0600Gates": true,
+    "authenticationLocksAndPermissions": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false,
+    "assistantMessageQuotaPersistenceFilePassed": true,
+    "assistantDeliveryHistoryFilePassed": false,
+    "windowsDirectoryEntryDurabilityProven": false,
+    "phaseOneCompleted": false
+  },
+  "rollback": "回退WB-39独立提交只恢复WB-38的server.js同步和加载后eager提交行为，并移除本批证据及三处交接；保留修前17/42、同步候选40/42、修后42/42、相邻22/22及其他剩余失败证据，后续依赖先逆序回退"
+}

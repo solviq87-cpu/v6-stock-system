@@ -138,7 +138,7 @@ async function checkRadarWorkspace(browser,f,out,errors){
   const page=await context.newPage();page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));
   const expand=async summary=>{if(!await summary.evaluate(e=>e.parentElement.open))await summary.click();};
   try{
-   await page.goto(origin+'/nova/index.html'+'#/opportunities/intraday');
+   await page.goto(origin+'/nova/index.html'+'#/opportunities/intraday',{waitUntil:'domcontentloaded',timeout:30000});
    const panel=page.getByRole('region',{name:'盘中新机会',exact:true}),receipt=panel.locator('[data-radar-receipt-panel]');
    await panel.getByRole('heading',{name:'实时机会雷达',exact:true}).waitFor();
    const progress=panel.getByLabel('名册实算覆盖',{exact:true});await progress.waitFor();

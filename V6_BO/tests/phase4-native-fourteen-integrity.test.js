@@ -81,3 +81,18 @@ test('valid rule set retains original thresholds, exactly 14 distinct identities
  assert.equal(M.DEFAULTS.minHits,6);assert.equal(M.DEFAULTS.maxLianBan,4);
  assert.equal(M.evaluateOne(x,{minHits:99}).pass,false);
 });
+
+test('numeric comparisons reproduce all native rules, preserving unrounded decision operands',async()=>{
+ const {nativeComparison}=await import('../public/nova/muse-wiring-batch10.mjs');
+ const tradeDate='2026-11-26',evaluatedAt=Date.parse(tradeDate+'T16:00:00+08:00');
+ for(const cap of [5e9,5e9-1,7e9,1e10,1e10+1]){
+  const x=input();x.stock.floatCap=cap;
+  const result=M.evaluateOne(x,null,{includeComparisons:true});
+  assert.equal(result.known,14);
+  for(const item of result.items){
+   const check=nativeComparison({...item,at:evaluatedAt,source:'contract-test'},{tradeDate,evaluatedAt});
+   assert.equal(check?.pass,item.ok,item.name);
+  }
+  assert.equal(result.items[0].branches[0][0].val,cap/1e8);
+ }
+});

@@ -58,6 +58,7 @@ async function fixture(t,mode='accepted'){
     json(res,value){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(value));},
     require(name){
       if(name==='https')return https;
+      if(name==='./src/server/private-probe-request')return require('../src/server/private-probe-request');
       if(name==='./src/research/shortline-notice-scheduler')return {noticeAuthorityVersion:()=>1};
       if(name==='./src/core/notification-delivery-view')return require('../src/core/notification-delivery-view');
       throw Error('unexpected module/network access in isolated HTTP fixture: '+name);
@@ -77,13 +78,13 @@ async function fixture(t,mode='accepted'){
   });
   t.after(async()=>{for(const id of state.timers)clearTimeout(id);await new Promise(resolve=>server.close(resolve));});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  const request=(method,path,token='isolated-editor-session')=>new Promise((resolve,reject)=>{
+  const request=(method,path,token='isolated-editor-session',input='{}')=>new Promise((resolve,reject)=>{
     const req=http.request({hostname:'127.0.0.1',port:server.address().port,path,method,agent:false,
       headers:{'X-QD-Token':token,'Content-Type':'application/json'}},res=>{
       let body='';res.on('data',chunk=>{body+=chunk;});res.on('end',()=>{
         try{assert.equal(res.statusCode,200,body);resolve(JSON.parse(body));}catch(error){reject(error);}
       });
-    });req.on('error',reject);req.end(method==='POST'?'{}':undefined);
+    });req.on('error',reject);req.end(method==='POST'?input:undefined);
   });
   return {state,config,request,c,probe:()=>request('POST','/api/test-push'),history:()=>request('GET','/api/push-log')};
 }
@@ -145,4 +146,49 @@ test('original private self-test still refuses viewers, missing private channels
       const history=await f.history();assert.equal(history.log[0].deliveryStatus,'not-sent');
     }
   }
+});
+
+test('private probe denies malformed inputs and conflicting targets before any transport or log write',async t=>{
+  const f=await fixture(t);
+  for(const raw of ['{','[]','null','false','{"confirm":false}','{"confirm":"true"}',
+    '{"token":"other"}','{"webhook":"not-a-target"}','{"channel":"public"}']){
+    const r=await f.request('POST','/api/test-push',undefined,raw);
+    assert.equal(r.code,'INVALID_PROBE',raw);
+  }
+  for(const suffix of ['?token=another','?token=isolated-editor-session&token=isolated-editor-session','?purpose=x']){
+    assert.equal((await f.request('POST','/api/test-push'+suffix)).code,'INVALID_PROBE');
+  }
+  for(const token of ['','non-editor','expired-token']){
+    const r=await f.request('POST','/api/test-push',token);
+    assert.equal(r.readOnly,true);
+  }
+  assert.equal(f.state.log.length,0);
+  assert.equal(f.state.calls.length,0);
+  assert.equal(f.state.persisted.length,0);
+  assert.equal((await f.request('POST','/api/test-push',undefined,'{"confirm":true}')).gatewayStatus,'accepted');
+  assert.equal(f.state.calls.length,1);
+});
+
+test('one outstanding private probe, no reply leakage after authority change, next explicit request recovers',async t=>{
+  const f=await fixture(t);
+  const probe=f.c.feishuProbe;
+  let entered,finish;
+  const ready=new Promise(resolve=>{entered=resolve;});
+  f.c.feishuProbe=()=>new Promise(resolve=>{finish=resolve;entered();});
+  const first=f.probe();await ready;
+  const second=await f.probe();
+  assert.equal(second.code,'PROBE_IN_PROGRESS');
+  assert.equal(second.mask,undefined);
+  f.state.role='view';
+  finish({ok:false,status:'unknown',msg:'fixture: lost receipt'});
+  const late=await first;
+  assert.equal(late.readOnly,true);
+  assert.equal(late.mask,undefined);
+  assert.equal(f.state.calls.length,0);
+  assert.equal(f.state.persisted.length,1);
+  f.state.role='edit';
+  f.c.feishuProbe=probe;
+  assert.equal((await f.probe()).gatewayStatus,'accepted');
+  assert.equal(f.state.calls.length,1);
+  assert.equal((await f.history()).log.length,2);
 });

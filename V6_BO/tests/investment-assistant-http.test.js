@@ -98,6 +98,10 @@ test('a failed physical settings write preserves the last valid assistant config
   const conflict=await f.app.request('/api/investment-assistant');
   assert.equal(conflict.status,503);assert.equal(conflict.body.code,'CONFIG_UNAVAILABLE');
   assert.equal(JSON.parse(fs.readFileSync(f.file,'utf8')).userSettingsRevision,55);
+  fs.writeFileSync(f.file,bytes);
+  const recovered=await f.app.request('/api/investment-assistant');
+  assert.equal(recovered.status,200);
+  assert.equal(recovered.body.revision,original.revision);
 });
 
 test('assistant preview/defaults/history require editor access and reset reuses the original configuration CAS',async t=>{
@@ -131,4 +135,48 @@ test('an unrecorded future calendar remains unknown at the actual HTTP adapter',
   assert.equal(view.session.openDay,null);assert.equal(view.session.tradeEligible,false);
   assert.deepEqual(view.preview.reports,[]);
   assert.equal(view.runtime.queued,0);assert.equal(view.channel.receiverConfirmed,false);
+});
+
+test('cold-start assistant overview accepts authenticated reads and keeps unavailable inputs visible',async t=>{
+  const f=await environment(t,{},'2026-12-20T16:00:00+08:00');
+  const {assistantAuditReadout,assistantAuditFacts}=await import('../public/nova/investment-assistant-view.mjs');
+  const endpoint='/api/investment-assistant';
+  const govFile=path.join(f.app.tmp,'pushgov.json');
+  const policyBefore=fs.readFileSync(govFile,'utf8'),configBefore=fs.readFileSync(f.file,'utf8');
+  for(const token of ['',f.app.viewerToken]){
+    const denied=await f.app.request(endpoint,'GET',null,token);
+    assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.preferences,undefined);
+    assert.equal(denied.body?.history,undefined);
+  }
+  for(const [query,status,method] of [['',405,'POST'],['?view=history',400,'GET'],
+    ['?token='+f.app.viewerToken,400,'GET'],['?token='+f.app.token+'&token='+f.app.token,400,'GET']]){
+    const refused=await f.app.request(endpoint+query,method);
+    assert.equal(refused.status,status);assert.equal(refused.body.ok,false);
+    assert.equal(refused.body.preferences,undefined);
+  }
+  const response=await f.app.request(endpoint),data=response.body;
+  assert.equal(response.status,200);assert.equal(response.headers['cache-control'],'no-store');
+  assert.equal(data.preview.authorityReady,false);assert.equal(data.channel.receiverConfirmed,false);
+  const projected=assistantAuditReadout(data);
+  assert.equal(projected.preferences.enabled,false);
+  assert.equal(projected.historyCoverage.transitions,0);
+  assert.equal(projected.historyCoverage.wholeHistoryComplete,false);
+  assert.equal(projected.historyReadout,'captured-range');
+  assert.equal(projected.runtime.queued,0);assert.equal(projected.runtime.receiverConfirmed,false);
+  assert.ok(assistantAuditFacts(projected).some(fact=>fact.includes('尚无绑定最终摘要')));
+  for(const patch of [{ok:false},{permissionDenied:true},{status:'rejected'},{simulation:true},
+    {center:{...data.center,simulated:true}},{deliveryReadiness:{...data.deliveryReadiness,receiverConfirmed:true}}])
+    assert.throws(()=>assistantAuditReadout({...data,...patch}));
+  assert.equal(fs.readFileSync(f.file,'utf8'),configBefore);
+  assert.equal(fs.readFileSync(govFile,'utf8'),policyBefore);
+  fs.writeFileSync(govFile,'{}');
+  const degraded=await f.app.request(endpoint);
+  assert.equal(degraded.status,200);
+  assert.equal(assistantAuditReadout(degraded.body).historyReadout,'unavailable');
+  const history=await f.app.request(endpoint+'/history');
+  assert.equal(history.status,503);assert.equal(history.body.rows,undefined);
+  fs.writeFileSync(govFile,policyBefore);
+  const preserved=await f.app.request(endpoint+'/history');
+  assert.equal(preserved.status,503);assert.equal(preserved.body.rows,undefined);
+  assert.equal(fs.readFileSync(govFile,'utf8'),policyBefore);
 });

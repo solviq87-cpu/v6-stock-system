@@ -15,6 +15,9 @@ function newsChinaClock(now = Date.now()) {
     isoDay, previousIsoDay,
     weekday: d.getUTCDay(),
     minute: d.getUTCHours() * 60 + d.getUTCMinutes(),
+    // isTradeDay validates the instant before consulting calendar fields.
+    // Only the calendar fields are shifted, never the instant itself.
+    getTime: () => now,
     getDay: () => d.getUTCDay(),
     getHours: () => d.getUTCHours(),
     getMinutes: () => d.getUTCMinutes(),

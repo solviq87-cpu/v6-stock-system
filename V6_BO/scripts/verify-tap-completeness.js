@@ -28,5 +28,42 @@ function verifyTap(text){
  if(results.some(l=>l.startsWith('not ok')))throw Error('TAP包含失败用例');
  return {topLevelTests:count,complete:true};
 }
-if(require.main===module){try{verifyTap(fs.readFileSync(process.argv[2],'utf8'));}catch(e){console.error(e.message);process.exitCode=1;}}
-module.exports={verifyTap};
+// Diagnostics never authorize a successful result or reinterpret an isolated retry.
+function failedCases(text){
+ const rows=[];
+ let row=null;
+ for(const line of text.split(/\r?\n/)){
+  const failed=/^( *)not ok (\d+) - (.*)$/.exec(line);
+  if(failed){
+   row={indent:failed[1].length,number:Number(failed[2]),title:failed[3]};
+   rows.push(row);
+  }else if(row){
+   const prefix=' '.repeat(row.indent+2);
+   if(line===prefix+'...'){row=null;continue;}
+   if(!line.startsWith(prefix))continue;
+   const pair=/^(duration_ms|location|failureType|code|signal): (.*)$/.exec(line.slice(prefix.length));
+   if(pair)row[pair[1]]=pair[2].replace(/^['"]|['"]$/g,'');
+  }
+ }
+ return rows.map(({indent,...r})=>({...r,nested:indent>0,timeout:r.failureType==='testTimeoutFailure'}));
+}
+if(require.main===module){
+ const [file,runner='0',writer='0',start,concurrency]=process.argv.slice(2);
+ const bytes=fs.readFileSync(file),text=bytes.toString('utf8');
+ try{
+  verifyTap(text);
+  if(runner!=='0'||writer!=='0')throw Error('测试进程或日志写入异常退出');
+ }catch(e){
+  console.error(e.message);
+  process.exitCode=Number(runner)||Number(writer)||1;
+  if(start){
+   const report={complete:false,reason:e.message,runner:Number(runner),writer:Number(writer),
+    startedAt:Number(start)*1000,finishedAt:Date.now(),concurrency:Number(concurrency),
+    runtime:process.version,platform:process.platform,arch:process.arch,
+    sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex'),failures:failedCases(text)};
+   fs.writeFileSync(file+'.failure.json',JSON.stringify(report,null,2)+'\n',{flag:'wx',mode:0o600});
+   console.error('Failure diagnostics: '+file+'.failure.json');
+  }
+ }
+}
+module.exports={verifyTap,failedCases};

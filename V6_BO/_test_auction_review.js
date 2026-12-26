@@ -75,7 +75,7 @@ ok(/function saveAuctionLog\(\)/.test(SRC), 'saveAuctionLog 已定义');
 ok(/auction_log\.json/.test(SRC), '竞价信号留档路径 auction_log.json');
 
 // ═══ dy 轮 #290：前端双口径聚合头（index.html 纯前端聚合，/api/auction-log 契约零改动）═══
-const HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+const HTML = fs.readFileSync(path.join(__dirname, 'public', 'assets', 'app.js'), 'utf8');
 // ① 结构断言
 ok(/function arAggregate\(items\)/.test(HTML), '前端 arAggregate(items) 已定义');
 ok(/function arOutcomeBadges\(o\)/.test(HTML), '前端 arOutcomeBadges(o) 已定义（列表/弹窗共用一份）');
@@ -134,7 +134,7 @@ ok(arOutcomeBadges({ pending: false, nd_p3: true }).includes('收·?'), '徽章�
 // 聚合头真跑：合成 6 条（日内强/日内强收跌/双口径弱/pending 但当日封板已知/prob 未记录/当日封板判不出）
 // ⛔ dz+ 轮（决策表 D3）：outcome 必须带 sameDayLimit —— prob 表改成「prob 档 vs 当日封板率」，
 //    没有这个字段整张表就是空的（这也是本轮最容易「看起来改好了其实没数据」的地方）。
-const mkIt = (date, prob, o) => ({ date, code: '600000', name: '测试', prob, outcome: o });
+const mkIt = (date, prob, o) => ({ reviewScope:'opening', date, code: '600000', name: '测试', prob, outcome: o });
 const IT = [
   mkIt('20261013', 42, { pending: false, closePct: 0.11, highPct: 0.11, nd_limit: true, nd_p3: true, closeUp: true, sameDayLimit: true }),
   mkIt('20261013', 35, { pending: false, closePct: -0.0142, highPct: 0.045, nd_limit: false, nd_p3: true, closeUp: false, sameDayLimit: false }),
@@ -181,7 +181,7 @@ ok(arAggregate(IT.filter(x => !x.outcome)).includes('暂无已出次日结果的
 //    ⛔ 加载不了 jsdom 直接红，不静默跳过（判不出不当通过）。
 let JSDOMX;
 try { ({ JSDOM: JSDOMX } = require('jsdom')); }
-catch (_) { ({ JSDOM: JSDOMX } = require('C:/Users/28957/.workbuddy/binaries/node/workspace/node_modules/jsdom')); }
+catch (_) { ({ JSDOM: JSDOMX } = require(require.resolve('jsdom',{paths:[path.resolve(__dirname,'../V6_WEB')]}))); }
 const domX = new JSDOMX('<div id="aggx">' + agg + '</div>');
 const box = domX.window.document.getElementById('aggx');
 const txtX = box.textContent || '';

@@ -1,0 +1,62 @@
+{
+  "denied": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "invalid": 16,
+  "untouched": true,
+  "pages": [
+    {
+      "width": 1440,
+      "relation": "unconfigured",
+      "directoryHash": "dcbdcd24f696403db268bfd3c5d4beee06a9303ee6fa5c09fdadb902a6891ec6",
+      "directoryComplete": false,
+      "failures": [
+        {
+          "category": "industry",
+          "httpStatus": 503,
+          "reason": "http-error"
+        },
+        {
+          "category": "concept",
+          "httpStatus": 503,
+          "reason": "http-error"
+        }
+      ],
+      "records": 0,
+      "sameArchive": true,
+      "readRetry": true,
+      "relationRetry": true
+    },
+    {
+      "width": 390,
+      "relation": "unconfigured",
+      "directoryHash": "dcbdcd24f696403db268bfd3c5d4beee06a9303ee6fa5c09fdadb902a6891ec6",
+      "directoryComplete": false,
+      "failures": [
+        {
+          "category": "industry",
+          "httpStatus": 503,
+          "reason": "http-error"
+        },
+        {
+          "category": "concept",
+          "httpStatus": 503,
+          "reason": "http-error"
+        }
+      ],
+      "records": 0,
+      "sameArchive": true,
+      "readRetry": true,
+      "relationRetry": true
+    }
+  ],
+  "firstCapture": true,
+  "notifications": 0
+}

@@ -1,0 +1,172 @@
+TAP version 13
+# Subtest: 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+ok 1 - 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+  ---
+  duration_ms: 305.942614
+  type: 'test'
+  ...
+# Subtest: 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+ok 2 - 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+  ---
+  duration_ms: 260.171693
+  type: 'test'
+  ...
+# Subtest: 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+ok 3 - 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+  ---
+  duration_ms: 16.050617
+  type: 'test'
+  ...
+# Subtest: 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+ok 4 - 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+  ---
+  duration_ms: 20.056678
+  type: 'test'
+  ...
+# Subtest: 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+ok 5 - 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+  ---
+  duration_ms: 0.374854
+  type: 'test'
+  ...
+# Subtest: 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+ok 6 - 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+  ---
+  duration_ms: 229.737595
+  type: 'test'
+  ...
+# Subtest: 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+ok 7 - 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+  ---
+  duration_ms: 1174.380851
+  type: 'test'
+  ...
+# Subtest: the recovery fix leaves all other Phoenix signal dependencies byte-identical
+ok 8 - the recovery fix leaves all other Phoenix signal dependencies byte-identical
+  ---
+  duration_ms: 78.534651
+  type: 'test'
+  ...
+# Subtest: 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+ok 9 - 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+  ---
+  duration_ms: 165.353529
+  type: 'test'
+  ...
+# Subtest: Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+ok 10 - Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+  ---
+  duration_ms: 357.650353
+  type: 'test'
+  ...
+# Subtest: the aligned first callback changes only the timer adapter in the frozen Phoenix server
+ok 11 - the aligned first callback changes only the timer adapter in the frozen Phoenix server
+  ---
+  duration_ms: 104.132838
+  type: 'test'
+  ...
+# Subtest: reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+ok 12 - reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+  ---
+  duration_ms: 392.69653
+  type: 'test'
+  ...
+# Subtest: WB129 阶段①：WB122 真实档案 24 只 × 389 日 = 9336 根逐根/逐日重算
+ok 13 - WB129 阶段①：WB122 真实档案 24 只 × 389 日 = 9336 根逐根/逐日重算
+  ---
+  duration_ms: 33.860664
+  type: 'test'
+  ...
+# Subtest: 真实反例 A：既有最终性门把 9336 根全部判 intraday-unfinished；纯函数修复红→绿且不降低标准
+ok 14 - 真实反例 A：既有最终性门把 9336 根全部判 intraday-unfinished；纯函数修复红→绿且不降低标准
+  ---
+  duration_ms: 97.817852
+  type: 'test'
+  ...
+# Subtest: assessArchivedBarFinality：没有输入/不适用/真正通过/失败闭合，15:10 门不放宽
+ok 15 - assessArchivedBarFinality：没有输入/不适用/真正通过/失败闭合，15:10 门不放宽
+  ---
+  duration_ms: 0.460573
+  type: 'test'
+  ...
+# Subtest: 真实反例 B：PIT 日历桥证券身份格式与真实 6 位代码冲突，无损映射后 24/24 对齐
+ok 16 - 真实反例 B：PIT 日历桥证券身份格式与真实 6 位代码冲突，无损映射后 24/24 对齐
+  ---
+  duration_ms: 5.257626
+  type: 'test'
+  ...
+# Subtest: 批次原件与首次可知时间：cash159 三根均为 late，发表日期不晚于首次观察
+ok 17 - 批次原件与首次可知时间：cash159 三根均为 late，发表日期不晚于首次观察
+  ---
+  duration_ms: 0.726023
+  type: 'test'
+  ...
+# Subtest: 389 共同交易日的 7 处长间隔：3 处由 2026 官方日历证明为合法休市，4 处覆盖外单列未知
+ok 18 - 389 共同交易日的 7 处长间隔：3 处由 2026 官方日历证明为合法休市，4 处覆盖外单列未知
+  ---
+  duration_ms: 17.405106
+  type: 'test'
+  ...
+# Subtest: 单位/复权/交易所身份/真零：688065 六根逐根 lots×100=股 与 CNY 成交额
+ok 19 - 单位/复权/交易所身份/真零：688065 六根逐根 lots×100=股 与 CNY 成交额
+  ---
+  duration_ms: 0.495145
+  type: 'test'
+  ...
+# Subtest: 名册覆盖、空集与真零三态：24 只实名册真通过，空集/真零不得冒充覆盖
+ok 20 - 名册覆盖、空集与真零三态：24 只实名册真通过，空集/真零不得冒充覆盖
+  ---
+  duration_ms: 0.234243
+  type: 'test'
+  ...
+# Subtest: 偏置样本与全集分母：5582 名册、2877 判定、24 只样本不得冒全市场
+ok 21 - 偏置样本与全集分母：5582 名册、2877 判定、24 只样本不得冒全市场
+  ---
+  duration_ms: 0.428294
+  type: 'test'
+  ...
+# Subtest: 假新鲜/旧数据撤权：50 条真实报价在 15 秒门外 stale，16 条开盘观察不得冒集合竞价
+ok 22 - 假新鲜/旧数据撤权：50 条真实报价在 15 秒门外 stale，16 条开盘观察不得冒集合竞价
+  ---
+  duration_ms: 1.229481
+  type: 'test'
+  ...
+# Subtest: 评分准入与原消费者失败单列：无私有评分原件即无分，四条消费者各自单列
+ok 23 - 评分准入与原消费者失败单列：无私有评分原件即无分，四条消费者各自单列
+  ---
+  duration_ms: 0.397058
+  type: 'test'
+  ...
+# Subtest: 三态准入：2 项真实通过、1 项不适用、27 项没有输入，关键门仍 unverified
+ok 24 - 三态准入：2 项真实通过、1 项不适用、27 项没有输入，关键门仍 unverified
+  ---
+  duration_ms: 3.153668
+  type: 'test'
+  ...
+# Subtest: 源能力谱系与许可独立：efinance/adata 同源东财，许可声明不等于授权或免费
+ok 25 - 源能力谱系与许可独立：efinance/adata 同源东财，许可声明不等于授权或免费
+  ---
+  duration_ms: 0.432741
+  type: 'test'
+  ...
+# Subtest: 冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包
+ok 26 - 冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包
+  ---
+  duration_ms: 101.559093
+  type: 'test'
+  ...
+# Subtest: 核证总入口：14 项逐项真实结果、3 个真实反例、5 个未闭合条件、只读无权限扩张
+ok 27 - 核证总入口：14 项逐项真实结果、3 个真实反例、5 个未闭合条件、只读无权限扩张
+  ---
+  duration_ms: 324.075375
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5868.566548

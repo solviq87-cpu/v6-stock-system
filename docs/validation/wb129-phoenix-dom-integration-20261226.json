@@ -1,0 +1,2845 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-129 凤凰定版候选真实 HTTP 请求-响应与 DOM/字段证据联调（同一候选隔离环境）",
+  "date": "2026-12-26",
+  "source": "《绯曜 FAYO｜麒麟·原1229项与长版总任务书统一最终执行书》第二节第6项、第三节阶段⑦（45/46行）、第四节第52–61行八组后端接口要求",
+  "method": "createFixture 真实启动同一候选隔离 server.js；真实 HTTP GET 取回凤凰定版候选网页/前端模块与后端路由回包；对真实下发资源做 DOM id/data-*/事件/字段路径静态解析；与既有真实浏览器逐卡复核档案逐项对账。无外部浏览器依赖。",
+  "boundaries": [
+    "零新增费用",
+    "不合并 dev",
+    "不部署生产",
+    "不实盘",
+    "不实发通知",
+    "不改正式策略权重/阈值",
+    "不削弱门禁",
+    "不降低标准",
+    "不伪造证据",
+    "不擅自正式签收",
+    "不另增分母",
+    "不改 server.js 字节",
+    "不重新设计前端布局"
+  ],
+  "evidenceFiles": {
+    "browserReview": "fayo-1149-browser-review.json",
+    "refresh229": "fayo-1149-refresh229.json",
+    "joint228": "fayo-1149-joint228.json",
+    "wb128Verification": "fayo-wb128-real-verification-20261226.json",
+    "phoenixRuntime": "fayo-wb125-phoenix-backend-runtime-20261226.json",
+    "apiIndex": "fayo-muse-handoff-20261215/API.json"
+  },
+  "fixture": {
+    "helper": "V6_BO/tests/helpers/v6-studio-fixture.js::createFixture",
+    "count": 3,
+    "tempRoot": "os.tmpdir()/v6-studio-*（一次性隔离副本）",
+    "flockCompatGuardOnlyInFixture": true,
+    "readinessWaitStretchedInTestProcessOnly": true,
+    "seededArchiveFiles": 60,
+    "serverJsBytesUnchanged": true
+  },
+  "httpPackets": [
+    {
+      "url": "/nova/muse-live.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 130408,
+      "elapsedMs": 104,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/nova/muse-candidate.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 129440,
+      "elapsedMs": 87,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/nova/muse-backend-contract.mjs",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 12148,
+      "elapsedMs": 29,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/nova/muse-wiring-batch1.mjs",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 25124,
+      "elapsedMs": 23,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/nova/card-audit.mjs",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 27406,
+      "elapsedMs": 35,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/nova/card-workspaces.mjs",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 1544,
+      "elapsedMs": 25,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/nova/app.js",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 74090,
+      "elapsedMs": 46,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/nova/muse-live.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 130408,
+      "elapsedMs": 10,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/fayo/phoenix-contract?view=summary",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "private, no-store",
+      "bytes": 9266,
+      "elapsedMs": 6012,
+      "topLevelKeys": [
+        "route",
+        "method",
+        "formallyAcceptedNew",
+        "realBusinessChain",
+        "ok",
+        "view",
+        "summary",
+        "archiveResolution",
+        "contracts",
+        "awaiting"
+      ]
+    },
+    {
+      "url": "/api/fayo/phoenix-contract?contract=BC-P2A-01",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "private, no-store",
+      "bytes": 17614,
+      "elapsedMs": 1039,
+      "topLevelKeys": [
+        "route",
+        "method",
+        "formallyAcceptedNew",
+        "realBusinessChain",
+        "contractId",
+        "kind",
+        "gapIds",
+        "assignedRoutes",
+        "routeVerification",
+        "ruling",
+        "envelope",
+        "linkage",
+        "backendMustProvide",
+        "realById"
+      ]
+    },
+    {
+      "url": "/nova/muse-wiring-batch1.mjs",
+      "status": 200,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 25124,
+      "elapsedMs": 8,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/nova/muse-live.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 130408,
+      "elapsedMs": 6,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/fayo/total-taskbook-closure?section=architecture",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "private, no-store",
+      "bytes": 60386,
+      "elapsedMs": 6528,
+      "topLevelKeys": [
+        "route",
+        "method",
+        "formallyAcceptedNew",
+        "realBusinessChain",
+        "ok",
+        "view",
+        "section",
+        "data"
+      ]
+    },
+    {
+      "url": "/api/fayo/total-taskbook-closure?section=architecture",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "private, no-store",
+      "bytes": 60386,
+      "elapsedMs": 486,
+      "topLevelKeys": [
+        "route",
+        "method",
+        "formallyAcceptedNew",
+        "realBusinessChain",
+        "ok",
+        "view",
+        "section",
+        "data"
+      ]
+    },
+    {
+      "url": "/nova/muse-live.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 130408,
+      "elapsedMs": 6,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/state",
+      "status": 500,
+      "bytes": 44,
+      "elapsedMs": 50,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/diag",
+      "status": 500,
+      "bytes": 44,
+      "elapsedMs": 15,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "bytes": 50446,
+      "elapsedMs": 10,
+      "topLevelKeys": [
+        "dashboard",
+        "marketRecovery",
+        "now",
+        "trading",
+        "ready",
+        "isSnapshot",
+        "snapshotDay",
+        "stocksAt",
+        "stocksAgeSec",
+        "mood",
+        "auction",
+        "ztPool"
+      ]
+    },
+    {
+      "url": "/api/quant-picks",
+      "status": 200,
+      "bytes": 240,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "items",
+        "candidates",
+        "board",
+        "boardFallback",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ]
+    },
+    {
+      "url": "/api/auction-resonance",
+      "status": 200,
+      "bytes": 532,
+      "elapsedMs": 5,
+      "topLevelKeys": [
+        "items",
+        "candidates",
+        "board",
+        "boardFallback",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ]
+    },
+    {
+      "url": "/api/intraday-strong",
+      "status": 200,
+      "bytes": 240,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "items",
+        "candidates",
+        "board",
+        "boardFallback",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ]
+    },
+    {
+      "url": "/api/wash-trend",
+      "status": 200,
+      "bytes": 240,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "items",
+        "candidates",
+        "board",
+        "boardFallback",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ]
+    },
+    {
+      "url": "/api/preseal",
+      "status": 200,
+      "bytes": 240,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "items",
+        "candidates",
+        "board",
+        "boardFallback",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ]
+    },
+    {
+      "url": "/api/shortline",
+      "status": 200,
+      "bytes": 240,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "items",
+        "candidates",
+        "board",
+        "boardFallback",
+        "marketFrozen",
+        "isSnapshot",
+        "snapshotRetained",
+        "snapshotDay",
+        "freezeUnavailable",
+        "canTrade",
+        "canNotify",
+        "note"
+      ]
+    },
+    {
+      "url": "/api/v6/matches",
+      "status": 200,
+      "bytes": 121,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "status",
+        "error",
+        "scope"
+      ]
+    },
+    {
+      "url": "/api/auction-log",
+      "status": 200,
+      "bytes": 74,
+      "elapsedMs": 38,
+      "topLevelKeys": [
+        "ok",
+        "count",
+        "conflictCount",
+        "unavailableArchives",
+        "items"
+      ]
+    },
+    {
+      "url": "/api/auction-review",
+      "status": 200,
+      "bytes": 74,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/review-detail",
+      "status": 200,
+      "bytes": 74,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/search",
+      "status": 200,
+      "bytes": 22,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "items"
+      ]
+    },
+    {
+      "url": "/api/analyze",
+      "status": 200,
+      "bytes": 72,
+      "elapsedMs": 1,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/kline",
+      "status": 200,
+      "bytes": 72,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/kline-marks",
+      "status": 200,
+      "bytes": 72,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/stock-news-risk",
+      "status": 200,
+      "bytes": 47,
+      "elapsedMs": 4,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/config",
+      "status": 200,
+      "bytes": 3571,
+      "elapsedMs": 7,
+      "topLevelKeys": [
+        "ok",
+        "revision",
+        "writable",
+        "cfgSet",
+        "cfgRange",
+        "workbenchLayout",
+        "mailReady",
+        "favoriteWorkspaces",
+        "investmentAssistant",
+        "optionalResearchWorkers"
+      ]
+    },
+    {
+      "url": "/api/holdings",
+      "status": 200,
+      "bytes": 757,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "recordKind",
+        "userConfirmed",
+        "brokerVerified",
+        "pnlBasis",
+        "holdingPeriodKnown",
+        "canTrade",
+        "items",
+        "level",
+        "valuationStatus",
+        "time",
+        "allTags"
+      ]
+    },
+    {
+      "url": "/api/fast-stock-moves/watch",
+      "status": 200,
+      "bytes": 33,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "items",
+        "limit"
+      ]
+    },
+    {
+      "url": "/api/investment-assistant",
+      "status": 200,
+      "bytes": 29705,
+      "elapsedMs": 164,
+      "topLevelKeys": [
+        "ok",
+        "readOnly",
+        "canTrade",
+        "revision",
+        "preferences",
+        "defaults",
+        "session",
+        "center",
+        "rules",
+        "deliveryReadiness",
+        "preview",
+        "runtime"
+      ]
+    },
+    {
+      "url": "/api/holdings/ops",
+      "status": 200,
+      "bytes": 134,
+      "elapsedMs": 6,
+      "topLevelKeys": [
+        "ok",
+        "ops",
+        "snapshots",
+        "count",
+        "declarationRevision"
+      ]
+    },
+    {
+      "url": "/api/risk-workbench",
+      "status": 200,
+      "bytes": 63366,
+      "elapsedMs": 11,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/api/risk-workbench/alerts",
+      "status": 405,
+      "bytes": 54,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/paper",
+      "status": 200,
+      "bytes": 3057,
+      "elapsedMs": 11,
+      "topLevelKeys": [
+        "ok",
+        "ts",
+        "appVer",
+        "paper"
+      ]
+    },
+    {
+      "url": "/api/paper/ledger",
+      "status": 200,
+      "bytes": 3287,
+      "elapsedMs": 9,
+      "topLevelKeys": [
+        "ok",
+        "ts",
+        "paper"
+      ]
+    },
+    {
+      "url": "/api/paper/execution-score",
+      "status": 200,
+      "bytes": 83,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/paper/execution-report",
+      "status": 200,
+      "bytes": 83,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/push-log",
+      "status": 200,
+      "bytes": 628,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "replica",
+        "count",
+        "sentToday",
+        "shown",
+        "log",
+        "gov"
+      ]
+    },
+    {
+      "url": "/api/investment-assistant/history",
+      "status": 503,
+      "bytes": 160,
+      "elapsedMs": 5,
+      "topLevelKeys": [
+        "ok",
+        "code",
+        "error",
+        "wholeHistoryComplete"
+      ]
+    },
+    {
+      "url": "/api/test-push",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 3,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/lock/status",
+      "status": 200,
+      "bytes": 741,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "hasPassword",
+        "hasViewPassword",
+        "local",
+        "role",
+        "hasBoundPhone",
+        "boundPhone",
+        "appVer",
+        "recoveryAppVer",
+        "pushRole",
+        "feishuReady",
+        "gen",
+        "viewGen"
+      ]
+    },
+    {
+      "url": "/api/lock/unlock",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 3,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/lock/trust",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 2,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/lock/change",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 2,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/lock/forgot",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 4,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/lock/otp-delivery",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 2,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/lock/verify-code",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 2,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/lock/devices",
+      "status": 200,
+      "bytes": 786,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "items",
+        "groups",
+        "ips",
+        "idleAsOf",
+        "viewIdleHours",
+        "viewIdleSoon"
+      ]
+    },
+    {
+      "url": "/api/lock/pending-list",
+      "status": 200,
+      "bytes": 93,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "list",
+        "stats",
+        "recent"
+      ]
+    },
+    {
+      "url": "/api/lock/pending-approve",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 1,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/lock/revoke",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 4,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/auth/code",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 3,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/lock/phone",
+      "status": 200,
+      "bytes": 65,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "bound",
+        "masked",
+        "ownershipVerified"
+      ]
+    },
+    {
+      "url": "/api/lock/bind-phone",
+      "status": 404,
+      "bytes": 9,
+      "elapsedMs": 3,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/decision-sector-context",
+      "status": 200,
+      "bytes": 70,
+      "elapsedMs": 1,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/reference-indexes",
+      "status": 200,
+      "bytes": 211,
+      "elapsedMs": 8,
+      "topLevelKeys": [
+        "ok",
+        "source",
+        "asOf",
+        "items",
+        "missing",
+        "failureKind",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/deep/capital-policy",
+      "status": 200,
+      "bytes": 217,
+      "elapsedMs": 10,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/api/research/news-evidence",
+      "status": 200,
+      "bytes": 3380,
+      "elapsedMs": 4,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/api/strategy/dashboard",
+      "status": 200,
+      "bytes": 542,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "code",
+        "error",
+        "updatedAt",
+        "market",
+        "regime",
+        "items",
+        "evidence"
+      ]
+    },
+    {
+      "url": "/api/reference-strategy-stats",
+      "status": 200,
+      "bytes": 698,
+      "elapsedMs": 4,
+      "topLevelKeys": [
+        "ok",
+        "source",
+        "asOf",
+        "inputHash",
+        "attributionBinding",
+        "candidatePoolSize",
+        "explicitUnique",
+        "unresolvedRows",
+        "items",
+        "note",
+        "sourceRows",
+        "truncated"
+      ]
+    },
+    {
+      "url": "/api/reference-strategy-research",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/agent-status",
+      "status": 200,
+      "bytes": 2496,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "agent",
+        "catalog"
+      ]
+    },
+    {
+      "url": "/api/research/public-factors",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/learning-runtime",
+      "status": 200,
+      "bytes": 884,
+      "elapsedMs": 259,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/api/backtest",
+      "status": 405,
+      "bytes": 50,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/backtest/result",
+      "status": 200,
+      "bytes": 93,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "pending",
+        "pendingRunId",
+        "runId",
+        "failedRunId",
+        "empty",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/paper-account",
+      "status": 400,
+      "bytes": 37,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/decision-center/pick-review",
+      "status": 200,
+      "bytes": 29174,
+      "elapsedMs": 546,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/api/learn-status",
+      "status": 200,
+      "bytes": 1332,
+      "elapsedMs": 5,
+      "topLevelKeys": [
+        "ok",
+        "status",
+        "total",
+        "voided",
+        "resolved",
+        "pending",
+        "samples",
+        "hits",
+        "hitRate",
+        "buckets",
+        "groups",
+        "scoreThreshold"
+      ]
+    },
+    {
+      "url": "/api/learnall-status",
+      "status": 200,
+      "bytes": 315,
+      "elapsedMs": 9,
+      "topLevelKeys": [
+        "ok",
+        "ver",
+        "n",
+        "hits",
+        "hitsZt",
+        "rate",
+        "rateZt",
+        "buckets",
+        "updatedAt",
+        "lastDay",
+        "days",
+        "codes"
+      ]
+    },
+    {
+      "url": "/api/learn-fused",
+      "status": 200,
+      "bytes": 920,
+      "elapsedMs": 5,
+      "topLevelKeys": [
+        "ok",
+        "report",
+        "emp",
+        "la",
+        "cache"
+      ]
+    },
+    {
+      "url": "/api/research/workspace",
+      "status": 200,
+      "bytes": 30010,
+      "elapsedMs": 1097,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/api/research/shortline",
+      "status": 200,
+      "bytes": 17431,
+      "elapsedMs": 272,
+      "topLevelKeys": [
+        "ok",
+        "state"
+      ]
+    },
+    {
+      "url": "/api/research/evidence-workbench",
+      "status": 422,
+      "bytes": 107,
+      "elapsedMs": 458,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/settings/feishu",
+      "status": 200,
+      "bytes": 592,
+      "elapsedMs": 4,
+      "topLevelKeys": [
+        "ok",
+        "revision",
+        "requiresOtp",
+        "public",
+        "private",
+        "diagnostics",
+        "continuity",
+        "pending"
+      ]
+    },
+    {
+      "url": "/api/research/stock-observation-status",
+      "status": 200,
+      "bytes": 1456,
+      "elapsedMs": 621,
+      "topLevelKeys": [
+        "ok",
+        "enabled",
+        "error",
+        "running",
+        "queue",
+        "researchFollowups",
+        "priceEventResearch",
+        "dailyResearch",
+        "researchOnly",
+        "canTrade"
+      ]
+    },
+    {
+      "url": "/api/research/stock-observations",
+      "status": 400,
+      "bytes": 62,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/stock-memory",
+      "status": 400,
+      "bytes": 68,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/observe-stock",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/public-sectors",
+      "status": 200,
+      "bytes": 2194,
+      "elapsedMs": 161,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/api/research/sector-capture-relations",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/eastmoney-breadth",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/decision-pipeline",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/import-workbook",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/order-account",
+      "status": 400,
+      "bytes": 80,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/strategy36",
+      "status": 200,
+      "bytes": 17782,
+      "elapsedMs": 69,
+      "topLevelKeys": [
+        "ok",
+        "catalog"
+      ]
+    },
+    {
+      "url": "/api/research/strategy36/observe",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/adaptive-latest",
+      "status": 200,
+      "bytes": 97,
+      "elapsedMs": 45,
+      "topLevelKeys": [
+        "ok",
+        "status",
+        "canTrade",
+        "verifiedLive",
+        "brokerConnected"
+      ]
+    },
+    {
+      "url": "/api/research/adaptive-market",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/complete-run",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 4,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/cache-scan",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/cache-ledger",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/disk-save",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/disk-scan",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/disk-ledger",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 1,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/history-refresh",
+      "status": 405,
+      "bytes": 36,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/capabilities",
+      "status": 200,
+      "bytes": 372,
+      "elapsedMs": 4,
+      "topLevelKeys": [
+        "ok",
+        "verifiedLive",
+        "capabilities",
+        "memoryKlineCount",
+        "diskKlineCountAtMost100",
+        "diskError",
+        "note"
+      ]
+    },
+    {
+      "url": "/api/system/readiness",
+      "status": 200,
+      "bytes": 39099,
+      "elapsedMs": 5,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/api/source",
+      "status": 200,
+      "bytes": 104,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/source-all",
+      "status": 200,
+      "bytes": 8315951,
+      "elapsedMs": 8886,
+      "topLevelKeys": [
+        "ok",
+        "count",
+        "expectedCount",
+        "complete",
+        "missing",
+        "size",
+        "source"
+      ]
+    },
+    {
+      "url": "/api/release/requests",
+      "status": 200,
+      "bytes": 150672,
+      "elapsedMs": 367,
+      "topLevelKeys": [
+        "ok",
+        "date",
+        "source",
+        "count",
+        "requests",
+        "syncedAt",
+        "lastRelease",
+        "onlineVer"
+      ]
+    },
+    {
+      "url": "/api/release/command",
+      "status": 200,
+      "bytes": 53,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "pending",
+        "status",
+        "queue"
+      ]
+    },
+    {
+      "url": "/api/release/update",
+      "status": 405,
+      "bytes": 41,
+      "elapsedMs": 3,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/release/publish",
+      "status": 405,
+      "bytes": 41,
+      "elapsedMs": 2,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/decision-center",
+      "status": 200,
+      "bytes": 83,
+      "elapsedMs": 10,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/decision-center/account-summary",
+      "status": 200,
+      "bytes": 2598,
+      "elapsedMs": 258,
+      "topLevelKeys": [
+        "ok",
+        "summary"
+      ]
+    },
+    {
+      "url": "/api/opportunity-radar",
+      "status": 200,
+      "bytes": 62,
+      "elapsedMs": 4,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/api/opportunity-radar/receiver",
+      "status": 400,
+      "bytes": 74,
+      "elapsedMs": 8,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/fast-stock-moves",
+      "status": 200,
+      "bytes": 5741,
+      "elapsedMs": 5,
+      "topLevelKeys": [
+        "schemaVersion",
+        "servedAt",
+        "trading",
+        "isSnapshot",
+        "fastStockMoves",
+        "providerLimits"
+      ]
+    },
+    {
+      "url": "/api/signals/evidence",
+      "status": 422,
+      "bytes": 83,
+      "elapsedMs": 4,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/close-review-evidence",
+      "status": 503,
+      "bytes": 71,
+      "elapsedMs": 54,
+      "topLevelKeys": [
+        "ok",
+        "error"
+      ]
+    },
+    {
+      "url": "/api/research/automatic-evidence",
+      "status": 422,
+      "bytes": 505,
+      "elapsedMs": 95,
+      "topLevelKeys": [
+        "ok",
+        "error",
+        "reuse"
+      ]
+    },
+    {
+      "url": "/api/research/deep",
+      "status": 200,
+      "bytes": 32569,
+      "elapsedMs": 828,
+      "topLevelKeys": [
+        "ok",
+        "result"
+      ]
+    },
+    {
+      "url": "/nova/muse-live.html",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "bytes": 130408,
+      "elapsedMs": 5,
+      "topLevelKeys": []
+    },
+    {
+      "url": "/api/fayo/taskbook-verification?view=summary",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "cacheControl": "private, no-store",
+      "bytes": 22440,
+      "elapsedMs": 414,
+      "topLevelKeys": [
+        "route",
+        "method",
+        "formallyAcceptedNew",
+        "realBusinessChain",
+        "ok",
+        "view",
+        "date",
+        "title",
+        "phases8",
+        "checkpoints24",
+        "passed",
+        "failed",
+        "factorVerification",
+        "nextSessionReview",
+        "dailyLearning",
+        "phoenixFieldLinkage",
+        "radarR01R24Clarification"
+      ]
+    }
+  ],
+  "frontendResources": {
+    "phoenixFinalCandidatePage": {
+      "url": "/nova/muse-live.html",
+      "status": 200,
+      "bytes": 130408,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "elapsedMs": 104
+    },
+    "phoenixCandidatePage": {
+      "url": "/nova/muse-candidate.html",
+      "status": 200,
+      "bytes": 129440,
+      "contentType": "text/html; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "elapsedMs": 87
+    },
+    "frontendContractModule": {
+      "url": "/nova/muse-backend-contract.mjs",
+      "status": 200,
+      "bytes": 12148,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "elapsedMs": 29
+    },
+    "frontendPoolModule": {
+      "url": "/nova/muse-wiring-batch1.mjs",
+      "status": 200,
+      "bytes": 25124,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "elapsedMs": 23
+    },
+    "frontendCardAuditModule": {
+      "url": "/nova/card-audit.mjs",
+      "status": 200,
+      "bytes": 27406,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "elapsedMs": 35
+    },
+    "frontendCardWorkspacesModule": {
+      "url": "/nova/card-workspaces.mjs",
+      "status": 200,
+      "bytes": 1544,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "elapsedMs": 25
+    },
+    "frontendNativeApp": {
+      "url": "/nova/app.js",
+      "status": 200,
+      "bytes": 74090,
+      "contentType": "text/javascript; charset=utf-8",
+      "cacheControl": "no-cache, no-store, must-revalidate",
+      "elapsedMs": 46
+    }
+  },
+  "phoenixPage": {
+    "url": "/nova/muse-live.html",
+    "servedBytes": 130408,
+    "htmlDocument": true,
+    "domIdCount": 102,
+    "domIdSample": [
+      "navToggle",
+      "btnGlobalSearch",
+      "btnTheme",
+      "shell",
+      "sideNav",
+      "main",
+      "btnRefresh",
+      "identity",
+      "pillRole",
+      "pillDay",
+      "pillMode",
+      "globalMeta",
+      "step1",
+      "step1s",
+      "step2",
+      "step2s",
+      "step3",
+      "step3s",
+      "step4",
+      "step4s",
+      "secMarket",
+      "metaMarket",
+      "outMarket",
+      "secPools",
+      "metaPools"
+    ],
+    "dataAttributeCount": 6,
+    "dataAttributeSample": [
+      "page",
+      "go",
+      "pool",
+      "code",
+      "i",
+      "original-card"
+    ],
+    "sectionCount": 13,
+    "domBindingCount": 58,
+    "eventTypes": [
+      "input",
+      "keydown",
+      "resize",
+      "visibilitychange"
+    ],
+    "frontendRouteLiterals": 21,
+    "frontendRouteLiteralSample": [
+      "/api/state",
+      "/api/v6/matches",
+      "/api/kline",
+      "/api/analyze",
+      "/api/quant-picks",
+      "/api/auction-resonance",
+      "/api/intraday-strong",
+      "/api/wash-trend",
+      "/api/preseal",
+      "/api/shortline",
+      "/api/lock/pending-status",
+      "/api/devices",
+      "/api/holdings",
+      "/api/paper",
+      "/api/paper/ledger",
+      "/api/push-log",
+      "/api/decision-center/pick-review",
+      "/api/learn-status",
+      "/api/opportunity-radar/receiver",
+      "/api/research/deep/capital-policy",
+      "/api/research/risk-center"
+    ]
+  },
+  "backendContractFieldExistence": {
+    "kind": "backend-contract-internal-field-check",
+    "totalContracts": 42,
+    "backendFieldKeys": 151,
+    "wb128FrontendFieldsChecked": 151,
+    "wb125DeclaredFrontendContractFields": 142,
+    "declaredFrontendPathsUnique": 65,
+    "declaredPathSample": [
+      "items[]",
+      "items[].currentCardObservation.quote",
+      "revision",
+      "writable",
+      "investmentAssistant",
+      "cfgSet",
+      "cfgRange",
+      "result.rows[].price",
+      "result.rows[].windows[]",
+      "financial",
+      "backoff",
+      "dayGuard",
+      "items[].name",
+      "items[].condition",
+      "summary.market",
+      "rows[].volume",
+      "rows[].amount",
+      "items[].id",
+      "items[].role",
+      "items[].ts"
+    ],
+    "contractRows": [
+      {
+        "contractId": "BC-P2A-01",
+        "envelopeOk": true,
+        "backendFieldKeys": 6
+      },
+      {
+        "contractId": "BC-P2A-02",
+        "envelopeOk": true,
+        "backendFieldKeys": 10
+      },
+      {
+        "contractId": "BC-P2A-03",
+        "envelopeOk": true,
+        "backendFieldKeys": 4
+      },
+      {
+        "contractId": "BC-P2A-04",
+        "envelopeOk": true,
+        "backendFieldKeys": 6
+      },
+      {
+        "contractId": "BC-P2A-05",
+        "envelopeOk": true,
+        "backendFieldKeys": 4
+      },
+      {
+        "contractId": "BC-P2A-06",
+        "envelopeOk": true,
+        "backendFieldKeys": 4
+      },
+      {
+        "contractId": "BC-P2A-07",
+        "envelopeOk": true,
+        "backendFieldKeys": 5
+      },
+      {
+        "contractId": "BC-P2A-08",
+        "envelopeOk": true,
+        "backendFieldKeys": 4
+      },
+      {
+        "contractId": "BC-P2A-09",
+        "envelopeOk": true,
+        "backendFieldKeys": 10
+      },
+      {
+        "contractId": "BC-P2A-10",
+        "envelopeOk": true,
+        "backendFieldKeys": 6
+      },
+      {
+        "contractId": "BC-P2A-11",
+        "envelopeOk": true,
+        "backendFieldKeys": 12
+      },
+      {
+        "contractId": "BC-P2A-12",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P2A-13",
+        "envelopeOk": true,
+        "backendFieldKeys": 4
+      },
+      {
+        "contractId": "BC-P2A-14",
+        "envelopeOk": true,
+        "backendFieldKeys": 5
+      },
+      {
+        "contractId": "BC-P2A-15",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P2A-16",
+        "envelopeOk": true,
+        "backendFieldKeys": 4
+      },
+      {
+        "contractId": "BC-P2A-17",
+        "envelopeOk": true,
+        "backendFieldKeys": 6
+      },
+      {
+        "contractId": "BC-P2A-18",
+        "envelopeOk": true,
+        "backendFieldKeys": 10
+      },
+      {
+        "contractId": "BC-P2A-19",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P2A-20",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-C03",
+        "envelopeOk": true,
+        "backendFieldKeys": 3
+      },
+      {
+        "contractId": "BC-P1A-EV09",
+        "envelopeOk": true,
+        "backendFieldKeys": 1
+      },
+      {
+        "contractId": "BC-P1A-EV10",
+        "envelopeOk": true,
+        "backendFieldKeys": 1
+      },
+      {
+        "contractId": "BC-P1A-EV12",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-C26",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-C04",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-C18",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-C19",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-R14",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-R15",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-R17",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-R18",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-R20",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-R22",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-C22",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-C31",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-C37",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-C39",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-REVIEW09",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-REVIEW11",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-REVIEW12",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      },
+      {
+        "contractId": "BC-P1A-REVIEW13",
+        "envelopeOk": true,
+        "backendFieldKeys": 2
+      }
+    ],
+    "constitutesDomProof": false,
+    "note": "151 键取自 buildContractPayloads 的 envelope.data.fields；phoenixFieldLinkage 只是后端契约内部核对，不证明请求/响应与 DOM 显示"
+  },
+  "frontendDomDisplay": {
+    "kind": "real-browser-field-review + served-html-dom-parse",
+    "cardCount": 40,
+    "widths": [
+      1440,
+      390
+    ],
+    "coverage": "5577/5582",
+    "browserFieldEntries": 286,
+    "ok": 142,
+    "missing": 128,
+    "okNull": 16,
+    "declaredPathsMatchedBrowserEntries": 82,
+    "matchedOk": 35,
+    "matchedMissing": 42,
+    "matchedOkNull": 5,
+    "missingSample": [
+      "C01 刷新与时点状态胶囊 · 字段符合 10/27/dashboard.indices[]",
+      "C01 刷新与时点状态胶囊 · 字段符合 10/27/dashboard.rows[]",
+      "C01 刷新与时点状态胶囊 · 字段符合 10/27/opportunityRadar.items[]",
+      "C01 刷新与时点状态胶囊 · 字段符合 10/27/closeSession",
+      "C01 刷新与时点状态胶囊 · 字段符合 10/27/closeSession.cards",
+      "C02 市场脉冲 · 字段符合 4/20 · 问题 1/dashboard.indices[]",
+      "C02 市场脉冲 · 字段符合 4/20 · 问题 1/dashboard.rows[]",
+      "C02 市场脉冲 · 字段符合 4/20 · 问题 1/opportunityRadar.items[]",
+      "C02 市场脉冲 · 字段符合 4/20 · 问题 1/closeSession",
+      "C02 市场脉冲 · 字段符合 4/20 · 问题 1/closeSession.cards",
+      "C03 机会池（七池） · 字段符合 22/65 · 问题 1/items[].currentCardObservation.quote",
+      "C03 机会池（七池） · 字段符合 22/65 · 问题 1/items[].currentCardObservation.quote"
+    ],
+    "liveVerification": false,
+    "cardInitialReads": 1,
+    "cardVisibilityReads": 1,
+    "verdict": "未通过",
+    "measured": "40 卡 142 ok / 128 missing；前端契约声明路径命中的浏览器条目仍有 42 项 missing；liveVerification=false",
+    "reason": "真实浏览器逐字段复核存在缺项且刷新复核为历史显示会话回放（displaySessionReplay），不是真实现场；静态 DOM 解析只能证明下发资源含 DOM 声明，不能替代真实 DOM 渲染值"
+  },
+  "stage7": {
+    "nineWindows": {
+      "manifestInThisCandidate": false,
+      "servedPageLiteral九窗口": 0,
+      "layoutSource": "凤凰定版分支 feat/phoenix-ui-final-20261225（本仓库无九窗口布局清单，不臆造编号）",
+      "phoenixApiCards": 40,
+      "phoenixApiRoutes": 195,
+      "verdict": "未通过",
+      "measured": "定版页原文「九窗口」出现 0 次；真实 HTTP 架构回包明示九窗口布局属凤凰独立分支、本仓库无可核清单",
+      "reason": "独立凤凰定版分支的九窗口布局清单不在本候选隔离环境，不臆造编号、不拿后端字段存在冒前端完成"
+    },
+    "pools22": {
+      "count": 22,
+      "names": [
+        "系统精选",
+        "量化发现",
+        "竞价引力",
+        "盘中动量",
+        "一进二",
+        "二进三",
+        "连板接力",
+        "异动轨迹",
+        "十四条件",
+        "重点跟踪",
+        "全部命中",
+        "趋势轨道",
+        "形态前沿",
+        "全市场扫描",
+        "稳态上行",
+        "小阳线",
+        "蓄势池",
+        "补涨链",
+        "涨停图谱",
+        "洗盘观察",
+        "封板前哨",
+        "短线信号"
+      ],
+      "servedPage22池Literals": 5,
+      "fourGroupIdentityLiterals": {
+        "正式信号": 3,
+        "观察候选": 0,
+        "研究": 5,
+        "历史": 4
+      },
+      "verdict": "部分完成",
+      "measured": "POOLS22 逐项 22/22 由真实 HTTP 下发模块解析；四类身份文字 正式信号3/观察候选0/研究5/历史4",
+      "reason": "22 池清单与页面 22 池渲染声明可核，但「22 池四组」的正式信号/观察候选/研究/历史四类区分在定版页原文缺「观察候选」，且无真实 DOM 分组渲染回执"
+    },
+    "cards40": {
+      "count": 40,
+      "first": "C01",
+      "last": "C40",
+      "apiRoutes": 195,
+      "targetRoutesInApiIndex": 126,
+      "servedPageC01Literals": 1,
+      "servedPageC40Literals": 0,
+      "verdict": "部分完成",
+      "measured": "API.json 真实索引 C01–C40 共 40 卡 / 195 路由；定版页原文 C01=1、C40=0",
+      "reason": "卡片索引与页面 40 卡目录声明可核；逐卡页面字段仍有真实浏览器复核 128 missing，不能据索引计为前端完成"
+    },
+    "identitySeparation": {
+      "正式信号": 3,
+      "观察候选": 0,
+      "研究": 5,
+      "历史": 4
+    }
+  },
+  "requirementGroups8": [
+    {
+      "id": "G1",
+      "name": "学习日报",
+      "ids": [
+        "C23",
+        "FN099",
+        "FN093"
+      ],
+      "cards": [
+        "C23"
+      ],
+      "routeCount": 4,
+      "routes": [
+        "/api/decision-center/pick-review",
+        "/api/learn-status",
+        "/api/learnall-status",
+        "/api/learn-fused"
+      ],
+      "http200JsonPackets": 4,
+      "non200Packets": 0,
+      "non200Statuses": [],
+      "measuredTopLevelKeys": [
+        "ok",
+        "result",
+        "status",
+        "total",
+        "voided",
+        "resolved",
+        "pending",
+        "samples",
+        "hits",
+        "hitRate",
+        "buckets",
+        "groups",
+        "scoreThreshold",
+        "probThreshold",
+        "byType",
+        "ver",
+        "n",
+        "hitsZt",
+        "rate",
+        "rateZt",
+        "updatedAt",
+        "lastDay",
+        "days",
+        "codes",
+        "labelThr",
+        "kline",
+        "rulesUp3",
+        "rulesZt",
+        "report",
+        "emp"
+      ],
+      "frontendDeclaredRoutes": [
+        "/api/decision-center/pick-review",
+        "/api/learn-status"
+      ],
+      "backendContractIds": [],
+      "verdict": "部分完成（真实请求-响应已联调，真实前端 DOM 显示未验）",
+      "measured": "4 条真实 GET 请求-响应包，其中 200 JSON 4 条、非 200 0 条，实测回包顶层键 32 个",
+      "reason": "真实 HTTP 回包可核，但「回包→页面字段→操作结果」的真实 DOM 渲染与操作回执缺证，不以字段存在判前端完成"
+    },
+    {
+      "id": "G2",
+      "name": "因子评价",
+      "ids": [
+        "C20",
+        "C21",
+        "FN093"
+      ],
+      "cards": [
+        "C20",
+        "C21"
+      ],
+      "routeCount": 6,
+      "routes": [
+        "/api/strategy/dashboard",
+        "/api/reference-strategy-stats",
+        "/api/reference-strategy-research",
+        "/api/research/agent-status",
+        "/api/research/public-factors",
+        "/api/research/learning-runtime"
+      ],
+      "http200JsonPackets": 4,
+      "non200Packets": 2,
+      "non200Statuses": [
+        {
+          "url": "/api/reference-strategy-research",
+          "status": 405
+        },
+        {
+          "url": "/api/research/public-factors",
+          "status": 405
+        }
+      ],
+      "measuredTopLevelKeys": [
+        "ok",
+        "code",
+        "error",
+        "updatedAt",
+        "market",
+        "regime",
+        "items",
+        "evidence",
+        "source",
+        "asOf",
+        "inputHash",
+        "attributionBinding",
+        "candidatePoolSize",
+        "explicitUnique",
+        "unresolvedRows",
+        "note",
+        "sourceRows",
+        "truncated",
+        "agent",
+        "catalog",
+        "result"
+      ],
+      "frontendDeclaredRoutes": [],
+      "backendContractIds": [],
+      "verdict": "部分完成（真实请求-响应已联调，真实前端 DOM 显示未验）",
+      "measured": "6 条真实 GET 请求-响应包，其中 200 JSON 4 条、非 200 2 条，实测回包顶层键 21 个；非 200 实测 /api/reference-strategy-research=405,/api/research/public-factors=405",
+      "reason": "真实 HTTP 回包可核，但「回包→页面字段→操作结果」的真实 DOM 渲染与操作回执缺证，不以字段存在判前端完成"
+    },
+    {
+      "id": "G3",
+      "name": "影子审批",
+      "ids": [
+        "C20"
+      ],
+      "cards": [
+        "C20"
+      ],
+      "routeCount": 3,
+      "routes": [
+        "/api/strategy/dashboard",
+        "/api/reference-strategy-stats",
+        "/api/reference-strategy-research"
+      ],
+      "http200JsonPackets": 2,
+      "non200Packets": 1,
+      "non200Statuses": [
+        {
+          "url": "/api/reference-strategy-research",
+          "status": 405
+        }
+      ],
+      "measuredTopLevelKeys": [
+        "ok",
+        "code",
+        "error",
+        "updatedAt",
+        "market",
+        "regime",
+        "items",
+        "evidence",
+        "source",
+        "asOf",
+        "inputHash",
+        "attributionBinding",
+        "candidatePoolSize",
+        "explicitUnique",
+        "unresolvedRows",
+        "note",
+        "sourceRows",
+        "truncated"
+      ],
+      "frontendDeclaredRoutes": [],
+      "backendContractIds": [],
+      "verdict": "部分完成（真实请求-响应已联调，真实前端 DOM 显示未验）",
+      "measured": "3 条真实 GET 请求-响应包，其中 200 JSON 2 条、非 200 1 条，实测回包顶层键 18 个；非 200 实测 /api/reference-strategy-research=405",
+      "reason": "真实 HTTP 回包可核，但「回包→页面字段→操作结果」的真实 DOM 渲染与操作回执缺证，不以字段存在判前端完成"
+    },
+    {
+      "id": "G4",
+      "name": "刷新调度",
+      "ids": [
+        "C01",
+        "C12",
+        "STATE05",
+        "STATE06",
+        "STATE08"
+      ],
+      "cards": [
+        "C01",
+        "C12"
+      ],
+      "routeCount": 2,
+      "routes": [
+        "/api/state",
+        "/api/diag"
+      ],
+      "http200JsonPackets": 0,
+      "non200Packets": 2,
+      "non200Statuses": [
+        {
+          "url": "/api/state",
+          "status": 500
+        },
+        {
+          "url": "/api/diag",
+          "status": 500
+        }
+      ],
+      "measuredTopLevelKeys": [],
+      "frontendDeclaredRoutes": [
+        "/api/state",
+        "/api/diag"
+      ],
+      "backendContractIds": [],
+      "verdict": "未通过",
+      "measured": "2 条真实 GET 请求-响应包，其中 200 JSON 0 条、非 200 2 条，实测回包顶层键 0 个；非 200 实测 /api/state=500,/api/diag=500",
+      "reason": "该组真实 HTTP 请求-响应全部非 200（逐条实测状态已列出），本候选隔离环境未真实联调成功；不以路由存在或后端字段存在冒充完成"
+    },
+    {
+      "id": "G5",
+      "name": "持仓风险",
+      "ids": [
+        "C08",
+        "C09",
+        "EV05",
+        "FN038",
+        "FN039",
+        "FN043"
+      ],
+      "cards": [
+        "C08",
+        "C09"
+      ],
+      "routeCount": 4,
+      "routes": [
+        "/api/holdings",
+        "/api/holdings/ops",
+        "/api/risk-workbench",
+        "/api/risk-workbench/alerts"
+      ],
+      "http200JsonPackets": 3,
+      "non200Packets": 1,
+      "non200Statuses": [
+        {
+          "url": "/api/risk-workbench/alerts",
+          "status": 405
+        }
+      ],
+      "measuredTopLevelKeys": [
+        "ok",
+        "recordKind",
+        "userConfirmed",
+        "brokerVerified",
+        "pnlBasis",
+        "holdingPeriodKnown",
+        "canTrade",
+        "items",
+        "level",
+        "valuationStatus",
+        "time",
+        "allTags",
+        "summary",
+        "cfg",
+        "declarationRevision",
+        "ops",
+        "snapshots",
+        "count",
+        "result"
+      ],
+      "frontendDeclaredRoutes": [
+        "/api/holdings"
+      ],
+      "backendContractIds": [],
+      "verdict": "部分完成（真实请求-响应已联调，真实前端 DOM 显示未验）",
+      "measured": "4 条真实 GET 请求-响应包，其中 200 JSON 3 条、非 200 1 条，实测回包顶层键 19 个；非 200 实测 /api/risk-workbench/alerts=405",
+      "reason": "真实 HTTP 回包可核，但「回包→页面字段→操作结果」的真实 DOM 渲染与操作回执缺证，不以字段存在判前端完成"
+    },
+    {
+      "id": "G6",
+      "name": "复盘",
+      "ids": [
+        "C23",
+        "C37",
+        "REVIEW04",
+        "REVIEW09",
+        "REVIEW10",
+        "REVIEW11",
+        "REVIEW12",
+        "REVIEW13",
+        "FD155",
+        "FD156",
+        "FD157",
+        "FD158",
+        "EV06",
+        "R18",
+        "R19",
+        "R20"
+      ],
+      "cards": [
+        "C23",
+        "C37"
+      ],
+      "routeCount": 6,
+      "routes": [
+        "/api/decision-center/pick-review",
+        "/api/learn-status",
+        "/api/learnall-status",
+        "/api/learn-fused",
+        "/api/decision-center",
+        "/api/decision-center/account-summary"
+      ],
+      "http200JsonPackets": 6,
+      "non200Packets": 0,
+      "non200Statuses": [],
+      "measuredTopLevelKeys": [
+        "ok",
+        "result",
+        "status",
+        "total",
+        "voided",
+        "resolved",
+        "pending",
+        "samples",
+        "hits",
+        "hitRate",
+        "buckets",
+        "groups",
+        "scoreThreshold",
+        "probThreshold",
+        "byType",
+        "ver",
+        "n",
+        "hitsZt",
+        "rate",
+        "rateZt",
+        "updatedAt",
+        "lastDay",
+        "days",
+        "codes",
+        "labelThr",
+        "kline",
+        "rulesUp3",
+        "rulesZt",
+        "report",
+        "emp"
+      ],
+      "frontendDeclaredRoutes": [
+        "/api/decision-center/pick-review",
+        "/api/learn-status",
+        "/api/decision-center"
+      ],
+      "backendContractIds": [
+        "BC-P2A-03",
+        "BC-P1A-R18",
+        "BC-P1A-R20",
+        "BC-P1A-C37",
+        "BC-P1A-REVIEW09",
+        "BC-P1A-REVIEW11",
+        "BC-P1A-REVIEW12",
+        "BC-P1A-REVIEW13"
+      ],
+      "verdict": "部分完成（真实请求-响应已联调，真实前端 DOM 显示未验）",
+      "measured": "6 条真实 GET 请求-响应包，其中 200 JSON 6 条、非 200 0 条，实测回包顶层键 34 个",
+      "reason": "真实 HTTP 回包可核，但「回包→页面字段→操作结果」的真实 DOM 渲染与操作回执缺证，不以字段存在判前端完成"
+    },
+    {
+      "id": "G7",
+      "name": "行情与逐票",
+      "ids": [
+        "C02",
+        "C03",
+        "C06",
+        "C17",
+        "C38"
+      ],
+      "cards": [
+        "C02",
+        "C03",
+        "C06",
+        "C17",
+        "C38"
+      ],
+      "routeCount": 19,
+      "routes": [
+        "/api/state",
+        "/api/mobile-digest",
+        "/api/quant-picks",
+        "/api/auction-resonance",
+        "/api/intraday-strong",
+        "/api/wash-trend",
+        "/api/preseal",
+        "/api/shortline",
+        "/api/v6/matches",
+        "/api/analyze",
+        "/api/kline",
+        "/api/kline-marks",
+        "/api/stock-news-risk",
+        "/api/decision-sector-context",
+        "/api/reference-indexes",
+        "/api/opportunity-radar",
+        "/api/opportunity-radar/receiver",
+        "/api/fast-stock-moves",
+        "/api/fast-stock-moves/watch"
+      ],
+      "http200JsonPackets": 17,
+      "non200Packets": 2,
+      "non200Statuses": [
+        {
+          "url": "/api/state",
+          "status": 500
+        },
+        {
+          "url": "/api/opportunity-radar/receiver",
+          "status": 400
+        }
+      ],
+      "measuredTopLevelKeys": [
+        "dashboard",
+        "marketRecovery",
+        "now",
+        "trading",
+        "ready",
+        "isSnapshot",
+        "snapshotDay",
+        "stocksAt",
+        "stocksAgeSec",
+        "mood",
+        "auction",
+        "ztPool",
+        "sectors",
+        "sectorsAgeSec",
+        "sectorsDay",
+        "mainline",
+        "nextplan",
+        "abMove",
+        "idxDisc",
+        "nameClans",
+        "digestSilent",
+        "marketFrozen",
+        "freezeUnavailable",
+        "exchangeListing",
+        "opportunityRadar",
+        "dabanke",
+        "auctionObservations",
+        "intradayDiscoveries",
+        "marketClock",
+        "sessionRole"
+      ],
+      "frontendDeclaredRoutes": [
+        "/api/state",
+        "/api/quant-picks",
+        "/api/auction-resonance",
+        "/api/intraday-strong",
+        "/api/wash-trend",
+        "/api/preseal",
+        "/api/shortline",
+        "/api/v6/matches",
+        "/api/analyze",
+        "/api/kline",
+        "/api/kline-marks",
+        "/api/opportunity-radar",
+        "/api/opportunity-radar/receiver"
+      ],
+      "backendContractIds": [
+        "BC-P1A-C03"
+      ],
+      "verdict": "部分完成（真实请求-响应已联调，真实前端 DOM 显示未验）",
+      "measured": "19 条真实 GET 请求-响应包，其中 200 JSON 17 条、非 200 2 条，实测回包顶层键 58 个；非 200 实测 /api/state=500,/api/opportunity-radar/receiver=400",
+      "reason": "真实 HTTP 回包可核，但「回包→页面字段→操作结果」的真实 DOM 渲染与操作回执缺证，不以字段存在判前端完成"
+    },
+    {
+      "id": "G8",
+      "name": "其他接口与统一权威口径",
+      "ids": [
+        "C20",
+        "C33",
+        "C26",
+        "C07",
+        "C22",
+        "C11"
+      ],
+      "cards": [
+        "C20",
+        "C33",
+        "C26",
+        "C07",
+        "C22",
+        "C11"
+      ],
+      "routeCount": 24,
+      "routes": [
+        "/api/strategy/dashboard",
+        "/api/reference-strategy-stats",
+        "/api/reference-strategy-research",
+        "/api/system/readiness",
+        "/api/lock/status",
+        "/api/research/stock-observation-status",
+        "/api/research/stock-observations",
+        "/api/research/stock-memory",
+        "/api/research/observe-stock",
+        "/api/research/public-sectors",
+        "/api/research/sector-capture-relations",
+        "/api/research/eastmoney-breadth",
+        "/api/research/decision-pipeline",
+        "/api/research/import-workbook",
+        "/api/config",
+        "/api/holdings",
+        "/api/fast-stock-moves/watch",
+        "/api/investment-assistant",
+        "/api/backtest",
+        "/api/backtest/result",
+        "/api/research/paper-account",
+        "/api/push-log",
+        "/api/investment-assistant/history",
+        "/api/test-push"
+      ],
+      "http200JsonPackets": 12,
+      "non200Packets": 12,
+      "non200Statuses": [
+        {
+          "url": "/api/reference-strategy-research",
+          "status": 405
+        },
+        {
+          "url": "/api/research/stock-observations",
+          "status": 400
+        },
+        {
+          "url": "/api/research/stock-memory",
+          "status": 400
+        },
+        {
+          "url": "/api/research/observe-stock",
+          "status": 405
+        },
+        {
+          "url": "/api/research/sector-capture-relations",
+          "status": 405
+        },
+        {
+          "url": "/api/research/eastmoney-breadth",
+          "status": 405
+        },
+        {
+          "url": "/api/research/decision-pipeline",
+          "status": 405
+        },
+        {
+          "url": "/api/research/import-workbook",
+          "status": 405
+        },
+        {
+          "url": "/api/backtest",
+          "status": 405
+        },
+        {
+          "url": "/api/research/paper-account",
+          "status": 400
+        },
+        {
+          "url": "/api/investment-assistant/history",
+          "status": 503
+        },
+        {
+          "url": "/api/test-push",
+          "status": 404
+        }
+      ],
+      "measuredTopLevelKeys": [
+        "ok",
+        "code",
+        "error",
+        "updatedAt",
+        "market",
+        "regime",
+        "items",
+        "evidence",
+        "source",
+        "asOf",
+        "inputHash",
+        "attributionBinding",
+        "candidatePoolSize",
+        "explicitUnique",
+        "unresolvedRows",
+        "note",
+        "sourceRows",
+        "truncated",
+        "result",
+        "hasPassword",
+        "hasViewPassword",
+        "local",
+        "role",
+        "hasBoundPhone",
+        "boundPhone",
+        "appVer",
+        "recoveryAppVer",
+        "pushRole",
+        "feishuReady",
+        "gen"
+      ],
+      "frontendDeclaredRoutes": [
+        "/api/holdings",
+        "/api/push-log"
+      ],
+      "backendContractIds": [
+        "BC-P1A-C26",
+        "BC-P1A-C22"
+      ],
+      "verdict": "部分完成（真实请求-响应已联调，真实前端 DOM 显示未验）",
+      "measured": "24 条真实 GET 请求-响应包，其中 200 JSON 12 条、非 200 12 条，实测回包顶层键 90 个；非 200 实测 /api/reference-strategy-research=405,/api/research/stock-observations=400,/api/research/stock-memory=400,/api/research/observe-stock=405,/api/research/sector-capture-relations=405,/api/research/eastmoney-breadth=405,/api/research/decision-pipeline=405,/api/research/import-workbook=405,/api/backtest=405,/api/research/paper-account=400,/api/investment-assistant/history=503,/api/test-push=404",
+      "reason": "真实 HTTP 回包可核，但「回包→页面字段→操作结果」的真实 DOM 渲染与操作回执缺证，不以字段存在判前端完成"
+    }
+  ],
+  "routeIntegration": {
+    "totalUniqueTargetRoutes": 105,
+    "statusCounts": {
+      "200": 62,
+      "400": 5,
+      "404": 11,
+      "405": 20,
+      "422": 3,
+      "500": 2,
+      "503": 2
+    },
+    "http200JsonPackets": 62,
+    "frontendDeclaredRouteLiterals": 25,
+    "frontendDeclaredRouteSample": [
+      "/api/state",
+      "/api/diag",
+      "/api/quant-picks",
+      "/api/auction-resonance",
+      "/api/intraday-strong",
+      "/api/wash-trend",
+      "/api/preseal",
+      "/api/shortline",
+      "/api/v6/matches",
+      "/api/search",
+      "/api/analyze",
+      "/api/kline",
+      "/api/kline-marks",
+      "/api/holdings",
+      "/api/paper",
+      "/api/paper/ledger",
+      "/api/push-log",
+      "/api/research/deep/capital-policy",
+      "/api/decision-center/pick-review",
+      "/api/learn-status",
+      "/api/research/strategy36",
+      "/api/decision-center",
+      "/api/opportunity-radar",
+      "/api/opportunity-radar/receiver",
+      "/api/research/deep"
+    ],
+    "method": "仅 GET；POST 专用路由的 GET 实测非 200 逐项记录，不触发写入/通知/实盘",
+    "requestPacketSample": [
+      {
+        "url": "/api/mobile-digest",
+        "status": 200,
+        "bytes": 50446,
+        "topLevelKeys": [
+          "dashboard",
+          "marketRecovery",
+          "now",
+          "trading",
+          "ready",
+          "isSnapshot",
+          "snapshotDay",
+          "stocksAt",
+          "stocksAgeSec",
+          "mood",
+          "auction",
+          "ztPool"
+        ]
+      },
+      {
+        "url": "/api/quant-picks",
+        "status": 200,
+        "bytes": 240,
+        "topLevelKeys": [
+          "items",
+          "candidates",
+          "board",
+          "boardFallback",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ]
+      },
+      {
+        "url": "/api/auction-resonance",
+        "status": 200,
+        "bytes": 532,
+        "topLevelKeys": [
+          "items",
+          "candidates",
+          "board",
+          "boardFallback",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ]
+      },
+      {
+        "url": "/api/intraday-strong",
+        "status": 200,
+        "bytes": 240,
+        "topLevelKeys": [
+          "items",
+          "candidates",
+          "board",
+          "boardFallback",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ]
+      },
+      {
+        "url": "/api/wash-trend",
+        "status": 200,
+        "bytes": 240,
+        "topLevelKeys": [
+          "items",
+          "candidates",
+          "board",
+          "boardFallback",
+          "marketFrozen",
+          "isSnapshot",
+          "snapshotRetained",
+          "snapshotDay",
+          "freezeUnavailable",
+          "canTrade",
+          "canNotify",
+          "note"
+        ]
+      }
+    ]
+  },
+  "domOperationScenarios": {
+    "staticDeclarationsInServedPage": {
+      "genStockGenerationGuard": 6,
+      "hashchange": 1,
+      "visibilitychange": 1,
+      "dualViewportSimulation": 2,
+      "detailsFold": 5,
+      "bottombar": 4,
+      "btnRefresh": 4,
+      "crossDay": 9,
+      "identity": 45,
+      "touchstart": 0,
+      "threeSwitch": 0,
+      "refreshCountdown": 0,
+      "trueZero": 0
+    },
+    "realBrowserEvidence": {
+      "widths": [
+        1440,
+        390
+      ],
+      "liveVerification": false,
+      "displaySessionReplay": 1797768000000,
+      "cardInitialReads": 1,
+      "cardVisibilityReads": 1,
+      "remainedOpen": 3,
+      "calls": [
+        "600884",
+        "688049"
+      ],
+      "viewerDenied": true,
+      "pushCalls": 0,
+      "jointLiveVerification": false
+    },
+    "realDomOperationReceipts": {
+      "threeConsecutiveStockSwitch": 0,
+      "dualEndTouchScroll": 0,
+      "fold": 0,
+      "refreshCountdown": 0,
+      "crossDay": 0,
+      "identitySwitch": 0,
+      "nullVsTrueZero": 0,
+      "bottomOcclusion": 0
+    },
+    "verdict": "未通过",
+    "measured": "定版页原文「切股/三连/触控/刷新倒计时/身份切换/真零」均 0 次；touchstart 声明 0 次；真实浏览器档案 liveVerification=false、displaySessionReplay=1797768000000、逐场景 DOM 操作回执 0 条",
+    "reason": "无 Chromium/Playwright 且无真实设备/双端现场；只有 390/1440 静态视口断言与代际守卫源码声明，不能冒充真实 DOM 操作与真机触控"
+  },
+  "conclusions": {
+    "backendContractInternalCheck": {
+      "frontendFieldsChecked": 151,
+      "mismatches": 0,
+      "verdict": "仅后端契约内部核对（有效，但不作前端完成证明）"
+    },
+    "trulyIntegrated": [
+      "同一候选隔离环境 createFixture 真实 HTTP 取回凤凰定版候选网页与 7 份前端静态资源（请求-响应包逐项留证）",
+      "42 条契约真实 HTTP 回包字段路径与前端契约模块逐项对齐；151 后端契约字段键与 WB128 phoenixFieldLinkage 实测一致",
+      "八组后端接口要求 45 引用/41 唯一编号映射到 C01–C40 的 105 条真实路由，逐条真实 GET 请求-响应包与实测状态分布",
+      "POOLS22 22 池清单、C01–C40 40 卡 / 195 路由、四类身份文字、DOM id/data-*/事件/前端路由字面量的静态资源解析"
+    ],
+    "notPassed": [
+      {
+        "item": "独立凤凰定版网页真实请求/响应与 DOM 显示",
+        "measured": "40 卡 142 ok / 128 missing；前端契约声明路径命中的浏览器条目仍有 42 项 missing；liveVerification=false",
+        "reason": "真实浏览器逐字段复核存在缺项且刷新复核为历史显示会话回放（displaySessionReplay），不是真实现场；静态 DOM 解析只能证明下发资源含 DOM 声明，不能替代真实 DOM 渲染值"
+      },
+      {
+        "item": "九窗口定版",
+        "measured": "定版页原文「九窗口」出现 0 次；真实 HTTP 架构回包明示九窗口布局属凤凰独立分支、本仓库无可核清单",
+        "reason": "独立凤凰定版分支的九窗口布局清单不在本候选隔离环境，不臆造编号、不拿后端字段存在冒前端完成"
+      },
+      {
+        "item": "22 池四组与正式信号/观察候选/研究/历史区分",
+        "measured": "POOLS22 逐项 22/22 由真实 HTTP 下发模块解析；四类身份文字 正式信号3/观察候选0/研究5/历史4",
+        "reason": "22 池清单与页面 22 池渲染声明可核，但「22 池四组」的正式信号/观察候选/研究/历史四类区分在定版页原文缺「观察候选」，且无真实 DOM 分组渲染回执"
+      },
+      {
+        "item": "切股三连切、A慢B快、跨日、身份切换、空值/真零、双端滚动触控、折叠、刷新倒计时、底部遮挡真实 DOM 操作",
+        "measured": "定版页原文「切股/三连/触控/刷新倒计时/身份切换/真零」均 0 次；touchstart 声明 0 次；真实浏览器档案 liveVerification=false、displaySessionReplay=1797768000000、逐场景 DOM 操作回执 0 条",
+        "reason": "无 Chromium/Playwright 且无真实设备/双端现场；只有 390/1440 静态视口断言与代际守卫源码声明，不能冒充真实 DOM 操作与真机触控"
+      },
+      {
+        "item": "八组接口「回包→页面字段→操作结果」真实 DOM 链路",
+        "measured": "八组逐组 200 JSON 回包可核，但页面字段渲染/操作回执 0 条",
+        "reason": "无真实浏览器运行时，静态资源解析不替代 DOM 渲染"
+      }
+    ],
+    "stillRequiresRealDeviceOrDualEndSite": [
+      "真实 Chromium/Playwright 或真机双端（1440/390）执行切股三连切、A慢B快、滚动触控与折叠/底部遮挡逐场景回执",
+      "真实交易时段的刷新倒计时、跨日、身份切换与空值/真零现场回包",
+      "独立凤凰定版分支 feat/phoenix-ui-final-20261225 的九窗口布局清单与同一候选隔离环境的双分支无损集成",
+      "所有者授权后的真机/双端正式验收与真实通知/实盘条件（本测试不涉及）"
+    ],
+    "groupLevelFailures": [
+      {
+        "id": "G4",
+        "name": "刷新调度",
+        "measured": "2 条真实 GET 请求-响应包，其中 200 JSON 0 条、非 200 2 条，实测回包顶层键 0 个；非 200 实测 /api/state=500,/api/diag=500",
+        "reason": "该组真实 HTTP 请求-响应全部非 200（逐条实测状态已列出），本候选隔离环境未真实联调成功；不以路由存在或后端字段存在冒充完成"
+      }
+    ],
+    "formalSignoffNew": 0,
+    "newDenominator": false,
+    "serverJsModified": false,
+    "frontendLayoutRedesigned": false,
+    "externalBrowserDependency": false,
+    "gatesWeakened": false,
+    "evidenceFabricated": false
+  },
+  "run": {
+    "testFile": "V6_BO/tests/wb129-phoenix-dom-integration.test.mjs",
+    "httpPackets": 122,
+    "elapsedMs": 76739,
+    "validationCommands": [
+      "node --test V6_BO/tests/wb129-phoenix-dom-integration.test.mjs",
+      "npm run check"
+    ]
+  }
+}

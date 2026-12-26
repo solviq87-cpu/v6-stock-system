@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert';
+import * as m from '../muse-takeover/batch5-review-learning.mjs';
+test('windowReturn不足窗口missing不填零',()=>{assert.equal(m.windowReturn([10,11],0,5).value,null);assert.ok(Math.abs(m.windowReturn([10,11],0,1).value-10)<1e-9);});
+test('hitRate无效样本不计分母',()=>{const r=m.hitRate([1,-1,null,2],0.5);assert.equal(r.total,3);assert.equal(r.hits,2);});
+test('payoff期望',()=>{const r=m.payoff([10,-5,10,-5]);assert.equal(r.value,2);assert.equal(r.expectancy,2.5);});
+test('防未来函数',()=>{assert.equal(m.noLookahead([{name:'a',time:5}],4).ok,false);assert.equal(m.noLookahead([{name:'a',time:4}],4).ok,true);});
+test('timeSplit按时间',()=>{const s=m.timeSplit(Array.from({length:300},(_,i)=>({time:299-i})));assert.equal(s.train[0].time,0);assert.ok(s.test.length>0);});
+test('权重样本不足不改/限幅',()=>{assert.equal(m.updateWeight(0.5,10,{samples:5}).kind,'unchanged');assert.ok(m.updateWeight(0.5,100,{samples:100}).value<=0.55);});
+test('normalizeWeights排除负值',()=>{const r=m.normalizeWeights({a:1,b:1,c:-1});assert.equal(r.value.a,0.5);assert.equal(r.excluded,1);});
+test('证据与学习状态',()=>{const ev={code:'600000',signalDate:'2026-12-18',window:5,returnPct:3,source:'x'};assert.equal(m.learningState('pending',ev).state,'reviewed');assert.equal(m.learningState('pending',{}).changed,false);});
+test('rolling与health样本不足',()=>{assert.equal(m.rollingHitRate([1,2],5).value[1],null);assert.equal(m.strategyHealth([1,2]).health,'unknown');});

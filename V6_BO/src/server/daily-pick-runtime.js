@@ -13,6 +13,44 @@ const {validRadarDemand}=require('../core/radar-review-demand');
 const {digest}=require('../core/research-workspace-store');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
 const minute=60000,successCooldown=6*60*minute;
+// WB-87: exact read-only shape of the horizon precheck receipt. An allowlist
+// key-for-key keeps out any external-timer declaration and any execution/trade
+// flag on a due cohort; anything else stays unknown, never acted upon.
+const PRECHECK_KEYS=['schemaVersion','scope','through','calendarSessions','priorityHorizon',
+ 'horizons','dueHorizons','missingCohorts','nextSweepDay','nextSweepBacklog',
+ 'automaticTrigger','manualEntry','writes','acceptanceClaimed','canTrade'];
+const PRECHECK_ROW_KEYS=['days','cohortDay','due','cohortFrozen','status'];
+const PRECHECK_TRIGGER_KEYS=['kind','intervalMs','entry','sweepGate','externalTimerDeployed','note'];
+const exactShape=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&
+ Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
+function validHorizonPrecheck(report){
+ if(!exactShape(report,PRECHECK_KEYS))return false;
+ if(report.schemaVersion!==1||report.scope!=='pick-review-horizon-precheck-read-only')return false;
+ if(report.through!==null&&!isAShareCalendarDate(report.through))return false;
+ if(!Number.isSafeInteger(report.calendarSessions)||report.calendarSessions<0)return false;
+ if(report.priorityHorizon!==null&&!nextReviewHorizons.includes(report.priorityHorizon))return false;
+ if(!Array.isArray(report.horizons)||report.horizons.length!==nextReviewHorizons.length)return false;
+ if(!report.horizons.every((row,i)=>exactShape(row,PRECHECK_ROW_KEYS)&&row.days===nextReviewHorizons[i]&&
+   (row.cohortDay===null||isAShareCalendarDate(row.cohortDay))&&typeof row.due==='boolean'&&
+   row.due===(row.cohortDay!==null)&&typeof row.cohortFrozen==='boolean'&&
+   ['not-yet-due','due-cohort-present','due-cohort-missing'].includes(row.status)&&
+   (row.due?row.status!=='not-yet-due':row.status==='not-yet-due'&&!row.cohortFrozen)&&
+   (row.cohortFrozen?row.status==='due-cohort-present':row.status!=='due-cohort-present')))return false;
+ if(!Array.isArray(report.dueHorizons)||!Array.isArray(report.missingCohorts)||
+   JSON.stringify(report.dueHorizons)!==JSON.stringify(report.horizons.filter(row=>row.due).map(row=>row.days))||
+   JSON.stringify(report.missingCohorts)!==JSON.stringify(report.horizons.filter(row=>row.status==='due-cohort-missing').map(row=>row.days)))return false;
+ if(report.nextSweepDay!==null&&!isAShareCalendarDate(report.nextSweepDay))return false;
+ if(typeof report.nextSweepBacklog!=='boolean')return false;
+ const trigger=report.automaticTrigger;
+ if(!exactShape(trigger,PRECHECK_TRIGGER_KEYS)||trigger.kind!=='in-process-interval'||
+   trigger.intervalMs!==15000||trigger.externalTimerDeployed!==false||
+   typeof trigger.entry!=='string'||!/daily-pick-review/.test(trigger.entry)||
+   !/daily-pick-update/.test(trigger.entry)||typeof trigger.sweepGate!=='string'||
+   !/slot rotation/.test(trigger.sweepGate)||typeof trigger.note!=='string'||
+   !/no timer is enabled here/.test(trigger.note)||/external|cron|systemd/i.test(trigger.note))return false;
+ if(typeof report.manualEntry!=='string'||!/daily-pick-update/.test(report.manualEntry))return false;
+ return report.writes===false&&report.acceptanceClaimed===false&&report.canTrade===false;
+}
 function historyReceipt(reply,due){
  if(reply?.ok===false&&reply.code==='WORKSPACE_BUSY')return 'busy';
  if(reply?.ok===false&&([401,403].includes(reply.httpStatus)||['WORKSPACE_AUTH_REVOKED','WORKSPACE_AUTHORIZATION'].includes(reply.code)))return 'denied';
@@ -25,7 +63,7 @@ function historyReceipt(reply,due){
 function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()=>[],options,now=Date.now}){
  const attempts=new Map();
  const producerQueue=[],producerFailures=[];let producerBytes=0,producerFailureBytes=0,producerLastClock=0,producerIssue=null,producerDeferred=false;
- let flight=null,lastKey=null,cursor='',lastSweep=0,prioritySlot=0,lastClock=0,radarCursor=null,preferRadar=false;
+ let flight=null,lastKey=null,cursor='',lastSweep=0,prioritySlot=0,lastClock=0,radarCursor=null,preferRadar=false,horizonPrecheck=null;
  async function sweep(){
    const epoch=noticeAuthorityVersion(),at=now();
    if(!stamp(at)||at<lastClock||!enabled())return;
@@ -43,8 +81,8 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
    if(active){
     const board=await decision();
     if(!current()||board?.sessionOpen!==true||board.day!==day)return;
-    const {controlInputs,selectedInputs}=require('../core/daily-pick-review');
-    const key=digest([board.day,board.weather.status,board.ruleVersion,board.ruleFingerprint||null,board.scan,board.reviewStudy||null,board.cards.map(selectedInputs),(board.reviewControls||[]).map(controlInputs)]);
+    const {decisionEvidence,controlInputs,selectedInputs}=require('../core/daily-pick-review');
+    const key=digest([board.day,board.weather.status,board.ruleVersion,board.ruleFingerprint||null,board.scan,board.reviewStudy||null,decisionEvidence(board),board.cards.map(selectedInputs),(board.reviewControls||[]).map(controlInputs)]);
     if(key===lastKey)return;
     const result=await job({...options(),action:'daily-pick-freeze',board,guardWorkspaceWrite:true},{authorize:current});
     if(!result.ok)throw Error('当次选股尚未冻结');
@@ -61,6 +99,9 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
     if(!current())return;
     if(!result.result||typeof result.result!=='object')throw Error('到期观察回执无效');
     if(result.result.day!=null&&(!isAShareCalendarDate(result.result.day)||result.result.day>day))throw Error('到期观察日期超出请求范围');
+    // Descriptive only: a malformed/forged precheck stays unknown and never
+    // changes the original sweep, freeze or review decision below.
+    horizonPrecheck=validHorizonPrecheck(result.result.horizonPrecheck)?result.result.horizonPrecheck:null;
     if(result.result.backlog)cursor=result.result.day||'';
     prioritySlot=nextReviewSlot(prioritySlot);lastSweep=at;
     for(const [key,attempt] of attempts)if(attempt.expires<=at)attempts.delete(key);
@@ -158,6 +199,6 @@ function createDailyPickRuntime({enabled,session,decision,job,collect,indices=()
   return run(true);
  }
 
- return {tick,publish,status:()=>({pendingProducerPublications:producerQueue.length,pendingProducerBytes:producerBytes,producerIssue,producerFailures:producerFailures.map(({snapshot,...failure})=>({...failure,snapshotRetained:!!snapshot}))})};
+ return {tick,publish,status:()=>({pendingProducerPublications:producerQueue.length,pendingProducerBytes:producerBytes,producerIssue,producerFailures:producerFailures.map(({snapshot,...failure})=>({...failure,snapshotRetained:!!snapshot})),horizonPrecheck})};
 }
 module.exports={createDailyPickRuntime};

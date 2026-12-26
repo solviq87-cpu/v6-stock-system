@@ -1,0 +1,88 @@
+{
+  "route": "/api/lock/devices",
+  "entry": "/nova/index.html#/settings/devices",
+  "anonymousDenied": true,
+  "viewerDenied": true,
+  "views": [
+    {
+      "width": 1440,
+      "idleAsOf": 1797847717108,
+      "viewIdleHours": 24,
+      "rows": [
+        {
+          "role": "view",
+          "idLength": 8,
+          "ts": 1797847716169,
+          "displayTime": "2026/12/21 18:08:36",
+          "idleLeftHours": 24,
+          "matchedColumns": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ]
+        },
+        {
+          "role": "edit",
+          "idLength": 8,
+          "ts": 1797847715905,
+          "displayTime": "2026/12/21 18:08:35",
+          "idleLeftHours": null,
+          "matchedColumns": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "idleAsOf": 1797847718233,
+      "viewIdleHours": 24,
+      "rows": [
+        {
+          "role": "view",
+          "idLength": 8,
+          "ts": 1797847716169,
+          "displayTime": "2026/12/21 18:08:36",
+          "idleLeftHours": 24,
+          "matchedColumns": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ]
+        },
+        {
+          "role": "edit",
+          "idLength": 8,
+          "ts": 1797847715905,
+          "displayTime": "2026/12/21 18:08:35",
+          "idleLeftHours": null,
+          "matchedColumns": [
+            1,
+            2,
+            3,
+            5,
+            6
+          ]
+        }
+      ]
+    }
+  ],
+  "isolatedResponseCases": [
+    "missing",
+    "invalid",
+    "expiry",
+    "no-limit"
+  ],
+  "observedExpiry": false,
+  "pushCalls": 0,
+  "physicalDevice": false,
+  "isolatedAccounts": true
+}

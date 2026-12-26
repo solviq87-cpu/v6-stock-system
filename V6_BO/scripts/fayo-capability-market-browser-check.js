@@ -8,6 +8,7 @@ const {checkPaperMaintenance}=require('../tests/helpers/paper-maintenance-browse
 const {verifyNativeDividends}=require('../tests/helpers/dividend-native-browser.cjs');
 const report={completed:false,scope:'synthetic past trading session; original native product and HTTP; not a real-data or return validation',cases:[],pageErrors:[],externalRequests:[]};
 async function revealEvidence(target){
+ await target.waitFor({state:'attached'});
  for(let n=0;n<8&&!await target.isVisible();n++){
   const closed=target.locator('xpath=ancestor::details[not(@open)]').last();
   if(!await closed.count())break;
@@ -23,11 +24,23 @@ async function revealEvidence(target){
  em.fetchBatchFlowEM=async()=>[];
  em.fetchThsActive=async()=>null;
  const indexFields=Array(40).fill('0');indexFields[3]='100';indexFields[4]='99';indexFields[30]='20261201103000';
- em.requestQuoteBytes=async()=>Buffer.from(['sh000001','sz399001','sz399006','sh000688'].map(code=>'v_'+code+'="'+indexFields.join('~')+'";').join(''));
- const pathBars=Array.from({length:601},(_,i)=>({date:new Date(Date.now()-(600-i)*86400000).toISOString().slice(0,10),open:10,high:10.6,low:9.9,close:i===600?10.4:10,volume:i===600?100000:200000,amount:2000000,pct:4,turnover:6}));
- // This is a freshly received intraday fixture, not an undated saved cache.
- for(const stock of S.stocks)klineSet(stock.code,{rows:pathBars,receivedAt:Date.now()});
+ em.requestQuoteBytes=async()=>Buffer.from(['sh000001','sz399001','sz399006','sh000688'].map(code=>{indexFields[2]=code.slice(2);return 'v_'+code+'="'+indexFields.join('~')+'";'}).join(''));
+ // The generic studio fixture has no volume units or adjustment. Bind
+ // this synthetic session's quote to its last bar before sealing the batch.
+ // Do not change what the production scanner requires for complete coverage.
+ for (const q of S.stocks) {
+  const k=S.klines.get(q.code);
+  Object.assign(q,{preClose:10,priceBasis:'unadjusted',volume:100000,volumeUnit:'lots'});
+  klineSet(q.code,{...k,adjust:'qfq',frequency:'1d',volumeUnit:'lots',sharesPerLot:100});
+ }
  S.stocksAt=Date.now();
+ S.stocksVersion=require('node:crypto').createHash('sha256').update(JSON.stringify(S.stocks)).digest('hex');
+ // Explicit same-day synthetic sector input for rule 5; this is still
+ // received-row coverage, never an exchange-wide coverage claim.
+ S.ztDay='20261201';S.ztDayProbed=true;
+ S.mainline={sourceDay:S.ztDay,items:[{sector:'合成行业'}]};
+ S.secStocks=new Map([['合成行业',{list:S.stocks.map(({code})=>({code}))}]]);
+
  S.candidatePool=[{code:'600000',name:'隔离测试0',strategy:'十四条选股',price:10.4},{code:'600000',name:'隔离测试0',strategy:'rule14',price:10.4},{code:'600001',name:'隔离测试1',strategy:'GPT五策略',price:10.4}];
  Object.assign(S,{marketBreadthScore:60,indexTrendScore:65,marketVolumeScore:62,sentimentScore:61,volatilityScore:41,marketRiskScore:30});
  `;
@@ -35,11 +48,12 @@ async function revealEvidence(target){
  try{
   // The governor loads its cooldown file when the temporary server imports em.
   const isolateState="process.env.V6_MARKET_REQUEST_STATE_DIR = require('node:path').join(__dirname, 'market-request-state');\n";
-  f=await createFixture({count:250,clockOffsetMs,serverSource:isolateState+source.replace(anchor,anchor+seed)});
+  f=await createFixture({count:250,withQuoteClock:true,barEndAtLatestSession:true,clockOffsetMs,serverSource:isolateState+source.replace(anchor,anchor+seed)});
   require('node:child_process').execFileSync(process.execPath,['--require',path.join(f.tmp,'deny-external.cjs'),path.join(__dirname,'../tests/helpers/dividend-archive-fixture.cjs'),path.resolve(__dirname,'../..'),f.tmp],{encoding:'utf8',timeout:15000});
   fs.writeFileSync(path.join(f.tmp,'auction_log.json'),JSON.stringify([{code:'600000',date:'20261130',name:'synthetic-auction',score:88}]));
   const scanned=(await f.scan()).body;assert.equal(scanned.items.length,50);assert.equal(scanned.count,250);
-  const matches=(await f.request('/api/v6/matches?limit=37')).body;assert.equal(matches.completeForScope,true);assert.equal(matches.coverage.fullMarketCertified,false);
+  const matches=(await f.request('/api/v6/matches?limit=37')).body;assert.equal(matches.scanCoverage.evaluated,250);assert.equal(matches.scanCoverage.missingVolumeHistory,0);
+  assert.equal(matches.completeForScope,true);assert.equal(matches.coverage.fullMarketCertified,false);
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const origin='http://127.0.0.1:'+f.port;
   for(const width of [1366,390]){
@@ -57,7 +71,7 @@ async function revealEvidence(target){
    await drawer.getByRole('button',{name:'诊断',exact:true}).click();
    const isAnalysisRequest=request=>{
     const url=new URL(request.url());
-    return request.method()==='GET'&&url.origin===origin&&url.pathname==='/api/analyze'&&url.searchParams.get('code')===first.code;
+    return request.method()==='GET'&&url.origin===origin&&url.pathname==='/api/analyze'&&url.searchParams.get('view')!=='issuer'&&url.searchParams.get('code')===first.code;
    };
    let analysisRequests=0;
    const countAnalysis=request=>{if(isAnalysisRequest(request))analysisRequests++;};
@@ -76,12 +90,25 @@ async function revealEvidence(target){
    await drawer.getByRole('button',{name:/关闭/}).first().click();
    await page.getByRole('button',{name:'搜索股票与功能',exact:true}).click();const search=page.getByRole('dialog',{name:'全局搜索',exact:true});
    const lookup=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/search');await search.getByRole('searchbox',{name:'搜索股票与工作空间',exact:true}).fill('600001');const found=await(await lookup).json();assert.equal(found.items.length,1);assert.equal(found.items[0].code,'600001');
-   await search.getByText('找到 1 只股票',{exact:true}).waitFor();await search.getByRole('button',{name:'隔离测试1 / 600001',exact:true}).waitFor();
-   const absent=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/search');await search.getByRole('searchbox').fill('absent-fixture');assert.deepEqual((await(await absent).json()).items,[]);await search.getByText('找到 0 只股票',{exact:true}).waitFor();assert.equal(await search.getByRole('button',{name:'隔离测试1 / 600001',exact:true}).count(),0);
+   await search.getByText('找到 1 只股票',{exact:true}).waitFor();const choice=search.locator('button.fy-search-row').filter({has:page.getByText('600001',{exact:true})});
+   await choice.getByText('隔离测试1',{exact:true}).waitFor();
+   assert.equal(await choice.locator('.fy-search-code').innerText(),'600001');
+   const absent=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/search');await search.getByRole('searchbox').fill('absent-fixture');assert.deepEqual((await(await absent).json()).items,[]);await search.getByText('找到 0 只股票',{exact:true}).waitFor();assert.equal(await choice.count(),0);assert.equal(await search.locator('button.fy-search-row').count(),0);
    report.cases.push({id:'search',width,matchedSymbol:'600001',matched:1,validEmpty:0,previousResultRemoved:true});await search.getByRole('button',{name:'关闭搜索',exact:true}).click();
    const firstPage=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v6/matches');await page.evaluate(()=>location.hash='#/opportunities/matches');const pageOne=await(await firstPage).json();assert.equal(pageOne.completeForScope,true);assert.equal(pageOne.coverage.fullMarketCertified,false);
    await page.waitForFunction(count=>document.querySelectorAll('.fy-pool-board .fy-stock-card').length===count,pageOne.items.length);
-   const secondPage=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v6/matches'&&new URL(r.url()).searchParams.has('cursor'));await page.getByRole('button',{name:'加载下一页',exact:true}).click();const pageTwo=await(await secondPage).json();assert.equal(pageTwo.snapshotId,pageOne.snapshotId);
+   assert.equal(pageOne.hasMore,true);assert.ok(pageOne.nextCursor);
+   const more=page.getByRole('button',{name:'加载下一页',exact:true});
+   await more.scrollIntoViewIfNeeded();
+   // Match the pool controller's real request deadline after rendering a
+   // full page. Verify that it submits the exact cursor from the first page.
+   const [secondPage]=await Promise.all([
+    page.waitForResponse(r=>new URL(r.url()).pathname==='/api/v6/matches'&&
+     new URL(r.url()).searchParams.get('cursor')===pageOne.nextCursor,{timeout:60000}),
+    more.click()
+   ]);
+   assert.equal(secondPage.status(),200);
+   const pageTwo=await secondPage.json();assert.equal(pageTwo.snapshotId,pageOne.snapshotId);
    const displayed=pageOne.items.length+pageTwo.items.length;await page.waitForFunction(count=>document.querySelectorAll('.fy-pool-board .fy-stock-card').length===count,displayed);
    const codes=await page.locator('.fy-pool-board .fy-stock-card').evaluateAll(nodes=>nodes.map(n=>n.dataset.code));assert.equal(new Set(codes).size,displayed);
    report.cases.push({id:'matches',width,firstPage:pageOne.items.length,secondPage:pageTwo.items.length,displayedUnique:displayed,sameSnapshot:true,fullMarketCertified:false});
@@ -124,13 +151,14 @@ async function revealEvidence(target){
    await page.getByLabel('股票代码',{exact:true}).fill('600000');await page.getByLabel('交易日',{exact:true}).fill('2026-11-30');
    const reviewed=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/auction-review');await page.getByRole('button',{name:'读取竞价复盘',exact:true}).click();const review=await(await reviewed).json();assert.equal(review.ok,true);assert.equal(review.signal.score,88);assert.equal(review.sigDay.date,'20261130');assert.equal(review.sigDay.close,10);
    await revealEvidence(page.getByText('sigDay',{exact:true}));report.cases.push({id:'auctionReview',width,day:review.sigDay.date,close:review.sigDay.close,nativeEvidenceVisible:true});
-   await page.evaluate(()=>location.hash='#/pulse/sectors');const indexDetails=page.locator('details').filter({has:page.locator('summary').getByText('查看四大指数原始回执',{exact:true})}).first();const indexRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/reference-indexes');await indexDetails.locator('summary').click();
+   await page.evaluate(()=>location.hash='#/pulse/market-overview');const indexDetails=page.locator('details').filter({has:page.locator('summary').filter({hasText:/^查看四大指数原始回执$/})}).last();const indexRead=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/reference-indexes');await indexDetails.locator('summary').click();
    const indexResponse=await indexRead,indexes=await indexResponse.json();assert.equal(indexes.ok,true);assert.equal(indexes.items.sh.price,100);assert.equal(indexes.items.sh.changePct,1.01);assert.equal(indexes.items.sh.quoteAt,at);assert.equal(indexes.crossValidated,false);
    await indexDetails.locator('.fy-index-receipt-row').first().waitFor();assert.equal(await indexDetails.locator('.fy-index-receipt-row').count(),4);assert.match(await indexDetails.innerText(),/100/);
    report.cases.push({id:'indices',width,quotes:4,price:100,changePct:1.01,quoteAt:indexes.items.sh.quoteAt,transportFixtureOnly:true,crossValidated:false});
    await page.evaluate(()=>location.hash='#/lab/backtest');const backtestPane=page.locator('.fy-main section').filter({has:page.getByRole('heading',{name:'全市场历史评分检验',exact:true})}).first();await backtestPane.getByRole('button',{name:'启动历史评分检验',exact:true}).waitFor();
-   const started=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/backtest');await backtestPane.getByRole('button',{name:'启动历史评分检验',exact:true}).click();assert.equal((await(await started).json()).pending,true);
-   await backtestPane.getByRole('heading',{name:'本次等待期间取得的研究结果',exact:true}).waitFor();const scoredResult=(await f.request('/api/backtest/result')).body;assert.equal(scoredResult.pending,false);assert.ok(scoredResult.总样本>0);assert.equal(scoredResult.inputQuality.eligibleStocks,250);assert.equal(scoredResult.inputQuality.excludedBars,250);assert.equal(scoredResult.executionSimulated,false);await backtestPane.getByText('排除的未合格日线观察',{exact:true}).locator('..').getByText('250',{exact:true}).waitFor();
+   const started=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/backtest');await backtestPane.getByRole('button',{name:'启动历史评分检验',exact:true}).click();const job=await(await started).json();assert.equal(job.pending,true);assert.ok(job.runId);
+   await backtestPane.getByRole('heading',{name:job.reused?'接续任务的评分结果':'本次任务的评分结果',exact:true}).waitFor({timeout:95000});
+   const scoredResult=(await f.request('/api/backtest/result')).body;assert.equal(scoredResult.runId,job.runId);assert.equal(scoredResult.pending,false);assert.ok(scoredResult.总样本>0);assert.equal(scoredResult.inputQuality.eligibleStocks,250);assert.equal(scoredResult.inputQuality.excludedBars,250);assert.equal(scoredResult.executionSimulated,false);await backtestPane.getByText('排除的未合格日线观察',{exact:true}).locator('..').getByText('250',{exact:true}).waitFor();
    report.cases.push({id:'backtestStart',width,stocks:250,samples:scoredResult.总样本,excludedUnfinishedBars:250,nativeCompleted:true,executionSimulated:false});
    const saved=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/backtest/result');await backtestPane.getByRole('button',{name:'读取已保存结果',exact:true}).click();const savedResult=await(await saved).json();assert.equal(savedResult.recordedAt,scoredResult.recordedAt);await backtestPane.getByRole('heading',{name:'服务端已保存的评分研究',exact:true}).waitFor();
    report.cases.push({id:'backtestRead',width,samples:savedResult.总样本,sameRecordedAt:true,nativeReadback:true,persistenceCertified:false});

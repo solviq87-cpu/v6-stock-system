@@ -3,8 +3,8 @@
 const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const {quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
-const {quoteNumbers,stockMeasurements,comparableConflict}=require('./stock-measurements');
+const {baseQuoteEligibility,quoteRecordId,quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
+const {quoteNumbers,stockMeasurements,comparisonWitnesses}=require('./stock-measurements');
 const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
 const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
 const factorPack=require('../../strategies/extended-factor-pack.json');
@@ -354,15 +354,34 @@ function pushProjection(state,rows,poolByCode,pushMeta,now){
 // Display-only current observations from the existing original market feed.
 const publishedAtFor=(state,now)=>Number.isSafeInteger(state?.stocksAt)&&state.stocksAt>0&&state.stocksAt<=now?state.stocksAt:null;
 const snapshotVersionFor=state=>typeof state?.stocksVersion==='string'&&/^[a-f0-9]{64}$/.test(state.stocksVersion)?state.stocksVersion:null;
+const emptyCardQuotes=Object.freeze({currentQuote:null,baseQuote:null});
+function cardQuoteFields(row,q,publishedAt){
+ return {code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+   tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,publishedAt,
+   canTrade:false,canNotify:false,verifiedLive:false};
+}
 function originalCardQuote(row,publishedAt,now){
  const q=quoteUseEligibility(row,now);
  if(q.missingReason!==null||q.quoteStatus!=='recent-unverified'||!q.canTrade&&!q.canNotify||
    !Number.isSafeInteger(q.receivedAt)||q.receivedAt>publishedAt||
    row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt||
    row.priceBasis!=null&&row.priceBasis!=='unadjusted')return null;
- return {...quoteNumbers(row),code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
-   tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,
-   quoteStatus:'recent-unverified',publishedAt,canTrade:false,canNotify:false,verifiedLive:false};
+ return {...cardQuoteFields(row,q,publishedAt),quoteStatus:'recent-unverified'};
+}
+function baseCardQuote(row,publishedAt,now,session){
+ const q=baseQuoteEligibility(row,now);
+ if(!q.eligible||q.receivedAt>publishedAt||session&&session(q.tradeDate)!==true)return null;
+ return {...cardQuoteFields(row,q,publishedAt),quoteStatus:'base-observation',quoteUse:'display-only',quoteAgeMs:q.ageMs};
+}
+function selectCardQuote(rows,project){
+ let selected=null;
+ for(const row of rows){
+  const q=project(row);
+  if(!q)return null;
+  if(!selected||q.receivedAt>selected.q.receivedAt||q.receivedAt===selected.q.receivedAt&&selected.q.pct===null&&q.pct!==null)
+   selected={row,q};
+ }
+ return selected;
 }
 function currentCardQuotes(state,items,now,session=state.measureSession){
  const wanted=new Set(items.map(r=>r?.code).filter(isCode)),latest=new Map(),result=new Map();
@@ -374,16 +393,18 @@ function currentCardQuotes(state,items,now,session=state.measureSession){
   if(!wanted.has(row?.code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>publishedAt)continue;
   const old=latest.get(row.code);
   if(old&&row.quoteAt<old.at)continue;
-  const q=originalCardQuote(row,publishedAt,now);
-  if(!old||row.quoteAt>old.at){latest.set(row.code,{at:row.quoteAt,row,q,conflict:false});continue;}
-  if(!q||!old.q||comparableConflict(q,old.q))old.conflict=true;
-  else if(q.receivedAt>old.q.receivedAt||q.receivedAt===old.q.receivedAt&&old.q.pct===null&&q.pct!==null){
-   old.q=q;old.row=row;
-  }
+  if(!old||row.quoteAt>old.at){latest.set(row.code,{at:row.quoteAt,rows:[row]});continue;}
+  old.rows.push(row);
  }
- for(const [code,{q,row,conflict}] of latest)if(q&&!conflict){
-  const measurements=stockMeasurements(row,state.klines?.get?.(code),{now,session});
-  result.set(code,{...q,...measurements});
+ for(const [code,{rows}] of latest){
+  if(rows.length>1&&rows.slice(1).some(comparisonWitnesses(rows[0],publishedAt)))continue;
+  const current=selectCardQuote(rows,row=>originalCardQuote(row,publishedAt,now));
+  const base=selectCardQuote(rows,row=>baseCardQuote(row,publishedAt,now,session));
+  if(!current&&!base)continue;
+  result.set(code,{
+   currentQuote:current?{...current.q,...stockMeasurements(current.row,state.klines?.get?.(code),{now,session})}:null,
+   baseQuote:base?{...quoteNumbers(base.row),...base.q,quoteRecordId:quoteRecordId(base.row)}:null
+  });
  }
  return result;
 }
@@ -395,14 +416,31 @@ function projectMarketCardQuotes(kind,value,state,now=Date.now()){
     value.locked||value.needAuth||value.ok===false||value.error||value.marketFrozen||value.snapshotRetained||
     value.status!=null&&value.status!=='ready')return value;
  const quotes=currentCardQuotes(state,items,now);
- return {...value,items:items.map(row=>!isCode(row?.code)?row:{...row,
-  currentCardObservation:{publishedAt,snapshotVersion,quote:quotes.get(row.code)||null}})};
+ return {...value,items:items.map(row=>{
+  if(!isCode(row?.code))return row;
+  const {currentQuote,baseQuote}=quotes.get(row.code)||emptyCardQuotes;
+  return {...row,currentCardObservation:{publishedAt,snapshotVersion,quote:currentQuote,baseQuote}};
+ })};
 }
 function recordedPriceBasis(row){
  const declared=['priceBasis','adjust','adjustment'].filter(k=>row?.[k]!=null).map(k=>row[k]);
  if(row?.priceAdjustment!=null)declared.push(typeof row.priceAdjustment==='object'?row.priceAdjustment.mode:row.priceAdjustment);
  if(!declared.length)return null;
  return declared.every(v=>['unadjusted','qfq','hfq'].includes(v)&&v===declared[0])?declared[0]:'unknown';
+}
+// A restored snapshot can bypass the session feed's per-code book.
+// Check the entire batch before limiting the display to four cells.
+function dashboardIndices(rows){
+ const unique=new Map();
+ for(const row of rows||[]){
+  if(!row)continue;
+  const prior=unique.get(row.code);
+  if(prior===null)continue;
+  if(prior&&['name','price','pct','quoteAt','quoteSource','tradeDate'].some(k=>prior[k]!==row[k])){
+   unique.set(row.code,null);
+  }else if(!prior)unique.set(row.code,row);
+ }
+ return [...unique.values()].filter(Boolean).slice(0,4);
 }
 function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const riskEvidence=require('./risk-evidence-view').riskEvidenceView(state,now);
@@ -411,21 +449,34 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
  const fourteenCodes=new Set((state.myrules?.items||[]).filter(Boolean).map(x=>x.code));
  const sectorCounts=new Map(Object.entries(state.ztBySector||{}).map(([name,list])=>[name,Array.isArray(list)?list.length:0]));
  const currentQuotes=currentCardQuotes(state,pool,now,meta.measureSession);
- const rows=pool.map(c=>({...quoteObservationView(c,now),priceBasis:recordedPriceBasis(c),currentQuote:currentQuotes.get(c.code)||null,code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
+ const rows=pool.map(c=>{
+   const observation=quoteObservationView(c,now);
+   // Keep the original row available for inspection, but do not count a
+   // withdrawn observation as an active watch. A risk veto alone is not a withdrawal.
+   const invalid=c.currentSourceConfirmed===false||observation.quoteStatus==='future'||
+     ['conflicting-quote-evidence','observation-only-source','future-original-time','invalid-reception-time'].includes(observation.missingReason);
+   return {...observation,...(invalid?{currentSourceConfirmed:false}:{}),priceBasis:recordedPriceBasis(c),...(currentQuotes.get(c.code)||emptyCardQuotes),code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
    ...quoteMeasureFields(c),
+   // Retain the snapshot's own validated total valuation on the candidate.
+   // currentQuotes may be newer and is not the source of this evidence.
+   ...(!invalid&&c.mktcapUnit==='CNY'&&number(c.mktcap)>0&&c.mktcapConflict!==true&&
+     !(c.floatCap>c.mktcap)&&(c.totalCap==null||c.totalCap===c.mktcap)&&baseQuoteEligibility(c,now).eligible?
+     {mktcap:c.mktcap,mktcapUnit:'CNY'}:{}),
    volume:number(c.volume),amount:number(c.amount),turnover:number(c.turnover),mainInflow:number(c.mainInflow),mainPct:number(c.mainPct),
    blocked:['excluded','blocked','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','bad'].some(key=>c[key]===true)||
      !!c.heldRecord||c.tradable===false||c.selectionEvidenceStatus==='incomplete'||c.canOpen===false||c.cap==='空仓'||c.currentSourceConfirmed===false||c.decisionReview?.action==='sell',
    strategyVersion:text(c.strategyVersion||''),
    conditionEvidence:observedConditions(c,now,[['candidate_score','候选评分',c.score,c.quoteAt]],'candidate_pool'),
    sector:text(c.sector||c.industry||''),
-   fourteen:fourteenCodes.has(c.code),focused:c.focused===true||c.focused===1,signals:Array.isArray(c.paths)?c.paths.filter(x=>typeof x==='string').slice(0,5):[],
+   fourteen:fourteenCodes.has(c.code),focused:!invalid&&(c.focused===true||c.focused===1),signals:Array.isArray(c.paths)?c.paths.filter(x=>typeof x==='string').slice(0,5):[],
    explanation:Array.isArray(c.pathWhy)?c.pathWhy.filter(x=>typeof x==='string').slice(0,5):typeof c.pathWhy==='string'?[c.pathWhy]:(c.paths||[]).map(name=>c.pathWhy?.[name]).filter(x=>typeof x==='string').slice(0,5),
    news:riskEvidence.news.filter(n=>n.codes.includes(c.code)).slice(0,6),
    issuerEvidence:linkIssuerEvents({symbol:c.code,now,announcements:riskEvidence.news.filter(n=>n.codes.includes(c.code))}),
    probabilityLabel:riskEvidence.probabilityLabel,bad:!!state.news?.badCodes?.has?.(c.code),bazi:c.bazi?{score:number(c.bazi.total),verdict:text(c.bazi.verdict),line:text(c.bazi.line)}:null,
    factorValues:factorValuesOf(c),factorEvidence:c.factorEvidence&&typeof c.factorEvidence==='object'?c.factorEvidence:{},
-   playbookAnalysis:c.playbookAnalysis&&Array.isArray(c.playbookAnalysis.playbooks)?c.playbookAnalysis:evaluatePlaybooks(c)}));
+   playbookAnalysis:c.playbookAnalysis&&Array.isArray(c.playbookAnalysis.playbooks)?c.playbookAnalysis:evaluatePlaybooks(c)};
+ });
+ const focused=rows.filter(row=>row.focused).length;
  const poolByCode=new Map(rows.filter(x=>isCode(x.code)).map(x=>[x.code,x]));
  const pushes=pushProjection(state,rows,poolByCode,meta,now);
  const up=number(mood?.upN),down=number(mood?.downN),flat=number(mood?.flatN);
@@ -434,12 +485,12 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
  return {sixPhotoBackups:require('./six-photo-backups').readSixPhotoBank(process.env.V6_SIX_PHOTO_FILE),publicQuoteProbe:require('./public-quote-probe').readPublicQuoteProbe(process.env.V6_PUBLIC_QUOTE_PROBE_FILE),parallelMarket:require('./parallel-market').readParallelMarket(process.env.V6_PARALLEL_MARKET_FILE),riskEvidence,schemaVersion:1,observedAt:observed?state.stocksAt:null,indexObservedAt:number(state.idxRt?.at),
    snapshotVersion:snapshotVersionFor(state),
    source:'现有行情快照 · 未完成供应商认证',verifiedLive:false,
-   indices:(state.idxRt?.items||[]).filter(Boolean).slice(0,4).map(x=>({...quoteObservationView(x,now),code:text(x.code),name:text(x.name),price:number(x.price),pct:number(x.pct),
+   indices:dashboardIndices(state.idxRt?.items).map(x=>({...quoteObservationView(x,now),code:text(x.code),name:text(x.name),price:number(x.price),pct:number(x.pct),
      turnoverAmountYuan:Number.isSafeInteger(x.turnoverAmountYuan)&&x.turnoverAmountYuan>0?x.turnoverAmountYuan:null})),
    mood:{turnoverSample:observed&&mood?.turnoverSample?{...mood.turnoverSample,observedAt:number(mood?.snapAt)||number(state.stocksAt)}:null,label:text(mood?.mood),advice:text(mood?.advice),note:text(mood?.why||mood?.note),verdict:text(mood?.verdict),why:text(mood?.why),avgPct:number(mood?.avgPct),medPct:number(mood?.medPct),mktFlow:number(mood?.mktFlow),dtSrc:text(mood?.dtSrc||''),upN:up,downN:down,flatN:flat,ztN:number(mood?.ztN),dtN:number(mood?.dtN),upRatio:observed&&total?Math.round(up/total*100):null,
     scope:{market:'已采集有效报价样本',sample:total||null,snapAt:number(mood?.snapAt),method:'已核验国内输入，原涨跌比/资金相对权重',quality:mood?.breadthQuality||null,dtSource:text(mood?.dtSrc||''),idxAt:number(mood?.idxAt)||number(state?.idxRt?.at)}},
    sectors:(Array.isArray(state.sectors)?state.sectors:[]).slice(0,40).map(s=>({name:text(s?.name),pct:number(s?.pct),mainInflow:number(s?.mainInflow),fundsQuality:fundsObservationView(s,now),ztCount:sectorCounts.has(s?.name)?sectorCounts.get(s?.name):null})),
-   counts:{candidates:observed?pool.length:null,focused:observed?rows.filter(x=>x.focused).length:null,signals:observed&&Array.isArray(state.signals)?state.signals.length:null,risk:observed?rows.filter(x=>x.bad).length:null},
+   counts:{candidates:observed?pool.length:null,focused:observed&&(focused||!pool.some(c=>c.focused===true||c.focused===1))?focused:null,signals:observed&&Array.isArray(state.signals)?state.signals.length:null,risk:observed?rows.filter(x=>x.bad).length:null},
    strategies:[{id:'fourteen',label:'十四条选股',count:rules?.date?number(rules.count):null,note:rules?.date?text(rules.date):'尚无独立证据'},
     {id:'bazi',label:'八字口诀',count:observed?rows.filter(x=>x.bazi).length:null,note:'候选池已评估数'},
     {id:'gpt',label:'GPT 五策略',count:null,note:'请在研究台独立验证'},

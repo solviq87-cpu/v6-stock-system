@@ -81,3 +81,11 @@ test('independent desktop and mobile responsive selection keeps the three-period
  assert.match(css,/\.period-tabs\{display:grid/);
  assert.match(css,/prefers-reduced-motion:reduce/);
 });
+
+test('legacy mobile HTTP keeps the complete 904022c8 published wash client independently of recovery bytes',()=>{
+ const render=require('../src/server/legacy-mobile-document');
+ const document=render(file('public/mobile.html'));
+ assert.equal(blobHash(document),'4577b1e0d3e33ba8b176d660244c2beb158ec945');
+ assert.match(document.toString(),/\/api\/wash-trend\/published\?board=/);
+ assert.throws(()=>render(Buffer.from('missing legacy block')),/unavailable/);
+});

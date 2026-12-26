@@ -42,7 +42,15 @@ async function capture(){
  const sourceSha=git(['rev-parse','--verify','HEAD']).toString().trim(),treeSha=git(['rev-parse','HEAD^{tree}']).toString().trim();
  if(!SHA.test(sourceSha)||!SHA.test(treeSha))throw Error('invalid-source-identity');
  const runtimePaths=runtimeRootConfigPaths(git(['ls-tree','-r','-z','--full-tree',sourceSha,'--','V6_BO']));
- const files=[...new Set([...fixed,...runtimePaths])].map(name=>exactFile(sourceSha,name));
+ // The recovery UI has its own immutable approval, independent of Nova.
+ // Check the original test against committed bytes before building the handoff.
+ // Keep old receipts comparable without making the old format claim this check.
+ const parity='V6_BO/tests/research-cache-version-parity.test.js';
+ const recovery=['V6_BO/public/index.html','V6_BO/public/mobile.html','V6_BO/public/assets/app.js',
+  parity,'V6_BO/tests/fixtures/ui-homepage-approved-baseline-20261115.json'];
+ const files=[...new Set([...fixed,...recovery,...runtimePaths])].map(name=>exactFile(sourceSha,name));
+ const env={...process.env};delete env.NODE_TEST_CONTEXT;
+ execFileSync(process.execPath,['--test',parity],{cwd:ROOT,env,timeout:30000,stdio:'pipe'});
  const {sourceVersions}=require('../src/core/release-provenance');
  const versions=sourceVersions(path.join(ROOT,'V6_BO'));
  if(!versions.compatible)throw Error('original-version-contract-failed');

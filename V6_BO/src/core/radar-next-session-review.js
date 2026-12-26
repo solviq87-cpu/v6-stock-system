@@ -1,4 +1,5 @@
 'use strict';
+const {isPublicDiscovery}=require('./intraday-discoveries');
 // A descriptive price observation bound to the original public discovery.
 // Neither another selection ledger nor a fill/return is used as its anchor.
 const {projectPublicLifecycle}=require('./radar-public-lifecycle');
@@ -12,7 +13,7 @@ const stateOf=r=>r?.evidence?.inputs?.metrics?.opportunityRadar;
 const same=(a,b)=>a&&b&&Object.keys(a).length===Object.keys(b).length&&Object.keys(b).every(k=>a[k]===b[k]);
 const boundary=day=>Date.parse(day+'T15:10:00+08:00');
 function freezeReviewAnchor(state,quote,{eligible=false}={}){
- if(eligible!==true||state?.publicMarketDiscovery!==true||state.revision!==1||state.kind!=='observed'||
+ if(eligible!==true||!isPublicDiscovery(state)||state.revision!==1||state.kind!=='observed'||
   !codeOk(state.code)||!hash(state.rootSignalId)||quote?.code!==state.code||quote.priceBasis!=='unadjusted'||
   !positive(state.firstPrice)||quote.price!==state.firstPrice||!text(state.firstSource)||quote.quoteSource!==state.firstSource||
   quote.quoteAt!==state.firstQuoteAt||![state.firstQuoteAt,quote.receivedAt,state.firstDiscoveredAt,state.observedAt].every(time)||
@@ -23,7 +24,7 @@ function freezeReviewAnchor(state,quote,{eligible=false}={}){
   price:state.firstPrice,source:state.firstSource,priceBasis:'unadjusted'};
 }
 function originalBinding(root,records,day,code){
- const entries=records.filter(r=>{const s=stateOf(r);return s?.publicMarketDiscovery===true&&s.rootSignalId===root.rootSignalId&&
+ const entries=records.filter(r=>{const s=stateOf(r);return isPublicDiscovery(s)&&s.rootSignalId===root.rootSignalId&&
   root.timeline.some(t=>t.archiveId===r.evidence?.signalId&&t.revision===s.revision);});
  const first=entries.find(r=>stateOf(r).revision===1),s=stateOf(first),a=s?.firstReviewAnchor,e=first?.evidence,q=e?.quote;
  // The archived quote is the original narrow envelope; priceBasis must have
@@ -36,13 +37,17 @@ function originalBinding(root,records,day,code){
  const raw=s.strategyEvidence,version=s.strategyVersion;
  let rules=null;
  if(text(version)&&Array.isArray(raw)&&raw.length<=24&&raw.every(h=>text(h?.id)&&h.version===version&&
-  h.source===a.source&&h.quoteAt===a.quoteAt&&h.firstSeenAt===a.discoveredAt)){
+  h.source===a.source&&h.quoteAt===a.quoteAt&&h.firstSeenAt===a.discoveredAt&&
+  // Legacy journals omit price. A declared rule price cannot contradict
+  // the first public confirmation or be repaired using the target close.
+  (!Object.hasOwn(h,'price')||h.price===a.price)&&
+  (!Object.hasOwn(h,'code')||h.code===code)&&(!Object.hasOwn(h,'symbol')||h.symbol===code))){
   rules=[...new Set(raw.map(h=>h.id))].sort().map(id=>({id,version}));
  }
  return {anchor:a,archiveId:e.signalId,rules};
 }
 const unavailableStatuses=new Set(['calendar-unknown','pending-close','missing-bar','awaiting-review','invalid-bar','conflict',
- 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return']);
+ 'suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-present','corporate-action-unknown','invalid-return']);
 // Retain the very same validated, unadjusted target-session bar. The range
 // extrema are descriptive relative to the frozen discovery price; they do
 // not establish an intraday path, executable fill or portfolio drawdown.
@@ -72,7 +77,7 @@ function priceWindow(binding,due,events,until,reviewWindow){
   // The original window gate already checked this target bar's identity,
   // clocks and conflicting receipts. Missing attribution evidence must keep
   // performance unknown without hiding the prices actually in that archive.
-  if(['volume-unknown','corporate-action-unknown'].includes(w.status)&&w.changePct===null&&prices&&
+  if(['volume-unknown','corporate-action-present','corporate-action-unknown'].includes(w.status)&&w.changePct===null&&prices&&
    w.source===a.source&&time(w.receivedAt)&&w.receivedAt>=boundary(target)&&w.receivedAt<=until&&
    hash(w.archiveHash)&&hash(w.observationHash))result.priceObservation={
     scope:'original-target-session-ohlc',code:a.code,targetDay:target,source:w.source,priceBasis:'unadjusted',

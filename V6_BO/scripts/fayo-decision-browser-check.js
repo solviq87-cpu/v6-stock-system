@@ -319,8 +319,14 @@ async function run(){
      assert.equal(await page.locator('.fy-decision-card').count(),0,rejected+' never produces cards');
      assert.match(await page.locator('.fy-decision-empty').innerText(),/等待有效决策数据/);
      assert.match(await page.locator('.fy-brief-times').innerText(),/决策时点待核验/);
-     await page.getByText('市场简报与完整判断依据',{exact:true}).click();
-     assert.equal(await page.locator('.fy-brief-hero h2').innerText(),'等待决策数据');
+     // The shell can restore this disclosure after the previous rejected receipt.
+     const brief=page.locator('details.fy-market-brief');
+     const summary=brief.getByText('市场简报与完整判断依据',{exact:true});
+     await summary.waitFor({state:'visible'});
+     if(!await brief.evaluate(node=>node.open))await summary.click();
+     const headline=brief.locator('.fy-brief-hero h2');
+     await headline.waitFor({state:'visible'});
+     assert.equal(await headline.innerText(),'等待决策数据');
      report.rejections.push({path:viewport.path,case:rejected,text:await page.locator('.fy-decision-empty').innerText()});
     }
     mode='valid';phase('empty');await page.reload({waitUntil:'domcontentloaded'});

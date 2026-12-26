@@ -35,6 +35,23 @@ function validateSettlement(e,{now=Date.now()}={}){
  if(e.kind==='delisting-cash'&&(e.shareDelta!==-e.expectedQuantity||e.expectedQuantity<=0||cash<0||basis!==-expectedBasis))throw Error('退市清算必须完整核销持股与成本');
  return e;
 }
+function settlementPnl(kind,cashDelta,basisCents){
+ if(kind==='delisting-cash')return storedAmount(sumCents(cashDelta,-basisCents));
+ if(kind==='cash-dividend'||kind==='fractional-cash')return storedAmount(cashDelta);
+ if(kind==='share-distribution'||kind==='rights-subscription')return 0;
+ return null;
+}
+// A local request id is not an entitlement. A different source record may
+// represent a separate installment. Conflicting amounts need reconciliation.
+function entitlementKey(e) {
+ const fields=[e?.provider,e?.sourceRecordId,e?.actionId,e?.symbol,e?.effectiveDate,e?.kind];
+ if(!fields.every(x=>typeof x==='string'&&x.trim()))return null;
+ return JSON.stringify(fields.map(x=>x.trim()));
+}
+function requireNewEntitlement(events,event){
+ const id=entitlementKey(event);
+ if(id&&events.some(e=>entitlementKey(e)===id))throw Error('同一来源权益分项已记账，请核对原件，禁止重复入账');
+}
 function applySettlement(account,e,options={}){
  validateSettlement(e,options);const before=account.positions[e.symbol]||{quantity:0,lots:[]};
  validatePositionQuantities(before);
@@ -48,10 +65,10 @@ function applySettlement(account,e,options={}){
  if(e.shareDelta>0){p.lots.push({buyDate:e.effectiveDate,sellableDate:e.effectiveDate,quantity:e.shareDelta,price:e.basisDelta/e.shareDelta,fee:0,cost:basisDelta/100,sourceActionId:e.eventId,sourceEventId:p.lots.length===1?p.lots[0].sourceEventId:null});p.quantity=nextQuantity;}
  if(e.shareDelta<0){p.quantity=0;p.lots=[];p.sellable=0;}
  p.sellable=p.lots.filter(l=>l.sellableDate?l.sellableDate<=e.effectiveDate:l.buyDate<e.effectiveDate).reduce((n,l)=>n+l.quantity,0);next.positions[e.symbol]=p;
- const record={...e,cashDelta:cashDelta/100,basisDelta:basisDelta/100,realizedPnl:e.kind==='delisting-cash'?storedAmount(sumCents(cashDelta,-basisCents)):['cash-dividend','fractional-cash'].includes(e.kind)?cashDelta/100:0,requestHash:hash(e),verifiedExternal:false,amountContractVersion:1};
+ const record={...e,cashDelta:cashDelta/100,basisDelta:basisDelta/100,realizedPnl:settlementPnl(e.kind,cashDelta,basisCents),requestHash:hash(e),verifiedExternal:false,amountContractVersion:1};
  return {account:next,record};
 }
-module.exports={validateSettlement,applySettlement,cents};
+module.exports={validateSettlement,applySettlement,cents,requireNewEntitlement};
 // Inspect stored facts without replay, normalization, inferred opening basis or
 // writes. Unversioned historical records are never certified as the new writer.
 function inspectSettlementAmounts(events=[]){
@@ -62,6 +79,7 @@ function inspectSettlementAmounts(events=[]){
   if(protect)result.requiresProtection=true;
   if(result.diagnostics.length<25)result.diagnostics.push({eventId:typeof e?.eventId==='string'?e.eventId.slice(0,100):null,reason});else result.diagnosticsTruncated=true;
  };
+ const seenRights=new Set();
  for(const e of events){
   result.checked++;
   if(e?.amountContractVersion===undefined)result.legacyUnversioned++;else if(e.amountContractVersion===1)result.strictV1++;else{note(e,'UNSUPPORTED_AMOUNT_CONTRACT_VERSION',false);continue;}
@@ -69,6 +87,11 @@ function inspectSettlementAmounts(events=[]){
   try{cash=cents(e.cashDelta);basis=cents(e.basisDelta);if(e.kind==='delisting-cash'||e.amountContractVersion===1)expected=cents(e.expectedCostBasis);}catch{note(e,'STORED_AMOUNT_NOT_SAFE_INTEGER_CENTS',false,e?.amountContractVersion===1);continue;}
   if(e.kind==='rights-subscription'&&basis!==-cash)note(e,'RIGHTS_CASH_BASIS_CENT_MISMATCH',true);
   else if(e.kind==='delisting-cash'&&basis!==-expected)note(e,'DELISTING_BASIS_CENT_MISMATCH',true);
+  else {
+   const key=entitlementKey(e);
+   if(key&&seenRights.has(key))note(e,'DUPLICATE_SOURCE_ENTITLEMENT',true);
+   if(key)seenRights.add(key);
+  }
  }
  result.status=result.contradictions?'conflict':result.unknown?'unknown':result.legacyUnversioned?'legacy-unversioned-amounts-only':result.strictV1?'strict-v1-amounts-only':'not-applicable';
  return result;
@@ -78,6 +101,12 @@ module.exports.inspectSettlementAmounts=inspectSettlementAmounts;
 // quantities must fail rather than be rescaled to improve a backtest result.
 function applyResearchSettlements({cash,positions,events=[],day,date,quantityKey='shares',basisKey='costBasis'}){
  const flows=[],realizations=[];
+ const rights=new Set();
+ for(const e of events.filter(x=>x.effectiveDate===date)){
+  const k=entitlementKey(e);
+  if(k&&rights.has(k))throw Error('研究权益结算表重复来源分项');
+  if(k)rights.add(k);
+ }
  for(const e of events.filter(e=>e.effectiveDate===date)){
   const present=positions.has(e.symbol),p=positions.get(e.symbol);
   const quantity=present?p?.[quantityKey]:0,basis=present?p?.[basisKey]:0;
@@ -93,6 +122,39 @@ function applyResearchSettlements({cash,positions,events=[],day,date,quantityKey
  }
  return {cash,flows,realizations};
 }
-function validateSettlementTable(events,{now=Date.now()}={}){if(events==null)return;if(!Array.isArray(events)||events.length>10000)throw Error('权益结算表无效');const ids=new Set();for(const e of events){validateSettlement(e,{now});if(ids.has(e.eventId))throw Error('权益结算事件ID重复');ids.add(e.eventId);}}
+function validateSettlementTable(events,{now=Date.now()}={}){if(events==null)return;if(!Array.isArray(events)||events.length>10000)throw Error('权益结算表无效');const ids=new Set(),rights=new Set();
+ for(const e of events){
+  validateSettlement(e,{now});
+  if(ids.has(e.eventId))throw Error('权益结算事件ID重复');
+  const k=entitlementKey(e);
+  if(rights.has(k))throw Error('权益结算表重复来源分项');
+  rights.add(k);ids.add(e.eventId);
+ }
+}
 module.exports.applyResearchSettlements=applyResearchSettlements;
 module.exports.validateSettlementTable=validateSettlementTable;
+
+// Aggregate the authoritative statements separately from fills. A dividend
+// must never add a trade or make a synthetic fill eligible for learning.
+function settlementTotals(events=[]){
+ const proof=inspectSettlementAmounts(events);
+ if(proof.requiresProtection||proof.unknown)return null;
+ const seen=new Set(),shares=new Map();
+ let cash=0,realized=0;
+ for(const event of events){
+  if(!event.eventId||seen.has(event.eventId)||!/^\d{6}$/.test(event.symbol)||
+     !Number.isSafeInteger(event.shareDelta)||!Number.isFinite(event.realizedPnl))return null;
+  if(event.kind==='delisting-cash'&&!Number.isFinite(event.expectedCostBasis))return null;
+  const amount=cents(event.cashDelta);
+  const basis=event.kind==='delisting-cash'?cents(event.expectedCostBasis):0;
+  if(event.realizedPnl!==settlementPnl(event.kind,amount,basis))return null;
+  seen.add(event.eventId);
+  const quantity=(shares.get(event.symbol)||0)+event.shareDelta;
+  if(!Number.isSafeInteger(quantity))return null;
+  shares.set(event.symbol,quantity);
+  cash=sumCents(cash,amount);
+  realized=sumCents(realized,cents(event.realizedPnl));
+ }
+ return {count:seen.size,cash:storedAmount(cash),realized:storedAmount(realized),shares};
+}
+module.exports.settlementTotals=settlementTotals;

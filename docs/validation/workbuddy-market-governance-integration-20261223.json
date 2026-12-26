@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261223-04",
+  "date": "2026-12-23",
+  "base": "c82505631c3ec60f2d92276f44a3a3a026297738",
+  "parentCommit": "7bd3ab6f329c655325172d7916f542bb424b9c76",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "scope": "清单③：把来源覆盖审计与规范行情视图接入原市场提交、状态/诊断接口和 Muse；修复联调发现的 Windows 目录同步兼容缺陷",
+  "taskRefs": [
+    "清单③来源覆盖必须绑定证券代码、来源、原始报价时钟、接收时钟、首次可知时点、交易日、批次、单位与复权身份",
+    "清单③规范数值、真实缺失、陈旧、冲突、主源失败与未派发保持分列",
+    "清单③不得新增取数器、调度器、缓存、第二份行情存储或独立验收分母",
+    "执行指令：真实接入现有业务消费者，隔离联调不冒充生产验收"
+  ],
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "differences": [
+    "market-batch-evidence.commit 在原发布回执上生成 quoteGovernance，只读复用原 rows/roster/acquisition；异常时显式 unavailable，不改变 prepared/basePrepared、报价准入、评分、通知或交易权限",
+    "market-governance-projection.js 复用 quote-observation-view、source-coverage-audit 和 normalized-quote-view，输出来源覆盖、规范缺值、未解析上游、重复、冲突及同批一致性聚合，不输出逐股价格明细",
+    "server.js 的 /api/state 与 /api/diag 仅在 snapshotVersion 和 stockSnapshotAt 均对应当前股票快照时提供同一投影；重复读取沿用原 publishedAt，不把旧发布刷新为当前行情",
+    "Muse acquisitionPanel 消费原回执投影，并在同版本时回退到 state.marketQuoteGovernance；无投影明确显示未提供，不授予实时、交易或最终成交量认证",
+    "normalized-quote-view.js 的最终成交量门禁增加 originClock <= receivedAt <= firstKnownAt 与既有 assessDailyBarFinality usable 条件；上午报价、估算量、15:09:59、时钟倒序和缺量均不能凭布尔标志通过",
+    "settings-paths.js 仅在 Windows 对目录 fsync 返回 EPERM/EINVAL/EISDIR 时接受平台不支持事实；文件 fsync、替换读回和 EIO 等真实故障仍强制并保留回滚",
+    "未修改 dev/main、PR #1149 原分支、正式台账、通知、生产账户、交易或部署"
+  ],
+  "businessConsumers": {
+    "producer": "V6_BO/src/core/market-batch-evidence.js commit(...)",
+    "http": ["/api/state", "/api/diag"],
+    "ui": "V6_BO/public/nova/muse-live.js acquisitionPanel()/quoteGovernanceReadout()",
+    "reusedModules": [
+      "src/core/quote-observation-view.js",
+      "src/core/source-coverage-audit.js",
+      "src/core/normalized-quote-view.js",
+      "src/core/a-share-calendar.js"
+    ],
+    "notYetClaimed": "候选因子登记仍待接入原预注册研究链；本批不声称完成该集成"
+  },
+  "isolatedHttpEvidence": {
+    "mode": "真实 server.js 临时副本 + 合成账号 + 明确合成行情 + 禁止外网 + replica 只读角色",
+    "checks": [
+      "/api/state 顶层及 marketAcquisition 内嵌投影一致",
+      "/api/diag 与 /api/state 投影一致",
+      "编辑与只读会话读取相同公开聚合",
+      "重复读取 publishedAt 不变",
+      "另一 snapshotVersion 的投影在两个接口均被拒绝",
+      "实际 served /nova/muse-live.js 包含同源消费和顶层回退",
+      "聚合不包含合成证券名称、逐股价格数组或冲突明细"
+    ],
+    "realProviderSample": false,
+    "productionAcceptance": false,
+    "note": "replica 避免 Windows 无 util-linux flock 时的账户收养，并进一步禁止通知和交易写入；未伪造锁成功"
+  },
+  "publicQuoteProbe": {
+    "module": "src/core/public-quote-probe.js probePublicQuotes(...)",
+    "code": "600000",
+    "provider": "tencent",
+    "generatedAt": 1798020135417,
+    "status": "unavailable",
+    "failureKind": "state-unavailable",
+    "retried": false,
+    "quoteReturned": false,
+    "probeOnly": true,
+    "paidServicesUsed": false,
+    "verifiedLive": false,
+    "canTrade": false,
+    "note": "既有公开地址的一次性有界检查未获得有效样本；未据此生成行情投影，真实样本联调保留阻塞"
+  },
+  "targetedTests": [
+    {
+      "command": "node --test tests/source-coverage-audit.test.js tests/normalized-quote-view.test.js tests/candidate-factor-registry.test.js tests/market-governance-projection.test.js tests/market-batch-evidence.test.js tests/muse-brief-scope.test.js tests/diag-snapshot-health.test.js tests/market-governance-http.test.js tests/settings-paths-windows.test.js",
+      "workspace": "以远端 7bd3ab6f329c655325172d7916f542bb424b9c76 为基线的干净工作树",
+      "tests": 143,
+      "pass": 143,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 44297.3712
+    }
+  ],
+  "counterexamples": [
+    "缺接收时钟不冒充新鲜报价",
+    "主源失败、未派发和证据未知分别保留",
+    "跨名册覆盖核算被拒绝",
+    "重复及来源/价格冲突不采用最后写入覆盖",
+    "复权混用不自动修复",
+    "快照版本不匹配时 HTTP 不输出投影"
+  ],
+  "knownLocalEnvironmentLimits": [
+    "Windows 无 util-linux flock，主实例账户收养不能在本机联调；本批仅运行真实 replica 只读服务，原 Linux 账户锁门禁仍需 CI",
+    "access-settings-authority.test.js 全文件在 Windows 仍有 POSIX mode 与 symlink 权限前置失败，未计为通过；完整原门禁由 Linux CI 复核",
+    "本批没有真实免费行情样本或生产验收结论"
+  ],
+  "ci": "推送后核对准确 SHA、真实执行和条件跳过；跳过不计通过，最终仍须通过原完整 Linux 门禁",
+  "rollback": "回退独立候选分支上的本批提交即可；不改 dev/main、正式签收或生产",
+  "signoff": "不自行签收，交原负责人复核"
+}

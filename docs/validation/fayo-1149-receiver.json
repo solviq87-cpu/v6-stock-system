@@ -1,0 +1,32 @@
+{
+  "receipts": [
+    {
+      "role": "edit",
+      "width": 390,
+      "revision": 2,
+      "priority": 2,
+      "focus": [
+        "600519"
+      ],
+      "status": "available"
+    },
+    {
+      "role": "view",
+      "width": 1440,
+      "revision": 4,
+      "priority": 1,
+      "focus": [
+        "002077"
+      ],
+      "status": "available"
+    }
+  ],
+  "isolated": true,
+  "readback": true,
+  "denied": [
+    "anonymous",
+    "invalid",
+    "duplicate-day",
+    "stale"
+  ]
+}

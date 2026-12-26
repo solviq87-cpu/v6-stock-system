@@ -1,0 +1,61 @@
+{
+  "day": "2026-12-22",
+  "centralUnavailable": [
+    "5e3ccb91462789ad9b4cb9004e917a8120812ccd7948cba3216a6da64f3353b8",
+    "1a14bc2705a38c0bdb985f0189bc7fda8a39e806a67f5ff9c78e5be302a1dbed",
+    "e6565aa1ef5fafdab8e9ad7aff9d5ba918002bd6aae6b78130eb8224d523f4b9",
+    "6ffa61d2e8c4563cc531d58278970f34d3b288f6365c8376933a3c70cc61fb3f",
+    "9d5d7b47a670063ec82546e732abf92dd1a60c4e05c88eae087716f9ef345d22"
+  ],
+  "independentHashes": [
+    "06fd41bd6d640c5ede8fa02ee4fcc884496b7f579ba34ed24d0587046fa6f1e4",
+    "68dd3348611adb471602abf9c21b96871c1827c4e823d5ebf2d2266a57f24a27",
+    "79cf896329823c56bc99b073f87ae84e99006c694e506386cb89b367a12d1e31",
+    "fb73714b0f95d5a3be0183170f3ebead8be28dae392b0d2b590a7820ef8d17fe"
+  ],
+  "views": [
+    {
+      "width": 1440,
+      "entries": [
+        "reviewSelections",
+        "reviewContinuity",
+        "reviewStrategies",
+        "reviewWatch",
+        "reviewArchive"
+      ],
+      "versions": 27,
+      "strategySummary": "独立策略 · 成熟证据\n\n仅含实际发布的原信号，不代表全市场扫描覆盖。各原规则、版本、来源及期限分别保留；不作策略排名。\n\n部分证据待核验 · 查阅截止 2026/12/22 17:28:44\n\n2026-10-28 至 2026-12-22 · 独立发布样本 48 · 已读 40 / 40 日 · 无发布冻结 38 日 · 不可读 0 日 · 原身份缺失 ",
+      "visibleGroups": 6,
+      "cards": [
+        "C23",
+        "C37"
+      ],
+      "dateReset": true,
+      "extraMenuQueries": 0
+    },
+    {
+      "width": 390,
+      "entries": [
+        "reviewSelections",
+        "reviewContinuity",
+        "reviewStrategies",
+        "reviewWatch",
+        "reviewArchive"
+      ],
+      "versions": 27,
+      "strategySummary": "独立策略 · 成熟证据\n\n仅含实际发布的原信号，不代表全市场扫描覆盖。各原规则、版本、来源及期限分别保留；不作策略排名。\n\n部分证据待核验 · 查阅截止 2026/12/22 17:29:02\n\n2026-10-28 至 2026-12-22 · 独立发布样本 48 · 已读 40 / 40 日 · 无发布冻结 38 日 · 不可读 0 日 · 原身份缺失 ",
+      "visibleGroups": 6,
+      "cards": [
+        "C23",
+        "C37"
+      ],
+      "dateReset": true,
+      "extraMenuQueries": 0
+    }
+  ],
+  "viewerPrivateQueries": 0,
+  "live": false,
+  "realPhone": false,
+  "notifications": 0,
+  "archivesUnchanged": true
+}

@@ -1,0 +1,306 @@
+{
+  "original": {
+    "inventory": {
+      "day": "2026-12-21",
+      "provider": "tx",
+      "requested": 3031,
+      "retained": 83,
+      "received": 0,
+      "missing": 0,
+      "paused": false,
+      "pauseReason": null,
+      "failures": {},
+      "examples": [],
+      "shared": 34,
+      "quarantined": 0,
+      "bySource": {
+        "tx": 74,
+        "ths": 9
+      },
+      "inspect": true,
+      "remaining": 2948
+    },
+    "sources": {
+      "ths": 9,
+      "tx": 74
+    },
+    "snapshotId": "8647c4699c6a1078f952a59c",
+    "priorDay": "2026-12-18",
+    "evaluated": 83,
+    "missingHistory": 2948,
+    "invalidHistory": 0,
+    "archiveHash": "49c4d40028fc4240f8aff844c9633441468956274e7e676f7cd026ebe7509b18",
+    "shadowQuarantined": true
+  },
+  "reversed": {
+    "inventory": {
+      "day": "2026-12-21",
+      "provider": "tx",
+      "requested": 3031,
+      "retained": 83,
+      "received": 0,
+      "missing": 0,
+      "paused": false,
+      "pauseReason": null,
+      "failures": {},
+      "examples": [],
+      "shared": 34,
+      "quarantined": 0,
+      "bySource": {
+        "tx": 74,
+        "ths": 9
+      },
+      "inspect": true,
+      "remaining": 2948
+    },
+    "sources": {
+      "ths": 9,
+      "tx": 74
+    },
+    "snapshotId": "9411da411e41e6888bedce0d",
+    "priorDay": "2026-12-18",
+    "evaluated": 83,
+    "missingHistory": 2948,
+    "invalidHistory": 0,
+    "archiveHash": "f8a9e5a89807c6fc4e70e4021f3ad3000e41e4f94b50365b6e5fc740cf88dd7a",
+    "shadowQuarantined": true
+  },
+  "browser": {
+    "views": [
+      {
+        "role": "edit",
+        "rankRanges": {
+          "600797": [
+            1,
+            5574
+          ],
+          "600376": [
+            3,
+            5576
+          ],
+          "600410": [
+            2,
+            5575
+          ],
+          "600519": [
+            8,
+            5581
+          ],
+          "600276": [
+            5,
+            5578
+          ],
+          "600000": [
+            9,
+            5582
+          ],
+          "601318": [
+            6,
+            5579
+          ]
+        },
+        "width": 1440,
+        "scores": 79,
+        "matches": 40,
+        "common": [
+          "000555",
+          "000572",
+          "000676",
+          "000678",
+          "000721",
+          "000823",
+          "002009",
+          "002017",
+          "002031",
+          "002045",
+          "002119",
+          "002139",
+          "002163",
+          "002164",
+          "002197",
+          "002212",
+          "002268",
+          "002432",
+          "002467",
+          "002520",
+          "002530",
+          "002579",
+          "002617",
+          "002642",
+          "002724",
+          "002931",
+          "600127",
+          "600261",
+          "600396",
+          "600658",
+          "600797",
+          "600868",
+          "600877",
+          "603080",
+          "603112",
+          "603191",
+          "603232",
+          "603667"
+        ],
+        "anonymousDenied": true,
+        "unsupported": 405,
+        "invalidScopes": 4,
+        "wrongCursors": 2,
+        "retryStable": true,
+        "pages": {
+          "scores": 2,
+          "matches": 1
+        },
+        "label": "本批复算 83 只 · 已知命中 40 只 · 条件命中 40 次",
+        "signals": 40,
+        "missingRejected": [
+          "snapshotId",
+          "totalScanned",
+          "totalStocks",
+          "totalSignals",
+          "hasMore",
+          "nextCursor",
+          "items",
+          "id",
+          "text",
+          "liveCertified"
+        ],
+        "scoreVersion": "b908210ec8b8dc220c7db0ff77a4689c194515a714b94dc099d2b215a39fb04a",
+        "rowsHash": "efe6daf449876d2056d4a1b83e0183a613f02c20c4bf97db968830a0a81abdbe"
+      },
+      {
+        "role": "view",
+        "rankRanges": {
+          "600797": [
+            1,
+            5574
+          ],
+          "600376": [
+            3,
+            5576
+          ],
+          "600410": [
+            2,
+            5575
+          ],
+          "600519": [
+            8,
+            5581
+          ],
+          "600276": [
+            5,
+            5578
+          ],
+          "600000": [
+            9,
+            5582
+          ],
+          "601318": [
+            6,
+            5579
+          ]
+        },
+        "width": 390,
+        "scores": 79,
+        "matches": 40,
+        "common": [
+          "000555",
+          "000572",
+          "000676",
+          "000678",
+          "000721",
+          "000823",
+          "002009",
+          "002017",
+          "002031",
+          "002045",
+          "002119",
+          "002139",
+          "002163",
+          "002164",
+          "002197",
+          "002212",
+          "002268",
+          "002432",
+          "002467",
+          "002520",
+          "002530",
+          "002579",
+          "002617",
+          "002642",
+          "002724",
+          "002931",
+          "600127",
+          "600261",
+          "600396",
+          "600658",
+          "600797",
+          "600868",
+          "600877",
+          "603080",
+          "603112",
+          "603191",
+          "603232",
+          "603667"
+        ],
+        "anonymousDenied": true,
+        "unsupported": 405,
+        "invalidScopes": 4,
+        "wrongCursors": 2,
+        "retryStable": true,
+        "pages": {
+          "scores": 2,
+          "matches": 1
+        },
+        "label": "本批复算 83 只 · 已知命中 40 只 · 条件命中 40 次",
+        "signals": 40,
+        "missingRejected": [
+          "snapshotId",
+          "totalScanned",
+          "totalStocks",
+          "totalSignals",
+          "hasMore",
+          "nextCursor",
+          "items",
+          "id",
+          "text",
+          "liveCertified"
+        ],
+        "scoreVersion": "b908210ec8b8dc220c7db0ff77a4689c194515a714b94dc099d2b215a39fb04a",
+        "rowsHash": "efe6daf449876d2056d4a1b83e0183a613f02c20c4bf97db968830a0a81abdbe"
+      }
+    ],
+    "day": "2026-12-21",
+    "snapshot": "9411da411e41e6888bedce0d",
+    "counts": {
+      "roster": 5582,
+      "observed": 5574,
+      "unobserved": 8,
+      "outsideBoard": 0,
+      "excludedByPolicy": 2543,
+      "missingCapital": 0,
+      "missingHistory": 2948,
+      "invalidHistory": 0,
+      "evaluated": 83,
+      "prescreened": 566,
+      "scored": 79,
+      "rankingCut": 1458,
+      "matched": 40,
+      "marketTurnoverInputs": 9,
+      "turnoverInputs": 5
+    },
+    "historicalOnly": true,
+    "physicalDevice": false,
+    "pushCalls": 0
+  },
+  "order": [
+    "ths-close",
+    "tx-paging",
+    "supplement"
+  ],
+  "reversedOrder": [
+    "tx-paging",
+    "ths-close",
+    "supplement"
+  ]
+}

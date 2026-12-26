@@ -10,14 +10,16 @@ const root = path.resolve(__dirname, '..');
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const audit = fs.readFileSync(path.join(root, '_test_logic_audit.js'), 'utf8');
 
-function check(source, configSource) {
+function check(source, configSource, feed, zt, writer, holdings) {
   const messages = [];
   let code = null;
   // 原检查脚本原样执行，只替换它读到的server字节；其余真实模块均保持，绝不执行正式服务。
   const io = new Proxy(fs, {get(target, key) {
     if (key !== 'readFileSync') return Reflect.get(target, key);
-    return (file, ...options) => path.resolve(file) === path.join(root, 'server.js')
-      ? source : configSource!==undefined && path.resolve(file)===path.join(root,'src/server/user-config-store.js')
+    return (file, ...options) => writer!==undefined && path.resolve(file)===path.join(root,'src/server/settings-paths.js') ? writer
+      : holdings!==undefined && path.resolve(file)===path.join(root,'holdings.js') ? holdings
+      : path.resolve(file) === path.join(root, 'server.js')
+      ? source : zt!==undefined && path.resolve(file)===path.join(root,'ztpre.js') ? zt : feed !== undefined && path.resolve(file)===path.join(root, 'em.js') ? feed : configSource!==undefined && path.resolve(file)===path.join(root,'src/server/user-config-store.js')
         ? configSource : fs.readFileSync(file, ...options);
   }});
   vm.runInNewContext(audit, {__dirname: root, require: name => name === 'fs' ? io : require(name),
@@ -39,8 +41,8 @@ test('actual legacy audit accepts the combined current dispatch interfaces witho
 });
 
 test('actual legacy audit still rejects a missing await on its original global task', () => {
-  const source = changed(server, "guard('allStocks', async () => { if (isTradingTime()) await refreshAllStocks(); })",
-    "guard('allStocks', async () => { if (isTradingTime()) refreshAllStocks(); })");
+  const source = changed(server, "guard('allStocks', async () => {\n    if (marketDisplaySession().minute!==690 && isTradingTime()) await refreshAllStocks();\n  })",
+    "guard('allStocks', async () => {\n    if (marketDisplaySession().minute!==690 && isTradingTime()) refreshAllStocks();\n  })");
   const result = check(source);
   assert.equal(result.code, 1);
   assert.ok(result.failures.some(message => message.includes('allStocks: refreshAllStocks')));
@@ -76,8 +78,8 @@ test('actual legacy audit rejects removal of the sector shared guard under the t
   assert.ok(result.failures.some(message=>message.includes('模块 sectors 走 _g 防重入')));
 });
 test('actual legacy audit rejects a traced timer that bypasses its observation wrapper', () => {
-  const result=check(changed(server, "function tracedInterval(name,fn,ms){return setInterval(_scheduleTrace.wrap(name,fn,ms),ms);}",
-    "function tracedInterval(name,fn,ms){return setInterval(fn,ms);}"));
+  const result=check(changed(server, "function tracedInterval(name,fn,ms,schedule=setInterval){return schedule(_scheduleTrace.wrap(name,fn,ms),ms);}",
+    "function tracedInterval(name,fn,ms,schedule=setInterval){return schedule(fn,ms);}"));
   assert.equal(result.code,1);
   assert.ok(result.failures.some(message=>message.includes('模块 sectors 走 _g 防重入')));
 });
@@ -114,4 +116,55 @@ test('legacy atomic journal gate rejects bypass, wrong file, comment decoy and p
 test('legacy atomic audit rejects a non-atomic push-log writer after original preservation',()=>{
  const result=check(changed(server, 'atomicWrite(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf(\'pushLog\'))))', 'fs.writeFileSync(PUSH_LOG_FILE, JSON.stringify(PUSH_LOG.slice(0, dataCapOf(\'pushLog\'))))'));
  assert.equal(result.code,1);assert.ok(result.failures.some(message=>message.includes('pushlog.json 走原子写')));
+});
+
+test('audit rejects silent zero substitution at either turnover boundary', () => {
+  const feed = fs.readFileSync(path.join(root, 'em.js'), 'utf8');
+  for (const altered of [
+    changed(feed, 'turnover: observed(d.hs),', 'turnover: +d.hs || 0,'),
+    changed(feed, 'return Number.isFinite(n) && n >= 0 ? n : null;', 'return Number.isFinite(n) && n >= 0 ? n : 0;')
+  ]) {
+    const result = check(server, undefined, altered);
+    assert.equal(result.code, 1);
+    assert.ok(result.failures.some(m => m.includes('turnover 主源')));
+  }
+  const review = check(changed(server, 'turnover: Number.isFinite(z.turnover) ? +z.turnover.toFixed(1) : null,',
+    'turnover: +(Number(z.turnover) || 0).toFixed(1),'));
+  assert.equal(review.code, 1);
+  assert.ok(review.failures.some(m => m.includes('复盘取值')));
+});
+
+test('legacy audit detects loss of durable pattern writer and corrupted archive protection',()=>{
+  const original=fs.readFileSync(path.join(root,'ztpre.js'),'utf8');
+  for(const [before,after,label] of [
+    ['.atomicWrite(DB_FILE,','.writeFileSync(DB_FILE,','ztpre.js 原子写'],
+    ["throw Error('形态库损坏，已停写并保留原档')",'return newDb()','ztpre.js 解析失败留档']
+  ]){
+    const result=check(server,undefined,undefined,changed(original,before,after));
+    assert.equal(result.code,1);
+    assert.ok(result.failures.some(message=>message.includes(label)));
+  }
+});
+
+test('shared snapshot audit rejects missing staging, rename, durability, readback and detached callers',()=>{
+ const writer=fs.readFileSync(path.join(root,'src/server/settings-paths.js'),'utf8');
+ for(const step of ["io.openSync(temp, 'wx', 0o600)",'io.writeFileSync(fd, text)','io.fsyncSync(fd)',
+  'io.readFileSync(temp).equals(expected)','io.renameSync(temp, file)','syncDirectory(io, dirFd)','io.readFileSync(file).equals(expected)']){
+  const pos=writer.indexOf(step,writer.indexOf('function writePrivateSettings('));
+  assert.ok(pos>0);
+  const bad=writer.slice(0,pos)+'false'+writer.slice(pos+step.length);
+  const result=check(server,undefined,undefined,undefined,bad);
+  assert.ok(result.failures.some(x=>x.includes('atomicWrite 用 rename')),step);
+  assert.ok(result.failures.some(x=>x.includes('审计流水原子写')),step);
+ }
+ const helperBypass=check(server,undefined,undefined,undefined,
+  changed(writer,'try { io.fsyncSync(fd); }','try { false; }'));
+ assert.equal(helperBypass.code,1);
+ assert.ok(helperBypass.failures.some(x=>x.includes('atomicWrite 用 rename')),'directory sync helper must retain its real fsync');
+ assert.ok(helperBypass.failures.some(x=>x.includes('审计流水原子写')),'directory sync helper bypass must fail shared consumers');
+ const ops=fs.readFileSync(path.join(root,'holdings.js'),'utf8');
+ assert.ok(check(server,undefined,undefined,undefined,writer,changed(ops,'writePrivateSettings(OPS_FILE','writeFileSync(OPS_FILE'))
+  .failures.some(x=>x.includes('审计流水原子写')));
+ assert.ok(check(changed(server,'writePrivateSettings(file,text,','writeFileSync(file,text,'))
+  .failures.some(x=>x.includes('定义 atomicWrite')));
 });

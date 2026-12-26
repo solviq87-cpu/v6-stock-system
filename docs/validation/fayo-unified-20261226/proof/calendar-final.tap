@@ -1,0 +1,834 @@
+TAP version 13
+# Subtest: A股日期在北京时间午夜切换，不依赖运行机器时区
+ok 1 - A股日期在北京时间午夜切换，不依赖运行机器时区
+  ---
+  duration_ms: 1.97953
+  type: 'test'
+  ...
+# Subtest: 进口历史数据允许北京时间已到当日但拒绝下一日或北京时间未到
+ok 2 - 进口历史数据允许北京时间已到当日但拒绝下一日或北京时间未到
+  ---
+  duration_ms: 4.286073
+  type: 'test'
+  ...
+# Subtest: 市场宽度的快照交易日与分析asOf使用相同北京时间口径
+ok 3 - 市场宽度的快照交易日与分析asOf使用相同北京时间口径
+  ---
+  duration_ms: 2.191068
+  type: 'test'
+  ...
+# Subtest: 东方财富采样日期使用A股所在市场日，不改变数据来源的未认证标记
+ok 4 - 东方财富采样日期使用A股所在市场日，不改变数据来源的未认证标记
+  ---
+  duration_ms: 2.705633
+  type: 'test'
+  ...
+# Subtest: 两套K线适配器拒绝未来日和未收盘当日K线，尊重24小时缓存限制
+ok 5 - 两套K线适配器拒绝未来日和未收盘当日K线，尊重24小时缓存限制
+  ---
+  duration_ms: 6.457582
+  type: 'test'
+  ...
+# Subtest: 市场覆盖率阈值必须为有限数，NaN不能绕过低覆盖率门禁
+ok 6 - 市场覆盖率阈值必须为有限数，NaN不能绕过低覆盖率门禁
+  ---
+  duration_ms: 0.661255
+  type: 'test'
+  ...
+# Subtest: 东方财富缺失市场代码或空白涨跌幅不得被静默当作有效零值
+ok 7 - 东方财富缺失市场代码或空白涨跌幅不得被静默当作有效零值
+  ---
+  duration_ms: 0.404389
+  type: 'test'
+  ...
+# Subtest: 东方财富采集超时参数必须有限且在有界范围内
+ok 8 - 东方财富采集超时参数必须有限且在有界范围内
+  ---
+  duration_ms: 14.790928
+  type: 'test'
+  ...
+# Subtest: shared calendar does not turn absent or coerced values into a market date
+ok 9 - shared calendar does not turn absent or coerced values into a market date
+  ---
+  duration_ms: 2.848759
+  type: 'test'
+  ...
+# Subtest: calendar date conversion and daily finality reject unrepresentable clocks
+ok 10 - calendar date conversion and daily finality reject unrepresentable clocks
+  ---
+  duration_ms: 0.887006
+  type: 'test'
+  ...
+# Subtest: all calendar entry points reject impossible dates while retaining leap day
+ok 11 - all calendar entry points reject impossible dates while retaining leap day
+  ---
+  duration_ms: 1.517124
+  type: 'test'
+  ...
+# Subtest: cross-midnight, cutoff and quote age remain separate research-only gates
+ok 12 - cross-midnight, cutoff and quote age remain separate research-only gates
+  ---
+  duration_ms: 1.10907
+  type: 'test'
+  ...
+# Subtest: initial unavailable calendar recovers without restarting
+ok 13 - initial unavailable calendar recovers without restarting
+  ---
+  duration_ms: 11.600055
+  type: 'test'
+  ...
+# Subtest: atomic calendar extension crosses year only with explicit sessions
+ok 14 - atomic calendar extension crosses year only with explicit sessions
+  ---
+  duration_ms: 3.240078
+  type: 'test'
+  ...
+# Subtest: invalid replacement and deletion invalidate the previous successful snapshot
+ok 15 - invalid replacement and deletion invalidate the previous successful snapshot
+  ---
+  duration_ms: 3.275721
+  type: 'test'
+  ...
+# Subtest: a same-size calendar correction with preserved mtime is not hidden by cache
+ok 16 - a same-size calendar correction with preserved mtime is not hidden by cache
+  ---
+  duration_ms: 4.093292
+  type: 'test'
+  ...
+# Subtest: changing the operator-selected file does not retain the former calendar
+ok 17 - changing the operator-selected file does not retain the former calendar
+  ---
+  duration_ms: 2.106882
+  type: 'test'
+  ...
+# Subtest: outcome eligibility follows corrected dates, never substitutes a later available bar
+ok 18 - outcome eligibility follows corrected dates, never substitutes a later available bar
+  ---
+  duration_ms: 4.90195
+  type: 'test'
+  ...
+# Subtest: HTTP partial success cannot supply daily history
+ok 19 - HTTP partial success cannot supply daily history
+  ---
+  duration_ms: 22.375216
+  type: 'test'
+  ...
+# Subtest: explicit noninteger HTTP status, contradictory ok and hidden redirect fail closed
+ok 20 - explicit noninteger HTTP status, contradictory ok and hidden redirect fail closed
+  ---
+  duration_ms: 2.672324
+  type: 'test'
+  ...
+# Subtest: invalid declared length or truncated raw document is not accepted
+ok 21 - invalid declared length or truncated raw document is not accepted
+  ---
+  duration_ms: 1.403132
+  type: 'test'
+  ...
+# Subtest: exact valid response length remains usable
+ok 22 - exact valid response length remains usable
+  ---
+  duration_ms: 4.358822
+  type: 'test'
+  ...
+# Subtest: invalid UTF8 in an otherwise ignored field preserves rejection evidence
+ok 23 - invalid UTF8 in an otherwise ignored field preserves rejection evidence
+  ---
+  duration_ms: 1.176912
+  type: 'test'
+  ...
+# Subtest: decimal lots become exact whole shares, not binary fractions
+ok 24 - decimal lots become exact whole shares, not binary fractions
+  ---
+  duration_ms: 1.082349
+  type: 'test'
+  ...
+# Subtest: fractional share and unsafe integer refuse the bar
+ok 25 - fractional share and unsafe integer refuse the bar
+  ---
+  duration_ms: 1.092875
+  type: 'test'
+  ...
+# Subtest: real zero remains zero and missing amount remains absent
+ok 26 - real zero remains zero and missing amount remains absent
+  ---
+  duration_ms: 0.55138
+  type: 'test'
+  ...
+# Subtest: regressing response clock blocks fallback even if a later reading recovers
+ok 27 - regressing response clock blocks fallback even if a later reading recovers
+  ---
+  duration_ms: 0.698642
+  type: 'test'
+  ...
+# Subtest: failed attempt without raw response has no fabricated receipt time
+ok 28 - failed attempt without raw response has no fabricated receipt time
+  ---
+  duration_ms: 1.264294
+  type: 'test'
+  ...
+# Subtest: explicit exchange cannot contradict known security prefix
+ok 29 - explicit exchange cannot contradict known security prefix
+  ---
+  duration_ms: 7.614794
+  type: 'test'
+  ...
+# Subtest: invalid civil timestamp cannot roll over into an accepted calendar receipt
+ok 30 - invalid civil timestamp cannot roll over into an accepted calendar receipt
+  ---
+  duration_ms: 1.529683
+  type: 'test'
+  ...
+# Subtest: timezone-free audit clock is not a historical availability proof
+ok 31 - timezone-free audit clock is not a historical availability proof
+  ---
+  duration_ms: 1.18901
+  type: 'test'
+  ...
+# Subtest: malformed and duplicate calendar source evidence is rejected
+ok 32 - malformed and duplicate calendar source evidence is rejected
+  ---
+  duration_ms: 4.069138
+  type: 'test'
+  ...
+# Subtest: nested calendar observation time cannot contradict or exceed audit time
+ok 33 - nested calendar observation time cannot contradict or exceed audit time
+  ---
+  duration_ms: 11.80092
+  type: 'test'
+  ...
+# Subtest: default checked-in calendar and real funds cache agree on the ten actual sessions
+ok 34 - default checked-in calendar and real funds cache agree on the ten actual sessions
+  ---
+  duration_ms: 58.390477
+  type: 'test'
+  ...
+# Subtest: twelve rows including a real closed weekend cannot conceal an absent open session
+ok 35 - twelve rows including a real closed weekend cannot conceal an absent open session
+  ---
+  duration_ms: 5.186269
+  type: 'test'
+  ...
+# Subtest: actual first-observed clock prevents premature calendar knowledge
+ok 36 - actual first-observed clock prevents premature calendar knowledge
+  ---
+  duration_ms: 8.7527
+  type: 'test'
+  ...
+# Subtest: BSE without bundled exchange evidence remains unknown even for a full sample
+ok 37 - BSE without bundled exchange evidence remains unknown even for a full sample
+  ---
+  duration_ms: 2.237799
+  type: 'test'
+  ...
+# Subtest: older explicit date uses retained original data but never fetches the latest fixed window
+ok 38 - older explicit date uses retained original data but never fetches the latest fixed window
+  ---
+  duration_ms: 7.396879
+  type: 'test'
+  ...
+# Subtest: outside the recorded annual calendar a later receipt cannot invent 2028 sessions
+ok 39 - outside the recorded annual calendar a later receipt cannot invent 2028 sessions
+  ---
+  duration_ms: 5.688615
+  type: 'test'
+  ...
+# Subtest: annual extension does not promote twelve stale rows to complete cross-year history
+ok 40 - annual extension does not promote twelve stale rows to complete cross-year history
+  ---
+  duration_ms: 41.20836
+  type: 'test'
+  ...
+# Subtest: focus trend must not count one repeated quote as three confirmations
+ok 41 - focus trend must not count one repeated quote as three confirmations
+  ---
+  duration_ms: 55.499625
+  type: 'test'
+  ...
+# Subtest: three distinct advancing observations still produce the two original trend reasons together
+ok 42 - three distinct advancing observations still produce the two original trend reasons together
+  ---
+  duration_ms: 7.357538
+  type: 'test'
+  ...
+# Subtest: monitor gaps, nonpositive flows, source changes and clock reversals interrupt the hold
+    # Subtest: omitted
+    ok 1 - omitted
+      ---
+      duration_ms: 4.158432
+      type: 'test'
+      ...
+    # Subtest: unknown funds clock
+    ok 2 - unknown funds clock
+      ---
+      duration_ms: 3.652639
+      type: 'test'
+      ...
+    # Subtest: withdrawn
+    ok 3 - withdrawn
+      ---
+      duration_ms: 8.085704
+      type: 'test'
+      ...
+    # Subtest: outflow
+    ok 4 - outflow
+      ---
+      duration_ms: 7.370248
+      type: 'test'
+      ...
+    # Subtest: source change
+    ok 5 - source change
+      ---
+      duration_ms: 8.112986
+      type: 'test'
+      ...
+    # Subtest: price rewind
+    ok 6 - price rewind
+      ---
+      duration_ms: 12.756058
+      type: 'test'
+      ...
+    # Subtest: funds replay
+    ok 7 - funds replay
+      ---
+      duration_ms: 11.191001
+      type: 'test'
+      ...
+    # Subtest: last stale millisecond
+    ok 8 - last stale millisecond
+      ---
+      duration_ms: 7.017556
+      type: 'test'
+      ...
+    1..8
+ok 43 - monitor gaps, nonpositive flows, source changes and clock reversals interrupt the hold
+  ---
+  duration_ms: 64.602356
+  type: 'test'
+  ...
+# Subtest: overnight or long pauses cannot turn morning ticks into a later hold
+ok 44 - overnight or long pauses cannot turn morning ticks into a later hold
+  ---
+  duration_ms: 26.956785
+  type: 'test'
+  ...
+# Subtest: original 0.25-point alert stays available without certifying a seal; stale quote never fires
+ok 45 - original 0.25-point alert stays available without certifying a seal; stale quote never fires
+  ---
+  duration_ms: 5.397477
+  type: 'test'
+  ...
+# Subtest: missing original funds time never borrows the independently advancing price time
+ok 46 - missing original funds time never borrows the independently advancing price time
+  ---
+  duration_ms: 7.263087
+  type: 'test'
+  ...
+# Subtest: resetting observations after a lapse does not reset same-day firing discipline
+ok 47 - resetting observations after a lapse does not reset same-day firing discipline
+  ---
+  duration_ms: 7.456889
+  type: 'test'
+  ...
+# Subtest: requires the exact supported next session, finalized complete bars and known basis
+ok 48 - requires the exact supported next session, finalized complete bars and known basis
+  ---
+  duration_ms: 60.206853
+  type: 'test'
+  ...
+# Subtest: legacy outcomes remain present but quarantined; current proof must match calendar
+ok 49 - legacy outcomes remain present but quarantined; current proof must match calendar
+  ---
+  duration_ms: 6.286545
+  type: 'test'
+  ...
+# Subtest: status distinguishes invalid legacy from pending, void and hindsight
+ok 50 - status distinguishes invalid legacy from pending, void and hindsight
+  ---
+  duration_ms: 24.324757
+  type: 'test'
+  ...
+# Subtest: push multiplier excludes invalid, historical, posthoc and missing values and requires 10 valid
+ok 51 - push multiplier excludes invalid, historical, posthoc and missing values and requires 10 valid
+  ---
+  duration_ms: 70.78818
+  type: 'test'
+  ...
+# Subtest: real next-day function preserves a legacy result and only replaces it with a verified session
+ok 52 - real next-day function preserves a legacy result and only replaces it with a verified session
+  ---
+  duration_ms: 43.92155
+  type: 'test'
+  ...
+# Subtest: shared operation prevents concurrent manual and automatic runs and reports failed save
+ok 53 - shared operation prevents concurrent manual and automatic runs and reports failed save
+  ---
+  duration_ms: 22.048639
+  type: 'test'
+  ...
+# Subtest: auction completion requires the actual session, finite values and both booleans
+ok 54 - auction completion requires the actual session, finite values and both booleans
+  ---
+  duration_ms: 0.593524
+  type: 'test'
+  ...
+# Subtest: real auction repair preserves malformed old data and uses final same-day bar
+ok 55 - real auction repair preserves malformed old data and uses final same-day bar
+  ---
+  duration_ms: 26.170476
+  type: 'test'
+  ...
+# Subtest: deep receipt counts actual successful fetches, not requested codes
+ok 56 - deep receipt counts actual successful fetches, not requested codes
+  ---
+  duration_ms: 19.647725
+  type: 'test'
+  ...
+# Subtest: valid timing does not invent missing event outcomes or erase quality diagnostics
+ok 57 - valid timing does not invent missing event outcomes or erase quality diagnostics
+  ---
+  duration_ms: 0.734797
+  type: 'test'
+  ...
+# Subtest: declared wrong security, invalid receipt and retracted bars remain unavailable for original learning
+ok 58 - declared wrong security, invalid receipt and retracted bars remain unavailable for original learning
+  ---
+  duration_ms: 1.51392
+  type: 'test'
+  ...
+# Subtest: explicitly invalid original learning labels are quarantined without changing the original values
+ok 59 - explicitly invalid original learning labels are quarantined without changing the original values
+  ---
+  duration_ms: 0.337048
+  type: 'test'
+  ...
+# Subtest: actual auction resolver rejects duplicate, foreign, unclosed or explicitly disqualified original history
+ok 60 - actual auction resolver rejects duplicate, foreign, unclosed or explicitly disqualified original history
+  ---
+  duration_ms: 14.599934
+  type: 'test'
+  ...
+# Subtest: B22 original auction, next-day and archived label evidence preserve ambiguous conflicts without rewriting failures
+ok 61 - B22 original auction, next-day and archived label evidence preserve ambiguous conflicts without rewriting failures
+  ---
+  duration_ms: 18.933435
+  type: 'test'
+  ...
+# Subtest: B22 timestamp-only withdrawals invalidate original labels and keep all loss, missing and withdrawn records
+ok 62 - B22 timestamp-only withdrawals invalidate original labels and keep all loss, missing and withdrawn records
+  ---
+  duration_ms: 4.572836
+  type: 'test'
+  ...
+# Subtest: historical seeding keeps failed writes retryable and does not count the same session twice
+ok 63 - historical seeding keeps failed writes retryable and does not count the same session twice
+  ---
+  duration_ms: 59.71124
+  type: 'test'
+  ...
+# Subtest: reviewed outcomes publish exactly once after save, retaining concurrent signals and refusing removed inputs
+ok 64 - reviewed outcomes publish exactly once after save, retaining concurrent signals and refusing removed inputs
+  ---
+  duration_ms: 31.366901
+  type: 'test'
+  ...
+# Subtest: retained same-day and next-session labels wait for both finality and original receipt
+ok 65 - retained same-day and next-session labels wait for both finality and original receipt
+  ---
+  duration_ms: 2.520996
+  type: 'test'
+  ...
+# Subtest: next-morning auction retry uses the original final bar and keeps its receipt time
+ok 66 - next-morning auction retry uses the original final bar and keeps its receipt time
+  ---
+  duration_ms: 20.668201
+  type: 'test'
+  ...
+# Subtest: invalid date cannot be an open trading session
+ok 67 - invalid date cannot be an open trading session
+  ---
+  duration_ms: 2.294405
+  type: 'test'
+  ...
+# Subtest: uncovered future weekdays are unknown, not open sessions
+ok 68 - uncovered future weekdays are unknown, not open sessions
+  ---
+  duration_ms: 1.130773
+  type: 'test'
+  ...
+# Subtest: bundled known-year weekday, holiday and weekend behavior is retained
+ok 69 - bundled known-year weekday, holiday and weekend behavior is retained
+  ---
+  duration_ms: 0.893105
+  type: 'test'
+  ...
+# Subtest: explicit original calendar may declare a later session and still owns its failures
+ok 70 - explicit original calendar may declare a later session and still owns its failures
+  ---
+  duration_ms: 2.665724
+  type: 'test'
+  ...
+# Subtest: invalid date never reaches the configured calendar, even if its stub returns open
+ok 71 - invalid date never reaches the configured calendar, even if its stub returns open
+  ---
+  duration_ms: 0.842169
+  type: 'test'
+  ...
+# Subtest: 2026 fallback matches all 365 civil dates and keeps the K-line gap audit aligned
+ok 72 - 2026 fallback matches all 365 civil dates and keeps the K-line gap audit aligned
+  ---
+  duration_ms: 5.654074
+  type: 'test'
+  ...
+# Subtest: SYS01 unknown calendar coverage does not permanently void historical judgments
+ok 73 - SYS01 unknown calendar coverage does not permanently void historical judgments
+  ---
+  duration_ms: 8.711918
+  type: 'test'
+  ...
+# Subtest: an explicit operator calendar omitting this weekday blocks an otherwise aligned price
+ok 74 - an explicit operator calendar omitting this weekday blocks an otherwise aligned price
+  ---
+  duration_ms: 3.791098
+  type: 'test'
+  ...
+# Subtest: a matching operator calendar retains strict source comparison but never certifies the exchange
+ok 75 - a matching operator calendar retains strict source comparison but never certifies the exchange
+  ---
+  duration_ms: 12.248844
+  type: 'test'
+  ...
+# Subtest: an operator-declared closed day prevents both public and optional network work
+ok 76 - an operator-declared closed day prevents both public and optional network work
+  ---
+  duration_ms: 0.940637
+  type: 'test'
+  ...
+# Subtest: calendar validation rejects invalid dates, duplicates, descending order and unbounded lists
+ok 77 - calendar validation rejects invalid dates, duplicates, descending order and unbounded lists
+  ---
+  duration_ms: 2.891133
+  type: 'test'
+  ...
+# Subtest: A1 前一天缺少真实风险证据：insufficient-data/unknown，不得默认低风险，且不改变机会分
+ok 78 - A1 前一天缺少真实风险证据：insufficient-data/unknown，不得默认低风险，且不改变机会分
+  ---
+  duration_ms: 15.497645
+  type: 'test'
+  ...
+# Subtest: A2 次日竞价证据与前日预测分离：三段状态机、前日仅作阶段/时钟门
+ok 79 - A2 次日竞价证据与前日预测分离：三段状态机、前日仅作阶段/时钟门
+  ---
+  duration_ms: 2.691713
+  type: 'test'
+  ...
+# Subtest: A3 未验证策略不得改变正式准入：研究标志、机会分原样、server veto 形态不变
+ok 80 - A3 未验证策略不得改变正式准入：研究标志、机会分原样、server veto 形态不变
+  ---
+  duration_ms: 28.697592
+  type: 'test'
+  ...
+# Subtest: A4 原缺证输入不得借时钟或阶段名称假装已确认
+ok 81 - A4 原缺证输入不得借时钟或阶段名称假装已确认
+  ---
+  duration_ms: 3.897228
+  type: 'test'
+  ...
+# Subtest: A5 15秒原报价边界、异股、冲突、作废、未来、超界时钟和标记均按原值判断
+ok 82 - A5 15秒原报价边界、异股、冲突、作废、未来、超界时钟和标记均按原值判断
+  ---
+  duration_ms: 2.895419
+  type: 'test'
+  ...
+# Subtest: A6 开盘后独立核对竞价与承接原件，拒绝改写历史、价基变化或裸反弹因子
+ok 83 - A6 开盘后独立核对竞价与承接原件，拒绝改写历史、价基变化或裸反弹因子
+  ---
+  duration_ms: 1.637025
+  type: 'test'
+  ...
+# Subtest: G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分
+ok 84 - G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分
+  ---
+  duration_ms: 11.842392
+  type: 'test'
+  ...
+# Subtest: G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回
+ok 85 - G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回
+  ---
+  duration_ms: 3.098406
+  type: 'test'
+  ...
+# Subtest: G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单位或超范围拒绝
+ok 86 - G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单位或超范围拒绝
+  ---
+  duration_ms: 1.899561
+  type: 'test'
+  ...
+# Subtest: G4 三段状态机：阶段不得回退、时钟不得倒退、未来时点一律拒绝
+ok 87 - G4 三段状态机：阶段不得回退、时钟不得倒退、未来时点一律拒绝
+  ---
+  duration_ms: 2.922832
+  type: 'test'
+  ...
+# Subtest: G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用
+ok 88 - G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用
+  ---
+  duration_ms: 3.236974
+  type: 'test'
+  ...
+# Subtest: G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实
+ok 89 - G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实
+  ---
+  duration_ms: 4.963814
+  type: 'test'
+  ...
+# Subtest: 源码门：server.js 四处独立 veto 门与既有 nextDayLimitProb 调用形态不变
+ok 90 - 源码门：server.js 四处独立 veto 门与既有 nextDayLimitProb 调用形态不变
+  ---
+  duration_ms: 34.200868
+  type: 'test'
+  ...
+# Subtest: aligned bundle: explicit report, equal length, no full-market claim
+ok 91 - aligned bundle: explicit report, equal length, no full-market claim
+  ---
+  duration_ms: 9.226403
+  type: 'test'
+  ...
+# Subtest: 500 cap preserved exactly: 500 aligned, 501 rejected as cap (not alignment)
+ok 92 - 500 cap preserved exactly: 500 aligned, 501 rejected as cap (not alignment)
+  ---
+  duration_ms: 16.26399
+  type: 'test'
+  ...
+# Subtest: missing tail, extra tail and mid-series hole are distinguished
+ok 93 - missing tail, extra tail and mid-series hole are distinguished
+  ---
+  duration_ms: 4.060864
+  type: 'test'
+  ...
+# Subtest: identity conflicts: duplicate code, duplicate/invalid row date
+ok 94 - identity conflicts: duplicate code, duplicate/invalid row date
+  ---
+  duration_ms: 12.860189
+  type: 'test'
+  ...
+# Subtest: calendar defects: invalid, duplicate, out-of-order, length bounds
+ok 95 - calendar defects: invalid, duplicate, out-of-order, length bounds
+  ---
+  duration_ms: 64.885628
+  type: 'test'
+  ...
+# Subtest: repeat execution is deterministic, input unmutated, report frozen/bounded
+ok 96 - repeat execution is deterministic, input unmutated, report frozen/bounded
+  ---
+  duration_ms: 75.184109
+  type: 'test'
+  ...
+# Subtest: bridge wiring: aligned bundle carries report; hole and 501 fail closed
+ok 97 - bridge wiring: aligned bundle carries report; hole and 501 fail closed
+  ---
+  duration_ms: 9.506354
+  type: 'test'
+  ...
+# Subtest: small-scale performance: 500 stocks x 250 dates single pass
+ok 98 - small-scale performance: 500 stocks x 250 dates single pass
+  ---
+  duration_ms: 11.574829
+  type: 'test'
+  ...
+# align 500x250=125000 rows in 7.7ms (0.06us/row) rss=75.0MiB
+# Subtest: original entry consumption: script receipt carries alignment fingerprint
+ok 99 - original entry consumption: script receipt carries alignment fingerprint
+  ---
+  duration_ms: 10.51353
+  type: 'test'
+  ...
+# Subtest: resource bound: over-cap bundle rows are never scanned
+ok 100 - resource bound: over-cap bundle rows are never scanned
+  ---
+  duration_ms: 162.831836
+  type: 'test'
+  ...
+# Subtest: resource bound: over-long calendar and extra tail scan are truncated
+ok 101 - resource bound: over-long calendar and extra tail scan are truncated
+  ---
+  duration_ms: 322.175929
+  type: 'test'
+  ...
+# Subtest: 2027 calendar is readable through the operator-only calendarFile entry, in the original schema
+ok 102 - 2027 calendar is readable through the operator-only calendarFile entry, in the original schema
+  ---
+  duration_ms: 18.328288
+  type: 'test'
+  ...
+# Subtest: sessions cover every 2027 date exactly once and the seven official closure ranges are respected
+ok 103 - sessions cover every 2027 date exactly once and the seven official closure ranges are respected
+  ---
+  duration_ms: 2.284731
+  type: 'test'
+  ...
+# Subtest: official notices agree on closure ranges, resumptions and the five declared weekend closures
+ok 104 - official notices agree on closure ranges, resumptions and the five declared weekend closures
+  ---
+  duration_ms: 0.545471
+  type: 'test'
+  ...
+# Subtest: source evidence is real, dated 2026-12-23, and never backfills knowledge before observation
+ok 105 - source evidence is real, dated 2026-12-23, and never backfills knowledge before observation
+  ---
+  duration_ms: 5.051576
+  type: 'test'
+  ...
+# Subtest: year boundary: bundled 2026 calendar ends 2026-12-31 and the 2027 file starts 2027-01-01 without a gap or overlap
+ok 106 - year boundary: bundled 2026 calendar ends 2026-12-31 and the 2027 file starts 2027-01-01 without a gap or overlap
+  ---
+  duration_ms: 34.801863
+  type: 'test'
+  ...
+# Subtest: official facts cover all 365 calendar days, 242 sessions, holidays and makeup weekends
+ok 107 - official facts cover all 365 calendar days, 242 sessions, holidays and makeup weekends
+  ---
+  duration_ms: 2.335617
+  type: 'test'
+  ...
+# Subtest: SSE/SZSE explicit calendar retains future sessions and next is strictly after China date
+ok 108 - SSE/SZSE explicit calendar retains future sessions and next is strictly after China date
+  ---
+  duration_ms: 51.091691
+  type: 'test'
+  ...
+# Subtest: source proof records raw hashes, real observation and separate historical rule periods
+ok 109 - source proof records raw hashes, real observation and separate historical rule periods
+  ---
+  duration_ms: 5.210636
+  type: 'test'
+  ...
+# Subtest: before actual first observation and outside annual coverage are unknown
+ok 110 - before actual first observation and outside annual coverage are unknown
+  ---
+  duration_ms: 29.214601
+  type: 'test'
+  ...
+# Subtest: BSE is unsupported by bundled evidence; custom explicit BSE calendar can supply coverage
+ok 111 - BSE is unsupported by bundled evidence; custom explicit BSE calendar can supply coverage
+  ---
+  duration_ms: 21.861378
+  type: 'test'
+  ...
+# Subtest: operator custom files must have explicit full schema and truthful clocks
+ok 112 - operator custom files must have explicit full schema and truthful clocks
+  ---
+  duration_ms: 6.608491
+  type: 'test'
+  ...
+# Subtest: reject public paths, symlink files and ancestors, directories, URLs and oversized files
+ok 113 - reject public paths, symlink files and ancestors, directories, URLs and oversized files
+  ---
+  duration_ms: 4.559686
+  type: 'test'
+  ...
+# Subtest: numeric receipt times are accepted, absent receipt never borrows disk mtime, and filesystem errors stay private
+ok 114 - numeric receipt times are accepted, absent receipt never borrows disk mtime, and filesystem errors stay private
+  ---
+  duration_ms: 2.438712
+  type: 'test'
+  ...
+# Subtest: calendar cannot claim its source was observed before that source was published
+ok 115 - calendar cannot claim its source was observed before that source was published
+  ---
+  duration_ms: 3.818119
+  type: 'test'
+  ...
+# Subtest: a historical calendar is usable when publication precedes recorded observation
+ok 116 - a historical calendar is usable when publication precedes recorded observation
+  ---
+  duration_ms: 1.21542
+  type: 'test'
+  ...
+# Subtest: explicit +08:00 publication instants preserve causal ordering just like UTC Z
+ok 117 - explicit +08:00 publication instants preserve causal ordering just like UTC Z
+  ---
+  duration_ms: 1.594601
+  type: 'test'
+  ...
+# Subtest: calendar byte receipt rejects invalid UTF-8 and same-size replacement during a read
+ok 118 - calendar byte receipt rejects invalid UTF-8 and same-size replacement during a read
+  ---
+  duration_ms: 2.68976
+  type: 'test'
+  ...
+# Subtest: a revised calendar cannot erase the first failed qualified attempt or shift the original five-day window
+ok 119 - a revised calendar cannot erase the first failed qualified attempt or shift the original five-day window
+  ---
+  duration_ms: 98.038052
+  type: 'test'
+  ...
+# Subtest: calendar outages preserve old genuine observation days but cannot certify complete window coverage
+ok 120 - calendar outages preserve old genuine observation days but cannot certify complete window coverage
+  ---
+  duration_ms: 19.13318
+  type: 'test'
+  ...
+# Subtest: calendar fingerprint changes require review even when all dates stay the same
+ok 121 - calendar fingerprint changes require review even when all dates stay the same
+  ---
+  duration_ms: 8.648602
+  type: 'test'
+  ...
+# Subtest: invalid date identities and dates outside declared coverage cannot authorize new sampling
+ok 122 - invalid date identities and dates outside declared coverage cannot authorize new sampling
+  ---
+  duration_ms: 9.960439
+  type: 'test'
+  ...
+# Subtest: an unchanged qualified calendar retains genuine missed days in a complete date population
+ok 123 - an unchanged qualified calendar retains genuine missed days in a complete date population
+  ---
+  duration_ms: 32.652026
+  type: 'test'
+  ...
+# Subtest: importing the audit module cannot start a request even with live-looking process arguments
+ok 124 - importing the audit module cannot start a request even with live-looking process arguments
+  ---
+  duration_ms: 5.175734
+  type: 'test'
+  ...
+# Subtest: audit CLI without its exact live flag performs no filesystem or external action
+ok 125 - audit CLI without its exact live flag performs no filesystem or external action
+  ---
+  duration_ms: 2.907248
+  type: 'test'
+  ...
+# Subtest: a consumed one-shot budget rejects a repeated live invocation before dispatch
+ok 126 - a consumed one-shot budget rejects a repeated live invocation before dispatch
+  ---
+  duration_ms: 3.935206
+  type: 'test'
+  ...
+# Subtest: a cached 2027 label calendar cannot leak through a rollback of the observation clock
+ok 127 - a cached 2027 label calendar cannot leak through a rollback of the observation clock
+  ---
+  duration_ms: 15.005635
+  type: 'test'
+  ...
+# Subtest: explicit annual boundary and May sessions 600000
+ok 128 - explicit annual boundary and May sessions 600000
+  ---
+  duration_ms: 49.144469
+  type: 'test'
+  ...
+# Subtest: explicit annual boundary and May sessions 000001
+ok 129 - explicit annual boundary and May sessions 000001
+  ---
+  duration_ms: 67.941263
+  type: 'test'
+  ...
+1..129
+# tests 137
+# suites 0
+# pass 137
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1661.299116

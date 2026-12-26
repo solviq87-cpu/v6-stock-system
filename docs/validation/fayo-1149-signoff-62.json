@@ -1,0 +1,52 @@
+{
+  "batch": "1149-62",
+  "reviewedCommit": "480de8f73712b4b0b02c3502381c0061bd336cff",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "342a4377f3ecfc4fc9cde732db5ab513afd9d6a50b7b1305baf413892e0168ed",
+    "V6_BO/scripts/verify-frozen-periods.py": "8d95fa615a0130c57be041d5b9a66d107ca68f49a84f81f5590b5c63ad318a3c"
+  },
+  "reviewedAt": "2026-12-22T08:57:28+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "冻结入口跳转、周期切换及 375 宽失败重试。未签完整七档供数、全年历史或浏览器历史栈恢复。",
+  "impactReview": "真实收盘原档，负控仅断开一次请求。修复选中蜡烛误标日线、月年聚合未示范围后重验。",
+  "evidenceSHA256": {
+    "fayo-1149-frozen-periods.json": "e82518e131215ac20862ee7fe6f6977b3969f807ea2e1ab5051afa6e76fd5ff1"
+  },
+  "items": [
+    {
+      "id": "ACT06",
+      "subject": "跳转 · 双端真实操作与状态校验",
+      "group": "个股图表交互",
+      "decision": "正式验收",
+      "finding": "从首页搜索恒瑞医药，进入个股页并核对 600276 原始返回、收盘价和活动页面，再经返回列表恢复首页。两端路径均为 view-home → view-stock。",
+      "evidence": [
+        "fayo-1149-frozen-periods.json"
+      ],
+      "exception": "用户免手机实机，375 为触控浏览器。"
+    },
+    {
+      "id": "ACT10",
+      "subject": "K线周期切换 · 双端真实操作与状态校验",
+      "group": "个股图表交互",
+      "decision": "正式验收",
+      "finding": "核对前复权同股原始日期、成交量及开高低收。月 K 8 根与日 K 60 根分别点选首末，年 K 仅 1 根作为补充，明确样本起止和 140 根日线，不作为完整年度或多根证明。",
+      "evidence": [
+        "fayo-1149-frozen-periods.json"
+      ],
+      "exception": "用户免手机实机，375 为触控浏览器。"
+    },
+    {
+      "id": "ACT16",
+      "subject": "375宽失败重试 · 双端真实操作与状态校验",
+      "group": "个股图表交互",
+      "decision": "正式验收",
+      "finding": "375 触摸及 1440 鼠标先点日线，主动中断一次月线请求，确认旧图和当根读数清空。可见月 K 按钮重试一次，真实同股原档恢复 8 根，点选末根成交量 627448629 股。",
+      "evidence": [
+        "fayo-1149-frozen-periods.json"
+      ],
+      "exception": "用户免手机实机，375 为触控浏览器。"
+    }
+  ]
+}

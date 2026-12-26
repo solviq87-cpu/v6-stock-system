@@ -1,0 +1,17 @@
+[
+  {
+    "role": "edit",
+    "files": 20,
+    "sourceReads": 0,
+    "frontend": "20261217ao",
+    "backend": "20261217ao",
+    "installed": "unknown",
+    "mismatchBlocked": 2,
+    "changes": []
+  },
+  {
+    "role": "view",
+    "files": 0,
+    "sourceReads": 0
+  }
+]

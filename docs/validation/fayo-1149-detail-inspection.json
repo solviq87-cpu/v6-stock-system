@@ -1,0 +1,38 @@
+{
+  "empty": true,
+  "privateChannel": "unconfigured",
+  "posts": 2,
+  "browserOnly": [
+    "fired",
+    "time"
+  ],
+  "rows": [
+    {
+      "width": 390,
+      "fired": 0,
+      "time": "07:55:00",
+      "display": "本次会话最近一次手工巡检 · 服务端时间 07:55:00 · 触发 0 项。仅统计符合提醒条件且未被静音或抑制的动作。零触发不能证明行情完整或没有风险。送达情况请查看投递追踪。",
+      "cards": [
+        "C09",
+        "C08",
+        "C07"
+      ],
+      "missingRejected": "fired",
+      "priorCleared": true
+    },
+    {
+      "width": 1440,
+      "fired": 0,
+      "time": "07:55:09",
+      "display": "本次会话最近一次手工巡检 · 服务端时间 07:55:09 · 触发 0 项。仅统计符合提醒条件且未被静音或抑制的动作。零触发不能证明行情完整或没有风险。送达情况请查看投递追踪。",
+      "cards": [
+        "C09",
+        "C08",
+        "C07"
+      ],
+      "missingRejected": "time",
+      "priorCleared": true
+    }
+  ],
+  "delivered": false
+}

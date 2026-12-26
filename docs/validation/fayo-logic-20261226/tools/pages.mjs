@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const {digest,extendNews}=await import(pathToFileURL(process.cwd()+'/public/nova/c19-digest.mjs'));
+const {first,second}=JSON.parse(fs.readFileSync(process.argv[2]||new URL('../proof/pages.json',import.meta.url)));
+const d=digest(first);assert.ok(d);assert.equal(d.loaded,1);assert.equal(d.next,1);
+const checks=[],f=first.result.rows[0];
+function reject(reason,mutate){
+ const clone=structuredClone(second),snapshot=structuredClone(d);
+ mutate(clone.result,clone.result.rows[0],clone);
+ assert.equal(extendNews(d,clone),false,reason);assert.deepEqual(d,snapshot,reason);checks.push(reason);
+}
+reject('foreign journal head',r=>r.headHash='a'.repeat(64));
+reject('different asOf',r=>r.asOf--);
+reject('wrong offset',r=>r.offset=0);
+reject('wrong page size',r=>r.limit++);
+reject('total changed',r=>r.total++);
+reject('not last page',r=>r.nextOffset=2);
+reject('repeat hash',(r,x)=>x.eventHash=f.eventHash);
+reject('disconnected page',(r,x)=>x.eventHash='e'.repeat(64));
+reject('sequence gap',(r,x)=>x.sequence++);
+reject('previousHash on first event',(r,x)=>x.previousHash=f.eventHash);
+reject('repeat current source/id',(r,x)=>Object.assign(x.evidence,{source:f.evidence.source,eventId:f.evidence.eventId}));
+reject('known after recording',(r,x)=>x.evidence.receivedAt=x.recordedAt+1);
+reject('future record',(r,x)=>x.recordedAt=r.asOf+1);
+reject('failed envelope',(r,x,b)=>b.ok=false);
+reject('trainable',r=>r.canTrain=true);
+reject('notifiable event',(r,x)=>x.canNotify=true);
+reject('malformed body',(r,x)=>x.evidence.body=null);
+assert.equal(digest(second),null);assert.equal(digest(null),null);
+assert.equal(extendNews(d,null),false);
+assert.equal(extendNews(d,second),true);assert.equal(d.loaded,2);assert.equal(d.next,null);
+assert.deepEqual(d.items.map(x=>x.id),['10841920','1225664838']);
+assert.equal(extendNews(d,second),false);assert.equal(d.items.length,2);
+const same=structuredClone(first);same.result.rows.push(second.result.rows[0]);same.result.limit=2;same.result.nextOffset=null;
+assert.equal(digest(same).loaded,2);same.result.rows[0].previousHash='9'.repeat(64);assert.equal(digest(same),null);
+console.log(JSON.stringify({checks,order:d.items.map(x=>x.id),loaded:d.loaded,terminal:true,inPageChain:true}));

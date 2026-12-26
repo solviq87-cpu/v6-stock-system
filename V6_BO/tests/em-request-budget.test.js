@@ -6,6 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const {EventEmitter} = require('node:events');
 const {createMarketRequestGovernor, isMarketRestrictionError} = require('../src/core/market-request-governor');
+const {dailyKlineCoversMore,poolDailySnapshot} = require('../src/core/kline-source-continuity');
 const source = fs.readFileSync(require.resolve('../em'), 'utf8');
 const epoch = Date.parse('2026-11-13T10:00:00+08:00');
 const flush = async () => { for (let n = 0; n < 40; n++) await Promise.resolve(); };
@@ -38,14 +39,18 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
     starts.push({transport: 'node', url, at: time.now() - epoch});
     const req = new EventEmitter(); req.destroy = error => { if (error) queueMicrotask(() => req.emit('error', error)); };
     queueMicrotask(() => {
-      const input = respond(url, starts.length);
+      const input = respond(url, starts.length, options);
       if (input.error) { req.emit('error', input.error); return; }
       const response = new EventEmitter(); response.statusCode = input.status || 200; response.headers = input.headers || {}; response.resume = () => {};
       callback(response); response.emit('data', Buffer.from(input.body || '{}')); response.emit('end');
     });
     return req;
   }};
-  const context = vm.createContext({module: {exports: {}}, Buffer, TextDecoder, URL, Date: Clock,
+  const context = vm.createContext({AbortSignal:{timeout(ms){
+    const controller=new AbortController();
+    time.setTimeout(()=>controller.abort(),ms);
+    return controller.signal;
+  }},module: {exports: {}}, Buffer, TextDecoder, URL, Date: Clock,
     Math: Object.assign(Object.create(Math), {random: () => 0}),
     __dirname: '/nonexistent/v6-offline-fixture', console: {log() {}, warn() {}, error() {}},
     setTimeout: time.setTimeout, clearTimeout: time.clearTimeout,
@@ -67,13 +72,22 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
       if (['fs', 'path', 'os'].includes(name)) return require(name);
       if (name === './src/core/market-snapshot-quote-time') return require('../src/core/market-snapshot-quote-time');
       if (name === './src/core/a-share-calendar') return require('../src/core/a-share-calendar');
+      if (name === './src/core/quote-observation-view') return require('../src/core/quote-observation-view');
+      if (name === './src/core/monitor-capacity') return require('../src/core/monitor-capacity');
+      if (name === './src/core/stock-measurements') return require('../src/core/stock-measurements');
       if (name === './src/core/public-market') return require('../src/core/public-market');
       if (name === './src/core/kline-source-continuity') return require('../src/core/kline-source-continuity');
       throw Error('unexpected fixture require: ' + name);
     }});
-  vm.runInContext(source + '\nmodule.exports.fixture = {getPaged, curlGet, txGet, thsGet, markEmKlineFailure: _emKlineBad};', context);
+  vm.runInContext(source + '\nmodule.exports.fixture = {fetchBatchSnapshotEM,requestQuoteBytes,getPaged, curlGet, txGet, thsGet, markEmKlineFailure: _emKlineBad};', context);
   context.module.exports.setProviderCalendar(day=>day!=='2026-10-01');
   return {api: context.module.exports, governor, starts, temporary, ...time,
+    inject(start){context.start=start;vm.runInContext("getPaged=start;fetchKline=start",context);},
+    marketRound(readSpare,options){
+      context.readSpare=readSpare;
+      const codes=vm.runInContext("fetchBatchSnapshotTx=readSpare;new Set(Array.from({length:4000},(_,i)=>String(i+1).padStart(6,'0')))",context);
+      return context.module.exports.fetchAllStocks({roster:{codes,receivedAt:epoch,day:'2026-11-13'},incremental:true,...options});
+    },
     setClosingSnapshot(ref) {
       context.ref=ref;
       vm.runInContext(`_snapRefMap=()=>new Map([['000001',ref]]);
@@ -216,6 +230,205 @@ function openEmCircuit(h) {
 }
 const txBars = {data:{sz000001:{qfqday:[['2026-11-11','10','10','11','9','100'],['2026-11-12','10','10.2','11','9','110']]}}};
 const thsBars = 'quotebridge_v6_line_hs_000001_01_last(' + JSON.stringify({data:'20261111,10,11,9,10,10000,100000,1;20261112,10,11,9,10.2,11000,112200,1'}) + ')';
+const emStarts = h => h.starts.filter(row => row.url.includes('push2his.eastmoney.com'));
+function historyResponse(url, bars = ['2026-11-12,10,10,11,9,100,100000,2,0,0,1']) {
+  const params = new URL(url).searchParams;
+  if (params.has('secid')) return {body:JSON.stringify({data:{code:params.get('secid').slice(2),klines:bars}})};
+  const key = params.get('param').split(',')[0];
+  return {body:JSON.stringify({data:{[key]:txBars.data.sz000001}})};
+}
+test('daily EM half-open rejects a broken HTTP 200 once across concurrent symbols and retains fallback coverage', async t => {
+  const h = fixture({respond:url => historyResponse(url, [])});
+  // Trip the business breaker via actual parsing. The transport remains healthy.
+  for (let i = 0; i < 3; i++) {
+    const read = h.api.fetchKline('000001', 2);
+    await h.advance(1100);
+    assert.equal((await read).src, 'tx');
+  }
+  assert.equal(h.api.emKlineDown(), true);
+  const before = h.starts.length;
+  await h.advance(300000);
+  assert.equal(h.starts.length, before, 'no speculative traffic');
+  const codes = Array.from({length:8}, (_, n) => String(n + 1).padStart(6,'0'));
+  const flights = codes.map(code => h.api.fetchKline(code, 2));
+  flights.push(h.api.fetchKline(codes[0], 2));
+  await h.advance(18000);
+  const rows = await Promise.all(flights);
+  assert.equal(rows.pop(),rows[0]);
+  assert.deepEqual(rows.map(row => row.code),codes);
+  assert.ok(rows.every(row => row.src === 'tx' && row.coverage.complete));
+  const starts = h.starts.slice(before);
+  const probes = emStarts(h).length - 3;
+  t.diagnostic(`8 symbols, EM starts=${probes}, all starts=${starts.length}, last start after ${starts.at(-1).at - starts[0].at}ms (fixture)`);
+  assert.equal(probes,1);
+  assert.equal(starts.length,9);
+  assert.equal(h.api.emKlineDown(),true);
+  assert.equal(h.api.inflightSize(),0);
+});
+
+test('daily EM half-open admits the next batch on validated recovery without sharing bars between symbols', async () => {
+  const h = fixture({respond:url => historyResponse(url)});
+  openEmCircuit(h);
+  await h.advance(300000);
+  const reads = ['000001','000002','000003'].map(code => h.api.fetchKline(code,1));
+  assert.equal(h.api.backoffStats().emKlineProbing,true);
+  await h.advance(4000);
+  const rows = await Promise.all(reads);
+  assert.deepEqual(rows.map(row => row.code),['000001','000002','000003']);
+  assert.ok(rows.every(row => row.src === 'em' && row.coverage.complete));
+  assert.equal(h.starts.length,3);
+  assert.equal(h.api.backoffStats().emKlineProbing,false);
+  assert.equal(h.api.emKlineDown(),false);
+});
+
+test('daily EM half-open calendar gap releases the probe without certifying the source or tripping a fresh outage', async () => {
+  let gap = true;
+  const h = fixture({respond:url => historyResponse(url,gap ? ['2026-11-11,10,10,11,9,100,100000,2,0,0,1'] : undefined)});
+  openEmCircuit(h);
+  await h.advance(300000);
+  const reads = ['000001','000002'].map(code => h.api.fetchKline(code,1));
+  await h.advance(4000);
+  assert.ok((await Promise.all(reads)).every(row => row.src === 'tx'));
+  assert.equal(emStarts(h).length,1);
+  gap = false;
+  const next = h.api.fetchKline('000003',1);
+  assert.equal(h.api.backoffStats().emKlineProbing,true);
+  await h.advance(1500);
+  assert.equal((await next).src,'em');
+});
+
+test('a code-less legacy chart remains visible but cannot establish daily EM recovery', async () => {
+  let legacy = true;
+  const h = fixture({respond:url => legacy && url.includes('eastmoney.com')
+    ? {body:JSON.stringify({data:{klines:['2026-11-12,10,10,11,9,100,100000,2,0,0,1']}})}
+    : historyResponse(url)});
+  openEmCircuit(h);
+  await h.advance(300000);
+  const first = h.api.fetchKline('000001',1);
+  const concurrent = h.api.fetchKline('000002',1);
+  await h.advance(4000);
+  const chart = await first;
+  assert.equal(chart.src,'em');
+  assert.equal(chart.code,undefined);
+  assert.equal(chart.rows.length,1);
+  assert.equal((await concurrent).src,'tx');
+  assert.equal(emStarts(h).length,1);
+  legacy = false;
+  const verified = h.api.fetchKline('000003',1);
+  assert.equal(h.api.backoffStats().emKlineProbing,true);
+  await h.advance(2000);
+  assert.equal((await verified).code,'000003');
+  const after = h.api.fetchKline('000004',1);
+  assert.equal(h.api.backoffStats().emKlineProbing,false);
+  await h.advance(2000);
+  assert.equal((await after).src,'em');
+});
+
+test('daily EM half-open propagates restrictions, releases waiters and respects the governor cooldown', async () => {
+  let denied = true;
+  const h = fixture({respond:url => denied ? {status:429,headers:{'retry-after':'120'}} : historyResponse(url)});
+  openEmCircuit(h);
+  await h.advance(300000);
+  const reads = ['000001','000002'].map(code => rejected(h.api.fetchKline(code,1)));
+  await h.advance(4000);
+  assert.ok((await Promise.all(reads)).every(error => error.code === 'MARKET_RESTRICTED'));
+  assert.equal(h.api.backoffStats().emKlineProbing,false);
+  denied = false;
+  const blocked = rejected(h.api.fetchKline('000003',1));
+  await h.advance(2000);
+  assert.equal((await blocked).code,'MARKET_RESTRICTED');
+  assert.equal(emStarts(h).length,1);
+  await h.advance(120000);
+  const read = h.api.fetchKline('000003',1);
+  await h.advance(2000);
+  assert.equal((await read).src,'em');
+  assert.equal(emStarts(h).length,2);
+});
+
+test('late pre-trip failures cannot extend the daily EM cooldown', async () => {
+  const h = fixture({respond:url => historyResponse(url,[])});
+  const reads = Array.from({length:6},(_,i)=>h.api.fetchKline(String(i+1).padStart(6,'0'),2));
+  await h.advance(8000);
+  await Promise.all(reads);
+  assert.equal(emStarts(h).length,6);
+  assert.equal(h.api.backoffStats().emKlineDownLeft,294000); // opened at t+2s
+});
+
+for (const [reason, pressure, wait] of [['full',101,1],['expired',30,30001]]) {
+  test(`daily EM half-open stays inconclusive when its local queue is ${reason} before dispatch`, async () => {
+    const h = fixture({respond:url => historyResponse(url)});
+    openEmCircuit(h);
+    await h.advance(300000);
+    // Occupy this supplier's real governor with unrelated local work.
+    const target = 'https://push2.eastmoney.com/other';
+    const busy = Promise.allSettled(Array.from({length:pressure}, () => h.governor.run(target, async () => {})));
+    const reads = ['000001','000002'].map(code => h.api.fetchKline(code,1));
+    await h.advance(wait);
+    assert.equal(h.governor.measure(target).queueRejected,1);
+    assert.equal(emStarts(h).length,0);
+    assert.equal(h.api.backoffStats().emKlineDownLeft,0);
+    assert.equal(h.api.backoffStats().emKlineProbing,false);
+    await h.advance(32000);
+    await busy;
+    assert.deepEqual((await Promise.all(reads)).map(row => [row.src,row.code]),[['tx','000001'],['tx','000002']]);
+    const next = h.api.fetchKline('000003',1);
+    assert.equal(h.api.backoffStats().emKlineProbing,true);
+    await h.advance(1000);
+    assert.equal((await next).src,'em');
+    assert.equal(emStarts(h).length,1);
+    assert.equal(h.api.inflightSize(),0);
+  });
+}
+
+test('daily EM half-open counts a real transport failure even when a local queue then rejects the retry', async () => {
+  const h = fixture({respond:url => url.includes('eastmoney.com') ? {error:Error('socket hang up')} : historyResponse(url)});
+  openEmCircuit(h);
+  await h.advance(300000);
+  const read = h.api.fetchKline('000001',1);
+  await h.advance(1);
+  const target = 'https://push2.eastmoney.com/other';
+  const busy = Promise.allSettled(Array.from({length:100}, () => h.governor.run(target, async () => {})));
+  await h.advance(300);
+  assert.equal((await read).src,'tx');
+  assert.equal(emStarts(h).length,1);
+  assert.equal(h.governor.measure(target).queueRejected,1);
+  assert.equal(h.api.backoffStats().emKlineDownLeft,299999);
+  await h.advance(30000);
+  await busy;
+});
+
+test('daily adapters retain only verified provider stock identities and preserve code-less legacy bars',async()=>{
+ const klines=['2026-11-11,10,10,11,9,100,100000,2,0,0,1','2026-11-12,10,10.2,11,9,110,112200,2,2,0.2,1.1'];
+ const read=async({em,tx,ths},code='000001')=>{
+  const h=fixture({respond:url=>({body:url.includes('eastmoney.com')?JSON.stringify({data:em}):
+    url.includes('gtimg.cn')?JSON.stringify(tx||{}):ths||'{}'})});
+  const p=h.api.fetchKline(code,2);await h.advance(4000);return p;
+ };
+ for(const [src,input] of [['em',{em:{code:'000001',market:0,klines}}],['tx',{tx:txBars}],['ths',{ths:thsBars}]]){
+  const result=await read(input);
+  assert.equal(result.src,src);assert.equal(result.code,'000001',src);
+  assert.equal(result.rows.length,2);assert.equal(result.rows[1].close,10.2);
+ }
+ const legacy=await read({em:{klines}});
+ assert.equal(legacy.src,'em');assert.equal(legacy.code,undefined);
+ const index=await read({em:{code:'000001',market:1,klines}},'1.000001');
+ assert.equal(index.src,'em');assert.equal(index.code,undefined);
+ const txIndex=await read({tx:{data:{sh000001:{day:txBars.data.sz000001.qfqday}}}},'1.000001');
+ assert.equal(txIndex.src,'tx');assert.equal(txIndex.code,undefined);assert.equal(txIndex.adjust,'unadjusted');
+ for(const patch of [{code:'600001'},{code:['000001']},{code:'000001',market:1}]){
+  const fallback=await read({em:{klines,...patch},tx:txBars});
+  assert.equal(fallback.src,'tx');assert.equal(fallback.code,'000001');
+ }
+ for(const tx of [{data:{sh000001:txBars.data.sz000001}},
+  {data:{sz000001:{...txBars.data.sz000001,code:'000002'}}},
+  {data:{sz000001:{...txBars.data.sz000001,qt:{sz000001:['','name','000002']}}}}]){
+  assert.equal((await read({tx,ths:thsBars})).src,'ths');
+ }
+ for(const ths of [thsBars.replace('000001','000002'),thsBars.replace('_01_','_11_'),
+   thsBars.replace('{"data"', '{"code":"hs_000002","data"')]){
+  assert.equal(await read({ths}),null);
+ }
+});
 test('ordinary Eastmoney Kline circuit selects Tencent without an Eastmoney wire start', async () => {
   const h = fixture({respond: url => ({body:JSON.stringify(txBars)})});
   openEmCircuit(h);
@@ -365,20 +578,511 @@ test('rebuild and append retain reported zero turnover and preserve missing turn
   assert.equal(k.coverage.last,'2026-11-13');assert.equal(k.coverage.observed,2);
  }
 });
-test('a truncated or older history cannot evict a longer pool history from memory or disk',async()=>{
+test('a truncated, older or malformed response cannot evict retained pool history from memory or disk',async()=>{
  const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
- const start=server.indexOf('    if (Date.now() - _poolT0 > _poolBudget) return null;');
+ const start=server.indexOf('    if (!scanIsCurrent() || Date.now() - _poolT0 > _poolBudget) return null;');
  const end=server.indexOf('  }, 20);',start);assert.ok(start>0&&end>start);
  const block=server.slice(start,end);
- const code='000001',tradeKey='2026-11-13';
- const old={src:'em',rows:[{date:'2026-11-11'},{date:'2026-11-12'}]};
- for(const date of ['2025-12-02','2026-11-13']){
-  const response={src:'tx',rows:[{date}],coverage:{observed:1,requested:2,complete:false}};
-  const S={klines:new Map([[code,old]])};let writes=0,sets=0;
-  const ctx={S,code,tradeKey,todayDash:tradeKey,path,KLINE_CACHE:'/fixture',_poolT0:Date.now(),_poolBudget:60000,
-    kdone:0,kHit:0,kStale:0,em:{fetchKline:async()=>response},klineSet:()=>{sets++;},
-    fs:{existsSync:()=>true,readFileSync:()=>JSON.stringify(old),statSync:()=>({mtime:new Date(epoch)}),writeFileSync:()=>{writes++;}}};
-  await vm.runInNewContext('(async()=>{'+block+'})()',ctx);
-  assert.equal(writes,0);assert.equal(sets,0);
+ const code='000001',tradeKey='2026-11-13',now=Date.parse(tradeKey+'T16:00:00+08:00');
+ const bar=date=>({date,open:10,close:10,high:11,low:9,volume:100});
+ class Clock extends Date {static now(){return now;}}
+ const old={code,src:'em',adjust:'qfq',frequency:'1d',receivedAt:now-86400000,
+  rows:[bar('2026-11-11'),bar('2026-11-12')]};
+ const responses=[
+  {rows:[bar(tradeKey)],coverage:{observed:1,requested:2,complete:false}},
+  {rows:[bar('2025-12-01'),bar('2025-12-02')]},
+  {rows:'invalid'},
+  ...[{code:'600000'},{adjust:'unadjusted'},{receivedAt:now+1},{withdrawn:true},{src:null},
+      {rows:[bar('2026-11-12'),{...bar(tradeKey),mock:true}]}].map(patch=>({rows:[bar('2026-11-12'),bar(tradeKey)],...patch})),
+  {rows:[bar('2026-11-12'),{...bar(tradeKey),high:8}]},
+  {rows:[bar('2026-11-12'),{close:10}]}
+ ];
+ for(const [index,input] of responses.entries()){
+  const response={code,src:'tx',adjust:'qfq',frequency:'1d',receivedAt:now,...input};
+  for(const layer of ['memory','disk']){
+   const S={klines:new Map(layer==='memory'?[[code,old]]:[])};
+   const writes=[],sets=[];
+   const ctx={scanIsCurrent:()=>true,S,code,tradeKey,todayDash:tradeKey,path,KLINE_CACHE:'/fixture',_poolT0:now,_poolBudget:60000,
+    Date:Clock,JSON,dailyKlineCoversMore,poolDailySnapshot,kdone:0,kHit:0,kStale:0,em:{fetchKline:async()=>response},
+    klineSet:(_code,value)=>sets.push(value),
+    fs:{existsSync:()=>layer==='disk',readFileSync:()=>{
+     if(layer!=='disk')throw Error('no disk fixture');
+     return JSON.stringify(old);
+    },statSync:()=>({mtime:new Date(epoch)}),writeFileSync:(_file,value)=>writes.push(value)}};
+   const result=await vm.runInNewContext('(async()=>{'+block+'})()',ctx);
+   assert.deepEqual(writes,[],`response ${index}, ${layer}`);
+   assert.deepEqual(sets,layer==='memory'?[]:[old]);
+   assert.deepEqual(result,old);
+  }
  }
+});
+
+test('a nonempty truncated page is repaired without renewing intact pages',async()=>{
+ const calls=new Map();
+ const h=fixture({respond:url=>{
+  const p=Number(new URL(url).searchParams.get('pn'));
+  calls.set(p,(calls.get(p)||0)+1);
+  const n=p===1&&calls.get(p)===1?99:p===1?100:p===2?1:0;
+  return {body:JSON.stringify({data:{total:101,diff:Array.from({length:n},(_,i)=>({
+   f12:String((p-1)*100+i+1).padStart(6,'0'),f14:'fixture',f2:11,f124:epoch/1000
+  }))}})};
+ }});
+ const pending=h.api.fetchAllStocksEM({probeFirst:true});await h.advance(30000);
+ const rows=await pending;
+ assert.equal(rows.length,101);assert.equal(calls.get(1),2);assert.equal(calls.get(2),1);
+ assert.equal(rows.find(r=>r.code==='000101').receivedAt,epoch+1000);
+ assert.ok(rows.find(r=>r.code==='000100').receivedAt>epoch+1000);
+});
+
+test('a repeated page cannot inflate coverage or average two prices for the same tick',async()=>{
+ const h=fixture({respond:url=>{
+  const page=Number(new URL(url).searchParams.get('pn'));
+  return {body:JSON.stringify({data:{total:101,diff:Array.from({length:page===1?100:1},(_,i)=>({
+    f12:String(i+1).padStart(6,'0'),f14:'fixture',f2:page===1?10:12,f124:epoch/1000
+  }))}})};
+ }});
+ const pending=h.api.fetchAllStocksEM({probeFirst:true});await h.advance(30000);
+ const rows=await pending;
+ assert.equal(rows.length,100);assert.equal(new Set(rows.map(r=>r.code)).size,100);
+ const conflict=rows.find(r=>r.code==='000001');
+ assert.equal(conflict.sourceConflict,true);assert.equal(conflict.canTrade,false);assert.equal(conflict.canNotify,false);
+ assert.deepEqual(Array.from(conflict.quoteConflictEvidence,r=>r.price),[10,12]);
+ assert.notEqual(conflict.price,11);assert.ok(h.starts.length<=4);
+});
+
+test('a local failure breaker retains the completed page while real provider restrictions remain errors',async()=>{
+ for(const status of [503,403,429]){
+  const h=fixture({respond:url=>Number(new URL(url).searchParams.get('pn'))===1?
+   {body:JSON.stringify({data:{total:600,diff:Array.from({length:100},(_,i)=>({
+     f12:String(i+1).padStart(6,'0'),f14:'fixture',f2:10,f124:epoch/1000
+   }))}})}:{status}});
+  const pending=h.api.fetchAllStocksEM({probeFirst:true});
+  const result=status===503?pending:rejected(pending);
+  await h.advance(30000);
+  const value=await result;
+  if(status===503){
+   assert.equal(value.length,100);assert.equal(h.starts.length,4);
+   assert.ok(value.every(r=>r.receivedAt===epoch));
+  }else{
+   assert.equal(value.status,status);assert.equal(value.code,'MARKET_RESTRICTED');assert.equal(h.starts.length,2);
+  }
+ }
+});
+
+test('a restricted full sweep retains primary observations and disputes from draining pages',async()=>{
+ for(const delta of [-1,0,1]){
+  const h=fixture(),pages=[],spares=[],primary=[];
+  let release;
+  const gate=new Promise(resolve=>{release=resolve});
+  const row=(f12,f2)=>({f12,f2,f3:0,f124:epoch/1000});
+  h.inject(async url=>{
+   const pn=Number(new URL(url).searchParams.get('pn'));pages.push(pn);
+   if(pn===1)return {data:{total:900,diff:[row('000001',10),row('000002',12)]}};
+   if(pn===2)throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});
+   await gate;
+   return {data:{total:900,diff:pn===3?[row('000001',11),row('000003',13)]:[]}};
+  });
+  const job=h.marketRound(async codes=>{
+   spares.push(...codes);
+   return ['000001','000004'].map(code=>({code,quoteAt:epoch+delta,receivedAt:h.now(),price:14,pct:1,
+     quoteSource:'tencent',priceBasis:'unadjusted',canTrade:true,canNotify:true}));
+  },{onPrimary:(rows,roster,start,end,outcome)=>primary.push({rows,outcome,end}),onBatch:()=>{}});
+  await flush();
+  assert.equal(primary.length,0);assert.equal(spares.length,0);
+  h.stall(1000);release();
+  const result=await job;
+  assert.deepEqual(pages,[1,2,3,4,5,6]);
+  assert.equal(primary.length,1);assert.equal(primary[0].outcome,'failed');assert.equal(primary[0].end,epoch+1000);
+  assert.deepEqual(Array.from(primary[0].rows,q=>q.code),['000001','000002','000003']);
+  assert.equal(primary[0].rows[0].sourceConflict,true);
+  assert.equal(spares.includes('000002')||spares.includes('000003'),false);
+  assert.deepEqual(Array.from(result,r=>r.code),['000001','000002','000003','000004']);
+  assert.equal(result[1].receivedAt,epoch);assert.equal(result[2].receivedAt,epoch+1000);
+  assert.equal(result[3].quoteSource,'tencent');
+  if(delta>0){assert.equal(result[0].quoteSource,'tencent');assert.equal(result[0].quoteAt,epoch+delta);}
+  else{
+   assert.equal(result[0].sourceConflict,true);assert.equal(result[0].canTrade,false);assert.equal(result[0].canNotify,false);
+   assert.deepEqual(Array.from(result[0].quoteConflictEvidence,q=>q.price),[10,11]);
+  }
+ }
+});
+test('a denied repair keeps the first receipt, expires it after waiting and propagates an empty restriction',async()=>{
+ const h=fixture(),denied=Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});
+ let pages=0;
+ h.inject(async()=>{
+  if(++pages===1)return {data:{total:2,diff:[{f12:'000001',f2:10,f3:0,f124:epoch/1000}]}};
+  h.stall(15001);throw denied;
+ });
+ let primary;
+ const result=await h.marketRound(async()=>[],{onPrimary:rows=>{primary=rows}});
+ assert.equal(pages,2);assert.equal(primary[0].receivedAt,epoch);
+ assert.equal(primary[0].quoteFreshness,'stale');assert.equal(primary[0].canTrade,false);
+ assert.equal(result[0].quoteAt,epoch);assert.equal(result[0].canNotify,false);
+ const empty=fixture();
+ empty.inject(async()=>{throw denied});
+ assert.equal(await rejected(empty.marketRound(async()=>[])),denied);
+});
+
+test('roster-scoped primary ticks reach the batch consumer before the second page starts',async()=>{
+ const events=[];
+ const h=fixture({respond:url=>{
+  const p=Number(new URL(url).searchParams.get('pn'));
+  events.push('page'+p);
+  return {body:JSON.stringify({data:{total:101,diff:Array.from({length:p===1?100:1},(_,i)=>({
+   f12:String((p-1)*100+i+1).padStart(6,'0'),f14:'fixture',f2:11,f3:1,f124:epoch/1000
+  }))}})};
+ }});
+ const pending=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001','000101']),onBatch:(part,m)=>{
+  events.push(part.map(r=>r.code).join(',')+'@'+(m.startedAt-epoch));part[0].price=99;
+ }});
+ await h.advance(30000);const rows=await pending;
+ assert.deepEqual(events,['page1','000001@0','page2','000101@0']);
+ assert.equal(rows[0].price,11);
+});
+
+test('empty, off-roster and failed probe pages leave distinct timing receipts without retries',async()=>{
+ for(const [sample,outcome] of [[{data:{diff:[]}},'empty'],[{data:{total:1,diff:[{f12:'600000',f2:8,f124:epoch/1000}]}},'no-winner'],[null,'failed']]){
+  const events=[];
+  const h=fixture({respond:()=>sample?{body:JSON.stringify(sample)}:{status:503}});
+  const pending=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['600001']),onBatch:(part,m)=>events.push([part.length,m])}).catch(()=>null);
+  await h.advance(30000);await pending;
+  assert.equal(h.starts.length,1);assert.equal(events.length,1);
+  const [count,m]=events[0];
+  assert.equal(count,0);assert.equal(m.page,1);assert.equal(m.startedAt,epoch);
+  assert.equal(m.outcome,outcome);assert.ok(m.attemptEndedAt>=epoch);
+  if(outcome==='failed')assert.equal(m.receivedAt,null);
+ }
+});
+
+test('equal-time sparse page cannot erase zero turnover or mask a conflicting measurement',async()=>{
+ const h=fixture({respond:url=>{
+  const rows=[0,null,2].map(f8=>({f12:'000001',f14:'fixture',f2:10,f8,f124:epoch/1000}));
+  return {body:JSON.stringify({data:{total:3,diff:rows}})};
+ }});
+ const pending=h.api.fetchAllStocksEM({probeFirst:true});await h.advance(30000);
+ const [row]=await pending;
+ assert.equal(row.sourceConflict,true);assert.equal(row.canNotify,false);
+ assert.deepEqual(Array.from(row.quoteConflictEvidence,x=>x.turnover),[0,2]);
+});
+
+for (const mode of ['paged','history']) test(mode+' restriction drains in-flight work before returning and stops admission',async()=>{
+ const seen=[],denied=Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});
+ let release,settled=false;
+ const gate=new Promise(resolve=>{release=resolve});
+ const start=async key=>{
+  seen.push(key);
+  if(seen.length===1)throw denied;
+  await gate;
+  return mode==='paged'?{data:{total:800,diff:[]}}:null;
+ };
+ const h=fixture();
+ h.inject(start);
+ const job=mode==='paged'?h.api.fetchAllStocksEM():h.api.fetchKlineBulk(['000001','000002','000003','000004'],7,2);
+ const end=job.catch(error=>{settled=true;return error});
+ await flush();const early=settled;
+ const waiting=h.api.backoffStats().batchWork;
+ release();await h.advance(10000);
+ assert.equal(await end,denied);
+ assert.deepEqual({...waiting},{started:1,active:1,restricted:1,draining:1,historyDuplicates:0});
+ assert.deepEqual({...h.api.backoffStats().batchWork},{...waiting,active:0,draining:0});
+ assert.deepEqual({early,starts:seen.length},{early:false,starts:mode==='paged'?5:2});
+});
+test('bulk day history coalesces repeated symbols even after their individual flight has settled',async()=>{
+ const h=fixture(),seen=[];
+ h.inject(async code=>{seen.push(code);return {rows:Array(7).fill({})};});
+ const result=await h.api.fetchKlineBulk(['000001','000002','000001'],7,1);
+ assert.deepEqual(seen,['000001','000002']);
+ assert.equal(result.n,3);assert.equal(result.added,2);assert.equal(result.duplicates,1);
+});
+
+test('an intervening sparse page cannot hide same-provider changes to speed or funds at the same quote clock',async()=>{
+ for(const [field,key] of [['f22','speed'],['f62','mainInflow'],['f184','mainPct']]){
+  const h=fixture({respond:url=>{
+   const pn=Number(new URL(url).searchParams.get('pn'));
+   const diff=Array.from({length:pn<3?100:1},(_,i)=>({
+    f12:i?String((pn-1)*100+i+1).padStart(6,'0'):'000001',f14:'fixture',f2:10,f124:epoch/1000,
+    [field]:pn===1?0:pn===2?null:3
+   }));
+   return {body:JSON.stringify({data:{total:201,diff}})};
+  }});
+  const pending=h.api.fetchAllStocksEM({probeFirst:true});await h.advance(30000);
+  const row=(await pending).find(r=>r.code==='000001');
+  assert.equal(row.sourceConflict,true,key);assert.equal(row.canTrade,false);assert.equal(row.canNotify,false);
+  assert.deepEqual(Array.from(row.quoteConflictEvidence,r=>r[key]),[0,3]);
+ }
+});
+
+test('a blocked first probe does not invent an Eastmoney response or disable the independent batch',async()=>{
+ const h=fixture(),outcomes=[],events=[],spares=[];
+ h.inject(async()=>{throw Object.assign(Error('blocked'),{code:'MARKET_RESTRICTED',restrictionOrigin:'transport-circuit'});});
+ const result=await h.marketRound(async codes=>{
+  spares.push(...codes);
+  return [{code:'000001',quoteAt:epoch,receivedAt:epoch,price:10,pct:0,quoteSource:'tencent',priceBasis:'unadjusted'}];
+ },{onPrimary:(rows,roster,start,end,outcome)=>outcomes.push([outcome,rows.length]),
+   onBatch:(_,meta)=>events.push(meta)});
+ assert.deepEqual(outcomes,[['circuit-held',0]]);
+ assert.equal(events[0].outcome,'circuit-held');
+ assert.equal(events[0].receivedAt,null);
+ assert.equal(spares.length,4000);
+ assert.equal(result[0].quoteSource,'tencent');
+});
+
+test('the same 429 means an original refusal on first receipt and a skipped probe during the mandatory pause',async()=>{
+ const h=fixture({respond:()=>({status:429})}),outcomes=[],pages=[];
+ const options={onPrimary:(rows,roster,start,end,outcome)=>outcomes.push(outcome),
+   onBatch:(_,meta)=>{if(meta.provider==='eastmoney')pages.push(meta.outcome);}};
+ const backup=async codes=>codes.map(code=>({code,quoteAt:epoch,receivedAt:epoch,price:10,pct:0,quoteSource:'tencent',priceBasis:'unadjusted'}));
+ for(let i=0;i<2;i++){
+  assert.equal((await h.marketRound(backup,options)).length,4000);
+  await h.advance(1000);
+ }
+ assert.equal(h.starts.length,1);
+ assert.deepEqual(pages,['restricted','admission-held']);
+ assert.deepEqual(outcomes,['failed','admission-held']);
+ assert.equal(h.governor.measure('https://push2.eastmoney.com/').rejectedBeforeStart,1);
+});
+
+test('focus reports both original 429 refusals separately from the locally held second batch',async()=>{
+ const h=fixture({respond:()=>({status:429})});
+ for(let pass=0;pass<2;pass++){
+  const job=rejected(h.api.fetchBatchSnapshot(['000001','000002'],{monitor:true}));
+  await h.advance(2000);
+  assert.equal((await job).status,429);
+  assert.equal(h.starts.length,2);
+  for(const q of Object.values(h.api.backoffStats().focusQuotes)){
+   assert.equal(q.batches,pass+1);
+   assert.equal(q.requested,(pass+1)*2);
+   assert.equal(q.unavailable,2,'only the first pair reached the supplier');
+   assert.equal(q.notDispatched,pass*2);
+   assert.equal(q.consecutiveUnavailable,pass+1);assert.equal(q.coveragePct,null);
+  }
+ }
+});
+test('a refused curl repair cannot hide the original failed Eastmoney transport',async()=>{
+ const h=fixture({respond:()=>({status:503})});
+ // Open the breaker on the third supplier error, before the curl repair starts.
+ for(let i=0;i<2;i++){
+  const job=rejected(h.api.get('https://push2.eastmoney.com/a'));await h.advance(1500);await job;
+ }
+ const job=rejected(h.api.fetchBatchSnapshot(['000001'],{monitor:true}));await h.advance(3000);
+ assert.equal((await job).code,'MARKET_RESTRICTED');
+ const q=h.api.backoffStats().focusQuotes.eastmoney;
+ assert.equal(h.starts.filter(x=>x.url.includes('eastmoney')).length,3);
+ assert.equal(q.unavailable,1);assert.equal(q.notDispatched,0);
+});
+test('a previous on-wire failure remains unavailable when a node retry sees the new circuit',async()=>{
+ const h=fixture({respond:(url,n)=>n===3?{error:Error('ECONNRESET')}:{status:503}});
+ for(let i=0;i<2;i++){
+  const job=rejected(h.api.get('https://push2.eastmoney.com/a'));await h.advance(1500);await job;
+ }
+ const job=rejected(h.api.fetchBatchSnapshot(['000001'],{monitor:true}));await h.advance(3000);
+ assert.equal((await job).restrictionOrigin,'transport-circuit');
+ assert.equal(h.starts.filter(x=>x.url.includes('eastmoney')).length,3);
+ const q=h.api.backoffStats().focusQuotes.eastmoney;
+ assert.equal(q.unavailable,1);assert.equal(q.notDispatched,0);
+});
+
+test('focus reorders already approved transports only during a short streak backed by fresh replacement quotes',()=>{
+ const c=vm.createContext({require:require('node:module').createRequire(require.resolve('../em'))});
+ const from=source.indexOf('const focusWindows='),to=source.indexOf('function focusQuoteSummary',from);
+ vm.runInContext(source.slice(from,to)+'\nthis.samples=focusWindows;',c);
+ const {tencent:tx,eastmoney:em}=c.samples;
+ const check=at=>c.preferFocusBackup(at);
+ for(let i=0;i<3;i++){
+  assert.equal(check(epoch+i*5000),false);
+  const pairToken=Symbol();
+  em.push({pairToken,asOf:epoch+i*5000,counts:{requested:5,inWindow:0,unavailable:5}});
+  tx.push({pairToken,asOf:epoch+i*5000,counts:{requested:5,inWindow:5},timing:{eligible:5,counts:{}}});
+ }
+ assert.equal(check(epoch+15000),false,'rotating symbols lack paired source clocks');
+ for(const row of tx)row.timing.counts.advancedReceived5To10=5;
+ assert.equal(check(epoch+15000),true);
+ const trace={};
+ assert.equal(c.preferFocusBackup(epoch+15000,trace),true);
+ assert.equal(trace.reason,'three-paired-recoveries');
+ const shared=tx[1].pairToken;
+ for(const other of [null,Symbol()]){
+  tx[1].pairToken=other;
+  assert.equal(c.preferFocusBackup(epoch+15000,trace),false,'same time and size cannot certify a shared sample');
+  assert.equal(trace.reason,'paired-recovery-unverified');
+ }
+ tx[1].pairToken=shared;
+ assert.equal(check(epoch+30000),false);
+ tx[2].timing.counts.sourceRepeated=1;assert.equal(check(epoch+15000),false);
+ tx[2].timing.counts.sourceRepeated=0;em[0].counts.conflict=1;assert.equal(check(epoch+15000),false);
+ em[0].counts.conflict=0;tx[2].timing.eligible=4;assert.equal(check(epoch+15000),false);
+ tx[2].timing.eligible=5;tx.push({...tx[2],asOf:epoch+39000});assert.equal(check(epoch+40000),false);
+});
+
+test('after a verified switch, a quote that ages during fallback uses only the untried secondary',async()=>{
+ const a=source.indexOf('async function fetchBatchSnapshot(codes)'),b=source.indexOf('async function fetchBatchSnapshotEM',a);
+ let at=epoch;
+ class Clock extends Date{static now(){return at;}}
+ const calls=[],r=(code,quoteSource,age=0)=>({code,quoteSource,price:15,quoteAt:at-age,receivedAt:at,canTrade:true,canNotify:true,priceBasis:'unadjusted'});
+ const c=vm.createContext({Date:Clock,_srcWarn(){},require:require('node:module').createRequire(require.resolve('../em')),
+  fetchBatchSnapshotTx:async codes=>{calls.push(['tx',...codes]);return [r(codes[0],'tencent',14000)];},
+  fetchBatchSnapshotEM:async codes=>{calls.push(['em',...codes]);at+=1200;return [r(codes[0],'eastmoney')];}});
+ vm.runInContext(source.slice(a,b)+'\npreferFocusBackup=()=>true;recordFocusQuotes=()=>{};',c);
+ const rows=await c.fetchBatchSnapshot(['600001','600002'],{monitor:true});
+ assert.deepEqual(calls,[['tx','600001','600002'],['em','600002'],['em','600001']]);
+ assert.equal(rows.length,2);
+ assert(rows.every(x=>x.quoteSource==='eastmoney'&&x.canNotify));
+});
+
+test('Tencent wire money units compare exactly with Eastmoney in yuan',async()=>{
+ const {supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const code='600001';
+ const fields=Array(46).fill('');
+ Object.assign(fields,{2:code,3:'10',6:'100',30:'20261113100000',37:'100.04',44:'1.10e0',45:'1.09'});
+ const h=fixture({respond:()=>({body:`v_sh${code}="${fields.join('~')}";`})});
+ const job=h.api.fetchBatchSnapshotTx([code]);
+ await h.advance(1000);
+ const [tx]=await job;
+ assert.deepEqual([tx.amount,tx.floatCap,tx.mktcap],[1000400,110000000,109000000]);
+ const em={...tx,quoteSource:'eastmoney',speed:0.3,speedStatus:'reported',volumeRatio:1.1,fiveMinuteChangePct:0};
+ const same=supplementQuoteFields(tx,em,epoch+1000);
+ assert.deepEqual([same.speed,same.volumeRatio,same.fiveMinuteChangePct],[0.3,1.1,0]);
+ assert.equal(supplementQuoteFields(tx,{...em,amount:1000400.01},epoch+1000),tx);
+});
+
+test('Eastmoney focused input rejects a same-code wrong market without losing the right stock',async()=>{
+ const raw=(code,f13,f11)=>({f12:code,f13,f2:10,f3:0,f11,f124:epoch/1000});
+ const h=fixture({respond:()=>({body:JSON.stringify({data:{diff:[
+  raw('000001',1,9),raw('000001','0',0),raw('600001',1,-0.1),
+  raw('920001',0,0.2),raw('000002',undefined,0.3),raw('000003',0,0.4)
+ ]}})})});
+ const job=h.api.fetchBatchSnapshot(['000001','600001','920001','000002']);
+ await h.advance(1000);
+ const rows=await job;
+ const request=new URL(h.starts[0].url).searchParams;
+ assert.ok(request.get('fields').split(',').includes('f13'));
+ assert.deepEqual(request.get('secids').split(','),['0.000001','0.000002','1.600001','0.920001']);
+ assert.deepEqual(Array.from(rows,r=>[r.code,r.eastmoneyMarketId,r.fiveMinuteChangePct]),[
+  ['000001',0,0],['600001',1,-0.1],['920001',0,0.2],['000002',null,0.3]
+ ]);
+});
+
+test('Eastmoney market pages isolate a contradictory market before field supplementation',async()=>{
+ const h=fixture(),events=[];
+ const base={f12:'000001',f2:10,f3:0,f124:epoch/1000};
+ h.inject(async()=>({data:{total:1,diff:[{...base,f13:1,f11:9},{...base,f13:0,f11:0}]}}));
+ const job=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001']),onBatch:rows=>events.push(...rows)});
+ await h.advance(30000);
+ const rows=await job;
+ assert.deepEqual(Array.from(rows,r=>[r.code,r.eastmoneyMarketId,r.fiveMinuteChangePct]),[['000001',0,0]]);
+ assert.deepEqual(events.map(r=>r.fiveMinuteChangePct),[0]);
+});
+
+test('paged EM scan rejects unsuccessful or simulated envelopes before normalization and keeps independent rows',async()=>{
+ for(const level of ['root','data','row']){
+  const packet={rc:0,data:{total:2,diff:['000001','000002'].map(f12=>({f12,f2:10,f124:epoch/1000}))}};
+  Object.assign(level==='row'?packet.data.diff[0]:level==='data'?packet.data:packet,level==='root'?{ok:false}:{simulated:true});
+  const h=fixture({respond:()=>({body:JSON.stringify(packet)})}),events=[];
+  const job=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001','000002']),
+    onBatch:(rows,meta)=>events.push([Array.from(rows,row=>row.code),meta.outcome])});
+  await h.advance(30000);
+  const rows=await job;
+  assert.deepEqual(Array.from(rows,row=>row.code),level==='row'?['000002']:[]);
+  assert.deepEqual(events[0],level==='row'?[['000002'],'returned']:[[],'invalid']);
+ }
+});
+
+test('focus cannot confirm with an already dispatched shared request even within the same millisecond',async()=>{
+ const a=new WeakMap(),b=new WeakMap();
+ let joined;
+ const read=dispatches=>h.api.fetchBatchSnapshot(['000001'],{monitor:true,dispatches});
+ const h=fixture({respond:()=>{
+   if(!joined)joined=read(b);
+   return {body:JSON.stringify({data:{diff:[{f12:'000001',f2:10,f124:epoch/1000,wire:{startedAt:epoch}}]}})};
+ }});
+ const [first]=await read(a),[second]=await joined;
+ assert.equal(h.starts.length,1);
+ assert.equal(a.get(first),epoch);
+ assert.equal(second.receivedAt,first.receivedAt);
+ assert.equal(b.has(second),false);
+ const fresh=read(b);
+ await h.advance(1000);
+ const [later]=await fresh;
+ assert.equal(b.get(later),epoch+1000);
+ assert.equal(b.has(JSON.parse(JSON.stringify(later))),false);
+});
+
+test('focus dispatch witness follows the selected Tencent or curl response after budget admission',async()=>{
+ for(const backup of ['tencent','curl']){
+  const fields=Object.assign(Array(50).fill(''),{1:'stock',2:'000001',3:'10',30:'20261113100000'});
+  const h=fixture({respond:url=>url.includes('gtimg')?{body:'v_sz000001="'+fields.join('~')+'";'}:
+    {body:backup==='curl'?'{}':'{"data":{"diff":[]}}'},
+    curlResponse:()=>({status:200,body:JSON.stringify({data:{diff:[{f12:'000001',f2:10,f124:epoch/1000}]}})})});
+  const dispatches=new WeakMap();
+  const read=h.api.fetchBatchSnapshot(['000001'],{monitor:true,dispatches});
+  await h.advance(3000);
+  const [row]=await read;
+  assert.equal(row.quoteSource,backup==='curl'?'eastmoney':'tencent');
+  assert.equal(h.starts.length,2);
+  assert.equal(dispatches.get(row),epoch+h.starts[1].at);
+ }
+});
+
+test('a drifting repair window preserves displaced quotes and never reopens the intact tail',async()=>{
+ for(const variant of ['shift','shorter','conflict']){
+  const requests=[];
+  const h=fixture({respond:url=>{
+   const page=Number(new URL(url).searchParams.get('pn'));
+   requests.push(page);
+   const repair=page===1&&requests.length>1;
+   const start=page===2?101:repair?(variant==='shorter'?99:2):1;
+   const end=page===2?101:repair?(variant==='shorter'?100:101):99;
+   const diff=Array.from({length:end-start+1},(_,i)=>({
+    f12:String(start+i).padStart(6,'0'),f14:'fixture',f124:epoch/1000,
+    f2:variant==='conflict'&&repair&&start+i===2?12:10
+   }));
+   return {body:JSON.stringify({data:{total:101,diff}})};
+  }});
+  const repairs=[];
+  const job=h.api.fetchAllStocksEM({probeFirst:true,scope:new Set(['000001','000002','000100','000101']),
+   onBatch:(_,m)=>{if(m.repairRound)repairs.push([m.repairRound,...m.newCodes]);}});
+  await h.advance(30000);
+  assert.deepEqual(repairs,[[1,'000100']]);
+  const rows=await job,byCode=new Map(rows.map(r=>[r.code,r]));
+  assert.equal(rows.length,101,variant);
+  assert.equal(byCode.size,101);
+  assert.deepEqual(requests,[1,2,1]);
+  assert.equal(byCode.get('000001').receivedAt,epoch);
+  assert.equal(byCode.get('000101').receivedAt,epoch+1000);
+  assert.equal(byCode.get('000100').receivedAt,epoch+2000);
+  if(variant==='conflict'){
+   const disputed=byCode.get('000002');
+   assert.equal(disputed.sourceConflict,true);
+   assert.equal(disputed.canNotify,false);
+   assert.deepEqual(Array.from(disputed.quoteConflictEvidence,r=>r.price),[10,12]);
+  }
+ }
+});
+
+test('a slow focus failure exhausts the primary budget without another transport',async()=>{
+  const f=fixture({respond:()=>{f.stall(2500);return {error:Error('ECONNRESET')};}});
+  const first=rejected(f.api.fixture.fetchBatchSnapshotEM(['600519'],{monitor:true}));
+  await f.advance(10000);
+  assert.match((await first).message,/主源时间已用完/);
+  assert.deepEqual(f.starts.map(r=>r.transport),['node']);
+});
+
+test('focus waits for provider budget only within its queue allowance',async()=>{
+  const f=fixture();
+  const get=i=>f.api.fixture.requestQuoteBytes('https://qt.gtimg.cn/q=sh60000'+i,{focusWire:true});
+  const reads=[get(1),get(2),get(3),rejected(get(4))];
+  await f.advance(3500);
+  const results=await Promise.all(reads);
+  assert.equal(results[3].code,'MARKET_QUEUE_ABORTED');
+  assert.equal(results[3].rejectedBeforeStart,true);
+  assert.deepEqual(f.starts.map(r=>r.at),[0,1000,2000]);
+});
+
+test('focus wire time includes queueing without shortening ordinary quote reads',async()=>{
+  const timeouts=[];
+  const f=fixture({respond:(_url,_n,options)=>{timeouts.push(options.timeout);return {};}});
+  const reads=[1,2,3].map(i=>f.api.fixture.requestQuoteBytes('https://qt.gtimg.cn/q=sh60000'+i,{focusWire:i!==3}));
+  await f.advance(3500);
+  await Promise.all(reads);
+  assert.deepEqual(timeouts,[4000,3000,8000]);
 });

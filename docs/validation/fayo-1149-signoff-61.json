@@ -1,0 +1,30 @@
+{
+  "batch": "1149-61",
+  "reviewedCommit": "0967e74c6c7aa8ccbbfbf1eb7dbde2147c6d986f",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "c4f8343f9d03c0e66673aa6aa2c0e608bf11e1351401376dbeb5371e86441033",
+    "V6_BO/scripts/verify-frozen-theme.py": "a90a23e66e9907b4252d1dbd3245d49faa9459ec7963ca9a9e0efaf9028d3f6d"
+  },
+  "reviewedAt": "2026-12-22T08:53:33+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "C36 本机外观与双端适配。未验证云同步，不声明手机实机。",
+  "impactReview": "原入口记录不能证明冻结页重载。修复本机保存后，隔离实例实测 / 和 /m。账户页 POST pending-list 仅读待审批列表，单列计数。无业务提交。",
+  "evidenceSHA256": {
+    "fayo-1149-frozen-theme.json": "ff21e89788145fa843963837a3bd7db09a97248577697048735852e3808c696b"
+  },
+  "items": [
+    {
+      "id": "C36",
+      "subject": "外观与本机偏好 · 只核本机偏好与不同屏幕适配，保留定版设计，不声称云端同步",
+      "group": "本机偏好",
+      "decision": "正式验收",
+      "finding": "冻结页 1440 鼠标及 390 触控，编辑和观看身份均从菜单进入 C36，浅色、跟随系统、深色逐个切换及重载，验证激活按钮、系统配色变化与无横向溢出。独立浏览器配置默认深色，未写入服务端偏好。",
+      "evidence": [
+        "fayo-1149-frozen-theme.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    }
+  ]
+}

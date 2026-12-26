@@ -68,17 +68,27 @@ async function createFixtureService({adaptive=false,singleCpu=false,startupPause
   const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(Error('fixture command timeout: '+op));},30000);
   pending.set(id,{resolve,reject,timer});child.send({id,op,input});
  });
- async function login(role='edit'){
+ async function login(role='edit',editor){
   const result=await request('/api/lock/unlock',{method:'POST',body:{
    password:role==='edit'?'V6-FIXTURE-EDIT-ONLY-20261114':'V6-FIXTURE-VIEW-ONLY-20261114',role:'auto',fp:'B13-B15-fixture-'+role}});
-  assert.equal(result.value.ok,true);assert.equal(result.value.role,role);return result.value.token;
+  assert.equal(result.value.ok,true);assert.equal(result.value.role,role);
+  let session=result.value;
+  if(role==='view'&&session.pending){
+   assert.ok(editor&&session.req);
+   const req=session.req;
+   const approval=await request('/api/lock/pending-approve',{method:'POST',token:editor,body:{req,allow:true}});
+   assert.equal(approval.value.ok,true);
+   session=(await request('/api/lock/pending-status?req='+encodeURIComponent(req))).value;
+   assert.equal(session.state,'allowed');assert.equal(session.role,role);
+  }
+  assert.ok(session.token);return session.token;
  }
  async function close(){
   await stop();const violations=fs.existsSync(fixture.violations)?fs.readFileSync(fixture.violations,'utf8'):'';
   fs.rmSync(fixture.root,{recursive:true,force:true});assert.equal(violations,'','private-copy boundary');
   assert.deepEqual(boundary.inventory(),before,'source private state changed');
  }
- try{await start();return {root:fixture.root,request,command,login,close,async restart(){await stop();await start();}};}
+ try{await start();return {root:fixture.root,get base(){return 'http://127.0.0.1:'+port;},request,command,login,close,async restart(){await stop();await start();}};}
  catch(error){await close();throw error;}
 }
 function factorPayload(stocks=100){

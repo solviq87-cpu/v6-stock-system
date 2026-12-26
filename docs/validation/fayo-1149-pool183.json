@@ -1,0 +1,714 @@
+{
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "method": "GET",
+      "text": "读取结果 · 全部市场 · 2026-12-21\n\n竞价观察 2026/12/21 09:28:54 · 原档保存 2026/12/21 09:30:48\n\n接口报告数量 16 只 · 返回 16 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+      "at": 1797817357102,
+      "codes": [
+        "603360",
+        "601515",
+        "603138",
+        "603286",
+        "600742",
+        "600933",
+        "603160",
+        "603185",
+        "603379",
+        "600732",
+        "603171",
+        "603373",
+        "603173",
+        "603297",
+        "603383",
+        "603369"
+      ],
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797817355329,
+        "stockSnapshotAt": 1797817218110,
+        "stockSnapshotVersion": "ba6ed52e7da8da4091975d825139b3f2a9c7e8652837271ccde04c22fbaff447",
+        "board": "all",
+        "auctionEvidence": {
+          "status": "same-day-capture-unverified",
+          "reason": "系统观察时间和发布时点已分列，逐股开盘字段另查，非实时确认。",
+          "auctionDay": "20261221",
+          "stockSnapshotDay": "20261221",
+          "capturedAt": 1797816534830,
+          "providerQuoteAt": null,
+          "verifiedLive": false,
+          "executedAmountCertified": false,
+          "eligibleForAuctionEvidence": true,
+          "phase": 3,
+          "stale": false,
+          "publishedAt": 1797816648005,
+          "restoredTiming": true
+        },
+        "isSnapshot": false,
+        "totalScanned": 4605,
+        "candidateCount": 16,
+        "count": 16,
+        "note": "【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+        "sentinel": [],
+        "auctionObservations": {
+          "day": "2026-12-21",
+          "items": [],
+          "asOf": 1797817355325,
+          "matchAt": 1797816300000,
+          "indicativeObserved": [],
+          "cutoffReceipt": null,
+          "indicative": [],
+          "printCount": 0,
+          "channels": {},
+          "phase": "matched",
+          "scope": "09:25 封板及昨日梯队高开观察",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "snapshotDay": "20261221"
+      },
+      "instant": 0
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "method": "POST",
+      "text": "主动重算 · 全部市场 · 2026-12-21\n\n竞价观察 2026/12/21 09:28:54 · 原档保存 2026/12/21 09:30:48\n\n接口报告数量 16 只 · 返回 16 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+      "at": 1797817358252,
+      "codes": [
+        "603360",
+        "601515",
+        "603138",
+        "603286",
+        "600742",
+        "600933",
+        "603160",
+        "603185",
+        "603379",
+        "600732",
+        "603171",
+        "603373",
+        "603173",
+        "603297",
+        "603383",
+        "603369"
+      ],
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797817357192,
+        "stockSnapshotAt": 1797817218110,
+        "stockSnapshotVersion": "ba6ed52e7da8da4091975d825139b3f2a9c7e8652837271ccde04c22fbaff447",
+        "board": "all",
+        "auctionEvidence": {
+          "status": "same-day-capture-unverified",
+          "reason": "系统观察时间和发布时点已分列，逐股开盘字段另查，非实时确认。",
+          "auctionDay": "20261221",
+          "stockSnapshotDay": "20261221",
+          "capturedAt": 1797816534830,
+          "providerQuoteAt": null,
+          "verifiedLive": false,
+          "executedAmountCertified": false,
+          "eligibleForAuctionEvidence": true,
+          "phase": 3,
+          "stale": false,
+          "publishedAt": 1797816648005,
+          "restoredTiming": true
+        },
+        "isSnapshot": false,
+        "totalScanned": 4605,
+        "candidateCount": 16,
+        "count": 16,
+        "note": "【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+        "sentinel": [],
+        "auctionObservations": {
+          "day": "2026-12-21",
+          "items": [],
+          "asOf": 1797817357192,
+          "matchAt": 1797816300000,
+          "indicativeObserved": [],
+          "cutoffReceipt": null,
+          "indicative": [],
+          "printCount": 0,
+          "channels": {},
+          "phase": "matched",
+          "scope": "09:25 封板及昨日梯队高开观察",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "snapshotDay": "20261221"
+      },
+      "instant": 0
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "method": "GET",
+      "text": "读取结果 · 全部市场 · 2026-12-21\n\n竞价观察 2026/12/21 09:28:54 · 原档保存 2026/12/21 09:30:48\n\n接口报告数量 16 只 · 返回 16 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+      "at": 1797817360674,
+      "codes": [
+        "603360",
+        "601515",
+        "603138",
+        "603286",
+        "600742",
+        "600933",
+        "603160",
+        "603185",
+        "603379",
+        "600732",
+        "603171",
+        "603373",
+        "603173",
+        "603297",
+        "603383",
+        "603369"
+      ],
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797817357192,
+        "stockSnapshotAt": 1797817218110,
+        "stockSnapshotVersion": "ba6ed52e7da8da4091975d825139b3f2a9c7e8652837271ccde04c22fbaff447",
+        "board": "all",
+        "auctionEvidence": {
+          "status": "same-day-capture-unverified",
+          "reason": "系统观察时间和发布时点已分列，逐股开盘字段另查，非实时确认。",
+          "auctionDay": "20261221",
+          "stockSnapshotDay": "20261221",
+          "capturedAt": 1797816534830,
+          "providerQuoteAt": null,
+          "verifiedLive": false,
+          "executedAmountCertified": false,
+          "eligibleForAuctionEvidence": true,
+          "phase": 3,
+          "stale": false,
+          "publishedAt": 1797816648005,
+          "restoredTiming": true
+        },
+        "isSnapshot": false,
+        "totalScanned": 4605,
+        "candidateCount": 16,
+        "count": 16,
+        "note": "【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+        "sentinel": [],
+        "auctionObservations": {
+          "day": "2026-12-21",
+          "items": [],
+          "asOf": 1797817359700,
+          "matchAt": 1797816300000,
+          "indicativeObserved": [],
+          "cutoffReceipt": null,
+          "indicative": [],
+          "printCount": 0,
+          "channels": {},
+          "phase": "matched",
+          "scope": "09:25 封板及昨日梯队高开观察",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "snapshotDay": "20261221"
+      },
+      "instant": 0
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "method": "POST",
+      "text": "主动重算 · 全部市场 · 2026-12-21\n\n竞价观察 2026/12/21 09:28:54 · 原档保存 2026/12/21 09:30:48\n\n接口报告数量 16 只 · 返回 16 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+      "at": 1797817361321,
+      "codes": [
+        "603360",
+        "601515",
+        "603138",
+        "603286",
+        "600742",
+        "600933",
+        "603160",
+        "603185",
+        "603379",
+        "600732",
+        "603171",
+        "603373",
+        "603173",
+        "603297",
+        "603383",
+        "603369"
+      ],
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797817360750,
+        "stockSnapshotAt": 1797817218110,
+        "stockSnapshotVersion": "ba6ed52e7da8da4091975d825139b3f2a9c7e8652837271ccde04c22fbaff447",
+        "board": "all",
+        "auctionEvidence": {
+          "status": "same-day-capture-unverified",
+          "reason": "系统观察时间和发布时点已分列，逐股开盘字段另查，非实时确认。",
+          "auctionDay": "20261221",
+          "stockSnapshotDay": "20261221",
+          "capturedAt": 1797816534830,
+          "providerQuoteAt": null,
+          "verifiedLive": false,
+          "executedAmountCertified": false,
+          "eligibleForAuctionEvidence": true,
+          "phase": 3,
+          "stale": false,
+          "publishedAt": 1797816648005,
+          "restoredTiming": true
+        },
+        "isSnapshot": false,
+        "totalScanned": 4605,
+        "candidateCount": 16,
+        "count": 16,
+        "note": "【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+        "sentinel": [],
+        "auctionObservations": {
+          "day": "2026-12-21",
+          "items": [],
+          "asOf": 1797817360749,
+          "matchAt": 1797816300000,
+          "indicativeObserved": [],
+          "cutoffReceipt": null,
+          "indicative": [],
+          "printCount": 0,
+          "channels": {},
+          "phase": "matched",
+          "scope": "09:25 封板及昨日梯队高开观察",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "snapshotDay": "20261221"
+      },
+      "instant": 0
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "method": "GET",
+      "text": "读取结果 · 全部市场 · 2026-12-21\n\n竞价观察 2026/12/21 09:28:54 · 原档保存 2026/12/21 09:30:48\n\n接口报告数量 16 只 · 返回 16 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+      "at": 1797817363849,
+      "codes": [
+        "603360",
+        "601515",
+        "603138",
+        "603286",
+        "600742",
+        "600933",
+        "603160",
+        "603185",
+        "603379",
+        "600732",
+        "603171",
+        "603373",
+        "603173",
+        "603297",
+        "603383",
+        "603369"
+      ],
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797817360750,
+        "stockSnapshotAt": 1797817218110,
+        "stockSnapshotVersion": "ba6ed52e7da8da4091975d825139b3f2a9c7e8652837271ccde04c22fbaff447",
+        "board": "all",
+        "auctionEvidence": {
+          "status": "same-day-capture-unverified",
+          "reason": "系统观察时间和发布时点已分列，逐股开盘字段另查，非实时确认。",
+          "auctionDay": "20261221",
+          "stockSnapshotDay": "20261221",
+          "capturedAt": 1797816534830,
+          "providerQuoteAt": null,
+          "verifiedLive": false,
+          "executedAmountCertified": false,
+          "eligibleForAuctionEvidence": true,
+          "phase": 3,
+          "stale": false,
+          "publishedAt": 1797816648005,
+          "restoredTiming": true
+        },
+        "isSnapshot": false,
+        "totalScanned": 4605,
+        "candidateCount": 16,
+        "count": 16,
+        "note": "【主板+创业板】扫描 4605 只，候选 16 只，展示 TOP 16；竞价分+板块强度+近5日净流入+近3日回撤综合评分。板块视图按原始行情筛选未封板样本，仅供观察。",
+        "sentinel": [],
+        "auctionObservations": {
+          "day": "2026-12-21",
+          "items": [],
+          "asOf": 1797817362282,
+          "matchAt": 1797816300000,
+          "indicativeObserved": [],
+          "cutoffReceipt": null,
+          "indicative": [],
+          "printCount": 0,
+          "channels": {},
+          "phase": "matched",
+          "scope": "09:25 封板及昨日梯队高开观察",
+          "canTrade": false,
+          "canNotify": false
+        },
+        "snapshotDay": "20261221"
+      },
+      "instant": 0
+    }
+  ],
+  "checked": [
+    {
+      "code": "603360",
+      "opening": {
+        "code": "603360",
+        "price": 12.36,
+        "quoteAt": 1797816521000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 22270000
+      },
+      "text": "开盘观察 12.36 元 · tencent · 原报价 2026/12/21 09:28:41 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 39,
+      "quoteAt": 1797817208000,
+      "price": 12.58,
+      "reasons": [
+        "竞价得分 36",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 3.52%",
+        "竞价额 2227万"
+      ]
+    },
+    {
+      "code": "601515",
+      "opening": {
+        "code": "601515",
+        "price": 2.68,
+        "quoteAt": 1797816522000,
+        "receivedAt": 1797816526712,
+        "source": "tencent",
+        "amount": 3050000
+      },
+      "text": "开盘观察 2.68 元 · tencent · 原报价 2026/12/21 09:28:42 · 接收 2026/12/21 09:28:46 · 非即时确认",
+      "score": 32,
+      "quoteAt": 1797817206000,
+      "price": 2.6,
+      "reasons": [
+        "竞价得分 24",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 5.10%",
+        "竞价额 305万"
+      ]
+    },
+    {
+      "code": "603138",
+      "opening": {
+        "code": "603138",
+        "price": 13.57,
+        "quoteAt": 1797816522000,
+        "receivedAt": 1797816526712,
+        "source": "tencent",
+        "amount": 3180000
+      },
+      "text": "开盘观察 13.57 元 · tencent · 原报价 2026/12/21 09:28:42 · 接收 2026/12/21 09:28:46 · 非即时确认",
+      "score": 25,
+      "quoteAt": 1797817206000,
+      "price": 13.7,
+      "reasons": [
+        "竞价得分 24",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 1.80%",
+        "竞价额 318万"
+      ]
+    },
+    {
+      "code": "603286",
+      "opening": {
+        "code": "603286",
+        "price": 58.2,
+        "quoteAt": 1797816530000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 1290000
+      },
+      "text": "开盘观察 58.20 元 · tencent · 原报价 2026/12/21 09:28:50 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 19,
+      "quoteAt": 1797817208000,
+      "price": 58.9,
+      "reasons": [
+        "竞价得分 18",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 1.57%",
+        "竞价额 129万"
+      ]
+    },
+    {
+      "code": "600742",
+      "opening": {
+        "code": "600742",
+        "price": 7.17,
+        "quoteAt": 1797816520000,
+        "receivedAt": 1797816526712,
+        "source": "tencent",
+        "amount": 2210000
+      },
+      "text": "开盘观察 7.17 元 · tencent · 原报价 2026/12/21 09:28:40 · 接收 2026/12/21 09:28:46 · 非即时确认",
+      "score": 18,
+      "quoteAt": 1797817207000,
+      "price": 7.17,
+      "reasons": [
+        "竞价得分 18",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 0.84%",
+        "竞价额 221万"
+      ]
+    },
+    {
+      "code": "600933",
+      "opening": {
+        "code": "600933",
+        "price": 17.35,
+        "quoteAt": 1797816521000,
+        "receivedAt": 1797816526712,
+        "source": "tencent",
+        "amount": 2230000
+      },
+      "text": "开盘观察 17.35 元 · tencent · 原报价 2026/12/21 09:28:41 · 接收 2026/12/21 09:28:46 · 非即时确认",
+      "score": 18,
+      "quoteAt": 1797817208000,
+      "price": 17.1,
+      "reasons": [
+        "竞价得分 18",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 0.99%",
+        "竞价额 223万"
+      ]
+    },
+    {
+      "code": "603160",
+      "opening": {
+        "code": "603160",
+        "price": 57.45,
+        "quoteAt": 1797816523000,
+        "receivedAt": 1797816526712,
+        "source": "tencent",
+        "amount": 1880000
+      },
+      "text": "开盘观察 57.45 元 · tencent · 原报价 2026/12/21 09:28:43 · 接收 2026/12/21 09:28:46 · 非即时确认",
+      "score": 18,
+      "quoteAt": 1797817207000,
+      "price": 57.2,
+      "reasons": [
+        "竞价得分 18",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 0.88%",
+        "竞价额 188万"
+      ]
+    },
+    {
+      "code": "603185",
+      "opening": {
+        "code": "603185",
+        "price": 12.54,
+        "quoteAt": 1797816529000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 880000
+      },
+      "text": "开盘观察 12.54 元 · tencent · 原报价 2026/12/21 09:28:49 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 18,
+      "quoteAt": 1797817207000,
+      "price": 12.63,
+      "reasons": [
+        "竞价得分 18",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 1.13%",
+        "竞价额 88万"
+      ]
+    },
+    {
+      "code": "603379",
+      "opening": {
+        "code": "603379",
+        "price": 48.39,
+        "quoteAt": 1797816529000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 1560000
+      },
+      "text": "开盘观察 48.39 元 · tencent · 原报价 2026/12/21 09:28:49 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 18,
+      "quoteAt": 1797817207000,
+      "price": 49.64,
+      "reasons": [
+        "竞价得分 18",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 1.07%",
+        "竞价额 156万"
+      ]
+    },
+    {
+      "code": "600732",
+      "opening": {
+        "code": "600732",
+        "price": 11.23,
+        "quoteAt": 1797816522000,
+        "receivedAt": 1797816526712,
+        "source": "tencent",
+        "amount": 1860000
+      },
+      "text": "开盘观察 11.23 元 · tencent · 原报价 2026/12/21 09:28:42 · 接收 2026/12/21 09:28:46 · 非即时确认",
+      "score": 17,
+      "quoteAt": 1797817206000,
+      "price": 11.38,
+      "reasons": [
+        "竞价得分 18",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 0.63%",
+        "竞价额 186万"
+      ]
+    },
+    {
+      "code": "603171",
+      "opening": {
+        "code": "603171",
+        "price": 38.19,
+        "quoteAt": 1797816523000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 550000
+      },
+      "text": "开盘观察 38.19 元 · tencent · 原报价 2026/12/21 09:28:43 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 13,
+      "quoteAt": 1797817207000,
+      "price": 41.59,
+      "reasons": [
+        "竞价得分 12",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 1.01%",
+        "竞价额 55万"
+      ]
+    },
+    {
+      "code": "603373",
+      "opening": {
+        "code": "603373",
+        "price": 36.69,
+        "quoteAt": 1797816524000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 540000
+      },
+      "text": "开盘观察 36.69 元 · tencent · 原报价 2026/12/21 09:28:44 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 13,
+      "quoteAt": 1797817208000,
+      "price": 36.01,
+      "reasons": [
+        "竞价得分 12",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 0.94%",
+        "竞价额 54万"
+      ]
+    },
+    {
+      "code": "603173",
+      "opening": {
+        "code": "603173",
+        "price": 34.9,
+        "quoteAt": 1797816530000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 220000
+      },
+      "text": "开盘观察 34.90 元 · tencent · 原报价 2026/12/21 09:28:50 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 12,
+      "quoteAt": 1797817208000,
+      "price": 34.92,
+      "reasons": [
+        "竞价得分 12",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 0.72%",
+        "竞价额 22万"
+      ]
+    },
+    {
+      "code": "603297",
+      "opening": {
+        "code": "603297",
+        "price": 97.51,
+        "quoteAt": 1797816527000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 510000
+      },
+      "text": "开盘观察 97.51 元 · tencent · 原报价 2026/12/21 09:28:47 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 12,
+      "quoteAt": 1797817208000,
+      "price": 97.61,
+      "reasons": [
+        "竞价得分 12",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 0.70%",
+        "竞价额 51万"
+      ]
+    },
+    {
+      "code": "603383",
+      "opening": {
+        "code": "603383",
+        "price": 25.73,
+        "quoteAt": 1797816527000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 50000
+      },
+      "text": "开盘观察 25.73 元 · tencent · 原报价 2026/12/21 09:28:47 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 12,
+      "quoteAt": 1797817208000,
+      "price": 26.51,
+      "reasons": [
+        "竞价得分 12",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 0.59%",
+        "竞价额 5万"
+      ]
+    },
+    {
+      "code": "603369",
+      "opening": {
+        "code": "603369",
+        "price": 32.64,
+        "quoteAt": 1797816524000,
+        "receivedAt": 1797816534604,
+        "source": "tencent",
+        "amount": 5240000
+      },
+      "text": "开盘观察 32.64 元 · tencent · 原报价 2026/12/21 09:28:44 · 接收 2026/12/21 09:28:54 · 非即时确认",
+      "score": 7,
+      "quoteAt": 1797817208000,
+      "price": 32.16,
+      "reasons": [
+        "竞价得分 6",
+        "板块「未知」未进入当前强度榜",
+        "竞价涨幅 1.02%",
+        "竞价额 524万"
+      ]
+    }
+  ],
+  "originalLabel": "09:30:47",
+  "scope": "restored original public snapshots, isolated local process",
+  "inputHashes": {
+    "stocks_snapshot.json": "5839abaaec4770531ff093ee60e3c9075df4c4d828420f2de7aff50df5a26ecf",
+    "ztPool_snapshot.json": "dabaf4af3a7412a5437efd6a44d38b2458f15c3d1bf6d0269efbd2f49cc982a7",
+    "auction_snapshot.json": "a1d95862ebda3eb6e1ebe16d61e95914ae1685ffa9229dc65f52853440d03310"
+  }
+}

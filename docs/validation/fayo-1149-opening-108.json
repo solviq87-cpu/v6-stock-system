@@ -1,0 +1,100 @@
+{
+  "scope": "首轮完整回执节选，连续采集尚未结束，不代表策略全量命中或正式签收",
+  "start": 1797903008497,
+  "checkpointAt": 1797903088722,
+  "session": [
+    "2026-12-22",
+    "morning-continuous-window"
+  ],
+  "live": true,
+  "published": {
+    "snapshotVersion": "f7cf6cc09fbf1bb97fcbcdd4e49a64fde469b5a97663a0dc3436487e2cb7e69c",
+    "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+    "startedAt": 1797903007288,
+    "stockSnapshotAt": 1797903060202,
+    "publishedAt": 1797903060376,
+    "listings": {
+      "day": "2026-12-22",
+      "receivedAt": 1797902639118,
+      "expected": 5582,
+      "covered": 5582,
+      "missing": 0
+    },
+    "captureSession": {
+      "status": "continuous",
+      "startWindow": "morning-continuous-window",
+      "endWindow": "morning-continuous-window",
+      "sameSessionFresh": 2586,
+      "backupInSession": null
+    },
+    "base10m": {
+      "expected": 5582,
+      "checkedAt": 1797903060376,
+      "maxAgeMs": 600000,
+      "eligible": 5582,
+      "expired": 0,
+      "unverified": 0,
+      "missingPct": 0,
+      "priorReceipt": 0,
+      "primaryEligible": null,
+      "backupRecovered": null
+    },
+    "rosterQuality": {
+      "outside": 0,
+      "duplicate": 0,
+      "absent": 0,
+      "conflict": 0,
+      "beforeReceipt": 72,
+      "afterReceipt": 2924,
+      "unclassified": 0,
+      "unknown": 0,
+      "incomplete": 0,
+      "usableTime": 2586
+    },
+    "cadence": {
+      "baseMs": 600000,
+      "focusMs": 5000,
+      "focusMaxGapMs": 10000,
+      "instantMaxAgeMs": 15000,
+      "elapsedMs": 53088,
+      "publicationGapMs": null,
+      "withinBudget": true,
+      "rosterComplete": true,
+      "missing": 0
+    },
+    "primarySkipped": "transport-circuit",
+    "baseInputs": {
+      "sameRound": 5582,
+      "complete": 0,
+      "missingSpeed": 5582
+    },
+    "at": 1797903063982,
+    "market": {
+      "day": "2026-12-22",
+      "openDay": true,
+      "trading": true
+    }
+  },
+  "dashboard": {
+    "snapshotVersion": "f7cf6cc09fbf1bb97fcbcdd4e49a64fde469b5a97663a0dc3436487e2cb7e69c",
+    "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+    "publishedAt": 1797903060376,
+    "observedAt": 1797903060202
+  },
+  "screens": [
+    {
+      "width": 1440,
+      "version": "f7cf6cc09fbf1bb97fcbcdd4e49a64fde469b5a97663a0dc3436487e2cb7e69c",
+      "at": 1797903069744,
+      "timing": "快照 2026-12-22 09:31:00.202 · 发布 2026-12-22 09:31:00.376 北京时间 · 整轮 53088 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主备对照未判定。即时确认仍须核对15秒内报价。"
+    },
+    {
+      "width": 390,
+      "version": "f7cf6cc09fbf1bb97fcbcdd4e49a64fde469b5a97663a0dc3436487e2cb7e69c",
+      "at": 1797903073241,
+      "timing": "快照 2026-12-22 09:31:00.202 · 发布 2026-12-22 09:31:00.376 北京时间 · 整轮 53088 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主备对照未判定。即时确认仍须核对15秒内报价。"
+    }
+  ]
+}

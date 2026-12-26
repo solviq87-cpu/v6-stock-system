@@ -25,12 +25,14 @@ function extractFn(src, sig) {
 }
 
 // 六处全市场循环：函数名 → 这个函数里「for (const fn of」出现即认（读盘循环）
-const TARGETS = ['scanZtPre', 'scanTrendUniverse', 'scanSteadyUp', 'runZtpreIngest', 'runLearnallIngest', 'seedLearnFromHistory'];
+const TARGETS = ['scanZtPre', 'scanTrendUniverse', 'scanSteadyUp', 'runZtpreIngest', 'runLearnallIngest', 'seedLearnFromHistoryImpl'];
 
 group('[1] 六处全市场循环体内有宏任务让出（删掉让出行必红）');
 {
   // 让出表达式语义 = await 一个宏任务（setImmediate / setTimeout），计数走 SCAN_YIELD_EVERY
   const yieldRe = /await\s+new\s+Promise\([^)]*=>\s*(?:setImmediate|setTimeout)\s*\(/;
+  ok(/function seedLearnFromHistory\([^)]*\)\s*\{return runLearningOperation\(kind,\(\)=>seedLearnFromHistoryImpl\(days,maxAdd\)/.test(srvSrc),
+    '历史补样本正式入口调用受审计的实现');
   for (const sig of TARGETS) {
     const fnSrc = extractFn(srvSrc, sig);
     ok(!!fnSrc, `能从 server.js 抽出 ${sig} 函数体`);

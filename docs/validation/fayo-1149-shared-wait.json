@@ -1,0 +1,29 @@
+{
+  "control": "isolated future marker, local callback only",
+  "upstreamRequests": 0,
+  "before": {
+    "until": 1797868281860,
+    "future": 1797868280860,
+    "calls": 0,
+    "reason": "shared-start-in-future",
+    "code": "MARKET_QUEUE_TIMEOUT"
+  },
+  "after": {
+    "at": 1797868281903,
+    "calls": 1,
+    "original": 1797868280860
+  },
+  "checks": [
+    {
+      "at": 1797868250340,
+      "remaining": 31519,
+      "text": "行情源退避 · eastmoney 警告\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 共享限频等待至 UTC 2026-12-21T15:51:21.860Z（本地等待，非上游响应） · 窗口 4756 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 15:50:50 · 耗时 0.1s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+    },
+    {
+      "at": 1797868281967,
+      "remaining": null,
+      "text": "行情源退避 · eastmoney 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 窗口 36384 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 15:51:22 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+    }
+  ],
+  "notifications": 0
+}

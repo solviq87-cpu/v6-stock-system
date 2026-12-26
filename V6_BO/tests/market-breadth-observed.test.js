@@ -80,3 +80,75 @@ test('sample amounts accept legacy or explicit reported CNY and volumes require 
   {amount:40,amountUnit:'CNY',amountMethod:'estimated'}
  ]),{amountCount:0,volumeCount:0,amountBasis:null,amountCny:null,volumeLots:null});
 });
+
+test('historical breadth does not qualify stale, mixed-clock or future-at-receipt quotes for decisions',()=>{
+ const now=Date.parse('2026-11-05T10:00:00+08:00'),cfg={asOf:now,minCoverage:1};
+ const input={...base,source:'tencent',retrievedAt:new Date(now).toISOString(),stocks:base.stocks.map(s=>({...s,vendorQuoteAt:now-15000}))};
+ assert.equal(analyzeMarketBreadth(input,cfg).decisionUsable,true);
+ for(const stale of [{quoteFreshness:'stale'},{quoteStatus:'stale'},{vendorQuoteAt:null},{vendorQuoteAt:now-15001},
+    {quoteAt:now-15001},{receivedAt:now-15001},{receivedAt:now+1},{vendorQuoteAt:undefined}]){
+  const out=analyzeMarketBreadth({...input,stocks:[{...input.stocks[0],...stale},...input.stocks.slice(1)]},cfg);
+  assert.equal(out.observed,5);
+  assert.equal(out.qualifiedObserved,4,JSON.stringify(stale));
+  assert.equal(out.decisionUsable,false);
+  assert.equal(out.decisionBreadthScore,null);
+ }
+ assert.equal(analyzeMarketBreadth(input,{...cfg,asOf:now+1}).qualifiedObserved,0);
+ assert.equal(analyzeMarketBreadth({...input,quoteFreshness:'stale'},cfg).qualifiedObserved,0);
+});
+
+test('an unchanged quote with zero volume is not a confirmed flat trade',()=>{
+ const snapshot={...base,source:'tencent',stocks:base.stocks.map(r=>({...r,volumeLots:r.pctChange===0?0:1}))};
+ const r=analyzeMarketBreadth(snapshot,opts);
+ assert.equal(r.flat,0);assert.equal(r.invalid,1);assert.equal(r.observed,4);assert.equal(r.qualifiedObserved,4);
+});
+
+test('同批涨跌分布排除冲突和缺档，未覆盖仅影响名册边界，不改判断门禁',()=>{
+ const sample={...base,stocks:[...base.stocks,{code:'000005',pctChange:3}]};
+ const original=analyzeMarketBreadth(sample,opts);
+ const {distribution:d,...rest}=analyzeMarketBreadth(sample,{...opts,describeReturns:true});
+ assert.deepEqual(rest,original);
+ assert.equal(d.medianPct,.5);
+ assert.equal(d.meanPct,.5);
+ assert.equal(d.declinerMeanPct,-1);
+ assert.deepEqual([d.downShare,d.minimumDownShare,d.maximumDownShare],[.25,.2,.4]);
+ const flat=analyzeMarketBreadth({...base,stocks:base.stocks.map(s=>({...s,pctChange:0}))},{...opts,describeReturns:true});
+ assert.equal(flat.distribution.declinerMeanPct,null);
+ assert.equal(flat.distribution.downShare,0);
+ assert.equal(flat.distribution.meanPct,0);
+ assert.equal(analyzeMarketBreadth(sample,{...opts,minCoverage:1,describeReturns:true}).distribution,undefined);
+});
+
+test('历史观测即使带评分也只描述，日期或来源混用不展示分布',()=>{
+ const {classifyObservedMarket}=require('../src/core/observed-market-regime');
+ const rows={...base,historicalOnly:true};
+ const result=classifyObservedMarket(rows,{...opts,scoreDate:base.date,scoreSource:'independent',
+  scores:{indexTrendScore:90,marketVolumeScore:90,riskScore:0,volatilityScore:20,sentimentScore:90}});
+ assert.equal(result.breadth.distribution.downShare,.4);
+ assert.equal(result.breadth.qualifiedObserved,0);
+ assert.equal(result.breadth.decisionUsable,false);
+ assert.equal(result.weights,null);
+ assert.equal(result.regime,null);
+ for(const mixed of [{source:'other'},{tradeDate:'2026-11-04'}])
+  assert.equal(classifyObservedMarket({...rows,stocks:[{...rows.stocks[0],...mixed},...rows.stocks.slice(1)]},opts).breadth.distribution,undefined);
+});
+
+test('观测与日档按同一有效集合区分真实零、缺标记、冲突和重复',()=>{
+ const {classifyObservedMarket}=require('../src/core/observed-market-regime');
+ const {projectBreadthDay}=require('../src/core/market-breadth-daily');
+ const full=base.stocks.map(s=>({...s,limitUp:false,limitDown:false}));
+ function verify(stocks,expected){
+  const sample={...base,stocks};
+  const b=classifyObservedMarket(sample,opts).breadth;
+  const day=projectBreadthDay(sample,opts);
+  for(const row of [b,day]){
+   assert.deepEqual([row.observed,row.limitUpFlagObserved,row.limitDownFlagObserved,row.limitUp,row.limitDown],expected);
+  }
+ }
+ verify(full,[5,5,5,0,0]);
+ verify([...full,{...full[1]}],[5,5,5,0,0]);
+ verify([{...full[0],limitUp:true,limitDown:undefined},...full.slice(1)],[5,5,4,1,null]);
+ verify([...full,{...full[1],limitDown:true}],[5,5,5,null,null]);
+ verify([...full,{...full[1],pctChange:-3}],[4,4,4,0,0]);
+ verify([{...full[0],volume:0},...full.slice(1)],[4,4,4,0,0]);
+});

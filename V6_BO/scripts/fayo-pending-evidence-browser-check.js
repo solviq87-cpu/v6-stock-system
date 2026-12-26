@@ -39,7 +39,28 @@ async function server(data,mode){
  const currentSourceFailure=mode==='ENOSPC-current'?`S.ztReviewPool=S.ztReviewPool.map(row=>({...row,heldRecord:false,currentSourceConfirmed:true,
  sourceStatuses:Object.fromEntries((row.sources||[]).map(name=>[name,'available'])),firstSeal:row.code===${JSON.stringify(missingClock)}?null:row.firstSeal}));
  S.ztReviewPoolMeta={...S.ztReviewPoolMeta,status:'ready'};S.ztReviewPoolMeta.sources=S.ztReviewPoolMeta.sources.map(source=>({...source,status:'available'}));`:'';
- const fixture=await createFixture({count:0,serverSource:original.replace(anchor,()=>anchor+'\n'+injection+currentSourceFailure)});
+ // The private writer rejects a symlink before staging. Exercise ENOSPC at
+ // the actual write on the exclusively opened snapshot descriptor instead.
+ const extraGuard=mode.startsWith('ENOSPC')?`
+ {
+  const io=require('node:fs'),target=require('node:path').join(process.cwd(),'ztPool_snapshot.json.tmp');
+  const open=io.openSync,write=io.writeFileSync,close=io.closeSync;
+  let stage=null;
+  io.openSync=(file,flags,...rest)=>{
+   const fd=open(file,flags,...rest);
+   if(file===target&&flags==='wx')stage=fd;
+   return fd;
+  };
+  io.closeSync=fd=>{if(fd===stage)stage=null;return close(fd);};
+  io.writeFileSync=(file,...args)=>{
+   if(stage!==null&&file===stage){
+    if(process.platform==='linux'&&io.existsSync('/dev/full'))return write('/dev/full',...args);
+    throw Object.assign(Error('no space left on device'),{code:'ENOSPC'});
+   }
+   return write(file,...args);
+  };
+ }`:'';
+ const fixture=await createFixture({count:0,extraGuard,serverSource:original.replace(anchor,()=>anchor+'\n'+injection+currentSourceFailure)});
  let target=data.rows.find(row=>row.firstSeal==='092501')||data.rows[0];
  if(mode==='historical'){
   const previousDay=new Date(Date.parse(data.day+'T00:00:00Z')-86400000).toISOString().slice(0,10);
@@ -75,7 +96,6 @@ async function run(){
    const errors=[],posts=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname==='/api/refresh')posts.push(request.postDataJSON());});
    try{
     const snapshot=path.join(fixture.tmp,'ztPool_snapshot.json');fs.writeFileSync(snapshot,'original-snapshot');
-    if(example.mode.startsWith('ENOSPC'))fs.symlinkSync('/dev/full',snapshot+'.tmp');
     await page.goto('http://127.0.0.1:'+fixture.port+'/nova/pending-review-qa.html');
     assert.ok(await page.evaluate(expected=>document.styleSheets.length===expected,fixture.styleCount),'必须加载正式入口全部本地样式后再认证界面');
     await page.getByRole('button',{name:'带动性',exact:true}).click();
@@ -90,6 +110,7 @@ async function run(){
      assert.equal(await page.locator('[data-verify-review]').count(),0);
      assert.ok((await page.locator('[data-leadership-panel]').innerText()).includes('09:25:01'));
     }else if(example.mode.startsWith('ENOSPC')){
+     assert.equal(fs.existsSync(snapshot+'.tmp'),false,'failed private stage removed');
      assert.equal(result.reviewVerification.status,'failed');assert.match(result.reviewVerification.reason,/磁盘空间不足/);
      await page.getByText(/磁盘空间不足/).first().waitFor();assert.equal(fs.readFileSync(snapshot,'utf8'),'original-snapshot');
      assert.equal(await page.locator('[data-sector-leadership]').getAttribute('data-sector-leadership'),'pending');

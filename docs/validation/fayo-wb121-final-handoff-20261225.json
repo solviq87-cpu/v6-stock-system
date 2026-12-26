@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-121 最终统一交接：真实历史样本外回测、5 项失败统一核对、远端 SHA / CI / 冻结接口核实与凤凰交接",
+  "date": "2026-12-25",
+  "mode": "final-integration-and-handoff",
+  "rulingRef": "【FAYO｜WB120后最终收口裁决】#6 + 用户 WB-121 开发指令",
+  "inheritance": {
+    "reused": [
+      "LAUNCH-G1/G2",
+      "GAP-G1..G3",
+      "BT-G1/G2",
+      "DISPLAY-G3",
+      "WB-119/WB-120 证据与冻结接口"
+    ],
+    "noRepeatedDevelopment": true,
+    "noNewBacktestEngine": true,
+    "parameterTuning": "none",
+    "weightsChanged": false,
+    "thresholdsInvented": false
+  },
+  "commits": {
+    "batchBefore": "b014c93917161f71341c02d1873a199c5f431334",
+    "wb121Evidence": "14adcc3508b2d8841d2f9e3176e5f7bd90661b08",
+    "finalHandoff": "以推送后 GitHub API 核实为准，见最终统一交接报告",
+    "remoteBranch": "workbuddy/fayo-lineage-coverage-20261223",
+    "pr": {
+      "number": 1150,
+      "state": "open",
+      "draft": true,
+      "merged": false,
+      "commits": 170,
+      "headAtVerification": "14adcc3508b2d8841d2f9e3176e5f7bd90661b08",
+      "base": "feat/muse-frontend-wiring-20261218"
+    }
+  },
+  "fiveFailureClassification": {
+    "frozenConstantCombo": "196/193/3",
+    "adjacentChainCombo": "161/159/2",
+    "associatedCombo": "45/45/0",
+    "associatedWithEvidenceGuard": "49/49/0",
+    "batchIntroduced": 0,
+    "existing": 5,
+    "existingBreakdown": "3 项合并基线漂移自指门 + 2 项 Windows 环境门",
+    "handling": "未改源码或测试断言；不放宽门禁、不改写原负责人基线、不虚假签收；Linux CI 复验确认环境差异，失败不计通过",
+    "evidence": "docs/validation/fayo-wb121-real-history-holdout-20261225.json"
+  },
+  "realHistoryHoldout": {
+    "legalFreePublic": true,
+    "zeroCost": true,
+    "noProductionDataWrite": true,
+    "primary": "sina-kline-unadjusted 400 bars x 6 symbols",
+    "crossCheck": "tencent-fqkline-qfq 仅价格口径交叉核对",
+    "tradeDates": 400,
+    "firstDate": "2025-05-09",
+    "lastDate": "2026-12-25",
+    "splitDay": 280,
+    "inSampleSessions": 280,
+    "outOfSampleSessions": 120,
+    "nominalUnits": 720,
+    "evaluableUnitsWithNextSession": 714,
+    "lastDayUnitsWithoutNextSession": 6,
+    "realCliExecuted": true,
+    "cliCommand": "node V6_BO/tools/research-runner.js launch-gap-holdout docs/validation/fayo-wb121-holdout-real-input-20261225.json",
+    "datasetFingerprint": "56cf14956d4666f79cd231040c43f2ed66f62d59ac88673ac460e302d69e78f5",
+    "inputSha256": "4f5a0f451290b17e6e3e178fd0ac956c851864d53765414dd4e47b656b4b9535",
+    "status": "descriptive-only",
+    "unitTestSubstitute": false,
+    "actualEffect": {
+      "launchSignalHitTotal": 129,
+      "early_ma_convergence": 16,
+      "early_macd_near_zero": 16,
+      "riskLevels": {
+        "low": 704,
+        "elevated": 10,
+        "high": 0,
+        "unknown": 0
+      },
+      "riskCategories": {
+        "overnight-gap-down": 461,
+        "none": 253
+      },
+      "beyond3PctObserved": 10,
+      "beyond5PctObserved": 0,
+      "vetoTriggered": 0,
+      "confusion": {
+        "TP": 17,
+        "FP": 14,
+        "FN": 351,
+        "TN": 332,
+        "denominator": 714,
+        "falsePositiveRate": 0.0405,
+        "missedPositiveRate": 0.9538
+      },
+      "breakoutFailures": 8,
+      "breakoutFailureFrequency": 0.0112,
+      "worstAdverseExcursionPct": -7.1509,
+      "roundTripCostBps": 41,
+      "costStressScenarios": 4,
+      "zeroTrades": true,
+      "caliber": "描述性观测，不构成收益承诺、校准概率、因果或独立样本认证；零成交不宣称可成交认证"
+    }
+  },
+  "verification": {
+    "associatedCombo": "49/49/0",
+    "evidenceGuardTest": "V6_BO/tests/real-history-holdout-effect.test.mjs 4/4/0",
+    "npmRunCheckFailures": [],
+    "gitDiffCheck": "git diff --check 4baad166 HEAD = 0",
+    "frozenInterfaces": {
+      "diagnosticImplementationManifest": {
+        "files": 456,
+        "fingerprint": "43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e"
+      },
+      "buildSignalRuleSourceManifest": {
+        "status": "complete",
+        "files": 25,
+        "fingerprint": "7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11"
+      },
+      "SEEDS": 26,
+      "policyFiles": 16,
+      "researchWorkspaceFiles": 24,
+      "signalRuleManifestFiles": 25,
+      "unchanged": true
+    },
+    "worktreeCleanAfterCommit": true
+  },
+  "ci": {
+    "headSha": "14adcc3508b2d8841d2f9e3176e5f7bd90661b08",
+    "totalRuns": 6,
+    "success": 5,
+    "failure": 1,
+    "successWorkflows": [
+      "V6 CI",
+      "V6 UI Browser Geometry",
+      "V6 Release Gate Quiescence Guard (pull_request)",
+      "V6 Release Gate Quiescence Guard (push)",
+      "V6 Per-Commit Smoke"
+    ],
+    "failingWorkflow": {
+      "name": "V6 PR Commit Coverage",
+      "runId": 51764444046,
+      "status": "completed",
+      "conclusion": "failure",
+      "failingStep": "Check exact PR head against each real per-SHA test result",
+      "classification": "既有合并历史结构性缺 v6/per-commit-smoke 状态",
+      "historicalConsecutiveFailures": [
+        "7aea0622",
+        "9d2e293b",
+        "99e976b5",
+        "cb64f4ca",
+        "9a35bc41",
+        "80ad698b",
+        "b014c939",
+        "14adcc35"
+      ],
+      "handling": "交阿音统一裁定；不擅自发布状态、不改门禁、不伪造结论"
+    }
+  },
+  "handoff": {
+    "documents": [
+      "HANDOFF.md",
+      "DEPLOYMENT.md",
+      "docs/validation/fayo-1149-handoff-latest.md",
+      "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md"
+    ],
+    "synchronized": [
+      "远端 SHA / PR 状态",
+      "CI 结论",
+      "冻结接口与指纹",
+      "真实回测结论",
+      "5 项失败分类",
+      "证据目录",
+      "剩余集中登记",
+      "边界"
+    ],
+    "phoenixMuse": {
+      "nineScoreFormalization": "候选研究，MUSE 侧",
+      "originalCardWiring": "MUSE 侧",
+      "dualDeviceRealAcceptance": "MUSE 侧",
+      "promotionRequest": "验证有效后由 MUSE 侧提交"
+    }
+  },
+  "remainingRegistration": [
+    "3 项自指基线漂移门与 2 项 Windows 环境门",
+    "C03/C37 正式签收",
+    "V6 PR Commit Coverage 结构性缺状态",
+    "47 项候选技术签收结论",
+    "C65 原数据/观察期",
+    "8 项盘中只读验证延期",
+    "42 项外部条件阻断",
+    "BSE 2027 原站休市证据",
+    "凤凰九项评分与真机双端验收"
+  ],
+  "boundaries": [
+    "零新增费用",
+    "不合并 dev",
+    "不部署",
+    "不实发通知",
+    "不实盘交易",
+    "不擅自签收",
+    "不改正式策略权重/阈值",
+    "不新增任务或重复卡片",
+    "不覆盖历史证据",
+    "不重做 949 项已签收",
+    "不放宽验收标准",
+    "不扩大任务范围"
+  ]
+}

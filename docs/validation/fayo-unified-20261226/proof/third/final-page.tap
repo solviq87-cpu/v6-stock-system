@@ -1,0 +1,186 @@
+TAP version 13
+# Subtest: validate original rows before grouping, including cross-year volume and a genuine zero
+ok 1 - validate original rows before grouping, including cross-year volume and a genuine zero
+  ---
+  duration_ms: 15.871161
+  type: 'test'
+  ...
+# Subtest: a valid tail and matched envelope cannot hide contradictory chart rows
+ok 2 - a valid tail and matched envelope cannot hide contradictory chart rows
+  ---
+  duration_ms: 1.051665
+  type: 'test'
+  ...
+# Subtest: partial historical metadata cannot promote an unverified header or mix explicit bases
+ok 3 - partial historical metadata cannot promote an unverified header or mix explicit bases
+  ---
+  duration_ms: 1.111905
+  type: 'test'
+  ...
+# Subtest: row-level period and price basis cannot hide behind a valid daily snapshot
+ok 4 - row-level period and price basis cannot hide behind a valid daily snapshot
+  ---
+  duration_ms: 6.468175
+  type: 'test'
+  ...
+# Subtest: provider row validation rejects explicit mixed price bases and non-daily periods
+ok 5 - provider row validation rejects explicit mixed price bases and non-daily periods
+  ---
+  duration_ms: 0.638682
+  type: 'test'
+  ...
+# Subtest: main and backup cannot silently mix incompatible price bases even without overlapping dates
+ok 6 - main and backup cannot silently mix incompatible price bases even without overlapping dates
+  ---
+  duration_ms: 1.459289
+  type: 'test'
+  ...
+# Subtest: overlapping bars cannot launder conflicting explicit trading states or zero activity
+ok 7 - overlapping bars cannot launder conflicting explicit trading states or zero activity
+  ---
+  duration_ms: 1.09516
+  type: 'test'
+  ...
+# Subtest: identical source labels cannot masquerade as a main-backup switch
+ok 8 - identical source labels cannot masquerade as a main-backup switch
+  ---
+  duration_ms: 0.702058
+  type: 'test'
+  ...
+# Subtest: legacy unknown and partially declared price bases are disclosed, not certified
+ok 9 - legacy unknown and partially declared price bases are disclosed, not certified
+  ---
+  duration_ms: 0.580023
+  type: 'test'
+  ...
+# Subtest: explicit unfinished bars remain rejected after a later cache refresh
+ok 10 - explicit unfinished bars remain rejected after a later cache refresh
+  ---
+  duration_ms: 10.620611
+  type: 'test'
+  ...
+# Subtest: nested observation times cannot predate the bar date or exceed its enclosing observation
+ok 11 - nested observation times cannot predate the bar date or exceed its enclosing observation
+  ---
+  duration_ms: 4.590325
+  type: 'test'
+  ...
+# Subtest: valid original observations and absent legacy metadata retain research compatibility
+ok 12 - valid original observations and absent legacy metadata retain research compatibility
+  ---
+  duration_ms: 4.719951
+  type: 'test'
+  ...
+# phoenix-tianshu-closeout ok 44 features
+# bottom-clear geometry ok: shell padding-bottom = 90 + safe-b + kb; bottomnav top edge = viewport - 74 - safe-b
+# Subtest: tests/phoenix-tianshu-closeout.test.mjs
+ok 3 - tests/phoenix-tianshu-closeout.test.mjs
+  ---
+  duration_ms: 106.86948
+  type: 'test'
+  ...
+# Subtest: home indices are one compact horizontal strip card, shared by desk and mobile
+ok 14 - home indices are one compact horizontal strip card, shared by desk and mobile
+  ---
+  duration_ms: 1.975126
+  type: 'test'
+  ...
+# Subtest: KPI row no longer铺 per-index or sentiment duplicate cards
+ok 15 - KPI row no longer铺 per-index or sentiment duplicate cards
+  ---
+  duration_ms: 0.781097
+  type: 'test'
+  ...
+# Subtest: sentiment and breadth merged into one card without repeated counts
+ok 16 - sentiment and breadth merged into one card without repeated counts
+  ---
+  duration_ms: 0.821648
+  type: 'test'
+  ...
+# Subtest: opp index chart switches index and intraday/daily without new requests
+ok 17 - opp index chart switches index and intraday/daily without new requests
+  ---
+  duration_ms: 1.854725
+  type: 'test'
+  ...
+# Subtest: search placeholder is short and the full guidance wraps below
+ok 18 - search placeholder is short and the full guidance wraps below
+  ---
+  duration_ms: 0.403498
+  type: 'test'
+  ...
+# Subtest: global fixed-bar geometry is reused, not redefined by the dedup block
+ok 19 - global fixed-bar geometry is reused, not redefined by the dedup block
+  ---
+  duration_ms: 0.284508
+  type: 'test'
+  ...
+# Subtest: TianShu consumes the existing edit session through the original client and a real local HTTP backend
+ok 20 - TianShu consumes the existing edit session through the original client and a real local HTTP backend
+  ---
+  duration_ms: 2156.106548
+  type: 'test'
+  ...
+# Subtest: a revoked session clears private DOM and storage and returns to the original authentication entry
+ok 21 - a revoked session clears private DOM and storage and returns to the original authentication entry
+  ---
+  duration_ms: 1990.413008
+  type: 'test'
+  ...
+# Subtest: logout actually ends the local session and cross-origin API bases cannot receive its token
+ok 22 - logout actually ends the local session and cross-origin API bases cannot receive its token
+  ---
+  duration_ms: 2180.509424
+  type: 'test'
+  ...
+# Subtest: native authentication returns only to the fixed TianShu live entry after an accepted role snapshot
+ok 23 - native authentication returns only to the fixed TianShu live entry after an accepted role snapshot
+  ---
+  duration_ms: 1.317234
+  type: 'test'
+  ...
+# Subtest: real local editor writes work and viewer denials preserve the valid view session
+ok 24 - real local editor writes work and viewer denials preserve the valid view session
+  ---
+  duration_ms: 1847.651317
+  type: 'test'
+  ...
+# Subtest: push self-test uses the session transport and requires explicit acceptance without sending externally
+ok 25 - push self-test uses the session transport and requires explicit acceptance without sending externally
+  ---
+  duration_ms: 1635.583997
+  type: 'test'
+  ...
+# Subtest: formal aliases serve the exact TianShu document and use real APIs without a live query
+ok 26 - formal aliases serve the exact TianShu document and use real APIs without a live query
+  ---
+  duration_ms: 2314.186583
+  type: 'test'
+  ...
+# Subtest: demonstration mode requires an explicit choice and remains marked as simulation
+ok 27 - demonstration mode requires an explicit choice and remains marked as simulation
+  ---
+  duration_ms: 2071.013105
+  type: 'test'
+  ...
+# Subtest: a nested URL parameter cannot accidentally select demonstration mode
+ok 28 - a nested URL parameter cannot accidentally select demonstration mode
+  ---
+  duration_ms: 1570.121534
+  type: 'test'
+  ...
+# Subtest: C13 keeps missing configuration unknown and never copies recovery identifiers into its summary
+ok 29 - C13 keeps missing configuration unknown and never copies recovery identifiers into its summary
+  ---
+  duration_ms: 1557.506878
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18663.058767

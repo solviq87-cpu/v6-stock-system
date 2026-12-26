@@ -1,14 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
+import {projectLearningProgress} from '../public/nova/learning-readout.mjs';
 import {validateFeishuDraft} from '../public/nova/push-log-readout.mjs';
 const read=name=>readFileSync(new URL('../public/nova/'+name,import.meta.url),'utf8');
 const research=read('research.js'),risk=read('risk-workbench-view.mjs'),shell=read('product-shell.css'),css=read('fayo.css'),kline=read('kline-learning-view.js');
 test('learning counts preserve genuine zero and reject missing or invalid counts',()=>{
- const source=research.match(/function learningCount\(value\)\{[^}]+\}/)?.[0];assert.ok(source);
- const count=vm.runInNewContext('('+source+')');for(const v of [null,undefined,'0',-1,1.5,Infinity,NaN])assert.equal(count(v),'未知');
- assert.equal(count(0),0);assert.equal(count(9),9);
+ const project=n=>projectLearningProgress({ok:true,status:{outcomeVersion:'calendar-final-ohlcv-v1',
+  counts:{pending:n,total:n,live:n,matured:0,invalid:0,backtest:0,posthoc:0,void:0,malformed:0},
+  operation:{state:'idle'},evidenceReview:{canTrade:false,independentlyVerifiedStrategyEffect:null}}});
+ for(const v of [null,undefined,'0',-1,1.5,Infinity,NaN,Number.MAX_SAFE_INTEGER+1])
+  assert.throws(()=>project(v),/学习计数与原始回执不一致/);
+ assert.equal(project(0).counts.pending,0);assert.equal(project(9).counts.pending,9);
 });
 test('palette remains geometry-free and business status styling is preserved',()=>{
  const index=css.lastIndexOf('/* FAYO shared pink-purple interaction palette (desktop + phone).');assert.ok(index>0);

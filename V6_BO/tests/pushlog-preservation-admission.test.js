@@ -80,3 +80,30 @@ test('actual capped insertion preserves both displaced records and the newly adm
  assert.ok(stored.some(x=>x.recordHash===recordHash(original)));
  assert.ok(stored.some(x=>x.recordHash===recordHash(log[0])));
 });
+
+test('repeated compaction preserves the last occurrence and note of the same day',()=>{
+ const log=[{...row(10),title:'same',note:'older'},
+  {...row(40),title:'same',lastTs:at-1,last:'last',note:'latest',n:4}];
+ const compact=new Function('PUSH_LOG','pushIsOutStatus','dayKeyOf','dataCapOf','console',fn('compactPushLog')+';return compactPushLog')
+  (log,()=>false,()=> '2026-12-11',()=>500,quiet);
+ compact();
+ assert.equal(log.length,1);
+ assert.deepEqual([log[0].ts,log[0].lastTs,log[0].last,log[0].note,log[0].n],[at-40,at-1,'last','latest',5]);
+ log.unshift({...row(0),title:'same',note:'new'});
+ compact();
+ assert.deepEqual([log[0].lastTs,log[0].note,log[0].n],[at,'new',6]);
+});
+
+test('only a fresh primary may initialize governance for recovery',()=>{
+ const factory=new Function('PUSH_LOG','_pushGovPersistence','isReplica','PUSH_LOG_FILE','path','DURABLE_DIR','fs','savePushGov',
+   fn('initializePrimaryCheckpoint')+';return initializePrimaryCheckpoint');
+ for(const mode of ['fresh','error','existing','replica','loaded','prior','mirror','archive','failed']){
+  let saves=0;
+  const existing={prior:'main',mirror:'pushlog.json',archive:'pushlog-original-audit.json'}[mode];
+  const initialize=factory(mode==='loaded'?[row(0)]:[],{text:mode==='existing'?'{}':null,error:mode==='error'},()=>mode==='replica',
+    'main',path,'durable',{lstatSync(file){if(mode==='failed')throw Error('denied');return path.basename(file)===existing?{}:undefined;}},
+    ()=>{saves++;return true;});
+  initialize();
+  assert.equal(saves,mode==='fresh'?1:0,mode);
+ }
+});

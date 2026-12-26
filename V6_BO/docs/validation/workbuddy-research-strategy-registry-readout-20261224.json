@@ -1,0 +1,89 @@
+{
+  "id": "WB-20261224-102",
+  "batch": "WB-100 C3",
+  "title": "五键策略注册证据纯投影以最小只读接线接入原研究页",
+  "date": "2026-12-24",
+  "head": "e143864e1b19cff2b990bf7f82cb4373258b2804",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "owner": "impl-wb100-strategy-registry",
+  "rootCause": {
+    "summary": "strategies 上由 projectStrategyRegistryEvidence 形成、被多个真实业务消费者复用的五键投影，在 public 全树零字面消费；原研究页 renderReport 仅展示 finalEvaluation80 的 80.d/80.e 等派生段，注册清单/逐身份覆盖/证据计数从未回显。",
+    "producer": "V6_BO/src/core/strategy-registry-coverage.js:318-337 projectStrategyRegistryEvidence；:336 STRATEGY_REGISTRY_EVIDENCE_KEYS 五键白名单；:108-140 buildStrategyRegistry；:229-307 strategyRegistryEvidenceConsistent；:449 module.exports",
+    "attachment": "V6_BO/src/core/complete-workbench.js:157 Object.assign(strategies,{subStrategyDetails},projectStrategyRegistryEvidence(native))；:298 return {...,strategies,...finalEvaluation80...}",
+    "chain": "CLI/worker → src/server/research-worker.js:4 runCompleteWorkbench → src/server/research-job.js → server.js:30057-30064 /api/research/complete-run → public/nova/research.js:158 renderReport、:1851/:1888 request(ctx,'/api/research/complete-run',...)",
+    "frontendZeroLiteralEvidence": "改动前 strategyRegistry / subStrategyCoverage / subStrategyEvidenceFingerprint / subStrategyCellCount / subStrategyRowCount 在 public 全树 0 命中；public/nova/research.js:990 的 environmentStrategyRegistryReadout（:772-988）只消费 finalEvaluation80 的 80.d/80.e，:432 与 :587 段同理，:991 起为 strategyComparison/holdingPeriodComparison。",
+    "gapType": "只读展示断链（后端已形成且已有真实消费者，前端无消费者）"
+  },
+  "realConsumerChain": [
+    {"file": "V6_BO/src/core/native-strategy-daily-runner.js", "line": 321, "role": "原生 runner 生产 strategyRegistry / subStrategyCoverage / subStrategyDetails"},
+    {"file": "V6_BO/src/core/complete-workbench.js", "line": 157, "role": "把五键投影挂到 strategies 并经 :298 输出"},
+    {"file": "V6_BO/src/core/unified-strategy-project.js", "line": 12, "role": "import projectStrategyRegistryEvidence；:32-33 展开五键投影到统一策略工程"},
+    {"file": "V6_BO/src/core/native-adaptive-adapter.js", "line": 7, "role": "import projectStrategyRegistryEvidence；:67 展开五键投影到自适应适配输出"},
+    {"file": "V6_BO/src/core/native-strategy-experiment.js", "line": 12, "role": "import STRATEGY_REGISTRY_EVIDENCE_KEYS / strategyRegistryEvidenceConsistent；:124-126 归档读回门、:248-250 白名单重投影与幂等重试"},
+    {"file": "V6_BO/src/core/research-causal-diagnostics.js", "line": 157, "role": "SEEDS(26) 成员；:163 展开五键投影到因果诊断输出"}
+  ],
+  "changes": [
+    {"file": "V6_BO/public/nova/research.js", "lines": "991-1141（+151 行，纯新增；原 :989/:990 调用与文案逐字未动）", "detail": "在 :990 之后、:991 if(r.strategyComparison) 之前新增纯函数 strategyRegistryEvidenceReadout(report)（:998）与一次条件调用 if(r.mode==='integrated-research')el.append(strategyRegistryEvidenceReadout(r));（:1141）；仿 :772-988 的 sharedGate/box/facts/dataTable/detail/n 风格。"},
+    {"file": "V6_BO/tests/research-strategy-registry-readout.test.mjs", "lines": "1-266（新增）", "detail": "import.meta.url 解析显式 V6_BO 根，无 process.cwd()；复用 make(65) 真实历史夹具 + runCompleteWorkbench 与 WB-96 vm/DOM harness；5 个测试：真实链形状核实、合法正例、渲染顺序/非 integrated、37 条负例（64hex/算术/白名单/多余键/排名伪造/逐日格身份/裁定伪造）、纯投影源码门 + 指纹实测。"}
+  ],
+  "contractGate": {
+    "fiveKeyAllowlist": ["strategyRegistry", "subStrategyCoverage", "subStrategyEvidenceFingerprint", "subStrategyCellCount", "subStrategyRowCount"],
+    "strategiesKeyAllowlist": ["coverage", "details", "replay", "subStrategyDetails", "strategyRegistry", "subStrategyCoverage", "subStrategyEvidenceFingerprint", "subStrategyCellCount", "subStrategyRowCount"],
+    "extraKeysRejected": true,
+    "registry": {"schemaVersion": 1, "kind": "dtl-strategy-registry-coverage-contract", "originalConditions": ["27.a", "27.b", "28.a", "31.a", "31.b", "51.a", "51.b", "51.c", "51.d"], "registryScope": "source-enumerable-native-only", "completeness": "pending-owner-ruling", "canTrade": false, "duplicateIdentities": "empty"},
+    "arithmetic": "declaredLeafCount === wiredLeafCount + engineWiredLeafCount + notWiredLeafCount === entries.length，且三项分别等于 entries 逐叶 supportStatus 计数（真实值 54 = 8+3+43 = 54）",
+    "fingerprint": "/^[a-f0-9]{64}$/",
+    "counts": "subStrategyCellCount / subStrategyRowCount 为非负安全整数，且 rowCount === cellCount * gptSubStrategies.length（真实值 65 / 325）",
+    "byIdentity": "复用 strategyRegistryEvidenceConsistent 口径：逐身份 evaluated === pass + fail、evaluated + unknown === cellCount、身份集与名称对齐、notWired 与逐叶一致、并以 subStrategyDetails 逐日格重算四个计数比对",
+    "commonDenominator": {"benchmarkStatus": "unknown-pending-qs", "rankingStatus": "descriptive-only-fair-basis-gated"},
+    "disclosure": "不列收益排名；不写「全部策略已独立验证／已验收」肯定语；completeness 明写待 C/QS 裁定；不产出晋级/交易/通知结论；任一不符整段「策略注册清单与子策略证据 · 整段未知」并给出可核原因，不补零、不列逐身份/逐叶明细。",
+    "io": "不引入 fetch / 定时器 / innerHTML / button / download / import / require；不新增请求；非 integrated-research 不渲染该段。"
+  },
+  "redGreen": {
+    "method": "git -C .. show HEAD:V6_BO/public/nova/research.js > V6_BO/public/nova/research.js 覆盖做红态；跑新测试记录失败；恢复修复版后 cmp -s 逐字一致验证，再跑得绿态。HEAD 未改，未跳过此步。最终版本重做一次红→绿。",
+    "red": {"state": "HEAD 原 research.js（251102 字节）", "tests": 5, "pass": 1, "fail": 4, "failedIds": [2, 3, 4, 5], "failedNames": ["合法正例：五键纯投影按原件只读展示，不列收益排名、不产出晋级/交易/通知结论", "既有渲染顺序不变，非 integrated 报告不新增段落", "64hex / 算术 / 白名单 / 多余键 / 排名伪造等负例：整段未知且可核，不补零、不列明细", "新增段落为纯投影：不含请求、定时器、可操作控件、innerHTML 或结论派生"]},
+    "cmp": "修复版恢复后 cmp -s /tmp/wb100c3-research-final.js V6_BO/public/nova/research.js 逐字一致（cmp OK）",
+    "green": {"tests": 5, "pass": 5, "fail": 0, "negativeCases": 37}
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/research-environment-strategy-registry-readout.test.mjs tests/research-environment-matrix-readout.test.mjs tests/research-data-factor-increment-readout.test.mjs tests/complete-workbench-descriptive-research-ui.test.js tests/complete-workbench-eight-core-opportunity-display.test.mjs tests/nova-research-observation.test.mjs tests/strategy-registry-coverage.test.js tests/final-evaluation-80de-projections.test.js",
+    "headBaseline": {"tests": 50, "pass": 47, "fail": 3, "failedIds": [4, 48, 49]},
+    "fixed": {"tests": 50, "pass": 47, "fail": 3, "failedIds": [4, 48, 49]},
+    "failureIdsIdentical": true,
+    "existingFailuresRegistered": [
+      {"id": 4, "name": "既有段落整树文本与 HEAD 基线 IDENTICAL，仅在末尾追加只读段落", "file": "tests/complete-workbench-descriptive-research-ui.test.js:189", "reason": "assert.ok(fixedText.length>baseText.length) 失败：该测试要求 public/assets/complete-workbench.js 相对 HEAD 有追加，当前 HEAD 基线态无追加；既有环境/基线失败，不作条件跳过、不计通过。"},
+      {"id": 48, "name": "registered experiment journal archives sub-strategy evidence; readback and retry are lossless and idempotent", "file": "tests/strategy-registry-coverage.test.js:102", "reason": "'研究目录须为0700'（src/core/research-workspace-store.js:34）Windows 权限门，既有环境失败，不作条件跳过、不计通过。"},
+      {"id": 49, "name": "identity conflicts are rejected before archiving, never silently dropped or repaired", "file": "tests/strategy-registry-coverage.test.js:145", "reason": "'研究目录须为0700'（src/core/research-workspace-store.js:34）Windows 权限门，既有环境失败，不作条件跳过、不计通过。"}
+    ]
+  },
+  "projectChecks": {
+    "npmRunCheck": {"exit": 0, "failures": []},
+    "gitDiffCheck": {"exit": 0, "output": ""},
+    "nodeCheck": {"V6_BO/public/nova/research.js": "OK", "V6_BO/tests/research-strategy-registry-readout.test.mjs": "OK"},
+    "changedOwnedFilesOnly": ["V6_BO/public/nova/research.js", "V6_BO/tests/research-strategy-registry-readout.test.mjs", "V6_BO/docs/validation/workbuddy-research-strategy-registry-readout-20261224.json"],
+    "note": "git status 中 V6_BO/public/nova/operations.js、readiness-diagnostics.mjs、terminal-workbench.js 及其测试/证据为同批 C1/C2 代理独占改动，本代理未触碰；未做条件跳过、未跑无差别全量测试、未安装依赖。"
+  },
+  "fingerprintAndLists": {
+    "call": "diagnosticImplementationManifest({root:'C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO'})",
+    "before": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "after": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "publicNovaResearchJsIn456Closure": false,
+    "unchanged": ["signal-rule-manifest.js FILES(25)", "SEEDS(26)", "456 闭包 IN 名单", "正式台账/分母/签收状态"],
+    "notModified": ["server.js", "src/core/strategy-registry-coverage.js", "src/", "任何闭包 IN 文件", "四份名单"]
+  },
+  "boundary": {
+    "onlyOwnedFiles": true,
+    "noNewEndpoints": true,
+    "noNewTimers": true,
+    "noNewRequests": true,
+    "noNewControls": true,
+    "noBackendChanges": true,
+    "noFormalLedgerOrDenominatorOrSignoffChanges": true,
+    "noGitAddCommitPush": true,
+    "noFullRegressionOrDependencyInstall": true,
+    "zeroNewCost": true,
+    "noMergeDeployPublishLiveTrade": true,
+    "noCommitCreated": true
+  },
+  "unfinished": []
+}

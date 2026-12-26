@@ -1,3 +1,4 @@
+import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
 import {h,button,dateTime,createLocalRenderQueue} from './ui.js';
 import {reviewDate,closeSessionDay} from './market.js';
 import {historicalCandleChart} from './historical-candle-chart.mjs';
@@ -45,11 +46,18 @@ export function createLinkedStockChart(ctx){
   if(!/^\d{6}$/.test(selected)){state.textContent='选择股票后读取原始历史行情；尚未绘制示意走势。';return Promise.resolve();}
   const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
   if(!day||day>today||from.value&&(!reviewDate(from.value)||from.value>day)){state.textContent='请选择有效历史日期，起始日期不能晚于截止日期。';return Promise.resolve();}
-  const key=selected+':'+day;if(pending&&pendingKey===key)return pending;
+  const key=selected+':'+day+':'+(ctx.state?.closeScan?.snapshotId||'');if(pending&&pendingKey===key)return pending;
   controller?.abort();controller=new AbortController();const signal=controller.signal,id=++turn;pendingKey=key;
   loaded=null;inspectionDate=null;body.replaceChildren();source.textContent='';state.textContent='正在读取 '+selected+' 原始历史日线…';
   const end=new Date(Date.parse(day+'T00:00:00Z')+86400000).toISOString().slice(0,10);
-  const request=Promise.resolve().then(()=>ctx.api('/api/kline?'+new URLSearchParams({code:selected,n:'100',end}),{signal,timeoutMs:12000}));
+  const request=Promise.resolve().then(async()=>{
+   const read=url=>ctx.api(url,{signal,timeoutMs:12000});
+   const binding=ctx.state?.closeScan?.day===day?await stockCloseBinding(ctx.state,selected,read):null;
+   const url=closeStockUrl('/api/kline?'+new URLSearchParams({code:selected,n:'100',end}),binding);
+   const result=checkCloseStock(await read(url),binding);
+   if(binding&&result.rows?.at(-1)?.date!==day)throw Error('日线未覆盖所选收盘日期');
+   return result;
+  });
   const job=Promise.resolve(request).then(result=>{
    if(!active()||signal.aborted||id!==turn||selected!==activeCode)return;
    loaded=readDecisionMiniKline(result,{code:selected,day,limit:90});paint();

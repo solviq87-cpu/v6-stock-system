@@ -1,0 +1,40 @@
+{
+  "views": [
+    {
+      "width": 390,
+      "allowed": true,
+      "actions": [
+        "pending-approve",
+        "revoke"
+      ],
+      "unknownOnPartial": true,
+      "staleActionsCleared": true,
+      "pendingRecovered": true,
+      "confirmedEmpty": true,
+      "cancelNoWrite": true,
+      "readBack": true,
+      "revoked": true
+    },
+    {
+      "width": 1440,
+      "allowed": false,
+      "actions": [
+        "pending-approve"
+      ],
+      "unknownOnPartial": true,
+      "staleActionsCleared": true,
+      "pendingRecovered": true,
+      "confirmedEmpty": true,
+      "cancelNoWrite": true,
+      "readBack": true,
+      "revoked": false
+    }
+  ],
+  "isolated": true,
+  "externalDelivery": false,
+  "commit": "60545e7b05869418bdf365758127a79f1340f8b3",
+  "tests": 15,
+  "skipped": 0,
+  "command": "python V6_BO/scripts/verify-frozen-device-action.py <output.json>",
+  "scope": "临时服务及账户，拦截 pending-list 和 devices 分别验证缺失、重读和恢复，未外发。"
+}

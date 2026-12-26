@@ -1,0 +1,46 @@
+{
+  "id": "WB-20261225-116-A",
+  "title": "同花顺官方历史回退逐字继承与三源真正热备验证",
+  "date": "2026-12-25",
+  "decision": "用户裁决 1=A：继承现有代码，验证真正热备；逐字继承、不重写",
+  "inheritedCommit": "37c0300ef45a07169c1c7822c8e4bd8a5febd943",
+  "inheritedCommitParent": "5adcd2478188bec47b881990f4af2a9d54878d28",
+  "mergeBaseWithPreBatchHead": "5adcd2478188bec47b881990f4af2a9d54878d28",
+  "preBatchHead": "f4a0f237e81f76b822858c4cec3193793d29ea9e",
+  "mergeCommit": "03f3531af0aeac5d90c1b04a5bf5ce3517ebde4b",
+  "inheritance": {
+    "method": "git merge --no-ff（原提交对象 SHA 未改写，逐字继承，不 cherry-pick、不重写）",
+    "conflictCheck": "自 merge-base 至 f4a0f237，HEAD 侧对 5 个目标文件 git diff --stat 为空，无冲突面",
+    "ancestorVerified": true,
+    "files": [
+      "V6_BO/src/core/hithink-history.js (+113)",
+      "V6_BO/src/core/market-request-governor.js (4)",
+      "V6_BO/src/research/close-stock-details.js (18)",
+      "V6_BO/tests/hithink-history-close-fallback.test.js (+77)",
+      "docs/validation/hithink-history-fallback-20261224.md (+9)"
+    ],
+    "optIn": "HITHINK_FINANCE_ENABLED=1 且 HITHINK_FINANCE_API_KEY 存在时才允许 credentialed 官方回退；既有 provider 优先，result 已填充或 adverse/conflict/identity 证据一律不替换；researchOnly=true、canTrade=false、canNotify=false、verifiedLive=false。未启用、未新增费用、未访问外部源。"
+  },
+  "hotStandbyEvidence": {
+    "klineThreeSources": "em.js:1728 sources=[['em',fetchKlineEM],['tx',fetchKlineTx],['ths',fetchKlineThs]]；每个物理请求仍走各自 governor；_klineAllSrcFail 三源全失败返回 null 不冒充",
+    "governorIdentity": "market-request-governor.js 将 host fuyao.aicubes.cn 归入 provider=ths 与 legacyOtherEligible，别名共享同一物理预算/冷却/熔断器",
+    "failoverChain": "createMarketFailover（market-failover.js）逐源独立追加历史、readArchive 绑定原始入库回执、validateImport 严格门、时钟回退 fail-closed",
+    "crossCheck": "quote-cross-check.js 独立交叉校验；ths-close-history.js / ths-snapshot-evidence.js 独立收盘证据可否决行、绝不填字段",
+    "inheritedTest": "tests/hithink-history-close-fallback.test.js 9/9/0"
+  },
+  "verification": {
+    "inheritedTest": "9/9/0",
+    "npmRunCheck": "exit=0, failures=[]",
+    "gitDiffCheck": 0,
+    "hotStandbyCombination": {
+      "files": 15,
+      "tests": 173,
+      "pass": 143,
+      "fail": 27,
+      "skipped": 3,
+      "failureClassification": "既有 Windows 环境门（0700/0600 私有目录、symlink EPERM、flock/进程间状态、HTTP fixture、时钟门），集中登记，条件跳过 0、不计通过",
+      "regressionCheck": "两项非环境门表象失败（quote-cross-check 的 selectedSource、close-stock-context 的私家目录提示）在继承前 HEAD f4a0f237 上同样失败（17/15/2），确认非继承引入的回归"
+    }
+  },
+  "boundaries": "不合并到 dev、不部署、不实发、不实盘、不新增费用；不改正式阈值/schema/权重/试验预算/验收状态、不改 1229 项五类与 C03/C37 签收状态；456 文件闭包与四名单未改动（继承发生在闭包外新增文件）"
+}

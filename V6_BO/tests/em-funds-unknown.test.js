@@ -10,6 +10,7 @@ function loadFunction(startMarker,endMarker,name,context){
  const start=src.indexOf(startMarker);
  const end=src.indexOf(endMarker,start);
  assert.ok(start>=0&&end>start,`missing function ${name}`);
+ context.require=require('node:module').createRequire(require.resolve('../em.js'));
  vm.createContext(context);
  vm.runInContext(src.slice(start,end)+`\nthis.${name}=${name};`,context);
  return context[name];

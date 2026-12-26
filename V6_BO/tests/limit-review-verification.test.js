@@ -119,9 +119,14 @@ test('实际原定时器复用核验冷却，盘中仍走原任务',async()=>{
 test('真实内核ENOSPC拒写保留原文件，并通过可选回执返回磁盘原因',{skip:process.platform!=='linux'||!fs.existsSync('/dev/full')},()=>{
  const os=require('node:os'),path=require('node:path'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'review-enospc-')),file=path.join(dir,'snapshot.json');
  const start=source.indexOf('function atomicWrite('),end=source.indexOf('\n}',start)+2;
- const ctx=vm.createContext({fs,console:{error(){}}});vm.runInContext(source.slice(start,end),ctx);
+ const ctx=vm.createContext({fs,require:localRequire,console:{error(){}}});vm.runInContext(source.slice(start,end),ctx);
  try{
   fs.writeFileSync(file,'original');fs.symlinkSync('/dev/full',file+'.tmp');let cause;
+  assert.equal(ctx.atomicWrite(file,'new public evidence',error=>{cause=error;}),false);
+  assert.match(cause.message,/暂存路径/);
+  assert.equal(fs.readlinkSync(file+'.tmp'),'/dev/full');
+  fs.unlinkSync(file+'.tmp');
+  ctx.fs={...fs,writeFileSync(fd,text){assert.equal(typeof fd,'number');fs.writeFileSync('/dev/full',text);}};
   assert.equal(ctx.atomicWrite(file,'new public evidence',error=>{cause=error;}),false);
   assert.equal(cause.code,'ENOSPC');assert.equal(fs.readFileSync(file,'utf8'),'original');assert.equal(fs.existsSync(file+'.tmp'),false);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}

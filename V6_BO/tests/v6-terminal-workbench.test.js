@@ -468,3 +468,32 @@ test('fully observed negative facts are genuine zero counts; recovered high flag
   assert.doesNotMatch(stats,/缺项/);
  }finally{await tick();ctx.controller.abort();}
 });
+
+test('retained empty dashboard is not proof of zero high-risk candidates',async()=>{
+ dom();const {marketOverviewParts}=await import('../public/nova/market.js');
+ const day='2026-12-17',state={closeSession:{day},marketClock:{trading:false},dashboard:{counts:{risk:0},rows:[],snapshotDay:'20261217',snapshotRetained:true}};
+ const risk=()=>textOf(marketOverviewParts(state).risk);
+ assert.doesNotMatch(risk(),/高风险候选\s*0/);
+ state.dashboard.rows=[{code:'000586'}];
+ assert.match(risk(),/归档候选.*0/);
+ state.dashboard.snapshotDay='20261216';
+ assert.doesNotMatch(risk(),/归档候选.*0/);
+});
+
+test('local history shows sample scope and source, rejects stale day and impossible counts',async()=>{
+ dom();
+ const {distributionPanel}=await import('../public/nova/market.js');
+ const day='2026-11-17',at=Date.parse(day+'T15:05:00+08:00');
+ const receipt={kind:'local-close-breadth',day,scope:'沪深北 A 股有量样本',source:'腾讯收盘行情 · 新浪名册',
+  quoteAt:at,knownAt:at+30000,canTrade:false,canNotify:false,fullMarketVerified:false,
+  observed:4,total:5,adv:2,dec:1,flat:1,amountYuan:125000000};
+ const state={closeSession:{day},marketClock:{trading:false},localCloseBreadth:receipt};
+ const text=textOf(distributionPanel(state));
+ assert.match(text,/腾讯收盘行情/);
+ assert.match(text,/4 \/ 5/);
+ assert.match(text,/1.25 亿元/);
+ assert.doesNotMatch(text,/null|undefined|打板客/);
+ for(const patch of [{day:'2026-11-16'},{observed:2},{canTrade:true},{knownAt:at-1}])
+  assert.equal(distributionPanel({...state,localCloseBreadth:{...receipt,...patch}}),null);
+ assert.doesNotMatch(textOf(distributionPanel({...state,marketClock:{trading:true}})),/腾讯收盘行情/);
+});

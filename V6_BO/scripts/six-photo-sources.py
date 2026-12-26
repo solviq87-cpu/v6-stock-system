@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Explicit six-photo small-sample runner. No account creation, paid requests or orders."""
-import argparse,contextlib,copy,datetime,importlib.metadata,io,json,math,os,pathlib,re,signal,subprocess,sys,tempfile,threading,time,urllib.request
+import argparse,contextlib,copy,datetime,errno,importlib.metadata,io,json,math,os,pathlib,re,signal,subprocess,sys,tempfile,threading,time,urllib.request
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 CATALOG=json.loads((ROOT/'config/six-photo-sources.json').read_text())
 ENTRIES={e['id']:e for e in CATALOG['entries']}
@@ -128,14 +128,29 @@ def safe_path(file):
     if any(x.is_symlink() for x in [p,*p.parents]):raise ValueError('symlink')
     return p
 
+def sync_directory(directory):
+    # Windows cannot reliably open/fsync a directory through Python. Keep file
+    # fsync and atomic publication mandatory; tolerate only bounded unsupported
+    # directory-entry sync errors on this platform and preserve all other I/O errors.
+    try:d=os.open(directory,os.O_RDONLY)
+    except OSError as error:
+        if sys.platform=='win32' and error.errno in (errno.EACCES,errno.EPERM,errno.EINVAL,errno.EISDIR):return False
+        raise
+    try:
+        try:os.fsync(d)
+        except OSError as error:
+            if sys.platform=='win32' and error.errno in (errno.EACCES,errno.EPERM,errno.EINVAL,errno.EISDIR):return False
+            raise
+    finally:os.close(d)
+    return True
+
 def publish(file,data):
     dest=safe_path(file);dest.parent.mkdir(parents=True,exist_ok=True)
     fd,temp=tempfile.mkstemp(prefix='.six-photo-',dir=dest.parent)
     try:
         with os.fdopen(fd,'w',encoding='utf8') as f:json.dump(data,f,ensure_ascii=False,allow_nan=False);f.write('\n');f.flush();os.fsync(f.fileno())
-        os.link(temp,dest);d=os.open(dest.parent,os.O_RDONLY)
-        try:os.fsync(d)
-        finally:os.close(d)
+        os.link(temp,dest)
+        sync_directory(dest.parent)
     finally:os.unlink(temp)
 
 def refresh_quote(report,code,start,end,fund,collector=None):
@@ -154,9 +169,8 @@ def activate(file,data):
     fd,temp=tempfile.mkstemp(prefix='.six-photo-active-',dir=dest.parent)
     try:
         with os.fdopen(fd,'w',encoding='utf8') as f:json.dump(data,f,ensure_ascii=False,allow_nan=False);f.write('\n');f.flush();os.fsync(f.fileno())
-        os.replace(temp,dest);d=os.open(dest.parent,os.O_RDONLY)
-        try:os.fsync(d)
-        finally:os.close(d)
+        os.replace(temp,dest)
+        sync_directory(dest.parent)
     finally:
         if os.path.exists(temp):os.unlink(temp)
 

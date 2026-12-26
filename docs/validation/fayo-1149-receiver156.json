@@ -1,0 +1,21 @@
+{
+  "day": "2026-12-18",
+  "roles": [
+    {
+      "actor": "edit",
+      "width": 1440,
+      "focus": 1,
+      "priority": 2
+    },
+    {
+      "actor": "view",
+      "width": 390,
+      "focus": 0,
+      "priority": 3
+    }
+  ],
+  "ambiguousWritesDenied": 4,
+  "stale": 409,
+  "notifications": 0,
+  "privateSignalVerified": false
+}

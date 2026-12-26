@@ -35,3 +35,17 @@ test('password-change-only short login remains usable and loses access on subseq
  assert.equal(revoked.body.revoked,1);
  assert.equal((await server.request('/api/paper','GET',null,changed.token)).body.locked,true,'password-only exception is explicitly invalidated by editor device revocation');
 });
+
+test('device management refuses partial or nonunique targets and distinguishes a missing device',async t=>{
+ const {createFixture}=require('./helpers/v6-studio-fixture');
+ const seedDevices=Object.fromEntries(['a','b'].map(c=>['98765432'+c.repeat(56),{name:'temporary-'+c,role:'edit',ts:Date.now()}]));
+ const f=await createFixture({count:0,seedDevices});t.after(()=>f.close());
+ const read=async()=>((await f.request('/api/lock/devices')).body.items||[]).filter(x=>x.name?.startsWith('temporary-'));
+ const revoke=async id=>(await f.request('/api/lock/revoke','POST',{id})).body;
+ const rows=await read();assert.equal(rows.length,2);
+ for(const id of ['987','98765432','not-a-device'])assert.equal((await revoke(id)).ok,false);
+ assert.equal((await read()).length,2);assert.notEqual(rows[0].id,rows[1].id);
+ assert.equal((await revoke(rows[0].id)).revoked,1);
+ assert.equal((await revoke(rows[0].id)).ok,false);
+ assert.deepEqual((await read()).map(x=>x.name),[rows[1].name]);
+});

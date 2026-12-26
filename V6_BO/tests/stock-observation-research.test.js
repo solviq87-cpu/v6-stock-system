@@ -34,6 +34,13 @@ test('duplicate capture keeps original knownAt/revision, while correction cannot
  assert.equal(duplicate.stock.observedAt,first.stock.observedAt);assert.equal(duplicate.history.retrievedAt,clock);assert.equal(duplicate.stock.bars[0].knownAt,f.clock);
  assert.equal(duplicate.memory.reused,true);
  const before=readStockObservationResearch({symbol:'600000',provider:'tencent'},{...deps,now:()=>f.clock});
+ const bars=readStockObservationResearch({symbol:'600000',provider:'tencent'},{...deps,now:()=>f.clock,barsOnly:true});
+ assert.equal(bars.scope,'archive-bars-only');
+ assert.deepEqual(bars.stock,before.stock);
+ assert.equal(bars.history.tradeDate,bars.stock.bars.at(-1).date);
+ assert.equal(bars.history.archiveReadOnly,true);
+ assert.equal(bars.canTrade,false);
+ assert.equal(bars.analysis,undefined);
  f.bars.at(-1).close+=.02;clock+=60000;
  const correction=await observeStock({symbol:'600000'},deps);assert.equal(correction.observation.revision,2);assert.equal(correction.stock.bars.at(-1).knownAt,clock);
  const replay=readStockObservationResearch({symbol:'600000',provider:'tencent'},{...deps,now:()=>f.clock});assert.deepEqual(replay.stock,before.stock);
@@ -100,4 +107,15 @@ test('each observation store checks the original authority immediately before pu
   assert.equal(revoked,true,prefix);
   assert.ok(!staged().some(file=>file.startsWith(prefix)&&(file.endsWith('.json')||file.endsWith('.tmp'))),prefix);
  }
+});
+
+test('研究观察拒绝指定来源错配、双证券标识冲突、复权口径及来源凭据冲突',async t=>{
+ const dirs=setup(t),f=fixture();t.mock.method(Date,'now',()=>f.clock);
+ const sample=response(f,f.clock);
+ for(const [provider,patch] of [['eastmoney',{}],['auto',{stock:{...sample.stock,code:'600001'}}],
+     ['auto',{priceBasis:'forward-adjusted'}],['auto',{provenance:{...sample.provenance,rawHash:'0'.repeat(64)}}],
+     ['auto',{provenance:{...sample.provenance,firstObservedAt:f.clock+1}}]]){
+   await assert.rejects(observeStock({symbol:'600000',provider},{...dirs,now:()=>f.clock,readCalendar:calendar(f),fetchHistory:async()=>response(f,f.clock,patch)}),/历史来源/);
+ }
+ assert.equal(readStockObservationResearch({symbol:'600000',provider:'tencent'},{...dirs,now:()=>f.clock}).status,'empty');
 });

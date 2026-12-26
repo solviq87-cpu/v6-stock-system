@@ -1,0 +1,292 @@
+{
+  "sha": "a26cdc29ca07ecbddc7c0deb7a93bbf9120868a7",
+  "sha256": "1acca27902ad8a71c3ae52692343dd28020be9330e7c39ef65136b024779cb94",
+  "files": 2337,
+  "controls": 26,
+  "controlsTree": "9b18ba29b4f1455cb2f75ddb977e099abc2cdaa8",
+  "node": "v24.22.3",
+  "production": false,
+  "signed": false,
+  "historicalOnly": {
+    "day": "2026-12-18",
+    "snapshotId": "db6e259d19bdcd0e42287638",
+    "market": {
+      "day": "2026-12-18",
+      "source": "腾讯收盘行情 · 新浪名册",
+      "quoteAt": 1797581700000,
+      "knownAt": 1797722175957,
+      "observed": 5577,
+      "total": 5582,
+      "adv": 1631,
+      "dec": 3725,
+      "flat": 221
+    },
+    "marketSample": {
+      "code": "002432",
+      "tradeDate": "2026-12-18",
+      "price": 63.5,
+      "quoteAt": 1797581655000,
+      "receivedAt": 1797722163531,
+      "quoteSource": "tencent"
+    },
+    "counts": {
+      "roster": 5582,
+      "observed": 5577,
+      "unobserved": 5,
+      "outsideBoard": 0,
+      "excludedByPolicy": 2606,
+      "missingCapital": 0,
+      "missingHistory": 0,
+      "invalidHistory": 1,
+      "evaluated": 2970,
+      "prescreened": 510,
+      "scored": 510,
+      "rankingCut": 1487,
+      "matched": 214,
+      "marketTurnoverInputs": 5576,
+      "turnoverInputs": 510
+    },
+    "roles": {
+      "edit": {
+        "width": 1440,
+        "marketToScan": true,
+        "scanToSixConditions": true,
+        "sameStockIndependentScore": true,
+        "stockReceiptsMatched": {
+          "code": "002432",
+          "day": "2026-12-18",
+          "snapshotId": "db6e259d19bdcd0e42287638",
+          "quoteRecordId": "d7e176eff6026cd62427f54f7774edfcbfc410bf122dd2e6c1b3208e35d24161",
+          "reportedBarsVisible": true
+        },
+        "matchPageOffset": 0,
+        "scorePageOffset": 0,
+        "sixConditionRawScore": 44.96,
+        "score": 70,
+        "rank": 3,
+        "basis": {
+          "rows": 100,
+          "avail": 84,
+          "missing": [
+            "主力净占比"
+          ],
+          "partial": [],
+          "zt90Win": 90
+        },
+        "indicators": [
+          {
+            "label": "3日上涨",
+            "value": "3/3·累12.4%"
+          },
+          {
+            "label": "3日最大涨幅",
+            "value": "6.3%"
+          },
+          {
+            "label": "获利筹码",
+            "value": "94%"
+          },
+          {
+            "label": "换手排名",
+            "value": "37/510"
+          },
+          {
+            "label": "90日涨停",
+            "value": "4次"
+          },
+          {
+            "label": "今日换手",
+            "value": "13.8%"
+          },
+          {
+            "label": "近5日涨停",
+            "value": "1次"
+          },
+          {
+            "label": "量能比",
+            "value": "1.44倍"
+          }
+        ],
+        "wrongSnapshotRejected": true,
+        "crossScopeCursorRejected": true,
+        "identity": {
+          "code": "002432",
+          "tradeDate": "2026-12-18",
+          "price": 63.5,
+          "quoteAt": 1797581655000,
+          "receivedAt": 1797722163531,
+          "quoteSource": "tencent",
+          "quoteRecordId": "d7e176eff6026cd62427f54f7774edfcbfc410bf122dd2e6c1b3208e35d24161",
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797727791079,
+          "historySource": "ths",
+          "barCount": 100,
+          "hit": [
+            {
+              "id": "2",
+              "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+            },
+            {
+              "id": "6",
+              "text": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+            }
+          ],
+          "unknown": [
+            1,
+            5
+          ]
+        }
+      },
+      "view": {
+        "width": 390,
+        "marketToScan": true,
+        "scanToSixConditions": true,
+        "sameStockIndependentScore": true,
+        "stockReceiptsMatched": {
+          "code": "002432",
+          "day": "2026-12-18",
+          "snapshotId": "db6e259d19bdcd0e42287638",
+          "quoteRecordId": "d7e176eff6026cd62427f54f7774edfcbfc410bf122dd2e6c1b3208e35d24161",
+          "reportedBarsVisible": true
+        },
+        "matchPageOffset": 0,
+        "scorePageOffset": 0,
+        "sixConditionRawScore": 44.96,
+        "score": 70,
+        "rank": 3,
+        "basis": {
+          "rows": 100,
+          "avail": 84,
+          "missing": [
+            "主力净占比"
+          ],
+          "partial": [],
+          "zt90Win": 90
+        },
+        "indicators": [
+          {
+            "label": "3日上涨",
+            "value": "3/3·累12.4%"
+          },
+          {
+            "label": "3日最大涨幅",
+            "value": "6.3%"
+          },
+          {
+            "label": "获利筹码",
+            "value": "94%"
+          },
+          {
+            "label": "换手排名",
+            "value": "37/510"
+          },
+          {
+            "label": "90日涨停",
+            "value": "4次"
+          },
+          {
+            "label": "今日换手",
+            "value": "13.8%"
+          },
+          {
+            "label": "近5日涨停",
+            "value": "1次"
+          },
+          {
+            "label": "量能比",
+            "value": "1.44倍"
+          }
+        ],
+        "wrongSnapshotRejected": true,
+        "crossScopeCursorRejected": true,
+        "identity": {
+          "code": "002432",
+          "tradeDate": "2026-12-18",
+          "price": 63.5,
+          "quoteAt": 1797581655000,
+          "receivedAt": 1797722163531,
+          "quoteSource": "tencent",
+          "quoteRecordId": "d7e176eff6026cd62427f54f7774edfcbfc410bf122dd2e6c1b3208e35d24161",
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797727791079,
+          "historySource": "ths",
+          "barCount": 100,
+          "hit": [
+            {
+              "id": "2",
+              "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+            },
+            {
+              "id": "6",
+              "text": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+            }
+          ],
+          "unknown": [
+            1,
+            5
+          ]
+        }
+      }
+    },
+    "sourceReceipts": [
+      "fayo-1149-pool-workspaces.json",
+      "fayo-1149-fourteen-receipts.json",
+      "fayo-1149-scan-navigation.json"
+    ],
+    "sampleSelection": {
+      "previousMatches": "688049",
+      "previousFourteen": "002077",
+      "previousNavigation": "688192",
+      "sharedCurrentSample": "002432"
+    },
+    "FLOW01": "市场概览 → 全市场扫描页同批收盘回执 → 原六条件扫描",
+    "FLOW02": "同批同股六条件判断和独立 scoreStock 评分，两端均可回到同一原始报价凭证及实报K线",
+    "remaining": "原盘中市场批次、实时策略引擎与全范围认证仍待原标准验证"
+  },
+  "build": {
+    "code": "bundle-created",
+    "sourceSha": "a26cdc29ca07ecbddc7c0deb7a93bbf9120868a7",
+    "payloadFiles": 2337,
+    "payloadBytes": 33045275,
+    "bundleBytes": 12237217,
+    "bundleHash": "1acca27902ad8a71c3ae52692343dd28020be9330e7c39ef65136b024779cb94",
+    "productionDeployed": false,
+    "ciUrl": null,
+    "buildStartedAt": "2026-12-21T00:13:08.347557+00:00",
+    "buildFinishedAt": "2026-12-21T00:13:11.030303+00:00",
+    "builderPython": "3.12.14",
+    "manifestSha256": "e08d41e072f423b14c329cc8cbfe67528ff857716be0ce5e10504d20663e8808",
+    "sbomComponentCount": 2,
+    "ciVerified": false,
+    "signatureVerified": false
+  },
+  "instructions": [
+    "# 绯曜 FAYO #1149 可运行候选包",
+    "",
+    "源提交 `a26cdc29ca07ecbddc7c0deb7a93bbf9120868a7`，产品内版本 `20261217ao`。本次构建与运行以提交和包摘要识别，应用版本标签未改。未签发、未合并、未部署，不能用于实盘。包内不提供用户凭据、持仓、行情缓存和历史采集档案。",
+    "",
+    "## 核对与启动",
+    "",
+    "在独立目录中比对 `sha256sum -c FAYO-1149-a26cdc29.sha256`，应为 `1acca27902ad8a71c3ae52692343dd28020be9330e7c39ef65136b024779cb94`。解压后在 `tian-shu-windows-host` 内执行 `sha256sum -c SHA256SUMS.txt`。全部通过后再运行。Windows 与 WSL 原入口和依赖要求见随包 README.zh-CN.md，26 个控制文件与原仓 13873c3 的 Git 目录树一致。仅在隔离 Linux 上实测了后端和页面，未在 Windows 主机执行安装或自动更新。",
+    "",
+    "在已安装 Node.js 24 的独立 Linux 环境，从上述目录启动本地隔离实例。",
+    "",
+    "```sh",
+    "cd payload",
+    "HOST=127.0.0.1 PORT=3000 V6_ISOLATED_BOOT_SMOKE=1 node server.js",
+    "```",
+    "",
+    "本地访问 `http://127.0.0.1:3000/nova/index.html`。隔离启动不运行常驻采集。未设置身份时按原始初始化流程设置临时账户，勿复用真实账户或连接通知渠道。空白安装没有历史批次，不能据此判断零命中。历史验证依赖另行保存的授权资料，本轮在临时副本中载入。重现验证时使用上述源提交的 `V6_BO/scripts/verify_bundle164.py`，传入 ZIP 路径和新回执路径，FAYO_DATA_ROOT 指向原数据目录。依赖 Python、Playwright 和 Chromium。",
+    "",
+    "## 实测范围",
+    "",
+    "逐文件核对 Git 原件与交付清单，2337 个运行文件。以 Node.js v24.22.3 启动解包程序，使用 2026-12-18 腾讯收盘、同日新浪名册和本地日线，在编辑 1440 像素与只读 390 像素视口依次打开市场概览、同批扫描、六条件命中、独立评分和 002432 原始证据。错误批次和跨范围游标均被拒绝。详见同名 run.json。",
+    "",
+    "历史批次 db6e259d19bdcd0e42287638，名册 5582，观察 5577，无报价 5，规则排除 2606，日线无效 1，实际评估 2970，命中 214，独立评分 510。该批未挂载另存的行业复盘凭据，与含行业材料的批次分列。未证明自然盘中表现、全市场完整覆盖或收益。",
+    "",
+    "## 回退",
+    "",
+    "测试实例停服后保留原工作目录。不得用空目录覆盖原有私有数据。程序回退前先核对当前版本、备份及可恢复性，保留新增交易记录、配置、账户和日志。当前候选没有数据库迁移。构建器修改前的程序基线为 `66fe3e2e7912641b400e4a7ad6bd7960da95f42f`，旧构建器在该树达到容量限制。既有安装需使用经过核验的旧程序备份及原控制器的恢复流程，失败时保持停写并核对版本和私有记录。未经授权不得执行正式更新或回退。"
+  ],
+  "rollback": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+}

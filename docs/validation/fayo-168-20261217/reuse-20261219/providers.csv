@@ -1,0 +1,127 @@
+登记ID,原source-review.csv行,声明上游组,用途,访问登记,代码入口复核,静态路径数,历史证据类别,原证据实取或缺失,DSA同组或同名模块（不证明接口相同）,15秒A股信号引入裁决,关联原条件
+eastmoney-financials,2,eastmoney,cn-financial-period,permission-review,manual-research-archive,3,真实响应及实际解析,报告期、公告日、修订及现金利润比；经营现金净流量、利润总额与所得税,akshare / efinance（同组）,非个股实时报价，按原专项限制,MD01/02/17
+eastmoney-stock-flow,3,eastmoney,a-share-funds,permission-review,manual-research-archive,2,真实请求失败；档案另有运行汇总,本次历史没有返回可核对字段,akshare / efinance（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17
+eastmoney,4,eastmoney,a-share-quote,permission-review,mainline-quote,2,真实诊断失败及隔离盘中无返回,当次未获得行情字段,akshare / efinance（同组）,保留既有链路，缺持续盘中实收与授权,MD01/02/17/03/05/08/36
+tencent,5,tencent,a-share-quote,permission-review,mainline-quote,2,真实收盘快照及隔离盘中多轮,证券、价格、昨收、成交量、供应商原时间；基础覆盖独立计算,akshare / tencent（同组）,保留既有链路，缺持续独立核价与授权,MD01/02/17/03/05/08/36
+sina,6,sina,a-share-quote,permission-review,mainline-quote,1,真实报价失败,0项可核字段,akshare（同组）,仅身份及原诊断，原报无可核单股时点,MD01/02/17/03/05/08/36
+tencent-global,7,tencent,global-quote,permission-review,descriptive-external-display,2,真实境外证券输入和隔离链路消费,代码、名称、价格；相对昨收计算涨跌幅，保留供应商时间原串；逐股非空覆盖未披露,akshare / tencent（同组）,市场或数据类型不符，不扩接,MD01/02/17
+sina-global,8,sina,global-index,permission-review,descriptive-external-display,2,无匹配回执，未验证,未验证,akshare（同组）,市场或数据类型不符，不扩接,MD01/02/17
+baostock,9,baostock,a-share-daily,guarded-research,manual-research-comparison,2,真实公共登录/取数失败,本次没有成功取得日线或分钟字段,baostock,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+mootdx,10,tdx,a-share-bars,permission-review,optional-report-only,2,真实连接尝试失败,无,pytdx（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+pytdx,11,tdx,a-share-bars,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,pytdx,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+ashare,12,multi:sina-tencent,a-share-bars,permission-review,optional-report-only,2,无匹配回执，未验证,未验证,无直接对照,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+efinance,13,eastmoney,a-share-bars,permission-review,optional-report-only,3,真实接口回执,股票名称、股票代码、日期、开盘、收盘、最高、最低、成交量、成交额、振幅、涨跌幅、涨跌额、换手率,efinance,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+akshare-em-daily,14,eastmoney,a-share-daily,permission-review,optional-bank-only,3,真实接口回执,日期、股票代码、开盘、收盘、最高、最低、成交量、成交额、振幅、涨跌幅、涨跌额、换手率,akshare / efinance（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+akshare-em-minute,15,eastmoney,a-share-minute,permission-review,optional-bank-only,3,真实接口回执,时间、开盘、收盘、最高、最低、涨跌幅、涨跌额、成交量、成交额、振幅、换手率,akshare / efinance（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17
+akshare-sina-minute,16,sina,a-share-minute,permission-review,optional-bank-only,3,真实接口回执,day、open、high、low、close、volume、amount,akshare（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17
+akshare-sina-daily,17,sina,a-share-daily,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,akshare（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+akshare-tencent-daily,18,tencent,a-share-daily,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,akshare / tencent（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+easyquotation-sina,19,sina,a-share-quote,permission-review,conditional-readonly-quote-fallback,3,真实接口回执,code、name、open、close、now、high、low、buy、sell、turnover、volume、bid1_volume、bid1、bid2_volume、bid2、bid3_volume、bid3、bid4_volume、bid4、bid5_volume、bid5、ask1_volume、ask1、ask2_volume、ask2、ask3_volume、ask3、ask4_volume、ask4、ask5_volume、ask5、date、time,akshare（同组）,未证明免费授权、逐股时点和覆盖，不引入,MD01/02/17/03/05/08/36
+easyquotation-tencent,20,tencent,a-share-quote,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,akshare / tencent（同组）,未证明免费授权、逐股时点和覆盖，不引入,MD01/02/17/03/05/08/36
+ashare-tencent-route,21,tencent,a-share-bars,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,akshare / tencent（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+pytdx-quote-route,22,tdx,a-share-bars,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,pytdx（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+stock-data-hub-efinance,23,eastmoney,a-share-bars,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,akshare / efinance（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+stock-data-hub-pytdx,24,tdx,a-share-bars,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,pytdx（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+cnequity-em,25,eastmoney,a-share-bars,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,akshare / efinance（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+cnequity-official,26,multi:exchange,exchange-research,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+eastmoney-public-history,27,eastmoney,a-share-daily,guarded-research,manual-research-comparison,3,真实请求失败,无,akshare / efinance（同组）,历史、资金或备用研究，不作即时核价,MD01/02/17/18/19/21
+cninfo,28,cninfo,cn-disclosure,permission-review,conditional-announcement-research,3,真实目录、附件及独立复算,证券代码、公告ID、标题、附件地址、日期；PDF合并利润/现金流项、回购计划和累计股份、减持数量和期间,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+sse-disclosure,29,sse,cn-disclosure,permission-review,not-reviewed,0,同上游入口与名册证据；公告内容另核,官方文件代码、证券名称；公告入口仅HTML,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+szse-disclosure,30,szse,cn-disclosure,permission-review,not-reviewed,0,同上游官方名单与终止上市原件,证券代码、现名、终止上市及上市日期、市场类别,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+bse-disclosure,31,bse,cn-disclosure,permission-review,not-reviewed,0,真实官方明细及隔离读回,证券、原交易日、席位、买卖方向及金额、成交额,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+csrc-disclosure,32,csrc,cn-regulatory,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+sse-calendar,33,sse,cn-calendar,permission-review,manual-import-contract,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+szse-calendar,34,szse,cn-calendar,permission-review,manual-import-contract,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+bse-calendar,35,bse,cn-calendar,permission-review,manual-import-contract,0,真实官方原件及隔离消费,节日、起止日期、星期、复市日；基于取得年度派生交易日集合,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+sw-industry,36,sw,cn-industry,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17/25
+china-index,37,csi,cn-index,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+tushare,38,tushare,cn-multi-asset,credentials-required,not-reviewed,0,官方条款文档回执，无行情请求,声明daily交易日15–17点；120积分级频率、额度、费用,tushare,未证明免费授权、逐股时点和覆盖，不引入,MD01/02/17
+rqdata,39,rqdata,cn-multi-asset,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,未证明免费授权、逐股时点和覆盖，不引入,MD01/02/17
+joinquant,40,jqdata,cn-multi-asset,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,未证明免费授权、逐股时点和覆盖，不引入,MD01/02/17
+ifind,41,ifind,cn-multi-asset,credentials-required,conditional-diagnostic-only,7,无匹配回执，未验证,未验证,无直接对照,未证明免费授权、逐股时点和覆盖，不引入,MD01/02/17
+choice,42,eastmoney,cn-multi-asset,credentials-required,generic-gateway-contract,2,无匹配回执，未验证,未验证,akshare / efinance（同组）,未证明免费授权、逐股时点和覆盖，不引入,MD01/02/17
+wind,43,wind,cn-multi-asset,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,未证明免费授权、逐股时点和覆盖，不引入,MD01/02/17
+miniqmt,44,miniqmt,cn-quote-execution,client-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,未证明免费授权、逐股时点和覆盖，不引入,MD01/02/17
+tqsdk,45,tianqin,futures-market,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+ctp,46,ctp,futures-market,client-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+shfe,47,shfe,futures-history,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+ine,48,ine,futures-history,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+dce,49,dce,futures-history,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+czce,50,czce,futures-history,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+cffex,51,cffex,futures-history,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+gfex,52,gfex,futures-history,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+sge,53,sge,gold-market,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+hkex,54,hkex,hk-market,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+sec-edgar,55,sec-edgar,us-disclosure,registered-only,manual-background-archive,3,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+yfinance,56,yahoo-finance,global-quote,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,yfinance（同组）,市场或数据类型不符，不扩接,MD01/02/17
+yahooquery,57,yahoo-finance,global-quote,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,yfinance（同组）,市场或数据类型不符，不扩接,MD01/02/17
+yfinance-hk,58,yahoo-finance,hk-market,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,yfinance（同组）,市场或数据类型不符，不扩接,MD01/02/17
+stooq,59,stooq,global-daily,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+finance-datareader,60,multi:global,global-daily,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+alpha-vantage,61,alpha-vantage,global-quote,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,alphavantage,市场或数据类型不符，不扩接,MD01/02/17
+twelve-data,62,twelvedata,global-quote,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+tiingo,63,tiingo,global-daily,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+finnhub,64,finnhub,global-quote,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,finnhub,市场或数据类型不符，不扩接,MD01/02/17
+massive-polygon,65,polygon,global-quote,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+fmp,66,fmp,global-fundamentals,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+eodhd,67,eodhd,global-daily,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+nasdaq-datalink,68,nasdaq-datalink,global-datasets,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+databento,69,databento,global-tick,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+itick,70,itick,global-quote,credentials-required,conditional-diagnostic-only,3,无匹配回执，未验证,未验证,无直接对照,条件诊断，凭据、套餐、时效待验,MD01/02/17
+alltick,71,alltick,global-quote,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+fred,72,fred,macro-series,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+alfred,73,fred,macro-vintages,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+worldbank,74,worldbank,macro-series,registered-only,manual-background-archive,3,真实公开响应及档案读回,国家、年度、GDP年度增速值,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+imf,75,imf,macro-series,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+oecd,76,oecd,macro-series,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+bis,77,bis,macro-rates,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+ecb,78,ecb,macro-rates,registered-only,manual-background-archive,4,真实成功及失败样本,观察日期、基准EUR、报价币CNY、参考汇率,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+eurostat,79,eurostat,macro-series,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+nbs,80,nbs,cn-macro,permission-review,not-reviewed,0,同上游原刊成功，登记统计库端点未实测,原文11月制造业PMI值49.4%、原发布时间至分钟、来源、正文哈希,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+pboc,81,pboc,cn-monetary,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+safe,82,safe,cn-fx,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+sse-fund,83,sse,cn-fund,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+szse-fund,84,szse,cn-fund,permission-review,manual-background-archive,3,真实公开原文及原消费,基金代码、跟踪指数、当月成交金额、非缺失分母,无直接对照,非个股实时报价，按原专项限制,MD01/02/17
+efinance-fund,85,eastmoney,cn-fund,permission-review,optional-bank-only,3,真实接口回执,日期、单位净值、累计净值、涨跌幅,akshare / efinance（同组）,非个股实时报价，按原专项限制,MD01/02/17
+stock-data-hub-yfinance,86,yahoo-finance,global-daily,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,yfinance（同组）,市场或数据类型不符，不扩接,MD01/02/17
+openbb,87,multi:vendor,research-framework,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+qlib,88,multi:dataset,research-framework,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+vnpy,89,multi:gateway,trading-framework,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+pykrx,90,krx,kr-market,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+wbgapi,91,worldbank,macro-series,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+fredapi,92,fred,macro-series,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+pandas-datareader-fred,93,fred,macro-series,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+pandas-datareader-worldbank,94,worldbank,macro-series,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+boj-statistics,95,boj,jp-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+boj-timeseries-json,96,boj,jp-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+japan-estat,97,japan-estat,jp-statistics,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+jpx-equities,98,jpx,jp-equities,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+jpx-calendar,99,jpx,jp-calendar,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-treasury-fiscal,100,us-treasury-fiscal,us-debt-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-treasury-average-rates,101,us-treasury-fiscal,us-debt-rates,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-treasury-debt,102,us-treasury-fiscal,us-debt-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-census,103,us-census,us-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-bea,104,us-bea,us-macro,credentials-required,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-bls,105,us-bls,us-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-eia,106,us-eia,energy-macro,credentials-required,manual-background-archive,3,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-cftc-cot,107,cftc,futures-position-reports,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-cboe-vix,108,cboe,us-volatility-index,permission-review,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+us-treasury-yield-curve,109,us-treasury,us-rates,registered-only,manual-background-archive,3,真实公开日频及档案读回,交易日期、2Y/10Y百分比、派生10Y-2Y基点,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+ecb-fx-daily,110,ecb,fx-reference-daily,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+ecb-sdmx-generic,111,ecb,macro-sdmx,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+eurostat-sdmx21,112,eurostat,macro-statistics,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+eurostat-jsonstat,113,eurostat,macro-statistics,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+imf-sdmx,114,imf,macro-statistics,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+oecd-sdmx,115,oecd,macro-statistics,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+bis-sdmx,116,bis,macro-rates,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+un-comtrade,117,un-comtrade,global-trade-statistics,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+fao-faostat,118,fao,commodities-agriculture,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+ilo-ilostat,119,ilo,global-labor,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+hkma-opendata,120,hkma,hk-monetary,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+mas-statistics,121,mas,sg-monetary,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+rba-statistics,122,rba,au-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+boe-database,123,boe,uk-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+snb-data,124,snb,ch-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+boc-valet,125,bankofcanada,ca-macro,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,市场或数据类型不符，不扩接,MD01/02/17
+tickflow,126,multi:tickflow-unverified,market-data-research-candidate,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,tickflow / TSP TickFlow（上游未核）,匿名档无时钟报价，注册档凭据额度未验,MD01/02/17
+ashareapi,127,multi:ashareapi-unverified,market-data-research-candidate,registered-only,not-reviewed,0,无匹配回执，未验证,未验证,无直接对照,仅交易日和五分钟刷新，拒绝即时,MD01/02/17

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-65",
+  "workItem": "交互模拟账户会话复用既有历史不利证据门：带撤回/冲突/模拟/失效标记的 history 不得再写入会话并回执 report/reconciliation",
+  "capturedAt": "2026-12-24T16:27:36+08:00",
+  "baselineHead": "17da0f6",
+  "scope": "V6_BO/src/core/paper-session.js（独占写，2处最小改动）、V6_BO/tests/paper-session-adverse-evidence-gate.test.js（新增）、docs/validation/workbuddy-paper-session-adverse-gate-20261224.json（新增）。不改 validateDataset 语义、不改 server.js、不改正式阈值/预算/预注册/历史冻结档、不新增第二套引擎。基线说明：红绿对照用 git show HEAD:V6_BO/src/core/paper-session.js 覆盖，执行时 HEAD=17da0f6；该文件的 blob 在 fe64b4f、17da0f6、3e4d629 三个 HEAD 上 sha256 同为 30ca3a33e023af498cb2a1817f872ced0e6b8fb8ebfb5147053b479e04cad39b，故基线代码与当前工作区 HEAD 一致。",
+  "rootCause": "WB-59 已导出 assertAdmissibleHistoricalEvidence（V6_BO/src/core/historical-validation.js:19-30，内部 marketEvidenceAdverse(row,{historical:true})），runValidatedBacktest(:101) 与 attributeIndependentStrategies 复用它，market-data-quality.js:159 把 ADVERSE_MARKET_EVIDENCE 列为 blocker。但 V6_BO/server.js:30097 的 /api/research/paper-account append 分支只调 validateDataset(payload.history)、:30100 调 buildSession(payload.history,payload.config||previous?.config||{},previous)、:30101 saveSession、:30105 回 200 且带 report 与 reconcileAccount 回执；paper-session.js#normalize 只做 validateDataset + assertUnadjustedExecutionPriceBasis + 日期检查，clone 原样保留撤回/冲突/模拟/失效标记。因此同一份 history 在质量审计被拒、在回测被拒，仍可生成/保存交互账户会话。特别是 dataset 级 sourceConflict/evidenceStatus/retractedAt 不改变任何 stock/bar 哈希，append 路径（assertAppend 只在 growth===0 时做全量 sha 比对）会静默发布新版本，属真实 fail-open。",
+  "modules": [
+    {
+      "id": "WB-65-A",
+      "workItem": "buildSession 入口复用既有历史不利证据门，使 paper-session 的所有真实消费者一致 fail-closed",
+      "consumer": "server.js:30097 validateDataset → :30100 buildSession → :30101 saveSession → :30103 loadSession → :30105 reply(200,{...receipt(saved),updated})，receipt 定义于 :30084-:30086（ok/account/summary/report/provider/priceBasis/reconciliation）；V6_BO/scripts/paper-session.js:13 init|append 入口；V6_BO/src/core/paper-monitor.js:49 createPaperMonitor.update；V6_BO/src/core/complete-workbench.js:63 交互研究工作台；既有测试消费者 paper-session.test.js、paper-session-consistency.test.js、historical-execution-price-basis.test.js、paper-audit.test.js、paper-recovery.test.js、paper-service-http.test.js、deployment-cli-mutation-audit.test.js、market-data-center-e2e.test.js。另有只读/非 buildSession 消费者 market-data-center.js:7 与 paper-audit.js:4 用 assertAppend、paper-service.js:5 与 scripts/paper-recover.js:3 用 loadSession/summary/recoverSession，未改。",
+      "implementation": "V6_BO/src/core/paper-session.js:6 把既有 require 扩展为 const {validateDataset,assertAdmissibleHistoricalEvidence}=require('./historical-validation')；:96-101 在 buildSession 的 normalize(history) 之后立即调用 assertAdmissibleHistoricalEvidence(data)。normalize 内部 clone 保留全部自有键，故 dataset/stock/bar 三层标记原样命中，错误保留原始门禁消息与 where 定位（dataset / 000001 / 000001/2026-02-01）。先 normalize 保证 validateDataset 已通过、data.stocks 可迭代，与 runValidatedBacktest 的 validateDataset→assertAdmissibleHistoricalEvidence 顺序一致；不修改 validateDataset、assertAppend、validateSession、saveSession 或任何阈值。",
+      "before": "红：新增测试 6 项 3 通过 3 失败（not ok 3,4,5）；not ok 5 为 'Missing expected exception: 带冲突标记的追加不得更新既有账户'，即 dataset 级 sourceConflict 的 append 静默生成新会话；not ok 3/4 为 expected:false actual:true（质量审计 ADVERSE_MARKET_EVIDENCE blocker 与账户回执矛盾）。",
+      "after": "绿：6 项 6 通过 0 失败 0 skipped；13 个 dataset/stock/bar adverse 夹具均以 '历史行情冲突、失效或未闭合证据: <where>' 拒绝，且与 assertAdmissibleHistoricalEvidence、runValidatedBacktest 的消息逐字一致；干净正例的 session/report/reconciliation/summary、版本递增、config 不可改、assertAppend/assertHistoricalContextAppend/完整性/未复权门全部保持。",
+      "test": "V6_BO/tests/paper-session-adverse-evidence-gate.test.js（6 用例，13 个 adverse 夹具）：干净正例、validateDataset 语义不变、buildSession 三层标记拒绝并含 where、ADVERSE_MARKET_EVIDENCE blocker 与回执不矛盾、append fail-closed 与版本/账本语义、既有历史上下文冻结/完整性/价格基准门未被绕过。纯 JS 离线内存夹具，无网络、无 flock/0700/0600、无 HTTP studio fixture、无账户文件写入。"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD:V6_BO/src/core/paper-session.js 覆盖工作区 → node --test V6_BO/tests/paper-session-adverse-evidence-gate.test.js → 恢复修复版后同命令复跑；git diff 确认工作区为修复版",
+      "before": "6 项 3 通过 3 失败（失败编号 3,4,5）",
+      "after": "6 项 6 通过 0 失败 0 skipped"
+    },
+    "adjacent": "必复验五文件 paper-session.test.js + paper-session-consistency.test.js + paper-account-ledger.test.js + paper-account-reconciliation.test.js + historical-adverse-evidence-gate.test.js：HEAD 基线 43 项 32 通过 11 失败；修复版同为 43/32/11，失败编号 9,10,11,12,13,14,15,16,36,38,40 逐条一致（全部为 '账户锁需要可用的系统util-linux flock工具' 环境门）。六文件组合（五文件 + 新增测试）：HEAD 49 项 35 通过 14 失败（not ok 9-16,36,37,38,42,44,46），修复版 49 项 38 通过 11 失败（not ok 9-16,42,44,46），新增的 3 个红项转绿，其余 11 个既有环境门失败编号逐条一致；条件跳过 0，不计通过。",
+    "projectCheck": "npm --prefix V6_BO run check 通过（failures=[]，退出码 0）；git diff --check=0；node --check V6_BO/src/core/paper-session.js 与 V6_BO/tests/paper-session-adverse-evidence-gate.test.js 全通过",
+    "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "选 buildSession 而非 server.js:30097 单点：实测 buildSession 是 server.js:30100、scripts/paper-session.js:13、paper-monitor.js:49、complete-workbench.js:63 四条真实消费链共用的唯一会话内核；只在 server.js 加一行会留下 CLI、监控轮询与交互工作台三个 fail-open 入口，且需改动被禁止整仓格式化/并行的 server.js。",
+    "门禁放在 buildSession 的 normalize 之后而非函数第一行：normalize 先做 validateDataset（结构与 PIT 语义）再 clone，可保证 data.stocks 可迭代、错误仍是结构门而非 TypeError，与 runValidatedBacktest 的既有顺序一致；normalize 是 paper-session.js 内部未被导出的函数且仅由 buildSession 调用，等价作用于入口。",
+    "未把门禁加到 validateSession/saveSession：会话文件完整性校验与恢复链（recoverSession、paper-audit）属只读取证路径，改动会波及历史冻结档与既有恢复语义；本批按最小改动只闭合写入口，读取端保持原样并在证据中如实登记。",
+    "干净夹具实测未被误杀：paper-session.test.js 的 fixture 形状（source:'fixture' 为字符串值而非自有键 fixture）与 13 个 adverse 标记互不冲突；五文件必复验与 HEAD 基线同为 43/32/11 且失败编号一致，说明没有误杀既有干净夹具或改变版本/账本语义。"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows util-linux flock 不可用导致的 11 个既有失败（9,10,11,12,13,14,15,16,36,38,40，六文件组合下为 9-16,42,44,46）按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 同类边界集中登记保留；另有 0700/0600/symlink/目录 fsync/隔离 HTTP 进程超时与网络 502/schannel 亦属既有集中登记边界。修前修后编号逐条一致，条件跳过 0、不计通过；未重试网络、未安装依赖、未跑全量回归。",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "validateDataset 结构与 PIT 语义、assertAppend/assertHistoricalContextAppend 冻结语义、validateSession 完整性、saveSession/recoverSession 恢复链、assertUnadjustedExecutionPriceBasis 与 reconcileAccount 回执语义均未改",
+      "server.js、既有 paper-session*.test.js 与 stage4-paper-account*.test.js、decision-center.js/daily-pick-review.js/expectation-gap-replay.js 等并行代理独占文件均未触碰"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/src/core/paper-session.js 的 require 扩展与 buildSession 内一行调用、删除新增测试与本文档即可恢复旧行为；不涉及历史档案、既有账户文件、通知或部署。"
+}

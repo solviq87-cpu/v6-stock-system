@@ -1,0 +1,39 @@
+{
+  "batch": "1149-14",
+  "reviewedCommit": "24f589af1cd50b74ab5e36a37be661e02807dac2",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-runtime-authority.py": "ea553924a889e29cb222521228ea8fb2afd1937d46884dba953c7f6f8e8adec7",
+    "V6_BO/public/nova/learning-readout.mjs": "a8648f9e4485137e2032e65df3b9befd8949ce825718034545b5eb5de4de33b5",
+    "V6_BO/public/nova/research.js": "53503fdbf20a141d1ebc6148d318acd2bae6293358d8e2d7cece8c6d6aea81f6",
+    "V6_BO/src/core/learning-runtime-preflight.js": "e3794baf4f42f94dd4b68cd00080469e130e58e638e3eb1c053bea9ab77897e5",
+    "V6_BO/tests/learning49-readout.test.mjs": "ff2d9b5cdee68e7d48ae0d7d259ca1cb3fdf50b8ea152212a225cdc8cb6bb9c4"
+  },
+  "reviewedAt": "2026-12-21T23:19:56+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅 SYS39 影子与正式策略隔离。实际操作为历史回验和真实代理缺输入分支。未开启模型、未验证生产晋升、收益、实盘成熟样本或完整 C21/C32。",
+  "impactReview": "原影子演化和模型配置写入路径未变。复用原历史学习非空证据，并补验新版预检、旧代理记录和 C21/C32 共同投影。浏览器负控只用于验证拒绝，未计为真实研究结果。",
+  "evidenceSHA256": {
+    "fayo-1149-agent-authority.json": "19d8d90082c8da63d06bfbcff11a7b30b1ec7a6aad8ad51b516e0889358411e5",
+    "fayo-1149-learn-recovery.json": "097638657bedcae874d3b3e7c5b5c0df46f3b8b5f32ce84eba49e50745a1ed19",
+    "fayo-1149-learning155.json": "9151aad02eddbd2f7c6697f21078ebdd71240972189aedb3b9ef4ead6b42edf4",
+    "fayo-1149-runtime-authority.json": "54cf3d1889b228e3a8b90e393d9468610d19b5b5b07a47500051f58f4c5da61b",
+    "fayo-1149-shadow-scope.json": "45cd64d13435184e0dc6bf708a1dfea36e366b15822b198a5573bfee7bfa2187"
+  },
+  "items": [
+    {
+      "id": "SYS39",
+      "subject": "实盘外影子因子及学习进化不得自动改策略",
+      "group": "C21/C32",
+      "decision": "正式验收",
+      "finding": "原学习页处理两条历史结果、补录 62 条，模型及策略门槛不变。影子研究拒绝迟到输入。运行预检双宽核对当前与上次代理日志，冲突清空、只读恢复，23 份配置与日志未变。",
+      "evidence": [
+        "fayo-1149-learning155.json",
+        "fayo-1149-learn-recovery.json",
+        "fayo-1149-shadow-scope.json",
+        "fayo-1149-agent-authority.json",
+        "fayo-1149-runtime-authority.json"
+      ]
+    }
+  ]
+}

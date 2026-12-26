@@ -1,0 +1,40 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-92",
+ "workItem": "runtime.notificationDedupAudit 只读回执接进风险工作台前端真实消费者",
+ "capturedAt": "2026-12-24T21:45:00+08:00",
+ "baselineHead": "5939f03",
+ "scope": "V6_BO/public/nova/risk-workbench-view.mjs（524→616 行，+93/-1；新增块 :414-503，落点 :581-582 在 notificationHistoryPanel 之后追加 dedupAuditPanel(report)）、新增 V6_BO/tests/risk-workbench-dedup-audit-frontend-readout.test.mjs（200 行、7 测试）、新增本证据。未改后端、server.js 或其它代理独占文件。",
+ "rootCause": "WB-88 在 V6_BO/src/server/risk-workbench-runtime.js:258-261 把 notificationDedupAudit 与 notificationSource 挂进 report.runtime；public/ 下两字段字面消费者为 0，:462 只消费 runtime.privateChannel、:518 消费 channelFlag，形成『后端已接线但前端零字面消费者』。",
+ "consumer": "GET /api/risk-workbench → server.js:29887 reply(200,{ok:true,result}) ← risk-workbench-runtime.read()（:258-261）→ filterRiskWorkbench（spread 保留 runtime）→ 前端 read() 的 validateRiskRead 返回原 r、不校验也不剥离 runtime → render() → section('提醒与查看闭环') → dedupAuditPanel。",
+ "implementation": "export function dedupAuditReadout(runtime) 为纯函数严格门：精确键集合（DEDUP_REPORT_FIELDS 8 键 / 允许额外 status='unknown' 的 9 键 / dedupUnknown 的 11 键），schemaVersion=1、kind、diagnosticOnly/true、canTrade/canNotify=false、cooldownCoverage='unknown'、status 枚举；summary 6 字段精确形状 + reservedKeys 恰 {supplied:null,invalid:0,duplicate:0} + 计数自洽；rows 逐行两种精确形状与枚举、index 唯一且 0<=index<inputEvents。任一不符返回 {status:'unknown',reason:<具体码>,summary:null,rows:null}，码含 DEDUP_AUDIT_RECEIPT_UNAVAILABLE / CONTRACT_INVALID / UNKNOWN_SHAPE_INVALID / SUMMARY_INVALID / ROW_INVALID；dedupUnknown 的 reason 原样透传。export function dedupAuditPanel(report) 为只读 details（id=risk-notification-dedup-audit，data-risk-dedup-status=observed|unknown），合法才展示 dl 计数与 1 个 table 逐行（假设性判定只以『假设性判定：…（未执行）』措辞），固定标注 diagnosticOnly=true、冷却覆盖仍未知、不构成通知/静音/冷却/交易依据；未知段显示『未知 · <reason>』，不展示任何计数、不补零。无 fetch/定时器/button/innerHTML/ctx.api，未改 updateReadout 参数顺序、canAct/mutate/load/receipt 逻辑与其它 section 文案顺序。",
+ "verification": {
+  "redGreen": "绿 7/7/0 → git show HEAD:V6_BO/public/nova/risk-workbench-view.mjs 覆盖得红 0/7（7 fail，无 export、面板零消费者）→ cp 备份恢复（sha256 61be8f6a… 逐字一致）再绿 7/7/0；skipped 0。主代理独立复跑 7/7/0。",
+  "adjacent": "6 文件组合（新测试 + risk-workbench-notification-dedup-audit.test.js、c-adverse-path-runtime.test.js、c-risk-view-ci-integrity.test.js、fayo-ux-acceptance-group1.test.mjs、fayo-ux-depth-batch7.test.mjs）38 项 37 pass / 1 fail / 0 skipped；唯一失败为既有环境门 c-adverse-path-runtime.test.js 首项『账户锁需要可用的系统util-linux flock工具』（account-process-lock.js:23），同文件第 2 项『workbench extension is wired into existing shared risk panel』通过，证明新增 details 未破坏既有面板接线断言。",
+  "projectCheck": "node --input-type=module --check 生产与测试文件均通过；git diff --check 通过；剥离 :414-503 新增块与 :581-582 追加调用后其余行与 HEAD 逐字一致（测试 1 内做字节级 assert.equal）。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-10；六文件组合 40/40/0。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁及 npm run check 由主代理统一复验。"
+ },
+ "implementationFingerprint": {
+  "detail": "两前端文件不在四名单也不在闭包，src/core/system-readiness.js 与 HEAD 字节一致；diagnosticImplementationManifest({root}) = 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4；未改 server.js、后端正式合同、四份指纹名单或诊断闭包。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "测试夹具由 src/core/notification-dedup-audit.auditNotificationDedup({events,now}) 真实产出（2 条生命周期事件带 private-queue 绑定 + 2 条 date='20261215' 假设性比较场景），含 36 类伪造负例。",
+  "unknown 保留 reason、不把 null 渲染成 0，不写『已验证冷却/已去重/已送达』。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": ["不改 runtime、filterRiskWorkbench、validateRiskRead 或 server.js", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "WB-88 后端接线的前端断链已闭合，去重审计只读回执进入原风险工作台用户路径；上下游链复核无缺口，严格门与 36 类负例保证不伪造冷却覆盖或去重结论。不是全系统验收或正式签收。"
+}

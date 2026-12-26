@@ -1,0 +1,45 @@
+{
+  "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "sourceSha256": "5447f109c521261f8a639aaac04924a6e234be6dff59b7603f41a4a12366f362",
+  "scope": "Isolated settings only. Historical prices used for input only. No live check, broker account, actual notifications or mobile hardware.",
+  "setupLocalHooks": 2,
+  "notifications": 0,
+  "views": [
+    {
+      "width": 1440,
+      "code": "600884",
+      "priceInput": 9.85,
+      "receiverVersions": [
+        0,
+        1
+      ],
+      "replayedReceiver": 409,
+      "peerUnchanged": true,
+      "posts": 3,
+      "receiptsLost": 3,
+      "autoRetries": 0,
+      "viewerAndAnonymousWatchDenied": true,
+      "watchReplaysStable": true,
+      "readbackAndDisk": true,
+      "retainedOnceWithoutCondition": true
+    },
+    {
+      "width": 390,
+      "code": "600797",
+      "priceInput": 8.51,
+      "receiverVersions": [
+        1,
+        2
+      ],
+      "replayedReceiver": 409,
+      "peerUnchanged": true,
+      "posts": 3,
+      "receiptsLost": 3,
+      "autoRetries": 0,
+      "viewerAndAnonymousWatchDenied": true,
+      "watchReplaysStable": true,
+      "readbackAndDisk": true,
+      "retainedOnceWithoutCondition": true
+    }
+  ]
+}

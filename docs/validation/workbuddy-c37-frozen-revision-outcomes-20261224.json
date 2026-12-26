@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-42",
+  "date": "2026-12-24",
+  "branch": "workbuddy/fayo-wb04-local-20261223",
+  "parent": "2d67736b9781e85008aac971fdd3e88a72bd3065",
+  "workItem": "原1229项C37后续冻结版本独立到期结果",
+  "state": 2,
+  "signed": false,
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "scope": [
+    "复用既有freezeBoard/frozenRevision、daily-pick-outcomes facts、readPickReviewResearch和T+1/3/5/10/20窗口，不新增存储或API",
+    "同一单行outcome计算同时服务首次行主展示及全部freezeHash/code/role修订，保存facts覆盖全部修订",
+    "rows、counts.selected、pairedDay、scanStage及dailyDiagnostics首次行T+1口径不变；longHorizonDiagnostics单独消费全修订outcomes",
+    "frozenRevision只从最新回执中精确revision+code+role且唯一无歧义的fact附windows，以outcomeStatus明确available/missing/unknown/conflict",
+    "原D07/B21缺回执、重复和身份冲突反例保持，不借用首次版本价格、收益或窗口，不改写冻结哈希"
+  ],
+  "baselineDefect": {
+    "codeInspection": [
+      "基线daily-pick-review.js:341-349的first Map仅保留每个role/code首次冻结",
+      "基线daily-pick-review.js:415-474仅计算首次行，:511的facts也只来自这些首次行",
+      "基线pick-review-diagnostics.js:120-151按每个freezeHash/code查自己的行，后续版本因此合法报missing-frozen-receipt"
+    ],
+    "command": "node --test --test-name-pattern=\"C37 WB-20261224-42\" C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO/tests/daily-pick-review.test.js",
+    "tests": 2,
+    "pass": 0,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "businessAssertionReached": false,
+    "firstCause": "两个用例都在首次freezeBoard → appendEvent → privateRoot处以研究目录须为0700失败（research-workspace-store.js:34），尚未执行到期observe+save及facts/windows断言",
+    "intendedBusinessCounterexample": [
+      "同股两个freezeHash、不同decisionId，首次冻结价10、后续冻结价11，到期收盘9.5",
+      "要求facts含两个精确身份，主rows/counts.selected仍为1且T+1为-5%，后续收益按11独立计算",
+      "要求frozenRevision读取后续独立windows、长窗诊断不再把已有后续outcome误报missing、重读稳定",
+      "另项要求重复fact为conflict、malformed fact为unknown且不附windows"
+    ],
+    "hostBoundaryHandling": "按任务指令停止Windows宿主排查；未chmod、未mock安全门、未删除或跳过断言、未以环境失败冒充业务红/绿"
+  },
+  "changes": [
+    "V6_BO/src/core/daily-pick-review.js抽取calculateRevisionOutcome，先计算全部revisions，再把首次行结果投回原rows；facts改存revisionOutcomes",
+    "V6_BO/src/core/pick-review-diagnostics.js增加兼容的第五参数revisionOutcomes，仅将其用于horizonDiagnostics，并显式保留重复outcome冲突",
+    "V6_BO/src/core/daily-pick-review.js的frozenRevision复用同一严格事件读链和最新daily-pick-outcomes回执，按精确三重身份失败关闭",
+    "V6_BO/tests/daily-pick-review.test.js新增两条永久集成反例，原断言未删除或放宽"
+  ],
+  "postChangeIntegration": {
+    "command": "node --test --test-name-pattern=\"C37 WB-20261224-42\" C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO/tests/daily-pick-review.test.js",
+    "tests": 2,
+    "pass": 0,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "businessAssertionReached": false,
+    "firstCause": "与修前相同，均在首次freezeBoard的研究目录0700门前置阻断；不得据此宣称集成修复已通过"
+  },
+  "passedChecks": [
+    {
+      "command": "node --test --test-name-pattern=\"original D07/B21 long comparisons\" V6_BO/tests/intelligent-linkage-review-funds-risk.test.js",
+      "before": {"tests": 1, "pass": 1, "fail": 0},
+      "after": {"tests": 1, "pass": 1, "fail": 0},
+      "preserved": "后续冻结没有自己outcome时仍missing-frozen-receipt；重复、跨源、错身份、缺窗和未来窗口原断言均保留"
+    },
+    {
+      "command": "node --test V6_BO/tests/pick-review-horizons.test.js",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test --test-name-pattern=\"^(read window|40-session|duplicate, out-of-order|short calendar|day series)\" V6_BO/tests/pick-review-long-window.test.js",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "scope": "仅执行不依赖私有0700存储的五项相邻用例；未把名称过滤外的集成项计为通过"
+    },
+    {
+      "command": "node --test --test-name-pattern=\"A36 repeated frozen security\" V6_BO/tests/intelligent-skills-local-workflows.test.js",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --test V6_BO/tests/review-case-contract.test.js",
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node -e <直接dailyDiagnostics双freezeHash/双outcome纯函数探针>",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "observed": "horizonDiagnostics T+3 selected total=2、pending=2、statuses.pending-close=2，无missing-frozen-receipt；首次行T+1输入未改"
+    },
+    {
+      "command": "npm --prefix V6_BO run check",
+      "exitCode": 0,
+      "frontendModules": 433,
+      "configurationFailures": []
+    },
+    {
+      "command": "node --check V6_BO/src/core/daily-pick-review.js && node --check V6_BO/src/core/pick-review-diagnostics.js && node --check V6_BO/tests/daily-pick-review.test.js",
+      "exitCode": 0
+    }
+  ],
+  "aggregateApplicableNodeTests": {
+    "tests": 28,
+    "pass": 28,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "28项为D07/B21一项、horizons三项、long-window五项、A36一项和review-case十八项之和；另有一项直接纯函数探针，未与两项0700阻断集成用例混算"
+  },
+  "unchanged": [
+    "原0700/0600、身份、权限、授权、哈希、证据、日历和公司行为门未放宽",
+    "原receipts facts仍为[freezeHash,code,role,windows]，未创建第二套存储、调度、正式API或独立交易样本",
+    "C37仍state=2、signed=false；949已签收、43候选、123待集成、64待开发、8盘中、42外部阻断及1229分母不变",
+    "docs/validation/workbuddy-environment-external-boundaries-20261224.json未读取、修改或纳入本批提交",
+    "工作树中出现的V6_BO/test/muse-backend-producers.test.mjs和muse-p1a43-extract.test.mjs其他在途修改不属于本批，不纳入提交"
+  ],
+  "notRunOrUnverified": [
+    "两项新增集成用例的事实持久化、独立收益、frozenRevision及稳定重读业务断言仍须适用环境实际执行",
+    "未运行完整npm test，不改写WB-18完整失败汇总",
+    "未执行Linux Node 22、真实浏览器、生产环境或发布兼容验收",
+    "未推送、未合并、未部署、未实发、未交易、未新增费用"
+  ],
+  "rollback": "正常反向回退WB-20261224-42本地提交即可恢复父提交行为；保留私有档案，后续依赖须先逆序回退"
+}

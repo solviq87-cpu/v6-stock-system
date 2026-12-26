@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-84",
+ "workItem": "dtlRerunRegistryReport 消费者注册完整度接进正式系统就绪面只读回执",
+ "capturedAt": "2026-12-24T20:30:00+08:00",
+ "baselineHead": "28df3d3",
+ "scope": "V6_BO/src/core/system-readiness.js（:12-41 新投影函数、:386 唯一字段）、新增 V6_BO/tests/system-readiness-dtl-rerun-registry.test.js（4 用例）、新增本证据。未改 server.js、src/core/dtl-rerun-schedule.js、三处文档或其它代理独占文件；无新接口/请求/阈值/状态枚举/依赖。",
+ "rootCause": "src/core/dtl-rerun-schedule.js:50-62,315 的 dtlRerunRegistryReport 实测 17 key 全注册、gaps=0，但零生产消费者（仅 tests/batch40-rerun-review.test.js 调用）。正式就绪面已在 src/core/system-readiness.js:353 投影 dtlDataReceiptReadiness 与 dtlEvidenceStatus，却未投影同链 dtlRerun 消费者注册表状态；server.js:15107 只取 readDtlEvidenceForReadiness，注册完整度在界面/API 上不可核。",
+ "modules": [
+  {
+   "id": "WB-84-A",
+   "workItem": "buildSystemReadiness 新增 dtlRerunConsumerRegistry 白名单投影",
+   "consumer": "/api/system/readiness (server.js:31038/31047) 与 /api/state (server.js:15186) → systemReadinessFor (server.js:15090) → buildSystemReadiness (src/core/system-readiness.js:209/:386) → public/nova/readiness-diagnostics.mjs:23、public/nova/evidence-workbench.mjs:439、public/nova/cockpit-centers.mjs:34、src/server/card-coverage.js:11（前端均按字段取用、无精确键集合断言）。",
+   "implementation": ":12-41 新增 projectDtlRerunConsumerRegistry()，函数内 try{report=require('./dtl-rerun-schedule').dtlRerunRegistryReport()}catch{return null}；校验 schemaVersion===1、scope==='dtl-rerun-consumer-registry-report'、registryValid===true、4 个计数为非负安全整数、gaps 为数组且每行 key 为字符串、missingActions 非空且仅 'consume'/'withdraw'、acceptanceClaimed===false、canTrade===false、researchOnly===true，并校验 fullyRegistered+gaps.length===totalKeys 与 registeredConsume/Withdraw/fullyRegistered 上界一致性；任一不符返回 null。仅投影 11 个白名单键（含 gapCount=gaps.length），flags 固定 acceptanceClaimed:false/canTrade:false/researchOnly:true。:386 在 dtlDataReceiptReadiness 之后、readOnly 之前加 dtlRerunConsumerRegistry:projectDtlRerunConsumerRegistry()。共 33 行新增、0 行删除，既有字段与投影合同逐字未动；懒 require 防循环，实测两种 require 顺序下 dtl-rerun-schedule 链均不加载 system-readiness。",
+   "before": "git show HEAD:V6_BO/src/core/system-readiness.js 覆盖后新测试 4 项 1 pass / 3 fail（编号 1、2、3；#4 HEAD 基线比对仍绿）。",
+   "after": "恢复修复版（cmp 逐字验证）4 pass / 0 fail；主代理统一红态覆盖 5 个生产文件后 28 项 8 pass / 20 fail，恢复后 28/28/0。",
+   "test": "tests/system-readiness-dtl-rerun-registry.test.js（纯 node:test/assert + 内置模块，4 用例）：与 dtlRerunRegistryReport() 11 项逐值一致；精确键表与只读 flags；21 个伪造/类型/枚举/一致性坏例（含 throw）经 require.cache 打桩后均 fail-closed 为 null、恢复后回执一致；用 git show HEAD + Module._compile 内存加载 HEAD 基线（不落盘），4 组输入逐字段比对其余字段完全一致。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 git diff stat 仅 +33 行、独立复跑新测试 4/4/0、git diff --exit-code 确认闭包内 dtl-rerun-schedule.js 字节未变；实测 dtlEvidenceStatus='evidence-unconfigured' 时 dtlRerunConsumerRegistry 为 17/17/17/gapCount=0 且 flags 全 false。",
+  "adjacent": "HEAD 基线 5 文件 50/45/5（失败编号 2、3、24、25、26）；绿态含新测试 6 文件 54/49/5，失败编号仍为 2、3、24、25、26 逐条一致、零新增失败；红态 54/46/8（多出 37、38、39 为新测试 1/2/3）。逐文件绿态：system-readiness 14/14、fayo-readiness-diagnostics 9/9、batch40 4/2/2、dtl-rerun-schedule-wiring 6/3/3、dtl-data-receipt-readiness 17/17、新测试 4/4；5 个既有失败首因为私有配置/锁环境门。主代理 19 文件相邻大组合两树同为 155/134/21。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-08；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线一致。",
+  "projectCheck": "npm run check 通过（failures=[]）；git diff --check 通过；两个文件 node --check 通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "四份名单（policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25）均不含 src/core/system-readiness.js；diagnosticImplementationManifest({root}) 两树同为 455 文件、fingerprint 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356，闭包不含 system-readiness.js、含 dtl-rerun-schedule.js；后者字节未变（sha256=29a3cac03e16104250ac455762c5f3b7cf510dbfdd8dc709570dd9356b5928a2）。buildSignalRuleSourceManifest.fingerprint=367a8d1b…43a 不变。",
+  "distinction": "落点 OUT 455 闭包且不在四名单，闭包内文件字节不变，故既无 implementationFingerprint 变化也无 policyFiles 预注册算法指纹失效，旧诊断复用不受影响、无需重跑。"
+ },
+ "tradeoffs": [
+  "只复用既有 dtlRerunRegistryReport()，懒 require 兼顾防循环与 require.cache 打桩验证；不投影 gaps 明细、不补零、不把未注册写成已验收。",
+  "严格白名单 + 一致性算术 + fail-closed null，避免把诊断注册表状态变成验收声明或交易权限。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、私有配置与锁、util-linux flock、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式权重、风险门、试验预算、预注册或历史冻结档",
+   "server.js（在 signal-rule-manifest FILES 名单内）、src/core/dtl-rerun-schedule.js（在 455 闭包内）均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 src/core/system-readiness.js 的 :12-41 与 :386，删除新增测试与本文档即可恢复旧就绪面；不涉及历史档案、账户文件、通知、部署或后端调度。"
+}

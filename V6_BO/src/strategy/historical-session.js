@@ -76,6 +76,24 @@ function knownByOpen(value,open) {
   return Number.isSafeInteger(at) && at>0 && at<=open;
 }
 
+// Observation archives use exchange field names. Never discard a supplied
+// boundary or fall back to yesterday's close on a reference-price change.
+function openingLimitError(bar){
+  const pairs=[
+    [bar.limitUpPrice,bar.upperLimit],
+    [bar.limitDownPrice,bar.lowerLimit],
+    [bar.limitReferencePrice,bar.corporateAction?.referenceClose]
+  ];
+  for(const [value,other] of pairs){
+    if(value===undefined)continue;
+    if(!centAligned(value)||value<=0)return '涨跌停价格或参考价无效';
+    if(other!==undefined&&other!==value)return '涨跌停价格或参考价冲突';
+  }
+  if(bar.date!==undefined&&bar.limitKnownAt===undefined&&pairs.some(([value])=>value!==undefined))
+    return '涨跌停价格或参考价缺少开盘时点';
+  return null;
+}
+
 // A later intraday unlock is unavailable to a simulated opening order.
 function atLockedLimit(bar, prior, stock, side, dataset) {
   if (!['buy','sell'].includes(side)) return {blocked:true, reason:'委托方向无效'};
@@ -86,11 +104,12 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
     return {blocked:true,reason:'该证券类型不适用当前 A 股涨跌停制度'};
   let declared=false;
   try{
-    for(const record of [dataset,stock,prior,bar]){
+    for(const record of [dataset,stock,stock?.feed,prior,bar]){
       // Project only the current basis declarations. Passing stock.bars here
       // would let a later bar change an earlier opening decision.
       const basis=assertUnadjustedExecutionPriceBasis({priceBasis:record?.priceBasis,
-        priceAdjustment:record?.priceAdjustment,provider:record?.provider});
+        priceAdjustment:record?.priceAdjustment,provider:record?.provider,
+        adjust:record?.adjust,adjustment:record?.adjustment,source:record?.source});
       if(basis.basis==='declared-unadjusted-unverified')declared=true;
     }
   }catch(error){return {blocked:true,reason:error.message};}
@@ -101,7 +120,11 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
     return {blocked:true, reason:'历史涨跌停制度明确未知或无效，拒绝成交'};
   if (daily.noPriceLimit === true || daily.ipoNoLimit === true || daily.noLimit===true)
     return {blocked:true, reason:'该交易日无涨跌幅限制，当前限价撮合模型不适用'};
-  let boundary = side === 'buy' ? bar.upperLimit : bar.lowerLimit;
+  const error=openingLimitError(bar);
+  if(error)return {blocked:true,reason:error};
+  const upper=bar.limitUpPrice??bar.upperLimit,lower=bar.limitDownPrice??bar.lowerLimit;
+  const referencePrice=bar.limitReferencePrice??bar.corporateAction?.referenceClose;
+  let boundary = side === 'buy' ? upper : lower;
   const dated=bar.date!==undefined || prior?.date!==undefined;
   if (dated) {
     if (!validDay(bar.date) || (prior?.date!==undefined && (!validDay(prior.date) || prior.date>=bar.date)))
@@ -120,7 +143,7 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
       return {blocked:true,reason:'历史限价或公司行为证据在开盘时不可知'};
     // Supplied exchange boundaries and ex-rights reference prices do not
     // consume yesterday's close. Otherwise bind the reference to this stock.
-    if (boundary===undefined && bar.corporateAction?.referenceClose==null) {
+    if (boundary===undefined && referencePrice==null) {
       if (!sameInstrument(stock,prior)) return {blocked:true,reason:'前收盘价证券身份不一致'};
       if (!knownByOpen(prior?.knownAt,open))
         return {blocked:true,reason:'前收盘价在开盘时不可知'};
@@ -128,7 +151,7 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
   }
   if (boundary === undefined) {
     const limit = limitPct(daily,bar.date,bar);
-    const reference=bar.corporateAction?.referenceClose??prior?.close;
+    const reference=referencePrice??prior?.close;
     if (!limit || !Number.isFinite(reference) || reference <= 0) return {blocked:true, reason:'缺少涨跌停制度或前收盘价'};
     const rawCents=reference*100,cents=Math.round(rawCents),rawBp=limit*100,rateBp=Math.round(rawBp);
     if (!Number.isSafeInteger(cents) || cents < 1 ||
@@ -153,7 +176,7 @@ function atLockedLimit(bar, prior, stock, side, dataset) {
   // Validate explicitly supplied opposite bounds, even when the requested
   // side is known. The opposite boundary itself is not a queue restriction;
   // a price outside it or a contradictory pair is impossible evidence.
-  const opposite = side === 'buy' ? bar.lowerLimit : bar.upperLimit;
+  const opposite = side === 'buy' ? lower : upper;
   if (opposite !== undefined && (!Number.isFinite(opposite) || opposite <= 0 ||
       (side === 'buy' ? opposite >= boundary : opposite <= boundary)))
     return {blocked:true, reason:'涨跌停上下界无效或矛盾'};
@@ -183,8 +206,20 @@ function visibleCloseFactors(bar) {
   return Date.parse(published) <= close ? bar.factors : undefined;
 }
 
+// The legacy ordinal clock is only for undated research inputs.
+function historicalCloseClock(date, day) {
+  return date === undefined ? Date.UTC(2020, 0, 1) + day * 86400000 : Date.parse(date + 'T15:00:00+08:00');
+}
+
 function historicalStock(stock, day, source, timestamp) {
-  const bars = stock.bars.slice(0, day + 1);
+  // The selector receives both top-level scores and the underlying candles.
+  // Apply the same publication cutoff to each candle's embedded factors.
+  const bars = stock.bars.slice(0, day + 1).map(row => {
+    if (!row || row.factors === undefined || row.factorsPublishedAt === undefined ||
+        visibleCloseFactors(row) !== undefined) return row;
+    const {factors, ...visible} = row;
+    return visible;
+  });
   const bar = bars[day];
   const prev = bars[day - 1];
   // Only dated, as-of-close factors are eligible. Latest stock-level scores never travel back in time.
@@ -210,4 +245,4 @@ function assertAligned(stocks, stop, tradingDates) {
     }
   }
 }
-module.exports = {HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,historicalSecurityState,researchMarket,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};
+module.exports = {openingLimitError,historicalCloseClock,HISTORICAL_STATUS_POLICY,invalidHistoricalStatus,historicalSecurityState,researchMarket,limitPct, atLockedLimit, historicalStock, assertAligned, visibleCloseFactors,historicalLimitEvidence};

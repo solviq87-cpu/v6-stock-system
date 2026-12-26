@@ -215,3 +215,78 @@ test('permission projection changes cannot revive previous private state',async(
  assert.deepEqual(next.dashboard.rows,[],'a permission-projected empty result remains authoritative');
  assert.equal(previous.dashboard.rows[0].quoteAt,quoteAt,'source history is not mutated');
 });
+
+test('rapid archive switches preserve busy backoff without holding prices, exports, writes or abandoned reads',async()=>{
+ const {createWorkspaceReader}=await load();
+ const busy=Object.assign(Error('busy'),{status:503,body:{code:'WORKSPACE_BUSY'}});
+ const calls=[],controller=new AbortController(),later=new AbortController();
+ const read=createWorkspaceReader(async path=>{calls.push(path);if(calls.length===1)throw busy;return path;});
+ const url='/api/research/workspace';
+ await assert.rejects(read(url,{retryWorkspaceBusy:false},controller.signal),e=>e===busy);
+ const pending=read(url,{},later.signal);
+ assert.equal(await read('/api/state',{},controller.signal),'/api/state');
+ later.abort();await assert.rejects(pending,{name:'AbortError'});
+ assert.deepEqual(calls,[url,'/api/state']);
+ for(const [path,opts] of [[url+'?export=1',{}],[url,{method:'POST'}],[url,{body:'{}'}]]){
+  let n=0;
+  const deny=createWorkspaceReader(async()=>{n++;throw busy;});
+  await assert.rejects(deny(path,opts,controller.signal),e=>e===busy);
+  assert.equal(n,1);
+ }
+});
+
+test('workspace adapter retries only explicit congestion, never a denied, malformed or failed read',async()=>{
+ const {createWorkspaceReader}=await load();
+ const signal=new AbortController().signal;
+ for(const [status,code] of [[403,'WORKSPACE_BUSY'],[503,'ARCHIVE_UNAVAILABLE'],[422,'WORKSPACE_BUSY'],[500,undefined]]){
+  let attempts=0;
+  const failure=Object.assign(Error('not retryable'),{status,body:{code}});
+  const read=createWorkspaceReader(async()=>{attempts++;throw failure;});
+  await assert.rejects(read('/api/research/workspace',{},signal),e=>e===failure);
+  assert.equal(attempts,1);
+ }
+ let attempts=0;
+ const retry=createWorkspaceReader(async()=>{
+  if(!attempts++)throw Object.assign(Error('occupied'),{status:422,body:{code:'WORKSPACE_BUSY'}});
+  return {ok:true};
+ });
+ assert.equal((await retry('/api/research/stock-observations',{},signal)).ok,true);
+ assert.equal(attempts,2);
+});
+
+test('manual sample tab retries refused reads only, never journal submissions',async()=>{
+ const {createWorkspaceReader}=await load();
+ const url='/api/research/manual-loop',signal=new AbortController().signal;
+ for(const method of ['GET','POST']){
+  let attempts=0;
+  const failure=Object.assign(Error('busy'),{status:503,body:{code:'WORKSPACE_BUSY'}});
+  const read=createWorkspaceReader(async()=>{if(!attempts++)throw failure;return {ok:true};});
+  if(method==='GET')assert.equal((await read(url,{method},signal)).ok,true);
+  else await assert.rejects(read(url,{method,body:{action:'fill'}},signal),e=>e===failure);
+  assert.equal(attempts,method==='GET'?2:1);
+ }
+});
+
+test('local session rotation before the storage event cancels a stale write before dispatch',async t=>{
+ const {createClient}=await load();
+ let current='session-one',switches=0;
+ const store={getItem:key=>key==='qd_device'?current:null};
+ const events=new EventTarget();
+ const originals=['window','localStorage','location'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]);
+ t.after(()=>{for(const [key,d] of originals){if(d)Object.defineProperty(globalThis,key,d);else delete globalThis[key];}});
+ Object.defineProperties(globalThis,{
+  window:{value:Object.assign(events,{localStorage:store}),configurable:true},
+  localStorage:{value:store,configurable:true},location:{value:{origin:'http://localhost'},configurable:true}
+ });
+ const dispatch=t.mock.method(globalThis,'fetch',async()=>({status:200,ok:true,json:async()=>({ok:true})}));
+ const client=createClient({onReplacement:()=>{switches++;client.bindSession();}});
+ current='session-two';
+ await assert.rejects(client.api('/api/research/workspace',{method:'POST',body:{}}),{name:'AbortError'});
+ assert.equal(dispatch.mock.callCount(),0);assert.equal(switches,1);
+ events.dispatchEvent(Object.assign(new Event('storage'),{key:'qd_device',storageArea:store}));
+ await client.api('/api/lock/status');
+ assert.equal(switches,1);assert.equal(dispatch.mock.callCount(),1);
+ current='session-three';
+ events.dispatchEvent(new Event('pageshow'));
+ assert.equal(switches,2);
+});

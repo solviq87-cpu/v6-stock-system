@@ -36,14 +36,15 @@ async function check() {
       await page.locator('.fy-gate input[name=password]').fill(server.password);
       await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
       const heading = page.locator('.fy-product-title h1');
+      await heading.waitFor();
       for (const [id,label,view,sub] of productRows) {
-        if(width===390) {
-          await page.locator('.fy-dock').getByText('全部',{exact:true}).click();
-          const dialog=page.getByRole('dialog',{name:'全局搜索'});
-          await dialog.getByRole('button',{name:label,exact:true}).first().click();
-        } else {
-          await page.locator('.fy-product-nav a[data-product="'+id+'"]').click();
-        }
+        const mobile=await page.locator('.fy-dock').isVisible();
+        if(mobile)await page.locator('.fy-dock').getByText('更多',{exact:true}).click();
+        const nav=page.locator(mobile?'dialog.fy-center-sheet[open]':'.fy-product-sidebar');
+        const link=nav.locator('a[data-product="'+id+'"]');
+        const section=link.locator('xpath=ancestor::details[1]');
+        if(!await section.evaluate(el=>el.open))await section.locator(':scope>summary').click();
+        await link.click();
         await heading.filter({hasText:label}).waitFor();
         await page.waitForFunction(([v,s])=>location.hash==='#/'+v+'/'+s && !!document.querySelector('.fy-main>:not(.fy-loading)'),[view,sub]);
         const body=await page.locator('.fy-main').innerText();

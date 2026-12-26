@@ -31,10 +31,37 @@ test('calendar unknown, malformed, or unreadable fails closed before quota use',
   assert.equal(calls,0);assert.equal(out.reason,'trading-calendar-unavailable');assert.equal(out.requestAttempted,false);
  }
 });
-test('original bundled calendar refuses a weekday beyond its coverage',async()=>{
- let calls=0;const out=await fetchIfindStockQuote({...settings,clock:()=>Date.parse('2027-01-04T09:35:00+08:00'),fetchImpl:async()=>{calls++;throw Error('unexpected');}});
- assert.equal(calls,0);assert.equal(out.reason,'trading-calendar-unavailable');assert.equal(out.requestAttempted,false);
-});
+// Assert the dated exchange facts independently of the runtime's calendar reader.
+// Only the transport is injected, so neither credentials nor provider quota are used.
+for(const [code,exchange] of [['600000','SH'],['000001','SZ']]){
+ test('original bundled calendar refuses a weekday beyond its coverage '+exchange,async()=>{
+  let calls=0;
+  const out=await fetchIfindStockQuote({...settings,code,clock:()=>Date.parse('2028-01-04T09:35:00+08:00'),
+   fetchImpl:async()=>{calls++;throw Error('unexpected');}});
+  assert.equal(calls,0);assert.equal(out.reason,'trading-calendar-unavailable');assert.equal(out.requestAttempted,false);
+ });
+ test('iFinD respects year-end and May closures before any request '+exchange,async()=>{
+  for(const day of ['2027-01-01','2027-05-03','2027-05-04','2027-05-05']){
+   let calls=0;
+   const out=await fetchIfindStockQuote({...settings,code,clock:()=>Date.parse(day+'T09:35:00+08:00'),
+    fetchImpl:async()=>{calls++;throw Error('unexpected');}});
+   assert.equal(calls,0,day);assert.equal(out.reason,'outside-research-trading-calendar',day);
+   assert.equal(out.requestAttempted,false);assert.equal(out.quote,null);
+  }
+ });
+ test('iFinD accepts covered year-end and reopening dates only as research observations '+exchange,async()=>{
+  for(const day of ['2026-12-31','2027-01-04','2027-05-06','2027-12-31']){
+   const at=Date.parse(day+'T09:35:00+08:00'),payload=sample(),requests=[];
+   payload.tables[0].thscode=code+'.'+exchange;payload.tables[0].table.tradeDate=[day];
+   const out=await fetchIfindStockQuote({...settings,code,clock:()=>at,
+    fetchImpl:async(_,options)=>{requests.push(JSON.parse(options.body).codes);return response(payload);}});
+   assert.deepEqual(requests,[code+'.'+exchange],day);
+   assert.equal(out.requestAttempted,true);assert.equal(out.status,'fresh-unverified',day);
+   assert.equal(out.quote.code,code);assert.equal(out.quote.exchange,exchange);assert.equal(out.quote.quoteAt,at-1000);
+   for(const flag of ['canTrade','canNotify','canTrain','verifiedLive'])assert.equal(out[flag],false,flag);
+  }
+ });
+}
 test('receipt clock jumping to another session day cannot return a quote',async()=>{
  let n=0;const out=await fetchIfindStockQuote({...settings,clock:()=>n++===0?now:now+86400000,fetchImpl:async()=>response(sample())});
  assert.equal(out.status,'unavailable');assert.equal(out.quote,null);assert.equal(out.requestAttempted,true);

@@ -1,4 +1,4 @@
-import {h, icon, format, dateTime, plainResearchMeaning} from './ui.js';
+import {h, button, icon, format, dateTime, plainResearchMeaning} from './ui.js';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {latestSourcedNews} from './market-evidence.js';
 import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
@@ -77,17 +77,21 @@ export function createDecisionBrief(ctx,{separateWeather=false}={}) {
   const ledger = tile('模拟账本','assets','assets','ledger'), notice = tile('私密通知','bell','inbox','push');
   const confirmed = tile('确认成交持仓','assets','assets','holdings');
   const sources = tile('行情来源','pulse','lab','sources');
+  const retryPrivate=button('重新读取账户摘要',()=>refreshPrivate(true));
+  retryPrivate.hidden=true;
   const account = h('section',{class:'fy-brief-accounts','aria-label':'账户与数据'},
-    h('h2',{},'账户与数据'),h('div',{},confirmed.node,ledger.node,notice.node,sources.node));
+    h('h2',{},'账户与数据'),h('div',{},confirmed.node,ledger.node,notice.node,sources.node),retryPrivate);
   let session=null, pos=null, breadth=null, breadthBasis='', sectorLabel='', sectorNote='', sectorDay=null, board=null, failed='';
   let privateSummary=null, privateStatus='loading', inFlight=false, lastRead=-Infinity, marketParts=null;
-  function refreshPrivate(){
+  function refreshPrivate(force=false){
     if(typeof ctx.api!=='function'){privateStatus='failed';return;}
-    if(globalThis.document?.visibilityState!=='visible'||ctx.role!=='edit'||ctx.signal?.aborted||inFlight||performance.now()-lastRead<60000)return;
+    if(globalThis.document?.visibilityState!=='visible'||ctx.role!=='edit'||ctx.signal?.aborted||inFlight||(!force&&performance.now()-lastRead<60000))return;
     inFlight=true;lastRead=performance.now();
+    if(force){privateStatus='retrying';paintAccounts(true);}
     ctx.api('/api/decision-center/account-summary',{signal:ctx.signal}).then(reply=>{
       if(ctx.signal?.aborted||ctx.role!=='edit')return;
-      if(reply?.ok!==true||reply.summary?.schemaVersion!==1||!Number.isSafeInteger(reply.summary.asOf))throw Error();
+      if(reply?.ok!==true||reply.summary?.schemaVersion!==1||!Number.isSafeInteger(reply.summary.asOf)||reply.summary.asOf<=0||
+        !['positions','pool','pre','notice'].every(k=>['observed','empty','unavailable'].includes(reply.summary[k]?.state)))throw Error();
       privateSummary=reply.summary;privateStatus='ready';
     }).catch(()=>{privateSummary=null;privateStatus='failed';}).finally(()=>{
       inFlight=false;
@@ -96,10 +100,15 @@ export function createDecisionBrief(ctx,{separateWeather=false}={}) {
   }
   function paintAccounts(editor){
     const data=editor?privateSummary:null;
-    const unavailable=!editor?'仅编辑可见':privateStatus==='loading'?'正在读取':'原档案无法读取';
+    retryPrivate.disabled=inFlight;
+    retryPrivate.hidden=!editor||!(privateStatus==='failed'||privateStatus==='retrying'||
+      ['positions','pool','pre','notice'].some(k=>data?.[k]?.state==='unavailable'));
+    const unavailable=!editor?'仅编辑可见':['loading','retrying'].includes(privateStatus)?'正在读取':'原档案无法读取';
     const readTime=data?' · 读于 '+dateTime(data.asOf):'';
     const p=data?.positions,n=data?.notice;
-    confirmed.set(p?.state==='observed'||p?.state==='empty'?p.open+' 个持仓期':unavailable,
+    const pending=data?.archiveIssue==='WORKSPACE_HOME_TIMEOUT'?'确认成交档案读取超时':
+      data?.archiveIssue==='WORKSPACE_BUSY'?'确认成交档案繁忙':unavailable;
+    confirmed.set(p?.state==='observed'||p?.state==='empty'?p.open+' 个持仓期':pending,
       p?.lastFillAt?'最近确认成交 '+dateTime(p.lastFillAt):'逐笔确认成交'+readTime);
     const ledgerLine=(id,label)=>{
       const account=data?.[id];
@@ -114,7 +123,7 @@ export function createDecisionBrief(ctx,{separateWeather=false}={}) {
     const when=t=>t?dateTime(t):'未见记录';
     const channel = editor?channelStatusFor(ctx,'private'):null;
     notice.set(channel?channel.label:unavailable,
-      (channel?channel.reason+' · ':'')+(delivered?'最近 '+n.window+' 条助理状态 · 网关受理 '+when(n.acceptedAt)+' · 未确认 '+when(n.unknownAt)+' · 失败 '+when(n.failedAt)+' · 设备送达与已读待核验':'私密投资助理状态回执'+readTime));
+      (channel?channel.reason+' · ':'')+(delivered?'最近 '+n.window+' 条助理状态 · 网关受理 '+when(n.acceptedAt)+' · 未确认 '+when(n.unknownAt)+' · 失败 '+when(n.failedAt)+' · 设备送达与已读待核验':'私密投资助理状态回执 · '+unavailable+readTime));
   }
   function render() {
     const editor = ctx.role === 'edit', verified = Number.isSafeInteger(board?.calculatedAt);

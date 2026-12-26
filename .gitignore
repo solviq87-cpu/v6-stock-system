@@ -24,6 +24,7 @@ V6_BO/data/stock-observations/
 V6_BO/data/stock-observation-queue/
 V6_BO/data/news-evidence/
 V6_BO/data/research-workspace/
+V6_BO/data/score-backtest/
 V6_BO/data/market-breadth-daily/
 V6_BO/data/research-workspace-forecasts/
 
@@ -68,3 +69,7 @@ V6_BO/data/fast-stock-watch.json*
 /V6_BO/.stocks_snapshot.json.*.bak
 
 /V6_BO/data/exchange-roster/
+
+# Private runtime K-lines, never source or release payloads.
+**/.kline_cache/
+**/research-kline-cache/

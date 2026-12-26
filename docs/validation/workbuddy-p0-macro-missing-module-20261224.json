@@ -1,0 +1,109 @@
+{
+  "id": "WB-20261224-22",
+  "phase": "①基线与P0修复",
+  "scope": "修复深度研究模块68在服务端报告缺少该模块时直接解引用data.macroStudy的问题；保持原页面、时序政策、未知状态和全部断言",
+  "baseline": {
+    "head": "122427bb1224814359b745483f83e961b55e22d2",
+    "headId": "WB-20261224-21",
+    "parent": "11d021c4758495cd58cb0e217a68b8530d2550b7",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "rootCause": {
+    "source": "V6_BO/public/nova/deep-research.js renderDeepResearch内部的modules(ids)",
+    "optionalInput": "const data=report?.research?.modules?.[id]允许模块68缺失",
+    "defect": "同一代码块对rows/status使用可选链，但id===68却调用renderMacroCurrentContext(data.macroStudy)，缺失模块会在既有未知展示之前抛TypeError",
+    "existingRegression": "fayo-r-macro-temporal-context.test.js已要求renderMacroCurrentContext(data?.macroStudy)，WB-18完整TAP第6694项和WB-21基线定向均实际失败",
+    "classification": "真实生产缺档空值保护缺口，不是通过放宽测试正则修复"
+  },
+  "before": {
+    "command": "node --test --test-reporter=tap V6_BO/tests/fayo-r-macro-temporal-context.test.js",
+    "tests": 12,
+    "pass": 11,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 249.0018,
+    "error": "The input did not match the regular expression /renderMacroCurrentContext\\(data\\?\\.macroStudy\\)/",
+    "behavioralAssertionsAlreadyPassed": "当前背景、到期、历史证据、方向对照及输入不变断言均已执行；最后源接线断言失败"
+  },
+  "implementation": {
+    "file": "V6_BO/public/nova/deep-research.js",
+    "beforeCall": "renderMacroCurrentContext(data.macroStudy)",
+    "afterCall": "renderMacroCurrentContext(data?.macroStudy)",
+    "effect": "模块缺失时把undefined交给已有renderMacroCurrentContext，由其study?.currentResearchContext边界显示未知；正常模块数据路径不变",
+    "blobBefore": "b434cbb09d425a860669ab063a12a44d7cd524ce",
+    "blobAfter": "73e76cd37f956112753737522430b58ee7a7fcad",
+    "testFilesChanged": [],
+    "assertionsRemoved": 0,
+    "visualLayoutOrStylesChanged": false
+  },
+  "verification": {
+    "targetedAfter": {
+      "file": "tests/fayo-r-macro-temporal-context.test.js",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 243.582
+    },
+    "jointNativeConsumers": {
+      "files": [
+        "tests/fayo-r-macro-temporal-context.test.js",
+        "tests/fayo-policy-macro-study.test.js",
+        "tests/research-relationship-logic.test.mjs",
+        "tests/fayo-ux-acceptance-group1.test.mjs",
+        "tests/runtime-acceptance-view.test.mjs"
+      ],
+      "tests": 58,
+      "pass": 58,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 474.9864,
+      "includes": "宏观时序、关系证据、83路由/17工作区/22池/117映射、普通与专业模式、运行验收和任务分母"
+    },
+    "static": {
+      "nodeCheck": "pass",
+      "npmRunCheck": "pass",
+      "nativeFrontendModules": 433,
+      "configurationFailures": [],
+      "gitDiffCheck": "pass"
+    },
+    "fullSuite": "未在本生产修复后重跑完整npm test；12项和58项局部结果不改写WB-18完整Windows失败汇总",
+    "browserGeometryAndRealDevices": "未执行；本批不改视觉布局或样式，原生UX断言不能冒充九视口浏览器、真机或生产验收"
+  },
+  "unchanged": {
+    "macroTemporalPolicy": true,
+    "normalModuleDataPath": true,
+    "unknownAndMissingEvidenceDisplay": true,
+    "routesPermissionsAndPrivateBoundaries": true,
+    "strategyMarketAndTradingRules": true,
+    "schemaAndReleaseEntry": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-22独立提交恢复WB-21模块68直接解引用；先逆序回退后续依赖，保留修前失败和联合回归证据"
+}

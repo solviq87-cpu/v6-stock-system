@@ -9,7 +9,8 @@
 const fs = require('fs');
 const path = require('path');
 const SRC = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
-const PUB = fs.readFileSync(path.join(__dirname, '_publish.py'), 'utf8');
+const publisher = path.join(__dirname, '_publish.py');
+const PUB = fs.existsSync(publisher) ? fs.readFileSync(publisher, 'utf8') : '';
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => {
@@ -83,6 +84,7 @@ ok('坏数据（null / 缺 code / 缺 date）被丢弃，不进 result',
   mergeAuctionLogs([null, { code: '1' }, { date: '20261015' }, { date: '20261015', code: '2' }], [], 1500).length === 1);
 ok('裁切按下限保留（cap 生效）', mergeAuctionLogs(
   Array.from({ length: 10 }, (_, i) => ({ date: '202610' + String(10 + i), code: '00000' + i })), [], 3).length === 3);
+ok('容量满后保留最近信号而非最旧记录',mergeAuctionLogs(a,b,1)[0].date===m.at(-1).date);
 ok('cap 不传默认 1500（与 logAuctionSignals 的裁切口径一致）', (() => {
   const big = Array.from({ length: 1600 }, (_, i) => ({ date: '2026' + String(1000 + Math.floor(i / 100)), code: String(100000 + i) }));
   return mergeAuctionLogs(big, [], undefined).length === 1500;

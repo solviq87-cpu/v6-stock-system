@@ -1,0 +1,79 @@
+{
+  "batch": "1149-34",
+  "reviewedCommit": "6cb3ed4220ce7253378708eb0cddbb2dbdca42aa",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-session-facts.py": "7f6268f279369008d79ec1bfcab944b145b6471b3e94991685733082f28c7e40",
+    "V6_BO/public/nova/tianshu.html": "c8a782c22816bfe65adf80493c5d067932cb9f5c9834929ecb230c62243e570c",
+    "V6_BO/tests/tianshu-session-http.test.js": "2a348c8adcafe236b683e95d8907092a58643a51aef8199e8ceb8140d512fe4d"
+  },
+  "reviewedAt": "2026-12-22T03:26:32+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "只签两张卡的五个身份读取字段。实际隔离服务、1440 桌面和 390 触控浏览器，未签整卡、手机实机、号码归属、消息送达或生产安装。",
+  "impactReview": "实际角色、配置标志与版本由服务端原路由供给，固定字段投影，不将掩码传给卡片摘要。只读不获取就绪诊断。异常值另以单元测试验证，未计为实测。未修改权限判别与写入。",
+  "evidenceSHA256": {
+    "fayo-1149-session-facts.json": "5e9d81d4b0ab0dd25cc4cd7a7610968ae9b7893aeb309df4c200b2c697180865",
+    "fayo-1149-masked-read.json": "390f4e92a5e627d0763a1675d7e11edeee428e27d8a6061bb08659cd6b084383",
+    "fayo-1149-access-workflow.json": "3558e7cd3bee63ff69bed166d728a60477d1b6b28fd304cc586761b92d5f83f4",
+    "fayo-1149-session-transition.json": "5efc63fda01e60630dcc6c6f4b42abfc7a42d234656ae158e753f1c6a8d5c41d",
+    "fayo-1149-settings-visibility.json": "a7dfee486caadda4e78410894357b17a0df777acf39e432759a375626aa652b4"
+  },
+  "items": [
+    {
+      "id": "FD048",
+      "subject": "C13、C33 GET /api/lock/status role",
+      "group": "C13、C33 身份与版本",
+      "decision": "正式验收",
+      "finding": "编辑、只读两种会话分别显示准确，双宽角色切换后撤下旧会话，退出或撤权清空。只读 C33 只取身份，不请求就绪诊断。",
+      "evidence": [
+        "fayo-1149-session-facts.json",
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-session-transition.json"
+      ]
+    },
+    {
+      "id": "FD049",
+      "subject": "C13、C33 GET /api/lock/status hasPassword",
+      "group": "C13、C33 身份与版本",
+      "decision": "正式验收",
+      "finding": "隔离实例设置编辑口令后，GET 状态为真，两卡均显示已设置。未设置和缺失分支另以边界测试区分。未回显口令。",
+      "evidence": [
+        "fayo-1149-session-facts.json",
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FD050",
+      "subject": "C13、C33 GET /api/lock/status hasViewPassword",
+      "group": "C13、C33 身份与版本",
+      "decision": "正式验收",
+      "finding": "首次设置只读口令前后分别取得 false 与 true，两卡的未设置和已设置对应原值。只读登录后仍一致。",
+      "evidence": [
+        "fayo-1149-session-facts.json",
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FD051",
+      "subject": "C13、C33 GET /api/lock/status hasBoundPhone",
+      "group": "C13、C33 身份与版本",
+      "decision": "正式验收",
+      "finding": "隔离实例未配置与配置测试标识后分别读取 false 和 true。原始回执中只读不含号码，编辑仅有掩码。两卡仅显示配置态，未认证归属。",
+      "evidence": [
+        "fayo-1149-session-facts.json",
+        "fayo-1149-masked-read.json"
+      ]
+    },
+    {
+      "id": "FD053",
+      "subject": "C13、C33 GET /api/lock/status appVer",
+      "group": "C13、C33 身份与版本",
+      "decision": "正式验收",
+      "finding": "两种身份逐行对照状态接口原始服务版本 20261217ao，未从页面版本推算安装提交，缺值保持未知。",
+      "evidence": [
+        "fayo-1149-session-facts.json",
+        "fayo-1149-settings-visibility.json"
+      ]
+    }
+  ]
+}

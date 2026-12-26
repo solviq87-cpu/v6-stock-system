@@ -1,3 +1,66 @@
+// Phoenix shared sensitive-data filter (presentation/export layer only).
+// Backend authorization remains the security boundary; this module only
+// prevents credentials from being dumped into cards or downloaded JSON.
+// One canonical key list + string scrubbing so every surface agrees.
+export const SENSITIVE_KEY_RE =
+  /otp|credential|bearer|api[-_]?key|webhook|authorization|token|secret|password|passwd|cookie|private[-_]?key|session[-_]?id|sharecode|signing[-_]?key|access[-_]?key|auth[-_]?code|machine[-_]?key|client[-_]?secret|refresh[-_]?token|id[-_]?token/i;
+
+export const isSensitiveKey = key => SENSITIVE_KEY_RE.test(String(key ?? ''));
+
+const REDACTED = '[已过滤]';
+
+// Scrub secrets hiding under ordinary keys (url/endpoint/channel/...):
+// URL userinfo, sensitive query params, Bearer tokens, webhook URLs,
+// sharecode/token assignments in free text.
+export function scrubSensitiveString(value) {
+  if (typeof value !== 'string') return value;
+  let out = value;
+  // scheme://user:pass@host  ->  scheme://[已过滤]@host
+  out = out.replace(/([a-z][a-z0-9+.-]*:\/\/)[^/@\s:]+(?::[^/@\s]*)?@/gi, '$1' + REDACTED + '@');
+  // ?token=...&sharecode=... etc (query or fragment params)
+  out = out.replace(
+    /([?&#](?:otp|credential|bearer|api[-_]?key|webhook|authorization|token|secret|password|passwd|cookie|private[-_]?key|session[-_]?id|sharecode|signing[-_]?key|access[-_]?key|auth[-_]?code|machine[-_]?key|client[-_]?secret|refresh[-_]?token|id[-_]?token)=)[^&#\s]*/gi,
+    '$1' + REDACTED);
+  // Bearer <token>
+  out = out.replace(/\bbearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer ' + REDACTED);
+  // Feishu / generic webhook URLs carry the secret in the path.
+  out = out.replace(/(https?:\/\/[^\s"']*\/hook\/)[^\s"'/?#]+/gi, '$1' + REDACTED);
+  out = out.replace(/(https?:\/\/[^\s"']*webhook[^\s"']*\/)[A-Za-z0-9._~+/=-]{12,}/gi, '$1' + REDACTED);
+  // key=value / key: value assignments in free text
+  out = out.replace(
+    /\b(otp|credential|api[-_]?key|webhook|authorization|token|secret|password|passwd|cookie|private[-_]?key|session[-_]?id|sharecode|signing[-_]?key|access[-_]?key|auth[-_]?code|machine[-_]?key|client[-_]?secret)\s*[:=]\s*[^\s,;"']+/gi,
+    '$1=' + REDACTED);
+  return out;
+}
+
+// Deep-copy with sensitive keys dropped and string values scrubbed.
+// Cycles / non-plain values: keep primitives, drop functions/symbols.
+export function redactSensitive(value, seen = new WeakSet()) {
+  if (typeof value === 'string') return scrubSensitiveString(value);
+  if (value === null || typeof value !== 'object') {
+    return (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint')
+      ? undefined : value;
+  }
+  if (seen.has(value)) return '[循环引用已省略]';
+  seen.add(value);
+  let out;
+  if (Array.isArray(value)) {
+    out = value.map(item => {
+      const redacted = redactSensitive(item, seen);
+      return redacted === undefined ? null : redacted;
+    });
+  } else {
+    out = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (isSensitiveKey(key)) continue;
+      const redacted = redactSensitive(item, seen);
+      if (redacted !== undefined) out[key] = redacted;
+    }
+  }
+  seen.delete(value);
+  return out;
+}
+
 const eventBindings=new WeakMap();
 // A single local deadline for a visible view. This only repaints existing
 // evidence; it never fetches data, refreshes its source time or grants a permit.
@@ -59,7 +122,7 @@ export function updateReadout(parent,...children){
   else parent.append(...incoming);
   return;
  }
- const key=node=>node?.nodeType===1?(node.dataset?.code||node.id||node.getAttribute('data-fast-section')||''):'';
+ const key=node=>node?.nodeType===1?(node.dataset?.code||node.dataset?.radarCode||node.id||node.getAttribute('data-fast-section')||''):'';
  function sync(host,nodes){
   const keyed=new Map([...host.children].filter(node=>key(node)).map(node=>[key(node),node]));
   const incomingKeys=new Set(nodes.map(key).filter(Boolean));
@@ -121,10 +184,14 @@ export function h(tag, attrs = {}, ...children) {
 export function createThemePreference(element,{read=()=>globalThis.localStorage.getItem('fayo-ui-theme-v2'),write=value=>globalThis.localStorage.setItem('fayo-ui-theme-v2',value),signal}={}){
  const allowed=['system','light','dark'];
  let mode='system';
- try{const saved=read();if(allowed.includes(saved))mode=saved;}catch{/* local storage may be unavailable */}
+ function reload(){
+  if(signal?.aborted)return mode;
+  try{const saved=read();mode=allowed.includes(saved)?saved:'system';}catch{/* retain this page's local mode */}
+  apply();return mode;
+ }
  function apply(){if(mode==='system')delete element.dataset.fyTheme;else element.dataset.fyTheme=mode;}
- if(!signal?.aborted)apply();
- return {get mode(){return mode;},setMode(next){
+ reload();
+ return {reload,get mode(){return mode;},setMode(next){
   if(signal?.aborted||!allowed.includes(next))return false;
   if(mode===next)return true;
   mode=next;apply();
@@ -249,11 +316,11 @@ export function displayValue(value) {
   if(typeof value==='number')return format(value);
   if(typeof value==='boolean')return value?'是':'否';
   if(Array.isArray(value))return value.map(displayValue).join(' · ');
-  if(typeof value==='object')return Object.entries(value).filter(([,v])=>v!=null&&typeof v!=='object').slice(0,10).map(([k,v])=>k+'：'+displayValue(v)).join(' · ');
-  return String(value);
+  if(typeof value==='object')return Object.entries(value).filter(([k,v])=>!isSensitiveKey(k)&&v!=null&&typeof v!=='object').slice(0,10).map(([k,v])=>k+'：'+displayValue(v)).join(' · ');
+  return scrubSensitiveString(String(value));
 }
 export function downloadJSON(filename,value) {
-  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));
+  const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(value),null,2)],{type:'application/json'}));
   const a=h('a',{href:url,download:filename});a.click();setTimeout(()=>URL.revokeObjectURL(url),500);
 }
 export function icon(name,attrs={}) {
@@ -270,7 +337,8 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
   const phone=h('input',{type:'tel',autocomplete:'off',maxlength:32,'aria-label':'已登记的找回手机号'});
   const code=h('input',{type:'password',inputmode:'numeric',autocomplete:'one-time-code',maxlength:6,'aria-label':'六位验证码'});
   const status=note('');
-  let turn=0,ticket='',grant='',busy=false;
+  let turn=0,ticket='',grant='',busy=false,timer,deadline=0;
+  const valid=value=>typeof value==='string'&&/^[a-f0-9]{48}$/.test(value);
   const deliveryLabel=data=>{
     const labels={pending:'正在提交',accepted:'网关已受理，终端收件待确认',gateway_accepted:'网关已受理，终端收件待确认',not_sent:'未发送',failed:'发送失败',rejected:'网关拒绝',unknown:'受理状态未知'};
     return '私密飞书 · '+(labels[data.deliveryStatus]||'受理状态待核对');
@@ -281,9 +349,21 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
     code.disabled=busy||!ticket;phone.disabled=busy;
   };
   const clear=()=>{
-    turn++;ticket='';grant='';code.value='';phone.value='';
+    clearTimeout(timer);deadline=0;turn++;ticket='';grant='';code.value='';phone.value='';
     busy=false;status.textContent='';render();
   };
+  const expire=()=>{clear();status.textContent='本次核验已过期，请重新请求验证码。';};
+  const limit=(r,start)=>{
+    if(!Number.isInteger(r?.expiresIn)||r.expiresIn<1||r.expiresIn>300)return false;
+    deadline=Math.min(deadline||Infinity,start+r.expiresIn*1000);
+    const left=deadline-performance.now();
+    if(left<=0)return false;
+    clearTimeout(timer);timer=setTimeout(expire,left);
+    return true;
+  };
+  if(phoneNeeded)phone.addEventListener('input',()=>{
+    if(ticket||grant){const value=phone.value;clear();phone.value=value;}
+  });
   const run=async work=>{
     if(busy||signal?.aborted)return;
     const generation=++turn;
@@ -299,10 +379,11 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
       if(!phone.value.trim())throw Error('请输入已登记的找回手机号');
       body.phone=phone.value.trim();
     }
-    grant='';ticket='';code.value='';status.textContent='正在请求验证码…';
+    clearTimeout(timer);deadline=0;grant='';ticket='';code.value='';status.textContent='正在请求验证码…';
+    const start=performance.now();
     const r=await post('/api/lock/forgot',body);
     if(!current())return;
-    if(!r?.ok||!r.ticket)throw Error('服务端没有返回有效验证请求');
+    if(r?.ok!==true||!valid(r.ticket)||!limit(r,start))throw Error('服务端没有返回有效验证请求');
     ticket=r.ticket;status.textContent=deliveryLabel(r);
   }));
   const poll=button('查询发送状态',()=>run(async current=>{
@@ -313,11 +394,17 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
   const verify=button('验证身份',()=>run(async current=>{
     if(!/^\d{6}$/.test(code.value))throw Error('请输入六位验证码');
     const {fp}=context();
-    const r=await post('/api/lock/verify-code',{ticket,code:code.value,purpose,...(fp?{fp}:{})});
-    if(!current())return;
-    grant=r?.otpToken||(phoneNeeded&&r?.resetToken)||'';
+    const start=performance.now(),entered=code.value;
     code.value='';
-    if(!grant)throw Error('服务端没有确认本次身份核验');
+    if(!ticket||start>=deadline)return expire();
+    const r=await post('/api/lock/verify-code',{ticket,code:entered,purpose,...(fp?{fp}:{})});
+    if(!current())return;
+    if(r?.ok!==true||!valid(r.otpToken)||(phoneNeeded?r.resetToken!==r.otpToken:r.resetToken!=null)){
+      clearTimeout(timer);ticket='';grant='';
+      throw Error('核验凭证与本次用途不符，请重新请求。');
+    }
+    if(!limit(r,start))return expire();
+    grant=phoneNeeded?r.resetToken:r.otpToken;
     ticket='';status.textContent='身份已核验，可继续本次操作。';
   }));
   render();
@@ -326,5 +413,9 @@ export function privateChallenge({api,purpose,context=()=>({}),signal}) {
     note(phoneNeeded?'手机号用于匹配找回身份，验证码通过原私密飞书投递。':'验证码通过当前已配置的私密通道投递。'),
     h('div',{class:'fy-toolbar'},send,poll),field('六位验证码',code),verify,status);
   signal?.addEventListener('abort',clear,{once:true});
-  return {element,clear,take(){const token=grant;grant='';if(token)status.textContent='本次核验正在使用';return token;}};
+  return {element,clear,take(){
+    if(!grant)return '';
+    if(performance.now()>=deadline){expire();return '';}
+    const token=grant;grant='';clearTimeout(timer);status.textContent='本次核验正在使用';return token;
+  }};
 }

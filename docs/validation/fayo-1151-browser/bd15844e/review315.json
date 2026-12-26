@@ -1,0 +1,120 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "sha256": "b31c60993cb5489948cffcc4108c8d6883c9d40cef3a9facdaec2ea2b9493f6a",
+  "files": 2728,
+  "controls": 26,
+  "controlsTree": "ff09af4246758979ea557c4fc216b05016185099",
+  "node": "v22.23.4",
+  "production": false,
+  "signed": false,
+  "marketSeed": false,
+  "externalAccess": false,
+  "physicalDevice": false,
+  "roles": [
+    {
+      "role": "edit",
+      "entry": "/",
+      "width": 1440,
+      "seen": {
+        "role": "edit",
+        "day": "2026-12-25",
+        "status": 200,
+        "replySha": "405d2b4b6480355cc6ffcb4bc51e72220cf82fb3247ca0357dd9eb2151ab802c",
+        "domSha": "26b7c778e5700d7b7ec3f1771eb170e3f4a3132066f1318733b514ad964eb7d3",
+        "summary": [
+          "2026-12-25 · 梯队按东方财富同日涨停池。涨停及炸板统计采用同一供应商口径。",
+          "同花顺涨停聚焦未返回可核实的同日原标注。F10 复核 0 / 4 只前排样本。",
+          "涨停 · 24 只 · 东方财富专题池口径",
+          "收盘炸板 · 15 只 · 东方财富 · 盘中触板，收盘未封住",
+          "封板率 · 61.5% · 东方财富 · 同源涨停数 / 触板总数",
+          "广东鸿图 · 002101 · 4 板 · 涨停原因缺失",
+          "恒宝股份 · 002104 · 3 板 · 涨停原因缺失"
+        ],
+        "pair": {
+          "compatible": true,
+          "basis": "same-read-batch",
+          "originalPairReceivedAt": 1798264914688,
+          "quoteTimeVerified": false,
+          "canTrade": false
+        },
+        "sealed": {
+          "count": 24,
+          "matchedPriceAndCode": 24
+        },
+        "broken": {
+          "count": 15,
+          "matchedPriceAndCode": 15
+        }
+      }
+    },
+    {
+      "role": "view",
+      "entry": "/m",
+      "width": 390,
+      "seen": {
+        "role": "view",
+        "day": "2026-12-25",
+        "status": 200,
+        "replySha": "599ce961de11f12902946be942d463827b28f72b57e43e612b71e72db77d5bbc",
+        "domSha": "632895e869eac7ab0db8aa23e46367a167e75baae15a75f549ad2eac47fd9fc2",
+        "summary": [
+          "2026-12-25 · 梯队按东方财富同日涨停池。涨停及炸板统计采用同一供应商口径。",
+          "同花顺涨停聚焦未返回可核实的同日原标注。F10 复核 0 / 0 只前排样本。",
+          "涨停 · 24 只 · 东方财富专题池口径",
+          "收盘炸板 · 15 只 · 东方财富 · 盘中触板，收盘未封住",
+          "封板率 · 61.5% · 东方财富 · 同源涨停数 / 触板总数",
+          "广东鸿图 · 002101 · 4 板 · 涨停原因缺失",
+          "恒宝股份 · 002104 · 3 板 · 涨停原因缺失"
+        ],
+        "pair": {
+          "compatible": true,
+          "basis": "retained-same-pair",
+          "originalPairReceivedAt": 1798264914688,
+          "quoteTimeVerified": false,
+          "canTrade": false
+        },
+        "sealed": {
+          "count": 24,
+          "matchedPriceAndCode": 24
+        },
+        "broken": {
+          "count": 15,
+          "matchedPriceAndCode": 15
+        }
+      }
+    }
+  ],
+  "mode": "temporary Chromium plus Node Linux from unchanged Windows host payload",
+  "ids": [
+    "RT008",
+    "C37",
+    "MD25"
+  ],
+  "scope": "separate retained 2026-12-25 provider receipts, both collected 26th. Original source times unknown. No live, full market, or original 22nd claim.",
+  "providers": [
+    {
+      "kind": "sealed",
+      "startedAt": 1798264867306,
+      "hash": "876a5178d5ed3e546462706f0309844143574dd24b4c1d321cdbc9d11d4cf2dc",
+      "code": 0,
+      "qdate": 20261225,
+      "count": 24,
+      "provider": "eastmoney",
+      "day": "2026-12-25",
+      "complete": true,
+      "receivedAt": 1798264868485
+    },
+    {
+      "kind": "broken",
+      "startedAt": 1798264868485,
+      "hash": "90c2fef8775d144dc275b31607ae824204820d69d1a5a0bd3842bff21940cf5b",
+      "code": 0,
+      "qdate": 20261225,
+      "count": 15,
+      "provider": "eastmoney",
+      "day": "2026-12-25",
+      "complete": true,
+      "receivedAt": 1798264868937
+    }
+  ]
+}

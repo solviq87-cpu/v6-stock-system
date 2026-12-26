@@ -12,6 +12,23 @@ export function validateRiskRead(reply,accountId,selectedCode=null){
     r.account?.id!==accountId||!time(r.generatedAt)||!Array.isArray(r.risks)||!r.summary||
     (selectedCode==null?r.selectedCode!=null:r.selectedCode!==selectedCode))
   throw Error('未取得同一账户、标的与观察时点的完整风险回执');
+ if(selectedCode){
+  const s=r.securitySummary;
+  const expected=[];
+  for(const row of r.risks){
+   if(typeof row?.rootCauseId!=='string'||!row.object)throw Error('风险回执缺少原对象');
+   if(row.rootCauseId.startsWith('news/holding/')){
+    if(!Array.isArray(row.references?.holdingSymbols)||!row.references.holdingSymbols.includes(selectedCode))throw Error('持仓新闻标的不一致');
+   }else{
+    if(!['security','manual-security'].includes(row.object.type)||row.object.id==='all')continue;
+    if(row.object.id!==selectedCode)throw Error('风险回执包含其他标的');
+   }
+   expected.push(row.rootCauseId);
+  }
+  if(!r.accountSummary||s?.code!==selectedCode||!Array.isArray(s.roots)||s.roots.length!==expected.length||
+     expected.some((root,i)=>s.roots[i]!==root)||(expected.length?!s.counts:s.counts!==null))
+    throw Error('个股与账户风险范围未分清');
+ }
  return r;
 }
 // Subtract the age already consumed by current price-dependent source rows.
@@ -238,3 +255,20 @@ export function riskMissingFields(contract){
  return Array.isArray(values)&&values.every(v=>typeof v==='string'&&v.trim())?values:null;
 }
 export function riskSummaryCount(value){return Number.isSafeInteger(value)&&value>=0?String(value):'未知';}
+
+// Never accept a successful write for a different account, epoch or mute scope.
+export function matchesRiskUpdate(report,input,response){
+ const previous=boundRiskAlerts(report);
+ if(!previous||!input||!buildRiskAlertMutation(report,input)||response?.ok!==true||input?.expectedRevision!==previous.revision||
+    input.accountId!==previous.accountId||input.accountEpoch!==previous.accountEpoch)return false;
+ const next=boundRiskAlerts({...report,alerts:response.result});
+ if(!next)return false;
+ const group=next.groups.find(row=>row.rootCauseId===input.rootCauseId);
+ if(input.action==='view')return group?.viewed===true&&
+   (next.revision===previous.revision+1||next.revision===previous.revision&&
+     previous.groups.some(row=>row.rootCauseId===input.rootCauseId&&row.viewed===true));
+ if(input.action!=='mute'||next.revision!==previous.revision+1)return false;
+ if(input.rootCauseId)return group?.rootMutedUntil===input.mutedUntil;
+ return ['general','critical'].includes(input.classification)&&
+   next.preferences[input.classification+'MutedUntil']===input.mutedUntil;
+}

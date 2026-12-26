@@ -110,3 +110,32 @@ test('research interface displays pool and individual pattern evidence',()=>{
  assert.match(js,/insufficient_data/);
  assert.match(js,/confluencePoints/);
 });
+
+test('research readout keeps actual end date, exact 20-session reference and MA50 separate from an unavailable window',()=>{
+ const bars=makeBars(50);bars[49].close=11;bars[49].high=11;
+ const full=detectPatterns({symbol:'600000',bars});
+ assert.equal(full.inputs.end,bars[49].date);
+ assert.equal(full.inputs.prior20,bars[29].date);
+ assert.equal(full.inputs.close20,10);assert.equal(full.inputs.ma50,10.02);
+ assert.equal(detectPatterns({symbol:'600000',bars:bars.slice(1)}).inputs.ma50,null);
+});
+
+test('equal shadow and body use the source decimal boundary without admitting a longer wick',()=>{
+ const raw=require('node:zlib').gunzipSync(fs.readFileSync(path.resolve(__dirname,
+  '../../docs/validation/fayo-intelligence-quality-20261130/live-intake/archive/000001.json.gz')));
+ assert.equal(require('node:crypto').createHash('sha256').update(raw).digest('hex'),'2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67');
+ const {bars,symbol}=JSON.parse(raw).data;
+ const prefix=bars.filter(b=>b.date<='2026-11-18');
+ const last=prefix.at(-1);
+ assert.deepEqual([symbol,last.open,last.close,last.low,last.high],['600000',10.76,10.72,10.68,10.89]);
+ function status(rows,id){
+  return detectPatterns({symbol,bars:rows}).checks.find(c=>c.id===id).status;
+ }
+ assert.equal(status(prefix,'shooting_star'),'matched');
+ assert.equal(status([...prefix.slice(0,-1),{...last,low:10.679999}],'shooting_star'),'not_matched');
+ const reflected=prefix.map(b=>({...b,open:+(22-b.open).toFixed(2),close:+(22-b.close).toFixed(2),
+  high:+(22-b.low).toFixed(2),low:+(22-b.high).toFixed(2)}));
+ assert.equal(status(reflected,'hammer_rebound'),'matched');
+ reflected.at(-1).high+=.001;
+ assert.equal(status(reflected,'hammer_rebound'),'not_matched');
+});

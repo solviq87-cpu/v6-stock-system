@@ -16,38 +16,51 @@ const conflict=x=>['sourceConflict','quoteSourceConflict','conflict','retracted'
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>x?.[k]!=null)||
  ['evidenceStatus','quoteStatus'].some(k=>typeof x?.[k]==='string'&&/^(?:conflict(?:ing)?|retracted|withdrawn|revoked|invalidated|superseded|expired)$/i.test(x[k].trim()));
 const identityFields=['code','symbol','pctChange','amount','limitUp','limitDown','vendorQuoteAt','source','provider','latestPrice','volumeLots'];
-function qualifyDecisionBreadth(snapshot,minCoverage){
+const {negativeQuoteDeclaration,declaredDelayedQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
+const {researchInstant}=require('./observed-market-timing');
+const disqualified=row=>negativeQuoteDeclaration(row)||declaredDelayedQuote(row);
+function qualifyDecisionBreadth(snapshot,minCoverage,asOf){
+ // Preserve dated breadth research. Once a quote clock is supplied, a
+ // missing constituent timestamp cannot silently become a daily observation.
+ const timed=snapshot.stocks.some(s=>s&&['quoteAt','vendorQuoteAt','quoteFreshness'].some(k=>Object.hasOwn(s,k)));
+ const now=researchInstant(asOf),receipt=researchInstant(snapshot.retrievedAt);
+ const {invalidStart}=snapshotCaptureWindow(snapshot);
+ const timely=row=>{
+  if(disqualified(row))return false;
+  if(!timed)return true;
+  const at=Object.hasOwn(row,'vendorQuoteAt')?row.vendorQuoteAt:row.quoteAt;
+  if(Object.hasOwn(row,'quoteAt')&&row.quoteAt!==at)return false;
+  const received=Object.hasOwn(row,'receivedAt')?researchInstant(row.receivedAt):receipt;
+  if(now===null||received===null||received>now||at>received||
+     (snapshot.retrievedAt!==undefined&&(receipt===null||received>receipt||receipt>now)))return false;
+  return classifyQuoteTime({vendorQuoteAt:at},{requestDate:snapshot.date,retrievedAt:now,
+   originalRetrievedAt:received,invalidStart,maxAgeMs:QUOTE_NOTIFY_MAX_AGE_MS}).quoteTimeStatus==='recent-source-unverified';
+ };
  const accepted=new Map(),rejected=new Set();
  for(const row of snapshot.stocks){
   const id=row?.code??row?.symbol;
   if(typeof id!=='string'||!CODE.test(id)||rejected.has(id))continue;
   const prior=accepted.get(id);
-  const valid=!(row.code!=null&&row.symbol!=null&&row.code!==row.symbol)&&
-   typeof row.pctChange==='number'&&Number.isFinite(row.pctChange)&&row.pctChange>=-100&&row.pctChange<=100&&
-   row.suspended!==true&&row.tradable!==false&&!artificial(row)&&!conflict(row)&&
+  const valid=timely(row)&&comparableReturn(row)&&!(row.code!=null&&row.symbol!=null&&row.code!==row.symbol)&&
    (row.source==null||row.source===snapshot.source)&&!(row.limitUp===true&&row.limitDown===true);
   if(!valid||prior&&identityFields.some(k=>!Object.is(prior[k]??null,row[k]??null))){
    accepted.delete(id);rejected.add(id);continue;
   }
   if(!prior)accepted.set(id,row);
  }
- const sourceOK=!artificial(snapshot)&&!conflict(snapshot)&&!fakeSource(snapshot.source);
+ const sourceOK=snapshot.historicalOnly!==true&&!disqualified(snapshot)&&!artificial(snapshot)&&!conflict(snapshot)&&!fakeSource(snapshot.source);
  const qualifiedObserved=sourceOK?accepted.size:0,coverage=qualifiedObserved/snapshot.universeSize;
  const decisionUsable=qualifiedObserved>0&&coverage>=minCoverage&&qualifiedObserved<=snapshot.universeSize;
  const up=sourceOK?[...accepted.values()].filter(r=>r.pctChange>0).length:0;
  return {qualifiedObserved,decisionCoverage:+coverage.toFixed(4),rejectedDecisionSymbols:rejected.size,
   decisionUsable,decisionBreadthScore:decisionUsable?+(100*up/qualifiedObserved).toFixed(2):null,
-  decisionMissingReason:decisionUsable?null:sourceOK?'qualified-market-coverage-insufficient':'unqualified-market-source'};
+  decisionMissingReason:decisionUsable?null:snapshot.historicalOnly===true?'historical-import-only':sourceOK?'qualified-market-coverage-insufficient':'unqualified-market-source'};
 }
-function analyzeMarketBreadth(snapshot, options={}){
- const minCoverage=options.minCoverage??0.8;
- if(!Number.isFinite(minCoverage)||minCoverage<=0||minCoverage>1)throw Error('minCoverage须为(0,1]之间的有限数字');
- const {date,source,universeSize,stocks}=snapshot||{};
- if(!validDate(date)||typeof source!=='string'||!source.trim()||!Array.isArray(stocks)||!Number.isSafeInteger(universeSize)||universeSize<1)
-  return {usable:false,reason:'缺少可信日期、来源、股票列表或市场总数'};
- const today=aShareCalendarDate(options.asOf??Date.now());
- if(date>today)return {usable:false,reason:'快照日期位于未来',date,source};
- const seen=new Set();let up=0,down=0,flat=0,limitUp=0,limitDown=0,amount=0,amountObserved=0,invalid=0;
+// Daily identity, limit coverage and breadth share the same eligible securities.
+function observedRows(snapshot,outsideRange=null){
+ const stocks=Array.isArray(snapshot?.stocks)?snapshot.stocks:[];
+ const seen=new Map(),rows=[];
+ let flagConflict=false;
  // Duplicate rows with contradictory returns: the security enters no
  // numerator (first-wins would let row order decide the breadth score).
  const pctByCode=new Map(),contradictory=new Set();
@@ -60,27 +73,81 @@ function analyzeMarketBreadth(snapshot, options={}){
  for(const stock of stocks){
   const code=String(stock?.code??stock?.symbol??'');
   const change=stock?.pctChange;
-  if(!CODE.test(code)||seen.has(code)||contradictory.has(code)||!comparableReturn(stock)){invalid++;continue;}
-  seen.add(code);
+  if(outsideRange&&outsideRange.length<10&&CODE.test(code)&&Number.isFinite(change)&&Math.abs(change)>100)
+   outsideRange.push({code,pctChange:change});
+  if(!CODE.test(code)||contradictory.has(code)||!comparableReturn(stock))continue;
+  const prior=seen.get(code);
+  if(prior){
+   if(prior.limitUp!==stock.limitUp||prior.limitDown!==stock.limitDown)flagConflict=true;
+   continue;
+  }
+  if(stock.limitUp===true&&stock.limitDown===true)flagConflict=true;
+  seen.set(code,stock);
+  rows.push({code,stock});
+ }
+ return {rows,flagConflict};
+}
+function analyzeMarketBreadth(snapshot, options={}){
+ const minCoverage=options.minCoverage??0.8;
+ if(!Number.isFinite(minCoverage)||minCoverage<=0||minCoverage>1)throw Error('minCoverage须为(0,1]之间的有限数字');
+ const {date,source,universeSize,stocks}=snapshot||{};
+ if(!validDate(date)||typeof source!=='string'||!source.trim()||!Array.isArray(stocks)||!Number.isSafeInteger(universeSize)||universeSize<1)
+  return {usable:false,reason:'缺少可信日期、来源、股票列表或市场总数'};
+ const today=aShareCalendarDate(options.asOf??Date.now());
+ if(date>today)return {usable:false,reason:'快照日期位于未来',date,source};
+ // Descriptive distributions use bound receipts or explicit historical imports.
+ // Reuse the accepted rows. Missing securities affect the bounds, never the observed mean.
+ const changes=options.describeReturns===true&&!artificial(snapshot)&&!conflict(snapshot)&&stocks.every(row=>
+   (!row?.tradeDate||row.tradeDate===date)&&(!row?.source||row.source===source)&&
+   (row?.code==null||row.symbol==null||row.code===row.symbol))?[]:null;
+ const outsideRange=[];
+ const {rows,flagConflict}=observedRows(snapshot,changes&&snapshot.historicalOnly?outsideRange:null);
+ let up=0,down=0,flat=0,limitUp=0,limitDown=0,amount=0,amountObserved=0;
+ let limitUpFlagObserved=0,limitDownFlagObserved=0;
+ for(const {stock} of rows){
+  const change=stock.pctChange;
+  if(typeof stock.limitUp==='boolean')limitUpFlagObserved++;
+  if(typeof stock.limitDown==='boolean')limitDownFlagObserved++;
+  changes?.push(change);
   if(change>0)up++;else if(change<0)down++;else flat++;
   if(stock.limitUp===true)limitUp++;
   if(stock.limitDown===true)limitDown++;
   if(typeof stock.amount==='number'&&Number.isFinite(stock.amount)&&stock.amount>=0){amount+=stock.amount;amountObserved++;}
  }
- const observed=seen.size,coverage=observed/universeSize,qualified=qualifyDecisionBreadth(snapshot,minCoverage);
+ const observed=rows.length,invalid=stocks.length-observed,coverage=observed/universeSize,qualified=qualifyDecisionBreadth(snapshot,minCoverage,options.asOf??Date.now());
  // Keep the original universe and report the actual qualified count even
  // when coverage blocks use. A failed gate is not missing coverage evidence.
  if(observed>universeSize)return {usable:false,reason:'有效股票数超过市场总数',date,source,observed,universeSize,...qualified,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'observed-exceeds-universe'};
  if(coverage<minCoverage)return {usable:false,reason:'市场覆盖率不足',date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,...qualified,decisionUsable:false,decisionBreadthScore:null,decisionMissingReason:'qualified-market-coverage-insufficient'};
  return {usable:true,date,source,observed,universeSize,coverage:+coverage.toFixed(4),invalid,up,down,flat,limitUp,limitDown,observedAmount:amountObserved&&Number.isFinite(amount)?amount:null,amountObserved,amountMissing:observed-amountObserved,
   ...qualified,
+  // Preserve legacy explicit-flag tallies for existing callers. Published
+  // research requires complete flags before calling a tally a market count.
+  ...(options.requireLimitCoverage?{
+   limitUp:!flagConflict&&limitUpFlagObserved===observed?limitUp:null,
+   limitDown:!flagConflict&&limitDownFlagObserved===observed?limitDown:null,
+   limitUpFlagObserved,limitDownFlagObserved,...(flagConflict?{limitFlagConflict:true}:{})
+  }:{}),
+  ...(outsideRange.length?{outsideRange}:{}),
+  ...(changes?{distribution:describeReturns(changes,down,universeSize)}:{}),
   breadthScore:+(100*up/observed).toFixed(2),advanceDeclineRatio:down===0?null:+(up/down).toFixed(4),
   warning:'涨跌停数量只统计来源明确标记的股票；成交额为有效记录汇总，不代表交易所认证全市场成交额'};
+}
+function describeReturns(changes,down,total){
+ const n=changes.length;
+ changes.sort((a,b)=>a-b);
+ const mean=values=>values.reduce((sum,x)=>sum+x,0)/values.length;
+ return {medianPct:(changes[Math.floor((n-1)/2)]+changes[Math.floor(n/2)])/2,
+  meanPct:mean(changes),declinerMeanPct:down?mean(changes.slice(0,down)):null,
+  downShare:down/n,minimumDownShare:down/total,maximumDownShare:(down+total-n)/total,
+  ...returnDistribution(changes)};
 }
 function comparableReturn(stock) {
  return typeof stock?.pctChange === 'number' && Number.isFinite(stock.pctChange) &&
    stock.pctChange >= -100 && stock.pctChange <= 100 && stock.suspended !== true &&
-   stock.tradable !== false && !artificial(stock) && !conflict(stock);
+   stock.tradable !== false && stock.halt !== true &&
+   ['volume','volumeLots'].every(key=>!Object.hasOwn(stock,key)||(Number.isFinite(stock[key])&&stock[key]>0)) &&
+   !artificial(stock) && !conflict(stock);
 }
 
 // Current cross-section for the research terminal. Keep it separate from the
@@ -149,12 +216,47 @@ function summarizeRecentStructure(snapshot, minCoverage = 0.8, options = {}) {
 }
 // The live consumers share the original 15-second quote gate. Counts describe
 // this acquisition's securities, never an independently certified whole market.
-function currentMarketRows(input,now=Date.now()){
+// A decision additionally requires the committed exchange roster and the exact
+// original publication. Without that independent denominator, even a small,
+// internally valid all-up sample is only a display sample.
+function currentMarketUniverse(scope,now){
+ const invalid=(reason,minCoverage=.8)=>({valid:false,reason,minCoverage});
+ const minCoverage=scope?.minCoverage??.8;
+ if(!Number.isFinite(minCoverage)||minCoverage<=0||minCoverage>1)return invalid('invalid-coverage-threshold',null);
+ if(!Number.isSafeInteger(now)||now<1)return invalid('invalid-decision-clock',minCoverage);
+ const roster=scope?.roster,a=scope?.acquisition,l=a?.listings;
+ if(roster?.identity?.verifiedMembership!==true||!(roster.codes instanceof Set)||!(roster.boards instanceof Map)||
+   !/^[a-f0-9]{64}$/.test(roster.sha256||'')||roster.day!==aShareCalendarDate(now)||
+   roster.changes?.status==='differences-pending')return invalid('verified-current-roster-unavailable',minCoverage);
+ if(!a||!l||a.captureSession?.status!=='continuous'||a.canTrade!==false||a.canNotify!==false||
+   a.fullMarketCertified!==false||a.snapshotVersion!==scope.snapshotVersion||!/^[a-f0-9]{64}$/.test(a.snapshotVersion||'')||
+   a.stockSnapshotAt!==scope.stockSnapshotAt||a.rosterSha256!==roster.sha256)return invalid('publication-identity-mismatch',minCoverage);
+ if(![roster.receivedAt,a.startedAt,a.stockSnapshotAt,a.publishedAt].every(Number.isSafeInteger)||
+   !(roster.receivedAt<=a.startedAt&&a.startedAt<=a.stockSnapshotAt&&a.stockSnapshotAt<=a.publishedAt&&a.publishedAt<=now)||
+   l.day!==roster.day||l.receivedAt!==roster.receivedAt||l.expected!==roster.codes.size)return invalid('publication-clock-mismatch',minCoverage);
+ if(![l.expected,l.covered,l.missing].every(value=>Number.isSafeInteger(value)&&value>=0)||
+   !Number.isSafeInteger(l.covered+l.missing)||l.covered+l.missing!==l.expected||l.expected<1)return invalid('publication-coverage-metadata-invalid',minCoverage);
+ const counts=roster.counts;
+ if(!counts||typeof counts!=='object'||Array.isArray(counts))return invalid('roster-board-coverage-invalid',minCoverage);
+ let expected=0;
+ for(const [board,count] of Object.entries(counts)){
+  if(!board||!Number.isSafeInteger(count)||count<1)return invalid('roster-board-coverage-invalid',minCoverage);
+  expected+=count;
+ }
+ const boardMapExact=roster.boards.size===roster.codes.size&&
+  [...roster.boards].every(([code,board])=>roster.codes.has(code)&&Object.hasOwn(counts,board));
+ if(expected!==roster.codes.size||!boardMapExact)return invalid('roster-board-coverage-invalid',minCoverage);
+ return {valid:true,reason:null,minCoverage,roster,acquisition:a};
+}
+function currentMarketRows(input,now=Date.now(),scope=null){
  const {quoteUseEligibility}=require('./quote-observation-view');
- const raw=Array.isArray(input)?input:[],groups=new Map(),rows=[];
+ const universe=currentMarketUniverse(scope,now),raw=Array.isArray(input)?input:[];
+ const scoped=universe.valid?raw.filter(row=>universe.roster.codes.has(row?.code)):raw;
+ const outsideUniverseRows=universe.valid?raw.length-scoped.length:null;
+ const groups=new Map(),rows=[];
  const excluded={duplicate:0,identity:0,invalidChange:0,untraded:0,stale:0,conflict:0,unqualified:0};
  let invalidIdentityRows=0;
- for(const row of raw){
+ for(const row of scoped){
   if(typeof row?.code!=='string'||!CODE.test(row.code)){invalidIdentityRows++;continue;}
   const group=groups.get(row.code)||[];group.push(row);groups.set(row.code,group);
  }
@@ -171,15 +273,41 @@ function currentMarketRows(input,now=Date.now()){
     row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt)reason='conflict';
    else if(q.canTrade!==true||q.missingReason!==null||q.quoteStatus!=='recent-unverified'||
     row.priceBasis!=null&&row.priceBasis!=='unadjusted')reason='unqualified';
+   else if(universe.valid&&(row.tradeDate!==universe.roster.day||row.priceBasis!=='unadjusted'||
+    !Number.isSafeInteger(row.receivedAt)||row.receivedAt<universe.acquisition.startedAt||
+    row.receivedAt>universe.acquisition.stockSnapshotAt||row.pctChange!=null&&row.pctChange!==row.pct))reason='unqualified';
   }
   if(reason)excluded[reason]++;else rows.push(row);
  }
  const stamps=rows.map(row=>row.quoteAt),excludedSymbols=groups.size-rows.length;
- return {rows,quality:{status:!rows.length?'unavailable':excludedSymbols||invalidIdentityRows?'partial':'observed-unverified',
+ const universeSize=universe.valid?universe.roster.codes.size:null;
+ const missingUniverseSymbols=universe.valid?universeSize-rows.length:null;
+ const coverage=universe.valid?+(rows.length/universeSize).toFixed(4):null;
+ let boardCoverage=null,boardCoverageEligible=false;
+ if(universe.valid){
+  boardCoverage={};boardCoverageEligible=true;
+  for(const [board,expected] of Object.entries(universe.roster.counts)){
+   const observed=rows.filter(row=>universe.roster.boards.get(row.code)===board).length;
+   const boardValue=+(observed/expected).toFixed(4),eligible=boardValue>=universe.minCoverage;
+   boardCoverage[board]={observed,expected,coverage:boardValue,eligible};
+   if(!eligible)boardCoverageEligible=false;
+  }
+ }
+ const capitalObserved=rows.filter(row=>Number.isFinite(row.floatCap)&&row.floatCap>0).length;
+ const originalQualityGate=rows.length>0&&excludedSymbols===0&&invalidIdentityRows===0&&!outsideUniverseRows;
+ const overallCoverageEligible=universe.valid&&coverage>=universe.minCoverage;
+ const decisionEligible=originalQualityGate&&overallCoverageEligible&&boardCoverageEligible;
+ const decisionMissingReason=!rows.length?'no-qualified-quotes':!universe.valid?universe.reason:
+  !originalQualityGate?'quote-quality-exclusions-present':!overallCoverageEligible?'qualified-market-coverage-insufficient':
+  !boardCoverageEligible?'board-coverage-insufficient':null;
+ return {rows,quality:{status:!rows.length?'unavailable':excludedSymbols||invalidIdentityRows||outsideUniverseRows?'partial':'observed-unverified',
   inputRows:raw.length,uniqueSymbols:groups.size,observed:rows.length,excludedSymbols,invalidIdentityRows,excluded,
   oldestQuoteAt:stamps.length?Math.min(...stamps):null,newestQuoteAt:stamps.length?Math.max(...stamps):null,
-  quoteWindowMs:15000,scope:'collected-A-share-quote-sample',universeSize:null,missingUniverseSymbols:null,
-  fullMarketCertified:false,decisionEligible:rows.length>0&&excludedSymbols===0&&invalidIdentityRows===0}};
+  quoteWindowMs:15000,scope:universe.valid?'roster-bound-A-share-publication':'collected-A-share-quote-sample',
+  universeSize,matchedRosterSymbols:universe.valid?groups.size:null,missingUniverseSymbols,outsideUniverseRows,
+  coverage,minCoverage:universe.minCoverage,boardCoverage,capitalObserved,capitalMissing:rows.length-capitalObserved,
+  marketCapCoverage:null,marketCapBiasStatus:'unknown-independent-denominator-unavailable',
+  fullMarketCertified:false,decisionEligible,decisionMissingReason}};
 }
 // Display only. Use the exact eligible breadth population, never a second scan
 // of the unfiltered market. Exclude estimated turnover and undeclared volume units.
@@ -204,4 +332,4 @@ function turnoverSample(rows){
    amountCny:amountCount&&Number.isFinite(amountCny)?amountCny:null,
    volumeLots:volumeCount&&Number.isFinite(volumeLots)?volumeLots:null};
 }
-module.exports={turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};
+module.exports={observedRows,turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};

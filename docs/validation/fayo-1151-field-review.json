@@ -1,0 +1,45 @@
+{
+  "issue": 168,
+  "status": "提请复核，未签收",
+  "groups": [
+    {
+      "items": {
+        "FD007": "C01、C12 GET /api/diag notificationArchive.receiverDeliveryCertified"
+      },
+      "evidence": {
+        "fayo-1149-diag-fields.json": "fc2fc06d806397bb79d90be267564379cff5a82ebae90f67ef5aec90cfaa9022",
+        "fayo-1149-diag-financial-page.json": "32a463682adbec0dec86db50f76e1c34edb0b135401e748bb88076baaecbb62a"
+      },
+      "scope": "C01、C12 六组共读，未认证送达的布尔值为 false。仅复核该字段。"
+    },
+    {
+      "items": {
+        "FD187": "C03 POST /api/quant-picks items[]",
+        "FD188": "C03 POST /api/quant-picks count",
+        "FD189": "C03 POST /api/quant-picks boardFallback",
+        "FD190": "C03 POST /api/quant-picks note",
+        "FD192": "C03 POST /api/quant-picks marketFrozen",
+        "FD193": "C03 POST /api/quant-picks freezeUnavailable",
+        "FD194": "C03 POST /api/quant-picks snapshotRetained",
+        "FD195": "C03 POST /api/quant-picks snapshotDay"
+      },
+      "evidence": {
+        "fayo-1149-quant-post-20261223.json": "b3c136bdc469288e9898d5717d08fea603c0e845a8190aab7c639cbbde8b397f"
+      },
+      "scope": "12 月 23 日午后三个独立原档哈希均已与封存快照核对。390 宽共 150 行，仅核原始研究字段，未证明双宽同批或即时确认。"
+    },
+    {
+      "items": {
+        "FD205": "C03 POST /api/auction-resonance items[]",
+        "FD206": "C03 POST /api/auction-resonance count",
+        "FD207": "C03 POST /api/auction-resonance boardFallback",
+        "FD208": "C03 POST /api/auction-resonance note",
+        "FD212": "C03 POST /api/auction-resonance snapshotRetained"
+      },
+      "evidence": {
+        "fayo-1149-pool183.json": "b2b3786288e76d9b1ca882f62d97a90c6d58a2a2a5e86f51909544583d7191c5"
+      },
+      "scope": "12 月 21 日 09:28:54 观察与 09:30:48 保存分列。隔离双宽编辑 POST、查看 GET 和 16 项开盘依据，仅核同批字段。"
+    }
+  ]
+}

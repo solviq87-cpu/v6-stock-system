@@ -15,7 +15,7 @@ const count=v=>Number.isSafeInteger(v)&&v>=0;
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const epoch=d=>Date.parse(d+'T00:00:00Z');
 const date=t=>new Date(t).toISOString().slice(0,10);
-const statuses=new Set(['pending-close','calendar-unknown','archive-incomplete','original-anchor-unknown','awaiting-root-bound-outcome','outcome-archive-unavailable','missing-bar','awaiting-review','invalid-bar','conflict','suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-unknown','invalid-return','invalid-outcome','observed-price-change']);
+const statuses=new Set(['pending-close','calendar-unknown','archive-incomplete','original-anchor-unknown','awaiting-root-bound-outcome','outcome-archive-unavailable','missing-bar','awaiting-review','invalid-bar','conflict','suspended-or-no-volume','basis-unknown','volume-unknown','corporate-action-present','corporate-action-unknown','invalid-return','invalid-outcome','observed-price-change']);
 const policy=()=>({minObservedPerWindow:8,minObservedDaysPerWindow:3,minObservedCoverage:0.8,scope:'descriptive-review-heuristic-v1',calibrated:false});
 function validScope({fromDay,day,code=null,now}={}){
  return time(now)&&dayOK(fromDay)&&dayOK(day)&&fromDay<=day&&day<=dayOf(now)&&(epoch(day)-epoch(fromDay))/DAY<MAX_DAYS&&(code===null||codeOK(code));
@@ -55,14 +55,18 @@ function validateRow(x,d,c,now){
  }
  return {id:x.rootSignalId,day:d,code:c,rules:rules||[],provider:a?.source??null,status:x.status,changePct:x.changePct};
 }
-function newStats(){return {samples:0,observed:0,pending:0,unknown:0,positive:0,negative:0,flat:0,mean:0,observedDays:new Set()};}
+function newStats(){return {samples:0,observed:0,pending:0,unknown:0,positive:0,negative:0,flat:0,mean:0,observedDays:new Set(),unknownByReason:{}};}
 function add(s,row){
  s.samples++;
  if(row.status==='observed-price-change'){
   s.observed++;s.observedDays.add(row.day);
   s.mean+=(row.changePct-s.mean)/s.observed;
   s[row.changePct>0?'positive':row.changePct<0?'negative':'flat']++;
- }else if(row.status==='pending-close')s.pending++;else s.unknown++;
+ }else if(row.status==='pending-close')s.pending++;
+ else{
+  s.unknown++;
+  s.unknownByReason[row.status]=(s.unknownByReason[row.status]||0)+1;
+ }
 }
 function finish(s){
  const {mean,observedDays,...counts}=s;

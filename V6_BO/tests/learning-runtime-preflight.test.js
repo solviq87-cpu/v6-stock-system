@@ -58,6 +58,7 @@ test('historical completion cannot hide missing current inputs and a failed jour
  const old=JSON.parse(fs.readFileSync(oldPath));
  function replace(outcome,status){
   const {fingerprint,...body}=old;body.outcome=outcome;body.summary.status=status;
+  body.summary.shadowStatus=outcome==='completed'?'skipped-insufficient-matured-h5-days':null;
   body.summary.nextAction=outcome==='failed'?'audit-private-research-artifacts-before-retry':'await-next-source-or-research-lineage';
   body.inputFingerprint='b'.repeat(64);body.settledFingerprint='c'.repeat(64);
   // 合成历史夹具也要满足新日志的状态与事前决策绑定，不能仅改结论后重封。
@@ -113,6 +114,28 @@ test('ready preview and an unchanged plan with stale source checks are distingui
  const fresh=require(modulePath).inspectLearningRuntime;
  try{report=await fresh({env:f.env,now:now+1});}finally{delete require.cache[modulePath];}
  assert.equal(report.lastRun.status,'research-cycle-completed-not-certified');assert.equal(report.current.status,'needs-data');assert.equal(report.current.nextAction,'provide-current-day-authorized-source');assert.equal(report.overall,'needs-data');
+});
+test('a frozen day cannot use capture readiness to conceal incompatible observation evidence',async t=>{
+ const f=readyFixture(t);
+ assert.equal(runAgent(f.config,{apply:true,now}).status,'research-cycle-completed-not-certified');
+ const before=journals(f.config.outputDir);
+ const cycle=require('../src/core/factor-daily-research-cycle'),modes=[];
+ const original=cycle.checkSource;
+ t.mock.method(cycle,'checkSource',(config,mode,stamp)=>{
+  modes.push(mode);
+  if(mode==='observe')throw Error('private dataset mismatch');
+  return original(config,mode,stamp);
+ });
+ const key=require.resolve('../src/core/learning-runtime-preflight');
+ delete require.cache[key];
+ try{
+  const report=await require(key).inspectLearningRuntime({env:f.env,now:now+1});
+  assert.deepEqual(modes,['observe']);
+  assert.equal(report.overall,'blocked');
+  assert.equal(report.nextAction,'audit-private-research-artifacts-before-retry');
+  assert.equal(JSON.stringify(report).includes('private dataset'),false);
+  assert.deepEqual(journals(f.config.outputDir),before);
+ }finally{delete require.cache[key];}
 });
 test('CLI uses exit codes for ready, waiting and blocked',t=>{
  const {spawnSync}=require('node:child_process'),f=readyFixture(t);

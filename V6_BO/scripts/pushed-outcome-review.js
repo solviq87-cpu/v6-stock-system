@@ -1,9 +1,29 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const {dateKey,collectAcceptedGroups,reviewPushedOutcomes,summarizeOutcomes,validateStoredReview}=require('../src/core/pushed-outcome-review');
+const notificationIdentityReconciliation=require('../src/core/notification-identity-reconciliation');
 function readJson(file,optional=false){
  try{const st=fs.lstatSync(file);if(!st.isFile()||st.isSymbolicLink()||st.size>32*1024*1024)throw Error('复盘输入文件不安全或过大');return JSON.parse(fs.readFileSync(file,'utf8'));}
  catch(e){if(optional&&e.code==='ENOENT')return undefined;throw e;}
+}
+// Batch41 #5 identity-level reconciliation is a read-only projection of the
+// SAME original receipts and stored review samples already read under this lock.
+// Archive/opportunity-pool sources are deliberately not supplied: an unread
+// source stays unknown (partial), never an "accepted-not-archived" verdict or
+// a fabricated match. Attach only a report that still carries the diagnostic
+// contract; otherwise keep the field unknown instead of filling in zero evidence.
+function reconcileIdentities({date,pushlog,samples,now}){
+ let report;
+ try{report=notificationIdentityReconciliation.reconcileNotificationIdentities({date,receipts:pushlog,reviewSamples:samples,now});}catch{return null;}
+ const r=report,counts=r?.inputCounts,rows=r?.rows;
+ if(!r||r.schemaVersion!==1||r.kind!=='notification-identity-reconciliation'||r.diagnosticOnly!==true||
+    r.canTrade!==false||r.canNotify!==false||r.receiverConfirmed!==false||r.archiveVerified!==false||
+    r.date!==date||r.generatedAt!==now||!r.summary||!Array.isArray(rows)||
+    counts?.receipts!==pushlog.length||counts?.reviewSamples!==samples.length||
+    counts?.archive!==null||counts?.opportunityPool!==null||
+    rows.some(row=>row.receiverConfirmed!==false||row.sources?.archive!==null||row.sources?.opportunityPool!==null||
+     row.issues.includes('accepted-not-archived')))return null;
+ return r;
 }
 function writePushedOutcomeReview({date,root=process.env.V6_PUSH_OUTCOME_ROOT||path.join(__dirname,'..'),now=Date.now()}={}){
  if(!dateKey(date))throw Error('复盘日期无效');root=path.resolve(root);
@@ -30,7 +50,8 @@ function writePushedOutcomeReview({date,root=process.env.V6_PUSH_OUTCOME_ROOT||p
    // A later cache retrieval alone is not a revision of the observed close.
    const comparable=x=>JSON.stringify({...x,outcomeReceivedAt:null});
    if(old&&comparable(old)!==comparable(sample))throw Error('已封存同日结果发生变化，拒绝覆盖');if(!old)merged.set(sample.id,sample);}
-  const samples=[...merged.values()].sort((a,b)=>a.id.localeCompare(b.id)),result={...report,samples,summary:summarizeOutcomes(samples,{now}),updatedAt:now};
+  const samples=[...merged.values()].sort((a,b)=>a.id.localeCompare(b.id)),result={...report,samples,summary:summarizeOutcomes(samples,{now}),updatedAt:now,
+  identityReconciliation:reconcileIdentities({date:report.date,pushlog,samples,now})};
   tmp=output+'.'+process.pid+'.tmp';const fd=fs.openSync(tmp,'wx',0o600);try{fs.writeFileSync(fd,JSON.stringify(result,null,2)+'\n');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
   fs.renameSync(tmp,output);tmp=null;
   const directoryFd=fs.openSync(root,'r');try{fs.fsyncSync(directoryFd);}finally{fs.closeSync(directoryFd);}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-57",
+  "workItem": "内部自主学习与净化：影子运行健康门消费无效/不匹配运行回执",
+  "capturedAt": "2026-12-24T15:43:59+08:00",
+  "baselineHead": "362f6da",
+  "scope": "assessShadowRuntimeHealth 已计算 runtimeProjection 并原样返回 runtimeReceipt，但既不把它纳入 issues 也不影响 status：pulse.attempt 被改写（如 canTrade:true）或清单指纹不匹配时，心跳仍显示 recent-heartbeat-observed 且整体状态可为 recent-heartbeat-only-not-live-certified，等于把伪造心跳当作近期有效心跳。本批只在该健康模块与其两个测试文件内闭合，不新增状态枚举、不改 runtimeProjection 或预注册。",
+  "rootCause": "V6_BO/src/core/fayo-final-model-review.js:149-156 runtimeProjection 用 validAttempt 校验 attempts 的所有 flags、scope、outcome、与 pulse 的 startedAt/outcome/lastStatus 一致性，不匹配即 'invalid-runtime-receipt'；清单指纹不符即 'manifest-unmatched-or-unknown'。V6_BO/src/core/factor-shadow-runtime-health.js:96-145 原本仅在返回对象的 `runtimeReceipt:runtimeProjection(...)` 里透出该结果，status 优先级链只检查 heartbeat / calendarAgeDays，issues 只收集心跳、缺档、预算与冻结态原因。",
+  "consumer": "scripts/factor-shadow-worker.js:10,486 runHealth → assessShadowRuntimeHealth({pulse:readWatchHeartbeat,manifestFingerprint:manifest.integrity,...})；writeWatchHeartbeat/readWatchHeartbeat 写读 .shadow-worker-heartbeat.json；健康结论经 worker health 只读路径与 factor-health-diagnostic.json 诊断链进入影子评估。fayo-final-model-review.js runtimeAttempt 是 worker 生成合法同源回执的唯一生产者。",
+  "implementation": "V6_BO/src/core/factor-shadow-runtime-health.js:99 抽出 `const runtimeReceipt=runtimeProjection(pulse,manifestFingerprint,now)` 并复用；issues 追加 invalid-runtime-receipt 与 runtime-manifest-unmatched；status 优先级在 heartbeat 三项之后、calendarAgeDays>=7 之前，对上述两种状态失败关闭为既有枚举 'watch-not-confirmed'；返回对象保持 heartbeat,runtimeReceipt,issues 与 readOnly/verifiedLive/canTrade/canTrain 全部原值，不新增枚举字段。",
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD 的两个生产文件覆盖工作区，运行三个相关测试文件后恢复",
+      "before": "25 项 13 通过 12 失败（其中本批新增反例 factor-shadow-runtime-health #14 #15、factor-health-worker-consumer #3 失败）",
+      "after": "本批相关 16/16；三文件组合 factor-shadow-runtime-health 5/5、factor-health-worker-consumer 与 F50 原有用例全通过"
+    },
+    "tests": [
+      "V6_BO/tests/factor-shadow-runtime-health.test.js 新增 3 例：被改写本地运行回执（canTrade:true）不得被当作近期有效心跳；清单不匹配/未知回执 fail-closed；合法同源回执与 pulse 无 attempt 的旧心跳保持原 status 与空 issues",
+      "V6_BO/tests/factor-health-worker-consumer.test.js 新增 2 例真实 CLI 链：writeWatchHeartbeat → 改写 attempt 并重算 integrity → readWatchHeartbeat（原读取器不检查 attempt，文件仍进入消费者）→ runHealth 断言 invalid-runtime-receipt / watch-not-confirmed / canTrade=false / verifiedLive=false；合法同源回执与无 attempt 旧心跳沿用原 research-calendar-age-needs-review"
+    ],
+    "adjacent": "12 文件相邻组合 90/90、0 skipped（含 fayo-final-model-review、factor-health-runtime-consumer、public-stock-history 系列与三链退避门测试）",
+    "projectCheck": "npm run check 通过 failures=[]；git diff --check=0；node --check 五个改动/新增文件通过",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "复用既有 watch-not-confirmed 状态枚举而非新增 'runtime-receipt-invalid'，避免破坏下游状态白名单；issues 用新标记保留可区分原因",
+    "优先级放在心跳判定之后、calendarAgeDays>=7 之前，使伪造回执不被日历复核状态掩盖；heartbeat-stale/recent-tick-failure/not-observed 等更严重既有原因仍优先",
+    "不修改 readWatchHeartbeat 的读取语义，也不改 private 心跳 integrity 算法；仅让健康结论对原 runtimeProjection 结论负责，避免扩大文件所有权"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、flock、目录 fsync 与网络条件阻断集中登记保留；条件跳过不计通过；未跑全量回归、未安装依赖",
+    "unchanged": [
+      "不改 runtimeProjection/validAttempt/runtimeAttempt、私有心跳格式、预注册、预算或正式冻结档",
+      "readOnly:true、verifiedLive:false、trainingProgressCertified:false、canTrain/canTrade:false、productionWeightsChanged:false 均保持"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/src/core/factor-shadow-runtime-health.js 与两个测试文件即可恢复旧行为；不涉及历史档案、账户或通知。"
+}

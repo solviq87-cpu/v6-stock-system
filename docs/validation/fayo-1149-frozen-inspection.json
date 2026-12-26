@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "time": "07:54:08",
+      "fired": 0,
+      "serverWrites": 1,
+      "canceledWrites": 0,
+      "cards": [
+        "C09",
+        "C08",
+        "C07"
+      ],
+      "interceptedMissing": "fired",
+      "priorCleared": true
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "time": "07:54:11",
+      "fired": 0,
+      "serverWrites": 1,
+      "canceledWrites": 0,
+      "cards": [
+        "C09",
+        "C08",
+        "C07"
+      ],
+      "interceptedMissing": "time",
+      "priorCleared": true
+    }
+  ],
+  "privateChannel": "unconfigured",
+  "viewerDenied": true,
+  "empty": true,
+  "configUnchanged": true,
+  "notifications": 0
+}

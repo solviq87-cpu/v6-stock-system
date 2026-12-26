@@ -1,0 +1,371 @@
+{
+  "date": "2026-12-20",
+  "remaining": 309,
+  "countsAsReal": false,
+  "signoffDelta": 0,
+  "b5": {
+    "ids": [
+      "FD064",
+      "FD065",
+      "FD085",
+      "FD086",
+      "FN055",
+      "FD059",
+      "FD060",
+      "FD061",
+      "FD062",
+      "FD063",
+      "FN086",
+      "FN087",
+      "FD093",
+      "FD094",
+      "FD095",
+      "FN093",
+      "FN108",
+      "FN101",
+      "FN105"
+    ],
+    "total": 19,
+    "okCount": 19,
+    "state": "isolated-complete-pending-backend-contract",
+    "emptyRejected": true,
+    "rows": [
+      {
+        "id": "FD064",
+        "tier": "lockDryRun",
+        "ok": true,
+        "state": "done",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD065",
+        "tier": "lockDryRun",
+        "ok": true,
+        "state": "done",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD085",
+        "tier": "lockDryRun",
+        "ok": true,
+        "state": "done",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD086",
+        "tier": "lockDryRun",
+        "ok": true,
+        "state": "done",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FN055",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD059",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD060",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD061",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD062",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD063",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FN086",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FN087",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD093",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD094",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FD095",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FN093",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FN108",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FN101",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      },
+      {
+        "id": "FN105",
+        "tier": "queryRead",
+        "ok": true,
+        "state": "isolated-query-ok",
+        "ackShape": "match",
+        "contractState": "pending-backend-contract"
+      }
+    ]
+  },
+  "c2c": {
+    "total": 16,
+    "executed": 16,
+    "readbackOk": 16,
+    "emptyExecuted": 0,
+    "rows": [
+      {
+        "id": "FN095",
+        "route": "/api/research/adaptive-market",
+        "nature": "compute",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN096",
+        "route": "/api/research/complete-run",
+        "nature": "compute",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN099",
+        "route": "/api/learn-status",
+        "nature": "write",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN103",
+        "route": "/api/research/scan",
+        "nature": "import",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN104",
+        "route": "/api/research/ledger",
+        "nature": "import",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN106",
+        "route": "/api/research/cache-ledger",
+        "nature": "compute",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN109",
+        "route": "/api/research/disk-ledger",
+        "nature": "compute",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN111",
+        "route": "/api/research/observed-regime",
+        "nature": "import",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN113",
+        "route": "/api/research/live-market",
+        "nature": "compute",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN116",
+        "route": "/api/reference-strategy-research",
+        "nature": "import",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN117",
+        "route": "/api/research/import-workbook",
+        "nature": "import",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN090",
+        "route": "/api/research/strategy36/observe",
+        "nature": "import",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN115",
+        "route": "/api/research/rule-comparison",
+        "nature": "compute",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN110",
+        "route": "/api/research/history-refresh",
+        "nature": "write",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN114",
+        "route": "/api/research/decision-pipeline",
+        "nature": "compute",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      },
+      {
+        "id": "FN107",
+        "route": "/api/research/disk-save",
+        "nature": "write",
+        "executed": true,
+        "receipt": true,
+        "replayExecuted": false,
+        "readbackOk": true,
+        "emptyExecuted": false,
+        "state": "executed-isolated"
+      }
+    ]
+  }
+}

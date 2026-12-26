@@ -1,0 +1,559 @@
+{
+  "engine": "156.0.8078.79",
+  "scope": "Real local archive and /api/analyze reading synthetic K-lines. Wrong-code response deliberately injected. No live market data.",
+  "first": {
+    "ok": true,
+    "result": {
+      "schemaVersion": 1,
+      "mode": "news-evidence-readonly",
+      "asOf": 1798282749448,
+      "total": 2,
+      "offset": 0,
+      "limit": 1,
+      "contentCoverage": {
+        "eligibleStatements": 0,
+        "distinctExactTexts": 0,
+        "duplicateStatements": 0,
+        "independentSourcesVerified": false
+      },
+      "nextOffset": 1,
+      "rows": [
+        {
+          "schemaVersion": 1,
+          "sequence": 2,
+          "previousHash": "cbb266c24a94a940f6e356eb7d488eb654ba830097ad54e2d262ea260a4a4b9a",
+          "recordedAt": 1798282749430,
+          "evidence": {
+            "schemaVersion": 1,
+            "source": "sse.com.cn",
+            "eventId": "10841920",
+            "sourceRevisionId": "summary-90ae1b77491a42aaa8054f477da772fa3a68843eff2c59b0e5b31f2de507418c",
+            "kind": "original",
+            "supersedes": null,
+            "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20261223_10841920.shtml",
+            "title": "关于上海证券交易所2027年部分节假日休市安排的通知",
+            "body": "发布日期 2026-12-23，时分未披露。元旦 1 月 1 日至 3 日休市，劳动节 5 月 1 日至 5 日休市，5 月 6 日起开市。",
+            "bodyScope": "provider-summary",
+            "bodyHash": "2c3523e46ab348eb7e70c06b99451b750080d5f027f6cb72597edfe7536943b8",
+            "securities": [],
+            "publishedAt": null,
+            "receivedAt": 1798261420592,
+            "revisedAt": null,
+            "uncertainty": [
+              "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+              "LOCAL_CLOCK_NOT_ATTESTED",
+              "UNKNOWN_ORIGINAL_PUBLICATION_TIME",
+              "SUMMARY_ONLY"
+            ]
+          },
+          "canTrade": false,
+          "canTrain": false,
+          "canNotify": false,
+          "independentlyVerified": false,
+          "externallyTimestampCertified": false,
+          "eventHash": "eb7b63c6fbc3bf4dab39a0ec0d2e72ec841812dc085c42b67973ed9ea9e76529",
+          "current": true,
+          "associated": true,
+          "eligibleForResearchSupport": false,
+          "usableAsResearchSupport": false,
+          "supportStatus": "unknown",
+          "contentGroup": null
+        }
+      ],
+      "attention": {
+        "schemaVersion": 1,
+        "mode": "news-attention-local-journal",
+        "asOf": 1798282749448,
+        "symbol": null,
+        "status": "observed-local-archive",
+        "ambiguousChains": 0,
+        "activeRecords": 2,
+        "exactTextGroups": 2,
+        "exactTextDuplicateRecords": 0,
+        "ungroupedRecords": 0,
+        "sourceCount": 2,
+        "independentlyConfirmedFacts": null,
+        "confirmedReposts": null,
+        "attentionCrowding": null,
+        "capitalFlow": null,
+        "ruleSentiment": {
+          "status": "local-rule-observations",
+          "version": "news-context-v2",
+          "scope": "unique-local-exact-body-groups",
+          "sourceWindow": "three-china-calendar-days",
+          "counts": {
+            "good": 0,
+            "bad": 0,
+            "neutral": 0,
+            "unknown": 2
+          },
+          "totalClassifications": 2,
+          "activeEvents": 2,
+          "retractedEvents": 0,
+          "ambiguousChains": 0,
+          "marketSentiment": null,
+          "predictiveValueCertified": false,
+          "sourceAuthenticityCertified": false
+        },
+        "rows": [
+          {
+            "bodyHash": "2c3523e46ab348eb7e70c06b99451b750080d5f027f6cb72597edfe7536943b8",
+            "bodyScope": "provider-summary",
+            "firstArchivedAt": 1798282749430,
+            "activeRecords": 1,
+            "refs": [
+              "eb7b63c6fbc3bf4dab39a0ec0d2e72ec841812dc085c42b67973ed9ea9e76529"
+            ],
+            "withdrawalConflict": false,
+            "revisionConflict": false,
+            "ruleSentiment": {
+              "type": null,
+              "status": "unknown",
+              "version": "news-context-v2",
+              "reason": "UNKNOWN_OR_EXPIRED_SOURCE_TIME"
+            },
+            "sourceCount": 1,
+            "urlCount": 1,
+            "independentConfirmationAt": null
+          },
+          {
+            "bodyHash": "e50a14dc366ec85d2c5160e279e8dce4538a63bc96ca055f201f5b4f198b2eb6",
+            "bodyScope": "provider-summary",
+            "firstArchivedAt": 1798282749430,
+            "activeRecords": 1,
+            "refs": [
+              "cbb266c24a94a940f6e356eb7d488eb654ba830097ad54e2d262ea260a4a4b9a"
+            ],
+            "withdrawalConflict": false,
+            "revisionConflict": false,
+            "ruleSentiment": {
+              "type": null,
+              "status": "unknown",
+              "version": "news-context-v2",
+              "reason": "UNKNOWN_OR_EXPIRED_SOURCE_TIME"
+            },
+            "sourceCount": 1,
+            "urlCount": 1,
+            "independentConfirmationAt": null
+          }
+        ],
+        "rowLimit": 20,
+        "omittedGroups": 0,
+        "privateSocialCollection": false,
+        "socialPrivacyStatus": "deferred-no-authorized-aggregate",
+        "aggregateLicenseVerified": false,
+        "samplingBiasAudited": false,
+        "botTreatmentVerified": false,
+        "researchOnly": true,
+        "canTrade": false,
+        "canTrain": false,
+        "canNotify": false,
+        "limitations": [
+          "仅统计本地可见新闻档案，不代表全市场关注度",
+          "同文重复不证明转载关系、独立确认或新事实；摘要与正文分组",
+          "首次入档时间不是原始发布时间",
+          "缺少授权舆情、独立确认及同期成交集中度，保持未知"
+        ]
+      },
+      "receiptTiming": {
+        "scope": "visible-original-news-events-only",
+        "originalEvents": 2,
+        "unknownPublicationOrReceipt": 2,
+        "publicationToFirstLocalReceipt": {
+          "timedSamples": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "publicationToOriginalJournalRecord": {
+          "timedSamples": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "policyClassificationCertified": false,
+        "externallyTimestampCertified": false,
+        "realTimeDetectionCertified": false
+      },
+      "summary": {
+        "totalRevisions": 2,
+        "currentEvents": 2,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 2
+      },
+      "headHash": "eb7b63c6fbc3bf4dab39a0ec0d2e72ec841812dc085c42b67973ed9ea9e76529",
+      "readonly": true,
+      "canTrade": false,
+      "canTrain": false,
+      "canNotify": false,
+      "independentlyVerified": false,
+      "externallyTimestampCertified": false,
+      "retrievalCoverage": {
+        "schemaVersion": 1,
+        "status": "unknown",
+        "sourceId": "eastmoney-fast-news",
+        "scope": "two-configured-fast-news-columns-only",
+        "asOf": 1798282749448,
+        "observedAt": 1798282749448,
+        "counts": {
+          "retained": null,
+          "visible": null,
+          "returnedRows": null,
+          "failedPages": null
+        },
+        "retention": {
+          "maxAttempts": 32,
+          "maxBytes": 32768,
+          "droppedAttempts": null,
+          "earliestRetainedAt": null,
+          "recordingIssues": 0,
+          "notCompleteHistory": true
+        },
+        "persistence": {
+          "status": "unknown",
+          "persistedThroughSequence": null,
+          "restoredDiagnosticSnapshot": false,
+          "immutableHistoryProof": false
+        },
+        "attempts": [],
+        "logicalPageAttemptsOnly": true,
+        "physicalAttemptCount": null,
+        "physicalStartAt": null,
+        "requestedDateRange": null,
+        "completeWebsiteCoverage": false,
+        "completeMarketCoverage": false,
+        "historicalCoverageCertified": false,
+        "absenceClaim": null,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "notes": [
+          "仅原配置的两个快讯栏目；不是公告/全站/全市场完整检索。",
+          "返回行时间范围不是请求起止日期；近3日为本地过滤。",
+          "em.get内部可能重试；逻辑页尝试不是物理HTTP次数或受理凭据。",
+          "可变有界诊断快照；旧无凭据和已裁剪历史均未知。"
+        ]
+      }
+    }
+  },
+  "second": {
+    "ok": true,
+    "result": {
+      "schemaVersion": 1,
+      "mode": "news-evidence-readonly",
+      "asOf": 1798282749448,
+      "total": 2,
+      "offset": 1,
+      "limit": 1,
+      "contentCoverage": {
+        "eligibleStatements": 0,
+        "distinctExactTexts": 0,
+        "duplicateStatements": 0,
+        "independentSourcesVerified": false
+      },
+      "nextOffset": null,
+      "rows": [
+        {
+          "schemaVersion": 1,
+          "sequence": 1,
+          "previousHash": null,
+          "recordedAt": 1798282749430,
+          "evidence": {
+            "schemaVersion": 1,
+            "source": "cninfo.com.cn",
+            "eventId": "1225664838",
+            "sourceRevisionId": "summary-9632e97bf4d7fe5c14ea5df8a21e934361cebd9ca77f41313f53ca39cc9bf533",
+            "kind": "original",
+            "supersedes": null,
+            "url": "https://static.cninfo.com.cn/finalpage/2026-11-11/1225664838.PDF",
+            "title": "思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告",
+            "body": "公告编号 2026-044。截至 2026-11-10，公司累计回购 262 万股，方案已实施完毕。文件路径日期不作发布时间。",
+            "bodyScope": "provider-summary",
+            "bodyHash": "e50a14dc366ec85d2c5160e279e8dce4538a63bc96ca055f201f5b4f198b2eb6",
+            "securities": [
+              "003025"
+            ],
+            "publishedAt": null,
+            "receivedAt": 1798261453350,
+            "revisedAt": null,
+            "uncertainty": [
+              "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+              "LOCAL_CLOCK_NOT_ATTESTED",
+              "UNKNOWN_ORIGINAL_PUBLICATION_TIME",
+              "SUMMARY_ONLY"
+            ]
+          },
+          "canTrade": false,
+          "canTrain": false,
+          "canNotify": false,
+          "independentlyVerified": false,
+          "externallyTimestampCertified": false,
+          "eventHash": "cbb266c24a94a940f6e356eb7d488eb654ba830097ad54e2d262ea260a4a4b9a",
+          "current": true,
+          "associated": true,
+          "eligibleForResearchSupport": false,
+          "usableAsResearchSupport": false,
+          "supportStatus": "unknown",
+          "contentGroup": null
+        }
+      ],
+      "attention": {
+        "schemaVersion": 1,
+        "mode": "news-attention-local-journal",
+        "asOf": 1798282749448,
+        "symbol": null,
+        "status": "observed-local-archive",
+        "ambiguousChains": 0,
+        "activeRecords": 2,
+        "exactTextGroups": 2,
+        "exactTextDuplicateRecords": 0,
+        "ungroupedRecords": 0,
+        "sourceCount": 2,
+        "independentlyConfirmedFacts": null,
+        "confirmedReposts": null,
+        "attentionCrowding": null,
+        "capitalFlow": null,
+        "ruleSentiment": {
+          "status": "local-rule-observations",
+          "version": "news-context-v2",
+          "scope": "unique-local-exact-body-groups",
+          "sourceWindow": "three-china-calendar-days",
+          "counts": {
+            "good": 0,
+            "bad": 0,
+            "neutral": 0,
+            "unknown": 2
+          },
+          "totalClassifications": 2,
+          "activeEvents": 2,
+          "retractedEvents": 0,
+          "ambiguousChains": 0,
+          "marketSentiment": null,
+          "predictiveValueCertified": false,
+          "sourceAuthenticityCertified": false
+        },
+        "rows": [
+          {
+            "bodyHash": "2c3523e46ab348eb7e70c06b99451b750080d5f027f6cb72597edfe7536943b8",
+            "bodyScope": "provider-summary",
+            "firstArchivedAt": 1798282749430,
+            "activeRecords": 1,
+            "refs": [
+              "eb7b63c6fbc3bf4dab39a0ec0d2e72ec841812dc085c42b67973ed9ea9e76529"
+            ],
+            "withdrawalConflict": false,
+            "revisionConflict": false,
+            "ruleSentiment": {
+              "type": null,
+              "status": "unknown",
+              "version": "news-context-v2",
+              "reason": "UNKNOWN_OR_EXPIRED_SOURCE_TIME"
+            },
+            "sourceCount": 1,
+            "urlCount": 1,
+            "independentConfirmationAt": null
+          },
+          {
+            "bodyHash": "e50a14dc366ec85d2c5160e279e8dce4538a63bc96ca055f201f5b4f198b2eb6",
+            "bodyScope": "provider-summary",
+            "firstArchivedAt": 1798282749430,
+            "activeRecords": 1,
+            "refs": [
+              "cbb266c24a94a940f6e356eb7d488eb654ba830097ad54e2d262ea260a4a4b9a"
+            ],
+            "withdrawalConflict": false,
+            "revisionConflict": false,
+            "ruleSentiment": {
+              "type": null,
+              "status": "unknown",
+              "version": "news-context-v2",
+              "reason": "UNKNOWN_OR_EXPIRED_SOURCE_TIME"
+            },
+            "sourceCount": 1,
+            "urlCount": 1,
+            "independentConfirmationAt": null
+          }
+        ],
+        "rowLimit": 20,
+        "omittedGroups": 0,
+        "privateSocialCollection": false,
+        "socialPrivacyStatus": "deferred-no-authorized-aggregate",
+        "aggregateLicenseVerified": false,
+        "samplingBiasAudited": false,
+        "botTreatmentVerified": false,
+        "researchOnly": true,
+        "canTrade": false,
+        "canTrain": false,
+        "canNotify": false,
+        "limitations": [
+          "仅统计本地可见新闻档案，不代表全市场关注度",
+          "同文重复不证明转载关系、独立确认或新事实；摘要与正文分组",
+          "首次入档时间不是原始发布时间",
+          "缺少授权舆情、独立确认及同期成交集中度，保持未知"
+        ]
+      },
+      "receiptTiming": {
+        "scope": "visible-original-news-events-only",
+        "originalEvents": 2,
+        "unknownPublicationOrReceipt": 2,
+        "publicationToFirstLocalReceipt": {
+          "timedSamples": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "publicationToOriginalJournalRecord": {
+          "timedSamples": 0,
+          "p50Ms": null,
+          "p95Ms": null
+        },
+        "policyClassificationCertified": false,
+        "externallyTimestampCertified": false,
+        "realTimeDetectionCertified": false
+      },
+      "summary": {
+        "totalRevisions": 2,
+        "currentEvents": 2,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 2
+      },
+      "headHash": "eb7b63c6fbc3bf4dab39a0ec0d2e72ec841812dc085c42b67973ed9ea9e76529",
+      "readonly": true,
+      "canTrade": false,
+      "canTrain": false,
+      "canNotify": false,
+      "independentlyVerified": false,
+      "externallyTimestampCertified": false,
+      "retrievalCoverage": {
+        "schemaVersion": 1,
+        "status": "unknown",
+        "sourceId": "eastmoney-fast-news",
+        "scope": "two-configured-fast-news-columns-only",
+        "asOf": 1798282749448,
+        "observedAt": 1798282749459,
+        "counts": {
+          "retained": null,
+          "visible": null,
+          "returnedRows": null,
+          "failedPages": null
+        },
+        "retention": {
+          "maxAttempts": 32,
+          "maxBytes": 32768,
+          "droppedAttempts": null,
+          "earliestRetainedAt": null,
+          "recordingIssues": 0,
+          "notCompleteHistory": true
+        },
+        "persistence": {
+          "status": "unknown",
+          "persistedThroughSequence": null,
+          "restoredDiagnosticSnapshot": false,
+          "immutableHistoryProof": false
+        },
+        "attempts": [],
+        "logicalPageAttemptsOnly": true,
+        "physicalAttemptCount": null,
+        "physicalStartAt": null,
+        "requestedDateRange": null,
+        "completeWebsiteCoverage": false,
+        "completeMarketCoverage": false,
+        "historicalCoverageCertified": false,
+        "absenceClaim": null,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "notes": [
+          "仅原配置的两个快讯栏目；不是公告/全站/全市场完整检索。",
+          "返回行时间范围不是请求起止日期；近3日为本地过滤。",
+          "em.get内部可能重试；逻辑页尝试不是物理HTTP次数或受理凭据。",
+          "可变有界诊断快照；旧无凭据和已裁剪历史均未知。"
+        ]
+      }
+    }
+  },
+  "views": [
+    {
+      "width": 390,
+      "role": "edit",
+      "archiveQueries": [
+        {
+          "offset": [
+            "0"
+          ],
+          "limit": [
+            "50"
+          ]
+        }
+      ],
+      "errors": [],
+      "analyze": [
+        "wrong",
+        "synthetic"
+      ],
+      "stock": "003025 · 关联公告 1 条\n\n档案截至 2026-12-26 18:59:12 北京时间 · 已读 2/2 版。仅按原档证券代码关联，上市主体待核。未命中不代表无风险。\n\n股权变动 · 思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告\n\ncninfo.com.cn · 1225664838 · 003025 · 原始记录 · 未知 · 不作研究支持\n\n发布 精确时间未知 · 首次接收 2026-12-26 13:04:13 北京时间 · 本版接收 2026-12-26 13:04:13 北京时间 · 入档 2026-12-26 18:59:09 北京时间\n\n材料摘要 · 公告编号 2026-044。截至 2026-11-10，公司累计回购 262 万股，方案已实施完毕。文件路径日期不作发布时间。\n\n研究解读未提供，未独立核实，不触发交易或通知。\n\n查看来源原文\n在公告档案核对 003025",
+      "overflow": 0,
+      "filtered": "筛选公告 · 证券、标题、来源、范围、日期、类型\n全部来源\nsse.com.cn\ncninfo.com.cn\n全部范围\n市场及未关联\n已关联证券\n重点核对\n申报持仓\n全部入档日\n2026-12-26\n全部类型\n政策与日历\n股权变动\n\n东方财富快讯两栏 · 未取得可核对的检索记录\n\n档案截至 2026-12-26 18:59:12 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。\n\n股权变动 · 思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告",
+      "staleCleared": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "archiveQueries": [
+        {
+          "offset": [
+            "0"
+          ],
+          "limit": [
+            "50"
+          ]
+        }
+      ],
+      "errors": [],
+      "analyze": [
+        "wrong",
+        "synthetic"
+      ],
+      "stock": "003025 · 关联公告 1 条\n\n档案截至 2026-12-26 18:59:20 北京时间 · 已读 2/2 版。仅按原档证券代码关联，上市主体待核。未命中不代表无风险。\n\n股权变动 · 思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告\n\ncninfo.com.cn · 1225664838 · 003025 · 原始记录 · 未知 · 不作研究支持\n\n发布 精确时间未知 · 首次接收 2026-12-26 13:04:13 北京时间 · 本版接收 2026-12-26 13:04:13 北京时间 · 入档 2026-12-26 18:59:09 北京时间\n\n材料摘要 · 公告编号 2026-044。截至 2026-11-10，公司累计回购 262 万股，方案已实施完毕。文件路径日期不作发布时间。\n\n研究解读未提供，未独立核实，不触发交易或通知。\n\n查看来源原文\n在公告档案核对 003025",
+      "overflow": 0,
+      "filtered": "筛选公告 · 证券、标题、来源、范围、日期、类型\n全部来源\nsse.com.cn\ncninfo.com.cn\n全部范围\n市场及未关联\n已关联证券\n重点核对\n申报持仓\n全部入档日\n2026-12-26\n全部类型\n政策与日历\n股权变动\n\n东方财富快讯两栏 · 未取得可核对的检索记录\n\n档案截至 2026-12-26 18:59:20 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。\n\n股权变动 · 思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告",
+      "staleCleared": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "archiveQueries": [],
+      "errors": [],
+      "analyze": []
+    }
+  ],
+  "viewerDenied": {
+    "http": 200,
+    "ok": false,
+    "locked": true
+  },
+  "analysisResponse": [
+    {
+      "http": 200,
+      "ok": true,
+      "code": "003025",
+      "asOf": "2026-12-25",
+      "historyThrough": "2026-12-25",
+      "historySource": "fixture",
+      "historyStatus": null,
+      "historyReason": null,
+      "flowWhy": "历史日线不混用当前资金流"
+    },
+    {
+      "http": 200,
+      "ok": true,
+      "code": "003025",
+      "asOf": "2026-12-25",
+      "historyThrough": "2026-12-25",
+      "historySource": "fixture",
+      "historyStatus": null,
+      "historyReason": null,
+      "flowWhy": "历史日线不混用当前资金流"
+    }
+  ],
+  "dispatch": ""
+}

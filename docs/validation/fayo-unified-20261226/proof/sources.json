@@ -1,0 +1,279 @@
+[
+  {
+    "name": "pyqlib",
+    "url": "https://pypi.org/pypi/pyqlib/json",
+    "read": "2026-12-26T04:55:36.579049+00:00",
+    "status": 200,
+    "sha256": "ab52cf3ef958c809d125d2b711b09128d9e4b2a73c7ef46bc5447305c484da8a",
+    "date": "Sat, 26 Dec 2026 04:55:36 GMT",
+    "version": "0.9.7",
+    "summary": "A Quantitative-research Platform",
+    "license": [
+      "License :: OSI Approved :: MIT License"
+    ],
+    "released": "2025-08-15T09:51:40",
+    "project": null,
+    "deps": 43,
+    "known": []
+  },
+  {
+    "name": "backtrader",
+    "url": "https://pypi.org/pypi/backtrader/json",
+    "read": "2026-12-26T04:55:36.579776+00:00",
+    "status": 200,
+    "sha256": "69efd2350215d11cf806ec9e95442b8601391437b43954342fce971dd19a8ad3",
+    "date": "Sat, 26 Dec 2026 04:55:36 GMT",
+    "version": "1.9.78.123",
+    "summary": "BackTesting Engine",
+    "license": "GPLv3+",
+    "released": "2023-04-19T14:13:18",
+    "project": {
+      "Download": "https://github.com/mementum/backtrader/tarball/1.9.78.123",
+      "Homepage": "https://github.com/mementum/backtrader"
+    },
+    "deps": 1,
+    "known": []
+  },
+  {
+    "name": "vectorbt",
+    "url": "https://pypi.org/pypi/vectorbt/json",
+    "read": "2026-12-26T04:55:36.580440+00:00",
+    "status": 200,
+    "sha256": "647dd106f1ee05acc62b24c3342055cb31c5a32f673d17f2b2cc24c3ec707c16",
+    "date": "Sat, 26 Dec 2026 04:55:36 GMT",
+    "version": "1.2.3",
+    "summary": "Python library for backtesting and analyzing trading strategies at scale",
+    "license": [],
+    "released": "2026-12-24T10:59:42",
+    "project": {
+      "Homepage": "https://github.com/polakowo/vectorbt"
+    },
+    "deps": 43,
+    "known": []
+  },
+  {
+    "name": "vnpy",
+    "url": "https://pypi.org/pypi/vnpy/json",
+    "read": "2026-12-26T04:55:36.580940+00:00",
+    "status": 200,
+    "sha256": "21b1249a2a80851118b8a7aa20aa35de101e6d70deb1bef99e49abb72bcb7de7",
+    "date": "Sat, 26 Dec 2026 04:55:36 GMT",
+    "version": "4.6.0",
+    "summary": "A framework for developing quant trading systems.",
+    "license": "MIT",
+    "released": "2026-12-22T01:28:34",
+    "project": {
+      "Changes": "https://github.com/vnpy/vnpy/blob/master/CHANGELOG.md",
+      "Documentation": "https://www.vnpy.com/docs",
+      "Forum": "https://www.vnpy.com/forum",
+      "Homepage": "https://www.vnpy.com",
+      "Source": "https://github.com/vnpy/vnpy/"
+    },
+    "deps": 25,
+    "known": []
+  },
+  {
+    "name": "nautilus_trader",
+    "url": "https://pypi.org/pypi/nautilus_trader/json",
+    "read": "2026-12-26T04:55:36.581446+00:00",
+    "status": 200,
+    "sha256": "f3f0ecd67d7908824d3c5597a927079b4acb9810054dfc0738ad61d8ecae33ee",
+    "date": "Sat, 26 Dec 2026 04:55:36 GMT",
+    "version": "1.231.0",
+    "summary": "Production-grade Rust-native trading engine with deterministic event-driven architecture",
+    "license": "LGPL-3.0-or-later",
+    "released": "2026-08-02T18:47:40",
+    "project": {
+      "Homepage": "https://nautilustrader.io",
+      "Repository": "https://github.com/nautechsystems/nautilus_trader",
+      "docs": "https://nautilustrader.io/docs"
+    },
+    "deps": 20,
+    "known": []
+  },
+  {
+    "name": "openbb",
+    "url": "https://pypi.org/pypi/openbb/json",
+    "read": "2026-12-26T04:55:36.820041+00:00",
+    "status": 200,
+    "sha256": "1de120761db800640bfed8c265386b7091e921462bbc5a5e30f64f7cba886091",
+    "date": "Sat, 26 Dec 2026 04:55:36 GMT",
+    "version": "5.0.0",
+    "summary": "Investment research for everyone, anywhere.",
+    "license": "Apache-2.0",
+    "released": "2026-09-29T08:08:17",
+    "project": {
+      "Documentation": "https://docs.openbb.co",
+      "Homepage": "https://openbb.co",
+      "Repository": "https://github.com/OpenBB-finance/OpenBB"
+    },
+    "deps": 36,
+    "known": []
+  },
+  {
+    "name": "tradingagents",
+    "url": "https://pypi.org/pypi/tradingagents/json",
+    "read": "2026-12-26T04:55:36.848784+00:00",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "yfinance",
+    "url": "https://pypi.org/pypi/yfinance/json",
+    "read": "2026-12-26T04:55:36.867172+00:00",
+    "status": 200,
+    "sha256": "e4808d45bfcba96715ba413424bc46708f2d853d155fc834352a1b866190ecdb",
+    "date": "Sat, 26 Dec 2026 04:55:36 GMT",
+    "version": "1.9.0",
+    "summary": "Download market data from Yahoo! Finance API",
+    "license": "Apache-2.0",
+    "released": "2026-12-17T21:54:24",
+    "project": {
+      "Changelog": "https://github.com/ranaroussi/yfinance/blob/main/CHANGELOG.rst",
+      "Documentation": "https://ranaroussi.github.io/yfinance",
+      "Homepage": "https://github.com/ranaroussi/yfinance",
+      "Issues": "https://github.com/ranaroussi/yfinance/issues",
+      "Repository": "https://github.com/ranaroussi/yfinance"
+    },
+    "deps": 20,
+    "known": []
+  },
+  {
+    "name": "akshare",
+    "url": "https://pypi.org/pypi/akshare/json",
+    "read": "2026-12-26T04:55:36.890293+00:00",
+    "status": 200,
+    "sha256": "47b607bc1a971c9103c9603e4b0a391111b7817cd5b705df9618511df1bd2693",
+    "date": "Sat, 26 Dec 2026 04:55:36 GMT",
+    "version": "1.20.95",
+    "summary": "AKShare is an elegant and simple financial data interface library for Python, built for human beings!",
+    "license": "MIT",
+    "released": "2026-12-25T16:02:48",
+    "project": {
+      "Changelog": "https://akshare.akfamily.xyz/changelog.html",
+      "Documentation": "https://akshare.akfamily.xyz/",
+      "Homepage": "https://github.com/akfamily/akshare",
+      "MCP Server (AKTools)": "https://akshare.akfamily.xyz/mcp.html"
+    },
+    "deps": 11,
+    "known": []
+  },
+  {
+    "name": "tushare",
+    "url": "https://pypi.org/pypi/tushare/json",
+    "read": "2026-12-26T04:55:36.906458+00:00",
+    "status": 200,
+    "sha256": "6d52c9ba8ff99e3fb7a3ce2e592944984208ebc84edb833aaf50bf8ddaf96a33",
+    "date": "Sat, 26 Dec 2026 04:55:37 GMT",
+    "version": "1.4.30",
+    "summary": "A utility for crawling historical and Real-time Quotes data of China stocks",
+    "license": "BSD",
+    "released": "2026-12-18T08:04:31",
+    "project": {
+      "Homepage": "https://tushare.pro"
+    },
+    "deps": 7,
+    "known": []
+  },
+  {
+    "name": "FinceptTerminal",
+    "url": "https://raw.githubusercontent.com/Fincept-Corporation/FinceptTerminal/main/README.md",
+    "read": "2026-12-26T04:55:36.938332+00:00",
+    "status": 200,
+    "sha256": "85f46da94bad61cd0c7deb8a6bef1edee974340bb5b7faa86edafbdc6f1a0c55",
+    "date": "Sat, 26 Dec 2026 04:55:37 GMT",
+    "title": "> [!IMPORTANT] > ## 🔒 Fincept Terminal **Enterprise** — the private edition is now available. > Real"
+  },
+  {
+    "name": "daily",
+    "url": "https://raw.githubusercontent.com/ZhuLinsen/daily_stock_analysis/main/README.md",
+    "read": "2026-12-26T04:55:36.994676+00:00",
+    "status": 200,
+    "sha256": "c4246d31d28c4dd34a9b5040281627a202045ae2715e7d8965e78d9f794ed996",
+    "date": "Sat, 26 Dec 2026 04:55:37 GMT",
+    "title": "# 📈 股票智能分析系统 [![GitHub stars](https://img.shields.io/github/stars/ZhuLinsen/daily_stock_analysis?sty"
+  },
+  {
+    "name": "TradingAgents",
+    "url": "https://raw.githubusercontent.com/TauricResearch/TradingAgents/main/README.md",
+    "read": "2026-12-26T04:55:37.000606+00:00",
+    "status": 200,
+    "sha256": "1854596261aafb11dc4ddeef331352b80bac2d94a3ac6a47d875096ea8153bf4",
+    "date": "Sat, 26 Dec 2026 04:55:37 GMT",
+    "title": "English | Deutsch | Español | français | 日本語 | 한국어 | Português | Русский | 中文 TradingAgents: Towards"
+  },
+  {
+    "name": "ths",
+    "url": "https://quantapi.10jqka.com.cn/",
+    "read": "2026-12-26T04:55:37.036199+00:00",
+    "status": 200,
+    "sha256": "c5284ade4196e035a52d21fa4d5bb8cc8563defdba41176ad993ec424f5bac38",
+    "date": "Sat, 26 Dec 2026 04:55:41 GMT",
+    "title": "同花顺数据接口 document.documentElement.classList.toggle(\"mac\",/Mac|iPhone|iPod|iPad/i.test(navigator.platf"
+  },
+  {
+    "name": "em",
+    "url": "https://quote.eastmoney.com/center/",
+    "read": "2026-12-26T04:55:37.163737+00:00",
+    "status": 200,
+    "sha256": "ebbe95cc0e94b7156e8417048ae1a28164e7e031cb943c341383a4b579377eaa",
+    "date": "Sat, 26 Dec 2026 04:55:38 GMT",
+    "title": "行情中心：国内快捷全面的股票、基金、期货、美股、港股、外汇、黄金、债券行情系统_东方财富网 财经 焦点 股票 新股 期指 期权 行情 数据 全球 美股 港股 期货 外汇 银行 基金 理财 债券 直播 "
+  },
+  {
+    "name": "tdx",
+    "url": "https://www.tdx.com.cn/",
+    "read": "2026-12-26T04:55:37.289825+00:00",
+    "status": 200,
+    "sha256": "c4957e608e8a0dd6b7acfe280956b958be297b6bc52d4ba68d18d2a306e82c85",
+    "date": "Sat, 26 Dec 2026 04:55:39 GMT",
+    "title": "通达信软件 - 深圳市财富趋势科技股份有限公司 html.graystyle_ { -webkit-filter: grayscale(100%); -moz-filter: grayscale(10"
+  },
+  {
+    "name": "xq",
+    "url": "https://xueqiu.com/",
+    "read": "2026-12-26T04:55:37.404338+00:00",
+    "error": "HTTP Error 403: Forbidden"
+  },
+  {
+    "name": "tv",
+    "url": "https://www.tradingview.com/support/solutions/43000501888/",
+    "read": "2026-12-26T04:55:37.432719+00:00",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "cninfo",
+    "url": "https://www.cninfo.com.cn/",
+    "read": "2026-12-26T04:55:37.792181+00:00",
+    "status": 200,
+    "sha256": "47b6b8d2a0f2028c659627104db28db70e603bb98d572788c7ff3dab1df6385f",
+    "date": "Sat, 26 Dec 2026 04:55:51 GMT",
+    "title": "巨潮资讯网 //外部资源路径配置 详情参见properties/http_server_domain.properties var apiServer = \"http://api.cninfo.com"
+  },
+  {
+    "name": "sse",
+    "url": "https://www.sse.com.cn/disclosure/announcement/general/",
+    "read": "2026-12-26T04:55:39.018785+00:00",
+    "status": 200,
+    "sha256": "80f6477c7403c37ace937aa8fd3b255baa517ff202599f53279c47db2910e633",
+    "date": "Sat, 26 Dec 2026 04:55:40 GMT",
+    "title": "上交所公告 | 上海证券交易所 var channelId = \"8319\"; var channelCode = \"general\"; var displayName = \"上交所公告\"; var "
+  },
+  {
+    "name": "gov",
+    "url": "https://www.gov.cn/zhengce/zuixin/",
+    "read": "2026-12-26T04:55:39.533450+00:00",
+    "status": 200,
+    "sha256": "3bce72f1443300b475668d8fc215c2969e6ba58e59b909e43e87ec645a777cc8",
+    "date": "Sat, 26 Dec 2026 04:55:40 GMT",
+    "title": "最新政策_政策_中国政府网 --> /* 20231023添加无障碍代码 */ .header_toolbar li { font-size: 16px; } .header_toolbar li.s"
+  },
+  {
+    "name": "csrc",
+    "url": "https://www.csrc.gov.cn/csrc/c100028/common_list.shtml",
+    "read": "2026-12-26T04:55:39.949396+00:00",
+    "status": 200,
+    "sha256": "7f5af1064415d7716e5487b3cae37e6e48d81e834c3fb10002afbbb24887c75b",
+    "date": "Sat, 26 Dec 2026 04:11:48 GMT",
+    "title": "证监会要闻 .sidebar{height:auto !important;} --> | English 移动端 | 微博 | 微信 | 无障碍 function check(){ if(!$('#"
+  }
+]

@@ -1,0 +1,45 @@
+{
+  "commit": "9f0907b495cd9f92468bf33b2d06f9a8d8bf2e41",
+  "cards": 40,
+  "routes": 68,
+  "reads": 297,
+  "writes": 118,
+  "writeTasks": 87,
+  "indexed": 498,
+  "cumulative": 270,
+  "single": 224,
+  "gaps": {
+    "C01": 2,
+    "C02": 1,
+    "C03": 18,
+    "C05": 2,
+    "C06": 1,
+    "C07": 4,
+    "C08": 1,
+    "C09": 1,
+    "C12": 1,
+    "C13": 1,
+    "C16": 1,
+    "C17": 1,
+    "C18": 5,
+    "C24": 1,
+    "C33": 1,
+    "C38": 4,
+    "C40": 1
+  },
+  "routeGaps": [
+    "RT004",
+    "RT008",
+    "RT067",
+    "RT081",
+    "RT100"
+  ],
+  "packageSHA256": "34b138c436dc99611b5c1b6be8fa5504da85ba80b572e20980b32e2eda4b05e0",
+  "rejected": [
+    "wrongCommit",
+    "sameTotals",
+    "signoffFinding",
+    "duplicate",
+    "missing"
+  ]
+}

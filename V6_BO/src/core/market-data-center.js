@@ -152,19 +152,26 @@ function createMarketDataCenter({url,outputFile,provider,datasetId,fetchImpl=glo
   fs.mkdirSync(path.dirname(path.resolve(outputFile)),{recursive:true,mode:0o700});
   return withAccountLock(path.resolve(outputFile),()=>processRaw(raw,options));
  }
- async function sync(){
+ async function sync(outerReceipt){
   if(busy)return {updated:false,reason:'busy'};
   if(!writable())return {updated:false,error:'只读实例不能采集或写入行情'};
   busy=true;
+  let wireRejected=false;
   try{
    lastAttempt=new Date(sampleClock()).toISOString();
-   const receive=async()=>{
+   const receive=async receipt=>{
     if(!writable())throw Error('只读实例不能采集或写入行情');
     sampleClock();
     const controller=new AbortController();
     let completed=false;
     try{
+    // Report the physical native-fetch dispatch and its observed HTTP status to
+    // the same supplier governor that owns this reservation. Without the
+    // receipt, transport 5xx/timeout failures never reach the existing circuit
+    // breaker, so a sustained outage bypasses backoff and keeps re-sending.
+    receipt?.fetchStart?.();
     const response=await fetchImpl(sourceUrl,{method:'GET',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(timeoutMs)]),headers:{Accept:'application/json'}});
+    receipt?.fetchStatus?.(response?.status);
     if(governor)governor.checkResponse(sourceUrl,response?.status,response?.headers);
     sampleClock();
     if(response?.ok!==true||response.status!==200)throw Error('行情服务返回 HTTP '+response?.status);
@@ -185,11 +192,22 @@ function createMarketDataCenter({url,outputFile,provider,datasetId,fetchImpl=glo
     }finally{if(!completed)controller.abort();}
    };
    // Hold the reservation until the body is consumed, not just the headers.
-   const {raw,receivedAt}=await (governor?governor.run(sourceUrl,receive):receive());
+   // An outer failover reservation owns the wire when this center has no
+   // governor of its own; an inner governor always takes precedence so the
+   // same physical dispatch is never observed twice.
+   let received;
+   try{
+    received=await (governor?governor.run(sourceUrl,r=>receive(r??outerReceipt)):receive(outerReceipt));
+   }catch(error){wireRejected=true;throw error;}
+   const {raw,receivedAt}=received;
    sampleClock();
    return lockedProcess(raw,{receivedAt});
   }catch(e){
    lastError=e.message;
+   // An outer failover reservation owns this wire: swallowing the transport
+   // error here would resolve governor.run's task as a published completion,
+   // hiding sustained socket loss from the existing circuit backoff.
+   if(wireRejected&&outerReceipt&&e?.code!=='MARKET_RESTRICTED')throw e;
    // Stable restriction metadata only; never expose a raw URL or headers.
    if(e?.code==='MARKET_RESTRICTED')return {updated:false,error:lastError,code:e.code,
     restriction:{httpStatus:[403,429].includes(e.status)?e.status:null,

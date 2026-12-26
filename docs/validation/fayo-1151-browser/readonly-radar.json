@@ -1,0 +1,80 @@
+{
+  "snapshot": "0e68cff9016f842566b44e8f",
+  "day": "2026-12-22",
+  "views": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "view",
+      "cards": {
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "elapsedMs": 188,
+          "status": "部分未接通 · 22:50:17",
+          "digest": "20affa18912006a14ad86f13dd5ae825ab866f2842c7de3560d2204b47351fd1",
+          "length": 436,
+          "viewerStillActive": true,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar/receiver",
+              200
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "view",
+      "cards": {
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "elapsedMs": 435,
+          "status": "部分未接通 · 22:50:20",
+          "digest": "31398ff554ab4097f623bfb1fa363c917492d7026d197fccdcc819639a35a83a",
+          "length": 436,
+          "viewerStillActive": true,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar/receiver",
+              200
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "notifications": 0,
+  "mode": "catalog",
+  "scope": "Original close archive, two browser widths only",
+  "archiveReplay": "2026-12-22T22:50:00+08:00",
+  "live": false,
+  "physicalDevice": false
+}

@@ -344,6 +344,6 @@ function screeningRecord(result,{provenance='provided-unverified',asOf=Date.now(
    stages:checks.map(([stage,p])=>({stage,status:p===true?'pass':p===false?'fail':'unknown'})),conditions:r.strategy?.topDrivers||[],provenance};
  });
  return require('./screening-research-context').attachScreenResearchContexts(
-  {asOf,provenance,inputListRecorded:true,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
+  {asOf,provenance,...require('../strategy/strategy-run').screeningBinding(result),inputListRecorded:true,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
 }
 module.exports={declaredObservationProblem,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};

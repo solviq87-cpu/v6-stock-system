@@ -7,3 +7,18 @@ test('parsers reject code mismatch, malformed dates, blank prices and missing pr
 test('public requests start in parallel, preserve HTTP403, and do not bypass denial',async()=>{const calls=[];const c=create({code:'600519',clock:()=>now,fetchImpl:url=>new Promise(resolve=>calls.push({url,resolve}))});const p=c.sync();assert.equal(calls.length,3);calls.forEach(({url,resolve})=>{const id=url.includes('gtimg')?'tencent':url.includes('eastmoney')?'eastmoney':'sina';resolve(id==='sina'?new Response('',{status:403}):new Response(raw(id)));});const r=await p;assert.equal(r.sources[2].error,'HTTP 403');assert.equal(r.analysis[0].status,'insufficient');assert.equal(r.verifiedLive,false);});
 test('closed-market stale public snapshots retain raw time but never become realtime consensus',async()=>{const r=await create({code:'600519',clock:()=>now+3600000,fetchImpl:async url=>new Response(raw(url.includes('gtimg')?'tencent':url.includes('eastmoney')?'eastmoney':'sina'))}).sync();assert.ok(r.sources.every(s=>s.status==='stale-or-invalid'));assert.equal(r.sources[0].lastQuote.timestamp,now);assert.equal(r.analysis.length,0);});
 test('public normalizer never evaluates quote javascript and restricts stock routing',()=>{assert.throws(()=>parse('sina','global.hacked=true','600519'));assert.throws(()=>create({code:'../../secret'}));assert.throws(()=>create({code:'000001&x=bad'}));});
+
+test('Tencent close amount checks the reported CNY step for 920 without widening other boards',()=>{
+ const {sameTencentCloseAmount:matches}=require('../src/core/public-market');
+ assert.equal(matches('920045',612541200,612541220),true);
+ assert.equal(matches('920438',225649300,225649250),true);
+ assert.equal(matches('920438',225649300,225649249.99),false);
+ assert.equal(matches('920438',225649300,225649350),false);
+ assert.equal(matches('920045',612540000,612541220),false);
+ for(const code of ['600045','000045','300045','688045']){
+  assert.equal(matches(code,612541200,612541220),false);
+  assert.equal(matches(code,612540000,612541220),true);
+ }
+ for(const value of [null,NaN,'612541220',Infinity])assert.equal(matches('920045',612541200,value),false);
+ assert.equal(matches('920045',0,0),false);
+});

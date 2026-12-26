@@ -1,0 +1,48 @@
+{
+  "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "source": {
+    "commit": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+    "day": "2026-12-25",
+    "window": "am",
+    "serviceStart": 1798161180259,
+    "validationStart": "2026-12-25T09:30:00+08:00"
+  },
+  "scope": "Original archived public signal, isolated offline editor. No live replay or account actions.",
+  "paths": [
+    {
+      "width": 1440,
+      "url": "/nova/index.html?symbol=002235&day=2026-12-25&signal=a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55#/opportunities/intraday",
+      "linkedReceipt": "2026/12/25 11:26:51 · live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89 · 封板：触及涨停价 + 板块【造纸】(2只涨停) + 供应商大单净占比待核验",
+      "card": "个人研究反馈\n安妮股份 002235\n当前资料待核验 · 阶段待重新核验\n涨停及连板观察 · 造纸\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/25 10:30:30 · 当时 7.26 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/25 10:30:18 · 最近确认 2026/12/25 11:26:52 · 确认所用报价 2026/12/25 11:26:45\n依据、条件与跟踪历史\n\n支持依据 当前报价满足原涨停判据；板位与晋级研究沿用原连板模块。\n\n反向证据 涨停不代表可以买到；四连板及以上仍受原策略排除规则约束。；当前新闻证据待核验\n\n行情待核验 · 成交可行性未知\n\n当前未知 策略收益尚待实证；同上游或相关策略不按命中数量提高事实置信度\n\n失效条件 打开涨停、停牌、风险变化或报价过期\n\n同股信号 11 项\n\n同板块当前候选 1 ·\n\n独立强度、历史有效样本、完整价格路径与校准概率待原研究回执\n\n完整路径最大涨跌 完整后续价格路径尚未取得 · 概率暂不输出\n\n隔夜风险（只读投影）· 风险工作台「隔夜、连续下跌及冻结买单压力」段落口径 · G1 编排入口 证据不足 · G2 六类指标样本外验证 证据不足 · 不补零、不输出上涨概率或收益\n\n2026/12/25 10:30:30 · observed · 7.26 · cd8baca24a2a2026/12/25 10:33:16 · observed · 7.26 · cd8baca24a2a2026/12/25 10:56:20 · observed · 7.26 · 71d567b7e5ce2026/12/25 10:56:21 · observed · 7.26 · cd8baca24a2a2026/12/25 10:59:27 · observed · 7.26 · f94fde5441682026/12/25 10:59:27 · observed · 7.26 · cd8baca24a2a2026/12/25 11:02:28 · observed · 7.26 · 743b709b85ae2026/12/25 11:02:28 · observed · 7.26 · cd8baca24a2a2026/12/25 11:05:31 · observed · 7.26 · 68b50949baca2026/12/25 11:05:31 · observed · 7.26 · cd8baca24a2a2026/12/25 11:08:33 · observed · 7.26 · 504e78257b262026/12/25 11:08:33 · observed · 7.26 · cd8baca24a2a2026/12/25 11:11:34 · observed · 7.26 · a43ba749f5742026/12/25 11:11:35 · observed · 7.26 · cd8baca24a2a2026/12/25 11:14:37 · observed · 7.26 · 821fe121001c2026/12/25 11:14:38 · observed · 7.26 · cd8baca24a2a2026/12/25 11:17:43 · observed · 7.26 · a37f71f66da52026/12/25 11:17:43 · observed · 7.26 · cd8baca24a2a2026/12/25 11:20:45 · observed · 7.26 · da614fc963252026/12/25 11:20:46 · observed · 7.26 · cd8baca24a2a2026/12/25 11:23:50 · observed · 7.26 · d6703e64bc2a2026/12/25 11:23:50 · observed · 7.26 · cd8baca24a2a2026/12/25 11:26:51 · observed · 7.26 · a0e0de0f1fda2026/12/25 11:26:52 · observed · 7.26 · cd8baca24a2a\n\n提醒记录 原通道与信号回执见下方\n\n飞书双通道与原通知回执\n各来源的首次发现与策略\n\n通知引用的归档 · 2026-12-25 · a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55\n\n读取通知引用的冻结依据\n\n2026/12/25 11:26:51 · live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89 · 封板：触及涨停价 + 板块【造纸】(2只涨停) + 供应商大单净占比待核验\n\n状态档案可读 1 / 1 · 本角色阅读状态 未读\n\n公开策略证据审查\n读取本股次日复盘\n评分与依据变化\n原规则条件 · 2026/12/25 11:26:51\n标为已读\n重点关注",
+      "signal": "a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55",
+      "linkedHttp": 200,
+      "riskVisible": false,
+      "error": "Locator expected to contain text '冻结信号证据'\nActual value: 缺少有效交易日，请刷新行情 \nCall log:\n  - Expect \"to_contain_text\" with timeout 32000ms\n  - waiting for locator(\"#cardData-C40\")\n    3 × locator resolved to <div id=\"cardData-C40\"></div>\n",
+      "text": "缺少有效交易日，请刷新行情"
+    },
+    {
+      "width": 390,
+      "url": "/nova/index.html?symbol=002235&day=2026-12-25&signal=a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55#/opportunities/intraday",
+      "linkedReceipt": "2026/12/25 11:26:51 · live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89 · 封板：触及涨停价 + 板块【造纸】(2只涨停) + 供应商大单净占比待核验",
+      "card": "个人研究反馈\n安妮股份 002235\n当前资料待核验 · 阶段待重新核验\n涨停及连板观察 · 造纸\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/25 10:30:30 · 当时 7.26 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/25 10:30:18 · 最近确认 2026/12/25 11:26:52 · 确认所用报价 2026/12/25 11:26:45\n依据、条件与跟踪历史\n\n支持依据 当前报价满足原涨停判据；板位与晋级研究沿用原连板模块。\n\n反向证据 涨停不代表可以买到；四连板及以上仍受原策略排除规则约束。；当前新闻证据待核验\n\n行情待核验 · 成交可行性未知\n\n当前未知 策略收益尚待实证；同上游或相关策略不按命中数量提高事实置信度\n\n失效条件 打开涨停、停牌、风险变化或报价过期\n\n同股信号 11 项\n\n同板块当前候选 1 ·\n\n独立强度、历史有效样本、完整价格路径与校准概率待原研究回执\n\n完整路径最大涨跌 完整后续价格路径尚未取得 · 概率暂不输出\n\n隔夜风险（只读投影）· 风险工作台「隔夜、连续下跌及冻结买单压力」段落口径 · G1 编排入口 证据不足 · G2 六类指标样本外验证 证据不足 · 不补零、不输出上涨概率或收益\n\n2026/12/25 10:30:30 · observed · 7.26 · cd8baca24a2a2026/12/25 10:33:16 · observed · 7.26 · cd8baca24a2a2026/12/25 10:56:20 · observed · 7.26 · 71d567b7e5ce2026/12/25 10:56:21 · observed · 7.26 · cd8baca24a2a2026/12/25 10:59:27 · observed · 7.26 · f94fde5441682026/12/25 10:59:27 · observed · 7.26 · cd8baca24a2a2026/12/25 11:02:28 · observed · 7.26 · 743b709b85ae2026/12/25 11:02:28 · observed · 7.26 · cd8baca24a2a2026/12/25 11:05:31 · observed · 7.26 · 68b50949baca2026/12/25 11:05:31 · observed · 7.26 · cd8baca24a2a2026/12/25 11:08:33 · observed · 7.26 · 504e78257b262026/12/25 11:08:33 · observed · 7.26 · cd8baca24a2a2026/12/25 11:11:34 · observed · 7.26 · a43ba749f5742026/12/25 11:11:35 · observed · 7.26 · cd8baca24a2a2026/12/25 11:14:37 · observed · 7.26 · 821fe121001c2026/12/25 11:14:38 · observed · 7.26 · cd8baca24a2a2026/12/25 11:17:43 · observed · 7.26 · a37f71f66da52026/12/25 11:17:43 · observed · 7.26 · cd8baca24a2a2026/12/25 11:20:45 · observed · 7.26 · da614fc963252026/12/25 11:20:46 · observed · 7.26 · cd8baca24a2a2026/12/25 11:23:50 · observed · 7.26 · d6703e64bc2a2026/12/25 11:23:50 · observed · 7.26 · cd8baca24a2a2026/12/25 11:26:51 · observed · 7.26 · a0e0de0f1fda2026/12/25 11:26:52 · observed · 7.26 · cd8baca24a2a\n\n提醒记录 原通道与信号回执见下方\n\n飞书双通道与原通知回执\n各来源的首次发现与策略\n\n通知引用的归档 · 2026-12-25 · a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55\n\n读取通知引用的冻结依据\n\n2026/12/25 11:26:51 · live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89 · 封板：触及涨停价 + 板块【造纸】(2只涨停) + 供应商大单净占比待核验\n\n状态档案可读 1 / 1 · 本角色阅读状态 未读\n\n公开策略证据审查\n读取本股次日复盘\n评分与依据变化\n原规则条件 · 2026/12/25 11:26:51\n标为已读\n重点关注",
+      "signal": "a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55",
+      "linkedHttp": 200,
+      "riskVisible": false,
+      "error": "Locator expected to contain text '当前会话'\nActual value: 身份核对中 \nCall log:\n  - Expect \"to_contain_text\" with timeout 5000ms\n  - waiting for locator(\"#identityName\")\n    11 × locator resolved to <div id=\"identityName\">身份核对中</div>\n     ",
+      "text": ""
+    }
+  ],
+  "涨停": {
+    "http": 200,
+    "signal": "a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55",
+    "bodyHash": "e692f2be7fe31e51dc0f6c81dca24bb9d14402a16cf16d47cecd8e8c071b13e9",
+    "viewerDenied": true
+  },
+  "zt": {
+    "http": 200,
+    "signal": "2764d7150dffa72b5ea902b5a91c712a82f5084e375cfd527d1da7f450aeede6",
+    "bodyHash": "237bdd7c65859b2d5583ae38a0d5bcf127e136595e79c469ca015dddbcfcc98b",
+    "viewerDenied": true
+  },
+  "events": 0
+}

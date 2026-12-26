@@ -89,7 +89,13 @@ function linreg(ys) {
 const R = (ok, val, note) => ({ ok: !!ok, val, note });
 const U = note => ({ ok: false, unknown: true, val: null, note });
 
-function check(o, cfg, receipt) {
+function check(o, cfg, receipt, comparisons) {
+  // Capture unrounded operands at the original decision point. Each branch
+  // is a conjunction, any complete matching branch satisfies the rule.
+  function record(i,...branches) {
+    comparisons.set(i,branches.map(branch=>branch.map(([field,val,op,threshold,unit])=>
+      ({field,val,op,threshold,unit}))));
+  }
   const { stock, rows, sector, auction, profitRatio } = o;
   const out = [];
   const push = (i, name, r) => out.push({ i, name, ...r });
@@ -97,12 +103,14 @@ function check(o, cfg, receipt) {
   // ① 流通市值 50~100 亿（打板最舒服的盘子：太小容易被砸、太大拉不动）
   {
     const raw=positive(stock.floatCap)?stock.floatCap/1e8:null,cap=n2(raw);
+    if(comparisons)record(1,[['流通市值',raw,'>=',cfg.capLo,'亿元'],['流通市值',raw,'<=',cfg.capHi,'亿元']]);
     push(1,'流通市值50-100亿',raw===null?U('缺有效流通市值数据'):
       R(raw>=cfg.capLo&&raw<=cfg.capHi,cap,`流通市值 ${cap}亿（原值判定；阈值 ${cfg.capLo}~${cfg.capHi}亿）`));
   }
   // ② 股价 < 40 元
   {
     const p = stock.price;
+    if(comparisons)record(2,[['股价',p,'<',cfg.priceMax,'元']]);
     push(2, '股价<40元', !positive(p) ? U('缺有效现价')
       : R(p < cfg.priceMax, p, `现价 ${p}元`));
   }
@@ -118,6 +126,10 @@ function check(o, cfg, receipt) {
       const glueBreak = spread != null && spread < cfg.glueSpread && c > mx;
       const lr=linreg(rows.slice(-20).map(r=>r.close));
       const channel = lr.slope != null && lr.slope > 0 && lr.r2 != null && lr.r2 >= cfg.channelR2;
+      if(comparisons)record(3,
+        [['MA5',m5,'>',m10,'元'],['MA10',m10,'>',m20,'元'],['MA20',m20,'>',m60,'元']],
+        [['均线离散度',spread,'<',cfg.glueSpread,'%'],['收盘价',c,'>',mx,'元']],
+        [['斜率',lr.slope,'>',0,'元/日'],['拟合优度',lr.r2,'>=',cfg.channelR2,'R²']]);
       receipt?.group3({m5,m10,m20,m60,close:c,spread,bull,glueBreak,slope:lr.slope,r2:lr.r2,channel});
       const ok = bull || glueBreak || channel;
       const why = [bull ? '多头排列' : null, glueBreak ? `粘合突破(均线离散${n1(spread)}%)` : null, channel ? `上升通道(R²${n2(lr.r2)})` : null].filter(Boolean);
@@ -134,6 +146,7 @@ function check(o, cfg, receipt) {
       // Preserve the original nested 5/20 window, both excluding the last bar.
       const v5=avgVol(rows,5,true),v20=avgVol(rows,20,true);
       const pile=v5!==null&&positive(v20)?v5/v20:null;
+      if(comparisons)record(4,[['涨停次数',ztN,'>',0,'次'],['均量比',pile,'>=',cfg.pileRatio,'倍']]);
       if(!finite(pile))push(4,'涨停基因+堆量',U('缺完整成交量窗口或20日均量为零'));
       else push(4,'涨停基因+堆量',R(ztN>0&&pile>=cfg.pileRatio,{ztN,pile:n2(pile)},
         `近${cfg.geneDays}日原规则涨停近似 ${ztN} 次 · 5日均量/20日均量（均不含最后一根）= ${n2(pile)}`));
@@ -143,6 +156,7 @@ function check(o, cfg, receipt) {
   {
     const zt=count(sector?.ztCount)?sector.ztCount:null,sp=pct(sector?.pct)?sector.pct:null;
     const ok=(zt!==null&&zt>=cfg.secZtMin)||(sp!==null&&sp>=cfg.secPctMin);
+    if(comparisons)record(5,[['板块涨停',zt,'>=',cfg.secZtMin,'只']],[['板块涨幅',sp,'>=',cfg.secPctMin,'%']]);
     if(!ok&&(zt===null||sp===null))push(5,'热点题材板块效应',U('板块涨停数或涨幅证据不足'));
     else push(5,'热点题材板块效应',R(ok,{zt,sp},`【${sector?.name||'未知'}】涨停 ${zt??'未知'} 只 · 板块涨 ${sp===null?'未知':n1(sp)+'%'}`));
   }
@@ -154,6 +168,7 @@ function check(o, cfg, receipt) {
       push(6,'竞价换手0.6-1.5%·涨幅3-6%',U('竞价成交额、涨幅或流通市值证据不足'));
     }else{
       const to=aa/cap*100;
+      if(comparisons)record(6,[['竞价换手',to,'>=',cfg.aucTurnLo,'%'],['竞价换手',to,'<=',cfg.aucTurnHi,'%'],['竞价涨幅',ap,'>=',cfg.aucPctLo,'%'],['竞价涨幅',ap,'<=',cfg.aucPctHi,'%']]);
       push(6,'竞价换手0.6-1.5%·涨幅3-6%',finite(to)?
         R(to>=cfg.aucTurnLo&&to<=cfg.aucTurnHi&&ap>=cfg.aucPctLo&&ap<=cfg.aucPctHi,{to:n2(to),ap},
          `竞价换手近似 ${n2(to)}% · 竞价涨幅 ${n1(ap)}%`):U('竞价换手比率无效'));
@@ -168,6 +183,7 @@ function check(o, cfg, receipt) {
     else{
       let red=0,green=0,flat=0;
       for(const b of bars){if(b.price>pre+1e-6)red++;else if(b.price<pre-1e-6)green++;else flat++;}
+      if(comparisons)record(7,[['红柱数',red,'>',green,'根']]);
       push(7,'竞价红柱多绿柱少',R(red>green,{red,green,flat},`红柱 ${red} · 绿柱 ${green} · 平 ${flat}（价格相对昨收近似）`));
     }
   }
@@ -181,6 +197,7 @@ function check(o, cfg, receipt) {
     }else{
       // Original thresholds/units: permyriad, percent, multiple, percent.
       const jingliu=aa/cap*10000,fengliu=seal/cap*100,fengcheng=seal/amt,jingzuo=aa/prior.amount*100;
+      if(comparisons)record(8,[['竞流比',jingliu,'>',cfg.jingliu,'‱'],['封流比',fengliu,'>',cfg.fengliu,'%'],['封成比',fengcheng,'>',cfg.fengcheng,'倍'],['竞昨比',jingzuo,'>',cfg.jingzuo,'%']]);
       const ok=jingliu>cfg.jingliu&&fengliu>cfg.fengliu&&fengcheng>cfg.fengcheng&&jingzuo>cfg.jingzuo;
       const v={竞流比:n1(jingliu),封流比:n1(fengliu)+'%',封成比:n2(fengcheng),竞昨比:n1(jingzuo)+'%'};
       push(8,'竞流比/封流比/封成比/竞昨比',[jingliu,fengliu,fengcheng,jingzuo].every(finite)?
@@ -191,6 +208,7 @@ function check(o, cfg, receipt) {
   {
     const lb=stock.limitUpCount,brk=stock.breakCount;
     const sealR=nonnegative(stock.sealAmount)&&amountOK(stock,'amount',positive)?stock.sealAmount/stock.amount:null;
+    if(comparisons)record(9,[['连板数',lb,'==',1,'板'],['开板次数',brk,'==',0,'次'],['封单成交比',sealR,'>=',cfg.sealRatio,'倍']]);
     if(!count(lb)||!count(brk)||!finite(sealR))push(9,'首板·硬板·封单大',U('缺原始连板数、开板次数或封单/成交金额'));
     else push(9,'首板·硬板·封单大',R(lb===1&&brk===0&&sealR>=cfg.sealRatio,{lb,brk,sealR:n2(sealR)},
       `${lb===0?'未封板':lb===1?'首板':lb+'连板'} · ${brk===0?'全天未开板（近似"上板早且流畅"）':`开板${brk}次`} · 封单/成交 ${n2(sealR)}`));
@@ -208,6 +226,7 @@ function check(o, cfg, receipt) {
       const pr = profitRatio != null ? (profitRatio <= 1 ? profitRatio * 100 : profitRatio) : null;
       // 低位筹码锁定：获利盘不高（抛压未释放）但已突破 → 典型启动形态
       const locked = pr != null && pr <= cfg.profitMax && breakout;
+      if(comparisons)record(10,[['收盘价',c,'>',hi,'元'],...(pr==null?[]:[['获利盘',pr,'<=',cfg.profitMax,'%']])]);
       push(10, '筹码密集突破/锁仓', R(breakout && (locked || pr == null), { breakout, pr: pr == null ? '-' : n1(pr) },
         `突破20日高点 ${breakout ? '是' : '否'} · 获利盘 ${pr == null ? '缺筹码数据' : n1(pr) + '%'}${pr == null ? '（按突破单判）' : ''}`));
     }
@@ -215,6 +234,7 @@ function check(o, cfg, receipt) {
   // ⑪ 排除项：近期 4 连板以上不要
   {
     const lb=stock.limitUpCount;
+    if(comparisons)record(11,[['连板数',lb,'<',cfg.maxLianBan,'板']]);
     push(11,'排除4连板以上',!count(lb)?U('连板数未知，暂不能确认排除条件'):
       R(lb<cfg.maxLianBan,lb,lb>=cfg.maxLianBan?`${lb}连板，超过上限 ${cfg.maxLianBan-1} 板 → 出局`:`${lb}板，未超限`));
   }
@@ -223,6 +243,7 @@ function check(o, cfg, receipt) {
   //       用于次日作战计划是合适的；拿它给当日盘中推送做判据就是拿昨天的账算今天的命。
   {
     const l=o.lhb;
+    if(comparisons)record(12,[['大游资介入',Number(l?.whale),'==',1,'布尔值']]);
     if(!l||typeof l.whale!=='boolean'||!(l.whale?positive(l.whaleNet):finite(l.netBuy)))push(12,'大游资介入',U('缺有效龙虎榜席位判断或净买金额'));
     else if(l.whale)push(12,'大游资介入',R(true,l.whaleNet,l.why));
     else push(12,'大游资介入',R(false,l.netBuy,l.why));
@@ -237,6 +258,7 @@ function check(o, cfg, receipt) {
       const last=rows.at(-1),prev=rows.at(-2),vr=last.volume/prev.volume;
       const hi60=Math.max(...rows.slice(-61,-1).map(r=>r.high)),over=last.close>hi60;
       const matched=finite(vr)?vr>=cfg.volRatio&&over:false;
+      if(comparisons)record(13,[['量比',vr,'>=',cfg.volRatio,'倍'],['收盘价',last.close,'>',hi60,'元']]);
       receipt?.volume13({vr,hi60,close:last.close,matched});
       push(13,'倍量过左峰',finite(vr)?R(matched,n2(vr),
         `量比昨日 ${n2(vr)}倍（需≥${cfg.volRatio}） · 突破60日高点 ${over?'是':'否'}`):U('量比无效'));
@@ -253,6 +275,7 @@ function check(o, cfg, receipt) {
     }else{
       const avg=arr=>arr.reduce((s,b)=>s+b.price,0)/arr.length;
       const ea=avg(early),la=avg(late),upPct=(la-ea)/ea*100,volMul=lv/ev;
+      if(comparisons)record(14,[['上翘幅度',upPct,'>=',0.3,'%'],['尾量倍数',volMul,'>=',1.2,'倍']]);
       const ok=upPct>=0.3&&volMul>=1.2;
       push(14,'竞价尾盘抢筹上翘',finite(upPct)&&finite(volMul)?
         R(ok,{upPct:n1(upPct),volMul:n1(volMul)},`尾盘价 ${upPct>=0?'+':''}${n1(upPct)}% · 尾量/前量 ${n1(volMul)}×${ok?' ✓':' ✗'}`):U('竞价比率无效'));
@@ -281,7 +304,9 @@ const DEFAULTS = {
 function evaluateOne(o, cfg, options) {
   const c = Object.assign({}, DEFAULTS, cfg || {});
   const receipt=options?.includePatternEvidence===true?createNativePatternReceipt(o.rows,c):null;
-  const items = check(o, c, receipt);
+  const comparisons=options?.includeComparisons===true?new Map():null;
+  const items = check(o, c, receipt, comparisons);
+  if(comparisons)for(const item of items)item.branches=item.unknown?[]:comparisons.get(item.i);
   const hits = items.filter(x => x.ok && !x.unknown);
   const miss = items.filter(x => !x.ok && !x.unknown);
   const unknown = items.filter(x => x.unknown);

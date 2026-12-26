@@ -1,6 +1,8 @@
 'use strict';
+const {savedWindow}=require('./pick-review-horizons');
+const firstWindow=row=>savedWindow(row?.windows,1);
 // Compare original simultaneous decision receipts. Multiple stocks in a session do not become independent days.
-function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
+function dailyDiagnostics(frozen,rows,prior=null,asOf=null,revisionOutcomes=rows){
  const warnings=[],first=frozen[0],last=frozen.at(-1);
  // A duplicate outcome is disputed evidence for one frozen security, not
  // two independent samples or whichever copy appeared last.
@@ -11,12 +13,12 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
   if(!old){unique.set(key,row);continue;}
   duplicateReviewRows++;disputedRows.add(key);
   const base=old.role==='selected'?old:row.role==='selected'?row:old;
-  unique.set(key,{...base,windows:[{...(base.windows?.[0]||{}),status:'conflict',changePct:null},...(base.windows||[]).slice(1)]});
+  unique.set(key,{...base,windows:[{...firstWindow(base),days:1,status:'conflict',changePct:null},...(base.windows||[]).filter(w=>w?.days!==1)]});
  }
  rows=[...unique.values()];
  const coverage=e=>{const n=e?.data.scan?.examined,v=e?.data.scan?.validQuotes;
   return Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(v)&&v>=0&&v<=n?v/n:null;};
- const observed=row=>row?.windows?.[0]?.status==='observed'&&typeof row.windows[0].changePct==='number'&&Number.isFinite(row.windows[0].changePct);
+ const observed=row=>{const w=firstWindow(row);return w?.status==='observed'&&Number.isFinite(w.changePct);};
  const start=coverage(first),end=coverage(last);
  // 类型码稳定落痕：code 为跨日聚合键，reason 原文保留供人读；
  // 新增警告须先登记新 code，不得复用旧 code 表达新语义。
@@ -41,7 +43,7 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
   function describe(alternative){
    const relevant=new Set([...codes,...alternative]),members=[...relevant].map(code=>eligible?.get(code));
    const paired=members.length>0&&members.every(observed);
-   const mean=list=>paired&&list.length?list.reduce((sum,code)=>sum+members.find(row=>row.code===code).windows[0].changePct/list.length,0):null;
+   const mean=list=>paired&&list.length?list.reduce((sum,code)=>sum+firstWindow(members.find(row=>row.code===code)).changePct/list.length,0):null;
    return {changed:codes.length!==alternative.length||codes.some(code=>!alternative.includes(code)),
     paired,selectedCount:codes.length,comparisonCount:alternative.length,selectedGross:mean(codes),comparisonGross:mean(alternative)};
   }
@@ -55,13 +57,13 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
  const failureCounts={down:0,missing:0,conflict:0,suspended:0,invalid:0,unknown:0,pending:0};
  const failureCases=[];
  for(const row of picked){
-  const w=row.windows?.[0],status=w?.status;
+  const w=firstWindow(row),status=w?.status;
   const kind=observed(row)?(w.changePct<0?'down':null):status==='pending-close'?'pending':
    ['missing-bar','awaiting-review'].includes(status)?'missing':status==='conflict'?'conflict':status==='suspended-or-no-volume'?'suspended':
    ['invalid-bar','invalid-return'].includes(status)||status==='observed'?'invalid':'unknown';
   if(kind){failureCounts[kind]++;if(kind!=='pending')failureCases.push({code:row.code,freezeHash:row.freezeHash,target:w?.target??null,kind,status:status??null});}
  }
- const currentDown=priced.filter(r=>r.windows[0].changePct<0).length;
+ const currentDown=priced.filter(r=>firstWindow(r).changePct<0).length;
  const screenedEmpty=frozen.every(e=>e.data.status==='screened-empty');
  const priorZeros=prior?.zeroBasis==='completed-source-scan'&&Number.isSafeInteger(prior.zeroObservedSessions)?prior.zeroObservedSessions:0;
  // A recorded selection or unavailable/risk-blocked scan cannot certify an empty completed scan.
@@ -80,9 +82,9 @@ function dailyDiagnostics(frozen,rows,prior=null,asOf=null){
  return {warnings,recent,pairedDay,coverage:{first:start,last:end},sectorsKnown:firstSectors.length,distinctSectors:sectorCount,
   scanStages:{counts:scanStageCounts,scope:'frozen-central-rows-only',rejectionCauseVerified:false,
    note:'逐股扫描阶段来自原冻结档案（stagesHash精确匹配）；unknown含历史档案无此字段，不推定拒绝原因。'},
-  controls:{total:controls.length,observed:observedControls.length,up:observedControls.filter(r=>r.windows[0].changePct>0).length,
-   down:observedControls.filter(r=>r.windows[0].changePct<0).length},comparisons,failureCases,
-  horizonDiagnostics:caseTime(asOf)?longHorizonDiagnostics(frozen,rows,disputedRows,asOf):null,
+  controls:{total:controls.length,observed:observedControls.length,up:observedControls.filter(r=>firstWindow(r).changePct>0).length,
+   down:observedControls.filter(r=>firstWindow(r).changePct<0).length},comparisons,failureCases,
+  horizonDiagnostics:caseTime(asOf)?longHorizonDiagnostics(frozen,revisionOutcomes,disputedRows,asOf):null,
   cohortDays:1,independentEffect:null,netEffect:null,changesWeights:false};
 }
 // This is a bounded read index of the original receipts. It neither replaces
@@ -112,12 +114,26 @@ function originalWindowObserved(row,w,asOf){
   o.high>=Math.max(o.open,o.close,o.low)&&o.low<=Math.min(o.open,o.close,o.high)&&
   Math.abs(w.changePct-100*(o.close/row.price-1))<=1e-8&&complete;
 }
+function originalManualNonexecutionVerified(row,asOf){
+ const execution=row?.execution,projected=execution?.observationExecution,settled=execution?.settledReturn;
+ return caseTime(asOf)&&caseHash(row?.decisionId)&&caseHash(row?.freezeHash)&&/^\d{6}$/.test(row?.code||'')&&
+  projected?.version===1&&projected.symbol===row.code&&projected.decisionId===row.decisionId&&
+  projected.researchOnly===true&&projected.canTrade===false&&projected.canNotify===false&&projected.accountMutated===false&&projected.brokerVerified===false&&
+  settled?.status==='not-executed'&&settled.basis==='manual-reconciled-round-trip'&&settled.reason==='manual-nonexecution-receipt'&&
+  settled.brokerVerified===false&&caseHash(settled.planRecordId)&&settled.symbol===row.code&&settled.decisionId===row.decisionId&&
+  caseTime(row.at)&&caseTime(settled.recordedAt)&&settled.recordedAt>=row.at&&settled.recordedAt<=asOf&&
+  Array.isArray(projected.manualFills)&&projected.manualFills.length===0&&Array.isArray(execution.confirmed)&&execution.confirmed.length===0;
+}
 // Descriptive long-window comparisons of the same frozen decisions. The
 // registered T+1 pairedDay, outcome journal, and original denominator stay
 // unchanged; these windows grant no research promotion or net-return claim.
 function longHorizonDiagnostics(frozen,rows,disputedRows,asOf){
  const key=(freeze,code)=>JSON.stringify([freeze,code]);
- const members=new Map(rows.map(r=>[key(r.freezeHash,r.code),r]));
+ const members=new Map(),outcomeConflicts=new Set(disputedRows);
+ for(const row of rows){
+  const k=key(row.freezeHash,row.code);
+  if(members.has(k))outcomeConflicts.add(k);else members.set(k,row);
+ }
  const roleOK=role=>['selected','near','blocked','contrast'].includes(role);
  // Count frozen attempts, not just the first per-security outcome projection.
  // A later freeze without its own receipt is missing evidence, not zero or
@@ -136,7 +152,7 @@ function longHorizonDiagnostics(frozen,rows,disputedRows,asOf){
   }
  }
  function outcome(k,entry,h){
-  if(disputedRows.has(k)||registrationConflicts.has(k))return {status:'conflict'};
+  if(outcomeConflicts.has(k)||registrationConflicts.has(k))return {status:'conflict'};
   const row=members.get(k),{event,registered,role}=entry;
   if(!row)return {status:'missing-frozen-receipt'};
   if(!roleOK(role)||row.role!==role||!caseTime(row.at)||row.at!==event.data.at||row.at>asOf||
@@ -274,10 +290,7 @@ function buildReviewCaseIndex({day,rows,knowledge,asOf,reviewHash=null,offset=0,
   const projectionMatches=caseHash(row.decisionId)&&projected?.version===1&&projected.symbol===row.code&&projected.decisionId===row.decisionId&&
    projected.researchOnly===true&&projected.canTrade===false&&projected.canNotify===false&&projected.accountMutated===false&&projected.brokerVerified===false;
   if(settled?.status==='not-executed'){
-   const verified=projectionMatches&&settled.basis==='manual-reconciled-round-trip'&&settled.reason==='manual-nonexecution-receipt'&&
-    settled.brokerVerified===false&&caseHash(settled.planRecordId)&&settled.symbol===row.code&&settled.decisionId===row.decisionId&&
-    caseTime(settled.recordedAt)&&settled.recordedAt>=row.at&&settled.recordedAt<=asOf&&
-    Array.isArray(projected.manualFills)&&projected.manualFills.length===0&&Array.isArray(execution.confirmed)&&execution.confirmed.length===0;
+   const verified=originalManualNonexecutionVerified(row,asOf);
    offer({...identity,kind:verified?'manual-nonexecution':'execution-evidence',category:verified?'nonexecution':'missing',horizon:null,target:null,
     status:verified?'recorded-not-executed':'unknown',reason:verified?'original-manual-nonexecution-receipt':'manual-nonexecution-identity-unverified',
     nonexecutionReason:verified&&caseText(settled.nonexecutionReason)?settled.nonexecutionReason:null,
@@ -589,7 +602,7 @@ function projectScoreCalibration(rows,{edges=null,minSample=null}={}){
   highScoreAdvantage,comparisonBasis:'equal-symbol-means-within-bucket-descriptive-only',
   note:'按信号时点冻结分数分桶，保留未知后效。原复盘按桶内成熟证券去重核对调用方样本要求，描述性均值不证明统计优势。'};
 }
-module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved,aggregateReviewDiagnosticsHistory,WARNING_CODES,FAILURE_KINDS,projectRepeatRecommendationDecay,projectScoreCalibration};
+module.exports={dailyDiagnostics,buildReviewCaseIndex,originalWindowObserved,originalManualNonexecutionVerified,aggregateReviewDiagnosticsHistory,WARNING_CODES,FAILURE_KINDS,projectRepeatRecommendationDecay,projectScoreCalibration};
 
 // Shared by original case and strategy readers. A retained control has a
 // freeze identity, but unlike a selection it need not have a decision ID.

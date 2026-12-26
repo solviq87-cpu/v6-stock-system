@@ -1,0 +1,62 @@
+{
+  "batch": "1149-38",
+  "reviewedCommit": "fe7cbef2c00a6bf290028f78652b4e8e1937eb46",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/research-extensions.js": "478b6478027e706b97a31ab7e82ee362393556051be898d017b2cd7149a019e0",
+    "V6_BO/scripts/verify-score-entry.py": "832ff3957c1a4af23dda37ec4047b90ac029e2362743dfd66922a70378106339",
+    "V6_BO/src/server/score-backtest-receipt.js": "7b5bdca730203089477e421609fe991dd4257852dbe069d1afcf7f28d988b6b8",
+    "V6_BO/tests/fayo-legacy-backtest-finality-http.test.js": "8853f38c95f98a917d0b751f3ad9d14fd7d34e7d2cac81731883ba4172032480"
+  },
+  "reviewedAt": "2026-12-22T04:11:40+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签回测启动、历史研究账户路由边界、研究回执及取消。未签实体手机、整卡、收益、策略有效性或历史交易可行性。",
+  "impactReview": "verify-score-entry.py 冻结入口双角色复验，输入哈希、评分版本、分段数值与旧档一致，新启动独立任务和收盘批次。对照 66fe3e2e，历史账户路由主体及 runMonitor 一致，原发布资料和工作线程未变。复用 verify_replay125.py、verify_publications79.py、verify_cancel79.py 隔离证据。",
+  "evidenceSHA256": {
+    "fayo-1149-paper-history.json": "58b1325d40510f31f496afbdd0a6805dd11804fdfd5af35f656d9de4f61b35ac",
+    "fayo-1149-recess213.json": "d00f8820459f5d794bf7e7ab501ec664df1373d287e756f73908abb08435c0df",
+    "fayo-1149-research-receipts.json": "f6b4425252132b266eea5fd94e19deccf0451a45e8f05840593bf90cd56ed936",
+    "fayo-1149-score-close-identity.json": "5b614e8a134ea5fcca3082d9f371cc27eca6ef5999096fa830625da397b7f232",
+    "fayo-1149-score-entry.json": "f145e69230b99a5199ea10866f56945e02ab99036ee2737a3bf54ed39cd19ec5",
+    "fayo-1149-score-identity.json": "cfbca0deddcc3dd23c09414d8c4ad1463898ddd3438a886192449e7371ef46aa",
+    "fayo-1149-score-run.json": "3837bdc87d44cef4c38ac3527da4286016273006be48fb1178447298182922f8",
+    "fayo-1149-ths-integrated.json": "6074fe2747e92983753194874869180b685082cf9aee4883f34d1f94296c0d2f"
+  },
+  "items": [
+    {
+      "id": "FN019",
+      "subject": "backtestStart · 启动原历史回测 POST /api/backtest",
+      "group": "研究任务及历史账本",
+      "decision": "正式验收",
+      "finding": "冻结首页 C22 编辑启动，停止本页等待保留编号，桌面重新读取与移动只读结果同号。600884 单股 39 样本 1 事件，九股 351 样本 26 事件，各对照 30 条下一根日线。原全市场接续、重启读回证据沿用。",
+      "evidence": [
+        "fayo-1149-score-identity.json",
+        "fayo-1149-score-close-identity.json",
+        "fayo-1149-score-entry.json",
+        "fayo-1149-ths-integrated.json",
+        "fayo-1149-score-run.json",
+        "fayo-1149-recess213.json"
+      ]
+    },
+    {
+      "id": "RT079",
+      "subject": "/api/research/paper-account 路由权限及异常边界 GET E、POST E",
+      "group": "研究任务及历史账本",
+      "decision": "正式验收",
+      "finding": "原历史研究账户 GET 与 POST 越权锁定，重复选择器、错账户、修改既有历史与错误复权均拒绝。真实未复权两股各 119 至 120 根，隔离账本版本 1 至 2，损坏或缺失主档时备份未变，恢复重试版本仍为 2。仅签路由边界。",
+      "evidence": [
+        "fayo-1149-paper-history.json"
+      ]
+    },
+    {
+      "id": "UI08",
+      "subject": "C23/C30研究收据及任务取消",
+      "group": "研究任务及历史账本",
+      "decision": "正式验收",
+      "finding": "双宽原研究入口分别核对 16 份发布与复核回执、480 个字段及截点。两类真实工作线程在隔离进程暂停，页面取消、退出后同号复核与重发拒绝。仅签回执交互与任务取消。",
+      "evidence": [
+        "fayo-1149-research-receipts.json"
+      ]
+    }
+  ]
+}

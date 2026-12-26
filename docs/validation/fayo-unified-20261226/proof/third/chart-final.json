@@ -1,0 +1,170 @@
+{
+  "browser": "156.0.8078.79",
+  "input": "real GET /api/kline refused synthetic bars. All browser responses below are injected display fixtures.",
+  "serverRefusal": {
+    "ok": false,
+    "error": "K线身份、日期或复权口径不符",
+    "code": "003025"
+  },
+  "endpoint": "/api/kline",
+  "quality": {
+    "priceBasis": "qfq",
+    "securityIdentity": "matched",
+    "source": "isolated-fixture",
+    "receivedAt": 1798280477819,
+    "tradeDate": "2026-12-25"
+  },
+  "last": {
+    "date": "2026-12-25",
+    "open": 10,
+    "low": 9.9,
+    "high": 10.1,
+    "close": 10,
+    "volume": 100000,
+    "amount": 1000000,
+    "turnover": 1,
+    "pct": 0
+  },
+  "cases": [
+    {
+      "name": "day",
+      "status": "ok",
+      "error": null,
+      "count": 60,
+      "last": {
+        "label": "2026-12-25",
+        "coverage": "",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": null,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": null
+      }
+    },
+    {
+      "name": "week",
+      "status": "ok",
+      "error": null,
+      "count": 15,
+      "last": {
+        "label": "2026-12-21",
+        "coverage": " · 样本 2026-12-21 至 2026-12-25（5 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": null,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": null
+      }
+    },
+    {
+      "name": "month",
+      "status": "ok",
+      "error": null,
+      "count": 4,
+      "last": {
+        "label": "2026-12",
+        "coverage": " · 样本 2026-12-01 至 2026-12-25（19 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": null,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": null
+      }
+    },
+    {
+      "name": "year",
+      "status": "ok",
+      "error": null,
+      "count": 1,
+      "last": {
+        "label": "2026",
+        "coverage": " · 样本 2026-09-18 至 2026-12-25（65 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": null,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": null
+      }
+    },
+    {
+      "name": "wrong-code",
+      "status": "error",
+      "error": "日线的证券、日期、复权或价格不一致，请重新读取",
+      "count": null,
+      "last": null
+    },
+    {
+      "name": "duplicate",
+      "status": "error",
+      "error": "日线的证券、日期、复权或价格不一致，请重新读取",
+      "count": null,
+      "last": null
+    },
+    {
+      "name": "impossible",
+      "status": "error",
+      "error": "日线的证券、日期、复权或价格不一致，请重新读取",
+      "count": null,
+      "last": null
+    },
+    {
+      "name": "reverse",
+      "status": "error",
+      "error": "日线的证券、日期、复权或价格不一致，请重新读取",
+      "count": null,
+      "last": null
+    },
+    {
+      "name": "future",
+      "status": "error",
+      "error": "日线的证券、日期、复权或价格不一致，请重新读取",
+      "count": null,
+      "last": null
+    },
+    {
+      "name": "mixed-basis",
+      "status": "error",
+      "error": "日线的证券、日期、复权或价格不一致，请重新读取",
+      "count": null,
+      "last": null
+    },
+    {
+      "name": "future-clock",
+      "status": "error",
+      "error": "日线的证券、日期、复权或价格不一致，请重新读取",
+      "count": null,
+      "last": null
+    },
+    {
+      "name": "identity",
+      "status": "error",
+      "error": "日线的证券、日期、复权或价格不一致，请重新读取",
+      "count": null,
+      "last": null
+    }
+  ]
+}

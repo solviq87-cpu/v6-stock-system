@@ -1,0 +1,55 @@
+{
+  "batch": "1149-109",
+  "reviewedCommit": "84600f1a587e5f41e7cb37fe373638a7bc1681c9",
+  "reviewedAt": "2026-12-22T19:49:01+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "原决策查询和判断到候选池的同批凭据",
+  "impactReview": "使用 12 月 22 日自然采集的候选池冻结档及同日原流水。核对同版扫描、首选分支输入、名单、信号与阶段归档；扩展只读投影，不改变评分、时效和入池逻辑。",
+  "testedSHA256": {
+    "V6_BO/server.js": "d619c8480fc14b53c762224228a41532d1e1852af4185d31b1939240b56367d5",
+    "V6_BO/src/core/pick-producer-freeze.js": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394",
+    "V6_BO/public/nova/producer-review-readout.mjs": "9d3932982af6aef7a5b92977c2c5d6858f7352f664976e7dac2fb3ced0f3f1f4",
+    "V6_BO/public/nova/daily-pick-review.mjs": "4db594dad29dd4acbe2158e71a789ebc4d3e60d2046e074ef3a832548302676c",
+    "V6_BO/scripts/verify-frozen-stage-route.py": "840c323b0781b471361d44370abbe55c91b1e7f78fb74f66ac8691e6de890a6e",
+    "V6_BO/tests/producer-review-readout.test.mjs": "33f64b4672d06386e34c8f5a0b928116c9b70bf7ddfb881dde6851db8aa4acd0"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-read-roles.json": "b8e1b7f2d21b6a907df80b4c9da8308f425e71392e63a8d30178abd19002093d",
+    "fayo-1149-frozen-stage-route.json": "4913cd37eb246cbb100bd60a6d6984849a31372378e35cca0e3df253b37c20f1",
+    "fayo-1149-scan-reasons.json": "b7fb3c5080cbe520d2d15087ce5553c100195812d29d54da667b0b428523e215",
+    "fayo-1149-pool-order.json": "96bc0e0bbab74cf6d041ac938743d4172eefbce2d13df95aab3358f5f442d566",
+    "fayo-1149-match-publication.json": "089324c529e869a9b26f494657445578e09b44ff62391370c4299ebdc686ddcb",
+    "fayo-1149-scan-detail-chain.json": "9f81309f8bd9f318cb1351d88ec2357d25b24f953fc11db6bccb5ba94284ff41"
+  },
+  "items": [
+    {
+      "id": "RT010",
+      "subject": "/api/decision-center 路由权限及异常边界 GET M",
+      "group": "决策到精选池",
+      "decision": "正式验收",
+      "finding": "原决策页路由按角色读取，历史查询拒绝匿名和查看。非法日期、缺代码、重复参数与错误方法隔离。1440、390 实点复盘页分别查 600884 未预筛及 000837 入池，两次断线均清除旧值，重试回到同一冻结凭据，原流水未变。",
+      "evidence": [
+        "fayo-1149-read-roles.json",
+        "fayo-1149-frozen-stage-route.json"
+      ],
+      "exception": "仅原混合权限 GET 及异常边界。未认定中央策略产出或接收端送达。390 触控模拟。"
+    },
+    {
+      "id": "FLOW03",
+      "subject": "判断到入池 · 核同一真实样本全链标识",
+      "group": "决策到精选池",
+      "decision": "正式验收",
+      "finding": "14:40:11 原盘中候选池 5582 行。000837 首选分支 60 分、门槛 58，原规则允许缺多日资金，兜底未触发。复盘原入口双宽从同版扫描定位 published 名单、策略、规则、输入、信号及冻结哈希，和未入预筛的 600884 区分。",
+      "evidence": [
+        "fayo-1149-frozen-stage-route.json",
+        "fayo-1149-scan-reasons.json",
+        "fayo-1149-pool-order.json",
+        "fayo-1149-match-publication.json",
+        "fayo-1149-scan-detail-chain.json"
+      ],
+      "exception": "仅签判断到实际候选池留档。原报价在判断时已超 15 秒，不作即时信号、收益起算、资金流入或全市场覆盖完整的证据。不是盘中重跑。"
+    }
+  ]
+}

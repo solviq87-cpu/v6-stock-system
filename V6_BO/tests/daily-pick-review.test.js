@@ -49,6 +49,59 @@ test('the actual native journal freezes once, retains changed and withdrawn sele
  assert.equal(corrected.counts.unknown,1);assert.equal(corrected.rows[0].windows[0].status,'conflict');
  assert.equal(readEvents(path.join(cfg.root,day)).filter(e=>e.data.type==='daily-pick-outcomes').length,2);
 });
+
+test('C37 WB-20261224-42 persists independent outcomes for a later freeze without changing the primary row',async t=>{
+ const cfg=setup(t),{frozenRevision}=require('../src/core/daily-pick-review');
+ const first=freezeBoard(cfg.root,board(),{now:at,authorize});
+ const changed=board(at+1000),decisionId='b'.repeat(64);
+ changed.cards[0].decisionId=decisionId;changed.cards[0].plan={...changed.cards[0].plan,decisionId,buyLow:10.8,buyHigh:11,target:13,stop:10};
+ changed.cards[0].quoteBasis.price=11;
+ const later=freezeBoard(cfg.root,changed,{now:at+1000,authorize});assert.notEqual(later.hash,first.hash);
+ const unfilled=frozenRevision({...cfg,code:'600000',revision:later.hash,now:at+1000});
+ assert.equal(unfilled.outcomeStatus,'missing');assert.equal(Object.hasOwn(unfilled,'windows'),false);
+ observe(cfg.workspaceRoot,{close:9.5});
+ const saved=dailyReview({...cfg,now:after+1000,save:true});
+ const receipt=readEvents(path.join(cfg.root,day)).find(e=>e.hash===saved.reviewHash);
+ const identities=receipt.data.facts.map(f=>f.slice(0,3));
+ assert.deepEqual(identities,[[first.hash,'600000','selected'],[later.hash,'600000','selected']]);
+ assert.equal(saved.rows.length,1);assert.equal(saved.counts.selected,1);assert.equal(saved.counts.down,1);
+ assert.equal(saved.rows[0].freezeHash,first.hash);assert.equal(saved.rows[0].price,10);
+ assert.deepEqual(saved.rows[0].versions,[first.hash,later.hash]);
+ assert.equal(saved.rows[0].windows[0].changePct,(9.5/10-1)*100);
+ const {reviewWindowText}=await import('../public/nova/daily-pick-review.mjs');
+ assert.match(reviewWindowText(saved.rows[0],saved.rows[0].windows[0]),/T\+1 2026-11-23.*原价变动 -5\.00%/);
+ const laterFact=receipt.data.facts.find(f=>f[0]===later.hash),laterWindow=laterFact[3][0];
+ assert.equal(laterWindow.status,'observed');assert.notEqual(laterWindow.changePct,saved.rows[0].windows[0].changePct);
+ assert.ok(Math.abs(laterWindow.changePct-(9.5/11-1)*100)<1e-8);
+ const revision=frozenRevision({...cfg,code:'600000',revision:later.hash,now:after+1000});
+ assert.equal(revision.price,11);assert.equal(revision.outcomeStatus,'available');assert.deepEqual(revision.windows,laterFact[3]);
+ const long=saved.diagnostics.horizonDiagnostics.horizons.find(h=>h.days===3);
+ assert.equal(long.selected.total,2);assert.equal(long.selected.pending,2);assert.equal(long.selected.statuses['missing-frozen-receipt'],undefined);
+ const reread=dailyReview({...cfg,now:after+2000});
+ assert.equal(reread.reviewHash,saved.reviewHash);assert.equal(reread.rows.length,1);assert.equal(reread.counts.selected,1);
+ assert.equal(reread.rows[0].freezeHash,first.hash);assert.deepEqual(reread.rows[0].windows[0],saved.rows[0].windows[0]);
+ assert.deepEqual(frozenRevision({...cfg,code:'600000',revision:later.hash,now:after+2000}).windows,laterFact[3]);
+});
+
+test('C37 WB-20261224-42 frozen revision rejects duplicate and malformed outcome facts',t=>{
+ const cfg=setup(t),{frozenRevision}=require('../src/core/daily-pick-review');
+ freezeBoard(cfg.root,board(),{now:at,authorize});
+ const changed=board(at+1000),decisionId='b'.repeat(64);changed.cards[0].decisionId=decisionId;changed.cards[0].plan.decisionId=decisionId;
+ const later=freezeBoard(cfg.root,changed,{now:at+1000,authorize});observe(cfg.workspaceRoot,{});
+ const saved=dailyReview({...cfg,now:after+1000,save:true}),journal=path.join(cfg.root,day);
+ const original=readEvents(journal).find(e=>e.hash===saved.reviewHash),duplicate=structuredClone(original.data);
+ duplicate.facts.push(structuredClone(duplicate.facts.find(f=>f[0]===later.hash)));
+ appendEvent(journal,'diagnostic',duplicate,{requestId:'c37_duplicate_fact',now:after+2000});
+ const disputed=frozenRevision({...cfg,code:'600000',revision:later.hash,now:after+2000});
+ assert.equal(disputed.outcomeStatus,'conflict');assert.equal(Object.hasOwn(disputed,'windows'),false);
+ assert.equal(dailyReview({...cfg,now:after+2000}).reviewHash,null);
+ const malformed=structuredClone(duplicate);malformed.facts=malformed.facts.filter(f=>f[0]!==later.hash);
+ malformed.facts.push([later.hash,'600000','selected',null]);
+ appendEvent(journal,'diagnostic',malformed,{requestId:'c37_malformed_fact',now:after+3000});
+ const unknown=frozenRevision({...cfg,code:'600000',revision:later.hash,now:after+3000});
+ assert.equal(unknown.outcomeStatus,'unknown');assert.equal(Object.hasOwn(unknown,'windows'),false);
+});
+
 test('lost sources, verified empty, no freeze and late snapshots stay distinct',t=>{
  const cfg=setup(t),b=emptyScan();
  assert.equal(dailyReview({...cfg,now:at}).counts,null);
@@ -524,6 +577,24 @@ test('private five-window path rechecks the full archive, orders touches by date
  assert.equal(later.reviewPaths[1].status,'conflict');assert.equal(later.reviewPaths[1].mfePct,undefined);
  assert.equal(later.windows[1].archiveHash,three.archiveHash);
  assert.equal(later.reviewPaths[0].status,'observed');
+ const {selectedCardRows,matchingRevision}=await import('../public/nova/daily-pick-review.mjs');
+ const card=(item,requested=day)=>selectedCardRows({status:'selected',day,counts:{selected:1},rows:[item]},requested);
+ const visible=card(row)[0];
+ assert.deepEqual(visible.windows.map(w=>w.value),[0,0,null,null,null]);
+ assert.equal(visible.price,10);
+ assert.equal(card(later)[0].windows[1].status,'conflict');
+ assert.equal(card(later)[0].windows[1].value,null);
+ assert.equal(card(row,target),null);
+ assert.equal(card({...row,freezeHash:'b'.repeat(64)}),null);
+ assert.equal(card({...row,price:null})[0].windows[0].value,null);
+ assert.equal(card({...row,price:11})[0].windows[0].value,null);
+ assert.equal(card({...row,windows:row.windows.slice(1)})[0].windows[0].status,'source-unavailable');
+ assert.equal(card({...row,windows:[...row.windows,row.windows[0]]})[0].windows[0].status,'conflict');
+ assert.equal(card({...row,windows:row.windows.slice().reverse()})[0].windows[0].value,0);
+ const revision={...row,status:'observed',day,revision:row.freezeHash};
+ assert.equal(matchingRevision(revision,day,row,row.freezeHash),true);
+ for(const patch of [{role:'blocked'},{day:target},{code:'000001'},{price:null}])
+  assert.equal(matchingRevision({...revision,...patch},day,row,row.freezeHash),false);
  const {reviewWindowText}=await import('../public/nova/daily-pick-review.mjs');
  assert.match(reviewWindowText(row,row.windows[1]),/^T\+3 2026-11-25 · 已回验 .* 收 10/);
  assert.match(reviewWindowText(later,later.windows[1]),/^T\+3 2026-11-25 · 多个原始版本冲突$/);
@@ -661,4 +732,138 @@ test('DTL control projection and diagnostics history enter readPickReviewResearc
   'case-reclassification-mismatch');
  assert.equal(buildHypothesisDraft(byCode['000001'],{...draft,budget:{maxTrials:21}}).reason,
   'trial-budget-exceeds-cap');
+});
+
+test('changed coverage evidence is frozen once through both scheduler and journal while reads stay idle',async t=>{
+ const cfg=setup(t),b=board();
+ b.cards=[];b.scan.status='incomplete';b.reasons=['原市场依据不足'];
+ const {createDailyPickRuntime}=require('../src/server/daily-pick-runtime');
+ let tickAt=at,calls=0;
+ const runtime=createDailyPickRuntime({enabled:()=>true,now:()=>tickAt,session:()=>({openDay:true,minute:610}),
+  decision:()=>b,options:()=>({}),job:async()=>{
+   calls++;freezeBoard(cfg.root,b,{now:tickAt,authorize});return {ok:true};
+  }});
+ const tick=async()=>{b.calculatedAt=tickAt;await runtime.tick();tickAt+=500;};
+ await tick();await tick();assert.equal(calls,1);
+ b.reasons=['候选尚未发布'];await tick();await tick();
+ b.blockedCounts={weather:2};await tick();
+ b.weather.missing=['breadth'];await tick();await tick();
+ assert.equal(calls,4);
+ const review=dailyReview({...cfg,now:tickAt});
+ assert.equal(review.status,'coverage-incomplete');
+ assert.equal(review.freezeCount,4);
+ assert.deepEqual(review.coverageGap.reasons,b.reasons);
+ assert.equal(review.coverageGap.freezeHash,review.lastFreezeHash);
+ const {coverageGapText}=await import('../public/nova/daily-pick-review.mjs');
+ assert.deepEqual(coverageGapText({...review,asOf:at}),[]);
+ assert.deepEqual(coverageGapText({...review,asOf:tickAt}).slice(1),b.reasons);
+});
+
+test('C23 and C37 share original central rows, hide subsequently withdrawn prices and never rewrite the receipt',async t=>{
+ const cfg=setup(t),code='600000',date=day,pick='/api/decision-center/pick-review';
+ const {runWorkspaceJob}=require('../src/server/research-workspace-job');
+ const {radarCardCheck}=await import('../public/nova/radar-card-check.mjs');
+ const {reviewCardFacts}=await import('../public/nova/review-card-facts.mjs');
+ const {hash}=freezeBoard(cfg.root,board(),{now:at,authorize});
+ observe(cfg.workspaceRoot,{close:10.5});
+ const saved=dailyReview({...cfg,now:after+100,save:true});
+ async function check(now){
+  const reply=await runWorkspaceJob({action:'daily-pick-read',day,now,root:cfg.root,workspaceRoot:cfg.workspaceRoot,centralOnly:true});
+  assert.equal(reply.ok,true,reply.error);
+  const raw={[pick]:reply},options={code,date};
+  const facts=radarCardCheck('C37',raw,options);
+  assert.deepEqual(reviewCardFacts('C23',raw,raw,options),facts);
+  // A fully closed final batch can include rejected and pending decisions.
+  // Neither count denotes a failed HTTP request or a pending T+1 review.
+  const decisionEntries=[
+   {code,status:'selected',qualified:true,decisionId:reply.result.rows[0].decisionId,identityStatus:'stable'},
+   {code:'600001',status:'rejected',qualified:true,decisionId:'b'.repeat(64),identityStatus:'stable',
+    exclusionKind:'held-position',frozenWeather:{day,status:'green',canConsider:true,missing:[]}},
+   {code:'600002',status:'pending',qualified:false,decisionId:null,identityStatus:'insufficient-evidence'}
+  ];
+  const {validateDecisionLedger}=require('../src/core/decision-ledger');
+  const decisionLedger=validateDecisionLedger({decisionEntries,scan:{examined:3,selected:1,unassessed:1,
+   qualified:2,blockedBeforeRanking:1},blockedKindCounts:{'held-position':1},reviewControls:[]});
+  assert.equal(decisionLedger.status,'ready');
+  const full={...reply.result,decisionLedger,decisionEntries};
+  const checkCard=result=>radarCardCheck('C37',{[pick]:{ok:true,result}},options);
+  assert.deepEqual(checkCard(full),facts);
+  for(const invalid of [{...full,rejected:true},{...full,decisionLedger:{...decisionLedger,rejected:2}},
+    {...full,decisionLedger:{...decisionLedger,locked:true}},
+    {...full,decisionEntries:decisionEntries.map(row=>({...row,denied:true}))}]){
+   assert.match(checkCard(invalid).join(' '),/暂无法核对/);
+  }
+  assert.equal(reply.result.reviewHash,saved.reviewHash);
+  return facts.join(' ');
+ }
+ const before=await check(after+150);
+ assert.match(before,/600000.*原参考价 10\.00 元/);
+ assert.ok(before.includes(hash));
+ assert.match(before,/T\+1 2026-11-23 相对冻结价 5\.00%.*T\+3 .*T\+5 .*T\+10 .*T\+20 /);
+ observe(cfg.workspaceRoot,{close:10.5,withdrawn:true},after+200);
+ const withdrawn=await check(after+250);
+ assert.doesNotMatch(withdrawn,/5\.00%|已回验 1 只/);
+ assert.match(withdrawn,/已回验 0 只.*未知 1 只.*T\+1 2026-11-23 原始日线证据无效/);
+ assert.equal(await check(after+150),before);
+});
+
+test('selected distributions retain flat prices and separate immature and disputed rows',async()=>{
+ const {selectedDistributions}=await import('../public/nova/daily-pick-review.mjs');
+ const rows=[-4,0,2,10,null,9,7].map((value,i)=>({windows:[{days:1,value,
+  status:i===6?'conflict':i===5?'pending-close':'observed'}]}));
+ const [one,three]=selectedDistributions(rows);
+ assert.deepEqual(one,{days:1,total:7,mature:4,up:2,upPct:50,pending:1,unknown:2,quartiles:[-1,1,4]});
+ assert.equal(three.unknown,7);
+ assert.equal(three.upPct,null);
+ assert.equal(three.quartiles,null);
+});
+
+test('C23 and C37 retain an unknown default day without accepting it for a dated request',async()=>{
+ const {selectedCardRows,reviewIdentityLines}=await import('../public/nova/daily-pick-review.mjs');
+ const absent={day:null,status:'calendar-unknown',rows:[],counts:null};
+ assert.deepEqual(selectedCardRows(absent),[]);
+ assert.equal(selectedCardRows(absent,'2026-12-21'),null);
+ assert.equal(selectedCardRows({...absent,rows:[{}]}),null);
+ assert.deepEqual(reviewIdentityLines(absent),['复盘日 未知','冻结状态 calendar-unknown','查阅截至 待核对']);
+ for(const asOf of [0,Date.now()+60000,'123'])
+  assert.equal(reviewIdentityLines({...absent,asOf})[2],'查阅截至 待核对');
+});
+
+test('WB-20261224-64 adverse opening auction provenance cannot become an observed Tuesday fact',()=>{
+ const {expectationGapReplay}=require('../src/core/expectation-gap-replay');
+ const {marketEvidenceAdverse}=require('../src/core/market-evidence-quality');
+ const tuesday='2026-11-24',cut=Date.parse(tuesday+'T09:30:00+08:00');
+ const print={code:'600000',day:tuesday,source:'腾讯逐笔成交与当日分时',
+  quoteAt:cut-300000,knownAt:cut-200,price:9,openPct:-7,lots:100,amountYuan:100000};
+ const pick={code:'600000',source:'tencent'};
+ const read=rows=>expectationGapReplay(pick,day,[target,tuesday],[],cut+1000,{rows,fingerprint:'a'.repeat(64)});
+ const clean=read([print]).stages[2];
+ assert.equal(marketEvidenceAdverse(print),false);
+ assert.equal(clean.label,'周二开盘');assert.equal(clean.status,'observed');
+ assert.equal(clean.facts.length,1);assert.equal(clean.facts[0].openingGapPct,-7);
+ assert.equal(clean.facts[0].archive,'a'.repeat(64));
+ // 原有三个已挡标记与干净行的行为不变
+ for(const patch of [{retracted:true},{sourceConflict:true},{simulated:true}]){
+  const stage=read([{...print,...patch}]).stages[2];
+  assert.equal(stage.status,'unavailable-at-cutoff',JSON.stringify(patch));
+  assert.deepEqual(stage.facts,[],JSON.stringify(patch));
+  assert.equal(stage.missing,'缺少当时已收到的唯一原始开盘撮合回执');
+ }
+ for(const patch of [{withdrawn:true},{evidenceStatus:'conflict'},{revoked:true},{expired:true},
+  {quoteRetractedAt:cut-1},{quoteWithdrawnAt:cut-1},{quoteStatus:'revoked'},
+  {superseded:true},{invalidatedAt:cut-1},{sourceConflict:'true'},{evidenceStatus:'expired'}]){
+  const tag=JSON.stringify(patch),row={...print,...patch};
+  assert.equal(marketEvidenceAdverse(row),true,tag);
+  const replay=read([row]),stage=replay.stages[2];
+  assert.equal(stage.label,'周二开盘');
+  assert.notEqual(stage.status,'observed',tag);
+  assert.equal(stage.status,'unavailable-at-cutoff',tag);
+  assert.deepEqual(stage.facts,[],tag);
+  assert.equal(stage.missing,'缺少当时已收到的唯一原始开盘撮合回执',tag);
+  assert.equal(replay.stages[3].status,'pending',tag);
+ }
+ // 不利行不牵连同一档案内的干净唯一原始回执
+ const mixed=read([{...print,withdrawn:true},print]).stages[2];
+ assert.equal(mixed.status,'observed');assert.equal(mixed.facts.length,1);
+ assert.equal(mixed.facts[0].openingGapPct,-7);
 });

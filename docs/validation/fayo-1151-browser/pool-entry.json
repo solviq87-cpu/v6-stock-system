@@ -1,0 +1,31 @@
+{
+  "archiveTime": 1797921820000,
+  "live": false,
+  "physicalDevice": false,
+  "views": [
+    {
+      "role": "edit",
+      "links": {
+        "auction": "/nova/index.html#/opportunities/auction",
+        "intraday": "/nova/index.html#/opportunities/intraday",
+        "wash": "/nova/index.html#/opportunities/wash",
+        "shortline": null,
+        "quant": "/nova/index.html#/opportunities/quant"
+      },
+      "mutations": [],
+      "nativeRead": true
+    },
+    {
+      "role": "view",
+      "links": {
+        "auction": null,
+        "intraday": null,
+        "wash": null,
+        "shortline": null,
+        "quant": null
+      },
+      "mutations": [],
+      "nativeRead": false
+    }
+  ]
+}

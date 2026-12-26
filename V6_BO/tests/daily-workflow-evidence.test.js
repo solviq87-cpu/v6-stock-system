@@ -71,3 +71,15 @@ test('the shared simulated execution clock stops at lunch and the start of the c
  }
  open=false;assert.equal(run({getHours:()=>10,getMinutes:()=>0}),false);
 });
+test('MD12 withdrawn minute cannot be restored from the shared trail by replay or reopening',async()=>{
+ const {createQuoteTrail}=await import('../public/nova/stock-timeline.js'),trail=createQuoteTrail();
+ const at=Date.parse(day+'T09:31:00+08:00');
+ const add=(price,quoteAt=at)=>trail.add({code,price,quoteAt,source:'a'},now);
+ add(10);add(11);add(10);
+ assert.equal(trail.read(code,day).get('a').size,0);
+ add(12,at+2000);
+ trail.quarantine(code,at);
+ assert.equal(trail.read(code,day).get('a').get('09:31').value,12);
+ trail.quarantine(code,at+2000);add(12,at+2000);
+ assert.equal(trail.read(code,day).get('a').size,0);
+});

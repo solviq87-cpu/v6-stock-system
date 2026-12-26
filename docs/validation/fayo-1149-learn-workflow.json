@@ -1,0 +1,360 @@
+{
+  "browser": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "FN011": {
+        "counts": {
+          "rule14": null,
+          "bazi": null,
+          "gpt": null,
+          "python": null
+        },
+        "source": "candidatePool-explicit-strategy-attribution",
+        "day": null,
+        "sourceRows": 0
+      },
+      "FN098": {
+        "total": 0,
+        "pending": 0,
+        "matured": 0,
+        "live": 0,
+        "backtest": 0,
+        "posthoc": 0,
+        "void": 0,
+        "invalid": 0,
+        "malformed": 0
+      },
+      "RT024_recovered": true,
+      "RT024": {
+        "ready": false,
+        "fusedN": 0
+      },
+      "FN100_recovered": true,
+      "FN100": {
+        "overall": "unconfigured",
+        "model": "disabled",
+        "inferenceVerified": false,
+        "productionReady": null,
+        "capacity": {
+          "scope": "declared-worker-v8-old-generation-only",
+          "active": 0,
+          "maxWorkers": 2,
+          "declaredOldGenerationSizeMb": 192,
+          "admitted": 1,
+          "rejected": 0,
+          "paused": false,
+          "hostCapacityCertified": false
+        }
+      },
+      "FN101": {
+        "overall": "unconfigured",
+        "model": "disabled",
+        "inferenceVerified": false,
+        "productionReady": null,
+        "capacity": {
+          "scope": "declared-worker-v8-old-generation-only",
+          "active": 0,
+          "maxWorkers": 2,
+          "declaredOldGenerationSizeMb": 192,
+          "admitted": 2,
+          "rejected": 0,
+          "paused": false,
+          "hostCapacityCertified": false
+        }
+      },
+      "FN099": {
+        "pending": 0,
+        "attempted": 0,
+        "fetched": 0,
+        "resolved": 0
+      },
+      "C32": {
+        "cardId": "C32",
+        "name": "模型运行与容量检测",
+        "routes": [
+          {
+            "path": "/api/research/learning-runtime",
+            "reason": "业务条件未满足 · 尚未配置研究模型，未执行学习"
+          },
+          {
+            "path": "/api/research/agent-status",
+            "reason": "已读取"
+          },
+          {
+            "path": "/api/research/capabilities",
+            "reason": "已读取"
+          }
+        ],
+        "facts": [
+          "私有研究服务未配置。",
+          "运行检查显示模型已停用，未验证推理。",
+          "读取时间 · 2026/12/20 19:54:24",
+          "研究试验 · 私有研究任务未配置",
+          "本地模型 · 未启用",
+          "推理验证 · 未验证",
+          "生产就绪 · 未验证",
+          "最近研究周期 · 无记录",
+          "本次服务进程内上次通过预检 · 无记录",
+          "研究后台工作进程 · 当前 0，准入上限 2 · 单次检查的 V8 老生代限额 192 MiB",
+          "下一步 · 配置私有研究任务"
+        ],
+        "fields": [],
+        "issues": 2,
+        "absent": [
+          "probeModel"
+        ],
+        "present": []
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "FN011": {
+        "counts": {
+          "rule14": null,
+          "bazi": null,
+          "gpt": null,
+          "python": null
+        },
+        "source": "candidatePool-explicit-strategy-attribution",
+        "day": null,
+        "sourceRows": 0
+      },
+      "RT052_recovered": true,
+      "privateUI": "learning actions disabled"
+    },
+    {
+      "role": "view",
+      "width": 1440,
+      "FN011": {
+        "counts": {
+          "rule14": null,
+          "bazi": null,
+          "gpt": null,
+          "python": null
+        },
+        "source": "candidatePool-explicit-strategy-attribution",
+        "day": null,
+        "sourceRows": 0
+      },
+      "privateUI": "learning tab withheld"
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "FN011": {
+        "counts": {
+          "rule14": null,
+          "bazi": null,
+          "gpt": null,
+          "python": null
+        },
+        "source": "candidatePool-explicit-strategy-attribution",
+        "day": null,
+        "sourceRows": 0
+      },
+      "FN098": {
+        "total": 0,
+        "pending": 0,
+        "matured": 0,
+        "live": 0,
+        "backtest": 0,
+        "posthoc": 0,
+        "void": 0,
+        "invalid": 0,
+        "malformed": 0
+      },
+      "RT024": {
+        "ready": false,
+        "fusedN": 0
+      },
+      "FN100": {
+        "overall": "unconfigured",
+        "model": "disabled",
+        "inferenceVerified": false,
+        "productionReady": null,
+        "capacity": {
+          "scope": "declared-worker-v8-old-generation-only",
+          "active": 0,
+          "maxWorkers": 2,
+          "declaredOldGenerationSizeMb": 192,
+          "admitted": 4,
+          "rejected": 0,
+          "paused": false,
+          "hostCapacityCertified": false
+        }
+      },
+      "FN101": {
+        "overall": "unconfigured",
+        "model": "disabled",
+        "inferenceVerified": false,
+        "productionReady": null,
+        "capacity": {
+          "scope": "declared-worker-v8-old-generation-only",
+          "active": 0,
+          "maxWorkers": 2,
+          "declaredOldGenerationSizeMb": 192,
+          "admitted": 5,
+          "rejected": 0,
+          "paused": false,
+          "hostCapacityCertified": false
+        }
+      },
+      "FN099": {
+        "pending": 0,
+        "attempted": 0,
+        "fetched": 0,
+        "resolved": 0
+      },
+      "C32": {
+        "cardId": "C32",
+        "name": "模型运行与容量检测",
+        "routes": [
+          {
+            "path": "/api/research/learning-runtime",
+            "reason": "业务条件未满足 · 尚未配置研究模型，未执行学习"
+          },
+          {
+            "path": "/api/research/agent-status",
+            "reason": "已读取"
+          },
+          {
+            "path": "/api/research/capabilities",
+            "reason": "已读取"
+          }
+        ],
+        "facts": [
+          "私有研究服务未配置。",
+          "运行检查显示模型已停用，未验证推理。",
+          "读取时间 · 2026/12/20 19:54:34",
+          "研究试验 · 私有研究任务未配置",
+          "本地模型 · 未启用",
+          "推理验证 · 未验证",
+          "生产就绪 · 未验证",
+          "最近研究周期 · 无记录",
+          "本次服务进程内上次通过预检 · 无记录",
+          "研究后台工作进程 · 当前 0，准入上限 2 · 单次检查的 V8 老生代限额 192 MiB",
+          "下一步 · 配置私有研究任务"
+        ],
+        "fields": [],
+        "issues": 2,
+        "absent": [
+          "probeModel"
+        ],
+        "present": []
+      }
+    }
+  ],
+  "denials": [
+    [
+      "/api/learn-status",
+      "anonymous",
+      "GET",
+      200
+    ],
+    [
+      "/api/learn-status",
+      "anonymous",
+      "POST",
+      200
+    ],
+    [
+      "/api/learn-status",
+      "view",
+      "GET",
+      200
+    ],
+    [
+      "/api/learn-status",
+      "view",
+      "POST",
+      200
+    ],
+    [
+      "/api/learn-fused",
+      "anonymous",
+      "GET",
+      200
+    ],
+    [
+      "/api/learn-fused",
+      "view",
+      "GET",
+      200
+    ],
+    [
+      "/api/research/learning-runtime",
+      "anonymous",
+      "GET",
+      200
+    ],
+    [
+      "/api/research/learning-runtime",
+      "anonymous",
+      "POST",
+      200
+    ],
+    [
+      "/api/research/learning-runtime",
+      "view",
+      "GET",
+      403
+    ],
+    [
+      "/api/research/learning-runtime",
+      "view",
+      "POST",
+      403
+    ],
+    [
+      "/api/reference-strategy-stats",
+      "anonymous",
+      "GET",
+      200
+    ]
+  ],
+  "malformedRequests": [
+    [
+      "/api/learn-fused",
+      "POST",
+      405
+    ],
+    [
+      "/api/learn-fused?force=1",
+      "GET",
+      400
+    ],
+    [
+      "/api/reference-strategy-stats",
+      "POST",
+      405
+    ],
+    [
+      "/api/reference-strategy-stats?limit=1",
+      "GET",
+      400
+    ],
+    [
+      "/api/research/learning-runtime?probeModel=true",
+      "GET",
+      400
+    ],
+    [
+      "/api/research/learning-runtime",
+      "POST",
+      400
+    ],
+    [
+      "/api/learn-status?force=1",
+      "GET",
+      200
+    ],
+    [
+      "/api/learn-status",
+      "POST",
+      200
+    ]
+  ],
+  "scope": "isolated original routes, no models or cross-day original signals mounted"
+}

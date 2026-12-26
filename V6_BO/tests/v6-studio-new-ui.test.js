@@ -64,7 +64,16 @@ test('V6 studio is responsive, accessible and does not include old terminal them
 
 test('isolated real HTTP serves prototypes and enforces read-only pinned snapshot authorization', {timeout:25000}, async t=>{
   // Keep the generated bars inside the fixture trading day, independent of the runner date.
-  const server=await createFixture({barEndAtLatestSession:true});t.after(()=>server.close());
+  const anchor='let _quantPicksCache = { ts: 0, data: null, busy: false };';
+  const input=fs.readFileSync(require.resolve('../server.js'),'utf8');
+  assert.ok(input.includes(anchor));
+  const serverSource=input.replace(anchor,anchor+`
+    for(const q of S.stocks){
+      Object.assign(q,{priceBasis:'unadjusted',preClose:10,volume:100000,volumeUnit:'lots'});
+      klineSet(q.code,{...S.klines.get(q.code),adjust:'qfq',src:'tx',frequency:'1d',volumeUnit:'lots',sharesPerLot:100});
+    }
+  `);
+  const server=await createFixture({serverSource,withQuoteClock:true,barEndAtLatestSession:true});t.after(()=>server.close());
   for(const url of ['/v6-studio.html','/v6-matches.html','/v6-research.html','/v6-validation.html','/v6-paper.html','/v6-market-radar.html',
     '/assets/v6-studio.css','/assets/v6-studio.js','/assets/v6-studio-areas.js','/assets/v6-market-radar.css','/assets/v6-market-radar.js']){
     const r=await server.request(url,'GET',null,'');assert.equal(r.status,200,url);assert.ok(r.raw.length>100,url);
@@ -75,9 +84,10 @@ test('isolated real HTTP serves prototypes and enforces read-only pinned snapsho
   let cursor='',id='',codes=[],signals=0;
   do{
     const d=(await server.request('/api/v6/matches?limit=37'+(cursor?'&cursor='+encodeURIComponent(cursor):''))).body;
-    assert.equal(d.ok,true);assert.equal(d.scope,'quant-picks-six-rules');assert.equal(d.completeForScope,true);
+    assert.equal(d.ok,true);assert.equal(d.scope,'quant-picks-six-rules');assert.equal(d.matchListComplete,true);assert.equal(d.completeForScope,false);assert.equal(d.scanCoverage.completeForScope,scanned.body.scanCoverage.completeForScope);
     assert.equal(d.coverage.fullMarketCertified,false);assert.equal(d.coverage.allStrategyEngines,false);
     assert.equal(d.coverage.rule5,'not-evaluated');if(id)assert.equal(d.snapshotId,id);id=d.snapshotId;
+    for(const row of d.items) assert.deepEqual(row.hitIds,['2','3']);
     codes.push(...d.items.map(x=>x.code));signals+=d.items.reduce((n,x)=>n+x.hit.length,0);cursor=d.nextCursor||'';
   }while(cursor);
   assert.equal(codes.length,250);assert.equal(new Set(codes).size,250);assert.equal(signals,500);

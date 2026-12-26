@@ -1,0 +1,123 @@
+{
+  "revision": "165e3820149877acedb0afb48b13a6391da6fbbd",
+  "packageHash": "2a6ad1f2693610e1d3f5c94ec0b63fd0ae228bedd0edf301eb88a3683e06e429",
+  "views": [
+    {
+      "entry": "/",
+      "width": 1440,
+      "firstRun": true,
+      "code": "600797",
+      "day": "2026-12-21",
+      "price": 9.45,
+      "snapshot": "bec29fb45c21c39f33df5a02",
+      "receipt": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+      "reasons": [
+        {
+          "id": 1,
+          "state": "miss",
+          "reason": "涨幅不在 (0%,7%]"
+        },
+        {
+          "id": 2,
+          "state": "hit",
+          "reason": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+        },
+        {
+          "id": 3,
+          "state": "miss",
+          "reason": "涨幅(3.1%,7%)、换手率倍数[0.7,1.92]、换手(4.5%,10%)"
+        },
+        {
+          "id": 4,
+          "state": "miss",
+          "reason": "换手率倍数>1.4、换手(5%,10%]、涨幅(3%,5%]"
+        },
+        {
+          "id": 5,
+          "state": "unknown",
+          "reason": "未取得同批主线板块归属"
+        },
+        {
+          "id": 6,
+          "state": "miss",
+          "reason": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+        }
+      ],
+      "risk": "历史成交分布近似不可用：外部参考价与历史价格的复权口径缺失或不一致，不能认定现价上方压力；不能推断真实持仓或成本；近10日上涨8日、下跌2日、平缓0日；上涨日均量/下跌日均量=1.17，当前量能规则未触发风险项；不代表真实资金净流入",
+      "hits": [
+        {
+          "id": "2",
+          "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+        }
+      ],
+      "returned": true
+    },
+    {
+      "entry": "/m",
+      "width": 390,
+      "firstRun": false,
+      "code": "600797",
+      "day": "2026-12-21",
+      "price": 9.45,
+      "snapshot": "bec29fb45c21c39f33df5a02",
+      "receipt": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc",
+      "reasons": [
+        {
+          "id": 1,
+          "state": "miss",
+          "reason": "涨幅不在 (0%,7%]"
+        },
+        {
+          "id": 2,
+          "state": "hit",
+          "reason": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+        },
+        {
+          "id": 3,
+          "state": "miss",
+          "reason": "涨幅(3.1%,7%)、换手率倍数[0.7,1.92]、换手(4.5%,10%)"
+        },
+        {
+          "id": 4,
+          "state": "miss",
+          "reason": "换手率倍数>1.4、换手(5%,10%]、涨幅(3%,5%]"
+        },
+        {
+          "id": 5,
+          "state": "unknown",
+          "reason": "未取得同批主线板块归属"
+        },
+        {
+          "id": 6,
+          "state": "miss",
+          "reason": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+        }
+      ],
+      "risk": "历史成交分布近似不可用：外部参考价与历史价格的复权口径缺失或不一致，不能认定现价上方压力；不能推断真实持仓或成本；近10日上涨8日、下跌2日、平缓0日；上涨日均量/下跌日均量=1.17，当前量能规则未触发风险项；不代表真实资金净流入",
+      "hits": [
+        {
+          "id": "2",
+          "text": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+        }
+      ],
+      "returned": true
+    }
+  ],
+  "scope": "isolated package copies, fresh browser per entry, external settings retained",
+  "productionTouched": false,
+  "portal": {
+    "port": 3000,
+    "nonLoopback": true,
+    "assets": {
+      "/": "99c717771414532510818b60b31d0a9e7a85b0190516cf26b7a28f0140c6f5a4",
+      "/m": "99c717771414532510818b60b31d0a9e7a85b0190516cf26b7a28f0140c6f5a4",
+      "/nova/tianshu.html": "99c717771414532510818b60b31d0a9e7a85b0190516cf26b7a28f0140c6f5a4",
+      "/nova/index.html": "7410af70fa7327b82ae84f175a42345e1133c256719825b7f493fe978894b121",
+      "/nova/close-scan-panel.mjs": "c2edcd336065b3bc76ba9fe9f33b23d05d509617dfa202f08b6ccb8c6104a690"
+    },
+    "allowedOrigin": 200,
+    "foreignOrigin": 403,
+    "anonymousLocked": true,
+    "ownerSessionTested": false
+  }
+}

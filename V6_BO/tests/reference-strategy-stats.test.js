@@ -2,6 +2,28 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildReferenceStrategyStats } = require('../src/ui/reference-strategy-stats');
+const { buildScanEvidence } = require('../src/core/candidate-scan-coverage');
+
+// A complete, source-rows-only scan funnel with a closed reconciliation and a
+// published count matching the candidate pool. Real same-day evidence for the
+// fixtures, not a relaxed gate: buildScanEvidence re-validates the funnel.
+function scanEvidenceFor(day, published) {
+  const coverage = {
+    expectedListed: null,
+    uniqueReceived: published,
+    positivePrices: published,
+    funnel: {
+      scored: published,
+      exclusions: {
+        'ambiguous-source-security': 0, 'price-unavailable': 0,
+        'not-prescreened': 0, 'not-scored': 0,
+        'outside-dated-listing': 0, 'listed-without-source-row': 0
+      },
+      stageTotal: published
+    }
+  };
+  return buildScanEvidence({ coverage, prescreened: published, published, day });
+}
 
 test('four strategy counts use explicit attribution only and deduplicate stock codes', () => {
   const result = buildReferenceStrategyStats([
@@ -41,4 +63,127 @@ test('mixed strategy identity formats conserve the attributed union and reject a
  assert.equal(result.explicitUnique,1);assert.equal(result.unresolvedRows,4);
  assert.equal(result.items.rule14.count,1);assert.equal(result.items.gpt.count,1);
  assert.equal(result.items.bazi.count,null);assert.equal(result.items.python.count,null);
+});
+
+test('conflicting strategy declarations are unresolved and only a complete scan is dated', () => {
+  const rows = [
+    {code:'600000', strategy:'rule14', strategyKey:'gpt'},
+    {code:'300001', strategyKey:'bazi', strategyName:'八字口诀'}
+  ];
+  const now = Date.parse('2026-12-18T10:00:00+08:00');
+  const scan = {day:'2026-12-18', snapshotVersion:'f'.repeat(64),
+    receivedAt:now-2000, finishedAt:now-1000, published:2,
+    scanEvidence:scanEvidenceFor('2026-12-18',2)};
+  const stats = buildReferenceStrategyStats(rows, now, {scan,sourceRows:2});
+  assert.equal(stats.day, scan.day);
+  assert.equal(stats.snapshotVersion, scan.snapshotVersion);
+  assert.equal(stats.scanFinishedAt, scan.finishedAt);
+  assert.equal(stats.unresolvedRows, 1);
+  assert.equal(stats.items.rule14.count, null);
+  assert.equal(stats.items.gpt.count, null);
+  assert.equal(stats.items.bazi.count, 1);
+  assert.equal(buildReferenceStrategyStats(rows.slice(0,1), now, {scan,sourceRows:2}).day, undefined);
+  assert.equal(buildReferenceStrategyStats(rows, now-1500, {scan,sourceRows:2}).day, undefined);
+});
+
+test('publication binds security and attribution together but permits later quote updates',()=>{
+ const rows=[{code:'600000',strategy:'rule14',price:10},{code:'000001',strategy:'bazi'}];
+ const now=Date.parse('2026-12-18T10:00:00+08:00');
+ const scan={published:2,day:'2026-12-18',receivedAt:now-2000,finishedAt:now-1000,
+  snapshotVersion:'b'.repeat(64),scanEvidence:scanEvidenceFor('2026-12-18',2),
+  strategyAttribution:buildReferenceStrategyStats(rows,now-3000)};
+ const read=items=>buildReferenceStrategyStats(items,now,{scan,sourceRows:2});
+ assert.equal(read([{...rows[0],price:11},rows[1]]).attributionBinding,'matched');
+ for(const change of [{code:'600001'},{strategy:'gpt'},{source:'python'}]){
+  const result=read([{...rows[0],...change},rows[1]]);
+  assert.equal(result.attributionBinding,'unverified');
+  assert.equal(result.day,undefined);
+  assert.equal(result.explicitUnique,null);
+  assert.equal(result.unresolvedRows,2);
+ }
+ assert.equal(buildReferenceStrategyStats([{...rows[0],source:'python'}]).explicitUnique,null);
+});
+
+test('dated native rule evidence is independent of the pool and rejects inconsistent receipts',async()=>{
+ const {readRulePublication}=require('../src/ui/reference-strategy-stats');
+ const rules=require('../myrules');
+ const date='2026-12-21',at=Date.parse(date+'T10:30:00+08:00');
+ const r=rules.evaluateOne({stock:{code:'600000',name:'样本',price:10},rows:[]});
+ Object.assign(r,{minHits:rules.DEFAULTS.minHits,tradeDate:date,historyThrough:date,historyReceivedAt:at-2,
+   inputSource:'em',historySource:'tx',receivedAt:at-1,evaluatedAt:at,canTrade:false,canNotify:false});
+ const p={date,evaluatedAt:at,canTrade:false,canNotify:false,scanned:1,evaluated:1,candidates:2,
+   withoutInputs:1,count:0,undecided:1,items:[],all:[r]};
+ const read=(myrules,day='20261221')=>readRulePublication({state:{myrules},meta:{snapshotFieldDays:{myrules:day}}},at);
+ const receipt=await read(p);
+ assert.equal(receipt.undecided,1);
+ assert.deepEqual(receipt.passed,[]);
+ assert.equal(await read(p,'20261218'),null);
+ for(const patch of [{simulated:true},{canNotify:true},{all:[{...r,minHits:1}]},{all:[{...r,canTrade:true}]},
+   {all:[{...r,historyReceivedAt:at+1}]},{withoutInputs:2},{count:1,undecided:0}]){
+  assert.equal(await read({...p,...patch}),null);
+ }
+ const changed=structuredClone(r);
+ changed.items.forEach((v,i)=>{v.unknown=false;v.ok=i===10;});
+ Object.assign(changed,{hitList:[11],missList:changed.items.filter(v=>!v.ok).map(v=>v.i),unknownList:[],
+  exclusionPending:false,hits:1,known:14,unknown:0,pass:true,verdict:'pass',excluded:[]});
+ assert.equal(await read({...p,undecided:0,count:1,all:[changed],items:[changed]}),null);
+});
+
+test('unchanged source hash cannot authenticate altered publication totals',()=>{
+ const rows=[{code:'600000',strategy:'rule14'}];
+ const now=Date.parse('2026-12-18T10:00:00+08:00');
+ const frozen=buildReferenceStrategyStats(rows,now-3000);
+ const scan={published:1,day:'2026-12-18',receivedAt:now-2000,finishedAt:now-1000,
+  snapshotVersion:'b'.repeat(64),scanEvidence:scanEvidenceFor('2026-12-18',1)};
+ for(const patch of [{asOf:now+1},{source:'other'},{explicitUnique:2},{unresolvedRows:1},
+  {items:{...frozen.items,rule14:{...frozen.items.rule14,count:2}}}]){
+  const result=buildReferenceStrategyStats(rows,now,{sourceRows:1,scan:{...scan,strategyAttribution:{...frozen,...patch}}});
+  assert.equal(result.attributionBinding,'unverified');
+  assert.equal(result.items.rule14.count,null);
+  assert.equal(result.unresolvedRows,1);
+ }
+});
+
+test('stale, forged or evidence-less scan receipts cannot be shown as verified attribution',()=>{
+ const rows=[{code:'600000',strategy:'rule14'}];
+ const readAt=Date.parse('2026-12-24T10:00:00+08:00');
+ const frozen=buildReferenceStrategyStats(rows,readAt-1000);
+ const clean={published:1,day:'2026-12-24',receivedAt:readAt-2000,finishedAt:readAt-1000,
+  snapshotVersion:'b'.repeat(64),scanEvidence:scanEvidenceFor('2026-12-24',1),
+  strategyAttribution:frozen};
+ const read=scan=>buildReferenceStrategyStats(rows,readAt,{scan,sourceRows:1});
+ const ok=read(clean);
+ assert.equal(ok.attributionBinding,'matched');
+ assert.equal(ok.day,'2026-12-24');
+ assert.equal(ok.snapshotVersion,clean.snapshotVersion);
+ assert.equal(ok.scanFinishedAt,clean.finishedAt);
+ for(const [name,patch] of [
+  ['future-receivedAt',{receivedAt:readAt+3600000}],
+  ['stale-day',{day:'2020-01-01'}],
+  ['invalid-finishedAt',{finishedAt:1}],
+  ['simulated',{simulated:true}],
+  ['sourceConflict',{sourceConflict:true}],
+  ['retracted',{retracted:true}],
+  ['ok-false',{ok:false}],
+  ['pending',{pending:true}],
+  ['missing-scanEvidence',{scanEvidence:undefined}],
+  ['published-mismatch',{scanEvidence:scanEvidenceFor('2026-12-24',2)}]
+ ]){
+  const result=read({...clean,...patch});
+  assert.notEqual(result.attributionBinding,'matched',name);
+  assert.equal(result.day,undefined,name);
+  assert.equal(result.snapshotVersion,undefined,name);
+  assert.equal(result.scanFinishedAt,undefined,name);
+ }
+ // A complete six-day-old receipt with matching frozen attribution must still
+ // not surface its old day or old snapshotVersion as verified.
+ const stale=Date.parse('2026-12-18T10:00:00+08:00');
+ const oldReceipt={published:1,day:'2026-12-18',receivedAt:stale-2000,finishedAt:stale-1000,
+  snapshotVersion:'a'.repeat(64),scanEvidence:scanEvidenceFor('2026-12-18',1),
+  strategyAttribution:buildReferenceStrategyStats(rows,stale-1000)};
+ const old=read(oldReceipt);
+ assert.notEqual(old.attributionBinding,'matched');
+ assert.equal(old.day,undefined);
+ assert.equal(old.snapshotVersion,undefined);
+ assert.equal(old.scanFinishedAt,undefined);
 });

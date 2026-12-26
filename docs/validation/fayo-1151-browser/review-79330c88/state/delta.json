@@ -1,0 +1,49 @@
+{
+  "candidate": {
+    "nova/card-audit.mjs": "5fcf05e0ab39e4cad0224faf661866ce2fc0367bea3ce4951e4c1f22a34f2bb7",
+    "nova/review-pool-contract.mjs": "634c82faf1b100d9a929186b4df1739140268739d1b8f7575ac1a82433f493ab",
+    "nova/market.js": "f0bec5348ed047895ac65407cbca8fa3cbf974ae4f4ea0b38fdb13c0d7fe98fb",
+    "nova/tianshu.html": "3e1dc165da4ae8aa1af83008cb8e68b048609a9d36dedd11ad0610b49adb86ff",
+    "sw.js": "bbbf04fa671822dcd237ab78316e19b117679b6c006cc63a9313316e5965858e"
+  },
+  "base": "79330c887717589ad616d877f7855ad2f4033106",
+  "cardAudit": "5fcf05e0ab39e4cad0224faf661866ce2fc0367bea3ce4951e4c1f22a34f2bb7",
+  "previous": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "sha256": {
+    "matrix.py": "b31df10a184b2f3fb332f4cc5a95af9fcaeb781c1ae5a109a96ddc8ac10c9a7a",
+    "matrix.sh": "49405e4a6769ec0231d8a11c11ec20a92735ef8ce13448a77e1eb2d158214e1e",
+    "matrix.json": "6b02556f7f55abc128bc19a1c1ee6b6315ec3aae72aec632ef4be4b53ffef024",
+    "delta.py": "b253374f55108414c87804d26884237be20f1c6104554697164bc59d8122e4ea",
+    "../matrix.json": "27891661e3d3d6098e24286d094ce0ebdf935fff3f6110e4be77a8ea06315e98",
+    "../checks.json": "a73ad4ec39fb15d76c8d0a491ecc3c3bbe66a72244f04e7a3cba0f72442c2c9d"
+  },
+  "modes": [
+    {
+      "mode": "offline",
+      "paths": 66,
+      "affectedStates": {
+        "missing": 205
+      },
+      "delta": []
+    },
+    {
+      "mode": "503",
+      "paths": 66,
+      "affectedStates": {
+        "missing": 205
+      },
+      "delta": []
+    },
+    {
+      "mode": "real",
+      "paths": 66,
+      "affectedStates": {
+        "ok": 79,
+        "ok-null": 6,
+        "missing": 120
+      },
+      "delta": []
+    }
+  ],
+  "scope": "仅补核 card-audit.mjs 变动影响下的诊断页故障矩阵。保持相同证券和原始行情，表中位次按卡片、路径、字段对齐。无实发、交易或签收。"
+}

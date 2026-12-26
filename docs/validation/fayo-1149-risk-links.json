@@ -1,0 +1,73 @@
+{
+  "symbol": "603228",
+  "scope": "real archived news, disposable simulated position only",
+  "journalHash": "a398ebb3b23b2132031ad63d860d6e9bf5ac59beacc126dc37aba5988aeb4496",
+  "events": 486,
+  "account": "pool",
+  "revision": 3,
+  "anonymousAndViewerDenied": true,
+  "separateAccountAndCode": true,
+  "unchangedJournal": true,
+  "notifications": 0,
+  "trade": false,
+  "screens": [
+    {
+      "width": 1440,
+      "journalAt": 1797939669334,
+      "riskAt": 1797939669542,
+      "rows": [
+        {
+          "eventHash": "355e04a67240419f71e782cdf3f6c50ec83c89596523e4b5c7c2c63d4c8f1b84",
+          "root": "news/holding/8583313ea8f9c69a32d85fc3fca3afd53ca16014de61ef7ccb21db93b8c0c356",
+          "knownAt": 1797921188664,
+          "publishedAt": 1797853466000,
+          "receivedAt": 1797921188664,
+          "publisher": "eastmoney-fast-news",
+          "revision": "81e6f270679abdb74f48920f480ece91b7e5ad8ca53bb7dddc2002109fe7de14",
+          "sourceId": "202612213960391362",
+          "status": "unknown"
+        },
+        {
+          "eventHash": "5b76959258da9b4555e8095e3cd778b91ab9b1a4aba04ba5e36e9fcd1315a0dd",
+          "root": "news/holding/bba94a66595442596219a4dd86b5734ed116ecc22b37157a9e174d2f12913834",
+          "knownAt": 1797921188664,
+          "publishedAt": 1797868989000,
+          "receivedAt": 1797921188664,
+          "publisher": "eastmoney-fast-news",
+          "revision": "7876df3acd21ab3752d5a4e7321280982b758c58d3556c4d636f3fab23e84bde",
+          "sourceId": "202612213960556435",
+          "status": "unknown"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "journalAt": 1797939672792,
+      "riskAt": 1797939672959,
+      "rows": [
+        {
+          "eventHash": "355e04a67240419f71e782cdf3f6c50ec83c89596523e4b5c7c2c63d4c8f1b84",
+          "root": "news/holding/8583313ea8f9c69a32d85fc3fca3afd53ca16014de61ef7ccb21db93b8c0c356",
+          "knownAt": 1797921188664,
+          "publishedAt": 1797853466000,
+          "receivedAt": 1797921188664,
+          "publisher": "eastmoney-fast-news",
+          "revision": "81e6f270679abdb74f48920f480ece91b7e5ad8ca53bb7dddc2002109fe7de14",
+          "sourceId": "202612213960391362",
+          "status": "unknown"
+        },
+        {
+          "eventHash": "5b76959258da9b4555e8095e3cd778b91ab9b1a4aba04ba5e36e9fcd1315a0dd",
+          "root": "news/holding/bba94a66595442596219a4dd86b5734ed116ecc22b37157a9e174d2f12913834",
+          "knownAt": 1797921188664,
+          "publishedAt": 1797868989000,
+          "receivedAt": 1797921188664,
+          "publisher": "eastmoney-fast-news",
+          "revision": "7876df3acd21ab3752d5a4e7321280982b758c58d3556c4d636f3fab23e84bde",
+          "sourceId": "202612213960556435",
+          "status": "unknown"
+        }
+      ]
+    }
+  ]
+}

@@ -45,6 +45,21 @@ function createRejectionAudit(file,options={}){
  const store=require('./segmented-audit-store').createSegmentedAuditStore(file,options);
  function append({action,input,reasonCodes,policyVersion,revision,valuation,riskInput,at}){return store.append({at,action,request:businessView(input),inputFingerprint:hash(input??null),valuationFingerprint:valuation?hash(valuation):null,policyVersion:policyVersion||null,accountRevision:revision||null,reasonCodes,riskInput:safeRisk(riskInput)});}
  function review({afterSequence=0,limit=500}={}){return summarizeRejectionPage(store.read({afterSequence,limit}),afterSequence);}
- return {append,read:store.read,review,rotate:store.rotate,storageFiles:store.storageFiles};
+ // Scan the verified chain once, including rotated segments. Do not infer
+ // a request's trading day from the audit write clock.
+ function forTradeDay(day){
+  let count=0,undated=0;
+  const rows=[];
+  const proof=store.scan({maxReadBytes:4*1024*1024,maxEvents:10000,maxElapsedMs:100,visit:e=>{
+   const d=e.request?.tradeDate;
+   if(!d||!require('./a-share-calendar').isAShareCalendarDate(d)){undated++;return;}
+   if(d!==day)return;
+   count++;
+   if(rows.length<100)rows.push({sequence:e.sequence,orderId:e.request.orderId,symbol:e.request.symbol,
+     tradeDate:d,reasonCodes:e.reasonCodes,fingerprint:e.fingerprint});
+  }});
+  return {count,undated,rows,head:proof.head,total:proof.total};
+ }
+ return {append,read:store.read,review,forTradeDay,rotate:store.rotate,storageFiles:store.storageFiles};
 }
 module.exports={createRejectionAudit,summarizeRejectionPage};

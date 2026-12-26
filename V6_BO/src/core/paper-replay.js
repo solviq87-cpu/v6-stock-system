@@ -151,4 +151,5 @@ function replayPaperAccount(history,settings={}){
  report.accountReconciliation.mode='offline-paper-replay-read-only';report.accountReconciliation.canTrade=false;
  return report;
 }
-module.exports={replayPaperAccount,auditPaperReplayProvenance};
+const {bind:bindRun}=require('../strategy/strategy-run');
+module.exports={replayPaperAccount:bindRun(replayPaperAccount),auditPaperReplayProvenance};

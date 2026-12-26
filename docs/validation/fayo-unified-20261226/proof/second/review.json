@@ -1,0 +1,120 @@
+{
+  "ops": "6da56fdc24e758923c54addc844ae8515038d559",
+  "business": "5d152f790b450e57abe7c43c61638549b9793f23",
+  "startUTC": "2026-12-26T09:56:43.564918+00:00",
+  "python": "3.12.14",
+  "node": "v22.23.4",
+  "scope": "local seccomp, loopback, smoke mode, synthetic settings and declared position; no private volumes or remote operations",
+  "opsHelpers": {
+    "offline_drill.py": "98302833749f2f706c2ebeda77001f2f67ca92a96f357adca9dc1bd67a060e5e",
+    "snapshot_receipt.py": "d0d42fe50a82095df377a535919375d6b06e7e0a879f79c359c22e874d8a44aa",
+    "fayo-secure-backup.cjs": "4f8f041d58b6cc6d9da23296f971032f7676152ad48bdc464ea15d6a3bf15831"
+  },
+  "inherited": {
+    "server": "9ded5b29fe42781df49b594fd39c4fbb29647ea23326fd68fdac4025e26173fb",
+    "appVer": "20261217ao",
+    "files": 2200,
+    "previousReceipt": "3673603c74bfcf6d129dedc42ae72da0ab3684e5b4585e2ac20a475c4311eeb5",
+    "previousOnlyProductionUnverified": [
+      "production_status",
+      "guardian_status",
+      "deploy_identity",
+      "feishu_send_receipts",
+      "verify_backup_any",
+      "data_continuity",
+      "runtime_identity"
+    ]
+  },
+  "app": {
+    "appVer": "20261217ao",
+    "revision": 1,
+    "strategy": "9cc0d7892c7e7d63415f1605e9350e493fa3902c6aec6b4c6ac8310f30c04e8a",
+    "candidateServerSha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+  },
+  "protectedBefore": [
+    "access.json",
+    "access.json.guard",
+    "config.json",
+    "config.json.guard",
+    "holdings.json",
+    ".holdings_ops.json",
+    "data/order-accounts/pre.json",
+    "data/order-accounts/pool.json",
+    "stats.json",
+    "changes_state.json",
+    "server.js",
+    "src/core/strategy-engine.js",
+    "config/research-calendar-2027.json",
+    "src/core/wb129-learning-ledger.cjs",
+    "public/nova/tianshu.html"
+  ],
+  "syntheticBusiness": {
+    "declarationRevision": "6bbd0e217c12f37145eed5e1089b5acdd51ba88d0f76ad26e1f1b0ebf0ce1335",
+    "positions": 1,
+    "permissionFlags": [
+      false,
+      false
+    ],
+    "learningCounts": {
+      "total": 0,
+      "pending": 0,
+      "matured": 0,
+      "live": 0,
+      "backtest": 0,
+      "posthoc": 0,
+      "void": 0,
+      "invalid": 0,
+      "malformed": 0
+    },
+    "learningOperation": "idle"
+  },
+  "originalSnapshotVerifier": {
+    "accepted": false,
+    "reason": "unreviewed program revision",
+    "approvedProgramDigests": 2,
+    "sourceUnchanged": true
+  },
+  "byteRestore": {
+    "files": 3539,
+    "tree": "a5dff47e2a7e0149d21a19289f3e150c1c298edb4b292a839f9643abc007be4e",
+    "diffCountBeforeBoot": 0,
+    "backedUpBytes": 16755298,
+    "archiveSha256": "e316c6deab7765c75309ab266d049fc318dec0580c11325023d032f5685056b9"
+  },
+  "readback": {
+    "originalPasswordAndExistingDeviceRecords": true,
+    "strategyAndConfigEqual": true,
+    "newTemporaryLogins": 2,
+    "declaredHoldingEqual": true,
+    "learningStatusEqual": true,
+    "protectedRecordsUnchangedExceptExpectedLogins": true,
+    "sourceUnchanged": true
+  },
+  "externalSettings": {
+    "emptyAccepted": false,
+    "completeAccepted": true
+  },
+  "businessOnlyLedger": {
+    "available": false,
+    "reason": "WB129 学习日报留账需要真实档案根目录"
+  },
+  "companionInputs": {
+    "docs/validation/fayo-wb128-real-verification-20261226.json": "312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5",
+    "docs/validation/fayo-wb122-real-market-input-20261225.json": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+    "docs/validation/fayo-wb124-phoenix-backend-interface-20261225.json": "2b845f8e4fd8221b5db5cb8d683d42b6452808ea310612951810dbc68bf9a3d5",
+    "docs/validation/fayo-c22-six-strategy-backtest-20261220.json": "0d4f9267acb61a5833cdbe7d894f13fb82da822f4c1deb4fa97d57042adfb2db"
+  },
+  "ledgerWithSeparateArchive": {
+    "available": true,
+    "days": 109,
+    "first": "2026-07-20",
+    "last": "2026-12-25",
+    "clock": "historical-diagnostic-clock",
+    "actualLearningCompletedAt": null,
+    "promotions": 0,
+    "formalChange": false
+  },
+  "compatibilityVerified": true,
+  "releaseAuthorized": false,
+  "endUTC": "2026-12-26T09:57:07.315941+00:00"
+}

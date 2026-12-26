@@ -1,0 +1,125 @@
+{
+  "day": "2026-12-22",
+  "history": "5447f109c521261f8a639aaac04924a6e234be6dff59b7603f41a4a12366f362",
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "reads": [
+        {
+          "mode": "boot",
+          "status": 200,
+          "version": null,
+          "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
+          "snapshot": "0e68cff9016f842566b44e8f",
+          "day": "2026-12-22",
+          "injected": false
+        },
+        {
+          "mode": "normal",
+          "status": 200,
+          "version": null,
+          "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
+          "snapshot": "0e68cff9016f842566b44e8f",
+          "day": "2026-12-22",
+          "injected": false,
+          "snapshotClockLines": []
+        },
+        {
+          "mode": "disconnect",
+          "injected": true
+        },
+        {
+          "mode": "503",
+          "injected": true
+        },
+        {
+          "mode": "restore",
+          "status": 200,
+          "version": null,
+          "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
+          "snapshot": "0e68cff9016f842566b44e8f",
+          "day": "2026-12-22",
+          "injected": false,
+          "snapshotClockLines": []
+        }
+      ],
+      "warnings": [
+        "重点行情刷新 未完成，请核对状态 · 保留值已过期，自动重试已暂停",
+        "重点行情刷新 未完成，请核对状态 · 保留值已过期，自动重试已暂停"
+      ]
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "reads": [
+        {
+          "mode": "boot",
+          "status": 200,
+          "version": null,
+          "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
+          "snapshot": "0e68cff9016f842566b44e8f",
+          "day": "2026-12-22",
+          "injected": false
+        },
+        {
+          "mode": "normal",
+          "status": 200,
+          "version": null,
+          "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
+          "snapshot": "0e68cff9016f842566b44e8f",
+          "day": "2026-12-22",
+          "injected": false,
+          "snapshotClockLines": []
+        },
+        {
+          "mode": "disconnect",
+          "injected": true
+        },
+        {
+          "mode": "503",
+          "injected": true
+        },
+        {
+          "mode": "restore",
+          "status": 200,
+          "version": null,
+          "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
+          "snapshot": "0e68cff9016f842566b44e8f",
+          "day": "2026-12-22",
+          "injected": false,
+          "snapshotClockLines": []
+        }
+      ],
+      "warnings": [
+        "重点行情刷新 未完成，请核对状态 · 保留值已过期，自动重试已暂停",
+        "重点行情刷新 未完成，请核对状态 · 保留值已过期，自动重试已暂停"
+      ]
+    }
+  ],
+  "live": false,
+  "physicalDevice": false,
+  "injected": [
+    "disconnect",
+    "503"
+  ],
+  "notifications": 0
+}

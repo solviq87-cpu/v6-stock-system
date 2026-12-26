@@ -1,0 +1,114 @@
+{
+  "id": "WB-20261224-30",
+  "phase": "①基线与P0修复",
+  "scope": "使用既有生成器续签Service Worker预缓存内容哈希，恢复缓存名与当前资产字节绑定；不改APP_VER、预缓存清单、资产或生成器",
+  "baseline": {
+    "head": "2f471335ebca0a196e79811e0dce322316b6e6ba",
+    "headId": "WB-20261224-29",
+    "parent": "ddb184e1f5e7e9ae9c145730857a5cb1e7780204",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/sw-cache-version.test.js",
+    "tests": 5,
+    "pass": 3,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 383.1786,
+    "actualEmbeddedHash": "47e36c6d505c",
+    "expectedContentHash": "220d2191c27b",
+    "failures": [
+      "committed sw.js hash matches precache content：嵌入哈希不等于当前内容哈希",
+      "CLI --check以非零退出拒绝过期哈希，因而无法执行后续不写文件断言"
+    ],
+    "boundary": "失败为本地确定性内容哈希门，不涉及权限、锁、符号链接、外部网络或真实账户"
+  },
+  "rootCause": {
+    "drift": "public/sw.js仍嵌入47e36c6d505c，而当前APP_VER、worker逻辑、PRECACHE列表及全部预缓存资产按既有算法得到220d2191c27b，缓存名已过期",
+    "risk": "若不续签，预缓存内容变化可能继续沿用旧缓存名，削弱安装更新与旧缓存清理的身份边界",
+    "decision": "按源码注释运行既有scripts/sw-cache-version.js --write，仅更新生成哈希，不手改业务逻辑或放宽校验"
+  },
+  "implementation": {
+    "file": "V6_BO/public/sw.js",
+    "blobBefore": "4fdfd648abc4a29c7a02f22a25896eb9d79040a0",
+    "blobAfter": "956d0427267310a828bca7ec34d8a38d71673f8e",
+    "changedLines": 1,
+    "change": "CACHE_NAME后缀由47e36c6d505c续签为220d2191c27b",
+    "generator": "node scripts/sw-cache-version.js --write",
+    "appVerChanged": false,
+    "precacheListChanged": false,
+    "assetsChanged": [],
+    "assertionsRemovedOrRelaxed": 0
+  },
+  "verification": {
+    "after": {
+      "command": "node --test V6_BO/tests/sw-cache-version.test.js V6_BO/tests/research-cache-version-parity.test.js",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 379.1534
+    },
+    "independentCheck": {
+      "command": "node scripts/sw-cache-version.js --check",
+      "status": "pass",
+      "output": "sw cache hash current: 220d2191c27b",
+      "writes": false
+    },
+    "coveredBehavior": [
+      "提交树嵌入哈希与当前预缓存内容一致，CLI --check通过且不写文件",
+      "改变任一预缓存资产、入口shell或worker逻辑都会改变内容哈希，不变树保持确定性",
+      "渲染新哈希后再次计算结果不变，不会自我递增收尾",
+      "缺失预缓存资产继续失败关闭，入口别名及查询参数映射保持原合同",
+      "官方原生入口、服务与worker继续使用同一APP_VER=20261217ao，旧版恢复页及双版本控制器迁移断言保持通过"
+    ],
+    "syntax": {
+      "swNodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-30后重跑完整npm test；8项联合结果不改写WB-18完整Windows失败汇总",
+    "browserGeometryAndRealDevices": "未执行Chromium九视口、真机、离线安装或视觉验证；本批证据为真实生成器、CLI及文件字节合同"
+  },
+  "unchanged": {
+    "generator": {
+      "file": "V6_BO/scripts/sw-cache-version.js",
+      "blobBeforeAndAfter": "75c9ce05301566be00bbb18ab3e1a07783d744b9"
+    },
+    "appVer": "20261217ao",
+    "precacheAssetsAndList": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-30独立提交将缓存名恢复为旧47e36c6d505c，仅用于回退本批；先逆序回退后续依赖，保留修前3/5、修后8/8及独立--check证据"
+}

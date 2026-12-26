@@ -1,0 +1,137 @@
+{
+  "utc": "2026-12-26T10:47:57.287Z",
+  "sha": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+  "source": {
+    "code": "600000",
+    "strategy": "箱体突破",
+    "isEvent": true,
+    "signalDay": "2026-09-30",
+    "entryDay": "2026-10-08",
+    "entryOpen": 9.45,
+    "netReturnPctByHorizon": {
+      "1": 2.5355,
+      "5": 2.0064,
+      "10": 2.1122
+    },
+    "caliber": "structural-fact"
+  },
+  "conflict": {
+    "code": "601318",
+    "open": 52.91
+  },
+  "cases": [
+    {
+      "name": "unknown-strategy",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "wrong-extra-strategy-in-archive",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "array-as-strategy",
+      "want": 1,
+      "got": 1,
+      "first": {
+        "strategy": "箱体突破",
+        "samples": 1,
+        "meanNetReturnPct": 2.0064,
+        "rank": 1
+      },
+      "met": true
+    },
+    {
+      "name": "null-row",
+      "want": 1,
+      "got": 1,
+      "first": {
+        "strategy": "箱体突破",
+        "samples": 1,
+        "meanNetReturnPct": 2.0064,
+        "rank": 1
+      },
+      "met": true
+    },
+    {
+      "name": "null-source",
+      "want": 1,
+      "got": 1,
+      "first": {
+        "strategy": "箱体突破",
+        "samples": 1,
+        "meanNetReturnPct": 2.0064,
+        "rank": 1
+      },
+      "met": true
+    },
+    {
+      "name": "wrong-stock-absent",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "wrong-stock-present",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "wrong-entry-price",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "wrong-5d-return",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "wrong-source-day",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "wrong-fee",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "partial",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "different-event",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    },
+    {
+      "name": "unknown-code-and-source",
+      "want": 0,
+      "got": 0,
+      "first": null,
+      "met": true
+    }
+  ]
+}

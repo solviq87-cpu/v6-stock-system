@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('nod
 const {createFixture}=require('./v6-studio-fixture');
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 // Original native maintenance, HTTP, authority files and full server restarts.
-// All opening records and the one projection fault are isolated test inputs.
+// All opening records and projection faults are isolated test inputs.
 async function checkPaperMaintenance({browser,output}){
  const results=[],pageErrors=[],externalRequests=[],source=fs.readFileSync(path.join(__dirname,'../../server.js'),'utf8');
  const now=Date.parse('2026-12-01T10:30:00+08:00'),buyAt=Date.parse('2026-11-30T10:30:00+08:00');
@@ -24,7 +24,12 @@ async function checkPaperMaintenance({browser,output}){
    const prefix='process.env.V6_ORDER_ACCOUNTS_DIR='+JSON.stringify(accounts)+';\nrequire("node:fs").writeFileSync(require("node:path").join(__dirname,"paper.json"),'+JSON.stringify(JSON.stringify(seed))+');\n';
    const anchor='refreshPaperAuthority();\nfunction savePaper(';
    assert.equal(source.split(anchor).length,2);
-   const injected=projectionFault?source.replace(anchor,"refreshPaperAuthority();\nPAPER.pool.positions['600000'].basis=900;\nfunction savePaper("):source;
+   const fault=projectionFault==='incomplete'
+     ? "PAPER.pool.tradesDropped=1;PAPER.pre.trades[0].side='未知';"
+     : projectionFault==='conflicts'
+     ? "PAPER.pool.trades=[];PAPER.pre.trades.unshift("+JSON.stringify(ghost)+");PAPER.pre.cash-=500;"
+     : "PAPER.pool.positions['600000'].basis=900;";
+   const injected=projectionFault?source.replace(anchor,"refreshPaperAuthority();\n"+fault+"\nfunction savePaper("):source;
    fixture=await createFixture({count:2,clockFile,serverSource:prefix+injected});
   };
   const openPage=async(token=fixture.token,role='edit')=>{
@@ -61,12 +66,36 @@ async function checkPaperMaintenance({browser,output}){
     await controls.getByRole('button',{name:labels[operation],exact:true}).click();const review=page.getByRole('alertdialog');await review.waitFor();assert.equal(submitted.length,beforeCount,'preview must not submit');
     const [response]=await Promise.all([page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/paper'&&r.request().postDataJSON()?.action===operation&&r.request().postDataJSON()?.account===key),review.getByRole('button',{name:'确认执行',exact:true}).click()]);
     const body=await response.json();assert.equal(response.status(),200);assert.equal(body.ok,accepted,JSON.stringify(body));assert.equal(submitted.length,beforeCount+1);
-    if(accepted){assert.equal(body.changed,changed);await review.waitFor({state:'detached'});}
-    else{assert.equal(body.changed,undefined);assert.ok(body.error);await review.getByText(body.error,{exact:true}).waitFor();await review.getByRole('button',{name:'取消',exact:true}).click();}
+    if(accepted){assert.equal(body.changed,changed);await review.waitFor({state:'detached'});await page.getByText(body.msg+' · ',{exact:false}).filter({hasText:'已回读核对'}).first().waitFor();}
+    else{assert.equal(body.changed,undefined);assert.ok(body.error);await review.waitFor({state:'detached'});await page.getByText(body.error,{exact:false}).filter({hasText:'请核对最新账本，勿重复提交'}).first().waitFor();}
     const fresh=await fixture.request('/api/paper');assert.equal(fresh.body.ok,true);
     return {body,paper:fresh.body.paper[key],status:response.status()};
    };
    const cancel=await maintenance('pool');await cancel.getByRole('button',{name:labels.archivePhantomTrades,exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'取消',exact:true}).click();assert.equal(submitted.length,0);same(initial);
+   // Hold the account GET, open a newer preview, then let the real response
+   // and score read finish. Keep the original explicit cancel and write tests.
+   const region=page.locator('.fy-region').filter({has:page.locator('[data-paper-maintenance="pool"]')}).last();
+   const slow=await maintenance('pool');
+   let release,intercepted;
+   const gate=new Promise(resolve=>{release=resolve;});
+   const pending=new Promise(resolve=>{intercepted=resolve;});
+   await page.route('**/api/paper',async route=>{
+    intercepted(route.request().method());
+    await gate;await route.continue();
+   },{times:1});
+   const waitForRead=page.waitForRequest(r=>r.method()==='GET'&&new URL(r.url()).pathname==='/api/paper');
+   try{
+    await pane('pool').getByRole('button',{name:'刷新账户',exact:true}).click();
+    await waitForRead;
+    assert.equal(await pending,'GET');
+    assert.equal(await region.getAttribute('aria-busy'),'true');
+    await slow.getByRole('button',{name:labels.archivePhantomTrades,exact:true}).click();
+    await page.getByRole('alertdialog',{name:'归档未匹配的流水'}).waitFor();
+   }finally{release();}
+   await page.locator('.fy-region[aria-busy="false"]').filter({has:page.locator('[data-paper-maintenance="pool"]')}).waitFor();
+   const kept=page.getByRole('alertdialog',{name:'归档未匹配的流水'});
+   await kept.getByRole('button',{name:'取消',exact:true}).click();
+   assert.equal(submitted.length,0);same(initial);
    const cost=await action('pre','repairPositions',false);same(initial);assert.equal(cost.paper.positions.find(p=>p.code==='600001').basis,2000);assert.deepEqual(book('pre'),original.pre);
    results.push({id:'paper.repairPositions',scenario:'conflicting-cost-rejected',width,httpStatus:cost.status,businessAccepted:false,revision:book('pre').revision,cash:book('pre').account.cash,shares:200,basis:2000,originalTradesAndArchivePreserved:true,authorityAndCompatibilityBytesUnchanged:true,nativeConfirmation:true});
    const quantity=await action('pool','repairPositions',false);same(initial);assert.equal(quantity.paper.positions.find(p=>p.code==='600000').shares,100);assert.deepEqual(book('pool'),original.pool);
@@ -96,6 +125,25 @@ async function checkPaperMaintenance({browser,output}){
    const restarted=(await fixture.request('/api/paper')).body.paper;assert.equal(restarted.pool.positions[0].basis,1005);assert.equal(restarted.pool.positions[0].shares,100);assert.equal(restarted.pool.cash,98995);assert.equal(restarted.pre.positions[0].basis,2000);assert.deepEqual(book('pool'),afterRepair);assert.deepEqual(book('pre'),original.pre);
    page=await openPage();await pane('pool').getByText('隔离持仓600000',{exact:true}).first().waitFor();await pane('pre').getByText('隔离持仓600001',{exact:true}).first().waitFor();
    results.push({id:'paper.maintenance.restart',width,fullOriginalServiceRestarts:2,staleCompatibilityFileDidNotReplaceAuthority:true,originalArchiveAndTradesPersisted:true,nativeHoldingsVisible:true,revision:afterRepair.revision,authoritySha256:hash(finalBytes.pool)});
+   await closePage();await fixture.close();fixture=null;
+   await start('conflicts');page=await openPage();submitted=[];page.on('request',count);
+   const snapshot=bytes();
+   for(const [key,scenario] of [['pool','missing-trades'],['pre','trial-cash-mismatch']]){
+    const rejected=await action(key,'archivePhantomTrades',false);
+    assert.match(rejected.body.error,/归档未执行/);same(snapshot);
+    assert.equal(rejected.paper.tradesTotal,key==='pool'?0:2);
+    results.push({id:'paper.archivePhantomTrades',width,scenario,httpStatus:rejected.status,businessAccepted:false,nativeRejection:true,authorityAndCompatibilityBytesUnchanged:true});
+   }
+   await closePage();await fixture.close();fixture=null;
+   await start('incomplete');page=await openPage();submitted=[];page.on('request',count);
+   const incomplete=bytes();
+   for(const [key,scenario] of [['pool','truncated-history'],['pre','unknown-side']]){
+    for(const operation of Object.keys(labels)){
+     const rejected=await action(key,operation,false);
+     assert.match(rejected.body.error,/未执行维护/);same(incomplete);
+     results.push({id:'paper.'+operation,width,scenario,httpStatus:rejected.status,businessAccepted:false,nativeRejection:true,authorityAndCompatibilityBytesUnchanged:true});
+    }
+   }
    await closePage();
   }finally{await context?.close();await fixture?.close();fs.rmSync(dir,{recursive:true,force:true});}
  }

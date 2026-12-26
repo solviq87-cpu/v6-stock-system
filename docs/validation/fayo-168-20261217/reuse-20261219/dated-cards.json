@@ -1,0 +1,2840 @@
+{
+  "tradeDay": "2026-12-18",
+  "cards": 40,
+  "contractCards": 22,
+  "noteCards": 12,
+  "noEvidenceCards": [
+    "C20",
+    "C21",
+    "C26",
+    "C34",
+    "C35",
+    "C36"
+  ],
+  "uniqueContractBindings": 268,
+  "uniqueReadBindings": 181,
+  "verificationScope": "dated-offline-review",
+  "checkedAt": 1797686555212,
+  "canNotify": false,
+  "canTrade": false,
+  "perCardIndicatorSum": 297,
+  "valued": 38,
+  "rawValued": 42,
+  "uniqueRawValuedBindings": 27,
+  "uniqueValuedBindings": 26,
+  "cardsWithNoIndicators": [
+    "C04",
+    "C10",
+    "C14",
+    "C19",
+    "C20",
+    "C21",
+    "C22",
+    "C26",
+    "C27",
+    "C28",
+    "C29",
+    "C30",
+    "C31",
+    "C32",
+    "C34",
+    "C35",
+    "C36",
+    "C39"
+  ],
+  "missing": 255,
+  "undecided": 4,
+  "notePresent": 0,
+  "noteAbsent": 31,
+  "reachedCards": [
+    "C01",
+    "C02",
+    "C05",
+    "C06",
+    "C17",
+    "C38"
+  ],
+  "fullyValuedCards": [
+    "C05"
+  ],
+  "byVerdict": {
+    "invalid": 5,
+    "missing": 16,
+    "blocked-no-contract": 17,
+    "wiring-complete-offline": 1,
+    "local-only": 1
+  },
+  "fedRoutes": [
+    "/api/analyze",
+    "/api/kline",
+    "/api/search",
+    "/api/state"
+  ],
+  "responseVerifiedCards": 0,
+  "signoffDelta": 0,
+  "perCard": [
+    {
+      "cardId": "C01",
+      "name": "刷新与时点状态胶囊",
+      "tier": "simple",
+      "evidenceLevel": "contract",
+      "verdict": "invalid",
+      "indicators": {
+        "total": 27,
+        "valued": 4,
+        "rawValued": 5,
+        "rawValuedFields": [
+          "/api/state marketClock.day",
+          "/api/state marketClock.trading",
+          "/api/state snapshotDay",
+          "/api/state dashboard.observedAt",
+          "/api/state dashboard.indices[]"
+        ],
+        "missing": 22,
+        "undecided": 1,
+        "valuedFields": [
+          "/api/state marketClock.day",
+          "/api/state marketClock.trading",
+          "/api/state snapshotDay",
+          "/api/state dashboard.indices[]"
+        ],
+        "missingFields": [
+          "/api/state snapshotSchemaVersion",
+          "/api/state sessionRole",
+          "/api/state dashboard.mood.upRatio",
+          "/api/state dashboard.rows[]",
+          "/api/state opportunityRadar.items[]",
+          "/api/state external.items.margin.note",
+          "/api/state external.items.margin.rzBalance",
+          "/api/state external.items.margin.rqBalance",
+          "/api/state external.items.margin.totalBalance",
+          "/api/state external.items.margin.date",
+          "/api/state external.items.margin.partial",
+          "/api/state external.items.margin.sourceQuoteAt",
+          "/api/state closeSession",
+          "/api/state closeSession.cards",
+          "/api/state configRevisionHint",
+          "/api/diag ok",
+          "/api/diag at",
+          "/api/diag ts",
+          "/api/diag backoff",
+          "/api/diag dayGuard",
+          "/api/diag financial",
+          "/api/diag notificationArchive.receiverDeliveryCertified"
+        ],
+        "undecidedFields": [
+          "/api/state dashboard.observedAt(stale)"
+        ]
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 2,
+        "fed": [
+          "/api/state"
+        ],
+        "unfed": [
+          "/api/diag"
+        ],
+        "withoutContractFields": [],
+        "skipped": []
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [
+          "/api/state=sina-free+tencent-free"
+        ],
+        "quoteAt": [
+          1797581661000
+        ]
+      },
+      "reached": true,
+      "fullyValued": false,
+      "gapReasons": [
+        "后端诊断/就绪真值，行情源无"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C02",
+      "name": "市场脉冲",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "invalid",
+      "indicators": {
+        "total": 20,
+        "valued": 4,
+        "rawValued": 5,
+        "rawValuedFields": [
+          "/api/state marketClock.day",
+          "/api/state marketClock.trading",
+          "/api/state snapshotDay",
+          "/api/state dashboard.observedAt",
+          "/api/state dashboard.indices[]"
+        ],
+        "missing": 15,
+        "undecided": 1,
+        "valuedFields": [
+          "/api/state marketClock.day",
+          "/api/state marketClock.trading",
+          "/api/state snapshotDay",
+          "/api/state dashboard.indices[]"
+        ],
+        "missingFields": [
+          "/api/state snapshotSchemaVersion",
+          "/api/state sessionRole",
+          "/api/state dashboard.mood.upRatio",
+          "/api/state dashboard.rows[]",
+          "/api/state opportunityRadar.items[]",
+          "/api/state external.items.margin.note",
+          "/api/state external.items.margin.rzBalance",
+          "/api/state external.items.margin.rqBalance",
+          "/api/state external.items.margin.totalBalance",
+          "/api/state external.items.margin.date",
+          "/api/state external.items.margin.partial",
+          "/api/state external.items.margin.sourceQuoteAt",
+          "/api/state closeSession",
+          "/api/state closeSession.cards",
+          "/api/state configRevisionHint"
+        ],
+        "undecidedFields": [
+          "/api/state dashboard.observedAt(stale)"
+        ]
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 2,
+        "fed": [
+          "/api/state"
+        ],
+        "unfed": [
+          "/api/mobile-digest"
+        ],
+        "withoutContractFields": [
+          "/api/mobile-digest"
+        ],
+        "skipped": []
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [
+          "/api/state=sina-free+tencent-free"
+        ],
+        "quoteAt": [
+          1797581661000
+        ]
+      },
+      "reached": true,
+      "fullyValued": false,
+      "gapReasons": [
+        "state 其余字段（会话角色/情绪广度/候选行/两融/收盘会话/配置版本）须后端快照，3 股样本不冒充全市场广度"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C03",
+      "name": "机会池（七池）",
+      "tier": "simple",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 65,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 65,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/quant-picks items[]",
+          "/api/quant-picks count",
+          "/api/quant-picks boardFallback",
+          "/api/quant-picks note",
+          "/api/quant-picks items[].currentCardObservation.quote",
+          "/api/quant-picks marketFrozen",
+          "/api/quant-picks freezeUnavailable",
+          "/api/quant-picks snapshotRetained",
+          "/api/quant-picks snapshotDay",
+          "/api/auction-resonance items[]",
+          "/api/auction-resonance count",
+          "/api/auction-resonance boardFallback",
+          "/api/auction-resonance note",
+          "/api/auction-resonance items[].currentCardObservation.quote",
+          "/api/auction-resonance marketFrozen",
+          "/api/auction-resonance freezeUnavailable",
+          "/api/auction-resonance snapshotRetained",
+          "/api/auction-resonance snapshotDay",
+          "/api/intraday-strong items[]",
+          "/api/intraday-strong count",
+          "/api/intraday-strong boardFallback",
+          "/api/intraday-strong note",
+          "/api/intraday-strong items[].currentCardObservation.quote",
+          "/api/intraday-strong marketFrozen",
+          "/api/intraday-strong freezeUnavailable",
+          "/api/intraday-strong snapshotRetained",
+          "/api/intraday-strong snapshotDay",
+          "/api/wash-trend items[]",
+          "/api/wash-trend count",
+          "/api/wash-trend boardFallback",
+          "/api/wash-trend note",
+          "/api/wash-trend marketFrozen",
+          "/api/wash-trend freezeUnavailable",
+          "/api/wash-trend snapshotRetained",
+          "/api/wash-trend snapshotDay",
+          "/api/preseal day",
+          "/api/preseal sealedN",
+          "/api/preseal preN",
+          "/api/preseal preRate",
+          "/api/preseal items[].code",
+          "/api/preseal items[].via",
+          "/api/preseal items[].result",
+          "/api/preseal marketFrozen",
+          "/api/preseal freezeUnavailable",
+          "/api/preseal snapshotRetained",
+          "/api/preseal snapshotDay",
+          "/api/shortline candidates[]",
+          "/api/shortline generatedAt",
+          "/api/shortline timing",
+          "/api/shortline cycle",
+          "/api/shortline marketFrozen",
+          "/api/shortline freezeUnavailable",
+          "/api/shortline snapshotRetained",
+          "/api/shortline snapshotDay",
+          "/api/v6/matches snapshotId",
+          "/api/v6/matches totalScanned",
+          "/api/v6/matches totalStocks",
+          "/api/v6/matches totalSignals",
+          "/api/v6/matches hasMore",
+          "/api/v6/matches nextCursor",
+          "/api/v6/matches items[]",
+          "/api/v6/matches items[].hit[].id",
+          "/api/v6/matches items[].hit[].text",
+          "/api/v6/matches completeForScope",
+          "/api/v6/matches liveCertified"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 7,
+        "fed": [],
+        "unfed": [
+          "/api/quant-picks",
+          "/api/auction-resonance",
+          "/api/intraday-strong",
+          "/api/wash-trend",
+          "/api/preseal",
+          "/api/shortline",
+          "/api/v6/matches"
+        ],
+        "withoutContractFields": [],
+        "skipped": [
+          {
+            "path": "/api/wash-trend",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/preseal",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/shortline",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "池成员资格/信号/雷达判定为后端真源，真实报价不能冒充入选"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C04",
+      "name": "竞价复盘",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "code",
+          "date",
+          "signal",
+          "outcome"
+        ]
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/auction-log",
+          "/api/auction-review",
+          "/api/review-detail"
+        ],
+        "withoutContractFields": [
+          "/api/auction-log",
+          "/api/auction-review",
+          "/api/review-detail"
+        ],
+        "skipped": []
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "策略/回测/竞价/源码/发布真值须主工程契约与后端回包"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C05",
+      "name": "全局搜索",
+      "tier": "simple",
+      "evidenceLevel": "contract",
+      "verdict": "wiring-complete-offline",
+      "indicators": {
+        "total": 5,
+        "valued": 5,
+        "rawValued": 5,
+        "rawValuedFields": [
+          "/api/search items[]",
+          "/api/search items[].code",
+          "/api/search items[].name",
+          "/api/search items[].price",
+          "/api/search items[].pct"
+        ],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [
+          "/api/search items[]",
+          "/api/search items[].code",
+          "/api/search items[].name",
+          "/api/search items[].price",
+          "/api/search items[].pct"
+        ],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 1,
+        "fed": [
+          "/api/search"
+        ],
+        "unfed": [],
+        "withoutContractFields": [],
+        "skipped": []
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [
+          "/api/search=sina-free（样本范围=本次取数代码）"
+        ],
+        "quoteAt": [
+          1797582600000
+        ]
+      },
+      "reached": true,
+      "fullyValued": true,
+      "gapReasons": [],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C06",
+      "name": "个股详情",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "invalid",
+      "indicators": {
+        "total": 25,
+        "valued": 17,
+        "rawValued": 17,
+        "rawValuedFields": [
+          "/api/analyze code",
+          "/api/analyze name",
+          "/api/analyze price",
+          "/api/analyze pct",
+          "/api/analyze asOf",
+          "/api/analyze ma.ma5",
+          "/api/analyze ma.ma10",
+          "/api/analyze ma.ma20",
+          "/api/kline code",
+          "/api/kline rows[].date",
+          "/api/kline rows[].open",
+          "/api/kline rows[].close",
+          "/api/kline rows[].high",
+          "/api/kline rows[].low",
+          "/api/kline rows[].volume",
+          "/api/kline n",
+          "/api/kline dataQuality.priceBasis"
+        ],
+        "missing": 8,
+        "undecided": 0,
+        "valuedFields": [
+          "/api/analyze code",
+          "/api/analyze name",
+          "/api/analyze price",
+          "/api/analyze pct",
+          "/api/analyze asOf",
+          "/api/analyze ma.ma5",
+          "/api/analyze ma.ma10",
+          "/api/analyze ma.ma20",
+          "/api/kline code",
+          "/api/kline rows[].date",
+          "/api/kline rows[].open",
+          "/api/kline rows[].close",
+          "/api/kline rows[].high",
+          "/api/kline rows[].low",
+          "/api/kline rows[].volume",
+          "/api/kline n",
+          "/api/kline dataQuality.priceBasis"
+        ],
+        "missingFields": [
+          "/api/analyze flowWhy",
+          "/api/analyze paperHidden",
+          "/api/kline rows[].amount",
+          "/api/kline hasMore",
+          "/api/kline nextEnd",
+          "/api/kline dataQuality.learningEligible",
+          "/api/kline dataQuality.quoteAt",
+          "/api/kline dataQuality.amountMethod"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 4,
+        "fed": [
+          "/api/analyze",
+          "/api/kline"
+        ],
+        "unfed": [
+          "/api/kline-marks",
+          "/api/stock-news-risk"
+        ],
+        "withoutContractFields": [
+          "/api/kline-marks",
+          "/api/stock-news-risk"
+        ],
+        "skipped": []
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [
+          "/api/analyze=sina-free+tencent-daily",
+          "/api/kline=tencent-daily（量手转股）"
+        ],
+        "quoteAt": [
+          1797579298000,
+          1797579298000
+        ]
+      },
+      "reached": true,
+      "fullyValued": false,
+      "gapReasons": [
+        "该路由其余字段（资金流解释/分页/成交额/新闻风险等）新浪腾讯免费源无真值：日K无成交额不估算"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C07",
+      "name": "自动推送偏好与实发",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 21,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 21,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/config revision",
+          "/api/config writable",
+          "/api/config investmentAssistant",
+          "/api/config cfgSet",
+          "/api/config cfgRange",
+          "/api/holdings items[]",
+          "/api/holdings valuationStatus",
+          "/api/holdings summary.capital",
+          "/api/holdings summary.positionPct",
+          "/api/holdings summary.market",
+          "/api/holdings summary.profit",
+          "/api/holdings cfg.maxPosPct",
+          "/api/holdings cfg.stopPct",
+          "/api/holdings cfg.reducePct",
+          "/api/holdings cfg.takePct",
+          "/api/holdings brokerVerified",
+          "/api/holdings canTrade",
+          "/api/fast-stock-moves/watch items[].code",
+          "/api/fast-stock-moves/watch items[].name",
+          "/api/fast-stock-moves/watch items[].condition",
+          "/api/fast-stock-moves/watch limit"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 4,
+        "fed": [],
+        "unfed": [
+          "/api/config",
+          "/api/holdings",
+          "/api/fast-stock-moves/watch",
+          "/api/investment-assistant"
+        ],
+        "withoutContractFields": [
+          "/api/investment-assistant"
+        ],
+        "skipped": [
+          {
+            "path": "/api/config",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/holdings",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/fast-stock-moves/watch",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/investment-assistant",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "配置/偏好/助手运行态须后端回包",
+        "持仓/风控/模拟盘账本须后端（不操作真实账户）",
+        "池成员资格/信号/雷达判定为后端真源，真实报价不能冒充入选"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C08",
+      "name": "持仓资产簿",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 12,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 12,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/holdings items[]",
+          "/api/holdings valuationStatus",
+          "/api/holdings summary.capital",
+          "/api/holdings summary.positionPct",
+          "/api/holdings summary.market",
+          "/api/holdings summary.profit",
+          "/api/holdings cfg.maxPosPct",
+          "/api/holdings cfg.stopPct",
+          "/api/holdings cfg.reducePct",
+          "/api/holdings cfg.takePct",
+          "/api/holdings brokerVerified",
+          "/api/holdings canTrade"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 2,
+        "fed": [],
+        "unfed": [
+          "/api/holdings",
+          "/api/holdings/ops"
+        ],
+        "withoutContractFields": [
+          "/api/holdings/ops"
+        ],
+        "skipped": [
+          {
+            "path": "/api/holdings",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/holdings/ops",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "持仓/风控/模拟盘账本须后端（不操作真实账户）"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C09",
+      "name": "风控巡检",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 12,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 12,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/holdings items[]",
+          "/api/holdings valuationStatus",
+          "/api/holdings summary.capital",
+          "/api/holdings summary.positionPct",
+          "/api/holdings summary.market",
+          "/api/holdings summary.profit",
+          "/api/holdings cfg.maxPosPct",
+          "/api/holdings cfg.stopPct",
+          "/api/holdings cfg.reducePct",
+          "/api/holdings cfg.takePct",
+          "/api/holdings brokerVerified",
+          "/api/holdings canTrade"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/holdings",
+          "/api/risk-workbench",
+          "/api/risk-workbench/alerts"
+        ],
+        "withoutContractFields": [
+          "/api/risk-workbench",
+          "/api/risk-workbench/alerts"
+        ],
+        "skipped": [
+          {
+            "path": "/api/holdings",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/risk-workbench",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/risk-workbench/alerts",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "持仓/风控/模拟盘账本须后端（不操作真实账户）"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C10",
+      "name": "模拟盘",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "sim",
+          "paper.pool",
+          "paper.pre"
+        ]
+      },
+      "routes": {
+        "total": 4,
+        "fed": [],
+        "unfed": [
+          "/api/paper",
+          "/api/paper/ledger",
+          "/api/paper/execution-score",
+          "/api/paper/execution-report"
+        ],
+        "withoutContractFields": [
+          "/api/paper",
+          "/api/paper/ledger",
+          "/api/paper/execution-score",
+          "/api/paper/execution-report"
+        ],
+        "skipped": [
+          {
+            "path": "/api/paper",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/paper/ledger",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/paper/execution-score",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/paper/execution-report",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "持仓/风控/模拟盘账本须后端（不操作真实账户）"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C11",
+      "name": "推送记录与回执",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 5,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 5,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/push-log log[]",
+          "/api/push-log count",
+          "/api/push-log shown",
+          "/api/push-log sentToday",
+          "/api/push-log result"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/push-log",
+          "/api/investment-assistant/history",
+          "/api/test-push"
+        ],
+        "withoutContractFields": [
+          "/api/investment-assistant/history",
+          "/api/test-push"
+        ],
+        "skipped": [
+          {
+            "path": "/api/push-log",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/investment-assistant/history",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/test-push",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "推送记录/实发回执须真实通道，未实发不冒充",
+        "配置/偏好/助手运行态须后端回包"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C12",
+      "name": "检测中心",
+      "tier": "simple",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 7,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 7,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/diag ok",
+          "/api/diag at",
+          "/api/diag ts",
+          "/api/diag backoff",
+          "/api/diag dayGuard",
+          "/api/diag financial",
+          "/api/diag notificationArchive.receiverDeliveryCertified"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 1,
+        "fed": [],
+        "unfed": [
+          "/api/diag"
+        ],
+        "withoutContractFields": [],
+        "skipped": []
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "后端诊断/就绪真值，行情源无"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C13",
+      "name": "身份与访问",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 6,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 6,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/lock/status role",
+          "/api/lock/status hasPassword",
+          "/api/lock/status hasViewPassword",
+          "/api/lock/status hasBoundPhone",
+          "/api/lock/status boundPhone",
+          "/api/lock/status appVer"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/lock/status",
+          "/api/lock/unlock",
+          "/api/lock/trust"
+        ],
+        "withoutContractFields": [
+          "/api/lock/unlock",
+          "/api/lock/trust"
+        ],
+        "skipped": [
+          {
+            "path": "/api/lock/unlock",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/lock/trust",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "身份/会话/设备真值须服务端，禁止本地伪造"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C14",
+      "name": "口令安全（修改密码）",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "ticket",
+          "otpToken"
+        ]
+      },
+      "routes": {
+        "total": 4,
+        "fed": [],
+        "unfed": [
+          "/api/lock/change",
+          "/api/lock/forgot",
+          "/api/lock/otp-delivery",
+          "/api/lock/verify-code"
+        ],
+        "withoutContractFields": [
+          "/api/lock/change",
+          "/api/lock/forgot",
+          "/api/lock/otp-delivery",
+          "/api/lock/verify-code"
+        ],
+        "skipped": [
+          {
+            "path": "/api/lock/change",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/lock/forgot",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/lock/otp-delivery",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/lock/verify-code",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "身份/会话/设备真值须服务端，禁止本地伪造"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C15",
+      "name": "设备授权与管理",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 5,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 5,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/lock/devices items[].id",
+          "/api/lock/devices items[].role",
+          "/api/lock/devices items[].ts",
+          "/api/lock/devices items[].idleLeftHours",
+          "/api/lock/devices viewIdleHours"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 5,
+        "fed": [],
+        "unfed": [
+          "/api/lock/devices",
+          "/api/lock/pending-list",
+          "/api/lock/pending-approve",
+          "/api/lock/revoke",
+          "/api/auth/code"
+        ],
+        "withoutContractFields": [
+          "/api/lock/pending-list",
+          "/api/lock/pending-approve",
+          "/api/lock/revoke",
+          "/api/auth/code"
+        ],
+        "skipped": [
+          {
+            "path": "/api/lock/devices",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/lock/pending-list",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/lock/pending-approve",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/lock/revoke",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/auth/code",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "身份/会话/设备真值须服务端，禁止本地伪造"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C16",
+      "name": "找回手机",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 3,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 3,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/lock/phone bound",
+          "/api/lock/phone masked",
+          "/api/lock/phone ownershipVerified"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 4,
+        "fed": [],
+        "unfed": [
+          "/api/lock/phone",
+          "/api/lock/bind-phone",
+          "/api/lock/forgot",
+          "/api/lock/verify-code"
+        ],
+        "withoutContractFields": [
+          "/api/lock/bind-phone",
+          "/api/lock/forgot",
+          "/api/lock/verify-code"
+        ],
+        "skipped": [
+          {
+            "path": "/api/lock/phone",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/lock/bind-phone",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/lock/forgot",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/lock/verify-code",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "身份/会话/设备真值须服务端，禁止本地伪造"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C17",
+      "name": "板块主线与指数",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "invalid",
+      "indicators": {
+        "total": 20,
+        "valued": 4,
+        "rawValued": 5,
+        "rawValuedFields": [
+          "/api/state marketClock.day",
+          "/api/state marketClock.trading",
+          "/api/state snapshotDay",
+          "/api/state dashboard.observedAt",
+          "/api/state dashboard.indices[]"
+        ],
+        "missing": 15,
+        "undecided": 1,
+        "valuedFields": [
+          "/api/state marketClock.day",
+          "/api/state marketClock.trading",
+          "/api/state snapshotDay",
+          "/api/state dashboard.indices[]"
+        ],
+        "missingFields": [
+          "/api/state snapshotSchemaVersion",
+          "/api/state sessionRole",
+          "/api/state dashboard.mood.upRatio",
+          "/api/state dashboard.rows[]",
+          "/api/state opportunityRadar.items[]",
+          "/api/state external.items.margin.note",
+          "/api/state external.items.margin.rzBalance",
+          "/api/state external.items.margin.rqBalance",
+          "/api/state external.items.margin.totalBalance",
+          "/api/state external.items.margin.date",
+          "/api/state external.items.margin.partial",
+          "/api/state external.items.margin.sourceQuoteAt",
+          "/api/state closeSession",
+          "/api/state closeSession.cards",
+          "/api/state configRevisionHint"
+        ],
+        "undecidedFields": [
+          "/api/state dashboard.observedAt(stale)"
+        ]
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 3,
+        "fed": [
+          "/api/state"
+        ],
+        "unfed": [
+          "/api/decision-sector-context",
+          "/api/reference-indexes"
+        ],
+        "withoutContractFields": [
+          "/api/decision-sector-context",
+          "/api/reference-indexes"
+        ],
+        "skipped": []
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [
+          "/api/state=sina-free+tencent-free"
+        ],
+        "quoteAt": [
+          1797581661000
+        ]
+      },
+      "reached": true,
+      "fullyValued": false,
+      "gapReasons": [
+        "state 其余字段（会话角色/情绪广度/候选行/两融/收盘会话/配置版本）须后端快照，3 股样本不冒充全市场广度"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C18",
+      "name": "ETF 及大资金",
+      "tier": "simple",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 5,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 5,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/research/deep/capital-policy result",
+          "/api/research/deep/capital-policy result.mode",
+          "/api/research/deep/capital-policy result.researchOnly",
+          "/api/research/deep/capital-policy result.canNotify",
+          "/api/research/deep/capital-policy result.canTrade"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 1,
+        "fed": [],
+        "unfed": [
+          "/api/research/deep/capital-policy"
+        ],
+        "withoutContractFields": [],
+        "skipped": [
+          {
+            "path": "/api/research/deep/capital-policy",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C19",
+      "name": "政策事件与新闻公告",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "symbol",
+          "asOf",
+          "offset",
+          "limit",
+          "retrievalCoverage"
+        ]
+      },
+      "routes": {
+        "total": 2,
+        "fed": [],
+        "unfed": [
+          "/api/research/news-evidence",
+          "/api/stock-news-risk"
+        ],
+        "withoutContractFields": [
+          "/api/research/news-evidence",
+          "/api/stock-news-risk"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/news-evidence",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数",
+        "该路由其余字段（资金流解释/分页/成交额/新闻风险等）新浪腾讯免费源无真值：日K无成交额不估算"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C20",
+      "name": "策略竞争",
+      "tier": "complex",
+      "evidenceLevel": "none",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/strategy/dashboard",
+          "/api/reference-strategy-stats",
+          "/api/reference-strategy-research"
+        ],
+        "withoutContractFields": [
+          "/api/strategy/dashboard",
+          "/api/reference-strategy-stats",
+          "/api/reference-strategy-research"
+        ],
+        "skipped": [
+          {
+            "path": "/api/reference-strategy-research",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "策略/回测/竞价/源码/发布真值须主工程契约与后端回包"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C21",
+      "name": "AI 研究与因子",
+      "tier": "complex",
+      "evidenceLevel": "none",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/research/agent-status",
+          "/api/research/public-factors",
+          "/api/research/learning-runtime"
+        ],
+        "withoutContractFields": [
+          "/api/research/agent-status",
+          "/api/research/public-factors",
+          "/api/research/learning-runtime"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/agent-status",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/public-factors",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/learning-runtime",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C22",
+      "name": "历史回测",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "pending",
+          "empty",
+          "error",
+          "recordedAt"
+        ]
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/backtest",
+          "/api/backtest/result",
+          "/api/research/paper-account"
+        ],
+        "withoutContractFields": [
+          "/api/backtest",
+          "/api/backtest/result",
+          "/api/research/paper-account"
+        ],
+        "skipped": [
+          {
+            "path": "/api/backtest",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/paper-account",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "策略/回测/竞价/源码/发布真值须主工程契约与后端回包",
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C23",
+      "name": "复盘进化与学习",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 7,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 7,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/decision-center/pick-review result.day",
+          "/api/decision-center/pick-review result.status",
+          "/api/decision-center/pick-review result.asOf",
+          "/api/decision-center/pick-review result.rows[].code",
+          "/api/decision-center/pick-review result.rows[].freezeHash",
+          "/api/decision-center/pick-review result.rows[].price",
+          "/api/decision-center/pick-review result.rows[].windows[]"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 4,
+        "fed": [],
+        "unfed": [
+          "/api/decision-center/pick-review",
+          "/api/learn-status",
+          "/api/learnall-status",
+          "/api/learn-fused"
+        ],
+        "withoutContractFields": [
+          "/api/learn-status",
+          "/api/learnall-status",
+          "/api/learn-fused"
+        ],
+        "skipped": [
+          {
+            "path": "/api/decision-center/pick-review",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/learn-status",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/learnall-status",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/learn-fused",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "复盘/学习账本须后端供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C24",
+      "name": "研究档案",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 3,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 3,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/research/evidence-workbench ok",
+          "/api/research/evidence-workbench result",
+          "/api/research/evidence-workbench result.templates[]"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/research/workspace",
+          "/api/research/shortline",
+          "/api/research/evidence-workbench"
+        ],
+        "withoutContractFields": [
+          "/api/research/workspace",
+          "/api/research/shortline"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/workspace",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/shortline",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/evidence-workbench",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C25",
+      "name": "通知路由与通道",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 5,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 5,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/config revision",
+          "/api/config writable",
+          "/api/config investmentAssistant",
+          "/api/config cfgSet",
+          "/api/config cfgRange"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/settings/feishu",
+          "/api/config",
+          "/api/test-push"
+        ],
+        "withoutContractFields": [
+          "/api/settings/feishu",
+          "/api/test-push"
+        ],
+        "skipped": [
+          {
+            "path": "/api/settings/feishu",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/config",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/test-push",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "配置/偏好/助手运行态须后端回包",
+        "推送记录/实发回执须真实通道，未实发不冒充"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C26",
+      "name": "数据采集与研究证据",
+      "tier": "complex",
+      "evidenceLevel": "none",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 9,
+        "fed": [],
+        "unfed": [
+          "/api/research/stock-observation-status",
+          "/api/research/stock-observations",
+          "/api/research/stock-memory",
+          "/api/research/observe-stock",
+          "/api/research/public-sectors",
+          "/api/research/sector-capture-relations",
+          "/api/research/eastmoney-breadth",
+          "/api/research/decision-pipeline",
+          "/api/research/import-workbook"
+        ],
+        "withoutContractFields": [
+          "/api/research/stock-observation-status",
+          "/api/research/stock-observations",
+          "/api/research/stock-memory",
+          "/api/research/observe-stock",
+          "/api/research/public-sectors",
+          "/api/research/sector-capture-relations",
+          "/api/research/eastmoney-breadth",
+          "/api/research/decision-pipeline",
+          "/api/research/import-workbook"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/stock-observation-status",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/stock-observations",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/stock-memory",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/observe-stock",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/public-sectors",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/sector-capture-relations",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/eastmoney-breadth",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/decision-pipeline",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/import-workbook",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C27",
+      "name": "权威账本",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "action"
+        ]
+      },
+      "routes": {
+        "total": 2,
+        "fed": [],
+        "unfed": [
+          "/api/research/order-account",
+          "/api/paper/ledger"
+        ],
+        "withoutContractFields": [
+          "/api/research/order-account",
+          "/api/paper/ledger"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/order-account",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/paper/ledger",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数",
+        "持仓/风控/模拟盘账本须后端（不操作真实账户）"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C28",
+      "name": "风险证据导入",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "action"
+        ]
+      },
+      "routes": {
+        "total": 1,
+        "fed": [],
+        "unfed": [
+          "/api/research/order-account"
+        ],
+        "withoutContractFields": [
+          "/api/research/order-account"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/order-account",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C29",
+      "name": "36 规则",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "catalog"
+        ]
+      },
+      "routes": {
+        "total": 2,
+        "fed": [],
+        "unfed": [
+          "/api/research/strategy36",
+          "/api/research/strategy36/observe"
+        ],
+        "withoutContractFields": [
+          "/api/research/strategy36",
+          "/api/research/strategy36/observe"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/strategy36",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/strategy36/observe",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C30",
+      "name": "自适应与完整实验",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "stale"
+        ]
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/research/adaptive-latest",
+          "/api/research/adaptive-market",
+          "/api/research/complete-run"
+        ],
+        "withoutContractFields": [
+          "/api/research/adaptive-latest",
+          "/api/research/adaptive-market",
+          "/api/research/complete-run"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/adaptive-latest",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/adaptive-market",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/complete-run",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C31",
+      "name": "缓存磁盘实验",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "codes",
+          "limit",
+          "skipped",
+          "verifiedLive"
+        ]
+      },
+      "routes": {
+        "total": 6,
+        "fed": [],
+        "unfed": [
+          "/api/research/cache-scan",
+          "/api/research/cache-ledger",
+          "/api/research/disk-save",
+          "/api/research/disk-scan",
+          "/api/research/disk-ledger",
+          "/api/research/history-refresh"
+        ],
+        "withoutContractFields": [
+          "/api/research/cache-scan",
+          "/api/research/cache-ledger",
+          "/api/research/disk-save",
+          "/api/research/disk-scan",
+          "/api/research/disk-ledger",
+          "/api/research/history-refresh"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/cache-scan",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/cache-ledger",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/disk-save",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/disk-scan",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/disk-ledger",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/research/history-refresh",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C32",
+      "name": "模型运行与容量检测",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "probeModel"
+        ]
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/research/learning-runtime",
+          "/api/research/agent-status",
+          "/api/research/capabilities"
+        ],
+        "withoutContractFields": [
+          "/api/research/learning-runtime",
+          "/api/research/agent-status",
+          "/api/research/capabilities"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/learning-runtime",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/agent-status",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/capabilities",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C33",
+      "name": "系统就绪与版本",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 6,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 6,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/lock/status role",
+          "/api/lock/status hasPassword",
+          "/api/lock/status hasViewPassword",
+          "/api/lock/status hasBoundPhone",
+          "/api/lock/status boundPhone",
+          "/api/lock/status appVer"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 2,
+        "fed": [],
+        "unfed": [
+          "/api/system/readiness",
+          "/api/lock/status"
+        ],
+        "withoutContractFields": [
+          "/api/system/readiness"
+        ],
+        "skipped": [
+          {
+            "path": "/api/system/readiness",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "后端诊断/就绪真值，行情源无",
+        "身份/会话/设备真值须服务端，禁止本地伪造"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C34",
+      "name": "受控源码",
+      "tier": "complex",
+      "evidenceLevel": "none",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 2,
+        "fed": [],
+        "unfed": [
+          "/api/source",
+          "/api/source-all"
+        ],
+        "withoutContractFields": [
+          "/api/source",
+          "/api/source-all"
+        ],
+        "skipped": [
+          {
+            "path": "/api/source",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/source-all",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "策略/回测/竞价/源码/发布真值须主工程契约与后端回包"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C35",
+      "name": "发布收件箱",
+      "tier": "complex",
+      "evidenceLevel": "none",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 4,
+        "fed": [],
+        "unfed": [
+          "/api/release/requests",
+          "/api/release/command",
+          "/api/release/update",
+          "/api/release/publish"
+        ],
+        "withoutContractFields": [
+          "/api/release/requests",
+          "/api/release/command",
+          "/api/release/update",
+          "/api/release/publish"
+        ],
+        "skipped": [
+          {
+            "path": "/api/release/requests",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/release/command",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/release/update",
+            "outcome": "skipped-write-or-unconfirmed"
+          },
+          {
+            "path": "/api/release/publish",
+            "outcome": "skipped-write-or-unconfirmed"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "策略/回测/竞价/源码/发布真值须主工程契约与后端回包"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C36",
+      "name": "外观与本机偏好",
+      "tier": "local",
+      "evidenceLevel": "none",
+      "verdict": "local-only",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 0,
+        "fed": [],
+        "unfed": [],
+        "withoutContractFields": [],
+        "skipped": []
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C37",
+      "name": "决策中心与每日选股复盘",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 7,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 7,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/decision-center/pick-review result.day",
+          "/api/decision-center/pick-review result.status",
+          "/api/decision-center/pick-review result.asOf",
+          "/api/decision-center/pick-review result.rows[].code",
+          "/api/decision-center/pick-review result.rows[].freezeHash",
+          "/api/decision-center/pick-review result.rows[].price",
+          "/api/decision-center/pick-review result.rows[].windows[]"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 3,
+        "fed": [],
+        "unfed": [
+          "/api/decision-center",
+          "/api/decision-center/pick-review",
+          "/api/decision-center/account-summary"
+        ],
+        "withoutContractFields": [
+          "/api/decision-center",
+          "/api/decision-center/account-summary"
+        ],
+        "skipped": [
+          {
+            "path": "/api/decision-center/pick-review",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/decision-center/account-summary",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "复盘/学习账本须后端供数"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C38",
+      "name": "机会雷达与异动盯盘",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "invalid",
+      "indicators": {
+        "total": 28,
+        "valued": 4,
+        "rawValued": 5,
+        "rawValuedFields": [
+          "/api/state marketClock.day",
+          "/api/state marketClock.trading",
+          "/api/state snapshotDay",
+          "/api/state dashboard.observedAt",
+          "/api/state dashboard.indices[]"
+        ],
+        "missing": 23,
+        "undecided": 1,
+        "valuedFields": [
+          "/api/state marketClock.day",
+          "/api/state marketClock.trading",
+          "/api/state snapshotDay",
+          "/api/state dashboard.indices[]"
+        ],
+        "missingFields": [
+          "/api/state snapshotSchemaVersion",
+          "/api/state sessionRole",
+          "/api/state dashboard.mood.upRatio",
+          "/api/state dashboard.rows[]",
+          "/api/state opportunityRadar.items[]",
+          "/api/state external.items.margin.note",
+          "/api/state external.items.margin.rzBalance",
+          "/api/state external.items.margin.rqBalance",
+          "/api/state external.items.margin.totalBalance",
+          "/api/state external.items.margin.date",
+          "/api/state external.items.margin.partial",
+          "/api/state external.items.margin.sourceQuoteAt",
+          "/api/state closeSession",
+          "/api/state closeSession.cards",
+          "/api/state configRevisionHint",
+          "/api/opportunity-radar/receiver result.receiver.status",
+          "/api/opportunity-radar/receiver result.receiver.revision",
+          "/api/opportunity-radar/receiver result.receiver.focus",
+          "/api/opportunity-radar/receiver result.receiver.preferences.minimumPriority",
+          "/api/fast-stock-moves/watch items[].code",
+          "/api/fast-stock-moves/watch items[].name",
+          "/api/fast-stock-moves/watch items[].condition",
+          "/api/fast-stock-moves/watch limit"
+        ],
+        "undecidedFields": [
+          "/api/state dashboard.observedAt(stale)"
+        ]
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 5,
+        "fed": [
+          "/api/state"
+        ],
+        "unfed": [
+          "/api/opportunity-radar",
+          "/api/opportunity-radar/receiver",
+          "/api/fast-stock-moves",
+          "/api/fast-stock-moves/watch"
+        ],
+        "withoutContractFields": [
+          "/api/opportunity-radar",
+          "/api/fast-stock-moves"
+        ],
+        "skipped": [
+          {
+            "path": "/api/opportunity-radar/receiver",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/fast-stock-moves/watch",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [
+          "/api/state=sina-free+tencent-free"
+        ],
+        "quoteAt": [
+          1797581661000
+        ]
+      },
+      "reached": true,
+      "fullyValued": false,
+      "gapReasons": [
+        "池成员资格/信号/雷达判定为后端真源，真实报价不能冒充入选"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C39",
+      "name": "投资助手",
+      "tier": "complex",
+      "evidenceLevel": "note",
+      "verdict": "blocked-no-contract",
+      "indicators": {
+        "total": 0,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 0,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": [
+          "preferences",
+          "deliveryReadiness",
+          "runtime",
+          "historyCoverage"
+        ]
+      },
+      "routes": {
+        "total": 2,
+        "fed": [],
+        "unfed": [
+          "/api/investment-assistant",
+          "/api/investment-assistant/history"
+        ],
+        "withoutContractFields": [
+          "/api/investment-assistant",
+          "/api/investment-assistant/history"
+        ],
+        "skipped": [
+          {
+            "path": "/api/investment-assistant",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/investment-assistant/history",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "配置/偏好/助手运行态须后端回包"
+      ],
+      "responseVerified": false
+    },
+    {
+      "cardId": "C40",
+      "name": "证据工作台与深度研究",
+      "tier": "medium",
+      "evidenceLevel": "contract",
+      "verdict": "missing",
+      "indicators": {
+        "total": 3,
+        "valued": 0,
+        "rawValued": 0,
+        "rawValuedFields": [],
+        "missing": 3,
+        "undecided": 0,
+        "valuedFields": [],
+        "missingFields": [
+          "/api/research/evidence-workbench ok",
+          "/api/research/evidence-workbench result",
+          "/api/research/evidence-workbench result.templates[]"
+        ],
+        "undecidedFields": []
+      },
+      "note": {
+        "present": [],
+        "absent": []
+      },
+      "routes": {
+        "total": 5,
+        "fed": [],
+        "unfed": [
+          "/api/research/evidence-workbench",
+          "/api/signals/evidence",
+          "/api/close-review-evidence",
+          "/api/research/automatic-evidence",
+          "/api/research/deep"
+        ],
+        "withoutContractFields": [
+          "/api/signals/evidence",
+          "/api/close-review-evidence",
+          "/api/research/automatic-evidence",
+          "/api/research/deep"
+        ],
+        "skipped": [
+          {
+            "path": "/api/research/evidence-workbench",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/signals/evidence",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/close-review-evidence",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/automatic-evidence",
+            "outcome": "skipped-role"
+          },
+          {
+            "path": "/api/research/deep",
+            "outcome": "skipped-role"
+          }
+        ]
+      },
+      "evidence": {
+        "tradeDay": "2026-12-18",
+        "sources": [],
+        "quoteAt": []
+      },
+      "reached": false,
+      "fullyValued": false,
+      "gapReasons": [
+        "研究/回测/证据账本须后端样本全集与执行供数",
+        "策略/回测/竞价/源码/发布真值须主工程契约与后端回包"
+      ],
+      "responseVerified": false
+    }
+  ],
+  "note": "rawValued 仅表示契约字段有值，valued 为通过分层证据校验的字段数。缺失/未判定如实，adapter-mapped 不计真实回包签收"
+}

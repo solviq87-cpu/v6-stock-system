@@ -54,21 +54,23 @@ function stageLabel(stage) {
 }
 
 // 更新请求状态：改 md 状态行 + 写 tracker 事件 + 刷新看板
+function validRequestName(file) {
+  return typeof file === "string" && file === file.trim() && /^[^\\/:*?"<>|\x00-\x1f]+\.md$/.test(file);
+}
+
 function updateRequest(file, stage, detail) {
-  if (!file) throw new Error("缺少 file");
-  if (!stage) throw new Error("缺少 stage");
-  const safeStage = String(stage).replace(/[^a-z-]/g, "");
-  if (!/^(confirmed|published|verified|rejected)$/.test(safeStage) && safeStage !== "pending") {
-    throw new Error("非法 stage：" + stage);
-  }
-  const fp = path.join(BOX, path.basename(file));
-  if (!fs.existsSync(fp)) throw new Error("请求文件不存在：" + file);
+  if (!validRequestName(file)) throw new Error("请求文件名无效");
+  if (!["confirmed","published","verified","rejected","pending"].includes(stage)) throw new Error("非法 stage");
+  if (detail != null && (typeof detail !== "string" || /[\r\n]/.test(detail))) throw new Error("处理说明须为单行文本");
+  const safeStage = stage;
+  const fp = path.join(BOX, file);
+  if (!fs.existsSync(fp) || !fs.lstatSync(fp).isFile()) throw new Error("请求文件不存在");
 
   const label = stageLabel(safeStage);
   const md = fs.readFileSync(fp, "utf8");
   const detailText = detail ? "（" + detail + "）" : "";
   const newStatus = safeStage + detailText;
-  const newMd = md.replace(/^- 状态：.*$/m, "- 状态：" + newStatus);
+  const newMd = md.replace(/^- 状态：.*$/m, () => "- 状态：" + newStatus);
   if (newMd === md && !md.includes("- 状态：")) {
     // 原文件没有状态行，在末尾追加
     fs.writeFileSync(fp, md.trimEnd() + "\n- 状态：" + newStatus + "\n", "utf8");
@@ -101,4 +103,4 @@ function refreshBoards() {
   }
 }
 
-module.exports = { loadRequests, updateRequest, refreshBoards, parseRequest, BOX };
+module.exports = { validRequestName, loadRequests, updateRequest, refreshBoards, parseRequest, BOX };

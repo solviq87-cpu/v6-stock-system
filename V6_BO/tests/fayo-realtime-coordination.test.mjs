@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {returnToTianshu} from '../public/nova/tianshu-session.mjs';
-const {assertAuthoritySnapshot,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,stateResearchChanged,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
+const {initialSnapshot,assertAuthoritySnapshot,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,retainMarket,stateResearchChanged,createStateEventParser,createStateEventGate,stateEventReadOptions,followStateStream}=await import('data:text/javascript;base64,'+readFileSync(new URL('../public/nova/client.js',import.meta.url)).toString('base64'));
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 const deferred=()=>{let resolve,reject;const promise=new Promise((r,j)=>{resolve=r;reject=j;});return {resolve,reject,promise};};
 const clock=()=>{let at=0,id=0;const timers=new Map();return {now:()=>at,schedule:(fn,ms)=>{timers.set(++id,{fn,at:at+ms});return id;},cancel:i=>timers.delete(i),advance:ms=>{at+=ms;for(const [i,t]of timers)if(t.at<=at){timers.delete(i);t.fn();}},timers};};
@@ -119,9 +119,22 @@ test('actual app pool reader rejects superseded results and cannot republish aft
  const start=source.indexOf('async function readPool('),end=source.indexOf('function context(',start);
  assert.ok(start>=0&&end>start);
  const session=new AbortController(),route=new AbortController();
- const sandbox={role:'edit',sessionController:session,state:{trading:false},poolCache:new Map(),poolReadGuard:createLatestReadGuard(),
+ const sandbox={role:'edit',online:true,sessionController:session,state:{trading:false},poolCache:new Map(),poolReadGuard:createLatestReadGuard(),
   rowsFrom:v=>Array.isArray(v)?v:[],reviewDate:v=>v,DOMException};
  const read=runInNewContext(source.slice(start,end)+'\nreadPool',sandbox);
+ for(const change of [s=>s.state.marketClock.day++,s=>s.state.pushLogRevision.boot++,s=>s.role='view',s=>s.state.trading=false,s=>s.state.closeSession={},s=>s.online=false]){
+  sandbox.role='edit';
+  sandbox.state={trading:true,marketClock:{trading:true,day:20261222},pushLogRevision:{boot:1}};
+  const reply=deferred(),post=read('quant:all',()=>reply.promise,{recalculate:true});
+  change(sandbox);reply.resolve({items:[]});
+  await assert.rejects(post,{name:'AbortError'});
+ }
+ sandbox.online=true;
+ sandbox.state={trading:true,marketClock:{trading:false}};
+ let sent=false;
+ await assert.rejects(read('quant:all',()=>{sent=true;},{recalculate:true}),{name:'AbortError'});
+ assert.equal(sent,false);
+ sandbox.state={trading:false};
  const old=deferred(),newer={items:[{code:'600002'}],snapshotDay:'20261201'};
  const earlier=read('pool:all',()=>old.promise,{signal:route.signal});
  await read('pool:all',()=>newer,{signal:route.signal});old.resolve({items:[{code:'600001'}]});
@@ -190,7 +203,11 @@ test('actual app state reader preserves a successful transport read when compone
   listeners:new Set([async()=>{throw Error('async card');},()=>calls.push('healthy card')]),
   drawer:{update(){throw Error('drawer');}},notify:(...args)=>calls.push(args[0]),
   runReadConsumer,publishReadListeners,reportReadFailure:scope=>()=>errors.push(scope)};
- const read=runInNewContext(source.slice(start,end)+'\nreadState',sandbox);
+ const scopeStart=source.indexOf('function poolScope('),scopeEnd=source.indexOf('function context(',scopeStart);
+ assert.ok(scopeStart>=0&&scopeEnd>scopeStart);
+ sandbox.poolReadGuard={reset:()=>calls.push('reset pool')};
+ sandbox.decisionPools={};
+ const read=runInNewContext(source.slice(scopeStart,scopeEnd)+source.slice(start,end)+'\nreadState',sandbox);
  assert.equal(await read({manual:true,showSuccess:true,config:true},controller),true);
  await turn();
  assert.equal(sandbox.state,received);assert.equal(sandbox.online,true);assert.ok(sandbox.lastRead>0);
@@ -223,9 +240,11 @@ test('actual app state reader preserves a successful transport read when compone
  assert.equal(await read({manual:false,invalidate:true},controller),true);
  assert.equal(metadata.at(-1).domains,undefined,'unknown authority recovery must never narrow to the coincident push change');
  sandbox.state={dashboard:{rows:[]},pushLogRevision:{boot:1,revision:1}};
+ sandbox.decisionPools.previous={};
  sandbox.api=async()=>({dashboard:{rows:[]},pushLogRevision:{boot:2,revision:1}});
  assert.equal(await read({manual:false,invalidate:true,domains:['push']},controller),true);
  assert.equal(metadata.at(-1).domains,undefined,'a server restart requires full authority recovery even during a scoped push refresh');
+ assert.ok(calls.includes('reset pool'));assert.deepEqual(sandbox.decisionPools,{});
  sandbox.state={dashboard:{rows:[]},learningRevision:'before',pushLogRevision:{boot:1,revision:1}};
  sandbox.api=async()=>({dashboard:{rows:[]},learningRevision:'after',pushLogRevision:{boot:2,revision:1}});
  assert.equal(await read({manual:false},controller),true);assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);
@@ -309,7 +328,8 @@ function restoreFixture(){
  const work=deferred(),calls=[];let requests=0,token='fixture-session';
  const ctx={restoreController:null,role:null,gateActionBusy:false,gateGeneration:1,authInfo:null,AbortController,getSession:()=>token,
  api:(_path,options)=>{requests++;calls.push(options.signal);return work.promise;},
- enter:async role=>{calls.push(role);ctx.role=role;},showGate:message=>calls.push(message||'gate')};
+ enter:async role=>{calls.push(role);ctx.role=role;},showGate:message=>calls.push(message||'gate'),
+ logout:()=>{token='';calls.push('logout');}};
  const restore=runFastSource(restoreFile.slice(restoreStart,restoreEnd)+'\nrestoreSession',ctx);
  return {ctx,restore,work,calls,requests:()=>requests,setToken:t=>{token=t;}};
 }
@@ -324,7 +344,7 @@ test('manual login or a newer gate supersedes old restore even if transport retu
  }
 });
 test('unknown server role cannot fall through to editor',async()=>{
- const f=restoreFixture(),a=f.restore();f.work.resolve({role:'unexpected',local:true});await a;assert.ok(f.calls.includes('gate'));assert.equal(f.ctx.role,null);
+ const f=restoreFixture(),a=f.restore();f.work.resolve({role:'unexpected',local:true});await a;assert.ok(f.calls.includes('logout'));assert.equal(f.ctx.getSession(),'');assert.equal(f.ctx.role,null);
 });
 test('network recovery cannot interrupt a manual authentication action',async()=>{
  const f=restoreFixture();f.ctx.gateActionBusy=true;await f.restore();assert.equal(f.requests(),0);
@@ -404,6 +424,63 @@ test('an invalidation while the form is blocked resumes after focus leaves',asyn
  f.reads[1].resolve('current');await turn();assert.deepEqual(f.painted,['initial','current']);
 });
 
+async function securityFixture({role='edit',readOnlyPreview=false,initial={},receipt={},readback={},statusAfter={}}={}){
+ const {runInNewContext}=await import('node:vm');
+ const source=readFileSync(new URL('../public/nova/operations.js',import.meta.url),'utf8');
+ const start=source.indexOf('function recoveryReadout('),end=source.indexOf('function sourceTools(',start);
+ assert.ok(start>=0&&end>start);
+ const reads=[],writes=[],forms=[],challenges=[],nodes=[];
+ const previous={ok:true,bound:true,masked:'155******01',ownershipVerified:false};
+ const updated={ok:true,bound:true,masked:'155******02',ownershipVerified:false};
+ const node=(tag,props={},...children)=>({tag,props,children,dataset:{},append(...items){children.push(...items);},addEventListener(){},setAttribute(key,value){props[key]=value;}});
+ const security=runInNewContext(source.slice(start,end)+'\nsecurity',{
+  window:{addEventListener(){}},editor:ctx=>ctx.role==='edit',privateView:()=>null,
+  settingsRead:async(_ctx,read,render)=>render(await read()),el:node,notice:text=>node('notice',{},text),
+  metric(label,value,hint){const strong={textContent:value};const metricNode={...node('metric',{},label,hint),querySelector:()=>strong,strong};nodes.push(metricNode);return metricNode;},
+  field:node,input:node,confirmPassword:node,select:(name,values,value)=>({...node('select',{name}),value,options:values.map(([,textContent])=>({textContent}))}),
+  settingForm(_ctx,form){const formNode={...node('form'),form};forms.push(formNode);return formNode;},
+  challengeFor(_ctx,purpose){challenges.push(purpose);return {element:node('otp'),take:()=> 'fixture-grant',clear(){}};},
+  panel:node,action:node,
+  async request(_ctx,path){
+   reads.push(path);
+   if(path==='/api/lock/status')return {role:'edit',hasPassword:true,hasViewPassword:true,hasBoundPhone:true,boundPhone:writes.length?updated.masked:previous.masked,...(writes.length?statusAfter:{})};
+   return writes.length?{...updated,...readback}:{...previous,...initial};
+  },
+  async mutation(_ctx,path,body){writes.push({path,body});return {...updated,...receipt};}
+ });
+ await security({role,readOnlyPreview,state:{feishuSecReady:true}});
+ return {reads,writes,forms,challenges,masked:nodes.find(n=>n.children[0]==='找回标识'),
+  save:()=>forms.find(n=>n.form.title==='找回手机号').form.save(new Map([['action','bind'],['phone','15500000002'],['password','fixture-password']]))};
+}
+test('security preview exposes only a masked status to the editor and no private reads to the viewer',async()=>{
+ const editor=await securityFixture({readOnlyPreview:true});
+ assert.equal(editor.masked.strong.textContent,'155******01');
+ assert.deepEqual(editor.reads,['/api/lock/status','/api/lock/phone']);
+ assert.equal(editor.forms.length,0);assert.deepEqual(editor.challenges,[]);assert.deepEqual(editor.writes,[]);
+ assert.equal(editor.masked.props['data-recovery-phone-status'],'true');
+ const viewer=await securityFixture({readOnlyPreview:true,role:'view'});
+ assert.deepEqual(viewer.reads,[]);assert.deepEqual(viewer.writes,[]);
+});
+test('security binding reports success only for matching masked receipts with explicit unverified ownership',async()=>{
+ const valid=await securityFixture();
+ assert.equal(await valid.save(),'已读回脱敏找回标识。');
+ assert.equal(valid.writes[0].path,'/api/lock/bind-phone');
+ assert.equal(valid.writes[0].body.otpToken,'fixture-grant');
+ assert.equal(valid.reads.at(-1),'/api/lock/phone');
+ assert.equal(valid.masked.strong.textContent,'155******02');
+ for(const scenario of [{receipt:{ownershipVerified:true}},{readback:{ownershipVerified:undefined}},
+   {statusAfter:{role:'view'}},{statusAfter:{boundPhone:'155******01'}},{receipt:{bound:false}},{readback:{masked:'155******03'}}]){
+  const invalid=await securityFixture(scenario);
+  await assert.rejects(invalid.save(),/读回不一致/);
+  assert.equal(invalid.masked.strong.textContent,'155******01');
+  assert.equal(invalid.writes.length,1);
+ }
+ const invalid=await securityFixture({initial:{ownershipVerified:true}});
+ assert.equal(invalid.masked.strong.textContent,'找回标识待核对');
+ assert.ok(!invalid.forms.some(n=>n.form.title==='找回手机号'));
+ assert.equal(valid.forms.find(n=>n.form.title==='找回手机号').props.id,'recoveryPhoneForm');
+});
+
 
 // Exercise actual channelCard source with a deterministic minimal DOM boundary.
 async function channelCardFixture(kind='private',initialReceipt='previous receipt'){
@@ -434,7 +511,7 @@ async function channelCardFixture(kind='private',initialReceipt='previous receip
  const card=mount(ctx,kind,snapshot(),receipts);
  const reload=()=>card.children.find(child=>child.label==='放弃草稿并重新读取');
  const confirm=()=>card.children.find(child=>child.options?.title==='确认新的私密接收通道').options.save(new Map([['candidateCode','111111']]));
- const rejectWrongCode=()=>writes.at(-1).reject(Object.assign(Error('候选通道确认码错误。'),{body:{code:'FEISHU_CONFIRMATION_FAILED'}}));
+ const rejectWrongCode=()=>writes.at(-1).reject(Object.assign(Error('候选通道确认码错误。'),{body:{ok:false,code:'FEISHU_CONFIRMATION_FAILED'}}));
  return {card,reads,writes,notifications,receipts,signal,snapshot,reload,confirm,rejectWrongCode,block:value=>{busy=value;},revoke:()=>{editable=false;},event:type=>card.dispatchEvent(new Event(type)),state:()=>card.children[0].textContent};
 }
 test('manual channel reload clears the prior receipt only after a current successful readback',async()=>{
@@ -482,4 +559,47 @@ test('a detached channel does not start manual reload',async()=>{
 });
 test('newly authorized public channel readback does not discard a private action receipt',async()=>{
  const f=await channelCardFixture('public');f.receipts.set('private','private receipt');const a=f.reload().run();f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('public-2'));assert.equal(f.receipts.get('private'),'private receipt');assert.equal(f.receipts.has('public'),false);
+});
+
+test('first stream resync shares initial authority read, later events remain independent',async()=>{
+ const controller=new AbortController(),c=clock(),reads=[];
+ let event;
+ const done=initialSnapshot({...c,signal:controller.signal,subscribe:fn=>{event=fn;},read:full=>{reads.push(full);return true;}});
+ assert.deepEqual(reads,[]);
+ assert.equal(event('resync'),true);
+ assert.equal(await done,true);
+ assert.equal(event('resync'),false);
+ assert.equal(event('evidence-revoked'),false);
+ c.advance(500);
+ assert.deepEqual(reads,[true]);
+ assert.equal(c.timers.size,0);
+});
+test('offline or slow stream does not prevent startup and a closed session cannot read',async()=>{
+ for(const scenario of ['offline','timeout','abort']){
+  const controller=new AbortController(),c=clock(),reads=[];
+  let event;
+  const done=initialSnapshot({...c,signal:controller.signal,online:scenario!=='offline',
+   subscribe:fn=>{event=fn;},read:full=>{reads.push(full);return true;}});
+  if(scenario==='abort')controller.abort();
+  assert.deepEqual(reads,scenario==='offline'?[false]:[]);
+  c.advance(250);
+  assert.equal(await done,scenario!=='abort');
+  assert.equal(event('resync'),false);
+  assert.deepEqual(reads,scenario==='abort'?[]:[false]);
+  assert.equal(c.timers.size,0);
+ }
+});
+
+test('late fast replies cannot replace newer sampler rounds or full reads',async()=>{
+ for(const [servedAt,checkedAt] of [[999,999],[1003,998],[1003,1004],[1003,999.5]]){
+  const f=fastFixture();
+  const prior={servedAt:1001,fastStockMoves:{checkedAt:999}};
+  f.s.fastFrame=prior;f.s.state.now=1002;f.s.state.fastStockMoves={checkedAt:1000};
+  const pending=f.api.refreshAutomatically();
+  f.work.resolve({schemaVersion:1,servedAt,fastStockMoves:{checkedAt}});
+  await pending;
+  assert.equal(f.s.fastFrame,prior);
+  assert.equal(f.notified.length,0);
+  assert.deepEqual(f.reads,['full']);
+ }
 });

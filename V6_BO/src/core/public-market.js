@@ -7,6 +7,15 @@ function timestamp(s){if(!/^\d{14}$/.test(s))throw Error('报价时间无效');c
 // Tencent field 6 and daily bars use shares for STAR, lots for the other A-share boards.
 // A-share volume per lot is independent of a board's minimum order size.
 function tencentVolumeUnit(code){return /^68[89]\d{3}$/.test(code)?'shares':'lots';}
+// Field 37 is already converted from 万元 to CNY. The observed 920
+// close carries two decimals in 万元. Match its exact published step,
+// without rounding either stored source or altering any strategy input.
+function sameTencentCloseAmount(code,quote,reported){
+ if(typeof code!=='string'||!/^\d{6}$/.test(code)||!Number.isSafeInteger(quote)||quote<=0||
+    !Number.isFinite(reported)||reported<=0)return false;
+ const step=code.startsWith('920')?100:10000;
+ return Math.round(reported/step)*step===quote;
+}
 function parse(id,raw,code){if(!IDS.includes(id))throw Error('未知公开报价来源');const s=security(code);let price,previousClose,volume,time;
  if(id==='eastmoney'){const x=JSON.parse(raw);if(x.rc!==0||x.data?.f57!==code)throw Error('证券不匹配');const d=x.data;price=d.f43;previousClose=d.f60;volume=typeof d.f47==='number'?d.f47*100:NaN;time=typeof d.f86==='number'?d.f86*1000:NaN;}
  else {const pattern=id==='tencent'?new RegExp('^\\s*v_'+s.prefix+code+'="([^"\\r\\n]*)";?\\s*$'):new RegExp('^\\s*var hq_str_'+s.prefix+code+'="([^"\\r\\n]*)";?\\s*$');const m=raw.match(pattern);if(!m)throw Error('报价文本或证券不匹配');const a=m[1].split(id==='tencent'?'~':',');const n=i=>a[i]!==undefined&&a[i].trim()!==''?Number(a[i]):NaN;if(id==='tencent'){if(a[2]!==code)throw Error('证券不匹配');price=n(3);previousClose=n(4);volume=n(6)*(tencentVolumeUnit(code)==='shares'?1:100);time=timestamp(a[30]||'');}else{price=n(3);previousClose=n(2);volume=n(8);time=timestamp((a[30]||'').replace(/-/g,'')+(a[31]||'').replace(/:/g,''));}}
@@ -36,7 +45,7 @@ const validHttpStatus=status=>Number.isInteger(status)&&status>=100&&status<=599
 const httpFailureKind=status=>status===401||status===403?'access-denied':status===429?'rate-limited':
  status>=300&&status<400?'redirect-refused':status>=400?'http-error':'invalid-response';
 const FAILURE_KINDS=new Set([...Object.values(TRANSPORT_FAILURES),'transport-error',
- 'invalid-response','invalid-quote','invalid-quote-evidence','response-too-large','unclassified-failure']);
+ 'cooldown','state-unavailable','invalid-response','invalid-quote','invalid-quote-evidence','response-too-large','unclassified-failure']);
 function summarizePublicQuoteFailure(row){
  const legacy=typeof row?.error==='string'?/^HTTP ([1-5][0-9]{2})$/.exec(row.error):null;
  const httpStatus=legacy?Number(legacy[1]):validHttpStatus(row?.httpStatus)?row.httpStatus:null;
@@ -70,6 +79,29 @@ async function boundedQuoteBody(response,limit){
  return Buffer.concat(chunks);
 }
 function decodeQuote(id,raw){return new TextDecoder(id==='eastmoney'?'utf-8':'gb18030',{fatal:true}).decode(raw);}
+// The built-in fetch path shares the server supplier budget. Explicit test
+// transports run offline and must not mutate the operator's cooldown file.
+function readPublicQuote(url,options,fetchImpl,consume){
+ const native=fetchImpl===globalThis.fetch;
+ const governor=native?require('./market-request-governor').marketRequests:null;
+ const read=async receipt=>{
+  // The caller may have timed out while waiting for the supplier slot.
+  if(options.signal.aborted)throw Error('quote request expired');
+  receipt?.fetchStart?.();
+  const response=await fetchImpl(url,options);
+  receipt?.fetchStatus?.(response?.status);
+  if(governor&&(response?.status===429||response?.status===403)){
+   try{governor.checkResponse(url,response.status,response.headers);}
+   catch(error){
+    // Preserve the first real HTTP status. A subsequent local refusal has
+    // no response and must never claim to have contacted the provider.
+    if(error.code!=='MARKET_RESTRICTED'||error.stateUnavailable)throw error;
+   }
+  }
+  return consume(response);
+ };
+ return governor?governor.run(url,read):read();
+}
 function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,timeoutMs=8000,providers=IDS}={}){
  security(code);
  if(!Array.isArray(providers)||!providers.length||providers.length>3||new Set(providers).size!==providers.length||
@@ -87,9 +119,11 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
     const c=new AbortController(),generic='网络、超时或格式校验失败';
     function reject(kind,error=generic){failureKind=kind;legacyError=error;throw Error(error);}
     try{
-     const work=(async()=>{
-      const requestUrl=address(id,code);
-      const r=await fetchImpl(requestUrl,{signal:c.signal,redirect:'manual'});
+     const requestUrl=address(id,code);
+     const options={signal:c.signal,redirect:'manual'};
+     // Match the documented Sina quote view used by the bounded research transport.
+     if(id==='sina')options.headers={Referer:'https://finance.sina.com.cn/'};
+     const work=readPublicQuote(requestUrl,options,fetchImpl,async r=>{
       stage='response';
       httpStatus=validHttpStatus(r?.status)?r.status:null;
       if(hasQuoteRedirect(r,requestUrl)){
@@ -106,7 +140,7 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
       catch(e){if(e instanceof BodyLimitError)reject('response-too-large');throw e;}
       stage='quote';
       return parse(id,decodeQuote(id,raw),code);
-     })();
+     });
      const q=await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>{c.abort();reject(Error('timeout'));},timeoutMs);})]);
      const observedAt=timing.read();
      if(q.timestamp>observedAt)reject('invalid-quote-evidence');
@@ -114,6 +148,7 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
      try{validateSnapshot(snapshot,id,observedAt);return {id,status:'ok',snapshot};}
      catch{return {id,status:'stale-or-invalid',lastQuote:q,receivedAt:observedAt};}
     }catch(e){
+     if(e?.code==='MARKET_RESTRICTED'&&stage==='transport')failureKind=e.stateUnavailable?'state-unavailable':'cooldown';
      const transport=quoteTransportFailureKind(e);
      const kind=c.signal.aborted?'timeout':failureKind||
       (stage==='quote'?'invalid-quote':transport!=='transport-error'?transport:
@@ -130,4 +165,16 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
   }finally{busy=false;}
  }};
 }
-module.exports={tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};
+// Exchange-qualified symbols are authoritative. Tencent also sends a
+// six-digit inner code. Its label can be absent on compact responses.
+const indexNames={
+  sh000001:['上证指数','上证综指','上证'],sz399001:['深证成指','深成指','深成'],
+  sz399006:['创业板指','创业板指数','创业板'],sh000688:['科创50','科创50指数']
+};
+function matchesIndexLabel(symbol,name){
+  return Object.hasOwn(indexNames,symbol)&&indexNames[symbol].includes(String(name).replace(/\s/g,''));
+}
+function matchesTencentIndex(symbol,fields){
+  return fields[2]===symbol.slice(2)&&(!fields[1]||fields[1]==='0'||matchesIndexLabel(symbol,fields[1]));
+}
+module.exports={sameTencentCloseAmount,matchesIndexLabel,matchesTencentIndex,readPublicQuote,tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};

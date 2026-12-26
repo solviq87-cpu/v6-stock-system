@@ -209,7 +209,7 @@ test('F29 capture retains explicit same-source size evidence known at snapshot c
 });
 test('declared late availability, wrong dataset or retracted evidence cannot enter the actual frozen learning cohort',()=>{
  for(const mutation of [{knownAt:now},{receivedAt:now},{recordedAt:now},{firstKnownAt:now},
-  {datasetId:'unrelated'},{sourceConflict:true},{retracted:true},{status:'withdrawn'}]){
+  {firstObservedAt:now},{publishedAt:now},{priceKnownAt:now},{retrievedAt:now},{datasetId:'unrelated'},{sourceConflict:true},{retracted:true},{status:'withdrawn'}]){
   const input=inputs();
   Object.assign(input.factorSnapshot.rows[0].factorEvidence.sectorHeatScore,mutation);
   assert.throws(()=>captureFactorEpisode({...input,now}),undefined,JSON.stringify(mutation));
@@ -217,9 +217,11 @@ test('declared late availability, wrong dataset or retracted evidence cannot ent
 });
 test('eligible per-factor clocks survive freezing and the normal forward observation join',()=>{
  const input=inputs(),proof=input.factorSnapshot.rows[0].factorEvidence.sectorHeatScore;
- Object.assign(proof,{knownAt:proof.timestamp,datasetId:input.factorSnapshot.feed.datasetId,evidenceId:'fixture-proof-1',unusedPrivateField:'never-store-me'});
+ Object.assign(proof,{firstObservedAt:proof.timestamp-1,publishedAt:proof.timestamp-2,knownAt:proof.timestamp,datasetId:input.factorSnapshot.feed.datasetId,evidenceId:'fixture-proof-1',unusedPrivateField:'never-store-me'});
  const r=captureFactorEpisode({...input,now}),joined=verifyAndJoin(r.features,evaluateForward(r.cohort,input.market,{now}),now);
  const row=joined.find(s=>s.symbol===input.factorSnapshot.rows[0].code);
+ assert.equal(row.factorEvidence.sector_heat.firstObservedAt,proof.timestamp-1);
+ assert.equal(row.factorEvidence.sector_heat.publishedAt,proof.timestamp-2);
  assert.equal(row.factorEvidence.sector_heat.knownAt,proof.timestamp);
  assert.equal(row.factorEvidence.sector_heat.observedAt,proof.timestamp);
  assert.equal(row.factorEvidence.sector_heat.evidenceId,'fixture-proof-1');

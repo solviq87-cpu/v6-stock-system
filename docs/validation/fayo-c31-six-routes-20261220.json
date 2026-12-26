@@ -1,0 +1,238 @@
+{
+  "day": "2026-12-18",
+  "fetchedBars": 10,
+  "errors": [],
+  "bars": [
+    {
+      "code": "600000",
+      "date": "2026-12-18",
+      "open": 10.5,
+      "high": 10.57,
+      "low": 10.36,
+      "close": 10.41,
+      "volume": 49476486
+    },
+    {
+      "code": "000001",
+      "date": "2026-12-18",
+      "open": 11.75,
+      "high": 11.8,
+      "low": 11.7,
+      "close": 11.7,
+      "volume": 144276738
+    },
+    {
+      "code": "601318",
+      "date": "2026-12-18",
+      "open": 53.42,
+      "high": 53.88,
+      "low": 53.3,
+      "close": 53.69,
+      "volume": 44573733
+    },
+    {
+      "code": "000858",
+      "date": "2026-12-18",
+      "open": 76.03,
+      "high": 76.57,
+      "low": 75.58,
+      "close": 76.15,
+      "volume": 15414183
+    },
+    {
+      "code": "600519",
+      "date": "2026-12-18",
+      "open": 1490,
+      "high": 1522,
+      "low": 1486.6,
+      "close": 1516.44,
+      "volume": 3347004
+    },
+    {
+      "code": "300750",
+      "date": "2026-12-18",
+      "open": 209,
+      "high": 210.83,
+      "low": 205.25,
+      "close": 205.3,
+      "volume": 33635577
+    },
+    {
+      "code": "688981",
+      "date": "2026-12-18",
+      "open": 120.44,
+      "high": 122.04,
+      "low": 119.59,
+      "close": 120.15,
+      "volume": 30817038
+    },
+    {
+      "code": "002594",
+      "date": "2026-12-18",
+      "open": 75.15,
+      "high": 75.38,
+      "low": 74.03,
+      "close": 74.45,
+      "volume": 17683299
+    },
+    {
+      "code": "601899",
+      "date": "2026-12-18",
+      "open": 25.26,
+      "high": 25.37,
+      "low": 24.88,
+      "close": 25.04,
+      "volume": 120320666
+    },
+    {
+      "code": "000333",
+      "date": "2026-12-18",
+      "open": 92.15,
+      "high": 93.49,
+      "low": 91.54,
+      "close": 93.3,
+      "volume": 22648756
+    }
+  ],
+  "routes": [
+    {
+      "route": "/api/research/cache-scan",
+      "state": "done",
+      "scanned": 10,
+      "skipped": 0,
+      "codes": [
+        "600000",
+        "000001",
+        "601318",
+        "000858",
+        "600519",
+        "300750",
+        "688981",
+        "002594",
+        "601899",
+        "000333"
+      ],
+      "limit": 10,
+      "fingerprint": "79f515a9",
+      "writeConfirmed": true,
+      "readbackOk": true
+    },
+    {
+      "route": "/api/research/cache-ledger",
+      "state": "done",
+      "items": [
+        {
+          "code": "600000",
+          "cacheState": "hit",
+          "readbackOk": true
+        },
+        {
+          "code": "000001",
+          "cacheState": "hit",
+          "readbackOk": true
+        },
+        {
+          "code": "601318",
+          "cacheState": "hit",
+          "readbackOk": true
+        },
+        {
+          "code": "000858",
+          "cacheState": "hit",
+          "readbackOk": true
+        },
+        {
+          "code": "600519",
+          "cacheState": "hit",
+          "readbackOk": true
+        },
+        {
+          "code": "300750",
+          "cacheState": "hit",
+          "readbackOk": true
+        },
+        {
+          "code": "688981",
+          "cacheState": "hit",
+          "readbackOk": true
+        },
+        {
+          "code": "002594",
+          "cacheState": "hit",
+          "readbackOk": true
+        },
+        {
+          "code": "601899",
+          "cacheState": "hit",
+          "readbackOk": true
+        },
+        {
+          "code": "000333",
+          "cacheState": "hit",
+          "readbackOk": true
+        }
+      ],
+      "fingerprint": "117d6d64",
+      "writeConfirmed": false,
+      "readbackOk": true
+    },
+    {
+      "route": "/api/research/disk-save",
+      "state": "done",
+      "verifiedLive": true,
+      "fingerprint": "4a7998ae",
+      "writeConfirmed": true,
+      "readbackOk": true,
+      "priorStateKept": false
+    },
+    {
+      "route": "/api/research/disk-scan",
+      "state": "done",
+      "scanned": 10,
+      "fingerprint": "11bb8a01",
+      "writeConfirmed": false,
+      "readbackOk": true
+    },
+    {
+      "route": "/api/research/disk-ledger",
+      "state": "done",
+      "items": [
+        {
+          "date": "2026-12-18",
+          "rows": 10,
+          "checksum": "14c103e8657e231a"
+        }
+      ],
+      "fingerprint": "c06ad46e",
+      "writeConfirmed": false,
+      "readbackOk": true
+    },
+    {
+      "route": "/api/research/history-refresh",
+      "state": "done",
+      "status": "refreshed",
+      "added": 0,
+      "skipped": 10,
+      "fingerprint": "da267680",
+      "writeConfirmed": true,
+      "readbackOk": true,
+      "priorStateKept": false
+    }
+  ],
+  "routesDone": 6,
+  "appended": {
+    "ok": true,
+    "readbackOk": true,
+    "fingerprint": "3ba8ab9d",
+    "routesDone": 6,
+    "countsAsReal": false,
+    "signoffDelta": 0,
+    "converted": 0
+  },
+  "supplyState": "supplied",
+  "crossDayState": "missing",
+  "translatedCacheState": "hit",
+  "countsAsReal": false,
+  "signoffDelta": 0,
+  "sourceLabel": "sina-public-daily,license-unverified"
+}

@@ -1,0 +1,123 @@
+{
+  "sha": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+  "coverage": "Two provider attempts only. No inference about other symbols.",
+  "directAttempt": {
+    "status": "unknown",
+    "rawHash": "c4f8fd116dc1d67f13ef3bb99f3a86de8979091b72511c6e44ec244aeca0061d",
+    "provider": "tencent",
+    "retrievedAt": 1798260829338,
+    "errors": [
+      {
+        "provider": "tencent",
+        "code": "http-error",
+        "message": "行情网关HTTP状态非200"
+      }
+    ],
+    "provenance": {
+      "source": "tencent",
+      "provider": "tencent",
+      "requestUrl": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh603122%2Cday%2C%2C%2C120%2C",
+      "endpoint": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get",
+      "retrievedAt": 1798260829338,
+      "firstObservedAt": 1798260829338,
+      "sourceTimestamp": null,
+      "rawHash": "c4f8fd116dc1d67f13ef3bb99f3a86de8979091b72511c6e44ec244aeca0061d",
+      "rawByteLength": 326,
+      "hashBasis": "raw-response-bytes",
+      "fieldMappingSource": "https://github.com/akfamily/akshare/blob/main/akshare/stock/quote/stock_hist_tx.py",
+      "unitMappingSource": "https://github.com/akfamily/akshare/blob/main/akshare/index/index_stock_zh.py#L335-L345",
+      "supplierFinalityConfirmed": false
+    }
+  },
+  "isolatedHttp": [
+    {
+      "code": "000573",
+      "http": 200,
+      "history": "unknown",
+      "tradeDate": null,
+      "ok": true
+    }
+  ],
+  "needed": [
+    [
+      "2026-12-23",
+      "000573",
+      "tencent"
+    ],
+    [
+      "2026-12-23",
+      "000795",
+      "tencent"
+    ],
+    [
+      "2026-12-23",
+      "002101",
+      "tencent"
+    ],
+    [
+      "2026-12-23",
+      "002104",
+      "tencent"
+    ],
+    [
+      "2026-12-23",
+      "002191",
+      "tencent"
+    ],
+    [
+      "2026-12-23",
+      "002338",
+      "tencent"
+    ],
+    [
+      "2026-12-23",
+      "002519",
+      "tencent"
+    ],
+    [
+      "2026-12-23",
+      "003039",
+      "tencent"
+    ],
+    [
+      "2026-12-23",
+      "603122",
+      "tencent"
+    ],
+    [
+      "2026-12-22",
+      "000795",
+      "tencent"
+    ],
+    [
+      "2026-12-22",
+      "000796",
+      "tencent"
+    ],
+    [
+      "2026-12-22",
+      "603069",
+      "tencent"
+    ],
+    [
+      "2026-12-22",
+      "603712",
+      "tencent"
+    ],
+    [
+      "2026-12-22",
+      "603777",
+      "tencent"
+    ],
+    [
+      "2026-12-22",
+      "603955",
+      "tencent"
+    ],
+    [
+      "2026-12-22",
+      "605118",
+      "tencent"
+    ]
+  ]
+}

@@ -254,3 +254,27 @@ test('D4 margin fetch is throttled to hourly and eastmoney dead reports are gone
  assert.ok(note(szse).includes('沪+深，不含北交所'),'panel shows ex-BSE scope note');
  assert.ok(note(null).includes('数据不完整（不含北交所）'),'panel shows partial note instead of a fake total');
 });
+
+test('dated receipts preserve a sole exchange, validate totals and never replace the active snapshot',async t=>{
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'daily-margin-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const state={marketClock:{trading:false},closeSession:{day:DAY,archiveOnlyRead:true}};
+ const file=path.join(dir,'margin-'+DAY+'.json');
+ const read=receipt=>{
+  fs.writeFileSync(file,JSON.stringify(receipt),{mode:0o600});
+  return EXT.archivedMargin(state,dir)?.items.margin;
+ };
+ const result=await EXT.fetchMarginDay(DAY,async url=>url.includes('query.sse')?sseJson([sseRow()]):szseJson());
+ assert.equal(result.partial,false);
+ assert.equal(read(result).totalBalance,result.exchanges.sse.totalBalance+result.exchanges.szse.totalBalance);
+ assert.equal(read({...result,totalBalance:1}).totalBalance,null);
+ const partial=await EXT.fetchMarginDay(DAY,async url=>url.includes('query.sse')?sseJson([sseRow()]):null);
+ assert.equal(read(partial).partial,true);
+ assert.equal(read(partial).rzBalance,null);
+ assert.match(read(partial).note,/深市暂缺/);
+ assert.equal(read({...partial,canTrade:true}),undefined);
+ assert.equal(read({...partial,date:'2026-12-01'}),undefined);
+ state.external={items:{margin:{}}};
+ assert.equal(read(result),undefined);
+ await assert.rejects(EXT.fetchMarginDay(DAY,async()=>{throw Object.assign(Error('restricted'),{status:403});}));
+});

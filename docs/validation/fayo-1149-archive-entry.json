@@ -1,0 +1,43 @@
+{
+  "snapshot": "fdd46116e962bd20b5267714",
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "nativeEmpty": true,
+      "originalReplay": "d197ace790b48cfd469d7aff3671c9d6e15747fe0a96faac7b034538b31efe44",
+      "wrongSymbolRejected": true,
+      "versionMismatchIsolated": true,
+      "cleared": true,
+      "recordsSymbol": "600276",
+      "cardWrites": 0,
+      "preferenceRevision": 1,
+      "reloadedDays": 20
+    },
+    {
+      "width": 1440,
+      "role": "view",
+      "privateReads": 0
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "nativeEmpty": true,
+      "originalReplay": "d197ace790b48cfd469d7aff3671c9d6e15747fe0a96faac7b034538b31efe44",
+      "wrongSymbolRejected": true,
+      "versionMismatchIsolated": true,
+      "cleared": true,
+      "recordsSymbol": "600276",
+      "cardWrites": 0,
+      "preferenceRevision": 2,
+      "reloadedDays": 5
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "privateReads": 0
+    }
+  ],
+  "pushCalls": 0,
+  "scope": "实际空档及导航，非空仅在浏览器调用共享投影回放既存原件，错股为负控，浏览器双宽度"
+}

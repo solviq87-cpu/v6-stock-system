@@ -1,0 +1,1011 @@
+{
+  "strategy": {
+    "day": "2026-12-18",
+    "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+    "knownAt": 1797792034274,
+    "decisions": [
+      {
+        "code": "002045",
+        "level": 3,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727811708,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "消费电子",
+        "breakCount": 0,
+        "turnover": 12.120216369628906,
+        "firstSeal": "092500",
+        "sealAmount": 34993267,
+        "amount": 916563536,
+        "status": "ranked",
+        "rank": 3,
+        "score": 81,
+        "reason": "硬板·龙头·20日新高·CCI228.6·强势·换手适中·高活跃·高度不足·谨慎·主流·消费电子(当日主流·同主线涨停2只·最高3板)"
+      },
+      {
+        "code": "002583",
+        "level": 2,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797730244187,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "通信设备",
+        "breakCount": 0,
+        "turnover": 1.7001001834869385,
+        "firstSeal": "092500",
+        "sealAmount": 296882783,
+        "amount": 223599917,
+        "status": "ranked",
+        "rank": 1,
+        "score": 92,
+        "reason": "硬板·封单超1亿·封单强度2.26%·强板·龙二·偏大盘(≥100亿)·20日新高·CCI349·强势·通信设备主线强度47·中·主流·通信设备(当日主流·同主线涨停3只·最高3板)"
+      },
+      {
+        "code": "002660",
+        "level": 2,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732669427,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "消费电子",
+        "breakCount": 0,
+        "turnover": 5.155794620513916,
+        "firstSeal": "093000",
+        "sealAmount": 334539815,
+        "amount": 143132600,
+        "status": "ranked",
+        "rank": 2,
+        "score": 92,
+        "reason": "硬板·封单超1亿·封单强度12.04%·强板·龙二·小盘(<50亿)·20日新高·CCI350.2·强势·换手适中·主流·消费电子(当日主流·同主线涨停2只·最高3板)"
+      },
+      {
+        "code": "000573",
+        "level": 2,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732267234,
+          "bars": 100,
+          "hash": "4ad1df3399f92ee3946c5b645a47b13764da715bc363714125decaa174a146c0",
+          "turnoverCheck": {
+            "code": "000573",
+            "tradeDate": "2026-12-18",
+            "source": "sina-hs_a",
+            "page": 29,
+            "rawHash": "1868c137f71a6630bf61195432809e12597ac0259b498f323991ce6f3aaf51fa",
+            "receivedAt": 1797792034274,
+            "volumeShares": 79906823,
+            "amountYuan": 403919404,
+            "floatCapYuan": 3207078282.33,
+            "quoteTurnover": 12.63,
+            "historyTurnover": 12.6,
+            "sinaTurnover": 12.6323,
+            "selectedSource": "tencent",
+            "turnover": 12.63
+          }
+        },
+        "sector": "房地产开",
+        "breakCount": 4,
+        "turnover": 12.632294654846191,
+        "firstSeal": "093003",
+        "sealAmount": 45951493,
+        "amount": 403919408,
+        "status": "excluded",
+        "reason": "房地产开·主线强度21·弱(非主流)"
+      },
+      {
+        "code": "000586",
+        "level": 3,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732269250,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "通信设备",
+        "breakCount": 5,
+        "turnover": 24.955089569091797,
+        "firstSeal": "093003",
+        "sealAmount": 24083682,
+        "amount": 582368832,
+        "status": "excluded",
+        "score": 47,
+        "reason": "未达原排序门槛"
+      },
+      {
+        "code": "000881",
+        "level": 2,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727953580,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "化学制品",
+        "breakCount": 1,
+        "turnover": 5.572808742523193,
+        "firstSeal": "093009",
+        "sealAmount": 27677552,
+        "amount": 349625488,
+        "status": "excluded",
+        "reason": "化学制品·主线强度14·弱(非主流)"
+      },
+      {
+        "code": "603069",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797731601648,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "铁路公路",
+        "breakCount": 0,
+        "turnover": 1.3626898527145386,
+        "firstSeal": "093032",
+        "sealAmount": 50790648,
+        "amount": 50248475,
+        "status": "excluded",
+        "reason": "铁路公路·主线强度10·弱(非主流)"
+      },
+      {
+        "code": "000796",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797728079255,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "旅游及景",
+        "breakCount": 2,
+        "turnover": 3.6054930686950684,
+        "firstSeal": "093051",
+        "sealAmount": 98111530,
+        "amount": 160320027,
+        "status": "excluded",
+        "reason": "旅游及景·主线强度20·弱(非主流)"
+      },
+      {
+        "code": "002617",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727936886,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "电力",
+        "breakCount": 1,
+        "turnover": 5.962169647216797,
+        "firstSeal": "093142",
+        "sealAmount": 59861400,
+        "amount": 631472592,
+        "status": "ranked",
+        "rank": 3,
+        "score": 68,
+        "reason": "封单强度0.56%·强板·封单超5000万·偏大盘(≥100亿)·20日新高·CCI258.4·强势·换手适中·板块热度尚可·个股高活跃·主流·电力(当日主流·同主线涨停4只·最高1板)"
+      },
+      {
+        "code": "002163",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797728014270,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "装修装饰",
+        "breakCount": 0,
+        "turnover": 4.387938976287842,
+        "firstSeal": "093212",
+        "sealAmount": 81232287,
+        "amount": 233489897,
+        "status": "excluded",
+        "reason": "装修装饰·主线强度10·弱(非主流)"
+      },
+      {
+        "code": "300078",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732896593,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "IT服务Ⅱ",
+        "breakCount": 4,
+        "turnover": 11.827193260192871,
+        "firstSeal": "093227",
+        "sealAmount": 11247979,
+        "amount": 354960800,
+        "status": "excluded",
+        "score": 40,
+        "reason": "未达原排序门槛"
+      },
+      {
+        "code": "000888",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727829419,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "旅游及景",
+        "breakCount": 0,
+        "turnover": 10.567843437194824,
+        "firstSeal": "093239",
+        "sealAmount": 235392667,
+        "amount": 800058912,
+        "status": "excluded",
+        "reason": "旅游及景·主线强度20·弱(非主流)"
+      },
+      {
+        "code": "605188",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797728067282,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "一般零售",
+        "breakCount": 2,
+        "turnover": 3.758395195007324,
+        "firstSeal": "093433",
+        "sealAmount": 32319972,
+        "amount": 208842929,
+        "status": "excluded",
+        "reason": "一般零售·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "002255",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727910232,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "其他电源",
+        "breakCount": 3,
+        "turnover": 6.623344421386719,
+        "firstSeal": "093621",
+        "sealAmount": 22505196,
+        "amount": 296398352,
+        "status": "excluded",
+        "reason": "其他电源·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "000721",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727740775,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "酒店餐饮",
+        "breakCount": 2,
+        "turnover": 30.996313095092773,
+        "firstSeal": "093645",
+        "sealAmount": 39023740,
+        "amount": 1595893008,
+        "status": "excluded",
+        "reason": "酒店餐饮·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "002724",
+        "level": 2,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727822048,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "照明设备",
+        "breakCount": 0,
+        "turnover": 10.896448135375977,
+        "firstSeal": "093733",
+        "sealAmount": 92832712,
+        "amount": 696734752,
+        "status": "excluded",
+        "reason": "照明设备·主线强度16·弱(非主流)"
+      },
+      {
+        "code": "603668",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797731846586,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "饲料",
+        "breakCount": 0,
+        "turnover": 2.8478474617004395,
+        "firstSeal": "093833",
+        "sealAmount": 46475115,
+        "amount": 71659670,
+        "status": "excluded",
+        "reason": "饲料·主线强度15·弱(非主流)"
+      },
+      {
+        "code": "603163",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797729010516,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "专业工程",
+        "breakCount": 0,
+        "turnover": 2.7435410022735596,
+        "firstSeal": "094057",
+        "sealAmount": 47195368,
+        "amount": 174866043,
+        "status": "excluded",
+        "reason": "专业工程·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "002031",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727819788,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "专用设备",
+        "breakCount": 0,
+        "turnover": 11.223654747009277,
+        "firstSeal": "094606",
+        "sealAmount": 93353311,
+        "amount": 1347461808,
+        "status": "excluded",
+        "reason": "专用设备·主线强度10·弱(非主流)"
+      },
+      {
+        "code": "603109",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797731620995,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "通用设备",
+        "breakCount": 6,
+        "turnover": 7.339815139770508,
+        "firstSeal": "094712",
+        "sealAmount": 11536896,
+        "amount": 272965312,
+        "status": "excluded",
+        "reason": "通用设备·主线强度15·弱(非主流)"
+      },
+      {
+        "code": "603578",
+        "level": 2,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797731819677,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "家电零部",
+        "breakCount": 6,
+        "turnover": 11.515714645385742,
+        "firstSeal": "094807",
+        "sealAmount": 19314100,
+        "amount": 181441109,
+        "status": "excluded",
+        "reason": "家电零部·主线强度14·弱(非主流)"
+      },
+      {
+        "code": "002248",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732519051,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "通用设备",
+        "breakCount": 1,
+        "turnover": 17.608943939208984,
+        "firstSeal": "095021",
+        "sealAmount": 50363149,
+        "amount": 551135344,
+        "status": "excluded",
+        "reason": "通用设备·主线强度15·弱(非主流)"
+      },
+      {
+        "code": "002696",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732691975,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "饲料",
+        "breakCount": 0,
+        "turnover": 14.976228713989258,
+        "firstSeal": "095106",
+        "sealAmount": 32004866,
+        "amount": 353254160,
+        "status": "excluded",
+        "reason": "饲料·主线强度15·弱(非主流)"
+      },
+      {
+        "code": "002320",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797730136770,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "航运港口",
+        "breakCount": 0,
+        "turnover": 2.299862861633301,
+        "firstSeal": "095139",
+        "sealAmount": 47383708,
+        "amount": 286839600,
+        "status": "excluded",
+        "reason": "航运港口·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "300086",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732899439,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "化学制药",
+        "breakCount": 1,
+        "turnover": 20.363073348999023,
+        "firstSeal": "095236",
+        "sealAmount": 7861694,
+        "amount": 475237696,
+        "status": "excluded",
+        "score": 30,
+        "reason": "未达原排序门槛"
+      },
+      {
+        "code": "603360",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797728055624,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "农化制品",
+        "breakCount": 0,
+        "turnover": 3.891401767730713,
+        "firstSeal": "095326",
+        "sealAmount": 54656544,
+        "amount": 318919184,
+        "status": "excluded",
+        "reason": "农化制品·主线强度15·弱(非主流)"
+      },
+      {
+        "code": "000566",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727844635,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "化学制药",
+        "breakCount": 1,
+        "turnover": 9.724081993103027,
+        "firstSeal": "095336",
+        "sealAmount": 31298396,
+        "amount": 471501616,
+        "status": "ranked",
+        "rank": 2,
+        "score": 71,
+        "reason": "封单强度0.64%·强板·板块中军·小盘(<50亿)·20日新高·换手适中·板块热度尚可·主流·化学制药(当日主流·同主线涨停3只·最高1板)"
+      },
+      {
+        "code": "000572",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727825890,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "乘用车",
+        "breakCount": 0,
+        "turnover": 10.772948265075684,
+        "firstSeal": "095521",
+        "sealAmount": 65211688,
+        "amount": 604556784,
+        "status": "excluded",
+        "reason": "乘用车·主线强度10·弱(非主流)"
+      },
+      {
+        "code": "002682",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732681907,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "物流",
+        "breakCount": 1,
+        "turnover": 5.676952362060547,
+        "firstSeal": "095554",
+        "sealAmount": 31835475,
+        "amount": 130225464,
+        "status": "excluded",
+        "reason": "物流·主线强度23·弱(非主流)"
+      },
+      {
+        "code": "603307",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797731735741,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "服装家纺",
+        "breakCount": 10,
+        "turnover": 7.333831310272217,
+        "firstSeal": "095919",
+        "sealAmount": 4272750,
+        "amount": 202387436,
+        "status": "excluded",
+        "reason": "服装家纺·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "000955",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732359964,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "纺织制造",
+        "breakCount": 13,
+        "turnover": 9.74772834777832,
+        "firstSeal": "100824",
+        "sealAmount": 5093431,
+        "amount": 176180327,
+        "status": "excluded",
+        "reason": "纺织制造·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "002693",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732688741,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "化学制药",
+        "breakCount": 2,
+        "turnover": 12.23921012878418,
+        "firstSeal": "100830",
+        "sealAmount": 24325821,
+        "amount": 400492352,
+        "status": "ranked",
+        "rank": 4,
+        "score": 59,
+        "reason": "封单强度0.73%·强板·小盘(<50亿)·20日新高·换手适中·板块热度尚可·主流·化学制药(当日主流·同主线涨停3只·最高1板)"
+      },
+      {
+        "code": "002119",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727750460,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "算力·存储",
+        "breakCount": 2,
+        "turnover": 21.70952033996582,
+        "firstSeal": "101306",
+        "sealAmount": 105740216,
+        "amount": 1745201040,
+        "status": "excluded",
+        "reason": "算力·存储·主线强度23·弱(非主流)"
+      },
+      {
+        "code": "001317",
+        "level": 2,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732412450,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "物流",
+        "breakCount": 0,
+        "turnover": 13.486328125,
+        "firstSeal": "102439",
+        "sealAmount": 78785656,
+        "amount": 502560704,
+        "status": "excluded",
+        "reason": "物流·主线强度23·弱(非主流)"
+      },
+      {
+        "code": "002258",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727922613,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "农化制品",
+        "breakCount": 4,
+        "turnover": 6.109699726104736,
+        "firstSeal": "102439",
+        "sealAmount": 1868464,
+        "amount": 653137120,
+        "status": "excluded",
+        "reason": "农化制品·主线强度15·弱(非主流)"
+      },
+      {
+        "code": "002609",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732645849,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "IT服务Ⅱ",
+        "breakCount": 2,
+        "turnover": 7.0289506912231445,
+        "firstSeal": "102736",
+        "sealAmount": 15309449,
+        "amount": 259028895,
+        "status": "ranked",
+        "rank": 5,
+        "score": 55,
+        "reason": "小盘(<50亿)·20日新高·CCI356.1·强势·换手适中·板块热度尚可·主流·IT服务Ⅱ(当日主流·同主线涨停4只·最高2板)"
+      },
+      {
+        "code": "002017",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727778076,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "通信设备",
+        "breakCount": 0,
+        "turnover": 15.581475257873535,
+        "firstSeal": "104527",
+        "sealAmount": 41704222,
+        "amount": 1563238992,
+        "status": "excluded",
+        "score": 54,
+        "reason": "未达原排序门槛"
+      },
+      {
+        "code": "002368",
+        "level": 2,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727820801,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "IT服务Ⅱ",
+        "breakCount": 3,
+        "turnover": 10.941222190856934,
+        "firstSeal": "105018",
+        "sealAmount": 34558484,
+        "amount": 932129376,
+        "status": "ranked",
+        "rank": 4,
+        "score": 59,
+        "reason": "龙头·20日新高·CCI287.4·强势·换手适中·高活跃·主流·IT服务Ⅱ(当日主流·同主线涨停4只·最高2板)"
+      },
+      {
+        "code": "002565",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727785296,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "包装印刷",
+        "breakCount": 1,
+        "turnover": 14.308841705322266,
+        "firstSeal": "110224",
+        "sealAmount": 65395274,
+        "amount": 1359637440,
+        "status": "excluded",
+        "reason": "包装印刷·主线强度10·弱(非主流)"
+      },
+      {
+        "code": "600868",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727873051,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "电力",
+        "breakCount": 0,
+        "turnover": 8.532318115234375,
+        "firstSeal": "110554",
+        "sealAmount": 43000542,
+        "amount": 407738560,
+        "status": "ranked",
+        "rank": 1,
+        "score": 85,
+        "reason": "封单强度0.87%·强板·硬板无开板·小盘(<50亿)·20日新高·CCI232.1·强势·换手适中·板块热度尚可·主流·电力(当日主流·同主线涨停4只·最高1板)"
+      },
+      {
+        "code": "600396",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727774927,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "电力",
+        "breakCount": 2,
+        "turnover": 15.996405601501465,
+        "firstSeal": "111423",
+        "sealAmount": 88752051,
+        "amount": 2209228816,
+        "status": "excluded",
+        "score": 43,
+        "reason": "未达原排序门槛"
+      },
+      {
+        "code": "600719",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797731476025,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "电力",
+        "breakCount": 11,
+        "turnover": 32.5128059387207,
+        "firstSeal": "111854",
+        "sealAmount": 4931480,
+        "amount": 996043152,
+        "status": "excluded",
+        "score": 15,
+        "reason": "未达原排序门槛"
+      },
+      {
+        "code": "002642",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727733715,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "IT服务Ⅱ",
+        "breakCount": 2,
+        "turnover": 39.1711311340332,
+        "firstSeal": "112418",
+        "sealAmount": 50622611,
+        "amount": 2744056336,
+        "status": "excluded",
+        "score": 21,
+        "reason": "未达原排序门槛"
+      },
+      {
+        "code": "600658",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727828920,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "房地产开",
+        "breakCount": 0,
+        "turnover": 10.711284637451172,
+        "firstSeal": "130127",
+        "sealAmount": 21834675,
+        "amount": 484677088,
+        "status": "excluded",
+        "reason": "房地产开·主线强度21·弱(非主流)"
+      },
+      {
+        "code": "300056",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732887144,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "环保设备",
+        "breakCount": 14,
+        "turnover": 17.972360610961914,
+        "firstSeal": "134245",
+        "sealAmount": 6402668,
+        "amount": 618353936,
+        "status": "excluded",
+        "reason": "环保设备·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "603316",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797731743283,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "算力·存储",
+        "breakCount": 0,
+        "turnover": 21.29938316345215,
+        "firstSeal": "134552",
+        "sealAmount": 82485001,
+        "amount": 760440448,
+        "status": "excluded",
+        "reason": "算力·存储·主线强度23·弱(非主流)"
+      },
+      {
+        "code": "603690",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797727810158,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "算力·存储",
+        "breakCount": 0,
+        "turnover": 12.194416046142578,
+        "firstSeal": "135251",
+        "sealAmount": 62857500,
+        "amount": 944417280,
+        "status": "excluded",
+        "reason": "算力·存储·主线强度23·弱(非主流)"
+      },
+      {
+        "code": "300518",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797733113444,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "互联网电",
+        "breakCount": 2,
+        "turnover": 14.533416748046875,
+        "firstSeal": "140536",
+        "sealAmount": 7593170,
+        "amount": 510542464,
+        "status": "excluded",
+        "reason": "互联网电·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "000635",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732284259,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "化学原料",
+        "breakCount": 3,
+        "turnover": 11.91512680053711,
+        "firstSeal": "141015",
+        "sealAmount": 5979516,
+        "amount": 306633504,
+        "status": "excluded",
+        "reason": "化学原料·主线强度8·弱(非主流)"
+      },
+      {
+        "code": "002005",
+        "level": 1,
+        "history": {
+          "source": "ths",
+          "receivedAt": 1797732445749,
+          "bars": 100,
+          "turnoverCheck": null
+        },
+        "sector": "小家电",
+        "breakCount": 1,
+        "turnover": 3.8672409057617188,
+        "firstSeal": "142757",
+        "sealAmount": 8327028,
+        "amount": 132121630,
+        "status": "excluded",
+        "reason": "小家电·主线强度8·弱(非主流)"
+      }
+    ],
+    "high": 3,
+    "floor": 55,
+    "beta": -0.67,
+    "upRatio": 30,
+    "historicalOnly": true,
+    "learnedAdjustment": false,
+    "canNotify": false,
+    "canTrade": false,
+    "decisionUsable": false
+  },
+  "paths": [
+    {
+      "route": "relay-first",
+      "role": "edit",
+      "width": 1440,
+      "records": 40,
+      "decisions": 40,
+      "opened": "002617"
+    },
+    {
+      "route": "relay-second",
+      "role": "edit",
+      "width": 1440,
+      "records": 8,
+      "decisions": 8,
+      "opened": "002583"
+    },
+    {
+      "route": "relay-next",
+      "role": "edit",
+      "width": 1440,
+      "records": 10,
+      "decisions": 10,
+      "opened": "002045"
+    },
+    {
+      "route": "relay-first",
+      "role": "view",
+      "width": 390,
+      "records": 40,
+      "decisions": 0,
+      "opened": null
+    },
+    {
+      "route": "relay-second",
+      "role": "view",
+      "width": 390,
+      "records": 8,
+      "decisions": 0,
+      "opened": null
+    },
+    {
+      "route": "relay-next",
+      "role": "view",
+      "width": 390,
+      "records": 10,
+      "decisions": 0,
+      "opened": null
+    }
+  ],
+  "notifications": 0,
+  "excludedBroken": 17
+}

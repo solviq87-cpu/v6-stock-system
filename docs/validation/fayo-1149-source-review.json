@@ -1,0 +1,55 @@
+{
+  "day": "2026-12-18",
+  "scope": "retained-provider-union",
+  "wholeMarketCertified": false,
+  "live": false,
+  "roles": {
+    "edit": {
+      "stockCount": 57,
+      "orderedSHA256": "076dc2f71eec014bc06a4b58b3279cf143ccb01752187fc378f993d0b6b61a61",
+      "peers": 1488,
+      "pages": [
+        25,
+        25,
+        7
+      ],
+      "reasons": 57,
+      "st": 7,
+      "sector": "国企改革",
+      "matches": 16,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "held": true,
+      "searchReset": true
+    },
+    "view": {
+      "stockCount": 57,
+      "orderedSHA256": "076dc2f71eec014bc06a4b58b3279cf143ccb01752187fc378f993d0b6b61a61",
+      "peers": 1488,
+      "pages": [
+        25,
+        25,
+        7
+      ],
+      "reasons": 57,
+      "st": 7,
+      "sector": "国企改革",
+      "matches": 16,
+      "viewport": {
+        "width": 390,
+        "height": 900
+      },
+      "held": true,
+      "searchReset": true
+    }
+  },
+  "sha256": "a52413be7b8e3b56bcc2135e36ead5c502e1d4f19069e741c5bc3fb6a15086f0",
+  "controlledRefresh": {
+    "initial": true,
+    "appeared": true,
+    "withdrawn": true
+  },
+  "boundary": "2026-12-18 东方财富与财联社可见并集，重启后仅作保留记录。真实原页面双身份与独立受控刷新分开。浏览器触摸视口，未验证真机或多日完整范围。"
+}

@@ -91,10 +91,12 @@ async function run(){
   };
   await desktop.panel.getByRole('textbox',{name:'一句话选股指令',exact:true}).fill(raw);
   const first=await save(desktop);assert.equal(first.ok,true,JSON.stringify(first));assert.equal(first.result.revision,1);
+  assert.ok(first.result.templates.some(t=>t.id===first.result.id&&t.revision===1&&t.raw===raw));
   await mobile.read();await mobile.panel.getByRole('button',{name:raw,exact:true}).click();
   assert.equal(await mobile.panel.getByRole('textbox',{name:'一句话选股指令',exact:true}).inputValue(),raw);
   assert.equal(await mobile.panel.locator('.fy-command-results').textContent(),'','applying a shared template cannot execute the query');
   const second=await save(desktop);assert.equal(second.ok,true,JSON.stringify(second));assert.equal(second.result.revision,2);
+  assert.ok(second.result.templates.some(t=>t.id===second.result.id&&t.revision===2&&t.raw===raw));
   const stale=await save(mobile);assert.equal(stale.ok,false,'another device must not silently overwrite a newer revision');
   assert.equal(await mobile.panel.getByRole('textbox',{name:'一句话选股指令',exact:true}).inputValue(),raw);
   await mobile.read();

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-46",
+  "item": "C37",
+  "parent": "01872665038af0bb33b3c3fd23325caba6d51b4e",
+  "scope": "Bind the existing original frozen-strategy summary's manual-reconciled count to the original same-decision validated manual settlement projection.",
+  "defect": {
+    "before": "frozenPickStrategyEvaluation counted reconciled-manual-outcome from settledReturn using only three hashes and brokerVerified=false. Unlike nonexecution and paper settlement, it did not require the original observationExecution.manualSettlement projection, its parent decision/symbol identity, matched fill identities, the paired compatibility view, or arithmetic closure.",
+    "impact": "A missing, wrong-decision or altered manual projection could still inflate manualSettled/manualReconciled. This was a classification-integrity gap, not evidence of real broker arrival or profitability."
+  },
+  "implementation": {
+    "consumer": "V6_BO/src/core/strategy-health-monitor.js",
+    "reusedProducer": "V6_BO/src/core/observation-execution-projection.js",
+    "producerSchemaChanged": false,
+    "newEngineOrScheduler": false,
+    "rule": "Count only an original reconciled-user-manual-round-trip whose parent matches the selected row decisionId/code, whose read-only authority flags are intact, whose plan/reconciliation/source identities and all numeric fields equal settledReturn, whose net return arithmetic closes, and whose original manual fill identities, directions, quantities and timestamps remain valid.",
+    "legacyBoundary": "Rows without the validated manualSettlement projection remain executionUnknown; no historical value is repaired or reclassified as a broker arrival.",
+    "brokerArrived": null,
+    "productionWeightsChanged": false
+  },
+  "tests": {
+    "preChange": {
+      "file": "V6_BO/tests/fayo-c37-execution-outcome-summary.test.js",
+      "tests": 6,
+      "pass": 5,
+      "fail": 1,
+      "detail": "The new manual-projection test failed because deleting or altering observationExecution/manualSettlement did not prevent the previous raw settledReturn status from being counted. The later original-projector positive assertion was added after this red run and is not claimed as a separate pre-change result."
+    },
+    "finalTarget": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "coverage": [
+        "manual, paper, unknown and unavailable broker classifications",
+        "missing projection, wrong parent decision/symbol, wrong plan and wrong fill identity rejection",
+        "paired-view and net-return arithmetic tamper rejection",
+        "actual projectObservationExecution output consumed by frozenPickStrategyEvaluation without filesystem mocking",
+        "revision windows, complete decision ledger and browser fail-closed summaries retained"
+      ]
+    },
+    "originalProjectionAdjacent": {
+      "file": "V6_BO/tests/stage4-observation-execution-projection.test.js",
+      "tests": 3,
+      "pass": 3,
+      "fail": 0
+    },
+    "originalExecutionConsistencyAdjacent": {
+      "file": "V6_BO/tests/pick-execution-evidence-consistency.test.js",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0
+    },
+    "originalManualJournalIntegration": {
+      "file": "V6_BO/tests/participation-manual-import.test.js",
+      "tests": 7,
+      "pass": 0,
+      "fail": 7,
+      "detail": "All seven stopped at the pre-existing private research directory 0700 gate before the manual business assertions; no permission gate or assertion was weakened."
+    },
+    "strategyCohortPureAdjacent": {
+      "file": "V6_BO/tests/fayo-l32-strategy-review-linkage.test.js",
+      "namePattern": "L32 within-budget original cohorts",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "note": "This targeted pattern reports one executed test; the other file tests were not counted as passed."
+    },
+    "projectCheck": "npm --prefix V6_BO run check passed; 433 independent native frontend modules verified and checked-in configuration failures=[].",
+    "fullSuiteRun": false,
+    "linuxRun": false,
+    "realTwoRoleOrMobileRun": false
+  },
+  "boundaries": {
+    "syntheticDataRole": "Only original pure-projection, consumer and rejection paths were tested; no synthetic record is presented as a real account, real market result or broker receipt.",
+    "realBrokerReceiptSource": "unavailable",
+    "manualSettlementIsBrokerArrival": false,
+    "paperSettlementIsBrokerArrival": false,
+    "remainingIntegration": "Run the original private manual journal integration under an applicable POSIX permission environment and then collect authorized real two-role/mobile evidence.",
+    "remotePush": "WB-42 through WB-46 remain local candidates unless a later normal push receipt says otherwise; no force or retry loop was used."
+  },
+  "formalC37": {
+    "state": 2,
+    "signed": false,
+    "countsAsReal": false,
+    "merged": false,
+    "deployed": false,
+    "realNotifications": 0,
+    "realTrades": 0,
+    "newFees": 0,
+    "totalTaskCountChanged": false
+  }
+}

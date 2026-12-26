@@ -1,0 +1,451 @@
+{
+  "live": false,
+  "pushCalls": 0,
+  "overlappingPosts": 4,
+  "scans": 1,
+  "supported": [
+    "000555",
+    "000888",
+    "002099",
+    "002139",
+    "002212",
+    "002238",
+    "002439",
+    "002491",
+    "300307",
+    "300473",
+    "300674",
+    "301047",
+    "600536",
+    "601360",
+    "601595",
+    "603051",
+    "603080",
+    "603119",
+    "603232",
+    "603360",
+    "605289",
+    "688023",
+    "688225",
+    "688489"
+  ],
+  "itemsPerPage": 434,
+  "roles": [
+    "edit",
+    "view"
+  ],
+  "reasons": {
+    "held": 26,
+    "absent": 1,
+    "session": 1
+  },
+  "publication": {
+    "source": "myrules",
+    "strategy": "rule14",
+    "evaluatorVersion": "v6-fourteen-native-2",
+    "day": "2026-12-21",
+    "evaluatedAt": 1797834215620,
+    "minHits": 6,
+    "candidates": 59,
+    "withoutInputs": 28,
+    "sectorArchive": {
+      "source": "em",
+      "scope": "restored-limit-up-sectors",
+      "tradeDate": "2026-12-21",
+      "receivedAt": 1797832346258,
+      "capturedAt": 1797834200047,
+      "records": 79,
+      "canTrade": false,
+      "canNotify": false,
+      "canTrain": false
+    },
+    "inputGaps": [
+      {
+        "code": "000796",
+        "reason": "held"
+      },
+      {
+        "code": "002583",
+        "reason": "held"
+      },
+      {
+        "code": "600611",
+        "reason": "held"
+      },
+      {
+        "code": "002045",
+        "reason": "held"
+      },
+      {
+        "code": "600234",
+        "reason": "held"
+      },
+      {
+        "code": "002368",
+        "reason": "held"
+      },
+      {
+        "code": "605118",
+        "reason": "held"
+      },
+      {
+        "code": "003029",
+        "reason": "held"
+      },
+      {
+        "code": "600797",
+        "reason": "held"
+      },
+      {
+        "code": "605577",
+        "reason": "absent"
+      },
+      {
+        "code": "688131",
+        "reason": "held"
+      },
+      {
+        "code": "605488",
+        "reason": "held"
+      },
+      {
+        "code": "603777",
+        "reason": "held"
+      },
+      {
+        "code": "688137",
+        "reason": "held"
+      },
+      {
+        "code": "300229",
+        "reason": "held"
+      },
+      {
+        "code": "603039",
+        "reason": "held"
+      },
+      {
+        "code": "002317",
+        "reason": "held"
+      },
+      {
+        "code": "002987",
+        "reason": "held"
+      },
+      {
+        "code": "603926",
+        "reason": "held"
+      },
+      {
+        "code": "002131",
+        "reason": "held"
+      },
+      {
+        "code": "002432",
+        "reason": "held"
+      },
+      {
+        "code": "603956",
+        "reason": "held"
+      },
+      {
+        "code": "600391",
+        "reason": "held"
+      },
+      {
+        "code": "301080",
+        "reason": "held"
+      },
+      {
+        "code": "600996",
+        "reason": "held"
+      },
+      {
+        "code": "002530",
+        "reason": "held"
+      },
+      {
+        "code": "000525",
+        "reason": "held"
+      },
+      {
+        "code": "000768",
+        "reason": "session"
+      }
+    ],
+    "evaluated": 31,
+    "undecided": 20,
+    "reported": 11,
+    "retained": 31,
+    "passed": [
+      {
+        "code": "300674",
+        "hits": 7,
+        "known": 9
+      },
+      {
+        "code": "603232",
+        "hits": 7,
+        "known": 9
+      },
+      {
+        "code": "688225",
+        "hits": 7,
+        "known": 9
+      },
+      {
+        "code": "600571",
+        "hits": 6,
+        "known": 8
+      },
+      {
+        "code": "000888",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "002139",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "002439",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "300307",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "603080",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "603360",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "688023",
+        "hits": 6,
+        "known": 9
+      }
+    ],
+    "unresolved": [
+      {
+        "code": "002724",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603712",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "000555",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002099",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002212",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002238",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "300473",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "301047",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "600536",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "601360",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603051",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "688489",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603955",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002491",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603119",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "605289",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002506",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603108",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603171",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "601595",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      }
+    ],
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false
+  },
+  "rawHash": "c557dd7d79afb9dee44b39c225a40f6e507c22bb074845cd7d4e3efac49c5df4",
+  "historyFrom": "fayo-1149-inputs225.json"
+}

@@ -7,7 +7,10 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
  async function openStock(page,code){
   await page.getByRole('button',{name:'搜索股票与功能',exact:true}).click();const search=page.getByRole('dialog',{name:'全局搜索',exact:true});
   await search.getByRole('searchbox',{name:'搜索股票与工作空间',exact:true}).fill(code);
-  await search.getByRole('button',{name:'隔离测试'+Number(code.slice(-1))+' / '+code,exact:true}).click();
+  const choice=search.locator('button.fy-search-row').filter({has:page.getByText(code,{exact:true})});
+  await choice.getByText('隔离测试'+Number(code.slice(-1)),{exact:true}).waitFor();
+  assert.equal(await choice.locator('.fy-search-code').innerText(),code);
+  await choice.click();
   const drawer=page.getByRole('dialog',{name:'股票研究面板',exact:true});await drawer.waitFor();await drawer.getByRole('button',{name:'公告',exact:true}).click();return drawer;
  }
  for(const width of [1366,390]){

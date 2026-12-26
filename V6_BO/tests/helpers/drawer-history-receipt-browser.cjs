@@ -27,14 +27,22 @@ module.exports=async({browser,publicRoot=path.resolve(__dirname,'../../public')}
      window.drawer=createStockDrawer(ctx);document.getElementById('mount').append(drawer.element);
     },{day});
     const chart=page.locator('.fy-stock-drawer .fy-chart-provenance'),quote=page.locator('.fy-stock-drawer .fy-drawer-quote');
-    const open=async(data,record={})=>{await page.evaluate(({data,record})=>{drawer.close();reply=data;drawer.open('600000',{code:'600000',name:'隔离缓存',...record});},{data,record});await page.getByText('实际日线 2 条 · 原始日线',{exact:true}).waitFor();};
+    const load=async(data,record={})=>page.evaluate(({data,record})=>{drawer.close();reply=data;drawer.open('600000',{code:'600000',name:'隔离缓存',...record});},{data,record});
+    const panel=page.locator('.fy-stock-drawer');
+    const open=async(data,record={})=>{await load(data,record);await panel.getByText('2 根 · 原始日线',{exact:true}).waitFor();};
+    const reject=async(data,message='日线取得时间异常，已拒绝本页，请重新读取')=>{
+     await load(data);await panel.getByText(message,{exact:true}).waitFor();
+     assert.equal(await panel.locator('[data-stock-chart]').count(),0);
+     assert.equal(await quote.evaluate(e=>e.hidden),true);
+     assert.doesNotMatch(await panel.innerText(),/根 · 原始日线|最近收盘|符合数据门槛/);
+    };
     const missing=frame();assert.equal(missing.dataQuality.receivedAt,null);
     await open(missing);let text=await page.locator('.fy-stock-drawer').innerText();
     assert.match(text,/历史日线记录/);assert.match(text,/原取得时点未知/);assert.doesNotMatch(text,/最近收盘/);
-    assert.match(await quote.innerText(),/11.00/);assert.match(await chart.innerText(),/价格口径 前复权/);
-    await open({...missing,dataQuality:{...missing.dataQuality,receivedAt:-1}});
+    assert.match(await quote.innerText(),/11.00/);assert.match(await chart.innerText(),/^历史记录 · tencent · 前复权 · /);
+    await reject({...missing,dataQuality:{...missing.dataQuality,receivedAt:-1}});
     assert.match(await chart.innerText(),/原取得时点无效或位于未来/);assert.doesNotMatch(await page.locator('.fy-stock-drawer').innerText(),/最近收盘/);
-    const future=frame({receivedAt:now+60000});await open(future);
+    const future=frame({receivedAt:now+60000});await reject(future);
     assert.match(await chart.innerText(),/原取得时点无效或位于未来/);assert.equal(await quote.evaluate(e=>e.hidden),true);
     // The fixed cutoff variant also retains raw historical values without a
     // made-up retrieval receipt or an unsupported closing assertion.
@@ -45,8 +53,18 @@ module.exports=async({browser,publicRoot=path.resolve(__dirname,'../../public')}
     assert.doesNotMatch(await page.locator('.fy-stock-drawer .fy-quote-time').innerText(),/收盘价/);
     for(const [basis,label]of [['qfq','前复权'],['hfq','后复权'],['unadjusted','未复权'],['forward','前复权'],['backward','后复权']]){
      await open(frame({receivedAt,adjust:basis}));
-     assert.match(await chart.innerText(),new RegExp('价格口径 '+label));assert.match(await quote.innerText(),/11.00/);
+     assert.match(await chart.innerText(),new RegExp('^历史记录 · tencent · '+label+' · '));assert.match(await quote.innerText(),/11.00/);
      assert.match(await page.locator('.fy-stock-drawer .fy-quote-time').innerText(),/最近收盘.*原取得/);
+     if(basis==='forward'||basis==='backward'){
+      assert.match(await chart.innerText(),/日线学习资格 不符合/);
+      assert.equal(await page.evaluate(()=>reply.dataQuality.priceBasis),basis);
+     }
+    }
+    const incompatible='日线的证券、日期、复权或价格不一致，请重新读取';
+    await reject(frame({receivedAt,adjust:'unknown-basis'}),incompatible);
+    for(const [adjust,conflict] of [['forward','hfq'],['backward','qfq']]){
+     const source=frame({receivedAt,adjust});
+     await reject({...source,rows:[{...rows[0],adjust:conflict},rows[1]]},incompatible);
     }
     await open(frame({receivedAt:Date.parse(day+'T10:00:00+08:00')}));
     assert.match(await quote.innerText(),/10.00/);assert.doesNotMatch(await quote.innerText(),/11.00/);

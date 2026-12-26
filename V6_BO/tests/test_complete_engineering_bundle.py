@@ -152,6 +152,37 @@ class BundleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'invalid-tree-size'):
             bundle.tree_files(self.repo, overflow)
 
+    def test_root_partition_keeps_exact_source_and_combined_budget(self):
+        (self.repo / '000-first.txt').write_bytes(b'X' * 100000)
+        git(self.repo, 'add', '.')
+        git(self.repo, 'commit', '-qm', 'large fixture')
+        sha = git(self.repo, 'rev-parse', 'HEAD')
+        prefix = bundle.root_name(sha)
+        limit = len(bundle.REQUIRED) + 1
+        with mock.patch.object(bundle, 'MAX_FILES', limit), mock.patch.object(bundle, 'MAX_TOTAL_BYTES', 160000):
+            receipt = bundle.build(self.repo, sha, self.out)
+            with zipfile.ZipFile(self.out) as zf:
+                members = {item.filename: zf.read(item) for item in zf.infolist()}
+            doc = json.loads(members[prefix + 'ENGINEERING_MANIFEST.json'])
+            self.assertEqual(doc['schemaVersion'], 3)
+            self.assertEqual(doc['rootFileCount'], limit - 1)
+            self.assertEqual(doc['volumes'][0]['firstFileIndex'], limit - 1)
+            self.assertEqual(doc['volumes'][0]['fileCount'], 2)
+            self.assertEqual(members[prefix + '000-first.txt'], b'X' * 100000)
+            charged = receipt['payloadBytes'] + sum(len(members[prefix + x]) for x in
+                ['volumes/part-02.zip', 'ENGINEERING_MANIFEST.json', 'ENGINEERING_README.txt'])
+            with mock.patch.object(bundle, 'MAX_TOTAL_BYTES', charged - 1):
+                with self.assertRaisesRegex(ValueError, 'total-source-too-large'):
+                    bundle.verify(self.repo, sha, self.out)
+            for name in ['000-first.txt', 'volumes/part-02.zip']:
+                bad = self.base / 'bad.zip'
+                with zipfile.ZipFile(bad, 'w') as zf:
+                    for key, data in members.items():
+                        if key != prefix + name:
+                            zf.writestr(bundle.zipinfo(key), data)
+                with self.assertRaisesRegex(ValueError, 'incomplete-or-extra'):
+                    bundle.verify(self.repo, sha, bad)
+
     def test_split_source_and_reject_incomplete_or_forged_volumes(self):
         sha = self.add_index_files(bundle.MAX_FILES - len(bundle.REQUIRED))
         output = bundle.build(self.repo, sha, self.out)

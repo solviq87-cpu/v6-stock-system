@@ -1,0 +1,44 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "fdd46116e962bd20b5267714",
+  "code": "600797",
+  "price": 9.45,
+  "localMutedDeclaration": 100,
+  "viewerDenied": [
+    "holdings?view=declared",
+    "paper",
+    "push-log?n=200",
+    "release/command"
+  ],
+  "views": [
+    {
+      "entry": "/",
+      "width": 1440,
+      "privateRowsRemoved": true,
+      "role": "view",
+      "writes": 0
+    },
+    {
+      "entry": "/m",
+      "width": 390,
+      "privateRowsRemoved": true,
+      "role": "view",
+      "writes": 0
+    }
+  ],
+  "unchangedBooks": {
+    "pool": [
+      100000,
+      100000,
+      0
+    ],
+    "pre": [
+      500000,
+      500000,
+      0
+    ]
+  },
+  "paperTrades": 0,
+  "pushCalls": 0,
+  "releaseQueue": 0
+}

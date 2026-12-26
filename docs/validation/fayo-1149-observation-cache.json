@@ -1,0 +1,760 @@
+{
+  "entry": "C31",
+  "rawRowsChecked": 120,
+  "code": "600884",
+  "day": "2026-12-21",
+  "views": [
+    {
+      "width": 1440,
+      "kind": "cache",
+      "evidence": {
+        "symbol": "600884",
+        "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+        "lastClose": 9.84,
+        "priceBasis": "unadjusted",
+        "provider": "sina",
+        "observedAt": 1797854507253,
+        "lastVolumeShares": 22578198,
+        "from": "2026-06-29",
+        "to": "2026-12-21",
+        "bars": 120,
+        "firstObservations": {
+          "sameDay": 1,
+          "late": 119,
+          "missing": 0
+        }
+      },
+      "config": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+      "checks": 17,
+      "checksHash": "f714dfa142eb4ad100c5debc05e605d86dbc9a12aab107dd9735e100cfff420c",
+      "funnel": {
+        "total": 1,
+        "remaining": 0,
+        "steps": [
+          {
+            "id": "quality",
+            "label": "来源与数据质量",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "risk",
+            "label": "原有风险过滤",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "strategy",
+            "label": "原有策略条件",
+            "before": 1,
+            "after": 0,
+            "removed": 1,
+            "unknown": 0,
+            "samples": [
+              {
+                "symbol": "600884",
+                "name": "600884",
+                "reason": "原有策略条件未通过或缺少评估"
+              }
+            ]
+          },
+          {
+            "id": "eligibility",
+            "label": "原有候选资格",
+            "before": 0,
+            "after": 0,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          }
+        ],
+        "rankingModified": false,
+        "stageAblation": {
+          "status": "descriptive-only",
+          "rows": [
+            {
+              "stage": "quality",
+              "label": "来源与数据质量",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "risk",
+              "label": "原有风险过滤",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "strategy",
+              "label": "原有策略条件",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "eligibility",
+              "label": "原有候选资格",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            }
+          ],
+          "knownAllStages": 1,
+          "baselinePasses": 0,
+          "approvalChanged": false,
+          "canTrade": false,
+          "basis": "同一输入池已有原判定；未知不放行，重叠失败不相加；仅门禁敏感性，非收益消融"
+        },
+        "meaning": "本次输入池按现有判定顺序对账；每只股票只在首次淘汰步骤计数，不扩张为全市场覆盖，不授予交易许可"
+      }
+    },
+    {
+      "width": 1440,
+      "kind": "disk",
+      "evidence": {
+        "symbol": "600884",
+        "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+        "lastClose": 9.84,
+        "priceBasis": "unadjusted",
+        "provider": "sina",
+        "observedAt": 1797854507253,
+        "lastVolumeShares": 22578198,
+        "from": "2026-06-29",
+        "to": "2026-12-21",
+        "bars": 120,
+        "firstObservations": {
+          "sameDay": 1,
+          "late": 119,
+          "missing": 0
+        }
+      },
+      "config": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+      "checks": 17,
+      "checksHash": "f714dfa142eb4ad100c5debc05e605d86dbc9a12aab107dd9735e100cfff420c",
+      "funnel": {
+        "total": 1,
+        "remaining": 0,
+        "steps": [
+          {
+            "id": "quality",
+            "label": "来源与数据质量",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "risk",
+            "label": "原有风险过滤",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "strategy",
+            "label": "原有策略条件",
+            "before": 1,
+            "after": 0,
+            "removed": 1,
+            "unknown": 0,
+            "samples": [
+              {
+                "symbol": "600884",
+                "name": "600884",
+                "reason": "原有策略条件未通过或缺少评估"
+              }
+            ]
+          },
+          {
+            "id": "eligibility",
+            "label": "原有候选资格",
+            "before": 0,
+            "after": 0,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          }
+        ],
+        "rankingModified": false,
+        "stageAblation": {
+          "status": "descriptive-only",
+          "rows": [
+            {
+              "stage": "quality",
+              "label": "来源与数据质量",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "risk",
+              "label": "原有风险过滤",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "strategy",
+              "label": "原有策略条件",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "eligibility",
+              "label": "原有候选资格",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            }
+          ],
+          "knownAllStages": 1,
+          "baselinePasses": 0,
+          "approvalChanged": false,
+          "canTrade": false,
+          "basis": "同一输入池已有原判定；未知不放行，重叠失败不相加；仅门禁敏感性，非收益消融"
+        },
+        "meaning": "本次输入池按现有判定顺序对账；每只股票只在首次淘汰步骤计数，不扩张为全市场覆盖，不授予交易许可"
+      }
+    },
+    {
+      "width": 390,
+      "kind": "cache",
+      "evidence": {
+        "symbol": "600884",
+        "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+        "lastClose": 9.84,
+        "priceBasis": "unadjusted",
+        "provider": "sina",
+        "observedAt": 1797854507253,
+        "lastVolumeShares": 22578198,
+        "from": "2026-06-29",
+        "to": "2026-12-21",
+        "bars": 120,
+        "firstObservations": {
+          "sameDay": 1,
+          "late": 119,
+          "missing": 0
+        }
+      },
+      "config": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+      "checks": 17,
+      "checksHash": "f714dfa142eb4ad100c5debc05e605d86dbc9a12aab107dd9735e100cfff420c",
+      "funnel": {
+        "total": 1,
+        "remaining": 0,
+        "steps": [
+          {
+            "id": "quality",
+            "label": "来源与数据质量",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "risk",
+            "label": "原有风险过滤",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "strategy",
+            "label": "原有策略条件",
+            "before": 1,
+            "after": 0,
+            "removed": 1,
+            "unknown": 0,
+            "samples": [
+              {
+                "symbol": "600884",
+                "name": "600884",
+                "reason": "原有策略条件未通过或缺少评估"
+              }
+            ]
+          },
+          {
+            "id": "eligibility",
+            "label": "原有候选资格",
+            "before": 0,
+            "after": 0,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          }
+        ],
+        "rankingModified": false,
+        "stageAblation": {
+          "status": "descriptive-only",
+          "rows": [
+            {
+              "stage": "quality",
+              "label": "来源与数据质量",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "risk",
+              "label": "原有风险过滤",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "strategy",
+              "label": "原有策略条件",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "eligibility",
+              "label": "原有候选资格",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            }
+          ],
+          "knownAllStages": 1,
+          "baselinePasses": 0,
+          "approvalChanged": false,
+          "canTrade": false,
+          "basis": "同一输入池已有原判定；未知不放行，重叠失败不相加；仅门禁敏感性，非收益消融"
+        },
+        "meaning": "本次输入池按现有判定顺序对账；每只股票只在首次淘汰步骤计数，不扩张为全市场覆盖，不授予交易许可"
+      }
+    },
+    {
+      "width": 390,
+      "kind": "disk",
+      "evidence": {
+        "symbol": "600884",
+        "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+        "lastClose": 9.84,
+        "priceBasis": "unadjusted",
+        "provider": "sina",
+        "observedAt": 1797854507253,
+        "lastVolumeShares": 22578198,
+        "from": "2026-06-29",
+        "to": "2026-12-21",
+        "bars": 120,
+        "firstObservations": {
+          "sameDay": 1,
+          "late": 119,
+          "missing": 0
+        }
+      },
+      "config": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+      "checks": 17,
+      "checksHash": "f714dfa142eb4ad100c5debc05e605d86dbc9a12aab107dd9735e100cfff420c",
+      "funnel": {
+        "total": 1,
+        "remaining": 0,
+        "steps": [
+          {
+            "id": "quality",
+            "label": "来源与数据质量",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "risk",
+            "label": "原有风险过滤",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "strategy",
+            "label": "原有策略条件",
+            "before": 1,
+            "after": 0,
+            "removed": 1,
+            "unknown": 0,
+            "samples": [
+              {
+                "symbol": "600884",
+                "name": "600884",
+                "reason": "原有策略条件未通过或缺少评估"
+              }
+            ]
+          },
+          {
+            "id": "eligibility",
+            "label": "原有候选资格",
+            "before": 0,
+            "after": 0,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          }
+        ],
+        "rankingModified": false,
+        "stageAblation": {
+          "status": "descriptive-only",
+          "rows": [
+            {
+              "stage": "quality",
+              "label": "来源与数据质量",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "risk",
+              "label": "原有风险过滤",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "strategy",
+              "label": "原有策略条件",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "eligibility",
+              "label": "原有候选资格",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            }
+          ],
+          "knownAllStages": 1,
+          "baselinePasses": 0,
+          "approvalChanged": false,
+          "canTrade": false,
+          "basis": "同一输入池已有原判定；未知不放行，重叠失败不相加；仅门禁敏感性，非收益消融"
+        },
+        "meaning": "本次输入池按现有判定顺序对账；每只股票只在首次淘汰步骤计数，不扩张为全市场覆盖，不授予交易许可"
+      }
+    }
+  ],
+  "inputs": {
+    "close": 9.84,
+    "close20": 9.63,
+    "ma5": 9.728,
+    "ma20": 9.4645,
+    "ma50": 10.0974,
+    "ma5Prev": 9.674,
+    "ma20Prev": 9.454,
+    "vol20": 273830.518,
+    "atr14": 0.2457142857142857,
+    "rsi14": 56.97674418604652
+  },
+  "rawHash": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61",
+  "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+  "chartUntouched": true,
+  "rawRemovalRejected": true,
+  "ledgerDenied": true,
+  "viewerDenied": true,
+  "notifications": 0,
+  "physicalDevice": false,
+  "saved": {
+    "code": "600884",
+    "hash": "6a189116638a908699d04ff6f4fcf420b3a25f61e93b96976df87d20701fe0d9",
+    "cachedAt": 1797878373553,
+    "origin": "imported",
+    "provider": "sina",
+    "priceBasis": "unadjusted",
+    "observedAt": 1797854507253,
+    "from": "2026-06-29",
+    "to": "2026-12-21",
+    "bars": 120
+  }
+}

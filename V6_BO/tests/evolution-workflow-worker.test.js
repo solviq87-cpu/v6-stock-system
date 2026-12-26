@@ -81,3 +81,37 @@ test('real diagnosis worker refuses an old implementation receipt on same-reques
  assert.equal(current.ok,true,JSON.stringify(current));assert.equal(current.reused,true);
  assert.deepEqual(store.readEvents(workspaceRoot),before);assert.equal(fs.existsSync(root),false);
 });
+
+test('only unguarded archive reads share in-flight results across callers',async t=>{
+ const root=storage(t),base={action:'shortline',root,book:'main',replica:false};
+ const read=runWorkspaceJob(base);
+ assert.equal(runWorkspaceJob({...base}),read);
+ assert.equal((await read).ok,true);
+ for(const marker of [{decisionPlan:{id:'isolated'}},{guardWorkspaceWrite:true}]){
+  const request={...base,...marker};
+  const granted=runWorkspaceJob(request,{authorize:()=>true});
+  const denied=runWorkspaceJob({...request},{authorize:()=>false});
+  const [first,second]=await Promise.all([granted,denied]);
+  assert.notEqual(granted,denied);
+  assert.equal(first.ok,true);
+  assert.equal(second.ok,false);
+  assert.ok(second.httpStatus===403||second.code==='WORKSPACE_BUSY');
+  assert.equal(second.state,undefined);
+  assert.equal((await runWorkspaceJob(request,{authorize:()=>false})).httpStatus,403);
+ }
+});
+
+test('guarded review and settings use a single queued edit slot behind archive reads',async t=>{
+ const root=storage(t);
+ for(const action of ['review','settings']){
+  const read=runWorkspaceJob({action:'shortline',root,book:'main',replica:false});
+  let allowed=true;
+  const payload={action,root,guardWorkspaceWrite:true,input:{}};
+  const pending=runWorkspaceJob(payload,{authorize:()=>allowed});
+  const second=runWorkspaceJob(payload,{authorize:()=>true});
+  allowed=false;
+  assert.equal((await second).code,'WORKSPACE_BUSY');
+  assert.equal((await read).ok,true);
+  assert.equal((await pending).httpStatus,403);
+ }
+});

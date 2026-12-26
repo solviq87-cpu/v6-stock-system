@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "liveCertified": false,
+  "anonymousAndViewerLocked": true,
+  "evidence": [
+    {
+      "entry": "/",
+      "width": 1440,
+      "ids": [
+        "industry|BS_GROUP_0",
+        "industry|BS_GROUP_1"
+      ],
+      "displayed": "industry|BS_GROUP_0 / industry|BS_GROUP_1\t0\t24\t0.5770",
+      "withdrawn": true
+    },
+    {
+      "entry": "/m",
+      "width": 390,
+      "ids": [
+        "industry|BS_GROUP_0",
+        "industry|BS_GROUP_1"
+      ],
+      "displayed": "industry|BS_GROUP_0 / industry|BS_GROUP_1\t0\t24\t0.5770",
+      "withdrawn": true
+    }
+  ]
+}

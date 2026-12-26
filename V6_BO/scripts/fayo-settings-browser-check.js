@@ -60,7 +60,7 @@ async function run() {
         // Reject both a real sidebar link and direct hash navigation. Neither
         // path may discard a partially edited setting on a desktop or mobile.
         page.once('dialog',dialog=>dialog.dismiss());
-        await page.locator('.fy-product-sidebar a[href="#/pulse/overview"]').first().click();
+        await page.locator('.fy-product-sidebar a[data-product="home"]:visible').first().click();
         assert.ok(page.url().endsWith('#/settings/security'));
         page.once('dialog',dialog=>dialog.dismiss());
         await page.evaluate(()=>{location.hash='/settings/channels';});

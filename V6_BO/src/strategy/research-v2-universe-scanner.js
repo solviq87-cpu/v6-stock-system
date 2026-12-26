@@ -68,4 +68,4 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   patternPoolCount:Object.values(patternPools).reduce((a,p)=>a+p.length,0),patternPools,
   issuerPools,linkagePools,lifecycle,issuerEvidenceSource:optional.status,items,disclaimer:'候选研究排行，不提供自动下单；模拟/导入/过期行情须显著标注'};
 }
-module.exports={scanUniverse};
+module.exports={scanUniverse:require('./strategy-run').scan(scanUniverse)};

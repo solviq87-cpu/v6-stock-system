@@ -72,6 +72,12 @@ function normalizeFactorObservation(ev,{feed,symbol,cutoff,observedAt=ev?.observ
   if(!Number.isSafeInteger(at)||at<=0||at>cutoff||field!=='revisedAt'&&at<observedAt)return null;
   normalized[field]=at;
  }
+ // Publication and first observation can legitimately precede a refreshed snapshot.
+ for(const field of ['firstObservedAt','priceKnownAt','amountKnownAt','publishedAt','retrievedAt','factorsPublishedAt']){
+  if(ev[field]===undefined)continue;
+  if(!Number.isSafeInteger(ev[field])||ev[field]<=0||ev[field]>cutoff)return null;
+  normalized[field]=ev[field];
+ }
  if(normalized.receivedAt!==undefined&&normalized.recordedAt<normalized.receivedAt)return null;
  return normalized;
 }
@@ -173,7 +179,7 @@ function verifyEpisode(frozen,now){
  for(const row of data.features){
   if(!row||!text(row.signalId)||ids.has(row.signalId)||
     !/^\d{6}$/.test(row.symbol)||row.signalDate!==data.signalDay||
-    !Number.isSafeInteger(row.signalAt)||row.signalAt>data.capturedAt||
+    !Number.isSafeInteger(row.signalAt)||row.signalAt<=0||row.signalAt>data.originalCohortFrozenAt||
     !finite(row.baselineClose)||row.baselineClose<=0)throw Error('因子冻结样本无效');
   ids.add(row.signalId);
   if(row.industry!==undefined){
@@ -457,13 +463,14 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
      hash(e.features.priceFeed)!==hash(sorted[0].features.priceFeed))
    throw Error('跨批次因子定义或供应商数据集不一致');
  }
- const {used,observed,excludedOverlappingRows,excludedDuplicateSameDayRows}=
+ const {observed,excludedOverlappingRows,excludedDuplicateSameDayRows}=
   selectNonOverlappingMaturedCrossSections(sorted);
  const n=sorted.length,trainEnd=Math.floor(n*.56),validStart=trainEnd+5,
    validEnd=validStart+Math.floor(n*.16),testStart=validEnd+5;
- const train=sorted.slice(0,trainEnd).filter(e=>used.has(e.day)).map(e=>observed.find(x=>x.day===e.day));
- const valid=sorted.slice(validStart,validEnd).filter(e=>used.has(e.day)).map(e=>observed.find(x=>x.day===e.day));
- const test=sorted.slice(testStart).filter(e=>used.has(e.day)).map(e=>observed.find(x=>x.day===e.day));
+ // Cut on original trading sessions, including days without a mature cohort.
+ const byDay=new Map(observed.map(row=>[row.day,row]));
+ const segment=(start,end)=>sorted.slice(start,end).map(e=>byDay.get(e.day)).filter(Boolean);
+ const train=segment(0,trainEnd),valid=segment(validStart,validEnd),test=segment(testStart,n);
  if(testStart>=n||train.length<15||valid.length<5||test.length<5||
     train.some(x=>x.targetDate>=valid[0].day)||
     valid.some(x=>x.targetDate>=test[0].day))

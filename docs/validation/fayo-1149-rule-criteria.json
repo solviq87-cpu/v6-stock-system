@@ -1,0 +1,3545 @@
+{
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "code": "002077",
+      "quote": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+      "rules": {
+        "ma_trend": {
+          "name": "均线多头",
+          "version": "1.0.0",
+          "status": "research_candidate",
+          "checks": [
+            true,
+            true,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "ma5Over10",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 1.0141499165517742,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "ma10Over20",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 1.0207770082589533,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "closeOver20",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1,
+              "value": 1.0836635680159994,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "platform": {
+          "name": "平台突破",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "closeOverPrior20High",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.9965940054495913,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.5,
+              "value": 1.3515,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "pullback": {
+          "name": "趋势回踩",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "ma5Over10",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 1.0141499165517742,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "ma10Over20",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 1.0207770082589533,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "closeOver10",
+              "unit": "ratio",
+              "op": "between",
+              "threshold": [
+                1,
+                1.03
+              ],
+              "value": 1.0616065597561861,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "lte",
+              "threshold": 1,
+              "value": 1.3515,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "new_high": {
+          "name": "阶段新高",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "closeOverPrior60High",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.9625000000000001,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.2,
+              "value": 1.3515,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "macd": {
+          "name": "MACD转强",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            true,
+            false,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "macdHist",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.1378,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "CNY"
+              }
+            },
+            {
+              "field": "priorMacdHist",
+              "unit": "CNY",
+              "op": "lte",
+              "threshold": 0,
+              "value": 0.0727,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "CNY"
+              }
+            },
+            {
+              "field": "closeOver20",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1,
+              "value": 1.0836635680159994,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "bollinger": {
+          "name": "布林带突破",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "closeOverUpperBand",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.9689974398242562,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "bandWidthRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.1,
+              "value": 0.934480044307278,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "observation:1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "restart": {
+          "name": "二次启动",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "priorBreakoutRetestHeld",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": false,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "observation:1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "boolean"
+              }
+            },
+            {
+              "field": "closeOverPrior5High",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.9965940054495913,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.2,
+              "value": 1.3515,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "price_volume": {
+          "name": "量价齐升",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            true,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "dailyReturnPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": 2.883263009845294,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+                "observedAt": 1797581694000,
+                "availableAt": 1797727795341,
+                "recordedAt": 1797727795341,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.5,
+              "value": 1.3515,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "sector_resonance": {
+          "name": "板块共振",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            true,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "relativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": 22.610502227542305,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent-shanghai-index-relative",
+                "evidenceId": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+                "observedAt": 1797577200000,
+                "availableAt": 1797744864674,
+                "recordedAt": 1797744864674,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "sectorRelativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sectorBreadthPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 60,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "relative_strength": {
+          "name": "相对强弱RS",
+          "version": "1.0.0",
+          "status": "research_candidate",
+          "checks": [
+            true,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "relativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 5,
+              "value": 22.610502227542305,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent-shanghai-index-relative",
+                "evidenceId": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+                "observedAt": 1797577200000,
+                "availableAt": 1797744864674,
+                "recordedAt": 1797744864674,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "relativeReturn60Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": 12.462887404652278,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent-shanghai-index-relative",
+                "evidenceId": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+                "observedAt": 1797577200000,
+                "availableAt": 1797744864674,
+                "recordedAt": 1797744864674,
+                "unit": "percent"
+              }
+            }
+          ]
+        },
+        "turnover": {
+          "name": "换手承接",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            true,
+            false,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "turnoverPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                3,
+                15
+              ],
+              "value": 13.46,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+                "observedAt": 1797581694000,
+                "availableAt": 1797727795341,
+                "recordedAt": 1797727795341,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "closeLocation",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.7,
+              "value": 0.6527777777777781,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+                "observedAt": 1797581694000,
+                "availableAt": 1797727795341,
+                "recordedAt": 1797727795341,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "dailyReturnPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": 2.883263009845294,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+                "observedAt": 1797581694000,
+                "availableAt": 1797727795341,
+                "recordedAt": 1797727795341,
+                "unit": "percent"
+              }
+            }
+          ]
+        },
+        "fund_persistence": {
+          "name": "资金持续性",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "positiveFlowDays",
+              "unit": "trading-days",
+              "op": "gte",
+              "threshold": 3,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "flowCoverageDays",
+              "unit": "trading-days",
+              "op": "gte",
+              "threshold": 5,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "netFlow5",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "chip_breakout": {
+          "name": "筹码突破",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "chipResistanceBroken",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.5,
+              "value": 1.3515,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "first_board": {
+          "name": "首板",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "limitStreak",
+              "unit": "trading-days",
+              "op": "eq",
+              "threshold": 1,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sealedAtClose",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sealTurnoverRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.05,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "first_pullback": {
+          "name": "首板回踩",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "daysSinceFirstBoard",
+              "unit": "trading-days",
+              "op": "between",
+              "threshold": [
+                1,
+                3
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "firstBoardLowHeld",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "lte",
+              "threshold": 1,
+              "value": 1.3515,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "one_to_two": {
+          "name": "一进二",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "priorLimitStreak",
+              "unit": "trading-days",
+              "op": "eq",
+              "threshold": 1,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "auctionReturnPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                1,
+                6
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "auctionTurnoverRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.05,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "weak_to_strong": {
+          "name": "弱转强",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "priorWeakClose",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "证据超过研究时效",
+              "proof": null
+            },
+            {
+              "field": "auctionReturnPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                1,
+                6
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "openSupportConfirmed",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "engulfing": {
+          "name": "反包",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            true,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "priorDailyReturnPct",
+              "unit": "percent",
+              "op": "lt",
+              "threshold": 0,
+              "value": 0.3528581510232831,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "closeOverPriorHigh",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 1.0027416038382455,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.2,
+              "value": 1.3515,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "leader_divergence": {
+          "name": "龙头分歧承接",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "leaderRank",
+              "unit": "rank",
+              "op": "eq",
+              "threshold": 1,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sectorRelativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "divergenceSupportHeld",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "auction": {
+          "name": "竞价确认",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "auctionReturnPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                1,
+                5
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "auctionTurnoverRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.05,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "auctionFinal",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "late_confirm": {
+          "name": "尾盘确认",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "minutesToClose",
+              "unit": "minutes",
+              "op": "between",
+              "threshold": [
+                1,
+                15
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "closeLocation",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.8,
+              "value": null,
+              "missing": "证据超过研究时效",
+              "proof": null
+            },
+            {
+              "field": "dailyReturnPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "证据超过研究时效",
+              "proof": null
+            }
+          ]
+        },
+        "roe": {
+          "name": "ROE质量",
+          "version": "1.1.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "roePct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 12,
+              "value": 1.99,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:roePct",
+                "observedAt": 1797745266627,
+                "availableAt": 1797745266627,
+                "recordedAt": 1797745266627,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "roePriorYearPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 10,
+              "value": 1.82,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2025-09-30:roePriorYearPct",
+                "observedAt": 1797745266627,
+                "availableAt": 1797745266627,
+                "recordedAt": 1797745266627,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "debtAssetsPct",
+              "unit": "percent",
+              "op": "lte",
+              "threshold": 60,
+              "value": 17.2937266174,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:debtAssetsPct",
+                "observedAt": 1797745266627,
+                "availableAt": 1797745266627,
+                "recordedAt": 1797745266627,
+                "unit": "percent"
+              }
+            }
+          ]
+        },
+        "cashflow": {
+          "name": "现金流质量",
+          "version": "1.0.0",
+          "status": "research_candidate",
+          "checks": [
+            true,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "operatingCashToProfit",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1,
+              "value": 1.510468350562,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:operatingCashToProfit",
+                "observedAt": 1797745266627,
+                "availableAt": 1797745266627,
+                "recordedAt": 1797745266627,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "freeCashflow",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": 40126517.78,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-cashflow",
+                "evidenceId": "2b280a87621db9eb80c5e717ca5bff918670d1177f9e848957fde52e46450290:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:freeCashflow",
+                "observedAt": 1790783999000,
+                "availableAt": 1797745900883,
+                "recordedAt": 1797745900883,
+                "unit": "CNY"
+              }
+            }
+          ]
+        },
+        "value_growth": {
+          "name": "估值成长",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            false,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "earningsGrowthPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 15,
+              "value": -56.0699986107,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthPct",
+                "observedAt": 1797745267443,
+                "availableAt": 1797745267443,
+                "recordedAt": 1797745267443,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "pe",
+              "unit": "ratio",
+              "op": "between",
+              "threshold": [
+                0.01,
+                40
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "peg",
+              "unit": "ratio",
+              "op": "between",
+              "threshold": [
+                0.01,
+                1.5
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "dividend_lowvol": {
+          "name": "红利低波",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "dividendYieldPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 3,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "volatilityPercentile",
+              "unit": "percentile",
+              "op": "lte",
+              "threshold": 30,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "payoutPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                0,
+                80
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "earnings_accel": {
+          "name": "盈利加速",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "earningsGrowthPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 15,
+              "value": -56.0699986107,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthPct",
+                "observedAt": 1797745267443,
+                "availableAt": 1797745267443,
+                "recordedAt": 1797745267443,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "earningsGrowthAccelerationPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": -56.173348743199995,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthAccelerationPct",
+                "observedAt": 1797745267443,
+                "availableAt": 1797745267443,
+                "recordedAt": 1797745267443,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "revenueGrowthPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": 19.0423477829,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:revenueGrowthPct",
+                "observedAt": 1797745267443,
+                "availableAt": 1797745267443,
+                "recordedAt": 1797745267443,
+                "unit": "percent"
+              }
+            }
+          ]
+        },
+        "industry_leader": {
+          "name": "景气龙头",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "industryGrowthPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "industryRevenueRank",
+              "unit": "rank",
+              "op": "between",
+              "threshold": [
+                1,
+                3
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "roePct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 10,
+              "value": 1.99,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:roePct",
+                "observedAt": 1797745266627,
+                "availableAt": 1797745266627,
+                "recordedAt": 1797745266627,
+                "unit": "percent"
+              }
+            }
+          ]
+        },
+        "earnings_event": {
+          "name": "业绩公告",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            false,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "earningsSurprisePct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "earningsGrowthPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": -56.0699986107,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "eastmoney-financials",
+                "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthPct",
+                "observedAt": 1797745267443,
+                "availableAt": 1797745267443,
+                "recordedAt": 1797745267443,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "announcementVerified",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "repurchase": {
+          "name": "回购进展",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "repurchaseExecutedPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "repurchasePlanActive",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "news": {
+          "name": "新闻事件",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "newsPolarity",
+              "unit": "polarity",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "newsOriginalVerified",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "newsRetracted",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": false,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "dragon_tiger": {
+          "name": "龙虎榜观察",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "lhbNetBuy",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "lhbInstitutionNetBuy",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "rotation": {
+          "name": "行业轮动",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "sectorRelativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sectorStrengthChange",
+              "unit": "score",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sectorBreadthPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 60,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "etf": {
+          "name": "ETF联动",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "etfFlow5",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "etfRelativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "membershipVerified",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "oversold": {
+          "name": "超跌修复",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "drawdown20Pct",
+              "unit": "percent",
+              "op": "lte",
+              "threshold": -15,
+              "value": 0,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "rsi14",
+              "unit": "score",
+              "op": "between",
+              "threshold": [
+                20,
+                40
+              ],
+              "value": 52.3297,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+                "observedAt": 1797577200000,
+                "availableAt": 1797733904590,
+                "recordedAt": 1797733904590,
+                "unit": "score"
+              }
+            },
+            {
+              "field": "dailyReturnPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": 2.883263009845294,
+              "missing": null,
+              "proof": {
+                "code": "002077",
+                "source": "tencent",
+                "evidenceId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+                "observedAt": 1797581694000,
+                "availableAt": 1797727795341,
+                "recordedAt": 1797727795341,
+                "unit": "percent"
+              }
+            }
+          ]
+        },
+        "multifactor": {
+          "name": "多因子共振",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "qualityPercentile",
+              "unit": "percentile",
+              "op": "gte",
+              "threshold": 70,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "momentumPercentile",
+              "unit": "percentile",
+              "op": "gte",
+              "threshold": 70,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "valuationPercentile",
+              "unit": "percentile",
+              "op": "gte",
+              "threshold": 50,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "adaptive": {
+          "name": "环境自适应",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "regimeAgreement",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "regimeEvidenceComplete",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "ensembleScore",
+              "unit": "score",
+              "op": "gte",
+              "threshold": 70,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        }
+      },
+      "counts": {
+        "research_candidate": 3,
+        "not_matched": 12,
+        "insufficient_data": 21
+      },
+      "statements": {
+        "roePct": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:roePct"
+        },
+        "debtAssetsPct": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:debtAssetsPct"
+        },
+        "grossMarginPct": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:grossMarginPct"
+        },
+        "netMarginPct": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:netMarginPct"
+        },
+        "basicEps": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:basicEps"
+        },
+        "operatingCashPerShare": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:operatingCashPerShare"
+        },
+        "receivableDays": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:receivableDays"
+        },
+        "inventoryDays": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:inventoryDays"
+        },
+        "currentRatio": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:currentRatio"
+        },
+        "quickRatio": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:quickRatio"
+        },
+        "roePriorYearPct": {
+          "reportDate": "2025-09-30",
+          "publicationDate": "2025-10-28",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2025-09-30:roePriorYearPct"
+        },
+        "operatingCashPerSharePriorYear": {
+          "reportDate": "2025-09-30",
+          "publicationDate": "2025-10-28",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2025-09-30:operatingCashPerSharePriorYear"
+        },
+        "grossMarginPctPriorYear": {
+          "reportDate": "2025-09-30",
+          "publicationDate": "2025-10-28",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2025-09-30:grossMarginPctPriorYear"
+        },
+        "netMarginPctPriorYear": {
+          "reportDate": "2025-09-30",
+          "publicationDate": "2025-10-28",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2025-09-30:netMarginPctPriorYear"
+        },
+        "receivableDaysPriorYear": {
+          "reportDate": "2025-09-30",
+          "publicationDate": "2025-10-28",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2025-09-30:receivableDaysPriorYear"
+        },
+        "inventoryDaysPriorYear": {
+          "reportDate": "2025-09-30",
+          "publicationDate": "2025-10-28",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2025-09-30:inventoryDaysPriorYear"
+        },
+        "operatingCashToProfit": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745266627,
+          "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:operatingCashToProfit"
+        },
+        "earningsGrowthPct": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745267443,
+          "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthPct"
+        },
+        "revenueGrowthPct": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745267443,
+          "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:revenueGrowthPct"
+        },
+        "earningsGrowthAccelerationPct": {
+          "reportDate": "2026-09-30",
+          "publicationDate": "2026-10-27",
+          "updatedDate": "2026-10-27",
+          "availableAt": 1797745267443,
+          "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthAccelerationPct"
+        }
+      }
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "code": "600292",
+      "quote": "9eba2a111c5778dd1b2a862598e6a677f4542ae1c96e5ae845b3e10715a24596",
+      "rules": {
+        "ma_trend": {
+          "name": "均线多头",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            true,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "ma5Over10",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.9915370989962605,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "ma10Over20",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 1.0040013831941907,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "closeOver20",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1,
+              "value": 0.9731759126611669,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "platform": {
+          "name": "平台突破",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "closeOverPrior20High",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.941682600382409,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.5,
+              "value": 0.9581,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "pullback": {
+          "name": "趋势回踩",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "ma5Over10",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.9915370989962605,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "ma10Over20",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 1.0040013831941907,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "closeOver10",
+              "unit": "ratio",
+              "op": "between",
+              "threshold": [
+                1,
+                1.03
+              ],
+              "value": 0.9692973824050383,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "lte",
+              "threshold": 1,
+              "value": 0.9581,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "new_high": {
+          "name": "阶段新高",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "closeOverPrior60High",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.8263422818791946,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.2,
+              "value": 0.9581,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "macd": {
+          "name": "MACD转强",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "macdHist",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": -0.0286,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "CNY"
+              }
+            },
+            {
+              "field": "priorMacdHist",
+              "unit": "CNY",
+              "op": "lte",
+              "threshold": 0,
+              "value": 0.0047,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "CNY"
+              }
+            },
+            {
+              "field": "closeOver20",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1,
+              "value": 0.9731759126611669,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "bollinger": {
+          "name": "布林带突破",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "closeOverUpperBand",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.9429014798564355,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "bandWidthRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.1,
+              "value": 1.0566939704872362,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "observation:7819b9585f4c6d2251db4be9b7728cbea4d639aaeeb7a88ad30d8d64813fcac4",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "restart": {
+          "name": "二次启动",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "priorBreakoutRetestHeld",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": false,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "observation:7819b9585f4c6d2251db4be9b7728cbea4d639aaeeb7a88ad30d8d64813fcac4",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "boolean"
+              }
+            },
+            {
+              "field": "closeOverPrior5High",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.9452975047984644,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.2,
+              "value": 0.9581,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "price_volume": {
+          "name": "量价齐升",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "dailyReturnPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": -0.905432595573441,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "9eba2a111c5778dd1b2a862598e6a677f4542ae1c96e5ae845b3e10715a24596",
+                "observedAt": 1797581695000,
+                "availableAt": 1797745001933,
+                "recordedAt": 1797745001933,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.5,
+              "value": 0.9581,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "sector_resonance": {
+          "name": "板块共振",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            false,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "relativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": -3.734838025613607,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent-shanghai-index-relative",
+                "evidenceId": "7819b9585f4c6d2251db4be9b7728cbea4d639aaeeb7a88ad30d8d64813fcac4:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "sectorRelativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sectorBreadthPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 60,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "relative_strength": {
+          "name": "相对强弱RS",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "relativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 5,
+              "value": -3.734838025613607,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent-shanghai-index-relative",
+                "evidenceId": "7819b9585f4c6d2251db4be9b7728cbea4d639aaeeb7a88ad30d8d64813fcac4:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "relativeReturn60Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": -9.568396273027313,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent-shanghai-index-relative",
+                "evidenceId": "7819b9585f4c6d2251db4be9b7728cbea4d639aaeeb7a88ad30d8d64813fcac4:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "percent"
+              }
+            }
+          ]
+        },
+        "turnover": {
+          "name": "换手承接",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "turnoverPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                3,
+                15
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "closeLocation",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.7,
+              "value": 0.16666666666666297,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "9eba2a111c5778dd1b2a862598e6a677f4542ae1c96e5ae845b3e10715a24596",
+                "observedAt": 1797581695000,
+                "availableAt": 1797745001933,
+                "recordedAt": 1797745001933,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "dailyReturnPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": -0.905432595573441,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "9eba2a111c5778dd1b2a862598e6a677f4542ae1c96e5ae845b3e10715a24596",
+                "observedAt": 1797581695000,
+                "availableAt": 1797745001933,
+                "recordedAt": 1797745001933,
+                "unit": "percent"
+              }
+            }
+          ]
+        },
+        "fund_persistence": {
+          "name": "资金持续性",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "positiveFlowDays",
+              "unit": "trading-days",
+              "op": "gte",
+              "threshold": 3,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "flowCoverageDays",
+              "unit": "trading-days",
+              "op": "gte",
+              "threshold": 5,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "netFlow5",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "chip_breakout": {
+          "name": "筹码突破",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "chipResistanceBroken",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.5,
+              "value": 0.9581,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "first_board": {
+          "name": "首板",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "limitStreak",
+              "unit": "trading-days",
+              "op": "eq",
+              "threshold": 1,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sealedAtClose",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sealTurnoverRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.05,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "first_pullback": {
+          "name": "首板回踩",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            true
+          ],
+          "evidence": [
+            {
+              "field": "daysSinceFirstBoard",
+              "unit": "trading-days",
+              "op": "between",
+              "threshold": [
+                1,
+                3
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "firstBoardLowHeld",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "lte",
+              "threshold": 1,
+              "value": 0.9581,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "one_to_two": {
+          "name": "一进二",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "priorLimitStreak",
+              "unit": "trading-days",
+              "op": "eq",
+              "threshold": 1,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "auctionReturnPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                1,
+                6
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "auctionTurnoverRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.05,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "weak_to_strong": {
+          "name": "弱转强",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "priorWeakClose",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "证据超过研究时效",
+              "proof": null
+            },
+            {
+              "field": "auctionReturnPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                1,
+                6
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "openSupportConfirmed",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "engulfing": {
+          "name": "反包",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            true,
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "priorDailyReturnPct",
+              "unit": "percent",
+              "op": "lt",
+              "threshold": 0,
+              "value": -1.4866204162537255,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "closeOverPriorHigh",
+              "unit": "ratio",
+              "op": "gt",
+              "threshold": 1,
+              "value": 0.9742828882294758,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            },
+            {
+              "field": "volumeRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1.2,
+              "value": 0.9581,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "ratio"
+              }
+            }
+          ]
+        },
+        "leader_divergence": {
+          "name": "龙头分歧承接",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "leaderRank",
+              "unit": "rank",
+              "op": "eq",
+              "threshold": 1,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sectorRelativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "divergenceSupportHeld",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "auction": {
+          "name": "竞价确认",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "auctionReturnPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                1,
+                5
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "auctionTurnoverRatio",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.05,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "auctionFinal",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "late_confirm": {
+          "name": "尾盘确认",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "minutesToClose",
+              "unit": "minutes",
+              "op": "between",
+              "threshold": [
+                1,
+                15
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "closeLocation",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 0.8,
+              "value": null,
+              "missing": "证据超过研究时效",
+              "proof": null
+            },
+            {
+              "field": "dailyReturnPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "证据超过研究时效",
+              "proof": null
+            }
+          ]
+        },
+        "roe": {
+          "name": "ROE质量",
+          "version": "1.1.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "roePct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 12,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "roePriorYearPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 10,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "debtAssetsPct",
+              "unit": "percent",
+              "op": "lte",
+              "threshold": 60,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "cashflow": {
+          "name": "现金流质量",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "operatingCashToProfit",
+              "unit": "ratio",
+              "op": "gte",
+              "threshold": 1,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "freeCashflow",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "value_growth": {
+          "name": "估值成长",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "earningsGrowthPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 15,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "pe",
+              "unit": "ratio",
+              "op": "between",
+              "threshold": [
+                0.01,
+                40
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "peg",
+              "unit": "ratio",
+              "op": "between",
+              "threshold": [
+                0.01,
+                1.5
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "dividend_lowvol": {
+          "name": "红利低波",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "dividendYieldPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 3,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "volatilityPercentile",
+              "unit": "percentile",
+              "op": "lte",
+              "threshold": 30,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "payoutPct",
+              "unit": "percent",
+              "op": "between",
+              "threshold": [
+                0,
+                80
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "earnings_accel": {
+          "name": "盈利加速",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "earningsGrowthPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 15,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "earningsGrowthAccelerationPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "revenueGrowthPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "industry_leader": {
+          "name": "景气龙头",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "industryGrowthPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "industryRevenueRank",
+              "unit": "rank",
+              "op": "between",
+              "threshold": [
+                1,
+                3
+              ],
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "roePct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 10,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "earnings_event": {
+          "name": "业绩公告",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "earningsSurprisePct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "earningsGrowthPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "announcementVerified",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "repurchase": {
+          "name": "回购进展",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "repurchaseExecutedPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "repurchasePlanActive",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "news": {
+          "name": "新闻事件",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "newsPolarity",
+              "unit": "polarity",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "newsOriginalVerified",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "newsRetracted",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": false,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "dragon_tiger": {
+          "name": "龙虎榜观察",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "lhbNetBuy",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "lhbInstitutionNetBuy",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "rotation": {
+          "name": "行业轮动",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "sectorRelativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sectorStrengthChange",
+              "unit": "score",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "sectorBreadthPct",
+              "unit": "percent",
+              "op": "gte",
+              "threshold": 60,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "etf": {
+          "name": "ETF联动",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "etfFlow5",
+              "unit": "CNY",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "etfRelativeReturn20Pct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "membershipVerified",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "oversold": {
+          "name": "超跌修复",
+          "version": "1.0.0",
+          "status": "not_matched",
+          "checks": [
+            false,
+            false,
+            false
+          ],
+          "evidence": [
+            {
+              "field": "drawdown20Pct",
+              "unit": "percent",
+              "op": "lte",
+              "threshold": -15,
+              "value": -5.651340996168585,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "percent"
+              }
+            },
+            {
+              "field": "rsi14",
+              "unit": "score",
+              "op": "between",
+              "threshold": [
+                20,
+                40
+              ],
+              "value": 41.1429,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "daily-prefix:39245fe960d4189c227a4cac9b87ca5ff9d8adfe84f36bf74d32e189b702170c",
+                "observedAt": 1797577200000,
+                "availableAt": 1797787227891,
+                "recordedAt": 1797787227891,
+                "unit": "score"
+              }
+            },
+            {
+              "field": "dailyReturnPct",
+              "unit": "percent",
+              "op": "gt",
+              "threshold": 0,
+              "value": -0.905432595573441,
+              "missing": null,
+              "proof": {
+                "code": "600292",
+                "source": "tencent",
+                "evidenceId": "9eba2a111c5778dd1b2a862598e6a677f4542ae1c96e5ae845b3e10715a24596",
+                "observedAt": 1797581695000,
+                "availableAt": 1797745001933,
+                "recordedAt": 1797745001933,
+                "unit": "percent"
+              }
+            }
+          ]
+        },
+        "multifactor": {
+          "name": "多因子共振",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "qualityPercentile",
+              "unit": "percentile",
+              "op": "gte",
+              "threshold": 70,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "momentumPercentile",
+              "unit": "percentile",
+              "op": "gte",
+              "threshold": 70,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "valuationPercentile",
+              "unit": "percentile",
+              "op": "gte",
+              "threshold": 50,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        },
+        "adaptive": {
+          "name": "环境自适应",
+          "version": "1.0.0",
+          "status": "insufficient_data",
+          "checks": [
+            null,
+            null,
+            null
+          ],
+          "evidence": [
+            {
+              "field": "regimeAgreement",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "regimeEvidenceComplete",
+              "unit": "boolean",
+              "op": "eq",
+              "threshold": true,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            },
+            {
+              "field": "ensembleScore",
+              "unit": "score",
+              "op": "gte",
+              "threshold": 70,
+              "value": null,
+              "missing": "缺少字段证据",
+              "proof": null
+            }
+          ]
+        }
+      },
+      "counts": {
+        "not_matched": 11,
+        "insufficient_data": 25
+      },
+      "statements": {}
+    },
+    {
+      "role": "view",
+      "width": 1440,
+      "requests": 0
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "requests": 0
+    }
+  ],
+  "staleCleared": true,
+  "notifications": 0
+}

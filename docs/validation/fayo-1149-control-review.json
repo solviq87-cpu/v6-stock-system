@@ -1,0 +1,96 @@
+{
+  "source": "close-partial",
+  "independentScan": {
+    "day": "2026-12-21",
+    "totalN": 27,
+    "freshN": 27,
+    "expect": "2026-12-21",
+    "stale": false,
+    "publication": {
+      "skipped": {
+        "suRun": 15,
+        "trSealed": 4,
+        "suGentle": 7,
+        "suMa": 1
+      },
+      "screened": 0,
+      "unjudged": 0,
+      "excluded": 27,
+      "scannedAt": 1797881486215,
+      "scanned": 27,
+      "n": 0,
+      "ver": 3,
+      "model": null,
+      "reasons": [
+        {
+          "key": "suRun",
+          "count": 15,
+          "label": "连续收涨不足 3 天"
+        },
+        {
+          "key": "trSealed",
+          "count": 4,
+          "label": "已封板（追不进去）"
+        },
+        {
+          "key": "suGentle",
+          "count": 7,
+          "label": "连续区间单日涨幅不在 0 至 7% 规则内"
+        },
+        {
+          "key": "suMa",
+          "count": 1,
+          "label": "未满足 20 日均线价格或走势条件"
+        }
+      ],
+      "codes": []
+    }
+  },
+  "views": [
+    {
+      "width": 1440,
+      "day": "2026-12-21",
+      "status": "no-freeze",
+      "counts": null,
+      "stamp": "2026-12-21 · 当日没有冻结名单，入选数量未知"
+    },
+    {
+      "width": 1440,
+      "day": "2026-12-18",
+      "status": "no-freeze",
+      "counts": null,
+      "stamp": "2026-12-18 · 当日没有冻结名单，入选数量未知"
+    },
+    {
+      "width": 1440,
+      "day": "2026-12-21",
+      "status": "no-freeze",
+      "counts": null,
+      "stamp": "2026-12-21 · 当日没有冻结名单，入选数量未知"
+    },
+    {
+      "width": 390,
+      "day": "2026-12-21",
+      "status": "no-freeze",
+      "counts": null,
+      "stamp": "2026-12-21 · 当日没有冻结名单，入选数量未知"
+    },
+    {
+      "width": 390,
+      "day": "2026-12-18",
+      "status": "no-freeze",
+      "counts": null,
+      "stamp": "2026-12-18 · 当日没有冻结名单，入选数量未知"
+    },
+    {
+      "width": 390,
+      "day": "2026-12-21",
+      "status": "no-freeze",
+      "counts": null,
+      "stamp": "2026-12-21 · 当日没有冻结名单，入选数量未知"
+    }
+  ],
+  "viewerDenied": true,
+  "notifications": 0,
+  "physicalDevice": false
+}

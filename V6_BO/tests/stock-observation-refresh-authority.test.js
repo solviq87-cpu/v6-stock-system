@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {createStockPoolFixture}=require('./helpers/stock-observation-pool-fixture.cjs');
+const {createStockPoolFixture,readPublishedQueue}=require('./helpers/stock-observation-pool-fixture.cjs');
 const {readStockObservationQueue}=require('../src/core/stock-observation-queue');
 
 // Keep the real /api/refresh route, original viewer/editor resolution, task
@@ -34,7 +34,7 @@ for(const role of ['viewer','editor'])for(const module of ['yier','lianban','all
   assert.deepEqual(response.body.skipped,[]);assert.deepEqual(response.body.cached,[]);
   // The publisher yields before disk I/O; this separate real HTTP read occurs
   // after publication admission without awaiting a supplier or changing limits.
-  const status=await f.request('/api/research/stock-observation-status');assert.equal(status.status,200);
+  const status=await readPublishedQueue(f);assert.equal(status.status,200);
   const counts=status.body.queue.counts;
   assert.equal(counts.total,role==='viewer'?0:module==='all'?2:1,JSON.stringify({role,module,counts}));
   const life=status.body;

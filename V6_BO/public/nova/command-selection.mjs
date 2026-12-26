@@ -1,5 +1,6 @@
 import {h, button, money, note, dateTime} from './ui.js';
 import {eligiblePick, systemPickDay} from './system-picks.mjs';
+import {selectionContextRows} from './phoenix-business-readouts.mjs';
 
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 const list = value => Array.isArray(value) ? value : Array.isArray(value?.items) ? value.items : [];
@@ -210,7 +211,21 @@ function parseFlatSelection(input){
  return {...ranking,filters,raw:input.trim()};
 }
 
-function candidateRows(state, day, now) {
+function declaredQuoteConflict(row) {
+  return row.sourceConflict === true || row.quoteSourceConflict === true || row.conflict === true ||
+    row.evidenceStatus === 'conflict' || row.quoteStatus === 'conflict';
+}
+function eligibleSelectionObservation(row) {
+  if (!row) return false;
+  if (eligiblePick(row)) return true;
+  if (!declaredQuoteConflict(row)) return false;
+  // Keep declared conflicts visible to read-only coverage without allowing those
+  // markers to bypass withdrawal, identity, synthetic-data, trading or risk vetoes.
+  return eligiblePick({...row, sourceConflict: false, quoteSourceConflict: false, conflict: false,
+    evidenceStatus: row.evidenceStatus === 'conflict' ? undefined : row.evidenceStatus,
+    quoteStatus: row.quoteStatus === 'conflict' ? undefined : row.quoteStatus});
+}
+function candidateRows(state, day, now, compareCap) {
   const first = list(state?.pool), fallback = list(state?.dashboard?.rows);
   const rows = Array.isArray(state?.pool) ? first : fallback;
   const poolDay = dayOf(state?.poolDay || state?.snapshotFieldDays?.candidatePool || state?.snapshotFieldDays?.pool ||
@@ -218,7 +233,7 @@ function candidateRows(state, day, now) {
   const unique = new Map(), conflicts = new Set();
   const quoteTime = row => row?.vendorQuoteAt ?? row?.quoteAt ?? row?.quoteTimestamp ?? 0;
   for (const row of rows) {
-    if (!eligiblePick(row) || !row.code || systemPickDay(row, poolDay, now) !== day) continue;
+    if (!eligibleSelectionObservation(row) || !row.code || systemPickDay(row, poolDay, now) !== day) continue;
     const source = row.quoteSource || row.source;
     if (typeof source !== 'string' || !source.trim() || /synthetic|fixture|mock|demo/i.test(source)) continue;
     // One whole record owns its source and date. A duplicate must not lend its
@@ -230,8 +245,12 @@ function candidateRows(state, day, now) {
       unique.set(row.code, row);
       conflicts.delete(row.code);
     }
-    if (row.sourceConflict === true || row.quoteSourceConflict === true || row.conflict === true ||
-        row.evidenceStatus === 'conflict' || row.quoteStatus === 'conflict' ||
+    // A user-specified cap condition must not depend on response order.
+    // Never veto ordinary score or risk queries for an unused cap field.
+    if (compareCap && previous && priorAt === at &&
+        conditionEvidence(previous,{metric:'mktcap'},{day,now})?.value !==
+        conditionEvidence(row,{metric:'mktcap'},{day,now})?.value) conflicts.add(row.code);
+    if (declaredQuoteConflict(row) ||
         (previous && priorAt === at && finite(previous.price) && finite(row.price) && previous.price !== row.price)) {
       conflicts.add(row.code);
     }
@@ -328,6 +347,8 @@ function conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context}){
     !Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>now||new Date(row.quoteAt+28800000).toISOString().slice(0,10)!==day||
     !Number.isSafeInteger(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>now)return null;
   if(metric==='price'&&row.price<=0||['turnover','amount','mktcap'].includes(metric)&&row[metric]<0)return null;
+  if(metric==='mktcap'&&(row.mktcap===0||row.mktcapConflict===true||row.floatCap>row.mktcap||
+      row.totalCap!=null&&row.totalCap!==row.mktcap))return null;
   if(['amount','mktcap'].includes(metric)){
     const unit=row[metric+'Unit'];
     if(unit!=null?unit!=='CNY':!(/^(eastmoney|tencent|sina)$/.test(row.quoteSource||'')&&row.quoteMode==='public-live-unverified'))return null;
@@ -343,9 +364,10 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   if (!dayOf(day) || day > new Date(now + 28800000).toISOString().slice(0, 10))
     return {ok: false, status: 'data-missing', query, day: null, items: [], message: '当前没有可核实的候选交易日。'};
   if (query.explicitAllMarket) return {ok:false,status:'unsupported-scope',query,day,items:[],message:'全市场覆盖尚未接入本工作台；请明确改为当前候选池后执行。',canTrade:false};
-  const {rows, conflicts} = candidateRows(state, day, now), matched = rows.filter(row => themeMatch(row, query.theme));
-  let missing = 0,filtered = 0,conflicting = 0;
   const missingConditions={},filters=Array.isArray(query.filters)?query.filters:[];
+  const {rows, conflicts} = candidateRows(state, day, now, filters.some(f=>f.metric==='mktcap'));
+  const matched = rows.filter(row => themeMatch(row, query.theme));
+  let missing = 0,filtered = 0,conflicting = 0;
   const ranked = [];
   for (const row of matched) {
     if(conflicts.has(row.code)){conflicting++;continue;}
@@ -383,15 +405,82 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   }
   ranked.sort((a, b) => b.commandValue - a.commandValue || a.code.localeCompare(b.code));
   const items = ranked.slice(0, query.limit);
-  const status = items.length ? (missing || conflicting ? 'partial' : 'observed') : conflicting ? 'evidence-conflict' : missing ? 'data-missing' : 'no-match';
+  const status = !rows.length ? 'data-missing' : items.length ? (missing || conflicting ? 'partial' : 'observed') : conflicting ? 'evidence-conflict' : missing ? 'data-missing' : 'no-match';
   const base = `${day} · 已接收候选 ${rows.length} 只 · 题材匹配 ${matched.length} 只 · 依据完整 ${matched.length - missing - conflicting} 只`;
   const missingText = missing ? `；${missing} 只缺少${Object.keys(missingConditions).length?Object.keys(missingConditions).join('、')+'的原值、单位或时点':query.metric === 'flow' ? '完整 ' + query.days + ' 个交易日的资金日期、数值或来源' : metricNames[query.metric] + '依据'}` : '';
   return {ok: true, status, query, day, items, coverage: {observed: rows.length, matched: matched.length, missing, conflicting, filtered,missingConditions,ranked: ranked.length},
-    message: base + missingText + (conflicting ? `；${conflicting} 只存在报价证据冲突，已排除` : '') +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : missing || conflicting ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
+    message: !rows.length ? day+' · 尚无可核验的同日候选，无法判断命中或生成排名。' : base + missingText + (conflicting ? `；${conflicting} 只存在报价证据冲突，已排除` : '') +(filters.length?'；已逐项核对 '+filters.length+' 个附加条件，排除 '+filtered+' 只':'')+ (items.length ? `；在依据完整的样本中返回前 ${items.length} 只。` : missing || conflicting ? '，暂不生成排名。' : '；没有满足本次条件的标的。'),
     scope: '当前已接收候选池，非全市场排名', canTrade: false};
 }
 
-export function createCommandSelection(ctx) {
+// Reads a bounded, independently dated cache. Never feed this selection back
+// into state.pool, a live strategy, a paper account, or a notification.
+export function closedDailyRows(data,day,now=Date.now()){
+ const allowed=r=>r?.canTrade===false&&r.canNotify===false&&r.canTrain===false;
+ const valid=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!dayOf(day)||dayOf(day)!==day||data?.ok!==true||data.day!==day||!allowed(data)||
+    data.scope!=='closed-daily-cache'||data.retrospective!==true||!valid(data.asOf)||data.asOf>now||
+    ![data.listed,data.stored,data.reviewed].every(valid)||data.stored>data.listed||data.reviewed>data.stored||
+    !Array.isArray(data.items)||data.items.length>data.reviewed||
+    new Set(data.items.map(x=>x?.code)).size!==data.items.length)throw Error('日线范围或日期未核对，未显示筛选结果。');
+ const reasons=['history','identity','session','excluded'].map(k=>data.gaps?.[k]);
+ if(!reasons.every(valid)||reasons.reduce((a,b)=>a+b,0)+data.items.length!==data.reviewed)
+  throw Error('缺项与可判数量不一致。');
+ return data.items.map(x=>{
+   const r=x.risk,provider={tx:'腾讯',em:'东财',ths:'同花顺'}[x.src];
+   if(!allowed(x)||!eligiblePick(x)||!provider||x.tradeDate!==day||x.priceBasis!=='qfq'||
+      !valid(x.receivedAt)||x.receivedAt>Date.parse(day+'T23:59:59.999+08:00')||
+      x.receivedAt<Date.parse(day+'T15:10:00+08:00')||x.receivedAt>data.asOf||
+      ![x.price,x.ma5,x.ma10,x.ma20,x.priorMa20].every(v=>finite(v)&&v>0)||
+      r?.through!==day||!dayOf(r.from)||r.from>=day||![r.amp20,r.maxUp,r.maxDown].every(finite)||
+      r.amp20<0||r.maxDown>r.maxUp||!valid(r.swingDays)||r.swingDays>20||
+      typeof r.gentle!=='boolean'||typeof r.strong!=='boolean')
+     throw Error('证券、价格口径或波动依据不一致，未采用该批结果。');
+   const above5=x.price>x.ma5,above10=x.price>x.ma10,rising=x.ma20>x.priorMa20;
+   const direction='前复权收盘 '+x.price+' 元 · '+(above5?'高于':'不高于')+' MA5 '+x.ma5+' · '+
+      (above10?'高于':'不高于')+' MA10 '+x.ma10+' · MA20 '+x.priorMa20+' → '+x.ma20+'（'+(rising?'上行':'未上行')+'）';
+   const risk='近20日风险 · 日均振幅 '+r.amp20+'% · 单日最低涨跌幅 '+r.maxDown+'% · 涨跌幅绝对值达 5% 的有 '+r.swingDays+' 天。温和通道'+
+      (r.gentle?'触发':'未触发')+'波动排除，强势及 V 反通道'+(r.strong?'触发':'未触发')+'波动排除。';
+   return {...x,above5,above10,rising,direction,riskText:risk,commandDay:day,commandObservation:true,
+    poolDay:day,src:provider+'前复权日线',selectionWhy:day+' 收盘初筛 · '+provider+'接收于 '+dateTime(x.receivedAt)+'。'+direction+'。'+risk+'仅供历史观察，未核对账户风险，不代表正式入池。'};
+ });
+}
+function dailyFilter(ctx){
+ const status=h('div',{class:'fy-stack','aria-live':'polite'}),panel=h('details',{class:'fy-details','data-closed-daily':true},
+   h('summary',{},'收盘选股与风险'),note('只读已有日线。筛选范围与正式候选池分开，不触发买卖。'),status);
+ let turn=0;
+ panel.addEventListener('toggle',async()=>{
+   const current=++turn;
+   if(!panel.open){status.replaceChildren();return;}
+   const day=selectionCommandDay(ctx.state),active=()=>current===turn&&!ctx.signal?.aborted&&day===selectionCommandDay(ctx.state);
+   if(!day){status.replaceChildren(note('未取得交易日。'));return;}
+   status.replaceChildren(note('正在核对 '+day+' 的日线和证券名册…'));
+   try{
+     const data=await ctx.api('/api/selection-command/context?view=closed-daily&day='+day,{signal:ctx.signal});
+     if(!active())return;
+     const rows=closedDailyRows(data,day),list=h('div',{class:'fy-stack'});
+     const g=data.gaps;
+     const apply=(label,filter)=>{
+       if(!active())return;
+       const subset=rows.filter(filter);
+       list.replaceChildren(note(label+' · '+subset.length+' / '+rows.length+' 只可核股票。'+(!rows.length?'缺少可核日线，无法判断。':'')),
+        ...subset.map(row=>h('button',{type:'button',class:'fy-stock-card fy-command-stock','data-code':row.code,
+          onClick:event=>{if(active())ctx.selectStock(row.code,row,event.currentTarget);}},
+          h('strong',{},row.name+' · '+row.code),h('span',{},row.direction),h('span',{},row.riskText),
+          h('small',{},row.src+' · 接收 '+dateTime(row.receivedAt)+' · 查看 K 线及条件'))));
+     };
+     const choices=[['全部可核',()=>true],['高于 MA5',r=>r.above5],['高于 MA10',r=>r.above10],['MA20 上行',r=>r.rising],['温和通道波动排除',r=>r.risk.gentle]];
+     status.replaceChildren(note(day+' · 名册 '+data.listed+' 只，日线缓存 '+data.stored+' 只，本批核对 '+data.reviewed+' 只。仅限缓存样本。'),
+       note('日期或历史不足 '+g.history+' · 身份待核 '+g.identity+' · 连续性或数据异常 '+g.session+' · 范围排除 '+g.excluded+'。'),
+       h('div',{class:'fy-inline'},...choices.map(([label,fn])=>button(label,()=>apply(label,fn)))),
+       h('details',{},h('summary',{},'风险判据与计算时点'),note('计算于 '+dateTime(data.asOf)+'。近 20 个交易日按每日高低差除以前收计算振幅。温和通道在日均振幅超过 5.5%、至少 4 日涨跌幅绝对值达 5%、或同时出现单日涨幅至少 7% 与跌幅至少 7% 时排除。强势及 V 反通道在单日跌幅达 7% 时排除。未触发不代表安全。')),list);
+     apply(...choices[0]);
+   }catch(error){if(active())status.replaceChildren(note(error.message||'日线核对暂不可用，请收起后重试。'));}
+ });
+ return panel;
+}
+
+export function createCommandSelection(ctx,{templatesOnly=false}={}) {
   const result = h('div', {class: 'fy-command-results', 'aria-live': 'polite'});
   const input = h('input', {type: 'text', maxlength: '160', placeholder: '近5日主力净流入前5的芯片股，评分至少80且涨幅小于5%', 'aria-label': '一句话选股指令'});
   const run = h('button', {type: 'submit', class: 'fy-button primary'}, '筛选股票');
@@ -418,7 +507,10 @@ export function createCommandSelection(ctx) {
       const r=reply.result,removed=r?.removed??[];
       if(!reply.ok||r?.researchOnly!==true||r.canTrade!==false||!Array.isArray(r.templates)||r.templates.length>50||
         !Array.isArray(removed)||removed.length>2000||removed.some(t=>!templateId(t)||!revisionValid(t)))throw Error('共享模板合同无效');
-      shared=r.templates.filter(t=>typeof t.raw==='string'&&parseSelectionCommand(t.raw).ok&&revisionValid(t));
+      if(r.templates.some(t=>!templateId(t)||typeof t.raw!=='string'||!parseSelectionCommand(t.raw).ok||!revisionValid(t))||
+        new Set([...r.templates,...removed].map(t=>t.id)).size!==r.templates.length+removed.length)
+        throw Error('共享模板身份、内容或版本异常，请核对原档案');
+      shared=r.templates;
       removedTemplates=removed;sharedReady=true;
       // The authoritative read replaces stale device-local shortcuts.
       memory.commandTemplates=shared.map(t=>t.raw).slice(0,6);
@@ -456,9 +548,11 @@ export function createCommandSelection(ctx) {
       if(!templateAllowed()||turn!==templateTurn)return;
       const reply=await ctx.api('/api/research/evidence-workbench',{method:'POST',body:{action:'save-template',raw:q.raw,expectedRevision,requestId:requestId()},signal:ctx.signal});
       if(!templateAllowed()||turn!==templateTurn)return;
-      if(!reply.ok||reply.result?.raw!==q.raw||reply.result.canTrade!==false)throw Error('保存回执未核验');
-      if(await readShared())sharedStatus.textContent='已取得服务器持久化回执；另一设备可读取。';
-    }catch(error){if(templateAllowed())sharedStatus.textContent='保存未完成：'+error.message+'；请读取服务器模板后重试。';}
+      if(!reply.ok||reply.result?.raw!==q.raw||reply.result.canTrade!==false||!templateId(reply.result)||
+        reply.result.revision!==expectedRevision+1)throw Error('保存回执未核验');
+      if(await readShared())sharedStatus.textContent=shared.some(t=>t.id===reply.result.id&&t.raw===q.raw&&t.revision===reply.result.revision)
+        ?'已取得服务器持久化回执；另一设备可读取。':'保存回执与当前列表不同，请核对另一设备的修改。';
+    }catch(error){if(templateAllowed()&&templatesOnly)clearShared();if(templateAllowed())sharedStatus.textContent='保存未完成：'+error.message+'；请读取服务器模板后重试。';}
     finally{busyState(false);}
   },'quiet');save.disabled=!templateAllowed();
   async function removeTemplate(template){
@@ -475,8 +569,9 @@ export function createCommandSelection(ctx) {
       shared=shared.filter(t=>t.id!==template.id);
       memory.commandTemplates=shared.map(t=>t.raw).slice(0,6);
       paintSaved();
-      if(await readShared())sharedStatus.textContent='已删除共享模板；另一设备重新读取后同步，原审计记录保留。';
-    }catch(error){if(templateAllowed())sharedStatus.textContent='删除未完成或结果未知：'+error.message+'；请重新读取，不自动重试。';}
+      if(await readShared())sharedStatus.textContent=removedTemplates.some(t=>t.id===template.id&&t.revision===reply.result.revision)
+        ?'已删除共享模板；另一设备重新读取后同步，原审计记录保留。':'删除回执与当前列表不同，请核对另一设备的修改。';
+    }catch(error){if(templateAllowed()&&templatesOnly)clearShared();if(templateAllowed())sharedStatus.textContent='删除未完成或结果未知：'+error.message+'；请重新读取，不自动重试。';}
     finally{busyState(false);}
   }
   function setCommand(value){input.value=value;invalidateCommand();input.focus?.();}
@@ -574,6 +669,15 @@ export function createCommandSelection(ctx) {
   const host = h('details', {class: 'fy-details fy-command-selection'}, h('summary', {}, '一句话选股'),
     h('p', {class: 'fy-muted'}, '在已接收候选中排序，可用“且”连接评分、共振、涨幅、换手率、股价、成交额、市值及排除ST/停牌条件。图形化条件可分组、按项数判断或取反。取反后缺失依据仍为未知，排除条件作用于整个组合。'), form, builder,
     h('div', {class: 'fy-inline'}, ...['近5日主力净流入前5的芯片股', '精选评分前3且涨幅小于5%', '共振分前3且评分至少80'].map(example => button(example, () => setCommand(example), 'quiet')),readTemplates,save),sharedStatus,saved, preview, result);
+  if(templatesOnly){
+    host.replaceChildren(h('summary',{},'共享选股条件模板'),
+      note('此处管理研究用选股条件。点击已保存的模板可查看条件，删除后保留历史记录。'),
+      input,h('div',{class:'fy-toolbar'},readTemplates,save),sharedStatus,saved,preview);
+    if(ctx.signal)globalThis.addEventListener('offline',()=>{
+      clearShared();input.value='';preview.replaceChildren();
+      sharedStatus.textContent='连接已断开，联网后请重新读取共享模板。';
+    },{signal:ctx.signal});
+  }else if(ctx.api&&ctx.selectStock)host.append(dailyFilter(ctx));
   let generation = 0, lastQuery = null, history = null, historyAt = 0, frame=null, context=null;
   const alive = () => !ctx.signal?.aborted;
   input.addEventListener('input',invalidateCommand);paintSaved();
@@ -582,7 +686,11 @@ export function createCommandSelection(ctx) {
     const value = evaluateSelectionCommand(query, {state, frame, context, flowContext: history, resonanceByCode: ctx.decisionResonance});
     host.dataset.commandStatus = value.status || 'unsupported';
     if (!value.ok) {result.replaceChildren(note(value.error || value.message));return;}
+    // selection-command/context 已取得时呈现其覆盖/缺项（字段存在才显），
+    // 与候选结果分开，不把上下文覆盖冒充全市场命中。
+    const contextRows=[...selectionContextRows(history),...selectionContextRows(context)];
     result.replaceChildren(note(value.message), h('small', {class: 'fy-muted'}, value.scope + ' · 观察结果，执行仍需原门禁'),
+      ...contextRows.map(([label,text])=>h('small',{class:'fy-muted'},label+'：'+text)),
       ...value.items.map(row => h('button', {type: 'button', class: 'fy-stock-card fy-command-stock', 'data-code': row.code, 'data-date': value.day,
         onClick: event => ctx.selectStock(row.code, row, event.currentTarget)},
       h('strong', {}, row.name || row.code), h('small', {}, row.code), h('span', {}, row.selectionWhy))));

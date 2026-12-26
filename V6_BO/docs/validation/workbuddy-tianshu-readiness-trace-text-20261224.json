@@ -1,0 +1,103 @@
+{
+  "id": "WB-20261224-106",
+  "batch": "WB-100 UI-C5（只读文本版）",
+  "title": "runtimeTrace.timingBreakdown / diagnosticIssues 两状态以最小只读文本接入第三条前端链 public/nova/tianshu.html 的 readinessText",
+  "date": "2026-12-24",
+  "head": "5adcd2478188bec47b881990f4af2a9d54878d28",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "owner": "impl-wb106-tianshu-text",
+  "rootCause": {
+    "summary": "同一份 /api/system/readiness 私有回执中，runtimeTrace.timingBreakdown / diagnosticIssues 两个状态经合法投影后，已在 readiness-diagnostics.mjs 与 operations.js 两条前端链展示；第三条前端链 public/nova/tianshu.html 的 readinessText 只输出组件状态分布文本，完全不使用 projection.trace，形成「同链展示强度不一致」。",
+    "gapType": "零消费者的既有只读投影字段（前端文本链），非后端/投影缺口",
+    "before": "public/nova/tianshu.html:2668-2680 readinessText 的 if(total>0) 分支只 return 组件回执 N 项 + 六类计数 + ISO 时点；两处调用点 :3739 与 :4682 原样消费该串。",
+    "siblingWiring": "public/nova/readiness-diagnostics.mjs:59 已把两状态映射为 issueStatus/timingStatus（:243 的 return 含 trace）；public/nova/operations.js:2065 既有只读 notice 展示「问题回执 known(d.trace?.issueStatus) · 计时回执 known(d.trace?.timingStatus)」。",
+    "notModified": ["src/core/runtime-trace.js", "src/core/system-readiness.js", "server.js", "public/nova/readiness-diagnostics.mjs（WB-101 同文件所有权）", "public/nova/operations.js", "public/nova/terminal-workbench.js", "任何 src/ 文件"]
+  },
+  "realConsumerChain": [
+    {"file": "V6_BO/src/core/runtime-trace.js", "line": "65-110、234-266", "role": "projectRuntimeIssues 产出 diagnosticIssues.status（observed/not-observed/invalid-evidence/no-classified-issues-in-retained-window）；summary() 产出 timingBreakdown 与 bounded 环形回执 active/dropped/evicted"},
+    {"file": "V6_BO/src/core/system-readiness.js", "line": "386、467-504", "role": "runtimeTrace 投影；projectTimingBreakdown 产出 timingBreakdown.status，projectRuntimeIssues 产出 diagnosticIssues.status"},
+    {"file": "V6_BO/server.js", "line": "15102、15109-15114、31038-31053", "role": "systemReadinessFor() 取 trace:runtime-trace.summary() → buildSystemReadiness → GET /api/system/readiness 返回 {ok:true,result}"},
+    {"file": "V6_BO/public/nova/readiness-diagnostics.mjs", "line": "59、243", "role": "合法投影 trace={active,dropped,evicted,issueStatus,timingStatus}，仅接受三态枚举否则置 null；return {status:'observed',…,trace,…}"},
+    {"file": "V6_BO/public/nova/operations.js", "line": "2065（WB-100 C2 段起于 2042）", "role": "既有前端链：两个状态字符串只读展示"},
+    {"file": "V6_BO/public/nova/tianshu.html", "line": "2668-2689（改动后）、调用点 3747、4690", "role": "第三条前端链：readinessText 由 /nova/readiness-diagnostics.mjs 动态 import 取得同一次 projection，本次在该串尾部最小追加两状态只读描述"}
+  ],
+  "changes": [
+    {"file": "V6_BO/public/nova/tianshu.html", "lines": ":2673-2684（+9/-1，净 +8 行）；文件 542007 → 542738 字节", "detail": "仅在 if(total>0) 分支内、既有 return 之前插入 traceSuffix 纯函数（9 行），并把既有返回串尾部由 …（UTC，仅核对本次回执）\"; 改为 …（UTC，仅核对本次回执）\"+traceSuffix(projection);。既有返回串前缀逐字不变、函数签名/参数/import/catch/return null 与两处调用点逐字不动；无新增 import、fetch、定时器、控件、innerHTML、DOM 操作或请求。"},
+    {"file": "V6_BO/tests/tianshu-readiness-trace-text.test.mjs", "lines": "1-216（新增）", "detail": "import.meta.url 显式解析 V6_BO/仓库根（无 process.cwd()）；node:vm 抽取 HTML 内联 readinessText 函数体，仅把既有 await import(\"/nova/readiness-diagnostics.mjs\") 替换为注入桩；10 个测试覆盖 16 组状态组合、前缀逐字、非 observed、trace 形状非法、total<=0/catch、伪造状态、源码门、内联脚本 node --check、真实消费者链、指纹名单。"},
+    {"file": "V6_BO/docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json", "lines": "新增", "detail": "本证据文件。"}
+  ],
+  "contractGate": {
+    "appendOnlyWhen": "projection.status==='observed' 且 projection.trace 为非空非数组对象，且 issueStatus/timingStatus 均为 null 或属于 ['observed','not-observed','invalid-evidence']；否则返回原串不追加（不补零、不追加认证字样）",
+    "statusLabels": {"observed": "已观察", "not-observed": "未观察", "invalid-evidence": "证据非法", "null": "待核验"},
+    "countFields": "active/dropped/evicted 不写入（本任务只用两个状态，避免与既有 active 计数文案重复）",
+    "fixedNote": " · 未观察不等于正常，不构成交易或通知依据",
+    "appendedText": " · 运行回执：问题诊断 <状态>、计时分解 <状态> · 未观察不等于正常，不构成交易或通知依据",
+    "failClosed": "trace 缺键、数组、非对象、伪造枚举、NaN、undefined、status 非 observed 一律无追加；total<=0 / catch / return null 分支逐字不动",
+    "certification": "不写已认证/已送达/生产健康/业务成功/端到端延迟/送达结论；不产出排行、晋级、交易或通知结论",
+    "io": "不新增端点、请求、读取、定时器、控件、innerHTML 或新参数"
+  },
+  "redGreen": {
+    "method": "cp 保存修复版到仓库外的 wb106-tianshu-fixed.html；git show HEAD:V6_BO/public/nova/tianshu.html > V6_BO/public/nova/tianshu.html 覆盖做红态（542007 字节，cmp 与 HEAD 逐字一致）；跑新测试记录失败；cp 恢复后用 cmp -s 逐字一致验证（542738 字节），再跑得绿态。HEAD 未改、未跳过此步。",
+    "red": {"state": "HEAD 原 tianshu.html（542007 字节）", "tests": 10, "pass": 3, "fail": 7, "failedIds": [1, 2, 4, 6, 7, 8, 9], "passedIds": [3, 5, 10], "failedNames": ["WB106-01 合法 observed 投影 + 两状态各三态/null 共 16 组", "WB106-02 既有返回串前缀逐字不变", "WB106-04 trace 缺失/形状非法一律不追加", "WB106-06 伪造状态不写成正常", "WB106-07 源码门", "WB106-08 HTML 内联脚本语法校验", "WB106-09 真实消费者链"]},
+    "cmp": "cmp -s wb106-tianshu-fixed.html V6_BO/public/nova/tianshu.html → CMP_OK（542738 字节逐字一致）",
+    "green": {"tests": 10, "pass": 10, "fail": 0, "statusCombinations": 16, "negativeTraceShapes": 20, "forgedVariants": 2},
+    "note": "红态通过的三项为非追加分支、null 分支与指纹名单基线；不影响红→绿结论"
+  },
+  "htmlSyntaxCheck": {
+    "method": "抽取 <script>…</script> 两个内联块，分别以 execFileSync(process.execPath,['--check'],{input:block}) 校验；修复版与 HEAD 版各跑一遍",
+    "blocks": 2,
+    "changedBlock": 0,
+    "changedBlockBytes": 189141,
+    "changedBlockChars": 172822,
+    "results": ["fixed block 0 OK", "fixed block 1 OK", "HEAD block 0 OK", "HEAD block 1 OK"],
+    "wholeFile": "整个 HTML 文件无新增语法错误；node --input-type=module --check 校验新测试文件亦通过"
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/fayo-signal-field-notices.test.js tests/fayo-ux-readiness-gaps.test.mjs tests/fayo-readiness-diagnostics.test.mjs tests/readiness-dtl-frontend-readout.test.mjs tests/readiness-worker-admission-frontend-readout.test.mjs",
+    "beforeChange": {"tests": 42, "pass": 41, "fail": 1, "failedIds": [42]},
+    "fixed": {"tests": 42, "pass": 41, "fail": 1, "failedIds": [42]},
+    "withNewTest": {"command": "同上命令前加 tests/tianshu-readiness-trace-text.test.mjs", "tests": 52, "pass": 51, "fail": 1, "failedIds": [42]},
+    "headBaseline": {"dir": ".baseline-wb100/V6_BO", "head": "e143864e1b19cff2b990bf7f82cb4373258b2804", "tests": 32, "pass": 32, "fail": 0, "failedIds": []},
+    "failureIdsIdentical": true,
+    "baselineDifference": "独立基线 e143864 的测试文件为较早版本（32 项，0 失败）；当前 HEAD 5adcd24 的相邻组合为 42 项（41 通过、1 失败）。改动前后及加入新测试后失败编号集合恒为 [42]，与基线差异仅为既有 HEAD 漂移造成的源码门失败，未新增任何失败。",
+    "existingFailuresRegistered": [
+      {"id": 42, "file": "tests/readiness-worker-admission-frontend-readout.test.mjs:346", "name": "两处生产改动剥离后与 HEAD 逐字一致，新增段不含请求/定时器/innerHTML", "reason": "既有 HEAD 漂移门：该测试把 public/nova/readiness-diagnostics.mjs 的 WB-100 C2 追加块剥离后与 git show HEAD:V6_BO/public/nova/readiness-diagnostics.mjs 逐字比对；当前 HEAD 已包含该块（strippedLen 16058 vs headLen 23477），故 strictEqual 失败。与本任务改动无关：改动前、改动后、加入新测试后均为同一失败编号 42；独立基线 0 失败。如实登记、不作条件跳过、不计通过。"}
+    ]
+  },
+  "projectChecks": {
+    "npmRunCheck": {"exit": 0, "ok": true, "failures": [], "command": "node --check server.js && node --check src/server/bootstrap.js && node --check src/core/strategy-engine.js && node --check public/assets/app.js && node scripts/check-fayo.js && node scripts/audit-fayo-integration-gates.js"},
+    "gitDiffCheck": {"exit": 0, "output": ""},
+    "nodeCheck": {"V6_BO/tests/tianshu-readiness-trace-text.test.mjs": "OK", "V6_BO/public/nova/tianshu.html 内联 script 0": "OK", "V6_BO/public/nova/tianshu.html 内联 script 1": "OK"},
+    "ownedFilesOnly": ["V6_BO/public/nova/tianshu.html", "V6_BO/tests/tianshu-readiness-trace-text.test.mjs", "V6_BO/docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json"],
+    "otherAgentsFiles": "git status 中 V6_BO/src/core/complete-workbench.js、V6_BO/tests/final-evaluation-80de-projections.test.js、V6_BO/tests/final-evaluation-ledger-diff-readout.test.js 为同批另一代理独占改动，本代理未触碰。",
+    "note": "未做条件跳过、未跑无差别全量测试、未安装依赖。额外尝试的定向补跑 node --test tests/tianshu-ui-integration.test.js tests/tianshu-session-http.test.js 被宿主 Hook operation cancelled 取消，未取得结果；该补跑非任务要求的相邻组合，未计入任何通过数，也未以条件跳过掩盖。"
+  },
+  "fingerprintAndLists": {
+    "call": "diagnosticImplementationManifest({root:'C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO'})",
+    "before": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "after": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "measurement": "新测试 WB106-10 在红态（HEAD 覆盖）与绿态（修复版）均通过，且独立 CLI 实测 files=456 / fingerprint=8ed5dc7… / SEEDS=26；manifest.files 不含 tianshu.html（456 闭包 IN 名单未变）。",
+    "lists": {"policyFiles": 16, "SEEDS": 26, "files": 24, "FILES": 25},
+    "listSources": ["src/core/factor-candidate-prereg.js:106", "src/core/evolution-diagnostic-version.js:7", "src/core/research-workspace.js:15", "src/core/signal-rule-manifest.js:4"],
+    "unchanged": ["456 闭包 IN 名单", "正式台账/分母/签收状态", "四份名单"],
+    "notModified": ["server.js", "src/ 全树", "任何闭包 IN 文件", "readiness-diagnostics.mjs"]
+  },
+  "boundary": {
+    "onlyOwnedFiles": true,
+    "noBackendOrProjectionChanges": true,
+    "noNewEndpoints": true,
+    "noNewRequests": true,
+    "noNewTimers": true,
+    "noNewControls": true,
+    "noInnerHtml": true,
+    "noNewImports": true,
+    "noAdmissionOrStatusChanges": true,
+    "noFormalLedgerOrDenominatorOrSignoffChanges": true,
+    "noGitAddCommitPush": true,
+    "noFullRegressionOrDependencyInstall": true,
+    "zeroNewCost": true,
+    "noMergeDeployPublishLiveTrade": true,
+    "noCommitCreated": true
+  },
+  "unfinished": []
+}

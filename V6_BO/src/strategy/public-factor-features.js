@@ -123,7 +123,9 @@ function featureObservation(stock={},options={}){
     ['qlib_vsumd20',totalChange>0?changes.reduce((s,v)=>s+v,0)/totalChange:null,'NO_VOLUME_CHANGE'],
     ['qlib_wvma20',wMean>0?wSD/wMean:null,'NO_WEIGHTED_PRICE_CHANGE']
   ];
-  const amountReason=metadata.amountUnit!=='CNY'||metadata.amountBasis!=='actual-unadjusted-turnover'?
+  // A batch-level CNY declaration never overrides an estimated amount.
+  const estimatedAmount=[metadata,stock,...window.slice(1)].some(x=>x.amountMethod!==undefined&&x.amountMethod!=='reported');
+  const amountReason=estimatedAmount||metadata.amountUnit!=='CNY'||metadata.amountBasis!=='actual-unadjusted-turnover'?
     'ACTUAL_CNY_AMOUNT_REQUIRED':window.slice(1).some(b=>!finite(b.amount)||b.amount<=0)?
     'MISSING_OR_INVALID_AMOUNT':window.slice(1).some(b=>
       (b.amountUnit!==undefined&&b.amountUnit!==metadata.amountUnit)||
@@ -151,7 +153,7 @@ function featureObservation(stock={},options={}){
   // clock declarations to the actual factor version used in the comparison.
   const clockProvenance=(row,hasCanonicalClock=false)=>clockFields.some(k=>(!hasCanonicalClock||k!=='availableAt')&&Object.hasOwn(row,k))?
     {evidenceClocks:Object.fromEntries(clockFields.filter(k=>Object.hasOwn(row,k)).map(k=>[k,researchInstant(row[k])]))}:{};
-  const declarations={...clockProvenance(metadata),source:metadata.source,datasetVersion:metadata.datasetVersion,
+  const declarations={...clockProvenance(metadata),...(metadata.amountMethod!==undefined?{amountMethod:metadata.amountMethod}:{}),source:metadata.source,datasetVersion:metadata.datasetVersion,
     priceAdjustment:metadata.priceAdjustment,volumeAdjustment:metadata.volumeAdjustment,
     adjustmentAsOf:adjustmentAt,volumeUnit:metadata.volumeUnit,
     amountUnit:typeof metadata.amountUnit==='string'?metadata.amountUnit:null,
@@ -159,10 +161,10 @@ function featureObservation(stock={},options={}){
     ...metadataTimes.clocks,...declaredIdentity(metadata)};
   const usedBars=window.map((b,i)=>({date:b.date,open:b.open,high:b.high,low:b.low,close:b.close,
     volume:b.volume,amount:finite(b.amount)?b.amount:null,availableAt:clocks[i],
-    ...clockProvenance(b,true),
+    ...clockProvenance(b,true),...(b.amountMethod!==undefined?{amountMethod:b.amountMethod}:{}),
     amountUnit:typeof b.amountUnit==='string'?b.amountUnit:null,
     amountBasis:typeof b.amountBasis==='string'?b.amountBasis:null,...barTimes[i],...declaredIdentity(b)}));
-  const context={...stockTimes.clocks,...declaredIdentity(stock)},parentContext={...parentTimes.clocks,...declaredIdentity(parent)};
+  const context={...stockTimes.clocks,...(stock.amountMethod!==undefined?{amountMethod:stock.amountMethod}:{}),...declaredIdentity(stock)},parentContext={...parentTimes.clocks,...declaredIdentity(parent)};
   // The normal legacy symbol is already in the original fingerprint. Preserve
   // that identity when no extra evidence was declared, while binding every
   // newly consumed receipt and parent/metadata identity to the input hash.

@@ -49,7 +49,8 @@ test('original rebuildPool acquires and traces each serialized run, including fa
  const realRequire=require('node:module').createRequire(require.resolve('../server.js'));
  const trace=require('../src/core/runtime-trace').createRuntimeTrace();
  const firstGate=deferred(),started=deferred();let calls=0,active=0,maxActive=0;
- const context=vm.createContext({S:{stocks:[]},require:path=>path==='./src/core/runtime-trace'?trace:realRequire(path),
+ const context=vm.createContext({S:{stocks:[]},Date:class extends Date{static now(){return Date.parse('2026-12-03T10:00:00+08:00');}},
+  marketDisplaySession:()=>({openDay:true,day:'20261203',minute:600}),require:path=>path==='./src/core/runtime-trace'?trace:realRequire(path),
   refreshAllStocks:async()=>{calls++;active++;maxActive=Math.max(maxActive,active);if(calls===1){started.resolve();await firstGate.promise;}active--;throw Error('SOURCE_FIXTURE_'+calls);}});
  vm.runInContext(source.slice(begin,end),context);
  const first=context.rebuildPool(),firstRejected=assert.rejects(first,/SOURCE_FIXTURE_1/);await started.promise;
@@ -65,9 +66,10 @@ test('real pool refuses superseded market or parameter inputs and the pending sc
  const realRequire=require('node:module').createRequire(require.resolve('../server.js'));
  for(const change of ['universe','path-weights','model']){
   const ready=deferred(),resume=deferred(),archive=[],follow=[],captured=[],publicationOrder=[],trace=realRequire('./src/core/runtime-trace').createRuntimeTrace();
-  const prior=[{code:'600010'}],s={stocks:[{code:'600001'}],stocksAt:100,stocksVersion:'a'.repeat(64),candidatePool:prior,klines:new Map(),learn:{paths:{}}};
+  const at=Date.parse("2026-12-03T10:00:00+08:00");
+  const prior=[{code:'600010'}],s={stocks:[{code:'600001'}],stocksAt:at-100,stocksVersion:'a'.repeat(64),candidatePool:prior,klines:new Map(),learn:{paths:{}}};
   let reads=0,model={base:0};
-  const context=vm.createContext({S:s,latestCandidateStages:null,console:{log(){},error(){}},
+  const context=vm.createContext({S:s,Date:class extends Date{static now(){return at;}},marketDisplaySession:()=>({openDay:true,day:"20261203",minute:600}),latestCandidateStages:null,console:{log(){},error(){}},
    require:path=>path==='./src/core/runtime-trace'?trace:realRequire(path),dataTradeDay:async()=>{
     reads++;if(reads===1){ready.resolve();await resume.promise;}return '2026-12-03';
    },exchangeRoster:{forDay:()=>null},A:{isJunkName:()=>false},capTooSmall:()=>false,
@@ -77,10 +79,13 @@ test('real pool refuses superseded market or parameter inputs and the pending sc
    isReplica:()=>false,followSystemPicks:async()=>{follow.push(s.candidateScanReceipt.receivedAt);publicationOrder.push('follow');},
    opportunityStudy:()=>({recordScores:(_picked,stocks)=>archive.push(stocks)}),
    staleMark(){throw Error('stop after verified publication');}});
-  vm.runInContext(src.slice(begin,end),context);
+  // Use the real funds merge alongside rebuildPool, including for a zero-row scan.
+  const helpers=src.slice(src.indexOf('function fundsNumber('),src.indexOf('function fundsWindowSum('));
+  const merge=src.indexOf('function applyObservedFunds(');
+  vm.runInContext(helpers+src.slice(merge,src.indexOf('\n}\n',merge)+2)+'\n'+src.slice(begin,end),context);
   const first=context.rebuildPool({follow:true});
   await ready.promise;
-  if(change==='universe')Object.assign(s,{stocks:[{code:'600002'}],stocksAt:200,stocksVersion:'b'.repeat(64)});
+  if(change==='universe')Object.assign(s,{stocks:[{code:'600002'}],stocksAt:at,stocksVersion:'b'.repeat(64)});
   if(change==='path-weights')s.learn.paths={somePath:{adj:4}};
   if(change==='model')model={base:0.1};
   const second=context.rebuildPool({follow:true});
@@ -185,4 +190,19 @@ test('market pool preserves normal ordered results, one ordinary retry and expli
  assert.deepEqual(Array.from(result),[0,1,null]);
  assert.deepEqual(attempts,{0:1,1:2,2:2});
  assert.equal((await pool([],async()=>{throw Error('unexpected worker')})).length,0);
+});
+
+test('auction and closing observations cannot authorize continuous use or cross a phase',()=>{
+ const {publicationQuote,baseQuoteEligibility}=require('../src/core/quote-observation-view');
+ const day='2026-12-18';
+ for(const minute of ['09:26','14:58','15:02']){
+  const at=Date.parse(day+'T'+minute+':00+08:00');
+  const row={code:'600519',quoteAt:at-1000,receivedAt:at,price:10,quoteSource:'tencent',tradeDate:day};
+  assert(publicationQuote(row,day,at));
+  assert.equal(baseQuoteEligibility(row,at).screeningEligible,false);
+  for(const patch of [{tradeDate:'2026-12-17'},{receivedAt:at+1},{quoteAt:at-3600000},
+   {suspended:true},{simulated:true},{baseAnalysisAllowed:false},{canTrade:false}]){
+   assert(!publicationQuote({...row,...patch},day,at),JSON.stringify(patch));
+  }
+ }
 });

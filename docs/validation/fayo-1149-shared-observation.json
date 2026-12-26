@@ -1,0 +1,137 @@
+{
+  "entry": "C21",
+  "code": "600884",
+  "day": "2026-12-21",
+  "observedAt": 1797854507253,
+  "rawHash": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61",
+  "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+  "physicalDevice": false,
+  "views": [
+    {
+      "imported": {
+        "symbol": "600884",
+        "date": "2026-12-21",
+        "unbound": [
+          "gpt",
+          "python"
+        ],
+        "status": "incomplete-identity",
+        "verifiedLive": false
+      },
+      "crossDayRejected": true,
+      "width": 1440,
+      "reads": 1,
+      "posts": 1,
+      "systems": [
+        {
+          "id": "fourteen",
+          "label": "十四条",
+          "known": 5,
+          "total": 14,
+          "verdict": "unknown"
+        },
+        {
+          "id": "bazi",
+          "label": "八字口诀",
+          "known": 1,
+          "total": 4,
+          "verdict": "unknown"
+        },
+        {
+          "id": "gpt",
+          "label": "GPT五策略",
+          "known": 0,
+          "total": 15,
+          "verdict": "unknown"
+        },
+        {
+          "id": "python",
+          "label": "Python三轮",
+          "known": 0,
+          "total": 1,
+          "verdict": "unknown"
+        }
+      ],
+      "batchSha256": "25bef1ef10ac49c18c281bbe1fb6166367c4e072157e9fa2a2bf55a98afcc1ca",
+      "missing": {
+        "qlib_cord20": [
+          "SOURCE_METADATA_REQUIRED"
+        ],
+        "qlib_vsumd20": [
+          "SOURCE_METADATA_REQUIRED"
+        ],
+        "qlib_wvma20": [
+          "SOURCE_METADATA_REQUIRED"
+        ],
+        "amihud_illiq20_rmb": [
+          "SOURCE_METADATA_REQUIRED"
+        ]
+      },
+      "cleared": 3,
+      "viewerLocked": true
+    },
+    {
+      "imported": {
+        "symbol": "600884",
+        "date": "2026-12-21",
+        "unbound": [
+          "gpt",
+          "python"
+        ],
+        "status": "incomplete-identity",
+        "verifiedLive": false
+      },
+      "crossDayRejected": true,
+      "width": 390,
+      "reads": 1,
+      "posts": 1,
+      "systems": [
+        {
+          "id": "fourteen",
+          "label": "十四条",
+          "known": 5,
+          "total": 14,
+          "verdict": "unknown"
+        },
+        {
+          "id": "bazi",
+          "label": "八字口诀",
+          "known": 1,
+          "total": 4,
+          "verdict": "unknown"
+        },
+        {
+          "id": "gpt",
+          "label": "GPT五策略",
+          "known": 0,
+          "total": 15,
+          "verdict": "unknown"
+        },
+        {
+          "id": "python",
+          "label": "Python三轮",
+          "known": 0,
+          "total": 1,
+          "verdict": "unknown"
+        }
+      ],
+      "batchSha256": "25bef1ef10ac49c18c281bbe1fb6166367c4e072157e9fa2a2bf55a98afcc1ca",
+      "missing": {
+        "qlib_cord20": [
+          "SOURCE_METADATA_REQUIRED"
+        ],
+        "qlib_vsumd20": [
+          "SOURCE_METADATA_REQUIRED"
+        ],
+        "qlib_wvma20": [
+          "SOURCE_METADATA_REQUIRED"
+        ],
+        "amihud_illiq20_rmb": [
+          "SOURCE_METADATA_REQUIRED"
+        ]
+      },
+      "cleared": 3,
+      "viewerLocked": true
+    }
+  ]
+}

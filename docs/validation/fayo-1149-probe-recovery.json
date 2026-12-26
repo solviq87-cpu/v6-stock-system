@@ -1,0 +1,59 @@
+{
+  "at": "2026-12-22T08:01:19.350180+00:00",
+  "views": [
+    {
+      "width": 1440,
+      "results": [
+        {
+          "status": "rejected",
+          "time": "2026/12/22 16:01:02",
+          "shown": "网关已拒绝",
+          "logged": "rejected"
+        },
+        {
+          "status": "accepted",
+          "time": "2026/12/22 16:01:03",
+          "shown": "设备接收待确认",
+          "logged": "accepted"
+        },
+        {
+          "status": "unknown",
+          "time": "2026/12/22 16:01:05",
+          "shown": "勿重复发送",
+          "logged": "unknown"
+        }
+      ],
+      "cancelledBeforeTransport": true,
+      "localAttempts": 3,
+      "restartPreserved": true
+    },
+    {
+      "width": 390,
+      "results": [
+        {
+          "status": "rejected",
+          "time": "2026/12/22 16:01:11",
+          "shown": "网关已拒绝",
+          "logged": "rejected"
+        },
+        {
+          "status": "accepted",
+          "time": "2026/12/22 16:01:14",
+          "shown": "设备接收待确认",
+          "logged": "accepted"
+        },
+        {
+          "status": "unknown",
+          "time": "2026/12/22 16:01:18",
+          "shown": "勿重复发送",
+          "logged": "unknown"
+        }
+      ],
+      "cancelledBeforeTransport": true,
+      "localAttempts": 3,
+      "restartPreserved": true
+    }
+  ],
+  "localOnly": true,
+  "realDelivery": false
+}

@@ -43,7 +43,7 @@ test('B13 actual full-service core reads and native risk remain available while 
 
 test('B15 original authenticated config HTTP persists pause drain and restart recovery without changing startup or risk gates',native,async t=>{
  const service=await createFixtureService({startupPause:'research'});t.after(()=>service.close());
- const editor=await service.login(),viewer=await service.login('view');let config=await readConfig(service,editor);
+ const editor=await service.login(),viewer=await service.login('view',editor);let config=await readConfig(service,editor);
  const initialRevision=config.revision;
  for(const token of [undefined,viewer]){
   const denied=await service.request('/api/config',{method:'POST',token,body:setting('pause',['public-factor'],'unauthorized-stop',initialRevision)});

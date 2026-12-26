@@ -3,6 +3,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const {buildRiskWorkbench,filterRiskWorkbench,riskForPlanAlert}=require('../core/risk-workbench');
 const {buildEffectiveRiskEvidence,freshMark}=require('../core/effective-risk-evidence');
+const {QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const {buildRiskActionEvidence}=require('../core/risk-action-evidence');
 const {buildAccountSafetyRiskEvidence}=require('../core/account-safety-risk-evidence');
 const {buildAdversePathEvidence,buildPlanOddsEvidence}=require('../core/portfolio-adverse-path-evidence');
@@ -11,8 +12,103 @@ const {digest}=require('../core/research-workspace-store');
 const planObserver=require('../core/paper-plan-observer');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
+const dedupAudit=require('../core/notification-dedup-audit');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const list=value=>Array.isArray(value)?value:[];
+// The reserved-dedup diagnostic is a read-only projection of the SAME lifecycle
+// view and the SAME clock sample already taken by read(). It grants no new
+// authority, request, read or reserved-key source. Any missing/forged contract
+// becomes one unknown block with a verifiable reason: no zero-filled coverage,
+// no verified-cooldown claim and no notification or trade entry.
+const DEDUP_LIFECYCLE=new Set(['first-seen','escalated','resolved','reopened']);
+const DEDUP_KINDS=new Set(['ordinary','enhanced','risk','correction']);
+const DEDUP_VERDICTS=new Set(['unknown','reservation-observed']);
+const DEDUP_HYPOTHETICAL=new Set(['eligible','duplicate','independent-eligible']);
+const DEDUP_COOLDOWN=new Set(['unknown']);
+const DEDUP_STATUS=new Set(['unknown']);
+const DEDUP_REPORT_FIELDS=['schemaVersion','kind','diagnosticOnly','canTrade','canNotify','cooldownCoverage','summary','rows'];
+const DEDUP_SUMMARY_FIELDS=['inputEvents','events','invalid','reservedKeys','reservationObserved','unknown'];
+const DEDUP_LIFECYCLE_FIELDS=['index','kind','verdict'];
+const DEDUP_HYPOTHETICAL_FIELDS=['index','key','kind','verdict','hypotheticalVerdict'];
+const dedupClock=value=>Number.isSafeInteger(value)&&value>0&&value<8e15;
+const dedupHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+const dedupShape=(value,fields)=>!!value&&typeof value==='object'&&!Array.isArray(value)&&
+  Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
+const dedupUnknown=reason=>({schemaVersion:1,kind:'notification-dedup-audit',status:'unknown',reason,
+  diagnosticOnly:true,canNotify:false,canTrade:false,cooldownCoverage:'unknown',verdict:'unknown',
+  summary:null,rows:null});
+function dedupContractFailure(report,events,now){
+  const shape=dedupShape(report,DEDUP_REPORT_FIELDS)||
+    dedupShape(report,[...DEDUP_REPORT_FIELDS,'status'])&&DEDUP_STATUS.has(report.status);
+  if(!shape||report.schemaVersion!==1||report.kind!=='notification-dedup-audit'||
+    (report.status!==undefined&&!DEDUP_STATUS.has(report.status))||report.diagnosticOnly!==true||
+    report.canNotify!==false||report.canTrade!==false||!DEDUP_COOLDOWN.has(report.cooldownCoverage))
+    return 'NOTIFICATION_DEDUP_AUDIT_CONTRACT_INVALID';
+  const summary=report.summary,rows=report.rows;
+  if(!dedupShape(summary,DEDUP_SUMMARY_FIELDS)||!Array.isArray(rows)||
+    !dedupShape(summary.reservedKeys,['supplied','invalid','duplicate'])||
+    summary.reservedKeys.supplied!==null||summary.reservedKeys.invalid!==0||summary.reservedKeys.duplicate!==0||
+    summary.inputEvents!==events.length||summary.events!==rows.length||
+    !Number.isSafeInteger(summary.invalid)||summary.invalid<0||summary.invalid+rows.length!==events.length||
+    !Number.isSafeInteger(summary.reservationObserved)||summary.reservationObserved<0||
+    summary.unknown!==rows.length-summary.reservationObserved)
+    return 'NOTIFICATION_DEDUP_AUDIT_SUMMARY_INVALID';
+  const seen=new Set();let observed=0;
+  for(const row of rows){
+    if(!Number.isSafeInteger(row?.index)||row.index<0||row.index>=events.length||seen.has(row.index))
+      return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+    seen.add(row.index);
+    const event=events[row.index],hypothetical=dedupShape(row,DEDUP_HYPOTHETICAL_FIELDS);
+    if((!hypothetical&&!dedupShape(row,DEDUP_LIFECYCLE_FIELDS))||!DEDUP_VERDICTS.has(row.verdict)||
+      (!DEDUP_LIFECYCLE.has(row.kind)&&!DEDUP_KINDS.has(row.kind))||row.kind!==event?.kind)
+      return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+    if(hypothetical){
+      if(row.verdict!=='unknown'||DEDUP_LIFECYCLE.has(row.kind)||typeof row.key!=='string'||
+        row.key!==dedupAudit.dedupKeyOf(event)||!DEDUP_HYPOTHETICAL.has(row.hypotheticalVerdict))return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+      continue;
+    }
+    // A lifecycle verdict is only observed when the SAME view carries its real
+    // private-queue binding; absent reservation fields remain unknown.
+    if(!DEDUP_LIFECYCLE.has(row.kind)||!dedupHash(event?.eventId)||!dedupClock(event.eventRecordedAt)||
+      event.eventRecordedAt>now)return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+    if(row.verdict==='unknown')continue;
+    observed++;
+    if(!dedupClock(event.reservedAt)||event.reservedAt<event.eventRecordedAt||event.reservedAt>now||
+      event.deliveryId!==digest([event.eventId,'private-original-queue']))return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+  }
+  if(observed!==summary.reservationObserved)return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+  return null;
+}
+function notificationDedupAuditReadout(alertView,now){
+  if(!alertView||!Array.isArray(alertView.groups)||!dedupClock(now))
+    return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_VIEW_UNAVAILABLE');
+  const events=[];
+  for(const group of alertView.groups){
+    const rows=group?.notificationReview?.rows;
+    if(!Array.isArray(rows))return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_ROWS_UNAVAILABLE');
+    events.push(...rows);
+  }
+  let report;
+  try{report=dedupAudit.auditNotificationDedup({events,now});}
+  catch{return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_UNAVAILABLE');}
+  let failure;
+  try{failure=dedupContractFailure(report,events,now);}
+  catch{return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_UNAVAILABLE');}
+  return failure?dedupUnknown(failure):report;
+}
+// A timestamp from an unusable row cannot advance recovery for another symbol.
+function latestUsableMarkAt(quotes,now){
+ let latest=null;
+ for(const symbol of Object.keys(quotes||{})){
+  const row=quotes[symbol];
+  if(Number.isSafeInteger(row?.quoteAt)&&(row.quoteAt>now||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS||
+     (latest!==null&&row.quoteAt<=latest)))continue;
+  const mark=freshMark(row,symbol,now);
+  if(mark.usable&&Number.isSafeInteger(mark.quoteAt)&&mark.quoteAt>0&&mark.quoteAt<=now&&
+     (latest===null||mark.quoteAt>latest))latest=mark.quoteAt;
+ }
+ return latest;
+}
 // A queued payload must still describe the exact retained risk version.
 function queuedRiskEvidenceMatches(latest,reservation,expectedFingerprint){
  return !!latest&&!latest.muted&&!latest.observationGap&&latest.notificationEventId===reservation.eventId&&
@@ -22,7 +118,7 @@ function queuedRiskEvidenceMatches(latest,reservation,expectedFingerprint){
 // Read adapters have no order-mutation capability. Only tick/notification state
 // writes derived files, under the same primary-instance condition as the host.
 function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,readQuotes,readResearch,readPlans,
-  readObservations,readAutomaticPolicy,readOriginalExitChecks,readMarket=()=>({}),readSystem=()=>({}),
+  readObservations,readAutomaticPolicy,readOriginalExitChecks,readMarket=()=>({}),readHistoricalQuotes=()=>[],readSystem=()=>({}),
   readStrategy=()=>null,session,calendar,privateReady=()=>false,sendPrivate=()=>false,planEnabled=()=>false}={}) {
   const {buildAccountEquityEvidence,createAccountEquityEvidenceStore}=require('../core/account-equity-evidence');
   const {buildPortfolioStressEvidence}=require('../core/portfolio-stress-evidence');
@@ -99,10 +195,11 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     try{equity=buildAccountEquityEvidence({book,accountId,quotes,now});}catch{missing.push('权威账户权益证据无法核验');}
     if(bookRead)authorityChecks.push({kind:'authority-unavailable',source:'original-paper-account-service',checkedAt:now,success:true,
       recoveryConfirmed:Boolean(equity?.accountEpoch)&&equity?.cashMovements?.status==='reconciled'});
-    if(quotesRead)authorityChecks.push({kind:'quote-reader-failed',source:'original-quote-reader',checkedAt:now,success:true,
-      dataAt:Math.max(0,...Object.values(quotes||{}).map(row=>Number.isSafeInteger(row?.quoteAt)?row.quoteAt:0))||null,
-      recoveryConfirmed:equity?.status==='complete'&&Object.entries(quotes||{}).some(([symbol,row])=>
-        freshMark(row,symbol,now).usable)});
+    if(quotesRead){
+      const dataAt=latestUsableMarkAt(quotes,now);
+      authorityChecks.push({kind:'quote-reader-failed',source:'original-quote-reader',checkedAt:now,success:true,
+        dataAt,recoveryConfirmed:equity?.status==='complete'&&dataAt!==null});
+    }
     if(equity?.accountEpoch)try{history=equityStore.read({accountId,accountEpoch:equity.accountEpoch,now,limit:500});}
     catch{missing.push('权益观察档缺失或损坏；禁止静默修复或从已结算曲线补造回撤');}
     try{rules=buildEffectiveRiskEvidence({book,quotes,now,calendar,accountId,automaticPolicy:readAutomaticPolicy(accountId)});}
@@ -121,7 +218,9 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
           missing:[...new Set([...item.missing,plansError])]});
       }
     }catch{missing.push('原风险动作和执行限制证据不可核验');}
-    try{research=readResearch(now);}catch{missing.push('原研究风险证据不可用');}
+    const holdingSymbols=equity?.accountEpoch?list(equity.positions)
+      .filter(p=>Number.isSafeInteger(p.quantity)&&p.quantity>0).map(p=>p.symbol):[];
+    try{research=readResearch(now,holdingSymbols);}catch{missing.push('原研究风险证据不可用');}
     try{market=readMarket(now);}catch{missing.push('原市场及分类回执不可用');}
     const classification=classifications(market,equity);
     try{stress=buildPortfolioStressEvidence({equity,classifications:classification,now});}
@@ -145,14 +244,21 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     if(status.lastError&&!Object.values(status.accountErrors).some(Boolean))missing.push(status.lastError);
     // Use exactly the original book read above; never fetch a second snapshot.
     const accountSafety=buildAccountSafetyRiskEvidence({book,accountId,now});
+    let historicalQuoteCoverage=null;
+    if(actor&&isPrimary()){
+      try{historicalQuoteCoverage=require('../core/risk-workbench-close-coverage').riskWorkbenchCloseCoverage(readHistoricalQuotes(now),now);}
+      catch{ /* The optional historical source leaves original risk evidence intact. */ }
+    }
     const report=buildRiskWorkbench({accountId,now,equity,equityHistory:history,rules,actions,stress,research,market,accountSafety,
+      includeOriginalReadFacts:Boolean(actor),historicalQuoteCoverage,
       classifications:classification,strategy,alerts:alertView,
       planAlerts:accountId==='pool'&&!plansError&&!observationError?planAlerts:[],system:{...system,replica:!isPrimary(),authorityChecks,missing:[...list(system.missing),...missing],
         observationHealth:['pool','pre'].filter(id=>status.accountChecks[id]!==null).map(id=>({accountId:id,
           error:status.accountErrors[id],checkedAt:status.accountChecks[id],summary:status.lastError}))}});
     report.runtime={...status,accountErrors:{...status.accountErrors},accountChecks:{...status.accountChecks},
       plansObservedAt:plansAt||null,observationsReadAt:observationAt||null,
-      privateChannel:privateReady()?'configured':'unconfigured',notificationSource:'original-private-push-queue'};
+      privateChannel:privateReady()?'configured':'unconfigured',notificationSource:'original-private-push-queue',
+      notificationDedupAudit:notificationDedupAuditReadout(alertView,now)};
     return filterRiskWorkbench(report,code);
   }
 
@@ -226,7 +332,8 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
         if(risk.authorityEvidence?.kind==='quote-reader-failed'){
           if(risk.status==='active'&&!quoteReadFailed)return {ok:false,why:'原报价读取故障已变化，旧故障通知暂停'};
           if(risk.status==='resolved'&&(quoteReadFailed||current.status!=='complete'||
-            !Object.entries(quotes||{}).some(([symbol,row])=>freshMark(row,symbol,at).usable)))
+            !Number.isSafeInteger(risk.riskContract?.dataAt)||risk.riskContract.dataAt<=0||
+            (latestUsableMarkAt(quotes,at)??0)<risk.riskContract.dataAt))
             return {ok:false,why:'原报价链尚无完整有效恢复证据'};
         }else if(quoteReadFailed)return {ok:false,why:'原报价读取失败，不能复核旧价格通知'};
         if(risk.rootCauseId.startsWith('rule/')){

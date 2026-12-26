@@ -1,0 +1,61 @@
+{
+  "inputHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "declaredCode": "600276",
+  "declaredCost": 45.17,
+  "checks": [
+    {
+      "populated": false,
+      "width": 1440,
+      "entry": "/",
+      "values": {
+        "capital": 9876.54,
+        "maxPosPct": 67.5,
+        "stopPct": -7.5,
+        "reducePct": -3.5,
+        "takePct": 16.5
+      },
+      "display": "手工申报 · 总资金 9876.54 元 · 总仓位上限 67.5% · 止损 -7.5% · 减仓预警 -3.5% · 止盈 16.5% · 未经券商核验 · 不可交易",
+      "revision": "4599359941ead1a426dd1fe4e422ba60328f7afb0659f9dd501db0c2d92c2ae4",
+      "cards": [
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "missingCleared": true,
+      "missingAuthority": "brokerVerified"
+    },
+    {
+      "populated": true,
+      "width": 390,
+      "entry": "/m",
+      "values": {
+        "capital": 0,
+        "maxPosPct": 0,
+        "stopPct": 0,
+        "reducePct": 0,
+        "takePct": 0
+      },
+      "display": "手工申报 · 总资金 0 元（未设） · 总仓位上限 0% · 止损 0% · 减仓预警 0% · 止盈 0% · 未经券商核验 · 不可交易",
+      "revision": "dd20b9dfc3ee6909a04834135e6ba283a25db4f2c415c64dc0560a11ed9f6b8f",
+      "cards": [
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "missingCleared": true,
+      "missingAuthority": "canTrade"
+    }
+  ],
+  "pagePosts": [
+    "cfg",
+    "cfg"
+  ],
+  "isolatedSetup": [
+    "add"
+  ],
+  "viewerDenied": true,
+  "brokerVerified": false,
+  "canTrade": false,
+  "notifications": 0,
+  "scope": "isolated manual declaration, no broker or simulated book changes"
+}

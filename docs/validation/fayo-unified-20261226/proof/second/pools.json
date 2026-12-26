@@ -1,0 +1,531 @@
+{
+  "edit": {
+    "rows": {
+      "ranked": {
+        "ms": 373,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('ranked') · 池：系统精选 · 角色 view · 新鲜度 2026-12-25 · 收盘观察精选 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "quant": {
+        "ms": 226,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('quant') · 池：量化候选 · 角色 view · 新鲜度 · 尚无盘中归档 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+        "responses": [
+          [
+            "/api/quant-picks",
+            200
+          ]
+        ]
+      },
+      "matches": {
+        "ms": 217,
+        "stamp": "未发布",
+        "summary": "数据入口 TianShuAPI.opportunities('matches') · 尚无已完成的量化六条件扫描快照",
+        "body": "尚无已完成的量化六条件扫描快照",
+        "responses": [
+          [
+            "/api/v6/matches",
+            200
+          ]
+        ]
+      },
+      "scan": {
+        "ms": 164,
+        "stamp": "未运行",
+        "summary": "数据入口 TianShuAPI.opportunities('scan') · 池：全市场扫描 · 角色 view · 新鲜度 原交易日未提供 · state:trendScan · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "本批次未运行（本次服务启动后）",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "conditions": {
+        "ms": 171,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('conditions') · 池：十四条件 · 角色 view · 新鲜度 原交易日未提供 · state:myrules · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "intraday": {
+        "ms": 257,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('intraday') · 池：盘中强势 · 角色 view · 新鲜度 · 尚无盘中归档 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+        "responses": [
+          [
+            "/api/intraday-strong",
+            200
+          ]
+        ]
+      },
+      "auction": {
+        "ms": 192,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('auction') · 池：竞价共振 · 角色 view · 新鲜度 · 尚无盘中归档 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+        "responses": [
+          [
+            "/api/auction-resonance",
+            200
+          ]
+        ]
+      },
+      "preseal": {
+        "ms": 167,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('preseal') · 池：封板前哨 · 角色 edit · 新鲜度 · 尚无盘中归档 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 日期待核 · 当日涨停池待确认 · 按全池去重统计，列表筛选不改变分母。 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "当日涨停池待确认 · 保留记录，待复核\n\n读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+        "responses": [
+          [
+            "/api/preseal",
+            200
+          ]
+        ]
+      },
+      "shortline": {
+        "ms": 162,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('shortline') · 池：短线速览 · 角色 edit · 新鲜度 · 尚无盘中归档 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+        "responses": [
+          [
+            "/api/shortline",
+            200
+          ]
+        ]
+      },
+      "movement": {
+        "ms": 285,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('movement') · 池：异动轨迹 · 角色 view · 新鲜度 原交易日未提供 · state:abMove · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "focused": {
+        "ms": 243,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('focused') · 池：重点跟踪 · 角色 view · 新鲜度 原交易日未提供 · state:focused · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "trend": {
+        "ms": 374,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('trend') · 池：趋势轨道 · 角色 view · 新鲜度 原交易日未提供 · state:trendPool · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "wash": {
+        "ms": 211,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('wash') · 池：洗盘趋势 · 角色 edit · 新鲜度 · 尚无盘中归档 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+        "responses": [
+          [
+            "/api/wash-trend",
+            200
+          ]
+        ]
+      },
+      "steady": {
+        "ms": 234,
+        "stamp": "未运行",
+        "summary": "数据入口 TianShuAPI.opportunities('steady') · 池：稳态上行 · 角色 view · 新鲜度 原交易日未提供 · state:steadyUp · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "本批次未运行（本次服务启动后）",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "smallyang": {
+        "ms": 229,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('smallyang') · 池：小阳线 · 角色 view · 新鲜度 原交易日未提供 · state:smallyang · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "ztpre": {
+        "ms": 313,
+        "stamp": "未运行",
+        "summary": "数据入口 TianShuAPI.opportunities('ztpre') · 池：形态前沿 · 角色 view · 新鲜度 原交易日未提供 · state:ztPre · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "本批次未运行（本次服务启动后）",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "pre": {
+        "ms": 469,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('pre') · 池：蓄势池 · 角色 view · 新鲜度 原交易日未提供 · state:pre · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ],
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "relay-first": {
+        "ms": 335,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('relay-first') · 池：一进二 · 角色 edit · 新鲜度 原交易日未提供 · state:yierList · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "relay-second": {
+        "ms": 347,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('relay-second') · 池：二进三 · 角色 edit · 新鲜度 原交易日未提供 · state:lianbanList · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "relay-next": {
+        "ms": 280,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('relay-next') · 池：连板接力 · 角色 edit · 新鲜度 原交易日未提供 · state:lianbanList · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "buzhang": {
+        "ms": 291,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('buzhang') · 池：补涨链 · 角色 view · 新鲜度 原交易日未提供 · state:buzhang · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "limits": {
+        "ms": 485,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('limits') · 池：涨停图谱 · 角色 view · 新鲜度 原交易日未提供 · state:ztPool · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      }
+    },
+    "errors": [],
+    "blockedWrites": []
+  },
+  "view": {
+    "rows": {
+      "ranked": {
+        "ms": 2492,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('ranked') · 池：系统精选 · 角色 view · 新鲜度 2026-12-25 · 收盘观察精选 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执 · 2026-12-25 · 系统精选数量待核验，收盘观察不计入策略入选",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "quant": {
+        "ms": 243,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('quant') · 池：量化候选 · 角色 view · 新鲜度 · 尚无盘中归档 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+        "responses": [
+          [
+            "/api/quant-picks",
+            200
+          ]
+        ]
+      },
+      "matches": {
+        "ms": 285,
+        "stamp": "未发布",
+        "summary": "数据入口 TianShuAPI.opportunities('matches') · 尚无已完成的量化六条件扫描快照",
+        "body": "尚无已完成的量化六条件扫描快照",
+        "responses": [
+          [
+            "/api/v6/matches",
+            200
+          ]
+        ]
+      },
+      "scan": {
+        "ms": 224,
+        "stamp": "未运行",
+        "summary": "数据入口 TianShuAPI.opportunities('scan') · 池：全市场扫描 · 角色 view · 新鲜度 原交易日未提供 · state:trendScan · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "本批次未运行（本次服务启动后）",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "conditions": {
+        "ms": 170,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('conditions') · 池：十四条件 · 角色 view · 新鲜度 原交易日未提供 · state:myrules · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "intraday": {
+        "ms": 239,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('intraday') · 池：盘中强势 · 角色 view · 新鲜度 · 尚无盘中归档 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+        "responses": [
+          [
+            "/api/intraday-strong",
+            200
+          ]
+        ]
+      },
+      "auction": {
+        "ms": 169,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('auction') · 池：竞价共振 · 角色 view · 新鲜度 · 尚无盘中归档 · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 尚无该日策略归档 · 本池尚无盘中归档",
+        "responses": [
+          [
+            "/api/auction-resonance",
+            200
+          ]
+        ]
+      },
+      "preseal": {
+        "ms": 80,
+        "stamp": "仅编辑可见",
+        "summary": "数据入口 TianShuAPI.opportunities('preseal') · 该池需要编辑权限",
+        "body": "该池需要编辑权限",
+        "responses": []
+      },
+      "shortline": {
+        "ms": 98,
+        "stamp": "仅编辑可见",
+        "summary": "数据入口 TianShuAPI.opportunities('shortline') · 该池需要编辑权限",
+        "body": "该池需要编辑权限",
+        "responses": []
+      },
+      "movement": {
+        "ms": 151,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('movement') · 池：异动轨迹 · 角色 view · 新鲜度 原交易日未提供 · state:abMove · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "focused": {
+        "ms": 133,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('focused') · 池：重点跟踪 · 角色 view · 新鲜度 原交易日未提供 · state:focused · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "trend": {
+        "ms": 236,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('trend') · 池：趋势轨道 · 角色 view · 新鲜度 原交易日未提供 · state:trendPool · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "wash": {
+        "ms": 98,
+        "stamp": "仅编辑可见",
+        "summary": "数据入口 TianShuAPI.opportunities('wash') · 该池需要编辑权限",
+        "body": "该池需要编辑权限",
+        "responses": []
+      },
+      "steady": {
+        "ms": 166,
+        "stamp": "未运行",
+        "summary": "数据入口 TianShuAPI.opportunities('steady') · 池：稳态上行 · 角色 view · 新鲜度 原交易日未提供 · state:steadyUp · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "本批次未运行（本次服务启动后）",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "smallyang": {
+        "ms": 147,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('smallyang') · 池：小阳线 · 角色 view · 新鲜度 原交易日未提供 · state:smallyang · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "ztpre": {
+        "ms": 156,
+        "stamp": "未运行",
+        "summary": "数据入口 TianShuAPI.opportunities('ztpre') · 池：形态前沿 · 角色 view · 新鲜度 原交易日未提供 · state:ztPre · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "本批次未运行（本次服务启动后）",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "pre": {
+        "ms": 123,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('pre') · 池：蓄势池 · 角色 view · 新鲜度 原交易日未提供 · state:pre · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "relay-first": {
+        "ms": 176,
+        "stamp": "仅编辑可见",
+        "summary": "数据入口 TianShuAPI.opportunities('relay-first') · 该池需要编辑权限",
+        "body": "该池需要编辑权限",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "relay-second": {
+        "ms": 127,
+        "stamp": "仅编辑可见",
+        "summary": "数据入口 TianShuAPI.opportunities('relay-second') · 该池需要编辑权限",
+        "body": "该池需要编辑权限",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "relay-next": {
+        "ms": 150,
+        "stamp": "仅编辑可见",
+        "summary": "数据入口 TianShuAPI.opportunities('relay-next') · 该池需要编辑权限",
+        "body": "该池需要编辑权限",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "buzhang": {
+        "ms": 107,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('buzhang') · 池：补涨链 · 角色 view · 新鲜度 原交易日未提供 · state:buzhang · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      },
+      "limits": {
+        "ms": 149,
+        "stamp": "未判定",
+        "summary": "数据入口 TianShuAPI.opportunities('limits') · 池：涨停图谱 · 角色 view · 新鲜度 原交易日未提供 · state:ztPool · 已显示 0 · 扫描 范围未提供 · 来源时点 未提供 · 过期结果仅供参考，不作实时依据 · 左右滑动看选中证据，点行情面看个股详情",
+        "body": "未判定 · 未取得完整扫描回执",
+        "responses": [
+          [
+            "/api/state",
+            200
+          ]
+        ]
+      }
+    },
+    "errors": [],
+    "blockedWrites": []
+  }
+}

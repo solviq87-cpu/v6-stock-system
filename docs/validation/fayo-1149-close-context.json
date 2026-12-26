@@ -1,0 +1,1073 @@
+{
+  "day": "2026-12-18",
+  "closeScan": {
+    "historicalOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "decisionUsable": false,
+    "liveCertified": false,
+    "completeForScope": false,
+    "fullMarketVerified": false,
+    "day": "2026-12-18",
+    "knownAt": 1797745907667,
+    "snapshotId": "5ef83a59a87b5885b72ca474",
+    "counts": {
+      "roster": 5582,
+      "observed": 5577,
+      "unobserved": 5,
+      "outsideBoard": 0,
+      "excludedByPolicy": 2606,
+      "missingCapital": 0,
+      "missingHistory": 0,
+      "invalidHistory": 1,
+      "evaluated": 2970,
+      "prescreened": 510,
+      "scored": 510,
+      "rankingCut": 1487,
+      "matched": 215,
+      "marketTurnoverInputs": 5576,
+      "turnoverInputs": 510
+    },
+    "ruleCoverage": [
+      {
+        "id": 1,
+        "hits": 5,
+        "misses": 2964,
+        "unknown": 1
+      },
+      {
+        "id": 2,
+        "hits": 155,
+        "misses": 2815,
+        "unknown": 0
+      },
+      {
+        "id": 3,
+        "hits": 11,
+        "misses": 2959,
+        "unknown": 0
+      },
+      {
+        "id": 4,
+        "hits": 7,
+        "misses": 2963,
+        "unknown": 0
+      },
+      {
+        "id": 5,
+        "hits": 4,
+        "misses": 2808,
+        "unknown": 158
+      },
+      {
+        "id": 6,
+        "hits": 45,
+        "misses": 2925,
+        "unknown": 0
+      }
+    ],
+    "sources": {
+      "ths": 2970
+    },
+    "priorDay": "2026-12-17",
+    "shortHistories": [
+      {
+        "code": "301661",
+        "bars": 9
+      }
+    ],
+    "turnoverConflicts": [],
+    "turnoverChecks": [
+      {
+        "code": "600292",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 6,
+        "rawHash": "7c822d4acc18f314e05c6a4e1c7b02b77dbf563f16088eca822662474c02db66",
+        "receivedAt": 1797745001933,
+        "volumeShares": 5911381,
+        "amountYuan": 58517505,
+        "floatCapYuan": 15993553970.550001,
+        "quoteTurnover": 0.3,
+        "historyTurnover": 0.364,
+        "sinaTurnover": 0.36407,
+        "selectedSource": "ths",
+        "turnover": 0.364,
+        "prescreened": false
+      },
+      {
+        "code": "601128",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 12,
+        "rawHash": "f921abdd5d495b3663cc126f885f2a3e2ba46f92cc59323158dd6cefa12e028d",
+        "receivedAt": 1797745004609,
+        "volumeShares": 48851783,
+        "amountYuan": 302553239,
+        "floatCapYuan": 22582240105.260002,
+        "quoteTurnover": 1.34,
+        "historyTurnover": 1.325,
+        "sinaTurnover": 1.33907,
+        "selectedSource": "tencent",
+        "turnover": 1.34,
+        "prescreened": false
+      },
+      {
+        "code": "688293",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 24,
+        "rawHash": "87a819e53baa7f01f5eeb056d601a653f024a7b21038e954f1d4940ff2bd83f3",
+        "receivedAt": 1797745008537,
+        "volumeShares": 1830782,
+        "amountYuan": 120397247,
+        "floatCapYuan": 8329529742.25,
+        "quoteTurnover": 1.56,
+        "historyTurnover": 1.445,
+        "sinaTurnover": 1.44515,
+        "selectedSource": "ths",
+        "turnover": 1.445,
+        "prescreened": false
+      },
+      {
+        "code": "002361",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 36,
+        "rawHash": "97d739d04e2c64ae6002c26988bb5bb48d568d2d2ac271ccdddb06dd6426a1a3",
+        "receivedAt": 1797744996432,
+        "volumeShares": 57363176,
+        "amountYuan": 443674160,
+        "floatCapYuan": 6494381746.959999,
+        "quoteTurnover": 6.79,
+        "historyTurnover": 6.032,
+        "sinaTurnover": 6.79238,
+        "selectedSource": "tencent",
+        "turnover": 6.79,
+        "prescreened": true
+      },
+      {
+        "code": "002530",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 38,
+        "rawHash": "024f8994c57dbea38d3df410e2e0798776b5b8174a7c4e80a35ffb576c88012f",
+        "receivedAt": 1797745011524,
+        "volumeShares": 6205249,
+        "amountYuan": 40696837,
+        "floatCapYuan": 4607433364.68,
+        "quoteTurnover": 0.88,
+        "historyTurnover": 0.796,
+        "sinaTurnover": 0.87811,
+        "selectedSource": "tencent",
+        "turnover": 0.88,
+        "prescreened": false
+      },
+      {
+        "code": "002739",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 39,
+        "rawHash": "d27eb10c6c9acd5e9d8988935aa2a0f87c11046100b7bd62b08fd300ba28372c",
+        "receivedAt": 1797745013232,
+        "volumeShares": 40971650,
+        "amountYuan": 396365712,
+        "floatCapYuan": 20054163878.4,
+        "quoteTurnover": 1.95,
+        "historyTurnover": 1.968,
+        "sinaTurnover": 1.95111,
+        "selectedSource": "tencent",
+        "turnover": 1.95,
+        "prescreened": false
+      },
+      {
+        "code": "002870",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 41,
+        "rawHash": "28ca7c3631de7a26cc9077e524c75399761607cb5764b29f5f77d2371a53a4e4",
+        "receivedAt": 1797745014699,
+        "volumeShares": 8508800,
+        "amountYuan": 324157162,
+        "floatCapYuan": 4739131658.82,
+        "quoteTurnover": 6.56,
+        "historyTurnover": 6.691,
+        "sinaTurnover": 6.55872,
+        "selectedSource": "tencent",
+        "turnover": 6.56,
+        "prescreened": true
+      },
+      {
+        "code": "002931",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 41,
+        "rawHash": "28ca7c3631de7a26cc9077e524c75399761607cb5764b29f5f77d2371a53a4e4",
+        "receivedAt": 1797745014699,
+        "volumeShares": 26367643,
+        "amountYuan": 1383620587,
+        "floatCapYuan": 10452914272.8,
+        "quoteTurnover": 13.02,
+        "historyTurnover": 12.765,
+        "sinaTurnover": 13.01618,
+        "selectedSource": "tencent",
+        "turnover": 13.02,
+        "prescreened": true
+      },
+      {
+        "code": "300222",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 44,
+        "rawHash": "13c802c701b8d6653da997a83bc8c49c9c5d648a22c3d12838fd4501da645a47",
+        "receivedAt": 1797745016213,
+        "volumeShares": 14403900,
+        "amountYuan": 115066388,
+        "floatCapYuan": 5058603087.35,
+        "quoteTurnover": 2.21,
+        "historyTurnover": 2.241,
+        "sinaTurnover": 2.24091,
+        "selectedSource": "ths",
+        "turnover": 2.241,
+        "prescreened": false
+      },
+      {
+        "code": "300357",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 45,
+        "rawHash": "4ad8d2e23eb4da9fc09a53d0024b23b81022e541ff45e641e1b5a9174233a8ff",
+        "receivedAt": 1797745018537,
+        "volumeShares": 2296296,
+        "amountYuan": 53878007,
+        "floatCapYuan": 11117291609.16,
+        "quoteTurnover": 0.47,
+        "historyTurnover": 0.484,
+        "sinaTurnover": 0.48395,
+        "selectedSource": "ths",
+        "turnover": 0.484,
+        "prescreened": false
+      },
+      {
+        "code": "300418",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 46,
+        "rawHash": "d9e735812822af6164d0ee3b0b614ba66228e870a1a515ce44647c7afb58146e",
+        "receivedAt": 1797745020034,
+        "volumeShares": 30348310,
+        "amountYuan": 1010464399,
+        "floatCapYuan": 37411513626.049995,
+        "quoteTurnover": 2.58,
+        "historyTurnover": 2.666,
+        "sinaTurnover": 2.66642,
+        "selectedSource": "ths",
+        "turnover": 2.666,
+        "prescreened": false
+      },
+      {
+        "code": "300467",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 46,
+        "rawHash": "d9e735812822af6164d0ee3b0b614ba66228e870a1a515ce44647c7afb58146e",
+        "receivedAt": 1797745020034,
+        "volumeShares": 1891800,
+        "amountYuan": 52075242,
+        "floatCapYuan": 4968491792.04,
+        "quoteTurnover": 1.13,
+        "historyTurnover": 1.038,
+        "sinaTurnover": 1.03833,
+        "selectedSource": "ths",
+        "turnover": 1.038,
+        "prescreened": false
+      },
+      {
+        "code": "300652",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 48,
+        "rawHash": "962549f5a5aaf232204687dc2a19e72a6391d25c6a13733856dfd0d1cdda8d09",
+        "receivedAt": 1797745022990,
+        "volumeShares": 14146265,
+        "amountYuan": 538949085,
+        "floatCapYuan": 4306102361.13,
+        "quoteTurnover": 11.84,
+        "historyTurnover": 11.896,
+        "sinaTurnover": 11.89559,
+        "selectedSource": "ths",
+        "turnover": 11.896,
+        "prescreened": false
+      },
+      {
+        "code": "300708",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 49,
+        "rawHash": "b167bc4c892c09db54a3af90626f5e396c6fbe832d81d22d58197088a167f1c4",
+        "receivedAt": 1797745025138,
+        "volumeShares": 15204949,
+        "amountYuan": 120913427,
+        "floatCapYuan": 5667022177.679999,
+        "quoteTurnover": 2.13,
+        "historyTurnover": 2.108,
+        "sinaTurnover": 2.10888,
+        "selectedSource": "ths",
+        "turnover": 2.108,
+        "prescreened": false
+      },
+      {
+        "code": "300829",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 50,
+        "rawHash": "f97acb6a4e4427f5e6e08e4f4414df242b2e436ac254c75a447f7ed8a149a4bc",
+        "receivedAt": 1797745026687,
+        "volumeShares": 18738631,
+        "amountYuan": 633906121,
+        "floatCapYuan": 5648611670.320001,
+        "quoteTurnover": 11.15,
+        "historyTurnover": 10.855,
+        "sinaTurnover": 10.85449,
+        "selectedSource": "ths",
+        "turnover": 10.855,
+        "prescreened": false
+      },
+      {
+        "code": "301029",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 52,
+        "rawHash": "d0317f2817fa24d56ca693351089a37b9badd8876eb925fcf04df7abe2a12bd2",
+        "receivedAt": 1797745028182,
+        "volumeShares": 8147847,
+        "amountYuan": 213122012,
+        "floatCapYuan": 11705185236.800001,
+        "quoteTurnover": 1.8,
+        "historyTurnover": 1.503,
+        "sinaTurnover": 1.79939,
+        "selectedSource": "tencent",
+        "turnover": 1.8,
+        "prescreened": false
+      },
+      {
+        "code": "301285",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 54,
+        "rawHash": "6e072f1a1872d2cbf41460be6c0a018a063b5acca924ab8bccc3e4a17bbe4ea6",
+        "receivedAt": 1797745029858,
+        "volumeShares": 2600098,
+        "amountYuan": 217908238,
+        "floatCapYuan": 10853181473.6,
+        "quoteTurnover": 1.26,
+        "historyTurnover": 1.981,
+        "sinaTurnover": 1.98124,
+        "selectedSource": "ths",
+        "turnover": 1.981,
+        "prescreened": false
+      },
+      {
+        "code": "301313",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 54,
+        "rawHash": "6e072f1a1872d2cbf41460be6c0a018a063b5acca924ab8bccc3e4a17bbe4ea6",
+        "receivedAt": 1797745029858,
+        "volumeShares": 19727067,
+        "amountYuan": 1379644086,
+        "floatCapYuan": 5408838531.25,
+        "quoteTurnover": 25.06,
+        "historyTurnover": 25.074,
+        "sinaTurnover": 25.07444,
+        "selectedSource": "ths",
+        "turnover": 25.074,
+        "prescreened": false
+      },
+      {
+        "code": "301368",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 55,
+        "rawHash": "2e28cbf0f7d3a2207cbdd96271acdc40ca55b2299098e4d24f481dd1e5120588",
+        "receivedAt": 1797745031991,
+        "volumeShares": 12292603,
+        "amountYuan": 535873531,
+        "floatCapYuan": 5084843420.1,
+        "quoteTurnover": 10.24,
+        "historyTurnover": 10.342,
+        "sinaTurnover": 10.34206,
+        "selectedSource": "ths",
+        "turnover": 10.342,
+        "prescreened": false
+      },
+      {
+        "code": "301369",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 55,
+        "rawHash": "2e28cbf0f7d3a2207cbdd96271acdc40ca55b2299098e4d24f481dd1e5120588",
+        "receivedAt": 1797745031991,
+        "volumeShares": 1916271,
+        "amountYuan": 163384091,
+        "floatCapYuan": 4627279922.56,
+        "quoteTurnover": 3.49,
+        "historyTurnover": 3.452,
+        "sinaTurnover": 3.45214,
+        "selectedSource": "ths",
+        "turnover": 3.452,
+        "prescreened": false
+      },
+      {
+        "code": "301510",
+        "tradeDate": "2026-12-18",
+        "source": "sina-hs_a",
+        "page": 55,
+        "rawHash": "2e28cbf0f7d3a2207cbdd96271acdc40ca55b2299098e4d24f481dd1e5120588",
+        "receivedAt": 1797745031991,
+        "volumeShares": 10149756,
+        "amountYuan": 291131586,
+        "floatCapYuan": 10735939030,
+        "quoteTurnover": 3.64,
+        "historyTurnover": 2.671,
+        "sinaTurnover": 2.67075,
+        "selectedSource": "ths",
+        "turnover": 2.671,
+        "prescreened": false
+      }
+    ],
+    "sectorLeaders": [
+      {
+        "sector": "IT服务Ⅱ",
+        "count": 4,
+        "maxLb": 2,
+        "lbSum": 5,
+        "points": 13
+      },
+      {
+        "sector": "通信设备",
+        "count": 3,
+        "maxLb": 3,
+        "lbSum": 6,
+        "points": 12
+      },
+      {
+        "sector": "电力",
+        "count": 4,
+        "maxLb": 1,
+        "lbSum": 4,
+        "points": 12
+      },
+      {
+        "sector": "消费电子",
+        "count": 2,
+        "maxLb": 3,
+        "lbSum": 5,
+        "points": 9
+      },
+      {
+        "sector": "化学制药",
+        "count": 3,
+        "maxLb": 1,
+        "lbSum": 3,
+        "points": 9
+      }
+    ]
+  },
+  "linked": {
+    "matches": {
+      "rows": 215,
+      "pages": 5,
+      "first": [
+        "688049 炬芯科技 · 命中分 63.18 · 收盘 48.39 元",
+        "002017 东信和平 · 命中分 50.01 · 收盘 18.46 元",
+        "002368 太极股份 · 命中分 49.98 · 收盘 14.32 元"
+      ],
+      "cashCents": [
+        2659930901,
+        5957218293
+      ],
+      "disclosure": {
+        "reportDate": "2026-09-30",
+        "publicationDate": "2026-10-29",
+        "updatedDate": "2026-10-29",
+        "availableAt": 1797745264641
+      },
+      "metrics": {
+        "roe": [
+          {
+            "field": "roePct",
+            "op": "gte",
+            "threshold": 12,
+            "unit": "percent",
+            "value": 8.57,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "688049",
+              "source": "eastmoney-financials",
+              "evidenceId": "3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2::2026-09-30:roePct",
+              "observedAt": 1797745264641,
+              "availableAt": 1797745264641,
+              "recordedAt": 1797745264641,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "roePriorYearPct",
+            "op": "gte",
+            "threshold": 10,
+            "unit": "percent",
+            "value": 7.84,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "688049",
+              "source": "eastmoney-financials",
+              "evidenceId": "3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2::2025-09-30:roePriorYearPct",
+              "observedAt": 1797745264641,
+              "availableAt": 1797745264641,
+              "recordedAt": 1797745264641,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "debtAssetsPct",
+            "op": "lte",
+            "threshold": 60,
+            "unit": "percent",
+            "value": 18.1702679932,
+            "pass": true,
+            "missing": null,
+            "evidence": {
+              "code": "688049",
+              "source": "eastmoney-financials",
+              "evidenceId": "3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2::2026-09-30:debtAssetsPct",
+              "observedAt": 1797745264641,
+              "availableAt": 1797745264641,
+              "recordedAt": 1797745264641,
+              "unit": "percent"
+            }
+          }
+        ],
+        "cashflow": [
+          {
+            "field": "operatingCashToProfit",
+            "op": "gte",
+            "threshold": 1,
+            "unit": "ratio",
+            "value": 0.146801315587,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "688049",
+              "source": "eastmoney-financials",
+              "evidenceId": "3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2::2026-09-30:operatingCashToProfit",
+              "observedAt": 1797745264641,
+              "availableAt": 1797745264641,
+              "recordedAt": 1797745264641,
+              "unit": "ratio"
+            }
+          },
+          {
+            "field": "freeCashflow",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "CNY",
+            "value": -32972873.92,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "688049",
+              "source": "eastmoney-cashflow",
+              "evidenceId": "2d5e42b8a8c4881e4747e3212c2897de6439e93e96f1f7384cd2e76284503000:3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2:2026-09-30:freeCashflow",
+              "observedAt": 1790783999000,
+              "availableAt": 1797745907667,
+              "recordedAt": 1797745907667,
+              "unit": "CNY"
+            }
+          }
+        ],
+        "earnings_accel": [
+          {
+            "field": "earningsGrowthPct",
+            "op": "gte",
+            "threshold": 15,
+            "unit": "percent",
+            "value": 21.195461449,
+            "pass": true,
+            "missing": null,
+            "evidence": {
+              "code": "688049",
+              "source": "eastmoney-financials",
+              "evidenceId": "24974de53489c0803832ecbe685d4f1cf9d67094b895c6ed12ad980923955a9c:3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2:2026-09-30:earningsGrowthPct",
+              "observedAt": 1797745265598,
+              "availableAt": 1797745265598,
+              "recordedAt": 1797745265598,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "earningsGrowthAccelerationPct",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "percent",
+            "value": 0.8156007776999985,
+            "pass": true,
+            "missing": null,
+            "evidence": {
+              "code": "688049",
+              "source": "eastmoney-financials",
+              "evidenceId": "24974de53489c0803832ecbe685d4f1cf9d67094b895c6ed12ad980923955a9c:3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2:2026-09-30:earningsGrowthAccelerationPct",
+              "observedAt": 1797745265598,
+              "availableAt": 1797745265598,
+              "recordedAt": 1797745265598,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "revenueGrowthPct",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "percent",
+            "value": 34.352137583,
+            "pass": true,
+            "missing": null,
+            "evidence": {
+              "code": "688049",
+              "source": "eastmoney-financials",
+              "evidenceId": "24974de53489c0803832ecbe685d4f1cf9d67094b895c6ed12ad980923955a9c:3f77cfc244d9f0ac08e63c7a913ab949830840b2d97628c33a686e34a6ff04c2:2026-09-30:revenueGrowthPct",
+              "observedAt": 1797745265598,
+              "availableAt": 1797745265598,
+              "recordedAt": 1797745265598,
+              "unit": "percent"
+            }
+          }
+        ]
+      },
+      "relative": [
+        {
+          "field": "relativeReturn20Pct",
+          "op": "gt",
+          "threshold": 5,
+          "unit": "percent",
+          "value": 28.812681749493983,
+          "pass": true,
+          "missing": null,
+          "evidence": {
+            "code": "688049",
+            "source": "tencent-shanghai-index-relative",
+            "evidenceId": "f0882dbd08f19b55db9b0ac06c6b689e13614a8f2c9f414205cd1cbbe4b6bee3:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+            "observedAt": 1797577200000,
+            "availableAt": 1797744864674,
+            "recordedAt": 1797744864674,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "relativeReturn60Pct",
+          "op": "gt",
+          "threshold": 0,
+          "unit": "percent",
+          "value": 27.546580301977887,
+          "pass": true,
+          "missing": null,
+          "evidence": {
+            "code": "688049",
+            "source": "tencent-shanghai-index-relative",
+            "evidenceId": "f0882dbd08f19b55db9b0ac06c6b689e13614a8f2c9f414205cd1cbbe4b6bee3:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+            "observedAt": 1797577200000,
+            "availableAt": 1797744864674,
+            "recordedAt": 1797744864674,
+            "unit": "percent"
+          }
+        }
+      ],
+      "resolved": 21,
+      "code": "688049",
+      "originalHistory": {
+        "provider": "sina",
+        "hash": "f0882dbd08f19b55db9b0ac06c6b689e13614a8f2c9f414205cd1cbbe4b6bee3",
+        "receivedAt": 1797734017579,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "ruleCounts": {
+        "research_candidate": 5,
+        "not_matched": 10,
+        "insufficient_data": 21
+      },
+      "reportSource": "ths",
+      "availableAt": 1797729264461,
+      "quoteRecordId": "28dccbc441cd3b9bc089eec4e7dcc97c66f5ef3dca1de03687e9b386bb155284",
+      "fourteen": [
+        {
+          "i": 1,
+          "state": "hit"
+        },
+        {
+          "i": 2,
+          "state": "miss"
+        },
+        {
+          "i": 3,
+          "state": "hit"
+        },
+        {
+          "i": 4,
+          "state": "miss"
+        },
+        {
+          "i": 5,
+          "state": "unknown"
+        },
+        {
+          "i": 6,
+          "state": "unknown"
+        },
+        {
+          "i": 7,
+          "state": "unknown"
+        },
+        {
+          "i": 8,
+          "state": "unknown"
+        },
+        {
+          "i": 9,
+          "state": "unknown"
+        },
+        {
+          "i": 10,
+          "state": "miss"
+        },
+        {
+          "i": 11,
+          "state": "unknown"
+        },
+        {
+          "i": 12,
+          "state": "unknown"
+        },
+        {
+          "i": 13,
+          "state": "miss"
+        },
+        {
+          "i": 14,
+          "state": "unknown"
+        }
+      ],
+      "rules": 36,
+      "chart": "代码=688049 · 周期=day · 日线 60 根 · 聚合 60 根 · 跳过无效行 0 · hasMore=true · 成交额口径见 amountMethod（amountMethod=reported）· learningEligible=true · 状态=partial · 末根=2026-12-18 · 交易日=2026-12-20 · 新鲜度=stale（降级，不计当日依据） · 实报成交额 844,314,670 元 · ths",
+      "conflicts": 0
+    },
+    "scores": {
+      "rows": 510,
+      "pages": 11,
+      "first": [
+        "1 · 002077 大港股份 · 综合 76（可用权重 84，缺 主力净占比） · 收盘 14.63 元",
+        "2 · 000533 顺钠股份 · 综合 72（可用权重 84，缺 主力净占比） · 收盘 10.1 元",
+        "3 · 002432 九安医疗 · 综合 70（可用权重 84，缺 主力净占比） · 收盘 63.5 元"
+      ],
+      "cashCents": [
+        10889723756,
+        6877071978
+      ],
+      "disclosure": {
+        "reportDate": "2026-09-30",
+        "publicationDate": "2026-10-27",
+        "updatedDate": "2026-10-27",
+        "availableAt": 1797745266627
+      },
+      "metrics": {
+        "roe": [
+          {
+            "field": "roePct",
+            "op": "gte",
+            "threshold": 12,
+            "unit": "percent",
+            "value": 1.99,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "002077",
+              "source": "eastmoney-financials",
+              "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:roePct",
+              "observedAt": 1797745266627,
+              "availableAt": 1797745266627,
+              "recordedAt": 1797745266627,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "roePriorYearPct",
+            "op": "gte",
+            "threshold": 10,
+            "unit": "percent",
+            "value": 1.82,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "002077",
+              "source": "eastmoney-financials",
+              "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2025-09-30:roePriorYearPct",
+              "observedAt": 1797745266627,
+              "availableAt": 1797745266627,
+              "recordedAt": 1797745266627,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "debtAssetsPct",
+            "op": "lte",
+            "threshold": 60,
+            "unit": "percent",
+            "value": 17.2937266174,
+            "pass": true,
+            "missing": null,
+            "evidence": {
+              "code": "002077",
+              "source": "eastmoney-financials",
+              "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:debtAssetsPct",
+              "observedAt": 1797745266627,
+              "availableAt": 1797745266627,
+              "recordedAt": 1797745266627,
+              "unit": "percent"
+            }
+          }
+        ],
+        "cashflow": [
+          {
+            "field": "operatingCashToProfit",
+            "op": "gte",
+            "threshold": 1,
+            "unit": "ratio",
+            "value": 1.510468350562,
+            "pass": true,
+            "missing": null,
+            "evidence": {
+              "code": "002077",
+              "source": "eastmoney-financials",
+              "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:operatingCashToProfit",
+              "observedAt": 1797745266627,
+              "availableAt": 1797745266627,
+              "recordedAt": 1797745266627,
+              "unit": "ratio"
+            }
+          },
+          {
+            "field": "freeCashflow",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "CNY",
+            "value": 40126517.78,
+            "pass": true,
+            "missing": null,
+            "evidence": {
+              "code": "002077",
+              "source": "eastmoney-cashflow",
+              "evidenceId": "2b280a87621db9eb80c5e717ca5bff918670d1177f9e848957fde52e46450290:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:freeCashflow",
+              "observedAt": 1790783999000,
+              "availableAt": 1797745900883,
+              "recordedAt": 1797745900883,
+              "unit": "CNY"
+            }
+          }
+        ],
+        "earnings_accel": [
+          {
+            "field": "earningsGrowthPct",
+            "op": "gte",
+            "threshold": 15,
+            "unit": "percent",
+            "value": -56.0699986107,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "002077",
+              "source": "eastmoney-financials",
+              "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthPct",
+              "observedAt": 1797745267443,
+              "availableAt": 1797745267443,
+              "recordedAt": 1797745267443,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "earningsGrowthAccelerationPct",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "percent",
+            "value": -56.173348743199995,
+            "pass": false,
+            "missing": null,
+            "evidence": {
+              "code": "002077",
+              "source": "eastmoney-financials",
+              "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthAccelerationPct",
+              "observedAt": 1797745267443,
+              "availableAt": 1797745267443,
+              "recordedAt": 1797745267443,
+              "unit": "percent"
+            }
+          },
+          {
+            "field": "revenueGrowthPct",
+            "op": "gt",
+            "threshold": 0,
+            "unit": "percent",
+            "value": 19.0423477829,
+            "pass": true,
+            "missing": null,
+            "evidence": {
+              "code": "002077",
+              "source": "eastmoney-financials",
+              "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:revenueGrowthPct",
+              "observedAt": 1797745267443,
+              "availableAt": 1797745267443,
+              "recordedAt": 1797745267443,
+              "unit": "percent"
+            }
+          }
+        ]
+      },
+      "relative": [
+        {
+          "field": "relativeReturn20Pct",
+          "op": "gt",
+          "threshold": 5,
+          "unit": "percent",
+          "value": 22.610502227542305,
+          "pass": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent-shanghai-index-relative",
+            "evidenceId": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+            "observedAt": 1797577200000,
+            "availableAt": 1797744864674,
+            "recordedAt": 1797744864674,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "relativeReturn60Pct",
+          "op": "gt",
+          "threshold": 0,
+          "unit": "percent",
+          "value": 12.462887404652278,
+          "pass": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent-shanghai-index-relative",
+            "evidenceId": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+            "observedAt": 1797577200000,
+            "availableAt": 1797744864674,
+            "recordedAt": 1797744864674,
+            "unit": "percent"
+          }
+        }
+      ],
+      "resolved": 3,
+      "code": "002077",
+      "originalHistory": {
+        "provider": "tencent",
+        "hash": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+        "receivedAt": 1797733904590,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "ruleCounts": {
+        "research_candidate": 3,
+        "not_matched": 12,
+        "insufficient_data": 21
+      },
+      "reportSource": "ths",
+      "availableAt": 1797727795341,
+      "quoteRecordId": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+      "fourteen": [
+        {
+          "i": 1,
+          "state": "hit"
+        },
+        {
+          "i": 2,
+          "state": "hit"
+        },
+        {
+          "i": 3,
+          "state": "hit"
+        },
+        {
+          "i": 4,
+          "state": "miss"
+        },
+        {
+          "i": 5,
+          "state": "unknown"
+        },
+        {
+          "i": 6,
+          "state": "unknown"
+        },
+        {
+          "i": 7,
+          "state": "unknown"
+        },
+        {
+          "i": 8,
+          "state": "unknown"
+        },
+        {
+          "i": 9,
+          "state": "unknown"
+        },
+        {
+          "i": 10,
+          "state": "miss"
+        },
+        {
+          "i": 11,
+          "state": "unknown"
+        },
+        {
+          "i": 12,
+          "state": "unknown"
+        },
+        {
+          "i": 13,
+          "state": "miss"
+        },
+        {
+          "i": 14,
+          "state": "unknown"
+        }
+      ],
+      "rules": 36,
+      "chart": "代码=002077 · 周期=day · 日线 60 根 · 聚合 60 根 · 跳过无效行 0 · hasMore=true · 成交额口径见 amountMethod（amountMethod=reported）· learningEligible=true · 状态=partial · 末根=2026-12-18 · 交易日=2026-12-20 · 新鲜度=stale（降级，不计当日依据） · 实报成交额 1,134,030,380 元 · ths",
+      "conflicts": 0
+    }
+  },
+  "staleSnapshotRejected": true,
+  "shortHistory": {
+    "code": "301661",
+    "periods": 9,
+    "minimum": 21,
+    "from": "2026-12-08",
+    "through": "2026-12-18",
+    "fields": [
+      "open",
+      "high",
+      "low",
+      "close",
+      "volumeShares"
+    ],
+    "sinaHash": "4637e988f13fd2d2f98cef7f2b264953da4f7cc623c95e8889052761006eac48",
+    "sinaAt": 1797745227557,
+    "thsAt": 1797730956502,
+    "thsHash": "94ce6f15a6d20af3b08898f1f6905024b307260d57fb5e6060202af33a61b59a",
+    "matches": 9
+  }
+}

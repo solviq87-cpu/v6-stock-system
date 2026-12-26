@@ -101,9 +101,9 @@ test('L02 original durable full-A publication reaches the existing anomaly sampl
   quoteFreshness:'recent-unverified',canTrade:i!==0,canNotify:i!==0,
   ...(i===2?{quoteAt:at-16000}:i===3?{quoteMode:'public-observation'}:i===4?{priceBasis:'qfq'}:{})}));
  let fetches=0;
- const collect=new Function('Date','FULL_MIN_OK','loadUniverse','fetchBatchSnapshotTx',
+ const collect=new Function('require','Date','FULL_MIN_OK','loadUniverse','fetchBatchSnapshotTx',
   extract(em,'batchQuoteAtPublication')+'\nasync '+extract(em,'fetchAllStocksTx')+'\nreturn fetchAllStocksTx;')(
-  DateClock,1000,()=>[],async requested=>{fetches++;assert.deepEqual(requested,codes);return supplier;});
+  load,DateClock,1000,()=>[],async requested=>{fetches++;assert.deepEqual(requested,codes);return supplier;});
  const S={candidatePool:[{code:'600099'}],lastPx:new Map()},decisionCrossChecks=new Map(),requests=[],responses=[];
  let pendingTransport=null,ingested=0,useActualCheck=true;
  // Reuse the original comparator and governor for the positive path. Only
@@ -120,7 +120,8 @@ test('L02 original durable full-A publication reaches the existing anomaly sampl
   fields[30]=new Date(now+28800000).toISOString().replace(/[-:T]/g,'').slice(0,14);
   return new Response(`v_sh600001="${fields.join('~')}";`);
  }});
- const readStockCrossCheck=async code=>{requests.push(code);if(pendingTransport)await pendingTransport;return useActualCheck?await actualCheck(code):responses.shift()||result(code,now);};
+ const freshFlags=[];
+ const readStockCrossCheck=async (code,options)=>{requests.push(code);freshFlags.push(options?.freshOnly);if(pendingTransport)await pendingTransport;return useActualCheck?await actualCheck(code,options):responses.shift()||result(code,now);};
  const start=server.indexOf('const checkStockQuote=async (code,automatic=null)=>'),end=server.indexOf('\nfunction marketDisplayState()',start);
  assert.ok(start>=0&&end>start);
  const scopeRequire=name=>name==='./src/research/shortline-notice-scheduler'?{noticeAuthorityVersion:()=>authority}:load(name);
@@ -128,7 +129,7 @@ test('L02 original durable full-A publication reaches the existing anomaly sampl
   server.slice(start,end)+'\nreturn {observeQuoteAnomalies,sampleDecisionCrossChecks};')(
   scopeRequire,DateClock,S,decisionCrossChecks,readStockCrossCheck,()=>replica,()=>true,()=>true,()=>({trading:true}));
  const createRuntime=filename=>new Function('require','Date','STOCKS_SNAP_FILE','S','em','exchangeRoster','supplementMarketListings','ingestPx','observeQuoteAnomalies','sseSend','_diskFail',
-  'let _stocksSnapshotRuntime=null;\n'+extract(server,'marketSnapshotRuntime')+'\nreturn marketSnapshotRuntime();')(
+  'let _stocksSnapshotRuntime=null;\n'+extract(server,'marketSweepFocus')+'\n'+extract(server,'marketSnapshotRuntime')+'\nreturn marketSnapshotRuntime();')(
   load,DateClock,filename,S,{fetchAllStocks:()=>collect([],codes.map(code=>({code})))},{forDay:()=>null},(_roster,rows)=>rows,
   ()=>{ingested++;},sampler.observeQuoteAnomalies,()=>{},()=>{});
  const runtime=createRuntime(file),rows=await runtime.refresh();assert.equal(fetches,1);assert.equal(ingested,1);
@@ -139,11 +140,13 @@ test('L02 original durable full-A publication reaches the existing anomaly sampl
  const compared=decisionCrossChecks.get('600001'),receipt=compared.anomalyTrigger;
  assert.equal(compared.status,'sources-agree-unverified');assert.deepEqual(compared.supportingProviders,['eastmoney','tencent']);
  assert.deepEqual(transportReads.sort(),['eastmoney','sina','tencent']);
+ assert.deepEqual(freshFlags,[true]);
  assert.equal(receipt.comparisonStartedAt,at);assert.equal(receipt.comparisonCheckedAt,at);
  useActualCheck=false;
  assert.equal(receipt.snapshotVersion,version);assert.equal(receipt.price,10);assert.equal(receipt.quoteAt,at-1000);
  assert.equal(receipt.receivedAt,at);assert.equal(receipt.originalPriceReplaced,false);assert.equal(receipt.canTrade,false);
  now+=30000;await sampler.sampleDecisionCrossChecks();assert.equal(requests.at(-1),'600099');
+ assert.equal(freshFlags.at(-1),false,'routine rotation keeps its original reuse contract');
  now+=30000;await sampler.sampleDecisionCrossChecks();assert.equal(requests.at(-1),'600099','stale, adjusted and observation-only conflicts do not nominate');
  const oldVersion=S.stocksVersion,oldCount=ingested;now+=1000;
  const invalid=createRuntime(path.join(root,'absent','stocks.json'));

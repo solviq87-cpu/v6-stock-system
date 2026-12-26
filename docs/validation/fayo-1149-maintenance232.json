@@ -1,0 +1,100 @@
+{
+  "denials": [
+    {
+      "account": "pool",
+      "action": "repairPositions",
+      "role": "view",
+      "status": 200,
+      "locked": true,
+      "ok": false,
+      "needPassword": null,
+      "readOnly": true
+    },
+    {
+      "account": "pool",
+      "action": "repairPositions",
+      "role": "anonymous",
+      "status": 200,
+      "locked": true,
+      "ok": null,
+      "needPassword": true,
+      "readOnly": null
+    },
+    {
+      "account": "pool",
+      "action": "archivePhantomTrades",
+      "role": "view",
+      "status": 200,
+      "locked": true,
+      "ok": false,
+      "needPassword": null,
+      "readOnly": true
+    },
+    {
+      "account": "pool",
+      "action": "archivePhantomTrades",
+      "role": "anonymous",
+      "status": 200,
+      "locked": true,
+      "ok": null,
+      "needPassword": true,
+      "readOnly": null
+    },
+    {
+      "account": "pre",
+      "action": "repairPositions",
+      "role": "view",
+      "status": 200,
+      "locked": true,
+      "ok": false,
+      "needPassword": null,
+      "readOnly": true
+    },
+    {
+      "account": "pre",
+      "action": "repairPositions",
+      "role": "anonymous",
+      "status": 200,
+      "locked": true,
+      "ok": null,
+      "needPassword": true,
+      "readOnly": null
+    },
+    {
+      "account": "pre",
+      "action": "archivePhantomTrades",
+      "role": "view",
+      "status": 200,
+      "locked": true,
+      "ok": false,
+      "needPassword": null,
+      "readOnly": true
+    },
+    {
+      "account": "pre",
+      "action": "archivePhantomTrades",
+      "role": "anonymous",
+      "status": 200,
+      "locked": true,
+      "ok": null,
+      "needPassword": true,
+      "readOnly": null
+    }
+  ],
+  "views": [
+    {
+      "width": 1440,
+      "requests": 0,
+      "controls": 0
+    },
+    {
+      "width": 390,
+      "requests": 0,
+      "controls": 0
+    }
+  ],
+  "booksUnchanged": true,
+  "isolated": true,
+  "realAnomaly": false,
+  "pushCalls": 0
+}

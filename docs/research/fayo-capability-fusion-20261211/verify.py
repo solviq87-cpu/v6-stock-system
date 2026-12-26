@@ -30,7 +30,7 @@ def verify_manifest(root=H):
         if row.get('bytes')!=len(data) or row.get('sha256')!=hashlib.sha256(data).hexdigest():
             raise ValueError('研究附件大小或SHA256不一致: '+name)
     # Unlisted files can otherwise silently evade evidence checks. Python cache is non-evidence.
-    actual={str(p.relative_to(root)) for p in root.rglob('*')
+    actual={p.relative_to(root).as_posix() for p in root.rglob('*')
             if p.is_file() and p!=root/'MANIFEST.json' and '__pycache__' not in p.parts}
     if seen!=actual:
         raise ValueError('研究清单与附件文件集合不一致')

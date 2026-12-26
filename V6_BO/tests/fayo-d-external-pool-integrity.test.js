@@ -124,3 +124,72 @@ test('D08/D39 margin restriction aborts before hitting the other exchange',async
  let calls=0;const e=external(async()=>{calls++;throw Object.assign(Error('restricted'),{code:'MARKET_RESTRICTED'});});
  await assert.rejects(e.fetchMargin(),/restricted/);assert.equal(calls,1);
 });
+test('financial page verifies the full exchange identity, including Shanghai STAR labels',()=>{
+ const rows=[fin({SECUCODE:'600000.SH',TRADE_MARKET:'上交所主板'}),
+  fin({SECURITY_CODE:'688815',SECUCODE:'688815.SH',TRADE_MARKET:'上交所科创板'}),
+  fin({SECURITY_CODE:'301698',SECUCODE:'301698.SZ',TRADE_MARKET:'深交所创业板'}),
+  fin({SECURITY_CODE:'838192',TRADE_MARKET:'新三板'}),
+  fin({SECURITY_CODE:'600001',SECUCODE:'600002.SH'}),
+  fin({SECURITY_CODE:'600003',SECUCODE:'600003.SH',TRADE_MARKET:'深交所主板'})];
+ assert.equal(external().normalizeFinancialPage(financial(rows),now).total,3);
+});
+test('a verified disclosure page reuses its receipt without a second request or a new clock',async()=>{
+ let calls=0;
+ const e=external(async url=>{
+  if(url.includes('RPT_LICO_FN_CPD')){calls++;return wire(financial([fin()]));}
+  throw Error('other market feeds unavailable');
+ });
+ const previous=await e.fetchAll();
+ assert.equal(calls,1);
+ const next=await e.fetchAll(previous);
+ assert.equal(calls,1);
+ assert.deepEqual(next.items.financials,previous.items.financials);
+ const {retainedFinancialPage}=require('../external_data');
+ const page=previous.items.financials;
+ assert.equal(retainedFinancialPage(previous,now+3599999),page);
+ for(const at of [now-1,now+3600000])assert.equal(retainedFinancialPage(previous,at),null);
+ for(const patch of [{mock:true},{partial:true},{simulated:true},{stale:true},{error:'missing'},{canTrade:true},{source:'other'},{knownGrowthCount:-1},{top:[]},
+   {top:[{...page.top[0],reportdate:'2000-09-30'}]}])
+  assert.equal(retainedFinancialPage({...previous,items:{financials:{...page,...patch}}},now),null);
+ assert.equal(retainedFinancialPage({...previous,fail:{financials:'rejected'}},now),null);
+});
+
+test('MD10 concurrent fetchAll shares one exchange round and isolates cached disclosures',async()=>{
+ let sh=0,sz=0;
+ const e=external(async url=>{
+  if(url.includes('query.sse.com.cn')){
+   sh++;
+   await new Promise(resolve=>setImmediate(resolve));
+   return wire({pageHelp:{data:[{opDate:day.replace(/-/g,''),stockCode:null,rzye:1153535532551,rqylje:18970250426,rzrqjyzl:1172505782977}]}});
+  }
+  if(url.includes('szse.cn')){sz++;return wire([]);}
+  throw Error('offline');
+ });
+ const snaps=await Promise.all(Array.from({length:8},()=>e.fetchAll()));
+ for(const snap of snaps){
+  assert.equal(snap.items.margin.partial,true);
+  assert.equal(snap.items.margin.exchanges.sse.rzBalance,1153535532551);
+  snap.items.margin.exchanges.sse.rzBalance=0;
+ }
+ assert.equal((await e.fetchAll()).items.margin.exchanges.sse.rzBalance,1153535532551);
+ assert.deepEqual([sh,sz],[1,1]);
+});
+test('MD10 restriction is replayed for every consumer until hour boundary, rollback fails closed',async t=>{
+ let at=now,requests=0;
+ t.mock.method(Clock,'now',()=>at);
+ const e=external(async url=>{
+  if(!url.includes('query.sse.com.cn'))throw Error('offline');
+  requests++;
+  await new Promise(resolve=>setImmediate(resolve));
+  return wire({},429);
+ });
+ const snaps=await Promise.all(Array.from({length:8},()=>e.fetchAll()));
+ for(const snap of snaps)assert.match(snap.fail.margin,/429/);
+ for(at of [NaN,now-1])assert.match((await e.fetchAll()).fail.margin,/时钟/);
+ at=now+3599999;
+ assert.match((await e.fetchAll()).fail.margin,/429/);
+ assert.equal(requests,1);
+ at++;
+ assert.match((await e.fetchAll()).fail.margin,/429/);
+ assert.equal(requests,2);
+});

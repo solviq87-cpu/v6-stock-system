@@ -1,0 +1,141 @@
+{
+  "commit": "8ad99488f37c2aff52251bb62de5290f04ebebd1",
+  "checks": [
+    {
+      "id": 159514508707,
+      "name": "Compile and safely install real Windows EXE",
+      "conclusion": "success"
+    },
+    {
+      "id": 159513411462,
+      "name": "windows-verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159513291521,
+      "name": "cloud-records-backup-preflight",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513291443,
+      "name": "cloud-records-http-auth",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513291412,
+      "name": "multi-source-data-lineage",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513291381,
+      "name": "a-share-session-data-quality",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513291205,
+      "name": "cloud-ledger-failclosed",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513291182,
+      "name": "cloud-records-ledger-anchor-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513291112,
+      "name": "cloud-records-cas",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513291020,
+      "name": "cloud-records-real-login",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513290881,
+      "name": "workbuddy-readonly-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513289996,
+      "name": "cloud-records-cas-client",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159513287895,
+      "name": "verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159513225071,
+      "name": "per-commit-evidence",
+      "conclusion": "success"
+    },
+    {
+      "id": 159513000404,
+      "name": "merge-history",
+      "conclusion": "skipped",
+      "condition": "needs.select.result == 'success' && needs.select.outputs.reuse != '0'"
+    },
+    {
+      "id": 159512998008,
+      "name": "per-sha-8ad99488f37c2aff52251bb62de5290f04ebebd1",
+      "conclusion": "success"
+    },
+    {
+      "id": 159512931447,
+      "name": "verify-web",
+      "conclusion": "success"
+    },
+    {
+      "id": 159512928658,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    },
+    {
+      "id": 159512928568,
+      "name": "visual-geometry",
+      "conclusion": "success"
+    },
+    {
+      "id": 159512928444,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    },
+    {
+      "id": 159512928024,
+      "name": "commit-status-coverage",
+      "conclusion": "success"
+    },
+    {
+      "id": 159512927702,
+      "name": "build-offline-bundle",
+      "conclusion": "success"
+    },
+    {
+      "id": 159512886643,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    },
+    {
+      "id": 159512886345,
+      "name": "select",
+      "conclusion": "success"
+    },
+    {
+      "id": 159512886122,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    }
+  ]
+}

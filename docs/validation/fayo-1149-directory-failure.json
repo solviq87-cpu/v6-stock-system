@@ -1,0 +1,36 @@
+{
+  "rows": [
+    {
+      "width": 1440,
+      "methods": [
+        "GET",
+        "GET"
+      ],
+      "notice": "东方财富 · 2026/12/21 01:30:17 · 行业目录 · HTTP 503 ｜ 概念目录 · HTTP 503。未核实完整范围，稍后可手动重新获取目录。"
+    },
+    {
+      "width": 390,
+      "methods": [
+        "GET",
+        "GET"
+      ],
+      "notice": "东方财富 · 2026/12/21 01:30:17 · 行业目录 · HTTP 503 ｜ 概念目录 · HTTP 503。未核实完整范围，稍后可手动重新获取目录。"
+    }
+  ],
+  "failures": [
+    {
+      "category": "industry",
+      "httpStatus": 503,
+      "reason": "http-error"
+    },
+    {
+      "category": "concept",
+      "httpStatus": 503,
+      "reason": "http-error"
+    }
+  ],
+  "snapshotHash": "28011b41dd8020aa4f4c7b4487f15c6e88c89cd21e748859db61a56ca5f8185b",
+  "retrievedAt": 1797787817087,
+  "complete": false,
+  "pushCalls": 0
+}

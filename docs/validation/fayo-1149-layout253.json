@@ -1,0 +1,547 @@
+{
+  "views": [
+    {
+      "role": "edit",
+      "widths": [
+        1440,
+        390,
+        1440
+      ],
+      "reads": 1,
+      "status": 200,
+      "stamp": "部分未接通 · 01:52:07",
+      "samePanel": true,
+      "errors": []
+    },
+    {
+      "role": "view",
+      "widths": [
+        390,
+        1440,
+        390
+      ],
+      "reads": 1,
+      "status": 200,
+      "stamp": "部分未接通 · 01:52:09",
+      "samePanel": true,
+      "errors": []
+    }
+  ],
+  "notifications": 0,
+  "scope": "临时空目录验证入口和结果保留，不作为盘中雷达行情凭证。",
+  "commit": "557e906a47e74f6df2e4e2e4bd01c7df0b7e027b",
+  "tests": 15,
+  "skipped": 0,
+  "before": {
+    "commit": "8c03bdfc6ea6de8f61249d45b6376358f02f1de3",
+    "editorTrigger": "hidden"
+  },
+  "navigation": {
+    "results": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "visited": [
+          {
+            "view": "home",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "card-C37"
+              ],
+              "back": false
+            },
+            "length": 728,
+            "digest": "30314976234c8687d81263b4ad775583c623aaec7643f82256a210c5397d5b0e"
+          },
+          {
+            "view": "opp",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "",
+                "card-C04",
+                "",
+                "",
+                ""
+              ],
+              "back": false
+            },
+            "length": 1196,
+            "digest": "3f6410db904f5cfaad94c39667f5f83eb9b52ad7f6638297387161f65d000dec"
+          },
+          {
+            "view": "stock",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "",
+                "evidenceRail",
+                ""
+              ],
+              "back": false
+            },
+            "length": 386,
+            "digest": "f33fb069cf6e1fb454afbe407de24f663220d57ec3c4529fe476433d44886235"
+          },
+          {
+            "view": "review",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "reviewArchive",
+                "reviewSelections",
+                "reviewContinuity",
+                "reviewStrategies",
+                "reviewWatch"
+              ],
+              "back": false
+            },
+            "length": 554,
+            "digest": "f16d26fc65558b2a6697836ed67d05d7d9ad6614fb28303ce8748544d0913ee0"
+          },
+          {
+            "view": "push",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "channelCard",
+                "exceptionCard",
+                "selfSubCard",
+                "logCard"
+              ],
+              "back": false
+            },
+            "length": 2099,
+            "digest": "e4c041f30e70b33afa8683f4f8ba8b9df45ae0750d1471562a5d2803b84e15d9"
+          },
+          {
+            "view": "assets",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "",
+                ""
+              ],
+              "back": false
+            },
+            "length": 889,
+            "digest": "2b2315136a24ff09629a46e49d81ad5b02fc2a9d6c378d92ac3e4225fb54c6ad"
+          },
+          {
+            "view": "detect",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                ""
+              ],
+              "back": false
+            },
+            "length": 1758,
+            "digest": "4b8c8784386581921e4233ad2bc5b38a099075af50eda6a2b0eb634f71fb808d"
+          },
+          {
+            "view": "account",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "pwdCard",
+                "phoneCard",
+                "",
+                "themeCard",
+                "deviceCard"
+              ],
+              "back": false
+            },
+            "length": 697,
+            "digest": "4dec7133ec28fc9f1b7c56e2b68d37e8872072ee0fa63ebb0b8b18a801e45373"
+          },
+          {
+            "view": "research",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "card-C20",
+                "card-C21",
+                "card-C22",
+                "card-C23",
+                "card-C24",
+                "card-C26",
+                "card-C39",
+                "card-C40"
+              ],
+              "back": false
+            },
+            "length": 807,
+            "digest": "b168c1b57d8b1c22b8d6527e888e1cbaff7edd7864d2db790daf5d596ad12096"
+          },
+          {
+            "view": "advanced",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "card-C27",
+                "card-C28",
+                "card-C29",
+                "card-C30",
+                "card-C31",
+                "card-C32",
+                "card-C33",
+                "card-C34",
+                "card-C35",
+                ""
+              ],
+              "back": false
+            },
+            "length": 1054,
+            "digest": "42047979140cba98100ed683880f610becbe9c172774e1762de14c99711d0439"
+          },
+          {
+            "view": "more",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                ""
+              ],
+              "back": false
+            },
+            "length": 1457,
+            "digest": "d985118defd33efd178922046bee1d27d4464eac756f1bb2d304a0f9d8622ada"
+          },
+          {
+            "view": "api",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "back": false
+            },
+            "length": 13131,
+            "digest": "d0948e09dbbf35551b0058c82313459cbf43ad04ca1f30758b66a83f36c2fb2c"
+          }
+        ],
+        "unavailable": [],
+        "hiddenFocusable": 0,
+        "blocked": [],
+        "errors": []
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "visited": [
+          {
+            "view": "home",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [],
+              "back": false
+            },
+            "length": 393,
+            "digest": "97e64fe4814d374605dfea8b1c8e779a8720daa5e8e0ea7a0f4ef6a8b6b973e2"
+          },
+          {
+            "view": "opp",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "",
+                "card-C04",
+                "",
+                "",
+                ""
+              ],
+              "back": false
+            },
+            "length": 1080,
+            "digest": "c4645763a125be401ef15083d68b596863a95ee1bc5b957716913525f5453e01"
+          },
+          {
+            "view": "stock",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "",
+                ""
+              ],
+              "back": false
+            },
+            "length": 374,
+            "digest": "7af77134ae821a8db73d3a05f301832683daa39d1d407e1a3a748b0f6fe580a9"
+          },
+          {
+            "view": "review",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "reviewArchive",
+                "reviewSelections",
+                "reviewContinuity",
+                "reviewStrategies",
+                "reviewWatch"
+              ],
+              "back": false
+            },
+            "length": 536,
+            "digest": "b23e9a7c0596b00bf49ec2c8aa1a4c227d6a3affe073bbc88b5adcce19b80647"
+          },
+          {
+            "view": "push",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "channelCard",
+                "exceptionCard",
+                "logCard"
+              ],
+              "back": true
+            },
+            "length": 1343,
+            "digest": "589e4e5dda60dcc646fce16558b2c9dbff0fcda2164a6efbf339293893b5589b"
+          },
+          {
+            "view": "assets",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "",
+                ""
+              ],
+              "back": false
+            },
+            "length": 392,
+            "digest": "543f5e72fefc6b0f452d56e6ed4360ef3135e0ec70ee3b57997523eef58a51d9"
+          },
+          {
+            "view": "detect",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                ""
+              ],
+              "back": true
+            },
+            "length": 1271,
+            "digest": "4467792614079fdadb65afeb7ff3fd6da3e72efcc8e23f158682c8902d41ab6d"
+          },
+          {
+            "view": "account",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "pwdCard",
+                "phoneCard",
+                "",
+                "themeCard",
+                "deviceCard"
+              ],
+              "back": true
+            },
+            "length": 589,
+            "digest": "6d7836686d35b84085b2342b95ea49cf34a8851005bb443ac679e91909aeec3a"
+          },
+          {
+            "view": "research",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "card-C20",
+                "card-C21",
+                "card-C22",
+                "card-C23",
+                "card-C24",
+                "card-C26",
+                "card-C39",
+                "card-C40"
+              ],
+              "back": true
+            },
+            "length": 734,
+            "digest": "b5595d7d4fcc2816820b892ad41a3966778ade76cf3dd9da84deb4eea93d3a70"
+          },
+          {
+            "view": "advanced",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "card-C27",
+                "card-C28",
+                "card-C29",
+                "card-C30",
+                "card-C31",
+                "card-C32",
+                "card-C33",
+                "card-C34",
+                "card-C35",
+                ""
+              ],
+              "back": true
+            },
+            "length": 954,
+            "digest": "3922d9a5c143b0489681582fcef6473b4e4856a34fdac82fa5ba2fffcb4269fb"
+          },
+          {
+            "view": "more",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                ""
+              ],
+              "back": true
+            },
+            "length": 1457,
+            "digest": "d985118defd33efd178922046bee1d27d4464eac756f1bb2d304a0f9d8622ada"
+          },
+          {
+            "view": "api",
+            "layout": {
+              "overflow": 0,
+              "outside": [],
+              "cards": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ],
+              "back": true
+            },
+            "length": 13093,
+            "digest": "33c395475b11b6517cde54e4999176d0989cf8bb242e3a7d3c97cf7a2c8245a1"
+          }
+        ],
+        "unavailable": [],
+        "hiddenFocusable": 0,
+        "blocked": [],
+        "errors": []
+      }
+    ],
+    "scope": "空目录首次打开与可见菜单。检查指定原型标记，非逐字段实值验证。",
+    "notifications": 0
+  },
+  "smokeRetries": [
+    {
+      "run": 51637440041,
+      "head": "d61fbd1cbe9141b386cebcc3b05b5edb784cfa19",
+      "failedSelect": 159611511529,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51637239767,
+      "head": "21a935661886625e45e0d2d3d02e571701549073",
+      "failedSelect": 159610839875,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51637007559,
+      "head": "60545e7b05869418bdf365758127a79f1340f8b3",
+      "failedSelect": 159610077100,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51636490730,
+      "head": "271010b7205b83b0767f3791b352638f662dc17b",
+      "failedSelect": 159608359325,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51636060008,
+      "head": "d1911b964ea7971695a521ec6bff16073c8d81e4",
+      "failedSelect": 159606920905,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51635843428,
+      "head": "0d9f124f7b008c0d61d2fb21b8425592d492b605",
+      "failedSelect": 159606194111,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51634876960,
+      "head": "69e2bc60af5f5f749dadc77a7f8ebfb220ee18db",
+      "failedSelect": 159602984009,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51634636102,
+      "head": "0b8495292114214b71e2b2e10b330c56ebbb241d",
+      "failedSelect": 159602187950,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51633529701,
+      "head": "c23d98ed3db3c8cc0c1f1e992151031ae90a5df4",
+      "failedSelect": 159598458927,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51633248917,
+      "head": "d91e21a9bf9279edcf369a238923bcfb72c9d018",
+      "failedSelect": 159597528427,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51632423091,
+      "head": "12436906d6a5ba96989c39358d743c08780e7d7c",
+      "failedSelect": 159594754977,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    },
+    {
+      "run": 51631890677,
+      "head": "680523ffb3d9ae28086a3d74c0a81e08b9e51272",
+      "failedSelect": 159592966802,
+      "reason": "API rate limit exceeded for installation",
+      "second": "success"
+    }
+  ]
+}

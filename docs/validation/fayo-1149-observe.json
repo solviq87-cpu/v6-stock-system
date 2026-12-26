@@ -1,0 +1,1447 @@
+{
+  "symbol": "002077",
+  "provider": "tencent",
+  "asOf": 1797745653488,
+  "day": "2026-12-18",
+  "workspace": "saved",
+  "ready": true,
+  "denied": [
+    "viewer",
+    "anonymous",
+    "method",
+    "invalid-config"
+  ],
+  "inputHash": "f19f4001ef68cffca39486753dc27197fd9065ca249d4331c7ad265c2d385cdf",
+  "configHash": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+  "canTrade": false,
+  "rules": [
+    {
+      "id": "ma_trend",
+      "name": "均线多头",
+      "state": "research_candidate",
+      "checks": [
+        {
+          "field": "ma5Over10",
+          "unit": "ratio",
+          "value": 1.0141499165517742,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "ma10Over20",
+          "unit": "ratio",
+          "value": 1.0207770082589533,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "closeOver20",
+          "unit": "ratio",
+          "value": 1.0836635680159994,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "name": "平台突破",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "closeOverPrior20High",
+          "unit": "ratio",
+          "value": 0.9965940054495913,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "volumeRatio",
+          "unit": "ratio",
+          "value": 1.3515,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pullback",
+      "name": "趋势回踩",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "ma5Over10",
+          "unit": "ratio",
+          "value": 1.0141499165517742,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "ma10Over20",
+          "unit": "ratio",
+          "value": 1.0207770082589533,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "closeOver10",
+          "unit": "ratio",
+          "value": 1.0616065597561861,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "volumeRatio",
+          "unit": "ratio",
+          "value": 1.3515,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "new_high",
+      "name": "阶段新高",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "closeOverPrior60High",
+          "unit": "ratio",
+          "value": 0.9625000000000001,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "volumeRatio",
+          "unit": "ratio",
+          "value": 1.3515,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "macd",
+      "name": "MACD转强",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "macdHist",
+          "unit": "CNY",
+          "value": 0.1378,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "CNY"
+          }
+        },
+        {
+          "field": "priorMacdHist",
+          "unit": "CNY",
+          "value": 0.0727,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "CNY"
+          }
+        },
+        {
+          "field": "closeOver20",
+          "unit": "ratio",
+          "value": 1.0836635680159994,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bollinger",
+      "name": "布林带突破",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "closeOverUpperBand",
+          "unit": "ratio",
+          "value": 0.9689974398242562,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "bandWidthRatio",
+          "unit": "ratio",
+          "value": 0.934480044307278,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "observation:1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "restart",
+      "name": "二次启动",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "priorBreakoutRetestHeld",
+          "unit": "boolean",
+          "value": false,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "observation:1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "boolean"
+          }
+        },
+        {
+          "field": "closeOverPrior5High",
+          "unit": "ratio",
+          "value": 0.9965940054495913,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "volumeRatio",
+          "unit": "ratio",
+          "value": 1.3515,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "price_volume",
+      "name": "量价齐升",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "dailyReturnPct",
+          "unit": "percent",
+          "value": 2.883263009845294,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "volumeRatio",
+          "unit": "ratio",
+          "value": 1.3515,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sector_resonance",
+      "name": "板块共振",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "relativeReturn20Pct",
+          "unit": "percent",
+          "value": 22.610502227542305,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent-shanghai-index-relative",
+            "evidenceId": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+            "observedAt": 1797577200000,
+            "availableAt": 1797744864674,
+            "recordedAt": 1797744864674,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "sectorRelativeReturn20Pct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "sectorBreadthPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "relative_strength",
+      "name": "相对强弱RS",
+      "state": "research_candidate",
+      "checks": [
+        {
+          "field": "relativeReturn20Pct",
+          "unit": "percent",
+          "value": 22.610502227542305,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent-shanghai-index-relative",
+            "evidenceId": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+            "observedAt": 1797577200000,
+            "availableAt": 1797744864674,
+            "recordedAt": 1797744864674,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "relativeReturn60Pct",
+          "unit": "percent",
+          "value": 12.462887404652278,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent-shanghai-index-relative",
+            "evidenceId": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af:635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b",
+            "observedAt": 1797577200000,
+            "availableAt": 1797744864674,
+            "recordedAt": 1797744864674,
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "turnover",
+      "name": "换手承接",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "turnoverPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "closeLocation",
+          "unit": "ratio",
+          "value": 0.6527777777777781,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "dailyReturnPct",
+          "unit": "percent",
+          "value": 2.883263009845294,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fund_persistence",
+      "name": "资金持续性",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "positiveFlowDays",
+          "unit": "trading-days",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "flowCoverageDays",
+          "unit": "trading-days",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "netFlow5",
+          "unit": "CNY",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "chip_breakout",
+      "name": "筹码突破",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "chipResistanceBroken",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "volumeRatio",
+          "unit": "ratio",
+          "value": 1.3515,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "first_board",
+      "name": "首板",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "limitStreak",
+          "unit": "trading-days",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "sealedAtClose",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "sealTurnoverRatio",
+          "unit": "ratio",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "first_pullback",
+      "name": "首板回踩",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "daysSinceFirstBoard",
+          "unit": "trading-days",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "firstBoardLowHeld",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "volumeRatio",
+          "unit": "ratio",
+          "value": 1.3515,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one_to_two",
+      "name": "一进二",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "priorLimitStreak",
+          "unit": "trading-days",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "auctionReturnPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "auctionTurnoverRatio",
+          "unit": "ratio",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "weak_to_strong",
+      "name": "弱转强",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "priorWeakClose",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "证据超过研究时效",
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "observation:1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "boolean"
+          }
+        },
+        {
+          "field": "auctionReturnPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "openSupportConfirmed",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "engulfing",
+      "name": "反包",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "priorDailyReturnPct",
+          "unit": "percent",
+          "value": 0.3528581510232831,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "closeOverPriorHigh",
+          "unit": "ratio",
+          "value": 1.0027416038382455,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "volumeRatio",
+          "unit": "ratio",
+          "value": 1.3515,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leader_divergence",
+      "name": "龙头分歧承接",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "leaderRank",
+          "unit": "rank",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "sectorRelativeReturn20Pct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "divergenceSupportHeld",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "auction",
+      "name": "竞价确认",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "auctionReturnPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "auctionTurnoverRatio",
+          "unit": "ratio",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "auctionFinal",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "late_confirm",
+      "name": "尾盘确认",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "minutesToClose",
+          "unit": "minutes",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "closeLocation",
+          "unit": "ratio",
+          "value": null,
+          "passed": null,
+          "missing": "证据超过研究时效",
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "dailyReturnPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "证据超过研究时效",
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "roe",
+      "name": "ROE质量",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "roePct",
+          "unit": "percent",
+          "value": 1.99,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:roePct",
+            "observedAt": 1797745649841,
+            "availableAt": 1797745649841,
+            "recordedAt": 1797745649841,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "roePriorYearPct",
+          "unit": "percent",
+          "value": 1.82,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2025-09-30:roePriorYearPct",
+            "observedAt": 1797745649841,
+            "availableAt": 1797745649841,
+            "recordedAt": 1797745649841,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "debtAssetsPct",
+          "unit": "percent",
+          "value": 17.2937266174,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:debtAssetsPct",
+            "observedAt": 1797745649841,
+            "availableAt": 1797745649841,
+            "recordedAt": 1797745649841,
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cashflow",
+      "name": "现金流质量",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "operatingCashToProfit",
+          "unit": "ratio",
+          "value": 1.510468350562,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:operatingCashToProfit",
+            "observedAt": 1797745649841,
+            "availableAt": 1797745649841,
+            "recordedAt": 1797745649841,
+            "unit": "ratio"
+          }
+        },
+        {
+          "field": "freeCashflow",
+          "unit": "CNY",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "value_growth",
+      "name": "估值成长",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "earningsGrowthPct",
+          "unit": "percent",
+          "value": -56.0699986107,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthPct",
+            "observedAt": 1797745653486,
+            "availableAt": 1797745653486,
+            "recordedAt": 1797745653486,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "pe",
+          "unit": "ratio",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "peg",
+          "unit": "ratio",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "dividend_lowvol",
+      "name": "红利低波",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "dividendYieldPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "volatilityPercentile",
+          "unit": "percentile",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "payoutPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "earnings_accel",
+      "name": "盈利加速",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "earningsGrowthPct",
+          "unit": "percent",
+          "value": -56.0699986107,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthPct",
+            "observedAt": 1797745653486,
+            "availableAt": 1797745653486,
+            "recordedAt": 1797745653486,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "earningsGrowthAccelerationPct",
+          "unit": "percent",
+          "value": -56.173348743199995,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthAccelerationPct",
+            "observedAt": 1797745653486,
+            "availableAt": 1797745653486,
+            "recordedAt": 1797745653486,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "revenueGrowthPct",
+          "unit": "percent",
+          "value": 19.0423477829,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:revenueGrowthPct",
+            "observedAt": 1797745653486,
+            "availableAt": 1797745653486,
+            "recordedAt": 1797745653486,
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "industry_leader",
+      "name": "景气龙头",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "industryGrowthPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "industryRevenueRank",
+          "unit": "rank",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "roePct",
+          "unit": "percent",
+          "value": 1.99,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e::2026-09-30:roePct",
+            "observedAt": 1797745649841,
+            "availableAt": 1797745649841,
+            "recordedAt": 1797745649841,
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "earnings_event",
+      "name": "业绩公告",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "earningsSurprisePct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "earningsGrowthPct",
+          "unit": "percent",
+          "value": -56.0699986107,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "eastmoney-financials",
+            "evidenceId": "50b9dfa7d0678fa256ffe4fa1e54e3107165e899ab916bf39b0e67e4cdc9f49e:63cf06fbe8f2306c02e37d1c65b857cf9fc60756f3023aeffa1bf2ae1ecc8c3e:2026-09-30:earningsGrowthPct",
+            "observedAt": 1797745653486,
+            "availableAt": 1797745653486,
+            "recordedAt": 1797745653486,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "announcementVerified",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "repurchase",
+      "name": "回购进展",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "repurchaseExecutedPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "repurchasePlanActive",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "name": "新闻事件",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "newsPolarity",
+          "unit": "polarity",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "newsOriginalVerified",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "newsRetracted",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "dragon_tiger",
+      "name": "龙虎榜观察",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "lhbNetBuy",
+          "unit": "CNY",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "lhbInstitutionNetBuy",
+          "unit": "CNY",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "rotation",
+      "name": "行业轮动",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "sectorRelativeReturn20Pct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "sectorStrengthChange",
+          "unit": "score",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "sectorBreadthPct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "etf",
+      "name": "ETF联动",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "etfFlow5",
+          "unit": "CNY",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "etfRelativeReturn20Pct",
+          "unit": "percent",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "membershipVerified",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "oversold",
+      "name": "超跌修复",
+      "state": "not_matched",
+      "checks": [
+        {
+          "field": "drawdown20Pct",
+          "unit": "percent",
+          "value": 0,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "percent"
+          }
+        },
+        {
+          "field": "rsi14",
+          "unit": "score",
+          "value": 52.3297,
+          "passed": false,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "score"
+          }
+        },
+        {
+          "field": "dailyReturnPct",
+          "unit": "percent",
+          "value": 2.883263009845294,
+          "passed": true,
+          "missing": null,
+          "evidence": {
+            "code": "002077",
+            "source": "tencent",
+            "evidenceId": "daily-prefix:6529c4028399b711af17adb105ed7bf9297b9d66f75b86932b887339a082b4cd",
+            "observedAt": 1797577200000,
+            "availableAt": 1797733904590,
+            "recordedAt": 1797733904590,
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "multifactor",
+      "name": "多因子共振",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "qualityPercentile",
+          "unit": "percentile",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "momentumPercentile",
+          "unit": "percentile",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "valuationPercentile",
+          "unit": "percentile",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "adaptive",
+      "name": "环境自适应",
+      "state": "insufficient_data",
+      "checks": [
+        {
+          "field": "regimeAgreement",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "regimeEvidenceComplete",
+          "unit": "boolean",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        },
+        {
+          "field": "ensembleScore",
+          "unit": "score",
+          "value": null,
+          "passed": null,
+          "missing": "缺少字段证据",
+          "evidence": null
+        }
+      ]
+    }
+  ]
+}

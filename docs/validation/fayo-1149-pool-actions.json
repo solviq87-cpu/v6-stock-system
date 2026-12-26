@@ -1,0 +1,63 @@
+{
+  "scope": "closed session, no retained wash archive, isolated loopback, counters after login",
+  "boards": [
+    "all",
+    "main",
+    "gem",
+    "gem"
+  ],
+  "closedPost": {
+    "quant-picks": {
+      "board": "all",
+      "marketFrozen": true,
+      "freezeUnavailable": true,
+      "snapshotRetained": false,
+      "snapshotDay": null,
+      "note": "本池尚无盘中归档",
+      "boardFallback": false
+    },
+    "auction-resonance": {
+      "board": "all",
+      "marketFrozen": true,
+      "freezeUnavailable": true,
+      "snapshotRetained": false,
+      "snapshotDay": null,
+      "note": "本池尚无盘中归档",
+      "boardFallback": false
+    },
+    "intraday-strong": {
+      "board": "all",
+      "marketFrozen": true,
+      "freezeUnavailable": true,
+      "snapshotRetained": false,
+      "snapshotDay": null,
+      "note": "本池尚无盘中归档",
+      "boardFallback": false
+    },
+    "wash-trend": {
+      "board": "all",
+      "marketFrozen": true,
+      "freezeUnavailable": true,
+      "snapshotRetained": false,
+      "snapshotDay": null,
+      "note": "本池尚无盘中归档",
+      "boardFallback": false
+    }
+  },
+  "editorRecomputeDisabled": true,
+  "viewDenied": [
+    "GET",
+    "POST"
+  ],
+  "badSelectors": 4,
+  "archivePostRejected": true,
+  "publishedPostRejected": true,
+  "readsAfterRejection": 4,
+  "unknownCount": true,
+  "washTrendScanCalls": 0,
+  "pushAllCalls": 0,
+  "roles": {
+    "edit": 1440,
+    "view": 390
+  }
+}

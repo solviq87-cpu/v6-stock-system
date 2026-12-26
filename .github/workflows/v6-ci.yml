@@ -10,9 +10,11 @@ on:
     branches: [main, dev, "feat/**", "chore/**", "fix/**", "audit/**", "integration/**", "ci/**"]
   workflow_dispatch:
 
+# Only the newest validation of the same PR is actionable. Keep mainline,
+# manual releases, re-runs and per-commit evidence independent.
 concurrency:
-  group: v6-ci.yml-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: v6-ci.yml-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && format('pr-{0}', github.event.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
 
 jobs:
   verify-cloud-backup:
@@ -335,10 +337,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          # WB129 checks the real Qilin/Phoenix merge base and parent edges.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '22'
+          # Runtime is part of the frozen diagnostic fingerprint.
+          node-version: '22.23.4'
       - name: Read the exact checkout-bound impact plan
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -424,7 +429,7 @@ jobs:
         run: |
           test -f package.json || { echo 'V6_BO/package.json missing'; exit 1; }
           npm run check
-          npm test
+          V6_TAP_FAILURE_DIR="$RUNNER_TEMP/fayo-smart-ci" npm test
       - name: Verify independent A-share strategy lab
         if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         working-directory: ashare-strategy-lab

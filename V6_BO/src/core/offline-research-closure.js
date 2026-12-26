@@ -35,4 +35,5 @@ function runOfflineResearchClosure(history,{now,strategyEvidence}={}){
   gate:{eligible:false,blockers:['历史回测不代表未来收益','未完成真实行情来源核验','未完成模拟盘持续对照和人工风控验收']},
   note:'研究排行与回测使用同一份经校验的历史数据；不发出下单指令，不修改原有线上排名'};
 }
-module.exports={runOfflineResearchClosure};
+const {bind:bindRun}=require('../strategy/strategy-run');
+module.exports={runOfflineResearchClosure:bindRun(runOfflineResearchClosure)};

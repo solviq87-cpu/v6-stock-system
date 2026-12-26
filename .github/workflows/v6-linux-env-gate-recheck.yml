@@ -1,0 +1,39 @@
+# Read-only recheck of the exact Windows-blocked environment gates on the
+# existing free Linux runner. No assertion, source file or gate is changed.
+name: V6 Linux Env Gate Recheck
+on:
+  push:
+    branches: ['workbuddy/fayo-lineage-coverage-20261223']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Print exact Linux runner and commit identity
+        run: |
+          echo "runner=$RUNNER_OS $(uname -a)"
+          echo "commit=$GITHUB_SHA"
+          echo "flock=$(command -v flock || echo absent)"
+          node --version
+      - name: Recheck Windows-blocked tests on Linux without changing assertions
+        run: |
+          node --test \
+            V6_BO/tests/research-live-http-isolated.test.js \
+            V6_BO/tests/auction-evidence-rules.test.js \
+            V6_BO/tests/learning-status-http.test.js \
+            V6_BO/tests/evolution-workflow-diagnostic-version.test.js
+      - name: WB-126/127/128 real-flock closure and integration HTTP recheck (no compat shim on Linux)
+        run: |
+          V6_FAYO_HTTP_FIXTURE=1 node --test \
+            V6_BO/tests/wb127-total-taskbook-closure.test.mjs \
+            V6_BO/tests/wb128-real-verification.test.mjs \
+            V6_BO/tests/fayo-integration-http-1229.test.js

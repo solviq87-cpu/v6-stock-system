@@ -1,0 +1,117 @@
+﻿编号,D1隔离状态,提取器,路径,缺字段,冲突,分类,缺口,解除条件,同名307类,正式签收增量
+FN072,missing,dedicated,route:/api/lock/pending-status,pendingCount、oldestPendingAt、nowAt、route:/api/lock/pending-status,,login-backend,锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数,本人登录后宿主取声明路由回包供给,,0
+FN048,missing,dedicated,route:/api/devices,count、devices、route:/api/devices,,login-backend,锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数,本人登录后宿主取声明路由回包供给,,0
+FN049,missing,dedicated,route:/api/lock/phone,findState、route:/api/lock/phone,,login-backend,锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数,本人登录后宿主取声明路由回包供给,,0
+FN053,missing,dedicated,route:/api/release/requests,count、items、route:/api/release/requests,,login-backend,锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数,本人登录后宿主取声明路由回包供给,,0
+FN091,missing,dedicated,route:/api/research/risk-center,day、riskLevel、evidenceCount、route:/api/research/risk-center,,login-backend,研究运行/容量/代理/日志后端状态真值,后端运行状态回包,,0
+C33,missing,dedicated,direct-view(supplyById),"pageVersion、serviceVersion、deployCommit、claimedUpdated、sourceRoute:未登记路由,路由表无从解包",,view-device,页面/服务版本与部署提交须宿主版本真值,宿主供给版本三元组,,0
+FN067,missing,dedicated,route:/api/lock/status,authenticated、role、expiresAt、nowAt、route:/api/lock/status,,login-backend,锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数,本人登录后宿主取声明路由回包供给,,0
+REVIEW01,ready,dedicated,route:/api/state,,,,,,,0
+EV14,missing,dedicated,direct-view(supplyById),"missingItems、errorText、cause、impact、recheckCondition、sourceRoute:未登记路由,路由表无从解包",,view-device,缺项呈现五要素须页面错误上下文生产者,页面视图生产者供给,,0
+C36,missing,dedicated,direct-view(supplyById),"theme、density、sourceRoute:未登记路由,路由表无从解包",,view-device,theme/density 本机偏好视图真值,页面本机偏好生产者供给,,0
+EV08,missing,dedicated,direct-view(supplyById),"poolId、rowCount、poolState、sourceRoute:未登记路由,路由表无从解包",,public-partial,rowCount 可随池行供，poolState（没运行/未判/零命中）为内部运行真值,宿主供给池运行状态,,0
+FN085,missing,dedicated,route:/api/research/stock-memory,code、memoryDay、source、route:/api/research/stock-memory,,login-backend,研究记忆/观察/档案/证据工作台后端真值,登录后端取研究类路由回包,,0
+FN015,missing,dedicated,route:/api/kline-marks,code、day、marks、route:/api/kline-marks,,login-backend,K线策略标记为内部策略标注真值（K线本身公开）,后端 kline-marks 回包,,0
+FN079,missing,dedicated,route:/api/research/stock-observations,code、rows、route:/api/research/stock-observations,,login-backend,研究记忆/观察/档案/证据工作台后端真值,登录后端取研究类路由回包,,0
+FN080,missing,dedicated,route:/api/research/stock-observation-status,queued、running、failed、done、route:/api/research/stock-observation-status,,login-backend,研究记忆/观察/档案/证据工作台后端真值,登录后端取研究类路由回包,,0
+FN084,ready,dedicated,route:/api/research/news-evidence,,,,,,,0
+C02,ready,dedicated,direct-view(supplyById),,,,,,,0
+C17,missing,dedicated,direct-view(supplyById),"sectorDay、constituentFrom、constituentTo、indexDay、sourceRoute:未登记路由,路由表无从解包",,public-partial,板块/指数日公开可供，成分生效范围constituentFrom/To 无公开真源,板块档案供给成分生效区间,,0
+FN081,missing,dedicated,route:/api/research/public-sectors,sectorId、archiveDay、source、route:/api/research/public-sectors,,public-partial,板块清单公开可取，archiveDay 档案口径当前快照不得冒充,后端板块档案回包（archiveDay+source）,,0
+REVIEW06,ready,dedicated,direct-view(supplyById),,,,,,,0
+REVIEW07,ready,dedicated,direct-view(supplyById),,,,,,,0
+C24,missing,dedicated,route:/api/research/workspace,mode、source、route:/api/research/workspace,,login-backend,研究记忆/观察/档案/证据工作台后端真值,登录后端取研究类路由回包,,0
+C30,missing,dedicated,route:/api/research/adaptive-latest,taskId、progressPct、failed、pageClosed、claimedTerminated、route:/api/research/adaptive-latest,,login-backend,研究运行/容量/代理/日志后端状态真值,后端运行状态回包,,0
+C32,missing,dedicated,route:/api/research/capabilities,capacityOk、experimentReady、productionReady、route:/api/research/capabilities,,login-backend,研究运行/容量/代理/日志后端状态真值,后端运行状态回包,,0
+EV06,missing,dedicated,direct-view(supplyById),"conclusionDay、chartValues、rawValues、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,回测任务/缓存持久化/决策账本/复盘原始记录内部真值,后端任务与账本回读供给,,0
+FN076,missing,dedicated,route:/api/research/workspace,page、pageSize、total、items、route:/api/research/workspace,,login-backend,研究记忆/观察/档案/证据工作台后端真值,登录后端取研究类路由回包,,0
+FN092,missing,dedicated,route:/api/research/agent-status,agentState、heartbeatAt、nowAt、route:/api/research/agent-status,,login-backend,研究运行/容量/代理/日志后端状态真值,后端运行状态回包,,0
+FN094,missing,dedicated,route:/api/research/adaptive-latest,runId、status、route:/api/research/adaptive-latest,,login-backend,研究运行/容量/代理/日志后端状态真值,后端运行状态回包,,0
+FN100,missing,dedicated,route:/api/research/learning-runtime,runtimeReady、conditions、route:/api/research/learning-runtime,,login-backend,研究运行/容量/代理/日志后端状态真值,后端运行状态回包,,0
+FN102,missing,dedicated,route:/api/research/capabilities,capacity、used、unit、route:/api/research/capabilities,,login-backend,研究运行/容量/代理/日志后端状态真值,后端运行状态回包,,0
+REVIEW10,missing,dedicated,direct-view(supplyById),"day、cohortSize、stillValid、claimedRate、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推,内部复盘账本供给（首次确认凭据口径）,,0
+C03,missing,dedicated,route:/api/quant-picks|/api/auction-resonance|/api/intraday-strong|/api/wash-trend|/api/preseal|/api/shortline|/api/v6/matches,/api/auction-resonance:denominator、/api/auction-resonance:missing、/api/intraday-strong:denominator、/api/intraday-strong:missing、/api/wash-trend:denominator、/api/wash-trend:forbidden、/api/preseal:denominator、/api/preseal:forbidden、/api/shortline:denominator、/api/shortline:forbidden,,public-partial,七池分母/分页公开可核，逐池状态与行须内部池真值,登录后端七池回包逐池供给,C-isolated-env,0
+EV09,missing,dedicated,direct-view(supplyById),"poolId、modelVersion、learningProfileDay、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,学习档案/精选隔离/异动批次内部账本,内部账本供给,E-external,0
+EV10,missing,dedicated,direct-view(supplyById),"inputCount、keptCount、invalidatedCount、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,学习档案/精选隔离/异动批次内部账本,内部账本供给,E-external,0
+EV12,missing,dedicated,direct-view(supplyById),"poolId、null:sealedAmount、null:promoted、null:sealVerified、sourceRoute:未登记路由,路由表无从解包",,public-partial,封单金额公开池 fund 可供，promoted/sealVerified 晋级核验为内部真值,后端晋级核验回包,,0
+C26,missing,dedicated,direct-view(supplyById),"code、provider、mode、impactChecked、sourceRoute:未登记路由,路由表无从解包",,public-partial,code/provider 公开可供，mode/impactChecked 为采集动作真值,采集/导入显式触发后后端回读,E-external,0
+C04,missing,dedicated,route:/api/auction-review,code、auctionDay、frozenSignal、nextTradingDay、route:/api/auction-review,,public-partial,nextTradingDay 日历公开，frozenSignal 竞价冻结信号为内部存档,后端竞价冻结信号存档回包,E-external,0
+C18,missing,dedicated,route:/api/research/deep/capital-policy,amount、unit、source、clockAt、isEstimate、claimedAsTrade、route:/api/research/deep/capital-policy,,public-partial,ETF 行情公开可取，大资金金额口径/估计标记须数据源真值,ETF 份额/大资金数据源接入裁决,,0
+C19,missing,dedicated,route:/api/research/news-evidence,publishedAt、knownAt、source、withdrawn、conclusion、route:/api/research/news-evidence,,public-partial,publishedAt/knownAt/source 公开公告可供，withdrawn/conclusion 为内部判断真值,新闻证据后端供给撤回标记与结论,,0
+R14,missing,dedicated,direct-view(supplyById),"runId、logLines、lastLineAt、startedAt、sourceRoute:未登记路由,路由表无从解包",,login-backend,研究运行/容量/代理/日志后端状态真值,后端运行状态回包,E-external,0
+R15,missing,dedicated,direct-view(supplyById),"strategyId、paramKeys、scanning、lastScanAt、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,Radar 扫描/因子/战绩/排行内部口径与账本,Radar 后端账本供给,E-external,0
+R17,missing,dedicated,direct-view(supplyById),"strategyId、factors、totalScore、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,Radar 扫描/因子/战绩/排行内部口径与账本,Radar 后端账本供给,,0
+R18,missing,dedicated,direct-view(supplyById),"day、signalCount、hitCount、claimedHitRate、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,Radar 扫描/因子/战绩/排行内部口径与账本,Radar 后端账本供给,E-external,0
+R20,missing,dedicated,direct-view(supplyById),"samplePeriod、rows、rankedBy、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,Radar 扫描/因子/战绩/排行内部口径与账本,Radar 后端账本供给,E-external,0
+R22,missing,dedicated,direct-view(supplyById),"desktopOk、mobileOk、sameDataDay、desktopDay、mobileDay、sourceRoute:未登记路由,路由表无从解包",,view-device,手机/电脑双端同日真机实测,真机双端实测后供给,,0
+C22,missing,dedicated,route:/api/backtest/result,taskId、resultTaskId、cancelQueried、claimedStopped、route:/api/backtest/result,,internal-ledger,回测任务/缓存持久化/决策账本/复盘原始记录内部真值,后端任务与账本回读供给,D-owner-decision,0
+C31,missing,dedicated,route:/api/research/cache-ledger,scanState、cacheState、persisted、writeConfirmed、readbackOk、priorStateKept、route:/api/research/cache-ledger,,internal-ledger,回测任务/缓存持久化/决策账本/复盘原始记录内部真值,后端任务与账本回读供给,,0
+C37,missing,dedicated,route:/api/decision-center,decisionId、batchId、version、denominator、selected、rejected、pending、arrived、route:/api/decision-center,,internal-ledger,回测任务/缓存持久化/决策账本/复盘原始记录内部真值,后端任务与账本回读供给,C-isolated-env,0
+C39,missing,dedicated,route:/api/investment-assistant,mode、historyAvailable、historyShownEmpty、deliveredClaimed、route:/api/investment-assistant,,login-backend,投资助手历史/送达后端真值,后端助手历史回包,C-isolated-env,0
+REVIEW09,missing,dedicated,direct-view(supplyById),"day、denominator、selected、hitCount、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推,内部复盘账本供给（首次确认凭据口径）,E-external,0
+REVIEW11,missing,dedicated,direct-view(supplyById),"day、strategyId、sampleSize、winCount、claimedWinRate、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推,内部复盘账本供给（首次确认凭据口径）,E-external,0
+REVIEW12,missing,dedicated,direct-view(supplyById),"planDay、watchCodes、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推,内部复盘账本供给（首次确认凭据口径）,E-external,0
+REVIEW13,missing,dedicated,direct-view(supplyById),"archiveDay、source、sourceRoute:未登记路由,路由表无从解包",,internal-ledger,复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推,内部复盘账本供给（首次确认凭据口径）,E-external,0
+POOL01,partial,spec423,poolBoard+denominator(系统精选),,,,,,,0
+POOL02,partial,spec423,poolBoard+denominator(量化发现),,,,,,,0
+POOL03,missing,spec423,poolBoard+denominator(竞价引力),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL04,missing,spec423,poolBoard+denominator(盘中动量),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL05,rejected,spec423,poolBoard+denominator(一进二),,,,,,,0
+POOL06,rejected,spec423,poolBoard+denominator(二进三),,,,,,,0
+POOL07,rejected,spec423,poolBoard+denominator(连板接力),,,,,,,0
+POOL08,missing,spec423,poolBoard+denominator(异动轨迹),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL09,missing,spec423,poolBoard+denominator(十四条件),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL10,partial,spec423,poolBoard+denominator(重点跟踪),,,,,,,0
+POOL11,partial,spec423,poolBoard+denominator(全部命中),,,,,,,0
+POOL12,missing,spec423,poolBoard+denominator(趋势轨道),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL13,missing,spec423,poolBoard+denominator(形态前沿),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL14,missing,spec423,poolBoard+denominator(全市场扫描),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL15,missing,spec423,poolBoard+denominator(稳态上行),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL16,missing,spec423,poolBoard+denominator(小阳线),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL17,missing,spec423,poolBoard+denominator(蓄势池),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL18,missing,spec423,poolBoard+denominator(补涨链),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL19,missing,spec423,poolBoard+denominator(涨停图谱),denominator、count、items,,public-partial,逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充,宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代,,0
+POOL20,rejected,spec423,poolBoard+denominator(洗盘观察),,,,,,,0
+POOL21,rejected,spec423,poolBoard+denominator(封板前哨),,,,,,,0
+POOL22,rejected,spec423,poolBoard+denominator(短线信号),,,,,,,0
+FN003,partial,spec423,route:/api/quant-picks,,,,,,,0
+FN004,missing,spec423,route:/api/auction-resonance,route:/api/auction-resonance,,public-partial,声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定,登录后端取声明路由回包,,0
+FN005,missing,spec423,route:/api/intraday-strong,route:/api/intraday-strong,,public-partial,声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定,登录后端取声明路由回包,,0
+FN006,missing,spec423,route:/api/wash-trend,route:/api/wash-trend,,public-partial,声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定,登录后端取声明路由回包,,0
+FN007,missing,spec423,route:/api/preseal,route:/api/preseal,,public-partial,声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定,登录后端取声明路由回包,,0
+FN008,missing,spec423,route:/api/shortline,route:/api/shortline,,public-partial,声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定,登录后端取声明路由回包,,0
+FN009,partial,spec423,route:/api/v6/matches,,,,,,,0
+C01,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,public-partial,tradingDay/quoteAt/receivedAt 公开报价可供，returnedFromBackground 为视图状态,页面视图生产者供给切后台状态,,0
+C12,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,public-partial,覆盖分子分母可由公开扫描供，archiveState/lastSuccessAt 为内部采集真值,后端检测中心回包,,0
+FN011,missing,spec423,route:/api/reference-strategy-stats,route:/api/reference-strategy-stats,,login-backend,策略统计/仪表盘后端真值（版本/样本/胜率口径）,后端策略路由回包,,0
+C20,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,internal-ledger,策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）,策略口径裁决后后端判定供给,,0
+C29,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,internal-ledger,策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）,策略口径裁决后后端判定供给,,0
+EV02,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,internal-ledger,策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）,策略口径裁决后后端判定供给,,0
+EV03,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,internal-ledger,策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）,策略口径裁决后后端判定供给,,0
+FN018,missing,spec423,route:/api/strategy/dashboard,route:/api/strategy/dashboard,,login-backend,策略统计/仪表盘后端真值（版本/样本/胜率口径）,后端策略路由回包,,0
+C05,partial,spec423,direct-view(supplyById),,,,,,,0
+C06,partial,spec423,direct-view(supplyById),,,,,,,0
+C40,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,login-backend,研究记忆/观察/档案/证据工作台后端真值,登录后端取研究类路由回包,,0
+EV07,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,login-backend,研究记忆/观察/档案/证据工作台后端真值,登录后端取研究类路由回包,,0
+EV13,partial,spec423,direct-view(supplyById),,,,,,,0
+EV11,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,internal-ledger,学习档案/精选隔离/异动批次内部账本,内部账本供给,,0
+FN010,partial,spec423,route:/api/reference-indexes,,,,,,,0
+C38,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,login-backend,雷达接收/异动订阅身份与启用状态后端真值,后端订阅回读供给,,0
+FN016,missing,spec423,route:/api/auction-log,route:/api/auction-log,,public-partial,竞价行情公开可取，竞价日志/原分时归档为内部真值,登录后端取竞价日志/复盘回包,,0
+FN017,missing,spec423,route:/api/auction-review,route:/api/auction-review,,public-partial,竞价行情公开可取，竞价日志/原分时归档为内部真值,登录后端取竞价日志/复盘回包,,0
+R04,partial,spec423,direct-view(supplyById),,,,,,,0
+R05,partial,spec423,direct-view(supplyById),,,,,,,0
+REVIEW02,partial,spec423,direct-view(supplyById),,,,,,,0
+REVIEW03,partial,spec423,direct-view(supplyById),,,,,,,0
+REVIEW04,partial,spec423,direct-view(supplyById),,,,,,,0
+REVIEW05,partial,spec423,direct-view(supplyById),,,,,,,0
+REVIEW08,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,public-partial,竞价行情公开可取，复盘池 items 口径为内部归档,后端集合竞价复盘回包,,0
+C08,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,login-backend,持仓/资产/模拟盘账户真值，须登录账户隔离供给,本人登录后宿主供给（账户锚点只认会话）,,0
+C10,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,login-backend,持仓/资产/模拟盘账户真值，须登录账户隔离供给,本人登录后宿主供给（账户锚点只认会话）,,0
+FN021,missing,spec423,route:/api/holdings,route:/api/holdings,,login-backend,持仓/资产/模拟盘账户真值，须登录账户隔离供给,本人登录后宿主供给（账户锚点只认会话）,,0
+C11,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,login-backend,推送记录/回执真值，须真实通道配置与发送回执,飞书通道配置后宿主供给 push-log 回包,,0
+FN050,missing,spec423,route:/api/push-log,route:/api/push-log,,login-backend,推送记录/回执真值，须真实通道配置与发送回执,飞书通道配置后宿主供给 push-log 回包,,0
+C21,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,internal-ledger,策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）,策略口径裁决后后端判定供给,,0
+C23,missing,spec423,direct-view(supplyById),"sourceRoute:未登记路由,路由表无从解包",,internal-ledger,策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）,策略口径裁决后后端判定供给,,0
+FN098,missing,spec423,route:/api/learn-status,route:/api/learn-status,,login-backend,学习状态/样本数后端真值,后端 learn-status 回包,,0
+FN047,missing,spec423,route:/api/lock/devices,route:/api/lock/devices,,login-backend,锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数,本人登录后宿主取声明路由回包供给,,0

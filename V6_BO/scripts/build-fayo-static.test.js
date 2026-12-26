@@ -192,8 +192,8 @@ test('actual standalone models page renders the embedded catalog when network as
    const url=new URL(typeof input==='string'?input:input.url||input.href,window.location.href);calls.push(url.pathname);
    if(!url.pathname.startsWith('/api/')){networkAssets.push(url.pathname);throw Error('all network assets denied');}
    let body;
-   if(url.pathname==='/api/lock/status')body={ok:true,role:'view',hasPassword:true,hasViewPassword:true};
-   else if(url.pathname==='/api/state')body={trading:false,isSnapshot:true,snapshotDay:'20261113',dashboard:{rows:[],indices:[],counts:{},mood:{},strategies:[]}};
+   if(url.pathname==='/api/lock/status')body={ok:true,role:'view',local:false,hasPassword:true,hasViewPassword:true};
+   else if(url.pathname==='/api/state')body={sessionRole:'view',trading:false,isSnapshot:true,snapshotDay:'20261113',dashboard:{rows:[],indices:[],counts:{},mood:{},strategies:[]}};
    else if(url.pathname==='/api/stream')return new Response('',{status:503});
    else throw Error('unconfigured test endpoint');
    return new Response(JSON.stringify(body),{headers:{'Content-Type':'application/json'}});

@@ -1,0 +1,567 @@
+{
+  "base": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "portal": "original server.js in disposable storage",
+  "controls": "no network, no credentials or state imported",
+  "marketSeed": false,
+  "externalAccess": false,
+  "physicalDevice": false,
+  "roles": [],
+  "mode": "temporary Chromium authentication, checkout server.js and genuine archives, no injected API responses",
+  "denied": {
+    "code": 403,
+    "length": 217,
+    "ms": 9,
+    "sha": "d138cf5be33cc3d3d48aaa9e2beb19b455b325c90adbe3fddf9471a06b8dbbaf"
+  },
+  "before": {
+    "code": 200,
+    "length": 9158,
+    "ms": 8,
+    "sha": "7a8a042001608209b406f308e9069b6a365522bb546bb9b44ed92adcf50f61bf"
+  },
+  "during": [
+    {
+      "code": 200,
+      "length": 9155,
+      "ms": 233,
+      "sha": "6c8c54ae284e934b3029e2cc1f5131a81ec673325074dbd4abb9d441d228e955"
+    },
+    {
+      "code": 200,
+      "length": 9155,
+      "ms": 61,
+      "sha": "33076cf1429fdb8ca3bb194a8eb878be98cb669a06a5a74108fa789a8fa09fa8"
+    },
+    {
+      "code": 200,
+      "length": 9155,
+      "ms": 11,
+      "sha": "c7f68702b304ec408c60a25eeb7d70280ac71d647dfc0fdc3872e317d27ad065"
+    },
+    {
+      "code": 200,
+      "length": 9164,
+      "ms": 90,
+      "sha": "418c39b9e9033adeab220fc994231ef8a909c28dee01f92d80999ffc0e2731a5"
+    },
+    {
+      "code": 200,
+      "length": 9164,
+      "ms": 113,
+      "sha": "e29c71487f0f8b26b3b304c19487e282a22c7276c641890c57e177c158582ffb"
+    },
+    {
+      "code": 200,
+      "length": 9164,
+      "ms": 10,
+      "sha": "b622f1814bcd17f78c7d2e952529268a567cb76f365a37066ab8911f5648c1e3"
+    },
+    {
+      "code": 200,
+      "length": 9164,
+      "ms": 24,
+      "sha": "9fb2a7bd4337641b2856f88ece301cca3c31637aabb23452739dfd277d984ef8"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 13,
+      "sha": "a9891276a0899e3aa913bf3e120145ca28e1fac8518093a50b30cd909a5ddbd5"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 28,
+      "sha": "01b078e088c270e8dd41c0bdaa79988abf5d381fd5475dab04dd38db90632ae0"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 19,
+      "sha": "2958d5f16aee24e462f0625d074a7b4f561c022e22d42255c8e797f548a52d1a"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 6,
+      "sha": "069040eebbc7b05e23b4e26e01ad70bb7e222ff87d9a61ccc1943d396d48e84c"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 4,
+      "sha": "3d48443709e53a4ff067660273b42c4645c5eb3b77ae569ba260f7e9243bd790"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 10,
+      "sha": "f2b721cd34ac5db1e7a3ecadf80308f81f413c9ce7c7b172f6838958c59a2353"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 12,
+      "sha": "ca36e239a0f68874204dd9f7761e03589e6c7899e7a3dafc557ed46afbaef0ba"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 10,
+      "sha": "1f6e50665fcb69d04d02bd7d9bee4c61bfdc429efc4905b49a797ef61abb1bb7"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 4,
+      "sha": "a1d4f7c04170a22e70b4f65ea378a630c3996b0d264224c42bf2c58d669ca6f3"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 4,
+      "sha": "de72ae9e92e7c758d52ac8eea989455601a121b11a034f46a48c1d34e5e067fe"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 10,
+      "sha": "204440867922daff38060b158bbbdb35d8ef6f7b4dce4a70a4f8d661125e2e42"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 5,
+      "sha": "ad9c12fcc956c3bbe89006f18c4e23ae12875c45f7bc5932867c82ac96d3739f"
+    },
+    {
+      "code": 200,
+      "length": 9174,
+      "ms": 10,
+      "sha": "ac2b438b828601bf2e4b75bb120d94e9bf5981709e8d8aacdb0375e172906c09"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 6,
+      "sha": "21c8bb149980d3d7a4bdafc157773ff51d107a418e9e7081ee36cef890d8cbb9"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 3,
+      "sha": "e60cd36d74be08e5d114c1c8826e9e50a7123d05e42b66232b4e0d267f233433"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 16,
+      "sha": "51cac3d78a9de65e71c073f4c99e21ebf92de7870099b9f66b1756ea79eeb4fa"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 5,
+      "sha": "30212c50b1e1ecd8ae453e671455ada0a5c293675f5db3dc4fc7b61deea4cb05"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 15,
+      "sha": "6852e07c30e2de7216c48b95b8cb4e7f02f098b1a293adeb33c3f470f295080a"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 10,
+      "sha": "f3303d78c984efe0272b5c0f647ac0c3c46b3cdc9439553587ae54574d3fa2a9"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 3,
+      "sha": "d13804d3a4fa73ec153bbd9007ede961bc305973e5a0283d8cd144d2dc59654d"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 13,
+      "sha": "7713dd0407f4a8e23d18bcd6d0bb71aeb930f6cf682fa3150425321f1d9711ce"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 8,
+      "sha": "b5a75a9fddfb365d8c334dbfd3bf53d4acf63691a17a2935607c435a6a8b12cd"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 13,
+      "sha": "970d5ffc9c54e10058b22eeb7e0dd53c6a5d86d7daec8d12411670967d5c7eb7"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 15,
+      "sha": "e47f76394003beb706efe6451590c97f280040f5ffe1edcbcee1cfab34ec0f55"
+    },
+    {
+      "code": 200,
+      "length": 9178,
+      "ms": 20,
+      "sha": "60e7f7a2991cfa6747b2a3ff2ef54a68c6d69b00e79ceeb17d9a3b3cdfcae772"
+    }
+  ],
+  "http": {
+    "code": 200,
+    "length": 263365,
+    "ms": 9012,
+    "sha": "121fe1be3b7862b57c58efd48a22e458a6ab2a44dd4e7b867b7fd6d75cc67aef"
+  },
+  "counts": {
+    "继承": 2,
+    "通过": 4,
+    "未通过": 2,
+    "部分完成": 16
+  },
+  "points": [
+    {
+      "id": "S1-K1",
+      "status": "继承",
+      "reason": "WB-122 / WB-128 已按同一原条件闭合，本轮真实复算一致，不重复开发"
+    },
+    {
+      "id": "S1-K2",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：合法源实时主备热备接通与回切真实结果（生产实时主备实际接通（notProductionLive=false 且 activeProductionRecompute=true）；实测={\"notProductionLive\":true,\"activeProductionRecompute\":false,\"livePacketRows\":0}）"
+    },
+    {
+      "id": "S1-K3",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：原消费者失败单列（真实带分模型事件缺失如实登记）（取得真实带原模型分数的雷达事件并完成原消费者评分准入；实测={\"status\":\"not-evaluable\",\"totalScore\":null,\"factorSum\":null,\"reason\":\"无真实带原模型分数的雷达事件\"}）；旧报价不以 GET 时点变新（真实回包新鲜度语义）（真实同批回包 live=true 且非 stale，旧值撤权由原消费者执行；实测={\"packetRows\":5,\"liveRows\":0,\"staleRows\":5,\"inconsistentPrices\":0}）"
+    },
+    {
+      "id": "S2-K1",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：PIT 全市场名册与总市值/流通/金额单位真实字段（真实 PIT 全市场名册与总市值/流通/成交额（元）逐票可核；实测={\"symbols\":24,\"barsWithAmount\":0,\"barsWithMarketCap\":0,\"pitRosterArchive\":8,\"pitRosterField\":\"archive has no daily PIT market-cap/float/amount columns\"}）；独立上游/许可/数据用途与历史补齐真实调用（同花顺官方日K备用源实际调用与访问权限真实回执；实测={\"provider\":\"sina-cn-marketdata\",\"priceAdjustment\":{\"mode\":\"unadjusted\",\"provider\":\"sina-cn-marketdata\"},\"backupSource\":\"真实运行 V6_BO/src/core/intraday-quote-runtime.cjs；主源=WB-122 已落盘新浪不复权日线（无同批分钟即时价），备用源=WB-125 落盘腾讯免费分时 484 根交易时段分钟行情；超时记录取自 09:30 隔离进程原始三轮档案 errors；盘后重复采样用于同页同值去重验证。全部为离线真实历史交易时段重放，不冒充生产实时/集合竞价/双端验收。\",\"tonghuashunRealCallReceipts\":0}）"
+    },
+    {
+      "id": "S2-K2",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：进程崩溃/断电/磁盘权限冲突后真实恢复接续（数据、任务、账户、通知不串）（真实恢复演练回执、refresh nextAt/lastSuccessfulAt 来自真实调度且任务不重复；实测={\"crashRecoveryArchive\":null,\"powerLossRecoveryArchive\":null,\"permissionConflictRecoveryArchive\":null,\"refreshNextAt\":null,\"refreshLastSuccessfulAt\":null,\"liveVerification\":false}）"
+    },
+    {
+      "id": "S2-K3",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：六大策略/14条件/36规则/22池→风险→原卡片同批链路真实回包（同批回包覆盖全市场原 10 分钟门与重点 15 秒门且落原卡片；实测={\"distinctCodesInPackets\":1,\"coverage\":\"5577/5582\",\"contracts\":42,\"fullChainSameBatchReceipt\":null,\"tenMinuteAllMarketGate\":null,\"fifteenSecondKeyGate\":null}）"
+    },
+    {
+      "id": "S3-K1",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：真实 refresh nextAt/lastSuccessfulAt 与重试状态（nextAt/lastSuccessfulAt 为真实调度数字时点而非虚构倒计时；实测={\"nextAt\":null,\"lastSuccessfulAt\":null,\"liveVerification\":false,\"displaySessionReplay\":1797768000000}）"
+    },
+    {
+      "id": "S3-K2",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：429/优先级/取消/半开探针/并发/崩溃/断电/权限冲突逐类真实注入与恢复接续（上述故障逐类真实注入并有恢复接续不重复/不串号回执；实测={\"injected429\":0,\"timeoutInjected\":2,\"priorityAndCancel\":0,\"halfOpenProbe\":0,\"concurrency\":0,\"crash\":0,\"powerLoss\":0,\"permissionConflict\":0,\"faultInjectionReceiptHits\":1,\"recoveryContinuationReceipt\":null}）"
+    },
+    {
+      "id": "S3-K3",
+      "status": "通过",
+      "reason": "原业务完成条件逐项由真实运行时/原模块/真实回包结果满足"
+    },
+    {
+      "id": "S4-K1",
+      "status": "继承",
+      "reason": "执行书第二节第4项明确直接继承 WB-128 成果，本轮真实复算一致"
+    },
+    {
+      "id": "S4-K2",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：原风险配置边界与真实负例（最大回撤暂停/最大日亏损阈值实际生效）（阈值非 null 且真实负例验证交易受限/滑点/停牌/公司行动；实测={\"riskGate\":{\"paused\":false,\"reasons\":[],\"drawdownPct\":10.488352508027265,\"dailyLossPct\":1.7849654642861355},\"maxDrawdownPausePct\":null,\"maxDailyLossPausePct\":null,\"riskNegativeCaseReceiptHits\":0,\"negativeCaseReceipt\":null,\"slippageConstraint\":null,\"suspensionAndCorporateAction\":null}）"
+    },
+    {
+      "id": "S4-K3",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：预注册冻结样本外/滚动多行情/成本压力真实执行结果（全市场原条件下预注册冻结样本外、滚动多行情与成本压力真实结果；实测={\"symbols\":24,\"sampleDays\":109,\"preregistrationReceiptHits\":0,\"preregisteredHoldoutReceipt\":null,\"rollingMultiRegimeReceipt\":null,\"costStressReceipt\":null}）"
+    },
+    {
+      "id": "S5-K1",
+      "status": "未通过",
+      "reason": "原业务完成条件未满足：POOL01–POOL22 逐项真实接口回执与契约联调（22 池逐项真实联调行/接口回执且 mismatches=0；实测={\"pools\":22,\"withLinkageRows\":0,\"mismatchesTotal\":0,\"withRealInterfaceEvidence\":3,\"withProductionReadOnlyReceipt\":3}）；六大策略/14条件/36规则/22池原消费者真实接线与缺数据拒绝准入（原消费者逐项真实接线且缺数据真实拒绝准入回执；实测={\"rulesInBrowserReview\":[36,36,36],\"coverage\":\"5577/5582\",\"consumerWiringReceiptHits\":0,\"originalConsumerWiringReceipt\":null,\"missingDataAdmissionReceipt\":null}）"
+    },
+    {
+      "id": "S5-K2",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：第五因子真实成交额（元）与复权/时点证据、原业务因子不错误投影（amihud 取得合法真实额源且原因子注册/消费者接线，公开公式不冒充原业务分数；实测={\"amihudFiniteValues\":0,\"unavailableReason\":\"ACTUAL_CNY_AMOUNT_REQUIRED\",\"diagnosticProjectionOnly\":true,\"originalFactorRegistryWiring\":null,\"realCnyAmountSource\":null}）"
+    },
+    {
+      "id": "S5-K3",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：残差 IC/消融净收益/稳定性/多市场阶段证实独立增益（原条件下证实独立增益（否则如实不通过、不晋级）；实测={\"provenIncrementalGain\":0,\"promoted\":0,\"symbols\":24,\"multiRegimeResidualIcReceipt\":null,\"ablationNetGainReceipt\":null,\"tradabilityReceipt\":null}）"
+    },
+    {
+      "id": "S6-K1",
+      "status": "通过",
+      "reason": "原业务完成条件逐项由真实运行时/原模块/真实回包结果满足"
+    },
+    {
+      "id": "S6-K2",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：真实成熟标签/预注册/独立影子试验与审批逐日留账（持久原试验记录、成熟标签>0、真实预注册与批准/拒绝留账；实测={\"forwardLabelsMatured\":23544,\"proposals\":436,\"promoted\":0,\"persistentTrialRecords\":null,\"preregistrationReceipts\":null,\"approvalDecisions\":null}）"
+    },
+    {
+      "id": "S6-K3",
+      "status": "通过",
+      "reason": "原业务完成条件逐项由真实运行时/原模块/真实回包结果满足"
+    },
+    {
+      "id": "S7-K1",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：实际调用图/缓存/多定时器/重复请求/生命周期与性能实测后再去重（真实调用图与性能实测结果先于去重执行；实测={\"realCallGraph\":null,\"duplicateTimers\":null,\"performanceMeasuredBeforeDeduplication\":null,\"rollbackStateProtected\":null,\"callGraphPerformanceReceiptHits\":0}）"
+    },
+    {
+      "id": "S7-K2",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：真实浏览器/页面字段逐卡核对结果（40 卡页面字段零 missing 且真实现场核验已执行；实测={\"cards\":40,\"ok\":142,\"missing\":128,\"coverage\":\"5577/5582\",\"widths\":[1440,390],\"liveVerification\":false}）；独立凤凰定版网页真实请求/响应与 DOM 操作场景（同候选隔离环境真实网页请求/回包→页面字段→DOM 操作逐项结果；实测={\"contractRows\":42,\"frontendFieldsChecked\":151,\"mismatches\":0,\"phoenixFrontendFieldPathsCompared\":true,\"domOperationReceipts\":null,\"threeSwitchAndCrossDayReceipts\":null,\"dualWidthTouchReceipts\":null,\"domOperationReceiptHits\":0}）"
+    },
+    {
+      "id": "S7-K3",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：同批同股同值真实回包逐字段比价且非 stale（真实同批回包零价格不一致且全部 live=true、非 stale；实测={\"packetRows\":5,\"contracts\":4,\"codes\":1,\"batches\":1,\"inconsistentPrices\":0,\"liveRows\":0,\"staleRows\":5}）；真实业务消费者（采集/策略发布/池更新/风险/复盘/调度）接线（六类原消费者真实接入唯一实时业务调用链；实测={\"liveCollectionConsumer\":null,\"strategyPublishConsumer\":null,\"poolUpdateConsumer\":null,\"riskConsumer\":null,\"reviewConsumer\":null,\"schedulerConsumer\":null,\"notProductionLive\":true,\"liveBusinessConsumerReceiptHits\":0}）"
+    },
+    {
+      "id": "S8-K1",
+      "status": "通过",
+      "reason": "原业务完成条件逐项由真实运行时/原模块/真实回包结果满足"
+    },
+    {
+      "id": "S8-K2",
+      "status": "部分完成",
+      "reason": "原业务完成条件未满足：106 项条件分类真实纠正（不再 96/9/1 套用）（逐编号原标准真实重分类并解除可自主完成项；实测={\"verdictCounts\":{\"owner-action-required\":96,\"future-real-event-required\":9,\"external-authorization-required\":1},\"remainingByVerdict\":{\"owner-action-required\":96,\"future-real-event-required\":9,\"external-authorization-required\":1},\"perNumberReclassificationReceiptHits\":1,\"correctedItems\":106,\"newClassificationCounts\":{\"autonomous\":106,\"ownerOnly\":69,\"naturalWindow\":56},\"rejectedLegacyBuckets\":{\"owner现场读屏96\":false,\"未来事件9\":false,\"外部授权1\":false,\"reason\":\"禁止继续套用 96 本人现场读屏/9 未来/1 外部；SYS46 真实 60 交易日观察不能读屏代替，SYS45 镜像配置不能签字代替，其他数据/工程/接口/研究项不得统一归本人操作\"},\"noLegacyBuckets\":106,\"autonomousProgress\":18,\"noAutonomousProgress\":88,\"formalSignoffCount\":0,\"aggregateCrossCheck\":{\"source\":\"fayo-wb125-per-item-remaining-update-20261226.json\",\"totalRemaining\":106,\"thisRoundProgressCount\":18,\"retainedNoAutonomousProgressCount\":88,\"trueRemainingUnchanged\":true,\"trueRemainingNote\":\"106 项均未取得正式签收或授权现场取证，真正剩余仍为 106 项；其中 18 项从「待开发/待证据」推进到「已实现运行时 + 离线真实重放，待授权现场取证」\",\"progressIdsMatch\":true,\"countsMatch\":true},\"withFiveMethodsAndHits\":106}）"
+    },
+    {
+      "id": "S8-K3",
+      "status": "未通过",
+      "reason": "原业务完成条件未满足：现有免费 Linux ubuntu-24.04/Node22 真实 CI 结果（完整 Linux 回归真实 success 且 TAP 零失败（覆盖全部既有测试，非仅 3 个被阻塞文件）；实测={\"runId\":51797345946,\"conclusion\":\"success\",\"runnerOs\":\"Ubuntu 24.04.5 LTS (ubuntu-24.04)\",\"node\":\"22\",\"flock\":\"/usr/bin/flock\",\"tap\":{\"tests\":15,\"pass\":15,\"fail\":0,\"cancelled\":0,\"skipped\":0,\"todo\":0,\"durationMs\":1978.915143},\"windowsBlockedTests\":3}）；C03/C37 本地真实回归与逐提交真实执行凭证（本地真实回归零失败且逐提交执行凭证齐备；实测={\"localRegression\":[{\"id\":\"C03\",\"tests\":40,\"pass\":33,\"fail\":7},{\"id\":\"C37\",\"tests\":86,\"pass\":62,\"fail\":24}],\"totalFail\":31,\"linuxRegression\":{\"runner\":\"现有免费 GitHub Linux CI（ubuntu-24.04，零新增费用/服务器）\",\"V6CI\":{\"runId\":51753896924,\"verify\":\"success\",\"verifyWeb\":\"success\",\"draftPreflight\":\"passed\"},\"UIBrowserGeometry\":{\"runId\":51753896969,\"conclusion\":\"success\"},\"ReleaseGateQuiescenceGuard\":{\"runId\":51753897027,\"conclusion\":\"success\"},\"PerCommitSmoke\":{\"runId\":51753891527,\"headReceipt\":\"per-sha-cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1 = success\",\"perCommitEvidence\":\"success\",\"select\":\"success\"},\"classification\":\"C03/C37 的 0700/0600、flock 及 symlink/EPERM 类失败在 Linux 主门禁复验下确认为环境差异；失败不计通过、不提前认定 C03/C37 完成，正式签收交阿音按原验收门裁定。\"},\"perCommitSmoke\":{\"file\":\"docs/validation/wb120-per-commit-smoke-20261225.json\",\"range\":{\"from\":\"29f1d797387e15aa84e196357ae75f5411fe2a27\",\"to\":\"cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1\",\"parentChain\":\"first-parent\"},\"commitCount\":11,\"executedSmokeCount\":4,\"totals\":{\"pass\":421,\"fail\":6,\"skipped\":0,\"syntaxChecked\":8,\"jsonParsed\":21},\"failureClassification\":\"6 项为冻结常量组合中已登记的 3 项 git show HEAD 自指基线漂移门（分别在 07e070a5 与 e9bbf7d9 两个提交触达的测试组合中出现），非本批引入；不降低门禁、不虚假签收\",\"statusPolicy\":\"本地真实执行证据；不发布/不伪造 GitHub 提交状态。V6 PR Commit Coverage 的 missing-smoke-status 属合并历史结构性缺口，仍交阿音裁定。\"}}）；真实原入口/角色/双端真机与最终上线验收（授权边界）（仅在所有者另行批准后取得真机/实发/上线现场结果；实测={\"widths\":[1440,390],\"liveVerification\":false,\"roleProbe\":{\"executed\":true,\"route\":\"/api/fayo/phoenix-contract?id=C03\",\"viewStatus\":403,\"viewCode\":\"PERMISSION_DENIED\",\"viewData\":null,\"editStatus\":200,\"editContracts\":1,\"archiveBacked\":false},\"realDeviceReceipts\":null,\"realNotificationDeliveryReceipts\":null,\"productionDeploymentReceipts\":null,\"realDeviceSignoffReceiptHits\":0}）"
+    }
+  ],
+  "restoration": {
+    "id": "S6-K3",
+    "phase": "S6",
+    "acceptanceObject": "策略动态评价、影子权重与真实回滚（隔离实际恢复并核数据和预算不丢）、正式权重不变、无外部大模型依赖",
+    "source": "《统一最终执行书》第二节第3项「版本链指针存在不证明可回滚，必须隔离实际恢复并核数据和预算不丢」；第三节阶段⑥「只有研究候选自动评估，正式权重/规则/门槛不自行变化」",
+    "predicate": "隔离实际恢复演练并核数据与试验预算不丢；正式权重/阈值真实未改；断外网仍可从已存冻结档运行",
+    "resultSource": "VERIFY.dailyLearning() 版本链真实结果 + learningLoop() 冻结信号/影子权重真实输出 + disaster-recovery 恢复后独立进程复算原日报与试验预算",
+    "status": "通过",
+    "reason": "原业务完成条件逐项由真实运行时/原模块/真实回包结果满足",
+    "inheritedFrom": null,
+    "conditionsMet": 2,
+    "conditionsTotal": 2,
+    "conditions": [
+      {
+        "name": "正式权重/阈值真实未改、冻结信号可离线运行",
+        "kind": "runtime-computation",
+        "observed": {
+          "productionWeightsChanged": false,
+          "retiredFormalFactors": 0,
+          "frozenCohortSignals": 24,
+          "externalLlmDependency": false,
+          "proposals": 0,
+          "promoted": 0
+        },
+        "required": "正式权重与正式因子真实未改且离线可用",
+        "met": true,
+        "evidence": [
+          {
+            "file": "fayo-wb128-real-verification-20261226.json",
+            "exists": true,
+            "bytes": 2347622,
+            "sha256": "312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5"
+          }
+        ]
+      },
+      {
+        "name": "隔离真实恢复演练并核数据与预算不丢",
+        "kind": "real-run-recovery",
+        "observed": {
+          "rollbackAvailable": true,
+          "versionChainHead": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+          "isolatedRestoreReceiptHits": 1,
+          "isolatedRestoreExecuted": true,
+          "dataAndBudgetIntactAfterRestore": true,
+          "restore": {
+            "scope": "isolated-offline-learning-restore-v1",
+            "checkpoint": "2026-10-27",
+            "head": "2026-12-25",
+            "records": 114,
+            "historicalTrials": 3,
+            "retainedTrials": 5,
+            "remainingTrials": 1,
+            "days": 109,
+            "bars": 9336
+          }
+        },
+        "required": "实际隔离恢复而非仅版本链指针存在",
+        "met": true,
+        "evidence": [
+          {
+            "file": "fayo-1151-browser/learning-restore.json",
+            "exists": true,
+            "bytes": 8302,
+            "sha256": "117eb6df2d5c1c460a78636f5f025b273bccaf697bc0ba921eb51e1fa1bd252d"
+          },
+          {
+            "file": "fayo-wb122-real-market-input-20261225.json",
+            "exists": true,
+            "bytes": 1966187,
+            "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      "fayo-wb128-real-verification-20261226.json",
+      "fayo-1151-browser/learning-restore.json",
+      "fayo-wb122-real-market-input-20261225.json"
+    ],
+    "method": "真实运行时/原模块实际计算或真实回包结果判定；存在/计数/哈希/状态字段/常量 true/自报 passed 均不单独作通过判据"
+  },
+  "second": {
+    "code": 200,
+    "length": 27183,
+    "ms": 9027,
+    "sha": "99b5ceb38be1b49d6bf0307724cd76871654b97c0606d378b8a1be8ccceb1b3f"
+  },
+  "summary": {
+    "code": 200,
+    "length": 27456,
+    "ms": 515,
+    "sha": "e0c493ad008af7dfb7e0c36f9c947e66a52d59f18918b75fb55d3794f5c58053"
+  },
+  "substantive": {
+    "counts": {
+      "继承": 2,
+      "通过": 4,
+      "未通过": 2,
+      "部分完成": 16
+    },
+    "total": 24,
+    "closed": 6,
+    "remaining": 18,
+    "checkpoints": [
+      {
+        "id": "S1-K1",
+        "status": "继承"
+      },
+      {
+        "id": "S1-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S1-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S2-K1",
+        "status": "部分完成"
+      },
+      {
+        "id": "S2-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S2-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S3-K1",
+        "status": "部分完成"
+      },
+      {
+        "id": "S3-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S3-K3",
+        "status": "通过"
+      },
+      {
+        "id": "S4-K1",
+        "status": "继承"
+      },
+      {
+        "id": "S4-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S4-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S5-K1",
+        "status": "未通过"
+      },
+      {
+        "id": "S5-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S5-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S6-K1",
+        "status": "通过"
+      },
+      {
+        "id": "S6-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S6-K3",
+        "status": "通过"
+      },
+      {
+        "id": "S7-K1",
+        "status": "部分完成"
+      },
+      {
+        "id": "S7-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S7-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S8-K1",
+        "status": "通过"
+      },
+      {
+        "id": "S8-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S8-K3",
+        "status": "未通过"
+      }
+    ],
+    "formallyAcceptedNew": 0
+  },
+  "editNoArchive": {
+    "code": 503,
+    "length": 87,
+    "ms": 3,
+    "sha": "c39d94bc35e283b0f7062ef5e2833e9f7b10d48d23f66bcfaf61d6d5e682fcf8",
+    "error": "ARCHIVE_UNAVAILABLE"
+  },
+  "viewerNoArchive": {
+    "code": 403,
+    "length": 217,
+    "ms": 5,
+    "sha": "d138cf5be33cc3d3d48aaa9e2beb19b455b325c90adbe3fddf9471a06b8dbbaf",
+    "error": "PERMISSION_DENIED"
+  }
+}

@@ -1,0 +1,454 @@
+# 前端接线第十六批（423条第五轮收尾：模块08通知8/12验收交付4/全423四态总清单）
+
+- 统一分支 feat/muse-frontend-wiring-20261218、PR #1149 草稿，423条全部同一分支。不合并、不部署、不真实账户/通知。
+- 文件边界：仅 muse-wiring-batch16.mjs、muse-wiring-preview.html、muse-wiring-batch16.test.mjs 与本凭据。
+
+## 本批完成（前端视图层，不签正式验收）
+- 模块08 8条：C11/FD013-FD017/FN050/RT048，pushLogView 受理/拒绝/超时/未知/终端确认分列、未知不算成功、去重、敏感键不输出、count不一致保留原值标记、查看角色不请求（GET E）。
+- 模块12 4条：REPORT03/04/08/11 以四态总清单+reportView计数绑定，真实双端/逐卡验收待主工程联检不冒充。
+
+## 全423四态总清单（剩余 117 条非已完成视图层）
+- 已完成视图层 306 / 待验证 28 / 待后台 89 / 未开发 0，合计 423。
+- 口径：只读GET类已绑视图=已完成视图层；POST写/敏感开启待主工程=待后台；ACT/UI/REPORT需真实双端或逐卡验收=待验证；无未开发。正式签收归主工程独立审查。
+
+### 模块04
+- [已完成视图层] FN011 strategyStats · 原策略比较统计 GET /api/reference-strategy-stats
+- [已完成视图层] C20 策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率
+- [已完成视图层] C29 36 规则 · 各规则观察记录与正式选股分列，未运行、无证据和零命中分列
+- [已完成视图层] EV02 十四条件逐条准入与排除证据
+- [已完成视图层] EV03 36规则逐条展示与独立判据
+- [已完成视图层] FN018 strategyDashboard · 策略仪表盘 GET /api/strategy/dashboard
+- [已完成视图层] RT052 /api/reference-strategy-stats 路由权限及异常边界 GET V
+- [已完成视图层] RT101 /api/strategy/dashboard 路由权限及异常边界 GET V
+### 模块05
+- [待后台] FN078 capture · 采集同股历史 POST /api/research/observe-stock
+- [待后台] FN086 publicContext · 读取公共上下文 POST /api/research/public-context
+- [待后台] FN087 linkedIntelligence · 联动研究 POST /api/research/linked-intelligence
+- [已完成视图层] FD024 C06 GET /api/kline rows[].volume
+- [已完成视图层] FD027 C06 GET /api/kline hasMore
+- [已完成视图层] FD028 C06 GET /api/kline nextEnd
+- [已完成视图层] FD030 C06 GET /api/kline dataQuality.learningEligible
+- [已完成视图层] FD032 C06 GET /api/kline dataQuality.amountMethod
+- [已完成视图层] FN085 stockMemory · 个股研究记忆 GET /api/research/stock-memory
+- [已完成视图层] C05 全局搜索 · 保留六位代码前导零，快速连搜只显示最后一次的结果
+- [已完成视图层] C06 个股详情 · 日线与标注按所选日期对齐。无成交量或资金流保持未知，只读不展示私有成交
+- [已完成视图层] C40 证据工作台与深度研究 · 提供代码、日期和实际模式，区分长任务超时和查无证据，确认回包归属后展示
+- [已完成视图层] EV07 策略证据工作台切股清空，按股、日、场景匹配
+- [已完成视图层] EV13 分时与历史图表逐点取值及来源追踪
+- [已完成视图层] FD025 C06 GET /api/kline rows[].amount
+- [已完成视图层] FD046 C06 GET /api/analyze flowWhy
+- [已完成视图层] FD090 C24、C40 GET /api/research/evidence-workbench ok
+- [已完成视图层] FD091 C24、C40 GET /api/research/evidence-workbench result
+- [已完成视图层] FD092 C24、C40 GET /api/research/evidence-workbench result.templates[]
+- [待后台] FD093 C24、C40 POST /api/research/evidence-workbench ok
+- [待后台] FD094 C24、C40 POST /api/research/evidence-workbench result
+- [待后台] FD095 C24、C40 POST /api/research/evidence-workbench result.templates[]
+- [已完成视图层] FN015 marks · K线策略标记/指定日解释 GET /api/kline-marks
+- [已完成视图层] FN079 captureRead · 读取同股历史 GET /api/research/stock-observations
+- [已完成视图层] FN080 captureStatus · 采集队列状态 GET /api/research/stock-observation-status
+- [已完成视图层] FN084 newsEvidence · 新闻证据 GET /api/research/news-evidence
+- [已完成视图层] RT022 /api/kline 路由权限及异常边界 GET V
+- [已完成视图层] RT076 /api/research/news-evidence 路由权限及异常边界 GET E
+- [已完成视图层] RT084 /api/research/stock-memory 路由权限及异常边界 GET E
+- [已完成视图层] RT085 /api/research/stock-observation-status 路由权限及异常边界 GET E
+- [已完成视图层] RT086 /api/research/stock-observations 路由权限及异常边界 GET E
+- [已完成视图层] RT096 /api/signals/evidence 路由权限及异常边界 GET E
+### 模块03
+- [已完成视图层] POOL19 19 涨停图谱 · 智能选股→22池目录→涨停图谱详情（七大聚合亦可达）
+- [已完成视图层] C03 机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分
+- [已完成视图层] EV08 无行池区分没运行、未判及有效零命中
+- [已完成视图层] EV09 学习池13和全市场池14补充模型和学习档案
+- [已完成视图层] EV10 系统精选518/55输入与失效隔离追踪
+- [已完成视图层] EV12 接力05、06、07分开核对真实封单和晋级
+- [已完成视图层] FD116 C03 GET /api/shortline candidates[]
+- [已完成视图层] FD117 C03 GET /api/shortline generatedAt
+- [已完成视图层] FD118 C03 GET /api/shortline timing
+- [已完成视图层] FD119 C03 GET /api/shortline cycle
+- [已完成视图层] FD120 C03 GET /api/shortline marketFrozen
+- [已完成视图层] FD121 C03 GET /api/shortline freezeUnavailable
+- [已完成视图层] FD122 C03 GET /api/shortline snapshotRetained
+- [已完成视图层] FD123 C03 GET /api/shortline snapshotDay
+- [已完成视图层] FD167 C03 GET /api/v6/matches snapshotId
+- [已完成视图层] FD168 C03 GET /api/v6/matches totalScanned
+- [已完成视图层] FD169 C03 GET /api/v6/matches totalStocks
+- [已完成视图层] FD170 C03 GET /api/v6/matches totalSignals
+- [已完成视图层] FD171 C03 GET /api/v6/matches hasMore
+- [已完成视图层] FD172 C03 GET /api/v6/matches nextCursor
+- [已完成视图层] FD173 C03 GET /api/v6/matches items[]
+- [已完成视图层] FD174 C03 GET /api/v6/matches items[].hit[].id
+- [已完成视图层] FD175 C03 GET /api/v6/matches items[].hit[].text
+- [已完成视图层] FD176 C03 GET /api/v6/matches completeForScope
+- [已完成视图层] FD177 C03 GET /api/v6/matches liveCertified
+- [已完成视图层] FD178 C03 GET /api/quant-picks items[]
+- [已完成视图层] FD179 C03 GET /api/quant-picks count
+- [已完成视图层] FD180 C03 GET /api/quant-picks boardFallback
+- [已完成视图层] FD181 C03 GET /api/quant-picks note
+- [已完成视图层] FD182 C03 GET /api/quant-picks items[].currentCardObservation.quote
+- [已完成视图层] FD183 C03 GET /api/quant-picks marketFrozen
+- [已完成视图层] FD184 C03 GET /api/quant-picks freezeUnavailable
+- [已完成视图层] FD185 C03 GET /api/quant-picks snapshotRetained
+- [已完成视图层] FD186 C03 GET /api/quant-picks snapshotDay
+- [待后台] FD187 C03 POST /api/quant-picks items[]
+- [待后台] FD188 C03 POST /api/quant-picks count
+- [待后台] FD189 C03 POST /api/quant-picks boardFallback
+- [待后台] FD190 C03 POST /api/quant-picks note
+- [待后台] FD191 C03 POST /api/quant-picks items[].currentCardObservation.quote
+- [待后台] FD192 C03 POST /api/quant-picks marketFrozen
+- [待后台] FD193 C03 POST /api/quant-picks freezeUnavailable
+- [待后台] FD194 C03 POST /api/quant-picks snapshotRetained
+- [待后台] FD195 C03 POST /api/quant-picks snapshotDay
+- [已完成视图层] FD196 C03 GET /api/auction-resonance items[]
+- [已完成视图层] FD197 C03 GET /api/auction-resonance count
+- [已完成视图层] FD198 C03 GET /api/auction-resonance boardFallback
+- [已完成视图层] FD199 C03 GET /api/auction-resonance note
+- [已完成视图层] FD200 C03 GET /api/auction-resonance items[].currentCardObservation.quote
+- [已完成视图层] FD201 C03 GET /api/auction-resonance marketFrozen
+- [已完成视图层] FD202 C03 GET /api/auction-resonance freezeUnavailable
+- [已完成视图层] FD203 C03 GET /api/auction-resonance snapshotRetained
+- [已完成视图层] FD204 C03 GET /api/auction-resonance snapshotDay
+- [待后台] FD205 C03 POST /api/auction-resonance items[]
+- [待后台] FD206 C03 POST /api/auction-resonance count
+- [待后台] FD207 C03 POST /api/auction-resonance boardFallback
+- [待后台] FD208 C03 POST /api/auction-resonance note
+- [待后台] FD209 C03 POST /api/auction-resonance items[].currentCardObservation.quote
+- [待后台] FD210 C03 POST /api/auction-resonance marketFrozen
+- [待后台] FD211 C03 POST /api/auction-resonance freezeUnavailable
+- [待后台] FD212 C03 POST /api/auction-resonance snapshotRetained
+- [待后台] FD213 C03 POST /api/auction-resonance snapshotDay
+- [已完成视图层] FD214 C03 GET /api/preseal day
+- [已完成视图层] FD215 C03 GET /api/preseal sealedN
+- [已完成视图层] FD216 C03 GET /api/preseal preN
+- [已完成视图层] FD217 C03 GET /api/preseal preRate
+- [已完成视图层] FD218 C03 GET /api/preseal items[].code
+- [已完成视图层] FD219 C03 GET /api/preseal items[].via
+- [已完成视图层] FD220 C03 GET /api/preseal items[].result
+- [已完成视图层] FD221 C03 GET /api/preseal marketFrozen
+- [已完成视图层] FD222 C03 GET /api/preseal freezeUnavailable
+- [已完成视图层] FD223 C03 GET /api/preseal snapshotRetained
+- [已完成视图层] FD224 C03 GET /api/preseal snapshotDay
+- [已完成视图层] FD225 C03 GET /api/intraday-strong items[]
+- [已完成视图层] FD226 C03 GET /api/intraday-strong count
+- [已完成视图层] FD227 C03 GET /api/intraday-strong boardFallback
+- [已完成视图层] FD228 C03 GET /api/intraday-strong note
+- [已完成视图层] FD229 C03 GET /api/intraday-strong items[].currentCardObservation.quote
+- [已完成视图层] FD230 C03 GET /api/intraday-strong marketFrozen
+- [已完成视图层] FD231 C03 GET /api/intraday-strong freezeUnavailable
+- [已完成视图层] FD232 C03 GET /api/intraday-strong snapshotRetained
+- [已完成视图层] FD233 C03 GET /api/intraday-strong snapshotDay
+- [待后台] FD234 C03 POST /api/intraday-strong items[]
+- [待后台] FD235 C03 POST /api/intraday-strong count
+- [待后台] FD236 C03 POST /api/intraday-strong boardFallback
+- [待后台] FD237 C03 POST /api/intraday-strong note
+- [待后台] FD238 C03 POST /api/intraday-strong items[].currentCardObservation.quote
+- [待后台] FD239 C03 POST /api/intraday-strong marketFrozen
+- [待后台] FD240 C03 POST /api/intraday-strong freezeUnavailable
+- [待后台] FD241 C03 POST /api/intraday-strong snapshotRetained
+- [待后台] FD242 C03 POST /api/intraday-strong snapshotDay
+- [已完成视图层] FD243 C03 GET /api/wash-trend items[]
+- [已完成视图层] FD244 C03 GET /api/wash-trend count
+- [已完成视图层] FD245 C03 GET /api/wash-trend boardFallback
+- [已完成视图层] FD246 C03 GET /api/wash-trend note
+- [已完成视图层] FD247 C03 GET /api/wash-trend marketFrozen
+- [已完成视图层] FD248 C03 GET /api/wash-trend freezeUnavailable
+- [已完成视图层] FD249 C03 GET /api/wash-trend snapshotRetained
+- [已完成视图层] FD250 C03 GET /api/wash-trend snapshotDay
+- [待后台] FD251 C03 POST /api/wash-trend items[]
+- [待后台] FD252 C03 POST /api/wash-trend count
+- [待后台] FD253 C03 POST /api/wash-trend boardFallback
+- [待后台] FD254 C03 POST /api/wash-trend note
+- [待后台] FD255 C03 POST /api/wash-trend marketFrozen
+- [待后台] FD256 C03 POST /api/wash-trend freezeUnavailable
+- [待后台] FD257 C03 POST /api/wash-trend snapshotRetained
+- [待后台] FD258 C03 POST /api/wash-trend snapshotDay
+- [已完成视图层] FN003 quant · 量化候选 GET /api/quant-picks
+- [已完成视图层] FN004 auction · 竞价共振 GET /api/auction-resonance
+- [已完成视图层] FN005 intraday · 盘中强势 GET /api/intraday-strong
+- [已完成视图层] FN006 wash · 洗盘趋势 GET /api/wash-trend
+- [已完成视图层] FN007 preseal · 封板前哨 GET /api/preseal
+- [已完成视图层] FN008 shortline · 短线速览 GET /api/shortline
+- [已完成视图层] FN009 matches · 全部命中分页 GET /api/v6/matches
+- [已完成视图层] POOL01 01 系统精选 · 智能选股→22池目录→系统精选详情（七大聚合亦可达）
+- [已完成视图层] POOL02 02 量化发现 · 智能选股→22池目录→量化发现详情（七大聚合亦可达）
+- [已完成视图层] POOL03 03 竞价引力 · 智能选股→22池目录→竞价引力详情（七大聚合亦可达）
+- [已完成视图层] POOL04 04 盘中动量 · 智能选股→22池目录→盘中动量详情（七大聚合亦可达）
+- [已完成视图层] POOL05 05 一进二 · 智能选股→22池目录→一进二详情（七大聚合亦可达）
+- [已完成视图层] POOL06 06 二进三 · 智能选股→22池目录→二进三详情（七大聚合亦可达）
+- [已完成视图层] POOL07 07 连板接力 · 智能选股→22池目录→连板接力详情（七大聚合亦可达）
+- [已完成视图层] POOL08 08 异动轨迹 · 智能选股→22池目录→异动轨迹详情（七大聚合亦可达）
+- [已完成视图层] POOL09 09 十四条件 · 智能选股→22池目录→十四条件详情（七大聚合亦可达）
+- [已完成视图层] POOL10 10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）
+- [已完成视图层] POOL11 11 全部命中 · 智能选股→22池目录→全部命中详情（七大聚合亦可达）
+- [已完成视图层] POOL12 12 趋势轨道 · 智能选股→22池目录→趋势轨道详情（七大聚合亦可达）
+- [已完成视图层] POOL13 13 形态前沿 · 智能选股→22池目录→形态前沿详情（七大聚合亦可达）
+- [已完成视图层] POOL14 14 全市场扫描 · 智能选股→22池目录→全市场扫描详情（七大聚合亦可达）
+- [已完成视图层] POOL15 15 稳态上行 · 智能选股→22池目录→稳态上行详情（七大聚合亦可达）
+- [已完成视图层] POOL16 16 小阳线 · 智能选股→22池目录→小阳线详情（七大聚合亦可达）
+- [已完成视图层] POOL17 17 蓄势池 · 智能选股→22池目录→蓄势池详情（七大聚合亦可达）
+- [已完成视图层] POOL18 18 补涨链 · 智能选股→22池目录→补涨链详情（七大聚合亦可达）
+- [已完成视图层] POOL20 20 洗盘观察 · 智能选股→22池目录→洗盘观察详情（七大聚合亦可达）
+- [已完成视图层] POOL21 21 封板前哨 · 智能选股→22池目录→封板前哨详情（七大聚合亦可达）
+- [已完成视图层] POOL22 22 短线信号 · 智能选股→22池目录→短线信号详情（七大聚合亦可达）
+- [已完成视图层] RT047 /api/preseal 路由权限及异常边界 GET E
+- [已完成视图层] RT095 /api/shortline 路由权限及异常边界 GET V
+- [已完成视图层] RT104 /api/v6/matches 路由权限及异常边界 GET V
+### 模块01
+- [已完成视图层] FD003 C01、C12 GET /api/diag ts
+- [已完成视图层] FD006 C01、C12 GET /api/diag financial
+- [已完成视图层] FD007 C01、C12 GET /api/diag notificationArchive.receiverDeliveryCertified
+- [已完成视图层] FD132 C01、C02、C17、C38 GET /api/state snapshotSchemaVersion
+- [已完成视图层] FD133 C01、C02、C17、C38 GET /api/state sessionRole
+- [已完成视图层] FD134 C01、C02、C17、C38 GET /api/state marketClock.day
+- [已完成视图层] FD135 C01、C02、C17、C38 GET /api/state marketClock.trading
+- [已完成视图层] FD136 C01、C02、C17、C38 GET /api/state snapshotDay
+- [已完成视图层] FD137 C01、C02、C17、C38 GET /api/state dashboard.observedAt
+- [已完成视图层] C01 刷新与时点状态胶囊 · 交易日、行情时点、收件时间分列，切后台再返回不能刷新旧时点
+- [已完成视图层] C12 检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致
+- [已完成视图层] C26 数据采集与研究证据 · 股票代码与 provider 同时提供。区分已有档案读取和主动采集、导入，核实影响
+- [已完成视图层] FD001 C01、C12 GET /api/diag ok
+- [已完成视图层] FD002 C01、C12 GET /api/diag at
+- [已完成视图层] FD004 C01、C12 GET /api/diag backoff
+- [已完成视图层] FD005 C01、C12 GET /api/diag dayGuard
+- [已完成视图层] FD138 C01、C02、C17、C38 GET /api/state dashboard.indices[]
+- [已完成视图层] FD139 C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio
+- [已完成视图层] FD140 C01、C02、C17、C38 GET /api/state dashboard.rows[]
+- [已完成视图层] FD141 C01、C02、C17、C38 GET /api/state opportunityRadar.items[]
+- [已完成视图层] FD142 C01、C02、C17、C38 GET /api/state external.items.margin.note
+- [已完成视图层] FD143 C01、C02、C17、C38 GET /api/state external.items.margin.rzBalance
+- [已完成视图层] FD144 C01、C02、C17、C38 GET /api/state external.items.margin.rqBalance
+- [已完成视图层] FD145 C01、C02、C17、C38 GET /api/state external.items.margin.totalBalance
+- [已完成视图层] FD146 C01、C02、C17、C38 GET /api/state external.items.margin.date
+- [已完成视图层] FD147 C01、C02、C17、C38 GET /api/state external.items.margin.partial
+- [已完成视图层] FD148 C01、C02、C17、C38 GET /api/state external.items.margin.sourceQuoteAt
+- [已完成视图层] FD149 C01、C02、C17、C38 GET /api/state closeSession
+- [已完成视图层] FD150 C01、C02、C17、C38 GET /api/state closeSession.cards
+- [已完成视图层] FD151 C01、C02、C17、C38 GET /api/state configRevisionHint
+### 模块02
+- [已完成视图层] FD162 C07、C38 GET /api/fast-stock-moves/watch limit
+- [已完成视图层] EV11 异动3006候选的批次与汇总时效核对
+- [已完成视图层] FD159 C07、C38 GET /api/fast-stock-moves/watch items[].code
+- [已完成视图层] FD160 C07、C38 GET /api/fast-stock-moves/watch items[].name
+- [已完成视图层] FD161 C07、C38 GET /api/fast-stock-moves/watch items[].condition
+- [待后台] FD163 C07、C38 POST /api/fast-stock-moves/watch items[].code
+- [待后台] FD164 C07、C38 POST /api/fast-stock-moves/watch items[].name
+- [待后台] FD165 C07、C38 POST /api/fast-stock-moves/watch items[].condition
+- [待后台] FD166 C07、C38 POST /api/fast-stock-moves/watch limit
+- [已完成视图层] RT015 /api/fast-stock-moves 路由权限及异常边界 GET M
+### 模块06
+- [待后台] FN082 sectorCapture · 采集板块 POST /api/research/public-sectors
+- [待后台] FN083 sectorRelations · 板块关联采集 POST /api/research/sector-capture-relations
+- [已完成视图层] FN010 indices · 指数雷达 GET /api/reference-indexes
+- [已完成视图层] C02 市场脉冲 · 同一批次核对两端指数、涨跌家数、样本范围和更新时间，缺数保留未判定
+- [已完成视图层] C04 竞价复盘 · 同代码与竞价日核对冻结信号、日线字段和下个交易日，缺档显示原因
+- [已完成视图层] C17 板块主线与指数 · 板块日期只传一次，与成分生效范围、个股、指数交易日匹配
+- [已完成视图层] C18 ETF 及大资金 · 资金金额和比例带单位、来源、时钟，不能把估计值当作成交记录
+- [已完成视图层] C19 政策事件与新闻公告 · 区分发布时间与可知时间，撤回、失效、缺源时不得生成确定判断
+- [已完成视图层] C38 机会雷达与异动盯盘 · 雷达接收与异动订阅区分。目标身份、启用状态和支持的触发条件必须可回读
+- [已完成视图层] FD096 C18 GET /api/research/deep/capital-policy result
+- [已完成视图层] FD097 C18 GET /api/research/deep/capital-policy result.mode
+- [已完成视图层] FD098 C18 GET /api/research/deep/capital-policy result.researchOnly
+- [已完成视图层] FD099 C18 GET /api/research/deep/capital-policy result.canNotify
+- [已完成视图层] FD100 C18 GET /api/research/deep/capital-policy result.canTrade
+- [已完成视图层] FD124 C38 GET /api/opportunity-radar/receiver result.receiver.status
+- [已完成视图层] FD125 C38 GET /api/opportunity-radar/receiver result.receiver.revision
+- [已完成视图层] FD126 C38 GET /api/opportunity-radar/receiver result.receiver.focus
+- [已完成视图层] FD127 C38 GET /api/opportunity-radar/receiver result.receiver.preferences.minimumPriority
+- [待后台] FD128 C38 POST /api/opportunity-radar/receiver result.receiver.status
+- [待后台] FD129 C38 POST /api/opportunity-radar/receiver result.receiver.revision
+- [待后台] FD130 C38 POST /api/opportunity-radar/receiver result.receiver.focus
+- [待后台] FD131 C38 POST /api/opportunity-radar/receiver result.receiver.preferences.minimumPriority
+- [已完成视图层] FN016 auctionLog · 竞价复盘列表 GET /api/auction-log
+- [已完成视图层] FN017 auctionReview · 竞价原分时与次日表现 GET /api/auction-review
+- [已完成视图层] FN081 sectorSaved · 读取板块档案 GET /api/research/public-sectors
+- [已完成视图层] R04 R04 公开扫描批次统计 · Radar→原24项对应（高级/详情按需展开）
+- [已完成视图层] R05 R05 过期状态识别 · Radar→原24项对应（高级/详情按需展开）
+- [已完成视图层] R14 R14 实时运行日志 · Radar→原24项对应（高级/详情按需展开）
+- [已完成视图层] R15 R15 动态策略扫描界面 · Radar→原24项对应（高级/详情按需展开）
+- [已完成视图层] R17 R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）
+- [已完成视图层] R18 R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）
+- [已完成视图层] R20 R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）
+- [已完成视图层] R22 R22 手机与电脑双端 · Radar→原24项对应（高级/详情按需展开）
+- [已完成视图层] REVIEW02 02 涨停池 · 复盘绩效→13项目录→涨停池
+- [已完成视图层] REVIEW03 03 炸板池 · 复盘绩效→13项目录→炸板池
+- [已完成视图层] REVIEW04 04 跌停分析 · 复盘绩效→13项目录→跌停分析
+- [已完成视图层] REVIEW05 05 连板梯队 · 复盘绩效→13项目录→连板梯队
+- [已完成视图层] REVIEW06 06 题材主线 · 复盘绩效→13项目录→题材主线
+- [已完成视图层] REVIEW07 07 龙头榜 · 复盘绩效→13项目录→龙头榜
+- [已完成视图层] REVIEW08 08 集合竞价复盘 · 复盘绩效→13项目录→集合竞价复盘
+- [已完成视图层] RT002 /api/auction-log 路由权限及异常边界 GET V
+- [已完成视图层] RT004 /api/auction-review 路由权限及异常边界 GET V
+- [已完成视图层] RT008 /api/close-review-evidence 路由权限及异常边界 GET E
+- [已完成视图层] RT010 /api/decision-center 路由权限及异常边界 GET M
+- [已完成视图层] RT013 /api/decision-sector-context 路由权限及异常边界 GET V
+- [已完成视图层] RT050 /api/reference-indexes 路由权限及异常边界 GET V
+- [已完成视图层] RT067 /api/research/deep/capital-policy 路由权限及异常边界 GET E
+- [已完成视图层] RT090 /api/review-detail 路由权限及异常边界 GET V
+### 模块07
+- [已完成视图层] C08 持仓资产簿 · 持仓申报与其他账户分开。资本、仓位与缺价状态一致，修改受权限与回读保护
+- [已完成视图层] C10 模拟盘 · 按独立模拟账户及原始交易日核委托、成交和拒绝。杜绝切换后显示上一账户结果
+- [已完成视图层] FD101 C07、C08、C09 GET /api/holdings items[]
+- [已完成视图层] FD102 C07、C08、C09 GET /api/holdings valuationStatus
+- [已完成视图层] FD103 C07、C08、C09 GET /api/holdings summary.capital
+- [已完成视图层] FD104 C07、C08、C09 GET /api/holdings summary.positionPct
+- [已完成视图层] FD105 C07、C08、C09 GET /api/holdings summary.market
+- [已完成视图层] FD106 C07、C08、C09 GET /api/holdings summary.profit
+- [已完成视图层] FD107 C07、C08、C09 GET /api/holdings cfg.maxPosPct
+- [已完成视图层] FD108 C07、C08、C09 GET /api/holdings cfg.stopPct
+- [已完成视图层] FD109 C07、C08、C09 GET /api/holdings cfg.reducePct
+- [已完成视图层] FD110 C07、C08、C09 GET /api/holdings cfg.takePct
+- [已完成视图层] FD111 C07、C08、C09 GET /api/holdings brokerVerified
+- [已完成视图层] FD112 C07、C08、C09 GET /api/holdings canTrade
+- [待后台] FD113 C07、C08、C09 POST /api/holdings muted
+- [待后台] FD114 C07、C08、C09 POST /api/holdings fired
+- [待后台] FD115 C07、C08、C09 POST /api/holdings time
+- [已完成视图层] FN021 holdings.read · 读取持仓 GET /api/holdings
+- [已完成视图层] FN091 riskCenter · 风险研究中心 GET /api/research/risk-center
+- [已完成视图层] RT100 /api/stock-news-risk 路由权限及异常边界 GET V
+### 模块10
+- [待验证] ACT01 搜索 · 双端真实操作与状态校验
+- [待验证] ACT02 筛选 · 双端真实操作与状态校验
+- [待验证] ACT06 跳转 · 双端真实操作与状态校验
+- [待验证] ACT07 返回 · 双端真实操作与状态校验
+- [待验证] ACT08 日期切换 · 双端真实操作与状态校验
+- [待验证] ACT09 历史回看 · 双端真实操作与状态校验
+- [待验证] ACT10 K线周期切换 · 双端真实操作与状态校验
+- [待验证] ACT11 横屏K线 · 双端真实操作与状态校验
+- [待验证] ACT12 模式切换 · 双端真实操作与状态校验
+- [待验证] ACT13 连切医药科技半导体不串股 · 双端真实操作与状态校验
+- [待验证] ACT17 原生日期控件 · 双端真实操作与状态校验
+- [已完成视图层] C36 外观与本机偏好 · 只核本机偏好与不同屏幕适配，保留定版设计，不声称云端同步
+- [待验证] UI11 C03归档分页、跳转、返回、旧请求隔离
+- [待验证] ACT03 刷新 · 双端真实操作与状态校验
+- [待验证] ACT04 展开 · 双端真实操作与状态校验
+- [待验证] ACT05 分页 · 双端真实操作与状态校验
+- [待验证] ACT16 375宽失败重试 · 双端真实操作与状态校验
+- [已完成视图层] EV14 缺项、错误、原因、影响和复验条件页面呈现
+- [待验证] UI02 核仓库原型字节及预览哈希、PR最终检查
+- [待验证] UI03 保持Muse结构、交互、图表与自适应，逐页比对
+- [待验证] UI04 逐模块退出演示数据，缺项不回填
+- [待验证] UI05 市场到股票池、个股与K线真实接线
+- [待验证] UI07 C27/C28模拟盘账本与拒单分页
+- [待验证] UI08 C23/C30研究收据及任务取消
+- [待验证] UI09 C38雷达归档及接收配置拒绝异常
+- [待验证] UI10 C24/C40模板读回、版本冲突与删除重放
+### 模块08
+- [已完成视图层] C11 推送记录与回执 · 以 log 和单条真实回执为准。受理、拒绝、超时、未知与终端确认分列
+- [已完成视图层] FD013 C11 GET /api/push-log log[]
+- [已完成视图层] FD014 C11 GET /api/push-log count
+- [已完成视图层] FD015 C11 GET /api/push-log shown
+- [已完成视图层] FD016 C11 GET /api/push-log sentToday
+- [已完成视图层] FD017 C11 GET /api/push-log result
+- [已完成视图层] FN050 pushLog · 推送记录 GET /api/push-log
+- [已完成视图层] RT048 /api/push-log 路由权限及异常边界 GET E
+### 模块09
+- [待后台] FN019 backtestStart · 启动原历史回测 POST /api/backtest
+- [待后台] FN077 workspaceWrite · 研究复核/偏好/模板/预测封存 POST /api/research/workspace
+- [待后台] FN093 publicFactors · 因子计算 POST /api/research/public-factors
+- [待后台] FN108 diskScan · 磁盘扫描 POST /api/research/disk-scan
+- [已完成视图层] FD152 C23、C37 GET /api/decision-center/pick-review result.day
+- [已完成视图层] C21 AI 研究与因子 · 当前模型、样本外验证、缺失因子与未启用功能分别列示
+- [已完成视图层] C22 历史回测 · 核对任务身份和结果归属，查询取消不能显示已停止后台作业
+- [已完成视图层] C23 复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列
+- [已完成视图层] C24 研究档案 · 指定工作台 mode 后再读，标明原件、来源与不可用原因
+- [已完成视图层] C30 自适应与完整实验 · 验证任务、进度、失败和完成时点，关闭页面不等于终止后台任务
+- [已完成视图层] C31 缓存磁盘实验 · 区分扫描、缓存及持久化，写入须确认并回读，失败保留原状态
+- [已完成视图层] C32 模型运行与容量检测 · 资源不足时展示拒绝原因和上次成功，实验可用性与生产就绪分列
+- [已完成视图层] C37 决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母
+- [已完成视图层] C39 投资助手 · 只读预览与配置保存分开。历史不可用或分页变化时不显示空历史与送达
+- [已完成视图层] EV06 复盘结论和图表逐值回查当时原始记录
+- [已完成视图层] FD153 C23、C37 GET /api/decision-center/pick-review result.status
+- [已完成视图层] FD154 C23、C37 GET /api/decision-center/pick-review result.asOf
+- [已完成视图层] FD155 C23、C37 GET /api/decision-center/pick-review result.rows[].code
+- [已完成视图层] FD156 C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash
+- [已完成视图层] FD157 C23、C37 GET /api/decision-center/pick-review result.rows[].price
+- [已完成视图层] FD158 C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]
+- [已完成视图层] FN076 workspaceRead · 研究档案分页/回放/导出 GET /api/research/workspace
+- [已完成视图层] FN092 agentStatus · 研究代理状态 GET /api/research/agent-status
+- [已完成视图层] FN094 adaptiveLatest · 最近自适应研究 GET /api/research/adaptive-latest
+- [已完成视图层] FN098 learnRead · 学习状态 GET /api/learn-status
+- [已完成视图层] FN100 runtimeRead · 研究运行条件 GET /api/research/learning-runtime
+- [待后台] FN101 runtimeProbe · 本地模型检查 POST /api/research/learning-runtime
+- [已完成视图层] FN102 capabilities · 研究容量 GET /api/research/capabilities
+- [待后台] FN105 cacheScan · 内存扫描 POST /api/research/cache-scan
+- [已完成视图层] REVIEW01 01 每日市场复盘 · 复盘绩效→13项目录→每日市场复盘
+- [已完成视图层] REVIEW09 09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘
+- [已完成视图层] REVIEW10 10 持续性复盘 · 复盘绩效→13项目录→持续性复盘
+- [已完成视图层] REVIEW11 11 策略复盘 · 复盘绩效→13项目录→策略复盘
+- [已完成视图层] REVIEW12 12 明日观察计划 · 复盘绩效→13项目录→明日观察计划
+- [已完成视图层] REVIEW13 13 历史复盘 · 复盘绩效→13项目录→历史复盘
+- [已完成视图层] RT012 /api/decision-center/pick-review 路由权限及异常边界 GET E
+- [已完成视图层] RT020 /api/investment-assistant 路由权限及异常边界 GET E
+- [已完成视图层] RT021 /api/investment-assistant/history 路由权限及异常边界 GET E
+- [已完成视图层] RT024 /api/learn-fused 路由权限及异常边界 GET E
+- [已完成视图层] RT026 /api/learnall-status 路由权限及异常边界 GET E
+- [已完成视图层] RT057 /api/research/adaptive-latest 路由权限及异常边界 GET E
+- [已完成视图层] RT059 /api/research/agent-status 路由权限及异常边界 GET E
+- [已完成视图层] RT060 /api/research/automatic-evidence 路由权限及异常边界 GET E
+- [已完成视图层] RT063 /api/research/capabilities 路由权限及异常边界 GET E
+- [已完成视图层] RT066 /api/research/deep 路由权限及异常边界 GET E
+### 模块11
+- [待后台] FN055 pendingList · 读取待批准设备 POST /api/lock/pending-list
+- [已完成视图层] FN072 pendingStatus · 等待批准 GET /api/lock/pending-status
+- [待后台] FD074 C16 POST /api/lock/bind-phone bound
+- [待后台] FD075 C16 POST /api/lock/bind-phone masked
+- [待后台] FD076 C16 POST /api/lock/bind-phone ownershipVerified
+- [已完成视图层] C33 系统就绪与版本 · 页面版本、服务运行版本、部署提交独立显示。未知版本不能标为已更新
+- [已完成视图层] FD048 C13、C33 GET /api/lock/status role
+- [已完成视图层] FD049 C13、C33 GET /api/lock/status hasPassword
+- [已完成视图层] FD050 C13、C33 GET /api/lock/status hasViewPassword
+- [已完成视图层] FD051 C13、C33 GET /api/lock/status hasBoundPhone
+- [已完成视图层] FD052 C13、C33 GET /api/lock/status boundPhone
+- [已完成视图层] FD053 C13、C33 GET /api/lock/status appVer
+- [待后台] FD054 C14 POST /api/lock/change ok
+- [待后台] FD055 C14 POST /api/lock/change role
+- [待后台] FD056 C14 POST /api/lock/change unchanged
+- [待后台] FD058 C14 POST /api/lock/change purpose
+- [待后台] FD059 C15 POST /api/lock/pending-list list[].req
+- [待后台] FD060 C15 POST /api/lock/pending-list list[].name
+- [待后台] FD061 C15 POST /api/lock/pending-list list[].ts
+- [待后台] FD062 C15 POST /api/lock/pending-list stats.pending
+- [待后台] FD063 C15 POST /api/lock/pending-list recent[]
+- [待后台] FD064 C15 POST /api/lock/pending-approve state
+- [待后台] FD065 C15 POST /api/lock/pending-approve name
+- [待后台] FD067 C14、C16 POST /api/lock/forgot expiresIn
+- [待后台] FD068 C14、C16 POST /api/lock/forgot resendAfter
+- [待后台] FD069 C14、C16 POST /api/lock/forgot deliveryStatus
+- [待后台] FD070 C14、C16 POST /api/lock/forgot deliveryChannel
+- [待后台] FD073 C14、C16 POST /api/lock/verify-code expiresIn
+- [已完成视图层] FD077 C16 GET /api/lock/phone bound
+- [已完成视图层] FD078 C16 GET /api/lock/phone masked
+- [已完成视图层] FD079 C16 GET /api/lock/phone ownershipVerified
+- [已完成视图层] FD080 C15 GET /api/lock/devices items[].id
+- [已完成视图层] FD081 C15 GET /api/lock/devices items[].role
+- [已完成视图层] FD082 C15 GET /api/lock/devices items[].ts
+- [已完成视图层] FD083 C15 GET /api/lock/devices items[].idleLeftHours
+- [已完成视图层] FD084 C15 GET /api/lock/devices viewIdleHours
+- [待后台] FD085 C15 POST /api/lock/devices removed
+- [待后台] FD086 C15 POST /api/lock/revoke revoked
+- [待后台] FD088 C15 POST /api/auth/code role
+- [待后台] FD089 C15 POST /api/auth/code expMin
+- [已完成视图层] FD259 C07、C25 GET /api/config revision
+- [已完成视图层] FD260 C07、C25 GET /api/config writable
+- [已完成视图层] FD261 C07、C25 GET /api/config investmentAssistant
+- [已完成视图层] FD262 C07、C25 GET /api/config cfgSet
+- [已完成视图层] FD263 C07、C25 GET /api/config cfgRange
+- [待后台] FD264 C07、C25 POST /api/config revision
+- [待后台] FD265 C07、C25 POST /api/config writable
+- [待后台] FD266 C07、C25 POST /api/config investmentAssistant
+- [待后台] FD267 C07、C25 POST /api/config cfgSet
+- [待后台] FD268 C07、C25 POST /api/config cfgRange
+- [已完成视图层] FN047 devices · 受信设备 GET /api/lock/devices
+- [已完成视图层] FN048 online · 在线设备 GET /api/devices
+- [已完成视图层] FN049 phone · 找回手机状态 GET /api/lock/phone
+- [已完成视图层] FN053 releaseRequests · 发布请求 GET /api/release/requests
+- [已完成视图层] FN067 authStatus · 身份状态 GET /api/lock/status
+### 模块12
+- [待验证] REPORT03 全部卡片逐项验收清单
+- [待验证] REPORT04 全部应展示指标与证据核对
+- [待验证] REPORT08 手机端及电脑端验收
+- [待验证] REPORT11 原有功能保留与迁移
+
+## 测试与消耗
+- 专项见汇报。API gpt-5.6-sol 1次 1,674 tokens，审查修正状态归一化/敏感键/count口径后收录。
+
+## 状态
+- 423条视图层推进至边界，进入待主工程独立审查状态；剩余依赖联检反馈、写开启、逐卡正式验收与全量回归。

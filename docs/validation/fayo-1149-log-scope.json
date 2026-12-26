@@ -1,0 +1,40 @@
+{
+  "scope": "copy of retained non-delivery records, no configured receiver",
+  "viewerAndAnonymousDenied": true,
+  "rejectedSelectors": 4,
+  "originalCount": 32,
+  "originalOccurrences": 1897,
+  "sentToday": 0,
+  "planNotice": false,
+  "digest": "d470a007b3f160b6d931be4187e7b6a6ee12fcf10b903bfbd79f532138a79d88",
+  "widths": {
+    "1440": {
+      "visible": 36,
+      "shown": 36,
+      "occurrences": 1901,
+      "recovered": true,
+      "sentOnly": 0,
+      "fields": {
+        "log[]": "ok",
+        "count": "ok",
+        "shown": "ok",
+        "sentToday": "ok",
+        "result": "missing"
+      }
+    },
+    "390": {
+      "visible": 36,
+      "shown": 36,
+      "occurrences": 1901,
+      "recovered": true,
+      "sentOnly": 0,
+      "fields": {
+        "log[]": "ok",
+        "count": "ok",
+        "shown": "ok",
+        "sentToday": "ok",
+        "result": "missing"
+      }
+    }
+  }
+}

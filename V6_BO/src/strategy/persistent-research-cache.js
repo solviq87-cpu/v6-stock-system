@@ -6,6 +6,7 @@ const {readBoundedEvidenceBytes} = require('../core/bounded-evidence-json');
 const {withAccountLock} = require('../core/account-process-lock');
 const {aShareCalendarDate, MAX_MARKET_INSTANT} = require('../core/a-share-calendar');
 const {adaptCachedKline} = require('./cached-kline-adapter');
+const {syncDirectory:syncDirectoryHandle} = require('../server/settings-paths');
 
 const allowed = new Set(['imported','simulated','eastmoney-cache','akshare-cache','tonghuashun-cache']);
 const codeOk = code => /^\d{6}$/.test(String(code));
@@ -18,11 +19,13 @@ function safeRoot(root) {
   return dir;
 }
 
-// Keep only the original fields used by the K-line adapter's period, basis and
-// observation gates. Other in-memory state does not belong in a disk receipt.
+// Keep only the original fields used by the K-line adapter's period, basis, risk
+// and observation gates. Other in-memory state does not belong in a disk receipt.
 function snapshotMetadata(snapshot){
   const metadata={};
-  for(const key of ['adjust','adjustment','priceBasis','frequency','period','complete','finalized','observedAt','receivedAt']){
+  for(const flag of ['isST','suspended','tradable'])
+    if(snapshot[flag]!==undefined&&typeof snapshot[flag]!=='boolean')throw Error('缓存证券状态无效');
+  for(const key of ['adjust','adjustment','priceBasis','frequency','period','volumeUnit','sharesPerLot','amountUnit','amountMethod','volumeStatus','volumeUnitConflict','isST','suspended','tradable','provider','originalArchive','observationHash','complete','finalized','observedAt','receivedAt']){
     if(snapshot[key]!=null)metadata[key]=snapshot[key];
   }
   if(snapshot.priceAdjustment!=null)metadata.priceAdjustment={mode:snapshot.priceAdjustment?.mode};
@@ -46,27 +49,50 @@ function existing(file, code) {
   catch (error) { if (error.code === 'ENOENT') return null; throw error; }
 }
 
-function list(root,{limit=100}={}) {
+function list(root,{limit=100,strict=false}={}) {
   const dir = safeRoot(root);
+  if (strict) {
+    const {noSymlinkAncestors,entry} = require('../core/private-output-directory');
+    noSymlinkAncestors(dir);
+    if (!entry(dir)) return []; // The first save creates the cache.
+  }
   try {
-    if (fs.realpathSync(dir) !== dir) return [];
+    if (fs.realpathSync(dir) !== dir) throw Error('缓存目录不匹配');
     const entries = fs.readdirSync(dir,{withFileTypes:true});
     return entries.filter(entry => entry.isFile() && /^\d{6}\.json$/.test(entry.name))
       .map(entry => entry.name.slice(0,6)).sort().slice(0,Math.min(100,Math.max(1,limit)));
-  } catch { return []; }
+  } catch (error) {
+    if (strict) throw error;
+    return [];
+  }
 }
 
 function createPersistentResearchCache(adapt) {
   // At most 32 validated stocks × 500 flattened OHLCV bars in each adapter.
   // Each access still reads the authorized file and fingerprints all its bytes.
   const recent = new Map();
-  function store(root,{code,rows,name='',snapshot,cachedAt=Date.now(),origin='imported'}={}, {beforeCommit}={}) {
+  function store(root,input,options){
+    const receipt=publish(root,input,options);
+    // Validate the final path after temporary-link cleanup. A successful
+    // flush alone does not prove the selected snapshot still owns the path.
+    try{
+      const packet=existing(path.join(safeRoot(root),receipt.code+'.json'),receipt.code);
+      if(packet?.hash===receipt.hash)return receipt;
+    }catch{/* Fail closed with the same published-but-unconfirmed outcome. */}
+    throw Object.assign(Error('缓存发布后回读不符，未确认保存'),
+      {code:'CACHE_PUBLICATION_UNCONFIRMED',receipt:Object.freeze({...receipt})});
+  }
+  function publish(root,{code,rows,name='',snapshot,cachedAt=Date.now(),origin='imported'}={}, {beforeCommit}={}) {
     const now=Date.now();
     let metadata={};
     if(snapshot!==undefined){
       if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||
+          !require('./kline-bar-validation').barOwnersMatch({symbol:String(code),feed:snapshot.feed},[snapshot])||
           [snapshot.code,snapshot.symbol].some(id=>id!=null&&String(id)!==String(code)))
         throw Error('原始缓存证券标识不一致');
+      // Check negative declarations before the bounded metadata projection.
+      if(!require('../core/kline-source-continuity').dailyEvidenceAvailable(snapshot,snapshot.receivedAt??snapshot.observedAt??cachedAt))
+        throw Error('原始缓存已撤回、存在冲突或时间无效');
       rows=snapshot.rows;name=snapshot.name??name;
       metadata=snapshotMetadata(snapshot);
       if([snapshot.source,snapshot.src,snapshot.origin,snapshot.feed?.source].includes('simulated'))origin='simulated';
@@ -83,14 +109,16 @@ function createPersistentResearchCache(adapt) {
     const payload={schema:1,code,name:String(name).slice(0,50),rows,cachedAt,origin,verifiedLive:false,...metadata};
     const raw=JSON.stringify(payload);
     if(Buffer.byteLength(raw)>400000)throw Error('缓存超过400KB');
-    const hash=digest(raw),receipt={code,hash,cachedAt,origin};
+    const hash=digest(raw),receipt={code,hash,cachedAt,origin,
+      ...(snapshot===undefined?{}:{provider:metadata.src??null,priceBasis:audit.stock.priceBasis??null,
+        observedAt:audit.stock.dataAudit.observedAt,from:rows[0].date,to:rows.at(-1).date,bars:rows.length})};
     const permit=()=>{
       if(beforeCommit!==undefined&&(typeof beforeCommit!=='function'||beforeCommit()!==true))
         throw Object.assign(Error('研究编辑授权已变化，原缓存保留'),{code:'WORKSPACE_AUTHORIZATION'});
     };
     const syncDirectory=()=>{
       const directory=fs.openSync(dir,fs.constants.O_RDONLY|(fs.constants.O_DIRECTORY||0));
-      try{fs.fsyncSync(directory);}finally{fs.closeSync(directory);}
+      try{syncDirectoryHandle(fs,directory);}finally{fs.closeSync(directory);}
     };
     const file=path.join(dir,code+'.json');
     const publicationIssue=value=>Object.assign(Error('缓存已发布，持久性或清理未确认'),
@@ -104,7 +132,10 @@ function createPersistentResearchCache(adapt) {
       try{
         const evidence=readBoundedEvidenceBytes(file,readOptions);
         if(checkedPacket(evidence.raw,code).hash!==value.hash)throw Error('缓存已变化，请重新核对');
-        handle=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
+        // Windows cannot fsync a read-only file handle. Use a writable handle only
+        // to flush the already verified inode; no bytes are written or replaced.
+        const access=process.platform==='win32'?fs.constants.O_RDWR:fs.constants.O_RDONLY;
+        handle=fs.openSync(file,access|(fs.constants.O_NOFOLLOW||0)|(fs.constants.O_NONBLOCK||0));
         const unchanged=()=>identity(fs.fstatSync(handle,{bigint:true}))===identity(evidence.stat)&&
           identity(fs.lstatSync(file,{bigint:true}))===identity(evidence.stat);
         if(!unchanged())throw Error('缓存身份已变化，请重新核对');
@@ -133,15 +164,34 @@ function createPersistentResearchCache(adapt) {
         const current=existing(file,code);
         if(!current)throw Error('缓存已变化，请重试');
         if(current.hash===hash)return confirmExisting(receipt);
+        if((payload.originalArchive===true||current.payload.originalArchive===true)&&
+           (payload.originalArchive!==current.payload.originalArchive||current.payload.src!==payload.src))
+          throw Error('自动研究原档不覆盖其他来源或口径的磁盘缓存');
         const currentAt=current.payload.receivedAt??current.payload.cachedAt;
         const incomingAt=payload.receivedAt??cachedAt;
         if(current.payload.cachedAt>cachedAt||currentAt>incomingAt)throw Error('拒绝以旧回执覆盖较新缓存');
         if(currentAt===incomingAt){
           if(JSON.stringify({...payload,cachedAt:current.payload.cachedAt})===JSON.stringify(current.payload))
             return confirmExisting({...receipt,cachedAt:current.payload.cachedAt,hash:current.hash});
-          throw Error('同一时点缓存证据冲突，保留原文件');
-        }
-        if(current.payload.cachedAt===cachedAt)throw Error('同一时点缓存证据冲突，保留原文件');
+          // The same provider receipt may have been loaded as a shorter
+          // trailing window. Only prepend dates, never replace a single field.
+          const n=current.payload.rows.length;
+          // Older packets omitted amount metadata. Permit only an additive
+          // declaration on otherwise byte-identical source receipts and rows.
+          const prior={...payload,cachedAt:current.payload.cachedAt,rows:rows.slice(-n)};
+          let enriched=false;
+          if(current.payload.amountUnit===undefined&&current.payload.amountMethod===undefined&&
+             payload.amountUnit==='CNY'&&['reported','close-times-volume-estimate'].includes(payload.amountMethod)&&
+             rows.every(row=>(row.amountUnit==null||row.amountUnit===payload.amountUnit)&&
+               (row.amountMethod==null||row.amountMethod===payload.amountMethod))){
+            delete prior.amountUnit;
+            delete prior.amountMethod;
+            enriched=true;
+          }
+          if(!payload.receivedAt||!payload.src||rows.length<n||rows.length===n&&!enriched||
+             JSON.stringify(prior)!==JSON.stringify(current.payload))
+            throw Error('同一时点缓存证据冲突，保留原文件');
+        }else if(current.payload.cachedAt===cachedAt)throw Error('同一时点缓存证据冲突，保留原文件');
         if(current.payload.rows.at(-1)?.date>rows.at(-1).date)throw Error('拒绝以较旧交易日覆盖较新缓存');
         permit();fs.renameSync(temp,file);published=true;syncDirectory();
         return receipt;
@@ -171,7 +221,7 @@ function createPersistentResearchCache(adapt) {
         if(payload.cachedAt>now||payload.receivedAt>payload.cachedAt)return {stock:null,error:'缓存回执时序无效'};
         const result=adapt(code,payload,{cachedAt:payload.cachedAt,now});
         if(!result.stock)return result;
-        Object.assign(result.stock.dataAudit,{origin:'persisted-research-cache',declaredSource:payload.origin});
+        Object.assign(result.stock.dataAudit,{origin:'persisted-research-cache',declaredSource:payload.origin,...(payload.src?{provider:payload.src}:{})});
         if(payload.origin==='simulated')result.stock.feed.source='simulated';
         entry={day:today,stock:result.stock};
         recent.set(key,entry);

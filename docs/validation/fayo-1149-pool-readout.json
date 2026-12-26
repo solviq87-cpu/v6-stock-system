@@ -1,0 +1,199 @@
+{
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "pool": "quant",
+      "projectionReplay": false,
+      "lines": [
+        "读取结果 · 全部市场 · 交易日待核验",
+        "接口报告数量 待核验 · 返回 0 行 · 范围回退 否",
+        "收盘冻结 是 · 归档缺失 是 · 保留快照 否",
+        "本池尚无盘中归档"
+      ],
+      "raw": {
+        "snapshotDay": null,
+        "board": "all",
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "boardFallback": false,
+        "snapshotRetained": false,
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "pool": "auction",
+      "projectionReplay": false,
+      "lines": [
+        "读取结果 · 全部市场 · 交易日待核验",
+        "接口报告数量 待核验 · 返回 0 行 · 范围回退 否",
+        "收盘冻结 是 · 归档缺失 是 · 保留快照 否",
+        "本池尚无盘中归档"
+      ],
+      "raw": {
+        "snapshotDay": null,
+        "board": "all",
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "boardFallback": false,
+        "snapshotRetained": false,
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "pool": "intraday",
+      "projectionReplay": false,
+      "lines": [
+        "读取结果 · 全部市场 · 交易日待核验",
+        "接口报告数量 待核验 · 返回 0 行 · 范围回退 否",
+        "收盘冻结 是 · 归档缺失 是 · 保留快照 否",
+        "本池尚无盘中归档"
+      ],
+      "raw": {
+        "snapshotDay": null,
+        "board": "all",
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "boardFallback": false,
+        "snapshotRetained": false,
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "pool": "wash",
+      "projectionReplay": false,
+      "lines": [
+        "读取结果 · 全部市场 · 交易日待核验",
+        "接口报告数量 待核验 · 返回 0 行 · 范围回退 否",
+        "收盘冻结 是 · 归档缺失 是 · 保留快照 否",
+        "本池尚无盘中归档"
+      ],
+      "raw": {
+        "snapshotDay": null,
+        "board": "all",
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "boardFallback": false,
+        "snapshotRetained": false,
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "pool": "quant",
+      "projectionReplay": true,
+      "lines": [
+        "读取结果 · 全部市场 · 2026-12-21",
+        "接口报告数量 403 只 · 返回 50 行 · 范围回退 否",
+        "收盘冻结 否 · 归档缺失 否 · 保留快照 否",
+        "收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。"
+      ],
+      "raw": {
+        "snapshotDay": "20261221",
+        "board": "all",
+        "count": 403,
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "boardFallback": false,
+        "snapshotRetained": false,
+        "note": "收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。"
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "pool": "quant",
+      "projectionReplay": false,
+      "lines": [
+        "读取结果 · 全部市场 · 交易日待核验",
+        "接口报告数量 待核验 · 返回 0 行 · 范围回退 否",
+        "收盘冻结 是 · 归档缺失 是 · 保留快照 否",
+        "本池尚无盘中归档"
+      ],
+      "raw": {
+        "snapshotDay": null,
+        "board": "all",
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "boardFallback": false,
+        "snapshotRetained": false,
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "pool": "auction",
+      "projectionReplay": false,
+      "lines": [
+        "读取结果 · 全部市场 · 交易日待核验",
+        "接口报告数量 待核验 · 返回 0 行 · 范围回退 否",
+        "收盘冻结 是 · 归档缺失 是 · 保留快照 否",
+        "本池尚无盘中归档"
+      ],
+      "raw": {
+        "snapshotDay": null,
+        "board": "all",
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "boardFallback": false,
+        "snapshotRetained": false,
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "pool": "intraday",
+      "projectionReplay": false,
+      "lines": [
+        "读取结果 · 全部市场 · 交易日待核验",
+        "接口报告数量 待核验 · 返回 0 行 · 范围回退 否",
+        "收盘冻结 是 · 归档缺失 是 · 保留快照 否",
+        "本池尚无盘中归档"
+      ],
+      "raw": {
+        "snapshotDay": null,
+        "board": "all",
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "boardFallback": false,
+        "snapshotRetained": false,
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "pool": "quant",
+      "projectionReplay": true,
+      "lines": [
+        "读取结果 · 全部市场 · 2026-12-21",
+        "接口报告数量 403 只 · 返回 50 行 · 范围回退 否",
+        "收盘冻结 否 · 归档缺失 否 · 保留快照 否",
+        "收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。"
+      ],
+      "raw": {
+        "snapshotDay": "20261221",
+        "board": "all",
+        "count": 403,
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "boardFallback": false,
+        "snapshotRetained": false,
+        "note": "收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。"
+      }
+    }
+  ],
+  "live": false,
+  "physicalDevice": false,
+  "projection": "fayo-1149-quant186.json",
+  "pushCalls": 0
+}

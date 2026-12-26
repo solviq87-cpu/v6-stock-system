@@ -184,3 +184,16 @@ test('F35 moving-block sensitivity uses reconciled original daily equity, determ
  assert.equal(summarizeEquityUncertainty({...report,cashFlows:[...report.cashFlows,{kind:'deposit'}]}).status,'unknown');
  assert.equal(summarizeEquityUncertainty({...report,orders:[]}).status,'unknown');
 });
+test('dated scan receives close in Shanghai, custom selectors do not claim scanner coverage',()=>{
+ const h=fixture(),dates=h.stocks[0].bars.map(b=>b.date),seen=[];
+ const {ledgerBacktest}=require('../src/strategy/research-v2-position-ledger-backtest');
+ const r=ledgerBacktest({...h,selectCandidates:(input,day)=>{
+  seen.push(day);
+  assert.equal(input[0].feed.timestamp,Date.parse(dates[day]+'T07:00:00Z'));
+  return [];
+ }});
+ assert.ok(seen.length>0);assert.equal(r.signalExecution.scanCoverage,null);
+ const {comparison:c}=runHoldingPeriodStudy(h);
+ assert.deepEqual(c.sessionDates,dates);
+ for(const p of c.periods)assert.deepEqual(p.report.signalExecution.scanCoverage,{sessions:32,observations:32,unusable:32,stale:0});
+});

@@ -1,0 +1,36 @@
+[
+  {
+    "width": 390,
+    "role": "edit",
+    "banner": "测试推送会向已配置的飞书私密通道实发一条消息。取消不会发送。平台受理不代表收件人已收到。",
+    "visible": true,
+    "enabled": true,
+    "label": "测试推送（实发 · 二次确认）",
+    "message": "确认后将向飞书私密通道实发一条测试消息。取消不会发送。\n\n如果结果未知，请先核对推送记录，避免重复发送。",
+    "action": "确认实发一条",
+    "writes": [],
+    "cancelledWithoutWrite": true
+  },
+  {
+    "width": 1440,
+    "role": "edit",
+    "banner": "测试推送会向已配置的飞书私密通道实发一条消息。取消不会发送。平台受理不代表收件人已收到。",
+    "visible": true,
+    "enabled": true,
+    "label": "测试推送（实发 · 二次确认）",
+    "message": "确认后将向飞书私密通道实发一条测试消息。取消不会发送。\n\n如果结果未知，请先核对推送记录，避免重复发送。",
+    "action": "确认实发一条",
+    "writes": [],
+    "cancelledWithoutWrite": true
+  },
+  {
+    "width": 390,
+    "role": "view",
+    "banner": "只读身份不能发送测试消息。平台受理不代表收件人已收到。",
+    "visible": true,
+    "enabled": false,
+    "label": "测试推送（实发 · 二次确认）",
+    "writes": [],
+    "cancelledWithoutWrite": true
+  }
+]

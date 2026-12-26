@@ -1,0 +1,49 @@
+{
+  "steps": [
+    {
+      "step": "boundary",
+      "active": [
+        1,
+        2
+      ]
+    },
+    {
+      "step": "expired",
+      "active": [
+        2
+      ]
+    },
+    {
+      "step": "offline",
+      "active": []
+    },
+    {
+      "step": "failed",
+      "active": []
+    },
+    {
+      "step": "recover",
+      "active": [
+        1,
+        2
+      ]
+    }
+  ],
+  "syntheticOnly": true,
+  "notifications": 0,
+  "writes": 0,
+  "width": 390,
+  "commit": "3a4e93e872805599f29c180d869c8193afecf911",
+  "tests": 19,
+  "skipped": 0,
+  "before": {
+    "commit": "40615af219d393bf89ab7badabea02af9f7b5f4a",
+    "green": 3
+  },
+  "agesMs": [
+    15000,
+    1000,
+    15001
+  ],
+  "scope": "隔离查看会话的手机宽首页，控制时钟与接口边界，断网、失败轮及恢复均由测试注入。非真实盘中观察。"
+}

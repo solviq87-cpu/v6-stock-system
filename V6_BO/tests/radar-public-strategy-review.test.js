@@ -26,3 +26,20 @@ test('duplicate same rule with conflicting prices is ambiguous and cannot inflat
 test('same-price archive expires and a missing evidence record blocks current confluence',()=>{const hits=[hit('radar/x',{price:10}),hit('radar/y',{price:10})];a.equal(run(row(hits),{now:now+16000}).confluence.status,'no-current-confirmation');a.equal(run(row([...hits,hit('bad',{version:null})])).confluence.status,'blocked');});
 
 test('retained unversioned legacy provenance cannot be certified as current confluence',()=>{const hits=[hit('radar/x',{version:null,price:10}),hit('radar/y',{version:null,price:10})];const r=run(row(hits,{sourceConclusions:[part(hits,{strategyVersion:null})]}));a.equal(r.missingEvidenceCount,2);a.equal(r.archivedRuleCount,0);a.equal(r.confluence.status,'blocked');a.equal(r.confluence.ruleCount,0);a.equal(r.independentEvidenceCount,null);});
+
+test('same-version same-quote family grouping separates labels without changing rank',()=>{
+ const limit=hit('radar/limit-observation',{price:10});
+ const second=(id,patch={})=>run(row([limit,hit(id,{price:10,...patch})]));
+ const relay=second('native/涨停');
+ a.deepEqual(relay.familyReview,{scope:'current-source-time-aligned',distinctFamilies:1,ruleCount:2,rankingModified:false});
+ a.equal(second('radar/flow-trend').familyReview.distinctFamilies,2);
+ a.equal(second('radar/flow-trend').independentEvidenceCount,null);
+ for(const other of [second('native/其他'),second('radar/flow-trend',{version:'v2'}),
+  second('radar/flow-trend',{price:9}),second('radar/flow-trend',{source:'eastmoney'}),
+  second('radar/flow-trend',{quoteAt:at-1})])a.equal(other.familyReview,null);
+});
+
+test('R16 mismatched security IDs cannot reinforce a same-time quote',()=>{
+ const r=run(row([hit('radar/limit-observation',{price:10}),hit('radar/flow-trend',{price:10,code:'600009'})]));
+ a.equal(r.confluence.status,'blocked');a.equal(r.currentAlignedRuleCount,0);a.equal(r.familyReview,null);
+});

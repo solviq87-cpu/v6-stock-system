@@ -1,0 +1,1303 @@
+{
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "method": "GET",
+      "text": "读取结果 · 全部市场 · 2026-12-21\n\n接口报告数量 403 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+      "at": 1797818633033,
+      "elapsed": 7608,
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797818627960,
+        "stockSnapshotAt": 1797818458013,
+        "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+        "board": "all",
+        "totalScanned": 3007,
+        "scanCoverage": {
+          "receivedRows": 5582,
+          "invalidIdentifiers": 0,
+          "duplicateRows": 0,
+          "ambiguousSymbols": 0,
+          "invalidQuote": 0,
+          "outsideBoard": 0,
+          "excludedByPolicy": 2568,
+          "missingHistory": 3,
+          "invalidHistory": 4,
+          "evaluated": 3007,
+          "missingPct": 0,
+          "missingTurnover": 0,
+          "missingQuoteTime": 0,
+          "missingQuoteSource": 0,
+          "shortHistory": 28,
+          "missingTurnoverRank": 3007,
+          "diskHistory": 3007,
+          "excludedOutsideListing": 0,
+          "stockSnapshotAt": 1797818458013,
+          "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+          "baseResearchUntil": 1797818696347,
+          "quoteUse": "base-research-only",
+          "canTrade": false,
+          "canNotify": false,
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "missingProfitRatio": 198,
+          "missingTurnoverRatio": 3007,
+          "missingFloatCap": 0,
+          "missingSector": 2981,
+          "missingVolumeHistory": 1,
+          "missingLimitHistory": 28,
+          "missingReceiptTime": 0,
+          "completeForScope": false,
+          "rule5": "not-evaluated",
+          "scope": "received-stock-rows",
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false
+        },
+        "priorArchiveUsed": 2739,
+        "expiredTailsRemoved": 134,
+        "completeForScope": false,
+        "count": 403,
+        "note": "收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+        "sentinel": [],
+        "snapshotDay": "20261221"
+      },
+      "instant": 0,
+      "items": [
+        {
+          "code": "688489",
+          "price": 55.8,
+          "score": 36,
+          "quoteAt": 1797818446000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818373198,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘55.80 守五日线46.24"
+            }
+          ]
+        },
+        {
+          "code": "688225",
+          "price": 17.82,
+          "score": 40,
+          "quoteAt": 1797818448000,
+          "hitIds": [
+            6
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818416182,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 6,
+              "text": "条件6：均线多头(MA5>10>20)+放量突破20日新高——起涨形态（调研共识）·换手率倍数-"
+            }
+          ]
+        },
+        {
+          "code": "688030",
+          "price": 22.85,
+          "score": 35,
+          "quoteAt": 1797818447000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797817076012,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘19.90 守五日线19.21"
+            }
+          ]
+        },
+        {
+          "code": "300579",
+          "price": 29.72,
+          "score": 34,
+          "quoteAt": 1797818421000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797730648053,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘26.02 守五日线25.51"
+            }
+          ]
+        },
+        {
+          "code": "688131",
+          "price": 103.34,
+          "score": 34,
+          "quoteAt": 1797818445000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797729316329,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘90.50 守五日线88.76"
+            }
+          ]
+        },
+        {
+          "code": "300369",
+          "price": 15.97,
+          "score": 32,
+          "quoteAt": 1797818421000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797817713390,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘14.21 守五日线13.83"
+            }
+          ]
+        },
+        {
+          "code": "688262",
+          "price": 35.9,
+          "score": 32,
+          "quoteAt": 1797818448000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797816473535,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘32.04 守五日线32.14"
+            }
+          ]
+        },
+        {
+          "code": "300918",
+          "price": 10.94,
+          "score": 27,
+          "quoteAt": 1797818430000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797730788080,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘9.82 守五日线9.75"
+            }
+          ]
+        },
+        {
+          "code": "300768",
+          "price": 17.29,
+          "score": 31,
+          "quoteAt": 1797818421000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797730730367,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘15.52 守五日线15.39"
+            }
+          ]
+        },
+        {
+          "code": "688577",
+          "price": 48.7,
+          "score": 31,
+          "quoteAt": 1797818447000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797729539439,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘44.00 守五日线43.49"
+            }
+          ]
+        },
+        {
+          "code": "002099",
+          "price": 6.44,
+          "score": 26,
+          "quoteAt": 1797818451000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818391585,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘6.44 守五日线6.38"
+            }
+          ]
+        },
+        {
+          "code": "000796",
+          "price": 3.72,
+          "score": 30,
+          "quoteAt": 1797818451000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818356305,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘3.72 守五日线3.28"
+            }
+          ]
+        },
+        {
+          "code": "601360",
+          "price": 8.76,
+          "score": 30,
+          "quoteAt": 1797818441000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818376271,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘8.76 守五日线8.22"
+            }
+          ]
+        },
+        {
+          "code": "002583",
+          "price": 11.28,
+          "score": 30,
+          "quoteAt": 1797818409000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818356725,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘11.28 守五日线9.55"
+            }
+          ]
+        },
+        {
+          "code": "002045",
+          "price": 14.81,
+          "score": 30,
+          "quoteAt": 1797818451000,
+          "hitIds": [
+            6
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818359064,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 6,
+              "text": "条件6：均线多头(MA5>10>20)+放量突破20日新高——起涨形态（调研共识）·换手率倍数-"
+            }
+          ]
+        },
+        {
+          "code": "600797",
+          "price": 9.45,
+          "score": 30,
+          "quoteAt": 1797818442000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818236682,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘9.45 守五日线8.95"
+            }
+          ]
+        },
+        {
+          "code": "603051",
+          "price": 35.39,
+          "score": 26,
+          "quoteAt": 1797818442000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818379203,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘35.39 守五日线31.66"
+            }
+          ]
+        },
+        {
+          "code": "603955",
+          "price": 32.52,
+          "score": 26,
+          "quoteAt": 1797818439000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818402629,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘32.52 守五日线31.55"
+            }
+          ]
+        },
+        {
+          "code": "002724",
+          "price": 12.75,
+          "score": 30,
+          "quoteAt": 1797818409000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797816752693,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘11.59 守五日线10.28"
+            }
+          ]
+        },
+        {
+          "code": "603080",
+          "price": 33.11,
+          "score": 26,
+          "quoteAt": 1797818442000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818406817,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘33.11 守五日线29.48"
+            }
+          ]
+        },
+        {
+          "code": "605118",
+          "price": 26.63,
+          "score": 26,
+          "quoteAt": 1797818442000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818363507,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘26.63 守五日线25.00"
+            }
+          ]
+        },
+        {
+          "code": "603232",
+          "price": 23.01,
+          "score": 30,
+          "quoteAt": 1797818443000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818386783,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘23.01 守五日线20.95"
+            }
+          ]
+        },
+        {
+          "code": "002368",
+          "price": 15.75,
+          "score": 30,
+          "quoteAt": 1797818454000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818361159,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘15.75 守五日线13.35"
+            }
+          ]
+        },
+        {
+          "code": "003029",
+          "price": 23.67,
+          "score": 30,
+          "quoteAt": 1797818409000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818366437,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘23.67 守五日线22.11"
+            }
+          ]
+        },
+        {
+          "code": "600571",
+          "price": 11.14,
+          "score": 26,
+          "quoteAt": 1797818436000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818387968,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘11.14 守五日线10.44"
+            }
+          ]
+        },
+        {
+          "code": "688561",
+          "price": 31.82,
+          "score": 30,
+          "quoteAt": 1797818446000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797729529104,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘29.06 守五日线28.70"
+            }
+          ]
+        },
+        {
+          "code": "605289",
+          "price": 67.35,
+          "score": 29,
+          "quoteAt": 1797818444000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797729215774,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘61.67 守五日线59.74"
+            }
+          ]
+        },
+        {
+          "code": "300454",
+          "price": 155.7,
+          "score": 29,
+          "quoteAt": 1797818421000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797730593366,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘142.87 守五日线140.53"
+            }
+          ]
+        },
+        {
+          "code": "603119",
+          "price": 71.03,
+          "score": 29,
+          "quoteAt": 1797818443000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797817150303,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘65.29 守五日线63.53"
+            }
+          ]
+        },
+        {
+          "code": "301153",
+          "price": 18.36,
+          "score": 28,
+          "quoteAt": 1797818430000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797730846965,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘16.96 守五日线16.92"
+            }
+          ]
+        },
+        {
+          "code": "688796",
+          "price": 85.77,
+          "score": 28,
+          "quoteAt": 1797818448000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797729638229,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘79.53 守五日线78.23"
+            }
+          ]
+        },
+        {
+          "code": "688222",
+          "price": 33.29,
+          "score": 27,
+          "quoteAt": 1797818448000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797729369483,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘31.00 守五日线30.59"
+            }
+          ]
+        },
+        {
+          "code": "300461",
+          "price": 53.37,
+          "score": 27,
+          "quoteAt": 1797818421000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797730599588,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘49.77 守五日线46.94"
+            }
+          ]
+        },
+        {
+          "code": "300017",
+          "price": 18.79,
+          "score": 27,
+          "quoteAt": 1797818406000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797818236139,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘18.74 守五日线17.65"
+            }
+          ]
+        },
+        {
+          "code": "002268",
+          "price": 29.45,
+          "score": 27,
+          "quoteAt": 1797818451000,
+          "hitIds": [
+            6
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797816768107,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 6,
+              "text": "条件6：均线多头(MA5>10>20)+放量突破20日新高——起涨形态（调研共识）·换手率倍数-"
+            }
+          ]
+        },
+        {
+          "code": "002212",
+          "price": 7.32,
+          "score": 27,
+          "quoteAt": 1797818451000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797816808919,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘6.86 守五日线6.77"
+            }
+          ]
+        },
+        {
+          "code": "002139",
+          "price": 11.52,
+          "score": 26,
+          "quoteAt": 1797818451000,
+          "hitIds": [
+            6
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797817337915,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 6,
+              "text": "条件6：均线多头(MA5>10>20)+放量突破20日新高——起涨形态（调研共识）·换手率倍数-"
+            }
+          ]
+        },
+        {
+          "code": "301230",
+          "price": 29.2,
+          "score": 26,
+          "quoteAt": 1797818430000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797730870984,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘27.46 守五日线26.70"
+            }
+          ]
+        },
+        {
+          "code": "603683",
+          "price": 15.51,
+          "score": 26,
+          "quoteAt": 1797818442000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797816838953,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘14.60 守五日线14.43"
+            }
+          ]
+        },
+        {
+          "code": "300244",
+          "price": 19.59,
+          "score": 26,
+          "quoteAt": 1797818421000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797817534680,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘19.21 守五日线18.49"
+            }
+          ]
+        },
+        {
+          "code": "002432",
+          "price": 67.4,
+          "score": 22,
+          "quoteAt": 1797818454000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797817497044,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘67.84 守五日线61.01"
+            }
+          ]
+        },
+        {
+          "code": "603360",
+          "price": 12.67,
+          "score": 26,
+          "quoteAt": 1797818444000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797816778622,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘11.94 守五日线11.54"
+            }
+          ]
+        },
+        {
+          "code": "300465",
+          "price": 10.43,
+          "score": 26,
+          "quoteAt": 1797818421000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797730601389,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘9.83 守五日线9.88"
+            }
+          ]
+        },
+        {
+          "code": "688293",
+          "price": 69.7,
+          "score": 26,
+          "quoteAt": 1797818445000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797729406266,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘65.75 守五日线64.38"
+            }
+          ]
+        },
+        {
+          "code": "605208",
+          "price": 13.86,
+          "score": 26,
+          "quoteAt": 1797818441000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797728004816,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘13.08 守五日线12.50"
+            }
+          ]
+        },
+        {
+          "code": "002104",
+          "price": 10.56,
+          "score": 22,
+          "quoteAt": 1797818451000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797817084969,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘9.97 守五日线9.81"
+            }
+          ]
+        },
+        {
+          "code": "002017",
+          "price": 19.55,
+          "score": 26,
+          "quoteAt": 1797818451000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-21",
+          "historyReceivedAt": 1797817584256,
+          "historyScope": null,
+          "historySource": null,
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘19.86 守五日线17.39"
+            }
+          ]
+        },
+        {
+          "code": "002119",
+          "price": 23.18,
+          "score": 26,
+          "quoteAt": 1797818451000,
+          "hitIds": [
+            6
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797816740575,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 6,
+              "text": "条件6：均线多头(MA5>10>20)+放量突破20日新高——起涨形态（调研共识）·换手率倍数-"
+            }
+          ]
+        },
+        {
+          "code": "300188",
+          "price": 11.62,
+          "score": 26,
+          "quoteAt": 1797818421000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797816685094,
+          "historyScope": "previous-settled-session",
+          "historySource": "tx",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘11.00 守五日线10.73"
+            }
+          ]
+        },
+        {
+          "code": "688315",
+          "price": 19.58,
+          "score": 26,
+          "quoteAt": 1797818446000,
+          "hitIds": [
+            2
+          ],
+          "historyThrough": "2026-12-18",
+          "historyReceivedAt": 1797729419234,
+          "historyScope": "previous-settled-session",
+          "historySource": "ths",
+          "hit": [
+            {
+              "id": 2,
+              "text": "条件2：缩量上涨·换手率倍数-·收盘18.55 守五日线17.52"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "method": "POST",
+      "text": "主动重算 · 全部市场 · 2026-12-21\n\n接口报告数量 403 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+      "at": 1797818637566,
+      "elapsed": 4138,
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797818633235,
+        "stockSnapshotAt": 1797818458013,
+        "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+        "board": "all",
+        "totalScanned": 3007,
+        "scanCoverage": {
+          "receivedRows": 5582,
+          "invalidIdentifiers": 0,
+          "duplicateRows": 0,
+          "ambiguousSymbols": 0,
+          "invalidQuote": 0,
+          "outsideBoard": 0,
+          "excludedByPolicy": 2568,
+          "missingHistory": 3,
+          "invalidHistory": 4,
+          "evaluated": 3007,
+          "missingPct": 0,
+          "missingTurnover": 0,
+          "missingQuoteTime": 0,
+          "missingQuoteSource": 0,
+          "shortHistory": 28,
+          "missingTurnoverRank": 3007,
+          "diskHistory": 3007,
+          "excludedOutsideListing": 0,
+          "stockSnapshotAt": 1797818458013,
+          "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+          "baseResearchUntil": 1797818696347,
+          "quoteUse": "base-research-only",
+          "canTrade": false,
+          "canNotify": false,
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "missingProfitRatio": 198,
+          "missingTurnoverRatio": 3007,
+          "missingFloatCap": 0,
+          "missingSector": 2981,
+          "missingVolumeHistory": 1,
+          "missingLimitHistory": 28,
+          "missingReceiptTime": 0,
+          "completeForScope": false,
+          "rule5": "not-evaluated",
+          "scope": "received-stock-rows",
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false
+        },
+        "priorArchiveUsed": 2739,
+        "expiredTailsRemoved": 134,
+        "completeForScope": false,
+        "count": 403,
+        "note": "收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+        "sentinel": [],
+        "snapshotDay": "20261221"
+      },
+      "instant": 0
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "method": "GET",
+      "text": "读取结果 · 全部市场 · 2026-12-21\n\n接口报告数量 403 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+      "at": 1797818639726,
+      "elapsed": 1681,
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797818633235,
+        "stockSnapshotAt": 1797818458013,
+        "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+        "board": "all",
+        "totalScanned": 3007,
+        "scanCoverage": {
+          "receivedRows": 5582,
+          "invalidIdentifiers": 0,
+          "duplicateRows": 0,
+          "ambiguousSymbols": 0,
+          "invalidQuote": 0,
+          "outsideBoard": 0,
+          "excludedByPolicy": 2568,
+          "missingHistory": 3,
+          "invalidHistory": 4,
+          "evaluated": 3007,
+          "missingPct": 0,
+          "missingTurnover": 0,
+          "missingQuoteTime": 0,
+          "missingQuoteSource": 0,
+          "shortHistory": 28,
+          "missingTurnoverRank": 3007,
+          "diskHistory": 3007,
+          "excludedOutsideListing": 0,
+          "stockSnapshotAt": 1797818458013,
+          "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+          "baseResearchUntil": 1797818696347,
+          "quoteUse": "base-research-only",
+          "canTrade": false,
+          "canNotify": false,
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "missingProfitRatio": 198,
+          "missingTurnoverRatio": 3007,
+          "missingFloatCap": 0,
+          "missingSector": 2981,
+          "missingVolumeHistory": 1,
+          "missingLimitHistory": 28,
+          "missingReceiptTime": 0,
+          "completeForScope": false,
+          "rule5": "not-evaluated",
+          "scope": "received-stock-rows",
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false
+        },
+        "priorArchiveUsed": 2739,
+        "expiredTailsRemoved": 134,
+        "completeForScope": false,
+        "count": 403,
+        "note": "收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+        "sentinel": [],
+        "snapshotDay": "20261221"
+      },
+      "instant": 0
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "method": "POST",
+      "text": "主动重算 · 全部市场 · 2026-12-21\n\n接口报告数量 403 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+      "at": 1797818644643,
+      "elapsed": 4479,
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797818639773,
+        "stockSnapshotAt": 1797818458013,
+        "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+        "board": "all",
+        "totalScanned": 3007,
+        "scanCoverage": {
+          "receivedRows": 5582,
+          "invalidIdentifiers": 0,
+          "duplicateRows": 0,
+          "ambiguousSymbols": 0,
+          "invalidQuote": 0,
+          "outsideBoard": 0,
+          "excludedByPolicy": 2568,
+          "missingHistory": 3,
+          "invalidHistory": 4,
+          "evaluated": 3007,
+          "missingPct": 0,
+          "missingTurnover": 0,
+          "missingQuoteTime": 0,
+          "missingQuoteSource": 0,
+          "shortHistory": 28,
+          "missingTurnoverRank": 3007,
+          "diskHistory": 3007,
+          "excludedOutsideListing": 0,
+          "stockSnapshotAt": 1797818458013,
+          "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+          "baseResearchUntil": 1797818696347,
+          "quoteUse": "base-research-only",
+          "canTrade": false,
+          "canNotify": false,
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "missingProfitRatio": 198,
+          "missingTurnoverRatio": 3007,
+          "missingFloatCap": 0,
+          "missingSector": 2981,
+          "missingVolumeHistory": 1,
+          "missingLimitHistory": 28,
+          "missingReceiptTime": 0,
+          "completeForScope": false,
+          "rule5": "not-evaluated",
+          "scope": "received-stock-rows",
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false
+        },
+        "priorArchiveUsed": 2739,
+        "expiredTailsRemoved": 134,
+        "completeForScope": false,
+        "count": 403,
+        "note": "收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+        "sentinel": [],
+        "snapshotDay": "20261221"
+      },
+      "instant": 0
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "method": "GET",
+      "text": "读取结果 · 全部市场 · 2026-12-21\n\n接口报告数量 403 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+      "at": 1797818646189,
+      "elapsed": 922,
+      "data": {
+        "marketFrozen": false,
+        "freezeUnavailable": false,
+        "snapshotRetained": false,
+        "boardFallback": false,
+        "asOf": 1797818639773,
+        "stockSnapshotAt": 1797818458013,
+        "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+        "board": "all",
+        "totalScanned": 3007,
+        "scanCoverage": {
+          "receivedRows": 5582,
+          "invalidIdentifiers": 0,
+          "duplicateRows": 0,
+          "ambiguousSymbols": 0,
+          "invalidQuote": 0,
+          "outsideBoard": 0,
+          "excludedByPolicy": 2568,
+          "missingHistory": 3,
+          "invalidHistory": 4,
+          "evaluated": 3007,
+          "missingPct": 0,
+          "missingTurnover": 0,
+          "missingQuoteTime": 0,
+          "missingQuoteSource": 0,
+          "shortHistory": 28,
+          "missingTurnoverRank": 3007,
+          "diskHistory": 3007,
+          "excludedOutsideListing": 0,
+          "stockSnapshotAt": 1797818458013,
+          "stockSnapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+          "baseResearchUntil": 1797818696347,
+          "quoteUse": "base-research-only",
+          "canTrade": false,
+          "canNotify": false,
+          "rosterHash": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+          "expectedListed": 5582,
+          "listedWithoutSource": 0,
+          "outsideListing": 0,
+          "missingProfitRatio": 198,
+          "missingTurnoverRatio": 3007,
+          "missingFloatCap": 0,
+          "missingSector": 2981,
+          "missingVolumeHistory": 1,
+          "missingLimitHistory": 28,
+          "missingReceiptTime": 0,
+          "completeForScope": false,
+          "rule5": "not-evaluated",
+          "scope": "received-stock-rows",
+          "fullMarketCertified": false,
+          "zeroHitsVerified": false
+        },
+        "priorArchiveUsed": 2739,
+        "expiredTailsRemoved": 134,
+        "completeForScope": false,
+        "count": 403,
+        "note": "收到 5582 行，实际判定 3007 只，样本内命中 403 只。 其中 134 只已剔除过期当日线，仅用此前已收盘日线。 其中 2739 只从收盘档补读。仅有前一交易日日线时不推算当日换手率倍数。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+        "sentinel": [],
+        "snapshotDay": "20261221"
+      },
+      "instant": 0
+    }
+  ],
+  "scope": "restored public snapshots, local research, no live confirmation",
+  "inputHash": "663f1806a6a50efbe244b6df7f06aef2cbeda3abf936456b7a006ff2e891b236"
+}

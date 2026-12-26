@@ -1,0 +1,39 @@
+{
+  "batch": "1149-101",
+  "reviewedCommit": "9013f41e9ae1dfe846feb22304237703ac0dddec",
+  "reviewedAt": "2026-12-22T18:40:07+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "MD09 行情故障隔离、单次半开与恢复",
+  "impactReview": "沿用 12 月 22 日盘中自然故障和 C12 实测，仅新增同机共享故障状态、跨进程复核和页面口径。失效原锁不得直接删除。",
+  "testedSHA256": {
+    "V6_BO/public/nova/tianshu.html": "fd4c31b759ea9a86f34195595bc25ac24b153c876f58f9f802af095871a2bbeb",
+    "V6_BO/public/nova/focus-receipt.mjs": "0750473ba59ad4f154b1fbc804d2bbeb37a2a90d57c9ae5de80a6a5db3cb651c",
+    "V6_BO/src/core/market-request-governor.js": "459d3f3aaee9236250fb85fae6472b8189ac2cf92758938902d0a458fa71c2d8",
+    "V6_BO/scripts/verify-governor-process.cjs": "160a124fa292eae4ca07361f99a8bf6ddcc7edb422590d7ec098697acbe267f3",
+    "V6_BO/scripts/verify_governor122.py": "d3c0888b5a71e1250fd61654eb6f0d8632badc6a9c8631105492c7ec6cc8819e",
+    "V6_BO/tests/fayo-d-governor-process-recovery.test.js": "ceb7d17d6bb2206698ab06ce552c2821586d34d041781c6485b037def42c40cd",
+    "V6_BO/tests/muse-focus-receipt.test.js": "18241c6dfdf1852aa806e7e4bdd3df986ff12fd9eb21e07a897a5b45275e7c11"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-history-circuit.json": "b02aeeddae4567447a9964c5af6a095dd35026e8e53230b845c7fa076a10fdb7",
+    "fayo-1149-governor-resume.json": "d081a88705197cf6a01dce928aab66ca2d4afee55bd3797fe662d475df8b2e0b",
+    "fayo-1149-shared-circuit.json": "df579075c5f37e7b916e9f0c7990b5e5400f405afcbe4170e43c11fac132f73c"
+  },
+  "items": [
+    {
+      "id": "MD09",
+      "subject": "连续失败熔断、半开探测与恢复实操",
+      "group": "统一行情",
+      "decision": "正式验收",
+      "finding": "盘中腾讯历史主机连续三次 501，仅暂停历史，重点与普通报价仍返回，后续试读 200。补核同目录三个进程各一次 503，30 秒内拒发，报价独立，半开只发一次，新进程读到恢复。C12 实点暂停、试读、恢复与另一源 429 并存。",
+      "evidence": [
+        "fayo-1149-history-circuit.json",
+        "fayo-1149-governor-resume.json",
+        "fayo-1149-shared-circuit.json"
+      ],
+      "exception": "自然故障与跨进程受控故障分列。仅签传输故障治理，不证明行情有效或独立校验源准入。"
+    }
+  ]
+}

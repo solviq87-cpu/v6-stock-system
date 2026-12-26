@@ -1,0 +1,28 @@
+{
+  "pages": [
+    {
+      "width": 1440,
+      "role": "view",
+      "initialEmpty": true,
+      "matched": true,
+      "redeemed": true,
+      "changedRoleCleared": true,
+      "changedConfirmationCancelled": true,
+      "hidden": true,
+      "expiredWithBrowserClock": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "initialEmpty": true,
+      "matched": true,
+      "redeemed": true,
+      "changedRoleCleared": true,
+      "changedConfirmationCancelled": true,
+      "hidden": true,
+      "expiredWithBrowserClock": true
+    }
+  ],
+  "notifications": 0,
+  "temporaryInstallation": true
+}

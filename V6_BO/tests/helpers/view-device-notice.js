@@ -42,10 +42,10 @@ function fixture(){
   f.c=require('./notice-archive-fixture').createContext(c);vm.runInContext(tokens+'\n'+rollback+'\n'+idle+'\n'+privateQueue+'\n'+push,f.c);
   const handler=vm.runInContext('(function(p,req,res,body,u){'+pending+'\n'+revoke+
     '\nif(p==="audit-request")return _viewGate(req,res,body);})',f.c);
-  f.call=(p,body={},method='POST')=>handler(p,{method,__tok:'isolated-editor'},{},JSON.stringify(body),new URL('http://localhost'+p));
-  f.request=()=>{
+  f.call=(p,body={},method='POST')=>handler(p,{method,__tok:'isolated-editor'},{setHeader(){}},JSON.stringify(body),new URL('http://localhost'+p));
+  f.request=(fp='isolated-device')=>{
     let result;c.json=(_res,value)=>(result=value);
-    f.call('audit-request',{fp:'isolated-device',name:'isolated device'});
+    f.call('audit-request',{fp,name:'isolated device'});
     assert.equal(result.pending,true);assert.ok(f.jobs.length>0,'original request must reach the original private queue');assert.ok(f.auditLoads>0,'original audit helper must load before testing later cancellation');f.id=result.req;return result;
   };
   f.approve=allow=>f.call('/api/lock/pending-approve',{req:f.id,allow});

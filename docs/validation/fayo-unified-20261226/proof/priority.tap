@@ -1,0 +1,538 @@
+TAP version 13
+# Subtest: 真实消费链：四池字段经 cloudReport 到达复盘逐股明细，两项只读回显与凤凰口径一致
+ok 1 - 真实消费链：四池字段经 cloudReport 到达复盘逐股明细，两项只读回显与凤凰口径一致
+  ---
+  duration_ms: 83.284139
+  type: 'test'
+  ...
+# Subtest: 严格门正例：有限正流通市值 + 有限非负封单，0~100% 边界内才计算
+ok 2 - 严格门正例：有限正流通市值 + 有限非负封单，0~100% 边界内才计算
+  ---
+  duration_ms: 1.532888
+  type: 'test'
+  ...
+# Subtest: 严格门负例：缺失/非法/负/零市值/超范围一律 null，不补零、不拿成交额或总市值代入
+ok 3 - 严格门负例：缺失/非法/负/零市值/超范围一律 null，不补零、不拿成交额或总市值代入
+  ---
+  duration_ms: 2.436179
+  type: 'test'
+  ...
+# Subtest: 源码门：纯追加、既有八项与渲染顺序逐字保留，固定口径标注且无 3% 承诺
+ok 4 - 源码门：纯追加、既有八项与渲染顺序逐字保留，固定口径标注且无 3% 承诺
+  ---
+  duration_ms: 1.637176
+  type: 'test'
+  ...
+# Subtest: 口径边界：九项评分未作为正式准入，总市值口径不与流通市值混用
+ok 5 - 口径边界：九项评分未作为正式准入，总市值口径不与流通市值混用
+  ---
+  duration_ms: 0.787796
+  type: 'test'
+  ...
+# Subtest: 诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变
+ok 6 - 诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变
+  ---
+  duration_ms: 469.747393
+  type: 'test'
+  ...
+# Subtest: 复盘同股同日仍不得把两个批次的封单与流通市值拼成比值
+ok 7 - 复盘同股同日仍不得把两个批次的封单与流通市值拼成比值
+  ---
+  duration_ms: 1.446558
+  type: 'test'
+  ...
+# Subtest: A1 前一天缺少真实风险证据：insufficient-data/unknown，不得默认低风险，且不改变机会分
+ok 8 - A1 前一天缺少真实风险证据：insufficient-data/unknown，不得默认低风险，且不改变机会分
+  ---
+  duration_ms: 25.47926
+  type: 'test'
+  ...
+# Subtest: A2 次日竞价证据与前日预测分离：三段状态机、前日仅作阶段/时钟门
+ok 9 - A2 次日竞价证据与前日预测分离：三段状态机、前日仅作阶段/时钟门
+  ---
+  duration_ms: 4.151792
+  type: 'test'
+  ...
+# Subtest: A3 未验证策略不得改变正式准入：研究标志、机会分原样、server veto 形态不变
+ok 10 - A3 未验证策略不得改变正式准入：研究标志、机会分原样、server veto 形态不变
+  ---
+  duration_ms: 20.795396
+  type: 'test'
+  ...
+# Subtest: A4 原缺证输入不得借时钟或阶段名称假装已确认
+ok 11 - A4 原缺证输入不得借时钟或阶段名称假装已确认
+  ---
+  duration_ms: 5.089474
+  type: 'test'
+  ...
+# Subtest: A5 15秒原报价边界、异股、冲突、作废、未来、超界时钟和标记均按原值判断
+ok 12 - A5 15秒原报价边界、异股、冲突、作废、未来、超界时钟和标记均按原值判断
+  ---
+  duration_ms: 2.807668
+  type: 'test'
+  ...
+# Subtest: A6 开盘后独立核对竞价与承接原件，拒绝改写历史、价基变化或裸反弹因子
+ok 13 - A6 开盘后独立核对竞价与承接原件，拒绝改写历史、价基变化或裸反弹因子
+  ---
+  duration_ms: 1.864468
+  type: 'test'
+  ...
+# Subtest: G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分
+ok 14 - G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分
+  ---
+  duration_ms: 53.712375
+  type: 'test'
+  ...
+# Subtest: G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回
+ok 15 - G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回
+  ---
+  duration_ms: 2.27741
+  type: 'test'
+  ...
+# Subtest: G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单位或超范围拒绝
+ok 16 - G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单位或超范围拒绝
+  ---
+  duration_ms: 2.797734
+  type: 'test'
+  ...
+# Subtest: G4 三段状态机：阶段不得回退、时钟不得倒退、未来时点一律拒绝
+ok 17 - G4 三段状态机：阶段不得回退、时钟不得倒退、未来时点一律拒绝
+  ---
+  duration_ms: 10.323746
+  type: 'test'
+  ...
+# Subtest: G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用
+ok 18 - G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用
+  ---
+  duration_ms: 9.440866
+  type: 'test'
+  ...
+# Subtest: G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实
+ok 19 - G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实
+  ---
+  duration_ms: 8.184946
+  type: 'test'
+  ...
+# Subtest: 源码门：server.js 四处独立 veto 门与既有 nextDayLimitProb 调用形态不变
+ok 20 - 源码门：server.js 四处独立 veto 门与既有 nextDayLimitProb 调用形态不变
+  ---
+  duration_ms: 29.290378
+  type: 'test'
+  ...
+# Subtest: 1·真实消费链：tshare 经两条四池映射与逐字段挑选到达逐股只读明细
+ok 21 - 1·真实消费链：tshare 经两条四池映射与逐字段挑选到达逐股只读明细
+  ---
+  duration_ms: 25.423326
+  type: 'test'
+  ...
+# Subtest: 2·严格门负例：缺失/非法/零/负 tshare 不补零、不拿流通市值代入
+ok 22 - 2·严格门负例：缺失/非法/零/负 tshare 不补零、不拿流通市值代入
+  ---
+  duration_ms: 14.84879
+  type: 'test'
+  ...
+# Subtest: 3·源码门：五处逐字段挑选纯追加，既有字段与正式阈值逐字保留
+ok 23 - 3·源码门：五处逐字段挑选纯追加，既有字段与正式阈值逐字保留
+  ---
+  duration_ms: 43.283682
+  type: 'test'
+  ...
+# Subtest: 4·口径边界：总市值与流通市值两条独立口径，固定标注且不作为准入
+ok 24 - 4·口径边界：总市值与流通市值两条独立口径，固定标注且不作为准入
+  ---
+  duration_ms: 0.357318
+  type: 'test'
+  ...
+# Subtest: 5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete
+ok 25 - 5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete
+  ---
+  duration_ms: 264.143516
+  type: 'test'
+  ...
+# Subtest: 同一档案的市值偏好仅标注，区间外不移除，跨界显示不被两位小数掩盖
+ok 26 - 同一档案的市值偏好仅标注，区间外不移除，跨界显示不被两位小数掩盖
+  ---
+  duration_ms: 25.940714
+  type: 'test'
+  ...
+# Subtest: 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+ok 27 - 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+  ---
+  duration_ms: 295.669159
+  type: 'test'
+  ...
+# Subtest: 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+ok 28 - 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+  ---
+  duration_ms: 298.358295
+  type: 'test'
+  ...
+# Subtest: 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+ok 29 - 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+  ---
+  duration_ms: 25.612006
+  type: 'test'
+  ...
+# Subtest: 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+ok 30 - 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+  ---
+  duration_ms: 33.401782
+  type: 'test'
+  ...
+# Subtest: 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+ok 31 - 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+  ---
+  duration_ms: 0.306682
+  type: 'test'
+  ...
+# Subtest: 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+ok 32 - 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+  ---
+  duration_ms: 264.204634
+  type: 'test'
+  ...
+# Subtest: 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+ok 33 - 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+  ---
+  duration_ms: 1361.038843
+  type: 'test'
+  ...
+# Subtest: the recovery fix leaves all other Phoenix signal dependencies byte-identical
+ok 34 - the recovery fix leaves all other Phoenix signal dependencies byte-identical
+  ---
+  duration_ms: 87.338113
+  type: 'test'
+  ...
+# Subtest: 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+ok 35 - 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+  ---
+  duration_ms: 186.235596
+  type: 'test'
+  ...
+# Subtest: Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+ok 36 - Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+  ---
+  duration_ms: 425.483616
+  type: 'test'
+  ...
+# Subtest: the aligned first callback changes only the timer adapter in the frozen Phoenix server
+ok 37 - the aligned first callback changes only the timer adapter in the frozen Phoenix server
+  ---
+  duration_ms: 150.330594
+  type: 'test'
+  ...
+# Subtest: reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+ok 38 - reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+  ---
+  duration_ms: 482.391849
+  type: 'test'
+  ...
+# Subtest: WB129 阶段①：WB122 真实档案 24 只 × 389 日 = 9336 根逐根/逐日重算
+ok 39 - WB129 阶段①：WB122 真实档案 24 只 × 389 日 = 9336 根逐根/逐日重算
+  ---
+  duration_ms: 29.917694
+  type: 'test'
+  ...
+# Subtest: 真实反例 A：既有最终性门把 9336 根全部判 intraday-unfinished；纯函数修复红→绿且不降低标准
+ok 40 - 真实反例 A：既有最终性门把 9336 根全部判 intraday-unfinished；纯函数修复红→绿且不降低标准
+  ---
+  duration_ms: 156.782741
+  type: 'test'
+  ...
+# Subtest: assessArchivedBarFinality：没有输入/不适用/真正通过/失败闭合，15:10 门不放宽
+ok 41 - assessArchivedBarFinality：没有输入/不适用/真正通过/失败闭合，15:10 门不放宽
+  ---
+  duration_ms: 0.781667
+  type: 'test'
+  ...
+# Subtest: 真实反例 B：PIT 日历桥证券身份格式与真实 6 位代码冲突，无损映射后 24/24 对齐
+ok 42 - 真实反例 B：PIT 日历桥证券身份格式与真实 6 位代码冲突，无损映射后 24/24 对齐
+  ---
+  duration_ms: 6.260518
+  type: 'test'
+  ...
+# Subtest: 批次原件与首次可知时间：cash159 三根均为 late，发表日期不晚于首次观察
+ok 43 - 批次原件与首次可知时间：cash159 三根均为 late，发表日期不晚于首次观察
+  ---
+  duration_ms: 0.704381
+  type: 'test'
+  ...
+# Subtest: 389 共同交易日的 7 处长间隔：3 处由 2026 官方日历证明为合法休市，4 处覆盖外单列未知
+ok 44 - 389 共同交易日的 7 处长间隔：3 处由 2026 官方日历证明为合法休市，4 处覆盖外单列未知
+  ---
+  duration_ms: 34.472231
+  type: 'test'
+  ...
+# Subtest: 单位/复权/交易所身份/真零：688065 六根逐根 lots×100=股 与 CNY 成交额
+ok 45 - 单位/复权/交易所身份/真零：688065 六根逐根 lots×100=股 与 CNY 成交额
+  ---
+  duration_ms: 0.58391
+  type: 'test'
+  ...
+# Subtest: 名册覆盖、空集与真零三态：24 只实名册真通过，空集/真零不得冒充覆盖
+ok 46 - 名册覆盖、空集与真零三态：24 只实名册真通过，空集/真零不得冒充覆盖
+  ---
+  duration_ms: 0.330438
+  type: 'test'
+  ...
+# Subtest: 偏置样本与全集分母：5582 名册、2877 判定、24 只样本不得冒全市场
+ok 47 - 偏置样本与全集分母：5582 名册、2877 判定、24 只样本不得冒全市场
+  ---
+  duration_ms: 0.482466
+  type: 'test'
+  ...
+# Subtest: 假新鲜/旧数据撤权：50 条真实报价在 15 秒门外 stale，16 条开盘观察不得冒集合竞价
+ok 48 - 假新鲜/旧数据撤权：50 条真实报价在 15 秒门外 stale，16 条开盘观察不得冒集合竞价
+  ---
+  duration_ms: 1.316613
+  type: 'test'
+  ...
+# Subtest: 评分准入与原消费者失败单列：无私有评分原件即无分，四条消费者各自单列
+ok 49 - 评分准入与原消费者失败单列：无私有评分原件即无分，四条消费者各自单列
+  ---
+  duration_ms: 0.336257
+  type: 'test'
+  ...
+# Subtest: 三态准入：2 项真实通过、1 项不适用、27 项没有输入，关键门仍 unverified
+ok 50 - 三态准入：2 项真实通过、1 项不适用、27 项没有输入，关键门仍 unverified
+  ---
+  duration_ms: 4.722532
+  type: 'test'
+  ...
+# Subtest: 源能力谱系与许可独立：efinance/adata 同源东财，许可声明不等于授权或免费
+ok 51 - 源能力谱系与许可独立：efinance/adata 同源东财，许可声明不等于授权或免费
+  ---
+  duration_ms: 1.150453
+  type: 'test'
+  ...
+# Subtest: 冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包
+ok 52 - 冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包
+  ---
+  duration_ms: 147.767064
+  type: 'test'
+  ...
+# Subtest: 核证总入口：14 项逐项真实结果、3 个真实反例、5 个未闭合条件、只读无权限扩张
+ok 53 - 核证总入口：14 项逐项真实结果、3 个真实反例、5 个未闭合条件、只读无权限扩张
+  ---
+  duration_ms: 449.11063
+  type: 'test'
+  ...
+# Subtest: 一、acceptance.verification 暴露同一 24 核验点的互斥真实状态与实际证据路径
+ok 54 - 一、acceptance.verification 暴露同一 24 核验点的互斥真实状态与实际证据路径
+  ---
+  duration_ms: 439.23254
+  type: 'test'
+  ...
+# Subtest: 二、24 核验点逐项绑定真实运行时/原模块实际计算或真实回包结果，弱判据不得单独构成通过
+ok 55 - 二、24 核验点逐项绑定真实运行时/原模块实际计算或真实回包结果，弱判据不得单独构成通过
+  ---
+  duration_ms: 3.069447
+  type: 'test'
+  ...
+# Subtest: 三、点名的四项弱判据已换成原业务完成条件，且未满足项如实保留
+ok 56 - 三、点名的四项弱判据已换成原业务完成条件，且未满足项如实保留
+  ---
+  duration_ms: 0.837232
+  type: 'test'
+  ...
+# Subtest: 四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变
+ok 57 - 四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变
+  ---
+  duration_ms: 38.292252
+  type: 'test'
+  ...
+# Subtest: 五、既有 wb127/wb128 只读入口与真实业务验收不回归
+ok 58 - 五、既有 wb127/wb128 只读入口与真实业务验收不回归
+  ---
+  duration_ms: 5759.93463
+  type: 'test'
+  ...
+# Subtest: 七、四项正式登记真实回读与 106 项逐号纠正接入台账：953/1229、剩余 276、三类互斥
+ok 59 - 七、四项正式登记真实回读与 106 项逐号纠正接入台账：953/1229、剩余 276、三类互斥
+  ---
+  duration_ms: 3.124496
+  type: 'test'
+  ...
+# Subtest: 六、实质核验结果可复算且完全通过才登记（不伪造、不擅自签收）
+ok 60 - 六、实质核验结果可复算且完全通过才登记（不伪造、不擅自签收）
+  ---
+  duration_ms: 1649.822664
+  type: 'test'
+  ...
+# Subtest: 八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变
+ok 61 - 八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变
+  ---
+  duration_ms: 46.757937
+  type: 'test'
+  ...
+# Subtest: 九、partitionEvidence 真实发现机制、验证依据与未预填边界
+ok 62 - 九、partitionEvidence 真实发现机制、验证依据与未预填边界
+  ---
+  duration_ms: 4.533478
+  type: 'test'
+  ...
+# Subtest: 十、20 个分区全部 landed-verified 且文件/键/证据/哈希逐项可核
+ok 63 - 十、20 个分区全部 landed-verified 且文件/键/证据/哈希逐项可核
+  ---
+  duration_ms: 454.287004
+  type: 'test'
+  ...
+# Subtest: S3-K3 requires both independent restores, the exact server and private-read denial
+ok 64 - S3-K3 requires both independent restores, the exact server and private-read denial
+  ---
+  duration_ms: 4.121216
+  type: 'test'
+  ...
+# Subtest: S6-K3 cold restore retains later inspections and rejects an incomplete or unrelated copy
+ok 65 - S6-K3 cold restore retains later inspections and rejects an incomplete or unrelated copy
+  ---
+  duration_ms: 218.512335
+  type: 'test'
+  ...
+# Subtest: 一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据
+ok 66 - 一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据
+  ---
+  duration_ms: 9.349209
+  type: 'test'
+  ...
+# Subtest: 二、FD182/FD191：原量化池 GET/POST 消费者输出同股即时价、可用时间与参照分母
+ok 67 - 二、FD182/FD191：原量化池 GET/POST 消费者输出同股即时价、可用时间与参照分母
+  ---
+  duration_ms: 1.033507
+  type: 'test'
+  ...
+# Subtest: 三、FD200/FD209：原集合竞价源与竞价池 GET/POST 的即时价、竞价数据及原报价时点
+ok 68 - 三、FD200/FD209：原集合竞价源与竞价池 GET/POST 的即时价、竞价数据及原报价时点
+  ---
+  duration_ms: 1.246908
+  type: 'test'
+  ...
+# Subtest: 四、FD229：强势池原消费者有效入选行、原生涨速门与真实行情底数
+ok 69 - 四、FD229：强势池原消费者有效入选行、原生涨速门与真实行情底数
+  ---
+  duration_ms: 0.556438
+  type: 'test'
+  ...
+# Subtest: 五、R17：原评分消费者、7 条真实雷达命中逐因子核验与原时点
+ok 70 - 五、R17：原评分消费者、7 条真实雷达命中逐因子核验与原时点
+  ---
+  duration_ms: 0.618812
+  type: 'test'
+  ...
+# Subtest: 六、MD14：同名册失败页增量补采、原去重消费者实际输出与自然缺页
+ok 71 - 六、MD14：同名册失败页增量补采、原去重消费者实际输出与自然缺页
+  ---
+  duration_ms: 0.450649
+  type: 'test'
+  ...
+# Subtest: 七、MD15：真实主备派发、故障、净恢复去重与熔断未派发不计
+ok 72 - 七、MD15：真实主备派发、故障、净恢复去重与熔断未派发不计
+  ---
+  duration_ms: 0.456077
+  type: 'test'
+  ...
+# Subtest: 八、真实回执自动保存、纯函数可复算且边界不越权
+ok 73 - 八、真实回执自动保存、纯函数可复算且边界不越权
+  ---
+  duration_ms: 341.669035
+  type: 'test'
+  ...
+# Subtest: 一、真实配置逐字解析：六形态/十四条件/36规则/22池与四组、C01–C40 完整保留
+ok 74 - 一、真实配置逐字解析：六形态/十四条件/36规则/22池与四组、C01–C40 完整保留
+  ---
+  duration_ms: 1.684048
+  type: 'test'
+  ...
+# Subtest: 二、require 字面量消费者索引真实落回原文件，不是文件存在或计数
+ok 75 - 二、require 字面量消费者索引真实落回原文件，不是文件存在或计数
+  ---
+  duration_ms: 20.964131
+  type: 'test'
+  ...
+# Subtest: 三、六形态逐项真实消费者/真实输入/证据路径；均线粘合无真实输入如实标需真实数据
+ok 76 - 三、六形态逐项真实消费者/真实输入/证据路径；均线粘合无真实输入如实标需真实数据
+  ---
+  duration_ms: 0.82245
+  type: 'test'
+  ...
+# Subtest: 四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同
+ok 77 - 四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同
+  ---
+  duration_ms: 0.436819
+  type: 'test'
+  ...
+# Subtest: 五、36 规则真实消费者与目录；逐规则缺真实 evaluations 回包，research_candidate 不升级
+ok 78 - 五、36 规则真实消费者与目录；逐规则缺真实 evaluations 回包，research_candidate 不升级
+  ---
+  duration_ms: 0.386392
+  type: 'test'
+  ...
+# Subtest: 六、POOL01–POOL22 逐项真实消费者/证据路径/四组；回执哈希不作通过判据
+ok 79 - 六、POOL01–POOL22 逐项真实消费者/证据路径/四组；回执哈希不作通过判据
+  ---
+  duration_ms: 22.251281
+  type: 'test'
+  ...
+# Subtest: 七、攻防/市场/板块/评分/独立信息簇/正反证/失效位真实输入与缺数据拒绝准入
+ok 80 - 七、攻防/市场/板块/评分/独立信息簇/正反证/失效位真实输入与缺数据拒绝准入
+  ---
+  duration_ms: 0.516659
+  type: 'test'
+  ...
+# Subtest: 八、admitSignal 缺真实输入/缺合法来源/身份不明/补假值一律拒绝准入
+ok 81 - 八、admitSignal 缺真实输入/缺合法来源/身份不明/补假值一律拒绝准入
+  ---
+  duration_ms: 0.890613
+  type: 'test'
+  ...
+# Subtest: 九、用户主筛沪深主板总市值 50–300 亿元偏好、趋势向上、不追高、整体风险优先
+ok 82 - 九、用户主筛沪深主板总市值 50–300 亿元偏好、趋势向上、不追高、整体风险优先
+  ---
+  duration_ms: 2.858138
+  type: 'test'
+  ...
+# Subtest: 十、同一股票同时间同来源口径一致：原研究门禁真实输出，冲突/缺源不放行
+ok 83 - 十、同一股票同时间同来源口径一致：原研究门禁真实输出，冲突/缺源不放行
+  ---
+  duration_ms: 1.633403
+  type: 'test'
+  ...
+# Subtest: 十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行
+ok 84 - 十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行
+  ---
+  duration_ms: 0.273783
+  type: 'test'
+  ...
+# Subtest: 十二、附录B A3 风险否决可独立拦截高分股（真实评分与真实风险过滤）
+ok 85 - 十二、附录B A3 风险否决可独立拦截高分股（真实评分与真实风险过滤）
+  ---
+  duration_ms: 0.227503
+  type: 'test'
+  ...
+# Subtest: 十三、附录B A3 交易事件晚于决策事件、不确定路径保留未知、重启不重复不串股
+ok 86 - 十三、附录B A3 交易事件晚于决策事件、不确定路径保留未知、重启不重复不串股
+  ---
+  duration_ms: 0.196045
+  type: 'test'
+  ...
+# Subtest: 十四、附录C 第二梯队：InStock 语义逐项对照、abu 收盘突破仅次日执行、czsc 未完成柱不出正式结论
+ok 87 - 十四、附录C 第二梯队：InStock 语义逐项对照、abu 收盘突破仅次日执行、czsc 未完成柱不出正式结论
+  ---
+  duration_ms: 0.239051
+  type: 'test'
+  ...
+# Subtest: 十五、聚合入口可被既有调用链 require；逐项结果与未接通/需真实数据如实并存
+ok 88 - 十五、聚合入口可被既有调用链 require；逐项结果与未接通/需真实数据如实并存
+  ---
+  duration_ms: 1.3928
+  type: 'test'
+  ...
+1..88
+# tests 88
+# suites 0
+# pass 88
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19736.421602

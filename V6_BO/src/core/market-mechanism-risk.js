@@ -212,7 +212,10 @@ function projectAuctionIntradayWindows(rows,{thresholds=null}={}){
  for(const r of rows){
   const key=r?.symbol+'|'+r?.date+'|'+r?.minute;
   if(!code(r?.symbol)||!validDay(r?.date)||!Number.isSafeInteger(r?.minute)||
-     r.minute<0||r.minute>=1440||seen.has(key)||!finite(r.price)||r.price<=0||
+     !(r.phase==='auction'?r.minute>=555&&r.minute<=565:
+       r.phase==='open'?r.minute===570:r.phase==='minute'&&
+       (r.minute>=570&&r.minute<=690||r.minute>=780&&r.minute<=900))||
+     seen.has(key)||!finite(r.price)||r.price<=0||
      !finite(r.volume)||r.volume<0||!clock(r.knownAt)||
      Math.floor((r.knownAt-Date.parse(r.date+'T00:00:00+08:00'))/60000)!==r.minute)
    return {...base,reason:'invalid-duplicate-or-lookahead-row'};
@@ -225,9 +228,9 @@ function projectAuctionIntradayWindows(rows,{thresholds=null}={}){
  for(const [k,xs] of byKey){
   const [symbol,date]=k.split('|');
   xs.sort((a,b)=>a.minute-b.minute);
-  const auction=xs.find(x=>x.phase==='auction')||null;
+  const auction=xs.find(x=>x.phase==='auction'&&x.minute===565)||null;
   // An arbitrary later quote cannot supply the missing opening price.
-  const openRow=xs.find(x=>x.phase==='open')||xs.find(x=>x.phase!=='auction'&&x.minute===9*60+30)||null;
+  const openRow=xs.find(x=>x.phase==='open')||null;
   const prevCloses=new Set(xs.map(x=>x.prevClose).filter(v=>finite(v)&&v>0));
   const prevClose=prevCloses.size===1?[...prevCloses][0]:null;
   const auctionGapPct=auction&&prevClose?+((auction.price/prevClose-1)*100).toFixed(6):null;
@@ -239,10 +242,22 @@ function projectAuctionIntradayWindows(rows,{thresholds=null}={}){
     const hit=after.find(x=>(x.price/openRow.price-1)*100<=-fadeTh);
     fadeMinute=hit?hit.minute-openRow.minute:null;
    }
-   const vols=after.map(x=>x.volume).filter(v=>v>0).sort((a,b)=>a-b);
-   const median=vols.length?vols[Math.floor(vols.length/2)]:null;
-   if(spikeTh!==null&&median>0){
-    const spike=after.find(x=>x.volume>=median*spikeTh);
+   if(spikeTh!==null){
+    // Retain the upper median of positive volumes, with the baseline
+    // frozen before each minute. Later volume can never move a past spike.
+    const prior=[];
+    let spike=null;
+    for(const row of after){
+     if(row.volume<=0)continue;
+     if(prior.length&&row.volume>=prior[Math.floor(prior.length/2)]*spikeTh){spike=row;break;}
+     let lo=0,hi=prior.length;
+     while(lo<hi){
+      const mid=(lo+hi)>>1;
+      if(prior[mid]<row.volume)lo=mid+1;
+      else hi=mid;
+     }
+     prior.splice(lo,0,row.volume);
+    }
     if(spike){spikeMinute=spike.minute;
      const later=after.filter(x=>x.minute>spike.minute);
      reversalAfterSpike=later.length?
@@ -251,7 +266,7 @@ function projectAuctionIntradayWindows(rows,{thresholds=null}={}){
   }
   symbols.push({symbol,date,auctionGapPct,
    openPrice:openRow?openRow.price:null,maxFadeFromOpenPct:maxFadePct,
-   fadeWithinMinutes:fadeMinute,volumeSpikeMinute:spikeMinute,
+   fadeWithinMinutes:fadeMinute,volumeSpikeMinute:spikeMinute,volumeBaseline:'prior-positive-upper-median',
    reversalAfterSpikePct:reversalAfterSpike,
    verdict:fadeTh===null||spikeTh===null?'unknown-qs-method-thresholds-required':
     'measured-against-caller-thresholds'});

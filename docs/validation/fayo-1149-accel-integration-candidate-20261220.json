@@ -1,0 +1,5300 @@
+{
+ "snapshotAtCST": "2026-12-20 01:22:22 CST",
+ "remaining": 307,
+ "remoteHeadAssumed": "6cfd33051671e7063882c65a6c3c783fd3da8f67",
+ "baseTipAssumed": "ac685781c4f1c67c087f2943fe204d590b40b07f",
+ "validity": "任一本地落盘或远端head推进即作废，静默冻结时重生成并与远端head递归树blob比对",
+ "candidateUpper": 585,
+ "new": 455,
+ "modifiedUpper": 130,
+ "byShard": {
+  "S2-business-modules": 170,
+  "S5-entry-integration": 17,
+  "S1-underlying-contract": 42,
+  "S3-tests": 124,
+  "S4-evidence-docs": 232
+ },
+ "byOwner": {
+  "底层3-扫描调度缓存": 31,
+  "模块2-116池复盘雷达": 44,
+  "模块6-策略研究模拟盘": 116,
+  "底层4-存储账本持久化": 17,
+  "模块3-后台鉴权handler": 25,
+  "模块1-40卡": 60,
+  "开源审查1-蒸馏复用": 14,
+  "模块5-行业题材数据源": 32,
+  "模块4-飞书通知": 24,
+  "底层2-行情契约供数": 36,
+  "集成冲突1-入口唯一负责人": 17,
+  "底层1-判定信封时点": 35,
+  "验收组-唯一命名凭据(不改生产文件)": 114,
+  "审查裁决2-中央台账唯一写入": 20
+ },
+ "entries": [
+  {
+   "path": "V6_BO/public/nova/muse-03-scan-closure.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 7809,
+   "sha256": "22af38ddf6f5e3917212bc6f72b3e63a4333b8d73b63e876a9f00186d122e8a5",
+   "mtime": "2026-12-19T17:17:08.959732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-03-scan-pool35-external.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 10145,
+   "sha256": "6eecbc407172c13848cee1c56a94653b59e0a88383fbd5aaadc6e63f857195a2",
+   "mtime": "2026-12-19T17:07:25.946002+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-03-scan44-batch.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 7917,
+   "sha256": "c94259f2175de131d0496971f602660599d7d39c8d2f62225b8b41ae38c0a561",
+   "mtime": "2026-12-19T17:20:58.265730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-03-scan51-adjudication.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 11093,
+   "sha256": "5e9aa9d882c4323b9e49d5ea95877aa3b68e596f4db07df99ba0a22c54ecbc32",
+   "mtime": "2026-12-19T16:55:27.649093+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-03-scan51-laststep8.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 8078,
+   "sha256": "9eb22ccd3ae468a9b3cfc0c50cbc2d30a6539ba69bc50f30ad2ba68a753951e1",
+   "mtime": "2026-12-19T17:09:30.278735+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-116-bulk89-review.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 3907,
+   "sha256": "a2681b08849eccd2fd72c756df68ce5563f953f4f813b9236219ce53e809cb0b",
+   "mtime": "2026-12-19T17:22:18.746729+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-116-classify-fix-packet.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 10309,
+   "sha256": "e33afd7c2a31555dfdc7942167d833bf758c4a73d09b0ed21335d2a008b722aa",
+   "mtime": "2026-12-19T17:21:42.349074+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-116-internal-truth-unlock.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 4623,
+   "sha256": "dac06570d728e2cbd8dcc2b4ab9d209f405488bc1a83811aca3edb198ac6f05a",
+   "mtime": "2026-12-19T17:06:54.879736+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-116-partial5-packet.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 8227,
+   "sha256": "ea654e90b6208c54f35e385feed8be07f72ebab397d92ca369d59765ed01878e",
+   "mtime": "2026-12-19T16:53:51.452906+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-116-pool-rejected6.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 11372,
+   "sha256": "814490b89be078029240ca5f0ffaeb4ed04a37ef66bcbc47b46ea078389c1922",
+   "mtime": "2026-12-19T17:06:54.885736+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-116-public31.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 10503,
+   "sha256": "5675146574466d5a3f5efacec712d102b01fb5361b9e298c0ca65391bbb9033b",
+   "mtime": "2026-12-19T17:06:54.933488+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-116-view3-packet.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 6841,
+   "sha256": "334fc4072dcd84eb00c78b13f22164e43673ff7241f66b5dcba022653ed69b34",
+   "mtime": "2026-12-19T17:15:02.535733+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-309-asset-graph.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 12324,
+   "sha256": "0430de3c62abfc9a10c7a840b4b392892aee7cdd02d22313fa0be37a680d88d6",
+   "mtime": "2026-12-19T17:21:42.335618+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-43-four-conditions-collection.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 12685,
+   "sha256": "2a661bc6c0de4d3de95061e2736863a8487109e5dffe2f643f608c67a35f9cb4",
+   "mtime": "2026-12-19T17:19:23.769731+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-43-unlock-check.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7455,
+   "sha256": "c956820ee84e7ed8ed72842ae275cd63499cdf6a5415fef998aeb04ea1e7041c",
+   "mtime": "2026-12-19T17:06:54.946737+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-accept13-formal309.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 6114,
+   "sha256": "d2027d76b55d34ca90813a6f15761795c0b7b93d154626f942e3557bf358ccc9",
+   "mtime": "2026-12-19T17:21:42.343730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-ack-collision.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 16326,
+   "sha256": "46623f97d757f84016a8531e92438cb2ee3f99b5243be74074051a019ea344e9",
+   "mtime": "2026-12-19T16:25:26.023586+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-archive17-assembly-run.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 6123,
+   "sha256": "32f08fe7ea3487f3a212921ea5b618f8b371b51aeb253643d5cd4fadce58e9cf",
+   "mtime": "2026-12-19T17:21:54.570729+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-assembly18-entry.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7348,
+   "sha256": "9131365a4c24fb04a6d3a00e86405a155c321c013ad618276a8262f7103cc0e4",
+   "mtime": "2026-12-19T17:06:55.033337+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-auto-after-select.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 3583,
+   "sha256": "17c4dfa1c7929a980587be5abb3a6208a92e8dae1f13999dabd6094eebb9e049",
+   "mtime": "2026-12-19T17:17:42.533731+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-b4-market12-candidate.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 3252,
+   "sha256": "69c910f6fe60c8c576a7624b57a78b3aaf2c6907194a2313ec57468298da23c0",
+   "mtime": "2026-12-19T16:34:16.751752+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-backend-next11-sample-pack.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 4629,
+   "sha256": "c7ffadcf3eda6febaa9c2ef9bec681f1838987e1d5c88c138ac5a8327966ba4e",
+   "mtime": "2026-12-19T17:09:30.263304+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-backend-producers.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 91950,
+   "sha256": "7f0605693d48715f91f89e96053bfde6f0ce9c58e2cf38f3ffde1cddf7864f91",
+   "mtime": "2026-12-19T16:53:12.931743+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-batch71-evidence13.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 16258,
+   "sha256": "72f84de8d33bc28b377dde42465bc9102fcb02167ac60820ead35c201a365ad0",
+   "mtime": "2026-12-19T16:48:46.938919+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-batch71-line03.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 27889,
+   "sha256": "367b94c860109bb3b77697e71b6e74d9ae2e1427e539c47a826210b5ac933291",
+   "mtime": "2026-12-19T16:48:46.931745+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-batch71-line04-recalc.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 23740,
+   "sha256": "6757716ff93ab5c08faacf31a0c198dcfabe14154c4e364074f67c6329dcf10d",
+   "mtime": "2026-12-19T16:48:46.936745+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-batch71-line06-extract.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 11206,
+   "sha256": "b8cc96409d2e372ebd90d75ee4f5d917e9283410df19e76fc42039ffda62fe36",
+   "mtime": "2026-12-19T17:07:09.794088+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-batch71-line07-m03-gaps.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 15038,
+   "sha256": "c3020ff7b70844dab45494eff3751811bfa5efd2e4aff5ae087fe607be7e65e6",
+   "mtime": "2026-12-19T17:22:10.433427+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-blocked207-backend-b1-assembly.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 8254,
+   "sha256": "b91f15ae98da619489f0fe663dd1a4936f6248212c8f73de94af9447e5477c85",
+   "mtime": "2026-12-19T17:22:06.372730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-blocked208-collection-kit.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 18009,
+   "sha256": "acebb0ed9f8e33c54766ba09ab05c09c70b160846782e62b207c21f63c5c44d0",
+   "mtime": "2026-12-19T17:22:11.711107+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-c05-search-public.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 6790,
+   "sha256": "0913501b4427829a04b2a1d7397de2723492017f32099ac9dc8d36b0136ed964",
+   "mtime": "2026-12-19T17:06:55.076527+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-c1-algo6-candidate.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 3165,
+   "sha256": "0f0de8461fdcab52a91d42a4ddb4147c5e87599fa668dec9203e8a1b6096d424",
+   "mtime": "2026-12-19T17:06:55.136150+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-c1-extractor-consume.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7855,
+   "sha256": "49dac6d9c77184a4709b83bafbf89625a4ce76ae393b62535696a78fb3714707",
+   "mtime": "2026-12-19T17:21:45.148730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-c1-ledger-handler.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 3114,
+   "sha256": "6242e0888f2ccac6f4666546e221728b72b7c8a9dcda837396f0941942f3b1a4",
+   "mtime": "2026-12-19T17:07:09.758997+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-c1-real-sample.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 5972,
+   "sha256": "69bf1ddab5ce4476c79e6efeade15662d3e5768c4247fb696b569e20a2bcf227",
+   "mtime": "2026-12-19T17:06:55.146455+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-c31-six-routes.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7929,
+   "sha256": "b50c9e35a1f3c5a4828e5410079cc0e27f6c4e1721715f43163c40f50a85cc28",
+   "mtime": "2026-12-19T17:07:09.766391+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-candidate.html",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 97329,
+   "sha256": "c39e1f545c8b4a5918132c38860caa3dace828fe08badfec0059d6c26a674fec",
+   "mtime": "2026-12-19T17:04:47.252666+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-c01-closure.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 7506,
+   "sha256": "6abc7d95ed86c0152128ef849e2a5ca9ef855bcd40638da77918f378f78708ea",
+   "mtime": "2026-12-19T17:22:10.438818+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-c02-closure.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 5884,
+   "sha256": "cca69f3091345e433c568791077a40eac67de7728cc77be2991e56314308bf59",
+   "mtime": "2026-12-19T17:01:22.976739+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-c06-amount.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 4993,
+   "sha256": "45849e8139fc1a7856a6c1d3cb352e8bd9547a5ea89481d31ad9709204b3316d",
+   "mtime": "2026-12-19T17:07:00.165135+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-c07-c17-assembly.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 10545,
+   "sha256": "c90bfd088dfaf11fd629716b5b6822eb0cd3262d35616d18c00af039c8c840a4",
+   "mtime": "2026-12-19T17:15:05.751444+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-c17-payloads.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 2569,
+   "sha256": "fb77fd525dae15cf2d8b5e9ac27d652fcc97ab490b8c5b9da6316a791dae4a7d",
+   "mtime": "2026-12-19T17:15:05.751221+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-c36-closure.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 2579,
+   "sha256": "70a59e1eab5a1c200a12828cba6c6746ddb4a166394ae47cfec500697099e122",
+   "mtime": "2026-12-19T16:36:24.455277+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-c38-closure.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 13956,
+   "sha256": "f3ebfe37f3cccca5d5d1cee1bd1ba879654b8858da0fad7f730b0336f09afb01",
+   "mtime": "2026-12-19T17:22:10.444843+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-evidence-display.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 12666,
+   "sha256": "a909a1f0ad5c6f430e128142734bc2480a563774e7f0fa2b30a188689c3b871d",
+   "mtime": "2026-12-19T17:19:25.076731+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-evidence.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 11586,
+   "sha256": "3d9932848f9f79db37755718d2ccf4abd7d38a5d0404f25eda5bd146d91f58ee",
+   "mtime": "2026-12-19T17:19:24.331731+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-local-records.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 10887,
+   "sha256": "a954b563480d97f57d8c5e4018972dc84c07ddcefad490a8aeb7a8409f8ca109",
+   "mtime": "2026-12-19T16:40:53.334575+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-paper-dual-evidence.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 9676,
+   "sha256": "ed6e8886feb9d95ab40b509c3d1a5e698ca6f876f95f5ae4a8f576a9effef4ca",
+   "mtime": "2026-12-19T16:25:26.015690+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card-route24-contract.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 14114,
+   "sha256": "bf0f001f568273817373bfbe6d043942ea2eecf2cfc69160ae0e2f244add361e",
+   "mtime": "2026-12-19T16:46:53.255746+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card18-public-expand.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 14244,
+   "sha256": "1b79d3a182f8d8ae3c0f383a22a040c1d83e9cdb2e14981f488ed8cb0daf2dd3",
+   "mtime": "2026-12-19T16:31:37.861753+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-card40-candidate-batch.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 6750,
+   "sha256": "b84014c526918ed7490291fa81665860d21efd55b04fffdc49e15a230b6f71c9",
+   "mtime": "2026-12-19T17:21:52.435730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-cards-c-group-supply.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 14002,
+   "sha256": "9f04e6edfc353d0a5d1235d39afe43113c5c22edb658fd079407fba11f54fca8",
+   "mtime": "2026-12-19T17:11:05.110735+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-cards-c1-public-evidence.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 8033,
+   "sha256": "0c4410852af8b03c59d8c10d3871bdc73b407f5d6227e3c6617520d08776f06d",
+   "mtime": "2026-12-19T16:55:57.450742+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-cards-seven-pool-evidence.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 15151,
+   "sha256": "aa4034e9e8d601505bed5ff5cd3a37b69211973d615a563f5d80074bc2d30cf2",
+   "mtime": "2026-12-19T17:10:39.348735+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-checkpoint-candidate-pilot.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 12333,
+   "sha256": "6dc1d706e7732c458bb3c5681b2b5172f3cf67073248053530b9d1073b4104a2",
+   "mtime": "2026-12-19T17:09:11.572452+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-checkpoint-realrun.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 8254,
+   "sha256": "da1350d6c8b953f0a548608c171b5778d4406bf873ab59ba865b75290f978244",
+   "mtime": "2026-12-19T17:21:42.348432+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-closure-batch4.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 13716,
+   "sha256": "5fb8459b8dc786c0a0227fcba14f50a6e2d91e3efab5889daea333387d7d2cfa",
+   "mtime": "2026-12-19T17:18:36.638731+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-core-chain.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 103899,
+   "sha256": "a4f0de1800fde72e716d547755e32651953329615178bbee02fc23c5c735592c",
+   "mtime": "2026-12-19T17:22:10.475210+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-core-freshness.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 12804,
+   "sha256": "85cac854f6bf930ead114adc92a90ce2a3f6be667267354be2e8d7b1828639ef",
+   "mtime": "2026-12-19T16:53:35.744620+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-daily-bars.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 8798,
+   "sha256": "6dd7818e8349abc1c7a4feb73b58d8b2dbd427e05d9550d7724f41ab3aba8c13",
+   "mtime": "2026-12-19T17:03:48.756276+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-data-tiers.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 6240,
+   "sha256": "7fe372f62ec369f6127bf41bb90aa408548022ce4df4bbabec676a688878517e",
+   "mtime": "2026-12-19T16:40:10.172374+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill-core.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 18626,
+   "sha256": "7932337265c7b9f08ac8bb57b3b7d944aecf7b1c6b3b5e795223a682df6c77ec",
+   "mtime": "2026-12-19T17:11:50.652021+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill-entry.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 4206,
+   "sha256": "ef711b91387c0fa6d3065c1bfdf8a60ccee4e5a6e75e55d6ffa10c212eb59b86",
+   "mtime": "2026-12-19T17:21:35.855730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill13-industry-source.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 13211,
+   "sha256": "6349a7e269e4d9a4c27fc71162e818c119fffeb0c0eae824562dfa5277112602",
+   "mtime": "2026-12-19T16:39:49.884749+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill13-screening.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 20784,
+   "sha256": "e38107c9688f274d8735bd1913f7d25cf1a1a5df5c8b39f475d88082ba6f8e2b",
+   "mtime": "2026-12-19T16:25:14.907213+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill13-supply-scan.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 20183,
+   "sha256": "b751c25baed9366bc938336191c2e0abbc95d1cf77da3789f0cbcded8208fb12",
+   "mtime": "2026-12-19T16:48:50.251745+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill14-feishu-cards.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 10775,
+   "sha256": "1f6df7485a370431c48d99aba0907d04d1743655d69afaf69dc449fe0df77aa1",
+   "mtime": "2026-12-19T17:22:10.534414+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill14-feishu-notify.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块4-飞书通知",
+   "bytes": 23422,
+   "sha256": "1fad44447a7c32ff8282ef83cd7475214561135d1530829ac0e7bae18f6812f1",
+   "mtime": "2026-12-19T17:19:58.834766+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill15-backtest-risk.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 24877,
+   "sha256": "475123c4f27bc481cc498f7815bc5355cc680fe2c6dcd339ab2e3a3a02e2389a",
+   "mtime": "2026-12-19T16:41:00.267641+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill15-paper-closure.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 10176,
+   "sha256": "b413cd3de68e03e7bea30eb32137d116ff6f5ae76a7217148f9695404c3d680c",
+   "mtime": "2026-12-19T17:07:09.800330+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill17-expectation-checkpoint.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 11465,
+   "sha256": "df03008e7523ce2db223a9b4a0ffe5004234806dbfd81eb4f6773e49a431fc2b",
+   "mtime": "2026-12-19T17:06:55.279222+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-distill18-asset-graph-planner.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 6579,
+   "sha256": "0f605af1f12fbf0a35a1e39046595eb64b191336466b72cf24c111b394dd9fa1",
+   "mtime": "2026-12-19T17:06:55.332736+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-envelope-collision-table.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 5065,
+   "sha256": "72c48fb4988fa2e3f59c0546c89ad185fb5574ebc6702285801ccebd3d92b983",
+   "mtime": "2026-12-19T16:25:26.029206+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-evidence-guard.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 8257,
+   "sha256": "5e22eef1f699f1f1531f370a6f3592da20c28c26e979da7ac32b13a8957d8111",
+   "mtime": "2026-12-19T16:54:21.256219+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-fd025-amount-cross.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 11765,
+   "sha256": "eb3fae93e6d91c9142d829a70bf80484e51553d2f0eb3a54c54ad5be06b20c61",
+   "mtime": "2026-12-19T17:03:23.550738+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-feishu-channel-config.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块4-飞书通知",
+   "bytes": 16648,
+   "sha256": "db13bb87b14e2cfc22b3c03831705e20b7592b114a1468df5f554cf0a6db68ea",
+   "mtime": "2026-12-19T17:15:45.665126+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-feishu-natural-trigger.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块4-飞书通知",
+   "bytes": 16310,
+   "sha256": "b96e41382adcf8d98fe9af2d2d73e972cf271881a2e6edfa05cef7186345884a",
+   "mtime": "2026-12-19T17:06:55.344737+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-feishu-observation-export.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块4-飞书通知",
+   "bytes": 13003,
+   "sha256": "8d78a6d77f140c7c4368ebc8a4b821700bcff31987710f66e46b83a72677a3a1",
+   "mtime": "2026-12-19T17:04:13.348738+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-feishu14-closure.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块4-飞书通知",
+   "bytes": 35163,
+   "sha256": "ec427814736d81365968bb05106eb2da14ed953d0bcaa146df05d1de0ec208a3",
+   "mtime": "2026-12-19T17:14:16.942733+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-flow-market-pool-stock.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 12112,
+   "sha256": "734cc1c7c44bb85e48542240c065f37106df8cd425720fe9980d0b4e014b84de",
+   "mtime": "2026-12-19T17:20:50.436730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-fund-flow.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7650,
+   "sha256": "40bbf7a9491046a077871f46817ea4c9459e6d93f14506347a4144f275719627",
+   "mtime": "2026-12-19T16:50:44.465744+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-handler5-assembly.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 21399,
+   "sha256": "f1c1c7f1f60e4a7b662aff76e92726652b9e8b77cd4c02a71aaff18c07e07d1f",
+   "mtime": "2026-12-19T17:21:53.685538+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-index-quote.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 5936,
+   "sha256": "ffbcbb234b9a65449ade0987c0bba11aa17af802d01a5c13b71491b1572d4570",
+   "mtime": "2026-12-19T17:05:33.888737+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-industry-300207-p452-sparql.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 5666,
+   "sha256": "a5d40e3f397f2fe63245d1bae72f32029a664bb519959811e915df1bb1a7907e",
+   "mtime": "2026-12-19T17:22:18.076974+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-industry-annual-segment-pilot.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 14923,
+   "sha256": "31343875fa2d54e2c332f853d61b1b34c8fa4cd651609a8507dced40c711b770",
+   "mtime": "2026-12-19T16:50:36.117744+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-industry-conflict12-label-entry.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 5923,
+   "sha256": "182c6c05ac942c9db1d50c7ac6c74c2de990f3ae22c44a4e10353c5dbc3036bc",
+   "mtime": "2026-12-19T17:16:58.941732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-industry-conflict12-review.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 5439,
+   "sha256": "d9140b81bc5c1d7d234b75f89a5f93392e8c002f4ae21eddc7afa93cf3eacbe4",
+   "mtime": "2026-12-19T17:10:22.050735+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-industry-host-injection-kit.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 16094,
+   "sha256": "d029fc7bd2a0dd38b6c7c1cfc77ea3e79552a7ef378ddf641d660ba08ccaf557",
+   "mtime": "2026-12-19T17:00:42.673739+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-industry-wikidata-selfbuilt.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 14902,
+   "sha256": "3aca40c6b513f82dc485d89dbfaa91dd11c224fe93aa64ec0c0e602f1cc8aefb",
+   "mtime": "2026-12-19T16:53:18.785743+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-industry-wikidata260-data.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 12494,
+   "sha256": "f99a8a79f263fb7fad5a702eb99fd03e457c4bc1c874a8a1e1356d0517d064bc",
+   "mtime": "2026-12-19T16:39:57.654600+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-integration-hub.mjs",
+   "class": "modified-upper",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 85936,
+   "sha256": "21e0f8265e0a520868b3f7eff65d93397c052e91eb68890d2b54f08716e28146",
+   "mtime": "2026-12-19T17:15:51.862732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-integration-next2-entry.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 2612,
+   "sha256": "0e8bb3612552522d4b0fcaee5b3a7a0c1e339eb6fcf6c4f1221746b12091c42f",
+   "mtime": "2026-12-19T17:18:17.660731+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-integration-next3-entry.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 3443,
+   "sha256": "5f8e58f0d57edc00fe04d277774dd587e486085c32670ab00d41f663dea48e16",
+   "mtime": "2026-12-19T17:09:58.655757+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-integration-next4-entry.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 3695,
+   "sha256": "3b3f6d3f0d772966f4cf3d4f90fc651dd98336229b7d07f78ce1717c13f932c7",
+   "mtime": "2026-12-19T17:06:25.186649+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-integration-next5-entry.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 3550,
+   "sha256": "8a7061da80409d87dc9753ca9f64b57e0d22774135d58c2a1354ddf9d889a9d2",
+   "mtime": "2026-12-19T17:00:11.662740+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-integration-next6-entry.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 3920,
+   "sha256": "51d9d9ecd2dd934706ac84bea98f32d6bb8d38ceeeff54e08921e144e187045d",
+   "mtime": "2026-12-19T17:06:47.333737+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-integration-next7-entry.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 2874,
+   "sha256": "9023327b82744c2d6d118a4231a1ce39b5eacd46aecb0877ae3d7cdf893dd389",
+   "mtime": "2026-12-19T17:12:31.464734+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-integration-next8-entry.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 3148,
+   "sha256": "363c98d237162a3a5fe8745f2022235bca1e9b51104866360b6654dd2893756d",
+   "mtime": "2026-12-19T17:16:55.970732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-intraday-verify.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 8439,
+   "sha256": "134bbd74297ff5f7cf6b446946c5356db02ae35213ae87604e5a23b3dff20116",
+   "mtime": "2026-12-19T17:06:55.459148+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-kline-business.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 17717,
+   "sha256": "7d2a1fe888dfe361f059f530b8acccaed905bc85e82e6203a24d752a9ab0bc94",
+   "mtime": "2026-12-19T16:37:02.162750+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-ledger26-direct11-08.mjs",
+   "class": "modified-upper",
+   "shard": "S1-underlying-contract",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 30688,
+   "sha256": "3036a33d0cb26c4f9f28c5d0864e47573c1634ba114843ca00e5f5c1cb8e3f20",
+   "mtime": "2026-12-19T17:21:41.050730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-live-entry.mjs",
+   "class": "modified-upper",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 70672,
+   "sha256": "09aef1b8ffeb782edb3bbc56d58d542cec0f98f3af60d8c388ea1c7c77ce73a2",
+   "mtime": "2026-12-19T17:21:46.465243+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-live.html",
+   "class": "modified-upper",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 203171,
+   "sha256": "8ed199e07450856fe4a91595bad791c949955153fe43c2cd76b310551fd561c1",
+   "mtime": "2026-12-19T17:17:24.751732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-local-next101-assembly.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 12244,
+   "sha256": "c911d1b8f11b2560cf3262cd80ccfad33825d2262cac01a5d60ebe74316ee466",
+   "mtime": "2026-12-19T17:22:11.708132+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-market-contract.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层2-行情契约供数",
+   "bytes": 11462,
+   "sha256": "7acfab62f80fbb573dda035f0e1a8cde4c727397ad8fb84aa02cf5f4ee05b79a",
+   "mtime": "2026-12-19T17:19:41.953128+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-market-scheduling.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 56718,
+   "sha256": "c3cfae2264769b9a4c991fa4f43a534ef736b0e5fe47a29de4903e99ebc468f3",
+   "mtime": "2026-12-19T17:20:55.570730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-md17-entry-injection.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 13625,
+   "sha256": "7815744b76a665b17c1205b6f5a07bbcd87b81abc7643b3240829db9cc70a89f",
+   "mtime": "2026-12-19T17:21:53.572385+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-md17-inuse-adjudication.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 8165,
+   "sha256": "8e25d3a305c49aba2ed58644ff08801d9e2ed9ca7350b637f988bf8391a9964c",
+   "mtime": "2026-12-19T17:20:43.743730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-md17-sources4.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 18391,
+   "sha256": "9b57020a226650556881fdf95b7898090b6018c949ceba33f4d5736b3b95e891",
+   "mtime": "2026-12-19T17:20:07.646730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-md18-calendar-c03.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 14624,
+   "sha256": "aeb8369c3d5c986a9a060b254b7465b87664b259898ae92c983a7626ac537565",
+   "mtime": "2026-12-19T16:45:07.343747+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-md18-gap-attribution.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 10020,
+   "sha256": "a79af26ceecb9d60b593de398ac5ac9115691f458f334ff772fdd4254a87cbc2",
+   "mtime": "2026-12-19T16:47:13.269746+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-md18-shard-audit.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 13225,
+   "sha256": "19819e3161bc463e3dc0546a788a07b7b1f8868c77bbbf4928d89128bcd9c556",
+   "mtime": "2026-12-19T16:46:31.947746+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-minute-series.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 7912,
+   "sha256": "71b6f5fb484e08135ff95c540cb0f914d60c0b0ad2f87c642697fad5c382ffba",
+   "mtime": "2026-12-19T16:50:44.470744+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-multitimeframe-kline.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 16574,
+   "sha256": "da2abcfb99c742b29f3fa18dbfd038e3c565af1f8e1a7ffed9922c70e3814137",
+   "mtime": "2026-12-19T16:52:08.841261+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-new-module-template.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 10495,
+   "sha256": "c1060a816d8d1c53d133f8c0f5095ef0053e206b1e3bcc6b80affad544daa377",
+   "mtime": "2026-12-19T17:12:38.242734+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-next35-release-kit.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 15413,
+   "sha256": "763abfe72785acb31284f2a911c6857fd5ffb417750faafb5ad9193d654c812b",
+   "mtime": "2026-12-19T17:06:55.560667+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p1a-closeout.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 86257,
+   "sha256": "6dc75f96884269412347ccea67b442858e631870cf47d1dbbb145b3fe314bdc8",
+   "mtime": "2026-12-19T17:17:12.158637+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p1a-p1b-ledger26-supply.mjs",
+   "class": "modified-upper",
+   "shard": "S1-underlying-contract",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 67560,
+   "sha256": "a735a4b2f2904ff5103f25b313a3532b95719981b8e8ee45e5d1f0016e94ec67",
+   "mtime": "2026-12-19T17:19:28.660275+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p1a-public-supply.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 39281,
+   "sha256": "ca705961fb17c380ebd4f712bed4b9e074530b0140acfafefdcb3e3390b5ec0b",
+   "mtime": "2026-12-19T17:17:02.280732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p1b82-execution.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 21886,
+   "sha256": "cd61c1bb9887c86f545cce57be979cafdfded18157d0b3e1bdc21119dc7b4168",
+   "mtime": "2026-12-19T16:48:46.876345+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p2a-producer-feed.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 53616,
+   "sha256": "1436ad9bcc8ccc0b95491a30a55b5ea40f153678786024a3bad334d18075c350",
+   "mtime": "2026-12-19T17:22:10.548234+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p2b-route.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 9419,
+   "sha256": "a5bd3eb6c5e5cd14cac4c1c97f0bd7e3305d63a12c3bdbd3e01bec0684c81800",
+   "mtime": "2026-12-19T16:25:26.017130+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p3bc-closeout.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 31432,
+   "sha256": "559424fd34b0d5351893eb9015fe0cd42c0e19d2de67ee00ae2148f2395f4b7e",
+   "mtime": "2026-12-19T17:22:10.556419+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p3bc21-producer.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 34572,
+   "sha256": "2d6349952eb8e3a05a6325ec7efe380252efabc00973cd6d28ae33b00e469bba",
+   "mtime": "2026-12-19T16:48:46.875284+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-paper-dual-assembly.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 21861,
+   "sha256": "dae6136eb9d9fdc5bd41e430443f7a40488f74cc6488b938ead77f25ca922445",
+   "mtime": "2026-12-19T17:06:55.855290+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-pipeline.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 98832,
+   "sha256": "4e0fe9765da1246f39326f3d81f26acf5eb27e7ac923116a025789b9cec829c8",
+   "mtime": "2026-12-19T17:22:10.568729+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-q1-24-candidate.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 2728,
+   "sha256": "49ebcc32f4f5f72e841c892c1598291c84e9cd5a1df2ec43542a41f89a0dda5d",
+   "mtime": "2026-12-19T17:06:55.871997+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-q3-archive-kit.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 4143,
+   "sha256": "8ab54552c5da94ddf8c36c42191c66c0a025b0cf4394d97a13f79d355f079a85",
+   "mtime": "2026-12-19T17:07:59.192552+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-q5-28-sample-pack.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 5908,
+   "sha256": "c0023234697f28a3d472f57ea6175ef776d9af62aff937ed0eecf01abbedeb8d",
+   "mtime": "2026-12-19T17:09:30.250508+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-q6-sample-governance-gate.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 18742,
+   "sha256": "1e363eb959c8b0995ecd396a34435534282495d08a67d41028e2d9c1161642f9",
+   "mtime": "2026-12-19T17:22:10.633458+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-quote-backup.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 12243,
+   "sha256": "8d7b81d3b878aee56d5fd161541802c65c2c147645ab3e187f0ccdb43826168e",
+   "mtime": "2026-12-19T16:44:12.467747+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-ready100-unlock78-next15-query-assembly.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 9320,
+   "sha256": "d4496c30ea0ffda58c2429fb339910275bf8b0ed9c9ae5b3f7e21295c685183a",
+   "mtime": "2026-12-19T17:20:41.152730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-ready100-unlock78-next18-assembly.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 9929,
+   "sha256": "ceaf23171b966a001c638aaca6dc351f8cb755e29fa64421b19f2c9be8e1cf34",
+   "mtime": "2026-12-19T17:12:51.855734+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-ready101-archive17-handler6-candidate.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 12024,
+   "sha256": "e7f8849b28835c77ae8bdcc08aa7f9561aaab82b8eb570d55dbf4ed271383c76",
+   "mtime": "2026-12-19T17:21:42.346702+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-ready101-unlock78-candidate.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 13922,
+   "sha256": "2e646e7295afff156c6ffaca4521a1b24191b6d19c27697a5003966a1a807d55",
+   "mtime": "2026-12-19T17:21:42.346239+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-real-batch-a.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 16614,
+   "sha256": "f4925845590d8cdb33e9e955579dc76070fd6d486745f567b36348a14308ccd4",
+   "mtime": "2026-12-19T17:07:25.852736+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-real-batch-b.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 12473,
+   "sha256": "80b73546cf16826ed404122a762a00575a4dc823858dfbd86552921510bc07db",
+   "mtime": "2026-12-19T16:42:36.868049+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-real-batch-c.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 14767,
+   "sha256": "1b864301b7e160baf449a6d8205aa2c9a3b55aac1a1a2e3da97d51fc03966e8d",
+   "mtime": "2026-12-19T17:17:19.774732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-real-batch-d.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 12927,
+   "sha256": "ff0b19f83643d85308f7cee7044252ae82e8379d149e550d0a7acaab974dbb6e",
+   "mtime": "2026-12-19T17:10:15.538735+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-real-cards-b.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 18713,
+   "sha256": "d2b0acbf0cce984a21f827b87bc81587259994955c264b5a984b3d7ad9e5a522",
+   "mtime": "2026-12-19T16:51:46.952532+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-real-cards-d.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 24369,
+   "sha256": "c96b47298d959f155e7226bf200575e0fedbfc1f6551925508b00bfee52ccdd8",
+   "mtime": "2026-12-19T17:15:18.038062+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-report01-arch40-clearance.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 11786,
+   "sha256": "24d0c5de9b0c41fcf2e4c6fe67c369e2078103c89338b0f915eb35710a799444",
+   "mtime": "2026-12-19T17:21:42.347670+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-report01-m10-dual24-replay.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 6425,
+   "sha256": "ec65c6e06099338eec8e8823d76d7429ccc77571f1f48f242fe36282ea4b9011",
+   "mtime": "2026-12-19T17:21:42.348038+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-review-closure-09.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 8019,
+   "sha256": "f51a5e38f0ad3434164489d046394e2893d2b522bc0f619e80f8026be7db785d",
+   "mtime": "2026-12-19T16:53:17.666743+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-review-horizon-performance.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 10542,
+   "sha256": "902c1fdfcf03665208364ed8802740060e9ec838c9b24e81818e3c55dc18124a",
+   "mtime": "2026-12-19T16:25:26.014628+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-scan-anomaly-confirm.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 12673,
+   "sha256": "2222fbe5d9d295c54c0e06093ae3193d72cf24cd1109938729b60e8567753e02",
+   "mtime": "2026-12-19T17:17:30.861732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-sector-board.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 5584,
+   "sha256": "0832e9d04eaf37e4cb04716358c9230f531759a4908d0151e604be184ec623ef",
+   "mtime": "2026-12-19T17:02:53.175738+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-semantics-mod050810.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 51350,
+   "sha256": "c2ef81e9b0ced3b2b87256998d2bbf0fbc4ad4d4ca323980f080f3626b3a25f0",
+   "mtime": "2026-12-19T17:15:51.858182+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-seven-pool-public-adjudication.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 10548,
+   "sha256": "2091d88ede9eb85eb5aed978c0b9f2702ba4f1ccb13825b204983669e1acc707",
+   "mtime": "2026-12-19T17:06:46.863737+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-sina-roster.mjs",
+   "class": "modified-upper",
+   "shard": "S1-underlying-contract",
+   "owner": "底层2-行情契约供数",
+   "bytes": 16088,
+   "sha256": "120db37e529cee225f473b64fc6e71e3ab1c34921c3b05a93b2f0bc9323905a3",
+   "mtime": "2026-12-19T17:09:52.635735+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-auth-audit.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 10489,
+   "sha256": "eef03c336981df59e891070b231ce813d45a1876a927657411fc39997f7e81f5",
+   "mtime": "2026-12-19T17:21:01.053526+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-batch-failover.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 27976,
+   "sha256": "41638fecbfa1194dc635e17f9634713bcf57ffa8f1a65bf488ce1418eddbc374",
+   "mtime": "2026-12-19T16:42:51.637727+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-core-bridge.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 26340,
+   "sha256": "6de3b11ca2c8a333469b360c13a75e501aee2cffe7da5b0b18736839ab101ee9",
+   "mtime": "2026-12-19T16:35:48.373732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-deadline.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 1611,
+   "sha256": "be42a4cbda0e03aed02858f306e1589fc64682535f2cdf94610c1461a17737f1",
+   "mtime": "2026-12-19T16:25:26.020963+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-eastmoney.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 28767,
+   "sha256": "81eb28f323367d4f35d63b9bc347a76fc96479a0a656a8db09be6aee4f7e5d10",
+   "mtime": "2026-12-19T16:58:36.531740+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-etfindex.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 10138,
+   "sha256": "06284d20b2ee14890544e54bd1c0f6f257649172c503dd08fc5e28cf8ac58bf7",
+   "mtime": "2026-12-19T17:22:10.640346+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-exchange.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 14119,
+   "sha256": "27b809d9367b8d5b80cf4058b5e2198cbb99f65916e774e119b02f4612500aed",
+   "mtime": "2026-12-19T17:22:10.648959+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-field-router.mjs",
+   "class": "modified-upper",
+   "shard": "S1-underlying-contract",
+   "owner": "底层2-行情契约供数",
+   "bytes": 47624,
+   "sha256": "bf3e76681df55d1434167e17e98889b094dd40584fb6cc63c8f239734329423e",
+   "mtime": "2026-12-19T17:20:24.789730+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-mainflow.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 29043,
+   "sha256": "a5ea41ba313b72904f14d6c9ea842fe842be6ec5eb12a72a878b2f7b6a6bbea2",
+   "mtime": "2026-12-19T17:22:10.650265+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-official-daily.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 3103,
+   "sha256": "5735173ff109615e38adec9035cbdfcfad3017725dbaa973d89e7cdf28ab9767",
+   "mtime": "2026-12-19T17:22:10.641309+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-sector-anomaly.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 25987,
+   "sha256": "1666a3a8c803c4237406bdbbcc627769c2736d1169d5cbe7110bdbc918f82e96",
+   "mtime": "2026-12-19T17:22:10.653916+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-sina-extra.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 16070,
+   "sha256": "8344aa8004f221562a9fa62fe9edb475a3c9280bc5bb6b1eaac8bd775415815a",
+   "mtime": "2026-12-19T17:22:10.655260+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-supply.mjs",
+   "class": "modified-upper",
+   "shard": "S1-underlying-contract",
+   "owner": "底层2-行情契约供数",
+   "bytes": 94204,
+   "sha256": "9de2c08928ea26893c1c2f6371e90577de1443500d1eeec2f698d40a1a49eb37",
+   "mtime": "2026-12-19T17:19:07.063731+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-source-wave6.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "底层2-行情契约供数",
+   "bytes": 5540,
+   "sha256": "acbfb551e0afc36515447b931ffc9746a98a3602cdcd22d8de8220dc61797ea8",
+   "mtime": "2026-12-19T17:11:50.651427+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-storage-snapshot.mjs",
+   "class": "modified-upper",
+   "shard": "S1-underlying-contract",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 47624,
+   "sha256": "e917027f2eaa57f98fc82f8509a17e0448d943ba4bed460a132a91b533ff248c",
+   "mtime": "2026-12-19T16:40:20.935543+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-threshold-finalization4.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 18604,
+   "sha256": "46fd8f6fc3b480db0061dd38cd921e5d8f8239a4a1bc8757a4cd920e8f423e95",
+   "mtime": "2026-12-19T17:19:28.655731+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-under-entry-injection.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 3093,
+   "sha256": "2d7a7c78f2e9ddffa4c983b4376abd1aef26e0d73b3d5d8338aa950f6afeeaa1",
+   "mtime": "2026-12-19T16:33:21.963752+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-under-next-entry.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2757,
+   "sha256": "d6598814ab73254d191223b3637fdd365e61d2f724d6198da060ac4f5b6b159d",
+   "mtime": "2026-12-19T17:21:42.348806+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-batch1.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 25703,
+   "sha256": "e5b6b00476765e42182a6d49b785278636e3a0747c45efb178483cce24372062",
+   "mtime": "2026-12-19T17:17:06.347363+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-batch10.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 27866,
+   "sha256": "f2cfe99b663245d904f8a9a704335b0c7e72b3afaebfd29c64e9f57c4c9560a7",
+   "mtime": "2026-12-19T17:17:06.376732+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-batch11.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7308,
+   "sha256": "167025fcc6075b6f117d84feeb061e5395574e7f28db54a0802eb6b84ba8e815",
+   "mtime": "2026-12-19T17:17:06.382522+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-batch13.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 40220,
+   "sha256": "46f3368668e45082a6ff05f01792010b55401a8fad0d5e62cf7e8cd320d285dc",
+   "mtime": "2026-12-19T17:02:10.575739+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-boards.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 21711,
+   "sha256": "392d3ec5d75bfd9e818230d134d74b3bde4c45f69173239d0e67718307b12c78",
+   "mtime": "2026-12-19T16:25:26.109707+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-cards.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块1-40卡",
+   "bytes": 9929,
+   "sha256": "fdc42a2ec3cc0a6a590030fd9fd0d61ea06e5fd005a260e514cb9fd19006e4fb",
+   "mtime": "2026-12-19T17:17:06.349810+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-envelope.mjs",
+   "class": "modified-upper",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 61507,
+   "sha256": "600d275f67d337b4759f4db4848fb6849a43b6e210098ca2941dc4082c0aa380",
+   "mtime": "2026-12-19T16:25:26.049963+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-field-semantics.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 62660,
+   "sha256": "a0579427559188b6110ab59446025260ab6f306841dd0cc994f751fd3afd8690",
+   "mtime": "2026-12-19T17:19:04.655731+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-module04.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 22328,
+   "sha256": "9837e7fd208522fb5e6fb944f1188d0d835a6ac74c5dd0b064fdcc0b5f15e959",
+   "mtime": "2026-12-19T17:17:06.365058+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-sensitive.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 37053,
+   "sha256": "598e490cfcb0794d7687445364af9ef41534a64ddb1acadbfa9e94c7c814a680",
+   "mtime": "2026-12-19T16:30:23.853753+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-shell.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 30517,
+   "sha256": "60c33060e235342ca74a128626065ac1abbe1ef96084fc5fb7d882dc3c5193cf",
+   "mtime": "2026-12-19T17:17:06.353150+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-stock.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 15071,
+   "sha256": "a4e7d9d40fe47516c3585c7a92dc0f61d613961551b650932bac6013f970ee8b",
+   "mtime": "2026-12-19T17:03:00.059738+00:00"
+  },
+  {
+   "path": "V6_BO/public/nova/takeover-03.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 16984,
+   "sha256": "c0a7ca0583a2596e05ec6bf5caeb807f12a04f9500a8958063a7adf17c3f80d2",
+   "mtime": "2026-12-19T16:40:10.162749+00:00"
+  },
+  {
+   "path": "V6_BO/server/README.md",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 17380,
+   "sha256": "196c12fe6b6a5c4c83a93b47c8306569c074c7da05bc120be4c1660bc430c215",
+   "mtime": "2026-12-19T17:07:55.960577+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-auth-contract.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 10920,
+   "sha256": "5076a45fb1c4b51392fcc548942a5dae0f57c514227bd40c8938b47ac4dd294b",
+   "mtime": "2026-12-19T16:40:09.034749+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-login-drill.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 9966,
+   "sha256": "f41f41ea4dea46e200f52f2e50603eda392fdd87dbd0d33f0855b6094b70a54f",
+   "mtime": "2026-12-19T17:08:38.043736+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-login-evidence-kit.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 40476,
+   "sha256": "14ef9c64e4ed3c405feb042ea05c1cb91aff0d24932ea53622c7037ee0bcdd1d",
+   "mtime": "2026-12-19T17:22:17.464729+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-server-entry.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 10152,
+   "sha256": "c022856b6f71d8281a0ecac0ae191f1bfeecb256c0d506b0dac8909f692396f3",
+   "mtime": "2026-12-19T17:05:36.569836+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-server-handler.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 21657,
+   "sha256": "b258508ece6bdb65c24c18d40b9487a4e989fe83e64a3205440a353546b38532",
+   "mtime": "2026-12-19T17:05:36.559978+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-server-module11.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 8339,
+   "sha256": "cecfc866341f49a9217a82f8754577d1cb4ad3b43f4b04337bb472f64b27a17b",
+   "mtime": "2026-12-19T16:40:15.958749+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-server-p2b-entry.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 33055,
+   "sha256": "bb5ca9f4fbf279f01501e02e0e34e064e71ebdc83494a88197b6a7136092997d",
+   "mtime": "2026-12-19T17:05:36.562243+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-server-permission.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 35618,
+   "sha256": "96cd6a77b18044fd41d24f4ad969ebcd279b347db2c8014f98d7aafc29e17a58",
+   "mtime": "2026-12-19T17:05:36.566219+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-server-preauth.mjs",
+   "class": "modified-upper",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 29454,
+   "sha256": "5fdfcf7208d97e71d069139afedc213327d02ed9e8bd3e653400e9acf226eef9",
+   "mtime": "2026-12-19T17:05:36.563229+00:00"
+  },
+  {
+   "path": "V6_BO/server/muse-whitelist-finalization-kit.mjs",
+   "class": "new",
+   "shard": "S2-business-modules",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 16022,
+   "sha256": "e77bcd1b306a324ea37c4a8e79bfc9455aca26281726f4230169fff87540531d",
+   "mtime": "2026-12-19T17:16:55.648732+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-03-scan-backend8-recheck.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 4824,
+   "sha256": "87788d136ffaebc7f7c483f238a314040935e8d6c3d6b3b5579faeff6c3f62e3",
+   "mtime": "2026-12-19T16:56:08.237417+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-03-scan-pool35-external.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 4898,
+   "sha256": "5cbbe7e0b94c3ba5fe5dd17d2ad2b957f7b4e3fb89d47867561210d6ebf9dfea",
+   "mtime": "2026-12-19T17:08:18.755314+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-03-scan44-batch.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 5400,
+   "sha256": "e3e026f49871a4777ce5d901f1870b5c4902c3b8cb1cd3b5959a3d8a5a3a7ecb",
+   "mtime": "2026-12-19T17:21:39.352730+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-03-scan51-adjudication.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 3603,
+   "sha256": "53d239705f3aa6f83f7c39f12c238691b0157a40cc7073d84785a9be8c91814a",
+   "mtime": "2026-12-19T16:56:08.237132+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-03-scan51-laststep8.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 4345,
+   "sha256": "2426608733b7ab83c6f5c7a4e6a3635dd863e7ef98446d3c4fa042c6124c9910",
+   "mtime": "2026-12-19T17:08:18.758257+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-06-focus-roster.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 6061,
+   "sha256": "4cb4a671ad73efa6b3fd993c2c257f02a62eb2df656c920e4058c5d988492d07",
+   "mtime": "2026-12-19T16:56:07.561742+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-116-classify-fix-packet.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 4176,
+   "sha256": "de6cb9513772c5976e305041f90633239a44560d2cc4eb3a020bb85a5e628022",
+   "mtime": "2026-12-19T17:17:12.162732+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-116-internal-truth-unlock.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 1313,
+   "sha256": "90899bdcbe7c657f6b0c99c2a05a47c4e0bd9f0ada0eb807ae16a50b7157132a",
+   "mtime": "2026-12-19T17:08:18.763596+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-116-partial5-packet.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 4059,
+   "sha256": "ff31f80779235c20453758819c2170260707b09bdb5b3a915e69dc44badbeb34",
+   "mtime": "2026-12-19T16:54:01.068085+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-116-pool-rejected6.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 6136,
+   "sha256": "6c35d1c40e4a035f9c1c3ad2c226c6fe05f174babb9eefbe0e0b54afff104ab8",
+   "mtime": "2026-12-19T17:08:18.766311+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-116-public31.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 5351,
+   "sha256": "9e14cd5573dca421e69c2a3c78ac5274e3673cec5899935533e4196b476b742a",
+   "mtime": "2026-12-19T17:08:18.770945+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-116-view3-packet.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 3136,
+   "sha256": "f1322d903903f65c346e1952d35251346e904704f9f20beca3786f183d036ecf",
+   "mtime": "2026-12-19T17:15:07.669733+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-12-closure116.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 10117,
+   "sha256": "a799859ca1afe5fb8c05590448c6c4ce742ef6520fe6da8b71f7bcbd323239c5",
+   "mtime": "2026-12-19T17:17:40.581831+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-12-public-supply103.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 10303,
+   "sha256": "82dc059db244e62752d620f807c98f5441cb1d73b7bd2d79c2229544cd699837",
+   "mtime": "2026-12-19T17:17:40.553167+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-14-feishu-hub-entry.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块4-飞书通知",
+   "bytes": 7741,
+   "sha256": "7b824754a625e0ef3eb8bd3816fb3922614e0606407746d9f83c84a897718bb6",
+   "mtime": "2026-12-19T17:16:47.668103+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-309-asset-graph.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 2782,
+   "sha256": "7adc2ce674a8db1d35796620cd5b6c5802aac18a231226af6cfa17a06c9b4c47",
+   "mtime": "2026-12-19T17:08:35.834736+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-326-module14.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 2265,
+   "sha256": "7bb5113176862c0ee5971340401cc64ca3061e38a2ce0ffd5d462586ceaf7a76",
+   "mtime": "2026-12-19T17:21:00.488073+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-43-four-conditions-collection.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 4146,
+   "sha256": "e82c181aabbbddf8ef6ddd8db762a5c3ca508bfd569df93956ba806f74650225",
+   "mtime": "2026-12-19T17:14:50.547733+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-43-unlock-check.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 6044,
+   "sha256": "a7912ea734ec908bdd930d7ff5679721e7857c5c04bdcf7bf82cdd2333be627b",
+   "mtime": "2026-12-19T16:51:05.855292+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-accept13-formal309.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 4229,
+   "sha256": "de9d77dd3dcd90e830a92e43c71474e4dd1a98177b1c0dac548d4082d16e1a22",
+   "mtime": "2026-12-19T17:18:44.664731+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-archive17-assembly-run.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 3719,
+   "sha256": "8e6b20815cd7cc35164849bdf7afc00f130816e43883f910e0f4d6aead7cfb04",
+   "mtime": "2026-12-19T17:22:18.864729+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-assembly18-entry.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 2391,
+   "sha256": "d2b6b4ce116ae58abbaa5fef06726d631783d295481e0a05ade9f00eded346d9",
+   "mtime": "2026-12-19T16:37:19.574750+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-auth-contract.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 6490,
+   "sha256": "90661e18c230867fafecdcde559ef6f181238638bc2cb073b4418fca51d13262",
+   "mtime": "2026-12-19T16:41:56.670748+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-auto-after-select.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 5037,
+   "sha256": "a802c9da1b9f7ac30c2930962c62090cb17ad0c1e18658289c99d1565cabaa77",
+   "mtime": "2026-12-19T17:17:49.073731+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-b4-market12-candidate.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 1143,
+   "sha256": "93586143297b8a8ecc1d915301f0b4d207a95d69aa6e4c221778315ef3225b25",
+   "mtime": "2026-12-19T16:28:58.834754+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-backend-next11-sample-pack.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 1493,
+   "sha256": "8d2bd076f590fca76b3b7beacba80329f768e3f90eea2b5cce6c28ef18d291c4",
+   "mtime": "2026-12-19T17:06:56.556368+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-batch93-offline-defects.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 5847,
+   "sha256": "28e0cac1dae0cf0c56890bcafe5465e2d88bb94b83e2e98e3a89106218e079c3",
+   "mtime": "2026-12-19T13:56:28.409417+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-batch94-offline-defects.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7168,
+   "sha256": "1667025bb64f4ca6486a2f3fc67450ff499ccd9a552b20395e09cdae84e03a33",
+   "mtime": "2026-12-19T14:50:47.022285+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-batch97-offline-defects.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 6487,
+   "sha256": "df3ed9921b10d0ab28ca2b9d3872f741371b0540ffa9a2ba9d60c61fbbc756b3",
+   "mtime": "2026-12-19T16:25:57.415962+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-blocked207-backend-b1-assembly.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 4392,
+   "sha256": "f6f9713ad90c52a9b39119035fd5308c386dc110bcdf1012cdfdf3a800ff71b8",
+   "mtime": "2026-12-19T17:22:18.064729+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-blocked208-collection-kit.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 8057,
+   "sha256": "c81ffba61389bf1843a61d2d627b669c02d4cec3a43890afefa85506b7fc3f8e",
+   "mtime": "2026-12-19T17:09:11.633392+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-c05-search-public.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 4692,
+   "sha256": "ff764d18ee4c1f1aab2315d0ce54384885fca3997a3cd1a649dc3ae69fb2e724",
+   "mtime": "2026-12-19T16:34:03.872013+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-c1-algo6-candidate.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 1297,
+   "sha256": "bf98ca034b08b3b00ee087cfb9b82865de28adefd1eada4f8208731e8bd0e5ee",
+   "mtime": "2026-12-19T16:29:07.064754+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-c1-extractor-consume.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 3475,
+   "sha256": "40ff26d08f6183c188d59a459a02887f43d9bb2503577cdd3749353e4477ac7c",
+   "mtime": "2026-12-19T16:44:52.354747+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-c1-ledger-handler.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 1045,
+   "sha256": "43d854e808423ee92ae63da495b20d782e54f3b591bcb456b04006f629a98c27",
+   "mtime": "2026-12-19T16:31:41.878124+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-c1-real-sample.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 1875,
+   "sha256": "b8f1a2fc19e334a1029190d451830ca56dc3727df27ecf13081bb633720ad3c7",
+   "mtime": "2026-12-19T16:37:35.661750+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-c31-six-routes.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 2446,
+   "sha256": "885184f5e010b3450d21dd91cd306ad3a8173ec4029fc6273490c750b24f344d",
+   "mtime": "2026-12-19T16:53:11.265743+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-c01-closure.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 2986,
+   "sha256": "e61168d7bc30199898ec08a0d83f044950b0fed61a579eb2071bc119ec462767",
+   "mtime": "2026-12-19T17:06:13.137737+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-c02-closure.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 1743,
+   "sha256": "190b974de4916c15709a33d9ded261b5b8e590b08fbe54e143f70432e94947d5",
+   "mtime": "2026-12-19T16:59:46.158740+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-c06-amount.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 1832,
+   "sha256": "6c10a7d866af11bd68750405d6a3ce1769caa0218a82c082d0de0e6e64ff0455",
+   "mtime": "2026-12-19T17:00:14.305439+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-c07-c17-assembly.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 6463,
+   "sha256": "911bcd78ab881d28d2942cc7d0599d831bb0361608f68c5a51367a219d7a8c3c",
+   "mtime": "2026-12-19T17:05:39.571737+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-c36-closure.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 1978,
+   "sha256": "848c6510ceb4912d09dbdaf017c5c649070a8f19fb760641200e5acffdda9bac",
+   "mtime": "2026-12-19T16:36:33.431751+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-c38-closure.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 4424,
+   "sha256": "b951c9e5aaf0c3317b85fd850ecd7a58defc6b8cf191a5c87aa6282c96295644",
+   "mtime": "2026-12-19T17:16:26.949732+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-evidence.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 3112,
+   "sha256": "7839be1a9f9ea6af1a7caa2a6735c3e2217080518f68c2954f7de47166864409",
+   "mtime": "2026-12-19T16:56:31.953063+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-local-records.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 4543,
+   "sha256": "df799916cd56b15b55ba795d4cf12301f33abf2623d252b0313d3c6a6bb5cd9c",
+   "mtime": "2026-12-19T16:38:03.174750+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-route24-contract.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 3543,
+   "sha256": "9854a22b966866401c36a54e31586c8b2c69584e7086c8569927008b4bdb7e7b",
+   "mtime": "2026-12-19T16:48:25.179745+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-semantic-unknown3.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 7035,
+   "sha256": "f1d70adf8cf054192c32ab40936b49b9814a2981008d27635bf8623cb711df0f",
+   "mtime": "2026-12-19T17:19:38.477731+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card-semantic15.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 4168,
+   "sha256": "b2177ac8498befd523bfa3b7a080c4566fd0fa65e05db6fe71a96e94b44ed6ed",
+   "mtime": "2026-12-19T16:56:48.444741+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card18-public-expand.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 3627,
+   "sha256": "377d689a94d36faec5898a30cc41bd6a4c8371810516a75cc262499d6526dc52",
+   "mtime": "2026-12-19T16:28:50.856754+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-card40-candidate-batch.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 2054,
+   "sha256": "d91a0629e390635a5ab3084b58906a31d98183f8253d072a3bb70fba15f83e4e",
+   "mtime": "2026-12-19T17:22:06.035729+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-cards-c-group-supply.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 4506,
+   "sha256": "5c10fc7df24014a8736831ae7fee90f7ba111c7e7c603a0a29d728c8aa03f924",
+   "mtime": "2026-12-19T16:48:30.050885+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-cards-seven-pool-evidence.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 7105,
+   "sha256": "82064509bcd0f5499df4bab35578046cfba5abc82b31768f9c3102e45b7367d2",
+   "mtime": "2026-12-19T17:08:18.941068+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-central6-p3bc29-card-gap.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 11658,
+   "sha256": "b13f83f989818a901762a673015ee4e0db17be6f5940559e6973d3c750f0a649",
+   "mtime": "2026-12-19T16:56:31.968741+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-checkpoint-candidate-pilot.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 6670,
+   "sha256": "5cbfcd1e84f62fdf004c1e339c621c7675cdc93984804eeb08a8c661b8bcd2c5",
+   "mtime": "2026-12-19T16:42:52.063748+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-checkpoint-realrun.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 5222,
+   "sha256": "4360e17fe2ad4dcebea06200f18bdb8738c650f89d4ef77d1495cbde2a106ee1",
+   "mtime": "2026-12-19T17:06:56.765737+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-core-chain.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 63031,
+   "sha256": "3591d9861f0f291d7776ab4dd3e0bdec1e347e2863451d22d5921817379eea8b",
+   "mtime": "2026-12-19T17:21:00.489563+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-core-hardgates-20261220.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 8093,
+   "sha256": "18946fac0b56bd6355275b88d128d365ee4c7557a3cf419fb1ba5ccb041c9964",
+   "mtime": "2026-12-19T17:21:00.488322+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-core-view36-locked.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 4356,
+   "sha256": "f819c7e0cf9992978549db3d5a88680a732662f602fbe28c3925e168f81c19df",
+   "mtime": "2026-12-19T17:21:15.495730+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-distill-entry.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 1410,
+   "sha256": "2809b1272bf158a7f633a23adea835019fd793f668b72652726b8aacb705598a",
+   "mtime": "2026-12-19T17:21:55.359730+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-distill-hub-registration.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 3291,
+   "sha256": "ff6ec2faa956ae2e25a080348956c7460735c9ef00e06a89da69f837abdabff0",
+   "mtime": "2026-12-19T16:32:15.065753+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-distill14-feishu-notify.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块4-飞书通知",
+   "bytes": 7006,
+   "sha256": "f1fdabd4fddcf7c401bc51dbf2679acec21f9762dabc754d9920a005ddc564c4",
+   "mtime": "2026-12-19T17:16:47.657223+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-distill14-feishu-queue-persist.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块4-飞书通知",
+   "bytes": 8114,
+   "sha256": "61e6a4875f6971df447d061f51cab840c613b086946174c11ec4dc229d706444",
+   "mtime": "2026-12-19T17:16:47.657819+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-distill17-expectation-checkpoint.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 6583,
+   "sha256": "4bce1c8fab750e1fb5ad31e46951139fc73b0c7a2175d45b92e241f95dd56c08",
+   "mtime": "2026-12-19T16:38:09.742258+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-distill18-asset-graph-planner.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 2360,
+   "sha256": "6010aca4311dea3ff5ae71c5ac5374f38de011543c47e8dae9f24035ed9c38e2",
+   "mtime": "2026-12-19T16:31:24.242753+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-fd025-amount-cross.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7309,
+   "sha256": "bd41a086573d6d4352b4136716b5d7e2aa37960f20379e346b9c116c74ac340b",
+   "mtime": "2026-12-19T17:00:50.641739+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-feishu-channel-config.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块4-飞书通知",
+   "bytes": 7111,
+   "sha256": "71d36d8a88f836458ddbe5ba82006be51bdab655c67916811ee48168f328cc04",
+   "mtime": "2026-12-19T17:16:47.664882+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-feishu-natural-trigger.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块4-飞书通知",
+   "bytes": 7127,
+   "sha256": "cb34fa9204f91e1a0f51ccc065779e3b53d2a4ee4e64c8ba9ac275b4680ef3fa",
+   "mtime": "2026-12-19T17:04:04.899626+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-feishu-observation-export.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块4-飞书通知",
+   "bytes": 9420,
+   "sha256": "8ef4b6bebec8b0c7f8c2dd38b40fdfef039ae233b76193edd4d8e7983555487c",
+   "mtime": "2026-12-19T17:03:28.265738+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-feishu14-closure.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块4-飞书通知",
+   "bytes": 20959,
+   "sha256": "a5e349fc57bee18e0c2906de6d1935f2cae01c5a7b756ad0f793776e25f684a4",
+   "mtime": "2026-12-19T17:15:20.696733+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-flow-market-pool-stock.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 5166,
+   "sha256": "4d4ec38c59f92da59983e0895b331faff2c00ad4ad77e921f330e46487271bb9",
+   "mtime": "2026-12-19T17:21:00.485838+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-handler5-assembly.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 7740,
+   "sha256": "a97d65c7de6a6da85eedbb6cfa169a0618431c96908bcd69790fe01fcde61a90",
+   "mtime": "2026-12-19T17:19:56.146730+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-handlers-truth-surface.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 8726,
+   "sha256": "bf67a5983debac48a1f3195dfd079a2a747c6da6951390eb22855486a13d0f0f",
+   "mtime": "2026-12-19T17:06:06.674737+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-industry-300207-p452-sparql.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 3374,
+   "sha256": "2bdffc0d42387bf0be507b41e5d4dd3e3df42c910996d611fdb544f65f6e12b7",
+   "mtime": "2026-12-19T17:21:08.233730+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-industry-annual-segment-pilot.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 8648,
+   "sha256": "20de3e831c135c0bb199e3817dbcb843ec4d88da1075eb0d1c8b25bcfed96a0b",
+   "mtime": "2026-12-19T16:47:12.861746+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-industry-conflict12-label-entry.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 3928,
+   "sha256": "ac3d9b75d6bd19e7f53452bdb2ca42afadb3f92b917a270517730ffc5c613120",
+   "mtime": "2026-12-19T17:17:06.339732+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-industry-conflict12-review.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 3769,
+   "sha256": "3437e7639a7d6bf7c3b65b4a4061209d4cd41ae6363fffaf2fb769f387402c71",
+   "mtime": "2026-12-19T17:11:05.864735+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-industry-expanded277.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 4875,
+   "sha256": "c86d0767c85b8e6551e4635afecf77a49edaf6e54678310a432c99c67f3431e2",
+   "mtime": "2026-12-19T16:40:39.345604+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-industry-host-injection-kit.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 6699,
+   "sha256": "4e6c081a14aef046bd62c6dffb9b238f3773ebdb6df258a9c1cb0e1ea7a4a2dc",
+   "mtime": "2026-12-19T17:01:15.675739+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-industry-wikidata260-live.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 4707,
+   "sha256": "b05321d0274ad5dde9a4515dd91a8e3e818b0130f4a265d2c0833b38fbe57c83",
+   "mtime": "2026-12-19T16:40:23.069116+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-integration-next2-entry.test.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 1126,
+   "sha256": "6f6e1481827d0995dac1a5af434963177de53902156f5bbad77e4d56736ff8ce",
+   "mtime": "2026-12-19T17:06:25.233403+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-integration-next3-entry.test.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 1562,
+   "sha256": "d4e3d2fd4742f083f71acad9355ca1d145c02aed28aa986f6a0f8ba5c86a7a91",
+   "mtime": "2026-12-19T17:11:49.955281+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-integration-next4-entry.test.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 1557,
+   "sha256": "18015fe55fb9255c99c98ceb03c02af2ae8a28e1978e8edb880452f9ce429fc3",
+   "mtime": "2026-12-19T17:06:25.236917+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-integration-next5-entry.test.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 1481,
+   "sha256": "54d86451f5492fabcac47bc65793f35ea03813b321cc5739a325c4b7578a7d15",
+   "mtime": "2026-12-19T17:01:59.342234+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-integration-next6-entry.test.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 2180,
+   "sha256": "88d36bd00571dbfe24a744ba4a4ce23e97d83a835b06cd91a62e525f738de7aa",
+   "mtime": "2026-12-19T17:07:08.163209+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-integration-next7-entry.test.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 2081,
+   "sha256": "0e107544a52526bfb0913156cf94e0789eb0a88a50665aa539598d63521e0bbc",
+   "mtime": "2026-12-19T17:12:36.750734+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-integration-next8-entry.test.mjs",
+   "class": "new",
+   "shard": "S5-entry-integration",
+   "owner": "集成冲突1-入口唯一负责人",
+   "bytes": 2292,
+   "sha256": "7bcea70643acf64ef1a14bb51d2145d2d01b7059ca10a2e35d2edc6301bdcc1a",
+   "mtime": "2026-12-19T17:17:02.247732+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-intraday-verify.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 2886,
+   "sha256": "d7253053c59dfbee1d88a8ed47efab9a2fa6b07d94deadb24c45865d01210449",
+   "mtime": "2026-12-19T16:49:43.840744+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-kline-business.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "底层2-行情契约供数",
+   "bytes": 9901,
+   "sha256": "aa5f1f8789e92d6a58a2921894d65b2ab587e367a89eddd166c42551160b0f09",
+   "mtime": "2026-12-19T17:00:37.439555+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-ledger26-direct11-batch-evidence.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 4358,
+   "sha256": "5bbec0d7630d9aa5419a1fbf272eb5c870b3c92838ed5d3b55024c1539a2d91c",
+   "mtime": "2026-12-19T17:22:00.534729+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-ledger26-direct11-restart-candidate.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 5883,
+   "sha256": "791886f9c8aca7ce54e7fbf01dcb492e1445475a0f12e60cc26392f0454aa45f",
+   "mtime": "2026-12-19T17:06:56.943737+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-local-next101-assembly.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 6312,
+   "sha256": "47c85789819948430490bf3f47942163592d49e313b4c3c0200bea8c5e866c2c",
+   "mtime": "2026-12-19T17:15:00.842448+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-login-collision-host-bound.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 10497,
+   "sha256": "eb9abbe39e50bf3c812261ab702db44b22378e0302899b7d435a84a60d9b45b2",
+   "mtime": "2026-12-19T16:55:39.683268+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-login-drill.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 18029,
+   "sha256": "25f397a4108e297e2e67b9a62e6c973ddc283048b954933dd8b71b77d1015229",
+   "mtime": "2026-12-19T17:11:27.374734+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-login-evidence-kit.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 11193,
+   "sha256": "d3d3295a5c44758319f6b4baa2f80c8a4abeb247e778f942805d710f232e028d",
+   "mtime": "2026-12-19T17:08:25.561736+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-login-stepup-manual.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 5987,
+   "sha256": "b7f866b999a3cc6793840a46ffa33d33d8d4cca3b74e1efdd76bb9b1b153bf2d",
+   "mtime": "2026-12-19T17:01:10.548739+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-market-contract-dispatch.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层2-行情契约供数",
+   "bytes": 37157,
+   "sha256": "56f792883eda98c84769d82210f7a60c745405b345cc515a8dfc7fdfd1d63735",
+   "mtime": "2026-12-19T17:20:37.349730+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-market-contract.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层2-行情契约供数",
+   "bytes": 4325,
+   "sha256": "0e108c4d9af6f8a616586847d6d394d33ce6d6bfb68a249fd6f5f817772ff0e5",
+   "mtime": "2026-12-19T17:19:41.954947+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-md17-entry-injection.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 7207,
+   "sha256": "c6aa5a95f177e40597dabe3ab54e91b7b2af4f77d5f5e996b139be63763bf146",
+   "mtime": "2026-12-19T17:21:32.968241+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-md17-inuse-adjudication.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 3476,
+   "sha256": "918cfacc207154477c2c7095855ebe17bb662b8b0c4ed368b8a1ff8179c2ebed",
+   "mtime": "2026-12-19T17:21:46.746730+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-md17-sources4.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 6145,
+   "sha256": "3332ddd3e1cd1cabb5e0f10b759ecc4a1863cc9773fcc56c327a59f11f70794b",
+   "mtime": "2026-12-19T17:21:32.972128+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-md18-boundary-original-days.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 10849,
+   "sha256": "0a7591d34bd847ab6add1df1b57b4e16697a57dcefbeb2644ee6515311df0687",
+   "mtime": "2026-12-19T17:06:56.960089+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-mod11-paper-risk-closure.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 5379,
+   "sha256": "cf7ae4e4d14aa074c2f6032bca3cc99f2d00d634157e5d244e49b7d4e8c46ce3",
+   "mtime": "2026-12-19T16:41:00.268645+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-module09-permission58.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 5545,
+   "sha256": "57f03bbec05af256c107af7b56fc220bb4e24ee2fb149c638159a9684ab0e60d",
+   "mtime": "2026-12-19T17:08:17.867186+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-multitimeframe-core.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7803,
+   "sha256": "09112d69ebc9050bb7e35df29b59bb7745bbe123874f54e9f629c780af1fe646",
+   "mtime": "2026-12-19T16:55:43.366742+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-new-module-template-guard.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 7398,
+   "sha256": "4a0d8d3ed0b288edb998fafea9fc53283b9e967ca9e37863cfc32e0bf5811855",
+   "mtime": "2026-12-19T17:11:14.634735+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-next35-release-kit.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 8933,
+   "sha256": "b2374c682f2ffcb2ef9c4e9f88bef42eb6817bbec22ef6542095d2e8aacd880f",
+   "mtime": "2026-12-19T17:06:56.961736+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-p3bc21-producer-c6.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 9942,
+   "sha256": "285476aa8cbc44fbb5e808142fab5c86cf9211c32bfad6f700b962aae6b94c99",
+   "mtime": "2026-12-19T17:21:00.486488+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-paper-dual-assembly.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 12144,
+   "sha256": "80ef76133c8ceeae4372907937bb89c5b03e1bd14ad140e9610d0f90d1ad50dd",
+   "mtime": "2026-12-19T16:54:07.491742+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-paper-dual-grab-wiring.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 14376,
+   "sha256": "d9397f9258db2dcdb4137cb92d5e1d35ee8642360a824c10bafea9d6368d3cf6",
+   "mtime": "2026-12-19T17:05:05.642466+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-q1-24-candidate.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 673,
+   "sha256": "997b8fd975eb079ab2e4b2c4d888b31468a30c182ebdef2beff2bb01e390c3d3",
+   "mtime": "2026-12-19T17:06:57.040329+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-q3-archive-kit.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 934,
+   "sha256": "898994811ba609e76f08f0e81cc7297c3e2d6979af6ffd02ea9ca2dc7eff496d",
+   "mtime": "2026-12-19T16:33:15.872752+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-q5-28-sample-pack.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 1227,
+   "sha256": "41993be9e687d2a99ba1a1652f3e7baf280fbca85e03da7e748aa4f2b3ca6159",
+   "mtime": "2026-12-19T17:06:57.041165+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-q6-sample-governance-gate.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 30550,
+   "sha256": "6fa2871fffac8b3a53e53d1868866803edc5ecf87683eff40bcac4c96e0d2ba0",
+   "mtime": "2026-12-19T17:20:55.420546+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-ready100-unlock78-next15-query-assembly.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 4110,
+   "sha256": "cd3536cd094e928e85a435c5e9249137403c85981dac0c41074c2ffc2bb77211",
+   "mtime": "2026-12-19T17:20:55.632730+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-ready100-unlock78-next18-assembly.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 3304,
+   "sha256": "a84a189baea136184250b51bdadb55ddf5e4b59c68e8842481322d2be2280b28",
+   "mtime": "2026-12-19T17:13:03.341734+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-ready101-archive17-handler6-candidate.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 6554,
+   "sha256": "b2697a24895e68c346196c3f2dd47d6d79630574e3b4923c866abada8cb65ef5",
+   "mtime": "2026-12-19T17:11:49.942863+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-ready101-unlock78-candidate.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 6900,
+   "sha256": "1f006a3611b8e7a3265df6545ace13e8b14e535d9efd5dd624a040ffc810ebfb",
+   "mtime": "2026-12-19T17:10:33.452339+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-real-batch-c.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 4813,
+   "sha256": "ab3b0ca1b27af05b4ccb8b59539806e2005092aa6a288a18fa2028a961abb972",
+   "mtime": "2026-12-19T17:07:59.841736+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-real-cards-d.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 10001,
+   "sha256": "6d044bb930d133fc659b47afcbf887d8475fd6cfeefcac518f69a6a8a1a493ff",
+   "mtime": "2026-12-19T17:15:27.878513+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-remaining7-taskc.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 18220,
+   "sha256": "08337bea3f816967737e65bf513bcf4c20e5fd8b1c5436c3db521521bff1bdef",
+   "mtime": "2026-12-19T17:01:23.378904+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-report01-arch40-clearance.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 1941,
+   "sha256": "c179d518669243d01f2030063b40895681eabb9a6120f12bcfe29241512935b1",
+   "mtime": "2026-12-19T17:08:19.473736+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-report01-m10-dual24-replay.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 7144,
+   "sha256": "27c33507656d38d8ba76a14a4a8d6d035c4dcca65911baa6256db7e8545c60fe",
+   "mtime": "2026-12-19T17:00:18.551740+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-report04-five-cards-flow.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块1-40卡",
+   "bytes": 9217,
+   "sha256": "958837c266411fa03cb3e812bcf1c708e56fcc2dd5bd06c53399355a72e064fa",
+   "mtime": "2026-12-19T17:12:24.960734+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-review06-host-port.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 4422,
+   "sha256": "a04ecd2ef9397a7d7618affaad76d5ed5d32c88dd2a0ce5a44e035546b4e9b05",
+   "mtime": "2026-12-19T17:17:48.342731+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-review06-lianban-theme.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 3037,
+   "sha256": "b55d80b5bd09dff293a1d262fc58806096e33bac57b38b0738231dd87b285de8",
+   "mtime": "2026-12-19T16:35:27.863481+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-rise-speed-dispatcher.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 2615,
+   "sha256": "464d260503cbcd29cf0b8f9eb2f50e73a3d7873807ebbeb7c8942902f1687021",
+   "mtime": "2026-12-19T16:36:00.939751+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-scan-anomaly-confirm-hardening.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 7466,
+   "sha256": "cd864aa5a3f2940fbc6a5a1a35edad57f46e17617c93c64ca233e5650233edc5",
+   "mtime": "2026-12-19T16:44:24.080747+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-scan-anomaly-confirm.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 3180,
+   "sha256": "4391d27feffa2f591b3ef2d80c68cb2680d7bfaad77902ef13a4cde76ddbfc03",
+   "mtime": "2026-12-19T17:19:31.463731+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-semantics-mod050810.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 13380,
+   "sha256": "3bcc7174330e547bc4be17d212488992a1e1ab724a5b08264742b5e24f33b2a6",
+   "mtime": "2026-12-19T17:16:47.665456+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-server-entry-state-auth.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 4086,
+   "sha256": "fdff15d8ab313d25a4dcf4c00dc1108a2460dc604b630505b612131ed3ebea24",
+   "mtime": "2026-12-19T16:30:29.157753+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-seven-pool-public-adjudication.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 4776,
+   "sha256": "ebad7fa82d5f5dd50cd23484c5c3dcfd40226ad59739d844ad93dadf67b480e8",
+   "mtime": "2026-12-19T17:05:06.261737+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-sina-daily-fallback.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 1184,
+   "sha256": "288cc70620046f2dcc476c43cdb5f754c253b049f3af1b025d2aac8f171077b8",
+   "mtime": "2026-12-19T16:51:47.057744+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-source-auth-audit.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "底层2-行情契约供数",
+   "bytes": 4123,
+   "sha256": "88a87c328dae54f4b932823bc0dc494d403cd86be95511085ffd9a5eac25ac08",
+   "mtime": "2026-12-19T17:21:33.039730+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-source-eastmoney.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "底层2-行情契约供数",
+   "bytes": 16058,
+   "sha256": "2663abca1e100aa9b9f462af87177f5352ce7d2207aa00a4ca4b519bc0aae52a",
+   "mtime": "2026-12-19T16:59:51.656499+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-source-field-router.test.mjs",
+   "class": "modified-upper",
+   "shard": "S1-underlying-contract",
+   "owner": "底层2-行情契约供数",
+   "bytes": 11752,
+   "sha256": "263ec9821b9ca250ea7d0bdbe9ab9209e972301678536ebc3b51084594ae8cd8",
+   "mtime": "2026-12-19T16:30:45.971753+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-source-wave6.test.mjs",
+   "class": "modified-upper",
+   "shard": "S3-tests",
+   "owner": "底层2-行情契约供数",
+   "bytes": 1995,
+   "sha256": "ab6e501db6195e43c0af31dfe0c1fac7422f9a93e16667e3d88dae9cb24cc833",
+   "mtime": "2026-12-19T17:13:26.353276+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-threshold-finalization4.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 14428,
+   "sha256": "905308201af11c102666e77b939a046cdfc79a2ccbee052f02a15ee4cb7102c2",
+   "mtime": "2026-12-19T17:19:44.647869+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under-entry-injection.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1713,
+   "sha256": "e4e6d44bfadaa4e2980500720cd51c65f28d1a3de5c6cb0bd3c3b8ee8d800186",
+   "mtime": "2026-12-19T16:32:27.158752+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under-next-bag-top-rejection.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2466,
+   "sha256": "4c3b503e5119432f98d4ccaf07888e979b39291d8c3f55c2b09292f4152fee94",
+   "mtime": "2026-12-19T17:00:09.064740+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under-next-entry.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 952,
+   "sha256": "595783c11fdea21f41c974c5629d01e441518216bba14bc29fa76f49302d4874",
+   "mtime": "2026-12-19T17:06:57.153209+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under-next-pack-rejection.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1087,
+   "sha256": "c67970d0651111463de0fda293ffb3e668aa92951dde5f4d5e82c853841533cc",
+   "mtime": "2026-12-19T17:06:57.159020+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under-next-pool-complete.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2009,
+   "sha256": "fbeb6234b71f10c7080208dc4d2e0690359dce2124e8b79baa28af4e47679a2b",
+   "mtime": "2026-12-19T16:56:54.881741+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under-next-roster-complete.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 3494,
+   "sha256": "fe3e9554af18d69a7491d7dd9b1b8ce9ab76ef876080703ddf8b6389332306cf",
+   "mtime": "2026-12-19T17:11:30.440734+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under-next-scan-denominator.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 3403,
+   "sha256": "1febf385aea078a21052ab5fb9217ecd38d6e2c0c822acbf7384ad07cb5f6d9a",
+   "mtime": "2026-12-19T17:17:58.544731+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under-truth-source-20261220.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2700,
+   "sha256": "d2e2706bedabc281f07de5d395e46fb08021198048b88602f68f5dfa2179be60",
+   "mtime": "2026-12-19T17:07:59.181175+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under10-calendar-day.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2644,
+   "sha256": "c583e57efefaca8523fe67c9e8447db65ed6a5876b0ee878abcc7f071bb603e2",
+   "mtime": "2026-12-19T17:08:26.541736+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under11-supply-calendar-day.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2584,
+   "sha256": "18e2f3cbc3737ef9f2dfa4af95067b90cb61ab7e696faff845f4d4e516d6adf6",
+   "mtime": "2026-12-19T17:13:02.378734+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under12-wiring-calendar-day.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 4367,
+   "sha256": "f66e70939f8319f478c667f8dc7450bbc5643e0a58fe07bf2947dc66a754fd5a",
+   "mtime": "2026-12-19T17:17:54.638731+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under2-timestamp-cache.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 6129,
+   "sha256": "8e40456ac83516507bce4593d4b24c3de54cf0e6fa00b7412f4b4680cd93356b",
+   "mtime": "2026-12-19T16:40:36.061749+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under3-invalidate-supply-scan.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 6720,
+   "sha256": "c29e0c22a7a225703f76e4511d85f6aae852dc1e40afe2ce0bf568c1388f4cc6",
+   "mtime": "2026-12-19T17:06:57.164737+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under3-null-proto.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1459,
+   "sha256": "c40a4a3dadf9198418ec47a1603c0e4db2783ece12d70defcf98737370885102",
+   "mtime": "2026-12-19T16:31:13.761753+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under5-signalat-future.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2790,
+   "sha256": "a32776d9360b0c1efa910aad72492f8224717e0b721cdceeab23b2ec8e9a4804",
+   "mtime": "2026-12-19T16:39:31.937749+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under6-crosscheck-independence.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2080,
+   "sha256": "8b1b319bda3c44641294d016c9c7284f4cd045a5b6994e5c03a482492138c35f",
+   "mtime": "2026-12-19T16:44:18.934747+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under7-shanghai-day.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1154,
+   "sha256": "fedcda83f71d89ad868e0d9bbd54464b93247e268be198f9565abf9b9a87e23b",
+   "mtime": "2026-12-19T16:49:06.249745+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under8-code-extract.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1280,
+   "sha256": "277f6fdc7af5b58eab0be4040ced4df71f2c451760d3b35784fa49705a3c1350",
+   "mtime": "2026-12-19T16:53:24.965743+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-under9-shanghai-daykey.test.mjs",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2071,
+   "sha256": "2d6f8da5f28980c9ff0e8f88cb724eee34da63efc6dde993fc7b84ec1f0bfd19",
+   "mtime": "2026-12-19T17:03:23.933738+00:00"
+  },
+  {
+   "path": "V6_BO/test/muse-whitelist-finalization-kit.test.mjs",
+   "class": "new",
+   "shard": "S3-tests",
+   "owner": "模块6-策略研究模拟盘",
+   "bytes": 8640,
+   "sha256": "b4f4a91d0c527ea6ef623c8d6290685daf70104c86cc3e06fe2a0d5e2a42c459",
+   "mtime": "2026-12-19T17:17:08.452732+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-03-scan-backend5-next-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 2861,
+   "sha256": "3123339a7c819847f78d625d29cebe8de94837369da2b614ecad06c7e8baba63",
+   "mtime": "2026-12-19T16:58:00.538741+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-03-scan51-laststep8-assembly-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 2657,
+   "sha256": "5e6ac9825bd8a5cccbc21b2a506fc529a6444104ee63c16e8840ada414e93bd2",
+   "mtime": "2026-12-19T16:40:33.641749+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-1149-conflict-resolution-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 5285,
+   "sha256": "81822f4136ee1d6143b905e1b9aae93161610278e35d5c81800db7b102af098d",
+   "mtime": "2026-12-19T17:06:57.645736+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-1149-prepush-68-recheck-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 6086,
+   "sha256": "b62fdc439fd96c36a241bbe5d465b9b04f84520214ba0c94590325b34a9245ff",
+   "mtime": "2026-12-19T17:13:40.966733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-classify-fix-packet-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 11648,
+   "sha256": "a8f4510da1e0920aafd2836d030ce3818e3b4b4deaa03dadb7b67babf9454723",
+   "mtime": "2026-12-19T17:01:03.190739+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-classify-fix-packet-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 3886,
+   "sha256": "6c9fe1b92682d0fa3fdffa6236f3c6c63785896ffbde1643361c185439c888d0",
+   "mtime": "2026-12-19T17:01:12.676484+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-internal-truth-unlock-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 67275,
+   "sha256": "964e7479cf01dec3bab3ab8fa7a9f9d111b1447e4f5478a078efa9fffac0737f",
+   "mtime": "2026-12-19T16:31:22.434753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-internal-truth-unlock-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 1512,
+   "sha256": "0dbe315d4fefeb0702ab1bee0749dea5749810725fce259c330d697025fbad2a",
+   "mtime": "2026-12-19T16:32:37.450752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-partial5-packet-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 1534,
+   "sha256": "ce10636bfd25b14b02ef0a093ff27b2be08d0d2ce53522a8f7e911ccfdc6b191",
+   "mtime": "2026-12-19T16:49:40.772744+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-partial5-packet-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 2093,
+   "sha256": "f201d8dc44e3cf5f96109b836ff0ea5c7a316279b2ada5f2cbe7dddd73383cf5",
+   "mtime": "2026-12-19T16:50:08.050744+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-pool-rejected6-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 2836,
+   "sha256": "b9176f072d01c09e8a15deddbef60344784c8bb69a12807fb75a60255f8a6792",
+   "mtime": "2026-12-19T16:50:17.056744+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-pool-rejected6-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 3051,
+   "sha256": "32efd0d4ef7c7d68a7a97386d18866cad79130397b4398925631a6cf61459f15",
+   "mtime": "2026-12-19T16:52:02.959743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-public31-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 22238,
+   "sha256": "c1292531bf119314e857d1bab001d717cb9dc65afceef295a4e6bb976e0f8a32",
+   "mtime": "2026-12-19T16:29:10.459754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-public31-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 1868,
+   "sha256": "96d1e18b61abc76cbf148d88fd085f0d29df953f7b1f1fd7b26eb5645f9dd6b8",
+   "mtime": "2026-12-19T16:29:41.753754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-review06-lianban-mcp-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 1996,
+   "sha256": "6ef4518a0a71b2817e2c556d56654eda814b3bef1fde319309d3aad37fabce02",
+   "mtime": "2026-12-19T16:38:08.052750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-116-view3-packet-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 2673,
+   "sha256": "54381caa0f990f0fdb1ea487b3f1d4008a13ab9b9d15086f4e1fd51233b7b528",
+   "mtime": "2026-12-19T17:17:52.967731+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-18-defect-reverify-20261219.md",
+   "class": "modified-upper",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 19986,
+   "sha256": "8bffd411fc8d18ee130b4ae0f3caca5b0e0266b23fa82f0014185fc8ce96279e",
+   "mtime": "2026-12-19T17:21:43.362730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-307-accel-batch-queue-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 7892,
+   "sha256": "78c5b22dc493ca05a1c2b802ffb5dac86f43bc33a58d7e596e6200966f85e7bd",
+   "mtime": "2026-12-19T17:21:15.677730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-309-asset-graph-waves-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 12118,
+   "sha256": "5ae96a860f70c4b201dc0852dacb76c50d03591ae1c014e22427f5846f3c12ff",
+   "mtime": "2026-12-19T16:34:34.534948+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-309-asset-graph-waves-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3029,
+   "sha256": "3b821177f7087fdcd935e58feeebbd8f006df885c957dc5b855827b089bf9ca8",
+   "mtime": "2026-12-19T16:34:44.353751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-309-dependency-queue-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 7343,
+   "sha256": "7915667d8f6eec3eb99e46ab716fb88fe7524d1b682b3073784ad0068abd69c0",
+   "mtime": "2026-12-19T16:28:03.234755+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-309-to-308-unify-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3095,
+   "sha256": "b9ac7629bd2ed2265f3521ff2eb52873300d4a7c114f92839cfb7346691f2712",
+   "mtime": "2026-12-19T17:15:31.079733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-326-central-ledger-20261219.md",
+   "class": "modified-upper",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 49146,
+   "sha256": "89410597df6fc2134a04436b64dde3f3dfb3337945ea6d7c5d6c067ef5433a9b",
+   "mtime": "2026-12-19T17:11:25.957291+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-43-candidate-central-packet-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 12752,
+   "sha256": "ab7c9daf9157546edd8309cbfb45e2543d2c583f5a2646522d6e71ea00d62757",
+   "mtime": "2026-12-19T16:29:15.559084+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-43-candidate-central-packet-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 3433,
+   "sha256": "fdbfbed136d01edfad019149231b3f0a3595d84e6ed0e9b9c089e55c0af5d66f",
+   "mtime": "2026-12-19T16:29:15.560276+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-43-four-conditions-collection-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 140356,
+   "sha256": "ecd9d2ba36c30a8fe923ba4aaf7fc62e14c83cf02f329205a17bff3b3cda9eca",
+   "mtime": "2026-12-19T17:15:47.631732+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-43-four-conditions-collection-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 11884,
+   "sha256": "1c117e0f647d2e07c32a0b4521e2d7e7f9913e0800275bd9156e4916141b0fea",
+   "mtime": "2026-12-19T17:15:47.634732+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-43-four-conditions-vs-registry-subset-review-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 5611,
+   "sha256": "1e15fada9bd053bad2278e9a851b74eb40c1daceadfa234da4262d79066f6ec7",
+   "mtime": "2026-12-19T17:02:05.153739+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-43-unlock-materials-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3475,
+   "sha256": "ff94215b6283adfee3e01d736fdd85e0eff62310cb1038090b282d43e9ccbcbf",
+   "mtime": "2026-12-19T16:57:45.248355+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-43-unlock-registry-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 33086,
+   "sha256": "a9f773ce619f669b450efa3e27e6802f40ecbc60c3c6c5a699da648aafee24a2",
+   "mtime": "2026-12-19T17:11:07.041735+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-51-whitelist-finalization-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 63995,
+   "sha256": "073a453146c2be73037fb0724b768b92ca1d301fb998b1dd9a65bcf8a8023433",
+   "mtime": "2026-12-19T17:17:17.738732+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-51-whitelist-finalization-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 7068,
+   "sha256": "f954fb7e9aff6d2be6e78b5e32008fa02394dce7ab555f2ad73583698c142ccd",
+   "mtime": "2026-12-19T17:18:24.048731+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-68-excluded-merge-prep-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 5004,
+   "sha256": "31011a44ac610acedbce9427f1371400b6ca52519b472bef048f4721aed64941",
+   "mtime": "2026-12-19T16:32:01.575536+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-accept1-card40-page-evidence-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 1663,
+   "sha256": "ebaba87539d8a7c157a0ae13bfde93a5d879994cdde088b4b9cd1162f29c237f",
+   "mtime": "2026-12-19T16:29:12.148754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-accept13-formal-entry-309-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 198239,
+   "sha256": "707bfd62093627504d774172842993f9246a6cda718bb49951f0b7238b59fdc1",
+   "mtime": "2026-12-19T16:44:19.573747+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-accept13-formal-entry-309-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 70364,
+   "sha256": "941047d75645ec68902a593033f9d6cc5e79db126e533d1679ab92032d4bf985",
+   "mtime": "2026-12-19T16:44:19.636747+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-accept14-card40-indicator-evidence-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 25318,
+   "sha256": "a63abb9065d1818bd6847f710e93803aa49e23fa5db3790759e4f4022ed95c34",
+   "mtime": "2026-12-19T16:43:01.755141+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-assembly18-entry-injection-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2561,
+   "sha256": "671d930192376e355a88d6132aa14a2d648d0aa7181afe9ab24fdd79e40b8e09",
+   "mtime": "2026-12-19T16:37:50.542750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-b4-market12-candidate-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 7644,
+   "sha256": "be40ba48acbfa785239fbde69b233fe1e6c07c4e99d4f98d709e0dacec4fb670",
+   "mtime": "2026-12-19T16:29:54.135754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-b4-market12-candidate-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1445,
+   "sha256": "d13f6ffe4de8a1f93f0e93266cd6b5997fb934358ea886eef55612b085029553",
+   "mtime": "2026-12-19T16:30:00.345754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-b5-c2c-local-exec-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 9318,
+   "sha256": "0c263973bf6a2eccd743290f9c3e5943854215544ac65b01edc18de899c128ba",
+   "mtime": "2026-12-19T16:28:20.042562+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-b5-c2c-local-exec-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1571,
+   "sha256": "087f446d6a03cbd65b0a486f10fb39bb3663fff25fb6937639c8b6158bfe7934",
+   "mtime": "2026-12-19T16:28:27.764754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-backend-next11-sample-pack-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 10665,
+   "sha256": "3ee5966612c41d2321b58a5bb90c6c01fcbb9802ea58fc5f51570c11af8e82af",
+   "mtime": "2026-12-19T16:37:43.458750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-backend-next11-sample-pack-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 2400,
+   "sha256": "188039f3de6947d9c4acb54b3b338178f7d3e1b895e80cfc3e684a245f68e9a2",
+   "mtime": "2026-12-19T16:37:53.349750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-batch93-offline-defects-20261219.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3938,
+   "sha256": "a967bc6fbd92e8dc532af5651a3c06124aa08108596a707cb81dbb3c12738959",
+   "mtime": "2026-12-19T13:58:31.633421+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-batch94-offline-defects-20261219.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4676,
+   "sha256": "2b44467242086b92e312e93fa2045923b9779618b779b546ee7209fbe6dfc0c3",
+   "mtime": "2026-12-19T15:56:43.410646+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-batch96-offline-defects-20261219.md",
+   "class": "modified-upper",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 5142,
+   "sha256": "55a0e9fe2e831344d20b54964aee7442a91ff5b87e8e931d56f3096ec6af5379",
+   "mtime": "2026-12-19T16:20:45.851970+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-batch97-offline-defects-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3785,
+   "sha256": "1265d9375b57aaf600c73a1fa87bf77853681d16bb17f2f8456f6610223a0570",
+   "mtime": "2026-12-19T17:13:54.162733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-blocked208-reconcile-308-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2865,
+   "sha256": "8d6be069579008fdbdbdc6647f303dc07bf115ef13b0328465039ce5b93e77c5",
+   "mtime": "2026-12-19T17:02:52.550738+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-c05-search-public-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2398,
+   "sha256": "654b277d9e1c71b99cc2edd5350b30765913ee0681904cbb9c6151aae878c232",
+   "mtime": "2026-12-19T16:34:44.431751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-c1-algo6-candidate-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1443,
+   "sha256": "692e42e080e985b382138955abcb94edece2b984ca7b82e5b978ac3fd634a92e",
+   "mtime": "2026-12-19T16:29:28.757754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-c1-extractor-consume-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2383,
+   "sha256": "ea91b1f2d63f6357a8bc93876e3a857fb3d19edd51a6c8d0d9f0918a626814eb",
+   "mtime": "2026-12-19T16:48:10.003745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-c1-ledger-handler-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 832,
+   "sha256": "73db62b4d681cf4888a3cc5174d897f123d6965e20b5d294851093cd6f4c447a",
+   "mtime": "2026-12-19T16:32:01.470753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-c1-real-sample-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 9478,
+   "sha256": "1822c85723bebcfb45f6b9743b1be7d481d9a76e98161ba75002224af2937131",
+   "mtime": "2026-12-19T16:37:02.858750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-c1-real-sample-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2201,
+   "sha256": "24e60319e7dce557d2ca4ce729c48337412445778c646a69822b20c7e6d68f96",
+   "mtime": "2026-12-19T16:38:38.435750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-c31-six-routes-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4943,
+   "sha256": "dbeb69ba8ccf75f7d14e56cd3c7e1dfc9c4d968c8783556047417101dc223655",
+   "mtime": "2026-12-19T16:53:39.738743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-c31-six-routes-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2245,
+   "sha256": "3452a03dbb2e7033efadfdf4990fae227683e74833f5024c4db41a0dd35d02ae",
+   "mtime": "2026-12-19T16:54:10.701742+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card-c01-closure-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 2274,
+   "sha256": "1f791c5a5736640c8503b505f79e71da9fb9388cee92c22c9ca5cdef66df49be",
+   "mtime": "2026-12-19T17:09:27.563745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card-c02-closure-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 2007,
+   "sha256": "4f6a6e7bc287abead8c1687e4294a68cd8642f4427fe49a703765b15615425b6",
+   "mtime": "2026-12-19T17:03:20.680738+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card-c06-amount-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 1610,
+   "sha256": "7709598e68419dc297e4e9d31fa01444f78c48d65a60ab140ef0c3a7ff139496",
+   "mtime": "2026-12-19T16:42:31.449748+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card-c06-sina-daily-fallback-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 1626,
+   "sha256": "7645a8b4a281db6bfbf5684ac99d526ef73cd993076f814c292d3a156b2e268a",
+   "mtime": "2026-12-19T16:52:22.058743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card-c07-c17-assembly-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 3742,
+   "sha256": "b0c775dc339c43c1a541e95eec9cb993a4e63046e198f43c0fe3ead5559c3cd9",
+   "mtime": "2026-12-19T17:07:12.276736+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card-c36-closure-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 1400,
+   "sha256": "2bf47d9e0a0371be1270d86edd685bb4508a56941b574a3e62c1dec49de413c8",
+   "mtime": "2026-12-19T16:37:03.849750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card-c38-closure-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 3007,
+   "sha256": "0d44d6e7f3c437f8f13602510cc3cb7e9caf5d6feeb27cb7abac6b134586b435",
+   "mtime": "2026-12-19T17:17:52.956732+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card-local-records-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 3188,
+   "sha256": "a554709d4d514cd607e7449e084b409d4ff9bb91d67cf949424e4c073083fc54",
+   "mtime": "2026-12-19T16:42:42.639748+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card18-public-expand-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 3199,
+   "sha256": "c6cb45d871509ebc04534ce7904acca790dfbfe6a1eebba7199091a65c4743be",
+   "mtime": "2026-12-19T16:34:02.035752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card40-c06-wiring-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 1977,
+   "sha256": "45588662aa22ea54d97f07fe7a792489c666f2e9ca1865303928accc5860e443",
+   "mtime": "2026-12-19T17:02:39.655739+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card40-contract-layer-wiring-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 2471,
+   "sha256": "c4c3045dde60fb82f44c8616da58f2d5ee909ec734e99e9f8e38850d62df4768",
+   "mtime": "2026-12-19T17:19:30.866731+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card40-coverage-breadth-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 2430,
+   "sha256": "0cd1e9bce7331a12a69ca92a8d62e2e8c0dd16284de7f8597183982d8438117f",
+   "mtime": "2026-12-19T17:09:59.855735+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card40-next-batch-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 1481,
+   "sha256": "7185c02bcc3d32acd0977f91631393efd9aecf0b04d5c40a5e5157bb8349c4d9",
+   "mtime": "2026-12-19T16:49:18.063745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card40-public-rerun-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 2957,
+   "sha256": "a4c6cd43f5c74099c862a51bc84ccc2f966873c7657a0772398ae808cd1ee178",
+   "mtime": "2026-12-19T16:44:45.437747+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card40-route24-post-denominator-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 4039,
+   "sha256": "d2f09ea8450fce6ae73eecfd5beb1cf1dbcaf6418db55e7656e8d5be32b88c36",
+   "mtime": "2026-12-19T16:51:11.449744+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card40-semantic-unknown3-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 3663,
+   "sha256": "6ee843c6d0ef980fdd9c5d02237618ef75dc987aba8b793c427b0790285353f5",
+   "mtime": "2026-12-19T17:20:29.797730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-card40-semantic15-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 4048,
+   "sha256": "deed87ab97d0a05dcb2edfef45ab355caef262cf7e7faa9249bf5d413945adfc",
+   "mtime": "2026-12-19T16:58:28.054740+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-cards-c-group-supply-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 6565,
+   "sha256": "3787364b57afbb994cb1f706db7f5edb3050b72ab9f8a69997f1cfcd63eb7921",
+   "mtime": "2026-12-19T16:50:51.456744+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-116-partial5-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 3052,
+   "sha256": "d87040d99fb2bd96fa35e1d0e4d989687c9a0dcb1b48f10ff1e482143c6cb705",
+   "mtime": "2026-12-19T16:52:01.542743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-43-four-conditions-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 2947,
+   "sha256": "aafabc3f33d6409051364b727428e90a8e572658662219b1de74b25ef01957b7",
+   "mtime": "2026-12-19T17:11:18.471735+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-43candidate-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 1750,
+   "sha256": "38a16a9bc6624a679e35d33a1786491b08fbba368347f9c7aa8f78964bcbf011",
+   "mtime": "2026-12-19T16:30:49.739753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-c1-algo6-re-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 3829,
+   "sha256": "01d735c39e30b3c9e39a99f3a6f6d0f66a8fa172cbd2a3568c45b6e4b3dd08fc",
+   "mtime": "2026-12-19T16:40:19.089749+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-c1-algo6-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 1428,
+   "sha256": "b4f4a597bfd47948f17943ac2f2f5f46c0f5666cee79195e4b9297ceb6fcf2f9",
+   "mtime": "2026-12-19T16:30:41.649753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-c1-extractor-re-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 1997,
+   "sha256": "ca798e3a73ef58e36b351500305359a29d88c1e59dd56469d4778172555111ae",
+   "mtime": "2026-12-19T16:49:54.547745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-c31-re-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 1748,
+   "sha256": "fd44ebac255cda7969605e833d3728316e6cb4fe95a9c2024838d8713aeeab4b",
+   "mtime": "2026-12-19T16:56:44.041741+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-fd025-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 1273,
+   "sha256": "686b529284616c93cacdf20a1e863d69239fe2adf0b5a22a44ae698d7b981633",
+   "mtime": "2026-12-19T16:43:53.242747+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-next35-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 1418,
+   "sha256": "2bfdf411c73c1709cee45bbb20fe531e315640f161037355ff67cd98123c7b33",
+   "mtime": "2026-12-19T16:30:53.072753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-pool-classify-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 2780,
+   "sha256": "03f381f28eb4452127c57757a319d97040b2d13a806364a2d09cfd711c784840",
+   "mtime": "2026-12-19T17:19:43.762731+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-q2-next35-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 2373,
+   "sha256": "0396768b21b70d676f85479411a91c9ffb9f5cdf75a691d5336e2dae20e89114",
+   "mtime": "2026-12-19T16:32:40.068752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-r04-r05-re-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 2483,
+   "sha256": "8b9499e47982af5f172ff271ecf305c38f36e55a8d717445fb9ab2d0f3769132",
+   "mtime": "2026-12-19T16:59:47.834740+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-review02-05-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 2155,
+   "sha256": "551db5314948bc1c8b41bc6ef03ec351ce246882b444f73147e7a378052f6544",
+   "mtime": "2026-12-19T16:25:33.235963+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-review06-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 1490,
+   "sha256": "a58a8750697e2fd40930e302f8a4f2cc0784edd94aec3c98d801bd3b6c37d416",
+   "mtime": "2026-12-19T16:42:52.468748+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-central-ui05-md17-ruling-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 1717,
+   "sha256": "64ae74695a5b4ccec947f011393c38e170aa30b323f09f1329c41dc5ca4d90df",
+   "mtime": "2026-12-19T16:29:47.239754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-core-chain-auto-after-select-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 4053,
+   "sha256": "3cc5fff0302cf99dfb9be8974c1718e29086c2b18fc5230948989b7062700476",
+   "mtime": "2026-12-19T17:22:19.143729+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-core-chain-next3-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 6359,
+   "sha256": "99d2d7f912824eb48a6428ba67245eab04305faa9bce971bb9678bc8af4eb6e4",
+   "mtime": "2026-12-19T16:31:20.070753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-core-chain-next3-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 1360,
+   "sha256": "ca0dba3dc824f39ded9758d1fff6011998cc4a30d2e1eefb3810c3750d524f29",
+   "mtime": "2026-12-19T16:32:15.332752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-core-chain-realrun-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 2603,
+   "sha256": "97855d99f187b35f3c3e9fc2a8e72bbe2fd3d925a38e10b5bf68978bd2c71a07",
+   "mtime": "2026-12-19T16:29:20.777754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-core-chain-realrun-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 2086,
+   "sha256": "79aba4ee416b9268482a473f34c3d15a8ec5047fc2186f707fb9c5037223f422",
+   "mtime": "2026-12-19T16:29:31.481754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-distill14-feishu-notify-20261219.md",
+   "class": "modified-upper",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 3767,
+   "sha256": "b236bc011352e1a1c76d90cb266a9d9b4f48090e2a351de5e124785d1367c040",
+   "mtime": "2026-12-19T17:17:03.785732+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-distill17-expectation-checkpoint-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 3909,
+   "sha256": "7c096309b934ae6ba125d5cf96c7ee9d61c96d5584891c2ea8b0015ac745344d",
+   "mtime": "2026-12-19T16:38:41.960750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-distill18-asset-graph-planner-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 1630,
+   "sha256": "5d2559f9cd19ca905808327f7e7b92decce9937b90fc69bb264a4777f325d0ed",
+   "mtime": "2026-12-19T16:32:26.656753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-distill18-dedup-rootcause-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "开源审查1-蒸馏复用",
+   "bytes": 11501,
+   "sha256": "6af6e195ecfe9487049e2c240c30c2214e9e6c16010d71c67bfe875973eee3e3",
+   "mtime": "2026-12-19T16:39:09.677749+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-evidence-collector-adaptation-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 5279,
+   "sha256": "13964695ccd1f313b096cccab971e3e8633622a52a7e4c3ba4265b2b63dcd2bd",
+   "mtime": "2026-12-19T16:57:30.168741+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-fd025-adjudicator-hardening-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4219,
+   "sha256": "0a532781fdaf12ab801842f209530f07bf442fb8f04e07897fed445ef66479f3",
+   "mtime": "2026-12-19T17:03:35.740738+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-fd025-amount-cross-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2483,
+   "sha256": "6a72c610b5f6b66401a7a12a74400efaa8bd2c0f5a4be1f853eed18034579c82",
+   "mtime": "2026-12-19T16:40:46.959749+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-fd025-amount-cross-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1997,
+   "sha256": "5cdc717fa8fb68c307365ecff63d759082efd28c3f5e5150e69ee27eee4b07e1",
+   "mtime": "2026-12-19T16:42:18.268748+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-feishu-notify-signals-producer-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 3904,
+   "sha256": "82b1b3732b76ad2aec126c094eb263d41f67ab22ad06bdb6a1ec2d11637d9a6f",
+   "mtime": "2026-12-19T16:57:03.454741+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-feishu-six-producers-redteam-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 3618,
+   "sha256": "e31584d94b821ef0f2f0468a655179eb062001fd4bc16ddb3e4f39e8f987b7b6",
+   "mtime": "2026-12-19T17:19:45.767731+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-feishu-three-producers-truth-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 3938,
+   "sha256": "e782480c52ea54ba197335a6b481283e2afb27fdc27e7b840f939b1f9b1b916b",
+   "mtime": "2026-12-19T17:05:41.946737+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-handlers-truth-surface-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 3585,
+   "sha256": "27bf9035ba5522228a0cf02f2268f468e2455fd14818757a9e4197ddbc8803d1",
+   "mtime": "2026-12-19T17:08:04.434736+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-industry-300207-label-qid-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 4677,
+   "sha256": "8722d2dbe6b9c2d5d5466b942b0aed56ab72e2c3e30de124e9eab023f1b128c5",
+   "mtime": "2026-12-19T17:17:39.357732+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-industry-300207-p452-sparql-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 3675,
+   "sha256": "648b9676e6c98ae52b5058dd05abf9eb18c71782dbb36f4b424018036a181237",
+   "mtime": "2026-12-19T17:21:23.879730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-industry-annual-segment-pilot-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 4249,
+   "sha256": "2cd7211d3d6d8ddf5e03146bc3015aa4a82ebf52ad3b0d3fa0474b1a4087feba",
+   "mtime": "2026-12-19T16:47:37.433745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-industry-conflict12-review-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 5710,
+   "sha256": "08677be2b76a27416230176e62f47535f8ae8bad90ca095d07bcb44eb51691e4",
+   "mtime": "2026-12-19T17:11:37.263734+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-next-batch-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1843,
+   "sha256": "f5c40817eba0cc452d8cc69b55b6d47bfce1af543ff6c0ea19b1c30558843aa5",
+   "mtime": "2026-12-19T16:41:18.978748+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-next2-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1377,
+   "sha256": "2cf0650a6a5e866ae2e9d833e3a3f62a0837172ec9d4dc79a68d7fa24c4cd898",
+   "mtime": "2026-12-19T16:48:07.976745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-next3-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1966,
+   "sha256": "29a0b22d1786876786c22b87ca788a15778337c289d24c324ad732b933c550b8",
+   "mtime": "2026-12-19T16:52:40.948743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-next4-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1784,
+   "sha256": "5f40dbc34b5d176d60261490b531724a5bfe4f8aacad242708d7ea1d0240f4be",
+   "mtime": "2026-12-19T16:57:48.567741+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-next5-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1991,
+   "sha256": "a1798c9a307c89291405f428edb03ce6d69a5cc93a7f85a04e97e1481aa381b3",
+   "mtime": "2026-12-19T17:01:37.241739+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-next6-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2375,
+   "sha256": "e948696e797e3c45e8809f2e7ad06d0cae3ca73b0feae41d4b1022716f81a5a9",
+   "mtime": "2026-12-19T17:10:05.141735+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-next7-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2178,
+   "sha256": "d6f4b5dcfe99de6e4a003d9e59516ef801d284756973f702525b52620b376369",
+   "mtime": "2026-12-19T17:13:44.041733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-next8-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2389,
+   "sha256": "36ba2be975c81607eebaf15e17bf9407db42848727e115d15d289ecd11287271",
+   "mtime": "2026-12-19T17:21:29.549730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-wave1-packages-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 11025,
+   "sha256": "b6db8322e2c15512109c4fb3bce2554b699bd04d2ae057799b6a9c17e5c36050",
+   "mtime": "2026-12-19T16:43:04.848368+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-integration-wave1-packages-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4644,
+   "sha256": "ee14a2982b8089c69b567bf6f4041c97c7e25e79bd5345ffcb68c196778889d4",
+   "mtime": "2026-12-19T16:43:04.848821+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ledger26-direct11-restart-candidate-20261220.md",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 2278,
+   "sha256": "464bc1e5e095983c3b58e8ad4777c39c10ee8fd4ad23e9538358931be9d2546a",
+   "mtime": "2026-12-19T16:43:03.935748+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-local-next101-assembly-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 99280,
+   "sha256": "acdb1284d68a5980c63b523f994154e27dbf1be29d660fb28d7b6b87a0d3a8fa",
+   "mtime": "2026-12-19T16:49:47.259744+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-local-next101-assembly-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3517,
+   "sha256": "3f74641f6ebf2cab443eea6c9da0610f921b9e0e0b979dfa563494f1534fee99",
+   "mtime": "2026-12-19T16:49:55.167744+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-login-collision-host-bound-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4174,
+   "sha256": "44ddaf05f7af57da1d8a447cd4dfda10fc012b972e8a51df8f4e713dddcdb117",
+   "mtime": "2026-12-19T16:55:56.065742+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-login-next-batch-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 26032,
+   "sha256": "c868cf2e183fd0c613832be0988cb612feae622c3d5ad297214cce742897c6c0",
+   "mtime": "2026-12-19T16:38:18.160750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-login-next-batch-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3075,
+   "sha256": "b6f34c92a174206e0800ab542c2dc1020062796117e8007f0b3946ab81e742da",
+   "mtime": "2026-12-19T16:39:13.739749+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-login-next-batch2-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2673,
+   "sha256": "c6482565e003090370a70dd6cd76987abd0de8ab4132314e02457694abffc3a1",
+   "mtime": "2026-12-19T16:44:22.435747+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-login-next-batch3-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3271,
+   "sha256": "ebdfb533575690ba7870c785943b76c3a8aba124ce1eddd0abc534240df7c647",
+   "mtime": "2026-12-19T16:53:00.069743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-login-stepup-manual-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3849,
+   "sha256": "fab2b2473ff27d7f215c2370eda19b8b4ae14d7bf1a349910e26112858cd53f0",
+   "mtime": "2026-12-19T17:02:59.344738+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-market-contract-dispatch-20261220.md",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层2-行情契约供数",
+   "bytes": 3548,
+   "sha256": "42aa4cfaf7c35c45a2780f82fbc28687409566a75af299e957dcd196c85c5444",
+   "mtime": "2026-12-19T16:43:15.580747+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-market-contract-unify-20261220.md",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层2-行情契约供数",
+   "bytes": 3676,
+   "sha256": "e250c807f019e18c863cfe460ca419cd0b9176733ceab7e1a78d683018874699",
+   "mtime": "2026-12-19T16:34:16.680752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-market-dispatch43-recheck-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 4539,
+   "sha256": "26c00ccea65070bcf712e45bc21329d7ae442575be1b5c54260a272edfe7994c",
+   "mtime": "2026-12-19T17:21:28.859730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-market-eastmoney-batch-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4281,
+   "sha256": "52de5b29006973c9c0d4860e7690b6ddb98c09c2df7608689ec68cd20a2ad421",
+   "mtime": "2026-12-19T17:00:20.282740+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-market-eastmoney-batch-quote-chain-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层2-行情契约供数",
+   "bytes": 4381,
+   "sha256": "5c3cc2f3422ddeef6d73863bf90dfdd1e6a7f8db6b10acb443c9bd1e56ec9453",
+   "mtime": "2026-12-19T17:13:46.464733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-market-eastmoney-focus-book-speed-redteam-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 5013,
+   "sha256": "0f0d09db43e0a4d71e494661a2932b35d72b7a4a5521ec9dda85c371ea98b37e",
+   "mtime": "2026-12-19T17:21:14.039730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-market-eastmoney-quote-row-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层2-行情契约供数",
+   "bytes": 4395,
+   "sha256": "55939f184b13b707e76df7e40a10bbb21cbeabd457c7cafa243041c90ab03112",
+   "mtime": "2026-12-19T17:08:23.170736+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-market-other3-dispatch6-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 2972,
+   "sha256": "d03e8de30a19d205b4cb5a55bc6b53d87cb8197b0f8e169bce244e9bc5ab5d22",
+   "mtime": "2026-12-19T16:53:00.766743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-md17-entry-injection-adjudication-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 8652,
+   "sha256": "9ee36e9f2263c59e2aad31f348db7ee72bb25c055dcf6466ec1a1914a93d491e",
+   "mtime": "2026-12-19T17:16:44.468732+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-md17-sources4-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 4246,
+   "sha256": "75fea3d859a626f385b728f647371bfe8649e8f9603ecce6471301e3c86c6714",
+   "mtime": "2026-12-19T17:07:11.552737+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-md18-boundary-original-days-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 4819,
+   "sha256": "a74e6ca6dd47eb52134d12ed6d0b0de13961a185774ce1bda5a5d3f42d7a0a5f",
+   "mtime": "2026-12-19T16:48:49.162745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-module-next35-candidate-packet-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4237,
+   "sha256": "0335d31e88b97a95ed48277663cf99901a9e066cd23d55b27d7a834bcba5de01",
+   "mtime": "2026-12-19T16:29:48.662754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-module09-permission58-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3411,
+   "sha256": "874730313aaba9edfae0be6a210898fa48575cffe0ba7322d5d4e44754bc7926",
+   "mtime": "2026-12-19T16:48:25.978745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-module10-feishu8-internal-closure-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 4306,
+   "sha256": "5c7b56af10c9cd041e25fc9358a6b7379eaf5b9b750519b73c1f1feadf9b3b8a",
+   "mtime": "2026-12-19T16:42:44.533748+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-module12-industry-wikidata277-selfbuilt-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 3077,
+   "sha256": "23325acc250bf053b614305b30823209407ee1bf4d5ca1739abe6be089b6daf3",
+   "mtime": "2026-12-19T16:41:57.744474+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-module5-c2d-c5b-local-registry-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2086,
+   "sha256": "11789d4f3dce14662d663d25b6292c07083fcb6154e21b33ed870321980a5027",
+   "mtime": "2026-12-19T16:28:00.864754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-next35-43-antiforgery-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3474,
+   "sha256": "1a83a374fbb5dd211eb1470affabf7040c4c9aad064c3e7f3a4fe7524954e16a",
+   "mtime": "2026-12-19T16:45:55.836746+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-next35-release-kit-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2937,
+   "sha256": "61f8afdb33cf5f12184c205851f7f31c1831439fee5ce218a3ea139dc60e3776",
+   "mtime": "2026-12-19T16:57:45.342330+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-paper-dual-assembly-intraday-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 5944,
+   "sha256": "0f76602fb75c5817671b9436960f5c9eb754c03671da155f47e6b0cf4404ab6e",
+   "mtime": "2026-12-19T16:47:49.241745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-paper-dual-client-status-contract-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 10232,
+   "sha256": "12ca5352df12b6e8f0793e626be7b645f78c3499b64678b37057254cbceb6400",
+   "mtime": "2026-12-19T17:06:11.733737+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-paper-dual-grab-record-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4353,
+   "sha256": "8f0245860d72c3e8d7c46193bc376c6f0a3a7eeee6ec06dbbdf147356600f1a2",
+   "mtime": "2026-12-19T16:58:25.093740+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q1-24-candidate-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 5725,
+   "sha256": "526ad0c5dc8f0617b61ddf0b4b53beca0d7116b3edef584524ae3f49d1297db5",
+   "mtime": "2026-12-19T16:30:24.864002+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q1-24-candidate-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1943,
+   "sha256": "8588895651b29d14d18d2c78ea6380d9a2e4f4f230a7a1db3a0c74b4f45d75c2",
+   "mtime": "2026-12-19T16:30:31.842753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q2-next35-candidate-packet-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 10190,
+   "sha256": "413e8549684b0b173f178a94342f76e56bdb980179bf3e74bffb53566aa512d2",
+   "mtime": "2026-12-19T16:31:09.031753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q2-next35-candidate-packet-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3157,
+   "sha256": "cd046b7744a67eca95eda2746a91a052d079042b65e047b0690b0d8ebaf255e3",
+   "mtime": "2026-12-19T16:31:15.370753+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q3-evidence21-acceptance-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2398,
+   "sha256": "065f5acabb34e7b7f4d9464cb483617446feada3acc52a9bcc91f5d09ee00d37",
+   "mtime": "2026-12-19T16:32:16.470752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q3-unlock-kit-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1337,
+   "sha256": "49fac65b5e5eb069ce2c0695c6205af64db20145f9df0d29503c35883b7558fb",
+   "mtime": "2026-12-19T16:33:38.664752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q4-login-packet-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 18144,
+   "sha256": "40c4639d6d1aa8f37c30a444194c42fed569c4df640ef4500d46a93edc15b4d7",
+   "mtime": "2026-12-19T16:34:34.266752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q4-login-packet-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 5595,
+   "sha256": "c9a5a3dbe36bde1eca3a2e0fc833dd86314e073a7e79048c1230d9700ca5071b",
+   "mtime": "2026-12-19T16:34:25.238752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q5-28-sample-pack-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 12071,
+   "sha256": "e0b890b7a5db267da5f6a844333bc828423c44234f695b912ddae84b8ab372dd",
+   "mtime": "2026-12-19T16:34:47.148751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q5-28-sample-pack-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1798,
+   "sha256": "36beec6524eed206cdaf331343baecff1439084adc5857a7ac2082223ca86cbf",
+   "mtime": "2026-12-19T16:34:55.169751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q5-backend28-acceptance-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块3-后台鉴权handler",
+   "bytes": 2667,
+   "sha256": "641e4a4eb0be7563cdf279f4f32592d05ba3db6132d9c470c8caacccd5ccc6e0",
+   "mtime": "2026-12-19T16:35:21.668751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-e47-acceptance-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 10880,
+   "sha256": "7c7d3935d7401fec91289bbd562896dbe67ff3874b9b1155b51fc9f38628d510",
+   "mtime": "2026-12-19T16:33:47.240867+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-e47-acceptance-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1632,
+   "sha256": "441f34bfbded7d3b8db12720291d1fb0eb9f791c77beecf1a33ccea18572f622",
+   "mtime": "2026-12-19T16:33:55.546752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-f36-sample-acceptance-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 15324,
+   "sha256": "0a46ad9c8d698e3ef19c2a3a6ed3cd9f4caf2b5d6bc7b7ed37616bc1fd542dec",
+   "mtime": "2026-12-19T16:35:37.731751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-f36-sample-acceptance-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1898,
+   "sha256": "af91181992839811acc4fa8225ebed628d4899e9ed3ec4a59be6d7f363bc9a2b",
+   "mtime": "2026-12-19T16:35:42.355751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-gate-hardening-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1675,
+   "sha256": "bb9ed376f82235efce76ab322ec25373bd74df321b70195d6eab17359e3b3582",
+   "mtime": "2026-12-19T16:43:01.657748+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-issuance-temporal-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2232,
+   "sha256": "c7d11208e5b32ac18a0657e1bd31417e232efb9c744181ed41b93ce712262e5a",
+   "mtime": "2026-12-19T17:21:29.861730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-provenance-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2312,
+   "sha256": "f15b71209fb87b2ed8d23b31ec79bc8d16b812f633317c74d8219a8efad95ea2",
+   "mtime": "2026-12-19T16:48:15.157745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-provenance-binding-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2217,
+   "sha256": "f32240e5dd758b9f0060c307f04d9f640a7f766643243118a97635246b9d61d6",
+   "mtime": "2026-12-19T17:04:53.759737+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-rules-distinct-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1717,
+   "sha256": "6ecda4373bcd7051a4bc804fb127ffc2d1c57aa5f135551c6c30cb984c12e19f",
+   "mtime": "2026-12-19T17:01:28.046739+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-sample-packet-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4315,
+   "sha256": "21a66e7f9c59c971fc3f056f6939a600624672f6ce8e5cbcb34dd961f0c24ba2",
+   "mtime": "2026-12-19T16:34:31.044751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-source-embed-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层2-行情契约供数",
+   "bytes": 2278,
+   "sha256": "6a7995bc4d15cd0c76ddf8872032f6325f3f63f97786b3c259efce29a22ab234",
+   "mtime": "2026-12-19T17:08:05.663736+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-source-variant-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层2-行情契约供数",
+   "bytes": 2506,
+   "sha256": "dca9e09f825518b47debf20660a5d9535a6f17c3918b2c3b184659c96512b526",
+   "mtime": "2026-12-19T17:14:48.736733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-temporal-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2434,
+   "sha256": "637c50643e8d81c91bfc0cbf26eeb2b6bddb179234aa6c1eedeb01d15e4b745d",
+   "mtime": "2026-12-19T16:52:53.444743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-temporal-order-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2326,
+   "sha256": "052853871942eca2fadb784567fee8381c03f744f1276248f3d9513751e486fb",
+   "mtime": "2026-12-19T16:58:17.487741+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-unicode-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2982,
+   "sha256": "99dcb50b0cb52e0b57f0cd13501eff9cd7519c1c7aeec9d308c5a4855069eba9",
+   "mtime": "2026-12-19T17:10:58.134735+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-governance-zh-id-variant-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2595,
+   "sha256": "10155113c9343da91b0704d6d9d07a98dea2f9d35a62cf9e1c0d05485350698b",
+   "mtime": "2026-12-19T17:18:00.287731+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-sample-governance-gate-20261220.md",
+   "class": "new",
+   "shard": "S1-underlying-contract",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1628,
+   "sha256": "599ca6557829e35bf75f327f011fd050695224d0c297c303aa107a2d4062bc8f",
+   "mtime": "2026-12-19T16:39:32.885749+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-sample36-acceptance-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层1-判定信封时点",
+   "bytes": 6397,
+   "sha256": "c8f023a56bfa7a01b72ee452c0dddac426be6d075e67bc20d5415566a42717b1",
+   "mtime": "2026-12-19T16:35:24.838126+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-q6-sample36-acceptance-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1824,
+   "sha256": "47ae8d411197dc35c739abbb26c0e1308aeab2b13ea0e0d7b7574fccf95aa724",
+   "mtime": "2026-12-19T16:35:31.546751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-r04-r05-hardening-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2733,
+   "sha256": "ba8b7103ed0710cc3e42028abaf1803e42255f632742b1a6054509cef4a8015f",
+   "mtime": "2026-12-19T16:57:30.331741+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ready100-unlock78-next15-query-assembly-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 55715,
+   "sha256": "7423d864fa0d8e6fb1b4b79334570821bc7d001dc9e05f89d5e15192b02e2577",
+   "mtime": "2026-12-19T17:21:38.532730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ready100-unlock78-next15-query-assembly-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3708,
+   "sha256": "cae7669f72d1e3ae7107cbdb1335d2d3dec33ee70dbc91425adc3a0e80c476c0",
+   "mtime": "2026-12-19T17:21:50.583730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ready100-unlock78-next18-assembly-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 43661,
+   "sha256": "6bd51af952ab6e0e6c23ff23090532c9fbe779a1b3728c722fd2c95950c2f300",
+   "mtime": "2026-12-19T17:13:53.235733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ready100-unlock78-next18-assembly-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3286,
+   "sha256": "0452389453fd76c3e44141c6e4e7c77b53e90f66a1120be62c5ddc06b7d512c7",
+   "mtime": "2026-12-19T17:14:00.951733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ready101-archive17-handler6-candidate-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 20866,
+   "sha256": "e4a3886493f409df2e4762d1387241b32626f3c7edbbda97b1754654ff58c09f",
+   "mtime": "2026-12-19T16:49:49.794744+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ready101-archive17-handler6-candidate-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层4-存储账本持久化",
+   "bytes": 4462,
+   "sha256": "b90dc26a79aabec3e90c61c89769ea9d49ccae4936a1102dc986743662225844",
+   "mtime": "2026-12-19T16:57:45.248742+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ready101-reconcile-100-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3809,
+   "sha256": "18c99ea9fe41f6c95b3620bc7985f6b727b1dcbfc89ac99bb10ca02293f417e1",
+   "mtime": "2026-12-19T17:12:31.786734+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ready101-unlock78-candidate-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 88499,
+   "sha256": "d5d7b005f4026f3bf6630c28501474ebec538d370f7250ddfe6d1e53068a443b",
+   "mtime": "2026-12-19T16:44:05.543747+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ready101-unlock78-candidate-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3323,
+   "sha256": "da68919b0c4b78cde5b44da723037e602a535a1074230847a60f9c595f0ca8d7",
+   "mtime": "2026-12-19T16:57:45.248584+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-report01-m10-dual24-replay-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 3601,
+   "sha256": "2db94bb5a9f77b0eb63d8cf288f70b558ecb06a34cf35744a75fadacec650cf1",
+   "mtime": "2026-12-19T17:00:53.938739+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-report01-touch44-adjudication-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 6788,
+   "sha256": "50a8ef36047be4c9b6ea4324cfc46e56a99e5381152219dcca4fdf198a9aa05a",
+   "mtime": "2026-12-19T17:18:31.556731+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-report04-five-cards-flow-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块1-40卡",
+   "bytes": 5119,
+   "sha256": "9a020b147ff078cd906490d7073777a590b55b4fb4da2d5d56b9e36eeb1eaa55",
+   "mtime": "2026-12-19T17:13:46.662733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-review02-05-central-packet-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 25750,
+   "sha256": "b306f32732fae459226b2bf289dd4de4304114da29629ed91eed1d04271c1f84",
+   "mtime": "2026-12-19T16:24:59.242964+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-review02-05-central-packet-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "审查裁决2-中央台账唯一写入",
+   "bytes": 3851,
+   "sha256": "7f3b301f1f65c497db556fb2fb314b8fe8c52a011e06feb79f02d1247aa80ecc",
+   "mtime": "2026-12-19T16:25:06.239964+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-review06-theme-host-port-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 2833,
+   "sha256": "c3738698acfd4c9deed924516b958c8880309ebaca8d0759575666d605c5fa69",
+   "mtime": "2026-12-19T16:55:57.264742+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-review1-candidate-writeoff-regression-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 1261,
+   "sha256": "f78fdb293467b397c9bf62d25a7bc113b9a8e39735d8e83c39642a917d502e54",
+   "mtime": "2026-12-19T16:28:14.452754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-review2-candidate-regression-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 1053,
+   "sha256": "c19c0083f32bfa158a4fc50698d762cacf7264481f14c8f6cbf5aa9dcedac314",
+   "mtime": "2026-12-19T16:29:44.637754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-rise-speed-dispatcher-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 2211,
+   "sha256": "4351a14cb269aef7c1f8bade9b28f29a536ab02dcb0a4b98a90bcafcecb8c1e8",
+   "mtime": "2026-12-19T16:37:50.562750+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-scan-anomaly-confirm-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 1742,
+   "sha256": "3f936adb2f178f18987f708a66cd21e9821f0541032e01ade1a770d56eb5237e",
+   "mtime": "2026-12-19T16:29:25.654754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-seven-pool-public-adjudication-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 11457,
+   "sha256": "1ac0ead7e9ec6020d2b8083e6ce4df7c15811e06e66e8c1c2869c555590a4aee",
+   "mtime": "2026-12-19T17:07:58.656736+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-seven-pool-public-adjudication-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 4003,
+   "sha256": "24a0a1dc3367823c473798af05a10197b221beeeca3d3398e61123963d6cf0a6",
+   "mtime": "2026-12-19T17:08:43.854736+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-source-auth-registry-audit-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层2-行情契约供数",
+   "bytes": 4757,
+   "sha256": "abd55a5a3f1f12bb8ed9433fc5f50fb91e8a9c3b3b7772e2a63bb57abd53311c",
+   "mtime": "2026-12-19T17:13:54.356733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-threshold-finalization4-r15-20261220.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 9120,
+   "sha256": "fcff22392e7e0d6081cb0ea17e5dbba143e9494f1eb8b882ae36e5eca928464e",
+   "mtime": "2026-12-19T16:52:12.736743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-threshold-finalization4-r15-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 4179,
+   "sha256": "5947c74b1089eb47e27f0881a28f9dabe1b0f7d37180ed2f767f002bea67f59c",
+   "mtime": "2026-12-19T16:52:12.964743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-threshold4-gate-recheck-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 5036,
+   "sha256": "1dcd7587729c9a79b690d906d94220f5c3c033fd494e2c17c65f1351f9b02514",
+   "mtime": "2026-12-19T17:20:58.439730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-ui05-md17-candidate-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块5-行业题材数据源",
+   "bytes": 1227,
+   "sha256": "45554defd1845d36d82a60f47e71de40b431e4a66b92c068bcd4344e29cddfec",
+   "mtime": "2026-12-19T16:28:14.740754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under-entry-injection-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2181,
+   "sha256": "d04a822879235d9a3484b7ce16b68a469285e232ddc840230880c21fc3b6b7a9",
+   "mtime": "2026-12-19T16:33:52.071752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under-next-bag-top-rejection-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1520,
+   "sha256": "83ac86fe3d81a040b13a8ec23709658db866e44bcc04a673a6f6231c952b5baa",
+   "mtime": "2026-12-19T17:00:29.931740+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under-next-entry-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1428,
+   "sha256": "541d8babf2c6cb04ab4fd425bca159c0a613bf8db34c5d72dec68671bd15d182",
+   "mtime": "2026-12-19T16:40:52.034749+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under-next-pack-rejection-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1206,
+   "sha256": "187af80986d2076e78e72943126708c213b30d33862adf09b4b3b2aa23bf79d4",
+   "mtime": "2026-12-19T16:52:01.466743+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under-next-pool-complete-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块2-116池复盘雷达",
+   "bytes": 1667,
+   "sha256": "7dfcffe1b267072788531f612a6e8ca688379d2f2092de90acde698ef27f5fbb",
+   "mtime": "2026-12-19T16:59:21.531740+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under-next-roster-complete-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1854,
+   "sha256": "df445f6e4780febb68689e5ffb19f062a91374e58f0f5d0ebd96085196ccf87b",
+   "mtime": "2026-12-19T17:12:23.119734+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under-next-scan-denominator-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 2583,
+   "sha256": "7ebf31fcf25e11c55d47cd8b0b0621da8ea446990ed019d5cff2d00b6846e096",
+   "mtime": "2026-12-19T17:21:11.635730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under-next-verdict-mismatch-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1408,
+   "sha256": "dc2f12364ef10ffcf723614c4fae14a26547ab5d7f702683b2694502c2454f1d",
+   "mtime": "2026-12-19T16:48:01.865745+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under-truth-source-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层2-行情契约供数",
+   "bytes": 1497,
+   "sha256": "b22a115b5739bfaa747c86fca8d1ba10ce9e29287ab4f54098e2acdba8be9b6c",
+   "mtime": "2026-12-19T16:35:36.472751+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under10-calendar-day-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2518,
+   "sha256": "cbe8a672c4de1fec0f5ad51ef2c118184ae0a13ee70bf194a18d902db335c969",
+   "mtime": "2026-12-19T17:09:37.353735+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under11-supply-calendar-day-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2251,
+   "sha256": "c8420b1ff62103623be1a5e0471f5a45bd8d19726a135722290e6acef00085c4",
+   "mtime": "2026-12-19T17:14:05.834733+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under12-wiring-calendar-day-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层1-判定信封时点",
+   "bytes": 2887,
+   "sha256": "cea9a576bcc5d728c5c16b2e6b581975e7989c8f574ddbf59d1a66fd4f3c38b6",
+   "mtime": "2026-12-19T17:20:09.691730+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under2-timestamp-15s-cache-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层3-扫描调度缓存",
+   "bytes": 2142,
+   "sha256": "730b8a8625bd19479bbd2c730d48d684d3669355a312eaf35cc3a0bce32510ca",
+   "mtime": "2026-12-19T16:28:55.177754+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under3-null-proto-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2125,
+   "sha256": "0ea5a69059aa1fd26e34a8caa1f93208d32b7cc257b540d73051c90390e69a07",
+   "mtime": "2026-12-19T16:32:46.975752+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under5-signalat-future-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1844,
+   "sha256": "ea09ef7660b5a816a27e8a054a998e5b6a9a5b7503d54360dab0369463f6cf91",
+   "mtime": "2026-12-19T16:39:52.434749+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under6-crosscheck-independence-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1691,
+   "sha256": "5379eced2faff53910d6d6f04f36e2514bff39a12a3858e86f84456cc3dd2f69",
+   "mtime": "2026-12-19T16:45:42.356746+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under7-shanghai-day-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1497,
+   "sha256": "884f950b19794ad17c371a2c68beb5390e9b1234ca0e6229d1aac7ed188b3fcb",
+   "mtime": "2026-12-19T16:50:11.468744+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under8-code-extract-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 1516,
+   "sha256": "ef95d0631ed1ed98b55bf75524c3d588d8a94a3044c9e840362707e1e0bd81bb",
+   "mtime": "2026-12-19T16:54:06.468742+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-under9-shanghai-daykey-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "底层1-判定信封时点",
+   "bytes": 1728,
+   "sha256": "a0d37eeddf504ac32d5f1b882416d2df39ad1293877bfded136de01c8a9fe8e6",
+   "mtime": "2026-12-19T17:04:19.869738+00:00"
+  },
+  {
+   "path": "docs/validation/fayo-underlying4-login-contract-20261220.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2283,
+   "sha256": "12d13b91800d4c411fada8e3997abd17678ca10e5225361fffd7ac5af28075b3",
+   "mtime": "2026-12-19T16:32:17.863753+00:00"
+  },
+  {
+   "path": "docs/validation/feishu-channel-config-20261220/README-飞书通道配置材料.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 7190,
+   "sha256": "fcea9eb3fe00484314d8eb103227efea9d73a8aeb3711c931e0d229643928c71",
+   "mtime": "2026-12-19T17:17:03.777192+00:00"
+  },
+  {
+   "path": "docs/validation/feishu-channel-config-20261220/check-feishu-channel-config.mjs",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 2456,
+   "sha256": "c42596b1cfbdf861f8a81b9ec769db11c39bb5cb1caabba29f32ed0405eaaf28",
+   "mtime": "2026-12-19T17:09:46.963735+00:00"
+  },
+  {
+   "path": "docs/validation/feishu-channel-config-20261220/readback.example.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 1786,
+   "sha256": "3e5f2fd4366079cd3d59d558e8a549c0fb684a8bf82fe5cb1f533f670b453e72",
+   "mtime": "2026-12-19T17:17:03.783787+00:00"
+  },
+  {
+   "path": "docs/validation/feishu-natural-trigger-20261220/README-飞书自然触发验证方案.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 6614,
+   "sha256": "6e843f263636f0ffdefc0c1e398a4dccfa05a9fd76b852ac4a10db886db00933",
+   "mtime": "2026-12-19T17:06:26.853737+00:00"
+  },
+  {
+   "path": "docs/validation/feishu-natural-trigger-20261220/evaluate-feishu-natural-trigger.mjs",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 3299,
+   "sha256": "a693e14dc992d6d35597973a4b7bbbe7f6ee7f8ebfa2c6fe101868c47463cd07",
+   "mtime": "2026-12-19T16:54:57.055742+00:00"
+  },
+  {
+   "path": "docs/validation/feishu-natural-trigger-20261220/observations.example.json",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "模块4-飞书通知",
+   "bytes": 1098,
+   "sha256": "21b0482cb94fd9faefe78bf8a134cc33778be2201f76c00471c7720c960fa8f0",
+   "mtime": "2026-12-19T16:55:07.886742+00:00"
+  },
+  {
+   "path": "docs/validation/intraday-verify-20261220/README-盘中验证方案.md",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 2796,
+   "sha256": "4bc4fe3566d94b133037a65e1b1084ed93a24a83dfe75ccdb954b0400118bd14",
+   "mtime": "2026-12-19T16:49:51.060745+00:00"
+  },
+  {
+   "path": "docs/validation/intraday-verify-20261220/run-intraday-verify.mjs",
+   "class": "new",
+   "shard": "S4-evidence-docs",
+   "owner": "验收组-唯一命名凭据(不改生产文件)",
+   "bytes": 6125,
+   "sha256": "ca5ac08db932b81d15954253344820ed7f7036fb0ad534591bb1fb5ac31ee5a5",
+   "mtime": "2026-12-19T16:49:25.571745+00:00"
+  }
+ ]
+}

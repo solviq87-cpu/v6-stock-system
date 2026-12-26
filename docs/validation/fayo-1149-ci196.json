@@ -1,0 +1,185 @@
+{
+  "commit": "59425412346cfbe3e53f86ffda52a835d7bbe54f",
+  "checks": [
+    {
+      "id": 159479073766,
+      "name": "Compile and safely install real Windows EXE",
+      "conclusion": "success"
+    },
+    {
+      "id": 159478439697,
+      "name": "cloud-records-ledger-anchor-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478439689,
+      "name": "cloud-records-http-auth",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478439403,
+      "name": "cloud-records-cas-client",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478439258,
+      "name": "workbuddy-readonly-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478439233,
+      "name": "cloud-records-cas",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478438773,
+      "name": "cloud-records-real-login",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478438731,
+      "name": "cloud-ledger-failclosed",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478438518,
+      "name": "multi-source-data-lineage",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478438229,
+      "name": "cloud-records-backup-preflight",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478438093,
+      "name": "a-share-session-data-quality",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159478435418,
+      "name": "verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159478312360,
+      "name": "per-commit-evidence",
+      "conclusion": "success"
+    },
+    {
+      "id": 159478194809,
+      "name": "windows-verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159478009490,
+      "name": "merge-history",
+      "conclusion": "skipped",
+      "condition": "needs.select.result == 'success' && needs.select.outputs.reuse != '0'"
+    },
+    {
+      "id": 159478006833,
+      "name": "per-sha-59425412346cfbe3e53f86ffda52a835d7bbe54f",
+      "conclusion": "success"
+    },
+    {
+      "id": 159477976440,
+      "name": "verify-web",
+      "conclusion": "success"
+    },
+    {
+      "id": 159477943581,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    },
+    {
+      "id": 159477943270,
+      "name": "visual-geometry",
+      "conclusion": "success"
+    },
+    {
+      "id": 159477943108,
+      "name": "commit-status-coverage",
+      "conclusion": "success"
+    },
+    {
+      "id": 159477942907,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    },
+    {
+      "id": 159477942324,
+      "name": "build-offline-bundle",
+      "conclusion": "success"
+    },
+    {
+      "id": 159477911355,
+      "name": "select",
+      "conclusion": "success"
+    },
+    {
+      "id": 159477905715,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    },
+    {
+      "id": 159477905370,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    }
+  ],
+  "prototypeCommit": "fd1d89804c6746978c1002d67ba6f060532c1205",
+  "prototypeSha256": "2e8549e96c15b3570264042551a8d5e88988fcbd56951b97da0bfc11ea5781c1",
+  "previewSource": "fayo-1149-prototype-identity.json",
+  "livePreviewRechecked": true,
+  "prior": {
+    "commit": "92040233c0f321f9d6886e61dc878541b0817aa3",
+    "cancelled": 159477688851,
+    "reason": "higher priority waiting request for v6-ci.yml-pr-1149",
+    "failed": 159477232451,
+    "error": "pr-head-or-base-changed"
+  },
+  "originalChecks": [
+    154177894860,
+    154177894859,
+    154177894820,
+    154177894809,
+    154177894760,
+    154177894704,
+    154177894694,
+    154177894646,
+    154177894644,
+    154177894570,
+    154177894557,
+    154177563069,
+    154177287667,
+    154177204959,
+    154177204940,
+    154177204083,
+    154177170694
+  ],
+  "originalStatus": {
+    "v6/per-commit-smoke": "success"
+  },
+  "preview": {
+    "fetchedAt": "2026-12-24T13:51:34.295741+00:00",
+    "rawBytes": 477193,
+    "rawSha256": "a7cb3e48c4f0434113dfc9dc0eef6b22043f5f9f0bb3632b0d2f74e8bce9dad2",
+    "matchingPrefixBytes": 476513,
+    "suffixBytes": 680,
+    "suffixSha256": "8cdf43e9705b8634a6e7c86279266c6c9b10b6e0755c61209eb85638725f2ba8",
+    "suffix": "外链点击处理，符合条件的跨域链接改在新窗口打开。整页哈希不一致。",
+    "wholeDocumentEqual": false,
+    "method": "GET shared Muse preview in isolated Chromium; compare embedded document to original #1146 Git blob; no external link clicked"
+  }
+}

@@ -108,9 +108,15 @@ export function plotReplay(rows,markers,enabled,onSelect,availableWidth=720){
  }
  return chart;
 }
-function replayResultValid(r,symbol,cutoff){
+export function researchReadFailure(error,subject){
+ if(error?.name==='TimeoutError'||error?.body?.code?.endsWith?.('_TIMEOUT')||/超时|超过时限|超过[0-9]+秒/.test(error?.message))
+  return subject+'读取超时，尚不能判断有无证据。';
+ return error?.message||subject+'暂时无法读取';
+}
+function replayResultValid(r,symbol,cutoff,w){
  return noWrite(r)&&r.protocol==='fayo-evidence-replay-v1'&&r.symbol===symbol&&r.asOf===cutoff&&
-  ['historical-readonly'].includes(r.scope)&&Array.isArray(r.rows)&&r.rows.length<=30&&r.rows.every((x,i)=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&(!i||x.date>r.rows[i-1].date)&&x.date<=day(cutoff)&&
+  ['historical-readonly'].includes(r.scope)&&Array.isArray(r.rows)&&r.window===w&&[7,14,30].includes(w)&&
+  r.from===day(cutoff-(w-1)*86400000)&&r.to===day(cutoff)&&r.rows.length<=w&&r.rows.every((x,i)=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&(!i||x.date>r.rows[i-1].date)&&x.date>=r.from&&x.date<=r.to&&
     ['stock','sector','index','close'].every(k=>!x[k]||finite(x[k].value)&&stamp(x[k].knownAt)&&x[k].knownAt<=cutoff&&typeof x[k].source==='string'&&validHash(x[k].ref)))&&
   Array.isArray(r.markers)&&r.markers.length<=500&&r.markers.every(m=>stamp(m.at)&&stamp(m.knownAt)&&m.at<=m.knownAt&&m.knownAt<=cutoff&&typeof m.ref==='string'&&noWrite(m));
 }
@@ -131,7 +137,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
  const selected=h('div',{class:'fy-stack','aria-live':'polite'});
  const host=section('证据联动与决策回放','按北京时间、原始来源和实际归档截点读取；所有价格均为历史研究，禁止用于当前执行。',
    h('div',{class:'fy-grid'},field('证券代码',stock),field('回放截点',at),field('日期窗口',window),field('同期板块',board)),
-   h('div',{class:'fy-inline'},loadButton,button('返回当前时点',()=>{pinned=null;at.value='';invalidate();},'quiet')),status,toggleBar,
+   h('div',{class:'fy-inline'},loadButton,button('返回当前时点',()=>{pinned=null;at.value='';invalidateOrigin();},'quiet')),status,toggleBar,
    field('缩放可见窗口',zoom),zoomText,display,selected);
  host.dataset.evidenceReplay='true';
  if(ctx.role!=='edit'){loadButton.disabled=true;status.textContent='私有历史证据需要已授权编辑身份。';return host;}
@@ -139,6 +145,11 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
  function invalidate(){
   turn++;request?.abort();data=null;display.replaceChildren();selected.replaceChildren();selectedDay=null;loadButton.disabled=false;
   status.textContent='条件已改变，请重新读取；旧股票和旧日期的响应不会覆盖当前视图。';
+ }
+ function invalidateOrigin(){
+  boardValue='';
+  board.replaceChildren(h('option',{value:''},'默认已归档板块'));
+  invalidate();
  }
  // Keep navigation preferences, never private evidence or execution prices.
  // A return visit must reread and match the original archive before restoring.
@@ -184,7 +195,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
   b.setAttribute('aria-pressed','true');toggleButtons.set(key,b);toggleBar.append(b);
  }
  zoom.addEventListener('input',paint);
- at.addEventListener('input',()=>{pinned=null;invalidate();});stock.addEventListener('input',()=>{boardValue='';pinned=null;invalidate();});
+ at.addEventListener('input',()=>{pinned=null;invalidateOrigin();});stock.addEventListener('input',()=>{pinned=null;invalidateOrigin();});
  window.addEventListener('change',()=>{if(data)load();else invalidate();});board.addEventListener('change',()=>{boardValue=board.value;load();});
  signal?.addEventListener('abort',()=>{invalidate();status.textContent='研究视图已关闭';},{once:true});
  if(signal){globalThis.addEventListener('offline',()=>{invalidate();status.textContent='连接已离线，私有回放已清空，请重新读取。';},{signal});globalThis.addEventListener('resize',paint,{signal});}
@@ -200,7 +211,7 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
    const query={mode:'replay',symbol:requested,asOf:String(cutoff),window:String(w),...(validHash(runId)&&pinned&&pinned===asOf?{runId}:{}),...(boardValue?{board:boardValue}:{})};
    const r=await get(ctx,query,controller.signal);
    if(id!==turn||controller.signal.aborted||invalidated())return;
-   if(!replayResultValid(r,requested,cutoff)||query.runId&&r.runId!==query.runId||query.board&&r.selectedBoard?.code!==query.board)
+   if(!replayResultValid(r,requested,cutoff,w)||query.runId&&r.runId!==query.runId||query.board&&r.selectedBoard?.code!==query.board)
     throw Error('回放结果身份、封存版本、板块或首次可知时点不一致');
    data=r;board.replaceChildren(h('option',{value:''},'默认已归档板块'),...arr(r.boards).map(b=>h('option',{value:b.code},b.name||b.code)));
    boardValue=r.selectedBoard?.code||'';board.value=boardValue;zoom.max=String(Math.max(2,r.rows.length));
@@ -211,9 +222,13 @@ export function createResearchReplay(ctx,{symbol='',runId=null,asOf=null,signal=
     enabled.clear();for(const k of prior.enabled)if(Object.hasOwn(seriesLabels,k))enabled.add(k);
     for(const [k,b]of toggleButtons)b.setAttribute('aria-pressed',String(enabled.has(k)));
    }
-   status.textContent='历史只读 · 截点 '+dateTime(cutoff)+' · '+requested+' · '+(r.runId||'尚无研究版本');
+   const cal=r.calendarAtCutoff;
+   const session=cal?.day===day(cutoff)&&validHash(cal.sha256)?
+    ({session:'交易日，仅查历史档案',closed:'休市，不产生当日交易信号，保留历史记录'})[cal.status]:null;
+   status.textContent='历史只读 · 截点 '+dateTime(cutoff)+' · '+requested+' · '+(r.runId||'尚无研究版本')+
+    ' · '+(session?cal.exchange+' '+session:'截点交易日历未知，不能判定当日信号');
    paint();
-  }catch(error){if(id===turn&&!controller.signal.aborted&&!invalidated())status.textContent='回放未就绪：'+error.message;}
+  }catch(error){if(id===turn&&!controller.signal.aborted&&!invalidated())status.textContent='回放未就绪：'+researchReadFailure(error,'回放');}
   finally{signal?.removeEventListener('abort',abort);if(id===turn&&!invalidated())loadButton.disabled=false;}
  }
  return host;
@@ -240,6 +255,127 @@ function createFeedbackTools(ctx,{run,alive}){
  }
  ctx.signal?.addEventListener('abort',()=>{turn++;busy=false;output.replaceChildren();controls();},{once:true});controls();
  return details('本人明确研究反馈',status,h('div',{class:'fy-inline'},read,reviewed,ignored),output);
+}
+// WB-95: read-only projection of the I05 reverse-evidence contract already
+// carried by the original research HTTP reply. Strict shape gate only; no new
+// read, timer, control or authority, and no certification of confidence.
+const reverseNames={knownRisks:'已知风险',riskGate:'原硬风险条件',sectorDecline:'板块下跌',counterExamples:'同条件失败样本'};
+const reverseIds=Object.keys(reverseNames);
+const reverseOkKeys=['status','opportunityId','risksFound','unverified','verdict','note'];
+const reverseUnknownKeys=['status','reason'];
+const reverseFixedNote='I05 为离线合同，只给降级提示，不认证置信度；不做当前风险准入或交易放行，不生成通知或交易入口；离线一致结论不代表风险已排除或置信度已获认证。';
+const reverseIdent=v=>typeof v==='string'&&/^[A-Za-z0-9_.:/-]{1,128}$/.test(v);
+const exactKeys=(v,keys)=>Object.keys(v).length===keys.length&&Object.getOwnPropertySymbols(v).length===0&&keys.every(k=>Object.hasOwn(v,k));
+const reverseList=v=>Array.isArray(v)&&v.every(x=>reverseIds.includes(x))&&new Set(v).size===v.length;
+const reverseSameList=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function sealedDirections(counter){
+ if(counter?.protocol!=='sealed-counter-evidence-v1'||counter.schemaVersion!==1||counter.confidence!=='not-certified'||counter.allRisksRuledOut!==false)return null;
+ const list=counter.directions;
+ if(!Array.isArray(list)||list.length!==reverseIds.length)return null;
+ const byId=new Map();
+ for(const d of list){
+  if(!d||typeof d!=='object'||Array.isArray(d)||!reverseIds.includes(d.id)||byId.has(d.id))return null;
+  if(!['unknown','partial','checked-within-scope'].includes(d.status))return null;
+  if(!Number.isSafeInteger(d.expected)||d.expected<1||!Number.isSafeInteger(d.checked)||d.checked<0||
+   !Number.isSafeInteger(d.found)||d.found<0||d.found>d.checked)return null;
+  if(d.status==='unknown'&&d.checked!==0||d.status==='partial'&&!(d.checked>0&&d.checked<d.expected)||
+   d.status==='checked-within-scope'&&d.checked<d.expected)return null;
+  if(!Array.isArray(d.evidenceIds)||!d.evidenceIds.every(reverseIdent))return null;
+  byId.set(d.id,d);
+ }
+ if(counter.expectedDirections!==reverseIds.length||
+  counter.completeDirectionCount!==reverseIds.filter(id=>byId.get(id).status==='checked-within-scope').length)return null;
+ return byId;
+}
+export function reverseEvidenceContractBlock(contract,counter,counterReady=false){
+ const unknown=reason=>details('I05 离线反证合同（只读投影）',note(reverseFixedNote),facts([['只读合同','未知 · '+reason]]));
+ if(!contract||typeof contract!=='object'||Array.isArray(contract))return unknown('reverse-evidence-contract-missing');
+ if(!['ok','unknown'].includes(contract.status))return unknown('reverse-evidence-contract-status-invalid');
+ if(!exactKeys(contract,contract.status==='ok'?reverseOkKeys:reverseUnknownKeys))return unknown('reverse-evidence-contract-keys-invalid');
+ if(contract.status==='unknown')return reverseIdent(contract.reason)?unknown(contract.reason):unknown('reverse-evidence-contract-reason-invalid');
+ if(!reverseIdent(contract.opportunityId))return unknown('reverse-evidence-opportunity-id-invalid');
+ if(!reverseList(contract.risksFound)||!reverseList(contract.unverified))return unknown('reverse-evidence-direction-list-invalid');
+ if(!['confidence-downgrade-required','consistent'].includes(contract.verdict))return unknown('reverse-evidence-verdict-invalid');
+ if(typeof contract.note!=='string'||!contract.note.trim()||contract.note.length>500)return unknown('reverse-evidence-note-invalid');
+ if(counterReady!==true)return unknown('counter-evidence-identity-unverified');
+ const byId=sealedDirections(counter);
+ if(!byId)return unknown('reverse-evidence-counter-directions-invalid');
+ if(contract.opportunityId!==counter.runId)return unknown('reverse-evidence-opportunity-id-mismatch');
+ const risks=reverseIds.filter(id=>byId.get(id).status==='checked-within-scope'&&byId.get(id).found>0);
+ const unverified=reverseIds.filter(id=>byId.get(id).status!=='checked-within-scope');
+ const upside=reverseIds.some(id=>byId.get(id).evidenceIds.length>0);
+ if(!reverseSameList(contract.risksFound,risks)||!reverseSameList(contract.unverified,unverified))
+  return unknown('reverse-evidence-direction-arithmetic-mismatch');
+ const justified=contract.verdict==='consistent'?!risks.length&&!unverified.length&&upside:risks.length>0||unverified.length>0||!upside;
+ if(!justified)return unknown('reverse-evidence-verdict-inconsistent');
+ return details('I05 离线反证合同（只读投影）',note(reverseFixedNote),
+  facts([['只读合同','已取得 · ok'],['研究版本',contract.opportunityId],
+   ['合同结论',contract.verdict==='consistent'?'一致（仅指离线合同所列四方向已核且未列出反向发现或未核验方向）':'高置信需降级（仅降级提示）'],
+   ['离线合同结论编号',contract.verdict],
+   ['发现反向证据方向数',contract.risksFound.length],['未核验方向数',contract.unverified.length],
+   ...contract.risksFound.map((id,i)=>['发现反向证据方向 '+(i+1),reverseNames[id]+' · '+id]),
+   ...contract.unverified.map((id,i)=>['未核验方向 '+(i+1),reverseNames[id]+' · '+id]),
+   ['离线合同说明',contract.note]]));
+}
+// WB-107: read-only projection of the I03 structured task schema receipt that
+// WB-104 attached to the same research HTTP reply as reverseEvidenceContract
+// (WB-94/WB-95). Strict shape gate only; no new read, timer, control,
+// authority, confidence certification or admission decision.
+const taskSchemaKind='i03-research-task-schema-readout';
+const taskSchemaNote='通过校验仅代表结构合法；研究结论仍须证据绑定（I01）与逐字段认证（I02）';
+const taskSchemaFixedNote='仅为结构合法性的只读描述；不等于 I01 证据绑定或 I02 逐字段认证。I03 只读回执不认证置信度，不做研究准入或交易放行，不生成通知或交易入口；结构合法不代表研究结论已认证。';
+const taskSchemaReasons=['task-not-object','unknown-fields','enum-violation','unregistered-strategy','budget-exceeded','invalid-time'];
+const taskSchemaStatuses=['unknown','rejected','accepted'];
+const taskSchemaBaseKeys=['schemaVersion','kind','maxBudgetMs','allowedFields','registeredStrategies','enums','diagnosticOnly','canTrade','canNotify','status'];
+const taskSchemaAllKeys=[...taskSchemaBaseKeys,'reason','unknownFields','field','budgetMs','note'];
+const taskSchemaReasonLabels={'task-not-object':'任务体不是对象','unknown-fields':'存在未登记字段','enum-violation':'枚举取值越界','unregistered-strategy':'策略未注册','budget-exceeded':'预算超过原上限','invalid-time':'时点无效'};
+const taskSchemaIdent=v=>reverseIdent(v)&&!['__proto__','constructor','prototype'].includes(v);
+export function taskSchemaReceiptBlock(receipt){
+ const unknown=reason=>details('I03 结构化任务模式（只读投影）',note(taskSchemaFixedNote),facts([['只读回执','未知 · '+reason]]));
+ if(!receipt||typeof receipt!=='object'||Array.isArray(receipt))return unknown('task-schema-receipt-missing');
+ const keys=Object.keys(receipt);
+ if(keys.some(k=>!taskSchemaAllKeys.includes(k)))return unknown('task-schema-receipt-keys-invalid');
+ if(receipt.schemaVersion!==1||receipt.kind!==taskSchemaKind)return unknown('task-schema-receipt-identity-invalid');
+ if(!Number.isSafeInteger(receipt.maxBudgetMs)||receipt.maxBudgetMs<1000)return unknown('task-schema-budget-cap-invalid');
+ if(!Array.isArray(receipt.allowedFields)||!receipt.allowedFields.length||!receipt.allowedFields.every(taskSchemaIdent))return unknown('task-schema-fields-invalid');
+ if(!Array.isArray(receipt.registeredStrategies)||!receipt.registeredStrategies.length||!receipt.registeredStrategies.every(taskSchemaIdent))return unknown('task-schema-strategies-invalid');
+ const enums=receipt.enums;
+ if(!enums||typeof enums!=='object'||Array.isArray(enums)||Object.getOwnPropertySymbols(enums).length)return unknown('task-schema-enums-invalid');
+ for(const [k,v] of Object.entries(enums))
+  if(!receipt.allowedFields.includes(k)||!Array.isArray(v)||!v.length||!v.every(taskSchemaIdent))return unknown('task-schema-enums-invalid');
+ if(receipt.diagnosticOnly!==true||receipt.canTrade!==false||receipt.canNotify!==false)return unknown('task-schema-certification-invalid');
+ if(!taskSchemaStatuses.includes(receipt.status))return unknown('task-schema-receipt-status-invalid');
+ const expected=new Set(taskSchemaBaseKeys);
+ if(receipt.status==='unknown'){
+  if(typeof receipt.reason!=='string'||!receipt.reason.length||receipt.reason.length>128)return unknown('task-schema-receipt-reason-invalid');
+  expected.add('reason');
+ }else if(receipt.status==='rejected'){
+  if(!taskSchemaReasons.includes(receipt.reason))return unknown('task-schema-reason-invalid');
+  expected.add('reason');
+  if(receipt.reason==='unknown-fields'){
+   if(!Array.isArray(receipt.unknownFields)||!receipt.unknownFields.every(x=>typeof x==='string'))return unknown('task-schema-unknown-fields-invalid');
+   expected.add('unknownFields');
+  }else if(receipt.reason==='enum-violation'){
+   if(typeof receipt.field!=='string'||!Object.hasOwn(enums,receipt.field))return unknown('task-schema-enum-field-invalid');
+   expected.add('field');
+  }
+ }else{
+  if(!Number.isSafeInteger(receipt.budgetMs)||receipt.budgetMs<0||receipt.budgetMs>receipt.maxBudgetMs)return unknown('task-schema-budget-invalid');
+  if(receipt.note!==taskSchemaNote)return unknown('task-schema-note-invalid');
+  expected.add('budgetMs');expected.add('note');
+ }
+ if(!exactKeys(receipt,[...expected]))return unknown('task-schema-receipt-keys-invalid');
+ if(receipt.status==='unknown')return unknown(receipt.reason);
+ const rows=[['只读回执','已取得 · '+receipt.status],['模式标识',receipt.kind],['结构版本',receipt.schemaVersion],
+  ['预算上限（毫秒）',receipt.maxBudgetMs],['允许字段',receipt.allowedFields.join('、')],
+  ['已注册策略',receipt.registeredStrategies.join('、')],['枚举维度',Object.keys(enums).join('、')],
+  ['诊断只读','是'],['交易授权','否'],['通知授权','否']];
+ if(receipt.status==='rejected'){
+  rows.push(['原拒绝原因编号',receipt.reason],['原拒绝原因',taskSchemaReasonLabels[receipt.reason]]);
+  if(receipt.reason==='unknown-fields')rows.push(['未登记字段',receipt.unknownFields.join('、')||'未列出']);
+  if(receipt.reason==='enum-violation')rows.push(['越界字段',receipt.field],['原允许枚举',enums[receipt.field].join('、')]);
+ }else rows.push(['本次预算（毫秒）',receipt.budgetMs],['原说明',receipt.note]);
+ return details('I03 结构化任务模式（只读投影）',note(taskSchemaFixedNote),facts(rows));
 }
 export function researchLayerDetails(result,{run,asOf}={}){
  const same=v=>v?.schemaVersion===1&&v.runId===run?.id&&v.symbol===run?.symbol&&v.asOf===asOf&&
@@ -279,6 +415,10 @@ export function researchLayerDetails(result,{run,asOf}={}){
      ...arr(d.unknownReasons).slice(0,20).map(v=>note(v)),d.observationsTruncated?note('存在未展开的原观察，不能把展示子集当全量。'):note('风险权限与正式实时门禁保持原逻辑。')):note(names[d.id]+'的范围计数无效，保持未知。');
    })));
  }
+ if(result&&Object.hasOwn(result,'reverseEvidenceContract'))
+  blocks.push(reverseEvidenceContractBlock(result.reverseEvidenceContract,counter,same(counter)));
+ if(result&&Object.hasOwn(result,'taskSchemaReceipt'))
+  blocks.push(taskSchemaReceiptBlock(result.taskSchemaReceipt));
  return blocks;
 }
 export function createModelTools(ctx,{run,asOf,question,alive=()=>true,onContext=()=>{}}={}){

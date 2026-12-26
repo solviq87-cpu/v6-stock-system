@@ -14,6 +14,7 @@ jobs:
     outputs:
       matrix: ${{ steps.range.outputs.matrix }}
       shas: ${{ steps.range.outputs.shas }}
+      reuse: ${{ steps.range.outputs.reuse }}
     steps:
       - name: Obtain the full forward commit range, not a truncated webhook list
         id: range
@@ -30,23 +31,60 @@ jobs:
               shas=[after];
             }else{
               if(!valid(before))throw Error('invalid-previous-sha');
-              const res=await github.rest.repos.compareCommits({owner,repo,base:before,head:after,per_page:100,page:1});
-              const cmp=res.data;
-              if(cmp.status!=='ahead'||!Number.isSafeInteger(cmp.ahead_by)||cmp.ahead_by<1||cmp.ahead_by>65)throw Error('nonforward-or-over-65-commit-push');
-              const commits=cmp.commits||[];
+              const commits=[];
+              let total;
+              for(let page=1; ;page++){
+                const {data:cmp}=await github.rest.repos.compareCommits({owner,repo,base:before,head:after,per_page:100,page});
+                if(cmp.status!=='ahead'||!Number.isSafeInteger(cmp.ahead_by)||cmp.ahead_by<1)throw Error('nonforward-push');
+                total??=cmp.ahead_by;
+                if(total!==cmp.ahead_by||!Array.isArray(cmp.commits)||
+                  cmp.commits.length!==Math.min(100,total-commits.length))throw Error('incomplete-or-wrong-commit-range');
+                commits.push(...cmp.commits);
+                if(commits.length===total)break;
+              }
               shas=commits.map(x=>x.sha);
-              if(shas.length!==cmp.ahead_by||shas[shas.length-1]!==after)throw Error('incomplete-or-wrong-commit-range');
-              // A direct two-parent merge can introduce up to 64 PR commits
-              // plus its merge commit. Test every SHA; ordinary pushes stay at 32.
+              if(shas.at(-1)!==after||shas.includes(before))throw Error('incomplete-or-wrong-commit-range');
+              // Only the exact before -> two-parent merge may bypass the
+              // ordinary push bound. The entire introduced range is required.
               const parents=commits[commits.length-1].parents;
               const directMerge=Array.isArray(parents)&&parents.length===2&&parents[0]?.sha===before&&
                 valid(parents[1]?.sha)&&parents[1].sha!==before&&shas.slice(0,-1).includes(parents[1].sha);
-              if(shas.length>(directMerge?65:32))throw Error('nonforward-or-over-32-commit-push');
+              if(!directMerge&&shas.length>32)throw Error('nonforward-or-over-32-commit-push');
             }
-            if(!shas.length||shas.length>65||new Set(shas).size!==shas.length||!shas.every(valid))throw Error('invalid-sha-matrix');
+            if(!shas.length||new Set(shas).size!==shas.length||!shas.every(valid))throw Error('invalid-sha-matrix');
+            // GitHub permits 256 matrix jobs. Above that, require all pre-merge
+            // SHA receipts independently; only the new merge SHA gets a new status.
+            const reuse=shas.length>256?shas.length-1:0;
+            core.setOutput('reuse',String(reuse));
+            if(reuse)shas=[after];
             core.setOutput('matrix',JSON.stringify({include:shas.map(sha=>({sha}))}));
             core.setOutput('shas',JSON.stringify(shas));
-            await core.summary.addRaw('检测新增 SHA：'+shas.length+'。每条独立快速测试，完整 V6 CI 另行执行。').write();
+            await core.summary.addRaw('本次逐 SHA 测试 '+shas.length+'，另须核实历史 SHA '+reuse+'。完整 V6 CI 独立执行。').write();
+  merge-history:
+    if: needs.select.result == 'success' && needs.select.outputs.reuse != '0'
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: V6_BO/scripts
+      - name: Verify every exact ancestor receipt independently of the status writer
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          PRIOR_SHA_COUNT: ${{ needs.select.outputs.reuse }}
+        with:
+          script: |
+            const {verifyMergeHistory}=require(process.env.GITHUB_WORKSPACE+'/V6_BO/scripts/verify-pr-commit-statuses.js');
+            const result=await verifyMergeHistory({github,...context.repo,before:context.payload.before,after:context.sha,
+              count:Number(process.env.PRIOR_SHA_COUNT)});
+            await core.summary.addRaw('历史独立 SHA 回执 '+result.passed+'/'+result.checked).write();
+            if(!result.ok)throw Error('merge-history-unverified: '+JSON.stringify(result.failures.slice(0,8)));
   smoke:
     name: per-sha-${{ matrix.sha }}
     needs: select
@@ -110,8 +148,8 @@ jobs:
           retention-days: 14
   publish-status:
     name: per-commit-evidence
-    needs: [select, smoke]
-    if: always() && needs.select.result == 'success'
+    needs: [select, smoke, merge-history]
+    if: always() && needs.select.result == 'success' && (needs.select.outputs.reuse == '0' || needs.merge-history.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # The status writer never checks out or executes untrusted branch code.
@@ -129,18 +167,27 @@ jobs:
             const {owner,repo}=context.repo;
             const shas=JSON.parse(process.env.COVERAGE_SHAS||'[]');
             const valid=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s);
-            if(!shas.length||shas.length>65||new Set(shas).size!==shas.length||!shas.every(valid))throw Error('invalid-coverage-targets');
+            if(!shas.length||new Set(shas).size!==shas.length||!shas.every(valid))throw Error('invalid-coverage-targets');
             const attempt=Number(process.env.GITHUB_RUN_ATTEMPT||'1');
             if(!Number.isSafeInteger(attempt)||attempt<1)throw Error('invalid-run-attempt');
             // Matrix completion can precede the REST job projection. Wait only
             // for missing/pending evidence; never reinterpret a terminal failure.
             let jobs=[];
             for(let read=0;read<10;read++){
-              const response=await github.rest.actions.listJobsForWorkflowRunAttempt({
-                owner,repo,run_id:context.runId,attempt_number:attempt,per_page:100,page:1
-              });
-              if(response.data.total_count>100||response.data.jobs.length!==response.data.total_count)throw Error('job-records-not-complete');
-              jobs=response.data.jobs;
+              jobs=[];
+              let total;
+              for(let page=1; ;page++){
+                const {data}=await github.rest.actions.listJobsForWorkflowRunAttempt({
+                  owner,repo,run_id:context.runId,attempt_number:attempt,per_page:100,page
+                });
+                total??=data.total_count;
+                if(!Number.isSafeInteger(total)||total<0||data.total_count!==total||!Array.isArray(data.jobs)||
+                  data.jobs.length!==Math.min(100,total-jobs.length))throw Error('job-records-not-complete');
+                jobs.push(...data.jobs);
+                if(jobs.length===total)break;
+              }
+              const ids=jobs.filter(job=>job.id!=null).map(job=>job.id);
+              if(new Set(ids).size!==ids.length)throw Error('duplicate-job-receipt');
               const settled=shas.every(sha=>{
                 const matches=jobs.filter(job=>job.name==='per-sha-'+sha);
                 return matches.length===1&&matches[0].status==='completed';

@@ -1,0 +1,279 @@
+{
+  "width": 402,
+  "version": "156.0.8078.79",
+  "events": [
+    {
+      "step": "initial",
+      "source": {
+        "sha256": "8a17c27a42866937fb42229d62254c2f1466a16c66f11c24a7dd466be5c12e9c",
+        "valuation": "incomplete",
+        "codes": [
+          "003025"
+        ],
+        "revision": "8af77c35c90b6f1d486e2f000638952738eca12af45b84b451d14c981fdb769e"
+      },
+      "riskLink": [
+        "已读范围内持仓公告 1 条 · 仅供核对"
+      ],
+      "filter": "申报持仓",
+      "matched": "档案截至 2026-12-28 09:25:30 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。",
+      "titles": [
+        "股权变动 · 思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告"
+      ],
+      "opening": "申报持仓 · 09:25 撮合 · 已核 0/1 · 其余缺证或已过期，请重读风控 · 仅观察",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 2
+    },
+    {
+      "step": "removed-risk",
+      "source": {
+        "sha256": "673df016cf9f6f172b7651a11ce81855b01d0b3d66dab9d67cfdb17f5ec3df25",
+        "valuation": "empty",
+        "codes": [],
+        "revision": "80fd98bb27b9830e818c057ebe70d70a0c956cd46c417aa7a08b483939f4e136"
+      },
+      "riskLink": [],
+      "filter": "申报持仓",
+      "matched": "档案截至 2026-12-28 09:25:30 北京时间 · 已读 2/2 版 · 匹配当前事件 0 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。",
+      "titles": [],
+      "opening": "",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 3
+    },
+    {
+      "step": "removed-news",
+      "source": {
+        "sha256": "673df016cf9f6f172b7651a11ce81855b01d0b3d66dab9d67cfdb17f5ec3df25",
+        "valuation": "empty",
+        "codes": [],
+        "revision": "80fd98bb27b9830e818c057ebe70d70a0c956cd46c417aa7a08b483939f4e136"
+      },
+      "riskLink": [],
+      "filter": "申报持仓",
+      "matched": "档案截至 2026-12-28 09:25:30 北京时间 · 已读 2/2 版 · 匹配当前事件 0 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。",
+      "titles": [],
+      "opening": "",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 5
+    },
+    {
+      "step": "added-news",
+      "source": {
+        "sha256": "8a17c27a42866937fb42229d62254c2f1466a16c66f11c24a7dd466be5c12e9c",
+        "valuation": "incomplete",
+        "codes": [
+          "003025"
+        ],
+        "revision": "8af77c35c90b6f1d486e2f000638952738eca12af45b84b451d14c981fdb769e"
+      },
+      "riskLink": [
+        "已读范围内持仓公告 1 条 · 仅供核对"
+      ],
+      "filter": "申报持仓",
+      "matched": "档案截至 2026-12-28 09:25:30 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。",
+      "titles": [
+        "股权变动 · 思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告"
+      ],
+      "opening": "",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 7
+    },
+    {
+      "step": "added-risk",
+      "source": {
+        "sha256": "8a17c27a42866937fb42229d62254c2f1466a16c66f11c24a7dd466be5c12e9c",
+        "valuation": "incomplete",
+        "codes": [
+          "003025"
+        ],
+        "revision": "8af77c35c90b6f1d486e2f000638952738eca12af45b84b451d14c981fdb769e"
+      },
+      "riskLink": [
+        "已读范围内持仓公告 1 条 · 仅供核对"
+      ],
+      "filter": "申报持仓",
+      "matched": "档案截至 2026-12-28 09:25:30 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。",
+      "titles": [
+        "股权变动 · 思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告"
+      ],
+      "opening": "开盘观察 · 申报簿版本待核对，请刷新页面",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 8
+    },
+    {
+      "step": "pending",
+      "source": {
+        "sha256": "8a17c27a42866937fb42229d62254c2f1466a16c66f11c24a7dd466be5c12e9c",
+        "valuation": "incomplete",
+        "codes": [
+          "003025"
+        ],
+        "revision": "8af77c35c90b6f1d486e2f000638952738eca12af45b84b451d14c981fdb769e"
+      },
+      "riskLink": [
+        "申报持仓公告待核，请重读"
+      ],
+      "filter": "申报持仓",
+      "matched": "申报持仓或公告时点待核，请重读。暂无法判断持仓相关事件。",
+      "titles": [],
+      "opening": "",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 9
+    },
+    {
+      "step": "newer-read",
+      "source": {
+        "sha256": "673df016cf9f6f172b7651a11ce81855b01d0b3d66dab9d67cfdb17f5ec3df25",
+        "valuation": "empty",
+        "codes": [],
+        "revision": "80fd98bb27b9830e818c057ebe70d70a0c956cd46c417aa7a08b483939f4e136"
+      },
+      "riskLink": [],
+      "filter": "申报持仓",
+      "matched": "档案截至 2026-12-28 09:25:30 北京时间 · 已读 2/2 版 · 匹配当前事件 0 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。",
+      "titles": [],
+      "opening": "",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 11
+    },
+    {
+      "step": "late-risk-retired",
+      "source": {
+        "sha256": "673df016cf9f6f172b7651a11ce81855b01d0b3d66dab9d67cfdb17f5ec3df25",
+        "valuation": "empty",
+        "codes": [],
+        "revision": "80fd98bb27b9830e818c057ebe70d70a0c956cd46c417aa7a08b483939f4e136"
+      },
+      "riskLink": [],
+      "filter": "申报持仓",
+      "matched": "档案截至 2026-12-28 09:25:30 北京时间 · 已读 2/2 版 · 匹配当前事件 0 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。",
+      "titles": [],
+      "opening": "",
+      "readAt": "申报簿已另行读取，早先风控回包不采用，请重读风控",
+      "calls": 11
+    },
+    {
+      "step": "unavailable",
+      "source": {
+        "sha256": "8a17c27a42866937fb42229d62254c2f1466a16c66f11c24a7dd466be5c12e9c",
+        "valuation": "incomplete",
+        "codes": [
+          "003025"
+        ],
+        "revision": "8af77c35c90b6f1d486e2f000638952738eca12af45b84b451d14c981fdb769e"
+      },
+      "riskLink": [
+        "申报持仓公告待核，请重读"
+      ],
+      "filter": "申报持仓",
+      "matched": "申报持仓或公告时点待核，请重读。暂无法判断持仓相关事件。",
+      "titles": [],
+      "opening": "",
+      "readAt": "申报簿已另行读取，早先风控回包不采用，请重读风控",
+      "calls": 12
+    },
+    {
+      "step": "recovery",
+      "source": {
+        "sha256": "8a17c27a42866937fb42229d62254c2f1466a16c66f11c24a7dd466be5c12e9c",
+        "valuation": "incomplete",
+        "codes": [
+          "003025"
+        ],
+        "revision": "8af77c35c90b6f1d486e2f000638952738eca12af45b84b451d14c981fdb769e"
+      },
+      "riskLink": [
+        "已读范围内持仓公告 1 条 · 仅供核对"
+      ],
+      "filter": "申报持仓",
+      "matched": "档案截至 2026-12-28 09:25:30 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。",
+      "titles": [
+        "股权变动 · 思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告"
+      ],
+      "opening": "",
+      "readAt": "申报簿已另行读取，早先风控回包不采用，请重读风控",
+      "calls": 14
+    },
+    {
+      "step": "boot-unavailable",
+      "source": {
+        "sha256": "8a17c27a42866937fb42229d62254c2f1466a16c66f11c24a7dd466be5c12e9c",
+        "valuation": "incomplete",
+        "codes": [
+          "003025"
+        ],
+        "revision": "8af77c35c90b6f1d486e2f000638952738eca12af45b84b451d14c981fdb769e"
+      },
+      "riskLink": [
+        "申报持仓公告待核，请重读"
+      ],
+      "filter": "申报持仓",
+      "matched": "申报持仓或公告时点待核，请重读。暂无法判断持仓相关事件。",
+      "titles": [],
+      "opening": "",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 15
+    },
+    {
+      "step": "boot-recovery",
+      "source": {
+        "sha256": "8a17c27a42866937fb42229d62254c2f1466a16c66f11c24a7dd466be5c12e9c",
+        "valuation": "incomplete",
+        "codes": [
+          "003025"
+        ],
+        "revision": "8af77c35c90b6f1d486e2f000638952738eca12af45b84b451d14c981fdb769e"
+      },
+      "riskLink": [
+        "已读范围内持仓公告 1 条 · 仅供核对"
+      ],
+      "filter": "申报持仓",
+      "matched": "档案截至 2026-12-28 09:25:30 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 13:04:13 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。",
+      "titles": [
+        "股权变动 · 思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告"
+      ],
+      "opening": "",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 17
+    },
+    {
+      "step": "cross-day",
+      "source": {
+        "sha256": "8a17c27a42866937fb42229d62254c2f1466a16c66f11c24a7dd466be5c12e9c",
+        "valuation": "incomplete",
+        "codes": [
+          "003025"
+        ],
+        "revision": "8af77c35c90b6f1d486e2f000638952738eca12af45b84b451d14c981fdb769e"
+      },
+      "riskLink": [],
+      "filter": "申报持仓",
+      "matched": "申报持仓或公告时点待核，请重读。暂无法判断持仓相关事件。",
+      "titles": [],
+      "opening": "",
+      "readAt": "读取时点：2026-12-28 09:25:30 北京时间",
+      "calls": 17
+    }
+  ],
+  "calls": [
+    "/api/holdings",
+    "/api/research/news-evidence",
+    "/api/holdings",
+    "/api/research/news-evidence",
+    "/api/holdings",
+    "/api/research/news-evidence",
+    "/api/holdings",
+    "/api/holdings",
+    "/api/holdings",
+    "/api/research/news-evidence",
+    "/api/holdings",
+    "/api/research/news-evidence",
+    "/api/research/news-evidence",
+    "/api/holdings",
+    "/api/research/news-evidence",
+    "/api/research/news-evidence",
+    "/api/holdings"
+  ],
+  "errors": [],
+  "completed": true
+}

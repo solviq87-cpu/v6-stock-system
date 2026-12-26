@@ -1,0 +1,53 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "ids": [
+    "C27",
+    "C28",
+    "FN044",
+    "FN045"
+  ],
+  "providerHash": "876a5178d5ed3e546462706f0309844143574dd24b4c1d321cdbc9d11d4cf2dc",
+  "classificationAsOf": "2026-12-25",
+  "newExcerptIssued": "2026-12-26T06:05:29.804+00:00",
+  "sourceRecordId": "5af5221b8ea64cfc2b194924cd6bbc9d0fa1be1f727b856277db966633ab4d3e",
+  "symbols": 24,
+  "industries": 18,
+  "initialRevision": 1,
+  "revision": 2,
+  "preUnchanged": true,
+  "readback": "fa26fce2fe4f3305112afa373d149ea06cd84972c0b23135875eef72701f87a9",
+  "cashAndPositionsUnchanged": true,
+  "readOnlyNoPrivateRequests": true,
+  "events": [
+    [
+      "read",
+      200
+    ],
+    [
+      "preview-risk-evidence-import",
+      200
+    ],
+    [
+      "import-risk-evidence-batch",
+      200
+    ],
+    [
+      "read",
+      200
+    ],
+    [
+      "reconcile",
+      200
+    ],
+    [
+      "read",
+      200
+    ],
+    [
+      "preview-risk-evidence-import",
+      200
+    ]
+  ],
+  "duplicatePrevented": true,
+  "scope": "local dated excerpt created today, not point-in-time 25th evidence. No securities, real accounts, settlement, trades or notification."
+}

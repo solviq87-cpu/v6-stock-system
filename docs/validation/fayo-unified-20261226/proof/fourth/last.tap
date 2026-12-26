@@ -1,0 +1,580 @@
+TAP version 13
+# Subtest: validate original rows before grouping, including cross-year volume and a genuine zero
+ok 1 - validate original rows before grouping, including cross-year volume and a genuine zero
+  ---
+  duration_ms: 28.939448
+  type: 'test'
+  ...
+# Subtest: a valid tail and matched envelope cannot hide contradictory chart rows
+ok 2 - a valid tail and matched envelope cannot hide contradictory chart rows
+  ---
+  duration_ms: 2.285151
+  type: 'test'
+  ...
+# Subtest: partial historical metadata cannot promote an unverified header or mix explicit bases
+ok 3 - partial historical metadata cannot promote an unverified header or mix explicit bases
+  ---
+  duration_ms: 0.999776
+  type: 'test'
+  ...
+# Subtest: current display carries original total caps in yuan without changing rank, float cap, risk or frozen state
+ok 4 - current display carries original total caps in yuan without changing rank, float cap, risk or frozen state
+  ---
+  duration_ms: 99.09082
+  type: 'test'
+  ...
+# Subtest: unrelated source, stamp, generation, auction or withdrawn publication never supplies cap evidence
+ok 5 - unrelated source, stamp, generation, auction or withdrawn publication never supplies cap evidence
+  ---
+  duration_ms: 50.666683
+  type: 'test'
+  ...
+# Subtest: explicit total-cap queries reject zero and contradictory same-clock duplicates in either order only when needed
+ok 6 - explicit total-cap queries reject zero and contradictory same-clock duplicates in either order only when needed
+  ---
+  duration_ms: 2.776462
+  type: 'test'
+  ...
+# Subtest: Phoenix dashboard retains only the observed candidate total cap and cannot borrow a newer price
+ok 7 - Phoenix dashboard retains only the observed candidate total cap and cannot borrow a newer price
+  ---
+  duration_ms: 37.343607
+  type: 'test'
+  ...
+# Subtest: 凤凰证据面区分单位、零成交、估算与实报，换手率无涨跌符号
+ok 8 - 凤凰证据面区分单位、零成交、估算与实报，换手率无涨跌符号
+  ---
+  duration_ms: 1.962787
+  type: 'test'
+  ...
+# Subtest: 连续自然分钟不因秒级采样偏移断开
+ok 9 - 连续自然分钟不因秒级采样偏移断开
+  ---
+  duration_ms: 12.563513
+  type: 'test'
+  ...
+# Subtest: 五分钟归档允许连续采样并保留午休断点
+ok 10 - 五分钟归档允许连续采样并保留午休断点
+  ---
+  duration_ms: 0.329867
+  type: 'test'
+  ...
+# Subtest: 未指定间隔的其他图表保持原行为
+ok 11 - 未指定间隔的其他图表保持原行为
+  ---
+  duration_ms: 0.215845
+  type: 'test'
+  ...
+# Subtest: 空记录无虚构图段
+ok 12 - 空记录无虚构图段
+  ---
+  duration_ms: 0.29866
+  type: 'test'
+  ...
+# Subtest: 同日期检视按原记录恢复
+ok 13 - 同日期检视按原记录恢复
+  ---
+  duration_ms: 0.296336
+  type: 'test'
+  ...
+# Subtest: 不存在的日期回到最近实际记录
+ok 14 - 不存在的日期回到最近实际记录
+  ---
+  duration_ms: 0.144909
+  type: 'test'
+  ...
+# Subtest: 空历史没有可选K线
+ok 15 - 空历史没有可选K线
+  ---
+  duration_ms: 0.228313
+  type: 'test'
+  ...
+# Subtest: 专题池可按中文名称或原用途查找
+ok 16 - 专题池可按中文名称或原用途查找
+  ---
+  duration_ms: 0.375366
+  type: 'test'
+  ...
+# Subtest: 专题池查找不增补权限范围外的池
+ok 17 - 专题池查找不增补权限范围外的池
+  ---
+  duration_ms: 0.388735
+  type: 'test'
+  ...
+# Subtest: 原组数据不被搜索修改
+ok 18 - 原组数据不被搜索修改
+  ---
+  duration_ms: 0.61059
+  type: 'test'
+  ...
+# Subtest: 资金榜条长仅归一化当前榜绝对值
+ok 19 - 资金榜条长仅归一化当前榜绝对值
+  ---
+  duration_ms: 0.273322
+  type: 'test'
+  ...
+# Subtest: 缺失、零基准和异常值不生成伪条长
+ok 20 - 缺失、零基准和异常值不生成伪条长
+  ---
+  duration_ms: 0.145039
+  type: 'test'
+  ...
+# Subtest: chart palette supports light, explicit dark and system dark without rewriting shell tokens
+ok 21 - chart palette supports light, explicit dark and system dark without rewriting shell tokens
+  ---
+  duration_ms: 0.880416
+  type: 'test'
+  ...
+# Subtest: historical chart text and control labels meet source palette 4.5:1 contrast
+ok 22 - historical chart text and control labels meet source palette 4.5:1 contrast
+  ---
+  duration_ms: 0.530579
+  type: 'test'
+  ...
+# Subtest: historical chart strokes meet source palette 3:1 contrast in both themes
+ok 23 - historical chart strokes meet source palette 3:1 contrast in both themes
+  ---
+  duration_ms: 0.227412
+  type: 'test'
+  ...
+# Subtest: original K-line drawing uses scoped theme variables with original color fallbacks
+ok 24 - original K-line drawing uses scoped theme variables with original color fallbacks
+  ---
+  duration_ms: 0.588476
+  type: 'test'
+  ...
+# Subtest: detail strip reveals clipped items without moving an already visible one
+ok 25 - detail strip reveals clipped items without moving an already visible one
+  ---
+  duration_ms: 0.146421
+  type: 'test'
+  ...
+# Subtest: detail strip preserves exact boundary and rejects invalid geometry
+ok 26 - detail strip preserves exact boundary and rejects invalid geometry
+  ---
+  duration_ms: 0.127923
+  type: 'test'
+  ...
+# Subtest: new stock resets vertical and detail-strip positions without a page scroll
+ok 27 - new stock resets vertical and detail-strip positions without a page scroll
+  ---
+  duration_ms: 0.138789
+  type: 'test'
+  ...
+# Subtest: stock evidence colors retain readable text on both source palettes
+ok 28 - stock evidence colors retain readable text on both source palettes
+  ---
+  duration_ms: 0.209926
+  type: 'test'
+  ...
+# Subtest: signed sector bars use one local scale and preserve direction
+ok 29 - signed sector bars use one local scale and preserve direction
+  ---
+  duration_ms: 0.261854
+  type: 'test'
+  ...
+# Subtest: zero sector flow has no artificial minimum width
+ok 30 - zero sector flow has no artificial minimum width
+  ---
+  duration_ms: 0.143876
+  type: 'test'
+  ...
+# Subtest: unknown value or invalid scale never looks like known zero
+ok 31 - unknown value or invalid scale never looks like known zero
+  ---
+  duration_ms: 0.202786
+  type: 'test'
+  ...
+# Subtest: homepage capital groups keep industry and concept independent, exclude unclassified and preserve input
+ok 32 - homepage capital groups keep industry and concept independent, exclude unclassified and preserve input
+  ---
+  duration_ms: 0.412671
+  type: 'test'
+  ...
+# Subtest: capital preview caps each class and never invents an empty group result
+ok 33 - capital preview caps each class and never invents an empty group result
+  ---
+  duration_ms: 0.199711
+  type: 'test'
+  ...
+# Subtest: signed bars use one same-report scale and preserve original order and known zero
+ok 34 - signed bars use one same-report scale and preserve original order and known zero
+  ---
+  duration_ms: 6.029641
+  type: 'test'
+  ...
+# Subtest: comparison missing identity or duplicate systems does not fabricate bars
+ok 35 - comparison missing identity or duplicate systems does not fabricate bars
+  ---
+  duration_ms: 0.375495
+  type: 'test'
+  ...
+# Subtest: original ledger path preserves all observed day indices and computes original drawdown
+ok 36 - original ledger path preserves all observed day indices and computes original drawdown
+  ---
+  duration_ms: 0.771072
+  type: 'test'
+  ...
+# Subtest: missing, discontinuous, unpriced or inconsistent ledger is not drawn
+ok 37 - missing, discontinuous, unpriced or inconsistent ledger is not drawn
+  ---
+  duration_ms: 0.450689
+  type: 'test'
+  ...
+# Subtest: no buy fills, wrong cash basis, missing fingerprint or contradictory summary do not produce curves
+ok 38 - no buy fills, wrong cash basis, missing fingerprint or contradictory summary do not produce curves
+  ---
+  duration_ms: 0.291799
+  type: 'test'
+  ...
+# Subtest: all missing metrics have unknown scales, not zero scales
+ok 39 - all missing metrics have unknown scales, not zero scales
+  ---
+  duration_ms: 0.210026
+  type: 'test'
+  ...
+# Subtest: largest decline tracks original peak, trough and recovery only within the aligned calendar
+ok 40 - largest decline tracks original peak, trough and recovery only within the aligned calendar
+  ---
+  duration_ms: 7.043019
+  type: 'test'
+  ...
+# Subtest: recovery selects a valid Friday instead of a newer weekend quote across inputs
+ok 41 - recovery selects a valid Friday instead of a newer weekend quote across inputs
+  ---
+  duration_ms: 57.418944
+  type: 'test'
+  ...
+# Subtest: exchange holiday rejection is applied before choosing the latest original session
+ok 42 - exchange holiday rejection is applied before choosing the latest original session
+  ---
+  duration_ms: 0.922619
+  type: 'test'
+  ...
+# Subtest: a failed calendar lookup for a newer session cannot erase an earlier verified day
+ok 43 - a failed calendar lookup for a newer session cannot erase an earlier verified day
+  ---
+  duration_ms: 0.568136
+  type: 'test'
+  ...
+# Subtest: weekend-only and unavailable calendars cannot establish an original session
+ok 44 - weekend-only and unavailable calendars cannot establish an original session
+  ---
+  duration_ms: 0.536879
+  type: 'test'
+  ...
+# Subtest: nested quote quality conflicts including explicit malformed values block origin
+ok 45 - nested quote quality conflicts including explicit malformed values block origin
+  ---
+  duration_ms: 0.892194
+  type: 'test'
+  ...
+# Subtest: nested feed withdrawals and simulated declarations cannot define original or field dates
+ok 46 - nested feed withdrawals and simulated declarations cannot define original or field dates
+  ---
+  duration_ms: 1.477275
+  type: 'test'
+  ...
+# Subtest: explicit artificial quote source names cannot become original market observations
+ok 47 - explicit artificial quote source names cannot become original market observations
+  ---
+  duration_ms: 0.478571
+  type: 'test'
+  ...
+# Subtest: non-session field dates remain unknown rather than borrowing an original market day
+ok 48 - non-session field dates remain unknown rather than borrowing an original market day
+  ---
+  duration_ms: 0.696619
+  type: 'test'
+  ...
+# Subtest: configured exchange calendar also governs individual field days
+ok 49 - configured exchange calendar also governs individual field days
+  ---
+  duration_ms: 0.684141
+  type: 'test'
+  ...
+# Subtest: explicit nested false declarations and ordinary historical marks keep their real dates
+ok 50 - explicit nested false declarations and ordinary historical marks keep their real dates
+  ---
+  duration_ms: 2.249488
+  type: 'test'
+  ...
+# Subtest: newer valid session advances without overwriting an older field date or granting permissions
+ok 51 - newer valid session advances without overwriting an older field date or granting permissions
+  ---
+  duration_ms: 0.779785
+  type: 'test'
+  ...
+# Subtest: invalid nested evidence remains diagnosed while older valid display data stays separate
+ok 52 - invalid nested evidence remains diagnosed while older valid display data stays separate
+  ---
+  duration_ms: 0.45148
+  type: 'test'
+  ...
+# Subtest: a negative index envelope cannot establish a newer original day, even with valid child clocks
+ok 53 - a negative index envelope cannot establish a newer original day, even with valid child clocks
+  ---
+  duration_ms: 7.879498
+  type: 'test'
+  ...
+# Subtest: expiry aliases and withdrawn pool receipts cannot lend their dates to otherwise valid historical rows
+ok 54 - expiry aliases and withdrawn pool receipts cannot lend their dates to otherwise valid historical rows
+  ---
+  duration_ms: 0.770981
+  type: 'test'
+  ...
+# Subtest: session selection rejects the same conflicting identities as the bounded quote snapshot
+ok 55 - session selection rejects the same conflicting identities as the bounded quote snapshot
+  ---
+  duration_ms: 12.446707
+  type: 'test'
+  ...
+# Subtest: Friday public pools and provider times survive Sunday cold restart without changing execution state
+ok 56 - Friday public pools and provider times survive Sunday cold restart without changing execution state
+  ---
+  duration_ms: 88.622693
+  type: 'test'
+  ...
+# Subtest: weekend empty or recomputed results cannot overwrite Friday durable pools
+ok 57 - weekend empty or recomputed results cannot overwrite Friday durable pools
+  ---
+  duration_ms: 6.986453
+  type: 'test'
+  ...
+# Subtest: failed weekend capture is retried without replacing its frozen original rows
+ok 58 - failed weekend capture is retried without replacing its frozen original rows
+  ---
+  duration_ms: 9.082029
+  type: 'test'
+  ...
+# Subtest: last throttled capture is flushed after the market closes and survives restart
+ok 59 - last throttled capture is flushed after the market closes and survives restart
+  ---
+  duration_ms: 8.204397
+  type: 'test'
+  ...
+# Subtest: same-session transient empty pool retains last valid rows
+ok 60 - same-session transient empty pool retains last valid rows
+  ---
+  duration_ms: 8.513338
+  type: 'test'
+  ...
+# Subtest: the basic stock display keeps 10-minute same-session inputs and protects its archive from late receipts
+ok 61 - the basic stock display keeps 10-minute same-session inputs and protects its archive from late receipts
+  ---
+  duration_ms: 8.574064
+  type: 'test'
+  ...
+# Subtest: only a newer same-session evaluated fourteen-rule zero clears a retained match
+ok 62 - only a newer same-session evaluated fourteen-rule zero clears a retained match
+  ---
+  duration_ms: 49.879919
+  type: 'test'
+  ...
+# Subtest: fourteen-rule zero retains the producer sample cap and cannot be overwritten on a closed day
+ok 63 - fourteen-rule zero retains the producer sample cap and cannot be overwritten on a closed day
+  ---
+  duration_ms: 60.788905
+  type: 'test'
+  ...
+# Subtest: unknown, received-only, future and weekend quote clocks never manufacture Friday data
+ok 64 - unknown, received-only, future and weekend quote clocks never manufacture Friday data
+  ---
+  duration_ms: 1.713832
+  type: 'test'
+  ...
+# Subtest: later valid provider session replaces Friday and older pools retain their own source day
+ok 65 - later valid provider session replaces Friday and older pools retain their own source day
+  ---
+  duration_ms: 14.404746
+  type: 'test'
+  ...
+# Subtest: corrupt disk snapshot fails closed without leaking contents
+ok 66 - corrupt disk snapshot fails closed without leaking contents
+  ---
+  duration_ms: 2.687077
+  type: 'test'
+  ...
+# Subtest: month/year and long-holiday recovery use actual dates rather than numeric YYYYMMDD subtraction
+ok 67 - month/year and long-holiday recovery use actual dates rather than numeric YYYYMMDD subtraction
+  ---
+  duration_ms: 6.823687
+  type: 'test'
+  ...
+# Subtest: Sunday cold startup can fill a missing pool later from the same Friday original quotes
+ok 68 - Sunday cold startup can fill a missing pool later from the same Friday original quotes
+  ---
+  duration_ms: 9.063025
+  type: 'test'
+  ...
+# Subtest: malformed typed snapshot fields cannot break state response collection methods
+ok 69 - malformed typed snapshot fields cannot break state response collection methods
+  ---
+  duration_ms: 2.179383
+  type: 'test'
+  ...
+# Subtest: display session follows Shanghai market hours on UTC, Shanghai and US hosts
+ok 70 - display session follows Shanghai market hours on UTC, Shanghai and US hosts
+  ---
+  duration_ms: 15.162989
+  type: 'test'
+  ...
+# Subtest: mixed or undated pools never borrow the index day, including older saved snapshots
+ok 71 - mixed or undated pools never borrow the index day, including older saved snapshots
+  ---
+  duration_ms: 6.650527
+  type: 'test'
+  ...
+# Subtest: Monday open with only Friday quotes stays explicitly historical and preserves public plan cards
+ok 72 - Monday open with only Friday quotes stays explicitly historical and preserves public plan cards
+  ---
+  duration_ms: 3.805663
+  type: 'test'
+  ...
+# Subtest: closed recovery advances a durable older session without inheriting its mood or rewriting a frozen same-day pool
+ok 73 - closed recovery advances a durable older session without inheriting its mood or rewriting a frozen same-day pool
+  ---
+  duration_ms: 8.19622
+  type: 'test'
+  ...
+# Subtest: open trading day after close accepts a newer provider session but cannot borrow the previous mood
+ok 74 - open trading day after close accepts a newer provider session but cannot borrow the previous mood
+  ---
+  duration_ms: 8.787971
+  type: 'test'
+  ...
+# Subtest: withdrawn or synthetic original evidence cannot advance recovery or establish a field day
+ok 75 - withdrawn or synthetic original evidence cannot advance recovery or establish a field day
+  ---
+  duration_ms: 8.886665
+  type: 'test'
+  ...
+# Subtest: dated stale historical observations retain their original display-only day without implying live eligibility
+ok 76 - dated stale historical observations retain their original display-only day without implying live eligibility
+  ---
+  duration_ms: 8.667345
+  type: 'test'
+  ...
+# Subtest: malformed container withdrawal survives display persistence and restart without falsifying field day
+ok 77 - malformed container withdrawal survives display persistence and restart without falsifying field day
+  ---
+  duration_ms: 3.660133
+  type: 'test'
+  ...
+# Subtest: L01 original saved stock receipt retains its generation without borrowing a later universe or rewriting historical cards
+ok 78 - L01 original saved stock receipt retains its generation without borrowing a later universe or rewriting historical cards
+  ---
+  duration_ms: 6.944269
+  type: 'test'
+  ...
+# Subtest: L01 same-session fill of another historical field cannot rebind the original stock receipt
+ok 79 - L01 same-session fill of another historical field cannot rebind the original stock receipt
+  ---
+  duration_ms: 4.267097
+  type: 'test'
+  ...
+# Subtest: L01 a recovered display clock never borrows a different committed stock generation
+ok 80 - L01 a recovered display clock never borrows a different committed stock generation
+  ---
+  duration_ms: 9.235009
+  type: 'test'
+  ...
+# Subtest: a reconciled zero publication displaces old picks without reviving them after restart
+ok 81 - a reconciled zero publication displaces old picks without reviving them after restart
+  ---
+  duration_ms: 18.361297
+  type: 'test'
+  ...
+# Subtest: current fourteen-rule windows replace prior hits and persist a second zero with changed coverage
+ok 82 - current fourteen-rule windows replace prior hits and persist a second zero with changed coverage
+  ---
+  duration_ms: 88.274348
+  type: 'test'
+  ...
+# Subtest: a delayed positive scan cannot replace a newer positive publication on the same day
+ok 83 - a delayed positive scan cannot replace a newer positive publication on the same day
+  ---
+  duration_ms: 6.129773
+  type: 'test'
+  ...
+# Subtest: stockCard fields show only present flow/caps and label the rest
+ok 84 - stockCard fields show only present flow/caps and label the rest
+  ---
+  duration_ms: 37.580793
+  type: 'test'
+  ...
+# Subtest: stockCard missing fields stay 未判定, never fabricated
+ok 85 - stockCard missing fields stay 未判定, never fabricated
+  ---
+  duration_ms: 0.717821
+  type: 'test'
+  ...
+# Subtest: home command: same-day distribution beside labelled turnover
+ok 86 - home command: same-day distribution beside labelled turnover
+  ---
+  duration_ms: 2.525013
+  type: 'test'
+  ...
+# Subtest: home command missing data stays 未判定
+ok 87 - home command missing data stays 未判定
+  ---
+  duration_ms: 0.407263
+  type: 'test'
+  ...
+# Subtest: pool group folding persists via localStorage-shaped storage
+ok 88 - pool group folding persists via localStorage-shaped storage
+  ---
+  duration_ms: 2.265562
+  type: 'test'
+  ...
+# Subtest: wiring: home cards, locked pools, review date, drawer MA/nine-axis
+ok 89 - wiring: home cards, locked pools, review date, drawer MA/nine-axis
+  ---
+  duration_ms: 4.495171
+  type: 'test'
+  ...
+# Subtest: 1·真实消费链：tshare 经两条四池映射与逐字段挑选到达逐股只读明细
+ok 90 - 1·真实消费链：tshare 经两条四池映射与逐字段挑选到达逐股只读明细
+  ---
+  duration_ms: 39.454872
+  type: 'test'
+  ...
+# Subtest: 2·严格门负例：缺失/非法/零/负 tshare 不补零、不拿流通市值代入
+ok 91 - 2·严格门负例：缺失/非法/零/负 tshare 不补零、不拿流通市值代入
+  ---
+  duration_ms: 12.219976
+  type: 'test'
+  ...
+# Subtest: 3·源码门：五处逐字段挑选纯追加，既有字段与正式阈值逐字保留
+ok 92 - 3·源码门：五处逐字段挑选纯追加，既有字段与正式阈值逐字保留
+  ---
+  duration_ms: 33.873891
+  type: 'test'
+  ...
+# Subtest: 4·口径边界：总市值与流通市值两条独立口径，固定标注且不作为准入
+ok 93 - 4·口径边界：总市值与流通市值两条独立口径，固定标注且不作为准入
+  ---
+  duration_ms: 0.468215
+  type: 'test'
+  ...
+# Subtest: 5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete
+ok 94 - 5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete
+  ---
+  duration_ms: 239.86004
+  type: 'test'
+  ...
+# Subtest: 同一档案的市值偏好仅标注，区间外不移除，跨界显示不被两位小数掩盖
+ok 95 - 同一档案的市值偏好仅标注，区间外不移除，跨界显示不被两位小数掩盖
+  ---
+  duration_ms: 6.549319
+  type: 'test'
+  ...
+1..95
+# tests 95
+# suites 0
+# pass 95
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 942.439931

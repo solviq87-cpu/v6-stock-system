@@ -1,0 +1,127 @@
+{
+  "id": "WB-20261224-23",
+  "phase": "①基线与P0修复",
+  "scope": "修复fayo-task-ledger-validator测试宿主在Windows中文locale下与Python隔离子进程的双向编码不一致；不改228项/50模块工作簿、验证器安全门、断言或1229项总台账",
+  "baseline": {
+    "head": "0f4d2f5af9fd621603751058ebb8ec51d112887f",
+    "headId": "WB-20261224-22",
+    "parent": "122427bb1224814359b745483f83e961b55e22d2",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "python": "3.13.12",
+    "platform": "win32"
+  },
+  "rootCause": {
+    "observedPython": {
+      "stdinEncoding": "gbk",
+      "stdoutEncoding": "gbk",
+      "stderrEncoding": "gbk",
+      "preferredEncoding": "cp936",
+      "utf8Mode": 0
+    },
+    "nodeContract": "测试以UTF-8写入JSON补丁并按UTF-8解码验证器stdout，但原Python命令只有-I/-S，没有显式UTF-8模式",
+    "canonicalFailure": "验证器实际structurePassed=true且errors=[]，但catalogRecords中文键经GBK输出、UTF-8解码后损坏，因此catalogRecords['原60项来源']为undefined，而不是目录缺60项或工作簿结构失败",
+    "mutationFailure": "JSON.stringify产生的中文sheet名按UTF-8进入stdin，Python却按GBK调用json.load(sys.stdin)，导致50模块、228项专业能力、6份合同等键查找失败",
+    "workbookInspection": "ZIP/XML只读探针确认原工作簿含总览、50模块、228项专业能力、原60项来源、历史66与78项目录等真实中文sheet名；工作簿未修改",
+    "classification": "测试宿主与隔离Python子进程的双向locale边界缺陷；canonical字段缺失和变异KeyError是同一编码首因的出站与入站表现，不是两个业务台账缺口"
+  },
+  "before": {
+    "command": "node --test --test-reporter=tap V6_BO/tests/fayo-task-ledger-validator.test.js",
+    "tests": 12,
+    "pass": 2,
+    "fail": 10,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 11750.2834,
+    "canonicalError": "undefined !== 60 at counts.catalogRecords['原60项来源']",
+    "mutationErrors": [
+      "KeyError: '50模块'",
+      "中文sheet名在stdin按错误locale解码后出现损坏键"
+    ],
+    "passingTests": "仅Git子目录身份和独立结构检查两项通过；未把子进程异常计为安全反例按预期拒绝"
+  },
+  "diagnosticProbe": {
+    "commandContract": "python3 -I -S -X utf8用于验证器；-I -S -B -X utf8用于内存ZIP变异器",
+    "catalogRecords": {
+      "20条大陆自主运行": 20,
+      "24章最终UI专项": 24,
+      "36场景": 36,
+      "6份合同": 6,
+      "历史66与78项目录": 78,
+      "原60项来源": 60
+    },
+    "mutationStatus": 0,
+    "zipSignature": "PK",
+    "mutatedBytes": 252403,
+    "sourceBytes": 267997,
+    "fileWrites": false,
+    "note": "首次探针的shell反引号被bash解释而未取得有效结果；修正引用后重跑上述探针，未把失败探针计为验证通过"
+  },
+  "implementation": {
+    "file": "V6_BO/tests/fayo-task-ledger-validator.test.js",
+    "change": "在Python解释器发现、内存工作簿变异、验证器调用及Git版本绑定夹具四处统一加入显式-X utf8；保留-I隔离和原-B/-S参数",
+    "blobBefore": "1f24eae1ebe9e58c89782ad9f0ea30e964b79468",
+    "blobAfter": "f401315e9fbab59fbf7273196007efb66e5b6ea1",
+    "productionFilesChanged": [],
+    "workbookChanged": false,
+    "assertionsRemovedOrRelaxed": 0,
+    "validatorBlobBeforeAndAfter": "84e32ac6300ec6b0a05057dac3390cc0e3663837",
+    "workbookBlobBeforeAndAfter": "7da3911afa8eea0ff4ce32744c9532e97eda6761"
+  },
+  "verification": {
+    "after": {
+      "command": "node --test --test-reporter=tap V6_BO/tests/fayo-task-ledger-validator.test.js",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 27030.9315
+    },
+    "coveredOriginalAssertions": [
+      "canonical 228任务、50模块、100/76/52批次、60/78目录、24章和只读超链接边界",
+      "F12旧模块总数回归及筛选范围、缺失/重复ID、未知状态、批次和总览计数反例",
+      "共享目录ID、消费者引用、必需表头、公式缓存和虚假dimension反例",
+      "外部数据、宏、重复ZIP部件及XML实体载荷失败关闭且不泄露canary",
+      "结构完整不等于经理签收或发布许可；严格模式保持退出2",
+      "工作簿、验证器和复用XML守卫的精确提交绑定及未提交改动/旧SHA拒绝",
+      "Git子目录身份、未跟踪同名副本拒绝、无Git结构检查及固定验收禁止静默降级"
+    ],
+    "syntax": {
+      "nodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "fullSuite": "未在本测试宿主修复后重跑完整npm test；12项定向结果不改写WB-18完整Windows失败汇总",
+    "productionEncoding": "未改变直接调用验证器时的locale行为；本批只让测试子进程显式请求UTF-8，不能外推为所有外部调用方编码已统一"
+  },
+  "unchanged": {
+    "professionalWorkbook": "228项专业能力/50模块结构及其内容均不变",
+    "productionCode": true,
+    "validatorSecurityAndStructurePolicy": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "strategyMarketAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-23独立提交恢复WB-22测试宿主的locale默认行为；先逆序回退后续依赖，保留修前10项失败、修后12/12和Blob不变证据"
+}

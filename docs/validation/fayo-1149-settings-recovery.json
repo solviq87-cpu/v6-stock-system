@@ -1,0 +1,27 @@
+{
+  "scope": "isolated themeMap.json whitespace only",
+  "release": {
+    "command": {
+      "anonymousDenied": true,
+      "queryRejected": 3,
+      "bodyRejected": 0
+    },
+    "update": {
+      "anonymousDenied": true,
+      "queryRejected": 3,
+      "bodyRejected": 5
+    },
+    "publish": {
+      "anonymousDenied": true,
+      "queryRejected": 3,
+      "bodyRejected": 5
+    }
+  },
+  "emptyCommand": true,
+  "queueCreated": false,
+  "lostAck": true,
+  "retry": "SOURCE_CHANGED",
+  "backupPreserved": true,
+  "reloadedRevisionMatches": true,
+  "notifications": 0
+}

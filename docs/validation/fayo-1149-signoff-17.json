@@ -1,0 +1,96 @@
+{
+  "batch": "1149-17",
+  "reviewedCommit": "986bf0e6caff0e68c42a185e67a0edefb14ee5b4",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-breadth-archive.py": "077b9e193efdaa948a03db634bd966c92577991308f13e0c3e5ab4d221182ddd",
+    "V6_BO/tests/research-breadth-scope.test.mjs": "f922775f83bf8fee0f41685d1817371c1a223824fb5768f3c7bcccfcb7b02d22",
+    "V6_BO/public/nova/close-scan-panel.mjs": "c2edcd336065b3bc76ba9fe9f33b23d05d509617dfa202f08b6ccb8c6104a690",
+    "V6_BO/public/nova/market.js": "486313c6387179245584434cdb392da22854b6407c08dfb302db2d8ff05c461b",
+    "V6_BO/public/nova/research.js": "791ddfef571dacdfc0d53fde5a50171016e92773e5509f7b813ea8fd9f757304"
+  },
+  "reviewedAt": "2026-12-21T23:34:33+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "原研究入口读取、规则观察与路由异常边界。板块完整目录、因子值、实时行情、实际策略效果、真机与整卡均不在本批。",
+  "impactReview": "逐项对照原入口和证据。战法采集、自适应读取及交叉风险动作保留，新增报告入口未替换它们。板块、因子读取复用后续冻结入口证据。市场宽度仅修改原台单独动作和收盘分布公共校验，不影响上述动作。",
+  "evidenceSHA256": {
+    "fayo-1149-adaptive-report.json": "0e62820acaf64427b8f8e8cbb2e7825bd4a85d2926c5e158b11f4daed5d22d61",
+    "fayo-1149-factor-display.json": "4706718536c43b18d65f7adb19a848b52209ccc17e87896a103d3d69e097a9a4",
+    "fayo-1149-factors-scope.json": "ae55bc18065dc2bfc2482f45839255fcfb251f8489d2068e3bda62cf60f452b9",
+    "fayo-1149-native-factors.json": "7fa2b6bee242a72d750bfb5231991f09b689ec6489eba5677642f4eb92d495db",
+    "fayo-1149-observe.json": "da5f1d995f1a1c2c037dfeaf42c628a2afccb038bbe3e65794d7ee15e23e4e69",
+    "fayo-1149-risk-archives.json": "f38c989d29eb0499f1bc96aeb6d628fe2468fa0e27346befe19612fb1bd653f4",
+    "fayo-1149-risk-workflow.json": "f5e23b3cb27ac026753f804b2857ac078640e1c26fae0f8c2ce59a368323c017",
+    "fayo-1149-sector-reading.json": "46ff887abd76127b76fc90fb8f6c5307d243a72f1b505ad2cccb7aa056891db2",
+    "fayo-1149-sector153.json": "6d9b4d96e69b0fc414cdbca2f635f3ee40cf860d3ddd79e9e0382aad6291185d",
+    "fayo-1149-sector223.json": "c881dfb814998fbc2d97011346887712d0fb55041d529329d52f8be6e240fb09"
+  },
+  "items": [
+    {
+      "id": "FN081",
+      "subject": "sectorSaved · 读取板块档案 GET /api/research/public-sectors",
+      "group": "C26",
+      "decision": "正式验收",
+      "finding": "原采集页与冻结入口读取已有目录版本。行业及概念两次 503 如实展示，67 只收盘摘录单列。双宽观看隔离，未判完整目录可用。",
+      "evidence": [
+        "fayo-1149-sector223.json",
+        "fayo-1149-sector-reading.json"
+      ]
+    },
+    {
+      "id": "RT081",
+      "subject": "/api/research/public-sectors 路由权限及异常边界 GET E、POST E",
+      "group": "C26",
+      "decision": "正式验收",
+      "finding": "GET、POST 权限和参数拒绝、断线重读、坏档拒绝及原版本回读。明确失败没有升格为目录成功，不签主动采集。",
+      "evidence": [
+        "fayo-1149-sector153.json",
+        "fayo-1149-sector-reading.json",
+        "fayo-1149-sector223.json"
+      ]
+    },
+    {
+      "id": "FN090",
+      "subject": "strategy36Observe · 36规则采集评估 POST /api/research/strategy36/observe",
+      "group": "C29",
+      "decision": "正式验收",
+      "finding": "原战法实验台编辑采集腾讯 002077，研究时点、输入、配置与保存结果可追溯。36 条名称逐一核对，100 个判据中 44 可判、56 缺失，未允许交易。",
+      "evidence": [
+        "fayo-1149-observe.json"
+      ]
+    },
+    {
+      "id": "FN091",
+      "subject": "riskCenter · 风险研究中心 GET /api/research/risk-center",
+      "group": "C09",
+      "decision": "正式验收",
+      "finding": "原研究工作台双宽读取交叉风险，三只历史样本与实时零条分列，未知项不判安全，档案读取未改写。未签实际账户风险结论。",
+      "evidence": [
+        "fayo-1149-risk-workflow.json",
+        "fayo-1149-risk-archives.json"
+      ]
+    },
+    {
+      "id": "FN094",
+      "subject": "adaptiveLatest · 最近自适应研究 GET /api/research/adaptive-latest",
+      "group": "C21",
+      "decision": "正式验收",
+      "finding": "原策略页读取 600519 腾讯 120 根未复权历史报告。核对归档版本和摘要，异常档案 422、断线清旧及恢复，不签训练或实盘效果。",
+      "evidence": [
+        "fayo-1149-adaptive-report.json"
+      ]
+    },
+    {
+      "id": "RT080",
+      "subject": "/api/research/public-factors 路由权限及异常边界 POST E",
+      "group": "C21",
+      "decision": "正式验收",
+      "finding": "原因子计算路由拒绝匿名、观看及错误输入。双宽核对原档与旧回执隔离，断线后手动恢复，不自动重发。八个因子值仍未知。",
+      "evidence": [
+        "fayo-1149-factors-scope.json",
+        "fayo-1149-factor-display.json",
+        "fayo-1149-native-factors.json"
+      ]
+    }
+  ]
+}

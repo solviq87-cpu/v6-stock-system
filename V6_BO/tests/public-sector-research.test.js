@@ -46,6 +46,8 @@ test('explicit selections persist and automatically reuse; current and daily rec
     assert.equal(first.current.provider, 'eastmoney-current-board-members'); assert.equal(first.current.sectorCurrent.marketChangePct, null);
     assert.equal(first.overlap.length, 1); assert.equal(first.overlap[0].jaccard, 1);
     const firstFile = path.join(root, 'snapshots', '000001.json'), before = fs.readFileSync(firstFile);
+    assert.equal(first.current.snapshotHash, JSON.parse(before).snapshotHash);
+    assert.equal(first.current.recordedAt, JSON.parse(before).recordedAt);
     const later = provider(BASE + 1000), second = await capture(root, {}, later);
     assert.deepEqual(later.calls[0].boards, first.selection); assert.equal(second.historyCoverage.observedVersions, 2);
     assert.equal(second.historyCoverage.frozenDailyCount, 1); assert.equal(second.historyCoverage.repeatedSameDayObservations, 1);
@@ -185,4 +187,37 @@ test('supplier same-day quotes on an explicitly closed session cannot create dai
     assert.equal(r.historyCoverage.rejectedDailyEvidence[0].reason, 'calendar-session-closed');
     assert.equal(r.overlap.length, 1);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('failed directory refresh retains selected evidence separately and exposes only bounded diagnostics',async()=>{
+ const root=setup();
+ try{
+  const old=await capture(root,{boards:BOARDS},provider(BASE));
+  const failed=await capture(root,{directoryOnly:true},provider(BASE+1000,{fail:true}));
+  assert.deepEqual(failed.current,old.current);
+  assert.notEqual(failed.current.snapshotHash,failed.directoryObservation.snapshotHash);
+  assert.ok(failed.current.recordedAt<failed.directoryObservation.recordedAt);
+  assert.deepEqual(failed.selection,old.selection);
+  assert.deepEqual(failed.catalogueFailures.map(f=>f.category).sort(),['concept','industry']);
+  assert.ok(failed.catalogueFailures.every(f=>f.httpStatus===503&&f.reason==='http-error'));
+  assert.deepEqual(read(root,{now:BASE+1000}).catalogueFailures,failed.catalogueFailures);
+  assert.deepEqual(read(root,{now:BASE}).catalogueFailures,[]);
+  const next=await capture(root,{directoryOnly:true},provider(BASE+2000));
+  assert.deepEqual(next.catalogueFailures,[]);
+  assert.deepEqual(next.current,old.current);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('FN082 a later member response cannot legitimize a quote received before its source clock',async()=>{
+ const root=setup();
+ try{
+  const deps=provider(BASE),fetch=deps.fetchBoards;
+  deps.fetchBoards=async(...args)=>{
+   const snapshot=await fetch(...args);
+   snapshot.boards[0].provenance.quoteObservedAt=snapshot.boards[0].quoteAt-1;
+   return snapshot;
+  };
+  await assert.rejects(capture(root,{boards:BOARDS},deps),/报价时点/);
+  assert.equal(read(root,{now:BASE}).archiveUsage.observations,0);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
 });

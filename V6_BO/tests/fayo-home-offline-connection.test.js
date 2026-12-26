@@ -42,3 +42,13 @@ test('new shell cache purges earlier fixed-reference cache, leaves unrelated cac
 test('public versioned app and CSS remain present, no API or credentials in precache',async()=>{
  const w=worker();await w.lifecycle('install');assert.ok(w.installed.includes('/nova/app.js?v=20261217ao-unified-acceptance1'));assert.ok(w.installed.includes('/nova/fayo.css?v=20261217ao-unified-acceptance1'));assert.ok(w.installed.every(x=>!/^\/(api|srcpkg)\//.test(x)));assert.ok(w.installed.every(x=>![...new URL(x,origin).searchParams.keys()].some(k=>/token|auth|password|sharecode|secret|credential/i.test(k))));
 });
+
+test('the radar receiver contract is present on first offline navigation',async()=>{
+ const w=worker();await w.lifecycle('install');
+ const url='/nova/radar-card-check.mjs';
+ assert.match(fs.readFileSync(path.join(root,'nova/opportunity-radar.js'),'utf8'),/from '\.\/radar-card-check\.mjs'/);
+ assert.equal(w.installed.filter(x=>x===url).length,1);
+ w.offline();const response=await w.get(url);
+ assert.equal(response.status,200);
+ assert.equal(await response.text(),fs.readFileSync(path.join(root,url.slice(1)),'utf8'));
+});

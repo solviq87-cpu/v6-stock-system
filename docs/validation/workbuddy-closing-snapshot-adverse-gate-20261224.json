@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-63",
+  "workItem": "收盘快照 reference 行级门接入既有 marketEvidenceAdverse，阻断撤回/失效/模拟等不利来源声明进入当日 K 线重建",
+  "capturedAt": "2026-12-24T16:14:13+08:00",
+  "baselineHead": "b252e43",
+  "scope": "仅改 V6_BO/src/server/closing-snapshot-reference.js、V6_BO/tests/closing-snapshot-reference.test.js，并新增本证据文件。当前 HEAD 为 b275451（仅文档提交，代码同 b252e43）。同一 stocks_snapshot.json 的版本身份由 V6_BO/src/server/market-snapshot-runtime.js:74-75 与 V6_BO/src/server/exchange-roster.js:446-453 绑定，本修复不改身份绑定、不改时钟/重复项判定、不改正式权重、预算、预注册或历史冻结档。",
+  "rootCause": "V6_BO/src/server/closing-snapshot-reference.js:50-53（HEAD 版本）的行级只读判定只拒 quoteFreshness==='stale'、sourceConflict/quoteSourceConflict/conflict，未覆盖 marketEvidenceAdverse 所列 retracted/withdrawn/revoked/invalidated/superseded/expired、simulated/synthetic/fixture/mock/testSample、各类 *At 时间戳以及 evidenceStatus/quoteStatus 不利枚举；对照 V6_BO/src/core/market-display-snapshot.js:49-61 的 adverseIdentityDeclaration。带撤销或模拟标记但价格时钟合法的行仍进入 closing reference map。",
+  "consumer": "V6_BO/em.js:1346-1349 _snapRefMap() 惰性加载 closingReference(path.join(__dirname,'stocks_snapshot.json'))；em.js:1464 guardDayRow 与 em.js:1538 缺当日行补行路径取 map.get(code)；em.js:1352 _refVolumeInKlineUnit 把快照 volume 换算成 K 线单位，参与当日 K 线重建（em.js:1335-1343 注释与 _dayGuard 计数）。em.js:1538 后另有 quoteFreshness/conflict/sourceConflict 复核，但不覆盖本批不利声明，故缺口在 reference 层闭合。",
+  "modules": [
+    {
+      "id": "WB-63-A",
+      "workItem": "行级只读判定复用既有不利来源声明引擎",
+      "consumer": "closingReference() 的 for(const row of rows) 逐行 continue 判定，输出到 cached.map，供 em.js 两个日行守卫消费。",
+      "implementation": "V6_BO/src/server/closing-snapshot-reference.js:6 增加 const {marketEvidenceAdverse}=require('../core/market-evidence-quality')；:54-55 在既有时钟/身份/冲突判定之后追加 marketEvidenceAdverse(row) 到同一 continue 条件。使用默认 historical=false（这些是带 quoteAt/receivedAt 的行情行，不是历史数据集回执），不新增第二套引擎、阈值或枚举。",
+      "before": "HEAD 版本下 write([{...row,retracted:true}]) 或 {...row,simulated:true} 后 read(at) 返回含该行的 Map（红例首错 Map(1){'600036'=>...}）。",
+      "after": "带不利声明的行被跳过，若 rows 全被拒则 cached.map=null、read(at)===null；干净行、显式 false 声明与既有重复项/三手数比对行为不变；同一批次其它干净 code 与更精确的干净重复项不受牵连。",
+      "test": "V6_BO/tests/closing-snapshot-reference.test.js 追加 3 个用例（第 5、6、7 项）：28 组不利声明参数化（retracted/withdrawn/revoked/invalidated/superseded/expired、simulated/synthetic/fixture/mock/testSample、retractedAt/withdrawnAt/.../quoteExpiredAt、evidenceStatus:'conflict'/'conflicting'/'retracted'/'simulated'、quoteStatus:'expired'/'mock'）逐例断言 read(at)===null；干净正例与显式 false；混合批次与重复项不被污染。既有 4 个用例断言语义未改。"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD:V6_BO/src/server/closing-snapshot-reference.js 覆盖工作区跑红，再由临时副本 cp 恢复修复版跑绿；恢复后用 grep 确认修复版在工作区",
+      "before": "node --test V6_BO/tests/closing-snapshot-reference.test.js：7 项 5 通过 2 失败 0 skipped，失败编号 not ok 5、not ok 7；not ok 5 首例错误为「不利声明 {\"retracted\":true} 不应进入 reference」且实际为 Map(1)，not ok 7 为 true !== false",
+      "after": "7 项 7 通过 0 失败 0 skipped（编号 1～7 全 ok）"
+    },
+    "adjacent": "定向组合 A（closing-snapshot-reference + cloud-market-consumer-integration、cloud-market-publication、cloud-market-uncertain-recovery、market-batch-evidence、product-market-scope、research-publication、fayo-research-observation-render 共 8 文件）：修复版 102/102 通过 0 失败 0 skipped；以 HEAD 版本覆盖生产文件跑其中 7 个既有相邻文件为 95/95 通过 0 失败 0 skipped，共享的 95 项结果一致。定向组合 B（closing-card-snapshot、closing-pool-archive、boot-snapshot-recovery、market-display-snapshot、market-snapshot-quote-time、eastmoney-snapshot-clock-integrity）：修复版 74 项 68 通过 6 失败 0 skipped，失败编号 12、13、15、21、26、28；HEAD 基线同为 74 项 68 通过 6 失败 0 skipped，失败编号逐条一致（Windows 既有环境门，条件跳过 0 项、不计通过）。",
+    "projectCheck": "npm --prefix V6_BO run check 通过，输出 failures=[]；git diff --check 退出码 0；node --check V6_BO/src/server/closing-snapshot-reference.js 与 V6_BO/tests/closing-snapshot-reference.test.js 均通过",
+    "fullRegression": "未执行；未跑全量测试、未安装依赖、未提交或推送"
+  },
+  "tradeoffs": [
+    "沿用 marketEvidenceAdverse 默认 historical=false：不把 readOnlyBackup/complete/closed/final 等历史回执专属字段套到行情行上，避免改变干净行与既有正例行为",
+    "既有 quoteFreshness==='stale' 与 sourceConflict/quoteSourceConflict/conflict 判定保留（与 marketEvidenceAdverse 部分重叠），以最小改动保持原有语义和短路顺序",
+    "只在行级 continue 处加门，不扩大到文件级 at/snapshotVersion/generation 判定，也不改 chooseDuplicate 的三手数比对逻辑"
+  ],
+  "boundaries": {
+    "environmentGates": "组合 B 的 6 个既有 Windows 环境门失败（编号 12/13/15/21/26/28）修前修后与 HEAD 基线完全一致，按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 集中登记保留；0 条件跳过，不计通过；未重试网络、未安装依赖、未跑全量回归",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值/枚举，不改 market-snapshot-runtime.js、exchange-roster.js、em.js 及任何并行代理独占文件",
+      "不改正式策略权重、风险门、试验预算、预注册、历史冻结档，不改 snapshotVersionOf 身份绑定与 assertMarketSnapshotRecoverable 可恢复性判定"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/src/server/closing-snapshot-reference.js 的两行改动（require 与 continue 条件）即可恢复旧行为；测试文件与本证据文件为新增/追加，独立回退。不涉及历史档案、账户、通知或部署。"
+}

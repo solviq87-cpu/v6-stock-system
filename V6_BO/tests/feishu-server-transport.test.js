@@ -72,6 +72,7 @@ function fixture(){
       if(name==='node:perf_hooks')return {performance:{now:()=>f.time}};
       if(name==='./src/server/feishu-delivery-audit')return require('../src/server/feishu-delivery-audit');
       if(name==='./src/server/feishu-archive-admission')return require('../src/server/feishu-archive-admission');
+      if(name==='./src/server/settings-paths')return require('../src/server/settings-paths');
       if(name==='./src/core/notification-delivery-view')return require('../src/core/notification-delivery-view');
       throw Error('unexpected module/network request: '+name);
     }};

@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "revision": 0,
+      "private": false,
+      "public": false,
+      "http503Cleared": true,
+      "cancel": true,
+      "reread": true
+    },
+    {
+      "width": 390,
+      "revision": 0,
+      "private": false,
+      "public": false,
+      "http503Cleared": true,
+      "cancel": true,
+      "reread": true
+    }
+  ],
+  "viewerDenied": 403,
+  "writes": [],
+  "notifications": 0,
+  "errors": []
+}

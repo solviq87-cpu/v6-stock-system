@@ -17,8 +17,7 @@ async function geometry(page,label){
  return {label,...value};
 }
 async function destination(page,width,name){
- if(width<768)await page.locator('.fy-dock').getByRole('button',{name:'全部',exact:true}).click();
- else await page.getByRole('button',{name:'搜索股票与功能',exact:true}).click();
+ await page.getByRole('button',{name:'搜索股票与功能',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'全局搜索',exact:true});await dialog.waitFor();
  await dialog.getByRole('button',{name,exact:true}).click();
 }

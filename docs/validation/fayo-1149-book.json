@@ -1,0 +1,36 @@
+{
+  "scope": "temporary-declaration-only",
+  "brokerVerified": false,
+  "canTrade": false,
+  "inputs": [
+    {
+      "code": "000001",
+      "cost": 11.7,
+      "quoteAt": 1797581700000
+    },
+    {
+      "code": "600519",
+      "cost": 1516.44,
+      "quoteAt": 1797581693000
+    },
+    {
+      "code": "600000",
+      "cost": 10.41,
+      "quoteAt": 1797581689000
+    }
+  ],
+  "actions": [
+    "add",
+    "update",
+    "mute",
+    "setlocked",
+    "lock",
+    "add",
+    "add",
+    "remove",
+    "removeMany"
+  ],
+  "muted": true,
+  "restored": 2,
+  "cancelled": true
+}

@@ -203,9 +203,23 @@ function validKey(key) {
 // into a current-session snapshot. State/mobile retain their per-field dates.
 function candidateCaptureEligible(kind, value, sourceDay, now) {
   if (kind === 'state' || kind === 'mobile') return true;
-  if (!value || typeof value !== 'object' || value.locked || value.needAuth ||
+  if (kind === 'quant' && value?.scanCoverage?.zeroHitsVerified === true) {
+    const c = value.scanCoverage;
+    if (value.board !== 'all' || value.count !== 0 || !Array.isArray(value.items) || value.items.length ||
+        value.completeForScope !== true || c.completeForScope !== true || value.hasMore || value.nextCursor ||
+        value.stockSnapshotAt !== c.stockSnapshotAt || value.stockSnapshotVersion !== c.stockSnapshotVersion ||
+        !Number.isSafeInteger(value.asOf) || value.stale || value.withdrawn || value.conflict || value.partial ||
+        !require('./candidate-scan-coverage').quantCoverage(c, value.totalScanned, c.rule5 === 'available', 0)?.zeroHitsVerified)
+      return false;
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value) || value.locked || value.needAuth ||
       value.error || value.ok === false || value.freezeUnavailable) return false;
-  if (value.pending === true || value.computing === true ||
+  // A live wash-trend board fallback carries the all-market list. It is a
+  // presentation choice and must never replace an exact board receipt.
+  if (value.boardFallback === true || value.frozen === true || value.displayOnly === true ||
+      value.marketFrozen === true || value.snapshotRetained === true ||
+      value.isSnapshot === true || value.historicalStrategyArchive === true ||
+      value.pending === true || value.computing === true ||
       ['computing','pending','busy','loading','retrying','unavailable','error','held','stale','failed','locked'].includes(String(value.status || '').toLowerCase()) ||
       value.repairStatus === 'evaluation-unavailable' ||
       /^(行情未就绪|计算异常[：:]|正在计算|全市场行情已更新，等待)/.test(String(value.note || ''))) return false;
@@ -220,7 +234,28 @@ function candidateCaptureEligible(kind, value, sourceDay, now) {
     if (at == null) continue;
     if (!Number.isSafeInteger(at) || at <= 0 || at > now || dayOf(at) !== sourceDay) return false;
   }
+  if (value.stockSnapshotAt != null && value.asOf != null && value.stockSnapshotAt > value.asOf) return false;
   return true;
+}
+
+// Use producer clocks for ordering. A late HTTP completion is not a new scan.
+function candidateTime(value) {
+  return value?.asOf ?? value?.generatedAt ?? value?.stockSnapshotAt ?? null;
+}
+function candidateRegresses(previous, next, encoded) {
+  if (previous.stockSnapshotAt != null &&
+      (next.stockSnapshotAt == null || next.stockSnapshotAt < previous.stockSnapshotAt)) return true;
+  const before = candidateTime(previous), after = candidateTime(next);
+  if (before != null && (after == null || after < before)) return true;
+  if (before != null && before === after) {
+    // Accept a fuller projection of the same scan, never a cache timestamp refresh.
+    if (previous.completeForScope === true && next.completeForScope !== true) return true;
+    if (previous.stockSnapshotAt === next.stockSnapshotAt &&
+        previous.stockSnapshotVersion && next.stockSnapshotVersion &&
+        previous.stockSnapshotVersion !== next.stockSnapshotVersion) return true;
+    if (JSON.stringify(previous) === encoded) return true;
+  }
+  return false;
 }
 
 function createClosingCardSnapshot({
@@ -250,14 +285,22 @@ function createClosingCardSnapshot({
     for (const [key, e] of Object.entries(data.entries))
       if (
         validKey(key) &&
-        Number.isSafeInteger(e.capturedAt) &&
+        Number.isSafeInteger(e?.capturedAt) &&
         e.capturedAt > 0 &&
         beforeClose(e.capturedAt) &&
         dayOf(e.capturedAt) === e.day &&
         e.value &&
-        typeof e.value === 'object'
-      )
-        saved[key] = { ...e, value: selectPayload(key.split(':')[0], e.value, e.capturedAt) };
+        typeof e.value === 'object' && !Array.isArray(e.value) &&
+        (e.value.board === undefined || e.value.board === key.split(':')[1]) &&
+        candidateCaptureEligible(key.split(':')[0], e.value, e.day, e.capturedAt)
+      ) {
+        try {
+          saved[key] = { ...e, value: selectPayload(key.split(':')[0], e.value, e.capturedAt) };
+        } catch {
+          // One malformed card must not drop the rest of a valid archive.
+          onError('closing-card-snapshot-entry');
+        }
+      }
   } catch (e) {
     if (e.code !== 'ENOENT') onError('closing-card-snapshot-read');
   }
@@ -310,16 +353,18 @@ function createClosingCardSnapshot({
       return false;
     if (
       value.board !== undefined &&
-      value.board !== key.split(':')[1] &&
-      value.boardFallback !== true
+      value.board !== key.split(':')[1]
     )
       return false;
     const kind = key.split(':')[0];
     if (!candidateCaptureEligible(kind, value, sourceDay, now)) return false;
     const next = selectPayload(kind, value, now);
-    if (Buffer.byteLength(JSON.stringify(next)) > 2 * 1024 * 1024) return false;
+    const encoded = JSON.stringify(next);
+    if (Buffer.byteLength(encoded) > 2 * 1024 * 1024) return false;
     const old = saved[key];
     if (old?.capturedAt > now) return false;
+    if (old?.day === sourceDay && kind !== 'state' && kind !== 'mobile' &&
+        candidateRegresses(old.value, next, encoded)) return false;
     if (
       old?.day === sourceDay &&
       old.value.asOf === next.asOf &&
@@ -333,7 +378,9 @@ function createClosingCardSnapshot({
         if (
           Array.isArray(next[rows]) &&
           !next[rows].length &&
-          old.value[rows]?.length
+          old.value[rows]?.length &&
+          !(rows === 'items' && key === 'quant:all' && next.scanCoverage?.zeroHitsVerified === true &&
+            next.asOf > old.value.asOf && next.stockSnapshotAt > old.value.stockSnapshotAt)
         )
           return false;
     saved[key] = { day: sourceDay, capturedAt: now, value: next };
@@ -352,6 +399,7 @@ function createClosingCardSnapshot({
         marketFrozen: true,
         isSnapshot: true,
         snapshotRetained: true,
+        ...(['shortline:all','preseal:all'].includes(key)&&e.value.freezeUnavailable==null?{freezeUnavailable:false}:{}),
         snapshotDay: e.day,
         snapshotCapturedAt: e.capturedAt,
         canTrade: false,
@@ -411,7 +459,7 @@ function createClosingCardSnapshot({
     for (const [kind, job] of Object.entries(jobs || {})) {
       if (!warmKinds.has(kind) || typeof job !== 'function') continue;
       const key = kind+':all', current = currentEntry(key);
-      if (current && (!final || current.capturedAt >= finalStart)) continue;
+      if (current && (!final || (candidateTime(current.value) ?? 0) >= finalStart)) continue;
       let record = warmAttempts.get(kind);
       if (!record) { record = {pending:false,early:{count:0,last:0},final:{count:0,last:0}}; warmAttempts.set(kind,record); }
       const attempt = record[phase];
@@ -433,6 +481,7 @@ function createClosingCardSnapshot({
 }
 module.exports = {
   createClosingCardSnapshot,
+  candidateTime,
   latestIndexObservations,
   beforeClose,
   closeDisplayDay,

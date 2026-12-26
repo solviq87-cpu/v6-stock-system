@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('http');
+const path = require('node:path');
 const { AsyncLocalStorage } = require('async_hooks');
 const { decorateQuantPicksResponse } = require('./forward-tracking-projection');
 
@@ -52,6 +53,15 @@ function createDashboardServer({ handle, sameOriginOk, bodyLimit, onListen, port
     };
     const dispatch = (body) => {
       try {
+        // WB-126 · 绯曜 FAYO 正式只读入口：挂在真实 HTTP 基础设施层的调用链上。
+        // 鉴权不做第二套实现，由 fayo-integration-runtime 用主链 handle 的
+        // 同一 token / 只读 / requireEditor 门禁做真实探针；仅 GET、只读、不写盘。
+        const fayoEntry = require('../core/fayo-integration-runtime.cjs');
+        if (fayoEntry.ROUTES.includes(u.pathname)) {
+          // WB-129：serveEntry 在同一 dispatch / 同一 handle 上真实执行业务链消费者探针，
+          // 需等真实回执回来再回包；错误仍走原有 fail() 统一出口。
+          return Promise.resolve(fayoEntry.serveEntry({ req, res, u, body, handle, root: path.resolve(__dirname, '../..') })).catch(fail);
+        }
         // Only decorate the existing authorized, successful stock result response.
         // No new route or write access; disabled unless explicitly configured.
         if (req.method === 'GET' && u.pathname === '/api/quant-picks' && forwardTrackingFile)

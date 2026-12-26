@@ -1,0 +1,69 @@
+{
+  "disposableAuthSetupHooks": 2,
+  "inputHash": "7dd2b4bf1ce87532a518e5ff5cbd13642fe60dfde1db455b5772dcf511c8042b",
+  "source": "tencent",
+  "packHash": "dd2d2e2c924b6cff99cd16bb3670bb59faa01097b4909a7cbfaf106afe8c4ff9",
+  "version": "1.0.0",
+  "pages": [
+    {
+      "width": 1440,
+      "runId": "533afd2bd84e18f0f66552985e88725b50e8387aa12a92e02936fd565dddbb97",
+      "items": [
+        {
+          "symbol": "600000",
+          "score": 0,
+          "passed": false,
+          "strategyHash": "f8de43c1e7ae190dc9f5c15d77d4b28fae3903c22818f5182db4e2f90aaeb2be",
+          "patternHash": "316ec39f017f2fb4883f31ed4a2f05ba5626a29b1452ffde860fe5b2c6797d80"
+        },
+        {
+          "symbol": "600519",
+          "score": 0,
+          "passed": false,
+          "strategyHash": "7e04696c17a45c3a2a74476cfa6b25439c254b38249b10d617430137bced6b8e",
+          "patternHash": "06e460011380754f83558c51f19463cd8da855c1178ca9dfb6830abe3f0da168"
+        }
+      ],
+      "parameterHash": "d900f232e0f14e8c8d34dbf531cacec86d0894b174fa9548dad48c2e44a2c14f",
+      "strategies": 5,
+      "rules": 14,
+      "denied": [
+        "anonymous",
+        "viewer"
+      ],
+      "stored": true,
+      "bothPages": true
+    },
+    {
+      "width": 390,
+      "runId": "1e840d4a1fa37bfd37b64bd6c2df3f9d0626438adcb125ca64f97c2e6c5ba97b",
+      "items": [
+        {
+          "symbol": "600000",
+          "score": 0,
+          "passed": false,
+          "strategyHash": "f8de43c1e7ae190dc9f5c15d77d4b28fae3903c22818f5182db4e2f90aaeb2be",
+          "patternHash": "316ec39f017f2fb4883f31ed4a2f05ba5626a29b1452ffde860fe5b2c6797d80"
+        },
+        {
+          "symbol": "600519",
+          "score": 0,
+          "passed": false,
+          "strategyHash": "7e04696c17a45c3a2a74476cfa6b25439c254b38249b10d617430137bced6b8e",
+          "patternHash": "06e460011380754f83558c51f19463cd8da855c1178ca9dfb6830abe3f0da168"
+        }
+      ],
+      "parameterHash": "d900f232e0f14e8c8d34dbf531cacec86d0894b174fa9548dad48c2e44a2c14f",
+      "strategies": 5,
+      "rules": 14,
+      "denied": [
+        "anonymous",
+        "viewer"
+      ],
+      "stored": true,
+      "bothPages": true
+    }
+  ],
+  "pushCalls": 0,
+  "originalAfterRestartAndConfigChange": true
+}

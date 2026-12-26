@@ -1,0 +1,17 @@
+import test from "node:test";import assert from "node:assert/strict";
+import * as M from "../muse-takeover/batch2-modules.mjs";
+test("ids 55",()=>{assert.equal(Object.values(M.BATCH2_IDS).flat().length,55)});
+test("dedupe+freshness",()=>{assert.equal(M.dedupeMoves([{code:"600000",type:"a",at:"2026-12-18T10:00:00"},{code:"600000",type:"a",at:"2026-12-18T10:01:00"}]).length,1);
+ assert.equal(M.moveFreshness("bad","2026-12-18T10:00:00"),"unknown");
+ assert.equal(M.moveFreshness("2026-12-18T11:00:00","2026-12-18T10:00:00"),"future")});
+test("pool missing not zero",()=>{assert.equal(M.poolState({freezeUnavailable:true}).count,null);
+ assert.equal(M.poolState({rows:[]}).count,0);assert.equal(M.poolState({}).state,"unknown")});
+test("evidence unknown not miss",()=>{const r=M.judgeEvidence([{id:"a",value:null,threshold:1},{id:"b",value:2,threshold:1}]);
+ assert.equal(r[0].status,"unknown");assert.equal(M.combineEvidence(r),"unknown")});
+test("bars anti-cross missing volume null",()=>{const v=M.validateBars([{code:"000001",date:"2026-12-18",open:1,high:2,low:1,close:2},{code:"600000",date:"2026-12-18",open:1,high:2,low:1,close:2}],"600000");
+ assert.equal(v.bars.length,1);assert.equal(v.bars[0].volume,null)});
+test("receipt terminal no rollback",()=>{assert.equal(M.receiptTransition("read","sent").ok,false);
+ assert.equal(M.receiptTransition("sent","sent").idempotent,true)});
+test("ui states distinct + accept",()=>{assert.equal(M.uiState({rows:null}),"missing");
+ assert.equal(M.uiState({rows:[]}),"empty");assert.equal(M.uiState({permission:false}),"noPermission");
+ assert.equal(M.acceptResponse({id:1,code:"600000"},{id:1,code:"000001"}),false)});

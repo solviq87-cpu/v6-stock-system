@@ -226,3 +226,14 @@ test('原141 B02/B03/B06/B07：双源数值相同不能洗白根、证券或任�
  const a=feed('provider-A'),b=feed('provider-B');b.stocks[0].bars[0].sourceConflict=false;
  assert.equal(compareMarketFeeds(a,b).consensus,true);
 });
+
+test('small daily totals accept 300 shares inclusive, not 301 or a disputed decision',()=>{
+ const a=amountFeed('provider-A'),b=amountFeed('provider-B'),bar=b.stocks[0].bars[0];
+ a.stocks[0].bars[0].volume=30000;bar.volume=30300;
+ assert.equal(compareMarketFeeds(a,b).consensus,true);
+ bar.volumeSensitive=true;
+ assert.equal(compareMarketFeeds(a,b).consensus,false);
+ delete bar.volumeSensitive;
+ bar.volume++;
+ assert.equal(compareMarketFeeds(a,b,{volumeTolerancePct:100}).consensus,false);
+});

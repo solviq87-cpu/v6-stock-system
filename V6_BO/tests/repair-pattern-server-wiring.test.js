@@ -130,7 +130,7 @@ function fixture({stocks = [stock()], tracked = [], newsBlocked = false, primary
     const result = actualRelay(...args); calls.relay.at(-1).result = result; return result;
   };
   vm.runInContext([productionFunction('capTooSmall'), productionFunction('repairHistoryInput'), productionFunction('washTrendScan'),
-    productionFunction('nextPlanUniverse')].join('\n'), context);
+    productionFunction('boardHeight'),productionFunction('nextPlanUniverse')].join('\n'), context);
   return {context, state, calls, runtime, bars,
     scan: () => context.washTrendScan({force: true}),
     nextPlan: () => context.nextPlanUniverse(),
@@ -158,6 +158,39 @@ function attachDependentDraft(x, signal) {
   x.state.nextplan = {plan: {repairResearch: {drafts: [draft], updates: []}}};
   return draft;
 }
+
+test('next-day plan scores only a bound closing receipt or verified dated funds', async () => {
+  const close=Date.parse(day+'T15:00:00+08:00');
+  const receipt={priceBasis:'unadjusted',quoteSource:'eastmoney',quoteAt:close,receivedAt:close+2000,
+    mainInflow:2e7,mainPct:2,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+    fundsUnit:'CNY',fundsSourceTimestamp:close,fundsRetrievedAt:close+2000};
+  const original=stock(receipt);
+  const untimed=stock({...receipt,code:'600002',fundsSourceTimestamp:null});
+  const dated=stock({...receipt,code:'600003',mainInflow:null,quoteAt:close+2700000,receivedAt:close+2701000});
+  const x=fixture({stocks:[original,untimed,dated]});
+  x.advance(6*60*60000);
+  x.state.ztPool=[original,untimed,dated];
+  x.state.ztDay=day;
+  const bars=[...x.bars,{...x.bars.at(-1),date:day,knownAt:close+1200000}];
+  x.state.fundDays=new Map([[dated.code,[{date:day,code:dated.code,source:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+    fundsUnit:'CNY',retrievedAt:close+1200000,main:2e7,super:1e7,big:1e7,mid:-1e7,small:-1e7}]]]);
+  const NP=serverRequire('./nextplan'), inputs=[];
+  Object.assign(x.context,{
+    NP:{...NP,buildPlan(universe,options){inputs.push(...universe);return NP.buildPlan(universe,options);}},
+    em:{pool:(rows,worker)=>Promise.all(rows.map(worker))}, klineRows:async()=>bars,
+    themeStrengthOf:()=>({theme:'电子',sectorZT:0,inflowSum:null}),
+    researchQuoteFields:row=>row,nextTradeDay:()=> '2026-12-01',staleMark(){},marketReady:()=>true
+  });
+  vm.runInContext(productionFunction('computeNextPlan'),x.context);
+  await x.context.computeNextPlan(80);
+  const byCode=new Map(inputs.map(input=>[input.stock.code,input]));
+  const evaluate=code=>NP.evaluate(byCode.get(code),{allowLimitUp:true});
+  assert.equal(evaluate(untimed.code).dims.资金,0);
+  assert.equal(byCode.get(untimed.code).stock.mainInflow,null);
+  assert.equal(evaluate(original.code).dims.资金,8);
+  assert.equal(evaluate(dated.code).dims.资金,10);
+  assert.equal(byCode.get(dated.code).fundDays.length,1);
+});
 
 test('actual retained unadjusted evidence reaches a bounded original planner draft and later withdrawal', async t => {
   const x = fixture({stocks: [stock({price: 13.7, turnover: 6, mainInflow: 2e7})]});
@@ -192,6 +225,7 @@ test('actual retained unadjusted evidence reaches a bounded original planner dra
   x.state.ztPool = Array.from({length: 80}, (_, index) => stock({code: String(601000 + index), mainInflow: 2e7}));
   x.state.sectors = [{name: '电子', pct: 3}];
   x.state.fundDays = new Map([['600001', observedRows.slice(-3).map(row => ({date: row.date,
+    code:'600001',source:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:initialTime-2000,
     main: 2e7, super: 1e7, big: 1e7, mid: -1e7, small: -1e7}))]]);
   const NP = serverRequire('./nextplan'), planCalls = [];
   Object.assign(x.context, {
@@ -663,6 +697,8 @@ test('confirmation regression uses the original correction priority and only byp
       }, options: {repairPatternEvent: {eventId: pending.eventId}}};
     }
   } : originalRequire(id);
+  await x.context.washTrendScan({interactive:true,force:true});
+  assert.equal(x.calls.push.length,0,"a page cannot flush even priority corrections");
   await x.scan();
   const sent = x.calls.push.map(([, , options]) => options.repairPatternEvent?.eventId).filter(Boolean);
   assert.equal(sent.length, 3);
@@ -761,4 +797,98 @@ test('real candidate and plan projections preserve explicit quote identity and b
       assert.equal(x.calls.push.length, 0);
     }
   }
+});
+
+test('wash screens count missing sector and quote once, never as cold or zero-hit',async()=>{
+ const x=fixture({stocks:[stock(),stock({code:'600002',turnover:null})],
+  extra:{sectorHeat:()=>({unknown:true,hot:false,rank:null})}});
+ const d=await x.scan();
+ assert.equal(d.washCoverage.unjudged,2);
+ assert.equal(d.washCoverage.reasons.sector,1);
+ assert.equal(d.washCoverage.reasons.quote,1);
+ assert.equal(d.nCold,0);assert.equal(d.count,null);
+ assert.equal(d.completeForScope,false);assert.equal(x.calls.klines.length,0);
+});
+test('wash screens distinguish absent, observation-only and reported negative main funds',async()=>{
+ for(const data of [null,{today:0},{today:0,mainPct:0},{today:3e6,mainPct:2}]){
+  const observation=data?.today>0;
+  const x=fixture({extra:{klineFlowOf:async()=>({data,observation})}});
+  const d=await x.scan();
+  const known=data?.mainPct===0;
+  assert.equal(d.washCoverage.reasons.funds,known?0:1);
+  assert.equal(d.scanned,known?1:0);
+  assert.equal(d.count,known?0:null);assert.equal(d.items.length,0);
+ }
+});
+test('expired base quote never enters wash ranking or depresses the market average',async()=>{
+ const x=fixture({stocks:[stock({quoteAt:initialTime-600001,pct:-4})]});
+ const d=await x.scan();
+ assert.equal(d.washCoverage.reasons.quote,1);
+ assert.equal(d.count,null);assert.equal(x.calls.klines.length,0);
+});
+
+test('wash rechecks missing sector evidence without a new quote and rejects detached limit groups',async()=>{
+  const row={code:'600003',sector:'电子'};
+  const x=fixture({stocks:[stock(),stock({code:'600002'})],extra:{
+    sectorRankMap:()=>new Map(),sectorOfStock:s=>s.code==='600002'?'未知':'电子'
+  }});
+  vm.runInContext(productionFunction('sectorHeat'),x.context);
+  Object.assign(x.state,{ztDay:'20200101',ztPool:[row],ztBySector:{电子:[row]}});
+  const first=await x.scan();
+  assert.equal(first.washCoverage.reasons.sector,2);
+  assert.deepEqual({...first.washCoverage.sectorGaps},{membership:1,heat:1,market:0});
+  x.state.ztDay=x.context.todayStr();
+  x.state.ztPool=[{...row}];
+  assert.equal(await x.context.washTrendScan(),first);
+  x.state.ztBySector={电子:x.state.ztPool};
+  const ready=await x.context.washTrendScan();
+  assert.equal(ready.washCoverage.reasons.sector,1);
+  assert.equal(ready.items.length,1);
+  x.state.ztPool=[];
+  assert.equal((await x.context.washTrendScan()).items.length,0);
+});
+
+test('wash drops delayed analysis if sector membership changes before commit',async()=>{
+  let name='电子';
+  const x=fixture({extra:{sectorOfStock:()=>name}});
+  x.context.klineRows=async()=>{name='证券';return x.bars;};
+  assert.equal((await x.scan()).status,'computing');
+  assert.equal(x.calls.captures.length,0);
+  assert.equal(x.calls.registeredPlans.length,0);
+  assert.equal((await x.scan()).items.length,0);
+});
+
+test('wash cannot pick a theme using yesterday’s limit group or reuse an expired rank',async()=>{
+  let ranks=new Map([['电子',5],['化工',80]]);
+  const x=fixture({extra:{sectorRankMap:()=>ranks}});
+  for(const name of ['sectorOfStock','pickTopSector','sectorHeat'])
+    vm.runInContext(productionFunction(name),x.context);
+  const member={code:x.state.stocks[0].code},other={code:'600003',sector:'化工'};
+  Object.assign(x.state,{ztDay:'20200101',ztPool:[other],ztBySector:{化工:[other]},
+    sectorsDay:'20200101',sectors:[{leaderCode:member.code,name:'证券'}],
+    secStocks:new Map(['化工','电子'].map(name=>[name,{list:[member]}]))});
+  assert.equal((await x.scan()).items[0].sector,'电子');
+  ranks=new Map();
+  const expired=await x.context.washTrendScan();
+  assert.equal(expired.count,null);
+  assert.equal(expired.washCoverage.sectorGaps.heat,1);
+  assert.equal(expired.nCold,0);
+});
+
+test('wash and accumulation enforce the raw capitalization floor before rounding and after tracking',async()=>{
+ for(const pct of [-1,1.75]){
+  const x=fixture({stocks:[stock({pct,floatCap:3999000000}),stock({pct,code:'600002',floatCap:4000000000}),
+   stock({pct,code:'600003',floatCap:null})]});
+  const result=await x.scan();
+  assert.deepEqual(x.calls.klines,['600002']);
+  assert.equal(result.washCoverage.belowCap,1);
+  assert.equal(result.washCoverage.reasons.quote,1);
+  assert.equal(result.washCoverage.unjudged,1);
+  assert.ok(result.note.includes('流通市值低于40亿 1 只'));
+ }
+ const x=fixture({stocks:[stock({floatCap:3999000000})],tracked:[priorSignal()]});
+ const result=await x.scan();
+ assert.equal(x.calls.klines.length,1);
+ assert.equal(result.items.length,0);
+ assert.equal(x.calls.captures.at(-1).signals.length,1);
 });

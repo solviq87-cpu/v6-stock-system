@@ -1,0 +1,703 @@
+{
+  "scope": "09:30 隔离进程原始三轮。启动于 702e591c 加当轮采证及批次展示改动，未加载后续补缺排序。名单不拼接。滚动窗口不累加。",
+  "rawSHA256": "e8f4d789a3fa0440e4fb4470adc660998dfb54d9f9a2d1af41c1cf0f22457bd2",
+  "start": 1797903008497,
+  "end": 1797904359428,
+  "session": [
+    "2026-12-22",
+    "morning-continuous-window"
+  ],
+  "errors": {
+    "FN029": "TimeoutError",
+    "FD209-1440": "TimeoutError"
+  },
+  "unverifiedInThisRun": [
+    "ACT13",
+    "FD182",
+    "FD191",
+    "FD200",
+    "FD209",
+    "FD229",
+    "FD238",
+    "FN029",
+    "MD14",
+    "MD15",
+    "MD24",
+    "SYS08",
+    "SYS12"
+  ],
+  "separateVerification": {
+    "FN029": "fayo-1149-quick-declaration.json"
+  },
+  "evidenceKeys": [
+    "MD16",
+    "FD137",
+    "MD36"
+  ],
+  "observations": [
+    {
+      "snapshotVersion": "f7cf6cc09fbf1bb97fcbcdd4e49a64fde469b5a97663a0dc3436487e2cb7e69c",
+      "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "startedAt": 1797903007288,
+      "stockSnapshotAt": 1797903060202,
+      "publishedAt": 1797903060376,
+      "listings": {
+        "day": "2026-12-22",
+        "receivedAt": 1797902639118,
+        "expected": 5582,
+        "covered": 5582,
+        "missing": 0
+      },
+      "captureSession": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 2586,
+        "backupInSession": null
+      },
+      "base10m": {
+        "expected": 5582,
+        "checkedAt": 1797903060376,
+        "maxAgeMs": 600000,
+        "eligible": 5582,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 72,
+        "afterReceipt": 2924,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 2586
+      },
+      "cadence": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 53088,
+        "publicationGapMs": null,
+        "withinBudget": true,
+        "rosterComplete": true,
+        "missing": 0
+      },
+      "primarySkipped": "transport-circuit",
+      "baseInputs": {
+        "sameRound": 5582,
+        "complete": 0,
+        "missingSpeed": 5582
+      },
+      "at": 1797903063982,
+      "market": {
+        "day": "2026-12-22",
+        "openDay": true,
+        "trading": true
+      }
+    },
+    {
+      "snapshotVersion": "d70fff94b1c5005443695af8f4655cb2bb4b0ba96b21bf646f66f10f928c8a8d",
+      "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "startedAt": 1797903600067,
+      "stockSnapshotAt": 1797903611629,
+      "publishedAt": 1797903611710,
+      "listings": {
+        "day": "2026-12-22",
+        "receivedAt": 1797902639118,
+        "expected": 5582,
+        "covered": 2400,
+        "missing": 3182
+      },
+      "captureSession": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 2317,
+        "backupInSession": null
+      },
+      "base10m": {
+        "expected": 5582,
+        "checkedAt": 1797903611710,
+        "maxAgeMs": 600000,
+        "eligible": 2400,
+        "expired": 0,
+        "unverified": 3182,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 3182,
+        "conflict": 0,
+        "beforeReceipt": 17,
+        "afterReceipt": 66,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 2317
+      },
+      "cadence": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 11643,
+        "publicationGapMs": 551334,
+        "withinBudget": true,
+        "rosterComplete": false,
+        "missing": 3182
+      },
+      "baseInputs": {
+        "sameRound": 2400,
+        "complete": 0,
+        "missingSpeed": 2400
+      },
+      "at": 1797903615996,
+      "market": {
+        "day": "2026-12-22",
+        "openDay": true,
+        "trading": true
+      }
+    },
+    {
+      "snapshotVersion": "c7f71272e67466bc5b033e1161de8947f3c2d0b7653db4441f4d6e3bf2b659b3",
+      "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "startedAt": 1797904200104,
+      "stockSnapshotAt": 1797904210158,
+      "publishedAt": 1797904210228,
+      "listings": {
+        "day": "2026-12-22",
+        "receivedAt": 1797902639118,
+        "expected": 5582,
+        "covered": 2400,
+        "missing": 3182
+      },
+      "captureSession": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 2185,
+        "backupInSession": null
+      },
+      "base10m": {
+        "expected": 5582,
+        "checkedAt": 1797904210228,
+        "maxAgeMs": 600000,
+        "eligible": 2400,
+        "expired": 0,
+        "unverified": 3182,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 3182,
+        "conflict": 0,
+        "beforeReceipt": 40,
+        "afterReceipt": 175,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 2185
+      },
+      "cadence": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 10124,
+        "publicationGapMs": 598518,
+        "withinBudget": true,
+        "rosterComplete": false,
+        "missing": 3182
+      },
+      "baseInputs": {
+        "sameRound": 2400,
+        "complete": 0,
+        "missingSpeed": 2400
+      },
+      "at": 1797904213576,
+      "market": {
+        "day": "2026-12-22",
+        "openDay": true,
+        "trading": true
+      }
+    }
+  ],
+  "screens": [
+    {
+      "width": 1440,
+      "version": "f7cf6cc09fbf1bb97fcbcdd4e49a64fde469b5a97663a0dc3436487e2cb7e69c",
+      "at": 1797903069744,
+      "timing": "快照 2026-12-22 09:31:00.202 · 发布 2026-12-22 09:31:00.376 北京时间 · 整轮 53088 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主备对照未判定。即时确认仍须核对15秒内报价。"
+    },
+    {
+      "width": 390,
+      "version": "f7cf6cc09fbf1bb97fcbcdd4e49a64fde469b5a97663a0dc3436487e2cb7e69c",
+      "at": 1797903073241,
+      "timing": "快照 2026-12-22 09:31:00.202 · 发布 2026-12-22 09:31:00.376 北京时间 · 整轮 53088 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主备对照未判定。即时确认仍须核对15秒内报价。"
+    }
+  ],
+  "focusColumns": [
+    "readAt",
+    "asOf",
+    "batches",
+    "requested",
+    "adjacent",
+    "advancedReceived5To10",
+    "maxGapMs"
+  ],
+  "tencentWindows": [
+    [
+      1797903088722,
+      1797903083715,
+      2,
+      6,
+      3,
+      0,
+      1790
+    ],
+    [
+      1797903124098,
+      1797903116477,
+      5,
+      15,
+      12,
+      3,
+      12647
+    ],
+    [
+      1797903158836,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903191003,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903225163,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903257480,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903289993,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903322337,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903354755,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903386979,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903419480,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903451829,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903484583,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903517891,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903550456,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903583996,
+      1797903157835,
+      9,
+      27,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903615996,
+      1797903612024,
+      10,
+      44,
+      24,
+      9,
+      12647
+    ],
+    [
+      1797903649739,
+      1797903647346,
+      17,
+      177,
+      43,
+      28,
+      12647
+    ],
+    [
+      1797903682123,
+      1797903677673,
+      23,
+      291,
+      157,
+      104,
+      12647
+    ],
+    [
+      1797903713976,
+      1797903712595,
+      30,
+      424,
+      290,
+      180,
+      12647
+    ],
+    [
+      1797903745738,
+      1797903745154,
+      35,
+      502,
+      368,
+      218,
+      12647
+    ],
+    [
+      1797903777527,
+      1797903773520,
+      41,
+      514,
+      380,
+      226,
+      12647
+    ],
+    [
+      1797903809868,
+      1797903807779,
+      48,
+      528,
+      394,
+      234,
+      12647
+    ],
+    [
+      1797903841406,
+      1797903837854,
+      54,
+      540,
+      406,
+      240,
+      12647
+    ],
+    [
+      1797903873005,
+      1797903869047,
+      60,
+      552,
+      418,
+      250,
+      12647
+    ],
+    [
+      1797903904741,
+      1797903903134,
+      67,
+      566,
+      432,
+      256,
+      12647
+    ],
+    [
+      1797903936516,
+      1797903932808,
+      73,
+      578,
+      432,
+      256,
+      12647
+    ],
+    [
+      1797903969086,
+      1797903967879,
+      80,
+      592,
+      432,
+      256,
+      12647
+    ],
+    [
+      1797904000384,
+      1797903998441,
+      86,
+      604,
+      440,
+      262,
+      12647
+    ],
+    [
+      1797904032282,
+      1797904028682,
+      92,
+      616,
+      452,
+      268,
+      12647
+    ],
+    [
+      1797904063841,
+      1797904063296,
+      99,
+      630,
+      466,
+      276,
+      12647
+    ],
+    [
+      1797904095225,
+      1797904092928,
+      105,
+      642,
+      474,
+      282,
+      12647
+    ],
+    [
+      1797904127820,
+      1797904124526,
+      111,
+      654,
+      474,
+      282,
+      12647
+    ],
+    [
+      1797904160422,
+      1797904159923,
+      118,
+      668,
+      488,
+      288,
+      12647
+    ],
+    [
+      1797904192145,
+      1797904190354,
+      124,
+      680,
+      500,
+      294,
+      12647
+    ],
+    [
+      1797904222253,
+      1797904220024,
+      128,
+      738,
+      500,
+      298,
+      12647
+    ],
+    [
+      1797904254095,
+      1797904250735,
+      128,
+      888,
+      538,
+      317,
+      11307
+    ],
+    [
+      1797904286176,
+      1797904285964,
+      128,
+      966,
+      731,
+      428,
+      11307
+    ],
+    [
+      1797904317479,
+      1797904315763,
+      128,
+      1014,
+      779,
+      414,
+      11307
+    ],
+    [
+      1797904348951,
+      1797904346702,
+      128,
+      1062,
+      827,
+      411,
+      11307
+    ]
+  ],
+  "lastFocusSample": {
+    "at": 1797904348951,
+    "providers": {
+      "eastmoney": {
+        "day": "2026-12-22",
+        "window": "morning-continuous-window",
+        "asOf": 1797904346702,
+        "readAt": 1797904348945,
+        "batches": 128,
+        "requested": 1062,
+        "inWindow": 0,
+        "timing": {
+          "eligible": 0,
+          "outsideSession": 0,
+          "unverified": 0,
+          "reusedReceipt": 0,
+          "abnormalOrder": 0,
+          "received5To10": 0,
+          "sourceRepeated": 0,
+          "advancedReceived5To10": 0,
+          "receivedGapMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "sourceAdvanceMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "receiveDelayMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "withoutPrevious": 0
+        }
+      },
+      "tencent": {
+        "day": "2026-12-22",
+        "window": "morning-continuous-window",
+        "asOf": 1797904346702,
+        "readAt": 1797904348945,
+        "batches": 128,
+        "requested": 1062,
+        "inWindow": 878,
+        "timing": {
+          "eligible": 878,
+          "outsideSession": 0,
+          "unverified": 0,
+          "reusedReceipt": 0,
+          "abnormalOrder": 0,
+          "received5To10": 411,
+          "sourceRepeated": 7,
+          "advancedReceived5To10": 411,
+          "receivedGapMs": {
+            "count": 827,
+            "min": 3095,
+            "max": 11307
+          },
+          "sourceAdvanceMs": {
+            "count": 820,
+            "min": 3000,
+            "max": 12000
+          },
+          "receiveDelayMs": {
+            "count": 820,
+            "min": 1700,
+            "max": 8369
+          },
+          "withoutPrevious": 51
+        }
+      }
+    }
+  }
+}

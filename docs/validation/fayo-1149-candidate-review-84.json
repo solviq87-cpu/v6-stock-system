@@ -1,0 +1,1697 @@
+{
+  "parent": "e69d801ed28106f1afae022eda1a5fd0a4e44eac",
+  "items": [
+    {
+      "id": "C01",
+      "subject": "刷新与时点状态胶囊 · 交易日、行情时点、收件时间分列，切后台再返回不能刷新旧时点",
+      "decision": "正式验收",
+      "basis": "双端原页面受控可见性切换，隐藏超过重点刷新周期无请求，恢复只读一次。交易日和收盘宽度时点不变，仅收件时间更新。指数原时点缺失仍未核实，不作为自然盘中时效或真机验证。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-refresh-visibility.json",
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json",
+        "fayo-1149-refresh-entry.json",
+        "fayo-1149-pool-session.json"
+      ]
+    },
+    {
+      "id": "C02",
+      "subject": "市场脉冲 · 同一批次核对两端指数、涨跌家数、样本范围和更新时间，缺数保留未判定",
+      "decision": "正式验收",
+      "basis": "原首页双宽度双身份核对同批上证收盘、前收、涨跌平分布、成交额、报价与资料可知时点。5577/5582，另5只未判，限历史复盘。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pulse-close.json",
+        "fayo-1149-bse-turnover.json",
+        "fayo-1149-turnover-rollover.json"
+      ]
+    },
+    {
+      "id": "C06",
+      "subject": "个股详情 · 日线与标注按所选日期对齐。无成交量或资金流保持未知，只读不展示私有成交",
+      "decision": "正式验收",
+      "basis": "双端按真实回包逆序核对搜索和前导零，同股两日标注与日线逐日同批，观看无私有成交，结合原图表及逐根量价核验。历史报价时点按契约保留空值。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-stock-focus.json",
+        "fayo-1149-stock-marks.json",
+        "fayo-1149-retained-rules.json",
+        "fayo-1149-issuer-period.json",
+        "fayo-1149-chart-learning.json",
+        "fayo-1149-close-order.json",
+        "fayo-1149-close-order-pages.json",
+        "fayo-1149-scan-detail-chain.json",
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json",
+        "fayo-1149-frozen-minutes.json",
+        "fayo-1149-minute-restart.json"
+      ]
+    },
+    {
+      "id": "C08",
+      "subject": "持仓资产簿 · 持仓申报与其他账户分开。资本、仓位与缺价状态一致，修改受权限与回读保护",
+      "decision": "正式验收",
+      "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-declared-scope.json",
+        "fayo-1149-declaration-version.json",
+        "fayo-1149-session-transition.json",
+        "fayo-1149-declared-entry.json",
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json",
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-holding-mute.json",
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ]
+    },
+    {
+      "id": "C09",
+      "subject": "风控巡检 · 静音按 muted 布尔值回读，风险证据缺失时不报安全，巡检与通知分别核对",
+      "decision": "正式验收",
+      "basis": "临时双端以真实历史价申报，跨页更改资本后拒绝旧草稿，暂停与恢复按布尔回读。缺价不报安全，巡检零触发，两模拟账不变，无券商操作或实发。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-risk-archives.json",
+        "fayo-1149-declaration-version.json",
+        "fayo-1149-session-transition.json",
+        "fayo-1149-declared-entry.json",
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json",
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-holding-mute.json",
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ]
+    },
+    {
+      "id": "C10",
+      "subject": "模拟盘 · 按独立模拟账户及原始交易日核委托、成交和拒绝。杜绝切换后显示上一账户结果",
+      "decision": "正式验收",
+      "basis": "冻结入口与 Muse 实测模拟双盘切换，按原交易日和版本核对委托与成交均为零，B 盘受控拒绝一条，A 盘零条。错盘拦截并追溯审计。仅限模拟盘，未产生真实交易。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-paper-maintenance.json",
+        "fayo-1149-paper-day.json",
+        "fayo-1149-paper-pass.json"
+      ]
+    },
+    {
+      "id": "C12",
+      "subject": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
+      "decision": "待补证",
+      "basis": "双身份原检测中心每批5个接口各一次。逐源核对冷却、排队、近期传输与连续失败，同批收盘5577/5582及通知归档成功时点逐值核对。断开诊断后清除旧覆盖，原位恢复。归档不证明送达。",
+      "missing": "补盘中检测中心同批诊断、时点与归档核对。",
+      "proofs": [
+        "fayo-1149-transport-clocks.json",
+        "fayo-1149-diagnostics-batch.json",
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json",
+        "fayo-1149-pool-session.json",
+        "fayo-1149-focus-afternoon.json",
+        "fayo-1149-history-circuit.json"
+      ]
+    },
+    {
+      "id": "C14",
+      "subject": "口令安全（修改密码） · 校验原操作步骤和权限，未完成验证前不得提示修改成功。使用隔离身份",
+      "decision": "正式验收",
+      "basis": "隔离原表单两种口令不一致阻断并取消清空，结合原双身份实际改密、编辑重新登录与观看口令回读。未验证外部验证码投递。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-settings-visibility.json",
+        "fayo-1149-device-window.json",
+        "fayo-1149-proxy-status.json"
+      ]
+    },
+    {
+      "id": "C16",
+      "subject": "找回手机 · 校验绑定状态与脱敏展示。隔离验证取消、过期和错码，禁止实发",
+      "decision": "待补证",
+      "basis": "冻结首页与移动入口均走临时账户原换绑服务，核对取消、错码、浏览器过期、正确核验、换绑和重载脱敏读回。复用原设置页和只读证据。禁外连，未验真实设备、号码归属或实际投递。",
+      "missing": "补私密通道及获授权身份现场闭环，隔离回执不等于实收。",
+      "proofs": [
+        "fayo-1149-masked-read.json",
+        "fayo-1149-phone220.json"
+      ]
+    },
+    {
+      "id": "C17",
+      "subject": "板块主线与指数 · 板块日期只传一次，与成分生效范围、个股、指数交易日匹配",
+      "decision": "正式验收",
+      "basis": "按原要求核对交易日、成分有效范围、所选个股及指数日期。冻结页同批次行业摘录、300078 日线与四指数历史实证，拒错批次。缺同日板块净额列未知，不扩展为全板块或实时验证。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-sector-links.json"
+      ]
+    },
+    {
+      "id": "C20",
+      "subject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+      "decision": "待补证",
+      "basis": "双端C20显示同版收盘评分510只，首位002077为76分，报价与36规则一致。拒绝跨版本追加，恢复至100只。实时六项市场输入缺失，未排名或冒充胜率。",
+      "missing": "补四套策略真实原标注及竞赛统计对照。",
+      "proofs": [
+        "fayo-1149-attribution-readback.json",
+        "fayo-1149-strategy-comparison.json",
+        "fayo-1149-shared-intake.json",
+        "fayo-1149-shared-history.json",
+        "fayo-1149-native-entry.json",
+        "fayo-1149-turnover-roster.json",
+        "fayo-1149-history-precedence.json"
+      ]
+    },
+    {
+      "id": "C27",
+      "subject": "权威账本 · 以各自权威账本为准，模拟、申报和正式账户不可拼接或互写",
+      "decision": "正式验收",
+      "basis": "双端冻结菜单与 Muse 账本核对两模拟账户，按修订号、指纹与现金核对投影。申报持仓分列，观看身份不请求私有回执。未连接真实券商。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-paper-maintenance.json",
+        "fayo-1149-authority-menus.json",
+        "fayo-1149-paper-pass.json",
+        "fayo-1149-authority-entry.json",
+        "fayo-1149-authority-boundary.json"
+      ]
+    },
+    {
+      "id": "C28",
+      "subject": "风险证据导入 · 导入校验、拒绝和重复提交给出实际结果，未接入能力不生成成功提示",
+      "decision": "正式验收",
+      "basis": "原菜单进入预检，导入东财封板行业50条留存分类并回读，重复预检禁用提交。结合既有双账错包、版本与拒绝实证，限临时模拟账户。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-risk-import-readback.json",
+        "fayo-1149-authority-menus.json",
+        "fayo-1149-authority-entry.json",
+        "fayo-1149-authority-boundary.json"
+      ]
+    },
+    {
+      "id": "C31",
+      "subject": "缓存磁盘实验 · 区分扫描、缓存及持久化，写入须确认并回读，失败保留原状态",
+      "decision": "正式验收",
+      "basis": "双端原菜单进入缓存实验，取消无写请求，空缺跳过。临时目录确认写入腾讯前复权100和250根，核对发布文件再扫描回读。发布无法确认时暂停，不自动重写。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-disk-confirm.json",
+        "fayo-1149-cache-workers.json",
+        "fayo-1149-frozen-cache-ledger.json",
+        "fayo-1149-scan-clocks.json",
+        "fayo-1149-scan-observations.json",
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ]
+    },
+    {
+      "id": "C32",
+      "subject": "模型运行与容量检测 · 资源不足时展示拒绝原因和上次成功，实验可用性与生产就绪分列",
+      "decision": "待补证",
+      "basis": "双端原菜单分列试验、推理与生产状态。未配置与后台暂停分别实测，503保留拒绝原因、上次通过记录为空及研究容量。没有运行推理或认证主机容量。",
+      "missing": "补非空成功推理与失败后上一次有效结果核对。",
+      "proofs": [
+        "fayo-1149-learn-workflow.json",
+        "fayo-1149-runtime-capacity.json",
+        "fayo-1149-agent-authority.json"
+      ]
+    },
+    {
+      "id": "C38",
+      "subject": "机会雷达与异动盯盘 · 雷达接收与异动订阅区分。目标身份、启用状态和支持的触发条件必须可回读",
+      "decision": "正式验收",
+      "basis": "双端原首页读取各自雷达设置，临时编辑账户为002077设置观察条件、刷新回读、异常清空与恢复，移除条件保留自选。观看读写403，雷达偏好不变。条件价为测试输入，无通知或盘中触发认证。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-watch-settings.json",
+        "fayo-1149-radar-settings.json",
+        "fayo-1149-radar-pass.json",
+        "fayo-1149-watch-capacity.json"
+      ]
+    },
+    {
+      "id": "C39",
+      "subject": "投资助手 · 只读预览与配置保存分开。历史不可用或分页变化时不显示空历史与送达",
+      "decision": "待补证",
+      "basis": "助手预览及原设置回读，分页冲突、撤销和异常恢复已核，未验证真实发送",
+      "missing": "补助手原设置实际保存、历史读取和失败后无重复写入证据。",
+      "proofs": [
+        "fayo-1149-assistant-boundary.json"
+      ]
+    },
+    {
+      "id": "C40",
+      "subject": "证据工作台与深度研究 · 提供代码、日期和实际模式，区分长任务超时和查无证据，确认回包归属后展示",
+      "decision": "正式验收",
+      "basis": "双宽封存研究同版14日与新闻7日回放。600519新闻指纹与首次可知时间对齐，深度读取注入超时后旧结果清除，重读恢复。只验证页面及归属，六模块无可判定样本，供应商摘要非原文。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-research-workspaces.json",
+        "fayo-1149-archive-identity.json",
+        "fayo-1149-issuer-period.json",
+        "fayo-1149-linked-study.json"
+      ]
+    },
+    {
+      "id": "FN004",
+      "subject": "auction · 竞价共振 GET /api/auction-resonance",
+      "decision": "正式验收",
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-indicative179.json",
+        "fayo-1149-pool183.json",
+        "fayo-1149-paths188.json"
+      ]
+    },
+    {
+      "id": "FN008",
+      "subject": "shortline · 短线速览 GET /api/shortline",
+      "decision": "正式验收",
+      "basis": "短线速览双宽编辑实读并核对同花顺连续封板 8/50、当期 53、修复期、指数和名单缺证提示。查看端被拒。仅确认读操作，短线信号及名单另计。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-shortline-close.json",
+        "fayo-1149-short189.json",
+        "fayo-1149-retained-shortline.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FN010",
+      "subject": "indices · 指数雷达 GET /api/reference-indexes",
+      "decision": "正式验收",
+      "basis": "原指数雷达双角色四项回执、失败清空与重试恢复，限历史参考",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-indices.json"
+      ]
+    },
+    {
+      "id": "FN011",
+      "subject": "strategyStats · 原策略比较统计 GET /api/reference-strategy-stats",
+      "decision": "待补证",
+      "basis": "原策略统计与历史复核分开。四套无原始标注，计数均为空。编辑读取25条复核，观看隔离。断线后独立评分仍可读，重试恢复，不触发研究。结合原工作台510只复核与个股回读。",
+      "missing": "补四套策略真实原标注及竞赛统计对照。",
+      "proofs": [
+        "fayo-1149-attribution-readback.json",
+        "fayo-1149-strategy-comparison.json"
+      ]
+    },
+    {
+      "id": "FN043",
+      "subject": "authority.settle · 导入权益结算 POST /api/research/order-account",
+      "decision": "待补证",
+      "basis": "临时模拟账户结算。损坏回读不报成功，重复提交仍一笔，分红与成交分列，现金、已实现收益、数量差异为零。Muse 账本进入原工作台复核，未认证外部权益凭据。",
+      "missing": "补获授权的原账户结算回读，不能用模拟资金替代。",
+      "proofs": [
+        "fayo-1149-paper-maintenance.json",
+        "fayo-1149-authority-menus.json"
+      ]
+    },
+    {
+      "id": "FN054",
+      "subject": "devicePrune · 清理旧设备 POST /api/lock/devices",
+      "decision": "正式验收",
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-devices.json",
+        "fayo-1149-device-prune.json"
+      ]
+    },
+    {
+      "id": "FN061",
+      "subject": "bindPhone · 绑定找回手机 POST /api/lock/bind-phone",
+      "decision": "待补证",
+      "basis": "冻结首页与移动入口均走临时账户原换绑服务，核对取消、错码、浏览器过期、正确核验、换绑和重载脱敏读回。复用原设置页和只读证据。禁外连，未验真实设备、号码归属或实际投递。",
+      "missing": "补私密通道及获授权身份现场闭环，隔离回执不等于实收。",
+      "proofs": [
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-phone220.json"
+      ]
+    },
+    {
+      "id": "FN070",
+      "subject": "setup · 首次配置 POST /api/lock/setup",
+      "decision": "待补证",
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "missing": "补首次配置及等待批准原页面异常恢复与身份对应。",
+      "proofs": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FN072",
+      "subject": "pendingStatus · 等待批准 GET /api/lock/pending-status",
+      "decision": "待补证",
+      "basis": "临时原账户双角色改密、授权与撤权及独立回读，未验证真机或验证码投递",
+      "missing": "补首次配置及等待批准原页面异常恢复与身份对应。",
+      "proofs": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FN073",
+      "subject": "forgot · 发送找回验证码 POST /api/lock/forgot",
+      "decision": "待补证",
+      "basis": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。",
+      "missing": "补私密通道及获授权身份现场闭环，隔离回执不等于实收。",
+      "proofs": [
+        "fayo-1149-recovery-ui.json"
+      ]
+    },
+    {
+      "id": "FN087",
+      "subject": "linkedIntelligence · 联动研究 POST /api/research/linked-intelligence",
+      "decision": "正式验收",
+      "basis": "双宽编辑明确保存腾讯002077历史120根，跨端重复归档复用同一版本并读回，换股无记录。五条件一满足四待判。观看拒绝，错日不写，注入超时保留未知。仅研究，非真机或实时确认。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-research-workspaces.json",
+        "fayo-1149-linked-study.json"
+      ]
+    },
+    {
+      "id": "FN097",
+      "subject": "historicalPaper · 历史研究账户 POST /api/research/paper-account",
+      "decision": "正式验收",
+      "basis": "Muse C22 与冻结菜单进入原历史研究账户，浏览器双宽鼠标与触控。腾讯两股未复权各119→120根，版本1→2，现金账对平，重复追加仍为2。仅验离线账户操作，逐时点覆盖未知，未判定策略，未测实体手机。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-paper-history.json"
+      ]
+    },
+    {
+      "id": "FD007",
+      "subject": "C01、C12 GET /api/diag notificationArchive.receiverDeliveryCertified",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补两处诊断页面接收认证字段同版核对。",
+      "proofs": [
+        "fayo-1149-financial.json",
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json"
+      ]
+    },
+    {
+      "id": "FD025",
+      "subject": "C06 GET /api/kline rows[].amount",
+      "decision": "待补证",
+      "basis": "已核带身份原始同花顺 140 根实报额、腾讯估算分列。仍缺有证券标识的真实零成交额，故障对照不替代。",
+      "missing": "补可核实证券身份的真实零成交额。",
+      "proofs": [
+        "fayo-1149-read-delta.json",
+        "fayo-1149-close-order.json",
+        "fayo-1149-close-order-pages.json",
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json"
+      ]
+    },
+    {
+      "id": "FD046",
+      "subject": "C06 GET /api/analyze flowWhy",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补个股原页资金流原因与来源逐值对照。",
+      "proofs": [
+        "fayo-1149-market-close.json"
+      ]
+    },
+    {
+      "id": "FD077",
+      "subject": "C16 GET /api/lock/phone bound",
+      "decision": "正式验收",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-masked-read.json",
+        "fayo-1149-phone220.json",
+        "fayo-1149-lock-reads.json"
+      ]
+    },
+    {
+      "id": "FD079",
+      "subject": "C16 GET /api/lock/phone ownershipVerified",
+      "decision": "正式验收",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-masked-read.json",
+        "fayo-1149-phone220.json",
+        "fayo-1149-lock-reads.json"
+      ]
+    },
+    {
+      "id": "FD083",
+      "subject": "C15 GET /api/lock/devices items[].idleLeftHours",
+      "decision": "正式验收",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-devices.json",
+        "fayo-1149-device-fields.json"
+      ]
+    },
+    {
+      "id": "FD085",
+      "subject": "C15 POST /api/lock/devices removed",
+      "decision": "正式验收",
+      "basis": "C15 双会话授权与期限核对，拒绝越权，页面清理两次均为零且保留活跃授权；过期、重复及回滚为专项用例",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-devices.json",
+        "fayo-1149-device-prune.json"
+      ]
+    },
+    {
+      "id": "FD087",
+      "subject": "C15 POST /api/auth/code code",
+      "decision": "正式验收",
+      "basis": "临时实例双宽浏览器逐值核对六位授权码，另一会话实际兑换为只读。切换身份、取消旧确认、手动隐藏与浏览器时钟过期均清除。未保存授权码。POST 不计入297项读取字段。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-device-grant.json"
+      ]
+    },
+    {
+      "id": "FD104",
+      "subject": "C07、C08、C09 GET /api/holdings summary.positionPct",
+      "decision": "待补证",
+      "basis": "空仓真零、历史估值及部分缺价仓位未知已核。非零仓位仍需盘中原始报价 15 秒内实测。",
+      "missing": "补有仓位时15秒内的原始报价及三卡仓位。",
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json"
+      ]
+    },
+    {
+      "id": "FD117",
+      "subject": "C03 GET /api/shortline generatedAt",
+      "decision": "正式验收",
+      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-shortline-close.json",
+        "fayo-1149-retained-shortline.json",
+        "fayo-1149-shortline-access.json",
+        "fayo-1149-short189.json"
+      ]
+    },
+    {
+      "id": "FD118",
+      "subject": "C03 GET /api/shortline timing",
+      "decision": "正式验收",
+      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-shortline-close.json",
+        "fayo-1149-retained-shortline.json",
+        "fayo-1149-shortline-access.json",
+        "fayo-1149-short189.json"
+      ]
+    },
+    {
+      "id": "FD119",
+      "subject": "C03 GET /api/shortline cycle",
+      "decision": "正式验收",
+      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-shortline-close.json",
+        "fayo-1149-retained-shortline.json",
+        "fayo-1149-shortline-access.json",
+        "fayo-1149-short189.json"
+      ]
+    },
+    {
+      "id": "FD120",
+      "subject": "C03 GET /api/shortline marketFrozen",
+      "decision": "正式验收",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-retained-shortline.json",
+        "fayo-1149-shortline-access.json",
+        "fayo-1149-short189.json",
+        "fayo-1149-shortline-close.json"
+      ]
+    },
+    {
+      "id": "FD121",
+      "subject": "C03 GET /api/shortline freezeUnavailable",
+      "decision": "正式验收",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-retained-shortline.json",
+        "fayo-1149-shortline-access.json",
+        "fayo-1149-short189.json",
+        "fayo-1149-shortline-close.json"
+      ]
+    },
+    {
+      "id": "FD122",
+      "subject": "C03 GET /api/shortline snapshotRetained",
+      "decision": "正式验收",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-retained-shortline.json",
+        "fayo-1149-shortline-access.json",
+        "fayo-1149-short189.json",
+        "fayo-1149-shortline-close.json"
+      ]
+    },
+    {
+      "id": "FD123",
+      "subject": "C03 GET /api/shortline snapshotDay",
+      "decision": "正式验收",
+      "basis": "C03 独立收盘复算，17/18 日同花顺连续封板及腾讯上证日线，生成时间属于本次复算，非盘中归档",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-shortline-close.json",
+        "fayo-1149-retained-shortline.json",
+        "fayo-1149-shortline-access.json",
+        "fayo-1149-short189.json"
+      ]
+    },
+    {
+      "id": "FD138",
+      "subject": "C01、C02、C17、C38 GET /api/state dashboard.indices[]",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补四卡同一状态版本逐值及缺值展示对照。",
+      "proofs": [
+        "fayo-1149-indices.json"
+      ]
+    },
+    {
+      "id": "FD139",
+      "subject": "C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补四卡同一状态版本逐值及缺值展示对照。",
+      "proofs": [
+        "fayo-1149-market-close.json"
+      ]
+    },
+    {
+      "id": "FD140",
+      "subject": "C01、C02、C17、C38 GET /api/state dashboard.rows[]",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补四卡同一状态版本逐值及缺值展示对照。",
+      "proofs": [
+        "fayo-1149-market-close.json"
+      ]
+    },
+    {
+      "id": "FD141",
+      "subject": "C01、C02、C17、C38 GET /api/state opportunityRadar.items[]",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补四卡同一状态版本逐值及缺值展示对照。",
+      "proofs": [
+        "fayo-1149-radar192.json"
+      ]
+    },
+    {
+      "id": "FD150",
+      "subject": "C01、C02、C17、C38 GET /api/state closeSession.cards",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补四卡同一状态版本逐值及缺值展示对照。",
+      "proofs": [
+        "fayo-1149-market-close.json",
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-close-receipt.json"
+      ]
+    },
+    {
+      "id": "FD179",
+      "subject": "C03 GET /api/quant-picks count",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补量化计数真实零与未判定的原页对照。",
+      "proofs": [
+        "fayo-1149-close-audit.json",
+        "fayo-1149-quant186.json",
+        "fayo-1149-pool-readout.json"
+      ]
+    },
+    {
+      "id": "FD187",
+      "subject": "C03 POST /api/quant-picks items[]",
+      "decision": "待补证",
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ]
+    },
+    {
+      "id": "FD188",
+      "subject": "C03 POST /api/quant-picks count",
+      "decision": "待补证",
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ]
+    },
+    {
+      "id": "FD189",
+      "subject": "C03 POST /api/quant-picks boardFallback",
+      "decision": "待补证",
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ]
+    },
+    {
+      "id": "FD190",
+      "subject": "C03 POST /api/quant-picks note",
+      "decision": "待补证",
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ]
+    },
+    {
+      "id": "FD192",
+      "subject": "C03 POST /api/quant-picks marketFrozen",
+      "decision": "待补证",
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ]
+    },
+    {
+      "id": "FD193",
+      "subject": "C03 POST /api/quant-picks freezeUnavailable",
+      "decision": "待补证",
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ]
+    },
+    {
+      "id": "FD194",
+      "subject": "C03 POST /api/quant-picks snapshotRetained",
+      "decision": "待补证",
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ]
+    },
+    {
+      "id": "FD195",
+      "subject": "C03 POST /api/quant-picks snapshotDay",
+      "decision": "待补证",
+      "basis": "同批基础行情恢复，编辑双宽主动重算、查看端读取，核对数量、说明、日期、状态和首屏 50 只真实价格、历史及命中依据。仅研究，未证明即时核价或全部条件。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-quant184.json"
+      ]
+    },
+    {
+      "id": "FD197",
+      "subject": "C03 GET /api/auction-resonance count",
+      "decision": "正式验收",
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-readout.json",
+        "fayo-1149-indicative179.json",
+        "fayo-1149-paths188.json"
+      ]
+    },
+    {
+      "id": "FD205",
+      "subject": "C03 POST /api/auction-resonance items[]",
+      "decision": "待补证",
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ]
+    },
+    {
+      "id": "FD206",
+      "subject": "C03 POST /api/auction-resonance count",
+      "decision": "待补证",
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ]
+    },
+    {
+      "id": "FD207",
+      "subject": "C03 POST /api/auction-resonance boardFallback",
+      "decision": "待补证",
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ]
+    },
+    {
+      "id": "FD208",
+      "subject": "C03 POST /api/auction-resonance note",
+      "decision": "待补证",
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ]
+    },
+    {
+      "id": "FD212",
+      "subject": "C03 POST /api/auction-resonance snapshotRetained",
+      "decision": "待补证",
+      "basis": "原竞价观察 09:28:54 与跨段保存分列。自然时段同批真实快照恢复，编辑双宽重算与查看读取核对 16 项开盘依据、数量、说明和状态。仅供研究，未认证即时核价。",
+      "missing": "补自然时段主动重算的同批响应、输入与页面逐值对照。",
+      "proofs": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool183.json"
+      ]
+    },
+    {
+      "id": "FD221",
+      "subject": "C03 GET /api/preseal marketFrozen",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补封板前哨冻结、未取得与留存状态的页面对照。",
+      "proofs": [
+        "fayo-1149-close-audit.json"
+      ]
+    },
+    {
+      "id": "FD222",
+      "subject": "C03 GET /api/preseal freezeUnavailable",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补封板前哨冻结、未取得与留存状态的页面对照。",
+      "proofs": [
+        "fayo-1149-close-audit.json"
+      ]
+    },
+    {
+      "id": "FD223",
+      "subject": "C03 GET /api/preseal snapshotRetained",
+      "decision": "待补证",
+      "basis": "全部关联卡片字段严格符合",
+      "missing": "补封板前哨冻结、未取得与留存状态的页面对照。",
+      "proofs": [
+        "fayo-1149-close-audit.json"
+      ]
+    },
+    {
+      "id": "RT010",
+      "subject": "/api/decision-center 路由权限及异常边界 GET M",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT013",
+      "subject": "/api/decision-sector-context 路由权限及异常边界 GET V",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT015",
+      "subject": "/api/fast-stock-moves 路由权限及异常边界 GET M",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT020",
+      "subject": "/api/investment-assistant 路由权限及异常边界 GET E",
+      "decision": "待补证",
+      "basis": "助手预览及原设置回读，分页冲突、撤销和异常恢复已核，未验证真实发送",
+      "missing": "补助手原设置实际保存、历史读取和失败后无重复写入证据。",
+      "proofs": [
+        "fayo-1149-supply.json"
+      ]
+    },
+    {
+      "id": "RT021",
+      "subject": "/api/investment-assistant/history 路由权限及异常边界 GET E",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "补助手原设置实际保存、历史读取和失败后无重复写入证据。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT022",
+      "subject": "/api/kline 路由权限及异常边界 GET V",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT041",
+      "subject": "/api/opportunity-radar 路由权限及异常边界 GET M、POST E",
+      "decision": "正式验收",
+      "basis": "原雷达双身份、错误视图拒绝、版本冲突、设置撤销和断线恢复；无实际通知",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-recovery-access.json",
+        "fayo-1149-radar-access.json"
+      ]
+    },
+    {
+      "id": "RT047",
+      "subject": "/api/preseal 路由权限及异常边界 GET E",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT050",
+      "subject": "/api/reference-indexes 路由权限及异常边界 GET V",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT057",
+      "subject": "/api/research/adaptive-latest 路由权限及异常边界 GET E",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT060",
+      "subject": "/api/research/automatic-evidence 路由权限及异常边界 GET E",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT066",
+      "subject": "/api/research/deep 路由权限及异常边界 GET E",
+      "decision": "待补证",
+      "basis": "编辑原报告与只读覆盖视图、错误输入及双身份拒绝核验，组件和研究完整性另计",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-report-coverage.json"
+      ]
+    },
+    {
+      "id": "RT076",
+      "subject": "/api/research/news-evidence 路由权限及异常边界 GET E",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT083",
+      "subject": "/api/research/shortline 路由权限及异常边界 GET E、POST E",
+      "decision": "正式验收",
+      "basis": "临时短线复盘两宽度原记录、丢回包重读、拒绝和持久化，未推送",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-short-scope.json"
+      ]
+    },
+    {
+      "id": "RT088",
+      "subject": "/api/research/strategy36/observe 路由权限及异常边界 POST E",
+      "decision": "待补证",
+      "basis": "战法实验台真实采集、保存、页面展示与权限拒绝，100个判据中44可判、56明确缺失",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-observe.json"
+      ]
+    },
+    {
+      "id": "RT090",
+      "subject": "/api/review-detail 路由权限及异常边界 GET V",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-auction199.json",
+        "fayo-1149-frozen-auction.json",
+        "fayo-1149-frozen-auction-switch.json",
+        "fayo-1149-auction-next-bar.json",
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT092",
+      "subject": "/api/risk-workbench/alerts 路由权限及异常边界 POST E",
+      "decision": "正式验收",
+      "basis": "双宽度临时账户一般信息静音、丢回包后自动回读、刷新和恢复，旧版本与跨账户拒绝，原规则未变且无通知",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-risk-preferences.json"
+      ]
+    },
+    {
+      "id": "RT096",
+      "subject": "/api/signals/evidence 路由权限及异常边界 GET E",
+      "decision": "待补证",
+      "basis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT100",
+      "subject": "/api/stock-news-risk 路由权限及异常边界 GET V",
+      "decision": "待补证",
+      "basis": "双身份双卡真实新闻否决、证据时钟与越权拒绝，未认证来源不用于放行",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-news-receipts.json"
+      ]
+    },
+    {
+      "id": "RT102",
+      "subject": "/api/system/readiness 路由权限及异常边界 GET E",
+      "decision": "待补证",
+      "basis": "编辑原报告与只读覆盖视图、错误输入及双身份拒绝核验，组件和研究完整性另计",
+      "missing": "将原路由业务结果与异常后重读、权限及无副作用证据对应到同一操作。",
+      "proofs": [
+        "fayo-1149-report-coverage.json"
+      ]
+    },
+    {
+      "id": "POOL03",
+      "subject": "03 竞价引力 · 智能选股→22池目录→竞价引力详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "竞价双身份双路径同批 16 只逐只开盘证据、评分缺项和排除核对。727 只未判定，不计作已排除。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-paths188.json"
+      ]
+    },
+    {
+      "id": "POOL05",
+      "subject": "05 一进二 · 智能选股→22池目录→一进二详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-relay-ranking.json"
+      ]
+    },
+    {
+      "id": "POOL06",
+      "subject": "06 二进三 · 智能选股→22池目录→二进三详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-relay-ranking.json"
+      ]
+    },
+    {
+      "id": "POOL07",
+      "subject": "07 连板接力 · 智能选股→22池目录→连板接力详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "原接力策略同批复算，核对板位、风险、排名或排除原因和个股详情。观看角色仅见原始封板档。无后续学习修正，不认证实时。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-relay-ranking.json"
+      ]
+    },
+    {
+      "id": "POOL08",
+      "subject": "08 异动轨迹 · 智能选股→22池目录→异动轨迹详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "双角色目录和聚合实操，核对原扫描 5582 行、61 只实评及 11 条历史异动依据与风险，2969 只缺日线未作排除。回放补基准不计实时信号。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pool198.json",
+        "fayo-1149-move-pages.json"
+      ]
+    },
+    {
+      "id": "POOL09",
+      "subject": "09 十四条件 · 智能选股→22池目录→十四条件详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "两身份从目录及聚合页进入，编辑身份核对同批510只的原始阈值与连板排除风险，观看身份未取得私有回执。历史核对独立于实时。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pool-comparisons.json"
+      ]
+    },
+    {
+      "id": "POOL12",
+      "subject": "12 趋势轨道 · 智能选股→22池目录→趋势轨道详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-trend-boards.json"
+      ]
+    },
+    {
+      "id": "POOL13",
+      "subject": "13 形态前沿 · 智能选股→22池目录→形态前沿详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-shape-pools.json"
+      ]
+    },
+    {
+      "id": "POOL14",
+      "subject": "14 全市场扫描 · 智能选股→22池目录→全市场扫描详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "原趋势扫描双入口双身份核验前30只，绑定模型、日线、排序依据、排除和风险。仅历史研究，不证明预测质量或实时表现。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pool-workspaces.json",
+        "fayo-1149-trend-scan.json"
+      ]
+    },
+    {
+      "id": "POOL15",
+      "subject": "15 稳态上行 · 智能选股→22池目录→稳态上行详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "原形态与稳态扫描核验日线、模型、排除、风险、两条路径及两身份展示。历史观察，不认证实时或预测质量。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-shape-pools.json"
+      ]
+    },
+    {
+      "id": "POOL16",
+      "subject": "16 小阳线 · 智能选股→22池目录→小阳线详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "同批510只按原策略复算。两身份从目录和聚合页核对趋势轨道与小阳线排序、指标、风险及详情。量价代理仅供历史研究。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-trend-boards.json"
+      ]
+    },
+    {
+      "id": "POOL19",
+      "subject": "19 涨停图谱 · 智能选股→22池目录→涨停图谱详情（七大聚合亦可达）",
+      "decision": "正式验收",
+      "basis": "涨停图谱目录及聚合入口两身份核对东财原批 36 只、排除 0、首封时刻与风险。仅核对接收时记录，未宣称当前仍封板。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pool-workspaces.json",
+        "fayo-1149-limits190.json"
+      ]
+    },
+    {
+      "id": "R01",
+      "subject": "R01 原行情中心复用 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "编辑与查看双宽原雷达、行情总览、审查历史无当日进度，未证明有信号回执",
+      "missing": "补非空信号与原行情、雷达进度的同批联动。",
+      "proofs": [
+        "fayo-1149-radar-native.json"
+      ]
+    },
+    {
+      "id": "R02",
+      "subject": "R02 原机会雷达复用 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "编辑与查看双宽原雷达、行情总览、审查历史无当日进度，未证明有信号回执",
+      "missing": "补非空信号与原行情、雷达进度的同批联动。",
+      "proofs": [
+        "fayo-1149-radar-native.json"
+      ]
+    },
+    {
+      "id": "R03",
+      "subject": "R03 真实扫描队列 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。",
+      "missing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-queue194.json"
+      ]
+    },
+    {
+      "id": "R04",
+      "subject": "R04 公开扫描批次统计 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。",
+      "missing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-queue194.json"
+      ]
+    },
+    {
+      "id": "R05",
+      "subject": "R05 过期状态识别 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "正式验收",
+      "basis": "按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-radar169.json",
+        "fayo-1149-radar191.json"
+      ]
+    },
+    {
+      "id": "R06",
+      "subject": "R06 跨交易日数据隔离 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "双身份读取原公开档案 936 条、34 只，分页核对留档和运行策略版本不同，旧版不作当前确认。交易日切换、周末拒绝、返回原页和迟到回包隔离实测。未计盘中八项。",
+      "missing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-scope205.json"
+      ]
+    },
+    {
+      "id": "R07",
+      "subject": "R07 进度真实性门禁 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "编辑与查看双宽原雷达、行情总览、审查历史无当日进度，未证明有信号回执",
+      "missing": "补非空信号与原行情、雷达进度的同批联动。",
+      "proofs": [
+        "fayo-1149-radar-native.json"
+      ]
+    },
+    {
+      "id": "R08",
+      "subject": "R08 策略命中去重 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。",
+      "missing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-radar191.json"
+      ]
+    },
+    {
+      "id": "R09",
+      "subject": "R09 策略版本区分 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "双身份读取原公开档案 936 条、34 只，分页核对留档和运行策略版本不同，旧版不作当前确认。交易日切换、周末拒绝、返回原页和迟到回包隔离实测。未计盘中八项。",
+      "missing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-scope205.json"
+      ]
+    },
+    {
+      "id": "R10",
+      "subject": "R10 私密证据隔离 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "正式验收",
+      "basis": "同日原始行情与公开档案，隔离自选按昨收设置条件。双角色核对当前和查档，编辑端 35 只、查看端 34 只。同股双来源与仅私密股分离，四个私密原号均未向查看端输出。未发通知，非自然盘中实测。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-privacy210.json"
+      ]
+    },
+    {
+      "id": "R11",
+      "subject": "R11 原雷达后台集成 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "正式验收",
+      "basis": "245 条原雷达公开记录恢复，双端操作两只不同证券，按信号版本核对已读写入、回读、页面重载、角色隔离及旧版拒绝。未写原档，未验证私密信号。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-receiver196.json"
+      ]
+    },
+    {
+      "id": "R12",
+      "subject": "R12 全市场扫描覆盖率 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "正式验收",
+      "basis": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-queue194.json"
+      ]
+    },
+    {
+      "id": "R13",
+      "subject": "R13 六大策略完整识别 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "同批 5582 只雷达原队列及 13 只公开信号原档，双端独立核对六形态与量化六条件。143 只有日线，短窗分列。量化 366 只、367 条，条件5未判，不计即时信号。",
+      "missing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-patterns195.json"
+      ]
+    },
+    {
+      "id": "R14",
+      "subject": "R14 实时运行日志 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。",
+      "missing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-radar202.json"
+      ]
+    },
+    {
+      "id": "R15",
+      "subject": "R15 动态策略扫描界面 · Radar→原24项对应（高级/详情按需展开）",
+      "decision": "待补证",
+      "basis": "承接原盘中队列与 13 只含信号档案，双端在同页通过原事件流观察处理中和清空，分列入口实算、规则核对和处理数量。历史批次重读，未计即时确认、盘中八项或通知送达。",
+      "missing": "补真实运行中队列、版本、命中与页面日志同批追踪。",
+      "proofs": [
+        "fayo-1149-radar202.json"
+      ]
+    },
+    {
+      "id": "REVIEW01",
+      "subject": "01 每日市场复盘 · 复盘绩效→13项目录→每日市场复盘",
+      "decision": "正式验收",
+      "basis": "双端复盘目录实测，腾讯收盘5577只有量样本独立复算涨跌平与成交额，名册另5只未判。上证收盘与前收、东财封板行业同日单列。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-daily-themes.json"
+      ]
+    },
+    {
+      "id": "REVIEW02",
+      "subject": "02 涨停池 · 复盘绩效→13项目录→涨停池",
+      "decision": "正式验收",
+      "basis": "原复盘中心双入口，东财封板50只、炸板17只均与腾讯同日收盘逐股核对。涨停原因单列同花顺，首末封与开板按厂商原报。限专题池及历史口径，不认证盘中时点或全市场覆盖。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pool-recovered.json",
+        "fayo-1149-continuation-recovered.json",
+        "fayo-1149-source-review.json",
+        "fayo-1149-pool-review.json",
+        "fayo-1149-closing-continuation.json"
+      ]
+    },
+    {
+      "id": "REVIEW04",
+      "subject": "04 跌停分析 · 复盘绩效→13项目录→跌停分析",
+      "decision": "待补证",
+      "basis": "两日归档分别 12、10 只。原复盘双入口逐股核对跌停天数、行业、收盘价与开板记录。来源未给出已核实的跌停原因，保留待核，未签收。",
+      "missing": "补跌停原因逐股真实来源。",
+      "proofs": [
+        "fayo-1149-pool-recovered.json",
+        "fayo-1149-continuation-recovered.json",
+        "fayo-1149-closing-continuation.json",
+        "fayo-1149-down-archive.json",
+        "fayo-1149-close-supplier-budget.json"
+      ]
+    },
+    {
+      "id": "REVIEW05",
+      "subject": "05 连板梯队 · 复盘绩效→13项目录→连板梯队",
+      "decision": "正式验收",
+      "basis": "原目录双端核对，东财昨日涨停表现池48只同日腾讯逐股收盘价一致。一进二8/40，二进三2/6，更高两档各0/1。晋级代码与原封板池10只连板一致。未借用同花顺不同口径。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pool-recovered.json",
+        "fayo-1149-continuation-recovered.json",
+        "fayo-1149-pool-review.json",
+        "fayo-1149-closing-continuation.json",
+        "fayo-1149-source-review.json"
+      ]
+    },
+    {
+      "id": "REVIEW06",
+      "subject": "06 题材主线 · 复盘绩效→13项目录→题材主线",
+      "decision": "正式验收",
+      "basis": "东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-source-review.json",
+        "fayo-1149-daily-themes.json"
+      ]
+    },
+    {
+      "id": "REVIEW07",
+      "subject": "07 龙头榜 · 复盘绩效→13项目录→龙头榜",
+      "decision": "正式验收",
+      "basis": "东财50只封板逐股匹配同花顺原因，148个题材按去重成员数排名。编辑端另核对同花顺两日47及50只的成员交集。连板榜按东财高度，10只有组内角色依据，双端进入000573。非胜率或实时信号。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-daily-themes.json"
+      ]
+    },
+    {
+      "id": "MD09",
+      "subject": "连续失败熔断、半开探测与恢复实操",
+      "decision": "待补证",
+      "basis": "自然盘中腾讯历史主机三次 501 后仅拦历史，普通和重点报价仍返回，后续历史半开试读 200，C12 双宽核对恢复计数。跨进程仍待核。",
+      "missing": "补跨进程熔断、半开与恢复实操。",
+      "proofs": [
+        "fayo-1149-governor-resume.json",
+        "fayo-1149-history-circuit.json"
+      ]
+    },
+    {
+      "id": "MD19",
+      "subject": "前收、除权除息及复权基准一致",
+      "decision": "正式验收",
+      "basis": "腾讯 600519 XD 样本，双宽双身份实际核对前收与前复权日线，独立读回未复权原档。仅历史价格口径，不据价差推断派息或产生信号。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-basis150.json"
+      ]
+    },
+    {
+      "id": "MD27",
+      "subject": "逐指标依赖、接口、计算及异常影响反查",
+      "decision": "待补证",
+      "basis": "诊断页按原编号、字段、接口、口径及受影响卡片反查。268项契约与原台账逐项核对。实际读取600519五日均线与跨四卡快照版本，趋势板块异常独立排除。写入只查契约，未将反查覆盖计为字段实值。",
+      "missing": "补未覆盖指标的来源到异常影响反查。",
+      "proofs": [
+        "fayo-1149-fields158.json"
+      ]
+    },
+    {
+      "id": "MD29",
+      "subject": "盘中量化先拦过期或无时钟输入",
+      "decision": "正式验收",
+      "basis": "按接收时点和报价原时钟在读盘及排名前拦截。双端同日两批各 5582 行，旧批全过期显示未知，新批实评 3026 只、362 只命中，自然到期退出汇总。无时钟拒绝另见定向边界测试。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-rank197.json"
+      ]
+    },
+    {
+      "id": "SYS01",
+      "subject": "交易日历、盘前中后及节假日切换",
+      "decision": "待补证",
+      "basis": "受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时",
+      "missing": "补原运行时自然跨日与休市切换证据。",
+      "proofs": [
+        "fayo-1149-calendar-boundaries.json"
+      ]
+    },
+    {
+      "id": "SYS02",
+      "subject": "禁止跨日污染、休市误扫与旧值回写",
+      "decision": "待补证",
+      "basis": "启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。",
+      "missing": "补原运行时自然跨日与休市切换证据。",
+      "proofs": [
+        "fayo-1149-candidate-window.json"
+      ]
+    },
+    {
+      "id": "SYS17",
+      "subject": "历史归档、多版本、去重及容量上限",
+      "decision": "待补证",
+      "basis": "承接SYS07多版原始日线。重启读取同花顺历史及形态库，5566只再次入库未重复新增，382604条及前20顺序保持。竞价主档最新1500条与完整镜像的等长修复、丢失、损坏和连续重启为受控验证，不代表盘中信号。",
+      "missing": "补容量上限处多版本留存、去重与重启。",
+      "proofs": [
+        "fayo-1149-shape-restart.json"
+      ]
+    },
+    {
+      "id": "SYS20",
+      "subject": "空目录恢复历史判断、证券及策略记录",
+      "decision": "正式验收",
+      "basis": "五份原档加密后空目录恢复，002077 五个历史涨停样本原评分重算，腾讯同花顺次日行情交叉核对；实盘成熟为零",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-history-restore.json"
+      ]
+    },
+    {
+      "id": "SYS21",
+      "subject": "空目录恢复通知流水并核对幂等键",
+      "decision": "待补证",
+      "basis": "隔离设备配对产生四条真实未外发流水。定时加密、空目录恢复并重启，双宽读回，四组原件摘要和发生序号一致，重复归档新增零。助理派发索引为空，不外推实际送达或非空派发键。",
+      "missing": "补非空原通知流水恢复及幂等键逐条核对。",
+      "proofs": [
+        "fayo-1149-notification-restore.json"
+      ]
+    },
+    {
+      "id": "SYS29",
+      "subject": "模拟盘仓位、风控、成交限制及资金守恒",
+      "decision": "正式验收",
+      "basis": "腾讯历史未复权收盘价驱动隔离模拟账。部分成交、限价、量参与率、T+1、撤单解冻、重复成交、跨日卖出及含费余额由原账验证。双宽页面和模拟盘摘要同指纹同分值。无实盘推断。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-cash159.json"
+      ]
+    },
+    {
+      "id": "SYS32",
+      "subject": "升级时自动回归功能、字段、策略及接口",
+      "decision": "待补证",
+      "basis": "相邻候选包逐文件验源后隔离启动，按同批原件核对界面、字段、六条件和评分接口。仅原历史样本，未作全套最终回归。",
+      "missing": "按最终候选版本核升级回归、原型哈希及检查结论。",
+      "proofs": [
+        "fayo-1149-upgrade-replay.json"
+      ]
+    },
+    {
+      "id": "SYS36",
+      "subject": "归档并发读忙、首页五秒预算与重试",
+      "decision": "正式验收",
+      "basis": "两股腾讯原档并发重试、选中及回读，双宽首页受控延迟后重读恢复，原固定场景三张计划五秒内展示。仅验读取预算，不作实时信号证明",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-home-archive.json"
+      ]
+    },
+    {
+      "id": "EV01",
+      "subject": "六大形态与量化六条件分开核验",
+      "decision": "正式验收",
+      "basis": "同批 5582 只雷达原队列及 13 只公开信号原档，双端独立核对六形态与量化六条件。143 只有日线，短窗分列。量化 366 只、367 条，条件5未判，不计即时信号。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-patterns195.json"
+      ]
+    },
+    {
+      "id": "EV02",
+      "subject": "十四条件逐条准入与排除证据",
+      "decision": "正式验收",
+      "basis": "承接收盘逐条核验，双端另核同日盘中原档 30 只各 14 条，16 只通过、13 只待判、002045 四连板排除。原快照另有 27 只无明细，不倒填。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-pool198.json"
+      ]
+    },
+    {
+      "id": "EV07",
+      "subject": "策略证据工作台切股清空，按股、日、场景匹配",
+      "decision": "正式验收",
+      "basis": "原研究双股日线、历史新闻、切股清空与同次回放，未验证外部推理",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-research-workspaces.json",
+        "fayo-1149-linked-study.json",
+        "fayo-1149-archive-identity.json"
+      ]
+    },
+    {
+      "id": "EV13",
+      "subject": "分时与历史图表逐点取值及来源追踪",
+      "decision": "正式验收",
+      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-chart-points.json"
+      ]
+    },
+    {
+      "id": "EV14",
+      "subject": "缺项、错误、原因、影响和复验条件页面呈现",
+      "decision": "正式验收",
+      "basis": "双身份量化发现逐页核对六条件、排除与量价风险，错配凭证提示影响和复验操作，保留前页并原游标重试。仅收盘批次，未作实时认证。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-scan-reasons.json"
+      ]
+    },
+    {
+      "id": "UI02",
+      "subject": "核仓库原型字节及预览哈希、PR最终检查",
+      "decision": "待补证",
+      "basis": "原型及公开预览内页逐字节相同，原 PR 18 项检查通过，不证明候选页面等价",
+      "missing": "按最终候选版本核升级回归、原型哈希及检查结论。",
+      "proofs": [
+        "fayo-1149-prototype-identity.json"
+      ]
+    },
+    {
+      "id": "UI05",
+      "subject": "市场到股票池、个股与K线真实接线",
+      "decision": "正式验收",
+      "basis": "市场概览进入同批扫描和命中池，双角色浏览器核对两股原始报价与日线，日周月年绘制及返回，错配拒绝和重读。仅历史接线，未计盘中或物理设备验收。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-stock-navigation.json"
+      ]
+    },
+    {
+      "id": "ACT03",
+      "subject": "刷新 · 双端真实操作与状态校验",
+      "decision": "正式验收",
+      "basis": "冻结双入口及详情页实操刷新，暂停中断网、单次恢复及重新开启自动读取。原收盘宽度时点不变，未核实指数不补值。浏览器双宽，无真机或盘中签收。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-refresh222.json"
+      ]
+    },
+    {
+      "id": "ACT08",
+      "subject": "日期切换 · 双端真实操作与状态校验",
+      "decision": "正式验收",
+      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-chart-points.json"
+      ]
+    },
+    {
+      "id": "ACT09",
+      "subject": "历史回看 · 双端真实操作与状态校验",
+      "decision": "正式验收",
+      "basis": "两端逐根切换回看，100 根原日线及 48 根五分钟量价与各自原回包核对",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-chart-points.json"
+      ]
+    },
+    {
+      "id": "FLOW06",
+      "subject": "证据到风险 · 核同一真实样本全链标识",
+      "decision": "待补证",
+      "basis": "600418 个股快讯逐条核对原档及暂停推荐，账户风险切股隔离，未以休市行情判断当前风险",
+      "missing": "补同一真实样本从研究证据到账户风险的标识串联。",
+      "proofs": [
+        "fayo-1149-stockrisk-scope.json"
+      ]
+    },
+    {
+      "id": "SITE05",
+      "subject": "交付可直达隔离入口并走通首版关键路径",
+      "decision": "正式验收",
+      "basis": "私有端口已核对非回环入口与来源拒绝。实际包双目录验证首次设置、重启登录、命中六项依据、K 线和返回。未使用云端用户身份，未签外部现场。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-isolated-entry.json"
+      ]
+    },
+    {
+      "id": "OUT01",
+      "subject": "交付有版本、哈希、受测步骤及回退说明的可部署包",
+      "decision": "待补证",
+      "basis": "候选包 a26cdc29 已按 Git 原件和摘要核验，解包后双身份历史页面实跑，附受测步骤与回退说明。未签发、未部署。",
+      "missing": "按最终候选版本核升级回归、原型哈希及检查结论。",
+      "proofs": [
+        "fayo-1149-bundle164.json"
+      ]
+    },
+    {
+      "id": "OUT02",
+      "subject": "逐源质量对比、覆盖率、剩余缺口及解决方案",
+      "decision": "正式验收",
+      "basis": "126 路按登记身份交叉核对覆盖、证据范围、用途限制及处理方式，重点报价与收盘样本分列。仅计逐源清单交付，未认证持续可用或多源独立。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-sources170.json"
+      ]
+    },
+    {
+      "id": "OUT03",
+      "subject": "#168去重统计、编号映射、状态及证据",
+      "decision": "正式验收",
+      "basis": "按原归并表双向核对 131 条引用和 211 条对应，回读全量编号、状态、证据及签收集合。仅验交付映射。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-crosswalk.json"
+      ]
+    },
+    {
+      "id": "OUT04",
+      "subject": "分批记录实际结果、依赖与下一复验窗口",
+      "decision": "正式验收",
+      "basis": "原编号逐项导出实际核验、证据提交、依赖与下一复验窗口，核对1229项唯一性及外部和盘中分组。",
+      "missing": "",
+      "proofs": [
+        "fayo-1149-windows165.json"
+      ]
+    },
+    {
+      "id": "MD36",
+      "subject": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+      "decision": "待补证",
+      "basis": "本次 2 个尾盘发布版实测公开提名轮转，逐股留首份合时收件。合时报价不等于来源事件，有快于 5 秒的实收对及重复原钟。待原始事件至首份有效报价完整对齐。",
+      "missing": "补同股同源连续更新间隔、延迟及重复时钟隔离。",
+      "proofs": [
+        "fayo-1149-history-circuit.json",
+        "fayo-1149-closing-window.json",
+        "fayo-1149-final-hour.json",
+        "fayo-1149-intraday-108.json",
+        "fayo-1149-scan-storage.json",
+        "fayo-1149-pool-session.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-afternoon-base.json",
+        "fayo-1149-focus-afternoon.json",
+        "fayo-1149-focus-order.json"
+      ]
+    }
+  ]
+}

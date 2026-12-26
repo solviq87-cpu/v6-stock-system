@@ -1,0 +1,160 @@
+{
+  "scope": "original archive copies in a disposable native editor workbench",
+  "RT091": {
+    "status": "incomplete-evidence",
+    "unknown": 17,
+    "archiveUnchanged": true,
+    "anonymousPrivateResult": false
+  },
+  "C09": {
+    "viewportWidths": [
+      390,
+      1440
+    ],
+    "originals": {
+      "news": {
+        "totalRevisions": 196,
+        "currentEvents": 194,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 194
+      },
+      "equity": {
+        "status": "observed",
+        "sampleCount": 255,
+        "completeSampleCount": 255,
+        "from": 1797752540647,
+        "to": 1797769452496
+      }
+    },
+    "facts": {
+      "market/evidence": [
+        "逐票近期 0 / 0；近期不等于来源已认证",
+        "没有可评估的逐票报价，不能判断当前市场风险",
+        "逐票原始报价时点覆盖不完整",
+        "行情来源尚未完成核验",
+        "人民币汇率证据未接通",
+        "跨市场会话与交易日历尚未完成联合核验",
+        "A股行情缺失、未来时点或已过期",
+        "A股逐票原时点不完整、位于未来或已过期，列表接收时间不代表报价新鲜",
+        "板块资金证据缺失、跨日或已过期",
+        "历史收盘档案 2026-12-18 · 腾讯行情 3 条",
+        "最近原报价 2026/12/18 16:15:00 · 最近采集 2026/12/20 07:06:58；当前风险仍需当前证据。"
+      ],
+      "stock/news-evidence": [
+        "当前新闻档案 194 项，来源声明仍需独立核验",
+        "新闻档案证据未知 194 项 · 可进入研究核验 0 项",
+        "最近可见原档案记录 2026/12/20 19:55:47；所示时点是归档时间，证据资格沿用原新闻核验。"
+      ],
+      "account/equity-history": [
+        "权益回撤仅代表有效连续观察区间；已结算盈亏曲线另行展示",
+        "原账户权益观察 255 个 · 完整 255 个",
+        "原观察区间 2026/12/20 15:42:20 至 2026/12/20 20:24:12；只覆盖留存的采样时点。"
+      ]
+    }
+  },
+  "unresolved": [
+    {
+      "root": "news/DECLARED_NEWS_NOT_CONFIRMED/all",
+      "facts": [
+        "来源声明、标题词与历史利好利空分类不等于已确认消息或风险方向"
+      ]
+    },
+    {
+      "root": "news/REVISED_NEWS_IN_VISIBLE_WINDOW/all",
+      "facts": [
+        "最近50条档案中存在当前修订版本，应核对原始版本变化"
+      ]
+    },
+    {
+      "root": "account/defensive-control",
+      "facts": [
+        "防御解除条件无法确认；保留已知限制"
+      ]
+    },
+    {
+      "root": "account/equity-history",
+      "facts": [
+        "权益回撤仅代表有效连续观察区间；已结算盈亏曲线另行展示"
+      ]
+    },
+    {
+      "root": "manual/MANUAL_HOLDINGS_UNCONFIGURED/all",
+      "facts": [
+        "未配置手工持仓观察资料，持仓浮亏与集中度未知"
+      ]
+    },
+    {
+      "root": "market/evidence",
+      "facts": [
+        "逐票近期 0 / 0；近期不等于来源已认证"
+      ]
+    },
+    {
+      "root": "news/UNKNOWN_NEWS_EVIDENCE/all",
+      "facts": [
+        "部分新闻缺少原始时间、链接或正文，证据为未知"
+      ]
+    },
+    {
+      "root": "rule/maxConsecutiveLosses",
+      "facts": [
+        "连续已结算亏损暂停：未配置"
+      ]
+    },
+    {
+      "root": "rule/maxDailyLossPausePct",
+      "facts": [
+        "前收盘单日亏损暂停：未配置"
+      ]
+    },
+    {
+      "root": "rule/maxDrawdownPausePct",
+      "facts": [
+        "前收盘回撤暂停：未配置"
+      ]
+    },
+    {
+      "root": "rule/maxGrossExposurePct",
+      "facts": [
+        "总仓位：未配置"
+      ]
+    },
+    {
+      "root": "rule/maxPositionPct",
+      "facts": [
+        "单票集中度：未配置"
+      ]
+    },
+    {
+      "root": "rule/maxSectorPct",
+      "facts": [
+        "行业集中度：未配置"
+      ]
+    },
+    {
+      "root": "rule/maxStrategyPct",
+      "facts": [
+        "策略集中度：未配置"
+      ]
+    },
+    {
+      "root": "stock/news-evidence",
+      "facts": [
+        "当前新闻档案 194 项，来源声明仍需独立核验"
+      ]
+    },
+    {
+      "root": "strategy/research-evidence",
+      "facts": [
+        "没有足够的独立成熟样本及经校验的衰减检验，不能推断策略有效或失效"
+      ]
+    },
+    {
+      "root": "system/quote-reader-failed",
+      "facts": [
+        "对应恢复证据仍不完整"
+      ]
+    }
+  ]
+}

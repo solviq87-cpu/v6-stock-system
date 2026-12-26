@@ -1,0 +1,136 @@
+{
+  "sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "ids": [
+    "RT081",
+    "FN082",
+    "C26"
+  ],
+  "scope": "One isolated free directory request, no members or market decision",
+  "post": 200,
+  "postHash": "9ab4cbc0b626d50c2afba37da4b465b8483804139636b8bd4aab09492df908bb",
+  "readHash": "9794f3346fd55ac6108598f65a30e9d8957d28663692c1dcb80976ad7f205347",
+  "directory": {
+    "status": "unknown",
+    "retrievedAt": 1798263381267,
+    "recordedAt": 1798263381277,
+    "snapshotHash": "8c30295b62f20e4c0efc76785a536f236390e9af7b44ac53288d20cf61a1ab20",
+    "rawRefs": [
+      {
+        "source": "eastmoney",
+        "kind": "catalogue",
+        "code": "industry",
+        "requestUrl": "https://17.push2.eastmoney.com/api/qt/clist/get?pn=1&pz=100&po=1&np=1&fltt=2&invt=2&fid=f12&ut=bd1d9ddb04089700cf9c27f6f7426281&fs=m%3A90+t%3A2+f%3A%2150&fields=f12%2Cf13%2Cf14%2Cf3%2Cf6%2Cf62%2Cf66%2Cf72%2Cf104%2Cf105%2Cf124",
+        "requestStartedAt": 1798263375830,
+        "observedAt": 1798263379184,
+        "sourceTimestamp": null,
+        "rawHash": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+        "bytes": 95,
+        "hashBasis": "raw-response-bytes"
+      },
+      {
+        "source": "eastmoney",
+        "kind": "catalogue",
+        "code": "concept",
+        "requestUrl": "https://79.push2.eastmoney.com/api/qt/clist/get?pn=1&pz=100&po=1&np=1&fltt=2&invt=2&fid=f12&ut=bd1d9ddb04089700cf9c27f6f7426281&fs=m%3A90+t%3A3+f%3A%2150&fields=f12%2Cf13%2Cf14%2Cf3%2Cf6%2Cf62%2Cf66%2Cf72%2Cf104%2Cf105%2Cf124",
+        "requestStartedAt": 1798263375830,
+        "observedAt": 1798263381267,
+        "sourceTimestamp": null,
+        "rawHash": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+        "bytes": 95,
+        "hashBasis": "raw-response-bytes"
+      }
+    ]
+  },
+  "records": 0,
+  "failures": [
+    {
+      "category": "industry",
+      "httpStatus": 503,
+      "reason": "http-error"
+    },
+    {
+      "category": "concept",
+      "httpStatus": 503,
+      "reason": "http-error"
+    }
+  ],
+  "complete": false,
+  "status": "unknown",
+  "views": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "edit",
+      "http": [
+        200
+      ],
+      "row": {
+        "target": "research",
+        "anchor": "catalog-C26",
+        "state": "readout",
+        "elapsedMs": 465,
+        "status": "数据不完整 · 13:36:26",
+        "digest": "64df4f12748b752dec1e4b01d49a88a552254a3c83ff0828597f7c616719b45d",
+        "length": 645,
+        "httpDuringView": [
+          [
+            "GET",
+            "/api/research/public-sectors",
+            200
+          ],
+          [
+            "GET",
+            "/api/research/stock-observation-status",
+            200
+          ]
+        ]
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "edit",
+      "http": [
+        200
+      ],
+      "row": {
+        "target": "research",
+        "anchor": "catalog-C26",
+        "state": "readout",
+        "elapsedMs": 1984,
+        "status": "数据不完整 · 13:36:30",
+        "digest": "64df4f12748b752dec1e4b01d49a88a552254a3c83ff0828597f7c616719b45d",
+        "length": 645,
+        "httpDuringView": [
+          [
+            "GET",
+            "/api/research/public-sectors",
+            200
+          ],
+          [
+            "GET",
+            "/api/research/stock-observation-status",
+            200
+          ]
+        ]
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "view",
+      "http": [],
+      "row": {
+        "target": "research",
+        "anchor": "catalog-C26",
+        "state": "readout",
+        "elapsedMs": 1079,
+        "status": "需要编辑权限",
+        "digest": "99cd8ca729f7e97cc66d96a7a31be183092724a536943248ccc2c26c55f27f36",
+        "length": 12,
+        "httpDuringView": []
+      }
+    }
+  ],
+  "notifications": 0
+}

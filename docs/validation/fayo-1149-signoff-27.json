@@ -1,0 +1,33 @@
+{
+  "batch": "1149-27",
+  "reviewedCommit": "aceba6c3f25c6f3b6fc03d8899c44654372e283f",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-archive-observations.py": "a8eca690a21c7223b812af38bce1eb12053a0095c087a9246698519855785974",
+    "V6_BO/scripts/verify-observation-replay.cjs": "9ffa38de0ea5b13250cee5bb64bb1c9806cb0864b9f00e8b122df0d069b8946b",
+    "V6_BO/public/nova/research.js": "edbefc7f3e255e50d8c44b06faa842136a6e38f3a4e6d063c328c98ea1d72fea"
+  },
+  "reviewedAt": "2026-12-22T02:01:19+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "历史观察版本、不可覆盖及首次可知复原。未验证实体手机、逐日可成交状态或策略历史收益。",
+  "impactReview": "原 600519 决策页回读与跨版本验证保留。此后发布流程改用独占硬链接和写入回读校验，用 600884 真实原件在新临时库验证发布、时间边界和重复读取。C30 修复观察时间丢失，双宽重新核对，计数替换仅为负例。",
+  "evidenceSHA256": {
+    "fayo-1149-archive-observations.json": "d76e2c043387abc47617bd70cb742d4cc45fa5a0d7df4c83594a84938b6893d8",
+    "fayo-1149-observation-replay.json": "7e9b91b73567ac5ede0cc7c309729488eb9ef032b0d3c4089f41bc7f47a2844b",
+    "fayo-1149-original-bars.json": "fb9444d9c522b1235cad083d72e9caa9b54b22d635a397992156c11ea7bd5a48"
+  },
+  "items": [
+    {
+      "id": "SYS07",
+      "subject": "历史记录不可覆盖、版本及首次可知时点复原",
+      "group": "历史观察档案",
+      "decision": "正式验收",
+      "finding": "600519 腾讯原档 120 根扩为 250 根后按原研究时点和摘要回读，原 120 根及原件哈希保持不变，新增 130 根未回填到旧版。600884 新浪原档按当前实现隔离重放，写入前一毫秒不可读，写入截点全量一致，重复归档新增零，覆盖写被拒。冻结 C30 双宽核对首次观测与价格可知时间。",
+      "evidence": [
+        "fayo-1149-original-bars.json",
+        "fayo-1149-observation-replay.json",
+        "fayo-1149-archive-observations.json"
+      ]
+    }
+  ]
+}

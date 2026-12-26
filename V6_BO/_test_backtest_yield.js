@@ -30,20 +30,13 @@ let pass = 0, fail = 0;
 function ok(cond, msg, detail) { if (cond) { pass++; console.log('  ✓ ' + msg); } else { fail++; console.log('  ✗ ' + msg + (detail ? '  → ' + detail : '')); } }
 
 // ───────────────────────── 抠函数体 + 配依赖桩真跑 ─────────────────────────
-// 花括号配平取函数体（注释先剥掉，防止注释里的括号干扰计数）
-function extractFn(src, name) {
-  const clean = stripNoise(src, { keepStrings: true });
-  const re = new RegExp('(?:async\\s+)?function\\s*\\*?\\s*' + name + '\\s*\\(');
-  const m = re.exec(clean);
-  if (!m) return null;
-  const j = clean.indexOf('{', m.index);
-  if (j < 0) return null;
-  let depth = 0;
-  for (let k = j; k < clean.length; k++) {
-    if (clean[k] === '{') depth++;
-    else if (clean[k] === '}') { depth--; if (depth === 0) return clean.slice(m.index, k + 1); }
-  }
-  return null;
+// Reuse the actual exported functions. Comment stripping corrupts regular expressions.
+const analysis=require('./analysis');
+function extractFn(src,name){
+ const fn=analysis[name];
+ if(typeof fn!=='function')return null;
+ const code=Function.prototype.toString.call(fn);
+ return src.includes(code)?code:null;
 }
 
 // 依赖桩：确定性假函数（同步/异步两版跑同一份桩，等价性比较才有意义）
@@ -154,12 +147,12 @@ function mkUniverse(n, days) {
     const BT = CODE_K.slice(i, j);
     ok(/A\.backtestAsync\(/.test(BT), '路由改用异步分片 A.backtestAsync');
     ok(!/A\.backtest\(/.test(BT), '旧写法（处理器内同步 A.backtest）已不存在');
-    ok(/json\(res, \{ pending: true \}\)/.test(BT), '仍是先秒回 pending 再后台跑');
+    ok(/json\(res,\{pending:true,runId,reused:false\}\)/.test(BT)&&BT.indexOf('pending:true,runId,reused:false')<BT.indexOf('A.backtestAsync('), '仍是先秒回 pending 再后台跑');
     ok(/S\.backtestPending/.test(BT), '防重入标志 S.backtestPending 仍在');
     ok(/pushLog\('❌ 回测失败'/.test(BT), '失败进推送流水发声（pending 承诺有收尾，_test_pending_promise 同口径）');
     ok(/S\.backtestErr = \(e && e\.message\) \|\| String\(e\);/.test(BT),
       '失败态判据行原样保留（_test_pending_promise 钉死的那一行）');
-    ok(/finally\s*\{\s*S\.backtestPending = false;/.test(BT), 'finally 里释放 pending（异常也不永久悬着）');
+    ok(/finally\s*\{\s*S\.backtestPendingId=null;\s*S\.backtestPending = false;/.test(BT), 'finally 里释放 pending（异常也不永久悬着）');
     ok(/const nameOf = new Map\(\);/.test(BT), 'universe 构建改用一次 Map（不再是逐票 find 的 O(n²)）');
   }
 

@@ -1,0 +1,30 @@
+{
+  "entry": "C30",
+  "code": "600884",
+  "day": "2026-12-21",
+  "observedAt": 1797854507253,
+  "views": [
+    {
+      "width": 1440,
+      "note": "当日已知 1 根，事后取得 119 根，待核验 0 根，连续可回放 0 根",
+      "status": "未取得当时已知的连续历史，未运行。",
+      "researchPosts": 0
+    },
+    {
+      "width": 390,
+      "note": "当日已知 1 根，事后取得 119 根，待核验 0 根，连续可回放 0 根",
+      "status": "未取得当时已知的连续历史，未运行。",
+      "researchPosts": 0
+    }
+  ],
+  "audit": {
+    "total": 120,
+    "onTime": 1,
+    "late": 119,
+    "unverified": 0,
+    "replay": 0
+  },
+  "rawHash": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61",
+  "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+  "physicalDevice": false
+}

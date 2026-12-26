@@ -309,5 +309,89 @@ function auditStoredFactorHorizonSeries({captureDir,trackingDir,now=Date.now()}=
   sourceCaptureDays:captures.length};
  return {...full,fingerprint:sha(full)};
 }
+/**
+ * Read-only validation of an already frozen multi-horizon audit payload. It
+ * never recomputes IC, never fills unavailable observations with zero and
+ * never grants any authority. `now` is the same governance clock used to build
+ * the research report, so a payload dated after that clock cannot be replayed.
+ */
+function validateIndustryHorizonAudit(payload,{now=Date.now()}={}){
+ const bad=reason=>({valid:false,reason});
+ if(!Number.isSafeInteger(now)||now<=0)return bad('industry-horizon-audit-clock-invalid');
+ if(!payload||typeof payload!=='object'||Array.isArray(payload))
+  return bad('industry-horizon-audit-payload-missing');
+ if(payload.schemaVersion!==1)return bad('industry-horizon-audit-schema-version');
+ if(payload.mode!=='v6-factor-industry-multihorizon-audit')
+  return bad('industry-horizon-audit-mode');
+ if(typeof payload.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(payload.fingerprint))
+  return bad('industry-horizon-audit-fingerprint-shape');
+ const {fingerprint,...body}=payload;
+ if(fingerprint!==sha(body))return bad('industry-horizon-audit-fingerprint-mismatch');
+ if(payload.sourceStatus!=='imported-unverified')
+  return bad('industry-horizon-audit-source-status');
+ if(!Array.isArray(payload.factorIds)||!payload.factorIds.length||
+    payload.factorIds.some(id=>typeof id!=='string'||!id.trim())||
+    new Set(payload.factorIds).size!==payload.factorIds.length)
+  return bad('industry-horizon-audit-factor-ids');
+ if(!Number.isSafeInteger(payload.batchCount)||payload.batchCount<0)
+  return bad('industry-horizon-audit-batch-count');
+ if(!Number.isSafeInteger(payload.minimumDays)||payload.minimumDays<5||payload.minimumDays>200)
+  return bad('industry-horizon-audit-minimum-days');
+ if(payload.feedFingerprint!==null&&
+    (typeof payload.feedFingerprint!=='string'||!/^[a-f0-9]{64}$/.test(payload.feedFingerprint)))
+  return bad('industry-horizon-audit-feed-fingerprint');
+ if(!Array.isArray(payload.windows)||payload.windows.length!==HORIZONS.length)
+  return bad('industry-horizon-audit-windows');
+ const count=x=>Number.isSafeInteger(x)&&x>=0;
+ for(let i=0;i<HORIZONS.length;i++){
+  const w=payload.windows[i];
+  if(!w||typeof w!=='object'||Array.isArray(w)||w.tradingDays!==HORIZONS[i])
+   return bad('industry-horizon-audit-window-horizon');
+  if(!count(w.signalDays)||!count(w.observedSignals)||!count(w.pendingSignals)||
+     !count(w.missingOrCorporateAction))
+   return bad('industry-horizon-audit-window-counts');
+  if(w.observedFraction!==null&&!(finite(w.observedFraction)&&
+     w.observedFraction>=0&&w.observedFraction<=1))
+   return bad('industry-horizon-audit-window-observed-fraction');
+  if(!w.factors||typeof w.factors!=='object'||Array.isArray(w.factors))
+   return bad('industry-horizon-audit-window-factors');
+  for(const id of payload.factorIds){
+   const f=w.factors[id];
+   if(!f||typeof f!=='object'||Array.isArray(f))
+    return bad('industry-horizon-audit-window-factor-'+id);
+   if(!count(f.industryNeutralICDays)||f.industryNeutralICDays>w.signalDays)
+    return bad('industry-horizon-audit-industry-neutral-ic-days');
+   if(f.meanIndustryNeutralIC!==null&&!finite(f.meanIndustryNeutralIC))
+    return bad('industry-horizon-audit-mean-industry-neutral-ic');
+   if(f.industryNeutralICDays>0&&f.meanIndustryNeutralIC===null)
+    return bad('industry-horizon-audit-mean-industry-neutral-ic-missing');
+   if(f.meanIndustryNeutralIC!==null&&f.industryNeutralICDays===0)
+    return bad('industry-horizon-audit-mean-industry-neutral-ic-without-days');
+  }
+ }
+ if(!payload.consistency||typeof payload.consistency!=='object'||
+    Array.isArray(payload.consistency)||
+    Object.keys(payload.consistency).length!==payload.factorIds.length)
+  return bad('industry-horizon-audit-consistency');
+ const statuses=new Set(['directionally-consistent-descriptive',
+  'mixed-horizon-directions','insufficient-multi-horizon-industry-evidence']);
+ for(const id of payload.factorIds){
+  const c=payload.consistency[id];
+  if(!c||typeof c!=='object'||!statuses.has(c.status)||
+     c.safeForAutomaticProductionPromotion!==false)
+   return bad('industry-horizon-audit-consistency-'+id);
+ }
+ for(const [key,expected] of Object.entries({canTrade:false,verifiedLive:false,
+   prospectiveCertified:false,researchOnly:true,weightsChanged:false,autoPromotion:false}))
+  if(payload[key]!==expected)return bad('industry-horizon-audit-flag-'+key);
+ if(!Array.isArray(payload.limitations)||!payload.limitations.length||
+    payload.limitations.some(x=>typeof x!=='string'||!x.trim()))
+  return bad('industry-horizon-audit-limitations');
+ if(!validDay(payload.asOf))return bad('industry-horizon-audit-as-of');
+ if(Date.parse(payload.asOf+'T00:00:00Z')>now)
+  return bad('industry-horizon-audit-future-as-of');
+ return {valid:true};
+}
 module.exports={auditOneDay,auditFactorHorizonSeries,auditStoredFactorHorizonSeries,
+ validateIndustryHorizonAudit,
  spearman,neutralRows,checkWindow,matchedIndustryDiagnostics,matchedSizeDiagnostics};

@@ -1,0 +1,70 @@
+{
+  "batch": "1149-49",
+  "reviewedCommit": "89d389500e9f0c335331746a7c73fff1f01a7d2a",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-authority-isolation.py": "24f2048af1f2a8b87a7381a7ba01c96d90e1051d42677c22c6ebb84777a2b9b2",
+    "V6_BO/public/nova/tianshu-session.mjs": "3f37c422ed7808458648868494c097fd90817d770669dc1bb5a51da9cc9670b3"
+  },
+  "reviewedAt": "2026-12-22T05:52:25+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权批量正式验收，另准仅缺手机实机的项目通过。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅隔离账户与原卡权限边界。移动为触控视口，无真实账户、生产发布或通知。",
+  "impactReview": "本次仅冻结页会话替换改用原权限退场流程。双入口验证切换，迟到响应回归与原件一致。原资产簿、发布工作区和服务端未改。",
+  "evidenceSHA256": {
+    "fayo-1149-session-transition.json": "5efc63fda01e60630dcc6c6f4b42abfc7a42d234656ae158e753f1c6a8d5c41d",
+    "fayo-1149-authority-isolation.json": "bbb467007ff0375202ccf15f8323fd3e992575dc69795cfdc52fa1e2dc0c7401",
+    "fayo-1149-paper-maintenance.json": "fa00726d8231763c691dc3fbaddabf0a2315f7a96751ad372e80898b21fa988b",
+    "fayo-1149-settings-recovery.json": "effa8212887707c2eb7d90bb1aa90875c6666d2308f3491ff7dc01e0946f8fed",
+    "fayo-1149-browser-session.json": "ee93116c8977754f0088ea0eb86954b2e4e38f74f42c5aa7ce3f20ce1d01155f",
+    "fayo-1149-access-workflow.json": "3558e7cd3bee63ff69bed166d728a60477d1b6b28fd304cc586761b92d5f83f4",
+    "fayo-1149-session-facts.json": "5e9d81d4b0ab0dd25cc4cd7a7610968ae9b7893aeb309df4c200b2c697180865",
+    "fayo-1149-masked-read.json": "390f4e92a5e627d0763a1675d7e11edeee428e27d8a6061bb08659cd6b084383",
+    "fayo-1149-release-inbox.json": "916085f6a4ce3a72d0036a04827b0e5c463a6dfef184355bf6300c9ed9a0dccf",
+    "fayo-1149-release-reconnect.json": "f49a8f72253a4cf589e71fc54bd5c9184dbcbb28df3b7979638c935614d083e4",
+    "fayo-1149-settings-readback.json": "39b9888a78531333230e247698b3f88e692894cec3172380b8a46907b3a063da"
+  },
+  "items": [
+    {
+      "id": "SYS28",
+      "subject": "真实账户、模拟盘、通知与生产权限隔离",
+      "group": "账户权限隔离",
+      "decision": "正式验收",
+      "finding": "12/21 600797 真实收盘 9.45，隔离资产簿静默申报 100 股。前后两模拟账现金、本金及已实现值一致，均无持仓和成交。查看身份拒绝申报读取、模拟盘、通知记录和发布指令。复用模拟盘独立调整及拒绝发布证据。不接券商。",
+      "evidence": [
+        "fayo-1149-authority-isolation.json",
+        "fayo-1149-paper-maintenance.json",
+        "fayo-1149-settings-recovery.json"
+      ]
+    },
+    {
+      "id": "C13",
+      "subject": "身份与访问 · 退出或失效时立即清除受保护状态，旧请求返回不得恢复旧身份数据",
+      "group": "身份与访问",
+      "decision": "正式验收",
+      "finding": "两宽编辑身份展示本地申报后，同源另一页切换为已授权只读，旧页立即清空，仅重新读取恢复只读，无写入。复核角色变动迟到响应，复用原退出、撤权、登录及两身份状态值和脱敏读屏。号码仅临时标识，不签号码所有权。",
+      "evidence": [
+        "fayo-1149-authority-isolation.json",
+        "fayo-1149-session-transition.json",
+        "fayo-1149-browser-session.json",
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-session-facts.json",
+        "fayo-1149-masked-read.json"
+      ]
+    },
+    {
+      "id": "C35",
+      "subject": "发布收件箱 · 本阶段只对照权限与流程，不入发布队列或触发命令。正式部署仅限 WorkBuddy",
+      "group": "发布收件箱",
+      "decision": "正式验收",
+      "finding": "原卡仅限权限与流程。双宽未配置、空箱、损坏及恢复值，查看拒绝、断网恢复、非法命令及方法拒绝，页面写入为零。复核查看无发布读取权、编辑队列为空。未验证生产发布。",
+      "evidence": [
+        "fayo-1149-release-inbox.json",
+        "fayo-1149-release-reconnect.json",
+        "fayo-1149-settings-readback.json",
+        "fayo-1149-settings-recovery.json",
+        "fayo-1149-authority-isolation.json"
+      ]
+    }
+  ]
+}

@@ -251,4 +251,4 @@ function createShortlineQuoteFallback({request=requestResearchBytes,clock=Date.n
   }
   return {readIndex,readIntraday};
 }
-module.exports={createShortlineQuoteFallback};
+module.exports={createShortlineQuoteFallback,checkReference};

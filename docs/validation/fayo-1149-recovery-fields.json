@@ -1,0 +1,40 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "rejected": [
+        "ticket/missing",
+        "ticket/zero",
+        "ticket/malformed",
+        "otpToken/missing",
+        "otpToken/zero",
+        "otpToken/malformed",
+        "resetToken/missing",
+        "resetToken/zero",
+        "resetToken/malformed",
+        "resetToken/mismatch"
+      ],
+      "resetRequests": 0,
+      "privateFieldsAbsent": true
+    },
+    {
+      "width": 390,
+      "rejected": [
+        "ticket/missing",
+        "ticket/zero",
+        "ticket/malformed",
+        "otpToken/missing",
+        "otpToken/zero",
+        "otpToken/malformed",
+        "resetToken/missing",
+        "resetToken/zero",
+        "resetToken/malformed",
+        "resetToken/mismatch"
+      ],
+      "resetRequests": 0,
+      "privateFieldsAbsent": true
+    }
+  ],
+  "scope": "browser interception for denial only",
+  "outboundSockets": false
+}

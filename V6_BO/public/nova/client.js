@@ -57,28 +57,36 @@ export function createSnapshotPoller({read,resume,signal,page=document,network=g
 export function getSession(){try{return localStorage.getItem('qd_device')||localStorage.getItem('qd_token')||'';}catch{return '';}}
 export function saveSession(token,role){try{localStorage.removeItem('qd_token');if(token)localStorage.setItem('qd_device',token);else localStorage.removeItem('qd_device');if(role)localStorage.setItem('qd_role',role);else localStorage.removeItem('qd_role');}catch{}}
 export function deviceId(){try{let id=localStorage.getItem('fayo.device');if(!id){id=crypto.randomUUID();localStorage.setItem('fayo.device',id);}return id;}catch{return 'fayo-'+Math.random().toString(36).slice(2);}}
-export function createClient({onUnauthorized=()=>{},getToken=getSession,monitor}={}) {
+export function createClient({onUnauthorized=()=>{},onReplacement,getToken=getSession,monitor}={}) {
   let generation=0,identity;
   const pending=new Set();
   function invalidate(){generation++;for(const controller of pending)controller.abort();pending.clear();monitor?.reset();}
-  // The native shell retains private views between reads. Another tab can
-  // end this session while this tab is hidden and its snapshot poll is paused.
-  if (getToken === getSession && typeof window !== 'undefined') {
-    window.addEventListener('storage', event => {
-      if (event.storageArea !== window.localStorage) return;
-      if (event.key !== null && event.key !== 'qd_device' && event.key !== 'qd_token') return;
-      const token = getSession();
-      if (event.key === 'qd_token' && window.localStorage.getItem('qd_device')) return;
-      invalidate();
-      if (!token) onUnauthorized();
-      else window.location.reload();
+  // Storage events can arrive after a click or a page-cache restoration. Never
+  // send a request from the previous shell using another tab's credentials.
+  const shared=getToken===getSession&&typeof window!=='undefined';
+  let bound=shared?getSession():null;
+  function bindSession(){invalidate();bound=shared?getSession():null;identity=undefined;}
+  function changed(current=getSession()){
+    if(!shared||bound===current)return false;
+    invalidate();
+    if(!current)onUnauthorized();
+    else if(onReplacement)onReplacement();
+    else window.location.reload();
+    return true;
+  }
+  if(shared){
+    window.addEventListener('storage',event=>{
+      if(event.storageArea!==window.localStorage||![null,'qd_device','qd_token'].includes(event.key))return;
+      changed();
     });
+    window.addEventListener('pageshow',()=>changed());
   }
   async function api(path,options={}) {
     const url=new URL(path,location.origin);
     if(url.origin!==location.origin||!url.pathname.startsWith('/api/')&&!url.pathname.startsWith('/assets/'))throw new ApiError('只允许读取当前服务的接口');
     if([...url.searchParams.keys()].some(key=>/token|password|sharecode|secret/i.test(key)))throw new ApiError('凭据不能出现在链接中');
     const token=getToken()||'';
+    if(changed(token))throw new DOMException('身份已更新','AbortError');
     if(token&&(typeof token!=='string'||!/^[A-Za-z0-9._~-]{8,256}$/.test(token))){invalidate();onUnauthorized();throw new ApiError('访问授权格式无效，请重新登录',401);}
     if(identity!==undefined&&identity!==token)invalidate();
     identity=token;
@@ -113,11 +121,23 @@ export function createClient({onUnauthorized=()=>{},getToken=getSession,monitor}
       }
       if(parseFailed)throw new ApiError('服务暂未返回有效数据，请稍后重试',response.status);
       if(!response.ok||data?.ok===false){outcome=response.ok?'business':'http';throw new ApiError(data?.error||data?.message||data?.note||'操作未完成',response.status,data);}
+      // All workbenches, including the frozen mobile shell, share this read.
+      // Never expose a conflicting model as a valid research-only receipt.
+      if(url.pathname==='/api/research/agent-status'){
+        const agent=data?.agent;
+        if(data?.ok!==true||!record(agent)||agent.researchOnly!==true||
+           ['canTrade','canNotify','autoPromotion','eligibleForPromotion','productionWeightsChanged']
+             .some(key=>agent[key]!==false)||
+           ['productionStrategyChanged','verifiedLive'].some(key=>Object.hasOwn(agent,key)&&agent[key]!==false)||
+           Object.hasOwn(agent,'shadowOnly')&&agent.shadowOnly!==true){
+          outcome='business';throw new ApiError('研究代理权限声明冲突，已隔离本次结果。',response.status);
+        }
+      }
       outcome='ok';return data;
     } catch(error){if(controller.signal.reason?.name==='TimeoutError'||error?.name==='TimeoutError')outcome='timeout';else if(controller.signal.aborted||error?.name==='AbortError')outcome='cancelled';throw error;
     } finally {clearTimeout(timeout);signal?.removeEventListener('abort',abort);pending.delete(controller);finish?.(outcome,httpStatus);}
   }
-  return {api,invalidate};
+  return {api,invalidate,bindSession,changed};
 }
 
 
@@ -408,6 +428,29 @@ export function createTransportMonitor({clock=()=>performance.now(),wall=()=>Dat
 }
 
 
+// Start the first authority read after the stream opens when possible.
+// A slow/blocked stream must not block the page. After the deadline every
+// resync, including a late first connection, remains a full invalidation.
+export function initialSnapshot({signal,subscribe,read,online=true,schedule=setTimeout,cancel=clearTimeout}){
+ return new Promise((resolve,reject)=>{
+  let started=false,timer;
+  const abort=()=>{if(!started){started=true;cancel(timer);resolve(false);}};
+  if(signal.aborted){resolve(false);return;}
+  function start(type){
+   if(started)return false;
+   started=true;
+   signal.removeEventListener('abort',abort);
+   cancel(timer);
+   try{resolve(read(type!=null));}catch(error){reject(error);}
+   return true;
+  }
+  signal.addEventListener('abort',abort,{once:true});
+  timer=schedule(()=>start(),250);
+  subscribe(start);
+  if(!online)start();
+ });
+}
+
 export function createNetworkStream({run,signal,network=globalThis.window,onError=()=>{}}){
  let current=null,stopped=false,wanted=false;
  const online=()=>network?.navigator?.onLine!==false;
@@ -458,5 +501,37 @@ export function createRevisionHintGate({now=()=>performance.now(),interval=15000
    return true;
   },
   reset(){observed=null;last=-Infinity;}
+ };
+}
+
+// Only the deadline survives a route change. No credentials, results or stock
+// data are reused. Price requests and other API routes never wait on research.
+export function createWorkspaceReader(api){
+ let retryAt=0;
+ function wait(ms,signal){
+  return new Promise((resolve,reject)=>{
+   const cancel=()=>{clearTimeout(timer);reject(new DOMException('已离开工作区','AbortError'));};
+   const timer=setTimeout(()=>{signal.removeEventListener('abort',cancel);resolve();},ms);
+   if(signal.aborted)cancel();
+   else signal.addEventListener('abort',cancel,{once:true});
+  });
+ }
+ return async function readWorkspace(path,opts,signal){
+  const url=new URL(path,globalThis.location?.href||'http://localhost/');
+  const busy422=['/api/research/public-sectors','/api/research/stock-memory','/api/research/stock-observations'].includes(url.pathname);
+  const eligible=(opts.method||'GET').toUpperCase()==='GET'&&opts.body==null&&!url.searchParams.has('export')&&
+   (busy422||['/api/research/workspace','/api/research/manual-loop','/api/research/shortline','/api/research/evidence-workbench','/api/research/evolution'].includes(url.pathname));
+  for(let i=0;;i++){
+   const delay=eligible?retryAt-performance.now():0;
+   if(delay>0)await wait(Math.ceil(delay),signal);
+   if(signal.aborted)throw new DOMException('已离开工作区','AbortError');
+   try{return await api(path,{...opts,signal})}
+   catch(e){
+    if(!eligible||e.body?.code!=='WORKSPACE_BUSY'||!(e.status===503||busy422&&e.status===422))throw e;
+    retryAt=Math.max(retryAt,performance.now()+400*2**Math.min(i,3));
+    // Shortline owns its own finite retry loop.
+    if(opts.retryWorkspaceBusy===false||i>=4)throw e;
+   }
+  }
  };
 }

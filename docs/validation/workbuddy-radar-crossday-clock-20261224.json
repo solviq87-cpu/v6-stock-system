@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-53",
+  "workItem": "第六章最终模块融合及接口交接：网页雷达归因时点的跨日/旧交易日来源门",
+  "capturedAt": "2026-12-24T14:50:37+08:00",
+  "baselineHead": "679d1bd",
+  "scope": "WB-51 抽出 attributed-clock 合同后残留的不同缺陷类别：只挡未来时点、空 source、sourceAt:null，未挡更早交易日来源。闭合后 council 证据与 factor-score 回执的 sourceTimes 必须属于同一决策日。不改正式阈值/schema/权重/签收状态。",
+  "rootCause": "V6_BO/src/core/intelligence-visuals.js:70 的 attributedTimes 用 `chinaDay(e.sourceAt)<=day` 允许任意更早交易日；WB-51 只修了未来时点、空 source 与无时点。:79-80 的 factTimes 过滤后直接覆盖 sourceTimes，旧日任意来源可经 V6_BO/server.js:31261-31268 的 /api/decision-center/visuals 九维雷达、V6_BO/public/nova/intelligence-view.mjs:14,113 的 sourceLine 原样展示。同函数 :58 的 dated 合同已用 `chinaDay(sourceAt)===day`，两处不一致。",
+  "consumerChain": "V6_BO/src/core/decision-center.js:280-281 evidenceByCode → V6_BO/server.js:31261-31268 /api/decision-center/visuals → V6_BO/public/nova/intelligence-view.mjs:14,113 nineAxisRadar。相邻 V6_BO/src/core/decision-evidence.js:214-215 产出的真实 sourceTimes 全是同日同名册原钟。",
+  "implementation": [
+    "V6_BO/src/core/intelligence-visuals.js:70 把 `chinaDay(e.sourceAt)<=day` 收紧为 `===day`，与 :58 的 dated 合同一致；其余条件（非空 source 字符串、time(sourceAt)、<=now）、:79-80 的 factTimes 过滤与全部伪造时回退 [{source:fact.source,sourceAt:fact.knownAt}] 逐项保留。",
+    "未做「限定 e.source 必须等于 fact.source 或 council evidence 的 source」这一更激进改动：真实 council evidence 可能多来源拼接，绑定身份有误杀真实消费者风险。不改 dated/known/heatmap/sankey/emotion 等其它展示逻辑，不新增引擎/依赖/接口/阈值，不改 schemaVersion。",
+    "V6_BO/tests/intelligence-visuals.test.js:104-127 新增 3 条反例（既有断言一字未动、无 skip/mock）：跨日 sourceTimes 被拒并回退、混合跨日+同日只留同日项、council(earlierTradingDay) 的 originalTimes 跨日不进入轴；earlierTradingDay=Date.parse('2026-11-20T10:00:00+08:00')。"
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD:V6_BO/src/core/intelligence-visuals.js 覆盖工作区、运行 tests/intelligence-visuals.test.js 后恢复",
+      "before": "12 项 9 通过 3 失败（编号 10、11、12）；#10 实际 [{source:'伪造跨日来源',sourceAt:1795140000000}] 而非回退，#11 实际两项含伪造跨日项，#12 实际 72 !== null（跨日 council 证据仍供出 fundamental 轴）",
+      "after": "12 项 12 通过 0 失败 0 skipped"
+    },
+    "adjacent": "五文件组合 intelligence-visuals + fayo-intelligence-candidate-quality + decision-center-background + fayo-intelligence-evolution + decision-evidence-runtime → 76/76（基线 73/73 + 新增 3），0 fail、0 skipped。",
+    "realConsumer": "node --test tests/decision-evidence.test.js → 16 项 14 通过 2 失败，失败仅 #7 #8；第 #9「real receipt bridge reaches all four council views and all nine radar axes through the decision center」通过，且该项断言 visual.radar.known===9 与 fundamental.knownAt===receivedAt+1000，证明收紧未误杀真实九维消费者。用 HEAD 源码临时覆盖跑同一命令，基线同样 14 通过 2 失败、#7 #8 失败、#9 通过，失败编号完全一致、无新增失败。",
+    "staticCheck": "decision-evidence.js:153/:193-194/:214-215 真实 sourceTimes 均为同日同名册原钟；git diff --check 与 node --check 两个文件通过。",
+    "projectCheck": "未在本批单独重跑；上一批 npm --prefix V6_BO run check 通过 failures=[]",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "boundaries": {
+    "environmentGates": "decision-evidence.test.js #7 #8 与 decision-evidence-integration.test.js 2 项为既有 Windows 0700/0600 私有目录门（freezeResearchEvidenceBundle「研究证据冻结参数、时点、容量或完整性校验失败」），未放宽；symlink/flock/目录 fsync、隔离 HTTP 超时与网络 502/schannel 按既有集中登记保留，条件跳过不计通过",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "WB-51 已修的未来时点/空 source/无时点合同不变"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "两个文件分别回退即可恢复旧行为；不涉及历史档案、账户或通知。"
+}

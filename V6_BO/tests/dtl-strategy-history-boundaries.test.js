@@ -209,8 +209,15 @@ test('31.a/b explicit bar withdrawal and stale aliases break the native and play
       );
     }
   }
+  const { runNativeDaily } = require('../src/core/native-strategy-daily-runner');
+  const native = runNativeDaily(h);
   bar.withdrawn = true;
-  const r = report(h);
-  assert.equal(leaf(r, 'playbook:momentum_acceleration').evaluated, 4);
-  assert.equal(r.historicalEvaluation80e.evidenceScope.environmentDays.unknown, 32);
+  // The full backtest refuses a withdrawn input. Check the original research
+  // consumers separately to ensure their own window boundaries still hold.
+  assert.throws(() => report(h), /历史行情冲突、失效或未闭合证据: 600001\/2025-01-31/);
+  assert.throws(() => runNativeDaily(h), /历史行情冲突、失效或未闭合证据/);
+  const evidence = require('../src/core/final-evaluation-evidence').buildFinalEvaluationEvidence(h, native);
+  // Even a previously calculated native receipt cannot restore the withdrawn bar.
+  assert.equal(evidence.leafEvaluations.find(x => x.declaredKey === 'playbook:momentum_acceleration').evaluated, 4);
+  assert.equal(evidence.scope.environmentDays.unknown, 32);
 });

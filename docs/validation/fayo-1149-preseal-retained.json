@@ -1,0 +1,40 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "receipt": {
+        "flags": {
+          "marketFrozen": true,
+          "freezeUnavailable": false,
+          "snapshotRetained": true
+        },
+        "day": "20261221",
+        "count": 8,
+        "text": "读取结果 · 未核实 · 2026-12-21\n\n接口报告数量 待核验 · 返回 8 行 · 范围回退 未知\n\n收盘冻结 是 · 归档缺失 否 · 保留快照 是\n\n未附策略说明"
+      },
+      "cleared503": true,
+      "recovered": true
+    },
+    {
+      "width": 390,
+      "receipt": {
+        "flags": {
+          "marketFrozen": true,
+          "freezeUnavailable": false,
+          "snapshotRetained": true
+        },
+        "day": "20261221",
+        "count": 8,
+        "text": "读取结果 · 未核实 · 2026-12-21\n\n接口报告数量 待核验 · 返回 8 行 · 范围回退 未知\n\n收盘冻结 是 · 归档缺失 否 · 保留快照 是\n\n未附策略说明"
+      },
+      "cleared503": true,
+      "recovered": true
+    }
+  ],
+  "locked": true,
+  "source": "c01d06d4a83b65d469ae4b3891c192cf6dadabf67d8789be4ac84bb76605b73b",
+  "replayAt": 1797837600000,
+  "live": false,
+  "physicalDevice": false,
+  "notifications": 0
+}

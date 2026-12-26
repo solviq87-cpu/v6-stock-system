@@ -1,0 +1,41 @@
+{
+  "batch": "1149-25",
+  "reviewedCommit": "abecad60eec51eafe75e831729714f0da658cab8",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-config-roundtrip.py": "24f553e600562437ce6ebcf614c079c466d1e99e07ea55f9967743b0cbd3c589",
+    "V6_BO/public/nova/operations.js": "b09f1d021a334297543e061803ed7b44930ca4020a914bdd7bc0bccd370dfef2"
+  },
+  "reviewedAt": "2026-12-22T01:35:11+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签 /api/config 保存配置动作和路由权限异常矩阵。临时隔离实例，390 触控视口与 1440 桌面，保留域名 .invalid，不联络收件人。未签真实投递、物理设备、完整卡片或五项独立字段展示。",
+  "impactReview": "原三处编辑写入与版本回读为历史依据。本版仅调整偏好和邮件的回执校验，实际在两宽度提交写入并回读，另在浏览器去除写入回执字段测试拒绝路径。服务端数据和原始版本校验保持不变。",
+  "evidenceSHA256": {
+    "fayo-1149-config-roundtrip.json": "4a090d8c7077057fba99ec9610a208ec5c5971537ce95c65955770a6abe00400",
+    "fayo-1149-preferences.json": "55784dda1f8bb3a600a20e8930d0df4d9623d5e555b75d004c68dbb195a80e51"
+  },
+  "items": [
+    {
+      "id": "FN062",
+      "subject": "config · 保存通道/策略配置 POST /api/config",
+      "group": "C07、C25 配置写入与回读",
+      "decision": "正式验收",
+      "finding": "隔离编辑在原偏好和邮件路由表单分别保存并重载。对照布尔项、数值项当前值与生效值，邮件只核配置就绪和不回显授权码。两宽回执与 GET 版本相符。",
+      "evidence": [
+        "fayo-1149-preferences.json",
+        "fayo-1149-config-roundtrip.json"
+      ]
+    },
+    {
+      "id": "RT009",
+      "subject": "/api/config 路由权限及异常边界 GET E、POST E",
+      "group": "C07、C25 配置写入与回读",
+      "decision": "正式验收",
+      "finding": "匿名及只读 GET、POST 拒绝，越界提交不改配置。编辑遇缺项回执保留待核对，重新读取后可按新版本提交。旧版本冲突返回 409，全量配置回读保持不变。",
+      "evidence": [
+        "fayo-1149-preferences.json",
+        "fayo-1149-config-roundtrip.json"
+      ]
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import {redactSensitive} from './phoenix-sensitive.mjs';
+import {verifyArchiveView} from './research-card-archive.mjs';
 import {forecastHorizonView} from './forecast-horizon-view.mjs';
 import {createResearchReplay,createModelTools,renderComparableSamples} from './evidence-workbench.mjs';
 import {questions,explainSealedResearch} from './research-review.mjs';
@@ -82,6 +84,14 @@ function input(type='text',defaultValue='',placeholder=''){const el=n('input');e
 function select(options){const el=n('select');for(const [v,label]of options){const option=n('option',label);option.value=v;el.append(option);}return el;}
 function field(label,control){return append(n('label',null,'field'),n('span',label),control);}
 function card(title,...children){return append(n('article',null,'panel'),n('h3',title),...children);}
+export function strategyParameters(binding){
+ if(!binding||!validHash(binding.configHash)||!list(binding.parameters).length)
+  return n('p','本批未保留可核对的原策略参数。','muted');
+ return detail('本批策略参数',facts({'原策略包版本':binding.version,'参数摘要':binding.configHash}),
+  n('p','仅对应本批基础策略包，未包含行情、扩展因子和交易成本。','muted'),
+  ...binding.parameters.map(s=>detail(value(s.name)+' · 门槛 '+value(s.minScore)+' · 权重 '+value(s.strategyWeight),
+   ...list(s.rules).map(r=>row(r.label||r.id,value(r.field)+' '+value(r.op)+' '+value(r.value)+' · 权重 '+value(r.weight))))));
+}
 function detail(title,...children){return append(n('details',null,'evidence-detail'),n('summary',title),...children);}
 function storageRecordDetail(runId,title,...children){const node=detail(title,...children);if(validHash(runId))node.dataset.storageRecord=runId;return node;}
 function storageDisclosureKey(node,panel){
@@ -105,10 +115,127 @@ function restoreStorageReading(panel,reading){
 }
 function empty(title,description){return append(n('div',null,'empty-state'),n('strong',title),n('p',description));}
 function grid(rows){return append(n('div',null,'detail-grid'),...rows);}
-function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=n('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
+function download(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(redactSensitive(data),null,2)],{type:'application/json'}));const a=n('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
 function link(url,label){try{const parsed=new URL(url);if(parsed.protocol!=='https:')return n('span','来源地址无效');const a=n('a',label);a.href=parsed.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return n('span','来源地址未知');}}
 function jsonFile(control,max=60000){const f=control.files?.[0];if(!f)throw Error('请先选择 JSON 文件');if(f.size>max)throw Error(`文件超过 ${Math.floor(max/1000)}KB`);return f.text().then(text=>JSON.parse(text));}
 const requestId=()=>globalThis.crypto?.randomUUID?.()||`fayo-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+export function originalBarsReceipt(run,reply){
+ const {stock,observation:obs,history}=reply||{},bars=list(stock?.bars);
+ const time=t=>Number.isSafeInteger(t)&&t>0&&t<=run.recordedAt;
+ const days=new Map(bars.map(b=>[b.date,b]));
+ if(!validHash(run.observationHash)||run.observationHash!==obs?.observationHash||
+    reply.scope!=='archive-bars-only'||reply.asOf!==run.recordedAt||reply.canTrade!==false||reply.canNotify!==false||
+    stock?.symbol!==run.symbol||stock.provider!==run.provider||history?.provider!==run.provider||
+    stock.priceBasis!=='unadjusted'||run.priceBasis!==stock.priceBasis||history.archiveReadOnly!==true||
+    history.tradeDate!==run.tradeDate||bars.at(-1)?.date!==run.tradeDate||!bars.length||days.size!==bars.length||
+    !time(run.asOf)||!time(obs.recordedAt)||!time(obs.observedAt)||obs.observedAt>obs.recordedAt||
+    stock.observedAt!==obs.observedAt||obs.observedAt>run.asOf||!Number.isSafeInteger(obs.revision)||obs.revision<1||
+    !list(run.bars).length||run.bars.at(-1).date!==run.tradeDate||
+    run.bars.some((b,i)=>!days.has(b.date)||i>0&&b.date<=run.bars[i-1].date||
+      !time(b.knownAt)||b.knownAt>run.asOf||!Number.isFinite(b.close)||b.close<=0||
+      ['open','high','low','close','volume','amount','knownAt'].some(k=>days.get(b.date)[k]!==b[k])))
+  throw Error('观察版本、价格或可知时间与原研究不符');
+ return {revision:obs.revision,count:run.bars.length,recordedAt:obs.recordedAt,last:bars.at(-1)};
+}
+
+// Read-only projection of the workspace's own cost-stress, paired-comparison
+// and detection-intake receipts. No score is recomputed, no denominator is
+// shared with the original groups and no missing value becomes zero.
+const boundedScalar=x=>x===null||typeof x==='string'||typeof x==='boolean'||typeof x==='number'&&Number.isFinite(x);
+const finiteOrNull=x=>x===null||typeof x==='number'&&Number.isFinite(x);
+const stressTextFields=['system','version','regime','provider','evaluationMode','specificationHash'];
+const stressNumberFields=['horizon','averagePriceReturnPct','averageNetReturnPct','excessReturnPct','total','passed','rejected','unknown','pending','missing','blocked'];
+const strings=xs=>list(xs).filter(x=>typeof x==='string').join('；')||null;
+function costStressProjection(view){
+ const cutoff=view?.asOf,stress=view?.scorecard?.stress;
+ const unknown=reason=>({known:false,reason});
+ if(!Number.isSafeInteger(cutoff)||cutoff<=0)return unknown('本截点不可核');
+ if(!Array.isArray(stress))return unknown('原回执未提供成本压力敏感性数组');
+ const stamp=x=>x==null||(Number.isSafeInteger(x)&&x>0&&x<=cutoff);
+ if(!stamp(view.scorecard?.scope?.asOf))return unknown('原成绩单时点晚于本截点或无效');
+ const rows=[];
+ for(const item of stress){
+  if(!item||typeof item!=='object'||Array.isArray(item))return unknown('压力组条目不是对象');
+  const a=item.assumptions;
+  if(!a||typeof a!=='object'||Array.isArray(a)||!['feeBps','slippageBps','sellTaxBps'].every(k=>typeof a[k]==='number'&&Number.isFinite(a[k])&&a[k]>=0&&a[k]<=1000))
+   return unknown('假设成本 bps 不是有限非负数或超过1000');
+  if(!Array.isArray(item.groups)||item.groups.some(g=>!g||typeof g!=='object'||Array.isArray(g)))
+   return unknown('压力 groups 不是数组或含非对象项');
+  if(!stamp(item.asOf))return unknown('压力组时点晚于本截点或无效');
+  for(const g of item.groups){
+   if(!stamp(g.asOf))return unknown('压力分组时点晚于本截点或无效');
+   if(typeof g.evaluationMode!=='string'||!g.evaluationMode||!validHash(g.specificationHash))
+    return unknown('evaluationMode 或 specificationHash 非法');
+   const keys=[...stressTextFields,...stressNumberFields];
+   if(keys.some(k=>!Object.hasOwn(g,k)||!boundedScalar(g[k])))return unknown('压力分组存在缺失或非有限数值，不补零');
+   if(stressTextFields.some(k=>g[k]!==null&&typeof g[k]!=='string')||
+      stressNumberFields.some(k=>!finiteOrNull(g[k])))return unknown('压力分组字段类型非法');
+  }
+  rows.push({assumptions:a,groups:item.groups});
+ }
+ return {known:true,rows};
+}
+function pairedComparisonProjection(view){
+ const p=view?.pairedComparison,unknown=reason=>({known:false,reason});
+ if(!p||typeof p!=='object'||Array.isArray(p))return unknown('原回执未提供同口径配对比较');
+ if(!['not-selected','unmatched-inputs','matched-frozen-input','unavailable'].includes(p.status))return unknown('同口径配对比较状态不可核');
+ if(p.reason!=null&&typeof p.reason!=='string')return unknown('同口径配对比较原因不可核');
+ if(p.changes!=null&&(typeof p.changes!=='object'||Array.isArray(p.changes)))return unknown('同口径变化结构不可核');
+ if(p.systems!=null&&!Array.isArray(p.systems))return unknown('同口径体系对照结构不可核');
+ return {known:true,comparison:p};
+}
+function detectionIntakeProjection(view){
+ const d=view?.detectionSignalIntake,unknown=reason=>({known:false,reason});
+ if(!d||typeof d!=='object'||Array.isArray(d))return unknown('原回执未提供检测信号摄入');
+ if(d.schemaVersion!==1||d.kind!=='dtl-detection-signal-intake-readiness'||typeof d.status!=='string'||!d.status)
+  return unknown('检测信号摄入身份或状态不可核');
+ if(!['signals','rejected','retained'].every(k=>Array.isArray(d[k])))return unknown('检测信号摄入条目不是数组');
+ if(d.asOf!=null&&!(Number.isSafeInteger(d.asOf)&&d.asOf>0&&d.asOf<=view.asOf))return unknown('检测信号摄入时点晚于本截点或无效');
+ if(d.counts!=null&&(!d.counts||typeof d.counts!=='object'||Array.isArray(d.counts)))return unknown('检测信号摄入计数不可核');
+ if(d.adoption!=null&&(!d.adoption||typeof d.adoption!=='object'||Array.isArray(d.adoption)))return unknown('检测信号摄入采纳清单不可核');
+ if(d.counts&&Object.values(d.counts).some(x=>x!==null&&!(typeof x==='number'&&Number.isFinite(x))&&typeof x!=='object'))
+  return unknown('检测信号摄入计数存在非有限数值，不补零');
+ return {known:true,intake:d};
+}
+export function costStressReadout(view){
+ const stress=costStressProjection(view),paired=pairedComparisonProjection(view),intake=detectionIntakeProjection(view);
+ const assumptionDetail=(item,i)=>detail(`假设成本组 ${i+1} · 手续费 ${item.assumptions.feeBps}bps / 滑点 ${item.assumptions.slippageBps}bps / 卖出税 ${item.assumptions.sellTaxBps}bps`,
+  facts({'假设手续费 bps':item.assumptions.feeBps,'假设滑点 bps':item.assumptions.slippageBps,'假设卖出税 bps':item.assumptions.sellTaxBps,'本假设分组数':item.groups.length}),
+  ...item.groups.map(g=>detail(`${value(g.system)} · ${value(g.version)} · ${value(g.regime)} · ${value(g.horizon)}日 · ${value(g.provider)}`,
+   facts({'评估模式':g.evaluationMode,'规格摘要':g.specificationHash,'平均价格变化 %':g.averagePriceReturnPct,'成本后估计 %':g.averageNetReturnPct,'同口径超额 %':g.excessReturnPct,
+    '原始':g.total,'通过':g.passed,'拒绝':g.rejected,'未知':g.unknown,'待到期':g.pending,'缺少后续证据':g.missing,'受阻':g.blocked}))),
+  ...(item.groups.length?[]:[n('p','未知：该假设组未返回分组。','muted')]));
+ const p=paired.comparison,changes=p?.changes,intakeView=intake.intake,counts=intakeView?.counts,adoption=intakeView?.adoption;
+ return card('成本压力敏感性与同口径配对比较（只读）',
+  n('p',"假设成本压力敏感性（evaluationMode='sensitivity'），非真实成本、不与原 groups 相加或共分母、不改变正式权重或交易资格。",'muted'),
+  detail('假设成本压力敏感性',...(stress.known?stress.rows.map(assumptionDetail):[n('p',`未知：${stress.reason}`,'muted')])),
+  detail('同口径配对比较',...(paired.known?
+   [facts({'状态':p.status,'可核原因':p.reason,'业绩归因':p.performanceAttribution,'比较状态':changes?.status,'同一目标日':changes?.sameTarget,
+    '前一版本时点':clock(changes?.previousAsOf),'变化说明':changes?.meaning,
+    '条件变化条目':list(changes?.changes).length,'体系变化条目':list(changes?.systemChanges).length,'评估变化条目':list(changes?.assessmentChanges).length,'体系对照条目':list(p.systems).length}),
+    ...list(p.systems).filter(x=>x&&typeof x==='object').map(s=>row(value(s.system),`${value(s.before)} → ${value(s.after)} · ${value(s.version)}`)),
+    ...list(changes?.changes).filter(x=>x&&typeof x==='object').map(c=>row(value(c.name||c.condition),`${value(c.kind)} · ${value(c.before?.status)} → ${value(c.after?.status)}`)),
+    n('p',p.status==='unavailable'?'旧记录结构不完整，不能比较数值':'仅列举原回执的同口径比较字段；缺项保持未知，不推断增益。','muted')]:
+   [n('p',`未知：${paired.reason}`,'muted')])),
+  detail('检测信号摄入（描述性）',...(intake.known?
+   [facts({'状态':intakeView.status,'来源状态':intakeView.sourceStatus,'摄入截点':clock(intakeView.asOf),
+    '信号条目':intakeView.signals.length,'拒绝条目':intakeView.rejected.length,'保留条目':intakeView.retained.length,
+    '计数 · 已接受':counts?.accepted,'计数 · 被拒绝':counts?.rejected,'计数 · 保留':counts?.retained,
+    '计数 · 去重忽略':counts?.duplicateOccurrencesIgnored,'计数 · 草案优先':counts?.mergedDraftOverCase,'计数 · 身份冲突':counts?.conflictingIdentities,
+    '计数 · 已按种类':counts?.acceptedByKind,'采纳状态':adoption?.status,'入口兼容':adoption?.intakeCompatible,'待裁定条目':list(adoption?.requiredRulings).length,
+    '已登记预测问题数':intakeView.registeredForecastProblems,'登记问题读取状态':intakeView.registeredProblemsStatus,
+    '已写入':intakeView.writesPerformed,'可训练':intakeView.canTrain,'自动晋级':intakeView.autoPromotion}),
+    ...intakeView.signals.filter(x=>x&&typeof x==='object').map(s=>detail(`${value(s.signalKind)} · ${value(s.signalId)}`,
+     facts({'状态':s.status,'申报目标':s.objectiveProposed,'学习资格':s.learningEligible,'已登记同假设':s.alreadyRegisteredHypothesis,
+      '入口兼容':s.intakeCompatible,'可提交':s.submittable,'阻断原因':strings(s.blockers),'所需回执字段':strings(s.requiredReceiptFields)}))),
+    ...intakeView.rejected.filter(x=>x&&typeof x==='object').map(x=>row(`拒绝 · ${value(x.signalKind)}`,x.reason)),
+    ...intakeView.retained.filter(x=>x&&typeof x==='object').map(x=>row(`保留 · ${value(x.signalKind)}`,x.reason??x.status)),
+    ...list(adoption?.requiredRulings).filter(x=>x&&typeof x==='object').map(r=>row(`${value(r.owner)} · ${value(r.field)}`,r.receiptRequired)),
+    n('p','仅按原字段描述性列举检测信号摄入状态、计数与原因；不生成阈值、晋级、通知或交易入口。','muted')]:
+   [n('p',`未知：${intake.reason}`,'muted')])),
+  n('p','规格摘要只核对 64 位十六进制形态，未重算成本口径、未认证外部来源或增益；未取得的值保持未知。','muted'));
+}
 
 export function renderRecords(ctx){
  const root=n('div',null,'research-records');
@@ -160,13 +287,14 @@ export function renderRecords(ctx){
   for(const[k,v]of Object.entries(extra))q.set(k,String(v));return q;
  }
  async function read(extra={}, {automatic=false}={}){
+  if(!automatic)clearTimeout(filterTimer);
   // Ordinary background reads are not new user intent. In particular they
   // cannot silently cancel a previously requested, explicitly frozen export.
   stopFileReads();
   const id=automatic?generation:++generation;if(!automatic){evidenceSession?.cancel();evidenceWarning='';}busy=true;sync();notice('正在读取封存记录…');
-  try{const result=await ctx.api('/api/research/workspace?'+query(extra),{signal:ctx.signal});if(!alive(id))return;
+  try{const requested=query(extra),result=await ctx.api('/api/research/workspace?'+requested,{signal:ctx.signal});if(!alive(id))return;
    if(!result.ok||!result.result)throw Error(result.error||'档案不可用');
-   const next=result.result,session=evidenceSession;
+   const next=verifyArchiveView(result.result,requested),session=evidenceSession;
    if(automatic&&session&&activeTab==='evidence'&&next.selectedRun?.id===session.run.id&&next.selectedRun?.symbol===session.run.symbol&&next.asOf>=session.asOf){
     // Keep fetching; preserve the original displayed cutoff only after an
     // actual original-source/revision/mature-outcome fingerprint comparison.
@@ -188,6 +316,8 @@ export function renderRecords(ctx){
  }
  async function write(payload,after){
   if(busy||ctx.signal?.aborted||ctx.role!=='edit')return null;
+  // A pending filter refresh must not invalidate this write before its receipt arrives.
+  clearTimeout(filterTimer);
   stopFileReads();
   if(historical()){notice('历史回放只读；清空历史时点后可保存。','error');return null;}
   if(!canEdit){notice('当前身份没有研究编辑权限。','error');return null;}
@@ -250,13 +380,29 @@ export function renderRecords(ctx){
  const readButton=button('读取研究档案',()=>{offset=0;experimentOffset=0;experimentPageAsOf=null;read();},'primary');
  const latest=button('返回最新版本',()=>{selectedId='';offset=0;experimentOffset=0;experimentPageAsOf=null;read();});
  const review=button('比较已存股票',async()=>{if(nativeParsing||busy||ctx.signal?.aborted)return;if(!/^\d{6}$/.test(symbol.value)){notice('比较已存股票需要六位代码。','error');return;}const result=await write({action:'review',symbol:symbol.value,provider:provider.value,...(nativeEvidence?{nativeEvidence}:{})});if(result){selectedId=result.runId||'';offset=0;read();}});
- const exportButton=button('导出当前证据',async()=>{if(!view)return;const id=++generation;try{const q=query({export:'1',asOf:view.asOf,...(view.selectedRun?.id?{runId:view.selectedRun.id}:{})});const result=await ctx.api('/api/research/workspace?'+q,{signal:ctx.signal});if(alive(id))download('fayo-research-evidence.json',result.result);}catch(error){if(alive(id))notice(error.message,'error');}});
+ const exportButton=button('导出当前证据',async()=>{
+  if(!view||busy)return;
+  const id=++generation,snapshot=view;
+  try{
+   const q=query({export:'1',asOf:snapshot.asOf,...(snapshot.selectedRun?.id?{runId:snapshot.selectedRun.id}:{})});
+   const result=await ctx.api('/api/research/workspace?'+q,{signal:ctx.signal});
+   if(!alive(id))return;
+   const data=result?.result,r=snapshot.selectedRun;
+   if(!result?.ok||data?.mode!=='research-reproducible-export'||data.asOf!==snapshot.asOf||
+      data.researchOnly!==true||data.canTrade!==false||data.canNotify!==false||data.productionWeightsChanged!==false||
+      (data.run?.id??null)!==(r?.id??null)||data.run?.symbol!==r?.symbol||
+      data.run?.observationHash!==r?.observationHash||data.timelineScope?.offset!==snapshot.runs?.offset||
+      data.timelineScope?.limit!==snapshot.runs?.limit)
+     throw Error('导出内容与选中版本或历史时点不一致，未生成文件。');
+   download('fayo-research-evidence.json',data);
+  }catch(error){if(alive(id))notice(error.message,'error');}
+ });
  toolbar.append(readButton,latest,review,exportButton);
  for(const[key,label]of tabs){const tab=button(label,()=>{const paged=offset!==0;activeTab=key;offset=0;if(paged)read();else render();});tab.setAttribute('role','tab');tab.dataset.recordTab=key;tabButtons.push(tab);detailTabs.append(tab);}
  detailTabs.addEventListener('keydown',event=>{const i=tabButtons.indexOf(event.target);if(i<0)return;const j=event.key==='Home'?0:event.key==='End'?tabButtons.length-1:event.key==='ArrowRight'?(i+1)%tabButtons.length:event.key==='ArrowLeft'?(i+tabButtons.length-1)%tabButtons.length:null;if(j==null)return;event.preventDefault();tabButtons[j].focus();});
- const prev=button('上一页',()=>{offset=Math.max(0,offset-20);read();}),next=button('下一页',()=>{offset+=20;read();}),pageNote=n('span');
+ const prev=button('上一页',()=>{if(!view||busy)return;offset=Math.max(0,offset-20);read({asOf:view.asOf});}),next=button('下一页',()=>{if(!view||busy)return;offset+=20;read({asOf:view.asOf});}),pageNote=n('span');
  const pagination=append(n('div',null,'toolbar'),prev,pageNote,next);
- function sync(){nativeFile.disabled=busy||!canEdit;forecastFile.disabled=busy||historical()||!view||!canEdit;for(const control of [...knowledgeButtons,...knowledgeInputs])control.disabled=busy||historical()||!view||!canEdit;readButton.disabled=busy||!canEdit;latest.disabled=busy||!canEdit;review.disabled=busy||nativeParsing||historical()||!canEdit;exportButton.disabled=busy||!view;prev.disabled=busy||offset===0;const total=activeTab==='screening'?view?.screening?.total:activeTab==='timeline'?view?.timelineTotal:activeTab==='scorecard'?view?.forecastEvaluation?.total:view?.runs?.total;next.disabled=busy||offset+20>=(total||0);pageNote.textContent=total?`${offset+1}—${Math.min(offset+20,total)} / ${total}`:'暂无已读取分页';savePreferences.disabled=busy||historical()||!view||preferenceConflict||!canEdit;restorePreference.disabled=busy||historical()||!view||!canEdit;freeze.disabled=busy||forecastParsing||historical()||!view?.forecastEvaluation?.freezeAllowed||!prediction||!canEdit;forecastInput.disabled=!view?.forecastEvaluation?.input||busy;savePreset.disabled=busy||historical()||!view||!canEdit;restorePreset.disabled=busy||historical()||!view||!canEdit;if(experimentPager){experimentPager.earlier.disabled=busy||experimentPager.offset===0;experimentPager.later.disabled=busy||!experimentPager.hasMore;}}
+ function sync(){nativeFile.disabled=busy||!canEdit;forecastFile.disabled=busy||historical()||!view||!canEdit;for(const control of [...knowledgeButtons,...knowledgeInputs])control.disabled=busy||historical()||!view||!canEdit;readButton.disabled=busy||!canEdit;latest.disabled=busy||!canEdit;review.disabled=busy||nativeParsing||historical()||!canEdit;exportButton.disabled=busy||!view;prev.disabled=busy||!view||offset===0;const total=activeTab==='screening'?view?.screening?.total:activeTab==='timeline'?view?.timelineTotal:activeTab==='scorecard'?view?.forecastEvaluation?.total:view?.runs?.total;next.disabled=busy||offset+20>=(total||0);pageNote.textContent=total?`${offset+1}—${Math.min(offset+20,total)} / ${total}`:'暂无已读取分页';savePreferences.disabled=busy||historical()||!view||preferenceConflict||!canEdit;restorePreference.disabled=busy||historical()||!view||!canEdit;freeze.disabled=busy||forecastParsing||historical()||!view?.forecastEvaluation?.freezeAllowed||!prediction||!canEdit;forecastInput.disabled=!view?.forecastEvaluation?.input||busy;savePreset.disabled=busy||historical()||!view||!canEdit;restorePreset.disabled=busy||historical()||!view||!canEdit;if(experimentPager){experimentPager.earlier.disabled=busy||experimentPager.offset===0;experimentPager.later.disabled=busy||!experimentPager.hasMore;}}
  function render(storageReading=null){
   experimentPager=null;
   evidenceSession?.cancel();
@@ -265,7 +411,7 @@ export function renderRecords(ctx){
   const versions=list(view.runs?.rows);
   deck.append(n('h3','版本书签'));
   if(!versions.length)deck.append(empty('暂无封存研究','可先在数据工作台采集真实股票，再比较已存资料。'));
-  for(const run of versions){const item=button(`${run.name||run.symbol} · ${run.tradeDate||'日期未知'}`,()=>{selectedId=run.id;offset=0;read();});item.className='fy-button fy-record-choice';item.setAttribute('aria-pressed',String(run.id===selectedId));item.append(n('small',`${clock(run.recordedAt)} · ${run.id?.slice(0,10)||'未知版本'}`));deck.append(item);}
+  for(const run of versions){const item=button(`${run.name||run.symbol} · ${run.tradeDate||'日期未知'}`,()=>{selectedId=run.id;read({asOf:view.asOf});});item.className='fy-button fy-record-choice';item.setAttribute('aria-pressed',String(run.id===selectedId));item.append(n('small',`${clock(run.recordedAt)} · ${run.id?.slice(0,10)||'未知版本'}`));deck.append(item);}
   const r=view.selectedRun;
   const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
   const reasonLabels={'schemaVersion-missing':'原结构版本未登记','schemaVersion-unsupported':'原结构版本尚不支持','asOf-missing-or-invalid':'原可用时点缺失或矛盾',
@@ -358,7 +504,28 @@ export function renderRecords(ctx){
      }
    })));
    body.append(card('研究证据五问',n('p','规则解释与实际模型调用严格分开。只读原封存档案，不改变策略或交易。','muted'),ask,answers,model.node));
-   const refs=detail('原始来源与版本');for(const ref of list(r.sourceRefs)){if(!object(ref)){refs.append(n('p','原来源字段无效，待核验。','muted'));continue;}refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));}body.append(refs);
+   const refs=detail('原始来源与版本',facts({'原件版本':r.id,'行情来源':r.provider,'写入时间':clock(r.recordedAt)}));if(!list(r.sourceRefs).length)refs.append(n('p','原件未附可核对的外部来源引用。','muted'));for(const ref of list(r.sourceRefs)){if(!object(ref)){refs.append(n('p','原来源字段无效，待核验。','muted'));continue;}refs.append(facts({'来源':ref.source,'内容指纹':ref.hash}),ref.url?link(ref.url,'打开原始来源'):n('span','来源地址未知'));}
+   if(validHash(r.observationHash)&&Number.isSafeInteger(r.recordedAt)&&r.recordedAt<=detailAsOf){
+    const output=n('div');output.setAttribute('role','status');
+    const verify=button('核对原版日线',async()=>{
+     if(verify.disabled||ctx.signal?.aborted)return;
+     const current=()=>refs.isConnected&&!ctx.signal?.aborted&&view?.selectedRun?.id===r.id;
+     verify.disabled=true;output.textContent='正在核对原始行情版本…';
+     try{
+      const query=new URLSearchParams({symbol:r.symbol,provider:r.provider,view:'bars',asOf:String(r.recordedAt),observationHash:r.observationHash});
+      const reply=await ctx.api('/api/research/stock-observations?'+query,{signal:ctx.signal});
+      if(!current())return;
+      if(!reply?.ok)throw Error();
+      const checked=originalBarsReceipt(r,reply.result);
+      output.replaceChildren(facts({'原行情版本':checked.revision,'逐根核对':checked.count+' 根未复权日线',
+       '末日收盘价（元）':checked.last.close,'末日行情首次可知':clock(checked.last.knownAt),
+       '行情入档':clock(checked.recordedAt),'观察摘要':r.observationHash}));
+     }catch{if(current())output.textContent='原版日线缺失或回执不一致，未使用当前行情替代。';}
+     finally{if(current())verify.disabled=false;}
+    });
+    refs.append(verify,output);
+   }
+   body.append(refs);
   }else if(activeTab==='knowledge'){
    body.append(knowledgePanel());
   }else if(activeTab==='replay'){
@@ -368,12 +535,13 @@ export function renderRecords(ctx){
   }else if(activeTab==='systems'){
    body.append(card('四套体系独立判断',...list(r?.systems).map(s=>detail(`${s.label} · ${value(s.verdict)}`,facts({'已知 / 全部条件':`${value(s.known)} / ${value(s.total)}`,'证据覆盖':s.coverageOnly?'仅表示可读取评分证据，体系结论仍由原生评估器给出':'原体系判断'}),...['support','opposition','missing'].map(key=>detail(({support:'支持',opposition:'反对',missing:'缺失'})[key],...list(s[key]).map(x=>row(x.name||x.field,`${value(x.value)} · ${value(x.reason)}`))))))));
   }else if(activeTab==='screening'){
-   const screen=view.screening||{};body.append(card('筛选流向',facts({'查询状态':screen.lookupStatus,'原始输入股票数':screen.inputTotal,'资料性质':screen.provenance}),...list(screen.funnel?.steps).map(s=>row(s.label,`${s.before} → ${s.after} · 移出 ${s.removed} · 未知 ${s.unknown}`)),...list(screen.rows).map(item=>detail(`${item.symbol} ${item.name||''} · ${value(item.status)}`,button('查看该股票',()=>{symbol.value=item.symbol;selectedId='';offset=0;read();}),facts({'首次淘汰原因':item.firstReason}),...list(item.reasons).map(x=>row(value(x.stage),`${value(x.status)} · ${value(x.reason)}`))))));
+   const screen=view.screening||{};body.append(card('筛选流向',screen.runId&&strategyParameters(screen.strategyBinding),facts({'查询状态':screen.lookupStatus,'原始输入股票数':screen.inputTotal,'资料性质':screen.provenance}),...list(screen.funnel?.steps).map(s=>row(s.label,`${s.before} → ${s.after} · 移出 ${s.removed} · 未知 ${s.unknown}`)),...list(screen.rows).map(item=>detail(`${item.symbol} ${item.name||''} · ${value(item.status)}`,button('查看该股票',()=>{symbol.value=item.symbol;selectedId='';offset=0;read();}),facts({'首次淘汰原因':item.firstReason}),...list(item.reasons).map(x=>row(value(x.stage),`${value(x.status)} · ${value(x.reason)}`))))));
   }else if(activeTab==='market'){
    body.append(card('市场与题材位置',facts({'市场环境':r?.regime,'环境含义':r?.regimeMeaning,'范围与缺口':view.marketPosition?.reason}),...list(view.marketPosition?.boards).map(b=>detail(`${b.name} · ${value(b.phase)}`,facts({'角色':b.role,'数据日':b.tradeDate,'成员覆盖':`${value(b.observedMembers)} / ${value(b.memberCount)}`,'已观测成员名次':b.rankRange?b.rankRange.best+'–'+b.rankRange.worst:b.rank,'计入缺报价成员的可能名次':b.fullMembershipRankBounds?b.fullMembershipRankBounds.best+'–'+b.fullMembershipRankBounds.worst:null,'成员涨跌幅四分位距（百分点）':b.returnDispersion?.returnIqrPctPoints,'阶段依据':b.phaseBasis,'角色依据':b.roleBasis}),...list(b.history).map(x=>row(x.date,`${value(x.changePct)}%`))))));
    const market=view.marketLinkage;if(market)body.append(card('大盘—板块—个股证据',facts({'状态':market.status,'交易日':market.tradeDate,'相同市场日':market.sameMarketTradeDate,'限制':market.limitation||market.reason}),...list(market.boards||market.industryBoards).map(x=>detail(x.name||x.code,facts({'板块类型':x.category,'相对收益':x.return,'证据时点':clock(x.knownAt)})))));
   }else if(activeTab==='scorecard'){
    body.append(card('策略前向成绩',...list(view.scorecard?.groups).map(g=>detail(`${value(g.system)} · ${value(g.regime)} · ${g.horizon}日`,facts({'状态':g.status,'策略版本':g.version,'原始 / 通过 / 拒绝 / 未知':`${g.total} / ${g.passed} / ${g.rejected} / ${g.unknown}`,'待到期':g.pending,'缺少后续证据':g.missing,'可观察价格样本':g.observedPriceCount,'成本化样本':g.modeledCount,'独立股票数':g.distinctSymbols,'独立信号日':g.independentSignalDays,'非重叠窗口':g.nonOverlappingWindows,'平均价格变化 %':g.averagePriceReturnPct,'成本后估计 %':g.averageNetReturnPct,'同口径超额 %':g.excessReturnPct}))),...list(view.scorecard?.limitations).map(text=>n('p',text,'muted'))));
+   body.append(costStressReadout(view));
    const f=view.forecastEvaluation||{};body.append(card('模型前向评测',facts({'状态':f.status,'输入比较口径':f.inputComparison,'配置组数':f.groupTotal,'记录总数':f.total}),...list(f.groups).map(g=>detail(`${g.model?.id||'未知模型'} / ${g.model?.revision||'未知版本'} · ${g.horizon}日`,forecastGroupFacts(g))),...list(f.pairs?.rows).map(p=>detail(`${p.modelA?.id} ↔ ${p.modelB?.id} · ${p.horizon}日`,facts({'同输入配对样本':p.samples,'A 已观察 / 已冻结':p.coverageA?String(p.coverageA.observed)+' / '+p.coverageA.frozen:null,'B 已观察 / 已冻结':p.coverageB?String(p.coverageB.observed)+' / '+p.coverageB.frozen:null,'MAE A':p.maeA,'MAE B':p.maeB,'误差差值 A−B':p.deltaMaeAminusB}))),...list(f.rows).map(x=>row(`${x.symbol} ${x.targetDate}`,`${value(x.status)} · 预测 ${value(x.point)} / 实际 ${value(x.actual)} · 误差 ${value(x.absoluteError)}`)),n('p','子集覆盖只统计有效区间结果；缺失结果须结合全部到期覆盖边界查看。模型声明的价格区间目标不等于盈利概率或独立校准认证。','muted'),...list(f.limitations).map(text=>n('p',text,'muted'))));
    body.append(forecastHorizonView(f.horizonContexts));
   }else if(activeTab==='defense'){

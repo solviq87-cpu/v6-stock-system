@@ -1,0 +1,28 @@
+{
+  "batch": "1149-77",
+  "reviewedCommit": "1f21469b22a47f28bfa935ace6e4c11fdcdaed34",
+  "reviewedAt": "2026-12-22T14:13:53+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按用户授权依据原标准签收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅验收请求等待与传输耗时拆分。指数样本为非交易时段旧行情，不签时效、传输质量或全市场刷新。盘中样本以同批源码摘要及原始记录摘要定位。",
+  "impactReview": "比对 66fe3e2e 以来的采样起止和检测中心 P95 映射，三项口径及展示未变。新版增加分域熔断及标注，未修改计时。",
+  "evidenceSHA256": {
+    "fayo-1149-transport-clocks.json": "ed8cba44d7f00d956050d1aafcb666229859c6e28cfe5a52fb39c241409e227b",
+    "fayo-1149-history-circuit.json": "b02aeeddae4567447a9964c5af6a095dd35026e8e53230b845c7fa076a10fdb7"
+  },
+  "items": [
+    {
+      "id": "MD04",
+      "subject": "拆分请求等待与网络耗时",
+      "group": "实盘采集计时",
+      "decision": "正式验收",
+      "finding": "真实腾讯指数请求在原检测中心 1440 和 390 两宽逐值核对，提交至发起 2、发起至回调 1536、发起至结束 1537 毫秒。另有午后盘中全市场采集和重点股实收。eastmoney 最近 87 笔，排队、传输回调、任务结束 P95 分别为 13208、2859、2860 毫秒。tencent 最近 128 笔，排队、传输回调、任务结束 P95 分别为 13647、1080、1080 毫秒。各分位数独立计算，不能相减还原单次耗时。",
+      "evidence": [
+        "fayo-1149-transport-clocks.json",
+        "fayo-1149-history-circuit.json"
+      ],
+      "exception": "按授权使用 390 触控视口，未使用手机实机。"
+    }
+  ]
+}

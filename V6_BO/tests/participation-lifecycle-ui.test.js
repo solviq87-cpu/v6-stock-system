@@ -11,6 +11,7 @@ class Element{
   constructor(tag='div',value=''){this.tag=tag;this.children=[];this.attrs={};this.handlers={};this.value=value;this.disabled=false;this.checked=false;}
   append(...children){this.children.push(...children.flat());}
   replaceChildren(...children){this.children=[];this.append(...children);}
+  querySelector(){return null;}
   setAttribute(name,value){this.attrs[name]=String(value);}
   addEventListener(name,run){this.handlers[name]=run;}
   fire(name){return this.handlers[name]?.({target:this,preventDefault(){}});}
@@ -427,8 +428,69 @@ test('original plan, holdings and manual execution routes import the lifecycle p
   assert.match(operations,/renderParticipationLifecycle\(ctx,\{scope:'plans'\}\)/);
   assert.match(operations,/renderManualLoop\(ctx/);assert.match(operations,/request\(ctx,'\/api\/holdings\?view=declared'\)/);
   const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
-  assert.match(server,/u\.searchParams\.get\('view'\) === 'declared' \? HD\.readForDisplay\(\) : HD\.compute\(\)/);
+  const start=server.indexOf("if (p === '/api/holdings' && req.method === 'GET')");
+  const end=server.indexOf("if (p === '/api/holdings' && req.method === 'POST')",start);
+  assert.ok(start>=0&&end>start);
+  const read=server.slice(start,end);
+  assert.ok(read.includes("HD.readForDisplay({waitForValuation:u.searchParams.get('view')!=='declared'})"));
+  assert.ok(read.includes('const version=HD.declarationRevision()'));
+  assert.ok(read.includes('...r,declarationRevision:version'));
+  const holdings=fs.readFileSync(require.resolve('../holdings.js'),'utf8');
+  assert.match(holdings,/waitForValuation\s*\?\s*await compute\(\)\s*:\s*await Promise\.race\(\[\s*compute\(\)/);
   assert.match(market,/sub==='plans'.*renderParticipationLifecycle\(ctx,\{scope:'candidates'\}\)/);
   assert.match(manual,/endpoint = '\/api\/research\/manual-loop'/);assert.match(manual,/onParticipationManualPlan/);
   assert.doesNotMatch(fs.readFileSync(require.resolve('../public/nova/participation-lifecycle.js'),'utf8'),/innerHTML|localStorage|sessionStorage|setInterval/);
+});
+
+test('native holdings show independently sourced passive estimates only in the editor view',async t=>{
+  dom(t);
+  const {renderOperations}=await import(pathToFileURL(require.resolve('../public/nova/operations.js')).href);
+  const route={view:'assets',sub:'holdings'};
+  const endpoint='/api/holdings?view=declared';
+  const observedAt=Date.parse('2026-11-30T10:02:00+08:00');
+  const observation={code:'600000',source:'ths',fundsMethod:'vendor-active-order-estimate',
+    netAmt:0,activePct:null,providerTradeDate:'2026-11-30',providerUpdatedAt:observedAt,
+    providerTimePrecision:'minute',retrievedAt:observedAt+12000,sourceTimestamp:null,canNotify:false,canTrade:false};
+  const items=[
+    {code:'600000',name:'零额估算',mainIn:800000,proxy:true,activeOrderObservation:observation},
+    {code:'600001',name:'主力零额',mainIn:0,activeOrderObservation:observation},
+    {code:'600002',name:'旧估算口径',mainIn:900000,fundsQuality:{mode:'vendor-active-order-estimate'}},
+    {code:'600003',name:'净卖观察',mainIn:null,activeOrderObservation:{...observation,code:'600003',
+      netAmt:-1200,activePct:0,providerTimePrecision:'second',providerUpdatedAt:observedAt+8000}},
+  ];
+  const calls=[];
+  const ctx={workspaceNavigation:true,api:async(path,options)=>{
+    calls.push([path,options?.method||'GET']);
+    if(path===endpoint)return {ok:true,items,declarationRevision:'b'.repeat(64)};
+    assert.equal(path,'/api/participation-lifecycle');
+    return response();
+  }};
+  const viewer=renderOperations(route,{...ctx,role:'view'});
+  await settle();
+  assert.deepEqual(calls,[]);
+  assert.match(viewer.textContent,/私人工作区/);
+  assert.doesNotMatch(viewer.textContent,/同花顺|零额估算/);
+
+  const unversioned=renderOperations(route,{...ctx,role:'edit',
+    api:async path=>path===endpoint?{ok:true,items}:response()});
+  await settle();
+  assert.match(unversioned.textContent,/未取得账户版本，暂不能修改/);
+  assert.equal(all(unversioned,node=>node.attrs['data-holding-code']!=null).length,0);
+
+  const editor=renderOperations(route,{...ctx,role:'edit'});
+  await settle();
+  assert.deepEqual(calls.sort(),[[endpoint,'GET'],['/api/participation-lifecycle','GET']]);
+  const card=code=>all(editor,node=>node.attrs['data-holding-code']===code)[0];
+  const active=code=>all(card(code),node=>Object.hasOwn(node.attrs,'data-holding-active-orders'))[0].textContent;
+  const main=code=>all(card(code),node=>node.tag==='dt'&&node.textContent==='主力净额')[0];
+  const mainValue=code=>all(card(code),node=>node.children.includes(main(code)))[0].children[1].textContent;
+  assert.equal(mainValue('600000'),'未知');
+  assert.match(active('600000'),/同花顺主动买卖估算.*主动净买额 ¥ 0\.00.*主动净买占比 未知/);
+  assert.match(active('600000'),/仅供观察.*交易日 2026-11-30.*来源更新 .*10:02 · 系统接收 .*10:02:12/);
+  assert.equal(mainValue('600001'),'¥ 0.00');
+  assert.match(active('600001'),/暂无可核对的估算/);
+  assert.equal(mainValue('600002'),'未知');
+  assert.match(active('600002'),/暂无可核对的估算/);
+  assert.match(active('600003'),/主动净买额 ¥ -1,200\.00.*主动净买占比 0\.00%/);
+  assert.match(active('600003'),/来源更新 .*10:02:08/);
 });

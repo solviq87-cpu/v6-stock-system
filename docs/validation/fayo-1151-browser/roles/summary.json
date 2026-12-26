@@ -1,0 +1,16 @@
+{
+  "base": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "beforeHTML": "b87bdb26bd93d3b886734f0373c160a6d6d2af941fd5150da840947a02b62b9d",
+  "afterHTML": "bc0a2f9e806cd0c33594df3ff1a968926aeb68668cecd40376687e8b8cc98163",
+  "scope": "C29/C38 no market localhost authenticated role controls and C29 600884 close evidence only, not live; mobile emulation; no outbound",
+  "records": {
+    "green.json": "6e154d2a54874c5315b9f9d259aa282c96a9143b037bd577d6597516103d5e19",
+    "red.json": "7e5139b3154959ed82eadebd6b1b7bf31d7dc39b25f30a5562faf4a3f4a97c00",
+    "bound.json": "a0c476191c91254d6bd7214c4aaca4c86bbf5c6f7f686e4cf08a9618bd932e7c",
+    "red.tap": "fbeeb3f0bd02521b94df8cb37137936fda373364e320dc9f6ed341b2e918f58c",
+    "green.tap": "bc1b01c180229709b62fe0c90adf1c5e49da17e712c34f786cb41d237cd1bcfe"
+  },
+  "rules313": "both entries match 600884 price, date, source quote receipt, 36 rule statuses and 100 criteria count",
+  "nodeTests": "3 failing before, 3 passing after",
+  "signed": false
+}

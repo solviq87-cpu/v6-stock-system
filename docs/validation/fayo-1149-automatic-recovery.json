@@ -1,0 +1,104 @@
+{
+  "day": "2026-12-22",
+  "snapshot": "a4e1d4d29bbbec6a01406d98",
+  "denied": {
+    "anonymous": {
+      "status": 200,
+      "locked": true
+    },
+    "view": {
+      "status": 200,
+      "locked": true
+    },
+    "&symbol=600036": 400,
+    "&view=measurements&date=2000-01-01": 400,
+    "POST": 405
+  },
+  "views": [
+    {
+      "width": 1440,
+      "failed": 1,
+      "successful": 1,
+      "noStore": true,
+      "canTrade": false,
+      "canNotify": false,
+      "systems": [
+        {
+          "id": "fourteen",
+          "label": "十四条",
+          "known": 5,
+          "total": 14,
+          "verdict": "unknown"
+        },
+        {
+          "id": "bazi",
+          "label": "八字口诀",
+          "known": 1,
+          "total": 4,
+          "verdict": "unknown"
+        },
+        {
+          "id": "gpt",
+          "label": "GPT五策略",
+          "known": 0,
+          "total": 15,
+          "verdict": "unknown"
+        },
+        {
+          "id": "python",
+          "label": "Python三轮",
+          "known": 0,
+          "total": 1,
+          "verdict": "unknown"
+        }
+      ],
+      "hash": "eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f",
+      "barCount": 120
+    },
+    {
+      "width": 390,
+      "failed": 1,
+      "successful": 1,
+      "noStore": true,
+      "canTrade": false,
+      "canNotify": false,
+      "systems": [
+        {
+          "id": "fourteen",
+          "label": "十四条",
+          "known": 5,
+          "total": 14,
+          "verdict": "unknown"
+        },
+        {
+          "id": "bazi",
+          "label": "八字口诀",
+          "known": 1,
+          "total": 4,
+          "verdict": "unknown"
+        },
+        {
+          "id": "gpt",
+          "label": "GPT五策略",
+          "known": 0,
+          "total": 15,
+          "verdict": "unknown"
+        },
+        {
+          "id": "python",
+          "label": "Python三轮",
+          "known": 0,
+          "total": 1,
+          "verdict": "unknown"
+        }
+      ],
+      "hash": "eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f",
+      "barCount": 120
+    }
+  ],
+  "rawHash": "37d4871d4ac5ef891c53cbaed66353a64d27a93c138ad9aadc5b792bb20ca087",
+  "unchanged": true,
+  "pushCalls": 0,
+  "physicalDevice": false,
+  "code": "600884"
+}

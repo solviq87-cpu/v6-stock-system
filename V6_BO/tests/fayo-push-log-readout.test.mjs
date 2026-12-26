@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp,channelReadout,createChannelStatusReader,readPushHistorySlices} from '../public/nova/push-log-readout.mjs';
+import {projectPushLogDelivery} from '../src/core/notification-delivery-view.js';
+import {projectReceiptList,channelSummary,projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp,channelReadout,createChannelStatusReader,readPushHistorySlices} from '../public/nova/push-log-readout.mjs';
 
 test('authoritative gateway acceptance is distinct from device receipt and raw success text',()=>{
  const row={status:'✅ 已送达(私密)',deliveryStatus:'gateway-accepted',gatewayAccepted:true,receiverConfirmed:true};
@@ -20,6 +21,29 @@ test('queued, blocked, not sent, failed, unknown and explicit internal records r
   [{deliveryStatus:'unknown',status:'↩️ 占位已退回'},'released'],
   [{deliveryStatus:'unknown',status:'🧠 学习完成'},'internal']
  ])assert.equal(projectPushLogReadout(row).category,category);
+});
+test('C11 distinguishes gateway rejection and exact timeouts without changing receipt filters or disclosing errors',()=>{
+ const timeout='请求超时 · 投递状态未知 · 设备未确认',unknown='投递状态未知 · 设备未确认';
+ const cases=[
+  [{status:'gateway-rejected'},'fail','网关已拒绝 · 本次未发送 · 设备未确认'],
+  [{status:'timeout'},'unknown',timeout],
+  [{status:'⚠️ 送达结果未知(私密)',error:'送达结果未知：请求超时（8 秒无响应）'},'unknown',timeout],
+  [{status:'⚠️ 送达结果未知(私密)',error:'送达结果未知：飞书请求超过8秒完整期限'},'unknown',timeout],
+  [{status:'⚠️ 送达结果未知',error:'送达结果未知：请求超时（15s 无响应）'},'unknown',timeout],
+  [{status:'⚠️ 送达结果未知',error:'送达结果未知：飞书请求超过15秒完整期限'},'unknown',timeout],
+  [{status:'gateway-rejected',gatewayAccepted:true},'unknown',unknown],
+  [{status:'gateway-rejected',error:'timeout'},'unknown',unknown],
+  [{status:'⚠️ 送达结果未知',error:'送达结果未知：请求超时（15s 无响应） private-marker'},'unknown',unknown],
+  [{status:'private-marker timeout'},'unknown',unknown],
+  [{status:'❌ 发送失败',error:'private-marker'},'fail','发送失败记录 · 设备未确认']
+ ];
+ const log=cases.map(([row])=>projectPushLogDelivery({...row,note:'private-marker'}));
+ const before=JSON.stringify(log);
+ assert.deepEqual(projectReceiptList({log}).map(({st,stText})=>[st,stText]),cases.map(([,st,label])=>[st,label]));
+ for(const row of log)assert.equal(projectPushLogReadout(row).deviceConfirmed,false);
+ assert.equal(JSON.stringify(log),before);
+ assert.equal(projectPushLogReadout({status:'timeout'}).label,unknown);
+ assert.equal(projectPushLogReadout({status:'gateway-rejected'}).label,unknown);
 });
 test('log time is not event, generation, send or receipt time, and dates are Shanghai dates',()=>{
  const at=Date.parse('2026-12-01T16:01:00Z'),view=projectPushLogReadout({ts:at});
@@ -222,4 +246,74 @@ test('malformed and unavailable diagnostic/list slices fail independently withou
  }
  const missing=await readPushHistorySlices(async()=>({ok:true}),false);
  assert.equal(missing.overview,null);assert.equal(missing.list,null);
+});
+
+test('push receipt counters distinguish a filtered empty list from inconsistent evidence',async()=>{
+ const exact={ok:true,count:4,shown:0,sentToday:0,log:[]};
+ for(const values of [{shown:1},{count:-1},{count:0,sentToday:1},{shown:null},{sentToday:undefined}]){
+  const pair=await readPushHistorySlices(async path=>path.includes('only=sent')?exact:{...exact,...values},true);
+  assert.equal(pair.overview,null);
+  assert.equal(pair.list,exact);
+ }
+});
+
+test('scoped plan detail requires the original delivery, trigger and matching observation',async()=>{
+ const {checkedNoticeReview:check}=await import('../public/nova/push-log-readout.mjs');
+ const ref={code:'600418',kind:'entry',quoteAt:10000,deliveryId:'a'.repeat(64),alertId:'b'.repeat(64),
+   accountEpoch:'c'.repeat(64),observationId:'d'.repeat(64)};
+ const row={extra:{planNotice:ref,signalRefs:[{code:ref.code,type:'plan-entry',ts:ref.quoteAt,signalId:ref.alertId}]}};
+ const original={...ref,price:10};
+ const reply={ok:true,deliveryId:ref.deliveryId,result:{canTrade:false,accountMutated:false,checkedAt:20000,
+   status:'historical',reason:'historical review',current:null,original}};
+ assert.equal(check(reply,row),reply.result);
+ assert.throws(()=>check({...reply,deliveryId:ref.alertId},row));
+ assert.throws(()=>check(reply,{extra:{...row.extra,signalRefs:[]}}));
+ for(const patch of [{original:{...original,code:'600419'}},{status:'observed'},{canTrade:true},{accountMutated:true},
+    {status:'observed',current:{price:9,quoteAt:15000,observationId:ref.observationId,validUntil:30000,gate:true}}])
+   assert.throws(()=>check({...reply,result:{...reply.result,...patch}},row));
+});
+
+test('channel card limits its output to verified masks and keeps independent channel states',()=>{
+ const settings={ok:true,revision:0,pending:{ticket:'never-render-ticket'},
+   private:{configured:true,status:'configured',masked:'ABCD****0123',hasSecret:true},
+   public:{configured:false,status:'invalid',masked:'',hasSecret:false}};
+ const summary=channelSummary(settings);
+ assert.equal(summary.revision,0);
+ assert.match(summary.rows[0][1],/ABCD\*{4}0123/);
+ assert.match(summary.rows[1][1],/配置异常/);
+ assert.ok(!JSON.stringify(summary).includes(settings.pending.ticket));
+ for(const patch of [{configured:false},{masked:'never-render-address'},{masked:null},{hasSecret:1},{status:'invalid'}]){
+   const bad=channelSummary({...settings,private:{...settings.private,...patch}});
+   assert.equal(bad.revision,null);
+   assert.equal(bad.rows[0][1],'配置状态待核验');
+   assert.deepEqual(bad.rows[1],summary.rows[1]);
+ }
+ for(const invalid of [null,{}, {...settings,ok:false},{...settings,revision:-1}]){
+   assert.equal(channelSummary(invalid).revision,null);
+ }
+});
+
+test('plan detail cross-checks current and historical clocks, context and precheck state',async()=>{
+ const {checkedNoticeReview:check}=await import('../public/nova/push-log-readout.mjs');
+ const ref={code:'600418',kind:'entry',quoteAt:10000,deliveryId:'a'.repeat(64),alertId:'b'.repeat(64),
+   accountEpoch:'c'.repeat(64),observationId:'d'.repeat(64)};
+ const row={extra:{planNotice:ref,signalRefs:[{code:ref.code,type:'plan-entry',ts:ref.quoteAt,signalId:ref.alertId}]}};
+ const original={...ref,price:10,receivedAt:10010,observedAt:10020,originalQuoteValidUntil:25000};
+ const current={price:10,quoteAt:15000,receivedAt:15010,observedAt:15020,validUntil:30000,observationId:'e'.repeat(64),
+   sameOriginalContext:true,conditionObserved:true,gate:true};
+ const read=(status,point,old=original)=>check({ok:true,deliveryId:ref.deliveryId,result:{status,current:point,
+   original:old,reason:'review',checkedAt:30000,canTrade:false,accountMutated:false}},row);
+ assert.equal(read('observed',current).current,current);
+ assert.equal(read('waiting',{...current,conditionObserved:false,gate:false}).status,'waiting');
+ assert.equal(read('blocked',{...current,gate:false}).status,'blocked');
+ assert.equal(read('unknown',{...current,gate:null}).status,'unknown');
+ for(const status of ['waiting','blocked','historical','unknown'])assert.throws(()=>read(status,current));
+ for(const patch of [{receivedAt:14999},{observedAt:15009},{observedAt:30001},{receivedAt:null},{sameOriginalContext:false}])
+   assert.throws(()=>read('observed',{...current,...patch}));
+ for(const patch of [{originalQuoteValidUntil:25001},{observedAt:25001},{receivedAt:9999}])
+   assert.throws(()=>read('historical',null,{...original,...patch}));
+ const later={...original,quoteAt:ref.quoteAt,price:11,validUntil:25000,receivedAt:10001,observedAt:10002,
+   sameOriginalContext:true,conditionObserved:true,gate:true};
+ assert.throws(()=>check({ok:true,deliveryId:ref.deliveryId,result:{status:'observed',current:later,
+   original,reason:'review',checkedAt:20000,canTrade:false,accountMutated:false}},row));
 });

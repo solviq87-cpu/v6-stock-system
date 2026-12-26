@@ -8,7 +8,7 @@ const {linkIssuerEvents,buildIssuerLinkage,buildIssuerPools}=require('./issuer-e
 const {optionalResearchView}=require('../core/optional-research-view');
 const {evaluateLinkage,buildLinkagePools}=require('./market-sector-pattern-linkage');
 const {updateLifecycle}=require('./signal-pool-lifecycle');
-function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requireReal=false,previousStates=[],strategyResearch,opportunityResearch}={}){
+function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requireReal=false,previousStates=[],strategyResearch,opportunityResearch,barEvidenceAsOf}={}){
  if(!Array.isArray(stocks))throw TypeError('stocks必须为数组');
  const counts=scanSymbolCounts(stocks),items=[];
  const opportunityEnabled=opportunityResearch!==undefined&&opportunityResearch!==false;
@@ -28,7 +28,7 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   const symbol=scanSymbol(stock);
   const indicatorContext=createHistoricalIndicatorContext();
   try{
-  const quality=applyScanIdentityGate(validateFeed(stock,{now,maxAgeMs,requireReal,indicatorContext}),symbol,counts);
+  const quality=applyScanIdentityGate(validateFeed(stock,{now,maxAgeMs,requireReal,indicatorContext,barEvidenceAsOf}),symbol,counts);
   const evaluated=quality.usable?evaluateCandidate({stock,market,indicatorContext,researchContext,factorOptions:{requireLiquidityEvidence:requireReal}}):null;
   const ladder=quality.usable?classifyLimitLadder(stock,{asOf:now,indicatorContext}):null;
   const tradable=!!(evaluated&&evaluated.pass&&!stock.isST&&!stock.suspended&&stock.tradable!==false&&quality.fresh);
@@ -66,4 +66,4 @@ function scanUniverse({stocks=[],market={},now=Date.now(),maxAgeMs=900000,requir
   patternPoolCount:Object.values(patternPools).reduce((a,p)=>a+p.length,0),patternPools,
   issuerPools,linkagePools,lifecycle,issuerEvidenceSource:optional.status,items,disclaimer:'候选研究排行，不提供自动下单；模拟/导入/过期行情须显著标注'};
 }
-module.exports={scanUniverse};
+module.exports={scanUniverse:require('./strategy-run').scan(scanUniverse)};

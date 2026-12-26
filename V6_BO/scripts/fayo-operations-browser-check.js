@@ -22,13 +22,13 @@ const server=http.createServer((req,res)=>{
   await page.goto(origin);
   await page.evaluate(async()=>{
    const {renderOperations}=await import('/nova/operations.js'),{renderMarket,renderOpportunities}=await import('/nova/market.js');window.calls=[];window.notices=[];window.revision=0;
-   const holdings={ok:true,time:'2026-11-13 15:00',items:[{code:'600000',name:'合成资产甲',cost:10,shares:100,price:11,floatPct:10,market:1100,weight:1,profitAmt:100,dayPnl:20,tags:['观察'],acts:[]},{code:'000001',name:'合成资产乙',cost:20,shares:200,price:19,floatPct:-5,market:3800,weight:3.8,profitAmt:-200,dayPnl:-10,tags:[],acts:[]}],summary:{market:4900,cost:5000,profit:-100,floatPct:-2,dayPnl:10,positionPct:4.9,capital:100000},cfg:{stopPct:5,reducePct:3,takePct:10,maxPosPct:80},allTags:['观察']};
+   const holdings={ok:true,declarationRevision:'a'.repeat(64),time:'2026-11-13 15:00',items:[{code:'600000',name:'合成资产甲',cost:10,shares:100,price:11,floatPct:10,market:1100,weight:1,profitAmt:100,dayPnl:20,tags:['观察'],acts:[]},{code:'000001',name:'合成资产乙',cost:20,shares:200,price:19,floatPct:-5,market:3800,weight:3.8,profitAmt:-200,dayPnl:-10,tags:[],acts:[]}],summary:{market:4900,cost:5000,profit:-100,floatPct:-2,dayPnl:10,positionPct:4.9,capital:100000},cfg:{stopPct:5,reducePct:3,takePct:10,maxPosPct:80},allTags:['观察']};
    const account={cash:100000,equity:100000,initial:100000,realized:0,totalPnl:0,totalPct:0,positions:[],trades:[],enabled:true};
    window.renderRoute=(view,sub,role='edit')=>{
     window.routeController?.abort();window.routeController=new AbortController();window.stateListeners=[];
     const routeEpoch=window.routeEpoch=(window.routeEpoch||0)+1;
     window.routeReadScope={routeEpoch,afterId:window.calls.length};
-    const ctx={role,logout:()=>{},passwordCreated:()=>{window.firstPasswordInitialized=true;},auth:{hasPassword:!window.setupMode,pushRole:'replica'},onState:fn=>window.stateListeners.push(fn),signal:window.routeController.signal,state:{snapshotDay:'20261116',snapshotFieldDays:{pool:''},pool:[{code:'600101',name:'原日期未知的保留票',price:10}],paper:{pool:account,pre:account},cfgSet:{quiet:{kind:'bool',label:'静默',value:false},refreshSecs:{kind:'num',label:'刷新间隔',value:15}},cfgRange:{scoreGate:{label:'门槛',cur:50,min:0,max:100}},goodNews:{items:[{title:'合成资讯',publishedAt:'2026-11-13T15:00:00+08:00'}]},badNews:{items:[]}},notify:(...args)=>window.notices.push(args),navigate:()=>{},selectStock:()=>{},refresh:async()=>{},api:async(p,options={})=>{
+    const ctx={role,logout:()=>{},passwordCreated:()=>{window.firstPasswordInitialized=true;},auth:{role,editableFiles:role==='edit'?['public/index.html','public/nova/app.js']:[],hasPassword:!window.setupMode,pushRole:'replica'},onState:fn=>window.stateListeners.push(fn),signal:window.routeController.signal,state:{snapshotDay:'20261116',snapshotFieldDays:{pool:''},pool:[{code:'600101',name:'原日期未知的保留票',price:10}],paper:{pool:account,pre:account},cfgSet:{quiet:{kind:'bool',label:'静默',value:false},refreshSecs:{kind:'num',label:'刷新间隔',value:15}},cfgRange:{scoreGate:{label:'门槛',cur:50,min:0,max:100}},goodNews:{items:[{title:'合成资讯',publishedAt:'2026-11-13T15:00:00+08:00'}]},badNews:{items:[]}},notify:(...args)=>window.notices.push(args),navigate:()=>{},selectStock:()=>{},refresh:async()=>{},api:async(p,options={})=>{
      const call={id:window.calls.length+1,routeEpoch,path:p,method:options.method||'GET',body:options.body,outcome:'pending'};
      window.calls.push(call);
      const respond=async()=>{
@@ -44,16 +44,16 @@ const server=http.createServer((req,res)=>{
       return {ok:true,revision:window.revision,writable:true,cfgSet:structuredClone(ctx.state.cfgSet),cfgRange:structuredClone(ctx.state.cfgRange),mailReady:false};
      }
      if(options.method==='POST'){
-      if(p==='/api/research/order-account')return{ok:true,result:{revision:1,account:{cash:100000,positions:{},events:window.orderAccountEvents||[]},riskPolicy:{...window.accountPolicyFixture}}};
+      if(p==='/api/research/order-account')return{ok:true,accountId:options.body.accountId,paperOnly:true,verifiedLive:false,brokerConnected:false,result:{revision:1,account:{cash:100000,positions:{},events:window.orderAccountEvents||[]},riskPolicy:{...window.accountPolicyFixture}}};
       return{ok:true,msg:'合成服务已确认'};
      }
      if(p==='/api/holdings?view=declared')return window.assetMode==='missing'?{...holdings,items:null}:window.assetMode==='no-risk-receipt'?{...holdings,items:holdings.items.map(({acts,...row})=>row)}:holdings;
      if(p.startsWith('/api/holdings/ops'))return{ok:true,ops:[],snapshots:[]};
      if(p==='/api/paper')return{ok:true,paper:{pool:window.assetMode==='missing'?{...account,enabled:null,positions:null,trades:null}:account,pre:account}};
      if(p==='/api/paper/ledger')return{ok:true,paper:{pool:window.assetMode==='missing'?{accounting:{cash:0,realizedPnl:0,positions:null,auditStatus:'incomplete'},positions:[],events:null,ledger:[],audit:{ok:true}}:{accounting:{cash:100000,realizedPnl:0,positions:[],auditStatus:'passed'},events:[]},pre:{accounting:{cash:500000,positions:[],auditStatus:'passed'},events:[]}}};
-     if(p.startsWith('/api/source?'))return{ok:true,file:new URL(p,location.origin).searchParams.get('file'),content:'const first = 1;'};
-     if(p==='/api/release/requests')return{ok:true,requests:[{file:'a.json',summary:'合成请求甲'},{file:'b.json',summary:'合成请求乙'}]};
-     if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:!window.setupMode,hasViewPassword:true};
+     if(p.startsWith('/api/source?'))return{ok:true,revision:'b'.repeat(64),file:new URL(p,location.origin).searchParams.get('file'),content:'const first = 1;'};
+     if(p==='/api/release/requests')return{ok:true,count:2,source:'local',requests:[{status:'pending',file:'a.json',summary:'合成请求甲'},{status:'pending',file:'b.json',summary:'合成请求乙'}]};
+     if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:!window.setupMode,hasViewPassword:true,local:false};
      if(p==='/api/settings/feishu'){if(window.channelFailure)throw Error('isolated settings unavailable');return{ok:true,revision:window.channelRevision||1,public:{configured:true},private:{configured:window.channelConfigured!==false}};}
      if(p.startsWith('/api/push-log')){
       const sent=new URL(p,location.origin).searchParams.get('only')==='sent';
@@ -162,6 +162,7 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>{window.activeContext.state.paper={pool:{equity:123456.78,totalPct:2},pre:{equity:50000,totalPct:0}};window.stateListeners.forEach(fn=>fn());});
   assert.match(await page.locator('#mount').innerText(),/123,456\.78/,'open asset totals follow the current authoritative state');
   await page.evaluate(()=>window.renderRoute('settings','diagnostics'));
+  await page.locator('details[data-diagnostic-field=taskState] > summary').click();
   await page.evaluate(()=>{window.activeContext.state.taskState={note:'更新后的任务状态'};window.stateListeners.forEach(fn=>fn());});
   assert.equal(await page.getByText('更新后的任务状态',{exact:true}).isVisible(),true,'diagnostics do not freeze at route-open time');
   await page.evaluate(()=>{window.activeContext.state.taskState={scan:{note:'第一份后台记录'}};window.stateListeners.forEach(fn=>fn());});
@@ -300,11 +301,19 @@ const server=http.createServer((req,res)=>{
   await page.getByRole('checkbox',{name:'选择发布请求 合成请求甲'}).check();
   await page.getByRole('button',{name:'发布所选请求',exact:true}).click();
   await page.getByRole('checkbox',{name:'选择发布请求 合成请求乙'}).check();
+  assert.equal(await page.getByRole('alertdialog').count(),0,'changed selection invalidates review');
+  assert.equal(await page.evaluate(()=>window.calls.some(c=>c.path==='/api/release/publish')),false);
+  await page.getByRole('checkbox',{name:'选择发布请求 合成请求乙'}).uncheck();
+  await page.getByRole('button',{name:'发布所选请求',exact:true}).click();
   await page.getByRole('alertdialog').getByRole('button',{name:'确认执行'}).click();
   assert.deepEqual((await page.evaluate(()=>window.calls.findLast(c=>c.path==='/api/release/publish'))).body.files,['a.json'],'release review freezes its file selection');
   await page.evaluate(()=>window.renderRoute('settings','security'));
   await page.getByRole('button',{name:'生成一次性授权码',exact:true}).click();
   await page.locator('select[name=role]').selectOption('edit');
+  assert.equal(await page.getByRole('alertdialog').count(),0,'changing device role cancels the pending grant');
+  assert.equal(await page.evaluate(()=>window.calls.some(c=>c.path==='/api/auth/code')),false);
+  await page.locator('select[name=role]').selectOption('view');
+  await page.getByRole('button',{name:'生成一次性授权码',exact:true}).click();
   await page.getByRole('alertdialog').getByRole('button',{name:'确认执行'}).click();
   assert.equal((await page.evaluate(()=>window.calls.findLast(c=>c.path==='/api/auth/code'))).body.role,'view','reviewed device authorization cannot silently escalate from viewer to editor');
   await page.evaluate(()=>window.renderRoute('assets','authority'));
@@ -347,7 +356,7 @@ const server=http.createServer((req,res)=>{
    await page.getByRole('button',{name:'读取账户',exact:true}).click();
    const events=page.locator('table').filter({has:page.getByRole('columnheader',{name:'成交时间',exact:true})});
    await events.locator('tbody tr').nth(2).waitFor();
-   assert.deepEqual(await events.locator('tbody tr td:first-child').allTextContents(),
+   assert.deepEqual(await events.locator('tbody tr td:nth-child(2)').allTextContents(),
     ['2026/11/16 10:00:00','2026-11-16','—'],'actual executions, historical date-only rows and unknown times keep their own precision');
   }
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);

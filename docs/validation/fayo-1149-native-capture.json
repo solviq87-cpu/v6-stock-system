@@ -1,0 +1,22 @@
+{
+  "input": {
+    "symbol": "600519",
+    "provider": "tencent",
+    "historyDays": 120,
+    "includeContext": false
+  },
+  "priceBasis": "unadjusted",
+  "bars": 120,
+  "day": "2026-12-18",
+  "close": 1516.44,
+  "provider": "tencent",
+  "rawHash": "b8b8022153cf31e121d127cc0eb215966603c560372eb27b5c5c1e7c2b47b442",
+  "hash": "2e334d0cfc48a45860cb5405c4509bec51a6053bae523bc4e0ea7ece90349761",
+  "revision": 1,
+  "workspace": "saved",
+  "readback": true,
+  "viewerBlocked": true,
+  "cancelledWrites": 0,
+  "providerSwitchCleared": true,
+  "pushCalls": 0
+}

@@ -49,6 +49,8 @@ test('the native research card distinguishes an absent market from a genuine zer
  assert.equal(source.split(hook).length,2);
  const server=await createFixture({count:0,serverSource:source.replace(hook,hook+`
   if(u.searchParams.get('scenario')==='known-zero'){
+   u.searchParams.delete('scenario'); // fixture selector only, never part of the dashboard request
+   S.candidatePool=[{code:'600000',name:'隔离样本',price:10,strategy:'rule14'}];
    S.marketBreadthScore=0;S.indexTrendScore='0';S.marketVolumeScore=60;S.sentimentScore=50;S.volatilityScore=50;S.marketRiskScore=35;
    S.backtest={总样本:0};S.backtestRecordedAt=1234567890;S.backtestPending=true;
   }`)});t.after(()=>server.close());
@@ -57,6 +59,15 @@ test('the native research card distinguishes an absent market from a genuine zer
  assert.equal(missing.market.breadthScore,null);assert.ok(missing.evidence.missing.includes('breadthScore'));assert.deepEqual(missing.items,[]);
  const zero=await get('/api/strategy/dashboard?scenario=known-zero');assert.equal(zero.market.breadthScore,0);
  assert.equal(zero.market.indexTrendScore,0);assert.deepEqual(zero.evidence.missing,[]);
+ const first=zero.items[0];
+ assert.equal(first.code,'600000');
+ assert.equal(zero.evidence.sourceRows,1);assert.equal(zero.evidence.sampleLimit,50);
+ assert.ok(Number.isFinite(first.finalScore));assert.match(first.strategyConfigHash,/^[a-f0-9]{64}$/);
+ assert.ok(first.rulesByStrategy.length>0);
+ assert.ok(first.rulesByStrategy.every(r=>Array.isArray(r.hits)&&Array.isArray(r.counterEvidence)));
+ const attribution=await get('/api/reference-strategy-stats');
+ assert.equal(attribution.sourceRows,1);assert.equal(attribution.explicitUnique,1);
+ assert.equal(attribution.items.rule14.count,1);assert.equal(attribution.items.gpt.count,null);
  const saved=await get('/api/backtest/result');assert.equal(saved.总样本,0);assert.equal(saved.recordedAt,1234567890);assert.equal(saved.pending,true);
 });
 
@@ -68,4 +79,52 @@ test('transient archive contention retries the read alone and rechecks the origi
  const revoked=await readWorkspaceReceipt(data,{active:()=>allowed,read:async()=>{allowed=false;return busy;}});
  assert.equal(revoked.httpStatus,403);
  await assert.rejects(readWorkspaceReceipt({...data,input:{action:'learn:plan'}},{active:()=>true}),/只支持读取/);
+});
+
+test('C20 uses finalScore and the strategy pack, preserving counter-evidence and the sample denominator',()=>{
+ const src=require('node:fs').readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
+ const start=src.indexOf('function datedBreadth('),end=src.indexOf('async function diagnostics(',start);
+ assert.ok(start>=0&&end>start);
+ const [row,breadth]=new Function('text','num','dateOf','stamp','kv',src.slice(start,end)+';return [strategyRow,datedBreadth]')(
+  String,x=>Number.isFinite(x)?String(x):'未知',x=>x,String,JSON.stringify);
+ const html=row({code:'000586',score:92,finalScore:0,strategyVersion:'test-version',rulesByStrategy:[
+  {name:'独立检查',pass:false,hits:[],counterEvidence:[{label:'量',status:'input-unavailable',observedValue:null}]}]});
+ assert.match(html,/综合分 0</);assert.doesNotMatch(html,/综合分 92/);
+ assert.match(html,/test-version/);assert.match(html,/缺少输入/);assert.match(html,/观测 未知/);
+ const snapshot={day:'2026-12-17',listed:5,quotes:{rising:1,falling:2,flat:1,changeUnknown:1,dated:5}};
+ assert.match(breadth(snapshot),/25.00%/);
+ snapshot.quotes.changeUnknown=0;assert.equal(breadth(snapshot),'');
+});
+
+test('archive view retries only explicit worker contention while still authorized, never a write or export',async()=>{
+ const {readWorkspaceReceipt}=require('../src/server/research-workspace-job');
+ const payload={action:'view',archive:true,export:false,query:{symbol:'600418'},now:123};
+ let calls=0;
+ const options={active:()=>true,read:async value=>{
+  assert.equal(value,payload);
+  return ++calls===1?{ok:false,code:'WORKSPACE_BUSY'}:{ok:true,asOf:value.now};
+ }};
+ assert.deepEqual(await readWorkspaceReceipt(payload,options),{ok:true,asOf:123});
+ for(const patch of [{input:{}},{guardWorkspaceWrite:true},{decisionPlan:{}},{export:true},{workspaceWrite:true}]){
+  await assert.rejects(readWorkspaceReceipt({...payload,...patch},options),/只支持读取/);
+ }
+ assert.equal(calls,2);
+ const denied=await readWorkspaceReceipt(payload,{...options,active:()=>false});
+ assert.equal(denied.httpStatus,403);
+ assert.equal(calls,2);
+});
+
+test('RT011 invalid counters cannot become a verified empty section or suppress a valid sibling',async()=>{
+ const r=readers(),readAccount=r.readAccount;
+ r.readManual=()=>({revision:-1,positions:[]});
+ r.readHistory=()=>({...readers().readHistory(),rows:[]});
+ r.readAccount=id=>{
+  const a=readAccount(id);
+  if(id==='pre')a.accounting.droppedTradeCount=-1;
+  return a;
+ };
+ const summary=await homeAccountReadout(r,now);
+ for(const key of ['notice','positions','pre'])assert.deepEqual(summary[key],{state:'unavailable'});
+ assert.equal(summary.pool.state,'empty');
+ assert.equal(summary.pool.count,0);
 });

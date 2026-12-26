@@ -1,0 +1,399 @@
+{
+  "sha": "c081f73f7e37db6b3d4abfc79634d7cafffcc875",
+  "hashes": {
+    "tianshu.html": "7f599c697cb69b7d8d27b046c8ac2fe5b5be769dd6c7b5d9615e7535e02092a0",
+    "market-evidence.js": "69737ae7c1867a1479ad98752b8889c01504ac3c132358d5bc97c1f839717a3e"
+  },
+  "day": "2026-11-16",
+  "now": 1794796200000,
+  "checkedAt": "2026-12-26T12:40:22.552640+00:00",
+  "basis": "controlled fields via isolated authenticated HTTP. Asia/Shanghai test clock, no external requests",
+  "browsers": [
+    {
+      "role": "edit",
+      "errors": [],
+      "cases": {
+        "distribution": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": null,
+          "partial": true,
+          "date": "2026-11-16",
+          "up": 3,
+          "flat": 2,
+          "pct": 50,
+          "risk": "未判定",
+          "judge": "市场分布按有效样本计算",
+          "sample": 6,
+          "total": 9,
+          "asOf": 1794796198800
+        },
+        "held-stocks": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": 3,
+          "flat": 2,
+          "pct": 50,
+          "risk": "未判定",
+          "judge": "市场分布按有效样本计算",
+          "sample": 6,
+          "total": 9,
+          "asOf": 1794796198800
+        },
+        "mismatch": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": 3,
+          "flat": 2,
+          "pct": 50,
+          "risk": "未判定",
+          "judge": "市场分布按有效样本计算",
+          "sample": 6,
+          "total": 9,
+          "asOf": 1794796198800
+        },
+        "overcount": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        },
+        "future": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        },
+        "late-dist": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        },
+        "stale-sample": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        },
+        "valid-zero": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": 0,
+          "flat": 5,
+          "pct": 0,
+          "risk": "未判定",
+          "judge": "仅展示已采集样本，环境风险待核验",
+          "sample": 6,
+          "total": null,
+          "asOf": 1794796199100
+        },
+        "close-only": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": null,
+          "partial": true,
+          "date": "2026-11-13",
+          "up": 3,
+          "flat": 2,
+          "pct": 50,
+          "risk": "未判定",
+          "judge": "2026-11-13 收盘分布",
+          "sample": 6,
+          "total": 9,
+          "asOf": 1794553201000
+        },
+        "close-withdrawn": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794553201000,
+          "partial": false,
+          "date": "2026-11-13",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        }
+      },
+      "width": 1280,
+      "baseline": {
+        "isSnapshot": true,
+        "marketFrozen": null,
+        "snapshotDay": "",
+        "snapshotRetained": false
+      },
+      "dom": {
+        "sentPct": "50%",
+        "sentScope": "沪深京 A 股 6 / 9 只（含平盘） · 2026-11-16 10:29:58 北京时间 · 隔离分布 · 市场成交额未核实 · 成交量未提供 · 跌停依据 隔离分布",
+        "sentCounts": "上涨 3 · 下跌 1 · 平盘 2涨停 1 · 跌停 0 · 环境风险 未判定",
+        "deskStampC02": "C02 · 涨 3 / 跌 1 · 时点未核实 · 情绪快照 2026-11-16 10:29:58 北京时间（非实时/部分覆盖）",
+        "pulseTime": "原始时点未核实"
+      },
+      "updates": [
+        [
+          "revise",
+          "33%",
+          "原始时点未核实"
+        ],
+        [
+          "distribution",
+          "33%",
+          "原始时点未核实"
+        ],
+        [
+          "withdraw",
+          "未知",
+          "原始时点未核实"
+        ],
+        [
+          "revise",
+          "33%",
+          "原始时点未核实"
+        ]
+      ],
+      "expired": "未知"
+    },
+    {
+      "role": "view",
+      "errors": [],
+      "cases": {
+        "distribution": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": null,
+          "partial": true,
+          "date": "2026-11-16",
+          "up": 3,
+          "flat": 2,
+          "pct": 50,
+          "risk": "未判定",
+          "judge": "市场分布按有效样本计算",
+          "sample": 6,
+          "total": 9,
+          "asOf": 1794796198800
+        },
+        "held-stocks": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": 3,
+          "flat": 2,
+          "pct": 50,
+          "risk": "未判定",
+          "judge": "市场分布按有效样本计算",
+          "sample": 6,
+          "total": 9,
+          "asOf": 1794796198800
+        },
+        "mismatch": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": 3,
+          "flat": 2,
+          "pct": 50,
+          "risk": "未判定",
+          "judge": "市场分布按有效样本计算",
+          "sample": 6,
+          "total": 9,
+          "asOf": 1794796198800
+        },
+        "overcount": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        },
+        "future": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        },
+        "late-dist": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        },
+        "stale-sample": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        },
+        "valid-zero": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794796199000,
+          "partial": false,
+          "date": "2026-11-16",
+          "up": 0,
+          "flat": 5,
+          "pct": 0,
+          "risk": "未判定",
+          "judge": "仅展示已采集样本，环境风险待核验",
+          "sample": 6,
+          "total": null,
+          "asOf": 1794796199100
+        },
+        "close-only": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": null,
+          "partial": true,
+          "date": "2026-11-13",
+          "up": 3,
+          "flat": 2,
+          "pct": 50,
+          "risk": "未判定",
+          "judge": "2026-11-13 收盘分布",
+          "sample": 6,
+          "total": 9,
+          "asOf": 1794553201000
+        },
+        "close-withdrawn": {
+          "status": "stale",
+          "code": "PARTIAL",
+          "idx": 1794553201000,
+          "partial": false,
+          "date": "2026-11-13",
+          "up": null,
+          "flat": null,
+          "pct": null,
+          "risk": null,
+          "judge": null,
+          "sample": null,
+          "total": null,
+          "asOf": null
+        }
+      },
+      "width": 390,
+      "baseline": {
+        "isSnapshot": true,
+        "marketFrozen": null,
+        "snapshotDay": "",
+        "snapshotRetained": false
+      },
+      "dom": {
+        "sentPct": "50%",
+        "sentScope": "沪深京 A 股 6 / 9 只（含平盘） · 2026-11-16 10:29:58 北京时间 · 隔离分布 · 市场成交额未核实 · 成交量未提供 · 跌停依据 隔离分布",
+        "sentCounts": "上涨 3 · 下跌 1 · 平盘 2涨停 1 · 跌停 0 · 环境风险 未判定",
+        "deskStampC02": "C02 · 涨 3 / 跌 1 · 时点未核实 · 情绪快照 2026-11-16 10:29:58 北京时间（非实时/部分覆盖）",
+        "pulseTime": "原始时点未核实"
+      },
+      "updates": [
+        [
+          "revise",
+          "33%",
+          "原始时点未核实"
+        ],
+        [
+          "distribution",
+          "33%",
+          "原始时点未核实"
+        ],
+        [
+          "withdraw",
+          "未知",
+          "原始时点未核实"
+        ],
+        [
+          "revise",
+          "33%",
+          "原始时点未核实"
+        ]
+      ],
+      "expired": "未知"
+    }
+  ]
+}

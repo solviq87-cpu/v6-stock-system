@@ -1,0 +1,146 @@
+TAP version 13
+# Subtest: market heatmap keeps exact original market-cap amounts and excludes incompatible or contradictory observations
+ok 1 - market heatmap keeps exact original market-cap amounts and excludes incompatible or contradictory observations
+  ---
+  duration_ms: 5.342178
+  type: 'test'
+  ...
+# Subtest: radar preserves an observed zero and leaves every missing dimension unknown
+ok 2 - radar preserves an observed zero and leaves every missing dimension unknown
+  ---
+  duration_ms: 0.478952
+  type: 'test'
+  ...
+# Subtest: conflicting strategy dates and simulated candidate flags cannot become a current radar
+ok 3 - conflicting strategy dates and simulated candidate flags cannot become a current radar
+  ---
+  duration_ms: 1.593631
+  type: 'test'
+  ...
+# Subtest: council radar retains original evidence time rather than refreshing it to the request calculation time
+ok 4 - council radar retains original evidence time rather than refreshing it to the request calculation time
+  ---
+  duration_ms: 0.979616
+  type: 'test'
+  ...
+# Subtest: future or unknown council evidence clocks cannot be dated with the server request time
+ok 5 - future or unknown council evidence clocks cannot be dated with the server request time
+  ---
+  duration_ms: 0.649769
+  type: 'test'
+  ...
+# Subtest: a different stock or decision day cannot supply the selected radar council
+ok 6 - a different stock or decision day cannot supply the selected radar council
+  ---
+  duration_ms: 0.47086
+  type: 'test'
+  ...
+# Subtest: factor-score source times cannot smuggle future, undated or unattributed clocks into an observed radar axis
+ok 7 - factor-score source times cannot smuggle future, undated or unattributed clocks into an observed radar axis
+  ---
+  duration_ms: 3.168122
+  type: 'test'
+  ...
+# Subtest: emotion stages and money flows only appear with actual attributed evidence; net sector amounts do not create links
+ok 8 - emotion stages and money flows only appear with actual attributed evidence; net sector amounts do not create links
+  ---
+  duration_ms: 0.661286
+  type: 'test'
+  ...
+# Subtest: attributed sector net observations are shown separately without inventing transfers or a source trading day
+ok 9 - attributed sector net observations are shown separately without inventing transfers or a source trading day
+  ---
+  duration_ms: 0.612622
+  type: 'test'
+  ...
+# Subtest: an earlier-trading-day factor-score source time cannot be attributed to the current radar day
+ok 10 - an earlier-trading-day factor-score source time cannot be attributed to the current radar day
+  ---
+  duration_ms: 1.776586
+  type: 'test'
+  ...
+# Subtest: mixed factor-score source times keep only the same-day attributed clock
+ok 11 - mixed factor-score source times keep only the same-day attributed clock
+  ---
+  duration_ms: 0.309115
+  type: 'test'
+  ...
+# Subtest: an earlier-trading-day council evidence clock cannot supply the observed radar axis
+ok 12 - an earlier-trading-day council evidence clock cannot supply the observed radar axis
+  ---
+  duration_ms: 0.221163
+  type: 'test'
+  ...
+# Subtest: withdrawn, conflicting, expired or superseded factor-score receipts cannot become an observed radar axis
+ok 13 - withdrawn, conflicting, expired or superseded factor-score receipts cannot become an observed radar axis
+  ---
+  duration_ms: 2.053022
+  type: 'test'
+  ...
+# Subtest: a real earlier-day financial receipt and a clean factor score still reach the fundamental radar axis
+ok 14 - a real earlier-day financial receipt and a clean factor score still reach the fundamental radar axis
+  ---
+  duration_ms: 15.158154
+  type: 'test'
+  ...
+# Subtest: heatmap keeps same-day total CNY with no personal size exclusion, suppresses mismatched or revoked values
+not ok 15 - heatmap keeps same-day total CNY with no personal size exclusion, suppresses mismatched or revoked values
+  ---
+  duration_ms: 2.966899
+  type: 'test'
+  location: '/workspace/unify-main/V6_BO/tests/intelligence-visuals.test.js:197:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"mktcap":120,"mktcapUnit":"亿元"}
+
+    1 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/unify-main/V6_BO/tests/intelligence-visuals.test.js:207:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a later unambiguous heatmap observation supersedes old conflicts independent of order and keeps its true known time
+not ok 16 - a later unambiguous heatmap observation supersedes old conflicts independent of order and keeps its true known time
+  ---
+  duration_ms: 1.006316
+  type: 'test'
+  location: '/workspace/unify-main/V6_BO/tests/intelligence-visuals.test.js:219:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/unify-main/V6_BO/tests/intelligence-visuals.test.js:225:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 14
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176.463123

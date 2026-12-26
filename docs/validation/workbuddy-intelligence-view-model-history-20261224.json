@@ -1,0 +1,40 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-98",
+ "workItem": "governance.modelHistory 接进智能中心 L2 治理面板只读回执",
+ "capturedAt": "2026-12-24T22:40:00+08:00",
+ "baselineHead": "df63e2e",
+ "scope": "V6_BO/public/nova/intelligence-view.mjs（+31/-0：import :4、modelHistoryDetail :380-409、:483 条件调用）、新建 V6_BO/public/nova/model-history-readout.mjs（114 行纯门/纯投影 modelHistoryReadoutView）、新建 V6_BO/tests/intelligence-view-model-history-readout.test.mjs（337 行、7 测试）、新增本证据。未改 src/、server.js 或其它代理独占文件。",
+ "rootCause": "V6_BO/src/core/fayo-research-governance.js:388 buildGovernance 产出 modelHistory:{approved,candidates}（approved 为 archive.versions 过滤后 slice(-20) 映射，candidates 为 feedback.archivedCandidates.slice(-20)），由 V6_BO/src/core/intelligence-research.js:1041-1045 挂 report.governance，经 V6_BO/src/server/research-workspace-job.js:280 action='intelligence-research'、端点 V6_BO/server.js:31270、前端 V6_BO/public/nova/intelligence-view.mjs:506；grep -rn modelHistory V6_BO/public/ 原为 0，L2 panel :451-474 其余 readout 均有严格门，本字段为唯一未接的合法结构化回执。",
+ "consumer": "/api/decision-center/research → buildIntelligenceResearch → report.governance → intelligence-view.mjs L2 panel('L2 · 策略健康与模型治理') → :483 条件 detail（位于 factorAttemptCoverageReadout 之后、模型资料库 detail 之前）。",
+ "implementation": "严格门：approved≤20 数组且逐项 number 数字、candidateId 非空、approvedAt 有效时点且 ≤now 且 ≤governance.asOf（防未来伪造）、modelFingerprint/trainingFingerprint 为 64hex 或 null、previousVersion===(number||1)-1、reason 字符串或 null；candidates≤20 且逐项按原归档候选字段白名单；五 flags 全 false、mode/schemaVersion=1；modelHistory 缺省或 ===1 的 schemaVersion 按 WB-79 先例，字段白名单防臆造 kind/scope/canTrade。任一不符整段「未知 · 可核原因」，不补零、不把候选写成已批准、不写权重认证/晋级结论。合法才逐版本行（7 列）+ 候选条数 + 三条固定标注（仅原批准档案与归档候选的只读对照、不改变权重/不代表可安装运行或可晋级；版本晋级仍需原五关及人工批准；不构成交易或通知依据）。保留 WB-79/WB-82 条件渲染语义，无新增请求/定时器/控件/innerHTML。",
+ "verification": {
+  "redGreen": "绿 7/7/0 → git show HEAD:...intelligence-view.mjs 覆盖（仅已跟踪文件）得红 0/7（7 fail）→ 恢复修复版 7/7/0，cmp 逐字一致。",
+  "adjacent": "仓库根与 V6_BO 根两种 cwd 各 7/7/0（不依赖 cwd）；组合 本测试 + WB-79 + WB-82 两前端测试 = 19/19/0；node --input-type=module --check 两文件、node --check 测试、git diff --check=0 全通过。7 项式覆盖合法渲染/版本/64hex/时点/上限/flags+未知段/条件渲染。",
+  "projectCheck": "git diff -- V6_BO/public/nova/intelligence-view.mjs 仅 3 块插入、0 删除；剥离新增块后与 HEAD 550 行逐字一致（stripped === HEAD verbatim: true）；既有 L2 段落/文案/detail 顺序与 WB-79/WB-82 条件渲染语义由 HEAD_L2_TEXT 与 detail 顺序断言守住；测试断言 calls 恰为两条既有 URL、块内无 button/a/form/input/select。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-12；3 个新测试组合 21/21/0，C37 86/62/24、C03 40/33/7 与 HEAD 基线一致。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "diagnosticImplementationManifest() 与 diagnosticImplementationFingerprint() 同为 456 文件、8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4，public/nova 计入 0 项；未改 fayo-research-governance.js（IN 闭包）、intelligence-research.js、research-workspace-job.js 或 server.js，旧诊断不需重跑。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "本回执无自身 schemaVersion/kind/scope/状态字段，门只能按结构+时点识别合法性，不重算指纹、不校验 archive 来源真实性。",
+  "candidates 仅展示条数（不写成已批准），逐候选明细需另立合同，登记为后续候选。"
+ ],
+ "boundaries": {
+  "environmentGates": "Node v22.23.4 / win32 / Git Bash；0 skipped、0 条件跳过，无既有失败需登记；项目既有环境门按统一复验集中登记保留，条件跳过 0、不计通过。",
+  "unchanged": ["不改 fayo-research-governance.js、intelligence-research.js、research-workspace-job.js、server.js 或其它 public/ 文件", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "L2 面板唯一未接的合法结构化治理回执已闭合，严格门保证不把候选写成已批准、不臆造字段；红→绿与 19/19 组合回归无新增业务失败，指纹与四份名单不变。不是全系统验收或正式签收。"
+}

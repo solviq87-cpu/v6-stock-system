@@ -69,6 +69,7 @@ test('outcome eligibility follows corrected dates, never substitutes a later ava
  replace(file,extended());assert.equal(I.usableBars(signal,feed,now),null);
  feed.rows.push(bar('2027-01-04'));assert.equal(I.usableBars(signal,feed,now).target,'2027-01-04');
  signal.nd={date:'20270104',integrity:{version:'calendar-final-ohlcv-v1',targetDate:'2027-01-04'},nextPct:5,maxGain:5,closeGain:5,openGap:0,hit:true};
- assert.equal(I.validNext(signal),true);
- fs.writeFileSync(file,'invalid');assert.equal(I.validNext(signal),false);
+ assert.equal(I.validNext(signal,Date.parse('2027-01-04T15:09:59+08:00')),false);
+ assert.equal(I.validNext(signal,now),true);
+ fs.writeFileSync(file,'invalid');assert.equal(I.validNext(signal,now),false);
 }));

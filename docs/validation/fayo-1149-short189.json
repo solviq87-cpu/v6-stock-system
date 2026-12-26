@@ -1,0 +1,124 @@
+{
+  "rows": [
+    {
+      "width": 1440,
+      "data": {
+        "strongPositiveRate": 0.16,
+        "cycle": {
+          "stage": "修复期",
+          "advice": "可做（赚钱效应温和恢复）",
+          "tone": "good"
+        },
+        "timing": {
+          "pass": null,
+          "note": "未取得连续至今日的上证指数日线"
+        },
+        "candidates": [],
+        "screening": {
+          "excluded": null,
+          "unjudged": null,
+          "source": null,
+          "bound": false
+        },
+        "generatedAt": 1797820129892,
+        "snapshotDay": "20261221",
+        "completeForScope": false,
+        "canNotify": false,
+        "canTrade": false,
+        "liveCertified": false,
+        "evidence": {
+          "source": "同花顺涨停聚焦",
+          "scope": "同花顺沪深主板、创业板和科创板池",
+          "day": "2026-12-21",
+          "priorDay": "2026-12-18",
+          "priorCount": 50,
+          "currentCount": 53,
+          "continued": [
+            "002368",
+            "603360",
+            "002724",
+            "000573",
+            "000888",
+            "000796",
+            "002583",
+            "002045"
+          ],
+          "down": 9,
+          "receivedAt": 1797820128827,
+          "priorKnownAt": 1797814386802,
+          "archiveHash": "d50bb49a5c46a7ba658e32ee4dd55dcde7338320bda777c6304ee03764e51918"
+        },
+        "sourceErrors": [
+          {
+            "source": "sh000001",
+            "reason": "index-window-incomplete"
+          }
+        ],
+        "note": "没有可核对的同批精选或预选记录，入选数量待核验。"
+      },
+      "text": "短线反馈 · 2026-12-21\n\n同花顺涨停聚焦 · 同花顺沪深主板、创业板和科创板池 · 2026-12-18 封板 50 只 · 2026-12-21 在池 53 只 · 连续 8 只 · 正反馈率 16.00% · 修复期\n\n上期档案 2026/12/21 08:53:06 · 本次取得 2026/12/21 10:28:48 · 连续封板 002368、603360、002724、000573、000888、000796、002583、002045\n\n未取得连续至今日的上证指数日线\n\n没有可核对的同批精选或预选记录，入选数量待核验。仅供研究。",
+      "at": 1797820130000
+    },
+    {
+      "width": 390,
+      "data": {
+        "strongPositiveRate": 0.16,
+        "cycle": {
+          "stage": "修复期",
+          "advice": "可做（赚钱效应温和恢复）",
+          "tone": "good"
+        },
+        "timing": {
+          "pass": null,
+          "note": "未取得连续至今日的上证指数日线"
+        },
+        "candidates": [],
+        "screening": {
+          "excluded": null,
+          "unjudged": null,
+          "source": null,
+          "bound": false
+        },
+        "generatedAt": 1797820131304,
+        "snapshotDay": "20261221",
+        "completeForScope": false,
+        "canNotify": false,
+        "canTrade": false,
+        "liveCertified": false,
+        "evidence": {
+          "source": "同花顺涨停聚焦",
+          "scope": "同花顺沪深主板、创业板和科创板池",
+          "day": "2026-12-21",
+          "priorDay": "2026-12-18",
+          "priorCount": 50,
+          "currentCount": 53,
+          "continued": [
+            "002368",
+            "603360",
+            "002724",
+            "000573",
+            "000888",
+            "000796",
+            "002583",
+            "002045"
+          ],
+          "down": 9,
+          "receivedAt": 1797820128827,
+          "priorKnownAt": 1797814386802,
+          "archiveHash": "d50bb49a5c46a7ba658e32ee4dd55dcde7338320bda777c6304ee03764e51918"
+        },
+        "sourceErrors": [
+          {
+            "source": "sh000001",
+            "reason": "index-window-incomplete"
+          }
+        ],
+        "note": "没有可核对的同批精选或预选记录，入选数量待核验。"
+      },
+      "text": "短线反馈 · 2026-12-21\n\n同花顺涨停聚焦 · 同花顺沪深主板、创业板和科创板池 · 2026-12-18 封板 50 只 · 2026-12-21 在池 53 只 · 连续 8 只 · 正反馈率 16.00% · 修复期\n\n上期档案 2026/12/21 08:53:06 · 本次取得 2026/12/21 10:28:48 · 连续封板 002368、603360、002724、000573、000888、000796、002583、002045\n\n未取得连续至今日的上证指数日线\n\n没有可核对的同批精选或预选记录，入选数量待核验。仅供研究。",
+      "at": 1797820131469
+    }
+  ],
+  "viewerDenied": true,
+  "archiveUnchanged": true
+}

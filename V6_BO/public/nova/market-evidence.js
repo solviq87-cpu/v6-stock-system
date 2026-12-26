@@ -78,11 +78,31 @@ export function projectForwardTracking(payload,code,{now=Date.now()}={}) {
     return {...empty,state:'invalid',note:'跟踪证据协议不完整或不可信，已停止展示收益数值。'};
   }
   const entries=[],seen=new Set();
+  if(!Number.isFinite(now)||now<=0||now>=8e15||Date.parse(payload.asOf+'T16:00:00+08:00')>now||
+     (payload.observedAt!==undefined&&(!Number.isFinite(payload.observedAt)||payload.observedAt>now||
+      payload.observedAt<Date.parse(payload.asOf+'T16:00:00+08:00'))))
+    return {...empty,state:'invalid',note:'观察时点超出回看范围或无效，已停止展示收益数值。'};
+  const first=new Map(),conflicts=new Set();
+  for(const item of payload.records){
+    if(item?.symbol!==code||typeof item.signalId!=='string')continue;
+    const signature=JSON.stringify([item.signalDate,item.signalAt,item.baselineClose,item.system,item.cohort,
+      item.forwardRegistration,Array.isArray(item.windows)?item.windows.map(w=>[w?.tradingDays,w?.status,w?.targetDate,w?.priceReturnPct]):null]);
+    if(first.has(item.signalId)&&first.get(item.signalId)!==signature)conflicts.add(item.signalId);
+    else first.set(item.signalId,signature);
+  }
   for(const record of payload.records) {
     if(!record||record.symbol!==code||!validDay(record.signalDate)||record.signalDate>payload.asOf||
        typeof record.signalId!=='string'||!record.signalId.trim()||record.signalId.length>200||
        seen.has(record.signalId)||!Array.isArray(record.windows)||record.windows.length!==horizons.length||
        !finite(record.baselineClose)||record.baselineClose<=0)continue;
+    if(conflicts.has(record.signalId)){
+      seen.add(record.signalId);
+      entries.push({signalId:record.signalId,date:'日期待核对',system:'同编号冲突',cohort:'待核对',
+        windows:horizons.map(days=>({days,state:'unknown',label:'证据冲突',pct:null,date:null}))});
+      continue;
+    }
+    if(record.signalAt!==undefined&&(!Number.isFinite(record.signalAt)||record.signalAt<Date.parse(record.signalDate+'T16:00:00+08:00')||
+       record.signalAt>(payload.observedAt??now)))continue;
     const windows=[];
     for(let index=0;index<horizons.length;index++) {
       const window=record.windows[index],days=horizons[index];
@@ -99,15 +119,15 @@ export function projectForwardTracking(payload,code,{now=Date.now()}={}) {
         pct:null,date:plausibleDate?window.targetDate:null});
     }
     seen.add(record.signalId);
-    entries.push({signalId:short(record.signalId,200),date:record.signalDate,
+    entries.push({baselineClose:record.baselineClose,signalAt:record.signalAt??null,signalId:short(record.signalId,200),date:record.signalDate,
       system:short(record.system,60)||'来源未知',cohort:short(record.cohort,80)||'条件组未知',windows});
   }
   if(!entries.length)return {...empty,asOf:payload.asOf,
     note:'没有与这只股票代码匹配的冻结信号，不能套用其他股票或本次涨跌幅。'};
-  return {state:'available',asOf:payload.asOf,entries:entries.slice(0,8),totalSignals:entries.length,
+  return {state:'available',observedAt:payload.observedAt??null,asOf:payload.asOf,entries,totalSignals:entries.length,
     observed:entries.reduce((count,entry)=>count+entry.windows.filter(window=>window.state==='observed').length,0),
     unresolved:entries.reduce((count,entry)=>count+entry.windows.filter(window=>window.state!=='observed').length,0),
-    note:'基于冻结信号日收盘价的未复权价格变化，非可成交净收益；来源与指纹未在浏览器独立认证，不可作为策略有效性结论。'};
+    note:(conflicts.size?'同一冻结编号证据冲突，相关收益待核对。':'')+'基于冻结信号日收盘价的未复权价格变化，非可成交净收益；来源与指纹未在浏览器独立认证，不可作为策略有效性结论。'};
 }
 
 // Provenance-first, read-only interpretation of existing server dashboard rows.
@@ -249,7 +269,7 @@ export function latestSourcedNews(state,{now=Date.now()}={}){
 }
 
 const reviewDay=value=>{const day=typeof value==='string'?value.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):'';return validDay(day)?day:null;};
-function firstSealTime(value,day,receivedAt){
+export function firstSealTime(value,day,receivedAt){
  if(typeof value!=='string'||!/^\d{6}$/.test(value))return null;
  const time=value.match(/../g).join(':'),at=Date.parse(day+'T'+time+'+08:00');
  // The opening match and the two trading sessions share the same provider field.
@@ -337,11 +357,18 @@ export const reviewSupplier=value=>String(value||'来源待核验').split(/\s*\+
 export function dailyReviewEvidence(state={}){
  const readonly=Array.isArray(state.ztReviewPool),sourceEvidence=readonly&&state.ztReviewPoolMeta&&typeof state.ztReviewPoolMeta==='object'&&!Array.isArray(state.ztReviewPoolMeta)?state.ztReviewPoolMeta:null;
  const day=reviewDay(readonly?sourceEvidence?.tradeDate:state.ztDay),reviewMatched=!!day&&reviewDay(state.review?.date)===day;
- const reviews=new Map(reviewMatched?arr(state.review?.items).filter(x=>/^\d{6}$/.test(x.code||'')).map(x=>[x.code,x]):[]);
  const pool=new Map();let excludedDateRows=0;
  const dates=row=>{const declared=[row?.sourceTradeDate,row?.tradeDate].filter(value=>value!==undefined&&value!==null&&value!=='');const days=declared.map(reviewDay);return {day:days[0]||null,conflict:days.some(value=>!value)||new Set(days).size>1};};
+ const reviews=new Map();
+ if(reviewMatched)for(const item of arr(state.review?.items)){
+  if(typeof item?.code!=='string'||!/^\d{6}$/.test(item.code))continue;
+  const own=dates(item);
+  if(own.conflict||own.day&&own.day!==day)continue;
+  // An ambiguous archived association cannot replace a provider's evidence.
+  reviews.set(item.code,reviews.has(item.code)?null:item);
+ }
  for(const row of arr(readonly?state.ztReviewPool:state.ztPool)){
-  if(!/^\d{6}$/.test(row.code||''))continue;
+  if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code))continue;
   const own=dates(row);
   if(readonly&&(own.conflict||day&&own.day&&own.day!==day)){excludedDateRows++;continue;}
   const prior=pool.get(row.code),priorDate=dates(prior);
@@ -351,18 +378,21 @@ export function dailyReviewEvidence(state={}){
  const rows=[...pool.values()].map(row=>{
   const own=dates(row),sourceDay=own.conflict?null:own.day,dateMatched=!!day&&sourceDay===day;
   const review=dateMatched?reviews.get(row.code):null;
-  const originalReason=dateMatched?(limitReasonEvidence(row,row.reason,day)||limitReasonEvidence(review,review?.reasonRaw,day)):null;
+  const direct=dateMatched?limitReasonEvidence(row,row.reason,day):null;
+  const originalReason=direct||limitReasonEvidence(review,review?.reasonRaw,day);
+  const witness=direct?row:originalReason?review:null;
   const role=dateMatched?(row.role||review?.role):null;
   const sector=typeof row.sector==='string'?row.sector:'',sectorTags=[...new Set([...arr(row.sectorTags),sector].filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim()))];
   return {code:row.code,name:row.name||row.code,sector,sectorTags,day,sourceDay,dateMatched,isST:typeof row.isST==='boolean'?row.isST:/^\*?ST/i.test(String(row.name||'').trim())?true:null,
    heldRecord:row.heldRecord===true,currentSourceConfirmed:typeof row.currentSourceConfirmed==='boolean'?row.currentSourceConfirmed:null,
    heldSources:arr(row.heldSources).filter(value=>typeof value==='string'),sourceStatuses:row.sourceStatuses&&typeof row.sourceStatuses==='object'?{...row.sourceStatuses}:{},
-   reasonSourceStatus:row.reasonSourceStatus||null,receivedAt:row.receivedAt??null,sourceEventAt:row.sourceEventAt??null,reasonReceivedAt:row.reasonReceivedAt??null,
+   reasonSourceStatus:witness?.reasonSourceStatus??null,receivedAt:row.receivedAt??null,sourceEventAt:row.sourceEventAt??null,
+   reasonReceivedAt:witness?.reasonReceivedAt??null,reasonSourceTimestamp:witness?.reasonSourceTimestamp??null,
    source:arr(row.sources).filter(value=>typeof value==='string').join(' + ')||row.src||row.quoteSource||'来源待核验',limitUpCount:Number.isInteger(row.limitUpCount)&&row.limitUpCount>0?row.limitUpCount:null,
    reason:originalReason?.reason||null,reasonSource:originalReason?.reasonSource||null,reasonDay:originalReason?.reasonDay||null,
    role:['leader','deputy','mid','follow'].includes(role)?role:null,
-   linkedRecords:arr(review?.peers).filter(peer=>{const own=dates(peer);return !own.conflict&&(!own.day||own.day===day);}).map(peer=>({name:typeof peer.n==='string'?peer.n:typeof peer.name==='string'?peer.name:'名称待核验',code:/^\d{6}$/.test(peer.code||'')?peer.code:null,limitUpCount:Number.isInteger(peer.lb)&&peer.lb>=0?peer.lb:null,role:['leader','deputy','mid','follow'].includes(peer.role)?peer.role:null,strong:peer.strong===true})),
-   stock:{code:row.code,name:row.name,price:row.price,pct:row.pct,sector:row.sector,poolDay:dateMatched?day:null,quoteAt:row.quoteAt,vendorQuoteAt:row.vendorQuoteAt,quoteSource:row.quoteSource||row.src,receivedAt:row.receivedAt},peers:[]};
+   linkedRecords:arr(review?.peers).filter(peer=>{if(!peer||typeof peer!=='object')return false;const own=dates(peer);return !own.conflict&&(!own.day||own.day===day);}).map(peer=>({name:typeof peer.n==='string'?peer.n:typeof peer.name==='string'?peer.name:'名称待核验',code:/^\d{6}$/.test(peer.code||'')?peer.code:null,limitUpCount:Number.isInteger(peer.lb)&&peer.lb>=0?peer.lb:null,role:['leader','deputy','mid','follow'].includes(peer.role)?peer.role:null,strong:peer.strong===true})),
+   stock:{sourceReviewOnly:true,code:row.code,name:row.name,price:row.price,pct:row.pct,sector:row.sector,poolDay:dateMatched?day:null,quoteAt:row.quoteAt,vendorQuoteAt:row.vendorQuoteAt,quoteSource:row.quoteSource||row.src,receivedAt:row.receivedAt},peers:[]};
  });
  const groups=new Map();for(const row of rows)for(const key of row.sectorTags.length?row.sectorTags:['板块待核验']){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
  for(const row of rows)if(row.sectorTags.length&&row.dateMatched){
@@ -390,13 +420,16 @@ export function recoveredMetric(recovery,key,day=recovery?.referenceDay,asOf=Dat
  return {...row,historical:row.date!==day};
 }
 export const marketPhaseName=value=>phases.includes(value)?value:'';
+function distributionCounts(r){
+ return ['adv','dec','flat','observed','total','upLimit','downLimit'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)&&
+  r.observed>0&&r.total>=r.observed&&r.adv+r.dec+r.flat===r.observed&&r.upLimit<=r.adv&&r.downLimit<=r.dec;
+}
 export function closeDistribution(recovery,day=recovery?.referenceDay,asOf=Date.now(),archive){
- if(!validDay(day))return null;
- const rows=[...(recovery?.coverage||[]),archive].filter(r=>
-  r?.kind==='market-distribution'&&r.day===day&&r.source&&r.scope&&r.quoteAt>=Date.parse(day+'T15:00:00+08:00')&&
-  chinaDay(r.quoteAt)===day&&r.quoteAt<=r.knownAt&&r.knownAt<=asOf&&
-  ['adv','dec','flat','observed','total','upLimit','downLimit'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)&&
-  r.observed>0&&r.total>=r.observed&&r.adv+r.dec+r.flat===r.observed&&r.upLimit<=r.adv&&r.downLimit<=r.dec);
+ if(!validDay(day)||!priceTime(asOf))return null;
+ const rows=[...(Array.isArray(recovery?.coverage)?recovery.coverage:[]),archive].filter(r=>
+  r?.kind==='market-distribution'&&r.day===day&&quoteText(r.source)&&quoteText(r.scope)&&!badQuote(r)&&
+  priceTime(r.quoteAt)&&priceTime(r.knownAt)&&r.quoteAt>=Date.parse(day+'T15:00:00+08:00')&&
+  chinaDay(r.quoteAt)===day&&r.quoteAt<=r.knownAt&&r.knownAt<=asOf&&distributionCounts(r));
  return rows.sort((a,b)=>b.quoteAt-a.quoteAt||b.knownAt-a.knownAt)[0]||null;
 }
 export function observedCoverage(recovery,day=recovery?.referenceDay,asOf=Date.now()){
@@ -452,6 +485,11 @@ const badQuote=r=>['sourceConflict','quoteSourceConflict','conflict','synthetic'
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt'].some(k=>r?.[k]!=null)||
  ['conflict','conflicting','unknown','future','invalid','retracted','withdrawn','revoked','invalidated','superseded','expired'].includes(r?.evidenceStatus)||['conflict','future'].includes(r?.quoteStatus)||
  /simulat|synthetic|mock|fixture|imported|readonlybackup/i.test([r?.quoteMode,r?.mode,r?.quoteSource].filter(Boolean).join(' '));
+// A fresh-looking timestamp cannot promote a delayed or rejected source
+// to the independent current-price slot. Preserve the original record below.
+const rejectedCurrent=q=>q.delayed===true||q.isDelayed===true||!!q.missingReason||!!q.quoteMissingReason||
+ [q.quoteMode,q.mode,q.evidenceStatus,q.quoteFreshness,q.freshness,q.quoteSource,q.quoteProvider].some(v=>
+  typeof v==='string'&&/(?:^|[-_:/\.\s])(?:delay|delayed|stale|expired)(?:$|[-_:/\.\s])/i.test(v.trim()));
 export function projectCardPrices(row={},q=null,now=Date.now()){
  const at=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
  const t=priceTime(at)&&at<=now?at:null;
@@ -467,8 +505,8 @@ export function projectCardPrices(row={},q=null,now=Date.now()){
   receivedAt:priceTime(row.receivedAt)&&row.receivedAt<=now?row.receivedAt:null,day:validDay(day)?day:null,source,priceBasis:basis,
   status:bad?'原记录待核验':row.historicalClose||row.pickSource||now-t>15000?'历史/入选快照（非当前行情）':'原记录（非独立当前行情）'};
  let reason='尚无独立当前源端报价';
- if(q?.code===row.code){
-  if(badQuote(q)||/histor|research|carried|cost/i.test([q.quoteMode,q.mode].filter(Boolean).join(' ')))reason='独立报价来源冲突或无效';
+ if(typeof q?.code==='string'&&/^\d{6}$/.test(q.code)&&q.code===row.code){
+  if(badQuote(q)||rejectedCurrent(q)||/histor|research|carried|cost/i.test([q.quoteMode,q.mode].filter(Boolean).join(' ')))reason='独立报价来源冲突或无效';
   else if(!finite(q.price)||q.price<=0||!quoteText(q.quoteSource)||!priceTime(q.quoteAt)||!priceTime(q.receivedAt)||
    q.quoteAt>q.receivedAt||q.receivedAt>now||q.tradeDate!==chinaDay(q.quoteAt)||q.tradeDate!==chinaDay(now)||
    q.quoteStatus!=='recent-unverified'||currentBasis!==null&&currentBasis!=='unadjusted'||
@@ -483,25 +521,76 @@ export function projectCardPrices(row={},q=null,now=Date.now()){
 }
 // Match existing market-weather 15-minute window; not the 15-second stock gate.
 export function intradayMarketTime(at,day,now=Date.now()){
- if(!priceTime(at)||!validDay(day)||day!==chinaDay(now)||chinaDay(at)!==day||at>now||now-at>15*60000)return false;
- const minute=new Date(now+28800000).getUTCHours()*60+new Date(now+28800000).getUTCMinutes();
- return at>=Date.parse(day+(minute>=780?'T13:00:00+08:00':'T09:30:00+08:00'));
+ if(!priceTime(now)||!priceTime(at)||!validDay(day)||day!==chinaDay(now)||chinaDay(at)!==day||at>now||now-at>15*60000)return false;
+ const afternoon=now>=Date.parse(day+'T13:00:00+08:00');
+ return at>=Date.parse(day+(afternoon?'T13:00:00+08:00':'T09:30:00+08:00'))&&
+  now<=Date.parse(day+(afternoon?'T15:00:00+08:00':'T11:30:00+08:00'));
 }
 export function currentDistribution(r,day,now=Date.now()){
  if(!r||r.kind!=='market-distribution-intraday'||r.day!==day||!quoteText(r.source)||!quoteText(r.scope)||
   !/^沪深京A股(?:（含ST）)?$/.test(r.scope.replace(/\s/g,'').replace(/\(/g,'（').replace(/\)/g,'）'))||badQuote(r)||
   !intradayMarketTime(r.quoteAt,day,now)||!intradayMarketTime(r.knownAt,day,now)||r.quoteAt>r.knownAt||
-  !['adv','dec','flat','observed','total','upLimit','downLimit'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0)||
-  r.observed<=0||r.total<r.observed||r.adv+r.dec+r.flat!==r.observed||r.upLimit>r.adv||r.downLimit>r.dec)return null;
+  rejectedCurrent(r)||!distributionCounts(r))return null;
  return r;
 }
 export function currentBreadthSample(state,now=Date.now()){
  const m=state?.dashboard?.mood,at=m?.scope?.snapAt,count=m?.scope?.sample,day=state?.marketClock?.day||chinaDay(now);
- if(!(state?.marketClock?.trading===true||state?.trading===true)||!intradayMarketTime(at,day,now)||
+ if(!m||!m.scope||state.marketFrozen||state.isSnapshot||state.snapshotRetained||state.dashboard.isSnapshot||
+   state.dashboard.marketFrozen||state.dashboard.snapshotRetained)return null;
+ if((state?.marketClock?.trading??state?.trading)!==true||state?.trading===false||!intradayMarketTime(at,day,now)||
+  badQuote(m)||badQuote(m?.scope)||rejectedCurrent(m)||rejectedCurrent(m?.scope)||
   !Number.isSafeInteger(count)||count<=0||![m.upN,m.downN].every(n=>Number.isSafeInteger(n)&&n>=0)||
   m.upN+m.downN>count||m.flatN!=null&&(!Number.isSafeInteger(m.flatN)||m.flatN<0||m.upN+m.downN+m.flatN!==count))return null;
  const q=m.scope.quality;
- return {at,count,adv:m.upN,dec:m.downN,ratio:100*m.upN/count,day,source:quoteText(state.dashboard.source)||'V6 已采集样本',
+ if(q&&(badQuote(q)||rejectedCurrent(q)||q.observed!=null&&q.observed!==count||
+   q.oldestQuoteAt!=null&&q.oldestQuoteAt!==at||q.newestQuoteAt!=null&&
+   (!priceTime(q.newestQuoteAt)||q.newestQuoteAt<at||q.newestQuoteAt>now)))return null;
+ // Age is measured from the oldest quote. A clock rollback must also
+ // respect the newest constituent and the recorded stock snapshot.
+ const observedAt=state.dashboard.observedAt;
+ if(observedAt!=null&&(!priceTime(observedAt)||observedAt>now))return null;
+ const knownAt=Math.max(at,q?.newestQuoteAt??at,observedAt??at);
+ return {at,knownAt,count,adv:m.upN,dec:m.downN,ratio:100*m.upN/count,day,source:quoteText(state.dashboard.source)||'V6 已采集样本',
   decisionEligible:q?.decisionEligible===true&&q.observed===count&&q.oldestQuoteAt===at&&q.excludedSymbols===0&&q.invalidIdentityRows===0,
   quality:q||null};
+}
+
+// The distribution and the locally screened sample have separate clocks, universes and risk evidence.
+export function pulseBreadth(state,closeDay,now=Date.now()){
+ const trading=state?.marketClock?.trading??state?.trading;
+ if(typeof trading!=='boolean'||typeof state?.trading==='boolean'&&state.trading!==trading)return null;
+ const day=trading?state.marketClock?.day||chinaDay(now):closeDay;
+ if(!validDay(day))return null;
+ // server.js attaches a separately clocked marketDistribution even when the stock list is retained.
+ const dist=trading?currentDistribution(state.marketDistribution,day,now):closeDistribution(state.marketRecovery,day,now);
+ const sample=trading?currentBreadthSample(state,now):null;
+ const mood=state.dashboard?.mood;
+ const riskReady=sample?.decisionEligible===true&&now-sample.at<=15000;
+ const risk=riskReady?quoteText(mood.verdict):null;
+ const at=dist?.quoteAt??sample?.at;
+ const expiry=trading&&at?Math.min(at+15*60000,Date.parse(day+(at<Date.parse(day+'T13:00:00+08:00')?
+   'T11:30:00+08:00':'T15:00:00+08:00'))):null;
+ const riskUntil=riskReady?sample.at+15000:null;
+ if(dist)return {
+  expiresAt:expiry,riskFrom:risk?sample.knownAt:null,riskUntil:risk?riskUntil:null,up:dist.adv,down:dist.dec,flat:dist.flat,pct:Math.round(dist.adv*100/dist.observed),
+  limitUp:dist.upLimit,limitDown:dist.downLimit,dtSrc:dist.source,
+  risk:'未判定',judge:trading?'市场分布按有效样本计算':day+' 收盘分布',
+  separateRisk:risk?{label:risk,at:sample.at,count:sample.count}:null,
+  scope:{day,market:dist.scope,source:dist.source,sample:dist.observed,total:dist.total,snapAt:dist.quoteAt,knownAt:dist.knownAt}
+ };
+ if(!sample)return null;
+ const q=sample.quality,universe=q?.universeSize;
+ const count=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max?v:null;
+ // A separate exchange limit-down pool is not a subset of the quoted sample.
+ const external=mood.dtSrc==='东财跌停池';
+ const turnover=mood.turnoverSample;
+ const total=Number.isSafeInteger(universe)&&universe>=sample.count&&q?.scope==='roster-bound-A-share-publication'?universe:null;
+ return {
+  expiresAt:expiry,riskUntil,up:sample.adv,down:sample.dec,flat:mood.flatN??null,pct:Math.round(sample.ratio),
+  limitUp:count(mood.ztN,sample.adv),limitDown:external?null:count(mood.dtN,sample.dec),
+  separateLimitDown:external?count(mood.dtN,Number.MAX_SAFE_INTEGER):null,
+  turnover:turnover?.observedAt===sample.at?turnover:null,dtSrc:quoteText(mood.dtSrc)||'来源未提供',
+  risk:risk||'未判定',judge:riskReady?(quoteText(mood.note)||quoteText(mood.label)||'情绪未判定'):'仅展示已采集样本，环境风险待核验',
+  scope:{day,market:quoteText(mood.scope.market)||'已采集样本',source:sample.source,sample:sample.count,total,snapAt:sample.at,knownAt:sample.knownAt}
+ };
 }

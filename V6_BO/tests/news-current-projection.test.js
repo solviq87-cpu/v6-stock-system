@@ -20,6 +20,46 @@ function fixture(t){
  const raw=(patch={})=>({code:'event-1',title:'利好中标',summary:'原始摘要',showTime:new Date(clock-10000).toISOString(),stockList:['0.000001'],...patch});
  return {c,root,raw,now:()=>clock,refresh:async rows=>{batch=rows;await c.refreshNews();},advance:ms=>{clock+=ms;},counts:()=>({reads,inventories,stats,pushes}),reset:()=>{reads=0;inventories=0;stats=0;}};
 }
+test('a rejected null row cannot drop valid seed or incremental news, or enable recommendations',async t=>{
+ for(const mode of ['seed','refresh']){
+  const x=fixture(t),rows=[x.raw(),null,x.raw({code:'invalid',stockList:[{toString:0}]}),
+   x.raw({code:{toString:0}}),x.raw({code:['event-1']}),
+   x.raw({code:'neutral',title:'公司召开会议'}),x.raw({code:'bad',title:'公司收到监管函'})];
+  x.c.fetchNewsPage=async col=>({data:{fastNewsList:col===101?rows:[]}});
+  if(mode==='seed'){
+   vm.runInContext(section('async function seedNews()','// 增量刷新'),x.c);
+   await x.c.seedNews();
+  }else await x.c.refreshNews();
+  const news=x.c.newsEvidenceVisibleState().news;
+  assert.equal(news.evidenceIntake.rejected,4);
+  assert.equal(news.evidenceIntake.captured,3);
+  assert.equal(news.goodAll[0]?.id,'event-1');
+  assert.equal(news.badAll[0]?.id,'bad');
+  assert.equal(news.neutralAll[0]?.id,'neutral');
+  assert.equal(x.c.newsRiskSnapshotView().status,'unknown');
+  assert.equal(x.counts().pushes,0);
+ }
+});
+test('bound publication time determines archive order before truncation across source formats',async t=>{
+ const x=fixture(t),old=x.raw({code:'old'}),recent=x.raw({code:'recent',showTime:x.now()-1});
+ vm.runInContext(section('function within3Days(','// 板块'),x.c);
+ x.c.NEWS_ARCHIVE_CAP=1;
+ await x.refresh([recent,old,x.raw({code:'undated',showTime:null})]);
+ assert.deepEqual(Array.from(x.c.S.news.goodAll,row=>row.id),['recent']);
+ assert.deepEqual(Array.from(x.c.S.news.holidayBuf,row=>row.id),['recent','old','undated']);
+ assert.equal(x.c.S.news.goodAll[0].publishedAt,recent.showTime);
+ assert.equal(x.c.S.news.holidayBuf[2].publishedAt,null);
+ assert.equal(J.readJournal(x.root).length,3);
+});
+test('the China news calendar satisfies the original market calendar on both sides of midnight',()=>{
+ const {newsChinaClock}=require('../src/core/news-china-clock');
+ const context=vm.createContext({holidayTableWarn(){},HOLIDAY_MAX_YEAR:2026,MARKET_HOLIDAYS:new Set(),MARKET_WORKDAYS:new Set()});
+ vm.runInContext(section('function isTradeDay(d)','// 存量迁移执行点'),context);
+ const start=Date.parse('2026-11-29T16:00:00Z');
+ assert.equal(context.isTradeDay(newsChinaClock(start-1)),false);
+ assert.equal(context.isTradeDay(newsChinaClock(start)),true);
+ assert.equal(newsChinaClock(start).getTime(),start);
+});
 test('actual refresh replaces the current category and cannot revive an old positive after retraction',async t=>{
  const x=fixture(t),original=x.raw();await x.refresh([original]);
  assert.equal(x.c.newsSupportsCode('000001'),true);assert.equal(x.c.S.news.goodAll.length,1);

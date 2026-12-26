@@ -1,0 +1,66 @@
+{
+  "source": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+  "symbol": "600000",
+  "entryDay": "2026-10-08",
+  "signalDay": "2026-09-30",
+  "normal": [
+    {
+      "at": "2026-10-13",
+      "last": null,
+      "archiveVerified": true,
+      "samples": 0
+    },
+    {
+      "at": "2026-10-14",
+      "last": "2026-10-14",
+      "archiveVerified": true,
+      "samples": 1
+    },
+    {
+      "at": "2026-10-15",
+      "last": "2026-10-14",
+      "archiveVerified": true,
+      "samples": 1
+    }
+  ],
+  "syntheticRemovedOct9": [
+    {
+      "at": "2026-10-13",
+      "last": null,
+      "archiveVerified": false,
+      "samples": 0
+    },
+    {
+      "at": "2026-10-14",
+      "last": null,
+      "archiveVerified": false,
+      "samples": 0
+    },
+    {
+      "at": "2026-10-15",
+      "last": null,
+      "archiveVerified": false,
+      "samples": 0
+    }
+  ],
+  "syntheticAddedSatOct10": [
+    {
+      "at": "2026-10-13",
+      "last": null,
+      "archiveVerified": false,
+      "samples": 0
+    },
+    {
+      "at": "2026-10-14",
+      "last": null,
+      "archiveVerified": false,
+      "samples": 0
+    },
+    {
+      "at": "2026-10-15",
+      "last": null,
+      "archiveVerified": false,
+      "samples": 0
+    }
+  ]
+}

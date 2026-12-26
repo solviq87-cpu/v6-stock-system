@@ -137,7 +137,8 @@ async function run(){
    await cohort.getByText(cohortHeader).waitFor();
    const cohortSummary=await cohort.getByText(/^原根描述统计：/).textContent();
    assert.match(cohortSummary,new RegExp('未知 '+cohortCounts.samples+' ·'));
-   assert.match(cohortSummary,/平均价格变化 — · 正向比例 未知$/);
+   assert.deepEqual(cohortCounts.unknownByReason,{'original-anchor-unknown':cohortCounts.samples});
+   assert.ok(cohortSummary.endsWith('平均价格变化 — · 正向比例 未知 · 未判定原因 首次确认原价缺证 '+cohortCounts.samples));
    await cohort.getByText('每日信号战绩（按原发现日期归集）',{exact:true}).waitFor();
    await cohort.getByText('历史表现观察排序（同一原供应商、策略版本分列）',{exact:true}).waitFor();
    assert.equal(cohortRequests.length,1);
@@ -210,7 +211,7 @@ async function run(){
    await panel.getByRole('button',{name:'合成验证0 600000'}).click();await panel.getByText('合成验证0 · 当时可知的条件').waitFor();
    assert.equal(await page.getByRole('dialog',{name:'股票研究面板'}).count(),0);
    await panel.getByRole('button',{name:'返回最新归档'}).click();await panel.getByRole('button',{name:'合成验证0 600000'}).click();
-   const drawer=page.getByRole('dialog',{name:'股票研究面板'});await drawer.getByText(/实际日线 [1-9][0-9]* 条/).waitFor().catch(async e=>{throw Error(e.message+' '+(await page.locator('body').innerText()).slice(-1800)+' '+fixture.logs().slice(-1200)+' page errors '+JSON.stringify(errors)+' kline '+JSON.stringify((await fixture.request('/api/kline?code=600000&n=4')).body).slice(0,600));});await drawer.getByRole('button',{name:'图层与归因'}).click();
+   const drawer=page.getByRole('dialog',{name:'股票研究面板'});await drawer.getByText(/^[1-9][0-9]* 根 · 原始日线$/).waitFor().catch(async e=>{throw Error(e.message+' '+(await page.locator('body').innerText()).slice(-1800)+' '+fixture.logs().slice(-1200)+' page errors '+JSON.stringify(errors)+' kline '+JSON.stringify((await fixture.request('/api/kline?code=600000&n=4')).body).slice(0,600));});await drawer.getByRole('button',{name:'图层与归因'}).click();
    await drawer.getByLabel(/[1-9][0-9]* 根原始日K，[1-9][0-9]* 个归档标记/).waitFor();
    const plot=drawer.locator('.fy-archive-price-plot').first();
    await plot.evaluate(n=>n.scrollIntoView({block:'center'}));

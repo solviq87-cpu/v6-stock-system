@@ -1,0 +1,59 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "check": {
+        "matched": true,
+        "day": "2026-12-21",
+        "provider": "sina",
+        "receivedAt": 1797854507253,
+        "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+        "shares": 22578198,
+        "reportedShares": 22578198
+      },
+      "scan": {
+        "symbol": "600884",
+        "priceBasis": "qfq",
+        "provider": "ths",
+        "observedAt": 1797852942308,
+        "from": "2026-05-28",
+        "to": "2026-12-21",
+        "bars": 141
+      }
+    },
+    {
+      "width": 390,
+      "check": {
+        "matched": true,
+        "day": "2026-12-21",
+        "provider": "sina",
+        "receivedAt": 1797854507253,
+        "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+        "shares": 22578198,
+        "reportedShares": 22578198
+      },
+      "scan": {
+        "symbol": "600884",
+        "priceBasis": "qfq",
+        "provider": "ths",
+        "observedAt": 1797852942308,
+        "from": "2026-05-28",
+        "to": "2026-12-21",
+        "bars": 141
+      }
+    }
+  ],
+  "negative": "temporary open=9.65 rejected before promotion",
+  "pushCalls": 0,
+  "sha256": "4ff97b3f8afb587c110ce8e8f9d998f24802892d54662c5b3ce52cac648bab9c",
+  "source": {
+    "kind": "ths-realhead-close",
+    "historyAt": 1797840620114,
+    "historyHash": "873fa47941bde6fc019a9ac02f8b09d4fd62f5d378dc6a2889922c4ae879e3c9",
+    "headHash": "cc78c71d714a4dd464bfc225d38ac18c9a0bcb511b2bfa211cca2d9f3009e997",
+    "confirmationAt": 1797840570944,
+    "confirmation": "tencent",
+    "providerFinalityCertified": false
+  },
+  "live": false
+}

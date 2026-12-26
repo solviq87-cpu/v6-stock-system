@@ -1,0 +1,284 @@
+{
+  "sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "ids": [
+    "MD02",
+    "MD07",
+    "MD13",
+    "MD21",
+    "MD23",
+    "MD30",
+    "MD36",
+    "FD234",
+    "FD235",
+    "FD238"
+  ],
+  "rosterHash": "ec313b842de58a1d9c6e4312615f428dad365201a66c200945239b20bbd777f5",
+  "reportHash": "03457777df629ed27109b0b7d5b9ca843f53e865a70cf7ea23218eaa30945c64",
+  "roster": 5584,
+  "rounds": [
+    {
+      "file": "stocks-1798174844130.json",
+      "hash": "860faf4c93cbc14666837db7973dff6b10f929544cc5d743e29b94381b342340",
+      "startedAt": 1798174806491,
+      "publishedAt": 1798174844395,
+      "elapsed": 37904,
+      "startInterval": null,
+      "publicationInterval": null,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 607,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798175439615.json",
+      "hash": "87ac1540142e73a3e731bfa122b878a1971e5e892d90034f9740021fb867b193",
+      "startedAt": 1798175400007,
+      "publishedAt": 1798175439903,
+      "elapsed": 39896,
+      "startInterval": 593516,
+      "publicationInterval": 595508,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 609,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798176026710.json",
+      "hash": "c66841f9f863d24ce0907dd0be2cf09afafc8e79fb1fb5960b8eb3b32dac2de7",
+      "startedAt": 1798176000079,
+      "publishedAt": 1798176026853,
+      "elapsed": 26774,
+      "startInterval": 600072,
+      "publicationInterval": 586950,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 613,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798176637850.json",
+      "hash": "9b32df9fc4d190700720185565092c5dc0d807799ae2c01153fb3ebe36e6ba6c",
+      "startedAt": 1798176600466,
+      "publishedAt": 1798176637936,
+      "elapsed": 37470,
+      "startInterval": 600387,
+      "publicationInterval": 611083,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 608,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798177243670.json",
+      "hash": "76069e95f6f8937c2d1f094d8cecf401d28ba4df76ed49d57d95b34d5ed36d8a",
+      "startedAt": 1798177200470,
+      "publishedAt": 1798177243993,
+      "elapsed": 43523,
+      "startInterval": 600004,
+      "publicationInterval": 606057,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 608,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798177834315.json",
+      "hash": "24d7b000b76e60a6bbf36fd1ee237264c4da3bfbebde2e86ffb23b655b59fc33",
+      "startedAt": 1798177800474,
+      "publishedAt": 1798177834486,
+      "elapsed": 34012,
+      "startInterval": 600004,
+      "publicationInterval": 590493,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 612,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798178424513.json",
+      "hash": "376da088a170f76f13a462cbd86536fa5db6d093caa4809e1d9ea17631387aed",
+      "startedAt": 1798178400481,
+      "publishedAt": 1798178424685,
+      "elapsed": 24204,
+      "startInterval": 600007,
+      "publicationInterval": 590199,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 612,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798179039946.json",
+      "hash": "6a58fb7cd48d1e16e2c528aec67a64631d2dfde2e2f68eab2e838872a325f10a",
+      "startedAt": 1798179000481,
+      "publishedAt": 1798179040073,
+      "elapsed": 39592,
+      "startInterval": 600000,
+      "publicationInterval": 615388,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 611,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798179631526.json",
+      "hash": "d984d9fde2f2bf7162e393b355224b29ac86b75803e91acd265c32b467da7bf2",
+      "startedAt": 1798179600770,
+      "publishedAt": 1798179631711,
+      "elapsed": 30941,
+      "startInterval": 600289,
+      "publicationInterval": 591638,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 611,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798180234172.json",
+      "hash": "b2a1a03a93502270565e8daca5a433d11204ffd96f299b448d56e17ce1460663",
+      "startedAt": 1798180201128,
+      "publishedAt": 1798180234325,
+      "elapsed": 33197,
+      "startInterval": 600358,
+      "publicationInterval": 602614,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 610,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798180849424.json",
+      "hash": "107d6bb73711e85459e04b06677df5bc0eb63fa7b3f8b1aa9c69ac6b45523e2e",
+      "startedAt": 1798180801131,
+      "publishedAt": 1798180849570,
+      "elapsed": 48439,
+      "startInterval": 600003,
+      "publicationInterval": 615245,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 607,
+      "providers": {
+        "tencent": 5584
+      }
+    },
+    {
+      "file": "stocks-1798181452693.json",
+      "hash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+      "startedAt": 1798181401139,
+      "publishedAt": 1798181452801,
+      "elapsed": 51662,
+      "startInterval": 600008,
+      "publicationInterval": 603231,
+      "received": 5584,
+      "orderedWithin10mAtPublication": 5584,
+      "reportedBaseEligible": 5584,
+      "nativeSpeed": 0,
+      "starVolume": 618,
+      "starNonRoundLots": 612,
+      "providers": {
+        "tencent": 5584
+      }
+    }
+  ],
+  "turnover": {
+    "SZSE": {
+      "checked": 34872,
+      "serviceReconciled": 34848,
+      "equalAt2dp": 31315,
+      "smallDifference": 2319,
+      "beyondReference": 1238,
+      "notEligible": 24
+    },
+    "BSE": {
+      "checked": 4320,
+      "serviceReconciled": 4320,
+      "equalAt2dp": 4131,
+      "smallDifference": 105,
+      "beyondReference": 84
+    }
+  },
+  "transitions": {
+    "advanced": 61424
+  },
+  "discrepancies": 1322,
+  "firstExamples": [
+    [
+      "stocks-1798174844130.json",
+      "300018",
+      "0.4583892675058787855818332013",
+      "0.55"
+    ],
+    [
+      "stocks-1798174844130.json",
+      "300030",
+      "1.218391431514985295872625026",
+      "1.38"
+    ],
+    [
+      "stocks-1798174844130.json",
+      "300061",
+      "1.473731894395702980318580507",
+      "1.59"
+    ],
+    [
+      "stocks-1798174844130.json",
+      "300085",
+      "5.888051859053602053224176659",
+      "6.61"
+    ]
+  ],
+  "scope": "PM published snapshots only. Shares divided by same-day listed float, percent at two decimals for diagnostics. No Shanghai denominator, no tick proof, no inferred speed, no waiver at decision boundaries and no immediate confirmation."
+}

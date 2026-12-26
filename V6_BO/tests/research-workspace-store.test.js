@@ -54,3 +54,21 @@ test('separate writers cannot both consume the same preferences revision',{timeo
  const run=id=>new Promise((resolve,reject)=>{const p=spawn(process.execPath,['-e',`try{require(process.argv[1]).saveSettings(process.argv[2],{action:'preferences',value:{objective:process.argv[3]},requestId:process.argv[3],expectedRevision:0});process.exit(0)}catch{process.exit(3)}`,modulePath,root,id],{stdio:'ignore'});p.on('error',reject);p.on('exit',resolve);});
  const exits=await Promise.all([run('parallel_request_1'),run('parallel_request_2')]);assert.deepEqual(exits.sort(),[0,3]);assert.equal(S.readEvents(root).length,1);
 });
+
+test('SYS16 both original digests remain mandatory even for records outside the requested window',t=>{
+ const {root}=setup(t),now=Date.now()-500;
+ const data={z:{b:true,a:null},a:[0,'甲',{11:'十一',2:'二',c:1,b:2}]};
+ const saved=S.appendEvent(root,'diagnostic',data,{requestId:'ordered_payload_1',now});
+ const file=path.join(root,'000001.json');
+ const {hash,...body}=JSON.parse(fs.readFileSync(file,'utf8'));
+ assert.equal(hash,S.digest(body));
+ assert.equal(body.inputHash,S.digest({kind:body.kind,data}));
+ fs.writeFileSync(file,JSON.stringify({...body,data,hash}));
+ assert.equal(S.readEvents(root)[0].hash,saved.hash);
+ body.data.z.b=false;
+ fs.writeFileSync(file,JSON.stringify({...body,hash:S.digest(body)}));
+ assert.throws(()=>S.readEvents(root,{asOf:now-1}),/完整性/);
+ body.inputHash=S.digest({kind:body.kind,data:body.data});
+ fs.writeFileSync(file,JSON.stringify({...body,hash}));
+ assert.throws(()=>S.readEvents(root),/完整性/);
+});

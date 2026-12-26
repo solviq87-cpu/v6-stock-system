@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261223-03",
+  "date": "2026-12-23",
+  "base": "c82505631c3ec60f2d92276f44a3a3a026297738",
+  "parentCommit": "a34fc2a04675b799b5f35e6cef945dfe83fac6b5",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "scope": "清单【现有模块融合架构与增量研发】76-78：候选因子登记、合法可知数据、时点隔离与反过拟合边界",
+  "taskRefs": ["清单76 新增候选须写清原编号/业务需要/复用模块/输入字段时点/计算公式及边界/真实消费者/可解释因素/证据和版本", "清单76 零新线上LLM依赖、不自动提升正式权重、不降低风险门", "清单77 所有因子必须有合法可知数据、清晰缺项状态，不为凑数量而添加", "清单78 前后时间窗严格隔离、避免未来函数"],
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "differences": [
+    "新增 V6_BO/src/core/candidate-factor-registry.js 导出 defineCandidateFactor：强制 taskRef / rationale / reusedModules / inputs / formula / boundaries / consumer / explainableBy / version / compute 完整，缺项拒绝登记",
+    "登记结果恒为 shadow-candidate，promoted=false、llmDependency='none'、canTrade=false、canNotify=false；不自动晋级、不改正式权重或风险门",
+    "新增 evaluateCandidateFactor：样本 firstKnownAt 晚于 decisionAt 或时钟非法一律按 FUTURE_LEAK 拒绝，杜绝未来函数",
+    "缺输入字段的样本保持 state='unknown' 且 value=null 并列出 missing，不补零；compute 非有限结果同样记 unknown 不记分数",
+    "无合法可评估样本时状态为 insufficient-evidence，不预填全市或全策略结论",
+    "复用既有反过拟合设施 factor-global-trial-budget.js / factor-health.js 的口径，未重建策略或因子库，未新增数据源",
+    "未改测试门槛、未格式化、未修改正式台账或验收分母"
+  ],
+  "businessConsumers": {
+    "status": "research-only extension, production wiring not claimed",
+    "calledBy": ["V6_BO/tests/candidate-factor-registry.test.js"],
+    "exampleCandidate": "DTL-22.b:0.1.0 量比 = volume / avgVolume20（仅影子研究，不构成任何正式信号）",
+    "note": "未接入正式策略、通知、风控或行情调度链路；候选采用须经原负责人裁定，不自报已集成"
+  },
+  "targetedTests": {
+    "command": "node --test tests/candidate-factor-registry.test.js tests/normalized-quote-view.test.js tests/source-coverage-audit.test.js tests/data-source-lineage.test.js tests/data-source-lineage-invalid-catalog.test.js tests/multi-source-publisher-lineage.test.js",
+    "tests": 61,
+    "pass": 61,
+    "fail": 0,
+    "skipped": 0,
+    "newCases": 8
+  },
+  "ci": "推送后核对真实执行、跳过及准确提交；最终仍须通过原完整门禁",
+  "rollback": "删除独立候选分支即可；dev / main / #1149 原分支、正式签收与生产均未改动",
+  "signoff": "不自行签收，交原负责人裁定"
+}

@@ -53,3 +53,143 @@ test('expired memory and disk copies cannot bypass the original intraday TTL and
  const rows=await h.read();assert.equal(h.calls(),1);assert.equal(rows[0].close,10);
  assert.equal(h.c._klineReadMeta.get('000001').cacheLayer,'source');
 });
+
+function replicaHarness(){
+ const h=harness('2026-12-12T12:00:00'),{c}=h;
+ const code='000001',day='2026-12-11',receivedAt=at(day+'T15:30:00');
+ const rows=Array.from({length:130},(_,i)=>new Date(Date.parse(day)-(129-i)*86400000))
+  .filter(date=>![0,6].includes(date.getUTCDay())).map(date=>({...bar(date.toISOString().slice(0,10)),volumeUnit:'lots'}));
+ const snapshot={code,src:'tx',adjust:'qfq',receivedAt,rows};
+ const dq={source:'tx',mode:'historical-bars',securityIdentity:'matched',priceBasis:'qfq',frequency:'1d',
+  tradeDate:day,receivedAt,quoteAt:null,learningEligible:true,dailyBarFinalityUsable:true,
+  amountUnit:'CNY',amountMethod:'close-times-volume-estimate'};
+ const remote={ok:true,code,period:'day',priceBasis:'qfq',n:rows.length,asOf:day,rows,dataQuality:dq};
+ let calls=0,stored=null,reply=remote,writeOK=true;
+ const flights=new Map();
+ c.latestTradeDate=()=>day;
+ c.isTradeDay=date=>![0,6].includes(date.getDay());
+ c.S.config={syncUpstream:{enabled:true,url:'isolated',token:'fixture'}};
+ c.S.klines.clear();
+ c.require=require('node:module').createRequire(require.resolve('../server.js'));
+ c.isReplica=()=>true;
+ c.setTimeout=setTimeout;c.clearTimeout=clearTimeout;
+ c.em.dedup=(key,read)=>{
+  if(!flights.has(key))flights.set(key,Promise.resolve().then(read).finally(()=>flights.delete(key)));
+  return flights.get(key);
+ };
+ c._syncGet=async()=>{calls++;return reply;};
+ c._syncLog=()=>{};c.stockNameOf=()=>'';
+ c.fs.existsSync=()=>true;
+ c.fs.readFileSync=()=>{if(stored)return JSON.stringify(stored);throw Error('no disk');};
+ c.fs.statSync=()=>({mtimeMs:c.Date.now()});
+ c.atomicWrite=(_path,bytes)=>{if(!writeOK)return false;stored=JSON.parse(bytes);return true;};
+ const syncState=source.slice(source.indexOf('const _pullKline ='),source.indexOf('async function pullKlineDownstream('));
+ vm.runInContext(syncState+['measureSession','detailWithin','detailBars','pullKlineDownstream'].map(fn).join('\n'),c);
+ return {h,c,code,snapshot,remote,request:()=>c.detailBars(code),pull:()=>c.pullKlineDownstream(code),
+  remoteCalls:()=>calls,stored:()=>stored,setDisk:value=>{stored=value;},setReply:value=>{reply=value;},failWrite:()=>{writeOK=false;}};
+}
+
+test('replica stock detail serves a qualified disk receipt without pulling the upstream replica or provider',async()=>{
+ const f=replicaHarness();f.setDisk(f.snapshot);
+ const results=await Promise.all([f.request(),f.request()]);
+ for(const result of results){
+  assert.equal(result.meta.cacheLayer,'disk');
+  assert.equal(result.history.receivedAt,f.snapshot.receivedAt);
+ }
+ assert.equal(f.remoteCalls(),0);assert.equal(f.h.calls(),0);
+});
+
+test('a replica cache miss shares one upstream request and keeps the market receipt on subsequent reads',async()=>{
+ const f=replicaHarness();
+ const results=await Promise.all([f.request(),f.request()]);
+ for(const result of [...results,await f.request()]){
+  assert.equal(result.meta.cacheLayer,'memory');
+  assert.equal(result.history.code,f.code);
+  assert.equal(result.history.receivedAt,f.snapshot.receivedAt);
+  assert.equal(result.history.adjust,'qfq');
+  assert.equal(result.history.src,'tx');
+  assert.equal(result.history.rows[0].volumeUnit,'lots');
+ }
+ assert.equal(f.stored().receivedAt,f.snapshot.receivedAt);
+ assert.equal(f.remoteCalls(),1);assert.equal(f.h.calls(),0);
+});
+
+test('replica pulls cannot write missing, future, unfinalized or wrong-stock receipts',async()=>{
+ for(const invalidate of [
+  r=>{r.dataQuality.receivedAt=null;},r=>{r.dataQuality.receivedAt=at('2026-12-12T12:00:01');},
+  r=>{r.dataQuality.receivedAt=at('2026-12-11T15:09:59');},r=>{r.code='000002';},
+  r=>{r.rows[0].code='000002';},r=>{r.dataQuality.securityIdentity='missing';},
+  r=>{r.rows[0].knownAt=r.dataQuality.receivedAt+1;},
+  r=>{r.dataQuality.code='600000';},r=>{r.withdrawn=true;},r=>{r.dataQuality.sourceConflict=true;},
+  r=>{r.adjust='hfq';},r=>{r.dataQuality.retrievedAt=r.dataQuality.receivedAt+1;}
+ ]){
+  const f=replicaHarness(),reply=structuredClone(f.remote);invalidate(reply);f.setReply(reply);
+  await f.pull();
+  assert.equal(f.stored(),null);assert.equal(f.c.S.klines.has(f.code),false);
+ }
+});
+
+test('replica pulls preserve a newer or longer disk receipt and avoid a memory-only publish on write failure',async()=>{
+ for(const prior of [
+  f=>({...f.snapshot,receivedAt:f.snapshot.receivedAt+1}),
+  f=>({...f.snapshot,rows:[{...f.snapshot.rows[0],date:'2026-01-05'},...f.snapshot.rows]})
+ ]){
+  const f=replicaHarness(),stored=prior(f);f.setDisk(stored);
+  await f.pull();
+  assert.equal(f.stored(),stored);assert.equal(f.c.S.klines.has(f.code),false);
+ }
+ const f=replicaHarness();f.failWrite();await f.pull();
+ assert.equal(f.stored(),null);assert.equal(f.c.S.klines.has(f.code),false);
+});
+
+test('a longer withdrawn receipt in memory and on disk cannot block a usable replica refresh',async()=>{
+ for(const withdraw of [snapshot=>{snapshot.withdrawn=true;},snapshot=>{snapshot.rows[0].withdrawn=true;}]){
+  const f=replicaHarness(),old=structuredClone(f.snapshot);
+  old.rows.unshift({...old.rows[0],date:'2026-01-05'});withdraw(old);
+  f.c.S.klines.set(f.code,old);f.setDisk(old);
+  const result=await f.request();
+  assert.equal(f.stored().rows.length,f.snapshot.rows.length);
+  assert.equal(result.history.withdrawn,undefined);
+  assert.ok(result.rows.every(row=>!row.withdrawn));
+  assert.equal(f.remoteCalls(),1);assert.equal(f.h.calls(),0);
+ }
+});
+
+test('a rejected replica receipt cools down for 15 seconds and success keeps the original 120 seconds',async()=>{
+ const f=replicaHarness();f.h.fail(true);
+ f.setReply({...f.remote,withdrawn:true});
+ await f.request();await f.request();
+ f.h.at('2026-12-12T12:00:14.999');
+ await f.request();assert.equal(f.remoteCalls(),1);assert.equal(f.stored(),null);
+ f.setReply(f.remote);f.h.at('2026-12-12T12:00:15');
+ await f.request();assert.equal(f.remoteCalls(),2);
+ assert.equal(f.stored().receivedAt,f.snapshot.receivedAt);
+ f.h.at('2026-12-12T12:02:14.999');await f.pull();assert.equal(f.remoteCalls(),2);
+ f.h.at('2026-12-12T12:02:15');await f.pull();assert.equal(f.remoteCalls(),3);
+});
+
+test('replica persistence rejects a peer receipt that labels a calendar closure as usable',async()=>{
+ for(const knownClosure of ['2026-12-05','2026-12-10']){
+  const f=replicaHarness(),remote=structuredClone(f.remote),isTradeDay=f.c.isTradeDay;
+  const closedAt=Date.parse(knownClosure+'T12:00:00');
+  f.c.isTradeDay=date=>isTradeDay(date)&&date.getTime()!==closedAt;
+  if(knownClosure==='2026-12-05'){
+   remote.rows.push({...remote.rows.at(-1),date:knownClosure});remote.rows.sort((a,b)=>a.date.localeCompare(b.date));
+   remote.n=remote.rows.length;
+  }
+  f.setReply(remote);await f.pull();
+  assert.equal(f.stored(),null);assert.equal(f.c.S.klines.has(f.code),false);
+ }
+});
+
+test('an exclusive earlier cursor reuses a qualified historical prefix without refreshing the current day',async()=>{
+ const f=replicaHarness();f.setDisk(f.snapshot);
+ f.h.at('2026-12-14T10:00:00');f.c.latestTradeDate=()=> '2026-12-14';
+ const cursor=f.snapshot.rows[25].date.replaceAll('-','');
+ const page=await f.c.detailBars(f.code,cursor);
+ assert.equal(page.meta.cacheLayer,'retained-during-refresh');
+ assert.equal(page.history.receivedAt,f.snapshot.receivedAt);
+ assert.equal(f.remoteCalls(),0);assert.equal(f.h.calls(),0);
+ // A cursor beyond the cached coverage must not suppress the normal path.
+ await f.c.detailBars(f.code,'20261215');assert.equal(f.remoteCalls(),1);
+});

@@ -8,7 +8,7 @@ const out=process.env.V6_STUDIO_BROWSER_OUTPUT||fs.mkdtempSync(path.join(os.tmpd
 fs.mkdirSync(out,{recursive:true});
 const report={scope:'Legacy recovery regression; not current product acceptance',syntheticFixtures:true,realBrowser:'Chromium',originalReferenceCertified:false,physicalDeviceCertified:false,checks:[],requests:[],screenshots:[]};
 (async()=>{
- const server=await createFixture({legacyFrontend:true}),browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+ const server=await createFixture({withQuoteClock:true,barEndAtLatestSession:true,legacyFrontend:true}),browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
  const errors=[];let context;
  try{
   const login=await server.request('/api/lock/unlock','POST',{password:server.password,role:'edit',fp:'studio-browser-only',name:'browser-only'},'');

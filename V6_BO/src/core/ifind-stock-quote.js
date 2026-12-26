@@ -83,7 +83,7 @@ function createBudgetedIfindQuote({env=process.env,governor=require('./market-re
   let physical=false,blockedReason='provider-request-blocked';
   const started=clock();
   const result=await fetchIfindStockQuote({code,token,freePlanConfirmed:true,remainingCells:4,clock,
-   fetchImpl:(url,options)=>governor.run(url,async()=>{
+   fetchImpl:(url,options)=>governor.run(url,async receipt=>{
     options.signal.throwIfAborted();
     const at=clock();
     if(!validClock(started)||!validClock(at)||at<started||chinaDay(at)!==chinaDay(started)||!weekdaySession(at)||!isOpenDay(at)){
@@ -91,10 +91,12 @@ function createBudgetedIfindQuote({env=process.env,governor=require('./market-re
     }
     if(!reserve(file,at)){blockedReason='free-budget-unavailable';throw Error('free allowance unavailable');}
     physical=true;
+    receipt?.fetchStart?.();
     const response=await fetchImpl(url,options);
+    receipt?.fetchStatus?.(response?.status);
     governor.checkResponse(url,response.status,response.headers);
     return response;
-   })});
+   },{signal:options.signal})});
   if(result.requestAttempted&&!physical)return empty(blockedReason,'unavailable');
   return result;
  };

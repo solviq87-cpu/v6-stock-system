@@ -78,13 +78,23 @@ function positionAvailability(position, symbol, orders, day) {
 }
 
 function markOf(input, symbol, now) {
-  const rows=Array.isArray(input) ? input : input ? [input] : [];
-  if (rows.length>1 && new Set(rows.map(q=>journal.digest({price:q?.price,quoteAt:q?.quoteAt,quoteSource:q?.quoteSource || q?.provider || null}))).size>1)
-    return {price:null,quote:{quoteStatus:'conflict',quoteAt:null,quoteSource:null,receivedAt:null,missingReason:'conflicting-price-sources'},reason:'QUOTE_SOURCE_CONFLICT'};
-  const raw=rows[0];
+  if(!Array.isArray(input))return singleMark(input,symbol,now);
+  const first=singleMark(input[0],symbol,now);
+  if(input.length<2)return first;
+  // Compare the complete validated observations. Equality of price, time
+  // and provider alone used to hide conflicting aliases and use restrictions.
+  const fingerprint=journal.digest(first);
+  for(let i=1;i<input.length;i++){
+    if(fingerprint!==journal.digest(singleMark(input[i],symbol,now)))
+      return {price:null,quote:{quoteStatus:'conflict',quoteAt:null,quoteSource:null,receivedAt:null,missingReason:'conflicting-price-sources'},reason:'QUOTE_SOURCE_CONFLICT'};
+  }
+  return first;
+}
+
+function singleMark(raw,symbol,now) {
   const row=raw ? {...raw,quoteSource:raw.quoteSource || raw.provider || null} : null;
   const view=quoteObservationView(row,now);
-  const conflict=row?.sourceConflict===true || row?.conflict===true || row?.evidenceStatus==='conflict' ||
+  const conflict=view.missingReason==='conflicting-quote-evidence' ||
     row?.symbol!=null && row.symbol!==symbol || row?.code!=null && row.code!==symbol ||
     row?.provider!=null && row.provider!==row.quoteSource || row?.timestamp!=null && row.timestamp!==row.quoteAt ||
     row?.tradeDate!=null && row.tradeDate!==view.tradeDate;

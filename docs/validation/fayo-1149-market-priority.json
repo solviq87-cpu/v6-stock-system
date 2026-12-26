@@ -1,0 +1,155 @@
+{
+  "scope": "同名册请求顺序离线对照。保持实收前缀长度，未指定重点股，不代表下一轮实收或核价。",
+  "observedNext": {
+    "rawSha256": "1d959f7a7a10878335f8ec0a84be2859b35b8cfad9b9cec486a71993d0b49695",
+    "receipt": {
+      "snapshotVersion": "c7f71272e67466bc5b033e1161de8947f3c2d0b7653db4441f4d6e3bf2b659b3",
+      "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "startedAt": 1797904200104,
+      "stockSnapshotAt": 1797904210158,
+      "publishedAt": 1797904210228,
+      "listings": {
+        "day": "2026-12-22",
+        "receivedAt": 1797902639118,
+        "expected": 5582,
+        "covered": 2400,
+        "missing": 3182
+      },
+      "captureSession": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 2185,
+        "backupInSession": null
+      },
+      "base10m": {
+        "expected": 5582,
+        "checkedAt": 1797904210228,
+        "maxAgeMs": 600000,
+        "eligible": 2400,
+        "expired": 0,
+        "unverified": 3182,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 3182,
+        "conflict": 0,
+        "beforeReceipt": 40,
+        "afterReceipt": 175,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 2185
+      },
+      "cadence": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 10124,
+        "publicationGapMs": 598518,
+        "withinBudget": true,
+        "rosterComplete": false,
+        "missing": 3182
+      },
+      "baseInputs": {
+        "sameRound": 2400,
+        "complete": 0,
+        "missingSpeed": 2400
+      },
+      "at": 1797904213576,
+      "market": {
+        "day": "2026-12-22",
+        "openDay": true,
+        "trading": true
+      }
+    },
+    "overlap": 1800
+  },
+  "rawSha256": "df6d964f77652c6372ba73eef67a7f4e82fb1dfd74482adf0afb5ad68ecd17ca",
+  "receipt": {
+    "snapshotVersion": "d70fff94b1c5005443695af8f4655cb2bb4b0ba96b21bf646f66f10f928c8a8d",
+    "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+    "startedAt": 1797903600067,
+    "stockSnapshotAt": 1797903611629,
+    "publishedAt": 1797903611710,
+    "listings": {
+      "day": "2026-12-22",
+      "receivedAt": 1797902639118,
+      "expected": 5582,
+      "covered": 2400,
+      "missing": 3182
+    },
+    "captureSession": {
+      "status": "continuous",
+      "startWindow": "morning-continuous-window",
+      "endWindow": "morning-continuous-window",
+      "sameSessionFresh": 2317,
+      "backupInSession": null
+    },
+    "base10m": {
+      "expected": 5582,
+      "checkedAt": 1797903611710,
+      "maxAgeMs": 600000,
+      "eligible": 2400,
+      "expired": 0,
+      "unverified": 3182,
+      "missingPct": 0,
+      "priorReceipt": 0,
+      "primaryEligible": null,
+      "backupRecovered": null
+    },
+    "rosterQuality": {
+      "outside": 0,
+      "duplicate": 0,
+      "absent": 3182,
+      "conflict": 0,
+      "beforeReceipt": 17,
+      "afterReceipt": 66,
+      "unclassified": 0,
+      "unknown": 0,
+      "incomplete": 0,
+      "usableTime": 2317
+    },
+    "cadence": {
+      "baseMs": 600000,
+      "focusMs": 5000,
+      "focusMaxGapMs": 10000,
+      "instantMaxAgeMs": 15000,
+      "elapsedMs": 11643,
+      "publicationGapMs": 551334,
+      "withinBudget": true,
+      "rosterComplete": false,
+      "missing": 3182
+    },
+    "baseInputs": {
+      "sameRound": 2400,
+      "complete": 0,
+      "missingSpeed": 2400
+    },
+    "at": 1797903615996,
+    "market": {
+      "day": "2026-12-22",
+      "openDay": true,
+      "trading": true
+    }
+  },
+  "firstCoveredIndex": 600,
+  "offset": 1200,
+  "prefix": 2400,
+  "original": {
+    "missedFirst": 600,
+    "repeatedFirst": 1800,
+    "blocks": 10
+  },
+  "adjusted": {
+    "missedFirst": 2400,
+    "repeatedFirst": 0,
+    "blocks": 10
+  }
+}

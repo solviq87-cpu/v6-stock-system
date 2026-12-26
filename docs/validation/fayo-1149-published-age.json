@@ -1,0 +1,248 @@
+{
+  "task": [
+    "MD15",
+    "MD16",
+    "MD13"
+  ],
+  "rawSha256": "1b92338b47e1c4f31005ff59d4f60144b6892ebe513fd55ac31e870393233fad",
+  "liveStart": 1797904443438,
+  "liveEnd": 1797905555917,
+  "observations": [
+    {
+      "snapshotVersion": "176529a7d1b00bee2593968886af6e8890799500be6738b52a724655af5ccc8d",
+      "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "startedAt": 1797904741636,
+      "stockSnapshotAt": 1797904769348,
+      "publishedAt": 1797904769463,
+      "listings": {
+        "day": "2026-12-22",
+        "receivedAt": 1797902639118,
+        "expected": 5582,
+        "covered": 5582,
+        "missing": 0
+      },
+      "captureSession": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 2312,
+        "backupInSession": 2312
+      },
+      "base10m": {
+        "expected": 5582,
+        "checkedAt": 1797904769463,
+        "maxAgeMs": 600000,
+        "eligible": 5582,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": 0,
+        "backupRecovered": 5582
+      },
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 208,
+        "afterReceipt": 3062,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 2312
+      },
+      "sourceComparison": {
+        "outcome": "failed",
+        "durationMs": 4071,
+        "returned": 0,
+        "absent": 5582,
+        "outside": 0,
+        "primaryFresh": 0,
+        "primaryUnusable": 0,
+        "backupRescued": 2312,
+        "duplicatePrimary": 0,
+        "conflicts": 0,
+        "outsidePublished": 0,
+        "backupPublished": 2312,
+        "primaryPublished": 0
+      },
+      "cadence": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 27827,
+        "publicationGapMs": null,
+        "withinBudget": true,
+        "rosterComplete": true,
+        "missing": 0
+      },
+      "baseInputs": {
+        "sameRound": 5582,
+        "complete": 0,
+        "missingSpeed": 5582
+      },
+      "batches": [
+        {
+          "provider": "eastmoney",
+          "requested": null,
+          "returned": 0,
+          "outcome": "failed",
+          "startedAt": 1797904741638,
+          "attemptEndedAt": 1797904745707,
+          "strategyReadAt": null,
+          "completedAt": null
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797904745710,
+          "attemptEndedAt": 1797904746807,
+          "strategyReadAt": 1797904746822,
+          "completedAt": 1797904747093
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797904746847,
+          "attemptEndedAt": 1797904748133,
+          "strategyReadAt": 1797904748150,
+          "completedAt": 1797904748274
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797904748182,
+          "attemptEndedAt": 1797904748798,
+          "strategyReadAt": 1797904748815,
+          "completedAt": 1797904748987
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797904748828,
+          "attemptEndedAt": 1797904750277,
+          "strategyReadAt": 1797904750285,
+          "completedAt": 1797904750402
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797904750298,
+          "attemptEndedAt": 1797904757626,
+          "strategyReadAt": 1797904757633,
+          "completedAt": 1797904757702
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797904757642,
+          "attemptEndedAt": 1797904762686,
+          "strategyReadAt": 1797904762701,
+          "completedAt": 1797904762759
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797904762717,
+          "attemptEndedAt": 1797904764763,
+          "strategyReadAt": 1797904764773,
+          "completedAt": 1797904764858
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797904764790,
+          "attemptEndedAt": 1797904766779,
+          "strategyReadAt": 1797904766787,
+          "completedAt": 1797904766857
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797904766795,
+          "attemptEndedAt": 1797904768614,
+          "strategyReadAt": 1797904768620,
+          "completedAt": 1797904768680
+        },
+        {
+          "provider": "tencent",
+          "requested": 182,
+          "returned": 182,
+          "outcome": "returned",
+          "startedAt": 1797904768635,
+          "attemptEndedAt": 1797904769279,
+          "strategyReadAt": 1797904769281,
+          "completedAt": 1797904769323
+        }
+      ],
+      "at": 1797904770660,
+      "market": {
+        "day": "2026-12-22",
+        "openDay": true,
+        "trading": true
+      }
+    }
+  ],
+  "liveScreens": [
+    {
+      "width": 1440,
+      "version": "176529a7d1b00bee2593968886af6e8890799500be6738b52a724655af5ccc8d",
+      "at": 1797904776043,
+      "timing": "快照 2026-12-22 09:59:29.348 · 发布 2026-12-22 09:59:29.463 北京时间 · 整轮 27827 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0。即时确认仍须核对15秒内报价。"
+    },
+    {
+      "width": 390,
+      "version": "176529a7d1b00bee2593968886af6e8890799500be6738b52a724655af5ccc8d",
+      "at": 1797904778797,
+      "timing": "快照 2026-12-22 09:59:29.348 · 发布 2026-12-22 09:59:29.463 北京时间 · 整轮 27827 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0。即时确认仍须核对15秒内报价。"
+    }
+  ],
+  "unverified": [
+    "FD182",
+    "FD200",
+    "FD229",
+    "MD14",
+    "MD36",
+    "SYS08",
+    "SYS12"
+  ],
+  "offlineReplay": [
+    {
+      "width": 1440,
+      "version": "176529a7d1b00bee2593968886af6e8890799500be6738b52a724655af5ccc8d",
+      "at": 1797905570238,
+      "timing": "快照 2026-12-22 09:59:29.348 · 发布 2026-12-22 09:59:29.463 北京时间 · 整轮 27827 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 2312 · 收到时已超时 208 · 收到后至发布超时 3062 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+    },
+    {
+      "width": 390,
+      "version": "176529a7d1b00bee2593968886af6e8890799500be6738b52a724655af5ccc8d",
+      "at": 1797905572452,
+      "timing": "快照 2026-12-22 09:59:29.348 · 发布 2026-12-22 09:59:29.463 北京时间 · 整轮 27827 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源缺报 5582 · 主源有效 0 · 备源补回 5582 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 2312 · 收到时已超时 208 · 收到后至发布超时 3062 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+    }
+  ],
+  "continuousCoverageCertified": false
+}

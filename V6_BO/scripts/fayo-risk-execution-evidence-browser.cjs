@@ -16,7 +16,15 @@ async function readCurrent(panel,page){
  for(let attempt=0;attempt<6;attempt++){
   const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/deep'&&r.request().method()==='GET');
   await panel.getByRole('button',{name:'读取当前证据',exact:true}).click();const receipt=await (await response).json();
-  if(receipt.ok){await panel.getByText('已读取服务端证据。真实数据、验证和部署状态分别展示。',{exact:true}).waitFor();return;}
+  if(receipt.ok){
+   const report=receipt.result;
+   assert.equal(report.mode,'fayo-deep-research');assert.equal(report.researchOnly,true);
+   assert.equal(report.canTrade,false);assert.equal(report.canNotify,false);
+   assert.equal(report.generatedAt,report.research.asOf);
+   assert.ok(Number.isSafeInteger(report.revision)&&report.revision>=0);
+   const generated=await page.evaluate(async at=>(await import('/nova/ui.js')).dateTime(at),report.generatedAt);
+   await panel.getByText('服务端研究 · '+generated+' · 档案版本 '+report.revision,{exact:true}).waitFor();return;
+  }
   assert.match(receipt.error||'',/任务正在运行|繁忙|稍后/);await page.waitForTimeout(250);
  }
  throw Error('original deep workspace stayed busy after six explicit read attempts');
@@ -129,16 +137,24 @@ async function run(){
     const denied=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
     await denied.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
     await denied.addInitScript(({token,now})=>{if(token){localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');}const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{...authorization,now});
-    const restricted=await denied.newPage();await restricted.goto(origin+'/nova/index.html'+'#/lab/desk');
+    const restricted=await denied.newPage(),privateReads=[];
+    restricted.on('request',req=>{
+     const path=new URL(req.url()).pathname;
+     if(['/api/research/deep','/api/decision-center/pick-review'].includes(path))privateReads.push(path);
+    });
+    await restricted.goto(origin+'/nova/index.html'+'#/lab/desk');
     if(authorization.role==='view'){
-     const original=restricted.locator('[data-deep-research]');await original.getByText('需要原编辑者身份才能读取私有研究。',{exact:true}).waitFor();assert.equal(await original.getByRole('button',{name:'读取当前证据',exact:true}).isDisabled(),true);
-     assert.equal(await original.locator('[data-covariance-diagnostics]').count(),0);
+     // The viewer no longer mounts the editor-only subtree, even disabled.
+     await restricted.locator('.fy-main').waitFor();
+     assert.equal(await restricted.locator('[data-deep-research],[data-covariance-diagnostics]').count(),0);
+     assert.equal(await restricted.getByRole('button',{name:'读取当前证据',exact:true}).count(),0);
     }else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
     assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67|original-calendar-aligned-gross/);
     await restricted.goto(origin+'/nova/index.html'+'#/opportunities/intraday');
     if(authorization.role==='view')await restricted.getByRole('region',{name:'盘中新机会'}).waitFor();else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
     assert.equal(await restricted.locator('[data-observation-execution]').count(),0);assert.equal(await restricted.getByLabel('冻结名单日期',{exact:true}).count(),0);assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67/);
-    negativeViews.push({width,role:authorization.role,mountedBoundary:authorization.role==='view'?'readonly-deep-and-public-radar':'original-login-gate',privateFieldsAbsent:true});await denied.close();
+    assert.deepEqual(privateReads,[]);
+    negativeViews.push({width,role:authorization.role,mountedBoundary:authorization.role==='view'?'private-deep-unmounted-and-public-radar':'original-login-gate',privateFieldsAbsent:true});await denied.close();
    }
   }
   const sourceRevision=require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{cwd:path.join(__dirname,'../..'),encoding:'utf8'}).trim(),consumerSha256=Object.fromEntries(['deep-research.js','daily-pick-review.mjs'].map(name=>[name,require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(app.tmp,'public/nova',name))).digest('hex')]));

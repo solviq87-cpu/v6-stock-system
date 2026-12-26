@@ -1,0 +1,96 @@
+{
+  "synthetic": true,
+  "liveCertified": false,
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "name": "quant",
+      "price": 8.25,
+      "independent": 14.56,
+      "visibleAtMs": 15000,
+      "hiddenAtMs": 15001,
+      "post": true
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "name": "auction",
+      "price": 8.5,
+      "independent": 14.56,
+      "visibleAtMs": 15000,
+      "hiddenAtMs": 15001,
+      "post": true
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "name": "intraday",
+      "price": 8.75,
+      "independent": 14.56,
+      "visibleAtMs": 15000,
+      "hiddenAtMs": 15001,
+      "post": true
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "name": "quant",
+      "price": 8.25,
+      "independent": 14.56,
+      "visibleAtMs": 15000,
+      "hiddenAtMs": 15001,
+      "post": true
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "name": "auction",
+      "price": 8.5,
+      "independent": 14.56,
+      "visibleAtMs": 15000,
+      "hiddenAtMs": 15001,
+      "post": true
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "name": "intraday",
+      "price": 8.75,
+      "independent": 14.56,
+      "visibleAtMs": 15000,
+      "hiddenAtMs": 15001,
+      "post": true
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "name": "quant",
+      "price": 8.25,
+      "independent": 14.56,
+      "visibleAtMs": 15000,
+      "hiddenAtMs": 15001,
+      "post": false
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "name": "auction",
+      "price": 8.5,
+      "independent": 14.56,
+      "visibleAtMs": 15000,
+      "hiddenAtMs": 15001,
+      "post": false
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "name": "intraday",
+      "price": 8.75,
+      "independent": 14.56,
+      "visibleAtMs": 15000,
+      "hiddenAtMs": 15001,
+      "post": false
+    }
+  ]
+}

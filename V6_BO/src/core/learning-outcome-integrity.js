@@ -4,6 +4,12 @@ const {targetFor}=require('./probability-contract');
 const {createTradingCalendar}=require('./trading-calendar');
 const {isAShareCalendarDate}=require('./a-share-calendar');
 const finite=Number.isFinite;
+// `result.openGap` originates from server.js:2186 as a percentage (-3.5 means
+// -3.5%). computeNdOutcome (server.js:14380) uses a fraction instead; the two
+// must never be compared without an explicit unit declaration. ±20% price
+// limit plus 1% tolerance bounds the only admissible percentage here.
+const OPEN_GAP_UNIT='percent';
+const MAX_ABS_OPEN_GAP_PCT=21;
 const iso=x=>{
  if(typeof x!=='string'&&!Number.isSafeInteger(x))return '';
  const raw=String(x),s=/^\d{8}$/.test(raw)?raw.slice(0,4)+'-'+raw.slice(4,6)+'-'+raw.slice(6):raw;
@@ -17,12 +23,13 @@ function calendarKey(stat){
  if(!stat.isFile()||stat.size<=0n||stat.size>BigInt(MAX_CALENDAR_BYTES))throw Error('交易日历文件无效');
  return [stat.dev,stat.ino,stat.size,stat.mtimeNs,stat.ctimeNs].join(':');
 }
-function getCalendar(){
+function getCalendar(year=2026){
  let fd;
  try{
-  const file=path.resolve(process.env.V6_TRADING_CALENDAR_FILE||path.join(__dirname,'../../config/research-calendar-2026.json'));
+  const file=path.resolve(process.env.V6_TRADING_CALENDAR_FILE||path.join(__dirname,'../../config/research-calendar-'+year+'.json'));
   const key=calendarKey(fs.statSync(file,{bigint:true}));
-  if(cachedCalendar?.file===file&&cachedCalendar.key===key)return cachedCalendar.calendar;
+  if(cachedCalendar?.file===file&&cachedCalendar.key===key)
+   return cachedCalendar.firstKnown<=Date.now()?cachedCalendar.calendar:null;
   cachedCalendar=null;
   fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NONBLOCK);
   const stat=fs.fstatSync(fd,{bigint:true});
@@ -34,16 +41,32 @@ function getCalendar(){
    if(!n)throw Error('交易日历读取不完整');
    offset+=n;
   }
-  const calendar=createTradingCalendar(JSON.parse(bytes.toString('utf8')));
+  let firstKnown=0;
+  const data=JSON.parse(bytes.toString('utf8'));
+  if(!process.env.V6_TRADING_CALENDAR_FILE&&year===2027){
+   if(require('node:crypto').createHash('sha256').update(bytes).digest('hex')!=='77ca32214799ea31689ce6fc2e24fadec3176b7f8ac702785ea999f1c425da1b')return null;
+   const observed=Date.parse(data.firstObservedAt);
+   firstKnown=observed;
+   if(!Number.isFinite(observed)||observed>Date.now()||data.from!=='2027-01-01'||data.to!=='2027-12-31'||
+      data.exchange!=='SSE'||!data.supportedExchanges?.includes('SZSE'))return null;
+  }
+  const calendar=createTradingCalendar(data);
   if(calendarKey(fs.fstatSync(fd,{bigint:true}))!==key||calendarKey(fs.statSync(file,{bigint:true}))!==key)
    throw Error('读取期间交易日历发生变化');
-  cachedCalendar={file,key,calendar};
+  cachedCalendar={file,key,calendar,firstKnown};
   return calendar;
  }catch{cachedCalendar=null;return null;}
  finally{if(fd!==undefined)fs.closeSync(fd);}
 }
-function tradeDay(date){try{return !!getCalendar()?.isOpen(iso(date));}catch{return false;}}
-function nextDay(date){try{const c=getCalendar(),d=iso(date);if(!c||!c.isOpen(d))return null;return c.next(d);}catch{return null;}}
+function tradeDay(date){try{const d=iso(date);return !!getCalendar(d.startsWith('2027')?2027:2026)?.isOpen(d);}catch{return false;}}
+function nextDay(date){
+ try{
+  const d=iso(date),c=getCalendar(d.startsWith('2027')?2027:2026);
+  if(!c||!c.isOpen(d))return null;
+  if(!process.env.V6_TRADING_CALENDAR_FILE&&d==='2026-12-31')return getCalendar(2027)?.next('2027-01-01')??null;
+  return c.next(d);
+ }catch{return null;}
+}
 const badEvidence=x=>!!x&&(['sourceConflict','quoteSourceConflict','conflict'].some(k=>Object.hasOwn(x,k)&&x[k]!==false)||
  ['simulated','synthetic','mock','fixture','testSample','retracted','withdrawn','revoked','superseded','invalidated','stale','expired'].some(k=>[true,1,'true','1','是'].includes(x[k]))||
  ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt'].some(k=>x[k]!=null)||['status','evidenceStatus','quoteStatus','mode'].some(k=>typeof x[k]==='string'&&/^(?:retracted|withdrawn|revoked|superseded|invalidated|conflict|conflicting|stale|expired|simulation|simulated|synthetic|mock|fixture)$/i.test(x[k].trim())));
@@ -80,10 +103,58 @@ function usableBars(signal,k,now=Date.now()){
  if(base.length!==1||next.length!==1||!barValid(base[0])||!barValid(next[0])||[base[0],next[0]].some(b=>hasBadIdentity(b,signal)||!barReceiptValid(b,k.receivedAt)||b.priceBasis!=null&&b.priceBasis!==k.adjust)||!finite(next[0].pct)||!Number.isSafeInteger(now)||now<Date.parse(target+'T15:10:00+08:00'))return null;
  return {base:base[0],next:next[0],target};
 }
-function temporalNext(signal){const n=signal?.nd,day=nextDay(signal?.date);return !!day&&!badWithQuality(signal)&&!badWithQuality(n)&&!badWithQuality(n?.integrity)&&!hasBadIdentity(signal,signal)&&!hasBadIdentity(n,signal)&&iso(n?.date)===day&&n.integrity?.version==='calendar-final-ohlcv-v1'&&n.integrity.targetDate===day&&(n.openGap===null||finite(n.openGap))&&finite(n.nextPct)&&finite(n.maxGain)&&finite(n.closeGain);}
-function validNext(signal){return temporalNext(signal)&&typeof signal.nd.hit==='boolean';}
-function validSameDay(s){const r=s?.resolved,d=iso(s?.date);return !!d&&!badWithQuality(s)&&!badWithQuality(r)&&!badWithQuality(r?.integrity)&&!hasBadIdentity(s,s)&&!hasBadIdentity(r,s)&&tradeDay(d)&&iso(r?.date)===d&&finite(r?.nextPct)&&finite(r?.maxGain)&&typeof r?.hit==='boolean'&&typeof r?.limitUp==='boolean';}
-function hasOutcome(s){return s?.type==='auczt'?validSameDay(s):validNext(s);}
+// A retained label can arrive later than the close. Respect the original
+// receipt when present, and never replace a missing timestamp with read time.
+function outcomeWindow(signal,sameDay,now=Date.now()){
+ const result=sameDay?signal?.resolved:signal?.nd;
+ if(!result)return 'pending';
+ const day=iso(result.date);
+ if(!day||!time(now)||badWithQuality(signal)||badWithQuality(result)||badWithQuality(result.integrity)||
+    hasBadIdentity(signal,signal)||hasBadIdentity(result,signal)||!finite(result.nextPct)||!finite(result.maxGain))return 'invalid';
+ if(sameDay){
+  if(iso(signal.date)!==day||!tradeDay(day)||typeof result.hit!=='boolean'||typeof result.limitUp!=='boolean')return 'invalid';
+ }else if(result.integrity?.version!=='calendar-final-ohlcv-v1'||result.integrity.targetDate!==day||
+   !finite(result.closeGain)||(result.openGap!==null&&(!finite(result.openGap)||
+    Math.abs(result.openGap)>MAX_ABS_OPEN_GAP_PCT))||nextDay(signal.date)!==day)return 'invalid';
+ const finalAt=Date.parse(day+'T15:10:00+08:00');
+ let knownAt=finalAt;
+ for(const row of [result,result.integrity]){
+  if(!row)continue;
+  for(const key of ['receivedAt','knownAt','recordedAt','availableAt']){
+   if(!Object.hasOwn(row,key))continue;
+   if(!time(row[key])||row[key]<finalAt)return 'invalid';
+   knownAt=Math.max(knownAt,row[key]);
+  }
+ }
+ if(time(signal.ts)&&signal.ts>now)return 'pending';
+ // A dated label must not make an observation first entered on the outcome day predictive.
+ if(!sameDay && signal.hist!==true && signal.type!=='histzt' && result.mode!=='历史回测'){
+  const origin=iso(signal.date);
+  if(!origin)return 'invalid';
+  for(const field of ['ts','firstKnownAt','firstObservedAt']){
+   if(!Object.hasOwn(signal,field))continue;
+   const t=signal[field];
+   if(!time(t)||new Date(t+28800000).toISOString().slice(0,10)!==origin)return 'invalid';
+   if(t>now)return 'pending';
+  }
+ }
+ return now<knownAt?'pending':'matured';
+}
+function temporalNext(signal,now=Date.now()){return outcomeWindow(signal,false,now)==='matured';}
+function validNext(signal,now=Date.now()){return temporalNext(signal,now)&&typeof signal.nd.hit==='boolean';}
+function validSameDay(signal,now=Date.now()){return outcomeWindow(signal,true,now)==='matured';}
+function hasOutcome(s,now=Date.now()){return s?.type==='auczt'?validSameDay(s,now):validNext(s,now);}
+// A retained incomplete label can be retried after its authoritative session
+// closes. Checking before then only spends the history fetch budget.
+function dueForDeepReview(signal,now=Date.now()){
+ if(!signal||typeof signal!=='object'||Array.isArray(signal)||signal.void||
+   typeof signal.code!=='string'||!/^\d{6}$/.test(signal.code)||
+   badWithQuality(signal)||hasBadIdentity(signal,signal)||!time(now)||hasOutcome(signal,now))return false;
+ if(time(signal.ts)&&signal.ts>now)return false;
+ const day=iso(signal.date);
+ const target=signal.type==='auczt'&&tradeDay(day)?day:nextDay(day);
+ return !!target&&now>=Date.parse(target+'T15:10:00+08:00');
+}
 function closedPoolReceipt(z,state,d,now){
  const original=z.researchEvidence,source=state.ztPoolSourceStatus;
  // A receipt before this session closed can still describe an intraday seal.
@@ -140,15 +211,15 @@ function postCloseRelayTime(s,d){
  return !!d&&time(s.ts)&&s.ts>=Date.parse(d+'T15:30:00+08:00')&&
   new Date(s.ts+28800000).toISOString().slice(0,10)===d;
 }
-function reviewRelayBase(s,base){
+function reviewRelayBase(s,base,now){
  if(s.type!=='yier'&&s.type!=='lianban')return;
  const d=iso(s.date);
  if(!postCloseRelayTime(s,d)){base.otherOrUnknownClock++;return;}
  base.postClose++;
- if(!validSameDay(s)){base.unknown++;return;}
+ if(!validSameDay(s,now)){base.unknown++;return;}
  if(s.resolved.limitUp){base.sealed++;return;}
  base.notSealed++;
- if(validNext(s))base.notSealedWithNext++;
+ if(validNext(s,now))base.notSealedWithNext++;
 }
 // Research-label reporting only. Do not use this to admit training samples.
 // Today's seal is an input to the two post-close relays, not their next seal.
@@ -165,11 +236,12 @@ function statusCategory(s,now=Date.now()){
   if(!time(now)||!time(s.ts)||s.ts>now)return 'pending';
   if(new Date(s.ts+28800000).toISOString().slice(0,10)>d)return 'posthoc';
   if(!postCloseRelayTime(s,d)||!s.nd)return 'pending';
-  if(!validNext(s)||typeof s.nd.limitUp!=='boolean')return 'invalid';
-  return now<Date.parse(s.nd.integrity.targetDate+'T15:10:00+08:00')?'pending':'matured';
+  const state=outcomeWindow(s,false,now);
+  return state==='matured'&&(typeof s.nd.hit!=='boolean'||typeof s.nd.limitUp!=='boolean')?'invalid':state;
  }
- if((s.type!=='auczt'||validSameDay(s))&&s.resolved?.limitUp&&Number(s.resolved.maxGain||0)<=.5)return 'posthoc';
- return hasOutcome(s)?'matured':(s.type==='auczt'?s.resolved:s.nd)?'invalid':'pending';
+ if((s.type!=='auczt'||validSameDay(s,now))&&s.resolved?.limitUp&&Number(s.resolved.maxGain||0)<=.5)return 'posthoc';
+ const state=outcomeWindow(s,s.type==='auczt',now);
+ return state==='matured'&&s.type!=='auczt'&&typeof s.nd.hit!=='boolean'?'invalid':state;
 }
 function status(signals,operation,now=Date.now()){
  const relayBase={postClose:0,sealed:0,notSealed:0,unknown:0,notSealedWithNext:0,otherOrUnknownClock:0};
@@ -178,7 +250,7 @@ function status(signals,operation,now=Date.now()){
   counts.total++;
   const key=statusCategory(s,now);counts[key]++;
   if(['malformed','void','backtest'].includes(key))continue;
-  reviewRelayBase(s,relayBase);
+  reviewRelayBase(s,relayBase,now);
   if(key==='posthoc')continue;
   counts.live++;const type=typeof s.type==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(s.type)?s.type:'other',row=byType[type]||(byType[type]={total:0,matured:0,pending:0,invalid:0});row.total++;
   row[key]++;
@@ -188,4 +260,4 @@ function status(signals,operation,now=Date.now()){
    independentlyVerifiedStrategyEffect:null,verifiedProductionImprovement:null,sourceAuthenticityCertified:false,
    autoPromotionApproved:false,canTrade:false,note:'标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留'}};
 }
-module.exports={currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,statusCategory,status};
+module.exports={outcomeWindow,currentClosedLimitPool,currentRelayRows,nextDay,tradeDay,barValid,usableSameDayBar,usableBars,temporalNext,validNext,validSameDay,hasOutcome,dueForDeepReview,statusCategory,status,OPEN_GAP_UNIT,MAX_ABS_OPEN_GAP_PCT};

@@ -1,0 +1,108 @@
+{
+  "id": "WB-114",
+  "batch": "交易成本压力回测完整业务闭环（后端）",
+  "date": "2026-12-25",
+  "head": "87c108236727e647ba2544caccff2bcfbd41f20a",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "owner": "impl-wb114-backend",
+  "rootCause": {
+    "summary": "V6_BO/src/strategy/cost-stress.js（41 行，已有单测 tests/preopen-cost-stress.test.js）提供 baseline/doubleFee/doubleSlip/combined 四场景交易成本压力回测，含未复权价格、公司行为、样本外 splitDay>=27 且 end>=splitDay+2、OHLCV、source 仅 imported/simulated、strategyId 命中 playbooks 等严格门；改动前全仓仅测试直接调用，生产代码零消费者。V6_BO/src/core/complete-workbench.js 已有 includeMultiWindowValidation/multiWindowOptions → multiWindowSuiteOptions → evaluateResearchSuite → unavailable → multiWindowValidation → public/assets/complete-workbench.js renderMultiWindowValidation 的对称 opt-in 离线研究模板，本批按同一模板把 costStress 闭合进原研究工作台业务链。",
+    "gapType": "已实现并有单测的引擎零生产消费者；主入口 → 引擎 → 回执/风控判定 → 原用户页消费链未闭合",
+    "zeroConsumerEvidence": "改动前 grep costStress 于 V6_BO/src、src/server、scripts、server.js、public：仅 src/strategy/cost-stress.js 自身与 tests/preopen-cost-stress.test.js 命中；src/core/complete-workbench.js 零命中。",
+    "asymmetricTemplate": "V6_BO/src/core/complete-workbench.js:53-98（multiWindowSuiteOptions + includeMultiWindowValidation 块）、:347（multiWindowValidation 返回）、public/assets/complete-workbench.js 的 renderMultiWindowValidation。"
+  },
+  "realConsumerChain": [
+    {"file": "V6_BO/server.js", "line": 30057, "role": "/api/research/complete-run 原 HTTP 入口（未改）"},
+    {"file": "V6_BO/src/server/research-worker.js", "line": 4, "role": "runCompleteWorkbench(workerData)（未改）"},
+    {"file": "V6_BO/src/core/complete-workbench.js", "line": 108, "role": "本批：includeCostStress 布尔门（沿用 includeMultiWindowValidation 模式）"},
+    {"file": "V6_BO/src/core/complete-workbench.js", "line": 126, "role": "本批：opt-in 块在同一份 validateDataset(history) 之后映射并调用引擎"},
+    {"file": "V6_BO/src/core/complete-workbench.js", "line": 150, "role": "本批：require('../strategy/cost-stress').costStress(options) 唯一新增 require"},
+    {"file": "V6_BO/src/strategy/cost-stress.js", "line": 5, "role": "既有严格门引擎（继承，未改一行）"},
+    {"file": "V6_BO/src/core/complete-workbench.js", "line": 422, "role": "本批：return 末尾 ...(includeCostStress===true?{costStress}:{})"},
+    {"file": "V6_BO/public/assets/complete-workbench.js", "role": "另一代理独占：renderCostStress(result.costStress) 原用户页只读消费"}
+  ],
+  "contract": {
+    "optIn": "payload.includeCostStress 出现必须为布尔，否则抛 '成本压力回测开关必须是布尔值'；仅 ===true 时执行",
+    "optionsWhitelist": "payload.costStressOptions 必须是对象（非数组），数值白名单仅 feeBps/slippageBps/sellTaxBps ∈[0,100]、splitDay ∈[27,1000] 整数、end ∈[29,1000] 整数、initialCash ∈[1,1e9] 整数；未知键一律拒绝；不传配置不编造默认值，只转发已声明数值参数",
+    "mapping": "同一份已通过 validateDataset(history) 的 history：stocks=history.stocks；splitDay 优先 history.splitDay 否则配置；tradingDates=history.stocks[0].bars 的 date；end 配置或 min(bars)-1 推出但不超出有效样本且 >=splitDay+2；source 仅 history.source∈['imported','simulated'] 才传，否则不传让引擎默认 'imported'；已声明时点证据（priceBasis/provider/universeHistory/settlements/feeSchedules/riskPolicy 等）按 key 存在才转发",
+    "noNewIO": "不新增数据读取、请求、定时器、写盘或第二套引擎；不修改 history 或既有回测/纸面/策略结果",
+    "observedKeys": ["schemaVersion", "mode", "status", "canTrade", "verifiedLive", "weightsChanged", "autoModified", "readOnly", "source", "strategyId", "startDate", "endDate", "method", "scenarios", "costStressPassed", "scope", "limitations"],
+    "observedValues": "schemaVersion:1；mode:'offline-cost-stress-backtest'；status:'observed'；canTrade/verifiedLive/weightsChanged/autoModified:false；readOnly:true；scope:'offline-cost-stress-readonly'；scenarios 为 costStress 返回的四场景逐项原样（每项 12 键，name 顺序 baseline/doubleFee/doubleSlip/combined）",
+    "costStressPassed": "四场景 realizedNetPnl 均 >0 为 true，任一 <=0 为 false，缺项/非有限/不可核为 null；描述性只读判定，不等于准入/认证/验收",
+    "limitations": ["仅为当前留出样本在假设成本压力下的描述性重放，不等于真实交易成本、收益认证、策略准入或验收通过；未观察不等于正常；禁止缺失补零、禁止固定亏损承诺"],
+    "noDenominator": "limitations 内无完成率、验收分母或比例口径",
+    "unavailableKeys": ["schemaVersion", "mode", "status", "canTrade", "verifiedLive", "weightsChanged", "reason"],
+    "unavailable": "引擎抛错/history 不满足输入合同/配置非法/样本外区间无效/回执形状不符一律诚实报告 status:'unavailable'、reason:String(e?.message||'无法完成成本压力回测').slice(0,180)；不补零、不列虚假场景、不改变既有结果",
+    "unchanged": "return 既有字段顺序与内容、eightPointFlow、最终评估、externalAcceptance 逐字不动（git diff --numstat 71 行插入 / 0 行删除）"
+  },
+  "changes": [
+    {
+      "file": "V6_BO/src/core/complete-workbench.js",
+      "lines": "77-102（+26）、108（+1）、126-168（+43）、422（+1），合计 +71/-0，纯追加，无既有行被改",
+      "detail": ":77-102 新增 costStressLimits / costStressIntegers / costStressAnnotation / costStressContextKeys / costStressOptions（沿用 multiWindowSuiteOptions 数值白名单模板）；:108 新增 includeCostStress 布尔门；:126-168 新增 opt-in 块：同一 history 严格映射 → 唯一 require('../strategy/cost-stress').costStress(options) → 4 场景形状门 → costStressPassed 三态 → 17 键 observed 回执；try/catch 按 multiWindowValidation 模板降级 unavailable；:422 在 return 末尾按既有风格追加 ...(payload.includeCostStress===true?{costStress}:{})。src/strategy/cost-stress.js、public/、四份名单、正式台账/签收均零改动。"
+    },
+    {
+      "file": "V6_BO/tests/complete-workbench-cost-stress.test.mjs",
+      "lines": "1-321（新增）",
+      "detail": "显式 ROOT=path.resolve(import.meta.dirname,'..')，不依赖 cwd；同构内存夹具取自 tests/complete-workbench-multi-window-display.test.mjs:10 与 tests/research-validation-suite.test.js，并扩展 preopen-cost-stress.test.js:5-11 的带因子合法 history 以产生真实平仓交易。36 个测试（10 个命名 test + 26 个白名单/边界负例生成 test）、47 个明确负例；test-only require.cache 桩替换 costStress 以覆盖 null 三态、引擎抛错、畸形回执与严格映射捕获，finally 恢复。"
+    },
+    {
+      "file": "V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-20261225.json",
+      "lines": "新增",
+      "detail": "本证据文件，数字均为实测。"
+    }
+  ],
+  "existingAssertionSync": {
+    "backendChangedLines": "无。逐一核对 complete-workbench 相关既有后端精确断言，均不受 opt-in 末尾追加字段影响，无需放宽或删除。",
+    "checkedUnchanged": [
+      "V6_BO/tests/complete-workbench-multi-window-readout.test.js:47-61（off/on 顶层键集合与顺序、逐字段 deepEqual、canTrade/verifiedLive 断言）、:63-65 布尔门、:67-89 17 项既有配置负例、:91-114 unavailable 降级断言，逐字未改",
+      "V6_BO/tests/final-evaluation-80de-projections.test.js:8 FINGERPRINT、:13 EXISTING_KEYS、:14-15 ALL_KEYS、:97/:132/:136/:240 精确键断言、:243-250 456 文件/指纹冻结断言，逐字未改（finalEvaluation80 未新增字段）",
+      "V6_BO/tests/complete-workbench-multi-window-display.test.mjs:89/:157 afterLog 顺序断言、tests/complete-workbench-run-evidence80p-display.test.mjs 等既有结构/顺序断言在本批后端范围内未改",
+      "V6_BO/src/core/complete-workbench.js 原有 355 行全部逐字未改（git diff --numstat 0 行删除）"
+    ],
+    "frontendOwnedSync": "前端代理独占：tests/complete-workbench-pattern-environment-display.test.mjs:78-79 新增 cleanupIds=[...order,'costStressSummary']、:182 期望改为 cleanupIds（3 insertions/1 deletion）；tests/complete-workbench-eight-core-opportunity-display.test.mjs 与 tests/complete-workbench-run-evidence80p-display.test.mjs 各 7 行顺序断言同步。后端代理未触碰任何前端测试文件。",
+    "registeredExistingFailure": "tests/complete-workbench-descriptive-research-ui.test.js:189/:196 的 assert.ok(fixedText.length>baseText.length) 为已登记既有唯一失败；前端代理用 HEAD 版生产文件实测同样为 #4 失败，与后端改动无关，按约束未放宽/删除/跳过。",
+    "collisionIncident": "红绿备份路径曾与前端代理撞名（wb114-complete-workbench-fixed.js）；后端已改用独占 C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb114-BACKEND-complete-workbench-fixed.js，cmp 与生产文件逐字一致；前端代理已从 HEAD 重建 public/assets/complete-workbench.js 并复验逐字一致。撞名期间的一轮组合结果（30 失败）仅作诊断、未计入证据数字。"
+  },
+  "redGreen": {
+    "method": "绝对路径备份修复版到仓库外；git show HEAD:V6_BO/src/core/complete-workbench.js > <绝对生产路径> 覆盖跑红态；绝对路径 cp 恢复后 cmp 逐字一致、git diff --stat 复核，再复跑绿态。HEAD 未改。",
+    "backup": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb114-BACKEND-complete-workbench-fixed.js（426 行 / 33639 字节）",
+    "red": {"state": "HEAD 87c10823 原 355 行 complete-workbench.js（无 costStress 接线）", "tests": 36, "pass": 1, "fail": 35, "failedIds": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35], "passedIds": [36], "duration_ms": 111640},
+    "cmp": "CMP_OK（备份与恢复后的 V6_BO/src/core/complete-workbench.js 逐字一致）",
+    "green": {"state": "修复版（+71 行）", "tests": 36, "pass": 36, "fail": 0, "failedIds": [], "duration_ms": 245605},
+    "firstGreen": {"tests": 36, "pass": 36, "fail": 0, "duration_ms": 208650},
+    "newTestNegatives": 47,
+    "negativesBreakdown": {"配置白名单/边界/未知键": 26, "非布尔 opt-in": 6, "引擎抛错": 3, "非法配置降级": 2, "畸形回执形状": 7, "缺项/不可核三态毒化": 3}
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/complete-workbench-descriptive-research-ui.test.js tests/complete-workbench-eight-core-opportunity-display.test.mjs tests/complete-workbench-multi-window-display.test.mjs tests/complete-workbench-multi-window-readout.test.js tests/complete-workbench-pattern-environment-display.test.mjs tests/complete-workbench-run-evidence80p-display.test.mjs tests/research-validation-suite.test.js",
+    "files": 7,
+    "before": {"state": "改前：生产文件为 HEAD 版，前端资产已重建", "tests": 66, "pass": 65, "fail": 1, "failedIds": [4], "duration_ms": 69838},
+    "after": {"state": "改后：修复版（+71 行）", "tests": 66, "pass": 65, "fail": 1, "failedIds": [4], "duration_ms": 84087},
+    "failedName": "既有段落整树文本与 HEAD 基线 IDENTICAL，仅在末尾追加只读段落（tests/complete-workbench-descriptive-research-ui.test.js:189/:196，已登记既有唯一失败）",
+    "idsIdentical": true,
+    "noNewFailures": true,
+    "intermediateDiagnosticOnly": "前端资产撞名污染期间的一轮组合（66/36/30）与重建前一轮（66/64/2，#4/#46，#46 由前端代理最小同步清理列表后消失）仅作诊断，未计入最终改前/改后数字。"
+  },
+  "projectChecks": {
+    "npmRunCheck": "cd V6_BO && npm run check：退出码 0，failures: []；node --check server.js / src/server/bootstrap.js / src/core/strategy-engine.js / public/assets/app.js 与 scripts/check-fayo.js、scripts/audit-fayo-integration-gates.js 全通过",
+    "gitDiffCheck": "git diff --check：退出码 0（DIFF_CHECK_OK，无空白错误）",
+    "nodeCheckChanged": "node --check V6_BO/src/core/complete-workbench.js 与 V6_BO/tests/complete-workbench-cost-stress.test.mjs：NODE_CHECK_OK",
+    "scope": "不做全量测试、不安装依赖、不 git add/commit/push；未合并、未部署、零新增费用"
+  },
+  "fingerprintAndLists": {
+    "measuredBy": "node -e 独立实测 diagnosticImplementationManifest({root:显式V6_BO根}) 与 buildSignalRuleSourceManifest(root)",
+    "closureFiles": 456,
+    "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4",
+    "workbenchInClosure": false,
+    "costStressInClosure": false,
+    "signalRuleManifest": {"status": "complete", "files": 25, "fingerprint": "367a8d1b918c20032f3f61733e2393db45498946c11234d97a9ebaadbcad3a43"},
+    "fourLists": {"policyFiles": 16, "SEEDS": 26, "researchWorkspaceFiles": 24, "signalRuleFiles": 25, "status": "不变，新测试 :302-321 用源码正则逐项实测"}
+  },
+  "boundary": {
+    "filesOwned": ["V6_BO/src/core/complete-workbench.js（唯一生产改动）", "V6_BO/tests/complete-workbench-cost-stress.test.mjs", "V6_BO/docs/validation/workbuddy-complete-workbench-cost-stress-20261225.json"],
+    "notChanged": ["V6_BO/src/strategy/cost-stress.js（继承已有能力）", "public/assets/complete-workbench.js 与任何 public/ 文件（另一代理独占）", "任何前端测试文件（另一代理独占）", "四份名单与 456 文件闭包", "src/server、server.js、scripts", "正式台账/状态/分母/签收", "HANDOFF.md / DEPLOYMENT.md / docs/validation/fayo-1149-handoff-latest.md", "同花顺接入（提交 37c0300e 已由其他代理完成，本批零改动）"],
+    "declarations": "不新增端点、请求、定时器、控件、外部数据源或写盘；不改 payload 既有字段；不 git add/commit/push；未合并、未部署、零新增费用。"
+  },
+  "unfinished": "无后端保留阻塞。已登记既有唯一失败 #4（descriptive-research-ui.test.js:196，前端代理以 HEAD 生产文件复验与本批无关）按约束未放宽/删除/跳过；前端资产与前端断言同步由另一代理独占完成。"
+}

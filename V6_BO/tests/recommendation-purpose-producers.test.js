@@ -121,14 +121,19 @@ test('actual sector scan shares its normalized key with message construction and
 
 
 function boardCardFixture(src, run) {
-  const quote=(price)=>({code:'000001',name:'样本',price,pct:3,mainPct:7,mainInflow:1e7,amount:3e8,floatCap:5e9,turnover:4,mktCap:6e9});
+  const at=Date.parse('2026-11-13T10:15:00+08:00');
+  class Clock extends Date{constructor(...args){super(...(args.length?args:[at]));}static now(){return at;}}
+  const quote=(price)=>({code:'000001',name:'样本',price,pct:3,mainPct:7,mainInflow:1e7,
+    quoteAt:at-20000,receivedAt:at-19000,quoteSource:'eastmoney',priceBasis:'unadjusted',canNotify:true,
+    fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
+    fundsSourceTimestamp:at-20000,fundsRetrievedAt:at-19000,amount:3e8,floatCap:5e9,turnover:4,mktCap:6e9});
   const leader={code:'000009',name:'龙头',limitUpCount:2};
   const S={stocks:[quote(11)],stocksAt:100,stocksVersion:'a',pre:{time:null,items:[]},buzhang:{time:null,items:[]},
     ztPool:[leader],ztBySector:{板块:[leader]},sectors:[{name:'板块',code:'BK1',pct:3,mainInflow:1}],bkOfSector:()=> 'BK1',secStocks:new Map()};
   const bars=Array.from({length:25},()=>({close:9,high:12,low:8,amount:1e8}));
   const marks={},tasks=[],board={...quote(10),mainPct:40,mainInflow:9e7};
   let boardCalls=0;
-  const globals={S,Date,require:createRequire(serverPath),console:{log(){},error(){}},marketReady:()=>S.stocks.length>0,
+  const globals={S,Date:Clock,require:createRequire(serverPath),console:{log(){},error(){}},marketReady:()=>S.stocks.length>0,
     staleMark:(pool,kind)=>marks[pool]=kind,staleOf:pool=>marks[pool],
     taskSet:(pool,value)=>tasks.push(value),outN:()=>1,outWhy:()=>'',emptyWhyOf:()=>'',A:{isJunkName:()=>false},
     em:{fetchBoardStocks:async()=>{boardCalls++;return [board];}},klineRows:async()=>bars,laProb:()=>null,
@@ -136,7 +141,7 @@ function boardCardFixture(src, run) {
     annotateSignalConditions(){},classifySectorRoles:arr=>({leader:arr[0]}),isTradingTime:()=>false};
   const a=src.indexOf('let _preBusy = false'),b=src.indexOf('async function scanPrePush()',a);
   const c=src.indexOf('async function computeBuZhang()'),d=src.indexOf('\n}\n',c)+2;
-  const code=src.slice(a,b)+'\n'+src.slice(c,d);
+  const code=src.slice(src.indexOf('function fundsNumber('),src.indexOf('// Carry the original funds stream'))+'\n'+src.slice(a,b)+'\n'+src.slice(c,d);
   const engine=run(code,globals);
   return {S,marks,tasks,bars,quote,board,globals,engine,boardCalls:()=>boardCalls};
 }
@@ -203,4 +208,133 @@ test('all five actual daily technical observation senders keep risk review indep
   e.c.S.news.badAll=[];e.c.newsEvidenceCurrent=()=>({unknown:true,latest:new Map()});
   assert.equal(e.c.prepareRecommendationDelivery(text,options,close).ok,false,name+' preserves archive integrity veto');
  }
+});
+
+test('unclocked stocks and sectors cannot affect the catch-up score, top-ten cut or zero evidence',async()=>{
+ const fixture=()=>boardCardFixture(source,(code,globals)=>{const c=vm.createContext(globals);vm.runInContext(code,c);return c;});
+ const {S,engine,quote}=fixture();
+ const clean=quote(11);
+ S.stocks=[{...clean,mainPct:null,mainInflow:null}];
+ await engine.computeBuZhang();
+ const plain=S.buzhang.items[0];
+ const score=plain.prob;
+ assert.equal(plain.mainInflow,null);assert.doesNotMatch(plain.reason,/净流入/);
+ for(const problem of [{fundsSourceTimestamp:null},{fundsMethod:'vendor-active-order-estimate'},{fundsConflict:true}]){
+  S.stocks=[{...clean,...problem}];await engine.computeBuZhang();
+  assert.equal(S.buzhang.items[0].mainInflow,null);assert.equal(S.buzhang.items[0].prob,score);
+ }
+ S.stocks=[{...clean,mainInflow:0,mainPct:0}];await engine.computeBuZhang();
+ assert.equal(S.buzhang.items[0].mainInflow,0);assert.equal(S.buzhang.items[0].prob,score);
+ S.stocks=[clean];await engine.computeBuZhang();
+ assert.equal(S.buzhang.items[0].prob,score+11);
+ const at=engine.Date.now();
+ Object.assign(S.sectors[0],{source:'eastmoney',sourceTimestamp:at-1000,retrievedAt:at,
+  fundsUnit:'CNY',fundsMethod:'vendor-order-size-estimate'});
+ await engine.computeBuZhang();assert.equal(S.buzhang.items[0].prob,score+16);
+ const bad={...clean,code:'600010',mainInflow:1e12,amount:1e6,fundsSourceTimestamp:null};
+ S.stocks=[bad,...Array.from({length:10},(_,i)=>({...clean,code:String(600000+i)}))];
+ engine.em.fetchBoardStocks=async()=>S.stocks;
+ await engine.computeBuZhang();assert.equal(S.buzhang.items.length,10);assert.ok(!S.buzhang.items.some(x=>x.code===bad.code));
+});
+
+test('board rotation, ambiguous prices and unavailable history hold prior cards',async()=>{
+ for(const failure of ['rotation','duplicate','history','annotation']){
+  const f=boardCardFixture(source,(code,globals)=>{const c=vm.createContext(globals);vm.runInContext(code,c);return c;});
+  const {S,engine:c,quote,marks}=f;
+  await c.scanPreBreakout(true);await c.computeBuZhang();
+  const {pre,buzhang}=S;
+  assert.ok(pre.items.length&&buzhang.items.length);
+  if(failure==='rotation')c.em.fetchBoardStocks=async()=>{S.ztBySector={...S.ztBySector};return [f.board];};
+  if(failure==='duplicate')S.stocks=[quote(11),quote(15)];
+  if(failure==='history')c.klineRows=async()=>{throw Error('read');};
+  if(failure==='annotation')c.annotateSignalConditions=()=>{throw Error('evidence');};
+  await c.scanPreBreakout(true);
+  assert.equal(marks.pre,'held',failure);assert.equal(S.pre,pre);
+  if(['rotation','duplicate'].includes(failure)){
+    await c.computeBuZhang();assert.equal(marks.buzhang,'held',failure);assert.equal(S.buzhang,buzhang);
+  }
+ }
+});
+
+test('board ranking excludes expired prices before either shortlist is truncated',async()=>{
+  const f=boardCardFixture(source,(code,g)=>vm.runInNewContext(code+';globalThis',g));
+  const {S,engine:c,quote}=f;
+  for(let i=0;i<10;i++) S.stocks.push({...quote(11),code:String(600000+i),pct:4,
+    amount:9e10,quoteAt:c.Date.now()-600001,receivedAt:c.Date.now()-600000});
+  c.em.fetchBoardStocks=async()=>S.stocks;
+  const calls=[];
+  c.klineRows=async code=>{calls.push(code);return f.bars;};
+  await c.scanPreBreakout(true);
+  await c.computeBuZhang();
+  assert.deepEqual(calls,['000001']);
+  for(const pool of [S.pre,S.buzhang]){
+    assert.deepEqual(Array.from(pool.items,x=>x.code),['000001']);
+    assert.equal(pool.quoteCoverage.unjudged,10);
+  }
+});
+
+test('board prices expire across K-line waits and within the shortlist cache lifetime',async()=>{
+  for(const late of [true,false]){
+    const f=boardCardFixture(source,(code,g)=>vm.runInNewContext(code+';globalThis',g));
+    const {engine:c,S,marks}=f;
+    const now=c.Date.now();
+    S.stocks[0].quoteAt=now-600000;
+    S.stocks[0].receivedAt=now-599999;
+    const expire=()=>{c.Date.now=()=>now+1;};
+    await c.computeBuZhang();
+    assert.equal(S.buzhang.items.length,1);
+    if(late)c.klineRows=async()=>{expire();return f.bars;};
+    assert.equal((await c.scanPreBreakout(true)).length,late?0:1);
+    expire();
+    c.boardQuotePublicationChanged();
+    assert.equal(marks.buzhang,'held');
+    assert.equal((await c.scanPreBreakout()).length,0);
+    assert.equal(marks.pre,'held');
+  }
+});
+
+test('archived trend rows never become fresh board picks on replay',async()=>{
+  const rows=require('../../docs/validation/fayo-1149-trend-boards.json').boards.trend.items;
+  assert.equal(rows.length,50);
+  const f=boardCardFixture(source,(code,g)=>vm.runInNewContext(code+';globalThis',g));
+  const {engine:c,S,marks}=f;
+  S.stocks=rows;
+  c.Date.now=()=>Math.max(...rows.map(row=>row.receivedAt));
+  c.em.fetchBoardStocks=async()=>rows;
+  let reads=0;
+  c.klineRows=async()=>{reads++;return f.bars;};
+  assert.equal((await c.scanPreBreakout(true)).length,0);
+  await c.computeBuZhang();
+  assert.equal(reads,0);
+  assert.equal(marks.pre,'held');
+  assert.equal(marks.buzhang,'held');
+});
+
+test('board pools retain prior results while the source or sector grouping is unresolved',async()=>{
+ const f=boardCardFixture(source,(code,globals)=>vm.runInNewContext(code+';this',globals));
+ const {S,engine:c,marks}=f;
+ S.ztGroupingSource=S.ztPoolSourceStatus={status:'ready'};
+ await c.scanPreBreakout(true);await c.computeBuZhang();
+ const {pre,buzhang}=S,reads=f.boardCalls();
+ assert.ok(pre.items.length&&buzhang.items.length);
+ for(const status of ['unavailable','ready']){
+  S.ztPoolSourceStatus={status};
+  c.boardQuotePublicationChanged();
+  await c.scanPreBreakout(true);await c.computeBuZhang();
+  assert.equal(f.boardCalls(),reads);
+  assert.equal(S.pre,pre);assert.equal(S.buzhang,buzhang);
+  assert.equal(marks.pre,'held');assert.equal(marks.buzhang,'held');
+ }
+ S.ztGroupingSource=S.ztPoolSourceStatus;
+ await c.scanPreBreakout(true);await c.computeBuZhang();
+ assert.equal(marks.pre,'fresh');assert.equal(marks.buzhang,'fresh');
+ const previous=[S.pre,S.buzhang];
+ S.ztPool=[];S.ztBySector={};S.ztPoolFetchOk=false;
+ await c.scanPreBreakout(true);await c.computeBuZhang();
+ assert.equal(marks.pre,'held');assert.equal(marks.buzhang,'held');
+ assert.equal(S.pre,previous[0]);assert.equal(S.buzhang,previous[1]);
+ S.ztPoolFetchOk=true;c.poolConfirmedEmpty=()=>true;
+ S.sectors=[{name:'板块',pct:0}];
+ await c.scanPreBreakout(true);await c.computeBuZhang();
+ assert.equal(marks.pre,'empty');assert.equal(marks.buzhang,'empty');
 });

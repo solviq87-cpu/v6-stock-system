@@ -5,11 +5,31 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const freePort=()=>new Promise((resolve,reject)=>{const s=net.createServer();s.once('error',reject);s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
 function request(port,url,method='GET',body=null,token=''){
  return new Promise((resolve,reject)=>{
+  // Date.now() may be frozen by market-time tests. Measure the real socket
+  // phases without logging a URL, query, credentials or a response body.
+  const started=process.hrtime.bigint();
+  const elapsed=()=>Number((process.hrtime.bigint()-started)/1000000n);
+  const phases={connectedMs:null,sentMs:null,headersMs:null,bytes:0};
   const data=body===null?'':JSON.stringify(body);
-  const req=http.request({hostname:'127.0.0.1',port,path:url,method,timeout:5000,
+  // On Node 22 a reused socket may inherit a 4 s idle timeout from
+  // Keep-Alive: timeout=5. Give each isolated request its own 5 s budget.
+  const req=http.request({hostname:'127.0.0.1',port,path:url,method,timeout:5000,agent:false,
    headers:{...(data?{'Content-Type':'application/json','Content-Length':Buffer.byteLength(data)}:{}),...(token?{Authorization:'Bearer '+token}:{})}},res=>{
-   const chunks=[];res.on('data',b=>chunks.push(Buffer.from(b)));res.on('end',()=>{const raw=Buffer.concat(chunks).toString('utf8');let body;try{body=JSON.parse(raw);}catch{}resolve({status:res.statusCode,body,raw,headers:res.headers});});
-  });req.once('error',reject);req.once('timeout',()=>req.destroy(Error('studio fixture timeout')));req.end(data);
+   phases.headersMs=elapsed();
+   const chunks=[];res.on('data',b=>{phases.bytes+=b.length;chunks.push(Buffer.from(b));});res.on('end',()=>{const raw=Buffer.concat(chunks).toString('utf8');let body;try{body=JSON.parse(raw);}catch{}resolve({status:res.statusCode,body,raw,headers:res.headers});});
+  });
+  req.once('socket',socket=>{
+   if(socket.connecting)socket.once('connect',()=>{phases.connectedMs=elapsed();});
+   else phases.connectedMs=elapsed();
+  });
+  req.once('finish',()=>{phases.sentMs=elapsed();});
+  req.once('error',reject);
+  req.once('timeout',()=>{
+   const phase=phases.connectedMs===null?'connect':phases.sentMs===null?'write':phases.headersMs===null?'headers':'body';
+   const operation=url.split('?')[0]==='/api/research/evolution'?'evolution':'fixture';
+   req.destroy(Error('studio fixture timeout '+JSON.stringify({operation,phase,elapsedMs:elapsed(),...phases})));
+  });
+  req.end(data);
  });
 }
 function adaptLegacyFrontendSource(source,legacyController){
@@ -25,7 +45,7 @@ function adaptLegacyFrontendSource(source,legacyController){
  return source.replace(versionDeclaration,`const APP_VER = '${legacyVersions[0][1]}';`)
   .replace(nativeEntries,"  if (p === '/') p = '/index.html';\n");
 }
-async function createFixture({count=250,serverSource,legacyFrontend=false,clockFile,clockOffsetMs=0,privateSettingsDir,loginPassword,loginToken,defaultPhone,bootstrap=false,seedDevices={},barEndAtLatestSession=false}={}){
+async function createFixture({count=250,serverSource,legacyFrontend=false,clockFile,clockOffsetMs=0,privateSettingsDir,loginPassword,loginToken,defaultPhone,bootstrap=false,seedDevices={},withQuoteClock=false,barEndAtLatestSession=false,extraGuard=''}={}){
  if(!Number.isSafeInteger(clockOffsetMs)||Math.abs(clockOffsetMs)>366*86400000||clockFile&&clockOffsetMs)throw Error('fixture clock configuration invalid');
  const root=path.resolve(__dirname,'../..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v6-studio-')),port=await freePort();
  for(const name of ['server.js','src','scripts','strategies','public','package.json','package-lock.json'])if(fs.existsSync(path.join(root,name)))fs.cpSync(path.join(root,name),path.join(tmp,name),{recursive:true});
@@ -33,7 +53,7 @@ async function createFixture({count=250,serverSource,legacyFrontend=false,clockF
  // Copy the public static dependencies needed by lineage, the calendar and the
  // research source manifest. Private/operator configuration never enters this fixture.
  const catalogDir=path.join(tmp,'config');fs.mkdirSync(catalogDir,{recursive:true});
- for(const name of ['data-source-catalog.json','data-source-registry-2026.json','six-photo-sources.json','research-calendar-2026.json','public-model-comparison-20261114.json','deep-research-tasks.json'])
+ for(const name of ['data-source-catalog.json','data-source-registry-2026.json','six-photo-sources.json','research-calendar-2026.json','public-model-comparison-20261114.json','deep-research-tasks.json','intelligence-center.json','open-model-library-20261114.json'])
   fs.copyFileSync(path.join(root,'config',name),path.join(catalogDir,name));
  // The installed pure catalog requires exactly these three public rule tables.
  // Keep the fixture's explicit allowlist; never copy private/operator config.
@@ -68,17 +88,29 @@ async function createFixture({count=250,serverSource,legacyFrontend=false,clockF
   fixtureBarDay=prevTradeDay(new Date(fixtureBarDay+'T12:00:00+08:00'));
  const fixtureBarShift=Date.parse(fixtureBarDay)-Date.parse(studioFixture.rows.at(-1).date);
  for(const bar of studioFixture.rows)bar.date=new Date(Date.parse(bar.date)+fixtureBarShift).toISOString().slice(0,10);`:'';
- fs.writeFileSync(entry,fixtureSource.replace(anchor,`const studioFixture = JSON.parse(fs.readFileSync(path.join(__dirname,'studio-fixture.json'),'utf8')); ${alignBars} S.stocks=studioFixture.stocks; for (const stock of S.stocks) klineSet(stock.code,{rows:studioFixture.rows${barEndAtLatestSession?',receivedAt:Date.now()':''}});\n`+anchor));
+ fs.writeFileSync(entry,fixtureSource.replace(anchor,`const studioFixture = JSON.parse(fs.readFileSync(path.join(__dirname,'studio-fixture.json'),'utf8')); ${alignBars} S.stocks=studioFixture.stocks;
+${withQuoteClock?"S.stocksAt=Date.now();for(const stock of S.stocks)Object.assign(stock,{quoteAt:Date.now()-1000,receivedAt:Date.now()-500,quoteSource:'tencent'});":""}
+for (const stock of S.stocks) klineSet(stock.code,{code:stock.code,rows:studioFixture.rows${barEndAtLatestSession?',receivedAt:Date.now()':''}});\n`+anchor));
  const guard=path.join(tmp,'deny-external.cjs');
  fs.writeFileSync(guard,`for(const name of ['http','https']){const m=require(name);for(const key of ['request','get']){const original=m[key];m[key]=function(...args){const v=args[0],h=typeof v==='string'?new URL(v).hostname:v?.hostname||v?.host||'localhost';if(!['127.0.0.1','localhost','::1'].includes(h))throw Error('studio fixture denies external network');return original.apply(this,args);};}}const originalFetch=global.fetch;global.fetch=function(url,...args){if(!['127.0.0.1','localhost','::1'].includes(new URL(url).hostname))throw Error('studio fixture denies external fetch');return originalFetch(url,...args);};`);
  if(clockFile){fs.appendFileSync(guard,`\nconst TestDate=global.Date,testClockFile=${JSON.stringify(clockFile)};global.Date=class extends TestDate{constructor(...args){super(...(args.length?args:[Number(require('node:fs').readFileSync(testClockFile,'utf8'))]));}static now(){return Number(require('node:fs').readFileSync(testClockFile,'utf8'));}};`);}
  if(clockOffsetMs)fs.appendFileSync(guard,`\nconst ShiftDate=global.Date;global.Date=class extends ShiftDate{constructor(...args){super(...(args.length?args:[ShiftDate.now()+${clockOffsetMs}]));}static now(){return ShiftDate.now()+${clockOffsetMs};}};`);
- const child=spawn(process.execPath,['--require',guard,'server.js'],{cwd:tmp,env:{...process.env,V6_USER_SETTINGS_DIR:privateSettingsDir || tmp,QD_BOUND_PHONE:defaultPhone || '',V6_FEISHU_PRIVATE_WEBHOOK:'',V6_FEISHU_PRIVATE_SECRET:'',PORT:String(port),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_OPTIONAL_RESEARCH_FILE:'',V6_SIX_PHOTO_FILE:'',...(bootstrap?{QD_REQUIRE_SETUP_TOKEN:'1',QD_SETUP_TOKEN:setupToken}:{})},stdio:['ignore','pipe','pipe']});
+ // The fixture may advance its clock by hours. Its simulated attempts
+ // must never reserve supplier slots in the developer's real HOME.
+ // Permit the real kernel account lock without exposing curl or other
+ // host tools to the network-isolated child.
+ const tools=path.join(tmp,'fixture-bin');
+ fs.mkdirSync(tools,{mode:0o700});
+ const flock=['/usr/bin/flock','/bin/flock'].find(file=>fs.existsSync(file));
+ if(flock)fs.symlinkSync(flock,path.join(tools,'flock'));
+ if(extraGuard)fs.appendFileSync(guard,'\n'+extraGuard);
+ const sandbox={V6_MARKET_REQUEST_STATE_DIR:path.join(tmp,'market-requests'),PATH:tools};
+ const child=spawn(process.execPath,['--require',guard,'server.js'],{cwd:tmp,env:{...process.env,...sandbox,V6_USER_SETTINGS_DIR:privateSettingsDir || tmp,QD_BOUND_PHONE:defaultPhone || '',V6_FEISHU_PRIVATE_WEBHOOK:'',V6_FEISHU_PRIVATE_SECRET:'',PORT:String(port),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_OPTIONAL_RESEARCH_FILE:'',V6_SIX_PHOTO_FILE:'',...(bootstrap?{QD_REQUIRE_SETUP_TOKEN:'1',QD_SETUP_TOKEN:setupToken}:{})},stdio:['ignore','pipe','pipe']});
  let logs='';child.stdout.on('data',b=>logs+=b);child.stderr.on('data',b=>logs+=b);
  async function close(){child.kill('SIGTERM');if(child.exitCode===null&&child.signalCode===null)await Promise.race([new Promise(resolve=>child.once('exit',resolve)),wait(1200)]);if(child.exitCode===null&&child.signalCode===null)child.kill('SIGKILL');fs.rmSync(tmp,{recursive:true,force:true});}
  try{
-  let ready=false;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('studio fixture exited '+logs.slice(-900));try{await request(port,'/api/lock/status');ready=true;break;}catch{}await wait(100);}
-  if(!ready)throw Error('studio fixture not ready '+logs.slice(-900));
+  let ready=false,lastReadyError=null;for(let i=0;i<80;i++){if(child.exitCode!==null)throw Error('studio fixture exited '+logs.slice(-900));try{await request(port,'/api/lock/status');ready=true;break;}catch(error){lastReadyError=error;}await wait(100);}
+  if(!ready)throw Error('studio fixture not ready '+JSON.stringify({lastReadyError:lastReadyError?.message||null})+' '+logs.slice(-900));
   if(bootstrap)return {port,tmp,root,password,setupToken,request:(url,method='GET',body=null,tok='')=>request(port,url,method,body,tok),close,logs:()=>logs};
   const login=await request(port,'/api/lock/unlock','POST',{role:'edit',password:loginPassword || password,fp:'studio-fixture-admin',name:'fixture-admin'},loginToken);
   if(!login.body?.ok||!login.body.token)throw Error('studio fixture login failed');

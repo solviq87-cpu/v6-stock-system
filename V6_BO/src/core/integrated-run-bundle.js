@@ -6,6 +6,7 @@ const crypto=require('node:crypto');
 const {runUnifiedStrategyProject}=require('./unified-strategy-project');
 const {executePythonNative}=require('./python-native-bridge');
 const {readBoundedJsonEvidence}=require('./bounded-evidence-json');
+const {syncDirectory}=require('../server/settings-paths');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const json=x=>JSON.stringify(x,null,2)+'\n';
 function safeDirectory(directory){
@@ -57,13 +58,12 @@ function makeBundle({historyPath,snapshotsPath,evidencePath,pythonScript,outputR
  const staging=fs.mkdtempSync(path.join(root,'.run-'));
  const manifest={schemaVersion:1,runId:id,mode:'immutable-offline-research',canTrade:false,verifiedLive:false,pythonExecution:executed?.execution||null,files:inputs};
  try{
-  for(const [name,content] of Object.entries(files))fs.writeFileSync(path.join(staging,name),content,{flag:'wx',mode:0o600});
-  fs.writeFileSync(path.join(staging,'manifest.json'),json(manifest),{flag:'wx',mode:0o600});
-  for(const name of [...Object.keys(files),'manifest.json']){
-   const fd=fs.openSync(path.join(staging,name),'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  for(const [name,content] of [...Object.entries(files),['manifest.json',json(manifest)]]){
+   const fd=fs.openSync(path.join(staging,name),'wx',0o600);
+   try{fs.writeFileSync(fd,content);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
   }
   fs.renameSync(staging,finalDir);
-  const fd=fs.openSync(root,'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+  const fd=fs.openSync(root,'r');try{syncDirectory(fs,fd);}finally{fs.closeSync(fd);}
  }catch(err){fs.rmSync(staging,{recursive:true,force:true});throw err;}
  return {runId:id,directory:finalDir,manifest,gate:report.gate};
 }

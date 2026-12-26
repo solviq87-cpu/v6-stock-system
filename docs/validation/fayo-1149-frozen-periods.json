@@ -1,0 +1,71 @@
+{
+  "snapshot": "8647c4699c6a1078f952a59c",
+  "day": "2026-12-21",
+  "results": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "entry": "/",
+      "returned": "view-home",
+      "stack": [
+        "view-home",
+        "view-stock"
+      ],
+      "retryCount": 1,
+      "retryVisible": true,
+      "symbol": "600276",
+      "clearedOnFailure": true,
+      "retried": true,
+      "checks": [
+        {
+          "mode": "month",
+          "count": 8,
+          "selected": "2026-12 · 开 49.08 高 49.69 低 45.03 收 45.17 元 · 当根 -7.97% · 成交量 627448629 股（月K · 前复权 · ths · 样本 2026-12-01 至 2026-12-21（15 根日线））"
+        },
+        {
+          "mode": "year",
+          "count": 1,
+          "selected": "2026 · 开 48.02 高 58.00 低 41.89 收 45.17 元 · 当根 -5.94% · 成交量 10333444172 股（年K · 前复权 · ths · 样本 2026-05-29 至 2026-12-21（140 根日线））"
+        },
+        {
+          "mode": "day",
+          "count": 60,
+          "selected": "2026-12-21 · 开 45.60 高 45.74 低 45.03 收 45.17 元 · 当根 -0.94% · 成交量 46608781 股（日K · 前复权 · ths）"
+        }
+      ]
+    },
+    {
+      "role": "view",
+      "width": 375,
+      "entry": "/m",
+      "returned": "view-home",
+      "stack": [
+        "view-home",
+        "view-stock"
+      ],
+      "retryCount": 1,
+      "retryVisible": true,
+      "symbol": "600276",
+      "clearedOnFailure": true,
+      "retried": true,
+      "checks": [
+        {
+          "mode": "month",
+          "count": 8,
+          "selected": "2026-12 · 开 49.08 高 49.69 低 45.03 收 45.17 元 · 当根 -7.97% · 成交量 627448629 股（月K · 前复权 · ths · 样本 2026-12-01 至 2026-12-21（15 根日线））"
+        },
+        {
+          "mode": "year",
+          "count": 1,
+          "selected": "2026 · 开 48.02 高 58.00 低 41.89 收 45.17 元 · 当根 -5.94% · 成交量 10333444172 股（年K · 前复权 · ths · 样本 2026-05-29 至 2026-12-21（140 根日线））"
+        },
+        {
+          "mode": "day",
+          "count": 60,
+          "selected": "2026-12-21 · 开 45.60 高 45.74 低 45.03 收 45.17 元 · 当根 -0.94% · 成交量 46608781 股（日K · 前复权 · ths）"
+        }
+      ]
+    }
+  ],
+  "physicalDevice": false
+}

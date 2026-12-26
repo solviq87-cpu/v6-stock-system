@@ -1,0 +1,50 @@
+{
+  "batch": "1149-68",
+  "reviewedCommit": "8550f06ba9c79332e62b0b3549e849dbb6bc357f",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "bd64a7c578f26e13b7759139674c630250fe28d110fa35764a489e9908846644",
+    "V6_BO/scripts/verify-version-access.py": "464368ae93e7b9db06de246c959cf1d2a3d500833e013680460b80c27b941474"
+  },
+  "reviewedAt": "2026-12-22T10:09:18+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅验版本分列、未知状态和源码授权边界。未证明已安装、已更新或长期就绪，未执行源码读取或修改。",
+  "impactReview": "原工作区身份回执与本批冻结菜单互证。本批两种身份分别在 1440 和 390 触控浏览器实点，所有源码请求设拦截计数，均无请求。",
+  "evidenceSHA256": {
+    "fayo-1149-version-access.json": "101cc9f1107d19e6a511e1359f850548c464d940dbfb9dc91ce2c9d23fe69694",
+    "fayo-1149-settings-visibility.json": "a7dfee486caadda4e78410894357b17a0df777acf39e432759a375626aa652b4",
+    "fayo-1149-settings-readback.json": "39b9888a78531333230e247698b3f88e692894cec3172380b8a46907b3a063da",
+    "fayo-1149-session-facts.json": "5e9d81d4b0ab0dd25cc4cd7a7610968ae9b7893aeb309df4c200b2c697180865"
+  },
+  "items": [
+    {
+      "id": "C33",
+      "subject": "系统就绪与版本 · 页面版本、服务运行版本、部署提交独立显示。未知版本不能标为已更新",
+      "group": "系统与高级",
+      "decision": "正式验收",
+      "finding": "编辑和观看均分列页面与后端版本 20261217ao。编辑部署提交未知，观看仅编辑可见。未显示已更新，复用已有诊断权限分流证据。",
+      "evidence": [
+        "fayo-1149-version-access.json",
+        "fayo-1149-settings-visibility.json",
+        "fayo-1149-settings-readback.json",
+        "fayo-1149-session-facts.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "C34",
+      "subject": "受控源码 · 核对授权显示与受限状态，不抓取受控源码作为页面示例，不在附件保留内容",
+      "group": "系统与高级",
+      "decision": "正式验收",
+      "finding": "编辑核对授权 20 项，进入工作区后下拉选项与服务端完全一致，内容保持空白。观看显示受限，无授权工作区链接及文件清单。加载卡片不读取源码。",
+      "evidence": [
+        "fayo-1149-version-access.json",
+        "fayo-1149-settings-visibility.json",
+        "fayo-1149-settings-readback.json",
+        "fayo-1149-session-facts.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    }
+  ]
+}

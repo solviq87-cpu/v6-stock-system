@@ -1,0 +1,730 @@
+{
+ "sha": "4d83e93720024061b8505e5c3f62f4246ce16e48",
+ "at": "2026-12-26T09:59:58.227Z",
+ "node": "v22.23.4",
+ "candidate": true,
+ "input": "fayo-wb122-real-market-input-20261225.json",
+ "scope": "WB122 frozen archive replay, simulated fills. Negative cases modify one cloned input record only. No production operations.",
+ "aggregate": {
+  "n": 135,
+  "checked": 614,
+  "unavailable": 61,
+  "errors": 0,
+  "observed": [
+   132,
+   128,
+   126,
+   120,
+   108
+  ]
+ },
+ "fill": {
+  "id": "B-688981-280",
+  "tradeId": "B-688981-280:600",
+  "side": "BUY",
+  "code": "688981",
+  "quantity": 600,
+  "price": 145,
+  "tradingDay": "2026-07-20",
+  "amount": 87000,
+  "fee": 69.6,
+  "simulated": true,
+  "executionMode": "paper-simulated"
+ },
+ "next": "2026-07-21",
+ "h5": "2026-07-27",
+ "cases": [
+  {
+   "id": "control",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "observed",
+     10.344828
+    ],
+    [
+     3,
+     "2026-07-23",
+     "observed",
+     0.062069
+    ],
+    [
+     5,
+     "2026-07-27",
+     "observed",
+     -0.848276
+    ],
+    [
+     10,
+     "2026-08-03",
+     "observed",
+     -19.655172
+    ],
+    [
+     20,
+     "2026-08-17",
+     "observed",
+     -5.682759
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "observed",
+     11.111111
+    ],
+    [
+     "original",
+     1,
+     "observed",
+     11.111111
+    ],
+    [
+     "research",
+     5,
+     "observed",
+     -0.159722
+    ],
+    [
+     "original",
+     5,
+     "observed",
+     -0.159722
+    ]
+   ]
+  },
+  {
+   "id": "suspended",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     3,
+     "2026-07-23",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     5,
+     "2026-07-27",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     10,
+     "2026-08-03",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     20,
+     "2026-08-17",
+     "unavailable-archive-window",
+     null
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     1,
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     "research",
+     5,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     5,
+     "unavailable-archive-window",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "action",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     3,
+     "2026-07-23",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     5,
+     "2026-07-27",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     10,
+     "2026-08-03",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     20,
+     "2026-08-17",
+     "unavailable-archive-window",
+     null
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "corporate-action-unresolved",
+     null
+    ],
+    [
+     "original",
+     1,
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     "research",
+     5,
+     "corporate-action-unresolved",
+     null
+    ],
+    [
+     "original",
+     5,
+     "unavailable-archive-window",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "not-final",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     3,
+     "2026-07-23",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     5,
+     "2026-07-27",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     10,
+     "2026-08-03",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     20,
+     "2026-08-17",
+     "unavailable-archive-window",
+     null
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     1,
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     "research",
+     5,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     5,
+     "unavailable-archive-window",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "adjusted",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     3,
+     "2026-07-23",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     5,
+     "2026-07-27",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     10,
+     "2026-08-03",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     20,
+     "2026-08-17",
+     "unavailable-archive-window",
+     null
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     1,
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     "research",
+     5,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     5,
+     "unavailable-archive-window",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "late",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     3,
+     "2026-07-23",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     5,
+     "2026-07-27",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     10,
+     "2026-08-03",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     20,
+     "2026-08-17",
+     "unavailable-archive-window",
+     null
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     1,
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     "research",
+     5,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     5,
+     "unavailable-archive-window",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "time-reversed",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     3,
+     "2026-07-23",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     5,
+     "2026-07-27",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     10,
+     "2026-08-03",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     20,
+     "2026-08-17",
+     "unavailable-archive-window",
+     null
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     1,
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     "research",
+     5,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     5,
+     "unavailable-archive-window",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "missing",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     3,
+     "2026-07-23",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     5,
+     "2026-07-27",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     10,
+     "2026-08-03",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     20,
+     "2026-08-17",
+     "unavailable-archive-window",
+     null
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     1,
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     "research",
+     5,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     5,
+     "unavailable-archive-window",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "action-day3",
+   "day": "2026-07-23",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "observed",
+     10.344828
+    ],
+    [
+     3,
+     "2026-07-23",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     5,
+     "2026-07-27",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     10,
+     "2026-08-03",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     20,
+     "2026-08-17",
+     "unavailable-archive-window",
+     null
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "observed",
+     11.111111
+    ],
+    [
+     "original",
+     1,
+     "observed",
+     11.111111
+    ],
+    [
+     "research",
+     5,
+     "corporate-action-unresolved",
+     null
+    ],
+    [
+     "original",
+     5,
+     "unavailable-archive-window",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "missing-day3",
+   "day": "2026-07-23",
+   "windows": [
+    [
+     1,
+     "2026-07-21",
+     "observed",
+     10.344828
+    ],
+    [
+     3,
+     "2026-07-23",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     5,
+     "2026-07-27",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     10,
+     "2026-08-03",
+     "unavailable-archive-window",
+     null
+    ],
+    [
+     20,
+     "2026-08-17",
+     "unavailable-archive-window",
+     null
+    ]
+   ],
+   "labels": [
+    [
+     "research",
+     1,
+     "observed",
+     11.111111
+    ],
+    [
+     "original",
+     1,
+     "observed",
+     11.111111
+    ],
+    [
+     "research",
+     5,
+     "missing-or-suspended",
+     null
+    ],
+    [
+     "original",
+     5,
+     "unavailable-archive-window",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "bad-day",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     null,
+     "invalid-fill-session",
+     null
+    ],
+    [
+     3,
+     null,
+     "invalid-fill-session",
+     null
+    ],
+    [
+     5,
+     null,
+     "invalid-fill-session",
+     null
+    ],
+    [
+     10,
+     null,
+     "invalid-fill-session",
+     null
+    ],
+    [
+     20,
+     null,
+     "invalid-fill-session",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "unknown-symbol",
+   "day": "2026-07-21",
+   "windows": [
+    [
+     1,
+     null,
+     "invalid-fill-session",
+     null
+    ],
+    [
+     3,
+     null,
+     "invalid-fill-session",
+     null
+    ],
+    [
+     5,
+     null,
+     "invalid-fill-session",
+     null
+    ],
+    [
+     10,
+     null,
+     "invalid-fill-session",
+     null
+    ],
+    [
+     20,
+     null,
+     "invalid-fill-session",
+     null
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+  "provider": "tencent",
+  "priceBasis": "unadjusted",
+  "widths": [
+    1440,
+    390
+  ],
+  "muse": "C22",
+  "touch": true,
+  "stocks": [
+    "002077",
+    "600519"
+  ],
+  "bars": 120,
+  "coverage": {
+    "status": "unknown",
+    "complete": false,
+    "verifiedExternal": false,
+    "canTrade": false,
+    "missing": [
+      "缺少完整逐时点证券主数据、公司行为和费用来源覆盖；旧股票池不是完整历史成分股证明"
+    ]
+  },
+  "windows": 89,
+  "scanned": 0,
+  "orders": 0,
+  "reconciliation": {
+    "balanced": true,
+    "entries": 1,
+    "finalCash": 100000,
+    "scope": "cash-ledger",
+    "verifiedLive": false
+  },
+  "receipts": [
+    {
+      "revision": 1,
+      "lastDate": "2026-12-17",
+      "historyHash": "dedd97dbbd2499131bdf46b46b2f641f47ac8be4e633ac0e474dc503f79788e5",
+      "reportHash": "ecd7e9d3d8ac7853f1fbe318b22ed2be1653c81074d4b395c4cdb3ad02770721",
+      "updated": true
+    },
+    {
+      "revision": 2,
+      "lastDate": "2026-12-18",
+      "historyHash": "4fb0f422bb4f4c053c5ea2e1fa685a8b5064c5dd19bc7e9dae9456fc6fa0aff3",
+      "reportHash": "5685699fa89bdddd8998c7390c438ddbddf523c1b967e84d9c833eada9bc765a",
+      "updated": true
+    },
+    {
+      "revision": 2,
+      "lastDate": "2026-12-18",
+      "historyHash": "4fb0f422bb4f4c053c5ea2e1fa685a8b5064c5dd19bc7e9dae9456fc6fa0aff3",
+      "reportHash": "5685699fa89bdddd8998c7390c438ddbddf523c1b967e84d9c833eada9bc765a",
+      "updated": false
+    }
+  ],
+  "blocked": [
+    200,
+    200,
+    403,
+    403
+  ],
+  "denies": {
+    "method": 405,
+    "duplicateId": 400,
+    "crossId": 400,
+    "config": 400,
+    "past": 400,
+    "adjusted": 400
+  },
+  "unchanged": true,
+  "missingPrimaryConflict": true,
+  "corruptionRejected": true,
+  "emptyWithoutWrite": true,
+  "storedSha256": "467f0cf43edca8d0144e07aea2ee22a559b47a6a2f5763f80c20dfddee3cc9db",
+  "notifications": 0,
+  "verifiedLive": false
+}

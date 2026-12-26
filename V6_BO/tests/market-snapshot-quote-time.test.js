@@ -71,13 +71,27 @@ test('research pipeline rejects false evidence-ready without recent original pro
  const candidates=[{code:'000001',name:'未知时间',finalScore:90},
    {code:'000002',name:'来源近期',finalScore:75}];
  const scores={indexTrendScore:65,marketVolumeScore:60,riskScore:20,volatilityScore:30,sentimentScore:70};
- const r=await researchLiveMarket({now:asOf,fetchSnapshot:async()=>src,candidates,
+ // Preserve the original 1/2 case. It cannot clear 80% timed coverage.
+ const partial=await researchLiveMarket({now:asOf,fetchSnapshot:async()=>src,candidates,
+  scores,scoreSource:'independent-market-source',scoreDate:day});
+ assert.equal(partial.breadth.observed,2);assert.equal(partial.breadth.qualifiedObserved,1);
+ assert.equal(partial.breadth.decisionCoverage,0.5);assert.equal(partial.breadth.decisionUsable,false);
+ assert.equal(partial.regime.usable,false);assert.equal(partial.candidateIntersection.usable,false);
+ assert.deepEqual(partial.candidateIntersection.items,[]);
+ assert.equal(partial.quoteTimeAudit.recentSourceTimeCount,1);
+ assert.equal(partial.quoteTimeAudit.unknownSourceTimeCount,1);
+ assert.deepEqual(partial.riskEvidence.items.map(x=>x.evidenceReady),[false,false]);
+ // Preserve the positive case at the unchanged inclusive boundary using
+ // the same two candidates and three additional independent securities.
+ const covered=snapshot([record('000001',undefined),record('000002',sec(asOf-5000)),
+  ...['000003','000004','000005'].map(id=>record(id,sec(asOf-5000)))]);
+ const r=await researchLiveMarket({now:asOf,fetchSnapshot:async()=>covered,candidates,
   scores,scoreSource:'independent-market-source',scoreDate:day});
  assert.equal(r.regime.usable,true);
  assert.equal(r.breadth.usable,true);
  assert.equal(r.verifiedLive,false);
  assert.equal(r.candidateIntersection.matched,2);
- assert.equal(r.quoteTimeAudit.recentSourceTimeCount,1);
+ assert.equal(r.breadth.decisionCoverage,0.8);assert.equal(r.quoteTimeAudit.recentSourceTimeCount,4);
  assert.equal(r.quoteTimeAudit.unknownSourceTimeCount,1);
  assert.equal(r.riskEvidence.items[0].riskStatus,'unknown');
  assert.equal(r.riskEvidence.items[0].evidenceReady,false);
@@ -108,4 +122,15 @@ test('snapshot fetch requests source time, but missing field stays null and no s
  assert.equal(report.recentSourceTimeCount,0);
  assert.equal(report.quoteTimeVerified,false);
  assert.equal(report.canTrade,false);
+});
+test('base research deadlines cannot extend through lunch, the closing auction or the weekend',()=>{
+ const {continuousDeadline}=require('../src/core/market-snapshot-quote-time');
+ const at=s=>Date.parse(day+'T'+s+'+08:00');
+ for(const [start,end] of [['09:30:00','11:30:00'],['13:00:00','14:57:00']]){
+  assert.equal(continuousDeadline(at(start)),at(end)-1);
+  assert.equal(continuousDeadline(at(end)-1),at(end)-1);
+  assert.equal(continuousDeadline(at(end)),null);
+ }
+ assert.equal(continuousDeadline(at('09:29:59')),null);
+ assert.equal(continuousDeadline(at('10:00:00')+86400000),null);
 });

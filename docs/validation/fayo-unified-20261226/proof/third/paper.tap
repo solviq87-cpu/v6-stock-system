@@ -1,0 +1,827 @@
+TAP version 13
+# Subtest: offline automatic buy rejects a newly disputed quote before
+ok 1 - offline automatic buy rejects a newly disputed quote before
+  ---
+  duration_ms: 348.00711
+  type: 'test'
+  ...
+# {"side":"buy","stage":"before","changed":true,"patch":{"stale":true},"error":"成交报价证据冲突、过期、不完整或触及交易限制","events":0,"cash":100000,"unchanged":true}
+# Subtest: offline automatic buy rejects a newly disputed quote after-fsync
+ok 2 - offline automatic buy rejects a newly disputed quote after-fsync
+  ---
+  duration_ms: 88.22097
+  type: 'test'
+  ...
+# {"side":"buy","stage":"after-fsync","changed":true,"patch":{"atUpperLimit":true},"error":"成交报价证据冲突、过期、不完整或触及交易限制","events":0,"cash":100000,"unchanged":true}
+# Subtest: offline automatic sell rejects a newly disputed quote before
+ok 3 - offline automatic sell rejects a newly disputed quote before
+  ---
+  duration_ms: 24.069743
+  type: 'test'
+  ...
+# {"side":"sell","stage":"before","changed":true,"patch":{"stale":true},"error":"成交报价证据冲突、过期、不完整或触及交易限制","events":0,"cash":98995,"unchanged":true}
+# Subtest: offline automatic sell rejects a newly disputed quote after-fsync
+ok 4 - offline automatic sell rejects a newly disputed quote after-fsync
+  ---
+  duration_ms: 50.23198
+  type: 'test'
+  ...
+# {"side":"sell","stage":"after-fsync","changed":true,"patch":{"limitDownPrice":10},"error":"成交报价证据冲突、过期、不完整或触及交易限制","events":0,"cash":98995,"unchanged":true}
+# Subtest: new automatic buys and sells accept exactly 15 seconds but reject 15001 ms and older original quotes
+ok 5 - new automatic buys and sells accept exactly 15 seconds but reject 15001 ms and older original quotes
+  ---
+  duration_ms: 673.476919
+  type: 'test'
+  ...
+# Subtest: a fresh receive time cannot refresh the provider quote clock at the authoritative commit
+ok 6 - a fresh receive time cannot refresh the provider quote clock at the authoritative commit
+  ---
+  duration_ms: 16.826388
+  type: 'test'
+  ...
+# Subtest: missing, future and conflicting original clocks fail without changing the account
+ok 7 - missing, future and conflicting original clocks fail without changing the account
+  ---
+  duration_ms: 102.456667
+  type: 'test'
+  ...
+# Subtest: explicit read-only quotes reject both automatic buys and sells with a separate audit reason
+ok 8 - explicit read-only quotes reject both automatic buys and sells with a separate audit reason
+  ---
+  duration_ms: 145.575929
+  type: 'test'
+  ...
+# Subtest: one read-only quote rolls back a whole automatic batch after an earlier fill was staged
+ok 9 - one read-only quote rolls back a whole automatic batch after an earlier fill was staged
+  ---
+  duration_ms: 34.065437
+  type: 'test'
+  ...
+# Subtest: the legacy timestamp alias is still original quote time when quoteAt was never present
+ok 10 - the legacy timestamp alias is still original quote time when quoteAt was never present
+  ---
+  duration_ms: 27.973324
+  type: 'test'
+  ...
+# Subtest: a quote crossing midnight is not eligible even within 15 seconds and an old trade time cannot hide the new day
+ok 11 - a quote crossing midnight is not eligible even within 15 seconds and an old trade time cannot hide the new day
+  ---
+  duration_ms: 48.394649
+  type: 'test'
+  ...
+# Subtest: clock time consumed while obtaining the account lock is checked inside the locked operation
+ok 12 - clock time consumed while obtaining the account lock is checked inside the locked operation
+  ---
+  duration_ms: 20.877907
+  type: 'test'
+  ...
+# Subtest: processing a staged fill cannot publish after its quote expires
+ok 13 - processing a staged fill cannot publish after its quote expires
+  ---
+  duration_ms: 26.335314
+  type: 'test'
+  ...
+# Subtest: automatic buy remains eligible at exactly 15 seconds after final snapshot fsync
+ok 14 - automatic buy remains eligible at exactly 15 seconds after final snapshot fsync
+  ---
+  duration_ms: 26.42606
+  type: 'test'
+  ...
+# Subtest: automatic buy cannot publish when final snapshot fsync takes the quote to 15001 ms
+ok 15 - automatic buy cannot publish when final snapshot fsync takes the quote to 15001 ms
+  ---
+  duration_ms: 49.270523
+  type: 'test'
+  ...
+# Subtest: automatic buy cannot publish across midnight during final snapshot fsync
+ok 16 - automatic buy cannot publish across midnight during final snapshot fsync
+  ---
+  duration_ms: 28.735092
+  type: 'test'
+  ...
+# Subtest: automatic sell remains eligible at exactly 15 seconds after final snapshot fsync
+ok 17 - automatic sell remains eligible at exactly 15 seconds after final snapshot fsync
+  ---
+  duration_ms: 30.283627
+  type: 'test'
+  ...
+# Subtest: automatic sell cannot publish when final snapshot fsync takes the quote to 15001 ms
+ok 18 - automatic sell cannot publish when final snapshot fsync takes the quote to 15001 ms
+  ---
+  duration_ms: 40.322667
+  type: 'test'
+  ...
+# Subtest: automatic sell cannot publish across midnight during final snapshot fsync
+ok 19 - automatic sell cannot publish across midnight during final snapshot fsync
+  ---
+  duration_ms: 49.268955
+  type: 'test'
+  ...
+# Subtest: a final snapshot fsync failure preserves the old account and removes the temporary file
+ok 20 - a final snapshot fsync failure preserves the old account and removes the temporary file
+  ---
+  duration_ms: 31.401375
+  type: 'test'
+  ...
+# Subtest: restarting and retrying an already committed event does not require a fresh quote or duplicate cash
+ok 21 - restarting and retrying an already committed event does not require a fresh quote or duplicate cash
+  ---
+  duration_ms: 49.742219
+  type: 'test'
+  ...
+# Subtest: previously persisted automatic evidence keeps its old validation window and is not rewritten on read
+ok 22 - previously persisted automatic evidence keeps its old validation window and is not rewritten on read
+  ---
+  duration_ms: 22.417598
+  type: 'test'
+  ...
+# Subtest: explicit imported or simulated manual research retains its separate 180-second contract
+ok 23 - explicit imported or simulated manual research retains its separate 180-second contract
+  ---
+  duration_ms: 199.641292
+  type: 'test'
+  ...
+# Subtest: a nearby legacy fill price cannot hide an original quote at or beyond either price limit
+ok 24 - a nearby legacy fill price cannot hide an original quote at or beyond either price limit
+  ---
+  duration_ms: 143.196148
+  type: 'test'
+  ...
+# Subtest: interior quotes retain the existing legacy price tolerance and committed retries keep their historical evidence
+ok 25 - interior quotes retain the existing legacy price tolerance and committed retries keep their historical evidence
+  ---
+  duration_ms: 106.818851
+  type: 'test'
+  ...
+# Subtest: a limit quote in a later automatic fill rolls back earlier staged fills
+ok 26 - a limit quote in a later automatic fill rolls back earlier staged fills
+  ---
+  duration_ms: 21.258859
+  type: 'test'
+  ...
+# Subtest: an original quote changed to its limit during final snapshot staging cannot publish a fill
+ok 27 - an original quote changed to its limit during final snapshot staging cannot publish a fill
+  ---
+  duration_ms: 25.569709
+  type: 'test'
+  ...
+# Subtest: dated fee selection handles exact boundaries, minimum commission and transfer costs
+ok 28 - dated fee selection handles exact boundaries, minimum commission and transfer costs
+  ---
+  duration_ms: 2.640345
+  type: 'test'
+  ...
+# Subtest: common risk includes pending exposure and fails closed on missing marks
+ok 29 - common risk includes pending exposure and fails closed on missing marks
+  ---
+  duration_ms: 0.886415
+  type: 'test'
+  ...
+# Subtest: policy updates require account revision and immutable versions even after disabling
+ok 30 - policy updates require account revision and immutable versions even after disabling
+  ---
+  duration_ms: 43.752316
+  type: 'test'
+  ...
+# Subtest: new order fees and evidence use configured schedule without changing historical events
+ok 31 - new order fees and evidence use configured schedule without changing historical events
+  ---
+  duration_ms: 43.102346
+  type: 'test'
+  ...
+# Subtest: fill rechecks current risk policy; rejection leaves cash and order events unchanged
+ok 32 - fill rechecks current risk policy; rejection leaves cash and order events unchanged
+  ---
+  duration_ms: 31.639004
+  type: 'test'
+  ...
+# Subtest: prior-close risk requires dated prior evidence rather than future or missing metrics
+ok 33 - prior-close risk requires dated prior evidence rather than future or missing metrics
+  ---
+  duration_ms: 88.092501
+  type: 'test'
+  ...
+# Subtest: research ledger uses the same dated fee engine and entry risk reasons
+ok 34 - research ledger uses the same dated fee engine and entry risk reasons
+  ---
+  duration_ms: 33.004179
+  type: 'test'
+  ...
+# Subtest: B09 shared comparison receipt remains isolated across concurrent and cached callers
+ok 35 - B09 shared comparison receipt remains isolated across concurrent and cached callers
+  ---
+  duration_ms: 63.844635
+  type: 'test'
+  ...
+# Subtest: B06 sector coverage excludes ambiguous identities and refuses contradictory universe
+ok 36 - B06 sector coverage excludes ambiguous identities and refuses contradictory universe
+  ---
+  duration_ms: 2.945905
+  type: 'test'
+  ...
+# Subtest: L19 indicative auction consumer preserves identity, integer clocks and original arithmetic
+ok 37 - L19 indicative auction consumer preserves identity, integer clocks and original arithmetic
+  ---
+  duration_ms: 3.78561
+  type: 'test'
+  ...
+# Subtest: L11 visible withdrawal fences the earlier board in the original decision-sector snapshot
+ok 38 - L11 visible withdrawal fences the earlier board in the original decision-sector snapshot
+  ---
+  duration_ms: 2.579875
+  type: 'test'
+  ...
+# Subtest: L13 funds-mode declarations cannot promote simulation/import into current strategy input
+ok 39 - L13 funds-mode declarations cannot promote simulation/import into current strategy input
+  ---
+  duration_ms: 13.048549
+  type: 'test'
+  ...
+# Subtest: L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote
+ok 40 - L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote
+  ---
+  duration_ms: 2.675909
+  type: 'test'
+  ...
+# Subtest: B21 review rotation counts chronological distinct sessions, not duplicate dates
+ok 41 - B21 review rotation counts chronological distinct sessions, not duplicate dates
+  ---
+  duration_ms: 1.037542
+  type: 'test'
+  ...
+# Subtest: L02 anomaly nomination rejects explicit nonmarket price alias while preserving independent funds
+ok 42 - L02 anomaly nomination rejects explicit nonmarket price alias while preserving independent funds
+  ---
+  duration_ms: 2.301345
+  type: 'test'
+  ...
+# Subtest: B17 environment sample dimensions cannot exceed the modeled denominator
+ok 43 - B17 environment sample dimensions cannot exceed the modeled denominator
+  ---
+  duration_ms: 1.269812
+  type: 'test'
+  ...
+# Subtest: B11 original fourteen reuse groups cannot be inflated with an orphan group
+ok 44 - B11 original fourteen reuse groups cannot be inflated with an orphan group
+  ---
+  duration_ms: 27.879163
+  type: 'test'
+  ...
+# Subtest: A27 monitor discovery refuses frozen array accessors before they can poison identity cache
+ok 45 - A27 monitor discovery refuses frozen array accessors before they can poison identity cache
+  ---
+  duration_ms: 7.762797
+  type: 'test'
+  ...
+# Subtest: 纸面入账不能省略明确的封板、停牌、过期和冲突证据
+ok 46 - 纸面入账不能省略明确的封板、停牌、过期和冲突证据
+  ---
+  duration_ms: 2020.644548
+  type: 'test'
+  ...
+# [{"patch":{"atUpperLimit":true},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"atLowerLimit":true},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"limitUpPrice":10},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"limitDownPrice":10},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"stale":true},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"complete":false},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"quoteFreshness":"stale"},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"status":"suspended"},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"price":11},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"price":9},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"suspended":true},"status":400,"cash":2005,"events":0,"unchanged":true}]
+# Subtest: 部分买入的剩余冻结款必须含真实费用，限价全成和同单当日佣金可用
+ok 47 - 部分买入的剩余冻结款必须含真实费用，限价全成和同单当日佣金可用
+  ---
+  duration_ms: 1178.704393
+  type: 'test'
+  ...
+# [{"id":"short","status":400,"unchanged":true,"cash":2005,"remaining":200,"reserved":2005,"reasons":[]},{"id":"exact","status":200,"unchanged":false,"cash":1005,"remaining":100,"reserved":1005,"reasons":[]},{"id":"entire","status":200,"unchanged":false,"cash":0,"remaining":0,"reserved":0,"reasons":[]},{"id":"daily","status":200,"unchanged":false,"cash":1000,"remaining":100,"reserved":1000,"reasons":[]}]
+# Subtest: 连续分笔按股数增量收费，既不重复冻结本单也不占用另一单的余额
+ok 48 - 连续分笔按股数增量收费，既不重复冻结本单也不占用另一单的余额
+  ---
+  duration_ms: 1386.470909
+  type: 'test'
+  ...
+# {"second":400,"unchanged":true,"cash":3010,"reserved":3010,"reasons":[]}
+# Subtest: two independent processes cannot double-post the same fill event
+ok 49 - two independent processes cannot double-post the same fill event
+  ---
+  duration_ms: 69.819824
+  type: 'test'
+  ...
+# Subtest: two different orders competing for the same cash cannot overspend or lose updates
+ok 50 - two different orders competing for the same cash cannot overspend or lose updates
+  ---
+  duration_ms: 55.230847
+  type: 'test'
+  ...
+# Subtest: atomic service commits partial order and ledger together; duplicate fills survive restart
+ok 51 - atomic service commits partial order and ledger together; duplicate fills survive restart
+  ---
+  duration_ms: 78.058038
+  type: 'test'
+  ...
+# Subtest: cancel releases pending cash reservation and does not change filled cash
+ok 52 - cancel releases pending cash reservation and does not change filled cash
+  ---
+  duration_ms: 30.535811
+  type: 'test'
+  ...
+# Subtest: T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles
+ok 53 - T+1 rejection leaves the combined snapshot unchanged; next day sale reconciles
+  ---
+  duration_ms: 54.99319
+  type: 'test'
+  ...
+# Subtest: unknown calendar, stale data and writer lock fail without writing
+ok 54 - unknown calendar, stale data and writer lock fail without writing
+  ---
+  duration_ms: 26.265362
+  type: 'test'
+  ...
+# Subtest: kernel writer lock rejects another process and releases after abnormal exit
+ok 55 - kernel writer lock rejects another process and releases after abnormal exit
+  ---
+  duration_ms: 112.845505
+  type: 'test'
+  ...
+# Subtest: crossed buy and sell limits leave both A/B application ledgers intact after restart
+ok 56 - crossed buy and sell limits leave both A/B application ledgers intact after restart
+  ---
+  duration_ms: 319.527964
+  type: 'test'
+  ...
+# Subtest: a one-cent cash contradiction with valid snapshot fingerprints cannot pass restart or authorize a write
+ok 57 - a one-cent cash contradiction with valid snapshot fingerprints cannot pass restart or authorize a write
+  ---
+  duration_ms: 25.348826
+  type: 'test'
+  ...
+# Subtest: empty reads create no files; explicit intents persist without disclosing authorization and retries stay idempotent
+ok 58 - empty reads create no files; explicit intents persist without disclosing authorization and retries stay idempotent
+  ---
+  duration_ms: 58.39694
+  type: 'test'
+  ...
+# Subtest: missing, stale, future, wrong-day, suspended, partial and sealed quotes never invoke execution; original gate rejection stays pending
+ok 59 - missing, stale, future, wrong-day, suspended, partial and sealed quotes never invoke execution; original gate rejection stays pending
+  ---
+  duration_ms: 168.284556
+  type: 'test'
+  ...
+# Subtest: lunch pauses, replicas do not write, expiry and cancellation cannot revive on restart
+ok 60 - lunch pauses, replicas do not write, expiry and cancellation cannot revive on restart
+  ---
+  duration_ms: 68.842107
+  type: 'test'
+  ...
+# Subtest: revocation is checked again immediately before execution, and never resumes an unauthorized order silently
+ok 61 - revocation is checked again immediately before execution, and never resumes an unauthorized order silently
+  ---
+  duration_ms: 35.606029
+  type: 'test'
+  ...
+# Subtest: resetting the original account epoch cancels earlier pending intentions without touching its new balance
+ok 62 - resetting the original account epoch cancels earlier pending intentions without touching its new balance
+  ---
+  duration_ms: 67.291106
+  type: 'test'
+  ...
+# Subtest: only a matching original durable fill marks success; restart and duplicate ticks cannot buy twice
+ok 63 - only a matching original durable fill marks success; restart and duplicate ticks cannot buy twice
+  ---
+  duration_ms: 55.036411
+  type: 'test'
+  ...
+# Subtest: process death after original commit but before intent acknowledgement reconciles instead of buying again
+ok 64 - process death after original commit but before intent acknowledgement reconciles instead of buying again
+  ---
+  duration_ms: 124.411695
+  type: 'test'
+  ...
+# Subtest: original quote triggers record T+1/window evidence and private delivery acceptance is not called delivered
+ok 65 - original quote triggers record T+1/window evidence and private delivery acceptance is not called delivered
+  ---
+  duration_ms: 52.48573
+  type: 'test'
+  ...
+# Subtest: two processes racing the same intent share the OS lock and produce one original account callback
+ok 66 - two processes racing the same intent share the OS lock and produce one original account callback
+  ---
+  duration_ms: 219.403663
+  type: 'test'
+  ...
+# Subtest: a verified stop window plus original sale is scored; corrupted, blocked or absent observations stay unknown
+ok 67 - a verified stop window plus original sale is scored; corrupted, blocked or absent observations stay unknown
+  ---
+  duration_ms: 45.068908
+  type: 'test'
+  ...
+# Subtest: partial original sales keep the original remaining lot monitored and cannot score as a full stop exit
+ok 68 - partial original sales keep the original remaining lot monitored and cannot score as a full stop exit
+  ---
+  duration_ms: 41.497216
+  type: 'test'
+  ...
+# Subtest: plan observer owns notifications by default even if a stale caller still passes notify
+ok 69 - plan observer owns notifications by default even if a stale caller still passes notify
+  ---
+  duration_ms: 28.032831
+  type: 'test'
+  ...
+# Subtest: damaged intent files, mismatched frozen plan and unsafe paths fail closed without invoking account execution
+ok 70 - damaged intent files, mismatched frozen plan and unsafe paths fail closed without invoking account execution
+  ---
+  duration_ms: 15.356551
+  type: 'test'
+  ...
+# Subtest: conditional entry rejects read-only, simulated, conflicted, incomplete and pre-freeze quote evidence
+ok 71 - conditional entry rejects read-only, simulated, conflicted, incomplete and pre-freeze quote evidence
+  ---
+  duration_ms: 162.821456
+  type: 'test'
+  ...
+# Subtest: conditional entry independently checks continuous-session boundaries and revalidates the original quote before execution
+ok 72 - conditional entry independently checks continuous-session boundaries and revalidates the original quote before execution
+  ---
+  duration_ms: 44.854405
+  type: 'test'
+  ...
+# Subtest: durable trigger cannot execute after the original time window or expiry has passed
+ok 73 - durable trigger cannot execute after the original time window or expiry has passed
+  ---
+  duration_ms: 32.495516
+  type: 'test'
+  ...
+# Subtest: a real original fill committed milliseconds after the tick start reconciles against the actual completion time
+ok 74 - a real original fill committed milliseconds after the tick start reconciles against the actual completion time
+  ---
+  duration_ms: 27.930038
+  type: 'test'
+  ...
+# Subtest: conditional intent never executes into an account reset after the durable trigger
+ok 75 - conditional intent never executes into an account reset after the durable trigger
+  ---
+  duration_ms: 26.544957
+  type: 'test'
+  ...
+# Subtest: pre-execution original revision regression and same-revision replacement are both refused
+ok 76 - pre-execution original revision regression and same-revision replacement are both refused
+  ---
+  duration_ms: 49.056687
+  type: 'test'
+  ...
+# Subtest: matching fill appearing after trigger is reconciled instead of repeating the original callback
+ok 77 - matching fill appearing after trigger is reconciled instead of repeating the original callback
+  ---
+  duration_ms: 24.245856
+  type: 'test'
+  ...
+# Subtest: previously acknowledged original fill cannot silently disappear or change after restart
+ok 78 - previously acknowledged original fill cannot silently disappear or change after restart
+  ---
+  duration_ms: 65.918054
+  type: 'test'
+  ...
+# Subtest: clock rollback after a persisted observation never rewrites coverage or invokes the original buy
+ok 79 - clock rollback after a persisted observation never rewrites coverage or invokes the original buy
+  ---
+  duration_ms: 26.75593
+  type: 'test'
+  ...
+# Subtest: authorization withdrawn during the original account reread is checked before execution
+ok 80 - authorization withdrawn during the original account reread is checked before execution
+  ---
+  duration_ms: 15.483919
+  type: 'test'
+  ...
+# Subtest: confirmed plan uses the original buy and durable account; duplicate retry and restart cannot buy twice
+ok 81 - confirmed plan uses the original buy and durable account; duplicate retry and restart cannot buy twice
+  ---
+  duration_ms: 77.475104
+  type: 'test'
+  ...
+# Subtest: same-price fresh quote and an in-range price move retain the frozen plan; a new strategy batch cannot replace its lineage
+ok 82 - same-price fresh quote and an in-range price move retain the frozen plan; a new strategy batch cannot replace its lineage
+  ---
+  duration_ms: 232.370176
+  type: 'test'
+  ...
+# Subtest: replica, midday, wrong day, risk, forged or incomplete plans and budget conflicts leave the ledger byte-identical
+ok 83 - replica, midday, wrong day, risk, forged or incomplete plans and budget conflicts leave the ledger byte-identical
+  ---
+  duration_ms: 46.274753
+  type: 'test'
+  ...
+# Subtest: stale or partial original quotes cannot be revived by the plan or request; rejected authority commit is not reported as success
+ok 84 - stale or partial original quotes cannot be revived by the plan or request; rejected authority commit is not reported as success
+  ---
+  duration_ms: 83.717414
+  type: 'test'
+  ...
+# Subtest: execution score follows actual fills and T+1, remains unknown for unobserved stops, and never rewards missing plans
+ok 85 - execution score follows actual fills and T+1, remains unknown for unobserved stops, and never rewards missing plans
+  ---
+  duration_ms: 71.607966
+  type: 'test'
+  ...
+# Subtest: only the internal preparation job may attach an authoritative lineage to the existing private research plan
+ok 86 - only the internal preparation job may attach an authoritative lineage to the existing private research plan
+  ---
+  duration_ms: 87.429698
+  type: 'test'
+  ...
+# Subtest: durable conditional intent invokes the original paperBuy and original authority ledger, then restart reconciles one fill
+ok 87 - durable conditional intent invokes the original paperBuy and original authority ledger, then restart reconciles one fill
+  ---
+  duration_ms: 87.211164
+  type: 'test'
+  ...
+# Subtest: C20 bound original buy refuses a changed fresh quote before any account mutation
+ok 88 - C20 bound original buy refuses a changed fresh quote before any account mutation
+  ---
+  duration_ms: 29.509391
+  type: 'test'
+  ...
+# Subtest: C20 bound plan refuses a newer original account revision after plan validation
+ok 89 - C20 bound plan refuses a newer original account revision after plan validation
+  ---
+  duration_ms: 25.571637
+  type: 'test'
+  ...
+# Subtest: C20 original account lock rejects changed bound risk marks without committing or notifying
+ok 90 - C20 original account lock rejects changed bound risk marks without committing or notifying
+  ---
+  duration_ms: 21.888331
+  type: 'test'
+  ...
+# Subtest: manual fill persists original provider, mode and separate quote/receive/execution clocks across restart
+ok 91 - manual fill persists original provider, mode and separate quote/receive/execution clocks across restart
+  ---
+  duration_ms: 54.447929
+  type: 'test'
+  ...
+# Subtest: new fills retain known order references and mode in the unified read-only view
+ok 92 - new fills retain known order references and mode in the unified read-only view
+  ---
+  duration_ms: 39.725031
+  type: 'test'
+  ...
+# Subtest: automatic legacy fills preserve the exact execution time and public quote inputs without certification
+ok 93 - automatic legacy fills preserve the exact execution time and public quote inputs without certification
+  ---
+  duration_ms: 36.453927
+  type: 'test'
+  ...
+# Subtest: a retry never advances execution time or duplicates cash, fees or proof after restart
+ok 94 - a retry never advances execution time or duplicates cash, fees or proof after restart
+  ---
+  duration_ms: 92.98368
+  type: 'test'
+  ...
+# Subtest: old snapshots and old request hashes stay readable and idempotent without invented missing evidence
+ok 95 - old snapshots and old request hashes stay readable and idempotent without invented missing evidence
+  ---
+  duration_ms: 59.601368
+  type: 'test'
+  ...
+# Subtest: provider labels retain original Unicode text while receive time remains unknown when absent
+ok 96 - provider labels retain original Unicode text while receive time remains unknown when absent
+  ---
+  duration_ms: 23.635767
+  type: 'test'
+  ...
+# Subtest: automatic raw-trade replay reuses its original event without duplicating a fee or evidence
+ok 97 - automatic raw-trade replay reuses its original event without duplicating a fee or evidence
+  ---
+  duration_ms: 33.214494
+  type: 'test'
+  ...
+# Subtest: nested evidence and order/account proof mismatch are rejected even when outer hashes are recomputed
+ok 98 - nested evidence and order/account proof mismatch are rejected even when outer hashes are recomputed
+  ---
+  duration_ms: 36.759562
+  type: 'test'
+  ...
+# Subtest: conflicting, future or borrowed source clocks fail atomically instead of generating audit proof
+ok 99 - conflicting, future or borrowed source clocks fail atomically instead of generating audit proof
+  ---
+  duration_ms: 81.410184
+  type: 'test'
+  ...
+# Subtest: old dated legacy rows keep known timestamps and do not acquire fabricated order or quote evidence
+ok 100 - old dated legacy rows keep known timestamps and do not acquire fabricated order or quote evidence
+  ---
+  duration_ms: 0.53792
+  type: 'test'
+  ...
+# Subtest: real paper renderer shows date-only and simulated input instead of epoch or invented opening time
+ok 101 - real paper renderer shows date-only and simulated input instead of epoch or invented opening time
+  ---
+  duration_ms: 19.393825
+  type: 'test'
+  ...
+# Subtest: date-only positions remain T+1 locked without synthesizing a buy timestamp
+ok 102 - date-only positions remain T+1 locked without synthesizing a buy timestamp
+  ---
+  duration_ms: 35.068501
+  type: 'test'
+  ...
+# Subtest: automatic expiry uses an explicit buy date without claiming a known execution clock
+ok 103 - automatic expiry uses an explicit buy date without claiming a known execution clock
+  ---
+  duration_ms: 14.086238
+  type: 'test'
+  ...
+# Subtest: read-only entry observation reuses the real plan checks and preserves all input state
+ok 104 - read-only entry observation reuses the real plan checks and preserves all input state
+  ---
+  duration_ms: 8.479386
+  type: 'test'
+  ...
+# Subtest: original plan exclusions and account capacity cannot become buy opportunities
+ok 105 - original plan exclusions and account capacity cannot become buy opportunities
+  ---
+  duration_ms: 3.472057
+  type: 'test'
+  ...
+# Subtest: risk policies, pending orders and malformed provenance remain unassessed, without bypassing original checks
+ok 106 - risk policies, pending orders and malformed provenance remain unassessed, without bypassing original checks
+  ---
+  duration_ms: 1.364384
+  type: 'test'
+  ...
+# Subtest: suspension, limit lock, missing size and daily volume participation never certify a window
+ok 107 - suspension, limit lock, missing size and daily volume participation never certify a window
+  ---
+  duration_ms: 0.935799
+  type: 'test'
+  ...
+# Subtest: mixed numeric and string pending buys share one original single-stock limit in both directions
+ok 108 - mixed numeric and string pending buys share one original single-stock limit in both directions
+  ---
+  duration_ms: 82.993519
+  type: 'test'
+  ...
+# Subtest: held positions and queued fills recheck mixed-type single-stock exposure inside original authority
+ok 109 - held positions and queued fills recheck mixed-type single-stock exposure inside original authority
+  ---
+  duration_ms: 94.024306
+  type: 'test'
+  ...
+# Subtest: mixed sell reservations survive partial fill, restart and cancellation without duplicate events
+ok 110 - mixed sell reservations survive partial fill, restart and cancellation without duplicate events
+  ---
+  duration_ms: 85.266612
+  type: 'test'
+  ...
+# Subtest: mixed-type fills share the original daily participation budget and retain quote identity checks
+ok 111 - mixed-type fills share the original daily participation budget and retain quote identity checks
+  ---
+  duration_ms: 135.93558
+  type: 'test'
+  ...
+# Subtest: automatic legacy exit respects a numeric sell reservation and only resumes after cancellation
+ok 112 - automatic legacy exit respects a numeric sell reservation and only resumes after cancellation
+  ---
+  duration_ms: 92.895943
+  type: 'test'
+  ...
+# Subtest: automatic legacy fills include numeric prior executions in the original participation budget
+ok 113 - automatic legacy fills include numeric prior executions in the original participation budget
+  ---
+  duration_ms: 56.671236
+  type: 'test'
+  ...
+# Subtest: corporate settlement requires cancellation of same-stock numeric orders and remains idempotent
+ok 114 - corporate settlement requires cancellation of same-stock numeric orders and remains idempotent
+  ---
+  duration_ms: 148.920616
+  type: 'test'
+  ...
+# Subtest: original plan observer binds mixed-type authoritative fills and blocks frozen or over-volume exits
+ok 115 - original plan observer binds mixed-type authoritative fills and blocks frozen or over-volume exits
+  ---
+  duration_ms: 97.507646
+  type: 'test'
+  ...
+# Subtest: manual same-day clock rollback cannot append an earlier execution even across symbols
+ok 116 - manual same-day clock rollback cannot append an earlier execution even across symbols
+  ---
+  duration_ms: 174.053508
+  type: 'test'
+  ...
+# Subtest: manual final publication rejects a clock rollback after staging without losing original order
+ok 117 - manual final publication rejects a clock rollback after staging without losing original order
+  ---
+  duration_ms: 351.195639
+  type: 'test'
+  ...
+# Subtest: automatic new fill cannot backdate a previous same-day account execution
+ok 118 - automatic new fill cannot backdate a previous same-day account execution
+  ---
+  duration_ms: 54.325064
+  type: 'test'
+  ...
+# Subtest: automatic final publication must reject a rollback even when quote remains inside 15 seconds
+ok 119 - automatic final publication must reject a rollback even when quote remains inside 15 seconds
+  ---
+  duration_ms: 44.749822
+  type: 'test'
+  ...
+# Subtest: new manual and automatic fills reject fractional or unsafe integer share volumes
+ok 120 - new manual and automatic fills reject fractional or unsafe integer share volumes
+  ---
+  duration_ms: 105.378778
+  type: 'test'
+  ...
+# Subtest: same-time partial fills, original retry after rollback, and next-day T+1 retain existing account semantics
+ok 121 - same-time partial fills, original retry after rollback, and next-day T+1 retain existing account semantics
+  ---
+  duration_ms: 106.936278
+  type: 'test'
+  ...
+# Subtest: paper cash reads the exact original reservation, never a subtotal or a replica approximation
+ok 122 - paper cash reads the exact original reservation, never a subtotal or a replica approximation
+  ---
+  duration_ms: 45.562161
+  type: 'test'
+  ...
+# Subtest: all known active buy budgets sum exactly; terminal orders do not reserve cash
+ok 123 - all known active buy budgets sum exactly; terminal orders do not reserve cash
+  ---
+  duration_ms: 1.068909
+  type: 'test'
+  ...
+# Subtest: one failed budget cannot project the other orders as a complete frozen cash total
+ok 124 - one failed budget cannot project the other orders as a complete frozen cash total
+  ---
+  duration_ms: 1.609624
+  type: 'test'
+  ...
+# Subtest: when no active buy fee can be determined the reported amount is unknown rather than zero
+ok 125 - when no active buy fee can be determined the reported amount is unknown rather than zero
+  ---
+  duration_ms: 1.450113
+  type: 'test'
+  ...
+# Subtest: negative incremental commission from contradictory old fee totals is not a frozen cash credit
+ok 126 - negative incremental commission from contradictory old fee totals is not a frozen cash credit
+  ---
+  duration_ms: 0.972675
+  type: 'test'
+  ...
+# Subtest: unknown cash cannot pass the original reconciliation as a healthy account
+ok 127 - unknown cash cannot pass the original reconciliation as a healthy account
+  ---
+  duration_ms: 0.793305
+  type: 'test'
+  ...
+# Subtest: unrecognizable order directions or rows cannot yield a complete reservation estimate
+ok 128 - unrecognizable order directions or rows cannot yield a complete reservation estimate
+  ---
+  duration_ms: 30.023104
+  type: 'test'
+  ...
+# Subtest: sum whose monetary rounding overflows is restricted and not serialized as a false known amount
+ok 129 - sum whose monetary rounding overflows is restricted and not serialized as a false known amount
+  ---
+  duration_ms: 2.547756
+  type: 'test'
+  ...
+# Subtest: fully known but excessive reservations retain their amount and restriction
+ok 130 - fully known but excessive reservations retain their amount and restriction
+  ---
+  duration_ms: 2.018749
+  type: 'test'
+  ...
+# Subtest: a one-cent shortfall restricts exposure even when the fee-inclusive limit is otherwise exact
+ok 131 - a one-cent shortfall restricts exposure even when the fee-inclusive limit is otherwise exact
+  ---
+  duration_ms: 0.919254
+  type: 'test'
+  ...
+# Subtest: G01/G02 actual HTTP order-to-ledger consumer preserves partial-fill evidence and exact weighted price across legacy reads
+ok 132 - G01/G02 actual HTTP order-to-ledger consumer preserves partial-fill evidence and exact weighted price across legacy reads
+  ---
+  duration_ms: 2518.313516
+  type: 'test'
+  ...
+# Subtest: B01/B08 original HTTP reconciliation carries dated public-rule references without private/account writes or rule approval
+ok 133 - B01/B08 original HTTP reconciliation carries dated public-rule references without private/account writes or rule approval
+  ---
+  duration_ms: 1738.011736
+  type: 'test'
+  ...
+# Subtest: B07/G01/G02/G03/G04/G08 actual HTTP multiday partial fills conserve fees, FIFO basis, reservations, rights and odd-lot exits
+ok 134 - B07/G01/G02/G03/G04/G08 actual HTTP multiday partial fills conserve fees, FIFO basis, reservations, rights and odd-lot exits
+  ---
+  duration_ms: 2574.954655
+  type: 'test'
+  ...
+# Subtest: RT078 rejected sessions and malformed account actions preserve the exact book and allow editor recovery
+ok 135 - RT078 rejected sessions and malformed account actions preserve the exact book and allow editor recovery
+  ---
+  duration_ms: 943.033142
+  type: 'test'
+  ...
+1..135
+# tests 135
+# suites 0
+# pass 135
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17060.276305

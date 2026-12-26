@@ -1,0 +1,92 @@
+{
+  "sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "entry": "/",
+      "code": "600884",
+      "dom": [
+        "9.76",
+        "+0.62%"
+      ],
+      "receipts": {
+        "search": {
+          "status": 200,
+          "sha256": "5f851ea02eb07a458fcb4b5df24ba344b6bd18dceae4a312c0f942a1cdd5ec74",
+          "price": 9.76,
+          "pct": 0.62,
+          "quoteAt": 1798175437000,
+          "quality": null,
+          "paperHidden": null
+        },
+        "analyze": {
+          "status": 200,
+          "sha256": "cd30725baedaa4e90e86966def783c06fa803b9728ecc7b5bb45553a0f852b0e",
+          "price": 9.76,
+          "pct": 0.62,
+          "quoteAt": 1798175437000,
+          "quality": null,
+          "paperHidden": null
+        },
+        "kline": {
+          "status": 200,
+          "sha256": "c3ea295510a8e97a58e122aa267ab9c4069873cb5a1fb3ad421f1383fb331312",
+          "price": null,
+          "pct": null,
+          "quoteAt": 1798175437000,
+          "quality": null,
+          "paperHidden": null
+        }
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "entry": "/m",
+      "code": "600884",
+      "dom": [
+        "9.76",
+        "+0.62%"
+      ],
+      "receipts": {
+        "search": {
+          "status": 200,
+          "sha256": "5ff83fe381666170f6a2a76129119cc801881917e9b7e51f2e748dd429a49107",
+          "price": 9.76,
+          "pct": 0.62,
+          "quoteAt": 1798175437000,
+          "quality": null,
+          "paperHidden": null
+        },
+        "analyze": {
+          "status": 200,
+          "sha256": "a4726a1ce3af4480644699de4a2899faded2aff0e899323b0738e2833f89ca3c",
+          "price": 9.76,
+          "pct": 0.62,
+          "quoteAt": 1798175437000,
+          "quality": null,
+          "paperHidden": "模拟盘成交层属私密数据，只读（观看）权限不可查看"
+        },
+        "kline": {
+          "status": 200,
+          "sha256": "3f3ed2cf18a74ef0b7847010b0383bb9ff1dfa6d1888a9137f6a36cea0f678b4",
+          "price": null,
+          "pct": null,
+          "quoteAt": 1798175437000,
+          "quality": null,
+          "paperHidden": null
+        }
+      }
+    }
+  ],
+  "batch": "stocks-1798175439615.json",
+  "batchHash": "87ac1540142e73a3e731bfa122b878a1971e5e892d90034f9740021fb867b193",
+  "rosterHash": "ec313b842de58a1d9c6e4312615f428dad365201a66c200945239b20bbd777f5",
+  "klineHash": "e1da648c182660efba87966e475588146bb81c0afb687ecb8c0d29fb7bb48885",
+  "replayAt": 1798175439903,
+  "sourceAt": 1798175437000,
+  "live": false,
+  "physicalDevice": false,
+  "notifications": 0
+}

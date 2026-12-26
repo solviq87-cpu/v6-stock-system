@@ -189,3 +189,56 @@ test('C26 drops pending and completed private reads if the authority changes bef
  }
  assert.equal(x.workers.length,1);assert.equal(budget.stats().background.active,0);
 });
+
+test('archive reads skip abandoned waiters but preserve shared demand, exports and guarded writes',async()=>{
+ const x=harness(),{runWorkspaceJob:run,waitingReads}=x.load('research-workspace-job');
+ const view={action:'view',root:'/unused-cancel'},gone={connected:()=>false};
+ const first=run({action:'shortline',root:'/unused-running'});
+ let open=true;
+ const abandoned=run(view,{connected:()=>open});
+ assert.equal(waitingReads(),1);
+ assert.equal(run(view,{connected:()=>open}),abandoned);assert.equal(waitingReads(),1);
+ await tick();assert.equal(x.workers.length,1);open=false;
+ x.workers[0].emit('message',{ok:true});await first;await tick();
+ if(x.workers[1])x.workers[1].emit('message',{ok:true});
+ assert.equal((await abandoned).code,'WORKSPACE_READ_ABANDONED');
+ assert.equal(waitingReads(),0);
+ assert.equal(x.workers.length,1);
+ const shared=run(view,gone);
+ assert.equal(run(view,{connected:()=>true}),shared);
+ const finish=async task=>{
+  const n=x.workers.length;await tick();assert.equal(x.workers.length,n+1);
+  x.workers[n].emit('message',{ok:true});assert.equal((await task).ok,true);
+ };
+ await finish(shared);
+ const internal=run(view,gone);assert.equal(run(view),internal);await finish(internal);
+ await finish(run({...view,export:true},gone));
+ await finish(run({...view,guardWorkspaceWrite:true},{...gone,authorize:()=>true}));
+ for(const action of ['shortline','evidence-workbench','home-account-read','evolution']){
+  assert.equal((await run({action},gone)).code,'WORKSPACE_READ_ABANDONED');
+ }
+});
+
+test('home time budget expires only its own waiter, not a shared tab or a later write',async()=>{
+ const x=harness(),jobs=x.load('research-workspace-job');
+ const first=jobs.runWorkspaceJob({action:'view',root:'/unused-running'});
+ await tick();
+ const payload={action:'home-account-read',root:'/unused-home'};
+ let expired;
+ const result=jobs.readWorkspaceReceipt(payload,{active:()=>true,read:(p,options)=>{
+  expired=options.connected;
+  return jobs.runWorkspaceJob(p,options);
+ }});
+ const second=jobs.runWorkspaceJob(payload,{connected:()=>true});
+ const timeout=await result;
+ assert.equal(timeout.code,'WORKSPACE_HOME_TIMEOUT');
+ assert.equal(expired(),false);
+ assert.equal(x.workers.length,1);
+ x.workers[0].emit('message',{ok:true});await first;await tick();
+ assert.equal(x.workers.length,2);
+ x.workers[1].emit('message',{ok:true,result:{revision:3}});
+ assert.equal((await second).result.revision,3);
+ const write=jobs.runWorkspaceJob({action:'evolution-preferences',input:{revision:3}},{authorize:()=>true});
+ await tick();assert.equal(x.workers.length,3);
+ x.workers[2].emit('message',{ok:true});assert.equal((await write).ok,true);
+});

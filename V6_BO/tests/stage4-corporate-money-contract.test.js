@@ -66,7 +66,7 @@ test('settlement refuses an unrepresentable final cent before publishing the aut
  const {app,bytes}=isolatedAccount(t);
  let book=app.initialize(1e12);
  function pay(cashDelta){
-  book=app.settle(event({eventId:'dividend-'+book.revision,cashDelta}),book.revision);
+  book=app.settle(event({eventId:'dividend-'+book.revision,sourceRecordId:'receipt-'+book.revision,cashDelta}),book.revision);
  }
  const boundary=2**46;
  while(book.account.cash<boundary)pay(Math.min(1e12,boundary-book.account.cash));
@@ -92,4 +92,20 @@ for(const action of ['reset','setInitial'])test(action+' rejects a new half-cent
  assert.equal(valid.archives.length,1);
  assert.equal(valid.archives[0].legacy.initial,legacy.initial);
  assert.equal(app.read().account.cash,100000.29);
+});
+
+test('a renamed entitlement cannot be used to build the cent boundary or change a prior amount', t=>{
+ const {app,bytes}=isolatedAccount(t);
+ let book=app.initialize(100000);
+ const original=event({cashDelta:10});
+ book=app.settle(original,book.revision);
+ const snapshot=bytes();
+ assert.equal(app.settle(original,book.revision).account.cash,100010);
+ for(const cashDelta of [10,11]){
+  assert.throws(()=>app.settle({...original,eventId:'renamed',cashDelta},book.revision),/来源权益/);
+  assert.deepEqual(bytes(),snapshot);
+ }
+ assert.equal(app.read().account.cash,100010);
+ const another=app.settle({...original,eventId:'installment',sourceRecordId:'record-two'},book.revision);
+ assert.equal(another.account.cash,100020);
 });

@@ -73,7 +73,8 @@ function validChecks(checks){
    (r.status==='unknown'?REASONS.includes(r.reason):r.reason===null);
  });
 }
-function createPatternBatch(){
+const publicationScope='original-listed-publication-pattern-execution';
+function createPatternBatch({publication=false}={}){
  let evaluated=0,reused=0;
  const adjusted={priceBasis:'qfq',evaluated:0,reused:0,earliestEnd:null,latestEnd:null};
  const patterns=PATTERNS.map(p=>({...identity(p),...Object.fromEntries(COUNTS.map(k=>[k,0])),reasons:new Map()}));
@@ -102,15 +103,16 @@ function createPatternBatch(){
    }
   }
  }
- function finish(){return {schemaVersion:1,scope,evaluated,reused,...restrictions(),
+ function finish(){return {schemaVersion:1,scope:publication?publicationScope:scope,evaluated,reused,...restrictions(),
   ...(adjusted.earliestEnd?{adjustedHistory:{...adjusted}}:{}),patterns:patterns.map(p=>({
   ...identity(p),...Object.fromEntries(COUNTS.map(k=>[k,p[k]])),
   missingReasons:REASONS.filter(r=>p.reasons.has(r)).map(r=>({...p.reasons.get(r)}))
  }))};}
  return {record,finish};
 }
-function projectPatternBatch(value,modes){
- if(!value||value.schemaVersion!==1||value.scope!==scope||value.evaluated!==modes?.evaluated||value.reused!==modes?.reused||
+function projectPatternBatch(value,modes,{publication=false}={}){
+ const expectedScope=publication?publicationScope:scope;
+ if(!value||value.schemaVersion!==1||value.scope!==expectedScope||value.evaluated!==modes?.evaluated||value.reused!==modes?.reused||
   !count(value.evaluated)||!count(value.reused)||Object.keys(restrictions()).some(k=>value[k]!==false)||
   !Array.isArray(value.patterns)||value.patterns.length!==PATTERNS.length)return null;
  const a=value.adjustedHistory;
@@ -133,7 +135,7 @@ function projectPatternBatch(value,modes){
   patterns.push({...identity(p),...Object.fromEntries(COUNTS.map(k=>[k,r[k]])),
    missingReasons:r.missingReasons.map(x=>({reason:x.reason,evaluated:x.evaluated,reused:x.reused}))});
  }
- return {schemaVersion:1,scope,evaluated:value.evaluated,reused:value.reused,...restrictions(),patterns,
+ return {schemaVersion:1,scope:expectedScope,evaluated:value.evaluated,reused:value.reused,...restrictions(),patterns,
   ...(a?{adjustedHistory:{priceBasis:'qfq',evaluated:a.evaluated,reused:a.reused,earliestEnd:a.earliestEnd,latestEnd:a.latestEnd}}:{})};
 }
 module.exports={PATTERNS,REASONS,patternConfig,capturePatternChecks,createPatternBatch,projectPatternBatch};

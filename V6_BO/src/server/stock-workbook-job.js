@@ -5,9 +5,11 @@ const { parseStockRows } = require('../core/stock-list-parser');
 const MAX_FILE = 512 * 1024, MAX_REQUEST = 710000;
 let active = false;
 function runStockWorkbookJob(payload) {
-  if (!payload || typeof payload.base64 !== 'string' || payload.base64.length > Math.ceil(MAX_FILE / 3) * 4
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)
+    || Object.keys(payload).some(k => k !== 'base64' && k !== 'sheet')
+    || typeof payload.base64 !== 'string' || payload.base64.length > Math.ceil(MAX_FILE / 3) * 4
     || !payload.base64.length || payload.base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(payload.base64)
-    || (payload.sheet != null && (typeof payload.sheet !== 'string' || payload.sheet.length > 80))) {
+    || (Object.hasOwn(payload, 'sheet') && (typeof payload.sheet !== 'string' || !payload.sheet.trim() || payload.sheet.length > 80))) {
     return Promise.resolve({ ok: false, error: 'XLSX 输入无效或超过 512 KB' });
   }
   if (active) return Promise.resolve({ ok: false, error: '正在解析其他工作簿，请稍后重试' });

@@ -1,0 +1,653 @@
+{
+  "date": "2026-12-20",
+  "remaining307": 307,
+  "ready100": 100,
+  "archive17": 17,
+  "total": 17,
+  "assemblyCompletePendingCentral": [],
+  "candidateFrozen": 17,
+  "executionPassIds": [],
+  "withOriginalIds": [],
+  "rows": [
+    {
+      "id": "ACT01",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "query",
+        "items",
+        "generation",
+        "displayedGeneration"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "ACT02",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "filters",
+        "itemsBefore",
+        "itemsAfter"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "ACT03",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "quoteAtBefore",
+        "quoteAtAfter",
+        "receivedAt"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "ACT06",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "stack[≥2]"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "ACT07",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "stack",
+        "savedState",
+        "restoredState"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "ACT08",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "selectedDay",
+        "displayedDay",
+        "generation",
+        "displayedGeneration"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "ACT09",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "historyDay"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "ACT10",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "code",
+        "period",
+        "bars"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "ACT12",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "mode",
+        "previousMode",
+        "dataDay"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "ACT13",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "sequence[{code,displayedCode}]"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "UI07",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "accountId",
+        "allLedgerRows",
+        "allRejectedRows",
+        "page",
+        "pageSize"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "80.i",
+      "subgroup": "archive-act12",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "samples[{kind}]"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+      ],
+      "missingSlots": [
+        "archive-original",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "证据槽未登记:archive-original/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "OUT01",
+      "subgroup": "archive-out01",
+      "root": "root-archive-act",
+      "requiredFields": [
+        "packageContent|packageHash",
+        "version",
+        "testedSteps",
+        "rollbackPlan",
+        "testedRevision",
+        "packageRevision"
+      ],
+      "hasOriginal": false,
+      "q3": {
+        "ok": false,
+        "stage": "no-archive-original"
+      },
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": null,
+      "executionPass": false,
+      "executionIssues": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 受测包哈希与 revision 绑定；回退方案实测记录）"
+      ],
+      "missingSlots": [
+        "package-hash-binding",
+        "rollback-tested-record",
+        "producer-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "原始记录归档原件未到，未预检",
+        "缺本地归档原始记录（须 受测包哈希与 revision 绑定；回退方案实测记录）",
+        "证据槽未登记:package-hash-binding/rollback-tested-record/producer-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "REPORT01",
+      "subgroup": "archive-report4",
+      "root": "root-archive-report",
+      "requiredFields": [],
+      "hasOriginal": false,
+      "q3": null,
+      "producer": {
+        "state": "produced",
+        "source": "local-computed"
+      },
+      "recalc": {
+        "consistent": true,
+        "ready": false,
+        "producerCrossCheck": null
+      },
+      "executionPass": false,
+      "executionIssues": [
+        "本地审计 issues=40（pending 规格），底层体检真实回包未到，不冒充通过"
+      ],
+      "missingSlots": [
+        "underlying-health-return",
+        "report-archive-original",
+        "recompute-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "本地审计 issues=40（pending 规格），底层体检真实回包未到，不冒充通过",
+        "证据槽未登记:underlying-health-return/report-archive-original/recompute-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "REPORT02",
+      "subgroup": "archive-report4",
+      "root": "root-archive-report",
+      "requiredFields": [],
+      "hasOriginal": false,
+      "q3": null,
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": {
+        "consistent": false,
+        "ready": false,
+        "producerCrossCheck": "no-archive"
+      },
+      "executionPass": false,
+      "executionIssues": [
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "缺 sources 原始记录（逐源 covered/stale/conflict/universe/asOf）"
+      ],
+      "missingSlots": [
+        "report-archive-original",
+        "recompute-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "缺 sources 原始记录（逐源 covered/stale/conflict/universe/asOf）",
+        "证据槽未登记:report-archive-original/recompute-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "REPORT07",
+      "subgroup": "archive-report4",
+      "root": "root-archive-report",
+      "requiredFields": [],
+      "hasOriginal": false,
+      "q3": null,
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": {
+        "consistent": false,
+        "ready": false,
+        "producerCrossCheck": "no-archive"
+      },
+      "executionPass": false,
+      "executionIssues": [
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "缺 flows 原始记录（逐流程 ranAt + steps[] 步行）"
+      ],
+      "missingSlots": [
+        "report-archive-original",
+        "recompute-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "缺 flows 原始记录（逐流程 ranAt + steps[] 步行）",
+        "证据槽未登记:report-archive-original/recompute-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    },
+    {
+      "id": "REPORT12",
+      "subgroup": "archive-report4",
+      "root": "root-archive-report",
+      "requiredFields": [],
+      "hasOriginal": false,
+      "q3": null,
+      "producer": {
+        "state": "missing",
+        "source": null
+      },
+      "recalc": {
+        "consistent": false,
+        "ready": false,
+        "producerCrossCheck": "no-archive"
+      },
+      "executionPass": false,
+      "executionIssues": [
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "缺 issues 原始记录（逐问题 id/verified/evidenceRef）"
+      ],
+      "missingSlots": [
+        "report-archive-original",
+        "recompute-rerun"
+      ],
+      "tier": "candidate-frozen",
+      "lastSteps": [
+        "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+        "缺 issues 原始记录（逐问题 id/verified/evidenceRef）",
+        "证据槽未登记:report-archive-original/recompute-rerun"
+      ],
+      "countsAsReal": false,
+      "writeoff": false,
+      "signoffDelta": 0
+    }
+  ],
+  "issues": [],
+  "reconcileOk": true,
+  "countsAsReal": false,
+  "writeoff": 0,
+  "signoffDelta": 0,
+  "signoff": "453/1229",
+  "note": "执行通过不自动填证据槽；组装齐备仅送中央逐号复裁，不等于销账/签收，本地预检/生产/复算不替代原件与真值"
+}

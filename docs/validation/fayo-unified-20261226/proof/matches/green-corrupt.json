@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+    "ui": "b1549b9b89ad017d73cd0adce77f5c74693e7ba10368dcb099301dc0d44c384d",
+    "utc": "2026-12-26T13:29:44.782635+00:00",
+    "phase": "corrupt"
+  },
+  "roles": {
+    "edit": {
+      "status": 200,
+      "body": {
+        "ok": false,
+        "archiveStatus": "read-failed",
+        "status": "not-ready",
+        "error": "命中库原档未通过校验，须先核对原件",
+        "scope": "quant-picks-six-rules"
+      },
+      "stamp": "原档异常",
+      "hint": "命中原档未通过校验，已停止展示。请核对原档后重读",
+      "errors": []
+    },
+    "view": {
+      "status": 200,
+      "body": {
+        "ok": false,
+        "archiveStatus": "read-failed",
+        "status": "not-ready",
+        "error": "命中库原档未通过校验，须先核对原件",
+        "scope": "quant-picks-six-rules"
+      },
+      "stamp": "原档异常",
+      "hint": "命中原档未通过校验，已停止展示。请核对原档后重读",
+      "errors": []
+    }
+  }
+}

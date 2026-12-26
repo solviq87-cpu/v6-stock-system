@@ -1,0 +1,466 @@
+{
+ "base": "c58355a081a292cc8278895aa27149042c925987",
+ "muse": "200d234b82c0540bdaf0e5c1fdad585c77bab576",
+ "baseIntegrationTree": "9622fbc305409086ef621f60ceae6b86851464fa",
+ "sha256": {
+  "server.js": "6048c9cf80bd622c104df9ce1f5769e6a558bb290bc35d26ad0bc617b409873f",
+  "public/nova/operations.js": "ec95ce8cbd4e626c8eefc9e747fd9ba4e60c86c6531f655f2eac23ffaef73ea7",
+  "src/core/paper-unified-view.js": "ac0abbe358315540bc39851c21b280cb064d253490b4c7bd469dc031ad0806a8"
+ },
+ "accepted": {
+  "RT043": "模拟盘 GET、POST 的权限与异常。拒绝匿名、只读、混合会话、重复凭证。同一编辑会话在临时模拟账本切换跟踪，旧请求重试拒绝。重启后仅目标账户版本推进一次，另一账户未变。",
+  "FN033": "编辑双宽读取 A、B 两个独立模拟账户，按 A → B → A 核八项金额与收益率，核空持仓及零笔成交、刷新和断网恢复。资金与原账本、市场快照、账本页一致。观看身份不读私密账户。"
+ },
+ "entry": "编辑进入隔离 /nova/muse-live.html。搜 C10，选择 A 或 B，展开核对可用资金，切换后刷新。再搜 C27，逐个展开两本模拟账的可用资金。",
+ "calculation": "从原主实例权威账本取得同一版本。可用资金为账面现金减对账确认的待买冻结额，以分计差。按原费率计剩余委托与当日部分成交费用。副本、错版本及不完整对账不填零。持仓市值按原参考权益减现金，不放行交易。",
+ "scope": "真实隔离服务、全新临时模拟账户。主服务端角色核验采用独立隔离会话。仅通过隔离 API 切换跟踪，页面未写。无报价参与空仓估值，没有持仓或订单，冻结额真实为零。非空冻结、费用调整的测试夹具只作工程验证。未验真机、真实盘中持仓、成交拒单或界面写入。时间为 Unix 毫秒，账本指纹仅输出摘要。",
+ "before": {
+  "ts": 1797593807353,
+  "available": "undefined",
+  "shared": "undefined",
+  "hasMV": true,
+  "mixed": true,
+  "changed": true,
+  "other": true
+ },
+ "after": {
+  "ts": 1797593931510,
+  "available": "number",
+  "shared": "number",
+  "hasMV": true,
+  "mixed": false,
+  "changed": false,
+  "other": true
+ },
+ "accessAndUI": {
+  "start": 1797594029209,
+  "checks": [
+   {
+    "kind": "anonymousGET",
+    "ok": false,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": true
+   },
+   {
+    "kind": "anonymousPOST",
+    "ok": false,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": true
+   },
+   {
+    "kind": "viewGET",
+    "ok": false,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": true
+   },
+   {
+    "kind": "viewPOST",
+    "ok": false,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": true
+   },
+   {
+    "kind": "mixed-body",
+    "ok": false,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": true
+   },
+   {
+    "kind": "other-body",
+    "ok": false,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": true
+   },
+   {
+    "kind": "mixed-query",
+    "ok": false,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": true
+   },
+   {
+    "kind": "repeat",
+    "ok": false,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": true
+   },
+   {
+    "kind": "valid-same-session",
+    "ok": true,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": false
+   },
+   {
+    "kind": "duplicate-intent",
+    "ok": false,
+    "http": 200,
+    "noStore": true,
+    "otherStable": true,
+    "unchanged": true
+   }
+  ],
+  "ui": [
+   {
+    "role": "edit",
+    "width": 1440,
+    "outside": 0,
+    "writes": 0,
+    "errors": 0,
+    "reads": 5,
+    "sequence": [
+     [
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614",
+      8
+     ],
+     [
+      "pre",
+      "8c2f47404ce5a7a79e9bfe9beca4056952d71dc47086c895664705f5746b330a",
+      8
+     ],
+     [
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614",
+      8
+     ]
+    ],
+    "previewOnly": true,
+    "geometry": [
+     [
+      1440,
+      0,
+      0
+     ],
+     [
+      1366,
+      0,
+      0
+     ],
+     [
+      1536,
+      0,
+      0
+     ],
+     [
+      1920,
+      0,
+      0
+     ]
+    ],
+    "refreshStable": true
+   },
+   {
+    "role": "view",
+    "width": 1440,
+    "outside": 0,
+    "writes": 0,
+    "errors": 0,
+    "reads": 0,
+    "sequence": [],
+    "denied": true
+   },
+   {
+    "role": "edit",
+    "width": 390,
+    "outside": 0,
+    "writes": 0,
+    "errors": 0,
+    "reads": 5,
+    "sequence": [
+     [
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614",
+      8
+     ],
+     [
+      "pre",
+      "8c2f47404ce5a7a79e9bfe9beca4056952d71dc47086c895664705f5746b330a",
+      8
+     ],
+     [
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614",
+      8
+     ]
+    ],
+    "previewOnly": true,
+    "geometry": [
+     [
+      390,
+      0,
+      0
+     ],
+     [
+      320,
+      0,
+      0
+     ],
+     [
+      375,
+      0,
+      0
+     ],
+     [
+      393,
+      0,
+      0
+     ],
+     [
+      430,
+      0,
+      0
+     ],
+     [
+      1024,
+      0,
+      0
+     ]
+    ],
+    "refreshStable": true
+   },
+   {
+    "role": "view",
+    "width": 390,
+    "outside": 0,
+    "writes": 0,
+    "errors": 0,
+    "reads": 0,
+    "sequence": [],
+    "denied": true
+   }
+  ],
+  "initial": [
+   [
+    "pool",
+    2,
+    "9b2800a87d1596ce0ba3338c5df961095c4ec4701402d54e526d57136811dec0",
+    false
+   ],
+   [
+    "pre",
+    1,
+    "8c2f47404ce5a7a79e9bfe9beca4056952d71dc47086c895664705f5746b330a",
+    true
+   ]
+  ],
+  "after": [
+   [
+    "pool",
+    3,
+    "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614",
+    true
+   ],
+   [
+    "pre",
+    1,
+    "8c2f47404ce5a7a79e9bfe9beca4056952d71dc47086c895664705f5746b330a",
+    true
+   ]
+  ],
+  "restart": [
+   [
+    "pool",
+    3,
+    "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614",
+    true
+   ],
+   [
+    "pre",
+    1,
+    "8c2f47404ce5a7a79e9bfe9beca4056952d71dc47086c895664705f5746b330a",
+    true
+   ]
+  ],
+  "readHash": "ec178eea1e20b15bbb3ddcc495fda78bb427b36ae6aab8d772d4b1584560ace4",
+  "finalHash": "ec178eea1e20b15bbb3ddcc495fda78bb427b36ae6aab8d772d4b1584560ace4",
+  "end": 1797594043174
+ },
+ "ledgerAndRecovery": {
+  "start": 1797594115576,
+  "ui": [
+   {
+    "width": 1440,
+    "role": "edit",
+    "errors": 0,
+    "reads": 7,
+    "writes": 0,
+    "external": 0,
+    "checks": [
+     [
+      "paper",
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614"
+     ],
+     [
+      "paper",
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614"
+     ],
+     [
+      "paper",
+      "pre",
+      "8c2f47404ce5a7a79e9bfe9beca4056952d71dc47086c895664705f5746b330a"
+     ],
+     [
+      "ledger",
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614"
+     ],
+     [
+      "ledger",
+      "pre",
+      "8c2f47404ce5a7a79e9bfe9beca4056952d71dc47086c895664705f5746b330a"
+     ]
+    ],
+    "offlineRestored": true,
+    "geometry": [
+     [
+      1440,
+      0,
+      0,
+      0
+     ],
+     [
+      1366,
+      0,
+      0,
+      0
+     ],
+     [
+      1536,
+      0,
+      0,
+      0
+     ],
+     [
+      1920,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "width": 1440,
+    "role": "view",
+    "errors": 0,
+    "reads": 0,
+    "writes": 0,
+    "external": 0,
+    "checks": [],
+    "locked": true
+   },
+   {
+    "width": 390,
+    "role": "edit",
+    "errors": 0,
+    "reads": 7,
+    "writes": 0,
+    "external": 0,
+    "checks": [
+     [
+      "paper",
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614"
+     ],
+     [
+      "paper",
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614"
+     ],
+     [
+      "paper",
+      "pre",
+      "8c2f47404ce5a7a79e9bfe9beca4056952d71dc47086c895664705f5746b330a"
+     ],
+     [
+      "ledger",
+      "pool",
+      "ffe48ab18e5018eec36c8ed3345d59fd1ef29c0f80b1259cc74992fb19f0d614"
+     ],
+     [
+      "ledger",
+      "pre",
+      "8c2f47404ce5a7a79e9bfe9beca4056952d71dc47086c895664705f5746b330a"
+     ]
+    ],
+    "offlineRestored": true,
+    "geometry": [
+     [
+      390,
+      0,
+      0,
+      0
+     ],
+     [
+      320,
+      0,
+      0,
+      0
+     ],
+     [
+      375,
+      0,
+      0,
+      0
+     ],
+     [
+      393,
+      0,
+      0,
+      0
+     ],
+     [
+      430,
+      0,
+      0,
+      0
+     ],
+     [
+      1024,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   {
+    "width": 390,
+    "role": "view",
+    "errors": 0,
+    "reads": 0,
+    "writes": 0,
+    "external": 0,
+    "checks": [],
+    "locked": true
+   }
+  ],
+  "initial": "ec178eea1e20b15bbb3ddcc495fda78bb427b36ae6aab8d772d4b1584560ace4",
+  "final": "ec178eea1e20b15bbb3ddcc495fda78bb427b36ae6aab8d772d4b1584560ace4",
+  "end": 1797594127465
+ },
+ "checks": "首次关联测试中的市场取价用例因测试沙箱未引入原账本只读模块而失败。补入该模块并验证未提供账本时资金未知，原失败文件与关联权限专项复核通过。非全量回归。",
+ "artifacts": {
+  "tests.tap": "c340affc98ee1c5086fa79c9d43821429da387fdc15d2fdeba705002480b5b1f",
+  "confirm.tap": "721cd21a1778f699c74c1b6ea73c505bb3a112dcde334fba133f56e8a7480c73",
+  "compat.tap": "37e4bb504962dcf10c0ff625ce671ee1e01ca16488daecb4b02b675cca05298b",
+  "view.tap": "3fdad23a2f32e9297a1be2d04b35258b987f84af43e6d4bc31a0fbfaab71523f"
+ }
+}

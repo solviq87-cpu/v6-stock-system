@@ -57,6 +57,66 @@ function sma(values,period){
   return window.every(finite)?window.reduce((a,b)=>a+b,0)/period:null;
  });
 }
+// For already validated dense inputs only. Preserve left-to-right addition.
+function meanEndingAt(values,period,end){
+ if(end<period-1)return null;
+ let sum=0;
+ for(let i=end-period+1;i<=end;i++)sum+=values[i];
+ return sum/period;
+}
+
+/*! Fixed-window adaptation of pandas/_libs/window/aggregations.pyx
+ * _roll_min_max, paired for expanding KDJ warm-up. Upstream 4df45fc.
+BSD 3-Clause License
+
+Copyright (c) 2008-2011, AQR Capital Management, LLC, Lambda Foundry, Inc. and PyData Development Team
+All rights reserved.
+
+Copyright (c) 2011-2026, Open source contributors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+// Store only the unexpired candidates. A newer equal price lasts longer.
+function expandingKdj9(bars){
+ const highs=new Int32Array(9),lows=new Int32Array(9);
+ let highHead=0,highTail=0,lowHead=0,lowTail=0,k=50,d=50,j=null;
+ for(let i=0;i<bars.length;i++){
+  const bar=bars[i];
+  if(highHead<highTail&&highs[highHead%9]<=i-9)highHead++;
+  if(lowHead<lowTail&&lows[lowHead%9]<=i-9)lowHead++;
+  while(highHead<highTail&&bars[highs[(highTail-1)%9]].high<=bar.high)highTail--;
+  while(lowHead<lowTail&&bars[lows[(lowTail-1)%9]].low>=bar.low)lowTail--;
+  highs[highTail%9]=i;highTail++;
+  lows[lowTail%9]=i;lowTail++;
+  const high=bars[highs[highHead%9]].high,low=bars[lows[lowHead%9]].low;
+  const rsv=high===low?50:(bar.close-low)/(high-low)*100;
+  k=(2*k+rsv)/3;d=(2*d+k)/3;j=3*k-2*d;
+ }
+ return {k,d,j};
+}
 function barsToIndicators(bars=[],context){
  if(!Array.isArray(bars)||!bars.length)return {valid:false,reason:'无历史K线',bars:0};
  // Array#some skips sparse slots; every original observation must actually exist.
@@ -77,8 +137,8 @@ function barsToIndicators(bars=[],context){
   return {valid:false,reason:'K线字段无效',bars:bars.length};
  const closes=clean.map(b=>b.close),volumes=clean.map(b=>b.volume),last=closes.length-1;
  const node=formulaNodes(clean,closes,volumes,context);
- const ma5=node('sma5',['close'],()=>sma(closes,5)[last]),ma10=node('sma10',['close'],()=>sma(closes,10)[last]),
-  ma20=node('sma20',['close'],()=>sma(closes,20)[last]),vol5=node('volume-sma5',['volume'],()=>sma(volumes,5)[last-1]);
+ const ma5=node('sma5',['close'],()=>meanEndingAt(closes,5,last)),ma10=node('sma10',['close'],()=>meanEndingAt(closes,10,last)),
+  ma20=node('sma20',['close'],()=>meanEndingAt(closes,20,last)),vol5=node('volume-sma5',['volume'],()=>meanEndingAt(volumes,5,last-1));
  const fast=node('ema12',['close'],()=>ema(closes,12)),slow=node('ema26',['close'],()=>ema(closes,26));
  const dif=node('macd-dif',['ema12','ema26'],()=>fast.map((v,i)=>v-slow[i])),
   dea=node('macd-dea',['macd-dif'],()=>ema(dif,9)[last]),
@@ -91,16 +151,7 @@ function barsToIndicators(bars=[],context){
  }
  return rsi;
  });
- const {k,d,j}=node('kdj9-expanding',['close','high-low'],()=>{
- let k=50,d=50,j=null;
- for(let i=0;i<clean.length;i++){
-  const w=clean.slice(Math.max(0,i-8),i+1);
-  const high=Math.max(...w.map(x=>x.high)),low=Math.min(...w.map(x=>x.low));
-  const rsv=high===low?50:(clean[i].close-low)/(high-low)*100;
-  k=(2*k+rsv)/3;d=(2*d+k)/3;j=3*k-2*d;
- }
- return {k,d,j};
- });
+ const {k,d,j}=node('kdj9-expanding',['close','high-low'],()=>expandingKdj9(clean));
  const breakout=node('breakout20-close',['close'],()=>{
   const previous20=last>=20?closes.slice(last-20,last):[];
   return previous20.length===20&&closes[last]>Math.max(...previous20);

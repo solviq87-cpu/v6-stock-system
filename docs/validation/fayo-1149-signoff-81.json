@@ -1,0 +1,43 @@
+{
+  "batch": "1149-81",
+  "reviewedCommit": "ef910802330cc84f95b6034d883175e902d10871",
+  "reviewedAt": "2026-12-22T15:09:48+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "依原标准获授权验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "临时服务与真实浏览器，路由权限和失败恢复。",
+  "impactReview": "见 V6_BO/scripts/verify-1149-proxy-status.py，运行原服务和页面，隔离外发与持久化故障。",
+  "evidenceSHA256": {
+    "fayo-1149-proxy-status.json": "e85e282fcdac3455c2c33b0b70c5871fa2ec2860f4f635dbbdb021d7304a7c94",
+    "fayo-1149-lock-reads.json": "34dd4d03f3c7dbd6be28e557bb3d4225555478be4e9a1705727e370a15017d2f",
+    "fayo-1149-external-conditions.json": "fd7ce60e39d262e6df63bd9ce4bdec5ef5afea9bfb767411689668dd68d65925"
+  },
+  "items": [
+    {
+      "id": "RT036",
+      "subject": "/api/lock/status 路由权限及异常边界 GET A",
+      "group": "账户权限与异常恢复",
+      "decision": "正式验收",
+      "finding": "临时安装以云端鉴权模式运行，回环反向代理实际转发三个身份的 GET 与错误方法。核对九次回读、编辑专属脱敏、禁止缓存及设备名单。桌面编辑与触控只读身份符合，撤权刷新回登录，代理上游中断 503，重启后编辑保留、已撤设备仍无身份。",
+      "evidence": [
+        "fayo-1149-proxy-status.json",
+        "fayo-1149-lock-reads.json",
+        "fayo-1149-external-conditions.json"
+      ],
+      "exception": "仅原路由边界。未验证生产代理、实机或飞书真实送达。"
+    },
+    {
+      "id": "RT028",
+      "subject": "/api/lock/change 路由权限及异常边界 POST T",
+      "group": "账户权限与异常恢复",
+      "decision": "正式验收",
+      "finding": "临时隔离账户下匿名、只读、撤权、无确认与已用确认均拒绝。改只读口令时注入落盘失败，原设备重启后仍有效。实际安全设置页经本地私密通道替身完成核验及确认保存，页面回读更新。重启后旧设备与旧口令作废，原编辑仍有效，新口令通过独立设备核验及编辑审批，重新读取只读身份。",
+      "evidence": [
+        "fayo-1149-proxy-status.json",
+        "fayo-1149-lock-reads.json",
+        "fayo-1149-external-conditions.json"
+      ],
+      "exception": "仅原路由边界。未验证生产代理、实机或飞书真实送达。"
+    }
+  ]
+}

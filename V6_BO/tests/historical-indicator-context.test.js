@@ -73,3 +73,38 @@ test('original feed, candidate, playbook and ladder paths share math but recheck
  stock.isST=true;assert.equal(evaluateCandidate({stock,indicatorContext:context}).pass,false);
  assert.equal(stats(context).computed,13,'quote and risk changes cannot inherit cached permission');
 });
+
+test('expanding extrema and terminal means agree with independent windows at every prefix',()=>{
+ const context=createHistoricalIndicatorContext();
+ for(const price of [i=>10+i/11,i=>30-i/11,i=>10,i=>10+(i*31%17)/7]){
+  const rows=[];let k=50,d=50;
+  for(let i=0;i<96;i++){
+   const close=price(i),volume=i<6?0:100+i;
+   rows.push({close,open:close,high:close,low:close,volume});
+   const window=rows.slice(-9).map(x=>x.close);
+   const high=Math.max(...window),low=Math.min(...window);
+   k=(2*k+(high===low?50:(close-low)/(high-low)*100))/3;d=(2*d+k)/3;
+   const round=v=>+v.toFixed(4),result=barsToIndicators(rows,context);
+   assert.deepEqual(result.kdj,{k:round(k),d:round(d),j:round(3*k-2*d)});
+   for(const n of [5,10,20])assert.equal(result['ma'+n],rows.length<n?null:
+    round(rows.slice(-n).reduce((s,x)=>s+x.close,0)/n));
+   const prior=rows.slice(-6,-1).reduce((s,x)=>s+x.volume,0)/5;
+   assert.equal(result.volumeRatio,i>=5&&prior?round(volume/prior):null);
+  }
+ }
+ releaseHistoricalIndicatorContext(context);
+});
+
+test('platform breakout uses prior five volumes at the original 1.5 threshold',()=>{
+ const {evaluatePlaybooks}=require('../src/strategy/research-playbook-engine');
+ const check=(prior,today)=>{
+  const rows=bars.slice(0,27).map(b=>({...b,volume:prior}));
+  Object.assign(rows.at(-1),{close:30,high:31,volume:today});
+  const rule=evaluatePlaybooks({symbol:'600001',bars:rows}).playbooks.find(p=>p.id==='platform_breakout');
+  assert.equal(rule.autoTrade,false);
+  return rule.status;
+ };
+ assert.equal(check(100,150),'candidate');
+ assert.equal(check(100,149),'not_matched');
+ assert.equal(check(0,150),'not_matched');
+});

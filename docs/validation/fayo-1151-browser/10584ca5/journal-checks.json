@@ -1,0 +1,138 @@
+{
+  "sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "ids": [
+    "EV05",
+    "EV15",
+    "23.a",
+    "49.b",
+    "SYS06",
+    "SYS40",
+    "C19"
+  ],
+  "scope": "read-only archive. Counts per directory. No joining separate runs. No evidence for execution, push, first release or impact implied.",
+  "runs": {
+    "2026-12-23/pm": {
+      "index": "01868d1db45e8aecbe623fae511b2c9f67169c1d5eafa83000eaa386b60f70e6",
+      "signals": {
+        "rows": 370,
+        "types": {
+          "机会雷达状态": 215,
+          "ztsent": 7,
+          "zt": 74,
+          "涨停": 74
+        },
+        "status": {
+          "partial": 370
+        },
+        "clocksAndSource": 363,
+        "within15s": 354,
+        "withRiskText": 148,
+        "tradePermitted": 0
+      },
+      "news": {
+        "rows": 595,
+        "kind": {
+          "original": 593,
+          "revised": 2
+        },
+        "timeOrdered": 595,
+        "linked": 321,
+        "verified": 0,
+        "certifiedClock": 0,
+        "head": "3681c89457095f63b4da29024437668db8c31b58d40a864bbbc9d6e0120172fb"
+      },
+      "fund": {
+        "rows": 68,
+        "adapter": {
+          "unavailable": 68
+        },
+        "verified": 0,
+        "certified": 0,
+        "marketWide": 0,
+        "head": "5d4ac2dc6e4ae9bf7258df33082241813720caa27087fc06be64b7bc0d45397a"
+      }
+    },
+    "2026-12-25/am": {
+      "index": "074a4ebf6e2b49621800f2fe291244e91f65f72d131ba94246f329d43b7852ff",
+      "signals": {
+        "rows": 450,
+        "types": {
+          "机会雷达状态": 214,
+          "ztsent": 20,
+          "auczt": 70,
+          "zt": 73,
+          "涨停": 73
+        },
+        "status": {
+          "partial": 450
+        },
+        "clocksAndSource": 430,
+        "within15s": 349,
+        "withRiskText": 216,
+        "tradePermitted": 0
+      },
+      "news": {
+        "rows": 265,
+        "kind": {
+          "original": 235,
+          "revised": 30
+        },
+        "timeOrdered": 265,
+        "linked": 138,
+        "verified": 0,
+        "certifiedClock": 0,
+        "head": "bd291b479e209557354eaf55316dec93f9ab21e353e6d91ce3fa65dc58583876"
+      },
+      "fund": {
+        "rows": 100,
+        "adapter": {
+          "unavailable": 100
+        },
+        "verified": 0,
+        "certified": 0,
+        "marketWide": 0,
+        "head": "abd1f384f86473095f3dd58bb1b848c619674778c877ab267709da31e39c71ac"
+      }
+    },
+    "2026-12-25/pm": {
+      "index": "acdd2fbe060cc13cda1008015d6361a43865130885163efbd1eb41f50cfbe7c0",
+      "signals": {
+        "rows": 364,
+        "types": {
+          "机会雷达状态": 225,
+          "ztsent": 3,
+          "zt": 68,
+          "涨停": 68
+        },
+        "status": {
+          "partial": 364
+        },
+        "clocksAndSource": 361,
+        "within15s": 324,
+        "withRiskText": 136,
+        "tradePermitted": 0
+      },
+      "news": {
+        "rows": 100,
+        "kind": {
+          "original": 100
+        },
+        "timeOrdered": 100,
+        "linked": 32,
+        "verified": 0,
+        "certifiedClock": 0,
+        "head": "1ea6169cc03c965a3f1027cb5ca1049c0a2f8e58ee3832faeb8d663430ae69cc"
+      },
+      "fund": {
+        "rows": 99,
+        "adapter": {
+          "unavailable": 99
+        },
+        "verified": 0,
+        "certified": 0,
+        "marketWide": 0,
+        "head": "11835fa2352ffa6043f2ddcbceb7184f563a1d199ed73a05da8212c5f21daf17"
+      }
+    }
+  }
+}
