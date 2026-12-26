@@ -1,0 +1,392 @@
+{
+ "utc": "2026-12-26T07:43:04+00:00",
+ "sha": "79330c887717589ad616d877f7855ad2f4033106",
+ "tree": "1b9f10cf328eb39014c71d8dbe5105cfa77a1970",
+ "issue": 168,
+ "scope": "只核 UI13 剩余写入迁移、权限、防重及重启。独立 FD、自然行情、账户、真实外发均不签收。",
+ "manifest": "e2c36bbe11cda3c3b24a9caf27c21e789a9eee668a795a697940bd2cb2b1011b",
+ "manifestClaim": "7b4697148905bb52fd518eeea651f9e21ab262ffb1bef66591daa8a8b852bcec",
+ "openSHA": "9254781115c47404c426b9a9e651e3f1f589b22992bae295e97691f067d51ce2",
+ "fieldsSHA": "9897b726e0490cec49fb2f1183b95d840ac6186813e1b2a1ff8a53c99c5c9fad",
+ "srcSHA": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+ "program": {
+  "V6_BO/server.js": {
+   "manifest": "19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed",
+   "base": "19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed",
+   "current": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e"
+  },
+  "V6_BO/public/nova/tianshu.html": {
+   "manifest": "bc0a2f9e806cd0c33594df3ff1a968926aeb68668cecd40376687e8b8cc98163",
+   "base": "bc0a2f9e806cd0c33594df3ff1a968926aeb68668cecd40376687e8b8cc98163",
+   "current": "e0a55b2301a5cb7406f65717a0f667389e57cc6c7340e8415a62bf30b30070d1"
+  },
+  "V6_BO/public/nova/command-selection.mjs": {
+   "manifest": "453e6d02fcb27ea0cc43f8966733ef8e46560e2d4ead9e5b844e0c2537979ef3",
+   "base": "453e6d02fcb27ea0cc43f8966733ef8e46560e2d4ead9e5b844e0c2537979ef3",
+   "current": "453e6d02fcb27ea0cc43f8966733ef8e46560e2d4ead9e5b844e0c2537979ef3"
+  },
+  "V6_BO/public/nova/account-write.mjs": {
+   "manifest": "b2859f43d3197c700050d06f7d569ae182fc20235a087070314c2321d032a1cd",
+   "base": "b2859f43d3197c700050d06f7d569ae182fc20235a087070314c2321d032a1cd",
+   "current": "b2859f43d3197c700050d06f7d569ae182fc20235a087070314c2321d032a1cd"
+  },
+  "V6_BO/public/nova/opportunity-radar.js": {
+   "manifest": "6a8f705aede17a5f96754d000af83eab94d080c3838c7ce859d1df1bc6551140",
+   "base": "6a8f705aede17a5f96754d000af83eab94d080c3838c7ce859d1df1bc6551140",
+   "current": "ac991bcd53c458e08ddcfed101c404d362f5c03c4298060e4eb53f46e15cbaff"
+  },
+  "V6_BO/src/core/research-interaction-workbench.js": {
+   "manifest": "fc9e9bc06cca0b60834ae79b44c2a693a2796c8723ced85595002c654cb2baba",
+   "base": "fc9e9bc06cca0b60834ae79b44c2a693a2796c8723ced85595002c654cb2baba",
+   "current": "fc9e9bc06cca0b60834ae79b44c2a693a2796c8723ced85595002c654cb2baba"
+  },
+  "V6_BO/src/core/research-workspace-store.js": {
+   "manifest": "b95f6424b32c8de14b97ea03574817161676c37b756fd2269785fa17dc79d01f",
+   "base": "b95f6424b32c8de14b97ea03574817161676c37b756fd2269785fa17dc79d01f",
+   "current": "b95f6424b32c8de14b97ea03574817161676c37b756fd2269785fa17dc79d01f"
+  },
+  "V6_BO/src/core/fast-stock-watch.js": {
+   "manifest": "3c6e05c5e4ca3378928a2b315f7dcfa422fbc027b280c5804cc019c24b4e7bcf",
+   "base": "3c6e05c5e4ca3378928a2b315f7dcfa422fbc027b280c5804cc019c24b4e7bcf",
+   "current": "3c6e05c5e4ca3378928a2b315f7dcfa422fbc027b280c5804cc019c24b4e7bcf"
+  },
+  "V6_BO/src/server/research-workspace-job.js": {
+   "manifest": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+   "base": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+   "current": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25"
+  },
+  "V6_BO/scripts/verify_restore61.py": {
+   "manifest": "9a467d6b11ef445df98fea9f8108a18912e15108d4fc189c1fcf6a3d1475fe50",
+   "base": "9a467d6b11ef445df98fea9f8108a18912e15108d4fc189c1fcf6a3d1475fe50",
+   "current": "9a467d6b11ef445df98fea9f8108a18912e15108d4fc189c1fcf6a3d1475fe50"
+  },
+  "V6_BO/scripts/verify_brief58.py": {
+   "manifest": "9bb5173e9a4a417d31a5306a3cc17b02a685a005343d71480465e3b92d4dd576",
+   "base": "9bb5173e9a4a417d31a5306a3cc17b02a685a005343d71480465e3b92d4dd576",
+   "current": "9bb5173e9a4a417d31a5306a3cc17b02a685a005343d71480465e3b92d4dd576"
+  }
+ },
+ "evidenceMatched": 17,
+ "positions": 118,
+ "cardsAndPaths": 27,
+ "allIDs": 87,
+ "openIDs": 33,
+ "openRoutes": 8,
+ "openPositions": 43,
+ "notes": [
+  "原索引 ledgerSha256 没有文件名和序列化说明。按原件重新导出，与 118 个卡片、路径、编号、字段位置逐项相符。",
+  "首个只等单接口的探针误等 6 次超时。app.js readPool 优先使用 closeSession.cards，已在两宽以原响应复核。",
+  "verify_external50.py 原脚本 236 行失败，不计通过。自带收件箱夹具缺 at，独立临时正常同步路径另列。"
+ ],
+ "results": {
+  "/api/quant-picks": {
+   "doubleClickPosts": [
+    1,
+    1
+   ],
+   "serverStates": [
+    "unavailable",
+    "unavailable"
+   ],
+   "selectorRejections": 3,
+   "deniedBeforeAndAfter": true,
+   "stableClosedFields": 7,
+   "closedUniqueBodies": 1,
+   "note": "",
+   "inherited": "旧档重算 403、展示 50、即时 0",
+   "file": "fayo-1149-quant186.json",
+   "sha256": "9170c0404127f1bea1380d56aa8dbb6fae197995a8bc9a6453eb28a9042c435c",
+   "snapshot": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6"
+  },
+  "/api/auction-resonance": {
+   "doubleClickPosts": [
+    1,
+    1
+   ],
+   "serverStates": [
+    "unavailable",
+    "unavailable"
+   ],
+   "selectorRejections": 3,
+   "deniedBeforeAndAfter": true,
+   "stableClosedFields": 7,
+   "closedUniqueBodies": 7,
+   "note": "竞价含动态观察时钟。只比较股票池主字段，原回包摘要分列。",
+   "inherited": "旧档同 16 个代码、即时 0",
+   "file": "fayo-1149-pool183.json",
+   "sha256": "b2b3786288e76d9b1ca882f62d97a90c6d58a2a2a5e86f51909544583d7191c5",
+   "snapshot": "ba6ed52e7da8da4091975d825139b3f2a9c7e8652837271ccde04c22fbaff447"
+  },
+  "/api/wash-trend": {
+   "doubleClickPosts": [
+    1,
+    1
+   ],
+   "serverStates": [
+    "unavailable",
+    "unavailable"
+   ],
+   "selectorRejections": 3,
+   "deniedBeforeAndAfter": true,
+   "stableClosedFields": 7,
+   "closedUniqueBodies": 1,
+   "note": "",
+   "inherited": "旧档 128 只缺板块，未判定",
+   "file": "fayo-1149-wash185.json",
+   "sha256": "d0e4f3c48ea45c589761a949fed37c9dd8dd41c557d6ae22b4555257de2636dc",
+   "snapshot": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6"
+  },
+  "/api/intraday-strong": {
+   "doubleClickPosts": [
+    1,
+    1
+   ],
+   "serverStates": [
+    "unavailable",
+    "unavailable"
+   ],
+   "selectorRejections": 3,
+   "deniedBeforeAndAfter": true,
+   "stableClosedFields": 7,
+   "closedUniqueBodies": 1,
+   "note": "",
+   "inherited": "旧档 164 只缺原生涨速，未判定",
+   "file": "fayo-1149-momentum200.json",
+   "sha256": "910335fa656fc309bd477c6bbebd4b25522bc09f3310a592b66c541189bb5147",
+   "snapshot": "46af1fe2011ea0be12246e97cbdddce2191a61202d6230367defa7d4f0dad462"
+  },
+  "/api/test-push": {
+   "canceled": 6,
+   "attempts": 6,
+   "mockCounts": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "readback": {
+    "at": "2026-12-26T07:37:47.954+00:00",
+    "path": "/api/push-log",
+    "status": 200,
+    "noStore": true,
+    "fields": [
+     "count",
+     "gov",
+     "log",
+     "ok",
+     "replica",
+     "sentToday",
+     "shown"
+    ],
+    "ok": true,
+    "code": null,
+    "locked": null,
+    "phase": "readback",
+    "rows": 6,
+    "probes": 6,
+    "logFields": [
+     "attemptFailed",
+     "channel",
+     "deliveryBasis",
+     "deliveryLabel",
+     "deliveryStatus",
+     "detail",
+     "gatewayAccepted",
+     "receiverConfirmed",
+     "status",
+     "time",
+     "title",
+     "ts"
+    ],
+    "outcomes": [
+     {
+      "detail": "unknown",
+      "status": "⚠️ 送达结果未知(私密)",
+      "channel": "飞书·私密",
+      "deliveryStatus": "unconfirmed"
+     },
+     {
+      "detail": "rejected",
+      "status": "❌ 发送失败·网关拒绝·未发送(私密)",
+      "channel": "飞书·私密",
+      "deliveryStatus": "not-sent"
+     },
+     {
+      "detail": "accepted",
+      "status": "✅ 网关已受理(私密)",
+      "channel": "飞书·私密",
+      "deliveryStatus": "gateway-accepted"
+     },
+     {
+      "detail": "unknown",
+      "status": "⚠️ 送达结果未知(私密)",
+      "channel": "飞书·私密",
+      "deliveryStatus": "unconfirmed"
+     },
+     {
+      "detail": "rejected",
+      "status": "❌ 发送失败·网关拒绝·未发送(私密)",
+      "channel": "飞书·私密",
+      "deliveryStatus": "not-sent"
+     },
+     {
+      "detail": "accepted",
+      "status": "✅ 网关已受理(私密)",
+      "channel": "飞书·私密",
+      "deliveryStatus": "gateway-accepted"
+     }
+    ],
+    "history": "1fd25a534d6e1140a92aa8ed4a68a4a383ee8ceef8c542d600ab2e417abdc307",
+    "messages": 6
+   },
+   "onPage": [
+    1,
+    1,
+    1,
+    4,
+    4,
+    4
+   ],
+   "issue": "拒绝和断链时流水没有随提示重读，重新打开可见。"
+  },
+  "/api/lock/forgot": [
+   {
+    "operation": "viewer binding",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "local issue reset-password",
+    "ok": true,
+    "fields": {
+     "expiresIn": 300,
+     "resendAfter": 60,
+     "deliveryStatus": "pending",
+     "deliveryChannel": "private-feishu"
+    }
+   },
+   {
+    "operation": "local issue bind-phone",
+    "ok": true,
+    "fields": {
+     "expiresIn": 300,
+     "resendAfter": 60,
+     "deliveryStatus": "pending",
+     "deliveryChannel": "private-feishu"
+    }
+   }
+  ],
+  "/api/lock/verify-code": [
+   {
+    "operation": "not this origin reset-password",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "simultaneous reset-password 1",
+    "ok": true,
+    "fields": {
+     "expiresIn": 300
+    }
+   },
+   {
+    "operation": "simultaneous reset-password 0",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "not this origin bind-phone",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "simultaneous bind-phone 1",
+    "ok": true,
+    "fields": {
+     "expiresIn": 299
+    }
+   },
+   {
+    "operation": "simultaneous bind-phone 0",
+    "ok": false,
+    "fields": {}
+   }
+  ],
+  "/api/lock/bind-phone": [
+   {
+    "operation": "view",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "isolated initial binding",
+    "ok": true,
+    "fields": {
+     "bound": true,
+     "ownershipVerified": false,
+     "maskMatches": true
+    }
+   },
+   {
+    "operation": "missing proof",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "role",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "storage failure",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "simultaneous bind 1",
+    "ok": true,
+    "fields": {
+     "bound": true,
+     "ownershipVerified": false,
+     "maskMatches": true
+    }
+   },
+   {
+    "operation": "simultaneous bind 0",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "replayed",
+    "ok": false,
+    "fields": {}
+   },
+   {
+    "operation": "old proof after restart",
+    "ok": false,
+    "fields": {}
+   }
+  ]
+ },
+ "separate": {
+  "FN065": "测试同步入口入队 2、跨重启去重，实际执行者缺席",
+  "FN066": "复核已写，两个副本各自的页面仍见旧同步状态，重启不更新，再同步后恢复",
+  "template": "共享模板保存、删除及两次 422，经两次重启和旧请求复投未复活"
+ },
+ "receipts": {
+  "postempty/empty.json": "12728abe8673b29398c3a5d9af97ff9e931deb5456796462d82e28acdbd94857",
+  "postprivate/private.json": "1b813fb72b2be65679eea67667764f6e59a31a018cd64a32f8182cd5b07eb39b",
+  "postpools/controls.json": "2347f452e95fcf4e8e939ffc662b4a2c8bbe99bd4074d70e1bed3a292f80c190",
+  "postlinks/linked.json": "a69af4cdaad8c9a814646e8268b7ccd150ef18058ad8400a5d1599d73357483e",
+  "embedded/linked.json": "367d60956871a3e2e9b2e94701ec22c04415ad786c6f1aa4dc09b9bf82529ac2",
+  "bindfields/fields.json": "d1a5514e66de0a5a40571c21b165a6f28dc2e290681d3a37c024440b319b969b",
+  "recovery/recovery.json": "49f4a3e2e8b4cfc0f19f0196a1d2b58c656acca8161f9d78ac1689424e9e821d",
+  "recovery/run.txt": "8c6168e37613bbd0bd24c2ab13c8de16f9a4a243b44eadb653897ef9eba81e89",
+  "recovery/tests.tap": "72947173d3fb22755787877c89478dfbe04ed018462faf5ab5fd382ae92de1fe",
+  "releasebox/local.json": "a5c0724ce1a17413e688ca014133566afd7ba24b3e1ba7d0ad61819786f1c913",
+  "rolesrestart/receipt.json": "164ac32edcfe3b8b3f5394caa75a03e0ca0f4c5a34366e9406991eb7399e747a"
+ },
+ "verdict": "按 UI13 原工程迁移与幂等范围提审。33 个 FD 独立保留，未以隔离传输证明真实回执，未以空档重算证明实盘报价。"
+}
