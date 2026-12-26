@@ -301,7 +301,7 @@ test('WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 proces
  const {diagnosticImplementationManifest,SEEDS}=require(path.join(v6,'src/core/evolution-diagnostic-version'));
  const m=diagnosticImplementationManifest({root:v6});
  assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,'8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03');
+ assert.equal(m.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
  assert.match(m.fingerprint,HEX64);
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{

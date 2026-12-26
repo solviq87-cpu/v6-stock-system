@@ -12,7 +12,7 @@ const crypto = require('node:crypto');
 // 整合基线由 verifyFrozenInterfaces 复算。统一候选独立锁定两份完整清单，历史 4d7a387a 的逐文件逆向核验见同名回归。
 const FROZEN = Object.freeze({
   diagnosticFiles: 456,
-  diagnosticFingerprint: '8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03',
+  diagnosticFingerprint: '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525',
   signalFiles: 25,
   signalFingerprint: 'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e',
   seeds: 26,

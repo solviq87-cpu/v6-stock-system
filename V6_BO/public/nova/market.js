@@ -7,7 +7,7 @@ import {turnoverDetails} from './exchange-turnover.mjs';
 import {checkedClosingPair,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
 import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.mjs';
-import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
+import {stockChartPeriods,validDailyChartPage,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {createPoolEvidence,originalRules,ruleCard,originalMovement,movementUntil} from './pool-evidence.mjs';
@@ -3805,6 +3805,8 @@ export function createStockDrawer(ctx) {
     if(daily.length&&(!precedingHistory||continuity?.through!==precedingHistory||
        !rows.length||rows.some(bar=>!bar?.date||bar.date>=daily[0].date)))
      throw Error('历史日线版本与当前图表不一致，请关闭后重新打开个股。');
+    if(rows.length&&!validDailyChartPage(rows,result.dataQuality,code))
+     throw Error('日线的证券、日期、复权或价格不一致，请重新读取');
     const page=dailyPageReceipt(result,rows,historyPage);
     if(!rows.length){if(!daily.length)throw Error('暂无可核对的原始日线');break;}
     const previous=daily.length;

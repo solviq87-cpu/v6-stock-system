@@ -159,6 +159,7 @@ function sourceClock(value) {
 }
 function availableAt(bar, day, asOf) {
   if (!bar || bar.date !== day || bar.closed !== true || bar.priceBasis !== 'unadjusted' ||
+      (Object.hasOwn(bar, 'corporateAction') && bar.corporateAction !== false) || bar.halt ||
       !Number.isSafeInteger(bar.volume) || !barValid(bar)) return null;
   let t = parsedClocks.get(bar);
   if (!t || t.day !== day || t.knownAt !== bar.knownAt || t.observedAt !== bar.observedAt) {
@@ -272,22 +273,59 @@ function frozenSignalQueue(ctx) {
   }
   return { days, signals };
 }
-function marketSnapshot(ctx, day, observedAt) {
+// Evaluate each source session against its own cutoff. A later, valid close
+// cannot resolve an intervening corporate action or a missing archive row.
+function marketSnapshot(ctx, day, observedAt, gaps) {
+  const dates = ctx.dates.filter(d => d <= day);
   return { schemaVersion: 1, feed: ctx.feed, asOf: day, observedAt, calendar: ctx.dates,
     stocks: ctx.syms.map(symbol => {
-      const original = ctx.bySym.get(symbol);
-      const eligible = ctx.dates.filter(d => d <= day && availableAt(original.get(d), d, cutoff(d)) !== null)
-        .map(d => original.get(d));
-      return { symbol, bars: eligible.map(b => ({ date: b.date, close: b.close, volume: b.volume, suspended: false })),
-        corporateActions: eligible.filter(b => b.corporateAction === true).map(b => b.date) };
+      const original = ctx.bySym.get(symbol), bars = [], corporateActions = [], missing = [];
+      for (const date of dates) {
+        const bar = original.get(date), at = cutoff(date);
+        if (availableAt(bar, date, at) !== null) {
+          bars.push({ date, close: bar.close, volume: bar.volume, suspended: false });
+          continue;
+        }
+        missing.push(date);
+        // Keep the declaration even though the affected bar is ineligible.
+        // Do not infer an event from a gap or from a later disclosure.
+        const action = bar?.corporateAction;
+        if (action !== true && (!action || typeof action !== 'object' || Array.isArray(action))) continue;
+        const known = sourceClock(bar.knownAt), seen = sourceClock(bar.observedAt);
+        if (known <= seen && seen <= at &&
+            (action.publishedAt === undefined || sourceClock(action.publishedAt) <= seen)) corporateActions.push(date);
+      }
+      if (missing.length) gaps.set(symbol, missing);
+      return { symbol, bars, corporateActions };
     }) };
 }
-function forwardForDay(ctx, queue, day) {
+function windowHasGap(gaps, symbol, start, end) {
+  return gaps.get(symbol)?.some(d => d > start && d <= end) === true;
+}
+function forwardForDay(ctx, queue, day, gaps = new Map()) {
   const now = cutoff(day) + 2000, observedAt = cutoff(day) + 1000;
   const signals = queue.signals.filter(s => s.signalDate <= day);
   if (!signals.length) return null;
   const cohort = freezeCohort({ schemaVersion: 1, feed: ctx.feed, signals }, { now, recordProtocol: true });
-  return evaluateForward(cohort, marketSnapshot(ctx, day, observedAt), { now });
+  const view = evaluateForward(cohort, marketSnapshot(ctx, day, observedAt, gaps), { now });
+  // The original observer checks target price and corporate actions. WB122
+  // additionally requires a continuous, documented window for training.
+  if (!gaps.size) return view;
+  for (const rec of view.records) for (const w of rec.windows) {
+    if (w.status !== 'observed' || !windowHasGap(gaps, rec.symbol, rec.signalDate, w.targetDate)) continue;
+    w.status = 'unavailable-archive-window';
+    w.priceReturnPct = null;
+  }
+  for (const group of view.groups) {
+    const members = view.records.filter(r => r.system === group.system && r.cohort === group.cohort);
+    for (const [i, window] of group.windows.entries()) {
+      const observed = members.map(r => r.windows[i]).filter(w => w.status === 'observed');
+      window.observedCount = observed.length;
+      window.unobservedCount = members.length - observed.length;
+      window.meanPriceReturnPct = mean(observed.map(w => w.priceReturnPct));
+    }
+  }
+  return view;
 }
 
 // 原复盘引擎对真实输入档的真实回执核对（不构造 corporateAction:false 的假源档）。
@@ -589,13 +627,14 @@ function buildDailyReport(ctx, n, prepared) {
       const target = ctx.dates[ti];
       if (ctx.dates.indexOf(target) > idx) continue;
       const b = ctx.bySym.get(s.symbol).get(target);
-      const valid = availableAt(b, target, cutoff(target)) !== null;
+      const valid = !windowHasGap(prepared.gaps[n], s.symbol, s.signalDate, target) &&
+        availableAt(b, target, cutoff(target)) !== null;
       const priceReturnPct = valid && finite(s.baselineClose) && s.baselineClose > 0 ? (b.close / s.baselineClose - 1) * 100 : null;
       rows.push({ signalId: s.signalId, symbol: s.symbol, signalDate: s.signalDate, target,
         grossPriceChangePct: round(priceReturnPct, 6), barValid: valid,
         legal: false, independent: false,
         exclusionReason: valid ? '原独立日线源档接收时钟/公司行动证据缺失，reviewOriginalPriceWindow 未给出 observed 回执'
-          : '缺少截止前可核实的同证券收盘原件' });
+          : '复盘窗口缺少截止前可核实的同证券收盘原件，或存在未解决的公司行动' });
     }
     const maturedToday = rows.filter(r => r.target === day);
     reviewMatured += rows.length;
@@ -682,9 +721,11 @@ function buildLearningDailyLedger(root) {
   const health = healthSeries(ctx), ic = icSeries(ctx), queue = frozenSignalQueue(ctx);
   const capture = captureRecovery(ctx), persistence = persistentRecords(ctx);
   const fourSystem = strategyCompetition([], { asOf: cutoff(ctx.lastRealDay) + 2000, horizon: 5 });
-  const forward = [], reviewChecks = [], cumulativeLegal = [];
+  const forward = [], reviewChecks = [], cumulativeLegal = [], gaps = [];
   for (const day of ctx.days) {
-    forward.push(forwardForDay(ctx, queue, day));
+    const missing = new Map();
+    forward.push(forwardForDay(ctx, queue, day, missing));
+    gaps.push(missing);
     const checks = {};
     for (const horizon of REVIEW_HORIZONS) checks[horizon] = reviewEngineCheck(ctx, queue, day, horizon);
     reviewChecks.push(checks);
@@ -703,7 +744,7 @@ function buildLearningDailyLedger(root) {
     const expected = i === 0 ? 'inherited-head-' + 'fayo-wb126-lineage-acceptance-1229.json' : ctx.reports[i - 1].version.versionId;
     return x.version.previousVersionId === expected && x.version.rollbackPointer === expected;
   });
-  const prepared = { health, ic, queue, forward, reviewChecks, cumulativeLegal, chainLinks,
+  const prepared = { health, ic, queue, forward, gaps, reviewChecks, cumulativeLegal, chainLinks,
     capture, persistence };
   const dailyReports = ctx.days.map((_, n) => buildDailyReport(ctx, n, prepared));
   const versionIds = ctx.reports.map(x => x.version.versionId);

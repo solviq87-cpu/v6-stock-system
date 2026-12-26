@@ -1,0 +1,1387 @@
+TAP version 13
+# Subtest: WB115-01 真实 CLI 链：--compare-dated 接进 compareDatedRosters 且严格门原样透传
+ok 1 - WB115-01 真实 CLI 链：--compare-dated 接进 compareDatedRosters 且严格门原样透传
+  ---
+  duration_ms: 588.197194
+  type: 'test'
+  ...
+# Subtest: WB115-02 真实 CLI 链：--audit-dated 接进 auditDatedMarket，reconcile/quoteObservationView/barOwnersMatch 与 FLAGS 原样透传
+ok 2 - WB115-02 真实 CLI 链：--audit-dated 接进 auditDatedMarket，reconcile/quoteObservationView/barOwnersMatch 与 FLAGS 原样透传
+  ---
+  duration_ms: 204.561854
+  type: 'test'
+  ...
+# Subtest: WB115-03 --audit-dated 显式 funds 参数经 auditFundBatch 严格门与错日门原样透传
+ok 3 - WB115-03 --audit-dated 显式 funds 参数经 auditFundBatch 严格门与错日门原样透传
+  ---
+  duration_ms: 151.649058
+  type: 'test'
+  ...
+# Subtest: WB115-04 --compare-dated 负例：非法窗口/越界日期/asOf/缺名册/归档损坏一律 fail-closed 不补零
+ok 4 - WB115-04 --compare-dated 负例：非法窗口/越界日期/asOf/缺名册/归档损坏一律 fail-closed 不补零
+  ---
+  duration_ms: 2158.331113
+  type: 'test'
+  ...
+# Subtest: WB115-05 --audit-dated 负例：非法 asOf/报价行/JSON/funds/缺名册一律 fail-closed 不补零
+ok 5 - WB115-05 --audit-dated 负例：非法 asOf/报价行/JSON/funds/缺名册一律 fail-closed 不补零
+  ---
+  duration_ms: 4025.063283
+  type: 'test'
+  ...
+# Subtest: WB115-06 既有 --import/--day 逐字不变：与 HEAD 版本同参数矩阵逐字比对
+ok 6 - WB115-06 既有 --import/--day 逐字不变：与 HEAD 版本同参数矩阵逐字比对
+  ---
+  duration_ms: 3854.009791
+  type: 'test'
+  ...
+# Subtest: WB115-07 源码门：无新请求/定时器/写盘/端点/控件/认证字段，仅追加两分支
+ok 7 - WB115-07 源码门：无新请求/定时器/写盘/端点/控件/认证字段，仅追加两分支
+  ---
+  duration_ms: 148.515206
+  type: 'test'
+  ...
+# Subtest: WB115-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）
+ok 8 - WB115-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）
+  ---
+  duration_ms: 330.740728
+  type: 'test'
+  ...
+# Subtest: 真实消费链：四池字段经 cloudReport 到达复盘逐股明细，两项只读回显与凤凰口径一致
+ok 9 - 真实消费链：四池字段经 cloudReport 到达复盘逐股明细，两项只读回显与凤凰口径一致
+  ---
+  duration_ms: 45.038304
+  type: 'test'
+  ...
+# Subtest: 严格门正例：有限正流通市值 + 有限非负封单，0~100% 边界内才计算
+ok 10 - 严格门正例：有限正流通市值 + 有限非负封单，0~100% 边界内才计算
+  ---
+  duration_ms: 0.665752
+  type: 'test'
+  ...
+# Subtest: 严格门负例：缺失/非法/负/零市值/超范围一律 null，不补零、不拿成交额或总市值代入
+ok 11 - 严格门负例：缺失/非法/负/零市值/超范围一律 null，不补零、不拿成交额或总市值代入
+  ---
+  duration_ms: 1.34178
+  type: 'test'
+  ...
+# Subtest: 源码门：纯追加、既有八项与渲染顺序逐字保留，固定口径标注且无 3% 承诺
+ok 12 - 源码门：纯追加、既有八项与渲染顺序逐字保留，固定口径标注且无 3% 承诺
+  ---
+  duration_ms: 0.647605
+  type: 'test'
+  ...
+# Subtest: 口径边界：九项评分未作为正式准入，总市值口径不与流通市值混用
+ok 13 - 口径边界：九项评分未作为正式准入，总市值口径不与流通市值混用
+  ---
+  duration_ms: 0.640334
+  type: 'test'
+  ...
+# Subtest: 诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变
+ok 14 - 诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变
+  ---
+  duration_ms: 401.138825
+  type: 'test'
+  ...
+# Subtest: 复盘同股同日仍不得把两个批次的封单与流通市值拼成比值
+ok 15 - 复盘同股同日仍不得把两个批次的封单与流通市值拼成比值
+  ---
+  duration_ms: 1.343733
+  type: 'test'
+  ...
+# Subtest: 真实消费链：includeCostStress 经 runCompleteWorkbench 到原完整工作台 assets 页
+ok 16 - 真实消费链：includeCostStress 经 runCompleteWorkbench 到原完整工作台 assets 页
+  ---
+  duration_ms: 618.402973
+  type: 'test'
+  ...
+# Subtest: 合法 observed 四场景：table 逐项原样列示 18 列 × 4 行与 dl/dt/dd 标注
+ok 17 - 合法 observed 四场景：table 逐项原样列示 18 列 × 4 行与 dl/dt/dd 标注
+  ---
+  duration_ms: 57.003349
+  type: 'test'
+  ...
+# Subtest: costStressPassed 三态：true / false / null 均为描述性只读判定，不写成通过
+ok 18 - costStressPassed 三态：true / false / null 均为描述性只读判定，不写成通过
+  ---
+  duration_ms: 23.468919
+  type: 'test'
+  ...
+# Subtest: unavailable 只读说明保留可核 reason，不列虚假场景、不写成通过
+ok 19 - unavailable 只读说明保留可核 reason，不列虚假场景、不写成通过
+  ---
+  duration_ms: 11.227665
+  type: 'test'
+  ...
+# Subtest: 20+ 负例：缺字段/非法结构/场景数/键集/枚举/不变量/时点形状一律整段未知不补零
+ok 20 - 20+ 负例：缺字段/非法结构/场景数/键集/枚举/不变量/时点形状一律整段未知不补零
+  ---
+  duration_ms: 359.379968
+  type: 'test'
+  ...
+# Subtest: 非法 readout 类型与 unavailable 严格门同样整段未知，不把不可用写成通过
+ok 21 - 非法 readout 类型与 unavailable 严格门同样整段未知，不把不可用写成通过
+  ---
+  duration_ms: 103.866704
+  type: 'test'
+  ...
+# Subtest: 既有 render 调用顺序、id 清理列表与 completeOutput/completeStatus 文案不变
+ok 22 - 既有 render 调用顺序、id 清理列表与 completeOutput/completeStatus 文案不变
+  ---
+  duration_ms: 3.697243
+  type: 'test'
+  ...
+# Subtest: readout 缺席不新增段落/请求，paper 动作按既有 remove 风格清理
+ok 23 - readout 缺席不新增段落/请求，paper 动作按既有 remove 风格清理
+  ---
+  duration_ms: 17.697308
+  type: 'test'
+  ...
+# Subtest: 纯展示源码门：无新增请求/定时器/控件/innerHTML/第二套引擎
+ok 24 - 纯展示源码门：无新增请求/定时器/控件/innerHTML/第二套引擎
+  ---
+  duration_ms: 7.909444
+  type: 'test'
+  ...
+# Subtest: 固定只读标注在所有态均写明且不出现补零/固定亏损承诺/验收通过字样
+ok 25 - 固定只读标注在所有态均写明且不出现补零/固定亏损承诺/验收通过字样
+  ---
+  duration_ms: 17.715415
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+ok 26 - 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+  ---
+  duration_ms: 668.158581
+  type: 'test'
+  ...
+# Subtest: 真实消费链：runEvidence80p 经 runCompleteWorkbench 到原完整工作台 assets 页
+ok 27 - 真实消费链：runEvidence80p 经 runCompleteWorkbench 到原完整工作台 assets 页
+  ---
+  duration_ms: 90.473982
+  type: 'test'
+  ...
+# Subtest: 合法 descriptive-only 正例：逐行明细有界展示且只写描述性投影
+ok 28 - 合法 descriptive-only 正例：逐行明细有界展示且只写描述性投影
+  ---
+  duration_ms: 4.24386
+  type: 'test'
+  ...
+# Subtest: unknown 态只显示状态与可核原因，不列逐行明细、不补零
+ok 29 - unknown 态只显示状态与可核原因，不列逐行明细、不补零
+  ---
+  duration_ms: 3.245427
+  type: 'test'
+  ...
+# Subtest: kind/schema/枚举/算术/64hex/多余键/伪造 artifactVerified 负例整段未知
+ok 30 - kind/schema/枚举/算术/64hex/多余键/伪造 artifactVerified 负例整段未知
+  ---
+  duration_ms: 182.124295
+  type: 'test'
+  ...
+# Subtest: 既有六个 render 与 completeOutput / completeStatus 文案不变
+ok 31 - 既有六个 render 与 completeOutput / completeStatus 文案不变
+  ---
+  duration_ms: 2.699956
+  type: 'test'
+  ...
+# Subtest: 纯展示源码门：无新增请求/定时器/控件/innerHTML
+ok 32 - 纯展示源码门：无新增请求/定时器/控件/innerHTML
+  ---
+  duration_ms: 2.025149
+  type: 'test'
+  ...
+# Subtest: 回执缺席时不新增段落/请求，paper 动作按既有 remove 风格清理
+ok 33 - 回执缺席时不新增段落/请求，paper 动作按既有 remove 风格清理
+  ---
+  duration_ms: 3.569554
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹与四份名单保持不变
+ok 34 - 456 文件诊断闭包、冻结指纹与四份名单保持不变
+  ---
+  duration_ms: 512.732561
+  type: 'test'
+  ...
+# Subtest: WB112-01 真实生产者回执：严格门通过，六项区别与四类成本缺项逐项只读展示
+ok 35 - WB112-01 真实生产者回执：严格门通过，六项区别与四类成本缺项逐项只读展示
+  ---
+  duration_ms: 92.022109
+  type: 'test'
+  ...
+# Subtest: WB112-02 严格门：缺字段/非法枚举/数组形状/标志位取反/criteriaHash 形状一律整段未知
+ok 36 - WB112-02 严格门：缺字段/非法枚举/数组形状/标志位取反/criteriaHash 形状一律整段未知
+  ---
+  duration_ms: 131.337785
+  type: 'test'
+  ...
+# Subtest: WB112-03 严格门接受生产者形状变体：计时覆盖三态、目标状态两态与已核验字节
+ok 37 - WB112-03 严格门接受生产者形状变体：计时覆盖三态、目标状态两态与已核验字节
+  ---
+  duration_ms: 8.412021
+  type: 'test'
+  ...
+# Subtest: WB112-04 真实渲染：acceptance 页原六段顺序不变，只追加只读明细块，仍只有一次读取
+ok 38 - WB112-04 真实渲染：acceptance 页原六段顺序不变，只追加只读明细块，仍只有一次读取
+  ---
+  duration_ms: 44.871837
+  type: 'test'
+  ...
+# Subtest: WB112-05 源码门：纯追加，既有调用/渲染顺序与 :488 回复合同逐字未动
+ok 39 - WB112-05 源码门：纯追加，既有调用/渲染顺序与 :488 回复合同逐字未动
+  ---
+  duration_ms: 1.259749
+  type: 'test'
+  ...
+# Subtest: WB112-06 只读增量不新增控件、请求、定时器或可操作监听器
+ok 40 - WB112-06 只读增量不新增控件、请求、定时器或可操作监听器
+  ---
+  duration_ms: 3.487758
+  type: 'test'
+  ...
+# Subtest: WB112-07 逐项复刻生产者形状：六项区别、四类缺项、三处 scope 与 criteriaHash 同源
+ok 41 - WB112-07 逐项复刻生产者形状：六项区别、四类缺项、三处 scope 与 criteriaHash 同源
+  ---
+  duration_ms: 0.777782
+  type: 'test'
+  ...
+# Subtest: WB112-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）
+ok 42 - WB112-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）
+  ---
+  duration_ms: 354.940961
+  type: 'test'
+  ...
+# Subtest: 真实消费链：/api/research/complete-run → research-worker → runCompleteWorkbench → buildEightPointEvidence
+ok 43 - 真实消费链：/api/research/complete-run → research-worker → runCompleteWorkbench → buildEightPointEvidence
+  ---
+  duration_ms: 55.234673
+  type: 'test'
+  ...
+# Subtest: 合法 watchJournal 经 runCompleteWorkbench 同源链产出 false 且 journal 与 CLI 一致
+ok 44 - 合法 watchJournal 经 runCompleteWorkbench 同源链产出 false 且 journal 与 CLI 一致
+  ---
+  duration_ms: 6770.183982
+  type: 'test'
+  ...
+# Subtest: 合法 watchJournal 经 buildEightPointEvidence 只读回执推导且不改既有结果
+ok 45 - 合法 watchJournal 经 buildEightPointEvidence 只读回执推导且不改既有结果
+  ---
+  duration_ms: 4.176949
+  type: 'test'
+  ...
+# Subtest: 未传 watchJournal 的默认行为与既有回执逐字一致
+ok 46 - 未传 watchJournal 的默认行为与既有回执逐字一致
+  ---
+  duration_ms: 2889.53967
+  type: 'test'
+  ...
+# Subtest: 严格门：48 条未传/非法 watchJournal 负例一律回退到既有缺口文本
+ok 47 - 严格门：48 条未传/非法 watchJournal 负例一律回退到既有缺口文本
+  ---
+  duration_ms: 43.512917
+  type: 'test'
+  ...
+# Subtest: 严格门负例经 runCompleteWorkbench 原研究入口同样 fail-closed
+ok 48 - 严格门负例经 runCompleteWorkbench 原研究入口同样 fail-closed
+  ---
+  duration_ms: 9421.58573
+  type: 'test'
+  ...
+# Subtest: CLI 六项对账门、CAS 与只读标注保持不变
+ok 49 - CLI 六项对账门、CAS 与只读标注保持不变
+  ---
+  duration_ms: 6724.060024
+  type: 'test'
+  ...
+# Subtest: 源码门：无新增 HTTP 持久化、写盘、请求、定时器、私有路径或第二套引擎
+ok 50 - 源码门：无新增 HTTP 持久化、写盘、请求、定时器、私有路径或第二套引擎
+  ---
+  duration_ms: 0.522962
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）
+ok 51 - 456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）
+  ---
+  duration_ms: 208.236586
+  type: 'test'
+  ...
+# Subtest: WB107-01 合法 accepted：4 块标题与顺序、预算/字段/固定 note 与固定标注只读展示
+ok 52 - WB107-01 合法 accepted：4 块标题与顺序、预算/字段/固定 note 与固定标注只读展示
+  ---
+  duration_ms: 107.520051
+  type: 'test'
+  ...
+# Subtest: WB107-02 GET unknown 只显示「未知 · 可核原因」，不补零、不写 accepted 结论
+ok 53 - WB107-02 GET unknown 只显示「未知 · 可核原因」，不补零、不写 accepted 结论
+  ---
+  duration_ms: 10.958249
+  type: 'test'
+  ...
+# Subtest: WB107-03 I03 六类拒绝逐项只读展示，且不改变原审定/准入判定
+ok 54 - WB107-03 I03 六类拒绝逐项只读展示，且不改变原审定/准入判定
+  ---
+  duration_ms: 69.526468
+  type: 'test'
+  ...
+# Subtest: WB107-04 严格门：多余键/白名单/枚举/算术/固定 note 串伪造一律整段未知
+ok 55 - WB107-04 严格门：多余键/白名单/枚举/算术/固定 note 串伪造一律整段未知
+  ---
+  duration_ms: 11.968802
+  type: 'test'
+  ...
+# Subtest: WB107-05 条件 push：旧回执/旧客户端不新增块，字段存在时恰好追加第 4 块
+ok 56 - WB107-05 条件 push：旧回执/旧客户端不新增块，字段存在时恰好追加第 4 块
+  ---
+  duration_ms: 18.788252
+  type: 'test'
+  ...
+# Subtest: WB107-06 纯函数与源码门：无请求/定时器/控件/innerHTML，既有接线逐字未动
+ok 57 - WB107-06 纯函数与源码门：无请求/定时器/控件/innerHTML，既有接线逐字未动
+  ---
+  duration_ms: 1.407993
+  type: 'test'
+  ...
+# Subtest: WB107-07 真实消费链 createModelTools：仍只有一次明确模型调用、控件数 5
+ok 58 - WB107-07 真实消费链 createModelTools：仍只有一次明确模型调用、控件数 5
+  ---
+  duration_ms: 89.199865
+  type: 'test'
+  ...
+# Subtest: WB107-08 既有 3 块标题、顺序与文案逐字不变
+ok 59 - WB107-08 既有 3 块标题、顺序与文案逐字不变
+  ---
+  duration_ms: 20.452341
+  type: 'test'
+  ...
+# Subtest: WB107-09 指纹与四名单冻结（显式 V6_BO 根，不使用 cwd）
+ok 60 - WB107-09 指纹与四名单冻结（显式 V6_BO 根，不使用 cwd）
+  ---
+  duration_ms: 808.354033
+  type: 'test'
+  ...
+# Subtest: B09 shared comparison receipt remains isolated across concurrent and cached callers
+ok 61 - B09 shared comparison receipt remains isolated across concurrent and cached callers
+  ---
+  duration_ms: 260.122823
+  type: 'test'
+  ...
+# Subtest: B06 sector coverage excludes ambiguous identities and refuses contradictory universe
+ok 62 - B06 sector coverage excludes ambiguous identities and refuses contradictory universe
+  ---
+  duration_ms: 9.487111
+  type: 'test'
+  ...
+# Subtest: L19 indicative auction consumer preserves identity, integer clocks and original arithmetic
+ok 63 - L19 indicative auction consumer preserves identity, integer clocks and original arithmetic
+  ---
+  duration_ms: 28.304018
+  type: 'test'
+  ...
+# Subtest: L11 visible withdrawal fences the earlier board in the original decision-sector snapshot
+ok 64 - L11 visible withdrawal fences the earlier board in the original decision-sector snapshot
+  ---
+  duration_ms: 7.491252
+  type: 'test'
+  ...
+# Subtest: L13 funds-mode declarations cannot promote simulation/import into current strategy input
+ok 65 - L13 funds-mode declarations cannot promote simulation/import into current strategy input
+  ---
+  duration_ms: 2.085965
+  type: 'test'
+  ...
+# Subtest: L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote
+ok 66 - L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote
+  ---
+  duration_ms: 6.813641
+  type: 'test'
+  ...
+# Subtest: B21 review rotation counts chronological distinct sessions, not duplicate dates
+ok 67 - B21 review rotation counts chronological distinct sessions, not duplicate dates
+  ---
+  duration_ms: 1.095852
+  type: 'test'
+  ...
+# Subtest: L02 anomaly nomination rejects explicit nonmarket price alias while preserving independent funds
+ok 68 - L02 anomaly nomination rejects explicit nonmarket price alias while preserving independent funds
+  ---
+  duration_ms: 8.118359
+  type: 'test'
+  ...
+# Subtest: B17 environment sample dimensions cannot exceed the modeled denominator
+ok 69 - B17 environment sample dimensions cannot exceed the modeled denominator
+  ---
+  duration_ms: 5.647032
+  type: 'test'
+  ...
+# Subtest: B11 original fourteen reuse groups cannot be inflated with an orphan group
+ok 70 - B11 original fourteen reuse groups cannot be inflated with an orphan group
+  ---
+  duration_ms: 83.737491
+  type: 'test'
+  ...
+# Subtest: A27 monitor discovery refuses frozen array accessors before they can poison identity cache
+ok 71 - A27 monitor discovery refuses frozen array accessors before they can poison identity cache
+  ---
+  duration_ms: 10.477734
+  type: 'test'
+  ...
+# Subtest: 纸面入账不能省略明确的封板、停牌、过期和冲突证据
+ok 72 - 纸面入账不能省略明确的封板、停牌、过期和冲突证据
+  ---
+  duration_ms: 4571.361886
+  type: 'test'
+  ...
+# [{"patch":{"atUpperLimit":true},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"atLowerLimit":true},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"limitUpPrice":10},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"limitDownPrice":10},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"stale":true},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"complete":false},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"quoteFreshness":"stale"},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"status":"suspended"},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"price":11},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"price":9},"status":400,"cash":2005,"events":0,"unchanged":true},{"patch":{"suspended":true},"status":400,"cash":2005,"events":0,"unchanged":true}]
+# Subtest: 部分买入的剩余冻结款必须含真实费用，限价全成和同单当日佣金可用
+ok 73 - 部分买入的剩余冻结款必须含真实费用，限价全成和同单当日佣金可用
+  ---
+  duration_ms: 4682.923544
+  type: 'test'
+  ...
+# [{"id":"short","status":400,"unchanged":true,"cash":2005,"remaining":200,"reserved":2005,"reasons":[]},{"id":"exact","status":200,"unchanged":false,"cash":1005,"remaining":100,"reserved":1005,"reasons":[]},{"id":"entire","status":200,"unchanged":false,"cash":0,"remaining":0,"reserved":0,"reasons":[]},{"id":"daily","status":200,"unchanged":false,"cash":1000,"remaining":100,"reserved":1000,"reasons":[]}]
+# Subtest: 连续分笔按股数增量收费，既不重复冻结本单也不占用另一单的余额
+ok 74 - 连续分笔按股数增量收费，既不重复冻结本单也不占用另一单的余额
+  ---
+  duration_ms: 4320.367145
+  type: 'test'
+  ...
+# {"second":400,"unchanged":true,"cash":3010,"reserved":3010,"reasons":[]}
+# Subtest: 80.d/80.e projections are consumed by the original workbench receipt under a legal contract
+ok 75 - 80.d/80.e projections are consumed by the original workbench receipt under a legal contract
+  ---
+  duration_ms: 1613.452722
+  type: 'test'
+  ...
+# Subtest: absent cells/evaluations remain unknown-not-supplied / pending-owner-ruling
+ok 76 - absent cells/evaluations remain unknown-not-supplied / pending-owner-ruling
+  ---
+  duration_ms: 625.443046
+  type: 'test'
+  ...
+# Subtest: existing finalEvaluation80 keys retain their exact order and values
+ok 77 - existing finalEvaluation80 keys retain their exact order and values
+  ---
+  duration_ms: 1233.355189
+  type: 'test'
+  ...
+# Subtest: forged and negative cells never fabricate evaluated rows or supplied evidence
+ok 78 - forged and negative cells never fabricate evaluated rows or supplied evidence
+  ---
+  duration_ms: 455.180106
+  type: 'test'
+  ...
+# Subtest: a legitimate descriptive cell stays descriptive and never becomes an evaluated strategy
+ok 79 - a legitimate descriptive cell stays descriptive and never becomes an evaluated strategy
+  ---
+  duration_ms: 398.503532
+  type: 'test'
+  ...
+# Subtest: an unverifiable formation is downgraded to unknown with a verifiable reason
+ok 80 - an unverifiable formation is downgraded to unknown with a verifiable reason
+  ---
+  duration_ms: 616.031036
+  type: 'test'
+  ...
+# Subtest: both trees keep the 456-file diagnostic closure and the original fingerprint
+ok 81 - both trees keep the 456-file diagnostic closure and the original fingerprint
+  ---
+  duration_ms: 890.453202
+  type: 'test'
+  ...
+# Subtest: real consumer chain: the diff is wired into finalEvaluation80 on the original research receipt
+ok 82 - real consumer chain: the diff is wired into finalEvaluation80 on the original research receipt
+  ---
+  duration_ms: 1133.119109
+  type: 'test'
+  ...
+# Subtest: legal positive case: real original ledger diff is a strictly allowlisted read-only descriptive receipt
+ok 83 - legal positive case: real original ledger diff is a strictly allowlisted read-only descriptive receipt
+  ---
+  duration_ms: 879.608445
+  type: 'test'
+  ...
+# Subtest: forged each-field negatives: whole block becomes unknown with a verifiable reason, no zero-fill
+ok 84 - forged each-field negatives: whole block becomes unknown with a verifiable reason, no zero-fill
+  ---
+  duration_ms: 12998.472257
+  type: 'test'
+  ...
+# Subtest: fail-closed: unreadable originals and real mutated ledger fixtures never become consistent-descriptive
+ok 85 - fail-closed: unreadable originals and real mutated ledger fixtures never become consistent-descriptive
+  ---
+  duration_ms: 1999.384006
+  type: 'test'
+  ...
+# Subtest: existing finalEvaluation80 fields and the exact key order are unaffected by the new readout
+ok 86 - existing finalEvaluation80 fields and the exact key order are unaffected by the new readout
+  ---
+  duration_ms: 717.038342
+  type: 'test'
+  ...
+# Subtest: 456-file diagnostic closure, frozen fingerprint and the four name lists stay unchanged
+ok 87 - 456-file diagnostic closure, frozen fingerprint and the four name lists stay unchanged
+  ---
+  duration_ms: 171.116566
+  type: 'test'
+  ...
+# Subtest: 1·真实消费链合法涨停/跌停/炸板/连续板/中性：7键逐值与改前逐字一致
+ok 88 - 1·真实消费链合法涨停/跌停/炸板/连续板/中性：7键逐值与改前逐字一致
+  ---
+  duration_ms: 116.142672
+  type: 'test'
+  ...
+# Subtest: 2·真实消费链 18 负例：非法输入早退与越界抛错改前/改后不变
+ok 89 - 2·真实消费链 18 负例：非法输入早退与越界抛错改前/改后不变
+  ---
+  duration_ms: 115.480681
+  type: 'test'
+  ...
+# Subtest: 3·源码门：三处 isLimitUp/isLimitDown 调用复用与函数合同逐字保留
+ok 90 - 3·源码门：三处 isLimitUp/isLimitDown 调用复用与函数合同逐字保留
+  ---
+  duration_ms: 1.505202
+  type: 'test'
+  ...
+# Subtest: 4·源码门：无手写比较回归、无本地重定义、无新增引擎/端点/控件
+ok 91 - 4·源码门：无手写比较回归、无本地重定义、无新增引擎/端点/控件
+  ---
+  duration_ms: 0.591483
+  type: 'test'
+  ...
+# Subtest: 5·镜像与禁改门：V6_WEB/HEAD 逐字一致、涨跌停规则模块未被改动
+ok 92 - 5·镜像与禁改门：V6_WEB/HEAD 逐字一致、涨跌停规则模块未被改动
+  ---
+  duration_ms: 25.174422
+  type: 'test'
+  ...
+# Subtest: 6·闭包与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）
+ok 93 - 6·闭包与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）
+  ---
+  duration_ms: 633.499349
+  type: 'test'
+  ...
+# Subtest: 7·严格门真实签名与整数分返回语义（非放宽门）
+ok 94 - 7·严格门真实签名与整数分返回语义（非放宽门）
+  ---
+  duration_ms: 0.542978
+  type: 'test'
+  ...
+# Subtest: 8·真实消费链路径门：既有导出/投影/回填/CLI 消费者均未被绕开
+ok 95 - 8·真实消费链路径门：既有导出/投影/回填/CLI 消费者均未被绕开
+  ---
+  duration_ms: 0.784201
+  type: 'test'
+  ...
+# Subtest: 1·合法五类原因：L2 既有漂移 detail 内逐项 code/scope/evidence/factorIds/meaning 只读明细
+ok 96 - 1·合法五类原因：L2 既有漂移 detail 内逐项 code/scope/evidence/factorIds/meaning 只读明细
+  ---
+  duration_ms: 57.976826
+  type: 'test'
+  ...
+# Subtest: 2·非法 code / 缺字段 / 超长数组 / status 取反 / 标志位取反：整段未知 · 可核原因，不补零
+ok 97 - 2·非法 code / 缺字段 / 超长数组 / status 取反 / 标志位取反：整段未知 · 可核原因，不补零
+  ---
+  duration_ms: 5.511378
+  type: 'test'
+  ...
+# Subtest: 3·门不符时 L2 不新增明细：details 标题序列、table 数与整树文本与 HEAD 逐字一致
+ok 98 - 3·门不符时 L2 不新增明细：details 标题序列、table 数与整树文本与 HEAD 逐字一致
+  ---
+  duration_ms: 6.138793
+  type: 'test'
+  ...
+# Subtest: 4·真实消费链 buildGovernance → intelligence-research → L2 逐项明细
+ok 99 - 4·真实消费链 buildGovernance → intelligence-research → L2 逐项明细
+  ---
+  duration_ms: 36.369096
+  type: 'test'
+  ...
+# Subtest: 5·源码门：纯追加、既有调用与渲染顺序逐字未动、无 fetch/定时器/innerHTML/新参数
+ok 100 - 5·源码门：纯追加、既有调用与渲染顺序逐字未动、无 fetch/定时器/innerHTML/新参数
+  ---
+  duration_ms: 15.208199
+  type: 'test'
+  ...
+# Subtest: 6·指纹与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）
+ok 101 - 6·指纹与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）
+  ---
+  duration_ms: 374.767418
+  type: 'test'
+  ...
+# Subtest: 真实运行时 summary 与落盘实际输出证据一致
+ok 102 - 真实运行时 summary 与落盘实际输出证据一致
+  ---
+  duration_ms: 38.000668
+  type: 'test'
+  ...
+# Subtest: 50 行真实重放：主源缺价/超时分类、重试、备用源按 code+minute 精确补采
+ok 103 - 50 行真实重放：主源缺价/超时分类、重试、备用源按 code+minute 精确补采
+  ---
+  duration_ms: 35.434785
+  type: 'test'
+  ...
+# Subtest: 主源不拿日线冒充分钟价；备用源真实独立且缺分钟 bar 时严格 null
+ok 104 - 主源不拿日线冒充分钟价；备用源真实独立且缺分钟 bar 时严格 null
+  ---
+  duration_ms: 17.61964
+  type: 'test'
+  ...
+# Subtest: 原生涨速从真实分钟序列计算，不用日涨幅替代、不冒充交易所原生字段
+ok 105 - 原生涨速从真实分钟序列计算，不用日涨幅替代、不冒充交易所原生字段
+  ---
+  duration_ms: 145.33365
+  type: 'test'
+  ...
+# Subtest: R17 评分校验器：无真实带分事件不下结论，有事件才逐因子求和
+ok 106 - R17 评分校验器：无真实带分事件不下结论，有事件才逐因子求和
+  ---
+  duration_ms: 0.469797
+  type: 'test'
+  ...
+# Subtest: 缺页同页补回与去重：真实盘后重复采样 50 根按值去重
+ok 107 - 缺页同页补回与去重：真实盘后重复采样 50 根按值去重
+  ---
+  duration_ms: 59.542879
+  type: 'test'
+  ...
+# Subtest: 盘中 8 项逐项实际输出：集合竞价/原生涨速/评分/主备条件如实保留
+ok 108 - 盘中 8 项逐项实际输出：集合竞价/原生涨速/评分/主备条件如实保留
+  ---
+  duration_ms: 18.994691
+  type: 'test'
+  ...
+# Subtest: 真实输入档案与冻结接口未变
+ok 109 - 真实输入档案与冻结接口未变
+  ---
+  duration_ms: 431.563993
+  type: 'test'
+  ...
+# Subtest: WB-124 凤凰 42 条后端契约与 22 条待指派路由真实派生、零签收
+ok 110 - WB-124 凤凰 42 条后端契约与 22 条待指派路由真实派生、零签收
+  ---
+  duration_ms: 1.285466
+  type: 'test'
+  ...
+# Subtest: WB-124 9 项真实路由指派逐条来自凤凰 API.json 且在当前 server.js 存在，13 项不臆造路由
+ok 111 - WB-124 9 项真实路由指派逐条来自凤凰 API.json 且在当前 server.js 存在，13 项不臆造路由
+  ---
+  duration_ms: 0.48488
+  type: 'test'
+  ...
+# Subtest: WB-124 接口模块严格实现六条契约：信封/缺值/时点/权限/敏感/证据
+ok 112 - WB-124 接口模块严格实现六条契约：信封/缺值/时点/权限/敏感/证据
+  ---
+  duration_ms: 4.202969
+  type: 'test'
+  ...
+# Subtest: WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台账核实
+ok 113 - WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台账核实
+  ---
+  duration_ms: 346.76489
+  type: 'test'
+  ...
+# Subtest: 真实运行时 summary 与落盘证据逐项一致
+ok 114 - 真实运行时 summary 与落盘证据逐项一致
+  ---
+  duration_ms: 465.382854
+  type: 'test'
+  ...
+# Subtest: 42 条契约逐条真实回包：六条信封契约与真实档案/行情真值
+ok 115 - 42 条契约逐条真实回包：六条信封契约与真实档案/行情真值
+  ---
+  duration_ms: 204.488855
+  type: 'test'
+  ...
+# Subtest: 9 项已指派路由实际输出：路由在 server.js 真实存在、无臆造路由
+ok 116 - 9 项已指派路由实际输出：路由在 server.js 真实存在、无臆造路由
+  ---
+  duration_ms: 187.583476
+  type: 'test'
+  ...
+# Subtest: 21 项待真实回包按原编号去重：真实证据与无源路由明确拒绝
+ok 117 - 21 项待真实回包按原编号去重：真实证据与无源路由明确拒绝
+  ---
+  duration_ms: 117.057089
+  type: 'test'
+  ...
+# Subtest: 凤凰前端接线联调：42 条逐字段核对 mismatches=0
+ok 118 - 凤凰前端接线联调：42 条逐字段核对 mismatches=0
+  ---
+  duration_ms: 0.4247
+  type: 'test'
+  ...
+# Subtest: 六条信封契约的可执行语义：拒绝、缺失、时点、权限、敏感掩码
+ok 119 - 六条信封契约的可执行语义：拒绝、缺失、时点、权限、敏感掩码
+  ---
+  duration_ms: 0.335706
+  type: 'test'
+  ...
+# Subtest: 真实分钟行情输入与冻结接口未变
+ok 120 - 真实分钟行情输入与冻结接口未变
+  ---
+  duration_ms: 241.970065
+  type: 'test'
+  ...
+# Subtest: WB109-01 真实 41 条件 × 17 行回执逐行有界展示，且请求集合/面板形状不变
+ok 121 - WB109-01 真实 41 条件 × 17 行回执逐行有界展示，且请求集合/面板形状不变
+  ---
+  duration_ms: 560.773493
+  type: 'test'
+  ...
+# Subtest: WB109-02 四状态枚举逐行通过同一严格门，counts 与 rows 逐状态自洽
+ok 122 - WB109-02 四状态枚举逐行通过同一严格门，counts 与 rows 逐状态自洽
+  ---
+  duration_ms: 71.324131
+  type: 'test'
+  ...
+# Subtest: WB109-03 顶层 17 键 / 逐行 14 键白名单、多余键与缺键一律整段待核验
+ok 123 - WB109-03 顶层 17 键 / 逐行 14 键白名单、多余键与缺键一律整段待核验
+  ---
+  duration_ms: 70.671977
+  type: 'test'
+  ...
+# Subtest: WB109-04 64hex fingerprint、范围/版本/asOf/flags 与非负安全整数严格门
+ok 124 - WB109-04 64hex fingerprint、范围/版本/asOf/flags 与非负安全整数严格门
+  ---
+  duration_ms: 406.103838
+  type: 'test'
+  ...
+# Subtest: WB109-05 128 行有界边界放行，129 行与空 rows 均不补零/不显示已就绪
+ok 125 - WB109-05 128 行有界边界放行，129 行与空 rows 均不补零/不显示已就绪
+  ---
+  duration_ms: 52.474807
+  type: 'test'
+  ...
+# Subtest: WB109-06 既有七列 gaps 段与 WB-101 worker-admission 段逐字/顺序不变
+ok 126 - WB109-06 既有七列 gaps 段与 WB-101 worker-admission 段逐字/顺序不变
+  ---
+  duration_ms: 40.375087
+  type: 'test'
+  ...
+# Subtest: WB109-07 纯展示源码门：仅追加、无请求/定时器/控件/innerHTML，剥离后与引入前版本 逐字一致
+ok 127 - WB109-07 纯展示源码门：仅追加、无请求/定时器/控件/innerHTML，剥离后与引入前版本 逐字一致
+  ---
+  duration_ms: 221.735754
+  type: 'test'
+  ...
+# Subtest: WB109-08 真实消费者链与既有三项 dtl facts/notice 不被rows段改写
+ok 128 - WB109-08 真实消费者链与既有三项 dtl facts/notice 不被rows段改写
+  ---
+  duration_ms: 31.36747
+  type: 'test'
+  ...
+# Subtest: WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 process.cwd()）
+ok 129 - WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 process.cwd()）
+  ---
+  duration_ms: 678.308755
+  type: 'test'
+  ...
+# Subtest: WB104-01 合法 POST 任务 accepted：只投影 budgetMs 与固定 I01/I02 标注，与既有合同一致
+ok 130 - WB104-01 合法 POST 任务 accepted：只投影 budgetMs 与固定 I01/I02 标注，与既有合同一致
+  ---
+  duration_ms: 6.263002
+  type: 'test'
+  ...
+# Subtest: WB104-02 I03 六类拒绝逐项复刻既有合同 reason/unknownFields/field，且不改 HTTP 判定
+ok 131 - WB104-02 I03 六类拒绝逐项复刻既有合同 reason/unknownFields/field，且不改 HTTP 判定
+  ---
+  duration_ms: 3.691873
+  type: 'test'
+  ...
+# Subtest: WB104-03 四个既有 POST 动作各得一份只读回执，回复其余字段逐字不变、不写回上游结果
+ok 132 - WB104-03 四个既有 POST 动作各得一份只读回执，回复其余字段逐字不变、不写回上游结果
+  ---
+  duration_ms: 13.404224
+  type: 'test'
+  ...
+# Subtest: WB104-04 GET 无 input → unknown 且不补零、不写 accepted 结论；原有权限/方法/容量门不变
+ok 133 - WB104-04 GET 无 input → unknown 且不补零、不写 accepted 结论；原有权限/方法/容量门不变
+  ---
+  duration_ms: 2.718367
+  type: 'test'
+  ...
+# Subtest: WB104-05 严格门：多余键/伪造状态/伪造预算/伪造 note/伪造 reason 一律退回未知
+ok 134 - WB104-05 严格门：多余键/伪造状态/伪造预算/伪造 note/伪造 reason 一律退回未知
+  ---
+  duration_ms: 4.598196
+  type: 'test'
+  ...
+# Subtest: WB104-06 createResearchTaskSchema 配置非法返回 null → fail-closed unknown，且不影响 200 判定
+ok 135 - WB104-06 createResearchTaskSchema 配置非法返回 null → fail-closed unknown，且不影响 200 判定
+  ---
+  duration_ms: 1.239187
+  type: 'test'
+  ...
+# Subtest: WB104-07 纯函数：同输入同输出、不改入参、exports 只追加一个函数且不新增端点
+ok 136 - WB104-07 纯函数：同输入同输出、不改入参、exports 只追加一个函数且不新增端点
+  ---
+  duration_ms: 1.820578
+  type: 'test'
+  ...
+# Subtest: WB104-08 源码门：硬编码声明式配置、无新请求/定时器/控件/innerHTML，正式门逐字未动
+ok 137 - WB104-08 源码门：硬编码声明式配置、无新请求/定时器/控件/innerHTML，正式门逐字未动
+  ---
+  duration_ms: 3.989053
+  type: 'test'
+  ...
+# Subtest: WB104-09 指纹与四份名单不变实测（显式 V6_BO 根，不使用 process.cwd()）
+ok 138 - WB104-09 指纹与四份名单不变实测（显式 V6_BO 根，不使用 process.cwd()）
+  ---
+  duration_ms: 960.877006
+  type: 'test'
+  ...
+# Subtest: 真实消费链与合法 15 键投影：452 / 51 / 51、两差集、issues、固定标注原样只读回显
+ok 139 - 真实消费链与合法 15 键投影：452 / 51 / 51、两差集、issues、固定标注原样只读回显
+  ---
+  duration_ms: 60.192417
+  type: 'test'
+  ...
+# Subtest: 合法 15 键的 unknown status 仍按原件只读列示 issues，不补零、不写整段未知
+ok 140 - 合法 15 键的 unknown status 仍按原件只读列示 issues，不补零、不写整段未知
+  ---
+  duration_ms: 19.788024
+  type: 'test'
+  ...
+# Subtest: unknown 10 键形状逐项过门：整段未知保留可核原因，不补零、不伪造差集一致
+ok 141 - unknown 10 键形状逐项过门：整段未知保留可核原因，不补零、不伪造差集一致
+  ---
+  duration_ms: 19.961787
+  type: 'test'
+  ...
+# Subtest: 缺字段 / 非法值 / 数组形状 / 标志位取反 / 两种 status 负例：整段未知且门不符不补零
+ok 142 - 缺字段 / 非法值 / 数组形状 / 标志位取反 / 两种 status 负例：整段未知且门不符不补零
+  ---
+  duration_ms: 752.796052
+  type: 'test'
+  ...
+# Subtest: 源码门：纯追加、既有调用与渲染顺序逐字未动、无请求/定时器/innerHTML/新参数
+ok 143 - 源码门：纯追加、既有调用与渲染顺序逐字未动、无请求/定时器/innerHTML/新参数
+  ---
+  duration_ms: 65.562026
+  type: 'test'
+  ...
+# Subtest: 命名导出可独立调用；456 闭包、固定指纹、四份名单与 25 文件源码清单零代价
+ok 144 - 命名导出可独立调用；456 闭包、固定指纹、四份名单与 25 文件源码清单零代价
+  ---
+  duration_ms: 637.050037
+  type: 'test'
+  ...
+# Subtest: 真实 CLI 执行链：walk-forward-v2 合法输入产出引擎原始回执
+ok 145 - 真实 CLI 执行链：walk-forward-v2 合法输入产出引擎原始回执
+  ---
+  duration_ms: 268.139199
+  type: 'test'
+  ...
+# Subtest: Object.hasOwn 模式门与用法提示：非法 mode/缺 file 一律 fail-closed
+ok 146 - Object.hasOwn 模式门与用法提示：非法 mode/缺 file 一律 fail-closed
+  ---
+  duration_ms: 2000.121698
+  type: 'test'
+  ...
+# Subtest: 既有 Array.isArray(payload.stocks) 门：缺/非数组/空 stocks 一律 fail-closed
+ok 147 - 既有 Array.isArray(payload.stocks) 门：缺/非数组/空 stocks 一律 fail-closed
+  ---
+  duration_ms: 790.978994
+  type: 'test'
+  ...
+# Subtest: 非法 JSON / 空文件 / 不存在文件不得产出回执
+ok 148 - 非法 JSON / 空文件 / 不存在文件不得产出回执
+  ---
+  duration_ms: 1133.447275
+  type: 'test'
+  ...
+# Subtest: 引擎参数门逐项保持不包装、不预填默认值
+ok 149 - 引擎参数门逐项保持不包装、不预填默认值
+  ---
+  duration_ms: 2481.532231
+  type: 'test'
+  ...
+# Subtest: 既有 7 个模式键/顺序/行为逐字不变，仅追加模式
+ok 150 - 既有 7 个模式键/顺序/行为逐字不变，仅追加模式
+  ---
+  duration_ms: 1006.949069
+  type: 'test'
+  ...
+# Subtest: 源码门：唯一 require、无新引擎/认证字段/写盘/定时器/端点
+ok 151 - 源码门：唯一 require、无新引擎/认证字段/写盘/定时器/端点
+  ---
+  duration_ms: 0.420694
+  type: 'test'
+  ...
+# Subtest: 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+ok 152 - 456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变
+  ---
+  duration_ms: 206.466198
+  type: 'test'
+  ...
+# Subtest: 真实业务链产出的五键投影：形状、算术与一致性口径先于接线核实
+ok 153 - 真实业务链产出的五键投影：形状、算术与一致性口径先于接线核实
+  ---
+  duration_ms: 167.441134
+  type: 'test'
+  ...
+# Subtest: 合法正例：五键纯投影按原件只读展示，不列收益排名、不产出晋级/交易/通知结论
+ok 154 - 合法正例：五键纯投影按原件只读展示，不列收益排名、不产出晋级/交易/通知结论
+  ---
+  duration_ms: 31.582782
+  type: 'test'
+  ...
+# Subtest: 既有渲染顺序不变，非 integrated 报告不新增段落
+ok 155 - 既有渲染顺序不变，非 integrated 报告不新增段落
+  ---
+  duration_ms: 24.081886
+  type: 'test'
+  ...
+# Subtest: 64hex / 算术 / 白名单 / 多余键 / 排名伪造等负例：整段未知且可核，不补零、不列明细
+ok 156 - 64hex / 算术 / 白名单 / 多余键 / 排名伪造等负例：整段未知且可核，不补零、不列明细
+  ---
+  duration_ms: 591.220267
+  type: 'test'
+  ...
+# Subtest: 新增段落为纯投影：不含请求、定时器、可操作控件、innerHTML 或结论派生
+ok 157 - 新增段落为纯投影：不含请求、定时器、可操作控件、innerHTML 或结论派生
+  ---
+  duration_ms: 105.849732
+  type: 'test'
+  ...
+# Subtest: 接线点：纯追加一段 details 只读段，既有调用、渲染顺序与文案与 HEAD 逐字一致
+ok 158 - 接线点：纯追加一段 details 只读段，既有调用、渲染顺序与文案与 HEAD 逐字一致
+  ---
+  duration_ms: 1.920793
+  type: 'test'
+  ...
+# Subtest: 严格门与面板均为独立可导入的命名导出纯投影，且新段无请求、定时器、控件或新参数
+ok 159 - 严格门与面板均为独立可导入的命名导出纯投影，且新段无请求、定时器、控件或新参数
+  ---
+  duration_ms: 0.639753
+  type: 'test'
+  ...
+# Subtest: 真实消费链：原 renderRiskWorkbench 的 updateReadout 以同一 report 追加本段
+ok 160 - 真实消费链：原 renderRiskWorkbench 的 updateReadout 以同一 report 追加本段
+  ---
+  duration_ms: 40.718388
+  type: 'test'
+  ...
+# Subtest: 合法逐项明细：门放行并原样保留键、值、错误与来源，null 不补零
+ok 161 - 合法逐项明细：门放行并原样保留键、值、错误与来源，null 不补零
+  ---
+  duration_ms: 2.38411
+  type: 'test'
+  ...
+# Subtest: 合法 observationHealth / authorityChecks 逐行明细与 accountChecks、accountErrors 一致
+ok 162 - 合法 observationHealth / authorityChecks 逐行明细与 accountChecks、accountErrors 一致
+  ---
+  duration_ms: 2.552104
+  type: 'test'
+  ...
+# Subtest: 负例：缺字段、非法枚举、时点形状、标志位取反、数组形状一律整段未知且可核
+ok 163 - 负例：缺字段、非法枚举、时点形状、标志位取反、数组形状一律整段未知且可核
+  ---
+  duration_ms: 9.284481
+  type: 'test'
+  ...
+# Subtest: 可选 system 明细缺失时保留空段但不补零、不代入其它字段
+ok 164 - 可选 system 明细缺失时保留空段但不补零、不代入其它字段
+  ---
+  duration_ms: 2.526204
+  type: 'test'
+  ...
+# Subtest: 闭包 456 文件与四份名单冻结，落点在 IN 闭包之外（显式 ROOT）
+ok 165 - 闭包 456 文件与四份名单冻结，落点在 IN 闭包之外（显式 ROOT）
+  ---
+  duration_ms: 193.825771
+  type: 'test'
+  ...
+# Subtest: 真实消费链与合法 observed 正例：逐行计时拆分及问题分组只读展示，不认证、不新增 IO
+ok 166 - 真实消费链与合法 observed 正例：逐行计时拆分及问题分组只读展示，不认证、不新增 IO
+  ---
+  duration_ms: 717.669878
+  type: 'test'
+  ...
+# Subtest: 三态逐态回显：not-observed / invalid-evidence 不补造 hooks 行，observed 才逐行展示
+ok 167 - 三态逐态回显：not-observed / invalid-evidence 不补造 hooks 行，observed 才逐行展示
+  ---
+  duration_ms: 98.504762
+  type: 'test'
+  ...
+# Subtest: 严格门逐项复刻 projectTimingBreakdown / projectRuntimeIssues 口径：任一不符整段未知
+ok 168 - 严格门逐项复刻 projectTimingBreakdown / projectRuntimeIssues 口径：任一不符整段未知
+  ---
+  duration_ms: 804.191478
+  type: 'test'
+  ...
+# Subtest: stamp 去重键未改；既有文案、渲染顺序、publicationGate 与 scheduleGate 不变
+ok 169 - stamp 去重键未改；既有文案、渲染顺序、publicationGate 与 scheduleGate 不变
+  ---
+  duration_ms: 23.943423
+  type: 'test'
+  ...
+# Subtest: 纯投影源码门：新增段无请求、定时器、控件、副作用，且严格形状常量齐备
+ok 170 - 纯投影源码门：新增段无请求、定时器、控件、副作用，且严格形状常量齐备
+  ---
+  duration_ms: 0.687887
+  type: 'test'
+  ...
+# Subtest: 诊断实现指纹 456 文件与四份名单冻结
+ok 171 - 诊断实现指纹 456 文件与四份名单冻结
+  ---
+  duration_ms: 173.88806
+  type: 'test'
+  ...
+# Subtest: C5-01 真实消费链 buildSystemReadiness → projectReadinessDiagnostics → readinessText 逐项只读描述
+ok 172 - C5-01 真实消费链 buildSystemReadiness → projectReadinessDiagnostics → readinessText 逐项只读描述
+  ---
+  duration_ms: 71.797966
+  type: 'test'
+  ...
+# Subtest: C5-02 合法投影逐项文本精确一致、可重复且不改变投影
+ok 173 - C5-02 合法投影逐项文本精确一致、可重复且不改变投影
+  ---
+  duration_ms: 30.659655
+  type: 'test'
+  ...
+# Subtest: C5-03 需求映射 22 例负例：缺字段/非法枚举/完成率非 null/分母非 null 一律不追加
+ok 174 - C5-03 需求映射 22 例负例：缺字段/非法枚举/完成率非 null/分母非 null 一律不追加
+  ---
+  duration_ms: 15.595622
+  type: 'test'
+  ...
+# Subtest: C5-04 本地回执 19 例负例：计数矛盾/时点倒置/数组形状一律不追加
+ok 175 - C5-04 本地回执 19 例负例：计数矛盾/时点倒置/数组形状一律不追加
+  ---
+  duration_ms: 15.158757
+  type: 'test'
+  ...
+# Subtest: C5-05 缺口计数与 observed 门 10 例负例；合法组合仍能追加
+ok 176 - C5-05 缺口计数与 observed 门 10 例负例；合法组合仍能追加
+  ---
+  duration_ms: 72.608034
+  type: 'test'
+  ...
+# Subtest: C5-06 源码门：纯追加、既有串前缀逐字不变、两处调用点与函数签名不变
+ok 177 - C5-06 源码门：纯追加、既有串前缀逐字不变、两处调用点与函数签名不变
+  ---
+  duration_ms: 19.426994
+  type: 'test'
+  ...
+# Subtest: C5-07 闭包与四名单冻结（显式 ROOT，不使用 cwd）
+ok 178 - C5-07 闭包与四名单冻结（显式 ROOT，不使用 cwd）
+  ---
+  duration_ms: 193.23333
+  type: 'test'
+  ...
+# Subtest: C5-08 HTML 内联 <script> 块语法校验
+ok 179 - C5-08 HTML 内联 <script> 块语法校验
+  ---
+  duration_ms: 84.410345
+  type: 'test'
+  ...
+# Subtest: WB106-01 合法 observed 投影 + 两状态各三态/null 共 16 组，追加文本存在且状态正确
+ok 180 - WB106-01 合法 observed 投影 + 两状态各三态/null 共 16 组，追加文本存在且状态正确
+  ---
+  duration_ms: 19.095794
+  type: 'test'
+  ...
+# Subtest: WB106-02 既有返回串前缀逐字不变：HEAD 版同输入输出恰为前缀
+ok 181 - WB106-02 既有返回串前缀逐字不变：HEAD 版同输入输出恰为前缀
+  ---
+  duration_ms: 92.459342
+  type: 'test'
+  ...
+# Subtest: WB106-03 projection.status 非 observed 一律不追加
+ok 182 - WB106-03 projection.status 非 observed 一律不追加
+  ---
+  duration_ms: 10.888929
+  type: 'test'
+  ...
+# Subtest: WB106-04 trace 缺失 / 形状非法一律不追加，且不补零或写计数
+ok 183 - WB106-04 trace 缺失 / 形状非法一律不追加，且不补零或写计数
+  ---
+  duration_ms: 19.860076
+  type: 'test'
+  ...
+# Subtest: WB106-05 total<=0 / 摘要为空 / 异常分支逐字不动返回 null
+ok 184 - WB106-05 total<=0 / 摘要为空 / 异常分支逐字不动返回 null
+  ---
+  duration_ms: 8.381668
+  type: 'test'
+  ...
+# Subtest: WB106-06 伪造状态不写成正常、invalid-evidence 写证据非法、无认证/送达/健康/成功结论
+ok 185 - WB106-06 伪造状态不写成正常、invalid-evidence 写证据非法、无认证/送达/健康/成功结论
+  ---
+  duration_ms: 5.226371
+  type: 'test'
+  ...
+# Subtest: WB106-07 源码门：纯追加，无新 import/fetch/定时器/控件/innerHTML/DOM/请求/新参数
+ok 186 - WB106-07 源码门：纯追加，无新 import/fetch/定时器/控件/innerHTML/DOM/请求/新参数
+  ---
+  duration_ms: 37.831555
+  type: 'test'
+  ...
+# Subtest: WB106-08 HTML 内联脚本语法校验：两个 <script> 块均通过 node --check
+ok 187 - WB106-08 HTML 内联脚本语法校验：两个 <script> 块均通过 node --check
+  ---
+  duration_ms: 240.010739
+  type: 'test'
+  ...
+# Subtest: WB106-09 真实消费者链：buildSystemReadiness → projectReadinessDiagnostics → readinessText
+ok 188 - WB106-09 真实消费者链：buildSystemReadiness → projectReadinessDiagnostics → readinessText
+  ---
+  duration_ms: 64.407208
+  type: 'test'
+  ...
+# Subtest: WB106-10 诊断实现指纹与 456 文件名单不变
+ok 189 - WB106-10 诊断实现指纹与 456 文件名单不变
+  ---
+  duration_ms: 402.424482
+  type: 'test'
+  ...
+# Subtest: 1·真实消费链：tshare 经两条四池映射与逐字段挑选到达逐股只读明细
+ok 190 - 1·真实消费链：tshare 经两条四池映射与逐字段挑选到达逐股只读明细
+  ---
+  duration_ms: 25.455885
+  type: 'test'
+  ...
+# Subtest: 2·严格门负例：缺失/非法/零/负 tshare 不补零、不拿流通市值代入
+ok 191 - 2·严格门负例：缺失/非法/零/负 tshare 不补零、不拿流通市值代入
+  ---
+  duration_ms: 13.493086
+  type: 'test'
+  ...
+# Subtest: 3·源码门：五处逐字段挑选纯追加，既有字段与正式阈值逐字保留
+ok 192 - 3·源码门：五处逐字段挑选纯追加，既有字段与正式阈值逐字保留
+  ---
+  duration_ms: 34.460853
+  type: 'test'
+  ...
+# Subtest: 4·口径边界：总市值与流通市值两条独立口径，固定标注且不作为准入
+ok 193 - 4·口径边界：总市值与流通市值两条独立口径，固定标注且不作为准入
+  ---
+  duration_ms: 0.339361
+  type: 'test'
+  ...
+# Subtest: 5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete
+ok 194 - 5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete
+  ---
+  duration_ms: 584.421144
+  type: 'test'
+  ...
+# Subtest: 同一档案的市值偏好仅标注，区间外不移除，跨界显示不被两位小数掩盖
+ok 195 - 同一档案的市值偏好仅标注，区间外不移除，跨界显示不被两位小数掩盖
+  ---
+  duration_ms: 7.922497
+  type: 'test'
+  ...
+# Subtest: 174 项逐项裁定提交：编号一致、零正式签收、不重复开发
+ok 196 - 174 项逐项裁定提交：编号一致、零正式签收、不重复开发
+  ---
+  duration_ms: 2.073507
+  type: 'test'
+  ...
+# Subtest: 4 项正式签收登记：只提交登记，不擅自正式签收
+ok 197 - 4 项正式签收登记：只提交登记，不擅自正式签收
+  ---
+  duration_ms: 0.562709
+  type: 'test'
+  ...
+# Subtest: 剩余 106 项逐项更新：18 项真实进展、真正剩余数不虚假减少
+ok 198 - 剩余 106 项逐项更新：18 项真实进展、真正剩余数不虚假减少
+  ---
+  duration_ms: 0.845525
+  type: 'test'
+  ...
+# Subtest: 逐项更新进展与本轮两个运行时证据的真实输出一致
+ok 199 - 逐项更新进展与本轮两个运行时证据的真实输出一致
+  ---
+  duration_ms: 0.238429
+  type: 'test'
+  ...
+# Subtest: 冻结接口与本轮边界未变
+ok 200 - 冻结接口与本轮边界未变
+  ---
+  duration_ms: 204.847092
+  type: 'test'
+  ...
+# Subtest: 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+ok 201 - 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+  ---
+  duration_ms: 238.011466
+  type: 'test'
+  ...
+# Subtest: 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+ok 202 - 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+  ---
+  duration_ms: 510.334072
+  type: 'test'
+  ...
+# Subtest: 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+ok 203 - 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+  ---
+  duration_ms: 18.295947
+  type: 'test'
+  ...
+# Subtest: 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+ok 204 - 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+  ---
+  duration_ms: 51.492193
+  type: 'test'
+  ...
+# Subtest: 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+ok 205 - 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+  ---
+  duration_ms: 0.352602
+  type: 'test'
+  ...
+# Subtest: 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+ok 206 - 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+  ---
+  duration_ms: 182.655127
+  type: 'test'
+  ...
+# Subtest: 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+ok 207 - 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+  ---
+  duration_ms: 1010.453642
+  type: 'test'
+  ...
+# Subtest: the recovery fix leaves all other Phoenix signal dependencies byte-identical
+ok 208 - the recovery fix leaves all other Phoenix signal dependencies byte-identical
+  ---
+  duration_ms: 56.898019
+  type: 'test'
+  ...
+# Subtest: 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+ok 209 - 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+  ---
+  duration_ms: 275.599267
+  type: 'test'
+  ...
+# Subtest: Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+ok 210 - Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+  ---
+  duration_ms: 662.828572
+  type: 'test'
+  ...
+# Subtest: the aligned first callback changes only the timer adapter in the frozen Phoenix server
+ok 211 - the aligned first callback changes only the timer adapter in the frozen Phoenix server
+  ---
+  duration_ms: 129.429509
+  type: 'test'
+  ...
+# Subtest: reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+ok 212 - reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+  ---
+  duration_ms: 346.732995
+  type: 'test'
+  ...
+# Subtest: paper execution fixes retain the complete df73f623 diagnostic checkpoint
+ok 213 - paper execution fixes retain the complete df73f623 diagnostic checkpoint
+  ---
+  duration_ms: 89.29161
+  type: 'test'
+  ...
+# Subtest: WB129 阶段①：WB122 真实档案 24 只 × 389 日 = 9336 根逐根/逐日重算
+ok 214 - WB129 阶段①：WB122 真实档案 24 只 × 389 日 = 9336 根逐根/逐日重算
+  ---
+  duration_ms: 29.888318
+  type: 'test'
+  ...
+# Subtest: 真实反例 A：既有最终性门把 9336 根全部判 intraday-unfinished；纯函数修复红→绿且不降低标准
+ok 215 - 真实反例 A：既有最终性门把 9336 根全部判 intraday-unfinished；纯函数修复红→绿且不降低标准
+  ---
+  duration_ms: 96.536659
+  type: 'test'
+  ...
+# Subtest: assessArchivedBarFinality：没有输入/不适用/真正通过/失败闭合，15:10 门不放宽
+ok 216 - assessArchivedBarFinality：没有输入/不适用/真正通过/失败闭合，15:10 门不放宽
+  ---
+  duration_ms: 0.462798
+  type: 'test'
+  ...
+# Subtest: 真实反例 B：PIT 日历桥证券身份格式与真实 6 位代码冲突，无损映射后 24/24 对齐
+ok 217 - 真实反例 B：PIT 日历桥证券身份格式与真实 6 位代码冲突，无损映射后 24/24 对齐
+  ---
+  duration_ms: 6.324056
+  type: 'test'
+  ...
+# Subtest: 批次原件与首次可知时间：cash159 三根均为 late，发表日期不晚于首次观察
+ok 218 - 批次原件与首次可知时间：cash159 三根均为 late，发表日期不晚于首次观察
+  ---
+  duration_ms: 1.388683
+  type: 'test'
+  ...
+# Subtest: 389 共同交易日的 7 处长间隔：3 处由 2026 官方日历证明为合法休市，4 处覆盖外单列未知
+ok 219 - 389 共同交易日的 7 处长间隔：3 处由 2026 官方日历证明为合法休市，4 处覆盖外单列未知
+  ---
+  duration_ms: 21.595663
+  type: 'test'
+  ...
+# Subtest: 单位/复权/交易所身份/真零：688065 六根逐根 lots×100=股 与 CNY 成交额
+ok 220 - 单位/复权/交易所身份/真零：688065 六根逐根 lots×100=股 与 CNY 成交额
+  ---
+  duration_ms: 0.453364
+  type: 'test'
+  ...
+# Subtest: 名册覆盖、空集与真零三态：24 只实名册真通过，空集/真零不得冒充覆盖
+ok 221 - 名册覆盖、空集与真零三态：24 只实名册真通过，空集/真零不得冒充覆盖
+  ---
+  duration_ms: 0.208244
+  type: 'test'
+  ...
+# Subtest: 偏置样本与全集分母：5582 名册、2877 判定、24 只样本不得冒全市场
+ok 222 - 偏置样本与全集分母：5582 名册、2877 判定、24 只样本不得冒全市场
+  ---
+  duration_ms: 0.305301
+  type: 'test'
+  ...
+# Subtest: 假新鲜/旧数据撤权：50 条真实报价在 15 秒门外 stale，16 条开盘观察不得冒集合竞价
+ok 223 - 假新鲜/旧数据撤权：50 条真实报价在 15 秒门外 stale，16 条开盘观察不得冒集合竞价
+  ---
+  duration_ms: 1.363726
+  type: 'test'
+  ...
+# Subtest: 评分准入与原消费者失败单列：无私有评分原件即无分，四条消费者各自单列
+ok 224 - 评分准入与原消费者失败单列：无私有评分原件即无分，四条消费者各自单列
+  ---
+  duration_ms: 0.347223
+  type: 'test'
+  ...
+# Subtest: 三态准入：2 项真实通过、1 项不适用、27 项没有输入，关键门仍 unverified
+ok 225 - 三态准入：2 项真实通过、1 项不适用、27 项没有输入，关键门仍 unverified
+  ---
+  duration_ms: 2.098134
+  type: 'test'
+  ...
+# Subtest: 源能力谱系与许可独立：efinance/adata 同源东财，许可声明不等于授权或免费
+ok 226 - 源能力谱系与许可独立：efinance/adata 同源东财，许可声明不等于授权或免费
+  ---
+  duration_ms: 0.369707
+  type: 'test'
+  ...
+# Subtest: 冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包
+ok 227 - 冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包
+  ---
+  duration_ms: 100.708191
+  type: 'test'
+  ...
+# Subtest: 核证总入口：14 项逐项真实结果、3 个真实反例、5 个未闭合条件、只读无权限扩张
+ok 228 - 核证总入口：14 项逐项真实结果、3 个真实反例、5 个未闭合条件、只读无权限扩张
+  ---
+  duration_ms: 278.649152
+  type: 'test'
+  ...
+# Subtest: tests/workbench-cost-stress-fixture.mjs
+ok 30 - tests/workbench-cost-stress-fixture.mjs
+  ---
+  duration_ms: 103.259241
+  type: 'test'
+  ...
+1..229
+# tests 229
+# suites 0
+# pass 229
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43658.283995

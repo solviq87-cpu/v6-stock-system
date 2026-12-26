@@ -386,7 +386,7 @@ test('源能力谱系与许可独立：efinance/adata 同源东财，许可声�
 test('冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包', () => {
   const f = REPORT.frozen;
   assert.equal(f.closureFiles, 456);
-  assert.equal(f.closureFingerprint, '8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03');
+  assert.equal(f.closureFingerprint, '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
   assert.equal(f.seeds, 26);
   assert.equal(f.signalFiles, 25);
   assert.equal(f.signalStatus, 'complete');

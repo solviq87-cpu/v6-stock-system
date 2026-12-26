@@ -1,0 +1,36 @@
+[
+    {
+        "width": 390,
+        "role": "edit",
+        "banner": "live 边界：本页未接真实飞书通道，下面是完整模拟链路，不会真的发到你的飞书。接入真实系统后默认自动实发；私密信息只进私密通道，绝不进公共群，私密失败也不转公共。",
+        "visible": true,
+        "enabled": true,
+        "label": "测试推送（实发 · 二次确认）",
+        "message": "测试推送在真实系统里会真的往私密通道发一条，所以必须二次确认。\n\n当前 live 模式：将请求已知线索 /api/test-push，接不通会明确报错，不冒充已发送。",
+        "action": "确认测试（live）",
+        "writes": [],
+        "cancelledWithoutWrite": true
+    },
+    {
+        "width": 1440,
+        "role": "edit",
+        "banner": "live 边界：本页未接真实飞书通道，下面是完整模拟链路，不会真的发到你的飞书。接入真实系统后默认自动实发；私密信息只进私密通道，绝不进公共群，私密失败也不转公共。",
+        "visible": true,
+        "enabled": true,
+        "label": "测试推送（实发 · 二次确认）",
+        "message": "测试推送在真实系统里会真的往私密通道发一条，所以必须二次确认。\n\n当前 live 模式：将请求已知线索 /api/test-push，接不通会明确报错，不冒充已发送。",
+        "action": "确认测试（live）",
+        "writes": [],
+        "cancelledWithoutWrite": true
+    },
+    {
+        "width": 390,
+        "role": "view",
+        "banner": "live 边界：本页未接真实飞书通道，下面是完整模拟链路，不会真的发到你的飞书。接入真实系统后默认自动实发；私密信息只进私密通道，绝不进公共群，私密失败也不转公共。",
+        "visible": true,
+        "enabled": false,
+        "label": "测试推送（实发 · 二次确认）",
+        "writes": [],
+        "cancelledWithoutWrite": true
+    }
+]

@@ -26,7 +26,7 @@ const NEXT='  function summarizeRaw(d,maxRows){';
 // 闭包指纹含 runtime.node 版本（evolution-diagnostic-version.js manifest），
 // 冻结值对应 Node 22.23.4；闭包 456 文件内容未变时不得因本机 Node 大版本不同改常量
 // （既有机制：内容变更经裁决后一次同步测试常量，历史证据保留原值）。
-const FINGERPRINT='8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03';
+const FINGERPRINT='76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525';
 const FIXED_NOTE=' · 未观察不等于正常，不构成交易或通知依据';
 // 研发展示清理（HEAD cb9c1c71）后业务面后缀缩为「只读描述」，研发口径长标注
 // 不再进业务面；期望按现行文案同步，精确串断言强度不变。

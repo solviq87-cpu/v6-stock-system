@@ -5,7 +5,7 @@ const {runCompleteWorkbench}=require('../src/core/complete-workbench');
 const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnostic-version');
 const {declaredLeaves}=require('../src/core/strategy-registry-coverage');
 const HEX64=/^[a-f0-9]{64}$/;
-const FINGERPRINT='8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03';
+const FINGERPRINT='76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525';
 const DEFAULT_ENVIRONMENTS=['牛','熊','震荡','弱修复','强加速','退潮','流动收缩'];
 function history(n=65){return {source:'fixture',asOf:'2026-04-30',stocks:[{symbol:'000001',market:'main',volumeUnit:'shares',bars:Array.from({length:n},(_,i)=>{const p=10+i*.03;return {date:new Date(Date.UTC(2026,0,1+i)).toISOString().slice(0,10),open:p,high:p+.2,low:p-.2,close:p+.05,volume:100000,amount:1000000};})}]};}
 const EXISTING_KEYS=['schemaVersion','mode','canTrade','historyAsOf','dataFingerprint',

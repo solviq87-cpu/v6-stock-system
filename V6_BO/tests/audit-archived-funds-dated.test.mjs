@@ -261,7 +261,7 @@ test('WB115-07 源码门：无新请求/定时器/写盘/端点/控件/认证字
 test('WB115-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）',()=>{
  const m=diagnosticImplementationManifest({root:ROOT});
  assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,'8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03');
+ assert.equal(m.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
  assert.equal(m.files.some(f=>String(f.path).includes('scripts/audit-archived-funds.js')),false);
  assert.equal(m.files.some(f=>String(f.path).includes('src/core/dated-market-coverage.js')),true);
  assert.equal(SEEDS.length,26);

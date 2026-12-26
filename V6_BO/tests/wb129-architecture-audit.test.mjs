@@ -20,7 +20,7 @@ const A = require('../src/core/wb129-architecture-audit.cjs');
 
 const FROZEN = Object.freeze({
   diagnosticFiles: 456,
-  diagnosticFingerprint: '8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03',
+  diagnosticFingerprint: '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525',
   signalFiles: 25,
   signalFingerprint: 'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e',
   seeds: 26,
@@ -471,7 +471,7 @@ const legacySignal='208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c6
 const legacyDiagnostic='d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9';
 const legacyServer='896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e';
 const changedDiagnostic=['analysis.js','src/core/corporate-settlements.js',
- 'src/core/market-request-governor.js','src/core/paper-application-service.js',
+ 'src/core/market-request-governor.js','src/core/paper-application-service.js','src/core/paper-fill-evidence.js',
  'src/core/research-calendar-source.js','src/core/trading-fees.js',
  'src/core/trend-pool-order.js','src/server/repair-pattern-observation-reader.js'];
 const changedSignal=['analysis.js','server.js'];
@@ -515,4 +515,23 @@ test('reconcile the two full immutable inventories with the historical tree and 
   outside.files.find(f=>f.path.endsWith('signal-rule-manifest.js')||f.path.endsWith('evolution-diagnostic-version.js')).sha256='0'.repeat(64);
   assert.throws(()=>verify(outside),assert.AssertionError);
  }
+});
+
+// The two execution modules are the only diagnostic delta from the verified
+// second integration. Rebuild the entire intermediate manifest as well.
+test('paper execution fixes retain the complete df73f623 diagnostic checkpoint',()=>{
+ const head='df73f62398d5493ee52ef29713a7ca87aca84c94';
+ const prior='8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03';
+ const {fingerprint,...manifest}=require('../src/core/evolution-diagnostic-version').diagnosticImplementationManifest({root:BO_ROOT});
+ assert.equal(fingerprint,FROZEN.diagnosticFingerprint);
+ const files=new Set(['src/core/paper-application-service.js','src/core/paper-fill-evidence.js']);
+ manifest.files=manifest.files.map(file=>{
+  if(!files.delete(file.path))return file;
+  const original=execFileSync('git',['show',head+':V6_BO/'+file.path],{cwd:REPO_ROOT});
+  assert.notEqual(file.sha256,sha(original));
+  assert.equal(file.sha256,sha(fs.readFileSync(path.join(BO_ROOT,file.path))));
+  return {...file,sha256:sha(original),...('bytes' in file?{bytes:original.length}:{})};
+ });
+ assert.equal(files.size,0);
+ assert.equal(sha(JSON.stringify(manifest)),prior);
 });

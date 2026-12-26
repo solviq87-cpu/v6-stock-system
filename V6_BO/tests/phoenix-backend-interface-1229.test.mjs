@@ -137,7 +137,7 @@ test('WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台
   assert.match(a.autonomousResult, /外部\/真机条件单独保留/);
   const m = diagnosticImplementationManifest(ROOT);
   assert.equal(m.files.length, 456);
-  assert.equal(m.fingerprint, '8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03');
+  assert.equal(m.fingerprint, '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
   const s = buildSignalRuleSourceManifest(path.join(ROOT, 'V6_BO'));
   assert.equal(s.files.length, 25);
   assert.equal(s.fingerprint, 'c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e');

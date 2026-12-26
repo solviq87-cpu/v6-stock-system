@@ -1,0 +1,69 @@
+{
+  "width": 402,
+  "role": "view",
+  "path": "/nova/index.html#/pulse/stock",
+  "browser": "156.0.8078.79",
+  "errors": [],
+  "calls": [
+    "/api/search",
+    "/api/kline",
+    "/api/kline",
+    "/api/kline"
+  ],
+  "blocked": [],
+  "periods": [
+    {
+      "period": "day",
+      "candles": 5,
+      "meta": "历史记录 · 待核验 · 复权口径待核验 · 原取得时点未知 · 日线学习资格 不符合 · 成交额口径待核验 · 已到当前档案起点",
+      "chart": "历史价格（元）\nMA 5 / 10 / 20 根\n阳线 / 阴线 / 平价 · 沿当前配色\n1,395.02\n1,416.42\n1,437.81\n1,459.21\n1,480.60\n2026-11-02\n2026-11-04\n2026-11-06\n历史观测\n2026-11-06\n5 / 5\n开盘\n1,450.00\n最高\n1,457.72\n最低\n1,436.00\n收盘\n1,453.00\n前收\n未知\n涨跌额\n未知\n涨跌幅\n未知\n振幅\n未知\n成交量\n未知\n\n证券、复权口径或原取得时点待核实\n\n上一根\n下一根"
+    },
+    {
+      "period": "week",
+      "candles": 1,
+      "meta": "历史记录 · 待核验 · 复权口径待核验 · 原取得时点未知 · 日线学习资格 不符合 · 成交额口径待核验 · 已到当前档案起点",
+      "chart": "历史价格（元）\nMA 5 / 10 / 20 根\n阳线 / 阴线 / 平价 · 沿当前配色\n1,395.02\n1,416.42\n1,437.81\n1,459.21\n1,480.60\n2026-11-06\n历史观测\n2026-11-06\n1 / 1\n开盘\n1,410.00\n最高\n1,480.60\n最低\n1,395.02\n收盘\n1,453.00\n成交量（原单位）\n311,806\n上一根\n下一根"
+    },
+    {
+      "period": "month",
+      "candles": 1,
+      "meta": "历史记录 · 待核验 · 复权口径待核验 · 原取得时点未知 · 日线学习资格 不符合 · 成交额口径待核验 · 已到当前档案起点",
+      "chart": "历史价格（元）\nMA 5 / 10 / 20 根\n阳线 / 阴线 / 平价 · 沿当前配色\n1,395.02\n1,416.42\n1,437.81\n1,459.21\n1,480.60\n2026-11-06\n历史观测\n2026-11-06\n1 / 1\n开盘\n1,410.00\n最高\n1,480.60\n最低\n1,395.02\n收盘\n1,453.00\n成交量（原单位）\n311,806\n上一根\n下一根"
+    },
+    {
+      "period": "year",
+      "candles": 1,
+      "meta": "历史记录 · 待核验 · 复权口径待核验 · 原取得时点未知 · 日线学习资格 不符合 · 成交额口径待核验 · 已到当前档案起点",
+      "chart": "历史价格（元）\nMA 5 / 10 / 20 根\n阳线 / 阴线 / 平价 · 沿当前配色\n1,395.02\n1,416.42\n1,437.81\n1,459.21\n1,480.60\n2026-11-06\n历史观测\n2026-11-06\n1 / 1\n开盘\n1,410.00\n最高\n1,480.60\n最低\n1,395.02\n收盘\n1,453.00\n成交量（原单位）\n311,806\n上一根\n下一根"
+    }
+  ],
+  "receipt": {
+    "status": 200,
+    "sha256": "a0cfe225133fd9084fa6fd769c365d4f196c2f4fa7666c1b4f67f5b8f56db312",
+    "rows": 5,
+    "quality": {
+      "source": null,
+      "securityIdentity": "missing",
+      "quoteAt": null,
+      "receivedAt": null,
+      "tradeDate": "2026-11-06",
+      "mode": "historical-bars",
+      "frequency": "1d",
+      "priceBasis": "unverified",
+      "cacheLayer": "held-after-source-failure",
+      "dailyFinality": "prior-market-date",
+      "dailyBarFinalityUsable": false,
+      "learningEligible": false,
+      "cacheAt": 1798280354132.7961,
+      "lastAttemptAt": 1798280354151,
+      "targetDate": "2026-12-25",
+      "freshness": "unknown",
+      "missingReason": "missing-source",
+      "canTrade": false,
+      "canNotify": false,
+      "verifiedLive": false
+    },
+    "code": "600519"
+  },
+  "complete": true
+}

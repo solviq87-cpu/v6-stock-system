@@ -8,7 +8,8 @@
  * systems. It cannot be advertised as a complete all-strategy market universe.
  */
 const crypto = require('node:crypto');
-const {quoteMeasureFields,volumeAtRead}=require('./quote-observation-view');
+const {MAX_MARKET_INSTANT}=require('./a-share-calendar');
+const {quoteMeasureFields,volumeAtRead,quoteObservationView}=require('./quote-observation-view');
 const fs = require('node:fs');
 const path = require('node:path');
 const MAX_STOCKS = 8000;
@@ -29,26 +30,41 @@ function stockCode(v) {
 }
 // Only retain typed public measurements, never arbitrary archive payloads.
 // Prior six-condition rows used volRatio for the turnover-based rule.
-function frozenVolume(item){
+function frozenVolume(item,asOf){
  const v=item.volumeStats;
- const measured=v?.unit==='shares'&&v.quoteAt===item.quoteAt;
- const turnoverRatio=finite(item.turnoverRatio??(!measured?item.volRatio:null));
+ const measured=v?.unit==='shares'&&Number.isSafeInteger(v.quoteAt)&&v.quoteAt>0&&v.quoteAt===item.quoteAt;
+ // The legacy alias applies only to rows predating typed measurements.
+ // A rejected volume observation cannot be relabelled as a turnover multiple.
+ const legacy=!Object.hasOwn(item,'volumeStats')&&!Object.hasOwn(item,'volumeRatio');
+ const turnoverRatio=finite(item.turnoverRatio??(legacy?item.volRatio:null));
  if(!measured)return {turnoverRatio,volumeRatio:null,volRatio:null,volumeStats:null};
  const numbers=['avgVolume5','avgVolume10','avgVolume20','tradingMinutes','observedRatio',
-  'liveVolumeRatio','dayVolumeMultiple','averageVolume5To20','amountMultiple','avgTurnover5','turnoverMultiple','historyReceivedAt'];
- const ratio=finite(item.volRatio);
+  'averageVolume5To20','amountMultiple','avgTurnover5','turnoverMultiple','historyReceivedAt'];
+ // Check the original row before projection drops any negative declarations.
+ const q=quoteObservationView(item,asOf);
+ const minutes=require('./stock-measurements').tradingMinutes(v.quoteAt);
+ const aligned=v.tradeDate===q.tradeDate&&minutes>0&&v.tradingMinutes===+minutes.toFixed(6)&&
+  (item.volumeRatio===undefined||item.volumeRatio===item.volRatio)&&
+  finite(item.volRatio)!==null&&item.volRatio>=0&&item.volRatio===v.observedRatio&&
+  (v.historyReceivedAt==null||Number.isSafeInteger(v.historyReceivedAt)&&v.historyReceivedAt>0&&v.historyReceivedAt<=v.quoteAt);
+ const live=aligned&&minutes<240&&v.status==='intraday'&&q.missingReason===null&&v.liveVolumeRatio===item.volRatio;
+ const close=aligned&&v.status==='close'&&minutes===240&&v.liveVolumeRatio==null&&v.dayVolumeMultiple===item.volRatio&&
+  (q.missingReason===null||q.missingReason==='stale-original-time')&&q.receivedAt!==null;
+ const ratio=live||close?item.volRatio:null;
+ const rejected=ratio===null&&(v.status==='intraday'||v.status==='close');
  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)?x:null;
  return {turnoverRatio,volRatio:ratio,volumeRatio:ratio,volumeStats:Object.freeze({
   ...Object.fromEntries(numbers.map(k=>[k,finite(v[k])])),unit:'shares',quoteAt:finite(v.quoteAt),
   tradeDate:day(v.tradeDate),historyThrough:day(v.historyThrough),
   historySource:['tx','em','ths'].includes(v.historySource)?v.historySource:null,
-  status:['intraday','close','stale','unavailable'].includes(v.status)?v.status:'unavailable',
-  volumeChange:['放量','缩量','持平'].includes(v.volumeChange)?v.volumeChange:null,
+  liveVolumeRatio:live?ratio:null,dayVolumeMultiple:close?ratio:null,
+  status:live?'intraday':close?'close':v.status==='stale'?'stale':'unavailable',
+  volumeChange:ratio!==null&&['放量','缩量','持平'].includes(v.volumeChange)?v.volumeChange:null,
   priceChange:['上涨','下跌','平盘'].includes(v.priceChange)?v.priceChange:null,
-  reason:short(v.reason,100)||null
+  reason:rejected?'量比与行情时点或原测量不一致':short(v.reason,100)||null
  })};
 }
-function project(item) {
+function project(item,asOf) {
   if (!item || typeof item !== 'object') return null;
   const profitKnown=finite(item.profitRatio)!==null&&item.profitRatio>=0&&item.profitRatio<=1&&
     ['snapshot-ratio','snapshot-percent','turnover-model'].includes(item.profitRatioBasis);
@@ -62,7 +78,7 @@ function project(item) {
     code,name:short(item.name,100),sector:short(item.sector,80),
     price:finite(item.price),pct:finite(item.pct),score:finite(item.score),
     ...quoteMeasureFields(item),
-    turnover:finite(item.turnover),...frozenVolume(item),
+    turnover:finite(item.turnover),...frozenVolume(item,asOf),
     profitRatio:profitKnown?item.profitRatio:null,profitRatioBasis:profitKnown?item.profitRatioBasis:null,
     receivedAt:finite(item.receivedAt),amountYuan:finite(item.amountYuan),volumeLots:finite(item.volumeLots),
     priceBasis:item.priceBasis==='unadjusted'?'unadjusted':null,
@@ -109,7 +125,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
   function publish({items,asOf,totalScanned,board,evidence={},persist=true},beforeActivate){
     if(board!=='all')return {ok:false,error:'only all-board snapshots are supported'};
     if(!Array.isArray(items)||items.length>MAX_STOCKS||
-       !Number.isSafeInteger(asOf)||asOf<=0||
+       !Number.isSafeInteger(asOf)||asOf<=0||asOf>MAX_MARKET_INSTANT||
        !Number.isSafeInteger(totalScanned)||totalScanned<items.length){
       return {ok:false,error:'invalid complete scan evidence'};
     }
@@ -125,7 +141,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
     }
     const map=new Map();
     for(const raw of items){
-      const item=project(raw);
+      const item=project(raw,asOf);
       if(!item) return {ok:false,error:'invalid stock record'};
       if(!Array.isArray(raw.hit)||!item.hit.length||
          item.hit.length!==raw.hit.length||new Set(item.hitIds).size!==item.hit.length||
@@ -201,6 +217,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
         return {ok:false,status:'invalid-cursor',error:'cursor格式或偏移无效'};
       }
     }
+    const archived=archiveStatus==='restored'||archiveStatus==='restored-legacy';
     const end=Math.min(active.rows.length,offset+limit);
     const hasMore=end<active.rows.length;
     const nextCursor=hasMore?Buffer.from(active.id+':'+end).toString('base64url'):null;
@@ -211,7 +228,7 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
       coverage:active.coverage,
       snapshotId:active.id,snapshotDay:active.snapshotDay,asOf:active.asOf,totalScanned:active.totalScanned,
       totalStocks:active.totalStocks,totalSignals:active.totalSignals,
-      offset,limit,items:active.rows.slice(offset,end).map(row=>volumeAtRead(row,readAt)),hasMore,nextCursor
+      offset,limit,items:active.rows.slice(offset,end).map(row=>volumeAtRead(row,readAt,archived)),hasMore,nextCursor
     };
   }
   if(file){

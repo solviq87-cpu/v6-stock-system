@@ -1,6 +1,7 @@
 // Derived view over the same editor-only journal. No storage, ingestion, signal or polling.
 import {newsCardReadout,beijingTime} from './phoenix-card-readouts.mjs';
 import {scrubSensitiveString as scrub} from './phoenix-sensitive.mjs';
+import {declaredBookForReview} from './account-readout.mjs';
 const types=[
  ['监管与风险',/处罚|立案|监管函|诉讼|仲裁|债务|退市|风险警示|停牌|复牌|违约|ST/],
  ['股权变动',/减持|增持|解禁|回购|股权激励/],
@@ -100,6 +101,17 @@ export function sameArchiveDay(data,now=Date.now()){
  const cut=beijingTime(data?.cut);
  return !!cut&&data.cut<=now&&cut.slice(0,10)===beijingTime(now)?.slice(0,10);
 }
+// A verified empty declaration is different from a denied, partial, or stale read.
+export function heldNewsCodes(snapshot,now=Date.now()){
+ const book=snapshot?.book;
+ const blocked=v=>v?.hidden||v?.denied||v?.partial||v?.readOnly||v?.needPassword;
+ if(!sameArchiveDay(snapshot,now)||book?.locked||blocked(book)||blocked(book?.summary)||
+    typeof book?.declarationRevision!=='string'||!/^[a-f0-9]{64}$/.test(book.declarationRevision))return null;
+ try{
+  const {items}=declaredBookForReview(book);
+  return items.some(blocked)?null:items.map(item=>item.code);
+ }catch{return null}
+}
 const stockCode=code=>typeof code==='string'&&/^(?:00[0123]|30[01]|60[0135]|68[89])\d{3}$/.test(code);
 export function stockArchive(data,stock,displayCode,now=Date.now(),analysis=[]){
  const code=stock?.code;
@@ -185,10 +197,15 @@ export function mountNews(root,data,{symbol='',sector='',codes=[],historical=fal
  let limit=5;
  function render(){
   older.style.display=page&&data.next!==null?'inline-flex':'none';
+  const held=focus.value==='申报持仓'?(typeof codes==='function'?codes():codes):null;
+  if(focus.value==='申报持仓'&&!Array.isArray(held)){
+   count.textContent='申报持仓或公告时点待核，请重读。暂无法判断持仓相关事件。';
+   list.replaceChildren();more.hidden=true;more.style.display='none';return;
+  }
   const rows=data.items.filter(x=>(!code.value||x.securities.includes(code.value.trim()))&&
    (!source.value||x.source===source.value)&&(!date.value||x.date===date.value)&&(!type.value||x.type===type.value)&&
    (!word.value||x.title.includes(word.value.trim()))&&
-   (!focus.value||(focus.value==='重点核对'?x.important:focus.value==='申报持仓'?x.securities.some(c=>codes.includes(c)):
+   (!focus.value||(focus.value==='重点核对'?x.important:focus.value==='申报持仓'?x.securities.some(c=>held.includes(c)):
     focus.value==='已关联证券'?x.securities.length:!x.securities.length)));
   const last=data.items.length?beijingTime(Math.max(...data.items.map(x=>x.receivedMs))):'未知';
   count.textContent=(historical?'历史截面':'档案截至')+' '+beijingTime(data.cut)+' · 已读 '+data.loaded+'/'+data.total+' 版 · 匹配当前事件 '+rows.length+
@@ -205,4 +222,7 @@ export function mountNews(root,data,{symbol='',sector='',codes=[],historical=fal
  filters.open=!!(symbol||sector);filters.append(summary,form);
  if(!historical)filters.append(el('p',data.retrieval,'small muted'));
  root.append(filters,count,list,more,older,notice);render();
+ return function refreshHeld(){
+  if(focus.value==='申报持仓'&&root.contains(filters))render();
+ };
 }

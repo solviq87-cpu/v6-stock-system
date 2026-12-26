@@ -70,7 +70,7 @@ const BASELINE_TIMERS=1;
 const HEADS=['八组运行回执自检 · 待核验','实际运行链路','原调度回调回执 · not-configured'];
 const NOTES=['不构成交易或通知依据','不等于端到端／真实重排延迟或外部行情变化认证、不构成交易或通知依据',
  '仅声明的原有调度回调回执，不等于业务成功或生产健康认证'];
-const FINGERPRINT='8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03';
+const FINGERPRINT='76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525';
 // Frozen sha256 of the four name-list source files at HEAD (verified with git show HEAD:).
 const LIST_HASHES={
  'src/core/factor-candidate-prereg.js':'841fcb6b2ed8521f5385b005ebc810330b8ae0b41e1a15312b73dc369c9a1b9e',

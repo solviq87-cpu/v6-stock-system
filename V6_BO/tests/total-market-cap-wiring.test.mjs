@@ -33,7 +33,7 @@ const SOURCES={
 const {diagnosticImplementationManifest,SEEDS}=require('../src/core/evolution-diagnostic-version');
 const {buildSignalRuleSourceManifest}=require('../src/core/signal-rule-manifest');
 const {fetchReviewLimitPool}=require('../src/core/public-market-context');
-const FINGERPRINT='8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03';
+const FINGERPRINT='76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525';
 // 凤凰轮 server.js 接线（5d7527f1/60f5180d，signal FILES(25) 名单内）后按既有
 // 机制一次同步 signal 常量；历史证据 JSON 保留原值。闭包 FINGERPRINT 内容未变不改。
 const SIGNAL_FINGERPRINT='c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e';

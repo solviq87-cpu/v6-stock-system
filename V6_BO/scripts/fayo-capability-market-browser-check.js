@@ -25,7 +25,14 @@ async function revealEvidence(target){
  em.fetchThsActive=async()=>null;
  const indexFields=Array(40).fill('0');indexFields[3]='100';indexFields[4]='99';indexFields[30]='20261201103000';
  em.requestQuoteBytes=async()=>Buffer.from(['sh000001','sz399001','sz399006','sh000688'].map(code=>{indexFields[2]=code.slice(2);return 'v_'+code+'="'+indexFields.join('~')+'";'}).join(''));
- // Use the clock-aligned provider history installed by the isolated fixture.
+ // The generic studio fixture has no volume units or adjustment. Bind
+ // this synthetic session's quote to its last bar before sealing the batch.
+ // Do not change what the production scanner requires for complete coverage.
+ for (const q of S.stocks) {
+  const k=S.klines.get(q.code);
+  Object.assign(q,{preClose:10,priceBasis:'unadjusted',volume:100000,volumeUnit:'lots'});
+  klineSet(q.code,{...k,adjust:'qfq',frequency:'1d',volumeUnit:'lots',sharesPerLot:100});
+ }
  S.stocksAt=Date.now();
  S.stocksVersion=require('node:crypto').createHash('sha256').update(JSON.stringify(S.stocks)).digest('hex');
  // Explicit same-day synthetic sector input for rule 5; this is still
@@ -45,7 +52,8 @@ async function revealEvidence(target){
   require('node:child_process').execFileSync(process.execPath,['--require',path.join(f.tmp,'deny-external.cjs'),path.join(__dirname,'../tests/helpers/dividend-archive-fixture.cjs'),path.resolve(__dirname,'../..'),f.tmp],{encoding:'utf8',timeout:15000});
   fs.writeFileSync(path.join(f.tmp,'auction_log.json'),JSON.stringify([{code:'600000',date:'20261130',name:'synthetic-auction',score:88}]));
   const scanned=(await f.scan()).body;assert.equal(scanned.items.length,50);assert.equal(scanned.count,250);
-  const matches=(await f.request('/api/v6/matches?limit=37')).body;assert.equal(matches.completeForScope,true);assert.equal(matches.coverage.fullMarketCertified,false);
+  const matches=(await f.request('/api/v6/matches?limit=37')).body;assert.equal(matches.scanCoverage.evaluated,250);assert.equal(matches.scanCoverage.missingVolumeHistory,0);
+  assert.equal(matches.completeForScope,true);assert.equal(matches.coverage.fullMarketCertified,false);
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const origin='http://127.0.0.1:'+f.port;
   for(const width of [1366,390]){

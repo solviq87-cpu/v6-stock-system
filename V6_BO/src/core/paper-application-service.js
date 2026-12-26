@@ -11,7 +11,7 @@ const {atomicWrite}=require('./market-data-center');
 const {applySettlement,inspectSettlementAmounts,cents,requireNewEntitlement}=require('./corporate-settlements');
 const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
-const {createFillEvidence,fillEvidenceOf}=require('./paper-fill-evidence');
+const {createFillEvidence,fillEvidenceOf,requireConsistentExecutionQuote}=require('./paper-fill-evidence');
 const {projectPaperPositionReadout}=require('./paper-account-readout');
 const {accountRuleExplanation}=require('./research-trading-rule-evidence');
 const {directoryHandle,sameEntry}=require('./private-output-directory');
@@ -45,6 +45,7 @@ function requireCurrentAutomaticQuote(quote,now){
   const error=Error('自动成交行情只读：该原始报价不允许用于自动成交');
   error.reasonCodes=['AUTOMATIC_QUOTE_READ_ONLY'];throw error;
  }
+ requireConsistentExecutionQuote(quote);
 }
 // Guard new executions only. Historical evidence and idempotent retries retain
 // their original timestamps, including old date-only records.
@@ -350,14 +351,19 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   const capacity=quote.volume*maxParticipationPct/100-used;const quantity=item.order.side==='sell'&&item.order.liquidateOddLot===true&&capacity>=item.state.remainingQuantity?item.state.remainingQuantity:Math.min(item.state.remainingQuantity,Math.floor(capacity/100)*100);if(quantity<=0)throw Error('成交量参与率不足');
   const entryRisk=checkRisk(s,{...item.order,tradeDate:quote.tradeDate,quantity,limitPrice:quote.price},quote.riskContext||{observedAt:quote.timestamp,marks:quote.marks||{}},orderId);
   const feeEvidence=feeFor(s,side,quantity,quote.price,quote.tradeDate,item.events.filter(e=>e.type==='fill')),fee=feeEvidence.total;
-  if(side==='buy'){
-   const others=reservedBuyCents(s,quote.tradeDate,orderId);
-   if(cents(feeEvidence.gross)+cents(fee)>cents(s.account.cash)-others)throw Error('成交不能使用其他委托冻结资金');
-  }
   const fillEvidence=createFillEvidence(quote,{executionAt:now,executionKind:'research-manual',symbol:item.order.symbol,tradeDate:quote.tradeDate,price:quote.price,limitPrice:item.order.limitPrice});
   evidenceFormat(s);
   const event={eventId,orderId,sequence:item.events.length+1,type:'fill',quantity,price:quote.price,fee,date:quote.tradeDate,requestHash,feeEvidence,entryRisk,accountRevision:s.revision+1,timestamp:now,fillEvidence};
   const events=[...item.events,event],state=reducePaperOrderEvents(item.order,events);
+  if(side==='buy'){
+   const others=reservedBuyCents(s,quote.tradeDate,orderId);
+   const available=cents(s.account.cash)-others-cents(feeEvidence.gross)-cents(fee);
+   if(available<0)throw Error('成交不能使用其他委托冻结资金');
+   // Project just this order's remainder with the new fill included. The
+   // dated fee engine applies either per-fill or same-order-day minimums.
+   if(!state.terminal&&cents(pendingBuyOrderBudget(s,{order:item.order,state,events},quote.tradeDate))>available)
+    throw Error('部分买入后资金不足以冻结剩余委托及费用');
+  }
   // Existing ledger enforces cash, lots and T+1 in an isolated staging file.
   // Only the final combined snapshot is authoritative; a crash cannot publish half a fill.
   s.account=stagedTransaction(s.account,item.order,event,quote.tradeDate,'.paper-stage-');s.account.events.at(-1).feeEvidence=feeEvidence;s.account.events.at(-1).entryRisk=entryRisk;s.account.events.at(-1).accountRevision=s.revision+1;s.account.fingerprint=ledgerHash(s.account);

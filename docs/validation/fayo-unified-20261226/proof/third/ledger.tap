@@ -1,0 +1,95 @@
+TAP version 13
+# Subtest: 预注册按原登记和封存时钟进入日报，孤立审阅片段不能作为晋级回执
+ok 1 - 预注册按原登记和封存时钟进入日报，孤立审阅片段不能作为晋级回执
+  ---
+  duration_ms: 7399.205558
+  type: 'test'
+  ...
+# Subtest: 日报及按日查询仅显示目标日成熟的 RankIC，逐日独立复算
+ok 2 - 日报及按日查询仅显示目标日成熟的 RankIC，逐日独立复算
+  ---
+  duration_ms: 7482.881402
+  type: 'test'
+  ...
+# Subtest: 迟报、无时区、未收盘、复权口径不符、源时钟倒置与缺失不得充入 IC 分母
+ok 3 - 迟报、无时区、未收盘、复权口径不符、源时钟倒置与缺失不得充入 IC 分母
+  ---
+  duration_ms: 477.842272
+  type: 'test'
+  ...
+# Subtest: 健康诊断沿用源收盘时点，晚到行情不进入当日报表或前向标签
+ok 4 - 健康诊断沿用源收盘时点，晚到行情不进入当日报表或前向标签
+  ---
+  duration_ms: 324.873336
+  type: 'test'
+  ...
+# Subtest: WB122 prefix replay never imports later receipts, an ambiguous quote or an unavailable review return
+ok 5 - WB122 prefix replay never imports later receipts, an ambiguous quote or an unavailable review return
+  ---
+  duration_ms: 542.835271
+  type: 'test'
+  ...
+# Subtest: C22 maturity uses the same security window and hides future signals and counts
+ok 6 - C22 maturity uses the same security window and hides future signals and counts
+  ---
+  duration_ms: 41.301829
+  type: 'test'
+  ...
+# Subtest: C23 研究、复盘和历史查询不能跨过未解决的公司行动或窗口缺口
+ok 7 - C23 研究、复盘和历史查询不能跨过未解决的公司行动或窗口缺口
+  ---
+  duration_ms: 727.398977
+  type: 'test'
+  ...
+# {"source":"sina-kline-unadjusted","day":"2026-07-27","observed":{"tradingDays":5,"engine":"V6_BO/src/core/forward-signal-observer.js","statuses":24,"observed":18,"pending":0,"unavailable":6,"unavailableKinds":{"corporate-action-unresolved":3,"unavailable-archive-window":3},"newToday":18,"meanPriceReturnPct":0.985346,"targetDay":"2026-07-27"},"h1":24,"sample":[{"signalId":"WB129-2026-07-20-600000","symbol":"600000","signalDate":"2026-07-20","target":"2026-07-27","grossPriceChangePct":null,"barValid":false,"legal":false,"independent":false,"exclusionReason":"复盘窗口缺少截止前可核实的同证券收盘原件，或存在未解决的公司行动"},{"signalId":"WB129-2026-07-20-600004","symbol":"600004","signalDate":"2026-07-20","target":"2026-07-27","grossPriceChangePct":null,"barValid":false,"legal":false,"independent":false,"exclusionReason":"复盘窗口缺少截止前可核实的同证券收盘原件，或存在未解决的公司行动"},{"signalId":"WB129-2026-07-20-600006","symbol":"600006","signalDate":"2026-07-20","target":"2026-07-27","grossPriceChangePct":null,"barValid":false,"legal":false,"independent":false,"exclusionReason":"复盘窗口缺少截止前可核实的同证券收盘原件，或存在未解决的公司行动"}],"engine":{"engine":"V6_BO/src/core/daily-pick-review.js","target":"2026-07-27","status":"invalid-bar","changePct":null,"rawChangePct":null,"reason":"目标窗口缺少同证券同日截止前可知的已收盘原始行情"},"training":42,"IC":19,"historical":{"today":18,"cumulativeThroughDay":42,"legalIndependentOnly":true,"historicalReplayOnly":true,"excludedDuplicate":0,"excludedUnavailableOrFuture":54,"engine":"V6_BO/src/core/forward-signal-observer.js"}}
+# Subtest: 109 份日报逐日真实核对：复用 WB128 的 109 个版本 ID、逐日健康诊断由原模块重算
+ok 8 - 109 份日报逐日真实核对：复用 WB128 的 109 个版本 ID、逐日健康诊断由原模块重算
+  ---
+  duration_ms: 304.075228
+  type: 'test'
+  ...
+# Subtest: 空试验记录不计 shadowTrialDays：assessGlobalTrialBudget 原模块真实 empty-input
+ok 9 - 空试验记录不计 shadowTrialDays：assessGlobalTrialBudget 原模块真实 empty-input
+  ---
+  duration_ms: 3.049621
+  type: 'test'
+  ...
+# Subtest: 研究 1/5/20/60 与复盘 1/3/5/10/20 按各自原期限逐日成熟：evaluateForward 真实回包一致
+ok 10 - 研究 1/5/20/60 与复盘 1/3/5/10/20 按各自原期限逐日成熟：evaluateForward 真实回包一致
+  ---
+  duration_ms: 113.762697
+  type: 'test'
+  ...
+# Subtest: 只有已成熟、合法、独立记录进入训练；T+ 期限原复盘引擎无独立源档时如实拒绝
+ok 11 - 只有已成熟、合法、独立记录进入训练；T+ 期限原复盘引擎无独立源档时如实拒绝
+  ---
+  duration_ms: 0.731371
+  type: 'test'
+  ...
+# Subtest: 竞争净收益/回撤/样本/排名来自 C22 真实原件与 performanceStatistics，四体系竞争如实未评
+ok 12 - 竞争净收益/回撤/样本/排名来自 C22 真实原件与 performanceStatistics，四体系竞争如实未评
+  ---
+  duration_ms: 3.862275
+  type: 'test'
+  ...
+# Subtest: 真实因子衰减/可靠性：assessShadowDecay 与 assessFactorReliability 原模块结果
+ok 13 - 真实因子衰减/可靠性：assessShadowDecay 与 assessFactorReliability 原模块结果
+  ---
+  duration_ms: 124.816345
+  type: 'test'
+  ...
+# Subtest: 日报历史查询与不可恢复项的真实原因、最后有效时点、自动补采和下一条件
+ok 14 - 日报历史查询与不可恢复项的真实原因、最后有效时点、自动补采和下一条件
+  ---
+  duration_ms: 3.332768
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17501.335184

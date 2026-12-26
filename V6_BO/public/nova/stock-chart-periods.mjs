@@ -7,6 +7,41 @@ export const stockChartPeriods=[
 ];
 export const isMinuteChart=period=>['5m','15m','30m','60m'].includes(period);
 
+// Validate a single response before normalization can silently drop, sort or
+// merge conflicting bars. A page of partial sessions remains display-only.
+export function validDailyChartPage(rows,quality,code,now=Date.now()){
+ if(!Array.isArray(rows)||!rows.length||!/^\d{6}$/.test(code)||
+    quality?.securityIdentity==='conflict'||quality?.missingReason==='future-received-time'||
+    quality?.tradeDate!=null&&quality.tradeDate!==rows.at(-1)?.date||
+    quality?.receivedAt!=null&&(!Number.isSafeInteger(quality.receivedAt)||quality.receivedAt<=0||quality.receivedAt>now))return false;
+ const normalized=normalizeCandles(rows,{now});
+ if(normalized.length!==rows.length)return false;
+ // An unverified header is an absence of evidence, not a second basis.
+ // Never promote a legacy page from row hints. The UI retains the header.
+ const bases=new Set();
+ function addBasis(x,header=false){
+  const values=[x?.adjust,x?.adjustment,header&&x?.priceBasis==='unverified'?null:x?.priceBasis];
+  if(x?.priceAdjustment!=null){
+   if(!x.priceAdjustment.mode)return false;
+   values.push(x.priceAdjustment.mode);
+  }
+  for(const value of values)if(value!=null){
+   if(!['qfq','hfq','unadjusted'].includes(value))return false;
+   bases.add(value);
+  }
+  return bases.size<=1;
+ }
+ if(!addBasis(quality,true))return false;
+ for(const [i,row] of rows.entries()){
+  if(normalized[i].date!==row.date||[row.code,row.symbol].some(id=>id!=null&&id!==code)||
+     [row.period,row.frequency].some(k=>k!=null&&!['1d','day','daily','日K','101',101].includes(k))||
+     [row.knownAt,row.receivedAt,row.availableAt].some(t=>t!=null&&
+       (!Number.isSafeInteger(t)||t<=0||t>(quality?.receivedAt??now))))return false;
+  if(!addBasis(row))return false;
+ }
+ return true;
+}
+
 function roll(rows){
  const first=rows[0],last=rows.at(-1);
  const sum=rows.every(row=>Number.isFinite(row.volume))?rows.reduce((total,row)=>total+row.volume,0):null;

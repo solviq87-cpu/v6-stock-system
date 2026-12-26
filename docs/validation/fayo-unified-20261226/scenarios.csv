@@ -1,0 +1,11 @@
+﻿场景,使用时机,关联号,已验证部分,证据,仍未覆盖
+01,开盘前,C19 REPORT01 C37,历史公开公告读入、日期与关联明细，C23 缺冻结不冒充零,second/c19.json third/402.json,同一真实交易日开盘前计划与公告全量
+02,盘中看盘到跟踪,POOL02 POOL03 MD30,临时行情经原扫描、全部命中与页面个股入口，15 秒边界另核,third/scan-complete.json third/request.tap,自然盘中同一真实信号从触发到加入跟踪
+03,趋势精选与一进二二进三,POOL01 POOL17 POOL18 POOL20,22 池原入口双身份加载，保留未判定与无档状态,second/pools.tsv second/pools.json,原档不足，缺策略同日可评价集合与真实入池样本
+04,昨板到次日开盘,C09 EV05,前夜不收次日开价，开盘和已观测低开隔离，临时申报边界,second/failure-resolution.csv third/matrix.csv,历史点时名册、完整竞价原证和后续真实承接
+05,跨入口同一证券,C06 C09 C19,003025 公告到个股及申报变更，600519 仓内原档到双图，两个样本分列,second/c19.json third/1280.json third/402-view-drawer.json,同一股同一批次的板块、池、持仓与公告全链
+06,盘后次日复验,C23 C37 FLOW09 FLOW10,五期按交易日复算，无法认证的来源单列,second/horizon-after.json third/report.json,同号决策冻结、次日计划与独立事后回执
+07,学习和审批,C20 C23 EV09,独立重算日期、研究样本与操作失败，原审批和权重保留,third/daily.csv third/ledger.tap second/c23.log,自然新增及审批后真实效果与 60 交易日前向
+08,纸面订单和资金,C09 SYS02,临时账户原 HTTP 分笔、买卖、冻结资金和费用拒绝，账户重读,third/paper.tap second/http.json,更长周期的账户与公司行动组合，未触及真实交易
+09,断网恢复,MD10 STATE05 STATE06 STATE08,采集状态及版本恢复，C19 断网、申报交错与重试,second/governor.json third/402.json,自然主备供应商同一轮切换和恢复
+10,身份与设备,UI03 UI04 STATE07,浏览器双角色与多时区，跨日重读与取消，另核沪深跨年,third/matrix.csv third/push-after.json calendar-final.tap,实体双设备、现场凭证及北交所原站日历

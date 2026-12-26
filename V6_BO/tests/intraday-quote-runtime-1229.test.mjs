@@ -163,7 +163,7 @@ test('真实输入档案与冻结接口未变', () => {
   const { buildSignalRuleSourceManifest } = require(path.join(V6, 'src/core/signal-rule-manifest'));
   const d = diagnosticImplementationManifest(V6);
   assert.equal(d.files.length, 456);
-  assert.equal(d.fingerprint, '8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03');
+  assert.equal(d.fingerprint, '76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
   assert.equal(d.files.some(x => x.path === 'server.js'), false);
   const s = buildSignalRuleSourceManifest(V6);
   assert.equal(s.status, 'complete');

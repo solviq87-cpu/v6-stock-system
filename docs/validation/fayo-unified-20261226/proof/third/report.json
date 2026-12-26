@@ -1,0 +1,6708 @@
+{
+ "sha": "6558cf64476b0060df24d421dd6221dc8f04096e",
+ "baseline": "df73f62398d5493ee52ef29713a7ca87aca84c94",
+ "at": "2026-12-26T10:18:23.537Z",
+ "runtime": "v22.23.4",
+ "evidence": {
+  "docs/validation/fayo-wb122-real-market-input-20261225.json": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "docs/validation/fayo-wb128-real-verification-20261226.json": "312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5",
+  "docs/validation/fayo-wb124-phoenix-backend-interface-20261225.json": "2b845f8e4fd8221b5db5cb8d683d42b6452808ea310612951810dbc68bf9a3d5",
+  "docs/validation/fayo-c22-six-strategy-backtest-20261220.json": "0d4f9267acb61a5833cdbe7d894f13fb82da822f4c1deb4fa97d57042adfb2db",
+  "V6_BO/src/core/wb129-learning-ledger.cjs": "b6b09e23463fba57643291a1242ff70c3727f5c20625e71dd3e16b040330c3ef",
+  "V6_BO/src/core/learning-outcome-integrity.js": "bbc8cd0a4fd637393d7a7c9a550fbdc17d8d8369446143b1ba6829b5a9977c80",
+  "V6_BO/src/core/forward-signal-observer.js": "bb1d0b8bfebec9b9effd65e9f4093041ec27d3c3d43ffd9d14b03fad54170cc6",
+  "V6_BO/src/core/factor-health.js": "5c2dd7904b0ff082ee3c7021ec2bb78e1b1428cc9b08097431794c84fbe2f372",
+  "V6_BO/src/core/taskbook-real-verification-runtime.cjs": "06db70230bca58c276672f081ea9bf7d34b0787169c8ea59ac2551cfa9451dd2"
+ },
+ "oldQuery": "f8ba513d91bfad82e42230ce4886d869308468d30ffe9f123f737b8fe07b34d6",
+ "currentQuery": "f8ba513d91bfad82e42230ce4886d869308468d30ffe9f123f737b8fe07b34d6",
+ "opsDigest": "f8ba513d91bfad82e42230ce4886d869308468d30ffe9f123f737b8fe07b34d6",
+ "archive": {
+  "symbols": 24,
+  "sessions": 389,
+  "rows": 9336,
+  "firstFrozen": "2026-07-20",
+  "lastObserved": "2026-12-25",
+  "split": 280,
+  "days": 109
+ },
+ "ic": {
+  "known": 108,
+  "validPairs": 2592,
+  "maxError": 0,
+  "firstFeature": "2026-07-20",
+  "firstLabel": "2026-07-21"
+ },
+ "health": {
+  "healthRows": 327,
+  "reportedMatches": 109
+ },
+ "queue": {
+  "frozenDays": 19,
+  "uniqueFrozenSignals": 456,
+  "first": {
+   "date": "2026-07-20",
+   "health": 3,
+   "pairs": null,
+   "oracle": null,
+   "ic": null,
+   "research": {
+    "1": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 0,
+   "pending": 96,
+   "unavailable": 0,
+   "excludedReview": 0
+  },
+  "last": {
+   "date": "2026-12-25",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.03609480407136364,
+   "ic": -0.03609480407136364,
+   "research": {
+    "1": {
+     "observed": 432,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 24
+    },
+    "5": {
+     "observed": 432,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 24
+    },
+    "20": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 96
+    },
+    "60": {
+     "observed": 216,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 240
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 360,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1440,
+   "pending": 0,
+   "unavailable": 384,
+   "excludedReview": 2064
+  }
+ },
+ "discrepancies": 0,
+ "examples": [],
+ "days": [
+  {
+   "date": "2026-07-20",
+   "health": 3,
+   "pairs": null,
+   "oracle": null,
+   "ic": null,
+   "research": {
+    "1": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 0,
+   "pending": 96,
+   "unavailable": 0,
+   "excludedReview": 0
+  },
+  {
+   "date": "2026-07-21",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.7539130434782608,
+   "ic": -0.7539130434782608,
+   "research": {
+    "1": {
+     "observed": 24,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 24,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 24,
+   "pending": 72,
+   "unavailable": 0,
+   "excludedReview": 24
+  },
+  {
+   "date": "2026-07-22",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.15217391304347827,
+   "ic": 0.15217391304347827,
+   "research": {
+    "1": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 24,
+   "pending": 72,
+   "unavailable": 0,
+   "excludedReview": 24
+  },
+  {
+   "date": "2026-07-23",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.030441401024041626,
+   "ic": -0.030441401024041626,
+   "research": {
+    "1": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 24,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 24,
+   "pending": 72,
+   "unavailable": 0,
+   "excludedReview": 48
+  },
+  {
+   "date": "2026-07-24",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.0778430111900493,
+   "ic": -0.0778430111900493,
+   "research": {
+    "1": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 24,
+   "pending": 72,
+   "unavailable": 0,
+   "excludedReview": 48
+  },
+  {
+   "date": "2026-07-27",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.22782608695652173,
+   "ic": -0.22782608695652173,
+   "research": {
+    "1": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 24,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 24,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 48,
+   "pending": 48,
+   "unavailable": 0,
+   "excludedReview": 72
+  },
+  {
+   "date": "2026-07-28",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.24961948839714132,
+   "ic": 0.24961948839714132,
+   "research": {
+    "1": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 48,
+   "pending": 144,
+   "unavailable": 0,
+   "excludedReview": 72
+  },
+  {
+   "date": "2026-07-29",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.04521739130434783,
+   "ic": 0.04521739130434783,
+   "research": {
+    "1": {
+     "observed": 48,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 48,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 72,
+   "pending": 120,
+   "unavailable": 0,
+   "excludedReview": 96
+  },
+  {
+   "date": "2026-07-30",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.5104347826086957,
+   "ic": 0.5104347826086957,
+   "research": {
+    "1": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 72,
+   "pending": 120,
+   "unavailable": 0,
+   "excludedReview": 96
+  },
+  {
+   "date": "2026-07-31",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.4356521739130435,
+   "ic": -0.4356521739130435,
+   "research": {
+    "1": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 48,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 0,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 72,
+   "pending": 120,
+   "unavailable": 0,
+   "excludedReview": 120
+  },
+  {
+   "date": "2026-08-03",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.2573913043478261,
+   "ic": 0.2573913043478261,
+   "research": {
+    "1": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 24,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 72,
+   "pending": 120,
+   "unavailable": 0,
+   "excludedReview": 144
+  },
+  {
+   "date": "2026-08-04",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.3278260869565217,
+   "ic": -0.3278260869565217,
+   "research": {
+    "1": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 48,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 48,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 96,
+   "pending": 96,
+   "unavailable": 0,
+   "excludedReview": 168
+  },
+  {
+   "date": "2026-08-05",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.42434782608695654,
+   "ic": -0.42434782608695654,
+   "research": {
+    "1": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 96,
+   "pending": 192,
+   "unavailable": 0,
+   "excludedReview": 168
+  },
+  {
+   "date": "2026-08-06",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.22608695652173913,
+   "ic": 0.22608695652173913,
+   "research": {
+    "1": {
+     "observed": 72,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 72,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 120,
+   "pending": 168,
+   "unavailable": 0,
+   "excludedReview": 192
+  },
+  {
+   "date": "2026-08-07",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.22782608695652173,
+   "ic": -0.22782608695652173,
+   "research": {
+    "1": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 120,
+   "pending": 168,
+   "unavailable": 0,
+   "excludedReview": 192
+  },
+  {
+   "date": "2026-08-10",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.23439878788512053,
+   "ic": -0.23439878788512053,
+   "research": {
+    "1": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 72,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 24,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 120,
+   "pending": 168,
+   "unavailable": 0,
+   "excludedReview": 216
+  },
+  {
+   "date": "2026-08-11",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.2565217391304348,
+   "ic": -0.2565217391304348,
+   "research": {
+    "1": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 48,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 120,
+   "pending": 168,
+   "unavailable": 0,
+   "excludedReview": 240
+  },
+  {
+   "date": "2026-08-12",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.4309632630689322,
+   "ic": 0.4309632630689322,
+   "research": {
+    "1": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 72,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 72,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 144,
+   "pending": 144,
+   "unavailable": 0,
+   "excludedReview": 264
+  },
+  {
+   "date": "2026-08-13",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.5617391304347826,
+   "ic": -0.5617391304347826,
+   "research": {
+    "1": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 144,
+   "pending": 240,
+   "unavailable": 0,
+   "excludedReview": 264
+  },
+  {
+   "date": "2026-08-14",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.2217391304347826,
+   "ic": 0.2217391304347826,
+   "research": {
+    "1": {
+     "observed": 96,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 96,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 0,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 168,
+   "pending": 216,
+   "unavailable": 0,
+   "excludedReview": 288
+  },
+  {
+   "date": "2026-08-17",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.12,
+   "ic": -0.12,
+   "research": {
+    "1": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 24,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 24,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 192,
+   "pending": 192,
+   "unavailable": 0,
+   "excludedReview": 312
+  },
+  {
+   "date": "2026-08-18",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.3452173913043478,
+   "ic": -0.3452173913043478,
+   "research": {
+    "1": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 96,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 48,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 24,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 192,
+   "pending": 192,
+   "unavailable": 0,
+   "excludedReview": 336
+  },
+  {
+   "date": "2026-08-19",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.08782608695652173,
+   "ic": -0.08782608695652173,
+   "research": {
+    "1": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 72,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 24,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 192,
+   "pending": 192,
+   "unavailable": 0,
+   "excludedReview": 360
+  },
+  {
+   "date": "2026-08-20",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.49826086956521737,
+   "ic": -0.49826086956521737,
+   "research": {
+    "1": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 96,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 96,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 24,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 216,
+   "pending": 168,
+   "unavailable": 0,
+   "excludedReview": 384
+  },
+  {
+   "date": "2026-08-21",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.44956521739130434,
+   "ic": -0.44956521739130434,
+   "research": {
+    "1": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 24,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 216,
+   "pending": 264,
+   "unavailable": 0,
+   "excludedReview": 384
+  },
+  {
+   "date": "2026-08-24",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.38956521739130434,
+   "ic": 0.38956521739130434,
+   "research": {
+    "1": {
+     "observed": 120,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 120,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 24,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 240,
+   "pending": 240,
+   "unavailable": 0,
+   "excludedReview": 408
+  },
+  {
+   "date": "2026-08-25",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.08956521739130435,
+   "ic": -0.08956521739130435,
+   "research": {
+    "1": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 48,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 48,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 264,
+   "pending": 216,
+   "unavailable": 0,
+   "excludedReview": 432
+  },
+  {
+   "date": "2026-08-26",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.2217391304347826,
+   "ic": 0.2217391304347826,
+   "research": {
+    "1": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 120,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 72,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 48,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 264,
+   "pending": 216,
+   "unavailable": 0,
+   "excludedReview": 456
+  },
+  {
+   "date": "2026-08-27",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.38956521739130434,
+   "ic": 0.38956521739130434,
+   "research": {
+    "1": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 96,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 48,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 264,
+   "pending": 216,
+   "unavailable": 0,
+   "excludedReview": 480
+  },
+  {
+   "date": "2026-08-28",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.08521739130434783,
+   "ic": -0.08521739130434783,
+   "research": {
+    "1": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 120,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 120,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 48,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 288,
+   "pending": 192,
+   "unavailable": 0,
+   "excludedReview": 504
+  },
+  {
+   "date": "2026-08-31",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.5608695652173913,
+   "ic": -0.5608695652173913,
+   "research": {
+    "1": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 48,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 288,
+   "pending": 288,
+   "unavailable": 0,
+   "excludedReview": 504
+  },
+  {
+   "date": "2026-09-01",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.01391304347826087,
+   "ic": -0.01391304347826087,
+   "research": {
+    "1": {
+     "observed": 144,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 144,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 48,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 312,
+   "pending": 264,
+   "unavailable": 0,
+   "excludedReview": 528
+  },
+  {
+   "date": "2026-09-02",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.3834782608695652,
+   "ic": 0.3834782608695652,
+   "research": {
+    "1": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 72,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 72,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 336,
+   "pending": 240,
+   "unavailable": 0,
+   "excludedReview": 552
+  },
+  {
+   "date": "2026-09-03",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.10782608695652174,
+   "ic": -0.10782608695652174,
+   "research": {
+    "1": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 144,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 96,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 72,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 336,
+   "pending": 240,
+   "unavailable": 0,
+   "excludedReview": 576
+  },
+  {
+   "date": "2026-09-04",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.38608695652173913,
+   "ic": 0.38608695652173913,
+   "research": {
+    "1": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 120,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 72,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 336,
+   "pending": 240,
+   "unavailable": 0,
+   "excludedReview": 600
+  },
+  {
+   "date": "2026-09-07",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.3426086956521739,
+   "ic": -0.3426086956521739,
+   "research": {
+    "1": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 144,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 144,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 72,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 360,
+   "pending": 216,
+   "unavailable": 0,
+   "excludedReview": 624
+  },
+  {
+   "date": "2026-09-08",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.08347826086956522,
+   "ic": -0.08347826086956522,
+   "research": {
+    "1": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 72,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 360,
+   "pending": 312,
+   "unavailable": 0,
+   "excludedReview": 624
+  },
+  {
+   "date": "2026-09-09",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.0817391304347826,
+   "ic": 0.0817391304347826,
+   "research": {
+    "1": {
+     "observed": 168,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 168,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 72,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 384,
+   "pending": 288,
+   "unavailable": 0,
+   "excludedReview": 648
+  },
+  {
+   "date": "2026-09-10",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.00782778883475356,
+   "ic": 0.00782778883475356,
+   "research": {
+    "1": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 96,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 96,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 408,
+   "pending": 264,
+   "unavailable": 0,
+   "excludedReview": 672
+  },
+  {
+   "date": "2026-09-11",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.39565217391304347,
+   "ic": 0.39565217391304347,
+   "research": {
+    "1": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 168,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 120,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 96,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 408,
+   "pending": 264,
+   "unavailable": 0,
+   "excludedReview": 696
+  },
+  {
+   "date": "2026-09-14",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.17130434782608694,
+   "ic": 0.17130434782608694,
+   "research": {
+    "1": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 144,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 96,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 408,
+   "pending": 264,
+   "unavailable": 0,
+   "excludedReview": 720
+  },
+  {
+   "date": "2026-09-15",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.6391304347826087,
+   "ic": -0.6391304347826087,
+   "research": {
+    "1": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 168,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 168,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 96,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 432,
+   "pending": 240,
+   "unavailable": 0,
+   "excludedReview": 744
+  },
+  {
+   "date": "2026-09-16",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.05305501321332969,
+   "ic": -0.05305501321332969,
+   "research": {
+    "1": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 96,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 432,
+   "pending": 336,
+   "unavailable": 0,
+   "excludedReview": 744
+  },
+  {
+   "date": "2026-09-17",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.11739130434782609,
+   "ic": 0.11739130434782609,
+   "research": {
+    "1": {
+     "observed": 192,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 192,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 96,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 456,
+   "pending": 312,
+   "unavailable": 0,
+   "excludedReview": 768
+  },
+  {
+   "date": "2026-09-18",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.41739130434782606,
+   "ic": -0.41739130434782606,
+   "research": {
+    "1": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 120,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 120,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 480,
+   "pending": 288,
+   "unavailable": 0,
+   "excludedReview": 792
+  },
+  {
+   "date": "2026-09-21",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.10173913043478261,
+   "ic": 0.10173913043478261,
+   "research": {
+    "1": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 192,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 144,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 120,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 480,
+   "pending": 288,
+   "unavailable": 0,
+   "excludedReview": 816
+  },
+  {
+   "date": "2026-09-22",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.20173913043478262,
+   "ic": 0.20173913043478262,
+   "research": {
+    "1": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 168,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 120,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 480,
+   "pending": 288,
+   "unavailable": 0,
+   "excludedReview": 840
+  },
+  {
+   "date": "2026-09-23",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.06610132793791895,
+   "ic": -0.06610132793791895,
+   "research": {
+    "1": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 192,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 192,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 120,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 504,
+   "pending": 264,
+   "unavailable": 0,
+   "excludedReview": 864
+  },
+  {
+   "date": "2026-09-24",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.04782608695652174,
+   "ic": -0.04782608695652174,
+   "research": {
+    "1": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 120,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 504,
+   "pending": 360,
+   "unavailable": 0,
+   "excludedReview": 864
+  },
+  {
+   "date": "2026-09-28",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.2573913043478261,
+   "ic": 0.2573913043478261,
+   "research": {
+    "1": {
+     "observed": 216,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 216,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 120,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 528,
+   "pending": 336,
+   "unavailable": 0,
+   "excludedReview": 888
+  },
+  {
+   "date": "2026-09-29",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.02608695652173913,
+   "ic": -0.02608695652173913,
+   "research": {
+    "1": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 144,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 144,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 552,
+   "pending": 312,
+   "unavailable": 0,
+   "excludedReview": 912
+  },
+  {
+   "date": "2026-09-30",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.17565217391304347,
+   "ic": 0.17565217391304347,
+   "research": {
+    "1": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 216,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 168,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 144,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 552,
+   "pending": 312,
+   "unavailable": 0,
+   "excludedReview": 936
+  },
+  {
+   "date": "2026-10-08",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.1791304347826087,
+   "ic": -0.1791304347826087,
+   "research": {
+    "1": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 192,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 144,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 552,
+   "pending": 312,
+   "unavailable": 0,
+   "excludedReview": 960
+  },
+  {
+   "date": "2026-10-09",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.4608695652173913,
+   "ic": -0.4608695652173913,
+   "research": {
+    "1": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 216,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 0
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 216,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 144,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 576,
+   "pending": 288,
+   "unavailable": 0,
+   "excludedReview": 984
+  },
+  {
+   "date": "2026-10-12",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.3617391304347826,
+   "ic": -0.3617391304347826,
+   "research": {
+    "1": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 24
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 144,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 576,
+   "pending": 360,
+   "unavailable": 24,
+   "excludedReview": 984
+  },
+  {
+   "date": "2026-10-13",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.08,
+   "ic": 0.08,
+   "research": {
+    "1": {
+     "observed": 240,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 24
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 240,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 144,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 600,
+   "pending": 336,
+   "unavailable": 24,
+   "excludedReview": 1008
+  },
+  {
+   "date": "2026-10-14",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.08956521739130435,
+   "ic": 0.08956521739130435,
+   "research": {
+    "1": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 168,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 24
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 168,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 624,
+   "pending": 312,
+   "unavailable": 24,
+   "excludedReview": 1032
+  },
+  {
+   "date": "2026-10-15",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.01391304347826087,
+   "ic": -0.01391304347826087,
+   "research": {
+    "1": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 24
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 240,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 192,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 168,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 624,
+   "pending": 312,
+   "unavailable": 24,
+   "excludedReview": 1056
+  },
+  {
+   "date": "2026-10-16",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.2747826086956522,
+   "ic": -0.2747826086956522,
+   "research": {
+    "1": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 24
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 216,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 168,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 624,
+   "pending": 312,
+   "unavailable": 24,
+   "excludedReview": 1080
+  },
+  {
+   "date": "2026-10-19",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.0408695652173913,
+   "ic": 0.0408695652173913,
+   "research": {
+    "1": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 240,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 0,
+     "fresh": 0,
+     "waiting": 216,
+     "outOfRange": 24
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 240,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 168,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 648,
+   "pending": 288,
+   "unavailable": 24,
+   "excludedReview": 1104
+  },
+  {
+   "date": "2026-10-20",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.13043478260869565,
+   "ic": -0.13043478260869565,
+   "research": {
+    "1": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 24,
+     "fresh": 24,
+     "waiting": 192,
+     "outOfRange": 48
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 168,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 672,
+   "pending": 336,
+   "unavailable": 48,
+   "excludedReview": 1104
+  },
+  {
+   "date": "2026-10-21",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.1408695652173913,
+   "ic": -0.1408695652173913,
+   "research": {
+    "1": {
+     "observed": 264,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 48
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 264,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 168,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 696,
+   "pending": 312,
+   "unavailable": 48,
+   "excludedReview": 1128
+  },
+  {
+   "date": "2026-10-22",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.3869565217391304,
+   "ic": 0.3869565217391304,
+   "research": {
+    "1": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 192,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 48
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 192,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 720,
+   "pending": 288,
+   "unavailable": 48,
+   "excludedReview": 1152
+  },
+  {
+   "date": "2026-10-23",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.07391304347826087,
+   "ic": 0.07391304347826087,
+   "research": {
+    "1": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 48
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 264,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 216,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 192,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 720,
+   "pending": 288,
+   "unavailable": 48,
+   "excludedReview": 1176
+  },
+  {
+   "date": "2026-10-26",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.05565217391304348,
+   "ic": -0.05565217391304348,
+   "research": {
+    "1": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 48
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 240,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 192,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 720,
+   "pending": 288,
+   "unavailable": 48,
+   "excludedReview": 1200
+  },
+  {
+   "date": "2026-10-27",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.5365217391304348,
+   "ic": 0.5365217391304348,
+   "research": {
+    "1": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 264,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 24,
+     "fresh": 0,
+     "waiting": 192,
+     "outOfRange": 48
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 264,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 192,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 744,
+   "pending": 264,
+   "unavailable": 48,
+   "excludedReview": 1224
+  },
+  {
+   "date": "2026-10-28",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.15217391304347827,
+   "ic": -0.15217391304347827,
+   "research": {
+    "1": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 48,
+     "fresh": 24,
+     "waiting": 168,
+     "outOfRange": 72
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 192,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 768,
+   "pending": 312,
+   "unavailable": 72,
+   "excludedReview": 1224
+  },
+  {
+   "date": "2026-10-29",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.3939130434782609,
+   "ic": 0.3939130434782609,
+   "research": {
+    "1": {
+     "observed": 288,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 72
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 288,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 192,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 792,
+   "pending": 288,
+   "unavailable": 72,
+   "excludedReview": 1248
+  },
+  {
+   "date": "2026-10-30",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.4640139270378916,
+   "ic": 0.4640139270378916,
+   "research": {
+    "1": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 216,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 72
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 216,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 816,
+   "pending": 264,
+   "unavailable": 72,
+   "excludedReview": 1272
+  },
+  {
+   "date": "2026-11-02",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.12782608695652173,
+   "ic": -0.12782608695652173,
+   "research": {
+    "1": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 72
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 288,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 240,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 216,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 816,
+   "pending": 264,
+   "unavailable": 72,
+   "excludedReview": 1296
+  },
+  {
+   "date": "2026-11-03",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.2773913043478261,
+   "ic": 0.2773913043478261,
+   "research": {
+    "1": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 72
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 264,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 216,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 816,
+   "pending": 264,
+   "unavailable": 72,
+   "excludedReview": 1320
+  },
+  {
+   "date": "2026-11-04",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.3234782608695652,
+   "ic": -0.3234782608695652,
+   "research": {
+    "1": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 288,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 48,
+     "fresh": 0,
+     "waiting": 168,
+     "outOfRange": 72
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 288,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 216,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 840,
+   "pending": 240,
+   "unavailable": 72,
+   "excludedReview": 1344
+  },
+  {
+   "date": "2026-11-05",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.12619674057085414,
+   "ic": -0.12619674057085414,
+   "research": {
+    "1": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 72,
+     "fresh": 24,
+     "waiting": 144,
+     "outOfRange": 96
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 216,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 864,
+   "pending": 288,
+   "unavailable": 96,
+   "excludedReview": 1344
+  },
+  {
+   "date": "2026-11-06",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.06434782608695652,
+   "ic": -0.06434782608695652,
+   "research": {
+    "1": {
+     "observed": 312,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 216,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 96
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 312,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 216,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 888,
+   "pending": 264,
+   "unavailable": 96,
+   "excludedReview": 1368
+  },
+  {
+   "date": "2026-11-09",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.01914709167281925,
+   "ic": -0.01914709167281925,
+   "research": {
+    "1": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 240,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 96
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 240,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 912,
+   "pending": 240,
+   "unavailable": 96,
+   "excludedReview": 1392
+  },
+  {
+   "date": "2026-11-10",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.24266145387736038,
+   "ic": -0.24266145387736038,
+   "research": {
+    "1": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 96
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 312,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 264,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 240,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 912,
+   "pending": 240,
+   "unavailable": 96,
+   "excludedReview": 1416
+  },
+  {
+   "date": "2026-11-11",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.04782608695652174,
+   "ic": -0.04782608695652174,
+   "research": {
+    "1": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 96
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 288,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 240,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 912,
+   "pending": 240,
+   "unavailable": 96,
+   "excludedReview": 1440
+  },
+  {
+   "date": "2026-11-12",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.09478260869565218,
+   "ic": -0.09478260869565218,
+   "research": {
+    "1": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 312,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 72,
+     "fresh": 0,
+     "waiting": 144,
+     "outOfRange": 96
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 312,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 240,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 936,
+   "pending": 216,
+   "unavailable": 96,
+   "excludedReview": 1464
+  },
+  {
+   "date": "2026-11-13",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.37217391304347824,
+   "ic": -0.37217391304347824,
+   "research": {
+    "1": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 96,
+     "fresh": 24,
+     "waiting": 120,
+     "outOfRange": 120
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 240,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 960,
+   "pending": 264,
+   "unavailable": 120,
+   "excludedReview": 1464
+  },
+  {
+   "date": "2026-11-16",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.1356521739130435,
+   "ic": -0.1356521739130435,
+   "research": {
+    "1": {
+     "observed": 336,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 240,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 120
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 336,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 240,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 984,
+   "pending": 240,
+   "unavailable": 120,
+   "excludedReview": 1488
+  },
+  {
+   "date": "2026-11-17",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.27668910981397976,
+   "ic": 0.27668910981397976,
+   "research": {
+    "1": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 264,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 120
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 264,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 1008,
+   "pending": 216,
+   "unavailable": 120,
+   "excludedReview": 1512
+  },
+  {
+   "date": "2026-11-18",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.16434782608695653,
+   "ic": 0.16434782608695653,
+   "research": {
+    "1": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 120
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 336,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 288,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 264,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1008,
+   "pending": 216,
+   "unavailable": 120,
+   "excludedReview": 1536
+  },
+  {
+   "date": "2026-11-19",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.026956521739130435,
+   "ic": -0.026956521739130435,
+   "research": {
+    "1": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 120
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 312,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 264,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1008,
+   "pending": 216,
+   "unavailable": 120,
+   "excludedReview": 1560
+  },
+  {
+   "date": "2026-11-20",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.1791304347826087,
+   "ic": 0.1791304347826087,
+   "research": {
+    "1": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 336,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 96,
+     "fresh": 0,
+     "waiting": 120,
+     "outOfRange": 120
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 336,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 264,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1032,
+   "pending": 192,
+   "unavailable": 120,
+   "excludedReview": 1584
+  },
+  {
+   "date": "2026-11-23",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.04305283859114459,
+   "ic": -0.04305283859114459,
+   "research": {
+    "1": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 120,
+     "fresh": 24,
+     "waiting": 96,
+     "outOfRange": 144
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 264,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1056,
+   "pending": 240,
+   "unavailable": 144,
+   "excludedReview": 1584
+  },
+  {
+   "date": "2026-11-24",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.12434782608695652,
+   "ic": 0.12434782608695652,
+   "research": {
+    "1": {
+     "observed": 360,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 264,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 144
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 360,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 264,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1080,
+   "pending": 216,
+   "unavailable": 144,
+   "excludedReview": 1608
+  },
+  {
+   "date": "2026-11-25",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.04434782608695652,
+   "ic": 0.04434782608695652,
+   "research": {
+    "1": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 288,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 144
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 288,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 1104,
+   "pending": 192,
+   "unavailable": 144,
+   "excludedReview": 1632
+  },
+  {
+   "date": "2026-11-26",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.03826086956521739,
+   "ic": -0.03826086956521739,
+   "research": {
+    "1": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 144
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 360,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 312,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 288,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1104,
+   "pending": 192,
+   "unavailable": 144,
+   "excludedReview": 1656
+  },
+  {
+   "date": "2026-11-27",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.30521739130434783,
+   "ic": 0.30521739130434783,
+   "research": {
+    "1": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 144
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 336,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 288,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1104,
+   "pending": 192,
+   "unavailable": 144,
+   "excludedReview": 1680
+  },
+  {
+   "date": "2026-11-30",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.22782608695652173,
+   "ic": 0.22782608695652173,
+   "research": {
+    "1": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 360,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 0
+    },
+    "60": {
+     "observed": 120,
+     "fresh": 0,
+     "waiting": 96,
+     "outOfRange": 144
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 360,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 288,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1128,
+   "pending": 168,
+   "unavailable": 144,
+   "excludedReview": 1704
+  },
+  {
+   "date": "2026-12-01",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.04434782608695652,
+   "ic": 0.04434782608695652,
+   "research": {
+    "1": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 24
+    },
+    "60": {
+     "observed": 144,
+     "fresh": 24,
+     "waiting": 72,
+     "outOfRange": 168
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 288,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1152,
+   "pending": 192,
+   "unavailable": 192,
+   "excludedReview": 1704
+  },
+  {
+   "date": "2026-12-02",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.4292237544389869,
+   "ic": -0.4292237544389869,
+   "research": {
+    "1": {
+     "observed": 384,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 288,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 24
+    },
+    "60": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 168
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 384,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 288,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1176,
+   "pending": 168,
+   "unavailable": 192,
+   "excludedReview": 1728
+  },
+  {
+   "date": "2026-12-03",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.4608695652173913,
+   "ic": -0.4608695652173913,
+   "research": {
+    "1": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 312,
+     "fresh": 24,
+     "waiting": 48,
+     "outOfRange": 24
+    },
+    "60": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 168
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 312,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 1200,
+   "pending": 144,
+   "unavailable": 192,
+   "excludedReview": 1752
+  },
+  {
+   "date": "2026-12-04",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.06521739130434782,
+   "ic": -0.06521739130434782,
+   "research": {
+    "1": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 24
+    },
+    "60": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 168
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 384,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 336,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 312,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1200,
+   "pending": 144,
+   "unavailable": 192,
+   "excludedReview": 1776
+  },
+  {
+   "date": "2026-12-07",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.3309415168470811,
+   "ic": 0.3309415168470811,
+   "research": {
+    "1": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 24
+    },
+    "60": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 168
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 360,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 312,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1200,
+   "pending": 144,
+   "unavailable": 192,
+   "excludedReview": 1800
+  },
+  {
+   "date": "2026-12-08",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.02782608695652174,
+   "ic": -0.02782608695652174,
+   "research": {
+    "1": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 384,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 24
+    },
+    "60": {
+     "observed": 144,
+     "fresh": 0,
+     "waiting": 72,
+     "outOfRange": 168
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 384,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 312,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1224,
+   "pending": 120,
+   "unavailable": 192,
+   "excludedReview": 1824
+  },
+  {
+   "date": "2026-12-09",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.2678260869565217,
+   "ic": -0.2678260869565217,
+   "research": {
+    "1": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 48
+    },
+    "60": {
+     "observed": 168,
+     "fresh": 24,
+     "waiting": 48,
+     "outOfRange": 192
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 312,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1248,
+   "pending": 144,
+   "unavailable": 240,
+   "excludedReview": 1824
+  },
+  {
+   "date": "2026-12-10",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.0487062416384666,
+   "ic": 0.0487062416384666,
+   "research": {
+    "1": {
+     "observed": 408,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 312,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 48
+    },
+    "60": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 192
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 408,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 312,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1272,
+   "pending": 120,
+   "unavailable": 240,
+   "excludedReview": 1848
+  },
+  {
+   "date": "2026-12-11",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.4591304347826087,
+   "ic": -0.4591304347826087,
+   "research": {
+    "1": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 336,
+     "fresh": 24,
+     "waiting": 24,
+     "outOfRange": 48
+    },
+    "60": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 192
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 336,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 1296,
+   "pending": 96,
+   "unavailable": 240,
+   "excludedReview": 1872
+  },
+  {
+   "date": "2026-12-14",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.5939130434782609,
+   "ic": 0.5939130434782609,
+   "research": {
+    "1": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 48
+    },
+    "60": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 192
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 408,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 360,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 336,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1296,
+   "pending": 96,
+   "unavailable": 240,
+   "excludedReview": 1896
+  },
+  {
+   "date": "2026-12-15",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.055664276158247546,
+   "ic": 0.055664276158247546,
+   "research": {
+    "1": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 384,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 48
+    },
+    "60": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 192
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 384,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 336,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1296,
+   "pending": 96,
+   "unavailable": 240,
+   "excludedReview": 1920
+  },
+  {
+   "date": "2026-12-16",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.1973913043478261,
+   "ic": -0.1973913043478261,
+   "research": {
+    "1": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 408,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 48
+    },
+    "60": {
+     "observed": 168,
+     "fresh": 0,
+     "waiting": 48,
+     "outOfRange": 192
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 408,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 336,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1320,
+   "pending": 72,
+   "unavailable": 240,
+   "excludedReview": 1944
+  },
+  {
+   "date": "2026-12-17",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.05478260869565217,
+   "ic": 0.05478260869565217,
+   "research": {
+    "1": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 72
+    },
+    "60": {
+     "observed": 192,
+     "fresh": 24,
+     "waiting": 24,
+     "outOfRange": 216
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 336,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1344,
+   "pending": 96,
+   "unavailable": 288,
+   "excludedReview": 1944
+  },
+  {
+   "date": "2026-12-18",
+   "health": 3,
+   "pairs": 24,
+   "oracle": 0.20782608695652174,
+   "ic": 0.20782608695652174,
+   "research": {
+    "1": {
+     "observed": 432,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 336,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 72
+    },
+    "60": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 216
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 432,
+     "fresh": 24
+    },
+    "3": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 336,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1368,
+   "pending": 72,
+   "unavailable": 288,
+   "excludedReview": 1968
+  },
+  {
+   "date": "2026-12-21",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.009565217391304347,
+   "ic": -0.009565217391304347,
+   "research": {
+    "1": {
+     "observed": 432,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 360,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 72
+    },
+    "60": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 216
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 360,
+     "fresh": 24
+    }
+   },
+   "today": 24,
+   "eligible": 1392,
+   "pending": 48,
+   "unavailable": 288,
+   "excludedReview": 1992
+  },
+  {
+   "date": "2026-12-22",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.45009785799832974,
+   "ic": -0.45009785799832974,
+   "research": {
+    "1": {
+     "observed": 432,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 72
+    },
+    "60": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 216
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 432,
+     "fresh": 24
+    },
+    "5": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 384,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 360,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1392,
+   "pending": 48,
+   "unavailable": 288,
+   "excludedReview": 2016
+  },
+  {
+   "date": "2026-12-23",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.4834782608695652,
+   "ic": -0.4834782608695652,
+   "research": {
+    "1": {
+     "observed": 432,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 408,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 72
+    },
+    "60": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 216
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 408,
+     "fresh": 24
+    },
+    "20": {
+     "matured": 360,
+     "fresh": 0
+    }
+   },
+   "today": 0,
+   "eligible": 1392,
+   "pending": 48,
+   "unavailable": 288,
+   "excludedReview": 2040
+  },
+  {
+   "date": "2026-12-24",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.14695652173913043,
+   "ic": -0.14695652173913043,
+   "research": {
+    "1": {
+     "observed": 432,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "5": {
+     "observed": 432,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 0
+    },
+    "20": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 72
+    },
+    "60": {
+     "observed": 192,
+     "fresh": 0,
+     "waiting": 24,
+     "outOfRange": 216
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 432,
+     "fresh": 24
+    },
+    "10": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 360,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1416,
+   "pending": 24,
+   "unavailable": 288,
+   "excludedReview": 2064
+  },
+  {
+   "date": "2026-12-25",
+   "health": 3,
+   "pairs": 24,
+   "oracle": -0.03609480407136364,
+   "ic": -0.03609480407136364,
+   "research": {
+    "1": {
+     "observed": 432,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 24
+    },
+    "5": {
+     "observed": 432,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 24
+    },
+    "20": {
+     "observed": 360,
+     "fresh": 0,
+     "waiting": 0,
+     "outOfRange": 96
+    },
+    "60": {
+     "observed": 216,
+     "fresh": 24,
+     "waiting": 0,
+     "outOfRange": 240
+    }
+   },
+   "review": {
+    "1": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "3": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "5": {
+     "matured": 432,
+     "fresh": 0
+    },
+    "10": {
+     "matured": 408,
+     "fresh": 0
+    },
+    "20": {
+     "matured": 360,
+     "fresh": 0
+    }
+   },
+   "today": 24,
+   "eligible": 1440,
+   "pending": 0,
+   "unavailable": 384,
+   "excludedReview": 2064
+  }
+ ]
+}

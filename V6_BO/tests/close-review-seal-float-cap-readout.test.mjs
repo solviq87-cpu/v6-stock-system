@@ -112,7 +112,7 @@ test('口径边界：九项评分未作为正式准入，总市值口径不与�
 test('诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变',()=>{
  const m=diagnosticImplementationManifest({root:ROOT});
  assert.equal(m.files.length,456);
- assert.equal(m.fingerprint,'8cc07b4ad6c5ef8399408dfe5103a4f92daa3cc68a2796e369ba572292379c03');
+ assert.equal(m.fingerprint,'76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525');
  assert.equal(m.files.some(f=>String(f.path).includes('public/nova/close-review.js')),false);
  assert.equal(SEEDS.length,26);
  const s=buildSignalRuleSourceManifest(ROOT);
