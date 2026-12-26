@@ -57,7 +57,7 @@ function unknown(reason,extra={}){
   category:null,openGapPct:null,openGapUnit:OPEN_GAP_UNIT,factors:{},
   evidenceClock:null,knownAt:null,evidence:null,
   riskTarget:'lowOpenNext',opportunityScoreInfluence:null,
-  allowOpportunityUpgrade:true,thresholdsBasis:null,limitations:[],...FLAGS,...extra};
+  allowOpportunityUpgrade:false,thresholdsBasis:null,limitations:[],...FLAGS,...extra};
 }
 // Explicit-unit normalisation entry: an undeclared `openGap` is rejected rather
 // than guessed. This is the single place where percent/fraction is reconciled.
@@ -98,7 +98,7 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
   return reject('证券或阶段交易日不一致');
  if(!factors||typeof factors!=='object'||Array.isArray(factors))return reject('缺有效因子');
  // There is no calibrated pre-close predictor. Never import the following day's outcomes.
- if(phase==='pre-close')return reject('收盘阶段没有经过验证的前夜预测，仅保留观察时钟');
+ if(phase==='pre-close')return reject('收盘阶段没有经过验证的前夜预测，不得默认低风险，仅保留观察时钟');
  if(openGap!=null&&openGapPct!=null)return reject('重复缺口声明');
  if(phase==='auction-0925'&&(openPrice!=null||factors.maxFadeFromOpenPct!=null||factors.reversalAfterSpikePct!=null))
   return reject('竞价阶段不得使用连续交易数据');
@@ -217,7 +217,11 @@ function riskOverridesOpportunity(risk){
 }
 function gateOpportunity(opportunityScore,risk){
  const blocked=riskOverridesOpportunity(risk);
- return {allowed:!blocked,reason:blocked?'独立次日低开风险否决：高机会分不得上调或出榜':'未触发独立风险否决',
+ // 'allowed' retains the original score. Unknown evidence cannot certify an upgrade.
+ const evaluated=risk?.status==='evaluated'&&['low','elevated','high'].includes(risk.level);
+ return {allowed:!blocked,allowOpportunityUpgrade:!!(evaluated&&risk.level!=='high'&&risk.allowOpportunityUpgrade===true),
+  reason:blocked?'独立次日低开风险否决：高机会分不得上调或出榜':
+   evaluated?'未触发独立风险否决':'证据不足，保留原机会分，不据此上调',
   opportunityScore,riskLevel:risk?.level??'unknown',riskTarget:'lowOpenNext'};
 }
 module.exports={evaluateOvernightGapRisk,riskOverridesOpportunity,gateOpportunity,
