@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runtimeRecordSummary} from '../public/nova/operations.js';
-import {cardDataSummary,fieldStateLabel} from '../public/nova/card-audit.mjs';
+import {cardDataSummary,fieldStateLabel,readCardEvidence} from '../public/nova/card-audit.mjs';
 
 const nova=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../public/nova');
 const ops=fs.readFileSync(path.join(nova,'operations.js'),'utf8');
@@ -58,4 +58,38 @@ test('card audit body uses data-status wording with summary before details',()=>
   assert.ok(audit.includes(text),text);
  for(const text of ['业务卡片数据核验','正式验收单独核对','回包未通过','无逐字段契约','已见字段'])
   assert.ok(!audit.includes(text),text);
+});
+
+test('Phoenix audit explains missing native receipts without accepting them or reflecting server text',async()=>{
+ const replies={
+  '/api/auction-review':{status:200,body:{ok:false,status:'archive-unavailable',code:'600884',date:'20261222',error:'private-note'}},
+  '/api/close-review-evidence':{status:503,body:{ok:false,error:'公开渠道尚未返回这一天的收盘回执'}},
+  '/api/reference-indexes':{status:200,body:{ok:false,source:'tencent-qt',items:{},missing:['sh','sz','cyb','kc50'],canTrade:false,verifiedLive:false,error:'private-note'}},
+  '/api/research/public-sectors':{ok:true,result:{schemaVersion:1,status:'not-observed',selectionRequired:true,canTrade:false}}
+ };
+ async function read(){
+  const api=async url=>{
+   if(url==='/api/state')return {sessionRole:'edit',authenticated:true,snapshotSchemaVersion:1,dashboard:{},marketClock:{day:'2026-12-22',trading:false,openDay:true}};
+   const row=replies[url.split('?')[0]];
+   if(row.status)throw Object.assign(Error('private-note'),row);
+   return row;
+  };
+  const {cards}=await readCardEvidence({api,role:'edit',code:'600884',signal:new AbortController().signal,onlyPaths:Object.keys(replies)});
+  const issues=Object.fromEntries(cards.flatMap(c=>c.routes.filter(r=>Object.hasOwn(replies,r.path)).map(r=>[r.path,r.reason])));
+  assert.doesNotMatch(JSON.stringify(issues),/已读取|private-note/);
+  assert.equal(cardDataSummary(cards).normal,0);
+  return issues;
+ }
+ const first=await read();
+ assert.match(first['/api/auction-review'],/600884.*2026-12-22.*竞价.*不能判定/);
+ assert.match(first['/api/close-review-evidence'],/^HTTP 503 · 2026-12-22.*收盘/);
+ assert.match(first['/api/reference-indexes'],/指数.*核实/);
+ assert.match(first['/api/research/public-sectors'],/未选择板块/);
+ replies['/api/auction-review'].body.code='000001';
+ replies['/api/close-review-evidence'].body.error='private-note';
+ replies['/api/reference-indexes'].status=403;
+ const other=await read();
+ assert.equal(other['/api/auction-review'],'业务条件未满足');
+ assert.equal(other['/api/close-review-evidence'],'HTTP 503');
+ assert.equal(other['/api/reference-indexes'],'HTTP 403');
 });

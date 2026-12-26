@@ -50,8 +50,25 @@ function routeUrl({path,url},code,date){
  if(path==='/api/research/stock-observations'){query.set('provider','tencent');query.set('view','bars');}
  return path+(query.size?'?'+query:'');
 }
+// The API client rejects business failures before the audit sees the payload.
+// Only name a known condition for the requested scope. Never print server text.
+function failedRead(path,error,code,date,received){
+ const {status,body}=error;
+ const prefix=status===200?'业务条件未满足':status?'HTTP '+Number(status):
+  received?'数据异常 · 已收到响应，内容与预期不符':'请求失败或超时';
+ if(body?.ok!==false)return prefix;
+ if(status===200&&path==='/api/auction-review'&&date&&body.status==='archive-unavailable'&&
+    body.code===code&&body.date===date.replaceAll('-',''))
+  return prefix+' · '+code+' 在 '+date+' 缺少竞价信号留档，不能判定是否入选';
+ if(status===200&&path==='/api/reference-indexes'&&body.source==='tencent-qt'&&
+    body.canTrade===false&&body.verifiedLive===false&&body.items&&typeof body.items==='object'&&!Array.isArray(body.items)&&Object.keys(body.items).length===0)
+  return prefix+' · 指数原始身份、价格或日期无法核实';
+ if(status===503&&path==='/api/close-review-evidence'&&date&&body.error==='公开渠道尚未返回这一天的收盘回执')
+  return prefix+' · '+date+' 缺少收盘回执，暂不能核对两池';
+ return prefix;
+}
 // Explain expected absences without converting a gated response to evidence.
-function unavailableReason(path,value){
+function unavailableReason(path,value,code){
  if(path==='/api/fast-stock-moves'&&value?.trading===false&&value.isSnapshot===true&&value.fastStockMoves===null)
   return '非交易时段，暂无异动快照';
  if(value?.ok!==true||value.error)return null;
@@ -60,6 +77,10 @@ function unavailableReason(path,value){
  if(path==='/api/stock-news-risk'&&value.status==='unknown'&&value.canRecommend===false&&
     value.verified===false&&value.reason==='NEWS_SNAPSHOT_UNAVAILABLE_OR_STALE')return '新闻覆盖快照缺失或过期，风险未知，不能推荐';
  const r=value.result;
+ if(path==='/api/research/public-sectors'&&r?.status==='not-observed'&&r.selectionRequired===true)
+  return '未选择板块，无对应观察记录';
+ if(path==='/api/risk-workbench'&&r?.accountSummary?.status==='incomplete-evidence'&&riskAuditReadout(value,code).length)
+  return '账户风险证据不完整，请核对账户和本股的未知项';
  if(path==='/api/research/learning-runtime'&&r?.overall==='unconfigured'&&r.model?.status==='disabled'&&
     r.readOnly===true&&r.researchOnly===true&&r.canTrade===false)return '尚未配置研究模型，未执行学习';
  if(path==='/api/learn-fused'&&value.report?.ready===false&&value.report.fusedN===0&&
@@ -112,7 +133,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
  const total=pending.size;
  const requests=[...pending.values()];
  const queue=requests.filter(r=>r.path==='/api/kline');
- let binding;
+ let binding,checkedMatches;
  const scopedPaths=new Set(['/api/kline','/api/analyze','/api/kline-marks','/api/research/strategy36']);
  let done=0;
  async function worker(){
@@ -162,7 +183,10 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(sectors)checkSectorPage(state.closeScan,raw);
     if(labels)labelFacts(raw,state.closeScan);
     if(digest)digestFacts(state,raw);
-    if(close)checkedPage(path,state.closeScan,raw);
+    if(close){
+     checkedPage(path,state.closeScan,raw);
+     if(path==='/api/v6/matches')checkedMatches=raw;
+    }
     if(path==='/api/stock-news-risk'&&raw?.code!==code)throw Error('新闻数据与所选证券不一致');
     let value=path==='/api/opportunity-radar/receiver'?receiverAuditReceipt(raw,date):
      path==='/api/paper/execution-score'?executionScoreReceipt(raw,results.get('/api/paper'),date):
@@ -182,8 +206,9 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(['/api/paper/execution-score','/api/paper/execution-report'].includes(path)&&value?.day!==date)
       throw Error('模拟执行日期不符');
     const rejection=cardReadIssue(path,value);
-    const reason=unavailableReason(path,value);
-    if(value==null||rejection)failures.set(path,reason?'业务条件未满足 · '+reason:'数据异常 · '+(rejection||'缺失'));
+    const reason=unavailableReason(path,value,code);
+    if(value==null||rejection||path==='/api/research/public-sectors'&&value?.result?.status==='not-observed')
+     failures.set(path,reason?'业务条件未满足 · '+reason:'数据异常 · '+(rejection||'缺失'));
     else {
      if(path==='/api/push-log'){
       const {result:ignored,...listing}=value;
@@ -209,8 +234,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     if(path==='/api/research/learning-runtime'&&[422,503].includes(error.status)&&receiptOk(error.body)===false&&error.body.reason)diagnostics.set(path,error.body);
     if(error.status===200&&['/api/strategy/dashboard','/api/v6/matches'].includes(path)&&
        error.body?.closeReview?.kind==='local-close-review')diagnostics.set(path,error.body);
-    failures.set(path,error.status===200?'业务条件未满足':error.status?'HTTP '+Number(error.status):
-     received?'数据异常 · 已收到响应，内容与预期不符':'请求失败或超时');
+    failures.set(path,failedRead(path,error,code,date,received));
    }
    active.throwIfAborted();
    progress(++done,total);
@@ -300,6 +324,10 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
   const fields=(check.fieldStates??[]).map(f=>{
    const data=table[f.route];
    if(f.state==='ok'||!data)return f;
+   // A validated close scan is deliberately partial. Preserve the original
+   // field verdict and explain the false flag without certifying the scope.
+   if(f.route==='/api/v6/matches'&&f.field==='completeForScope'&&data===checkedMatches&&data.completeForScope===false)
+    return {...f,detail:'盘后复算范围不完整，核算 '+data.totalScanned+' 只，已知命中 '+data.totalStocks+' 只，不能推断全市场结果'};
    const empty=f.route==='/api/holdings'&&data.valuationStatus==='empty'&&data.items?.length===0&&f.field==='items[]'||
     f.route==='/api/fast-stock-moves/watch'&&data.items?.length===0&&f.field.startsWith('items[]')||
     f.route==='/api/push-log'&&data.log?.length===0&&['log[]','result'].includes(f.field);
@@ -424,7 +452,7 @@ export function cardAuditPanel(ctx){
      h('details',{class:'fy-details'},h('summary',{},'数据来源与异常原因'),
       card.routes.map(r=>h('p',{},r.path+' · '+r.reason))),
      h('details',{class:'fy-details'},h('summary',{},'逐项数据状态'),
-      card.fields.map(f=>h('p',{dataset:{fieldState:f.state}},f.route+' · '+f.field+' · '+(f.empty?'暂无个人记录，不计实值':fieldStateLabel(f.state)))),
+      card.fields.map(f=>h('p',{dataset:{fieldState:f.state}},f.route+' · '+f.field+' · '+(f.empty?'暂无个人记录，不计实值':f.detail||fieldStateLabel(f.state)))),
       card.present?.length?h('p',{},'已返回数据项 '+card.present.join('、')):null,
       card.absent?.length?h('p',{},'未返回数据项 '+card.absent.join('、')):null)));
    }

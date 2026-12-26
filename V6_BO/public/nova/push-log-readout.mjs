@@ -46,6 +46,14 @@ export function summarizePushDisplay(views){
  return {total:views.length,counts};
 }
 
+// Only known transport deadlines qualify. Provider text and notes may be private.
+function isReceiptTimeout(status,error){
+ if(status==='timeout')return true;
+ if(status==='⚠️ 送达结果未知(私密)')return error==='送达结果未知：请求超时（8 秒无响应）'||error==='送达结果未知：飞书请求超过8秒完整期限';
+ if(status==='⚠️ 送达结果未知')return error==='送达结果未知：请求超时（15s 无响应）'||error==='送达结果未知：飞书请求超过15秒完整期限';
+ return false;
+}
+
 export function projectPushLogReadout(row={}) {
  row=row&&typeof row==='object'?row:{};
  const raw=typeof row.status==='string'?row.status:'';
@@ -58,6 +66,9 @@ export function projectPushLogReadout(row={}) {
   category='queued';label='已排队 · 尚未取得网关回执';
  }else if(proof==='not-sent'&&row.gatewayAccepted!==true){
   category=/拦截|闸门|静默|不外发/.test(raw)?'blocked':'not-sent';label=category==='blocked'?'已拦截 · 未外发':'本次未发送';
+  if(raw==='gateway-rejected'&&row.gatewayAccepted===false&&row.attemptFailed===false)label='网关已拒绝 · 本次未发送 · 设备未确认';
+ }else if(proof==='unconfirmed'&&row.gatewayAccepted===null&&row.attemptFailed===false&&isReceiptTimeout(raw,row.error)){
+  label='请求超时 · 投递状态未知 · 设备未确认';
  }else if(proof==='unconfirmed'&&row.attemptFailed===true&&row.gatewayAccepted!==true){
   category='failed';label='发送失败记录 · 设备未确认';
  }else if(proof==='unknown'&&row.gatewayAccepted!==true&&row.attemptFailed!==true){

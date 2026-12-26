@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {channelSummary,projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp,channelReadout,createChannelStatusReader,readPushHistorySlices} from '../public/nova/push-log-readout.mjs';
+import {projectPushLogDelivery} from '../src/core/notification-delivery-view.js';
+import {projectReceiptList,channelSummary,projectPushLogReadout,projectPrivateChannel,projectChannelOverview,projectConfigurationHealth,pushLogDay,pushLogTimestamp,channelReadout,createChannelStatusReader,readPushHistorySlices} from '../public/nova/push-log-readout.mjs';
 
 test('authoritative gateway acceptance is distinct from device receipt and raw success text',()=>{
  const row={status:'✅ 已送达(私密)',deliveryStatus:'gateway-accepted',gatewayAccepted:true,receiverConfirmed:true};
@@ -20,6 +21,29 @@ test('queued, blocked, not sent, failed, unknown and explicit internal records r
   [{deliveryStatus:'unknown',status:'↩️ 占位已退回'},'released'],
   [{deliveryStatus:'unknown',status:'🧠 学习完成'},'internal']
  ])assert.equal(projectPushLogReadout(row).category,category);
+});
+test('C11 distinguishes gateway rejection and exact timeouts without changing receipt filters or disclosing errors',()=>{
+ const timeout='请求超时 · 投递状态未知 · 设备未确认',unknown='投递状态未知 · 设备未确认';
+ const cases=[
+  [{status:'gateway-rejected'},'fail','网关已拒绝 · 本次未发送 · 设备未确认'],
+  [{status:'timeout'},'unknown',timeout],
+  [{status:'⚠️ 送达结果未知(私密)',error:'送达结果未知：请求超时（8 秒无响应）'},'unknown',timeout],
+  [{status:'⚠️ 送达结果未知(私密)',error:'送达结果未知：飞书请求超过8秒完整期限'},'unknown',timeout],
+  [{status:'⚠️ 送达结果未知',error:'送达结果未知：请求超时（15s 无响应）'},'unknown',timeout],
+  [{status:'⚠️ 送达结果未知',error:'送达结果未知：飞书请求超过15秒完整期限'},'unknown',timeout],
+  [{status:'gateway-rejected',gatewayAccepted:true},'unknown',unknown],
+  [{status:'gateway-rejected',error:'timeout'},'unknown',unknown],
+  [{status:'⚠️ 送达结果未知',error:'送达结果未知：请求超时（15s 无响应） private-marker'},'unknown',unknown],
+  [{status:'private-marker timeout'},'unknown',unknown],
+  [{status:'❌ 发送失败',error:'private-marker'},'fail','发送失败记录 · 设备未确认']
+ ];
+ const log=cases.map(([row])=>projectPushLogDelivery({...row,note:'private-marker'}));
+ const before=JSON.stringify(log);
+ assert.deepEqual(projectReceiptList({log}).map(({st,stText})=>[st,stText]),cases.map(([,st,label])=>[st,label]));
+ for(const row of log)assert.equal(projectPushLogReadout(row).deviceConfirmed,false);
+ assert.equal(JSON.stringify(log),before);
+ assert.equal(projectPushLogReadout({status:'timeout'}).label,unknown);
+ assert.equal(projectPushLogReadout({status:'gateway-rejected'}).label,unknown);
 });
 test('log time is not event, generation, send or receipt time, and dates are Shanghai dates',()=>{
  const at=Date.parse('2026-12-01T16:01:00Z'),view=projectPushLogReadout({ts:at});

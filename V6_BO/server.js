@@ -31684,12 +31684,25 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     }
     if(retainMarketCardResponse(res,'wash',board,max))return json(res,closedMarketCard('wash',board,max));
     (async () => {
+      // Both board reads share one budget below the client's 60 s deadline.
+      // Stop admitting work after expiry. In-flight reads still own the scan
+      // lock until they settle and batchCurrent prevents a late publication.
+      const washReplyBudgetMs=45000;
+      let expired=false;
+      const current=()=>!expired&&requestCurrent();
+      const deadline=setTimeout(()=>{
+        expired=true;
+        json(res,{ok:false,status:'unavailable',board,completeForScope:false,count:null,total:null,
+          items:[],canTrade:false,canNotify:false,error:'洗盘趋势重算超时，命中数量未判定，请稍后读取后台发布结果。'});
+      },washReplyBudgetMs);
       try {
-        let d = await washTrendScan({ force:true, max, board, interactive:true, requestCurrent });
-        if(requestCurrent&&!requestCurrent())return json(res,{ok:false,locked:true,error:"本次重算授权已变化"});
+        let d = await washTrendScan({ force:true, max, board, interactive:true, requestCurrent:current });
+        if(expired)return;
+        if(!requestCurrent())return json(res,{ok:false,locked:true,error:"本次重算授权已变化"});
         // lp：主板/创业板视图无票时自动回退全板块（弱势日板块闸+资金闸叠加常把单板块清空），note 明示
         if (d && !d.locked && d.ok!==false && d.completeForScope!==false && !['computing','error','unavailable'].includes(d.status) && Array.isArray(d.items) && !d.items.length && d.count===0 && board !== 'all') {
-          d = await washTrendScan({ force: false, max, board: 'all', interactive:true, requestCurrent });
+          d = await washTrendScan({ force: false, max, board: 'all', interactive:true, requestCurrent:current });
+          if(expired)return;
           if (d && !d.locked && d.ok!==false && d.completeForScope!==false) d={...d,boardFallback:true,note:(d.note||'')+'（'+board+' 视图无命中，已回退全板块）'};
         }
         // A busy or fallback scan may return a wider shared publication.
@@ -31697,7 +31710,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if(Array.isArray(d?.items)&&d.items.length>max)d={...d,items:d.items.slice(0,max)};
         json(res, d);
       }
-      catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'股票池计算失败，命中数未知'}); }
+      catch { if(!expired)json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'股票池计算失败，命中数未知'}); }
+      finally { clearTimeout(deadline); }
     })();
     return;
   }

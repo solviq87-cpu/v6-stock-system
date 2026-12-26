@@ -802,3 +802,32 @@ test('live quant scan rejects a shortened turnover denominator and retains indep
  assert.equal(reply.scanCoverage.completeForScope,false);
  assert.ok(reply.items.find(x=>x.code==='600000').hitIds.includes(3));
 });
+
+test('manual wash deadline covers board fallback, drops late publication and permits the next read',async t=>{
+ const f=await fixture(t,`
+  let late='waiting',round=0;
+  washTrendScan=async({board,requestCurrent})=>{
+    if(board==='main')return {board,count:0,items:[]};
+    if(round++===0){
+      await new Promise(r=>setTimeout(r,350));
+      late=requestCurrent()?'published':'discarded';
+      return {board,count:1,items:[{code:'600001'}]};
+    }
+    return {board,count:1,items:[{code:'600002'}],late};
+  };
+ `,10,source.replace('const washReplyBudgetMs=45000;', 'const washReplyBudgetMs=50;'));
+ const pending=(await f.request('/api/wash-trend?board=main','POST',{})).body;
+ assert.equal(pending.status,'unavailable');
+ assert.equal(pending.ok,false);
+ assert.equal(pending.completeForScope,false);
+ assert.equal(pending.count,null);
+ assert.equal(pending.board,'main');
+ assert.deepEqual(pending.items,[]);
+ assert.equal(pending.canTrade,false);
+ assert.equal(pending.canNotify,false);
+ assert.match(pending.error,/未判定/);
+ await new Promise(resolve=>setTimeout(resolve,400));
+ const next=(await f.request('/api/wash-trend','POST',{})).body;
+ assert.equal(next.late,'discarded');
+ assert.equal(next.items[0].code,'600002');
+});
