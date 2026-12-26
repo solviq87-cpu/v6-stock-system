@@ -184,6 +184,17 @@ function atomicReplacePreservingIdentity(tmp, target, defaultMode) {
   }
   return { mode, uid, gid, aclPreserved: !!dacl };
 }
+function writeAuthorityFile(target, data) {
+  const tmp = target + '.tmp-' + process.pid + '-' + crypto.randomBytes(8).toString('hex');
+  const fd = fs.openSync(tmp, 'wx', 0o600);
+  try {
+    try {
+      fs.writeFileSync(fd, JSON.stringify(data, null, 2) + '\n', 'utf8');
+      fs.fsyncSync(fd);
+    } finally { fs.closeSync(fd); }
+    atomicReplacePreservingIdentity(tmp, target, 0o600);
+  } finally { fs.rmSync(tmp, {force:true}); }
+}
 function appendTombstones(storePath, items, at) {
   const p = tombstonePath(storePath);
   let d = { entries: {} };
@@ -214,13 +225,7 @@ function appendTombstones(storePath, items, at) {
   }
   d.schema = 'fayo-revocation-tombstone/v1';
   d.updatedAt = at;
-  const tmp = p + '.tmp-' + process.pid + '-' + crypto.randomBytes(4).toString('hex');
-  const fd = fs.openSync(tmp, 'wx', 0o600);
-  try {
-    fs.writeFileSync(fd, JSON.stringify(d, null, 2) + '\n', 'utf8');
-    fs.fsyncSync(fd);
-  } finally { fs.closeSync(fd); }
-  atomicReplacePreservingIdentity(tmp, p, 0o600);
+  writeAuthorityFile(p, d);
 }
 
 function requireAdmin(adminKey, envKey = process.env.FAYO_ADMIN_KEY) {
@@ -265,12 +270,10 @@ function authorizeWrite(storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY
   if (!adm.ok) return adm;
   try { assertStableStorePath(storePath); }
   catch (e) { return { ok: false, code: 'GATE_TEMP_PATH_FORBIDDEN' }; }
-  {
-    const seal = loadOwnerSeal(ownerSealPath);
-    if (!seal.ok) return seal;
-    if (!safeEqual(seal.adminFingerprint, adm.adminFingerprint)) return { ok: false, code: 'OWNER_SEAL_MISMATCH' };
-    adm.ownerSealVerified = true;
-  }
+  const seal = loadOwnerSeal(ownerSealPath);
+  if (!seal.ok) return seal;
+  if (!safeEqual(seal.adminFingerprint, adm.adminFingerprint)) return { ok: false, code: 'OWNER_SEAL_MISMATCH' };
+  adm.ownerSealVerified = true;
   return adm;
 }
 
@@ -322,13 +325,7 @@ function saveStore(storePath, data, boundFingerprint, ownerSealPath) {
   }
   loadTombstones(storePath);
   data.tombstonesRequired = true;
-  const tmp = storePath + '.tmp-' + process.pid + '-' + crypto.randomBytes(4).toString('hex');
-  const fd = fs.openSync(tmp, 'wx', 0o600);
-  try {
-    fs.writeFileSync(fd, JSON.stringify(data, null, 2) + '\n', 'utf8');
-    fs.fsyncSync(fd);
-  } finally { fs.closeSync(fd); }
-  atomicReplacePreservingIdentity(tmp, storePath, 0o600);
+  writeAuthorityFile(storePath, data);
 }
 
 /** 管理员注册任意设备/AI 执行者身份，每个身份拥有独立任务命名空间。 */
@@ -575,29 +572,40 @@ function ownerRecoveryLocked({ storePath, adminKey, envKey = process.env.FAYO_AD
 }
 
 /** 交互终端读取管理员密钥：不回显、不进命令行参数/shell 历史。 */
-function readAdminKeyFromTty() {
+function readAdminKeyFromTty(prompt='管理员密钥（不回显）：') {
   if (!process.stdin.isTTY || !process.stderr.isTTY) return '';
-  process.stderr.write('管理员密钥（不回显）：');
-  const buf = Buffer.alloc(256);
-  let input = '';
-  // 在 stdin(tty) 上开启 raw mode 关闭回显；不写入历史、参数或日志
-  const hadRaw = !!process.stdin.isRaw;
-  try { process.stdin.setRawMode(true); } catch (_) {}
+  const raw = process.stdin.isRaw;
+  const bytes = Buffer.alloc(801);
+  const pause = new Int32Array(new SharedArrayBuffer(4));
+  let used = 0;
+  process.stdin.setRawMode(true);
   try {
-    while (input.length < 200) {
-      const n = fs.readSync(0, buf, 0, 1, null);
-      if (n <= 0) break;
-      const ch = buf[0];
-      if (ch === 13 || ch === 10) break;
-      if (ch === 3) { input = ''; break; }
-      if (ch === 127 || ch === 8) { input = input.slice(0, -1); continue; }
-      if (ch >= 32) input += buf.slice(0, n).toString('utf8');
+    process.stderr.write(prompt);
+    while (used < bytes.length) {
+      let count;
+      try { count = fs.readSync(0, bytes, used, 1, null); }
+      catch (err) {
+        if (err.code === 'EINTR') continue;
+        if (err.code !== 'EAGAIN') throw err;
+        Atomics.wait(pause,0,0,20);
+        continue;
+      }
+      const ch = bytes[used];
+      if (!count || ch === 3 || ch === 4) return '';
+      if (ch === 13 || ch === 10) {
+        const text = new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,used));
+        return [...text].length <= 200 ? text : '';
+      }
+      if (ch === 8 || ch === 127) {
+        if (used) { --used; while (used && (bytes[used]&192) === 128) --used; }
+      } else if (ch >= 32) ++used;
     }
+    return '';
   } finally {
-    try { process.stdin.setRawMode(hadRaw); } catch (_) {}
+    bytes.fill(0);
+    process.stdin.setRawMode(!!raw);
+    process.stderr.write('\n');
   }
-  process.stderr.write('\n');
-  return input;
 }
 
 function selftest() {
@@ -769,15 +777,15 @@ if (require.main === module) {
     const cmd = process.argv[3] || '';
     let storePath = '';
     try { storePath = assertStableStorePath(rawStore); } catch (_) {}
-    if (!storePath || !['register', 'issue', 'revoke', 'list', 'owner-recovery'].includes(cmd)) {
-      console.error('用法：FAYO_AUTHORITY_STORE=<0600持久化台账路径，禁止 /tmp 或会话 artifact> node fayo-operator-authority.cjs --admin <register|issue|revoke|list|owner-recovery>');
+    if (!storePath || !['register', 'issue', 'revoke', 'list', 'disable', 'enable', 'owner-recovery'].includes(cmd)) {
+      console.error('用法：FAYO_AUTHORITY_STORE=<0600持久化台账路径，禁止 /tmp 或会话 artifact> node fayo-operator-authority.cjs --admin <register|issue|revoke|list|disable|enable|owner-recovery>');
       process.exit(2);
     }
     // 交互终端输入的管理员密钥同样作为本终端 envKey 绑定校验（台账已绑定指纹时仍须指纹匹配）
-    if (['issue','owner-recovery'].includes(process.argv[3]) && !process.stdout.isTTY) {
+    if (['issue','owner-recovery'].includes(cmd) && !process.stdout.isTTY) {
       console.error('一次性票据必须交付到私有终端'); process.exit(2);
     }
-    const adminKey = readAdminKeyFromTty() || process.env.FAYO_ADMIN_KEY || '';
+    const adminKey = process.stdin.isTTY ? readAdminKeyFromTty() : (process.env.FAYO_ADMIN_KEY || '');
     if (!adminKey) { console.error('需管理员密钥（交互终端或环境变量）'); process.exit(2); }
     const envKey = adminKey;
     const a = Object.fromEntries(process.argv.slice(4).map(s => {
@@ -788,6 +796,7 @@ if (require.main === module) {
     if (cmd === 'register') res = registerOperator({ storePath, adminKey, envKey, operatorId: a.operatorId, taskPrefix: a.taskPrefix, description: a.description, capabilities: a.capabilities === undefined ? ['read'] : a.capabilities.split(',') });
     else if (cmd === 'issue') res = issue({ storePath, adminKey, envKey, operatorId: a.operatorId, deviceLabel: a.deviceLabel, ttlHours: a.ttlHours ? Number(a.ttlHours) : undefined, graceHours: a.graceHours !== undefined ? Number(a.graceHours) : undefined });
     else if (cmd === 'revoke') res = revoke({ storePath, adminKey, envKey, id: a.id, operatorId: a.operatorId, deviceLabel: a.deviceLabel, all: a.all === 'true' });
+    else if (cmd === 'disable' || cmd === 'enable') res = setOperatorEnabled({storePath,adminKey,envKey,operatorId:a.operatorId,enabled:cmd==='enable'});
     else if (cmd === 'list') res = list({ storePath, adminKey, envKey });
     else res = ownerRecovery({ storePath, adminKey, envKey, operatorId: a.operatorId, taskPrefix: a.taskPrefix, deviceLabel: a.deviceLabel });
     const safe = Object.assign({}, res);

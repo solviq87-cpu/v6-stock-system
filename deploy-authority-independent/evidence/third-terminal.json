@@ -1,0 +1,18 @@
+{
+  "terminal": "Linux PTY",
+  "ownerCommands": [
+    "init-seal",
+    "register",
+    "issue",
+    "list",
+    "revoke",
+    "disable",
+    "enable",
+    "owner-recovery"
+  ],
+  "wrongKeyRejected": true,
+  "utf8": true,
+  "delayedInput": true,
+  "noEcho": true,
+  "backupAndVerify": true
+}

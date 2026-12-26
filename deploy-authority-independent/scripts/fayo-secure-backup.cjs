@@ -49,25 +49,7 @@ function sha256File(p) {
   return execFileSync('sha256sum', [p], { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout: 300000 }).split(/\s+/)[0];
 }
 function readPassFromTty() {
-  if (!process.stdin.isTTY || !process.stderr.isTTY) return '';
-  process.stderr.write('备份加密口令（不回显，请由管理员本人保管）：');
-  const buf = Buffer.alloc(256);
-  let input = '';
-  const hadRaw = !!process.stdin.isRaw;
-  try { process.stdin.setRawMode(true); } catch (_) {}
-  try {
-    while (input.length < 200) {
-      const n = fs.readSync(0, buf, 0, 1, null);
-      if (n <= 0) break;
-      const ch = buf[0];
-      if (ch === 13 || ch === 10) break;
-      if (ch === 3) { input = ''; break; }
-      if (ch === 127 || ch === 8) { input = input.slice(0, -1); continue; }
-      if (ch >= 32) input += buf.slice(0, n).toString('utf8');
-    }
-  } finally { try { process.stdin.setRawMode(hadRaw); } catch (_) {} }
-  process.stderr.write('\n');
-  return input;
+  return require('./fayo-operator-authority.cjs').readAdminKeyFromTty('备份加密口令（不回显）：');
 }
 function runCmd(cmd, args, stdinText) {
   return new Promise((resolve, reject) => {
