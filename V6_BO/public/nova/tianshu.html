@@ -4712,10 +4712,18 @@ window.TIANSHU_CLUES = [
             if(r[4].status==="error")notes.push(["影子研究状态","未判定 · "+(r[4].error?.message||"研究代理状态未取得")]);
             notes.forEach(function(n){parts.push(n[0]+"："+n[1])});
             import("/nova/phoenix-business-readouts.mjs").then(function(m){
-              box.innerHTML=m.strategyEvalRows({evaluation:evaluation,
+              const lines=m.strategyEvalRows({evaluation:evaluation,
                 dashboard:r[0].status!=="error"?r[0].data:null,
-                agent:r[4].status!=="error"?r[4].data:null}).concat(notes)
-                .map(function(row){return "<div class='row'><span>"+esc(row[0])+"</span><span>"+esc(row[1])+"</span></div>"}).join("");
+                agent:r[4].status!=="error"?r[4].data:null}).concat(notes);
+              const fragment=document.createDocumentFragment();
+              for(const [label,value] of lines){
+                const line=document.createElement("div");line.className="row";
+                for(const text of [label,value]){
+                  const cell=document.createElement("span");cell.textContent=String(text??"未判定");line.append(cell);
+                }
+                fragment.append(line);
+              }
+              box.replaceChildren(fragment);
             }).catch(function(){box.textContent="策略评价读取失败"});
             return box;
           });

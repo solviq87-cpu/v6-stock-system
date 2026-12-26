@@ -96,20 +96,34 @@ function checkStateDirectory(stateFile, create) {
   return true;
 }
 
-function readPrivateState(stateFile, {ownLock = false} = {}) {
+// A successful writer publishes the very inode observed as its lock. Merely
+// removing a stale lock, or finding an older valid file, proves nothing.
+function publicationId(st) {
+  return [st.dev, st.ino, st.birthtimeNs].join(':');
+}
+class PendingPublication extends Error {}
+function readPrivateState(stateFile, {ownLock = false, pendingId = null} = {}) {
   const empty = () => ({providers: {}, legacyOther: null});
-  if (!checkStateDirectory(stateFile, false)) return empty();
+  if (!checkStateDirectory(stateFile, false)) {
+    if (pendingId) throw Error('Missing observed restriction directory');
+    return empty();
+  }
   if (!ownLock) {
-    let lockExists = false;
-    try { fs.lstatSync(stateFile + '.lock'); lockExists = true; }
+    let lock;
+    try { lock = fs.lstatSync(stateFile + '.lock', {bigint:true}); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
     // A crash may leave the lock before the first cooldown has been published.
     // Its absence from cooldown.json must not look like a fresh installation.
-    if (lockExists) throw Error('State write lock requires operator inspection');
+    if (lock) {
+      checkOwner(lock);
+      if (!lock.isFile() || lock.nlink !== 1n || (lock.mode & 0o777n) !== 0o600n ||
+          !lock.ino || !lock.birthtimeNs) throw Error('Invalid state lock');
+      throw new PendingPublication(publicationId(lock));
+    }
   }
   let stat;
   try { stat = fs.lstatSync(stateFile); }
-  catch (error) { if (error.code === 'ENOENT') return empty(); throw error; }
+  catch (error) { if (!pendingId && error.code === 'ENOENT') return empty(); throw error; }
   if (stat.isSymbolicLink() || !stat.isFile() || stat.nlink !== 1) throw Error('Invalid state file');
   checkOwner(stat);
   if ((stat.mode & 0o777) !== 0o600 || stat.size > MAX_STATE_BYTES) throw Error('Invalid state file permissions or size');
@@ -121,6 +135,7 @@ function readPrivateState(stateFile, {ownLock = false} = {}) {
   checkOwner(opened);
   if (opened.nlink !== 1n || opened.ino !== BigInt(stat.ino) || opened.dev !== BigInt(stat.dev))
     throw Error('Invalid opened state file');
+  if (pendingId && publicationId(opened) !== pendingId) throw Error('Unconfirmed restriction publication');
   const input = raw.toString('utf8');
   if (!Buffer.from(input, 'utf8').equals(raw)) throw Error('Invalid state encoding');
   const parsed = JSON.parse(input);
@@ -286,7 +301,7 @@ function createMarketRequestGovernor({
   const observationId=randomBytes(12).toString('hex');
   const emptyTransport=()=>({attempts:0,responses:0,completedTasks:0,rejectedTasks:0});
   let legacyOther = null;
-  let stateUnavailable = false, lastClockAt = null;
+  let stateUnavailable = false, lastClockAt = null, pendingPublication = null;
   const clockHorizon = Math.max(minIntervalMs, maxWaitMs, cooldown429Ms, cooldown403Ms);
   // A queue uses one clock across all supplier families. A broken clock must
   // not revive a cooldown, skip start spacing or create an endless timer.
@@ -440,6 +455,9 @@ function createMarketRequestGovernor({
   }
   function failClosed() {
     stateUnavailable = true;
+    rejectUnavailableQueue();
+  }
+  function rejectUnavailableQueue() {
     for (const bucket of buckets.values()) {
       cancelTimer(bucket);
       for (const item of bucket.queue.splice(0)) item.reject(unavailableError(bucket.provider));
@@ -476,12 +494,22 @@ function createMarketRequestGovernor({
   function refreshState() {
     if (stateUnavailable) return false;
     if (stateFile === null) return true;
-    try { mergeState(readPrivateState(stateFile)); return true; }
-    catch { failClosed(); return false; }
+    try {
+      const verified = readPrivateState(stateFile, {pendingId:pendingPublication});
+      mergeState(verified);
+      pendingPublication = null;
+      return true;
+    } catch (error) {
+      if (error instanceof PendingPublication && (!pendingPublication || pendingPublication === error.message)) {
+        pendingPublication = error.message;
+        rejectUnavailableQueue();
+      } else failClosed();
+      return false;
+    }
   }
   function persistRestriction() {
     if (stateFile === null) return;
-    let lockDescriptor, temporary, temporaryDescriptor;
+    let lockDescriptor, published = false;
     const lockFile = stateFile + '.lock';
     try {
       checkStateDirectory(stateFile, true);
@@ -497,22 +525,25 @@ function createMarketRequestGovernor({
       }
       const output = JSON.stringify({schemaVersion: 2, providers, legacyOther});
       if (Buffer.byteLength(output) > MAX_STATE_BYTES) throw Error('State output too large');
-      temporary = path.join(path.dirname(stateFile), '.cooldown-' + process.pid + '-' + randomBytes(12).toString('hex') + '.tmp');
-      temporaryDescriptor = fs.openSync(temporary, fs.constants.O_WRONLY | fs.constants.O_CREAT |
-        fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
-      fs.fchmodSync(temporaryDescriptor, 0o600);
-      fs.writeFileSync(temporaryDescriptor, output, 'utf8');
-      fs.fsyncSync(temporaryDescriptor);
-      fs.closeSync(temporaryDescriptor); temporaryDescriptor = undefined;
-      fs.renameSync(temporary, stateFile); temporary = undefined;
+      fs.writeFileSync(lockDescriptor, output, 'utf8');
+      fs.fsyncSync(lockDescriptor);
+      const written = fs.fstatSync(lockDescriptor, {bigint:true});
+      const named = fs.lstatSync(lockFile, {bigint:true});
+      if (written.nlink !== 1n || publicationId(written) !== publicationId(named))
+        throw Error('Restriction writer no longer owns the lock');
+      fs.renameSync(lockFile, stateFile);
+      published = true;
     } catch { failClosed(); }
     finally {
       // Cleanup errors must not turn a restriction into an ordinary transport
       // failure that could activate a caller's source fallback.
       try {
-        if (temporaryDescriptor !== undefined) fs.closeSync(temporaryDescriptor);
-        if (temporary !== undefined) fs.unlinkSync(temporary);
-        if (lockDescriptor !== undefined) { fs.closeSync(lockDescriptor); fs.unlinkSync(lockFile); }
+        if (lockDescriptor !== undefined) {
+          try {
+            if (!published && publicationId(fs.fstatSync(lockDescriptor,{bigint:true})) ===
+                publicationId(fs.lstatSync(lockFile,{bigint:true}))) fs.unlinkSync(lockFile);
+          } finally { fs.closeSync(lockDescriptor); }
+        }
       } catch { failClosed(); }
     }
   }
@@ -797,7 +828,7 @@ function createMarketRequestGovernor({
   function checkResponse(target, status, headers) {
     const {provider, legacyOtherEligible} = requestIdentity(target);
     if (status !== 429 && status !== 403) return;
-    if (!refreshState()) throw unavailableError(provider);
+    if (!refreshState()) { failClosed(); throw unavailableError(provider); }
     const bucket = bucketFor(provider), at = readClock();
     if (at === null) throw unavailableError(provider);
     if (status === 403) bucket.responses403++;
@@ -822,7 +853,7 @@ function createMarketRequestGovernor({
     refreshState();
     const at = readClock(), bucket = buckets.get(provider);
     const restriction = effectiveRestriction(bucket, legacyOtherEligible);
-    const unavailable = stateUnavailable || !!bucket?.startUnavailable;
+    const unavailable = stateUnavailable || !!pendingPublication || !!bucket?.startUnavailable;
     // A detached, frozen snapshot contains no URL, query, credentials or headers.
     return Object.freeze({
       provider, active: bucket ? bucket.active : 0, queued: bucket ? bucket.queue.length : 0,

@@ -123,6 +123,14 @@ function businessLoop(root) {
       if (!passed) constraints.push({ code, day, side, reason: name });
     };
     let first = true;
+    // This replay has exactly one full buy and sell per closed position.
+    function receipt(oid, side, code, shares) {
+      const f = ledger.snapshot().fills.at(-1);
+      if (!f || f.tradeId !== oid + ':' + shares || f.side !== side || f.code !== code ||
+          f.shares !== shares || !Number.isFinite(f.fee) || f.fee < 0 || !Number.isFinite(f.amount))
+        throw Error('模拟成交金额或费用凭据缺失');
+      return f;
+    }
     for (let i = split; i < dates.length; i++) {
       const day = dates[i];
       if (first) first = false; else ledger.advanceTradingDay(day);
@@ -139,10 +147,15 @@ function businessLoop(root) {
         try {
           ledger.submit({ id: oid, side: 'SELL', code, quantity: pos.shares, limitPrice: bar.open, tradingDay: day });
           ledger.fill(oid, { quantity: pos.shares, price: bar.open, tradingDay: day });
-          pending.delete(code);
-          const grossPnl = (bar.open - pos.buyPrice) * pos.shares;
-          reviews.push({ code, buyDay: pos.buyDay, sellDay: day, holdDays: i - dates.indexOf(pos.buyDay), buyPrice: pos.buyPrice, sellPrice: bar.open, shares: pos.shares, grossPnl: round(grossPnl, 2), netPnl: round(grossPnl - (pos.buyFee ?? 0), 2), signalMomentum: round(pos.mom, 6), simulated: true });
-        } catch (e) { constraints.push({ code, day, side: 'SELL', reason: 'ledger-rejected:' + e.message }); }
+        } catch (e) { constraints.push({ code, day, side: 'SELL', reason: 'ledger-rejected:' + e.message }); continue; }
+        const sale = receipt(oid, 'SELL', code, pos.shares);
+        pending.delete(code);
+        const gross = Math.round(sale.amount*100) - Math.round(pos.buy.amount*100);
+        const net = gross - Math.round(pos.buy.fee*100) - Math.round(sale.fee*100);
+        reviews.push({ code, buyDay: pos.buyDay, sellDay: day, holdDays: i - dates.indexOf(pos.buyDay),
+          buyPrice: pos.buyPrice, sellPrice: bar.open, shares: pos.shares, grossPnl: gross/100, netPnl: net/100,
+          buyFee: pos.buy.fee, sellFee: sale.fee, buyTradeId: pos.buy.tradeId, sellTradeId: sale.tradeId,
+          signalMomentum: round(pos.mom, 6), simulated: true });
       }
       let candidates;
       if (useSignal) {
@@ -170,9 +183,9 @@ function businessLoop(root) {
         try {
           ledger.submit({ id: oid, side: 'BUY', code: c.sym, quantity: shares, limitPrice: bar.open, tradingDay: day });
           ledger.fill(oid, { quantity: shares, price: bar.open, tradingDay: day });
-          const buyFee = ledger.snapshot().fills.at(-1)?.fee ?? 0;
-          pending.set(c.sym, { shares, buyDay: day, buyPrice: bar.open, buyFee, mom: c.mom, sellDay: dates[Math.min(i + holdDays, dates.length - 1)] });
-        } catch (e) { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'ledger-rejected:' + e.message }); }
+        } catch (e) { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'ledger-rejected:' + e.message }); continue; }
+        const buy = receipt(oid, 'BUY', c.sym, shares);
+        pending.set(c.sym, { shares, buyDay: day, buyPrice: bar.open, buy, mom: c.mom, sellDay: dates[Math.min(i + holdDays, dates.length - 1)] });
       }
       const snap = ledger.snapshot();
       let marketValue = 0;
@@ -184,12 +197,15 @@ function businessLoop(root) {
     const buyFills = fills.filter(f => f.side === 'BUY'), sellFills = fills.filter(f => f.side === 'SELL');
     let peak = -Infinity, maxDrawdown = 0;
     for (const e of equity) { peak = Math.max(peak, e.equity); maxDrawdown = Math.max(maxDrawdown, peak > 0 ? (peak - e.equity) / peak : 0); }
-    const wins = reviews.filter(r => r.grossPnl > 0).length;
+    const wins = reviews.filter(r => r.netPnl > 0).length;
+    if (reviews.length !== sellFills.length ||
+        reviews.reduce((sum,r)=>sum+Math.round(r.netPnl*100),0) !== Math.round(snap.realizedPnl*100))
+      throw Error('逐笔双边费用与模拟账本不一致，停止展示收益');
     const feeTotal = fills.reduce((n, f) => n + f.fee, 0);
     return {
       useSignal, initialCash, feeBps, sellTaxBps, lotSize, holdDays,
       executionMode: 'paper-simulated', fillsAreRealTrades: false,
-      simulatedFillDeclaration: '267 笔为 createPaperOrderLedger 在真实历史未复权日线上的模拟撮合，明确非真实成交、非实盘、非券商回执',
+      simulatedFillDeclaration: fills.length + ' 笔为 createPaperOrderLedger 在真实历史未复权日线上的模拟撮合，明确非真实成交、非实盘、非券商回执',
       sampleDays: dates.length - split, firstDay: dates[split], lastDay: dates[dates.length - 1],
       signals: signals.length, ordersSubmitted: signals.length + reviews.length,
       buyFills: buyFills.length, sellFills: sellFills.length, totalFills: fills.length,
@@ -220,7 +236,9 @@ function businessLoop(root) {
     feeTotalDiff: round(candidate.feeTotal - baseline.feeTotal, 2),
   };
   const contra = {
-    candidateLosingTrades: candidate.reviews.filter(r => r.grossPnl <= 0).length,
+    candidateLosingTrades: candidate.closedTradeDetails.filter(r => r.grossPnl <= 0).length,
+    candidateNetNonPositive: candidate.closedTradeDetails.filter(r => r.netPnl <= 0).length,
+    countBasis: '全体平仓，原反证计毛损益非正，另列扣双边费用后非正，胜率按净收益严格大于零',
     candidateReviewSample: candidate.reviewCount,
     nextDayReversal: '以每笔买入次日开盘/收盘真实价格核对（见 reviews 与后效观察），不预填、不补零',
     failureConditions: ['样本仅 24 只/' + (dates.length - split) + ' 个留出交易日，不足以证明策略盈利',
@@ -364,7 +382,7 @@ function learningLoop(root, foundation, business) {
     dailyLearning: learning,
     dailyReport: learning.dailyReport.map(r => ({ day: r.day, asOfKnownData: r.asOfKnownData,
       noFutureData: r.noFutureData, inputQuality: r.health, shadowTrial: r.shadowTrial,
-      purification: r.purification, version: r.version.versionId,
+      purification: r.purification, patternChanges: r.patternChanges, version: r.version.versionId,
       productionWeightsChanged: r.version.productionWeightsChanged })),
     dailyReportDays: learning.days,
     declaration: '真实冻结信号→等真实交易日标签成熟→按当日可知前缀逐日真实学习/评价/净化/影子试验→版本链留痕与审批→不晋级→可回退；断外网仍可从已存冻结档运行，不依赖外部大模型，未经验证不改正式策略权重。',

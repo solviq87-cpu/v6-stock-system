@@ -41,6 +41,17 @@ function settlementPnl(kind,cashDelta,basisCents){
  if(kind==='share-distribution'||kind==='rights-subscription')return 0;
  return null;
 }
+// A local request id is not an entitlement. A different source record may
+// represent a separate installment. Conflicting amounts need reconciliation.
+function entitlementKey(e) {
+ const fields=[e?.provider,e?.sourceRecordId,e?.actionId,e?.symbol,e?.effectiveDate,e?.kind];
+ if(!fields.every(x=>typeof x==='string'&&x.trim()))return null;
+ return JSON.stringify(fields.map(x=>x.trim()));
+}
+function requireNewEntitlement(events,event){
+ const id=entitlementKey(event);
+ if(id&&events.some(e=>entitlementKey(e)===id))throw Error('同一来源权益分项已记账，请核对原件，禁止重复入账');
+}
 function applySettlement(account,e,options={}){
  validateSettlement(e,options);const before=account.positions[e.symbol]||{quantity:0,lots:[]};
  validatePositionQuantities(before);
@@ -57,7 +68,7 @@ function applySettlement(account,e,options={}){
  const record={...e,cashDelta:cashDelta/100,basisDelta:basisDelta/100,realizedPnl:settlementPnl(e.kind,cashDelta,basisCents),requestHash:hash(e),verifiedExternal:false,amountContractVersion:1};
  return {account:next,record};
 }
-module.exports={validateSettlement,applySettlement,cents};
+module.exports={validateSettlement,applySettlement,cents,requireNewEntitlement};
 // Inspect stored facts without replay, normalization, inferred opening basis or
 // writes. Unversioned historical records are never certified as the new writer.
 function inspectSettlementAmounts(events=[]){
@@ -68,6 +79,7 @@ function inspectSettlementAmounts(events=[]){
   if(protect)result.requiresProtection=true;
   if(result.diagnostics.length<25)result.diagnostics.push({eventId:typeof e?.eventId==='string'?e.eventId.slice(0,100):null,reason});else result.diagnosticsTruncated=true;
  };
+ const seenRights=new Set();
  for(const e of events){
   result.checked++;
   if(e?.amountContractVersion===undefined)result.legacyUnversioned++;else if(e.amountContractVersion===1)result.strictV1++;else{note(e,'UNSUPPORTED_AMOUNT_CONTRACT_VERSION',false);continue;}
@@ -75,6 +87,11 @@ function inspectSettlementAmounts(events=[]){
   try{cash=cents(e.cashDelta);basis=cents(e.basisDelta);if(e.kind==='delisting-cash'||e.amountContractVersion===1)expected=cents(e.expectedCostBasis);}catch{note(e,'STORED_AMOUNT_NOT_SAFE_INTEGER_CENTS',false,e?.amountContractVersion===1);continue;}
   if(e.kind==='rights-subscription'&&basis!==-cash)note(e,'RIGHTS_CASH_BASIS_CENT_MISMATCH',true);
   else if(e.kind==='delisting-cash'&&basis!==-expected)note(e,'DELISTING_BASIS_CENT_MISMATCH',true);
+  else {
+   const key=entitlementKey(e);
+   if(key&&seenRights.has(key))note(e,'DUPLICATE_SOURCE_ENTITLEMENT',true);
+   if(key)seenRights.add(key);
+  }
  }
  result.status=result.contradictions?'conflict':result.unknown?'unknown':result.legacyUnversioned?'legacy-unversioned-amounts-only':result.strictV1?'strict-v1-amounts-only':'not-applicable';
  return result;
@@ -84,6 +101,12 @@ module.exports.inspectSettlementAmounts=inspectSettlementAmounts;
 // quantities must fail rather than be rescaled to improve a backtest result.
 function applyResearchSettlements({cash,positions,events=[],day,date,quantityKey='shares',basisKey='costBasis'}){
  const flows=[],realizations=[];
+ const rights=new Set();
+ for(const e of events.filter(x=>x.effectiveDate===date)){
+  const k=entitlementKey(e);
+  if(k&&rights.has(k))throw Error('研究权益结算表重复来源分项');
+  if(k)rights.add(k);
+ }
  for(const e of events.filter(e=>e.effectiveDate===date)){
   const present=positions.has(e.symbol),p=positions.get(e.symbol);
   const quantity=present?p?.[quantityKey]:0,basis=present?p?.[basisKey]:0;
@@ -99,7 +122,15 @@ function applyResearchSettlements({cash,positions,events=[],day,date,quantityKey
  }
  return {cash,flows,realizations};
 }
-function validateSettlementTable(events,{now=Date.now()}={}){if(events==null)return;if(!Array.isArray(events)||events.length>10000)throw Error('权益结算表无效');const ids=new Set();for(const e of events){validateSettlement(e,{now});if(ids.has(e.eventId))throw Error('权益结算事件ID重复');ids.add(e.eventId);}}
+function validateSettlementTable(events,{now=Date.now()}={}){if(events==null)return;if(!Array.isArray(events)||events.length>10000)throw Error('权益结算表无效');const ids=new Set(),rights=new Set();
+ for(const e of events){
+  validateSettlement(e,{now});
+  if(ids.has(e.eventId))throw Error('权益结算事件ID重复');
+  const k=entitlementKey(e);
+  if(rights.has(k))throw Error('权益结算表重复来源分项');
+  rights.add(k);ids.add(e.eventId);
+ }
+}
 module.exports.applyResearchSettlements=applyResearchSettlements;
 module.exports.validateSettlementTable=validateSettlementTable;
 

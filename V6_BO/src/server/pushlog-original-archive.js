@@ -40,6 +40,21 @@ function cloneRecord(record,limits,nodes){
  if(!record||typeof record!=='object'||Array.isArray(record))throw problem('PUSHLOG_ORIGINAL_RECORD_REQUIRED');
  const cloned=clone(record,0);return {record:cloned,bytes};
 }
+// Every admitted attempt needs one more event and one record for its result.
+// Derive open reservations from the same locked scan across all segments.
+// Only the matching phase and attempt can consume its slot.
+function recordReservation(open,record) {
+ const m=record?.extra?.deliveryReservation;
+ if(!m||m.schemaVersion!==1||!Number.isSafeInteger(m.attemptNo)||m.attemptNo<1||
+    !/^[0-9a-f]{32}$/.test(m.eventId))return;
+ const id=JSON.stringify([m.eventId,m.attemptNo,m.recipientClass,m.channelRevision,m.authorityRevision,
+                          m.authorityEpoch,m.messageSha256,m.capturedAt]);
+ if(m.phase==='reserved')open.set(id,{sequence:m.sequence,at:m.at});
+ const prior=open.get(id);
+ if(!prior||m.sequence!==prior.sequence+1||m.at<prior.at||m.receiverConfirmed!==false)return;
+ const status=m.phase==='receipt'?m.gatewayStatus:m.phase==='settled'?m.queueOutcome:null;
+ if(['accepted','rejected','unknown'].includes(status))open.delete(id);
+}
 function createPushLogArchive(file,options={}){
  const limits={},storeOptions={...options};
  for(const [key,max]of Object.entries(CEILINGS)){
@@ -74,12 +89,14 @@ function createPushLogArchive(file,options={}){
    // this dedicated archive must use this adapter, not append to the store.
    return withAccountLock(file+'.capture',()=>{
     const wanted=new Set(pending.keys()),found=new Set();
+    const open=new Map();
     let recordCount=0;
     const state=store.scan({maxReadBytes:limits.maxScanBytes,maxEvents:limits.maxScanEvents,maxElapsedMs:limits.maxScanMillis,visit:event=>{
       if(event.kind!=='pushlog-original-records'||!Array.isArray(event.records)||!event.records.length)throw problem('PUSHLOG_ORIGINAL_ARCHIVE_INVALID');
       for(const item of event.records){
        if(++recordCount>limits.maxScanRecords)throw problem('PUSHLOG_ORIGINAL_SCAN_LIMIT');
        if(!item||!item.record||typeof item.record!=='object'||Array.isArray(item.record)||!Number.isSafeInteger(item.occurrence)||item.occurrence<1||item.recordHash!==recordHash(item.record))throw problem('PUSHLOG_ORIGINAL_RECORD_HASH_MISMATCH');
+       recordReservation(open,item.record);
        const key=item.recordHash+':'+item.occurrence;
        if(wanted.has(key)){if(found.has(key))throw problem('PUSHLOG_ORIGINAL_IDENTITY_DUPLICATED');found.add(key);}
       }
@@ -100,6 +117,16 @@ function createPushLogArchive(file,options={}){
       batch.push(candidate);count++;bytes=nextBytes;
      }
      if(!batch.length)throw problem('PUSHLOG_ORIGINAL_EVENT_LIMIT');
+     for(const [,value] of batch)recordReservation(open,value.item.record);
+     if(total+1+open.size>limits.maxScanEvents||recordCount+count+open.size>limits.maxScanRecords){
+      // A rejected dispatch was never admitted. Do not replay its reservation
+      // as a pending dispatch or block an outstanding receipt from another job.
+      for(const [key,v] of batch)if(v.item.record.extra?.deliveryReservation?.phase==='reserved'){
+       pending.delete(key);pendingBytes-=v.bytes;buffered=false;
+      }
+      throw problem('PUSHLOG_ORIGINAL_RECEIPT_CAPACITY');
+     }
+     recordCount+=count;
      const event=store.append({kind:'pushlog-original-records',records:batch.map(([,value])=>value.item)});
      total=event.sequence;head=event.fingerprint;offset+=count;
      for(const [key,value]of batch){found.add(key);pending.delete(key);pendingBytes-=value.bytes;}
