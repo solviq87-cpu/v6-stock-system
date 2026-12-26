@@ -27050,6 +27050,28 @@ function handle(req, res, u, body) {
     const snap=require('./src/core/bounded-evidence-json').readBoundedJson(_syncBoxFile(),{maxBytes:8388608});
     if(!Number.isSafeInteger(snap?.at)||snap.at<=0||snap.at>Date.now())throw Error('invalid release snapshot');
     checkedInbox(snap.requests);
+    // A receipt written by this service must not become actionable again just
+    // because an older pending snapshot was reread. Do not edit the upstream copy.
+    const api=require('./_release_api.js');
+    const {readBoundedEvidenceBytes}=require('./src/core/bounded-evidence-json');
+    let available=8388608;
+    const labels=new Map([['verified','本地已复核'],['rejected','本地已拒绝'],
+      ['published','本地记录已发布'],['confirmed','本地已确认']]);
+    for(const row of snap.requests){
+      if(row.status!=='pending')continue;
+      const file=path.join(api.BOX,row.file);
+      try{fs.lstatSync(file);}catch(error){if(error.code==='ENOENT')continue;throw error;}
+      const {raw}=readBoundedEvidenceBytes(file,{maxBytes:available});
+      available-=raw.length;
+      const md=raw.toString('utf8');
+      if(!Buffer.from(md,'utf8').equals(raw))throw Error('Invalid local request');
+      const local=api.parseRequest(md,row.file);
+      if(local.status==='pending')continue;
+      const same=!row.summary||!local.summary||row.summary===local.summary;
+      const label=same&&labels.get(local.status);
+      row.status=(label||'本地状态待核')+' · 同步仍待处理';
+      row.statusConflict=true;
+    }
     return snap;
   }
   let releaseInput;
