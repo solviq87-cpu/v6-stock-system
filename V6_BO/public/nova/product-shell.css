@@ -1824,7 +1824,7 @@ html:has(.fy-product-shell){scroll-padding-top:calc(var(--fy-topbar-h) + var(--f
  flex-wrap:nowrap;align-items:center;gap:6px;overflow:hidden;
 }
 .fayo-app.fy-product-shell[data-design=research] .fy-product-sidebar{top:calc(var(--fy-topbar-h) + var(--fy-safe-top,0px))}
-.fayo-app.fy-product-shell .fy-header .fy-brand{min-width:0;flex:0 1 auto}
+.fayo-app.fy-product-shell .fy-header .fy-brand{min-width:0;min-height:var(--fy-topbar-h);height:var(--fy-topbar-h);flex:0 1 auto}
 .fayo-app.fy-product-shell .fy-header .fy-brand::before{font-size:24px}
 .fayo-app.fy-product-shell .fy-header .fy-brand strong{font-size:15px}
 .fayo-app.fy-product-shell .fy-header .fy-brand small{display:none}
