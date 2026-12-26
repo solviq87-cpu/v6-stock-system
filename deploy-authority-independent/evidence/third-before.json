@@ -1,0 +1,25 @@
+{
+  "node": "v22.24.0",
+  "cases": {
+    "explicit seal path on first registration": false,
+    "nested task namespace denied": false,
+    "default reissue revokes immediately": false,
+    "reject invalid expiry": false,
+    "reject future issuance": false,
+    "expiry exclusive": false,
+    "deny malformed enabled flag": false,
+    "deny malformed tombstones": false,
+    "missing revocation file blocks verification": false,
+    "reject unbound ledger": false,
+    "restart persists validity without admin": true,
+    "independent AI read scope": true,
+    "no resurrection after disable and enable": false,
+    "deployment owner isolation and corrupt freeze": true,
+    "revoke during freeze survives ledger rollback": true,
+    "owner recovery ends even grace after ledger rollback": false,
+    "false owner denied": true,
+    "invalid recovery preserves current authority": false,
+    "no plaintext in ledger": true,
+    "20 parallel acknowledged writes retained": false
+  }
+}

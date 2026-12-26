@@ -28,7 +28,7 @@ const ID_RE = /^[a-z][a-z0-9_-]{2,47}$/;
 const PREFIX_RE = /^[a-z][a-z0-9_-]{2,24}$/;
 const TASK_ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
 const DEFAULT_TTL_HOURS = 72;
-const DEFAULT_GRACE_HOURS = 24;
+const DEFAULT_GRACE_HOURS = 0;
 const MAX_TTL_HOURS = 720;
 
 function sha256(s) { return crypto.createHash('sha256').update(String(s)).digest('hex'); }
@@ -79,18 +79,57 @@ function createOwnerSeal({ adminKey, envKey = process.env.FAYO_ADMIN_KEY, sealPa
     }, null, 2) + '\n', 'utf8');
     fs.fsyncSync(fd);
   } finally { fs.closeSync(fd); }
+  syncParent(p);
   return { ok: true, alreadyExists: false, adminShort: adm.adminShort, sealPath: p };
 }
 /** 独立撤销墓碑（只存票据指纹，0600）：防止旧备份恢复覆盖台账后已撤销票据复活。 */
 const TOMBSTONE_SUFFIX = '.revoked.json';
 function tombstonePath(storePath) { return String(storePath) + TOMBSTONE_SUFFIX; }
+function validTombs(d) {
+  return d && d.schema === 'fayo-revocation-tombstone/v1' && d.entries &&
+    typeof d.entries === 'object' && !Array.isArray(d.entries) &&
+    Object.entries(d.entries).every(([fp, row]) => /^[a-f0-9]{64}$/.test(fp) && row &&
+      Number.isFinite(Date.parse(row.revokedAt)) &&
+      (row.graceUntil === null || Number.isFinite(Date.parse(row.graceUntil))));
+}
+function syncParent(file) {
+  if (process.platform === 'win32') return;
+  const fd = fs.openSync(path.dirname(file), 'r');
+  try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+}
+// Linux: lock the stable parent inode across read, tombstones and ledger rename.
+// The child and parent share the open file description. SIGKILL closes the last fd.
+function serialized(args, mutate) {
+  let file;
+  try { file = assertStableStorePath(args.storePath); }
+  catch { return { ok:false, code:'GATE_TEMP_PATH_FORBIDDEN' }; }
+  if (process.platform !== 'linux') return mutate(args);
+  const dir = path.dirname(file);
+  if (!fs.existsSync(dir)) {
+    const auth = authorizeWrite(file, args.adminKey, args.envKey, args.ownerSealPath);
+    if (!auth.ok) return auth;
+    fs.mkdirSync(dir, {recursive:true, mode:0o700});
+  }
+  const fd = fs.openSync(dir, 'r');
+  try {
+    const lock = require('node:child_process').spawnSync('/usr/bin/flock', ['-x','-w','15','3'],
+      {stdio:['ignore','ignore','ignore',fd], env:{}});
+    if (lock.status !== 0) return {ok:false,code:'AUTHORITY_LOCK_UNAVAILABLE'};
+    if (fs.existsSync(file) && !fs.existsSync(tombstonePath(file))) {
+      let data;
+      try { data = loadStore(file); } catch {} // sealed recovery handles malformed stores
+      if (data?.tombstonesRequired) return {ok:false,code:'TOMBSTONE_MISSING'};
+    }
+    return mutate(args);
+  } finally { fs.closeSync(fd); }
+}
 function loadTombstones(storePath) {
   const p = tombstonePath(storePath);
   if (!fs.existsSync(p)) return {};
   let d;
   try { d = JSON.parse(fs.readFileSync(p, 'utf8')); }
   catch { throw new Error('TOMBSTONE_UNREADABLE: 撤销墓碑不可解析，fail-closed'); }
-  if (!d || typeof d.entries !== 'object' || !d.entries) {
+  if (!validTombs(d)) {
     throw new Error('TOMBSTONE_UNREADABLE: 撤销墓碑结构非法，fail-closed');
   }
   return d.entries;
@@ -134,6 +173,7 @@ function atomicReplacePreservingIdentity(tmp, target, defaultMode) {
     throw new Error('PERMISSION_IDENTITY_PRESERVE_FAILED: 原子替换须保持既有权限身份，不允许降级重置');
   }
   fs.renameSync(tmp, target);
+  syncParent(target);
   const after = fs.statSync(target);
   if ((after.mode & 0o7777) !== mode) fs.chmodSync(target, mode);
   if (exists && process.platform !== 'win32' && (after.uid !== uid || after.gid !== gid)) {
@@ -151,7 +191,7 @@ function appendTombstones(storePath, items, at) {
     let parsed;
     try { parsed = JSON.parse(fs.readFileSync(p, 'utf8')); }
     catch { throw new Error('TOMBSTONE_UNREADABLE: 撤销墓碑损坏，禁止覆盖丢失旧撤销记录'); }
-    if (!parsed || typeof parsed.entries !== 'object' || !parsed.entries) {
+    if (!validTombs(parsed)) {
       throw new Error('TOMBSTONE_UNREADABLE: 撤销墓碑结构非法，禁止覆盖');
     }
     d = parsed;
@@ -223,10 +263,9 @@ function adminAuth(storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY) {
 function authorizeWrite(storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, ownerSealPath) {
   const adm = adminAuth(storePath, adminKey, envKey);
   if (!adm.ok) return adm;
-  let exists;
-  try { exists = fs.existsSync(assertStableStorePath(storePath)); }
+  try { assertStableStorePath(storePath); }
   catch (e) { return { ok: false, code: 'GATE_TEMP_PATH_FORBIDDEN' }; }
-  if (!exists) {
+  {
     const seal = loadOwnerSeal(ownerSealPath);
     if (!seal.ok) return seal;
     if (!safeEqual(seal.adminFingerprint, adm.adminFingerprint)) return { ok: false, code: 'OWNER_SEAL_MISMATCH' };
@@ -243,15 +282,29 @@ function loadStore(storePath) {
     if (!data || data.schema !== SCHEMA || !Array.isArray(data.operators) || !Array.isArray(data.records)) {
       throw new Error('授权台账结构非法，fail-closed');
     }
+    if (!/^[a-f0-9]{64}$/.test(data.adminFingerprint) ||
+        data.operators.some(o => !o || typeof o.enabled !== 'boolean' || !ID_RE.test(o.operatorId) ||
+          !PREFIX_RE.test(o.taskPrefix) || !Array.isArray(o.capabilities)) ||
+        data.records.some(r => !r || !/^[a-f0-9]{64}$/.test(r.fingerprint) ||
+          !(Date.parse(r.issuedAt) < Date.parse(r.expiresAt)) ||
+          !['active','revoked','grace'].includes(r.status) ||
+          (r.status === 'active' ? r.revokedAt !== null : !Number.isFinite(Date.parse(r.revokedAt)))) ||
+        data.operators.some((o,i) => data.operators.slice(i+1).some(b =>
+          o.operatorId === b.operatorId || overlap(o.taskPrefix,b.taskPrefix)))) {
+      throw new Error('STORE_UNREADABLE');
+    }
     return data;
   }
   return { schema: SCHEMA, createdAt: nowIso(), adminFingerprint: null, operators: [], records: [] };
 }
 
-function saveStore(storePath, data, boundFingerprint) {
+function overlap(a,b) {
+  return a === b || a.startsWith(b+'-') || b.startsWith(a+'-');
+}
+function saveStore(storePath, data, boundFingerprint, ownerSealPath) {
   assertStableStorePath(storePath);
   if (!fs.existsSync(storePath) && boundFingerprint) {
-    const seal = loadOwnerSeal();
+    const seal = loadOwnerSeal(ownerSealPath);
     if (!seal.ok) throw new Error(seal.code + ': 首次写台账须经所有者独立封印校验');
     if (!safeEqual(seal.adminFingerprint, boundFingerprint)) throw new Error('OWNER_SEAL_MISMATCH: 管理员密钥与所有者封印不一致');
   }
@@ -263,6 +316,12 @@ function saveStore(storePath, data, boundFingerprint) {
   }
   const dir = path.dirname(storePath);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  if (!fs.existsSync(tombstonePath(storePath))) {
+    if (data.tombstonesRequired) throw Error('TOMBSTONE_MISSING');
+    appendTombstones(storePath, [], nowIso());
+  }
+  loadTombstones(storePath);
+  data.tombstonesRequired = true;
   const tmp = storePath + '.tmp-' + process.pid + '-' + crypto.randomBytes(4).toString('hex');
   const fd = fs.openSync(tmp, 'wx', 0o600);
   try {
@@ -273,7 +332,8 @@ function saveStore(storePath, data, boundFingerprint) {
 }
 
 /** 管理员注册任意设备/AI 执行者身份，每个身份拥有独立任务命名空间。 */
-function registerOperator({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, operatorId, taskPrefix, description = '', capabilities = ['read', 'deploy', 'rollback'], at = nowIso(), ownerSealPath }) {
+function registerOperator(args) { return serialized(args, registerOperatorLocked); }
+function registerOperatorLocked({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, operatorId, taskPrefix, description = '', capabilities = ['read', 'deploy', 'rollback'], at = nowIso(), ownerSealPath }) {
   const adm = authorizeWrite(storePath, adminKey, envKey, ownerSealPath);
   if (!adm.ok) return { ok: false, code: adm.code };
   if (!ID_RE.test(String(operatorId || ''))) return { ok: false, code: 'OPERATOR_ID_INVALID' };
@@ -281,31 +341,40 @@ function registerOperator({ storePath, adminKey, envKey = process.env.FAYO_ADMIN
   let data;
   try { data = loadStore(storePath); } catch { return { ok: false, code: 'STORE_UNREADABLE' }; }
   if (data.operators.some(o => o.operatorId === operatorId)) return { ok: false, code: 'OPERATOR_EXISTS' };
-  if (data.operators.some(o => o.taskPrefix === taskPrefix)) return { ok: false, code: 'TASK_PREFIX_EXISTS' };
+  if (data.operators.some(o => overlap(o.taskPrefix, taskPrefix))) return { ok: false, code: 'TASK_PREFIX_EXISTS' };
+  if (!Array.isArray(capabilities) || !capabilities.length || capabilities.some(c => !['read','deploy','rollback'].includes(c))) return {ok:false,code:'CAPABILITIES_INVALID'};
   const row = { operatorId, taskPrefix, description: String(description).slice(0, 120),
     capabilities: Array.isArray(capabilities) ? capabilities.slice(0, 8) : ['read'],
     enabled: true, registeredAt: at, disabledAt: null };
   data.operators.push(row);
-  saveStore(storePath, data, adm.adminFingerprint);
+  saveStore(storePath, data, adm.adminFingerprint, ownerSealPath);
   return { ok: true, operator: row };
 }
 
 /** 停用/启用某个执行者身份；停用后其所有票据立即不可验权。 */
-function setOperatorEnabled({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, operatorId, enabled, at = nowIso(), ownerSealPath }) {
+function setOperatorEnabled(args) { return serialized(args, setOperatorEnabledLocked); }
+function setOperatorEnabledLocked({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, operatorId, enabled, at = nowIso(), ownerSealPath }) {
   const adm = authorizeWrite(storePath, adminKey, envKey, ownerSealPath);
   if (!adm.ok) return { ok: false, code: adm.code };
   let data;
   try { data = loadStore(storePath); } catch { return { ok: false, code: 'STORE_UNREADABLE' }; }
   const op = data.operators.find(o => o.operatorId === operatorId);
   if (!op) return { ok: false, code: 'OPERATOR_UNKNOWN' };
-  op.enabled = !!enabled;
+  if (typeof enabled !== 'boolean') return {ok:false, code:'ENABLED_INVALID'};
+  if (!enabled) {
+    const rows = data.records.filter(r => r.operatorId === operatorId);
+    appendTombstones(storePath, rows.map(r => ({fingerprint:r.fingerprint, immediate:true})), at);
+    for (const r of rows) Object.assign(r,{revokedAt:at,graceUntil:null,status:'revoked'});
+  }
+  op.enabled = enabled;
   op.disabledAt = op.enabled ? null : at;
-  saveStore(storePath, data, adm.adminFingerprint);
+  saveStore(storePath, data, adm.adminFingerprint, ownerSealPath);
   return { ok: true, operatorId, enabled: op.enabled };
 }
 
 /** 签发/重签设备部署票据；票据明文仅返回一次，台账只存指纹。 */
-function issue({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, operatorId, deviceLabel, ttlHours = DEFAULT_TTL_HOURS, graceHours = DEFAULT_GRACE_HOURS, at = nowIso(), ownerSealPath }) {
+function issue(args) { return serialized(args, issueLocked); }
+function issueLocked({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, operatorId, deviceLabel, ttlHours = DEFAULT_TTL_HOURS, graceHours = DEFAULT_GRACE_HOURS, at = nowIso(), ownerSealPath }) {
   const adm = authorizeWrite(storePath, adminKey, envKey, ownerSealPath);
   if (!adm.ok) return { ok: false, code: adm.code };
   if (!ID_RE.test(String(operatorId || ''))) return { ok: false, code: 'OPERATOR_ID_INVALID' };
@@ -319,10 +388,11 @@ function issue({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, opera
   const ts = Date.parse(at);
   if (!Number.isFinite(ts)) return { ok: false, code: 'TIME_INVALID' };
   const graceUntil = graceHours > 0 ? new Date(ts + graceHours * 3600 * 1000).toISOString() : null;
-  const prior = data.records.filter(r => r.operatorId === operatorId && r.deviceLabel === deviceLabel && !r.revokedAt);
+  const prior = data.records.filter(r => r.operatorId === operatorId && r.deviceLabel === deviceLabel &&
+    (!r.revokedAt || (!graceUntil && r.graceUntil)));
   if (prior.length) {
     // 重签即撤销旧票据；宽限期须同时写入墓碑与台账记录，宽限期后严格 AUTH_REVOKED
-    try { appendTombstones(storePath, prior.map(r => ({ fingerprint: r.fingerprint, graceUntil })), at); }
+    try { appendTombstones(storePath, prior.map(r => ({ fingerprint: r.fingerprint, graceUntil, immediate: !graceUntil })), at); }
     catch (e) { return { ok: false, code: 'TOMBSTONE_UNREADABLE' }; }
     for (const r of prior) {
       r.revokedAt = at;
@@ -340,7 +410,7 @@ function issue({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, opera
     revokedAt: null, graceUntil: null, status: 'active',
   };
   data.records.push(rec);
-  saveStore(storePath, data, adm.adminFingerprint);
+  saveStore(storePath, data, adm.adminFingerprint, ownerSealPath);
   return { ok: true, id: rec.id, operatorId, deviceLabel, taskPrefix: op.taskPrefix,
     expiresAt: rec.expiresAt, ticket,
     note: '票据明文仅返回一次；由管理员经安全渠道交付设备，禁止发到聊天/源码/GitHub' };
@@ -350,7 +420,8 @@ function issue({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, opera
  * 撤销授权：支持按 id、按 operatorId、按 deviceLabel、或 all 全量撤销；
  * 撤销立即生效（不设宽限，重签时才为旧票据设置短宽限）。
  */
-function revoke({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, id, operatorId, deviceLabel, all = false, at = nowIso(), ownerSealPath }) {
+function revoke(args) { return serialized(args, revokeLocked); }
+function revokeLocked({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, id, operatorId, deviceLabel, all = false, at = nowIso(), ownerSealPath }) {
   const adm = authorizeWrite(storePath, adminKey, envKey, ownerSealPath);
   if (!adm.ok) return { ok: false, code: adm.code };
   let data;
@@ -379,7 +450,7 @@ function revoke({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, id, 
     r.graceUntil = null;
     r.status = 'revoked';
   }
-  saveStore(storePath, data, adm.adminFingerprint);
+  saveStore(storePath, data, adm.adminFingerprint, ownerSealPath);
   return { ok: true, revokedCount: targets.length, ids: targets.map(r => r.id) };
 }
 
@@ -389,18 +460,19 @@ function verifyTicket({ storePath, ticket, operatorId, taskId, at = nowIso(), fr
   if (!ticket) return { ok: false, code: 'TICKET_MISSING' };
   if (!ID_RE.test(String(operatorId || ''))) return { ok: false, code: 'OPERATOR_ID_INVALID' };
   if (!TASK_ID_RE.test(String(taskId || ''))) return { ok: false, code: 'TASK_ID_INVALID' };
-  if (freeze && freeze.unreadable === true) return { ok: false, code: 'FREEZE_STATE_UNREADABLE' };
+  if (!freeze || typeof freeze.active !== 'boolean' || freeze.unreadable === true) return { ok: false, code: 'FREEZE_STATE_UNREADABLE' };
   let data, tombs;
   try {
     assertStableStorePath(storePath);
     data = loadStore(storePath);
+    if (data.tombstonesRequired && !fs.existsSync(tombstonePath(storePath))) throw Error('TOMBSTONE_MISSING');
     tombs = loadTombstones(storePath);
   } catch { return { ok: false, code: 'STORE_UNREADABLE' }; }
   const op = data.operators.find(o => o.operatorId === operatorId);
   if (!op || !op.enabled) return { ok: false, code: 'OPERATOR_UNKNOWN_OR_DISABLED' };
   if (capability) {
     const caps = Array.isArray(op.capabilities) ? op.capabilities : [];
-    if (!caps.includes(capability)) return { ok: false, code: 'SCOPE_DENIED', required: capability, capabilities: caps };
+    if (!caps.includes(capability) || (capability === 'rollback' && !caps.includes('deploy'))) return { ok: false, code: 'SCOPE_DENIED', required: capability, capabilities: caps };
   }
   if (!taskId.startsWith(op.taskPrefix + '-')) return { ok: false, code: 'TASK_NAMESPACE_MISMATCH', expectedPrefix: op.taskPrefix };
   const fp = sha256(ticket);
@@ -419,7 +491,8 @@ function verifyTicket({ storePath, ticket, operatorId, taskId, at = nowIso(), fr
   if (tomb && !(tomb.graceUntil && t <= Date.parse(tomb.graceUntil))) {
     return { ok: false, code: 'AUTH_REVOKED_BY_TOMBSTONE' };
   }
-  if (t > Date.parse(rec.expiresAt)) return { ok: false, code: 'AUTH_EXPIRED' };
+  if (t < Date.parse(rec.issuedAt)) return {ok:false,code:'AUTH_NOT_YET_VALID'};
+  if (t >= Date.parse(rec.expiresAt)) return { ok: false, code: 'AUTH_EXPIRED' };
   if (freeze.active === true && freeze.owner !== 'release:' + taskId) {
     return { ok: false, code: 'FREEZE_OWNER_MISMATCH', currentOwner: freeze.owner, expectedOwner: 'release:' + taskId };
   }
@@ -451,7 +524,8 @@ function list({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY }) {
  * 管理员凭节点系统账户 + 管理员密钥重建干净台账、撤销历史全部票据并签发新设备票据。
  * 管理员指纹不匹配时拒绝（防止未授权者借「恢复」接管系统）。
  */
-function ownerRecovery({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, operatorId, taskPrefix, deviceLabel, description = '管理员应急恢复执行者', ttlHours = 24, at = nowIso(), ownerSealPath }) {
+function ownerRecovery(args) { return serialized(args, ownerRecoveryLocked); }
+function ownerRecoveryLocked({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KEY, operatorId, taskPrefix, deviceLabel, description = '管理员应急恢复执行者', ttlHours = 24, at = nowIso(), ownerSealPath }) {
   assertStableStorePath(storePath);
   // 台账损坏/不可解析时：只允许持有正确管理员密钥且匹配所有者封印的所有者受控重建，
   // 不允许执行者借恢复绕过，也不允许「损坏即永久不可恢复」。
@@ -478,6 +552,9 @@ function ownerRecovery({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KE
   }
   if (!ID_RE.test(String(operatorId || ''))) return { ok: false, code: 'OPERATOR_ID_INVALID' };
   if (!PREFIX_RE.test(String(taskPrefix || ''))) return { ok: false, code: 'TASK_PREFIX_INVALID' };
+  if (!deviceLabel || typeof deviceLabel !== 'string' || deviceLabel.length > 120) return {ok:false,code:'DEVICE_LABEL_INVALID'};
+  if (!Number.isFinite(ttlHours) || ttlHours <= 0 || ttlHours > MAX_TTL_HOURS) return {ok:false,code:'TTL_INVALID'};
+  if (!Number.isFinite(Date.parse(at))) return {ok:false,code:'TIME_INVALID'};
   const fresh = { schema: SCHEMA, createdAt: at, recoveredFrom: storeCorrupt ? 'corrupt' : (previous ? 'existing' : 'missing'),
     revokedPreviousCount: previous ? previous.records.filter(r => !r.revokedAt).length : 0,
     operators: [{ operatorId, taskPrefix, description: String(description).slice(0, 120),
@@ -485,11 +562,11 @@ function ownerRecovery({ storePath, adminKey, envKey = process.env.FAYO_ADMIN_KE
     records: [] };
   // 墓碑先落盘，再重建台账：崩溃窗口下旧票据仍被拒绝
   if (previous && Array.isArray(previous.records)) {
-    try { appendTombstones(storePath, previous.records.map(r => r.fingerprint), at); }
+    try { appendTombstones(storePath, previous.records.map(r => ({fingerprint:r.fingerprint, immediate:true})), at); }
     catch (e) { return { ok: false, code: 'TOMBSTONE_UNREADABLE' }; }
   }
-  saveStore(storePath, fresh, adm.adminFingerprint);
-  const issued = issue({ storePath, adminKey, envKey, operatorId, deviceLabel, ttlHours, graceHours: 0, at, ownerSealPath });
+  saveStore(storePath, fresh, adm.adminFingerprint, ownerSealPath);
+  const issued = issueLocked({ storePath, adminKey, envKey, operatorId, deviceLabel, ttlHours, graceHours: 0, at, ownerSealPath });
   return Object.assign({ ok: issued.ok }, issued.ok ? {
     id: issued.id, operatorId, deviceLabel, taskPrefix, expiresAt: issued.expiresAt, ticket: issued.ticket,
     previousRevoked: fresh.revokedPreviousCount, recoveredFrom: fresh.recoveredFrom,
@@ -586,6 +663,8 @@ function selftest() {
   run('撤销墓碑损坏时验权 fail-closed', () => verifyTicket({ storePath, ticket: a2.ticket, operatorId: 'desktop-a', taskId: 'rel-dska-def456' }), false, 'STORE_UNREADABLE');
   fs.writeFileSync(tomb, tombSaved, { mode: 0o600 });
   run('台账落在 /tmp 时写操作 fail-closed', () => registerOperator({ storePath: '/tmp/fayo-bad.json', adminKey, envKey: adminKey, operatorId: 'bad-a', taskPrefix: 'rel-bad' }), false, 'GATE_TEMP_PATH_FORBIDDEN');
+  // Disabled devices have already been revoked. Exercise bulk revoke with two live tickets.
+  run('全量撤销前独立第二设备', () => issue({storePath,adminKey,envKey:adminKey,operatorId:'desktop-a',deviceLabel:'bulk-device'}), true);
   const revAll = run('管理员全量撤销', () => revoke({ storePath, adminKey, envKey: adminKey, all: true }), true);
   run('全量撤销后新票据拒绝', () => verifyTicket({ storePath, ticket: a2.ticket, operatorId: 'desktop-a', taskId: 'rel-dska-def456' }), false, 'AUTH_REVOKED');
   const rec = run('所有者独立恢复(重建议书+签发新设备)', () => ownerRecovery({ storePath, adminKey, envKey: adminKey,
@@ -695,6 +774,9 @@ if (require.main === module) {
       process.exit(2);
     }
     // 交互终端输入的管理员密钥同样作为本终端 envKey 绑定校验（台账已绑定指纹时仍须指纹匹配）
+    if (['issue','owner-recovery'].includes(process.argv[3]) && !process.stdout.isTTY) {
+      console.error('一次性票据必须交付到私有终端'); process.exit(2);
+    }
     const adminKey = readAdminKeyFromTty() || process.env.FAYO_ADMIN_KEY || '';
     if (!adminKey) { console.error('需管理员密钥（交互终端或环境变量）'); process.exit(2); }
     const envKey = adminKey;
@@ -703,7 +785,7 @@ if (require.main === module) {
       return m ? [m[1], m[2]] : [];
     }).filter(Boolean));
     let res;
-    if (cmd === 'register') res = registerOperator({ storePath, adminKey, envKey, operatorId: a.operatorId, taskPrefix: a.taskPrefix, description: a.description });
+    if (cmd === 'register') res = registerOperator({ storePath, adminKey, envKey, operatorId: a.operatorId, taskPrefix: a.taskPrefix, description: a.description, capabilities: a.capabilities === undefined ? ['read'] : a.capabilities.split(',') });
     else if (cmd === 'issue') res = issue({ storePath, adminKey, envKey, operatorId: a.operatorId, deviceLabel: a.deviceLabel, ttlHours: a.ttlHours ? Number(a.ttlHours) : undefined, graceHours: a.graceHours !== undefined ? Number(a.graceHours) : undefined });
     else if (cmd === 'revoke') res = revoke({ storePath, adminKey, envKey, id: a.id, operatorId: a.operatorId, deviceLabel: a.deviceLabel, all: a.all === 'true' });
     else if (cmd === 'list') res = list({ storePath, adminKey, envKey });

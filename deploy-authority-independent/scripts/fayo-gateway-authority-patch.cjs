@@ -31,6 +31,9 @@ function stableAuthorityStore() {
 try {
   if (stableAuthorityStore()) operatorAuthority = require('./operator-authority.cjs');
 } catch (e) {}
+function writeCapability(name) {
+  return /rollback/i.test(String(name)) ? 'rollback' : 'deploy';
+}
 function authorityGate(args, freezeObj, capability) {
   const a = args || {};
   const storePath = stableAuthorityStore();
@@ -115,7 +118,7 @@ function patchMcpSource(src) {
         out = rpcError(id, -32602, '未知工具：' + name);
       } else {
         const tArgs = params.arguments || {};
-        const authZ = authorityGate(tArgs, currentFreeze(path.join(targetDir, 'deploy-gateway', 'tx', 'freeze.flag')), 'deploy');
+        const authZ = authorityGate(tArgs, currentFreeze(path.join(targetDir, 'deploy-gateway', 'tx', 'freeze.flag')), writeCapability(name));
         if (!authZ.ok) {
           audit.append({ actor: 'authority', action: 'tool.' + name, ok: false,
             detail: { code: authZ.code, operatorId: tArgs.operatorId || null, tool: name } });
@@ -153,7 +156,7 @@ function patchGuardianSource(src) {
       if (mcpMethod === 'tools/call') {
         const mcpTool = obj && obj.params && obj.params.name;
         const mcpRead = ['recovery_status', 'release_task_query', 'gateway_upgrade_status', 'gateway_upgrade_version'].includes(mcpTool);
-        authZ = authorityGate((obj && obj.params && obj.params.arguments) || {}, currentFreeze(FREEZE_FILE), mcpRead ? 'read' : 'deploy');
+        authZ = authorityGate((obj && obj.params && obj.params.arguments) || {}, currentFreeze(FREEZE_FILE), mcpRead ? 'read' : writeCapability(mcpTool));
       }
       if (!authZ.ok) {
         glog({ action: 'guardian.authority.denied', ok: false, code: authZ.code });
@@ -178,7 +181,7 @@ function patchGuardianSource(src) {
   // /action 入口验权：body 解析后、confirm 校验前
   out = mustReplace(out,
     "    // v1.9.0 纵深防御：/action 层统一校验受控写 confirm（不依赖各 action 自觉）。",
-    `    const actionCap = ['recover', 'rollback', 'su_commit', 'su_rollback', 'start', 'freeze'].includes(action) ? 'deploy' : 'read';
+    `    const actionCap = ['status','task_query','probe','su_status','su_version'].includes(action) ? 'read' : writeCapability(action);
     const authZ = authorityGate(args, currentFreeze(FREEZE_FILE), actionCap);
     if (!authZ.ok) {
       glog({ action: 'guardian.authority.denied', ok: false, code: authZ.code });

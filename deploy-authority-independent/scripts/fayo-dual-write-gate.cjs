@@ -109,6 +109,28 @@ function check(args) {
   return { ok: true, code: 'FREEZE_OWNED_BY_SELF', operator: operatorId, taskId, expectedOwner, audit: auditSummary(root) };
 }
 
+// Keep the kernel lock separate from the durable release owner. A dead
+// process drops its fd but must never silently clear another task's freeze.
+async function withDeploymentLock(args, operation) {
+  if (process.platform !== 'linux' || !isStable(args.root)) throw Error('UNSUPPORTED_LOCK_ROOT');
+  const tx = path.join(args.root,'deploy-gateway','tx');
+  if (fs.realpathSync(tx) !== tx) throw Error('LOCK_PATH_INVALID');
+  const fd = fs.openSync(tx, fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW);
+  try {
+    const lock = require('node:child_process').spawnSync('/usr/bin/flock',['-n','-E','75','3'],
+      {stdio:['ignore','ignore','ignore',fd],env:{}});
+    if (lock.status !== 0) throw Error(lock.status === 75 ? 'WRITER_BUSY' : 'LOCK_UNAVAILABLE');
+    const validate = () => {
+      if (!fs.existsSync(path.join(tx,'freeze.flag'))) throw Error('FREEZE_MISSING');
+      const state = check(args);
+      if (!state.ok) throw Error(state.code);
+      return state.expectedOwner;
+    };
+    const owner = validate();
+    return await operation({owner,validate});
+  } finally { fs.closeSync(fd); }
+}
+
 function parseArgv(argv) {
   const a = {};
   for (let i = 0; i < argv.length; i++) {
@@ -172,4 +194,4 @@ if (require.main === module) {
   process.exit(r.ok ? 0 : 2);
 }
 
-module.exports = { check, readFreeze, auditSummary, loadLedger };
+module.exports = { withDeploymentLock, check, readFreeze, auditSummary, loadLedger };

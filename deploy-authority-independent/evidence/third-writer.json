@@ -1,0 +1,10 @@
+{
+  "guardianReferenceCompiles": true,
+  "rollbackScope": true,
+  "blockedConcurrentWriters": 2,
+  "killedHolder": "SIGKILL",
+  "durableFreeze": true,
+  "revokedBeforeNextWrite": true,
+  "reconciledTakeover": true,
+  "missingFreezeBlocked": true
+}
