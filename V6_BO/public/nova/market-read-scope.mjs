@@ -121,7 +121,7 @@ export function projectStateRead(raw){
 
 // For explicit historical review surfaces only. Keep the calendar clock
 // separate and never present scored candidates as the live strategy rows.
-export function historicalDisplay(state){
+export function historicalDisplay(state,excluded=[]){
  const d=state?.reviewDashboard,b=state?.localCloseBreadth;
  const current=state?.dashboard;
  // Normal startup has an explicit no-observation dashboard. Never replace
@@ -130,7 +130,12 @@ export function historicalDisplay(state){
    current.snapshotRetained===false&&current.isSnapshot===true&&current.snapshotDay===''&&
    current.observedAt===null&&current.indexObservedAt==null&&
    [current.rows,current.indices].every(rows=>Array.isArray(rows)&&rows.length===0);
- if((current&&!blank)||state?.snapshotDay||state?.marketClock?.trading!==false||
+ // In an explicit review, a stale dashboard may already have been
+ // removed. Expose the independent same-day review, never the excluded
+ // values. Normal startup and a retained dashboard keep their priority.
+ const staleReview=!current&&typeof b?.day==='string'&&state.snapshotDay===b.day.replaceAll('-','')&&
+   excluded.some(x=>x.key==='dashboard'&&x.reason==='stale');
+ if((current&&!blank)||(state?.snapshotDay&&!staleReview)||state?.marketClock?.trading!==false||
    !d||d.historicalOnly!==true||d.canTrade!==false||d.canNotify!==false||d.decisionUsable!==false||
    !b||b.kind!=='local-close-breadth'||d.snapshotDay!==b.day||d.snapshotId!==state.closeScan?.snapshotId||
    d.observedAt!==b.quoteAt||d.knownAt!==state.closeScan.knownAt||d.knownAt>Date.now()||

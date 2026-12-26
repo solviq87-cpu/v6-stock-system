@@ -25,6 +25,21 @@ export async function stockCloseBinding(state,code,read,selection=null){
  return {code,day:meta.day,snapshot:meta.snapshotId};
 }
 
+// Search keeps current rows first on duplicate codes. A read-only close
+// review may already have a stronger receipt from the original daily chart.
+// Never apply it to a live request or mix a different security or date.
+export function reportedChartBinding(bars,meta,code){
+ if(!/^\d{6}$/.test(code)||!/^[a-f0-9]{24}$/.test(meta?.snapshotId)||
+    !/^\d{4}-\d{2}-\d{2}$/.test(meta.day)||meta.liveCertified!==false||
+    meta.decisionUsable!==false||receiptOk(bars)!==true||
+    ![bars,meta].every(v=>v?.historicalOnly===true&&v.canTrade===false&&v.canNotify===false)||
+    !Array.isArray(bars.rows)||bars.rows.at(-1)?.date!==meta.day)
+  throw Error('日线不属于本次收盘复盘');
+ const binding={code,day:meta.day,snapshot:meta.snapshotId};
+ checkCloseStock(bars,binding);
+ return binding;
+}
+
 export function closeStockUrl(url,binding){
  if(!binding)return url;
  const [path,query]=url.split('?'),params=new URLSearchParams(query);

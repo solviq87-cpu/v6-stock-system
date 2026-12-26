@@ -1,0 +1,748 @@
+{
+  "id": "UI13",
+  "name": "剩余编辑写链逐项迁移及幂等核验",
+  "condition": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+  "base": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "signed": false,
+  "ledgerSha256": "7b4697148905bb52fd518eeea651f9e21ab262ffb1bef66591daa8a8b852bcec",
+  "program": {
+    "V6_BO/server.js": "19e9f8b2f291f85427a92871af73cdb53c6dc250988d3723d9100479e7a81fed",
+    "V6_BO/public/nova/tianshu.html": "bc0a2f9e806cd0c33594df3ff1a968926aeb68668cecd40376687e8b8cc98163",
+    "V6_BO/public/nova/command-selection.mjs": "453e6d02fcb27ea0cc43f8966733ef8e46560e2d4ead9e5b844e0c2537979ef3",
+    "V6_BO/public/nova/account-write.mjs": "b2859f43d3197c700050d06f7d569ae182fc20235a087070314c2321d032a1cd",
+    "V6_BO/public/nova/opportunity-radar.js": "6a8f705aede17a5f96754d000af83eab94d080c3838c7ce859d1df1bc6551140",
+    "V6_BO/src/core/research-interaction-workbench.js": "fc9e9bc06cca0b60834ae79b44c2a693a2796c8723ced85595002c654cb2baba",
+    "V6_BO/src/core/research-workspace-store.js": "b95f6424b32c8de14b97ea03574817161676c37b756fd2269785fa17dc79d01f",
+    "V6_BO/src/core/fast-stock-watch.js": "3c6e05c5e4ca3378928a2b315f7dcfa422fbc027b280c5804cc019c24b4e7bcf",
+    "V6_BO/src/server/research-workspace-job.js": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+    "V6_BO/scripts/verify_restore61.py": "9a467d6b11ef445df98fea9f8108a18912e15108d4fc189c1fcf6a3d1475fe50",
+    "V6_BO/scripts/verify_brief58.py": "9bb5173e9a4a417d31a5306a3cc17b02a685a005343d71480465e3b92d4dd576"
+  },
+  "source": {
+    "run.sh": "43822671b4a24e23340271a14c592f5cfd7f0027c076d01107da392ffadf11a8",
+    "offline.cjs": "c187dbae4cad635db2a44cee85d7cc5ede5b39143a5cdccb9cd4b1e48736b49b",
+    "settings.py": "8985da81b078181a3ed6f4f10a2eaec778f22fb0dc34e2af2cbd320494b5967f",
+    "templates.py": "4a84241deb3aeeb8cc818f2454e541c5511b7bc9a0c19e54b6769849bdfe07af",
+    "watch.py": "ec4699e1d63fffc2f0a3f1324a2ce06e62709238893df7586154af669f1310f8",
+    "verify.py": "65ec15b16751a7aff5d83ed609d90544533edabf10f06d214eb223a22a9107ad",
+    "templates.json": "eaac03b10ff205b6afa647b3e1c392c53dd9cad0579af4c388b287ceaccc0d2f",
+    "watch.json": "9ceae24925c6d7e936e8a590de42df70cfcb161126aebd6a4617efc25fd3519e"
+  },
+  "evidence": {
+    "docs/validation/fayo-1151-browser/review-33e7d725/ui12/checks.json": "6564c6147854b76f19eaff7034f915ab185d34935bb3ae2ca25ecd8d2b20a72e",
+    "docs/validation/fayo-1149-pool-actions.json": "1282f964d1fceee5bc4c3f35b5f3ebaa6f2ff7a03be7f590d38587437e35900c",
+    "docs/validation/fayo-1149-pool-reconnect.json": "038c398870de4b7127e81ef513c059788a866f1fb39d5ef41e28287ec3bb86e6",
+    "docs/validation/fayo-1149-wash-reconnect.json": "83457fe04ade5c1de0ae0b799397a5dd624083acf6dae31526186588ffe0f8d5",
+    "docs/validation/fayo-1149-password236.json": "ad055df6cd133485ad54b96fb8f59d7156ec7350b29b3be46b11c264b54bba9c",
+    "docs/validation/fayo-1149-recovery-ui.json": "a392944cf0e9d7779615f3b4e07f313c7dae9cacfa3174ed01ca3433daaa624b",
+    "docs/validation/fayo-1149-recovery-fields.json": "b1d01c0ab521fed84375b28018b53f66254308d2beb43652c25779bebe49742b",
+    "docs/validation/fayo-1149-bind-recovery.json": "f40e6b337725c70be6c0bc7b4ce8d371af7ee09acb571038b0d588248c248b89",
+    "docs/validation/fayo-1149-pending-permissions.json": "ac3068a2a62de55b1c6e15d8d3f1489aaa56d0c89cf1c81874a3655c24671ba7",
+    "docs/validation/fayo-1149-pending-fields.json": "f58905c6bd9988b37d74022c8eeb1aaf7e75da10830888150a47d45fa39f0576",
+    "docs/validation/fayo-1149-device251.json": "d195ada6b79cb21c11f6738ffef31c322a817513daf4bf2c296558fc9ddffa03",
+    "docs/validation/fayo-1149-grant238.json": "c9f639c6ea0660e55b43c9291d8763c45606c8098c2f6c02d9f06b588a1a687b",
+    "docs/validation/fayo-1149-template-entry.json": "2fee2aad6fba345409f832bdbe385fff1799fac0f94bc9da653b87a79d5d16fa",
+    "docs/validation/fayo-1149-session226.json": "57253dd9139025bd26d3e2ae18ad52b59e8544c7828e5324f72e5a53a79f99d8",
+    "docs/validation/fayo-1149-watch-recovery.json": "544d823a7092c24560fb12c98741d4da410d764e4956b33c1aab188d0e0c99ea",
+    "docs/validation/fayo-1149-radar-receiver-recovery.json": "663b9e5d4f1ed69d7f41c710db77cc660a5107b5d8a0fa1bb3ce791412cdf007",
+    "docs/validation/fayo-1149-receiver-fields.json": "63ec71a8ba6c223e04d13e2ac11fa2d156108fd0854f96789223719ec338f60c"
+  },
+  "groups": {
+    "shared": [
+      "review-33e7d725/ui12/checks"
+    ],
+    "pools": [
+      "pool-actions",
+      "pool-reconnect",
+      "wash-reconnect"
+    ],
+    "access": [
+      "password236",
+      "recovery-ui",
+      "recovery-fields",
+      "bind-recovery"
+    ],
+    "approval": [
+      "pending-permissions",
+      "pending-fields",
+      "device251",
+      "grant238"
+    ],
+    "template": [
+      "template-entry"
+    ],
+    "watch": [
+      "session226",
+      "watch-recovery"
+    ],
+    "receiver": [
+      "radar-receiver-recovery",
+      "receiver-fields"
+    ]
+  },
+  "positions": [
+    {
+      "card": "C03",
+      "path": "/api/quant-picks",
+      "positions": [
+        [
+          "FD187",
+          "items[]"
+        ],
+        [
+          "FD188",
+          "count"
+        ],
+        [
+          "FD189",
+          "boardFallback"
+        ],
+        [
+          "FD190",
+          "note"
+        ],
+        [
+          "FD191",
+          "items[].currentCardObservation.quote"
+        ],
+        [
+          "FD192",
+          "marketFrozen"
+        ],
+        [
+          "FD193",
+          "freezeUnavailable"
+        ],
+        [
+          "FD194",
+          "snapshotRetained"
+        ],
+        [
+          "FD195",
+          "snapshotDay"
+        ]
+      ],
+      "group": "pools"
+    },
+    {
+      "card": "C03",
+      "path": "/api/auction-resonance",
+      "positions": [
+        [
+          "FD205",
+          "items[]"
+        ],
+        [
+          "FD206",
+          "count"
+        ],
+        [
+          "FD207",
+          "boardFallback"
+        ],
+        [
+          "FD208",
+          "note"
+        ],
+        [
+          "FD209",
+          "items[].currentCardObservation.quote"
+        ],
+        [
+          "FD210",
+          "marketFrozen"
+        ],
+        [
+          "FD211",
+          "freezeUnavailable"
+        ],
+        [
+          "FD212",
+          "snapshotRetained"
+        ],
+        [
+          "FD213",
+          "snapshotDay"
+        ]
+      ],
+      "group": "pools"
+    },
+    {
+      "card": "C03",
+      "path": "/api/intraday-strong",
+      "positions": [
+        [
+          "FD234",
+          "items[]"
+        ],
+        [
+          "FD235",
+          "count"
+        ],
+        [
+          "FD236",
+          "boardFallback"
+        ],
+        [
+          "FD237",
+          "note"
+        ],
+        [
+          "FD238",
+          "items[].currentCardObservation.quote"
+        ],
+        [
+          "FD239",
+          "marketFrozen"
+        ],
+        [
+          "FD240",
+          "freezeUnavailable"
+        ],
+        [
+          "FD241",
+          "snapshotRetained"
+        ],
+        [
+          "FD242",
+          "snapshotDay"
+        ]
+      ],
+      "group": "pools"
+    },
+    {
+      "card": "C03",
+      "path": "/api/wash-trend",
+      "positions": [
+        [
+          "FD251",
+          "items[]"
+        ],
+        [
+          "FD252",
+          "count"
+        ],
+        [
+          "FD253",
+          "boardFallback"
+        ],
+        [
+          "FD254",
+          "note"
+        ],
+        [
+          "FD255",
+          "marketFrozen"
+        ],
+        [
+          "FD256",
+          "freezeUnavailable"
+        ],
+        [
+          "FD257",
+          "snapshotRetained"
+        ],
+        [
+          "FD258",
+          "snapshotDay"
+        ]
+      ],
+      "group": "pools"
+    },
+    {
+      "card": "C07",
+      "path": "/api/holdings",
+      "positions": [
+        [
+          "FD113",
+          "muted"
+        ],
+        [
+          "FD114",
+          "fired"
+        ],
+        [
+          "FD115",
+          "time"
+        ]
+      ],
+      "group": "shared"
+    },
+    {
+      "card": "C07",
+      "path": "/api/fast-stock-moves/watch",
+      "positions": [
+        [
+          "FD163",
+          "items[].code"
+        ],
+        [
+          "FD164",
+          "items[].name"
+        ],
+        [
+          "FD165",
+          "items[].condition"
+        ],
+        [
+          "FD166",
+          "limit"
+        ]
+      ],
+      "group": "watch"
+    },
+    {
+      "card": "C07",
+      "path": "/api/config",
+      "positions": [
+        [
+          "FD264",
+          "revision"
+        ],
+        [
+          "FD265",
+          "writable"
+        ],
+        [
+          "FD266",
+          "investmentAssistant"
+        ],
+        [
+          "FD267",
+          "cfgSet"
+        ],
+        [
+          "FD268",
+          "cfgRange"
+        ]
+      ],
+      "group": "shared"
+    },
+    {
+      "card": "C08",
+      "path": "/api/holdings",
+      "positions": [
+        [
+          "FD113",
+          "muted"
+        ],
+        [
+          "FD114",
+          "fired"
+        ],
+        [
+          "FD115",
+          "time"
+        ]
+      ],
+      "group": "shared"
+    },
+    {
+      "card": "C09",
+      "path": "/api/holdings",
+      "positions": [
+        [
+          "FD113",
+          "muted"
+        ],
+        [
+          "FD114",
+          "fired"
+        ],
+        [
+          "FD115",
+          "time"
+        ]
+      ],
+      "group": "shared"
+    },
+    {
+      "card": "C11",
+      "path": "/api/test-push",
+      "positions": [
+        [
+          "FD008",
+          "ok"
+        ],
+        [
+          "FD009",
+          "gatewayStatus"
+        ],
+        [
+          "FD010",
+          "channel"
+        ],
+        [
+          "FD011",
+          "mask"
+        ],
+        [
+          "FD012",
+          "tip"
+        ]
+      ],
+      "group": "shared"
+    },
+    {
+      "card": "C14",
+      "path": "/api/lock/change",
+      "positions": [
+        [
+          "FD054",
+          "ok"
+        ],
+        [
+          "FD055",
+          "role"
+        ],
+        [
+          "FD056",
+          "unchanged"
+        ],
+        [
+          "FD057",
+          "token"
+        ],
+        [
+          "FD058",
+          "purpose"
+        ]
+      ],
+      "group": "access"
+    },
+    {
+      "card": "C14",
+      "path": "/api/lock/forgot",
+      "positions": [
+        [
+          "FD066",
+          "ticket"
+        ],
+        [
+          "FD067",
+          "expiresIn"
+        ],
+        [
+          "FD068",
+          "resendAfter"
+        ],
+        [
+          "FD069",
+          "deliveryStatus"
+        ],
+        [
+          "FD070",
+          "deliveryChannel"
+        ]
+      ],
+      "group": "access"
+    },
+    {
+      "card": "C14",
+      "path": "/api/lock/verify-code",
+      "positions": [
+        [
+          "FD071",
+          "otpToken"
+        ],
+        [
+          "FD072",
+          "resetToken"
+        ],
+        [
+          "FD073",
+          "expiresIn"
+        ]
+      ],
+      "group": "access"
+    },
+    {
+      "card": "C15",
+      "path": "/api/lock/pending-list",
+      "positions": [
+        [
+          "FD059",
+          "list[].req"
+        ],
+        [
+          "FD060",
+          "list[].name"
+        ],
+        [
+          "FD061",
+          "list[].ts"
+        ],
+        [
+          "FD062",
+          "stats.pending"
+        ],
+        [
+          "FD063",
+          "recent[]"
+        ]
+      ],
+      "group": "approval"
+    },
+    {
+      "card": "C15",
+      "path": "/api/lock/pending-approve",
+      "positions": [
+        [
+          "FD064",
+          "state"
+        ],
+        [
+          "FD065",
+          "name"
+        ]
+      ],
+      "group": "approval"
+    },
+    {
+      "card": "C15",
+      "path": "/api/lock/devices",
+      "positions": [
+        [
+          "FD085",
+          "removed"
+        ]
+      ],
+      "group": "approval"
+    },
+    {
+      "card": "C15",
+      "path": "/api/lock/revoke",
+      "positions": [
+        [
+          "FD086",
+          "revoked"
+        ]
+      ],
+      "group": "approval"
+    },
+    {
+      "card": "C15",
+      "path": "/api/auth/code",
+      "positions": [
+        [
+          "FD087",
+          "code"
+        ],
+        [
+          "FD088",
+          "role"
+        ],
+        [
+          "FD089",
+          "expMin"
+        ]
+      ],
+      "group": "approval"
+    },
+    {
+      "card": "C16",
+      "path": "/api/lock/forgot",
+      "positions": [
+        [
+          "FD066",
+          "ticket"
+        ],
+        [
+          "FD067",
+          "expiresIn"
+        ],
+        [
+          "FD068",
+          "resendAfter"
+        ],
+        [
+          "FD069",
+          "deliveryStatus"
+        ],
+        [
+          "FD070",
+          "deliveryChannel"
+        ]
+      ],
+      "group": "access"
+    },
+    {
+      "card": "C16",
+      "path": "/api/lock/verify-code",
+      "positions": [
+        [
+          "FD071",
+          "otpToken"
+        ],
+        [
+          "FD072",
+          "resetToken"
+        ],
+        [
+          "FD073",
+          "expiresIn"
+        ]
+      ],
+      "group": "access"
+    },
+    {
+      "card": "C16",
+      "path": "/api/lock/bind-phone",
+      "positions": [
+        [
+          "FD074",
+          "bound"
+        ],
+        [
+          "FD075",
+          "masked"
+        ],
+        [
+          "FD076",
+          "ownershipVerified"
+        ]
+      ],
+      "group": "access"
+    },
+    {
+      "card": "C24",
+      "path": "/api/research/evidence-workbench",
+      "positions": [
+        [
+          "FD093",
+          "ok"
+        ],
+        [
+          "FD094",
+          "result"
+        ],
+        [
+          "FD095",
+          "result.templates[]"
+        ]
+      ],
+      "group": "template"
+    },
+    {
+      "card": "C25",
+      "path": "/api/test-push",
+      "positions": [
+        [
+          "FD008",
+          "ok"
+        ],
+        [
+          "FD009",
+          "gatewayStatus"
+        ],
+        [
+          "FD010",
+          "channel"
+        ],
+        [
+          "FD011",
+          "mask"
+        ],
+        [
+          "FD012",
+          "tip"
+        ]
+      ],
+      "group": "shared"
+    },
+    {
+      "card": "C25",
+      "path": "/api/config",
+      "positions": [
+        [
+          "FD264",
+          "revision"
+        ],
+        [
+          "FD265",
+          "writable"
+        ],
+        [
+          "FD266",
+          "investmentAssistant"
+        ],
+        [
+          "FD267",
+          "cfgSet"
+        ],
+        [
+          "FD268",
+          "cfgRange"
+        ]
+      ],
+      "group": "shared"
+    },
+    {
+      "card": "C38",
+      "path": "/api/opportunity-radar/receiver",
+      "positions": [
+        [
+          "FD128",
+          "result.receiver.status"
+        ],
+        [
+          "FD129",
+          "result.receiver.revision"
+        ],
+        [
+          "FD130",
+          "result.receiver.focus"
+        ],
+        [
+          "FD131",
+          "result.receiver.preferences.minimumPriority"
+        ]
+      ],
+      "group": "receiver"
+    },
+    {
+      "card": "C38",
+      "path": "/api/fast-stock-moves/watch",
+      "positions": [
+        [
+          "FD163",
+          "items[].code"
+        ],
+        [
+          "FD164",
+          "items[].name"
+        ],
+        [
+          "FD165",
+          "items[].condition"
+        ],
+        [
+          "FD166",
+          "limit"
+        ]
+      ],
+      "group": "watch"
+    },
+    {
+      "card": "C40",
+      "path": "/api/research/evidence-workbench",
+      "positions": [
+        [
+          "FD093",
+          "ok"
+        ],
+        [
+          "FD094",
+          "result"
+        ],
+        [
+          "FD095",
+          "result.templates[]"
+        ]
+      ],
+      "group": "template"
+    }
+  ],
+  "scope": "原清单118个字段位置按卡与路由交叉索引，含读取、共享和禁止写入的入口，不代表118次成功写入或独立签收。沿用UI12、权限恢复及禁重算证据，新增C24/C40和C38回执丢失、手动恢复与重放核证。匿名模板请求HTTP 200但业务拒绝，无result，存档未修改。",
+  "limits": "只提请UI13隔离软件范围复核。不含真实设备、通道投递、验证码归属、盘中重算和历史数据以外的行情验证。未改变任何签收。"
+}

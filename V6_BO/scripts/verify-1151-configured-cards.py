@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 import runpy
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 
 from verify_brief58 import expect, local_pair, main
 from verify_momentum200 import replay_at
@@ -22,6 +22,31 @@ at = dt.datetime.fromisoformat(os.environ['FAYO_MATRIX_REPLAY_AT'])
 assert at.utcoffset() == dt.timedelta(hours=8) and at.hour >= 15 and at.timestamp() < time.time()
 assert not os.environ.get('FAYO_CHECK_PUBLIC_NEWS')
 origin = time.time_ns() // 1_000_000
+
+
+def prepare(launch):
+    if os.environ.get('FAYO_VERIFY_RESEARCH_INPUT_GAP') == '1':
+        from verify_runtime218 import prepare as private_preflight
+        launch = private_preflight(launch)
+    start = core['setup'](launch)
+    if os.environ.get('FAYO_RESTORE_CLOSE_MARKS') != '1':
+        return start
+    # In the temporary instance only, project the same retained rows into
+    # the native recovery envelope. The file is a conversion, not a new scan.
+    def boot(root, *args, **kw):
+        day = at.date().isoformat()
+        archive = Path(os.environ['FAYO_DATA_ROOT']) / 'fayo-history' / (day + '.json')
+        saved = json.loads(archive.read_bytes())
+        rows = saved['snapshot']['stocks']
+        assert len({r['code'] for r in rows}) == len(rows) == saved['summary']['observed']
+        assert saved['summary']['decisionUsable'] is False
+        assert all(r['priceBasis']=='unadjusted' and r['tradeDate']==day and r['quoteSource']=='tencent'
+                   and r['canTrade'] is False and r['canNotify'] is False
+                   and 0 < r['quoteAt'] <= r['receivedAt'] <= at.timestamp()*1000 for r in rows)
+        with (root/'stocks_snapshot.json').open('x') as file:
+            json.dump(dict(at=max(r['receivedAt'] for r in rows),rows=rows),file,ensure_ascii=False)
+        return start(root,*args,**kw)
+    return boot
 
 
 def verify(browser, base, password, root):
@@ -41,6 +66,15 @@ def verify(browser, base, password, root):
     raw = (Path(os.environ['FAYO_DATA_ROOT']) / 'fayo-history' / (day + '.json')).read_bytes()
     quotes = json.loads(raw)['snapshot']['stocks']
     source = {r['code']: r for r in quotes}
+    restored = os.environ.get('FAYO_RESTORE_CLOSE_MARKS') == '1'
+    if restored:
+        assert state['stocksAt']==max(r['receivedAt'] for r in quotes)
+        assert state['snapshotDay']==day.replace('-','') and state['marketClock']['trading'] is False
+        assert scan['historicalOnly'] and not scan['canTrade'] and not scan['canNotify']
+        assert scan['market']['observed']==len(source)
+        assert json.loads((root/'stocks_snapshot.json').read_bytes())['rows']==quotes
+        second = viewer.request.get(base+'/api/state',headers=dict(headers,Authorization='Bearer '+visitor)).json()
+        assert second['sessionRole']=='view' and second['closeScan']['snapshotId']==scan['snapshotId']
     first = page.request.get(base + '/api/v6/matches?scope=close&day=' + day + '&limit=50', headers=headers).json()
     assert first['snapshotId'] == scan['snapshotId'] and first['items']
     row = source[first['items'][0]['code']]
@@ -132,9 +166,13 @@ def verify(browser, base, password, root):
     reads = {}
     holdings_reads = []
     provenance = {}
+    dependent = {'/api/kline','/api/analyze','/api/kline-marks','/api/research/strategy36'}
+    linked = {}
     def collect(r):
         path = urlsplit(r.url).path
-        if path in ('/api/diag', '/api/research/deep/capital-policy') and r.request.method == 'GET':
+        if restored and path in dependent and r.request.method=='GET':
+            linked.setdefault(path,[]).append(r)
+        if path in ('/api/diag', '/api/research/deep/capital-policy', '/api/research/learning-runtime') and r.request.method == 'GET':
             provenance.setdefault(path, []).append(r)
         if declaration and r.url.split('?')[0] == holdings and r.request.method == 'GET':
             holdings_reads.append(r)
@@ -154,6 +192,48 @@ def verify(browser, base, password, root):
             assert fields[card, urlsplit(watch).path, 'items[].'+k] == 'ok'
     for card in ('C24','C40'):
         assert fields[card, urlsplit(workbench).path, 'result.templates[]'] == 'ok'
+    if restored:
+        assert set(linked)==dependent
+        close = {}
+        for path,replies in linked.items():
+            # The initial page may also fetch a general quote. Count it
+            # separately from the explicit, dated historical request.
+            query = 'prefer' if path=='/api/kline' else 'snapshot'
+            scoped = [r for r in replies if query in parse_qs(urlsplit(r.url).query)]
+            print(path, 'GETs', len(replies), 'scoped', len(scoped), flush=True)
+            assert scoped
+            assert all(r.status==200 and r.json().get('closeSnapshotId')==scan['snapshotId'] for r in scoped)
+            response = scoped[-1]
+            body = response.json()
+            close[path] = dict(reads=len(replies), otherHttp=[r.status for r in replies if r not in scoped],
+                               scopedHashes=[hashlib.sha256(r.body()).hexdigest() for r in scoped],
+                               http=response.status, snapshot=body.get('closeSnapshotId'),
+                               code=body.get('code'), sha256=hashlib.sha256(response.body()).hexdigest())
+            print(path, close[path], flush=True)
+            assert response.status==200 and body['closeSnapshotId']==scan['snapshotId']
+            assert audit['routes'][path]=='已读取'
+            if path!='/api/research/strategy36':
+                assert body['code']==audit['code'] and body['canTrade'] is False and body['canNotify'] is False
+            if path=='/api/analyze':
+                q = source[audit['code']]
+                assert all(body[k]==q[k] for k in ['price','quoteAt','receivedAt'])
+        audit['recovery'] = dict(scope='historical rows converted for isolated native recovery',
+                                 rawRows=len(source), snapshotDay=state['snapshotDay'], stocksAt=state['stocksAt'],
+                                 roles=[state['sessionRole'],second['sessionRole']], reads=close)
+    preflight = '/api/research/learning-runtime'
+    if declaration:
+        runtime, = provenance[preflight]
+        r = runtime.json()['result']
+        assert runtime.status==200 and r['readOnly'] and r['researchOnly'] and not r['canTrade']
+        assert r['model']['status']=='disabled' and not r['model']['inferenceVerified']
+        configured = os.environ.get('FAYO_VERIFY_RESEARCH_INPUT_GAP')=='1'
+        assert r['overall']==('needs-data' if configured else 'unconfigured')
+        if configured:
+            assert r['current']['missingInputs']==['history','picks','factors']
+        expected_reason = '需要补充研究数据' if configured else '私有研究任务未配置'
+        assert audit['routes'][preflight]=='业务条件未满足' and expected_reason in audit['routeReasons'][preflight]
+        audit['preflight'] = dict(status=r['overall'], model=r['model']['status'],
+                                  missing=r['current'].get('missingInputs'), trainingExecuted=False)
     if financial or declaration:
         # Settings boot and the explicit audit have separate reads. Require
         # consistency across every captured response, never select a best one.
@@ -188,6 +268,15 @@ def verify(browser, base, password, root):
             row, = b['items']
             for key in ('code', 'cost', 'shares', 'locked'):
                 assert row[key] == item[key], key
+            if restored:
+                quality = row['quoteQuality']
+                assert row['valuationOnly'] is True and row['price']==stock['price']
+                assert all(quality[k]==stock[k] for k in ('quoteSource','quoteAt','receivedAt','tradeDate'))
+                assert not quality['canNotify'] and not quality['canTrade']
+                assert b['valuationStatus']=='valued' and b['summary']['positionPct'] is None
+                assert b['summary']['market']==stock['price']*item['shares'] and b['summary']['profit']==0
+                declaration['valuation'] = dict(quality=quality, price=row['price'], market=b['summary']['market'],
+                                                profit=b['summary']['profit'], positionPct=None)
         declaration['readHashes'] = [hashlib.sha256(r.body()).hexdigest() for r in holdings_reads]
         audit['declaration'] = declaration
         audit['provenance'] = {p: [dict(status=r.status, sha256=hashlib.sha256(r.body()).hexdigest())
@@ -205,4 +294,4 @@ def verify(browser, base, password, root):
                                  getSha256={urlsplit(k).path:hashlib.sha256(v[0].body()).hexdigest() for k,v in reads.items()}))
 
 if __name__ == '__main__':
-    main(verify, lambda launch: replay_at(launch, int(at.timestamp()*1000), core['setup'], origin_ms=origin))
+    main(verify, lambda launch: replay_at(launch, int(at.timestamp()*1000), prepare, origin_ms=origin))

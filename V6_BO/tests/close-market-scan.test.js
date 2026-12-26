@@ -76,6 +76,18 @@ test('the close chain rejects a same-day market sample with changed breadth',asy
   localCloseBreadth:breadth};
  const path='/api/v6/matches';
  assert.equal(display(state,breadth,scan).closeScan.snapshotId,scan.snapshotId);
+ // /api/state retains the producer's YYYYMMDD. Close scans are ISO dates.
+ const recovered={...state,snapshotDay:day.replaceAll('-','')};
+ const fromRecovery=display(recovered,breadth,scan);
+ assert.equal(fromRecovery.closeScan?.snapshotId,scan.snapshotId);
+ assert.equal(fromRecovery.closeScan.canTrade,false);
+ assert.equal(fromRecovery.closeScan.canNotify,false);
+ assert.equal(fromRecovery.closeScan.historicalOnly,true);
+ assert.equal(recovered.snapshotDay,'20250303');
+ for(const snapshotDay of [prior,'20250228',20250303,'2025/03/03','2025-0303','20250303Z',false,0])
+   assert.deepEqual(display({...state,snapshotDay},breadth,scan),{});
+ assert.deepEqual(display({...recovered,marketClock:{trading:true}},breadth,scan),{});
+ assert.deepEqual(display(recovered,{...breadth,quoteAt:at+1},scan),{});
  assert.equal(matchedCloseMarket(state).market,market);
  for(const patch of [{quoteAt:at-86400000},{quoteAt:at-3600000},{quoteAt:at+1},{knownAt:at-1},{quoteAt:String(at)}]){
   assert.equal(matchedCloseMarket({...state,closeScan:{...state.closeScan,market:{...market,...patch}},

@@ -6,7 +6,7 @@ import {declaredBookForReview,declarationCardFacts} from './account-readout.mjs'
 import {checkedNoticeReview} from './push-log-readout.mjs';
 import {cardWorkspace} from './card-workspaces.mjs';
 import {newsRiskFacts,newsRiskReceipt} from './news-risk-receipt.mjs';
-import {learningCardFacts} from './learning-readout.mjs';
+import {learningCardFacts,projectLearningRuntime} from './learning-readout.mjs';
 import {coverageFacts} from './coverage-readout.mjs';
 const coveragePaths=new Set(['/api/system/readiness','/api/research/deep']);
 import {savedSectorSummary} from './research.js';
@@ -14,7 +14,7 @@ import {riskAuditReadout} from './risk-audit.mjs';
 import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-view.mjs';
 import {cardReadIssue,diagnosticAuditReadout} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
-import {retainedReviewUrl,closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
+import {matchedCloseMarket,retainedReviewUrl,closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
 import {radarCardCheck,radarItemFacts,receiverAuditReceipt} from './radar-card-check.mjs';
 import {issuerNote,stockResearchLines} from './news-risk-receipt.mjs';
 import {h,button} from './ui.js';
@@ -27,7 +27,7 @@ import {preferencesCardCheck} from './preferences-card-check.mjs';
 import {paperCardCheck,executionScoreReceipt} from './paper-card-check.mjs';
 import {closeCardCheck} from './close-card-check.mjs';
 import {reviewCardFacts,verifyArchiveReceipt} from './review-card-facts.mjs';
-import {stockCloseBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
+import {stockCloseBinding,reportedChartBinding,closeStockUrl,checkCloseStock} from './stock-close-binding.mjs';
 import {projectReferenceIndexes} from './reference-index-read.mjs';
 import {historicalDisplay,projectStateRead} from './market-read-scope.mjs';
 
@@ -106,8 +106,12 @@ function unavailableReason(path,value,code){
   }
   return '账户风险证据不完整，请核对账户和本股的未知项';
  }
- if(path==='/api/research/learning-runtime'&&r?.overall==='unconfigured'&&r.model?.status==='disabled'&&
-    r.readOnly===true&&r.researchOnly===true&&r.canTrade===false)return '尚未配置研究模型，未执行学习';
+ // Runtime configuration and the optional local model are independent.
+ // A successful GET may still be a blocked or incomplete research preflight.
+ if(path==='/api/research/learning-runtime'){
+  const {issue}=projectLearningRuntime(value,String);
+  return issue||null;
+ }
  if(path==='/api/learn-fused'&&value.report?.ready===false&&value.report.fusedN===0&&
     value.report.rows?.every?.(x=>x.rawN===0&&x.fusedN===0))return '尚无历史学习样本，未计算命中率';
  if(path==='/api/reference-strategy-stats'&&value.items&&Object.keys(value.items).length&&
@@ -147,7 +151,7 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
   if(state?.sessionRole!==role||state.authenticated!==true||state.snapshotSchemaVersion!==1||!state.marketClock?.day)throw new Error('无法确认身份或市场日期，请刷新后重试');
   const projected=projectStateRead(state);
   if(payloadRejection(projected.state))throw new Error('数据状态异常');
-  return {...projected,state:historicalDisplay(projected.state)};
+  return {...projected,state:historicalDisplay(projected.state,matchedCloseMarket(projected.state)?projected.excluded:[])};
  };
  const {state,excluded}=await snapshot(),day=state.marketClock.day;
  // An empty snapshot date is legal on a fresh instance but proves no observation.
@@ -179,8 +183,15 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     url+='&prefer=reported&day='+date;
    let received=false;
    try{
-    const reference=scopedPaths.has(path)&&state.closeScan?.day===date?
-      await (binding??=stockCloseBinding(state,code,read)):null;
+    let reference=null;
+    if(scopedPaths.has(path)&&date&&state.closeScan?.day===date){
+     // Search may prefer a retained market row. After the first worker
+     // finishes, use the dated chart already read by this historical audit.
+     const chart=results.get('/api/kline');
+     reference=chart?.closeSnapshotId&&matchedCloseMarket(state)?
+       reportedChartBinding(chart,state.closeScan,code):
+       await (binding??=stockCloseBinding(state,code,read));
+    }
     const strategy=path==='/api/research/strategy36';
     if(reference)url=strategy?url+'&snapshot='+reference.snapshot:closeStockUrl(url,reference);
     // When C29 actually used a retained series, inspect that revision once
@@ -234,7 +245,8 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     const rejection=cardReadIssue(path,value);
     const reason=unavailableReason(path,value,code);
     // Provider diagnostics do not establish that the sampler published a round.
-    if(value==null||rejection||path==='/api/fast-stock-moves'&&value.fastStockMoves==null||
+    if(value==null||rejection||path==='/api/research/learning-runtime'&&reason||
+       path==='/api/fast-stock-moves'&&value.fastStockMoves==null||
        path==='/api/research/public-sectors'&&value?.result?.status==='not-observed')
      failures.set(path,reason?'业务条件未满足 · '+reason:'数据异常 · '+(rejection||'缺失'));
     else {

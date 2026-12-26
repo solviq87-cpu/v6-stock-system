@@ -23,7 +23,11 @@ function summary(scan){
 // strategy context. A retained session always takes precedence.
 function display(state,breadth,scan){
  if(!scan||!breadth||state.marketClock?.trading!==false||state.closeSession?.archiveOnlyRead!==true||
-   scan.day!==breadth.day||state.closeSession.day!==scan.day||state.snapshotDay&&state.snapshotDay!==scan.day||
+   scan.day!==breadth.day||state.closeSession.day!==scan.day||!isAShareCalendarDate(scan.day)||
+   // Retained market snapshots use YYYYMMDD. Compare only the two native
+   // encodings without changing either clock or replacing a retained dashboard.
+   (state.snapshotDay!=null&&state.snapshotDay!==''&&state.snapshotDay!==scan.day&&
+    state.snapshotDay!==scan.day.replaceAll('-',''))||
    !scan.market||Object.entries(scan.market).some(([key,value])=>breadth[key]!==value)||
    breadth.observed!==scan.counts.observed||breadth.observed!==breadth.adv+breadth.dec+breadth.flat)return {};
  if(scan.kind==='close-input-gap'){

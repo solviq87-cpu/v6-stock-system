@@ -1,0 +1,83 @@
+{
+  "id": "EV05",
+  "source": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+  "base": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "patchHash": "a92dff1a5bd05c7f58a4009c86a8b78a2985be0987e4b671f9a29a2baf195595",
+  "day": "2026-12-25",
+  "pairsWithEarlierRecentBelowQuote": 11,
+  "verifiedUI": [
+    {
+      "code": "002235",
+      "triggerSignal": "a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55",
+      "pairedRecord": "2764d7150dffa72b5ea902b5a91c712a82f5084e375cfd527d1da7f450aeede6",
+      "triggerAt": 1798169211553,
+      "price": 7.26,
+      "pct": 10,
+      "source": "tencent",
+      "quoteAt": 1798169205000,
+      "receivedAt": 1798169211542,
+      "age": 6553,
+      "risk": {
+        "text": "炸板风险（封单不牢会被打开，追高易被套）",
+        "stopLoss": "7.04",
+        "invalidWhen": "价格离开原涨停容差区间，或原板块梯队和资金背书同时不再成立时，本次封板观察依据失效。"
+      },
+      "conditions": [
+        {
+          "id": "limit-price",
+          "label": "触及涨停区间",
+          "value": 10,
+          "threshold": 9.75,
+          "operator": ">=",
+          "source": "frozen-live-rule:limit-price",
+          "updatedAt": 1798169211553
+        },
+        {
+          "id": "sector-or-flow",
+          "label": "板块梯队或资金背书",
+          "value": 1,
+          "threshold": 1,
+          "operator": ">=",
+          "source": "frozen-live-rule:sector-or-flow",
+          "updatedAt": 1798169211553
+        }
+      ],
+      "inputs": {
+        "sectorCount": 2,
+        "mainPct": null,
+        "limitPct": 10,
+        "tolerance": 0.25
+      },
+      "version": "live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89",
+      "matchedOriginalFiles": 25,
+      "below": {
+        "pub": {
+          "version": "b0953ff82ac1dbe915b94356718c6be8500a6bf2e134b5acc834b108090e32ad",
+          "at": 1798165249213,
+          "file": "stocks-1798165249213.json",
+          "sha256": "14ac2775f9b74192a0cd654f96b1af3d69b3fc94eec9e7bbb901f770ebe1d759"
+        },
+        "price": 6.51,
+        "pct": -1.36,
+        "quoteAt": 1798165239000,
+        "receivedAt": 1798165243798
+      },
+      "analyticPredicateOnly": {
+        "10": true,
+        "-1.36": false,
+        "9.74": false,
+        "9.75": true,
+        "9.76": true
+      },
+      "originalStatus": "partial",
+      "missing": [
+        "INCOMPLETE_TRIGGER_CONDITIONS",
+        "NEWS_ORIGINAL_EVIDENCE_NOT_FROZEN",
+        "INCOMPLETE_GOVERNANCE_RULES"
+      ]
+    }
+  ],
+  "red": "f249a4c279d66128f7dd8af0de2606b0df924dfa7783d366be7657236fb101d6",
+  "green": "f67f74cacda536cc898ae9e0c25afcc7a555ec131aad8e52954c4c3d4f08e330",
+  "note": "Same original public signal at both widths. Archived below-threshold price is an earlier observation, not a negative alert. Boundary probes do not replace trigger records. Partial evidence remains uncertified. No historical-signal mutation, trades, notifications, production approval or signoff."
+}

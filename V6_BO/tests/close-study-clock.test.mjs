@@ -63,3 +63,36 @@ test('the Shanghai half-step needs a reported THS close receipt and cannot stack
   {amountYuan:1000000,historyAmountYuan:1005000},{volumeComparison:'within-three-lots'}])
   assert.equal(closeAmountReceipt({...m,...patch}),false);
 });
+
+test('a reported daily chart can bind a close when search returned a retained market row',async()=>{
+ const {reportedChartBinding:bind}=await import('../public/nova/stock-close-binding.mjs');
+ const flags={historicalOnly:true,canTrade:false,canNotify:false};
+ const meta={...flags,day:date,snapshotId:snapshot,decisionUsable:false,liveCertified:false,knownAt:at};
+ const bars={...flags,ok:true,code,closeSnapshotId:snapshot,rows:[{date:'2026-12-18'},{date}]};
+ const expected={code,day:date,snapshot};
+ assert.deepEqual(bind(bars,meta,code),expected);
+ for(const bad of [{closeSnapshotId:null},{code:'600276'},{historicalOnly:false},{canTrade:true},{canNotify:true},
+   {ok:false},{rows:[]},{rows:[{date:'2026-12-18'}]},{rows:[{date:'2026-12-22'},{date}]}])
+   assert.throws(()=>bind({...bars,...bad},meta,code));
+ for(const bad of [{day:'2026-12-22'},{snapshotId:'bad'},{liveCertified:true},{decisionUsable:true},{canTrade:true}])
+   assert.throws(()=>bind(bars,{...meta,...bad},code));
+});
+
+test('an explicit review may read a distinct same-day close after a stale dashboard was excluded',async()=>{
+ const {historicalDisplay}=await import('../public/nova/market-read-scope.mjs');
+ const d={snapshotDay:date,snapshotId:snapshot,historicalOnly:true,...readOnly,decisionUsable:false,
+  knownAt:at,observedAt:at,mood:{upRatio:50}};
+ const state={snapshotDay:'20261221',reviewDashboard:d,marketClock:{trading:false},
+  localCloseBreadth:{day:date,kind:'local-close-breadth',quoteAt:at,observed:2,adv:1,dec:1,flat:0},
+  closeScan:{snapshotId:snapshot,knownAt:at}};
+ assert.equal(historicalDisplay(state),state);
+ const stale=[{key:'dashboard',reason:'stale'}];
+ assert.equal(historicalDisplay(state,stale).dashboard,d);
+ assert.equal(state.dashboard,undefined);
+ assert.equal(historicalDisplay(state,[{key:'dashboard',reason:'rejected'}]),state);
+ for(const patch of [{snapshotDay:'20261220'},{dashboard:{rows:[]}},{marketClock:{trading:true}},
+  {reviewDashboard:{...d,canTrade:true}},{reviewDashboard:{...d,snapshotId:'b'.repeat(24)}}]){
+   const other={...state,...patch};
+   assert.equal(historicalDisplay(other,stale),other);
+ }
+});

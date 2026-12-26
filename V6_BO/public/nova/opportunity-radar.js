@@ -9,6 +9,26 @@ import {h,button,dateTime,format,percent,createExpiryRepaint,updateReadout} from
 let radarAudio=null;
 export async function unlockRadarSound(){const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return false;radarAudio ||=new Audio();await radarAudio.resume();return radarAudio.state==='running';}
 const marketDay=stamp=>new Date(stamp+28800000).toISOString().slice(0,10);
+// Editor-only, identity-checked journal record. Never borrow the current
+// radar quote, current rule values or a neighbouring signal's risk text.
+export function frozenSignalSummary(e){
+ const clock=ms=>Number.isSafeInteger(ms)&&ms>0&&ms<8e15?
+  dateTime(ms)+'.'+String(ms%1000).padStart(3,'0'):'时点待核验';
+ const number=n=>Number.isFinite(n)?String(n):'未判定';
+ const q=e.quote||{},risk=e.risk||{};
+ const conditions=(Array.isArray(e.conditions)?e.conditions:[]).map(c=>
+  (c.label||c.id||'原条件')+' '+number(c.value)+' '+(c.operator||'比较方式未知')+' '+number(c.threshold)+
+  '（'+(c.source||'来源未知')+'，计算 '+clock(c.updatedAt)+'）');
+ return ['历史归档，未经独立认证，不作当前交易依据',
+  '触发 '+clock(e.triggerAt)+' · '+(e.strategyVersion||'版本待核验'),
+  e.supportingReasons?.join('、')||'未登记支持理由',
+  '原报价 '+(Number.isFinite(q.price)&&q.price>0?q.price+' 元':'价格待核验')+' · '+(q.quoteSource||'来源未知')+
+   ' · 行情 '+clock(q.quoteAt)+' · 接收 '+clock(q.receivedAt),
+  '风险 '+(risk.text||'未登记')+' · 失效条件 '+(risk.invalidWhen||'未登记'),
+  conditions.join('；')||'原条件未登记',
+  ...(e.status==='partial'||e.missingReasons?.length?['证据不完整 · '+(e.missingReasons?.join('、')||'缺项待核验')]:[])
+ ].join(' · ');
+}
 function currentRadarTime(at,radar,now){
  return Number.isSafeInteger(at)&&at>0&&at<=radar.asOf&&at<=now&&now-at<=15000&&marketDay(at)===radar.day;
 }
@@ -419,8 +439,7 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
        const e=r?.records?.length===1&&r.records[0]?.evidence;
        const match=e&&e.signalId===linkedSignal&&e.code===row.code&&Number.isSafeInteger(e.triggerAt)&&
         marketDay(e.triggerAt)===request.day&&r.canTrade===false;
-       request.text=match?dateTime(e.triggerAt)+' · '+(e.strategyVersion||'版本待核验')+' · '+
-        (e.supportingReasons?.join('、')||'未登记支持理由'):'缺少该身份的冻结证据';
+       request.text=match?frozenSignalSummary(e):'缺少该身份的冻结证据';
       }catch(err){request.text=err.message||'冻结依据读取失败';}
       request.pending=false;
       if(linkedReceipt===request&&!ctx.signal?.aborted)paint();
