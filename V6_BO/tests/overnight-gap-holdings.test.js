@@ -82,7 +82,7 @@ test('native declared-book route and C09 observation use original clocks and do 
  const endpoint='/api/holdings?view=declared',item={code:'600000',name:'隔离甲',cost:10,shares:100};
  assert.equal((await f.request('/api/holdings','POST',{action:'add',item})).body.ok,true);
  const viewer=await f.request(endpoint,'GET',null,f.viewerToken);
- assert.equal(viewer.body.hidden,true);assert.equal(viewer.body.items,undefined);
+ assert.equal(viewer.status,403);assert.equal(viewer.body.locked,true);assert.equal(viewer.body.items,undefined);
  assert.equal(viewer.body.openingRisk,undefined);
  const editor=await f.request(endpoint);
  assert.equal(editor.status,200);assert.equal(editor.body.ok,true);

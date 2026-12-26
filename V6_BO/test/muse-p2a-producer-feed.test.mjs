@@ -104,27 +104,27 @@ test('分组互斥合计52：B4 45 + C3 7 = complex52 全集', () => {
   assert.equal(P2A52_GROUPS.reduce((a, g) => a + g.ids.length, 0), 52);
 });
 
-test('全供数：52 supplied，深消费 51 consumed+1 ok-null，逐组可转完整候选', () => {
+test('全供数：49 supplied，3 retired，深消费 48 consumed+1 ok-null', () => {
   const r = feedP2A52FromProducers(clone(SOURCES), CTX);
   assert.equal(r.total, 52);
   assert.deepEqual(r.missingInputs, {});
-  assert.equal(r.suppliedIds.length, 52);
-  assert.equal(r.b4.supplied, 45);
+  assert.equal(r.suppliedIds.length, 49);
+  assert.equal(r.b4.supplied, 42);
   assert.equal(r.c3.supplied, 7);
-  assert.equal(r.b4.consumed + r.b4.okNull, 45);
+  assert.equal(r.b4.consumed + r.b4.okNull, 42);
   assert.equal(r.c3.consumed + r.c3.okNull, 7);
   // FD004 failures=0 -> backoff null 合契约，其余 consumed
   assert.equal(r.rows.find(x => x.id === 'FD004').deepState, 'ok-null');
-  assert.equal(r.rows.filter(x => x.deepState === 'consumed').length, 51);
+  assert.equal(r.rows.filter(x => x.deepState === 'consumed').length, 48);
   for (const g of r.groups)
-    assert.equal(g.convertibleCandidate, true,
+    assert.equal(g.convertibleCandidate, !g.rows.some(row=>row.deepState==='retired'),
       `${g.group} 阻断 ${JSON.stringify(g.rows.filter(x => x.blockers.length)
         .map(x => [x.id, x.deepState, x.blockers]))}`);
-  assert.equal(r.b4.convertible, 45);
+  assert.equal(r.b4.convertible, 42);
   assert.equal(r.c3.convertible, 7);
   // fdget158 形状判定双读：复杂类 needs-backend/ok-null，不 invalid
   assert.ok(r.rows.every(x =>
-    ['needs-backend', 'ok-null'].includes(x.shapeState)
+    ['needs-backend', 'ok-null', 'retired'].includes(x.shapeState)
     // FD161 condition 可省略：部分行无 condition 时 fdget158
     // 形状记 missing，契约合法，深消费 consumed 为准
     || (x.id === 'FD161' && x.shapeState === 'missing')));
@@ -143,10 +143,10 @@ test('全供数：52 supplied，深消费 51 consumed+1 ok-null，逐组可转�
   assert.ok(!JSON.stringify(r.rows).includes('138****0000'));
 });
 
-test('空供数全缺：52 missingInputs，不填零不冒充，逐组不可转', () => {
+test('空供数：49 missingInputs + 3 retired，不填零不冒充，逐组不可转', () => {
   const r = feedP2A52FromProducers({}, CTX);
   assert.equal(r.suppliedIds.length, 0);
-  assert.equal(Object.keys(r.missingInputs).length, 52);
+  assert.equal(Object.keys(r.missingInputs).length, 49);
   assert.equal(r.b4.convertible, 0);
   assert.equal(r.c3.convertible, 0);
   assert.ok(r.groups.every(g => !g.convertibleCandidate

@@ -202,17 +202,18 @@ test('stock detail uses one admitted session, forbids watcher-driven replica syn
  const synced=path.join(f.tmp,'paper-pull-test');
  fs.rmSync(synced,{force:true});
  const search='/api/search?q=600000';
- const viewer=(path,method='GET')=>f.request(path,method,method==='POST'?{}:null,f.viewerToken);
- assert.equal((await viewer(search,'POST')).status,405);
+ const read=(path,method='GET')=>f.request(path,method,method==='POST'?{}:null,f.deviceToken);
+ assert.equal((await f.request(search,'GET',null,f.viewerToken)).status,403);
+ assert.equal((await read(search,'POST')).status,405);
  for(const suffix of ['&q=000586','%00','%0a']){
-   const denied=await viewer(search+suffix);
+   const denied=await read(search+suffix);
    assert.equal(denied.status,400);assert.equal(denied.body.items,undefined);
  }
  for(const suffix of ['&token='+f.token,'&token='+f.viewerToken+'&token='+f.viewerToken]){
-   const denied=await viewer(search+suffix);
+   const denied=await read(search+suffix);
    assert.equal(denied.body.ok,false);assert.equal(denied.body.items,undefined);
  }
- const hits=(await viewer(search)).body.items;
+ const hits=(await read(search)).body.items;
  assert.deepEqual(hits.map(x=>x.code),['600000']);
  assert.deepEqual(hits,(await f.request(search)).body.items);
  assert.equal(hits[0].paper,undefined);
@@ -220,7 +221,7 @@ test('stock detail uses one admitted session, forbids watcher-driven replica syn
    assert.equal((await f.request(url,'POST',{})).status,405);
    assert.equal((await f.request(url+'&token='+f.token,'GET',null,f.viewerToken)).body.ok,false);
    const view=await f.request(url,'GET',null,f.viewerToken);
-   assert.equal(view.body.ok,true);assert.ok(view.body.paperHidden);assert.equal(view.body.paper,undefined);
+   assert.equal(view.status,403);assert.equal(view.body.locked,true);assert.equal(view.body.paper,undefined);
  }
  assert.equal(fs.existsSync(synced),false);
  const editor=await f.request(marks);

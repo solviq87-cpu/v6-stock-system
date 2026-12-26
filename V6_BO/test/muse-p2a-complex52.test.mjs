@@ -63,12 +63,12 @@ const PAYLOADS = {
       price: 10.41, priceType: 'frozen-close',
       windows: [{ days: 1, change: 1.2, state: 'observed' },
         { days: 5, change: null, state: 'pending' }] }] } },
-  '/api/lock/status': { role: 'view', hasPassword: true,
+  '/api/lock/status': { role: 'edit', hasPassword: true,
     hasViewPassword: false, hasBoundPhone: true,
     boundPhone: '138****0000', appVer: '1.2.3' },
   '/api/lock/phone': { bound: true, masked: '138****0000',
     ownershipVerified: false },
-  '/api/lock/devices': { items: [{ id: 'd1', role: 'view', ts: NOW,
+  '/api/lock/devices': { items: [{ id: 'd1', role: 'edit', ts: NOW,
     idleLeftHours: 1 }], viewIdleHours: 24 },
   '/api/config': { revision: 1, writable: true,
     investmentAssistant: { enabled: true },
@@ -76,14 +76,14 @@ const PAYLOADS = {
 };
 const byId = r => new Map(r.rows.map(x => [x.id, x]));
 
-test('复杂52全覆盖：45 consumed/1 ok-null/5 needs-backend/1 missing，接卡片', () => {
+test('复杂52全覆盖：42 consumed/3 retired/1 ok-null/5 needs-backend/1 missing，接卡片', () => {
   assert.equal(P2A_COMPLEX52_IDS.length, 52);
   const r = consumeComplex52(PAYLOADS, CTX);
   assert.equal(r.total, 52);
-  assert.deepEqual(r.byState, { consumed: 45, 'ok-null': 1,
+  assert.deepEqual(r.byState, { consumed: 42, retired: 3, 'ok-null': 1,
     'needs-backend': 5, missing: 1 });
   assert.deepEqual(r.remainingIds.sort(),
-    ['FD004', 'FD005', 'FD017', 'FD091', 'FD118', 'FD119', 'FD261']);
+    ['FD004', 'FD005', 'FD017', 'FD050', 'FD083', 'FD084', 'FD091', 'FD118', 'FD119', 'FD261']);
   const m = byId(r);
   assert.deepEqual(m.get('FD178').cards, ['C03']);
   assert.deepEqual(m.get('FD101').cards, ['C07', 'C08', 'C09']);
@@ -91,14 +91,14 @@ test('复杂52全覆盖：45 consumed/1 ok-null/5 needs-backend/1 missing，接�
   assert.ok(r.rows.every(x => x.cards.length > 0 && x.success === false
     && x.responseVerified === false));
   assert.equal(r.success, false);
-  assert.equal(summarizeComplex52(r).consumed, 45);
+  assert.equal(summarizeComplex52(r).consumed, 42);
   // 脱敏不回显
   assert.ok(!JSON.stringify(r).includes('138****0000'));
 });
 
 test('空回包全missing不填零；模拟包/部分数据包阻断不消费', () => {
   const empty = consumeComplex52({}, CTX);
-  assert.deepEqual(empty.byState, { missing: 52 });
+  assert.deepEqual(empty.byState, { missing: 49, retired: 3 });
   const sim = consumeComplex52({ '/api/quant-picks': { simulated: true } }, CTX);
   assert.equal(byId(sim).get('FD178').state, 'blocked');
   // financial coverage<1 触发共享拒绝守卫（部分数据 fail-closed，如实登记）
@@ -132,7 +132,7 @@ test('反例：候选重复/count不符、信号未来、串股报价判invalid'
 });
 
 test('反例：权限不一致/未脱敏、配置超范围、windows/focus重复、缺价市值非空', () => {
-  const lock = consumeComplex52({ '/api/lock/status': { role: 'view',
+  const lock = consumeComplex52({ '/api/lock/status': { role: 'edit',
     hasPassword: true, hasViewPassword: false, hasBoundPhone: true,
     boundPhone: null, appVer: '1' },
     '/api/lock/phone': { bound: true, masked: '13800000000',
@@ -183,7 +183,7 @@ test('红队高1：零行 ok-empty 不 consumed，count 谎报大数 invalid（�
   const m = byId(consumeComplex52(zero, CTX));
   for (const id of ['FD140', 'FD141', 'FD116', 'FD173', 'FD178', 'FD196',
     'FD225', 'FD243', 'FD161', 'FD101', 'FD013', 'FD126', 'FD158',
-    'FD150', 'FD149', 'FD080', 'FD081', 'FD082', 'FD083', 'FD006'])
+    'FD150', 'FD149', 'FD080', 'FD081', 'FD082', 'FD006'])
     assert.equal(m.get(id).state, 'ok-empty', id);
   assert.equal(byId(consumeComplex52(
     { '/api/quant-picks': { items: [], count: 5 } }, CTX))
@@ -232,7 +232,7 @@ test('红队高2：旧日期/snapshotRetained stale，未来日期 invalid', () 
     closeSession: { tradeDate: '2099-01-01', cards: { C01: {} } } } }, CTX))
     .get('FD149').state, 'invalid');
   assert.equal(byId(consumeComplex52({ '/api/lock/devices': {
-    items: [{ id: 'd', role: 'view', ts: Date.parse('2020-01-02'),
+    items: [{ id: 'd', role: 'edit', ts: Date.parse('2020-01-02'),
       idleLeftHours: 1 }] } }, CTX)).get('FD082').state, 'stale');
   assert.equal(byId(consumeComplex52({ '/api/shortline': {
     candidates: [{ code: '600000', name: '浦发银行', score: 88 }],

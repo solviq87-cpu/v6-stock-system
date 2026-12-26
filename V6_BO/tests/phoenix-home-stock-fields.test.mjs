@@ -71,7 +71,7 @@ test('home command missing data stays 未判定',()=>{
  assert.equal(cmd.focused.count,null);
  assert.match(cmd.nextplan.summary,/未判定/);
  assert.match(cmd.nextplan.invalid,/失效条件未判定/);
- assert.match(cmd.holding.paper,/只读身份不展示/);
+ assert.match(cmd.holding.paper,/所有者权限待核验/);
 });
 
 test('pool group folding persists via localStorage-shaped storage',()=>{

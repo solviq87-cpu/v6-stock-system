@@ -88,9 +88,7 @@ export function planCardQuery(cardId, params = {}, role = null) {
     if (!perm.allow) {
       skipped.push({
         path,
-        reason: perm.reason === 'edit-only-route'
-          ? '仅编辑角色可读，查看者不发请求'
-          : `权限拒绝（${perm.reason}），不发请求`,
+        reason: `权限拒绝（${perm.reason}），不发请求`,
       });
       continue;
     }

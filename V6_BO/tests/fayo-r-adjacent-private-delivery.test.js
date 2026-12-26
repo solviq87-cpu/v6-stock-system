@@ -39,13 +39,13 @@ for(const [id,verb,anchor]of routes)for(const change of id==='automatic-evidence
   _gzipOn:false,_curReq:req,isLocalReq:()=>false,clientIp:()=> '192.0.2.7',roleOf:()=>state.allowed?'edit':null,sessionHeaderToken:()=> 'isolated-editor',
   stockObservationOptions:()=>({}),breadthDailyOptions:()=>({}),isReplica:()=>false,manualResearchLedgerDir:()=>'/private-fixture',shortlineResearchDir:()=>'/private-fixture',
   HD:{raw:{},declarationRevision:()=>1,readForDisplay:work},S:{candidatePool:[],learn:{samples:1,hits:1,buckets:{},groups:{evidence:marker}}},
-  automaticResearch:work,_editSessionDevices:new Map(),crypto:require('node:crypto'),riskWorkbenchRuntime:()=>({read:work,update:work}),
+  automaticResearch:work,accessSecret:{identity:{principalId:'private-fixture-owner'}},crypto:require('node:crypto'),riskWorkbenchRuntime:()=>({read:work,update:work}),
   learningStatus:()=>({counts:{total:1,void:0,matured:1,pending:0},byType:{}}),probThreshold:()=>.5,resolveSignalsDeep:work,seedLearnFromHistory:work,
   require:module=>module==='./src/server/stock-observation-job'?{runStockObservationJob:work}:
    module==='./src/server/research-workspace-job'?{runWorkspaceJob:work}:
    module==='./src/core/live-market-research'?{researchLiveMarket:work}:
    module==='./src/core/decision-research-pipeline'?{buildDecisionResearch:work}:realRequire(module)});
- vm.runInContext(source.match(/^function isEditorReq\([^\n]+$/m)[0]+'\n'+named('json')+'\n'+named('requireEditor'),context);
+ vm.runInContext(named('authorizedReplica')+'\n'+named('isEditorReq')+'\n'+named('json')+'\n'+named('requireEditor'),context);
  const running=vm.runInContext('(async()=>{'+block(anchor)+'\n})()',context);
  assert.equal(state.calls,1,id);
  if(id==='strategy36/observe'){

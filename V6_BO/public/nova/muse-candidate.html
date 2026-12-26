@@ -151,7 +151,7 @@ pre{max-width:100%;overflow-x:auto}
 
   <section id="secPools">
     <h2>2 · 股票池（22 池）</h2>
-    <p class="meta" id="metaPools">未查询。编辑池对查看/未知角色不发请求；缺档/未就绪不计 0；真实空池与缺失分开显示。</p>
+    <p class="meta" id="metaPools">未查询。所有者身份核验后读取；缺档/未就绪不计 0；真实空池与缺失分开显示。</p>
     <div class="grid" id="outPools"></div>
     <div id="outPoolRows"></div>
   </section>
@@ -218,7 +218,7 @@ pre{max-width:100%;overflow-x:auto}
   </section>
   <section id="secFeishu">
     <h2>飞书五类通知 · 本机队列</h2>
-    <p class="meta">飞书通知恒 not_sent:真实通道待本人服务端配置</p>
+    <p class="meta">本页仅核对站内记录，不外发。私密飞书状态请在设置中核验。</p>
     <details><summary>查看关联编号</summary>R21/REPORT04/EV07/FLOW07/FLOW08/C25/SYS14/SYS23</details>
     <button id="btnFeishuRefresh" type="button">刷新本机记录</button>
     <pre id="outFeishu" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto"></pre>
@@ -310,19 +310,20 @@ const fmt = (v) => (v === null || v === undefined || v === '' ||
   (typeof v === 'number' && !Number.isFinite(v))) ? '—' : String(v);
 const esc = (v) => escapeHtml(fmt(v));
 
-// ---- 连接层：优先主工程 client.js（同源鉴权），缺失时同源 fetch；standalone 失败如实 ----
+// 只通过主工程的同源会话读取，独立文件不能发起匿名请求。
 import { historicalDisplay,projectStateRead } from './market-read-scope.mjs';
 let clientApi = null;
 let standalone = false;
 try {
   const mod = await import('./client.js');
   if (location.origin && location.origin !== 'null' && typeof mod.createClient === 'function') {
-    const client = mod.createClient({ onUnauthorized: () => clearAll('401') });
+    const client = mod.createClient({ onUnauthorized: () => clearAll('401'),
+      onReplacement: () => clearAll('session-changed') });
     if (typeof client?.api === 'function') clientApi = (route, opts) => client.api(route, opts);
   }
-} catch { /* 无 client.js：走同源 fetch */ }
+} catch { /* 无法读取主工程会话，禁用业务请求 */ }
 if (!clientApi) standalone = true;
-$('pillMode').textContent = standalone ? '连接：独立打开（同源接口尝试）' : '连接：主工程 client';
+$('pillMode').textContent = standalone ? '连接：未取得主工程会话' : '连接：主工程 client';
 $('pillMode').className = 'pill' + (standalone ? ' warn' : ' ok');
 
 import { MaterializedCache } from './muse-storage-snapshot.mjs';
@@ -661,7 +662,7 @@ function renderFeishu() {
   out.textContent = '';
   if (sessionRole !== 'edit' || sessionAuthenticated !== true) {
     lastFeishuAuto = null;
-    out.textContent = '需已认证编辑会话查看本机队列。';
+    out.textContent = '需核验所有者身份后查看本机队列。';
     return;
   }
   try {
@@ -715,8 +716,7 @@ function setStep(n, cls, text) {
 }
 function setIdentity() {
   const pill = $('pillRole');
-  if (sessionRole === 'edit') { pill.textContent = '身份：编辑（服务端会话）'; pill.className = 'pill ok'; }
-  else if (sessionRole === 'view') { pill.textContent = '身份：查看（服务端会话）'; pill.className = 'pill ok'; }
+  if (sessionRole === 'edit' && sessionAuthenticated === true) { pill.textContent = '身份：所有者（服务端会话）'; pill.className = 'pill ok'; }
   else { pill.textContent = '身份：未确认（未登录或接口未返回角色）'; pill.className = 'pill warn'; }
   const openDay = statePayload?.marketClock?.openDay;
   // An uncovered calendar date can also be blocked. Keep the server date
@@ -734,50 +734,33 @@ function errText(e) {
   return redactText(status + (e?.message || String(e)));
 }
 
-// 统一只读请求：权限守卫（未知角色仅以 view 最小口径探 /api/state 等查看路由，
-// 编辑路由不发请求）+ 超时 + 401 清空 + 业务拒绝判定。服务端仍做真实身份校验。
+// 先由同源后端核验已配置口令的所有者，再读取快照；撤销后清空旧结果。
 const historyOnly=Symbol('historyOnly');
 async function apiGet(route) {
   const requestIdentity = gen.identity;
   const probePath = route.split('?')[0];
-  if (!sessionRole && !(probePath === '/api/state')) throw new Error('unknown-role-probe-only');
-  const guardRole = sessionRole || 'view';
+  if (!clientApi) throw new Error('owner-session-required');
+  let guardRole = sessionRole;
+  if (!guardRole) {
+    if (route !== '/api/state') throw new Error('owner-session-required');
+    const status = await clientApi('/api/lock/status', {method:'GET',timeoutMs:10000});
+    if (requestIdentity !== gen.identity) throw new Error('session-changed');
+    if (status?.role !== 'edit' || status.local !== false || status.hasPassword !== true) {
+      clearAll('401');location.replace('/nova/index.html');
+      throw new Error('owner-session-required');
+    }
+    guardRole = status.role;
+  }
   const perm = permissionFor(guardRole, 'GET', route);
   if (!perm.allow) {
     const e = new Error('permission-denied:' + perm.reason);
     e.code = 'PERMISSION'; e.reason = perm.reason;
     throw e;
   }
-  let data;
-  if (clientApi) {
-    try {
-      data = await Promise.race([
-        clientApi(route, { method: 'GET' }),
-        new Promise((_, rej) => setTimeout(
-          () => rej(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })), 10000)),
-      ]);
-    } catch (e) {
-      if (e?.status === 401 && requestIdentity === gen.identity) clearAll('401');
-      throw e;
-    }
-  } else {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 10000);
-    try {
-      const res = await fetch(route, {
-        method: 'GET', credentials: 'same-origin',
-        headers: { accept: 'application/json' }, signal: ctrl.signal,
-      });
-      if (res.status === 401) {
-        if (requestIdentity === gen.identity) clearAll('401');
-        throw Object.assign(new Error('unauthorized'), { status: 401 });
-      }
-      let parsed = null;
-      try { parsed = await res.json(); } catch { /* 非 JSON 如实报错 */ }
-      if (!res.ok) throw Object.assign(new Error('http-' + res.status), { status: res.status });
-      if (parsed === null) throw new Error('接口未返回 JSON');
-      data = parsed;
-    } finally { clearTimeout(timer); }
+  let data = await clientApi(route, {method:'GET',timeoutMs:10000});
+  if (requestIdentity !== gen.identity) throw new Error('session-changed');
+  if (probePath === '/api/state' && (data?.sessionRole !== 'edit' || data.authenticated !== true)) {
+    clearAll('401');throw new Error('owner-session-required');
   }
   if (probePath === '/api/analyze' && /^\/api\/analyze\?code=\d{6}$/.test(route)) {
     const study=historicalStudy(data,route.slice(-6));
@@ -844,10 +827,9 @@ async function loadMarket() {
     statePayload = data;
     if (sessionRole && (data?.sessionRole!==sessionRole || data?.marketClock?.day!==tradeDay)) centerShell.reset();
     centerShell.market(data);
-    sessionAuthenticated = typeof data?.authenticated === 'boolean' ? data.authenticated : null;
+    sessionAuthenticated = data.authenticated;
     const prevRole = sessionRole, prevDay = tradeDay;
-    sessionRole = (data?.sessionRole === 'edit' || data?.sessionRole === 'view')
-      ? data.sessionRole : null;
+    sessionRole = data.sessionRole;
     tradeDay = data?.marketClock?.day ?? null;
     loadedDayShanghai = todayShanghai();
     if (sessionRole !== prevRole || tradeDay !== prevDay) {
@@ -925,20 +907,17 @@ async function loadMarket() {
 }
 
 // ---- 2 · 股票池 ----
-const POOL_ROUTES_VIEW = ['/api/quant-picks', '/api/auction-resonance', '/api/intraday-strong', '/api/v6/matches'];
-const POOL_ROUTES_EDIT = ['/api/wash-trend', '/api/preseal', '/api/shortline'];
+const POOL_ROUTES = ['/api/quant-picks', '/api/auction-resonance', '/api/intraday-strong', '/api/v6/matches',
+  '/api/wash-trend', '/api/preseal', '/api/shortline'];
 async function loadAuthRoutes() {
   if (sessionRole !== 'edit') return;
   const identity = gen.identity, market = gen.market;
-  for (const path of ['/api/lock/pending-status', '/api/devices']) {
-    // pending-status requires the original pending browser's request ID.
-    if (path === '/api/lock/pending-status') continue;
-    try {
-      const data = await apiGet(path);
-      if (identity !== gen.identity || market !== gen.market || sessionRole !== 'edit') return;
-      authPayloadAll[path] = stripSensitive(data);
-    } catch (error) { if (error?.status === 401) return; }
-  }
+  const path = '/api/devices';
+  try {
+    const data = await apiGet(path);
+    if (identity !== gen.identity || market !== gen.market || sessionRole !== 'edit') return;
+    authPayloadAll[path] = stripSensitive(data);
+  } catch (error) { if (error?.status === 401) return; }
 }
 async function loadPools() {
   const g = ++gen.pools;
@@ -947,8 +926,7 @@ async function loadPools() {
   $('metaPools').textContent = '派生 22 池中（state 派生池 + 路由池逐个取数，单池失败不遮蔽其余）…';
   const payload = {};
   if (statePayload) payload['/api/state'] = statePayload;
-  const routes = sessionRole === 'edit'
-    ? [...POOL_ROUTES_VIEW, ...POOL_ROUTES_EDIT] : POOL_ROUTES_VIEW;
+  const routes = sessionRole === 'edit' && sessionAuthenticated === true ? POOL_ROUTES : [];
   for (const route of routes) {
     try {
       const d = await apiGet(route);
@@ -2119,7 +2097,7 @@ window.__FAYO_UI_SHELL__=centerShell;
 async function checkReview(closure){
   const key=closure?'outReviewClosure':'outReviewPerf',out=$(key),version=++reviewVersion[key];
   if(!sessionRole||!day10(tradeDay)){out.textContent='缺少身份或交易日';return;}
-  if(!closure&&sessionRole!=='edit'){out.textContent='只读身份不可查询账户绩效';return;}
+  if(!closure&&sessionRole!=='edit'){out.textContent='所有者身份尚未核验';return;}
   out.textContent='正在核对…';
   try {
     if(closure){
@@ -2145,7 +2123,7 @@ $('btnReviewClosure').onclick=()=>checkReview(true);
 // 初始：解析 hash（pool 须在 22 池白名单内，code 须 6 位数字，否则忽略）
 (async () => {
   const dv = dualViewportSimulation(document.documentElement.outerHTML);
-  const simChain = await createCandidateChain({ role: 'view',
+  const simChain = await createCandidateChain({ role: 'edit',
     expectedDate: '2026-12-18', fetchers: { simulated: true,
       market: async () => ({ ok: true, date: '2026-12-18', summary: '模拟市场' }),
       pool: async () => ({ ok: true, poolId: 'sim-pool',

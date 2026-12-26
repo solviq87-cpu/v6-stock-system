@@ -259,7 +259,7 @@ function scoreJobStatus(r){
  return r.pending?'后台运行中 · '+r.pendingRunId:'';
 }
 export function legacyBacktest(ctx){
- const root=section('全市场历史评分检验','沿用已有日K与评分后端，明确区分保存结果和本次任务。只读身份可以读取已存结果。'),status=note('尚未读取结果。'),output=h('div',{class:'fy-stack'});let generation=0,controller=null,running=false,waitingId=null;
+ const root=section('全市场历史评分检验','沿用已有日K与评分后端，明确区分保存结果和本次任务。'),status=note('尚未读取结果。'),output=h('div',{class:'fy-stack'});let generation=0,controller=null,running=false,waitingId=null;
  function stop(message){generation++;controller?.abort();controller=null;running=false;waitingId=null;read.disabled=false;start.disabled=!editor(ctx)||ctx.readOnlyPreview===true;cancel.disabled=true;if(message)status.textContent=message;}
  ctx.signal?.addEventListener('abort',()=>{stop();output.replaceChildren();},{once:true});
  function display(r,label){

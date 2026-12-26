@@ -30,7 +30,7 @@ test('one-time grant remains bound to original account, purpose, client and requ
   assert.equal(h.otp.grant(h.scope,resetToken,true),false);
 });
 test('editing grants require a live session; changing channel generation retires grants', () => {
-  const h = routeFixture(), editor=h.client({token:'editor'}), purpose='change-feishu';
+  const h = routeFixture(), editor=h.client({token:'editor'}), purpose='change-password';
   const {ticket}=editor.request('forgot',{purpose});
   const {otpToken}=editor.request('verify-code',{purpose,ticket,code:h.outbox[0].code});
   h.state.role='view'; assert.equal(editor.consume({otpToken},purpose),false);

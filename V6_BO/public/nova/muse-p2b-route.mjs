@@ -126,8 +126,8 @@ export function p2bRouteContract(id, payload) {
         { missingFields });
     if (!Object.is(payload.authenticated, true))
       return rejected(id, 'authenticated 须显式布尔 true，未认证/字符串/数值不放行');
-    if (!['edit', 'view'].includes(payload.role) || payload.sessionRole !== payload.role)
-      return rejected(id, 'role 须规范形 edit/view 且 sessionRole 与之一致，身份来源串项拒绝');
+    if (payload.role !== 'edit' || payload.sessionRole !== payload.role)
+      return rejected(id, 'role 须规范形 edit 且 sessionRole 与之一致，身份来源串项拒绝');
     const routeErr = canonicalRouteErr(payload.route);
     if (routeErr) return rejected(id, routeErr);
     if (typeof payload.method !== 'string' || !/^[A-Z]+$/.test(payload.method))

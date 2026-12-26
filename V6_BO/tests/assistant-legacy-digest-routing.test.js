@@ -37,10 +37,10 @@ function fixture(preferences){
     console:{log(){},warn(){},error(){}}});
   require('./helpers/news-known-empty-fixture').install(c);
   for(const name of ['reviewRecommendation','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions',
-    'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority','feishuSend',
+    'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority',
     'investmentAssistantPreferences','buildDigestMessage','pushDigest'])vm.runInContext(fn(name),c);
   vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
-  vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
+  vm.runInContext(section('const _fsPrivateQueue =','// 将同一轮触发的信号'),c);
   vm.runInContext("let digestMorningSentDate='',digestNoonSentDate='',digestCloseSentDate='';",c);
   const verifyTimer=require('./helpers/fayo-traced-scheduler-fixture').install(c,source,'digest',60000);
   const start=source.indexOf("  tracedInterval('digest',guard('digest', async () => {"),end=source.indexOf('  }), 60 * 1000);',start);

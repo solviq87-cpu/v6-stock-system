@@ -15,10 +15,13 @@ test('83 original named routes cover all 17 workspaces and 22 pools, and all 117
 });
 test('original endpoint references retain declared or explicit shared/dynamic paths; migrations are not certified by the audit',()=>{
  const allowedLegacy=new Set(['digest','trust']);
+ const retired=new Set(['pendingList','pendingApprove','pendingStatus','testPush']);
  const shared=new Set(['forgot','verifyCode']),dynamic=new Set(['cacheScan','cacheLedger','diskScan','diskLedger']);
  const helper=read('V6_BO/public/nova/ui.js');
  for(const row of inventory.originalCapabilities){
-  const source=read(row.nativeFile);if(source.includes(row.endpoint))continue;
+  const source=read(row.nativeFile);
+  if(retired.has(row.id)){assert.ok(!source.includes(row.endpoint),row.id);retired.delete(row.id);continue;}
+  if(source.includes(row.endpoint))continue;
   if(row.id==='nativeDaily'){
    const extensions=read('V6_BO/public/nova/research-extensions.js');
    assert.ok(source.includes("referenceStrategyRoute,nativeSignalPages} from './research-extensions.js'"));
@@ -30,14 +33,16 @@ test('original endpoint references retain declared or explicit shared/dynamic pa
   if(dynamic.has(row.id)){assert.ok(source.includes("'"+row.endpoint.split('/').at(-1)+"'")&&source.includes("'/api/research/'+path"),row.id);continue;}
   assert.ok(allowedLegacy.has(row.id)&&row.priorStatus==='consolidated',row.id);
  }
+ assert.equal(retired.size,0);
 });
 test('workspace captions reflect permitted actual leaf without exposing editor-only captions to viewer',()=>{
  const routes=Object.values(inventory.secondaryWorkspaces).flat();
- assert.equal(workspaceSubLabel(routes,'view','pulse','chart'),'专业图表');
+ assert.equal(workspaceSubLabel(routes,'view','pulse','chart'),null);
+ assert.equal(workspaceSubLabel(routes,'edit','pulse','chart'),'专业图表');
  assert.equal(workspaceSubLabel(routes,'view','settings','security'),null);
  assert.equal(workspaceSubLabel(routes,'edit','settings','security'),'访问安全');
  assert.equal(workspaceSubLabel(routes,null,'pulse','chart'),null);
- assert.ok(visibleProductRows('view').every(r=>!r[5]));
+ assert.equal(visibleProductRows('view').length,0);
  assert.match(app,/main\.dataset\.fyCurrentRoute/);
 });
 function fixture(){

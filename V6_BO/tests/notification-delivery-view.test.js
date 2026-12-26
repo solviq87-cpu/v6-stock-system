@@ -99,3 +99,21 @@ test('three-state sample counts reconcile and unknown is never counted as delive
   assert.equal(buckets.sent+buckets.failed+buckets.unknown,samples.length);
   assert.equal(Object.values(byStatus).reduce((sum,n)=>sum+n,0),samples.length);
 });
+
+test('historical fields and nested provider messages are sanitized on a copy only',()=>{
+ const {safeNotificationRecord}=require('../src/core/notification-delivery-view');
+ const secret=require('node:crypto').randomUUID(),id=require('node:crypto').randomUUID();
+ const url=new URL('/open-apis/bot/v2/hook/'+id,'https://open.feishu.cn').href;
+ const row={ts:1800000000000,status:'gateway-rejected',channel:'历史通道',title:'旧通知',
+   note:'HTTP 403 '+url,error:'secret='+secret,feishuSecSecret:secret,feishuWebhook:url,
+   extra:[{feishuPrivateSecret:secret,signature:secret,endpoint:url,detail:'HTTP 403',receiverConfirmed:false}]};
+ const before=JSON.stringify(row);
+ for(const out of [safeNotificationRecord(row),projectPushLogDelivery(row)]){
+  assert.equal(JSON.stringify(out).includes(secret),false);assert.equal(JSON.stringify(out).includes(id),false);
+  assert.equal(out.ts,row.ts);assert.equal(out.title,row.title);assert.equal(out.status,row.status);
+  assert.deepEqual(out.extra,[{detail:'HTTP 403',receiverConfirmed:false}]);
+ }
+ assert.equal(JSON.stringify(row),before);
+ const free={title:secret,extra:{detail:'provider '+secret}};
+ assert.equal(JSON.stringify(projectPushLogDelivery(free,text=>text.replaceAll(secret,'***'))).includes(secret),false);
+});

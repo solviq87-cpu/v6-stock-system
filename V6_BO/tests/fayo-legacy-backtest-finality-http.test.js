@@ -68,7 +68,8 @@ test('C22 starts by editor POST only, shares active identity and keeps previous 
  const pending=await read();assert.equal(pending.pendingRunId,first.runId);assert.equal(pending.runId,null);
  const saved=await finish(first.runId);
  for(const method of ['POST','PUT','DELETE']){
-   const refused=await f.request('/api/backtest/result',method,null,f.viewerToken);
+   assert.equal((await f.request('/api/backtest/result',method,null,f.viewerToken)).status,403);
+   const refused=await f.request('/api/backtest/result',method,null,f.token);
    assert.equal(refused.status,405);assert.equal(refused.body.runId,undefined);
  }
  assert.deepEqual(await read(),saved);
@@ -95,7 +96,8 @@ test('C22 fresh process restores only committed results, fails closed on damage 
    const serverSource=source.replace("path.join(__dirname,'data','score-backtest')",JSON.stringify(root));
    const instance=await createFixture({count:0,serverSource,clockOffsetMs:at('16:10')-Date.now()});
    t.after(()=>instance.close());
-   return (await instance.request('/api/backtest/result','GET',null,instance.viewerToken)).body;
+   assert.equal((await instance.request('/api/backtest/result','GET',null,instance.viewerToken)).status,403);
+   return (await instance.request('/api/backtest/result')).body;
  };
  assert.deepEqual(await reboot(),saved);
  fs.chmodSync(root,0o755);

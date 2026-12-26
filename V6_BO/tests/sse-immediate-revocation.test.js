@@ -9,28 +9,30 @@ const start = src.indexOf('function closeRevokedSseConnections() {');
 const end = src.indexOf('function sseSend(evt, data)', start);
 assert.ok(start >= 0 && end > start);
 const fn = src.slice(start,end);
-test('撤权即时关闭失效 SSE，不影响有效或本机连接', () => {
-  const SSE = new Set(), SSE_EDIT = new Set(), SSE_CLIENTS = new Map();
+test('撤权即时关闭失效 SSE，本机也须有有效所有者凭据', () => {
+  const SSE = new Set(), SSE_CLIENTS = new Map();
   const responses = Array.from({length:4},()=>({ended:0,end(){this.ended++}}));
   const metas = [
     {role:'view',authToken:'revoked',authIp:'ip',local:false},
-    {role:'view',authToken:'valid',authIp:'ip',local:false},
+    {role:'edit',authToken:'valid',authIp:'ip',local:false},
     {role:'edit',authToken:'expired-editor',authIp:'ip',local:false},
     {role:'edit',local:true}
   ];
-  responses.forEach((r,i)=>{SSE.add(r);if(metas[i].role==='edit')SSE_EDIT.add(r);SSE_CLIENTS.set(r,metas[i]);});
-  const ctx={SSE,SSE_EDIT,SSE_CLIENTS,roleOf:t=>t==='valid'?'view':null};
+  responses.forEach((r,i)=>{SSE.add(r);SSE_CLIENTS.set(r,metas[i]);});
+  const ctx={SSE,SSE_CLIENTS,roleOf:t=>t==='valid'?'edit':null};
   vm.createContext(ctx);vm.runInContext(fn+'\nthis.close = closeRevokedSseConnections;',ctx);
-  assert.equal(ctx.close(),2);
-  assert.deepEqual(responses.map(r=>r.ended),[1,0,1,0]);
-  assert.equal(SSE.size,2);assert.equal(SSE_EDIT.size,1);assert.equal(SSE_CLIENTS.size,2);
+  assert.equal(ctx.close(),3);
+  assert.deepEqual(responses.map(r=>r.ended),[1,0,1,1]);
+  assert.equal(SSE.size,1);assert.equal(SSE_CLIENTS.size,1);
   assert.equal(ctx.close(),0);
 });
-test('撤权操作和离线回收均触发即时断流',()=>{
-  const sweep=src.slice(src.indexOf('function expireIdleViewDevices(now, opts)'),src.indexOf('function revokeEditSessionsForDevices('));
-  const write=sweep.indexOf('if (!saveAccess())');
-  const revoke=sweep.indexOf('revokeViewSessionsForDevices(keys)');
-  const close=sweep.indexOf('closeRevokedSseConnections()');
-  assert.ok(write!==-1 && write<revoke && revoke<close,'完成持久化后才终止被撤销的会话与 SSE');
-  assert.match(src,/if \(hit\) closeRevokedSseConnections\(\);/);
+test('撤权和清理必须持久化后断流',()=>{
+  for(const route of ['revoke','devices']){
+    const start=src.indexOf("if (p === '/api/lock/"+route+"' && req.method === 'POST')");
+    const block=src.slice(start,src.indexOf('\n  }',start));
+    const write=block.indexOf('if (!saveAccessOrRestore(');
+    const revoke=block.indexOf('revokeEditSessionsForDevices(');
+    const close=block.indexOf('closeRevokedSseConnections()');
+    assert.ok(start!==-1 && write!==-1 && write<revoke && revoke<close);
+  }
 });

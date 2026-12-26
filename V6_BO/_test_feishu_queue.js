@@ -1,7 +1,7 @@
 // 飞书发送队列单测（_test_feishu_queue.js）
 // 背景：2026-09-29 线上 push-log 拍到 ❌ code=9499 too many request ——
 // 同一 tick 并发打飞书导致随机掉单，属于"丢了用户也不知道"的静默失败。
-// 本测试用假时钟驱动，不碰真实网络，验证：串行、最小间隔、限频退避补发、
+// 本测试用假时钟驱动，不碰真实网络，验证：串行、最小间隔、限频只尝试一次、
 // 非限频错误立即失败、优先级插队、队列上限丢最旧且回调不静默。
 const Q = require('./feishuq.js');
 
@@ -78,36 +78,16 @@ sec('② 最小间隔：两条之间留出 1200ms');
   ok(at[2] - at[1] >= 1200, '第 3 条比第 2 条晚 ≥1200ms', `gap=${at[2] - at[1]}`);
 }
 
-// ③ 限频退避补发：第一次 9499，第二次补发成功 → 最终 ok
-sec('③ 限频（9499）自动退避补发');
-{
-  let attempts = 0;
-  const h = makeHarness({
-    send: (text, cb) => {
-      attempts++;
-      cb(attempts >= 2, attempts >= 2 ? 'ok' : 'code=9499 too many request');
-    }
-  });
-  let got = null;
-  h.q.send('X', (o, i) => { got = { o, i }; });
+// 无论旧调用方是否指定 retry，每项任务都只允许派发一次。
+for (const reason of ['code=9499 too many request','HTTP 429 Too Many Requests','code=11232 业务拒绝']) {
+  sec('限频或拒绝必须立即回调失败且不补发');
+  let attempts = 0, receipts = [];
+  const h = makeHarness({send: (text, cb) => { attempts++; cb(false, reason); }});
+  h.q.send('X', (ok, message) => receipts.push({ok,message}));
   h.run();
-  ok(attempts === 2, '共尝试 2 次（1 次限频 + 1 次补发）', 'attempts=' + attempts);
-  ok(got && got.o === true, '最终回调成功', JSON.stringify(got));
-  ok(h.q.stats().retried === 1, 'stats 记录了 1 次补发', JSON.stringify(h.q.stats()));
-}
-
-// ④ 限频重试上限：连着都限频 → 补发 2 次后放弃，且必须回调 false（不许静默）
-sec('④ 补发次数用完必须显式回调失败');
-{
-  let attempts = 0;
-  const h = makeHarness({
-    send: (text, cb) => { attempts++; cb(false, 'code=9499 too many request'); }
-  });
-  let got = null;
-  h.q.send('X', (o, i) => { got = { o, i }; });
-  h.run();
-  ok(attempts === 3, '共尝试 3 次（首次 + 2 次补发）', 'attempts=' + attempts);
-  ok(got && got.o === false, '最终回调 false，不静默吞掉', JSON.stringify(got));
+  ok(attempts === 1, '只尝试一次', 'attempts=' + attempts);
+  ok(receipts.length === 1 && !receipts[0].ok && receipts[0].message === reason, '明确报告原失败');
+  ok(h.q.stats().retried === 0, '没有补发');
 }
 
 // ⑤ 非限频错误不得重试（地址错/格式错，重试也没用，还会堵住队列）
@@ -124,14 +104,7 @@ sec('⑤ 非限频错误立即失败，不做无谓重试');
   ok(got && got.o === false && /地址无效/.test(got.i), '原样回调失败原因', JSON.stringify(got));
 }
 
-// ⑥ HTTP 429 同样要重试（网关层限频不一定走 9499）
-sec('⑥ HTTP 429 也判定为可重试');
-{
-  ok(Q.RETRYABLE.test('HTTP 429 Too Many Requests'), '识别 429');
-  ok(Q.RETRYABLE.test('code=9499 too many request'), '识别 9499');
-  ok(!Q.RETRYABLE.test('机器人地址无效'), '普通错误不被误判为限频');
-  ok(!Q.RETRYABLE.test('code=19001 signature expired'), '签名过期不算限频');
-}
+
 
 // ⑦ 优先级插队：验证码不能排在一堆快报后面
 sec('⑦ priority 消息插到队首');

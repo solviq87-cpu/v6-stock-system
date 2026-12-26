@@ -54,8 +54,10 @@ test('WB04 real isolated HTTP serves the same committed aggregate through state,
   'a later read must not refresh the original publication clock');
  const diag=await f.request('/api/diag');assert.equal(diag.status,200);
  assert.deepEqual(diag.body.marketQuoteGovernance,first.body.marketQuoteGovernance);
- const viewer=await f.request('/api/state','GET',null,f.viewerToken);assert.equal(viewer.status,200);
- assert.deepEqual(viewer.body.marketQuoteGovernance,first.body.marketQuoteGovernance);
+ const denied=await f.request('/api/state','GET',null,f.viewerToken);
+ assert.equal(denied.status,403);assert.equal(denied.body.marketQuoteGovernance,undefined);
+ const second=await f.request('/api/state','GET',null,f.deviceToken);assert.equal(second.status,200);
+ assert.deepEqual(second.body.marketQuoteGovernance,first.body.marketQuoteGovernance);
  const serialized=JSON.stringify(first.body.marketQuoteGovernance);
  assert.equal(first.body.marketQuoteGovernance.rows,undefined);
  assert.equal(first.body.marketQuoteGovernance.coverage.conflicts,undefined);
@@ -84,8 +86,10 @@ test('WB09 real HTTP retains the normal mood only for the exact roster-bound com
  assert.equal(state.body.mood.breadthQuality.fullMarketCertified,false);assert.match(state.body.mood.why,/样本涨2\/跌0\/平0/);
  const mobile=await f.request('/api/mobile-digest');assert.equal(mobile.status,200);
  assert.equal(mobile.body.mood.mood,'偏暖');assert.equal(mobile.body.mood.why,state.body.mood.why);
- const viewer=await f.request('/api/state','GET',null,f.viewerToken);assert.equal(viewer.status,200);
- assert.equal(viewer.body.mood.mood,'偏暖');assert.deepEqual(viewer.body.mood.breadthQuality,state.body.mood.breadthQuality);
+ const denied=await f.request('/api/state','GET',null,f.viewerToken);
+ assert.equal(denied.status,403);assert.equal(denied.body.marketQuoteGovernance,undefined);
+ const second=await f.request('/api/state','GET',null,f.deviceToken);assert.equal(second.status,200);
+ assert.equal(second.body.mood.mood,'偏暖');assert.deepEqual(second.body.mood.breadthQuality,state.body.mood.breadthQuality);
  assert.ok(!f.logs().includes('studio fixture denies external'),'isolated boot attempted external network');
 });
 

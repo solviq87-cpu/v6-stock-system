@@ -220,14 +220,14 @@ async function run(){
   assert.equal((await server.request(endpoint(mainDay,{asOf:f.now+1}))).body.ok,false,'future replay is rejected by the original HTTP route');
   const denials=[];for(const [role,token] of [['anonymous',''],['view',server.viewerToken]]){
    const denial=await server.request(endpoint(mainDay),'GET',null,token);assert.equal(denial.body.result,undefined);assert.equal(denial.body.locked,true);
-   if(role==='anonymous')assert.equal(denial.body.needPassword,true);else{assert.equal(denial.body.ok,false);assert.equal(denial.body.readOnly,true);}
+   if(role==='anonymous')assert.equal(denial.body.needPassword,true);else{assert.equal(denial.status,403);assert.equal(denial.body.ok,false);assert.equal(denial.body.needPassword,true);}
    denials.push({role,status:denial.status,locked:denial.body.locked,readOnly:denial.body.readOnly??null,needPassword:denial.body.needPassword??null});
   }
   const viewer=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),viewerRequests=[];
   await viewer.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},server.viewerToken);
   await viewer.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   const viewerPage=await viewer.newPage();viewerPage.on('request',r=>{if(new URL(r.url()).pathname==='/api/decision-center/pick-review')viewerRequests.push(r.url());});
-  await viewerPage.goto(origin+'/nova/index.html#/assets/daily-review');await viewerPage.getByText('这是你的私人工作区',{exact:true}).first().waitFor();
+  await viewerPage.goto(origin+'/nova/index.html#/assets/daily-review');await viewerPage.locator('.fy-gate input[name=password]').waitFor();
   assert.equal(await viewerPage.locator('[data-review-case-index]').count(),0);assert.deepEqual(viewerRequests,[]);await viewer.close();
   const assets=await Promise.all(assetPromises);assert.ok(assets.filter(a=>a.path==='/nova/daily-pick-review.mjs').length>=2);
   for(const asset of assets)assert.equal(asset.sha256,sha(fs.readFileSync(path.join(__dirname,'../public',asset.path))),'actual native asset bytes match source');

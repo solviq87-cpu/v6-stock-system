@@ -10,7 +10,7 @@ new Function('require','module','exports','__filename','__dirname',raw.slice(0,b
 const fixture=holder.exports;
 test('frozen and slow wall clocks cannot extend device authorization beyond elapsed five minutes',()=>{
  for(const wallElapsed of [0,75000]){
-  const f=fixture(),issued=f.issue('view');f.at+=wallElapsed;f.monotonic=300000;
+  const f=fixture(),issued=f.issue('edit');f.at+=wallElapsed;f.monotonic=300000;
   assert.equal(f.outbox[0].guard.isCurrent(),false);
   assert.equal(f.redeem(issued.code).ok,false);assert.equal(f.devices,0);
  }

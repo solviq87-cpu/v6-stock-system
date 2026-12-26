@@ -26,7 +26,7 @@ function section(start,end){
 
 async function fixture(t,mode='accepted'){
   const state={calls:[],log:[],persisted:[],timers:new Set(),role:'edit',replica:false};
-  const privateHook='https://open.feishu.cn/open-apis/bot/v2/hook/private-isolated-fixture';
+  const privateHook=new URL('/open-apis/bot/v2/hook/' + 'private-isolated-fixture', 'https://open.feishu.cn').href;
   const config={pushRole:'primary',feishuSecWebhook:privateHook,feishuSecSecret:'isolated-signing-fixture'};
   const https={request(options,respond){
     assert.equal(options.hostname,'open.feishu.cn');assert.match(options.path,/\/private-isolated-fixture$/);
@@ -45,11 +45,13 @@ async function fixture(t,mode='accepted'){
     }};
   }};
   const context={S:{config},process:{env:{}},Date,Buffer,crypto,PUSH_LOG:state.log,_pushLogTimer:null,
+    privateOwnerRoute:()=>({channel:require('../src/server/feishu-settings').channelValues(config,{
+      V6_FEISHU_PRIVATE_WEBHOOK:config.feishuSecWebhook,V6_FEISHU_PRIVATE_SECRET:config.feishuSecSecret},'private')}),
     feishuSettings:require('../src/server/feishu-settings'),
     classifyFeishuReceipt:require('../src/core/feishu-receipt').classifyFeishuReceipt,
     feishuTransportScheduler:createFeishuTransportScheduler({minGap:1200}),
     userConfigStore:{verify:()=>1},isReplica:()=>state.replica,
-    isLocalReq:()=>false,clientIp:()=> 'isolated-address',roleOf:token=>token==='isolated-editor-session'?state.role:'view',
+    authorizedReplica:()=>false,isLocalReq:()=>false,clientIp:()=> 'isolated-address',roleOf:token=>token==='isolated-editor-session'?state.role:'view',
     dataCapOf:()=>500,pushLogFlush:()=>{state.persisted=JSON.parse(JSON.stringify(state.log));},
     setTimeout(run,ms){const id=setTimeout(()=>{state.timers.delete(id);run();},ms);state.timers.add(id);return id;},
     clearTimeout(id){clearTimeout(id);state.timers.delete(id);},
@@ -64,10 +66,10 @@ async function fixture(t,mode='accepted'){
       throw Error('unexpected module/network access in isolated HTTP fixture: '+name);
     }};
   const c=vm.createContext(context);
-  for(const name of ['feishuChannel','feishuSecId','feishuSecReady','feishuSecMask','maskHook','stripHtmlTags',
+  for(const name of ['feishuChannel','feishuSecId','feishuSecReady','feishuSecMask','stripHtmlTags',
     'feishuProbeSend','feishuProbeAuthority','feishuProbe','feishuErrTip','pushTitle','pushLog','pushIsOutStatus',
     'isEditorReq','requireEditor'])vm.runInContext(fn(name),c);
-  const routes=section("  if (p === '/api/test-push' && req.method === 'POST') {",'  // 自定义文本推送到手机')+
+  const routes=section("  if (p === '/api/test-push' && req.method === 'POST') {","  if (p === '/api/settings/feishu')")+
     section("  if (p === '/api/push-log' && req.method === 'GET') {",'  // 次日作战计划');
   const handle=vm.runInContext('(function(req,res,body,u){const p=u.pathname;'+routes+'})',c);
   const server=http.createServer(async(req,res)=>{
@@ -126,7 +128,11 @@ for(const mode of ['timeout','disconnect','http-408','http-503','conflict','empt
   });
 
 test('actual private self-test definite gateway rejection is distinct from unknown history',async t=>{
-  const {receipt,row}=await roundTrip(t,'rejected');
+  const {f,receipt,row}=await roundTrip(t,'rejected');
+  assert.equal(f.state.persisted.length,1,'save the refusal before the HTTP response, without a timer');
+  assert.equal(pushLogKey(f.state.persisted[0]),pushLogKey(row));
+  assert.equal(f.state.persisted[0].error,'HTTP 403');
+  assert.equal(f.c.pushIsOutStatus(row.status),false,'rejection is not evidence of acceptance');
   assert.equal(receipt.ok,false);assert.equal(receipt.gatewayStatus,'rejected');
   assert.equal(row.detail,'rejected');assert.equal(row.deliveryStatus,'not-sent');assert.equal(row.gatewayAccepted,false);
   assert.match(row.deliveryLabel,/拒绝|未发送/);assert.equal(row.receiverConfirmed,false);
@@ -140,7 +146,7 @@ test('original private self-test still refuses viewers, missing private channels
     if(mode==='replica')f.state.replica=true;
     const receipt=await f.probe();assert.equal(receipt.ok,false);assert.equal(f.state.calls.length,0);
     if(mode==='viewer')assert.equal(receipt.readOnly,true);
-    if(mode==='unconfigured')assert.match(receipt.error,/私密通道尚未配置/);
+    if(mode==='unconfigured')assert.match(receipt.error,/私密通道或本人绑定未核验/);
     if(mode==='replica'){
       assert.equal(receipt.gatewayStatus,'rejected');
       const history=await f.history();assert.equal(history.log[0].deliveryStatus,'not-sent');
@@ -191,4 +197,67 @@ test('one outstanding private probe, no reply leakage after authority change, ne
   assert.equal((await f.probe()).gatewayStatus,'accepted');
   assert.equal(f.state.calls.length,1);
   assert.equal((await f.history()).log.length,2);
+});
+
+test('cold HTTP restart after a refused private probe preserves the immediate projection and original receipt',async t=>{
+  const {createFixture}=require('./helpers/v6-studio-fixture');
+  const os=require('node:os'),path=require('node:path');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-cold-refusal-'));
+  t.after(()=>fs.rmSync(dir,{force:true,recursive:true}));
+  const attempts=path.join(dir,'attempt-count'),exit=path.join(dir,'process-exited');
+  // The real provider implementation is executed in a child. Replace HTTPS
+  // with one rejecting in-memory object and terminate on the HTTP finish
+  // event, before a throttled write or graceful shutdown could save the row.
+  const transport=`
+    const checksFs=require('node:fs'),Events=require('node:events');
+    require('node:https').request=(opts,respond)=>{
+      if(opts.hostname!=='open.feishu.cn'||opts.method!=='POST'||
+         opts.path!==new URL(process.env.V6_FEISHU_PRIVATE_WEBHOOK).pathname)
+        throw Error('unverified fixture destination');
+      const req=new Events();
+      req.destroy=()=>{};
+      req.end=()=>queueMicrotask(()=>{
+        checksFs.appendFileSync(${JSON.stringify(attempts)},'1',{mode:0o600});
+        const reply=new Events();reply.statusCode=403;respond(reply);
+        reply.emit('data',JSON.stringify({code:19021,msg:'untrusted provider text'}));
+        reply.emit('end');
+      });
+      return req;
+    };
+  `;
+  const terminate=`
+    const response=require('node:http').ServerResponse.prototype,finish=response.end;
+    response.end=function(...args){
+      if(this.req?.url==='/api/test-push')this.once('finish',()=>{
+        checksFs.writeFileSync(${JSON.stringify(exit)},'exited',{mode:0o600});process.exit(0);
+      });
+      return finish.apply(this,args);
+    };
+  `;
+  const options={count:0,privateSettingsDir:dir,privateRoute:true};
+  const first=await createFixture({...options,extraGuard:transport+terminate});
+  t.after(()=>first.close());
+  const probe=await first.request('/api/test-push','POST',{confirm:true});
+  assert.equal(probe.status,200);assert.equal(probe.body.gatewayStatus,'rejected');
+  for(let n=0;n<100&&!fs.existsSync(exit);n++)await new Promise(resolve=>setTimeout(resolve,10));
+  assert.equal(fs.existsSync(exit),true,'fixture exited from the response finish handler');
+  const file=path.join(first.tmp,'pushlog.json');
+  const saved=fs.readFileSync(file,'utf8'),row=JSON.parse(saved).find(r=>r.detail==='rejected');
+  assert.equal(row.error,'HTTP 403');assert.equal(row.channel,'飞书·私密');
+  assert.equal(row.receiverConfirmed,false);assert.doesNotMatch(saved,/untrusted provider text|open\.feishu\.cn/);
+  // Read back the same volume and exact original ledger in a fresh process.
+  const restore=`
+    for(const item of ['pushlog.json','durable'])checksFs.cpSync(
+      require('node:path').join(${JSON.stringify(first.tmp)},item),require('node:path').join(__dirname,item),{recursive:true});
+  `;
+  const second=await createFixture({...options,loginPassword:first.password,extraGuard:transport+restore});
+  t.after(()=>second.close());
+  const history=(await second.request('/api/push-log')).body;
+  assert.equal(history.ok,true);
+  const matches=history.log.filter(value=>pushLogKey(value)===pushLogKey(row));
+  assert.equal(matches.length,1);assert.equal(matches[0].deliveryStatus,'not-sent');
+  assert.equal(matches[0].gatewayAccepted,false);assert.equal(matches[0].receiverConfirmed,false);
+  assert.equal(matches[0].error,'HTTP 403');assert.equal(history.sentToday,0);
+  assert.equal((await second.request('/api/push-log?only=accepted')).body.log.length,0);
+  assert.equal(fs.readFileSync(attempts,'utf8'),'1');
 });

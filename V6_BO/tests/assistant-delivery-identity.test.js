@@ -13,9 +13,8 @@ const serverFile=path.resolve(__dirname,'../server.js'),source=fs.readFileSync(s
 const start=source.indexOf('function readInvestmentAssistantDeliveryIdentity('),end=source.indexOf('\n}',start);
 assert.ok(start>=0&&end>start);
 assert.match(source,/readDeliveryIdentity:readInvestmentAssistantDeliveryIdentity/);
-const create=new Function('require','readPrincipalIdentity','ACCESS_FILE','accessSecret','userConfigStore',
-  'feishuChannel','isReplica',source.slice(start,end+2)+'\nreturn readInvestmentAssistantDeliveryIdentity;');
-const req=createRequire(serverFile);
+const create=new Function('privateOwnerRoute',source.slice(start,end+2)+'\nreturn readInvestmentAssistantDeliveryIdentity;');
+const {ownerRoute}=require('../src/server/feishu-settings');
 function fixture(t){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-delivery-owner-'));
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
@@ -25,13 +24,22 @@ function fixture(t){
     randomUUID:()=>ids.shift()}).identity,access={identity};
   const channel={id:'isolated-owner-private',revision:2};
   const binding=preparePrivateChannelOwnerBinding(identity,{channelId:channel.id,channelRevision:2,verifiedAt:AT-1000,verify:()=>true});
-  const config={userSettingsRevision:3,feishuPrivateOwnerBinding:binding};
+  const config={userSettingsRevision:3,feishuPrivateRevision:2,feishuPrivateOwnerBinding:binding};
   fs.writeFileSync(accessFile,JSON.stringify(access),{mode:0o600});
   fs.writeFileSync(configFile,JSON.stringify(config),{mode:0o600});
   const store=openUserConfigStore(configFile,configFile);
   const f={identity,access,accessFile,configFile,config,store,channel,replica:false};
-  f.reader=(opts={})=>create(req,readPrincipalIdentity,accessFile,opts.access??access,opts.store??store,
-    opts.channel??(()=>({...f.channel})),()=>f.replica);
+  f.reader=(opts={})=>create((now,eventAt)=>{
+    if(f.replica)return null;
+    const current=opts.channel??(()=>f.channel);
+    try{
+      const env={get V6_FEISHU_PRIVATE_WEBHOOK(){
+        return new URL('/open-apis/bot/v2/hook/'+current().id,'https://open.feishu.cn').href;
+      }};
+      const route=ownerRoute({now,eventAt,env,store:opts.store??store,accessFile,access:opts.access??access});
+      return route?.channel.revision===current().revision && route.channel.id===current().id ? route : null;
+    }catch{return null;}
+  });
   f.read=(eventAt=AT,opts={})=>f.reader(opts)({judgedAt:eventAt},{now:AT});
   return f;
 }

@@ -14,6 +14,8 @@ const { createServerAuth } = await import('../server/muse-server-auth.mjs');
 const NOW = 1766100060000;
 const EDIT = { role: 'edit', authenticated: true };
 const VIEW = { role: 'view', authenticated: true };
+// 冻结的入口 ID 及 45+6 分组不变。取消的条件不得派发或计为通过。
+const retired = new Set(['RT032','RT033','FN056','FN060','SYS25']);
 const entry = (id, e, opts = {}) =>
   w.dispatchP2bEntry(id, e, { now: NOW, ...opts });
 
@@ -28,7 +30,7 @@ const FIELDS = {
   FN054: { confirm: true },
   FN056: { req: 'r1', decision: 'denied', confirm: true },
   FN057: { deviceId: 'device-123', confirm: true },
-  FN058: { targetRole: 'view' },
+  FN058: { targetRole: 'edit', confirm: true },
   FN059: { purpose: 'change-password', ticket: 'ticket-123' },
   FN060: { purpose: 'change-password', targetRole: 'view', ticket: 'ticket-123' },
   FN061: { masked: '138****0000' },
@@ -40,7 +42,7 @@ const FIELDS = {
   SYS27: { deviceId: 'device-123', actorRole: 'edit' },
   REPORT09: { checks: ['security', 'permission', 'risk', 'recovery']
     .map(area => ({ area, passed: true, evidenceRef: 'ev-' + area, at: 1766100000000 })) },
-  STATE07: { injectedState: 'permission-denied', role: 'view',
+  STATE07: { injectedState: 'permission-denied', role: 'unknown',
     route: '/api/config', method: 'GET', denied: true, leakedFields: [],
     trace: [{ stage: 'a', state: 'permission-denied' },
       { stage: 'b', state: 'isolated' }] },
@@ -80,13 +82,14 @@ test('计数与真源对齐：58=51+7，身份绑定45+证据6，路由/method�
   }
 });
 
-test('51 入口组装：宿主 edit 会话+业务字段逐条 partial，ok/签收不冒充', () => {
+test('51 入口组装：原5项已取消且拒绝，余46项最高 partial，ok/签收不冒充', () => {
   for (const s of w.P2B_ENTRY_SPECS.filter(x => x.group === 'contract51')) {
     const r = entry(s.id, { session: EDIT, fields: FIELDS[s.id] ?? {} });
-    assert.equal(r.state, 'partial', s.id + ' ' + r.reason);
+    assert.equal(r.state, retired.has(s.id) ? 'rejected' : 'partial', s.id + ' ' + r.reason);
     assert.equal(r.ok, false, s.id);
     assert.equal(r.acceptance, 'not-formally-accepted', s.id);
-    assert.equal(r.entry.state, 'ready', s.id);
+    assert.equal(r.entry.state, retired.has(s.id) ? 'rejected' : 'ready', s.id);
+    if (retired.has(s.id)) assert.equal(r.entry.assembled, false);
   }
 });
 
@@ -107,7 +110,10 @@ test('G1 原反例：路由表不整表透传，业务字段缺失如实 missing
   // 空 fields 逐条核：无业务字段的路由条 ready，其余 missing 列字段
   for (const s of w.P2B_ENTRY_SPECS.filter(x => x.group === 'contract51')) {
     const b = w.buildP2bEntryPayload(s.id, { session: EDIT, fields: {} });
-    if (s.businessFields.length) {
+    if (retired.has(s.id)) {
+      assert.equal(b.state, 'rejected', s.id);
+      assert.equal(b.assembled, false, s.id);
+    } else if (s.businessFields.length) {
       assert.equal(b.state, 'missing', s.id);
       assert.deepEqual(b.missingFields, [...s.businessFields], s.id);
     } else assert.equal(b.state, 'ready', s.id);
@@ -138,8 +144,9 @@ test('G2 原反例：身份只认宿主会话，自报覆盖/缺失/未认证不
   for (const s of w.P2B_ENTRY_SPECS.filter(x => x.identity === 'host-session'))
     assert.notEqual(entry(s.id, { fields: FIELDS[s.id] ?? {} }).state,
       'partial', s.id);
-  // M 期望 GET view 宿主可 partial，POST 须 edit（真源 method 选择）
-  assert.equal(entry('RT003', { session: VIEW, fields: {} }).state, 'partial');
+  // 原查看身份不可再读写，所有者须按方法核验
+  assert.equal(entry('RT003', { session: VIEW, fields: {} }).state, 'rejected');
+  assert.equal(entry('RT003', { session: EDIT, fields: {} }).state, 'partial');
   assert.equal(entry('RT003', { session: VIEW, fields: {} },
     { method: 'POST' }).state, 'rejected');
   assert.equal(entry('RT003', { session: EDIT, fields: {} },
@@ -150,7 +157,7 @@ test('证据6不注入宿主身份：STATE07 证据 role 保留，executed 自�
   const b = w.buildP2bEntryPayload('STATE07',
     { session: EDIT, fields: { ...FIELDS.STATE07, executed: true } });
   assert.equal(b.state, 'ready');
-  assert.equal(b.payload.role, 'view'); // 证据主体非宿主 edit
+  assert.equal(b.payload.role, 'unknown'); // 证据主体非宿主 edit
   assert.equal(b.payload.authenticated, undefined);
   assert.ok(b.strippedKeys.includes('executed'));
   assert.equal(entry('STATE07', { session: EDIT, fields: FIELDS.STATE07 }).state,
@@ -194,7 +201,7 @@ test('RT095/T/A/未知不组装不放开（view/edit 均拒）', () => {
 // ---- 后端承接 ----
 const SECRET = 'test-secret-0123456789-abcdefghij-KLMNOP';
 function finalizedGate() {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const entries = perm.whitelistTemplate().map(e => {
     const spec = g.P2B51_TRUTH_SPEC_BY_ID[e.id];
     const pair = spec.pairs.find(p => p.route === e.route &&
@@ -219,7 +226,7 @@ test('G4 后端承接报告：未配置逐项列缺口，不冒充就绪', () =>
   assert.equal(none.rt095, 'blocked-pending-ruling');
   assert.equal(none.signoffDelta, 0);
   // 未定版白名单 + 无 handler：缺口如实分列
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const gate = perm.createBackendPermission({ auth });
   const r = perm.backendAcceptanceReport(
     { permission: gate, preauth: pre.createPreauthGate() });
@@ -249,7 +256,8 @@ test('后端承接：定版+全 handler 后仅剩内存账本缺口，RT095 后�
     { session: EDIT, fields: {} }).payload;
   assert.equal(gate.authorize({ headers: headers('edit'), id: 'RT073',
     route: built.route, method: built.method }).allow, true);
-  assert.equal(gate.authorize({ headers: headers('view'), id: 'RT073',
+  assert.throws(() => headers('view'));
+  assert.equal(gate.authorize({ headers: { authorization:'Bearer retired-view-session' }, id: 'RT073',
     route: built.route, method: built.method }).allow, false);
   const fn = w.buildP2bEntryPayload('FN054',
     { session: EDIT, fields: { confirm: true } }).payload;

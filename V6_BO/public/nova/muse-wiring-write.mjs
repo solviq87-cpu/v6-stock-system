@@ -27,11 +27,6 @@ const SPECS = {
     required: ["action"],
     actions: ["ack", "acknowledge", "dismiss", "resolve", "create", "update"], allowed: ["action","id","code","level","note"]
   },
-  "/api/lock/pending-approve": {
-    access: "E",
-    required: ["req", "allow"], allowed: ["req","allow"], strings: ["req"],
-    booleans: ["allow"]
-  },
   "/api/lock/revoke": { access: "E", required: ["id"], allowed: ["id"], strings: ["id"] },
   "/api/lock/devices": {
     access: "E",
@@ -472,7 +467,7 @@ function validateWriteBody(body, depth = 0) {
 
 // verified 后置条件收敛（第六轮，单一真源：前端 executeWrite 与服务端
 // executor 共用本 overlay，envelope.writePostcondition 为基础层）：
-// 1. 缺席类（holdings remove / alerts ack 类 / lock revoke / pending-approve）
+// 1. 缺席类（holdings remove / alerts ack 类 / lock revoke）
 //    ack 仅 ok + 回读空不证明目标曾存在并被处理——须 ack 绑定目标 id/req，
 //    或存在性证明（existed/found/removed/acknowledged/decided===true，
 //    或 affected/affectedCount/removedCount/changed===1）。alerts 回读中
@@ -633,8 +628,7 @@ function writeVerificationInner(route, body, back, ack, fail) {
       if (states.length > 1)
         return fail(`ack 节点状态矛盾（${states.join(' ≠ ')}），不 verified`);
     }
-    for (const alias of [['id','holdingId'], ['id','alertId'], ['id','deviceId'],
-        ...(route === '/api/lock/pending-approve' ? [['req','id','requestId']] : [])]) {
+    for (const alias of [['id','holdingId'], ['id','alertId'], ['id','deviceId']]) {
       const vals = [...new Set(nodes.flatMap((n) =>
         alias.map((f) => n[f]).filter((v) => v != null).map(String)))];
       if (vals.length > 1)
@@ -709,12 +703,6 @@ function writeVerificationInner(route, body, back, ack, fail) {
     return absenceProof(['id', 'holdingId'], body.id ?? body.code, '持仓已移除');
   if (route === '/api/lock/revoke')
     return absenceProof(['id', 'deviceId'], body.id, '设备已撤销');
-  if (route === '/api/lock/pending-approve') {
-    const allowNode = ackNodes(ack).find((n) => typeof n.allow === 'boolean');
-    if (allowNode && allowNode.allow !== body.allow)
-      return fail('pending-approve ack allow 与写入矛盾');
-    return absenceProof(['req', 'id', 'requestId'], body.req, '待审批已处理');
-  }
   if (route === '/api/risk-workbench/alerts' &&
       ['ack', 'acknowledge', 'dismiss', 'resolve'].includes(body.action)) {
     const done = ['acked', 'acknowledged', 'dismissed', 'resolved', 'closed'];
@@ -843,7 +831,6 @@ export const WRITE_READBACK_ROUTES = Object.freeze({
   '/api/fast-stock-moves/watch': '/api/fast-stock-moves/watch',
   '/api/opportunity-radar/receiver': '/api/opportunity-radar/receiver',
   '/api/risk-workbench/alerts': '/api/risk-workbench',
-  '/api/lock/pending-approve': '/api/lock/pending-list',
   '/api/lock/revoke': '/api/lock/devices',
   '/api/lock/devices': '/api/lock/devices',
   '/api/paper': '/api/paper',
@@ -881,7 +868,6 @@ function writeTargetSlots(actor, route, body) {
   const slot = (target) => `${actor}|${route}|${target}`;
   switch (route) {
     case '/api/fast-stock-moves/watch': return [slot(`code:${b.code}`)];
-    case '/api/lock/pending-approve': return [slot(`req:${b.req}`)];
     case '/api/lock/revoke': return [slot(`id:${b.id}`)];
     case '/api/lock/devices': return [slot(`action:${b.action}`)];
     case '/api/holdings': {
@@ -994,10 +980,6 @@ function ackBinding(route, body, ack, key) {
     case '/api/fast-stock-moves/watch':
       bound = all.some((n) => eq(n, ['code'], b.code) &&
         (n.enabled == null || n.enabled === b.enabled));
-      break;
-    case '/api/lock/pending-approve':
-      bound = all.some((n) => eq(n, ['req', 'id', 'requestId'], b.req) &&
-        (typeof n.allow !== 'boolean' || n.allow === b.allow));
       break;
     case '/api/lock/revoke':
       bound = all.some((n) => eq(n, ['id', 'deviceId'], b.id));
@@ -1381,8 +1363,7 @@ export async function executeWrite(input = {}) {
 
 const CARD_ACTIONS = Object.freeze({
   C15: [
-    { route: "/api/lock/pending-approve", label: "审批待处理请求" },
-    { route: "/api/lock/revoke", label: "撤销锁定" },
+    { route: "/api/lock/revoke", label: "撤销本人设备授权" },
     { route: "/api/lock/devices", label: "清理设备" }
   ],
   C25: [

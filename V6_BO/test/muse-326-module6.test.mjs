@@ -31,6 +31,12 @@ test('模块6 路由形状供数：lock/devices/config/holdings 全候选', () =
     'FD259','FD260','FD261','FD262','FD263','FD101','FD105'];
   for (const id of ids) {
     const row = r.rows.find(x => x.id === id);
+    if (['FD050','FD083','FD084'].includes(id)) {
+      assert.equal(row.supplied, false, id);
+      assert.equal(row.deepState, 'retired', id);
+      assert.equal(row.convertibleCandidate, false, id);
+      continue;
+    }
     assert.equal(row.supplied, true, `${id} supplied`);
     assert.equal(row.deepState, 'consumed', `${id} consumed`);
     assert.equal(row.convertibleCandidate, true, `${id} candidate`);

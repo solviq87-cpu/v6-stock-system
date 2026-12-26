@@ -6,7 +6,7 @@ const { enroll } = require('../src/server/owner-recovery');
 
 try {
   if (!process.stdin.isTTY || !process.stdout.isTTY || !process.stderr.isTTY || process.argv.length !== 3) {
-    throw Error('请在部署服务账户的交互终端运行，参数为 reset-password 或 change-feishu。');
+    throw Error('请在部署服务账户的交互终端运行，参数为 reset-password。');
   }
   const accessFile = userSettingsFile(path.join(__dirname,'..'),'access.json');
   const tty = fs.openSync('/dev/tty','w');

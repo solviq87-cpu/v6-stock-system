@@ -21,7 +21,7 @@ async function setup(t,id){
   fs.writeFileSync(clockFile,String(Date.parse(date+'T'+time+'+08:00')));
   // A cross-day clock correctly expires the existing editor session. Renew
   // through the original password route rather than extending/bypassing auth.
-  const login=await fixture.request('/api/lock/unlock','POST',{role:'edit',password:fixture.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  const login=await fixture.relogin('studio-fixture-admin','fixture-admin');
   assert.equal(login.body?.ok,true,JSON.stringify(login.body));fixture.token=login.body.token;
  };
  await call('initialize',{initialCash:100000});

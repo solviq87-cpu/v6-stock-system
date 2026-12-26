@@ -52,7 +52,7 @@ export const BACKEND_PERMISSION_IDS = Object.freeze(
 export const BACKEND_PERMISSION_SPECS = P2B51_TRUTH_SPECS;
 const ACCEPTANCE = 'not-formally-accepted';
 const ENTRY_KEYS = new Set(['id', 'route', 'method', 'roles', 'stepUp']);
-const ROLE_ORDER = ['view', 'edit'];
+const ROLE_ORDER = ['edit'];
 const TRUTH_BRAND = new WeakSet();
 const LEDGER_BRAND = new WeakSet();
 const GATE_BRAND = new WeakSet();
@@ -513,6 +513,7 @@ export function createBackendPermission(rawOpts = {}) {
         !Object.hasOwn(P2B51_TRUTH_SPEC_BY_ID, id))
       return { deny: deny(403, 'unknown-id', { id: id ?? null }) };
     const spec = P2B51_TRUTH_SPEC_BY_ID[id];
+    if (spec.kind === 'retired') return { deny: deny(403, 'retired', { id }) };
     const normRoute = route ?? null, normMethod = method ?? null;
     if (spec.pairs.length) {
       if (!spec.pairs.some(p => p.route === normRoute &&

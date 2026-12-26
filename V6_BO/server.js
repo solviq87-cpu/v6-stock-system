@@ -21,7 +21,7 @@ const zlib = require('zlib');
 const em = require('./em');
 const {classifyFeishuReceipt} = require('./src/core/feishu-receipt');
 const feishuSettings = require('./src/server/feishu-settings');
-const {readPrincipalIdentity,preparePrincipalIdentity}=require('./src/server/assistant-principal-identity');
+const {preparePrincipalIdentity}=require('./src/server/assistant-principal-identity');
 const probabilityContract = require('./src/core/probability-contract');
 const OvernightGapRisk = require('./src/core/overnight-gap-risk-evaluation');
 const LearningSampleAudit = require('./src/core/learning-sample-audit');
@@ -644,7 +644,7 @@ const S = {
   fastinRepeat: new Map(),
   // 推送通道：飞书自定义机器人（企业微信渠道已于 2026-09-28 移除）
   // ⛔ probThreshold 故意不写在这里：它和另外 10 个数值键一样，默认值只在 CFG_RANGE.def 里有一份。
-  config: { feishuWebhook: '', feishuSecret: '', qqMail: { user: '', authCode: '', to: '' } },
+  config: {},
   backtest: null,
   loop: { running: false, lastTick: null, lastError: null, tickCount: 0 },
   startedAt: Date.now(),
@@ -4407,7 +4407,7 @@ function userConfigView() {
   const revision = userConfigStore.verify();
   return {ok:true, revision, writable:S.config.pushRole !== 'replica' && userConfigStore.writable(), cfgSet:cfgSetState(), cfgRange:cfgRangeState(),
     workbenchLayout:Object.hasOwn(S.config,'workbenchLayout')?workbenchLayout(S.config.workbenchLayout):null,
-    mailReady:mailReady(), favoriteWorkspaces:favoriteWorkspaces(S.config.favoriteWorkspaces ?? []),
+    favoriteWorkspaces:favoriteWorkspaces(S.config.favoriteWorkspaces ?? []),
     investmentAssistant:assistantSettings.readAssistantSettings(S.config,assistantLegacySettings()),
     optionalResearchWorkers:optionalResearchControl.view()};
 }
@@ -10235,8 +10235,8 @@ async function scanBigMoneyPush() {
     const onReceipt=receipt=>{
       const audit=receipt?.deliveryAudit;
       if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
-        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
-      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+        audit?.events?.some(event=>['accepted','unknown','rejected'].includes(event.gatewayStatus)))return;
+      if(audit?.attemptCount===0||(!audit&&receipt?.notSent===true))releaseMarks();
     };
     const _ok = pushAll(_cardOf(x, _kind) + _foot, false,
       recommendationSendOptions([x], { newsCoverageRequired:false, undo: x._u, modDay: 'bigmoney', private: true, onReceipt }));  // go 轮 A1：大单流入改私密（用户决策 2026-10-12）
@@ -10435,8 +10435,8 @@ async function scanSimilarPush() {
     const onReceipt = receipt => {
       const audit=receipt?.deliveryAudit;
       if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
-        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
-      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+        audit?.events?.some(event=>['accepted','unknown','rejected'].includes(event.gatewayStatus)))return;
+      if(audit?.attemptCount===0||(!audit&&receipt?.notSent===true))releaseMarks();
     };
     for (const x of fresh) { S.simPushed.set(x.code, now); const fz = logSignal('similar', x.code, x.name, x.price, x.prob, learningSignalExtra(x, { sim: x.sim, ref: x.ref })); if (fz) x._fz = fz; }
     const st = similarStats();
@@ -10456,7 +10456,6 @@ async function scanSimilarPush() {
 }
 
 // ---------------- 4. 双通道推送：飞书机器人 + QQ邮箱SMTP ----------------
-const { sendQQMail } = require('./mailer');
 // 外围指数上涨 → A股受益板块映射（供外围市场卡片展示受益板块Top3）
 const EXT_SECTOR_HINT = {
   usDJI: ['银行', '证券', '保险', '石油行业', '航空机场'],
@@ -10500,9 +10499,8 @@ const inQuietHours = () => {
 // 线上实例不带该字段（或 'primary'）→ 由它独挑推送。这样电脑开着也不会重复打扰。
 // ⚠️ 不能看 force：定时任务普遍用 pushAll(text, true) 来跳过夜间静默，
 //    若副本只拦 !force，这些定时推送照样会外发 → 重复推送照旧。
-//    需要本机强制外发做测试时，用环境变量 QD_PUSH_FORCE=1 启动。
-const isReplica = () => String((S.config && S.config.pushRole) || 'primary') === 'replica'
-  && process.env.QD_PUSH_FORCE !== '1';
+//    副本不能通过启动环境覆盖外发权限，隔离验证使用本地信箱。
+const isReplica = () => S.config?.pushRole === 'replica';
 // ── 本地→线上 单向数据同步（方案A）─────────────────────────────────────────
 // 背景：本地与线上是两套独立进程、两份独立的数据文件，本来互不相通。
 // 在本机面板上买入/改仓/删票，手机打开线上看到的仍是旧数据 → 很割裂。
@@ -10594,15 +10592,14 @@ function _recordPullHistory(codes) {
 }
 const _pullDown = { lastOkAt: 0, lastTryAt: 0, lastErr: '', busy: false };
 function _syncGet(apiPath) {
-  // 复用 syncUpstream 的 url/token，只是改成 GET（带 token 查询串）
+  // 同步凭据只通过请求头传递。
   const sc = (S.config && S.config.syncUpstream) || {};
   if (!sc.url || !sc.token) return Promise.reject(new Error('未配置同步目标'));
   const base = String(sc.url).replace(/\/+$/, '');
   let u; try { u = new URL(apiPath, base + '/'); } catch { return Promise.reject(new Error('地址非法')); }
-  u.searchParams.set('token', sc.token);
   const mod = u.protocol === 'http:' ? http : require('https');
   return new Promise((resolve, reject) => {
-    const rq = mod.get(u.href, { timeout: 8000, headers: { 'X-Qd-Sync': 'replica' } }, r => {
+    const rq = mod.get(u.href, { timeout: 8000, headers: { 'X-Qd-Sync': 'replica', 'X-QD-Token': sc.token } }, r => {
       let buf = '';
       r.on('data', d => { buf += d; });
       r.on('end', () => { try { resolve(JSON.parse(buf)); } catch { reject(new Error('返回不是 JSON')); } });
@@ -10893,13 +10890,6 @@ const pushMinProb = () => _govCfg('pushMinProb');
 //   盲抽只有 2.09%（_test_learnall_valid.js ⑥）。设 0 = 完全不限。
 const pushMinProbPre = () => _govCfg('pushMinProbPre');
 // ── 可由面板修改的开关 / 时段 / 数值（2026-10-07 df 轮新增）─────────────────
-// 起因（本轮新角度：承诺了但没有任何一条路径会去兑现）：系统里有多处明写着
-//   「嫌吵可在面板关掉」（9:20 竞价预览）、「请检查面板的静默时段设置」（推送自检诊断）、
-//   「可配 config.viewIdleHours」—— 但 public/index.html 里**一个入口都没有**，
-//   /api/config 也只认 CFG_RANGE 那 11 个数字键（不在表里会被回「不在白名单里」），
-//   全项目连一个写入点都找不到 → 这些承诺**没有任何一条路径能兑现**：
-//   用户要么永远关不掉，要么只能手改 config.json 再重启，而那句提示并没告诉他。
-//   这类故障最难自查：不报错、不崩溃、面板照常显示，只是那句话从头到尾是空的。
 // 现在把这类键收进一张表：每键自带 kind / 缺省值 / 面板上的 label 与 note ——
 //   ① 读取唯一入口 cfgSetOf(k)（没设过 → 缺省值，绝不 undefined）
 //   ② 写入端先体检再落盘（沿用 CFG_RANGE 那条「格式错必须报错、原样保留、整批不写」）
@@ -10917,10 +10907,6 @@ const CFG_SET = {
   quietEnd: {
     kind: 'hhmm', def: '08:30', label: '夜间静默结束',
     note: '到点自动恢复推送；开始与结束相同时视为不静默'
-  },
-  viewIdleHours: {
-    kind: 'int', def: 24, min: 1, max: 720, label: '只读设备闲置过期（小时）',
-    note: '只读设备这么多小时没露面就自动撤销，需重新向你申请；填 0 或非法值按 24 走'
   },
   digestSilent: {
     kind: 'bool', def: false, label: '盘面摘要静默',
@@ -10947,9 +10933,6 @@ function cfgSetOf(k) {
   }
   const n = Number(v);
   if (!Number.isFinite(n)) return d.def;
-  // ⛔ 上界在读取端也要兜住：config.json 是手改得动的文件，里面躺着 9999 时
-  //    不能让"只读设备 9999 小时不露面才过期"这种值真的生效（写入端拦得住新值，拦不住老文件）。
-  //    下界保持 0 —— "填 0 = 交回使用端解释"（viewIdleHours 的 0 就是"按缺省 24 走"）。
   return Math.min(d.max, Math.max(0, n));
 }
 // 写入端体检：返回人类可读的错误列表；空数组 = 全部合法。
@@ -10975,8 +10958,6 @@ function cfgSetErrors(inObj) {
     }
     const n = Number(raw);
     if (!Number.isFinite(n)) { bad.push(`${k}：不是有效数字（收到 ${JSON.stringify(raw)}）`); continue; }
-    // ⛔ 下界是 0 不是 d.min：0 在这里的含义是「交回使用端解释」（如 viewIdleHours 的 0 = 按缺省 24 走），
-    //    与 CFG_RANGE 里「0 = 完全不限」同源 —— 绝不能因为 min=1 就把 0 当成越界给拦了（aq 轮教训）。
     if (n < 0 || n > d.max) bad.push(`${k}：超出允许范围 0~${d.max}，收到 ${n}`);
   }
   return bad;
@@ -11904,6 +11885,8 @@ function preservePushLogOriginals(records) {
   }
 }
 Object.defineProperty(PUSH_LOG,'archiveOriginal',{value:preservePushLogOriginals});
+const {safeNotificationRecord}=require('./src/core/notification-delivery-view');
+Object.defineProperty(PUSH_LOG,'safeRecord',{value:row=>safeNotificationRecord(row,redactSecrets)});
 Object.defineProperty(PUSH_LOG,'archivedToday',{value:(titleRe,day)=>{
   try{return require('./src/server/feishu-archive-admission').archivedDailyReportHold(_pushLogOriginalArchive,{
     day,dayOf:dayKeyOf,matches:title=>{titleRe.lastIndex=0;return titleRe.test(title);},isOutRecord:row=>pushIsOutStatus(row?.status)});
@@ -12015,7 +11998,10 @@ function pushTitle(text) {
 // 只匹配"标签 + 冒号 + 值"的形态，正常行情文案里没有这种写法，不会误伤。
 const SECRET_LINE_RE = /((?:开发者|观看|新|旧|临时|一级|二级)?(?:密码|口令|密钥|秘钥|token|Token|pwd|PWD)\s*[:：]\s{0,2})(\S{3,})/g;
 function redactSecrets(s) {
-  const raw = String(s == null ? '' : s);
+  let raw = String(s == null ? '' : s).replace(/https?:\/\/open\.feishu\.cn\/open-apis\/bot\/v2\/hook\/[^\s"']+/ig,'[私密地址已隐藏]');
+  for(const value of [process.env.V6_FEISHU_PRIVATE_SECRET,process.env.V6_FEISHU_PUBLIC_SECRET,S.config.feishuSecSecret,S.config.feishuSecret]){
+    if(typeof value==='string' && value)raw=raw.replaceAll(value,'[签名已隐藏]');
+  }
   if (!raw) return raw;
   const out = raw.replace(SECRET_LINE_RE, (m, head, val) => {
     // 「****」「（已设置，未变更）」「-」这类本来就不是明文，不重复打码
@@ -12117,15 +12103,15 @@ function compactPushLog() {
     }
     if (over > 0) PUSH_LOG.length = cap;   // 全是送达还超容：才按老规矩截尾
     // 云服务：压实后全量同步到云端（upsert，5 分钟一次）
-    try { if (typeof CLOUD !== 'undefined') CLOUD.syncPushLogToCloud(PUSH_LOG.filter(r => pushIsOutStatus(r && r.status))); }
+    try { if (typeof CLOUD !== 'undefined') CLOUD.syncPushLogToCloud(PUSH_LOG.filter(r => pushIsOutStatus(r && r.status)).map(row=>PUSH_LOG.safeRecord(row))); }
     catch (e) { console.error('[cloud-pushlog] 压实同步失败（已降级）:', e && e.message); }
   } catch (e) { console.error('[pushlog] ⚠️ 流水压实失败（降噪降级，不影响主流程）:', e && e.message); }
 }
 function pushLog(status, text, extra) {
   try {
-    const title = pushTitle(text);
-    const rec = { time: new Date().toLocaleString('zh-CN'), ts: Date.now(), status, title };
-    if (extra) Object.assign(rec, extra);
+    const title = pushTitle(typeof PUSH_LOG.safeRecord==='function'?PUSH_LOG.safeRecord(text):text);
+    const input = { time: new Date().toLocaleString('zh-CN'), ts: Date.now(), status, title, ...extra };
+    const rec = typeof PUSH_LOG.safeRecord==='function'?PUSH_LOG.safeRecord(input):input;
     if(typeof PUSH_LOG.archiveOriginal==='function'&&PUSH_LOG.archiveOriginal([...PUSH_LOG,rec])!==true)return false;
     PUSH_LOG.unshift(rec);
     // ⛔ du 轮：上限走登记（这份流水是「今天已发」唯一的落盘证据，容量变了必须一处生效）
@@ -12150,7 +12136,10 @@ function pushLog(status, text, extra) {
     //   「算已发」却只走 3 秒节流 → 这 3 秒里进程一死，证据没了、去重却当它发过 →
     //   既可能漏推（判据查不到）又可能重复（内存闭锁在、证据不在）。现在两侧同义。
     const _st0 = String(status || '');
-    if ((_st0.indexOf('\u2705') === 0 && _st0.indexOf('未发送') < 0) || _st0.indexOf('送达结果未知') >= 0) {
+    // 拒绝回执也要在应答前保存，重启后可查。它不属于已受理或未知的外发证据。
+    const rejectedPrivate = rec.channel==='飞书·私密' && rec.detail==='rejected';
+    const securityReceipt = rec.channel==='飞书·私密' && (rec.status==='验证码(私密飞书)' || rec.status==='口令变更通知(私密飞书)');
+    if (rejectedPrivate || securityReceipt || (_st0.indexOf('\u2705') === 0 && _st0.indexOf('未发送') < 0) || _st0.indexOf('送达结果未知') >= 0) {
       if (_pushLogTimer) { clearTimeout(_pushLogTimer); _pushLogTimer = null; }
       pushLogFlush();
       return;
@@ -12389,7 +12378,7 @@ const MSG_COLD_FLOOR = { 竞价: 2, 大单: 2 };
 //    · 封板哨兵     —— 封板是既成事实的事件推送（每只当日去重），被额度吃掉等于"涨停没告诉我"
 //    · 板块暴动     —— 同板块 10 分钟≥3 只封板的共振事件（代码里已按板块日限 1 次），
 //                      被额度吃掉就会出现"板块都炸了却没推送"的盲区
-const MSG_FREE_RE = /漏网治理日报|封板哨兵|封板汇总|板块暴动|板块暴动汇总|每日复盘|每日新闻|周末新闻汇总|假期要闻全景|次日作战计划|持仓风控|持仓已清空|全A股|自学模型回填|开发者密码|身份验证|系统|休市要闻|开盘自检|K线补齐|登录授权码|只读设备|盘面摘要|学习日报|学习闭环日报|涨停池·每日状态|数据源·每日状态/;
+const MSG_FREE_RE = /漏网治理日报|封板哨兵|封板汇总|板块暴动|板块暴动汇总|每日复盘|每日新闻|周末新闻汇总|假期要闻全景|次日作战计划|持仓风控|持仓已清空|全A股|自学模型回填|所有者密码|身份验证|系统|休市要闻|开盘自检|K线补齐|登录授权码|盘面摘要|学习日报|学习闭环日报|涨停池·每日状态|数据源·每日状态/;
 const MSG_TYPE_RE = [
   // ⛔ 顺序铁律：「竞价预览」必须排在「竞价」【之前】—— 命中即停，反过来写预览会把定稿的额度吃掉。
   //    和上面「涨停前埋伏 vs 涨停前形态」是同一类坑：短词在后，长词必须先判。
@@ -12538,13 +12527,8 @@ function pushAll(text, force, opts) {
     return false;
   }
   text = delivery.text;
-  // lw（2026-10-27 用户定调⛔）：全部推送默认私密——「后面增加的所有推送都是私密，除了我特别提醒」。
-  // 未显式声明 public:true 的一律 private:true（含此前走群机器人的复盘/新闻/学习日报/竞价定稿等）；
-  // 确实要发群的消息在调用点显式传 { public: true }。
-  if (!opts) opts = { private: true };
-  else if (opts.public === true) { opts = Object.assign({}, opts); delete opts.private; }
-  else if (!opts.private) opts = Object.assign({}, opts, { private: true });
-  // 确认不外发的出口必须先退 gov/modDay 占位，否则占位永久保留、同票当天再无机会。
+  opts = {...opts, private:true};
+  // 仅派发前被本地门禁拦截才回滚额度，已尝试的拒绝、超时和未知结果均保留占位。
   const _releaseReservations = () => {
     govReleaseAll(opts && opts.undo || []);
     for (const mod of (Array.isArray(opts && opts.modDay) ? opts.modDay : opts && opts.modDay ? [opts.modDay] : [])) modDayRelease(mod);
@@ -12555,7 +12539,7 @@ function pushAll(text, force, opts) {
   // a one-use, in-process grant from the current shared rule review can do so.
   let _assistantGrant=null;
   if(opts.assistantEventId!==undefined||opts.assistantAdmission!==undefined){
-    if(opts.private===true&&opts.public!==true){
+    if(opts.public!==true){
       try{_assistantGrant=investmentAssistantSendAuthority.claim(opts.assistantAdmission,text);}catch{}
     }
     if(!_assistantGrant||_assistantGrant.eventId!==opts.assistantEventId){
@@ -12573,20 +12557,15 @@ function pushAll(text, force, opts) {
   const _extra = (base,deliveryAudit) => Object.assign({}, base, deliveryAudit?{deliveryAudit}:{}, { extra: { codes: _codes,
     ...(planNotice?{planNotice}:{}),
     signalRefs: Array.isArray(opts.signalRefs) ? opts.signalRefs.map(a => ({ code: a.code, type: a.type, ts: a.ts, ...(/^[a-f0-9]{64}$/.test(a.signalId||'')?{signalId:a.signalId}:{}) })) : [] } });
-  // ⛔ 2026-10-02 改：以前 essential=true 会让【副本实例也照发】（本意是"找回密码不能被副本吞掉"），
-  //    实际后果是本地开发副本往用户手机狂发：找回验证码 44 条、只读申请、重置通知……
-  //    这些全是用户在【线上】面板触发的动作，线上(primary)实例自己会发，副本没有任何理由插手。
-  //    → 现在副本对外发一律说不（验证码在副本上改为本机回显），只保留 manual（本机面板主动点的）例外。
-  // 定时任务没有请求上下文，仍被拦截 → 只有线上推，手机不会一次来两份。
   const _manual = _assistantGrant ? false : !!(opts && opts.manual) || inManualPush();
-  if (isReplica() && !_manual) {
+  if (isReplica()) {
     _releaseReservations();
-    // 面板照样实时刷新，只是不往手机/邮箱外发
-    console.log('[replica] 本实例为副本，拦截定时外发推送:', String(text).slice(0, 50).replace(/\n/g, ' '));
+    // 副本只允许站内刷新。
+    console.log('[replica] 本实例为副本，已拦截定时外发');
     pushLog('副本拦截(不外发)', text, _extra({ note: '本实例是副本，定时推送一律不对外发，只有线上实例才推' }));
     try {
       const evt = { time: new Date().toLocaleTimeString('zh-CN'), preview: String(text).replace(/<[^>]+>/g, '').replace(/\n+/g, ' | ').slice(0, 260) };
-      if (opts && (opts.private || opts.sseEdit)) sseSendEdit('alert', evt); else sseSend('alert', evt);
+      sseSendEdit('alert', evt);
     } catch {}
     _pushLast = { ret: true, sent: false, why: '副本拦截（本实例不外发）', t: Date.now() };
     try { if (typeof opts.onReceipt === 'function') opts.onReceipt({ok:false,status:'rejected',notSent:true,msg:'副本拦截（本实例不外发）'}); } catch {}
@@ -12657,16 +12636,8 @@ function pushAll(text, force, opts) {
     _release('夜间静默');
     return false;   // 夜间静默拦下：没发出去
   }
-  // The private worker already repeats the frozen-price review for each attempt.
-  // Public Feishu retries and the optional email transport use the same contract.
-  const publicQuoteOptions = !opts.private && delivery.canRecommend && Array.isArray(opts.recommendationRows)
-    ? {...opts, recommendationRows: Object.freeze(opts.recommendationRows.slice()), newsRecommendationRows: delivery.newsRows}
-    : null;
   const _newsReviewBeforeSend = delivery.requiresNewsReview ? () => {
-    const latest = publicQuoteOptions && prepareRecommendationDelivery('', publicQuoteOptions);
-    if (latest && !latest.canRecommend && latest.newsReview?.canRecommend !== false)
-      return {ok:false,why:latest.reason==='CURRENT_PRICE_CHANGED'?'派发前价格已变化，等待重新核实':'派发前原推荐报价已失效'};
-    const review=latest?.newsReview || recommendationNewsReview(delivery.newsRows);
+    const review=recommendationNewsReview(delivery.newsRows);
     if(review.canRecommend)return {ok:true};
     const why='新闻避险未通过：'+review.reason;
     _pushLast={ret:false,sent:false,why,t:Date.now()};
@@ -12697,173 +12668,71 @@ function pushAll(text, force, opts) {
     try{queuePushedStockObservations(text,_codes,opts);}catch{console.error('[research-observation] 意图封存失败，推送继续');}
   }
   // 实时通道：任何一条推送同步触达面板，打开着的页面立即刷新（不用等轮询）
-  // opts.private=true 属于私密消息（如持仓风控），只推给开发者连接，观看(只读)连接收不到
-  // opts.sseEdit=true 只影响 SSE 分流（同样只发开发者连接），**不改变外发目的地** ——
-  //   给「该本人看见、但外发通道不该改」的消息用（如模拟盘动态：它照旧发主机器人，
-  //   但内容含账户金额与逐笔买卖，不能广播给只读观看者的面板）。
   try {
     const evt = {
       time: new Date().toLocaleTimeString('zh-CN'),
       preview: String(text).replace(/<[^>]+>/g, '').replace(/\n+/g, ' | ').slice(0, 260)
     };
-    if (opts && (opts.private || opts.sseEdit)) sseSendEdit('alert', evt); else sseSend('alert', evt);
+    sseSendEdit('alert', evt);
   } catch {}
-  // ⛔ 2026-10-05 新增：私密消息（opts.private）在配了私密机器人后【只发私密机器人】，
-  //    不再往群里那个共享机器人发，也不发邮箱 —— 持仓的金额、验证码都只该本人看见。
-  //    没配私密通道则记录私密未送达，不改发公共通道。
-  //    ⚠️ 位置很讲究：必须排在副本拦截/条数闸门/夜间静默/面板推送【之后】，
-  //       这样私密化只是"换个收件人"，不会顺手把静默和额度一起绕过去。
-  if (opts && opts.private) {
-    if (!privReady()) {
-      _pushLast = { ret: true, sent: false, why: '私密通道未配置', t: Date.now() };
-      pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密' }));
-      _release('私密通道未配置');
-      return false;
+  if (!privReady()) {
+    _pushLast = { ret: true, sent: false, why: '私密通道未配置', t: Date.now() };
+    pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密' }));
+    _release('私密通道未配置');
+    return false;
+  }
+  if (_newsBeforeSend) { const checked=_newsBeforeSend();if(!checked.ok){_release(checked.why);return false;} }
+  feishuSendPrivate(text, {...opts, manual:_manual,
+    // The body has already been rewritten before a historical observation
+    // enters this queue. A current recommendation remains current and must
+    // still pass the upstream queue's 15-second quote recheck.
+    forceHistoricalObservation:opts.forceHistoricalObservation||delivery.kind==='historical-trigger-observation',
+    ...((delivery.newsRows)?{newsRecommendationRows:delivery.newsRows}:{}),
+    beforeSend:_newsBeforeSend||undefined}).then(r => {
+    // Derived risk delivery evidence consumes the original queue receipt.
+    // A gateway acceptance never certifies the receiving device.
+    const deliveryAudit=r&&r.deliveryAudit;
+    try{if(typeof opts.onReceipt==='function')opts.onReceipt(r);}catch{}
+    if(r&&r.localReview){
+      _pushLast={ret:false,sent:false,why:r.localReview.why||'派发前新闻审核未通过',t:Date.now()};
+      _release(_pushLast.why,deliveryAudit);return;
     }
-    if (_newsBeforeSend) { const checked=_newsBeforeSend();if(!checked.ok){_release(checked.why);return false;} }
-    feishuSendPrivate(text, {...opts, manual:_manual,
-      // The body has already been rewritten before a historical observation
-      // enters this queue. A current recommendation remains current and must
-      // still pass the upstream queue's 15-second quote recheck.
-      forceHistoricalObservation:opts.forceHistoricalObservation||delivery.kind==='historical-trigger-observation',
-      ...((delivery.newsRows)?{newsRecommendationRows:delivery.newsRows}:{}),
-      beforeSend:_newsBeforeSend||undefined}).then(r => {
-      // Derived risk delivery evidence consumes the original queue receipt.
-      // A gateway acceptance never certifies the receiving device.
-      const deliveryAudit=r&&r.deliveryAudit;
-      try{if(typeof opts.onReceipt==='function')opts.onReceipt(r);}catch{}
-      if(r&&r.localReview){
-        _pushLast={ret:false,sent:false,why:r.localReview.why||'派发前新闻审核未通过',t:Date.now()};
-        _release(_pushLast.why,deliveryAudit);return;
-      }
-      if (r && r.ok) {
-        // The queue preserves the classifier's (ok, msg) pair. Only the
-        // accepted provider response yields (true, 'ok').
-        const accepted = r.ok === true && r.msg === 'ok';
-        _pushLast = {ret:true, sent:accepted ? true : null, why:accepted ? '' : '私密通道回执未确认', t:Date.now()};
-        pushLog(accepted ? '✅ 网关已受理(私密)' : '⚠️ 送达结果未知(私密)', text, _extra({channel:'飞书·私密',
-          detail:accepted ? 'accepted' : 'unknown', receiverConfirmed:false, note:'尚未确认接收端收到；仅本人可见：' + feishuSecMask()},deliveryAudit));
-        return;
-      }
-      // ⛔⛔ fz 轮：私密通道「结果未知」（超时/断连）时**不许退回群机器人**。
-      //    消息很可能已经送到本人手上了，再往群里补一条 = 同一条内容来两遍（用户反复投诉的那种重复）；
-      //    而且私密内容退回群发本身就是把"仅本人可见"的东西广播出去，两头都错。
-      //    飞书明确拒绝也只记录私密失败，不得公开发送。
-      if (sendResultUnknown(r && r.msg)) {
-        _pushLast = { ret: true, sent: false, why: '私密通道送达结果未知（未退回群，避免重复）', t: Date.now() };
-        pushLog('⚠️ 送达结果未知(私密)', text, _extra({
-          channel: '飞书·私密', error: (r && r.msg) || '',
-          note: '超时/网络异常：私密消息可能已经送到本人，只是没拿到回执。不再改发群机器人（既会重复、又会泄露），也不撤销去重；确实没收到可在面板手动补发'
-        },deliveryAudit));
-        return;
-      }
-      // ⛔⛔ 2026-10-28 改（用户铁律：所有推送一律私密通道，发群必须显式 {public:true}）：
-      //    以前这里【私密明确拒绝也一律退回群机器人】，理由是「验证码有时效，不能让人收不到」。
-      //    但这条兜底对【所有 private 消息】都生效 —— 2026-10-28 09:16-09:17 早盘私密通道被限频，
-      //    竞价共振/封板哨兵/板块暴动就是这样被发进公开群的（当日流水 channel='飞书(退回)' 8 条）。
-      //    行情内容退回群 = 未经授权的外发，比「今天少推一条」严重得多。
-      //    → 现在即使 mustDeliver 为 true，也绝不能退回公开通道；
-      //      其余内容私密没送到就只记流水 + 退回占位，下一轮继续走私密补推（宁可少推，不可错推）。
-      // Private content is never eligible for a public fallback, including mustDeliver.
-      console.error('[priv] 私密机器人拒收；禁止退回公共群:', (r && r.msg) || '');
-      _pushLast = { ret: true, sent: false, why: '私密通道拒收（禁止公开退回）', t: Date.now() };
-      pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密', note: '仅私密通道允许发送；未退回公共群' },deliveryAudit));
-      _release('私密通道拒收',deliveryAudit);
-    }).catch(e => {
-      try{if(typeof opts.onReceipt==='function')opts.onReceipt({ok:false,status:'unknown',msg:String(e?.message||'通知结果待核对')});}catch{}
-      // ⛔ fz 轮：同上，异常若是超时/断连也按「结果未知」处理，不退回群（否则重复 + 泄露）。
-      //    代码级异常（如读不到配置）也不得公开发送。
-      if (sendResultUnknown(e && e.message)) {
-        _pushLast = { ret: true, sent: false, why: '私密通道异常且结果未知（未退回群）', t: Date.now() };
-        pushLog('⚠️ 送达结果未知(私密)', text, _extra({ channel: '飞书·私密', error: String((e && e.message) || e), note: '超时/网络异常，未改发群机器人（避免重复与泄露）' }));
-        return;
-      }
-      // 同上（2026-10-28）：代码级异常也按私密策略处理，任何 mustDeliver 值均不得外发群。
-      console.error('[priv] 私密通道异常；禁止退回公共群:', (e && e.message) || e);
-      _pushLast = { ret: true, sent: false, why: '私密通道异常（禁止公开退回）', t: Date.now() };
-      pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密', note: '异常未退回公共群' }));
-      _release('私密通道异常');
-    });
-    if (_pushLast.sent !== true) _pushLast = { ret: true, sent: null, why: '私密通道异步发送中', t: Date.now() };
-    return true;   // ⛔ 私密已接管：绝不再往下走群机器人 + 邮箱（否则等于私密了个寂寞）
-  }
-  // 通道1：飞书自定义机器人（2026-09-28 起取代企业微信：企业微信渠道已整体移除）
-  // 通道2：QQ邮箱（需配置授权码）
-  // ⛔ 2026-10-06 补（本轮角度：错误分支里的资源与状态回滚）：
-  //    「这一条通道失败了」**不等于**「这条消息没送到」—— 另一条通道可能已经送到本人手上了。
-  //    旧写法在飞书回调里直接 _release 把额度/冷却/去重退回去，
-  //    于是下一轮会照原样再推一遍：飞书没收到的人什么都没变，邮箱那头却收到【两条一模一样的】。
-  //    回滚判据必须是「所有启用的通道都没送到」，所以这里等两边都有结论再决定。
-  const m = S.config.qqMail;
-  const _mailOn = mailReady();   // ⛔ 与面板显示的"邮箱已配置"同一把尺子（见 mailReady 注释）
-  // ⛔ fz 轮：连同**回执原文**一起记下来 —— 光有 true/false 分不清"被拒绝"和"没回音"，
-  //    而这两者的处置正好相反（一个可以补推，一个绝不能补推，否则就是重复）。
-  let _fsOk = null, _fsInfo = '', _mailOk = _mailOn ? null : false, _mailInfo = '';
-  const _settle = () => {
-    if (_fsOk === null || _mailOk === null) return;     // 还有通道没回话，再等等
-    // ⛔ dl 轮：顺带把「到底送没送出去」定格下来 —— 以前只有"返回 true"，
-    //    而 true 里混着「已送达」与「被闸门拦下根本没发」，面板与流水都看不出区别。
-    if (_fsOk || _mailOk) { _pushLast = { ret: true, sent: true, why: '', t: Date.now() }; return; }
-    // ⛔⛔ fz 轮：任一通道是「结果未知」（超时/断连）就**不许撤销去重占位**。
-    //    消息很可能已经躺在用户手机上了，撤销 = 下一轮再发一遍 = 用户看到两条。
-    const unknownChannels = [];
-    if (sendResultUnknown(_fsInfo)) unknownChannels.push('飞书');
-    if (_mailOn && sendResultUnknown(_mailInfo)) unknownChannels.push('邮箱');
-    const _unknown = unknownChannels.length > 0;
-    if (_unknown) {
-      // Each transport has already recorded its own outcome. Settlement is not a further send.
-      _pushLast = { ret: true, sent: false, why: unknownChannels.join('、')+'送达结果未知（未重推，避免重复）', t: Date.now() };
-      return;   // ⛔ 注意：这里**故意不调 _release**
+    if (r && r.ok) {
+      // The queue preserves the classifier's (ok, msg) pair. Only the
+      // accepted provider response yields (true, 'ok').
+      const accepted = r.ok === true && r.msg === 'ok';
+      _pushLast = {ret:true, sent:accepted ? true : null, why:accepted ? '' : '私密通道回执未确认', t:Date.now()};
+      pushLog(accepted ? '✅ 网关已受理(私密)' : '⚠️ 送达结果未知(私密)', text, _extra({channel:'飞书·私密',
+        detail:accepted ? 'accepted' : 'unknown', receiverConfirmed:false, note:'尚未确认接收端收到；仅本人可见：' + feishuSecMask()},deliveryAudit));
+      return;
     }
-    _pushLast = { ret: true, sent: false, why: _mailOn ? '飞书与邮箱都没送到' : '飞书未送达', t: Date.now() };
-    _release(_mailOn ? '飞书与邮箱都没送到' : '飞书未送达');
-  };
-  _pushLast = { ret: true, sent: null, why: '异步发送中', t: Date.now() };
-  feishuSend(text, (ok, info,deliveryAudit) => {
-    if (ok) pushLog('✅ 网关已受理', text, _extra({ channel: '飞书', detail: 'accepted' },deliveryAudit));
-    else pushLog(sendResultUnknown(info) ? '⚠️ 送达结果未知' : '❌ 发送失败', text, _extra({ channel: '飞书', error: info },deliveryAudit));
-    _fsOk = !!ok; _fsInfo = String(info || ''); _settle();
-  }, _newsBeforeSend ? {beforeSend:_newsBeforeSend} : undefined);
-  // The existing email lane receives the same pre-transport preservation.
-  // It remains subject to its original configuration, permission and review.
-  const _mailAuthority=_mailOn?feishuProbeAuthority():null;
-  const _mailProfile=_mailOn?Object.freeze({user:m?.user,authCode:m?.authCode,to:m?.to}):null;
-  const _mailAdmission=_mailOn?notificationArchiveAdmission(text,{recipientClass:'email',capturedAt:Date.now(),
-    authorityRevision:_mailAuthority?.revision,authorityEpoch:_mailAuthority?.epoch}):null;
-  const _mailHooks=_mailAdmission?.wrapOptions({beforeSend:()=>{
-    const checked=_newsBeforeSend?_newsBeforeSend():{ok:true};
-    if(checked!==true&&checked?.ok!==true)return checked;
-    const currentAuthority=feishuProbeAuthority(),current=S.config.qqMail;
-    if(!_mailAuthority||!currentAuthority||currentAuthority.epoch!==_mailAuthority.epoch||currentAuthority.revision!==_mailAuthority.revision||
-      isReplica()&&!_manual||!mailReady()||!current||['user','authCode','to'].some(key=>current[key]!==_mailProfile[key]))
-      return {ok:false,why:'邮箱权限或配置已变更，该条未发送'};
-    return checked;
-  }});
-  const _mailReview=_mailOn&&_mailHooks&&_mailHooks.onQueued()!==false?_mailHooks.beforeSend():{ok:false,why:'通知档案不可用，邮箱未发送'};
-  if (_mailOn && (_mailReview!==true&&!_mailReview?.ok||!_mailAdmission?.transportStarting())) {
-    const stopped=_mailAdmission?.settle(false,_mailReview?.why||'通知档案不可用，邮箱未发送');
-    pushLog('派发前核验未通过·未发送', text, _extra({channel:'邮箱',note:stopped?.msg||_mailReview?.why}));
-    _mailOk=false;_mailInfo=stopped?.msg||_mailReview?.why;_settle();
-  } else if (_mailOn) {
-    const _mailReceipt=(ok,info)=>{
-      const persisted=_mailAdmission.attemptResult(ok,info),result=_mailAdmission.settle(persisted.ok,persisted.msg);
-      pushLog(result.ok?'✅ 网关已受理':sendResultUnknown(result.msg)?'⚠️ 送达结果未知':'❌ 发送失败',text,
-        _extra({channel:'邮箱',...(result.ok?{detail:'accepted'}:{error:result.msg})}));
-      _mailOk=result.ok===true;_mailInfo=result.msg;_settle();
-    };
-    try{Promise.resolve(sendQQMail({..._mailProfile,subject:'【量化看盘】实时信号',text}))
-      .then(()=>_mailReceipt(true,'ok'),error=>_mailReceipt(false,String(error?.message||'送达结果未知：邮箱请求失败')));}
-    catch{_mailReceipt(false,'送达结果未知：邮箱请求异常');}
-  }
-  // ⛔ 判据必须与 mailReady() 同一把尺子（2026-10-07）：原来这里只查 user+authCode、漏了收件人 to，
-  //    于是"邮箱填了一半"时既不算已配、也不记这条「未配置通道」—— 面板流水里只剩一句
-  //    「发送失败：未配置飞书机器人地址」，把人往飞书上引，可真正缺的是收件人。
-  if (!feishuReady() && !mailReady()) {
-    console.log('[push未配置]', text.slice(0, 60));
-    pushLog('⚠️ 未配置通道', text, _extra({ note: '既没配飞书机器人也没配邮箱（邮箱需账号+授权码+收件人三项齐全）' }));
-    _pushLast = { ret: true, sent: false, why: '未配置通道（飞书与邮箱都没配）', t: Date.now() };
-    return true;   // 配置问题，重试无用 → 本轮终结（已记「未配置通道」流水）
-  }
+    if (sendResultUnknown(r && r.msg)) {
+      _pushLast = {ret:true,sent:null,why:'私密通道送达结果未知',t:Date.now()};
+      pushLog('⚠️ 送达结果未知(私密)', text, _extra({
+        channel:'飞书·私密',detail:'unknown',receiverConfirmed:false,note:'未自动重发，请核对原回执'
+      },deliveryAudit));
+      return;
+    }
+    if (deliveryAudit?.attemptCount===0) {
+      // A local quote, authority or storage veto did not consume a gateway
+      // attempt. Preserve the ordinary quota rollback for that case only.
+      _pushLast={ret:false,sent:false,why:'派发前审核未通过',t:Date.now()};
+      _release(_pushLast.why,deliveryAudit);
+      return;
+    }
+    // Keep the reservation after a refusal too. A scheduled scan may
+    // otherwise immediately enqueue the exact same notification again.
+    _pushLast = {ret:true,sent:false,why:'私密通道拒收',t:Date.now()};
+    pushLog('🔒 私密未送达·不外发','[私密消息已隐藏]',_extra({
+      channel:'飞书·私密',detail:'rejected',receiverConfirmed:false,note:'私密发送失败，未重发',
+      error:/^(?:HTTP 4\d{2}|code=-?\d{1,16}(?: 业务拒绝| too many requests))$/.test(r?.msg) ? r.msg : '网关拒绝'
+    },deliveryAudit));
+  }).catch(() => {
+    try{opts.onReceipt?.({ok:false,status:'unknown',msg:'送达结果未知'});}catch{}
+    _pushLast = {ret:true,sent:null,why:'私密通道异常，结果未知',t:Date.now()};
+    pushLog('⚠️ 送达结果未知(私密)','[私密消息已隐藏]',_extra({channel:'飞书·私密',detail:'unknown',receiverConfirmed:false}));
+  });
+  _pushLast = {ret:true,sent:null,why:'私密通道异步发送中',t:Date.now()};
   return true;
 }
 const pushWecom = pushAll; // 兼容旧调用
@@ -12908,62 +12777,34 @@ function pushPaperDigest(line, context) {
   return true;
 }
 
-// ---------------- 飞书自定义机器人（唯一主通道，2026-09-28 取代企业微信）----------------
-// 机器人地址形如 https://open.feishu.cn/open-apis/bot/v2/hook/<id>
-// 若群里开启了「签名校验」，把密钥填进 feishuSecret，会自动带上 timestamp + sign。
+// Every business, recovery and security notification shares the same
+// persisted principal. An unavailable or inconsistent volume denies dispatch.
+function privateOwnerRoute(now=Date.now(),eventAt) {
+  try {
+    if(isReplica() || S.config.pushRole==='replica')return null;
+    return feishuSettings.ownerRoute({store:userConfigStore,access:accessSecret,accessFile:ACCESS_FILE,now,eventAt});
+  } catch {return null;}
+}
 function feishuChannel(channel) {
-  return feishuSettings.channelValues(S.config || {}, process.env, channel);
+  return channel==='private' && privateOwnerRoute()?.channel || {id:'',secret:'',revision:0};
 }
-function feishuId() {
-  return feishuChannel('public').id;
-}
-function feishuReady() { return !!feishuId(); }
-// ⛔ 邮箱「可用」的唯一判据（2026-10-07 收口 · 本轮角度：系统对自己说的话负不负责）。
-//    以前同一个问题在四处各写了一遍，其中两处**漏了收件人 to** ——
-//    面板于是显示「邮箱已配置 ✅」，而真正发信的 pushAll 要求 user+authCode+to 三者齐全，
-//    缺 to 时它压根不尝试发信。系统对外说"通道已配好"，自己发的时候却当它没配 —— 话和责任对不上。
-//    现在只此一处：user（账号）+ authCode（授权码）+ to（收件人）缺一不可。
-function mailReady() {
-  const m = S.config && S.config.qqMail;
-  return !!(m && m.user && m.authCode && m.to);
-}
-// 打码显示机器人地址：让人认得出"是哪一台"，又不把完整地址摆出来（拿到地址＝能往群里发消息）
-function maskHook(raw) {
-  const s = String(raw || '');
-  const m = s.match(/open-apis\/bot\/v2\/hook\/([\w-]+)/);
-  const id = m ? m[1] : '';
-  if (!id) return '(未配置)';
-  return id.length <= 8 ? (id.slice(0, 2) + '****') : (id.slice(0, 4) + '****' + id.slice(-4));
-}
-function feishuMask() { return maskHook(feishuChannel('public').webhook); }
-// ── 私密发布通道（2026-10-05 用户要求：「人有点多的话可能会被盗用/恶意改密码」──
-//    「持仓和验证码能不能推送到单独机器人，这样持仓就可以把金额显示出来了」）──
-// 问题一（安全）：找回密码的验证码原先走 pushAll → 发到【群里那个共享机器人】，
-//       群里每个人都能看见验证码，等于把「改开发者密码」的权力公开在群里，
-//       任何看到码的人都能在有效期内完成验证并重置密码。
-// 问题二（隐私）：持仓推送因为发在群里，只能把成本/金额/股数全部抹掉（见 holdings.js 的 stripAmt），
-//       风控消息看得见"该止损"却看不见"亏了多少"，等于隔靴搔痒。
-// 做法：单独配一个只有本人在的机器人（feishuSecWebhook），
-//       【验证码 + 持仓】两类消息全部只发它、不进群；没配则停止私密发送并记录失败，
-//       绝不因为配了私密通道就把没配的部署弄成"推不出去"。
-// ⛔ 判定私密与否只看 feishuSecReady()（有地址且格式合法），与"群里那个"完全独立：
-//    私密通道不通时停止发送并记录失败，绝不向公共群退回验证码或持仓。
 function feishuSecId() {
   return feishuChannel('private').id;
 }
-function feishuSecReady() { return !!feishuSecId(); }
-function feishuSecMask() { return feishuSecReady() ? maskHook(feishuChannel('private').webhook) : '(未配置)'; }
-// 语义别名：这一路叫「私密通道」而不是「安全通道」，因为它不只管验证码，也管持仓。
-// holdings.js 据此决定要不要把金额写出来 —— 走私密才写，走群里一律抹掉。
-function privReady() { return feishuSecReady(); }
-// 往指定机器人直推一条体检消息，并**同步等飞书回包**。
-// ⚠️ 不走 _fsQueue（队列是异步的，拿不到结果）+ 不改 S.config（体检归体检，落盘归落盘）。
-// 第三参 _https 是为了单测注入假模块（不传则为真实 https）。
-// 参数顺序踩过坑：注入用的假 https 原先排在第三个位置，结果业务侧想传文案时
-// 一不留神就把字符串塞进了注入参数，表现为 "mod.request is not a function" ——
-// node --check 查不出，只有真发一次才炸。现在把注入口挪到最后，正常调用永远是
-// (机器人 id, 密钥, 文案)，注入只出现在测试里。
+function feishuSecReady() {
+  return !!feishuSecId();
+}
+function feishuSecMask() {
+  return feishuSettings.mask(feishuSecId()) || '(未核验)';
+}
+function privReady() {
+  return feishuSecReady();
+}
+
 function feishuProbeSend(id, secret, text, _https) {
+  const current=feishuChannel('private');
+  if(!id || id!==current.id || secret!==current.secret || !text)
+    return Promise.resolve({ok:false,status:'rejected',msg:'私密收件人未核验，未发送'});
   return new Promise(resolve => {
     let settled = false, req, response, deadline;
     const done = r => { if (!settled) { settled = true; clearTimeout(deadline); resolve(r); } };
@@ -12975,15 +12816,15 @@ function feishuProbeSend(id, secret, text, _https) {
     };
     let mod;
     try { mod = _https || require('https'); }
-    catch (e) { return done({ ok: false, msg: '无法发起网络请求: ' + ((e && e.message) || e) }); }
-    const payload = { msg_type: 'text', content: { text: stripHtmlTags(text || '✅ 通道体检：该飞书机器人已接通（如非本人操作请忽略）') } };
+    catch (e) { return done({ ok: false, msg: '无法发起网络请求' }); }
+    const payload = { msg_type: 'text', content: { text: stripHtmlTags(text) } };
     if (secret) {
       try {
         const ts = Math.floor(Date.now() / 1000);
         payload.timestamp = String(ts);
         // Feishu signs an empty message with timestamp + newline + secret as the HMAC key.
         payload.sign = crypto.createHmac('sha256', ts + '\n' + secret).update('').digest('base64');
-      } catch (e) { return done({ ok: false, msg: '签名密钥异常: ' + ((e && e.message) || e) }); }
+      } catch (e) { return done({ ok: false, msg: '签名密钥异常' }); }
     }
     const buf = Buffer.from(JSON.stringify(payload), 'utf8');
     try {
@@ -13010,9 +12851,9 @@ function feishuProbeSend(id, secret, text, _https) {
         res.on('aborted', () => stop('响应中断'));
         res.on('error', () => stop('响应流错误'));
       });
-    } catch (e) { return done({ ok: false, msg: '请求构造失败: ' + ((e && e.message) || e) }); }
+    } catch (e) { return done({ ok: false, msg: '请求构造失败' }); }
     req.on('timeout', () => stop('请求超时（8 秒无响应）'));
-    req.on('error', e => stop('网络异常: ' + ((e && e.message) || e)));
+    req.on('error', e => stop('网络异常'));
     try { req.end(buf); } catch { stop('飞书请求异常'); }
   });
 }
@@ -13027,7 +12868,7 @@ function feishuProbeAuthority() {
 }
 function feishuProbe(id, secret, text, _https, beforeSend) {
   const captured=feishuProbeAuthority();
-  const blocked=()=>({ok:false,status:'rejected',msg:'飞书通道或发送权限已变化，未发送'});
+  const blocked=()=>({ok:false,status:'rejected',notSent:true,msg:'飞书通道或发送权限已变化，未发送'});
   if(!captured)return Promise.resolve(blocked());
   return new Promise(resolve=>{
     feishuTransportScheduler.schedule({key:id,priority:'P1',
@@ -13055,35 +12896,10 @@ function feishuProbe(id, secret, text, _https, beforeSend) {
 // 教训：以前失败只在流水里留一串 code=9499 too many request，用户看着一脸茫然，
 //       要么以为自己手机坏了，要么反复重发把限流搞得更严重。现在必须给出可执行的下一步。
 function feishuErrTip(msg) {
-  const m = String(msg || '');
-  const cm = m.match(/code=(-?\d+)/);
-  const code = cm ? cm[1] : '';
-  if (code === '11232' || /HTTP 429|too many request/i.test(m)) return '飞书限流了（同一时间发太多）。这不是地址坏了，等 1~2 分钟再点一次自检即可。';
-  if (code === '9499') return '飞书拒绝了请求参数，请检查消息格式；更换机器人地址通常不能解决。';
-  if (code === '19021' || /签名|sign|signature/i.test(m)) return '签名校验没过：群里如果没开「签名校验」，请把密钥那一栏清空再试；开了的话检查密钥与服务器时间。';
-  if (/送达结果未知/.test(m)) return '未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。';
-  if (/invalid|not exist|不存在|已删除|解散|robot/i.test(m)) return '这个机器人地址已失效（机器人被删除 / 群已解散）。请到飞书群里重新添加机器人，再把新地址复制进来。';
-  if (/超时|timeout|ETIMEDOUT/i.test(m)) return '连不上飞书服务器（超时）。检查网络/代理后重试。';
-  if (/ENOTFOUND|EAI_AGAIN|网络异常/i.test(m)) return '域名解析失败，检查网络或代理设置。';
-  return '飞书返回：' + m.slice(0, 60) + '。若反复失败，多半是机器人被删或群已解散 —— 重新在群里加一个机器人再换地址。';
+  return /结果未知/.test(String(msg)) ? '送达结果未知，请核对原回执。' : '请在安全部署环境核对私密通道、签名及限频状态。';
 }
 
-// ⛔⛔ 2026-10-09 fz 轮：区分「确认没送到」与「结果未知」—— 重复推送真正的根因
-// ---------------------------------------------------------------------------
-// 用户 10-08「复盘推了六遍」、10-09「飞书你又重复推送」。前几轮修的都是**重启重放**
-// （内存闭锁清零后用落盘流水兜住），但还有一条一直没人动：
-//
-//   超时 / 断连 **不等于** 没送到。请求已经出了网，飞书很可能已经把消息投递出去了，
-//   只是回执没回来（云端出网本就抖，见 §8）。而旧逻辑一律当成「确认失败」：
-//     pushAll 收到 ok=false → _release() 把「额度/冷却/去重」占位全部撤销
-//     → 下一轮定时器一问「今天发过没」→ 去重已被撤销、流水里也没有 ✅ 送达记录
-//     → 判定"今天还没发" → **照原样再推一遍** → 用户收到两条一模一样的。
-//
-//   而且这条路径会自我放大：网络越差，超时越多，撤销越频繁，重推越多，重复越严重。
-//
-// → 只有飞书**明确拒绝**才算确认未送达（此时撤销占位、允许下一轮补推）；
-//   超时/断连/看门狗兜底一律算「结果未知」，**不撤销去重**，宁可少发一条也不重复。
-//   流水里写清楚「结果未知·未重推」，用户要补可以在面板手动发（manual 不受去重限制）。
+// No automatic replay on a rejection or an uncertain result.
 function sendResultUnknown(info) {
   const s = String(info || '');
   if (!s) return false;                                                    // 没信息就当确认失败
@@ -13097,43 +12913,17 @@ function sendResultUnknown(info) {
   if (/未确认|超时|timeout|timed?\s*out|ETIMEDOUT|ESOCKETTIMEDOUT|未回调/i.test(s)) return true;
   if (/socket|ECONN|EPIPE|ENOTFOUND|EAI_AGAIN|EHOST|ENET/i.test(s)) return true;
   if (/网络异常|请求失败|Premature|aborted|断连|回执.*矛盾|HTTP\s+(?:408|5\d\d)\b/i.test(s)) return true;
-  return false;   // 其余（code=9499 限频、code=xxxx 业务错误）= 明确拒绝，确认没送到，可以补推
+  return false;   // 明确拒绝与未知分开记账，两者均不补发。
 }
 
-// ── 飞书发送串行队列 + 限频重试（2026-09-29 线上实测事故修的） ──────────────
-// 现象：同一次 tick 里会连着触发好几类信号（竞价异动 / 补涨龙 / 模拟盘 …），
-// 原先 `pushAll` 是**来一条就并发打一次 open.feishu.cn**，同一秒能冲出 5 条，
-// 结果线上 push-log 里出现：
-//   ❌ 发送失败 code=9499 too many request
-// → 用户实际少收到消息，而且丢的是随机一条，**丢了他也不知道**，属于静默失败。
-// 做法：串行队列 + 两条之间最小间隔；撞限频时退避重发（最多 2 次）。
-// 队列有上限，极端堆积时丢最旧的并记日志 —— 宁可丢一条旧快报，也不能让内存被撑爆。
-// 调度实现放 feishuq.js（可注入假时钟做单测），下面只是接线。
 const FSQ = require('./feishuq.js');
 const feishuTransportScheduler=require('./src/server/feishu-transport-scheduler').createFeishuTransportScheduler({minGap:1200});
-const _fsQueue = FSQ.createQueue(
-  (job, cb) => {
-    // Preserve legacy direct string callers. New jobs carry only their own
-    // in-memory frozen audit; no current config is substituted on receipt.
-    if(typeof job==='string')return feishuSendOnce(job,cb);
-    if(!job.archiveAdmission?.transportStarting())return cb(false,'通知档案不可用，该条未发送');
-    const attempt=job.deliveryAudit.attempt();
-    try{return feishuSendOnce(job.text,(ok,msg)=>{
-      const saved=job.archiveAdmission.attemptResult(ok,msg);
-      job.deliveryAudit.receipt(attempt,saved.ok===true?(saved.msg==='ok'?'accepted':'unknown'):sendResultUnknown(saved.msg)?'unknown':'rejected');
-      cb(saved.ok,saved.msg);
-    });}catch(error){job.deliveryAudit.receipt(attempt,'unknown');throw error;}
-  },
-  { minGap: 1200, maxQ: 200, retry: 2,
-    scheduleAttempt:(_text,attempt)=>feishuTransportScheduler.schedule({key:feishuId(),...attempt}),
-    log: { warn: m => console.warn('[feishu] ' + m), error: m => console.error('[feishu] ' + m) } }
-);
-// Default-private business messages use the same bounded scheduling guarantees.
 // Credentials are captured when queued so a config change cannot redirect an old message.
 const _fsPrivateQueue = FSQ.createQueue(
   (job, cb) => {
-    if (isReplica() && !job.options.manual) return cb(false, '本实例已切为副本，排队消息未发送');
-    if (job.id !== feishuSecId() || job.secret !== feishuChannel('private').secret || job.channelRevision !== feishuChannel('private').revision)
+    if (isReplica()) return cb(false, '本实例已切为副本，排队消息未发送');
+    const current=feishuChannel('private');
+    if (!current.id || job.id !== current.id || job.secret !== current.secret || job.channelRevision !== current.revision)
       return cb(false, '私密通道配置已变更，排队消息未发送');
     if (job.options.recommendationRows && !job.options.forceHistoricalObservation) {
       const checked = prepareRecommendationDelivery(job.text, job.options);
@@ -13155,7 +12945,7 @@ const _fsPrivateQueue = FSQ.createQueue(
       cb(saved.ok,saved.msg);
     },()=>{job.deliveryAudit?.receipt(attempt,'unknown');cb(false,'送达结果未知：私密请求异常');});
   },
-  { minGap: 1200, maxQ: 200, retry: 2, criticalPendingSlots:16,
+  { minGap: 1200, maxQ: 200, retry: 0, criticalPendingSlots:16,
     scheduleAttempt:(job,attempt)=>feishuTransportScheduler.schedule({key:job.id,...attempt}),
     log: { warn: m => console.warn('[feishu-private] ' + m), error: m => console.error('[feishu-private] ' + m) } }
 );
@@ -13171,7 +12961,8 @@ function feishuSendPrivate(text, opts) {
   if(Array.isArray(options.recommendationRows))options.recommendationRows=Object.freeze(options.recommendationRows.map(row=>Object.freeze({...row,
     sectors:Object.freeze(Array.isArray(row.sectors)?row.sectors.slice():[])})));
   if(Array.isArray(options.newsRecommendationRows))options.newsRecommendationRows=freezeNewsRecommendationRows(options.newsRecommendationRows);
-  const job = {id:feishuSecId(), secret:feishuChannel('private').secret, channelRevision:feishuChannel('private').revision,
+  const channel=feishuChannel('private');
+  const job = {id:channel.id, secret:channel.secret, channelRevision:channel.revision,
     authority:feishuProbeAuthority(),text, options};
   job.deliveryAudit=require('./src/server/feishu-delivery-audit').createFeishuDeliveryAudit({recipientClass:'private',
     channelRevision:job.channelRevision,authority:job.authority,capturedAt:Date.now(),clock:()=>Date.now()});
@@ -13189,101 +12980,6 @@ function feishuSendPrivate(text, opts) {
     resolve({...saved,deliveryAudit:job.deliveryAudit.settle(saved.ok===true?(saved.msg==='ok'?'accepted':'unknown'):sendResultUnknown(saved.msg)?'unknown':'rejected'),
       ...(localReview?{localReview}:{})});
   }, job.archiveAdmission.wrapOptions(queueOptions)));
-}
-
-// opts.priority = true 的消息插到队首：验证码 / 凭证卡这类有时效的东西不能排在一堆行情快报后面。
-function feishuSend(text, cb, opts) {
-  const channel = feishuChannel('public');
-  const authority=feishuProbeAuthority();
-  const deliveryAudit=require('./src/server/feishu-delivery-audit').createFeishuDeliveryAudit({recipientClass:'public',
-    channelRevision:channel.revision,authority,capturedAt:Date.now(),clock:()=>Date.now()});
-  const archiveAdmission=notificationArchiveAdmission(text,deliveryAudit.snapshot());
-  if(!archiveAdmission){if(typeof cb==='function')cb(false,'通知档案不可用，该条未发送',deliveryAudit.settle('rejected'));return;}
-  _fsQueue.send({text,deliveryAudit,archiveAdmission},(ok,msg)=>{
-    const saved=archiveAdmission.settle(ok,msg);
-    const receipt=deliveryAudit.settle(saved.ok===true?(saved.msg==='ok'?'accepted':'unknown'):sendResultUnknown(saved.msg)?'unknown':'rejected');
-    if(typeof cb==='function')cb(saved.ok,saved.msg,receipt);
-  }, archiveAdmission.wrapOptions({...opts, beforeSend() {
-    const checked=opts?.beforeSend ? opts.beforeSend() : true;
-    if(checked!==true&&checked?.ok!==true)return checked;
-    const currentAuthority=feishuProbeAuthority();
-    if(!authority||!currentAuthority||currentAuthority.epoch!==authority.epoch||currentAuthority.revision!==authority.revision)
-      return {ok:false,why:'发送权限或配置版本已变化，排队消息未发送'};
-    const current = feishuChannel('public');
-    if (current.id !== channel.id || current.revision !== channel.revision || current.secret !== channel.secret)
-      return {ok:false, why:'公共通道配置已变更，排队消息未发送'};
-    return checked;
-  }}));
-}
-
-function feishuSendOnce(text, cb) {
-  const id = feishuId();
-  // ⛔ 2026-10-06 补（本轮角度：错误分支里的资源与状态回滚）：
-  //    这个函数的每一条出口**都必须把结果交给回调** —— 飞书队列是靠回调把 running 还回去的，
-  //    漏一次就永久锁死（详见 feishuq.js 顶部说明）。旧版在"根本没配机器人地址"时直接 return，
-  //    连回调都不调；网络请求那边也没设超时，对端接了不回话就永远没有下文。
-  //    现在统一走 done：成功、失败、超时、未配置，四条路都有交代，且只结算一次。
-  let _settled = false, req, response, deadline;
-  const done = (ok, info) => { if (_settled) return; _settled = true; clearTimeout(deadline); if (cb) cb(ok, info); };
-  const stop = msg => {
-    if(_settled)return;
-    // Settle before destroy: synchronous/late stream errors must not win a second receipt.
-    _settled=true;clearTimeout(deadline);
-    try{response?.destroy();}catch{}
-    try{req?.destroy();}catch{}
-    if(cb)cb(false,'送达结果未知：'+msg);
-  };
-  if (!id) {
-    if (S.config && S.config.feishuWebhook) {
-      console.error('[feishu] ❌ 机器人地址无效，应形如 https://open.feishu.cn/open-apis/bot/v2/hook/xxxx');
-      return done(false, '机器人地址无效（缺少 /open-apis/bot/v2/hook/ 部分）');
-    }
-    // 没配就明说"没配"，别一声不吭地走掉 —— 那正是把队列锁死的那种静默
-    return done(false, '未配置飞书机器人地址');
-  }
-  const payload = { msg_type: 'text', content: { text: stripHtmlTags(text) } };
-  const secret = feishuChannel('public').secret;
-  if (secret) {
-    try {
-      const ts = Math.floor(Date.now() / 1000);
-      payload.timestamp = String(ts);
-      payload.sign = crypto.createHmac('sha256', ts + '\n' + secret).update('').digest('base64');
-    } catch { return done(false, '签名密钥异常'); }
-  }
-  const body = Buffer.from(JSON.stringify(payload), 'utf8');
-  // The queue watchdog cannot cancel physical I/O; bound the entire original 15s attempt here.
-  deadline=setTimeout(()=>stop('飞书请求超过15秒完整期限'),15000);
-  try {
-    req = require('https').request({
-      hostname: 'open.feishu.cn', path: `/open-apis/bot/v2/hook/${id}`, method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': body.length }
-    }, r => {
-      if(_settled){try{r.destroy();}catch{}return;}
-      response=r;
-      const chunks=[];let bytes=0;
-      r.on('data', d => {
-        if(_settled)return;
-        const size=Buffer.isBuffer(d)?d.length:Buffer.byteLength(d);
-        if(size>65536-bytes){stop('飞书响应超过64KiB上限');return;}
-        bytes+=size;if(size)chunks.push(Buffer.isBuffer(d)?d:Buffer.from(d));
-      });
-      r.on('end', () => {
-        if(_settled)return;
-        let j = null;
-        try { j = JSON.parse(Buffer.concat(chunks,bytes).toString('utf8')); } catch {}
-        // 飞书成功返回 {"code":0,"msg":"success"}；失败返回非 0 code + msg
-        const receipt = classifyFeishuReceipt(r.statusCode, j);
-        done(receipt.ok, receipt.msg);
-      });
-      r.on('aborted', () => stop('响应中断'));
-      r.on('error', () => stop('响应流错误'));
-    });
-    // ⛔ 没有超时的话：对端接受连接却迟迟不响应（代理挂住 / socket 半开），
-    //    这个请求就永远没有下文，回调不来 → 队列永久锁死。15 秒足够飞书应答。
-    req.setTimeout(15000, () => stop('请求超时（15s 无响应）'));
-    req.on('error', e => stop((e && e.message) || String(e)));
-    req.end(body);
-  } catch { stop('飞书请求异常'); }
 }
 
 // 将同一轮触发的信号聚合为一条精美的盘中快报（飞书推送格式）
@@ -14842,24 +14538,12 @@ function readInvestmentAssistantTimingPolicies(context) {
 }
 // Read the already-confirmed original recipient, never the builder's owner.
 function readInvestmentAssistantDeliveryIdentity(event,context) {
-  try {
-    if(isReplica())return null;
-    const now=context.now,access=accessSecret;
-    const identity=readPrincipalIdentity(access,{now});
-    const persisted=require('./src/server/access-settings').readPersistedPrincipalIdentity(ACCESS_FILE,{now});
-    if(!identity||!persisted||JSON.stringify(identity)!==JSON.stringify(persisted))return null;
-    const selected=userConfigStore.readVerifiedField('feishuPrivateOwnerBinding');
-    const channel=feishuChannel('private');
-    const checked=require('./src/server/assistant-principal-identity').verifyPrivateChannelOwnerBinding(
-      selected.value,identity,{channelId:channel.id,channelRevision:channel.revision,now,eventAt:event.judgedAt});
-    if(!checked.ok)return null;
-    const current=feishuChannel('private');
-    if(isReplica()||access!==accessSecret||current.id!==channel.id||current.revision!==channel.revision||
-        userConfigStore.verify()!==selected.revision)return null;
-    return Object.freeze({schemaVersion:1,principalId:identity.principalId,systemId:identity.systemId,
-      identityRevision:identity.revision,configRevision:selected.revision,channelRevision:checked.binding.channelRevision,
-      channelDigest:checked.binding.channelDigest,validFrom:checked.validFrom});
-  }catch{return null;}
+  const route=privateOwnerRoute(context.now,event.judgedAt);
+  if(!route)return null;
+  const {identity,binding,configRevision,validFrom}=route;
+  return Object.freeze({schemaVersion:1,principalId:identity.principalId,systemId:identity.systemId,
+    identityRevision:identity.revision,configRevision,channelRevision:binding.channelRevision,
+    channelDigest:binding.channelDigest,validFrom});
 }
 const investmentAssistantSendAuthority=require('./src/server/assistant-send-authority').createAssistantSendAuthority({
   review:reviewInvestmentAssistantEvent
@@ -15115,7 +14799,7 @@ async function investmentAssistantView() {
   const preferences=investmentAssistantPreferences(),snapshot=investmentAssistantSnapshot(Date.now(),preferences);
   let dispatch=[],historyStatus='available',historyCoverage={status:'unavailable',wholeHistoryComplete:false};
   try{dispatch=readAssistantDispatchLog({day:snapshot.input.session.day});}catch{historyStatus='unavailable';}
-  let history=PUSH_LOG.filter(row=>row?.extra?.investmentAssistant).slice(0,100).map(row=>row.extra.investmentAssistant);
+  let history=PUSH_LOG.filter(row=>row?.extra?.investmentAssistant).slice(0,100).map(row=>PUSH_LOG.safeRecord(row.extra.investmentAssistant));
   try {
     const { history: archive } = storedAssistantDeliveryHistory();
     history=[...Object.values(archive.legacyIndex.entries),...archive.records].slice(-100).reverse().concat(history).slice(0,100);
@@ -15256,7 +14940,7 @@ function sharedMarketRead(kind,edit) {
   state.marketClock={day:today,trading:session.trading,openDay:session.openDay,nextOpenAt:require('./src/core/closing-card-snapshot').nextMarketOpenAt(session,d=>nextTradeDay(d+'T12:00:00'))};
   // The current request's permission projection is not part of the frozen
   // market snapshot. Both clients can reject a changed role before painting.
-  state.sessionRole=edit?'edit':'view';
+  state.sessionRole=edit?'edit':null;
   state.snapshotSchemaVersion=1;
   // Readiness belongs to the current runtime, not a frozen market card.
   if(edit){
@@ -15816,7 +15500,7 @@ function dashboardPushMeta(includePrivate = false) {
     measureSession,
     pushLast: includePrivate ? pushLast() : null,
     pushGov: pushGovStat(),
-    pushLog: includePrivate && Array.isArray(PUSH_LOG) ? PUSH_LOG : [],
+    pushLog: includePrivate && Array.isArray(PUSH_LOG) ? PUSH_LOG.map(row=>PUSH_LOG.safeRecord(row)) : [],
     appVersion: APP_VER
   };
 }
@@ -18142,8 +17826,8 @@ function ztRushScan() {
       const onReceipt = receipt => {
         const audit=receipt?.deliveryAudit;
         if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
-          audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
-        if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+          audit?.events?.some(event=>['accepted','unknown','rejected'].includes(event.gatewayStatus)))return;
+        if(audit?.attemptCount===0||(!audit&&receipt?.notSent===true))releaseMarks();
       };
       const queued = pushAll(`═══ ⚡ 冲板预警 ═══\n${line}\n距涨停处于原策略窗口；资金为供应商分类估计。封板仍需观察，仅提示不追单。`, false, recommendationSendOptions([s], { sentinelType:'rush',sentinelProof:proof,newsCoverageRequired:false, private: true, onReceipt }));
       if (queued === false) releaseMarks();
@@ -18282,8 +17966,8 @@ function surgeScan() {
     const onReceipt = receipt => {
       const audit=receipt?.deliveryAudit;
       if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
-        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
-      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+        audit?.events?.some(event=>['accepted','unknown','rejected'].includes(event.gatewayStatus)))return;
+      if(audit?.attemptCount===0||(!audit&&receipt?.notSent===true))releaseMarks();
     };
     const queued = pushAll(`═══ \u{1f680} 起涨哨兵 ═══\n${line}\n${basisText}距涨停尚有空间，仅观察不追单。`, false, recommendationSendOptions([s], { sentinelType:'surge',sentinelProof:proof,newsCoverageRequired:false, private: true, onReceipt }));
     if (queued === false) releaseMarks();
@@ -19052,17 +18736,8 @@ function buildDashboardState(_stEdit = false) {
       myrules: D.myrules || null,     // 用户的「十四条」选股体系：逐条判定 + 命中清单
       signals: D.signals.slice(0, 50),
       poolSize: D.candidatePool.length,
-      wecomReady: feishuReady(),
-      wecomInvalid: !!(D.config.feishuWebhook) && !feishuReady(),
-      // 当前生效的机器人（打码）——让人一眼看出"到底在用哪一个通道"，不用去找配置文件。
-      // ⚠️ 2026-10-07 修：这同一个键原先连着写了三遍（后写的覆盖先写的，值一样所以看不出问题，
-      //    但对象字面量里重复键是纯死代码，且改一处漏两处时会出现"改了没生效"）。
-      feishuMask: feishuMask(),
-      // 私密通道（验证码 + 持仓，只发本人）：打码地址 + 是否启用。
-      // 面板据此显示"私密通道：19e1****64f1 / 未配置"——没配就该明说，否则用户以为已经私密了。
       feishuSecMask: feishuSecMask(),
       feishuSecReady: feishuSecReady(),
-      mailReady: mailReady(),
       probThreshold: probThreshold(),
       // 推送节流器状态：让你看见"今天还剩多少名额"，而不是收到轰炸却不知道为什么。
       // ⛔ 2026-10-07：这一份原先内联在这里，而「📋 推送流水」那个弹窗想显示同样的东西 ——
@@ -19214,7 +18889,7 @@ function paperConditionalStore(){
 }
 function paperConditionalAuth(){
   return _paperConditionalAuth||(_paperConditionalAuth=require('./src/core/paper-conditional-authorization').createConditionalAuthorizer({
-    getAccess:()=>accessSecret,getMachineKey:machineKey,isCloud:()=>process.env.QD_CLOUD==='1',
+    getAccess:()=>accessSecret,getMachineKey:machineKey,
     liveSession:(principal,generation,expiresAt,now)=>[..._tokens].some(([token,expiry])=>expiry===expiresAt&&expiry>now&&
       devDigest(token)===principal&&_passwordOnlyEditSessions.get(token)===generation)
   }));
@@ -19225,10 +18900,10 @@ function readPaperPlanArchive(req,res,token){
     {active:()=>!res.destroyed&&isEditorReq(req,token)&&!isReplica()&&decisionCenterEnabled()});
 }
 function paperConditionalAuthorization(req,token,planId){
-  const credential=token||req.__tok||'',editor=isEditorReq(req,credential),local=isLocalReq(req);
+  const credential=token||req.__tok||'',editor=isEditorReq(req,credential);
   const bound=_editSessionDevices.get(credential);
   const direct=credential&&accessSecret?.devices?.[devDigest(credential)]?devDigest(credential):null;
-  return paperConditionalAuth().issue({planId,editor,local,deviceDigest:bound||direct,
+  return paperConditionalAuth().issue({planId,editor,deviceDigest:bound||direct,
     sessionToken:_passwordOnlyEditSessions.has(credential)?credential:'',sessionExpiresAt:_tokens.get(credential)||null});
 }
 function executePaperCenterPlan(input,plan,rules,decisions){
@@ -21449,11 +21124,11 @@ function startSelfWake() {
     } catch (e) {}
   };
   // kd 轮：副本叫醒线上改走 /api/heartbeat?role=replica，让线上记录本地副本心跳
-  const replicaPing = (base) => {
+  const replicaPing = (base, token) => {
     try {
       const u = new URL(base + '/api/heartbeat?role=replica');
       const mod = u.protocol === 'http:' ? require('http') : require('https');
-      const r = mod.get({ hostname: u.hostname, port: u.port || undefined, path: u.pathname + u.search, timeout: 20000, headers: { Connection: 'close' } }, res => { try { res.resume(); } catch (e) {} });
+      const r = mod.get({ hostname: u.hostname, port: u.port || undefined, path: u.pathname + u.search, timeout: 20000, headers: { Connection: 'close', 'X-QD-Token':token } }, res => { try { res.resume(); } catch (e) {} });
       r.on('error', () => {});
       r.on('timeout', () => { try { r.destroy(); } catch (e) {} });
     } catch (e) {}
@@ -21461,9 +21136,9 @@ function startSelfWake() {
   if (isReplica()) {
     const sc = (S.config && S.config.syncUpstream) || {};
     const UP = sc.url ? String(sc.url).replace(/\/+$/, '') : '';
-    if (sc.enabled && UP) {
-      setInterval(() => { replicaPing(UP); }, 3 * 60 * 1000);          // 每 3 分钟叫醒线上 + 心跳
-      setTimeout(() => { replicaPing(UP); }, 30 * 1000);                // 启动半分钟后先叫一次
+    if (sc.enabled && UP && sc.token) {
+      setInterval(() => { replicaPing(UP,sc.token); }, 3 * 60 * 1000);          // 每 3 分钟叫醒线上 + 心跳
+      setTimeout(() => { replicaPing(UP,sc.token); }, 30 * 1000);                // 启动半分钟后先叫一次
       console.log('[wake↑] 副本保活已启用：每 3 分钟叫醒线上 ' + UP);
     } else {
       console.log('[wake↑] 副本未配置 syncUpstream.url，无法叫醒线上（定时推送只能靠线上自身存活）');
@@ -23522,8 +23197,8 @@ async function scanPrePush() {
     const onReceipt=receipt=>{
       const audit=receipt?.deliveryAudit;
       if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
-        audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
-      if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+        audit?.events?.some(event=>['accepted','unknown','rejected'].includes(event.gatewayStatus)))return;
+      if(audit?.attemptCount===0||(!audit&&receipt?.notSent===true))releaseMarks();
     };
     // ⛔ 主推数字用融合概率（学后胜率），让用户看到的是"学完之后的数字"。
     const _fprob = x => (x._fz && x._fz.prob != null ? x._fz.prob : x.prob);
@@ -23719,8 +23394,8 @@ async function computeBuZhang() {
       const onReceipt=receipt=>{
         const audit=receipt?.deliveryAudit;
         if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
-          audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
-        if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')releaseMarks();
+          audit?.events?.some(event=>['accepted','unknown','rejected'].includes(event.gatewayStatus)))return;
+        if(audit?.attemptCount===0||(!audit&&receipt?.notSent===true))releaseMarks();
       };
       const w = x => x.mainInflow == null ? '待确认'
         : x.mainInflow >= 1e8 ? (x.mainInflow / 1e8).toFixed(1) + '亿'
@@ -24187,7 +23862,7 @@ async function init() {
       //       免得哪天改了标题文案、这条复盘悄悄变成会被闸门吃掉的消息。
       // ⛔⛔ 2026-10-08 修：用户要求"竞价推送、每日复盘、涨停分析全部发送到私密通道"。
       //    原来这些定时推送都走群机器人（shared），现在改为 opts.private=true 走私密机器人。
-      //    没配私密通道时自动退回群机器人（pushAll 内部逻辑），不会导致发不出去。
+      //    本人绑定或私密通道不可核验时记录未发送，不转发。
       // ⛔ 复盘空池保护（2026-10-27）：只推【今天】的复盘。沿用旧档（held/旧日期）或数据未就绪时，
       //    绝不把昨天的复盘冒充今天推，也绝不发"今日无涨停"的谎报 —— 等数据回来下个 tick 再推。
       if (reviewIsStale()) { console.log('[复盘] 复盘非当日/未就绪（日期 ' + ((S.review && S.review.date) || '无') + '），跳过本次推送'); return; }
@@ -24879,7 +24554,7 @@ async function init() {
       try {
         const httpsM = require('https');
         const cmd = await new Promise((resolve) => {
-          const rq = httpsM.get(_su.url.replace(/\/$/, '') + '/api/release/command?token=' + encodeURIComponent(_su.token), { timeout: 15000 }, (rs) => {
+          const rq = httpsM.get(_su.url.replace(/\/$/, '') + '/api/release/command', { timeout: 15000, headers: { 'X-QD-Token': _su.token } }, (rs) => {
             let d = ''; rs.on('data', c => d += c); rs.on('end', () => { try { resolve(JSON.parse(d)); } catch (e) { resolve(null); } });
           });
           rq.on('error', () => resolve(null));
@@ -25144,12 +24819,12 @@ async function init() {
       `本实例启动于 ${boot.getHours()}:${String(boot.getMinutes()).padStart(2, '0')}，现在 ${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}。\n` +
       `${recoveryText || '系统会继续周期性尝试自动补推；数据源持续未恢复时，也可在面板手动补发。'}\n（本告警每天每类只发一次）`,
       true, { private: true, onReceipt:receipt=>{
-        // Confirmed non-send may retry at the existing minute cadence. Unknown
-        // transport outcomes retain the reservation to avoid duplicate alerts.
+        // Release only a local veto. All transport outcomes, including an
+        // explicit rejection, keep the daily alert reservation.
         const audit=receipt?.deliveryAudit;
         if(receipt?.ok===true||receipt?.status==='unknown'||audit?.truncated===true||sendResultUnknown(receipt?.msg)||
-          audit?.events?.some(event=>['accepted','unknown'].includes(event.gatewayStatus)))return;
-        if(receipt?.notSent===true||receipt?.status==='rejected'||receipt?.ok===false&&typeof receipt.msg==='string')delete _healthAlerted[k];
+          audit?.events?.some(event=>['accepted','unknown','rejected'].includes(event.gatewayStatus)))return;
+        if(audit?.attemptCount===0||(!audit&&receipt?.notSent===true))delete _healthAlerted[k];
       } });
     if(queued===false)delete _healthAlerted[k];
   };
@@ -25359,22 +25034,6 @@ async function init() {
     } catch {}
   }, 30000);
 
-  // 只读设备连续 24 小时无有效访问自动撤销授权（自然时间，含周末和休市日）。
-// 已撤销的设备指纹同时进入 revoked 名单，防止旧令牌恢复授权。
-// 开发者设备不受此策略影响。
-  //    ⛔ 只挂定时器不挂启动链这条已经犯过三次（computeBreadth / klineBackfill /
-  //       scanTrendUniverse 都是血案）：新实例起来后若只等到半小时后的第一次轮询，
-  //       这半小时里过期的只读设备仍然能进，等于规则没生效。所以启动 60 秒先扫一遍。
-  const runViewIdleSweep = () => {
-    try {
-      // 设备安全撤权按连续自然时间执行，周末与休市日不能跳过。
-      const r = expireIdleViewDevices();
-      if (r.removed) console.log(`[view-idle] 已清理 ${r.removed} 台超过 ${r.idleMs / 3600000} 个自然小时未活跃的只读设备：${r.names.join('、')}`);
-    } catch (e) { console.error('[view-idle] 失败:', e && e.message); }
-  };
-  setTimeout(runViewIdleSweep, 60000);
-  setInterval(guard('view-idle', runViewIdleSweep), 30 * 60 * 1000);
-
   // 线上→本地 持仓回拉对账：手机删掉的票本机也要跟着消失（治「持仓总是删除不干净」）
   // ⛔ 启动链必须有（老规矩）：只挂定时器的话，副本刚起来的头 3 分钟里本机看到的
   //    仍是手机上早已删掉的旧票，用户第一眼就判定「又没删干净」。
@@ -25439,8 +25098,6 @@ const MIME = { '.json': 'application/json; charset=utf-8', '.html': 'text/html; 
 
 // ---------------- 实时推送通道（SSE）：大单流入/涨停候选一旦命中立刻推到面板，不等5秒轮询 ----------------
 const SSE = new Set();       // 所有在线页面
-const SSE_EDIT = new Set();  // 仅「开发者身份」的连接：私密事件（持仓）只推这一类，观看连接收不到
-// 在线设备台账：开发者端可以看到「谁正在看」，尤其是用观看密码进来的仅查看端 ID
 const SSE_CLIENTS = new Map();   // res -> { id, role, name, ua, ip, at, local }
 function _devUa(ua) {
   const s = String(ua || '');
@@ -25465,8 +25122,7 @@ function deviceList() {
   for (const m of best.values()) {
     out.push({ id: m.id, role: m.role, name: m.name || '', dev: _devUa(m.ua), ip: m.ip, at: m.at, ts: m.at, local: !!m.local });
   }
-  // 开发者排前面，其次按最近活跃
-  out.sort((a, b) => (a.role === b.role ? b.at - a.at : (a.role === 'edit' ? -1 : 1)));
+  out.sort((a,b)=>b.at-a.at);
   return out;
 }
 function _write(set, evt, data) {
@@ -25478,31 +25134,28 @@ function _write(set, evt, data) {
     // 每次广播前重新验证云端设备会话，避免撤权后直到下一次心跳前仍接收推送。
     // 对没有通过本路由登记的旧连接保守拒绝，避免越权。
     const meta = SSE_CLIENTS.get(res);
-    // 私密事件即使被错误地放入开发者集合，也不能发送给只读身份。
-    // 本地可信会话同样须符合该集合的角色要求。
-    if (!meta || (set === SSE_EDIT && meta.role !== 'edit') ||
-        (!meta.local && roleOf(meta.authToken, meta.authIp) !== meta.role)) {
-      SSE.delete(res); SSE_EDIT.delete(res); SSE_CLIENTS.delete(res);
+    if (meta?.role !== 'edit' || roleOf(meta.authToken, meta.authIp) !== 'edit') {
+      SSE.delete(res); SSE_CLIENTS.delete(res);
       try { res.end(); } catch {}
       continue;
     }
     try { res.write(payload); }
-    catch { SSE.delete(res); SSE_EDIT.delete(res); SSE_CLIENTS.delete(res); try { res.end(); } catch {} }
+    catch { SSE.delete(res); SSE_CLIENTS.delete(res); try { res.end(); } catch {} }
   }
 }
 // 设备撤权和短会话失效后同步清理已有 SSE，不等待下一次心跳或广播。
 function closeRevokedSseConnections() {
   let closed = 0;
   for (const [res, meta] of [...SSE_CLIENTS]) {
-    if (meta.local || roleOf(meta.authToken, meta.authIp) === meta.role) continue;
-    SSE.delete(res); SSE_EDIT.delete(res); SSE_CLIENTS.delete(res);
+    if (meta?.role === 'edit' && roleOf(meta.authToken, meta.authIp) === 'edit') continue;
+    SSE.delete(res); SSE_CLIENTS.delete(res);
     try { res.end(); } catch {}
     closed++;
   }
   return closed;
 }
 function sseSend(evt, data) { _write(SSE, evt, data); }
-function sseSendEdit(evt, data) { _write(SSE_EDIT, evt, data); }
+function sseSendEdit(evt, data) { _write(SSE, evt, data); }
 
 // ---------------- 我的持仓：录入 / 盯盘 / 风控加减仓 ----------------
 // 依赖在 SSE 与 pushAll 都已就绪后注入（pushAll 定义在下方，此处取函数引用会提升，安全）
@@ -25556,7 +25209,7 @@ function authCodeAccountBinding() {
   userConfigStore.verify();
   const channel = feishuChannel('private');
   return privateOtp.hash('authorization-code', accessSecret?.hash, accessSecret?.gen,
-    accessSecret?.view?.hash, accessSecret?.view?.gen, phoneStore()?.hash,
+    phoneStore()?.hash,
     channel.id, channel.secret, channel.revision);
 }
 function currentAuthCode(code) {
@@ -25593,7 +25246,6 @@ function groupByIp(items) {
     return {
       ip, n: list.length,
       edit: list.filter(x => x.role === 'edit').length,
-      view: list.filter(x => x.role === 'view').length,
       last: Math.max(0, ...list.map(x => x.ts || 0)),
       names: [...new Set(list.map(x => x.name || '未命名设备'))].slice(0, 3),
       items: list
@@ -25666,6 +25318,7 @@ const _httpBootstrap = createDashboardServer({
       });
       const syncManualResearch=manualResearchProjection();
       const notifyResearch=require('./src/research/shortline-notice-scheduler').createShortlineNoticeScheduler({
+        sendPrivate:(text,options)=>pushAll(text,false,options),
         readConfiguration:researchNoticeConfiguration,
         root:shortlineResearchDir(),getMarketSession:marketDisplaySession,isPrimary:researchPrimary,
         runJob:require('./src/server/research-workspace-job').runWorkspaceJob});
@@ -25676,7 +25329,7 @@ const _httpBootstrap = createDashboardServer({
         const closedDay=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
         sharedDabanke(session,closedDay);
         if(session.trading)sessionAuctionDisplay(session,closedDay,marketRecovery().display());
-        void notifyResearch().catch(()=>console.error('[shortline] 网页通知将在下轮重试'));
+        void notifyResearch().catch(()=>console.error('[shortline] 研究通知未完成，请核对站内记录'));
         void marketRecovery().tick().catch(()=>{});
         syncManualResearch().catch(()=>console.error('[shortline] 人工执行记录待下次同步'));
         if(session.trading){
@@ -25707,7 +25360,7 @@ _httpBootstrap.server.on('error', e => {
 });
 
 
-// ---------------- 开发者锁：改源码/改配置/清盘前必须验证密码 ----------------
+// ---------------- 所有者锁：改源码/改配置/清盘前必须验证密码 ----------------
 // 密码只用 scrypt 派生 + 加盐哈希保存在 access.json，绝不存明文；校验用 timingSafeEqual 防时序探测
 const ACCESS_FILE = userSettingsFile(__dirname, 'access.json');
 const crypto = require('crypto');
@@ -25724,28 +25377,19 @@ function saveAccessOrRestore(previousAccess) {
   return false;
 }
 
-// ── 双密码体系 ──
-// ① 开发者密码(edit)：本机 + 验证过该密码的设备 → 可编辑（改源码/改配置/清模拟盘/管理持仓/管理设备授权）
-// ② 观看密码(view)  ：任意设备验证一次即可长期只读，只能看行情，不能改任何东西，也看不到「我的持仓」
-// 两套密码各自独立加盐哈希，互不影响；会话令牌与长期设备令牌也都按角色分池。
-const _tokens = new Map();   // 开发者会话 token -> 过期时间戳（60 分钟）
-const _editSessionDevices = new Map(); // 开发者短会话 -> 授权设备摘要
-const _passwordOnlyEditSessions = new Map(); // 仅设置/改密例外：一小时且受口令世代约束
-const _vtokens = new Map();  // 观看者会话 token -> 过期时间戳（12 小时，观看不必频繁重输）
-const _viewSessionDevices = new Map(); // 只读短会话 -> 授权设备摘要；旧版无绑定会话保守失效
+// ── 所有者会话 ──
+// The established wire role "edit" belongs only to the owner. Bootstrap and
+// password changes can provide a generation-bound one-hour recovery session.
+const _tokens = new Map();
+const _editSessionDevices = new Map();
+const _passwordOnlyEditSessions = new Map();
 function hashPwd(pwd, salt) {
   return crypto.scryptSync(String(pwd), salt, 32).toString('hex');
 }
 // 设备令牌摘要：只存 sha256，不落明文，泄露文件也无法反推凭证
 const devDigest = dt => crypto.createHash('sha256').update(String(dt)).digest('hex');
-// ── 设备令牌「自证签名」：根治「改一次版就要重新登录一次」──────────────────────
-// 痛点：每次改版发布都会把 access.json 随包覆盖到线上，文件里记的设备摘要被冲掉，
-//       于是已授权的电脑/手机立刻变成陌生设备，被迫重新输一次口令。
-// 方案：令牌自带 HMAC 签名，服务端不查 access.json 也能验真；access.json 只负责
-//       「面板展示 + 手动撤销」。换包、换版本、换 IP 都不影响已授权设备继续免密。
-// 撤销仍然有效：撤销时把摘要记进 revoked 名单，验签通过还要再过一次名单。
-// u 版 H2：签名密钥不再写死在源码里 —— 源码会上 Gitee / 随源码包外发，
-//       密钥若在源码里，拿到源码即可离线伪造任意设备令牌，整个门禁形同虚设。
+// Owner device credentials require both an authentic signature and an
+// authorized device record. A signature alone cannot recreate revoked access.
 // 新方案：密钥优先取环境变量 QD_MACHINE_KEY，其次取 access.json.machineKey
 //       （首次用到时随机生成并随 access.json 落盘；该文件不进发布包、不入库）。
 // ⚠️ 与旧硬编码密钥彻底切割：旧密钥签发的设备令牌全部失效，各设备需重新登录一次。
@@ -25780,7 +25424,7 @@ function srcPkgCard(v) {
     '版本：' + (v.ver || '-') + '\n' +
     '文件：' + (v.name || '-') + '（' + (v.size / 1048576).toFixed(2) + ' MB）\n' +
     '时间：' + (v.time || '-') + '\n' +
-    '👇 点开即可下载（链接带随机令牌，不外传就没人能下）\n' + srcPkgUrl(v.token) + '\n' +
+    '请在本人已登录的授权设备下载，链接本身不授予访问权限。\n' + srcPkgUrl(v.token) + '\n' +
     '（本条只发你的私密机器人，群里没有；上传文件仍须按原发布流程完成凭据与业务数据检查）';
 }
 // 落盘 + 只推私密通道。返回 { ok, sent, url }
@@ -25861,7 +25505,7 @@ async function srcPkgShip(b64, ver, name, authorized) {
     return {ok:true,sent:true,url:srcPkgUrl(token),gatewayStatus:'accepted',receiverConfirmed:false};
   }
   if(r?.ok===false&&r.status==='rejected'){
-    if(reservationDay===todayStr()&&_modDay.day===reservationDay)modDayRelease('srcpkg');
+    if(r.notSent===true && reservationDay===todayStr()&&_modDay.day===reservationDay)modDayRelease('srcpkg');
     pushLog('❌ 源码包发送失败',card,{channel:'飞书·私密',detail:'rejected',receiverConfirmed:false,
       error:'网关明确拒绝或发送前审核未通过'});
     return {ok:true,sent:false,url:srcPkgUrl(token),gatewayStatus:'rejected',receiverConfirmed:false,
@@ -25872,46 +25516,29 @@ async function srcPkgShip(b64, ver, name, authorized) {
   return {ok:true,sent:false,url:srcPkgUrl(token),gatewayStatus:'unknown',receiverConfirmed:false,
     note:'发送结果未知，保留本日预留且不自动重发；请核对飞书实际消息'};
 }
-// ── 设备令牌「世代号」：口令每重设一次 +1，所有旧令牌立即失效 ────────────────
-// ⚠️ 为什么必须有这个：自证令牌只校验 HMAC 签名（密钥是 machineKey，不随口令变化）。
-//    于是「重设观看密码」只清了 devices 台账，已经签发到别人浏览器 localStorage 里的
-//    旧只读令牌照样能通过签名验证 → 换口令后老设备照样直接进，连确认页都不用经过。
-//    （2026-09-27 用户实测反馈：换过口令了，朋友那边仍能登录。）
-//    把世代号编进令牌本体 + 签名，验证时与当前世代比对，不一致即作废。
-function _devGen(role) {
-  if (role === 'view') return Number((viewStore() && viewStore().gen) || 0);
-  return Number((accessSecret && accessSecret.gen) || 0);
+// 口令世代、签名、撤销状态和所有者设备登记共同生效。
+function _devGen() {
+  return Number(accessSecret?.gen ?? 0);
 }
-function _devGenBump(role) {
-  if (role === 'view') { const s = viewStore(); return s ? (s.gen = Number(s.gen || 0) + 1) : 0; }
-  accessSecret.gen = Number((accessSecret && accessSecret.gen) || 0) + 1;
-  return accessSecret.gen;
+function _devGenBump() {
+  const next = _devGen()+1;
+  if (!Number.isSafeInteger(next) || next < 1) throw Error('设备授权世代无效');
+  return next;
 }
 function mkDeviceToken(role) {
-  const head = role === 'view' ? 'v' : 'e';
-  const r = crypto.randomBytes(32).toString('hex');
-  const body = head + _devGen(role) + '_' + r;
+  if (role !== 'edit') throw Error('仅支持所有者设备');
+  const gen = _devGen();
+  if (!Number.isSafeInteger(gen) || gen < 0) throw Error('设备授权世代无效');
+  const body = 'e' + gen + '_' + crypto.randomBytes(32).toString('hex');
   return body + '.' + _hmac(body).slice(0, 24);
 }
-// 返回 'edit' / 'view' / null（null 表示不是新版自证令牌，走老的 access.json 摘要匹配）
 function verifyDeviceToken(t) {
   try {
-    if (typeof t !== 'string') return null;
-    const i = t.indexOf('.');
-    if (i < 10) return null;
-    const body = t.slice(0, i), sig = t.slice(i + 1);
-    if (_hmac(body).slice(0, 24) !== sig) return null;   // 签名都不对 → 伪造
-    const head = body[0];
-    if (head !== 'e' && head !== 'v') return null;
-    const u = body.indexOf('_');
-    // 旧格式 'v'+64hex 没有下划线 → 视作第 0 代；口令一旦重设过，世代不符即失效
-    const hex = u > 0 ? body.slice(u + 1) : body.slice(1);
-    const gen = u > 0 ? Number(body.slice(1, u)) : 0;
-    if (!Number.isFinite(gen)) return null;
-    if (!/^[0-9a-f]{64}$/.test(hex)) return null;
-    const role = head === 'v' ? 'view' : 'edit';
-    if (gen !== _devGen(role)) return null;              // 口令已重设 → 旧令牌作废
-    return role;
+    if (typeof t !== 'string' || !hasDev()) return null;
+    const parts = /^(e(?:(0|[1-9]\d*)_)?[a-f0-9]{64})\.([a-f0-9]{24})$/.exec(t);
+    if (!parts || Number(parts[2] || 0) !== _devGen()) return null;
+    const expected = Buffer.from(_hmac(parts[1]).slice(0, 24), 'hex');
+    return crypto.timingSafeEqual(expected, Buffer.from(parts[3], 'hex')) ? 'edit' : null;
   } catch { return null; }
 }
 const _revokedBag = () => (accessSecret.revoked = accessSecret.revoked || {});
@@ -25927,84 +25554,50 @@ const _revokedBag = () => (accessSecret.revoked = accessSecret.revoked || {});
 //    一律视为永久撤销，不因为这次改动把历史撤销记录放回活人。
 const DEVICE_GRACE_MS = 24 * 3600000;
 const isRevoked = t => {
-  const b = accessSecret && accessSecret.revoked;
-  if (!b) return false;
-  const r = b[devDigest(t)];
-  if (!r) return false;
-  const gu = (r && typeof r === 'object') ? Number(r.graceUntil) || 0 : 0;
-  if (gu && gu > Date.now()) return false;   // 宽限期内：这台设备刚重签过，旧令牌还没到期
-  return true;
+  const bag = accessSecret?.revoked;
+  const digest = devDigest(t);
+  return !!bag && Object.hasOwn(bag, digest) && !inDeviceGrace(digest);
 };
-// 该摘要是否处在「重登宽限期」（touchDevice 用来决定「要不要补一条马上会消失的占位」）
 function inDeviceGrace(digest) {
-  const b = accessSecret && accessSecret.revoked;
-  const r = b && b[digest];
-  const gu = (r && typeof r === 'object') ? Number(r.graceUntil) || 0 : 0;
-  return !!(gu && gu > Date.now());
+  const entry = accessSecret?.revoked?.[digest];
+  if (!entry || typeof entry !== 'object' ||
+      (Object.hasOwn(entry,'role') && entry.role !== 'edit')) return false;
+  const now = Date.now(), until = entry.graceUntil;
+  return Number.isSafeInteger(now) && Number.isSafeInteger(until) &&
+    until > now && until <= now + DEVICE_GRACE_MS;
 }
-// 用到令牌时顺手刷新这条设备记录的 IP / 活跃时间：同一台电脑换网络只更新不新增，
-// 面板里永远只看到一条「这台电脑」，且 access.json 被发布覆盖后能自动把自己补回来。
+// Touch only an existing owner record. Missing devices must be authorized again.
 const _devTouch = new Map();
 function touchDevice(t, role, ip) {
+  if (role !== 'edit') return;
   try {
-    const bag = role === 'view' ? (viewStore() && viewStore().devices) : (accessSecret && accessSecret.devices);
-    if (!bag) return;
-    const d = devDigest(t);
-    // ⛔ #291：宽限期内的令牌什么都不做 —— 它 24 小时后必然作废，补一条占位等于让台账
-    //    凭空多一条随时会消失的幽灵。⛔ 判据必须放在清旧占位**之前**：先清后 return
-    //    会白白清掉同 IP 另一条占位（那条可能是真在用的自动恢复记录）。
-    if (inDeviceGrace(d)) return;
-    const last = _devTouch.get(d) || 0;
-    if (Date.now() - last < 300000) return;          // 5 分钟内不重复写盘
+    const d = devDigest(t), record = accessSecret?.devices?.[d];
+    if (record?.role !== 'edit' || Date.now() - (_devTouch.get(d) || 0) < 300000) return;
     const previousAccess = structuredClone(accessSecret);
-    if (!bag[d]) {
-      // ⛔ 2026-10-07 修（本轮角度：不看代码看事实 —— 从线上真实运行数据反查）：
-      //    线上台账 19 条里有 9 条是「已授权设备（自动恢复）」占位，占了大半壁江山。
-      //    成因：用口令登录每次都会签一枚**新令牌** → 令牌不同 → 摘要不同 → 补一条新记录；
-      //    而这类占位**不带 fp**，没有指纹可归并，于是一天发十几版就堆十几条。
-      //    用户看面板上一长串"设备"，其实真正能登录的只有手机 + 电脑两台 ——
-      //    （2026-10-03 用户就问过："那些 N 台都是我的吗"）。
-      //    没有 fp 时用 IP 兜底：同一 IP + 同一角色只留最新那一条。
-      // ⛔⛔ go 轮 F3 根治第二处：原来只有 ip 非空才去重 —— 空 ip 的占位永远不去重，
-      //    台账照涨不止（19 条里 9 条是这种占位，2026-10-07 线上实测）。
-      //    占位记录没有 fp、无法归并到物理设备，**无界增长比"可能把两个空 ip 占位并成一条"严重得多"**：
-      //    合并只让面板少一行 cosmetic 记录，令牌本身仍然有效；不合并则每发一版堆几条。
-      //    现在 ip 为空也按 (ip, role) 去重，同角色最多留 1 条占位。
-      for (const k of Object.keys(bag)) {
-        const v2 = bag[k];
-        if (v2 && v2.restored && !v2.fp && (v2.ip || '') === (ip || '') && (v2.role || role) === role) delete bag[k];
-      }
-      // ⛔ #291：宽限期内的令牌已在上方提前 return（不补占位、不动台账）。
-      bag[d] = { name: '已授权设备（自动恢复）', ip: ip || '', role, at: new Date().toLocaleString('zh-CN'), ts: Date.now(), restored: true };
-    }
-    else { bag[d].ts = Date.now(); bag[d].at = new Date().toLocaleString('zh-CN'); if (ip) bag[d].ip = ip; }
+    record.ts = Date.now();
+    record.at = new Date().toLocaleString('zh-CN');
+    if (ip) record.ip = ip;
     if (saveAccessOrRestore(previousAccess)) _devTouch.set(d, Date.now());
-  } catch (e) {
-    // ⛔ 2026-10-06 修：设备台账写盘失败被静默吞掉 → 撤销过的设备可能"复活"、
-    //    只读过期清理不生效，而面板台账看起来一切正常。至少留一行日志。
-    console.error('[lock] 设备台账更新失败:', (e && e.message) || e);
-  }
+  } catch { console.error('[lock] 设备台账更新失败'); }
 }
-const viewStore = () => (accessSecret && accessSecret.view) || null;
-const hasView = () => !!(viewStore() && viewStore().salt && viewStore().hash);
 const hasDev = () => !!(accessSecret && accessSecret.salt && accessSecret.hash);
 
 // ── 启动时自动清理设备台账（hz 轮）：用户「一台电脑一部手机，怎么那么多记录」
 //   ① 删除 restored 且无 fp 的恢复占位；有真实 fp 的恢复记录不按名称撤销
 //   ② 只清服务端隔离模式签发的验收标记；用户自取名称/指纹前缀均不足以撤权
-//   ③ 同 fp 的设备只保留最新一条（edit 与 view 分别处理）
+//   ③ 同 fp 的所有者设备只保留最新一条
 //   ④ 保留 FPUBLISH01 / FPUB_SYNC02 等系统同步身份（fp 白名单）
 //   ⛔ 不删有 fp 的真实用户设备，只清垃圾；同 fp 去重已保「一台设备一条记录」。
-const SYSTEM_FP = new Set(['FPUBLISH01', 'FPUB_SYNC02', 'FPUBHPROBEX', 'FPUBVERIFY01', 'FPUBVERIFY02', 'FRESTORE01', 'VERIFY_HR']);
+const SYSTEM_FP = new Set(require('./src/core/maintenance-fingerprints'));
 function compactDeviceRegistry() {
   try {
-    if (!accessSecret) return { edit: 0, view: 0 };
+    if (!accessSecret) return { edit: 0 };
     const previousAccess = structuredClone(accessSecret);
-    let removedEdit = 0, removedView = 0;
-    const before = {edit:Object.keys(accessSecret.devices || {}).length,view:Object.keys(accessSecret.view?.devices || {}).length};
+    let removedEdit = 0;
+    const before = Object.keys(accessSecret.devices || {}).length;
     const causes={restored:0,acceptance:0,duplicate:0};
     const _rev = _revokedBag();
-    function cleanBag(bag, role) {
+    function cleanBag(bag) {
       if (!bag || !bag.devices) return 0;
       let n = 0;
       const devs = bag.devices;
@@ -26022,7 +25615,7 @@ function compactDeviceRegistry() {
         }
       }
       // ② 同 fp 去重：只保留最新一条（系统 fp 除外，它们已由 issueDevice 自维护）
-      const byFp = {};
+      const byFp = Object.create(null);
       for (const k of Object.keys(devs)) {
         const v = devs[k];
         if (!v || !v.fp) continue;
@@ -26038,130 +25631,24 @@ function compactDeviceRegistry() {
           delete devs[k];
           // ⛔ #291：同 fp 去重也是「同一台物理设备」，同样给 24 小时宽限 ——
           //    启动清理发生在每次重启/发版后，若当场踢死，用户刚发布完就被登出。
-          if (!_rev[k]) _rev[k] = { at: new Date().toLocaleString('zh-CN'), reason: '启动清理:同fp去重(24h 宽限)', fp: v.fp, graceUntil: Date.now() + DEVICE_GRACE_MS };
+          if (!_rev[k]) _rev[k] = { at: new Date().toLocaleString('zh-CN'), reason: '启动清理:同fp去重(24h 宽限)', fp: v.fp, role: 'edit', graceUntil: Date.now() + DEVICE_GRACE_MS };
           n++;
         }
       }
       return n;
     }
-    removedEdit = cleanBag(accessSecret, 'edit');
-    removedView = cleanBag(accessSecret.view, 'view');
-    if (removedEdit + removedView > 0) {
-      if (!saveAccessOrRestore(previousAccess)) return { edit: 0, view: 0 };
-      console.log(`[device] 启动清理完成: edit ${removedEdit} 条, view ${removedView} 条; before ${before.edit}/${before.view}, after ${Object.keys(accessSecret.devices || {}).length}/${Object.keys(accessSecret.view?.devices || {}).length}; restored ${causes.restored}, isolated ${causes.acceptance}, duplicate ${causes.duplicate}`);
+    removedEdit = cleanBag(accessSecret);
+    if (removedEdit > 0) {
+      if (!saveAccessOrRestore(previousAccess)) return { edit: 0 };
+      console.log(`[device] 启动清理完成: edit ${removedEdit} 条; before ${before}, after ${Object.keys(accessSecret.devices || {}).length}; restored ${causes.restored}, isolated ${causes.acceptance}, duplicate ${causes.duplicate}`);
     }
-    return { edit: removedEdit, view: removedView };
+    return { edit: removedEdit };
   } catch (e) {
     console.error('[device] 启动清理失败:', e && e.message);
-    return { edit: 0, view: 0 };
+    return { edit: 0 };
   }
 }
 
-// ── 只读设备「24 小时没露面」自动过期（2026-10-03 用户要求）───────────────
-// 语义澄清：台账里的 ts 会在每次带令牌访问时被 touchDevice 刷新，所以"没露面"
-//   = 24 小时内没有任何一次有效访问。天天在看的人不会被误伤，丢在一边没人用的才到期。
-// 到期后：① 从只读台账删除 ② 写进 revoked 名单 ③ 该设备再拿正确只读密码登录时，
-//   _viewFpApproved 查不到它的指纹 → 重新走「向开发者申请 → 开发者放行」那一套
-//   （正是用户要的"要再次向开发者申请"）。
-// ⛔ 必须写 revoked：自证令牌验真根本不查设备台账，只删台账的话旧令牌一来
-//    touchDevice 会把它原样"摸"回台账，过期清理等于白做（抄这里所有手写清理的经验）。
-// 可配：面板「🛠 工具 → 推送时段」里的 viewIdleHours（CFG_SET），缺省 24；填 0/非法值也按 24 走。
-function viewIdleMs() {
-  const h = Number(cfgSetOf('viewIdleHours'));
-  return (h > 0 ? h : 24) * 3600000;
-}
-// ── 休市日（周末 / 法定假日）不计时（2026-10-03 用户要求「节假日除外」）──────
-// ⛔ 千万别只做"假日当天跳过扫描"：长假一结束，所有人的只读设备会在开盘那一瞬间
-//    被判成"好几天没露面"而集体过期 —— 等于把假期的账算到用户头上。
-//    正解：只累计【交易日】里的时长，把 fromTs→now 之间落在休市日的那段时间从
-//    "不活跃时长"里扣掉。例：周五 20:00 最后一次访问 → 周一 10:00，跨了周六周日，
-//    计 14 小时而不是 62 小时；国庆 8 天长假结束后回来，每个人只按"假前有几天没上线"算。
-// ⛔ 必须按【自然日切片】累加，不能只扣掉"中间夹着的整段休市日"：
-//    首日（Last seen 那天）和末日（今天）都只有一部分在区间里，这两段同样要判是不是交易日 ——
-//    国庆最后一天 10/7 是休市日，但它的 00:00→20:00 落在区间内，老写法照单全收，
-//    于假期的账还是混进来了一截。头尾两天漏判 = 扣不干净。
-// ⚠️ 2026 调休补班日（9/20、10/10 等）全部落在周末、交易所周末休市 → 不算交易日；
-//    故"9/25 周五 → 9/28 周一"是干净周末（中间周日是普通周末休市，非补班开市）。
-function tradeIdleMs(fromTs, now, tradeFn) {
-  const toTrade = tradeFn || isTradeDay;
-  const DAY = 86400000;
-  if (!(now > fromTs)) return 0;
-  const end = new Date(now); end.setHours(0, 0, 0, 0);
-  const cur = new Date(fromTs); cur.setHours(0, 0, 0, 0);
-  let ms = 0, guard = 0;
-  while (cur.getTime() <= end.getTime() && guard++ < 400) {
-    const dayStart = cur.getTime(), dayEnd = dayStart + DAY;
-    const a = Math.max(fromTs, dayStart), b = Math.min(now, dayEnd);
-    if (b > a) {
-      try { if (toTrade(cur)) ms += (b - a); } catch (e) { break; }
-    }
-    cur.setTime(dayEnd);
-  }
-  // 跨度超过 400 天（基本不可能：真人有这种休眠早该清了）→ 不再折算，按原始时长处理
-  if (guard >= 400) return Math.max(0, now - fromTs);
-  return Math.max(0, ms);
-}
-// ── #291：还要「剩几个交易日」才被清（面板要能提前说，而不是某天突然被登出）──────
-// tradeIdleMs 算的是「已经消耗掉多少个交易日的时长」，这里反过来算「还剩多少个交易日」。
-// ⛔ 必须用同一个 toTrade 口径（默认 isTradeDay）—— 一个按交易日、一个按自然日，
-//    面板说「还剩 1 个交易日」而清理按自然日提前动手，就是"说的和做的不一样"。
-// ⛔ 边界：预算已耗尽返回 0（不是负数是 null —— 「已过期」和「判不出」两回事）。
-//    今天已过去的那部分不计入（按整日保守估计），文案上写「约」。
-function tradeDaysLeft(fromTs, now, budgetMs, tradeFn) {
-  const toTrade = tradeFn || isTradeDay;
-  const left = Number(budgetMs) - tradeIdleMs(fromTs, now, toTrade);
-  if (!(left > 0)) return 0;
-  const DAY = 86400000;
-  let acc = 0, days = 0;
-  const cur = new Date(now); cur.setHours(0, 0, 0, 0);
-  for (let g = 0; g < 400 && acc < left; g++) {
-    const d = new Date(cur.getTime() + g * DAY);
-    let isT = false;
-    try { isT = toTrade(d); } catch (e) { isT = false; }
-    if (isT) { acc += DAY; days++; }
-  }
-  return days;
-}
-// 默认以连续自然时间判断；opts 仅供兼容历史测试，不影响生产默认行为。
-function viewIdleKeys(devs, now, idleMs, opts) {
-  const out = [];
-  if (!devs || typeof devs !== 'object') return out;
-  for (const k of Object.keys(devs)) {
-    const last = Number((devs[k] || {}).ts || 0);
-    if (!Number.isFinite(last) || last <= 0) continue;
-    if (now - last >= idleMs) out.push(k);
-  }
-  return out;
-}
-function expireIdleViewDevices(now, opts) {
-  const vs = viewStore();
-  const idleMs = viewIdleMs();
-  if (!vs || !vs.devices) return { removed: 0, names: [], idleMs };
-  const keys = viewIdleKeys(vs.devices, Number(now) || Date.now(), idleMs, opts);
-  const rev = _revokedBag();
-  const names = [];
-  const previousDevices = new Map(keys.map(k => [k, vs.devices[k]]));
-  const previousRevocations = new Map(keys.filter(k => Object.hasOwn(rev, k)).map(k => [k, rev[k]]));
-  for (const k of keys) {
-    names.push(String(((vs.devices[k]) || {}).name || '只读设备'));
-    delete vs.devices[k];
-    rev[k] = Date.now();
-  }
-  // 仅撤销这些设备对应的只读短会话；旧版无设备绑定的短会话保守失效。
-  if (keys.length) {
-    if (!saveAccess()) {
-      for (const [key, value] of previousDevices) {
-        vs.devices[key] = value;
-        if (previousRevocations.has(key)) rev[key] = previousRevocations.get(key);
-        else delete rev[key];
-      }
-      return { removed: 0, names: [], idleMs };
-    }
-    revokeViewSessionsForDevices(keys);
-    closeRevokedSseConnections();
-  }
-  return { removed: keys.length, names, idleMs };
-}
 function revokeEditSessionsForDevices(digests) {
   const removed = new Set(digests);
   for (const token of _tokens.keys()) {
@@ -26171,33 +25658,22 @@ function revokeEditSessionsForDevices(digests) {
     }
   }
 }
-function revokeViewSessionsForDevices(digests) {
-  const removed = new Set(digests);
-  for (const token of _vtokens.keys()) {
-    const bound = _viewSessionDevices.get(token);
-    if (!bound || removed.has(bound)) { _vtokens.delete(token); _viewSessionDevices.delete(token); }
-  }
-}
 function issueToken(role, deviceToken, { passwordOnly = false } = {}) {
+  if (role !== 'edit') throw Error('仅支持所有者会话');
+  if (!deviceToken && !passwordOnly) throw Error('所有者会话必须绑定授权设备');
   const t = crypto.randomBytes(24).toString('hex');
-  if (role === 'view') {
-    _vtokens.set(t, Date.now() + 12 * 60 * 60 * 1000);
-    if (deviceToken) _viewSessionDevices.set(t, devDigest(deviceToken));
-  } else {
-    if (!deviceToken && !passwordOnly) throw Error('开发者会话必须绑定授权设备');
-    _tokens.set(t, Date.now() + 60 * 60 * 1000);
-    if (deviceToken) _editSessionDevices.set(t, devDigest(deviceToken));
-    else _passwordOnlyEditSessions.set(t, Number(accessSecret && accessSecret.gen) || 0);
-  }
+  _tokens.set(t, Date.now() + 60 * 60 * 1000);
+  if (deviceToken) _editSessionDevices.set(t, devDigest(deviceToken));
+  else _passwordOnlyEditSessions.set(t, _devGen());
   return t;
 }
-// 长期设备令牌：一次验证，该设备之后自动免密（可在面板按角色查看/撤销）
+// 长期设备令牌：每台设备独立登记，均属于同一所有者。
 // fp = 浏览器侧的本机指纹：同一次安装只认一个 fp，重复登录只更新那一条，
 //      不再像旧版那样每解锁一次就堆一条新记录（用户看到的「已授权设备太多了」就是这么来的）。
 function issueDevice(meta, role) {
   const dt = mkDeviceToken(role);
   const previousAccess = structuredClone(accessSecret);
-  const bag = role === 'view' ? (accessSecret.view = accessSecret.view || {}) : accessSecret;
+  const bag = accessSecret;
   if (!bag.devices) bag.devices = {};
   const fp = (meta && meta.fp) ? String(meta.fp).slice(0, 40) : '';
   if (fp) {
@@ -26223,7 +25699,7 @@ function issueDevice(meta, role) {
         //       人工撤销 / 一键清理仍然当场生效（见 /api/lock/revoke 与 prune）。
         //       ⛔ 词条写成对象并带 graceUntil，isRevoked 才判得出「到期」；
         //          老格式一律按永久撤销，不把历史撤销记录放回活人。
-        if (!_rev[k]) _rev[k] = { at: new Date().toLocaleString('zh-CN'), reason: '同一设备(fp)重新签发，旧令牌 24 小时宽限后作废', fp, graceUntil: Date.now() + DEVICE_GRACE_MS };
+        if (!_rev[k]) _rev[k] = { at: new Date().toLocaleString('zh-CN'), reason: '同一设备(fp)重新签发，旧令牌 24 小时宽限后作废', fp, role: 'edit', graceUntil: Date.now() + DEVICE_GRACE_MS };
       }
     }
     // ⛔ hz 轮补漏：同一设备之前用旧令牌走过 touchDevice → 创建了不带 fp 的 restored 占位，
@@ -26242,75 +25718,71 @@ function issueDevice(meta, role) {
     at: new Date().toLocaleString('zh-CN'), ts: Date.now(),
     fp: fp || undefined,
     ...(process.env.V6_ISOLATED_BOOT_SMOKE === '1' && /^FAYO_QA_[A-Z0-9_-]{1,25}$/.test(fp) ? {acceptance:{schemaVersion:1,kind:'isolated-fixture',fp}} : {}),
-    role: role === 'view' ? 'view' : 'edit'  // 面板据此区分「开发者登录 / 只读登录」
+    role: 'edit'
   };
   if (!saveAccessOrRestore(previousAccess)) throw new Error('授权设备登记保存失败，请检查私有卷后重试');
   return dt;
 }
-// 令牌 → 角色：'edit' 可编辑 / 'view' 只读 / null 无效
-// ip 可选：带上就把这次访问的 IP 记回设备台账（同一个电脑换网络只更新 IP，不新增记录）
-function roleOf(t, ip) {
-  if (!t) return null;
-  const exp = _tokens.get(t);
-  if (exp) {
-    const digest = _editSessionDevices.get(t);
-    const passwordOnly = _passwordOnlyEditSessions.has(t) &&
-      _passwordOnlyEditSessions.get(t) === (Number(accessSecret && accessSecret.gen) || 0);
-    const record = digest && accessSecret && accessSecret.devices && accessSecret.devices[digest];
-    if (Date.now() > exp || (!digest && !passwordOnly) || (digest && (!record || record.role === 'view'))) {
-      _tokens.delete(t); _editSessionDevices.delete(t); _passwordOnlyEditSessions.delete(t); return null;
-    }
-    return 'edit';
-  }
-  const vexp = _vtokens.get(t);
-  if (vexp) {
-    if (Date.now() > vexp) { _vtokens.delete(t); _viewSessionDevices.delete(t); return null; }
-    const digest = _viewSessionDevices.get(t);
-    // 旧版无设备绑定的短期会话不可绕过设备撤权；要求重新登录并绑定设备。
-    if (!digest) { _vtokens.delete(t); _viewSessionDevices.delete(t); return null; }
-    const record = viewStore().devices[digest];
-    if (!record || viewIdleKeys({ [digest]: record }, Date.now(), viewIdleMs()).length) {
-      _vtokens.delete(t); _viewSessionDevices.delete(t); return null;
-    }
-    return 'view';
-  }
-  // ① 自证令牌：不依赖 access.json，改版重新发布后依然有效
-  const selfRole = verifyDeviceToken(t);
-  if (selfRole) {
-    if (isRevoked(t)) return null;      // 手动撤销过 → 立刻失效
-    // 定时清理有间隔：只读令牌每次使用前也必须检查是否已满 24 小时。
-    // 先撤销再 touchDevice，避免访问动作把过期时间戳刷新后“复活”。
-    if (selfRole === 'view') {
-      const vs = viewStore();
-      const digest = devDigest(t);
-      const record = vs && vs.devices && vs.devices[digest];
-      // 只读自证令牌必须同时存在于持久化授权台账；被清理或缺失的记录不得自动补回。
-      // 仅保留同指纹重签发的显式宽限令牌（它已在撤销台账中标明到期时间）。
-      if (!record && !inDeviceGrace(digest)) return null;
-      if (record && viewIdleKeys({ [digest]: record }, Date.now(), viewIdleMs()).length) {
-        expireIdleViewDevices(Date.now());
-        return null;
-      }
-    }
-    touchDevice(t, selfRole, ip || ''); // 顺手补回台账 / 刷新 IP 与活跃时间
-    return selfRole;
-  }
-  // ② 兼容老令牌（纯 64 位 hex，只存在 access.json 里）
-  if (accessSecret && accessSecret.devices && accessSecret.devices[devDigest(t)]) return 'edit';
-  if (accessSecret && accessSecret.view && accessSecret.view.devices && accessSecret.view.devices[devDigest(t)]) {
-    const digest = devDigest(t);
-    if (viewIdleKeys({ [digest]: accessSecret.view.devices[digest] }, Date.now(), viewIdleMs()).length) {
-      expireIdleViewDevices(Date.now());
-      return null;
-    }
-    // 旧式只读设备令牌也属于在线访问：校验有效后刷新活跃时间。
-    // 先判断过期、再更新，避免已过期设备通过访问恢复授权。
-    touchDevice(t, 'view', ip || '');
-    return 'view';
+// Private device ledger compatibility is intentionally narrow. An invalid
+// signed token, a stale generation or a removed credential cannot be retried
+// as an unsigned token. A grace record requires the live replacement device.
+function authorizedDevice(t) {
+  if (!hasDev() || typeof t !== 'string' || !t || t.length > 256 || isRevoked(t)) return null;
+  const signed = verifyDeviceToken(t) === 'edit';
+  if (!signed && !/^[a-f0-9]{64}$/.test(t)) return null;
+  const digest = devDigest(t), device = accessSecret.devices?.[digest];
+  if (device) return device.role === 'edit' && !Object.hasOwn(accessSecret.revoked || {}, digest) ? device : null;
+  if (!signed || !inDeviceGrace(digest)) return null;
+  const grace = accessSecret.revoked?.[digest], fp = grace?.fp;
+  // Legacy grace entries had no role. Only a signed e-token with the same
+  // live owner device can use one. No maintenance or retired-role grace.
+  if (!fp || SYSTEM_FP.has(fp)) return null;
+  for (const [key, current] of Object.entries(accessSecret.devices || {})) {
+    if (current?.role === 'edit' && current.fp === fp && !accessSecret.revoked[key]) return current;
   }
   return null;
 }
-function checkToken(t) { return !!roleOf(t); }
+function roleOf(t, ip) {
+  if (!hasDev() || !t || typeof t !== 'string') return null;
+  const syncToken = S.config?.syncUpstream?.token;
+  if (t === syncToken) return null;
+  if (_tokens.has(t)) {
+    const exp = _tokens.get(t), now = Date.now();
+    const digest = _editSessionDevices.get(t);
+    const passwordOnly = _passwordOnlyEditSessions.has(t) && _passwordOnlyEditSessions.get(t) === _devGen();
+    const record = digest && accessSecret.devices?.[digest];
+    if (!Number.isSafeInteger(now) || !Number.isSafeInteger(exp) || now >= exp || now < exp - 3600000 ||
+        (!digest && !passwordOnly) || (digest && (record?.role !== 'edit' ||
+        SYSTEM_FP.has(record.fp) || accessSecret.revoked?.[digest] ||
+        (typeof syncToken === 'string' && syncToken && devDigest(syncToken) === digest)))) {
+      _tokens.delete(t); _editSessionDevices.delete(t); _passwordOnlyEditSessions.delete(t);
+      return null;
+    }
+    return 'edit';
+  }
+  const device = authorizedDevice(t);
+  if (!device || SYSTEM_FP.has(device.fp)) return null;
+  touchDevice(t, 'edit', ip || '');
+  return 'edit';
+}
+function checkToken(t) { return roleOf(t) === 'edit'; }
+
+// Existing replica credentials retain their narrowly scoped non-interactive
+// duties. They never grant an owner session, SSE, settings or browser access.
+function authorizedReplica(req, token) {
+  if (!req?.__replicaRoute || !token || req.__tok !== token) return false;
+  const record = authorizedDevice(token);
+  if (!record || !SYSTEM_FP.has(record.fp)) return false;
+  // A caller-controlled X-Qd-Sync header only selects the protocol. It
+  // cannot turn a probe, publisher or recovery credential into a writer.
+  switch (req.__replicaRoute) {
+    case 'business-sync': return record.fp === 'FPUB_SYNC02';
+    case 'release': return record.fp === 'FPUB_SYNC02' || record.fp === 'FPUBLISH01';
+    case 'export': return ['FPUB_SYNC02','FPUBLISH01','FRESTORE01'].includes(record.fp);
+    case 'heartbeat': return true;
+    default: return false;
+  }
+}
 
 // ⛔ 2026-10-07 补（本轮角度：系统对外承诺的时限 —— 到期那一刻到底发生了什么）：
 //    roleOf 对「从没登录 / 会话令牌到期 / 设备被撤销 / 口令已重设（世代不符）」一视同仁返回 null，
@@ -26323,9 +25795,7 @@ function checkToken(t) { return !!roleOf(t); }
 function tokenRejectReason(t) {
   if (!t || typeof t !== 'string') return '';          // 压根没带令牌 = 正常未登录
   const exp = _tokens.get(t);
-  if (exp) return Date.now() > exp ? 'expired' : '';
-  const vexp = _vtokens.get(t);
-  if (vexp) return Date.now() > vexp ? 'expired' : '';
+  if (exp) return Date.now() >= exp ? 'expired' : '';
   const selfRole = verifyDeviceToken(t);
   if (selfRole) return isRevoked(t) ? 'revoked' : '';
   // 自证令牌验真失败、但长得像设备令牌（e|v + 世代 + .sig）→ 世代号不符（口令已重设）
@@ -26335,13 +25805,14 @@ function tokenRejectReason(t) {
   return '';
 }
 function tokenRejectMsg(why) {
-  if (why === 'expired') return '登录已超时（开发者 1 小时 / 只读 12 小时），重新输入口令即可继续';
+  if (why === 'expired') return '登录已超时，请重新验证所有者口令';
   if (why === 'revoked') return '这台设备的授权已被撤销（可能是在别的设备上操作，或被人收回了权限）；确认是你本人的话，重新输入口令即可重新授权这台设备';
   if (why === 'superseded') return '口令已更改，这台设备上保存的旧登录已失效，请用新口令重新登录';
   return '该设备需验证口令后才能查看数据';
 }
 function pwdOk(pwd, role) {
-  const st = role === 'view' ? viewStore() : accessSecret;
+  if (role !== 'edit' || typeof pwd !== 'string' || !pwd) return false;
+  const st = accessSecret;
   if (!st || !st.salt || !st.hash) return false;
   // ⛔ 2026-10-06 补（本轮角度：外部可控参数的边界）：校验走的是 **scryptSync** ——
   //    同步执行、吃满一个核，而口令长度完全由请求方决定。任何能访问到这个端口的人
@@ -26357,7 +25828,7 @@ function pwdOk(pwd, role) {
 }
 
 // ── 手机号找回通道 ───────────────────────────────────────────────────────────
-// 用途：开发者忘记密码时，用绑定的手机号做身份验证 → 拿到验证码 → 重置开发者密码。
+// 用途：开发者忘记密码时，用绑定的手机号做身份验证 → 拿到验证码 → 重置所有者密码。
 // 手机号只作为找回标识。验证码发送至已配置的私密飞书，用以确认该私密通道身份。
 // 「强制仅本手机号」= 号码以加盐哈希落在 access.json，校验只能在服务端比对，前端拿不到号码。
 // ⛔ 真实号码绝不写死在源码里 —— 源码包（含去凭据版）会把用户的找回手机号一并外发，
@@ -26418,7 +25889,7 @@ function sensitiveOtpScope(req, purpose, binding = '', res = null) {
   }
   if (!client) return null;
   const channel = feishuChannel('private');
-  const account = privateOtp.hash(accessSecret?.hash, accessSecret?.gen, accessSecret?.view?.hash,
+  const account = privateOtp.hash(accessSecret?.hash, accessSecret?.gen,
     phoneStore()?.hash, channel.id, channel.secret, channel.revision, authorityEpoch);
   return { account, purpose, ip, client: privateOtp.hash(client), binding: purpose === 'new-device' ? binding : '' };
 }
@@ -26435,7 +25906,7 @@ function reserveOwnerRecovery(code, purpose) {
 function invalidateSensitiveOtp() {
   privateOtp.clear();
 }
-// 绑定（或改绑）手机号：仅本机或持开发者令牌可操作
+// 绑定或改绑找回标识需验证已授权所有者设备、原口令和私密验证码。
 function bindPhone(num, boundBy = 'user') {
   const n = normPhone(num);
   if (!/^[+()\d\s-]+$/.test(String(num)) || !/^\d{7,15}$/.test(n)) return { ok: false, error: '手机号格式不正确' };
@@ -26471,12 +25942,11 @@ if (!hasPhone() && !accessSecret?.phoneUnboundByUser) {
 //     且把号码片段留在源码里本身就是泄露，故移除。真再出现位数问题，走上面的告警排查。
 
 // ── u 版：内存凭证类 Map 定期清扫 + 硬上限（长跑不再无界增长）─────────────────
-// _tokens/_vtokens（会话令牌）、_otp（验证码/重置凭证）、AUTH_CODES（授权码）、
+// _tokens（会话令牌）、_otp（验证码/重置凭证）、AUTH_CODES（授权码）、
 // _otpHit/_authFail（限流计数）都只增不扫的话，跑几个月内存里全是尸体。
 setInterval(() => {
   const now = Date.now();
   try { for (const [t, exp] of _tokens) if (exp < now) { _tokens.delete(t); _editSessionDevices.delete(t); _passwordOnlyEditSessions.delete(t); } } catch {}
-  try { for (const [t, exp] of _vtokens) if (exp < now) { _vtokens.delete(t); _viewSessionDevices.delete(t); } } catch {}
   try { for (const [k, v] of _otp) if (!v || (v.exp || 0) < now) _otp.delete(k); } catch {}
   try { _sweepCodes(); } catch {}
   try { for (const [k, v] of _otpHit) if (now - ((v && v.t) || 0) > 10 * 60 * 1000) _otpHit.delete(k); } catch {}
@@ -26487,8 +25957,7 @@ setInterval(() => {
   //    它当初漏在这份清扫清单外，正是"同一件事（凭证类 Map 定期清扫）在不同地方不是一个口径"。
   //    6 小时足够（节流窗口只有 5 分钟），过期的一律清掉。
   try { for (const [k, t] of _devTouch) if (now - (t || 0) > 6 * 3600 * 1000) _devTouch.delete(k); } catch (e) {}
-  for (const t of _viewSessionDevices.keys()) if (!_vtokens.has(t)) _viewSessionDevices.delete(t);
-  for (const m of [_tokens, _vtokens, _otp, AUTH_CODES, _otpHit, _authFail, _devTouch]) {   // 兜底硬上限
+  for (const m of [_tokens, _otp, AUTH_CODES, _otpHit, _authFail, _devTouch]) {   // 兜底硬上限
     try { if (m.size > 5000) { const ks = [...m.keys()].slice(0, m.size - 2500); for (const k of ks) m.delete(k); } } catch {}
   }
   for (const t of _editSessionDevices.keys()) if (!_tokens.has(t)) _editSessionDevices.delete(t);
@@ -26526,25 +25995,31 @@ function pushVerifyCode(code, minutes, onDelivery, purposeLabel = '找回密码'
     if (typeof onDelivery === 'function') onDelivery(status);
     const note = status === 'accepted' ? '网关已受理，设备送达待确认' :
       status === 'failed' ? '私密发送失败' : status === 'blocked' ? '请求、时效或私密通道已失效，未发送' : '网关状态未知';
-    pushLog('验证码(私密飞书)', '[验证码已隐藏]', { channel: '飞书·私密', note });
+    pushLog('验证码(私密飞书)', '[验证码已隐藏]', { channel:'飞书·私密',
+      detail:status==='failed'?'rejected':status,receiverConfirmed:false,note });
   });
 }
 
-// 开发者口令的变更通知只报结果，不报明文；沿用专用私密机器人。
+// 所有者口令的变更通知只报结果，不报明文；沿用专用私密机器人。
 async function sendPwdCard(recoveryMethod) {
-  if (S.config?.pushRole === 'replica' || isReplica() || !feishuSecReady()) return 'not_sent';
-  const message = '绯曜开发者口令已重置。身份核验方式：' + recoveryMethod + '。如非本人操作，请检查设备授权。';
+  const record=detail=>{
+    pushLog('口令变更通知(私密飞书)','所有者密码已重置',{channel:'飞书·私密',detail,receiverConfirmed:false,
+      note:{accepted:'网关已受理，设备送达待确认',unknown:'结果未知，未重复发送',blocked:'当前通道不可用，未发送',rejected:'私密发送失败，未重发'}[detail]});
+    return detail==='blocked'?'not_sent':detail;
+  };
+  if (S.config?.pushRole === 'replica' || isReplica() || !feishuSecReady()) return record('blocked');
+  const message = '绯曜所有者口令已重置。身份核验方式：' + recoveryMethod + '。如非本人操作，请检查设备授权。';
   const channel = feishuChannel('private');
   try {
     const receipt = await feishuProbe(channel.id, channel.secret, redactSecrets(message));
-    if (receipt?.ok) return 'accepted';
+    if (receipt?.ok===true && receipt.status==='accepted') return record('accepted');
+    if (receipt?.ok===false && receipt.status==='rejected') return record('rejected');
   } catch {}
-  pushLog('❌ 密码变更通知未送出', '开发者密码重置', { channel: '飞书·私密' });
-  return 'unknown';
+  return record('unknown');
 }
 // 允许在线编辑的源码清单（白名单，禁止目录穿越）
 const FAYO_SRC = ['index.html','app.js','ui.js','client.js','market.js','market-evidence.js','workbook.js','workbook-view.js','research-extensions.js','research.js','research-records.js','operations.js','fayo.css','mark.svg'].map(file=>'public/nova/'+file);
-const EDITABLE_SRC = ['server.js', 'analysis.js', 'em.js', 'mailer.js', 'themeMap.json', 'public/index.html', ...FAYO_SRC];
+const EDITABLE_SRC = ['server.js', 'analysis.js', 'em.js', 'themeMap.json', 'public/index.html', ...FAYO_SRC];
 
 // 接口响应统一出口。手机端「刷新慢」的一大主因是 /api/state 这类响应动辄几百 KB，
 // 4G 下拉取+解析都很吃力。这里对超过 1KB 的响应做 gzip（通常能压到 1/5 ~ 1/10），
@@ -26583,40 +26058,60 @@ function json(res, obj, req) {
   res.end(s);
 }
 
-// 写操作统一走这里：观看密码（只读）一律拒绝，避免"看的人"误改配置/源码/持仓。
-// 注意：本机直连恒等于开发者身份（即使不带 token），否则本机面板会被自己的门禁拦住。
-// ⛔ tok 为空时回落到 req.__tok（handle 里统一解析的凭证）—— 各路由取 token 的口径不一
-//    （有的只读 body、有的只读 query），实参漏传时不能把开发者判成只读。
-// A legacy body/query credential may confirm the admitted session, never
-// replace a different session selected by the request authentication gate.
-function isEditorReq(req, tok) { if (tok && req?.__tok && tok!==req.__tok) return false; return isLocalReq(req) || roleOf(req?.__tok || tok || '', clientIp(req)) === 'edit'; }
+// A route may confirm a credential already admitted at the request gate.
+// Loopback, forwarded addresses and the development environment confer no identity.
+function isEditorReq(req, tok) {
+  if (tok && req?.__tok && tok !== req.__tok) return false;
+  const token = req?.__tok || tok || '';
+  return roleOf(token, clientIp(req)) === 'edit' || authorizedReplica(req, token);
+}
 function confirmAccountSetting(req, res, body, purpose) {
   if (!requireEditor(res, body.token, req)) return false;
-  if (!isLocalReq(req) && !isTrustedFeishuEditor(req)) {
-    json(res, { ok: false, error: '请先在已授权的编辑设备上登录' });
+  if (!isTrustedFeishuEditor(req)) {
+    json(res, { ok: false, error: '请先在已授权的所有者设备上登录' });
     return false;
   }
   if (authThrottle(req, purpose) || !pwdOk(body.currentPassword || body.password, 'edit')) {
     authFail(req, purpose);
-    json(res, { ok: false, error: '请验证当前编辑密码' });
+    json(res, { ok: false, error: '请验证当前所有者密码' });
     return false;
   }
   authOk(req, purpose);
-  if (feishuSecReady() && !isLocalReq(req) && !checkSensitiveOtp(req, body, purpose)) {
+  if (!feishuSecReady()) {
+    json(res, { ok: false, code: 'OTP_CHANNEL_UNAVAILABLE', purpose, error: '私密飞书绑定不可核验，未更改账户设置' });
+    return false;
+  }
+  if (!checkSensitiveOtp(req, body, purpose)) {
     json(res, { ok: false, code: 'OTP_REQUIRED', purpose, error: '需要私密飞书验证码' });
     return false;
   }
   return true;
 }
 
+function ownerAuthInput(p, raw) {
+  if (!p.startsWith('/api/lock/') && !p.startsWith('/api/auth/')) return null;
+  let input;
+  try { input = JSON.parse(raw || '{}'); } catch { return null; }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const legacyAuto = ['/api/lock/unlock','/api/lock/trust'].includes(p) && input.role === 'auto';
+  if (Object.hasOwn(input,'role') && input.role !== 'edit' && !legacyAuto) return null;
+  return input;
+}
+function validOwnerFingerprint(fp) {
+  return typeof fp === 'string' && fp.length > 0 && fp.length <= 40 &&
+    fp.trim() === fp && !/[\x00-\x1f\x7f]/.test(fp) && !SYSTEM_FP.has(fp);
+}
 function confirmDevice(req, res, raw, role, fp) {
-  if (!feishuSecReady() || isLocalReq(req)) return true;
   const token = req.__tok || '';
-  const digest = (role === 'view' ? _viewSessionDevices : _editSessionDevices).get(token) || devDigest(token);
-  const known = (role === 'view' ? viewStore() : accessSecret)?.devices?.[digest];
-  if (fp && known?.fp === fp && roleOf(token, clientIp(req)) === role) return true;
+  const digest = _editSessionDevices.get(token) || devDigest(token);
+  const known = accessSecret?.devices?.[digest];
+  if (role === 'edit' && fp && known?.fp === fp && isTrustedFeishuEditor(req)) return true;
   const purpose = 'new-device';
   const body = JSON.parse(raw || '{}');
+  if (!feishuSecReady()) {
+    json(res, { ok: false, code: 'OTP_CHANNEL_UNAVAILABLE', purpose, error: '私密飞书绑定不可核验，请使用已授权设备或独立恢复凭据' });
+    return false;
+  }
   if (consumeSensitiveOtp(req, body, purpose, fp)) return true;
   json(res, { ok: false, code: 'OTP_REQUIRED', purpose, error: '请验证本次设备授权的私密飞书验证码' });
   return false;
@@ -26627,60 +26122,26 @@ function requireEditor(res, tok, req, reply) {
       reply(403,{ok:false,locked:true,readOnly:true,error:'需要当前编辑会话'});
       return false;
     }
-    json(res, { ok: false, error: '当前是只读（观看）权限，不能执行修改操作', locked: true, readOnly: true });
+    json(res, { ok: false, error: '需要已授权的所有者会话', locked: true, readOnly: true });
     return false;
   }
   return true;
 }
 
-// 是否本机访问：本机直连免密，其余设备一律需要口令。
-// ⚠️ 云端是反向代理，代理在本机回环转发，若只看 remoteAddress 会把公网访问误判为本机 → 全部免密。
-// 因此：① 只要出现 x-forwarded-* 头就说明流量来自代理（非本机直连），一律不豁免；
-//      ② 无代理头时再看 X-Real-IP / remoteAddress 是否为回环地址。
 // 认证限流和设备审计仅采信直连地址，或显式可信代理提交的完整转发链。
 // 未配置 QD_TRUSTED_PROXY_IPS 时，无论客户端发什么 XFF/X-Real-IP 都不能轮换限流 IP。
 const { clientIp } = require('./src/server/trusted-proxy-ip');
 const { sessionHeaderToken } = require('./src/server/session-header-token');
-// ⛔ 2026-10-07 删除 `behindProxy(req)`（本轮角度：算出来就没人再看过的数）。
-//    它判"是否经过反向代理"，方式是【看请求头里有没有 x-forwarded-*】—— 而请求头是客户端
-//    完全可控的，这道防线本来就形同虚设；真正的本机判据是下面的 isLocalReq（只看 socket 对端地址）。
-//    它已经零调用，留着反而像一条还在生效的鉴权规则。守门 _test_logic_audit.js 也钉死了"不许再用它"。
-function isLocalReq(req) {
-  // ⛔ H1 加固（io 轮审查）：云环境显式关闭"回环免密"。
-  //    若部署方设置 QD_CLOUD=1，则即便反向代理以 127.0.0.1 把公网流量转发给本进程，
-  //    也绝不把外部请求判为本机/开发者，杜绝「拓扑一变即整站鉴权绕过」的隐性地雷。
-  //    本地开发（未设 QD_CLOUD）完全不受影响，仍走下面的 socket 真实对端地址判据。
-  if (process.env.QD_CLOUD === '1') return false;
-  // ⛔⛔ 只看【socket 的真实对端地址】，绝不采信任何请求头 —— 这是"本机免密"的唯一判据，
-  //    一旦判错就是全站鉴权绕过（明文口令、找回验证码、改源码接口全部敞开）。
-  //    为什么不能像以前那样看 X-Real-IP / X-Forwarded-For：
-  //      那些头是【客户端完全可控】的。旧代码的防线是"出现 x-forwarded-* 就当代理流量"，
-  //      可很多反代根本不设 X-Real-IP，客户端传什么就是什么；Host 头同理（HTTPS 靠 SNI 路由，
-  //      改 Host 不会断连）。现在只是恰好被托管平台的 Host 白名单挡住 —— 那是平台兜底，
-  //      不是代码自身安全，换个部署环境就裸奔。
-  const ip = (req.socket && req.socket.remoteAddress) || '';
-  const loop = ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1' || ip === 'localhost';
-  if (!loop) return false;
-  // 顺带保留 DNS 重绑定防护（u 版 H1）：socket 来自回环但 Host 是外部域名的请求不按本机豁免
-  // （恶意网站把域名解析到 127.0.0.1，浏览器带着该域名作 Host 直连本机服务，
-  //   若只看 socket 地址，恶意页面就拿到了「本机管理员」身份。）
-  const h = String((req.headers && req.headers.host) || '').split(':')[0].toLowerCase();
-  if (h && !(h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]')) return false;
-  return true;
-}
 // ── u 版 H3：认证接口限流（原来零限流，口令/6位授权码可被在线爆破）──────────────
 // 同一 IP 对同一认证接口 10 分钟内失败 10 次 → 锁定 10 分钟；成功即清零。
-// 本机豁免（防重绑定已有 Host 校验兜底，本机被锁只会误伤自己）。
 const _authFail = new Map();   // "ip|path" -> { n, t }
 const AUTH_WIN = 10 * 60 * 1000, AUTH_MAX = 10;
 function authThrottle(req, path) {
-  if (isLocalReq(req)) return 0;
   const r = _authFail.get(clientIp(req) + '|' + path);
   if (r && Date.now() - r.t < AUTH_WIN && r.n >= AUTH_MAX) return Math.max(1, Math.ceil((r.t + AUTH_WIN - Date.now()) / 1000));
   return 0;
 }
 function authFail(req, path) {
-  if (isLocalReq(req)) return;
   const k = clientIp(req) + '|' + path, now = Date.now(), r = _authFail.get(k);
   if (r && now - r.t < AUTH_WIN) { r.n++; return; }
   _authFail.set(k, { n: 1, t: now });
@@ -26692,71 +26153,22 @@ function isTrustedFeishuEditor(req) {
   if (!token) return false;
   const digest = _editSessionDevices.get(token) || devDigest(token);
   const device = accessSecret?.devices?.[digest];
-  return !!device && device.role !== 'view' && !device.restored &&
+  return !!device && device.role === 'edit' && !device.restored &&
     roleOf(token, clientIp(req)) === 'edit';
 }
-async function handleFeishuSettings(req, res, input) {
-  let recoveryReservation, recoveryCommitted = false;
-  const path = '/api/settings/feishu';
-  const reply = (status, data) => {
-    res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+function handleFeishuSettings(req,res) {
+  const reply=(status,data)=>{
+    res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
     res.end(JSON.stringify(data));
   };
+  if(isReplica() || S.config.pushRole==='replica' || !isTrustedFeishuEditor(req))
+    return reply(403,{ok:false,code:'FEISHU_EDITOR_REQUIRED',error:'请使用本人已授权设备登录主实例。'});
+  if(req.method!=='GET')return reply(405,{ok:false,error:'通道凭据仅限安全部署环境管理。'});
   try {
-    const generation = accessSecret?.gen;
-    const authorityVersion = require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion;
-    const authority = authorityVersion();
-    const authorized = () => S.config.pushRole !== 'replica' && !isReplica() && generation === accessSecret?.gen && authority === authorityVersion() && isTrustedFeishuEditor(req);
-    if (!authorized()) throw feishuSettings.fault(403, 'FEISHU_EDITOR_REQUIRED', '请使用已授权的开发者设备登录主实例。');
-    const binding = () => crypto.createHash('sha256').update(JSON.stringify([
-      req.__tok, accessSecret?.gen, accessSecret?.hash, phoneStore()?.hash
-    ])).digest('hex');
-    if (req.method === 'GET') return reply(200, feishuSettings.view(S.config, process.env, userConfigStore.verify(), binding()));
-    if (req.method !== 'POST') return reply(405, {ok:false,error:'请求方法不支持'});
-    const result = await feishuSettings.change(input, {
-      authorized, binding, config:S.config, env:process.env, revision:() => userConfigStore.verify(),
-      readPrincipal:()=>readPrincipalIdentity(accessSecret,{now:Date.now()}),
-      confirmPrincipal({verifiedAt}) {
-        // Called only after the original staged candidate code is verified.
-        // Login, settings reads and gateway acceptance never enroll an owner.
-        const verifiedAccess=accessSecret;
-        const prepared=preparePrincipalIdentity(verifiedAccess,{verifiedAction:'private-channel-confirm',verifiedAt,
-          verify:()=>input?.action==='confirm'&&verifiedAt<=Date.now()&&authorized()&&accessSecret===verifiedAccess});
-        if(prepared.created){
-          accessSecret={...verifiedAccess,identity:prepared.identity};
-          if(!saveAccessOrRestore(verifiedAccess))throw feishuSettings.fault(503,'ACCESS_PERSIST_FAILED','账户身份未能保存。');
-        }
-        return prepared.identity;
-      },
-      commit(patch, options) {
-        const result = commitUserConfig(patch, options);
-        recoveryCommitted = true;
-        return result;
-      },
-      probe:(id,secret,text)=>feishuProbe(id,secret,text,undefined,authorized), invalidateOtp:invalidateSensitiveOtp,
-      verifyIdentity(requiresOtp) {
-        if (authThrottle(req, path)) throw feishuSettings.fault(429,'RATE_LIMIT','尝试次数过多，请稍后重试。');
-        if (typeof input.oldPassword !== 'string' || !pwdOk(input.oldPassword,'edit')) {
-          authFail(req, path);
-          throw feishuSettings.fault(403,'OLD_IDENTITY_REQUIRED','请验证当前开发者口令。');
-        }
-        if (requiresOtp && !consumeSensitiveOtp(req, input, 'change-feishu') &&
-            !(input.recoveryCode && (recoveryReservation = reserveOwnerRecovery(input.recoveryCode,'change-feishu'))))
-          throw feishuSettings.fault(403,'PRIVATE_OTP_REQUIRED','请使用原私密通道验证身份。');
-        authOk(req, path);
-      }
-    });
-    return reply(200, result);
-  } catch (err) {
-    if (recoveryReservation && !recoveryCommitted) {
-      try { recoveryReservation.release(); } catch {}
-    }
-    const status = Number.isInteger(err.statusCode) ? err.statusCode : 503;
-    return reply(status, {ok:false, code:err.code || 'FEISHU_SETTINGS_UNAVAILABLE',
-      error:status < 500 ? err.message : '通道设置未能完成，请读取当前配置后重试。',
-      ...(err.gatewayStatus ? {gatewayStatus:err.gatewayStatus} : {}),
-      ...(Number.isSafeInteger(err.revision) ? {revision:err.revision} : {})});
-  }
+    const {value,revision}=userConfigStore.readPrivateRoute();
+    const route=privateOwnerRoute();
+    return reply(200,feishuSettings.view(value,process.env,revision,route?.configRevision===revision));
+  } catch {return reply(503,{ok:false,code:'FEISHU_SETTINGS_UNAVAILABLE',error:'私密通道无法核验。'});}
 }
 // Reject unsupported verbs before an archive lookup, supplier read or worker dispatch.
 const readOnlyMarketRoutes = new Set([
@@ -26786,16 +26198,36 @@ const readOnlyMarketRoutes = new Set([
 ]);
 function handle(req, res, u, body) {
   _curReq = req;               // json() 兜底用它读 Accept-Encoding（决定是否 gzip）
-  // ⛔ 2026-10-06 补：把本次请求的凭证统一挂在 req 上（query 优先、body 兜底）。
-  //    前端有两套传法：window.fetch 补丁把 token 拼在 **URL** 上（index.html 的 _rawFetch 包装），
-  //    而面板里那些「必须带 token」的调用又各自往 **body** 里塞一份（历史写法，见 /api/paper 注释）。
-  //    各路由取 token 的口径因此五花八门：有的只读 body、有的只读 query。只要前端那一处漏塞，
-  //    requireEditor 就拿到空串 → 非本机一律判只读 → 表现是「点了没反应」，且没有任何报错。
-  //    现在 isEditorReq 在实参为空时回落到这里，一处兜底覆盖所有路由（挂在 req 上，请求间不串）。
-  req.__tok = sessionHeaderToken(req) ||
-    (u.searchParams && u.searchParams.get('token')) ||
-    (() => { try { return (JSON.parse(body || '{}') || {}).token || ''; } catch { return ''; } })() || '';
   let p = u.pathname;
+  const headerToken = sessionHeaderToken(req);
+  const bodyToken = (() => {
+    if (req.method !== 'POST' || !body) return '';
+    try { const t=JSON.parse(body)?.token; return typeof t === 'string' ? t : ''; }
+    catch { return ''; }
+  })();
+  req.__tok = headerToken || bodyToken;
+  req.__replicaRoute = null;
+  if (req.headers['x-qd-sync'] === 'replica' &&
+      (['/api/holdings','/api/paper'].includes(p) && ['GET','POST'].includes(req.method) ||
+       ['/api/holdings/ops','/api/kline'].includes(p) && req.method === 'GET'))
+    req.__replicaRoute = 'business-sync';
+  else if (p === '/api/heartbeat' && req.method === 'GET') req.__replicaRoute = 'heartbeat';
+  else if (p === '/api/sync/export' && req.method === 'GET') req.__replicaRoute = 'export';
+  else if (p === '/api/release/command' && req.method === 'GET' ||
+      ['/api/release/sync-box','/api/release/command/status','/api/release/command/clear'].includes(p) && req.method === 'POST')
+    req.__replicaRoute = 'release';
+  if (headerToken && bodyToken && headerToken !== bodyToken) {
+    res.writeHead(400,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+    return res.end(JSON.stringify({ok:false,locked:true,error:'会话凭据不一致，请重新登录'}));
+  }
+  // URL credentials must never authorize a request or turn a copied link
+  // into a login. Existing clients may repeat a matching, independently
+  // authenticated value for a route's own consistency check.
+  if (u.searchParams.has('token') && (!req.__tok || u.searchParams.get('token') !== req.__tok ||
+      u.searchParams.getAll('token').length !== 1)) {
+    res.writeHead(req.__tok ? 400 : 403,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+    return res.end(JSON.stringify({ok:false,locked:true,needPassword:true,error:'链接不能用于登录，请使用原会话'}));
+  }
   // Explicit archived first-page comparisons must not fall through to live
   // scanners, even if a closed session crosses the next market open.
   const archiveOnly=req.method==='GET'&&u.searchParams.has('archiveOnly');
@@ -26847,46 +26279,28 @@ function handle(req, res, u, body) {
       return;
     }
   }
-  // ---- 跨设备访问门禁：静态页面与密码接口放行，其余数据接口非本机须持有效 token ----
-  const isAsset = p.startsWith('/nova/') || /^\/legacy\/(?:[a-z0-9-]+\.html|m)$/.test(p) || p === '/model-library.html' || p === '/assets/model-library-catalog.json' || p === '/research.html' || p === '/picks.html' || p === '/auction-picks.html' || p === '/reference-dashboard.html' || p === '/v6-studio.html' || p === '/v6-matches.html' || p === '/v6-research.html' || p === '/v6-validation.html' || p === '/v6-paper.html' || p === '/v6-market-radar.html' || p === '/' || p === '/index.html' || p === '/m' || p === '/mobile.html' || p === '/manifest.json' || p === '/sw.js' || /\.(ico|png|jpg|jpeg|gif|css|js|svg|woff2?)$/.test(p);
-  // trust 必须在白名单内：外部设备正是靠它完成"验证口令→签发长期令牌"，不能被门禁先拦
-  // 找回密码三步聚 allowlist：忘记密码时手头没有任何凭证，必须在门禁之前放行，否则永远走不下去
-  const isAuth = p === '/api/lock/status' || p === '/api/lock/setup' || p === '/api/lock/unlock' || p === '/api/lock/change' || p === '/api/lock/trust'
-    || p === '/api/lock/forgot' || p === '/api/lock/otp-delivery' || p === '/api/lock/verify-code' || p === '/api/lock/reset-pwd' || p === '/api/lock/phone'
-    // 只读设备提交申请后手头没有任何令牌，只能靠 reqId 轮询结果 → 必须在门禁之前放行
-    || p === '/api/lock/pending-status'
-    // ⚠️ 兑换授权码必须放行：来兑换的设备手头**没有任何令牌**，正是靠这一步拿到第一个令牌。
-    //    之前漏了它，外网请求被这条门禁直接挡回 {locked:true}，前端就显示「授权码无效」——
-    //    而本机 127.0.0.1 走 isLocalReq 免检，所以我本机怎么测都是通的，线上却永远失败。
-    || p === '/api/auth/redeem'
-    // ⚠️ 源码包下载链接必须放行：飞书内置浏览器点链接就是一次普通跳转，
-    //    既没有 token 也不带 cookie，走门禁必被挡回 {locked:true}（实测踩到）。
-    //    它靠 URL 里那段 36 位随机令牌自证 —— 令牌只在私密机器人的消息里出现过，
-    //    猜不出来，等价于"凭链接即凭证"，拦在门禁前面是安全的。
-    || p.indexOf('/srcpkg/') === 0
-    // ⛔ 2026-10-09 补：前端渲染/全局未捕获异常上报接口。只落盘+打日志，不做任何鉴权动作，
-    //    必须放行（远端未登录设备也要能上报，否则"页面异常"这类手机端 100% 无法自查的故障永远定位不到）。
-    || p === '/api/client-error'
-    // ⛔⛔ 2026-10-27 mp 轮：副本心跳必须放行，否则线上 replicaAlive 永远是 false。
-    //    事故形态：本机副本每 3 分钟打线上 /api/heartbeat?role=replica 叫醒容器，但这条路径
-    //    不在白名单 → 外网请求在路由之前就被挡回 {locked:true} → recordReplicaHeartbeat()
-    //    一次都没执行过 → /api/state 的 replicaAlive 恒 false，"副本是否在线"这个自检项永远红，
-    //    而本机（isLocalReq 免检）怎么测都是 {"ok":true,"role":"replica"}，线上却永远失败。
-    //    与 /api/auth/redeem 那次同型：新增"外部机器要调"的接口只在本机验证 = 埋雷。
-    //    该路由只刷一个 5 分钟存活戳、返回 {ok,role}，不读数据不写盘；伪造它的唯一后果是
-    //    让"副本在线"这个展示标记变绿（该字段不参与推送/交易/权限任何决策）。
-    || p === '/api/heartbeat'
-    // ⛔ 2026-10-28：发布快照同步必须放行——本地收箱器（只有 syncUpstream token，无设备令牌）
-    //    每轮 POST /api/release/sync-box，被数据锁挡回 {locked:true} → 手机端看板快照永远不更新。
-    //    该路由内部自校验 syncUpstream token（收箱器持有）或开发者令牌，双重鉴权不缺这一道门禁。
-    || p === '/api/release/sync-box';
-  if (!isAsset && !isAuth && !isLocalReq(req)) {
-    const tok = req.__tok || '';
-    // ⛔ 先取原因再判：roleOf 判定过期时会把条目删掉，反过来就问不到了
-    const _why = tokenRejectReason(tok);
-    if (!checkToken(tok)) return json(res, {
-      locked: true, needPassword: true, reason: _why || 'none', msg: tokenRejectMsg(_why)
-    });
+  // Static shell and account verification only. The sync inbox also has
+  // to pass the registered credential gate before its local checks.
+  const isAsset = !p.startsWith('/api/') && !p.startsWith('/srcpkg/') && (
+    p === '/' || p === '/m' || p === '/nova/' || p === '/manifest.json' || p === '/sw.js' ||
+    /^\/[a-z0-9-]+\.html$/.test(p) || p === '/assets/model-library-catalog.json' ||
+    /^\/nova\/(?:index|tianshu|muse-candidate|muse-live|muse-wiring-preview)\.html$/.test(p) ||
+    p === '/nova/shortline/catalog.json' || p === '/nova/shortline/sample-kline.csv' ||
+    /^\/(?:nova|assets)\/.+\.(?:js|mjs|css|svg|ico|png|jpg|jpeg|gif|woff2?)$/.test(p) ||
+    /^\/[a-zA-Z0-9_-]+\.(?:ico|png|svg)$/.test(p));
+  const isAuth = p === '/api/lock/status' || p === '/api/lock/setup' || p === '/api/lock/unlock' ||
+    p === '/api/lock/trust' || p === '/api/lock/forgot' || p === '/api/lock/otp-delivery' ||
+    p === '/api/lock/verify-code' || p === '/api/lock/reset-pwd' || p === '/api/auth/redeem';
+  if (!isAsset && !isAuth) {
+    const tok = req.__tok;
+    const why = tokenRejectReason(tok);
+    if (!checkToken(tok) && !authorizedReplica(req,tok)) {
+      if (tok) {
+        res.writeHead(403, {'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store'});
+        return res.end(JSON.stringify({ok:false,locked:true,needPassword:true,reason:why || 'invalid',error:tokenRejectMsg(why)}));
+      }
+      return json(res, {ok:false, locked:true, needPassword:true, reason:'none', msg:tokenRejectMsg(why)});
+    }
   }
   if (readOnlyMarketRoutes.has(p)) {
     res.setHeader('Cache-Control','private, no-store');
@@ -26903,17 +26317,17 @@ function handle(req, res, u, body) {
   }
   // ---- 双保险：底层代码 / 数据导出类接口，非开发者一律挡在门外 ----
   // 各路由内部虽然已经有 requireEditor，但这里再统一收口一次：以后新增敏感接口忘加校验也不会漏，
-  // 并且留下审计日志，能看出是不是有人在拿只读账号试探源码。
+  // 保留对越权操作的安全审计。
   if (p === '/api/source' || p === '/api/sync/export' || p === '/api/config') {
     const _st = (u.searchParams && u.searchParams.get('token')) || (() => { try { return (JSON.parse(body || '{}') || {}).token; } catch { return ''; } })();
     if (!isEditorReq(req, _st)) {
       console.warn('[安全] 拦截非开发者访问敏感接口 ' + p + '，IP=' + (clientIp(req) || '-'));
-      return json(res, { ok: false, error: '底层代码与数据导出仅开发者可用（你的身份为只读）', readOnly: true });
+      return json(res, { ok: false, error: '底层代码与数据导出仅所有者可用', readOnly: true });
     }
   }
   // ── 前端错误上报（2026-10-09）：面板渲染/全局未捕获异常经 sendBeacon 上报到服务端，
   //    以便精确定位"页面异常"（手机打不开控制台，这类故障过去 100% 无法自查）。
-  //    只落盘 + 打日志，不做任何鉴权动作；允许未登录设备上报。
+  //    仅接收已认证设备的报告。
   if (p === '/api/client-error') {
     let b = {};
     try { b = JSON.parse(body || '{}') || {}; } catch (e) {}
@@ -26925,17 +26339,14 @@ function handle(req, res, u, body) {
   // 数据源自检快照（只读，经 /api/diag 暴露；本机 & 已登录设备可见，未登录外网被门禁挡回）
   // Bind delayed or compressed evidence to the exact role admitted at entry.
   function bindReadRole(credential,current){
-    const local=isLocalReq(req);
-    if (!local||current) {
-      const admitted=local?'edit':roleOf(credential);
-      res.stockReadDenied=()=>{
-        if (res.destroyed || res.writableEnded) return true;
-        if (admitted && (local||roleOf(credential)===admitted) && (!current||current())) return false;
-        res.writeHead(401,{'Content-Type':'application/json; charset=utf-8'});
-        res.end(JSON.stringify({ok:false,locked:true,needPassword:true,error:'会话已变更，请重新读取'}));
-        return true;
-      };
-    }
+    const admitted = isEditorReq(req, credential);
+    res.stockReadDenied=()=>{
+      if (res.destroyed || res.writableEnded) return true;
+      if (admitted && isEditorReq(req, credential) && (!current || current())) return false;
+      res.writeHead(401,{'Content-Type':'application/json; charset=utf-8'});
+      res.end(JSON.stringify({ok:false,locked:true,needPassword:true,error:'会话已变更，请重新读取'}));
+      return true;
+    };
   }
   if (p==='/api/diag'||p==='/api/signals/evidence'||p==='/api/close-review-evidence'||p==='/api/investment-assistant/history'||p==='/api/investment-assistant') {
     res.setHeader('Cache-Control','no-store');
@@ -26990,7 +26401,7 @@ function handle(req, res, u, body) {
     //    而 pushAll 是"丢进异步队列就返回"，拿不到飞书真实回包 —— 于是
     //    机器人被删 / 群解散 / 签名错 / 9499 限频 全都表现为"发送成功"，用户点了自检、
     //    手机上却什么都没有，还以为是自己手机坏了。
-    //    → 现在直连推一次并同步等回包，好与不好都把飞书原话带回来。
+    //    → 仅返回已分类的网关结果，不保留响应正文。
     res.setHeader('Cache-Control','private, no-store');
     const selTok=req.__tok;
     if (!requireEditor(res, selTok, req)) return;
@@ -27002,7 +26413,7 @@ function handle(req, res, u, body) {
     const _psec = feishuChannel('private').secret;
     const _ch = '飞书·私密';
     const masked = feishuSecMask();
-    if (!_pid) return json(res,{ok:false,error:'私密通道尚未配置，无法自检。公开机器人的测试请在通道设置中单独选择。'});
+    if (!_pid) return json(res,{ok:false,error:'私密通道或本人绑定未核验，无法自检。'});
     const txt = `═══ 🔔 推送通道自检 ═══\n时间: ${t}\n体检通道: ${_ch}\n看到本条说明飞书通道正常；面板同时弹出实时通知并立即刷新，说明实时通道也正常。`;
     // 文案必须显式传进去：否则发出去的是 probe 的默认文案，而流水里记的是下面这段，
     // 两边对不上，回头翻流水排障会以为"发的是这条"。
@@ -27014,56 +26425,29 @@ function handle(req, res, u, body) {
       const gatewayStatus=r.status==='accepted'&&r.ok===true?'accepted':r.status==='rejected'&&r.ok===false?'rejected':'unknown';
       // Keep uncertain attempts in the original durable unknown-send evidence;
       // a missing response is not a rejection or permission to repeat the test.
-      pushLog(gatewayStatus==='accepted' ? '✅ 网关已受理(私密)' : gatewayStatus==='rejected' ? '❌ 发送失败·网关拒绝·未发送(私密)' : '⚠️ 送达结果未知(私密)', txt, { channel: _ch, detail:gatewayStatus });
+      pushLog(gatewayStatus==='accepted' ? '✅ 网关已受理(私密)' : gatewayStatus==='rejected' ? '❌ 发送失败·网关拒绝·未发送(私密)' : '⚠️ 送达结果未知(私密)', txt, {
+        channel:_ch,detail:gatewayStatus,receiverConfirmed:false,
+        ...(gatewayStatus==='rejected'?{error:/^(?:HTTP 4\d{2}|code=-?\d{1,16}(?: 业务拒绝| too many requests))$/.test(r.msg)?r.msg:'私密自检被拒绝'}:{}) });
       try { sseSendEdit('alert', { time:t, preview:'私密通道自检 · '+(gatewayStatus==='accepted'?'网关已受理 · 接收端未确认':gatewayStatus==='rejected'?'网关拒绝 · 未发送':'发送结果未知 · 请先核对飞书，勿重复发送') }); } catch (e) {}
       if(!requireEditor(res,selTok,req))return;
       json(res, { ok:!!r.ok&&gatewayStatus==='accepted', time:t, detail:r.msg, gatewayStatus, mask:masked, channel:_ch,
         tip:gatewayStatus==='accepted'?'':gatewayStatus==='unknown'?'未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。':feishuErrTip(r.msg) });
     }).finally(release);
   }
-  // 自定义文本推送到手机（发版通知 / 临时提醒用）。
-  // ── 飞书通道体检（2026-10-03 新增，用户：把飞书通道改成可以更改）─────────────
-  // 对着【任意一个机器人地址】直推一条体检消息并返回飞书真实回包；不落盘、不改动当前配置。
-  // 用途：换机器人之前先验一遍地址有没有复制全，别等到下次定时推送失败才发现（那样最坑）。
-  // body: { webhook?, secret?, token } —— 省略 webhook 则体检当前生效的那个。
-  if (p === '/api/settings/feishu') {
-    let input;
-    try { input = JSON.parse(body || '{}'); } catch { return json(res, {ok:false,error:'无效的 JSON'}); }
-    return handleFeishuSettings(req, res, input);
-  }
-  if (p === '/api/feishu/probe' && req.method === 'POST') {
-    let b = {};
-    try { b = JSON.parse(body || '{}'); } catch (e) {}
-    let pTok = b.token || ((u.searchParams && u.searchParams.get('token')) || '');
-    if (!requireEditor(res, pTok, req)) return;
-    const current = feishuChannel('public');
-    const addr = b.webhook || current.webhook;
-    const id = feishuSettings.hookId(addr);
-    if (!id || id === feishuSettings.hookId(feishuChannel('private').webhook)) return json(res, {ok:false,error:'公共通道需要独立、有效的飞书机器人地址'});
-    const isNew = id !== current.id;
-    const sec = typeof b.secret === 'string' ? b.secret.trim() : isNew ? '' : current.secret;
-    feishuProbe(id, sec, (isNew ? '🔧 新通道体检：收到这条说明待换的新地址有效。' : '🔧 通道体检：收到这条说明当前生效的机器人正常。'),
-      undefined, ()=>isEditorReq(req,pTok)).then(r => json(res, {
-      ok: !!r.ok, mask: maskHook(addr), detail: r.msg, tip: r.ok ? '' : feishuErrTip(r.msg),
-      desc: (r.ok ? '✅ ' : '❌ ') + (isNew ? '待换的新地址' : '当前生效的地址') + ' ' + maskHook(addr) + (r.ok ? ' 推通了' : ' 没推通')
-    }));
-    return;
-  }
+  if (p === '/api/settings/feishu') return handleFeishuSettings(req,res);
   // 之前只有一个 /api/test-push，文案写死成"推送通道自检"，发完版没法告诉手机端改了什么，
   // 2026-10-02 补这个口子：title + text 自定，force 跳过夜间静默（发版常在凌晨）。
   if (p === '/api/push-note' && req.method === 'POST') {
-    let nTok = '', text = '', title = '📢 通知', nPriv = false, nForce = false;
+    let nTok = '', text = '', title = '📢 通知', nForce = false;
     try {
       const b = JSON.parse(body || '{}');
       // ⛔ 2026-10-06 补：这条是直接推到手机的，正文长度外部完全可控。
       //    不设上限的话一条几 MB 的 text 会原样进推送通道（飞书单条消息有长度上限，
       //    超了就是整条发不出去，而接口已经回了 ok:true），顺带还会挤掉队列里的其它推送。
       nTok = b.token || ''; text = String(b.text || '').slice(0, 4000); title = String(b.title || title).slice(0, 40);
-      // ⛔ gl 轮补（用户 10-12 要求「私密推送我」）：这条以前写死走主机器人（群），
-      //    想让内容只到本人手里没有任何入口。现在显式传 private=true 就走私密机器人
-      //    （pushAll 内部：配了私密通道就只发私密、不再往群里发，也没配则照旧走群，行为不变）。
-      //    默认仍为 false —— 不给老调用方换收件人。
-      nPriv = b.private === true;
+      if (!b || typeof b!=='object' || Array.isArray(b) || Object.keys(b).some(k=>!['title','text','force','token','private'].includes(k)) ||
+          Object.hasOwn(b,'private')&&b.private!==true)
+        return json(res,{ok:false,error:'仅允许本人私密通知'});
       // ⛔⛔ 2026-10-28 改（用户：夜间别吵）：force 以前写死 true = 无条件穿透夜间静默，
       //    结果收箱器每 15 分钟一条通知，2026-10-28 00:39-08:23 静默窗内实测外发 24 条。
       //    → 默认 false（静默窗内只进面板流水不外发），确实需要穿透的调用方显式传 force:true。
@@ -27085,7 +26469,7 @@ function handle(req, res, u, body) {
           rejected:'网关明确拒绝，本条未获受理。',unknown:'本条结果待核对，请勿重复发送。',blocked:'本条已阻断，未发送。'}[receipt.status],
         extra:{manualNote:receipt}})});
     const admitted=notice.beforeSend().ok===true&&
-      pushAll(`═══ ${title} ═══\n${text}`, nForce, { manual: true, private: nPriv,
+      pushAll(`═══ ${title} ═══\n${text}`, nForce, { manual: true, private: true,
         beforeSend:notice.beforeSend,onReceipt:notice.onReceipt });
     return json(res, {...notice.admit(admitted),time:new Date().toLocaleString('zh-CN'),len:text.length,force:nForce});
   }
@@ -27174,11 +26558,10 @@ function handle(req, res, u, body) {
     }
   }
   if (p === '/api/release/sync-box' && req.method === 'POST') {
-    // 鉴权：syncUpstream token（本地收箱器持有）或开发者
-    let sTok = ''; try { sTok = JSON.parse(body || '{}').token || ''; } catch {}
-    const _cfgSu = (S.config && S.config.syncUpstream) || {};
-    const suOk = sTok && sTok === _cfgSu.token;
-    if (!suOk && !requireEditor(res, sTok || (u.searchParams && u.searchParams.get('token')) || '', req)) return;
+    // Registered replica credentials are scoped to this inbox and the
+    // explicit synchronization routes above. A configuration value alone
+    // cannot revive a retired or revoked device.
+    if (!requireEditor(res, req.__tok, req)) return;
     try {
       const b = JSON.parse(body || '{}');
       const requests=checkedInbox(b.requests),at=Date.now();
@@ -27310,7 +26693,7 @@ function handle(req, res, u, body) {
   // 本地副本轮询发布指令（edit 令牌也可读——只读状态，用户/手机端要能看到"指令在哪一步"）
   if (p === '/api/release/command') {
     let sTok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!isEditorReq(req, sTok)) return json(res, { ok: false, error: '指令接口需开发者权限' });
+    if (!isEditorReq(req, sTok)) return json(res, { ok: false, error: '指令接口需所有者权限' });
     // ⛔ 多槽队列（2026-10-29）：返回最早一条待执行指令 + 队列概况
     try {
       const qdir = path.join(__dirname, 'release_command.d');
@@ -27326,7 +26709,7 @@ function handle(req, res, u, body) {
   if (p === '/api/release/command/status' && req.method === 'POST') {
     let sTok = ''; try { sTok = JSON.parse(body || '{}').token || ''; } catch {}
     const _cfgSu4 = (S.config && S.config.syncUpstream) || {};
-    if (sTok !== _cfgSu4.token && !isLocalReq(req)) return json(res, { ok: false, error: '仅限本地副本' });
+    if (!authorizedReplica(req,sTok) || sTok !== _cfgSu4.token) return json(res, { ok: false, error: '仅限本地副本' });
     try {
       const b = JSON.parse(body || '{}');
       if (!b.id) return json(res, { ok: false, error: '缺少指令id' });
@@ -27345,7 +26728,7 @@ function handle(req, res, u, body) {
   if (p === '/api/release/command/clear' && req.method === 'POST') {
     let sTok = ''; try { sTok = JSON.parse(body || '{}').token || ''; } catch {}
     const _cfgSu3 = (S.config && S.config.syncUpstream) || {};
-    if (sTok !== _cfgSu3.token && !isLocalReq(req)) return json(res, { ok: false, error: '仅限本地副本' });
+    if (!authorizedReplica(req,sTok) || sTok !== _cfgSu3.token) return json(res, { ok: false, error: '仅限本地副本' });
     try {
       const b = JSON.parse(body || '{}');
       const id = String(b.id || '').replace(/[^\w-]/g, '');
@@ -27359,7 +26742,7 @@ function handle(req, res, u, body) {
     } catch (e) {}
     return json(res, { ok: true });
   }
-  // 手动补发新闻汇总：错过 21:00 窗口、或临时想再看一份时用（开发者权限）
+  // 手动补发新闻汇总：错过 21:00 窗口、或临时想再看一份时用（所有者权限）
   if (p === '/api/news-digest' && req.method === 'POST') {
     let nTok = '', holiday = false;
     try { const _b = JSON.parse(body || '{}'); nTok = _b.token || ''; holiday = _b.holiday === true; } catch {}
@@ -27496,7 +26879,7 @@ function handle(req, res, u, body) {
       dataWindow: isDataWindow(),
       quiet: inQuietHours(),           // 夜间静默会拦截推送
       replica: isReplica(),            // 副本实例不外发，只有线上(primary)才推
-      wecomReady: feishuReady(),
+      feishuSecReady: feishuSecReady(),
       stocks: (S.stocks || []).length,
       pool: (S.candidatePool || []).length,
       ztPool: (S.ztPool || []).length,
@@ -27518,7 +26901,7 @@ function handle(req, res, u, body) {
     else if (!diag.trading) diag.verdict = '当前非交易时段，盘中扫描不运行（属正常）；开盘后每 5 秒自动扫描一次';
     else if (diag.quiet) diag.verdict = '⚠️ 交易时段但正处夜间静默窗口，信号会被静默拦截，请检查面板的静默时段设置';
     // The default delivery route is private; public/email readiness cannot certify it.
-    else if (!feishuSecReady()) diag.verdict = '⚠️ 默认私密推送通道未配置；公共飞书或邮箱不能代替私密通道';
+    else if (!feishuSecReady()) diag.verdict = '⚠️ 私密推送通道或本人绑定未核验';
     else diag.verdict = '私密通道已配置，仍需核对行情证据、推送额度及网关回执；未确认手机送达';
     if (!sDry) {
       pushWecom(buildAlertsReport([{
@@ -27592,7 +26975,7 @@ function handle(req, res, u, body) {
     const log=[];
     for (const row of PUSH_LOG) {
       if (_only==='sent' && !pushIsOutStatus(row?.status)) continue;
-      const view=projectPushLogDelivery(row);
+      const view=projectPushLogDelivery(row,typeof redactSecrets==='function'?redactSecrets:undefined);
       if (_only==='accepted' && view.deliveryStatus!=='gateway-accepted') continue;
       log.push(view);
       if (log.length===_n) break;
@@ -28563,22 +27946,17 @@ function handle(req, res, u, body) {
     return;
   }
   if (p === '/api/stream') {
-    // 云端 SSE 必须先完成鉴权。此前无凭证被默认为 view，仍可订阅公共推送。
-    // 本机免密规则仅在非 QD_CLOUD 模式下有效，保持原有本地使用体验。
-    const _streamToken = req.__tok || (u.searchParams && u.searchParams.get('token')) || '';
-    const _role = isLocalReq(req) ? 'edit' : roleOf(_streamToken, clientIp(req));
-    if (!_role) {
+    const _streamToken = req.__tok;
+    const _role = roleOf(_streamToken, clientIp(req));
+    if (_role !== 'edit') {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       return res.end(JSON.stringify({ ok: false, error: 'SSE 连接需要有效的设备会话令牌', readOnly: true }));
     }
-    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive', 'X-Accel-Buffering': 'no' });
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'private, no-store', 'Connection': 'keep-alive', 'X-Accel-Buffering': 'no' });
     try { res.write(': connected\n\n'); } catch {}
-    // 连接身份：本机或开发者令牌 = edit（可接收持仓等私密事件）；观看令牌 = view
     SSE.add(res);
-    if (_role === 'edit') SSE_EDIT.add(res);
-    // 登记在线设备：开发者端可看到「谁在线 + 是什么身份」，观看端只暴露一个短 ID
     const _q = (u.searchParams || {});
-    const _ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || (req.socket && req.socket.remoteAddress) || '';
+    const _ip = clientIp(req);
     const _meta = {
       id: String(_q && _q.get ? (_q.get('dev') || '') : '').slice(0, 24) || ('anon-' + Math.random().toString(36).slice(2, 8)),
       role: _role,
@@ -28586,7 +27964,7 @@ function handle(req, res, u, body) {
       ua: req.headers['user-agent'] || '',
       ip: String(_ip).replace(/^::ffff:/, ''),
       at: Date.now(),
-      local: !!isLocalReq(req),
+      local: false,
       authToken: _streamToken,
       authIp: clientIp(req)
     };
@@ -28594,28 +27972,27 @@ function handle(req, res, u, body) {
     const iv = setInterval(() => {
       try {
         // 不能仅在建立连接时鉴权：设备被撤权或会话过期后，旧连接必须停止接收推送。
-        if (!isLocalReq(req) && roleOf(_streamToken, clientIp(req)) !== _role) {
+        if (roleOf(_streamToken, clientIp(req)) !== _role) {
           clearInterval(iv);
-          SSE.delete(res); SSE_EDIT.delete(res); SSE_CLIENTS.delete(res);
+          SSE.delete(res); SSE_CLIENTS.delete(res);
           res.end();
           return;
         }
         res.write(': ping\n\n');
         const m = SSE_CLIENTS.get(res); if (m) m.at = Date.now();
       }
-      catch { clearInterval(iv); SSE.delete(res); SSE_EDIT.delete(res); SSE_CLIENTS.delete(res); }
+      catch { clearInterval(iv); SSE.delete(res); SSE_CLIENTS.delete(res); }
     }, 25000);
-    req.on('close', () => { clearInterval(iv); SSE.delete(res); SSE_EDIT.delete(res); SSE_CLIENTS.delete(res); });
+    req.on('close', () => { clearInterval(iv); SSE.delete(res); SSE_CLIENTS.delete(res); });
     return;
   }
-  // 在线设备台账（仅开发者）：看看现在有几个人在看、分别是开发者还是仅查看端
+  // 所有者当前在线设备
   if (p === '/api/devices') {
     const list = deviceList();
     return json(res, {
       ok: true,
       time: new Date().toLocaleTimeString('zh-CN'),
       edit: list.filter(x => x.role === 'edit').length,
-      view: list.filter(x => x.role === 'view').length,
       items: list, groups: groupByIp(list), ips: new Set(list.map(x => x.ip || '未知')).size
     });
   }
@@ -28624,7 +28001,7 @@ function handle(req, res, u, body) {
   // 只导出业务数据，不含 access.json（密码哈希不出服务端；授权设备令牌自带签名，覆盖后能自己补回）。
   if (p === '/api/sync/export') {
     const tok = (u.searchParams && u.searchParams.get('token')) || '';
-    if (!isEditorReq(req, tok)) return json(res, { ok: false, error: '需要开发者权限才能导出业务数据', readOnly: true });
+    if (!isEditorReq(req, tok)) return json(res, { ok: false, error: '需要所有者权限才能导出业务数据', readOnly: true });
     const rd = f => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')); } catch { return null; } };
     return json(res, {
       ok: true, ts: Date.now(), appVer: APP_VER,
@@ -28639,27 +28016,26 @@ function handle(req, res, u, body) {
         '.holdings_ops.json': rd('.holdings_ops.json') },
     });
   }
-  // ---- 开发者锁路由：设置密码 / 解锁 / 改密 / 锁状态 / 受保护的源码读写 ----
+  // ---- 唯一所有者：首设、解锁、改密、恢复与设备管理 ----
+  const authInput = ownerAuthInput(p, body);
+  if (req.method === 'POST' && (p.startsWith('/api/lock/') || p.startsWith('/api/auth/')) && !authInput)
+    return json(res, {ok:false,error:'所有者验证请求无效'});
   if (p === '/api/lock/status') {
     res.setHeader('Cache-Control','private, no-store');
     if(req.method!=='GET'){
       res.writeHead(405,{'Allow':'GET','Content-Type':'application/json; charset=utf-8'});
       return res.end(JSON.stringify({ok:false,error:'仅支持 GET 查询'}));
     }
-    const tok0 = req.__tok || (u.searchParams && u.searchParams.get('token')) || '';
-    const role0 = isLocalReq(req) ? 'edit' : roleOf(tok0, clientIp(req));
-    // 「为什么又要我重新登录」的自证字段：世代号每 +1 就把之前签发的所有令牌作废。
-    // 只有在本人已持开发者身份时才给，避免匿名者据此推断我方口令变更频次。
-    const _diagGen = (role0 === 'edit') ? { gen: Number((accessSecret && accessSecret.gen) || 0), viewGen: Number((viewStore() && viewStore().gen) || 0) } : null;
-    // 密码只存哈希，状态接口不返回密码明文；开发者只可查看超时策略。
+    const tok0 = req.__tok;
+    const role0 = roleOf(tok0, clientIp(req));
+    const _diagGen = role0 === 'edit' ? { gen: _devGen() } : null;
     if(role0==='edit')bindReadRole(tok0);
     const _devOnly = (role0 === 'edit') ? {
       editableFiles:EDITABLE_SRC,
-      viewIdleHours:viewIdleMs()/3600000,
       installedSource:RUNNING_RELEASE.status==='captured-installed-source'&&RUNNING_RELEASE.processId===process.pid
         &&/^[a-f0-9]{40}$/.test(RUNNING_RELEASE.sourceSha||'')?RUNNING_RELEASE.sourceSha:null
     } : null;
-    return json(res, Object.assign({ hasPassword: hasDev(), hasViewPassword: hasView(), local: isLocalReq(req), role: role0 || null, hasBoundPhone: hasPhone(), boundPhone: role0 === 'edit' ? (phoneStore()?.masked || null) : null, appVer: APP_VER, recoveryAppVer: '20261115dc', pushRole: isReplica() ? 'replica' : 'primary', feishuReady: feishuReady() }, _diagGen || {}, _devOnly || {}));
+    return json(res, Object.assign({ hasPassword: hasDev(), local: false, role: role0 || null, hasBoundPhone: hasPhone(), boundPhone: role0 === 'edit' ? (phoneStore()?.masked || null) : null, appVer: APP_VER, recoveryAppVer: '20261115dc', pushRole: isReplica() ? 'replica' : 'primary', feishuSecReady: feishuSecReady() }, _diagGen || {}, _devOnly || {}));
   }
   // kd 轮：本地副本心跳接口。副本每 3 分钟调用一次 ?role=replica，线上记录最后心跳时间。
   if (p === '/api/heartbeat') {
@@ -28668,40 +28044,14 @@ function handle(req, res, u, body) {
     return json(res, { ok: true, role });
   }
   if (p === '/api/lock/setup' && req.method === 'POST') {
-    let pwd = '', role = 'edit', tok = '';
-    try { const b = JSON.parse(body || '{}'); pwd = (b.password || '').trim(); role = b.role === 'view' ? 'view' : 'edit'; tok = b.token; } catch {}
-    if (role === 'edit' && !hasDev()) {
-      let setupBody; try { setupBody = JSON.parse(body || '{}'); } catch {}
-      if (!initialSetupAuthorized(req, setupBody)) {
-        res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-        return res.end(JSON.stringify({ ok: false, error: '首次设置需要私有初始化凭证', code: 'SETUP_AUTHORIZATION_REQUIRED' }));
-      }
+    const pwd = typeof authInput.password === 'string' ? authInput.password.trim() : '';
+    if (!hasDev() && !initialSetupAuthorized(req, authInput)) {
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify({ ok: false, error: '首次设置需要私有初始化凭证', code: 'SETUP_AUTHORIZATION_REQUIRED' }));
     }
-    // ⛔ 2026-10-06 补：原来只有下界没有上界。上界不是为了安全偏好，而是为了绑住
-    //    scryptSync 的开销（见 pwdOk 里的说明）—— 存进去一个超长口令，
-    //    此后每一次登录校验都要在这段数据上做昂贵的派生，等于给自己埋了一个永久的卡死点。
-    // ⚠️ 文案写成单引号常量（不用模板串）：_test_error_advice.js 只抠单引号文案做一致性校验
-    if (!pwd || pwd.length < 4 || pwd.length > PWD_MAXLEN) return json(res, { ok: false, error: '密码至少 4 位，且不超过 200 位' });
-    if (role === 'view') {
-      if (hasDev() && !confirmAccountSetting(req, res, { ...JSON.parse(body), password: '' }, 'change-password')) return;
-      // 观看密码属敏感权限配置：只能由本机或已持开发者密码的设备设定
-      if (!isLocalReq(req) && roleOf(tok || req.__tok, clientIp(req)) !== 'edit') return json(res, { ok: false, error: '只有开发者可以设置观看密码', readOnly: true });
-      // ⛔ 2026-10-06 修（本轮角度：提示指向的入口必须真实存在）：
-      //    原文案写「请在开发者锁面板里修改」，但面板 bv 轮已改成 5 个标签页
-      //    （📱 设备 / 👁 观看 / 🔢 授权码 / 📲 找回 / 📝 源码），压根没有一个叫「开发者锁面板」的东西。
-      //    用户照着找只会找不到，最后以为这功能坏了。现在指向真实那颗按钮，并把代价讲清楚。
-      if (hasView()) return json(res, { ok: false, error: '观看密码已存在；如需修改，请到登录框的锁面板「👁 观看」里点「🔑 设置 / 修改只读密码」（注意：会让已授权的只读设备全部失效并重新申请）' });
-      const salt = crypto.randomBytes(16).toString('hex');
-      const previousAccessSecret = accessSecret ? JSON.parse(JSON.stringify(accessSecret)) : null;
-      accessSecret = accessSecret || { devices: {} };
-      accessSecret.view = { salt, hash: hashPwd(pwd, salt), setAt: new Date().toISOString(), devices: {}, pending: {}, gen: 0 };
-      if (!saveAccess()) {
-        accessSecret = previousAccessSecret;
-        return json(res, { ok: false, error: '写入失败' });
-      }
-      invalidateSensitiveOtp();
-      return json(res, { ok: true, role: 'view', note: '观看密码已设置：只读、一次验证长期有效' });
-    }
+    if (pwd.length < 4 || pwd.length > PWD_MAXLEN) return json(res,{ok:false,error:'密码至少 4 位，且不超过 200 位'});
+    if (authInput.fp !== undefined && !validOwnerFingerprint(authInput.fp))
+      return json(res,{ok:false,error:'请核对设备标识'});
     if (hasDev()) return json(res, { ok: false, error: '密码已设置，请走解锁流程' });
     const salt = crypto.randomBytes(16).toString('hex');
     const previousAccessSecret = accessSecret;
@@ -28710,122 +28060,55 @@ function handle(req, res, u, body) {
       identity=preparePrincipalIdentity(accessSecret,{verifiedAction:'initial-setup',verifiedAt:Date.now(),
         verify:()=>accessSecret===previousAccessSecret&&!hasDev()&&initialSetupAuthorized(req,JSON.parse(body||'{}'))}).identity;
     } catch { return json(res,{ok:false,code:'ASSISTANT_IDENTITY_UNAVAILABLE',error:'账户身份记录未能核验，本次设置未保存。'}); }
-    const keepPhone = (accessSecret && accessSecret.phone) || null;
-    accessSecret = { ...previousAccessSecret, identity, salt, hash: hashPwd(pwd, salt), setAt: new Date().toISOString(), devices: previousAccessSecret?.devices || {}, view: (accessSecret && accessSecret.view) || null, phone: keepPhone, machineKey: (accessSecret && accessSecret.machineKey) || _runtimeMK || undefined, gen: Number((accessSecret && accessSecret.gen) || 0) };
-    if (!accessSecret.view) delete accessSecret.view;
-    if (!accessSecret.phone) delete accessSecret.phone;
-    if (!saveAccess()) {
-      accessSecret = previousAccessSecret;
-      return json(res, { ok: false, error: '写入失败' });
+    accessSecret = {
+      ...previousAccessSecret, identity, salt, hash: hashPwd(pwd,salt),
+      setAt: new Date().toISOString(), devices: {},
+      machineKey: previousAccessSecret?.machineKey || _runtimeMK ||
+        (process.env.QD_MACHINE_KEY ? undefined : crypto.randomBytes(24).toString('hex')),
+      gen: _devGen()
+    };
+    // A bootstrap capability can enroll only the first device. Persist the
+    // account and that registration together, before returning either token.
+    if (authInput.fp) {
+      let deviceToken;
+      try {
+        deviceToken = issueDevice({name:String(authInput.name || '所有者设备').slice(0,40),ip:clientIp(req),fp:authInput.fp},'edit');
+      } catch {
+        accessSecret = previousAccessSecret;
+        return json(res,{ok:false,error:'首次设置和设备登记未能保存'});
+      }
+      return json(res,{ok:true,role:'edit',deviceToken,token:issueToken('edit',deviceToken)});
     }
-    // ⛔ 2026-10-07 补（本轮角度：对外承诺的时限要说清）：这条分支拿不到浏览器指纹（setup 不传 fp），
-    //    所以**刻意不签长期设备令牌** —— 没有 fp 的台账条目就是「已授权设备（自动恢复）」占位，
-    //    正是 cd 轮刚清掉的那类垃圾。代价是本次登录只有 1 小时：与其让用户一小时后莫名其妙
-    //    掉线，不如现在就把时效讲明白。（文案用单引号常量：_test_error_advice.js 只抠单引号文案）
+    if (!saveAccessOrRestore(previousAccessSecret)) return json(res,{ok:false,error:'首次设置未能保存'});
     return json(res, {
-      ok: true, role: 'edit', token: issueToken('edit', null, { passwordOnly: true }),
-      note: '密码已设置，本次登录 1 小时内有效（未绑定本机指纹）。之后重新输入口令即可；想长期免密，请在登录框里正常登录一次（会绑定指纹）'
+      ok:true,role:'edit',token:issueToken('edit',null,{passwordOnly:true}),
+      note:'密码已设置，本次登录 1 小时内有效，尚未登记设备。'
     });
   }
-// 自动识别：一个密码框搞定，服务端判断它属于哪个身份，杜绝"输错身份页签被判只读/密码错误"
-function pwdRoleOf(pwd) { return pwdOk(pwd, 'edit') ? 'edit' : pwdOk(pwd, 'view') ? 'view' : null; }
-if (p === '/api/lock/unlock' && req.method === 'POST') {
-    let pwd = '', role = 'auto', _ufp = '', _unm = '';
-    // ⚠️ b 是 try 内的 const（块级作用域），出了 try 就取不到 → 在 try 里把 fp/name 提到外层变量，
-    //    否则下面 issueDevice 里写 b.name 会 ReferenceError 直接把登录打崩（node --check 查不出来）。
-    try { const b = JSON.parse(body || '{}'); pwd = (b.password || '').trim(); role = b.role || 'auto'; _ufp = String(b.fp || ''); _unm = String(b.name || 'web'); } catch {}
-    const _w = authThrottle(req, p);
-    if (_w) return json(res, { ok: false, error: `失败次数过多，本 IP 已临时锁定，请 ${_w} 秒后再试` });
-    if (role === 'auto') {
-      // 先看是否开发者密码，再看观看密码：两者都能进，进的是它自己那档权限
-      const hit = pwdRoleOf(pwd);
-      if (!hit) { authFail(req, p); return json(res, { ok: false, error: '口令不正确（既不是开发者密码，也不是观看密码）' }); }
-      authOk(req, p);
-      if (!confirmDevice(req, res, body, hit, _ufp)) return;
-      if (hit === 'edit') {
-
-        // ✅ 修复：口令登录也签发长期设备令牌。否则只发内存短令牌，服务端每次重启（托管平台常回收实例）就把人踢回登录页，
-        //        逼着走「忘记密码」流程 → 反复收验证码推送。设备令牌自签名、随 machineKey 跨发版存活。
-        const dt = issueDevice({ name: '开发者登录·' + (_unm || 'web'), ip: clientIp(req), fp: _ufp }, 'edit');
-        return json(res, { ok: true, role: 'edit', token: issueToken('edit', dt), deviceToken: dt, note: '已以开发者身份进入（可编辑·本设备已授权长期免密）' });
-      }
-
-      if (_viewGate(req, res, body)) return;   // 只读：需开发者放行
-      const dtV = issueDevice({ name: '观看登录·' + (_unm || 'web'), ip: clientIp(req), fp: _ufp }, 'view');
-      return json(res, { ok: true, role: 'view', token: issueToken('view', dtV), deviceToken: dtV, note: '已以观看身份进入（只读·本设备已授权长期免密）' });
+  if ((p === '/api/lock/unlock' || p === '/api/lock/trust') && req.method === 'POST') {
+    const pwd = typeof authInput.password === 'string' ? authInput.password.trim() : '';
+    const fp = authInput.fp, name = String(authInput.name || '所有者设备').slice(0,40);
+    if (!hasDev()) return json(res,{ok:false,error:'请先完成所有者初始化',needSetup:true});
+    const throttleKey = '/api/lock/unlock', wait = authThrottle(req,throttleKey);
+    if (wait) return json(res,{ok:false,error:`尝试次数过多，请 ${wait} 秒后再试`});
+    if (!pwdOk(pwd, 'edit')) {
+      authFail(req,throttleKey);
+      return json(res,{ok:false,error:'所有者密码错误'});
     }
-    if (role === 'view') {
-      // ⛔ 2026-10-06 修：原文案说「需在本机面板设置」，可 /api/lock/setup 的实际判据是
-      //    `!isLocalReq && roleOf(tok) !== 'edit'` —— **任何持开发者令牌的设备都能设**，
-      //    并非只有装服务的那台机器。提示把人往更窄的路上引（以为非得跑到电脑前），
-      //    而且真正该说的是"先得有开发者身份"这个前置条件。
-      if (!hasView()) return json(res, { ok: false, error: '尚未设置观看密码：需先用开发者口令登录，再到锁面板「👁 观看」里设置（不必非在装这台服务的电脑上）', needViewSetup: true });
-      if (!pwdOk(pwd, 'view')) { authFail(req, p); return json(res, { ok: false, error: '观看密码错误' }); }
-      authOk(req, p);
-
-      if (!confirmDevice(req, res, body, 'view', _ufp)) return;
-      if (_viewGate(req, res, body)) return;   // 只读：需开发者放行
-      // ⛔ 2026-10-07 补（本轮角度：系统承诺的时限 —— 到期那一刻到底发生了什么）：
-      //    上面 role==='auto' 那条 view 分支（L9604）明明签了长期设备令牌，
-      //    这里【显式指定 role='view'】却只发 12 小时的内存短令牌 ——
-      //    同一个「观看登录」在两处不是一个口径。
-      //    短令牌只活在内存 _vtokens 里：托管实例每次发版都重启、闲置还会被回收冷启动，
-      //    一重启就清空 → 观看者被踢回登录页，只看到一句"该设备需验证口令"。
-      //    而观看权通常是**给别人**开的（用户自己只有手机+电脑两台），对方既不知道
-      //    什么叫"重新输口令"，也不知道该找谁 —— 只会以为链接坏了。
-      const dtV2 = issueDevice({ name: '观看登录·' + (_unm || 'web'), ip: clientIp(req), fp: _ufp }, 'view');
-      return json(res, { ok: true, role: 'view', token: issueToken('view', dtV2), deviceToken: dtV2, note: '已以观看身份进入（只读·本设备已授权长期免密）' });
+    if (!validOwnerFingerprint(fp)) return json(res,{ok:false,error:'请核对设备标识'});
+    if (!confirmDevice(req,res,body,'edit',fp)) return;
+    authOk(req,throttleKey);
+    try {
+      const deviceToken = issueDevice({name,ip:clientIp(req),fp},'edit');
+      return json(res,{ok:true,role:'edit',deviceToken,token:issueToken('edit',deviceToken)});
+    } catch {
+      return json(res,{ok:false,error:'设备登记未能保存，请核对私有存储'});
     }
-    if (!hasDev()) return json(res, { ok: false, error: '尚未设置密码', needSetup: true });
-    if (!pwdOk(pwd, 'edit')) { authFail(req, p); return json(res, { ok: false, error: '密码错误' }); }
-    authOk(req, p);
-    if (!confirmDevice(req, res, body, 'edit', _ufp)) return;
-    const dt2 = issueDevice({ name: '开发者登录·' + (_unm || 'web'), ip: clientIp(req), fp: _ufp }, 'edit');
-    return json(res, { ok: true, role: 'edit', token: issueToken('edit', dt2), deviceToken: dt2 });
   }
   if (p === '/api/lock/change' && req.method === 'POST') {
-    let pwd = '', npwd = '', tok = '', role = 'edit';
-    try { const b = JSON.parse(body || '{}'); pwd = (b.password || '').trim(); npwd = (b.newPassword || '').trim(); tok = b.token; role = b.role===undefined?'edit':b.role; } catch {}
-    // The original desktop editor omits role. Reject explicitly malformed selections.
-    if(role!=='view'&&role!=='edit')return json(res,{ok:false,error:'口令身份无效'});
-    if (!npwd || npwd.length < 4 || npwd.length > PWD_MAXLEN) return json(res, { ok: false, error: '新密码至少 4 位，且不超过 200 位' });
-    if (!confirmAccountSetting(req, res, JSON.parse(body), 'change-password')) return;
-    if (role === 'view') {
-      // 观看密码由开发者掌管：本机或持开发者令牌即可设置/重置，无需知道旧的观看密码
-      if (!isLocalReq(req) && roleOf(tok || req.__tok, clientIp(req)) !== 'edit') return json(res, { ok: false, error: '需要开发者权限才能设置观看密码', readOnly: true });
-      // ⚠️ 发布后 _post_publish.py 会例行重设一次观看密码（密码其实并没变）。
-      //    若不判断就沿用下面那套逻辑：清空 devices + _devGenBump → 手机上所有只读令牌当场作废
-      //    → 表现为「你改一次版本我就要重新登录」（2026-09-30 用户质问，当天发 6 版 = 重登 6 次）。
-      //    语义上只有密码【真的变了】才需要作废旧令牌；密码没变就什么都不动。
-      //    ⛔ 但「不动 tokens」不等于「不动回显」：发版脚本每轮都拿明文口令走这条路，
-      //       而这一步校验通过本身就已经证明来人知道明文 → 顺手把可读副本补回内存。
-      //       不补的话：服务器一重启 _viewPwdHint 清空，而未变更分支又永远直接 return，
-      //       于是面板从此再也没法显示只读密码 —— 用户要的「开发者面板能看到只读密码」形同虚设。
-      try {
-        if (pwdOk(npwd, 'view')) {
-return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged: true, note: '观看密码未变化，已授权只读设备保持有效（无需重新登录）' });
-        }
-      } catch {}
-      const salt = crypto.randomBytes(16).toString('hex');
-      const previousAccessSecret = structuredClone(accessSecret);
-      accessSecret = accessSecret || { devices: {} };
-      // ⚠️ 重设观看密码 = 旧口令作废，之前放行过的只读设备也一并作废，必须重新走「开发者确认」。
-      //    否则换了密码，老设备拿着旧令牌照样能进，等于没换。
-      const _oldN = Object.keys((viewStore() && viewStore().devices) || {}).length;
-      accessSecret.view = { salt, hash: hashPwd(npwd, salt), setAt: new Date().toISOString(), devices: {}, pending: {}, gen: _devGenBump('view') };
-
-      //    "内存里当场把旧哈希换掉、旧设备清空、世代 bump" —— 若这一步没写上磁盘，
-      //    重启后旧密码直接复活、被作废的设备也跟着回来，而用户以为已经改掉了。
-      //    这既是不一致，也是实打实的安全漏洞。以前 saveAccess() 的返回值没人看。
-      if (!saveAccessOrRestore(previousAccessSecret)) return json(res, { ok: false, error: '观看密码保存失败，本次修改已回滚；原密码与设备授权保持有效，请检查磁盘后重试。' });
-      invalidateSensitiveOtp();
-      _vtokens.clear(); _viewSessionDevices.clear();
-      closeRevokedSseConnections();
-      return json(res, {
-        ok: true, role: 'view', purpose:'change-password', unchanged:false,
-        note: `观看密码已更新；${_oldN} 台已授权只读设备已全部作废，需重新申请并由你确认`
-      });
-    }
+    const npwd = typeof authInput.newPassword === 'string' ? authInput.newPassword.trim() : '';
+    if (npwd.length < 4 || npwd.length > PWD_MAXLEN) return json(res,{ok:false,error:'新密码至少 4 位，且不超过 200 位'});
+    if (!confirmAccountSetting(req, res, authInput, 'change-password')) return;
     const salt = crypto.randomBytes(16).toString('hex');
     const previousAccessSecret = structuredClone(accessSecret);
     const verifiedAccess=accessSecret;
@@ -28836,13 +28119,11 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       identity=preparePrincipalIdentity(accessSecret,{verifiedAction:'change-password',verifiedAt:Date.now(),
         verify:()=>accessSecret===verifiedAccess}).identity;
     } catch { return json(res,{ok:false,code:'ASSISTANT_IDENTITY_UNAVAILABLE',error:'账户身份记录未能核验，本次修改未保存。'}); }
-    // Changing the editor password must retain recovery, revocation and viewer
-    // policy fields. Only the editor credential and device generation change.
-    accessSecret = { ...previousAccessSecret, identity, salt, hash: hashPwd(npwd, salt), setAt: new Date().toISOString(), devices: {}, view: (accessSecret && accessSecret.view) || null, machineKey: (accessSecret && accessSecret.machineKey) || _runtimeMK || undefined, gen: _devGenBump('edit') };
-    if (!accessSecret.view) delete accessSecret.view;
-
+    // Retain owner identity and recovery. Invalidate all previous devices.
+    accessSecret = { ...previousAccessSecret, identity, salt, hash: hashPwd(npwd,salt),
+      setAt: new Date().toISOString(), devices: {}, gen: _devGenBump() };
     //    这一步没落盘的话，重启后旧密码与旧令牌一并复活 —— 用户以为已经改掉，实际没有。
-    if (!saveAccessOrRestore(previousAccessSecret)) return json(res, { ok: false, error: '开发者密码保存失败，本次修改已回滚；原密码与设备授权保持有效，请检查磁盘后重试。' });
+    if (!saveAccessOrRestore(previousAccessSecret)) return json(res, { ok: false, error: '所有者密码保存失败，本次修改已回滚；原密码与设备授权保持有效，请检查磁盘后重试。' });
     invalidateSensitiveOtp();
     _tokens.clear(); _editSessionDevices.clear(); _passwordOnlyEditSessions.clear();
     closeRevokedSseConnections();
@@ -28855,251 +28136,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       note: '密码已更新：其它设备上的登录已全部失效（这是预期行为），本机本次登录 1 小时内有效。想长期免密，请在登录框里正常登录一次（会绑定指纹）'
     });
   }
-  // ---------------- 只读设备「开发者确认」准入 ----------------
-  // 需求：知道观看密码 ≠ 能进来。只读设备输对口令只是「提交申请」，进待确认列表；
-  //       开发者在本机面板点「允许」后才真正拿到令牌。同一指纹的设备批准过一次后免二次确认。
-  function _vpBag() {
-    accessSecret = accessSecret || {};
-    accessSecret.view = accessSecret.view || {};
-    accessSecret.view.pending = accessSecret.view.pending || {};
-    return accessSecret.view.pending;
-  }
-  // ⛔ 2026-10-06 补（本轮角度：外部可控参数的边界）：申请号 req 是请求体里**原样带来**的字符串，
-  //    直接 `bag[req]` 取值的写法有两个洞：
-  //      ① 原型链：传 '__proto__' / 'constructor' / 'valueOf' 会命中原型链上的东西（恒为真值），
-  //         于是"放行"分支会把它当成一条真实申请往下走 —— 签发一枚只读设备令牌后执行
-  //         `it.state='allowed'; it.token=dt;`，等于往 Object.prototype 上挂属性，
-  //         **全进程每一个对象都凭空多出一个 token**（任何一处 `xxx.token` 读到的都是它）；
-  //      ② 类型混淆：传对象或数组时键会被强转成字符串 '[object Object]'，同样取不到真东西。
-  //    现在只认自有属性，且只认字符串键。
-  function _vpGet(req2) {
-    if (typeof req2 !== 'string' || !req2) return null;
-    const bag = _vpBag();
-    return Object.prototype.hasOwnProperty.call(bag, req2) ? bag[req2] : null;
-  }
-  function _vpLive(it, now = Date.now()) {
-    return !!it && typeof it === 'object' && !Array.isArray(it) &&
-      Number.isSafeInteger(it.ts) && it.ts > 0 && Number.isSafeInteger(now) &&
-      now >= it.ts && now - it.ts < 24 * 3600 * 1000;
-  }
-  // Native device notices retain their original security authority. Only the
-  // same live request/grant may leave the existing private queue; investment
-  // preferences cannot authorize or suppress these security events.
-  function _viewNoticeGuard(id, record, deviceToken = '') {
-    const view = viewStore(), createdAt = Date.now(), requestAt = record?.ts;
-    const accountHash = accessSecret?.hash, accountGen = _devGen('edit'), viewGen = _devGen('view');
-    const key = deviceToken ? devDigest(deviceToken) : null;
-    const device = key && view?.devices?.[key];
-    let lastAt = createdAt, blocked = false;
-    return () => {
-      const deny = () => { blocked = true; return {ok:false,why:'原设备申请或授权已失效，安全通知未发送'}; };
-      if (blocked) return deny();
-      try {
-        const now = Date.now(), currentView = viewStore();
-        if (!Number.isSafeInteger(now) || now < lastAt || !Number.isSafeInteger(createdAt) ||
-            currentView !== view || accessSecret?.hash !== accountHash ||
-            _devGen('edit') !== accountGen || _devGen('view') !== viewGen) return deny();
-        lastAt = now;
-        const current = currentView?.pending && Object.hasOwn(currentView.pending, id) ? currentView.pending[id] : null;
-        if (!deviceToken) {
-          // A repeated password submission may refresh pending.ts; it cannot
-          // renew the original notification's captured request deadline.
-          if (current !== record || record.state !== 'pending' || !_vpLive(record, now) ||
-              !Number.isSafeInteger(requestAt) || now < requestAt || now - requestAt >= 24 * 3600 * 1000) return deny();
-        } else if (record.state !== 'allowed' || current && current !== record ||
-            !device || currentView.devices?.[key] !== device || device.role !== 'view' ||
-            verifyDeviceToken(deviceToken) !== 'view' || isRevoked(deviceToken) ||
-            !Number.isSafeInteger(device.ts) || device.ts <= 0 || now < device.ts ||
-            viewIdleKeys({[key]:device}, now, viewIdleMs()).length) return deny();
-        // Successful one-time token pickup removes pending, but the original
-        // approved device remains the authority for its result notification.
-        return {ok:true};
-      } catch { return deny(); }
-    };
-  }
-  function _vpSweep() {                       // 24 小时前的申请自动作废，防无界增长
-    try {
-      const bag = _vpBag(), cut = Date.now() - 24 * 3600 * 1000;
-      const removed = new Map();
-      for (const k of Object.keys(bag)) if (!bag[k] || !Number.isSafeInteger(bag[k].ts) || bag[k].ts <= cut) {
-        removed.set(k, bag[k]); delete bag[k];
-      }
-      if (removed.size && !saveAccess()) {
-        for (const [key, value] of removed) Object.defineProperty(bag, key, {value,enumerable:true,writable:true,configurable:true});
-        throw Error('过期申请清理未能保存，已保留原记录');
-      }
-    } catch (e) {
-      // ⛔ 2026-10-06 修：过期申请清理后要落盘，写失败被静默吞掉 → 24 小时作废
-      //    只在内存里生效，重启后过期申请又回来了，而台账看起来一切正常。
-      console.error('[lock] 过期只读申请清理失败:', (e && e.message) || e);
-    }
-  }
-  function _viewFpApproved(fp) {              // 该指纹是否已被放行过
-    if (!fp) return false;
-    const bag = (viewStore() && viewStore().devices) || {};
-    for (const k of Object.keys(bag)) if (bag[k] && bag[k].fp === fp) return true;
-    return false;
-  }
-  // 统一处理"口令正确、但需要开发者放行"的只读登录；返回 true 表示已响应
-  function _viewGate(req, res, body) {
-    let _fp = '', _nm = '';
-    try { const b2 = JSON.parse(body || '{}'); _fp = String(b2.fp || '').slice(0, 40); _nm = String(b2.name || '').slice(0, 40); } catch {}
-    if (_viewFpApproved(_fp)) return false;   // 这台设备放行过 → 走原来的直接登录
-    _vpSweep();
-    const previousAccess = structuredClone(accessSecret);
-    const bag = _vpBag(), ip = clientIp(req) || '';
-    // ⚠️ 去重必须「指纹优先」：手机网络的出口 IP 每次请求都可能变（实测同一台手机
-    //    连续请求分别是 117.85.x / 1.71.x / 117.40.x），只按 IP 认设备的话，
-    //    同一个人点一次登录会被当成好几台新设备 → 每新建一条就给开发者推一条通知，
-    //    表现为「点一次弹出好多申请通知」。所以只要指纹对得上，就一定是同一台设备。
-    // A shared exit is only a throttle key, never an approval or replacement key.
-    const _sameDev = it => !!_fp && it.fp === _fp;
-    // ① 已放行、但令牌还没被取走的：直接复用这一条，不再生成新申请
-    for (const k of Object.keys(bag)) {
-      const it = bag[k];
-      if (it && it.state === 'allowed' && _sameDev(it)) {
-        json(res, { ok: true, role: 'view', pending: true, req: k, note: '你已通过确认，正在进入…' });
-        return true;
-      }
-    }
-    // ①b 刚被拒绝过（30 分钟内）：直接回绝，不再新建、不再骚扰开发者。
-    //     否则对方每点一次登录就生成一条新申请 + 一条推送，等于被刷屏。
-    for (const k of Object.keys(bag)) {
-      const it = bag[k];
-      if (it && it.state === 'denied' && (_sameDev(it)||(ip&&it.ip===ip)) && Date.now() - (it.ts || 0) < 30 * 60 * 1000) {
-        json(res, { ok: false, role: 'view', denied: true, error: '开发者已拒绝过这台设备，30 分钟后可再次申请' });
-        return true;
-      }
-    }
-    // ② 同一指纹重复提交只更新那一条，避免刷出一堆待确认
-    let rid = '', _isNew = false;
-    for (const k of Object.keys(bag)) {
-      const it = bag[k];
-      if (it && it.state === 'pending' && _sameDev(it)) { rid = k; break; }
-    }
-    if (!rid) {
-      // Preserve independent applications behind NAT. Bound the queue without
-      // silently cancelling an earlier applicant or evicting a pending approval.
-      const waiting=Object.values(bag).filter(it=>it?.state==='pending');
-      if(waiting.length>=256||waiting.filter(it=>it.ip===ip).length>=16){
-        json(res,{ok:false,error:'待审批申请较多，请稍后重试。已有申请保持有效。'});
-        return true;
-      }
-      rid = crypto.randomBytes(12).toString('hex');
-      bag[rid] = { name: _nm || '只读设备', ip, fp: _fp || undefined, at: new Date().toLocaleString('zh-CN'), ts: Date.now(), state: 'pending' };
-      _isNew = true;
-    } else { bag[rid].ts = Date.now(); bag[rid].at = new Date().toLocaleString('zh-CN'); if (ip) bag[rid].ip = ip; }
-    if (!saveAccessOrRestore(previousAccess)) {
-      json(res, { ok: false, error: '只读设备申请保存失败，请重试' });
-      return true;
-    }
-    if (_isNew) {                                  // 只有真正的新申请才通知，重复提交不骚扰
-      try {
-        pushAll(`🔐 只读设备申请访问\n设备：${_nm || '未命名'}\nIP：${ip || '-'}\n时间：${new Date().toLocaleString('zh-CN')}\n请到电脑端面板「待确认只读设备」里放行。`, true,
-          {private:true,beforeSend:_viewNoticeGuard(rid,bag[rid])});
-      } catch {}
-    }
-    json(res, { ok: true, role: 'view', pending: true, req: rid, note: '口令正确，已通知开发者；等待确认后会自动进入，无需重复输入。' });
-    return true;
-  }
-  // 只读端轮询申请结果（外网未持令牌也能查，故必须进 isAuth 白名单）
-  if (p === '/api/lock/pending-status' && req.method === 'GET') {
-    const id = (u.searchParams && u.searchParams.get('req')) || '';
-    // ⛔ 同 pending-approve：req 来自查询串，完全外部可控，必须只认自有属性
-    const bag = _vpBag(), it = _vpGet(id);
-    if (!_vpLive(it)) return json(res, { ok: false, state: 'gone', error: '申请已失效，请重新输入口令' });
-    if (it.state === 'allowed') {
-      const tok = it.token;
-      const key = typeof tok === 'string' && devDigest(tok), device = key && viewStore()?.devices?.[key], now = Date.now();
-      if (!device || device.role !== 'view' || verifyDeviceToken(tok) !== 'view' || isRevoked(tok) ||
-          !Number.isSafeInteger(device.ts) || device.ts <= 0 || now < device.ts ||
-          viewIdleKeys({[key]:device}, now, viewIdleMs()).length)
-        return json(res, {ok:false,state:'gone',error:'原设备授权已失效，请重新申请'});
-      delete bag[id];                          // 一次性取走：reqId 泄漏也不会被复用
-      // ⛔ 2026-10-06 补（本轮角度：错误分支里的资源与状态回滚）：
-      //    没写进磁盘就把刚删掉的那条**原样还回内存**，否则磁盘上这条仍是 allowed 且带着同一枚令牌 ——
-      //    重启之后同一个申请号还能再取一次**同一枚只读令牌**，"一次性取走"的语义当场失效
-      //    （一个人拿到、另一个人照着同一个链接也能拿到）。内存与磁盘必须一起变，要不就都不变。
-      if (!saveAccess()) {
-        bag[id] = it;
-        return json(res, { ok: false, state: 'pending', code: 'APPROVAL_SAVE_RETRY', error: '设备授权暂未保存，正在重试。' });
-      }
-      return json(res, { ok: true, state: 'allowed', token: tok, role: 'view' });
-    }
-    if (it.state === 'denied') return json(res, { ok: false, state: 'denied', error: '开发者拒绝了该设备的访问申请' });
-    if (it.state !== 'pending') return json(res, {ok:false,state:'gone',error:'原申请已被替换或失效，请重新申请'});
-    return json(res, { ok: true, state: 'pending' });
-  }
-  if (p === '/api/lock/pending-list' && ['POST','GET'].includes(req.method)) {
-    let tok = ''; try { tok = (JSON.parse(body || '{}').token || ''); } catch {}
-    if (!requireEditor(res, tok, req)) return;
-    if(req.method==='POST')_vpSweep();
-    res.setHeader('Cache-Control','private, no-store');
-    const now=Date.now(),bag=Object.fromEntries(Object.entries(accessSecret?.view?.pending||{}).filter(([,v])=>_vpLive(v,now)));
-    const list = Object.keys(bag).filter(k => bag[k] && bag[k].state === 'pending')
-      .map(k => ({ req: k, name: bag[k].name, ip: bag[k].ip, at: bag[k].at, ts: bag[k].ts }))
-      .sort((a, b) => b.ts - a.ts);
-    // 状态一览：pending 待确认 / allowed 已放行(令牌被取走即删除) / denied 已拒绝 /
-    //           superseded 被同一设备的新申请取代而作废 / 超过 24h 由 _vpSweep 直接清除
-    const stats = { pending: 0, allowed: 0, denied: 0, superseded: 0 };
-    const recent = [];
-    for (const k of Object.keys(bag)) {
-      const it = bag[k]; if (!it) continue;
-      stats[it.state] = (stats[it.state] || 0) + 1;
-      if (it.state !== 'pending') recent.push({ name: it.name, ip: it.ip, state: it.state, at: it.doneAt || it.at || '' });
-    }
-    recent.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    return json(res, { ok: true, list, stats, recent: recent.slice(0, 5) });
-  }
-  if (p === '/api/lock/pending-approve' && req.method === 'POST') {
-    let b = {}; try { b = JSON.parse(body || '{}'); } catch {}
-    if (!requireEditor(res, b?.token, req)) return;
-    const bag = _vpBag(), it = _vpGet(b?.req);
-    if (!_vpLive(it) || it.state !== 'pending') return json(res, { ok: false, error: '申请不存在、已处理或已过期' });
-    // A retry from the same device keeps its request id but updates the application.
-    if (Object.hasOwn(b,'expectedTs')||Object.hasOwn(b,'expectedName')) {
-      if (!Number.isSafeInteger(b.expectedTs)||b.expectedTs!==it.ts||b.expectedName!==it.name)
-        return json(res,{ok:false,error:'申请已更新，请重新读取并核对设备后再决定'});
-    }
-    if(typeof b.allow!=='boolean')return json(res,{ok:false,error:'请明确选择允许或拒绝，申请仍待处理'});
-    if (b.allow === false) {
-      const _pv = it.state, _pd = it.doneAt;
-      it.state = 'denied'; it.doneAt = new Date().toLocaleString('zh-CN');
-      // ⛔ 同上：没落盘就把状态还回去，别让内存里"已拒绝"、磁盘上还挂着待确认
-      if (!saveAccess()) {
-        it.state = _pv; it.doneAt = _pd;
-        return json(res, { ok: false, error: '拒绝没能写入 access.json（申请仍是待确认状态），请重试一次；若反复失败多为磁盘只读或空间不足。' });
-      }
-      return json(res, { ok: true, state: 'denied', name:it.name });
-    }
-    // 放行：签发长期只读令牌并登记进只读台账（带指纹 → 以后这台设备免二次确认）
-    const dt = mkDeviceToken('view');
-    const vs = accessSecret.view = accessSecret.view || {};
-    if (!vs.devices) vs.devices = {};
-    const _dkey = devDigest(dt);
-    vs.devices[_dkey] = {
-      name: it.name || '只读设备', ip: it.ip || '', at: new Date().toLocaleString('zh-CN'),
-      ts: Date.now(), fp: it.fp || undefined, role: 'view'
-    };
-    const _pv2 = { state: it.state, token: it.token, doneAt: it.doneAt };
-    it.state = 'allowed'; it.token = dt; it.doneAt = new Date().toLocaleString('zh-CN');
-    // ⛔ 同上：放行是"改了三处内存"（只读台账多一台 + 申请状态改 allowed + 挂上令牌），
-    //    没落盘就必须把这三处**全部撤回** —— 否则面板显示"已放行"、对方也真能进
-    //    （自证令牌不查台账），可磁盘上根本没有这台设备：重启后面板看不见、也永远撤销不掉。
-    if (!saveAccess()) {
-      delete vs.devices[_dkey];
-      it.state = _pv2.state; it.token = _pv2.token; it.doneAt = _pv2.doneAt;
-      return json(res, { ok: false, error: '放行没能写入 access.json（这台设备实际上未被授权），请重试一次；若反复失败多为磁盘只读或空间不足。' });
-    }
-    try { pushAll(`🔐 只读设备已放行\n设备：${it.name || '未命名'}\nIP：${it.ip || '-'}\n时间：${new Date().toLocaleString('zh-CN')}`, true,
-      {private:true,beforeSend:_viewNoticeGuard(b.req,it,dt)}); } catch {}
-    return json(res, { ok: true, state: 'allowed', name: it.name });
-  }
-
   // ---------------- 忘记密码：手机号验证通道 ----------------
   // 流程 ①号 /api/lock/forgot  提交绑定手机号 → 验证码经飞书直推本人手机
   //      ②号 /api/lock/verify-code 校验验证码 → 换取一次性重置凭证
-  //      ③号 /api/lock/reset-pwd  用重置凭证设定新开发者密码（不需要旧密码）
+  //      ③号 /api/lock/reset-pwd  用重置凭证设定新所有者密码（不需要旧密码）
   // 全程：号码加盐哈希比对（仅绑定号可用）+ 5分钟有效 + 1次即焚 + 错3次作废 + IP 限流
   if (p === '/api/lock/forgot' && req.method === 'POST') {
     let b;
@@ -29117,8 +28157,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       return json(res, { ok: false, error: '请核对已绑定的找回标识' });
     }
     if (purpose === 'new-device') {
+      if (!validOwnerFingerprint(b.fp)) return json(res,{ok:false,error:'请核对本人设备标识'});
       const issuedCode = currentAuthCode(b.authCode);
-      const passwordMatches = typeof b.password === 'string' && b.password && (pwdOk(b.password, 'edit') || pwdOk(b.password, 'view'));
+      const passwordMatches = typeof b.password === 'string' && b.password && pwdOk(b.password, 'edit');
       if (!issuedCode && !passwordMatches && !(ph && phoneOk(ph))) {
         return json(res, { ok: false, error: '请先确认原密码、有效设备授权码或已绑定的找回标识' });
       }
@@ -29169,16 +28210,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       for (let i = 0; i < 8; i++) s += AB[crypto.randomInt(0, AB.length)];
       npwd = 'QD' + s;
     }
-    // 走手机验证渠道重置：不需要旧密码；观看密码原样保留（只动开发者这一把钥匙）
-    // ⛔⛔ 「找回密码」≠「怀疑被盗」：能收到绑定手机号验证码的只能是本人，本人换一把自己忘掉的钥匙，
-    //     不该顺手把自己的常用设备全踢下线。以前这里 devices:{} + gen+1 双管齐下（源码注释还
-    //     写着"设备令牌保留"，是假的），后果是一条自我强化的死循环：
-    //       找回 → 手机上已保存的长期令牌当场作废 → 下次打开又是登录页 → 再点「忘记开发者密码」
-    //       → 再重置 → 再把自己踢掉 ……
-    //     用户反馈「你怎么总弹密码找回」的根因就是这个（实测世代号已被推到第 4 代）。
-    //   现在：默认沿用设备台账与世代号；真需要全网下线时，显式带 kick=true（开发者面板用），
-    //   或者走 change(edit) —— 那条路径保持了「改口令 = 全部作废」的原语义。
-    const viewBefore = viewStore();
+    // Owner recovery preserves device registrations unless explicitly signed out.
     const salt = crypto.randomBytes(16).toString('hex');
     const keepDevices = (accessSecret && accessSecret.devices) || {};
     const keepGen = Number((accessSecret && accessSecret.gen) || 0);
@@ -29202,11 +28234,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     accessSecret = {
       ...previousAccessSecret, identity, salt, hash: hashPwd(npwd, salt), setAt: new Date().toISOString(),
       devices: kick ? {} : keepDevices,
-      view: viewBefore || null, phone: oldPhone, revoked: keepRevoked || undefined,
+      phone: oldPhone, revoked: keepRevoked || undefined,
       machineKey: (accessSecret && accessSecret.machineKey) || _runtimeMK || undefined,
-      gen: kick ? _devGenBump('edit') : keepGen
+      gen: kick ? _devGenBump() : keepGen
     };
-    if (!accessSecret.view) delete accessSecret.view;
     if (!accessSecret.phone) delete accessSecret.phone;
     if (!accessSecret.revoked) delete accessSecret.revoked;
 
@@ -29222,19 +28253,19 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     // challenges become invalid when the account password changes.
     invalidateSensitiveOtp();
     _tokens.clear(); _editSessionDevices.clear(); _passwordOnlyEditSessions.clear(); // 开发者短会话作废
-    if (kick) { _vtokens.clear(); _viewSessionDevices.clear(); }      // 全网下线时才连观看短令牌一起清
+    closeRevokedSseConnections();
     // 找回的这台设备当场签发长期令牌：省掉前端「再用新密码调一次 trust」的往返 ——
     // 那一步一旦撞上 IP 限流窗口就会失败，表现为「明明找回成功，还是被留在登录页」。
     let devTok = '';
     try {
-      if (!kick) devTok = issueDevice({ name: (_rnm || '找回后自动信任').slice(0, 40), ip: clientIp(req), fp: _rfp }, 'edit');
+      if (!kick && validOwnerFingerprint(_rfp)) devTok = issueDevice({ name: (_rnm || '找回后自动信任').slice(0, 40), ip: clientIp(req), fp: _rfp }, 'edit');
     } catch (e) { console.error('[reset] 签发设备令牌失败', e && e.message); }
     const t = issueToken('edit', devTok || null, { passwordOnly: !devTok });
     void sendPwdCard(recoveryCode ? '部署账户所有者应急凭据' : '私密飞书验证码')
       .catch(() => console.error('[reset] 私密通知状态未知'));
     return json(res, {
       ok: true, role: 'edit', token: t, deviceToken: devTok, kicked: !!kick, keptDevices: kick ? 0 : keptN,
-      note: kick ? '开发者密码已重置，已授权设备已下线。' : `开发者密码已重置，已保留 ${keptN} 台设备授权。`
+      note: kick ? '所有者密码已重置，已授权设备已下线。' : `所有者密码已重置，已保留 ${keptN} 台设备授权。`
     });
   }
   if (p === '/api/lock/bind-phone' && req.method === 'POST') {
@@ -29257,123 +28288,81 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/lock/phone' && req.method === 'GET') {
     return json(res, { ok: true, bound: hasPhone(), masked: isEditorReq(req, req.__tok) ? (phoneStore()?.masked || null) : null, ownershipVerified: false });
   }
-  if (p === '/api/lock/trust' && req.method === 'POST') {
-    // 验证密码 → 签发长期设备令牌（该设备之后自动免密；观看密码签发的是只读令牌）
-    let pwd = '', name = '', role = 'auto', fp = '';
-    try {
-      const b = JSON.parse(body || '{}');
-      pwd = (b.password || '').trim(); name = (b.name || '').trim();
-      role = b.role || 'auto'; fp = String(b.fp || '').slice(0, 40);
-    } catch {}
-    const _w2 = authThrottle(req, p);
-    if (_w2) return json(res, { ok: false, error: `失败次数过多，本 IP 已临时锁定，请 ${_w2} 秒后再试` });
-    if (role === 'auto') { const hit = pwdRoleOf(pwd); if (!hit) { authFail(req, p); return json(res, { ok: false, error: '口令不正确' }); } role = hit; }
-    if (!pwdOk(pwd, role)) { authFail(req, p); return json(res, { ok: false, error: role === 'view' ? '观看密码错误' : '密码错误' }); }
-    authOk(req, p);
-
-    // ⛔ 开发者同理，而且**必须在这里也回填**：
-    //    因为设备一旦拿到长期令牌就再也不会手输密码了（勾选了「记住此设备」→ 自动免密），
-    //    若只在 unlock/setup/change 回填，面板会永远显示"重启后还没人登录过"——功能形同虚设。
-    //    /api/lock/trust 是发布脚本、登录窗口「记住此设备」都走的验证口，在这里补上
-    //    → 每轮发版后自动可用，不需要用户先输一遍密码。
-
-    // ⚠️ 只读「记住此设备」同样要走开发者确认，否则勾一下勾选框就绕过了审批
-    if (!confirmDevice(req, res, body, role, fp)) return;
-    if (role === 'view' && _viewGate(req, res, body)) return;
-    const dt = issueDevice({ name: name.slice(0, 40), ip: clientIp(req), fp }, role);
-    return json(res, { ok: true, role, deviceToken: dt, token: issueToken(role, dt) });
-  }
   if (p === '/api/lock/devices' && req.method === 'GET') {
-    // 授权设备总表：支持 Authorization Bearer；保留旧 URL 令牌兼容。
-    const tok = req.__tok || '';
-    if (!isEditorReq(req, tok)) return json(res, { ok: false, error: '需要开发者权限才能查看/管理授权设备', readOnly: true });
+    if (!requireEditor(res,req.__tok,req)) return;
     res.setHeader('Cache-Control','private, no-store');
-    const prefixes=new Map();
-    for(const bag of [accessSecret?.devices,viewStore()?.devices]){
-      for(const key of Object.keys(bag||{})){
-        const prefix=key.slice(0,8);
-        prefixes.set(prefix,(prefixes.get(prefix)||0)+1);
-      }
+    bindReadRole(req.__tok);
+    const devices = Object.entries(accessSecret?.devices || {}).filter(([,v])=>v?.role === 'edit');
+    const prefixes = new Map();
+    for (const [key] of devices) {
+      const prefix = key.slice(0,8);
+      prefixes.set(prefix,(prefixes.get(prefix)||0)+1);
     }
-    const pack = (bag, role) => Object.entries(bag || {}).map(([d, v]) => ({
-      ...v,id:d.slice(0,prefixes.get(d.slice(0,8))===1?8:16),role:(v&&v.role)||role
-    }));
-    const items = [...pack(accessSecret && accessSecret.devices, 'edit'), ...pack(viewStore() && viewStore().devices, 'view')]
-      .sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    // 剩余小时数与自动撤权统一使用连续自然时间（含周末和休市日）。
-    const idleAsOf = Date.now(), _idleMs = viewIdleMs();
-    {
-      for (const it of items) {
-        if (it.role !== 'view' || !it.ts) continue;
-        try { it.idleLeftHours = Math.max(0, Math.ceil((_idleMs - (idleAsOf - it.ts)) / 3600000)); } catch (e) { it.idleLeftHours = null; }
-      }
-    }
-    // 同一个 IP（同一台电脑/同一个网络）归成一组：面板折叠显示，不再拉出几十行
-    return json(res, { ok: true, items, groups: groupByIp(items), ips: new Set(items.map(x => x.ip || '未知')).size,
-      // 只读设备的自动过期策略（面板据此提示"多久没登录会被清"，别让用户被突然登出还不知道为什么）
-      idleAsOf, viewIdleHours: _idleMs / 3600000,
-      // 快到期统计与自动清理使用同一套自然时间规则。
-      viewIdleSoon: Object.values((viewStore() && viewStore().devices) || {}).filter(v => v && v.ts && (idleAsOf - v.ts) > _idleMs * 0.75).length });
+    const items = devices.map(([d,v])=>({
+      id:d.slice(0,prefixes.get(d.slice(0,8))===1?8:16),
+      role:'edit',name:v.name||'',fp:v.fp,ts:v.ts,at:v.at,ip:v.ip||'',
+      maintenance:SYSTEM_FP.has(v.fp)
+    })).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    return json(res,{ok:true,items,groups:groupByIp(items),ips:new Set(items.map(x=>x.ip||'未知')).size,idleAsOf:Date.now()});
   }
   if (p === '/api/lock/revoke' && req.method === 'POST') {
+    if (authInput.confirm !== true) return json(res,{ok:false,code:'CONFIRM_REQUIRED',error:'请确认本次设备操作'});
     let id = '', tok = '';
     try { const b = JSON.parse(body || '{}'); id = (b.id || '').trim(); tok = b.token; } catch {}
-    if (!isEditorReq(req, tok)) return json(res, { ok: false, error: '需要开发者权限才能撤销设备授权', readOnly: true });
+    if (!isEditorReq(req, tok)) return json(res, { ok: false, error: '需要所有者权限才能撤销设备授权', readOnly: true });
     // ⛔⛔ 2026-10-06 补（本轮角度：外部可控参数的边界）：id 原来是**唯一没有任何校验**的入参，
     //    而下面判的是 `d.startsWith(id)` —— 空串是所有字符串的前缀，`startsWith('')` 恒真。
     //    于是 `{token, id: ''}`（甚至干脆不带 id 字段，JSON.parse 出来就是空串）
-    //    会把开发者台账 + 只读台账里的**每一台设备全部删光**，并逐条写进 revoked 名单 ——
+    //    会把台账里的每一台设备全部删光，并逐条写进 revoked 名单。
     //    撤销是写名单的，重启也不会回来；发起操作的这台自己也在这份名单里，当场被踢下线。
     //    一次空 id 的请求 = 全站设备清零 + 自己锁死在门外，且没有任何二次确认。
     if (!id) return json(res, { ok: false, error: '未指定要撤销的设备（id 不能为空；空 id 会被当成"匹配所有设备"，已按非法请求拒绝）' });
     if(!/^[a-f0-9]{8,64}$/.test(id))return json(res,{ok:false,error:'设备标识无效，请重新读取设备列表'});
-    const targets=[...Object.keys(accessSecret?.devices||{}),...Object.keys(viewStore()?.devices||{})].filter(key=>key.startsWith(id));
+    const targets=Object.keys(accessSecret?.devices||{}).filter(key=>key.startsWith(id));
     if(targets.length!==1)return json(res,{ok:false,revoked:0,error:targets.length?'设备标识不唯一，请刷新列表':'授权不存在或已撤销，请刷新列表'});
     const beforeRevoke = structuredClone(accessSecret);
-    let hit = 0;
-    let revokedView = false;
-    const revokedViewDigests = [];
-    const revokedEditDigests = [];
     const rev = _revokedBag();
-    // 开发者设备与只读设备都可撤销（这正是保留在开发者手里的"收回观看权"开关）
-    for (const [index, bag] of [(accessSecret && accessSecret.devices) || {}, (viewStore() && viewStore().devices) || {}].entries()) {
-      for (const d of Object.keys(bag)) {
-        if (d===targets[0]) { delete bag[d]; rev[d] = Date.now(); hit++; if (index === 1) { revokedView = true; revokedViewDigests.push(d); } else revokedEditDigests.push(d); }
-      }
+    const [digest] = targets;
+    const fp = accessSecret.devices[digest]?.fp;
+    delete accessSecret.devices[digest];
+    rev[digest] = Date.now();
+    // Explicit revocation ends all historical grace periods of this device.
+    if (fp) for (const [key,item] of Object.entries(rev)) {
+      if (item?.fp === fp && item.graceUntil) rev[key] = Date.now();
     }
     // 自证令牌不依赖 access.json 验真，撤销必须同时写进 revoked 名单，否则撤了还能进
     // ⛔ 2026-10-06 补：撤销没落盘 = 只是从内存里删掉，重启后这台设备原样回来，
     //    而用户这边看到的是"已撤销 N 台" —— 收回访问权这种事必须确认真的写进去了。
     if (!saveAccessOrRestore(beforeRevoke)) return json(res, { ok: false, error: '撤销未能持久化，已回滚本次修改；请检查磁盘状态后重试。' });
-    // 旧版短会话没有设备绑定；撤销只读设备后全部只读短会话一并退出，防止继续访问。
-    if (revokedView) revokeViewSessionsForDevices(revokedViewDigests);
-    if (revokedEditDigests.length) revokeEditSessionsForDevices(revokedEditDigests);
-    if (hit) closeRevokedSseConnections();
-    return json(res, { ok: true, revoked: hit });
+    revokeEditSessionsForDevices([digest]);
+    closeRevokedSseConnections();
+    return json(res, { ok: true, revoked: 1 });
   }
   // 一键清理重复/过期设备：同一台电脑反复登录会留下多条记录，按指纹合并成一条
   if (p === '/api/lock/devices' && req.method === 'POST') {
+    if (authInput.confirm !== true) return json(res,{ok:false,code:'CONFIRM_REQUIRED',error:'请确认本次设备操作'});
     let tok = '', act = '', days = 30;
     // ⛔ 2026-10-06 补：days 原样进了 `cut = Date.now() - days * 86400000` ——
     //    传负数就把"过期线"推到未来，于是**每一台设备都被判成过期**并清掉（还写进 revoked 名单），
     //    等价于一次不留痕的全网下线；传个天文数字则相反，永远什么都清不掉。钳到 1~3650 天。
     try { const b = JSON.parse(body || '{}'); tok = b.token || ''; act = (b.action || '').trim(); days = _clampInt(b.days, 1, 3650, 30); } catch {}
-    if (!isEditorReq(req, tok)) return json(res, { ok: false, error: '需要开发者权限才能整理授权设备', readOnly: true });
+    if (!isEditorReq(req, tok)) return json(res, { ok: false, error: '需要所有者权限才能整理授权设备', readOnly: true });
     if (act !== 'prune') return json(res, { ok: false, error: '未知操作' });
     const beforePrune = structuredClone(accessSecret);
-    const prunedViewDigests = [];
     const prunedEditDigests = [];
     let removed = 0;
     const cut = Date.now() - days * 86400000;
     // u 版：被清理的记录必须同步进 revoked 名单——自证令牌验真不查设备台账，
     // 只删台账不写名单的话，旧令牌下次访问会自动把自己"复活"回台账，清理等于白做。
     const rev = _revokedBag();
-    for (const [bagIndex, bag] of [(accessSecret && accessSecret.devices) || {}, (viewStore() && viewStore().devices) || {}].entries()) {
+    {
+      const bag = accessSecret.devices || {};
       const keys = Object.keys(bag);
       const seenFp = new Map();   // fp -> 保留的那条（时间最新）
       const stale = [];
       for (const k of keys) {
         const v = bag[k] || {};
+        if (SYSTEM_FP.has(v.fp)) continue; // 维护凭据仅允许所有者逐项明确撤销
         if (v.ts && v.ts < cut) { stale.push(k); continue; }   // 太久没露面
         if (v.fp) {
           const keep = seenFp.get(v.fp);
@@ -29400,25 +28389,34 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
         if ((v.ts || 0) > (kk.ts || 0)) { seenPh.set(key, k); stale.push(keep); }
         else stale.push(k);
       }
-      for (const k of new Set(stale)) { delete bag[k]; rev[k] = Date.now(); removed++; if (bagIndex === 1) prunedViewDigests.push(k); else prunedEditDigests.push(k); }
+      const prunedFingerprints = new Set();
+      for (const k of new Set(stale)) {
+        if (bag[k]?.fp) prunedFingerprints.add(bag[k].fp);
+        delete bag[k]; rev[k] = Date.now(); removed++; prunedEditDigests.push(k);
+      }
+      // A later enrollment with the same fingerprint must not revive an
+      // older credential after a deliberate owner cleanup.
+      for (const [key,item] of Object.entries(rev))
+        if (item?.graceUntil && prunedFingerprints.has(item.fp)) rev[key] = Date.now();
     }
     // ⛔ 同"撤销设备"那条：清掉的只是内存里的记录，没落盘就等于没清理 ——
     //    用户看到"已清理 N 条"，重启后那 N 条原样回来。
     if (!saveAccessOrRestore(beforePrune)) return json(res, { ok: false, error: '清理未能持久化，已回滚本次修改；请检查磁盘状态后重试。' });
-    if (prunedViewDigests.length) revokeViewSessionsForDevices(prunedViewDigests);
     if (prunedEditDigests.length) revokeEditSessionsForDevices(prunedEditDigests);
     if (removed) closeRevokedSseConnections();
     return json(res, { ok: true, removed, note: removed ? `已合并/清理 ${removed} 条重复或 ${days} 天未露面的记录` : '没有需要清理的记录' });
   }
     // ---------------- 6 位授权码登录：给"粘贴不了密码"的设备一条不用粘贴的路 ----------------
   // 已登录的手机/电脑生成一个 6 位数字码，另一台设备手打这 6 位数就能授权登录（5 分钟内有效）
-  // 生成授权码（需开发者权限）
+  // 生成授权码（需所有者权限）
   if (p === '/api/auth/code' && req.method === 'POST') {
+    if (authInput.confirm !== true) return json(res,{ok:false,code:'CONFIRM_REQUIRED',error:'请确认本次设备操作'});
     let tok = '', role;
     try { const b = JSON.parse(body || '{}'); tok = b.token || ''; role = b.role; } catch {}
     if (!requireEditor(res, tok, req)) return;
     res.setHeader('Cache-Control', 'no-store');
-    if(role!=='view'&&role!=='edit')return json(res,{ok:false,error:'请选择授权身份'});
+    if (role !== 'edit' || !isTrustedFeishuEditor(req)) return json(res,{ok:false,error:'请使用已授权的所有者设备'});
+    if (!feishuSecReady()) return json(res,{ok:false,code:'OTP_CHANNEL_UNAVAILABLE',error:'私密通道不可核验，未生成新设备授权码'});
     if (S.config?.pushRole === 'replica' || isReplica())
       return json(res, { ok: false, error: '请在正式主实例生成设备授权码' });
     _sweepCodes();
@@ -29463,7 +28461,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     } catch {}
     return json(res, { ok: true, code, role, expMin: 5 });
   }
-  // 用授权码兑换设备令牌（无需任何密码，也不用粘贴）
+  // 本人新设备须通过绑定私密通道验证，单独持有授权码不能登录
   if (p === '/api/auth/redeem' && req.method === 'POST') {
     let code = '', name = '', fp = '';
     try {
@@ -29487,6 +28485,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     //    设备上什么都没拿到，接口连个回包都没有（异常直接冒到外层，表现为点了兑换页面卡住）。
     //    而生成一次授权码要往手机推一条私密消息、有效期只有 5 分钟，白烧一次就得再来一轮。
     //    现在改成「先签发、确认真拿到了再烧码」：签发失败就把码原样还回去，可以立刻重试。
+    if (hit.role !== 'edit' || !validOwnerFingerprint(authInput.fp)) return json(res,{ok:false,error:'请核对本人设备标识'});
     if (!confirmDevice(req, res, body, hit.role, fp)) return;
     if (currentAuthCode(code) !== hit)
       return json(res, { ok: false, error: '本次设备确认期间授权码或签发身份已失效，请重新生成' });
@@ -30054,9 +29053,10 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,isEditorReq.bind(null,req,req.__tok),{preserveConflictStatus:true});
     const accountId=u.searchParams.get('account')??'pool',code=u.searchParams.get('code');
     if(!['pool','pre'].includes(accountId)||code!==null&&!/^\d{6}$/.test(code))return reply(400,{ok:false,error:'原账户或标的参数无效'});
-    // A durable device identity survives a short-lived session refresh without
-    // storing a reusable credential in the derived notification journal.
-    const actor=crypto.createHash('sha256').update('risk-viewer/'+String(_editSessionDevices.get(req.__tok)||req.__tok||'local-editor')).digest('hex');
+    // Both devices acknowledge the same owner-scoped risk inbox. No
+    // session or device identifier is written to this journal. Legacy rows
+    // are retained, never promoted into a new acknowledgement.
+    const actor=crypto.createHash('sha256').update('risk-owner/'+(accessSecret.identity?.principalId||'original-account')).digest('hex');
     if(p==='/api/risk-workbench'){
       if(req.method!=='GET')return reply(405,{ok:false,error:'风险读取仅允许GET'});
       return riskWorkbenchRuntime().read({accountId,code,actor}).then(result=>isEditorReq(req,req.__tok)?reply(200,{ok:true,result}):reply(403,{ok:false,locked:true,error:'授权已失效'}))
@@ -30527,7 +29527,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     } catch(e) { return json(res,{ok:false,error:String(e&&e.message||e).slice(0,300)}); }
   }
   // ---------------- 我的持仓（私密）----------------
-  // 查看权限：仅「本机」或「开发者密码」登录的设备；观看密码（只读）一律看不到持仓一栏
+  // 查看权限：仅「本机」或「所有者密码」登录的设备；观看密码（只读）一律看不到持仓一栏
   if (['/api/holdings','/api/holdings/ops','/api/holdings/restore'].includes(p)) {
     res.setHeader('Cache-Control','private, no-store');
     const allowed=p.endsWith('/ops')?['GET']:p.endsWith('/restore')?['POST']:['GET','POST'];
@@ -30539,9 +29539,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
   if (p === '/api/holdings' && req.method === 'GET') {
     const tok = req.__tok || (u.searchParams && u.searchParams.get('token')) || '';
-    if (!isLocalReq(req) && roleOf(tok || req.__tok, clientIp(req)) !== 'edit')
-      return json(res, { ok: false, error: '持仓属私密数据，只读（观看）权限不可查看', hidden: true });
-    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>isLocalReq(req)||roleOf(tok||req.__tok,clientIp(req))==='edit');
+    if (!isEditorReq(req,tok))
+      return json(res, { ok: false, error: '持仓仅可由所有者查看', hidden: true });
+    const reply=require('./src/server/research-read-reply').createResearchReadReply(res,()=>isEditorReq(req,tok));
     const views=u.searchParams.getAll('view');
     if(views.length>1 || views.length===1 && views[0]!=='declared')
       return reply(400,{ok:false,error:'资产簿视图无效'});
@@ -31169,7 +30169,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
       return res.end(JSON.stringify(data));
     };
     if (req.method !== 'GET') return reply(405,{ok:false,error:'仅允许 GET'});
-    if (!isLocalReq(req) && !roleOf(req.__tok || '',clientIp(req))) return reply(401,{ok:false,needAuth:true});
+    if (!isEditorReq(req,req.__tok)) return reply(401,{ok:false,needAuth:true});
     const {day:today,minute,openDay}=marketDisplaySession();
     const {normalizeDay}=require('./src/core/limit-reason-evidence');
     const todayDate=normalizeDay(today);
@@ -31237,7 +30237,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   }
   if(p==='/api/opportunity-radar/receiver'){
     res.setHeader('Cache-Control','private, no-store');const edit=isEditorReq(req,''),actor=edit?'edit':roleOf(req.__tok,clientIp(req));
-    if(!['edit','view'].includes(actor))return json(res,{ok:false,locked:true,error:'需要已授权设备'});
+    if(actor!=='edit')return json(res,{ok:false,locked:true,error:'需要已授权设备'});
     // Bind compressed receipts as well as reads to the originally admitted session.
     bindReadRole(req.__tok);
     try{
@@ -31263,7 +30263,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if(p==='/api/opportunity-radar'){
     res.setHeader('Cache-Control','private, no-store');
     const edit=isEditorReq(req,''),role=edit?'edit':roleOf(req.__tok,clientIp(req));
-    if(!['edit','view'].includes(role))return json(res,{ok:false,locked:true,error:'请使用已授权设备'});
+    if(role!=='edit')return json(res,{ok:false,locked:true,error:'请使用已授权设备'});
     const params=u.searchParams,view=params.get('view');
     const selectors=new Map([
       [null,[]],['watch-groups',[]],['market-frame',['day']],
@@ -31322,7 +30322,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (p === '/api/state') {
     const state = sharedMarketRead('state',isEditorReq(req,''));
     // Request-specific proof must never be stored in the shared snapshot.
-    const authenticated = roleOf(req.__tok,clientIp(req)) === state.sessionRole;
+    const authenticated = state.sessionRole === 'edit' && roleOf(req.__tok,clientIp(req)) === 'edit';
     res.setHeader('Cache-Control','private, no-store');
     const breadth = process.env.V6_LOCAL_BREADTH_DIR
       ? require('./src/core/local-close-breadth').localCloseBreadth(state,process.env.V6_LOCAL_BREADTH_DIR) : null;
@@ -31877,7 +30877,7 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
     if (!_rfEdit && ED_MODS.indexOf(mod) >= 0) {
       return json(res, {
         ok: false, readOnly: true,
-        error: '当前是只读（观看）权限，只能刷新行情（' + RO_MODS.join(' / ') + '）；模拟盘巡检、复盘、新闻、作战计划等会改动数据，需要开发者权限'
+        error: '当前是只读（观看）权限，只能刷新行情（' + RO_MODS.join(' / ') + '）；模拟盘巡检、复盘、新闻、作战计划等会改动数据，需要所有者权限'
       });
     }
     // 只读点「全部刷新」时自动降级：只跑行情类模块，不越权碰写类模块
@@ -32391,23 +31391,8 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
               authority===require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion()});
           return json(res,{...userConfigView(),ok:result.problem===null,optionalResearchWorkers:result},req);
         }
-        // Legacy settings clients use the same identity, probe and persistence as Nova.
-        const legacyChannels = [
-          ['public','feishuWebhook','feishuSecret','verify'],
-          ['private','feishuSecWebhook','feishuSecSecret','secVerify']
-        ].filter(([,hook,secret]) => Object.hasOwn(c,hook) || Object.hasOwn(c,secret));
-        if (legacyChannels.length) {
-          const [channel,hook,secret,verify] = legacyChannels[0];
-          const accepted = new Set([hook,secret,verify,'expectedRevision','oldPassword','otpToken','recoveryCode','token']);
-          if (legacyChannels.length !== 1 || Object.keys(c).some(key => !accepted.has(key))) {
-            return json(res, {ok:false,error:'请单独提交一个通道的设置。'});
-          }
-          return handleFeishuSettings(req,res,{
-            channel, action:c[hook] === '' ? 'disable' : 'save',
-            webhook:c[hook], secret:c[secret], oldPassword:c.oldPassword,
-            expectedRevision:c.expectedRevision, otpToken:c.otpToken, recoveryCode:c.recoveryCode
-          });
-        }
+        if (Object.keys(c).some(key=>/^feishu/i.test(key)||key==='qqMail'))
+          throw configError('CONFIG_INVALID',400,'通道凭据仅限安全部署环境管理');
         if (S.config.pushRole === 'replica') throw configError('CONFIG_READ_ONLY', 403, '当前为只读副本，请在主实例保存');
         const _cfgIn = {};
         // ⛔ 用 == null 判"没提交"，而不是 ||：0 是合法值（"完全不限"），被 || 吃掉就永远关不掉（aq 轮）
@@ -32433,30 +31418,15 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           patch[k] = kind === 'bool' ? (value === true || value === 'true' || value === 1)
             : kind === 'hhmm' ? String(value).trim() : Number(value);
         }
-        if (Object.hasOwn(c, 'qqMail')) {
-          const mail = c.qqMail;
-          if (!mail || typeof mail !== 'object' || Array.isArray(mail) || !Object.keys(mail).length ||
-              Object.entries(mail).some(([k,v]) => !['user','authCode','to'].includes(k) || typeof v !== 'string' || !v.trim()))
-            throw configError('CONFIG_INVALID', 400, '请提供有效的邮件设置字段');
-          if (!isTrustedFeishuEditor(req))
-            throw configError('CONFIG_READ_ONLY', 403, '请先在已授权的编辑设备上登录');
-          if (!confirmAccountSetting(req, res, c, 'sensitive-settings')) return;
-          if (feishuSecReady() && !checkSensitiveOtp(req, c, 'sensitive-settings'))
-            return json(res, {ok:false, code:'OTP_REQUIRED', purpose:'sensitive-settings', error:'需要私密飞书验证码'}, req);
-          patch.qqMail = {...S.config.qqMail, ...mail};
-        }
         if (Object.hasOwn(c, 'favoriteWorkspaces')) patch.favoriteWorkspaces = favoriteWorkspaces(c.favoriteWorkspaces);
         patch = assistantSettings.assistantSettingsPatch(S.config,c,patch,assistantLegacySettings());
-        const supported = new Set(['expectedRevision','token','qqMail','favoriteWorkspaces','investmentAssistant', ...Object.keys(CFG_RANGE), ...Object.keys(CFG_SET)]);
-        if (Object.hasOwn(c, 'qqMail')) for (const key of ['currentPassword','password','otpToken']) supported.add(key);
+        const supported = new Set(['expectedRevision','token','favoriteWorkspaces','investmentAssistant', ...Object.keys(CFG_RANGE), ...Object.keys(CFG_SET)]);
         if (!Object.keys(patch).length || Object.keys(c).some(k => !supported.has(k) || c[k] === null))
           throw configError('CONFIG_INVALID', 400, '提交内容缺少有效设置或包含未知字段');
         if (!requireEditor(res, c.token, req)) return;
         commitUserConfig(patch, {expectedRevision:c.expectedRevision});
-        if (Object.hasOwn(patch, 'qqMail')) invalidateSensitiveOtp();
         const view = userConfigView();
-        return json(res, {...view, config:{wecomReady:feishuReady(), probThreshold:probThreshold(), mailReady:view.mailReady,
-          feishuMask:feishuMask(), feishuSecMask:feishuSecMask(), feishuSecReady:feishuSecReady()}}, req);
+        return json(res, {...view, config:{probThreshold:probThreshold(), feishuSecMask:feishuSecMask(), feishuSecReady:feishuSecReady()}}, req);
       } catch (error) { return userConfigFailure(res, error); }
     })();
     return;
@@ -32622,17 +31592,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   if (/^\/nova\/data\/(?:close-review-\d{8}|tactics)\.js$/.test(p)) {
     res.writeHead(404,{'Cache-Control':'no-store'});return res.end();
   }
-  else if (/^\/legacy\/(?:[a-z0-9-]+\.html|m)$/.test(p)) p = p === '/legacy/m' ? '/mobile.html' : p.slice('/legacy'.length);
-  // Legacy documents stay directly testable without being an active product entry.
-  if (p === '/m') p = '/mobile.html';   // 手机速览页入口（2026-10-17）
-  // 源码包下载：路径故意放在 /srcpkg/ 而不是 /api/ 下 —— 飞书内置浏览器点链接是普通跳转，
-  // 不带 Origin，走 /api/ 前缀有被同源闸门误伤的风险（拿不到来源头时放行，但没必要赌）。
-  // 令牌是随机 36 位十六进制，只出现在私密机器人那条消息里，猜不出来。
+  // Source-package links require the owner session as well as their original random reference.
   if (p.indexOf('/srcpkg/') === 0) {
+    if (req.method !== 'GET' || !isEditorReq(req,req.__tok)) { res.writeHead(403); return res.end(); }
     const tk = p.slice('/srcpkg/'.length).split('?')[0];
     const v = _srcPkg;
     if (!v || !tk || tk !== v.token) { res.writeHead(404); return res.end('Not Found'); }
     return fs.readFile(path.join(SRCPKG_DIR, v.fn), (err, data) => {
+      if (v!==_srcPkg || !isEditorReq(req,req.__tok)) { res.writeHead(403); return res.end(); }
       if (err) { res.writeHead(404); return res.end('Not Found'); }
       res.writeHead(200, {
         'Content-Type': 'application/zip',
@@ -32647,19 +31614,14 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
   const full = path.join(__dirname, 'public', path.normalize(p).replace(/^([.][.][\\/])+/, ''));
   const publicRoot=path.resolve(__dirname,'public');
   if (full!==publicRoot && !full.startsWith(publicRoot+path.sep)) { res.writeHead(403); return res.end(); }
+  const relative = path.relative(publicRoot,full).split(path.sep).join('/').toLowerCase();
+  if (relative.startsWith('legacy/') || relative === 'assets/app.js' || relative === 'nova/muse-wiring-preview.html' ||
+      relative.endsWith('.html') && !relative.startsWith('nova/')) {
+    res.writeHead(404,{'Cache-Control':'no-store'});
+    return res.end();
+  }
   fs.readFile(full, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not Found'); }
-    // Never send the archived controller's legacy authentication paths.
-    if (full.toLowerCase()===path.join(publicRoot,'assets','app.js').toLowerCase()) {
-      try { data=require('./src/server/legacy-controller')(data); }
-      catch { res.writeHead(503,{'Cache-Control':'no-store'}); return res.end('Legacy controller unavailable'); }
-    }
-    // Keep the recovery file byte-identical. Both legacy aliases retain
-    // the read-only publication client introduced in 904022c8.
-    if (full===path.join(publicRoot,'mobile.html')) {
-      try { data=require('./src/server/legacy-mobile-document')(data); }
-      catch { res.writeHead(503,{'Cache-Control':'no-store'}); return res.end('Legacy mobile unavailable'); }
-    }
     const ext = path.extname(full);
     const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
     // HTML、JS、CSS 与 Service Worker 每次重新获取：保证前端修复（角色自动识别 / 精选池缩小 / 持仓显示 / SW 版本）即时生效，不被浏览器旧缓存挡住。

@@ -38,8 +38,8 @@ test('3 hub opts透传P1A:串日/nowAt可判', () => {
   const ok = dispatchIntegrated('FN072',
     { pendingCount: 1, oldestPendingAt: '2026-12-19T09:00:00Z' },
     { nowAt: '2026-12-19T10:00:00Z' });
-  assert.equal(ok.state, 'ready');
-  assert.equal(ok.oldestAgeMs, 3600000);
+  assert.equal(ok.state, 'retired');
+  assert.equal(ok.ok, false);
 });
 
 test('4 MD重叠编号双核取严', () => {
@@ -59,7 +59,7 @@ test('5 FN048显式离线形态不计在线', () => {
     assert.equal(r.devices.length, 0, String(online));
     assert.notEqual(r.state, 'ready', String(online));
   }
-  assert.equal(extractFN048({ count: 1, devices: [{ id: 'a', online: true }] }).state, 'ready');
+  assert.equal(extractFN048({ count: 1, devices: [{ id: 'a', role:'edit', online: true }] }).state, 'ready');
 });
 
 test('6 FN049有掩码但bound缺失不ready', () => {
@@ -72,7 +72,8 @@ test('7 FN067 authenticated不由role推导', () => {
   const r = extractFN067({ role: 'viewer', expiresAt: '2027-01-01T00:00:00Z',
     nowAt: '2026-12-19T10:00:00Z' });
   assert.equal(r.authenticated, null);
-  assert.equal(r.state, 'missing');
+  assert.equal(r.state, 'conflict');
+  assert.equal(extractFN067({role:'edit'}).state, 'missing');
 });
 
 test('8 FN091证据量缺失确定等级不外露', () => {

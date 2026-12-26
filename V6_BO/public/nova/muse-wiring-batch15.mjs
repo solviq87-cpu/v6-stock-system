@@ -19,10 +19,9 @@ const shDay=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'
 export {safeText,getPath,fieldView};
 const missing=v=>v===undefined||v===null||(typeof v==='number'&&Number.isNaN(v));
 const show=v=>missing(v)?'—':safeText(v);
-export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST'].includes(m);const allowed=known&&((role==='edit')||(role==='view'&&m==='GET'));return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法/角色或查看角色写操作'};}
+export function actionGuard(role,method){const m=String(method||'').toUpperCase();const known=['GET','POST'].includes(m);const allowed=known&&role==='edit';return{allowed,auto:false,reason:allowed?null:'默认拒绝：未知方法或非所有者'};}
 // sol次调产出经审查修正：NaN/空白敏感值不得显已绑定
 export function maskSensitive(v){return missing(v)||(typeof v==='string'&&v.trim()==='')?'—':'已绑定';}
-export function isExpiredIdle(h){if(missing(h)||h===''||!Number.isFinite(Number(h)))return null;return Number(h)<=0;}
 export function holdingsView(p={},opts={}){
  if(badPayload(p))return{state:'error',mismatch:false,rows:[],count:null,rejected:0,valuationStatus:'—',capital:'—',positionPct:'—',market:'—',profit:'—',maxPosPct:'—',stopPct:'—',reducePct:'—',takePct:'—',brokerVerified:'—',canTrade:'否（未核验）'};
  opts=isObj(opts)?opts:{};
@@ -73,21 +72,20 @@ export function riskCenterView(p={},opts={}){
   return{state:'error',day:show(r.day),riskLevel:'unknown',evidenceCount:evOk?r.evidenceCount:null,acceptance:'not-formally-accepted'};
  return{state:'ready',day:r.day,riskLevel:r.riskLevel,evidenceCount:r.evidenceCount,acceptance:'not-formally-accepted'};}
 export function lockView(p={}){
- if(badPayload(p))return{state:'error',role:'—',hasPassword:'—',hasViewPassword:'—',hasBoundPhone:'—',boundPhone:'—',masked:'—',ownershipVerified:'—',appVer:'—',versionKnown:false};
+ if(badPayload(p)||(p.role!=null&&p.role!=='edit'))return{state:'error',role:'—',hasPassword:'—',hasBoundPhone:'—',boundPhone:'—',masked:'—',ownershipVerified:'—',appVer:'—',versionKnown:false};
  // 敏感值绝不输出原值
- return{state:p.role?'ready':'missing',role:show(p.role),hasPassword:show(p.hasPassword),hasViewPassword:show(p.hasViewPassword),
+ return{state:p.role?'ready':'missing',role:show(p.role),hasPassword:show(p.hasPassword),
   hasBoundPhone:show(p.hasBoundPhone),boundPhone:maskSensitive(p.boundPhone),masked:maskSensitive(p.masked),
   ownershipVerified:show(p.ownershipVerified),appVer:show(p.appVer),
   versionKnown:!missing(p.appVer)};}
 export function devicesView(p={}){
- if(badPayload(p))return{state:'error',rows:[],count:null,viewIdleHours:'—'};
+ if(badPayload(p))return{state:'error',rows:[],count:null};
  const seen=new Set();const rows=[];
  for(const r of Array.isArray(p.items)?p.items:[]){
-  if(!r||missing(r.id)||seen.has(r.id))continue;seen.add(r.id);
-  const exp=isExpiredIdle(r.idleLeftHours);
-  rows.push({idText:show(r.id),role:show(r.role),ts:show(r.ts),idleLeftHours:show(r.idleLeftHours),
-   state:exp===null?'unknown':exp?'expired':'active'});}
- return{state:Array.isArray(p.items)?'ready':'missing',rows,count:Array.isArray(p.items)?rows.length:null,viewIdleHours:show(p.viewIdleHours)};}
+  if(r?.role!=='edit'||missing(r.id)||seen.has(r.id))continue;
+  seen.add(r.id);rows.push({idText:show(r.id),role:'edit',ts:show(r.ts)});
+ }
+ return{state:Array.isArray(p.items)?'ready':'missing',rows,count:Array.isArray(p.items)?rows.length:null};}
 export function configView(getP={},postP=null){
  if(badPayload(getP))return{state:'error',revision:'—',writable:'—',investmentAssistant:'—',cfgSet:'—',cfgRange:'—',conflict:false,conflicts:[]};
  const fields=['revision','writable','investmentAssistant','cfgSet','cfgRange'];

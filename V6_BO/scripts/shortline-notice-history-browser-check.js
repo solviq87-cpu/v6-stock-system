@@ -1,6 +1,6 @@
 'use strict';
-// Exercise the retained private ledger and unmodified HTTP route. Only the
-// transport is simulated. No device receives the isolated test notification.
+// Exercise the retained ledger and HTTP projection with two historical receipts.
+// The retired device channel must stay inactive, even for pending work.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -12,23 +12,26 @@ async function check(){
  const f=await createFixture({count:1,clockOffsetMs:now+240000-Date.now()});
  let browser;
  try{
-  const {tickWebNotices,noticeDeviceAction}=await import('../src/research/shortline/web-notices.mjs');
+  const {tickWebNotices}=await import('../src/research/shortline/web-notices.mjs');
   const {settingsAt}=await import('../public/nova/shortline/settings.mjs');
   const origin='http://127.0.0.1:'+f.port,root=path.join(f.tmp,'data','shortline-research');
   const config={...settingsAt({}),dailyReviewTime:'16:00'};
   const fixture={root,dir:root,book:'main',now,day,primary:true,tradingDay:true,state:{
    scope:'live',settingsHistory:[{version:1,effectiveAt:'2026-11-01T00:00:00Z',config}]
   }};
-  // A consistently clocked copy of the isolated journal reproduces two attempts.
-  const realNow=Date.now;
-  try{
-   Date.now=()=>now-1;
-   noticeDeviceAction({...fixture,action:'notice:subscribe',payload:{endpoint:'https://fcm.googleapis.com/fcm/send/IsolatedBrowserReceipt'}});
-   Date.now=()=>now+1;
-   await tickWebNotices({...fixture,sendPush:async()=>({status:429,retryAt:now+180000})});
-   Date.now=()=>now+180001;
-   await tickWebNotices({...fixture,now:now+180000,sendPush:async()=>410});
-  }finally{Date.now=realNow;}
+  await tickWebNotices(fixture);
+  const file=path.join(root,'research-notices-v1.json');
+  const ledger=JSON.parse(fs.readFileSync(file)),id=ledger.notices[0].id;
+  ledger.expiredDeviceAttempts=[429,410].map((status,i)=>({
+   attemptId:require('node:crypto').randomUUID(),channel:'web-push',day,noticeIds:[id],
+   attemptedAt:now+180000*i,recordedAt:now+180000*i+1,disposition:'gateway-response',status,
+   endpoint:'IsolatedBrowserReceipt'
+  }));
+  const original=JSON.stringify(ledger);
+  fs.writeFileSync(file,original);
+  const repeat=await tickWebNotices({...fixture,now:now+180002,sendPush:()=>assert.fail('retired sender')});
+  assert.equal(repeat.generated,0);assert.equal(repeat.messages,undefined);
+  assert.equal(fs.readFileSync(file,'utf8'),original);
   const endpoint=origin+'/api/research/shortline',read=(token,book='main')=>fetch(endpoint,{headers:{
    ...(token?{Authorization:'Bearer '+token}:{}),'X-V6-Research-View':'notices','X-V6-Research-Book':book
   }});
@@ -62,7 +65,8 @@ async function check(){
     page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(18000);
     const route='/nova/index.html'+'#/lab/shortline-settings';
     await page.goto(origin+route,{waitUntil:'domcontentloaded'});
-    await page.locator('[data-enable-research-notify]').click();
+    await page.locator('[data-read-research-notices]').click();
+    assert.equal(await page.locator('[data-enable-research-notify]').count(),0);
     const dialog=page.locator('dialog[open]');
     const summary=dialog.getByText('投递尝试（2）',{exact:true});await summary.click();
     const details=summary.locator('xpath=parent::details');
@@ -77,7 +81,8 @@ async function check(){
     receipts.push({width,route,gatewayResponses:[429,410],visibleAttempts:2,externalRequests:external.length,physicalDevice:false});
    }finally{await context.close();}
   }
-  process.stdout.write(JSON.stringify({isolatedTransport:true,editorHttp:response.status,remainingDevices:view.devices,deniedRoles,unauthorizedLeak:false,browser:receipts},null,2)+'\n');
+  assert.equal(fs.readFileSync(file,'utf8'),original);
+  process.stdout.write(JSON.stringify({historicalFixture:true,editorHttp:response.status,remainingDevices:view.devices,deniedRoles,unauthorizedLeak:false,browser:receipts},null,2)+'\n');
  }finally{await browser?.close();await f.close();}
 }
 check().catch(e=>{process.stderr.write(e.stack+'\n');process.exitCode=1;});

@@ -970,7 +970,7 @@ export function homeCommandReadout(state,{role,positions}={}){
  const paperCount=Number.isSafeInteger(positions)&&positions>=0?positions:
   Array.isArray(source.paper?.pool?.positions)?source.paper.pool.positions.length:null;
  const holding={declared:'申报持仓：首页状态未返回，未判定 · 须在持仓页按申报口径核对，不与模拟盘相加',
-  paper:role!=='edit'?'模拟盘：只读身份不展示模拟持仓':
+  paper:role!=='edit'?'模拟盘：所有者权限待核验':
    paperCount===null?'模拟盘：未判定 · 未返回模拟持仓名单':
    '模拟盘：持仓 '+paperCount+' 只（模拟口径，非申报持仓、非真实账户）'};
  return {day:wide?.day||null,cells,headline,focused,nextplan,holding};
@@ -1094,7 +1094,7 @@ export function marketDigestDetails(ctx) {
  }
  details.addEventListener('toggle',async()=>{
   clear();syncRole();
-  if(!details.open||ctx.signal?.aborted||!['edit','view'].includes(role))return;
+  if(!details.open||ctx.signal?.aborted||role!=='edit')return;
   const controller=new AbortController(),readerRole=role;
   request=controller;
   const current=()=>request===controller&&details.open&&!ctx.signal?.aborted&&ctx.role===readerRole;

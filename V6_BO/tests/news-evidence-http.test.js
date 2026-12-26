@@ -16,7 +16,11 @@ test('real server editor-only reads, explicit CLI writes, unknown failure and pe
  for(const rel of ['server.js','src','strategies','public','package.json','scripts/news-evidence.js','config/data-source-catalog.json','config/six-photo-sources.json'])copy(rel);
  for(const file of fs.readdirSync(source))if(file.endsWith('.js')&&file!=='server.js')copy(file);
  const salt=crypto.randomBytes(16).toString('hex');
- fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('fixture-news-editor',salt,32).toString('hex'),devices:{}}));
+ let device=crypto.randomBytes(32).toString('hex');
+ const retired=crypto.randomBytes(32).toString('hex'),digest=t=>crypto.createHash('sha256').update(t).digest('hex');
+ const devices={[digest(device)]:{role:'edit',fp:'news-fixture'}};
+ const previousView={devices:{[digest(retired)]:{role:'view',fp:'viewer-news-fixture'}}};
+ fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('fixture-news-editor',salt,32).toString('hex'),devices,view:previousView}));
  const root=path.join(tmp,'data','news-evidence'),p=await port();let child,logs='';
  const env={...process.env,HOST:'127.0.0.1',PORT:String(p),QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_NEWS_EVIDENCE_DIR:root};
  const start=async()=>{
@@ -39,7 +43,7 @@ test('real server editor-only reads, explicit CLI writes, unknown failure and pe
  fs.writeFileSync(path.join(tmp,'news.json'),JSON.stringify({goodAll:[{id:'http-event',title:'withdrawn cached positive',t:'2026-11-12 12:00:00',codes:['600000'],sectors:['fixture-sector'],stocks:[],type:'good'}],badAll:[{id:'http-event',title:'withdrawn cached risk',t:'2026-11-12 12:00:00',codes:['600000'],sectors:['fixture-sector'],stocks:[],type:'bad'}],neutralAll:[{id:'http-event',title:'withdrawn cached neutral',t:'2026-11-12 12:00:00',codes:['600000'],sectors:['fixture-sector'],stocks:[],type:'neutral'}]}));
  await start();const endpoint='/api/research/news-evidence';
  assert.notEqual((await request(p,endpoint)).body?.ok,true);assert.notEqual((await request(p,endpoint,'GET',null,'invalid-token')).body?.ok,true);
- const login=async()=>{const r=await request(p,'/api/lock/unlock','POST',{role:'edit',password:'fixture-news-editor',fp:'news-fixture'});assert.equal(r.body?.ok,true,r.raw);return r.body.token;};
+ const login=async()=>{const r=await request(p,'/api/lock/unlock','POST',{role:'edit',password:'fixture-news-editor',fp:'news-fixture'},device);assert.equal(r.body?.ok,true,r.raw);device=r.body.deviceToken;return r.body.token;};
  let token=await login();const empty=await request(p,endpoint,'GET',null,token);assert.equal(empty.body.ok,true);assert.equal(empty.body.result.total,0);assert.equal(empty.headers['cache-control'],'no-store');assert.equal(fs.existsSync(root),false);
  assert.equal((await request(p,endpoint,'POST',{},token)).status,405);
  assert.equal((await request(p,endpoint+'?root=/etc','GET',null,token)).status,400);
@@ -65,11 +69,10 @@ test('real server editor-only reads, explicit CLI writes, unknown failure and pe
  assert.equal(state.body.goodNews.hotStocks.length,0);assert.equal(state.body.goodNews.hotSectors.length,0);assert.equal(state.body.badNews.items.length,0);assert.equal(state.body.badNews.codes.length,0);
  assert.ok(state.body.dashboard.riskEvidence.news.every(n=>!n.title.startsWith('withdrawn cached')),'dashboard risk evidence must use the same retraction view');
  await stop();await start();token=await login();q=await request(p,endpoint,'GET',null,token);assert.equal(q.body.result.total,3);assert.ok(q.body.result.rows.every(r=>!r.eligibleForResearchSupport));
- const viewPassword=await request(p,'/api/lock/change','POST',{role:'view',password:'fixture-news-editor',newPassword:'fixture-news-viewer',token},token);assert.equal(viewPassword.body.ok,true,viewPassword.raw);
- const view=await request(p,'/api/lock/unlock','POST',{role:'view',password:'fixture-news-viewer',fp:'viewer-news-fixture'});assert.equal(view.body.pending,true,view.raw);
- const approved=await request(p,'/api/lock/pending-approve','POST',{req:view.body.req,allow:true},token);assert.equal(approved.body.state,'allowed',approved.raw);
- const poll=await request(p,'/api/lock/pending-status?req='+encodeURIComponent(view.body.req));assert.ok(poll.body.token,poll.raw);
- assert.notEqual((await request(p,endpoint,'GET',null,poll.body.token)).body?.ok,true);
+ const viewPassword=await request(p,'/api/lock/change','POST',{role:'view',password:'fixture-news-editor',newPassword:'fixture-news-viewer',token},token);assert.equal(viewPassword.body.ok,false);
+ const view=await request(p,'/api/lock/unlock','POST',{role:'view',password:'fixture-news-viewer',fp:'viewer-news-fixture'});
+ assert.equal(view.body.ok,false);assert.equal(view.body.req,undefined);assert.equal(view.body.token,undefined);
+ assert.equal((await request(p,endpoint,'GET',null,retired)).status,403);
  const file=path.join(root,'000002.json'),before=fs.readFileSync(file);fs.writeFileSync(file,'{}');
  const broken=await request(p,endpoint,'GET',null,token);assert.equal(broken.status,422);assert.equal(broken.body.status,'unknown');assert.equal(broken.body.result,undefined);
  assert.equal((await request(p,endpoint+'?asOf='+firstRecordedAt,'GET',null,token)).status,422,'historical views still validate the entire original chain');fs.writeFileSync(file,before);

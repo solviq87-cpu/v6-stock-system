@@ -35,7 +35,7 @@ test('an editor revoked through HTTP while the real observation worker awaits it
  let f;
  try{
   for(const [key,folder] of Object.entries(roots)){previous.set(key,process.env[key]);process.env[key]=path.join(archive,folder);}
-  f=await createFixture({count:1});
+  f=await createFixture({enrolled:['observation-authority-control'],count:1});
  }finally{
   for(const [key,old] of previous){if(old===undefined)delete process.env[key];else process.env[key]=old;}
  }
@@ -54,7 +54,7 @@ test('an editor revoked through HTTP while the real observation worker awaits it
   body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
  const devices=await f.request('/api/lock/devices');
  const owner=devices.body.items.find(row=>row.role==='edit');assert.ok(owner);
- const second=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'observation-authority-control',name:'观察测试控制器'},'');
+ const second=await f.relogin('observation-authority-control','观察测试控制器');
  assert.equal(second.body.ok,true);const secondToken=second.body.token;
 
  // First create a genuine earlier observation. A later rejection must preserve
@@ -91,7 +91,7 @@ test('an editor revoked through HTTP while the real observation worker awaits it
   const deadline=Date.now()+8000;
   while(!fs.existsSync(wire+'.started')&&Date.now()<deadline)await pause(10);
   assert.ok(fs.existsSync(wire+'.started'),'worker reached the suspended isolated Tencent reply');
-  const revoke=await f.request('/api/lock/revoke','POST',{id:owner.id},secondToken);
+  const revoke=await f.request('/api/lock/revoke','POST',{confirm:true,id:owner.id},secondToken);
   assert.equal(revoke.body.ok,true);assert.equal(revoke.body.revoked,1);
  }finally{fs.writeFileSync(wire+'.reply','1');denied=await pending;}
  const refusal=await denied.json();

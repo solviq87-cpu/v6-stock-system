@@ -8,10 +8,10 @@ const out=process.env.V6_STUDIO_BROWSER_OUTPUT||fs.mkdtempSync(path.join(os.tmpd
 fs.mkdirSync(out,{recursive:true});
 const report={scope:'Legacy recovery regression; not current product acceptance',syntheticFixtures:true,realBrowser:'Chromium',originalReferenceCertified:false,physicalDeviceCertified:false,checks:[],requests:[],screenshots:[]};
 (async()=>{
- const server=await createFixture({withQuoteClock:true,barEndAtLatestSession:true,legacyFrontend:true}),browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
+ const server=await createFixture({withQuoteClock:true,barEndAtLatestSession:true,legacyFrontend:true,enrolled:['studio-browser-only']}),browser=await chromium.launch({headless:true,executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
  const errors=[];let context;
  try{
-  const login=await server.request('/api/lock/unlock','POST',{password:server.password,role:'edit',fp:'studio-browser-only',name:'browser-only'},'');
+  const login=await server.relogin('studio-browser-only','browser-only');
   assert.equal(login.body.ok,true);const token=login.body.deviceToken;assert.ok(token);
   context=await browser.newContext({viewport:{width:1440,height:1000}});
   await context.addInitScript(t=>{if(location.protocol==='http:')localStorage.setItem('qd_device',t);},token);
@@ -83,7 +83,7 @@ const report={scope:'Legacy recovery regression; not current product acceptance'
   await page.goto(base+'/v6-paper.html');assert.equal(await page.locator('#paper-pool-equity').textContent(),'未读取');
   await page.locator('#paper-read').click();await page.waitForFunction(()=>document.querySelector('#paper-pool-equity').textContent!=='未读取');
   assert.match(await page.locator('#paper-status').textContent(),/仅显示/);
-  const revoke=await server.request('/api/lock/revoke','POST',{id:crypto.createHash('sha256').update(token).digest('hex')});assert.equal(revoke.body.ok,true);assert.equal(revoke.body.revoked,1);
+  const revoke=await server.request('/api/lock/revoke','POST',{confirm:true,id:crypto.createHash('sha256').update(token).digest('hex')});assert.equal(revoke.body.ok,true);assert.equal(revoke.body.revoked,1);
   await page.locator('#paper-read').click();await page.waitForFunction(()=>document.querySelector('#paper-status').textContent.includes('未获得'));
   assert.equal(await page.locator('#paper-pool-equity').textContent(),'未读取');
   await page.screenshot({path:path.join(out,'paper-revoked-cleared.png')});report.screenshots.push('paper-revoked-cleared.png');

@@ -14,7 +14,7 @@ import { recalcA18Reports, A18_REPORT_IDS }
 
 const SECRET = 'test-secret-0123456789-abcdefghij-KLMNOP';
 function makeEntry(over = {}) {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'iso-edit', secret: SECRET });
   const writeExecutor = createWriteExecutor({
     store: createMemoryIdempotencyStore(),
     sessionAuthority: auth.sessionAuthority,
@@ -22,9 +22,9 @@ function makeEntry(over = {}) {
   const gate = createPreauthGate({ handlers: {
     FN068: async ({ credential }) => credential === 'iso-pass'
       ? { ok: true, subject: 'iso-edit', role: 'edit' } : { ok: false },
-    FN069: async () => ({ ok: true, subject: 'iso-view', role: 'view' }),
+    FN069: async () => ({ ok: true, subject: 'iso-edit', role: 'edit' }),
     FN070: async () => ({ ok: true, subject: 'iso-edit', role: 'edit' }),
-    FN071: async () => ({ ok: true, subject: 'iso-view', role: 'view' }),
+    FN071: async () => ({ ok: true, subject: 'iso-edit', role: 'edit' }),
     FN073: async () => ({ ok: true, subject: 'iso-edit' }),
     FN074: async ({ credential }) => ({ ok: credential === '123456' }),
     FN075: async () => ({ ok: true }),
@@ -33,8 +33,6 @@ function makeEntry(over = {}) {
     auth, writeExecutor, preauth: gate,
     accountResolver: async ({ subject }) =>
       ({ accountIds: [`iso-${subject}`] }),
-    loadPending: async () => ({ pendingCount: 1,
-      oldestPendingAt: Date.now() - 60000 }),
     loadOnlineDevices: async () => [{ id: 'dev-1', role: 'edit',
       lastSeenAt: Date.now(), online: true }],
     readHandlers: { '/api/state': async ({ session }) =>
@@ -47,7 +45,7 @@ const post = (entry, url, body, extra = {}) =>
   entry.handle({ method: 'POST', url, headers: {}, body,
     clientKey: 'iso-client', ...extra });
 
-test('C4 闭环：FN068 登录签会话 -> FN072/FN048 edit 可达', async () => {
+test('C4 闭环：FN068 登录签会话 -> FN072 退役、FN048 edit 可达', async () => {
   const { entry } = makeEntry();
   assert.deepEqual([...C4_IDS], ['FN068', 'FN069', 'FN070',
     'FN071', 'FN072', 'FN073', 'FN074', 'FN075']);
@@ -58,22 +56,22 @@ test('C4 闭环：FN068 登录签会话 -> FN072/FN048 edit 可达', async () =>
   const headers = { authorization: `Bearer ${login.body.token}` };
   const pending = await entry.handle({ method: 'GET',
     url: '/api/lock/pending-status', headers });
-  assert.equal(pending.status, 200, JSON.stringify(pending.body));
-  assert.equal(pending.body.pendingCount, 1);
+  assert.equal(pending.status, 403);
+  assert.equal(pending.body.pendingCount, undefined);
   const devices = await entry.handle({ method: 'GET',
     url: '/api/devices', headers });
   assert.equal(devices.status, 200);
   assert.equal(devices.body.count, 1);
-  // 无 token FN072 401；view 会话 FN072 拒绝（edit-only）
+  // 无 token FN072 401；另台可信设备亦无法访问 FN072
   assert.equal((await entry.handle({ method: 'GET',
     url: '/api/lock/pending-status', headers: {} })).status, 401);
-  const view = await post(entry, '/api/lock/trust',
+  const trusted = await post(entry, '/api/lock/trust',
     { purpose: 'trust', deviceId: 'device-123' },
     { clientKey: 'iso-client-2' });
-  assert.equal(view.status, 200, JSON.stringify(view.body));
+  assert.equal(trusted.status, 200, JSON.stringify(trusted.body));
   const denied = await entry.handle({ method: 'GET',
     url: '/api/lock/pending-status',
-    headers: { authorization: `Bearer ${view.body.token}`,
+    headers: { authorization: `Bearer ${trusted.body.token}`,
       'x-role': 'edit' } });
   assert.notEqual(denied.status, 200);
 });
@@ -139,7 +137,7 @@ test('C4 防绕过：body 自报 id/clientKey 不认，缺 clientKey 400，未�
     /不得覆盖/);
   const d = entry.describe();
   assert.equal(d.preauthConfigured, true);
-  assert.equal(d.fn072.loadPendingConfigured, true);
+  assert.equal(d.fn072.retired, true);
   assert.equal(d.signoffDelta, 0);
 });
 

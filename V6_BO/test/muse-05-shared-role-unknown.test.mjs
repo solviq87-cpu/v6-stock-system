@@ -2,8 +2,7 @@
 // 原缺陷：evidenceBoard/boards/candidateEntryPlan/createCandidateChain
 // 缺省或 null 角色冒充 view——无身份可读 view 路由行、生成请求计划、
 // 真跑候选链 fetcher。修复后缺省/空/非法统一 unknown 默认拒绝，
-// 显式 view/edit 行为不变；preview 调用方 sessionRole 空传 unknown，
-// live/candidate 已传 unknown，模拟链显式 view（simulated）保留。
+// 原查看角色已取消，模拟与实测均限所有者，模拟不得计作真实证据。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,9 +21,9 @@ const payload = {
   '/api/decision-sector-context': { rows: [{ code: '600000' }] },
   '/api/learn-status': { rows: [{ x: 1 }] },
 };
-const BAD_ROLES = [undefined, null, '', 'admin', {}, { role: null }];
+const BAD_ROLES = [undefined, null, '', 'admin', {}, { role: null }, 'view'];
 
-test('evidenceBoard 缺省/空/非法角色 forbidden 不透行，显式 view/edit 不变', () => {
+test('evidenceBoard 缺省/空/非法角色 forbidden 不透行，仅保留所有者', () => {
   for (const role of BAD_ROLES) {
     const ev = role === undefined ? evidenceBoard(payload)
       : evidenceBoard(payload, role);
@@ -33,15 +32,14 @@ test('evidenceBoard 缺省/空/非法角色 forbidden 不透行，显式 view/ed
     assert.equal(ev.conditions.state, 'forbidden');
     assert.equal(ev.rules.state, 'forbidden');
   }
-  const view = evidenceBoard(payload, 'view');
-  assert.equal(view.patterns[0].rows.length, 1);
-  assert.equal(view.conditions.state, 'missing'); // analyze view 可读无回包
-  assert.equal(view.rules.state, 'forbidden'); // strategy36 edit-only
+  const owner = evidenceBoard(payload, 'edit');
+  assert.equal(owner.patterns[0].rows.length, 1);
+  assert.equal(owner.conditions.state, 'missing');
   assert.equal(evidenceBoard(payload, 'edit').rules.state, 'missing');
 });
 
-test('boards 缺省/空角色全 forbidden 不透行，显式 view 不变', () => {
-  for (const role of [undefined, null, 'admin']) {
+test('boards 缺省/空角色全 forbidden 不透行，原查看条件取消', () => {
+  for (const role of [undefined, null, 'admin', 'view']) {
     const review = role === undefined ? reviewBoard(payload)
       : reviewBoard(payload, role);
     assert.ok(review.every(b => b.state === 'forbidden' &&
@@ -63,15 +61,15 @@ test('boards 缺省/空角色全 forbidden 不透行，显式 view 不变', () =
     assert.equal(generic[0].state, 'forbidden');
     assert.equal(generic[0].rows.length, 0);
   }
-  assert.equal(reviewBoard(payload, 'view')[0].rows.length, 1);
-  assert.equal(sectorBoard(payload, 'view').boards[0].state, 'ok');
+  assert.equal(reviewBoard(payload, 'edit')[0].rows.length, 1);
+  assert.equal(sectorBoard(payload, 'edit').boards[0].state, 'ok');
   assert.equal(boardFromRoutes(
-    [{ key: 'a', route: '/api/auction-log' }], payload, 'view')[0].state,
+    [{ key: 'a', route: '/api/auction-log' }], payload, 'edit')[0].state,
     'ok');
 });
 
-test('candidateEntryPlan 缺省/空/非法统一 unknown 零请求，显式 view/edit 不变', () => {
-  for (const role of [undefined, null, '', 'admin']) {
+test('candidateEntryPlan 缺省/空/非法统一 unknown 零请求，仅保留所有者', () => {
+  for (const role of [undefined, null, '', 'admin', 'view']) {
     const plan = role === undefined ? candidateEntryPlan()
       : candidateEntryPlan(role);
     assert.equal(plan.role, 'unknown', String(role));
@@ -79,9 +77,7 @@ test('candidateEntryPlan 缺省/空/非法统一 unknown 零请求，显式 view
       s.skipped.length > 0));
     assert.equal(plan.productionSwitch, false);
   }
-  const view = candidateEntryPlan('view');
-  assert.equal(view.role, 'view');
-  assert.ok(view.steps.some(s => s.requests.length > 0));
+  assert.ok(candidateEntryPlan('edit').steps.some(s => s.requests.length > 0));
   assert.equal(candidateEntryPlan('edit').role, 'edit');
 });
 
@@ -91,15 +87,15 @@ test('createCandidateChain 缺省/空角色 permission-denied 且 fetcher 零调
     pool: async () => ({}), stock: async () => ({}),
     evidence: async () => ({}) };
   for (const input of [{ fetchers }, { fetchers, role: null },
-      { fetchers, role: 'admin' }, null]) {
+      { fetchers, role: 'admin' }, { fetchers, role: 'view' }, null]) {
     const r = await createCandidateChain(input)
       .run({ poolId: 'p', code: '600000' });
     assert.equal(r.status, 'permission-denied');
     assert.equal(r.at, 'market');
   }
   assert.equal(called, 0, 'unknown 不得真跑 fetcher');
-  // 显式 view 模拟链仍可跑（fetcher 注入、countsAsReal 恒 false）
-  const ok = await createCandidateChain({ role: 'view', fetchers })
+  // 所有者模拟链可跑（fetcher 注入、countsAsReal 恒 false）
+  const ok = await createCandidateChain({ role: 'edit', fetchers })
     .run({ poolId: 'p', code: '600000' });
   assert.notEqual(ok.status, 'permission-denied');
   assert.equal(called, 1);
@@ -118,7 +114,7 @@ test('逐调用方：preview 四板空角色传 unknown，live/candidate 已 unk
   for (const f of ['muse-live.html', 'muse-candidate.html']) {
     const html = read(f);
     assert.match(html, /evidenceBoard\([^)]*sessionRole \?\? 'unknown'\)/, f);
-    // 模拟链显式 view 为标注模拟数据，不冒充会话身份，保留
-    assert.match(html, /createCandidateChain\(\{ role: 'view',/, f);
+    assert.doesNotMatch(html, /createCandidateChain\(\{ role: 'view',/, f);
+    assert.match(html, /createCandidateChain\(\{ role: 'edit',[\s\S]*?fetchers: \{ simulated: true,/, f);
   }
 });

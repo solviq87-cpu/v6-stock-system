@@ -29,7 +29,7 @@ const catalog=[
 ["C12", "检测中心", "采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致", "数字孪生/高级管理检测"],
 ["C13", "身份与访问", "退出或失效时立即清除受保护状态，旧请求返回不得恢复旧身份数据", "设置/账户安全"],
 ["C14", "口令安全（修改密码）", "校验原操作步骤和权限，未完成验证前不得提示修改成功。使用隔离身份", "设置/账户安全表单"],
-["C15", "设备授权与管理", "批准、拒绝及撤销按真实动作二次确认，核对目标唯一性、返回计数并回读", "设置/设备审批"],
+["C15", "设备授权与管理", "授权、整理及撤销均需二次确认，核对目标唯一性、返回计数并回读", "设置/设备授权"],
 ["C16", "找回手机", "校验绑定状态与脱敏展示。隔离验证取消、过期和错码，禁止实发", "设置/手机改绑(原系统表单缺失已补设计)"],
 ["C17", "板块主线与指数", "板块日期只传一次，与成分生效范围、个股、指数交易日匹配", "市场分析"],
 ["C18", "ETF 及大资金", "资金金额和比例带单位、来源、时钟，不能把估计值当作成交记录", "量化研究"],
@@ -39,7 +39,7 @@ const catalog=[
 ["C22", "历史回测", "核对任务身份和结果归属，查询取消不能显示已停止后台作业", "量化研究/回测"],
 ["C23", "复盘进化与学习", "按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列", "复盘/量化研究"],
 ["C24", "研究档案", "指定工作台 mode 后再读，标明原件、来源与不可用原因", "量化研究"],
-["C25", "通知路由与通道", "公共与私密通道独立。编辑需版本和验证，失败与超时不得自动重发或换通道", "消息飞书/路由"],
+["C25", "通知路由与通道", "仅核验本人私密通道和绑定状态。失败或超时不转发、不重复发送", "消息飞书/路由"],
 ["C26", "数据采集与研究证据", "股票代码与 provider 同时提供。区分已有档案读取和主动采集、导入，核实影响", "量化研究/高级管理"],
 ["C27", "权威账本", "以各自权威账本为准，模拟、申报和正式账户不可拼接或互写", "模拟盘/账本"],
 ["C28", "风险证据导入", "导入校验、拒绝和重复提交给出实际结果，未接入能力不生成成功提示", "量化研究/导入"],
@@ -268,8 +268,8 @@ async function identityPanel(host,signal,id){
  const label=key=>document.querySelector('meta[name="'+key+'"]')?.content;
  const status=await api('/api/lock/status',{signal});
  if(signal.aborted)return;
- if(status.role!==state.sessionRole)throw Error('会话身份已变化，请重新载入');
- host.innerHTML=kv([['当前会话',state.sessionRole==='view'?'只读':'编辑（本页限制写入）'],
+ if(status.role!=='edit'||status.role!==state.sessionRole||status.local!==false||status.hasPassword!==true)throw Error('会话身份已变化，请重新载入');
+ host.innerHTML=kv([['当前会话','所有者（本页限制写入）'],
   ['状态结构版本',num(state.snapshotSchemaVersion)],['服务端日期（北京）',text(state.marketClock.day)],
   ['下一开市',stamp(state.marketClock.nextOpenAt)],['页面版本',text(label('application-version'))],
   ['服务端版本',text(status.appVer)]]);
@@ -291,9 +291,9 @@ async function receiverStatus(host,ctx){
  const flag=value=>value===true?'开启':value===false?'关闭':'未知';
  const radar=ctx.state.opportunityRadar;
  const r=radar?.receiver,p=r?.preferences;
- host.innerHTML='<h3>雷达接收设置</h3>'+kv([['当前身份',ctx.canEdit?'编辑':'只读'],['状态',r?.status==='available'?'可读取':text(r?.status)],
+ host.innerHTML='<h3>雷达接收设置</h3>'+kv([['当前身份',ctx.canEdit?'所有者':'身份待核验'],['状态',r?.status==='available'?'可读取':text(r?.status)],
   ['设置版本',num(r?.revision)],['关注记录',Array.isArray(r?.focus)?num(r.focus.length):'未知'],
-  ['页面提示',flag(p?.popup)],['声音',flag(p?.sound)],['桌面',flag(p?.desktop)],['最低优先级',num(p?.minimumPriority)]])+
+  ['页面提示',flag(p?.popup)],['声音',flag(p?.sound)],['最低优先级',num(p?.minimumPriority)]])+
   '<p>读取当前快照的接收偏好，不能证明设备已收到通知。</p><h3>异动盯盘条件</h3>';
  const moves=document.createElement('details');
  moves.id='moveOrigins';
@@ -339,7 +339,7 @@ async function receiverStatus(host,ctx){
 }
 async function watchReadout(host,ctx){
  const watch=document.createElement('div');watch.id='watchReadout';host.append(watch);
- if(!ctx.canEdit){watch.textContent='条件与自选需编辑身份查看。';return}
+ if(!ctx.canEdit){watch.textContent='条件与自选需核验所有者身份。';return}
  watch.textContent='读取盯盘记录…';
  try{
   const data=await ctx.api('/api/fast-stock-moves/watch');
@@ -410,13 +410,13 @@ function phoenixReadOnlyAction(id,label){
 }
 /* phoenix-live-pure:end */
 const PHOENIX_HANDOFF_NOTES={
- C07:'本页为只读联调：推送偏好保存与测试发送已禁用，含密码/验证码的表单整表只读。请到编辑工作区修改。',
+ C07:'本页仅核对推送偏好，请到设置工作区修改。',
  C09:'本页为只读联调：立即巡检与保存风险边界已禁用（巡检可能外发提醒）。部分子接口失败会在下方交叉风险区逐项列示，不以空结果冒充安全。',
  C10:'本页为只读联调：模拟买入/卖出、条件单创建/撤销与账户维护（本金调整、重新开始、修复仓位、归档流水）已禁用，账户维护表单整表只读，仅核对已有委托与成交。请到编辑工作区操作。',
  C17:'本页为只读联调：板块等专项重算已禁用，仅读取已有板块与指数证据。请到编辑工作区重算。',
  C21:'本页为只读联调：计算因子、对照四套规则、采集并检验与检验导入证据已禁用，导入证据输入只读；研究股票与收盘日期仍可用于只读核对。下方定位到「因子与研究代理」。请到编辑工作区计算。',
  C23:'本页为只读联调：处理到期证据、核对模型摘要、保存布局与运行因果与稳定性检查已禁用，内嵌战法校验的写按钮与研究写输入一并只读，默认落在学习进度。请到编辑工作区操作。',
- C25:'本页为只读联调：通知路由保存与发送自检已禁用，webhook/secret/密码/OTP 表单整表只读。请到编辑工作区修改。',
+ C25:'仅核对本人私密飞书状态。通道凭据由安全部署环境管理。',
  C26:'本页为只读联调：冻结板块目录与关系分析为 POST-only，已禁用且不在此页发起。请到编辑工作区分析。',
  C29:'本页为只读联调：下方定位到「战法实验台」核对 36 规则观察记录；对照四套规则、采集并检验、检验导入证据与因子计算已禁用，导入证据输入只读。请到编辑工作区操作。',
  C31:'本页为只读联调说明态：完整实验、形态扫描、账本重建/恢复、原策略对照/回放、多期限回测与保存到磁盘已禁用，导入与研究写输入只读；此处仅核对已有历史库说明与已保存结果。请到编辑工作区扫描/保存。',
@@ -603,10 +603,8 @@ async function mountPanel(){
    }catch{if(!signal.aborted)host.insertAdjacentHTML('beforeend','<p>策略归属组件加载失败，请重试。</p>');}
    return;
   }
-  const edit=state.sessionRole==='edit';
-  if(!edit&&!['C02','C04','C17','C18','C19','C37','C38'].includes(id)){
-   host.textContent='当前只读身份无权读取该工作区的私有记录，未发起私密请求。'+(id==='C16'?'换绑须使用专用验证码，当前环境不发码、不换绑。':'请用隔离编辑身份核验原有权限。');return;
-  }
+  const edit=state.authenticated===true&&state.sessionRole==='edit';
+  if(!edit){host.textContent='所有者身份待核验。';return;}
   const ctx={readOnlyPreview:true,accountProjection:true,state,role:state.sessionRole,canEdit:edit,signal,workspaceNavigation:true,viewMemory:{},stock:current,
    notify:toast,openStock,selectStock:(code,row)=>{
     if(id==='C37'&&row?.code===code&&dateOf(row.poolDay)){
@@ -689,7 +687,7 @@ async function mountPanel(){
    const ext=await import('./research-extensions.js');
    if(signal.aborted)return;
    if(id==='C09')host.append(ext.riskCenter(ctx));
-   else host.prepend(ext.legacyBacktest({...ctx,role:'view',canEdit:false}));
+   else host.prepend(ext.legacyBacktest({...ctx,role:null,canEdit:false}));
   }
   if(id==='C40'){
    const archive=document.createElement('details'),label=document.createElement('summary');
@@ -818,7 +816,7 @@ function inspectCard(id){
  const [,name,check,path]=catalog.find(row=>row[0]===id);
  const destinations={C01:'command',C02:'market',C03:'pick',C05:'stock',C06:'stock',C12:'twin',C26:'twin',C33:'twin',C37:'review',C38:'radar'};
  const dest=views[id]?id:destinations[id];
- const note=id==='C16'?'预览只显示脱敏状态。编辑身份可前往安全工作区，按原权限验证。这里不发码、不换绑。':
+ const note=id==='C16'?'预览只显示脱敏状态。所有者可前往安全工作区，按原权限验证。这里不发码、不换绑。':
  dest?'仅开放部分只读信息，仍需逐项验证下列原要求。':'尚未接入可核验的业务数据与操作回执。待原权限和同场景数据核对后复验。';
  closeSearch();
  openSheet('<button class="btn ghost sm" onclick="closeSheet()">关闭</button><h2>'+id+' '+text(name)+'</h2><p>'+text(path)+'</p><p class="hint">'+note+'</p><p>'+text(check)+'</p>'+
@@ -955,7 +953,7 @@ async function mountSelection(){
   const {createCommandSelection,selectionCommandDay}=await import('./command-selection.mjs');
   if(signal.aborted||!host.isConnected)return;
   const day=selectionCommandDay(snapshot);
-  const panel=createCommandSelection({state:snapshot,signal,role:'view',
+  const panel=createCommandSelection({state:snapshot,signal,readOnlyPreview:true,
    api:(path,opts={})=>{
     const url=new URL(path,location.href);
     if(url.origin!==location.origin||(opts.method||'GET')!=='GET'||opts.body!=null||
@@ -1487,7 +1485,7 @@ async function readPool(){
  const box=$('#poolBody'),def=POOLS.find(p=>p[0]===selectedPool);
  if(!box||!def)return;
  const [id,,,path,role]=def,turn=request;
- if(role==='edit'&&state.sessionRole!=='edit'){box.textContent='仅编辑身份可查，未请求私密数据。';return}
+ if(role==='edit'&&state.sessionRole!=='edit'){box.textContent='所有者身份待核验，未请求私密数据。';return}
  try{
   let data;
   if(id==='limits')data={items:review(),snapshotDay:state.ztReviewPoolMeta?.tradeDate};
@@ -1659,7 +1657,7 @@ function snapshotReadout(s){
   stamp(t):'时点异常，待核对';
  return '服务端日期 '+text(clock.day)+' · '+(clock.trading?'交易时段内':'非交易时段')+
   ' · 快照日期 '+retained+' · 面板采集 '+observed+'（非个股报价时间）'+
-  ' · 快照结构版本 '+num(s.snapshotSchemaVersion)+' · '+(s.sessionRole==='edit'?'编辑身份（本页只读）':'只读身份');
+  ' · 快照结构版本 '+num(s.snapshotSchemaVersion)+' · '+(s.sessionRole==='edit'?'所有者（本页只读）':'所有者身份待核验');
 }
 function render(){
  const page=PAGES.find(p=>p.id===cur)||PAGES[0];
@@ -1670,7 +1668,7 @@ function render(){
   else body+=card('最近一次涨停复盘',text(state.ztReviewPoolMeta?.tradeDate)+' · 保留档案，非实时，点击查看封板依据',review().slice(0,6).map(r=>'<div class="kv">'+link(r,'review')+'<b>'+num(r.price,' 元')+'</b></div>').join('')||'暂无原始记录，需重新核对来源。','span12');
  }else if(cur==='twin'){
   const l=state.exchangeListing,m=state.marketRecovery;
-  body=card('采集与恢复','仅展示当前只读会话的服务端记录',kv([['会话',text(state.sessionRole)],['快照结构版本',num(state.snapshotSchemaVersion)],['名册接收',stamp(l?.receivedAt)],['数据日',text(l?.day)],['恢复阶段',text(m?.phase)],['最近成功',stamp(m?.lastSuccessAt)]])+'<p>市场缺项 · '+text(m?.missingFields?.join('、'))+'</p>','span12');
+  body=card('采集与恢复','仅展示当前所有者的服务端记录',kv([['会话',text(state.sessionRole)],['快照结构版本',num(state.snapshotSchemaVersion)],['名册接收',stamp(l?.receivedAt)],['数据日',text(l?.day)],['恢复阶段',text(m?.phase)],['最近成功',stamp(m?.lastSuccessAt)]])+'<p>市场缺项 · '+text(m?.missingFields?.join('、'))+'</p>','span12');
  }else if(cur==='radar'){
   const r=state.opportunityRadar;
   const now=Date.now(),progress=publicationProgress(r,now);
@@ -1708,20 +1706,16 @@ function openStock(code,context){
 }
 function analysisPanel(d){
  const day=dateOf(d.historyThrough),brief=d.brief,w=d.wash;
- // Show the permission receipt without exposing private or unexpected payloads.
- const reason='模拟盘成交层属私密数据，只读（观看）权限不可查看';
- const privacy=state.sessionRole==='view'?'<p class="hint" data-paper-visibility>'+
-   (d.paperHidden===reason&&!Object.hasOwn(d,'paper')?text(d.paperHidden):'只读会话不展示模拟盘成交，权限回执待核对')+'</p>':'';
  const selector='<label>历史日线核查 <select id="focusDate" aria-label="历史日线核查"><option value="">选择交易日</option></select></label><div id="focusBody" aria-live="polite"></div>';
  if(!day||!brief||dateOf(brief.date)!==day||day!==dateOf(d.asOf))
   return card('策略与量价证据','缺少同日分析','<p>'+text(d.historyReason||'分析日期无法核对，暂不展示结论。')+'</p>'+
-   '<button id="retryAnalysis" type="button" class="btn ghost">重新读取分析</button>'+privacy+selector,'span12');
+   '<button id="retryAnalysis" type="button" class="btn ghost">重新读取分析</button>'+selector,'span12');
  const yes=value=>value===true?'是':value===false?'否':'未知';
  const signals=Array.isArray(brief.buy)?brief.buy.filter(b=>dateOf(b.date)===day):null;
  const reasons=Array.isArray(w?.reasons)?w.reasons.filter(r=>typeof r.text==='string'&&r.text.trim()):[];
  const verdict=({mixed:'方向不明确',wash:'偏洗盘',distribute:'偏出货',neutral:'中性'})[w?.verdict];
  return card('策略与量价证据',day+' · '+text(d.historySource)+' · 日线接收 '+stamp(d.historyReceivedAt)+' · 仅作历史观察',
-  privacy+stockResearchLines(d,d.code).map(line=>'<p data-stock-research>'+text(line)+'</p>').join('')+
+  stockResearchLines(d,d.code).map(line=>'<p data-stock-research>'+text(line)+'</p>').join('')+
   '<div id="issuerEvidence"></div><p class="hint" data-ma-basis>均线按截至该交易日的日线收盘价做算术平均，含当日。'+
    (d.historyPriceBasis==='qfq'?'前复权':'复权口径待核对')+' · 计算于 '+stamp(d.maCalculatedAt)+' · 样本不足时显示未知。</p>'+
   kv([...[5,10,20,60].map(n=>['日线 MA'+n,num(d.ma?.['ma'+n],' 元')]),['收盘高于 MA5',yes(brief.above5)],['收盘高于 MA10',yes(brief.above10)],['MA20 上行',yes(brief.ma20Up)],

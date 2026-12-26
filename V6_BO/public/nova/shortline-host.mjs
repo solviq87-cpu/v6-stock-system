@@ -299,7 +299,7 @@ export async function renderShortline(route,ctx){
     wrap.insertBefore(guide,body);
   }
   root.addEventListener('click',e=>{
-    if(e.target.closest?.('[data-enable-research-notify]'))import('./shortline/web-notices.mjs').then(m=>m.enableDevice(ui,ctx,book)).catch(err=>ui.toast(err.message));
+    if(e.target.closest?.('[data-read-research-notices]'))import('./shortline/web-notices.mjs').then(m=>m.readNotices(ui,ctx,book)).catch(err=>ui.toast(err.message));
   });
   let stockLinks=null;
   function updateStockLinks(){

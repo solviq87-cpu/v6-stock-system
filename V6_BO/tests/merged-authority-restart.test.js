@@ -32,7 +32,8 @@ test('main HTTP process killed after partial fill recovers one authority, cancel
  for(const rel of ['server.js','src','strategies','public','package.json'])if(fs.existsSync(path.join(source,rel)))copy(rel);
  for(const f of fs.readdirSync(source))if(f.endsWith('.js')&&f!=='server.js')copy(f);
  const salt=crypto.randomBytes(16).toString('hex');
- fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-test-password',salt,32).toString('hex'),devices:{}}));
+ let device=crypto.randomBytes(32).toString('hex');
+ fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-test-password',salt,32).toString('hex'),devices:{[crypto.createHash('sha256').update(device).digest('hex')]:{role:'edit',fp:'restart-test'}}}));
  const calendarDate=new Date(Date.now()+8*3600000).toISOString().slice(0,10);fs.writeFileSync(path.join(tmp,'test-calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-only-not-official',from:calendarDate,to:calendarDate,sessions:[{date:calendarDate,open:true}]}));
 
  let child,logs='';
@@ -47,7 +48,7 @@ test('main HTTP process killed after partial fill recovers one authority, cancel
   throw Error('server not ready '+logs.slice(-1500));
  };
  const stop=async()=>{if(!child||child.exitCode!==null||child.signalCode!==null)return;const closed=new Promise(r=>child.once('exit',r));child.kill('SIGKILL');await closed;};
- const login=async()=>{const r=await request(p,'/api/lock/unlock','POST',{password:'isolated-test-password',role:'edit',fp:'restart-test'});assert.equal(r.body.ok,true,JSON.stringify(r.body));return r.body.token;};
+ const login=async()=>{const r=await request(p,'/api/lock/unlock','POST',{password:'isolated-test-password',role:'edit',fp:'restart-test'},device);assert.equal(r.body.ok,true,JSON.stringify(r.body));device=r.body.deviceToken;return r.body.token;};
  try{
   await start();let token=await login();
   const command=async b=>{const r=await request(p,'/api/research/order-account','POST',{accountId:'pool',...b},token);assert.equal(r.body.ok,true,JSON.stringify(r.body));return r.body.result;};

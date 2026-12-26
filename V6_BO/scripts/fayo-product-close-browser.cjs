@@ -23,8 +23,9 @@ async function run(){
   assert.equal(actual.status,200);assert.equal(actual.body.log.length,2);
   assert.equal(actual.body.log[0].time,rows[0].time,'HTTP preserves original evidence instead of normalizing it');
   assert.equal(actual.body.log[0].receiverConfirmed,false);
-  assert.equal((await fixture.request('/api/lock/status','GET',null,fixture.viewerToken)).body.role,'view','permission negative must use a valid original view role');
+  assert.equal((await fixture.request('/api/lock/status','GET',null,fixture.viewerToken)).body.role,null,'historical viewer has no current role');
   const denied=await fixture.request('/api/push-log?n=200','GET',null,fixture.viewerToken);
+  assert.equal(denied.status,403);assert.equal(denied.body.locked,true);
   assert.notEqual(denied.body?.ok,true,'notification history remains private');
   assert.equal(denied.body?.log,undefined,'viewer receives no private records');
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});

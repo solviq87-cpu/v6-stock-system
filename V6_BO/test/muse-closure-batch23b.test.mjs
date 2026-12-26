@@ -20,9 +20,9 @@ const BODY = { action: 'add', code: '600519', qty: 100, accountId: 'A' };
 const READBACK = async () => ({ items: [{ id: 'h1', code: '600519',
   qty: 100, accountId: 'A' }] });
 function setup(opts = {}) {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET });
   const { token, session } = auth.createSession(
-    { sub: 'u1', role: 'edit', accountIds: ['A'] });
+    { sub: 'alice', role: 'edit', accountIds: ['A'] });
   const store = opts.store ?? createMemoryIdempotencyStore();
   const ex = createWriteExecutor({ store,
     sessionAuthority: auth.sessionAuthority, recordSecret: RECORD_SECRET,
@@ -80,9 +80,9 @@ test('H1 意图过期清理口径：TTL 内防重放，过期 prune 后同键可
     entries: () => [...map.entries()],
     set: (k, rec) => { if (rec.kind !== 'intent') throw new Error('crash');
       map.set(k, rec); } };
-  const auth = createServerAuth({ secret: SECRET, now: () => nowMs });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, now: () => nowMs });
   const { session } = auth.createSession(
-    { sub: 'u1', role: 'edit', accountIds: ['A'] });
+    { sub: 'alice', role: 'edit', accountIds: ['A'] });
   const mk = () => createWriteExecutor({ store, now: () => nowMs,
     ttlMs: 1000, sessionAuthority: auth.sessionAuthority,
     recordSecret: RECORD_SECRET });
@@ -174,11 +174,11 @@ test('H3 claim 等待 settled 回放前复核吊销', async () => {
 // ---------- M1 会话记录 MAC ----------
 test('M1 store 篡改 role/revoked/无 MAC 旧记录 fail-closed，flipping getter 不扩张', () => {
   const store = createMemorySessionStore();
-  const auth = createServerAuth({ secret: SECRET, sessionStore: store });
-  const v = auth.createSession({ sub: 'vw', role: 'view', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: store });
+  const v = auth.createSession({ sub: 'alice', role: 'edit', accountIds: ['A'] });
   const rec = store.get(v.session.sid);
   assert.equal(typeof rec.mac, 'string');
-  store.set(v.session.sid, { ...rec, role: 'edit' });
+  store.set(v.session.sid, { ...rec, role: 'view' });
   assert.equal(auth.verifyToken(v.token).ok, false);
   store.set(v.session.sid, { ...rec, accountIds: ['A', 'VICTIM'] });
   assert.equal(auth.verifyToken(v.token).ok, false);
@@ -190,39 +190,39 @@ test('M1 store 篡改 role/revoked/无 MAC 旧记录 fail-closed，flipping gett
   assert.equal(auth.revokeSession(v.session.sid), true);
   const revokedRec = store.get(v.session.sid);
   store.set(v.session.sid, { ...revokedRec, revoked: false });
-  const auth2 = createServerAuth({ secret: SECRET, sessionStore: store });
+  const auth2 = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: store });
   assert.equal(auth2.verifyToken(v.token).ok, false); // 重启不复活
 
   // flipping getter：首读 benign、次读扩张，快照只读一次
   const store2 = createMemorySessionStore();
-  const a2 = createServerAuth({ secret: SECRET, sessionStore: store2 });
-  const s = a2.createSession({ sub: 'fl', role: 'view', accountIds: ['A'] });
+  const a2 = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: store2 });
+  const s = a2.createSession({ sub: 'alice', role: 'edit', accountIds: ['A'] });
   const orig = store2.get(s.session.sid);
   let roleReads = 0, acctReads = 0;
   const flip = { ...orig };
   Object.defineProperty(flip, 'role',
-    { enumerable: true, get: () => (++roleReads === 1 ? 'view' : 'edit') });
+    { enumerable: true, get: () => (++roleReads === 1 ? 'edit' : 'view') });
   Object.defineProperty(flip, 'accountIds',
     { enumerable: true, get: () => (++acctReads === 1 ? ['A'] : ['A', 'VICTIM']) });
   store2.set(s.session.sid, flip);
   const verified = a2.verifyToken(s.token);
   assert.equal(verified.ok, true);
-  assert.equal(verified.session.role, 'view');
+  assert.equal(verified.session.role, 'edit');
   assert.deepEqual(verified.session.accountIds, ['A']);
   // 首读即扩张值与 MAC 不符拒绝
   roleReads = 1; acctReads = 0;
   assert.equal(a2.verifyToken(s.token).ok, false);
 });
 
-// ---------- M2 setSessionRole 静默 no-op ----------
-test('M2 setSessionRole 静默 no-op 验读失败墓碑 fail-closed', () => {
+// ---------- M2 revokeSession 静默 no-op ----------
+test('M2 revokeSession 静默 no-op 验读失败墓碑 fail-closed', () => {
   const store = createMemorySessionStore();
-  const auth = createServerAuth({ secret: SECRET, sessionStore: store });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, sessionStore: store });
   const { token, session } = auth.createSession(
     { sub: 'alice', role: 'edit', accountIds: ['A'] });
   const realSet = store.set;
   store.set = () => {}; // 静默吞写
-  assert.equal(auth.setSessionRole(session.sid, 'view'), false);
+  assert.equal(auth.revokeSession(session.sid), false);
   store.set = realSet;
   assert.equal(auth.verifyToken(token).ok, false);
   assert.equal(auth.authorize(session, 'POST', '/api/holdings').allow, false);
@@ -235,9 +235,9 @@ test('M3 store 无 entries/size：过期回收计数不永久 capacity', async (
   const map = new Map();
   const store = { get: (k) => map.get(k) ?? null,
     set: (k, v) => map.set(k, v), delete: (k) => map.delete(k) };
-  const auth = createServerAuth({ secret: SECRET, now: () => nowMs });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET, now: () => nowMs });
   const { session } = auth.createSession(
-    { sub: 'u1', role: 'edit', accountIds: ['A'] });
+    { sub: 'alice', role: 'edit', accountIds: ['A'] });
   const ex = createWriteExecutor({ store, now: () => nowMs, ttlMs: 1000,
     maxEntries: 1, sessionAuthority: auth.sessionAuthority,
     recordSecret: RECORD_SECRET });
@@ -283,7 +283,7 @@ test('M4 layer timeout/AbortError 统一 error-unknown+禁止换键 note', async
 
 // ---------- M5 WeakRef 淘汰 ----------
 test('M5 同 sid 301 存活对象不误杀，吊销覆盖全部', () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'alice', secret: SECRET });
   const { token, session } = auth.createSession(
     { sub: 'alice', role: 'edit', accountIds: ['A'] });
   const sessions = [session];

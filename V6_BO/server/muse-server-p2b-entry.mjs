@@ -202,7 +202,7 @@ export function createP2bServerEntry(rawOpts = {}) {
     // 校验与签发/回包之间翻转）。
     const s = snapshotPlain(r.session);
     if (!s || !validId(s.sub) || !validId(s.sid) ||
-        !['edit', 'view'].includes(s.role) ||
+        s.role !== 'edit' ||
         (s.accountIds != null &&
          (!Array.isArray(s.accountIds) || s.accountIds.length > 1000 ||
           s.accountIds.some(a => !validId(a)))))
@@ -255,6 +255,8 @@ export function createP2bServerEntry(rawOpts = {}) {
           ...(Number.isFinite(r.retryAfterMs)
             ? { retryAfterMs: r.retryAfterMs } : {}) });
     }
+    if (r.subject !== undefined && !auth.isOwnerSubject(r.subject))
+      return fail(403, 'owner-required', { id });
     if (id === 'FN073') {
       if (r.status !== 202 || !TICKET_RE.test(r.ticket ?? ''))
         return fail(503, 'preauth-invalid-result', { id });
@@ -279,7 +281,7 @@ export function createP2bServerEntry(rawOpts = {}) {
     // 登录类：subject/role 只认 gate 校验回包，账户清单只认
     // accountResolver（隔离账号核定）；无 resolver 账户为空
     // 清单（owns-none fail-closed），不默认放行任何账户。
-    if (!validId(r.subject) || !['edit', 'view'].includes(r.role))
+    if (!validId(r.subject) || r.role !== 'edit')
       return fail(503, 'preauth-invalid-result', { id });
     let accountIds = [];
     if (accountResolver) {

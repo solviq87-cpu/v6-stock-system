@@ -52,6 +52,18 @@ V6_BO/data/manual-decision-loop/
 V6_BO/data/closing-card-snapshots.json
 V6_BO/data/fast-stock-watch.json*
 
+# Private local credentials, legacy operator tools and account reports.
+/V6_BO/_publish.py
+/V6_BO/_post_publish.py
+/V6_BO/_restore_local.py
+/V6_BO/_push_phone.py
+/V6_BO/_build_zip.py
+/V6_BO/_test_otp.js
+/V6_BO/_test_role.js
+/V6_BO/holdings.json
+/V6_BO/.selfcheck/
+/V6_BO/run/owner-setup-token
+
 # Node-private settings and recovery copies created during atomic replacement.
 /V6_BO/config.json
 /V6_BO/access.json

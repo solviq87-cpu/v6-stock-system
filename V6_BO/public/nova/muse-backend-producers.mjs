@@ -11,6 +11,7 @@
 //   只接受布尔/掩码输入，收到明文口令/令牌直接拒绝生产。
 // 每条 74 id 在 PRODUCER_REGISTRY 登记 autonomy 与 stillNeeds；
 // formallyAcceptedNew 恒 0，真实回包/正式入口/签收未验。
+import { RETIRED_OWNER_FIELDS } from './muse-p2a-fdget158.mjs';
 import { backendContractList } from './muse-backend-contract.mjs';
 import { payloadRejection, simulatedMarker } from './muse-wiring-state.mjs';
 
@@ -97,11 +98,6 @@ export function maskPhone(raw) { // FD052/FD078 明文只进不出
   const s = typeof raw === 'string' ? raw.replace(/\D/g, '') : '';
   if (s.length < 7) return null;
   return `${s.slice(0, 3)}****${s.slice(-4)}`;
-}
-export function idleLeftHours(ts, now, viewIdleHours) { // FD083
-  if (!fin(ts) || !fin(now) || !fin(viewIdleHours) || viewIdleHours < 0)
-    return null;
-  return Math.max(0, viewIdleHours - (now - ts) / 3600000);
 }
 export function backoffState(input = {}) { // FD004 指数退避
   // batch94: null 入参解构 TypeError;failures 小数、天文
@@ -282,7 +278,7 @@ const maskedPhone = v => { // 路由形状 boundPhone/masked：含 * 掩码直�
 export function lockStatus(flags = {}) { // FD048-053
   const bad = rejectSecrets(flags);
   if (bad.length) return out(null, bad);
-  const role = ['edit', 'view'].includes(flags.role) ? flags.role : null;
+  const role = flags.role === 'edit' ? 'edit' : null;
   // wave06: 接受真实路由形状 boundPhone（掩码），不再只认内部键名；
   // 路由回包只有 boundPhone 时由其有无推导 hasBoundPhone（掩码有值
   // =已绑、显式 null=未绑），与显式标志冲突时下方 conflict 如实报。
@@ -292,7 +288,6 @@ export function lockStatus(flags = {}) { // FD048-053
     ? flags.hasBoundPhone : phone !== null;
   const conflict = flags.hasBoundPhone === false && phone !== null;
   return out({ role, hasPassword: flags.hasPassword === true,
-    hasViewPassword: flags.hasViewPassword === true,
     hasBoundPhone: bound,
     boundPhone: bound ? phone : null,
     appVer: str(flags.appVer) },
@@ -316,39 +311,25 @@ export function lockPhone(flags = {}) { // FD077-079 ownershipVerified 恒 false
       ...(flags.ownershipVerified === true
         ? ['ownershipVerified须恒false'] : [])]);
 }
-export function lockDevices(devices, viewIdleHours, now) { // FD080-084
-  // wave06: 接受真实路由形状 {items,viewIdleHours} 单参传入
-  if (isObj(devices)) {
-    if (viewIdleHours === undefined) viewIdleHours = devices.viewIdleHours;
-    devices = devices.items;
-  }
-  if (!Array.isArray(devices) || !fin(viewIdleHours) || viewIdleHours < 0)
-    return out(null, ['devices/viewIdleHours']);
+export function lockDevices(devices, now) { // FD080–082
+  if (isObj(devices)) devices = devices.items;
+  if (!Array.isArray(devices)) return out(null, ['devices']);
   const missing = [], seen = new Set();
   const items = devices.map((d, i) => {
     const id = isObj(d) ? str(d.id) : null;
     if (!id || SECRET_KEY.test(id)) missing.push(`items[${i}].id`);
     else if (seen.has(id)) missing.push(`items[${i}].id重复`);
     else seen.add(id);
-    const role = isObj(d) && ['edit', 'view'].includes(d.role)
+    const role = isObj(d) && d.role === 'edit'
       ? d.role : null;
     if (!role) missing.push(`items[${i}].role`);
     const ts = isObj(d) && fin(d.ts) && d.ts >= 0 ? d.ts : null;
     if (ts === null) missing.push(`items[${i}].ts`);
     if (ts !== null && fin(now) && ts > now + 60000)
       missing.push(`items[${i}].ts在未来`);
-    // idleLeftHours 优先由 ts 复算；无 now 时保留路由原值（校验后）
-    const derivedIdle = ts !== null
-      ? idleLeftHours(ts, now, viewIdleHours) : null;
-    const routeIdle = isObj(d) && fin(d.idleLeftHours)
-      && d.idleLeftHours >= 0 ? d.idleLeftHours : null;
-    if (derivedIdle !== null && routeIdle !== null
-      && Math.abs(derivedIdle - routeIdle) > 0.01)
-      missing.push(`items[${i}].idleLeftHours与ts复算不一致`);
-    return { id: id && !SECRET_KEY.test(id) ? id : null, role, ts,
-      idleLeftHours: derivedIdle ?? routeIdle };
+    return { id: id && !SECRET_KEY.test(id) ? id : null, role, ts };
   });
-  return out({ items, viewIdleHours }, missing);
+  return out({ items }, missing);
 }
 export function configProjection(cfg = {}, role) { // FD259-263
   const bad = rejectSecrets(cfg);
@@ -374,8 +355,7 @@ export function configProjection(cfg = {}, role) { // FD259-263
   // role 未知时采信路由布尔，不再默认 false 冒充只读
   const routeWritable = typeof cfg.writable === 'boolean'
     ? cfg.writable : null;
-  const derivedWritable = ['edit', 'view'].includes(role)
-    ? role === 'edit' && revision !== null : null;
+  const derivedWritable = role === undefined ? null : role === 'edit' && revision !== null;
   const writable = derivedWritable ?? routeWritable ?? false;
   return out({ revision, writable,
     investmentAssistant: isObj(cfg.investmentAssistant)
@@ -1402,8 +1382,10 @@ export function translateBackendRoutes(payloadByRoute = {}, opts = {}) {
   };
 
   for (const g of B4_BACKEND_GROUPS) {
+    for (const id of g.ids) if (RETIRED_OWNER_FIELDS.includes(id))
+      push(id, g.route, 'retired', null, ['只读身份已取消，保留历史编号'], 'retired');
     const { p, state, issues } = routePayload(g.route);
-    if (!p) { for (const id of g.ids)
+    if (!p) { for (const id of g.ids) if (!RETIRED_OWNER_FIELDS.includes(id))
       push(id, g.route, state, null, issues, 'absent'); continue; }
     try {
       if (g.group === 'lock-status') {
@@ -1411,12 +1393,11 @@ export function translateBackendRoutes(payloadByRoute = {}, opts = {}) {
           ['role 缺失'], 'absent');
         else if (p.role === null) push('FD048', g.route, 'supplied-null',
           null, ['role=null 合契约（未登录/无角色）']);
-        else if (['edit', 'view'].includes(p.role))
+        else if (p.role === 'edit')
           push('FD048', g.route, 'supplied', p.role);
         else push('FD048', g.route, 'invalid', null,
-          ['role 须为 edit/view/null']);
+          ['role 须为 edit/null']);
         boolField('FD049', g.route, p, 'hasPassword');
-        boolField('FD050', g.route, p, 'hasViewPassword');
         boolField('FD051', g.route, p, 'hasBoundPhone', v =>
           v === true && p.boundPhone == null
             ? 'hasBoundPhone=true 但 boundPhone 为空，不一致'
@@ -1444,43 +1425,27 @@ export function translateBackendRoutes(payloadByRoute = {}, opts = {}) {
         else push('FD079', g.route, 'invalid', null,
           ['ownershipVerified 契约恒 false，绑定不等于所有权核验']);
       } else if (g.group === 'lock-devices') {
-        const viewIdle = fin(p.viewIdleHours) && p.viewIdleHours > 0
-          ? p.viewIdleHours : null;
-        if (!('viewIdleHours' in p)) push('FD084', g.route, 'missing',
-          null, ['viewIdleHours 缺失'], 'absent');
-        else if (viewIdle !== null)
-          push('FD084', g.route, 'supplied', viewIdle);
-        else push('FD084', g.route, 'invalid', null,
-          ['viewIdleHours 须为正数小时']);
         if (!Array.isArray(p.items)) {
-          for (const id of ['FD080', 'FD081', 'FD082', 'FD083'])
+          for (const id of ['FD080', 'FD081', 'FD082'])
             push(id, g.route, 'missing', null, ['items 缺失'], 'absent');
         } else if (p.items.length === 0) {
-          for (const id of ['FD080', 'FD081', 'FD082', 'FD083'])
+          for (const id of ['FD080', 'FD081', 'FD082'])
             push(id, g.route, 'supplied-empty', [],
               ['items=[] 为回包明示空，不冒充有设备']);
         } else {
-          const r = lockDevices(p, viewIdle ?? undefined, now ?? undefined);
+          const r = lockDevices(p, now ?? undefined);
           const bad = r.missing;
           const pick = (id, key, label) => {
             const mine = bad.filter(m => m.includes(`.${label}`));
             const values = (r.value?.items ?? []).map(x => x[key]);
             if (mine.length) push(id, g.route, 'invalid', values, mine);
-            else push(id, g.route, 'supplied', values,
-              id === 'FD083' && now === null
-                ? ['无 now，idleLeftHours 为路由原值未复算'] : [],
-              id === 'FD083' && now !== null
-                ? 'derived-from-route' : 'route-payload');
+            else push(id, g.route, 'supplied', values);
           };
           pick('FD080', 'id', 'id'); pick('FD081', 'role', 'role');
-          pick('FD082', 'ts', 'ts'); pick('FD083', 'idleLeftHours',
-            'idleLeftHours');
+          pick('FD082', 'ts', 'ts');
         }
       } else if (g.group === 'config') {
-        const role = ['edit', 'view'].includes(o.role) ? o.role
-          : isObj(P['/api/lock/status'])
-            && ['edit', 'view'].includes(P['/api/lock/status'].role)
-            ? P['/api/lock/status'].role : undefined;
+        const role = Object.hasOwn(o, 'role') ? o.role : P['/api/lock/status']?.role;
         const r = configProjection(p, role);
         if (!('revision' in p)) push('FD259', g.route, 'missing', null,
           ['revision 缺失'], 'absent');
@@ -1726,7 +1691,7 @@ export const PRODUCER_REGISTRY = Object.freeze({
   FD126: derived('focusList', '后端供 focus 原始清单或 null'),
   FD048: project('lockStatus', '后端供 role 真值'),
   FD049: project('lockStatus', '后端供 hasPassword 标志'),
-  FD050: project('lockStatus', '后端供 hasViewPassword 标志'),
+  FD050: { autonomy: 'retired', producer: null, stillNeeds: '只读身份已取消，保留历史编号' },
   FD051: project('lockStatus', '后端供 hasBoundPhone 标志'),
   FD052: project('lockStatus+maskPhone', '后端供掩码或内部明文（不出包）'),
   FD053: project('lockStatus', '后端供 appVer'),
@@ -1736,8 +1701,8 @@ export const PRODUCER_REGISTRY = Object.freeze({
   FD080: project('lockDevices', '后端供不透明设备 id'),
   FD081: project('lockDevices', '后端供设备 role'),
   FD082: project('lockDevices', '后端供设备 ts'),
-  FD083: derived('idleLeftHours', '后端供 ts/viewIdleHours/now'),
-  FD084: project('lockDevices', '后端供 viewIdleHours 配置真值'),
+  FD083: { autonomy: 'retired', producer: null, stillNeeds: '只读身份已取消，保留历史编号' },
+  FD084: { autonomy: 'retired', producer: null, stillNeeds: '只读身份已取消，保留历史编号' },
   FD259: project('configProjection', '后端供 revision 真值'),
   FD260: derived('configProjection.writable', '后端供 role+revision'),
   FD261: isolated('p2aProducers.FD261', P2A_STILL),

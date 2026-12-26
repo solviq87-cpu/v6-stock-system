@@ -40,7 +40,7 @@ test('writeVerification body=null/prefs BigInt 不抛穿', () => {
 });
 
 test('服务端 executor 回读 BigInt 落终态，重放不重执行', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const s = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const ex = createWriteExecutor({ sessionAuthority: auth.sessionAuthority });
   let applies = 0;
@@ -57,8 +57,8 @@ test('服务端 executor 回读 BigInt 落终态，重放不重执行', async ()
 });
 
 test('前端 executeWrite/writeReadback 回读 BigInt 不抛、保留幂等键', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const s = auth.createSession({ sub: 'u2', role: 'edit', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const s = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const client = { api: async (route, opts) =>
     opts.method === 'POST' ? { ok: true } : bigintBack };
   const r = await executeWrite({ client, route: '/api/holdings', role: 'edit',
@@ -66,8 +66,8 @@ test('前端 executeWrite/writeReadback 回读 BigInt 不抛、保留幂等键',
     session: s.session, sessionAuthority: auth.sessionAuthority });
   assert.equal(r.ok, false);
   assert.notEqual(r.state, 'error');
-  const auth2 = createServerAuth({ secret: SECRET });
-  const s2 = auth2.createSession({ sub: 'u3', role: 'edit', accountIds: ['A'] });
+  const auth2 = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const s2 = auth2.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const r2 = await writeReadback(client, { route: '/api/holdings', body: BODY,
     role: 'edit', confirm: true, session: s2.session,
     sessionAuthority: auth2.sessionAuthority });
@@ -80,8 +80,8 @@ test('超时钳制：timeoutMs=2^31 不溢出误超时（请求层/executor）',
     { api: async () => { await sleep(30); return { ok: true }; } },
     { timeoutMs: 2 ** 31 });
   assert.deepEqual(await layer.api('/api/holdings', { role: 'edit' }), { ok: true });
-  const auth = createServerAuth({ secret: SECRET });
-  const s = auth.createSession({ sub: 'u4', role: 'edit', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const s = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const ex = createWriteExecutor({ sessionAuthority: auth.sessionAuthority,
     applyTimeoutMs: 2 ** 31 });
   const r = await ex.execute({ session: s.session, route: '/api/holdings',
@@ -112,10 +112,10 @@ test('调用方 abort 竞速取消：client 忽略 signal 不报成功', async (
 
 test('auth：稀疏大 accountIds 不展开 DoS、毒化入口 fail-closed、缺 acct 拒绝', async () => {
   const store = createMemorySessionStore();
-  const auth = createServerAuth({ secret: SECRET, sessionStore: store });
-  const s = auth.createSession({ sub: 'u5', role: 'edit', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET, sessionStore: store });
+  const s = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const rec = { ...store.get(s.session.sid), accountIds: new Array(5_000_000) };
-  const authBig = createServerAuth({ secret: SECRET,
+  const authBig = createServerAuth({ ownerSubject: 'u1', secret: SECRET,
     sessionStore: { get: () => rec, set: () => {}, delete: () => {} } });
   const t0 = Date.now();
   assert.equal(authBig.verifyToken(s.token).ok, false);
@@ -123,7 +123,7 @@ test('auth：稀疏大 accountIds 不展开 DoS、毒化入口 fail-closed、缺
   assert.equal(auth.authenticate(
     Object.defineProperty({}, 'authorization', { get() { throw new Error('boom'); } })).ok, false);
   assert.equal(auth.authenticate(null).ok, false);
-  const authPoison = createServerAuth({ secret: SECRET,
+  const authPoison = createServerAuth({ ownerSubject: 'u1', secret: SECRET,
     sessionStore: { get: () => null, set: () => {}, delete: () => {},
       entries: function* () { yield ['x', null]; throw new Error('iter-boom'); } } });
   assert.equal(typeof authPoison.pruneExpired(), 'number');
@@ -138,8 +138,8 @@ test('auth：稀疏大 accountIds 不展开 DoS、毒化入口 fail-closed、缺
 });
 
 test('handler POST 畸形 outcome：502 state unknown；BigInt outcome JSON 安全', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const s = auth.createSession({ sub: 'u6', role: 'edit', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const s = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const headers = { authorization: 'Bearer ' + s.token };
   const mk = (execute) => createServerHandler({ auth,
     writeExecutor: { execute },
@@ -158,8 +158,8 @@ test('handler POST 畸形 outcome：502 state unknown；BigInt outcome JSON 安�
 });
 
 test('server-write prune 迭代器抛错如实 503 不抛穿；canonical 无碰撞且 JSON 安全值不变', async () => {
-  const auth = createServerAuth({ secret: SECRET });
-  const s = auth.createSession({ sub: 'u7', role: 'edit', accountIds: ['A'] });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
+  const s = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   const ex = createWriteExecutor({ sessionAuthority: auth.sessionAuthority,
     store: { get: () => null, set: () => {}, delete: () => {},
       entries: function* () { yield ['k', null]; throw new Error('iter-boom'); } } });

@@ -27,7 +27,7 @@ test('original adaptive HTTP rejects a FIFO index or referenced report while con
    const before=fs.readFileSync(file);fs.unlinkSync(file);assert.equal(spawnSync('mkfifo',['-m','600',file]).status,0);
    try{
     const anonymous=await server.request('/api/research/adaptive-latest','GET',null,'');assert.equal(anonymous.body.locked,true);assert.equal(anonymous.body.result,undefined);
-    const viewer=await server.request('/api/research/adaptive-latest','GET',null,server.viewerToken);assert.equal(viewer.body.locked,true);assert.equal(viewer.body.readOnly,true);assert.equal(viewer.body.result,undefined);
+    const viewer=await server.request('/api/research/adaptive-latest','GET',null,server.viewerToken);assert.equal(viewer.body.locked,true);assert.equal(viewer.status,403);assert.equal(viewer.body.result,undefined);
     const [read,alive]=await Promise.allSettled([server.request('/api/research/adaptive-latest'),server.request('/api/research/workspace')]);
     assert.equal(read.status,'fulfilled','the original adaptive HTTP reader must reject the FIFO before the request deadline');
     assert.equal(alive.status,'fulfilled','the malformed report must not block the backend event loop');

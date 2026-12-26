@@ -28,7 +28,7 @@ const server=http.createServer((req,res)=>{
     window.routeController?.abort();window.routeController=new AbortController();window.stateListeners=[];
     const routeEpoch=window.routeEpoch=(window.routeEpoch||0)+1;
     window.routeReadScope={routeEpoch,afterId:window.calls.length};
-    const ctx={role,logout:()=>{},passwordCreated:()=>{window.firstPasswordInitialized=true;},auth:{role,editableFiles:role==='edit'?['public/index.html','public/nova/app.js']:[],hasPassword:!window.setupMode,pushRole:'replica'},onState:fn=>window.stateListeners.push(fn),signal:window.routeController.signal,state:{snapshotDay:'20261116',snapshotFieldDays:{pool:''},pool:[{code:'600101',name:'原日期未知的保留票',price:10}],paper:{pool:account,pre:account},cfgSet:{quiet:{kind:'bool',label:'静默',value:false},refreshSecs:{kind:'num',label:'刷新间隔',value:15}},cfgRange:{scoreGate:{label:'门槛',cur:50,min:0,max:100}},goodNews:{items:[{title:'合成资讯',publishedAt:'2026-11-13T15:00:00+08:00'}]},badNews:{items:[]}},notify:(...args)=>window.notices.push(args),navigate:()=>{},selectStock:()=>{},refresh:async()=>{},api:async(p,options={})=>{
+    const ctx={role,logout:()=>{},auth:{role,editableFiles:role==='edit'?['public/index.html','public/nova/app.js']:[],hasPassword:!window.setupMode,pushRole:'replica'},onState:fn=>window.stateListeners.push(fn),signal:window.routeController.signal,state:{snapshotDay:'20261116',snapshotFieldDays:{pool:''},pool:[{code:'600101',name:'原日期未知的保留票',price:10}],paper:{pool:account,pre:account},cfgSet:{quiet:{kind:'bool',label:'静默',value:false},refreshSecs:{kind:'num',label:'刷新间隔',value:15}},cfgRange:{scoreGate:{label:'门槛',cur:50,min:0,max:100}},goodNews:{items:[{title:'合成资讯',publishedAt:'2026-11-13T15:00:00+08:00'}]},badNews:{items:[]}},notify:(...args)=>window.notices.push(args),navigate:()=>{},selectStock:()=>{},refresh:async()=>{},api:async(p,options={})=>{
      const call={id:window.calls.length+1,routeEpoch,path:p,method:options.method||'GET',body:options.body,outcome:'pending'};
      window.calls.push(call);
      const respond=async()=>{
@@ -53,8 +53,8 @@ const server=http.createServer((req,res)=>{
      if(p==='/api/paper/ledger')return{ok:true,paper:{pool:window.assetMode==='missing'?{accounting:{cash:0,realizedPnl:0,positions:null,auditStatus:'incomplete'},positions:[],events:null,ledger:[],audit:{ok:true}}:{accounting:{cash:100000,realizedPnl:0,positions:[],auditStatus:'passed'},events:[]},pre:{accounting:{cash:500000,positions:[],auditStatus:'passed'},events:[]}}};
      if(p.startsWith('/api/source?'))return{ok:true,revision:'b'.repeat(64),file:new URL(p,location.origin).searchParams.get('file'),content:'const first = 1;'};
      if(p==='/api/release/requests')return{ok:true,count:2,source:'local',requests:[{status:'pending',file:'a.json',summary:'合成请求甲'},{status:'pending',file:'b.json',summary:'合成请求乙'}]};
-     if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:!window.setupMode,hasViewPassword:true,local:false};
-     if(p==='/api/settings/feishu'){if(window.channelFailure)throw Error('isolated settings unavailable');return{ok:true,revision:window.channelRevision||1,public:{configured:true},private:{configured:window.channelConfigured!==false}};}
+     if(p==='/api/lock/status')return{ok:true,role:'edit',hasPassword:!window.setupMode,local:false};
+     if(p==='/api/settings/feishu'){if(window.channelFailure)throw Error('isolated settings unavailable');return{ok:true,revision:window.channelRevision||1,private:{configured:window.channelConfigured!==false,ownerBound:window.channelConfigured!==false,status:window.channelConfigured===false?'unconfigured':'configured'}};}
      if(p.startsWith('/api/push-log')){
       const sent=new URL(p,location.origin).searchParams.get('only')==='sent';
       if(window.historyFailure||sent&&window.sentHistoryFailure||!sent&&window.fullHistoryFailure)throw Error('isolated history unavailable');
@@ -74,25 +74,30 @@ const server=http.createServer((req,res)=>{
   for(const [view,subs]of Object.entries(cases))for(const sub of subs){await page.evaluate(([view,sub])=>window.renderRoute(view,sub),[view,sub]);await page.waitForTimeout(30);assert.equal(await page.locator('.fy-operations').count(),1);assert.ok((await page.locator('#mount').innerText()).length>30,view+'/'+sub+' meaningful content');}
   for(const [view,sub]of [['inbox','push'],['settings','channels']]){
    await page.evaluate(([view,sub])=>window.renderRoute(view,sub),[view,sub]);
-   await page.getByText('当前是副本，自动飞书推送已停用。',{exact:true}).waitFor();
+   if(sub==='push')await page.getByText('当前是副本，自动飞书推送已停用。',{exact:true}).waitFor();
+   else{
+    await page.getByText(/副本（禁止外发）/).waitFor();
+    assert.equal(await page.locator('[data-channel-kind=public], [data-channel-config-kind], input[name*=webhook i], input[name*=secret i]').count(),0);
+    assert.doesNotMatch(await page.locator('#mount').innerText(),/公共通道|发送通道自检|机器人地址/);
+   }
    if(sub==='push')assert.match(await page.locator('#mount').innerText(),/今日外发记录[\s\S]*含回执未知/);
   }
   for(const width of [1366,390]){
    await page.setViewportSize({width,height:900});
    await page.evaluate(()=>{window.historyFailure=true;window.channelFailure=false;window.channelConfigured=true;window.renderRoute('inbox','push');});
    await page.getByText('历史流水暂不可用，不影响当前配置读取。',{exact:true}).waitFor();
-   await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
-   await page.getByText('主推送 · 已配置',{exact:true}).waitFor();
+   await page.getByText('私密推送 · 已配置 · 所有者绑定已核验',{exact:true}).waitFor();
+   assert.equal(await page.getByText(/主推送|公共飞书/).count(),0);
    await page.evaluate(()=>{window.historyFailure=false;window.channelFailure=true;window.renderRoute('inbox','push');});
    await page.getByText('隔离历史未配置记录',{exact:true}).waitFor();
    await page.getByText('私密推送 · 配置状态待核验',{exact:true}).waitFor();
    await page.evaluate(()=>{window.channelFailure=false;window.renderRoute('inbox','push');});
    await page.getByText('隔离历史未配置记录',{exact:true}).waitFor();
-   await page.getByText('私密推送 · 已配置',{exact:true}).waitFor();
+   await page.getByText('私密推送 · 已配置 · 所有者绑定已核验',{exact:true}).waitFor();
    await page.evaluate(()=>{window.channelConfigured=false;window.channelRevision=2;});
    await page.getByRole('button',{name:'重新读取',exact:true}).click();
    await page.getByText('私密推送 · 未配置',{exact:true}).waitFor();
-   assert.ok(await page.getByText('主推送 · 已配置',{exact:true}).isVisible());
+   assert.equal(await page.getByText(/主推送|公共飞书/).count(),0);
    assert.equal(await page.getByText('隔离内部学习记录',{exact:true}).count(),0,'internal records do not appear in default user messages');
    await page.locator('select[name=push-reading-group]').selectOption('internal');
    await page.getByText('隔离内部学习记录',{exact:true}).waitFor();
@@ -271,12 +276,11 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('form input[name=cost]').inputValue(),'123.45','background state updates do not erase a holdings draft');
   assert.deepEqual(await holdingsCalls(),beforeDraftRefresh,'dirty private forms are not silently reloaded within the controlled 1000ms observation window');
   await page.evaluate(()=>{window.setupMode=true;window.renderRoute('settings','security');});
-  const setup=page.locator('form').filter({has:page.getByRole('heading',{name:'创建编辑口令',exact:true})});
-  await setup.locator('input[name=password]').fill('fayo-first-synthetic-password');
-  await setup.getByRole('button',{name:'保存',exact:true}).click();
-  await setup.getByRole('alertdialog').getByRole('button',{name:'确认保存',exact:true}).click();
-  assert.deepEqual((await page.evaluate(()=>window.calls.findLast(c=>c.path==='/api/lock/setup'))).body,{role:'edit',password:'fayo-first-synthetic-password'},'a new local instance can explicitly establish its first password');
-  assert.equal(await page.evaluate(()=>window.firstPasswordInitialized),true,'first-password completion switches the next gate to ordinary login');
+  // An inconsistent settings snapshot must never expose a local password bootstrap.
+  // The positive setup path is exercised through the owner bootstrap credential in the full browser fixture.
+  await page.getByText('口令状态待核对，请重新登录。',{exact:true}).waitFor();
+  assert.equal(await page.locator('form [name=password]').count(),0);
+  assert.equal(await page.evaluate(()=>window.calls.some(c=>c.path==='/api/lock/setup')),false);
   await page.evaluate(()=>{window.setupMode=false;});
   const count=await page.evaluate(()=>window.calls.length);
   for(const sub of cases.assets){await page.evaluate(sub=>window.renderRoute('assets',sub,'view'),sub);await page.waitForTimeout(5);assert.match(await page.locator('#mount').innerText(),/私人工作区/);}
@@ -309,13 +313,14 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual((await page.evaluate(()=>window.calls.findLast(c=>c.path==='/api/release/publish'))).body.files,['a.json'],'release review freezes its file selection');
   await page.evaluate(()=>window.renderRoute('settings','security'));
   await page.getByRole('button',{name:'生成一次性授权码',exact:true}).click();
-  await page.locator('select[name=role]').selectOption('edit');
-  assert.equal(await page.getByRole('alertdialog').count(),0,'changing device role cancels the pending grant');
+  assert.equal(await page.locator('select[name=role]').count(),0);
+  await page.getByRole('alertdialog').getByRole('button',{name:'取消',exact:true}).click();
+  assert.equal(await page.getByRole('alertdialog').count(),0,'cancelling discards the device grant');
   assert.equal(await page.evaluate(()=>window.calls.some(c=>c.path==='/api/auth/code')),false);
-  await page.locator('select[name=role]').selectOption('view');
   await page.getByRole('button',{name:'生成一次性授权码',exact:true}).click();
   await page.getByRole('alertdialog').getByRole('button',{name:'确认执行'}).click();
-  assert.equal((await page.evaluate(()=>window.calls.findLast(c=>c.path==='/api/auth/code'))).body.role,'view','reviewed device authorization cannot silently escalate from viewer to editor');
+  assert.deepEqual(await page.evaluate(()=>window.calls.filter(c=>c.path==='/api/auth/code').map(c=>c.body)),
+   [{role:'edit',confirm:true}],'only the confirmed owner can authorize another device');
   await page.evaluate(()=>window.renderRoute('assets','authority'));
   await page.locator('input[name=maxPositionPct]').fill('50');
   await page.getByRole('button',{name:'预览风险配置',exact:true}).click();
@@ -360,6 +365,6 @@ const server=http.createServer((req,res)=>{
     ['2026/11/16 10:00:00','2026-11-16','—'],'actual executions, historical date-only rows and unknown times keep their own precision');
   }
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  console.log('FAYO operations: 19 native views, 6 live state projections, changed-only preference writes, viewer privacy, navigation zero-writes, 4 frozen confirmation plans, authority context invalidation, first-password setup, weekend news refresh, dirty-form retention, and 38 narrow-screen route layouts passed.');
+  console.log('FAYO operations: 19 native views, 6 live state projections, changed-only preference writes, retired viewer denied, navigation zero-writes, 4 frozen confirmation plans, authority context invalidation, settings bootstrap denied, weekend news refresh, dirty-form retention, and 38 narrow-screen route layouts passed.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

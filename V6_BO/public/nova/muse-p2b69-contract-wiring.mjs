@@ -246,10 +246,6 @@ export function createP2b69Dispatcher() {
       if (typeof d !== 'string' || d !== d.trim() || d.trim().length < 8)
         return fail('deviceId 须完整字符串（禁短前缀/空格填充凑长）');
     }
-    if (typeof snap.editSession === 'string' &&
-        typeof snap.viewSession === 'string' &&
-        snap.editSession.trim() === snap.viewSession.trim())
-      return fail('edit/view 会话 trim 后相同，角色隔离未证');
     if (normId === 'FN062' && isObj(snap.cfg) && nestedPctErr(snap.cfg))
       return fail('cfg 嵌套 *Pct 须在 0–100（嵌套层同口径）');
 
@@ -311,16 +307,13 @@ const ENTRY_BUSINESS_FIELDS = {
   FN051: ['path'],
   FN052: ['confirm'],
   FN054: ['confirm'],
-  FN056: ['req', 'decision', 'confirm'],
   FN057: ['deviceId', 'confirm'],
-  FN058: ['targetRole'],
+  FN058: ['targetRole', 'confirm'],
   FN059: ['purpose', 'ticket'],
-  FN060: ['purpose', 'targetRole', 'ticket'],
   FN061: ['masked'],
   FN062: ['revision', 'cfg'],
   FN064: ['path', 'hash'],
   SYS11: ['backgroundRunning', 'lastScanAt'],
-  SYS25: ['editSession', 'viewSession'],
   SYS26: ['deviceA', 'deviceB', 'decision'],
   SYS27: ['deviceId', 'actorRole'],
   REPORT09: ['checks'],
@@ -337,7 +330,8 @@ const ENTRY_BUSINESS_FIELDS = {
 export const P2B_ENTRY_SPECS = Object.freeze([
   ...P2B51_TRUTH_SPECS.map(s => Object.freeze({
     id: s.id, group: 'contract51', kind: s.kind,
-    identity: s.kind === 'evidence' ? 'evidence' : 'host-session',
+    // SYS25 仍占原证据项，已取消的条件不得转为新增宿主会话要求。
+    identity: s.kind === 'evidence' || s.id === 'SYS25' ? 'evidence' : 'host-session',
     route: s.pairs[0]?.route ?? null,
     methods: Object.freeze(s.pairs.map(p => p.method)),
     action: s.action ?? null,
@@ -383,6 +377,8 @@ export function buildP2bEntryPayload(id, { session, fields, method } = {}) {
       pending: 'rt095-ruling' };
   const spec = typeof normId === 'string'
     ? P2B_ENTRY_SPEC_BY_ID[normId] : undefined;
+  if (spec?.kind === 'retired')
+    return { ...base, state: 'rejected', reason:'原共享或审批条件已取消，入口不组装' };
   if (!spec)
     return { ...base, state: 'rejected',
       reason: '编号不在 51 已接+7 内部入口表内（T 字母/A 类/未知不组装）',
@@ -440,7 +436,7 @@ export function buildP2bEntryPayload(id, { session, fields, method } = {}) {
           .filter((_, i) => [s.role, s.authenticated][i] === undefined),
         reason: '宿主会话身份缺失，入口不以载荷自报身份组装' };
     if (!Object.is(s.authenticated, true) ||
-        !['edit', 'view'].includes(s.role) ||
+        s.role !== 'edit' ||
         (s.sessionRole !== undefined && s.sessionRole !== s.role))
       return { ...base, state: 'rejected', strippedKeys,
         reason: '宿主会话未认证/角色未知/会话角色矛盾，fail-closed 不组装' };

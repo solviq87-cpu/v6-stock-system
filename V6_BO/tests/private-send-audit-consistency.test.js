@@ -18,13 +18,13 @@ test('each timeout handler must preserve the private receipt and stop before quo
  t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
  const name='_test_priv_no_leak.js',src=fs.readFileSync(path.join(root,'server.js'),'utf8');
  fs.copyFileSync(path.join(root,name),path.join(temp,name));
- for(const [argument,before,after] of [
-  ['r && r.msg', "pushLog('⚠️ 送达结果未知(私密)'", "pushLog('未核验'"],
-  ['e && e.message','return;', "_release('unconfirmed'); return;"],
-  ['e && e.message','return;', '/* missing early return */']
+ for(const [anchor,terminator,before,after] of [
+  ['if (sendResultUnknown(r && r.msg)) {','\n    }',"pushLog('⚠️ 送达结果未知(私密)'","pushLog('未核验'"],
+  ['}).catch(() => {','\n  });',"detail:'unknown'","detail:'unknown',release:_release('unconfirmed')"],
+  ['if (sendResultUnknown(r && r.msg)) {','\n    }','return;', '/* missing early return */']
  ]){
-  const start=src.indexOf('if (sendResultUnknown('+argument+')) {');
-  const end=src.indexOf('\n      }',start);
+  const start=src.indexOf(anchor,src.indexOf('feishuSendPrivate(text, {...opts'));
+  const end=src.indexOf(terminator,start);
   assert.ok(start>=0&&end>start);
   const body=src.slice(start,end),mutation=body.replace(before,after);
   assert.notEqual(body,mutation);
@@ -42,8 +42,9 @@ test('audit metadata adaptation still detects wrong private routing, missing rol
  const name='_test_priv_no_leak.js',src=fs.readFileSync(path.join(root,'server.js'),'utf8');fs.copyFileSync(path.join(root,name),path.join(temp,name));
  for(const [before,after,check]of [
   ['feishuProbeSend(job.id,job.secret,job.text)','feishuProbeSend(feishuId(),job.secret,job.text)','私密分支只向私密机器人发送'],
-  ["_release('私密通道拒收',deliveryAudit);",'/* missing original quota rollback */','明确拒绝和异常后回滚额度，不改发群'],
-  ["console.error('[priv] 私密机器人拒收；禁止退回公共群:'","feishuSend(text);console.error('[priv] 私密机器人拒收；禁止退回公共群:'",'私密分支没有公共飞书发送']
+  ["if (deliveryAudit?.attemptCount===0)",'if (true)','仅未派发的本地拒绝回滚额度'],
+  ["note:'私密发送失败，未重发'","note:_release('私密通道拒收')",'仅未派发的本地拒绝回滚额度'],
+  ["note:'私密发送失败，未重发'","note:feishuSend(text)",'私密分支没有公共飞书发送']
  ]){
   assert.ok(src.includes(before),'original producer mutation anchor');const mutation=src.replace(before,after);assert.notEqual(mutation,src);
   fs.writeFileSync(path.join(temp,'server.js'),mutation);const result=spawnSync(process.execPath,[path.join(temp,name)],{encoding:'utf8',timeout:10000});

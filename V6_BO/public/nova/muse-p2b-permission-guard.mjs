@@ -238,8 +238,6 @@ const CONTRACT_ROUTES = {
   RT027: ['/api/lock/bind-phone', [['POST', 'T']]],
   RT028: ['/api/lock/change', [['POST', 'T']]],
   RT029: ['/api/lock/devices', [['GET', 'E'], ['POST', 'E']]],
-  RT032: ['/api/lock/pending-approve', [['POST', 'E']]],
-  RT033: ['/api/lock/pending-list', [['POST', 'E']]],
   RT035: ['/api/lock/revoke', [['POST', 'E']]],
   RT053: ['/api/release/command', [['GET', 'E']]],
   RT054: ['/api/release/publish', [['POST', 'E']]],
@@ -326,7 +324,7 @@ function contractRoute(id, p) {
   if (letter === 'T')
     return rejected(id, '期望字母 T 定义待主工程裁决（不擅自等同 edit），fail-closed 不放行',
       { route, method, role, letter, pending: 'letter-definition' });
-  const expectAllow = letter === 'M' ? true : role === 'edit';
+  const expectAllow = role === 'edit';
   if (!expectAllow)
     return rejected(id, `角色 ${role} 无权 ${method} ${route}（期望 ${letter}）`);
   const perm = permissionFor(role, method, route);
@@ -371,8 +369,7 @@ function contractSpecialRoute(id, p) {
     .filter(k => p[k] === undefined);
   if (miss.length) return missing(id, miss);
   if (!nonEmpty(p.channelId)) return rejected(id, 'channelId 须非空字符串');
-  if (!['private', 'public'].includes(p.channelKind))
-    return rejected(id, 'channelKind 须 private/public');
+  if (p.channelKind !== 'private') return rejected(id, '仅能核对本人私密通道的原回执');
   if (p.confirm !== true) return rejected(id, '测试推送可能实发，须 confirm=true');
   if (!nonEmpty(p.idempotencyKey)) return rejected(id, 'idempotencyKey 须非空（防重复实发）');
   if (p.claimSent === true) {
@@ -410,11 +407,9 @@ const ACTION_SPECS = {
   FN051: ['source', 'GET', '/api/source'],
   FN052: ['sourceAll', 'GET', '/api/source-all'],
   FN054: ['devicePrune', 'POST', '/api/lock/devices'],
-  FN056: ['pendingApprove', 'POST', '/api/lock/pending-approve'],
   FN057: ['revoke', 'POST', '/api/lock/revoke'],
   FN058: ['authCode', 'POST', '/api/auth/code'],
   FN059: ['password', 'POST', '/api/lock/change'],
-  FN060: ['viewPassword', 'POST', '/api/lock/change'],
   FN061: ['bindPhone', 'POST', '/api/lock/bind-phone'],
   FN062: ['config', 'POST', '/api/config'],
   FN064: ['sourceSave', 'POST', '/api/source'],
@@ -426,6 +421,8 @@ const ACTION_SPECS = {
   FN074: ['verifyCode', 'POST', '/api/lock/verify-code'],
   FN075: ['resetPassword', 'POST', '/api/lock/reset-pwd'],
 };
+// 保留原编号与分母，已取消条件不得通过旧回执获得新的通过结论。
+const retiredIds = new Set(['RT032','RT033','FN056','FN060','SYS25']);
 const ACTION_DOMAIN = {
   FN051: p => controlledSourcePath(p.path) ? null
     : 'source 须解码后白名单前缀内受控路径（/V6_BO/、/docs/），拒穿越/编码/反斜杠',
@@ -433,16 +430,12 @@ const ACTION_DOMAIN = {
     (p.path === undefined || controlledSourcePath(p.path)) ? null
     : '完整源码须 confirm=true 且 path（如给出）在白名单前缀内',
   FN054: p => p.confirm === true ? null : '清理设备须 confirm=true',
-  FN056: p => nonEmpty(p.req) && ['allowed', 'denied'].includes(p.decision) &&
-    p.confirm === true ? null : '审批须 req+decision(allowed/denied)+confirm',
   FN057: p => typeof p.deviceId === 'string' && p.deviceId.length >= 8 &&
     p.confirm === true ? null : '撤销须完整 deviceId（禁短前缀）+confirm',
-  FN058: p => ['edit', 'view'].includes(p.targetRole) ? null
-    : '授权码须 targetRole edit/view',
+  FN058: p => p.targetRole === 'edit' && p.confirm === true ? null
+    : '仅允许已确认的本人设备授权',
   FN059: p => p.purpose === 'change-password' && nonEmpty(p.ticket) ? null
     : '改密须 purpose=change-password+ticket（不收明文口令）',
-  FN060: p => p.purpose === 'change-password' && p.targetRole === 'view' &&
-    nonEmpty(p.ticket) ? null : '观看密码须 purpose+targetRole=view+ticket',
   FN061: p => typeof p.masked === 'string' && p.masked.includes('*') ? null
     : '绑手机只收脱敏 masked',
   FN062: p => Number.isSafeInteger(p.revision) && p.revision >= 0 && isObj(p.cfg) &&
@@ -545,24 +538,6 @@ function contractSysReport(id, p) {
     return partial(id, '后台运行心跳证据结构校验通过；关两端实操未验，不冒充 executed',
       { backgroundRunning: true });
   }
-  if (id === 'SYS25') {
-    const miss = ['editSession', 'viewSession'].filter(k => p[k] === undefined);
-    if (miss.length) return missing(id, miss);
-    const okSess = v => typeof v === 'string' && v.trim() &&
-      v.trim().toLowerCase() !== 'expired';
-    if (!okSess(p.editSession) || !okSess(p.viewSession))
-      return rejected(id, 'edit/view 会话须为非空且非 expired');
-    if (p.editSession === p.viewSession)
-      return rejected(id, 'edit/view 同一会话，角色隔离未证');
-    if (p.editSessionRole !== undefined && normalizeRole(p.editSessionRole) !== 'edit')
-      return rejected(id, 'editSession 绑定角色非 edit，主体绑定串项');
-    if (p.viewSessionRole !== undefined && normalizeRole(p.viewSessionRole) !== 'view')
-      return rejected(id, 'viewSession 绑定角色非 view，主体绑定串项');
-    if (p.expiredSessionAccepted === true)
-      return rejected(id, '失效会话被接受，隔离不成立');
-    return partial(id, 'edit/view 会话隔离证据结构校验通过；真实会话/失效实操未验',
-      { isolated: true });
-  }
   if (id === 'SYS26') {
     const miss = ['deviceA', 'deviceB', 'decision'].filter(k => p[k] === undefined);
     if (miss.length) return missing(id, miss);
@@ -622,7 +597,7 @@ function contractSysReport(id, p) {
   if (typeof p.route !== 'string' || typeof p.method !== 'string')
     return rejected(id, 'route/method 须字符串（非字符串不强转）');
   if (normalizeRole(p.role) === 'unknown' && p.role !== 'unknown')
-    return rejected(id, 'role 须 edit/view/unknown 明确标识');
+    return rejected(id, 'role 须 edit/unknown 明确标识');
   const perm = permissionFor(p.role, p.method, p.route);
   if (perm.allow)
     return rejected(id, `该角色实际可达 ${p.method} ${p.route}，不属权限受限态（注入无效）`);
@@ -647,6 +622,7 @@ function contractSysReport(id, p) {
 
 export function p2bContract(id, payload) {
   if (typeof id === 'string') id = id.trim().toUpperCase();
+  if (retiredIds.has(id)) return rejected(id, '原共享或审批条件已取消，历史记录不计为通过');
   const gErr = gateErr(id, payload);
   if (gErr) return rejected(id, gErr);
   const p = isObj(payload) ? payload : {};
@@ -659,7 +635,7 @@ export function p2bContract(id, payload) {
   if (id === 'RT077' || id === 'RT103') return contractSpecialRoute(id, p);
   if (Object.hasOwn(ACTION_SPECS, id)) return contractAction(id, p);
   if (['C14', 'C34', 'C35'].includes(id)) return contractCustom(id, p);
-  if (['SYS11', 'SYS25', 'SYS26', 'SYS27', 'REPORT09', 'STATE07'].includes(id))
+  if (['SYS11', 'SYS26', 'SYS27', 'REPORT09', 'STATE07'].includes(id))
     return contractSysReport(id, p);
   if (COMPLEX.includes(id))
     return rejected(id, id === 'RT095'
@@ -678,9 +654,11 @@ export function p2bContract(id, payload) {
 // 上限 edit-only（收窄口径，待主工程裁决前不放 view）。
 const truthPair = (route, method, letter) => Object.freeze({
   route, method, letter,
-  maxRoles: Object.freeze(letter === 'M' ? ['view', 'edit'] : ['edit']),
+  maxRoles: Object.freeze(['edit']),
 });
 export const P2B51_TRUTH_SPECS = Object.freeze(P2B_CONTRACT_IDS.map(id => {
+  if (retiredIds.has(id)) return Object.freeze({ id, kind:'retired', pairs:Object.freeze([]),
+    maxRoles:Object.freeze([]), stepUpRequired:false, stepUpPurpose:null });
   if (Object.hasOwn(CONTRACT_ROUTES, id)) {
     const [route, pairs] = CONTRACT_ROUTES[id];
     return Object.freeze({ id, kind: 'route',

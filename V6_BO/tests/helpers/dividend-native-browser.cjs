@@ -58,7 +58,7 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
    assert.match(await fold.innerText(),/合成分红计划 600001 eastmoney/);assert.doesNotMatch(await fold.innerText(),/合成分红计划 600000/);
    const geometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(geometry.scroll<=geometry.width+2);
    if(output){fs.mkdirSync(output,{recursive:true});await fold.screenshot({path:path.join(output,'native-dividend-'+width+'.png')});}
-   const currentFold=await fold.elementHandle(),revoked=await fixture.request('/api/lock/revoke','POST',{id:crypto.createHash('sha256').update(login.body.deviceToken).digest('hex')});assert.equal(revoked.body.ok,true);assert.equal(revoked.body.revoked,1);
+   const currentFold=await fold.elementHandle(),revoked=await fixture.request('/api/lock/revoke','POST',{confirm:true,id:crypto.createHash('sha256').update(login.body.deviceToken).digest('hex')});assert.equal(revoked.body.ok,true);assert.equal(revoked.body.revoked,1);
    await page.locator('.fy-gate').waitFor({state:'visible',timeout:12000});assert.doesNotMatch(await currentFold.evaluate(n=>n.textContent),/合成分红计划/);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert.equal(requests.filter(r=>new URL(r.url()).pathname==='/api/research/observe-stock').length,0);

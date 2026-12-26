@@ -57,6 +57,7 @@ class FakeEl {
   }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
   querySelectorAll() { return []; }
+  replaceChildren() {}
   getContext() {
     return new Proxy({}, { get: () => () => {}, set: () => true });
   }
@@ -79,18 +80,19 @@ test('正式入口注入喂数：423/单卡/40卡总览同源，stale/拒绝/手
     globalThis.location = { origin: 'https://fayo.test', hash: '',
       pathname: '/nova/muse-live.html', search: '' };
     globalThis.history = { replaceState() {} };
-    const stateOk = { sessionRole: 'view',
+    const stateOk = { sessionRole: 'edit', authenticated:true,
       marketClock: { day: TODAY, trading: true }, snapshotDay: null,
       dashboard: { indices: [], mood: {},
         rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
       opportunityRadar: { items: [] } };
-    // 主工程 client.js 传 URL，独立页传相对路径。仅同源 /api/state 命中。
+    // 身份与数据均由主工程同源会话读取，独立页不发匿名业务请求。
     const fetchCalls = [];
     globalThis.fetch = async (route) => {
       const url = new URL(route, location.origin);
       assert.equal(url.origin, location.origin);
       const key = url.pathname + url.search;
       fetchCalls.push(key);
+      if(key==='/api/lock/status')return {status:200,ok:true,json:async()=>({role:'edit',hasPassword:true,local:false})};
       return key === '/api/state'
         ? { status: 200, ok: true, json: async () => stateOk }
         : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
@@ -106,10 +108,10 @@ test('正式入口注入喂数：423/单卡/40卡总览同源，stale/拒绝/手
       if (/^22 池：|^市场未取到/.test(el('metaPools').textContent)) break;
       await new Promise((r) => setTimeout(r, 10));
     }
-    assert.ok(fetchCalls.includes('/api/state'));
+    assert.deepEqual(fetchCalls.slice(0,2),['/api/lock/status','/api/state']);
     assert.match(el('metaPools').textContent, /^22 池：/);
-    // 主链在正式入口真跑：市场已取（view 会话）+ 22 池派生
-    assert.match(el('pillRole').textContent, /查看（服务端会话）/);
+    // 主链在正式入口真跑：市场已取（所有者会话）+ 22 池派生
+    assert.match(el('pillRole').textContent, /所有者（服务端会话）/);
     assert.match(el('metaPools').textContent, /22 池/);
     const live = globalThis.window.__FAYO_LIVE_ENTRY__;
     assert.ok(live, '正式入口须暴露注入面');
@@ -143,11 +145,11 @@ test('正式入口注入喂数：423/单卡/40卡总览同源，stale/拒绝/手
     assert.match(el('out423').innerHTML, /状态 invalid/);
     assert.match(el('out423').innerHTML, /宿主注入真实回包/);
 
-    // role 只认会话：view 会话手动自报 edit 不提权
+    // 身份只认服务端会话，前端自报旧角色不能成为授权证明。
     el('in423Id').value = 'FD064';
-    el('in423Payload').value = '{"role":"edit"}';
+    el('in423Payload').value = '{"role":"view"}';
     el('btn423').click();
-    assert.match(el('out423').innerHTML, /计数判定 rejected/);
+    assert.match(el('out423').innerHTML, /身份声明与所有者会话不一致，已拒绝/);
     assert.match(el('out423').innerHTML, /非真实回包/);
 
     // 单卡留空走注入：P2-A52 本卡 + card-gap 同源证据
@@ -169,9 +171,9 @@ test('正式入口注入喂数：423/单卡/40卡总览同源，stale/拒绝/手
     assert.match(all, /喂数来源 injected/);
     const fed = /已喂复杂字段 (\d+)\/52/.exec(all);
     assert.ok(fed && Number(fed[1]) > 0, `已喂字段须>0: ${all.slice(0, 200)}`);
-    assert.equal([...all.matchAll(/<tr><td>C\d\d<\/td>/g)].length, 40);
+    assert.equal([...all.matchAll(/<tr><td>(C\d\d) <a data-original-card="\1" href="\/nova\/index\.html#\/[^"]+">打开工作区<\/a><\/td>/g)].length, 40);
     for (const c of ['C01', 'C20', 'C40'])
-      assert.match(all, new RegExp(`<td>${c}</td>`));
+      assert.match(all, new RegExp(`<td>${c} <a data-original-card="${c}"`));
     assert.match(all, /card-gap判定\/归属\/下一步/);
     assert.match(all, /success=false\/responseVerified=false，不计签收/);
 

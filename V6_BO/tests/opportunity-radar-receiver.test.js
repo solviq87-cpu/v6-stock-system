@@ -45,8 +45,9 @@ test('isolated receiver HTTP re-reads the exact saved role, rejects stale writes
  assert.deepEqual(v.focus,['000001']);assert.equal(v.revision,1);assert.equal(v.preferences.minimumPriority,2);
  assert.equal((await f.request(route,'POST',{revision:0,action:'preferences',focus:[]})).status,409);
  const visible=await f.request(route,'GET',null,f.viewerToken);
- assert.deepEqual(visible.body.result.receiver.focus,[]);
- assert.equal(visible.body.result.receiver.preferences.minimumPriority,3);
+ assert.equal(visible.status,403);assert.equal(visible.body.result,undefined);
+ const retired=await f.request(route,'POST',{revision:1,action:'preferences',focus:[]},f.viewerToken);
+ assert.equal(retired.status,403);assert.equal(retired.body.result,undefined);
  const wrong=await f.request(route,'POST',{revision:1,action:'preferences',focus:[600001]});
  assert.equal(wrong.status,400);assert.deepEqual((await f.request(route)).body.result.receiver,v);
  const input={code:'600000',enabled:true,condition:{price:10,direction:'above',approachDistance:0.1,expiresAt:Date.now()+3600000}};

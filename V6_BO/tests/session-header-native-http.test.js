@@ -38,12 +38,13 @@ test('real native sessions survive a gateway-owned Authorization header without 
   assert.equal((await request(port,route,{method:'POST',body:{token:f.token,probeModel:true}})).status,403);
  }
  mode='pass';
- assert.equal((await request(port,'/api/lock/status',{headers:{Authorization:'Bearer '+f.viewerToken,...editor}})).body.role,'view');
- assert.equal((await request(port,'/api/research/manual-loop',{headers:{Authorization:'Bearer '+f.viewerToken,...editor}})).status,403,'valid Bearer viewer is not upgraded by a second header');
+ assert.equal((await request(port,'/api/lock/status',{headers:{Authorization:'Bearer '+f.viewerToken,...editor}})).body.role,null);
+ assert.equal((await request(port,'/api/research/manual-loop',{headers:{Authorization:'Bearer '+f.viewerToken,...editor}})).status,403,'retired Bearer viewer is not upgraded by a second header');
  const cross=await request(port,'/api/lock/revoke',{method:'POST',headers:{...editor,Origin:'https://evil.fixture'},body:{id:'invalid-fixture'}});
  assert.equal(cross.status,403,'application header preserves the original same-origin write gate');
  const devices=await f.request('/api/lock/devices');
- const viewer=devices.body.items.find(row=>row.role==='view');assert.ok(viewer);
- assert.equal((await f.request('/api/lock/revoke','POST',{id:viewer.id})).body.ok,true);
- assert.equal((await request(port,'/api/lock/status',{headers:{'X-QD-Token':f.viewerToken}})).body.role,null,'native revocation applies equally to the application header');
+ assert.equal(devices.body.items.some(row=>row.role==='view'),false);
+ const owner=devices.body.items.find(row=>row.role==='edit');assert.ok(owner);
+ assert.equal((await f.request('/api/lock/revoke','POST',{id:owner.id,confirm:true})).body.ok,true);
+ assert.equal((await request(port,'/api/lock/status',{headers:{'X-QD-Token':f.deviceToken}})).body.role,null,'native revocation applies equally to the application header');
 });

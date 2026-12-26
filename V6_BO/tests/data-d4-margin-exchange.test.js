@@ -212,7 +212,8 @@ test('D4 state HTTP keeps the exchange receipt and guards the historical rendere
  const seed='\n S.external=JSON.parse(fs.readFileSync('+JSON.stringify(input)+',"utf8")); S.stocks='+JSON.stringify(stocks)+';';
  const fixture=await createFixture({count:0,clockFile:clock,serverSource:source.replace(entry,entry+seed)});
  t.after(()=>fixture.close());
- const response=await fixture.request('/api/state','GET',null,fixture.viewerToken);
+ assert.equal((await fixture.request('/api/state','GET',null,fixture.viewerToken)).status,403);
+ const response=await fixture.request('/api/state');
  assert.equal(response.status,200);
  const external=response.body.external,margin=external.items.margin;
  assert.equal(margin.error,'沪深同日两融余额暂缺');
@@ -235,7 +236,8 @@ test('D4 state HTTP keeps the exchange receipt and guards the historical rendere
  const later=EXT.combineMarginSummaries(laterSse,null,closedAt-100);
  fs.writeFileSync(input,JSON.stringify({time:'later',items:{margin:later}}));
  fs.writeFileSync(clock,String(closedAt));
- const closed=await fixture.request('/api/state','GET',null,fixture.viewerToken);
+ assert.equal((await fixture.request('/api/state','GET',null,fixture.viewerToken)).status,403);
+ const closed=await fixture.request('/api/state','GET',null,fixture.deviceToken);
  assert.equal(closed.status,200);
  assert.equal(closed.body.snapshotRetained,true);
  assert.deepEqual(closed.body.external.items.margin,margin);

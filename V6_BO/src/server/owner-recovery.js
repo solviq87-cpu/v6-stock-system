@@ -7,7 +7,6 @@ const {readBoundedJsonEvidence}=require('../core/bounded-evidence-json');
 
 const lifetime = 30 * 60 * 1000;
 const validClock = value => Number.isSafeInteger(value) && value > 0 && value <= 8e15 - lifetime;
-const purposes = new Set(['reset-password','change-feishu']);
 const hash = (...values) => crypto.createHash('sha256').update(JSON.stringify(values)).digest('hex');
 
 function privateDirectory(accessFile, create) {
@@ -28,16 +27,16 @@ function privateDirectory(accessFile, create) {
   return recovery;
 }
 function accountBinding(access) {
-  if (!access || typeof access.hash !== 'string' || !access.hash || !access.salt) throw Error('已有开发者凭据缺失。');
+  if (!access || typeof access.hash !== 'string' || !access.hash || !access.salt) throw Error('已有所有者凭据缺失。');
   return hash(access.hash,access.salt,access.gen || 0,access.phone?.hash || '',access.machineKey || '');
 }
 
 function enroll(accessFile, purpose, now = Date.now()) {
-  if (!purposes.has(purpose)) throw Error('请选择 reset-password 或 change-feishu。');
+  if (purpose !== 'reset-password') throw Error('仅支持 reset-password 恢复。');
   if (!validClock(now)) throw Error('应急凭据签发时钟无效。');
   const directory = privateDirectory(accessFile,true);
   const evidence=readBoundedJsonEvidence(accessFile,{maxBytes:MAX_AUTHORITY_SETTINGS_BYTES,rejectPublic:true});
-  if(evidence.stat.uid!==BigInt(process.geteuid()) || (evidence.stat.mode & 0o022n)) throw Error('已有开发者凭据权限无效。');
+  if(evidence.stat.uid!==BigInt(process.geteuid()) || (evidence.stat.mode & 0o022n)) throw Error('已有所有者凭据权限无效。');
   const account = accountBinding(evidence.data);
   const code = 'FYR1-' + crypto.randomBytes(32).toString('base64url');
   const id = crypto.randomBytes(16).toString('hex');
@@ -54,7 +53,7 @@ function enroll(accessFile, purpose, now = Date.now()) {
 }
 
 function reserve(accessFile, access, purpose, code, now = Date.now()) {
-  if (!validClock(now) || !purposes.has(purpose) || typeof code !== 'string' || !/^FYR1-[A-Za-z0-9_-]{43}$/.test(code)) return false;
+  if (!validClock(now) || purpose !== 'reset-password' || typeof code !== 'string' || !/^FYR1-[A-Za-z0-9_-]{43}$/.test(code)) return false;
   try {
     const directory = privateDirectory(accessFile,false);
     const file = path.join(directory,purpose+'.json');

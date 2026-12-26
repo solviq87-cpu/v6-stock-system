@@ -41,7 +41,7 @@ function fixture({preferences,distribute=false,withoutFlow=false}={}){
   redactSecrets:text=>text,inManualPush:()=>false,isReplica:()=>!f.primary,inQuietHours:()=>false,
   todayStr:()=>iso(f.now).replaceAll('-',''),isTradeDay:d=>d.getDay()>0&&d.getDay()<6,
   _govCfg:key=>key==='pushDailyMsgs'?100:0,sseSendEdit(){},sseSend(){},privReady:()=>f.privateReady,
-  feishuChannel:()=>({secret:'',revision:1}),feishuSecId:()=> 'isolated-private',feishuSecMask:()=> 'isolated',
+  feishuChannel:()=>({id:'isolated-private',secret:'',revision:1}),feishuSecId:()=> 'isolated-private',feishuSecMask:()=> 'isolated',
   feishuReady:()=>true,mailReady:()=>false,
   feishuProbeSend:async(_id,_secret,text)=>{f.sent.push(text);return f.transport;},
   feishuSend(){f.publicCalls++;},sendQQMail(){f.publicCalls++;},
@@ -57,7 +57,7 @@ function fixture({preferences,distribute=false,withoutFlow=false}={}){
  vm.runInContext('const _klineReadMeta=new Map(),_klineAt=new Map(),KLINE_INTRADAY_TTL=5*60000;let _ltdCache="",_ltdTs=0;',c);
  vm.runInContext(section('const KL_FLOW_TTL =','// 给大单卡片补'),c);
  vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
- vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
+ vm.runInContext(section('const _fsPrivateQueue =','// 将同一轮触发的信号'),c);
  const original=c.pushAll;c.pushAll=(text,force,options)=>{f.jobs.push({text,force,options});return original(text,force,options);};
  f.run=async()=>{await c.scanWashDistributeAlerts();await new Promise(setImmediate);};
  f.dispatch=async()=>{for(let i=0;i<20;i++){

@@ -100,15 +100,11 @@ const fastMoveListeners=new Set();
 let fastFrame=null,fastRequest=null,fastReadMonotonic=-Infinity;
 const transportMonitor=createTransportMonitor();
 const streamReady=new EventTarget();
-const client=createClient({monitor:transportMonitor,onReplacement:()=>{logout('登录身份已切换，正在核对授权。',true);void restoreSession();},onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
+const client=createClient({monitor:transportMonitor,onReplacement:()=>{logout('登录会话已更新，正在核对授权。',true);void restoreSession();},onUnauthorized:()=>logout('本次授权已失效，请重新登录。')});
 let channelReader=null,configReads=null;
 const revisionHints=createRevisionHintGate();
 const verifyAccess=(path,options,data)=>verifyAccessReceipt(path,(options.method||'GET').toUpperCase(),options.body,data);
 const api=(path,options={})=>{
- if(path==='/api/settings/feishu'&&options.method==='POST'&&['save','disable','confirm'].includes(options.body?.action)){
-  const end=channelReader?.beginChange();
-  return client.api(path,options).finally(()=>end?.());
- }
  const reads=configReads;
  if(path!=='/api/config'||!reads)return client.api(path,options).then(data=>verifyAccess(path,options,data));
  const method=(options.method||'GET').toUpperCase();
@@ -490,7 +486,7 @@ function createFrame() {
  const refreshButton=button(icon('refresh'),()=>refresh(true),'quiet');refreshButton.setAttribute('aria-label','刷新云端数据');
  const badge=h('b',{class:'fy-radar-unread',hidden:true});const inbox=button(icon('bell'),()=>navigate('inbox','all'),'quiet');inbox.append(badge);
  const notifier=createRadarNotifier(notify);subscribeReadListener(listeners,()=>{const radar=state?.opportunityRadar,n=radar?.system?.unreadCount;badge.hidden=!(n>0);badge.textContent=n>99?'99+':String(n??'');notifier.update(radar);},sessionController?.signal);sessionController?.signal.addEventListener('abort',()=>notifier.stop(),{once:true});inbox.setAttribute('aria-label','资讯与通知');
- const identity=button(icon('user'),openIdentity,'quiet');identity.setAttribute('aria-label','账户与授权');identity.setAttribute('title',role==='edit'?'管理者':'观察者');
+ const identity=button(icon('user'),openIdentity,'quiet');identity.setAttribute('aria-label','账户与授权');identity.setAttribute('title',role==='edit'?'所有者':'身份待核验');
  const actions=h('div',{class:'fy-actions'},search,refreshButton,inbox,identity);
  const centerSheet=h('dialog',{class:'fy-center-sheet','aria-label':'全部中心'},
   h('button',{type:'button',onClick:()=>centerSheet.close()},'关闭'),productNav());
@@ -748,9 +744,7 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
  try{
   incoming=await api('/api/state',{signal:controller.signal});
   if(!active())return false;
-  // New servers state the permission projection explicitly. Legacy replies
-  // without this additive field retain their original client contract.
-  if(incoming&&Object.hasOwn(incoming,'sessionRole')&&incoming.sessionRole!==role){
+  if(incoming?.sessionRole!==role||incoming?.authenticated!==true){
    logout('服务端身份或权限已变化，请重新登录。');return false;
   }
   assertAuthoritySnapshot(incoming);
@@ -796,7 +790,7 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
  // A missed event can be repaired by the next ordinary authority snapshot.
  if(!config&&role==='edit'&&revisionHints.shouldRead(incoming.configRevisionHint,favoritesRevision))syncConfig();
  runReadConsumer(()=>{
-  if(!channelsRefreshed&&channelReader?.hasSubscribers())return channelReader.refresh(manual||oldState?.wecomReady!==state?.wecomReady||oldState?.feishuSecReady!==state?.feishuSecReady);
+  if(!channelsRefreshed&&channelReader?.hasSubscribers())return channelReader.refresh(manual||oldState?.feishuSecReady!==state?.feishuSecReady);
  },[],{active,report:reportReadFailure('channels')});
  runReadConsumer(()=>{
   for(const row of [...rowsFrom(incoming.dashboard?.rows),...rowsFrom(incoming.pool),...rowsFrom(incoming.ztPool)])
@@ -861,7 +855,8 @@ function logout(message='',preserveSession=false) {
 }
 async function enter(nextRole) {
  cancelRestore();gateActionBusy=false;
- gateController?.abort();gateGeneration++;role=nextRole==='edit'?'edit':'view';sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();revisionHints.reset();const controller=sessionController;
+ if(nextRole!=='edit'||!getSession())return logout('请验证所有者身份。');
+ gateController?.abort();gateGeneration++;role=nextRole;sessionController?.abort();poll?.();poll=null;sessionController=new AbortController();transportMonitor.reset();revisionHints.reset();const controller=sessionController;
  channelReader?.invalidate('会话已切换');
  channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});
  // An offline browser hint does not prove the authenticated same-origin backend
@@ -912,10 +907,9 @@ function showGate(message='') {
  const fp=deviceId();
  const settingUp=authInfo?.hasPassword===false;
  const password=h('input',{type:'password',name:'password',autocomplete:settingUp?'new-password':'current-password',required:true,maxlength:200});
- const setupToken=h('input',{type:'password',autocomplete:'off',maxlength:256});
+ const setupToken=h('input',{type:'password',name:'setupToken',required:true,autocomplete:'off',maxlength:256});
  const name=h('input',{name:'device-name',autocomplete:'off',placeholder:'例如：我的手机',maxlength:80,value:'绯曜研究设备'});
- const mode=h('select',{'aria-label':'登录身份'},h('option',{value:'auto'},'自动识别身份'),h('option',{value:'edit'},'开发者'),h('option',{value:'view'},'只读观察者'));
- const status=note(message||'身份与设备权限由当前服务器核验。');
+ const status=note(message||'请使用所有者口令登录。新设备需通过私密飞书验证。');
  const submit=formButton(settingUp?'创建口令并进入绯曜':'进入绯曜');
  const trust=settingUp?null:h('button',{type:'submit',class:'fy-button quiet'},'信任本设备并登录');
  const code=h('input',{type:'password',inputmode:'numeric',autocomplete:'one-time-code',maxlength:6});
@@ -925,15 +919,14 @@ function showGate(message='') {
  deviceOtp.element.hidden=true;
  const resetOtp=privateChallenge({api,purpose:'reset-password',signal});
  const emergencyKey=h('input',{type:'password',autocomplete:'off',maxlength:256});
- const emergency=h('details',{class:'fy-details'},h('summary',{},'部署方应急恢复'),
+ const emergency=h('details',{class:'fy-details'},h('summary',{},'应急恢复'),
    note('无法使用原口令及私密飞书时，可使用部署管理员在私有终端签发的一次性找回凭证。'),
    field('一次性找回凭证',emergencyKey));
  emergency.addEventListener('toggle',()=>{if(!emergency.open)emergencyKey.value='';});
- let busy=false,approvalTurn=0;
+ let busy=false;
  const loginResult=async (result,current=active)=>{
    if(!current())return;
    const receipt=verifyLoginReceipt(result);
-   if(receipt.request){const waiting=++approvalTurn;status.textContent='申请已提交，等待开发者批准此设备。';void waitApproval(receipt.request,()=>active()&&waiting===approvalTurn,status,signal,loginResult);return;}
    // Keep the candidate out of browser storage until the server confirms its role.
    const candidate=createClient({getToken:()=>receipt.token});
    const auth=verifyAccess('/api/lock/status',{},await candidate.api('/api/lock/status',{signal}));
@@ -944,7 +937,7 @@ function showGate(message='') {
  };
  const withGate=async run=>{
    if(busy||!active())return;
-   cancelRestore();gateActionBusy=true;approvalTurn++;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;if(trust)trust.disabled=true;
+   cancelRestore();gateActionBusy=true;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;if(trust)trust.disabled=true;
    try{await run();}
    catch(error){
      if(active()){
@@ -961,8 +954,8 @@ function showGate(message='') {
    const path=settingUp?'/api/lock/setup':event.submitter===trust?'/api/lock/trust':'/api/lock/unlock';
    void withGate(async()=>{
      const grant=deviceOtp.take();
-     const body=settingUp?{password:password.value,role:'edit',...(setupToken.value?{setupToken:setupToken.value}:{})}:
-       {password:password.value,role:mode.value,fp,name:name.value||'绯曜设备',...(grant?{otpToken:grant}:{})};
+     const body={password:password.value,role:'edit',fp,name:name.value||'绯曜设备',
+       ...(settingUp?{setupToken:setupToken.value}:grant?{otpToken:grant}:{})};
      status.textContent='正在验证…';
      try{
        const r=await api(path,{method:'POST',body,signal});
@@ -981,7 +974,7 @@ function showGate(message='') {
        showGate('服务器已有访问口令，请重新登录以核验身份。');
      }
    });
- }},field('访问口令',password),settingUp&&field('初始化凭证（按部署要求填写）',setupToken),field('这台设备的名称',name),field('身份',mode),submit,trust);
+ }},field('访问口令',password),settingUp&&field('私有初始化凭证',setupToken),field('这台设备的名称',name),submit,trust);
  const redeem=button('兑换并登录',()=>withGate(async()=>{
    if(!/^\d{6}$/.test(code.value))throw Error('请输入六位设备授权码');
    const grant=deviceOtp.take();
@@ -1007,26 +1000,6 @@ function showGate(message='') {
    form,status,deviceOtp.element,codePanel,recovery);
  root.replaceChildren(h('main',{class:'fy-gate'},h('div',{class:'fy-gate-art'},h('img',{src:brandMark,width:88,height:88,alt:''}),h('strong',{},'绯曜'),h('span',{},'FAYO'),h('p',{},'市场 · 机会 · 证据 · 资产')),content));
 }
-async function waitApproval(request,active,status,signal,onApproved) {
- const until=Date.now()+5*60000;
- while(active()&&Date.now()<until) {
-   await new Promise(resolve=>setTimeout(resolve,3000));
-   if(!active())return;
-   try{
-     const r=await api('/api/lock/pending-status?req='+encodeURIComponent(request),{signal});
-     if(!active())return;
-     if(r.state==='allowed'){
-       try{await onApproved(r,active);}catch{if(active())status.textContent='设备批准后的身份未能核验，请重新登录。';}
-       return;
-     }
-   }catch(error){
-     if(!active())return;
-     status.textContent=error.message;
-     if(['denied','gone'].includes(error.body?.state))return;
-   }
- }
- if(active())status.textContent='等待已结束，可重新提交设备申请。';
-}
 function replaceCommandLayer(){
  const previousLayer=document.querySelector('.fy-command-layer');
  const previous=commandReturnTargets.get(previousLayer)||document.activeElement;
@@ -1036,7 +1009,7 @@ function replaceCommandLayer(){
 function openIdentity(){
  const previous=replaceCommandLayer();
  const close=()=>{layer.remove();previous?.focus?.();};
- const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'身份与访问'},h('header',{class:'fy-inline'},h('h2',{},'身份与访问'),button('关闭',close,'quiet')),note(role==='edit'?'当前身份：管理者':'当前身份：只读观察者'),h('div',{class:'fy-stack'},button('访问安全与设备',()=>{close();navigate('settings','security');}),button('切换登录身份',()=>{if(leaveSettings()){close();logout('请输入要切换的访问口令。');}},'primary'),button('退出当前会话',()=>{if(leaveSettings()){close();logout('已退出此浏览器会话。');}},'quiet')));
+ const dialog=h('section',{class:'fy-command',role:'dialog','aria-modal':'true','aria-label':'身份与访问'},h('header',{class:'fy-inline'},h('h2',{},'身份与访问'),button('关闭',close,'quiet')),note(role==='edit'?'当前身份：所有者':'身份待核验'),h('div',{class:'fy-stack'},button('访问安全与设备',()=>{close();navigate('settings','security');}),button('退出当前会话',()=>{if(leaveSettings()){close();logout('已退出此浏览器会话。');}},'quiet')));
  const layer=h('div',{class:'fy-command-layer'},dialog);commandReturnTargets.set(layer,previous);layer.addEventListener('click',event=>{if(event.target===layer)close();});
  dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close();}if(event.key==='Tab'){const nodes=[...dialog.querySelectorAll('button')].filter(n=>!n.disabled),first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
  document.body.append(layer);dialog.querySelector('button').focus();
@@ -1134,7 +1107,7 @@ async function restoreSession(){
  }finally{if(restoreController===controller)restoreController=null;}
  // No async gap between the successful identity check and entering. Manual
  // login, logout or a newer gate aborts the earlier automatic restoration.
- if(['edit','view'].includes(status?.role)||status?.local===true&&status?.role==null)await enter(status.role||'edit');
+ if(token&&status?.role==='edit')await enter(status.role);
  else if(token)logout('本次授权已失效，请重新登录。');
  else showGate();
 }

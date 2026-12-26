@@ -61,7 +61,7 @@ async function fixture(t,{price=10.4,chaseRisk=false}={}){
   }
   if (p === '/api/state') {`);
   let f;
-  try{f=await createFixture({count:1,serverSource:source,clockFile});}
+  try{f=await createFixture({enrolled:['conditional-second-device', 'conditional-nextday-controller'],count:1,serverSource:source,clockFile});}
   catch(error){fs.rmSync(clockDir,{recursive:true,force:true});throw error;}
   t.after(async()=>{await f.close();fs.rmSync(clockDir,{recursive:true,force:true});});
   fs.copyFileSync(path.join(root,'config/intelligence-center.json'),path.join(f.tmp,'config/intelligence-center.json'));
@@ -134,11 +134,11 @@ test('outside-range and stale prices keep a durable intent waiting; cancellation
 test('revoking the device through the original HTTP API stops its queued intent before any original buy',{timeout:45000},async t=>{
   const f=await fixture(t),plan=await prepare(f),before=fs.readFileSync(f.book);
   assert.equal((await queue(f,plan.id)).body.ok,true);
-  const devices=await f.request('/api/lock/devices'),originalDevice=devices.body.items.find(row=>row.role==='edit');
+  const devices=await f.request('/api/lock/devices'),originalDevice=devices.body.items.find(row=>row.role==='edit'&&row.fp==='studio-fixture-admin');
   assert.ok(originalDevice);
-  const other=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'conditional-second-device',name:'condition-controller'},'');
+  const other=await f.relogin('conditional-second-device','condition-controller');
   assert.equal(other.body.ok,true);const token=other.body.token;
-  const revoked=await f.request('/api/lock/revoke','POST',{id:originalDevice.id},token);assert.equal(revoked.body.ok,true);
+  const revoked=await f.request('/api/lock/revoke','POST',{confirm:true,id:originalDevice.id},token);assert.equal(revoked.body.ok,true);
   const tick=await f.request('/__fixture/conditional-tick','GET',null,token);assert.equal(tick.body.ok,true,JSON.stringify(tick.body));
   assert.equal(tick.body.result.orders[0].status,'unauthorized');assert.deepEqual(fs.readFileSync(f.book),before);
   assert.notEqual((await f.request('/api/paper/conditional-orders')).body?.ok,true);
@@ -184,7 +184,7 @@ test('original T+1 sale ends monitoring and a later same-stock round trip cannot
   fs.writeFileSync(f.clockFile,String(Date.parse('2026-11-17T10:00:00+08:00')));
   // The original HTTP session expires overnight. Re-authenticate normally on a
   // separate controller; the original device-bound order remains independently authorized.
-  const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'conditional-nextday-controller',name:'next-day-controller'},'');
+  const login=await f.relogin('conditional-nextday-controller','next-day-controller');
   assert.equal(login.body.ok,true);const nextToken=login.body.token;
   await f.request('/__fixture/quote','POST',{price:10.4},nextToken);
   const sold=await f.request('/__fixture/native-sell','POST',{},nextToken);assert.equal(sold.body.ok,true,JSON.stringify(sold.body));

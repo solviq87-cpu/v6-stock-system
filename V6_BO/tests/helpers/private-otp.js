@@ -22,7 +22,7 @@ function otpFixture() {
 function routeFixture(options = {}) {
   const source = fs.readFileSync(path.join(__dirname, '../../server.js'), 'utf8');
   const between = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from) + from.length));
-  const helpers = between('function otpPurpose(', '// 绑定（或改绑）手机号');
+  const helpers = between('function otpPurpose(', 'function bindPhone(');
   const routes = between("  if (p === '/api/lock/forgot'", "  if (p === '/api/lock/reset-pwd'");
   const h = otpFixture();
   const state = { role: 'edit', primary: true, privateId: 'fixture-private', password: 'fixture-password', phone: 'fixture-phone', revision: 0, epoch:0, storeRevision:0, storeAvailable:true, ...options };
@@ -43,9 +43,12 @@ function routeFixture(options = {}) {
     pushVerifyCode: (code,minutes,callback,label) => { h.outbox.push({ code, minutes, callback, label }); return true; },
     json: (_, value) => value };
   vm.createContext(c); vm.runInContext(helpers,c);
+  c.SYSTEM_FP=new Set();
+  c.isTrustedFeishuEditor=req=>c.isEditorReq(req);
+  vm.runInContext(between('function ownerAuthInput(','function confirmDevice('),c);
   vm.runInContext(between('function _genCode(', '// 设备台账按 IP 归类'),c);
-  const authRoute=between("  if (p === '/api/auth/code' && req.method === 'POST') {", '  // 用授权码兑换设备令牌');
-  const authHandler=vm.runInContext('(function(req,res,body){const p="/api/auth/code";'+authRoute+'})',c);
+  const authRoute=between("  if (p === '/api/auth/code' && req.method === 'POST') {", "  if (p === '/api/auth/redeem' && req.method === 'POST') {");
+  const authHandler=vm.runInContext('(function(req,res,body){const p="/api/auth/code",authInput=ownerAuthInput(p,body);if(!authInput)return {ok:false};'+authRoute+'})',c);
   const handler = vm.runInContext('(function(req,res,p,body) {' + routes + '})',c);
   function client({ ip = 'fixture-origin', token = '' } = {}) {
     let cookie = '';
@@ -62,8 +65,8 @@ function routeFixture(options = {}) {
       }
     };
   }
-  return { ...h, state, client, issueAuthCode: (role='view') => authHandler(
-    {method:'POST',__tok:'editor',ip:'fixture-origin'}, {setHeader(){}}, JSON.stringify({role,token:'editor'})) };
+  return { ...h, state, client, issueAuthCode: (role='edit') => authHandler(
+    {method:'POST',__tok:'editor',ip:'fixture-origin'}, {setHeader(){}}, JSON.stringify({role,token:'editor',confirm:true})) };
 }
 
 module.exports = { otpFixture, routeFixture };

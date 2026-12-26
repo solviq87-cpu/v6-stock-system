@@ -26,7 +26,7 @@ function harness(t,preferences={enabled:true}){
     pushAll:(text,force,opt)=>{sent.push({text,force,opt});return true;}};
   const marker='let _assistantPaperDigest=null;';
   const a=source.includes(marker)?source.indexOf(marker):source.indexOf('function pushPaperDigest(');
-  const b=source.indexOf('// ---------------- 飞书自定义机器人',a);assert.ok(a>=0&&b>a);
+  const b=source.indexOf('// Every business, recovery and security notification',a);assert.ok(a>=0&&b>a);
   vm.runInNewContext(source.slice(a,b),c);
   return {c,app,file,sent,logs,queue:()=>c.pushPaperDigest('【买入】原模拟账户 600000 100股 @ 10元',
     {accountKey:'pool',side:'buy',codes:['600000']}),flush:()=>{const fn=timers.shift();if(fn)fn();},

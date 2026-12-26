@@ -838,7 +838,7 @@ test('C07 and C38 share the authenticated watch readout, malformed lists are not
   await read({append:n=>{node=n}},{canEdit,api:async()=>{calls++;return packet},signal:{aborted}});
   return node.innerHTML||node.textContent;
  }
- assert.match(await run(false),/编辑身份/);assert.equal(calls,0);
+ assert.match(await run(false),/核验所有者身份/);assert.equal(calls,0);
  const r={ok:true,items:[],limit:20};
  assert.match(await run(true,r),/记录数","0".*上限","20"/);
  for(const patch of [{ok:false},{limit:null},{limit:0},{items:[{}]},{items:[{code:'000001'},{code:'000001'}]}])
@@ -854,7 +854,7 @@ test('server date, collection time and retained date stay independent even after
  assert.match(read(s),/服务端日期 2026-12-18 · 非交易时段 · 快照日期 2026-12-17 · 面板采集 collected-84（非个股报价时间）/);
  assert.match(read({...s,dashboard:{},snapshotDay:null}),/快照日期 未提供 · 面板采集 未知/);
  assert.match(read({...s,snapshotDay:'2026-12-19',dashboard:{observedAt:86}}),/日期异常，待核对 · 面板采集 时点异常，待核对/);
- assert.match(read({...s,marketClock:{...s.marketClock,trading:true},sessionRole:'edit'}),/交易时段内.*编辑身份（本页只读）/);
+ assert.match(read({...s,marketClock:{...s.marketClock,trading:true},sessionRole:'edit'}),/交易时段内.*所有者（本页只读）/);
 });
 
 function museNavigation(){
@@ -1100,17 +1100,17 @@ test('a next-day display exposes only aligned historical rule inputs with no who
  assert.equal(show({},{currentQuote:{...q,receivedAt:later+1500}}),'缺收盘报价');
 });
 
-test('C06 shows the actual readonly receipt separately from flow status without echoing private or untrusted data',async()=>{
+test('C06 retains flow and MA evidence without echoing retired viewer or untrusted private fields',async()=>{
  const ui=fs.readFileSync(require.resolve('../public/nova/muse-live.js'),'utf8');
  const scope={stockResearchLines:(await import('../public/nova/news-risk-receipt.mjs')).stockResearchLines,card:(a,b,html)=>html,text:String,stamp:String,dateOf:v=>v,num:String,kv:()=>'',state:{sessionRole:'view'}};
  vm.runInNewContext(ui.slice(ui.indexOf('function analysisPanel('),ui.indexOf('let focusTurn=')),scope);
  const reason='模拟盘成交层属私密数据，只读（观看）权限不可查看',day='2026-12-17';
  const d={brief:{date:day},asOf:day,historyThrough:day,paperHidden:reason,flowWhy:'历史日线不混用当前资金流'};
  const html=scope.analysisPanel(d);
- assert.ok(html.includes(reason)&&html.includes(d.flowWhy)&&html.includes('算术平均'));
+ assert.ok(!html.includes(reason)&&html.includes(d.flowWhy)&&html.includes('算术平均'));
  for(const data of [{...d,paper:['PRIVATE']},{...d,paperHidden:'PRIVATE'},{...d,paperHidden:null}]){
   const fallback=scope.analysisPanel(data);
-  assert.ok(fallback.includes('回执待核对')&&!fallback.includes('PRIVATE'));
+  assert.ok(!fallback.includes('PRIVATE')&&!fallback.includes(reason)&&fallback.includes(d.flowWhy));
  }
  scope.state.sessionRole='edit';
  assert.doesNotMatch(scope.analysisPanel({...d,paper:['PRIVATE']}),/PRIVATE|data-paper-visibility/);

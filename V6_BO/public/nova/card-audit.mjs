@@ -123,20 +123,9 @@ function validDay(value,limit){
  return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&isStrictDateString(value)&&value<=limit?value:null;
 }
 
-// Counts in pending-list describe historical decisions. They never grant
-// access. Preserve envelope and row rejections, including unexpected keys.
-function pendingCounts(data){
- const {stats,list,recent}=data??{};
- const keys=['pending','allowed','denied','superseded'];
- if(data?.ok!==true||!Array.isArray(list)||!Array.isArray(recent)||!stats||
-    Object.keys(stats).length!==keys.length||stats.pending!==list.length||
-    !keys.every(k=>Object.hasOwn(stats,k)&&Number.isSafeInteger(stats[k])&&stats[k]>=0))return data;
- return {...data,stats:keys.map(key=>({category:key,count:stats[key]}))};
-}
-
 // One authenticated read per URL, no payload cache across runs or durable copies.
 export async function readCardEvidence({api,role,code,signal,progress=()=>{},onlyPaths=null}){
- if(!['edit','view'].includes(role)||!/^\d{6}$/.test(code))throw new Error('请登录并输入六位证券代码');
+ if(role!=='edit'||!/^\d{6}$/.test(code))throw new Error('请登录并输入六位证券代码');
  const params={code,keyword:code};
  const plans=registry.cards.map(card=>planCardQuery(card.id,params,role)).map(plan=>
   onlyPaths?{...plan,requests:plan.requests.filter(r=>onlyPaths.includes(r.path))}:plan)
@@ -232,7 +221,6 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
      path==='/api/holdings'?declaredBookForReview(raw):
      path==='/api/stock-news-risk'&&raw?.status!=='unknown'?newsRiskReceipt(raw,code):
      path==='/api/investment-assistant'?assistantAuditReadout(raw):
-     path==='/api/lock/pending-list'?pendingCounts(raw):
      path==='/api/reference-indexes'?projectReferenceIndexes(raw,date):raw;
     if(coveragePaths.has(path))coverageFacts(path,raw);
     if(raw?.ok===true)diagnostics.set(path,raw);

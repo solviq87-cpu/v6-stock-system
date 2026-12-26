@@ -125,10 +125,9 @@ function runPythonPublish() {
  */
 function probeOnline() {
   try {
-    const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "config.json"), "utf8"));
-    const tok = (cfg.syncUpstream && cfg.syncUpstream.token) || "";
+    // 版本探针只读取公开的登录状态，不带任何设备凭据。
     const out = execSync(
-      'curl -s --max-time 8 "https://quant-dashboard-77614.app.workbuddy.host/api/lock/status?token=' + tok + '"',
+      'curl -s --max-time 8 "https://quant-dashboard-77614.app.workbuddy.host/api/lock/status"',
       { cwd: ROOT, encoding: "utf8", timeout: 15000 }
     );
     const d = JSON.parse(out);

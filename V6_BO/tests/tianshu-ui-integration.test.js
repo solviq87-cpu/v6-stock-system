@@ -35,12 +35,12 @@ test('formal desktop/mobile entry serves TianShu while original authentication s
 
 test('write operations wired to real routes with OTP honesty', () => {
   for (const r of ['/api/lock/change','/api/lock/devices','/api/lock/revoke','/api/auth/code',
-    '/api/lock/pending-approve','/api/lock/forgot','/api/lock/verify-code','/api/lock/bind-phone'])
+    '/api/lock/forgot','/api/lock/verify-code','/api/lock/bind-phone'])
     assert.ok(page.includes(r), 'wired: ' + r);
   assert.match(page, /OTP_REQUIRED/);
   assert.match(page, /expectedRevision/);
   // live 日志不本地伪造、未知不盲重发
-  assert.match(page, /未知\/失败不盲目重发/);
+  assert.match(page, /明确失败和结果未知分别记录，不转发、不重复发送/);
 });
 
 test('push wiring: investmentAssistant prefs, holdings mute, fast-stock watch', () => {
@@ -61,7 +61,7 @@ test('final integration: locked never success, no external fonts, holdings boole
   assert.ok(!/action:"mute"[^}]*mute:/.test(page), 'mute action uses muted not mute');
 });
 
-test('live-data special: 40 cards / 112 routes registered and every endpoint consumed', () => {
+test('live-data special: retain 40 cards / 112 route inventory, remove obsolete approvals and self-test from UI', () => {
   const cards = fs.readFileSync(path.join(root, '..',
     'docs/validation/fayo-muse-handoff-20261215/integration/cards.csv'), 'utf8');
   const wanted = [...new Set([...cards.matchAll(/\/api\/[A-Za-z0-9_./-]+/g)].map(m => m[0]))].sort();
@@ -69,7 +69,12 @@ test('live-data special: 40 cards / 112 routes registered and every endpoint con
   const start = page.lastIndexOf('window.TIANSHU_CONFIG = window.TIANSHU_CONFIG || {');
   const block = page.slice(start).match(/endpoints: \{([\s\S]*?)\n  \}/)[1];
   const present = [...new Set([...block.matchAll(/"(\/api\/[^"]+)"/g)].map(m => m[1]))].sort();
-  assert.deepEqual(present, wanted, 'adapter endpoints exactly cover card routes');
+  const retired = ['/api/lock/pending-approve','/api/lock/pending-list','/api/test-push'];
+  for (const route of retired) {
+    assert.ok(wanted.includes(route));
+    assert.ok(!page.includes(route), 'retired UI route: ' + route);
+  }
+  assert.deepEqual(present, wanted.filter(route=>!retired.includes(route)), 'all other card routes retained');
   const adapter = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
   const body = adapter.slice(adapter.indexOf('演示数据（mock 专用'));
   // C26 delegates three explicit editor actions to the original workbench.

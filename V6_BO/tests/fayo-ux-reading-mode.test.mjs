@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import {distinctDestinations,productRows,activeProduct,visibleProductRows} from '../public/nova/product-workspaces.mjs';
 import {createReadingMode} from '../public/nova/ui.js';
 
-test('all 17 canonical destinations survive and original role filtering is retained',()=>{
+test('all 17 canonical destinations survive for the owner only',()=>{
  assert.equal(productRows.length,17);
  for(const row of productRows)assert.equal(activeProduct(row[2],row[3])?.[0],row[0]);
  assert.equal(activeProduct('pulse','')?.[0],'home');
- assert.ok(visibleProductRows('view').every(row=>!row[5]));
+ assert.deepEqual(visibleProductRows('view'),[]);assert.equal(visibleProductRows('edit').length,17);
 });
 test('destination dedup keeps alias search and denies restricted destinations',()=>{
  const rows=[['策略','lab','strategies'],['旧策略别名','lab','strategies'],['安全','settings','security','edit']];
- assert.equal(distinctDestinations(rows,'view').length,1);
- assert.equal(distinctDestinations(rows,'view',{query:'旧策略别名'})[0][0],'旧策略别名');
+ assert.equal(distinctDestinations(rows,'view').length,0);
+ assert.equal(distinctDestinations(rows,'edit',{query:'旧策略别名'})[0][0],'旧策略别名');
  assert.deepEqual(distinctDestinations(rows,'view',{query:'安全'}),[]);
  assert.equal(distinctDestinations(rows,'edit').length,2);
  const seen=new Set();assert.equal(distinctDestinations(rows,'edit',{seen}).length,2);assert.equal(distinctDestinations(rows,'edit',{seen}).length,0);

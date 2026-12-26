@@ -156,7 +156,13 @@ export function createRequestLayer(client,{timeoutMs=8000,onUnauthorized,maxRetr
      const call=Promise.resolve().then(()=>{
        if(snap.signal?.aborted)throw Object.assign(new Error('aborted'),{code:'ABORTED'});
        if(controller?.signal?.aborted)throw Object.assign(new Error('timeout'),{code:'TIMEOUT'});
-       return client.api(route,{...freshOpts(),method,signal:controller?.signal});})
+       const request=freshOpts();
+       if(method==='POST'&&['/api/lock/revoke','/api/lock/devices'].includes(route.split(/[?#]/)[0])){
+         if(request.confirm!==true||!request.body||typeof request.body!=='object'||Array.isArray(request.body))
+           throw new Error('缺少设备操作确认');
+         request.body={...request.body,confirm:true};
+       }
+       return client.api(route,{...request,method,signal:controller?.signal});})
        .finally(()=>snap.signal?.removeEventListener?.('abort',onCallerAbort));
      const timeout=new Promise((_,rej)=>{timer=setTimeout(()=>{
        try{controller?.abort();}catch{}

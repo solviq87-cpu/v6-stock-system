@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { producerCoverage, PRODUCER_REGISTRY, ratePct, partitionCounts,
-  factorTotal, rankRows, dedupCodes, maskPhone, idleLeftHours,
+  factorTotal, rankRows, dedupCodes, maskPhone,
   backoffState, holdingsMarket, klineVolumeAmount, windowReturns,
   nextTradingDay, normalizeRow, priceCondition, focusList, lockStatus,
   lockPhone, lockDevices, configProjection, p1aProducers,
@@ -19,10 +19,10 @@ test('74条全登记不重不漏,自主程度分类,签收恒0', () => {
   assert.deepEqual(c.extra, []);
   assert.equal(Object.values(c.byAutonomy).reduce((a, b) => a + b, 0), 74);
   assert.deepEqual(c.byAutonomy, { 'shape-normalizer': 22,
-    'safe-projection': 13, derived: 27, 'isolated-contract': 7,
+    'safe-projection': 11, derived: 26, retired: 3, 'isolated-contract': 7,
     'external-guard': 5 });
   for (const r of Object.values(PRODUCER_REGISTRY))
-    assert.ok(r.producer && r.stillNeeds);
+    assert.ok((r.autonomy==='retired' ? r.producer===null : r.producer) && r.stillNeeds);
   assert.equal(c.formallyAcceptedNew, 0);
 });
 
@@ -47,8 +47,6 @@ test('派生算法:率/分母/因子/排名/去重,零分母与缺键不填零',
 test('字段生产者:掩码/闲置/退避/市值/量额/窗口/交易日', () => {
   assert.equal(maskPhone('13812345678'), '138****5678');
   assert.equal(maskPhone('123'), null);
-  assert.equal(idleLeftHours(0, 3600000, 2), 1);
-  assert.equal(idleLeftHours(null, 0, 2), null);
   assert.equal(backoffState({ failures: 3, baseMs: 1000 }).value.delayMs, 4000);
   assert.equal(backoffState({ failures: 99, baseMs: 1000 }).value.delayMs, 60000);
   assert.equal(holdingsMarket([{ qty: 100, price: 10 },
@@ -87,8 +85,9 @@ test('权限/配置投影:明文拒绝,掩码出包,ownership恒false,范围校�
   assert.ok(!JSON.stringify(s).includes('13812345678'));
   assert.equal(lockPhone({ bound: true, raw: '13812345678' })
     .value.ownershipVerified, false);
-  const d = lockDevices([{ id: 'dev1', role: 'view', ts: 0 }], 2, 3600000);
-  assert.equal(d.value.items[0].idleLeftHours, 1);
+  const d = lockDevices([{ id: 'dev1', role: 'edit', ts: 0 }], 3600000);
+  assert.ok(lockDevices([{ id: 'dev2', role: 'view', ts: 0 }], 3600000).missing.includes('items[0].role'));
+  assert.equal(Object.hasOwn(d.value.items[0],'idleLeftHours'), false);
   const cfg = configProjection({ revision: 3, cfgSet: { a: 99 },
     cfgRange: { a: { min: 0, max: 10 } } }, 'edit');
   assert.equal(cfg.value.writable, true);
@@ -408,7 +407,7 @@ const fullRoutes06 = () => ({
     boundPhone: '138****5678', appVer: '1.2.3' },
   '/api/lock/phone': { bound: true, masked: '138****5678',
     ownershipVerified: false },
-  '/api/lock/devices': { items: [{ id: 'dev1', role: 'view',
+  '/api/lock/devices': { items: [{ id: 'dev1', role: 'edit',
     ts: NOW06 - 3600000, idleLeftHours: 1 }], viewIdleHours: 2 },
   '/api/config': { revision: 3, writable: true,
     cfgSet: { a: 5 }, cfgRange: { a: { min: 0, max: 10 } } },
@@ -430,28 +429,30 @@ test('wave06:24条登记不重,全路由形状逐条supplied,签收恒0', () => 
   assert.equal(r.total, 24);
   assert.deepEqual(r.missingIds, []);
   assert.deepEqual(r.invalidIds, []);
-  assert.equal(r.suppliedIds.length, 24);
+  assert.equal(r.suppliedIds.length, 21);
   assert.equal(r.countsAsReal, false);
   assert.equal(r.responseVerified, false);
   assert.equal(r.formallyAcceptedNew, 0);
   const byId = Object.fromEntries(r.rows.map(x => [x.id, x]));
   assert.equal(byId.FD052.value, '138****5678');
-  assert.deepEqual(byId.FD083.value, [1]);
-  assert.equal(byId.FD083.source, 'derived-from-route');
+  for (const id of ['FD050','FD083','FD084']) {
+    assert.equal(byId[id].state, 'retired');
+    assert.equal(byId[id].value, null);
+  }
   assert.equal(byId.FD105.value, 1000);
 });
 
-test('wave06:缺回包不造——空输入24条全missing,单路由缺失只影响其组', () => {
+test('wave06:缺回包不造——空输入21条missing，3条退役,单路由缺失只影响其组', () => {
   const empty = translateBackendRoutes({}, { now: NOW06 });
-  assert.equal(empty.missingIds.length, 24);
+  assert.equal(empty.missingIds.length, 21);
   assert.equal(empty.suppliedIds.length, 0);
   assert.ok(empty.rows.every(x => x.value === null
-    && x.source === 'absent'));
+    && ['absent','retired'].includes(x.source)));
   const partial = fullRoutes06(); delete partial['/api/config'];
   const r = translateBackendRoutes(partial, { now: NOW06 });
   assert.deepEqual(r.missingIds.sort(),
     ['FD259', 'FD260', 'FD262', 'FD263']);
-  assert.equal(r.suppliedIds.length, 20);
+  assert.equal(r.suppliedIds.length, 17);
   // null 合契约与缺失分开：financial/closeSession null 是 supplied-null
   const nul = translateBackendRoutes({ '/api/diag': { financial: null },
     '/api/state': { closeSession: null } }, { now: NOW06 });
@@ -470,7 +471,7 @@ test('wave06:拒绝信封整路由不采,明文手机号invalid且不回显', ()
       ownershipVerified: true },
   }, { now: NOW06 });
   const byId = Object.fromEntries(r.rows.map(x => [x.id, x]));
-  for (const id of ['FD048', 'FD049', 'FD050', 'FD051', 'FD052', 'FD053'])
+  for (const id of ['FD048', 'FD049', 'FD051', 'FD052', 'FD053'])
     assert.equal(byId[id].state, 'rejected', id);
   assert.equal(byId.FD078.state, 'invalid');
   assert.equal(byId.FD079.state, 'invalid'); // 自称已验证不采信
@@ -519,11 +520,11 @@ test('wave06:生产者直收路由形状(lockStatus/devices/config writable)', (
   assert.equal(lockStatus({ role: 'edit', hasBoundPhone: false,
     boundPhone: '138****5678', appVer: '1' }).state, 'undetermined');
   const d = lockDevices({ items: [{ id: 'd1', role: 'edit',
-    ts: NOW06 - 3600000 }], viewIdleHours: 2 }, undefined, NOW06);
+    ts: NOW06 - 3600000 }], viewIdleHours: 2 }, NOW06);
   assert.equal(d.state, 'produced');
-  assert.equal(d.value.items[0].idleLeftHours, 1);
+  assert.equal(Object.hasOwn(d.value.items[0],'idleLeftHours'), false);
   assert.equal(lockDevices({ items: [{ id: 'd1', role: 'bogus',
-    ts: NOW06 }], viewIdleHours: 2 }, undefined, NOW06).state,
+    ts: NOW06 }], viewIdleHours: 2 }, NOW06).state,
     'undetermined');
   // role 未知采信路由 writable，不默认只读；cfgSet 敏感键不出包
   const c = configProjection({ revision: 2, writable: true,
@@ -542,10 +543,10 @@ test('wave06:空数组明示空/financial error partial/closeSession无tradeDate
     '/api/state': { closeSession: { cards: {} } },
   }, { now: NOW06 });
   const byId = Object.fromEntries(r.rows.map(x => [x.id, x]));
-  for (const id of ['FD080', 'FD081', 'FD082', 'FD083', 'FD101',
+  for (const id of ['FD080', 'FD081', 'FD082', 'FD101',
     'FD013', 'FD150'])
     assert.equal(byId[id].state, 'supplied-empty', id);
-  assert.equal(byId.FD084.state, 'supplied');
+  assert.equal(byId.FD084.state, 'retired');
   assert.equal(byId.FD105.value, 0);
   // 判定真源对嵌套 error 亦 fail-closed，整路由 rejected 不采
   assert.equal(byId.FD006.state, 'rejected');

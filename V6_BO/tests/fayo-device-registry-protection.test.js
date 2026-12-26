@@ -17,10 +17,10 @@ test('real fingerprints and restored real records survive every verification-loo
 test('only explicit isolated records and no-fingerprint restored placeholders are removed',()=>{
  const rows={normal:{name:'verify user',fp:'FAYO_QA_DESKTOP'},restored:{restored:true},isolated:{fp:'FAYO_QA_MOBILE',acceptance:{schemaVersion:1,kind:'isolated-fixture',fp:'FAYO_QA_MOBILE'}},mismatch:{fp:'real',acceptance:{schemaVersion:1,kind:'isolated-fixture',fp:'FAYO_QA_MOBILE'}},system:{restored:true,fp:'FPUBLISH01'}};
  const r=run(rows);assert.equal(r.result.edit,2);assert.deepEqual(Object.keys(r.state.accessSecret.devices).sort(),['mismatch','normal','system']);assert.ok(r.state.accessSecret.revoked.restored);assert.ok(r.state.accessSecret.revoked.isolated);
- assert.match(r.logs[0],/before 5\/0, after 3\/0; restored 1, isolated 1, duplicate 0/);assert.doesNotMatch(r.logs[0],/FAYO_QA|verify user|FPUBLISH01/);
+ assert.match(r.logs[0],/before 5, after 3; restored 1, isolated 1, duplicate 0/);assert.doesNotMatch(r.logs[0],/FAYO_QA|verify user|FPUBLISH01/);
 });
-test('duplicate compaction retains latest per role, original revocation and 24h grace',()=>{
- const r=run({old:{fp:'phone',ts:1},latest:{fp:'phone',ts:2}},{view:{viewer:{fp:'phone',ts:3}}});assert.deepEqual(Object.keys(r.state.accessSecret.devices),['latest']);assert.deepEqual(Object.keys(r.state.accessSecret.view.devices),['viewer']);assert.ok(r.state.accessSecret.revoked.old.graceUntil>Date.now()+86000000);assert.equal(r.result.view,0);
+test('duplicate compaction retains latest owner record without touching archived credentials, original revocation and 24h grace',()=>{
+ const r=run({old:{fp:'phone',ts:1},latest:{fp:'phone',ts:2}},{view:{viewer:{fp:'phone',ts:3}}});assert.deepEqual(Object.keys(r.state.accessSecret.devices),['latest']);assert.deepEqual(Object.keys(r.state.accessSecret.view.devices),['viewer']);assert.ok(r.state.accessSecret.revoked.old.graceUntil>Date.now()+86000000);assert.equal(r.result.view,undefined);
 });
 test('failed compaction persistence restores the complete old authority state',()=>{
  const rows={old:{fp:'same',ts:1},new:{fp:'same',ts:2},placeholder:{restored:true}};const r=run(rows,{save:false});assert.deepEqual(r.state.accessSecret.devices,rows);assert.deepEqual(r.state.accessSecret.revoked,{});assert.equal(r.result.edit,0);assert.deepEqual(r.logs,[]);

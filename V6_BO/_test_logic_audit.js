@@ -223,17 +223,20 @@ ok('守卫在 finally 释放', /finally \{ _crBusy = false; \}/.test(SRC));
 
 
 // ============ ⑨ 安全与文案（2026-10-06 第四轮） ============
-console.log('\n【⑨ 安全：本机判定不得信任请求头】');
+console.log('\n【⑨ 本机与远端共用所有者认证，不按地址或代理头放行】');
 {
-  const fn = SRC.match(/function isLocalReq\(req\)[\s\S]*?\n}/);
-  ok('isLocalReq 可提取', !!fn);
-  if (fn) {
-    const b = fn[0];
-    ok('不再调用 clientIp()（客户端可控头）', !/clientIp\(req\)/.test(b));
-    ok('只看 socket.remoteAddress', /req\.socket && req\.socket\.remoteAddress/.test(b));
-    ok('不再依赖 behindProxy()', !/behindProxy\(req\)/.test(b));
-    ok('保留 Host 校验（防 DNS 重绑定）', /headers\.host/.test(b));
-  }
+  ok('无本机免认证分支', !/\bisLocalReq\s*\(/.test(SRC));
+  ok('登录令牌必须属于当前所有者', /function checkToken\(t\) \{ return roleOf\(t\) === 'edit'; \}/.test(SRC));
+  const begin=SRC.indexOf('function handle(req, res, u, body)'),end=SRC.indexOf('if (readOnlyMarketRoutes.has(p))',begin);
+  const guard=SRC.slice(begin,end);
+  ok('所有普通接口先核验授权令牌或限定维护路由',begin>=0&&end>begin&&
+    /!checkToken\(tok\) && !authorizedReplica\(req,tok\)/.test(guard));
+  const role=SRC.match(/function roleOf\(t, ip\) \{[^]*?\n}/)?.[0]||'';
+  ok('地址只用于登记已授权设备，不能作为会话', role.includes("touchDevice(t, 'edit', ip || '');") &&
+    !/\bip\b|remoteAddress|x-forwarded-for|headers\.host|behindProxy\(/i.test(role.slice(role.indexOf('{')).replace("touchDevice(t, 'edit', ip || '');",'')) &&
+    !/clientIp\(|remoteAddress|x-forwarded-for|headers\.host|behindProxy\(/i.test(guard.replace(/roleOf\(bearer, clientIp\(request\)\)/g,'')));
+  ok('保留请求来源和 Host 校验',/const \{ sameOriginOk, initialSetupAuthorized \} = require\('\.\/src\/server\/request-security'\)/.test(SRC)&&
+     /sameOriginOk\(req\)/.test(SRC));
 }
 
 console.log('\n【⑩ 凭据不落源码】');

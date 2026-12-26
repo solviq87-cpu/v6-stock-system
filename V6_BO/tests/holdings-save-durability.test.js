@@ -57,10 +57,9 @@ test('拒绝损坏的编辑输入后，随后的有效保存不会夹带先前�
 
 test('两台隔离客户端通过同一 HTTP 资产簿保存与读回，写盘失败时保留上次资金及边界', async t => {
   const {createFixture} = require('./helpers/v6-studio-fixture');
-  const f = await createFixture({count:1});
+  const f = await createFixture({enrolled:['asset-private-fixture'],count:1});
   t.after(() => f.close());
-  const second = (await f.request('/api/lock/unlock', 'POST',
-    {password:f.password, role:'edit', fp:'asset-private-fixture'}, '')).body;
+  const second = (await f.relogin('asset-private-fixture')).body;
   assert.equal(second.ok, true);
   const store = '/api/holdings', file = path.join(f.tmp, 'holdings.json');
   const save = (capital, stopPct) => f.request(store, 'POST', {action:'cfg', _noSync:true, cfg:{capital, stopPct}});

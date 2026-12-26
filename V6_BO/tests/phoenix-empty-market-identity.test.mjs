@@ -27,7 +27,7 @@ test('C29 authenticated editor without market evidence sees the missing close, n
 test('C29 never uses an old editor quote or cached watch identity as current edit authority',async()=>{
  for(const [role,raw] of [['view',undefined],['view',{sessionRole:'edit'}],[null,{sessionRole:'edit'}],['edit',{sessionRole:'view'}]]){
   const {routes,calls}=cards(role,raw);
-  assert.match((await routes.C29()).error.message,/仅编辑身份可读/);
+  assert.match((await routes.C29()).error.message,/仅所有者身份可读/);
   assert.deepEqual(calls,[]);
  }
 });

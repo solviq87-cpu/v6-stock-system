@@ -9,8 +9,8 @@ import { createLiveEntryMount }
 
 test('EV14: fetched表缺登录路由→五要素生产;齐备不假造', () => {
   const p = produceEV14({ '/api/state': { day: '2026-12-18' } });
-  assert.equal(p.missingItems.length, 2);
-  assert.match(p.missingItems[0], /FN072/);
+  assert.equal(p.missingItems.length, 1);
+  assert.match(p.missingItems[0], /FN048/);
   assert.ok(p.errorText && p.cause && p.impact
     && p.recheckCondition);
   assert.equal(produceEV14({
@@ -43,20 +43,20 @@ test('四号评估: EV14/EV08 fetched ready, FN外部最后一步', () => {
   assert.equal(by.EV08.state, 'ready');
   assert.deepEqual([...a.trulyCompleteIds].sort(),
     ['EV08', 'EV14']);
-  assert.equal(by.FN072.state, 'missing');
-  assert.match(by.FN072.lastStep, /本人登录/);
+  assert.equal(by.FN072.state, 'retired');
+  assert.match(by.FN072.lastStep, /取消/);
   assert.match(by.FN048.lastStep, /本人登录/);
   // manual 不升级
   const m = assessLoginTruth('FN072',
     { '/api/lock/pending-status':
       { pendingCount: 0, nowAt: '2026-12-19T00:00:00Z' } },
     { sourceKind: 'manual' });
-  assert.equal(m.state, 'missing');
+  assert.equal(m.state, 'retired');
   const f = assessLoginTruth('FN072',
     { '/api/lock/pending-status':
       { pendingCount: 0, nowAt: '2026-12-19T00:00:00Z' } },
     { sourceKind: 'fetched' });
-  assert.equal(f.state, 'ready'); assert.equal(f.ok, true);
+  assert.equal(f.state, 'retired'); assert.equal(f.ok, false);
 });
 
 test('正式入口供数面: deriveP1aLiveSupply supplyById含EV14/EV08', () => {
@@ -75,7 +75,7 @@ test('正式入口供数面: deriveP1aLiveSupply supplyById含EV14/EV08', () => 
 test('正式入口: EV14/EV08 live.ok, FN外部, not-run不通过', () => {
   const run = (fetched) => {
     const mount = createLiveEntryMount({
-      getSessionRole: () => 'view',
+      getSessionRole: () => 'edit',
       getCtx: () => ({ tradeDay: '2026-12-18' }),
       executionSupply: (id, meta) =>
         meta?.sourceKind === 'fetched' && !meta.stale
@@ -93,7 +93,7 @@ test('正式入口: EV14/EV08 live.ok, FN外部, not-run不通过', () => {
   assert.equal(ran.EV08.ok, true);
   assert.equal(ran.EV08.countingVerdict, 'ready');
   assert.equal(ran.FN072.ok, false);
-  assert.equal(ran.FN072.countingVerdict, 'missing');
+  assert.equal(ran.FN072.countingVerdict, 'rejected');
   assert.equal(ran.FN048.countingVerdict, 'missing');
   const notRun = run({ '/api/state': { day: '2026-12-18' } });
   assert.equal(notRun.EV14.ok, true); // 真实缺项上下文
@@ -131,5 +131,5 @@ test('空表假绿: 无真实取数证据 EV14/EV08 不 ready 不完整', () => 
   const p = produceEV14({}, { fetchEvidence: {
     attemptedRoutes: ['/api/state'],
     fetchedAt: '2026-12-19T15:00:00Z' } });
-  assert.ok(p && p.missingItems.length === 2);
+  assert.ok(p && p.missingItems.length === 1);
 });

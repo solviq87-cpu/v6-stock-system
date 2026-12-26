@@ -14,7 +14,7 @@ async function environment(t,initial={},at='2026-11-30T08:50:00+08:00'){
   fs.writeFileSync(clockFile,String(Date.parse(at)));
   let app;
   t.after(async()=>{try{if(app)await app.close();}finally{fs.chmodSync(file,0o600);fs.rmSync(directory,{recursive:true,force:true});}});
-  const start=async()=>app=await createFixture({count:1,privateSettingsDir:directory,clockFile});
+  const start=async()=>app=await createFixture({enrolled:['assistant-second-client'],count:1,privateSettingsDir:directory,clockFile});
   await start();
   return {file,clockFile,get app(){return app;},async replace(){await app.close();app=null;await start();}};
 }
@@ -24,9 +24,7 @@ test('assistant settings persist across authenticated devices, relogin and proce
   const first=(await f.app.request('/api/config')).body;
   assert.equal(first.investmentAssistant.enabled,false);
   assert.equal(JSON.stringify(first).includes('isolated-secret-not-an-api-field'),false);
-  const login=await f.app.request('/api/lock/unlock','POST',{
-    role:'edit',password:f.app.password,fp:'assistant-second-client',name:'isolated second client'
-  },'');
+  const login=await f.app.relogin('assistant-second-client','isolated second client');
   assert.ok(login.body.token);
   const changed={enabled:true,mode:'watchlist-only',categories:{research:false,operations:false},
     investmentHorizon:'short',minimumPriority:'P1',maxOrdinaryPerDay:0,cooldownMinutes:45,

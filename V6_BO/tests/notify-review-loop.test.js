@@ -30,7 +30,8 @@ test('sweep failure advances review slot instead of freezing rotation',async()=>
 test('blocked before transport settles rejected, not unknown',()=>{
  const {createFeishuArchiveAdmission}=require('../src/server/feishu-archive-admission');
  const records=[];let now=Date.parse('2026-11-10T15:30:00+08:00');
- const a=createFeishuArchiveAdmission({capture:r=>{records.push(...r);return true;},text:'t',binding:{recipientClass:'public',capturedAt:now},clock:()=>now++});
+ assert.throws(()=>createFeishuArchiveAdmission({capture:()=>true,text:'t',binding:{recipientClass:'public',capturedAt:now}}),TypeError);
+ const a=createFeishuArchiveAdmission({capture:r=>{records.push(...r);return true;},text:'t',binding:{recipientClass:'private',capturedAt:now},clock:()=>now++});
  const opts=a.wrapOptions({beforeSend:()=>({ok:false,why:'网络异常超时'})});
  assert.equal(opts.onQueued({}),true);
  assert.equal(opts.beforeSend().ok,false);

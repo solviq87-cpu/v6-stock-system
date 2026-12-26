@@ -10,9 +10,10 @@ const {execFile, spawn} = require('node:child_process');
 const {once} = require('node:events');
 const {promisify} = require('node:util');
 const {createRequire} = require('node:module');
-const {createRepairNoticeJournal, RETRY_COOLDOWN_MS, MAX_ATTEMPTS} = require('../src/server/repair-pattern-delivery');
+const {createRepairNoticeJournal, DOMAIN} = require('../src/server/repair-pattern-delivery');
 const store = require('../src/core/research-workspace-store');
 const run = promisify(execFile);
+const RETRY_COOLDOWN_MS=300000; // historical format only
 const initialTime = Date.parse('2026-11-17T10:00:00+08:00');
 
 function event(patch = {}) {
@@ -50,39 +51,44 @@ test('a durable reservation survives restart and date change without treating en
   assert.equal(restarted.read(x.event.eventId).revision, 1);
 });
 
-test('only a definite original not-sent receipt enables a delayed retry, and never a transport timeout', t => {
+function historicalReservation(x) {
+  const view=x.journal.read(x.event.eventId),attempt=view.attemptCount+1;
+  const deliveryId=store.digest([DOMAIN,view.eventId,view.eventFingerprint,attempt]);
+  const payload={schemaVersion:1,domain:DOMAIN,action:'reserved',asOf:x.now(),
+    event:view.event,eventFingerprint:view.eventFingerprint,attempt,deliveryId,queuedAt:x.now()};
+  store.appendEvent(x.directory(),'diagnostic',payload,{requestId:'reserve-'+deliveryId,expectedRevision:view.revision,now:x.now()});
+  return {...payload,eventId:view.eventId};
+}
+test('a definite refusal or a timeout never enables a second attempt after cooldown or cold start', t => {
+ for (const outcome of [{notSent:true,msg:'isolated-secret-marker'},{status:'gateway-rejected'},{ok:false,msg:'ETIMEDOUT'}]){
   const x = fixture(t), first = x.journal.reserve(x.event);
-  const rejected = x.journal.recordReceipt(first, {notSent: true, msg: 'isolated-secret-marker'});
-  assert.equal(rejected.status, 'gateway-rejected');
-  assert.equal(rejected.retryAt, initialTime + RETRY_COOLDOWN_MS);
-  assert.equal(x.journal.reserve(x.event).reason, 'original-delivery-retry-cooldown');
+  const receipt = x.journal.recordReceipt(first, outcome);
+  assert.equal(receipt.status, outcome.msg==='ETIMEDOUT'?'unconfirmed':'gateway-rejected');
+  assert.equal(receipt.retryAt,null);
+  assert.equal(x.journal.reserve(x.event).reason,'original-delivery-not-safe-to-repeat');
   const stored = fs.readdirSync(x.directory()).filter(name => name.endsWith('.json'))
     .map(name => fs.readFileSync(path.join(x.directory(), name), 'utf8')).join('\n');
-  assert.equal(stored.includes('isolated-secret-marker'), false, 'raw provider errors do not enter the derived journal');
-  x.advance(RETRY_COOLDOWN_MS - 1);
-  assert.equal(x.journal.reserve(x.event).reserved, false);
-  x.advance(1);
-  const second = createRepairNoticeJournal(x.options).reserve(x.event);
-  assert.equal(second.reserved, true); assert.equal(second.attempt, 2);
-  assert.notEqual(second.deliveryId, first.deliveryId);
-  assert.equal(x.journal.recordReceipt(second, {ok: false, msg: 'ETIMEDOUT'}).status, 'unconfirmed');
-  x.advance(RETRY_COOLDOWN_MS * 10);
-  assert.equal(createRepairNoticeJournal(x.options).reserve(x.event).reserved, false);
+  assert.equal(stored.includes('isolated-secret-marker'), false);
+  for(const elapsed of [RETRY_COOLDOWN_MS-1,1,RETRY_COOLDOWN_MS*10]){
+   x.advance(elapsed);
+   const second=createRepairNoticeJournal(x.options).reserve(x.event);
+   assert.equal(second.reserved,false);assert.equal(second.deliveryId,first.deliveryId);
+   assert.equal(second.attemptCount,1);assert.equal(second.revision,2);
+  }
+ }
 });
-
-test('three definite failures are retained and do not cause an unbounded retry loop', t => {
+test('historical three-attempt failures are readable and cannot restart a dispatch', t => {
   const x = fixture(t);
-  for (let index = 1; index <= MAX_ATTEMPTS; index++) {
-    const reservation = x.journal.reserve(x.event);
-    assert.equal(reservation.reserved, true); assert.equal(reservation.attempt, index);
+  for (let index = 1; index <= 3; index++) {
+    const reservation = index===1 ? x.journal.reserve(x.event) : historicalReservation(x);
+    assert.equal(reservation.attempt, index);
     x.journal.recordReceipt(reservation, {status: 'gateway-rejected'});
     x.advance(RETRY_COOLDOWN_MS);
   }
   const limit = x.journal.reserve(x.event);
-  assert.equal(limit.reserved, false); assert.equal(limit.reason, 'original-delivery-attempt-limit');
+  assert.equal(limit.reserved, false); assert.equal(limit.reason, 'original-delivery-not-safe-to-repeat');
   assert.equal(limit.attemptCount, 3); assert.equal(limit.revision, 6);
 });
-
 test('acceptance is not receiver confirmation; duplicate and conflicting callbacks preserve their evidence', t => {
   const x = fixture(t), first = x.journal.reserve(x.event);
   const accepted = x.journal.recordReceipt(first, {ok: true});
@@ -114,7 +120,7 @@ test('late uncertainty for an earlier rejected attempt prevents further retries 
   const x = fixture(t), first = x.journal.reserve(x.event);
   x.journal.recordReceipt(first, {notSent: true});
   x.advance(RETRY_COOLDOWN_MS);
-  const second = x.journal.reserve(x.event);
+  const second = historicalReservation(x);
   x.journal.recordReceipt(second, {notSent: true});
   x.advance(1);
   x.journal.recordReceipt(first, {status: 'unknown'});
@@ -279,6 +285,8 @@ test('the actual pushAll/private sender/original queue preserve an isolated appr
   assert.equal(x.journal.read(x.event.eventId).status, 'gateway-rejected'); assert.equal(receipts, 1);
 
   current = true; x.advance(RETRY_COOLDOWN_MS);
+  assert.equal(x.journal.reserve(x.event).reserved,false);
+  x.event={...x.event,eventId:'repair-event-'+'e'.repeat(28)};
   const second = x.journal.reserve(x.event);
   assert.equal(second.reserved, true); assert.equal(send(second), true);
   tasks.shift()(); await new Promise(resolve => setImmediate(resolve));

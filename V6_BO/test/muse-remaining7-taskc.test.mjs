@@ -98,7 +98,7 @@ test('核心链贯通：调度门/K线五挂载/工作台异动/自算提示进 
     [s, parseSinaKline(klineRows(s), 'sh600000', s,
       { now: '2026-12-19 10:04:10' }).bars]));
   const r = await runCoreChain({
-    code: '600000', market: 'sh', now: NOW, role: 'view',
+    code: '600000', market: 'sh', now: NOW, role: 'edit',
     targetDay: '2026-12-19', isTradingDay: true, minutes: 604,
     fetchImpl: async () => resp(quoteLine),
     series: [...series], bars: dailyBars,
@@ -163,7 +163,7 @@ test('核心链 stale：调度门未判定排复核，裁决仍 blocked', async 
   const staleLine = quoteLine.replace('2026-12-19,10:04:10',
     '2026-12-18,15:00:00');
   const r = await runCoreChain({
-    code: '600000', market: 'sh', now: NOW, role: 'view',
+    code: '600000', market: 'sh', now: NOW, role: 'edit',
     targetDay: '2026-12-19', isTradingDay: true, minutes: 604,
     fetchImpl: async () => resp(staleLine),
     series: [...series], bars: dailyBars,
@@ -290,7 +290,7 @@ test('后台持久化闭环：文件型幂等存储重启重放不重执行', as
   const body = { action: 'add', code: '600000', qty: 100,
     price: 10.5, accountId: 'acc-1' };
   const build = () => {
-    const auth = createServerAuth({ secret: SECRET,
+    const auth = createServerAuth({ ownerSubject: 'ed-taskc', secret: SECRET,
       now: () => PNOW });
     const writeExecutor = createWriteExecutor({
       store: fileStore(), now: () => PNOW,
@@ -354,13 +354,13 @@ test('架构门禁原反例：push-log 信封拒绝接真源，行内失败仍�
     .overview, legit);
   // 通道设置：嵌套拒绝不报 configured，业务 missing 不误杀
   const rejected = { ok: true, meta: { ok: false }, revision: 1,
-    private: { configured: true, status: 'configured' } };
+    private: { configured: true, ownerBound: true, status: 'configured' } };
   assert.equal(projectPrivateChannel(rejected, false).status,
     'unknown');
   assert.equal(projectChannelOverview(rejected, 'private', false)
     .status, 'unknown');
   const missing = { ok: true, revision: 1,
-    private: { configured: false, status: 'missing' } };
+    private: { configured: false, ownerBound: false, status: 'unconfigured' } };
   assert.equal(projectPrivateChannel(missing, false).status,
     'missing');
   assert.equal(projectChannelOverview(missing, 'private', false)

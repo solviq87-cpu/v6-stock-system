@@ -23,7 +23,7 @@ import { permissionFor } from '../public/nova/muse-wiring-permissions.mjs';
 
 const SECRET = 'batch27b-secret-0123456789-abcdefghij-klmnop';
 const mk = () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const s = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   return { auth, s };
 };
@@ -40,7 +40,7 @@ test('27b-H1 permissionFor 数组/装箱/toString 对象不强转放行', () => 
   const { auth, s } = mk();
   assert.equal(auth.authorize(s.session, 'GET', ['/api/holdings']).allow, false);
   // 原始字符串口径不变
-  assert.equal(permissionFor('view', 'GET', '/api/state').allow, true);
+  assert.equal(permissionFor('view', 'GET', '/api/state').allow, false);
   assert.equal(auth.authorize(s.session, 'GET', '/api/holdings').allow, true);
 });
 
@@ -165,7 +165,7 @@ test('27b-M4 请求层注入 sleep 永不 resolve 不挂起、invalidate 可唤�
   const layer = createRequestLayer(
     { api: async () => { calls++; const e = new Error('srv'); e.status = 500; throw e; } },
     { maxRetries: 2, backoffMs: 10, sleep: () => new Promise(() => {}) });
-  const p = layer.api('/api/state', { role: 'view' })
+  const p = layer.api('/api/state', { role: 'edit' })
     .then(() => 'resolved', () => 'rejected');
   await new Promise((r) => setTimeout(r, 50));
   layer.invalidate();

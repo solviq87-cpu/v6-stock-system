@@ -6,7 +6,7 @@ const {performance}=require('node:perf_hooks');
 const HASH=/^[a-f0-9]{64}$/,SHA=/^[a-f0-9]{40}$/;
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const safeConfig={pushRole:'replica',feishuWebhook:'',feishuSecret:'',feishuSecWebhook:'',feishuSecSecret:'',qqMail:{user:'',authCode:'',to:''},syncUpstream:{enabled:false}};
+const safeConfig={pushRole:'replica',qqMail:{user:'',authCode:'',to:''},syncUpstream:{enabled:false}};
 function fail(code){const e=new Error(code);e.code=code;throw e;}
 function requireThat(ok,code){if(!ok)fail(code);}
 // The updater journal lives outside the directory that is atomically replaced.
@@ -56,6 +56,23 @@ function verifyBundle(bundle){rootPath(bundle,{allowMounted:true});const manifes
 function childEnvironment(env,port,smoke){return {PATH:env.PATH||'/usr/bin:/bin',HOME:os.homedir(),LANG:'C.UTF-8',NODE_ENV:'production',TZ:'Asia/Shanghai',
  HOST:'127.0.0.1',PORT:String(port),QD_CLOUD:'1',QD_PUBLIC_URL:'http://127.0.0.1:'+port,QD_PUSH_FORCE:'0',V6_ENABLE_OFFLINE_ORDER_API:'0',V6_AUTO_STOCK_OBSERVATIONS:'0',
  ...(smoke?{V6_ISOLATED_BOOT_SMOKE:'1'}:{})};}
+// Never inherit a shell token. A new installation has one local, private
+// bootstrap capability outside both the app payload and its public directory.
+// Once the original account exists, startup never reads or forwards that file.
+function localSetupToken(root){
+ const run=path.join(root,'run');privateDir(run);
+ try{fs.lstatSync(path.join(root,'app/access.json'));return null;}
+ catch(error){if(error.code!=='ENOENT')throw error;}
+ const file=path.join(run,'owner-setup-token');
+ try{fs.lstatSync(file);}
+ catch(error){
+  if(error.code!=='ENOENT')throw error;
+  writeNew(file,crypto.randomBytes(32).toString('base64url'));
+ }
+ const token=read(file,128,true).toString('utf8');
+ requireThat(/^[A-Za-z0-9_-]{43}$/.test(token),'invalid-setup-token');
+ return token;
+}
 function smokeGuard(root){return `'use strict';
 const fs=require('node:fs');const log=${JSON.stringify(path.join(root,'run/smoke-violations.log'))};
 function blocked(code){try{fs.appendFileSync(log,code+'\\n',{mode:0o600});}catch{}const e=new Error(code);e.code=code;throw e;}
@@ -76,7 +93,7 @@ return child();};}cp.exec=child;cp.execSync=child;cp.fork=child;require('node:wo
 `;}
 function metadata(root,deps={}){privateDir(root);const meta=json(path.join(root,'installation.json'),16384,true);requireThat(meta&&meta.schemaVersion===1&&(meta.ready===true||meta.ready===false&&updateGuard(root,deps)===true)&&SHA.test(meta.sourceSha)&&HASH.test(meta.manifestHash),'invalid-installation');privateDir(path.join(root,'app'));privateDir(path.join(root,'run'));return meta;}
 function safeStartup(root,deps={}){const config=json(path.join(root,'app/config.json'),16384,true),paper=json(path.join(root,'app/paper.json'),4*1024*1024,true);
- requireThat(config.pushRole==='replica'&&config.syncUpstream?.enabled===false&&['feishuWebhook','feishuSecret','feishuSecWebhook','feishuSecSecret'].every(k=>config[k]==='')&&config.qqMail&&['user','authCode','to'].every(k=>config.qqMail[k]===''),'external-delivery-not-disabled');
+ requireThat(config.pushRole==='replica'&&config.syncUpstream?.enabled===false&&['feishuWebhook','feishuSecret','feishuSecWebhook','feishuSecSecret'].every(k=>!Object.hasOwn(config,k)||config[k]==='')&&config.qqMail&&['user','authCode','to'].every(k=>config.qqMail[k]===''),'external-delivery-not-disabled');
  requireThat(paper.pool?.enabled===false&&paper.pre?.enabled===false,'paper-not-disabled');
  const manifestBytes=read(path.join(root,'source-manifest.json'),8*1024*1024,true),meta=metadata(root,deps);requireThat(digest(manifestBytes)===meta.manifestHash,'installed-manifest-changed');const manifest=JSON.parse(manifestBytes);
  // Top-level JSON seeds may be maintained by the server; executable source remains fixed.
@@ -146,7 +163,8 @@ async function start({root,smoke=false},deps={}){const env=deps.env||process.env
   return {code:'already-running',sourceSha:meta.sourceSha,mode:old.mode,health:healthy,phoneConnected:false};
  }requireThat(archiveStoppedRecord(root,old),'stale-process-record');}
  const port=deps.port||8787;requireThat(await portFree(port),'port-in-use');let child;
- const childEnv=childEnvironment(env,port,smoke);
+ const childEnv=childEnvironment(env,port,smoke),setupToken=localSetupToken(root);
+ if(setupToken)childEnv.QD_SETUP_TOKEN=setupToken;
  if(smoke){const guard=path.join(root,'run/smoke-guard.cjs');requireThat(read(guard,65536,true).toString()===smokeGuard(root),'smoke-guard-changed');childEnv.NODE_OPTIONS='--require '+JSON.stringify(guard);}
  const out=fs.openSync(path.join(root,'run/server.log'),fs.constants.O_CREAT|fs.constants.O_WRONLY|fs.constants.O_APPEND|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK,0o600);
  try{const stat=fs.fstatSync(out);requireThat(stat.isFile()&&stat.nlink===1&&stat.uid===process.getuid()&&!(stat.mode&0o077),'unsafe-log');

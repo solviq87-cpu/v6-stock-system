@@ -192,10 +192,10 @@ test('actual app state reader preserves a successful transport read when compone
  const source=readFileSync(new URL('../public/nova/app.js',import.meta.url),'utf8');
  const start=source.indexOf('async function readState('),end=source.indexOf('\nfunction cancelFastRead(',start);
  assert.ok(start>=0&&end>start);
- const controller=new AbortController(),received={dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
+ const controller=new AbortController(),received={sessionRole:'edit',authenticated:true,dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
  const sandbox={channelReader:null,role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
   returnToTianshu,location:{href:'http://fayo.test/nova/index.html'},
-  logout:()=>{calls.push('logout');sandbox.role=null;},
+  logout:()=>{calls.push('logout');sandbox.role=null;sandbox.online=false;},
   api:async()=>received,assertAuthoritySnapshot,retainMarket,stateResearchChanged,rowsFrom:v=>Array.isArray(v)?v:[],
   quoteTrail:{add:row=>{if(row.code==='600001')throw Error('bad row');calls.push(row.code);}},
   snapshotStatus:()=>{throw Error('label');},main:null,renderRoute:async()=>{throw Error('page');},
@@ -216,7 +216,9 @@ test('actual app state reader preserves a successful transport read when compone
  const stamp=sandbox.lastRead;sandbox.api=async()=>[];
  assert.equal(await read({manual:true,showSuccess:false},controller),false);
  assert.equal(sandbox.online,false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);
+ assert.equal(sandbox.role,null);sandbox.role='edit';
  sandbox.api=async()=>({});assert.equal(await read({manual:false},controller),false);assert.equal(sandbox.state,received);assert.equal(sandbox.lastRead,stamp);
+ assert.equal(sandbox.role,null);sandbox.role='edit';
  sandbox.api=async()=>({sessionRole:'view',dashboard:{rows:[]}});
  assert.equal(await read({manual:false,showSuccess:false},controller),false);
  assert.ok(calls.includes('logout'));assert.equal(sandbox.state,received,'changed role never paints the new snapshot');
@@ -225,7 +227,7 @@ test('actual app state reader preserves a successful transport read when compone
  sandbox.role='edit';sandbox.invalidateDecision=()=>calls.push('decision invalidated');
  const metadata=[];sandbox.listeners=new Set([(_state,meta)=>metadata.push(meta)]);
  sandbox.state={dashboard:{rows:[]},learningRevision:'before'};
- sandbox.api=async()=>({dashboard:{rows:[]},learningRevision:'after'});
+ sandbox.api=async()=>({sessionRole:'edit',authenticated:true,dashboard:{rows:[]},learningRevision:'after'});
  assert.equal(await read({manual:false},controller),true);
  assert.equal(metadata.at(-1).receiptOnlyResearchChange,true);assert.equal(metadata.at(-1).invalidate,true);
  sandbox.state={dashboard:{rows:[]},learningRevision:'before'};
@@ -233,7 +235,7 @@ test('actual app state reader preserves a successful transport read when compone
  assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);assert.equal(metadata.at(-1).invalidate,true);
  assert.ok(calls.includes('decision invalidated'));
  sandbox.state={dashboard:{rows:[]},pushLogRevision:{boot:1,revision:1}};
- sandbox.api=async()=>({dashboard:{rows:[]},pushLogRevision:{boot:1,revision:2}});
+ sandbox.api=async()=>({sessionRole:'edit',authenticated:true,dashboard:{rows:[]},pushLogRevision:{boot:1,revision:2}});
  assert.equal(await read({manual:false},controller),true);
  assert.deepEqual(Array.from(metadata.at(-1).domains||[]),['push']);assert.equal(metadata.at(-1).invalidate,true);
  sandbox.state={dashboard:{rows:[]},pushLogRevision:{boot:1,revision:1}};
@@ -241,18 +243,18 @@ test('actual app state reader preserves a successful transport read when compone
  assert.equal(metadata.at(-1).domains,undefined,'unknown authority recovery must never narrow to the coincident push change');
  sandbox.state={dashboard:{rows:[]},pushLogRevision:{boot:1,revision:1}};
  sandbox.decisionPools.previous={};
- sandbox.api=async()=>({dashboard:{rows:[]},pushLogRevision:{boot:2,revision:1}});
+ sandbox.api=async()=>({sessionRole:'edit',authenticated:true,dashboard:{rows:[]},pushLogRevision:{boot:2,revision:1}});
  assert.equal(await read({manual:false,invalidate:true,domains:['push']},controller),true);
  assert.equal(metadata.at(-1).domains,undefined,'a server restart requires full authority recovery even during a scoped push refresh');
  assert.ok(calls.includes('reset pool'));assert.deepEqual(sandbox.decisionPools,{});
  sandbox.state={dashboard:{rows:[]},learningRevision:'before',pushLogRevision:{boot:1,revision:1}};
- sandbox.api=async()=>({dashboard:{rows:[]},learningRevision:'after',pushLogRevision:{boot:2,revision:1}});
+ sandbox.api=async()=>({sessionRole:'edit',authenticated:true,dashboard:{rows:[]},learningRevision:'after',pushLogRevision:{boot:2,revision:1}});
  assert.equal(await read({manual:false},controller),true);assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);
  sandbox.state={dashboard:{rows:[]},systemReadiness:{components:[{id:'model-evidence',status:'observed'}]}};
- sandbox.api=async()=>({dashboard:{rows:[]}});
+ sandbox.api=async()=>({sessionRole:'edit',authenticated:true,dashboard:{rows:[]}});
  assert.equal(await read({manual:false},controller),true);assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);
  sandbox.state={dashboard:{rows:[]},systemReadiness:{components:[{id:'model-evidence',status:'observed'}]}};
- sandbox.api=async()=>({dashboard:{rows:[]},systemReadiness:{components:[null]}});
+ sandbox.api=async()=>({sessionRole:'edit',authenticated:true,dashboard:{rows:[]},systemReadiness:{components:[null]}});
  assert.equal(await read({manual:false},controller),true);assert.equal(metadata.at(-1).receiptOnlyResearchChange,undefined);assert.equal(metadata.at(-1).invalidate,true);
 });
 
@@ -443,7 +445,7 @@ async function securityFixture({role='edit',readOnlyPreview=false,initial={},rec
   panel:node,action:node,
   async request(_ctx,path){
    reads.push(path);
-   if(path==='/api/lock/status')return {role:'edit',hasPassword:true,hasViewPassword:true,hasBoundPhone:true,boundPhone:writes.length?updated.masked:previous.masked,...(writes.length?statusAfter:{})};
+   if(path==='/api/lock/status')return {role:'edit',hasPassword:true,hasBoundPhone:true,boundPhone:writes.length?updated.masked:previous.masked,...(writes.length?statusAfter:{})};
    return writes.length?{...updated,...readback}:{...previous,...initial};
   },
   async mutation(_ctx,path,body){writes.push({path,body});return {...updated,...receipt};}
@@ -482,85 +484,62 @@ test('security binding reports success only for matching masked receipts with ex
 });
 
 
-// Exercise actual channelCard source with a deterministic minimal DOM boundary.
-async function channelCardFixture(kind='private',initialReceipt='previous receipt'){
- const {runInNewContext}=await import('node:vm');
+// Configuration, public-channel and candidate-code forms were retired.
+// Exercise their replacement using the mounted private, read-only status panel
+// and its production reader. Never count a retired positive scenario as passed.
+async function privatePanelFixture(role='edit'){
+ const {createChannelStatusReader,channelReadout}=await import('../public/nova/push-log-readout.mjs');
  const source=readFileSync(new URL('../public/nova/operations.js',import.meta.url),'utf8');
- const start=source.indexOf('function channelCard('),end=source.indexOf('function channels(',start);
+ const start=source.indexOf('function channels('),end=source.indexOf('function devices(',start);
  assert.ok(start>=0&&end>start);
- let busy=false,editable=true;const signal={aborted:false},reads=[],writes=[],notifications=[];
- const node=(tag,props={},...children)=>{
-  const listeners=new Map(),attrs=new Map();
-  return {tag,props,children,isConnected:true,disabled:false,value:'',textContent:'',
-   addEventListener(type,fn){const list=listeners.get(type)||[];list.push(fn);listeners.set(type,list);},
-   dispatchEvent(event){for(const fn of listeners.get(event.type)||[])fn(event);},
-   querySelector(){return busy?{}:null;},replaceChildren(...next){this.children=next;},
-   setAttribute(key,value){attrs.set(key,value);},removeAttribute(key){attrs.delete(key);},getAttribute(key){return attrs.get(key)??null;}
-  };
- };
- const d=(list)=>{const value=deferred();list.push(value);return value.promise;};
- const snapshot=(revision=1,pending=true)=>({ok:true,revision,public:{configured:true,masked:'public-'+revision},private:{configured:true,masked:'private-'+revision},pending:pending?{ticket:'synthetic',masked:'candidate',expiresAt:1}:null});
- const receipts=new Map(initialReceipt?[[kind,initialReceipt]]:[]);
- const ctx={signal,notify:(message,type)=>notifications.push([message,type])};
- const mount=runInNewContext(source.slice(start,end)+String.fromCharCode(10)+'channelCard',{
-  editor:()=>editable,el:node,notice:text=>({...node('notice'),textContent:text}),select:()=>node('select'),input:()=>node('input'),
-  field:()=>node('field'),confirmPassword:()=>node('password'),challengeFor:()=>({element:node('otp'),take(){},clear(){}}),
-  date:String,settingForm:(_ctx,options)=>({...node('form'),options}),action:(label,run)=>({...node('button'),label,run}),
-  request:()=>d(reads),mutation:()=>d(writes),Event
+ const controller=new AbortController(),reads=[],actions=[],events=[];
+ const node=(tag,props={},...children)=>({tag,props,children,replaceChildren(...next){this.children=next;}});
+ const ctx={role,signal:controller.signal,api:(path,options)=>{
+  const pending=deferred();reads.push({path,options,...pending});return pending.promise;
+ },navigate:(...args)=>events.push(args),onState:fn=>{ctx.update=fn;}};
+ const mount=runFastSource(source.slice(start,end)+'\nchannels',{
+  createChannelStatusReader,channelReadout,editor:v=>v.role==='edit',privateView:()=>null,
+  el:node,notice:text=>text,channelRuntime:()=>({feishuSecReady:true}),channelReplica:()=>false,
+  replacePassiveReadout:(host,item)=>host.replaceChildren(item),panel:(...args)=>args,
+  action:(title,click)=>{actions.push({title,click});return title;}
  });
- const card=mount(ctx,kind,snapshot(),receipts);
- const reload=()=>card.children.find(child=>child.label==='放弃草稿并重新读取');
- const confirm=()=>card.children.find(child=>child.options?.title==='确认新的私密接收通道').options.save(new Map([['candidateCode','111111']]));
- const rejectWrongCode=()=>writes.at(-1).reject(Object.assign(Error('候选通道确认码错误。'),{body:{ok:false,code:'FEISHU_CONFIRMATION_FAILED'}}));
- return {card,reads,writes,notifications,receipts,signal,snapshot,reload,confirm,rejectWrongCode,block:value=>{busy=value;},revoke:()=>{editable=false;},event:type=>card.dispatchEvent(new Event(type)),state:()=>card.children[0].textContent};
+ const output=mount(ctx);await turn();
+ const reply=(revision=1,bound=true)=>({ok:true,revision,private:{configured:true,ownerBound:bound,status:bound?'configured':'unverified',
+  secret:'must-not-leave',webhook:'do-not-render'},public:{configured:true,masked:'old-group'}});
+ return {output,reads,ctx,controller,events,actions,reply,render:()=>JSON.stringify(output),
+   health:()=>output?.[2]?.children?.[0]?.props?.['data-channel-health']};
 }
-test('manual channel reload clears the prior receipt only after a current successful readback',async()=>{
- const f=await channelCardFixture(),a=f.reload().run();assert.equal(f.card.getAttribute('data-setting-read'),'true');
- f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-2'));assert.equal(f.receipts.has('private'),false);assert.equal(f.card.getAttribute('data-setting-read'),null);
+test('only a verified owner can read private channel status, without any save, probe or alternate target',async()=>{
+ for(const role of ['view','guest','maintenance',null]){
+  const locked=await privatePanelFixture(role);assert.equal(locked.output,null);assert.deepEqual(locked.reads,[]);
+ }
+ const f=await privatePanelFixture();assert.equal(f.reads.length,1);
+ f.reads[0].resolve(f.reply());await turn();
+ assert.equal(f.health(),'configured');assert.doesNotMatch(f.render(),/must-not-leave|do-not-render|old-group/);
+ assert.deepEqual(f.actions.map(a=>a.title),['重新读取通道状态','查看投递记录']);
+ f.actions[1].click();assert.deepEqual(f.events,[['inbox','push']]);
+ assert.equal(f.reads[0].path,'/api/settings/feishu');assert.equal(f.reads[0].options.method,undefined);
 });
-test('manual channel reload coalesces repeated clicks',async()=>{
- const f=await channelCardFixture(),a=f.reload().run();await f.reload().run();assert.equal(f.reads.length,1);assert.equal(f.reload().disabled,true);
- f.reads[0].resolve(f.snapshot(2));await a;assert.equal(f.reload().disabled,false);
+test('manual status reload cancels an older read, stale replies cannot repaint or change owner binding',async()=>{
+ const f=await privatePanelFixture();
+ f.actions[0].click();await turn();assert.equal(f.reads.length,2);assert.ok(f.reads[0].options.signal.aborted);
+ f.reads[1].resolve(f.reply(2,false));await turn();assert.equal(f.health(),'unverified');
+ const before=f.render();f.reads[0].resolve(f.reply(1));await turn();assert.equal(f.render(),before);
+ f.actions[0].click();await turn();f.reads[2].resolve(f.reply(1));await turn();
+ assert.equal(f.health(),'unknown');assert.match(f.render(),/配置修订低于/);
 });
-test('manual channel reload cannot start while a form action or confirmation is active',async()=>{
- const f=await channelCardFixture();f.block(true);await f.reload().run();assert.equal(f.reads.length,0);assert.equal(f.receipts.get('private'),'previous receipt');
+for(const cause of ['abort','revoke'])test('late private status never repaints after '+cause,async()=>{
+ const f=await privatePanelFixture();if(cause==='abort')f.controller.abort();else f.ctx.role=null;
+ f.ctx.update();f.reads[0].resolve(f.reply());await turn();
+ assert.equal(f.health(),undefined);f.actions[0].click();await turn();assert.equal(f.reads.length,1);
 });
-for(const event of ['input','change','submit','reset','fayo-settings-receipt','fayo-settings-unlocked'])test('manual channel reload cannot erase newer '+event,async()=>{
- const f=await channelCardFixture(),a=f.reload().run();f.event(event);f.reads[0].resolve(f.snapshot(2));await a;
- assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');assert.ok(f.notifications.length);assert.equal(f.card.getAttribute('data-setting-read'),null);
+for(const cause of ['error','public-only','malformed'])test('private status refuses '+cause+' and permits an explicit new read',async()=>{
+ const f=await privatePanelFixture();
+ if(cause==='error')f.reads[0].reject(Error('must-not-leave'));
+ else f.reads[0].resolve(cause==='public-only'?{ok:true,revision:3,public:{configured:true}}:{...f.reply(),revision:'3'});
+ await turn();assert.equal(f.health(),'unknown');assert.doesNotMatch(f.render(),/must-not-leave/);
+ f.actions[0].click();await turn();f.reads[1].resolve(f.reply(4));await turn();assert.equal(f.health(),'configured');
 });
-test('manual channel reload cannot replace a form locked during readback',async()=>{
- const f=await channelCardFixture(),a=f.reload().run();f.block(true);f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');
-});
-test('failed manual channel readback leaves the prior view and explicit receipt intact',async()=>{
- const f=await channelCardFixture(),a=f.reload().run();f.reads[0].reject(Error('offline'));await a;
- assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');assert.equal(f.notifications.length,1);assert.equal(f.card.getAttribute('data-setting-read'),null);
-});
-for(const cause of ['abort','detach','revoke'])test('manual channel readback is ignored after '+cause,async()=>{
- const f=await channelCardFixture(),a=f.reload().run();
- if(cause==='abort')f.signal.aborted=true;else if(cause==='detach')f.card.isConnected=false;else f.revoke();
- f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');assert.equal(f.notifications.length,0);
-});
-test('wrong candidate code retains a separate receipt if follow-up read fails',async()=>{
- const f=await channelCardFixture(),a=f.confirm().catch(error=>error);f.rejectWrongCode();await turn();assert.equal(f.reads.length,1);
- f.reads[0].reject(Error('offline'));assert.equal((await a).message,'候选通道确认码错误。');assert.equal(f.receipts.get('private'),'候选通道确认码错误。');assert.ok(f.state().includes('private-1'));assert.ok(f.notifications.length);
-});
-test('wrong candidate code readback after card removal cannot replace the prior visible state',async()=>{
- const f=await channelCardFixture(),a=f.confirm().catch(error=>error);f.rejectWrongCode();await turn();f.card.isConnected=false;f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-1'));
-});
-test('wrong candidate code with successful readback retains the explicit rejection',async()=>{
- const f=await channelCardFixture(),a=f.confirm().catch(error=>error);f.rejectWrongCode();await turn();f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('private-2'));assert.equal(f.receipts.get('private'),'候选通道确认码错误。');assert.equal(f.receipts.has('public'),false);
-});
-test('a manual channel reload releases its local lock after a malformed reply',async()=>{
- const f=await channelCardFixture(),a=f.reload().run();f.reads[0].resolve({ok:true});await a;assert.equal(f.card.getAttribute('data-setting-read'),null);assert.ok(f.state().includes('private-1'));assert.equal(f.receipts.get('private'),'previous receipt');
-});
-test('a detached channel does not start manual reload',async()=>{
- const f=await channelCardFixture();f.card.isConnected=false;await f.reload().run();assert.equal(f.reads.length,0);
-});
-test('newly authorized public channel readback does not discard a private action receipt',async()=>{
- const f=await channelCardFixture('public');f.receipts.set('private','private receipt');const a=f.reload().run();f.reads[0].resolve(f.snapshot(2));await a;assert.ok(f.state().includes('public-2'));assert.equal(f.receipts.get('private'),'private receipt');assert.equal(f.receipts.has('public'),false);
-});
-
 test('first stream resync shares initial authority read, later events remain independent',async()=>{
  const controller=new AbortController(),c=clock(),reads=[];
  let event;

@@ -51,7 +51,7 @@ bash install-node.sh --offline-dir "/path/to/offline-runtime"
 
 1. **Initialize**：检查 manifest 和每个源码文件，再创建全新 `~/.tian-shu-local`。如果目录已存在，拒绝覆盖，保留其中账户和历史。
 2. **Smoke**：初验启动，跳过后台采集；检查 HTTP、依赖、源 SHA 和本机模式。
-3. **Open**：从 Windows 打开 `http://127.0.0.1:8787/`，先设置开发者密码。
+3. **Open** 从 Windows 打开 `http://127.0.0.1:8787/`。首次设置时，用本人 WSL 账户在本机读取 `~/.tian-shu-local/run/owner-setup-token`，将内容填入“私有初始化凭证”，再设置所有者密码并登记此设备。该文件在首次启动时创建，仅限本人读取。禁止把凭证粘贴到链接、日志或聊天中。已有账户启动时忽略该文件。
 4. **Stop**：停止本安装的进程。
 5. **Start**：启动本机研究服务。配置仍为 replica，两个模拟盘自动运行保持关闭，没有预置外发凭据；不会接管旧云端账户或自动推送。
 

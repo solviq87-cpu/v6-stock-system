@@ -49,7 +49,7 @@ function fixture(t,{preferences,kind='daily'}={}){
   redactSecrets:text=>text,inManualPush:()=>f.manual,isReplica:()=>!f.primary,inQuietHours:()=>false,
   todayStr:()=>day().replaceAll('-',''),_govCfg:key=>key==='pushDailyMsgs'?100:0,
   sseSendEdit(){},sseSend(){},privReady:()=>f.privateReady,mailReady:()=>false,feishuReady:()=>true,
-  feishuChannel:()=>({secret:'',revision:1}),feishuSecId:()=> 'isolated-digest-private',feishuSecMask:()=> 'isolated',
+  feishuChannel:()=>({id:'isolated-digest-private',secret:'',revision:1}),feishuSecId:()=> 'isolated-digest-private',feishuSecMask:()=> 'isolated',
   feishuProbeSend:async(_id,_secret,text)=>{f.sent.push(text);return f.transport;},
   feishuSend(){f.publicCalls++;},sendQQMail(){f.publicCalls++;},
   pushLog:(...args)=>f.logs.push(args),_pushLast:{},govReleaseAll(){},modDayRelease(){},
@@ -66,7 +66,7 @@ function fixture(t,{preferences,kind='daily'}={}){
   'investmentAssistantPreferences','buildNewsDigest','fmtD8','holidaySpanUpToToday','holidayDigestShouldFire'])vm.runInContext(fn(name),c);
  for(const name of ['newsDigestAccounts','pushNewsDigest'])if(source.includes('function '+name+'('))vm.runInContext(fn(name),c);
  vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
- vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
+ vm.runInContext(section('const _fsPrivateQueue =','// 将同一轮触发的信号'),c);
  const originalPushAll=c.pushAll;
  c.pushAll=(text,force,options)=>{f.jobs.push({text,force,options});return originalPushAll(text,force,options);};
  c.pushWecom=c.pushAll;

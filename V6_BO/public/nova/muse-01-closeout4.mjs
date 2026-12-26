@@ -6,7 +6,7 @@
 // - EV08 无行池三态：只认页面已取池路由回包的实际运行
 //   证据（ran/judged/items），没取到=not-run、取到未判定
 //   =unjudged、判定零行=zero-hit、有行=has-rows，不混同。
-// - FN072/FN048 锁/设备：须本人登录会话真值，公开源无
+// - FN072 已取消；FN048 设备：须本人登录会话真值，公开源无
 //   替代；本模块只做宿主回包契约核验（fetched 才认、
 //   manual/injected 不升级、敏感键拒绝），无回包如实列
 //   外部最后一步，不自产、不冒充。
@@ -21,8 +21,7 @@ const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 export const CLOSEOUT4_IDS = Object.freeze(
   ['FN072', 'FN048', 'EV14', 'EV08']);
 export const CLOSEOUT4_EXTERNAL = Object.freeze({
-  FN072: '本人登录后宿主取 GET /api/lock/pending-status '
-    + '真实回包供给（pendingCount/oldestPendingAt/nowAt）',
+  FN072: '共享审批已取消，保留历史编号，不计通过',
   FN048: '本人登录后宿主取 GET /api/devices 真实回包供给'
     + '（count/devices 在线行，敏感标识脱敏）',
 });
@@ -58,7 +57,7 @@ export function produceEV14(fetchedByRoute, opts = {}) {
   if (!fetchEvidenceOf(fetchedByRoute, opts).ok) return null;
   const table = isObj(fetchedByRoute) ? fetchedByRoute : {};
   const ids = Array.isArray(opts.watchIds) && opts.watchIds.length
-    ? opts.watchIds : ['FN072', 'FN048'];
+    ? opts.watchIds : ['FN048'];
   const missingItems = [];
   for (const id of ids) {
     const route = p1aSourceRouteFor(id);
@@ -123,9 +122,11 @@ export function produceEV08(fetchedByRoute, opts = {}) {
   });
 }
 
-// FN072/FN048 宿主回包契约核验：只认 fetched 路由表中的
+// FN072 退役；FN048 宿主回包契约核验：只认 fetched 路由表中的
 // 声明路由回包；manual/injected/缺失 → 外部最后一步。
 export function assessLoginTruth(id, fetchedByRoute, opts = {}) {
+  if (id === 'FN072') return Object.freeze({ id, route: null, state: 'retired',
+    ok: false, externalLastStep: CLOSEOUT4_EXTERNAL[id] });
   const route = p1aSourceRouteFor(id);
   const table = isObj(fetchedByRoute) ? fetchedByRoute : {};
   const sourceKind = typeof opts.sourceKind === 'string'
@@ -174,7 +175,7 @@ export function assessCloseout4(fetchedByRoute, opts = {}) {
     const r = dispatchP1a(id, fetchedByRoute ?? {},
       { ...opts, supplyById });
     const evidenceOk = id === 'EV14'
-      ? ['FN072', 'FN048'].every(x => {
+      ? ['FN048'].every(x => {
           const rt = p1aSourceRouteFor(x);
           return typeof rt !== 'string' || attempted(rt); })
       : attempted(ev08.poolId) || attempts.some(

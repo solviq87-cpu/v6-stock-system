@@ -1,3 +1,4 @@
+import { RETIRED_OWNER_FIELDS } from './muse-p2a-fdget158.mjs';
 // P2-A52 复杂字段 -> 卡片/候选消费接线（2026-12-19，#1149 独占新建文件，未推送未合并未部署不签收）
 // 红队P2-A高1-3整改：ok-empty/undetermined列未判定，零候选与无日期
 // 佐证候选gate不开。
@@ -22,7 +23,7 @@ export const P2A52_CANDIDATE_IDS = Object.freeze([
 ]);
 // 红队高1-3：ok-empty（零行）/undetermined（裸行、roster 未覆盖、
 // 无交易日）与缺失同列未判定，不进 consumed、不开 gate。
-const UNDETERMINED = new Set(['needs-backend', 'missing', 'blocked',
+const UNDETERMINED = new Set(['retired', 'needs-backend', 'missing', 'blocked',
   'ok-empty', 'undetermined']);
 const OK = new Set(['consumed', 'ok-null']);
 
@@ -223,7 +224,7 @@ export function resolveP2A52Feed(sources = {}) {
   const cleaned = picked ? cleanTable(picked.table) : null;
   const table = cleaned?.table || {};
   const routes = Object.keys(table).sort();
-  const fedIds = COMPLEX_SPECS.filter(x => table[x.route]).map(x => x.id);
+  const fedIds = COMPLEX_SPECS.filter(x => !RETIRED_OWNER_FIELDS.includes(x.id) && table[x.route]).map(x => x.id);
   return {
     sourceKind: cleaned && routes.length ? picked.kind : 'empty',
     stale: picked?.stale === true && routes.length > 0,

@@ -14,7 +14,9 @@ test('new auction page is reachable from mobile and desktop; static shell is whi
  assert.match(html,/assets\/auction-picks-page\.js/);
  assert.match(html,/grid-template-columns:repeat\(7,/);
  assert.match(html,/逐票原始报价/);
- assert.match(server,/const isAsset = [^\n]*p === '\/auction-picks\.html'/);
+ assert.match(server,/const fayoEntries = new Set.*'\/auction-picks\.html'/);
+ assert.match(server,/const isAsset = !p\.startsWith\('\/api\/'\)/);
+ assert.match(server,/if \(fayoEntries\.has\(p\)\) p = '\/nova\/tianshu\.html'/);
  assert.doesNotMatch(script,/fetch\(['"]\/api\/state|\bPOST\b|force=1|localStorage\.setItem/);
  assert.match(script,/fetch\('\/api\/auction-resonance\?'/);
  assert.match(script,/method:'GET'/);

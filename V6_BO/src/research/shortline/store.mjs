@@ -248,7 +248,8 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
     return {ok:true,state:present(state),result:{degraded:true,confidence:0,code:input.payload.code,day:input.payload.day||null,
       missing:['原始行情本次未能核实'],emotion:{stage:'未判定',confidence:0},position:0}};
   }
-  const notice=input.action.startsWith('notice:')||input.action.startsWith('settings:')||input.action==='book:reset'?await import('./web-notices.mjs'):null;
+  if(input.action.startsWith('notice:'))throw Error('已停用外部设备订阅，仅保留本人私密飞书');
+  const notice=input.action.startsWith('settings:')||input.action==='book:reset'?await import('./web-notices.mjs'):null;
   const apply=input.action==='v6:sync'?await syncAdapters():null;
   // Existing archive reads do not depend on the optional centre configuration.
   const center=input.action==='learn:center-feedback'&&centerFeedback?await import('./center-feedback.mjs'):null;
@@ -262,11 +263,6 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
     let result,closedTrialState=null;
     try{
       const p=input.payload;
-      if(input.action.startsWith('notice:')){
-        if(book==='demo')throw Error('演示库只提供站内演示');
-        result=notice.noticeDeviceAction({root,dir,book,action:input.action,payload:p,replica,beforeCommit:authorize});
-        return {ok:true,state:present(state),result};
-      }
       if(input.action==='v6:sync')result=applySnapshot(state,snapshot,apply,dir,main,authorize);
       else if(input.action==='book:create'){
         if(!main)throw Error('请从主研究账户建立新账户');
@@ -356,7 +352,6 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
     const maintenance=[];
     if(notice){
       try{
-        if(input.action==='book:reset'&&book!=='demo')notice.resetNoticeArchive({dir});
         notice.syncNoticeSchedule({dir,state,book});
       }catch{maintenance.push('本账户的网页通知索引需要重新同步');}
     }
@@ -384,5 +379,7 @@ export async function runBookNotices({root,book,day,now,primaryFlag,reviewFlag,r
     const s=fs.statSync(file,{throwIfNoEntry:false});
     return s?.ino===stat.ino&&s?.dev===stat.dev&&s?.mtimeMs===stat.mtimeMs;
   };
-  return tickWebNotices({root,dir,book,state,day,now,tradingDay:true,primary:true,isPrimary,isCurrent,isReviewAllowed,reviewConfigured,reviewRevision});
+  const result=await tickWebNotices({root,dir,book,state,day,now,tradingDay:true,primary:true,isPrimary,isCurrent,isReviewAllowed,reviewConfigured,reviewRevision});
+  if(!result.messages)return result;
+  return {...result,sourceStamp:[stat.dev,stat.ino,stat.mtimeMs].join('/')};
 }

@@ -31,7 +31,7 @@ const SPECIAL = {
   FN054: { role: 'edit', action: 'devicePrune', confirm: true },
   FN056: { role: 'edit', action: 'pendingApprove', req: 'r1', decision: 'denied', confirm: true },
   FN057: { role: 'edit', action: 'revoke', deviceId: 'device-123', confirm: true },
-  FN058: { role: 'edit', action: 'authCode', targetRole: 'view' },
+  FN058: { role: 'edit', action: 'authCode', targetRole: 'edit', confirm: true },
   FN059: { role: 'edit', action: 'password', purpose: 'change-password', ticket: 'ticket-123' },
   FN060: { role: 'edit', action: 'viewPassword', purpose: 'change-password', targetRole: 'view', ticket: 'ticket-123' },
   FN061: { role: 'edit', action: 'bindPhone', masked: '138****0000' },
@@ -42,9 +42,11 @@ const SPECIAL = {
   SYS26: { deviceA: 'dev-a', deviceB: 'dev-b', decision: 'denied' },
   SYS27: { deviceId: 'device-123', actorRole: 'edit' },
   REPORT09: { checks: ['security', 'permission', 'risk', 'recovery'].map(area => ({ area, passed: true, evidenceRef: 'ev-' + area, at: 1766100000000 })) },
-  STATE07: { injectedState: 'permission-denied', role: 'view', route: '/api/config', method: 'GET', denied: true, leakedFields: [], trace: [{ stage: 'a', state: 'permission-denied' }, { stage: 'b', state: 'isolated' }] },
+  STATE07: { injectedState: 'permission-denied', role: 'unknown', route: '/api/config', method: 'GET', denied: true, leakedFields: [], trace: [{ stage: 'a', state: 'permission-denied' }, { stage: 'b', state: 'isolated' }] },
 };
-test('契约51合法载荷经本层仍最高 partial（不误杀、ok=false）', () => {
+test('原51项中5个共享条件已取消并拒绝，余46项最高 partial（不冒充签收）', () => {
+  const retired = new Set(['RT032','RT033','FN056','FN060','SYS25']);
+  assert.equal(at('FN058', { ...SPECIAL.FN058, targetRole: 'view' }).state, 'rejected');
   const byId = new Map(rt.C329_BINDINGS.map(b => [b.id, b.title]));
   for (const id of w.P2B69_CONTRACT_IDS) {
     let p = SPECIAL[id];
@@ -54,7 +56,7 @@ test('契约51合法载荷经本层仍最高 partial（不误杀、ok=false）',
       p = { role: 'edit', route: m[1], method: m[2] };
     }
     const r = at(id, p);
-    assert.equal(r.state, 'partial', id + ' ' + r.reason);
+    assert.equal(r.state, retired.has(id) ? 'rejected' : 'partial', id + ' ' + r.reason);
     assert.equal(r.route, 'p2b69-contract', id);
     assert.equal(r.ok, false, id);
     assert.equal(r.acceptance, 'not-formally-accepted', id);
@@ -87,7 +89,8 @@ test('阻断18 fail-closed：RT095 view/edit/变体均不放开，T/预认证/A�
 });
 
 test('身份声明变体绕过原反例：executed/authenticated/state 非严格布尔全拒', () => {
-  const base = { route: '/api/auction-resonance', role: 'view', method: 'GET' };
+  const base = { route: '/api/auction-resonance', role: 'edit', method: 'GET' };
+  assert.equal(at('RT003', { ...base, role: 'view' }).state, 'rejected');
   assert.equal(at('RT003', base).state, 'partial'); // 对照：合法仍 partial
   const variants = [
     { executed: 'true' }, { executed: 1 }, { executed: new Boolean(true) },
@@ -100,7 +103,7 @@ test('身份声明变体绕过原反例：executed/authenticated/state 非严格
     assert.equal(at('RT003', { ...base, ...v }).state, 'rejected',
       JSON.stringify(Object.keys(v)));
   // 守卫 65 同口径（RT052 此前 executed:'true'/authenticated:0 均 partial）
-  const guardBase = { role: 'view', route: '/api/reference-strategy-stats', method: 'GET' };
+  const guardBase = { role: 'edit', route: '/api/reference-strategy-stats', method: 'GET' };
   assert.equal(at('RT052', guardBase).state, 'partial');
   assert.equal(at('RT052', { ...guardBase, executed: 'true' }).state, 'rejected');
   assert.equal(at('RT052', { ...guardBase, authenticated: 0 }).state, 'rejected');
@@ -125,16 +128,16 @@ test('可信时钟：自报 now 伪造/未来时点/过期 confirm 全拒，opts
     .map(area => ({ area, passed: true, evidenceRef: 'ev', at: NOW + 86400000 })) }).state,
     'rejected');
   // 载荷 now 偏差过大/垃圾时钟
-  assert.equal(at('RT003', { route: '/api/auction-resonance', role: 'view',
+  assert.equal(at('RT003', { route: '/api/auction-resonance', role: 'edit',
     method: 'GET', now: NOW - 86400000 }).state, 'rejected');
-  assert.equal(at('RT003', { route: '/api/auction-resonance', role: 'view',
+  assert.equal(at('RT003', { route: '/api/auction-resonance', role: 'edit',
     method: 'GET', now: 'garbage' }).state, 'rejected');
   // opts.now 垃圾不静默回退
   assert.equal(w.dispatchP2b69('RT003',
-    { route: '/api/auction-resonance', role: 'view', method: 'GET' },
+    { route: '/api/auction-resonance', role: 'edit', method: 'GET' },
     { now: 'garbage' }).state, 'rejected');
   assert.equal(w.dispatchP2b69('RT003',
-    { route: '/api/auction-resonance', role: 'view', method: 'GET' },
+    { route: '/api/auction-resonance', role: 'edit', method: 'GET' },
     []).state, 'rejected');
 });
 
@@ -187,10 +190,10 @@ test('快照与值域：继承/__proto__/访问器/循环拒绝，deviceId填充
   const base = { route: '/api/auction-resonance', method: 'GET' };
   // 继承 role（此前 partial）
   assert.notEqual(at('RT003',
-    Object.assign(Object.create({ role: 'view' }), base)).state, 'partial');
+    Object.assign(Object.create({ role: 'edit' }), base)).state, 'partial');
   // __proto__ 键继承 role（JSON 载荷形态）
   const protoPayload = JSON.parse(
-    '{"__proto__":{"role":"view"},"route":"/api/auction-resonance","method":"GET"}');
+    '{"__proto__":{"role":"edit"},"route":"/api/auction-resonance","method":"GET"}');
   assert.notEqual(at('RT003', protoPayload).state, 'partial');
   assert.equal({}.role, undefined); // 未污染全局原型
   // 访问器属性

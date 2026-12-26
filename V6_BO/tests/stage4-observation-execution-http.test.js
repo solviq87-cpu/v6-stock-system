@@ -25,11 +25,9 @@ test('G07 real private HTTP reads original frozen discovery and exact reconciled
  assert.equal(row.discovery.price,10.22);assert.equal(row.researchTarget.target,11);assert.equal(row.manualSettlement.netPnlCny,67);assert.equal(row.manualSettlement.feesCny,11);
  assert.equal(row.manualFills.length,2);assert.equal(row.submission,null);assert.equal(row.paperFill,null);assert.equal(row.paperLedgerNetReturnPct,null);assert.equal(row.manualSettlement.brokerVerified,false);
  const viewer=await f.request('/api/lock/unlock','POST',{role:'view',password:f.password+'-viewer',fp:'g07-http-viewer',name:'isolated viewer'},'');
- assert.equal(viewer.body?.ok,true,JSON.stringify(viewer.body));assert.equal(viewer.body.pending,true);assert.ok(viewer.body.req);
- const approved=await f.request('/api/lock/pending-approve','POST',{req:viewer.body.req,allow:true});assert.equal(approved.body.state,'allowed');
- const granted=await f.request('/api/lock/pending-status?req='+encodeURIComponent(viewer.body.req),'GET',null,'');assert.ok(granted.body.token);
- for(const token of ['',granted.body.token]){const denied=await f.request(url,'GET',null,token);assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.result,undefined);}
- const publicState=await f.request('/api/state','GET',null,granted.body.token);assert.equal(publicState.body.sessionRole,'view');
+ assert.equal(viewer.body.ok,false);assert.equal(viewer.body.token,undefined);assert.equal(viewer.body.req,undefined);
+ for(const token of ['',f.viewerToken]){const denied=await f.request(url,'GET',null,token);assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.result,undefined);}
+ const publicState=await f.request('/api/state','GET',null,f.viewerToken);assert.equal(publicState.status,403);assert.equal(publicState.body.sessionRole,undefined);
  assert.equal(JSON.stringify(publicState.body).includes('observationExecution'),false);assert.equal(JSON.stringify(publicState.body).includes('manualSettlement'),false);
  assert.deepEqual(M.view(manualRoot,{asOf}),before,'HTTP research reads cannot mutate the original manual journal');
 });

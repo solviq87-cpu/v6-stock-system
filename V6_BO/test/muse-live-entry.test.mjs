@@ -11,7 +11,7 @@ import { createLiveEntryMount }
 
 const TODAY = new Intl.DateTimeFormat('en-CA',
   { timeZone: 'Asia/Shanghai' }).format(new Date());
-const mount = (role = 'view', ctx = {}) => createLiveEntryMount({
+const mount = (role = 'edit', ctx = {}) => createLiveEntryMount({
   getSessionRole: () => role,
   getCtx: () => ({ now: Date.now(), tradeDay: TODAY,
     roster: { '600000': '浦发银行' }, ...ctx }),
@@ -169,18 +169,19 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
     globalThis.location = { origin: 'https://fayo.test', hash: '',
       pathname: '/nova/muse-candidate.html', search: '' };
     globalThis.history = { replaceState() {} };
-    const stateOk = { sessionRole: 'view',
+    const stateOk = { sessionRole: 'edit', authenticated:true,
       marketClock: { day: TODAY, trading: true }, snapshotDay: null,
       dashboard: { indices: [], mood: {},
         rows: [{ code: '600000', name: '浦发银行', price: 10 }] },
       opportunityRadar: { items: [] } };
-    // 主工程 client.js 传 URL，独立页传相对路径。仅同源 /api/state 命中。
+    // 身份与业务数据须经同源客户端核验。
     const fetchCalls = [];
     globalThis.fetch = async (route) => {
       const url = new URL(route, location.origin);
       assert.equal(url.origin, location.origin);
       const key = url.pathname + url.search;
       fetchCalls.push(key);
+      if(key==='/api/lock/status')return {status:200,ok:true,json:async()=>({role:'edit',hasPassword:true,local:false})};
       return key === '/api/state'
         ? { status: 200, ok: true, json: async () => stateOk }
         : { status: 500, ok: false, json: async () => ({ error: 'x' }) };
@@ -197,7 +198,7 @@ test('候选页挂载：注入接口暴露、留空走注入、刷新清注入�
       if (/^22 池：|^市场未取到/.test(el('metaPools').textContent)) break;
       await new Promise((r) => setTimeout(r, 10));
     }
-    assert.ok(fetchCalls.includes('/api/state'));
+    assert.deepEqual(fetchCalls.slice(0,2),['/api/lock/status','/api/state']);
     assert.match(el('metaPools').textContent, /^22 池：/);
     const live = globalThis.window.__FAYO_LIVE_ENTRY__;
     assert.ok(live, '注入接口须暴露');

@@ -47,7 +47,7 @@ test('no raw provider errors, addresses or arbitrary tips enter the presentation
  }
  const hidden=project({ok:false,error:secret},false);
  assert(!hidden.line.includes(secret));
- const noConfig=project({ok:false,error:'私密通道尚未配置，无法自检。公开机器人的测试请在通道设置中单独选择。'},false);
+ const noConfig=project({ok:false,error:'私密通道尚未配置，无法自检。'},false);
  assert.match(noConfig.msg,/未配置/);assert.doesNotMatch(noConfig.msg,/已拒绝/);
  assert.match(project({ok:false,code:'PROBE_IN_PROGRESS'},false).msg,/进行中/);
 });

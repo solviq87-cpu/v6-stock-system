@@ -159,14 +159,14 @@ test('a delayed security acceptance cannot overwrite a watchdog unknown after sh
   assert.deepEqual(security.receipts,['unknown']);assert.equal(security.queue.stats().retried,0);
 });
 
-test('definite rate-limit retry reacquires shared capacity and rechecks evidence before another request',async()=>{
+test('definite rate limiting releases capacity to the next P0 without retrying',async()=>{
   const f=fixture();let allowed=true;
   const normal=f.lane('bot',(_text,done)=>done(false,'HTTP 429'),{retry:2});
   normal.send('rate-limited',(ok,info)=>f.receipts.push({ok,info}),{beforeSend:()=>allowed});
   await f.advance(0);f.request('bot','independent P0','P0');await f.advance(1200);
   assert.deepEqual(f.calls.map(x=>x.at),[0,1200]);allowed=false;
   await f.advance(2400);assert.equal(f.calls.length,2);assert.equal(f.receipts.length,1);
-  assert.equal(normal.stats().retried,1);assert.match(f.receipts[0].info,/审核/);
+  assert.equal(normal.stats().retried,0);assert.equal(f.receipts[0].info,'HTTP 429');
 });
 
 test('full shared queue preserves existing P0 and admits security ahead of the lowest ordinary job',async()=>{

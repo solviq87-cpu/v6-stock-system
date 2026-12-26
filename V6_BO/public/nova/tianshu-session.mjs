@@ -5,8 +5,9 @@ export const TIANSHU_LIVE_ENTRY='/nova/tianshu.html?live=1';
 
 // Keep the original same-origin token, revocation and in-flight identity guards.
 export function createTianshuSession({onExpired, ...options}={}){
- let client,role,retired=false;
+ let client,retired=false;
  const expire=()=>{
+  if(retired)return;
   retired=true;
   client?.invalidate();
   saveSession('','');
@@ -37,13 +38,10 @@ export function createTianshuSession({onExpired, ...options}={}){
   const result=await client.api(path,options);
   if(retired)throw new DOMException('原会话已结束','AbortError');
   const route=new URL(path,location.origin).pathname;
-  const next=route==='/api/state'?result?.sessionRole:route==='/api/lock/status'?result?.role:null;
-  if(next==='edit'||next==='view'){
-   if(role&&role!==next){
-    retire();
-    throw new DOMException('当前权限已变化','AbortError');
-   }
-   role=next;
+  if(route==='/api/state'&&(result?.sessionRole!=='edit'||result.authenticated!==true)||
+     route==='/api/lock/status'&&(result?.role!=='edit'||result.local!==false||result.hasPassword!==true)){
+   expire();
+   throw new DOMException('所有者身份未确认','AbortError');
   }
   return result;
  }
@@ -54,7 +52,7 @@ export function createTianshuSession({onExpired, ...options}={}){
 export function returnToTianshu({url,snapshot,replace=path=>location.replace(path)}){
  const entry=new URL(url);
  if(entry.pathname!=='/nova/index.html'||entry.searchParams.get('fayoReturn')!=='tianshu'||
-    !['edit','view'].includes(snapshot?.sessionRole))return false;
+    snapshot?.sessionRole!=='edit'||snapshot.authenticated!==true)return false;
  replace(TIANSHU_LIVE_ENTRY);
  return true;
 }

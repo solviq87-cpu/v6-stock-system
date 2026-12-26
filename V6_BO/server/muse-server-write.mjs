@@ -438,7 +438,7 @@ export function createWriteExecutor(rawOpts = {}) {
         expiresAt: session?.expiresAt, revoked: session?.revoked };
       sessionSane = !!session && typeof cap.sub === 'string' && !!cap.sub &&
         typeof cap.sid === 'string' && !!cap.sid &&
-        ['edit', 'view'].includes(cap.role) &&
+        cap.role === 'edit' &&
         Number.isFinite(cap.expiresAt) && now() < cap.expiresAt &&
         !isTruthyFlag(cap.revoked);
     } catch { sessionSane = false; }

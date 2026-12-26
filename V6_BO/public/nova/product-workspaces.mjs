@@ -24,11 +24,12 @@ export const PRODUCT_GROUPS = [
 ];
 export const productRows = PRODUCT_GROUPS.flatMap(([,items])=>items);
 export function visibleProductRows(role) {
- return productRows.filter(([, , , , , access])=>!access || access===role);
+ return role!=='edit'?[]:productRows.filter(([, , , , , access])=>!access || access===role);
 }
 // Deduplicate by destination, not label. Matching precedes deduplication so
 // old synonyms remain searchable; filter roles before accepting a route.
 export function distinctDestinations(rows,role,{query='',seen=new Set()}={}){
+ if(role!=='edit')return [];
  const q=String(query).trim().toLocaleLowerCase('zh-CN');
  return rows.filter(row=>{
   const [label,view,sub,access]=row;
@@ -54,7 +55,7 @@ export function activeProduct(view, sub) {
 
 // Only use a permitted original destination label. This is presentation, not authorization.
 export function workspaceSubLabel(rows,role,view,sub){
- if(!Array.isArray(rows)||!['edit','view'].includes(role))return null;
+ if(!Array.isArray(rows)||role!=='edit')return null;
  const row=rows.find(item=>Array.isArray(item)&&item[1]===view&&item[2]===sub&&(!item[3]||item[3]===role));
  return typeof row?.[0]==='string'&&row[0].trim()?row[0]:null;
 }

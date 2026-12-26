@@ -138,3 +138,18 @@ test('authority size gate refuses an oversized write before initialization or re
  assert.throws(()=>writePrivateSettings(x.file,excessive),/超限/);
  assert.deepEqual(fs.readFileSync(x.file),before);
 });
+
+test('retired records cannot supersede the owner on load and legacy evidence stays byte-identical', t=>{
+  const x=fixture(t),owner={fp:'same-device',role:'edit',ts:1};
+  const original={...x.latest,view:{devices:{retired:{role:'view'}}},devices:{
+    owner,unknown:{fp:'same-device',ts:100},retired:{fp:'same-device',role:'view',ts:200}
+  }};
+  const bytes=JSON.stringify(original);
+  fs.writeFileSync(x.file,bytes,{mode:0o600});
+  assert.deepEqual(loadAccessSettings(x.file,x.app),{...x.latest,devices:{owner}});
+  assert.equal(fs.readFileSync(x.file,'utf8'),bytes);
+  for(const malformed of [{role:'view'},{devices:[]},{revoked:'broken'}]){
+    fs.writeFileSync(x.file,JSON.stringify({...x.latest,...malformed}));
+    assert.throws(()=>loadAccessSettings(x.file,x.app),/私有认证配置无效/);
+  }
+});

@@ -7,13 +7,12 @@ import {normalizeRole} from './muse-wiring-permissions.mjs';
 import {payloadRejection,isTruthyFlag,simulatedMarker} from './muse-wiring-state.mjs';
 const SENSITIVE={test:k=>isSensitiveKey(k)};
 
-// 权限：角色矩阵默认拒绝，edit>view，未知角色零权限
+// 权限仅认已核验的唯一所有者，未知角色默认拒绝
 export function rolePermission(role,action){
-  // 架构收敛：角色只认权限真源 normalizeRole（view/edit），自报 owner/admin 不提权；
+  // 架构收敛：角色只认权限真源 normalizeRole（edit），自报 owner/admin 不提权；
   // 路由级判定仍以 permissionFor 为准，本函数仅动作级粗粒度。
   const r=normalizeRole(role);
-  const matrix={view:['read'],edit:['read','write','confirm']};
-  const allowed=matrix[r]||[];
+  const allowed=r==='edit'?['read','write','confirm']:[];
   return {allowed:allowed.includes(action),role:r,action,reason:allowed.includes(action)?'granted':'default-deny'};
 }
 // 会话过期：绝对过期+空闲超时，时间由调用方传入

@@ -21,7 +21,7 @@ const P = (route, body) => planWrite({ route, role: 'edit', body });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function mkExec(store, opts = {}, sessionOpts = {}) {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const { session } = auth.createSession({ sub: 'u1', role: 'edit', ...sessionOpts });
   const ex = createWriteExecutor({ store, sessionAuthority: auth.sessionAuthority,
     ...('accountAuthority' in opts ? {} : { accountAuthority: async () => true }), ...opts });
@@ -292,7 +292,7 @@ test('红方16 跨进程原子占键接线 executor：双进程模拟只执行�
 });
 
 test('红方16 跨模块：handler 头体幂等键不一致/自报角色仍拒绝', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const { token } = auth.createSession({ sub: 'u1', role: 'edit',
     accountIds: ['paper-a'] });
   const ex = createWriteExecutor({ store: createMemoryIdempotencyStore(),

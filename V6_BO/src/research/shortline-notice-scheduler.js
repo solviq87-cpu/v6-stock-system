@@ -36,7 +36,7 @@ function noticeBooks(root){
   }catch(e){if(e.code!=='ENOENT')throw e;}finally{handle?.closeSync();}
   return books.sort((a,b)=>a.book.localeCompare(b.book));
 }
-function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,clock=Date.now,listBooks=noticeBooks,hasDue,readConfiguration}){
+function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,clock=Date.now,listBooks=noticeBooks,hasDue,readConfiguration,sendPrivate}){
   let pending=false,nextScan=0,latch=null,reviewLatch=null,cursor='',daySeen='',seenConfigured=false;
   const failures=new Map();
   const allowed=at=>{
@@ -106,7 +106,33 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
           failures.set(book,{count,at:lastObserved+Math.min(300000,30000*2**Math.min(count,4))});
           // The shared worker queue gives interactive requests priority.
           if(result?.httpStatus===503)break;
-        }else failures.delete(book);
+        }else{
+          failures.delete(book);
+          const batch=result.result;
+          if(typeof sendPrivate==='function' && Array.isArray(batch?.messages) && batch.sourceStamp &&
+             Atomics.load(latch,0) && completedAt>=dispatchAt && allowed(completedAt)===day){
+            checkReview();
+            const epoch=noticeAuthorityVersion(),stamp=batch.sourceStamp;
+            for(const type of ['risk','review']){
+              const rows=batch.messages.filter(n=>n.type===type);
+              if(!rows.length || type==='review'&&!Atomics.load(reviewLatch,0))continue;
+              const beforeSend=()=>{
+                try{
+                  const at=clock(),st=fs.statSync(path.join(dir,'research.json'));
+                  if(at<completedAt || allowed(at)!==day || epoch!==noticeAuthorityVersion() ||
+                     [st.dev,st.ino,st.mtimeMs].join('/')!==stamp ||
+                     type==='review'&&!reviewNoticeMatches(review,readReviewNoticeConfiguration(readConfiguration,seenConfigured)))
+                    return {ok:false,why:'研究通知授权或资料已变更'};
+                  return {ok:true};
+                }catch{return {ok:false,why:'研究通知无法核验'};}
+              };
+              if(beforeSend().ok){
+                const text=rows.map(n=>n.title+'\n'+n.text).join('\n');
+                sendPrivate(text,{private:true,beforeSend,...(type==='risk'?{priority:'P0'}:{})});
+              }
+            }
+          }
+        }
         if(!Number.isSafeInteger(completedAt)||completedAt<dispatchAt)break;
       }
       return {scheduled};

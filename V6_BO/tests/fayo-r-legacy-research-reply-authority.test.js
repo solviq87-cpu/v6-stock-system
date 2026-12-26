@@ -42,7 +42,7 @@ function harness(route,change='none',resultOverride){
   path:require('node:path'),__dirname:'/isolated-research-unit',stockObservationOptions:()=>({}),getStockObservationMonitor:()=>null,_stockObservationMonitorError:null,
   roleOf:()=>state.allowed?'edit':null,sessionHeaderToken:()=> 'isolated-editor-token',
   require:path=>path===(id==='public-context'?'./scripts/capture-public-market-context':'./src/server/'+module)?{MAX_REQUEST:710000,[method]:(input,options,permit)=>{state.calls++;state.input=input;state.permit=permit;if(id==='adaptive-latest'){alter();return captured;}return pending;}}:realRequire(path)});
- const editor=source.match(/^function isEditorReq\([^\n]+$/m)[0];
+ const editor=named('authorizedReplica')+'\n'+named('isEditorReq');
  vm.runInContext(editor+'\n'+named('json')+'\n'+named('requireEditor'),context);
  return {state,out,context,privateResult,run:()=>vm.runInContext('(async()=>{'+routeBlock(id)+'})()',context),
   finish:()=>{alter();resolve(captured);}};

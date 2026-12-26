@@ -127,12 +127,12 @@ function createOpportunityRadar({root, clock=Date.now, canWrite=()=>false, activ
     }catch{return {items:items.map(row=>({...row,unread:null,focused:null})),receiver:{status:'unavailable',revision:null,preferences:null,focus:null}};}
   }
   function updateReceiver(actor,payload,visible){
-    if(!canWrite()||!['edit','view'].includes(actor)||!payload||Object.keys(payload).some(k=>!['revision','action','items','preferences','focus'].includes(k)))throw Error('接收状态权限或格式无效');
+    if(!canWrite()||actor!=='edit'||!payload||Object.keys(payload).some(k=>!['revision','action','items','preferences','focus'].includes(k)))throw Error('接收状态权限或格式无效');
     require('../core/research-workspace-store').privateRoot(root,true);
     return require('../core/account-process-lock').withAccountLock(receiverFile,()=>{const data=structuredClone(receiverRead());
       if(payload.revision!==data.revision)throw Object.assign(Error('接收状态已变化，请重新读取'),{statusCode:409});
       const a=data.actors[actor]||={read:{},focus:[],preferences:defaultPreferences()};
-      if(payload.action==='read'){const current=Array.isArray(visible)?visible:view({day:dayOf(clock()),publicOnly:actor!=='edit',actor}).items;
+      if(payload.action==='read'){const current=Array.isArray(visible)?visible:view({day:dayOf(clock()),publicOnly:false,actor}).items;
         if(payload.focus!==undefined||payload.preferences!==undefined||!Array.isArray(payload.items)||!payload.items.length||payload.items.length>100)throw Error('已读范围无效');
         for(const mark of payload.items){const row=current.find(r=>r.rootSignalId===mark?.id);if(!row||mark.version!==row.readVersion)throw Object.assign(Error('观察状态已变化'),{statusCode:409});a.read[row.rootSignalId]=row.readVersion;}
         a.read=Object.fromEntries(Object.entries(a.read).slice(-1200));

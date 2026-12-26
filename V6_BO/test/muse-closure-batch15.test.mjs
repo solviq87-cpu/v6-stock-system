@@ -45,7 +45,7 @@ test('红B致命：权限门面forEach不泄漏、模拟回读不verified、exec
   assert.equal(permissionFor('view', 'GET', '/api/holdings').allow, false);
   WRITE_ROUTE_SET.forEach((v, v2, set) => { try { set.add('/api/paper/evil'); } catch {} });
   assert.equal(permissionFor('edit', 'POST', '/api/paper/evil').allow, false);
-  const auth = createServerAuth({ secret: 'batch15-test-secret-0123456789abcdef-XYZ!' });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: 'batch15-test-secret-0123456789abcdef-XYZ!' });
   const { session } = auth.createSession({ sub: 'u1', role: 'edit' });
   const body = { action: 'add', code: '600000', qty: 100, accountId: 'acc-1' };
   const exec = createWriteExecutor({ store: createMemoryIdempotencyStore(), accountAuthority: async () => true });
@@ -62,7 +62,7 @@ test('红B致命：权限门面forEach不泄漏、模拟回读不verified、exec
   assert.equal(sim.ok, false);
   assert.notEqual(sim.state, 'verified');
   // 降级后缓存会话快照失效
-  auth.setSessionRole(session.sid, 'view');
+  auth.revokeSession(session.sid);
   const demoted = await exec.execute({ session, sessionAuthority: auth.sessionAuthority,
     route: '/api/holdings', body, idempotencyKey: 'key-demote-01',
     apply: async () => ({ ok: true, id: 'h1' }),

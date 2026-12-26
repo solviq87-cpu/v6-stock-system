@@ -4,21 +4,19 @@ const {createPrivateMailboxFixture,createMailboxHttpClient}=require('./helpers/v
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const phone='15500000032';
 
-async function installChannel(server){
+async function checkChannel(server){
   const before=(await server.request('/api/settings/feishu')).body;
-  assert.equal(before.ok,true);assert.equal(before.private.configured,false);
-  const staged=await server.request('/api/settings/feishu','POST',{
-    channel:'private',action:'save',webhook:'https://open.feishu.cn/open-apis/bot/v2/hook/fixture-private-channel',
-    oldPassword:server.password,expectedRevision:before.revision
-  });
-  assert.equal(staged.status,200);assert.equal(staged.body.stage,'awaiting_confirmation');
-  assert.equal(staged.body.gatewayStatus,'accepted');assert.equal(staged.body.private.configured,false);
-  const confirmed=await server.request('/api/settings/feishu','POST',{
-    channel:'private',action:'confirm',ticket:staged.body.pending.ticket,code:server.readCode(),
-    expectedRevision:staged.body.revision
-  });
-  assert.equal(confirmed.status,200);assert.equal(confirmed.body.private.configured,true);
-  return staged.body;
+  assert.equal(before.ok,true);
+  assert.equal(before.private.ownerBound,true);
+  assert.equal(Object.hasOwn(before,'public'),false);
+  for(const channel of ['public','private']){
+    for(const action of ['save','confirm','test','disable']){
+      const denied=await server.request('/api/settings/feishu','POST',{channel,action,expectedRevision:before.revision});
+      assert.equal(denied.status,405);
+    }
+  }
+  assert.deepEqual((await server.request('/api/settings/feishu')).body,before);
+  assert.deepEqual(server.readDeliveries(),[]);
 }
 
 async function acceptedTicket(client,request){
@@ -39,16 +37,16 @@ async function acceptedTicket(client,request){
   return {ticket:issued.ticket,states};
 }
 
-for(const purpose of ['new-device','reset-password'])test(`settings browser mailbox exercises real ${purpose} HTTP, queue, shared gap and grant`,async t=>{
+for(const purpose of ['new-device','reset-password'])test(`settings browser mailbox exercises real ${purpose} HTTP, private queue and single-use grant`,async t=>{
   const server=await createPrivateMailboxFixture({defaultPhone:phone});
   t.after(()=>server.close());
-  await installChannel(server);
+  await checkChannel(server);
   const client=createMailboxHttpClient(server),fp='mailbox-native-device';
   const request=purpose==='new-device'?{purpose,fp,password:server.password}:{purpose,phone};
   const {ticket,states}=await acceptedTicket(client,request);
   const events=server.readDeliveries();
-  assert.deepEqual(events.map(event=>event.kind),['candidate','otp']);
-  assert.ok(events[1].at-events[0].at>=1200,'original shared platform gap covers candidate probe and OTP');
+  assert.deepEqual(events.map(event=>event.kind),['otp']);
+
   // A slow test runner may first observe accepted. Poll the real pending state
   // when present without requiring a particular network/timer arrival order.
   assert.ok(states.every(state=>state==='pending'||state==='accepted'));
@@ -73,24 +71,14 @@ for(const purpose of ['new-device','reset-password'])test(`settings browser mail
   assert.equal((await server.request('/api/lock/status','GET',null,entered.token)).body.role,'edit');
   assert.equal((await server.request('/api/settings/feishu','GET',null,entered.token)).body.private.configured,true);
   t.diagnostic(JSON.stringify({firstObservedStatus:states[0],polls:states.length,
-    actualSharedGapMs:events[1].at-events[0].at,realHttp:true,realGateway:false}));
+    deliveryCount:events.length,realHttp:true,realGateway:false}));
 });
 
-test('authorization code HTTP uses the same private security mailbox and the original five-minute grant',async t=>{
+test('the former viewer grant cannot authorize another identity or send an OTP',async t=>{
   const server=await createPrivateMailboxFixture({defaultPhone:phone});
   t.after(()=>server.close());
-  await installChannel(server);
-  const issued=await server.request('/api/auth/code','POST',{role:'view'});
-  assert.equal(issued.status,200);assert.equal(issued.body.ok,true);
-  assert.equal(issued.body.role,'view');assert.equal(issued.body.expMin,5);
-  assert.match(issued.body.code,/^\d{6}$/);
-  const deadline=Date.now()+5000;
-  while(server.readDeliveries().length<2&&Date.now()<deadline)await pause(50);
-  const events=server.readDeliveries();
-  assert.deepEqual(events.map(event=>event.kind),['candidate','otp']);
-  assert.ok(events[1].at-events[0].at>=1200);
-  assert.equal(server.readCode(),issued.body.code,'the original HTTP grant is the only notified code');
-  assert.equal((await server.request('/api/settings/feishu')).body.private.configured,true);
-  t.diagnostic(JSON.stringify({actualSharedGapMs:events[1].at-events[0].at,
-    originalGrantMinutes:issued.body.expMin,realHttp:true,realGateway:false}));
+  await checkChannel(server);
+  const issued=await server.request('/api/auth/code','POST',{role:'view',confirm:true});
+  assert.notEqual(issued.body.ok,true);
+  assert.deepEqual(server.readDeliveries(),[]);
 });

@@ -14,8 +14,8 @@ test('分类 134 条互斥全覆盖：简单65/中等61/复杂8', () => {
 
 test('423 路由权限：错 method/数组/authenticated=false/会话不一致/自报 executed 拒绝', () => {
   const route = '/api/reference-strategy-stats';
-  // 原反例：现行 dispatch423 仍 partial（缺陷登记，守卫堵死）
-  assert.equal(dispatch423('RT052', { role: 'edit', route, method: 'DELETE' }).state, 'partial');
+  // 保留原编号：RT052 的观看条件已取消，错误方法也不再可达。
+  assert.equal(dispatch423('RT052', { role: 'edit', route, method: 'DELETE' }).state, 'rejected');
   for (const p of [
     { role: 'edit', route, method: 'DELETE' },
     { role: 'edit', route, method: ['GET'] },
@@ -26,7 +26,8 @@ test('423 路由权限：错 method/数组/authenticated=false/会话不一致/�
     { role: 'edit', route: '/api/state', method: 'GET' },
     { role: 'unknown', route, method: 'GET' },
   ]) assert.equal(g.p2bGuard('RT052', p).state, 'rejected', JSON.stringify(p));
-  assert.equal(g.p2bGuard('RT052', { role: 'view', route, method: 'GET' }).state, 'partial');
+  assert.equal(g.p2bGuard('RT052', { role: 'view', route, method: 'GET' }).state, 'rejected');
+  assert.equal(g.p2bGuard('RT052', { role: 'edit', route, method: 'GET' }).state, 'partial');
   // E 类 view 拒绝、edit partial
   assert.equal(g.p2bGuard('RT076', { role: 'view', route: '/api/research/news-evidence', method: 'GET' }).state, 'rejected');
   assert.equal(g.p2bGuard('RT076', { role: 'edit', route: '/api/research/news-evidence', method: 'GET' }).state, 'partial');
@@ -48,7 +49,7 @@ test('mod0912 路由类 14 条：错路由/数组 method 拒绝，对载荷如�
 });
 
 test('C13：仅 role/垃圾 action 不再 executed，证据齐全最高 partial', () => {
-  assert.equal(rt.dispatchBinding('C13', { role: 'view' }).state, 'executed'); // 原反例
+  assert.equal(rt.dispatchBinding('C13', { role: 'view' }).state, 'rejected');
   assert.equal(g.p2bGuard('C13', { role: 'view' }).state, 'rejected');
   assert.equal(g.p2bGuard('C13', { role: 'edit', action: 'delete-everything' }).state, 'rejected');
   assert.equal(g.p2bGuard('C13', { role: 'edit', action: 'logout' }).state, 'rejected');
@@ -98,4 +99,27 @@ test('FD 敏感字段：view 拒绝、edit partial、原值不回显', () => {
   assert.equal(g.p2bGuard('FD087', { role: 'view', code: '123456' }).state, 'rejected');
   assert.equal(g.p2bGuard('FD087', { role: 'edit', code: '123456' }).state, 'partial');
   assert.equal(g.p2bGuard('FD087', { role: 'edit', code: 'abc' }).state, 'rejected');
+});
+
+test('所有者权限映射逐条拒绝旧身份，原共享编号保留但不得重新组装',async()=>{
+  const {buildP2bEntryPayload}=await import('../public/nova/muse-p2b69-contract-wiring.mjs');
+  const {permissionFor,READ_ONLY_ROUTES,WRITE_ROUTES}=rt;
+  for(const [method,paths] of [['GET',READ_ONLY_ROUTES],['POST',WRITE_ROUTES]])for(const route of paths){
+    assert.equal(permissionFor('edit',method,route).allow,true,route);
+    for(const role of ['view','guest','unknown','auto',null])assert.equal(permissionFor(role,method,route).allow,false,route);
+  }
+  for(const id of ['FN056','FN060','SYS25','RT032','RT033']){
+    const spec=g.P2B51_TRUTH_SPEC_BY_ID[id];
+    assert.equal(spec.kind,'retired');assert.deepEqual(spec.pairs,[]);assert.deepEqual(spec.maxRoles,[]);
+    assert.equal(buildP2bEntryPayload(id,{session:{role:'edit',authenticated:true}}).state,'rejected');
+    assert.equal(g.p2bContract(id,{role:'edit',authenticated:true}).state,'rejected');
+  }
+  for(const route of ['/api/lock/pending-approve','/api/lock/pending-list','/api/lock/pending-status','/api/test-push'])
+    for(const method of ['GET','POST'])assert.equal(permissionFor('edit',method,route).allow,false);
+  const owner={role:'edit',action:'authCode',targetRole:'edit',confirm:true};
+  assert.equal(g.p2bContract('FN058',owner).state,'partial');
+  for(const patch of [{targetRole:'view'},{confirm:false}])
+    assert.equal(g.p2bContract('FN058',{...owner,...patch}).state,'rejected');
+  const probe={role:'edit',channelKind:'public',channelId:'original-only',confirm:true,idempotencyKey:'not-for-send'};
+  assert.equal(g.p2bContract('RT103',probe).state,'rejected');
 });

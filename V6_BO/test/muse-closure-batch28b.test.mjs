@@ -18,7 +18,7 @@ import { planWrite, executeWrite, expandedTooLarge }
 
 const SECRET = 'batch28b-secret-0123456789-abcdefghij-klmnop';
 const mk = () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const s = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'] });
   return { auth, s };
 };

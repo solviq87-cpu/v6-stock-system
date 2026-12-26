@@ -6,17 +6,20 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 test('native manual-note HTTP preserves permission, pause and private accepted-versus-receiver boundaries',async t=>{
   const server=await createPrivateMailboxFixture();t.after(()=>server.close());
-  const unavailable=(await server.request('/api/push-note','POST',{text:'尚未配置通道',force:true})).body;
+  const unbound=await createPrivateMailboxFixture({privateRoute:false});t.after(()=>unbound.close());
+  const unavailable=(await unbound.request('/api/push-note','POST',{text:'尚未配置通道',force:true})).body;
   assert.equal(unavailable.ok,false);assert.equal(unavailable.status,'blocked');assert.equal(unavailable.receiverConfirmed,false);
   const viewer=(await server.request('/api/push-note','POST',{text:'只读不能发送'},server.viewerToken)).body;
-  assert.equal(viewer.ok,false);assert.equal(viewer.readOnly,true);
-  const initial=(await server.request('/api/settings/feishu')).body;
-  const stage=(await server.request('/api/settings/feishu','POST',{channel:'private',action:'save',
-    webhook:'https://open.feishu.cn/open-apis/bot/v2/hook/isolated-manual-note',oldPassword:server.password,expectedRevision:initial.revision})).body;
-  assert.equal(stage.stage,'awaiting_confirmation');
-  const saved=(await server.request('/api/settings/feishu','POST',{channel:'private',action:'confirm',
-    ticket:stage.pending.ticket,code:server.readCode(),expectedRevision:stage.revision})).body;
-  assert.equal(saved.stage,'saved');
+  assert.equal(viewer.ok,false);assert.equal(viewer.locked,true);
+  const attempts=server.readDeliveries().length;
+  for(const override of [{public:true},{private:false},{private:'true'},{channel:'public'},{webhook:'retired'},
+    {feishuWebhook:'retired'},{feishuSecWebhook:'override'},{secret:'override'},{receiver:'other'}]){
+    const denied=await server.request('/api/push-note','POST',{text:'拒绝改道',force:true,...override});
+    assert.equal(denied.body.ok,false);assert.match(denied.body.error,/私密/);
+  }
+  assert.equal(server.readDeliveries().length,attempts);
+  const saved=(await server.request('/api/settings/feishu')).body;
+  assert.equal(saved.private.ownerBound,true);
   const off=(await server.request('/api/config','POST',{expectedRevision:saved.revision,investmentAssistant:{enabled:false}})).body;
   assert.equal(off.ok,true);const before=server.readDeliveries().length;
   const paused=(await server.request('/api/push-note','POST',{text:'暂停时不能强制发送',force:true})).body;

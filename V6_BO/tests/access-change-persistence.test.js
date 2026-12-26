@@ -12,11 +12,11 @@ function between(start, next) {
   return source.slice(offset, end);
 }
 const bind = between("function bindPhone(num, boundBy = 'user') {", '// 首次启动默认绑定');
-const change = between("  if (p === '/api/lock/change'", '  // ---------------- 只读设备');
+const change = between("  if (p === '/api/lock/change'", '  // ---------------- 忘记密码');
 const reset = between("  if (p === '/api/lock/reset-pwd'", "  if (p === '/api/lock/bind-phone'");
-const bump = between('function _devGenBump(role) {', 'function mkDeviceToken');
+const bump = between('function _devGen() {', 'function mkDeviceToken');
 const confirm = between('function confirmAccountSetting(', 'function confirmDevice(');
-const saveRestore = between('function saveAccessOrRestore(previousAccess) {', '// ── 双密码体系');
+const saveRestore = between('function saveAccessOrRestore(previousAccess) {', '// ── 所有者会话');
 const hashPwd = (pwd, salt) => crypto.scryptSync(pwd, salt, 32).toString('hex');
 function fixture({ durable = true, initial = undefined } = {}) {
   const account = initial === undefined ? {
@@ -35,14 +35,14 @@ function fixture({ durable = true, initial = undefined } = {}) {
     _otp: new Map([['fixture-ticket', { code: 'fixture-code', reset: true }]]),
     _runtimeMK: '', PWD_MAXLEN: 200, hashPwd,
     saveCount: 0, issued: 0, durableAccount: structuredClone(account),
-    isLocalReq: () => false, roleOf: () => 'edit', clientIp: () => 'fixture-ip', checkToken: () => true,
+    SYSTEM_FP: new Set(), roleOf: () => 'edit', clientIp: () => 'fixture-ip', checkToken: () => true,
     req: { method: 'POST', __tok: 'fixture-editor-token' }, res: {}, p: '/api/lock/change',
-    S: { config: { viewIdleHours: 24 } },
+    S: { config: {} },
   };
-  Object.assign(x, { requireEditor: () => true, isTrustedFeishuEditor: () => true, feishuSecReady: () => false,
+  Object.assign(x, { requireEditor: () => true, isTrustedFeishuEditor: () => true, feishuSecReady: () => true, checkSensitiveOtp: () => true,
     authThrottle: () => 0, authFail() {}, authOk() {}, closeRevokedSseConnections() {},
     _tokens: new Map(), _editSessionDevices: new Map(), _passwordOnlyEditSessions: new Map(),
-    _vtokens: new Map(), _viewSessionDevices: new Map(), invalidateSensitiveOtp: () => x._otp.clear() });
+    invalidateSensitiveOtp: () => x._otp.clear() });
   x.viewStore = () => x.accessSecret?.view || null;
   x.pwdOk = (pwd, role) => {
     const store = role === 'view' ? x.viewStore() : x.accessSecret;
@@ -54,7 +54,7 @@ function fixture({ durable = true, initial = undefined } = {}) {
   vm.createContext(x); vm.runInContext(saveRestore + bump + bind + confirm, x);
   x.change = (role, password = 'fixture-old-edit', newPassword = 'fixture-new-password') => {
     x.body = JSON.stringify({ role, password, newPassword });
-    vm.runInContext('(function(){' + change + '})()', x);
+    vm.runInContext('(function(){const authInput=ownerAuthInput(p,body);if(!authInput)return json(res,{ok:false});' + change + '})()', x);
     return x.result;
   };
   return x;
@@ -85,15 +85,15 @@ test('invalid phone does not mutate account, durable data, or OTP', () => {
   assert.equal(x.bindPhone('12').ok, false); assert.equal(x.saveCount, 0);
   assert.deepEqual(plain(x.accessSecret), before); assert.equal(x._otp.size, 1);
 });
-for (const role of ['edit', 'view']) test('failed ' + role + ' password save restores hash, generation, devices and recovery state', () => {
+test('failed owner password save restores hash, generation, devices and recovery state', () => {
   const x = fixture({ durable: false }), before = plain(x.accessSecret), otp = [...x._otp];
-  assert.equal(x.change(role).ok, false);
+  assert.equal(x.change('edit').ok, false);
   assert.deepEqual(plain(x.accessSecret), before); assert.deepEqual(plain(x.durableAccount), before);
   assert.equal(x.issued, 0); assert.deepEqual([...x._otp], otp);
-  assert.equal(x.pwdOk('fixture-old-' + role, role), true);
-  assert.equal(x.pwdOk('fixture-new-password', role), false);
+  assert.equal(x.pwdOk('fixture-old-edit', 'edit'), true);
+  assert.equal(x.pwdOk('fixture-new-password', 'edit'), false);
 });
-test('successful editor password change keeps recovery phone, revocations, machine key, viewer and policy', () => {
+test('successful editor password change keeps recovery phone, revocations, machine key and policy', () => {
   const x = fixture(), before = plain(x.accessSecret), result = x.change('edit');
   assert.equal(result.ok, true); assert.equal(x.issued, 1); assert.equal(x.accessSecret.gen, before.gen + 1);
   assert.deepEqual(plain(x.accessSecret.devices), {});
@@ -101,20 +101,13 @@ test('successful editor password change keeps recovery phone, revocations, machi
   assert.deepEqual(plain(x.accessSecret), plain(x.durableAccount));
   assert.equal(x.pwdOk('fixture-old-edit', 'edit'), false); assert.equal(x.pwdOk('fixture-new-password', 'edit'), true);
 });
-test('successful viewer password change revokes viewer devices while keeping editor and recovery fields', () => {
-  const x = fixture(), before = plain(x.accessSecret), result = x.change('view');
-  assert.equal(result.ok, true); assert.equal(x.issued, 0); assert.equal(x.accessSecret.view.gen, before.view.gen + 1);
-  assert.deepEqual(plain(x.accessSecret.view.devices), {}); assert.deepEqual(plain(x.accessSecret.view.pending), {});
-  for (const key of Object.keys(before).filter(k => k !== 'view')) assert.deepEqual(plain(x.accessSecret[key]), before[key]);
-  assert.deepEqual(plain(x.accessSecret), plain(x.durableAccount));
-  assert.equal(x.S.config.viewIdleHours, 24);
-  assert.equal(x.pwdOk('fixture-old-view', 'view'), false); assert.equal(x.pwdOk('fixture-new-password', 'view'), true);
-});
-test('unchanged viewer password keeps all devices and generation without a write', () => {
+test('retired password change is denied even with the owner password and prior pending devices', () => {
   const x = fixture(), before = plain(x.accessSecret);
-  const result = x.change('view', 'fixture-old-edit', 'fixture-old-view');
-  assert.equal(result.ok, true); assert.equal(result.unchanged, true); assert.equal(x.saveCount, 0);
-  assert.deepEqual(plain(x.accessSecret), before);
+  for (const newPassword of ['fixture-new-password','fixture-old-view']) {
+    assert.equal(x.change('view','fixture-old-edit',newPassword).ok,false);
+    assert.equal(x.saveCount,0); assert.equal(x.issued,0);
+    assert.deepEqual(plain(x.accessSecret),before);
+  }
 });
 test('wrong editor password cannot mutate or persist account', () => {
   const x = fixture(), before = plain(x.accessSecret);

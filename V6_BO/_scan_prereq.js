@@ -18,7 +18,7 @@ function stripComments(src) {
   }).join('\n');
 }
 
-const PROD = ['server.js', 'holdings.js', 'analysis.js', 'em.js', 'learnall.js', 'ztpre.js', 'bazi.js', 'nextplan.js', 'myrules.js', 'logic.js', 'mailer.js']
+const PROD = ['server.js', 'holdings.js', 'analysis.js', 'em.js', 'learnall.js', 'ztpre.js', 'bazi.js', 'nextplan.js', 'myrules.js', 'logic.js']
   .filter(f => fs.existsSync(path.join(ROOT, f)));
 const src = {};
 for (const f of PROD) src[f] = stripComments(fs.readFileSync(path.join(ROOT, f), 'utf8'));

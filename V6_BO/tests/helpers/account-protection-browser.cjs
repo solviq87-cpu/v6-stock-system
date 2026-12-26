@@ -17,7 +17,7 @@ async function checkAccountProtection({browser,output}){
    finally{if(prior===undefined)delete process.env.V6_ORDER_ACCOUNTS_DIR;else process.env.V6_ORDER_ACCOUNTS_DIR=prior;}
    fs.writeFileSync(file,bytes);
    const origin='http://127.0.0.1:'+fixture.port;
-   const viewIdentity=await fixture.request('/api/lock/status','GET',null,fixture.viewerToken);assert.equal(viewIdentity.body.role,'view','negative control is a real approved view identity');
+   const viewIdentity=await fixture.request('/api/lock/status','GET',null,fixture.viewerToken);assert.equal(viewIdentity.body.role,null,'retired viewer cannot get a current session');
    for(const width of [1440,390]){
     const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'}),requests=[],writes=[],errors=[],external=[];
     await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(external.push(new URL(r.request().url()).origin),r.abort()));
@@ -68,7 +68,7 @@ async function checkAccountProtection({browser,output}){
     const deniedRisk=await fixture.request('/api/research/risk-center?advanced=1','GET',null,token);assert.notEqual(deniedRisk.body?.ok,true);assert.equal(deniedRisk.body?.result,undefined);
    }
    const context=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},fixture.viewerToken);
-   const page=await context.newPage();await page.goto(origin+'/nova/index.html#/assets/authority');await page.getByText('这是你的私人工作区',{exact:true}).waitFor();assert.equal(await page.locator('[data-authority-reconciliation]').count(),0);assert.doesNotMatch(await page.locator('.fy-main').innerText(),/98,955|cent-rights|权益结算现金与成本金额/);await context.close();
+   const page=await context.newPage();await page.goto(origin+'/nova/index.html#/assets/authority');await page.locator('.fy-gate input[name=password]').waitFor();assert.equal(await page.locator('[data-authority-reconciliation]').count(),0);assert.doesNotMatch(await page.locator('body').innerText(),/98,955|cent-rights|权益结算现金与成本金额/);await context.close();
    assert.deepEqual(fs.readFileSync(file),bytes);
   }finally{await fixture?.close();fs.rmSync(root,{recursive:true,force:true});}
  }

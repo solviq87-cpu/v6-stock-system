@@ -22,13 +22,13 @@ const SECRET = 'batch26b-secret-0123456789-abcdefghij-klmnop';
 const BODY = { action: 'add', code: '600000', qty: 100, accountId: 'A' };
 const BACK = { ok: true, items: [{ id: 'h1', code: '600000', qty: 100, accountId: 'A', action: 'add' }] };
 const mk = (opts = {}) => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const s = auth.createSession({ sub: 'u1', role: 'edit', accountIds: ['A'], ...opts });
   return { auth, s };
 };
 
 test('26b-H1 route String 对象不绕账户归属/receiver-read/paper 守卫', async () => {
-  const auth = createServerAuth({ secret: SECRET });
+  const auth = createServerAuth({ ownerSubject: 'u1', secret: SECRET });
   const s = auth.createSession({ sub: 'u1', role: 'edit' }); // 无 accountIds
   const ex = createWriteExecutor({ sessionAuthority: auth.sessionAuthority });
   let applied = 0;

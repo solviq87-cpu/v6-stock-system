@@ -364,7 +364,8 @@ test('pool 08 and mobile project the same bounded move cache without advancing t
  assert.deepEqual(state.items,all.items);
  assert.equal(state.stockSnapshotVersion,first.stockSnapshotVersion);
  assert.equal(state.validThrough,first.asOf+14000);
- const mobile=(await f.request('/api/mobile-digest','GET',null,f.viewerToken)).body.abMove;
+ assert.equal((await f.request('/api/mobile-digest','GET',null,f.viewerToken)).status,403);
+ const mobile=(await f.request('/api/mobile-digest')).body.abMove;
  assert.equal(mobile.count,3);
  assert.equal(mobile.validThrough,first.validThrough);
  assert.ok(first.barsVersion>0);
@@ -469,8 +470,7 @@ test('archive-only GET after reopening never starts a new scan and preserves vie
   assert.equal(editor.body.marketFrozen,true,path);
   assert.match(editor.headers['cache-control'],/no-store/);
   const viewer=await f.request(url,'GET',null,f.viewerToken);
-  if(['shortline','preseal','wash-trend'].includes(path))assert.ok(viewer.status===403||viewer.body.locked,path);
-  else assert.equal(viewer.body.freezeUnavailable,true,path);
+  assert.equal(viewer.status,403,path);assert.equal(viewer.body.items,undefined);
  }
  assert.equal((await f.request('/api/v6/matches')).body.status,'not-ready');
 });
@@ -676,10 +676,11 @@ test('four pool POST actions require edit and reject ambiguous limits before inv
   const url='/api/'+name;
   const denied=await f.request(url,'POST',{},f.viewerToken);
   assert.equal(denied.body.locked,true,name);
-  assert.equal(denied.body.readOnly,true,name);
+  assert.equal(denied.status,403,name);
   assert.equal(denied.body.items,undefined);
   const archived=(await f.request(url+'?archiveOnly=1','GET',null,f.viewerToken)).body;
-  assert.equal(name==='wash-trend'?archived.locked:archived.freezeUnavailable,true,name);
+  assert.equal(archived.locked,true,name);assert.equal(archived.items,undefined);
+  assert.equal((await f.request(url+'?archiveOnly=1')).body.freezeUnavailable,true,name);
   for(const query of ['max=x','max=1.5','max=0','max=-1','max=5&max=2','max=1e2','archiveOnly=1']){
    const r=await f.request(url+'?'+query,'POST',{});
    assert.equal(r.status,400,name+query);

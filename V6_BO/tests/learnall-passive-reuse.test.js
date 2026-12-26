@@ -154,7 +154,7 @@ test('protected original learning HTTP waits for completion and preserves the un
   const second=await ingest(before+2);
   assert.deepEqual(fs.readFileSync(file),bytes);assert.equal(second.n,first.n);assert.equal(second.updatedAt,first.updatedAt);
   const denied=await service.request('/api/learnall-ingest','POST',{},service.viewerToken);
-  assert.equal(denied.body.ok,false);assert.equal(denied.body.locked,true);assert.equal(denied.body.readOnly,true);
+  assert.equal(denied.body.ok,false);assert.equal(denied.body.locked,true);assert.equal(denied.status,403);
   assert.deepEqual(fs.readFileSync(file),bytes);
   let snapshot;
   for(let i=0;i<250;i++){snapshot=(await service.request('/api/state')).body;if(snapshot.pushLogRevision?.revision>0)break;await new Promise(resolve=>setTimeout(resolve,20));}

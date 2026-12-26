@@ -30,7 +30,7 @@ function span(sig) {
 }
 
 // ── ① isRevoked / inDeviceGrace 真跑（注入 accessSecret 与 devDigest）────────
-const codeRev = 'const _revokedBag = () => (accessSecret.revoked = accessSecret.revoked || {});\n'
+const codeRev = 'const DEVICE_GRACE_MS=86400000;const _revokedBag = () => (accessSecret.revoked = accessSecret.revoked || {});\n'
   + span('const isRevoked = t =>') + '\n'
   + span('function inDeviceGrace(digest)') + '\n'
   + 'return { isRevoked, inDeviceGrace };';
@@ -68,97 +68,50 @@ ok('compactDeviceRegistry 同 fp 去重 → 写 graceUntil（启动清理不该�
   /reason: '启动清理:同fp去重[^']*'[^}]*graceUntil: Date\.now\(\) \+ DEVICE_GRACE_MS/.test(compactB));
 ok('DEVICE_GRACE_MS = 24 小时（不是分钟也不是 7 天）', /const DEVICE_GRACE_MS = 24 \* 3600000;/.test(SRC));
 const touchB = span('function touchDevice(t, role, ip)');
-ok('touchDevice 宽限期内不补占位（否则台账凭空多一条马上消失的幽灵）',
-  /if \(inDeviceGrace\(d\)\) return;/.test(touchB));
-// ⛔ 顺序也有语义：判据必须排在「清同 IP 旧占位」之前。
-//    写成先清后 return 的话，一条宽限中的令牌来一次请求就会白掉同 IP 的另一条占位。
-{
-  const iG = touchB.indexOf('if (inDeviceGrace(d)) return;');
-  const iC = touchB.indexOf('for (const k of Object.keys(bag))');
-  ok('宽限判据排在「清同 IP 旧占位」之前（先清后 return 会白掉一条）', iG > 0 && iC > iG);
-}
-// 真跑：宽限令牌不动台账，普通令牌照旧清旧占位并补一条（对照组）
-{
-  const gSrc = span('function inDeviceGrace(digest)');
-  const mkTd = (acc) => new Function('accessSecret', 'viewStore', 'devDigest', 'saveAccess', '_devTouch',
-    gSrc + '\n' + touchB + '\nreturn touchDevice;')(acc, () => null, (s) => 'D:' + s, () => {}, new Map());
-  const mkAcc = (revoked) => ({
-    devices: { OLD: { name: '已授权设备（自动恢复）', ip: '1.1.1.1', role: 'edit', ts: Date.now(), restored: true } },
-    revoked: revoked || {},
-  });
-  const a1 = mkAcc({ 'D:g1': { reason: '同fp重签', graceUntil: Date.now() + 3600000 } });
-  mkTd(a1)('g1', 'edit', '1.1.1.1');
-  ok('真跑·宽限中的令牌：不建占位', !a1.devices['D:g1']);
-  ok('真跑·宽限中的令牌：同 IP 旧占位不动（连清理都不该做）', !!a1.devices.OLD);
-  const a2 = mkAcc({});
-  mkTd(a2)('t2', 'edit', '1.1.1.1');
-  ok('真跑·普通令牌：照常清旧占位并补一条（对照组，证明上面两条不是"什么都不做"）',
-    !a2.devices.OLD && !!a2.devices['D:t2']);
-}
+const mkTouch = acc => new Function('accessSecret', 'devDigest', 'saveAccessOrRestore', '_devTouch',
+  touchB+'\nreturn touchDevice;')(acc, t => 'D:'+t, () => true, new Map());
+const records={devices:{'D:active':{role:'edit',fp:'desktop',ts:1}}};
+const touch=mkTouch(records);
+touch('missing','edit','127.0.0.1');
+touch('retired','view','127.0.0.1');
+ok('已删除的旧凭据和旧角色都不能凭访问新建占位',Object.keys(records.devices).length===1);
+touch('active','edit','127.0.0.1');
+ok('已登记的所有者设备仍能刷新时间',records.devices['D:active'].ts>1);
+for (const value of ['Infinity', Infinity, NOW+86400001*2, String(NOW+3600000)])
+  ok('异常宽限期限一律按永久撤销',withBag({'D:t1':{graceUntil:value}}).isRevoked('t1'));
 
+// Exercise the actual token family, HMAC and ledger validation together.
+const crypto=require('node:crypto'), key=crypto.randomBytes(32);
+const digest=t=>crypto.createHash('sha256').update(t).digest('hex');
+const hmac=t=>crypto.createHmac('sha256',key).update(t).digest('hex');
+const ledger={devices:{current:{role:'edit',fp:'desktop'}},revoked:{},gen:0};
+const runtime=new Function('accessSecret','devDigest','_hmac','hasDev','SYSTEM_FP','crypto',
+  'const DEVICE_GRACE_MS=86400000;\n'+[
+    'const isRevoked = t =>','function inDeviceGrace(digest)','function _devGen()',
+    'function mkDeviceToken(role)','function verifyDeviceToken(t)','function authorizedDevice(t)'
+  ].map(span).join('\n')+'\nreturn {authorizedDevice,mkDeviceToken};')(
+  ledger,digest,hmac,()=>true,new Set(require('./src/core/maintenance-fingerprints')),crypto);
+const old=runtime.mkDeviceToken('edit'),oldKey=digest(old);
+const same={fp:'desktop',graceUntil:Date.now()+60000};
+ledger.revoked[oldKey]={...same};
+ok('旧格式无角色宽限仅允许同世代签名所有者与当前登记设备共存',!!runtime.authorizedDevice(old));
+ledger.revoked[oldKey].role='view';
+ok('同指纹但明确为旧角色的记录不可用',!runtime.authorizedDevice(old));
+ledger.revoked[oldKey].role='edit';
+const viewerBody='v0_'+crypto.randomBytes(32).toString('hex');
+const viewer=viewerBody+'.'+hmac(viewerBody).slice(0,24);
+ledger.revoked[digest(viewer)]={...same};
+ok('即使签名有效、同指纹且在宽限期，原只读令牌仍不可用',!runtime.authorizedDevice(viewer));
+ledger.devices.current.role='view';
+ok('只读替代记录不能延续签名令牌',!runtime.authorizedDevice(old));
+ledger.devices.current.role='edit';ledger.gen++;
+ok('更新凭据世代立即令旧签名失效',!runtime.authorizedDevice(old));
+ledger.gen--;ledger.revoked[oldKey]=Date.now();
+ok('手工撤销立即失效',!runtime.authorizedDevice(old));
 const revokeB = span("if (p === '/api/lock/revoke' && req.method === 'POST')");
-ok('人工撤销路径可定位', revokeB.length > 300);
-ok('⛔ 人工撤销不宽限（收回权限必须当场生效）', !/graceUntil/.test(revokeB));
-const devB = span("if (p === '/api/lock/devices' && req.method === 'POST')");
-ok('一键清理路径可定位', devB.length > 300);
-ok('⛔ 一键清理（prune）不宽限', !/graceUntil/.test(devB));
-const expB = span('function expireIdleViewDevices(now, opts)');
-ok('⛔ 只读空闲过期不宽限（那是策略清理，不是重登）', !/graceUntil/.test(expB));
-
-// ── ③ 「还剩几个交易日」纯函数真跑 ────────────────────────────────────
-const tdlSrc = span('function tradeDaysLeft(fromTs, now, budgetMs, tradeFn)');
-const timSrc = span('function tradeIdleMs(fromTs, now, tradeFn)');
-ok('tradeIdleMs / tradeDaysLeft 可定位', timSrc.length > 300 && tdlSrc.length > 200, timSrc.length + '/' + tdlSrc.length);
-// ⛔ 沙箱必须把被调用的兄弟函数一起注入：tradeDaysLeft 第一行就是
-//    `Number(budgetMs) - tradeIdleMs(fromTs, now, toTrade)`，只注入本体 → new Function 里
-//    ReferenceError → 整套件当场崩。（dz 轮同款：守门沙箱新符号必须注入）
-//    tradeIdleMs / tradeDaysLeft 内部都用 `tradeFn || isTradeDay` 兜底，所以再把 isTradeDay 注入成形参，
-//    默认分支就能真跑；显式传 tradeFn 的用例照旧走形参。
-// ⛔ 这里注入的 isTradeDay 是"只认周末"的替身（不查法定假日表），只为把算术钉死 ——
-//    真节假日表由 server.js 自己的 _test_trade_idle / _test_next_trade_day 覆盖，别重复造第二份日历。
-const weekendClosed = (d) => { const w = d.getDay(); return w !== 0 && w !== 6; };
-const tradeDaysLeft = new Function('isTradeDay', timSrc + '\n' + tdlSrc + '\nreturn tradeDaysLeft;')(weekendClosed);
-ok('两个函数默认口径都是 isTradeDay（不是自然日）—— 面板说"还剩 N 个交易日"必须与清理同尺',
-  /const toTrade = tradeFn \|\| isTradeDay;/.test(tdlSrc)
-  && /const toTrade = tradeFn \|\| isTradeDay;/.test(timSrc)
-  && /- tradeIdleMs\(fromTs, now, toTrade\)/.test(tdlSrc));
-const DAY = 86400000;
-const allTrade = () => true;
-const noTrade = () => false;
-// 用纯粹的「每天都开市」口径把算术本身钉死
-const T0 = new Date(2026, 9, 1, 9, 30).getTime();   // 2026-10-01 09:30 本地
-ok('预算已耗尽 → 0（不是负数）', tradeDaysLeft(T0, T0 + 30 * 3600000, 24 * 3600000, allTrade) === 0);
-ok('刚用过 0 小时、预算 24h → 约 1 个交易日',
-  tradeDaysLeft(T0, T0, 24 * 3600000, allTrade) === 1, String(tradeDaysLeft(T0, T0, 24 * 3600000, allTrade)));
-ok('用了 12 小时、预算 24h → 还剩 1 个交易日',
-  tradeDaysLeft(T0, T0 + 12 * 3600000, 24 * 3600000, allTrade) === 1);
-ok('预算 72h、刚用过 → 3 个交易日（按整日累计）',
-  tradeDaysLeft(T0, T0, 72 * 3600000, allTrade) === 3);
-ok('一天都不开市 → 0（不会算出无穷大，也不会死循环）',
-  tradeDaysLeft(T0, T0, 24 * 3600000, noTrade) === 0,
-  String(tradeDaysLeft(T0, T0, 24 * 3600000, noTrade)));
-ok('判不出（tradeFn 抛错）不算崩：一律按非交易日，返回 0',
-  tradeDaysLeft(T0, T0, 24 * 3600000, () => { throw new Error('x'); }) === 0);
-// 真实口径：2026-10-17 是周六 → 从今天起算的下一个交易日是 10-19（周一）
-{
-  const sat = new Date(2026, 9, 17, 12, 0).getTime();
-  const real = tradeDaysLeft(sat, sat, 24 * 3600000);
-  ok('真实日历：周六起算 24h 预算只数到下一个交易日（≥1）', real >= 1 && real <= 2, String(real));
-}
-
-// ── ④ 接口给面板的「剩 N 个交易日」字段 ────────────────────────────────
-const devGetB = span("if (p === '/api/lock/devices' && req.method === 'GET')");
-ok('/api/lock/devices 可定位', devGetB.length > 300);
-ok('只读设备下发 idleLeftDays（前端不自己算天数，避免两套口径）',
-  /it\.idleLeftDays = tradeDaysLeft\(/.test(devGetB));
-ok('口径与清理一致：走 viewIdleMs() 而不是写死 24',
-  /viewIdleMs\(\)/.test(devGetB) && /tradeDaysLeft\(it\.ts, Date\.now\(\), _im\)/.test(devGetB));
-
-// ── ⑤ 前端必须真的显示这个字段 ──────────────────────────────────────────
-const HTML = fs.readFileSync(path.join(__dirname, 'public/index.html'), 'utf8');
-ok('前端渲染只读设备的「约 N 个交易日后自动清理」', /约 \$\{d\.idleLeftDays\} 个交易日后自动清理/.test(HTML));
-ok('前端对已超期设备显式标红（不是静默显示 0 天）', /已超期，下次清理即移除/.test(HTML));
-ok('前端不自己算天数（只消费后端字段）', !/tradeDaysLeft/.test(HTML));
-
+ok('明确撤销同时清理同指纹的历史宽限',revokeB.includes('rev[key] = Date.now()'));
+const pruneB = span("if (p === '/api/lock/devices' && req.method === 'POST')");
+ok('主动清理同时终止对应设备的历史宽限',pruneB.includes('prunedFingerprints.has(item.fp)'));
+ok('原只读设备过期与自动清理字段已退役',!/viewIdleMs|idleLeftDays|tradeDaysLeft/.test(SRC));
 console.log(`[device_grace] ${pass} 通过 / ${fail} 失败`);
-process.exit(fail ? 1 : 0);
+process.exitCode=fail?1:0;

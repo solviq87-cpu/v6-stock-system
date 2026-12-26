@@ -238,11 +238,11 @@ export function assistantCardRows(facts, history) {
 // C34 受控源码：只呈现授权清单计数与按需说明，绝不开卡拉 source-all 全量。
 export function sourceAuthRows(role, count) {
   return [
-    ["源码权限", role === "view" ? "只读身份受限" :
+    ["源码权限", role !== "edit" ? "所有者身份待核验" :
       count === null || count === undefined ? "授权范围" + UNJUDGED :
-      "编辑可选 " + count + " 个文件"],
+      "所有者可选 " + count + " 个文件"],
     ["读取范围", "仅核对授权清单，未读取文件内容；全量源码汇总（source-all）不在开卡时拉取"],
-    ["按需读取", "单文件读取/下载/保存请到编辑工作区（settings/source）逐文件操作并回读"],
+    ["按需读取", "单文件读取/下载/保存请到源码管理（settings/source）逐文件操作并回读"],
   ];
 }
 
@@ -372,7 +372,7 @@ export function scanStatusRows(state) {
     line("趋势扫描 trend-scan", s.trendScan, s.trendScanProg, s.trendScanBasis),
     line("连续收涨 steady-up", s.steadyUp, s.steadyUpProg, s.steadyUpBasis),
     line("涨停前形态 ztpre", s.ztPre, s.ztPreProg, s.ztPreBasis),
-    ["扫描触发", "手动触发为编辑身份 POST（trend-scan / steady-up / ztpre）；只读身份禁用，请到编辑工作区触发。scan-now 为巡检自检、可能发送自检消息，不作普通扫描按钮"],
+    ["扫描触发", "所有者可在工作区手动触发扫描（trend-scan / steady-up / ztpre）。scan-now 为巡检自检、可能发送自检消息，不作普通扫描按钮"],
   ];
 }
 

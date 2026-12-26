@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Explicitly authenticated /api/records HTTP adapter for the isolated CAS store.
- * This is not installed in the existing V6 server and cannot run on static WorkBuddy hosting.
+ * The optional V6 route injects owner authentication. Static hosting cannot serve it.
  * Caller MUST inject actual device-session authorization and same-origin policy.
  */
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
@@ -32,7 +32,7 @@ function createCloudRecordsHttpHandler({store,authenticate,sameOrigin,maxBytes=M
   if(!token)return fail(res,401,'LOGIN_REQUIRED');
   let role;
   try{role=await authenticate(token,req);}catch{return fail(res,401,'LOGIN_REQUIRED');}
-  if(role!=='edit')return fail(res,role==='view'?403:401,role==='view'?'READ_ONLY':'LOGIN_REQUIRED');
+  if(role!=='edit')return role ? fail(res,403,'OWNER_REQUIRED') : fail(res,401,'LOGIN_REQUIRED');
   if(receiptRoute){
    try{
     const detail=store.receipt(receiptRoute[1]);

@@ -1,7 +1,7 @@
 "use strict";
 // ============================================================
 // ✅ 发布后独立复核模块 _post_publish_check.js（2026-10-27）
-// 发布上线标记 published 后自动触发：线上 appVer/pushRole/世代/副本心跳核验。
+// 发布上线标记 published 后自动触发：线上 appVer/pushRole/登录门禁/副本心跳核验。
 // ============================================================
 const https = require("https");
 const tracker = require("./_change_tracker.js");
@@ -11,7 +11,7 @@ const ONLINE = "https://quant-dashboard-77614.app.workbuddy.host";
 
 function getLocalToken() {
   try {
-    const cfg = require("C:\\Users\\28957\\WorkBuddy\\2026-09-25-13-40-58\\stock-dashboard\\config.json");
+    const cfg = require("./config.json");
     return (cfg.syncUpstream && cfg.syncUpstream.token) || "";
   } catch (e) {
     return "";
@@ -23,7 +23,7 @@ function fetchJson(url, opts = {}) {
     const u = new URL(url);
     const mod = u.protocol === "https:" ? https : require("http");
     const headers = { "Accept": "application/json", "Connection": "close" };
-    if (opts.token) headers["Cookie"] = "qd_device=" + encodeURIComponent(opts.token);
+    if (opts.token) headers["X-QD-Token"] = opts.token;
     const req = mod.request({
       hostname: u.hostname, port: u.port || undefined, path: u.pathname + u.search,
       method: opts.method || "GET", timeout: opts.timeout || 20000, headers
@@ -32,8 +32,8 @@ function fetchJson(url, opts = {}) {
       res.setEncoding("utf8");
       res.on("data", chunk => data += chunk);
       res.on("end", () => {
-        try { resolve(JSON.parse(data)); }
-        catch (e) { reject(new Error("JSON解析失败: " + data.slice(0, 200))); }
+        try { resolve({status:res.statusCode,body:JSON.parse(data)}); }
+        catch (e) { reject(new Error("复核响应格式错误")); }
       });
     });
     req.on("error", reject);
@@ -47,32 +47,34 @@ async function checkRelease(version) {
   const result = { version, checks: [], ok: false, at: new Date().toISOString() };
   const token = getLocalToken();
 
-  // ① /api/lock/status：版本号、推送角色、世代
+  // ① /api/lock/status：版本号、推送角色与所有者登录门禁
   try {
-    const st = await fetchJson(ONLINE + "/api/lock/status?token=" + encodeURIComponent(token));
+    const {status,body:st} = await fetchJson(ONLINE + "/api/lock/status");
     result.checks.push({ name: "appVer", ok: st.appVer === version, expected: version, actual: st.appVer });
     result.checks.push({ name: "pushRole", ok: st.pushRole === "primary", expected: "primary", actual: st.pushRole });
-    result.checks.push({ name: "devGen", ok: (st.gen || 0) > 0, actual: st.gen });
-    result.checks.push({ name: "viewGen", ok: (st.viewGen || 0) > 0, actual: st.viewGen });
+    result.checks.push({ name: "ownerGate", ok: status===200 && st.hasPassword===true &&
+      st.role===null && !("gen" in st) && !("viewGen" in st) });
   } catch (e) {
     result.checks.push({ name: "lock/status", ok: false, error: e.message });
     return result;
   }
 
-  // ② 实例存活：/api/state 能通（轻量）
-  try {
-    await fetchJson(ONLINE + "/api/state");
-    result.checks.push({ name: "stateAlive", ok: true });
-  } catch (e) {
-    result.checks.push({ name: "stateAlive", ok: false, error: e.message });
+  // 维护凭据仅允许专属接口。拒绝普通业务访问是复核的一部分。
+  if (!token) {
+    result.checks.push({ name: "replicaCredential", ok: false });
+    return result;
   }
-
-  // ③ 副本心跳链路：POST /api/heartbeat?role=replica 必须返回 ok
   try {
-    const hb = await fetchJson(ONLINE + "/api/heartbeat?role=replica", { method: "POST" });
-    result.checks.push({ name: "replicaHeartbeat", ok: hb.ok === true });
-  } catch (e) {
-    result.checks.push({ name: "replicaHeartbeat", ok: false, error: e.message });
+    const probe = await fetchJson(ONLINE + "/api/state", {token});
+    result.checks.push({ name:"maintenanceIsolation", ok:probe.status===403 && probe.body.locked===true });
+  } catch {
+    result.checks.push({ name:"maintenanceIsolation", ok:false });
+  }
+  try {
+    const hb = await fetchJson(ONLINE + "/api/heartbeat?role=replica", {token});
+    result.checks.push({ name:"replicaHeartbeat", ok:hb.status===200 && hb.body.ok===true });
+  } catch {
+    result.checks.push({ name:"replicaHeartbeat", ok:false });
   }
 
   result.ok = result.checks.every(c => c.ok);
