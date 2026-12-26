@@ -567,9 +567,9 @@ export function pushPolicySnapshot(data){
   const {revision,writable,preferences:a}=config(data);
   const settings={},ranges={},lines=[];
   const flag=v=>v?'开':'关';
-  for(const key of ['auctionPreview','quietStart','quietEnd','viewIdleHours','digestSilent']){
+  for(const key of ['auctionPreview','quietStart','quietEnd','digestSilent']){
     const s=data.cfgSet?.[key],v=s?.value;
-    if(!s?.label||!(key==='viewIdleHours'?count(v):key.startsWith('quiet')?time(v):typeof v==='boolean'))
+    if(!s?.label||!(key.startsWith('quiet')?time(v):typeof v==='boolean'))
       throw Error('服务端开关不完整');
     settings[key]=v;
     lines.push(s.label+' '+(typeof v==='boolean'?flag(v):v));

@@ -12896,7 +12896,14 @@ function feishuProbe(id, secret, text, _https, beforeSend) {
 // 教训：以前失败只在流水里留一串 code=9499 too many request，用户看着一脸茫然，
 //       要么以为自己手机坏了，要么反复重发把限流搞得更严重。现在必须给出可执行的下一步。
 function feishuErrTip(msg) {
-  return /结果未知/.test(String(msg)) ? '送达结果未知，请核对原回执。' : '请在安全部署环境核对私密通道、签名及限频状态。';
+  // Classify only. A gateway message may contain credential or payload data.
+  const m=String(msg||'');
+  if(/结果未知|超时|timeout|ETIMEDOUT/i.test(m))return '超时或送达结果未知，请核对原回执，不自动重发。';
+  if(/HTTP 429\b|code=11232\b|too many request/i.test(m))return '私密机器人限频，本条未获受理，不自动重发。';
+  if(/code=9499\b/.test(m))return '网关拒绝了请求参数，请核对消息格式。';
+  if(/code=19021\b|签名|signature/i.test(m))return '签名校验失败，请在安全部署环境核对签名配置和时钟。';
+  if(/not exist|不存在|已删除|解散/i.test(m))return '请在安全部署环境核对私密机器人是否有效及本人绑定。';
+  return '请在安全部署环境核对私密通道和本人绑定，保留原回执。';
 }
 
 // No automatic replay on a rejection or an uncertain result.
@@ -26395,13 +26402,7 @@ function handle(req, res, u, body) {
       scope:'original-log-and-dispatch-evidence',receiverDeliveryCertified:false}},req);
   }
   if (p === '/api/test-push' && req.method === 'POST') {
-    // 手动自检：飞书/邮箱通道 + SSE 实时刷新通道是否都通（force=true 跳过夜间静默）
-    // 属于"发消息"操作，只读账号不能用，避免被看的人刷屏
-    // ⛔ 2026-10-03 改（用户：飞书通道不太好）：以前这里 pushAll 一把梭后就回 {ok:true}，
-    //    而 pushAll 是"丢进异步队列就返回"，拿不到飞书真实回包 —— 于是
-    //    机器人被删 / 群解散 / 签名错 / 9499 限频 全都表现为"发送成功"，用户点了自检、
-    //    手机上却什么都没有，还以为是自己手机坏了。
-    //    → 仅返回已分类的网关结果，不保留响应正文。
+    // 仅本人私密自检。网关受理不代表实际收到，响应正文不进入日志。
     res.setHeader('Cache-Control','private, no-store');
     const selTok=req.__tok;
     if (!requireEditor(res, selTok, req)) return;
@@ -26438,24 +26439,21 @@ function handle(req, res, u, body) {
   // 之前只有一个 /api/test-push，文案写死成"推送通道自检"，发完版没法告诉手机端改了什么，
   // 2026-10-02 补这个口子：title + text 自定，force 跳过夜间静默（发版常在凌晨）。
   if (p === '/api/push-note' && req.method === 'POST') {
-    let nTok = '', text = '', title = '📢 通知', nForce = false;
-    try {
-      const b = JSON.parse(body || '{}');
-      // ⛔ 2026-10-06 补：这条是直接推到手机的，正文长度外部完全可控。
-      //    不设上限的话一条几 MB 的 text 会原样进推送通道（飞书单条消息有长度上限，
-      //    超了就是整条发不出去，而接口已经回了 ok:true），顺带还会挤掉队列里的其它推送。
-      nTok = b.token || ''; text = String(b.text || '').slice(0, 4000); title = String(b.title || title).slice(0, 40);
-      if (!b || typeof b!=='object' || Array.isArray(b) || Object.keys(b).some(k=>!['title','text','force','token','private'].includes(k)) ||
-          Object.hasOwn(b,'private')&&b.private!==true)
-        return json(res,{ok:false,error:'仅允许本人私密通知'});
-      // ⛔⛔ 2026-10-28 改（用户：夜间别吵）：force 以前写死 true = 无条件穿透夜间静默，
-      //    结果收箱器每 15 分钟一条通知，2026-10-28 00:39-08:23 静默窗内实测外发 24 条。
-      //    → 默认 false（静默窗内只进面板流水不外发），确实需要穿透的调用方显式传 force:true。
-      //    发布回执走的不是这个接口（server.js 内直调 pushAll），不受影响。
-      nForce = b.force === true;
-    } catch {}
-    if (!nTok) nTok = (u.searchParams && u.searchParams.get('token')) || '';
+    const nTok = req.__tok;
     if (!requireEditor(res, nTok, req)) return;
+    let b;
+    try { b = JSON.parse(body || '{}'); } catch {}
+    if (!b || typeof b!=='object' || Array.isArray(b) ||
+        [...u.searchParams.keys()].some(key=>key!=='token') ||
+        Object.keys(b).some(k=>!['title','text','force','token','private'].includes(k)) ||
+        Object.hasOwn(b,'token')&&b.token!==nTok ||
+        Object.hasOwn(b,'private')&&b.private!==true ||
+        Object.hasOwn(b,'force')&&typeof b.force!=='boolean' ||
+        Object.hasOwn(b,'title')&&typeof b.title!=='string' || typeof b.text!=='string')
+      return json(res,{ok:false,error:'仅允许本人私密通知，请检查请求参数'});
+    const text=b.text.slice(0,4000), title=(b.title||'📢 通知').slice(0,40);
+    // 只有明确要求的手动通知可穿透静默时段，仍需核对总开关和会话。
+    const nForce=b.force===true;
     if (!text.trim()) return json(res, { ok: false, error: 'text 不能为空' });
     // The editor explicitly approves this original note, not an automatic
     // assistant classification. Overall pause and the original quiet gate

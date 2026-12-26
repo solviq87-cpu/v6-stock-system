@@ -1,11 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import delivery from '../../core/notification-delivery-view.js';
 import workspace from '../../core/research-workspace-store.js';
 import locks from '../../core/account-process-lock.js';
 import files from '../../core/market-data-center.js';
 import {settingsAt} from '../../core/shortline/settings.mjs';
 import {buildReview} from '../../core/shortline/review.mjs';
 import {learningSnapshot} from '../../core/shortline/learning.mjs';
+const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(value);
+const safeDay=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value);
 const dayClock=t=>new Date(t+8*3600000).toISOString().slice(0,16);
 const minuteOK=t=>/^(?:1[5-9]|2[0-3]):[0-5]\d$/.test(t);
 const empty=()=>({notices:[],devices:[],checkedDay:''});
@@ -42,7 +45,7 @@ function attachNoticeAttempts(data,notices,epoch,now){
   if(!notices.length||(data.epoch||0)!==epoch)return;
   const visible=new Map(notices.map(n=>[n.id,n]));
   function attach(receipt,channel,since){
-    if(!receipt||typeof receipt.attemptId!=='string'||!Array.isArray(receipt.noticeIds)||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(receipt.attemptId))return;
+    if(!receipt||!Array.isArray(receipt.noticeIds)||!uuid(receipt.attemptId))return;
     const {attemptId,day,attemptedAt,recordedAt,disposition,status}=receipt;
     const local=disposition==='not-submitted'&&attemptedAt===null&&status===null;
     if(!Number.isSafeInteger(recordedAt)||recordedAt<since||recordedAt>now)return;
@@ -69,17 +72,29 @@ export function noticeView({dir,state,book}){
   const data=load(workspace.privateRoot(dir)),muted=settingsAt(state).mutedAlertTypes||[];
   const now=Date.now(),epoch=state?.ledgerStartAt||0;
   const deliveryEvidence=data.devices.map(d=>{
-    const r=d.lastGatewayReceipt,valid=r&&typeof r.day==='string'&&Number.isSafeInteger(r.attemptedAt)&&Number.isSafeInteger(r.recordedAt)&&r.attemptedAt<=r.recordedAt&&r.recordedAt<=Date.now()&&r.recordedAt>=d.enabledAt&&r.recordedAt>=(state?.ledgerStartAt||0);
+    const r=d.lastGatewayReceipt,valid=r&&safeDay(r.day)&&Number.isSafeInteger(r.attemptedAt)&&Number.isSafeInteger(r.recordedAt)&&r.attemptedAt<=r.recordedAt&&r.recordedAt<=Date.now()&&r.recordedAt>=d.enabledAt&&r.recordedAt>=(state?.ledgerStartAt||0);
     const code=valid&&Number.isInteger(r.status)&&r.status>=100&&r.status<=599?r.status:null;
-    const localFailure=r?.disposition==='not-submitted'&&Number.isSafeInteger(r.recordedAt)&&r.recordedAt<=Date.now()&&r.recordedAt>=d.enabledAt&&r.recordedAt>=(state?.ledgerStartAt||0);
-    return {deviceId:d.id,...(d.channel==='bark'?{channel:'bark'}:{}),day:valid||localFailure?r.day:null,attemptedAt:valid?r.attemptedAt:null,recordedAt:valid||localFailure?r.recordedAt:null,
-      attemptId:valid||localFailure?r.attemptId??null:null,
+    const localFailure=r?.disposition==='not-submitted'&&safeDay(r.day)&&Number.isSafeInteger(r.recordedAt)&&r.recordedAt<=Date.now()&&r.recordedAt>=d.enabledAt&&r.recordedAt>=(state?.ledgerStartAt||0);
+    return {deviceId:uuid(d.id)?d.id:null,...(d.channel==='bark'?{channel:'bark'}:{}),day:valid||localFailure?r.day:null,attemptedAt:valid?r.attemptedAt:null,recordedAt:valid||localFailure?r.recordedAt:null,
+      attemptId:(valid||localFailure)&&uuid(r.attemptId)?r.attemptId:null,
       gatewayStatus:localFailure?'not-submitted':gatewayStatus(code),
       gatewayStatusCode:code,receiverConfirmed:false,readConfirmed:false};
   });
-  const notices=data.notices.filter(n=>n.createdAt>=epoch).slice(-50).reverse().map(n=>({...n,muted:muted.includes(n.type),deliveryAttempts:[]}));
+  // Project only inbox fields. Historical rows and retired subscriptions may
+  // contain private transport metadata. Never copy them into a page response.
+  const notices=data.notices.filter(n=>Number.isSafeInteger(n?.createdAt)&&n.createdAt>=epoch).slice(-50).reverse().map(n=>{
+    const string=v=>typeof v==='string'?v:'';
+    const notice={id:string(n.id),type:string(n.type),title:string(n.title),text:string(n.text),
+      day:safeDay(n.day)?n.day:null,createdAt:n.createdAt,muted:muted.includes(n.type),deliveryAttempts:[]};
+    if(Object.hasOwn(n,'reviewAuthority')){
+      const a=n.reviewAuthority;
+      notice.reviewAuthority={allowed:a?.allowed===true,configured:typeof a?.configured==='boolean'?a.configured:null,
+        revision:a?.revision===null||Number.isSafeInteger(a?.revision)?a.revision:false};
+    }
+    return notice;
+  });
   attachNoticeAttempts(data,notices,epoch,now);
-  return {devices:0,deviceIds:[],deliveryEvidence,notices};
+  return delivery.safeNotificationRecord({devices:0,deviceIds:[],deliveryEvidence,notices});
 }
 export function syncNoticeSchedule({dir,state,book}){
   if(book==='demo')return;
@@ -101,7 +116,7 @@ function makeNotices(state,day,now){
   const daily={id:'review/'+day,type:'review',day,createdAt:now,title:day+' 收盘复盘',text:review.text.slice(0,1400)};
   const alerts=learningSnapshot(state,{asOf:now}).alerts.slice(0,12).map(a=>({id:a.id,type:'risk',day,createdAt:now,
     title:'因子失效预警',text:a.message+'。'+a.periods.map(p=>p.period+' '+p.n+' 笔，胜率 '+p.winRate+'%，盈亏比 '+p.payoff).join('；')}));
-  return [daily,...alerts];
+  return delivery.safeNotificationRecord([daily,...alerts]);
 }
 // A worker creates durable inbox items only. The primary scheduler hands
 // newly reserved messages to the existing private Feishu queue exactly once.

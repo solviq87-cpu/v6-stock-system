@@ -111,3 +111,20 @@ test('a full research inbox is not overwritten with unreadable data or used to r
  await assert.rejects(tickWebNotices(x),/原件保留/);
  assert.equal(fs.readFileSync(file,'utf8'),old);assert.deepEqual(noticeView(x).notices,[]);
 });
+
+test('archived inbox projections never expose retired credentials and leave receipt bytes unchanged',t=>{
+ const x=fixture(t),file=path.join(x.dir,'research-notices-v1.json');
+ const marker=crypto.randomBytes(16).toString('hex');
+ const hook=new URL('/open-apis/bot/v2/hook/'+marker,'https://open.feishu.cn').href;
+ const old=JSON.stringify({devices:[{id:hook,enabledAt:now-1,endpoint:url,
+   lastGatewayReceipt:{day,attemptedAt:now,recordedAt:now,status:429,attemptId:marker,disposition:'gateway-response'}}],
+   notices:[{id:'review/'+day,type:'review',title:hook,text:'签名密钥='+marker,day,createdAt:now,
+     raw:marker,endpoint:url,reviewAuthority:{allowed:false,configured:true,revision:2,private:marker}}]});
+ fs.writeFileSync(file,old,{mode:0o600});
+ const result=noticeView(x);
+ assert.equal(result.deliveryEvidence[0].gatewayStatus,'rejected');
+ assert.deepEqual(result.notices[0].reviewAuthority,{allowed:false,configured:true,revision:2});
+ assert.equal(JSON.stringify(result).includes(marker),false);
+ assert.equal(JSON.stringify(result).includes(url),false);
+ assert.equal(fs.readFileSync(file,'utf8'),old);
+});

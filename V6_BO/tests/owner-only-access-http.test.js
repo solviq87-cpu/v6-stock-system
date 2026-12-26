@@ -248,3 +248,34 @@ test('private password recovery with explicit sign-out closes active streams and
   assert.equal((await f.request('/api/lock/status','GET',null,reset.body.token)).body.role,'edit');
   assert.equal(f.readDeliveries().filter(d=>d.kind==='otp').length,1);
 });
+
+test('C07 private preference display and versioned write work without any viewer timeout field',async t=>{
+  const {pushPolicySnapshot}=await import('../public/nova/investment-assistant-view.mjs');
+  const f=await createPrivateMailboxFixture();t.after(()=>f.close());
+  const calls=f.readDeliveries().length;
+  const config=(await f.request('/api/config')).body;
+  const old=pushPolicySnapshot(config);
+  assert.equal(old.writable,true);
+  assert.equal(Object.hasOwn(config.cfgSet,'viewIdleHours'),false);
+  const legacy={...config,cfgSet:{...config.cfgSet,viewIdleHours:{label:'撤销项',value:24}}};
+  assert.deepEqual(pushPolicySnapshot(legacy),old);
+  for(const key of ['auctionPreview','quietStart','quietEnd','digestSilent']){
+    const incomplete=structuredClone(config);delete incomplete.cfgSet[key];
+    assert.throws(()=>pushPolicySnapshot(incomplete),/开关不完整/);
+  }
+  for(const key of ['viewIdleHours','viewPassword','feishuWebhook','feishuSecWebhook','feishuSecSecret']){
+    const response=await f.request('/api/config','POST',{expectedRevision:old.revision,[key]:'retired',digestSilent:true});
+    assert.equal(response.body.ok,false);
+    assert.deepEqual((await f.request('/api/config')).body,config);
+  }
+  const patch={expectedRevision:old.revision,investmentAssistant:{enabled:false,maxOrdinaryPerDay:12,cooldownMinutes:45,
+    quietHours:{enabled:true,start:'22:00',end:'08:30'}}};
+  const saved=pushPolicySnapshot((await f.request('/api/config','POST',patch)).body);
+  assert.equal(saved.revision,old.revision+1);
+  assert.equal(saved.ranges.pushDailyMsgs.using,12);
+  assert.equal(saved.ranges.pushCooldownMin.using,45);
+  assert.equal(saved.settings.quietStart,'22:00');assert.equal(saved.settings.quietEnd,'08:30');
+  assert.equal((await f.request('/api/config','POST',patch)).body.ok,false);
+  assert.deepEqual(pushPolicySnapshot((await f.request('/api/config')).body),saved);
+  assert.equal(f.readDeliveries().length,calls);
+});

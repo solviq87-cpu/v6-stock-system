@@ -13,8 +13,12 @@ test('native manual-note HTTP preserves permission, pause and private accepted-v
   assert.equal(viewer.ok,false);assert.equal(viewer.locked,true);
   const attempts=server.readDeliveries().length;
   for(const override of [{public:true},{private:false},{private:'true'},{channel:'public'},{webhook:'retired'},
-    {feishuWebhook:'retired'},{feishuSecWebhook:'override'},{secret:'override'},{receiver:'other'}]){
+    {feishuWebhook:'retired'},{feishuSecWebhook:'override'},{secret:'override'},{receiver:'other'},{text:{public:true}},{force:'true'},{title:['无效']}]){
     const denied=await server.request('/api/push-note','POST',{text:'拒绝改道',force:true,...override});
+    assert.equal(denied.body.ok,false);assert.match(denied.body.error,/私密/);
+  }
+  for(const query of ['channel=public','private=false','receiver=other','feishuWebhook=override']){
+    const denied=await server.request('/api/push-note?'+query,'POST',{text:'拒绝改道',force:true});
     assert.equal(denied.body.ok,false);assert.match(denied.body.error,/私密/);
   }
   assert.equal(server.readDeliveries().length,attempts);

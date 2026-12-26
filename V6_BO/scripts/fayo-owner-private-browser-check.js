@@ -203,6 +203,23 @@ async function crossDevice(browser){
    assert.doesNotMatch(await d.page.locator('body').innerText(),/公共通道|只读身份|只读密码|切换身份|公共飞书/);
   }
   checkpoint('desktop and mobile formal entry owner sessions');
+  step='C07 live preferences';
+  for(const d of [pc,phone]){
+   const p=d.page;
+   if(d===phone){
+    await p.locator('#menuBtn').click();
+    const menu=p.locator('#sideDrawer .dgroup').filter({has:p.locator('[data-go=push]')});
+    await menu.locator('.dgroup-head').click();await menu.locator('[data-go=push]').first().click();
+   }else await p.locator('#deskDash button[data-go=push]').first().click();
+   await p.waitForFunction(()=>{
+    const control=document.querySelector('#prefOn');
+    return control&&!control.disabled&&!control.indeterminate;
+   });
+   assert.equal(await p.locator('#prefOn').isChecked(),false);
+   assert.ok((await p.locator('[data-policy] summary').first().textContent()).includes('版本 '+saved.revision));
+   assert.doesNotMatch(await p.locator('#view-push').innerText(),/观看空闲|只读密码|公共通道/);
+  }
+  checkpoint('C07 desktop and mobile read the saved private preference and version');
   step='revoke phone';await pc.go('/nova/index.html#/settings/devices');
   const row=pc.page.locator('tr').filter({hasText:'fixture-phone'}).filter({has:button(pc.page,'撤销')});
   await button(row,'撤销').click();await button(dialog,'取消').click();

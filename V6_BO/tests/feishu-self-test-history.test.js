@@ -261,3 +261,15 @@ test('cold HTTP restart after a refused private probe preserves the immediate pr
   assert.equal((await second.request('/api/push-log?only=accepted')).body.log.length,0);
   assert.equal(fs.readFileSync(attempts,'utf8'),'1');
 });
+
+test('private probe guidance classifies known failures without echoing a response or suggesting a resend',()=>{
+  const tip=vm.runInNewContext('('+fn('feishuErrTip')+')');
+  const marker=crypto.randomBytes(12).toString('hex');
+  for(const [failure,expected] of [['HTTP 429',/限频/],['code=11232',/限频/],['code=9499',/请求参数/],
+    ['code=19021',/签名/],['bot not exist',/机器人/],['ETIMEDOUT',/超时/],['送达结果未知',/核对原回执/],['',/安全部署环境/]]){
+    const explanation=tip(failure+' '+marker);
+    assert.match(explanation,expected);
+    assert.doesNotMatch(explanation,/重试|再点|换.*地址|群发|公共通道/);
+    assert.equal(explanation.includes(marker),false);
+  }
+});
