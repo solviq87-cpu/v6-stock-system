@@ -19,7 +19,7 @@ const { spearman } = require('./factor-redundancy.js');
 const { discoverCaptureGaps, createManifest, verifyCanonicalManifestLineage } = require('./factor-maturity-manifest.js');
 const { captureRecoveryPlan } = require('./factor-daily-research-cycle.js');
 const { verifySeedRegistrationMetadata, SEED_MODE } = require('./factor-candidate-prereg.js');
-const { validateShadowReview } = require('./shadow-rollback-executor.js');
+const { validateShadowReview, readShadowRollbackReceipt } = require('./shadow-rollback-executor.js');
 const { barValid } = require('./learning-outcome-integrity.js');
 // WB128 运行时由另一代理独占修改（自主学习闭环 380–402），此处只读 require：
 // 若该文件正处于不可解析的中间态，回退到与 WB128 同构的逐日前缀投影（真实 bar 计算），
@@ -278,7 +278,10 @@ function persistentRecords(ctx) {
     const rel = path.relative(ctx.root, file).replace(/\\/g, '/');
     if (d?.mode === 'v6-factor-shadow-evolution-v1') trialArchives.push({ file: rel, report: d });
     if (d?.mode === 'v6-shadow-candidate-prereg-v1' || d?.mode === SEED_MODE) preregistrations.push({ file: rel, record: d });
-    if (/^shadow-rollback-.*\.json$/.test(path.basename(file))) rollbackReceipts.push({ file: rel, record: d });
+    if (/^shadow-rollback-.*\.json$/.test(path.basename(file))) {
+      try { rollbackReceipts.push({ file: rel, record: readShadowRollbackReceipt(file) }); }
+      catch { /* A corrupt or unrelated receipt cannot establish a rollback. */ }
+    }
     if (d?.factorPromotionReview) promotionReviews.push({ file: rel, review: d.factorPromotionReview });
   }
   // 原预注册模块的真实拒绝判据（不用自报布尔冒充预注册）。
@@ -288,7 +291,18 @@ function persistentRecords(ctx) {
   let reviewRefusal;
   try { validateShadowReview(promotionReviews[0]?.review ?? {}); reviewRefusal = null; }
   catch (e) { reviewRefusal = e.message; }
-  return { filesScanned: files.length, trialArchives, preregistrations, rollbackReceipts,
+  // An executor receipt alone does not identify a daily research trial.
+  const linked = rollbackReceipts.filter(({ record }) => trialArchives.some(({ report }) => {
+    if (report.rollbackReviewSuggested !== true || report.packFingerprint !== record.packFingerprint ||
+        report.trialAudit?.candidateFingerprint !== record.candidateFingerprint ||
+        hash(Object.fromEntries(Object.entries(report).filter(([key]) => key !== 'fingerprint'))) !== report.fingerprint ||
+        !(cutoff(report.lastObservationDay) <= record.observedAt)) return false;
+    try { return validateShadowReview(report.factorPromotionReview) === record.reviewFingerprint &&
+      report.factorPromotionReview.candidateFingerprint === record.candidateFingerprint &&
+      report.factorPromotionReview.packFingerprint === record.packFingerprint; }
+    catch { return false; }
+  }));
+  return { filesScanned: files.length, trialArchives, preregistrations, rollbackReceipts: linked,
     promotionReviews, preregRefusal, reviewRefusal };
 }
 
@@ -386,6 +400,24 @@ function unavailability(ctx, capture, persistence, fourSystem) {
   ];
 }
 
+// Keep original file bindings while passing native, unwrapped archives to the
+// global budget. Never charge an old inspection again on a monitoring day.
+function trialWindow(archives, dates, packHash) {
+  const day = dates.at(-1);
+  const visible = archives.filter(({ report }) => {
+    const d = report.lastObservationDay;
+    if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d) ||
+        !Number.isFinite(Date.parse(d)) || new Date(d).toISOString().slice(0, 10) !== d)
+      throw Error('全局研究档案最后观察日期无效');
+    return d <= day;
+  });
+  const budget = assessGlobalTrialBudget(visible.map(a => a.report), dates, packHash);
+  const consumed = visible.some(({ report }) => report.lastObservationDay === day &&
+    report.fingerprint === budget.lastTrialFingerprint && report.shadowOnly === true &&
+    report.schemaVersion === 1 && report.trialAudit?.status === 'consumed') ? 1 : 0;
+  return { budget, consumed, files: visible.map(a => a.file) };
+}
+
 function buildDailyReport(ctx, n, prepared) {
   const day = ctx.days[n], inherited = ctx.reports[n], h = prepared.health[n], idx = ctx.dates.indexOf(day);
   const forward = prepared.forward[n];
@@ -448,10 +480,8 @@ function buildDailyReport(ctx, n, prepared) {
       sample: rows.slice(0, 3) };
   }
   // 预算：真实持久试验档案（无档案即 empty-input，绝不计 shadowTrialDays）。
-  const budget = assessGlobalTrialBudget(prepared.trialArchives, ctx.dates.slice(0, idx + 1), ctx.packHash);
-  const budgetEvidence = budget.archiveEvidence !== 'empty-input' && budget.allTimeTrialCount > 0 &&
-    budget.lastTrialFingerprint !== null && prepared.trialArchives.some(a => a.report?.fingerprint === budget.lastTrialFingerprint);
-  const shadowTrialDaysThisDay = budgetEvidence ? 1 : 0;
+  const { budget, consumed, files } = trialWindow(prepared.persistence.trialArchives, ctx.dates.slice(0, idx + 1), ctx.packHash);
+  const rollbacks = prepared.persistence.rollbackReceipts.filter(x => x.record.observedAt <= cutoff(day));
   // 当日学习内容：真实健康诊断 + 真实成熟标签 + 真实 IC 诊断；规律新增/掉出取原健康原因集合之差。
   const prevReasons = n ? prepared.health[n - 1].reasons : [];
   const rulesAdded = h.reasons.filter(r => !prevReasons.includes(r));
@@ -490,17 +520,17 @@ function buildDailyReport(ctx, n, prepared) {
       remainingTrials: budget.remainingTrials, maxTrials: MAX_TRIALS, windowDays: WINDOW_DAYS,
       windowStartDay: budget.windowStartDay, asOfDay: budget.asOfDay, allTimeTrialCount: budget.allTimeTrialCount,
       archiveEvidence: budget.archiveEvidence, independenceCertified: budget.independenceCertified,
-      persistentArchives: prepared.trialArchives.length, emptyTrialRecordsNotCountedAsShadowTrialDays: budget.archiveEvidence === 'empty-input' },
-    shadowTrial: { engine: MODULE.budget, proposals: 0, promoted: 0, consumedTrialThisDay: shadowTrialDaysThisDay,
-      realTrialArchives: prepared.trialArchives.map(a => a.file), holdoutAlreadyInspected: budget.holdoutAlreadyInspected },
+      persistentArchives: files.length, emptyTrialRecordsNotCountedAsShadowTrialDays: budget.archiveEvidence === 'empty-input' },
+    shadowTrial: { engine: MODULE.budget, proposals: 0, promoted: 0, consumedTrialThisDay: consumed,
+      realTrialArchives: files, holdoutAlreadyInspected: budget.holdoutAlreadyInspected },
     approval: { approvedPromotions: 0, rejectedProposals: 0,
       rejectionReason: prepared.persistence.reviewRefusal, requiresOriginalHumanApproval: true,
       preregistrationStatus: prepared.persistence.preregistrations.length ? 'persisted' : 'unavailable',
       preregistrationRefusal: prepared.persistence.preregRefusal },
     version: { versionId: inherited.version.versionId, previousVersionId: inherited.version.previousVersionId,
       rollbackPointer: inherited.version.rollbackPointer, chainLinkIntact: prepared.chainLinks[n],
-      realRollbackVerified: prepared.persistence.rollbackReceipts.length > 0,
-      rollbackReceipts: prepared.persistence.rollbackReceipts.map(x => x.file),
+      realRollbackVerified: rollbacks.length > 0,
+      rollbackReceipts: rollbacks.map(x => x.file),
       productionWeightsChanged: false },
     recovered: { autoRecaptureAction: prepared.capture.plan.action,
       captureGaps: prepared.capture.gaps, lastValidAt: ctx.lastDataAt,
@@ -535,7 +565,7 @@ function buildLearningDailyLedger(root) {
     return x.version.previousVersionId === expected && x.version.rollbackPointer === expected;
   });
   const prepared = { health, ic, queue, forward, reviewChecks, cumulativeLegal, chainLinks,
-    capture, persistence, trialArchives: persistence.trialArchives.map(a => a.report) };
+    capture, persistence };
   const dailyReports = ctx.days.map((_, n) => buildDailyReport(ctx, n, prepared));
   const versionIds = ctx.reports.map(x => x.version.versionId);
   const shadowTrialDays = dailyReports.reduce((n, x) => n + x.shadowTrial.consumedTrialThisDay, 0);
@@ -625,4 +655,4 @@ function queryLearningDailyHistory(ledger, query = {}) {
 
 module.exports = { resolveRoot, buildLearningDailyLedger, queryLearningDailyHistory,
   healthSeries, icSeries, loadContext, frozenSignalQueue, forwardForDay, competitionThrough,
-  decayForDay, captureRecovery, persistentRecords, reviewEngineCheck, REVIEW_HORIZONS, MODULE };
+  decayForDay, captureRecovery, persistentRecords, trialWindow, reviewEngineCheck, REVIEW_HORIZONS, MODULE };

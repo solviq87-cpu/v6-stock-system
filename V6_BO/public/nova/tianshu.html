@@ -5251,8 +5251,10 @@ window.TIANSHU_CLUES = [
         C27:function(){return API.ledger()},
         C28:function(){return API.ledger.riskEvidence()},
         C29:async function(){
-          var selection=readSelection(),state=selection.market?.raw,scan=matchedCloseMarket(state);
-          if(state?.sessionRole!=="edit")return envelope(null,"empty",{message:"规则观察记录仅编辑身份可读。未运行规则。"});
+          var selection=readSelection(),state=selection.market?.raw;
+          // The authenticated state receipt survives an empty quote, but cannot supply a close batch.
+          if(selection.stateRole!=="edit"||(state&&state.sessionRole!=="edit"))return envelope(null,"empty",{message:"规则观察记录仅编辑身份可读。未运行规则。"});
+          var scan=matchedCloseMarket(state);
           if(!scan?.historicalOnly||!/^[a-f0-9]{24}$/.test(scan.snapshotId)||!scan.day)
             return envelope(null,"empty",{message:"没有可核对的收盘批次，未运行规则。"});
           var code=selection.ruleCode||selection.symbol;
@@ -5304,7 +5306,7 @@ window.TIANSHU_CLUES = [
               encodeURIComponent(ctx.data.day),"radarReceiver()"):ctx,
             // The editor-only endpoint returns locked:true for viewers. Never
             // send that request from a public Radar view or retire its session.
-            watchContext.role==="edit"?liveGet(CFG.endpoints.abnormalMove+"?max=100","abnormalMove()"):
+            readSelection().stateRole==="edit"&&watchContext.role==="edit"?liveGet(CFG.endpoints.abnormalMove+"?max=100","abnormalMove()"):
               Promise.resolve(envelope(null,"error",{code:"READ_ONLY",message:"涨幅异动明细仅编辑身份可见"}))]);
         }).then(function(r){
             if(r.every(function(e){return e.status==="error"}))return r[0];

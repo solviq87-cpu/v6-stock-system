@@ -487,6 +487,7 @@ const REQUIREMENT_GROUPS = [
 // 每条判据只消费真实运行时/原模块的实际计算与真实回包/档案结果；未满足者如实标未通过或部分完成。
 // ===========================================================================
 const SUBSTANCE_EVIDENCE = Object.freeze({
+  learningRestore: 'fayo-1151-browser/learning-restore.json',
   devices: 'fayo-1151-browser/devices.json',
   notifications: 'fayo-1151-browser/notifications.json',
   realInput: REAL_INPUT,
@@ -687,11 +688,12 @@ function substanceProbes(root, closure, verification, acceptance) {
     autonomousProgress: correctedItems.filter(x => /runtime-implemented/.test(x.wb125UpdatedStatus ?? '')).length,
     denominatorUnchangedDeclaration: corrected?.summary?.denominatorUnchangedDeclaration ?? null,
   };
+  const learningRestore = require('./learning-restore-proof.cjs').verifiedRestore(root, closure.learning, a.learningRestore);
   const receipts = {
     perNumberCorrectedClassification: /逐编号条件分类纠正|per-number-condition-classification-correction/.test(JSON.stringify(corrected?.mode ?? '')) ? 1 : 0,
     tonghuashunOfficialDayK: hits(['intradayRuntime', 'restoration', 'productionHttp'], /同花顺|tonghuashun|ths[-_]?daily/gi),
     faultInjection: hits(['productionHttp', 'intradayRuntime', 'wb128Evidence'], /\b429\b|半开探针|断电|进程崩溃|权限冲突|并发冲突/g),
-    isolatedRestore: hits(['wb128Evidence', 'productionHttp'], /隔离实际恢复|真实回滚演练|restore[-_]executed/gi),
+    isolatedRestore: learningRestore ? 1 : 0,
     riskNegativeCase: hits(['wb128Evidence', 'regression'], /负例|maxDrawdownPausePct|maxDailyLossPausePct/g),
     preregistration: hits(['wb128Evidence', 'productionHttp'], /预注册|preregist|滚动多行情|成本压力/gi),
     consumerWiring: hits(['productionHttp', 'intradayRuntime'], /原实时采集|池更新|策略发布|调度消费者/g),
@@ -702,7 +704,7 @@ function substanceProbes(root, closure, verification, acceptance) {
     realDeviceSignoff: hits(['browserReview', 'productionHttp', 'wb128Evidence'], /真机验收|实发通知回执|真实上线验收/g),
   };
 
-  return { a, contracts, replay, intraday8, sameBatch, domFields, statusCounts, verdictCounts, receipts,
+  return { a, contracts, replay, intraday8, sameBatch, domFields, statusCounts, verdictCounts, receipts, learningRestore,
     formalSignoff, remaining106,
     attempts, attemptsWithFiveMethods, linuxTap, linuxCi, regressionFails, linuxRegression,
     perCommitSmoke, roleProbe, serverSha, declaredServerSha, serverPairVerified, contractFaces, httpIntegration,
@@ -920,9 +922,9 @@ const SUBSTANCE_SPECS = Object.freeze([
         mk('版本链之外的隔离真实回滚恢复（数据与预算不丢）', 'real-run-recovery',
           { versionChainIntact: p.v.dailyLearning.versionChainIntact, rollbackAvailable: p.v.dailyLearning.rollbackAvailable,
             isolatedRestoreReceiptHits: p.receipts.isolatedRestore,
-            isolatedRestoreExecuted: null, dataAndBudgetIntactAfterRestore: null },
-          '隔离实际恢复演练核对数据与试验预算不丢', p.receipts.isolatedRestore > 0 && p.v.dailyLearning.versionChainIntact === true,
-          [SUBSTANCE_EVIDENCE.wb128Evidence]),
+            isolatedRestoreExecuted: !!p.learningRestore, dataAndBudgetIntactAfterRestore: !!p.learningRestore, restore: p.learningRestore },
+          '隔离实际恢复演练核对数据与试验预算不丢', !!p.learningRestore && p.v.dailyLearning.versionChainIntact === true,
+          [SUBSTANCE_EVIDENCE.learningRestore, SUBSTANCE_EVIDENCE.realInput]),
       ];
     },
   },
@@ -1138,7 +1140,7 @@ const SUBSTANCE_SPECS = Object.freeze([
     object: '策略动态评价、影子权重与真实回滚（隔离实际恢复并核数据和预算不丢）、正式权重不变、无外部大模型依赖',
     source: '《统一最终执行书》第二节第3项「版本链指针存在不证明可回滚，必须隔离实际恢复并核数据和预算不丢」；第三节阶段⑥「只有研究候选自动评估，正式权重/规则/门槛不自行变化」',
     predicate: '隔离实际恢复演练并核数据与试验预算不丢；正式权重/阈值真实未改；断外网仍可从已存冻结档运行',
-    resultSource: 'VERIFY.dailyLearning() 版本链真实结果 + learningLoop() 冻结信号/影子权重真实输出 + WB-128 落盘证据',
+    resultSource: 'VERIFY.dailyLearning() 版本链真实结果 + learningLoop() 冻结信号/影子权重真实输出 + disaster-recovery 恢复后独立进程复算原日报与试验预算',
     conditions: (p, mk) => [
       mk('正式权重/阈值真实未改、冻结信号可离线运行', 'runtime-computation',
         { productionWeightsChanged: p.v.dailyLearning.productionWeightsChanged,
@@ -1150,9 +1152,9 @@ const SUBSTANCE_SPECS = Object.freeze([
       mk('隔离真实恢复演练并核数据与预算不丢', 'real-run-recovery',
         { rollbackAvailable: p.v.dailyLearning.rollbackAvailable, versionChainHead: p.v.dailyLearning.versionChainHead,
           isolatedRestoreReceiptHits: p.receipts.isolatedRestore,
-          isolatedRestoreExecuted: null, dataAndBudgetIntactAfterRestore: null },
-        '实际隔离恢复而非仅版本链指针存在', p.receipts.isolatedRestore > 0,
-        [SUBSTANCE_EVIDENCE.wb128Evidence]),
+          isolatedRestoreExecuted: !!p.learningRestore, dataAndBudgetIntactAfterRestore: !!p.learningRestore, restore: p.learningRestore },
+        '实际隔离恢复而非仅版本链指针存在', !!p.learningRestore && p.v.dailyLearning.versionChainIntact === true,
+        [SUBSTANCE_EVIDENCE.learningRestore, SUBSTANCE_EVIDENCE.realInput]),
     ],
   },
   {

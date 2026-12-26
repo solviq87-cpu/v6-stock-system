@@ -636,14 +636,33 @@ function buildArchiveResolutions(root, options) {
 // 逐号验收只读复用同一冻结档案闭包：buildClosure 是纯读计算，按 root+交易日缓存，
 // 避免 106 次逐号回包重复整套重建；不写盘、不改状态、不缓存真实业务链探针回执。
 const closureCache = new Map();
-function closureFor(root, today) {
-  const key = path.resolve(root) + '|' + today;
-  const hit = closureCache.get(key);
-  if (hit) return hit;
-  const d = CLOSURE.buildClosure(root, { today });
-  closureCache.set(key, d);
+const { readTaskbook } = require('../server/taskbook-read');
+// Immutable code is replaced on restart. Refresh the daily cache as soon as
+// one of its original evidence files is replaced, removed or restored.
+function closureKey(root, today) {
+  const inputs = Object.values(CLOSURE.SUBSTANCE_EVIDENCE).map(name => path.join(VALIDATION, name));
+  inputs.push(...require('./learning-restore-proof.cjs').protectedFiles);
+  const stats = inputs.map(name => {
+    const stat = fs.statSync(path.join(root, name),{bigint:true,throwIfNoEntry:false});
+    return stat ? [stat.dev,stat.ino,stat.size,stat.ctimeNs].join(':') : '-';
+  });
+  return [path.resolve(root), today, ...stats].join('|');
+}
+function remember(key,d) {
+  closureCache.set(key,d);
   if (closureCache.size > 4) closureCache.delete(closureCache.keys().next().value);
   return d;
+}
+function closureFor(root, today) {
+  const key = closureKey(root, today);
+  return closureCache.get(key) || remember(key, CLOSURE.buildClosure(root, { today }));
+}
+// Keep WB128 checks for existing consumers. Expose the substantive WB129
+// verdict separately so that a historical 24/24 is not a release approval.
+function substantive(d) {
+  const v = d.acceptance.verification;
+  return {counts:v.counts, total:v.count, closed:v.fullyClosedRegistered, remaining:v.notClosed,
+    checkpoints:v.checkpoints24.map(x=>({id:x.id,status:x.status})), formallyAcceptedNew:0};
 }
 
 // ---- HTTP 只读适配：纯函数，server.js 直接复用，测试可直接断言 ---------------
@@ -706,7 +725,7 @@ function replyFor(root, p, u, role, options) {
   }
   if (p === CLOSURE.ROUTE) {
     // WB-127 · 长版总任务书六大类统一闭环（只读编排，复用既有模块与真实档案）。
-    const d = closureFor(root, today);
+    const d = options?.taskbook || closureFor(root, today);
     const section = q('section');
     const sections = ['foundation', 'business', 'distillation', 'learning', 'architecture', 'acceptance', 'verification'];
     if (section && !sections.includes(section)) {
@@ -719,30 +738,32 @@ function replyFor(root, p, u, role, options) {
       learning: d.learning, architecture: d.architecture, acceptance: d.acceptance,
       verification: d.verification, boundaries: d.boundaries }) };
     return { status: 200, body: Object.assign({}, base, { ok: true, view: 'summary', date: d.date,
-      summary: d.summary, minimalNecessaryActions: d.acceptance.minimalActions,
+      summary: d.summary, substantive: substantive(d), minimalNecessaryActions: d.acceptance.minimalActions,
       phases8: d.acceptance.phases8.map(x => x.name),
       checkpoints24: { passed: d.verification.passed, failed: d.verification.failed },
       boundaries: d.boundaries }) };
   }
   if (p === VERIFY_ROUTE) {
     // WB-128 · 原八阶段 24 核验点真实业务验收只读入口（不新增鉴权、不写盘）。
-    const d = closureFor(root, today);
+    const d = options?.taskbook || closureFor(root, today);
     const v = d.verification;
     const phase = q('phase'), checkpoint = q('checkpoint');
     if (checkpoint) {
       const item = v.checkpoints24.find(x => x.id === checkpoint);
       if (!item) return { status: 404, body: Object.assign({}, base, { ok: false, error: { code: 'CHECKPOINT_NOT_FOUND' } }) };
       return { status: 200, body: Object.assign({}, base, { ok: true, view: 'checkpoint', checkpoint: item,
+        substantive: d.acceptance.verification.checkpoints24.find(x=>x.id===checkpoint),
         factorIds: v.factorVerification.factorIds, engine: v.nextSessionReview.engine }) };
     }
     if (phase) {
       const p8 = v.phases8.find(x => x.id === phase);
       if (!p8) return { status: 404, body: Object.assign({}, base, { ok: false, error: { code: 'PHASE_NOT_FOUND' } }) };
       return { status: 200, body: Object.assign({}, base, { ok: true, view: 'phase', phase: p8,
+        substantive: d.acceptance.verification.checkpoints24.filter(x=>x.phase===phase),
         checkpoints: v.checkpoints24.filter(x => x.phase === phase) }) };
     }
     return { status: 200, body: Object.assign({}, base, { ok: true, view: 'summary', date: d.date,
-      title: v.title, phases8: v.phases8, checkpoints24: v.checkpoints24,
+      title: v.title, phases8: v.phases8, checkpoints24: v.checkpoints24, substantive: substantive(d),
       passed: v.passed, failed: v.failed,
       factorVerification: { formulaDefs: v.factorVerification.formulaDefs,
         allValueVectorsDistinct: v.factorVerification.allValueVectorsDistinct,
@@ -773,7 +794,7 @@ function replyFor(root, p, u, role, options) {
     let liveBusinessVerification = null;
     let remainingItemGuidanceResult = null;
     if (id) {
-      const closure = closureFor(root, today);
+      const closure = options?.taskbook || closureFor(root, today);
       // WB-129：106 项逐项现场核对单，接真实运行时业务结果，仅作对照、不签收。
       remainingItemGuidanceResult = remainingItemGuidance(root, id, closure, { today, realBusinessChain: options?.realBusinessChain });
       const v = closure.verification;
@@ -842,14 +863,36 @@ async function serveEntry({ req, res, u, body, handle, root }) {
   }
   const auth = authorizeWithMainChain({ req, u, body, handle });
   if (!auth.ok) {
-    return send(403, IFACE.buildEnvelope({
-      id: u.searchParams.get('id'), permissionGranted: false,
-      permissionLetter: 'E', role: 'view',
-    }, resolveRoot(root)));
+    // Do not read optional archives, even for a denial envelope. A clean
+    // installed host has no development evidence on disk.
+    return send(403, {ok:false, error:{code:'PERMISSION_DENIED',message:'仅编辑身份可查看'},
+      state:'rejected',permissionLetter:'E',contractId:null,clauses:[],sampleRequired:true,
+      data:null,formallyAcceptedNew:0});
   }
-  // 门禁通过后才在唯一真实业务调用链上执行消费者探针，把真实回执注入 /api/fayo/* 回包。
-  const realBusinessChain = await runBusinessChain({ req, u, body, handle, root: resolveRoot(root) });
-  const out = replyFor(resolveRoot(root), p, u, 'edit', { realBusinessChain });
+  let base;
+  try { base = resolveRoot(root); }
+  catch {
+    return send(503,{ok:false,error:{code:'ARCHIVE_UNAVAILABLE'},data:null,formallyAcceptedNew:0});
+  }
+  const realBusinessChain = await runBusinessChain({ req, u, body, handle, root: base });
+  const options = { realBusinessChain };
+  if (p === CLOSURE.ROUTE || p === VERIFY_ROUTE || (p === '/api/fayo/lineage-acceptance' && u.searchParams.get('id'))) {
+    const today = new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+    try {
+      const key = closureKey(base,today);
+      const taskbook = closureCache.get(key) || await readTaskbook(key,base,today);
+      if (res.writableEnded || res.destroyed) return;
+      if (key !== closureKey(base,new Date(Date.now()+8*3600000).toISOString().slice(0,10)))
+        return send(503,{ok:false,error:{code:'TASKBOOK_INPUT_CHANGED'}});
+      if (!authorizeWithMainChain({ req,u,body,handle }).ok)
+        return send(403,{ok:false,error:{code:'EDITOR_ACCESS_REQUIRED'}});
+      options.today = today;
+      options.taskbook = remember(key,taskbook);
+    } catch {
+      return send(503,{ok:false,error:{code:'TASKBOOK_UNAVAILABLE'}});
+    }
+  }
+  const out = replyFor(base, p, u, 'edit', options);
   return send(out.status, out.body);
 }
 

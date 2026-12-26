@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: a cold reader shares the pending computation and releases a failed key
+ok 1 - a cold reader shares the pending computation and releases a failed key
+  ---
+  duration_ms: 708.356764
+  type: 'test'
+  ...
+# Subtest: saturation never sends heavy verification back to the main thread
+ok 2 - saturation never sends heavy verification back to the main thread
+  ---
+  duration_ms: 1.099961
+  type: 'test'
+  ...
+# Subtest: a host without validation archives still denies viewers and gives editors an explicit dependency error
+ok 3 - a host without validation archives still denies viewers and gives editors an explicit dependency error
+  ---
+  duration_ms: 1.168705
+  type: 'test'
+  ...
+# Subtest: 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+ok 4 - 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+  ---
+  duration_ms: 317.401529
+  type: 'test'
+  ...
+# Subtest: 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+ok 5 - 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+  ---
+  duration_ms: 227.174851
+  type: 'test'
+  ...
+# Subtest: 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+ok 6 - 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+  ---
+  duration_ms: 23.063656
+  type: 'test'
+  ...
+# Subtest: 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+ok 7 - 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+  ---
+  duration_ms: 34.197239
+  type: 'test'
+  ...
+# Subtest: 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+ok 8 - 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+  ---
+  duration_ms: 0.266843
+  type: 'test'
+  ...
+# Subtest: 冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变
+ok 9 - 冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变
+  ---
+  duration_ms: 181.390275
+  type: 'test'
+  ...
+# Subtest: 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+ok 10 - 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+  ---
+  duration_ms: 1310.932701
+  type: 'test'
+  ...
+# Subtest: the recovery fix leaves all other Phoenix signal dependencies byte-identical
+ok 11 - the recovery fix leaves all other Phoenix signal dependencies byte-identical
+  ---
+  duration_ms: 14.001027
+  type: 'test'
+  ...
+# Subtest: 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+ok 12 - 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+  ---
+  duration_ms: 126.273536
+  type: 'test'
+  ...
+# Subtest: Manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+ok 13 - Manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+  ---
+  duration_ms: 353.196657
+  type: 'test'
+  ...
+# Subtest: a matching filename and a reserialized unsafe rollback cannot verify any daily report
+ok 14 - a matching filename and a reserialized unsafe rollback cannot verify any daily report
+  ---
+  duration_ms: 11.507132
+  type: 'test'
+  ...
+# Subtest: budget only sees its date prefix and counts the inspection day once, not every later day
+ok 15 - budget only sees its date prefix and counts the inspection day once, not every later day
+  ---
+  duration_ms: 52.784881
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5487.68295

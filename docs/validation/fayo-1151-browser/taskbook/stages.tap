@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: 一、统一数据底座：真实历史档案合同零违规、主备与覆盖真实可核
+ok 1 - 一、统一数据底座：真实历史档案合同零违规、主备与覆盖真实可核
+  ---
+  duration_ms: 5.155948
+  type: 'test'
+  ...
+# Subtest: 二、真实历史样本外业务闭环：非零成交、T+1/涨跌停/整手/成本与次日复盘由既有账本真实执行
+ok 2 - 二、真实历史样本外业务闭环：非零成交、T+1/涨跌停/整手/成本与次日复盘由既有账本真实执行
+  ---
+  duration_ms: 2.382568
+  type: 'test'
+  ...
+# Subtest: 三、公开源码蒸馏：16 策略家族与 64 项因子候选复用既有模块，不晋级正式策略
+ok 3 - 三、公开源码蒸馏：16 策略家族与 64 项因子候选复用既有模块，不晋级正式策略
+  ---
+  duration_ms: 1.886319
+  type: 'test'
+  ...
+# Subtest: 四、内部自主学习：冻结信号、成熟标签、因子净化、影子权重与回滚均不依赖外部大模型
+ok 4 - 四、内部自主学习：冻结信号、成熟标签、因子净化、影子权重与回滚均不依赖外部大模型
+  ---
+  duration_ms: 0.583
+  type: 'test'
+  ...
+# Subtest: 五、架构统一：不新建第二套系统，42 契约/22 池/24 核验点逐项核证
+ok 5 - 五、架构统一：不新建第二套系统，42 契约/22 池/24 核验点逐项核证
+  ---
+  duration_ms: 0.624433
+  type: 'test'
+  ...
+# Subtest: 六、八阶段/24 核验点/1229 项原编号同步收口，最少必要操作集中列明
+ok 6 - 六、八阶段/24 核验点/1229 项原编号同步收口，最少必要操作集中列明
+  ---
+  duration_ms: 0.197638
+  type: 'test'
+  ...
+# Subtest: 正式只读入口复用同一主链门禁，六大类可按摘要/明细/分节只读查询
+ok 7 - 正式只读入口复用同一主链门禁，六大类可按摘要/明细/分节只读查询
+  ---
+  duration_ms: 6335.494589
+  type: 'test'
+  ...
+# Subtest: WB-127 闭环证据落盘且与真实运行时输出一致
+ok 8 - WB-127 闭环证据落盘且与真实运行时输出一致
+  ---
+  duration_ms: 12.015987
+  type: 'test'
+  ...
+# Subtest: 一、acceptance.verification 暴露同一 24 核验点的互斥真实状态与实际证据路径
+ok 9 - 一、acceptance.verification 暴露同一 24 核验点的互斥真实状态与实际证据路径
+  ---
+  duration_ms: 328.640854
+  type: 'test'
+  ...
+# Subtest: 二、24 核验点逐项绑定真实运行时/原模块实际计算或真实回包结果，弱判据不得单独构成通过
+ok 10 - 二、24 核验点逐项绑定真实运行时/原模块实际计算或真实回包结果，弱判据不得单独构成通过
+  ---
+  duration_ms: 1.19164
+  type: 'test'
+  ...
+# Subtest: 三、点名的四项弱判据已换成原业务完成条件，且未满足项如实保留
+ok 11 - 三、点名的四项弱判据已换成原业务完成条件，且未满足项如实保留
+  ---
+  duration_ms: 0.700528
+  type: 'test'
+  ...
+# Subtest: 四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变
+ok 12 - 四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变
+  ---
+  duration_ms: 16.629594
+  type: 'test'
+  ...
+# Subtest: 五、既有 wb127/wb128 只读入口与真实业务验收不回归
+ok 13 - 五、既有 wb127/wb128 只读入口与真实业务验收不回归
+  ---
+  duration_ms: 6644.050285
+  type: 'test'
+  ...
+# Subtest: 七、四项正式登记真实回读与 106 项逐号纠正接入台账：953/1229、剩余 276、三类互斥
+ok 14 - 七、四项正式登记真实回读与 106 项逐号纠正接入台账：953/1229、剩余 276、三类互斥
+  ---
+  duration_ms: 2.676492
+  type: 'test'
+  ...
+# Subtest: 六、实质核验结果可复算且完全通过才登记（不伪造、不擅自签收）
+ok 15 - 六、实质核验结果可复算且完全通过才登记（不伪造、不擅自签收）
+  ---
+  duration_ms: 1323.758804
+  type: 'test'
+  ...
+# Subtest: 八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变
+ok 16 - 八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变
+  ---
+  duration_ms: 66.609629
+  type: 'test'
+  ...
+# Subtest: 九、partitionEvidence 真实发现机制、验证依据与未预填边界
+ok 17 - 九、partitionEvidence 真实发现机制、验证依据与未预填边界
+  ---
+  duration_ms: 11.978105
+  type: 'test'
+  ...
+# Subtest: 十、20 个分区全部 landed-verified 且文件/键/证据/哈希逐项可核
+ok 18 - 十、20 个分区全部 landed-verified 且文件/键/证据/哈希逐项可核
+  ---
+  duration_ms: 842.613626
+  type: 'test'
+  ...
+# Subtest: S3-K3 requires both independent restores, the exact server and private-read denial
+ok 19 - S3-K3 requires both independent restores, the exact server and private-read denial
+  ---
+  duration_ms: 9.100304
+  type: 'test'
+  ...
+# Subtest: S6-K3 cold restore retains later inspections and rejects an incomplete or unrelated copy
+ok 20 - S6-K3 cold restore retains later inspections and rejects an incomplete or unrelated copy
+  ---
+  duration_ms: 226.498581
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16535.568019

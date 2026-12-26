@@ -511,3 +511,30 @@ test('S3-K3 requires both independent restores, the exact server and private-rea
     assert.equal(check(p),false);
   }
 });
+
+test('S6-K3 cold restore retains later inspections and rejects an incomplete or unrelated copy', () => {
+  const {verifiedRestore} = require('../src/core/learning-restore-proof.cjs');
+  const receipt = JSON.parse(fs.readFileSync(path.join(V,C.SUBSTANCE_EVIDENCE.learningRestore)));
+  const recovered = verifiedRestore(ROOT,d.learning,receipt);
+  assert.ok(recovered && recovered.days === d.learning.dailyLearning.days);
+  assert.equal(recovered.retainedTrials,d.learning.dailyLearning.trialLedger.inspectedTrials);
+  assert.ok(recovered.retainedTrials > recovered.historicalTrials);
+  for (const id of ['S6-K3','S3-K2']) {
+    const replay = items.find(x=>x.id===id).conditions.find(c=>c.observed?.restore);
+    assert.equal(replay.met,true);
+    assert.deepEqual(replay.observed.restore,recovered);
+  }
+  for (const change of [
+    v=>{v.runs[0].readback.retainedBudget=v.runs[0].readback.historicalBudget;},
+    v=>{v.runs[1].readback.files.pop();},
+    v=>{v.runs[1].process=v.runs[0].process;},
+    v=>{v.after['V6_BO/strategies/extended-factor-pack.json']='changed';},
+    v=>{v.damagedCopyRejected=false;},
+    v=>{v.runs[0].restored=false;}
+  ]) {
+    const changed=structuredClone(receipt);
+    change(changed);
+    assert.equal(verifiedRestore(ROOT,d.learning,changed),null);
+  }
+  assert.equal(verifiedRestore(ROOT,d.learning,{status:'restore-executed'}),null);
+});

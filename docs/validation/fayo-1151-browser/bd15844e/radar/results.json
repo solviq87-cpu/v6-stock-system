@@ -1,0 +1,225 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "tree": "76644acfc004de8c2f8122cfcb339ba1782188a8",
+  "inputs": {
+    "../skips316.json": "8e8b3cb81306be18a738b415f5ed0e46c57cf1c49d74ee72aa3e29eea73e7ee3",
+    "../backend51905108243.zip": "dd4c5707cb4fd0b99e11601f0a8f45e402b011658fec7aefeee5fe7d3d0eae36",
+    "../backend51905108272.zip": "e9cb96bbe93f00a2f621867be122adfbc524581791c96f48631262420b544ed0",
+    "../backend51905102602.zip": "477a4e7861133f329e805a5fe191deed4a89e628836addaca89347db648fc493",
+    "dom.json": "b772403c41b48a0259fba9f24af0456d21cfc320e7f2692e190b56d1ac65b828",
+    "../demand310.json": "8d7e3d80c058b2c7297d33ca7eb0d79057471918920fbeb63ba4bf8b2d9b7d6b",
+    "/workspace/live/radar-T1-310/000795.json": "4c3db2a7814d8078c2aa11b9daa8443d0e4e234e3bbed6e6026cbfdd0aeade5c",
+    "window3.json": "9cecc4e859f8214c964bdccc839f5c02c3bbccc5aa446554cbfdb21663b21afa"
+  },
+  "workflows": [
+    [
+      51905108261,
+      "V6 Release Gate Quiescence Guard",
+      "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905108261"
+    ],
+    [
+      51905108252,
+      "V6 PR Commit Coverage",
+      "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905108252"
+    ],
+    [
+      51905108294,
+      "V6 Windows One-Click Desktop",
+      "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905108294"
+    ],
+    [
+      51905108272,
+      "V6 UI Browser Geometry",
+      "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905108272"
+    ],
+    [
+      51905108243,
+      "V6 CI",
+      "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905108243"
+    ],
+    [
+      51905102679,
+      "V6 Per-Commit Smoke",
+      "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905102679"
+    ],
+    [
+      51905102604,
+      "V6 Release Gate Quiescence Guard",
+      "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905102604"
+    ],
+    [
+      51905102602,
+      "WB129 Full Regression Reverify",
+      "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905102602"
+    ]
+  ],
+  "skips": {
+    "job": "merge-history: no reuse, per-sha-bd15844e0b3cf898bd8afb5a34a80c71789fc936 executed",
+    "steps": [
+      "Run live builtin-probe regression",
+      "Draft batch preflight without repeating complete acceptance",
+      "Run precise impacted module and business tests",
+      "Run live builtin-probe regression"
+    ],
+    "reason": "L4 acceptance ran full suite, not draft/targeted. Two live gateway probes require non-repo runtime dependencies.",
+    "absent": [
+      "release-tx.js",
+      "policy.js",
+      "sessions.js",
+      "mcp.js"
+    ]
+  },
+  "backend": {
+    "run": 51905108243,
+    "job": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905108243/job/160477720315",
+    "sourceSha": "098dafb8472fb5e16a320962b4d7ea458c7d6dae",
+    "sourceTree": "76644acfc004de8c2f8122cfcb339ba1782188a8",
+    "eventHead": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+    "level": "L4",
+    "phase": "acceptance",
+    "reused": false,
+    "scope": "isolated/offline-CI; not real market or production acceptance",
+    "environmentDelta": {},
+    "checks": {
+      "evidence_key": "success",
+      "reuse": "success",
+      "noopenai": "success",
+      "archivecheck": "success",
+      "sourcecheck": "success",
+      "eightpointcheck": "success",
+      "yellowfourcheck": "success",
+      "feedcheck": "success",
+      "releasecheck": "success",
+      "smokecheck": "success",
+      "offlineboot": "success"
+    }
+  },
+  "browser": {
+    "run": 51905108272,
+    "job": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51905108272/job/160477295408",
+    "sourceSha": "098dafb8472fb5e16a320962b4d7ea458c7d6dae",
+    "sourceTree": "76644acfc004de8c2f8122cfcb339ba1782188a8",
+    "eventHead": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+    "level": "L4",
+    "phase": "acceptance",
+    "reused": false,
+    "scope": "isolated/offline-CI; not real market or production acceptance",
+    "environmentDelta": {
+      "bwrap": [
+        "unavailable",
+        "bubblewrap 0.9.0"
+      ],
+      "poppler": [
+        "unavailable",
+        "pdftotext version 24.02.0\nCopyright 2005-2024 The Poppler Developers - http://poppler.freedesktop.org\nCopyright 1996-2011, 2022 Glyph & Cog, LLC"
+      ]
+    },
+    "executions": 80,
+    "radar": {
+      "scripts/fayo-radar-card-browser-check.js": {
+        "scope": "synthetic original source publication, native HTTP/SSE/archive; not production or gateway delivery",
+        "log": "browser-04f39e791340.log",
+        "sha256": "2d731541a09713fd361e9aef44b8625df499c973a2e7f3b98f1bdccbf0f7a203"
+      },
+      "scripts/fayo-opportunity-radar-browser-check.js": {
+        "scope": "synthetic isolated session; real watch HTTP, journal, monitor and two native home pages; no actual gateway send",
+        "log": "browser-63a4350de4f0.log",
+        "sha256": "73609f68574242f98b17971a2b919fef9df1bc4512c03c0c5b47dc5b4666414a"
+      }
+    }
+  },
+  "WB129": {
+    "files": {
+      "V6_BO/tests/wb126-lineage-acceptance-1229.test.mjs": 4,
+      "V6_BO/tests/wb127-total-taskbook-closure.test.mjs": 8,
+      "V6_BO/tests/wb128-real-verification.test.mjs": 7,
+      "V6_BO/tests/wb129-architecture-audit.test.mjs": 10,
+      "V6_BO/tests/wb129-baseline-p0-audit.test.mjs": 15,
+      "V6_BO/tests/wb129-c03-c37-closure.test.mjs": 11,
+      "V6_BO/tests/wb129-closure-substance.test.mjs": 11,
+      "V6_BO/tests/wb129-dual-branch-integration.test.mjs": 12,
+      "V6_BO/tests/wb129-eight-api-groups.test.mjs": 12,
+      "V6_BO/tests/wb129-execution-constraints.test.mjs": 10,
+      "V6_BO/tests/wb129-factor-learning-verification.test.mjs": 6,
+      "V6_BO/tests/wb129-intraday-consumers.test.mjs": 8,
+      "V6_BO/tests/wb129-learning-ledger.test.mjs": 7,
+      "V6_BO/tests/wb129-phoenix-dom-integration.test.mjs": 7,
+      "V6_BO/tests/wb129-pit-security-identity.test.mjs": 8,
+      "V6_BO/tests/wb129-realtime-gates.test.mjs": 9,
+      "V6_BO/tests/wb129-research-evidence.test.mjs": 15,
+      "V6_BO/tests/wb129-scheduler-fault-recovery.test.mjs": 14,
+      "V6_BO/tests/wb129-strategy-pools.test.mjs": 15,
+      "V6_BO/tests/wb129-upstream-license-dailyk.test.mjs": 7,
+      "V6_BO/tests/fayo-integration-http-1229.test.js": 1
+    },
+    "passed": 197,
+    "notRun": 0
+  },
+  "R23": {
+    "recommend": "提请原软件范围复核，非签收。无生产、实发、真机声明。",
+    "evidence": "dom.json",
+    "samples": [
+      "600120",
+      "600868"
+    ]
+  },
+  "R19_R20": {
+    "code": "000795",
+    "days": [
+      "2026-12-23",
+      "2026-12-22"
+    ],
+    "old": [
+      {
+        "code": "000795",
+        "http": 200,
+        "history": "unknown",
+        "tradeDate": null,
+        "ok": true,
+        "bodySha256": "cdc96c41907dce1ea07f9a8f0bef6571c4bf09bcc2023d913d8f0439d641f297",
+        "errorCodes": [
+          "http-error"
+        ]
+      }
+    ],
+    "new": {
+      "status": 501,
+      "retrievedAt": 1798265628189,
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000795%2Cday%2C%2C%2C3%2C",
+      "rawHash": "8ae714abbd501d52ed5787234ae4536b702e86ebb0e8bddd80ac405a20eb80be",
+      "statusText": "Tencent WAF HTML, no bars"
+    },
+    "rejected": [
+      {
+        "path": "2026-12-23/pm/.kline_cache/000795.json",
+        "sha256": "84deef62544429f9283591cc037408d6d0a8e6f5213efe0b71d7e770edca5bd0",
+        "dates": [
+          "2026-12-23"
+        ],
+        "provider": "tx",
+        "adjust": "qfq"
+      },
+      {
+        "path": "2026-12-25/am/.kline_cache/000795.json",
+        "sha256": "1529f5ea49fb5d902c80405a96ea2694b1d3dec0835bf3be8c40f220368df6cf",
+        "dates": [
+          "2026-12-23",
+          "2026-12-24"
+        ],
+        "provider": "tx",
+        "adjust": "qfq"
+      },
+      {
+        "path": "2026-12-25/pm/.kline_cache/000795.json",
+        "sha256": "eafcc869aff16494cbf1ee2fc553236849668d9179e5526453c4a67b96ccfd50",
+        "dates": [
+          "2026-12-23",
+          "2026-12-24"
+        ],
+        "provider": "tx",
+        "adjust": "qfq"
+      }
+    ],
+    "action": "缺腾讯未复权 12/23、12/24 日线及原始观测证据；供应商限制已停止采集，禁用前复权或异源拼接。"
+  }
+}

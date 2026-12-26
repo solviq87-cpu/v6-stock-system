@@ -86,9 +86,18 @@ function executeShadowRollback({environment,registryRoot,receiptRoot,review,
 }
 function readShadowRollbackReceipt(file){
  const raw=fs.readFileSync(file,'utf8'),receipt=JSON.parse(raw),{fingerprint,...payload}=receipt;
- if(hash(payload)!==fingerprint||receipt.environment!=='shadow'||
-    receipt.productionWeightsChanged!==false||receipt.requiresOriginalHumanApproval!==true||
-    receipt.canTrade!==false||receipt.archivesRemoved!==false)throw Error('影子回滚回执完整性无效');
+ const event=receipt.rollbackEvent;
+ if(hash(payload)!==fingerprint||receipt.environment!=='shadow'||receipt.status!=='shadow-rollback-applied'||
+    receipt.executionScope!=='shadow-research-registry-only'||receipt.archivesRemoved!==false||
+    !Number.isSafeInteger(receipt.observedAt)||receipt.observedAt<=0||receipt.observedAt>8640000000000000||
+    !Number.isSafeInteger(receipt.registryRevisionBefore)||receipt.registryRevisionBefore<1||
+    !Number.isSafeInteger(receipt.registryRevisionAfter)||receipt.registryRevisionAfter!==receipt.registryRevisionBefore+1||
+    event?.type!=='rollback'||event.revision!==receipt.registryRevisionAfter||event.to!=='baseline'||
+    typeof event.from!=='string'||!event.from.trim()||event.from==='baseline'||
+    ![receipt.candidateFingerprint,receipt.packFingerprint].every(x=>typeof x==='string'&&/^[a-f0-9]{16,64}$/.test(x))||
+    typeof receipt.reviewFingerprint!=='string'||!/^[a-f0-9]{64}$/.test(receipt.reviewFingerprint)||
+    !Array.isArray(receipt.approvedUses)||receipt.approvedUses.length!==0||
+    Object.entries(FROZEN_REVIEW_FIELDS).some(([k,v])=>receipt[k]!==v))throw Error('影子回滚回执完整性无效');
  return receipt;
 }
 module.exports={executeShadowRollback,readShadowRollbackReceipt,validateShadowReview};

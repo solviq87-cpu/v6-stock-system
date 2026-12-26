@@ -1,0 +1,110 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "original": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+  "samples": {
+    "600120": {
+      "signalId": "68506711b2e7e0fa026652404ddff74b6cc712294fa8e4b226404ac595be8c4a",
+      "root": "d7338a98dc91955b71d103352b0800f2a082b5bc1e142f317cee83e8ee6e4e59",
+      "fileHash": "79b3d1c2af22759a2d8f31beeb2e240e36cfefc09b9558960d7d59092ee4ca62",
+      "publication": {
+        "version": "544cfec1937020525eaa375b7162f3dbd2836446fab90a545f186de60016fa6f",
+        "at": 1798177834315,
+        "file": "stocks-1798177834315.json",
+        "sha256": "24d7b000b76e60a6bbf36fd1ee237264c4da3bfbebde2e86ffb23b655b59fc33"
+      },
+      "rule": {
+        "id": "radar/limit-observation",
+        "label": "涨停及连板观察",
+        "firstSeenAt": 1798177836199,
+        "quoteAt": 1798177830000,
+        "source": "tencent",
+        "version": "live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89",
+        "targetHorizon": null,
+        "price": 4.77
+      },
+      "triggerAt": 1798177836199,
+      "receivedAt": 1798177833599,
+      "wireReadAt": 1798177883421,
+      "wireWindowHash": "772f3d53c15b36c872b2b305eeeb1782df319d56a5148dc8216df98a7a132e64"
+    },
+    "600868": {
+      "signalId": "c8c4455bd873089f90b180c117e2f4622b3c91019b6d5d6f55960aa5bd69bbfd",
+      "root": "7d26ee89b26af06032183383adde23b8df683f727eada0f8ca11b64b591ed645",
+      "fileHash": "3ece4394e957a81a945a2ad21416b62be0dfc0d706b2d84cf0f358aada0fb485",
+      "publication": {
+        "version": "5004a641b1c6a09427d4936404ebfb4861838c3182ee8a58d5512baabc9662f8",
+        "at": 1798178424513,
+        "file": "stocks-1798178424513.json",
+        "sha256": "376da088a170f76f13a462cbd86536fa5db6d093caa4809e1d9ea17631387aed"
+      },
+      "rule": {
+        "id": "radar/limit-observation",
+        "label": "涨停及连板观察",
+        "firstSeenAt": 1798178432640,
+        "quoteAt": 1798178420000,
+        "source": "tencent",
+        "version": "live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89",
+        "targetHorizon": null,
+        "price": 2.63
+      },
+      "triggerAt": 1798178432640,
+      "receivedAt": 1798178424206,
+      "wireReadAt": 1798178492687,
+      "wireWindowHash": "f03067dd2250f744146513816f5afdffa608508d80c82a9b3811ef9fb2c909bd"
+    }
+  },
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "http": 200,
+      "endpoint": "/api/opportunity-radar/receiver?day=2026-12-25",
+      "bodyHash": "17287bcade0eb56c8ab74505e2aa8dc089d9d519db3624c0082c9be2ade6a93d",
+      "records": {
+        "600120": {
+          "root": "d7338a98dc91955b71d103352b0800f2a082b5bc1e142f317cee83e8ee6e4e59",
+          "currentValid": false,
+          "canTrade": false,
+          "lines": [
+            "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89 · 规则首见 2026/12/25 13:50:36 · 此版报价 2026/12/25 13:50:30 · tencent · 目标期限未登记"
+          ]
+        },
+        "600868": {
+          "root": "7d26ee89b26af06032183383adde23b8df683f727eada0f8ca11b64b591ed645",
+          "currentValid": false,
+          "canTrade": false,
+          "lines": [
+            "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89 · 规则首见 2026/12/25 14:00:32 · 此版报价 2026/12/25 14:00:20 · tencent · 目标期限未登记"
+          ]
+        }
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "http": 200,
+      "endpoint": "/api/opportunity-radar/receiver?day=2026-12-25",
+      "bodyHash": "240c975bdaa4da3b8577f50172680af1d8b5674a2d8c9cfc57df5acfb166ca70",
+      "records": {
+        "600120": {
+          "root": "d7338a98dc91955b71d103352b0800f2a082b5bc1e142f317cee83e8ee6e4e59",
+          "currentValid": false,
+          "canTrade": false,
+          "lines": [
+            "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89 · 规则首见 2026/12/25 13:50:36 · 此版报价 2026/12/25 13:50:30 · tencent · 目标期限未登记"
+          ]
+        },
+        "600868": {
+          "root": "7d26ee89b26af06032183383adde23b8df683f727eada0f8ca11b64b591ed645",
+          "currentValid": false,
+          "canTrade": false,
+          "lines": [
+            "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89 · 规则首见 2026/12/25 14:00:32 · 此版报价 2026/12/25 14:00:20 · tencent · 目标期限未登记"
+          ]
+        }
+      }
+    }
+  ],
+  "scope": "Natural archived public signals with same-source publication and original live readouts. Current local candidate archive DOM, no live confirmation or delivery.",
+  "pushCalls": 0
+}

@@ -1,0 +1,601 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "scope": "Archived demand and original HTTP worker, Tencent only, no delivery or live claims",
+  "before": [
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264226924,
+      "day": "2026-12-24",
+      "nextCursor": {
+        "day": "2026-12-23",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264227321,
+      "day": "2026-12-23",
+      "nextCursor": {
+        "day": "2026-12-23",
+        "afterCode": "003039"
+      },
+      "scanned": 8,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "000573",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "000795",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002101",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002104",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002191",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002338",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002519",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "003039",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264227663,
+      "day": "2026-12-23",
+      "nextCursor": {
+        "day": "2026-12-22",
+        "afterCode": ""
+      },
+      "scanned": 1,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "603122",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264227698,
+      "day": "2026-12-22",
+      "nextCursor": {
+        "day": "2026-12-22",
+        "afterCode": "601360"
+      },
+      "scanned": 8,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "000795",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "000796",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264228094,
+      "day": "2026-12-22",
+      "nextCursor": {
+        "day": "2026-12-22",
+        "afterCode": "603955"
+      },
+      "scanned": 8,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "603069",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "603712",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "603777",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "603955",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264228391,
+      "day": "2026-12-22",
+      "nextCursor": {
+        "day": "2026-12-21",
+        "afterCode": ""
+      },
+      "scanned": 1,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "605118",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264228406,
+      "day": "2026-12-21",
+      "nextCursor": {
+        "day": "2026-12-18",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264228410,
+      "day": "2026-12-18",
+      "nextCursor": {
+        "day": "2026-12-17",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264228412,
+      "day": "2026-12-17",
+      "nextCursor": {
+        "day": "2026-12-16",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264228416,
+      "day": "2026-12-16",
+      "nextCursor": {
+        "day": "2026-12-15",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264228419,
+      "day": "2026-12-15",
+      "nextCursor": {
+        "day": "2026-12-14",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264228420,
+      "day": "2026-12-14",
+      "nextCursor": {
+        "day": "2026-12-11",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264228424,
+      "day": "2026-12-11",
+      "nextCursor": {
+        "day": "2026-12-24",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    }
+  ],
+  "after": [
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233059,
+      "day": "2026-12-24",
+      "nextCursor": {
+        "day": "2026-12-23",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233255,
+      "day": "2026-12-23",
+      "nextCursor": {
+        "day": "2026-12-23",
+        "afterCode": "003039"
+      },
+      "scanned": 8,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "000573",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "000795",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002101",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002104",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002191",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002338",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "002519",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "003039",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233408,
+      "day": "2026-12-23",
+      "nextCursor": {
+        "day": "2026-12-22",
+        "afterCode": ""
+      },
+      "scanned": 1,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "603122",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233427,
+      "day": "2026-12-22",
+      "nextCursor": {
+        "day": "2026-12-22",
+        "afterCode": "601360"
+      },
+      "scanned": 8,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "000795",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "000796",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233674,
+      "day": "2026-12-22",
+      "nextCursor": {
+        "day": "2026-12-22",
+        "afterCode": "603955"
+      },
+      "scanned": 8,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "603069",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "603712",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "603777",
+          "provider": "tencent"
+        },
+        {
+          "symbol": "603955",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233933,
+      "day": "2026-12-22",
+      "nextCursor": {
+        "day": "2026-12-21",
+        "afterCode": ""
+      },
+      "scanned": 1,
+      "unavailable": 0,
+      "needed": [
+        {
+          "symbol": "605118",
+          "provider": "tencent"
+        }
+      ],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233947,
+      "day": "2026-12-21",
+      "nextCursor": {
+        "day": "2026-12-18",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233953,
+      "day": "2026-12-18",
+      "nextCursor": {
+        "day": "2026-12-17",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233954,
+      "day": "2026-12-17",
+      "nextCursor": {
+        "day": "2026-12-16",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233955,
+      "day": "2026-12-16",
+      "nextCursor": {
+        "day": "2026-12-15",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233959,
+      "day": "2026-12-15",
+      "nextCursor": {
+        "day": "2026-12-14",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233964,
+      "day": "2026-12-14",
+      "nextCursor": {
+        "day": "2026-12-11",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "scope": "original-public-radar-review-demand-v1",
+      "status": "available",
+      "asOf": 1798264233968,
+      "day": "2026-12-11",
+      "nextCursor": {
+        "day": "2026-12-24",
+        "afterCode": ""
+      },
+      "scanned": 0,
+      "unavailable": 0,
+      "needed": [],
+      "lookbackSessions": 10,
+      "pageLimit": 8,
+      "canTrade": false,
+      "canNotify": false
+    }
+  ],
+  "results": [
+    {
+      "code": "000795",
+      "http": 200,
+      "history": "unknown",
+      "tradeDate": null,
+      "ok": true,
+      "bodySha256": "cdc96c41907dce1ea07f9a8f0bef6571c4bf09bcc2023d913d8f0439d641f297",
+      "errorCodes": [
+        "http-error"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "scope": "isolated-offline-learning-restore-v1",
+  "parent": 246794,
+  "before": {
+    "V6_BO/strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+    "V6_BO/strategies/extended-factor-pack.json": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+    "docs/validation/fayo-opensource-20261202/model-protocol.json": "dcef9ced738a4cf7bdea95bf6ea038e3638fde3722c3eec71cbdc2d9c16dd49f",
+    "V6_BO/src/core/factor-global-trial-budget.js": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3",
+    "V6_BO/src/core/learning-restore-proof.cjs": "dab95184461d4635a3d6b3eddce4bb552405d5b72ec8f319846511329717a33d",
+    "V6_BO/scripts/verify-1151-learning-restore.cjs": "8f96af375111dfb6080cccf430772d6331a07d55d92e9e2a81187b8c2b4be5b9",
+    "V6_BO/scripts/disaster-recovery.js": "9021547ef09edc6253e507b42f287e44a00ee6a544faa28939300c9917787a81"
+  },
+  "after": {
+    "V6_BO/strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+    "V6_BO/strategies/extended-factor-pack.json": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+    "docs/validation/fayo-opensource-20261202/model-protocol.json": "dcef9ced738a4cf7bdea95bf6ea038e3638fde3722c3eec71cbdc2d9c16dd49f",
+    "V6_BO/src/core/factor-global-trial-budget.js": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3",
+    "V6_BO/src/core/learning-restore-proof.cjs": "dab95184461d4635a3d6b3eddce4bb552405d5b72ec8f319846511329717a33d",
+    "V6_BO/scripts/verify-1151-learning-restore.cjs": "8f96af375111dfb6080cccf430772d6331a07d55d92e9e2a81187b8c2b4be5b9",
+    "V6_BO/scripts/disaster-recovery.js": "9021547ef09edc6253e507b42f287e44a00ee6a544faa28939300c9917787a81"
+  },
+  "runs": [
+    {
+      "archive": {
+        "schema": 1,
+        "createdAt": "2026-12-26T06:24:35.598Z",
+        "files": [
+          {
+            "name": "market.json",
+            "size": 1966187,
+            "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+          },
+          {
+            "name": "factors.json",
+            "size": 3400,
+            "sha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6"
+          },
+          {
+            "name": "reports.json",
+            "size": 1100519,
+            "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+          },
+          {
+            "name": "trials.json",
+            "size": 67834,
+            "sha256": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2"
+          },
+          {
+            "name": "cohort.json",
+            "size": 132,
+            "sha256": "d42d8c636fdb0cda4cfbe69517933e7ad8d50a34eba0bc67eae107c6fbd65cce"
+          },
+          {
+            "name": "active.json",
+            "size": 10704,
+            "sha256": "305ed305155f4ad6bb687c03825c4523170dbaaf9de3eefde440d79c719e493c"
+          }
+        ]
+      },
+      "verified": true,
+      "restored": true,
+      "process": 246837,
+      "exitCode": 0,
+      "readback": {
+        "activeDay": "2026-10-27",
+        "activeVersion": "5307f4c79b89b45ff7a4619f3a6768ed53554ee167fc0e71de4826534cc61f63",
+        "headVersion": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+        "historicalBudget": {
+          "usedTrials": 3,
+          "remainingTrials": 3,
+          "allTimeTrialCount": 3,
+          "status": "budget-available",
+          "manifestDayCount": 346
+        },
+        "retainedBudget": {
+          "usedTrials": 5,
+          "remainingTrials": 1,
+          "allTimeTrialCount": 5,
+          "status": "budget-available",
+          "manifestDayCount": 389
+        },
+        "days": 109,
+        "records": 114,
+        "signals": 24,
+        "bars": 9336,
+        "files": [
+          {
+            "name": "market.json",
+            "size": 1966187,
+            "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+          },
+          {
+            "name": "factors.json",
+            "size": 3400,
+            "sha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6"
+          },
+          {
+            "name": "reports.json",
+            "size": 1100519,
+            "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+          },
+          {
+            "name": "trials.json",
+            "size": 67834,
+            "sha256": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2"
+          },
+          {
+            "name": "cohort.json",
+            "size": 132,
+            "sha256": "d42d8c636fdb0cda4cfbe69517933e7ad8d50a34eba0bc67eae107c6fbd65cce"
+          },
+          {
+            "name": "active.json",
+            "size": 10704,
+            "sha256": "305ed305155f4ad6bb687c03825c4523170dbaaf9de3eefde440d79c719e493c"
+          }
+        ]
+      }
+    },
+    {
+      "archive": {
+        "schema": 1,
+        "createdAt": "2026-12-26T06:24:36.114Z",
+        "files": [
+          {
+            "name": "market.json",
+            "size": 1966187,
+            "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+          },
+          {
+            "name": "factors.json",
+            "size": 3400,
+            "sha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6"
+          },
+          {
+            "name": "reports.json",
+            "size": 1100519,
+            "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+          },
+          {
+            "name": "trials.json",
+            "size": 67834,
+            "sha256": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2"
+          },
+          {
+            "name": "cohort.json",
+            "size": 132,
+            "sha256": "d42d8c636fdb0cda4cfbe69517933e7ad8d50a34eba0bc67eae107c6fbd65cce"
+          },
+          {
+            "name": "active.json",
+            "size": 10063,
+            "sha256": "ec312750bae5cca3b6ebbdf817886e1c1bf568f75ea9da41057b4046c7fb4498"
+          }
+        ]
+      },
+      "verified": true,
+      "restored": true,
+      "process": 246844,
+      "exitCode": 0,
+      "readback": {
+        "activeDay": "2026-12-25",
+        "activeVersion": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+        "headVersion": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+        "historicalBudget": {
+          "usedTrials": 5,
+          "remainingTrials": 1,
+          "allTimeTrialCount": 5,
+          "status": "budget-available",
+          "manifestDayCount": 389
+        },
+        "retainedBudget": {
+          "usedTrials": 5,
+          "remainingTrials": 1,
+          "allTimeTrialCount": 5,
+          "status": "budget-available",
+          "manifestDayCount": 389
+        },
+        "days": 109,
+        "records": 114,
+        "signals": 24,
+        "bars": 9336,
+        "files": [
+          {
+            "name": "market.json",
+            "size": 1966187,
+            "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+          },
+          {
+            "name": "factors.json",
+            "size": 3400,
+            "sha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6"
+          },
+          {
+            "name": "reports.json",
+            "size": 1100519,
+            "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+          },
+          {
+            "name": "trials.json",
+            "size": 67834,
+            "sha256": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2"
+          },
+          {
+            "name": "cohort.json",
+            "size": 132,
+            "sha256": "d42d8c636fdb0cda4cfbe69517933e7ad8d50a34eba0bc67eae107c6fbd65cce"
+          },
+          {
+            "name": "active.json",
+            "size": 10063,
+            "sha256": "ec312750bae5cca3b6ebbdf817886e1c1bf568f75ea9da41057b4046c7fb4498"
+          }
+        ]
+      }
+    }
+  ],
+  "damagedCopyRejected": true,
+  "ids": [
+    "S3-K2",
+    "S6-K3",
+    "SYS20",
+    "SYS39",
+    "REPORT09"
+  ],
+  "limitation": "Historical diagnostics only. Not a live trial, promotion, withdrawal, weight change or signoff."
+}
