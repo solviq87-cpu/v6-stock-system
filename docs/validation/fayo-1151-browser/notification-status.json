@@ -1,0 +1,169 @@
+{
+  "patchedReadoutSha256": "8fa78b258e79d87a3939a7524b593daf5de014690f7a4fdeb5d8cd938eda072f",
+  "baseSha": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+  "scope": "synthetic isolated push log, localhost native HTTP, no actual outbound requests or device evidence",
+  "cases": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "entry": "/",
+      "requests": [
+        "GET /api/push-log",
+        "GET /api/investment-assistant/history",
+        "GET /api/config",
+        "GET /api/settings/feishu",
+        "POST /api/config",
+        "GET /api/config",
+        "GET /api/settings/feishu",
+        "POST /api/config",
+        "GET /api/config",
+        "GET /api/settings/feishu",
+        "GET /api/push-log?only=accepted",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/settings/feishu",
+        "GET /api/settings/feishu"
+      ],
+      "blocked": [],
+      "errors": [],
+      "statuses": [
+        "服务商已接收 · 设备未确认",
+        "网关已拒绝 · 本次未发送 · 设备未确认",
+        "请求超时 · 投递状态未知 · 设备未确认",
+        "投递状态未知 · 设备未确认",
+        "已排队 · 尚未取得网关回执",
+        "请求超时 · 投递状态未知 · 设备未确认",
+        "请求超时 · 投递状态未知 · 设备未确认",
+        "投递状态未知 · 设备未确认"
+      ],
+      "cancelNoPost": true,
+      "tabs": {
+        "ok": [
+          "服务商已接收 · 设备未确认"
+        ],
+        "fail": [
+          "网关已拒绝 · 本次未发送 · 设备未确认"
+        ],
+        "unknown": [
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "投递状态未知 · 设备未确认",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "投递状态未知 · 设备未确认"
+        ],
+        "queue": [
+          "已排队 · 尚未取得网关回执"
+        ],
+        "all": [
+          "服务商已接收 · 设备未确认",
+          "网关已拒绝 · 本次未发送 · 设备未确认",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "投递状态未知 · 设备未确认",
+          "已排队 · 尚未取得网关回执",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "投递状态未知 · 设备未确认"
+        ]
+      },
+      "failedLogCleared": true,
+      "testCancelled": true,
+      "finished": true
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "entry": "/m",
+      "requests": [
+        "GET /api/push-log",
+        "GET /api/investment-assistant/history",
+        "GET /api/config",
+        "GET /api/settings/feishu",
+        "POST /api/config",
+        "GET /api/config",
+        "GET /api/settings/feishu",
+        "POST /api/config",
+        "GET /api/config",
+        "GET /api/settings/feishu",
+        "GET /api/push-log?only=accepted",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/push-log",
+        "GET /api/settings/feishu",
+        "GET /api/settings/feishu"
+      ],
+      "blocked": [],
+      "errors": [],
+      "statuses": [
+        "服务商已接收 · 设备未确认",
+        "网关已拒绝 · 本次未发送 · 设备未确认",
+        "请求超时 · 投递状态未知 · 设备未确认",
+        "投递状态未知 · 设备未确认",
+        "已排队 · 尚未取得网关回执",
+        "请求超时 · 投递状态未知 · 设备未确认",
+        "请求超时 · 投递状态未知 · 设备未确认",
+        "投递状态未知 · 设备未确认"
+      ],
+      "cancelNoPost": true,
+      "tabs": {
+        "ok": [
+          "服务商已接收 · 设备未确认"
+        ],
+        "fail": [
+          "网关已拒绝 · 本次未发送 · 设备未确认"
+        ],
+        "unknown": [
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "投递状态未知 · 设备未确认",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "投递状态未知 · 设备未确认"
+        ],
+        "queue": [
+          "已排队 · 尚未取得网关回执"
+        ],
+        "all": [
+          "服务商已接收 · 设备未确认",
+          "网关已拒绝 · 本次未发送 · 设备未确认",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "投递状态未知 · 设备未确认",
+          "已排队 · 尚未取得网关回执",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "请求超时 · 投递状态未知 · 设备未确认",
+          "投递状态未知 · 设备未确认"
+        ]
+      },
+      "failedLogCleared": true,
+      "testCancelled": true,
+      "finished": true
+    },
+    {
+      "width": 1440,
+      "role": "view",
+      "entry": "/",
+      "requests": [],
+      "blocked": [],
+      "errors": [],
+      "statuses": [],
+      "finished": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "entry": "/m",
+      "requests": [],
+      "blocked": [],
+      "errors": [],
+      "statuses": [],
+      "finished": true
+    }
+  ],
+  "unit": "tests/fayo-push-log-readout.test.mjs 28 passed, zero skipped",
+  "reproduction": "Temporary isolated sessions with the patched display module. Mobile emulates touch. Viewer read denial on config uses readOnly, push log also sets locked. No channel or real delivery."
+}
