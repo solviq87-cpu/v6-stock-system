@@ -1,0 +1,94 @@
+{
+  "ids": [
+    "MD02",
+    "MD18",
+    "SYS04",
+    "STR09",
+    "04.b"
+  ],
+  "exchange": "SZSE",
+  "line": 2945,
+  "day": "2026-12-25",
+  "code": "302132",
+  "preClose": 52.8,
+  "close": 54.1,
+  "expected": {
+    "board": "chinext",
+    "exchange": "SZSE",
+    "rateBp": 2000,
+    "upper": 6336,
+    "lower": 4224
+  },
+  "sourceChecksums": {
+    "server.js": "1a0225bb49c0ad921db77f49206f5c555922c67aecd36c9a1216f78fb70039a3",
+    "src/core/a-share-price-limit.js": "5e0cd421fbbf39ed0ba055ba2983f44c8595b40faec7fbe028e89e7fe3326c7d",
+    "src/core/security-lifecycle-evidence.js": "8e489bce58f7d4c9dba8667426a0d610ea3a8eb31ec3682bf97e755772b6ae70",
+    "src/core/public-stock-history.js": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91",
+    "src/core/public-stock-status-evidence.js": "483403661646ae77b0ccd846f10087d83839591acc1f35bc92f6606f8341172b",
+    "src/core/stock-observation-research.js": "2041ea950ccaebf466534fc6b2ae47b397ca42332d944b14c445af245e96036c"
+  },
+  "historyCalls": [
+    "sz302132",
+    "sz301639"
+  ],
+  "results": {
+    "301639": {
+      "board": "chinext",
+      "historySymbol": true,
+      "exchange": "SZSE",
+      "limit": {
+        "status": "ok",
+        "board": "chinext",
+        "regime": "chinext-20pct-since-2020-08-24",
+        "noLimit": false,
+        "limitUpCents": 6336,
+        "limitDownCents": 4224,
+        "rateBp": 2000,
+        "stNote": null,
+        "evidenceStatus": "baseline-table-pending-2026-audit"
+      },
+      "lifecycle": "no-qualified-evidence",
+      "historyStatus": "unknown"
+    },
+    "302132": {
+      "board": "chinext",
+      "historySymbol": true,
+      "exchange": "SZSE",
+      "limit": {
+        "status": "ok",
+        "board": "chinext",
+        "regime": "chinext-20pct-since-2020-08-24",
+        "noLimit": false,
+        "limitUpCents": 6336,
+        "limitDownCents": 4224,
+        "rateBp": 2000,
+        "stNote": null,
+        "evidenceStatus": "baseline-table-pending-2026-audit"
+      },
+      "lifecycle": "no-qualified-evidence",
+      "historyStatus": "unknown"
+    },
+    "302133": {
+      "board": null,
+      "historySymbol": false,
+      "exchange": "SZSE",
+      "limit": {
+        "status": "unknown",
+        "reason": "unsupported-code"
+      },
+      "lifecycleError": "证券生命周期查询参数无效",
+      "historyError": "A股代码无效"
+    },
+    "3021321": {
+      "board": null,
+      "historySymbol": false,
+      "exchangeError": "股票所属交易所未知",
+      "limit": {
+        "status": "unknown",
+        "reason": "unsupported-code"
+      },
+      "lifecycleError": "证券生命周期查询参数无效",
+      "historyError": "A股代码无效"
+    }
+  }
+}

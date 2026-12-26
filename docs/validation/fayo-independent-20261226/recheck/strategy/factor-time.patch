@@ -1,0 +1,11 @@
+--- a/V6_BO/src/core/taskbook-real-verification-runtime.cjs
++++ b/V6_BO/src/core/taskbook-real-verification-runtime.cjs
+@@ -217,7 +217,7 @@
+     const prefix = [];
+     for (let k = Math.max(0, endIndex - minBars + 1); k <= endIndex; k++) {
+       const b = m.get(dates[k]);
+-      if (!b) { prefix.length = 0; break; }
++      if (!replayBarUsable(b, dates[k])) { prefix.length = 0; break; }
+       prefix.push(b);
+     }
+     if (prefix.length !== minBars) { rows.push({ symbol: sym, values: null, unavailable: 'INSUFFICIENT_REAL_BAR_PREFIX' }); continue; }

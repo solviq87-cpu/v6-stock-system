@@ -1,0 +1,54 @@
+--- a/V6_BO/src/strategy/a-share-patterns.js
++++ b/V6_BO/src/strategy/a-share-patterns.js
+@@ -120,8 +120,23 @@
+   for(let i=n-14;i<n;i++){const d=bars[i].close-bars[i-1].close;gains+=Math.max(0,d);losses+=Math.max(0,-d);}
+   rsi=losses===0?(gains===0?50:100):100-100/(1+gains/losses);
+  }
++ // Compare 14 * distance with twice the sum of the true ranges.
++ // Only use exact cents if every price round-trips. Preserve non-cent inputs.
++ let atLeastTwoAtr=false;
++ if(enough(21)){
++  const w=bars.slice(-20),cents=p=>Math.round(p*100);
++  const exactCent=p=>cents(p)<=Number.MAX_SAFE_INTEGER/28&&cents(p)/100===p;
++  if(w.every(b=>[b.high,b.low,b.close].every(exactCent))){
++   let total=0;
++   for(let i=6;i<20;i++){
++    const prior=cents(w[i-1].close);
++    total+=Math.max(cents(w[i].high),prior)-Math.min(cents(w[i].low),prior);
++   }
++   atLeastTwoAtr=14*(cents(maxHigh(20))-cents(last.close))>=2*total;
++  }else atLeastTwoAtr=maxHigh(20)-last.close>=2*atr;
++ }
+  record('support_stabilization','缩量支撑企稳候选','bullish','趋势整理池',21,
+-  enough(21)&&atr>0&&maxHigh(20)-last.close>=2*atr&&rsi>=30&&rsi<=55&&
++  enough(21)&&atr>0&&atLeastTwoAtr&&rsi>=30&&rsi<=55&&
+   last.volume<=vol20*.7&&last.low>=minLow(10)*.96&&up(last),
+   '阶段高点回落≥2ATR14、RSI在30~55、缩量≤70%、未明显新低、收阳确认',
+   enough(21)&&atr>0&&vol20>0);
+--- a/V6_WEB/src/vendor/a-share-patterns.js
++++ b/V6_WEB/src/vendor/a-share-patterns.js
+@@ -120,8 +120,23 @@
+   for(let i=n-14;i<n;i++){const d=bars[i].close-bars[i-1].close;gains+=Math.max(0,d);losses+=Math.max(0,-d);}
+   rsi=losses===0?(gains===0?50:100):100-100/(1+gains/losses);
+  }
++ // Compare 14 * distance with twice the sum of the true ranges.
++ // Only use exact cents if every price round-trips. Preserve non-cent inputs.
++ let atLeastTwoAtr=false;
++ if(enough(21)){
++  const w=bars.slice(-20),cents=p=>Math.round(p*100);
++  const exactCent=p=>cents(p)<=Number.MAX_SAFE_INTEGER/28&&cents(p)/100===p;
++  if(w.every(b=>[b.high,b.low,b.close].every(exactCent))){
++   let total=0;
++   for(let i=6;i<20;i++){
++    const prior=cents(w[i-1].close);
++    total+=Math.max(cents(w[i].high),prior)-Math.min(cents(w[i].low),prior);
++   }
++   atLeastTwoAtr=14*(cents(maxHigh(20))-cents(last.close))>=2*total;
++  }else atLeastTwoAtr=maxHigh(20)-last.close>=2*atr;
++ }
+  record('support_stabilization','缩量支撑企稳候选','bullish','趋势整理池',21,
+-  enough(21)&&atr>0&&maxHigh(20)-last.close>=2*atr&&rsi>=30&&rsi<=55&&
++  enough(21)&&atr>0&&atLeastTwoAtr&&rsi>=30&&rsi<=55&&
+   last.volume<=vol20*.7&&last.low>=minLow(10)*.96&&up(last),
+   '阶段高点回落≥2ATR14、RSI在30~55、缩量≤70%、未明显新低、收阳确认',
+   enough(21)&&atr>0&&vol20>0);

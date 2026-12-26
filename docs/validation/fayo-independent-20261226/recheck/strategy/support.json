@@ -1,0 +1,284 @@
+{
+  "node": "v24.22.3",
+  "files": [
+    "V6_BO/src/strategy/a-share-patterns.js",
+    "V6_WEB/src/vendor/a-share-patterns.js"
+  ],
+  "hashes": [
+    "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c",
+    "20c71fa67477aa6e133666c9da6e9c71e9134e0ed5871ae1c9049a2714206f72"
+  ],
+  "cross": [
+    {
+      "symbol": "600050",
+      "sina": 500,
+      "tencent": 500,
+      "sohu": 723,
+      "ohlcAll3": 500,
+      "volumeWithin300and1pct": 500,
+      "allSources": [
+        {
+          "provider": "sina",
+          "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600050&scale=240&ma=no&datalen=500",
+          "http": "200",
+          "retrievedAt": 1798290339559,
+          "sha256": "a61b55243a60758624bedfed06b6011288c4dfcac3a9922b8667416804d54bf4",
+          "bytes": 51034
+        },
+        {
+          "provider": "tencent",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600050,day,,,500,",
+          "http": "200",
+          "retrievedAt": 1798290342023,
+          "sha256": "4d54aefe6dc83ce8f692183ec98286223b1c89fe2c2b279f93a31648382e137b",
+          "bytes": 32431
+        },
+        {
+          "provider": "sohu",
+          "url": "https://q.stock.sohu.com/hisHq?code=cn_600050&start=20240101&end=20261225&stat=1&order=D&period=d&rt=json",
+          "http": "200",
+          "retrievedAt": 1798290344063,
+          "sha256": "a24b746bf6e3a202c6bd24885d7c434f69d5417bfdea1e1abb86b9b696359a47",
+          "bytes": 65162
+        }
+      ]
+    },
+    {
+      "symbol": "000009",
+      "sina": 180,
+      "tencent": 180,
+      "sohu": 182,
+      "ohlcAll3": 180,
+      "volumeWithin300and1pct": 180,
+      "allSources": [
+        {
+          "symbol": "000009",
+          "http": "200",
+          "retrievedAt": 1798290003291,
+          "bytes": 18213,
+          "sha256": "78b3cc96951c468a3c8ceda49e2084f44e5485d2eef6299dc10655892da2a7d5",
+          "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sz000009&scale=240&ma=no&datalen=180",
+          "provider": "sina"
+        },
+        {
+          "provider": "tencent",
+          "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000009,day,,,180,",
+          "http": "200",
+          "retrievedAt": 1798290379481,
+          "sha256": "821809743af31308c87e1af060c1260a81bc29720f5ab16b9342baab62cdb3fe",
+          "bytes": 12486
+        },
+        {
+          "provider": "sohu",
+          "url": "https://q.stock.sohu.com/hisHq?code=cn_000009&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+          "http": "200",
+          "retrievedAt": 1798290381201,
+          "sha256": "4160ba59d5e47e066b014b176727b4239ce1858703ad46865cc81888935fc542",
+          "bytes": 16871
+        }
+      ]
+    }
+  ],
+  "disagreements": [],
+  "tested": 13176,
+  "series": 49,
+  "matched": 668,
+  "distance": [
+    [
+      "002322",
+      "2026-09-01",
+      121,
+      847
+    ],
+    [
+      "000009",
+      "2026-12-24",
+      29,
+      203
+    ],
+    [
+      "000504",
+      "2026-08-14",
+      67,
+      469
+    ],
+    [
+      "000882",
+      "2026-09-11",
+      11,
+      77
+    ],
+    [
+      "600050",
+      "2026-09-01",
+      15,
+      105
+    ],
+    [
+      "600006",
+      "2025-12-22",
+      25,
+      175
+    ],
+    [
+      "600006",
+      "2026-04-23",
+      23,
+      161
+    ],
+    [
+      "601988",
+      "2025-08-14",
+      17,
+      119
+    ],
+    [
+      "601988",
+      "2026-09-07",
+      29,
+      203
+    ],
+    [
+      "600028",
+      "2025-07-17",
+      13,
+      91
+    ]
+  ],
+  "before": [
+    {
+      "symbol": "000009",
+      "date": "2026-12-24",
+      "last": {
+        "date": "2026-12-24",
+        "open": 6.12,
+        "close": 6.14,
+        "low": 6.09,
+        "high": 6.2,
+        "volume": 8930088
+      },
+      "priorVolumeMean": 14740389.8,
+      "volumeMax": 10318272.86,
+      "rsi14": 49.41176470588231,
+      "highCents": 643,
+      "distanceCents": 29,
+      "sum14Cents": 203,
+      "floatGap": 0.29000000000000004,
+      "atr2": 0.2900000000000004,
+      "distanceWasAccepted": false,
+      "flags": {
+        "distance": true,
+        "positiveATR": true,
+        "rsi": true,
+        "volume": true,
+        "low": true,
+        "positive": true
+      },
+      "expected": "matched",
+      "actual": "not_matched",
+      "after": "matched"
+    }
+  ],
+  "after": [],
+  "cases": [
+    {
+      "symbol": "000009",
+      "date": "2026-12-24",
+      "last": {
+        "date": "2026-12-24",
+        "open": 6.12,
+        "close": 6.14,
+        "low": 6.09,
+        "high": 6.2,
+        "volume": 8930088
+      },
+      "priorVolumeMean": 14740389.8,
+      "volumeMax": 10318272.86,
+      "rsi14": 49.41176470588231,
+      "highCents": 643,
+      "distanceCents": 29,
+      "sum14Cents": 203,
+      "floatGap": 0.29000000000000004,
+      "atr2": 0.2900000000000004,
+      "distanceWasAccepted": false,
+      "flags": {
+        "distance": true,
+        "positiveATR": true,
+        "rsi": true,
+        "volume": true,
+        "low": true,
+        "positive": true
+      },
+      "expected": "matched",
+      "actual": "not_matched",
+      "after": "matched",
+      "index0": 178,
+      "following": {
+        "date": "2026-12-25",
+        "open": 6.13,
+        "close": 6.09,
+        "low": 6.08,
+        "high": 6.2,
+        "volume": 8977899
+      }
+    },
+    {
+      "symbol": "600050",
+      "date": "2026-09-01",
+      "last": {
+        "date": "2026-09-01",
+        "open": 4.29,
+        "close": 4.32,
+        "low": 4.28,
+        "high": 4.34,
+        "volume": 118816678
+      },
+      "priorVolumeMean": 135516479.25,
+      "volumeMax": 94861535.475,
+      "rsi14": 51.92307692307696,
+      "highCents": 447,
+      "distanceCents": 15,
+      "sum14Cents": 105,
+      "floatGap": 0.14999999999999947,
+      "atr2": 0.1500000000000001,
+      "distanceWasAccepted": false,
+      "flags": {
+        "distance": true,
+        "positiveATR": true,
+        "rsi": true,
+        "volume": false,
+        "low": true,
+        "positive": true
+      },
+      "expected": "not_matched",
+      "actual": "not_matched",
+      "after": "not_matched",
+      "index0": 422,
+      "following": {
+        "date": "2026-09-02",
+        "open": 4.33,
+        "close": 4.29,
+        "low": 4.28,
+        "high": 4.34,
+        "volume": 116364324
+      }
+    }
+  ],
+  "controls": [
+    {
+      "artificialTickDelta": -1,
+      "status": "matched",
+      "expected": "matched"
+    },
+    {
+      "artificialTickDelta": 0,
+      "status": "matched",
+      "expected": "matched"
+    },
+    {
+      "artificialTickDelta": 1,
+      "status": "not_matched",
+      "expected": "not_matched"
+    }
+  ]
+}

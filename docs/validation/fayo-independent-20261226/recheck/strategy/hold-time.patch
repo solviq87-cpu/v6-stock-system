@@ -1,0 +1,24 @@
+--- a/V6_BO/src/core/total-taskbook-closure-runtime.cjs
++++ b/V6_BO/src/core/total-taskbook-closure-runtime.cjs
+@@ -140,10 +140,10 @@
+       const day = dates[i];
+       if (first) first = false; else ledger.advanceTradingDay(day);
+       for (const [code, pos] of [...pending]) {
+-        if (pos.sellDay > day) continue;
++        if (pos.sellDay == null || pos.sellDay > day) continue;
+         const bar = bySym.get(code).get(day), lim = limitFor(code, i), oc = priceToTickCents(bar.open);
+         if (lim?.status === 'ok' && isLimitDown(oc, lim.limitDownCents)) {
+-          pos.sellDay = dates[Math.min(i + 1, dates.length - 1)];
++          pos.sellDay = dates[i + 1] ?? null;
+           check(code, day, 'SELL', 'limit-down-no-execution-deferred', false, '跌停不可成交，顺延下一交易日');
+           continue;
+         }
+@@ -190,7 +190,7 @@
+           ledger.fill(oid, { quantity: shares, price: bar.open, tradingDay: day });
+         } catch (e) { constraints.push({ code: c.sym, day, side: 'BUY', reason: 'ledger-rejected:' + e.message }); continue; }
+         const buy = receipt(oid, 'BUY', c.sym, shares);
+-        pending.set(c.sym, { shares, buyDay: day, buyPrice: bar.open, buy, mom: c.mom, sellDay: dates[Math.min(i + holdDays, dates.length - 1)] });
++        pending.set(c.sym, { shares, buyDay: day, buyPrice: bar.open, buy, mom: c.mom, sellDay: dates[i + holdDays] ?? null });
+       }
+       const snap = ledger.snapshot();
+       let marketValue = 0;

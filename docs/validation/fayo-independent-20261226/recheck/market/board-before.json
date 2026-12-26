@@ -1,0 +1,86 @@
+{
+  "ids": [
+    "MD02",
+    "MD18",
+    "SYS04",
+    "STR09",
+    "04.b"
+  ],
+  "exchange": "SZSE",
+  "line": 2945,
+  "day": "2026-12-25",
+  "code": "302132",
+  "preClose": 52.8,
+  "close": 54.1,
+  "expected": {
+    "board": "chinext",
+    "exchange": "SZSE",
+    "rateBp": 2000,
+    "upper": 6336,
+    "lower": 4224
+  },
+  "sourceChecksums": {
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "src/core/security-lifecycle-evidence.js": "b11a534921f058a95e816c6f4a43403bc5e32a28242f77ede30d8d4d476c4c49",
+    "src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+    "src/core/public-stock-status-evidence.js": "32b263f80664a4a30942386f6361057234027430d8aa9af92468e417c321aba8",
+    "src/core/stock-observation-research.js": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263"
+  },
+  "historyCalls": [
+    "sz301639"
+  ],
+  "results": {
+    "301639": {
+      "board": "chinext",
+      "historySymbol": true,
+      "exchange": "SZSE",
+      "limit": {
+        "status": "ok",
+        "board": "chinext",
+        "regime": "chinext-20pct-since-2020-08-24",
+        "noLimit": false,
+        "limitUpCents": 6336,
+        "limitDownCents": 4224,
+        "rateBp": 2000,
+        "stNote": null,
+        "evidenceStatus": "baseline-table-pending-2026-audit"
+      },
+      "lifecycle": "no-qualified-evidence",
+      "historyStatus": "unknown"
+    },
+    "302132": {
+      "board": null,
+      "historySymbol": false,
+      "exchange": "SZSE",
+      "limit": {
+        "status": "unknown",
+        "reason": "unsupported-code"
+      },
+      "lifecycleError": "证券生命周期查询参数无效",
+      "historyError": "A股代码无效"
+    },
+    "302133": {
+      "board": null,
+      "historySymbol": false,
+      "exchange": "SZSE",
+      "limit": {
+        "status": "unknown",
+        "reason": "unsupported-code"
+      },
+      "lifecycleError": "证券生命周期查询参数无效",
+      "historyError": "A股代码无效"
+    },
+    "3021321": {
+      "board": null,
+      "historySymbol": false,
+      "exchangeError": "股票所属交易所未知",
+      "limit": {
+        "status": "unknown",
+        "reason": "unsupported-code"
+      },
+      "lifecycleError": "证券生命周期查询参数无效",
+      "historyError": "A股代码无效"
+    }
+  }
+}

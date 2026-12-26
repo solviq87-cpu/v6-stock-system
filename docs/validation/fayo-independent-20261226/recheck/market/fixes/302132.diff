@@ -1,0 +1,47 @@
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -142,3 +142,3 @@
+   for(const symbol of codes){
+-    if(!/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(symbol))continue;
++    if(!/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(symbol))continue;
+     try{
+@@ -175,3 +175,3 @@
+   const tradeDate=String(sourceDate||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'),decisionAt=Date.now();
+-  const symbols=[...new Set(rows.map(row=>row?.code))].filter(symbol=>/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(symbol||''));
++  const symbols=[...new Set(rows.map(row=>row?.code))].filter(symbol=>/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(symbol||''));
+   _stockPoolObservationIntake??=require('./src/core/stock-observation-queue').createStockPoolObservationIntake(
+--- a/V6_BO/src/core/a-share-price-limit.js
++++ b/V6_BO/src/core/a-share-price-limit.js
+@@ -31,3 +31,3 @@
+  if(code.startsWith('688'))return 'star';
+- if(/^(300|301)/.test(code))return 'chinext';
++ if(code==='302132'||/^(300|301)/.test(code))return 'chinext';
+  if(/^(8|4|920)/.test(code))return 'bse';
+--- a/V6_BO/src/core/security-lifecycle-evidence.js
++++ b/V6_BO/src/core/security-lifecycle-evidence.js
+@@ -7,3 +7,3 @@
+ const chinaDay=t=>new Date(t+28800000).toISOString().slice(0,10);
+-const codeOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(s);
++const codeOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
+ const CATEGORIES=['unlock','pledge','delisting'];
+--- a/V6_BO/src/core/public-stock-history.js
++++ b/V6_BO/src/core/public-stock-history.js
+@@ -20,3 +20,3 @@
+ };
+-const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(s);
++const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
+ const dateOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+--- a/V6_BO/src/core/public-stock-status-evidence.js
++++ b/V6_BO/src/core/public-stock-status-evidence.js
+@@ -9,3 +9,3 @@
+ const REFERENCES={dividendEvents:'https://github.com/akfamily/akshare/blob/main/akshare/stock/issue/stock_fhps_em.py',suspensionAnnouncements:'https://github.com/akfamily/akshare/blob/main/akshare/stock/issue/stock_tfp_em.py',priceLimits:'https://github.com/shidenggui/easyquotation/blob/master/easyquotation/tencent.py'};
+-const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(s);
++const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
+ const dateOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+--- a/V6_BO/src/core/stock-observation-research.js
++++ b/V6_BO/src/core/stock-observation-research.js
+@@ -38,3 +38,3 @@
+ const flags={researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false,productionWeightsChanged:false,autoPromotion:false};
+-const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(s);
++const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
+ const hash=b=>crypto.createHash('sha256').update(b).digest('hex');

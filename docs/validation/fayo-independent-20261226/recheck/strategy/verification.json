@@ -1,0 +1,677 @@
+{
+  "source": "40186199c07e7bcc1f327a894e38e01da410d8e5",
+  "node": "v24.22.3",
+  "hashes": {
+    "src/core/total-taskbook-closure-runtime.cjs": "547643478ee506b25bbe74df7e16b68da53e6d7658e59141f831a7d02b369729",
+    "src/core/taskbook-real-verification-runtime.cjs": "06db70230bca58c276672f081ea9bf7d34b0787169c8ea59ac2551cfa9451dd2",
+    "src/core/forward-signal-observer.js": "bb1d0b8bfebec9b9effd65e9f4093041ec27d3c3d43ffd9d14b03fad54170cc6",
+    "src/core/overnight-gap-risk-evaluation.js": "2179407ba42d859b94b06ea96c329951b6ef3a1882b455ad821be0788ebaf4e3"
+  },
+  "isolatedPatchedHashes": {
+    "src/core/total-taskbook-closure-runtime.cjs": "b7c0d8574f37577129a7539d1a504c7cfee59a915354debdafeb0354385243c8",
+    "src/core/taskbook-real-verification-runtime.cjs": "1049fc2024b2df9dc488197afd6fa5c8896bb37db2a06c848a1a7517e18fb0fb",
+    "src/core/forward-signal-observer.js": "bb1d0b8bfebec9b9effd65e9f4093041ec27d3c3d43ffd9d14b03fad54170cc6",
+    "src/core/overnight-gap-risk-evaluation.js": "2179407ba42d859b94b06ea96c329951b6ef3a1882b455ad821be0788ebaf4e3"
+  },
+  "business": {
+    "original": {
+      "candidate": {
+        "ledger109": {
+          "fills": 267,
+          "buy": 135,
+          "sell": 132,
+          "nonPositive": 72,
+          "fees": 27388.74,
+          "realized": -60866.76,
+          "open": 3,
+          "endNAV": 927391.26,
+          "drawdownPct": 10.4884,
+          "earlyExits": [
+            {
+              "symbol": "000858",
+              "bought": "2026-12-23",
+              "sold": "2026-12-25",
+              "held": 2,
+              "net": -1065.35
+            },
+            {
+              "symbol": "601899",
+              "bought": "2026-12-23",
+              "sold": "2026-12-25",
+              "held": 2,
+              "net": 431.1
+            },
+            {
+              "symbol": "000586",
+              "bought": "2026-12-24",
+              "sold": "2026-12-25",
+              "held": 1,
+              "net": -2575.3
+            },
+            {
+              "symbol": "600884",
+              "bought": "2026-12-24",
+              "sold": "2026-12-25",
+              "held": 1,
+              "net": -717.76
+            }
+          ]
+        },
+        "last60": {
+          "start": "2026-09-28",
+          "end": "2026-12-25",
+          "initialClose": "2026-09-24",
+          "startNAV": 1005036.29,
+          "openingInventory": [
+            "000586",
+            "600036",
+            "601988",
+            "600007"
+          ],
+          "endInventory": [
+            "000586",
+            "600884",
+            "000002"
+          ],
+          "endNAV": 927391.26,
+          "returnPct": -7.725595,
+          "peak": "2026-09-30",
+          "trough": "2026-12-25",
+          "drawdownPct": 9.087868,
+          "fills": 153,
+          "fees": 15798.03,
+          "stress": {
+            "perSide0bp": {
+              "feesAndSlippage": 15948.37,
+              "pct": -7.740553
+            },
+            "perSide5bp": {
+              "feesAndSlippage": 23466.53,
+              "pct": -8.488602
+            },
+            "perSide25bp": {
+              "feesAndSlippage": 53538.85,
+              "pct": -11.480765
+            },
+            "perSide50bp": {
+              "feesAndSlippage": 91129.04,
+              "pct": -15.220947
+            }
+          }
+        }
+      },
+      "baseline": {
+        "ledger109": {
+          "fills": 213,
+          "buy": 108,
+          "sell": 105,
+          "nonPositive": 62,
+          "fees": 21856.74,
+          "realized": -74981.03,
+          "open": 3,
+          "endNAV": 925676.26,
+          "drawdownPct": 7.8742,
+          "earlyExits": [
+            {
+              "symbol": "600036",
+              "bought": "2026-12-23",
+              "sold": "2026-12-25",
+              "held": 2,
+              "net": 1837.51
+            },
+            {
+              "symbol": "000001",
+              "bought": "2026-12-24",
+              "sold": "2026-12-25",
+              "held": 1,
+              "net": -453.7
+            }
+          ]
+        },
+        "last60": {
+          "start": "2026-09-28",
+          "end": "2026-12-25",
+          "initialClose": "2026-09-24",
+          "startNAV": 954857.75,
+          "openingInventory": [
+            "600000",
+            "600004",
+            "600006"
+          ],
+          "endInventory": [
+            "600036",
+            "000001",
+            "000858"
+          ],
+          "endNAV": 925676.26,
+          "returnPct": -3.056109,
+          "peak": "2026-10-09",
+          "trough": "2026-12-24",
+          "drawdownPct": 4.440278,
+          "fills": 118,
+          "fees": 12176.49,
+          "stress": {
+            "perSide0bp": {
+              "feesAndSlippage": 12292.47,
+              "pct": -3.068255
+            },
+            "perSide5bp": {
+              "feesAndSlippage": 18092.07,
+              "pct": -3.675633
+            },
+            "perSide25bp": {
+              "feesAndSlippage": 41290.62,
+              "pct": -6.105163
+            },
+            "perSide50bp": {
+              "feesAndSlippage": 70288.62,
+              "pct": -9.142055
+            }
+          }
+        }
+      }
+    },
+    "isolatedPatch": {
+      "candidate": {
+        "ledger109": {
+          "fills": 261,
+          "buy": 133,
+          "sell": 128,
+          "nonPositive": 69,
+          "fees": 26717.12,
+          "realized": -56939.45,
+          "open": 5,
+          "endNAV": 927863.88,
+          "drawdownPct": 10.4427,
+          "earlyExits": []
+        },
+        "last60": {
+          "start": "2026-09-28",
+          "end": "2026-12-25",
+          "initialClose": "2026-09-24",
+          "startNAV": 1005036.29,
+          "openingInventory": [
+            "000586",
+            "600036",
+            "601988",
+            "600007"
+          ],
+          "endInventory": [
+            "000858",
+            "601899",
+            "000586",
+            "600884",
+            "000002"
+          ],
+          "endNAV": 927863.88,
+          "returnPct": -7.678569,
+          "peak": "2026-09-30",
+          "trough": "2026-12-25",
+          "drawdownPct": 9.041537,
+          "fills": 147,
+          "fees": 15126.41,
+          "stress": {
+            "perSide0bp": {
+              "feesAndSlippage": 15270.82,
+              "pct": -7.692938
+            },
+            "perSide5bp": {
+              "feesAndSlippage": 22492.41,
+              "pct": -8.411478
+            },
+            "perSide25bp": {
+              "feesAndSlippage": 51378.47,
+              "pct": -11.285609
+            },
+            "perSide50bp": {
+              "feesAndSlippage": 87485.83,
+              "pct": -14.878252
+            }
+          }
+        }
+      },
+      "baseline": {
+        "ledger109": {
+          "fills": 209,
+          "buy": 106,
+          "sell": 103,
+          "nonPositive": 61,
+          "fees": 21441.6,
+          "realized": -76364.84,
+          "open": 3,
+          "endNAV": 926129.4,
+          "drawdownPct": 7.8742,
+          "earlyExits": []
+        },
+        "last60": {
+          "start": "2026-09-28",
+          "end": "2026-12-25",
+          "initialClose": "2026-09-24",
+          "startNAV": 954857.75,
+          "openingInventory": [
+            "600000",
+            "600004",
+            "600006"
+          ],
+          "endInventory": [
+            "600036",
+            "000001",
+            "000858"
+          ],
+          "endNAV": 926129.4,
+          "returnPct": -3.008652,
+          "peak": "2026-10-09",
+          "trough": "2026-12-24",
+          "drawdownPct": 4.440278,
+          "fills": 114,
+          "fees": 11761.35,
+          "stress": {
+            "perSide0bp": {
+              "feesAndSlippage": 11873.38,
+              "pct": -3.020385
+            },
+            "perSide5bp": {
+              "feesAndSlippage": 17475.81,
+              "pct": -3.607114
+            },
+            "perSide25bp": {
+              "feesAndSlippage": 39885.73,
+              "pct": -5.954052
+            },
+            "perSide50bp": {
+              "feesAndSlippage": 67897.95,
+              "pct": -8.887706
+            }
+          }
+        }
+      }
+    }
+  },
+  "history60": {
+    "sessions": 238,
+    "decision": "historical only, no proof of prospective collection",
+    "fromTarget": "2026-09-28",
+    "toTarget": "2026-12-25",
+    "fromSignal": "2026-07-03",
+    "toSignal": "2026-09-24",
+    "pairs": 1440,
+    "positive": 772,
+    "flat": 1,
+    "grossMeanPct": -1.136698,
+    "grossMedianPct": 1.092784,
+    "h60DistinctNonOverlappingWindows": 1
+  },
+  "h60Control": {
+    "symbol": "600000",
+    "day": "2026-09-24",
+    "base": 9,
+    "final": 10.9,
+    "h59": {
+      "tradingDays": 60,
+      "targetDate": "2026-12-25",
+      "status": "pending",
+      "priceReturnPct": null
+    },
+    "h60": {
+      "tradingDays": 60,
+      "targetDate": "2026-12-25",
+      "status": "observed",
+      "priceReturnPct": 21.111111111111125
+    },
+    "missing": {
+      "tradingDays": 60,
+      "targetDate": "2026-12-25",
+      "status": "missing-or-suspended",
+      "priceReturnPct": null
+    },
+    "halt": {
+      "tradingDays": 60,
+      "targetDate": "2026-12-25",
+      "status": "missing-or-suspended",
+      "priceReturnPct": null
+    },
+    "action": {
+      "tradingDays": 60,
+      "targetDate": "2026-12-25",
+      "status": "corporate-action-unresolved",
+      "priceReturnPct": null
+    },
+    "flat": {
+      "tradingDays": 60,
+      "targetDate": "2026-12-25",
+      "status": "observed",
+      "priceReturnPct": 0
+    }
+  },
+  "overnightControl": [
+    {
+      "change": {},
+      "status": "insufficient-data",
+      "level": "unknown",
+      "reason": "收盘阶段没有经过验证的前夜预测，不得默认低风险，仅保留观察时钟",
+      "gate": {
+        "allowed": true,
+        "allowOpportunityUpgrade": false,
+        "reason": "证据不足，保留原机会分，不据此上调",
+        "opportunityScore": 92,
+        "riskLevel": "unknown",
+        "riskTarget": "lowOpenNext"
+      }
+    },
+    {
+      "change": {
+        "openGapPct": -6.019938650306733,
+        "openGapUnit": "percent",
+        "openPrice": 24.51
+      },
+      "status": "insufficient-data",
+      "level": "unknown",
+      "reason": "收盘阶段没有经过验证的前夜预测，不得默认低风险，仅保留观察时钟",
+      "gate": {
+        "allowed": true,
+        "allowOpportunityUpgrade": false,
+        "reason": "证据不足，保留原机会分，不据此上调",
+        "opportunityScore": 92,
+        "riskLevel": "unknown",
+        "riskTarget": "lowOpenNext"
+      }
+    },
+    {
+      "change": {
+        "phase": "auction-0925",
+        "tradeDate": "2026-12-15",
+        "asOf": 1797297915000,
+        "knownAt": 1797297915000,
+        "openGapPct": -6.019939,
+        "openGapUnit": "percent"
+      },
+      "status": "insufficient-data",
+      "level": "unknown",
+      "reason": "缺同股、同阶段原始报价和接收证据",
+      "gate": {
+        "allowed": true,
+        "allowOpportunityUpgrade": false,
+        "reason": "证据不足，保留原机会分，不据此上调",
+        "opportunityScore": 92,
+        "riskLevel": "unknown",
+        "riskTarget": "lowOpenNext"
+      }
+    }
+  ],
+  "panelTimeOriginal": [
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {},
+      "cohort": true,
+      "factor": -0.25834683977599865
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "observedAt": "2026-12-25T15:00:00+08:00"
+      },
+      "cohort": false,
+      "factor": -0.25834683977599865
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "knownAt": null
+      },
+      "cohort": false,
+      "factor": -0.25834683977599865
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "closed": false
+      },
+      "cohort": false,
+      "factor": -0.25834683977599865
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "corporateAction": true
+      },
+      "cohort": false,
+      "factor": -0.25834683977599865
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "priceBasis": "qfq"
+      },
+      "cohort": false,
+      "factor": -0.25834683977599865
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "halt": true
+      },
+      "cohort": false,
+      "factor": -0.25834683977599865
+    }
+  ],
+  "panelTimeIsolatedPatch": [
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {},
+      "cohort": true,
+      "factor": -0.25834683977599865
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "observedAt": "2026-12-25T15:00:00+08:00"
+      },
+      "cohort": false,
+      "factor": null
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "knownAt": null
+      },
+      "cohort": false,
+      "factor": null
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "closed": false
+      },
+      "cohort": false,
+      "factor": null
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "corporateAction": true
+      },
+      "cohort": false,
+      "factor": null
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "priceBasis": "qfq"
+      },
+      "cohort": false,
+      "factor": null
+    },
+    {
+      "symbol": "600000",
+      "signalDay": "2026-12-24",
+      "change": {
+        "halt": true
+      },
+      "cohort": false,
+      "factor": null
+    }
+  ],
+  "independentICChecks": {
+    "original": 436,
+    "isolatedPatch": 436
+  },
+  "learning": {
+    "days": 109,
+    "receipts": 23544,
+    "independentTargets": 15696,
+    "icSignChanges": 27,
+    "healthStatusChanges": 16,
+    "sameTarget": [
+      {
+        "horizonKind": "research",
+        "horizon": 1,
+        "signalId": "WB129-2026-12-24-600000",
+        "symbol": "600000",
+        "signalDay": "2026-12-24",
+        "targetDay": "2026-12-25",
+        "status": "observed",
+        "returnPct": 0.832562,
+        "source": "forward-signal-observer.evaluateForward",
+        "basis": "signal-day-close-to-target-close-unadjusted-gross"
+      },
+      {
+        "horizonKind": "original",
+        "horizon": 1,
+        "signalId": "WB129-2026-12-24-600000",
+        "symbol": "600000",
+        "signalDay": "2026-12-24",
+        "targetDay": "2026-12-25",
+        "status": "observed",
+        "returnPct": 0.832562,
+        "source": "frozen-archive-real-close",
+        "basis": "unadjusted-gross-price-change"
+      },
+      {
+        "horizonKind": "research",
+        "horizon": 5,
+        "signalId": "WB129-2026-12-18-600000",
+        "symbol": "600000",
+        "signalDay": "2026-12-18",
+        "targetDay": "2026-12-25",
+        "status": "observed",
+        "returnPct": 4.707012,
+        "source": "forward-signal-observer.evaluateForward",
+        "basis": "signal-day-close-to-target-close-unadjusted-gross"
+      },
+      {
+        "horizonKind": "original",
+        "horizon": 5,
+        "signalId": "WB129-2026-12-18-600000",
+        "symbol": "600000",
+        "signalDay": "2026-12-18",
+        "targetDay": "2026-12-25",
+        "status": "observed",
+        "returnPct": 4.707012,
+        "source": "frozen-archive-real-close",
+        "basis": "unadjusted-gross-price-change"
+      },
+      {
+        "horizonKind": "research",
+        "horizon": 20,
+        "signalId": "WB129-2026-11-27-600000",
+        "symbol": "600000",
+        "signalDay": "2026-11-27",
+        "targetDay": "2026-12-25",
+        "status": "observed",
+        "returnPct": 3.317536,
+        "source": "forward-signal-observer.evaluateForward",
+        "basis": "signal-day-close-to-target-close-unadjusted-gross"
+      },
+      {
+        "horizonKind": "original",
+        "horizon": 20,
+        "signalId": "WB129-2026-11-27-600000",
+        "symbol": "600000",
+        "signalDay": "2026-11-27",
+        "targetDay": "2026-12-25",
+        "status": "observed",
+        "returnPct": 3.317536,
+        "source": "frozen-archive-real-close",
+        "basis": "unadjusted-gross-price-change"
+      }
+    ],
+    "last": {
+      "day": "2026-12-25",
+      "receipts": 216,
+      "unique": 144,
+      "before": -0.908186,
+      "after": -0.956746,
+      "h60": -1.654131,
+      "uniqueDailyStateChanges": 0,
+      "icSigns": 0,
+      "statesChanged": 0,
+      "old_qlib_cord20": -0.325749,
+      "unique_qlib_cord20": -0.28952,
+      "old_qlib_vsumd20": -0.250417,
+      "unique_qlib_vsumd20": -0.24684,
+      "old_qlib_wvma20": -0.158525,
+      "unique_qlib_wvma20": -0.180511,
+      "old_qlib_sumd20": -0.243766,
+      "unique_qlib_sumd20": -0.189213
+    },
+    "trialDays": [
+      "2026-08-17",
+      "2026-09-10",
+      "2026-10-14",
+      "2026-11-09",
+      "2026-12-03"
+    ],
+    "gate": {
+      "formalWeightsChanged": false,
+      "approvedPromotions": 0,
+      "chainIntact": true,
+      "rollback": {
+        "mode": "isolated-real-restore-drill",
+        "restoredTo": "2026-10-27",
+        "isolatedScope": "in-run-immutable-ledger-replay-no-disk-write",
+        "restoredLedgerRecords": 69,
+        "expectedLedgerRecords": 69,
+        "dataPreserved": true,
+        "budgetPreserved": true,
+        "chainPreserved": true,
+        "restoredBudget": {
+          "usedTrials": 3,
+          "remainingTrials": 3,
+          "allTimeTrialCount": 3,
+          "status": "budget-available"
+        },
+        "checkpointBudget": {
+          "usedTrials": 3,
+          "remainingTrials": 3,
+          "allTimeTrialCount": 3,
+          "status": "budget-available",
+          "manifestDayCount": 346
+        },
+        "consumer": "factor-global-trial-budget.assessGlobalTrialBudget",
+        "declaration": "真实隔离回放到检查点并逐项核对试验留账指纹、版本链指针与预算未丢，不以指针存在冒充可回滚"
+      },
+      "shadowTrialDays": 109,
+      "budget": {
+        "maxTrials": 6,
+        "windowDays": 90,
+        "usedTrials": 5,
+        "remainingTrials": 1,
+        "status": "budget-available",
+        "forcedToExhaust": false
+      }
+    }
+  }
+}

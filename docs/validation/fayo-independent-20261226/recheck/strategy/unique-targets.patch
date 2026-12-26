@@ -1,0 +1,36 @@
+--- a/V6_BO/src/core/taskbook-real-verification-runtime.cjs
++++ b/V6_BO/src/core/taskbook-real-verification-runtime.cjs
+@@ -826,8 +826,19 @@
+     const panel = factorPanel(bySym, dates, syms, idx);
+     const futureHere = panel.rows.some(r => r.inputLastDay && r.inputLastDay > day);
+     const { labels, engineChecks, forwardConsumerCalls } = maturedLabelsForDay(idx, dates, syms, bySym, chain);
+-    const matured = labels.filter(l => l.status === 'observed' && finite(l.returnPct));
+-    const excluded = labels.filter(l => !(l.status === 'observed' && finite(l.returnPct)));
++    // Keep both protocol receipts. Count the same security, signal and target only once.
++    const byTarget = new Map();
++    for (const label of labels) {
++      const key = JSON.stringify([label.signalId, label.symbol, label.horizon, label.targetDay]);
++      const prior = byTarget.get(key);
++      if (prior && ((prior.status === 'observed') !== (label.status === 'observed') ||
++                    prior.returnPct !== label.returnPct)) {
++        byTarget.set(key, { ...prior, status: 'protocol-conflict', returnPct: null });
++      } else if (!prior) byTarget.set(key, label);
++    }
++    const unique = [...byTarget.values()];
++    const matured = unique.filter(l => l.status === 'observed' && finite(l.returnPct));
++    const excluded = unique.filter(l => !(l.status === 'observed' && finite(l.returnPct)));
+     if (futureHere || labels.some(l => l.targetDay && l.targetDay > day)) futureLeakDays++;
+     // 质量（输入）与收益（成熟后验）漂移分离：两套不同真实输入，不共用数值。
+     const quality = researchIds.map(id => {
+@@ -930,8 +941,9 @@
+     const noFutureData = !futureHere && !labels.some(l => l.targetDay && l.targetDay > day) &&
+       !engineChecks.some(c => c.status === 'engine-error');
+     reports.push({ day, asOfKnownData: day, noFutureData,
+-      newSamples: { maturedLabels: matured.length, forwardConsumerCalls, engineChecks: engineChecks.length,
+-        signalsFrozen: preRegistration?.signalCount ?? 0, distinctHorizons: [...new Set(matured.map(l => l.horizonKind + ':' + l.horizon))].length },
++      newSamples: { protocolReceipts: labels.length, repeatedTargets: labels.length - unique.length,
++        maturedLabels: matured.length, forwardConsumerCalls, engineChecks: engineChecks.length,
++        signalsFrozen: preRegistration?.signalCount ?? 0, distinctHorizons: new Set(matured.map(l => l.horizon)).size },
+       dropped: { count: excluded.length, reasons: [...new Set(excluded.map(l => l.status))], noZeroFill: true },
+       patternChanges: { ...dailyPatternChanges(reports.at(-1), purification.candidateStates, effect),
+         qualityShift: qualityDrift.shiftFromPreviousDay, returnShift: returnDrift.shiftFromPreviousDay },
