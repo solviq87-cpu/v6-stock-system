@@ -126,8 +126,18 @@ test("C03 scanStatusRows：缺字段未判定 + scan-now 边界", () => {
   const text = scanStatusRows({}).map((r) => r.join("=")).join("\n");
   assert.match(text, /未判定/);
   assert.match(text, /scan-now.*不作普通扫描/);
-  const ok = scanStatusRows({ trendScan: [{ code: "600000" }],
-    trendScanProg: { ok: true }, trendScanBasis: { day: "2026-12-25" } })
+  const day = "2026-12-25", scannedAt = Date.parse(day + "T16:00:00+08:00");
+  const legacy = { trendScan: [{ code: "600000" }],
+    trendScanProg: { ok: true }, trendScanBasis: { day } };
+  assert.match(scanStatusRows(legacy)[0][1], /结果 未判定/);
+  const ok = scanStatusRows({ marketClock: { day }, dailyPoolRuns: { trendScan: "unconfirmed" },
+    trendScan: [{ code: "600000", trendScannedAt: scannedAt, researchEvidence: { tradeDate: day } }],
+    taskState: { trendScan: { ok: true, done: "yield", n: 1, t: scannedAt } },
+    outN: { trendScan: { n: 1, shown: 1 } },
+    trendScanProg: { ok: true, scanned: 1, total: 1, t: scannedAt },
+    trendScanBasis: { day, expect: day, stale: false, freshN: 1, totalN: 1,
+      publication: { codes: ["600000"], scannedAt, screened: 1, scanned: 1, excluded: 0, unjudged: 0,
+        n: 5, ver: 2, model: "a".repeat(64), skipped: {}, reasons: [] } } })
     .map((r) => r.join("=")).join("\n");
   assert.match(ok, /结果 1 只 · 状态 上轮完成 · 依据日\/时点 2026-12-25/);
 });

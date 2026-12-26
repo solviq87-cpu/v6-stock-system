@@ -3370,6 +3370,26 @@ window.TIANSHU_CLUES = [
       trading:state.trading,isSnapshot:state.isSnapshot,closeSession:state.closeSession,dashboard:state.dashboard,
       opportunityRadar:state.opportunityRadar,
       snapshotRetained:state.snapshotRetained,marketFrozen:state.marketFrozen};
+    // A scan can finish independently of the dashboard's market inputs.
+    // Keep only the three visible pools and their original publication evidence.
+    if(authenticated===true){
+      for(const key of ["dailyPoolRuns","trendScan","trendScanProg","trendScanBasis","steadyUp",
+        "steadyUpBasis","ztPre","ztPreProg","ztPreBasis","freezeUnavailable"])
+        result.stateReceipt[key]=state[key];
+      const stale={};
+      for(const id of ["trendScan","steadyUp","ztPre"])
+        if(state.staleState?.[id]?.kind==="held")stale[id]={kind:"held"};
+      result.stateReceipt.staleState=stale;
+      for(const field of ["taskState","outN"]){
+        const selected={};
+        for(const id of ["trendScan","steadyUp","ztpre"]){
+          const row=state[field]?.[id];
+          if(row)selected[id]=field==="outN"?{n:row.n,shown:row.shown}:
+            {n:row.n,t:row.t,ok:row.ok,done:row.done,error:!!row.error};
+        }
+        result.stateReceipt[field]=selected;
+      }
+    }
     return result;
   }
   function mapMarket(d,strat,deferStocks){
@@ -6484,6 +6504,7 @@ async function fetchChan(c,manual){
     const conflict=isLive()&&batchFailure(receipt);
     if(isLive()&&c===chKey){
       currentReceipt=conflict?undefined:receipt;
+      renderScanRows();
       renderStateDisclosures(currentReceipt);
       lastPool?.repaintQuotes?.();
     }
@@ -9896,20 +9917,44 @@ $("#riskReload")?.addEventListener("click",async function(){
   }finally{if(seq===riskReloadSeq)btn.disabled=false}
 });
 /* C03 扫描状态行（复用 state 既有字段）+ 编辑触发。 */
-async function renderScanStatus(){
+var scanAwaiting=new Map(),scanPaint=0;
+async function renderScanRows(){
   var box=$("#scanStatusBox");if(!box)return;
   if(!isLive()){box.innerHTML="<p class='small muted'>扫描状态：演示模式未读取。</p>";return}
+  var paint=++scanPaint;
   try{
     var readout=await import("/nova/phoenix-card-readouts.mjs");
-    var rows=readout.scanStatusRows(_mkt.raw||{});
-    box.innerHTML="<dl class='kv'>"+rows.map(function(r){
+    if(paint!==scanPaint||!box.isConnected)return;
+    var state=currentReceipt?.authenticated===true?currentReceipt:null;
+    var rows=readout.scanStatusRows(state);
+    var hadPending=scanAwaiting.size;
+    for(const [key,entry] of scanAwaiting){
+      if(state&&state.sessionRole!=="edit"){scanAwaiting.delete(key);continue}
+      var task=state?.taskState?.[key];
+      // A pending POST is not evidence of a new result. Do not relabel
+      // the last read as its outcome, even after another identical GET.
+      if(Number.isSafeInteger(task?.t)&&task.t>entry.before&&task.t<=Date.now()&&
+        (task.ok===true||task.ok===false)){scanAwaiting.delete(key);continue}
+      if(state?.dailyPoolRuns?.[entry.pool]!=="computing")
+        rows[entry.index][1]=state?"请求已受理 · 新结果待核对":"状态读取失败 · 新结果待核对";
+    }
+    if(hadPending&&!scanAwaiting.size){
+      $("#scanTriggerNote").textContent=state?.sessionRole==="edit"
+        ?"已读取更新的任务记录。结果和依据日见上方各行。":"当前身份只可读取扫描状态。";
+    }
+    var html="<dl class='kv'>"+rows.map(function(r){
       return "<dt>"+esc(r[0])+"</dt><dd>"+esc(r[1])+"</dd>"}).join("")+"</dl>";
-  }catch{box.innerHTML="<p class='small muted'>扫描状态未判定 · 投影读取失败。</p>"}
+    if(box.innerHTML!==html)box.innerHTML=html;
+  }catch{if(paint===scanPaint)box.innerHTML="<p class='small muted'>扫描状态未判定 · 投影读取失败。</p>"}
+}
+function renderScanStatus(){
+  renderScanRows();
+  if(!isLive())return;
   syncPoolDetailEntry();
   $$("[data-scan-trigger]").forEach(function(b){b.disabled=!editorMenu()});
   var note=$("#scanTriggerNote");
   if(note)note.textContent=editorMenu()
-    ?"触发后秒回 pending，结果回读扫描状态行；scan-now 自检不在此触发。"
+    ?"趋势和连续收涨异步执行。扫描状态随行情回读，也可点刷新查看。"
     :"只读身份禁用扫描触发，请到编辑工作区触发。";
 }
 renderScanStatus();
@@ -9917,11 +9962,24 @@ document.addEventListener("click",async function(e){
   var b=e.target.closest("[data-scan-trigger]");if(!b)return;
   if(!isLive()){toast("演示模式不触发扫描");return}
   if(!editorMenu()){toast("扫描触发需要编辑权限，未触发");return}
+  var kind=b.getAttribute("data-scan-trigger");
+  var index=["trend","steady","ztpre"].indexOf(kind);
+  if(index<0)return;
+  var key=["trendScan","steadyUp","ztpre"][index];
+  var before=currentReceipt?.taskState?.[key]?.t;
   b.disabled=true;
   try{
-    var env=await TianShuAPI.scanTrigger(b.getAttribute("data-scan-trigger"));
-    toast(env.status==="error"?env.error.message:"扫描已受理（pending），稍后重读状态行");
-    if(env.status!=="error")setTimeout(renderScanStatus,1500);
+    var env=await TianShuAPI.scanTrigger(kind);
+    if(!b.isConnected||!editorMenu())return;
+    if(env.status==="error"){toast(env.error.message);return}
+    var pending=env.data?.pending===true&&kind!=="ztpre";
+    var finished=kind==="ztpre"&&env.data?.scan?.ok===true&&env.data?.ingest?.ok!==false;
+    if(!pending&&!finished){toast("扫描回执未确认，请先读取状态");return}
+    scanAwaiting.set(key,{index:index,pool:index===2?"ztPre":key,before:Number.isSafeInteger(before)?before:0});
+    var message=pending?"请求已受理，尚未确认扫描结果":"形态扫描已返回，列表待核对";
+    $("#scanTriggerNote").textContent=message+"。状态随行情回读，也可点刷新查看。";
+    toast(message);
+    renderScanRows();
   }finally{b.disabled=!editorMenu()}
 });
 /* C04 竞价强势 dry 预览（不发送）。 */

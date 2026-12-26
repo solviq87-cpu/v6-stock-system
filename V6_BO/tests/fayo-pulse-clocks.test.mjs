@@ -16,6 +16,7 @@ function screen(sentiment){
     SENTIMENT:sentiment,DASH:{segs:[]},isLive:()=>true,renderSentiment:noop,renderDashboard:noop,
     chKey,chSector:{},chMarket:{},chanRender:noop,bootView:{isConnected:true},currentStock:null,
     _mkt:{quoteAt:now-36000},breadthRead:0,breadthAccepted:0,batchFailure:()=>null,
+    scanReads:[],renderScanRows(){ui.scanReads.push(ui.currentReceipt);},
     renderStateDisclosures:noop,lastPool:null,degradeLevel:0,toast:noop,
     $:()=>({classList:{add:noop,remove:noop}}),TianShuAPI:{},
     applyQuoteData(data){ui.SENTIMENT=data.sentiment;ui._mkt=data;}
@@ -41,6 +42,8 @@ test('C02 advances the accepted distribution on stale and rolled-back indices wi
   await ui.refresh(now-36000,distribution(4000,3300));
   assert.equal(ui.SENTIMENT.pct,60);
   assert.equal(ui.chKey.fails,1);
+  assert.equal(ui.scanReads.length,1);
+  assert.equal(ui.scanReads[0],ui.currentReceipt);
   assert.equal(ui.chKey.lastOk,undefined);
   await ui.refresh(now-2000,distribution(7000,2200));
   assert.equal(ui.SENTIMENT.pct,60);
@@ -50,6 +53,16 @@ test('C02 advances the accepted distribution on stale and rolled-back indices wi
   assert.equal(ui._mkt.quoteAt,now-2000);
   await ui.refresh(now-3000,null);
   assert.equal(ui.SENTIMENT,null);
+  assert.equal(ui.scanReads.length,4);
+  const scanOnly={authenticated:true,dailyPoolRuns:{steadyUp:"computing"}};
+  ui.TianShuAPI.refresh=async()=>({status:'error',stateReceipt:scanOnly});
+  await ui.fetchChan(ui.chKey,true);
+  assert.equal(ui.scanReads[4],scanOnly);
+  ui.TianShuAPI.refresh=async()=>({status:'error'});
+  await ui.fetchChan(ui.chKey,true);
+  assert.equal(ui.scanReads.length,6);
+  assert.equal(ui.scanReads[5],undefined);
+  assert.equal(ui._mkt.quoteAt,now-2000);
 });
 
 test('C02 drops a local sample on rollback ahead of the last constituent or the recorded snapshot',()=>{

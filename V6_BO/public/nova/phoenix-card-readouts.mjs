@@ -7,6 +7,7 @@
 // 扫描/账本/保存/历史刷新为 POST-only，本投影只给说明态，不触发任何写动作。
 
 import { isSensitiveKey, scrubSensitiveString } from "./phoenix-sensitive.mjs";
+import { dailyEmptyReceipt, poolArchiveDate } from "./pool-receipt.mjs";
 
 const UNJUDGED = "未判定";
 const isInt = (v) => Number.isSafeInteger(v);
@@ -353,25 +354,51 @@ export function auctionStrongRows(reply) {
 }
 
 // C03 扫描状态行：复用 /api/state 既有 trendScan/steadyUp/ztPre 字段。
+// The closing archive can restore a different list/basis from the live task.
+// A task failure may also leave outN (and older task.n) at the last success.
 export function scanStatusRows(state) {
   const s = state && typeof state === "object" ? state : {};
-  const line = (label, items, prog, basis) => {
-    const count = Array.isArray(items) ? items.length : null;
-    const progText = prog && typeof prog === "object"
-      ? (prog.running === true ? "扫描中" : prog.ok === true ? "上轮完成" :
-         prog.ok === false ? "上轮失败" + (text(prog.error, 120) ? "：" + text(prog.error, 120) : "") :
-         UNJUDGED)
-      : UNJUDGED;
-    const basisText = basis && typeof basis === "object"
-      ? (text(basis.day, 20) || text(basis.tradeDate, 20) || beijingTime(basis.at) || UNJUDGED)
-      : UNJUDGED;
-    return [label, "结果 " + (count === null ? UNJUDGED : count + " 只") +
-      " · 状态 " + progText + " · 依据日/时点 " + basisText];
+  const now = Date.now(), target = poolArchiveDate(s.closeSession?.day ?? s.marketClock?.day);
+  const line = (label, key, taskKey = key) => {
+    const items = s[key], basis = s[key + "Basis"], p = basis?.publication;
+    const run = s.dailyPoolRuns?.[key], prog = s[key + "Prog"];
+    const task = s.taskState?.[taskKey], out = s.outN?.[taskKey];
+    const day = poolArchiveDate(basis?.day), shown = Array.isArray(items) ? items.length : null;
+    const basisText = day || poolArchiveDate(basis?.tradeDate) || beijingTime(basis?.at) || UNJUDGED;
+    const row = (result, status) => [label, result + " · 状态 " + status + " · 依据日/时点 " + basisText];
+    const unknown = "结果 " + UNJUDGED + (shown ? " · 保留列表 " + shown + " 只" : "");
+    if (run === "computing" || prog?.running === true) return row(unknown, "扫描中");
+    if (task?.ok === false || task?.done === "fail" || prog?.ok === false && (prog.t || prog.error)) {
+      return row(unknown, "上轮失败");
+    }
+    if (run === "not-run" && !basis && shown === 0 && !task?.t) return row(unknown, "未运行");
+    if (s.staleState?.[key]?.kind === "held") return row(unknown, "沿用上次");
+    if (basis?.stale || day && target && day !== target) return row(unknown, "依据日不符");
+    if (!day || day !== target || basis.stale !== false || poolArchiveDate(basis.expect) !== day ||
+        s.freezeUnavailable || !isTime(p?.scannedAt) || !isTime(task?.t) ||
+        p.scannedAt > task.t || task.t > now || task.ok !== true || task.error || prog?.error || !isCount(task.n) ||
+        task.n !== out?.n || task.n !== p.screened || shown === null ||
+        !isCount(out.shown) || out.shown < shown || out.shown > task.n ||
+        (key !== "steadyUp" && (prog?.ok !== true || prog.total !== task.n || prog.scanned !== p.scanned)))
+      return row(unknown, UNJUDGED);
+    if (task.n === 0)
+      return task.done === "empty" && dailyEmptyReceipt(s, key, now)?.count === 0
+        ? row("结果 0 只", "上轮完成") : row(unknown, UNJUDGED);
+    if (task.done !== "yield" || run !== "unconfirmed" || !shown ||
+        basis.freshN !== basis.totalN || !isCount(basis.totalN) || basis.totalN < task.n ||
+        !isCount(p.excluded) || !isCount(p.unjudged) || !isCount(p.scanned) ||
+        p.screened + p.excluded + p.unjudged !== p.scanned ||
+        !Array.isArray(p.codes) || p.codes.length !== shown || new Set(p.codes).size !== shown ||
+        !items.every((r, i) => r?.trendScannedAt === p.scannedAt && typeof r.code === "string" && /^\d{6}$/.test(r.code) &&
+          r.code === p.codes[i] && poolArchiveDate(r.researchEvidence?.tradeDate) === day))
+      return row(unknown, UNJUDGED);
+    return row("结果 " + task.n + " 只" + (task.n > shown ? " · 列出前 " + shown + " 只" : ""),
+      p.unjudged ? "部分未判定" : "上轮完成");
   };
   return [
-    line("趋势扫描 trend-scan", s.trendScan, s.trendScanProg, s.trendScanBasis),
-    line("连续收涨 steady-up", s.steadyUp, s.steadyUpProg, s.steadyUpBasis),
-    line("涨停前形态 ztpre", s.ztPre, s.ztPreProg, s.ztPreBasis),
+    line("趋势扫描 trend-scan", "trendScan"),
+    line("连续收涨 steady-up", "steadyUp"),
+    line("涨停前形态 ztpre", "ztPre", "ztpre"),
     ["扫描触发", "手动触发为编辑身份 POST（trend-scan / steady-up / ztpre）；只读身份禁用，请到编辑工作区触发。scan-now 为巡检自检、可能发送自检消息，不作普通扫描按钮"],
   ];
 }
