@@ -73,6 +73,13 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    const comparison=await submit(four,'对照四套规则','/api/research/rule-comparison',comparisonInput);
    assert.deepEqual(comparison.analysis.systems.gpt[0].rules.map(x=>x.status),['pass','fail','unknown']);
    await four.getByText('导出本次证据',{exact:true}).waitFor();
+   // Resume reads fresh authenticated state. The comparison uses only the
+   // pasted request, so a refresh cannot replace it with an archive result.
+   const resumed=page.waitForResponse(r=>r.url()===origin+'/api/state'&&r.status()===200);
+   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await (await resumed).finished();
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+   assert.ok(await four.getByText('导出本次证据',{exact:true}).isVisible(),'independent comparison lost on foreground refresh');
    report.cases.push({width,id:'ruleComparison',backendStatuses:['pass','fail','unknown'],nativeResultVisible:true});
    // A new input invalidates the displayed conclusion, not just pending reads.
    await text.fill('{');

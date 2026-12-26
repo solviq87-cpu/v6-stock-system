@@ -1643,7 +1643,7 @@ function strategies(ctx){
     }
     const x=await readSelected();
     return {result:{...selection(x),systems:x.systems,asOf:x.asOf,synthesis:x.synthesis,inputHash:x.research36.inputHash,configHash:x.research36.configHash}};
-  },{kind:'primary',archive:'systems',query:true,clearOnRead:true});
+  },{kind:'primary',archive:'systems',query:true,clearOnRead:true,isIndependentInput:()=>imported.chosen()});
   root.append(four.body);
   const file=importEvidence('可选：36 项规则证据',256*1024),catalog=n('div',undefined,'fy-grid');let config={};
   const closeDate=ctx.readOnlyPreview&&ctx.canEdit?input('date',String(ctx.state?.snapshotDay||'').replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3')):null;
@@ -1668,7 +1668,7 @@ function strategies(ctx){
     const data=await request(ctx,'/api/research/strategy36?'+new URLSearchParams({symbol,date,basis,view:'exchange'}));
     return validateRuleClose(data,symbol,date,basis);
   },{clearOnRead:true,message:'按原规则核对'+market+'收盘快照与流通股本。只读研究，不写入股票池。'});
-  study.action('载入规则目录',()=>request(ctx,'/api/research/strategy36'),{render:data=>{
+  study.action('载入规则目录',()=>request(ctx,'/api/research/strategy36'),{isIndependentInput:()=>true,render:data=>{
     catalog.replaceChildren();config={};
     for(const s of arr(data.catalog?.strategies)){
       const settings=config[s.id]={enabled:s.enabled===true,weight:1,thresholds:{}},enabled=input('checkbox'),weight=input('number','1',{min:'0',max:'100',step:'0.1'});enabled.checked=settings.enabled;

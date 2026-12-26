@@ -1,0 +1,1017 @@
+{
+  "sat": {
+    "sha": "5772158356d591292396e4a06db95ac7338f9374",
+    "paths": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "before": {
+          "day": "2026-12-26",
+          "trading": false,
+          "active": 0,
+          "archived": 19,
+          "archiveDay": "2026-12-25",
+          "at": "2026-12-26T12:05:52.814025+08:00"
+        },
+        "archive": "2026-12-25",
+        "codes": [
+          "000032",
+          "000837",
+          "000888",
+          "002212",
+          "002235",
+          "002338",
+          "002439",
+          "002553",
+          "002645",
+          "002882",
+          "002889",
+          "600120",
+          "600152",
+          "600293",
+          "600392",
+          "600868",
+          "603138",
+          "603221",
+          "603906"
+        ],
+        "http": 200,
+        "returned": "2026-12-26T12:05:57.824983+08:00",
+        "archivedVisible": 19,
+        "livePrices": 0,
+        "after": {
+          "day": "2026-12-26",
+          "trading": false,
+          "active": 0,
+          "archived": 19,
+          "archiveDay": "2026-12-25",
+          "at": "2026-12-26T12:05:57.867036+08:00"
+        }
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "before": {
+          "day": "2026-12-26",
+          "trading": false,
+          "active": 0,
+          "archived": 19,
+          "archiveDay": "2026-12-25",
+          "at": "2026-12-26T12:05:57.909270+08:00"
+        },
+        "archive": "2026-12-25",
+        "codes": [
+          "000032",
+          "000837",
+          "000888",
+          "002212",
+          "002235",
+          "002338",
+          "002439",
+          "002553",
+          "002645",
+          "002882",
+          "002889",
+          "600120",
+          "600152",
+          "600293",
+          "600392",
+          "600868",
+          "603138",
+          "603221",
+          "603906"
+        ],
+        "http": 200,
+        "returned": "2026-12-26T12:06:01.770564+08:00",
+        "archivedVisible": 19,
+        "livePrices": 0,
+        "after": {
+          "day": "2026-12-26",
+          "trading": false,
+          "active": 0,
+          "archived": 19,
+          "archiveDay": "2026-12-25",
+          "at": "2026-12-26T12:06:01.813538+08:00"
+        }
+      }
+    ],
+    "pushCalls": 0,
+    "continuousFridaySession": false,
+    "phoneEmulated": true,
+    "indexSha256": "4153e4f92f3d8f241a66e66b6d6b0e6f909e6ed9403f465053f2da2540d71a1a",
+    "records": 439
+  },
+  "guard": {
+    "scope": "Isolated execution of original server.js guard with real elapsed time and a blocked Promise. No live queue or delivery.",
+    "started": 1798258048090,
+    "alarms": [
+      {
+        "at": 1798258948252,
+        "msg": "[guard:pool] 任务超过15分钟仍未结束，保留互斥锁"
+      }
+    ],
+    "calls": 2,
+    "recovered": 1798258948256,
+    "guardSha256": "b1b5f289e1dbdf39781ac309c294eef7fe0f6aced12414b9d3f89d81c999a0b1"
+  },
+  "budget": {
+    "scope": "isolated HTTP + DOM, simulated worker memory inputs only, real cooldown, no trading or outbound delivery",
+    "before": {
+      "raw": {
+        "id": "worker-budget",
+        "label": "共享研究线程声明预算",
+        "status": "normal",
+        "reasonCodes": [
+          "OBSERVED"
+        ],
+        "missing": [],
+        "affects": [
+          "后台研究",
+          "独立账户风险查询"
+        ],
+        "lastAttemptAt": null,
+        "lastSuccessAt": null,
+        "nextAction": "继续沿原流程观察",
+        "scope": "declared-worker-v8-old-generation-only",
+        "lanes": {
+          "background": {
+            "maxWorkers": 2,
+            "maxOldGenerationSizeMb": 768,
+            "active": 0,
+            "declaredOldGenerationSizeMb": 0
+          },
+          "risk": {
+            "maxWorkers": 1,
+            "maxOldGenerationSizeMb": 128,
+            "active": 0,
+            "declaredOldGenerationSizeMb": 0
+          }
+        },
+        "declaredAdmissionPressure": {
+          "background": "slots-available",
+          "risk": "slots-available"
+        },
+        "admissionPressure": {
+          "background": "slots-available",
+          "risk": "slots-available"
+        },
+        "adaptiveAdmission": {
+          "scope": "declared-shared-worker-admission-only",
+          "hostCapacityCertified": false,
+          "riskReservationChanged": false,
+          "currentResourceSampleCertified": false,
+          "status": "observed-shared-limit",
+          "enabled": true,
+          "mode": "limited",
+          "backgroundLimit": 1,
+          "backgroundState": "slots-available",
+          "localObservation": {
+            "status": "observed",
+            "logicalCpus": 4,
+            "availableBytes": 268435456,
+            "cooldownMs": 60000,
+            "sampleBasis": "last-admission-observation-not-current-host-load"
+          }
+        },
+        "optionalAdmission": {
+          "status": "default",
+          "pausedKinds": [],
+          "scope": "process-start-optional-research-admission-only",
+          "riskReservationChanged": false,
+          "restartRequiredToChange": true
+        },
+        "runtimeOptionalAdmission": {
+          "status": "default",
+          "scope": "live-process-optional-research-admission-only",
+          "pausedKinds": [],
+          "existingLeasesCancelled": false,
+          "riskReservationChanged": false
+        },
+        "admissionPressureBasis": "observed-shared-admission-limit",
+        "processRssCertified": false,
+        "productionLoadCertified": false
+      },
+      "dom": "共享线程准入门控回执（只读）\n\n仅回显原 worker-budget 组件已通过严格形状门的准入回执；范围、枚举、算术、标志或多余字段任一不符则整块待核验，不补零、不生成启停、恢复或通知入口。\n\n原组件范围\ndeclared-worker-v8-old-generation-only\n准入门控回执 · 原范围\ndeclared-shared-worker-admission-only\n准入门控回执 · 依据\nobserved-shared-admission-limit\n准入门控回执 · 观察\nobserved\n\n原回执范围与状态为既有声明，不代表当前主机容量、进程内存或实际负载；逐项字段只作只读对照。\n\n原回执\t原范围\t状态 / 取值\ndeclaredAdmissionPressure\tdeclared-worker-v8-old-generation-only\t后台 slots-available · 风险 slots-available\nadmissionPressure\tdeclared-shared-worker-admission-only\t后台 slots-available · 风险 slots-available\nadmissionPressureBasis\tdeclared-worker-v8-old-generation-only\tobserved-shared-admission-limit\nadaptiveAdmission\tdeclared-shared-worker-admission-only\tobserved-shared-limit · limited · 1 · slots-available\nlocalObservation\tlast-admission-observation-not-current-host-load\tobserved · 4 · 268435456 · 60000\noptionalAdmission\tprocess-start-optional-research-admission-only\tdefault · 待核验\nruntimeOptionalAdmission\tlive-process-optional-research-admission-only\tdefault · 待核验\npausedKinds\tprocess-start-optional-research-admission-only\t进程启动 待核验 · 进程内 待核验"
+    },
+    "after": {
+      "raw": {
+        "id": "worker-budget",
+        "label": "共享研究线程声明预算",
+        "status": "normal",
+        "reasonCodes": [
+          "OBSERVED"
+        ],
+        "missing": [],
+        "affects": [
+          "后台研究",
+          "独立账户风险查询"
+        ],
+        "lastAttemptAt": null,
+        "lastSuccessAt": null,
+        "nextAction": "继续沿原流程观察",
+        "scope": "declared-worker-v8-old-generation-only",
+        "lanes": {
+          "background": {
+            "maxWorkers": 2,
+            "maxOldGenerationSizeMb": 768,
+            "active": 0,
+            "declaredOldGenerationSizeMb": 0
+          },
+          "risk": {
+            "maxWorkers": 1,
+            "maxOldGenerationSizeMb": 128,
+            "active": 0,
+            "declaredOldGenerationSizeMb": 0
+          }
+        },
+        "declaredAdmissionPressure": {
+          "background": "slots-available",
+          "risk": "slots-available"
+        },
+        "admissionPressure": {
+          "background": "slots-available",
+          "risk": "slots-available"
+        },
+        "adaptiveAdmission": {
+          "scope": "declared-shared-worker-admission-only",
+          "hostCapacityCertified": false,
+          "riskReservationChanged": false,
+          "currentResourceSampleCertified": false,
+          "status": "observed-shared-limit",
+          "enabled": true,
+          "mode": "normal",
+          "backgroundLimit": 2,
+          "backgroundState": "slots-available",
+          "localObservation": {
+            "status": "observed",
+            "logicalCpus": 4,
+            "availableBytes": 2147483648,
+            "cooldownMs": 60000,
+            "sampleBasis": "last-admission-observation-not-current-host-load"
+          }
+        },
+        "optionalAdmission": {
+          "status": "default",
+          "pausedKinds": [],
+          "scope": "process-start-optional-research-admission-only",
+          "riskReservationChanged": false,
+          "restartRequiredToChange": true
+        },
+        "runtimeOptionalAdmission": {
+          "status": "default",
+          "scope": "live-process-optional-research-admission-only",
+          "pausedKinds": [],
+          "existingLeasesCancelled": false,
+          "riskReservationChanged": false
+        },
+        "admissionPressureBasis": "observed-shared-admission-limit",
+        "processRssCertified": false,
+        "productionLoadCertified": false
+      },
+      "dom": "共享线程准入门控回执（只读）\n\n仅回显原 worker-budget 组件已通过严格形状门的准入回执；范围、枚举、算术、标志或多余字段任一不符则整块待核验，不补零、不生成启停、恢复或通知入口。\n\n原组件范围\ndeclared-worker-v8-old-generation-only\n准入门控回执 · 原范围\ndeclared-shared-worker-admission-only\n准入门控回执 · 依据\nobserved-shared-admission-limit\n准入门控回执 · 观察\nobserved\n\n原回执范围与状态为既有声明，不代表当前主机容量、进程内存或实际负载；逐项字段只作只读对照。\n\n原回执\t原范围\t状态 / 取值\ndeclaredAdmissionPressure\tdeclared-worker-v8-old-generation-only\t后台 slots-available · 风险 slots-available\nadmissionPressure\tdeclared-shared-worker-admission-only\t后台 slots-available · 风险 slots-available\nadmissionPressureBasis\tdeclared-worker-v8-old-generation-only\tobserved-shared-admission-limit\nadaptiveAdmission\tdeclared-shared-worker-admission-only\tobserved-shared-limit · normal · 2 · slots-available\nlocalObservation\tlast-admission-observation-not-current-host-load\tobserved · 4 · 2147483648 · 60000\noptionalAdmission\tprocess-start-optional-research-admission-only\tdefault · 待核验\nruntimeOptionalAdmission\tlive-process-optional-research-admission-only\tdefault · 待核验\npausedKinds\tprocess-start-optional-research-admission-only\t进程启动 待核验 · 进程内 待核验"
+    },
+    "rows": [
+      {
+        "at": 1798258199117,
+        "low": true,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258200220,
+        "low": true,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258201319,
+        "low": true,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258202422,
+        "low": true,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258203522,
+        "low": true,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258204626,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258205730,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258206829,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258207932,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258209033,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258210132,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258211237,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258212339,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258213463,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258214555,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258215657,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258216758,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258217859,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258218970,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258220081,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258221213,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258222296,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258223397,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258224504,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258225602,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258226701,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258227804,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258228904,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258230028,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258231117,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258232219,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258233320,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258234422,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258235523,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258236642,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258237783,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258238865,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258239968,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258241069,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258242171,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258243271,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258244374,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258245475,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258246576,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258247677,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258248778,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258249886,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258250984,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258252086,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258253186,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258254288,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258255388,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258256489,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258257590,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258258692,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258259793,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258260895,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258261996,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258263098,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258264199,
+        "low": false,
+        "first": true,
+        "second": false,
+        "risk": true
+      },
+      {
+        "at": 1798258265301,
+        "low": false,
+        "first": true,
+        "second": true,
+        "risk": true
+      },
+      {
+        "at": 1798258266402,
+        "low": false,
+        "first": true,
+        "second": true,
+        "risk": true
+      },
+      {
+        "at": 1798258267504,
+        "low": false,
+        "first": true,
+        "second": true,
+        "risk": true
+      },
+      {
+        "at": 1798258268605,
+        "low": false,
+        "first": true,
+        "second": true,
+        "risk": true
+      },
+      {
+        "at": 1798258269705,
+        "low": false,
+        "first": true,
+        "second": true,
+        "risk": true
+      },
+      {
+        "at": 1798258270832,
+        "low": false,
+        "first": true,
+        "second": true,
+        "risk": true
+      },
+      {
+        "at": 1798258271934,
+        "low": false,
+        "first": true,
+        "second": true,
+        "risk": true
+      },
+      {
+        "at": 1798258273035,
+        "low": false,
+        "first": true,
+        "second": true,
+        "risk": true
+      }
+    ],
+    "elapsed": 60675,
+    "viewerPrivate": true,
+    "sha": "5772158356d591292396e4a06db95ac7338f9374"
+  },
+  "notice": {
+    "scope": "original health tick in isolation, injected delivery outcomes, immediate manual ticks, no gateway or external calls",
+    "sourceSha256": "d294af4ce19a1af7a3dfd08ec74f42e1cc3b956a8f7d33b6adfe76382a7e67a4",
+    "results": [
+      {
+        "test": "rejected",
+        "localAttempts": 2,
+        "recoveredNoExtra": true
+      },
+      {
+        "test": "notSent",
+        "localAttempts": 2,
+        "recoveredNoExtra": true
+      },
+      {
+        "test": "unknown",
+        "localAttempts": 1,
+        "recoveredNoExtra": true
+      },
+      {
+        "test": "conflict",
+        "localAttempts": 1,
+        "recoveredNoExtra": true
+      },
+      {
+        "test": "accepted",
+        "localAttempts": 1,
+        "recoveredNoExtra": true
+      },
+      {
+        "test": "queue-full",
+        "localAttempts": 2,
+        "recoveredNoExtra": true
+      }
+    ]
+  },
+  "md": {
+    "scope": "MD02 Friday PM only, independently re-parsed exchange originals vs retained normalized snapshots. Counts report non-null coverage, not source authenticity or trading eligibility. No AM backfill.",
+    "sha": "5772158356d591292396e4a06db95ac7338f9374",
+    "day": "2026-12-25",
+    "members": 5584,
+    "sources": 22,
+    "receivedAt": 1798174538517,
+    "rosterSha": "376c952806ff931aacc97590d967edb3fcc340b6a20f816a2af410f76eac78e8",
+    "excluded": [
+      [
+        "689009",
+        "科创板存托凭证"
+      ]
+    ],
+    "groups": {
+      "tencent|unadjusted|lots|CNY|创业板": {
+        "rows": 16956,
+        "sameDay": 16956,
+        "clockSameDay": 16956,
+        "orderedClock": 16956,
+        "price": 16956,
+        "volume": 16956,
+        "amount": 16956,
+        "open": 16956,
+        "high": 16956,
+        "low": 16956,
+        "pct": 16956,
+        "turnover": 16956,
+        "preClose": 16956,
+        "mktcap": 16956,
+        "floatCap": 16956,
+        "mainInflow": 0,
+        "speed": 0,
+        "quoteAt": 16956,
+        "receivedAt": 16956,
+        "canTrade": 3174
+      },
+      "tencent|unadjusted|lots|CNY|沪市主板": {
+        "rows": 20400,
+        "sameDay": 20400,
+        "clockSameDay": 20400,
+        "orderedClock": 20400,
+        "price": 20400,
+        "volume": 20400,
+        "amount": 20400,
+        "open": 20400,
+        "high": 20400,
+        "low": 20400,
+        "pct": 20400,
+        "turnover": 20400,
+        "preClose": 20400,
+        "mktcap": 20400,
+        "floatCap": 20400,
+        "mainInflow": 0,
+        "speed": 0,
+        "quoteAt": 20400,
+        "receivedAt": 20400,
+        "canTrade": 6177
+      },
+      "tencent|unadjusted|shares|CNY|科创板": {
+        "rows": 7416,
+        "sameDay": 7416,
+        "clockSameDay": 7416,
+        "orderedClock": 7416,
+        "price": 7416,
+        "volume": 7416,
+        "amount": 7416,
+        "open": 7416,
+        "high": 7416,
+        "low": 7416,
+        "pct": 7416,
+        "turnover": 7416,
+        "preClose": 7416,
+        "mktcap": 7416,
+        "floatCap": 7416,
+        "mainInflow": 0,
+        "speed": 0,
+        "quoteAt": 7416,
+        "receivedAt": 7416,
+        "canTrade": 2294
+      },
+      "tencent|unadjusted|lots|CNY|北交所": {
+        "rows": 4320,
+        "sameDay": 4320,
+        "clockSameDay": 4320,
+        "orderedClock": 4320,
+        "price": 4320,
+        "volume": 4320,
+        "amount": 4320,
+        "open": 4320,
+        "high": 4320,
+        "low": 4320,
+        "pct": 4320,
+        "turnover": 4320,
+        "preClose": 4320,
+        "mktcap": 4320,
+        "floatCap": 4320,
+        "mainInflow": 0,
+        "speed": 0,
+        "quoteAt": 4320,
+        "receivedAt": 4320,
+        "canTrade": 706
+      },
+      "tencent|unadjusted|lots|CNY|深市主板": {
+        "rows": 17916,
+        "sameDay": 17916,
+        "clockSameDay": 17916,
+        "orderedClock": 17916,
+        "price": 17916,
+        "volume": 17916,
+        "amount": 17916,
+        "open": 17916,
+        "high": 17916,
+        "low": 17916,
+        "pct": 17916,
+        "turnover": 17916,
+        "preClose": 17916,
+        "mktcap": 17916,
+        "floatCap": 17916,
+        "mainInflow": 0,
+        "speed": 0,
+        "quoteAt": 17916,
+        "receivedAt": 17916,
+        "canTrade": 4825
+      }
+    },
+    "batches": [
+      {
+        "file": "stocks-1798174844130.json",
+        "sha256": "860faf4c93cbc14666837db7973dff6b10f929544cc5d743e29b94381b342340",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798175439615.json",
+        "sha256": "87ac1540142e73a3e731bfa122b878a1971e5e892d90034f9740021fb867b193",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798176026710.json",
+        "sha256": "c66841f9f863d24ce0907dd0be2cf09afafc8e79fb1fb5960b8eb3b32dac2de7",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798176637850.json",
+        "sha256": "9b32df9fc4d190700720185565092c5dc0d807799ae2c01153fb3ebe36e6ba6c",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798177243670.json",
+        "sha256": "76069e95f6f8937c2d1f094d8cecf401d28ba4df76ed49d57d95b34d5ed36d8a",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798177834315.json",
+        "sha256": "24d7b000b76e60a6bbf36fd1ee237264c4da3bfbebde2e86ffb23b655b59fc33",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798178424513.json",
+        "sha256": "376da088a170f76f13a462cbd86536fa5db6d093caa4809e1d9ea17631387aed",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798179039946.json",
+        "sha256": "6a58fb7cd48d1e16e2c528aec67a64631d2dfde2e2f68eab2e838872a325f10a",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798179631526.json",
+        "sha256": "d984d9fde2f2bf7162e393b355224b29ac86b75803e91acd265c32b467da7bf2",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798180234172.json",
+        "sha256": "b2a1a03a93502270565e8daca5a433d11204ffd96f299b448d56e17ce1460663",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798180849424.json",
+        "sha256": "107d6bb73711e85459e04b06677df5bc0eb63fa7b3f8b1aa9c69ac6b45523e2e",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      },
+      {
+        "file": "stocks-1798181452693.json",
+        "sha256": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+        "rows": 5584,
+        "missing": [],
+        "outside": [],
+        "duplicates": 0
+      }
+    ]
+  },
+  "sha": "5772158356d591292396e4a06db95ac7338f9374"
+}
