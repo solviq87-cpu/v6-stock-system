@@ -1,0 +1,210 @@
+{
+ "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+ "at": "2026-12-26T07:13:53.398Z",
+ "node": "v22.23.4",
+ "fixture": "a373dabd5b5debf89ad4c49ae060c80321c9bd24047623de3f76486f2286c0d7",
+ "files": {
+  "src/core/paper-plan-observation-store.js": "e1408842e44903d86713af886e3e35376fbbb85c6d9f88df129e52bd31e30f59",
+  "src/core/paper-plan-observer.js": "cf20821874d16a63d1b6926d43fea3aceff7e7b56b0d98484b2a2d7145824f17",
+  "src/server/decision-evidence-runtime.js": "7280504c84c85a7f1516425ce7c1d5b11e4cd1289bbaf6c7ada2325892720b29",
+  "src/server/risk-workbench-runtime.js": "d55cf239dad521d2bd0e632031024f16ef7b8c448201873878c26b690c02f340"
+ },
+ "scope": "temporary synthetic plan. Only original scheduler tick, observer and persistence. A private callback counts in memory and returns false. No transport, broker, account, registration or notification. Not evidence of actual repeated delivery.",
+ "transportCalls": 0,
+ "scenarios": {
+  "control": {
+   "before": {
+    "status": "observed",
+    "revision": 2,
+    "n": 2,
+    "alerts": [
+     "e523dc38cc665bd95e5a835f4cfd156f99154d24147f896932730ac03904295a"
+    ],
+    "seen": [
+     1794189601000,
+     1794189606000
+    ]
+   },
+   "status": "observing",
+   "lastSuccessAt": 1794189611000,
+   "lastError": null,
+   "accountMutated": false,
+   "final": {
+    "status": "observed",
+    "revision": 3,
+    "n": 3,
+    "alerts": [
+     "e523dc38cc665bd95e5a835f4cfd156f99154d24147f896932730ac03904295a"
+    ],
+    "seen": [
+     1794189601000,
+     1794189606000,
+     1794189611000
+    ]
+   },
+   "callbacks": [],
+   "oldIdReintroduced": false,
+   "files": 3,
+   "revisions": [
+    1,
+    2,
+    3
+   ]
+  },
+  "missingHead": {
+   "before": {
+    "error": "计划观察历史批次缺失或损坏"
+   },
+   "status": "evidence-unavailable",
+   "lastSuccessAt": null,
+   "lastError": "计划观察末批证据缺失或损坏",
+   "accountMutated": false,
+   "final": {
+    "error": "计划观察历史批次缺失或损坏"
+   },
+   "callbacks": [],
+   "oldIdReintroduced": false,
+   "files": 1,
+   "revisions": [
+    1
+   ]
+  },
+  "missingOldest": {
+   "before": {
+    "error": "计划观察历史批次缺失或损坏"
+   },
+   "status": "observing",
+   "lastSuccessAt": 1794189611000,
+   "lastError": null,
+   "accountMutated": false,
+   "final": {
+    "error": "计划观察历史批次缺失或损坏"
+   },
+   "callbacks": [],
+   "oldIdReintroduced": false,
+   "files": 2,
+   "revisions": [
+    2,
+    3
+   ]
+  },
+  "manifestMissing": {
+   "before": {
+    "status": "missing",
+    "revision": 0,
+    "n": 0,
+    "alerts": [],
+    "seen": []
+   },
+   "status": "observing",
+   "lastSuccessAt": 1794189611000,
+   "lastError": null,
+   "accountMutated": false,
+   "final": {
+    "status": "observed",
+    "revision": 1,
+    "n": 1,
+    "alerts": [
+     "e523dc38cc665bd95e5a835f4cfd156f99154d24147f896932730ac03904295a"
+    ],
+    "seen": [
+     1794189611000
+    ]
+   },
+   "callbacks": [
+    {
+     "id": "e523dc38cc665bd95e5a835f4cfd156f99154d24147f896932730ac03904295a",
+     "original": "83079e69e4892c2954fc85770f81a2e2023b2afc9cf09510e0e05715576bca53",
+     "at": 1794189611000
+    }
+   ],
+   "oldIdReintroduced": true,
+   "files": 3,
+   "revisions": [
+    1,
+    1,
+    2
+   ]
+  },
+  "validEarlierIndex": {
+   "before": {
+    "status": "observed",
+    "revision": 1,
+    "n": 1,
+    "alerts": [
+     "e523dc38cc665bd95e5a835f4cfd156f99154d24147f896932730ac03904295a"
+    ],
+    "seen": [
+     1794189601000
+    ]
+   },
+   "status": "observing",
+   "lastSuccessAt": 1794189611000,
+   "lastError": null,
+   "accountMutated": false,
+   "final": {
+    "status": "observed",
+    "revision": 2,
+    "n": 2,
+    "alerts": [
+     "e523dc38cc665bd95e5a835f4cfd156f99154d24147f896932730ac03904295a"
+    ],
+    "seen": [
+     1794189601000,
+     1794189611000
+    ]
+   },
+   "callbacks": [],
+   "oldIdReintroduced": false,
+   "files": 3,
+   "revisions": [
+    1,
+    2,
+    2
+   ]
+  },
+  "damagedIndex": {
+   "before": {
+    "error": "Unterminated string in JSON at position 11 (line 1 column 12)"
+   },
+   "status": "evidence-unavailable",
+   "lastSuccessAt": null,
+   "lastError": "Unterminated string in JSON at position 11 (line 1 column 12)",
+   "accountMutated": false,
+   "final": {
+    "error": "Unterminated string in JSON at position 11 (line 1 column 12)"
+   },
+   "callbacks": [],
+   "oldIdReintroduced": false,
+   "files": 2,
+   "revisions": [
+    1,
+    2
+   ]
+  }
+ },
+ "initial": {
+  "persisted": {
+   "status": "observed",
+   "revision": 2,
+   "n": 2,
+   "alerts": [
+    "e523dc38cc665bd95e5a835f4cfd156f99154d24147f896932730ac03904295a"
+   ],
+   "seen": [
+    1794189601000,
+    1794189606000
+   ]
+  },
+  "callback": [
+   {
+    "id": "e523dc38cc665bd95e5a835f4cfd156f99154d24147f896932730ac03904295a",
+    "original": "b5493078493565072676b4c28c6652fa58d0e4dc043153f1dccda787594f2479",
+    "at": 1794189601000
+   }
+  ],
+  "first": "4c7426fc3a7a8745116f57820c490b3e479fd7f1ec81e5d09da3dabff7abd663",
+  "second": "44fe77a9421f980df3d1aaf740730d9e719ad1f14f16d5bb386e194f70753339"
+ },
+ "untouched": true
+}
