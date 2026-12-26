@@ -18,7 +18,9 @@ test('only market state, update time and countdown stay resident; source/diagnos
  assert.match(app,/class:'fy-topbar-status'/);
  assert.match(app,/statusMarket,statusUpdated,statusCountdown/);
  assert.match(app,/diagnosticsPanel\.hidden=!diagnosticsPanel\.hidden/);
- assert.match(app,/diagnosticsPanel\.append\(h\('div',\{class:'fy-connection-bar'\},connection\),snapshot,diagnosticsBody\)/);
+ assert.match(app,/const meta=h\('div',\{class:'fy-connection-bar'\},connection\);/);
+ assert.match(app,/if\(role==='edit'\)meta\.append\(h\('a',\{class:'fy-deployment-guide [^']+',\s*href:'[^']+DEPLOYMENT\.md',target:'_blank',rel:'noopener noreferrer'/);
+ assert.match(app,/diagnosticsPanel\.append\(meta,snapshot,diagnosticsBody\)/);
  // Connection/snapshot bars no longer sit in the frame flow under the header.
  assert.doesNotMatch(app,/sidebar,header,businessNav,meta,snapshot/);
  assert.match(app,/sidebar,header,diagnosticsPanel,businessNav,workspaceTitle,workspaceNav,main,dock/);

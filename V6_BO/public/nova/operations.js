@@ -1832,7 +1832,7 @@ function authority(ctx) {
     if(checkSnapshot)checkSnapshot(receipt);
     const fresh=await call(p,'read');
     if(fresh.revision!==revision||fresh.fingerprint!==receipt.fingerprint){
-      current=null;output.replaceChildren();status.textContent='账户版本已变化，请重新读取。';
+      current=null;for(const node of Object.values(policyInputs))node.value='';output.replaceChildren();status.textContent='账户版本已变化，请重新读取。';
       throw Error('保存回执与最新账户版本不一致，请重新核对，勿重复提交。');
     }
     if(checkSnapshot)checkSnapshot(fresh);
@@ -1881,7 +1881,10 @@ function authority(ctx) {
     const availability=receipt&&reconciliation.accountRevision===data.revision&&reconciliation.checkedAt===receipt.checkedAt
       ?authorityAvailability(data,receipt):null;
     const matched=!!availability;
-    current=matched?data:null;
+    // Even an unreconciled position snapshot renders the policy inputs.
+    // Remember only those displayed limits for concurrent-edit detection.
+    // Position and cash verification still require a matching receipt.
+    current={riskPolicy:{...data.riskPolicy}};
     const safety=authorityReconciliationReadout(matched?reconciliation:null);
     const safetySummary=el('div',{'data-authority-reconciliation':safety.state},notice('账务核验：'+safety.label+'；'+safety.exposure+'。'),
       el('p',{},safety.corporate),...safety.reasons.map(reason=>el('p',{},reason)),
@@ -1931,7 +1934,7 @@ function authority(ctx) {
     for(const [key]of fields)policyInputs[key].value=data.riskPolicy?.[key]??'';
     return safety;
   };
-  const read=async()=>{const p=plan(),turn=++readTurn;current=null;output.replaceChildren();status.textContent='正在读取主账户…';try{const data=await call(p,'read');if(!live(p)||turn!==readTurn)return;let reconciliation=null;
+  const read=async()=>{const p=plan(),turn=++readTurn;current=null;for(const node of Object.values(policyInputs))node.value='';output.replaceChildren();status.textContent='正在读取主账户…';try{const data=await call(p,'read');if(!live(p)||turn!==readTurn)return;let reconciliation=null;
     try{reconciliation=await call(p,'reconcile');}catch{if(!live(p)||turn!==readTurn)return;}
     if(!live(p)||turn!==readTurn)return;const safety=show(data,reconciliation);status.textContent=safety.state==='consistent'?'主账户已读取 · 原始账务与委托相互核对。':
       safety.state==='restricted'?'主账户已读取 · 已限制新增风险，请查看原核验原因。':safety.state==='mismatch'?'主账户已读取 · 账务核验异常，请查看原核验原因。':'主账户已读取 · 账务核验未知，请核对当前版本。';

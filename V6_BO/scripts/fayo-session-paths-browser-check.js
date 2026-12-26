@@ -36,7 +36,10 @@ async function exercise(browser, server, width, expectedPreference) {
   const entry = '/nova/index.html';
   async function route(route, title) {
     const link=page.locator('a[href="#'+route+'"]:visible').first();
-    if(await link.count())await link.click();
+    const [view,sub]=route.slice(1).split('/');
+    const business=page.locator('button[data-business-view="'+view+'"][data-business-sub="'+sub+'"]:visible').first();
+    if(await business.count())await business.click();
+    else if(await link.count())await link.click();
     else await page.evaluate(value=>{location.hash=value;},route);
     await main.getByText(title,{exact:true}).first().waitFor();
     assert.equal(await page.evaluate(()=>location.hash),'#'+route);
@@ -132,9 +135,10 @@ async function exercise(browser, server, width, expectedPreference) {
       assert.match(await main.innerText(),/进度/);
     });
     await step('后台健康',async()=>{
-      await route('/settings/diagnostics','后台任务');
-      const detail=main.locator('details').first();
-      await detail.locator('summary').click();
+      await route('/settings/diagnostics','任务与扫描记录');
+      const detail=main.locator('details[data-diagnostic-field=taskState]');
+      assert.match(await detail.locator(':scope > summary').innerText(),/^后台任务 · (有记录|尚无记录)/);
+      await detail.locator(':scope > summary').click();
       assert.equal(await detail.evaluate(e=>e.open),true);
     });
     await step('授权设置',async()=>{

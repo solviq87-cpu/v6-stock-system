@@ -63,13 +63,13 @@ function workspaceFor(view,sub){
 }
 const brandMark='/nova/mark.svg';
 const mobileLabels={};
-const primaryOf={首页:'市场',行情:'市场',资金流:'市场',选股:'机会',我的:'持仓',模拟盘:'持仓',风控:'持仓',资讯:'推送',策略:'复盘',回测:'复盘',复盘:'复盘'};
+const primaryOf={首页:'市场',行情:'市场',资金流:'市场',选股:'选股',我的:'持仓',模拟盘:'持仓',风控:'持仓',资讯:'推送',策略:'复盘',回测:'复盘',复盘:'复盘'};
 function secondary(leaf,view,sub){
  const r=WORKSPACE_ROUTES,lab=['实验室','lab','strategies'];
  if(['策略','回测'].includes(leaf)||view==='opportunities'&&sub==='scan')return [lab,...r.策略.filter(x=>x[2]!=='strategies'),...r.回测,['全市场评分','opportunities','scan'],['返回复盘','pulse','review']];
  switch(primaryOf[leaf]){
   case '市场':return [['首页总览','pulse','overview'],...r.行情,...r.资金流];
-  case '机会':return [...r.选股.filter(x=>x[2]!=='scan'),lab];
+  case '选股':return [...r.选股.filter(x=>x[2]!=='scan'),lab];
   case '持仓':return [...r.我的,...r.模拟盘,...r.风控];
   case '推送':return [...r.资讯,['飞书通知','settings','channels','edit']];
   default:return [r.复盘[0],lab,...r.复盘.slice(1)];

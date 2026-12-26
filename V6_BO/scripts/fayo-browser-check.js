@@ -26,6 +26,17 @@ const sectorFixture=(name,mainInflow,pct=null)=>({name,mainInflow,pct,source:'ea
  retrievedAt:sourceAt,sourceTimestamp:null});
 const stocks=Array.from({length:8},(_,i)=>({code:String(600101+i),name:'合成光谱'+(i+1),sector:i%2?'合成材料':'合成能源',price:12.3+i,pct:i%2?-1.2:2.1,score:86-i*3,quoteAt:sourceAt,vendorQuoteAt:sourceAt,receivedAt:sourceAt,quoteSource:'isolated-browser-contract',source:'isolated-browser-contract',quoteMode:'research-observation',canTrade:false,canNotify:false,signals:['合成趋势条件','合成资金条件'],hit:[{id:'fixture-trend',text:'合成趋势条件'},{id:'fixture-volume',text:'合成量能条件'}],hitIds:['fixture-trend','fixture-volume'],explanation:['仅用于隔离浏览器交互检查'],fourteen:i%2===0,bazi:i%2?{verdict:'仅研究'}:null,focused:i<3,riskLevel:'未评估'}));
 stocks[7].name='<img src=x onerror=window.fayoInjected=true>';
+// An isolated zero-hit publication must carry the same coverage contract as the service.
+function emptyQuantFixture(){
+ const {quantUniverse,quantCoverage}=require('../src/core/candidate-scan-coverage');
+ const hash=value=>require('node:crypto').createHash('sha256').update(JSON.stringify(value)).digest('hex');
+ const n=stocks.length;
+ const scanCoverage=quantCoverage({...quantUniverse([],sourceAt).counts,receivedRows:n,evaluated:n,expectedListed:n,
+  listedWithoutSource:0,outsideListing:0,excludedOutsideListing:0,stockSnapshotAt:sourceAt,
+  stockSnapshotVersion:hash(stocks),rosterHash:hash(stocks.map(s=>s.code))},n,true,0);
+ assert.equal(scanCoverage?.zeroHitsVerified,true);
+ return {scanCoverage,totalScanned:n};
+}
 const candles=Array.from({length:900},(_,i)=>{
  const date=new Date(sourceAt-(899-i)*86400000);
  return {date:date.toISOString().slice(0,10),open:10+i*.01,high:10.4+i*.01,low:9.8+i*.01,close:10.2+i*.01,volume:100000+i*10,amount:1200000+i*100};
@@ -114,8 +125,16 @@ function respond(url,req,body){
   if(phase==='system-picks-refresh')result.dashboard.rows=[...result.dashboard.rows,{...stocks[0],code:'600199',name:'合成刷新新增',score:98}];
   return result;
  }
- if(p==='/api/reference-indexes')return {ok:true,asOf:new Date(sourceAt).toISOString(),source:'合成指数回执',items:{sh:indices[0]}};
- if(p==='/api/quant-picks'||p==='/api/auction-resonance')return {ok:true,asOf:sourceAt,board:url.searchParams.get('board')||'all',count:phase==='empty'?0:stocks.length,completeForScope:true,items:phase==='empty'?[]:stocks.map((stock,index)=>index===0?{...stock,price:11.11,vendorQuoteAt:sourceAt-1000,quoteAt:sourceAt-1000,hit:[...stock.hit,{text:'仅此选股池保存的合成依据'}]}:stock),snapshotDay:'20261113',snapshotRetained:true,isSnapshot:true,note:'合成周五完成的扫描'};
+ if(p==='/api/reference-indexes'){
+  // Offline response for the provider contract. Never publish as a live quote.
+  const flags={canTrade:false,canNotify:false,verifiedLive:false},price=indices[0].price,previousClose=3182;
+  return {ok:true,asOf:new Date(sourceAt+20000).toISOString(),source:'tencent-qt',crossValidated:false,
+   asOfKind:'retrieved-at-not-quote-time',missing:['sz','cyb','kc50'],rejected:{},...flags,items:{sh:{
+    code:'sh000001',name:'上证指数',price,previousClose,changePct:Number(((price-previousClose)/previousClose*100).toFixed(2)),
+    source:'tencent-index',quoteSource:'tencent-index',mode:'index-observation',quoteAt:sourceAt,receivedAt:sourceAt+20000,
+    quoteAgeMs:20000,tradeDate:'2026-11-13',quoteStatus:'stale',freshness:'stale',...flags}}};
+ }
+ if(p==='/api/quant-picks'||p==='/api/auction-resonance')return {ok:true,asOf:sourceAt,board:url.searchParams.get('board')||'all',...(phase==='empty'&&p==='/api/quant-picks'?emptyQuantFixture():{}),count:phase==='empty'?0:stocks.length,completeForScope:true,items:phase==='empty'?[]:stocks.map((stock,index)=>index===0?{...stock,price:11.11,vendorQuoteAt:sourceAt-1000,quoteAt:sourceAt-1000,hit:[...stock.hit,{text:'仅此选股池保存的合成依据'}]}:stock),snapshotDay:'20261113',snapshotRetained:true,isSnapshot:true,note:'合成周五完成的扫描'};
  if(p==='/api/v6/matches')return {ok:true,snapshotId:'synthetic-friday',scope:'quant-picks-six-rules',asOf:sourceAt,totalStocks:stocks.length,totalSignals:16,items:stocks,hasMore:false,nextCursor:null};
  if(p==='/api/kline'){
   if(url.searchParams.get('period')==='minute'){
@@ -124,8 +143,11 @@ function respond(url,req,body){
     code,role:'stock',date:day+' '+m,close:12+i/10,knownAt:sourceAt,source:'合成分钟来源',period:'1m'}))};
   }
   const end=url.searchParams.get('end'),limit=Math.min(240,Math.max(1,Number(url.searchParams.get('n')||120)));
-  const rows=candles.filter(row=>!end||row.date<end).slice(-limit);
-  return {ok:true,code:url.searchParams.get('code'),rows,asOf:'2026-11-13',source:'synthetic-friday-provider',dataQuality:{tradeDate:'2026-11-13',source:'synthetic-friday-provider',freshness:'snapshot-only'}};
+  const {paginateKlineRows,pageContinuity}=require('../src/core/kline-read-pagination');
+  const eligible=candles.filter(row=>!end||row.date.replaceAll('-','')<end.replaceAll('-',''));
+  const page=paginateKlineRows(eligible,{n:limit});
+  const continuity=pageContinuity(eligible,page,url.searchParams.get('code'),'day',{src:'synthetic-friday-provider'});
+  return {ok:true,code:url.searchParams.get('code'),...page,continuity,source:'synthetic-friday-provider',dataQuality:{tradeDate:'2026-11-13',source:'synthetic-friday-provider',freshness:'snapshot-only'}};
  }
  if(p==='/api/search')return {ok:true,items:stocks,results:stocks};
  if(p==='/api/analyze')return {ok:true,code:url.searchParams.get('code'),name:'合成光谱1',price:12.3,pct:2.1,quoteAt:sourceAt,quoteSource:'synthetic-friday-provider',signals:['合成趋势条件'],explanation:['合成历史依据'],score:86};
@@ -133,7 +155,19 @@ function respond(url,req,body){
  if(p==='/api/quote-cross-check')return {ok:true,code:url.searchParams.get('code'),status:'source-price-or-time-conflict',checkedAt:new Date(sourceAt).toISOString(),referencePrice:null,sourceStatuses:[
   {provider:'tencent',status:'eligible-for-comparison',observedPrice:12.3,observedPreviousClose:12,quoteAt:sourceAt},
   {provider:'eastmoney',status:'eligible-for-comparison',observedPrice:13,observedPreviousClose:12,quoteAt:sourceAt}]};
- if(p==='/api/stock-news-risk')return {ok:true,code:url.searchParams.get('code'),status:'blocked',matches:[{association:'explicit-sector',sectors:['合成能源'],publishedAt:sourceAt,source:'合成快讯'}]};
+ if(p==='/api/stock-news-risk'){
+  // Local HTTP contract only. No supplier request or actual alert.
+  const now=Date.now(),scope='direct-security-and-explicit-sector',source='eastmoney-fast-news',sector='合成能源';
+  return {ok:true,code:url.searchParams.get('code'),schemaVersion:1,verified:false,scope,checkedAt:now,snapshotCheckedAt:now,
+   coverageStatus:'available',coverageRequired:true,status:'blocked',canRecommend:false,reason:'CURRENT_NEGATIVE_NEWS',
+   coverage:{source,schemaVersion:1,status:'available',columnsComplete:true,verified:false,decisionScope:scope,
+    sourceCoverage:'two-configured-news-columns-only',checkedAt:now,validUntil:now+300000},
+   issuerDisclosureReview:{status:'not-observed',documentCount:0,documents:[],limited:false,complete:false,riskConfirmed:false,
+    canTrade:false,canNotify:false,scope:'direct-security-current-original-disclosure-three-calendar-days'},
+   sectorAssociation:{status:'available-unverified',values:[sector],basis:[{value:sector,evaluatedAt:now}]},
+   matches:[{eventId:'isolated-contract-1',eventHash:'a'.repeat(64),association:'explicit-sector',sectors:[sector],
+    publishedAt:now-3000,receivedAt:now-2000,knownAt:now-1000,source}]};
+ }
  if(p==='/api/holdings')return {ok:true,items:[],summary:{capital:100000,totalCost:0,equity:100000},cfg:{stopPct:7,reducePct:4,takePct:15,maxPosPct:30},allTags:[],time:sourceAt};
  if(p==='/api/paper')return {ok:true,paper:{pool:{...state().paper.pool,name:'合成策略跟踪',realizedSeries:[{day:'2026-11-12',value:0},{day:'2026-11-13',value:345.67}],cash:88888.88,initial:100000,totalPnl:345.67,totalPct:.35,enabled:true,positions:[],trades:[]},pre:{...state().paper.pre,name:'合成机会预选',cash:50000,initial:50000,totalPnl:0,totalPct:0,enabled:true,positions:[],trades:[]}}};
  if(p==='/api/paper/ledger')return {ok:true,paper:{pool:{schemaVersion:1,mode:'authoritative-paper-readonly-projection',accountId:'pool',paperOnly:true,canSubmitOrders:false,canCancelOrders:false,accounting:{initialCash:100000,cash:88888.88,realizedPnl:345.67,positions:[{code:'600101',shares:100,basis:1230}],tradeCount:1,auditStatus:'passed'},events:[{type:'FILL_RECORDED',side:'BUY',code:'600101',shares:100,price:12.3,amount:1230,fee:5,t:sourceAt,tradeDate:'2026-11-13',timeQuality:'known'}]},pre:{accountId:'pre',accounting:{initialCash:50000,cash:50000,realizedPnl:0,positions:[],tradeCount:0,auditStatus:'passed'},events:[]}}};
@@ -163,11 +197,11 @@ function respond(url,req,body){
  if(p==='/api/research/evidence-workbench'&&url.searchParams.get('mode')==='replay'){
   const asOf=Number(url.searchParams.get('asOf')),symbol=url.searchParams.get('symbol'),window=Number(url.searchParams.get('window')),flags={researchOnly:true,canTrade:false,canNotify:false,accountMutated:false,productionWeightsChanged:false},ref='a'.repeat(64),day=ms=>new Date(ms+28800000).toISOString().slice(0,10);
   const rows=Array.from({length:window},(_,i)=>({date:day(asOf-(window-i-1)*86400000),stock:{value:i*.1,source:'synthetic-replay-fixture',knownAt:asOf,ref,kind:'daily'},sector:null,index:null,close:null,comparison:'partial'}));
-  return {ok:true,result:{protocol:'fayo-evidence-replay-v1',symbol,asOf,scope:'historical-readonly',rows,boards:[],missing:['合成验证：板块指数缺失'],markers:[{kind:'news',ref,at:asOf,knownAt:asOf,source:'synthetic-replay-fixture',detail:{title:'隔离合成新闻标记'},...flags}],...flags}};
+  return {ok:true,result:{protocol:'fayo-evidence-replay-v1',symbol,asOf,window,from:rows[0].date,to:day(asOf),scope:'historical-readonly',rows,boards:[],missing:['合成验证：板块指数缺失'],markers:[{kind:'news',ref,at:asOf,knownAt:asOf,source:'synthetic-replay-fixture',detail:{title:'隔离合成新闻标记'},...flags}],...flags}};
  }
  if(p==='/api/research/workspace'&&url.searchParams.get('limit')==='1'&&role==='edit'){
   const symbol=url.searchParams.get('symbol')||'600101';
-  return {ok:true,result:{selectedRun:{id:'b'.repeat(64),symbol,name:'合成封存测试股票',tradeDate:'2026-11-13',asOf:sourceAt,provider:'synthetic-archive',priceBasis:'unadjusted',bars:[],
+  return {ok:true,result:{schemaVersion:1,mode:'research-workspace',asOf:sourceAt,researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false,selectedRun:{recordedAt:sourceAt,id:'b'.repeat(64),symbol,name:'合成封存测试股票',tradeDate:'2026-11-13',asOf:sourceAt,provider:'synthetic-archive',priceBasis:'unadjusted',bars:[],
    systems:['十四条','八字口诀','GPT 五策略','Python 三轮'].map(label=>({label,known:2,total:4,support:[{label:'归档时的规则依据'}]}))}}};
  }
  if(p==='/api/research/workspace')return {ok:true,result:{runs:[],total:0,items:[],selectedRun:null,preferences:{revision:0,value:{}},presets:[],timeline:[]}};
@@ -399,8 +433,8 @@ async function geometry(page,label){
  return result;
 }
 const primaryProducts={
- '大盘':['home','决策首页'],'机会':['picks','智能选股'],'我的票':['portfolio','资产持仓'],
- '提醒':['notice','资讯与推送'],'复盘':['evolution','复盘与进化']
+ '市场':['home','决策首页'],'选股':['picks','智能选股'],'持仓':['portfolio','资产持仓'],
+ '推送':['notice','资讯与推送'],'复盘':['evolution','复盘与进化']
 };
 async function openPrimary(page,label){
  const desktop=page.locator('.fy-reference-topnav [data-workspace-tab="'+label+'"]');
@@ -417,7 +451,7 @@ async function openPrimary(page,label){
 async function checkWorkspaceTabs(page,width){
  const tabs=page.locator('.fy-reference-topnav');
  const labels=await tabs.locator('[data-workspace-tab]').evaluateAll(nodes=>nodes.map(node=>node.dataset.workspaceTab));
- assert.deepEqual(labels,['大盘','机会','我的票','提醒','复盘']);
+ assert.deepEqual(labels,['市场','选股','持仓','推送','复盘']);
  // A deep link has no click that would bring its button into view for us.
  for(const [route,productTitle] of [['lab/shortline-pressure','AI 研究与因子'],['settings/release','运维与安全']]){
   await page.evaluate(path=>{location.hash='#/'+path;},route);
@@ -442,7 +476,7 @@ async function checkWorkspaceTabs(page,width){
   assert.equal(await home.getAttribute('aria-current'),'page','the mobile dock highlights home after returning');
  }
  const grouped=[];
- for(const [label,branch] of [...labels.map(label=>[label,null]),['复盘','lab/strategies'],['大盘','pulse/sectors']]){
+ for(const [label,branch] of [...labels.map(label=>[label,null]),['复盘','lab/strategies'],['市场','pulse/sectors']]){
   const openParent=async()=>{
    await openPrimary(page,label);
    const [id,title]=primaryProducts[label];
@@ -459,17 +493,23 @@ async function checkWorkspaceTabs(page,width){
   assert.doesNotMatch(await page.locator('.fy-main').innerText(),/该工作空间暂时未能打开/);
   await geometry(page,'workspace-'+label+'-'+width);
   await page.screenshot({path:path.join(output,'workspace-'+label+'-'+width+'.png'),fullPage:false});
+  if(label==='市场'&&!branch){
+   await verifyProductReading(page,'.fy-home-climate :is(h3,p,strong,b,small),.fy-home-risk-facts :is(h3,p,strong,b,small)','market sentiment and risk '+width,3);
+   const risk=page.locator('.fy-home-risk-facts'),card=await risk.elementHandle();
+   phase='radar-refresh';
+   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+   await risk.getByText('7 只',{exact:true}).waitFor();
+   assert.ok(await card.evaluate(node=>node.isConnected),'market updates keep the existing risk container');
+   phase='normal';
+  }
   if(branch==='pulse/sectors'){
+   await page.locator('[data-workspace-route="pulse/market-overview"]').click();
    const summary=page.getByText('查看四大指数原始回执',{exact:true});
    const evidence=page.locator('details').filter({has:summary});
    const count=requests.filter(r=>r.path==='/api/reference-indexes').length;
    await summary.click();await evidence.locator('.fy-index-receipt-row').getByText('上证指数',{exact:true}).waitFor();
-   assert.match(await evidence.locator('[role="status"]').innerText(),/合成指数回执 · 1 个指数有原始报价 · 取回于/);
-   const risk=page.locator('.fy-overview-risk'),card=await risk.elementHandle();
-   phase='radar-refresh';
-   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
-   await risk.getByText('7 只',{exact:true}).waitFor();
-   assert.ok(await card.evaluate(node=>node.isConnected),'market updates keep the existing radar card');
+   assert.match(await evidence.locator('[role="status"]').innerText(),/腾讯行情 · 1 个指数有原始报价 · 取回于/);
+   await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/state')),page.evaluate(()=>window.dispatchEvent(new Event('online')))]);
    assert.ok(await evidence.evaluate(node=>node.open),'the raw receipt stays open through state refresh');
    assert.equal(requests.filter(r=>r.path==='/api/reference-indexes').length,count+1,'a state tick reuses the opened receipt');
    phase='normal';
@@ -499,8 +539,8 @@ async function checkWorkspaceTabs(page,width){
      assert.equal(await page.locator('.fy-main input[type="file"]:visible').count(),0);
     }
     if(child==='pulse/market-overview'){
-     await page.locator('.fy-market-workspace .fy-overview-six>article').first().waitFor();
-     await verifyProductReading(page,'.fy-market-workspace .fy-overview-six>article :is(h3,p,strong,b,small)','market sentiment and risk '+width,3);
+     await page.locator('.fy-market-workspace .fy-market-detail-grid').waitFor();
+     await verifyProductReading(page,'.fy-market-workspace .fy-market-detail-grid :is(h2,h3,p,strong,b,small)','market sentiment and risk '+width,3);
      await page.screenshot({path:path.join(output,'market-reading-'+width+'.png'),fullPage:false});
     }
     if(child==='opportunities/ranked'){
@@ -626,7 +666,7 @@ const runChecks=async()=>{
     // Deliberately enlarge the actual brand text and all visible stock facts.
     // This is a CSS reflow test, not a physical mobile accessibility certificate.
     const enlarged=await page.evaluate(()=>{
-     const elements=[document.querySelector('.fy-header .fy-brand strong'),...document.querySelectorAll('.fy-home-stock > :is(strong,.fy-home-pick-source,.fy-home-pick-why,.fy-home-pick-score)')].filter(Boolean);
+     const elements=[document.querySelector('.fy-header .fy-brand strong'),...document.querySelectorAll('.fy-home-stock :is(strong,.fy-home-pick-source,.fy-home-pick-why,.fy-home-pick-score)')].filter(Boolean);
      const previous=elements.map(node=>[node,node.style.fontSize]);
      for(const node of elements)node.style.fontSize=parseFloat(getComputedStyle(node).fontSize)*2+'px';
      const brand=document.querySelector('.fy-header .fy-brand strong').getBoundingClientRect(),header=document.querySelector('.fy-header').getBoundingClientRect();
@@ -656,12 +696,15 @@ const runChecks=async()=>{
     assert.equal(await page.locator('.fy-dock').isVisible(),true,'navigation returns after keyboard-sized obstruction');
    }
    // Actual rendered stock facts must occupy independent rows, not the old shared grid-row:3.
-   const factGeometry=await page.locator('.fy-home-stock').evaluateAll(cards=>cards.flatMap(card=>{
-    const lines=[...card.querySelectorAll(':scope > .fy-home-pick-source,:scope > .fy-home-pick-why')].map(n=>n.getBoundingClientRect()).filter(r=>r.height>0);
-    return lines.slice(1).map((r,i)=>({previousBottom:lines[i].bottom,top:r.top}));
+   const evidence=page.locator('.fy-home-opportunity .fy-home-stock-evidence:visible').first();
+   if(!await evidence.evaluate(el=>el.open))await evidence.locator(':scope>summary').click();
+   const factGeometry=await page.locator('.fy-home-stock:has(.fy-home-stock-evidence[open]):visible').evaluateAll(cards=>cards.flatMap(card=>{
+    const lines=[...card.querySelectorAll(':scope > .fy-home-stock-evidence > .fy-home-pick-source,:scope > .fy-home-stock-main > .fy-home-pick-why')].map(n=>n.getBoundingClientRect()).filter(r=>r.height>0);
+    return lines.slice(1).map((r,i)=>({previousBottom:lines[i].bottom,top:r.top,previousRight:lines[i].right,left:r.left}));
    }));
    assert.ok(factGeometry.length>0,'fixture exercises multiple stock facts');
-   for(const r of factGeometry)assert.ok(r.top>=r.previousBottom-1,'stock facts overlap at '+width+'px');
+   for(const r of factGeometry)assert.ok(r.top>=r.previousBottom-1||r.left>=r.previousRight-1,'stock facts overlap at '+width+'px '+JSON.stringify(r));
+   await page.evaluate(()=>scrollTo(0,0));
    if(width<=820){
     // Headless Chromium has zero native iOS insets. Inject nonzero values to
     // exercise the same production CSS, without claiming a real iPhone test.
@@ -679,14 +722,17 @@ const runChecks=async()=>{
      return view;
     });
     assert.ok(safe.buttons.length>=4,'all header actions present');
-    for(const b of safe.buttons)assert.ok(b.top>=47&&b.bottom<=safe.headerBottom+1&&b.left>=-1&&b.right<=safe.width+1&&b.width>=44&&b.height>=44&&b.hit,'header action is not safe or clickable at '+width+'px');
+    for(const b of safe.buttons)assert.ok(b.top>=47&&b.bottom<=safe.headerBottom+1&&b.left>=-1&&b.right<=safe.width+1&&b.width>=44&&b.height>=44&&b.hit,'header action is not safe or clickable at '+width+'px '+JSON.stringify(safe));
     assert.ok(safe.dock.every(y=>y<=safe.height-34+1),'bottom gesture region remains clear at '+width+'px');
    }
+   const diagnostics=page.locator('.fy-topbar-status');
+   await diagnostics.click();
    const deployment=page.getByRole('link',{name:'部署交接文档',exact:true});
    assert.equal(await deployment.getAttribute('href'),'https://github.com/solviq87-cpu/v6-stock-system/blob/dev/DEPLOYMENT.md');
    assert.equal(await deployment.getAttribute('rel'),'noopener noreferrer');
    const deploymentBox=await deployment.boundingBox();
    assert.ok(deploymentBox&&deploymentBox.y>=0&&deploymentBox.y+deploymentBox.height<=page.viewportSize().height,'editor opens the deployment guide from the first screen at '+width);
+   await diagnostics.click();
    const stream=await streamRequest;
    assert.ok(stream,'the authenticated workspace requests its state stream');
    const streamResponse=await stream.response();
@@ -725,7 +771,7 @@ const runChecks=async()=>{
    assert.equal(await page.locator('meta[name="frontend-revision"]').getAttribute('content'),'integration-audit-20261126-2');
    const featured=page.locator('.fy-home-featured');
    assert.equal(await featured.locator('button:visible').count(),3);
-   assert.deepEqual(await featured.locator('button').evaluateAll(nodes=>nodes.map(n=>n.dataset.code)),stocks.slice(0,3).map(x=>x.code));
+   assert.deepEqual(await featured.locator('article.fy-home-stock[data-code]').evaluateAll(nodes=>nodes.map(n=>n.dataset.code)),stocks.slice(0,3).map(x=>x.code));
    assert.match(await featured.innerText(),/系统精选 · 3 只/);
    await featured.locator('button').nth(2).click();
    const symbolLens=page.getByRole('dialog',{name:'股票研究面板'});
@@ -756,7 +802,7 @@ const runChecks=async()=>{
      risk:box(home.querySelector('.fy-home-risk')),more:box(home.querySelector('.fy-home-research')),
      decision:box(home.querySelector('.fy-decision-board')),weather:box(home.querySelector('.fy-decision-weather')),
      quoteStrip:box(home.querySelector('.fy-top-quote-strip')),opportunityCard:box(home.querySelector('[data-card-id="opportunity"]')),riskCard:box(home.querySelector('[data-card-id="risk"]')),
-     indices:[...home.querySelectorAll('.fy-home-indices article')].map(box),
+     indices:[...home.querySelectorAll('.fy-home-indices .fy-index-cell')].map(box),
      sourceCount:home.querySelectorAll('.fy-home-research .fy-terminal-stat').length,
      up:getComputedStyle(home.querySelector('.fy-overview-index.fy-positive')).color,
      down:getComputedStyle(home.querySelector('.fy-overview-index.fy-negative')).color};
@@ -1000,7 +1046,7 @@ const runChecks=async()=>{
    }
    await navigate(page,'opportunities','quant');
    await page.waitForFunction(()=>document.querySelectorAll('.fy-pool-board .fy-stock-card').length===8);
-   assert.equal(await page.locator('.fy-main h1').innerText(),'量化发现');
+   assert.equal(await page.locator('.fy-main h1').innerText(),'量化候选');
    assert.equal(await page.title(),'智能选股 · 绯曜 FAYO');
    if(width<=700){
     const positions=await page.getByRole('navigation',{name:'常用卡片'}).getByRole('button').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));
@@ -1047,16 +1093,16 @@ const runChecks=async()=>{
    assert.match(await drawer.locator('.fy-quote-time').innerText(),/2026[-/]11[-/]13/,'drawer preserves original provider date');
    assert.match(await drawer.locator('.fy-quote-time').innerText(),/isolated-browser-contract/,'drawer shows original provider');
    assert.match(await drawer.locator('.fy-quote-time').innerText(),/历史/,'old prices are explicitly historical');
-   assert.equal(await drawer.locator('[data-period]').count(),3,'day, month and year controls remain real interactions');
+   assert.deepEqual(await drawer.locator('[data-period]').evaluateAll(nodes=>nodes.map(n=>n.dataset.period)),['5m','15m','30m','60m','day','week','month','year']);
+   const priorPages=requests.filter(r=>r.path==='/api/kline').length;
+   await drawer.getByRole('button',{name:'加载更早的历史',exact:true}).click();
+   await page.waitForTimeout(80);
+   assert.ok(requests.filter(r=>r.path==='/api/kline').length>priorPages,'older history reads actual service pages');
    for(const period of ['month','year','day']){
     await drawer.locator('[data-period="'+period+'"]').click();
     assert.equal(await drawer.locator('[data-period="'+period+'"]').getAttribute('aria-pressed'),'true','period selection is explicit');
     await drawer.locator('.fy-chart svg').waitFor({state:'visible'});
    }
-   const priorPages=requests.filter(r=>r.path==='/api/kline').length;
-   await drawer.getByRole('button',{name:'加载更早的历史',exact:true}).click();
-   await page.waitForTimeout(80);
-   assert.ok(requests.filter(r=>r.path==='/api/kline').length>priorPages,'older history reads actual service pages');
    assert.ok(requests.some(r=>r.path==='/api/kline'&&r.query.end),'history pagination uses an older-date boundary');
    // Drive the real state-refresh listener while focus is inside the drawer.
    // The same stock button stays connected while the quote updates behind the drawer.
@@ -1072,8 +1118,8 @@ const runChecks=async()=>{
    await drawer.getByText(/来源价格或时点有冲突/).waitFor();
    assert.ok(requests.some(entry=>entry.path==='/api/quote-cross-check'&&entry.method==='POST'&&entry.query.code==='600101'));
    await drawer.getByRole('button',{name:'读取推送避险状态',exact:true}).click();
-   await drawer.getByText(/当前利空命中/).waitFor();
-   assert.match(await drawer.innerText(),/板块关联 合成能源/);
+   await drawer.getByText(/利空命中 1 条，暂停推荐/).waitFor();
+   assert.match(await drawer.innerText(),/板块 合成能源/);
    await drawer.locator('[data-detail-tab="replay"]').click();
    const replayBefore=requests.length;
    await drawer.getByRole('button',{name:'读取联动回放',exact:true}).click();
@@ -1157,6 +1203,11 @@ const runChecks=async()=>{
    phase='empty';
    await page.getByRole('button',{name:'刷新云端数据',exact:true}).click();
    await page.waitForTimeout(100);
+   if(width<=650){
+    const refresh=await page.getByRole('button',{name:'读取最新结果',exact:true}).boundingBox();
+    const recompute=await page.getByRole('button',{name:'盘中重算本池',exact:true}).boundingBox();
+    assert.ok(refresh&&recompute&&refresh.y+refresh.height<=recompute.y,'reading results stays clear of intraday recomputation');
+   }
    await page.getByRole('button',{name:'读取最新结果',exact:true}).click();
    await page.waitForTimeout(100);
    assert.equal(await page.locator('.fy-pool-board .fy-stock-card').count(),0,'authoritative empty replies cannot revive old Friday cards');
@@ -1261,7 +1312,7 @@ const runChecks=async()=>{
   await readPage.goto(origin+'/m');await readPage.locator('.fy-header').waitFor({state:'visible'});
   await readPage.locator('.fy-reference-home').waitFor({state:'visible'});
   assert.equal(await readPage.getByRole('link',{name:'部署交接文档',exact:true}).count(),0,'viewer has no editor deployment shortcut');
-  await openPrimary(readPage,'机会');
+  await openPrimary(readPage,'选股');
   await readPage.locator('.fy-workspace-nav [data-workspace-route="opportunities/all"]').waitFor({state:'visible'});
   assert.equal(await readPage.locator('.fy-workspace-nav [data-workspace-route="opportunities/wash"]').count(),0);
   await navigate(readPage,'assets','holdings');
