@@ -323,7 +323,9 @@ async function checkHomeUpdates(page){
   const atTime=time=>Date.parse(day+'T'+time+':00+08:00');
   const phaseTab=(trading,time,nextOpenAt,matchingClock=true)=>{
    const state={trading,now:atTime(time),closeSession:null,marketClock:{day,trading,nextOpenAt},
-    auctionObservations:{day,phase:'before-match',indicative:[{...valid,source:'隔离测试',openPct:1,quoteAt:atTime('09:16'),knownAt:atTime('09:16')}]},
+    auctionObservations:atTime(time)>=atTime('09:25')?
+     {day,phase:'matched',items:[{...valid,quoteAt:atTime('09:25'),knownAt:atTime('09:25')+1000}]}:
+     {day,phase:'before-match',matchAt:atTime('09:25'),indicative:[{...valid,source:'隔离测试',openPct:1,quoteAt:atTime('09:16'),knownAt:atTime('09:16')}]},
     fastStockMoves:{tradeDate:day,checkedAt:atTime('09:16'),items:[{...valid,source:'隔离测试',spanMs:7000,risePct:1,quoteAt:atTime('09:16')}]}
    };
    // A positive current-session case needs a matching browser clock, too.
