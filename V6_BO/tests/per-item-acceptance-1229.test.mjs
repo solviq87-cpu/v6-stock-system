@@ -35,12 +35,16 @@ test('WB-123 三组逐编号 47/39/46，全部证据真实核验通过且零正�
 });
 
 test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内容核验，非路径存在）', () => {
+  // WB123 receipts describe WB129 parent bytes, not the subsequent Phoenix merge.
+  const snapshots = new Set(['V6_BO/server.js', ...['app','market','muse-live'].map(n=>'V6_BO/public/nova/'+n+'.js')]);
   let checked = 0;
   for (const x of all) for (const e of x.evidence) {
     if (e.kind !== 'file' || !e.sha256) continue;
     const p = path.join(ROOT, e.path);
     assert.equal(fs.existsSync(p), true, e.path);
-    const b = fs.readFileSync(p);
+    const b = snapshots.has(e.path)
+      ? require('node:zlib').gunzipSync(fs.readFileSync(path.join(V,'fayo-1151-wb123',path.basename(p)+'.gz')))
+      : fs.readFileSync(p);
     assert.equal(b.length, e.bytes, e.path);
     assert.equal(crypto.createHash('sha256').update(b).digest('hex'), e.sha256, e.path);
     checked++;

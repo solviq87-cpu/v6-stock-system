@@ -18,7 +18,7 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const v6=path.resolve(here,'..');
 const repo=path.resolve(here,'..','..');
 const sourceOf=f=>fs.readFileSync(path.join(v6,f),'utf8');
-const headOf=f=>execFileSync('git',['show','HEAD:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:8*1024*1024});
+const headOf=f=>execFileSync('git',['show','22b02dac2a478164d12748daca7c6f07b27396ba:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:8*1024*1024});
 const sibling=fs.readFileSync(path.join(here,'readiness-dtl-frontend-readout.test.mjs'),'utf8');
 const HEAD_BASELINE=JSON.parse(/const HEAD_BASELINE=JSON\.parse\(`([\s\S]*?)`\);/.exec(sibling)[1]);
 const LEGACY=['components','dependencies','gaps','trace','resources','requirementMapping','localWorkflowReceipts'];
@@ -338,17 +338,20 @@ test('回执缺失或伪造时面板只显示待核验，不补零也不新增�
  assert.deepEqual(urls,HEAD_REQUESTS);assert.equal(timers,0);
 });
 
-test('两处生产改动剥离后与 HEAD 逐字一致，新增段不含请求/定时器/innerHTML',()=>{
- const diag=sourceOf('public/nova/readiness-diagnostics.mjs'),diagHead=headOf('public/nova/readiness-diagnostics.mjs');
+// Check the original change against its parent and retain the live panel assertions.
+const introduced=f=>execFileSync('git',['show','d763c823ec25e7cae113c70f4ec5f344372f0424:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:8*1024*1024});
+test('两处生产改动剥离后与引入前版本 逐字一致，新增段不含请求/定时器/innerHTML',()=>{
+ const diag=introduced('public/nova/readiness-diagnostics.mjs'),diagHead=headOf('public/nova/readiness-diagnostics.mjs');
  const dm=' // WB-100 C2: the eight worker-admission receipts',dn=' const dtl=raw.dtlDataReceiptReadiness;';
  assert.ok(diag.indexOf(dm)>0&&diag.indexOf(dn)>diag.indexOf(dm));
  assert.match(diag.slice(diag.indexOf(dm),diag.indexOf(dn)),/workerAdmission/);
  assert.equal(diag.slice(0,diag.indexOf(dm))+diag.slice(diag.indexOf(dn)),diagHead,'前端投影仅追加门控块');
- const ops=sourceOf('public/nova/operations.js'),opsHead=headOf('public/nova/operations.js');
+ const ops=introduced('public/nova/operations.js'),opsHead=headOf('public/nova/operations.js');
  const om="   (()=>{const wa=d.resources?.workerAdmission;",on="   notice('原运行链路：在途 '";
  assert.ok(ops.indexOf(om)>0&&ops.indexOf(on)>ops.indexOf(om));
  const added=ops.slice(ops.indexOf(om),ops.indexOf(on));
  assert.match(added,/workerAdmission/);assert.match(added,/slice\(0,128\)/);
+ assert.ok(sourceOf('public/nova/operations.js').includes(added.trim()),'原只读段仍在候选面板');
  for(const forbidden of ['innerHTML','setTimeout','setInterval','ctx.api','fetch(','XMLHttpRequest','<button','button('])
   assert.ok(!added.includes(forbidden),'新增段不得出现 '+forbidden);
  assert.equal(ops.slice(0,ops.indexOf(om))+ops.slice(ops.indexOf(on)),opsHead,'面板仅追加只读段');

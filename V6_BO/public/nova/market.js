@@ -965,7 +965,7 @@ export function ticker(state,{verifiedOnly=false}={}) {
   return h('div',{class:'fy-index-cell '+direction(conflict?null:row.pct),'data-index':code},h('span',{class:'fy-index-name'},name),
    h('strong',{class:'fy-index-value '+(conflict?'':direction(row.pct))},conflict?'待核验':format(row.price)),
    h('small',{class:'fy-index-pct '+(conflict?'':direction(row.pct)+(row.pct>0?' up':row.pct<0?' down':''))},conflict?'—':percent(row.pct)),
-   h('small',{class:'fy-quote-time'},conflict?'来源冲突':Number.isFinite(quoteAt(row))&&quoteAt(row)>0?dateTime(quoteAt(row)).split(' ').at(-1):'时点待核验'));});
+   h('small',{class:'fy-quote-time'},conflict?'来源冲突':Number.isFinite(quoteAt(row))&&quoteAt(row)>0?dateTime(quoteAt(row)).split(' ').at(-1):'报价时点待核验'+(quoteSource(row)?' · '+quoteSource(row):'')));});
  const sources=[...new Set(rows.map(({row})=>quoteSource(row)).filter(Boolean))];
  const times=rows.map(({row})=>quoteAt(row)).filter(at=>Number.isFinite(at)&&at>0);
  const anyConflict=rows.some(({row})=>row.sourceConflict||row.quoteSourceConflict||row.conflict);
@@ -1019,7 +1019,7 @@ export function indexChartPanel(ctx){
    const bars=(series?.bars||[]).filter(b=>Array.isArray(b)&&/^\d{4}-\d{2}-\d{2}$/.test(b[0])&&Number.isFinite(b[1])&&b[1]>0);
    updateReadout(body,head,bars.length>1?
     priceLine(bars.map(b=>({at:Date.parse(b[0]+'T15:00:00+08:00'),value:b[1]})),
-     name+'日收盘走势',{timeLabel:p=>new Date(p.at+28800000).toISOString().slice(0,10)}):
+     name+'日收盘走势',{showRange:true,timeLabel:p=>new Date(p.at+28800000).toISOString().slice(0,10)}):
     h('p',{class:'fy-muted'},'暂无可核对的'+name+'日线序列（服务端指数序列未返回该指数）。'),
     bars.length>1?h('small',{class:'fy-muted'},'近 '+bars.length+' 日收盘线 · 原始序列仅收盘价，非 OHLC K线 · 截至 '+series.day+' · '+
      (series.source||'来源未知')+' · 取得 '+dateTime(series.knownAt)+' · 不含今日分时'):null);

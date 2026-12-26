@@ -12,7 +12,7 @@ const V = path.join(ROOT, 'docs/validation');
 const ev = JSON.parse(fs.readFileSync(path.join(V, 'fayo-wb123-linux-env-gate-recheck-20261225.json'), 'utf8'));
 const wf = fs.readFileSync(path.join(ROOT, ev.workflow.path), 'utf8');
 
-test('WB-123 Linux 复验 workflow 为只读：仅 3 个环境门测试、无写权限、不改断言或源码', () => {
+test('WB-123 Linux 复验 workflow 为只读：保留原 3 个环境门及新增 4 个测试、无写权限、不改断言或源码', () => {
   assert.match(wf, /name: V6 Linux Env Gate Recheck/);
   assert.match(wf, /runs-on: ubuntu-24\.04/);
   assert.match(wf, /permissions:\s*\n\s*contents: read/);
@@ -20,7 +20,9 @@ test('WB-123 Linux 复验 workflow 为只读：仅 3 个环境门测试、无写
   const tests = ['research-live-http-isolated.test.js', 'auction-evidence-rules.test.js', 'learning-status-http.test.js'];
   for (const t of tests) assert.ok(wf.includes(t), 'workflow 必须包含 ' + t);
   assert.ok(!/sed |perl -|echo .* >|git apply|patch /.test(wf), '不得改写测试/源码');
-  assert.equal((wf.match(/V6_BO\/tests\//g) || []).length, 3, '只跑 3 个被阻塞的测试文件');
+  assert.deepEqual([...wf.matchAll(/V6_BO\/tests\/([\w.-]+)/g)].map(x=>x[1]),[
+    ...tests,'evolution-workflow-diagnostic-version.test.js','wb127-total-taskbook-closure.test.mjs',
+    'wb128-real-verification.test.mjs','fayo-integration-http-1229.test.js']);
 });
 
 test('WB-123 真实 Linux CI 结论与 TAP 统计自洽', () => {

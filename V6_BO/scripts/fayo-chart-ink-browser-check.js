@@ -96,9 +96,15 @@ async function main() {
       await page.evaluate(() => document.fonts.ready);
       const probes = {
         score: '.fy-reference-signal-ring>strong', scoreLabel: '.fy-reference-signal-ring>small',
-        stockBasis: '.fy-terminal-mobile-stock .fy-reference-review-basis>small', chartTicks: '.fy-reference-chart-body svg text'
+        stockBasis: '.fy-terminal-mobile-stock .fy-reference-review-basis>small', chartTicks: '.fy-index-chart-body svg text'
       };
       for (const [key, selector] of Object.entries(probes)) {
+        if(key==='chartTicks'){
+          await page.getByRole('button',{name:'指数行情 · 分时/日K →'}).click();
+          await page.locator('[data-index-mode=daily]').click();
+          await page.locator(selector).first().waitFor();
+          assert.equal(await page.locator(selector+':visible').count(),2);
+        }
         const nodes = page.locator(selector+':visible');
         const n = await nodes.count();
         if (!n) {samples.push({width,key,status:'absent-in-layout'});continue;}

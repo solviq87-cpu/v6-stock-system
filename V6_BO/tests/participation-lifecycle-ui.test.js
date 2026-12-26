@@ -428,7 +428,15 @@ test('original plan, holdings and manual execution routes import the lifecycle p
   assert.match(operations,/renderParticipationLifecycle\(ctx,\{scope:'plans'\}\)/);
   assert.match(operations,/renderManualLoop\(ctx/);assert.match(operations,/request\(ctx,'\/api\/holdings\?view=declared'\)/);
   const server=fs.readFileSync(require.resolve('../server.js'),'utf8');
-  assert.match(server,/u\.searchParams\.get\('view'\) === 'declared' \? HD\.readForDisplay\(\) : HD\.compute\(\)/);
+  const start=server.indexOf("if (p === '/api/holdings' && req.method === 'GET')");
+  const end=server.indexOf("if (p === '/api/holdings' && req.method === 'POST')",start);
+  assert.ok(start>=0&&end>start);
+  const read=server.slice(start,end);
+  assert.ok(read.includes("HD.readForDisplay({waitForValuation:u.searchParams.get('view')!=='declared'})"));
+  assert.ok(read.includes('const version=HD.declarationRevision()'));
+  assert.ok(read.includes('...r,declarationRevision:version'));
+  const holdings=fs.readFileSync(require.resolve('../holdings.js'),'utf8');
+  assert.match(holdings,/waitForValuation\s*\?\s*await compute\(\)\s*:\s*await Promise\.race\(\[\s*compute\(\)/);
   assert.match(market,/sub==='plans'.*renderParticipationLifecycle\(ctx,\{scope:'candidates'\}\)/);
   assert.match(manual,/endpoint = '\/api\/research\/manual-loop'/);assert.match(manual,/onParticipationManualPlan/);
   assert.doesNotMatch(fs.readFileSync(require.resolve('../public/nova/participation-lifecycle.js'),'utf8'),/innerHTML|localStorage|sessionStorage|setInterval/);
@@ -453,7 +461,7 @@ test('native holdings show independently sourced passive estimates only in the e
   const calls=[];
   const ctx={workspaceNavigation:true,api:async(path,options)=>{
     calls.push([path,options?.method||'GET']);
-    if(path===endpoint)return {ok:true,items};
+    if(path===endpoint)return {ok:true,items,declarationRevision:'b'.repeat(64)};
     assert.equal(path,'/api/participation-lifecycle');
     return response();
   }};
@@ -462,6 +470,12 @@ test('native holdings show independently sourced passive estimates only in the e
   assert.deepEqual(calls,[]);
   assert.match(viewer.textContent,/私人工作区/);
   assert.doesNotMatch(viewer.textContent,/同花顺|零额估算/);
+
+  const unversioned=renderOperations(route,{...ctx,role:'edit',
+    api:async path=>path===endpoint?{ok:true,items}:response()});
+  await settle();
+  assert.match(unversioned.textContent,/未取得账户版本，暂不能修改/);
+  assert.equal(all(unversioned,node=>node.attrs['data-holding-code']!=null).length,0);
 
   const editor=renderOperations(route,{...ctx,role:'edit'});
   await settle();

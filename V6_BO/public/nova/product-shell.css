@@ -2176,3 +2176,21 @@ details.fy-fold-detail>.fy-fold-body{padding:0 10px 10px;min-width:0}
 .fy-market-detail-grid{display:grid;gap:12px}
 .fy-rank-list{display:block}
 .fy-rank-row{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;min-height:44px}
+
+/* The three indexes now share one summary card. Keep the chart link
+   beside the provenance disclosure rather than reserving two empty tracks. */
+.fayo-app.fy-product-shell .fy-home-layout .fy-top-quote-strip .fy-home-indices:has(>.fy-index-summary){
+ grid-template-columns:minmax(0,1fr)
+}
+.fy-top-quote-strip .fy-index-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center}
+.fy-top-quote-strip .fy-index-summary>:is(.fy-index-strip-head,.fy-index-strip){grid-column:1/-1}
+.fy-top-quote-strip .fy-index-summary .fy-index-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.fayo-app.fy-product-shell .fy-main .fy-index-summary .fy-index-provenance{margin:0;padding:0 6px;min-width:0}
+.fy-top-quote-strip .fy-index-provenance[open]{grid-column:1/-1}
+@media(max-width:720px){
+ .fy-top-quote-strip .fy-index-strip-head{gap:3px;font-size:12px}
+ .fy-top-quote-strip .fy-index-summary .fy-index-cell{padding:4px;gap:1px}
+ .fy-top-quote-strip .fy-index-summary>.fy-button{padding-inline:4px;font-size:12px}
+}
+/* The old home-only sidebar must not intercept the authenticated center links. */
+.fayo-app.fy-reference-shell.fy-product-shell[data-design=research]>.fy-business-nav{display:none}

@@ -139,12 +139,21 @@ export function createCandleInspector(rows,{readDailyReceipt,volumeUnit,selected
  return {host,select};
 }
 
-export function priceLine(points,label,{digits=2,timeLabel,events=[],maxGapMinutes=null}={}){
+export function priceLine(points,label,{digits=2,timeLabel,showRange=false,events=[],maxGapMinutes=null}={}){
  const sorted=points.filter(p=>Number.isFinite(p.at)&&Number.isFinite(p.value)).slice().sort((a,b)=>a.at-b.at);
  if(!sorted.length)return h('p',{class:'fy-muted'},'尚无可绘制的记录。');
  const values=sorted.map(p=>p.value),lo=Math.min(...values),hi=Math.max(...values),first=sorted[0],last=sorted.at(-1);
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
- svg.setAttribute('viewBox','0 0 320 76');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
+ svg.setAttribute('viewBox',showRange?'-72 0 392 76':'0 0 320 76');svg.setAttribute('role','img');svg.setAttribute('aria-label',label);
+ if(showRange){
+  // Label observed closes only. A flat series has a single level.
+  for(const [value,y] of hi===lo?[[hi,42]]:[[hi,12],[lo,72]]){
+   const tick=document.createElementNS(ns,'text');
+   tick.setAttribute('x','-2');tick.setAttribute('y',y);tick.setAttribute('text-anchor','end');
+   tick.setAttribute('fill','var(--fy-read-ink,var(--product-ink,currentColor))');tick.setAttribute('font-size','12');
+   tick.textContent=value.toFixed(digits);svg.append(tick);
+  }
+ }
  const coords=sorted.map(p=>[4+(p.at-first.at)*312/Math.max(1,last.at-first.at),hi===lo?38:70-(p.value-lo)*64/(hi-lo)]);
  for(const run of observedMinuteRuns(sorted,maxGapMinutes)){
   if(run.length===1){const point=document.createElementNS(ns,'circle');point.setAttribute('cx',coords[run[0]][0]);point.setAttribute('cy',coords[run[0]][1]);point.setAttribute('r','2');point.setAttribute('fill','currentColor');svg.append(point);continue;}

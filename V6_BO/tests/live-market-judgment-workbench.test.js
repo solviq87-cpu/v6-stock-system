@@ -3,7 +3,7 @@
 // the /api/research/live-market reply spreads result fields at the top level,
 // so data.analysis||data.result used to be {} and every card read "不可用".
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const {execFileSync}=require('node:child_process');
+const hash=text=>require('node:crypto').createHash('sha256').update(text).digest('hex');
 const {researchLiveMarket}=require('../src/core/live-market-research');
 const {createBreadthDailyTracker}=require('../src/core/market-breadth-daily');
 const root=path.join(__dirname,'..'),repo=path.join(root,'..');
@@ -12,8 +12,9 @@ const html=read('public/research.html');
 const workbench=read('public/assets/research-workbench.js');
 const summary=read('public/assets/market-judgment-summary.js');
 const viewSource=read('public/nova/market-judgment-view.mjs');
-const headWorkbench=execFileSync('git',['show','HEAD:V6_BO/public/assets/research-workbench.js'],{cwd:repo,encoding:'utf8',maxBuffer:4*1024*1024});
-const headHtml=execFileSync('git',['show','HEAD:V6_BO/public/research.html'],{cwd:repo,encoding:'utf8',maxBuffer:4*1024*1024});
+// Independent pre-bridge byte anchors from 566500c5aee25213bb5719e3efa5ad55cee98e8a.
+const originalWorkbench='4820945befe7ee5883f8d7428be79f7b2dc03edfff8afc8f95925900e0de90b2';
+const originalScripts='11c687c9a2244880bb1c6f1e807516309d27df8214e309c5ef23b569cbc8b420';
 let projectMarketJudgment=null;
 const projectionReady=(async()=>{projectMarketJudgment=(await import('../public/nova/market-judgment-view.mjs')).projectMarketJudgment;})();
 
@@ -77,18 +78,20 @@ test('original page mounts the same-origin projection bridge without disturbing 
  assert.ok(html.indexOf('id="liveMarketJudgment"')>html.indexOf('id="liveMarketSummary"'));
  assert.ok(html.indexOf('id="liveMarketJudgment"')<html.indexOf('id="liveMarketCandidates"'));
  const scripts=text=>[...text.matchAll(/<script src="([^"]+)"><\/script>/g)].map(x=>x[1]);
- const oldScripts=scripts(headHtml),newScripts=scripts(html).filter(x=>x!=='/assets/market-judgment-summary.js');
- assert.deepEqual(newScripts,oldScripts,'existing script order and v= versions stay verbatim');
+ assert.equal(scripts(html).filter(x=>x==='/assets/market-judgment-summary.js').length,1);
+ const newScripts=scripts(html).filter(x=>x!=='/assets/market-judgment-summary.js');
+ assert.equal(hash(JSON.stringify(newScripts)),originalScripts,'existing script order and v= versions stay verbatim');
  assert.match(workbench,/data\.analysis\|\|data\.result\|\|\(data\.ok===true\?data:\{\}\)/);
  assert.match(workbench,/globalThis\.V6MarketJudgmentSummary\?\.render\?\.\(r\)/);
  assert.doesNotMatch(summary,/innerHTML|fetch\(|XMLHttpRequest/);
  assert.doesNotMatch(viewSource,/fetch\(|XMLHttpRequest|WebSocket/);
 });
 
-test('minimal source delta: only the flat-reply line and one guarded bridge call differ from HEAD',()=>{
  const oldLine='  const r=data.analysis||data.result||{},b=r.breadth||{},regime=r.regime||{},join=r.candidateIntersection||{},meta=r.snapshotMetadata||{};';
  const newLine='  const r=data.analysis||data.result||(data.ok===true?data:{}),b=r.breadth||{},regime=r.regime||{},join=r.candidateIntersection||{},meta=r.snapshotMetadata||{};';
- assert.ok(headWorkbench.includes(oldLine));
+ const headWorkbench=workbench.replace(newLine,oldLine).replace('  globalThis.V6MarketJudgmentSummary?.render?.(r);\n','');
+ assert.equal(hash(headWorkbench),originalWorkbench);
+test('minimal source delta: only the flat-reply line and one guarded bridge call differ from the pre-bridge source',()=>{
  const anchor="  if(!b.usable)status.textContent+=' 市场宽度不可用：'";
  const expected=headWorkbench.replace(oldLine,newLine).replace(anchor,
   '  globalThis.V6MarketJudgmentSummary?.render?.(r);\n'+anchor);

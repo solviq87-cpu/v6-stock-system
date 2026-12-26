@@ -17,36 +17,45 @@ async function run(browser,width,viewer){
    if(u.origin!==origin)return r.abort();
    if(req.method()==='GET')return r.continue();
    const path=u.pathname;
+   if(path==='/api/lock/pending-list')return r.continue();
    if(!['forgot','verify-code','otp-delivery','bind-phone'].some(k=>path==='/api/lock/'+k))return r.abort();
    const body=req.postDataJSON();
    const reply=json=>r.fulfill({json});
    if(path.endsWith('/bind-phone')){
     binds++;
     if(!body.otpToken)return reply({ok:false,code:'OTP_REQUIRED',error:'需要私密飞书验证码'});
-    assert.equal(body.otpToken,'offline-grant');assert.ok(pass);
+    assert.equal(body.otpToken,'a'.repeat(48));assert.ok(pass);
     return r.continue();
    }
    assert.equal(body.purpose,'bind-phone');
-   if(path.endsWith('/forgot'))return reply({ok:true,ticket:'offline-'+(++sends),deliveryStatus:'pending'});
-   assert.equal(body.ticket,'offline-'+sends);
+   if(path.endsWith('/forgot'))return reply({ok:true,ticket:(++sends).toString(16).padStart(48,'0'),expiresIn:300,deliveryStatus:'pending'});
+   assert.equal(body.ticket,sends.toString(16).padStart(48,'0'));
    if(path.endsWith('/otp-delivery'))return reply({ok:true,deliveryStatus:'gateway_accepted'});
    checks++;
    if(checks<=2)return reply({ok:false,error:checks===1?'验证码错误':'验证码过期'});
-   pass=true;return reply({ok:true,otpToken:'offline-grant'});
+   pass=true;return reply({ok:true,otpToken:'a'.repeat(48),expiresIn:240});
   });
-  await p.goto(origin+'/nova/tianshu.html?live=1',{waitUntil:'domcontentloaded'});
-  if(width<500)await p.locator('#menuBtn:visible,#topMore:visible').first().click();
-  await p.locator('.dgroup-head:visible').filter({hasText:'账户与安全'}).first().click();
-  await p.locator('[data-anchor=phoneCard]:visible').first().click();
+  await p.goto(origin+(width<500?'/m':'/'),{waitUntil:'domcontentloaded'});
+  await p.locator('body:not(.booting)').waitFor({timeout:40000});
+  if(await p.locator('#deskIdentity').isVisible())await p.locator('#deskIdentity').click();
+  else{
+   await p.locator('#menuBtn:visible,#topMore:visible').first().click();
+   const menu=p.locator('#sideDrawer');
+   await menu.locator('.dgroup-head').filter({hasText:'账户与安全'}).click();
+   await menu.locator('[data-anchor=phoneCard]').click();
+  }
   const click=s=>p.locator(s).click(),ok=()=>click('#modalOk'),modal=p.locator('#modalBody');
   async function start(){
    await click('#phoneCard [data-sim]');
    await p.fill('#bindPhoneNum','15500000009');await p.fill('#bindPhonePwd',f.password);await ok();
   }
-  await start();
   if(viewer){
-   await modal.getByText(/仅已登录的编辑/).waitFor();assert.equal(binds+sends,0);
+   await p.locator('#phoneCard .stamp').filter({hasText:'仅编辑可见'}).waitFor();
+   assert.ok(await p.locator('#phoneCard [data-sim]').isDisabled());
+   assert.equal(await p.locator('#bindPhonePwd').count(),0);
+   assert.equal(binds+sends+checks,0);
   }else{
+   await start();
    const request=()=>modal.getByText('请求验证码',{exact:true}).click();
    await request();await click('#modalCancel');assert.equal(await p.locator('#bindPhonePwd').count(),0);
    await start();await request();

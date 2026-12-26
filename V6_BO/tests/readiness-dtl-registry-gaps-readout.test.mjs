@@ -18,7 +18,7 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const v6=path.resolve(here,'..');
 const repo=path.resolve(here,'..','..');
 const sourceOf=f=>fs.readFileSync(path.join(v6,f),'utf8');
-const headOf=f=>execFileSync('git',['show','HEAD:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:8*1024*1024});
+const headOf=f=>execFileSync('git',['show','9aaac7d9c96336b9d4ae50161722849fe65fa956:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:8*1024*1024});
 // Reuse the frozen seven-field baseline and the fixture/raw/pick contracts of
 // readiness-dtl-frontend-readout.test.mjs without importing (and re-running)
 // that test module.
@@ -275,8 +275,10 @@ test('空 gaps（gapCount=0）不补零、注册表缺失或伪造字段时显�
  }
 });
 
-test('三处生产改动剥离后与 HEAD 逐字一致，新增段落不含请求/定时器/innerHTML',()=>{
- const core=sourceOf('src/core/system-readiness.js'),coreHead=headOf('src/core/system-readiness.js');
+// Check the original change against its parent and retain the live panel assertions.
+const introduced=f=>execFileSync('git',['show','a3af265207b241b4c900327a635f339c1d64d6e2:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:8*1024*1024});
+test('三处生产改动剥离后与引入前版本 逐字一致，新增段落不含请求/定时器/innerHTML',()=>{
+ const core=introduced('src/core/system-readiness.js'),coreHead=headOf('src/core/system-readiness.js');
  const cm='// DTL rerun consumer-registration completeness rides on the same in-repo';
  const cn='const PROTOCOL=';
  const inserted=core.slice(core.indexOf('\n// WB-99:'),core.indexOf(cm));
@@ -294,16 +296,17 @@ test('三处生产改动剥离后与 HEAD 逐字一致，新增段落不含请�
   .replace('  researchOnly:true,gaps:gapRows};','  researchOnly:true};');
  assert.equal(block,coreHead.slice(coreHead.indexOf(cm),coreHead.indexOf(cn)),'核心函数仅三处精确改动');
 
- const diag=sourceOf('public/nova/readiness-diagnostics.mjs'),diagHead=headOf('public/nova/readiness-diagnostics.mjs');
+ const diag=introduced('public/nova/readiness-diagnostics.mjs'),diagHead=headOf('public/nova/readiness-diagnostics.mjs');
  const dm=' // DTL read-only receipts:',dn=' const dtl=raw.dtlDataReceiptReadiness;';
  const diagBlock=diag.slice(diag.indexOf(dm),diag.indexOf(dn)),headDiagBlock=diagHead.slice(diagHead.indexOf(dm),diagHead.indexOf(dn));
  assert.match(diagBlock,/regGapRows/);assert.doesNotMatch(headDiagBlock,/regGapRows/);
  assert.equal(diag.slice(0,diag.indexOf(dm))+headDiagBlock+diag.slice(diag.indexOf(dn)),diagHead,'前端投影仅替换注册表块');
 
- const ops=sourceOf('public/nova/operations.js'),opsHead=headOf('public/nova/operations.js');
+ const ops=introduced('public/nova/operations.js'),opsHead=headOf('public/nova/operations.js');
  const om=`    notice('仅为原注册表缺口对照`,on=`   notice('原运行链路：`;
  const added=ops.slice(ops.indexOf(om),ops.indexOf(on));
  assert.match(added,/table\(\[\['原注册键'/);assert.match(added,/不补造消费者、不生成交易或通知入口/);
+ assert.ok(sourceOf('public/nova/operations.js').includes(added.trim().replace("不能显示为零。')),","不能显示为零。'),")),'原只读段仍在候选面板');
  for(const forbidden of ['innerHTML','setTimeout','setInterval','ctx.api','fetch(','XMLHttpRequest','<button','button('])
   assert.ok(!added.includes(forbidden),'新增段不得出现 '+forbidden);
  const restored=(ops.slice(0,ops.indexOf(om))+ops.slice(ops.indexOf(on)))

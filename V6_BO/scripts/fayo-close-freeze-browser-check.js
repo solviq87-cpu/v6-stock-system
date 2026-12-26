@@ -4,7 +4,7 @@ const assert = require('node:assert/strict'),
   fs = require('node:fs'),
   path = require('node:path');
 const { chromium } = require('playwright'),
-  { createClosingFixture } = require('../tests/helpers/closing-market-fixture');
+  { createClosingFixture, at } = require('../tests/helpers/closing-market-fixture');
 (async () => {
   const f = await createClosingFixture();
   let browser;
@@ -32,7 +32,7 @@ const { chromium } = require('playwright'),
         if (u.pathname === '/__close_fixture')
           return route.fulfill({
             contentType: 'text/html',
-            body: '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/nova/fayo.css"><main class="fy-main"><button id="refresh">刷新共享快照</button><div id="pulse"></div><h2>一进二（合成验收）</h2><div id="relay"></div></main>',
+            body: '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/nova/fayo.css"><main class="fy-main"><button id="refresh">刷新共享快照</button><div id="pulse"></div><h2>一进二（合成验收）</h2><div id="relay"></div><div id="collision"></div></main>',
           });
         return route.continue();
       });
@@ -46,6 +46,7 @@ const { chromium } = require('playwright'),
             headers: { Authorization: 'Bearer ' + token },
             cache: 'no-store',
           }).then((r) => r.json());
+          window.receivedState = data;
           const ctx = {
             role: 'edit',
             state: data,
@@ -62,6 +63,12 @@ const { chromium } = require('playwright'),
           document
             .getElementById('relay')
             .replaceChildren(renderOpportunities({ sub: 'relay-first' }, ctx));
+          if(data.marketFrozen){
+            // A separate simultaneous conflict fixture. The original 14:59:48
+            // and 15:00:00 observations must not be combined as a conflict.
+            const equalTime={...data,pool:[{...data.pool[0],quoteAt:data.yierList[0].quoteAt}]};
+            document.getElementById('collision').replaceChildren(renderPulse({}, {...ctx,state:equalTime}));
+          }
         };
         document.getElementById('refresh').onclick = window.refreshMarket;
         await window.refreshMarket();
@@ -84,11 +91,18 @@ const { chromium } = require('playwright'),
     );
     assert.equal(await price(desktop), '1.00');
     async function assertFrozenConflict(page) {
-      const facts=await page.locator('#pulse [data-conflicting-quotes]').first().textContent();
+      const original=await page.evaluate(()=>{
+        const {pool,yierList,dashboard,marketFrozen,canTrade}=window.receivedState;
+        return [marketFrozen,canTrade,pool[0].price,pool[0].quoteAt,dashboard.rows[0].price,yierList[0].price,yierList[0].quoteAt];
+      });
+      assert.deepEqual(original,[true,false,2,at('14:59:48'),2,99,at('15:00:00')]);
+      assert.equal(await price(page),'99.00');
+      assert.equal(await page.locator('#pulse [data-conflicting-quotes]').count(),0);
+      const facts=await page.locator('#collision [data-conflicting-quotes]').first().textContent();
       assert.match(facts,/候选池快照 2\.00/);
       assert.match(facts,/一进二 99\.00/);
-      assert.equal(await page.locator('#pulse [data-price-role="record"]>small').last().textContent(),'价格未知');
-      assert.equal(await page.locator('#pulse [data-price-role="current"]>strong').first().textContent(),'待核验');
+      assert.equal(await page.locator('#collision [data-price-role="record"]>small').last().textContent(),'价格未知');
+      for(const id of ['pulse','collision'])assert.equal(await page.locator('#'+id+' [data-price-role="current"]>strong').first().textContent(),'待核验');
     }
     f.setTime('15:00:00');
     for (const page of [phone, desktop]) {
@@ -136,6 +150,7 @@ const { chromium } = require('playwright'),
         frozenMarketPrice: 2,
         liveRelayPrice: 99,
         originalQuoteTimePreserved: true,
+        separateSimultaneousConflict: true,
         historicalPricesNeverCurrent: true,
         externalRequests: 0,
         productionVerified: false,

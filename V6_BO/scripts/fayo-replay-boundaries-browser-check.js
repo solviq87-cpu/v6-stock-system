@@ -53,7 +53,7 @@ const server=http.createServer(async(req,res)=>{
    const code=page.getByLabel('证券代码（留空查看全部）'),cutoff=page.getByLabel('历史截点（北京时间，留空查看当前）'),read=page.getByRole('button',{name:'读取新闻与公告证据',exact:true});
    const cutoffText=new Date(x.asOf+28800000).toISOString().slice(0,23);
    assert.deepEqual(await page.evaluate(()=>window.apiCalls),[]);await cutoff.fill(cutoffText);
-   await page.evaluate(()=>{window.controls.wrongCutoff=true;});await read.click();await page.getByText('新闻回执未通过截点核验',{exact:true}).waitFor();
+   await page.evaluate(()=>{window.controls.wrongCutoff=true;});await read.click();await page.getByText('新闻回执的证券、模式或截点未通过核验。',{exact:true}).waitFor();
    assert.equal(await page.locator('[data-evidence-replay]').count(),0,'a mismatched first cutoff cannot render private data');
    await page.evaluate(()=>{window.controls.wrongCutoff=false;});let started=performance.now();await read.click();await page.getByText(/版本 55 条/).waitFor();
    timings.newsFirstPageMs=Math.round(performance.now()-started);

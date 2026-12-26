@@ -66,6 +66,10 @@ test('a delayed close never enters earlier price-rule replay and does not suppre
 test('unfinished, wrong-security, pre-close and suspended daily bars cannot supply native price verdicts',()=>{
  for(const fields of [{isClosed:false},{code:'600000'},{knownAt:dates[10]+'T11:22:00+08:00'},{suspended:true},{volume:0},{knownAt:null}]){
   const h=structuredClone(history);Object.assign(h.stocks[0].bars[10],fields);
+  if(fields.isClosed===false){
+   assert.throws(()=>runNativeDaily(h),{message:'历史行情冲突、失效或未闭合证据: 000001/'+dates[10]});
+   continue;
+  }
   const r=runNativeDaily(h).details[10].results;
   for(const system of ['fourteen','bazi'])assert.equal(r[system].verdict,'unknown');
   assert.match(r.fourteen.reason,/收盘K线在决策时点不可用/);

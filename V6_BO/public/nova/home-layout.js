@@ -153,9 +153,11 @@ export function createTradingHome(ctx,accountPanel,brief){
   const quotes=parts.indexAvailability;
   // One compact strip card for all three indices (point + change in a row);
   // the switchable chart detail lives in the market window, linked below.
-  if(parts.indexStrip)updateReadout(indexHost,parts.indexStrip,
+  if(parts.indexStrip){
+   parts.indexStrip.append(
    button('指数行情 · 分时/日K →',()=>{if(live())ctx.navigate('pulse','market-overview');},'quiet'));
-  else if(quotes.some(q=>q.ready))updateReadout(indexHost,...parts.indices.map((node,i)=>quotes[i].ready?node:homeEmpty(quotes[i].name,quotes[i].conflict?'来源冲突，待核验':'暂未收到报价',node)));
+   updateReadout(indexHost,parts.indexStrip);
+  }else if(quotes.some(q=>q.ready))updateReadout(indexHost,...parts.indices.map((node,i)=>quotes[i].ready?node:homeEmpty(quotes[i].name,quotes[i].conflict?'来源冲突，待核验':'暂未收到报价',node)));
   else updateReadout(indexHost,homeEmpty('三大指数',quotes.some(q=>q.conflict)?'来源冲突，待核验':'暂未收到当期报价',...parts.indices));
   // The account panel itself must not stay mounted in an unauthorized disclosure.
   const canReadAccount=ctx.role==='edit';

@@ -511,7 +511,7 @@ async function channelCardFixture(kind='private',initialReceipt='previous receip
  const card=mount(ctx,kind,snapshot(),receipts);
  const reload=()=>card.children.find(child=>child.label==='放弃草稿并重新读取');
  const confirm=()=>card.children.find(child=>child.options?.title==='确认新的私密接收通道').options.save(new Map([['candidateCode','111111']]));
- const rejectWrongCode=()=>writes.at(-1).reject(Object.assign(Error('候选通道确认码错误。'),{body:{code:'FEISHU_CONFIRMATION_FAILED'}}));
+ const rejectWrongCode=()=>writes.at(-1).reject(Object.assign(Error('候选通道确认码错误。'),{body:{ok:false,code:'FEISHU_CONFIRMATION_FAILED'}}));
  return {card,reads,writes,notifications,receipts,signal,snapshot,reload,confirm,rejectWrongCode,block:value=>{busy=value;},revoke:()=>{editable=false;},event:type=>card.dispatchEvent(new Event(type)),state:()=>card.children[0].textContent};
 }
 test('manual channel reload clears the prior receipt only after a current successful readback',async()=>{

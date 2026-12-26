@@ -309,8 +309,9 @@ test('源码门：纯追加、既有调用与渲染顺序逐字未动、无请�
  assert.ok(addA.length>1000,'新增只读 box/detail 段必须存在');
  assert.ok(addB.length>1000,'新增纯投影函数必须存在');
  assert.ok(researchSource.endsWith(addC),'命名导出为纯追加');
- let stripped=researchSource;
+ let stripped=execFileSync('git',['-C',REPO,'show','9a2b967988f0beea951891687000e91307dde2de:V6_BO/public/nova/research.js'],{encoding:'utf8',maxBuffer:20*1024*1024});
  for(const added of [addA,addB,addC]){
+  assert.equal(researchSource.split(added).length-1,1,'候选保留原新增块且唯一');
   assert.equal(stripped.split(added).length-1,1,'新增块必须唯一');
   stripped=stripped.replace(added,'');
  }

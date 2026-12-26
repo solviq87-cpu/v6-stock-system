@@ -247,8 +247,10 @@ test('WB109-06 既有七列 gaps 段与 WB-101 worker-admission 段逐字/顺序
  assert.equal(tags(wa,'dl').length,1);
 });
 
-test('WB109-07 纯展示源码门：仅追加、无请求/定时器/控件/innerHTML，剥离后与 HEAD 逐字一致',()=>{
- const ops=sourceOf('public/nova/operations.js'),opsHead=headOf('public/nova/operations.js');
+// Check the original change against its parent and retain the live panel assertions.
+const introduced=f=>execFileSync('git',['show','ed5e3f9014ae2bbcaa9e74b86cf127e187226144:V6_BO/'+f],{cwd:repo,encoding:'utf8',maxBuffer:8*1024*1024});
+test('WB109-07 纯展示源码门：仅追加、无请求/定时器/控件/innerHTML，剥离后与引入前版本 逐字一致',()=>{
+ const ops=introduced('public/nova/operations.js'),opsHead=headOf('public/nova/operations.js');
  const start='    (()=>{const receipt=ctx.state?.systemReadiness?.dtlDataReceiptReadiness;';
  const next="   (()=>{const wa=d.resources?.workerAdmission;";
  assert.ok(ops.indexOf(start)>0,'WB-109 只读段缺失');
@@ -262,6 +264,7 @@ test('WB109-07 纯展示源码门：仅追加、无请求/定时器/控件/inner
  for(const status of STATUSES)assert.ok(added.includes("'"+status+"'"),'状态枚举缺失 '+status);
  assert.match(added,/ctx\.state\?\.systemReadiness\?\.dtlDataReceiptReadiness/);
  assert.match(added,/receipt\.rows\.slice\(0,128\)/);
+ assert.ok(sourceOf('public/nova/operations.js').includes(added.trim()),'原只读段仍在候选面板');
  for(const forbidden of ['innerHTML','setTimeout','setInterval','ctx.api','fetch(','XMLHttpRequest',
   '<button','button(','document.write','localStorage','sessionStorage','import(','export ','process.cwd()'])
   assert.ok(!added.includes(forbidden),'新增段不得出现 '+forbidden);
@@ -272,7 +275,7 @@ test('WB109-07 纯展示源码门：仅追加、无请求/定时器/控件/inner
   "el('details',{class:'fy-details','data-readiness-detail':'v3-requirements'}",
   "el('details',{class:'fy-details','data-readiness-detail':'dtl-receipts'}"])
   assert.ok(opsHead.includes(line)&&ops.includes(line),'既有段落文案与顺序不变：'+line);
- const diag=sourceOf('public/nova/readiness-diagnostics.mjs');
+ const diag=introduced('public/nova/readiness-diagnostics.mjs');
  assert.equal(diag,headOf('public/nova/readiness-diagnostics.mjs'),'前端投影文件逐字未改');
  assert.match(diag,/dtl\.rows\.every\(row=>/,'严格门仍在投影侧');
  const consumer=sourceOf('public/nova/operations.js');

@@ -11,7 +11,11 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
  report.serviceClock='wall clock; synthetic historical inputs retain their own dates';
  let f,browser;
  try{
-  f=await createFixture({count:3});
+  // The private child PATH contains no host interpreters. Resolve only
+  // the stock workbook reader's isolated standard-library Python interpreter.
+  const python=require('node:child_process').execFileSync('python3',['-I','-c','import sys;print(sys.executable)'],{encoding:'utf8'}).trim();
+  assert.ok(path.isAbsolute(python));
+  f=await createFixture({count:3,extraGuard:'process.env.V6_MODEL_PYTHON='+JSON.stringify(python)+';'});
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   const origin='http://127.0.0.1:'+f.port;
   for(const width of [1366,390]){
@@ -19,18 +23,18 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(report.externalRequests.push(new URL(r.request().url()).origin),r.abort()));
    await context.addInitScript(({token})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','edit');Object.defineProperty(Navigator.prototype,'onLine',{get:()=>true});},{token:f.token});
    const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>report.pageErrors.push(e.message));
+   let paperPrompt=null;
    page.on('dialog',async dialog=>{
-    if(new URL(page.url()).origin===origin&&dialog.type()==='confirm'&&/^确认启动(自适应研究任务|完整实验任务)？仅执行研究，不触发交易或通知。$/.test(dialog.message()))await dialog.accept();
+    if(new URL(page.url()).origin===origin&&dialog.type()==='confirm'&&(/^确认启动(自适应研究任务|完整实验任务)？仅执行研究，不触发交易或通知。$/.test(dialog.message())||
+        dialog.message()===paperPrompt))await dialog.accept();
     else await dialog.dismiss();
    });
    const session=await context.newCDPSession(page);await session.send('Network.enable');await session.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
-   let startupStates=0,streamConnected=false;
-   page.on('response',r=>{if(new URL(r.url()).pathname==='/api/stream'&&r.status()===200)streamConnected=true;});
-   // The stream deliberately requests a full resync on first connection. Let
-   // that authority recovery complete before testing a manual frozen study;
-   // it must remain able to invalidate a study started before recovery.
-   const initialState=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/state'&&r.status()===200&&++startupStates>=2&&streamConnected);
-   await page.goto(origin+'/nova/index.html'+'#/lab/strategies');await(await initialState).finished();
+   // initialSnapshot coalesces an early stream handshake with the first
+   // state read. Require both real authorities, independent of arrival order.
+   const startup=Promise.all(['/api/state','/api/stream'].map(endpoint=>
+    page.waitForResponse(r=>new URL(r.url()).pathname===endpoint&&r.status()===200)));
+   await page.goto(origin+'/nova/index.html'+'#/lab/strategies');await (await startup)[0].finished();
    const main=page.locator('.fy-main');
    const panel=title=>main.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})}).first();
    const submit=async(region,label,endpoint)=>{
@@ -66,33 +70,42 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    report.cases.push({width,id:'strategy36Catalog',uniqueRules:36,nativeResultVisible:true});
    await page.evaluate(()=>location.hash='#/lab/backtest');
    const history=panel('历史实验');await history.getByText('补充自己的历史资料（可选）',{exact:true}).click();await history.getByText('或粘贴完整证据',{exact:true}).click();
-   const bars=Array.from({length:65},(_,i)=>({date:new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10),open:10,high:11,low:9,close:10,volume:100000,amount:1000000}));
-   await history.locator('textarea').fill(JSON.stringify({source:'fixture',asOf:bars.at(-1).date,stocks:[{symbol:'600000',market:'main',volumeUnit:'shares',feed:{source:'imported',timestamp:Date.now()},bars}]}));
+   const bars=require('../config/research-calendar-2026.json').sessions
+    .filter(x=>x.open&&x.date<='2026-11-30').slice(-65).map(({date})=>({
+     date,open:10,high:11,low:9,close:10,volume:100000,amount:1000000,
+     isST:false,suspended:false,tradable:true,statusKnownAt:Date.parse(date+'T09:15:00+08:00'),
+     priceKnownAt:Date.parse(date+'T16:00:00+08:00')
+    }));
+   await history.locator('textarea').fill(JSON.stringify({source:'fixture',priceBasis:'unadjusted',strictHistoricalStatus:true,asOf:bars.at(-1).date,stocks:[{symbol:'600000',market:'main',volumeUnit:'shares',feed:{source:'imported',timestamp:Date.now()},bars}]}));
    for(const [id,label,endpoint]of [['scan','仅扫描形态与条件','/api/research/scan'],['ledger','仅重建研究账本','/api/research/ledger'],['nativeDaily','原策略历史对照','/api/reference-strategy-research'],['complete','运行完整实验','/api/research/complete-run']]){
     const body=await submit(history,label,endpoint);assert.ok(body.result||body.research);await history.getByRole('button',{name:'导出本次证据',exact:true}).waitFor();
     if(id==='complete'){assert.equal(body.result.reconciliation.paper.balanced,true);assert.equal(body.result.reconciliation.backtest.balanced,true);}
     report.cases.push({width,id,originalWorker:true,nativeResultVisible:true});
    }
    const paper=panel('研究模拟账本');await paper.getByLabel('研究账户ID',{exact:true}).fill('closure-browser-'+width);
+   paperPrompt='确认向历史研究账户 closure-browser-'+width+' 追加 1 只证券的历史？首只 '+bars.length+' 根，'+bars[0].date+' 至 '+bars.at(-1).date+'。仅作离线回放。';
    const append=await submit(paper,'追加历史至模拟账本','/api/research/paper-account');assert.equal(append.reconciliation.balanced,true);
    const persisted=(await f.request('/api/research/paper-account?accountId=closure-browser-'+width)).body;
    assert.equal(persisted.account.reportHash,append.account.reportHash);assert.equal(persisted.account.revision,append.account.revision);
    const repeated=await submit(paper,'追加历史至模拟账本','/api/research/paper-account');assert.equal(repeated.updated,false);assert.equal(repeated.account.reportHash,persisted.account.reportHash);
+   paperPrompt=null;
    report.cases.push({width,id:'historicalPaper',originalWorker:true,nativeResultVisible:true,persistedRevision:persisted.account.revision,replayUpdated:false});
    await page.evaluate(()=>location.hash='#/lab/sources');const list=panel('股票清单入口');
    await list.getByText('使用自己的股票清单（可选）',{exact:true}).click();
    await list.locator('input[type=file]').setInputFiles({name:'synthetic.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:workbook({sheets:[{name:'验证',rows:[['代码','名称'],['000001','测试甲'],['600001','测试乙'],['000001','测试甲']]}]})});
-   const pending=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/import-workbook');await list.getByRole('button',{name:'预览清单',exact:true}).click();const parsed=await(await pending).json();assert.equal(parsed.result.preview.items.length,2);
+   const pending=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/import-workbook');await list.getByRole('button',{name:'预览清单',exact:true}).click();const parsed=await(await pending).json();assert.equal(parsed.ok,true,parsed.error);assert.equal(parsed.result.preview.items.length,2);
    await list.getByText('2 只待核验 · 1 条重复 · 0 条未识别',{exact:true}).waitFor();assert.equal(await list.getByRole('button',{name:'选择研究',exact:true}).count(),2);
    report.cases.push({width,id:'workbook',serverImported:2,duplicates:1,nativeSelectable:2,persisted:parsed.result.persisted});
    await page.evaluate(()=>location.hash='#/lab/learning');await main.getByRole('button',{name:'已有学习进度',exact:true}).click();
    const progress=panel('学习进度与复访');const learningResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/learn-status');
    await progress.getByRole('button',{name:'读取学习进度',exact:true}).click();const learning=await(await learningResponse).json();
-   const learningState=learning.result??learning.status??learning;assert.equal(learningState.counts.total,0);await progress.getByText('成熟记录数不等于独立成熟样本数，也不证明预测能力提高。独立性和样本外效果以原验证报告为准。',{exact:true}).waitFor();
+   const learningState=learning.result??learning.status??learning;assert.equal(learningState.counts.total,0);await progress.getByText('无效证据不是预测错误。成熟记录数不等于独立成熟样本数。样本外效果须核对原验证报告。',{exact:true}).waitFor();
    report.cases.push({width,id:'learnRead',total:0,matured:0,nativeResultVisible:true,realMaturedSamples:false});
    const runtime=panel('本地研究运行条件'),runtimeResponse=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/learning-runtime');
    await runtime.getByRole('button',{name:'检查当前运行条件',exact:true}).click();const condition=await(await runtimeResponse).json();assert.equal(condition.ok,true);
-   await runtime.locator('output').getByText('已读取研究结果',{exact:true}).waitFor();report.cases.push({width,id:'runtimeRead',nativeResultVisible:true,inferenceCertified:false});
+   await runtime.getByRole('heading',{name:'运行预检',exact:true}).waitFor();
+   await runtime.getByText('推理验证 · 未验证',{exact:true}).waitFor();
+   await runtime.getByText('生产就绪 · 未验证',{exact:true}).waitFor();report.cases.push({width,id:'runtimeRead',nativeResultVisible:true,inferenceCertified:false});
    if(process.env.FAYO_CAPABILITY_SECTION==='research'){await context.close();continue;}
    await page.evaluate(()=>location.hash='#/settings/devices');
    await main.getByRole('button',{name:'清理30天未活跃授权',exact:true}).click();
@@ -142,7 +155,10 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    const late=page.waitForResponse(r=>new URL(r.url()).searchParams.get('file')==='public/nova/market.js');releaseLate();await late;await page.unroute('**/api/source?file=public%2Fnova%2Fmarket.js',delay);
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.equal(await sourceText.inputValue(),expected,'late file response cannot overwrite the current file');
    await main.getByRole('button',{name:'预览保存',exact:true}).click();await page.getByRole('alertdialog').waitFor();
-   await sourceText.fill(expected+'\n// changed after preview\n');assert.equal(await page.getByRole('alertdialog').count(),1,'the explicit review keeps its original snapshot');
+   // Keep the full source in the editor. Exercise the native input event
+   // without synthesizing a replacement of the entire large source file.
+   await sourceText.press('Control+End');await page.keyboard.insertText('\n// changed after preview\n');
+   assert.equal(await sourceText.inputValue(),expected+'\n// changed after preview\n');assert.equal(await page.getByRole('alertdialog').count(),1,'the explicit review keeps its original snapshot');
    const originalSave=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/source'&&r.request().method()==='POST');await page.getByRole('alertdialog').getByRole('button',{name:'确认执行',exact:true}).click();assert.equal((await(await originalSave).json()).ok,true);
    assert.equal(fs.readFileSync(path.join(f.tmp,'public/nova/research.js'),'utf8'),expected);
    report.cases.push({width,id:'source',originalHTTP:true,lateResponseIgnored:true,currentFileUnchanged:true});

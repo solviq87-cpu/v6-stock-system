@@ -9838,7 +9838,7 @@ document.addEventListener("click",async function(e){
   if(phoneCard&&!editorMenu()){
     phoneCard.querySelector(".stamp").textContent="仅编辑可见";
     phoneCard.querySelector("dl.kv dd").textContent="仅编辑可见";
-    phoneCard.querySelector("button").disabled=true;
+    phoneCard.querySelector("button[data-sim]").disabled=true;
   }else if(phoneCard)TianShuAPI.auth.phone().then(function(env){
     if(!editorMenu())return;
     var card=$("#phoneCard");if(!card)return;
@@ -9847,7 +9847,7 @@ document.addEventListener("click",async function(e){
       if(stamp){stamp.textContent="读取失败";stamp.className="stamp error"}
       if(dd)dd.textContent=env.error.message;return;
     }
-    card.querySelector("button").disabled=false;
+    card.querySelector("button[data-sim]").disabled=false;
     if(stamp){stamp.textContent=env.data.bound?"已绑定":"未绑定";
       stamp.className="stamp "+(env.data.bound?"ready":"error")}
     if(dd)dd.textContent=env.data.bound?(env.data.masked||"已绑定（掩码未返回）"):"未绑定";

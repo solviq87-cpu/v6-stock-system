@@ -429,7 +429,7 @@ jobs:
         run: |
           test -f package.json || { echo 'V6_BO/package.json missing'; exit 1; }
           npm run check
-          npm test
+          V6_TAP_FAILURE_DIR="$RUNNER_TEMP/fayo-smart-ci" npm test
       - name: Verify independent A-share strategy lab
         if: needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance' && steps.reuse.outputs.reused != 'true'
         working-directory: ashare-strategy-lab

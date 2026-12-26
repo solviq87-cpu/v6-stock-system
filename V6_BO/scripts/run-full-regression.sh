@@ -40,6 +40,11 @@ TMP_BIN="$(mktemp -d)"
 cleanup() {
   local status=$?
   if [[ "$status" != 0 && -f "$TMP_BIN/full.tap" ]]; then
+    # Preserve the bounded case index in the existing CI artifact. The raw
+    # TAP stays local; its checksum and original failing exit status are retained.
+    if [[ -n "${V6_TAP_FAILURE_DIR:-}" && -f "$TMP_BIN/full.tap.failure.json" ]]; then
+      cp "$TMP_BIN/full.tap.failure.json" "$V6_TAP_FAILURE_DIR/full.tap.failure.json" || echo 'Failed to preserve TAP diagnostics' >&2
+    fi
     rm -f "$TMP_BIN/python3"
     printf 'Retained failed TAP: %s/full.tap\n' "$TMP_BIN" >&2
   else

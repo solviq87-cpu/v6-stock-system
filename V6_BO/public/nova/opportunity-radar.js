@@ -88,6 +88,8 @@ export function opportunityRadarPanel(ctx,{preview=false,compactControls=false,e
  const filterDisclosure=compactControls?h('details',{class:'fy-details fy-radar-filter-disclosure'},h('summary',{},'筛选、排序与扫描范围'),filters):null;
  const counts=h('p',{class:'fy-muted','aria-live':'polite'}),summary=h('summary',{},'机会、筛选与跟踪'),content=h('div',{},
   ctx.readOnlyPreview?button('重新读取雷达快照',()=>ctx.refresh(false),'quiet'):button('刷新雷达',async()=>{try{const reply=await ctx.api('/api/refresh',{method:'POST',body:{module:'stocks'},signal:ctx.signal});if(reply.ok===false)throw Error(reply.error);await ctx.refresh(false);}catch(e){receipt.textContent=e.message;}},'quiet'),button('形态、强度与样本外研究',()=>ctx.navigate('lab','backtest'),'quiet'),filterDisclosure||filters,status,receiptPanel.host,body);
+ // Keep the signal and its freshness warning ahead of the full scan receipt on compact home.
+ if(preview&&filterDisclosure)content.insertBefore(body,filterDisclosure);
  const coverageText=preview?h('p',{class:'fy-muted'}):null;
  const marketOverview=button('查看原行情总览',()=>ctx.navigate('pulse','market-overview'),'quiet');
  const coverage=preview?h('details',{class:'fy-details'},h('summary',{},'采样范围与原行情时点'),coverageText,marketOverview):null;

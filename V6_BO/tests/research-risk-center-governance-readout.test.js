@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const asset=path.resolve(__dirname,'../public/assets/research-risk-center.js');
 const repoRoot=path.resolve(__dirname,'../..');
 const source=fs.readFileSync(asset,'utf8');
-const headSource=cp.execFileSync('git',['show','HEAD:V6_BO/public/assets/research-risk-center.js'],{cwd:repoRoot,encoding:'utf8',maxBuffer:4*1024*1024});
+const headSource=cp.execFileSync('git',['show','44658d547cadafc224cf8e5391431cd2cad60486:V6_BO/public/assets/research-risk-center.js'],{cwd:repoRoot,encoding:'utf8',maxBuffer:4*1024*1024});
 const {buildIntelligenceResearch}=require('../src/core/intelligence-research');
 const {createResearchGovernanceCache,strategyDecayFromProjection,MAX_AGE_MS}=require('../src/core/research-governance-cache');
 const {readResearchRiskCenter}=require('../src/core/research-risk-center');

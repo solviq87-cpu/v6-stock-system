@@ -20,7 +20,10 @@ for(const id of ['complete-false','final-false','quality-usable-false','quality-
  test('original confirmed native price-admission counterexample is now rejected: '+id,()=>{
   const protocol=old.protocolCases.find(x=>x.id===id),proof=old.records.find(x=>x.id===id);
   assert.equal(proof.counterexample,true,'inherit the original frozen failure rather than rerun it');
-  unavailable(run(protocol.fields));
+  if(id==='complete-false'||id==='final-false'){
+   // The shared admission gate now precedes all native verdicts.
+   assert.throws(()=>run(protocol.fields),{message:'历史行情冲突、失效或未闭合证据: 000001/'+old.targetDate});
+  }else unavailable(run(protocol.fields));
  });
 }
 test('a revised payload still needs a local receipt; publication and quote clocks cannot replace it',()=>{
@@ -47,5 +50,7 @@ test('legacy omitted clocks remain compatible while the original published/gener
  for(const key of ['publishedAt','generatedAt'])unavailable(run({[key]:Date.parse(old.targetCutoff)+1}));
 });
 test('explicit completion declarations keep the shared true-only contract instead of accepting wrong types',()=>{
- for(const fields of [{complete:null},{final:1},{quality:{fresh:'true'}}])unavailable(run(fields));
+ for(const fields of [{complete:null},{final:1}])
+  assert.throws(()=>run(fields),{message:'历史行情冲突、失效或未闭合证据: 000001/'+old.targetDate});
+ unavailable(run({quality:{fresh:'true'}}));
 });

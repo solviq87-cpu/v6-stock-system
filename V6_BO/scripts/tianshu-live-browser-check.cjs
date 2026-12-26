@@ -39,7 +39,10 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
      closeSession:{day},lianbanList:[{...row,level:2},{...row,code:'600001',level:3}],
      marketRecovery:{coverage:[{day,kind:'market-distribution',source:'隔离样本',scope:'隔离范围',quoteAt,knownAt:quoteAt,
       adv:3,dec:1,flat:2,upLimit:0,downLimit:1,observed:6,total:6}]}});
-    Object.assign(state.dashboard,{rows:[row,{...row,code:'600001',name:'样本乙',focused:false}],sectors:[{name:'测试板块',pct:0}],
+    // Match the authoritative sector snapshot and its date, not only the fallback.
+    state.sectors=[{name:'测试板块',pct:0,tradeDate:day,retrievedAt:quoteAt}];
+    state.snapshotFieldDays={...state.snapshotFieldDays,sectors:day};
+    Object.assign(state.dashboard,{rows:[row,{...row,code:'600001',name:'样本乙',focused:false}],sectors:[{name:'备用板块',pct:0}],
      indices:[{name:'上证',code:'1.000001',price:3210.55,pct:0,quoteAt,tradeDate:day,
       quoteSource:'tencent-index',receivedAt:quoteAt,mode:'index-observation',quoteStatus:'unknown',missingReason:'observation-only-source'}]});
     return route.fulfill({response,json:state});
@@ -51,7 +54,7 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
    assert.match(await text('#pulseStamp'),/历史快照/);
    assert.match(await text('#sentCounts'),/上涨 3.*平盘 2.*涨停 0/);
    assert.equal(await text('#sentPct'),'50%');
-   assert.match(await text('#homeSectorList'),/测试板块/);
+   assert.match(await text('#homeSectorList'),/测试板块/);assert.doesNotMatch(await text('#homeSectorList'),/备用板块/);
    assert.match(await text('#homeStockList'),/隔离样本/);
    assert.doesNotMatch(await page.locator('#view-home').innerText(),/ready · 演示|1\.184|18\.4%/);
    assert.equal(calls.filter(x=>x==='/api/holdings').length,1);
@@ -85,11 +88,14 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
     const body=route.request().postDataJSON();
     risk.push(body);
     if(riskMode==='server')return route.continue();
-    const result={...body.query,evidenceReady:true,checks:[{kind:'sector',required:true,ready:true}]};
+    // Match both mandatory checks and bind the configured disposable
+    // account so each negative varies just the intended identity field.
+    const result={...body.query,paperOnly:true,verifiedLive:false,accountRevision:configured.result.revision,
+     evidenceReady:true,checks:[{kind:'sector',required:true,ready:true},{kind:'previous-close',required:false,ready:true}]};
     if(riskMode==='wrong-stock')result.symbol='600000';
     if(riskMode==='wrong-day')result.tradeDate='2026-11-17';
     if(riskMode==='late')await new Promise(resolve=>{release=resolve});
-    return route.fulfill({json:{ok:true,paperOnly:true,result}});
+    return route.fulfill({json:{ok:true,accountId:'pool',paperOnly:true,verifiedLive:false,brokerConnected:false,result}});
    });
    async function selectStock(index,code){
     await page.locator('#homeStockList .face-quote').nth(index).evaluate(el=>el.click());
@@ -98,6 +104,9 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
    async function loadCard(id){
     const button=page.locator('[data-card-load='+id+']');
     await button.evaluate(el=>el.click());
+    // The score panel owns a separate async account read and doesn't toggle
+    // the generic load button. Wait for the appended, identity-bound note.
+    if(id==='C22')return page.locator('#cardData-C22 > div.small.muted').last().waitFor({state:'attached'});
     await page.waitForFunction(el=>!el.disabled,await button.elementHandle(),{timeout:5000});
    }
    await selectStock(1,'600001');
@@ -108,7 +117,7 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
    assert.equal((await seed({action:'read'})).result.revision,configured.result.revision);
    for(riskMode of ['wrong-stock','wrong-day']){
     await loadCard('C28');
-    assert.match(await text('#cardData-C28'),/不一致/);
+    assert.match(await text('#cardData-C28'),/账户、证券、日期或风险检查回执不完整，已拒绝展示/);
     assert.doesNotMatch(await text('#stamp-C28'),/齐备|ready/);
    }
    riskMode='ok';await loadCard('C28');
@@ -132,12 +141,13 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
    await stub('decision-sector-context?*',{ok:true,day,rows:[{name:'测试板块'}]});
    await loadCard('C17');
    assert.equal(last('/api/decision-sector-context').get('date'),day);
-   assert.match(await text('#cardData-C17'),/策略未就绪/);
-   assert.match(await text('#stamp-C17'),/部分未接通/);
+   assert.match(await text('#cardData-C17'),/未取得同日板块资金回执/);
+   assert.match(await text('#cardData-C17'),/同日腾讯指数已核对 0 \/ 4/);
+   assert.match(await text('#stamp-C17'),/数据不完整/);
    // An unaccepted market read cannot move the day of a later risk check.
    snapshotDay='20261117';
    await loadCard('C17');
-   assert.match(await text('#cardData-C17'),/交易日不一致/);
+   assert.match(await text('#cardData-C17'),/行情交易日或收盘批次已变化，请刷新后重查/);
    riskMode='ok';await loadCard('C28');
    assert.deepEqual(risk.at(-1).query,{symbol:'600001',tradeDate:day});
    snapshotDay='20261116';
@@ -167,9 +177,14 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
    // No external data collection or writes. Assert parameters at the network boundary.
    await page.route('**/api/**',route=>{
     const path=new URL(route.request().url()).pathname;
-    const data=path.endsWith('/evidence-workbench')?{result:{symbol:'600001',evidenceContext:{runId:'test'}}}:
-     path.endsWith('/stock-memory')?{result:{symbol:'600001',totalRevisions:0}}:
-     path.endsWith('/stock-observations')?{result:{status:'empty',stock:null}}:
+    const readOnly={researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false};
+    const data=path.endsWith('/workspace')?{result:{...readOnly,schemaVersion:1,mode:'research-workspace',view:'archive',
+      symbol:'600001',status:'empty',total:0,asOf:quoteAt,productionWeightsChanged:false,availability:'not-present'}}:
+     path.endsWith('/evidence-workbench')?{result:{symbol:'600001',evidenceContext:{symbol:'600001',runId:null}}}:
+     path.endsWith('/stock-memory')?{result:{...readOnly,mode:'stock-intelligence-memory',schemaVersion:1,asOf:quoteAt,
+      symbol:'600001',totalRevisions:0,revisions:[]}}:
+     path.endsWith('/stock-observations')?{result:{...readOnly,status:'empty',stock:null,observation:{revision:0},
+      history:{archiveReadOnly:true,status:'empty',provider:'eastmoney',priceBasis:'unadjusted',symbol:'600001',tradeDate:null}}}:
      path.endsWith('/close-review-evidence')?{result:{day:'2026-11-17'}}:
      path.endsWith('/automatic-evidence')?{result:{symbol:'600001',tradeDate:day}}:
      path==='/api/signals/evidence'?{records:[{evidence:{code:'600000',triggerAt:quoteAt}}]}:{};
@@ -179,7 +194,8 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
     const start=urls.length;
     await loadCard(id);
     const scoped=urls.slice(start).filter(u=>u.searchParams.has('symbol'));
-    assert.equal(scoped.length,id==='C24'?1:2);
+    assert.equal(scoped.length,2);
+    if(id==='C24')assert.deepEqual(scoped.map(url=>url.pathname).sort(),['/api/research/evidence-workbench','/api/research/workspace']);
     for(const u of scoped)assert.equal(u.searchParams.get('symbol'),'600001');
    }
    assert.equal(last('/api/research/stock-observations').get('provider'),'eastmoney');

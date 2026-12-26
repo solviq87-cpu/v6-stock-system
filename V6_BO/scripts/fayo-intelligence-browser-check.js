@@ -11,6 +11,7 @@ const {summarizeIntervalEvidence}=require('../src/core/model-forward-evaluation'
 const root=path.resolve(__dirname,'..'),publicRoot=path.join(root,'public');
 const output=process.env.FAYO_INTELLIGENCE_QA_DIR||(process.env.V6_UI_QA_DIR?path.join(process.env.V6_UI_QA_DIR,'intelligence-center'):fs.mkdtempSync(path.join(os.tmpdir(),'fayo-intelligence-browser-')));
 fs.mkdirSync(output,{recursive:true});
+const paperVersion={accountId:'pool',revision:1,fingerprint:'a'.repeat(64)};
 const initialDay='2026-11-25',nextDay='2026-11-26';
 let phase='missing-flows';
 const requests=[],writes=[],validationSubmissions=[],projectionChecks=[];
@@ -76,7 +77,8 @@ function reply(res,status,type,value){res.writeHead(status,{'Content-Type':type,
 function forecastCoveragePayload(){
   const intervalEvidence=summarizeIntervalEvidence({dueUnique:4,quantileLevels:[.1,.9],
     values:[{covered:true,intervalWidthPctOfOrigin:10},{covered:true,intervalWidthPctOfOrigin:30}]});
-  return {ok:true,result:{asOf:Date.parse(initialDay+'T10:00:00+08:00'),runs:{rows:[]},scorecard:{groups:[]},
+  return {ok:true,result:{schemaVersion:1,mode:'research-workspace',researchOnly:true,canTrade:false,canNotify:false,productionWeightsChanged:false,selectedRun:null,
+    asOf:Date.parse(initialDay+'T10:00:00+08:00'),runs:{rows:[]},scorecard:{groups:[]},
     forecastEvaluation:{status:'available',groupTotal:1,total:4,inputComparison:'隔离合成队列，不是实际模型成绩',
       groups:[{model:{id:'隔离区间模型',revision:'synthetic'},horizon:5,status:'insufficient-independent-samples',
         matured:2,pending:0,missing:2,dueUnique:4,notYetDueUnique:0,invalidDue:0,intervalCoveragePct:100,
@@ -103,6 +105,7 @@ const server=http.createServer((req,res)=>{
   // Presentation-only account responses verify coexistence of the observer and
   // durable-order views. No paper write endpoint is available in this harness.
   if(u.pathname==='/api/paper')return reply(res,200,'application/json',JSON.stringify({ok:true,paper:{pool:{
+    accountId:'pool',trackingRevision:paperVersion.revision,trackingFingerprint:paperVersion.fingerprint,
     name:'隔离模拟账户',enabled:true,equity:100000,cash:100000,totalPnl:0,totalPct:0,initial:100000,
     positions:[],trades:[],realizedSeries:[]}}}));
   if(u.pathname==='/api/paper/conditional-orders')return reply(res,200,'application/json',JSON.stringify({ok:true,revision:1,
@@ -113,7 +116,10 @@ const server=http.createServer((req,res)=>{
       alerts:[{kind:'stop',day:initialDay,status:'delegated',owner:'plan-observer',recordedAt:Date.parse(initialDay+'T10:00:00+08:00')}],observations:[]
     }]}));
   if(u.pathname==='/api/paper/execution-score')return reply(res,200,'application/json',JSON.stringify({ok:true,day:initialDay,
-    paper:{pool:{day:initialDay,closed:false,score:null,status:'awaiting-close',assessed:0,unknown:1,rows:[],note:'隔离执行观察'}},
+    dailyReport:{day:initialDay,status:'missing',report:null},
+    evidence:{pool:{...paperVersion,day:initialDay,orders:0,fills:0,legacyOpening:0,orderRows:[],fillRows:[],
+      rejected:{count:0,undated:0,total:0,head:null,rows:[]}}},
+    paper:{pool:{...paperVersion,day:initialDay,closed:false,score:null,status:'awaiting-close',assessed:0,unknown:1,rows:[],note:'隔离执行观察'}},
     observer:{...(phase==='observer-zero-count'?{recordCount:0}:{}),privateChannel:'unconfigured',alerts:[],
       history:{coverage:{excludedSymbols:['920001']}},lastError:'隔离来源缺项：没有连续可成交窗口'}}));
   const file=path.resolve(publicRoot,'.'+u.pathname);
