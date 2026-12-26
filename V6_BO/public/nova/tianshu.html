@@ -1485,6 +1485,7 @@ body.desk .idx-item .vl{font-size:19px}
             <button class="btn small" id="changeChannel">变更通道</button>
           </div>
           <p class="small muted" style="margin-top:10px">测试推送在真实系统里是真发一条，必须二次确认；原型里只模拟并标注未发送。</p>
+          <div class="small" id="privateProbeReceipt" role="status" hidden></div>
           <div class="card-src">数据入口：TianShuAPI.pushPrefs() · 已知线索 /api/config（飞书配置）、/api/test-push（通道自检）</div>
         </article>
 
@@ -3326,53 +3327,34 @@ window.TIANSHU_CLUES = [
     var dash=d.dashboard||{};
     var idx=arr(dash.indices).filter(function(x){return x&&x.name});
     if(!idx.length)idx=arr(d.indices).filter(function(x){return x&&x.name});
-    var mood=dash.mood||d.mood||{};
     var trading=d.marketClock?d.marketClock.trading:d.trading;
     var sectorsRaw=Array.isArray(d.sectors)?d.sectors:arr(dash.sectors);
     var indices=idx.map(indexObservation);
     var dated=indices.filter(function(x){return !x.reason});
     var at=dated.length?Math.min.apply(null,dated.map(function(x){return x.quoteAt})):null;
     var retained=matchedCloseMarket(d)||(d.closeInputGap&&closeGapFacts(d,"/api/v6/matches")?d.localCloseBreadth:null);
-    if(!retained&&!marginDisclosure?.(d,d.closeSession?.day||d.marketClock?.day)&&!turnoverDetails?.(d)&&!indices.some(function(x){return x.val>0})&&!sectorsRaw.some(function(x){return x&&x.name&&num(x.pct)!=null})&&num(mood.upN)==null)return null;
     sectorsRaw=sectorsRaw.filter(function(x){return x&&x.name});
     var tradeDate=nativeMarket.reviewDate(d.snapshotDay||dash.snapshotDay)||(at?dayAt(at):null);
     var closedDay=nativeMarket.closeSessionDay(d)||(trading===false?tradeDate:null);
-    var distribution=trading===true?marketEvidence.currentDistribution(d.marketDistribution,d.marketClock&&d.marketClock.day):
-      marketEvidence.closeDistribution(d.marketRecovery,closedDay);
+    var sentiment=marketEvidence.pulseBreadth(d,closedDay);
+    if(!tradeDate&&sentiment)tradeDate=sentiment.scope.day;
+    if(!retained&&!marginDisclosure?.(d,d.closeSession?.day||d.marketClock?.day)&&!turnoverDetails?.(d)&&!indices.some(function(x){return x.val>0})&&!sectorsRaw.some(function(x){return x&&x.name&&num(x.pct)!=null})&&!sentiment)return null;
     var recovered=closedDay&&marketEvidence.recoveredMetric(d.marketRecovery,"amount",closedDay);
     var turnover=recovered&&!recovered.historical?marketEvidence.turnoverLabel(recovered)+" "+recovered.value+" 亿元 · "+recovered.date+" · "+recovered.source:null;
     var close=d.dashboard&&d.dashboard.closeTurnover;
     if(!turnover&&close&&close.day===closedDay&&num(close.amountYuan)>0)
       turnover="沪深成交额 "+(close.amountYuan/1e8).toFixed(2)+" 亿元 · "+close.day+" · "+close.source;
-    var up=num(mood.upN),down=num(mood.downN),flat=num(mood.flatN);
-    var total=(up!=null&&down!=null&&flat!=null)?up+down+flat:null;
-    var pct=num(mood.upRatio);
-    if(pct==null&&total)pct=Math.round(up/total*100);
-    var sentiment=(up!=null||pct!=null||mood.label)?{
-      pct:pct,up:up,flat:flat,down:down,limitUp:num(mood.ztN),limitDown:num(mood.dtN),
-      risk:firstStr(mood,["risk","riskLabel","verdict","advice"])||"未判定",
-      turnover:mood.turnoverSample||null,dtSrc:mood.dtSrc||"来源未提供",
-      judge:((mood.label||"情绪未知")+" "+(mood.advice||mood.note||"")).trim(),
-      scope:mood.scope||null}:null;
-    if(distribution){
-      up=distribution.adv;down=distribution.dec;flat=distribution.flat;total=distribution.observed;
-      pct=Math.round(up/total*100);
-      sentiment={up:up,down:down,flat:flat,pct:pct,limitUp:distribution.upLimit,limitDown:distribution.downLimit,
-        risk:"未判定",judge:"市场分布与策略风险分开核验",dtSrc:distribution.source,
-        scope:{market:distribution.scope,source:distribution.source,sample:total,snapAt:distribution.quoteAt}};
-      if(mood.scope&&epoch(mood.scope.snapAt)&&dayAt(epoch(mood.scope.snapAt))===distribution.day){
-        sentiment.risk=mood.verdict||"未判定";sentiment.judge=mood.note||mood.label||"情绪未判定";
-      }
-    }
-    var useClose=retained&&!distribution&&(!tradeDate||tradeDate===retained.day);
+    var up=sentiment?.up,down=sentiment?.down,flat=sentiment?.flat;
+    var total=sentiment&&flat!=null?sentiment.scope.sample:null;
+    var useClose=retained&&!sentiment&&(!tradeDate||tradeDate===retained.day);
     if(useClose){
       var b=d.localCloseBreadth;
       tradeDate=b.day;
       up=b.adv;down=b.dec;flat=b.flat;total=b.observed;
-      pct=total?Math.round(up/total*100):null;
+      var pct=total?Math.round(up/total*100):null;
       sentiment={up:up,down:down,flat:flat,pct:pct,limitUp:null,limitDown:null,
         risk:"未判定",judge:b.day+" 收盘复盘 · 未判定 "+(b.total-total)+" 只",dtSrc:b.source,
-        scope:{market:"收盘有量样本",source:b.source,sample:total,snapAt:b.quoteAt}};
+        scope:{day:b.day,market:"收盘有量样本",source:b.source,sample:total,total:b.total,snapAt:b.quoteAt}};
     }
     var segs=[];
     if(total){
@@ -4573,6 +4555,9 @@ window.TIANSHU_CLUES = [
     testPush: function(){
       if (CFG.mode === "live")
         return livePost(CFG.endpoints.testPush,{confirm:true},"testPush").then(function(r){
+          // A tab read started during the POST may still have the pre-test log.
+          for(const suffix of ["?n=200","?n=200&only=accepted"])
+            pendingReads.delete((CFG.apiBase||"")+CFG.endpoints.pushLog+suffix);
           if(r.status==="error")return r;
           if(r.data.ok!==true||r.data.gatewayStatus!=="accepted")
             return envelope(r.data,"error",{code:"UNCONFIRMED",message:"测试推送结果未确认，请先回读日志，勿盲目重发"});
@@ -6395,9 +6380,25 @@ function applyQuoteData(data){
   if(isLive())return;
   var _qa=INDICES.map(function(x){return x.quoteAt}).filter(Boolean).sort()[0];$("#pulseTime").textContent=_qa?timeText(_qa):"未知（后端未提供报价时点）";
 }
-var homeKey="",lastTick=Date.now();
+var homeKey="",lastTick=Date.now(),breadthRead=0,breadthAccepted=0;
+// Distribution and index clocks are independent. A missing index must not
+// retain a withdrawn distribution or mark a market read as a fresh index.
+function replaceBreadth(sentiment,segs){
+  if(!sentiment&&!SENTIMENT)return;
+  SENTIMENT=sentiment;DASH.segs=segs;
+  renderSentiment();renderDashboard();
+}
+function expireBreadth(now){
+  if(!isLive()||!SENTIMENT)return;
+  var s=SENTIMENT;
+  if(s.scope?.snapAt>now||s.scope?.knownAt>now||s.expiresAt!=null&&now>s.expiresAt)
+    replaceBreadth(null,[]);
+  else if(s.riskUntil!=null&&(now>s.riskUntil||s.riskUntil-15000>now))
+    replaceBreadth({...s,riskUntil:null,separateRisk:null,risk:"未判定",judge:"仅保留涨跌分布，风险依据已过期"},DASH.segs);
+}
 async function fetchChan(c,manual){
   if(c.fetching)return;
+  const order=isLive()&&(c===chKey||c===chMarket)?++breadthRead:0;
   c.fetching=true;chanRender(c);
   try{
     var env=await TianShuAPI.refresh(c.layer,{code:currentStock?currentStock.code:null,strategy:_mkt.strategy});
@@ -6412,6 +6413,22 @@ async function fetchChan(c,manual){
       lastPool?.repaintQuotes?.();
     }
     if(conflict)throw Error(conflict);
+    if(conflict)throw Error(conflict);
+    if(order&&receipt?.authenticated===true){
+      const data=env.data,prior=SENTIMENT?.scope,next=data?.sentiment?.scope;
+      const older=prior&&next&&prior.day===next.day&&prior.source===next.source&&
+        (next.snapAt<prior.snapAt||next.snapAt===prior.snapAt&&next.knownAt<prior.knownAt);
+      if(order<breadthAccepted||older){
+        if(c===chMarket)return;
+        // The focus quote may still advance. Preserve the newer distribution in that projection.
+        if(data){data.sentiment=SENTIMENT;data.dashboard.segs=DASH.segs;}
+      }else{
+        breadthAccepted=order;
+        if(!data?.sentiment)replaceBreadth(null,[]);
+        else if(c===chMarket||!data.quoteAt||data.partial)
+          replaceBreadth(data.sentiment,data.dashboard.segs);
+      }
+    }
     if(env.status==="error")throw Error(env.error&&env.error.message||"接口读取失败");
     var data=env.data;
     if(isLive()&&c===chSector&&(!data.sectors.length||data.tradeDate!==_mkt.tradeDate)){
@@ -6464,6 +6481,7 @@ if(isLive()){
 var ticker=setInterval(function(){
   if(!bootView.isConnected){clearInterval(ticker);return}
   var now=Date.now(),elapsed=Math.max(0,(now-lastTick)/1000);lastTick=now;
+  expireBreadth(now);
   chans.forEach(function(c){
     if(!paused&&!document.hidden&&!c.fetching){
       c.left-=elapsed;c.age+=elapsed;
@@ -7669,8 +7687,11 @@ renderLogs("all",logs,boot.pushLog?.error?.message);
 $("#logTabs").addEventListener("click",async function(e){
 var b=e.target.closest("[data-f]");if(!b)return;
 $$("#logTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
-const filter=b.getAttribute("data-f"),version=++logReadVersion;
-if(isLive()){
+if(isLive())return readActiveLog(b);
+renderLogs(b.getAttribute("data-f"),logs,boot.pushLog?.error?.message);
+});
+async function readActiveLog(b){
+ const filter=b.getAttribute("data-f"),version=++logReadVersion;
  if(!editorMenu()||!BOOT_AUTH.identity?.trusted){renderLogs(filter,[],"需要编辑身份");return;}
  const accepted=filter==="ok";
  renderLogs(filter,[],accepted?"正在核对网关受理记录…":"正在核对推送流水…");
@@ -7681,13 +7702,11 @@ if(isLive()){
  }else if(accepted){
    BOOT_PUSHLOG={...BOOT_PUSHLOG,sentToday:fresh.data.sentToday};
  }else{
-   BOOT_PUSHLOG=fresh.data;logs=fresh.data.logs;
+   BOOT_PUSHLOG=fresh.data;boot.pushLog=fresh;logs=fresh.data.logs;
  }
- renderLogs(filter,fresh.data?.logs||[],fresh.error?.message,fresh.data??null);
- renderPrefState();return;
+ renderLogs(filter,fresh.status==="error"?[]:fresh.data.logs,fresh.error?.message,fresh.status==="error"?null:fresh.data);
+ renderPrefState();return fresh.status!=="error";
 }
-renderLogs(filter,logs,boot.pushLog?.error?.message);
-});
 $("#logRows").addEventListener("click",function(e){
   if(TIANSHU_CONFIG.mode==="live"&&(e.target.closest("[data-retry]")||e.target.closest("[data-check]"))){
     toast("live：未知/失败不盲目重发，请查后端推送日志状态（受理≠送达）");return}
@@ -7762,17 +7781,32 @@ $("#testPush").addEventListener("click",function(){
     "<p>确认后将尝试向飞书私密通道实发一条测试消息。通道未配置时无法发送。取消不会发送。</p><p>如果结果未知，请先核对推送记录，避免重复发送。</p>":
     "<p>演示模式只在模拟记录中留痕，不发送飞书消息。</p>",
   live?"确认实发一条":"确认测试（模拟）",async function(){
-    var env=await TianShuAPI.testPush();
-    if(env.status==="error"){toast(env.error.message);return}
     if(live){
-      var fresh=await TianShuAPI.pushLog();
-      if(fresh.status!=="error"){
-        ++logReadVersion;BOOT_PUSHLOG=fresh.data;boot.pushLog=fresh;logs=fresh.data.logs;
-        $$("#logTabs button").forEach(function(b){b.classList.toggle("active",b.dataset.f==="all")});
-        renderLogs();renderPrefState();
+      const button=$("#testPush"),receipt=$("#privateProbeReceipt");
+      const current=()=>button?.isConnected&&receipt?.isConnected&&editorMenu()&&BOOT_AUTH.identity?.trusted===true;
+      if(!current()||button.disabled)return;
+      button.disabled=true;
+      receipt.hidden=false;
+      receipt.textContent="正在等待私密通道回执，请勿重复发送。";
+      try{
+        const {privateProbeReadout}=await import("/nova/push-log-readout.mjs");
+        if(!current())return;
+        const env=await TianShuAPI.testPush();
+        if(!current())return;
+        const view=privateProbeReadout(env.data,env.status==="ok");
+        receipt.textContent=view.line;
+        toast(view.msg);
+        // A refusal and a lost response can also create a durable record.
+        const refreshed=await readActiveLog($("#logTabs button.active"));
+        if(current()&&refreshed===false)receipt.textContent+=" 流水更新失败，请重新读取，勿重复发送。";
+      }catch{
+        if(current())receipt.textContent="自检回执或流水未核实，请先核对飞书和投递记录，勿重复发送。";
+      }finally{
+        if(current())button.disabled=false;
       }
-      toast("测试推送已受理（受理≠送达），日志以后端为准");
     }else{
+      const env=await TianShuAPI.testPush();
+      if(env.status==="error"){toast(env.error.message);return}
       var entry={t:clock(new Date()),stock:"通道自检",msg:"测试推送",ch:"私密",st:"ok",
         stText:"平台已受理（模拟 · 未真实发送）"};
       TianShuAPI.addPushLog(entry);if(logs.indexOf(entry)<0)logs.unshift(entry);
@@ -8263,7 +8297,10 @@ $("#deviceList").addEventListener("click",function(e){
 var authTimer=null,authTurn=0,grantBusy=false;
 function clearDeviceCode(){
   authTurn++;clearInterval(authTimer);
-  $("#authCodeBox").style.display="none";$("#authCodeVal").textContent="";
+  // Session retirement can remove the private DOM before pagehide or a timer tick.
+  const box=$("#authCodeBox"),value=$("#authCodeVal");
+  if(box)box.style.display="none";
+  if(value)value.textContent="";
 }
 $("#authRole").addEventListener("change",clearDeviceCode);
 window.addEventListener("pagehide",clearDeviceCode);
@@ -8273,7 +8310,7 @@ $("#genAuthCode").addEventListener("click",function(){
   if(grantBusy||live&&!editorMenu()||role!=="view"&&role!=="edit")return;
   clearDeviceCode();
   var turn=authTurn,label=role==="edit"?"编辑":"只读观看";
-  function current(){return turn===authTurn&&$("#authRole").value===role&&(!live||editorMenu())}
+  function current(){return turn===authTurn&&$("#authRole")?.value===role&&(!live||editorMenu())}
   async function issue(){
     if(!current()||grantBusy)return;
     var start=performance.now(),wall=Date.now();
@@ -8949,7 +8986,8 @@ function renderDeskStamps(){
   var snapAt=SENTIMENT&&SENTIMENT.scope&&typeof SENTIMENT.scope.snapAt==="number"
     ?SENTIMENT.scope.snapAt:null;
   var snapAge=snapAt?Date.now()-snapAt:null;
-  var sentimentFresh=fresh&&snapAt&&snapAge>=0&&snapAge<=90000&&!_mkt.partial;
+  var fullScope=SENTIMENT?.scope?.total!=null&&SENTIMENT.scope.sample===SENTIMENT.scope.total;
+  var sentimentFresh=fresh&&fullScope&&snapAt&&snapAge>=0&&snapAge<=90000&&!_mkt.partial;
   var sentimentNote=!snapAt?" · 情绪时点未判定":sentimentFresh?" · 情绪 "+timeText(snapAt):
     " · 情绪快照 "+timeText(snapAt)+"（非实时/部分覆盖）";
   if(SENTIMENT&&typeof SENTIMENT.up==="number"&&typeof SENTIMENT.down==="number")
@@ -9703,13 +9741,18 @@ function renderSentiment(){
     var sample=SENTIMENT.turnover,scope=SENTIMENT.scope||{};
     var amount=sample&&typeof sample.amountCny==="number"?(sample.amountCny/1e8).toFixed(2)+" 亿元":"未取得";
     var volume=sample&&typeof sample.volumeLots==="number"?sample.volumeLots.toLocaleString("zh-CN")+" 手":"未取得";
-    $("#sentScope").textContent=(scope.market||"有效报价样本")+" "+cnt(scope.sample)+" 只（含平盘） · "+timeText(scope.snapAt)+
+    var coverage=cnt(scope.sample)+(Number.isSafeInteger(scope.total)?" / "+scope.total:"");
+    $("#sentScope").textContent=(scope.market||"有效报价样本")+" "+coverage+" 只（含平盘） · "+timeText(scope.snapAt)+
+      (scope.source?" · "+scope.source:"")+
       " · "+(_mkt.turnover||"市场成交额未核实")+(sample?" · 样本成交额 "+amount+"（"+cnt(sample.amountCount)+" 只） · 样本成交量 "+volume:" · 成交量未提供")+" · 跌停依据 "+SENTIMENT.dtSrc;
     $("#sentCounts").innerHTML="上涨 "+cnt(SENTIMENT.up)+" · 下跌 "+cnt(SENTIMENT.down)+" · 平盘 "+cnt(SENTIMENT.flat)+
       "<br><span class='up'>涨停 "+cnt(SENTIMENT.limitUp)+"</span> <span class='muted'>·</span> "+
       "<span class='down'>跌停 "+cnt(SENTIMENT.limitDown)+"</span> <span class='muted'>· 环境风险</span> "+
       "<span class='warn'>"+esc(SENTIMENT.risk||"以后端为准")+"</span>";
-    $("#sentJudge").textContent=SENTIMENT.judge||"情绪读数未知";
+    var separate=SENTIMENT.separateRisk;
+    $("#sentJudge").textContent=(SENTIMENT.judge||"情绪读数未知")+
+      (separate?" · 独立样本 "+separate.count+" 只 "+timeText(separate.at)+" · "+separate.label:"")+
+      (SENTIMENT.separateLimitDown!=null?" · 东财跌停池 "+SENTIMENT.separateLimitDown+" 只（单独统计）":"");
   }else{
     $("#sentPct").textContent="未知";$("#sentBar").style.width="0%";
     $("#sentCounts").textContent="涨停未知 · 跌停未知";
@@ -9720,7 +9763,10 @@ renderSentiment();
 function renderAuctionRows(){
   $("#auctionRows").innerHTML=AUCTION.length?AUCTION.map(function(a){
     function pc(v,hide){return "<td class='r num "+(hide?"hide-m ":"")+pctCls(v)+"'>"+fmtPct(v,1)+"</td>"}
-    return "<tr data-auction-code='"+esc(a.code||"")+"' data-auction-date='"+esc(String(a.date||"").replace(/[^0-9]/g,""))+"' style='cursor:pointer' title='查看竞价冻结信号与次日证据'><td>"+esc(a.name)+" <span class='muted num'>"+esc(a.code||"")+"</span>"+(isLive()?"<div class=muted>"+esc(a.date)+"</div>":"")+"</td>"+pc(a.aucPct,false)+
+    var hint=a.secondary?"查看次强档研究记录与次日证据":"查看竞价冻结信号与次日证据";
+    return "<tr data-auction-code='"+esc(a.code||"")+"' data-auction-date='"+esc(String(a.date||"").replace(/[^0-9]/g,""))+"'"+
+      (a.secondary?" data-auction-tier='sub'":"")+" style='cursor:pointer' title='"+hint+"'><td>"+esc(a.name)+" <span class='muted num'>"+esc(a.code||"")+"</span>"+
+      (isLive()?"<div class=muted>"+esc(a.date)+(a.secondary?" · 次强档 · 仅供研究":"")+"</div>":"")+"</td>"+pc(a.aucPct,false)+
       "<td class='r num hide-m'>"+fmtPrice(a.aucPrice)+"</td>"+
       "<td class='r num hide-m'>"+fmtPrice(a.close)+"</td>"+pc(a.nextPct,false)+"</tr>";
   }).join(""):"<tr><td colspan='5' class='muted'>竞价复盘为空或未接通，不以演示竞价表填充。</td></tr>";
@@ -9880,19 +9926,21 @@ document.addEventListener("click",async function(e){
     if(env.status==="error"){toast(env.error.message);return}
     var data=env.data,row=ar.auctionCardRow(data.signal,data.reviewScope,data.outcome);
     if(!row||row.code!==code||row.date!==date){toast("竞价复盘归属待核对");return}
+    if(row.secondary!==(tr.getAttribute("data-auction-tier")==="sub")){toast("竞价留档类别已变化，请重读竞价复盘");return}
     var next=data.detail?.nextDayK;
     if(row.nextDay&&next?.available&&(next.date!==row.nextDay||
        ["open","high","low","close"].some(key=>next[key]!==data.outcome[key]))){
       toast("两份次日行情不一致，请刷新核对");return;
     }
     var clock=ts=>new Date(ts).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai",hour12:false});
-    var result=row.nextDay?"信号日收盘 "+fmtPrice(data.outcome.sigClose)+" 元 → "+row.nextDay+
+    var dayLabel=row.secondary?"留档日":"信号日";
+    var result=row.nextDay?dayLabel+"收盘 "+fmtPrice(data.outcome.sigClose)+" 元 → "+row.nextDay+
       " 收盘 "+fmtPrice(row.close)+" 元 · "+fmtPct(row.nextPct,2)+"（未扣费）":
       "次日表现待核验 · "+(data.outcome?.pending&&data.outcome.reason||"缺少有效同口径收盘证据");
     var daily=(label,bar)=>bar&&ui.h("p",{},label+" "+bar.date+" · 开 "+fmtPrice(bar.open)+" 高 "+fmtPrice(bar.high)+
       " 低 "+fmtPrice(bar.low)+" 收 "+fmtPrice(bar.close));
     var panel=ui.h("div",{},ui.h("p",{},(data.reviewScope==="indicative"?"竞价参考价":"开盘观察价")+" "+fmtPrice(row.aucPrice)+" 元"),
-      ui.h("p",{},result),daily("信号日",data.sigDay),daily("次交易日",row.nextDay&&data.outcome),
+      ui.h("p",{},result),daily(dayLabel,data.sigDay),daily("次交易日",row.nextDay&&data.outcome),
       !data.detail?ui.h("p",{},"复盘日线接口读取失败，未完成交叉核对，请重新打开详情。"):
         data.detail.missingReason&&ui.h("p",{},"复盘日线缺档 · "+data.detail.missingReason),ar.arMinutes(ui.h,data,clock),ar.arFollowup(ui.h,data.signal,data.followup,clock,true),
       ui.h("details",{},ui.h("summary",{},"查看原始记录"),ui.h("dl",{class:"kv"},data.rows.map(r=>[ui.h("dt",{},r[0]),ui.h("dd",{},r[1])]))));

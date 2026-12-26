@@ -104,12 +104,18 @@ function arAggregate(items) {
 
 export {arAggregate,arOutcomeBadges};
 
+// The first retained observation can belong to the missed-seal study,
+// even if the security was ineligible for the strong pool at that moment.
+const secondaryLabel='次强档 · 仅供研究';
+
 export function arMinutes(h,{signal,reviewScope,minuteArchive:a},dateTime){
   const box=h('section',{'data-auction-minutes':a?.status||'missing'},h('h3',{},'竞价留档分时'));
+  const secondary=signal?.tier==='sub';
+  if(secondary)box.append(h('p',{},secondaryLabel+'，不计入竞价强势池。'));
   if(['indicative','opening'].includes(reviewScope)){
     const e=signal.auctionSignalEvidence;
     box.append(h('p',{},'接收 '+dateTime(e.receivedAt)+' · 观察 '+dateTime(e.observedAt)+' · 未独立核价'));
-    for(const [label,list] of [['入选依据',signal.why],['风险提示',signal.risk]]){
+    for(const [label,list] of [[secondary?'留档说明':'入选依据',signal.why],['风险提示',signal.risk]]){
       const items=Array.isArray(list)?list.filter(x=>typeof x==='string'&&x.trim()):[];
       if(items.length)box.append(h('p',{},label+' · '+items.join('，')));
     }
@@ -150,6 +156,14 @@ export function arMinutes(h,{signal,reviewScope,minuteArchive:a},dateTime){
 }
 
 export function arFollowup(h,row,f,dateTime,detail=false){
+  // In list mode this is the common per-stock readout. Detail already
+  // identifies the tier in arMinutes, including for an unknown phase.
+  if(!detail&&row?.tier==='sub')
+    return h('div',{},h('p',{},secondaryLabel),followupObservation(h,row,f,dateTime,detail));
+  return followupObservation(h,row,f,dateTime,detail);
+}
+
+function followupObservation(h,row,f,dateTime,detail){
   if(!f)return null;
   const caption={'opening-required':'缺可核对的开盘价或09:25成交留档','print-unreadable':'逐笔留档不可读','print-conflict':'逐笔成交待核对','duplicate':'同批证券重复','before-record':'报价未晚于竞价留档',
    'basis-conflict':'开盘价或昨收口径冲突','same-day-required':'缺少同日行情批次'};
@@ -213,7 +227,7 @@ export function auctionCardRow(signal,scope=signal?.reviewScope,o=signal?.outcom
   Number.isFinite(o.sigClose)&&o.sigClose>0&&Number.isFinite(o.close)&&o.close>0&&
   Number.isFinite(o.closePct)&&Math.abs(o.close/o.sigClose-1-o.closePct)<1e-9&&
   (o.signalDay==null||compactDay(o.signalDay.date)===date&&o.signalDay.close===o.sigClose);
- return {code,date,name:signal.name||code,aucPrice:known?e.price:null,
+ return {code,date,name:signal.name||code,secondary:signal.tier==='sub',aucPrice:known?e.price:null,
   aucPct:known&&Number.isFinite(signal.auctionPct)?signal.auctionPct:null,
   close:mature?o.close:null,nextPct:mature?o.closePct*100:null,nextDay:mature?next:null,raw:signal};
 }

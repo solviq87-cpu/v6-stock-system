@@ -54,6 +54,37 @@ function isReceiptTimeout(status,error){
  return false;
 }
 
+// /api/test-push returns the request clock, a masked channel and a gateway
+// outcome. Do not display raw provider details or infer a device receipt.
+export function privateProbeReadout(data,completed){
+ const result=(msg,tone='info',label='')=>({msg,tone,line:label+msg});
+ const unknown='送达结果未知，请先核对飞书和投递记录，勿重复发送。';
+ if(!data||typeof data!=='object'||Array.isArray(data))return result(unknown);
+ if(!completed&&data.ok===false&&!Object.hasOwn(data,'gatewayStatus')){
+  if(data.code==='PROBE_IN_PROGRESS')return result('已有私密自检进行中，请先核对原回执，勿重复发送。');
+  if(data.error==='私密通道尚未配置，无法自检。公开机器人的测试请在通道设置中单独选择。')
+    return result('私密通道尚未配置，本次未发送。','error');
+ }
+ if(Object.keys(data).some(k=>!['ok','channel','mask','time','gatewayStatus','detail','tip'].includes(k))||
+    data.channel!=='飞书·私密'||typeof data.mask!=='string'||!/^(?:[\w-]{2}\*{4}|[\w-]{4}\*{4}[\w-]{4})$/.test(data.mask))return result(unknown);
+ // Validate server-local calendar fields without assigning a time zone to the label.
+ const parts=typeof data.time==='string'&&/^(\d{4})\/(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2}):(\d{2})$/.exec(data.time);
+ if(!parts)return result(unknown);
+ const [,year,month,day,hour,minute,second]=parts.map(s=>s.padStart(2,'0'));
+ if(pushLogTimestamp(year+'-'+month+'-'+day+'T'+hour+':'+minute+':'+second+'Z')===null)return result(unknown);
+ const prefix=[data.time,data.channel,data.mask].join(' · ')+' · ';
+ if(completed===true&&data.ok===true&&data.gatewayStatus==='accepted'&&(data.tip==null||data.tip===''))
+  return result('私密网关已受理，设备接收待确认。','success',prefix);
+ if(completed===false&&data.ok===false&&data.gatewayStatus==='rejected'){
+  const tip=typeof data.tip==='string'?data.tip:'';
+  const hint=tip.startsWith('飞书拒绝了请求参数')?'请检查消息格式。':
+   tip.startsWith('飞书限流了')?'请等待限流解除。':tip.startsWith('签名校验没过')?'请核对签名和服务器时间。':
+   tip.startsWith('这个机器人地址已失效')?'请核对机器人地址。':'请核对私密通道配置。';
+  return result('网关已拒绝，未发送。'+hint,'error',prefix);
+ }
+ return result(unknown,'info',prefix);
+}
+
 export function projectPushLogReadout(row={}) {
  row=row&&typeof row==='object'?row:{};
  const raw=typeof row.status==='string'?row.status:'';

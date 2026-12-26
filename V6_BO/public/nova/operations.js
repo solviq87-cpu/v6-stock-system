@@ -5,7 +5,7 @@ import {accountReadbackRoute,writeAccount,holdingCheckLine} from './account-writ
 import {createStateRefreshQueue} from './client.js';
 import {privateChallenge,createLocalRenderQueue,createThemePreference} from './ui.js';
 import {paperAuthorityResult,riskCoverageReadout,checkedSettlement,bindDeclarationSummary,declarationValuation,declarationTerms,declaredBookForReview,accountRows,ledgerReadout,accountOverview,authorityPositionReadout,authorityAvailability,authorityRuleReadout,authorityReconciliationReadout,accountCollectionReadout,holdingSelectionReadout,accountValueDirection,accountScopeLabel,paperTrackingConfirmed} from './account-readout.mjs';
-import {channelReceiptMatches,checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
+import {privateProbeReadout,channelReceiptMatches,checkedNoticeReview,projectPushLogReadout,channelReadout,channelStatusFor,channelFlag,channelReplica,channelRuntime,watchChannelStatus,createChannelStatusReader,PUSH_READING_GROUPS,projectPushContent,validateFeishuDraft,createPushHistoryReader,summarizePushDisplay,createPushHistoryFilter} from './push-log-readout.mjs';
 import {focusReceipt,comparisonReceipt} from './focus-receipt.mjs';
 import {projectReadinessDiagnostics,summarizeReadinessDisplay,marketTransportMetrics} from './readiness-diagnostics.mjs';
 import {createDisciplineWorkbench} from './evidence-workbench.mjs';
@@ -1510,7 +1510,7 @@ function channels(ctx) {
       '将向当前已配置的私密机器人发送一条自检消息。',async()=>{
         receipt.hidden=false;
         receipt.textContent='正在等待私密通道回执，请勿重复发送。';
-        let r;
+        let r,completed=true;
         try { r=await mutation(ctx,'/api/test-push',{}); }
         catch(error) {
           if(ctx.signal?.aborted||!editor(ctx)){receipt.textContent='';throw error;}
@@ -1518,18 +1518,13 @@ function channels(ctx) {
             receipt.textContent='未取得自检回执，请先核对通道配置和投递记录，勿重复发送。';
             throw error;
           }
+          completed=false;
           r=error.body;
         }
         if(ctx.signal?.aborted||!editor(ctx)){receipt.textContent='';return;}
-        const status=r?.gatewayStatus;
-        const valid=r?.channel==='飞书·私密'&&/^[\w-]{2,4}\*{4}(?:[\w-]{4})?$/.test(r.mask)&&
-          typeof r.time==='string'&&/^[0-9年月日/: .-]{8,32}$/.test(r.time);
-        const accepted=valid&&status==='accepted'&&r.ok===true;
-        const rejected=valid&&status==='rejected'&&r.ok===false;
-        const hint=rejected&&typeof r.tip==='string'&&!/飞书返回|https?:|hook|token|secret/i.test(r.tip)?r.tip.slice(0,140):'';
-        const msg=accepted?'私密网关已受理，设备接收待确认。':rejected?'网关已拒绝，未发送。'+hint:'送达结果未知，请先核对飞书和投递记录，勿重复发送。';
-        receipt.textContent=(valid?[r.time,r.channel,r.mask].join(' · ')+' · ':'')+msg;
-        return {msg,tone:accepted?'success':rejected?'error':'info'};
+        const view=privateProbeReadout(r,completed);
+        receipt.textContent=view.line;
+        return {msg:view.msg,tone:view.tone};
       })),receipt);
   }
   return host;

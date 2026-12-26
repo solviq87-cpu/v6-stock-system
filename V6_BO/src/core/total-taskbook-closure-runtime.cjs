@@ -13,7 +13,12 @@ const PHOENIX = require('./phoenix-backend-runtime.cjs');
 const IFACE = require('./phoenix-backend-interface.cjs');
 const INTRADAY = require('./intraday-quote-runtime.cjs');
 const { createPaperOrderLedger } = require('./paper-order-lifecycle.js');
-const { exactLimitPrices, priceToTickCents, isLimitUp, isLimitDown } = require('./a-share-price-limit.js');
+const { boardOf, exactLimitPrices, priceToTickCents, isLimitUp, isLimitDown } = require('./a-share-price-limit.js');
+const { auditHistoricalRosterCompleteness } = require('./historical-universe');
+const { barOwnersMatch, aShareIdentity } = require('../strategy/kline-bar-validation');
+const { assessDailyBarFinality, aShareCalendarDate, MAX_MARKET_INSTANT } = require('./a-share-calendar');
+const { marketEvidenceAdverse } = require('./market-evidence-quality');
+const { sampleEvidenceTime, evidenceVisibleAt } = require('./sample-quality');
 const { freezeCohort, evaluateForward, HORIZONS } = require('./forward-signal-observer.js');
 const { freezeHealthBaseline, evaluateFactorHealth } = require('./factor-health.js');
 const { assessGlobalTrialBudget, MAX_TRIALS, WINDOW_DAYS } = require('./factor-global-trial-budget.js');
@@ -730,6 +735,80 @@ function substanceProbes(root, closure, verification, acceptance) {
     learning: closure.learning, architecture: closure.architecture, v: verification, acceptance };
 }
 
+// Presence counters are retained for compatibility. Only fields on the same
+// stock/day, in the declared unit and visible at that observation, can join.
+function pitBarFields(bar) {
+  const { amount, totalMarketCap: total, floatMarketCap: free, volume } = bar;
+  if (!Number.isFinite(amount) || amount < 0 || !Number.isSafeInteger(volume) || volume < 0 ||
+      (volume === 0) !== (amount === 0) || bar.amountMethod !== 'reported' || bar.amountUnit !== 'CNY' ||
+      !Number.isFinite(total) || !Number.isFinite(free) || free <= 0 || free > total ||
+      (bar.capUnit !== undefined && bar.capUnit !== 'CNY') ||
+      (bar.totalMarketCapUnit === undefined ? bar.capUnit : bar.totalMarketCapUnit) !== 'CNY' ||
+      (bar.floatMarketCapUnit === undefined ? bar.capUnit : bar.floatMarketCapUnit) !== 'CNY' ||
+      (bar.currency !== undefined && bar.currency !== 'CNY') ||
+      ['amountConflict', 'floatCapConflict', 'mktcapConflict'].some(k => Object.hasOwn(bar, k) && bar[k] !== false) ||
+      ['day','tradeDate'].some(k => Object.hasOwn(bar, k) && bar[k] !== bar.date && bar[k] !== bar.date.replaceAll('-', '')) ||
+      bar.closed !== true || bar.priceBasis !== 'unadjusted' || marketEvidenceAdverse(bar, { historical: true })) return false;
+  const known = sampleEvidenceTime(bar.knownAt), observed = sampleEvidenceTime(bar.observedAt);
+  if (!known || known > MAX_MARKET_INSTANT || !observed || !evidenceVisibleAt(bar, known) || aShareCalendarDate(known) !== bar.date ||
+      !assessDailyBarFinality(bar.date, { observedAt: observed, now: known }).usable) return false;
+  return ['capKnownAt', 'amountKnownAt', 'sourceAt'].every(k => {
+    if (!Object.hasOwn(bar, k)) return true;
+    const time = sampleEvidenceTime(bar[k]);
+    return time !== null && time <= known && aShareCalendarDate(time) === bar.date;
+  });
+}
+
+function pitFieldCoverage(input, stocks, dates) {
+  const roster = auditHistoricalRosterCompleteness(input?.universeHistory, dates);
+  const declared = roster.status === 'declared-roster-complete-for-calendar';
+  const rosterSymbolDays = roster.dates.length ? roster.dates.reduce((n, d) => n + d.rosterCount, 0) : null;
+  const members = new Map(), calendar = new Set(dates), seen = new Set();
+  if (declared) for (const row of input.universeHistory) {
+    if (!members.has(row.symbol)) members.set(row.symbol, []);
+    members.get(row.symbol).push(row);
+  }
+  let barsChecked = 0, barsWithAmount = 0, barsWithMarketCap = 0, matchedSymbolDays = 0;
+  let valid = declared && !marketEvidenceAdverse(input, { historical: true });
+  for (const stock of stocks) {
+    const { symbol, bars } = stock || {};
+    const history = members.get(symbol);
+    const board = typeof symbol === 'string' && boardOf(symbol);
+    const bound = history && board && !seen.has(symbol) && barOwnersMatch(stock, bars) &&
+      !marketEvidenceAdverse(stock, { historical: true });
+    if (!bound || !bars.length) valid = false;
+    const securityId = bound && 'CN:' + aShareIdentity(symbol).exchange + ':' + symbol;
+    seen.add(symbol);
+    if (!Array.isArray(bars)) continue;
+    let prior = '';
+    for (const bar of bars) {
+      barsChecked++;
+      if (Number.isFinite(bar?.amount)) barsWithAmount++;
+      if (Number.isFinite(bar?.totalMarketCap) || Number.isFinite(bar?.floatMarketCap)) barsWithMarketCap++;
+      if (!bound || !calendar.has(bar.date) || bar.date <= prior || !pitBarFields(bar)) continue;
+      prior = bar.date;
+      const row = history.find(r => r.from <= bar.date && bar.date <= r.through);
+      const master = row?.securityMaster;
+      const open = Date.parse(bar.date + 'T09:30:00+08:00');
+      if (!master || master.board !== (board.endsWith('-main') ? 'main' : board) ||
+          [stock, bar, row, master].some(r => r.securityId !== undefined && r.securityId !== securityId) ||
+          !barOwnersMatch(stock, [row,master]) || !evidenceVisibleAt(row, open) || !evidenceVisibleAt(master, open) ||
+          ['isST','suspended','limitPct'].some(k => bar[k] !== undefined && bar[k] !== master[k]) ||
+          marketEvidenceAdverse(row, { historical: true }) || marketEvidenceAdverse(master, { historical: true }) ||
+          bar.date < master.listedOn || (master.delistedOn !== null && bar.date >= master.delistedOn) ||
+          (master.suspended && bar.volume !== 0)) continue;
+      matchedSymbolDays++;
+    }
+  }
+  // A declared universe is not certification of all historical securities.
+  // Only the existing roster audit owns that distinction, never input flags.
+  return { symbols: stocks.length, barsChecked, barsWithAmount, barsWithMarketCap, matchedSymbolDays, rosterSymbolDays,
+    pitRosterArchive: Array.isArray(input?.universeHistory) ? input.universeHistory.length : 0,
+    pitRosterField: roster.reason || roster.status,
+    declaredFieldsComplete: valid && barsChecked > 0 && matchedSymbolDays === barsChecked && matchedSymbolDays === rosterSymbolDays,
+    fullHistoricalUniverseVerified: roster.fullHistoricalUniverseVerified === true };
+}
+
 // 24 项：原八阶段×3，编号/顺序/验收对象沿用原口径；source 为任务书/执行书原文，predicate 为原业务完成条件。
 const SUBSTANCE_SPECS = Object.freeze([
   {
@@ -821,9 +900,9 @@ const SUBSTANCE_SPECS = Object.freeze([
     predicate: '全市场 PIT 名册与总市值/流通/金额单位真实数据合同逐项满足；独立上游与许可、历史补齐与复权真实可核',
     resultSource: 'WB-122 真实行情输入（24 只/389 日/9336 根）+ WB-122 原档恢复 + WB-125 真实分钟输入',
     conditions: (p, mk) => {
-      const stocks = p.a.realInput?.stocks ?? [], dates = p.a.realInput?.tradeDates ?? [];
-      const withAmount = stocks.flatMap(s => s.bars).filter(b => Number.isFinite(b.amount)).length;
-      const withMarketCap = stocks.flatMap(s => s.bars).filter(b => Number.isFinite(b.totalMarketCap) || Number.isFinite(b.floatMarketCap)).length;
+      const input = p.a.realInput;
+      const stocks = Array.isArray(input?.stocks) ? input.stocks : [], dates = Array.isArray(input?.tradeDates) ? input.tradeDates : [];
+      const coverage = pitFieldCoverage(input, stocks, dates);
       return [
         mk('同源未复权真实历史日线覆盖与逐股前缀时点', 'runtime-computation',
           { symbols: stocks.length, tradeDates: dates.length, barsChecked: p.foundation.barsChecked,
@@ -831,10 +910,8 @@ const SUBSTANCE_SPECS = Object.freeze([
           stocks.length > 0 && p.foundation.historyCoverage.complete === true && p.foundation.barsChecked === stocks.length * dates.length,
           [SUBSTANCE_EVIDENCE.realInput]),
         mk('PIT 全市场名册与总市值/流通/金额单位真实字段', 'real-field-linkage',
-          { symbols: stocks.length, barsWithAmount: withAmount, barsWithMarketCap: withMarketCap,
-            pitRosterArchive: p.a.restoration?.method?.archivesRestored?.length ?? 0,
-            pitRosterField: 'archive has no daily PIT market-cap/float/amount columns' },
-          '真实 PIT 全市场名册与总市值/流通/成交额（元）逐票可核', withAmount > 0 && withMarketCap > 0 && stocks.length >= 5000,
+          coverage, '真实 PIT 全市场名册与总市值/流通/成交额（元）逐票可核',
+          coverage.declaredFieldsComplete && coverage.fullHistoricalUniverseVerified && stocks.length >= 5000,
           [SUBSTANCE_EVIDENCE.realInput, SUBSTANCE_EVIDENCE.restoration]),
         mk('独立上游/许可/数据用途与历史补齐真实调用', 'original-consumer',
           { provider: p.a.realInput?.provider ?? null, priceAdjustment: p.a.realInput?.priceAdjustment ?? null,
