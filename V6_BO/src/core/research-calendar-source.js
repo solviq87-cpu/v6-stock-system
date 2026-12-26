@@ -24,7 +24,7 @@ function readFile(file,isPrivate){
  return readBoundedJsonEvidence(file,{maxBytes:MAX_BYTES,rejectPublic:isPrivate,localOnly:true,
   limitName:'1MiB',invalidJsonMessage:'日历文件不可用或格式无效'});
 }
-function readResearchCalendar({asOf=Date.now(),symbol,calendarFile}={}){
+function annual({asOf=Date.now(),symbol,calendarFile}={},year=2026){
  let metadata={...FLAGS};
  const unavailable=reason=>({status:'unavailable',tradeDates:[],calendar:null,metadata,nextTradeDate:null,reason});
  try{
@@ -32,7 +32,7 @@ function readResearchCalendar({asOf=Date.now(),symbol,calendarFile}={}){
   if(!Number.isFinite(now))throw Error('日历查询时间无效');
   const today=aShareCalendarDate(now);
   const privateFile=calendarFile!==undefined;
-  const {raw,data}=readFile(privateFile?calendarFile:BUNDLED_CALENDAR,privateFile);
+  const {raw,data}=readFile(privateFile?calendarFile:year===2027?path.resolve(__dirname,'../../config/research-calendar-2027.json'):BUNDLED_CALENDAR,privateFile);
   const requested=symbolExchange(symbol);
   // A custom operator calendar establishes coverage only for its own exchange.
   const supported=privateFile?[data.exchange]:data.supportedExchanges;
@@ -88,9 +88,36 @@ function readResearchCalendar({asOf=Date.now(),symbol,calendarFile}={}){
   }
   if(latestEvidenceObserved>observedMs)
    throw Error('研究日历首次观察早于所引用来源证据的首次观察，禁止倒填');
-  if(today<data.from||today>data.to)throw Error('日期不在交易日历覆盖范围，交易日未知');
+  if(!privateFile&&(data.from!==year+'-01-01'||data.to!==year+'-12-31'))throw Error('内置年度覆盖错误');
+  if(privateFile&&(today<data.from||today>data.to))throw Error('日期不在交易日历覆盖范围，交易日未知');
   const tradeDates=data.sessions.filter(row=>row.open).map(row=>row.date).sort();
-  return {status:'available',tradeDates,calendar,metadata,nextTradeDate:checked.next(today)};
+  return {status:'available',tradeDates,calendar,metadata,nextTradeDate:today>=data.from&&today<=data.to?checked.next(today):null};
  }catch(error){return unavailable(error.code||error instanceof SyntaxError?'日历文件不可用或格式无效':error.message);}
+}
+// Validate each vintage against the actual query clock, never next January.
+function readResearchCalendar(options={}){
+ const {asOf=Date.now(),symbol,calendarFile}=options;
+ const now=observedTime(asOf instanceof Date?asOf.getTime():asOf);
+ const args={asOf:now,symbol,calendarFile};
+ if(calendarFile!==undefined||!Number.isFinite(now))return annual(args);
+ const day=aShareCalendarDate(now);
+ const years=[2026,2027].map(y=>annual(args,y));
+ const current=years[day<'2027'?0:1];
+ if(current.status!=='available')return current;
+ if(day<current.calendar.from||day>current.calendar.to)
+  return {status:'unavailable',tradeDates:[],calendar:null,metadata:{...FLAGS},nextTradeDate:null,reason:'日期不在交易日历覆盖范围，交易日未知'};
+ if(years.some(x=>x.status!=='available'))return current;
+ const [a,b]=years;
+ if(a.calendar.exchange!==b.calendar.exchange)return current;
+ const calendar={...a.calendar,to:b.calendar.to,source:a.calendar.source+'+'+b.calendar.source,
+  sessions:[...a.calendar.sessions,...b.calendar.sessions]};
+ const checked=createTradingCalendar(calendar);
+ const metadata={...b.metadata,from:calendar.from,source:calendar.source,
+  supportedExchanges:a.metadata.supportedExchanges.filter(x=>b.metadata.supportedExchanges.includes(x)),
+  sha256:crypto.createHash('sha256').update(JSON.stringify(years.map(x=>x.metadata.sha256))).digest('hex'),
+  vintages:years.map(({metadata:m})=>({source:m.source,observedAt:m.observedAt,sha256:m.sha256,from:m.from,to:m.to})),
+  sourceEvidence:years.flatMap(x=>x.metadata.sourceEvidence),ruleBasis:years.flatMap(x=>x.metadata.ruleBasis),
+  holidayRanges:years.flatMap(x=>x.metadata.holidayRanges)};
+ return {status:'available',tradeDates:years.flatMap(x=>x.tradeDates),calendar,metadata,nextTradeDate:checked.next(day)};
 }
 module.exports={readResearchCalendar,symbolExchange,observedTime};

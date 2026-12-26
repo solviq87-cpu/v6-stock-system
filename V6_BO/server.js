@@ -33,12 +33,15 @@ function overnightGapRiskOf(z,flags,state,historical,auctionGapPct,explicitDay){
  const day=explicitDay??flags?.sigDate??z?.researchEvidence?.tradeDate??(historical?state?.ztDay:null);
  if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
  const phase=auctionGapPct===undefined?'pre-close':'auction-0925';
- const at=Date.parse(day+(phase==='auction-0925'?'T09:25:00+08:00':'T15:00:00+08:00'));
+ const at=phase==='auction-0925'?z?.receivedAt:Date.parse(day+'T15:00:00+08:00');
+ if(phase==='auction-0925'&&(!Number.isSafeInteger(at)||at>Date.now()))
+  return OvernightGapRisk.evaluateOvernightGapRisk({code:z?.code,tradeDate:day,phase});
  if(!Number.isFinite(at))return null;
  const prevClose=Number.isFinite(z?.price)&&Number.isFinite(z?.pct)&&1+z.pct/100>0?
   z.price/(1+z.pct/100):null;
  return OvernightGapRisk.evaluateOvernightGapRisk({code:z?.code,tradeDate:day,asOf:at,phase,
-  prevClose:prevClose>0?prevClose:null,
+  prevClose:phase==='auction-0925'?z?.preClose:prevClose>0?prevClose:null,
+  auctionEvidence:phase==='auction-0925'?z:undefined,
   openGapPct:auctionGapPct===undefined?undefined:auctionGapPct,
   openGapUnit:auctionGapPct===undefined?undefined:'percent',knownAt:at,
   factors:{firstSealTime:z?.firstSeal??null,lastSealTime:z?.lastSealTime??null,
@@ -4446,11 +4449,8 @@ const MARKET_HOLIDAYS = new Set([
   '2026-06-19','2026-06-20','2026-06-21',                                       // 端午
   '2026-09-25','2026-09-26','2026-09-27',                                       // 中秋
   '2026-10-01','2026-10-02','2026-10-03','2026-10-04','2026-10-05','2026-10-06','2026-10-07', // 国庆（10/8 起照常开市·沪深北交易所官方休市安排）
-  // ── 2027 年（依据：2024-11《国务院关于修改〈全国年节及纪念日放假办法〉的决定》确立的调休原则）
-  //    ⚠️ 只填"能确定的休市日"。误把交易日写成休市 = 当天完全不推送，比漏写严重得多，
-  //       所以宁可少填：没填的假日最多是"休市日当交易日扫了一遍"（降级到原状）。
-  //    ⚠️ 待补：2027 劳动节调休（5/1 周六、5/2 周日法定两天都落在周末，需调休 1 天凑 5 天，
-  //       是挪 4/30 还是补休 5/3-5/4，要等国务院 2027 年放假通知 + 交易所休市公告才能定）。
+  // 沪深 2027 休市通知，上证函〔2026〕4229号、深证会〔2026〕492号。运营日历优先。
+  '2027-05-03','2027-05-04','2027-05-05',
   '2027-01-01',                                                                 // 元旦（周五，连周末共3天）
   '2027-02-05','2027-02-08','2027-02-09','2027-02-10','2027-02-11','2027-02-12', // 春节：除夕2/5(周五)起放假调休，逢周五再顺连周末共9天；2/6-2/7 本身是周末
   '2027-04-05',                                                                 // 清明（周一）
@@ -6511,7 +6511,7 @@ async function rebuildPool({follow = false} = {}) {
     if (t && t.steadyRun) syRaw.push({
       ...reviewSnapshotFields(s),
       code: s.code, name: s.name, price: s.price, pct: +(+s.pct).toFixed(2),
-      yang8: t.yang8, sum8: t.sum8, runMax: t.runMax, capYi: t.capYi, amp20: t.amp20,
+      yang8: t.yang8, sum8: t.sum8, runMax: t.runMax, capYi: t.capYi, capOk: t.capOk, amp20: t.amp20,
       dd60: t.dd60, r20: t.r20, trendScore: t.trendScore, aboveMa20: t.aboveMa20,
       jumpy: !!t.jumpy, jumpWhy: t.jumpWhy, inTrend: !!(t && t.ok), sector: sectorOfStock(s)
     });
@@ -6917,6 +6917,7 @@ async function captureAuction(force) {
       ...((_inAuction || _ph === 3) && s.price > 0 && pxo.px === s.price ? reviewSnapshotFields(s)
         : {quoteAt:null,receivedAt:null,quoteSource:null,canNotify:false,quoteMode:'historical-open-price'}),
       code: s.code, name: s.name,auctionEvidenceKind:s.auctionEvidenceKind,
+      preClose: s.preClose,
       auctionPct: +(((pxo.px - s.preClose) / s.preClose) * 100).toFixed(2),
       auctionAmount: Number.isFinite(s.amount)?s.amount:null,
       // Preserve original receipt and monetary value separately from the legacy display.
@@ -9573,7 +9574,13 @@ async function enrichHigh20(list) {
       try { x.launchReady = A.hasLaunchConditions({ rows, price: x.price, code: x.code, name: x.name }); } catch { x.launchReady = false; }
       try { x.momentumReady = A.hasMomentumConditions({ rows, price: x.price, code: x.code, name: x.name }); } catch { x.momentumReady = false; }
       // mb：20日新高突破 + 强动能，供大单/盘中信号额外加分
-      try { x.breakoutReady = A.hasBreakoutConditions({ rows, price: x.price, code: x.code, name: x.name }); } catch { x.breakoutReady = false; }
+      try {
+        const day = Number.isSafeInteger(x.quoteAt) && x.quoteAt>0 ? new Date(x.quoteAt+28800000).toISOString().slice(0,10) : null;
+        x.breakoutReady = !!day && day===rows.at(-1)?.date && (!x.tradeDate || x.tradeDate===day) &&
+          x.quoteAt>=Date.parse(day+'T09:30:00+08:00') && Number.isSafeInteger(x.receivedAt) &&
+          x.receivedAt>=x.quoteAt && x.receivedAt<=Date.now() && Number.isFinite(x.pct) && x.pct>0 &&
+          A.hasBreakoutConditions({ rows, price: x.price, code: x.code, name: x.name });
+      } catch { x.breakoutReady = false; }
       // mc：涨停形态分类（复盘用），挂到候选上供面板/学习库使用
       try { x.ztType = A.classifyZT({ rows, price: x.price, code: x.code, name: x.name }).type; } catch { x.ztType = '未知'; }
       // 板块归属与冷热依赖 K 线之外的板块快照，随时可重算一次（板块榜刷新后能立刻生效）；
@@ -15181,6 +15188,16 @@ function indexDisciplineReadout(d,now) {
     fresh:d.day===aShareCalendarDate(now)&&now-d.at<30*60*1000,
     dailyBarStatus:finality.status,displayOnly:true,canTrade:false,canNotify:false};
 }
+// A published receipt must identify the exact snapshot, including on a retained day.
+function boundMarketReceipt(day=null,now=Date.now()){
+  const a=S.marketAcquisition,at=S.stocksAt,v=S.stocksVersion;
+  if(!a||typeof v!=='string'||!v.trim()||v!==a.snapshotVersion||
+     !Number.isSafeInteger(at)||at<=0||a.stockSnapshotAt!==at||
+     !Number.isSafeInteger(a.publishedAt)||a.publishedAt<at||a.publishedAt>now)return null;
+  const label=aShareCalendarDate(at);
+  if(label!==aShareCalendarDate(a.publishedAt)||(day&&day.replaceAll('-','')!==label.replaceAll('-','')))return null;
+  return a;
+}
 function sharedMarketRead(kind,edit) {
   const session=marketDisplaySession();
   const day=require('./src/core/closing-card-snapshot').closeDisplayDay(session,previousResearchDay);
@@ -15189,17 +15206,9 @@ function sharedMarketRead(kind,edit) {
   if(kind==='mobile')state.idxDisc=indexDisciplineReadout(state.idxDisc,Date.now());
   // This receipt describes one original acquisition, never a historical card
   // selected for a different day or evidence of execution authority.
-  const acquisition=S.marketAcquisition;
-  const acquisitionDay=acquisition&&Number.isSafeInteger(acquisition.publishedAt)&&
-    acquisition.publishedAt>0&&acquisition.publishedAt<=8640000000000000-28800000
-    ?new Date(acquisition.publishedAt+28800000).toISOString().slice(0,10).replaceAll('-',''):null;
-  if(acquisition&&acquisition.snapshotVersion!==undefined&&
-    acquisition.snapshotVersion===S.stocksVersion&&acquisitionDay&&
-    (!day||day.replaceAll('-','')===acquisitionDay))
-    state.marketAcquisition=acquisition;
-  if(kind==='state'&&acquisition&&acquisition.snapshotVersion!==undefined&&
-    acquisition.snapshotVersion===S.stocksVersion&&
-    acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
+  const acquisition=boundMarketReceipt(day||session.day);
+  if(acquisition)state.marketAcquisition=acquisition;
+  if(kind==='state'&&acquisition&&acquisition.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
     state.marketQuoteGovernance=acquisition.quoteGovernance;
   state.exchangeListing=exchangeRoster.display(day||require('./src/core/limit-reason-evidence').normalizeDay(session.day),S.stocks,S.stocksAt,Date.now());
   if(kind==='state'&&state.exchangeListing?.listed&&state.ztReviewPoolMeta){
@@ -21105,8 +21114,12 @@ async function refreshNews() {
   try {
     const rs = await Promise.allSettled([fetchNewsPage(101,'',100,{operationMode:'refresh-latest',pageOrdinal:0}),fetchNewsPage(104,'',100,{operationMode:'refresh-latest',pageOrdinal:0})]);
     const raw = [];
-    const complete=rs.length===2&&rs.every(r=>r.status==='fulfilled'&&Array.isArray(r.value?.data?.fastNewsList));
-    for (const r of rs) if (r.status === 'fulfilled' && Array.isArray(r.value?.data?.fastNewsList)) raw.push(...r.value.data.fastNewsList);
+    // A failed provider envelope can still contain an empty or cached list.
+    // Keep the existing legitimate zero-row contract and independent good column.
+    const usable=r=>r.status==='fulfilled'&&r.value?.success!==false&&r.value?.ok!==false&&
+      r.value?.data?.success!==false&&r.value?.data?.ok!==false&&Array.isArray(r.value?.data?.fastNewsList);
+    const complete=rs.length===2&&rs.every(usable);
+    for (const r of rs) if (usable(r)) raw.push(...r.value.data.fastNewsList);
     S.news.riskSnapshot={status:'unknown',checkedAt:Date.now(),source:'eastmoney-fast-news',columnsComplete:complete};
     captureNewsEvidence(raw);
     // Preserve successful evidence during partial outages, while holding recommendations.
@@ -26900,7 +26913,7 @@ function handle(req, res, u, body) {
           scored,matched,knownAt:retained.knownAt};
       }
     }
-    const acquisition=S.marketAcquisition;
+    const acquisition=boundMarketReceipt();
     if(acquisition&&acquisition.snapshotVersion===S.stocksVersion&&acquisition.stockSnapshotAt===S.stocksAt&&acquisition.quoteGovernance)
       diag.marketQuoteGovernance=acquisition.quoteGovernance;
     const publicComparisons=publicComparisonSummary(decisionCrossChecks,diag.at);

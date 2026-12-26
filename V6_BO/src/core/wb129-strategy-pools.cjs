@@ -616,7 +616,7 @@ function verifySameStockSourceConsistency({ snapshot = {}, breadth = {}, regime 
   const gate = RESEARCH_GATE.assessCandidateEvidence(snapshot, breadth, regime, candidates, intersection, gateOptions);
   return { mode: 'original-research-risk-gate', gate,
     // 以原门禁真实字段判定：冲突/缺源会留下 duplicateOrigin、unknown 与 evidenceReady:false。
-    consistent: gate.counts.blocked === 0 && gate.counts.unknown === 0 &&
+    consistent: gate.items.length > 0 && gate.counts.evidenceReady === gate.items.length && gate.counts.blocked === 0 && gate.counts.unknown === 0 &&
       gate.candidateCoverage.omittedCodeCount === 0 && gate.candidateCoverage.duplicateOriginCount === 0 &&
       gate.items.every(i => i.quoteTimeStatus !== 'conflicting' && i.evidenceReady === true),
     canTrade: gate.canTrade, canNotify: gate.canNotify, formallyPromoted: 0 };

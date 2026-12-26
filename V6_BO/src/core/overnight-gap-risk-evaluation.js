@@ -90,6 +90,32 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
   return unknown('阶段不得回退或重复迁移',{code,tradeDate,phase});
  if(previous&&Number.isSafeInteger(previous.knownAt)&&previous.knownAt>knownAt)
   return unknown('证据时钟不得倒退',{code,tradeDate,phase});
+ const reject=reason=>unknown(reason,{code,tradeDate,phase,knownAt,evidenceClock:knownAt});
+ const sessions=require('./learning-outcome-integrity');
+ if(!sessions.tradeDay(tradeDate))return reject('非已核交易日');
+ if(previous&&(previous.code!==code||!PHASES.includes(previous.phase)||!validDay(previous.tradeDate)||!Number.isSafeInteger(previous.knownAt)||!clockValid(previous.knownAt,previous.tradeDate,previous.phase,knownAt)||
+    (previous.phase==='pre-close'?sessions.nextDay(previous.tradeDate)!==tradeDate:previous.tradeDate!==tradeDate)))
+  return reject('证券或阶段交易日不一致');
+ if(!factors||typeof factors!=='object'||Array.isArray(factors))return reject('缺有效因子');
+ // There is no calibrated pre-close predictor. Never import the following day's outcomes.
+ if(phase==='pre-close')return reject('收盘阶段没有经过验证的前夜预测，仅保留观察时钟');
+ if(openGap!=null&&openGapPct!=null)return reject('重复缺口声明');
+ if(phase==='auction-0925'&&(openPrice!=null||factors.maxFadeFromOpenPct!=null||factors.reversalAfterSpikePct!=null))
+  return reject('竞价阶段不得使用连续交易数据');
+ const source=phase==='auction-0925'?auctionEvidence:postOpenEvidence;
+ if(!source||source.code!==code||source.preClose!==prevClose||
+    !['eastmoney','tencent'].includes(source.quoteSource)||source.suspended||source.sourceConflict||
+    source.simulated||source.retracted||source.stale||source.mock||source.fixture||source.synthetic||
+    !clockValid(source.quoteAt,tradeDate,phase,asOf)||!clockValid(source.receivedAt,tradeDate,phase,asOf)||
+    source.quoteAt>source.receivedAt||source.receivedAt>knownAt)return reject('缺同股、同阶段原始报价和接收证据');
+ if(phase==='auction-0925'&&source.auctionEvidenceKind!=='provider-opening-field-before-continuous')
+  return reject('缺开盘撮合证据');
+ const observedOpen=phase==='auction-0925'?source.price:source.open;
+ if(!finite(observedOpen)||observedOpen<=0||phase==='post-open'&&(observedOpen!==openPrice||
+    source.receivedAt>source.knownAt||!finite(source.price)||source.price<=0||!finite(source.volume)||source.volume<=0))
+  return reject('缺真实开盘或承接记录');
+ const actual=(observedOpen-prevClose)/prevClose*100;
+ if(!finite(actual)||Math.abs(actual)>MAX_ABS_OPEN_GAP_PCT)return reject('开盘缺口超出有效范围');
  // Unit reconciliation: a bare `openGap` without an explicit unit is ambiguous.
  let gap=null;
  if(openGapPct!==undefined&&openGapPct!==null){
@@ -103,6 +129,8 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
  }
  if(phase!=='pre-close'&&gap===null&&openGapPct!==undefined&&openGapPct===null)
   return unknown('竞价/开盘后阶段缺少真实竞价缺口',{code,tradeDate,phase});
+ if(gap===null||Math.abs(actual-gap)>0.00500001)return reject('开盘缺口与原价不一致');
+ gap=round(actual);
  const f={};
  const TEXT_FACTORS=new Set(['firstSealTime','lastSealTime','announcementType']);
  for(const [key,value] of Object.entries(factors)){
@@ -157,11 +185,12 @@ function evaluateOvernightGapRisk({code,tradeDate,asOf,phase='pre-close',prevClo
     '研究结论不证明因果、收益或实盘预测能力，未取得合法历史样本外验证前不调整正式规则']});
  let level='low';
  if(gap!==null){
-  if(gap<=SIGNIFICANT_LOW_OPEN_PCT)level='high';
-  else if(gap<=ELEVATED_LOW_OPEN_PCT)level='elevated';
+  if(actual<=SIGNIFICANT_LOW_OPEN_PCT+1e-10)level='high';
+  else if(actual<=ELEVATED_LOW_OPEN_PCT+1e-10)level='elevated';
  }
  if(category==='intraday-adverse'&&finite(maxFade)&&maxFade<=-9&&level!=='high')level='elevated';
- const evidence={firstSealTime:f.firstSealTime??null,lastSealTime:f.lastSealTime??null,
+ const evidence={observationOnly:true,quoteAt:source.quoteAt,receivedAt:source.receivedAt,
+  quoteSource:source.quoteSource,prevClose,observedOpen,firstSealTime:f.firstSealTime??null,lastSealTime:f.lastSealTime??null,
   breakCount:f.breakCount??null,sealStrengthPct:f.sealStrengthPct??null,
   turnoverPct:f.turnoverPct??null,cumulativeGainPct:f.cumulativeGainPct??null,
   sectorLinkage:f.sectorLinkage??null,marketMood:f.marketMood??null,

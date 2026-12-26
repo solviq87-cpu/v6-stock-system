@@ -3090,7 +3090,11 @@ window.TIANSHU_CLUES = [
     if(!op||!Number.isSafeInteger(op.newOutcomes)||op.newOutcomes<0)
       return [label,"未判定 · 回包未提供 status.operation.newOutcomes"];
     var bj=function(ms){return new Date(ms+28800000).toISOString().slice(0,16).replace("T"," ")};
-    var today=bj(Number.isSafeInteger(now)?now:Date.now()).slice(0,10);
+    var cutoff=now===undefined?Date.now():now;
+    if(!Number.isSafeInteger(cutoff)||cutoff<=0||cutoff>8640000000000000-28800000||
+       (Number.isSafeInteger(op.finishedAt)&&op.finishedAt>cutoff))
+      return [label,"未判定 · 处理完成时点与读取时间不一致"];
+    var today=bj(cutoff).slice(0,10);
     if(op.state!=="success"||!Number.isSafeInteger(op.finishedAt)||op.finishedAt<=0)
       return [label,"未判定 · 最近一次学习处理状态 "+(op.state||"未知")+
         "，未提供完成时点；回包 newOutcomes="+op.newOutcomes+" 不作当日新增"];

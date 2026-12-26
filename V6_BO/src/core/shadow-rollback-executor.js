@@ -66,6 +66,16 @@ function executeShadowRollback({environment,registryRoot,receiptRoot,review,
  if(before.revision!==expectedRevision)throw Error('研究参数修订冲突');
  const file=rollbackReceiptFile(receipts,at,review.candidateFingerprint);
  if(fs.existsSync(file))throw Error('同名影子回滚回执已存在，拒绝覆盖既有档案');
+ if(before.active==='baseline')throw Error('影子回滚未产生新的原子回退事件');
+ // Reserve durable evidence before mutating the registry. An intent cannot serve as a success receipt.
+ fs.mkdirSync(receipts,{recursive:true,mode:0o700});
+ const intent=file+'.intent-'+expectedRevision;
+ const pending=fs.openSync(intent,'wx',0o600);
+ try{
+  fs.writeFileSync(pending,JSON.stringify({status:'pending',environment:'shadow',expectedRevision,
+   prior:before.active,reviewFingerprint,observedAt:at,canTrade:false,canNotify:false})+'\n');
+  fs.fsyncSync(pending);
+ }finally{fs.closeSync(pending);}
  const after=registry.rollback(expectedRevision);
  if(after.active!=='baseline'||after.canTrade!==false||
     after.revision!==before.revision+1||after.events.at(-1)?.type!=='rollback')
@@ -79,9 +89,10 @@ function executeShadowRollback({environment,registryRoot,receiptRoot,review,
   independentEconomicValueVerified:false,archivesRemoved:false,
   note:'仅影子研究参数注册器追加 rollback 事件并留出不可覆盖回执；原五关与人工批准、正式四体系/正式权重/账户/通知完全不变'};
  const sealed={...receipt,fingerprint:hash(receipt)};
- fs.mkdirSync(receipts,{recursive:true,mode:0o700});
  const fd=fs.openSync(file,'wx',0o600);
  try{fs.writeFileSync(fd,JSON.stringify(sealed)+'\n');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+ // Only remove this temporary reservation after the immutable receipt has been flushed.
+ fs.unlinkSync(intent);
  return sealed;
 }
 function readShadowRollbackReceipt(file){

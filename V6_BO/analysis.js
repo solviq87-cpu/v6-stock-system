@@ -531,8 +531,8 @@ function trendHygiene(rows, price, floatCap) {
   }
   const amp20 = amps.length ? +(amps.reduce((s, v) => s + v, 0) / amps.length).toFixed(1) : null;
   // 市值门槛：拿不到市值数据时**不拦** —— 缺数据不判死，跟"缺K线按中性"同一个原则。
-  const capYi = floatCap > 0 ? +(floatCap / 1e8).toFixed(1) : null;
-  const capOk = capYi == null ? null : capYi >= 50;
+  const capYi = Number.isFinite(floatCap) && floatCap > 0 ? +(floatCap / 1e8).toFixed(1) : null;
+  const capOk = Number.isFinite(floatCap) && floatCap > 0 ? floatCap >= 50e8 : null;
   return { capYi, capOk, amp20, swingDays, maxUp, maxDown };
 }
 
@@ -1550,31 +1550,34 @@ function hasMomentumConditions({ rows, price, code, name }) {
 // mb：20日新高突破 + 强动能（2026-10-27 学习未命中涨停票）
 // 针对新华百货型：已突破20日高点、近5日累计涨幅>10%、带量、连阳≥2。
 function hasBreakoutConditions({ rows, price, code, name }) {
-  if (!rows || rows.length < 25 || !price || price <= 0) return false;
-  const getN = (r, keys) => { for (const k of keys) { const v = Number(r[k]); if (v > 0) return v; } return 0; };
-  const closes = [], highs = [], vols = [];
-  for (const r of rows) {
-    const c = getN(r, ['close', 'c']); if (c > 0) closes.push(c);
-    const h = getN(r, ['high', 'h']); if (h > 0) highs.push(h);
-    const v = getN(r, ['volume', 'vol', 'v']); if (v >= 0) vols.push(v);
+  if (!Array.isArray(rows) || rows.length < 25 || !Number.isFinite(price) || price <= 0) return false;
+  // Single bounded pass. Keep the price, high and volume windows on the same rows.
+  const n=rows.length;
+  let prevHigh20=0,totalV=0,totalC=0,base5=0,last=0,prior=0,older=0;
+  for(let i=n-25;i<n;i++){
+    const r=rows[i];
+    if(!r || (r.code!=null && r.code!==code) ||
+       (r.date!=null && i>n-25 && !(rows[i-1].date<r.date)))return false;
+    const c=r.close??r.c,h=r.high??r.h,v=r.volume??r.vol??r.v;
+    if(!Number.isFinite(c)||c<=0||!Number.isFinite(h)||h<c)return false;
+    if(i>=n-21&&i<n-1)prevHigh20=Math.max(prevHigh20,h);
+    if(i>=n-20){
+      if(!Number.isFinite(v)||v<=0)return false;
+      totalV+=v;totalC+=c;
+    }
+    if(i===n-6)base5=c;
+    older=prior;prior=last;last=c;
   }
-  if (closes.length < 25 || highs.length < 25) return false;
-  const prevHigh20 = Math.max(...rows.slice(-21, -1).map(r => getN(r, ['high', 'h'])));
-  const gap20 = prevHigh20 > 0 ? (prevHigh20 - price) / prevHigh20 * 100 : 100;
-  const ma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
-  const base5 = getN(rows[rows.length - 6], ['close', 'c']);
-  const cum5 = base5 > 0 ? (closes[closes.length - 1] - base5) / base5 * 100 : 0;
-  const maV20 = vols.slice(-20).reduce((a, b) => a + b, 0) / 20;
-  const vr = maV20 > 0 ? vols[vols.length - 1] / maV20 : 0;
-  const upDays = closes.slice(-5).map((c, i, a) => i === 0 ? 0 : c > a[i - 1] ? 1 : 0).slice(1).reduce((a, b) => a + b, 0);
-  const lastPct = Number(rows[rows.length - 1].pct) || 0;
+  if(price!==last||last<=prior||prior<=older)return false;
+  const ma20=totalC/20,cum5=(last-base5)/base5*100;
+  const end=rows[n-1],vr=(end.volume??end.vol??end.v)/(totalV/20),lastPct=end.pct;
+  if(!Number.isFinite(lastPct)||!Number.isFinite(cum5))return false;
   return (
     prevHigh20 > 0 &&
     price >= prevHigh20 * 0.99 && // 已突破或刚突破20日高点（允许1%回踩）
     cum5 > 10 &&                    // 近5日强动能
     price > ma20 &&                 // 站稳20日线
     vr > 1.2 &&                     // 放量
-    upDays >= 2 &&                  // 连阳≥2
     lastPct > 0
   );
 }
