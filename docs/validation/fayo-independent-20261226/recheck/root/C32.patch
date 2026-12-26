@@ -1,0 +1,23 @@
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -2473,6 +2473,20 @@
+       if(status===409||body?.status==="snapshot-changed")
+         return failure("CONFLICT","数据批次已变化，请重新读取",false,
+           body?.status==="snapshot-changed"?{status:"snapshot-changed"}:null);
++      // Preserve only the documented research refusal fields after access checks.
++      if(path===CFG.endpoints.learningRuntime&&body?.ok===false&&
++        (status===422&&body.reason==="invalid-evidence"||
++         status===503&&["busy","paused","capacity-unavailable","worker-error","worker-exit","timeout","start-failed"].includes(body.reason))){
++        const c=body.capacity,p=body.lastSuccessfulCheck;
++        const capacity=c?.scope==="declared-worker-v8-old-generation-only"&&c.hostCapacityCertified===false&&
++          [c.active,c.maxWorkers,c.declaredOldGenerationSizeMb].every(n=>Number.isSafeInteger(n)&&n>=0)&&typeof c.paused==="boolean"?
++          {scope:c.scope,active:c.active,maxWorkers:c.maxWorkers,declaredOldGenerationSizeMb:c.declaredOldGenerationSizeMb,
++           hostCapacityCertified:false,paused:c.paused}:null;
++        const lastSuccessfulCheck=Number.isSafeInteger(p?.checkedAt)&&p.checkedAt>0&&p.checkedAt<=Date.now()&&
++          ["research-preflight","model-digest"].includes(p.kind)?{checkedAt:p.checkedAt,kind:p.kind}:null;
++        return failure("PREFLIGHT_REFUSED","研究预检未完成",false,
++          {ok:false,reason:body.reason,capacity,lastSuccessfulCheck});
++      }
+       if(status>=500)return failure("SERVICE_ERROR","服务暂不可用，请稍后再试",transport===true&&[502,503,504].includes(status));
+       if(status===200&&body?.completeForScope===false&&["unavailable","not-ready","computing","error"].includes(body.status)){
+         var summary="当前扫描尚未完成",coverage=body.scanCoverage;

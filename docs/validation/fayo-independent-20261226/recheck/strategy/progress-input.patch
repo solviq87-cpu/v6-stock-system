@@ -1,0 +1,25 @@
+--- a/V6_BO/src/core/factor-forward-progress.js
++++ b/V6_BO/src/core/factor-forward-progress.js
+@@ -7,7 +7,7 @@
+ const {verifyDailyCapture,hash}=require('./factor-maturity-manifest');
+ const {verifyAndJoin}=require('./factor-shadow-evolution');
+ const {evaluateForward}=require('./forward-signal-observer');
+-const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
++const {readResearchCalendar,symbolExchange,observedTime}=require('./research-calendar-source');
+ const {isAShareCalendarDate:validDay,aShareCalendarDate:day}=require('./a-share-calendar');
+ const {researchBoundary,allowedShadowStatus}=require('./factor-research-boundary');
+ const {readAgentStatus}=require('./factor-research-agent');
+@@ -39,6 +39,13 @@
+   if(!row||typeof row!=='object')continue;
+   if(!Array.isArray(row)&&(marketEvidenceAdverse(row)||
+     Object.hasOwn(row,'isMock')&&row.isMock!==false||
++    Object.hasOwn(row,'stale')&&row.stale!==false||
++    [row.status,row.feedStatus].some(v=>typeof v==='string'&&
++      /^(?:stale|retracted|withdrawn|revoked|invalidated|superseded|expired|conflict(?:ing)?|simulat(?:ed|ion)|synthetic|fixture|mock)$/i.test(v.trim()))||
++    ['canTrade','canNotify','autoPromotion','eligibleForPromotion','productionWeightsChanged'].some(k=>Object.hasOwn(row,k)&&row[k]!==false)||
++    (Array.isArray(root.stocks)&&Object.hasOwn(row,'firstObservedAt')&&validDay(row.date)&&
++      !(observedTime(row.firstObservedAt)>=Date.parse(row.date+'T15:00:00+08:00')&&
++        observedTime(row.firstObservedAt)<=root.observedAt))||
+     [row.source,row.mode].some(v=>typeof v==='string'&&/^(?:simulated|simulation|synthetic|fixture|mock|demo)$/i.test(v.trim()))))return true;
+   for(const key of Object.keys(row)){
+    const value=row[key];

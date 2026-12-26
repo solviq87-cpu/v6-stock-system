@@ -1,0 +1,20 @@
+--- a/V6_BO/src/core/factor-forward-progress.js
++++ b/V6_BO/src/core/factor-forward-progress.js
+@@ -207,6 +207,9 @@
+   const file=target(config,event);
+   const {integrity,...p}=readBoundedJson(file,{maxBytes:4096,requireMode600:true,rejectPublic:true});
+   need(integrity===hash(p));
++  // Compare the worker's private write-once count receipt. Never read price outcomes at preflight.
++  const receipt=readBoundedJson(file+'.counts',{maxBytes:512,requireMode600:true,rejectPublic:true});
++  need(receipt?.event===event.eventFingerprint&&receipt?.projection===integrity);
+   const evidence=inventory(config,event);
+   need(p.inventoryHash===evidence.inventoryHash&&p.firstDay===evidence.first.date&&
+    p.signals===evidence.first.cohort.signals.length&&p.targetDay===(evidence.days[60]??null)&&
+@@ -226,6 +229,7 @@
+   const file=target(config,event),dir=path.dirname(file);
+   fs.mkdirSync(dir,{recursive:true,mode:0o700});
+   need((fs.lstatSync(dir).mode&0o077)===0&&readAgentStatus(config.outputDir).eventFingerprint===event.eventFingerprint);
++  writeImmutable(file+'.counts',JSON.stringify({event:event.eventFingerprint,projection:hash(p)})+'\n');
+   writeImmutable(file,JSON.stringify({...p,integrity:hash(p)})+'\n');
+   return {...event,forward60:readProgress(config,event,now)};
+  }catch{return {...event,forward60:{status:'unverified',...policy}};}

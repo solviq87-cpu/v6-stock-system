@@ -1,0 +1,557 @@
+{
+  "mode": "engine fixtures only. No new forward day or market signal.",
+  "files": {
+    "src/core/factor-forward-progress.js": "50dcaf1bfbccf0185a88e1f3bcd8b472ae7e349d6164eb56731991a69a4cf2cc",
+    "src/core/learning-runtime-preflight.js": "748d71d7bda3c838a75a6d21de14675f8bec612d29f457062f4e4513559156b0",
+    "scripts/factor-research-agent.js": "0b397e1ba7ba5495367475c89a94151de0bc7c4e55e6080c103c42c48228e07e",
+    "scripts/factor-daily-research.js": "5057f27c504a6a17168b27746ca88baeb05838db73fd525021485b69302b45e1",
+    "tests/helpers/fayo-forward-fixture.cjs": "aade974af4e8439b9d22851a53638b645997af55389f87eb076cf7faa742ac1e"
+  },
+  "run": [
+    {
+      "k": 0,
+      "asOf": "2026-11-16",
+      "projection": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2026-11-16",
+        "targetDay": null,
+        "elapsed": 0,
+        "recorded": 0,
+        "missing": 0,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "signals": 6,
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "observed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "repeat": "unchanged",
+      "preflight": "ready-for-research",
+      "archives": 1
+    },
+    {
+      "k": 1,
+      "asOf": "2026-11-17",
+      "projection": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2026-11-17",
+        "targetDay": null,
+        "elapsed": 1,
+        "recorded": 1,
+        "missing": 0,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "signals": 6,
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "observed": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "repeat": "unchanged",
+      "preflight": "ready-for-research",
+      "archives": 2
+    },
+    {
+      "k": 4,
+      "asOf": "2026-11-20",
+      "projection": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2026-11-20",
+        "targetDay": null,
+        "elapsed": 4,
+        "recorded": 2,
+        "missing": 2,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "signals": 6,
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "observed": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "repeat": "unchanged",
+      "preflight": "ready-for-research",
+      "archives": 3
+    },
+    {
+      "k": 5,
+      "asOf": "2026-11-23",
+      "projection": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2026-11-23",
+        "targetDay": null,
+        "elapsed": 5,
+        "recorded": 3,
+        "missing": 2,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "signals": 6,
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "observed": [
+        6,
+        6,
+        0,
+        0
+      ],
+      "repeat": "unchanged",
+      "preflight": "ready-for-research",
+      "archives": 4
+    },
+    {
+      "k": 19,
+      "asOf": "2026-12-11",
+      "projection": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2026-12-11",
+        "targetDay": null,
+        "elapsed": 19,
+        "recorded": 4,
+        "missing": 15,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "signals": 6,
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "observed": [
+        6,
+        6,
+        0,
+        0
+      ],
+      "repeat": "unchanged",
+      "preflight": "ready-for-research",
+      "archives": 5
+    },
+    {
+      "k": 20,
+      "asOf": "2026-12-14",
+      "projection": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2026-12-14",
+        "targetDay": null,
+        "elapsed": 20,
+        "recorded": 5,
+        "missing": 15,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "signals": 6,
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "observed": [
+        6,
+        6,
+        6,
+        0
+      ],
+      "repeat": "unchanged",
+      "preflight": "ready-for-research",
+      "archives": 6
+    },
+    {
+      "k": 59,
+      "asOf": "2027-02-16",
+      "projection": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2027-02-16",
+        "targetDay": null,
+        "elapsed": 59,
+        "recorded": 6,
+        "missing": 53,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "signals": 6,
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "observed": [
+        6,
+        6,
+        6,
+        0
+      ],
+      "repeat": "unchanged",
+      "preflight": "ready-for-research",
+      "archives": 7
+    },
+    {
+      "k": 60,
+      "asOf": "2027-02-17",
+      "projection": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2027-02-17",
+        "targetDay": "2027-02-17",
+        "elapsed": 60,
+        "recorded": 7,
+        "missing": 53,
+        "observed": 4,
+        "missingOrSuspended": 1,
+        "corporateAction": 1,
+        "immature": 0,
+        "signals": 6,
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "observed": [
+        6,
+        6,
+        6,
+        4
+      ],
+      "repeat": "unchanged",
+      "preflight": "ready-for-research",
+      "archives": 8
+    }
+  ],
+  "controls": {
+    "changedComposition": {
+      "real": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2027-02-17",
+        "targetDay": "2027-02-17",
+        "elapsed": 60,
+        "recorded": 7,
+        "missing": 53,
+        "observed": 4,
+        "missingOrSuspended": 1,
+        "corporateAction": 1,
+        "immature": 0,
+        "signals": 6,
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "read": {
+        "status": "unverified",
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      },
+      "preflight": {
+        "status": "unverified",
+        "eligibleForPromotion": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false,
+        "autoPromotion": false,
+        "canTrade": false,
+        "canNotify": false
+      }
+    },
+    "events": 8,
+    "corruptEarlierArchive": {
+      "status": "unverified",
+      "eligibleForPromotion": false,
+      "prospectiveCertified": false,
+      "verifiedLive": false,
+      "autoPromotion": false,
+      "canTrade": false,
+      "canNotify": false
+    },
+    "replacedByteIdenticalArchive": {
+      "status": "unverified",
+      "eligibleForPromotion": false,
+      "prospectiveCertified": false,
+      "verifiedLive": false,
+      "autoPromotion": false,
+      "canTrade": false,
+      "canNotify": false
+    }
+  },
+  "sourceFlags": [
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.stale",
+      "value": true,
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.status",
+      "value": "withdrawn",
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.feedStatus",
+      "value": "withdrawn",
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.firstObservedAt",
+      "value": "2026-11-16T16:04:05+08:00",
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.knownAt",
+      "value": "2026-11-16T16:04:05+08:00",
+      "preflight": "needs-data",
+      "preview": "needs-data",
+      "status": "needs-data",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.complete",
+      "value": false,
+      "preflight": "needs-data",
+      "preview": "needs-data",
+      "status": "needs-data",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.simulated",
+      "value": true,
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.quality",
+      "value": {
+        "status": "retracted"
+      },
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.stale",
+      "value": true,
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.status",
+      "value": "retracted",
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.feedStatus",
+      "value": "withdrawn",
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.source",
+      "value": "fixture",
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.status",
+      "value": "revoked",
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.stale",
+      "value": true,
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.hit.0.evidenceStatus",
+      "value": "revoked",
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "picksFile",
+      "field": "items.0.canTrade",
+      "value": true,
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "picksFile",
+      "field": "productionWeightsChanged",
+      "value": true,
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "factorsFile",
+      "field": "rows.0.feed.autoPromotion",
+      "value": true,
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.eligibleForPromotion",
+      "value": true,
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.readOnlyBackup",
+      "value": true,
+      "preflight": "needs-data",
+      "preview": "needs-data",
+      "status": "needs-data",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.firstObservedAt",
+      "value": null,
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.firstObservedAt",
+      "value": "2026-11-16T14:59:59+08:00",
+      "preflight": "blocked",
+      "preview": "blocked-research-provenance",
+      "status": "blocked-research-provenance",
+      "recorded": 0
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.firstObservedAt",
+      "value": "2026-11-16T16:02:59+08:00",
+      "preflight": "ready-for-research",
+      "preview": "preview-ready",
+      "status": "research-cycle-completed-not-certified",
+      "recorded": 1
+    },
+    {
+      "kind": "historyFile",
+      "field": "stocks.0.bars.44.stale",
+      "value": false,
+      "preflight": "ready-for-research",
+      "preview": "preview-ready",
+      "status": "research-cycle-completed-not-certified",
+      "recorded": 1
+    }
+  ]
+}

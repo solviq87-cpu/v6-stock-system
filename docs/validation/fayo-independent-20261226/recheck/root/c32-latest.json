@@ -1,0 +1,150 @@
+{
+  "html": "dc90d1d3299ca504eb30c026cd59c89d7b5bf0e3b0412c3250c1af5373ef0963",
+  "fixture": "synthetic controlled worker clock only 2026-09-21T08:04Z",
+  "observations": [
+    {
+      "width": 390,
+      "shown": true,
+      "retained": true,
+      "guarded": true,
+      "status": 200,
+      "overall": "ready-for-research",
+      "reason": null,
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 2,
+        "rejected": 0,
+        "paused": false,
+        "hostCapacityCertified": false
+      },
+      "last": {
+        "checkedAt": 1789977840000,
+        "kind": "research-preflight"
+      },
+      "display": "运行预检\n读取时间 · 2026/9/21 16:04:00\n运行预检\n研究试验 · 当前具备研究预检条件\n运行预检\n本地模型 · 未启用\n运行预检\n推理验证 · 未验证\n运行预检\n生产就绪 · 未验证\n运行预检\n最近研究周期 · 无记录\n运行预检\n本次服务进程内上次通过预检 · 2026/9/21 16:04:00 · 研究条件\n运行预检\n研究后台工作进程 · 当前 0，准入上限 2 · 单次检查的 V8 老生代限额 192 MiB\n运行预检\n来源交易日 · 2026-09-21\n运行预检\n冻结信号天数 · 0\n运行预检\n下一步 · 可准备研究采集\n内存 K 线条目\n0\n磁盘证券文件\n0\nagent.stage\nunconfigured\nagent.status\nunconfigured\nagent.nextAction\nconfigure-private-research-agent\nagent.sourceDay\n未知\nagent."
+    },
+    {
+      "width": 390,
+      "shown": false,
+      "retained": false,
+      "guarded": false,
+      "status": 503,
+      "overall": null,
+      "reason": "paused",
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 2,
+        "rejected": 1,
+        "paused": true,
+        "hostCapacityCertified": false
+      },
+      "last": {
+        "checkedAt": 1789977840000,
+        "kind": "research-preflight"
+      },
+      "display": "部分未接通\n服务暂不可用，请稍后再试\n内存 K 线条目\n0\n磁盘证券文件\n0\nagent.stage\nunconfigured\nagent.status\nunconfigured\nagent.nextAction\nconfigure-private-research-agent\nagent.sourceDay\n未知\nagent.captureDays\n0\nagent.shadowStatus\n未知\nagent.version\n未知\n摘要完整性\n已截断：显示 7 / 共 15 项（深度≤2、数组展开前3项口径）"
+    },
+    {
+      "width": 390,
+      "shown": true,
+      "retained": true,
+      "guarded": true,
+      "status": 200,
+      "overall": "ready-for-research",
+      "reason": null,
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 3,
+        "rejected": 1,
+        "paused": false,
+        "hostCapacityCertified": false
+      },
+      "last": {
+        "checkedAt": 1789977840000,
+        "kind": "research-preflight"
+      },
+      "display": "运行预检\n读取时间 · 2026/9/21 16:04:00\n运行预检\n研究试验 · 当前具备研究预检条件\n运行预检\n本地模型 · 未启用\n运行预检\n推理验证 · 未验证\n运行预检\n生产就绪 · 未验证\n运行预检\n最近研究周期 · 无记录\n运行预检\n本次服务进程内上次通过预检 · 2026/9/21 16:04:00 · 研究条件\n运行预检\n研究后台工作进程 · 当前 0，准入上限 2 · 单次检查的 V8 老生代限额 192 MiB\n运行预检\n来源交易日 · 2026-09-21\n运行预检\n冻结信号天数 · 0\n运行预检\n下一步 · 可准备研究采集\n内存 K 线条目\n0\n磁盘证券文件\n0\nagent.stage\nunconfigured\nagent.status\nunconfigured\nagent.nextAction\nconfigure-private-research-agent\nagent.sourceDay\n未知\nagent."
+    },
+    {
+      "width": 1440,
+      "shown": true,
+      "retained": true,
+      "guarded": true,
+      "status": 200,
+      "overall": "ready-for-research",
+      "reason": null,
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 5,
+        "rejected": 1,
+        "paused": false,
+        "hostCapacityCertified": false
+      },
+      "last": {
+        "checkedAt": 1789977840000,
+        "kind": "research-preflight"
+      },
+      "display": "运行预检\n读取时间 · 2026/9/21 16:04:00\n运行预检\n研究试验 · 当前具备研究预检条件\n运行预检\n本地模型 · 未启用\n运行预检\n推理验证 · 未验证\n运行预检\n生产就绪 · 未验证\n运行预检\n最近研究周期 · 无记录\n运行预检\n本次服务进程内上次通过预检 · 2026/9/21 16:04:00 · 研究条件\n运行预检\n研究后台工作进程 · 当前 0，准入上限 2 · 单次检查的 V8 老生代限额 192 MiB\n运行预检\n来源交易日 · 2026-09-21\n运行预检\n冻结信号天数 · 0\n运行预检\n下一步 · 可准备研究采集\n内存 K 线条目\n0\n磁盘证券文件\n0\nagent.stage\nunconfigured\nagent.status\nunconfigured\nagent.nextAction\nconfigure-private-research-agent\nagent.sourceDay\n未知\nagent."
+    },
+    {
+      "width": 1440,
+      "shown": false,
+      "retained": false,
+      "guarded": false,
+      "status": 503,
+      "overall": null,
+      "reason": "paused",
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 5,
+        "rejected": 2,
+        "paused": true,
+        "hostCapacityCertified": false
+      },
+      "last": {
+        "checkedAt": 1789977840000,
+        "kind": "research-preflight"
+      },
+      "display": "部分未接通\n服务暂不可用，请稍后再试\n内存 K 线条目\n0\n磁盘证券文件\n0\nagent.stage\nunconfigured\nagent.status\nunconfigured\nagent.nextAction\nconfigure-private-research-agent\nagent.sourceDay\n未知\nagent.captureDays\n0\nagent.shadowStatus\n未知\nagent.version\n未知\n摘要完整性\n已截断：显示 7 / 共 15 项（深度≤2、数组展开前3项口径）"
+    },
+    {
+      "width": 1440,
+      "shown": true,
+      "retained": true,
+      "guarded": true,
+      "status": 200,
+      "overall": "ready-for-research",
+      "reason": null,
+      "capacity": {
+        "scope": "declared-worker-v8-old-generation-only",
+        "active": 0,
+        "maxWorkers": 2,
+        "declaredOldGenerationSizeMb": 192,
+        "admitted": 6,
+        "rejected": 2,
+        "paused": false,
+        "hostCapacityCertified": false
+      },
+      "last": {
+        "checkedAt": 1789977840000,
+        "kind": "research-preflight"
+      },
+      "display": "运行预检\n读取时间 · 2026/9/21 16:04:00\n运行预检\n研究试验 · 当前具备研究预检条件\n运行预检\n本地模型 · 未启用\n运行预检\n推理验证 · 未验证\n运行预检\n生产就绪 · 未验证\n运行预检\n最近研究周期 · 无记录\n运行预检\n本次服务进程内上次通过预检 · 2026/9/21 16:04:00 · 研究条件\n运行预检\n研究后台工作进程 · 当前 0，准入上限 2 · 单次检查的 V8 老生代限额 192 MiB\n运行预检\n来源交易日 · 2026-09-21\n运行预检\n冻结信号天数 · 0\n运行预检\n下一步 · 可准备研究采集\n内存 K 线条目\n0\n磁盘证券文件\n0\nagent.stage\nunconfigured\nagent.status\nunconfigured\nagent.nextAction\nconfigure-private-research-agent\nagent.sourceDay\n未知\nagent."
+    }
+  ]
+}
