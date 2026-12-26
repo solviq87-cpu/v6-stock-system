@@ -1,0 +1,12 @@
+{
+  "scope": "real isolated historical server + patched reference watchdog, 250 ms test interval",
+  "patched": "ab1140e82a16023cee1138c1e5b552ee77d8ff0309c48b5ee7dadeb4fea4df9a",
+  "missingFreezeBlocked": true,
+  "corruptFreezeBlocked": true,
+  "frozenBlocked": true,
+  "activeWriterBlocked": true,
+  "afterGuardianKill": "single original writer",
+  "afterServerKill": "new PID, native login, same configuration and strategy",
+  "scheduled": 2,
+  "guardianSecretInherited": false
+}

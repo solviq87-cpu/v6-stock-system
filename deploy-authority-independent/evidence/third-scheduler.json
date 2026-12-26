@@ -1,0 +1,26 @@
+{
+  "revision": "464507439b5ab7f1cebd55fc1fb35b7af557c7f7",
+  "scope": "repository tests only, outbound calls denied, no live delivery",
+  "tests": [
+    "tests/fayo-scheduler-liveness.test.js",
+    "tests/feishu-transport-scheduler.test.js",
+    "tests/shortline-notice-scheduler.test.js",
+    "tests/shortline-notice-faults.test.js",
+    "tests/fayo-a-notification-receipt-integrity.test.js",
+    "tests/notification-reservation-persistence.test.js",
+    "tests/notification-dedup-audit.test.js",
+    "tests/feishu-unknown-no-retry.test.js",
+    "tests/notification-identity-reconciliation.test.js",
+    "tests/risk-alert-lifecycle.test.js",
+    "tests/function-integration-notification-recovery.test.js",
+    "tests/notification-delivery-view.test.js"
+  ],
+  "counts": {
+    "tests": 116,
+    "pass": 116,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}
