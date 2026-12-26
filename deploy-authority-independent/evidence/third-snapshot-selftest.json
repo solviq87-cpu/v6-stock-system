@@ -1,0 +1,15 @@
+{
+  "verified": true,
+  "source": "native isolated selftest only",
+  "server": "f6f8540ec638461bf2cc4011f520420b2159fb98cbd8915285ef2f2e1f322d96",
+  "files": 2196,
+  "historyFiles": 1,
+  "fullFileDifferences": 0,
+  "loginAndPriorDevices": true,
+  "isolatedReadbacks": 2,
+  "sourceUnchanged": true,
+  "version": "20261212am",
+  "revision": 1,
+  "settings": "01fab3f472db7c401334e8d444c2c76516dead2cd9a8cd6b02d3e5ef1c63f826",
+  "strategy": "9cc0d7892c7e7d63415f1605e9350e493fa3902c6aec6b4c6ac8310f30c04e8a"
+}

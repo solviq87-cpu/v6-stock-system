@@ -1,0 +1,13 @@
+{
+  "auth": 66,
+  "gate": 9,
+  "backup": 12,
+  "targeted": 33,
+  "adversarial": 20,
+  "scheduler": 116,
+  "compatibility": 37,
+  "historicalFiles": 2196,
+  "candidateFiles": 2200,
+  "auditEntries": 26,
+  "afterRollbackRevision": 2
+}

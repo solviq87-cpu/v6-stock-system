@@ -1,0 +1,54 @@
+{
+  "dateUTC": "2026-12-26",
+  "productionVerified": false,
+  "readOnly": [
+    {
+      "operation": "production_status",
+      "result": "UNAVAILABLE",
+      "reason": "invalid_mcp_response"
+    },
+    {
+      "operation": "guardian_status",
+      "result": "UNAVAILABLE",
+      "reason": "invalid_mcp_response"
+    },
+    {
+      "operation": "deploy_identity",
+      "result": "UNAVAILABLE",
+      "reason": "invalid_mcp_response"
+    },
+    {
+      "operation": "feishu_send_receipts",
+      "result": "UNAVAILABLE",
+      "reason": "invalid_mcp_response"
+    },
+    {
+      "operation": "verify_backup_any",
+      "result": "UNAVAILABLE",
+      "reason": "invalid_mcp_response"
+    },
+    {
+      "operation": "data_continuity",
+      "result": "UNAVAILABLE",
+      "reason": "invalid_mcp_response"
+    },
+    {
+      "operation": "runtime_identity",
+      "result": "UNAVAILABLE",
+      "reason": "invalid_mcp_response"
+    }
+  ],
+  "reportedBaselineOnly": {
+    "date": "2026-12-25",
+    "git": "d6b9211a62ee1adc145f79b592a3efe3508f7364",
+    "serverSha256Prefix": "f6f8540ec638461bf2cc4011",
+    "guardianSha256Prefix": "966c5375fad98ea862c13a73",
+    "previousFullBackupDate": "2026-12-11",
+    "previousBackupValidityNow": "unknown",
+    "inheritedDrillFiles": 68208,
+    "inheritedDrillChecks": 18
+  },
+  "liveBackupRetrieved": false,
+  "productionActions": [],
+  "releaseDecision": "HOLD"
+}

@@ -1,4 +1,4 @@
-BOOT e3324790-00a0-4bb1-aad0-8f7de2212208
+BOOT 07e44404-bd28-4aa6-a182-c9f8e2a017dd
 PASS 所有者创建独立封印(0600) | {"mode":"600"}
 PASS 台账/墓碑为0640仅网关只读组可读，封印始终0600
 PASS 实测进程确以低权限账户运行(uid=65534) | {"uid":65534}
@@ -16,9 +16,9 @@ PASS 所有者账户仍可读写台账(可写权限保留)
 
 SUMMARY {"total":14,"passed":14,"failed":0}
 FULL_VOLUME ENOSPC prior-ledger-intact retry-ok
-NATIVE_APP first 20261212am role=edit rev=1 old=denied new=accepted AI-uid65533=denied {"revision":1,"config":"ddd0012df68677a66f6bd07f4be9de8c79b86991357cadb82298bee2aa8c014a","history":"1e821527678d947936e2c5c9c83eaac860b94ea92a4292e95b4965a590f2e4e8","pool":"bbc1be80423770eab2e5bf5f1ac3f603640103dcbbe15166873d638f39744b8d","strategy":"cc094e76b96323f42e3167c6ff2e96bc5b2cf026597d6b1f991f7d0792aa8260"}
-[   18.303009] reboot: Restarting system
-BOOT 6c2f5049-a62a-4115-8fe4-221fd6665939
-NATIVE_APP second 20261212am role=edit rev=1 old=denied new=accepted AI-uid65533=denied {"revision":1,"config":"ddd0012df68677a66f6bd07f4be9de8c79b86991357cadb82298bee2aa8c014a","history":"1e821527678d947936e2c5c9c83eaac860b94ea92a4292e95b4965a590f2e4e8","pool":"bbc1be80423770eab2e5bf5f1ac3f603640103dcbbe15166873d638f39744b8d","strategy":"cc094e76b96323f42e3167c6ff2e96bc5b2cf026597d6b1f991f7d0792aa8260"}
+NATIVE_APP first 20261212am role=edit rev=1 old=denied new=accepted AI-uid65533=denied {"revision":1,"config":"ddd0012df68677a66f6bd07f4be9de8c79b86991357cadb82298bee2aa8c014a","history":"1e821527678d947936e2c5c9c83eaac860b94ea92a4292e95b4965a590f2e4e8","pool":"d36f271cb687912b7768e987e27eecda21152ad0de4483d382d0b14c2c620cc9","strategy":"cc094e76b96323f42e3167c6ff2e96bc5b2cf026597d6b1f991f7d0792aa8260"}
+[   19.675531] reboot: Restarting system
+BOOT 174d4e00-6bf7-4978-bca0-478cec8c4471
+NATIVE_APP second 20261212am role=edit rev=1 old=denied new=accepted AI-uid65533=denied {"revision":1,"config":"ddd0012df68677a66f6bd07f4be9de8c79b86991357cadb82298bee2aa8c014a","history":"1e821527678d947936e2c5c9c83eaac860b94ea92a4292e95b4965a590f2e4e8","pool":"d36f271cb687912b7768e987e27eecda21152ad0de4483d382d0b14c2c620cc9","strategy":"cc094e76b96323f42e3167c6ff2e96bc5b2cf026597d6b1f991f7d0792aa8260"}
 GUEST_VERIFIED
-[   22.730943] reboot: Power down
+[   27.909664] reboot: Power down
