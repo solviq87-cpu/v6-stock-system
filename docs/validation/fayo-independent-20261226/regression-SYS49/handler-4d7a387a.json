@@ -1,0 +1,78 @@
+{
+ "utc": "2026-12-26T07:19:49.781Z",
+ "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+ "fixtureSha256": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3",
+ "node": "v22.23.4",
+ "scope": "synthetic L17 original test builder, direct loopback, controlled pause on own isolated fixture child only",
+ "series": [
+  {
+   "pauseMs": 0,
+   "priorKeepAlive": null,
+   "reused": false,
+   "socketTimeout": 5000,
+   "atFinish": 5000,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": null,
+   "ms": 683.6
+  },
+  {
+   "pauseMs": 0,
+   "priorKeepAlive": null,
+   "reused": false,
+   "socketTimeout": 5000,
+   "atFinish": 5000,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": null,
+   "ms": 476.24
+  },
+  {
+   "pauseMs": 4100,
+   "priorKeepAlive": null,
+   "reused": false,
+   "socketTimeout": 5000,
+   "atFinish": 5000,
+   "resumedAtMs": 4101,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": null,
+   "ms": 4683.72
+  },
+  {
+   "pauseMs": 0,
+   "priorKeepAlive": null,
+   "reused": false,
+   "socketTimeout": 5000,
+   "atFinish": 5000,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": null,
+   "ms": 519.26
+  },
+  {
+   "pauseMs": 4100,
+   "priorKeepAlive": null,
+   "reused": false,
+   "socketTimeout": 5000,
+   "atFinish": 5000,
+   "resumedAtMs": 4107,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": null,
+   "ms": 4601.5
+  },
+  {
+   "pauseMs": 0,
+   "priorKeepAlive": null,
+   "reused": false,
+   "socketTimeout": 5000,
+   "atFinish": 5000,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": null,
+   "ms": 549.99
+  }
+ ],
+ "end": "2026-12-26T07:20:02.235Z"
+}

@@ -1,0 +1,235 @@
+{
+ "sha": "79330c887717589ad616d877f7855ad2f4033106",
+ "tree": "1b9f10cf328eb39014c71d8dbe5105cfa77a1970",
+ "previous": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+ "utc": "2026-12-26T07:24:07.519038+00:00",
+ "inputs": [
+  {
+   "sha": "79330c887717589ad616d877f7855ad2f4033106",
+   "breadth": "09674a0b96b9fb84dce925918a8d984cf129aac4c8bcf265b2748a754fb0e9f2",
+   "review": "2ebc2fae0866883b66236a8c8e44bd1969354259b7c8bbd383cce8ba5ed74d34",
+   "files": {
+    "server.js": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e",
+    "em.js": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+    "public/nova/tianshu.html": "e0a55b2301a5cb7406f65717a0f667389e57cc6c7340e8415a62bf30b30070d1",
+    "public/nova/market.js": "77fcb16602f38be84783d9a67d14223c2d3db6ecadcf34b76c6fe0e53963ee3e",
+    "src/core/local-close-breadth.js": "3f2e064b0e908a39076c0dd95d63a4f992c543aaeab40e0706b1ba9dd6201179",
+    "src/core/relay-close-review.js": "d529b74e8236b344ff438e1c37b90b9981c6e23e203a5880a5492097fd46db64"
+   },
+   "trace": "Temporary data directory, ordinary check-close-workbench.launch with server smoke isolation, no internet. Smaller-page archive, not a retry by the shipped service.",
+   "mode": "empty"
+  },
+  {
+   "sha": "79330c887717589ad616d877f7855ad2f4033106",
+   "breadth": "09674a0b96b9fb84dce925918a8d984cf129aac4c8bcf265b2748a754fb0e9f2",
+   "review": "2ebc2fae0866883b66236a8c8e44bd1969354259b7c8bbd383cce8ba5ed74d34",
+   "files": {
+    "server.js": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e",
+    "em.js": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+    "public/nova/tianshu.html": "e0a55b2301a5cb7406f65717a0f667389e57cc6c7340e8415a62bf30b30070d1",
+    "public/nova/market.js": "77fcb16602f38be84783d9a67d14223c2d3db6ecadcf34b76c6fe0e53963ee3e",
+    "src/core/local-close-breadth.js": "3f2e064b0e908a39076c0dd95d63a4f992c543aaeab40e0706b1ba9dd6201179",
+    "src/core/relay-close-review.js": "d529b74e8236b344ff438e1c37b90b9981c6e23e203a5880a5492097fd46db64"
+   },
+   "trace": "Temporary data directory, ordinary check-close-workbench.launch with server smoke isolation, no internet. Smaller-page archive, not a retry by the shipped service.",
+   "mode": "retained"
+  }
+ ],
+ "calls": [
+  {
+   "mode": "empty",
+   "role": "edit",
+   "entry": "/",
+   "width": 1440,
+   "oldShown": true,
+   "newShown": true,
+   "input": "5cd12b9e985d0127e67a251c",
+   "priceCalls": 4,
+   "accountReads": 4,
+   "stateDigest": "c8b2694419e118ce7ed8f4ef1784bdd4fc9dfbfe2515d37aed96eb2fddfdee72",
+   "matchDigest": "9b3dfa2336d4530bac1fdbe791af0de3e6935659b418b52746829b98eef04ede",
+   "observedAt": "2026-12-26T07:22:57.271+00:00"
+  },
+  {
+   "mode": "empty",
+   "role": "edit",
+   "entry": "/m",
+   "width": 390,
+   "oldShown": true,
+   "newShown": true,
+   "input": "5cd12b9e985d0127e67a251c",
+   "priceCalls": 4,
+   "accountReads": 4,
+   "stateDigest": "c8b2694419e118ce7ed8f4ef1784bdd4fc9dfbfe2515d37aed96eb2fddfdee72",
+   "matchDigest": "9b3dfa2336d4530bac1fdbe791af0de3e6935659b418b52746829b98eef04ede",
+   "observedAt": "2026-12-26T07:23:13.556+00:00"
+  },
+  {
+   "mode": "empty",
+   "role": "view",
+   "entry": "/",
+   "width": 1440,
+   "oldShown": true,
+   "newShown": true,
+   "input": "5cd12b9e985d0127e67a251c",
+   "priceCalls": 4,
+   "accountReads": 0,
+   "stateDigest": "a3813042aa50b3ed22b01df501a63b68f81d93e23d54c765cd4475c375891c54",
+   "matchDigest": "9b3dfa2336d4530bac1fdbe791af0de3e6935659b418b52746829b98eef04ede",
+   "observedAt": "2026-12-26T07:23:21.617+00:00"
+  },
+  {
+   "mode": "empty",
+   "role": "view",
+   "entry": "/m",
+   "width": 390,
+   "oldShown": true,
+   "newShown": true,
+   "input": "5cd12b9e985d0127e67a251c",
+   "priceCalls": 4,
+   "accountReads": 0,
+   "stateDigest": "a3813042aa50b3ed22b01df501a63b68f81d93e23d54c765cd4475c375891c54",
+   "matchDigest": "9b3dfa2336d4530bac1fdbe791af0de3e6935659b418b52746829b98eef04ede",
+   "observedAt": "2026-12-26T07:23:05.830+00:00"
+  },
+  {
+   "mode": "retained",
+   "role": "edit",
+   "entry": "/",
+   "width": 1440,
+   "oldShown": false,
+   "newShown": true,
+   "input": "5cd12b9e985d0127e67a251c",
+   "priceCalls": 4,
+   "accountReads": 4,
+   "stateDigest": "4cb168b5fd06d6f76d667e22b140daea9b8a653d79d12491638e63cf21619018",
+   "matchDigest": "9b3dfa2336d4530bac1fdbe791af0de3e6935659b418b52746829b98eef04ede",
+   "observedAt": "2026-12-26T07:21:52.742+00:00"
+  },
+  {
+   "mode": "retained",
+   "role": "edit",
+   "entry": "/m",
+   "width": 390,
+   "oldShown": false,
+   "newShown": true,
+   "input": "5cd12b9e985d0127e67a251c",
+   "priceCalls": 4,
+   "accountReads": 4,
+   "stateDigest": "4cb168b5fd06d6f76d667e22b140daea9b8a653d79d12491638e63cf21619018",
+   "matchDigest": "9b3dfa2336d4530bac1fdbe791af0de3e6935659b418b52746829b98eef04ede",
+   "observedAt": "2026-12-26T07:22:07.738+00:00"
+  },
+  {
+   "mode": "retained",
+   "role": "view",
+   "entry": "/",
+   "width": 1440,
+   "oldShown": false,
+   "newShown": true,
+   "input": "5cd12b9e985d0127e67a251c",
+   "priceCalls": 4,
+   "accountReads": 0,
+   "stateDigest": "27b84555aecf0727a7c575ad67bcb4b0bcf161e4d074f8301c0194ee74f4c4e9",
+   "matchDigest": "9b3dfa2336d4530bac1fdbe791af0de3e6935659b418b52746829b98eef04ede",
+   "observedAt": "2026-12-26T07:22:15.688+00:00"
+  },
+  {
+   "mode": "retained",
+   "role": "view",
+   "entry": "/m",
+   "width": 390,
+   "oldShown": false,
+   "newShown": true,
+   "input": "5cd12b9e985d0127e67a251c",
+   "priceCalls": 4,
+   "accountReads": 0,
+   "stateDigest": "27b84555aecf0727a7c575ad67bcb4b0bcf161e4d074f8301c0194ee74f4c4e9",
+   "matchDigest": "9b3dfa2336d4530bac1fdbe791af0de3e6935659b418b52746829b98eef04ede",
+   "observedAt": "2026-12-26T07:22:01.290+00:00"
+  }
+ ],
+ "renderer": [
+  {
+   "tag": "edit-1440",
+   "at": "2026-12-26T07:22:59.193+00:00",
+   "error": [
+    [
+     "ReferenceError: esc is not defined",
+     "    at http://127.0.0.1/:4690:36"
+    ]
+   ],
+   "isolatedRows": 8
+  },
+  {
+   "tag": "edit-390",
+   "at": "2026-12-26T07:23:07.715+00:00",
+   "error": [
+    [
+     "ReferenceError: esc is not defined",
+     "    at http://127.0.0.1/m:4690:36"
+    ]
+   ],
+   "isolatedRows": 8
+  },
+  {
+   "tag": "view-1440",
+   "at": "2026-12-26T07:23:11.805+00:00",
+   "error": [
+    [
+     "ReferenceError: esc is not defined",
+     "    at http://127.0.0.1/:4690:36"
+    ]
+   ],
+   "isolatedRows": 8
+  },
+  {
+   "tag": "view-390",
+   "at": "2026-12-26T07:23:03.677+00:00",
+   "error": [
+    [
+     "ReferenceError: esc is not defined",
+     "    at http://127.0.0.1/m:4690:36"
+    ]
+   ],
+   "isolatedRows": 8
+  }
+ ],
+ "scope": "Temporary editor and viewer on 1440 and 390 CSS px, Chromium / and /m on original server, read-only archived 2026-12-25 results at original observation time, no external connection. One retained 150-stock snapshot is the only exposure difference. Not real trading, real delivery or physical iOS.",
+ "counts": {
+  "roster": 5584,
+  "observed": 5575,
+  "unobserved": 9,
+  "outsideBoard": 0,
+  "excludedByPolicy": 2703,
+  "missingCapital": 0,
+  "missingHistory": 2868,
+  "invalidHistory": 0,
+  "evaluated": 4,
+  "prescreened": 493,
+  "scored": 1,
+  "rankingCut": 1449,
+  "matched": 1,
+  "marketTurnoverInputs": 5,
+  "turnoverInputs": 1
+ },
+ "snapshot": "5cd12b9e985d0127e67a251c",
+ "otherDay": {
+  "day": "2026-12-22",
+  "stockRows": 5574,
+  "sha256": "5447f109c521261f8a639aaac04924a6e234be6dff59b7603f41a4a12366f362",
+  "origin": "developer 12/22, separate from independently replayed 12/25"
+ },
+ "earlierReplay": {
+  "sha": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+  "digest": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+  "scanned": 473,
+  "matched": 62,
+  "views": 2,
+  "pages": [
+   50,
+   12
+  ],
+  "complete": false
+ }
+}

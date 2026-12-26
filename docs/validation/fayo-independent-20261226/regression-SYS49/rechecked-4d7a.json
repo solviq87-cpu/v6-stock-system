@@ -1,0 +1,1204 @@
+{
+ "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+ "tree": "62afd95f4041e095c790e551f01f8660d2d2006f",
+ "utc": "2026-12-26T07:20:59.318411+00:00",
+ "runs": [
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "tree": "62afd95f4041e095c790e551f01f8660d2d2006f",
+   "merge": "2f4594a0394c2814af5bdfb0ad1c3eac08425e00",
+   "base": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+   "suite": "backend",
+   "artifact": "17898339286",
+   "level": "L4",
+   "result": "success",
+   "jobLink": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500155039",
+   "jobResult": "success",
+   "reused": "False",
+   "executions": "0",
+   "distinctLogs": "0",
+   "viewports": "",
+   "runMs": "956882",
+   "sourceSha256": "164d041dfef741ce73bef81d3a45731d002e9128fcf89fe5217c332b688da15d",
+   "production": "False",
+   "passedSteps": "Set up job | Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262 | Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 | Read the exact checkout-bound impact plan | Install existing locked AST parser | Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 | Compute exact source, environment and configuration evidence key | Restore evidence index only, never authoritative test state | Independently verify indexed run and job evidence | Validate workflow syntax and Actions context availability | Audit cloud model dependencies and shipped page resources | Verify archived source intake guards (offline fixtures only) | Cache pinned ML downloads only when this job actually installs them | Install Python ML test dependencies | Verify Windows local-host bundle uses exact Git source and excludes runtime state | Verify complete engineering archive integrity, reproducibility and privacy guards | Build and verify the full real source tree without deploying | Verify source and run tests | Verify independent A-share strategy lab | Eight-point integration regression (offline evidence only) | Four-yellow remediation regression (network is mocked, never deliver externally) | Audit fourteen market-source registrations (offline only) | Eleven-workstream release structure preflight (not production approval) | Isolated full-server HTTP startup smoke | Normal initialization and offline research with kernel-enforced egress denial | Record backend CI evidence in workflow summary | Record scoped acceptance, actual outcomes and remaining field verification | Preserve scoped CI evidence and failures | Preserve small immutable completion input | Post Cache pinned ML downloads only when this job actually installs them | Post Restore evidence index only, never authoritative test state | Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 | Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 | Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262 | Complete job",
+   "skipped": "Draft batch preflight without repeating complete acceptance | Run precise impacted module and business tests",
+   "other": ""
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "tree": "62afd95f4041e095c790e551f01f8660d2d2006f",
+   "merge": "2f4594a0394c2814af5bdfb0ad1c3eac08425e00",
+   "base": "9afcee50a5de318aa48b6bfa10e152120ec534f1",
+   "suite": "browser",
+   "artifact": "17898957074",
+   "level": "L4",
+   "result": "success",
+   "jobLink": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129320/job/160499612543",
+   "jobResult": "success",
+   "reused": "False",
+   "executions": "80",
+   "distinctLogs": "80",
+   "viewports": "9",
+   "runMs": "1053386",
+   "sourceSha256": "733649ca64af42a58a75bfb55b04d7519ee02a6a2469fc75185d00247fcda79d",
+   "production": "False",
+   "passedSteps": "Set up job | Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262 | Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 | Install existing locked AST parser | Determine impacted real browser consumers and layout scope | Compute exact browser evidence identity | Restore browser evidence index | Verify prior exact browser run and job | Install existing locked static build dependencies | Find pre-installed Chromium/Google Chrome | Install free Chinese fonts for accurate visual review | Install pinned Playwright driver (no browser download, no app dependencies) | Reject a browser test clock that moves backward | Check original offline PDF parser runtime for native financial evidence | Check actual DOM rectangles and visual screenshots on 9 CSS viewports | Verify research36 evidence import, configuration, privacy and responsive layout | Verify the WorkBuddy static artifact preserves current page interactions | Save temporary fixture screenshots and geometry for reviewers | State QA boundaries | Record browser selection, real results and field limitations | Preserve browser scoped evidence and per-suite failure logs | Preserve small immutable completion input | Post Restore browser evidence index | Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 | Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262 | Complete job",
+   "skipped": "",
+   "other": ""
+  }
+ ],
+ "wb": {
+  "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "tree": "62afd95f4041e095c790e551f01f8660d2d2006f",
+  "job": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912123218/job/160499594017",
+  "jobResult": "success",
+  "artifact": "17898171753",
+  "selected": "21",
+  "separateFlock": "1",
+  "summaryRows": "22",
+  "realTAP": "22",
+  "tests": "201",
+  "pass": "201",
+  "fail": "0",
+  "skipped": "0",
+  "cancelled": "0",
+  "todo": "0",
+  "summaryHash": "52accf0f9dcb14e679d9603091576944dd08a9196eeec7eefd7c89bcf5246f95",
+  "mergeGate": "False"
+ },
+ "otherChecks": [
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129355,
+   "job": 160499612614,
+   "name": "build-offline-bundle",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129355/job/160499612614",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Check one-click safety contracts",
+     "success"
+    ],
+    [
+     "Produce exact-commit offline Windows host bundle",
+     "success"
+    ],
+    [
+     "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129355,
+   "job": 160499813079,
+   "name": "windows-verify",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129355/job/160499813079",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+     "success"
+    ],
+    [
+     "PowerShell 5.1 parser, complete manifest and read-only probe",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129355,
+   "job": 160500376084,
+   "name": "Compile and safely install real Windows EXE",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129355/job/160500376084",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+     "success"
+    ],
+    [
+     "Verify original source archive and PowerShell first-run wizard",
+     "success"
+    ],
+    [
+     "Compile native Setup EXE with Inno Setup 6",
+     "success"
+    ],
+    [
+     "Test real EXE install and uninstall without touching account data",
+     "success"
+    ],
+    [
+     "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129312,
+   "job": 160499612530,
+   "name": "live quiescence regression (only when runtime deps are supplied)",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129312/job/160499612530",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Detect runtime dependencies (honest skip if absent)",
+     "success"
+    ],
+    [
+     "Run live builtin-probe regression",
+     "skipped"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129312,
+   "job": 160499612871,
+   "name": "release-gate static invariants",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129312/job/160499612871",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Guard patch invariants (builtin probe is authoritative, external never overrides)",
+     "success"
+    ],
+    [
+     "Syntax-check stored regression script",
+     "success"
+    ],
+    [
+     "Assert recorded result is 15/15 with no production touch",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129322,
+   "job": 160499612413,
+   "name": "commit-status-coverage",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129322/job/160499612413",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Check exact PR head against each real per-SHA test result",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160499613210,
+   "name": "verify-web",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160499613210",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Install existing locked AST parser for change analysis",
+     "success"
+    ],
+    [
+     "Determine actual diff, causal dependencies and risk",
+     "success"
+    ],
+    [
+     "Preserve immutable plan for backend validation",
+     "success"
+    ],
+    [
+     "Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+     "success"
+    ],
+    [
+     "Install pinned web build and test dependencies",
+     "success"
+    ],
+    [
+     "Build and verify causal browser research",
+     "success"
+    ],
+    [
+     "Audit exact tracked tree and static source references (metadata only)",
+     "success"
+    ],
+    [
+     "Save exact-commit non-sensitive audit inventory",
+     "success"
+    ],
+    [
+     "Record web CI evidence in workflow summary",
+     "success"
+    ],
+    [
+     "Post Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500154968,
+   "name": "cloud-records-http-auth",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500154968",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Verify real localhost HTTP boundaries with synthetic tokens only",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500154977,
+   "name": "cloud-ledger-failclosed",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500154977",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Missing or unreadable cloud ledger must never be overwritten",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500154984,
+   "name": "cloud-records-ledger-anchor-audit",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500154984",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Detect valid-chain rollback and reject nonauthoritative recovery claims",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500154995,
+   "name": "cloud-records-real-login",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500154995",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Verify full V6 login and private CAS HTTP without real accounts or network",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500155001,
+   "name": "cloud-records-cas-client",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500155001",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Verify browser-compatible CAS client against isolated real HTTP store",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500155019,
+   "name": "workbuddy-readonly-audit",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500155019",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Verify private credentials never escape and only GET requests are allowed",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500155036,
+   "name": "a-share-session-data-quality",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500155036",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Compile research-only calendar and halt evidence gate",
+     "success"
+    ],
+    [
+     "Audit open sessions, provider-declared halts, shared missing dates and point-in-time boundaries",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500155039,
+   "name": "verify",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500155039",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Read the exact checkout-bound impact plan",
+     "success"
+    ],
+    [
+     "Install existing locked AST parser",
+     "success"
+    ],
+    [
+     "Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+     "success"
+    ],
+    [
+     "Compute exact source, environment and configuration evidence key",
+     "success"
+    ],
+    [
+     "Restore evidence index only, never authoritative test state",
+     "success"
+    ],
+    [
+     "Independently verify indexed run and job evidence",
+     "success"
+    ],
+    [
+     "Draft batch preflight without repeating complete acceptance",
+     "skipped"
+    ],
+    [
+     "Run precise impacted module and business tests",
+     "skipped"
+    ],
+    [
+     "Validate workflow syntax and Actions context availability",
+     "success"
+    ],
+    [
+     "Audit cloud model dependencies and shipped page resources",
+     "success"
+    ],
+    [
+     "Verify archived source intake guards (offline fixtures only)",
+     "success"
+    ],
+    [
+     "Cache pinned ML downloads only when this job actually installs them",
+     "success"
+    ],
+    [
+     "Install Python ML test dependencies",
+     "success"
+    ],
+    [
+     "Verify Windows local-host bundle uses exact Git source and excludes runtime state",
+     "success"
+    ],
+    [
+     "Verify complete engineering archive integrity, reproducibility and privacy guards",
+     "success"
+    ],
+    [
+     "Build and verify the full real source tree without deploying",
+     "success"
+    ],
+    [
+     "Verify source and run tests",
+     "success"
+    ],
+    [
+     "Verify independent A-share strategy lab",
+     "success"
+    ],
+    [
+     "Eight-point integration regression (offline evidence only)",
+     "success"
+    ],
+    [
+     "Four-yellow remediation regression (network is mocked, never deliver externally)",
+     "success"
+    ],
+    [
+     "Audit fourteen market-source registrations (offline only)",
+     "success"
+    ],
+    [
+     "Eleven-workstream release structure preflight (not production approval)",
+     "success"
+    ],
+    [
+     "Isolated full-server HTTP startup smoke",
+     "success"
+    ],
+    [
+     "Normal initialization and offline research with kernel-enforced egress denial",
+     "success"
+    ],
+    [
+     "Record backend CI evidence in workflow summary",
+     "success"
+    ],
+    [
+     "Record scoped acceptance, actual outcomes and remaining field verification",
+     "success"
+    ],
+    [
+     "Preserve scoped CI evidence and failures",
+     "success"
+    ],
+    [
+     "Preserve small immutable completion input",
+     "success"
+    ],
+    [
+     "Post Cache pinned ML downloads only when this job actually installs them",
+     "success"
+    ],
+    [
+     "Post Restore evidence index only, never authoritative test state",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500155040,
+   "name": "cloud-records-cas",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500155040",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Check append-only ledger, CAS conflicts, idempotency and child process races",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500155045,
+   "name": "multi-source-data-lineage",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500155045",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Audit original upstream mapping and authorization status",
+     "success"
+    ],
+    [
+     "Compile official SEC and ECB read-only adapters",
+     "success"
+    ],
+    [
+     "Compile offline source readiness audit",
+     "success"
+    ],
+    [
+     "Independent publisher, historical unit and candidate evidence regression",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129412,
+   "job": 160500155110,
+   "name": "cloud-records-backup-preflight",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129412/job/160500155110",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Test no-write backup validation and source integrity rejection",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  },
+  {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "run": 51912129320,
+   "job": 160499612543,
+   "name": "visual-geometry",
+   "result": "success",
+   "url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51912129320/job/160499612543",
+   "steps": [
+    [
+     "Set up job",
+     "success"
+    ],
+    [
+     "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Install existing locked AST parser",
+     "success"
+    ],
+    [
+     "Determine impacted real browser consumers and layout scope",
+     "success"
+    ],
+    [
+     "Compute exact browser evidence identity",
+     "success"
+    ],
+    [
+     "Restore browser evidence index",
+     "success"
+    ],
+    [
+     "Verify prior exact browser run and job",
+     "success"
+    ],
+    [
+     "Install existing locked static build dependencies",
+     "success"
+    ],
+    [
+     "Find pre-installed Chromium/Google Chrome",
+     "success"
+    ],
+    [
+     "Install free Chinese fonts for accurate visual review",
+     "success"
+    ],
+    [
+     "Install pinned Playwright driver (no browser download, no app dependencies)",
+     "success"
+    ],
+    [
+     "Reject a browser test clock that moves backward",
+     "success"
+    ],
+    [
+     "Check original offline PDF parser runtime for native financial evidence",
+     "success"
+    ],
+    [
+     "Check actual DOM rectangles and visual screenshots on 9 CSS viewports",
+     "success"
+    ],
+    [
+     "Verify research36 evidence import, configuration, privacy and responsive layout",
+     "success"
+    ],
+    [
+     "Verify the WorkBuddy static artifact preserves current page interactions",
+     "success"
+    ],
+    [
+     "Save temporary fixture screenshots and geometry for reviewers",
+     "success"
+    ],
+    [
+     "State QA boundaries",
+     "success"
+    ],
+    [
+     "Record browser selection, real results and field limitations",
+     "success"
+    ],
+    [
+     "Preserve browser scoped evidence and per-suite failure logs",
+     "success"
+    ],
+    [
+     "Preserve small immutable completion input",
+     "success"
+    ],
+    [
+     "Post Restore browser evidence index",
+     "success"
+    ],
+    [
+     "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+     "success"
+    ],
+    [
+     "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+     "success"
+    ],
+    [
+     "Complete job",
+     "success"
+    ]
+   ]
+  }
+ ],
+ "otherChecksSource": "GitHub fetch_commit_workflow_runs(commit_sha=4d7a387a9fa76e75e3db928502c10f621be779c9, event=pull_request) then fetch_workflow_run_jobs, returned summaries omit the head field. Merge parents checked separately for both L4 artifacts.",
+ "local": {
+  "60504e82": {
+   "sha": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+   "source": "54f85d09b4a356256b2b20a7aca969d9df830c4d3d08dd2d5870bef10b9c117b",
+   "at": "2026-12-26T07:20:04.846Z",
+   "tap_sha256": "6f8f7b4ba7d6b0c611bc09a82ed5caae05d5ee35b746d2e06607fbfe90c2221b",
+   "counts": {
+    "tests": 22,
+    "pass": 22,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "measuredTimeoutMs": 4000,
+   "simulatedPauseMs": 4100,
+   "timesMs": [
+    4024.45,
+    4017.89
+   ],
+   "result": "headers timeout",
+   "clearControls": 4,
+   "cases": [
+    "diagnostic identity includes the actual native models, indicators, risk, fee and ledger source closure",
+    "the relocated source catalogue invalidates diagnostics while arbitrary core JSON remains forbidden",
+    "transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code",
+    "unrelated user data cannot affect a diagnostic code identity and missing files fail closed",
+    "source links, private imports, and excessive files cannot create a reusable version",
+    "content identity detects same-size edits, stable atomic replacement and the new protocol without depending on inode or mtime",
+    "a descriptor opened before an atomic source replacement cannot return a reusable manifest",
+    "during-read rewrites, short reads, growth and read errors fail closed and close the descriptor",
+    "manifest rechecks previously read files and resolution priority before publishing the fingerprint",
+    "L17 original HTTP worker and current stock consumers track new reports and revisions while frozen cutoffs remain unchanged",
+    "L17 original evolution HTTP refuses wrong-stock and changed raw evidence, then recovers through the original archive reader",
+    "fixture timeouts identify missing headers or incomplete bodies without leaking request data",
+    "one action pins the exact release, validates the original private install and starts the normal service",
+    "missing installation and a changed target cannot create a new account or invoke the updater",
+    "a rollback or blocked CI result never triggers a subsequent start",
+    "an already current smoke instance is switched to normal operation without inventing a fresh backup receipt",
+    "unhealthy or mismatched post-start service is never reported ready",
+    "entry arguments reject paths, unknown options, shell fragments and floating release names",
+    "the single-file Windows entry embeds exact hashed controls and passes paths as native arguments",
+    "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls",
+    "the entry waits for exact dev push release checks instead of making the user retry",
+    "failed and wrong-SHA release evidence never proceeds as a passed release"
+   ]
+  },
+  "9a430dd1": {
+   "sha": "9a430dd19c40f56adb5f422b9600d1bb754de8fc",
+   "source": "54f85d09b4a356256b2b20a7aca969d9df830c4d3d08dd2d5870bef10b9c117b",
+   "at": "2026-12-26T07:19:34.071Z",
+   "tap_sha256": "00116157b36e9cef3e49160c1cfab01ae9986fa41b46f98bd6354109df0c1e4d",
+   "counts": {
+    "tests": 23,
+    "pass": 23,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "measuredTimeoutMs": 4000,
+   "simulatedPauseMs": 4100,
+   "timesMs": [
+    4001.14,
+    4011.04
+   ],
+   "result": "headers timeout",
+   "clearControls": 4,
+   "cases": [
+    "diagnostic identity includes the actual native models, indicators, risk, fee and ledger source closure",
+    "the relocated source catalogue invalidates diagnostics while arbitrary core JSON remains forbidden",
+    "transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code",
+    "unrelated user data cannot affect a diagnostic code identity and missing files fail closed",
+    "source links, private imports, and excessive files cannot create a reusable version",
+    "content identity detects same-size edits, stable atomic replacement and the new protocol without depending on inode or mtime",
+    "a descriptor opened before an atomic source replacement cannot return a reusable manifest",
+    "during-read rewrites, short reads, growth and read errors fail closed and close the descriptor",
+    "manifest rechecks previously read files and resolution priority before publishing the fingerprint",
+    "shared literal imports retain each parent edge and never pin a file resolution between passes",
+    "L17 original HTTP worker and current stock consumers track new reports and revisions while frozen cutoffs remain unchanged",
+    "L17 original evolution HTTP refuses wrong-stock and changed raw evidence, then recovers through the original archive reader",
+    "fixture timeouts identify missing headers or incomplete bodies without leaking request data",
+    "one action pins the exact release, validates the original private install and starts the normal service",
+    "missing installation and a changed target cannot create a new account or invoke the updater",
+    "a rollback or blocked CI result never triggers a subsequent start",
+    "an already current smoke instance is switched to normal operation without inventing a fresh backup receipt",
+    "unhealthy or mismatched post-start service is never reported ready",
+    "entry arguments reject paths, unknown options, shell fragments and floating release names",
+    "the single-file Windows entry embeds exact hashed controls and passes paths as native arguments",
+    "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls",
+    "the entry waits for exact dev push release checks instead of making the user retry",
+    "failed and wrong-SHA release evidence never proceeds as a passed release"
+   ]
+  },
+  "4d7a387a": {
+   "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "source": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3",
+   "at": "2026-12-26T07:19:49.781Z",
+   "tap_sha256": "041581b8fe6fce65f4610bc0b6e12ca260723164772c03b0928ab8dfeb6c353b",
+   "counts": {
+    "tests": 25,
+    "pass": 25,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "measuredTimeoutMs": 5000,
+   "simulatedPauseMs": 4100,
+   "timesMs": [
+    4683.72,
+    4601.5
+   ],
+   "result": "200 · ROE 12",
+   "clearControls": 4,
+   "cases": [
+    "diagnostic identity includes the actual native models, indicators, risk, fee and ledger source closure",
+    "the relocated source catalogue invalidates diagnostics while arbitrary core JSON remains forbidden",
+    "transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code",
+    "unrelated user data cannot affect a diagnostic code identity and missing files fail closed",
+    "source links, private imports, and excessive files cannot create a reusable version",
+    "content identity detects same-size edits, stable atomic replacement and the new protocol without depending on inode or mtime",
+    "a descriptor opened before an atomic source replacement cannot return a reusable manifest",
+    "during-read rewrites, short reads, growth and read errors fail closed and close the descriptor",
+    "manifest rechecks previously read files and resolution priority before publishing the fingerprint",
+    "shared literal imports retain each parent edge and never pin a file resolution between passes",
+    "ancestor substitution cannot pass canonical root checks by retaining the same directory inode",
+    "L17 original HTTP worker and current stock consumers track new reports and revisions while frozen cutoffs remain unchanged",
+    "L17 original evolution HTTP refuses wrong-stock and changed raw evidence, then recovers through the original archive reader",
+    "fixture timeouts identify missing headers or incomplete bodies without leaking request data",
+    "fixture requests do not inherit an earlier response keep-alive timeout",
+    "one action pins the exact release, validates the original private install and starts the normal service",
+    "missing installation and a changed target cannot create a new account or invoke the updater",
+    "a rollback or blocked CI result never triggers a subsequent start",
+    "an already current smoke instance is switched to normal operation without inventing a fresh backup receipt",
+    "unhealthy or mismatched post-start service is never reported ready",
+    "entry arguments reject paths, unknown options, shell fragments and floating release names",
+    "the single-file Windows entry embeds exact hashed controls and passes paths as native arguments",
+    "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls",
+    "the entry waits for exact dev push release checks instead of making the user retry",
+    "failed and wrong-SHA release evidence never proceeds as a passed release"
+   ]
+  }
+ },
+ "scope": "Linux Node 22.23.4 with PowerShell 7.6.11, original linked L17, diagnostic version and wrapper tests; injection runs on private self-owned child only. Root cause of a 4s ceiling reproduced. No original connection trace or unique proof of source of the old delay. No real Windows account, live gateway, real data or deployment."
+}

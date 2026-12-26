@@ -1,0 +1,92 @@
+{
+ "utc": "2026-12-26T07:20:04.846Z",
+ "sha": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+ "fixtureSha256": "54f85d09b4a356256b2b20a7aca969d9df830c4d3d08dd2d5870bef10b9c117b",
+ "node": "v22.23.4",
+ "scope": "synthetic L17 original test builder, direct loopback, controlled pause on own isolated fixture child only",
+ "series": [
+  {
+   "pauseMs": 0,
+   "priorKeepAlive": "timeout=5",
+   "reused": true,
+   "socketTimeout": 4000,
+   "atFinish": 4000,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": "timeout=5",
+   "ms": 702.96
+  },
+  {
+   "pauseMs": 0,
+   "priorKeepAlive": "timeout=5",
+   "reused": true,
+   "socketTimeout": 4000,
+   "atFinish": 4000,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": "timeout=5",
+   "ms": 523.78
+  },
+  {
+   "pauseMs": 4100,
+   "priorKeepAlive": "timeout=5",
+   "reused": true,
+   "socketTimeout": 4000,
+   "atFinish": 4000,
+   "trigger": 4000,
+   "timeout": {
+    "operation": "evolution",
+    "phase": "headers",
+    "elapsedMs": 4019,
+    "connectedMs": 0,
+    "sentMs": 0,
+    "headersMs": null,
+    "bytes": 0
+   },
+   "ms": 4024.45,
+   "resumedAtMs": 4102
+  },
+  {
+   "pauseMs": 0,
+   "priorKeepAlive": "timeout=5",
+   "reused": true,
+   "socketTimeout": 4000,
+   "atFinish": 4000,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": "timeout=5",
+   "ms": 630.44
+  },
+  {
+   "pauseMs": 4100,
+   "priorKeepAlive": "timeout=5",
+   "reused": true,
+   "socketTimeout": 4000,
+   "atFinish": 4000,
+   "trigger": 4000,
+   "timeout": {
+    "operation": "evolution",
+    "phase": "headers",
+    "elapsedMs": 4012,
+    "connectedMs": 0,
+    "sentMs": 0,
+    "headersMs": null,
+    "bytes": 0
+   },
+   "ms": 4017.89,
+   "resumedAtMs": 4100
+  },
+  {
+   "pauseMs": 0,
+   "priorKeepAlive": "timeout=5",
+   "reused": true,
+   "socketTimeout": 4000,
+   "atFinish": 4000,
+   "response": 200,
+   "roe": 12,
+   "keepAlive": "timeout=5",
+   "ms": 574.93
+  }
+ ],
+ "end": "2026-12-26T07:20:18.806Z"
+}
