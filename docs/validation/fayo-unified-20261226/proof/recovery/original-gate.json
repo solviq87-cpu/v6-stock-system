@@ -1,0 +1,35 @@
+{
+  "sourceSha": "ac78a5d87aad8f8fae96045209a817ba187b8c75",
+  "treeSha": "d3d4f449b53429c411219751689df18474515f6b",
+  "sourceVerified": true,
+  "versions": {
+    "appVersion": "20261217ao",
+    "frontendVersion": "20261217ao",
+    "frontendRevision": "tianshu-20261217-research2",
+    "serviceWorkerVersion": "20261217ao",
+    "desktopAndMobileShareEntry": true,
+    "compatible": true,
+    "browserCacheObserved": false,
+    "browserPermissionsObserved": false
+  },
+  "artifact": {
+    "scope": "frontend-only-backend-required",
+    "sha256": "e686f4a1b87ab9f2c47f33ff69034d7ab3bde049686062ac4ea4bae21041c6cc",
+    "sizeBytes": 4586471,
+    "maxBytes": 8388608,
+    "remainingBytes": 3802137,
+    "requiredReleaseHeadroomBytes": 1024,
+    "esbuildVersion": "0.25.12",
+    "catalogCount": 53
+  },
+  "releaseApproved": false,
+  "deployed": false,
+  "productionCertified": false,
+  "run": 51938174813,
+  "sha256": {
+    "2b95326e": "d2929d30e20e6ed7d9efa9a1efe435887135917daba0e219dd7a022bb22bee1d",
+    "181e14e3": "39300eaa677052a8de97fd95ca94ef05b873b01fa56a32a1f5542af72c17d92a",
+    "de213399": "0e99c60f7e82f00a5cc7ee6436424dc8213a4cefd2d44e6e17c1ccfb051c7e60",
+    "ac78a5d87aad8f8fae96045209a817ba187b8c75": "39300eaa677052a8de97fd95ca94ef05b873b01fa56a32a1f5542af72c17d92a"
+  }
+}

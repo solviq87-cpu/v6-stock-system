@@ -67,3 +67,7 @@ bash docs/validation/fayo-logic-20261226/tools/replay.sh "$T/isolation"
 ## 第四批交接
 
 [原入口与反例、隔离修复、复测和限制](fourth.md) 覆盖同批总市值、证据时钟、推送页、公告修订、研究统计和旧抽屉。以 [32 包记录](packages.csv) 最新一列作为增量索引。独立回执与远端 CI 按各自源码树解释。
+
+## 恢复页冻结兼容性
+
+远端 de213399 的交接门发现旧恢复页 app.js 改动。现已回到 181e14e3 冻结字节，保留该页历史措辞限制。详见 [第四批后续更正](fourth.md) 与 [原校验回执](proof/recovery/original-gate.json)。天枢页面、原 22 池、显式总市值筛选和独立流通市值条件不受影响。

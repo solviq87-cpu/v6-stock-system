@@ -732,8 +732,8 @@ async function refresh() {
     if (s.trendPool) {
       const _rj = s.trendRej || {};
       const _vCount = s.trendPool.filter(x => x.channel === 'V反').length;
-      document.getElementById('tpInfo').textContent = `共 ${cutN(s, 'trendPool', s.trendPool.length)} 只${poolCut(cutN(s, 'trendPool', s.trendPool.length), cutShown(s, 'trendPool', s.trendPool.length))} · 剔除已知流通市值低于50亿 · 已剔除上蹿下跳 · 含V反放量起涨 ${_vCount} 只 · 按趋势强度排`
-        + ((_rj.cap || _rj.jumpy) ? `（拦下：流通市值<50亿 ${_rj.cap || 0} 只、上蹿下跳 ${_rj.jumpy || 0} 只）` : '');
+      document.getElementById('tpInfo').textContent = `共 ${cutN(s, 'trendPool', s.trendPool.length)} 只${poolCut(cutN(s, 'trendPool', s.trendPool.length), cutShown(s, 'trendPool', s.trendPool.length))} · 流通市值>50亿 · 已剔除上蹿下跳 · 含V反放量起涨 ${_vCount} 只 · 按趋势强度排`
+        + ((_rj.cap || _rj.jumpy) ? `（拦下：市值<50亿 ${_rj.cap || 0} 只、上蹿下跳 ${_rj.jumpy || 0} 只）` : '');
       document.getElementById('trendPool').innerHTML = (s.trendPool.length ? s.trendPool.map(x => {
         // 与精选池同款卡片结构，尺寸压缩一档；首格用模型涨停概率替代评分
         const pc = (x.prob || 0) >= 70 ? 's-h' : (x.prob || 0) >= 50 ? 's-m' : 's-l';
@@ -764,7 +764,7 @@ async function refresh() {
         const sy = s.smallyang || null;
         if (sy && (sy.items || []).length) {
           document.getElementById('syInfo').textContent =
-            `全市场扫出真连涨 ${sy.total} 只，按流通市值、波动及银行排除规则筛选后剩 ${cutN(s, 'smallyang', sy.kept)} 只${poolCut(cutN(s, 'smallyang', sy.kept), cutShown(s, 'smallyang', (sy.items || []).length))} · ${sy.time}`;
+            `全市场扫出真连涨 ${sy.total} 只，剔除小市值(<50亿)与上蹿下跳后剩 ${cutN(s, 'smallyang', sy.kept)} 只${poolCut(cutN(s, 'smallyang', sy.kept), cutShown(s, 'smallyang', (sy.items || []).length))} · ${sy.time}`;
           syBox.innerHTML = sy.items.map(x => {
             const inPool = x.inTrend ? '<span class="tag" style="background:#ebfbee;color:#2b8a3e">已在趋势池</span>' : '';
             return `<div class="rvc sm">
