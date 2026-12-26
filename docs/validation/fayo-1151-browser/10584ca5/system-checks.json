@@ -1,0 +1,153 @@
+{
+  "commit": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "tree": "f7f39e572b82c1a704ebe6cf3d9b2889c04fbf0a",
+  "formalSignoff": false,
+  "production": false,
+  "realNotifications": false,
+  "items": {
+    "SYS01": {
+      "requirement": "交易日历、盘前中后及节假日切换",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1149-calendar-boundaries.json",
+          "confirmedHash": "8f2a3c0bcaf1eb2af8a5d96f67f1b1045f3793fed4c3195b74dd0ab11453440f"
+        }
+      ],
+      "sha256OrCommitRechecked": true,
+      "proof": [
+        "boundary.log",
+        "boundary-original.py",
+        "boundary.json",
+        "boundary.py"
+      ],
+      "observed": "受控北京时间。现行 /nova/index.html 顶栏与 /api/state 盘前、盘中、午间、收盘、周末9个时点及国庆2个时点一致。首轮9次显示与时钟断言通过后无事件文件导致工具报错，整轮不计绿。空行情 / 的 capMarketState 保留未判定，未当成交易中。",
+      "remaining": "原 closure-actions 要求自然窗口，缺连续实机跨日或节假日切换取证；不得以受控时钟替代。"
+    },
+    "SYS02": {
+      "requirement": "禁止跨日污染、休市误扫与旧值回写",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1149-candidate-window.json",
+          "confirmedHash": "dea9a32dee627080ae3771efbda17932c9abbaab3d70bd2a5656d9ffa704cc93"
+        }
+      ],
+      "sha256OrCommitRechecked": true,
+      "proof": [
+        "day.py",
+        "day.cjs",
+        "day.json"
+      ],
+      "observed": "对12月21日原始5574条实收，受控12月22日时钟接纳0，六个关闭时点、六个边界和探测延迟/排队拒绝均无回写。",
+      "remaining": "需同实例自然跨日后核读，覆盖旧在途回执、次日开市前后、休市无新扫及旧值拒绝。"
+    },
+    "SYS32": {
+      "requirement": "升级时自动回归功能、字段、策略及接口",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1149-upgrade-replay.json",
+          "confirmedHash": "50af6d77d68958fa9d7400a4208a97344b28a8bd423d1c515e793d1f5d1e0ef7"
+        }
+      ],
+      "sha256OrCommitRechecked": true,
+      "proof": [
+        "upgrade.json",
+        "upgrade.py",
+        "go.sh"
+      ],
+      "observed": "整仓包格式区别于旧Windows宿主包，按Git逐文件验证V6_BO、按原构建器选载荷再交原升级回放。相邻两份包双角色13命中25评分和权限及四项拒绝重算一致，可提样本范围。",
+      "remaining": "待当前头完整CI及跳过清单。固定历史样本不替代全量策略、接口与字段。"
+    },
+    "SYS49": {
+      "requirement": "完整回归隔离重跑与超时归因",
+      "evidence": [
+        {
+          "commit": "271010b7205b83b0767f3791b352638f662dc17b"
+        },
+        {
+          "path": "docs/validation/fayo-1149-upgrade215.json",
+          "confirmedHash": "535ee8426d9db4017f92112ed2d3daa83c5ff3f98dd4c1e21b5b1a1f26185947"
+        },
+        {
+          "path": "docs/validation/fayo-1149-ci215.json",
+          "confirmedHash": "89b5b061a349d8ab3cf534243f88a6644380bebe209245bab6aa8b5e6f42bc53"
+        }
+      ],
+      "sha256OrCommitRechecked": true,
+      "observed": "精确10584ca5的WB129归档21个TAP共197通过0跳，未重跑。前一提交00b7cf19后端及浏览器回执树匹配，不外推。",
+      "remaining": "等当前头后端与浏览器作业回执、Windows覆盖对应性及旧并发超时的可核根因，不把隔离通过等同历史已归因。"
+    },
+    "UI02": {
+      "requirement": "核仓库原型字节及预览哈希、PR最终检查",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1149-prototype-identity.json",
+          "confirmedHash": "696f90b9d09417f34a1a3d02d5a031931613676fdb46b7f29a1ef9cb298feb38"
+        }
+      ],
+      "sha256OrCommitRechecked": true,
+      "observed": "12月24日留存原件重新逐字节比对，#1146的17项检查与另1条状态成功，预览前476513字节相同，尾部680字节不同。未重新访问公网。",
+      "ref": "fd1d89804c6746978c1002d67ba6f060532c1205",
+      "preview": {
+        "fetchedAt": "2026-12-24T13:51:34.295741+00:00",
+        "rawBytes": 477193,
+        "rawSha256": "a7cb3e48c4f0434113dfc9dc0eef6b22043f5f9f0bb3632b0d2f74e8bce9dad2",
+        "matchingPrefixBytes": 476513,
+        "suffixBytes": 680,
+        "suffixSha256": "8cdf43e9705b8634a6e7c86279266c6c9b10b6e0755c61209eb85638725f2ba8",
+        "suffix": "外链点击处理，符合条件的跨域链接改在新窗口打开。整页哈希不一致。",
+        "wholeDocumentEqual": false,
+        "method": "GET shared Muse preview in isolated Chromium; compare embedded document to original #1146 Git blob; no external link clicked"
+      },
+      "remaining": "原预览平台确认尾部注入或提供全页字节相同的正式版本后再确认。"
+    }
+  },
+  "files": {
+    "/tmp/system306/boundary.json": "16533e15e1b9ed3d6ce208f66c5d4f19ac17add83be73451bb799b83a2ceef42",
+    "/tmp/system306/boundary.log": "56e343bf59e6dbb2af77b5b7d81ca8120f5c904665d96c5b9da40501c17d30fa",
+    "/tmp/system306/day.json": "12225b0b6f007e7fcc1d386636de81e2d7e3d878a162c1a5475e04607afd1963",
+    "/tmp/system306/upgrade.json": "fc17cbe355eed01a035cfc8e9b2e16b27967670803c3ee527c68289bb3ac3f05",
+    "/workspace/unified/docs/validation/fayo-1149-ci196.json": "0e2d5b7304f1270372ea252340f711811fed5382985ee51af020b677f203bb00",
+    "/workspace/unified/docs/validation/fayo-1151-browser/weekend-57721583.json": "337bff395cb2b190bb37b035a79998ee942f5346b07ac051334a031f70c0b204",
+    "/tmp/sat293.json": "bb0f667cbfdb48cb7b55cfc6f64910cdbd51707ec2cf3b80a6b50e7c511d9526",
+    "/tmp/origci196": "0310a78143e4ce1e49ec091a277f54d54b2e957a094e1c5454697035fc643e5d",
+    "/tmp/backend51902866968.zip": "bed2aef18596b9abff79869c0aaa42d843b8222b5d1b1b5189ea4da5fb5c19a5",
+    "/tmp/muse196.html": "2e8549e96c15b3570264042551a8d5e88988fcbd56951b97da0bfc11ea5781c1",
+    "/tmp/liveinner196.html": "a7cb3e48c4f0434113dfc9dc0eef6b22043f5f9f0bb3632b0d2f74e8bce9dad2"
+  },
+  "weekend": {
+    "inherited": "5772158356d591292396e4a06db95ac7338f9374",
+    "rawIndex": "4153e4f92f3d8f241a66e66b6d6b0e6f909e6ed9403f465053f2da2540d71a1a",
+    "originals": 439,
+    "roles": [
+      "edit",
+      "view"
+    ],
+    "archived": 19,
+    "active": 0,
+    "continuousFridaySession": false,
+    "scope": "周六读取周五证据，非连续跨日。"
+  },
+  "WB129": {
+    "run": 51902866968,
+    "taps": 21,
+    "totals": {
+      "tests": 197,
+      "pass": 197,
+      "skipped": 0,
+      "fail": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "rerun": false
+  },
+  "backendPrior": {
+    "runId": 51900767141,
+    "eventHeadSha": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+    "result": "success"
+  },
+  "browserPrior": {
+    "runId": 51900767149,
+    "eventHeadSha": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+    "result": "success"
+  }
+}

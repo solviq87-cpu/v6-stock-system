@@ -18,7 +18,7 @@ def prepare(launch):
     return start
 
 
-def verify(browser,base,password,root):
+def verify(browser,base,password,root,*,day=day,open_review=None):
     editor,_,token,visitor,origin,headers=local_pair(browser,base,password)
     events=root/'wash-events'
     events.write_text('')
@@ -49,18 +49,22 @@ def verify(browser,base,password,root):
         page=browser.new_page(viewport={'width':w,'height':900},has_touch=w==390,service_workers='block')
         page.set_default_timeout(14000)
         page.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
-        page.goto(base+'/nova/index.html#/assets/daily-review',wait_until='domcontentloaded')
-        panel=page.locator('.fy-pick-review').first
-        panel.locator('details.fy-pick-review-detail > summary').first.click()
-        date=panel.get_by_label('冻结名单日期')
-        expect(date).to_be_visible()
-        expect(date).not_to_have_value('')
-        if date.input_value()!=day:date.fill(day)
+        receipt={}
+        if open_review is None:
+            page.goto(base+'/nova/index.html#/assets/daily-review',wait_until='domcontentloaded')
+            panel=page.locator('.fy-pick-review').first
+            panel.locator('details.fy-pick-review-detail > summary').first.click()
+            date=panel.get_by_label('冻结名单日期')
+            expect(date).to_be_visible()
+            expect(date).not_to_have_value('')
+            if date.input_value()!=day:date.fill(day)
+        else:
+            panel,receipt=open_review(page,base,w,day,reviewed,records,signals)
         checked=[]
         for name in dict.fromkeys(x[0] for x in signals.values()):
             selector=panel.locator('[data-producer-summary="'+name+'"]')
             expect(selector).to_contain_text('信号版本 '+str(sum(v[0]==name for v in signals.values())))
-            expect(panel).to_contain_text('扫描覆盖不完整，入选总数未知')
+            if open_review is None:expect(panel).to_contain_text('扫描覆盖不完整，入选总数未知')
             panel.get_by_label('独立发布策略筛选').select_option(name)
             for key,(producer,symbol) in signals.items():
                 if producer!=name:continue
@@ -73,7 +77,12 @@ def verify(browser,base,password,root):
                     expect(win).to_contain_text('原价变动未知')
                 checked.append(key)
         assert set(checked)==set(signals)
-        result.append(dict(width=w,versions=len(checked),windows=len(checked)*5))
+        if open_review is not None:
+            page.locator('#reviewDay').fill('2026-12-24')
+            expect(panel.locator('[data-producer-signal]')).to_have_count(0)
+            expect(page.locator('#cardData-C37')).not_to_contain_text('信号版本 '+str(len(checked)))
+            receipt.update(dateInvalidated=True,checked=checked)
+        result.append(dict(width=w,versions=len(checked),windows=len(checked)*5,**receipt))
         page.close()
     for k,digest in index['files'].items():
         assert hashlib.sha256((data/k).read_bytes()).hexdigest()==digest

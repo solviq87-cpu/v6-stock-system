@@ -1,0 +1,91 @@
+{
+  "sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "tree": "f7f39e572b82c1a704ebe6cf3d9b2889c04fbf0a",
+  "runs": [
+    {
+      "conclusion": "success",
+      "head_sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51902872388",
+      "id": 51902872388,
+      "name": "V6 PR Commit Coverage"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51902872379",
+      "id": 51902872379,
+      "name": "V6 Release Gate Quiescence Guard"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51902872385",
+      "id": 51902872385,
+      "name": "V6 Windows One-Click Desktop"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51902872416",
+      "id": 51902872416,
+      "name": "V6 UI Browser Geometry"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51902872378",
+      "id": 51902872378,
+      "name": "V6 CI"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51902866968",
+      "id": 51902866968,
+      "name": "WB129 Full Regression Reverify"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51902866964",
+      "id": 51902866964,
+      "name": "V6 Release Gate Quiescence Guard"
+    },
+    {
+      "conclusion": "success",
+      "head_sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+      "html_url": "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/51902866958",
+      "id": 51902866958,
+      "name": "V6 Per-Commit Smoke"
+    }
+  ],
+  "receipts": [
+    {
+      "run": 51902872378,
+      "kind": "backend",
+      "identity": "f7f39e572b82c1a704ebe6cf3d9b2889c04fbf0a",
+      "level": "L4",
+      "source": "d2c78e660e2008cc0f727c36d24c1fdbec9ce0d9",
+      "sha256": "3285241b5a871748976975d936878507123ae0c83b2d42862362f950613faaff"
+    },
+    {
+      "run": 51902872416,
+      "kind": "browser",
+      "identity": "f7f39e572b82c1a704ebe6cf3d9b2889c04fbf0a",
+      "level": "L4",
+      "source": "d2c78e660e2008cc0f727c36d24c1fdbec9ce0d9",
+      "sha256": "d9474d9d7cdc2922bab34e3ff89a1294cdaec1b5971304094cde8c632b641a55"
+    }
+  ],
+  "WB129": {
+    "pass": 197,
+    "fail": 0,
+    "skipped": 0
+  },
+  "files": 21,
+  "excluded": [
+    "draft preflight and non-L4 incremental steps on backend",
+    "merge-history job only for previous SHA reuse"
+  ],
+  "production": false
+}
