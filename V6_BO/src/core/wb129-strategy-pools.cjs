@@ -68,8 +68,8 @@ const REAL_MODULES = Object.freeze([
 
 const VALIDATION = 'docs/validation';
 const MAIN_BOARD = /^(?:60[0-9]{4}|00[0-3][0-9]{3})$/;
-const CAP_MIN_CNY = 50e8;   // 用户主筛：总市值 50 亿元
-const CAP_MAX_CNY = 150e8;  // 用户主筛：总市值 150 亿元
+const CAP_MIN_CNY = 50e8;   // 总市值偏好下沿，不限制入选
+const CAP_MAX_CNY = 300e8;  // 总市值偏好上沿，不限制入选
 const CLUSTERS = Object.freeze([
   '进攻', '防御', '市场强弱', '板块联动', '评分', '独立信息簇', '正证', '反证', '失效位',
 ]);
@@ -339,9 +339,9 @@ function verifyFourteenConditions(root, ctx) {
     userMainScreen: {
       declaredFirstRule: first?.name ?? null,
       declaredBasis: '流通市值 50–100 亿元（原十四条件①）',
-      requiredBasis: '沪深主板总市值 50–150 亿元（执行书阶段⑤/第四节第7项）',
+      requiredBasis: '沪深主板总市值 50–300 亿元偏好（区间外保留）',
       sameBasis: false,
-      resolution: '口径不同，不得拿十四条件①的流通市值命中冒充用户主筛总市值 50–150 亿元已闭合',
+      resolution: '口径不同，不得拿十四条件①的流通市值命中冒充用户主筛总市值 50–300 亿元偏好（区间外保留）已闭合',
     },
     formallyPromoted: 0 };
 }
@@ -566,15 +566,16 @@ function admitSignal(input = {}, ctx) {
 }
 
 // ---------------------------------------------------------------------------
-// 7. 用户主筛：沪深主板 / 总市值 50–150 亿元 / 趋势向上 / 不追高 / 整体风险优先
+// 7. 用户主筛：沪深主板 / 总市值 50–300 亿元偏好（区间外保留） / 趋势向上 / 不追高 / 整体风险优先
 // ---------------------------------------------------------------------------
 function verifyMainScreenUniverse(rows = [], options = {}) {
   const out = { admitted: [], rejected: [], unknown: [],
-    capBasis: { minCny: CAP_MIN_CNY, maxCny: CAP_MAX_CNY, unit: 'CNY', field: 'totalMarketCapCny（总市值）' },
+    capBasis: { hardFilter: false, preferredMinCny: CAP_MIN_CNY, preferredMaxCny: CAP_MAX_CNY, unit: 'CNY', field: 'totalMarketCapCny（总市值）' },
     boardBasis: '沪深主板 60/000/001/002/003 开头；排除创业板 30、科创板 68、北交所 8/4/92',
     rules: ['趋势向上需真实趋势输入', '不追高需真实涨幅/距高点输入', '整体风险否决优先于评分'],
     formallyPromoted: 0, canTrade: false };
   const list = Array.isArray(rows) ? rows : [];
+  const asOf = options.asOf === undefined ? Date.now() : options.asOf;
   for (const row of list) {
     const reasons = [], unknown = [];
     const code = typeof row.code === 'string' ? row.code.trim() : '';
@@ -582,7 +583,11 @@ function verifyMainScreenUniverse(rows = [], options = {}) {
     const cap = row.totalMarketCapCny;
     if (typeof cap !== 'number' || !Number.isFinite(cap) || cap <= 0) unknown.push('缺合法总市值（元）真实来源');
     else if (typeof row.capSource !== 'string' || !row.capSource.trim() || !Number.isSafeInteger(row.capKnownAt)) unknown.push('总市值缺合法来源或首次可知时点');
-    else if (cap < CAP_MIN_CNY || cap > CAP_MAX_CNY) reasons.push('总市值不在 50–150 亿元');
+    else if (!Number.isSafeInteger(asOf) || asOf <= 0 || asOf > Date.now() ||
+      row.capKnownAt <= 0 || row.capKnownAt > asOf || (row.capUnit != null && row.capUnit !== 'CNY') ||
+      row.capConflict === true) unknown.push('总市值时点或单位存在冲突');
+    // Preserve the evidence gate. The preference cannot reject, approve or change a score.
+    const preferredTotalCap = unknown.length ? null : cap >= CAP_MIN_CNY && cap <= CAP_MAX_CNY;
     const trend = row.trendScore;
     if (typeof trend !== 'number' || !Number.isFinite(trend) || typeof row.trendSource !== 'string' || !row.trendSource.trim()) unknown.push('缺趋势向上真实输入与来源');
     else if (trend < (options.minTrendScore ?? 55)) reasons.push('趋势未向上');
@@ -597,7 +602,7 @@ function verifyMainScreenUniverse(rows = [], options = {}) {
     if (!risk.pass) reasons.push('风险否决优先:' + risk.reasons.join('|'));
     const score = typeof row.finalScore === 'number' && Number.isFinite(row.finalScore) ? row.finalScore : null;
     const verdict = { code, identity: row.identity ?? null, riskPass: risk.pass,
-      riskReasons: risk.reasons, score, capCny: typeof cap === 'number' && Number.isFinite(cap) ? cap : null };
+      riskReasons: risk.reasons, score, preferredTotalCap, capCny: preferredTotalCap === null ? null : cap };
     if (unknown.length) { verdict.status = 'unknown-缺合法来源不得补假值'; verdict.unknown = unknown; out.unknown.push(verdict); }
     else if (reasons.length) { verdict.status = 'rejected'; verdict.reasons = reasons; out.rejected.push(verdict); }
     else out.admitted.push(verdict);
@@ -808,7 +813,7 @@ function buildStrategyPoolsVerification(root, options = {}) {
   const riskVeto = verifyRiskVetoOnHighScore(null, c);
   const events = verifyEventLifecycle(null, c);
   const openSource = verifyOpenSourceReuse(null, c);
-  const mainScreen = verifyMainScreenUniverse(options.mainScreenRows || []);
+  const mainScreen = verifyMainScreenUniverse(options.mainScreenRows || [], { asOf: options.asOf });
   return {
     schemaVersion: 1, mode: 'wb129-stage57-strategy-pools-real-consumer-verification',
     title: 'WB-129 六形态/十四条件/36规则/22池真实消费者与真实输入核证',
@@ -825,7 +830,7 @@ function buildStrategyPoolsVerification(root, options = {}) {
     a3: { componentVersions, riskVeto, events },
     openSource,
     unresolvedRealConditions: [
-      '用户主筛「沪深主板总市值 50–150 亿元」无落盘真实总市值 PIT 字段；十四条件①为流通市值 50–100 亿元，口径不同，不能冒充',
+      '用户主筛「沪深主板总市值 50–300 亿元偏好（区间外保留）」无落盘真实总市值 PIT 字段；十四条件①为流通市值 50–100 亿元，口径不同，不能冒充',
       '36 规则未取得逐规则同股同日真实 evaluations/checks 回包，逐项仍标需真实数据；research_candidate 不升级正式 hit',
       '板块联动/竞价/龙虎榜等十四条件仍有大量 unknown（如条件5 510/510 未知），缺合法来源不得补假值',
       '六形态中均线粘合在 c22 真实回测 signals=0、unknownDays=1440，无真实输入，不宣称命中',

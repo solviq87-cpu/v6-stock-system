@@ -34,7 +34,7 @@ const rate=(numerator,denominator)=>denominator?format(numerator/denominator*100
 // 封单占流通市值的只读描述性比值：与凤凰交接的 sealRatio = fund/ltsz*100 同口径。
 // 仅当同源两项观测均为有限数且流通市值为正、比值落在 0~100% 时才计算；
 // 缺失、非法或口径不明一律返回 null，不补零、不拿成交额或总市值代入。
-// 总市值筛选口径（沪深主板 50 至 150 亿元）是另一条独立口径，不与流通市值混用。
+// 总市值偏好（沪深主板 50 至 300 亿元）是另一条独立口径，不与流通市值混用。
 export function sealFloatCapRatioPct(row){
  const cap=row?.floatCap,seal=row?.sealAmount;
  if(!finite(cap)||cap<=0||!finite(seal)||seal<0)return null;
@@ -45,13 +45,19 @@ export function sealFloatCapFacts(row){
  const ratio=sealFloatCapRatioPct(row);
  return [['流通市值',money(row?.floatCap)],['封单 / 流通市值',ratio==null?'—':format(ratio,2)+'%']];
 }
-const SEAL_FLOAT_CAP_NOTE='封单 / 流通市值为只读描述性比值，只使用流通市值口径；本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不与流通市值混用；不等于可成交性、收益或风险认证。';
+const SEAL_FLOAT_CAP_NOTE='封单 / 流通市值为只读描述性比值，只使用流通市值口径；沪深主板总市值偏好 50 至 300 亿元，区间外不因此剔除，不与流通市值混用；不等于可成交性、收益或风险认证。';
 // 同一东财四池响应的 tshare（总市值）与 ltsz（流通市值）是两条独立口径。
 // 仅当总市值同源观测为有限正数时才回显；缺失、非法、零或负一律不补零、不拿流通市值代入。
 export function totalCapFacts(row){
  return finite(row?.totalCap)&&row.totalCap>0?[['总市值',money(row.totalCap)]]:[];
 }
-const TOTAL_CAP_NOTE='总市值来自同一东财四池响应的 tshare；封单 / 流通市值仍只使用 ltsz 口径，本人筛选总市值口径仍为沪深主板 50 至 150 亿元，两者不混用；只读描述，不等于可成交性、收益或风险认证。';
+// The sealed archive supplies totalCapCny. Display only, never sort or filter the original population.
+export function capPreferenceFacts(row){
+ const v=row?.totalCap;
+ if(typeof row?.code!=='string'||!/^(?:60[0-9]{4}|00[0-3][0-9]{3})$/.test(row.code)||!finite(v)||v<=0)return [];
+ return [['总市值偏好',v>=50e8&&v<=300e8?'在偏好区间内 · 仅标注':'偏好区间外 · 不排除']];
+}
+const TOTAL_CAP_NOTE='总市值来自同一东财四池响应的 tshare；封单 / 流通市值仍只使用 ltsz 口径，沪深主板总市值偏好 50 至 300 亿元，区间外不因此剔除，两者不混用；只读描述，不等于可成交性、收益或风险认证。';
 // Read-only presentation: refreshing only re-reads review archives. Broker
 // arrival has no receipt in this system and is outside this page's scope,
 // so it stays unknown and is never replaced by review records.
@@ -429,7 +435,7 @@ export function renderCloseReview(ctx,additional){
    h('dl',{class:'fy-close-facts'},[
     ['连板高度',levelName(chosen.level)],['首次封板',chosen.firstSeal||'—'],['最后封板',chosen.lastSeal||'—'],
     ['开板次数',count(chosen.breakCount,' 次')],['换手率',finite(chosen.turnover)?format(chosen.turnover,2)+'%':'—'],
-    ['成交额',money(chosen.amount)],['封单金额',money(chosen.sealAmount)],...sealFloatCapFacts(chosen),...totalCapFacts(chosen),
+    ['成交额',money(chosen.amount)],['封单金额',money(chosen.sealAmount)],...sealFloatCapFacts(chosen),...totalCapFacts(chosen),...capPreferenceFacts(chosen),
     ['主力净额',money(chosen.mainInflow)]
    ].filter(([,value])=>value!=='—').map(([label,value])=>h('div',{},h('dt',{},label),h('dd',{},value)))),
    chosen.flowSource&&h('small',{class:'fy-muted'},chosen.flowSource+' · '+report.day),
