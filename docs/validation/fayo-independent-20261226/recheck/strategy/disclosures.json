@@ -1,0 +1,740 @@
+{
+  "verified": 6,
+  "szse": [
+    {
+      "symbol": "300750",
+      "recordDate": "2026-04-21",
+      "exDate": "2026-04-22",
+      "directoryDay": "2026-04-15",
+      "announcementId": 1225107879,
+      "directory": {
+        "url": "https://www.szse.cn/api/disc/announcement/annList",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": {
+          "pageSize": 50,
+          "pageNum": 1,
+          "stock": [
+            "300750"
+          ],
+          "channelCode": [
+            "listedNotice_disc"
+          ],
+          "plateCode": [
+            "11",
+            "16"
+          ],
+          "seDate": [
+            "2026-04-08",
+            "2026-04-22"
+          ]
+        },
+        "start": "2026-12-26T13:42:01.572456+00:00",
+        "knownAt": "2026-12-26T13:42:07.750832+00:00",
+        "http": "200",
+        "bytes": 6406,
+        "sha256": "da8b07a4b31e262b11cceb2b631eec4a297fa963a6053ae42e7a32b560502cbb"
+      },
+      "attachment": {
+        "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-04-15/a033b72d-34e0-4757-9056-3e415ac30fb9.PDF",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": null,
+        "start": "2026-12-26T13:42:09.054130+00:00",
+        "knownAt": "2026-12-26T13:42:12.976674+00:00",
+        "http": "200",
+        "bytes": 152931,
+        "sha256": "3fc437d1dd558cb4455616960a9866905567ee0fda414a0d45d56236c8fbb6e2"
+      },
+      "documentTextSha256": "d5ea00635b20f508413eacb806c9f7cbf56cd29252636d29f2c41e49dd187ac1",
+      "checks": [
+        "code",
+        "record date",
+        "ex date",
+        "distribution declaration",
+        "reconciled reference change to nearest fen"
+      ],
+      "releaseMinute": null,
+      "providerVsFiling": "material difference, use official filing only",
+      "cashPerTenDifferenceOfficialMinusTencent": "21.780"
+    },
+    {
+      "symbol": "000001",
+      "recordDate": "2026-06-11",
+      "exDate": "2026-06-12",
+      "directoryDay": "2026-06-05",
+      "announcementId": 1225352449,
+      "directory": {
+        "url": "https://www.szse.cn/api/disc/announcement/annList",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": {
+          "pageSize": 50,
+          "pageNum": 1,
+          "stock": [
+            "000001"
+          ],
+          "channelCode": [
+            "listedNotice_disc"
+          ],
+          "plateCode": [
+            "11",
+            "16"
+          ],
+          "seDate": [
+            "2026-05-29",
+            "2026-06-12"
+          ]
+        },
+        "start": "2026-12-26T13:39:34.678118+00:00",
+        "knownAt": "2026-12-26T13:39:35.376049+00:00",
+        "http": "200",
+        "bytes": 520,
+        "sha256": "0f00b733e8ca0cfc6ff606af8fccce0d74cbdfdf2cbd58537dea0b0f56fca1e9"
+      },
+      "attachment": {
+        "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-06-05/bde1eece-e914-4a31-a51d-5de619feb208.PDF",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": null,
+        "start": "2026-12-26T13:39:36.704523+00:00",
+        "knownAt": "2026-12-26T13:39:37.503960+00:00",
+        "http": "200",
+        "bytes": 139278,
+        "sha256": "8e9d5facebfd8c46e049f0e6b0839e2be31ef292a5e3db903591fc08be9af5b8"
+      },
+      "documentTextSha256": "71610b33a7169becdb96a9fb776258c53c11e2546bef6480e0677469bc7f0e05",
+      "checks": [
+        "code",
+        "record date",
+        "ex date",
+        "distribution declaration",
+        "reconciled reference change to nearest fen"
+      ],
+      "releaseMinute": null,
+      "providerVsFiling": "aligned",
+      "cashPerTenDifferenceOfficialMinusTencent": "0.00"
+    },
+    {
+      "symbol": "000858",
+      "recordDate": "2026-07-15",
+      "exDate": "2026-07-16",
+      "directoryDay": "2026-07-10",
+      "announcementId": 1225417855,
+      "directory": {
+        "url": "https://www.szse.cn/api/disc/announcement/annList",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": {
+          "pageSize": 50,
+          "pageNum": 1,
+          "stock": [
+            "000858"
+          ],
+          "channelCode": [
+            "listedNotice_disc"
+          ],
+          "plateCode": [
+            "11",
+            "16"
+          ],
+          "seDate": [
+            "2026-07-02",
+            "2026-07-16"
+          ]
+        },
+        "start": "2026-12-26T13:39:38.805515+00:00",
+        "knownAt": "2026-12-26T13:39:39.123297+00:00",
+        "http": "200",
+        "bytes": 2013,
+        "sha256": "e7356c4c30abdd2eedbd0aa221a09a0d48701e111e90fda412569e1fbf029b44"
+      },
+      "attachment": {
+        "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-07-10/469435ce-3d6d-4b42-8691-75b03f142f90.PDF",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": null,
+        "start": "2026-12-26T13:42:23.466804+00:00",
+        "knownAt": "2026-12-26T13:42:28.758225+00:00",
+        "http": "200",
+        "bytes": 86291,
+        "sha256": "ea25b37738e9ce788b9e9d163552ca3b133dca5b40ba4c82c2360b6e15fc17a8"
+      },
+      "documentTextSha256": "b52b20144beae0ed984de28ff2e4ec3393965ed37d3363486180363d9d62e443",
+      "checks": [
+        "code",
+        "record date",
+        "ex date",
+        "distribution declaration",
+        "reconciled reference change to nearest fen"
+      ],
+      "releaseMinute": null,
+      "providerVsFiling": "minor rounding",
+      "cashPerTenDifferenceOfficialMinusTencent": "-0.000048"
+    },
+    {
+      "symbol": "002594",
+      "recordDate": "2026-07-30",
+      "exDate": "2026-07-31",
+      "directoryDay": "2026-07-24",
+      "announcementId": 1225438683,
+      "directory": {
+        "url": "https://www.szse.cn/api/disc/announcement/annList",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": {
+          "pageSize": 50,
+          "pageNum": 1,
+          "stock": [
+            "002594"
+          ],
+          "channelCode": [
+            "listedNotice_disc"
+          ],
+          "plateCode": [
+            "11",
+            "16"
+          ],
+          "seDate": [
+            "2026-07-17",
+            "2026-07-31"
+          ]
+        },
+        "start": "2026-12-26T13:33:20.714355+00:00",
+        "knownAt": "2026-12-26T13:33:21.177025+00:00",
+        "http": "200",
+        "bytes": 510,
+        "sha256": "2ecbb187afa56554508d7c2b1d9c333bb0f37f5806e47b8c0513162017881099"
+      },
+      "attachment": {
+        "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-07-24/39a39d44-7007-489a-ae4e-bc77b021952d.PDF",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": null,
+        "start": "2026-12-26T13:33:22.483076+00:00",
+        "knownAt": "2026-12-26T13:33:23.264691+00:00",
+        "http": "200",
+        "bytes": 82618,
+        "sha256": "dc9b4d9d3a6f28d7ca966aa33d1d0060bc19afb3f76786721abd88ffdb2df80f"
+      },
+      "documentTextSha256": "3df02fa7488d4db142b5ff192ed0ab5f3f18e6fe15aea9cf43e5ab6cc847a3d0",
+      "checks": [
+        "code",
+        "record date",
+        "ex date",
+        "distribution declaration",
+        "reconciled reference change to nearest fen"
+      ],
+      "releaseMinute": null,
+      "providerVsFiling": "aligned",
+      "cashPerTenDifferenceOfficialMinusTencent": "0.000"
+    },
+    {
+      "symbol": "300750",
+      "recordDate": "2026-08-07",
+      "exDate": "2026-08-10",
+      "directoryDay": "2026-08-04",
+      "announcementId": 1225456175,
+      "directory": {
+        "url": "https://www.szse.cn/api/disc/announcement/annList",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": {
+          "pageSize": 50,
+          "pageNum": 1,
+          "stock": [
+            "300750"
+          ],
+          "channelCode": [
+            "listedNotice_disc"
+          ],
+          "plateCode": [
+            "11",
+            "16"
+          ],
+          "seDate": [
+            "2026-07-27",
+            "2026-08-10"
+          ]
+        },
+        "start": "2026-12-26T13:33:19.126659+00:00",
+        "knownAt": "2026-12-26T13:33:19.412353+00:00",
+        "http": "200",
+        "bytes": 2149,
+        "sha256": "d2345a7656036fa0fba75df777ac030040f8531ff0c876f7fa41e99cdccd305d"
+      },
+      "attachment": {
+        "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-04/86fab3d4-f48e-43fd-a5ca-faf2ed80ad9d.PDF",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": null,
+        "start": "2026-12-26T13:34:21.318326+00:00",
+        "knownAt": "2026-12-26T13:34:25.373410+00:00",
+        "http": "200",
+        "bytes": 155504,
+        "sha256": "42196742c9fc92cceeb9ec23246c2cd7855189235e801908ee89b3a08cc94c59"
+      },
+      "documentTextSha256": "fb7bf4acda4d297be83269a50784c5b43645dc0daacf33109aee9fd8fe14091c",
+      "checks": [
+        "code",
+        "record date",
+        "ex date",
+        "distribution declaration",
+        "reconciled reference change to nearest fen"
+      ],
+      "releaseMinute": null,
+      "providerVsFiling": "aligned",
+      "cashPerTenDifferenceOfficialMinusTencent": "0.000"
+    },
+    {
+      "symbol": "000001",
+      "recordDate": "2026-09-23",
+      "exDate": "2026-09-24",
+      "directoryDay": "2026-09-17",
+      "announcementId": 1225568476,
+      "directory": {
+        "url": "https://www.szse.cn/api/disc/announcement/annList",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": {
+          "pageSize": 50,
+          "pageNum": 1,
+          "stock": [
+            "000001"
+          ],
+          "channelCode": [
+            "listedNotice_disc"
+          ],
+          "plateCode": [
+            "11",
+            "16"
+          ],
+          "seDate": [
+            "2026-09-10",
+            "2026-09-24"
+          ]
+        },
+        "start": "2026-12-26T13:32:05.703155+00:00",
+        "knownAt": "2026-12-26T13:32:06.027497+00:00",
+        "http": "200",
+        "bytes": 1542,
+        "sha256": "ab07ed0a446b13be7c0ba0da53f9218901048f15b20ddf5a152085c06e753691"
+      },
+      "attachment": {
+        "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-09-17/4a85465f-ee68-4948-8e59-80585d049dbc.PDF",
+        "referer": "https://www.szse.cn/disclosure/listed/notice/index.html",
+        "post": null,
+        "start": "2026-12-26T13:32:07.379506+00:00",
+        "knownAt": "2026-12-26T13:32:08.133397+00:00",
+        "http": "200",
+        "bytes": 153289,
+        "sha256": "cf4f9d00ef78fcdc70d69a124709973e78913fc477d87094afb8c0cac3b33457"
+      },
+      "documentTextSha256": "e1d9d936e63eac2b964a8329a4e10117667827bbcf9ec0bb224b3569294c591a",
+      "checks": [
+        "code",
+        "record date",
+        "ex date",
+        "distribution declaration",
+        "reconciled reference change to nearest fen"
+      ],
+      "releaseMinute": null,
+      "providerVsFiling": "aligned",
+      "cashPerTenDifferenceOfficialMinusTencent": "0.000"
+    }
+  ],
+  "sseDirectories": [
+    {
+      "symbol": "600519",
+      "exDayBeingChecked": "2026-06-26",
+      "receipt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-12&endDate=2026-06-26&productId=600519&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:38:48.934446+00:00",
+        "knownAt": "2026-12-26T13:39:19.188662+00:00",
+        "http": "200",
+        "bytes": 18259,
+        "sha256": "65dd9405263fbca8e98c5a258dd3c6efd81de3d4b71ab4c9830d622a854d7980"
+      },
+      "catalogueTitlesOnly": 1,
+      "dates": [
+        "2026-06-22"
+      ],
+      "bodyVerified": false
+    },
+    {
+      "symbol": "600011",
+      "exDayBeingChecked": "2026-07-03",
+      "receipt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-19&endDate=2026-07-03&productId=600011&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:38:20.948064+00:00",
+        "knownAt": "2026-12-26T13:38:47.631428+00:00",
+        "http": "200",
+        "bytes": 8097,
+        "sha256": "b1a45aa154bfbd276ee3bd8af3dca46c375373e806614f57cae26732fa6adc0c"
+      },
+      "catalogueTitlesOnly": 1,
+      "dates": [
+        "2026-06-25"
+      ],
+      "bodyVerified": false
+    },
+    {
+      "symbol": "600000",
+      "exDayBeingChecked": "2026-07-16",
+      "receipt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-07-02&endDate=2026-07-16&productId=600000&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:36:36.104175+00:00",
+        "knownAt": "2026-12-26T13:37:04.235522+00:00",
+        "http": "200",
+        "bytes": 3133,
+        "sha256": "9c1a19b10abd0c91328eed057a966a6c9057592586b419a4fb3144701e7eb532"
+      },
+      "catalogueTitlesOnly": 1,
+      "dates": [
+        "2026-07-10"
+      ],
+      "bodyVerified": false
+    },
+    {
+      "symbol": "601899",
+      "exDayBeingChecked": "2026-08-21",
+      "receipt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-08-07&endDate=2026-08-21&productId=601899&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:32:09.438510+00:00",
+        "knownAt": "2026-12-26T13:32:24.843968+00:00",
+        "http": "200",
+        "bytes": 8321,
+        "sha256": "0427062393a96b26ac97d2dd049f4dec5436223bd8418a49b749257bd00fe270"
+      },
+      "catalogueTitlesOnly": 1,
+      "dates": [
+        "2026-08-13"
+      ],
+      "bodyVerified": false
+    },
+    {
+      "symbol": "601857",
+      "exDayBeingChecked": "2026-09-16",
+      "receipt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-09-02&endDate=2026-09-16&productId=601857&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:32:57.400417+00:00",
+        "knownAt": "2026-12-26T13:33:16.126147+00:00",
+        "http": "200",
+        "bytes": 3141,
+        "sha256": "5dd5533750f34b2489c0c9ad1a4759724440232be12576034c5f2632c1139ee1"
+      },
+      "catalogueTitlesOnly": 1,
+      "dates": [
+        "2026-09-08"
+      ],
+      "bodyVerified": false
+    },
+    {
+      "symbol": "600028",
+      "exDayBeingChecked": "2026-09-30",
+      "receipt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-09-16&endDate=2026-09-30&productId=600028&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:32:52.248741+00:00",
+        "knownAt": "2026-12-26T13:32:54.266694+00:00",
+        "http": "200",
+        "bytes": 25484,
+        "sha256": "fba44ffd686841b110171d017699a8f8272475b5c97c53e0e4a71e83924d9045"
+      },
+      "catalogueTitlesOnly": 1,
+      "dates": [
+        "2026-09-23"
+      ],
+      "bodyVerified": false
+    },
+    {
+      "symbol": "600519",
+      "exDayBeingChecked": "2026-12-18",
+      "receipt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-12-07&endDate=2026-12-18&productId=600519&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:35:16.622654+00:00",
+        "knownAt": "2026-12-26T13:35:36.781218+00:00",
+        "http": "200",
+        "bytes": 3073,
+        "sha256": "b1471efaa908f04074fa975e8fd2fad39eef65c4837c896ca2bba48bb87b29ea"
+      },
+      "catalogueTitlesOnly": 1,
+      "dates": [
+        "2026-12-12"
+      ],
+      "bodyVerified": false
+    }
+  ],
+  "unavailableReceipts": [
+    {
+      "symbol": "601318",
+      "exDayBeingChecked": "2026-06-10",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-05-27&endDate=2026-06-10&productId=601318&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:39:20.499493+00:00",
+        "knownAt": "2026-12-26T13:39:23.189232+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "ecb9bd218d653ba6290cf4ad3f2fd393b00b5e4b3f6acc7c73cbe4d02c6d306e"
+      }
+    },
+    {
+      "symbol": "600030",
+      "exDayBeingChecked": "2026-06-10",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-05-27&endDate=2026-06-10&productId=600030&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:41:48.406495+00:00",
+        "knownAt": "2026-12-26T13:42:00.267892+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "8eff9cd7d52ca1a502b53066274ba10379bf9f437af663cf823052b6663257af"
+      }
+    },
+    {
+      "symbol": "600028",
+      "exDayBeingChecked": "2026-06-17",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-03&endDate=2026-06-17&productId=600028&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:40:41.751224+00:00",
+        "knownAt": "2026-12-26T13:41:13.774432+00:00",
+        "http": "000",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "symbol": "600008",
+      "exDayBeingChecked": "2026-06-18",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-04&endDate=2026-06-18&productId=600008&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:37:38.866668+00:00",
+        "knownAt": "2026-12-26T13:38:10.893947+00:00",
+        "http": "000",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "symbol": "600007",
+      "exDayBeingChecked": "2026-06-26",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-12&endDate=2026-06-26&productId=600007&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:37:05.541556+00:00",
+        "knownAt": "2026-12-26T13:37:37.564300+00:00",
+        "http": "000",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "symbol": "601899",
+      "exDayBeingChecked": "2026-06-26",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-12&endDate=2026-06-26&productId=601899&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:39:40.424724+00:00",
+        "knownAt": "2026-12-26T13:40:12.230979+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "c00f6ee040843506e574e774eb39f9cf62633a25168b06029a5743b721c32bf6"
+      }
+    },
+    {
+      "symbol": "601857",
+      "exDayBeingChecked": "2026-06-26",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-12&endDate=2026-06-26&productId=601857&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:41:15.077349+00:00",
+        "knownAt": "2026-12-26T13:41:47.102464+00:00",
+        "http": "000",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "symbol": "600009",
+      "exDayBeingChecked": "2026-07-01",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-17&endDate=2026-07-01&productId=600009&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:38:12.197136+00:00",
+        "knownAt": "2026-12-26T13:38:19.644746+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "b38acb038e01604fcdecdea44eaf5d9490040455225a0f8db972509c873d7a2a"
+      }
+    },
+    {
+      "symbol": "600036",
+      "exDayBeingChecked": "2026-07-10",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-26&endDate=2026-07-10&productId=600036&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:39:24.492322+00:00",
+        "knownAt": "2026-12-26T13:39:33.374707+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "3e2a0d7b9f3b9499f16a645bb5d02455093b347f1b567e0f41f6b3a4ab3f3a3e"
+      }
+    },
+    {
+      "symbol": "601988",
+      "exDayBeingChecked": "2026-07-10",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-06-26&endDate=2026-07-10&productId=601988&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:40:13.533622+00:00",
+        "knownAt": "2026-12-26T13:40:40.449878+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "a8bb18320af69894e1b13a3ff16f191e12db774d698f1037579da00746cd65c2"
+      }
+    },
+    {
+      "symbol": "600004",
+      "exDayBeingChecked": "2026-07-24",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-07-10&endDate=2026-07-24&productId=600004&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:30:56.852509+00:00",
+        "knownAt": "2026-12-26T13:31:16.871955+00:00",
+        "http": "000",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "symbol": "600004",
+      "exDayBeingChecked": "2026-07-24",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-07-13&endDate=2026-07-24&productId=600004&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:34:26.732741+00:00",
+        "knownAt": "2026-12-26T13:34:43.686230+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "47b84164b094a72940083de40e9d53a9f2e687ed3b17fc47a8f076807b981dc1"
+      }
+    },
+    {
+      "symbol": "601318",
+      "exDayBeingChecked": "2026-09-10",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-08-27&endDate=2026-09-10&productId=601318&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:31:44.305607+00:00",
+        "knownAt": "2026-12-26T13:32:04.394243+00:00",
+        "http": "000",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "symbol": "601318",
+      "exDayBeingChecked": "2026-09-10",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-08-30&endDate=2026-09-10&productId=601318&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:35:38.083351+00:00",
+        "knownAt": "2026-12-26T13:36:10.097936+00:00",
+        "http": "000",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "symbol": "600009",
+      "exDayBeingChecked": "2026-09-17",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-09-03&endDate=2026-09-17&productId=600009&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:31:18.178467+00:00",
+        "knownAt": "2026-12-26T13:31:27.219122+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "3323ee7c4ed4642ec081f22af28b8869a8bf819b39bc93603111549f1fa72d86"
+      }
+    },
+    {
+      "symbol": "600009",
+      "exDayBeingChecked": "2026-09-17",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-09-06&endDate=2026-09-17&productId=600009&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:34:44.995882+00:00",
+        "knownAt": "2026-12-26T13:35:15.321191+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "0a354276f8bb281ab23485be1c2bd6306b4c1a20fc26dad9878594272ffb6177"
+      }
+    },
+    {
+      "symbol": "601988",
+      "exDayBeingChecked": "2026-12-11",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-11-27&endDate=2026-12-11&productId=601988&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:32:30.928684+00:00",
+        "knownAt": "2026-12-26T13:32:50.945131+00:00",
+        "http": "000",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "symbol": "601988",
+      "exDayBeingChecked": "2026-12-11",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-11-30&endDate=2026-12-11&productId=601988&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:36:11.400566+00:00",
+        "knownAt": "2026-12-26T13:36:34.630373+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "175872686335e55fe953d01401c801f0a60f457575cedac55b970459c385ad67"
+      }
+    },
+    {
+      "symbol": "600519",
+      "exDayBeingChecked": "2026-12-18",
+      "attempt": {
+        "url": "https://query.sse.com.cn/security/stock/queryCompanyBulletin.do?isPagination=true&pageHelp.pageSize=15&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=1&securityType=0101%2C120100%2C020100%2C020200%2C120200&reportType2=&reportType=&beginDate=2026-12-04&endDate=2026-12-18&productId=600519&keyWord=&tradeType=&stockType=&_sseflag_=1",
+        "referer": "https://www.sse.com.cn/disclosure/listedinfo/announcement/",
+        "post": null,
+        "start": "2026-12-26T13:31:28.523289+00:00",
+        "knownAt": "2026-12-26T13:31:43.002285+00:00",
+        "http": "502",
+        "bytes": 1558,
+        "sha256": "26764b79defdf5bd9b5351aee039fe0a2195b6aaf5bb76b3c259f845ce2c0230"
+      }
+    }
+  ],
+  "caution": "Tencent annotations flag dates only. Reference discontinuities from Sohu are independent corroboration. No complete action audit or exact release time inferred. SSE public archive directory where received is metadata only; its static filing URL probe did not return a PDF, no challenge handling or continued static-body requests. No provider files included.",
+  "keyCase": "300750 on 2026-04-22 has a material cash discrepancy. The SZSE filing says 69.57 CNY per 10 and a reference deduction of 6.9065252 CNY per share. The supplementary quote annotation says 47.79 per 10. The 6.91 CNY observed basis break agrees with the filing to a tick. The 2026-08-10 deduction instead uses 1.4019358 CNY per share after the issuer denominator adjustment."
+}

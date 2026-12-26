@@ -1,0 +1,1054 @@
+{
+  "sha": "df505d385b2acaf270e7e244cb75f913d4cef42269d46a3edf7be0cbd04b36e4",
+  "proposed": "188a08cad79e76e0d206de5e3340ffaaae36644986fdea9d96c959bc71a6d2dd",
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "retained": [
+    "qlib_cord20",
+    "qlib_vsumd20",
+    "qlib_wvma20",
+    "qlib_sumd20"
+  ],
+  "base": {
+    "withCandidateFactor": {
+      "evaluatedDays": 368,
+      "omittedSelected": [],
+      "dailyHash": "4384d6b3ba962cd7de4b3e8fe1a87115627d8279b8acb96f44d26b1e7a24aa6e",
+      "grossArithmeticMeanPct": 0.021348
+    },
+    "withoutCandidateFactor": {
+      "evaluatedDays": 368,
+      "omittedSelected": [],
+      "dailyHash": "8a5d6e21ad0f14a22aace6bbad629e59370740c6793fa5abe1bf90da86237f7a",
+      "grossArithmeticMeanPct": 0.010484
+    }
+  },
+  "range": {
+    "withCandidateFactor": {
+      "training": 260,
+      "after": 108
+    },
+    "withoutCandidateFactor": {
+      "training": 260,
+      "after": 108
+    }
+  },
+  "untouchedCompleteData": true,
+  "route": "ablationNetGain variants only. Same original H1 training weights across all horizons. Conditional redaction of observed corporate action labels is a scenario check, not an assertion that the WB122 original dropped them. Original arithmetic figures remain full period descriptive, not out-of-sample.",
+  "control": {
+    "deleteFirst": {
+      "day": "2026-07-20",
+      "symbol": "600030",
+      "weight": 1,
+      "plain": -0.024297,
+      "actualAfterDeletion": -0.262733,
+      "proposedAfterDeletion": null
+    },
+    "deleteUnselected": {
+      "day": "2026-07-20",
+      "symbol": "600011",
+      "weight": 0,
+      "plain": -0.024297,
+      "actualAfterDeletion": -0.024297,
+      "proposedAfterDeletion": -0.024297
+    },
+    "tie": {
+      "day": "2026-07-20",
+      "tied": 24,
+      "weight": 0.125,
+      "deleted": "002594",
+      "before": 0.07508,
+      "proposed": null
+    },
+    "empty": {
+      "before": {
+        "days": 0,
+        "gross": 0,
+        "net": 0,
+        "mean": 0
+      },
+      "proposed": {
+        "days": 0,
+        "gross": null,
+        "net": null,
+        "mean": null
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "horizon": 1,
+      "interruptedLabels": 27,
+      "before": {
+        "withCandidateFactor": {
+          "evaluatedDays": 368,
+          "omittedSelected": [],
+          "dailyHash": "f240c867d42bbb6946a32364d56a907f793c0e291703cf18c4e053b835b3d7ae",
+          "grossArithmeticMeanPct": 0.032174
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 368,
+          "omittedSelected": [],
+          "dailyHash": "2ce14b706ffc0f49de6c3545f2cb8608fdca0a6ec998848fbbac6f3e436824c6",
+          "grossArithmeticMeanPct": 0.01771
+        }
+      },
+      "proposed": {
+        "withCandidateFactor": {
+          "evaluatedDays": 361,
+          "omittedSelected": [
+            "2026-06-30",
+            "2026-07-09",
+            "2026-07-30",
+            "2026-08-07",
+            "2026-09-15",
+            "2026-12-10",
+            "2026-12-17"
+          ],
+          "dailyHash": "73adc268bd58ef9f7e8f111bcdbbdc8b9141f2342bb4b0ff5cdd9fa403617980",
+          "grossArithmeticMeanPct": 0.018169
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 364,
+          "omittedSelected": [
+            "2026-07-09",
+            "2026-08-07",
+            "2026-12-10",
+            "2026-12-17"
+          ],
+          "dailyHash": "6ac4920e116790e6c30cf4543f4e193f236ae4e6a538204e89710f68dff0db72",
+          "grossArithmeticMeanPct": 0.011806
+        }
+      },
+      "comparison": {
+        "withCandidateFactor": {
+          "changed": 7,
+          "postSplit": 5,
+          "examples": [
+            {
+              "day": "2026-07-30",
+              "target": "2026-07-31",
+              "members": [
+                "600030",
+                "601899",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "002594",
+                  "weight": 1,
+                  "exDay": "2026-07-31"
+                }
+              ],
+              "originalAfterMask": 0.298021
+            },
+            {
+              "day": "2026-08-07",
+              "target": "2026-08-10",
+              "members": [
+                "300750",
+                "600006",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "300750",
+                  "weight": 1,
+                  "exDay": "2026-08-10"
+                }
+              ],
+              "originalAfterMask": 0.92685
+            },
+            {
+              "day": "2026-09-15",
+              "target": "2026-09-16",
+              "members": [
+                "600009",
+                "601857",
+                "000001"
+              ],
+              "excluded": [
+                {
+                  "symbol": "601857",
+                  "weight": 1,
+                  "exDay": "2026-09-16"
+                }
+              ],
+              "originalAfterMask": 1.110893
+            }
+          ]
+        },
+        "withoutCandidateFactor": {
+          "changed": 4,
+          "postSplit": 3,
+          "examples": [
+            {
+              "day": "2026-08-07",
+              "target": "2026-08-10",
+              "members": [
+                "300750",
+                "600006",
+                "688981"
+              ],
+              "excluded": [
+                {
+                  "symbol": "300750",
+                  "weight": 1,
+                  "exDay": "2026-08-10"
+                }
+              ],
+              "originalAfterMask": -0.151559
+            },
+            {
+              "day": "2026-12-10",
+              "target": "2026-12-11",
+              "members": [
+                "601988",
+                "600006",
+                "600884"
+              ],
+              "excluded": [
+                {
+                  "symbol": "601988",
+                  "weight": 1,
+                  "exDay": "2026-12-11"
+                }
+              ],
+              "originalAfterMask": 1.114635
+            },
+            {
+              "day": "2026-12-17",
+              "target": "2026-12-18",
+              "members": [
+                "601899",
+                "600519",
+                "600884"
+              ],
+              "excluded": [
+                {
+                  "symbol": "600519",
+                  "weight": 1,
+                  "exDay": "2026-12-18"
+                }
+              ],
+              "originalAfterMask": -0.367135
+            }
+          ]
+        }
+      }
+    },
+    {
+      "horizon": 3,
+      "interruptedLabels": 81,
+      "before": {
+        "withCandidateFactor": {
+          "evaluatedDays": 366,
+          "omittedSelected": [],
+          "dailyHash": "342c4d6a2b77028e38756b75d48140bbafa7f241751e1e3b696a9fae4655a766",
+          "grossArithmeticMeanPct": 0.109747
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 366,
+          "omittedSelected": [],
+          "dailyHash": "d701cc20d5c89d9da92a35a50f9426ca227637c75d87b2b27fe41083385f10fe",
+          "grossArithmeticMeanPct": 0.064355
+        }
+      },
+      "proposed": {
+        "withCandidateFactor": {
+          "evaluatedDays": 357,
+          "omittedSelected": [
+            "2026-06-30",
+            "2026-07-09",
+            "2026-07-30",
+            "2026-08-07",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-28",
+            "2026-12-10",
+            "2026-12-17"
+          ],
+          "dailyHash": "e759fd8133ab7faacd4a482792b39f4bd175ce91984935cd6be7f9ae6bf42c15",
+          "grossArithmeticMeanPct": 0.086402
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 360,
+          "omittedSelected": [
+            "2026-07-09",
+            "2026-08-07",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-12-10",
+            "2026-12-17"
+          ],
+          "dailyHash": "8c3ffa7bf20e192d3ddfaa7adf865babe4782bffd0e8f41ef4025a7dfdd16c74",
+          "grossArithmeticMeanPct": 0.037584
+        }
+      },
+      "comparison": {
+        "withCandidateFactor": {
+          "changed": 9,
+          "postSplit": 7,
+          "examples": [
+            {
+              "day": "2026-07-30",
+              "target": "2026-08-04",
+              "members": [
+                "600030",
+                "601899",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "002594",
+                  "weight": 1,
+                  "exDay": "2026-07-31"
+                }
+              ],
+              "originalAfterMask": -1.277913
+            },
+            {
+              "day": "2026-08-07",
+              "target": "2026-08-12",
+              "members": [
+                "300750",
+                "600006",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "300750",
+                  "weight": 1,
+                  "exDay": "2026-08-10"
+                }
+              ],
+              "originalAfterMask": 0.090512
+            },
+            {
+              "day": "2026-09-14",
+              "target": "2026-09-17",
+              "members": [
+                "600009",
+                "000001",
+                "600007"
+              ],
+              "excluded": [
+                {
+                  "symbol": "600009",
+                  "weight": 1,
+                  "exDay": "2026-09-17"
+                }
+              ],
+              "originalAfterMask": 0.48115
+            }
+          ]
+        },
+        "withoutCandidateFactor": {
+          "changed": 6,
+          "postSplit": 5,
+          "examples": [
+            {
+              "day": "2026-08-07",
+              "target": "2026-08-12",
+              "members": [
+                "300750",
+                "600006",
+                "688981"
+              ],
+              "excluded": [
+                {
+                  "symbol": "300750",
+                  "weight": 1,
+                  "exDay": "2026-08-10"
+                }
+              ],
+              "originalAfterMask": -0.191316
+            },
+            {
+              "day": "2026-09-14",
+              "target": "2026-09-17",
+              "members": [
+                "600009",
+                "600884",
+                "688981"
+              ],
+              "excluded": [
+                {
+                  "symbol": "600009",
+                  "weight": 1,
+                  "exDay": "2026-09-17"
+                }
+              ],
+              "originalAfterMask": 0.177445
+            },
+            {
+              "day": "2026-09-15",
+              "target": "2026-09-18",
+              "members": [
+                "600009",
+                "688981",
+                "600884"
+              ],
+              "excluded": [
+                {
+                  "symbol": "600009",
+                  "weight": 1,
+                  "exDay": "2026-09-17"
+                }
+              ],
+              "originalAfterMask": 5.353558
+            }
+          ]
+        }
+      }
+    },
+    {
+      "horizon": 5,
+      "interruptedLabels": 135,
+      "before": {
+        "withCandidateFactor": {
+          "evaluatedDays": 364,
+          "omittedSelected": [],
+          "dailyHash": "fdb5e8b2788b60be929111a07c5a61056a8d1569dbe65c30b214cf63a0cac34a",
+          "grossArithmeticMeanPct": 0.377032
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 364,
+          "omittedSelected": [],
+          "dailyHash": "821dd8126fff5da3538d5d38b6da0841b078581749cf48fe522dd7d5771b0d5b",
+          "grossArithmeticMeanPct": 0.183456
+        }
+      },
+      "proposed": {
+        "withCandidateFactor": {
+          "evaluatedDays": 346,
+          "omittedSelected": [
+            "2026-06-30",
+            "2026-07-09",
+            "2026-07-17",
+            "2026-07-24",
+            "2026-07-30",
+            "2026-08-07",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-17",
+            "2026-09-28",
+            "2026-12-04",
+            "2026-12-07",
+            "2026-12-10",
+            "2026-12-11",
+            "2026-12-14",
+            "2026-12-17"
+          ],
+          "dailyHash": "26e331abc168d9d192eed92fad1589616daf9afef924116d461c6ad8eda5c5b6",
+          "grossArithmeticMeanPct": 0.336056
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 349,
+          "omittedSelected": [
+            "2026-06-10",
+            "2026-07-06",
+            "2026-07-09",
+            "2026-07-17",
+            "2026-08-07",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-17",
+            "2026-12-04",
+            "2026-12-07",
+            "2026-12-10",
+            "2026-12-14",
+            "2026-12-17"
+          ],
+          "dailyHash": "db09ee559dc1d0b915bccece97db9bdd14a80eab66a768d98b7147e723dc94ff",
+          "grossArithmeticMeanPct": 0.126891
+        }
+      },
+      "comparison": {
+        "withCandidateFactor": {
+          "changed": 18,
+          "postSplit": 15,
+          "examples": [
+            {
+              "day": "2026-07-24",
+              "target": "2026-07-31",
+              "members": [
+                "600030",
+                "600007",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "002594",
+                  "weight": 1,
+                  "exDay": "2026-07-31"
+                }
+              ],
+              "originalAfterMask": 2.55171
+            },
+            {
+              "day": "2026-07-30",
+              "target": "2026-08-06",
+              "members": [
+                "600030",
+                "601899",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "002594",
+                  "weight": 1,
+                  "exDay": "2026-07-31"
+                }
+              ],
+              "originalAfterMask": 0.260932
+            },
+            {
+              "day": "2026-08-07",
+              "target": "2026-08-14",
+              "members": [
+                "300750",
+                "600006",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "300750",
+                  "weight": 1,
+                  "exDay": "2026-08-10"
+                }
+              ],
+              "originalAfterMask": -1.94967
+            }
+          ]
+        },
+        "withoutCandidateFactor": {
+          "changed": 15,
+          "postSplit": 11,
+          "examples": [
+            {
+              "day": "2026-08-07",
+              "target": "2026-08-14",
+              "members": [
+                "300750",
+                "600006",
+                "688981"
+              ],
+              "excluded": [
+                {
+                  "symbol": "300750",
+                  "weight": 1,
+                  "exDay": "2026-08-10"
+                }
+              ],
+              "originalAfterMask": -0.123502
+            },
+            {
+              "day": "2026-09-10",
+              "target": "2026-09-17",
+              "members": [
+                "600009",
+                "600884",
+                "688981"
+              ],
+              "excluded": [
+                {
+                  "symbol": "600009",
+                  "weight": 1,
+                  "exDay": "2026-09-17"
+                }
+              ],
+              "originalAfterMask": -2.885239
+            },
+            {
+              "day": "2026-09-11",
+              "target": "2026-09-18",
+              "members": [
+                "600009",
+                "600884",
+                "688981"
+              ],
+              "excluded": [
+                {
+                  "symbol": "600009",
+                  "weight": 1,
+                  "exDay": "2026-09-17"
+                }
+              ],
+              "originalAfterMask": 1.452442
+            }
+          ]
+        }
+      }
+    },
+    {
+      "horizon": 10,
+      "interruptedLabels": 266,
+      "before": {
+        "withCandidateFactor": {
+          "evaluatedDays": 359,
+          "omittedSelected": [],
+          "dailyHash": "5b81a5c4a2562784faf5af5cf7e4ff2ce2f912b10a3a207d224b6dc14773a283",
+          "grossArithmeticMeanPct": 0.519985
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 359,
+          "omittedSelected": [],
+          "dailyHash": "508a6c761db29d7e65776efce4495cbc211599f7bf20ad0eda3a66969af907d2",
+          "grossArithmeticMeanPct": 0.243497
+        }
+      },
+      "proposed": {
+        "withCandidateFactor": {
+          "evaluatedDays": 329,
+          "omittedSelected": [
+            "2026-04-09",
+            "2026-06-18",
+            "2026-06-26",
+            "2026-06-29",
+            "2026-06-30",
+            "2026-07-01",
+            "2026-07-09",
+            "2026-07-17",
+            "2026-07-20",
+            "2026-07-24",
+            "2026-07-30",
+            "2026-08-07",
+            "2026-09-08",
+            "2026-09-09",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-16",
+            "2026-09-17",
+            "2026-09-28",
+            "2026-11-27",
+            "2026-11-30",
+            "2026-12-01",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07",
+            "2026-12-09",
+            "2026-12-10",
+            "2026-12-11"
+          ],
+          "dailyHash": "e3fcbe7e9d3a2ffd1a5c6d103f91b378e3da968570f185e2253983806d40fd2b",
+          "grossArithmeticMeanPct": 0.391114
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 332,
+          "omittedSelected": [
+            "2026-04-09",
+            "2026-05-29",
+            "2026-06-02",
+            "2026-06-10",
+            "2026-06-17",
+            "2026-06-18",
+            "2026-06-29",
+            "2026-07-01",
+            "2026-07-06",
+            "2026-07-09",
+            "2026-07-17",
+            "2026-08-07",
+            "2026-09-08",
+            "2026-09-09",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-17",
+            "2026-09-21",
+            "2026-11-27",
+            "2026-11-30",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-07",
+            "2026-12-09",
+            "2026-12-10"
+          ],
+          "dailyHash": "378813ff6dfe42bfeedac1f522d96303c880688fccb00522c5d08e6312a4ff82",
+          "grossArithmeticMeanPct": 0.132825
+        }
+      },
+      "comparison": {
+        "withCandidateFactor": {
+          "changed": 30,
+          "postSplit": 22,
+          "examples": [
+            {
+              "day": "2026-07-20",
+              "target": "2026-08-03",
+              "members": [
+                "600030",
+                "002594",
+                "600008"
+              ],
+              "excluded": [
+                {
+                  "symbol": "002594",
+                  "weight": 1,
+                  "exDay": "2026-07-31"
+                }
+              ],
+              "originalAfterMask": 2.000908
+            },
+            {
+              "day": "2026-07-24",
+              "target": "2026-08-07",
+              "members": [
+                "600030",
+                "600007",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "002594",
+                  "weight": 1,
+                  "exDay": "2026-07-31"
+                }
+              ],
+              "originalAfterMask": -0.764714
+            },
+            {
+              "day": "2026-07-30",
+              "target": "2026-08-13",
+              "members": [
+                "600030",
+                "601899",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "002594",
+                  "weight": 1,
+                  "exDay": "2026-07-31"
+                }
+              ],
+              "originalAfterMask": -2.393778
+            }
+          ]
+        },
+        "withoutCandidateFactor": {
+          "changed": 27,
+          "postSplit": 16,
+          "examples": [
+            {
+              "day": "2026-08-07",
+              "target": "2026-08-21",
+              "members": [
+                "300750",
+                "600006",
+                "688981"
+              ],
+              "excluded": [
+                {
+                  "symbol": "300750",
+                  "weight": 1,
+                  "exDay": "2026-08-10"
+                }
+              ],
+              "originalAfterMask": -2.690396
+            },
+            {
+              "day": "2026-09-08",
+              "target": "2026-09-22",
+              "members": [
+                "600009",
+                "600884",
+                "600006"
+              ],
+              "excluded": [
+                {
+                  "symbol": "600009",
+                  "weight": 1,
+                  "exDay": "2026-09-17"
+                }
+              ],
+              "originalAfterMask": -3.878299
+            },
+            {
+              "day": "2026-09-09",
+              "target": "2026-09-23",
+              "members": [
+                "600884",
+                "600009",
+                "600006"
+              ],
+              "excluded": [
+                {
+                  "symbol": "600009",
+                  "weight": 1,
+                  "exDay": "2026-09-17"
+                }
+              ],
+              "originalAfterMask": 1.002016
+            }
+          ]
+        }
+      }
+    },
+    {
+      "horizon": 20,
+      "interruptedLabels": 517,
+      "before": {
+        "withCandidateFactor": {
+          "evaluatedDays": 349,
+          "omittedSelected": [],
+          "dailyHash": "7c2b7e04cfb9007768814e4ca0bc200a1d3f3b5642109e4323de9b7cf3afb1fc",
+          "grossArithmeticMeanPct": -0.240941
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 349,
+          "omittedSelected": [],
+          "dailyHash": "c0d5df0ea4591854babfcb1d022a3f9501af82ee665009967c3c27db21c144c7",
+          "grossArithmeticMeanPct": -0.407073
+        }
+      },
+      "proposed": {
+        "withCandidateFactor": {
+          "evaluatedDays": 292,
+          "omittedSelected": [
+            "2026-04-09",
+            "2026-05-13",
+            "2026-05-14",
+            "2026-05-19",
+            "2026-05-25",
+            "2026-05-26",
+            "2026-05-27",
+            "2026-05-28",
+            "2026-06-01",
+            "2026-06-02",
+            "2026-06-04",
+            "2026-06-05",
+            "2026-06-09",
+            "2026-06-16",
+            "2026-06-17",
+            "2026-06-18",
+            "2026-06-22",
+            "2026-06-23",
+            "2026-06-24",
+            "2026-06-25",
+            "2026-06-26",
+            "2026-06-29",
+            "2026-06-30",
+            "2026-07-01",
+            "2026-07-09",
+            "2026-07-17",
+            "2026-07-20",
+            "2026-07-24",
+            "2026-07-29",
+            "2026-07-30",
+            "2026-07-31",
+            "2026-08-03",
+            "2026-08-07",
+            "2026-08-17",
+            "2026-08-21",
+            "2026-08-24",
+            "2026-08-25",
+            "2026-08-27",
+            "2026-08-31",
+            "2026-09-01",
+            "2026-09-02",
+            "2026-09-08",
+            "2026-09-09",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-16",
+            "2026-09-17",
+            "2026-09-28",
+            "2026-11-13",
+            "2026-11-16",
+            "2026-11-20",
+            "2026-11-23",
+            "2026-11-24",
+            "2026-11-26",
+            "2026-11-27"
+          ],
+          "dailyHash": "bf5f0f476c7098cc7c0c75943e2b7d7c3fd1281590397b0f3546f2e3508a2243",
+          "grossArithmeticMeanPct": 0.243494
+        },
+        "withoutCandidateFactor": {
+          "evaluatedDays": 297,
+          "omittedSelected": [
+            "2026-04-09",
+            "2026-05-13",
+            "2026-05-20",
+            "2026-05-25",
+            "2026-05-26",
+            "2026-05-27",
+            "2026-05-28",
+            "2026-05-29",
+            "2026-06-01",
+            "2026-06-02",
+            "2026-06-04",
+            "2026-06-05",
+            "2026-06-10",
+            "2026-06-16",
+            "2026-06-17",
+            "2026-06-18",
+            "2026-06-22",
+            "2026-06-23",
+            "2026-06-24",
+            "2026-06-25",
+            "2026-06-26",
+            "2026-06-29",
+            "2026-07-01",
+            "2026-07-06",
+            "2026-07-09",
+            "2026-07-17",
+            "2026-07-20",
+            "2026-07-30",
+            "2026-07-31",
+            "2026-08-07",
+            "2026-08-17",
+            "2026-08-21",
+            "2026-08-24",
+            "2026-08-25",
+            "2026-08-27",
+            "2026-08-28",
+            "2026-08-31",
+            "2026-09-01",
+            "2026-09-02",
+            "2026-09-08",
+            "2026-09-09",
+            "2026-09-10",
+            "2026-09-11",
+            "2026-09-14",
+            "2026-09-15",
+            "2026-09-17",
+            "2026-09-21",
+            "2026-11-13",
+            "2026-11-20",
+            "2026-11-23",
+            "2026-11-26",
+            "2026-11-27"
+          ],
+          "dailyHash": "970fd2fd856b6500bad0c91a65723013e861c002e8fd2f2cc669cce504e29b3f",
+          "grossArithmeticMeanPct": 0.135786
+        }
+      },
+      "comparison": {
+        "withCandidateFactor": {
+          "changed": 57,
+          "postSplit": 31,
+          "examples": [
+            {
+              "day": "2026-07-20",
+              "target": "2026-08-17",
+              "members": [
+                "600030",
+                "002594",
+                "600008"
+              ],
+              "excluded": [
+                {
+                  "symbol": "002594",
+                  "weight": 1,
+                  "exDay": "2026-07-31"
+                }
+              ],
+              "originalAfterMask": -3.003132
+            },
+            {
+              "day": "2026-07-24",
+              "target": "2026-08-21",
+              "members": [
+                "600030",
+                "600007",
+                "002594"
+              ],
+              "excluded": [
+                {
+                  "symbol": "002594",
+                  "weight": 1,
+                  "exDay": "2026-07-31"
+                }
+              ],
+              "originalAfterMask": -2.546436
+            },
+            {
+              "day": "2026-07-29",
+              "target": "2026-08-26",
+              "members": [
+                "600030",
+                "601899",
+                "600004"
+              ],
+              "excluded": [
+                {
+                  "symbol": "601899",
+                  "weight": 1,
+                  "exDay": "2026-08-21"
+                }
+              ],
+              "originalAfterMask": -0.538236
+            }
+          ]
+        },
+        "withoutCandidateFactor": {
+          "changed": 52,
+          "postSplit": 26,
+          "examples": [
+            {
+              "day": "2026-07-20",
+              "target": "2026-08-17",
+              "members": [
+                "600030",
+                "600008",
+                "300750"
+              ],
+              "excluded": [
+                {
+                  "symbol": "300750",
+                  "weight": 1,
+                  "exDay": "2026-08-10"
+                }
+              ],
+              "originalAfterMask": 0.711174
+            },
+            {
+              "day": "2026-07-30",
+              "target": "2026-08-27",
+              "members": [
+                "600030",
+                "000586",
+                "601899"
+              ],
+              "excluded": [
+                {
+                  "symbol": "601899",
+                  "weight": 1,
+                  "exDay": "2026-08-21"
+                }
+              ],
+              "originalAfterMask": 11.670682
+            },
+            {
+              "day": "2026-07-31",
+              "target": "2026-08-28",
+              "members": [
+                "600030",
+                "002594",
+                "601899"
+              ],
+              "excluded": [
+                {
+                  "symbol": "601899",
+                  "weight": 1,
+                  "exDay": "2026-08-21"
+                }
+              ],
+              "originalAfterMask": -2.45958
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

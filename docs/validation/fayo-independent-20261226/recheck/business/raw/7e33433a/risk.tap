@@ -1,0 +1,244 @@
+TAP version 13
+# Subtest: existing quote gate rejects stale and switches to exact fresh row
+ok 1 - existing quote gate rejects stale and switches to exact fresh row
+  ---
+  duration_ms: 5.609723
+  type: 'test'
+  ...
+# Subtest: account lot maturity and pending sell reservation remain separate; stale valuation stays unknown
+ok 2 - account lot maturity and pending sell reservation remain separate; stale valuation stays unknown
+  ---
+  duration_ms: 46.98638
+  type: 'test'
+  ...
+# Subtest: duplicate ledger events and unmatched fills fail closed
+ok 3 - duplicate ledger events and unmatched fills fail closed
+  ---
+  duration_ms: 0.191612
+  type: 'test'
+  ...
+# Subtest: fresh valuation and estimated original fee are not execution permission
+ok 4 - fresh valuation and estimated original fee are not execution permission
+  ---
+  duration_ms: 1.551639
+  type: 'test'
+  ...
+# Subtest: worker reads original account without modifying it and rejects corrupt peer
+ok 5 - worker reads original account without modifying it and rejects corrupt peer
+  ---
+  duration_ms: 138.483037
+  type: 'test'
+  ...
+# Subtest: F24.3 advanced diagnostics reserve the exact original budget; nonfills cannot reduce minimum commission
+ok 6 - F24.3 advanced diagnostics reserve the exact original budget; nonfills cannot reduce minimum commission
+  ---
+  duration_ms: 2.852801
+  type: 'test'
+  ...
+# Subtest: F24.3 a partial order uses fill-only current-day commission credit, resets next day and rejects contradictory fees
+ok 7 - F24.3 a partial order uses fill-only current-day commission credit, resets next day and rejects contradictory fees
+  ---
+  duration_ms: 5.463545
+  type: 'test'
+  ...
+# Subtest: B02 original risk projection uses minimum tick delta without replacing approved rate or quote gates
+ok 8 - B02 original risk projection uses minimum tick delta without replacing approved rate or quote gates
+  ---
+  duration_ms: 1.089114
+  type: 'test'
+  ...
+# Subtest: valid pending buy and held shares use the same security identity and exact limit
+ok 9 - valid pending buy and held shares use the same security identity and exact limit
+  ---
+  duration_ms: 1.836748
+  type: 'test'
+  ...
+# Subtest: pending buy with unknown or coerced quantity cannot masquerade as zero exposure
+ok 10 - pending buy with unknown or coerced quantity cannot masquerade as zero exposure
+  ---
+  duration_ms: 2.371984
+  type: 'test'
+  ...
+# Subtest: pending buy with invalid price or negative inputs is not valid exposure
+ok 11 - pending buy with invalid price or negative inputs is not valid exposure
+  ---
+  duration_ms: 0.353288
+  type: 'test'
+  ...
+# Subtest: unknown pending or proposed security identity cannot undercount concentration
+ok 12 - unknown pending or proposed security identity cannot undercount concentration
+  ---
+  duration_ms: 0.430973
+  type: 'test'
+  ...
+# Subtest: malformed collection, malformed row or absent own quote stays unknown
+ok 13 - malformed collection, malformed row or absent own quote stays unknown
+  ---
+  duration_ms: 0.252289
+  type: 'test'
+  ...
+# Subtest: overflowing position and aggregate pending values cannot produce a usable exposure
+ok 14 - overflowing position and aggregate pending values cannot produce a usable exposure
+  ---
+  duration_ms: 0.155679
+  type: 'test'
+  ...
+# Subtest: invalid proposed trade amount never reports known exposure
+ok 15 - invalid proposed trade amount never reports known exposure
+  ---
+  duration_ms: 0.211209
+  type: 'test'
+  ...
+# Subtest: zero remaining shares and fractional research allocations remain valid
+ok 16 - zero remaining shares and fractional research allocations remain valid
+  ---
+  duration_ms: 0.302088
+  type: 'test'
+  ...
+# Subtest: sector and strategy limits use valid attributed held and pending exposure
+ok 17 - sector and strategy limits use valid attributed held and pending exposure
+  ---
+  duration_ms: 0.417207
+  type: 'test'
+  ...
+# Subtest: inherited sector attribution cannot certify a sector budget
+ok 18 - inherited sector attribution cannot certify a sector budget
+  ---
+  duration_ms: 0.49107
+  type: 'test'
+  ...
+# Subtest: loss-only defensive recheck and sell exception keep original semantics
+ok 19 - loss-only defensive recheck and sell exception keep original semantics
+  ---
+  duration_ms: 0.26278
+  type: 'test'
+  ...
+# Subtest: clean fixture keeps the original reports and its quality audit has no adverse blocker
+ok 20 - clean fixture keeps the original reports and its quality audit has no adverse blocker
+  ---
+  duration_ms: 127.131524
+  type: 'test'
+  ...
+# Subtest: validateDataset structure/PIT semantics unchanged: adverse provenance is still only refused by the admission gate
+ok 21 - validateDataset structure/PIT semantics unchanged: adverse provenance is still only refused by the admission gate
+  ---
+  duration_ms: 4.03087
+  type: 'test'
+  ...
+# Subtest: runValidatedBacktest reuses the existing admission gate on dataset/stock/bar markers
+ok 22 - runValidatedBacktest reuses the existing admission gate on dataset/stock/bar markers
+  ---
+  duration_ms: 1.901441
+  type: 'test'
+  ...
+# Subtest: attributeIndependentStrategies reuses the same gate with the original where locator
+ok 23 - attributeIndependentStrategies reuses the same gate with the original where locator
+  ---
+  duration_ms: 2.528759
+  type: 'test'
+  ...
+# Subtest: offline research closure real consumer chain fails closed for every adverse level
+ok 24 - offline research closure real consumer chain fails closed for every adverse level
+  ---
+  duration_ms: 9.158343
+  type: 'test'
+  ...
+# Subtest: unified strategy project real consumer chain fails closed instead of publishing ranking/backtest
+ok 25 - unified strategy project real consumer chain fails closed instead of publishing ranking/backtest
+  ---
+  duration_ms: 82.481389
+  type: 'test'
+  ...
+# Subtest: strategy evidence replay real consumer chain fails closed through the attribution entrance
+ok 26 - strategy evidence replay real consumer chain fails closed through the attribution entrance
+  ---
+  duration_ms: 2.771536
+  type: 'test'
+  ...
+# Subtest: ADVERSE_MARKET_EVIDENCE blocker and downstream conclusions no longer contradict
+ok 27 - ADVERSE_MARKET_EVIDENCE blocker and downstream conclusions no longer contradict
+  ---
+  duration_ms: 66.706185
+  type: 'test'
+  ...
+# Subtest: automatic simulation refuses absent evidence and uses imported evidence after restart
+ok 28 - automatic simulation refuses absent evidence and uses imported evidence after restart
+  ---
+  duration_ms: 81.806612
+  type: 'test'
+  ...
+# Subtest: version is immutable and import is revision guarded and idempotent
+ok 29 - version is immutable and import is revision guarded and idempotent
+  ---
+  duration_ms: 24.428377
+  type: 'test'
+  ...
+# Subtest: reject future knownAt
+ok 30 - reject future knownAt
+  ---
+  duration_ms: 14.81803
+  type: 'test'
+  ...
+# Subtest: reject future classification
+ok 31 - reject future classification
+  ---
+  duration_ms: 13.59185
+  type: 'test'
+  ...
+# Subtest: reject unversioned
+ok 32 - reject unversioned
+  ---
+  duration_ms: 13.577519
+  type: 'test'
+  ...
+# Subtest: reject no timezone
+ok 33 - reject no timezone
+  ---
+  duration_ms: 13.918946
+  type: 'test'
+  ...
+# Subtest: reject invalid date
+ok 34 - reject invalid date
+  ---
+  duration_ms: 11.985593
+  type: 'test'
+  ...
+# Subtest: reject unimported
+ok 35 - reject unimported
+  ---
+  duration_ms: 14.452346
+  type: 'test'
+  ...
+# Subtest: stale close and wrong trade date never fall back to caller supplied evidence
+ok 36 - stale close and wrong trade date never fall back to caller supplied evidence
+  ---
+  duration_ms: 34.593631
+  type: 'test'
+  ...
+# Subtest: point in time selection excludes later corrections and calendar handles weekend
+ok 37 - point in time selection excludes later corrections and calendar handles weekend
+  ---
+  duration_ms: 14.898869
+  type: 'test'
+  ...
+# Subtest: fill revalidates evidence for actual execution date and audits rejection
+ok 38 - fill revalidates evidence for actual execution date and audits rejection
+  ---
+  duration_ms: 36.555665
+  type: 'test'
+  ...
+# Subtest: imported loss limit cannot be bypassed by inline optimistic values
+ok 39 - imported loss limit cannot be bypassed by inline optimistic values
+  ---
+  duration_ms: 34.290865
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1201.862925

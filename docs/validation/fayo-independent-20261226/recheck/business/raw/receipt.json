@@ -1,0 +1,141 @@
+{
+  "calls": [
+    {
+      "action": "sync-box",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [],
+      "local": "pending"
+    },
+    {
+      "action": "requests",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [
+        [
+          "local-review.md",
+          "pending"
+        ],
+        [
+          "remote-only.md",
+          "pending"
+        ]
+      ],
+      "local": "pending"
+    },
+    {
+      "action": "update",
+      "http": 200,
+      "viewer": true,
+      "ok": false,
+      "statuses": [],
+      "local": "pending"
+    },
+    {
+      "action": "update",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [],
+      "local": "verified"
+    },
+    {
+      "action": "requests",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [
+        [
+          "local-review.md",
+          "本地已复核 · 同步仍待处理"
+        ],
+        [
+          "remote-only.md",
+          "pending"
+        ]
+      ],
+      "local": "verified"
+    },
+    {
+      "action": "sync-box",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [],
+      "local": "verified"
+    },
+    {
+      "action": "requests",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [
+        [
+          "local-review.md",
+          "本地已复核 · 同步仍待处理"
+        ],
+        [
+          "remote-only.md",
+          "pending"
+        ]
+      ],
+      "local": "verified"
+    },
+    {
+      "action": "sync-box",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [],
+      "local": "verified"
+    },
+    {
+      "action": "requests",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [
+        [
+          "local-review.md",
+          "verified"
+        ],
+        [
+          "remote-only.md",
+          "pending"
+        ]
+      ],
+      "local": "verified"
+    },
+    {
+      "action": "sync-box",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [],
+      "local": "verified"
+    },
+    {
+      "action": "requests",
+      "http": 200,
+      "viewer": false,
+      "ok": true,
+      "statuses": [],
+      "local": "verified"
+    }
+  ],
+  "ui": [
+    {
+      "width": 390,
+      "row": "\tlocal-review.md\t本地已复核 · 同步仍待处理\t—\tlocal-review.md"
+    },
+    {
+      "width": 1440,
+      "row": "\tlocal-review.md\t本地已复核 · 同步仍待处理\t—\tlocal-review.md"
+    }
+  ],
+  "ok": true,
+  "messages": 0,
+  "commands": 0
+}

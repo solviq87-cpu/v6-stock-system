@@ -1,0 +1,22 @@
+{
+  "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+  "node": "v24.22.3",
+  "at": 1798291616118,
+  "source": "market/notices.json",
+  "scope": "Dates and ID from official paired SZSE/CNInfo PDFs checked by market audit. Summaries only. No inferred minute, no private archive or binding, no assumption of current tradability. Isolated account from earlier simulated receipt, missing present valuation is intentional.",
+  "sha256": "4e230e6f4aa584cf5a21fd12ee21fd130500933ead32836a2ef5a520c29c707d",
+  "target": "002689",
+  "documents": 5,
+  "selected": 1,
+  "sourceRecord": "1225741301",
+  "publicationDay": "2026-12-24",
+  "publishedAt": null,
+  "recordedAt": 1798291616118,
+  "support": "unknown",
+  "positionQuantity": 100,
+  "boardRows": 0,
+  "researchCanTrade": false,
+  "researchCanNotify": false,
+  "unchanged": true,
+  "explanation": "risk-workbench.js:130 accepts a date-only source for cninfo-operator-pdf, not an undated operator note. The note remains in research. Do not supply midnight as known publication time."
+}

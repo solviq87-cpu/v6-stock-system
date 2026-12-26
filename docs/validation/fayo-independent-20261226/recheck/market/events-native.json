@@ -1,0 +1,205 @@
+{
+  "codeHashes": {
+    "research/shortline-quote-fallback.js": "5deb9b95fef9bbb7672d888ca98f2cc68488bb8a4927416dca07c58f4daaa8a6",
+    "core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+    "core/deep-research-evidence.js": "2582606b3111f855a315d77a48eab108fcece2a0ea73ac29ea0be3a6af2f0911",
+    "core/news-evidence-journal.js": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5"
+  },
+  "stockBars": 645,
+  "stockBarsSha": "538dcf61f5aa3fa24a388ac728cd415ce7a50f612be6417dbd176a2f964d1afc",
+  "calendarMetadataSha": "96d62b5edee96c4c6aa9d88561fd485d2df8a642ca3dda21a1b70a32fa1bf864",
+  "index": {
+    "rows": 145,
+    "name": "中证全指",
+    "src": "V6/tencent",
+    "sha256": "224580beaca09b64b063cf142f2ea0c42a2a4a20a0c541ec815537a2b74eef35",
+    "receivedAt": 1798293462082
+  },
+  "inserted": [
+    {
+      "document": 1225478276,
+      "eventHash": "e84b522ad461e9f546b37a8a973a5fcf8503be0db10866199b0321b238a08195",
+      "sequence": 1,
+      "reused": false
+    },
+    {
+      "document": 1225476527,
+      "eventHash": "2088acc266858ebaaa8390b79364baea6df5c854672ca3d9ef301e90ffd50236",
+      "sequence": 2,
+      "reused": false
+    },
+    {
+      "document": 1225480938,
+      "eventHash": "7f199496e4994fe79849f054a7eb37e473358ca9dc11d5405ce16740771dc2e6",
+      "sequence": 3,
+      "reused": false
+    },
+    {
+      "document": 1225480965,
+      "eventHash": "6b7dcafb73620e7f826640c6e671e4a4aa73065f7e1e8f0a7c1c90047f5fc5bd",
+      "sequence": 4,
+      "reused": false
+    },
+    {
+      "document": 1225382978,
+      "eventHash": "ff76392252af53b04b311a6892e65794679010155da828e0a8c1814d1d54a0e6",
+      "sequence": 5,
+      "reused": false
+    },
+    {
+      "document": 1225450080,
+      "eventHash": "5f31efbc960a0d26e2a1bbf20a1983a9985cee576cc12f9f1ac01b8d69ee1159",
+      "sequence": 6,
+      "reused": false
+    },
+    {
+      "document": 1225468872,
+      "eventHash": "61bfff2ae3106577a317a3f6ac1de742c750a053ac88cebf2c60bc3e150474c9",
+      "sequence": 7,
+      "reused": false
+    }
+  ],
+  "historical": {
+    "asOf": 1788161400000,
+    "selected": [],
+    "sourceAuthorityVerified": false,
+    "pending": 0,
+    "observed": 0,
+    "unknown": 0,
+    "starts": [],
+    "ends": [],
+    "reasons": [],
+    "originalReasons": [],
+    "thresholds": {
+      "version": "event-next-open-fixed-horizons-v1",
+      "horizons": [
+        1,
+        5,
+        20,
+        60
+      ],
+      "entry": "first-calendar-session-open-after-event-recorded",
+      "exit": "horizon-session-close",
+      "scope": "latest-100-known-event-versions",
+      "executableReturn": false
+    }
+  },
+  "before": {
+    "asOf": 1798293790518,
+    "selected": [],
+    "sourceAuthorityVerified": false,
+    "pending": 0,
+    "observed": 0,
+    "unknown": 0,
+    "starts": [],
+    "ends": [],
+    "reasons": [],
+    "originalReasons": [],
+    "thresholds": {
+      "version": "event-next-open-fixed-horizons-v1",
+      "horizons": [
+        1,
+        5,
+        20,
+        60
+      ],
+      "entry": "first-calendar-session-open-after-event-recorded",
+      "exit": "horizon-session-close",
+      "scope": "latest-100-known-event-versions",
+      "executableReturn": false
+    }
+  },
+  "now": {
+    "asOf": 1798293790589,
+    "selected": [
+      {
+        "symbol": "300756",
+        "event": {
+          "id": "1225382978|300756",
+          "source": "operator-szse-excerpts",
+          "revision": 7,
+          "evidenceId": "61bfff2ae3106577a317a3f6ac1de742c750a053ac88cebf2c60bc3e150474c9",
+          "recordedAt": 1798293790557
+        },
+        "receivedAt": 1798293290972
+      },
+      {
+        "symbol": "300558",
+        "event": {
+          "id": "1225480965|300558",
+          "source": "operator-szse-excerpts",
+          "revision": 4,
+          "evidenceId": "6b7dcafb73620e7f826640c6e671e4a4aa73065f7e1e8f0a7c1c90047f5fc5bd",
+          "recordedAt": 1798293790538
+        },
+        "receivedAt": 1798292644540
+      },
+      {
+        "symbol": "301275",
+        "event": {
+          "id": "1225480938|301275",
+          "source": "operator-szse-excerpts",
+          "revision": 3,
+          "evidenceId": "7f199496e4994fe79849f054a7eb37e473358ca9dc11d5405ce16740771dc2e6",
+          "recordedAt": 1798293790534
+        },
+        "receivedAt": 1798292596844
+      },
+      {
+        "symbol": "300824",
+        "event": {
+          "id": "1225476527|300824",
+          "source": "operator-szse-excerpts",
+          "revision": 2,
+          "evidenceId": "2088acc266858ebaaa8390b79364baea6df5c854672ca3d9ef301e90ffd50236",
+          "recordedAt": 1798293790526
+        },
+        "receivedAt": 1798292433872
+      },
+      {
+        "symbol": "300497",
+        "event": {
+          "id": "1225478276|300497",
+          "source": "operator-szse-excerpts",
+          "revision": 1,
+          "evidenceId": "e84b522ad461e9f546b37a8a973a5fcf8503be0db10866199b0321b238a08195",
+          "recordedAt": 1798293790519
+        },
+        "receivedAt": 1798292421627
+      }
+    ],
+    "sourceAuthorityVerified": false,
+    "pending": 20,
+    "observed": 0,
+    "unknown": 0,
+    "starts": [
+      "2026-12-28"
+    ],
+    "ends": [
+      "2026-12-28",
+      "2027-01-04",
+      "2027-01-25",
+      "2027-03-30"
+    ],
+    "reasons": [
+      "window-not-mature"
+    ],
+    "originalReasons": [
+      "固定观察窗口尚未成熟或日历覆盖不足"
+    ],
+    "thresholds": {
+      "version": "event-next-open-fixed-horizons-v1",
+      "horizons": [
+        1,
+        5,
+        20,
+        60
+      ],
+      "entry": "first-calendar-session-open-after-event-recorded",
+      "exit": "horizon-session-close",
+      "scope": "latest-100-known-event-versions",
+      "executableReturn": false
+    }
+  },
+  "interpretation": "No recovery of an August FAYO receipt. Original consumer selects five current statements after seven editions. Publication windows in event-prices.csv remain separate retrospective observations."
+}

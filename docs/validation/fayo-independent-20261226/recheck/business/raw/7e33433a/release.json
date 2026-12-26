@@ -1,0 +1,233 @@
+{
+  "sha": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+  "serverSHA": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+  "scope": "Temporary release box without consumer. Simulated queue only, no live deployment, publish worker, external transport, or identity changes.",
+  "steps": [
+    {
+      "boot": 1,
+      "action": "sync-box",
+      "http": 200,
+      "ok": true,
+      "local": "pending",
+      "count": 0
+    },
+    {
+      "boot": 1,
+      "action": "requests",
+      "http": 200,
+      "ok": true,
+      "local": "pending",
+      "count": 0,
+      "sync": {
+        "isolated-review.md": "pending",
+        "isolated-pending.md": "pending"
+      }
+    },
+    {
+      "boot": 1,
+      "action": "publish",
+      "http": 200,
+      "ok": false,
+      "local": "pending",
+      "count": 0,
+      "target": [],
+      "queued": null,
+      "dedup": null,
+      "error": "请刷新并明确选择待发布请求"
+    },
+    {
+      "boot": 1,
+      "action": "update",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 0
+    },
+    {
+      "boot": 1,
+      "action": "requests",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 0,
+      "sync": {
+        "isolated-review.md": "本地已复核 · 同步仍待处理",
+        "isolated-pending.md": "pending"
+      }
+    },
+    {
+      "boot": 1,
+      "action": "publish",
+      "http": 200,
+      "ok": false,
+      "local": "verified",
+      "count": 0,
+      "target": [
+        "isolated-review.md"
+      ],
+      "queued": null,
+      "dedup": null,
+      "error": "请求状态已变更，请重新核对"
+    },
+    {
+      "boot": 2,
+      "action": "requests",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 0,
+      "sync": {
+        "isolated-review.md": "本地已复核 · 同步仍待处理",
+        "isolated-pending.md": "pending"
+      }
+    },
+    {
+      "boot": 2,
+      "action": "publish",
+      "http": 200,
+      "ok": false,
+      "local": "verified",
+      "count": 0,
+      "target": [
+        "isolated-review.md"
+      ],
+      "queued": null,
+      "dedup": null,
+      "error": "请求状态已变更，请重新核对"
+    },
+    {
+      "boot": 2,
+      "action": "sync-box",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 0
+    },
+    {
+      "boot": 2,
+      "action": "requests",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 0,
+      "sync": {
+        "isolated-review.md": "本地已复核 · 同步仍待处理",
+        "isolated-pending.md": "pending"
+      }
+    },
+    {
+      "boot": 2,
+      "action": "sync-box",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 0
+    },
+    {
+      "boot": 2,
+      "action": "requests",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 0,
+      "sync": {
+        "isolated-review.md": "verified",
+        "isolated-pending.md": "pending"
+      }
+    },
+    {
+      "boot": 2,
+      "action": "publish",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 1,
+      "target": [
+        "isolated-pending.md"
+      ],
+      "queued": true,
+      "dedup": null,
+      "error": null
+    },
+    {
+      "boot": 2,
+      "action": "publish",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 1,
+      "target": [
+        "isolated-pending.md"
+      ],
+      "queued": true,
+      "dedup": true,
+      "error": null
+    },
+    {
+      "boot": 3,
+      "action": "requests",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 1,
+      "sync": {
+        "isolated-review.md": "verified",
+        "isolated-pending.md": "pending"
+      }
+    },
+    {
+      "boot": 3,
+      "action": "publish",
+      "http": 200,
+      "ok": false,
+      "local": "verified",
+      "count": 1,
+      "target": [
+        "isolated-review.md"
+      ],
+      "queued": null,
+      "dedup": null,
+      "error": "请求状态已变更，请重新核对"
+    },
+    {
+      "boot": 3,
+      "action": "publish",
+      "http": 200,
+      "ok": true,
+      "local": "verified",
+      "count": 1,
+      "target": [
+        "isolated-pending.md"
+      ],
+      "queued": true,
+      "dedup": true,
+      "error": null
+    }
+  ],
+  "ui": [
+    {
+      "boot": 1,
+      "width": 390,
+      "status": "本地已复核 · 同步仍待处理"
+    },
+    {
+      "boot": 1,
+      "width": 1440,
+      "status": "本地已复核 · 同步仍待处理"
+    },
+    {
+      "boot": 2,
+      "width": 390,
+      "status": "本地已复核 · 同步仍待处理"
+    },
+    {
+      "boot": 2,
+      "width": 1440,
+      "status": "本地已复核 · 同步仍待处理"
+    }
+  ],
+  "boots": 3,
+  "executions": 0,
+  "externalMessages": 0,
+  "ok": true
+}

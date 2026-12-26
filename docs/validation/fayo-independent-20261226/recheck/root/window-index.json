@@ -1,0 +1,300 @@
+{
+ "sources": [
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-24&txtEndDate=2026-08-28",
+   "sha256": "8f472f4d5d3aa714b743feb53d0eaab552765e287e3632e2b328bb5da73dca42",
+   "knownAt": "2026-12-26T13:10:26.219+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-31&txtEndDate=2026-09-04",
+   "sha256": "af9fbbde6451e99aa4b5d25c3bac8511c915cbc1d9f954085d5472559db310f6",
+   "knownAt": "2026-12-26T13:10:37.182+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-07&txtEndDate=2026-09-11",
+   "sha256": "f2aa7396365ef63f54b528819da89dc1389721defde4a8a1281110ee959b7fc3",
+   "knownAt": "2026-12-26T13:10:46.987+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-14&txtEndDate=2026-09-18",
+   "sha256": "436ce7c7839e76cb521ee9a6f4457e159f80a7e8387003d88f59467fc28612fe",
+   "knownAt": "2026-12-26T13:10:55.579+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-21&txtEndDate=2026-09-24",
+   "sha256": "b3b4296bf8a8a893d17e6f46a217b95c612193741c889a5245c121935eeb655d",
+   "knownAt": "2026-12-26T13:12:06.049+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-28&txtEndDate=2026-09-30",
+   "sha256": "6895ef7fd06acd77e310c10ce08b3f514812b3afc8a98dbb243b4de70442be3e",
+   "knownAt": "2026-12-26T13:11:20.499+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-08&txtEndDate=2026-10-09",
+   "sha256": "315cb3f851801d554e30933eab3f26f3df64daf1c4263c6bc7b6543425a3533d",
+   "knownAt": "2026-12-26T13:10:36.077+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-12&txtEndDate=2026-10-16",
+   "sha256": "1b014b2347c7c9ceb7e4d8f6ee98b144bccd91fdb2f7ba08f6a37996116350f5",
+   "knownAt": "2026-12-26T13:09:47.740+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-19&txtEndDate=2026-10-23",
+   "sha256": "d96326c00ad9325c0defa65f8f1404aebcf340f5c641d44008c8ac4d483a744c",
+   "knownAt": "2026-12-26T13:08:58.598+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-26&txtEndDate=2026-10-30",
+   "sha256": "03c56d50ded5121a83d847d410e8febd231ffc32d3cf3b4b7e26fdaf3e092168",
+   "knownAt": "2026-12-26T13:08:11.811+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-02&txtEndDate=2026-11-06",
+   "sha256": "67994612b4f6df78f27262704643e0ded35796e736fdad04ef54c3f7394c0297",
+   "knownAt": "2026-12-26T13:07:17.408+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-09&txtEndDate=2026-11-13",
+   "sha256": "60b154f918307478f13a4fbc74bc97c890b0c7bcde3863ab35b09c247f154169",
+   "knownAt": "2026-12-26T13:06:29.945+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-16&txtEndDate=2026-11-20",
+   "sha256": "fee49acaf5ea19c430534b2d7df7f8f4ab0c2520153f8261541b655e9770a1b6",
+   "knownAt": "2026-12-26T13:05:37.198+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-23&txtEndDate=2026-11-27",
+   "sha256": "bd9673764536927cfc3604f032c1c2deda848ce0ad51c4755c851be032e4ba4b",
+   "knownAt": "2026-12-26T13:04:44.451+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-30&txtEndDate=2026-12-04",
+   "sha256": "458c67f1c60872b9c2ce86d54a2c6920c23a047cdb545e3a2a87220fafb5a553",
+   "knownAt": "2026-12-26T13:03:57.013+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-07&txtEndDate=2026-12-11",
+   "sha256": "cd412e114e25058edc11d322672b65c02e50efdf4a80d2b6f3e8a64e5a7d4f3e",
+   "knownAt": "2026-12-26T13:03:07.333+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-14&txtEndDate=2026-12-18",
+   "sha256": "2724996a98fd6d61c2be0c66e1168f8cb9a820885f8de1bf16c328da5b6ab5de",
+   "knownAt": "2026-12-26T13:00:47.621+00:00"
+  },
+  {
+   "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-21&txtEndDate=2026-12-25",
+   "sha256": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+   "knownAt": "2026-12-26T13:00:10.891+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002322&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "2626e6b3596b19b998baf85d040b2a1210dbc3e8e6c22cf0127f5bb03b1f2fb2",
+   "knownAt": "2026-12-26T13:11:00.398+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002468&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "8778ed99a1201557ff843684f96703215aff246e47fbbaf68b5fede9a755029e",
+   "knownAt": "2026-12-26T13:11:06.398+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000880&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "1d10eb3e2cc2576a15a5f66897bf9a5f4b930df71c4c6fe085015c1139f31f3f",
+   "knownAt": "2026-12-26T13:11:11.802+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000617&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "a8fe41239bbacd736e3065d7c19e80e17bfc34114f320eebba362d59945a8a66",
+   "knownAt": "2026-12-26T13:11:19.491+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000063&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "6a208c6405ccbca65924a41995f409bddd016df203839066040e430ae16b3f4c",
+   "knownAt": "2026-12-26T13:11:24.479+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000009&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "4160ba59d5e47e066b014b176727b4239ce1858703ad46865cc81888935fc542",
+   "knownAt": "2026-12-26T13:06:21.201000+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002326&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "dec3b08677274cb77b1666757907c5e11307727efe7b22c640d2751791273754",
+   "knownAt": "2026-12-26T13:11:31.129+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000504&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "3e068a74af70c757be76ffd96407e6e73b90f6424cd8f6722a7ba521aab84942",
+   "knownAt": "2026-12-26T13:11:36.530+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000008&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "2994b7eb92dafaf2825edd7fce783b0de0b3bcb1d62a51f58553a5b256dadcba",
+   "knownAt": "2026-12-26T13:11:41.240+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_001872&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "37240273b6375ad9d8028f67b42b3308131c440218dccc5053c406d3dc717914",
+   "knownAt": "2026-12-26T13:11:45.644+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_001339&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "6f0a00340baa7a48f300d6a5a1c0481086a3b1a8c94fbf514bc44e7e18304e8c",
+   "knownAt": "2026-12-26T13:11:50.780+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002235&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "c8cb11978071e70ae5596da64f477ae4fb2b1d2e5ae4977a09c3d554f0e55ea9",
+   "knownAt": "2026-12-26T13:11:55.727+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002596&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "2cd0cae10c518471fb48006548df712c8f865c4fe8bec0b7caf1adb5c6e79a3b",
+   "knownAt": "2026-12-26T13:12:00.119+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000813&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "10d799910b55b7bce3102642b9685a9c1704e333a5433f908399bc97e8c0559f",
+   "knownAt": "2026-12-26T13:12:04.685+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_001270&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "834e4c18554c7ff9abebcbb2354651830866dc834dba83a2e3a691c4efc7b4f1",
+   "knownAt": "2026-12-26T13:12:09.676+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002958&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "78b66f602433eb93d8dfb7934b52d5487847013337f242bc52750b79b0b7ce4f",
+   "knownAt": "2026-12-26T13:12:14.785+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000626&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "bae5f6d70b80dab61af7d2f32d9dcbce945291358274541593c7a681a30fb584",
+   "knownAt": "2026-12-26T13:12:19.511+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002867&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "a62f176e0da1ff3f96ad8ab610e78d44d699eaf072c64e304974bd2f63dc3f2f",
+   "knownAt": "2026-12-26T13:12:24.059+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002059&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "fc806ab6efac2cbeb9c4018c24210428e26f58fa6958a3cd1b2e077f7c2ccd73",
+   "knownAt": "2026-12-26T13:12:28.571+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000501&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "24b25bf2282767fb89edd3c4d4fa3f2adbb6fde7d39175e8e9ebca7762af042c",
+   "knownAt": "2026-12-26T13:12:33.667+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002159&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "2f1e5a9c929cc43a2d60c3a2c9a829d7ad265d7da33c759b90ff6d702174cb68",
+   "knownAt": "2026-12-26T13:12:38.350+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_001332&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "bcb9bfeb2c7fbf6648d85dd2831f1dc937e3a96a73673bbea2de314c43980bf6",
+   "knownAt": "2026-12-26T13:12:42.926+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_002824&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "1c42337a4b0280ae792f0ef5ee63d187ea97ffcf2f26506bfa4f0eaea4c6abca",
+   "knownAt": "2026-12-26T13:12:47.361+00:00"
+  },
+  {
+   "url": "https://q.stock.sohu.com/hisHq?code=cn_000882&start=20260401&end=20261225&stat=1&order=D&period=d&rt=json",
+   "sha256": "4ae41d6d74954993d4a39258fb1af512a0c16190f4fd02445a0000170fcc0ede",
+   "knownAt": "2026-12-26T13:12:52.205+00:00"
+  }
+ ],
+ "sourceCount": {
+  "2026-08-28": 2937,
+  "2026-09-04": 2939,
+  "2026-09-03": 2939,
+  "2026-09-02": 2939,
+  "2026-09-01": 2938,
+  "2026-08-31": 2937,
+  "2026-09-11": 2941,
+  "2026-09-10": 2941,
+  "2026-09-09": 2940,
+  "2026-09-08": 2939,
+  "2026-09-07": 2939,
+  "2026-09-18": 2941,
+  "2026-09-17": 2941,
+  "2026-09-16": 2941,
+  "2026-09-15": 2941,
+  "2026-09-14": 2941,
+  "2026-09-24": 2942,
+  "2026-09-23": 2942,
+  "2026-09-22": 2942,
+  "2026-09-21": 2941,
+  "2026-09-30": 2944,
+  "2026-09-29": 2943,
+  "2026-09-28": 2942,
+  "2026-10-09": 2944,
+  "2026-10-08": 2944,
+  "2026-10-16": 2945,
+  "2026-10-15": 2946,
+  "2026-10-14": 2945,
+  "2026-10-13": 2945,
+  "2026-10-12": 2944,
+  "2026-10-23": 2944,
+  "2026-10-22": 2946,
+  "2026-10-21": 2945,
+  "2026-10-20": 2945,
+  "2026-10-19": 2945,
+  "2026-10-30": 2943,
+  "2026-10-29": 2943,
+  "2026-10-28": 2943,
+  "2026-10-27": 2944,
+  "2026-10-26": 2944,
+  "2026-11-06": 2944,
+  "2026-11-05": 2944,
+  "2026-11-04": 2944,
+  "2026-11-03": 2944,
+  "2026-11-02": 2943,
+  "2026-11-13": 2943,
+  "2026-11-12": 2944,
+  "2026-11-11": 2944,
+  "2026-11-10": 2944,
+  "2026-11-09": 2944,
+  "2026-11-20": 2943,
+  "2026-11-19": 2943,
+  "2026-11-18": 2943,
+  "2026-11-17": 2943,
+  "2026-11-16": 2943,
+  "2026-11-27": 2943,
+  "2026-11-26": 2943,
+  "2026-11-25": 2943,
+  "2026-11-24": 2943,
+  "2026-11-23": 2943,
+  "2026-12-04": 2943,
+  "2026-12-03": 2943,
+  "2026-12-02": 2943,
+  "2026-12-01": 2943,
+  "2026-11-30": 2943,
+  "2026-12-11": 2944,
+  "2026-12-10": 2944,
+  "2026-12-09": 2944,
+  "2026-12-08": 2944,
+  "2026-12-07": 2943,
+  "2026-12-18": 2943,
+  "2026-12-17": 2943,
+  "2026-12-16": 2943,
+  "2026-12-15": 2943,
+  "2026-12-14": 2943,
+  "2026-12-25": 2944,
+  "2026-12-24": 2944,
+  "2026-12-23": 2944,
+  "2026-12-22": 2943,
+  "2026-12-21": 2943
+ },
+ "inputSHA": "311d6c06ce9c445d8e965cd4626b1719df53117c29d71c0cd8681f2b6af9857a",
+ "incompletePriceVolume": {},
+ "turnoverSources": 24,
+ "plan": "e41929f8db33f02b52cdc34f34791f80876c4a7e7613d393c7f37e0f0445648e"
+}

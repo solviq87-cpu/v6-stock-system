@@ -1,0 +1,343 @@
+{
+  "inputSha256": "2b182053c472f6ab67bcd8a11cb09099662382603f224a4ae80d371c165effa4",
+  "symbols": 1167,
+  "cells": 1190340,
+  "mismatch": 156,
+  "text": "Each pair gives native then independent state. p matched, f checked non-match, ? unavailable.",
+  "status": {
+    "ff": 1001899,
+    "pp": 28471,
+    "??": 159814,
+    "fp": 135,
+    "pf": 21
+  },
+  "patterns": {
+    "red_three_soldiers": {
+      "ff": 69044,
+      "pp": 349,
+      "??": 623,
+      "fp": 4
+    },
+    "three_black_crows": {
+      "ff": 67829,
+      "pp": 1549,
+      "??": 623,
+      "fp": 19
+    },
+    "bullish_engulfing": {
+      "ff": 66447,
+      "pp": 2924,
+      "??": 623,
+      "fp": 26
+    },
+    "bearish_engulfing": {
+      "ff": 66306,
+      "pp": 3078,
+      "??": 623,
+      "fp": 13
+    },
+    "hammer_rebound": {
+      "ff": 66985,
+      "pp": 1677,
+      "??": 1358
+    },
+    "shooting_star": {
+      "ff": 66840,
+      "pp": 1822,
+      "??": 1358
+    },
+    "morning_star": {
+      "ff": 67418,
+      "pp": 1941,
+      "??": 623,
+      "fp": 28,
+      "pf": 10
+    },
+    "evening_star": {
+      "pp": 2428,
+      "ff": 66926,
+      "??": 623,
+      "fp": 35,
+      "pf": 8
+    },
+    "ma5_ma20_volume": {
+      "ff": 65222,
+      "pp": 599,
+      "??": 4199
+    },
+    "breakout20_liquid": {
+      "ff": 64891,
+      "pp": 930,
+      "??": 4199
+    },
+    "high_tight_flag": {
+      "??": 23367,
+      "ff": 46653
+    },
+    "momentum20_above_ma50": {
+      "??": 34779,
+      "ff": 30943,
+      "pp": 4298
+    },
+    "breakdown20_volume": {
+      "ff": 65338,
+      "pp": 483,
+      "??": 4199
+    },
+    "heavy_distribution": {
+      "ff": 65066,
+      "pp": 755,
+      "??": 4199
+    },
+    "ma5_ma20_death_cross": {
+      "ff": 63726,
+      "pp": 2088,
+      "??": 4199,
+      "pf": 3,
+      "fp": 4
+    },
+    "limit_up_shakeout_main": {
+      "??": 70020
+    },
+    "support_stabilization": {
+      "ff": 62265,
+      "pp": 3550,
+      "fp": 6,
+      "??": 4199
+    }
+  },
+  "examples": {
+    "support_stabilization": [
+      {
+        "symbol": "002470",
+        "day": "2026-12-21",
+        "id": "support_stabilization",
+        "n": 80,
+        "expected": "p",
+        "actual": "f",
+        "line": 12751
+      },
+      {
+        "symbol": "002481",
+        "day": "2026-10-20",
+        "id": "support_stabilization",
+        "n": 36,
+        "expected": "p",
+        "actual": "f",
+        "line": 9820
+      },
+      {
+        "symbol": "000712",
+        "day": "2026-12-21",
+        "id": "support_stabilization",
+        "n": 80,
+        "expected": "p",
+        "actual": "f",
+        "line": 12004
+      }
+    ],
+    "evening_star": [
+      {
+        "symbol": "001696",
+        "day": "2026-12-23",
+        "id": "evening_star",
+        "n": 82,
+        "expected": "p",
+        "actual": "f",
+        "line": 6418
+      },
+      {
+        "symbol": "002672",
+        "day": "2026-12-02",
+        "id": "evening_star",
+        "n": 67,
+        "expected": "p",
+        "actual": "f",
+        "line": 7049
+      },
+      {
+        "symbol": "002413",
+        "day": "2026-10-27",
+        "id": "evening_star",
+        "n": 41,
+        "expected": "p",
+        "actual": "f",
+        "line": 9753
+      }
+    ],
+    "morning_star": [
+      {
+        "symbol": "002294",
+        "day": "2026-12-08",
+        "id": "morning_star",
+        "n": 71,
+        "expected": "p",
+        "actual": "f",
+        "line": 9644
+      },
+      {
+        "symbol": "002783",
+        "day": "2026-11-27",
+        "id": "morning_star",
+        "n": 64,
+        "expected": "p",
+        "actual": "f",
+        "line": 1257
+      },
+      {
+        "symbol": "002372",
+        "day": "2026-11-17",
+        "id": "morning_star",
+        "n": 56,
+        "expected": "p",
+        "actual": "f",
+        "line": 9714
+      }
+    ],
+    "bullish_engulfing": [
+      {
+        "symbol": "002307",
+        "day": "2026-12-21",
+        "id": "bullish_engulfing",
+        "n": 80,
+        "expected": "p",
+        "actual": "f",
+        "line": 12600
+      },
+      {
+        "symbol": "002036",
+        "day": "2026-11-02",
+        "id": "bullish_engulfing",
+        "n": 45,
+        "expected": "p",
+        "actual": "f",
+        "line": 12343
+      },
+      {
+        "symbol": "002177",
+        "day": "2026-11-04",
+        "id": "bullish_engulfing",
+        "n": 47,
+        "expected": "p",
+        "actual": "f",
+        "line": 6589
+      }
+    ],
+    "ma5_ma20_death_cross": [
+      {
+        "symbol": "000558",
+        "day": "2026-10-20",
+        "id": "ma5_ma20_death_cross",
+        "n": 36,
+        "expected": "f",
+        "actual": "p",
+        "line": 8970
+      },
+      {
+        "symbol": "000558",
+        "day": "2026-10-21",
+        "id": "ma5_ma20_death_cross",
+        "n": 37,
+        "expected": "p",
+        "actual": "f",
+        "line": 6025
+      },
+      {
+        "symbol": "002185",
+        "day": "2026-12-10",
+        "id": "ma5_ma20_death_cross",
+        "n": 73,
+        "expected": "f",
+        "actual": "p",
+        "line": 3653
+      }
+    ],
+    "bearish_engulfing": [
+      {
+        "symbol": "001227",
+        "day": "2026-11-24",
+        "id": "bearish_engulfing",
+        "n": 61,
+        "expected": "p",
+        "actual": "f",
+        "line": 9265
+      },
+      {
+        "symbol": "000088",
+        "day": "2026-11-19",
+        "id": "bearish_engulfing",
+        "n": 58,
+        "expected": "p",
+        "actual": "f",
+        "line": 2991
+      },
+      {
+        "symbol": "000812",
+        "day": "2026-10-12",
+        "id": "bearish_engulfing",
+        "n": 30,
+        "expected": "p",
+        "actual": "f",
+        "line": 12075
+      }
+    ],
+    "three_black_crows": [
+      {
+        "symbol": "002992",
+        "day": "2026-11-26",
+        "id": "three_black_crows",
+        "n": 63,
+        "expected": "p",
+        "actual": "f",
+        "line": 4390
+      },
+      {
+        "symbol": "000663",
+        "day": "2026-11-17",
+        "id": "three_black_crows",
+        "n": 56,
+        "expected": "p",
+        "actual": "f",
+        "line": 9025
+      },
+      {
+        "symbol": "000663",
+        "day": "2026-11-18",
+        "id": "three_black_crows",
+        "n": 57,
+        "expected": "p",
+        "actual": "f",
+        "line": 6082
+      }
+    ],
+    "red_three_soldiers": [
+      {
+        "symbol": "002892",
+        "day": "2026-12-16",
+        "id": "red_three_soldiers",
+        "n": 77,
+        "expected": "p",
+        "actual": "f",
+        "line": 7242
+      },
+      {
+        "symbol": "002236",
+        "day": "2026-11-04",
+        "id": "red_three_soldiers",
+        "n": 29,
+        "expected": "p",
+        "actual": "f",
+        "line": 6646
+      },
+      {
+        "symbol": "002567",
+        "day": "2026-11-24",
+        "id": "red_three_soldiers",
+        "n": 61,
+        "expected": "p",
+        "actual": "f",
+        "line": 9893
+      }
+    ]
+  }
+}

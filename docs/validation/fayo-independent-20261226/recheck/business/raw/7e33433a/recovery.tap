@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: persisted HTTP 429 blocks a separate process until its original expiry
+ok 1 - persisted HTTP 429 blocks a separate process until its original expiry
+  ---
+  duration_ms: 219.847235
+  type: 'test'
+  ...
+# Subtest: persisted HTTP 403 blocks a separate process until its original expiry
+ok 2 - persisted HTTP 403 blocks a separate process until its original expiry
+  ---
+  duration_ms: 186.036335
+  type: 'test'
+  ...
+# Subtest: a process that exits leaving the exclusive lock does not reopen the source after restart
+ok 3 - a process that exits leaving the exclusive lock does not reopen the source after restart
+  ---
+  duration_ms: 140.718104
+  type: 'test'
+  ...
+# Subtest: another process can publish cooldown evidence visible to an already running governor
+ok 4 - another process can publish cooldown evidence visible to an already running governor
+  ---
+  duration_ms: 58.626823
+  type: 'test'
+  ...
+# Subtest: a state file corrupted by another process fences the active result and subsequent requests
+ok 5 - a state file corrupted by another process fences the active result and subsequent requests
+  ---
+  duration_ms: 50.749894
+  type: 'test'
+  ...
+# Subtest: MD10 production singleton spaces independent processes sharing a private directory
+ok 6 - MD10 production singleton spaces independent processes sharing a private directory
+  ---
+  duration_ms: 2081.871935
+  type: 'test'
+  ...
+# Subtest: MD10 shared start contention preserves abort and deadline, broken journal isolates one family
+ok 7 - MD10 shared start contention preserves abort and deadline, broken journal isolates one family
+  ---
+  duration_ms: 104.469621
+  type: 'test'
+  ...
+# Subtest: MD10 SYS10 interrupted dispatch re-arms one shared interval before either competing process may start
+ok 8 - MD10 SYS10 interrupted dispatch re-arms one shared interval before either competing process may start
+  ---
+  duration_ms: 1129.660138
+  type: 'test'
+  ...
+# Subtest: MD10 live owners and unrelated PID namespaces never authorize stale-marker recovery
+ok 9 - MD10 live owners and unrelated PID namespaces never authorize stale-marker recovery
+  ---
+  duration_ms: 1504.601631
+  type: 'test'
+  ...
+# Subtest: MD10 recovery preserves future start budgets, saved restrictions and malformed journals
+ok 10 - MD10 recovery preserves future start budgets, saved restrictions and malformed journals
+  ---
+  duration_ms: 1077.820849
+  type: 'test'
+  ...
+# Subtest: MD09 a dead half-open owner can be replaced and a broken journal isolates one family
+ok 11 - MD09 a dead half-open owner can be replaced and a broken journal isolates one family
+  ---
+  duration_ms: 280.100887
+  type: 'test'
+  ...
+# Subtest: SIGKILL 提交前: recovery yields one complete state and retry is idempotent
+ok 12 - SIGKILL 提交前: recovery yields one complete state and retry is idempotent
+  ---
+  duration_ms: 95.101556
+  type: 'test'
+  ...
+# Subtest: SIGKILL 写入中: recovery yields one complete state and retry is idempotent
+ok 13 - SIGKILL 写入中: recovery yields one complete state and retry is idempotent
+  ---
+  duration_ms: 82.56812
+  type: 'test'
+  ...
+# Subtest: SIGKILL 提交后响应前: recovery yields one complete state and retry is idempotent
+ok 14 - SIGKILL 提交后响应前: recovery yields one complete state and retry is idempotent
+  ---
+  duration_ms: 71.74596
+  type: 'test'
+  ...
+# Subtest: corrupted authoritative ledger is rejected on startup and recovery; it is never reset
+ok 15 - corrupted authoritative ledger is rejected on startup and recovery; it is never reset
+  ---
+  duration_ms: 9.696066
+  type: 'test'
+  ...
+# Subtest: identical fill replay remains idempotent even after the terminal fill
+ok 16 - identical fill replay remains idempotent even after the terminal fill
+  ---
+  duration_ms: 2.443443
+  type: 'test'
+  ...
+# Subtest: same ID different price, fee, sequence, or event type is never silently deduplicated
+ok 17 - same ID different price, fee, sequence, or event type is never silently deduplicated
+  ---
+  duration_ms: 1.06786
+  type: 'test'
+  ...
+# Subtest: append refuses to reseal a damaged old journal and leaves its bytes unchanged
+ok 18 - append refuses to reseal a damaged old journal and leaves its bytes unchanged
+  ---
+  duration_ms: 9.393456
+  type: 'test'
+  ...
+# Subtest: duplicate retry also refuses a corrupt journal instead of returning stale state
+ok 19 - duplicate retry also refuses a corrupt journal instead of returning stale state
+  ---
+  duration_ms: 6.600137
+  type: 'test'
+  ...
+# Subtest: reducer fingerprint cannot legitimize changed persisted state fields
+ok 20 - reducer fingerprint cannot legitimize changed persisted state fields
+  ---
+  duration_ms: 5.405159
+  type: 'test'
+  ...
+# Subtest: a different order record copied to this path is rejected on read and append
+ok 21 - a different order record copied to this path is rejected on read and append
+  ---
+  duration_ms: 5.501462
+  type: 'test'
+  ...
+# Subtest: normal restart, identical retry and next fill still work without duplicate journal rows
+ok 22 - normal restart, identical retry and next fill still work without duplicate journal rows
+  ---
+  duration_ms: 12.598781
+  type: 'test'
+  ...
+# Subtest: ledger matching rejects known fee and trade-date contradictions
+ok 23 - ledger matching rejects known fee and trade-date contradictions
+  ---
+  duration_ms: 1.99612
+  type: 'test'
+  ...
+# Subtest: ledger matching rejects nonnumeric evidence rather than coercing arrays and strings
+ok 24 - ledger matching rejects nonnumeric evidence rather than coercing arrays and strings
+  ---
+  duration_ms: 1.638937
+  type: 'test'
+  ...
+# Subtest: negative account cash is not a reconciled balance
+ok 25 - negative account cash is not a reconciled balance
+  ---
+  duration_ms: 0.950701
+  type: 'test'
+  ...
+# Subtest: historical journal without fee and date remains valid for the original fill-only comparison
+ok 26 - historical journal without fee and date remains valid for the original fill-only comparison
+  ---
+  duration_ms: 1.372414
+  type: 'test'
+  ...
+# Subtest: duplicate order identities with disjoint fills cannot be certified as two different orders
+ok 27 - duplicate order identities with disjoint fills cannot be certified as two different orders
+  ---
+  duration_ms: 0.602543
+  type: 'test'
+  ...
+# Subtest: correct order and account reconcile without mutating original evidence
+ok 28 - correct order and account reconcile without mutating original evidence
+  ---
+  duration_ms: 0.462367
+  type: 'test'
+  ...
+# Subtest: session save and explicit recovery share the original kernel account guard
+ok 29 - session save and explicit recovery share the original kernel account guard
+  ---
+  duration_ms: 74.284945
+  type: 'test'
+  ...
+# Subtest: corrupt existing backup is preserved instead of overwritten by a new snapshot
+ok 30 - corrupt existing backup is preserved instead of overwritten by a new snapshot
+  ---
+  duration_ms: 37.648867
+  type: 'test'
+  ...
+# Subtest: a valid but unrelated backup is never silently replaced
+ok 31 - a valid but unrelated backup is never silently replaced
+  ---
+  duration_ms: 41.129091
+  type: 'test'
+  ...
+# Subtest: missing primary with a preserved backup requires explicit recovery, not initialization
+ok 32 - missing primary with a preserved backup requires explicit recovery, not initialization
+  ---
+  duration_ms: 28.195953
+  type: 'test'
+  ...
+# Subtest: read-only session loader refuses symlink and oversized sparse file before reading payload
+ok 33 - read-only session loader refuses symlink and oversized sparse file before reading payload
+  ---
+  duration_ms: 26.418264
+  type: 'test'
+  ...
+# Subtest: an unreadable current snapshot is an I/O failure, not permission to restore an older account
+ok 34 - an unreadable current snapshot is an I/O failure, not permission to restore an older account
+  ---
+  duration_ms: 20.872502
+  type: 'test'
+  ...
+# Subtest: a failed final recovery rename leaves the damaged primary at its original name and preserves an exact archive
+ok 35 - a failed final recovery rename leaves the damaged primary at its original name and preserves an exact archive
+  ---
+  duration_ms: 29.902106
+  type: 'test'
+  ...
+# Subtest: a backup replaced after validation cannot be re-read as unchecked recovery data
+ok 36 - a backup replaced after validation cannot be re-read as unchecked recovery data
+  ---
+  duration_ms: 29.644712
+  type: 'test'
+  ...
+# Subtest: committed retry cannot certify a missing ledger event or silently reapply it
+ok 37 - committed retry cannot certify a missing ledger event or silently reapply it
+  ---
+  duration_ms: 59.721662
+  type: 'test'
+  ...
+# Subtest: recovery verifies committed journals against the authoritative ledger
+ok 38 - recovery verifies committed journals against the authoritative ledger
+  ---
+  duration_ms: 15.209883
+  type: 'test'
+  ...
+# Subtest: committed retry does not conceal a corrupted account file
+ok 39 - committed retry does not conceal a corrupted account file
+  ---
+  duration_ms: 15.731551
+  type: 'test'
+  ...
+# Subtest: committed retry detects a detached or contradictory account event hash
+ok 40 - committed retry detects a detached or contradictory account event hash
+  ---
+  duration_ms: 15.897207
+  type: 'test'
+  ...
+# Subtest: committed retry detects a contradictory posted security even with the historical hash
+ok 41 - committed retry detects a contradictory posted security even with the historical hash
+  ---
+  duration_ms: 20.624494
+  type: 'test'
+  ...
+# Subtest: prepared journal copied to another filename cannot post a fill or be resealed
+ok 42 - prepared journal copied to another filename cannot post a fill or be resealed
+  ---
+  duration_ms: 4.143219
+  type: 'test'
+  ...
+# Subtest: apply and inspect both reject journal filename and transaction identity mismatch
+ok 43 - apply and inspect both reject journal filename and transaction identity mismatch
+  ---
+  duration_ms: 6.254285
+  type: 'test'
+  ...
+# Subtest: non-scalar payloads are rejected before any prepared transaction is written
+ok 44 - non-scalar payloads are rejected before any prepared transaction is written
+  ---
+  duration_ms: 1.075649
+  type: 'test'
+  ...
+# Subtest: transaction identity is scalar rather than coerced from arrays or objects
+ok 45 - transaction identity is scalar rather than coerced from arrays or objects
+  ---
+  duration_ms: 1.124027
+  type: 'test'
+  ...
+# Subtest: ordinary prepared recovery, committed recovery, retry and numeric strings remain compatible
+ok 46 - ordinary prepared recovery, committed recovery, retry and numeric strings remain compatible
+  ---
+  duration_ms: 18.552504
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8045.915856

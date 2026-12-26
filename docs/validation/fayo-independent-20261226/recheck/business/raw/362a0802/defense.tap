@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: new original snapshots reconcile opening, fills, reservations and quantity flow without claiming external reconciliation
+ok 1 - new original snapshots reconcile opening, fills, reservations and quantity flow without claiming external reconciliation
+  ---
+  duration_ms: 80.162108
+  type: 'test'
+  ...
+# Subtest: original read and mutation reject detached retry index even with recomputed outer fingerprints
+ok 2 - original read and mutation reject detached retry index even with recomputed outer fingerprints
+  ---
+  duration_ms: 80.038891
+  type: 'test'
+  ...
+# Subtest: original read and mutation reject orphan retry index even with recomputed outer fingerprints
+ok 3 - original read and mutation reject orphan retry index even with recomputed outer fingerprints
+  ---
+  duration_ms: 62.104964
+  type: 'test'
+  ...
+# Subtest: original read and mutation reject lot quantity drift even with recomputed outer fingerprints
+ok 4 - original read and mutation reject lot quantity drift even with recomputed outer fingerprints
+  ---
+  duration_ms: 82.903552
+  type: 'test'
+  ...
+# Subtest: original read and mutation reject balanced lot and position drift even with recomputed outer fingerprints
+ok 5 - original read and mutation reject balanced lot and position drift even with recomputed outer fingerprints
+  ---
+  duration_ms: 69.363261
+  type: 'test'
+  ...
+# Subtest: original read and mutation reject unknown lot source even with recomputed outer fingerprints
+ok 6 - original read and mutation reject unknown lot source even with recomputed outer fingerprints
+  ---
+  duration_ms: 49.163995
+  type: 'test'
+  ...
+# Subtest: legacy snapshot without separately sealed opening remains compatible and reports the historical gap
+ok 7 - legacy snapshot without separately sealed opening remains compatible and reports the historical gap
+  ---
+  duration_ms: 41.938014
+  type: 'test'
+  ...
+# Subtest: defensive restriction survives restart, blocks existing buy fills, and permits cancellation with CAS-approved release
+ok 8 - defensive restriction survives restart, blocks existing buy fills, and permits cancellation with CAS-approved release
+  ---
+  duration_ms: 100.283824
+  type: 'test'
+  ...
+# Subtest: defensive mode retains original T+1 and allows a mature risk-reducing sale
+ok 9 - defensive mode retains original T+1 and allows a mature risk-reducing sale
+  ---
+  duration_ms: 117.580561
+  type: 'test'
+  ...
+# Subtest: original loss gate latches defense and release cannot bypass loss evidence or later original entry caps
+ok 10 - original loss gate latches defense and release cannot bypass loss evidence or later original entry caps
+  ---
+  duration_ms: 54.08395
+  type: 'test'
+  ...
+# Subtest: read-only service creates no directories, writes no rejection audit and rejects every mutation
+ok 11 - read-only service creates no directories, writes no rejection audit and rejects every mutation
+  ---
+  duration_ms: 7.003866
+  type: 'test'
+  ...
+# Subtest: reservation disagreement restricts new exposure while original cancellation remains available
+ok 12 - reservation disagreement restricts new exposure while original cancellation remains available
+  ---
+  duration_ms: 23.874571
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1031.442014

@@ -1,0 +1,161 @@
+{
+  "browser": "156.0.8078.79",
+  "screens": [
+    {
+      "width": 390,
+      "role": "edit",
+      "text": "策略评价未判定 · 待后台补齐（未取得策略成熟证据）\n正式权重（现行评分）未判定 · 待后台补齐\n影子候选权重未判定 · 待后台补齐（仅有候选状态，无权重数值；未经验证不修改正式策略）\n权重变更前后与原因未判定 · 待后台补齐\n审批状态未自动晋级 · 真实审批流未判定 · 待后台补齐\n因子评价未判定 · 待后台补齐（命中/样本/胜率/收益/回撤/排名/环境适用性均无真实字段）\n本地因子表入口历史K线样本因子表（训练样本/胜率95%区间/盈亏比/大亏比例/研究权重）为本地导入计算、非后台因子评价层；入口 /nova/index.html#/lab/learning（历史K线样本），导入 CSV 后在本机计算，不发送服务器\n市场环境未判定",
+      "api": [
+        {
+          "path": "/api/strategy/dashboard",
+          "http": 200,
+          "ok": false,
+          "sha256": "3fe682ee01e577b7e3aae32d0506bcb09c561c24746117ccedf92f3fd6716629",
+          "groups": null
+        },
+        {
+          "path": "/api/reference-strategy-stats",
+          "http": 200,
+          "ok": true,
+          "sha256": "ed7dce7f47317cfc3798a20cde41086c73da1c141405d4e58df2ced46469c762",
+          "groups": null
+        },
+        {
+          "path": "/api/research/agent-status",
+          "http": 200,
+          "ok": true,
+          "sha256": "e4f042775089df91dcf3b1a908b276b0c16ddb0017cac78d5b01e8a1e003caae",
+          "groups": null
+        },
+        {
+          "path": "/api/decision-center/pick-review",
+          "http": 200,
+          "ok": true,
+          "sha256": "36a2eb09830c49999a8244ce101c78304887752d9d99412d9a031e064fd4cc43",
+          "groups": 0
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "text": "策略评价未判定 · 待后台补齐（未取得策略成熟证据）\n正式权重（现行评分）未判定 · 待后台补齐\n影子候选权重未判定 · 待后台补齐（仅有候选状态，无权重数值；未经验证不修改正式策略）\n权重变更前后与原因未判定 · 待后台补齐\n审批状态未自动晋级 · 真实审批流未判定 · 待后台补齐\n因子评价未判定 · 待后台补齐（命中/样本/胜率/收益/回撤/排名/环境适用性均无真实字段）\n本地因子表入口历史K线样本因子表（训练样本/胜率95%区间/盈亏比/大亏比例/研究权重）为本地导入计算、非后台因子评价层；入口 /nova/index.html#/lab/learning（历史K线样本），导入 CSV 后在本机计算，不发送服务器\n市场环境未判定\n策略评价未判定 · 当前身份无权读取这项数据，其他页面仍可使用\n影子研究状态未判定 · 当前身份无权读取这项数据，其他页面仍可使用",
+      "api": [
+        {
+          "path": "/api/state",
+          "http": 200,
+          "ok": null,
+          "sha256": "ebada73b1bc45cfd91938bf07e4387fffb5e80a17c304231fbbd2b7c6e80c7d1",
+          "groups": null
+        },
+        {
+          "path": "/api/strategy/dashboard",
+          "http": 200,
+          "ok": false,
+          "sha256": "52c521d03bbc411cd92f4e08eda5f41304476beea3f6fdeef7b949b0f8e20ed9",
+          "groups": null
+        },
+        {
+          "path": "/api/reference-strategy-stats",
+          "http": 200,
+          "ok": true,
+          "sha256": "00a60b6468d2836bd6587d1bfac9bc48d783f3fd4b990e0fbd9d079dda71bec9",
+          "groups": null
+        },
+        {
+          "path": "/api/research/agent-status",
+          "http": 200,
+          "ok": false,
+          "sha256": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+          "groups": null
+        },
+        {
+          "path": "/api/decision-center/pick-review",
+          "http": 200,
+          "ok": false,
+          "sha256": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+          "groups": null
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "text": "策略评价未判定 · 待后台补齐（未取得策略成熟证据）\n正式权重（现行评分）未判定 · 待后台补齐\n影子候选权重未判定 · 待后台补齐（仅有候选状态，无权重数值；未经验证不修改正式策略）\n权重变更前后与原因未判定 · 待后台补齐\n审批状态未自动晋级 · 真实审批流未判定 · 待后台补齐\n因子评价未判定 · 待后台补齐（命中/样本/胜率/收益/回撤/排名/环境适用性均无真实字段）\n本地因子表入口历史K线样本因子表（训练样本/胜率95%区间/盈亏比/大亏比例/研究权重）为本地导入计算、非后台因子评价层；入口 /nova/index.html#/lab/learning（历史K线样本），导入 CSV 后在本机计算，不发送服务器\n市场环境未判定",
+      "api": [
+        {
+          "path": "/api/strategy/dashboard",
+          "http": 200,
+          "ok": false,
+          "sha256": "3a86fdb8813f6ccedd3d1f97c37a1f6b3ef9f7076ffc57db0ea6be1cef491811",
+          "groups": null
+        },
+        {
+          "path": "/api/reference-strategy-stats",
+          "http": 200,
+          "ok": true,
+          "sha256": "7021da20d5ed377151f93a18adf19364d68bec614cecfe2a8260ca8ba4d5e822",
+          "groups": null
+        },
+        {
+          "path": "/api/research/agent-status",
+          "http": 200,
+          "ok": true,
+          "sha256": "e4f042775089df91dcf3b1a908b276b0c16ddb0017cac78d5b01e8a1e003caae",
+          "groups": null
+        },
+        {
+          "path": "/api/decision-center/pick-review",
+          "http": 200,
+          "ok": true,
+          "sha256": "753b8dc013813733f527f66dd740adcd00cdfdf735ed2631901f5fd4b6ecd7e5",
+          "groups": 0
+        }
+      ],
+      "errors": [],
+      "passed": true
+    },
+    {
+      "width": 1440,
+      "role": "view",
+      "text": "策略评价未判定 · 待后台补齐（未取得策略成熟证据）\n正式权重（现行评分）未判定 · 待后台补齐\n影子候选权重未判定 · 待后台补齐（仅有候选状态，无权重数值；未经验证不修改正式策略）\n权重变更前后与原因未判定 · 待后台补齐\n审批状态未自动晋级 · 真实审批流未判定 · 待后台补齐\n因子评价未判定 · 待后台补齐（命中/样本/胜率/收益/回撤/排名/环境适用性均无真实字段）\n本地因子表入口历史K线样本因子表（训练样本/胜率95%区间/盈亏比/大亏比例/研究权重）为本地导入计算、非后台因子评价层；入口 /nova/index.html#/lab/learning（历史K线样本），导入 CSV 后在本机计算，不发送服务器\n市场环境未判定\n策略评价未判定 · 当前身份无权读取这项数据，其他页面仍可使用\n影子研究状态未判定 · 当前身份无权读取这项数据，其他页面仍可使用",
+      "api": [
+        {
+          "path": "/api/strategy/dashboard",
+          "http": 200,
+          "ok": false,
+          "sha256": "b648d8555ec45378ff9c056b661ca84af473092234db0b7c9f03186d2341a273",
+          "groups": null
+        },
+        {
+          "path": "/api/reference-strategy-stats",
+          "http": 200,
+          "ok": true,
+          "sha256": "ab61bff879fe387231286e56a4e059ac24c2c6a36450ab9625957895d7f4d373",
+          "groups": null
+        },
+        {
+          "path": "/api/research/agent-status",
+          "http": 200,
+          "ok": false,
+          "sha256": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+          "groups": null
+        },
+        {
+          "path": "/api/decision-center/pick-review",
+          "http": 200,
+          "ok": false,
+          "sha256": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+          "groups": null
+        }
+      ],
+      "errors": [],
+      "passed": true
+    }
+  ],
+  "dispatch": ""
+}

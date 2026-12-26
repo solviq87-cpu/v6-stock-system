@@ -1,0 +1,426 @@
+{
+  "expected": true,
+  "hashes": {
+    "takeover-04": "f2dfbd8e1a8577d0dfcdf5de7faf45db22c9a4906bb125d3002c41be1af9aa18",
+    "muse-wiring-semantics": "8b808d3704f9dc458666da5009e0fe09cc966d6ef3438436512966e2e586ff52",
+    "muse-semantics-mod050810": "e1022723bfbf93571babf1899a49c2c171ecf2ff22ca760d9b5f57dbdc4d59bc",
+    "muse-pipeline": "7bc8ff581f95fe6935a5558ba689922ee0f73a6ca3876f37e8b7604e439ed0c3"
+  },
+  "cases": {
+    "realUpper": {
+      "price": 10.66,
+      "limitUp": 10.66,
+      "limitDown": 8.72,
+      "volume": 14620600
+    },
+    "lowerBoundary": {
+      "price": 9,
+      "limitUp": 11,
+      "limitDown": 9,
+      "volume": 1000
+    },
+    "ordinary": {
+      "price": 10,
+      "limitUp": 11,
+      "limitDown": 9,
+      "volume": 1000
+    },
+    "zero": {
+      "price": 10,
+      "limitUp": 11,
+      "limitDown": 9,
+      "volume": 0
+    },
+    "noVolume": {
+      "price": 10,
+      "limitUp": 11,
+      "limitDown": 9
+    },
+    "nullVolume": {
+      "price": 10,
+      "limitUp": 11,
+      "limitDown": 9,
+      "volume": null
+    },
+    "noLow": {
+      "price": 10,
+      "limitUp": 11,
+      "volume": 1000
+    },
+    "noHigh": {
+      "price": 10,
+      "limitDown": 9,
+      "volume": 1000
+    },
+    "noPrice": {
+      "limitUp": 11,
+      "limitDown": 9,
+      "volume": 1000
+    },
+    "below": {
+      "price": 8.99,
+      "limitUp": 11,
+      "limitDown": 9,
+      "volume": 1000
+    },
+    "above": {
+      "price": 11.01,
+      "limitUp": 11,
+      "limitDown": 9,
+      "volume": 1000
+    }
+  },
+  "probes": [
+    {
+      "name": "realUpper",
+      "side": "buy",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-up-queue-unconfirmed"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "lowerBoundary",
+      "side": "buy",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-down-counterparty-unconfirmed"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "ordinary",
+      "side": "buy",
+      "direct": {
+        "fillable": true
+      },
+      "readback": {
+        "ok": true,
+        "state": "executed",
+        "reason": "可成交判定通过",
+        "fillable": true
+      }
+    },
+    {
+      "name": "zero",
+      "side": "buy",
+      "direct": {
+        "fillable": false,
+        "reason": "no-volume"
+      },
+      "readback": {
+        "ok": true,
+        "state": "executed",
+        "reason": "不可成交：no-volume",
+        "fillable": false
+      }
+    },
+    {
+      "name": "noVolume",
+      "side": "buy",
+      "direct": {
+        "fillable": null,
+        "reason": "volume-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "nullVolume",
+      "side": "buy",
+      "direct": {
+        "fillable": null,
+        "reason": "volume-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "noLow",
+      "side": "buy",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-price-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "noHigh",
+      "side": "buy",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-price-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "noPrice",
+      "side": "buy",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-price-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "必需入参缺失：side、price、limitUp、limitDown、volume",
+        "fillable": null
+      }
+    },
+    {
+      "name": "below",
+      "side": "buy",
+      "direct": {
+        "fillable": false,
+        "reason": "below-limit-down"
+      },
+      "readback": {
+        "ok": true,
+        "state": "executed",
+        "reason": "不可成交：below-limit-down",
+        "fillable": false
+      }
+    },
+    {
+      "name": "above",
+      "side": "buy",
+      "direct": {
+        "fillable": false,
+        "reason": "above-limit-up"
+      },
+      "readback": {
+        "ok": true,
+        "state": "executed",
+        "reason": "不可成交：above-limit-up",
+        "fillable": false
+      }
+    },
+    {
+      "name": "realUpper",
+      "side": "sell",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-up-counterparty-unconfirmed"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "lowerBoundary",
+      "side": "sell",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-down-queue-unconfirmed"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "ordinary",
+      "side": "sell",
+      "direct": {
+        "fillable": true
+      },
+      "readback": {
+        "ok": true,
+        "state": "executed",
+        "reason": "可成交判定通过",
+        "fillable": true
+      }
+    },
+    {
+      "name": "zero",
+      "side": "sell",
+      "direct": {
+        "fillable": false,
+        "reason": "no-volume"
+      },
+      "readback": {
+        "ok": true,
+        "state": "executed",
+        "reason": "不可成交：no-volume",
+        "fillable": false
+      }
+    },
+    {
+      "name": "noVolume",
+      "side": "sell",
+      "direct": {
+        "fillable": null,
+        "reason": "volume-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "nullVolume",
+      "side": "sell",
+      "direct": {
+        "fillable": null,
+        "reason": "volume-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "noLow",
+      "side": "sell",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-price-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "noHigh",
+      "side": "sell",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-price-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "价量或成交依据不足，暂不放行",
+        "fillable": null
+      }
+    },
+    {
+      "name": "noPrice",
+      "side": "sell",
+      "direct": {
+        "fillable": null,
+        "reason": "limit-price-missing"
+      },
+      "readback": {
+        "ok": false,
+        "state": "missing",
+        "reason": "必需入参缺失：side、price、limitUp、limitDown、volume",
+        "fillable": null
+      }
+    },
+    {
+      "name": "below",
+      "side": "sell",
+      "direct": {
+        "fillable": false,
+        "reason": "below-limit-down"
+      },
+      "readback": {
+        "ok": true,
+        "state": "executed",
+        "reason": "不可成交：below-limit-down",
+        "fillable": false
+      }
+    },
+    {
+      "name": "above",
+      "side": "sell",
+      "direct": {
+        "fillable": false,
+        "reason": "above-limit-up"
+      },
+      "readback": {
+        "ok": true,
+        "state": "executed",
+        "reason": "不可成交：above-limit-up",
+        "fillable": false
+      }
+    }
+  ],
+  "claims": [
+    {
+      "side": "buy",
+      "claimedFillable": true,
+      "state": "missing",
+      "reason": "必需入参缺失：limit 价量或成交依据，当前无法核验布尔声称",
+      "ok": false
+    },
+    {
+      "side": "buy",
+      "claimedFillable": false,
+      "state": "missing",
+      "reason": "必需入参缺失：limit 价量或成交依据，当前无法核验布尔声称",
+      "ok": false
+    },
+    {
+      "side": "buy",
+      "claimedFillable": null,
+      "state": "missing",
+      "reason": "必需入参缺失：limit 价量或成交依据，当前无法核验布尔声称",
+      "ok": false
+    },
+    {
+      "side": "sell",
+      "claimedFillable": true,
+      "state": "missing",
+      "reason": "必需入参缺失：limit 价量或成交依据，当前无法核验布尔声称",
+      "ok": false
+    },
+    {
+      "side": "sell",
+      "claimedFillable": false,
+      "state": "missing",
+      "reason": "必需入参缺失：limit 价量或成交依据，当前无法核验布尔声称",
+      "ok": false
+    },
+    {
+      "side": "sell",
+      "claimedFillable": null,
+      "state": "missing",
+      "reason": "必需入参缺失：limit 价量或成交依据，当前无法核验布尔声称",
+      "ok": false
+    }
+  ],
+  "scope": "Private offline checks. realUpper is the 002101 SZSE daily row. All other price cases deliberately isolate boundary logic. Orders are read-only assertion inputs, never submitted."
+}

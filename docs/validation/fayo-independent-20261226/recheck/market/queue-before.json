@@ -1,0 +1,182 @@
+{
+  "patched": false,
+  "inputSha256": "dfb1861ebc90bbc61fa1712b1ee8fe08d66922dc00bd24ac9da6f0452b750718",
+  "sourceSha": {
+    "public/nova/takeover-04.mjs": "2e878eeaa50156b023c1357109faebba690f909a5c6fe37ec88e999abf63ef45",
+    "public/nova/muse-p1b-recon-health-recalc.mjs": "aab34573e3bb86e50b74c5469b6f67544196c0d35511ccb3932c2bd6ad2b2d80",
+    "src/core/paper-execution-preflight.js": "7135309f46a51bb887e4f4369d1d952355fcb87ff5d968b81f1fea4ed7ba6d5f",
+    "src/strategy/historical-session.js": "faca30a652afde40866e77cd212a71922118550f7a68b912c47c3e06dbf4f8db"
+  },
+  "days": [
+    {
+      "date": "2024-10-08",
+      "file": "old241008.xlsx",
+      "side": "buy",
+      "rows": 460,
+      "onePrice": 19,
+      "markedFillable": 460,
+      "onePriceMarkedFillable": 19,
+      "unknown": 0,
+      "recalc13a": {
+        "status": "recalculated-unclaimed",
+        "limitUpCount": 460,
+        "isThousandLimitUp": false,
+        "unfillable": 0,
+        "denominator": 460,
+        "fillable": 460,
+        "unknown": null,
+        "rate": 0
+      },
+      "duplicateRemoved": 1,
+      "retrofillAtOriginalTime": "rejected"
+    },
+    {
+      "date": "2026-12-25",
+      "file": "quotes2026-12-212026-12-25.xlsx",
+      "side": "buy",
+      "rows": 17,
+      "onePrice": 2,
+      "markedFillable": 17,
+      "onePriceMarkedFillable": 2,
+      "unknown": 0,
+      "recalc13a": {
+        "status": "recalculated-unclaimed",
+        "limitUpCount": 17,
+        "isThousandLimitUp": false,
+        "unfillable": 0,
+        "denominator": 17,
+        "fillable": 17,
+        "unknown": null,
+        "rate": 0
+      },
+      "duplicateRemoved": 1,
+      "retrofillAtOriginalTime": "rejected"
+    },
+    {
+      "date": "2025-04-07",
+      "file": "old250407.xlsx",
+      "side": "sell",
+      "rows": 1739,
+      "onePrice": 31,
+      "markedFillable": 1739,
+      "onePriceMarkedFillable": 31,
+      "unknown": 0
+    }
+  ],
+  "examples": [
+    {
+      "date": "2024-10-08",
+      "file": "old241008.xlsx",
+      "code": "000158",
+      "name": "常山北明",
+      "price": 14.51,
+      "open": 14.51,
+      "low": 14.51,
+      "high": 14.51,
+      "volume": 14673600,
+      "limitUp": 14.51,
+      "limitDown": 11.87,
+      "onePrice": true,
+      "line": 62,
+      "side": "buy",
+      "review": {
+        "fillable": true
+      },
+      "backend": {
+        "blocked": true,
+        "boundary": 14.51,
+        "reason": "开盘触及涨跌停，无法确认排队成交"
+      },
+      "paper": "触及或超过涨停，无法确认排队买入"
+    },
+    {
+      "date": "2026-12-25",
+      "file": "quotes2026-12-212026-12-25.xlsx",
+      "code": "002101",
+      "name": "广东鸿图",
+      "price": 10.66,
+      "open": 10.66,
+      "low": 10.66,
+      "high": 10.66,
+      "volume": 14620600,
+      "limitUp": 10.66,
+      "limitDown": 8.72,
+      "onePrice": true,
+      "line": 629,
+      "side": "buy",
+      "review": {
+        "fillable": true
+      },
+      "backend": {
+        "blocked": true,
+        "boundary": 10.66,
+        "reason": "开盘触及涨跌停，无法确认排队成交"
+      },
+      "paper": "触及或超过涨停，无法确认排队买入",
+      "vendorPool": {
+        "date": "2026-12-25",
+        "first": "092500",
+        "last": "092500",
+        "breakCount": 0
+      }
+    },
+    {
+      "date": "2025-04-07",
+      "file": "old250407.xlsx",
+      "code": "000070",
+      "name": "ST特信",
+      "price": 5.58,
+      "open": 5.58,
+      "low": 5.58,
+      "high": 5.58,
+      "volume": 2452900,
+      "limitUp": 6.16,
+      "limitDown": 5.58,
+      "onePrice": true,
+      "line": 49,
+      "side": "sell",
+      "review": {
+        "fillable": true
+      },
+      "backend": {
+        "blocked": true,
+        "boundary": 5.58,
+        "reason": "开盘触及涨跌停，无法确认排队成交"
+      },
+      "paper": null
+    }
+  ],
+  "scope": "A structural closing-limit screen applied at file receipt. hit=true means this retrospective screen only. Reported exchange daily volume is not executable queue volume.",
+  "bounds": [
+    {
+      "side": "buy",
+      "price": 8.99,
+      "lower": 9,
+      "upper": 11,
+      "fillable": true
+    },
+    {
+      "side": "buy",
+      "price": 11.01,
+      "lower": 9,
+      "upper": 11,
+      "fillable": false,
+      "reason": "above-limit-up"
+    },
+    {
+      "side": "sell",
+      "price": 8.99,
+      "lower": 9,
+      "upper": 11,
+      "fillable": false,
+      "reason": "below-limit-down"
+    },
+    {
+      "side": "sell",
+      "price": 11.01,
+      "lower": 9,
+      "upper": 11,
+      "fillable": true
+    }
+  ]
+}

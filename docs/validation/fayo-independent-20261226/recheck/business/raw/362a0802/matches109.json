@@ -1,0 +1,200 @@
+{
+  "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+  "node": "v24.22.3",
+  "scope": "Offline post-period arithmetic on 24 WB122 symbols. Original single-stock conditions 2, 3, 4, 6 with raw archived unadjusted prices and Sina volume plus Sohu percent/turnover. Drop windows spanning supported ex events. Only a pager control. No full market prefilter, qfq, ranking, sector rule, historical real-time clock or original production hits.",
+  "wb122": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "actionSource": "strategy/action-source.json",
+  "actionSourceSHA256": "28438e1fa4010a04a09121efb74bb06a24f719c9a645c47d70214ea03cb0374b",
+  "sources": [
+    {
+      "symbol": "600000",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:25.388298+00:00",
+      "sha256": "8c004661ccb57cd9ed0912722b800ce26b434830a36bc4e55b07b5c97a2f593c"
+    },
+    {
+      "symbol": "600004",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:28.295342+00:00",
+      "sha256": "edb026b956df7b072724e3ab2058c9e2a77fdc765edee56cb89981fe0e61b26e"
+    },
+    {
+      "symbol": "600006",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:31.373288+00:00",
+      "sha256": "d1ba31951e900b86b9f2e20038194f91c71ddcbad7e8bff6869b5e78361c9ee5"
+    },
+    {
+      "symbol": "600007",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:36.047320+00:00",
+      "sha256": "aa99fb419128125d43089b1142d49da7b19f1e0d2a5ab7e5dc2427f2b52ec6b9"
+    },
+    {
+      "symbol": "600008",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:38.597216+00:00",
+      "sha256": "4ec443fae3c96024bf71004f56ee80e3976c6c08fd404df99b50118bc4c0c782"
+    },
+    {
+      "symbol": "600009",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:40.153690+00:00",
+      "sha256": "ee862a4f8e06a41de1b3354c9ffee4bc06ae5232983e65cd7225be6129b2c19d"
+    },
+    {
+      "symbol": "600010",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:42.507937+00:00",
+      "sha256": "58cd63ffec874584a9c1dcc43e690aaa1c364d2290067f96acfeeca38bc8375f"
+    },
+    {
+      "symbol": "600011",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:44.817289+00:00",
+      "sha256": "3e213de183c7d72b5d8a4ee4c6875e4b16df8c4801b5f78ebbd63c71332cec70"
+    },
+    {
+      "symbol": "600884",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:47.345598+00:00",
+      "sha256": "64550403b8e66f688df34dd38b075d74bc4ecaf75bbfcf311b5ad350637fccfe"
+    },
+    {
+      "symbol": "000586",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:48.972793+00:00",
+      "sha256": "cec23542192582d64842440b8b83b5051523f387f5814d27a464f08787789ba8"
+    },
+    {
+      "symbol": "600519",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:51.448324+00:00",
+      "sha256": "f5cd9b2273a6c5911858d496ec527f818d8f5ad396c275db371ac8fc53691200"
+    },
+    {
+      "symbol": "601318",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:53.784895+00:00",
+      "sha256": "9eba3a8ade48a4b1299504940bdcb827b36632d01d212738cc75a47365ea104a"
+    },
+    {
+      "symbol": "600036",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:55.335110+00:00",
+      "sha256": "1c9b2143281c80e4703e8d463795046bdabbf2146b66d3442fe81068f57af587"
+    },
+    {
+      "symbol": "000001",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:56.973350+00:00",
+      "sha256": "c8bdbedefe7acbd1d0dfa6ff54b30ec2195e183dbd6490873aad59828c516df4"
+    },
+    {
+      "symbol": "000858",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:30:58.436649+00:00",
+      "sha256": "37e37945504162f799508441e6893f3029b765f635ca05d7d1f5747ebd083687"
+    },
+    {
+      "symbol": "601899",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:31:00.162641+00:00",
+      "sha256": "35020841ded34acc71403758a64c65661aa258d078412b30c654634b6e64d941"
+    },
+    {
+      "symbol": "000002",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:31:02.270820+00:00",
+      "sha256": "1de1c4e8440b9f0fb149ee7840515cf7f0e34421d3d6ccf05e460cd50caba860"
+    },
+    {
+      "symbol": "601988",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:31:03.957512+00:00",
+      "sha256": "40ce43094e8b18226f318add101925ec7a439d971d8d9dfd3b9dc1e6325a9af4"
+    },
+    {
+      "symbol": "600028",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:31:05.510293+00:00",
+      "sha256": "799c870fb3b58def1a91bed9b220b4071977a7a0e32122a39b2bbcb3eede9008"
+    },
+    {
+      "symbol": "601857",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:31:07.160899+00:00",
+      "sha256": "c92243aca16521bedac0110ef59d64113c3518149e9ff8efc5b1a5f5d9afed10"
+    },
+    {
+      "symbol": "600030",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:31:08.635838+00:00",
+      "sha256": "ac5489f86ff2d1b874449e7385a71f57fa296c9a66798640ca9b19f406992144"
+    },
+    {
+      "symbol": "300750",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:31:10.665759+00:00",
+      "sha256": "93b3348cb01ca41dbac866bd58dcaff0e9f7634092384335d20bedf9347384a1"
+    },
+    {
+      "symbol": "688981",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:31:12.474250+00:00",
+      "sha256": "2dbbf2b83a5c5ff72ceec3136e477d472de795023e6ffbedc20f50f91ce5cf44"
+    },
+    {
+      "symbol": "002594",
+      "source": "sohu",
+      "knownAt": "2026-12-26T13:31:14.001687+00:00",
+      "sha256": "b8b1b7176d93b6e4255bd0ea31da8b0ee0d677d33ccb9ee78bffef8a3549e5e7"
+    }
+  ],
+  "n": 109,
+  "reportRows": 2616,
+  "omittedCorporate": 293,
+  "evaluated": 2323,
+  "unknownTurnover": 0,
+  "signals": {
+    "2": 414,
+    "3": 4,
+    "4": 2,
+    "6": 68
+  },
+  "hits": 476,
+  "withHits": 101,
+  "empty": 8,
+  "multiPage": 75,
+  "storePages": 275,
+  "closePages": 275,
+  "crossDayCases": 74,
+  "storeStaleRejected": 74,
+  "closeStaleRejected": 74,
+  "closeWrongChannel": 75,
+  "reboot": 75,
+  "sameDay": 75,
+  "nonSixRuleRejected": 75,
+  "fullStrategyEngineCases": 0,
+  "latestTwo": [
+    {
+      "day": "2026-12-24",
+      "evaluated": 22,
+      "hits": 2,
+      "signals": 2,
+      "pages": 1,
+      "closePages": 1,
+      "id": "b4c0d540f4536207ae892148"
+    },
+    {
+      "day": "2026-12-25",
+      "evaluated": 22,
+      "hits": 4,
+      "signals": 4,
+      "pages": 2,
+      "closePages": 2,
+      "id": "1f197545916925b344158549"
+    }
+  ],
+  "checkDigest": "4cc431e2627f2351877038fb32184199120a3cccee5b39677ba2fd49bd6c1580"
+}

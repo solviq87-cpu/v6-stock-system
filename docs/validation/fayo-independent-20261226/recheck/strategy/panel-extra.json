@@ -1,0 +1,1846 @@
+{
+  "sha": "8034dbba16bba814e03e108a4af653b22d64f4141107e832672177584c1c0117",
+  "dailySha": "84dd5b4ded35add2f544af67ecc95ff691fc0550585205b65f20a12d03a7b36f",
+  "engineSha": "3f93a0eba2fc9ae93487296e33fe78af66e12cf064318b4df7006d58a3c057d9",
+  "panel": "2b182053c472f6ab67bcd8a11cb09099662382603f224a4ae80d371c165effa4",
+  "registry": [
+    {
+      "declaredKey": "native:fourteen",
+      "sourceId": "fourteen",
+      "tier": "native-leaf",
+      "classification": "native",
+      "supportStatus": "wired",
+      "sourceRef": "V6_BO/myrules.js",
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "native:bazi",
+      "sourceId": "bazi",
+      "tier": "native-leaf",
+      "classification": "native",
+      "supportStatus": "wired",
+      "sourceRef": "V6_BO/bazi.js",
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "gpt:trend",
+      "sourceId": null,
+      "identity": "[\"legacy\",\"trend\",\"trend\"]",
+      "tier": "native-leaf",
+      "classification": "native",
+      "supportStatus": "wired",
+      "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+      "sourceVersion": "1.0.0",
+      "requiredFields": [
+        "trendScore",
+        "relativeStrengthScore",
+        "maAlignmentScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "gpt:momentum",
+      "sourceId": null,
+      "identity": "[\"legacy\",\"momentum\",\"momentum\"]",
+      "tier": "native-leaf",
+      "classification": "native",
+      "supportStatus": "wired",
+      "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+      "sourceVersion": "1.0.0",
+      "requiredFields": [
+        "momentumScore",
+        "closeStrengthScore",
+        "turnoverQualityScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "gpt:breakout",
+      "sourceId": null,
+      "identity": "[\"legacy\",\"breakout\",\"breakout\"]",
+      "tier": "native-leaf",
+      "classification": "native",
+      "supportStatus": "wired",
+      "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+      "sourceVersion": "1.0.0",
+      "requiredFields": [
+        "breakoutScore",
+        "volumeScore",
+        "positionScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "gpt:quality",
+      "sourceId": null,
+      "identity": "[\"legacy\",\"quality\",\"quality\"]",
+      "tier": "native-leaf",
+      "classification": "native",
+      "supportStatus": "wired",
+      "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+      "sourceVersion": "1.0.0",
+      "requiredFields": [
+        "fundFlowScore",
+        "liquidityScore",
+        "riskScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "gpt:reversal",
+      "sourceId": null,
+      "identity": "[\"legacy\",\"reversal\",\"reversal\"]",
+      "tier": "native-leaf",
+      "classification": "native",
+      "supportStatus": "wired",
+      "sourceRef": "V6_BO/strategies/a-share-strategy-pack.json",
+      "sourceVersion": "1.0.0",
+      "requiredFields": [
+        "oversoldScore",
+        "reversalScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "native:python",
+      "sourceId": "python",
+      "tier": "native-leaf",
+      "classification": "native",
+      "supportStatus": "wired",
+      "sourceRef": "V6_BO/src/core/python-three-round-evidence.js",
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:ma_trend",
+      "sourceId": "ma_trend",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "trend",
+      "requiredFields": [
+        "ma5Over10",
+        "ma10Over20",
+        "closeOver20"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:platform",
+      "sourceId": "platform",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "trend",
+      "requiredFields": [
+        "closeOverPrior20High",
+        "volumeRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:pullback",
+      "sourceId": "pullback",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "trend",
+      "requiredFields": [
+        "ma5Over10",
+        "ma10Over20",
+        "closeOver10",
+        "volumeRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:new_high",
+      "sourceId": "new_high",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "trend",
+      "requiredFields": [
+        "closeOverPrior60High",
+        "volumeRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:macd",
+      "sourceId": "macd",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "trend",
+      "requiredFields": [
+        "macdHist",
+        "priorMacdHist",
+        "closeOver20"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:bollinger",
+      "sourceId": "bollinger",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "trend",
+      "requiredFields": [
+        "closeOverUpperBand",
+        "bandWidthRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:restart",
+      "sourceId": "restart",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "trend",
+      "requiredFields": [
+        "priorBreakoutRetestHeld",
+        "closeOverPrior5High",
+        "volumeRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:price_volume",
+      "sourceId": "price_volume",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "flow",
+      "requiredFields": [
+        "dailyReturnPct",
+        "volumeRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:sector_resonance",
+      "sourceId": "sector_resonance",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "flow",
+      "requiredFields": [
+        "relativeReturn20Pct",
+        "sectorRelativeReturn20Pct",
+        "sectorBreadthPct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:relative_strength",
+      "sourceId": "relative_strength",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "flow",
+      "requiredFields": [
+        "relativeReturn20Pct",
+        "relativeReturn60Pct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:turnover",
+      "sourceId": "turnover",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "flow",
+      "requiredFields": [
+        "turnoverPct",
+        "closeLocation",
+        "dailyReturnPct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:fund_persistence",
+      "sourceId": "fund_persistence",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "flow",
+      "requiredFields": [
+        "positiveFlowDays",
+        "flowCoverageDays",
+        "netFlow5"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:chip_breakout",
+      "sourceId": "chip_breakout",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "flow",
+      "requiredFields": [
+        "chipResistanceBroken",
+        "volumeRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:first_board",
+      "sourceId": "first_board",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "hot",
+      "requiredFields": [
+        "limitStreak",
+        "sealedAtClose",
+        "sealTurnoverRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:first_pullback",
+      "sourceId": "first_pullback",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "hot",
+      "requiredFields": [
+        "daysSinceFirstBoard",
+        "firstBoardLowHeld",
+        "volumeRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:one_to_two",
+      "sourceId": "one_to_two",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "hot",
+      "requiredFields": [
+        "priorLimitStreak",
+        "auctionReturnPct",
+        "auctionTurnoverRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:weak_to_strong",
+      "sourceId": "weak_to_strong",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "hot",
+      "requiredFields": [
+        "priorWeakClose",
+        "auctionReturnPct",
+        "openSupportConfirmed"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:engulfing",
+      "sourceId": "engulfing",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "hot",
+      "requiredFields": [
+        "priorDailyReturnPct",
+        "closeOverPriorHigh",
+        "volumeRatio"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:leader_divergence",
+      "sourceId": "leader_divergence",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "hot",
+      "requiredFields": [
+        "leaderRank",
+        "sectorRelativeReturn20Pct",
+        "divergenceSupportHeld"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:auction",
+      "sourceId": "auction",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "hot",
+      "requiredFields": [
+        "auctionReturnPct",
+        "auctionTurnoverRatio",
+        "auctionFinal"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:late_confirm",
+      "sourceId": "late_confirm",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "hot",
+      "requiredFields": [
+        "minutesToClose",
+        "closeLocation",
+        "dailyReturnPct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:roe",
+      "sourceId": "roe",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "quality",
+      "requiredFields": [
+        "roePct",
+        "roePriorYearPct",
+        "debtAssetsPct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:cashflow",
+      "sourceId": "cashflow",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "quality",
+      "requiredFields": [
+        "operatingCashToProfit",
+        "freeCashflow"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:value_growth",
+      "sourceId": "value_growth",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "quality",
+      "requiredFields": [
+        "earningsGrowthPct",
+        "pe",
+        "peg"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:dividend_lowvol",
+      "sourceId": "dividend_lowvol",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "quality",
+      "requiredFields": [
+        "dividendYieldPct",
+        "volatilityPercentile",
+        "payoutPct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:earnings_accel",
+      "sourceId": "earnings_accel",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "quality",
+      "requiredFields": [
+        "earningsGrowthPct",
+        "earningsGrowthAccelerationPct",
+        "revenueGrowthPct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:industry_leader",
+      "sourceId": "industry_leader",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "quality",
+      "requiredFields": [
+        "industryGrowthPct",
+        "industryRevenueRank",
+        "roePct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:earnings_event",
+      "sourceId": "earnings_event",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "event",
+      "requiredFields": [
+        "earningsSurprisePct",
+        "earningsGrowthPct",
+        "announcementVerified"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:repurchase",
+      "sourceId": "repurchase",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "event",
+      "requiredFields": [
+        "repurchaseExecutedPct",
+        "repurchasePlanActive"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:news",
+      "sourceId": "news",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "event",
+      "requiredFields": [
+        "newsPolarity",
+        "newsOriginalVerified",
+        "newsRetracted"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:dragon_tiger",
+      "sourceId": "dragon_tiger",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "event",
+      "requiredFields": [
+        "lhbNetBuy",
+        "lhbInstitutionNetBuy"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:rotation",
+      "sourceId": "rotation",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "event",
+      "requiredFields": [
+        "sectorRelativeReturn20Pct",
+        "sectorStrengthChange",
+        "sectorBreadthPct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:etf",
+      "sourceId": "etf",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "event",
+      "requiredFields": [
+        "etfFlow5",
+        "etfRelativeReturn20Pct",
+        "membershipVerified"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:oversold",
+      "sourceId": "oversold",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "event",
+      "requiredFields": [
+        "drawdown20Pct",
+        "rsi14",
+        "dailyReturnPct"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:multifactor",
+      "sourceId": "multifactor",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "event",
+      "requiredFields": [
+        "qualityPercentile",
+        "momentumPercentile",
+        "valuationPercentile"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "research36:adaptive",
+      "sourceId": "adaptive",
+      "tier": "research36",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research36.json",
+      "sourceVersion": "research36-20261113-v1-data1",
+      "family": "event",
+      "requiredFields": [
+        "regimeAgreement",
+        "regimeEvidenceComplete",
+        "ensembleScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:platform_breakout",
+      "sourceId": "platform_breakout",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "engine-wired",
+      "engineRef": "V6_BO/src/strategy/research-playbook-engine.js evaluatePlaybooks",
+      "wiringBasis": "original-engine-outside-native-runner",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "bars"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:trend_pullback",
+      "sourceId": "trend_pullback",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "engine-wired",
+      "engineRef": "V6_BO/src/strategy/research-playbook-engine.js evaluatePlaybooks",
+      "wiringBasis": "original-engine-outside-native-runner",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "bars"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:momentum_acceleration",
+      "sourceId": "momentum_acceleration",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "engine-wired",
+      "engineRef": "V6_BO/src/strategy/research-playbook-engine.js evaluatePlaybooks",
+      "wiringBasis": "original-engine-outside-native-runner",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "bars"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:low_vol_quality",
+      "sourceId": "low_vol_quality",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "bars",
+        "roeQualityScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:first_board_quality",
+      "sourceId": "first_board_quality",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "bars",
+        "firstSealTime",
+        "sealQualityScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:first_to_second",
+      "sourceId": "first_to_second",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "bars",
+        "auctionQualityScore",
+        "sectorHeatScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:second_to_third",
+      "sourceId": "second_to_third",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "bars",
+        "auctionQualityScore",
+        "promotionScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:reseal_strength",
+      "sourceId": "reseal_strength",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "resealScore",
+        "sealQualityScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:leader_sector",
+      "sourceId": "leader_sector",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "leaderStrengthScore",
+        "sectorHeatScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    },
+    {
+      "declaredKey": "playbook:money_flow_continuation",
+      "sourceId": "money_flow_continuation",
+      "tier": "playbook",
+      "classification": "research",
+      "supportStatus": "not-wired",
+      "sourceRef": "V6_BO/strategies/research-playbooks.json",
+      "sourceVersion": "2026-11-04",
+      "requiredInputs": [
+        "moneyPersistenceScore",
+        "fundFlowScore"
+      ],
+      "identityBasis": "declared-key-not-formal-strategy-id",
+      "classificationBasis": "source-derived"
+    }
+  ],
+  "rawCodeCount": 1167,
+  "alignedFull84": 1149,
+  "unsubmittedMissingOHLCV": [
+    "002998",
+    "002129",
+    "000656",
+    "002870",
+    "000698",
+    "000668",
+    "000582",
+    "002122",
+    "002274",
+    "000831",
+    "000635",
+    "002155",
+    "002813",
+    "002623",
+    "002388",
+    "002586",
+    "002382",
+    "002827"
+  ],
+  "fullUnknownSignals": 386064,
+  "recentUnknownSignals": 275760,
+  "batches": [
+    {
+      "sha256": "1e02e90ea43eaab22da4caa0ad4714540da9ec37cd5226df0598196499eeceb2",
+      "symbols": 40,
+      "first": "003018",
+      "last": "000558",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "ce66091b9a165dd5ea19f01ca7d1375eede72f76c55b1b7a41df29c8294e299b",
+      "symbols": 40,
+      "first": "001227",
+      "last": "002913",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "e5ffd552af51e06907a1289959381bcfa9f256ee7a557a85a370929bbc86cd8a",
+      "symbols": 40,
+      "first": "000411",
+      "last": "002346",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "d93da3798d10076bf65203c8a29794508ce9761a711f492582d1efe58d17f588",
+      "symbols": 40,
+      "first": "002184",
+      "last": "000603",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "dfd8e982244b4fa841bb9a391b0e4b9098a5157707fac1b63ae63f3eff31443d",
+      "symbols": 40,
+      "first": "002579",
+      "last": "000776",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "401e35e43025de1a18c4cea9b0cac5e9132219009ca677e2fb4d361c457c099e",
+      "symbols": 40,
+      "first": "003816",
+      "last": "002521",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "24224f8ece11d6ad27bed721ddad2b7ea6bb672afb8df3227033336f07ca6f99",
+      "symbols": 40,
+      "first": "002233",
+      "last": "002398",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "541f1e4d40d129926677c669fe658c25130cfae2b353fadcfa6e1b74583f4050",
+      "symbols": 40,
+      "first": "002455",
+      "last": "002947",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "2e2c1fb84239e6a8e97a595738e35767bdc06221d01d79a5bad94b68d3003f2d",
+      "symbols": 40,
+      "first": "002905",
+      "last": "000815",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "4e0198be32b9dbddeed519be4fb1af86d794b23bdba38c576974d09f1a19ee25",
+      "symbols": 40,
+      "first": "002918",
+      "last": "002286",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "63a1fe0e374a466c69682ecfa229d97d844ca67a452ff979631707bb996c1b22",
+      "symbols": 40,
+      "first": "002660",
+      "last": "002121",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "de20ac20af40805754ab7e4bc3b2bda308c6763cbfb7c053d7c1198d90267512",
+      "symbols": 40,
+      "first": "002369",
+      "last": "002203",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "8394d76c43a78239b7be8b3fb6526ce3e12ac9ae445f7933bd1c2d6ff3fc1ad2",
+      "symbols": 40,
+      "first": "000089",
+      "last": "000404",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "28baaf40b32a830da06ae80a613e1d542bef380b87c70fd5ac5002b66f65d4fb",
+      "symbols": 40,
+      "first": "000818",
+      "last": "000301",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "71d13330717de8e6030cedeac7ca3147ac2e96415c70b02e10d999c674c475ca",
+      "symbols": 40,
+      "first": "000978",
+      "last": "000561",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "f2a27dc2dcd50974fc5cc5c88639d72990cdebec75796ebb56bbc3be327b1711",
+      "symbols": 40,
+      "first": "002901",
+      "last": "000025",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "7c803c967585255e0be16b7c48982ad0f868ab43c4f66061262b40d899118c7e",
+      "symbols": 40,
+      "first": "000899",
+      "last": "002391",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "6efe470ef38fc9dfd676b7bf9446007107c98ce3d6cd04e160ca073e03de8070",
+      "symbols": 40,
+      "first": "000975",
+      "last": "002768",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "f1164e4ad0dc753be4971814def660350ee2b24161f03ab22f18f354576b67fb",
+      "symbols": 40,
+      "first": "002671",
+      "last": "000035",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "222888cf5eee056689a7fc12939b7074f06c39253671e9dafb56a09da8a85463",
+      "symbols": 40,
+      "first": "002758",
+      "last": "002373",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "182cc02754c9b8f476ccf71e6875cfc941bcaa3af30a00f81b513ce2076bc100",
+      "symbols": 40,
+      "first": "002330",
+      "last": "003008",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "000c8ddc3e1ca9db118a4d5fa6b82e5e410ba28971e66403be75d200d98905cb",
+      "symbols": 40,
+      "first": "002588",
+      "last": "002001",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "51cd30361f14c1a6cf6a979bc6f177507d596293979d4b896111d5c401612f93",
+      "symbols": 40,
+      "first": "001330",
+      "last": "002799",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "1b4ffc60bf3b30fac924e6a2bcbcfb97925c6b8711737ffe24d4c6e1e8a7cd01",
+      "symbols": 40,
+      "first": "002841",
+      "last": "000338",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "e7f7df8a1fd9b3468ebf540f02d8fbd6f1536827f6c5fdecf4a38f9caca069a3",
+      "symbols": 40,
+      "first": "002657",
+      "last": "002223",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "fe77b68956e68fb3ac6fc8363d8f0427466bf1a13567df839959dc0843ffb207",
+      "symbols": 40,
+      "first": "002971",
+      "last": "000783",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "22df464151d4a20b9bcc7d679bbb29229565dc620703da412b7d1775c113aac0",
+      "symbols": 40,
+      "first": "002302",
+      "last": "002097",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "f403afe741bbd90268a048e8436e7b563b51e2a8481978ecac69d7fc60943ba3",
+      "symbols": 40,
+      "first": "002866",
+      "last": "000981",
+      "timing": {
+        "total": 3360,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 3360
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 3360
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 3360
+        }
+      },
+      "signalsH60": 9600
+    },
+    {
+      "sha256": "6aaa7686980b3e05a786e40c11388d2da8c9b9e47813180a9b22ee96654cc89c",
+      "symbols": 29,
+      "first": "002106",
+      "last": "002823",
+      "timing": {
+        "total": 2436,
+        "missingReceipt": 0,
+        "visibleWithReceipt": 0,
+        "unavailable": 2436
+      },
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 2436
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 2436
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 2436
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 2436
+        }
+      },
+      "signalsH60": 6960
+    }
+  ],
+  "playbookCellsRun": {
+    "platform_breakout": {
+      "?": 7290,
+      "f": 61104,
+      "p": 1339
+    },
+    "trend_pullback": {
+      "?": 7290,
+      "f": 58089,
+      "p": 4354
+    },
+    "momentum_acceleration": {
+      "?": 7290,
+      "f": 52885,
+      "p": 9558
+    },
+    "low_vol_quality": {
+      "?": 69733
+    },
+    "first_board_quality": {
+      "?": 69733
+    },
+    "first_to_second": {
+      "?": 69733
+    },
+    "second_to_third": {
+      "?": 69733
+    },
+    "reseal_strength": {
+      "?": 69733
+    },
+    "leader_sector": {
+      "?": 69733
+    },
+    "money_flow_continuation": {
+      "?": 69733
+    }
+  },
+  "scope": "Native four-system daily runner with true late receipt clocks. No side snapshots or historical Python round substituted. Independent playbook replay over uninterrupted prefixes, only for diagnostics."
+}

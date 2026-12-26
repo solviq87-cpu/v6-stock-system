@@ -1,0 +1,91 @@
+{
+ "scope": "Retrospective. Identity by request plus exact same-day exchange OHLC. No per-bar code, stated unit, original auction, queue, execution or live signal. Bar-end clock is not a tick timestamp.",
+ "source": "8e72a0240e4564059f745c81713f97e63ce6a8949c86507f00e87023639fd982",
+ "sourceFiles": 20,
+ "sourceBars": 8032,
+ "failures": [
+  {
+   "symbol": "002017",
+   "scale": 5,
+   "http": 503,
+   "end": "2026-12-26T13:47:56.520+00:00",
+   "reason": "http-error"
+  }
+ ],
+ "overlaps": 934,
+ "missingSessions": {
+  "zeroVolume": 10
+ },
+ "aligned": 934,
+ "check30": {
+  "matched": 19
+ },
+ "order30": {
+  "lowerFirst": 11,
+  "upperFirst": 7,
+  "sameBarUnknown": 1
+ },
+ "direction": {
+  "lowerFirst": 12,
+  "upperFirst": 7
+ },
+ "closes": {
+  "lowerFirst-upper": 8,
+  "upperFirst-between": 3,
+  "lowerFirst-between": 4,
+  "upperFirst-lower": 4
+ },
+ "newResolved": 13,
+ "timeUnit": "Asia/Shanghai bar end",
+ "quantityMatched": 0,
+ "poolDisagreement": [
+  {
+   "day": "2026-12-25",
+   "symbol": "000980",
+   "status": "matched",
+   "order": "oneSideOrUnknown",
+   "firstUpperBarEnd": "13:25",
+   "firstLowerBarEnd": null,
+   "positiveBars": 48,
+   "closeOfFirstUpperAtUpper": false,
+   "closeOfFirstLowerAtLower": null,
+   "aggregateQuantityMatches": false
+  },
+  {
+   "day": "2026-12-25",
+   "symbol": "002017",
+   "status": "matched",
+   "order": "oneSideOrUnknown",
+   "firstUpperBarEnd": "09:35",
+   "firstLowerBarEnd": null,
+   "positiveBars": 48,
+   "closeOfFirstUpperAtUpper": false,
+   "closeOfFirstLowerAtLower": null,
+   "aggregateQuantityMatches": false
+  },
+  {
+   "day": "2026-12-25",
+   "symbol": "002190",
+   "status": "matched",
+   "order": "oneSideOrUnknown",
+   "firstUpperBarEnd": "09:35",
+   "firstLowerBarEnd": null,
+   "positiveBars": 48,
+   "closeOfFirstUpperAtUpper": false,
+   "closeOfFirstLowerAtLower": null,
+   "aggregateQuantityMatches": false
+  },
+  {
+   "day": "2026-12-25",
+   "symbol": "002482",
+   "status": "matched",
+   "order": "oneSideOrUnknown",
+   "firstUpperBarEnd": "10:40",
+   "firstLowerBarEnd": null,
+   "positiveBars": 48,
+   "closeOfFirstUpperAtUpper": false,
+   "closeOfFirstLowerAtLower": null,
+   "aggregateQuantityMatches": false
+  }
+ ]
+}

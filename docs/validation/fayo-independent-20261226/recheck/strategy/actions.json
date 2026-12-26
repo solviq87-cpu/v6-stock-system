@@ -1,0 +1,1558 @@
+{
+  "head": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+  "asOf": "2026-12-25",
+  "diagnosticFirstPossibleAt": "2026-12-26T13:32:36.641Z",
+  "actionEvents": 27,
+  "withinReport": 11,
+  "impact": {
+    "1": {
+      "reported": 432,
+      "incomplete": 24,
+      "exDateOverlap": 2,
+      "remain": 430,
+      "beforeUnadjustedGrossPct": -0.04118506811611984,
+      "excludingFlaggedGrossPct": -0.03819204773525661,
+      "flaggedGrossPct": -0.6846844500017379
+    },
+    "5": {
+      "reported": 432,
+      "incomplete": 24,
+      "exDateOverlap": 8,
+      "remain": 424,
+      "beforeUnadjustedGrossPct": -0.0593468270772162,
+      "excludingFlaggedGrossPct": -0.026557940602497488,
+      "flaggedGrossPct": -1.7971578102372971
+    },
+    "20": {
+      "reported": 360,
+      "incomplete": 96,
+      "exDateOverlap": 29,
+      "remain": 331,
+      "beforeUnadjustedGrossPct": -0.8062817318422812,
+      "excludingFlaggedGrossPct": -0.7886859383918089,
+      "flaggedGrossPct": -1.0071164777769852
+    },
+    "60": {
+      "reported": 216,
+      "incomplete": 240,
+      "exDateOverlap": 52,
+      "remain": 164,
+      "beforeUnadjustedGrossPct": -1.5601079191417486,
+      "excludingFlaggedGrossPct": -2.627309089204413,
+      "flaggedGrossPct": 1.8056803864405058
+    }
+  },
+  "warnings": [
+    {
+      "h": 1,
+      "id": "WB129-2026-09-16-600009",
+      "target": "2026-09-17",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 1,
+      "id": "WB129-2026-12-17-600519",
+      "target": "2026-12-18",
+      "exDates": [
+        "2026-12-18"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 5,
+      "id": "WB129-2026-07-20-600004",
+      "target": "2026-07-27",
+      "exDates": [
+        "2026-07-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 5,
+      "id": "WB129-2026-07-28-002594",
+      "target": "2026-08-04",
+      "exDates": [
+        "2026-07-31"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 5,
+      "id": "WB129-2026-08-05-300750",
+      "target": "2026-08-12",
+      "exDates": [
+        "2026-08-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 5,
+      "id": "WB129-2026-09-08-601318",
+      "target": "2026-09-15",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 5,
+      "id": "WB129-2026-09-16-600009",
+      "target": "2026-09-23",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 5,
+      "id": "WB129-2026-09-24-600028",
+      "target": "2026-10-09",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 5,
+      "id": "WB129-2026-12-09-601988",
+      "target": "2026-12-16",
+      "exDates": [
+        "2026-12-11"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 5,
+      "id": "WB129-2026-12-17-600519",
+      "target": "2026-12-24",
+      "exDates": [
+        "2026-12-18"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-07-20-600004",
+      "target": "2026-08-17",
+      "exDates": [
+        "2026-07-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-07-20-300750",
+      "target": "2026-08-17",
+      "exDates": [
+        "2026-08-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-07-20-002594",
+      "target": "2026-08-17",
+      "exDates": [
+        "2026-07-31"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-07-28-601899",
+      "target": "2026-08-25",
+      "exDates": [
+        "2026-08-21"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-07-28-300750",
+      "target": "2026-08-25",
+      "exDates": [
+        "2026-08-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-07-28-002594",
+      "target": "2026-08-25",
+      "exDates": [
+        "2026-07-31"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-05-601899",
+      "target": "2026-09-02",
+      "exDates": [
+        "2026-08-21"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-05-300750",
+      "target": "2026-09-02",
+      "exDates": [
+        "2026-08-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-13-601318",
+      "target": "2026-09-10",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-13-601899",
+      "target": "2026-09-10",
+      "exDates": [
+        "2026-08-21"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-21-600009",
+      "target": "2026-09-18",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-21-601318",
+      "target": "2026-09-18",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-21-601857",
+      "target": "2026-09-18",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-31-600009",
+      "target": "2026-09-29",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-31-601318",
+      "target": "2026-09-29",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-31-000001",
+      "target": "2026-09-29",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-08-31-601857",
+      "target": "2026-09-29",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-09-08-600009",
+      "target": "2026-10-14",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-09-08-601318",
+      "target": "2026-10-14",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-09-08-000001",
+      "target": "2026-10-14",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-09-08-600028",
+      "target": "2026-10-14",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-09-08-601857",
+      "target": "2026-10-14",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-09-16-600009",
+      "target": "2026-10-22",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-09-16-000001",
+      "target": "2026-10-22",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-09-16-600028",
+      "target": "2026-10-22",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-09-24-600028",
+      "target": "2026-10-30",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-11-13-601988",
+      "target": "2026-12-11",
+      "exDates": [
+        "2026-12-11"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-11-23-600519",
+      "target": "2026-12-21",
+      "exDates": [
+        "2026-12-18"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 20,
+      "id": "WB129-2026-11-23-601988",
+      "target": "2026-12-21",
+      "exDates": [
+        "2026-12-11"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-20-600004",
+      "target": "2026-10-20",
+      "exDates": [
+        "2026-07-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-20-600009",
+      "target": "2026-10-20",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-20-601318",
+      "target": "2026-10-20",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-20-000001",
+      "target": "2026-10-20",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-20-601899",
+      "target": "2026-10-20",
+      "exDates": [
+        "2026-08-21"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-20-600028",
+      "target": "2026-10-20",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-20-601857",
+      "target": "2026-10-20",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-20-300750",
+      "target": "2026-10-20",
+      "exDates": [
+        "2026-08-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-20-002594",
+      "target": "2026-10-20",
+      "exDates": [
+        "2026-07-31"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-28-600009",
+      "target": "2026-10-28",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-28-601318",
+      "target": "2026-10-28",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-28-000001",
+      "target": "2026-10-28",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-28-601899",
+      "target": "2026-10-28",
+      "exDates": [
+        "2026-08-21"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-28-600028",
+      "target": "2026-10-28",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-28-601857",
+      "target": "2026-10-28",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-28-300750",
+      "target": "2026-10-28",
+      "exDates": [
+        "2026-08-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-07-28-002594",
+      "target": "2026-10-28",
+      "exDates": [
+        "2026-07-31"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-05-600009",
+      "target": "2026-11-05",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-05-601318",
+      "target": "2026-11-05",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-05-000001",
+      "target": "2026-11-05",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-05-601899",
+      "target": "2026-11-05",
+      "exDates": [
+        "2026-08-21"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-05-600028",
+      "target": "2026-11-05",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-05-601857",
+      "target": "2026-11-05",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-05-300750",
+      "target": "2026-11-05",
+      "exDates": [
+        "2026-08-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-13-600009",
+      "target": "2026-11-13",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-13-601318",
+      "target": "2026-11-13",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-13-000001",
+      "target": "2026-11-13",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-13-601899",
+      "target": "2026-11-13",
+      "exDates": [
+        "2026-08-21"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-13-600028",
+      "target": "2026-11-13",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-13-601857",
+      "target": "2026-11-13",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-21-600009",
+      "target": "2026-11-23",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-21-601318",
+      "target": "2026-11-23",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-21-000001",
+      "target": "2026-11-23",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-21-600028",
+      "target": "2026-11-23",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-21-601857",
+      "target": "2026-11-23",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-31-600009",
+      "target": "2026-12-01",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-31-601318",
+      "target": "2026-12-01",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-31-000001",
+      "target": "2026-12-01",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-31-600028",
+      "target": "2026-12-01",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-08-31-601857",
+      "target": "2026-12-01",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-08-600009",
+      "target": "2026-12-09",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-08-601318",
+      "target": "2026-12-09",
+      "exDates": [
+        "2026-09-10"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-08-000001",
+      "target": "2026-12-09",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-08-600028",
+      "target": "2026-12-09",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-08-601857",
+      "target": "2026-12-09",
+      "exDates": [
+        "2026-09-16"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-16-600009",
+      "target": "2026-12-17",
+      "exDates": [
+        "2026-09-17"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-16-000001",
+      "target": "2026-12-17",
+      "exDates": [
+        "2026-09-24"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-16-601988",
+      "target": "2026-12-17",
+      "exDates": [
+        "2026-12-11"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-16-600028",
+      "target": "2026-12-17",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-24-600519",
+      "target": "2026-12-25",
+      "exDates": [
+        "2026-12-18"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-24-601988",
+      "target": "2026-12-25",
+      "exDates": [
+        "2026-12-11"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    },
+    {
+      "h": 60,
+      "id": "WB129-2026-09-24-600028",
+      "target": "2026-12-25",
+      "exDates": [
+        "2026-09-30"
+      ],
+      "before": "observed",
+      "diagnostic": "corporate-action-unresolved"
+    }
+  ],
+  "allMatured109Days": {
+    "byHorizon": {
+      "1": {
+        "all": 2616,
+        "distinctExDateTargets": 11,
+        "distinctExDateInFeaturePrefix20": 301,
+        "inBoth": 0,
+        "signalAtExDate": 11,
+        "unaffectedByEither": 2304,
+        "overlapInLast60TargetSessions": 3
+      },
+      "3": {
+        "all": 2616,
+        "distinctExDateTargets": 35,
+        "distinctExDateInFeaturePrefix20": 318,
+        "inBoth": 0,
+        "signalAtExDate": 13,
+        "unaffectedByEither": 2263,
+        "overlapInLast60TargetSessions": 11
+      },
+      "5": {
+        "all": 2616,
+        "distinctExDateTargets": 61,
+        "distinctExDateInFeaturePrefix20": 334,
+        "inBoth": 0,
+        "signalAtExDate": 13,
+        "unaffectedByEither": 2221,
+        "overlapInLast60TargetSessions": 19
+      },
+      "10": {
+        "all": 2616,
+        "distinctExDateTargets": 130,
+        "distinctExDateInFeaturePrefix20": 381,
+        "inBoth": 0,
+        "signalAtExDate": 14,
+        "unaffectedByEither": 2105,
+        "overlapInLast60TargetSessions": 42
+      },
+      "20": {
+        "all": 2616,
+        "distinctExDateTargets": 293,
+        "distinctExDateInFeaturePrefix20": 458,
+        "inBoth": 0,
+        "signalAtExDate": 19,
+        "unaffectedByEither": 1865,
+        "overlapInLast60TargetSessions": 92
+      },
+      "60": {
+        "all": 2616,
+        "distinctExDateTargets": 1204,
+        "distinctExDateInFeaturePrefix20": 425,
+        "inBoth": 95,
+        "signalAtExDate": 24,
+        "unaffectedByEither": 1082,
+        "overlapInLast60TargetSessions": 414
+      }
+    },
+    "receipts": {
+      "all": 23544,
+      "distinctExDateTargets": 2099,
+      "distinctExDateInFeaturePrefix20": 3310,
+      "inBoth": 95,
+      "signalAtExDate": 137,
+      "unaffectedByEither": 18230,
+      "overlapInLast60TargetSessions": 695
+    },
+    "unique": {
+      "all": 15696,
+      "distinctExDateTargets": 1734,
+      "distinctExDateInFeaturePrefix20": 2217,
+      "inBoth": 95,
+      "signalAtExDate": 94,
+      "unaffectedByEither": 11840,
+      "overlapInLast60TargetSessions": 581
+    }
+  },
+  "paperFillScope": {
+    "candidate": {
+      "review": {
+        "1": {
+          "unmatured": 3,
+          "flagged": 1,
+          "noFlag": 131
+        },
+        "3": {
+          "unmatured": 7,
+          "flagged": 3,
+          "noFlag": 125
+        },
+        "5": {
+          "unmatured": 9,
+          "flagged": 6,
+          "noFlag": 120
+        },
+        "10": {
+          "unmatured": 15,
+          "flagged": 10,
+          "noFlag": 110
+        },
+        "20": {
+          "unmatured": 27,
+          "flagged": 16,
+          "noFlag": 92
+        }
+      },
+      "closedAcrossEx": [
+        {
+          "symbol": "002594",
+          "buy": "2026-07-28",
+          "sell": "2026-07-31",
+          "quantity": 1000,
+          "exDates": [
+            "2026-07-31"
+          ]
+        },
+        {
+          "symbol": "601899",
+          "buy": "2026-08-19",
+          "sell": "2026-08-24",
+          "quantity": 3000,
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "symbol": "601318",
+          "buy": "2026-09-09",
+          "sell": "2026-09-14",
+          "quantity": 1700,
+          "exDates": [
+            "2026-09-10"
+          ]
+        }
+      ],
+      "openAcrossEx": [],
+      "reviewWarnings": [
+        {
+          "h": 10,
+          "buy": "B-002594-283",
+          "target": "2026-08-06",
+          "exDates": [
+            "2026-07-31"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-002594-283",
+          "target": "2026-08-20",
+          "exDates": [
+            "2026-07-31"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601899-284",
+          "target": "2026-08-21",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 3,
+          "buy": "B-002594-286",
+          "target": "2026-07-31",
+          "exDates": [
+            "2026-07-31"
+          ]
+        },
+        {
+          "h": 5,
+          "buy": "B-002594-286",
+          "target": "2026-08-04",
+          "exDates": [
+            "2026-07-31"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-002594-286",
+          "target": "2026-08-11",
+          "exDates": [
+            "2026-07-31"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-002594-286",
+          "target": "2026-08-25",
+          "exDates": [
+            "2026-07-31"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601899-287",
+          "target": "2026-08-26",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601899-290",
+          "target": "2026-08-31",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601899-293",
+          "target": "2026-09-03",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-601899-296",
+          "target": "2026-08-25",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601899-296",
+          "target": "2026-09-08",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 5,
+          "buy": "B-601899-299",
+          "target": "2026-08-21",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-601899-299",
+          "target": "2026-08-28",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601899-299",
+          "target": "2026-09-11",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 3,
+          "buy": "B-601899-302",
+          "target": "2026-08-24",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 5,
+          "buy": "B-601899-302",
+          "target": "2026-08-26",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-601899-302",
+          "target": "2026-09-02",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601899-302",
+          "target": "2026-09-16",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601857-308",
+          "target": "2026-09-24",
+          "exDates": [
+            "2026-09-16"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-600028-312",
+          "target": "2026-10-08",
+          "exDates": [
+            "2026-09-30"
+          ]
+        },
+        {
+          "h": 5,
+          "buy": "B-601318-314",
+          "target": "2026-09-11",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-601318-314",
+          "target": "2026-09-18",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601318-314",
+          "target": "2026-10-12",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-600028-315",
+          "target": "2026-10-13",
+          "exDates": [
+            "2026-09-30"
+          ]
+        },
+        {
+          "h": 1,
+          "buy": "B-601318-317",
+          "target": "2026-09-10",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 3,
+          "buy": "B-601318-317",
+          "target": "2026-09-14",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 5,
+          "buy": "B-601318-317",
+          "target": "2026-09-16",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-601318-317",
+          "target": "2026-09-23",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601318-317",
+          "target": "2026-10-15",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-600028-320",
+          "target": "2026-10-20",
+          "exDates": [
+            "2026-09-30"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-600028-323",
+          "target": "2026-10-09",
+          "exDates": [
+            "2026-09-30"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-600028-323",
+          "target": "2026-10-23",
+          "exDates": [
+            "2026-09-30"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-601988-371",
+          "target": "2026-12-16",
+          "exDates": [
+            "2026-12-11"
+          ]
+        },
+        {
+          "h": 5,
+          "buy": "B-601988-374",
+          "target": "2026-12-14",
+          "exDates": [
+            "2026-12-11"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-601988-374",
+          "target": "2026-12-21",
+          "exDates": [
+            "2026-12-11"
+          ]
+        }
+      ]
+    },
+    "baseline": {
+      "review": {
+        "1": {
+          "unmatured": 3,
+          "flagged": 1,
+          "noFlag": 104
+        },
+        "3": {
+          "unmatured": 5,
+          "flagged": 1,
+          "noFlag": 102
+        },
+        "5": {
+          "unmatured": 6,
+          "flagged": 3,
+          "noFlag": 99
+        },
+        "10": {
+          "unmatured": 11,
+          "flagged": 3,
+          "noFlag": 94
+        },
+        "20": {
+          "unmatured": 21,
+          "flagged": 8,
+          "noFlag": 79
+        }
+      },
+      "closedAcrossEx": [
+        {
+          "symbol": "601857",
+          "buy": "2026-09-15",
+          "sell": "2026-09-18",
+          "quantity": 9000,
+          "exDates": [
+            "2026-09-16"
+          ]
+        }
+      ],
+      "openAcrossEx": [],
+      "reviewWarnings": [
+        {
+          "h": 5,
+          "buy": "B-600004-280",
+          "target": "2026-07-27",
+          "exDates": [
+            "2026-07-24"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-600004-280",
+          "target": "2026-08-03",
+          "exDates": [
+            "2026-07-24"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-600004-280",
+          "target": "2026-08-17",
+          "exDates": [
+            "2026-07-24"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601899-293",
+          "target": "2026-09-03",
+          "exDates": [
+            "2026-08-21"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-600009-307",
+          "target": "2026-09-23",
+          "exDates": [
+            "2026-09-17"
+          ]
+        },
+        {
+          "h": 5,
+          "buy": "B-601318-313",
+          "target": "2026-09-10",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-601318-313",
+          "target": "2026-09-17",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601318-313",
+          "target": "2026-10-09",
+          "exDates": [
+            "2026-09-10"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-000001-315",
+          "target": "2026-10-13",
+          "exDates": [
+            "2026-09-24"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-600028-320",
+          "target": "2026-10-20",
+          "exDates": [
+            "2026-09-30"
+          ]
+        },
+        {
+          "h": 1,
+          "buy": "B-601857-321",
+          "target": "2026-09-16",
+          "exDates": [
+            "2026-09-16"
+          ]
+        },
+        {
+          "h": 3,
+          "buy": "B-601857-321",
+          "target": "2026-09-18",
+          "exDates": [
+            "2026-09-16"
+          ]
+        },
+        {
+          "h": 5,
+          "buy": "B-601857-321",
+          "target": "2026-09-22",
+          "exDates": [
+            "2026-09-16"
+          ]
+        },
+        {
+          "h": 10,
+          "buy": "B-601857-321",
+          "target": "2026-09-30",
+          "exDates": [
+            "2026-09-16"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601857-321",
+          "target": "2026-10-21",
+          "exDates": [
+            "2026-09-16"
+          ]
+        },
+        {
+          "h": 20,
+          "buy": "B-601988-367",
+          "target": "2026-12-24",
+          "exDates": [
+            "2026-12-11"
+          ]
+        }
+      ]
+    }
+  },
+  "realForwardAdded": 0,
+  "exDatePolicy": "Flag only when signalDate < exDate <= targetDate. The 20-session factor prefix considers the 20 transitions up to and including the signal day. Unresolved actions are excluded; no rescaling, dividends credited, date shifts, or inference that a quiet interval was certified.",
+  "caution": "Ex-post diagnostic only. The augmented view is independent in memory with its own dataset ID. Source clocks kept separate from original, no frozen histories modified."
+}

@@ -1,0 +1,107 @@
+{
+ "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "node": "v22.23.4",
+ "patches": {
+  "identity": {
+   "file": "market/fixes/302132.diff",
+   "sha256": "27fdff9478645ffb8b781a19c38310c7a476f5fd41efb076a9c1903a30c1a261"
+  },
+  "consumers": {
+   "file": "market/fixes/302132-consumers.diff",
+   "sha256": "de478be54bead5c8dfeac695dc44ee928c4ac87fa63c9fdc96fb61ddb3130fe4"
+  }
+ },
+ "focused": [
+  "tests/a-share-patterns.test.js",
+  "tests/browser-contract-parity.test.js",
+  "tests/dtl-version-regression-probe.test.js",
+  "tests/wb128-real-verification.test.mjs",
+  "tests/wb129-factor-learning-verification.test.mjs",
+  "tests/wb129-architecture-audit.test.mjs",
+  "tests/wb129-baseline-p0-audit.test.mjs",
+  "tests/wb129-closure-substance.test.mjs",
+  "tests/wb129-intraday-consumers.test.mjs",
+  "tests/wb129-strategy-pools.test.mjs"
+ ],
+ "extra": "Only the two 302132 variants combined on a clean checkout. No queue or signal formula changes included.",
+ "results": {
+  "board": {
+   "files": 10,
+   "patches": [
+    "identity",
+    "consumers"
+   ],
+   "totals": {
+    "tests": 96,
+    "pass": 81,
+    "fail": 15,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:294:1",
+     "case": "冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:330:1",
+     "case": "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:369:1",
+     "case": "the recovery fix leaves all other Phoenix signal dependencies byte-identical"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:379:1",
+     "case": "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:409:1",
+     "case": "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:454:1",
+     "case": "the aligned first callback changes only the timer adapter in the frozen Phoenix server"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:503:1",
+     "case": "reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:522:1",
+     "case": "paper execution fixes retain the complete df73f623 diagnostic checkpoint"
+    },
+    {
+     "location": "tests/wb129-baseline-p0-audit.test.mjs:386:1",
+     "case": "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包"
+    },
+    {
+     "location": "tests/wb129-closure-substance.test.mjs:141:1",
+     "case": "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变"
+    },
+    {
+     "location": "tests/wb129-closure-substance.test.mjs:314:1",
+     "case": "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变"
+    },
+    {
+     "location": "tests/wb129-closure-substance.test.mjs:389:1",
+     "case": "九、partitionEvidence 真实发现机制、验证依据与未预填边界"
+    },
+    {
+     "location": "tests/wb129-closure-substance.test.mjs:495:1",
+     "case": "S3-K3 requires both independent restores, the exact server and private-read denial"
+    },
+    {
+     "location": "tests/wb129-intraday-consumers.test.mjs:44:1",
+     "case": "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据"
+    },
+    {
+     "location": "tests/wb129-strategy-pools.test.mjs:315:1",
+     "case": "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行"
+    }
+   ],
+   "sha256": "fd281ce6f7add0d0ef7294603823d060fb9bf09d0df16d7c1d0f78c3912283b2"
+  }
+ }
+}

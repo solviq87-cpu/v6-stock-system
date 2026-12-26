@@ -1,0 +1,337 @@
+{
+  "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+  "node": "v24.22.3",
+  "scope": "Original research ID and baseline. Historical provider alias is kept distinct from the live parser identifier. Dated post-period receipt and only positive Tencent ex-annotations with independent reference breaks as controls. No backdating, attribution, original journal writes or approved learning.",
+  "wb122SHA256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "actionSource": "strategy/action-source.json",
+  "actionSourceSHA256": "28438e1fa4010a04a09121efb74bb06a24f719c9a645c47d70214ea03cb0374b",
+  "receipts": [
+    {
+      "symbol": "600000",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600000&scale=240&ma=no&datalen=180",
+      "sha256": "4b138d28d00e40c84976407c020c0e7bd29ab6b62c5512245c749daab1521d73",
+      "receivedAt": "2026-12-26T13:34:04.155+00:00",
+      "bytes": 18419,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600004",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600004&scale=240&ma=no&datalen=180",
+      "sha256": "caf32ee6565783fd98efeeaa3ec134439fe5a0fb4cd5832139f3ad60d08dfbca",
+      "receivedAt": "2026-12-26T13:34:10.712+00:00",
+      "bytes": 18134,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600006",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600006&scale=240&ma=no&datalen=180",
+      "sha256": "f7e881772de3b3b2fe8b599689f1485143e6d5c051c9c5b0309cad8393dc9f71",
+      "receivedAt": "2026-12-26T13:34:15.969+00:00",
+      "bytes": 18180,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600007",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600007&scale=240&ma=no&datalen=180",
+      "sha256": "423fbd48e0201ce33819b4e0430107d24b535a9710d9cdc8a9679a56c118dc7f",
+      "receivedAt": "2026-12-26T13:34:20.326+00:00",
+      "bytes": 18764,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600008",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600008&scale=240&ma=no&datalen=180",
+      "sha256": "39aef03f7910eb7e2c15222aaa75dd39bac775a4654df33e6608b645cf6df17e",
+      "receivedAt": "2026-12-26T13:34:24.446+00:00",
+      "bytes": 18242,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600009",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600009&scale=240&ma=no&datalen=180",
+      "sha256": "c325c5a3fcda444b69563b4a5dfb433a575e2f3e3ed6ecfdc9565d391bad378c",
+      "receivedAt": "2026-12-26T13:34:30.116+00:00",
+      "bytes": 18846,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600010",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600010&scale=240&ma=no&datalen=180",
+      "sha256": "e6e6c1ad6c7f8ea74b9aa7930107387274135fa5ebc22e28745d12afc4f33c48",
+      "receivedAt": "2026-12-26T13:34:33.943+00:00",
+      "bytes": 18417,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600011",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600011&scale=240&ma=no&datalen=180",
+      "sha256": "e617ae97d905dad56ea542971c03e8465e4bd42eba763d6d13f22e3f089aa134",
+      "receivedAt": "2026-12-26T13:34:37.395+00:00",
+      "bytes": 18309,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600884",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600884&scale=240&ma=no&datalen=180",
+      "sha256": "b5e3cf3811d8b0e3eff292a34c2b67bc6bc7812df64a3fe45f745f5bb7a0ba91",
+      "receivedAt": "2026-12-26T13:34:41.861+00:00",
+      "bytes": 18856,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "000586",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sz000586&scale=240&ma=no&datalen=180",
+      "sha256": "91a9f947816cfb793bc90a36f8792745cb198e0e367c06987c8f54123cbe974a",
+      "receivedAt": "2026-12-26T13:34:47.630+00:00",
+      "bytes": 18707,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600519",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600519&scale=240&ma=no&datalen=180",
+      "sha256": "74de2d93729daa7f7db3e56b46e347b84565f6c3474d9500ff0cdd82d9143eb8",
+      "receivedAt": "2026-12-26T13:34:52.146+00:00",
+      "bytes": 20202,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "601318",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh601318&scale=240&ma=no&datalen=180",
+      "sha256": "e9bf028477735eeeeabc83ac55df950e20292a69313f4f00ad4dcb082f64c3c4",
+      "receivedAt": "2026-12-26T13:34:55.787+00:00",
+      "bytes": 18978,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600036",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600036&scale=240&ma=no&datalen=180",
+      "sha256": "ac1b20eb8ea51b96d2ab6cff3565bb33d88b383cb8e5272730dfe0bcda3689cd",
+      "receivedAt": "2026-12-26T13:34:59.988+00:00",
+      "bytes": 18991,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "000001",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sz000001&scale=240&ma=no&datalen=180",
+      "sha256": "969c426a896722f16b6223fa35efdf6a49e94539133062288545668e0168f641",
+      "receivedAt": "2026-12-26T13:35:03.699+00:00",
+      "bytes": 19039,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "000858",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sz000858&scale=240&ma=no&datalen=180",
+      "sha256": "2fb802c726520618377ada3266db27e5adf46e67bf05af005d2a603432c3cd4d",
+      "receivedAt": "2026-12-26T13:35:08.070+00:00",
+      "bytes": 19002,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "601899",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh601899&scale=240&ma=no&datalen=180",
+      "sha256": "300e380e7b48f52a5e5cd22690804ed8377e216b730550dadd83f96b84fdfbcf",
+      "receivedAt": "2026-12-26T13:35:13.077+00:00",
+      "bytes": 19117,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "000002",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sz000002&scale=240&ma=no&datalen=180",
+      "sha256": "a9db9cf5a6df8b5dc5a6ee461a14c7a4e8ab8cef4017cf10ca82d9f4c01e4f11",
+      "receivedAt": "2026-12-26T13:35:16.893+00:00",
+      "bytes": 18370,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "601988",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh601988&scale=240&ma=no&datalen=180",
+      "sha256": "34f0ebd73e5aeeee248e160ecb4c3459129ce9a2e38547c3d8b0f136eb76d9eb",
+      "receivedAt": "2026-12-26T13:35:21.132+00:00",
+      "bytes": 18401,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600028",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600028&scale=240&ma=no&datalen=180",
+      "sha256": "4144b24e10e7a635c74fe4e17133752609b833a98c315d24b5c2fccec62884da",
+      "receivedAt": "2026-12-26T13:35:25.611+00:00",
+      "bytes": 18401,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "601857",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh601857&scale=240&ma=no&datalen=180",
+      "sha256": "7370f2261f1ec16cceb6a93882d8d76e6764dfe37f7fe8a1bc29f0f400e749fb",
+      "receivedAt": "2026-12-26T13:35:29.549+00:00",
+      "bytes": 19024,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "600030",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh600030&scale=240&ma=no&datalen=180",
+      "sha256": "035ca048aec20bfbedf62196e9cdf356b6101190092557e4a8b4935fc90d7000",
+      "receivedAt": "2026-12-26T13:35:33.093+00:00",
+      "bytes": 19050,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "300750",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sz300750&scale=240&ma=no&datalen=180",
+      "sha256": "eab4002e7802484b5dc70ff1b088264e2f3749436dbe85d09c80dcf98073a2df",
+      "receivedAt": "2026-12-26T13:35:37.131+00:00",
+      "bytes": 19663,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "688981",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sh688981&scale=240&ma=no&datalen=180",
+      "sha256": "21c8786538fba732a95b46689b869bee9d18bf790b9c92b8976b925f0c0a6324",
+      "receivedAt": "2026-12-26T13:35:41.235+00:00",
+      "bytes": 19654,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    },
+    {
+      "symbol": "002594",
+      "status": 200,
+      "url": "https://quotes.sina.cn/cn/api/openapi.php/CN_MarketDataService.getKLineData?symbol=sz002594&scale=240&ma=no&datalen=180",
+      "sha256": "3c6a096321fcb546879de17f3d8b4cd304e7c9c7fcd5f6d719a8c427dfa3b839",
+      "receivedAt": "2026-12-26T13:35:44.928+00:00",
+      "bytes": 19015,
+      "n": 180,
+      "first": "2026-04-03",
+      "last": "2026-12-25"
+    }
+  ],
+  "controls": {
+    "symbols": 24,
+    "reportBars": 2616,
+    "reportOhlcMatched": 2616,
+    "reportVolumeMatched": 2616,
+    "frozenResearchIds": 456,
+    "rawCurrentParser": 2064,
+    "oldProviderControlMissing": 2064,
+    "atOriginalBoundaryMissing": 2064,
+    "eligibleForAttribution": 0
+  },
+  "horizons": {
+    "1": {
+      "total": 456,
+      "due": 432,
+      "notDue": 24,
+      "matchedFreshRaw": 432,
+      "corporateActionPresent": 2,
+      "corporateActionUnknown": 430
+    },
+    "3": {
+      "total": 456,
+      "due": 432,
+      "notDue": 24,
+      "matchedFreshRaw": 432,
+      "corporateActionPresent": 7,
+      "corporateActionUnknown": 425
+    },
+    "5": {
+      "total": 456,
+      "due": 432,
+      "notDue": 24,
+      "matchedFreshRaw": 432,
+      "corporateActionPresent": 8,
+      "corporateActionUnknown": 424
+    },
+    "10": {
+      "total": 456,
+      "due": 408,
+      "notDue": 48,
+      "matchedFreshRaw": 408,
+      "corporateActionPresent": 17,
+      "corporateActionUnknown": 391
+    },
+    "20": {
+      "total": 456,
+      "due": 360,
+      "notDue": 96,
+      "matchedFreshRaw": 360,
+      "corporateActionPresent": 29,
+      "corporateActionUnknown": 331
+    }
+  },
+  "summary": {
+    "due": 2064,
+    "notDue": 216,
+    "withSupportedEvent": 63,
+    "otherwiseUnknown": 2001,
+    "affectedResearchIds": 33,
+    "uniqueSupportedEventsInWindows": 11,
+    "actionEventsInSample": 11,
+    "recordDigest": "6b9e48da37027bc3e14c35a62f15843a9bb475f51d4c0ed17b1e9a24714c57c0"
+  }
+}

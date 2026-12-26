@@ -1,0 +1,358 @@
+TAP version 13
+# Subtest: WB-87 status() reads the descriptive due-horizon precheck from the real chain
+ok 1 - WB-87 status() reads the descriptive due-horizon precheck from the real chain
+  ---
+  duration_ms: 3.512744
+  type: 'test'
+  ...
+# Subtest: WB-87 pre-existing sweep and status fields keep their exact shape
+ok 2 - WB-87 pre-existing sweep and status fields keep their exact shape
+  ---
+  duration_ms: 0.633594
+  type: 'test'
+  ...
+# Subtest: WB-87 malformed or forged precheck fails closed to unknown without changing the sweep
+ok 3 - WB-87 malformed or forged precheck fails closed to unknown without changing the sweep
+  ---
+  duration_ms: 3.319198
+  type: 'test'
+  ...
+# Subtest: WB-87 a missing precheck stays unknown and never blocks the original sweep
+ok 4 - WB-87 a missing precheck stays unknown and never blocks the original sweep
+  ---
+  duration_ms: 0.366632
+  type: 'test'
+  ...
+# Subtest: WB-87 the daily-pick-update worker wires the precheck to the same read (source literal)
+ok 5 - WB-87 the daily-pick-update worker wires the precheck to the same read (source literal)
+  ---
+  duration_ms: 7.288869
+  type: 'test'
+  ...
+# Subtest: WB-87 runtime validates the precheck shape read-only and exposes it via status()
+ok 6 - WB-87 runtime validates the precheck shape read-only and exposes it via status()
+  ---
+  duration_ms: 5.489429
+  type: 'test'
+  ...
+# Subtest: only first public confirmed exact explicitly unadjusted quote freezes a review anchor
+ok 7 - only first public confirmed exact explicitly unadjusted quote freezes a review anchor
+  ---
+  duration_ms: 1.090531
+  type: 'test'
+  ...
+# Subtest: root-bound next-day result is descriptive gross change only
+ok 8 - root-bound next-day result is descriptive gross change only
+  ---
+  duration_ms: 1.84933
+  type: 'test'
+  ...
+# Subtest: exact source, unadjusted price and next trading session are forwarded to the original gate
+ok 9 - exact source, unadjusted price and next trading session are forwarded to the original gate
+  ---
+  duration_ms: 1.537895
+  type: 'test'
+  ...
+# Subtest: legacy missing price basis or mismatching first raw receipt cannot gain a return
+ok 10 - legacy missing price basis or mismatching first raw receipt cannot gain a return
+  ---
+  duration_ms: 0.937168
+  type: 'test'
+  ...
+# Subtest: pending and unknown calendar never read the price archive
+ok 11 - pending and unknown calendar never read the price archive
+  ---
+  duration_ms: 0.47631
+  type: 'test'
+  ...
+# Subtest: original price archive vetoes and absent archive stay unknown
+ok 12 - original price archive vetoes and absent archive stay unknown
+  ---
+  duration_ms: 0.968149
+  type: 'test'
+  ...
+# Subtest: wrong outcome time, provider, hash, window or arithmetic fails closed
+ok 13 - wrong outcome time, provider, hash, window or arithmetic fails closed
+  ---
+  duration_ms: 2.275327
+  type: 'test'
+  ...
+# Subtest: same rule version is deduplicated, shared price is not independent or realized profit
+ok 14 - same rule version is deduplicated, shared price is not independent or realized profit
+  ---
+  duration_ms: 9.025284
+  type: 'test'
+  ...
+# Subtest: wrong rule version or late first-seen cannot inherit the first discovery result
+ok 15 - wrong rule version or late first-seen cannot inherit the first discovery result
+  ---
+  duration_ms: 1.076895
+  type: 'test'
+  ...
+# Subtest: invalidated cohort remains in the original sample rather than disappearing
+ok 16 - invalidated cohort remains in the original sample rather than disappearing
+  ---
+  duration_ms: 0.809958
+  type: 'test'
+  ...
+# Subtest: late anchor replacement and incomplete revisions cannot produce a result
+ok 17 - late anchor replacement and incomplete revisions cannot produce a result
+  ---
+  duration_ms: 0.483185
+  type: 'test'
+  ...
+# Subtest: private records and later-known public records cannot change historical scope
+ok 18 - private records and later-known public records cannot change historical scope
+  ---
+  duration_ms: 0.807472
+  type: 'test'
+  ...
+# Subtest: original next-session OHLC and excursions bind to the first discovery price
+ok 19 - original next-session OHLC and excursions bind to the first discovery price
+  ---
+  duration_ms: 0.405997
+  type: 'test'
+  ...
+# Subtest: one-sided and flat bars preserve signed changes and zero unavailable-side excursion
+ok 20 - one-sided and flat bars preserve signed changes and zero unavailable-side excursion
+  ---
+  duration_ms: 0.559545
+  type: 'test'
+  ...
+# Subtest: missing or impossible original OHLC does not create prices or excursions
+ok 21 - missing or impossible original OHLC does not create prices or excursions
+  ---
+  duration_ms: 0.633429
+  type: 'test'
+  ...
+# Subtest: pending, corporate-action and missing archives never invent an OHLC range
+ok 22 - pending, corporate-action and missing archives never invent an OHLC range
+  ---
+  duration_ms: 0.454292
+  type: 'test'
+  ...
+# Subtest: original target prices remain readable when attribution evidence is unknown without counting performance
+ok 23 - original target prices remain readable when attribution evidence is unknown without counting performance
+  ---
+  duration_ms: 0.456261
+  type: 'test'
+  ...
+# Subtest: unverified prices, source clocks and unsafe window states cannot enter a price-only observation
+ok 24 - unverified prices, source clocks and unsafe window states cannot enter a price-only observation
+  ---
+  duration_ms: 1.270599
+  type: 'test'
+  ...
+# Subtest: R18/R20 rule attribution excludes a different price or security but preserves the confirmed root
+ok 25 - R18/R20 rule attribution excludes a different price or security but preserves the confirmed root
+  ---
+  duration_ms: 0.468948
+  type: 'test'
+  ...
+# Subtest: two rule IDs on the same quote are not independent evidence or a combined score
+ok 26 - two rule IDs on the same quote are not independent evidence or a combined score
+  ---
+  duration_ms: 9.040189
+  type: 'test'
+  ...
+# Subtest: identical rule identity is deduplicated, labels cannot inflate it
+ok 27 - identical rule identity is deduplicated, labels cannot inflate it
+  ---
+  duration_ms: 0.366191
+  type: 'test'
+  ...
+# Subtest: different versions of the same rule are an ambiguity, not extra votes
+ok 28 - different versions of the same rule are an ambiguity, not extra votes
+  ---
+  duration_ms: 0.347147
+  type: 'test'
+  ...
+# Subtest: same rule version with ambiguous original quote identity is not confirmed
+ok 29 - same rule version with ambiguous original quote identity is not confirmed
+  ---
+  duration_ms: 1.278215
+  type: 'test'
+  ...
+# Subtest: a newer quote cannot refresh archived rule hits without matching original time and source
+ok 30 - a newer quote cannot refresh archived rule hits without matching original time and source
+  ---
+  duration_ms: 0.47237
+  type: 'test'
+  ...
+# Subtest: expired or historical same-day original quote cannot appear current
+ok 31 - expired or historical same-day original quote cannot appear current
+  ---
+  duration_ms: 0.307206
+  type: 'test'
+  ...
+# Subtest: invalid and waiting original states cannot be promoted by archived matches
+ok 32 - invalid and waiting original states cannot be promoted by archived matches
+  ---
+  duration_ms: 0.377487
+  type: 'test'
+  ...
+# Subtest: malformed, cross-day and future rule evidence is missing, not an invented match
+ok 33 - malformed, cross-day and future rule evidence is missing, not an invented match
+  ---
+  duration_ms: 0.154255
+  type: 'test'
+  ...
+# Subtest: private strategy data is excluded and private-only rows produce no review
+ok 34 - private strategy data is excluded and private-only rows produce no review
+  ---
+  duration_ms: 0.502502
+  type: 'test'
+  ...
+# Subtest: partial archive or missing committed identity preserves unknown counts
+ok 35 - partial archive or missing committed identity preserves unknown counts
+  ---
+  duration_ms: 0.28643
+  type: 'test'
+  ...
+# Subtest: original quote conflict blocks aligned review even if projection reports observed
+ok 36 - original quote conflict blocks aligned review even if projection reports observed
+  ---
+  duration_ms: 0.181266
+  type: 'test'
+  ...
+# Subtest: genuine empty public rule archive differs from unavailable input
+ok 37 - genuine empty public rule archive differs from unavailable input
+  ---
+  duration_ms: 0.117001
+  type: 'test'
+  ...
+# Subtest: same-source-time-price confluence counts exact original rules, not independent facts
+ok 38 - same-source-time-price confluence counts exact original rules, not independent facts
+  ---
+  duration_ms: 0.173433
+  type: 'test'
+  ...
+# Subtest: legacy rule without price cannot create same-price confluence
+ok 39 - legacy rule without price cannot create same-price confluence
+  ---
+  duration_ms: 0.168666
+  type: 'test'
+  ...
+# Subtest: same source and time but contradictory original price prevents confirmation
+ok 40 - same source and time but contradictory original price prevents confirmation
+  ---
+  duration_ms: 0.178892
+  type: 'test'
+  ...
+# Subtest: duplicate same rule with conflicting prices is ambiguous and cannot inflate confluence
+ok 41 - duplicate same rule with conflicting prices is ambiguous and cannot inflate confluence
+  ---
+  duration_ms: 0.131238
+  type: 'test'
+  ...
+# Subtest: same-price archive expires and a missing evidence record blocks current confluence
+ok 42 - same-price archive expires and a missing evidence record blocks current confluence
+  ---
+  duration_ms: 0.20283
+  type: 'test'
+  ...
+# Subtest: retained unversioned legacy provenance cannot be certified as current confluence
+ok 43 - retained unversioned legacy provenance cannot be certified as current confluence
+  ---
+  duration_ms: 0.133637
+  type: 'test'
+  ...
+# Subtest: same-version same-quote family grouping separates labels without changing rank
+ok 44 - same-version same-quote family grouping separates labels without changing rank
+  ---
+  duration_ms: 1.443847
+  type: 'test'
+  ...
+# Subtest: R16 mismatched security IDs cannot reinforce a same-time quote
+ok 45 - R16 mismatched security IDs cannot reinforce a same-time quote
+  ---
+  duration_ms: 0.160609
+  type: 'test'
+  ...
+# Subtest: latest actually matured trading session is used, weekend and premature close excluded
+ok 46 - latest actually matured trading session is used, weekend and premature close excluded
+  ---
+  duration_ms: 1.736896
+  type: 'test'
+  ...
+# Subtest: one sweep examines at most eight sorted codes and rotates at page completion
+ok 47 - one sweep examines at most eight sorted codes and rotates at page completion
+  ---
+  duration_ms: 1.000791
+  type: 'test'
+  ...
+# Subtest: no calendar or invalid order cannot schedule a synthetic trading date
+ok 48 - no calendar or invalid order cannot schedule a synthetic trading date
+  ---
+  duration_ms: 0.326256
+  type: 'test'
+  ...
+# Subtest: bad directory data is partial and rotates instead of fabricating coverage
+ok 49 - bad directory data is partial and rotates instead of fabricating coverage
+  ---
+  duration_ms: 0.290681
+  type: 'test'
+  ...
+# Subtest: only mature missing-bar with an exact original same-provider anchor becomes demand
+ok 50 - only mature missing-bar with an exact original same-provider anchor becomes demand
+  ---
+  duration_ms: 0.78928
+  type: 'test'
+  ...
+# Subtest: bad review scope, incomplete journal or thrown read does not request data
+ok 51 - bad review scope, incomplete journal or thrown read does not request data
+  ---
+  duration_ms: 0.236662
+  type: 'test'
+  ...
+# Subtest: receipt validation rejects future, duplicate and oversized demand
+ok 52 - receipt validation rejects future, duplicate and oversized demand
+  ---
+  duration_ms: 0.390554
+  type: 'test'
+  ...
+# Subtest: original and radar share one collection per sweep, cursor progresses, and cooldown applies
+ok 53 - original and radar share one collection per sweep, cursor progresses, and cooldown applies
+  ---
+  duration_ms: 1.76223
+  type: 'test'
+  ...
+# Subtest: same provider and security requested by two streams is one shared cooldown
+ok 54 - same provider and security requested by two streams is one shared cooldown
+  ---
+  duration_ms: 0.409624
+  type: 'test'
+  ...
+# Subtest: no original pick freeze does not block radar and absent opt-in leaves old behavior
+ok 55 - no original pick freeze does not block radar and absent opt-in leaves old behavior
+  ---
+  duration_ms: 0.763163
+  type: 'test'
+  ...
+# Subtest: single flight means simultaneous ticks cannot duplicate history collection
+ok 56 - single flight means simultaneous ticks cannot duplicate history collection
+  ---
+  duration_ms: 0.624457
+  type: 'test'
+  ...
+# Subtest: revocation during the existing worker response blocks both original and radar collection
+ok 57 - revocation during the existing worker response blocks both original and radar collection
+  ---
+  duration_ms: 0.2258
+  type: 'test'
+  ...
+# Subtest: a page with more than one due security remains active until every eligible demand is handled
+ok 58 - a page with more than one due security remains active until every eligible demand is handled
+  ---
+  duration_ms: 0.877488
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 399.377405

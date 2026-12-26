@@ -1,0 +1,171 @@
+{
+ "previousDayReceipt": {
+  "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-21&txtEndDate=2026-08-21",
+  "knownAt": "2026-12-26T13:39:44.766+00:00",
+  "sha256": "f61826241c7dcb7cfd731090f95016ea2d88f8d859d5ffe8781d19f6201096ac",
+  "bytes": 231864
+ },
+ "memo": "eab41df172229c05aca46b1760884a8dc7af3aefd1161e6c99505e8333db414c",
+ "mirrorTransportRetry": {
+  "id": 1225566531,
+  "reason": "502 on initial mirror read, one later read paired"
+ },
+ "annMore": "acc194dcbe5fdf3a26a119db93db96e0c6c148ad68bb9bb7b3480ef33b67f934",
+ "annRead": "8bdf13e1a2d8dc2cc39b3f0c59b9e66704c24034a06c1c6ac39962d6c984b215",
+ "memo60": "b6e896d31063618c358758d0eaa5696527ed8e2670adb621f62188b5f9c1ba04",
+ "late": true,
+ "firstKnownAtDecision": false,
+ "pairedExtractors": [
+  "poppler",
+  "pypdf"
+ ],
+ "note": "Ex-date measurements only. Price calculation dividends and actual amounts received can differ.",
+ "cases": [
+  {
+   "code": "000972",
+   "day": "2026-12-14",
+   "basis": "capital reserve in judicial restructuring, trading resumed",
+   "previousCents": 358,
+   "computedCNY": "3.414608180352560053660885732",
+   "currentReferenceCents": 341,
+   "indicatedCashPerShareForPricing": null,
+   "priceUnchanged": false,
+   "docs": [
+    {
+     "id": 1225722687,
+     "pages": [
+      1,
+      2,
+      3,
+      4
+     ]
+    },
+    {
+     "id": 1225722688,
+     "pages": [
+      2,
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "code": "002131",
+   "day": "2026-10-16",
+   "basis": "adjusted cash divided by total shares, exercise figure truncated as disclosed",
+   "previousCents": 415,
+   "computedCNY": "4.1451398",
+   "currentReferenceCents": 415,
+   "indicatedCashPerShareForPricing": "0.0048602",
+   "priceUnchanged": true,
+   "docs": [
+    {
+     "id": 1225596845,
+     "pages": [
+      1,
+      3,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "code": "300215",
+   "day": "2026-10-23",
+   "basis": "dividend per ten shares divided by ten",
+   "previousCents": 601,
+   "computedCNY": "6.006500",
+   "currentReferenceCents": 601,
+   "indicatedCashPerShareForPricing": "0.003500",
+   "priceUnchanged": true,
+   "docs": [
+    {
+     "id": 1225606149,
+     "pages": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "code": "000753",
+   "day": "2026-12-11",
+   "basis": "dividend per ten shares divided by ten",
+   "previousCents": 427,
+   "computedCNY": "4.265",
+   "currentReferenceCents": 427,
+   "indicatedCashPerShareForPricing": "0.005",
+   "priceUnchanged": true,
+   "docs": [
+    {
+     "id": 1225707054,
+     "pages": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "code": "300497",
+   "day": "2026-08-24",
+   "basis": "dividend per ten shares divided by ten, prior day from separate venue sheet",
+   "previousCents": 1732,
+   "computedCNY": "17.27",
+   "currentReferenceCents": 1727,
+   "indicatedCashPerShareForPricing": "0.05",
+   "priceUnchanged": false,
+   "docs": [
+    {
+     "id": 1225478276,
+     "pages": [
+      1,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "code": "300824",
+   "day": "2026-08-24",
+   "basis": "price adjustment per total share, prior day from separate venue sheet",
+   "previousCents": 763,
+   "computedCNY": "7.5455127",
+   "currentReferenceCents": 755,
+   "indicatedCashPerShareForPricing": "0.0844873",
+   "priceUnchanged": false,
+   "docs": [
+    {
+     "id": 1225476527,
+     "pages": [
+      1,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "code": "300185",
+   "day": "2026-09-22",
+   "basis": "price adjustment per total share",
+   "previousCents": 280,
+   "computedCNY": "2.7950505",
+   "currentReferenceCents": 280,
+   "indicatedCashPerShareForPricing": "0.0049495",
+   "priceUnchanged": true,
+   "docs": [
+    {
+     "id": 1225566531,
+     "pages": [
+      1,
+      3
+     ]
+    }
+   ]
+  }
+ ]
+}

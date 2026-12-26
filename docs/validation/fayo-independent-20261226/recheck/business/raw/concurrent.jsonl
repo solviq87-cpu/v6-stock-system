@@ -1,0 +1,4 @@
+{"limit":"maxScanEvents","n":5,"other":false,"total":5,"one":"accepted","two":"unknown","receiverConfirmed":false,"retry":false}
+{"limit":"maxScanEvents","n":6,"other":true,"total":6,"one":"accepted","two":"accepted","receiverConfirmed":false,"retry":false}
+{"limit":"maxScanRecords","n":5,"other":false,"total":5,"one":"accepted","two":"unknown","receiverConfirmed":false,"retry":false}
+{"limit":"maxScanRecords","n":6,"other":true,"total":6,"one":"accepted","two":"accepted","receiverConfirmed":false,"retry":false}

@@ -1,0 +1,150 @@
+{
+  "node": "v24.22.3",
+  "scope": "temporary viewer/editor, HTTP local only; provider traffic denied",
+  "routes": {
+    "RT065": {
+      "endpoint": "/api/research/decision-pipeline",
+      "anonymous": {
+        "http": 200,
+        "locked": true,
+        "noStore": true
+      },
+      "viewer": {
+        "http": 200,
+        "ok": false,
+        "locked": true,
+        "error": "当前是只读（观看）权限，不能执行修改操作",
+        "noStore": true
+      },
+      "wrongMethod": {
+        "http": 405,
+        "ok": false,
+        "error": "仅允许POST",
+        "noStore": true
+      },
+      "array": {
+        "http": 400,
+        "ok": false,
+        "error": "只接受研究评分、来源、日期和覆盖率",
+        "noStore": true
+      },
+      "extraQuery": {
+        "http": 400,
+        "ok": false,
+        "error": "市场研究不接受额外查询条件或冲突身份",
+        "noStore": true
+      },
+      "unknownField": {
+        "http": 400,
+        "ok": false,
+        "error": "只接受研究评分、来源、日期和覆盖率",
+        "noStore": true
+      },
+      "offline": {
+        "http": 503,
+        "ok": false,
+        "error": "市场研究失败，未取得可核实的东方财富行情快照，当前决策未判定",
+        "noStore": true
+      }
+    },
+    "RT071": {
+      "endpoint": "/api/research/eastmoney-breadth",
+      "anonymous": {
+        "http": 200,
+        "locked": true,
+        "noStore": true
+      },
+      "viewer": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "error": "研究授权或实例角色已变化，请重新读取",
+        "noStore": true
+      },
+      "wrongMethod": {
+        "http": 405,
+        "ok": false,
+        "error": "仅允许POST",
+        "noStore": true
+      },
+      "array": {
+        "http": 400,
+        "ok": false,
+        "error": "市场宽度仅支持原始市场范围",
+        "noStore": true
+      },
+      "extraQuery": {
+        "http": 400,
+        "ok": false,
+        "error": "市场宽度不接受自定义查询范围",
+        "noStore": true
+      },
+      "unknownField": {
+        "http": 400,
+        "ok": false,
+        "error": "市场宽度仅支持原始市场范围",
+        "noStore": true
+      },
+      "offline": {
+        "http": 200,
+        "ok": false,
+        "error": "东方财富市场宽度未取得",
+        "noStore": true
+      }
+    },
+    "RT082": {
+      "endpoint": "/api/research/sector-capture-relations",
+      "anonymous": {
+        "http": 200,
+        "locked": true,
+        "noStore": true
+      },
+      "viewer": {
+        "http": 200,
+        "ok": false,
+        "locked": true,
+        "error": "当前是只读（观看）权限，不能执行修改操作",
+        "noStore": true
+      },
+      "wrongMethod": {
+        "http": 405,
+        "ok": false,
+        "error": "仅允许POST",
+        "noStore": true
+      },
+      "array": {
+        "http": 400,
+        "ok": false,
+        "error": "需要股票研究参数对象",
+        "noStore": true
+      },
+      "extraQuery": {
+        "http": 400,
+        "ok": false,
+        "error": "须明确指定冻结板块范围",
+        "noStore": true
+      },
+      "unknownField": {
+        "http": 400,
+        "ok": false,
+        "error": "须明确指定冻结板块范围",
+        "noStore": true
+      },
+      "offline": {
+        "http": 200,
+        "ok": true,
+        "noStore": true
+      }
+    }
+  },
+  "diag": {
+    "edit": {
+      "http": 200,
+      "receiverDeliveryCertified": false
+    },
+    "view": {
+      "http": 200,
+      "receiverDeliveryCertified": false
+    }
+  }
+}

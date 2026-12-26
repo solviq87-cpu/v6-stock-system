@@ -1,0 +1,229 @@
+{
+  "sha": "b530f8bff3eb035a2b66cfce49c9f37b3671746a",
+  "scope": "Local owner. Source-declared analyst observations are not automatic verification. Shanghai event clock and operator receipt differ.",
+  "network": [
+    [
+      1,
+      "lo"
+    ]
+  ],
+  "documents": [
+    {
+      "symbol": "300497",
+      "id": 1225478276,
+      "title": "富祥股份：2026年半年度权益分派实施公告",
+      "operatorNote": "原文摘核，每 10 股派发现金红利 0.5 元，8 月 24 日除权除息。",
+      "venuePublicationShanghai": "2026-08-17 19:12:30",
+      "publishedAt": 1786965150000,
+      "firstCatalogueReceipt": "2026-12-26T13:39:55.344+00:00",
+      "exchangeReceipt": "2026-12-26T13:40:19.106+00:00",
+      "mirrorReceipt": "2026-12-26T13:40:21.627+00:00",
+      "pairKnownAt": 1798292421627,
+      "catalogueSha": "0b26db5fe8c562c4ea216aa88684dc0107a5fbdce262df759c4892ed450da518",
+      "bodySha": "75c9e3facd91b007aa2dd781d1b4d22efae0bdf5c73cd9aa7606a7d2bbc8be52",
+      "excerptSourceSha": "3e929893e7ff236c34166aba845674e1f0172bb1980995a987111ee7672c090f",
+      "issuer": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-17/51b8a595-684a-44bb-b9ea-f42eb0334956.PDF",
+      "mirror": "https://static.cninfo.com.cn/finalpage/2026-08-17/1225478276.PDF"
+    },
+    {
+      "symbol": "300824",
+      "id": 1225476527,
+      "title": "北鼎股份：2026年半年度权益分派实施公告",
+      "operatorNote": "原文摘核，按总股本折算每股现金红利 0.0844873 元，8 月 24 日除权除息。",
+      "venuePublicationShanghai": "2026-08-17 16:46:29",
+      "publishedAt": 1786956389000,
+      "firstCatalogueReceipt": "2026-12-26T13:39:55.344+00:00",
+      "exchangeReceipt": "2026-12-26T13:40:29.245+00:00",
+      "mirrorReceipt": "2026-12-26T13:40:33.872+00:00",
+      "pairKnownAt": 1798292433872,
+      "catalogueSha": "0b26db5fe8c562c4ea216aa88684dc0107a5fbdce262df759c4892ed450da518",
+      "bodySha": "944d6991d46a25522b03d45ffe732dfe8a01db8f44ababcd492b6ada2980780a",
+      "excerptSourceSha": "df8e278db2ca3d8246ac1fbbc4d01a12391e23edce433199233c2dfd01861247",
+      "issuer": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-17/fa778b5d-a9e9-4e44-92a1-c417a1bd1026.PDF",
+      "mirror": "https://static.cninfo.com.cn/finalpage/2026-08-17/1225476527.PDF"
+    }
+  ],
+  "probes": [
+    {
+      "code": 200,
+      "sha": "f7ae1d6f62195bd4c20f202ea7c92a0d52fa14702f3259001e6ce56710940c92",
+      "size": 3441,
+      "asOf": 1786956389000,
+      "total": 0,
+      "summary": {
+        "totalRevisions": 0,
+        "currentEvents": 0,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 0
+      }
+    },
+    {
+      "code": 200,
+      "sha": "1bfa461aab5f8b9f066cc1fabcd0e7c4790e419dd573f4186495460b9f25a892",
+      "size": 3441,
+      "asOf": 1786965150000,
+      "total": 0,
+      "summary": {
+        "totalRevisions": 0,
+        "currentEvents": 0,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 0
+      }
+    },
+    {
+      "code": 200,
+      "sha": "1832cf07d98d53c1b515c8e762170d69297255a1d86afff90f623277d3bed9bd",
+      "size": 3441,
+      "asOf": 1798292421627,
+      "total": 0,
+      "summary": {
+        "totalRevisions": 0,
+        "currentEvents": 0,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 0
+      }
+    },
+    {
+      "code": 200,
+      "sha": "9b8a80e7f2c04347f206ec6afd2438a1af9983f52853eb512aa75f00e0906b2c",
+      "size": 3441,
+      "asOf": 1798292433872,
+      "total": 0,
+      "summary": {
+        "totalRevisions": 0,
+        "currentEvents": 0,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 0
+      }
+    },
+    {
+      "code": 200,
+      "sha": "865adc3dc5bb576c1a7396ea86e35b4d67a79168d01e1470d6dcdd6a166dd9d3",
+      "size": 3441,
+      "asOf": 1798292765538,
+      "total": 0,
+      "summary": {
+        "totalRevisions": 0,
+        "currentEvents": 0,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 0,
+        "unknownEvents": 0
+      }
+    },
+    {
+      "code": 200,
+      "sha": "1ed3288da30f71f09b7606e1ea727b882bfb78112f25c2e0dd2552cd72ee5ccf",
+      "size": 7286,
+      "asOf": 1798292765539,
+      "total": 2,
+      "summary": {
+        "totalRevisions": 2,
+        "currentEvents": 2,
+        "retractedEvents": 0,
+        "eligibleForResearchSupport": 2,
+        "unknownEvents": 0
+      }
+    },
+    {
+      "code": 200,
+      "sha": "822f74c2de7c79c8a3091b6472bf58badf9c429a7813dcab11797c35e126b1de",
+      "size": 5310,
+      "codeMatch": "300497",
+      "status": "source-declared-unverified",
+      "publication": 1786965150000,
+      "received": 1798292421627,
+      "stored": 1798292765539,
+      "flags": [
+        "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+        "LOCAL_CLOCK_NOT_ATTESTED"
+      ]
+    },
+    {
+      "code": 200,
+      "sha": "dbec2c09a558a16d6a0d938b46758375ee408258be4b81ec900340eb6fbee2f2",
+      "size": 5386,
+      "codeMatch": "300824",
+      "status": "source-declared-unverified",
+      "publication": 1786956389000,
+      "received": 1798292433872,
+      "stored": 1798292765539,
+      "flags": [
+        "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+        "LOCAL_CLOCK_NOT_ATTESTED"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "width": 390,
+      "role": "owner",
+      "route": "/m",
+      "readCode": 200,
+      "archiveDayOptions": [
+        "全部入档日",
+        "2026-12-26"
+      ],
+      "archiveDate": "2026-12-26",
+      "filterRetained": "300497",
+      "codeSwitch": "300824",
+      "firstTitleCleared": true,
+      "errorCount": 0,
+      "observed": [
+        {
+          "symbol": "300497",
+          "display": "筛选公告 · 证券、标题、来源、范围、日期、类型\n全部来源\noperator-szse-excerpts\n全部范围\n市场及未关联\n已关联证券\n重点核对\n申报持仓\n全部入档日\n2026-12-26\n全部类型\n其他\n\n东方财富快讯两栏 · 未取得可核对的检索记录\n\n档案截至 2026-12-26 21:46:11 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 21:40:33 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。\n\n其他 · 富祥股份：2026年半年度权益分派实施公告\n\noperator-szse-excerpts · 1225478276 · 300497 · 原始记录 · 来源声明 · 未独立核验\n\n发布 2026-08-17 19:12:30 北京时间 · 首次接收 2026-12-26 21:40:21 北京时间 · 本版接收 2026-12-26 21:40:21 北京时间 · 入档 2026-12-26 21:46:05 北京时间\n\n材料摘要 · 请核对来源原文\n\n研究解读未提供，未独立核实，不触发交易或通知。\n\n查看来源原文查看个股 300497",
+          "digestSHA": "7d5ef1e31759da350bda7dfcc08aa1d2d47608b1e1aa0f0176179129e5c80ca5",
+          "showsReleaseSecond": true,
+          "showsArchiveDate": true
+        },
+        {
+          "symbol": "300824",
+          "display": "筛选公告 · 证券、标题、来源、范围、日期、类型\n全部来源\noperator-szse-excerpts\n全部范围\n市场及未关联\n已关联证券\n重点核对\n申报持仓\n全部入档日\n2026-12-26\n全部类型\n其他\n\n东方财富快讯两栏 · 未取得可核对的检索记录\n\n档案截至 2026-12-26 21:46:11 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 21:40:33 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。\n\n其他 · 北鼎股份：2026年半年度权益分派实施公告\n\noperator-szse-excerpts · 1225476527 · 300824 · 原始记录 · 来源声明 · 未独立核验\n\n发布 2026-08-17 16:46:29 北京时间 · 首次接收 2026-12-26 21:40:33 北京时间 · 本版接收 2026-12-26 21:40:33 北京时间 · 入档 2026-12-26 21:46:05 北京时间\n\n材料摘要 · 请核对来源原文\n\n研究解读未提供，未独立核实，不触发交易或通知。\n\n查看来源原文查看个股 300824",
+          "digestSHA": "eade73fe9296e6d536ed4eacc5bf4fdf2ee43eeb3ff0ad5feddfe4801a68ab2a",
+          "showsReleaseSecond": true,
+          "showsArchiveDate": true
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "role": "owner",
+      "route": "/",
+      "readCode": 200,
+      "archiveDayOptions": [
+        "全部入档日",
+        "2026-12-26"
+      ],
+      "archiveDate": "2026-12-26",
+      "filterRetained": "300497",
+      "codeSwitch": "300824",
+      "firstTitleCleared": true,
+      "errorCount": 0,
+      "observed": [
+        {
+          "symbol": "300497",
+          "display": "筛选公告 · 证券、标题、来源、范围、日期、类型\n全部来源\noperator-szse-excerpts\n全部范围\n市场及未关联\n已关联证券\n重点核对\n申报持仓\n全部入档日\n2026-12-26\n全部类型\n其他\n\n东方财富快讯两栏 · 未取得可核对的检索记录\n\n档案截至 2026-12-26 21:46:14 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 21:40:33 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。\n\n其他 · 富祥股份：2026年半年度权益分派实施公告\n\noperator-szse-excerpts · 1225478276 · 300497 · 原始记录 · 来源声明 · 未独立核验\n\n发布 2026-08-17 19:12:30 北京时间 · 首次接收 2026-12-26 21:40:21 北京时间 · 本版接收 2026-12-26 21:40:21 北京时间 · 入档 2026-12-26 21:46:05 北京时间\n\n材料摘要 · 请核对来源原文\n\n研究解读未提供，未独立核实，不触发交易或通知。\n\n查看来源原文查看个股 300497",
+          "digestSHA": "104a86a7d4a8b3e82fac17193968427ee48085746aeb2b8e411675bf55548d17",
+          "showsReleaseSecond": true,
+          "showsArchiveDate": true
+        },
+        {
+          "symbol": "300824",
+          "display": "筛选公告 · 证券、标题、来源、范围、日期、类型\n全部来源\noperator-szse-excerpts\n全部范围\n市场及未关联\n已关联证券\n重点核对\n申报持仓\n全部入档日\n2026-12-26\n全部类型\n其他\n\n东方财富快讯两栏 · 未取得可核对的检索记录\n\n档案截至 2026-12-26 21:46:14 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-26 21:40:33 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。\n\n其他 · 北鼎股份：2026年半年度权益分派实施公告\n\noperator-szse-excerpts · 1225476527 · 300824 · 原始记录 · 来源声明 · 未独立核验\n\n发布 2026-08-17 16:46:29 北京时间 · 首次接收 2026-12-26 21:40:33 北京时间 · 本版接收 2026-12-26 21:40:33 北京时间 · 入档 2026-12-26 21:46:05 北京时间\n\n材料摘要 · 请核对来源原文\n\n研究解读未提供，未独立核实，不触发交易或通知。\n\n查看来源原文查看个股 300824",
+          "digestSHA": "7ffd41ffe531716ca54cdb9bfc26005d53a496052a1fabe07a20bc41c6a617f1",
+          "showsReleaseSecond": true,
+          "showsArchiveDate": true
+        }
+      ]
+    }
+  ],
+  "retained": {
+    "first": 1798292765539,
+    "inserted": 2,
+    "repeatReused": 2
+  }
+}

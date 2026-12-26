@@ -1,0 +1,325 @@
+{
+  "inputsSha": "d8c46de6f775302f5af9c98b02fb87aa85d6e4c002012f7602a9f58aafced3e8",
+  "moduleSha": "aab34573e3bb86e50b74c5469b6f67544196c0d35511ccb3932c2bd6ad2b2d80",
+  "context": "SZSE 2026-12-25, one lot at close as a hypothetical plan only. 5% is a test threshold. Negatives deliberately remove fields. No executed order or scanner signal.",
+  "first": "2026-11-27",
+  "last": "2026-12-24",
+  "sample": {
+    "sampleId": "desk-replay-002101",
+    "code": "002101",
+    "tradeDate": "2026-12-25",
+    "atLimitUp": true,
+    "hit": true,
+    "source": "szse-daily-operator-review",
+    "firstKnownAt": 1798290284451,
+    "decisionAt": 1798290284451,
+    "price": 10.66,
+    "limitUp": 10.66,
+    "limitDown": 8.72,
+    "volume": 14620600,
+    "plannedAmount": 1066,
+    "avgDailyAmount": 66911820
+  },
+  "probes": {
+    "13.a": {
+      "realUpper": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 1,
+        "no": 0,
+        "unknown": null,
+        "violations": []
+      },
+      "ordinary": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 1,
+        "no": 0,
+        "unknown": null,
+        "violations": []
+      },
+      "allPriceEvidenceOmitted": {
+        "status": "rejected",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": 0,
+        "unknown": null,
+        "violations": [
+          "desk-replay-002101:涨停行须带价量或fillable,买不进不可判"
+        ]
+      },
+      "priceOmitted": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 0,
+        "no": 1,
+        "unknown": null,
+        "violations": []
+      },
+      "priceNull": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 0,
+        "no": 1,
+        "unknown": null,
+        "violations": []
+      },
+      "limitOmitted": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 0,
+        "no": 1,
+        "unknown": null,
+        "violations": []
+      },
+      "limitNull": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 0,
+        "no": 1,
+        "unknown": null,
+        "violations": []
+      },
+      "volumeOmitted": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 0,
+        "no": 1,
+        "unknown": null,
+        "violations": []
+      },
+      "volumeNull": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 0,
+        "no": 1,
+        "unknown": null,
+        "violations": []
+      },
+      "explicitZeroVolume": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 0,
+        "no": 1,
+        "unknown": null,
+        "violations": []
+      },
+      "bothBoundsMissing": {
+        "status": "recalculated-unclaimed",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 0,
+        "no": 1,
+        "unknown": null,
+        "violations": []
+      },
+      "participationOver5NoPrice": {
+        "status": "rejected",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": 0,
+        "unknown": null,
+        "violations": [
+          "desk-replay-002101:涨停行须带价量或fillable,买不进不可判"
+        ]
+      }
+    },
+    "40.a": {
+      "realUpper": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 1,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "ordinary": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 1,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "allPriceEvidenceOmitted": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 1,
+        "ratePct": 100,
+        "yes": 1,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "priceOmitted": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "priceNull": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "limitOmitted": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "limitNull": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "volumeOmitted": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "volumeNull": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "explicitZeroVolume": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "bothBoundsMissing": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      },
+      "participationOver5NoPrice": {
+        "status": "insufficient-samples",
+        "total": 1,
+        "knownDenominator": 1,
+        "numerator": 0,
+        "ratePct": 0,
+        "yes": 0,
+        "no": null,
+        "unknown": null,
+        "violations": []
+      }
+    }
+  },
+  "mixed": {
+    "status": "insufficient-samples",
+    "total": 5,
+    "knownDenominator": 5,
+    "numerator": 3,
+    "ratePct": 60,
+    "yes": 3,
+    "no": null,
+    "unknown": null,
+    "buckets": {
+      "<=1%": {
+        "n": 4,
+        "exec": 3,
+        "executableRatePct": 75
+      },
+      "1-5%": {
+        "n": 0,
+        "exec": 0,
+        "executableRatePct": null
+      },
+      ">5%": {
+        "n": 1,
+        "exec": 0,
+        "executableRatePct": 0
+      }
+    },
+    "violations": []
+  }
+}

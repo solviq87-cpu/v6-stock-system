@@ -1,0 +1,385 @@
+{
+  "scope": "Tracked source equivalence and original scope only. Identity or delivery status cannot be inferred from matching files.",
+  "versions": [
+    {
+      "sha": "40186199c07e7bcc1f327a894e38e01da410d8e5",
+      "tree": "624cd6938b96dda70f1a208ea324a75d10aa355b",
+      "files": {
+        "V6_BO/server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+        "V6_BO/src/core/paper-application-service.js": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+        "V6_BO/src/core/corporate-settlements.js": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5",
+        "V6_BO/src/core/total-taskbook-closure-runtime.cjs": "547643478ee506b25bbe74df7e16b68da53e6d7658e59141f831a7d02b369729",
+        "V6_BO/src/core/v6-matches-snapshot.js": "43334457bab5c0e0f78e322b6af61a44ba063b64471e976039a304b08f8c95a8",
+        "V6_BO/src/core/paper-plan-notice-review.js": "59c2b4fc221fbdc180bd2f4e51b6cb93554590c351e071a62d07ec89f9d18eac",
+        "V6_BO/src/core/stock-observation-queue.js": "0faea97e16c4daadfbdb7c2326522faf850fc32c051c77477fceb2e23111ff15",
+        "V6_BO/src/core/stock-observation-store.js": "238c2a3e69271a6ff83cd68b465fcd1338ab4fdcba8224fcdd9d486e4f83c198",
+        "V6_BO/src/core/paper-account-ledger.js": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+        "V6_BO/src/core/paper-transaction-coordinator.js": "fa36f1ed5e8c6a2a920ecf62abd71bb4689fcde0eb5d1a9f1ca6bb07779a63f2",
+        "V6_BO/src/core/market-request-governor.js": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+        "V6_BO/src/core/risk-workbench.js": "693d45c571a5285c83ee25d45893443c45b5c8fde2adeb9c0516f951e669c51a",
+        "V6_BO/src/core/research-risk-center.js": "8ee67cc5f5b27087a6c979b752295ce01d55398c09fdf4d382957378e4d4eafe",
+        "V6_BO/src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+        "V6_BO/src/core/news-evidence-journal.js": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5",
+        "V6_BO/src/core/common-entry-risk.js": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+        "V6_BO/src/server/assistant-principal-identity.js": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836",
+        "V6_BO/src/server/feishu-settings.js": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d",
+        "V6_BO/public/nova/push-log-readout.mjs": "3b5a9b3a3ce61337b4fd9773fe704ecec9e0d69675cc11af1233252283ed0c45",
+        "V6_BO/public/nova/tianshu.html": "7f599c697cb69b7d8d27b046c8ac2fe5b5be769dd6c7b5d9615e7535e02092a0",
+        "V6_BO/src/core/quant-history-conditions.js": "f99ae382735df9e68ded5c46ab5c043a927e97e3c956444a269c8a6e96ae926a",
+        "V6_BO/src/server/close-scan-runtime.js": "3cdf1300b37627f1f9677d5ce879d416d81ad6f02de8bbb3932c914d17c38dde",
+        "V6_BO/src/core/close-market-scan.js": "8ad9c97a68b762fe42dc3c946bb084f63c181c31a88643640d9fc28cc203329a",
+        "V6_BO/src/core/candidate-scan-coverage.js": "09f74fe8ca627b27ad5a256736de07bba6bdb9fc90fe85a1143f8b8195dcdb87",
+        "V6_BO/src/strategy/universe-scanner.js": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs": "0d854602e9e3a9e939e149600780d204e718ad58f4f4bfe724fad512cac7bdb4",
+        "V6_BO/deploy/windows-host/safe-updater.js": "32b380aaa7b3178c4986cd10784b962f3090797dad0ef84a3e8e37a14f884690",
+        "V6_BO/src/core/wb129-learning-ledger.cjs": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+        "V6_BO/src/server/research-workspace-job.js": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+        "V6_BO/src/server/daily-pick-runtime.js": "72721db49180cbe901b46b1657d262daff7b2bd05763893cdca323b77e9e5521",
+        "V6_BO/src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+        "V6_BO/src/research/public-history-fallback.js": "ceb0b9f8375419c30b7f9cad59a9e52e6d6e4ee01313d87b39963f3610b96881",
+        "V6_BO/src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+        "V6_BO/src/core/pick-producer-freeze.js": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394",
+        "V6_BO/src/core/account-safety-risk-evidence.js": "505b4949f1fba66349f1cfa7e30396e8cd30a051552978d7b6fd2d1a0ca0bae3",
+        "V6_BO/src/core/account-equity-evidence.js": "08cf297d211e557eeef646579ed4f997317a14b6ab55116de459b79a7c4191c3",
+        "V6_BO/src/core/account-safety-state.js": "0440eaa0da3ee46a6c64f407e902d8b9548e6e6b89fef6cc84e42a08578d2554",
+        "V6_BO/public/nova/phoenix-card-readouts.mjs": "b71a49ce3fa93e4228f96e7e245597c928b80e4d74dc8e8ccea714d83952f548",
+        "V6_BO/public/sw.js": "d70915cbbf3251f9414e35f24d8111974ff527fb5d2dcff3c8402858adef27d6"
+      },
+      "scopeFiles": {
+        "fayo-wb129-remaining-106-corrected-20261226.json": "c79f28c0c0d5dc936df677a1f0c6fdbf512d50abb40215058e94c59214c2679c",
+        "fayo-wb129-technical-174-batch-submission-20261226.md": "0f57d5382ce73aab1c0bb1394810687cd244dfc670154b44c1ae1023cd8efc2c",
+        "fayo-muse-handoff-20261215/FAYO.xlsx": "a6bf340cdad7476413fe5639ef7c4a37e7aff6a297daa028daae8032e21edb06",
+        "fayo-168-20261217/items.csv": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+        "fayo-unified-20261226/open.csv": "d74d5495c8175d96f2f663a9f455a2c8298e155d85f918a968d2ceabb1a9924e",
+        "fayo-unified-20261226/ids.csv": "8126069d0338ba2330fa74939ea315318e717562b7d911cb0604aa4399dcc862"
+      }
+    },
+    {
+      "sha": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+      "tree": "cc51a0f83549b687e87ee7912d0f6abe76a9f365",
+      "files": {
+        "V6_BO/server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+        "V6_BO/src/core/paper-application-service.js": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+        "V6_BO/src/core/corporate-settlements.js": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5",
+        "V6_BO/src/core/total-taskbook-closure-runtime.cjs": "547643478ee506b25bbe74df7e16b68da53e6d7658e59141f831a7d02b369729",
+        "V6_BO/src/core/v6-matches-snapshot.js": "43334457bab5c0e0f78e322b6af61a44ba063b64471e976039a304b08f8c95a8",
+        "V6_BO/src/core/paper-plan-notice-review.js": "59c2b4fc221fbdc180bd2f4e51b6cb93554590c351e071a62d07ec89f9d18eac",
+        "V6_BO/src/core/stock-observation-queue.js": "0faea97e16c4daadfbdb7c2326522faf850fc32c051c77477fceb2e23111ff15",
+        "V6_BO/src/core/stock-observation-store.js": "238c2a3e69271a6ff83cd68b465fcd1338ab4fdcba8224fcdd9d486e4f83c198",
+        "V6_BO/src/core/paper-account-ledger.js": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+        "V6_BO/src/core/paper-transaction-coordinator.js": "fa36f1ed5e8c6a2a920ecf62abd71bb4689fcde0eb5d1a9f1ca6bb07779a63f2",
+        "V6_BO/src/core/market-request-governor.js": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+        "V6_BO/src/core/risk-workbench.js": "693d45c571a5285c83ee25d45893443c45b5c8fde2adeb9c0516f951e669c51a",
+        "V6_BO/src/core/research-risk-center.js": "8ee67cc5f5b27087a6c979b752295ce01d55398c09fdf4d382957378e4d4eafe",
+        "V6_BO/src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+        "V6_BO/src/core/news-evidence-journal.js": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5",
+        "V6_BO/src/core/common-entry-risk.js": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+        "V6_BO/src/server/assistant-principal-identity.js": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836",
+        "V6_BO/src/server/feishu-settings.js": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d",
+        "V6_BO/public/nova/push-log-readout.mjs": "3b5a9b3a3ce61337b4fd9773fe704ecec9e0d69675cc11af1233252283ed0c45",
+        "V6_BO/public/nova/tianshu.html": "dc90d1d3299ca504eb30c026cd59c89d7b5bf0e3b0412c3250c1af5373ef0963",
+        "V6_BO/src/core/quant-history-conditions.js": "f99ae382735df9e68ded5c46ab5c043a927e97e3c956444a269c8a6e96ae926a",
+        "V6_BO/src/server/close-scan-runtime.js": "3cdf1300b37627f1f9677d5ce879d416d81ad6f02de8bbb3932c914d17c38dde",
+        "V6_BO/src/core/close-market-scan.js": "8ad9c97a68b762fe42dc3c946bb084f63c181c31a88643640d9fc28cc203329a",
+        "V6_BO/src/core/candidate-scan-coverage.js": "09f74fe8ca627b27ad5a256736de07bba6bdb9fc90fe85a1143f8b8195dcdb87",
+        "V6_BO/src/strategy/universe-scanner.js": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs": "0d854602e9e3a9e939e149600780d204e718ad58f4f4bfe724fad512cac7bdb4",
+        "V6_BO/deploy/windows-host/safe-updater.js": "32b380aaa7b3178c4986cd10784b962f3090797dad0ef84a3e8e37a14f884690",
+        "V6_BO/src/core/wb129-learning-ledger.cjs": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+        "V6_BO/src/server/research-workspace-job.js": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+        "V6_BO/src/server/daily-pick-runtime.js": "72721db49180cbe901b46b1657d262daff7b2bd05763893cdca323b77e9e5521",
+        "V6_BO/src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+        "V6_BO/src/research/public-history-fallback.js": "ceb0b9f8375419c30b7f9cad59a9e52e6d6e4ee01313d87b39963f3610b96881",
+        "V6_BO/src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+        "V6_BO/src/core/pick-producer-freeze.js": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394",
+        "V6_BO/src/core/account-safety-risk-evidence.js": "505b4949f1fba66349f1cfa7e30396e8cd30a051552978d7b6fd2d1a0ca0bae3",
+        "V6_BO/src/core/account-equity-evidence.js": "08cf297d211e557eeef646579ed4f997317a14b6ab55116de459b79a7c4191c3",
+        "V6_BO/src/core/account-safety-state.js": "0440eaa0da3ee46a6c64f407e902d8b9548e6e6b89fef6cc84e42a08578d2554",
+        "V6_BO/public/nova/phoenix-card-readouts.mjs": "b71a49ce3fa93e4228f96e7e245597c928b80e4d74dc8e8ccea714d83952f548",
+        "V6_BO/public/sw.js": "f026ee28d63372f21b6b9a6b59f2796f0bde184c2bbff74271ccb850a306a421"
+      },
+      "changeSincePrior": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/public/sw.js"
+      ],
+      "ownerManifest": {
+        "checked": 48,
+        "changed": [],
+        "evidence": "docs/validation/fayo-unified-20261226/owner-handoff/files.csv"
+      },
+      "scopeFiles": {
+        "fayo-wb129-remaining-106-corrected-20261226.json": "c79f28c0c0d5dc936df677a1f0c6fdbf512d50abb40215058e94c59214c2679c",
+        "fayo-wb129-technical-174-batch-submission-20261226.md": "0f57d5382ce73aab1c0bb1394810687cd244dfc670154b44c1ae1023cd8efc2c",
+        "fayo-muse-handoff-20261215/FAYO.xlsx": "a6bf340cdad7476413fe5639ef7c4a37e7aff6a297daa028daae8032e21edb06",
+        "fayo-168-20261217/items.csv": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+        "fayo-unified-20261226/open.csv": "d74d5495c8175d96f2f663a9f455a2c8298e155d85f918a968d2ceabb1a9924e",
+        "fayo-unified-20261226/ids.csv": "8126069d0338ba2330fa74939ea315318e717562b7d911cb0604aa4399dcc862"
+      }
+    },
+    {
+      "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+      "tree": "ba316e3bc4700fad90ae946ed2ed16b0763299b1",
+      "files": {
+        "V6_BO/server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+        "V6_BO/src/core/paper-application-service.js": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+        "V6_BO/src/core/corporate-settlements.js": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5",
+        "V6_BO/src/core/total-taskbook-closure-runtime.cjs": "547643478ee506b25bbe74df7e16b68da53e6d7658e59141f831a7d02b369729",
+        "V6_BO/src/core/v6-matches-snapshot.js": "43334457bab5c0e0f78e322b6af61a44ba063b64471e976039a304b08f8c95a8",
+        "V6_BO/src/core/paper-plan-notice-review.js": "59c2b4fc221fbdc180bd2f4e51b6cb93554590c351e071a62d07ec89f9d18eac",
+        "V6_BO/src/core/stock-observation-queue.js": "0faea97e16c4daadfbdb7c2326522faf850fc32c051c77477fceb2e23111ff15",
+        "V6_BO/src/core/stock-observation-store.js": "238c2a3e69271a6ff83cd68b465fcd1338ab4fdcba8224fcdd9d486e4f83c198",
+        "V6_BO/src/core/paper-account-ledger.js": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+        "V6_BO/src/core/paper-transaction-coordinator.js": "fa36f1ed5e8c6a2a920ecf62abd71bb4689fcde0eb5d1a9f1ca6bb07779a63f2",
+        "V6_BO/src/core/market-request-governor.js": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+        "V6_BO/src/core/risk-workbench.js": "693d45c571a5285c83ee25d45893443c45b5c8fde2adeb9c0516f951e669c51a",
+        "V6_BO/src/core/research-risk-center.js": "8ee67cc5f5b27087a6c979b752295ce01d55398c09fdf4d382957378e4d4eafe",
+        "V6_BO/src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+        "V6_BO/src/core/news-evidence-journal.js": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5",
+        "V6_BO/src/core/common-entry-risk.js": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+        "V6_BO/src/server/assistant-principal-identity.js": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836",
+        "V6_BO/src/server/feishu-settings.js": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d",
+        "V6_BO/public/nova/push-log-readout.mjs": "3b5a9b3a3ce61337b4fd9773fe704ecec9e0d69675cc11af1233252283ed0c45",
+        "V6_BO/public/nova/tianshu.html": "c9de1d8ff895e79ebade4bf1b550120850577035616c6265cf2c37b0e35ac2c4",
+        "V6_BO/src/core/quant-history-conditions.js": "f99ae382735df9e68ded5c46ab5c043a927e97e3c956444a269c8a6e96ae926a",
+        "V6_BO/src/server/close-scan-runtime.js": "3cdf1300b37627f1f9677d5ce879d416d81ad6f02de8bbb3932c914d17c38dde",
+        "V6_BO/src/core/close-market-scan.js": "8ad9c97a68b762fe42dc3c946bb084f63c181c31a88643640d9fc28cc203329a",
+        "V6_BO/src/core/candidate-scan-coverage.js": "09f74fe8ca627b27ad5a256736de07bba6bdb9fc90fe85a1143f8b8195dcdb87",
+        "V6_BO/src/strategy/universe-scanner.js": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs": "0d854602e9e3a9e939e149600780d204e718ad58f4f4bfe724fad512cac7bdb4",
+        "V6_BO/deploy/windows-host/safe-updater.js": "32b380aaa7b3178c4986cd10784b962f3090797dad0ef84a3e8e37a14f884690",
+        "V6_BO/src/core/wb129-learning-ledger.cjs": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+        "V6_BO/src/server/research-workspace-job.js": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+        "V6_BO/src/server/daily-pick-runtime.js": "72721db49180cbe901b46b1657d262daff7b2bd05763893cdca323b77e9e5521",
+        "V6_BO/src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+        "V6_BO/src/research/public-history-fallback.js": "ceb0b9f8375419c30b7f9cad59a9e52e6d6e4ee01313d87b39963f3610b96881",
+        "V6_BO/src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+        "V6_BO/src/core/pick-producer-freeze.js": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394",
+        "V6_BO/src/core/account-safety-risk-evidence.js": "505b4949f1fba66349f1cfa7e30396e8cd30a051552978d7b6fd2d1a0ca0bae3",
+        "V6_BO/src/core/account-equity-evidence.js": "08cf297d211e557eeef646579ed4f997317a14b6ab55116de459b79a7c4191c3",
+        "V6_BO/src/core/account-safety-state.js": "0440eaa0da3ee46a6c64f407e902d8b9548e6e6b89fef6cc84e42a08578d2554",
+        "V6_BO/public/nova/phoenix-card-readouts.mjs": "b71a49ce3fa93e4228f96e7e245597c928b80e4d74dc8e8ccea714d83952f548",
+        "V6_BO/public/sw.js": "c2ca74f806f3a9aadbdd8318d737fe8a043bd28849c0a4f7d5f30c0e5b2543b0"
+      },
+      "changeSincePrior": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/public/sw.js"
+      ],
+      "ownerManifest": {
+        "checked": 48,
+        "changed": [
+          {
+            "path": "V6_BO/public/nova/tianshu.html",
+            "area": "共享文件仅权限与通知段",
+            "sha256": "c9de1d8ff895e79ebade4bf1b550120850577035616c6265cf2c37b0e35ac2c4"
+          },
+          {
+            "path": "V6_BO/public/sw.js",
+            "area": "主工程",
+            "sha256": "c2ca74f806f3a9aadbdd8318d737fe8a043bd28849c0a4f7d5f30c0e5b2543b0"
+          },
+          {
+            "path": "V6_BO/public/nova/learning-readout.mjs",
+            "area": "主工程",
+            "sha256": "c617a99d988f1f30e52efe0ed484ed74c2714664313290746ddd8940074ace40"
+          },
+          {
+            "path": "V6_BO/scripts/factor-research-agent.js",
+            "area": "主工程",
+            "sha256": "0b397e1ba7ba5495367475c89a94151de0bc7c4e55e6080c103c42c48228e07e"
+          },
+          {
+            "path": "V6_BO/src/core/learning-runtime-preflight.js",
+            "area": "主工程",
+            "sha256": "748d71d7bda3c838a75a6d21de14675f8bec612d29f457062f4e4513559156b0"
+          }
+        ],
+        "evidence": "docs/validation/fayo-unified-20261226/owner-handoff/files.csv"
+      },
+      "scopeFiles": {
+        "fayo-wb129-remaining-106-corrected-20261226.json": "c79f28c0c0d5dc936df677a1f0c6fdbf512d50abb40215058e94c59214c2679c",
+        "fayo-wb129-technical-174-batch-submission-20261226.md": "0f57d5382ce73aab1c0bb1394810687cd244dfc670154b44c1ae1023cd8efc2c",
+        "fayo-muse-handoff-20261215/FAYO.xlsx": "a6bf340cdad7476413fe5639ef7c4a37e7aff6a297daa028daae8032e21edb06",
+        "fayo-168-20261217/items.csv": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+        "fayo-unified-20261226/open.csv": "ee41140854f6437b5f637a0f0ab1df3f116d972e1500518a0207a283fc5a078e",
+        "fayo-unified-20261226/ids.csv": "8126069d0338ba2330fa74939ea315318e717562b7d911cb0604aa4399dcc862"
+      }
+    },
+    {
+      "sha": "b530f8bff3eb035a2b66cfce49c9f37b3671746a",
+      "tree": "b18729939e3cf44c8346d0c8e43933ac52de4592",
+      "files": {
+        "V6_BO/server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+        "V6_BO/src/core/paper-application-service.js": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+        "V6_BO/src/core/corporate-settlements.js": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5",
+        "V6_BO/src/core/total-taskbook-closure-runtime.cjs": "547643478ee506b25bbe74df7e16b68da53e6d7658e59141f831a7d02b369729",
+        "V6_BO/src/core/v6-matches-snapshot.js": "43334457bab5c0e0f78e322b6af61a44ba063b64471e976039a304b08f8c95a8",
+        "V6_BO/src/core/paper-plan-notice-review.js": "59c2b4fc221fbdc180bd2f4e51b6cb93554590c351e071a62d07ec89f9d18eac",
+        "V6_BO/src/core/stock-observation-queue.js": "0faea97e16c4daadfbdb7c2326522faf850fc32c051c77477fceb2e23111ff15",
+        "V6_BO/src/core/stock-observation-store.js": "238c2a3e69271a6ff83cd68b465fcd1338ab4fdcba8224fcdd9d486e4f83c198",
+        "V6_BO/src/core/paper-account-ledger.js": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+        "V6_BO/src/core/paper-transaction-coordinator.js": "fa36f1ed5e8c6a2a920ecf62abd71bb4689fcde0eb5d1a9f1ca6bb07779a63f2",
+        "V6_BO/src/core/market-request-governor.js": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+        "V6_BO/src/core/risk-workbench.js": "693d45c571a5285c83ee25d45893443c45b5c8fde2adeb9c0516f951e669c51a",
+        "V6_BO/src/core/research-risk-center.js": "8ee67cc5f5b27087a6c979b752295ce01d55398c09fdf4d382957378e4d4eafe",
+        "V6_BO/src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+        "V6_BO/src/core/news-evidence-journal.js": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5",
+        "V6_BO/src/core/common-entry-risk.js": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+        "V6_BO/src/server/assistant-principal-identity.js": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836",
+        "V6_BO/src/server/feishu-settings.js": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d",
+        "V6_BO/public/nova/push-log-readout.mjs": "3b5a9b3a3ce61337b4fd9773fe704ecec9e0d69675cc11af1233252283ed0c45",
+        "V6_BO/public/nova/tianshu.html": "b1549b9b89ad017d73cd0adce77f5c74693e7ba10368dcb099301dc0d44c384d",
+        "V6_BO/src/core/quant-history-conditions.js": "f99ae382735df9e68ded5c46ab5c043a927e97e3c956444a269c8a6e96ae926a",
+        "V6_BO/src/server/close-scan-runtime.js": "3cdf1300b37627f1f9677d5ce879d416d81ad6f02de8bbb3932c914d17c38dde",
+        "V6_BO/src/core/close-market-scan.js": "8ad9c97a68b762fe42dc3c946bb084f63c181c31a88643640d9fc28cc203329a",
+        "V6_BO/src/core/candidate-scan-coverage.js": "09f74fe8ca627b27ad5a256736de07bba6bdb9fc90fe85a1143f8b8195dcdb87",
+        "V6_BO/src/strategy/universe-scanner.js": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs": "0d854602e9e3a9e939e149600780d204e718ad58f4f4bfe724fad512cac7bdb4",
+        "V6_BO/deploy/windows-host/safe-updater.js": "32b380aaa7b3178c4986cd10784b962f3090797dad0ef84a3e8e37a14f884690",
+        "V6_BO/src/core/wb129-learning-ledger.cjs": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+        "V6_BO/src/server/research-workspace-job.js": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+        "V6_BO/src/server/daily-pick-runtime.js": "72721db49180cbe901b46b1657d262daff7b2bd05763893cdca323b77e9e5521",
+        "V6_BO/src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+        "V6_BO/src/research/public-history-fallback.js": "ceb0b9f8375419c30b7f9cad59a9e52e6d6e4ee01313d87b39963f3610b96881",
+        "V6_BO/src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+        "V6_BO/src/core/pick-producer-freeze.js": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394",
+        "V6_BO/src/core/account-safety-risk-evidence.js": "505b4949f1fba66349f1cfa7e30396e8cd30a051552978d7b6fd2d1a0ca0bae3",
+        "V6_BO/src/core/account-equity-evidence.js": "08cf297d211e557eeef646579ed4f997317a14b6ab55116de459b79a7c4191c3",
+        "V6_BO/src/core/account-safety-state.js": "0440eaa0da3ee46a6c64f407e902d8b9548e6e6b89fef6cc84e42a08578d2554",
+        "V6_BO/public/nova/phoenix-card-readouts.mjs": "b71a49ce3fa93e4228f96e7e245597c928b80e4d74dc8e8ccea714d83952f548",
+        "V6_BO/public/sw.js": "68953f81887992a94a7abd2a0aac649d4bcf79ac80182cb97e8d2444f866c352"
+      },
+      "changeSincePrior": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/public/sw.js"
+      ],
+      "ownerManifest": {
+        "checked": 48,
+        "changed": [
+          {
+            "path": "V6_BO/public/nova/tianshu.html",
+            "area": "共享文件仅权限与通知段",
+            "sha256": "b1549b9b89ad017d73cd0adce77f5c74693e7ba10368dcb099301dc0d44c384d"
+          },
+          {
+            "path": "V6_BO/public/sw.js",
+            "area": "主工程",
+            "sha256": "68953f81887992a94a7abd2a0aac649d4bcf79ac80182cb97e8d2444f866c352"
+          },
+          {
+            "path": "V6_BO/public/nova/learning-readout.mjs",
+            "area": "主工程",
+            "sha256": "c617a99d988f1f30e52efe0ed484ed74c2714664313290746ddd8940074ace40"
+          },
+          {
+            "path": "V6_BO/scripts/factor-research-agent.js",
+            "area": "主工程",
+            "sha256": "0b397e1ba7ba5495367475c89a94151de0bc7c4e55e6080c103c42c48228e07e"
+          },
+          {
+            "path": "V6_BO/src/core/learning-runtime-preflight.js",
+            "area": "主工程",
+            "sha256": "748d71d7bda3c838a75a6d21de14675f8bec612d29f457062f4e4513559156b0"
+          }
+        ],
+        "evidence": "docs/validation/fayo-unified-20261226/owner-handoff/files.csv"
+      },
+      "scopeFiles": {
+        "fayo-wb129-remaining-106-corrected-20261226.json": "c79f28c0c0d5dc936df677a1f0c6fdbf512d50abb40215058e94c59214c2679c",
+        "fayo-wb129-technical-174-batch-submission-20261226.md": "0f57d5382ce73aab1c0bb1394810687cd244dfc670154b44c1ae1023cd8efc2c",
+        "fayo-muse-handoff-20261215/FAYO.xlsx": "a6bf340cdad7476413fe5639ef7c4a37e7aff6a297daa028daae8032e21edb06",
+        "fayo-168-20261217/items.csv": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+        "fayo-unified-20261226/open.csv": "ee41140854f6437b5f637a0f0ab1df3f116d972e1500518a0207a283fc5a078e",
+        "fayo-unified-20261226/ids.csv": "8126069d0338ba2330fa74939ea315318e717562b7d911cb0604aa4399dcc862"
+      }
+    },
+    {
+      "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+      "tree": "e21e8da9186497ab1787a8aeafc331eb7fa8a3dc",
+      "files": {
+        "V6_BO/server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+        "V6_BO/src/core/paper-application-service.js": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+        "V6_BO/src/core/corporate-settlements.js": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5",
+        "V6_BO/src/core/total-taskbook-closure-runtime.cjs": "547643478ee506b25bbe74df7e16b68da53e6d7658e59141f831a7d02b369729",
+        "V6_BO/src/core/v6-matches-snapshot.js": "43334457bab5c0e0f78e322b6af61a44ba063b64471e976039a304b08f8c95a8",
+        "V6_BO/src/core/paper-plan-notice-review.js": "59c2b4fc221fbdc180bd2f4e51b6cb93554590c351e071a62d07ec89f9d18eac",
+        "V6_BO/src/core/stock-observation-queue.js": "0faea97e16c4daadfbdb7c2326522faf850fc32c051c77477fceb2e23111ff15",
+        "V6_BO/src/core/stock-observation-store.js": "238c2a3e69271a6ff83cd68b465fcd1338ab4fdcba8224fcdd9d486e4f83c198",
+        "V6_BO/src/core/paper-account-ledger.js": "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+        "V6_BO/src/core/paper-transaction-coordinator.js": "fa36f1ed5e8c6a2a920ecf62abd71bb4689fcde0eb5d1a9f1ca6bb07779a63f2",
+        "V6_BO/src/core/market-request-governor.js": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+        "V6_BO/src/core/risk-workbench.js": "693d45c571a5285c83ee25d45893443c45b5c8fde2adeb9c0516f951e669c51a",
+        "V6_BO/src/core/research-risk-center.js": "8ee67cc5f5b27087a6c979b752295ce01d55398c09fdf4d382957378e4d4eafe",
+        "V6_BO/src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+        "V6_BO/src/core/news-evidence-journal.js": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5",
+        "V6_BO/src/core/common-entry-risk.js": "a253e77ecf96ea2fb1fafa3548630108741040fb9d617fea8e323c2a85094036",
+        "V6_BO/src/server/assistant-principal-identity.js": "da232f936d2ae5cad27a9ef9f1366097c06b4f0602c0711975d4f4f598eb1836",
+        "V6_BO/src/server/feishu-settings.js": "101c4229a55f0fac4cbbe0e019f22c87369a33104274d67162d0e54ae1b5059d",
+        "V6_BO/public/nova/push-log-readout.mjs": "3b5a9b3a3ce61337b4fd9773fe704ecec9e0d69675cc11af1233252283ed0c45",
+        "V6_BO/public/nova/tianshu.html": "72b31395e89c9d753915d7184f04b305c32d5ace0454e8da21a4cfad3a32a7ca",
+        "V6_BO/src/core/quant-history-conditions.js": "f99ae382735df9e68ded5c46ab5c043a927e97e3c956444a269c8a6e96ae926a",
+        "V6_BO/src/server/close-scan-runtime.js": "3cdf1300b37627f1f9677d5ce879d416d81ad6f02de8bbb3932c914d17c38dde",
+        "V6_BO/src/core/close-market-scan.js": "8ad9c97a68b762fe42dc3c946bb084f63c181c31a88643640d9fc28cc203329a",
+        "V6_BO/src/core/candidate-scan-coverage.js": "09f74fe8ca627b27ad5a256736de07bba6bdb9fc90fe85a1143f8b8195dcdb87",
+        "V6_BO/src/strategy/universe-scanner.js": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+        "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs": "0d854602e9e3a9e939e149600780d204e718ad58f4f4bfe724fad512cac7bdb4",
+        "V6_BO/deploy/windows-host/safe-updater.js": "32b380aaa7b3178c4986cd10784b962f3090797dad0ef84a3e8e37a14f884690",
+        "V6_BO/src/core/wb129-learning-ledger.cjs": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+        "V6_BO/src/server/research-workspace-job.js": "15ed84f7c46ab81d113bed22ac5028fb2c7976062936aa61d00a478bc081cd25",
+        "V6_BO/src/server/daily-pick-runtime.js": "72721db49180cbe901b46b1657d262daff7b2bd05763893cdca323b77e9e5521",
+        "V6_BO/src/core/public-stock-history.js": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+        "V6_BO/src/research/public-history-fallback.js": "ceb0b9f8375419c30b7f9cad59a9e52e6d6e4ee01313d87b39963f3610b96881",
+        "V6_BO/src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+        "V6_BO/src/core/pick-producer-freeze.js": "f3ab9a58d931b588238801e09226dc1bd374e9302f9e9784f822f6c0a72b5394",
+        "V6_BO/src/core/account-safety-risk-evidence.js": "505b4949f1fba66349f1cfa7e30396e8cd30a051552978d7b6fd2d1a0ca0bae3",
+        "V6_BO/src/core/account-equity-evidence.js": "08cf297d211e557eeef646579ed4f997317a14b6ab55116de459b79a7c4191c3",
+        "V6_BO/src/core/account-safety-state.js": "0440eaa0da3ee46a6c64f407e902d8b9548e6e6b89fef6cc84e42a08578d2554",
+        "V6_BO/public/nova/phoenix-card-readouts.mjs": "ff42885520293d9a8af049cd7bd7d9ccc026040ae6bdbf1dbda6cd86f266bb7d",
+        "V6_BO/public/sw.js": "0cb02359c34f5a7947a235a718194eae23d078906fea19c420011127c88265d1"
+      },
+      "changeSincePrior": [
+        "V6_BO/public/nova/tianshu.html",
+        "V6_BO/public/nova/phoenix-card-readouts.mjs",
+        "V6_BO/public/sw.js"
+      ],
+      "ownerManifest": {
+        "checked": 48,
+        "changed": [
+          {
+            "path": "V6_BO/public/nova/tianshu.html",
+            "area": "共享文件仅权限与通知段",
+            "sha256": "72b31395e89c9d753915d7184f04b305c32d5ace0454e8da21a4cfad3a32a7ca"
+          },
+          {
+            "path": "V6_BO/public/sw.js",
+            "area": "主工程",
+            "sha256": "0cb02359c34f5a7947a235a718194eae23d078906fea19c420011127c88265d1"
+          },
+          {
+            "path": "V6_BO/public/nova/learning-readout.mjs",
+            "area": "主工程",
+            "sha256": "c617a99d988f1f30e52efe0ed484ed74c2714664313290746ddd8940074ace40"
+          },
+          {
+            "path": "V6_BO/scripts/factor-research-agent.js",
+            "area": "主工程",
+            "sha256": "0b397e1ba7ba5495367475c89a94151de0bc7c4e55e6080c103c42c48228e07e"
+          },
+          {
+            "path": "V6_BO/src/core/learning-runtime-preflight.js",
+            "area": "主工程",
+            "sha256": "748d71d7bda3c838a75a6d21de14675f8bec612d29f457062f4e4513559156b0"
+          }
+        ],
+        "evidence": "docs/validation/fayo-unified-20261226/owner-handoff/files.csv"
+      },
+      "scopeFiles": {
+        "fayo-wb129-remaining-106-corrected-20261226.json": "c79f28c0c0d5dc936df677a1f0c6fdbf512d50abb40215058e94c59214c2679c",
+        "fayo-wb129-technical-174-batch-submission-20261226.md": "0f57d5382ce73aab1c0bb1394810687cd244dfc670154b44c1ae1023cd8efc2c",
+        "fayo-muse-handoff-20261215/FAYO.xlsx": "a6bf340cdad7476413fe5639ef7c4a37e7aff6a297daa028daae8032e21edb06",
+        "fayo-168-20261217/items.csv": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+        "fayo-unified-20261226/open.csv": "6463b4424d9b4ef9462b50243e92c9d931d5b92851881f10359d497d07f16b6a",
+        "fayo-unified-20261226/ids.csv": "8126069d0338ba2330fa74939ea315318e717562b7d911cb0604aa4399dcc862"
+      }
+    }
+  ]
+}

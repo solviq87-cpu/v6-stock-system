@@ -1,0 +1,121 @@
+{
+  "candidate": {
+    "summary": {
+      "closed": 132,
+      "grossNonPositive": 71,
+      "netNonPositive": 72,
+      "netWins": 60,
+      "errors": 0,
+      "reported": -60866.76,
+      "expected": -60866.76,
+      "difference": 0,
+      "expectedRate": 0.4545,
+      "displayRate": 0.4545,
+      "reportedGrossNonPositive": 71
+    },
+    "closedDigest": "47be1c3ac8c2e891b0f985e91f07c9a6aacc79fc5d268a7762a2e375dd29aba9"
+  },
+  "baseline": {
+    "summary": {
+      "closed": 105,
+      "grossNonPositive": 62,
+      "netNonPositive": 62,
+      "netWins": 43,
+      "errors": 0,
+      "reported": -74981.03,
+      "expected": -74981.03,
+      "difference": 0,
+      "expectedRate": 0.4095,
+      "displayRate": 0.4095,
+      "reportedGrossNonPositive": null
+    },
+    "closedDigest": "d90c90a3aced9d686f90577086c5a4d9767d95020604a4a37d80cdae5b3a1097"
+  },
+  "actions": {
+    "runs": [
+      {
+        "name": "repeat",
+        "before": 99005,
+        "cash": 99005,
+        "shares": 100,
+        "entries": 1,
+        "identical": true,
+        "error": null
+      },
+      {
+        "name": "renamed",
+        "before": 99005,
+        "cash": 99005,
+        "shares": 100,
+        "entries": 1,
+        "identical": true,
+        "error": "同一来源权益分项已记账，请核对原件，禁止重复入账"
+      },
+      {
+        "name": "changedAmount",
+        "before": 99005,
+        "cash": 99005,
+        "shares": 100,
+        "entries": 1,
+        "identical": true,
+        "error": "同一来源权益分项已记账，请核对原件，禁止重复入账"
+      },
+      {
+        "name": "otherSourceRecord",
+        "before": 99005,
+        "cash": 99015,
+        "shares": 100,
+        "entries": 2,
+        "identical": false,
+        "error": null
+      },
+      {
+        "name": "shares",
+        "before": 99005,
+        "cash": 99005,
+        "shares": 105,
+        "entries": 2,
+        "identical": false,
+        "error": null
+      },
+      {
+        "name": "fraction",
+        "before": 99005,
+        "cash": 99005.2,
+        "shares": 100,
+        "entries": 2,
+        "identical": false,
+        "error": null
+      },
+      {
+        "name": "trimProvider",
+        "before": 99005,
+        "cash": 99005,
+        "shares": 100,
+        "entries": 1,
+        "identical": true,
+        "error": "同一来源权益分项已记账，请核对原件，禁止重复入账"
+      }
+    ],
+    "duplicateTable": true,
+    "history": {
+      "status": "conflict",
+      "checked": 2,
+      "legacyUnversioned": 2,
+      "strictV1": 0,
+      "contradictions": 1,
+      "unknown": 0,
+      "requiresProtection": true,
+      "diagnostics": [
+        {
+          "eventId": "new",
+          "reason": "DUPLICATE_SOURCE_ENTITLEMENT"
+        }
+      ],
+      "diagnosticsTruncated": false,
+      "externalVerified": false,
+      "accountMutated": false
+    }
+  },
+  "ok": true
+}

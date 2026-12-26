@@ -1,0 +1,180 @@
+--- a/V6_BO/public/nova/muse-p1a-p1b-ledger26-supply.mjs
++++ b/V6_BO/public/nova/muse-p1a-p1b-ledger26-supply.mjs
+@@ -19,5 +19,5 @@
+ //     loadRows(id,query,phase) 直插既有双读 handler；verify 走
+ //     verifyReadbackPair+严格 manifest，并交叉核对 manifest 分母
+-//     =行集全集、复算分母口径（全集/通过集/命中集）与行集一致。
++//     =行集全集、复算分母口径（全集/通过集/可判命中集/可判机会集）与行集一致。
+ // 铁律：空仓如实 undetermined/unknown 不填零；合成/隔离行只证明
+ // 计算链自洽，countsAsReal 恒 false、正式签收新增恒 0；真实全集
+@@ -31,5 +31,5 @@
+ import { buildSampleManifest, buildSampleExport,
+   verifySampleManifest } from './muse-p1b-manifest.mjs';
+-import { RECON_HEALTH9_IDS, recalcReconHealth9 }
++import { RECON_HEALTH9_IDS, recalcReconHealth9, observedBuyFill }
+   from './muse-p1b-recon-health-recalc.mjs';
+ import { verifyReadbackPair, rowsFingerprint }
+@@ -43,9 +43,9 @@
+ export const LEDGER26_IDS = Object.freeze(
+   [...P1A17_IDS, ...RECON_HEALTH9_IDS]);
+-// B1 复算分母口径：11.b=通过过滤集、13.a=命中集，其余=行集全集。
++// B1 复算分母口径：11.b=通过过滤集、13.a=可判命中集，40.a=可判机会集，其余=行集全集。
+ // manifest 分母恒为行集全集，两者交叉核对防分母被偷换。
+ export const RECON_DENOMINATOR_BASIS = Object.freeze({
+-  '11.a': 'rows', '11.b': 'passed', '13.a': 'hits', '30.d': 'rows',
+-  '30.f': 'rows', '30.g': 'rows', '40.a': 'rows', STR04: 'rows',
++  '11.a': 'rows', '11.b': 'passed', '13.a': 'known-hits', '30.d': 'rows',
++  '30.f': 'rows', '30.g': 'rows', '40.a': 'known-opportunities', STR04: 'rows',
+   STR09: 'rows' });
+ 
+@@ -892,8 +892,24 @@
+     const rows = first.rows;
+     const basis = RECON_DENOMINATOR_BASIS[id];
+-    const basisCount = basis === 'passed'
+-      ? rows.filter(r => r.passedFilter === true).length
+-      : basis === 'hits' ? rows.filter(r => r.hit === true).length
+-      : rows.length;
++    // 从原行及生效的门槛独立取计数，不能拿复算返回的分母给自身背书。
++    // 资格不满足的机会已知不可执行，达标但缺价量/触限的机会才是未知。
++    const hits = basis === 'known-hits';
++    const opportunities = basis === 'known-opportunities';
++    const pool = hits ? rows.filter(r => r.hit === true)
++      : basis === 'passed' ? rows.filter(r => r.passedFilter === true) : rows;
++    const threshold = pair.thresholdConfig?.appliedValues?.maxParticipationPct
++      ?? first.ctx?.maxParticipationPct;
++    const unknownCount = !hits && !opportunities ? 0 : pool.filter(r => {
++      if (opportunities && r.plannedAmount / r.avgDailyAmount * 100 > threshold)
++        return false;
++      return observedBuyFill(r, [], hits) === null;
++    }).length;
++    const basisCount = pool.length - unknownCount;
++    const metrics = pair.computed?.metrics;
++    const coverageMatches = hits
++      ? metrics?.hitCount === pool.length && metrics?.unknownFillHitCount === unknownCount
++        && metrics?.knownFillHitCount === basisCount
++      : !opportunities || metrics?.totalCount === pool.length
++        && metrics?.unknownCount === unknownCount && metrics?.knownCount === basisCount;
+     const manifestDenominator = pair.manifestStrict?.denominator
+       ?? null;
+@@ -901,7 +917,7 @@
+     const denominatorChain = {
+       basis, rowCount: rows.length, manifestDenominator,
+-      computedDenominator, basisCount,
++      computedDenominator, basisCount, poolCount: pool.length, unknownCount, coverageMatches,
+       manifestEqualsRows: manifestDenominator === rows.length,
+-      computedEqualsBasis: computedDenominator === basisCount,
++      computedEqualsBasis: computedDenominator === basisCount && coverageMatches,
+       fingerprints: first.manifest ? {
+         sampleIdHash: first.manifest.sampleIdHash,
+@@ -910,4 +926,7 @@
+     const chainOk = denominatorChain.manifestEqualsRows
+       && denominatorChain.computedEqualsBasis;
++    if (pair.ok === true && chainOk && unknownCount > 0 && basisCount === 0)
++      return { ...pair, ok: false, state: 'unknown', reason: 'no-known-fill-observations',
++        denominatorChain, ...BASE };
+     return { ...pair, ok: pair.ok === true && chainOk,
+       state: pair.ok === true && !chainOk
+@@ -1286,5 +1305,5 @@
+     'ctx.tradeDate;千股涨停=limitUpCount>=1000(描述口径非正式阈值)',
+     [...B1_COMMON, 'code', 'tradeDate', 'atLimitUp', 'hit',
+-      'price/limitUp/volume或fillable']),
++      'price/limitUp/limitDown/volume或独立fillable回执']),
+   h26('30.d', 'B1', 'recon.appendRows(30.d)', RECON_DENOMINATOR_BASIS['30.d'],
+     '无正式阈值;recoverDate>=troughDate',
+@@ -1302,5 +1321,5 @@
+     'ctx.maxParticipationPct∈(0,100]+ctx.minSamples(默认30)待主工程定版',
+     [...B1_COMMON, 'code', 'plannedAmount', 'avgDailyAmount',
+-      'floatMarketCap?', 'price/limitUp/volume?']),
++      'floatMarketCap?', 'price/limitUp/limitDown/volume（缺失则成交性未知）']),
+   h26('STR04', 'B1', 'recon.appendRows(STR04)', RECON_DENOMINATOR_BASIS.STR04,
+     'ctx.minSamples(默认30/层)+regime>=2待主工程定版',
+--- a/V6_BO/public/nova/muse-p1b-recon-health-recalc.mjs
++++ b/V6_BO/public/nova/muse-p1b-recon-health-recalc.mjs
+@@ -134,5 +134,5 @@
+ // 成交量是市场合计。缺少价格、上限或成交量时不计入已知成交性分母。
+ // 13.a 保留原接口允许的单独布尔回执，部分行情不得再用自报值补齐。
+-function observedBuyFill(r,v,allowDeclared=false){
++export function observedBuyFill(r,v=[],allowDeclared=false){
+   const hasQuote=['price','limitUp','limitDown','volume'].some(k=>Object.hasOwn(r,k));
+   if(allowDeclared&&!hasQuote&&typeof r.fillable==='boolean')return r.fillable;
+--- a/V6_BO/test/muse-ledger26-handoff-08.test.mjs
++++ b/V6_BO/test/muse-ledger26-handoff-08.test.mjs
+@@ -150,5 +150,5 @@
+     '40.a': Array.from({ length: 40 }, (_, i) => ({ ...base(i),
+       code: code(i), plannedAmount: 100 + i * 10,
+-      avgDailyAmount: 100000 })),
++      avgDailyAmount: 100000, price: 10, limitUp: 11, limitDown: 9, volume: 10000 })),
+     STR04: Array.from({ length: 70 }, (_, i) => ({ ...base(i),
+       regime: i < 35 ? 'bull' : 'bear',
+--- a/V6_BO/test/muse-p1a-p1b-ledger26-supply.test.mjs
++++ b/V6_BO/test/muse-p1a-p1b-ledger26-supply.test.mjs
+@@ -270,5 +270,5 @@
+   '40.a': Array.from({ length: 40 }, (_, i) => ({ ...base(i),
+     code: code(i), plannedAmount: 100 + i * 10,
+-    avgDailyAmount: 100000 })),
++    avgDailyAmount: 100000, price: 10, limitUp: 11, limitDown: 9, volume: 10000 })),
+   STR04: Array.from({ length: 70 }, (_, i) => ({ ...base(i),
+     regime: i < 35 ? 'bull' : 'bear',
+@@ -314,5 +314,5 @@
+     assert.equal(r.formallyAcceptedNew, 0, id);
+   }
+-  // 分母口径：11.b=通过集20、13.a=命中集8、其余=行集全集
++  // 分母口径：11.b=通过集20、13.a=可判命中集8、40.a=可判集40、其余=行集全集
+   assert.equal(results['11.b'].denominatorChain.computedDenominator, 20);
+   assert.equal(results['11.b'].denominatorChain.manifestDenominator, 40);
+@@ -547,2 +547,46 @@
+     'produced');
+ });
++
++test('13.a/40.a 供数仓按已知分母复核，同时保留全量指纹和未知项', async () => {
++  const store = createReconSupplyStore();
++  const upper = { price: 11, limitUp: 11, limitDown: 9, volume: 10000 };
++  const rows = rowsB1['40.a'].map((r, i) => i === 0 ? { ...r, price: null }
++    : i === 1 ? { ...r, ...upper }
++    : i === 2 ? { ...r, plannedAmount: 6000, volume: null } : r);
++  store.appendRows('40.a', rows, { asOf: AT, ctx: { maxParticipationPct: 100 } });
++  const loose = await store.verify('40.a');
++  assert.equal(loose.ok, true);
++  assert.equal(loose.denominatorChain.basisCount, 37);
++  const pinned = await store.verify('40.a', { thresholdOpts: {
++    configVersion: 3, values: { maxParticipationPct: 5, minSamples: 30 } } });
++  assert.equal(pinned.ok, true);
++  const d = pinned.denominatorChain;
++  assert.equal(d.manifestDenominator, 40);
++  assert.equal(d.unknownCount, 2);
++  assert.equal(d.basisCount, 38);
++  assert.equal(d.computedDenominator, 38);
++  assert.equal(d.coverageMatches, true);
++  assert.equal(pinned.computed.numerator, 37);
++  const crowd = rowsB1['13.a'].map((r, i) => {
++    if (i > 1) return r;
++    const { fillable, ...rest } = r;
++    return i === 0 ? { ...rest, ...upper } : { ...rest, price: null };
++  });
++  store.appendRows('13.a', crowd, { asOf: AT, ctx: ctxB1['13.a'] });
++  const v = await store.verify('13.a');
++  assert.equal(v.ok, true);
++  assert.equal(v.denominatorChain.manifestDenominator, 40);
++  assert.equal(v.denominatorChain.poolCount, 8);
++  assert.equal(v.denominatorChain.unknownCount, 2);
++  assert.equal(v.denominatorChain.computedDenominator, 6);
++  assert.equal(v.computed.numerator, 3);
++  assert.equal(v.denominatorChain.coverageMatches, true);
++  const empty = createReconSupplyStore();
++  empty.appendRows('13.a', crowd.slice(0, 2), { asOf: AT, ctx: ctxB1['13.a'] });
++  const allMissing = await empty.verify('13.a');
++  assert.equal(allMissing.ok, false);
++  assert.equal(allMissing.state, 'unknown');
++  assert.equal(allMissing.computed.ratePct, null);
++  assert.equal(allMissing.denominatorChain.manifestDenominator, 2);
++  assert.equal(allMissing.denominatorChain.unknownCount, 2);
++});
+--- a/V6_BO/test/muse-p1b-threshold-contract.test.mjs
++++ b/V6_BO/test/muse-p1b-threshold-contract.test.mjs
+@@ -81,5 +81,5 @@
+   const rows = Array.from({ length: 40 }, (_, i) => base(i, {
+     code: String(600000 + i), plannedAmount: i < 20 ? 1e6 : 2e7,
+-    avgDailyAmount: 1e8 }));
++    avgDailyAmount: 1e8, price: 10, limitUp: 11, limitDown: 9, volume: 1e7 }));
+   const loose = { rows, ctx: { maxParticipationPct: 100, minSamples: 1 } };
+   assert.equal(dispatchReconHealth('40.a', loose)

@@ -1,0 +1,244 @@
+TAP version 13
+# Subtest: capacity bounded and nonlinear, late prior rejected
+ok 1 - capacity bounded and nonlinear, late prior rejected
+  ---
+  duration_ms: 2.259911
+  type: 'test'
+  ...
+# Subtest: exit locked and stale cannot predict fill
+ok 2 - exit locked and stale cannot predict fill
+  ---
+  duration_ms: 1.237323
+  type: 'test'
+  ...
+# Subtest: external deposits not profit and invalid boundary blocked
+ok 3 - external deposits not profit and invalid boundary blocked
+  ---
+  duration_ms: 1.00981
+  type: 'test'
+  ...
+# Subtest: tail insufficient and complete contributions reconcile
+ok 4 - tail insufficient and complete contributions reconcile
+  ---
+  duration_ms: 14.530172
+  type: 'test'
+  ...
+# Subtest: preview fails closed, cash and classifications do not mutate source
+ok 5 - preview fails closed, cash and classifications do not mutate source
+  ---
+  duration_ms: 0.842631
+  type: 'test'
+  ...
+# Subtest: same-symbol additions preserve each strategy's actual projected capital
+ok 6 - same-symbol additions preserve each strategy's actual projected capital
+  ---
+  duration_ms: 0.452436
+  type: 'test'
+  ...
+# Subtest: an allowed original receipt does not hide rejected or unverified current risk budgets
+ok 7 - an allowed original receipt does not hide rejected or unverified current risk budgets
+  ---
+  duration_ms: 1.144416
+  type: 'test'
+  ...
+# Subtest: late revisions do not overwrite historical as-of and duplicate conflicts fail
+ok 8 - late revisions do not overwrite historical as-of and duplicate conflicts fail
+  ---
+  duration_ms: 0.789484
+  type: 'test'
+  ...
+# Subtest: F33 capacity compares bounded participation rates without new source or trade authority
+ok 9 - F33 capacity compares bounded participation rates without new source or trade authority
+  ---
+  duration_ms: 0.462962
+  type: 'test'
+  ...
+# Subtest: F34 marginal daily marking uses the same original account denominator, fees and gate
+ok 10 - F34 marginal daily marking uses the same original account denominator, fees and gate
+  ---
+  duration_ms: 5.441584
+  type: 'test'
+  ...
+# Subtest: F30 stock grouping compares prior and recent windows without inventing causal links
+ok 11 - F30 stock grouping compares prior and recent windows without inventing causal links
+  ---
+  duration_ms: 3.698615
+  type: 'test'
+  ...
+# Subtest: C14 original advanced report exposes bound defense without writes and retains all prior sections
+ok 12 - C14 original advanced report exposes bound defense without writes and retains all prior sections
+  ---
+  duration_ms: 170.830151
+  type: 'test'
+  ...
+# Subtest: C14.3 old frozen plan with persisted entry cannot reuse allowed research receipt across account periods
+ok 13 - C14.3 old frozen plan with persisted entry cannot reuse allowed research receipt across account periods
+  ---
+  duration_ms: 94.491154
+  type: 'test'
+  ...
+# Subtest: C14.1 actual concentration threshold is crossed by selective losses, not a universal decline prediction
+ok 14 - C14.1 actual concentration threshold is crossed by selective losses, not a universal decline prediction
+  ---
+  duration_ms: 14.419031
+  type: 'test'
+  ...
+# Subtest: C14.1 freeze remainder and original reserved fee enter explicit all-fill scenario only
+ok 15 - C14.1 freeze remainder and original reserved fee enter explicit all-fill scenario only
+  ---
+  duration_ms: 1.465591
+  type: 'test'
+  ...
+# Subtest: C14.1 inconsistent reservation or unknown threshold never manufactures reverse limit
+ok 16 - C14.1 inconsistent reservation or unknown threshold never manufactures reverse limit
+  ---
+  duration_ms: 1.785935
+  type: 'test'
+  ...
+# Subtest: C14.1 a 100 percent cap cannot be strictly exceeded through other holdings loss alone
+ok 17 - C14.1 a 100 percent cap cannot be strictly exceeded through other holdings loss alone
+  ---
+  duration_ms: 1.530361
+  type: 'test'
+  ...
+# Subtest: C14.2 lowering average cost leaves larger current exposure and hypothetical new T+1 restriction
+ok 18 - C14.2 lowering average cost leaves larger current exposure and hypothetical new T+1 restriction
+  ---
+  duration_ms: 1.783162
+  type: 'test'
+  ...
+# Subtest: C14.2 unknown lot basis preserves known incremental exposure without fabricated average
+ok 19 - C14.2 unknown lot basis preserves known incremental exposure without fabricated average
+  ---
+  duration_ms: 1.113204
+  type: 'test'
+  ...
+# Subtest: C14.2 changed account, stale mark, price mismatch or blocked preview never simulates current addition
+ok 20 - C14.2 changed account, stale mark, price mismatch or blocked preview never simulates current addition
+  ---
+  duration_ms: 4.771988
+  type: 'test'
+  ...
+# Subtest: C14.3 changed account revision, omitted holding, invalid observation and mismatched cash suppress all account projections
+ok 21 - C14.3 changed account revision, omitted holding, invalid observation and mismatched cash suppress all account projections
+  ---
+  duration_ms: 1.819642
+  type: 'test'
+  ...
+# Subtest: C14.4 selling only historically liquid subset can leave all remaining exposure in one restricted stock
+ok 22 - C14.4 selling only historically liquid subset can leave all remaining exposure in one restricted stock
+  ---
+  duration_ms: 1.115874
+  type: 'test'
+  ...
+# Subtest: C14.4 missing sellability or historical capacity never silently gives complete zero residual
+ok 23 - C14.4 missing sellability or historical capacity never silently gives complete zero residual
+  ---
+  duration_ms: 1.348143
+  type: 'test'
+  ...
+# Subtest: C14.4 explicitly unknown theme stays unknown even if stock-level residual is known
+ok 24 - C14.4 explicitly unknown theme stays unknown even if stock-level residual is known
+  ---
+  duration_ms: 4.78485
+  type: 'test'
+  ...
+# Subtest: C14.5 different declared themes can co-lose on every worst-decile day
+ok 25 - C14.5 different declared themes can co-lose on every worst-decile day
+  ---
+  duration_ms: 1.091391
+  type: 'test'
+  ...
+# Subtest: C14.5 insufficient tail samples retain complete all-day description but no tail certainty
+ok 26 - C14.5 insufficient tail samples retain complete all-day description but no tail certainty
+  ---
+  duration_ms: 0.662154
+  type: 'test'
+  ...
+# Subtest: C14.5 missing, duplicate, future, wrong basis or misbound history does not certify diversification
+ok 27 - C14.5 missing, duplicate, future, wrong basis or misbound history does not certify diversification
+  ---
+  duration_ms: 2.890874
+  type: 'test'
+  ...
+# Subtest: C17.1 equal total equity cannot hide redistributed security values
+ok 28 - C17.1 equal total equity cannot hide redistributed security values
+  ---
+  duration_ms: 0.410616
+  type: 'test'
+  ...
+# Subtest: C17.1 original quote and cash identity are rechecked, not just wrapper time or aggregate
+ok 29 - C17.1 original quote and cash identity are rechecked, not just wrapper time or aggregate
+  ---
+  duration_ms: 1.859765
+  type: 'test'
+  ...
+# Subtest: C17.2 pending remainder requires original order key, state identity, status and filled arithmetic
+ok 30 - C17.2 pending remainder requires original order key, state identity, status and filled arithmetic
+  ---
+  duration_ms: 5.105493
+  type: 'test'
+  ...
+# Subtest: C17.2 a partial order contributes only remaining shares; canceled remainder is not a new exposure
+ok 31 - C17.2 a partial order contributes only remaining shares; canceled remainder is not a new exposure
+  ---
+  duration_ms: 1.121252
+  type: 'test'
+  ...
+# Subtest: C17.3 a profitable lot still has the same marked exposure and one-percent loss
+ok 32 - C17.3 a profitable lot still has the same marked exposure and one-percent loss
+  ---
+  duration_ms: 1.399436
+  type: 'test'
+  ...
+# Subtest: C17.3 incomplete lot cost cannot manufacture profit or suppress exposure
+ok 33 - C17.3 incomplete lot cost cannot manufacture profit or suppress exposure
+  ---
+  duration_ms: 0.873321
+  type: 'test'
+  ...
+# Subtest: C17.4 stale or mismatched exit projection cannot reduce residual holding exposure
+ok 34 - C17.4 stale or mismatched exit projection cannot reduce residual holding exposure
+  ---
+  duration_ms: 6.242764
+  type: 'test'
+  ...
+# Subtest: C17.5 equal portfolio boundary losses all remain in the descriptive worst-decile cohort
+ok 35 - C17.5 equal portfolio boundary losses all remain in the descriptive worst-decile cohort
+  ---
+  duration_ms: 1.444481
+  type: 'test'
+  ...
+# Subtest: shared gate reads previous close and independently reports drawdown and daily loss
+ok 36 - shared gate reads previous close and independently reports drawdown and daily loss
+  ---
+  duration_ms: 1.01965
+  type: 'test'
+  ...
+# Subtest: ledger and paper share invalid-limit rejection
+ok 37 - ledger and paper share invalid-limit rejection
+  ---
+  duration_ms: 1.720484
+  type: 'test'
+  ...
+# Subtest: ledger risk pause uses prior close, never same-day price
+ok 38 - ledger risk pause uses prior close, never same-day price
+  ---
+  duration_ms: 5.8738
+  type: 'test'
+  ...
+# Subtest: disabled gate preserves original ledger trading and equity
+ok 39 - disabled gate preserves original ledger trading and equity
+  ---
+  duration_ms: 1.637053
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 772.671627

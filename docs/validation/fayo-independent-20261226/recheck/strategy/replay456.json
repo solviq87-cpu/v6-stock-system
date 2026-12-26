@@ -1,0 +1,70 @@
+{
+  "source": "docs/validation/fayo-unified-20261226/proof/forward-60/historical/replay.json",
+  "sha256": "74a402670e24979939e85c83748a7ce3f20581335a86c8627e5eddb64f5cc260",
+  "compared": "40186199c07e7bcc1f327a894e38e01da410d8e5",
+  "head": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+  "sourceChecks": 11,
+  "first": "2026-07-20",
+  "end": "2026-12-25",
+  "versions": 109,
+  "days": 109,
+  "queue": 456,
+  "stocks": 24,
+  "windowsCheckedAcrossReports": 100320,
+  "afterTargetFreezeObservationsIncludingRepeat": 69840,
+  "declaredAtClose": 2616,
+  "declaredCorporateAction": 0,
+  "posthocCalendar2027": "2026-12-25T08:12:03.465230Z",
+  "posthocOnlyNewestTargets": {
+    "1": "2026-12-28",
+    "5": "2027-01-04",
+    "20": "2027-01-25",
+    "60": "2027-03-30"
+  },
+  "final": {
+    "1": {
+      "observed": 432,
+      "positive": 213,
+      "zero": 11,
+      "negative": 208,
+      "meanGrossPct": -0.04118506811611984,
+      "days": 18,
+      "incomplete": 24,
+      "notYetDueOnLaterCalendar": 24
+    },
+    "5": {
+      "observed": 432,
+      "positive": 208,
+      "zero": 5,
+      "negative": 219,
+      "meanGrossPct": -0.0593468270772162,
+      "days": 18,
+      "incomplete": 24,
+      "notYetDueOnLaterCalendar": 24
+    },
+    "20": {
+      "observed": 360,
+      "positive": 155,
+      "zero": 0,
+      "negative": 205,
+      "meanGrossPct": -0.8062817318422812,
+      "days": 15,
+      "incomplete": 96,
+      "notYetDueOnLaterCalendar": 96
+    },
+    "60": {
+      "observed": 216,
+      "positive": 116,
+      "zero": 0,
+      "negative": 100,
+      "meanGrossPct": -1.5601079191417486,
+      "days": 9,
+      "incomplete": 240,
+      "notYetDueOnLaterCalendar": 240
+    }
+  },
+  "certifiedForwardCount": 0,
+  "canTrade": false,
+  "promoted": false,
+  "warning": "Gross unadjusted close changes. No archived company-action coverage. Frozen after each observed close in retrospective replay. Ex-date sensitivity is in actions.json."
+}

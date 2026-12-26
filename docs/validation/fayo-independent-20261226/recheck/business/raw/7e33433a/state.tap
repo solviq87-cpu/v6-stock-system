@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: C02 advances the accepted distribution on stale and rolled-back indices without advancing the quote clock
+ok 1 - C02 advances the accepted distribution on stale and rolled-back indices without advancing the quote clock
+  ---
+  duration_ms: 5.737302
+  type: 'test'
+  ...
+# Subtest: C02 drops a local sample on rollback ahead of the last constituent or the recorded snapshot
+ok 2 - C02 drops a local sample on rollback ahead of the last constituent or the recorded snapshot
+  ---
+  duration_ms: 3.327604
+  type: 'test'
+  ...
+# Subtest: C02 retains a separate distribution when only the local risk clock is invalid
+ok 3 - C02 retains a separate distribution when only the local risk clock is invalid
+  ---
+  duration_ms: 4.139584
+  type: 'test'
+  ...
+# Subtest: C03 已评估为零不能把未判定显示成零命中，排除项仅在合计相符时解释
+ok 4 - C03 已评估为零不能把未判定显示成零命中，排除项仅在合计相符时解释
+  ---
+  duration_ms: 1.245398
+  type: 'test'
+  ...
+# Subtest: C01/02/08/18/24/27 读取失败不借用服务错误码二次读取，无私密文本回显
+ok 5 - C01/02/08/18/24/27 读取失败不借用服务错误码二次读取，无私密文本回显
+  ---
+  duration_ms: 0.49492
+  type: 'test'
+  ...
+# Subtest: 取消、超时、投影异常不产生摘要请求，保留离线与临时网关故障的降级路径
+ok 6 - 取消、超时、投影异常不产生摘要请求，保留离线与临时网关故障的降级路径
+  ---
+  duration_ms: 0.184192
+  type: 'test'
+  ...
+# Subtest: 写入结果未确认、短信校验及用途保留原回执
+ok 7 - 写入结果未确认、短信校验及用途保留原回执
+  ---
+  duration_ms: 0.129166
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 284.394486

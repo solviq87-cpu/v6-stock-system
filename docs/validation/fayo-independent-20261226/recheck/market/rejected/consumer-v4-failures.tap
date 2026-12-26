@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: 08交接清单:26条逐项路由/分母指纹/阈值/样本导出齐备且不漂移
+ok 1 - 08交接清单:26条逐项路由/分母指纹/阈值/样本导出齐备且不漂移
+  ---
+  duration_ms: 3.971557
+  type: 'test'
+  ...
+# Subtest: 08本地落账入口:合成26全链落账→重启重放→全候选待外部
+not ok 2 - 08本地落账入口:合成26全链落账→重启重放→全候选待外部
+  ---
+  duration_ms: 476.082049
+  type: 'test'
+  location: '/workspace/market/queue5/V6_BO/test/muse-ledger26-handoff-08.test.mjs:200:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ["40.a"]
+    
+    25 !== 26
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 26
+  actual: 25
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/market/queue5/V6_BO/test/muse-ledger26-handoff-08.test.mjs:222:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: C1:17条供数落账→派发ready/闭环closed/分母指纹verified
+ok 3 - C1:17条供数落账→派发ready/闭环closed/分母指纹verified
+  ---
+  duration_ms: 94.454241
+  type: 'test'
+  ...
+# Subtest: C1:空账undetermined不填零;冲突/串日/域外行拒绝
+ok 4 - C1:空账undetermined不填零;冲突/串日/域外行拒绝
+  ---
+  duration_ms: 4.872558
+  type: 'test'
+  ...
+# Subtest: C1:分母指纹链—追加后旧manifest mismatch,篡改行mismatch
+ok 5 - C1:分母指纹链—追加后旧manifest mismatch,篡改行mismatch
+  ---
+  duration_ms: 18.135872
+  type: 'test'
+  ...
+# Subtest: C1:C22取消≠停止/C31未确认不写/C39预览≠送达/C26写不执行
+ok 6 - C1:C22取消≠停止/C31未确认不写/C39预览≠送达/C26写不执行
+  ---
+  duration_ms: 4.301771
+  type: 'test'
+  ...
+# Subtest: B1:9条供数→双读一致+严格manifest+分母口径交叉核对ok
+not ok 7 - B1:9条供数→双读一致+严格manifest+分母口径交叉核对ok
+  ---
+  duration_ms: 119.525725
+  type: 'test'
+  location: '/workspace/market/queue5/V6_BO/test/muse-p1a-p1b-ledger26-supply.test.mjs:304:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    40.a:insufficient-samples
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/market/queue5/V6_BO/test/muse-p1a-p1b-ledger26-supply.test.mjs:308:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: B1:空仓unknown/样本不足/阈值缺失/冲突追加/串ctx拒绝
+ok 8 - B1:空仓unknown/样本不足/阈值缺失/冲突追加/串ctx拒绝
+  ---
+  duration_ms: 19.811382
+  type: 'test'
+  ...
+# Subtest: B1:双读漂移停算;loadRows直插既有handler与server注入点
+not ok 9 - B1:双读漂移停算;loadRows直插既有handler与server注入点
+  ---
+  duration_ms: 241.813177
+  type: 'test'
+  location: '/workspace/market/queue5/V6_BO/test/muse-p1a-p1b-ledger26-supply.test.mjs:370:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/market/queue5/V6_BO/test/muse-p1a-p1b-ledger26-supply.test.mjs:385:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 26条汇总:供数齐备=候选待外部,未供数=非候选,不自报转完整
+not ok 10 - 26条汇总:供数齐备=候选待外部,未供数=非候选,不自报转完整
+  ---
+  duration_ms: 230.163619
+  type: 'test'
+  location: '/workspace/market/queue5/V6_BO/test/muse-p1a-p1b-ledger26-supply.test.mjs:396:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    25 !== 26
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 26
+  actual: 25
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/market/queue5/V6_BO/test/muse-p1a-p1b-ledger26-supply.test.mjs:401:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: wave08 C1:直用ledger7绕供数层指纹未登记,报告不成候选
+ok 11 - wave08 C1:直用ledger7绕供数层指纹未登记,报告不成候选
+  ---
+  duration_ms: 2.451439
+  type: 'test'
+  ...
+# Subtest: wave08 C1:C39未预览保存不伪造preview步;送达回执不覆盖
+ok 12 - wave08 C1:C39未预览保存不伪造preview步;送达回执不覆盖
+  ---
+  duration_ms: 1.785351
+  type: 'test'
+  ...
+# Subtest: wave08 C1:行级模拟标记/未来账本/同股双计数拒绝
+ok 13 - wave08 C1:行级模拟标记/未来账本/同股双计数拒绝
+  ---
+  duration_ms: 3.382455
+  type: 'test'
+  ...
+# Subtest: wave08 C1:R14重放分母不膨胀/C31二次写指纹随新摘要/C22时序
+ok 14 - wave08 C1:R14重放分母不膨胀/C31二次写指纹随新摘要/C22时序
+  ---
+  duration_ms: 3.16498
+  type: 'test'
+  ...
+# Subtest: wave08b C1:C39预览绑配置/送达不串配置;opts不覆盖落账day
+ok 15 - wave08b C1:C39预览绑配置/送达不串配置;opts不覆盖落账day
+  ---
+  duration_ms: 7.118566
+  type: 'test'
+  ...
+# Subtest: 必填表:P1-B9 逐条钉住,30.d/f/g 无阈值为空集
+ok 16 - 必填表:P1-B9 逐条钉住,30.d/f/g 无阈值为空集
+  ---
+  duration_ms: 2.578488
+  type: 'test'
+  ...
+# Subtest: 原反例:导出自报 minSamples=1/恐慌-0.1 自证,注入后被覆盖
+ok 17 - 原反例:导出自报 minSamples=1/恐慌-0.1 自证,注入后被覆盖
+  ---
+  duration_ms: 26.445787
+  type: 'test'
+  ...
+# Subtest: 40.a/STR09:容量与名册时点只认注入,缺必填拒绝不回落自报
+not ok 18 - 40.a/STR09:容量与名册时点只认注入,缺必填拒绝不回落自报
+  ---
+  duration_ms: 51.841527
+  type: 'test'
+  location: '/workspace/market/queue5/V6_BO/test/muse-p1b-threshold-contract.test.mjs:80:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 40
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 40
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/market/queue5/V6_BO/test/muse-p1b-threshold-contract.test.mjs:85:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: fail-closed:要求无配置/无版本/错拼/越域/未知编号/载荷自带
+ok 19 - fail-closed:要求无配置/无版本/错拼/越域/未知编号/载荷自带
+  ---
+  duration_ms: 116.090965
+  type: 'test'
+  ...
+# Subtest: 样本导出组装:严格清单成型/脏行拒绝/自证键拒绝
+ok 20 - 样本导出组装:严格清单成型/脏行拒绝/自证键拒绝
+  ---
+  duration_ms: 24.091919
+  type: 'test'
+  ...
+# Subtest: hub 透传:合法配置生效,畸形配置拒绝不回落自报
+ok 21 - hub 透传:合法配置生效,畸形配置拒绝不回落自报
+  ---
+  duration_ms: 12.237363
+  type: 'test'
+  ...
+# Subtest: server 注入闭环:三层同过200/view403零调用/缺阈值422/构造抛错
+ok 22 - server 注入闭环:三层同过200/view403零调用/缺阈值422/构造抛错
+  ---
+  duration_ms: 200.926277
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 17
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 927.786535

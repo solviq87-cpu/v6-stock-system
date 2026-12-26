@@ -1,0 +1,338 @@
+{
+  "sources": [
+    {
+      "analysis.js": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+      "myrules.js": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+      "src/core/radar-pattern-execution.js": "cb3b9a1098fc23ec7472c9ee5eddaec924d2635e139aa4e1f5bbc4154211123d",
+      "src/core/native-technical-pattern-evidence.js": "721e8cd28b61896d9205c14642590da690152f9d12fc83649779e511a05d2dc1"
+    },
+    {
+      "analysis.js": "380895d30c1dffe1e4a4d7d1935e395d9a31a33f9a4209c7ea95ef0cbc268b6e",
+      "myrules.js": "d0bee36fd7313e2047b359af50de3730cf1a084da12fb51a7b78e09e1ef4d028",
+      "src/core/radar-pattern-execution.js": "cb3b9a1098fc23ec7472c9ee5eddaec924d2635e139aa4e1f5bbc4154211123d",
+      "src/core/native-technical-pattern-evidence.js": "721e8cd28b61896d9205c14642590da690152f9d12fc83649779e511a05d2dc1"
+    }
+  ],
+  "originalDigest": "2b182053c472f6ab67bcd8a11cb09099662382603f224a4ae80d371c165effa4",
+  "checkedFullWindows": 24457,
+  "recomputedCells": 489140,
+  "changedCells": 13,
+  "changedWindows": 8,
+  "changesExactlyMatchIndependentChecks": true,
+  "nativeChanges": [
+    {
+      "code": "000543",
+      "date": "2026-12-08",
+      "id": "six/fourteen/ma-glue-break",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 71
+    },
+    {
+      "code": "000543",
+      "date": "2026-12-08",
+      "id": "fourteen/3",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 71
+    },
+    {
+      "code": "002110",
+      "date": "2026-12-14",
+      "id": "six/analysis/strong-trend-shape",
+      "actual": "f",
+      "expected": "p",
+      "prefix": 75
+    },
+    {
+      "code": "002165",
+      "date": "2026-12-01",
+      "id": "six/analysis/strong-trend-shape",
+      "actual": "f",
+      "expected": "p",
+      "prefix": 66
+    },
+    {
+      "code": "002367",
+      "date": "2026-12-02",
+      "id": "six/fourteen/ma-glue-break",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 67
+    },
+    {
+      "code": "002367",
+      "date": "2026-12-02",
+      "id": "fourteen/3",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 67
+    },
+    {
+      "code": "000928",
+      "date": "2026-12-17",
+      "id": "six/fourteen/ma-glue-break",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 78
+    },
+    {
+      "code": "000928",
+      "date": "2026-12-17",
+      "id": "fourteen/3",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 78
+    },
+    {
+      "code": "002112",
+      "date": "2026-12-15",
+      "id": "six/fourteen/ma-glue-break",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 76
+    },
+    {
+      "code": "002112",
+      "date": "2026-12-15",
+      "id": "fourteen/3",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 76
+    },
+    {
+      "code": "002520",
+      "date": "2026-12-08",
+      "id": "six/analysis/strong-trend-shape",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 71
+    },
+    {
+      "code": "002530",
+      "date": "2026-12-02",
+      "id": "six/fourteen/ma-glue-break",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 67
+    },
+    {
+      "code": "002530",
+      "date": "2026-12-02",
+      "id": "fourteen/3",
+      "actual": "p",
+      "expected": "f",
+      "prefix": 67
+    }
+  ],
+  "cases": [
+    {
+      "code": "000543",
+      "day": "2026-12-08",
+      "szseRow": 8953,
+      "closeTimes20Fen": 15060,
+      "maTimes20Fen": [
+        15052,
+        15036,
+        15060
+      ],
+      "drawdownMarginFen": 593,
+      "before": {
+        "predicateThree": true,
+        "partBull": true,
+        "drawdownRatio": 0.05044136191677169,
+        "strongOk": false,
+        "formal": false
+      },
+      "after": {
+        "predicateThree": false,
+        "partBull": true,
+        "drawdownRatio": 0.05044136191677175,
+        "strongOk": false,
+        "formal": false
+      }
+    },
+    {
+      "code": "002110",
+      "day": "2026-12-14",
+      "szseRow": 12410,
+      "closeTimes20Fen": 5120,
+      "maTimes20Fen": [
+        5036,
+        4996,
+        5030
+      ],
+      "drawdownMarginFen": 0,
+      "before": {
+        "predicateThree": true,
+        "partBull": true,
+        "drawdownRatio": 0.20000000000000004,
+        "strongOk": false,
+        "formal": false
+      },
+      "after": {
+        "predicateThree": true,
+        "partBull": true,
+        "drawdownRatio": 0.2,
+        "strongOk": true,
+        "formal": false
+      }
+    },
+    {
+      "code": "002165",
+      "day": "2026-12-01",
+      "szseRow": 9518,
+      "closeTimes20Fen": 15040,
+      "maTimes20Fen": [
+        13840,
+        13256,
+        12422
+      ],
+      "drawdownMarginFen": 0,
+      "before": {
+        "predicateThree": true,
+        "partBull": true,
+        "drawdownRatio": 0.20000000000000007,
+        "strongOk": false,
+        "formal": false
+      },
+      "after": {
+        "predicateThree": true,
+        "partBull": true,
+        "drawdownRatio": 0.2,
+        "strongOk": true,
+        "formal": true
+      }
+    },
+    {
+      "code": "002367",
+      "day": "2026-12-02",
+      "szseRow": 6766,
+      "closeTimes20Fen": 9880,
+      "maTimes20Fen": [
+        9880,
+        9756,
+        9783
+      ],
+      "drawdownMarginFen": -150,
+      "before": {
+        "predicateThree": true,
+        "partBull": true,
+        "drawdownRatio": 0.24580152671755717,
+        "strongOk": false,
+        "formal": true
+      },
+      "after": {
+        "predicateThree": false,
+        "partBull": true,
+        "drawdownRatio": 0.24580152671755726,
+        "strongOk": false,
+        "formal": true
+      }
+    },
+    {
+      "code": "000928",
+      "day": "2026-12-17",
+      "szseRow": 3309,
+      "closeTimes20Fen": 10820,
+      "maTimes20Fen": [
+        10820,
+        10576,
+        10451
+      ],
+      "drawdownMarginFen": 397,
+      "before": {
+        "predicateThree": true,
+        "partBull": true,
+        "drawdownRatio": 0.062391681109185346,
+        "strongOk": false,
+        "formal": false
+      },
+      "after": {
+        "predicateThree": false,
+        "partBull": true,
+        "drawdownRatio": 0.06239168110918544,
+        "strongOk": false,
+        "formal": false
+      }
+    },
+    {
+      "code": "002112",
+      "day": "2026-12-15",
+      "szseRow": 9469,
+      "closeTimes20Fen": 23700,
+      "maTimes20Fen": [
+        23700,
+        23238,
+        22619
+      ],
+      "drawdownMarginFen": -423,
+      "before": {
+        "predicateThree": true,
+        "partBull": true,
+        "drawdownRatio": 0.2533081285444234,
+        "strongOk": false,
+        "formal": false
+      },
+      "after": {
+        "predicateThree": false,
+        "partBull": true,
+        "drawdownRatio": 0.2533081285444234,
+        "strongOk": false,
+        "formal": false
+      }
+    },
+    {
+      "code": "002520",
+      "day": "2026-12-08",
+      "szseRow": 9850,
+      "closeTimes20Fen": 13320,
+      "maTimes20Fen": [
+        13348,
+        13348,
+        13508
+      ],
+      "drawdownMarginFen": 42,
+      "before": {
+        "predicateThree": false,
+        "partBull": true,
+        "drawdownRatio": 0.18978102189781026,
+        "strongOk": true,
+        "formal": false
+      },
+      "after": {
+        "predicateThree": false,
+        "partBull": false,
+        "drawdownRatio": 0.1897810218978102,
+        "strongOk": false,
+        "formal": false
+      }
+    },
+    {
+      "code": "002530",
+      "day": "2026-12-02",
+      "szseRow": 6913,
+      "closeTimes20Fen": 13080,
+      "maTimes20Fen": [
+        12844,
+        12474,
+        13080
+      ],
+      "drawdownMarginFen": 214,
+      "before": {
+        "predicateThree": true,
+        "partBull": true,
+        "drawdownRatio": 0.143979057591623,
+        "strongOk": false,
+        "formal": false
+      },
+      "after": {
+        "predicateThree": false,
+        "partBull": true,
+        "drawdownRatio": 0.14397905759162305,
+        "strongOk": false,
+        "formal": false
+      }
+    }
+  ]
+}

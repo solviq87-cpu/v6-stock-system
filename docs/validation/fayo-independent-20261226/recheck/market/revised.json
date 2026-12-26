@@ -1,0 +1,376 @@
+{
+  "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "scope": "Local owner. Source-declared analyst observations are not automatic verification. Shanghai event clock and operator receipt differ.",
+  "network": [
+    [
+      1,
+      "lo"
+    ]
+  ],
+  "documents": [
+    {
+      "symbol": "300756",
+      "id": 1225382978,
+      "title": "金马游乐：关于广东金马游乐股份有限公司申请向特定对象发行股票的审核问询函的回复",
+      "operatorNote": "原回复。审核函 020049 号，拟募集上限 105,295.14 万元。",
+      "amountCeilingWanCny": 105295.14,
+      "checkPages": [
+        1,
+        2,
+        46
+      ],
+      "pages": 165,
+      "venuePublicationShanghai": "2026-06-23 18:30:28",
+      "publishedAt": 1782210628000,
+      "revisedAt": null,
+      "firstCatalogueReceipt": "2026-12-26T13:52:40.263+00:00",
+      "exchangeReceipt": "2026-12-26T13:53:02.945+00:00",
+      "mirrorReceipt": "2026-12-26T13:53:25.732+00:00",
+      "pairKnownAt": 1798293205732,
+      "catalogueSha": "1851fd400085897ef421f3668f640e1e65fb61e235e6cbbaf56387e43c36c57e",
+      "bodySha": "e11e29496f9a49ef51ac3223b1cb229b5c36d534ba5f26247c93e44bf2cb3949",
+      "excerptSourceSha": "cba54a3b40b0f8b3a701d5f68d2cc883af7a75b20523d7a943076aa8c62b2b78",
+      "issuer": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-06-23/b0056cae-99e8-4c02-8e2b-ac60b6dfd4e5.PDF",
+      "mirror": "https://static.cninfo.com.cn/finalpage/2026-06-23/1225382978.PDF"
+    },
+    {
+      "symbol": "300756",
+      "id": 1225450080,
+      "title": "金马游乐：关于广东金马游乐股份有限公司申请向特定对象发行股票的审核问询函的回复（修订稿）",
+      "operatorNote": "一次修订。审核函 020049 号，拟募集上限 105,295.14 万元。",
+      "amountCeilingWanCny": 105295.14,
+      "checkPages": [
+        1,
+        2,
+        46
+      ],
+      "pages": 215,
+      "venuePublicationShanghai": "2026-07-31 16:12:08",
+      "publishedAt": 1782210628000,
+      "revisedAt": 1785485528000,
+      "firstCatalogueReceipt": "2026-12-26T13:52:23.010+00:00",
+      "exchangeReceipt": "2026-12-26T13:53:42.111+00:00",
+      "mirrorReceipt": "2026-12-26T13:54:03.026+00:00",
+      "pairKnownAt": 1798293243026,
+      "catalogueSha": "9a6f79099b0c5b62c44fac2dbaadfec52839642d8d1a3618f951a6397e6caf77",
+      "bodySha": "7218979795e0294bc16377aeb15e94d29912ff675fc0c3618daba37069ef8915",
+      "excerptSourceSha": "0d691c7d5415b043e95675ad4bfaf81c332c552499ab05e41222bc4f0dacbed0",
+      "issuer": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-07-31/d320d418-0b7f-43cc-9f56-961c0ec29be5.PDF",
+      "mirror": "https://static.cninfo.com.cn/finalpage/2026-07-31/1225450080.PDF"
+    },
+    {
+      "symbol": "300756",
+      "id": 1225468872,
+      "title": "金马游乐：关于广东金马游乐股份有限公司申请向特定对象发行股票的审核问询函的回复（二次修订稿）",
+      "operatorNote": "二次修订。审核函 020049 号，拟募集上限 56,121.52 万元。",
+      "amountCeilingWanCny": 56121.52,
+      "checkPages": [
+        1,
+        2,
+        46,
+        48
+      ],
+      "pages": 217,
+      "venuePublicationShanghai": "2026-08-11 18:54:27",
+      "publishedAt": 1782210628000,
+      "revisedAt": 1786445667000,
+      "firstCatalogueReceipt": "2026-12-26T13:52:23.010+00:00",
+      "exchangeReceipt": "2026-12-26T13:54:25.905+00:00",
+      "mirrorReceipt": "2026-12-26T13:54:50.972+00:00",
+      "pairKnownAt": 1798293290972,
+      "catalogueSha": "9a6f79099b0c5b62c44fac2dbaadfec52839642d8d1a3618f951a6397e6caf77",
+      "bodySha": "6c2524815edca3eab50ca4e9d1c52d798185da813b07dfbde738d13bca71312b",
+      "excerptSourceSha": "8dde6019dd1e4c4d5658389d78580d6f124e79b6b796172bb949e88c5c606a1c",
+      "issuer": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-11/64634990-427e-4e2d-a009-793e12113557.PDF",
+      "mirror": "https://static.cninfo.com.cn/finalpage/2026-08-11/1225468872.PDF"
+    }
+  ],
+  "probes": [
+    {
+      "code": 200,
+      "sha": "46557075b6092bab6ab4bb00d8381868c4a31c26c31398056c2f3895c6ce7158",
+      "size": 3445,
+      "asOf": 1782210628000,
+      "total": 0,
+      "states": [],
+      "activeVersion": null
+    },
+    {
+      "code": 200,
+      "sha": "38b5a613f6efb8f3b3b89407be862cb91a5beefe721a7c4d1450b56fa22c2d0e",
+      "size": 3445,
+      "asOf": 1798293205732,
+      "total": 0,
+      "states": [],
+      "activeVersion": null
+    },
+    {
+      "code": 200,
+      "sha": "7b2a3c510170cff4e8178c980f36a6a23c4b71edabafbc2046b3bdce63e7b028",
+      "size": 3445,
+      "asOf": 1798293359375,
+      "total": 0,
+      "states": [],
+      "activeVersion": null
+    },
+    {
+      "code": 200,
+      "sha": "01613c48e7505e080b89324b6197fc608deee587b09516090ae0cd90ecd4a58e",
+      "size": 5399,
+      "asOf": 1798293359376,
+      "total": 1,
+      "states": [
+        "source-declared-unverified"
+      ],
+      "activeVersion": "e11e29496f9a49ef51ac3223b1cb229b5c36d534ba5f26247c93e44bf2cb3949"
+    },
+    {
+      "code": 200,
+      "sha": "6deea035fb48c30d408337b9a0ce96a95bc43edd94230bf23e901e9d5de89feb",
+      "size": 3445,
+      "asOf": 1785485528000,
+      "total": 0,
+      "states": [],
+      "activeVersion": null
+    },
+    {
+      "code": 200,
+      "sha": "04ed7554d28d077518f793a87bf761934c42ca840032f7d5270ee32fcf114c7d",
+      "size": 3445,
+      "asOf": 1798293243026,
+      "total": 0,
+      "states": [],
+      "activeVersion": null
+    },
+    {
+      "code": 200,
+      "sha": "44fc79e1b61d45ab396b1c599ff1e4beb86d056ac8bc6276eee7963ed0a7dc8b",
+      "size": 5399,
+      "asOf": 1798293368314,
+      "total": 1,
+      "states": [
+        "source-declared-unverified"
+      ],
+      "activeVersion": "e11e29496f9a49ef51ac3223b1cb229b5c36d534ba5f26247c93e44bf2cb3949"
+    },
+    {
+      "code": 200,
+      "sha": "1c915979092e24d5d729ad40a4dd6bd69e730b0a0a282f29c5c2aade481e2fe3",
+      "size": 6817,
+      "asOf": 1798293368315,
+      "total": 2,
+      "states": [
+        "source-declared-unverified",
+        "superseded"
+      ],
+      "activeVersion": "7218979795e0294bc16377aeb15e94d29912ff675fc0c3618daba37069ef8915"
+    },
+    {
+      "code": 200,
+      "sha": "1a11a4cc6138f543392ade2ba353c21cc36e7ef52cb04a2bf1f289a025815424",
+      "size": 3445,
+      "asOf": 1786445667000,
+      "total": 0,
+      "states": [],
+      "activeVersion": null
+    },
+    {
+      "code": 200,
+      "sha": "f46302c89a7736c9d50ca8feaa18ba2ae46cadec21f32b45e223f10e9400a997",
+      "size": 3445,
+      "asOf": 1798293290972,
+      "total": 0,
+      "states": [],
+      "activeVersion": null
+    },
+    {
+      "code": 200,
+      "sha": "fbd2947694df36475b803881fd96279576ac39b7e97b33199d43cd1650f08750",
+      "size": 6817,
+      "asOf": 1798293368800,
+      "total": 2,
+      "states": [
+        "source-declared-unverified",
+        "superseded"
+      ],
+      "activeVersion": "7218979795e0294bc16377aeb15e94d29912ff675fc0c3618daba37069ef8915"
+    },
+    {
+      "code": 200,
+      "sha": "9eae4c7552ad3e6006c276c1e62405186b98bdd2cd4345b47b7eacbbe5b4efa1",
+      "size": 8240,
+      "asOf": 1798293368801,
+      "total": 3,
+      "states": [
+        "source-declared-unverified",
+        "superseded",
+        "superseded"
+      ],
+      "activeVersion": "6c2524815edca3eab50ca4e9d1c52d798185da813b07dfbde738d13bca71312b"
+    }
+  ],
+  "pages": [
+    {
+      "width": 390,
+      "role": "owner",
+      "route": "/m",
+      "readCode": 200,
+      "archiveDayOptions": [
+        "全部入档日",
+        "2026-12-26"
+      ],
+      "selectedArchiveDate": "2026-12-26",
+      "filterRetained": "300756",
+      "errorCount": 0,
+      "total": 1,
+      "current": 1,
+      "title": "金马游乐：关于广东金马游乐股份有限公司申请向特定对象发行股票的审核问询函的回复",
+      "digestSHA": "050e7c3b89d7a581e635eacf7ababaa029f4a8ab8202d43d7106aab13202c088",
+      "sourceLinkVerified": true,
+      "release": "2026-06-23 18:30:28",
+      "revision": null,
+      "firstReceipt": "2026-12-26 21:53:25",
+      "thisEditionReceipt": "2026-12-26 21:53:25",
+      "stored": "2026-12-26 21:55:59",
+      "summaryDisplay": "请核对来源原文"
+    },
+    {
+      "width": 1440,
+      "role": "owner",
+      "route": "/",
+      "readCode": 200,
+      "archiveDayOptions": [
+        "全部入档日",
+        "2026-12-26"
+      ],
+      "selectedArchiveDate": "2026-12-26",
+      "filterRetained": "300756",
+      "errorCount": 0,
+      "total": 1,
+      "current": 1,
+      "title": "金马游乐：关于广东金马游乐股份有限公司申请向特定对象发行股票的审核问询函的回复",
+      "digestSHA": "5cf7ea576a9b7cce6f5c966a2aaf3a497ce1c0669ebd0e3665f425817b878c15",
+      "sourceLinkVerified": true,
+      "release": "2026-06-23 18:30:28",
+      "revision": null,
+      "firstReceipt": "2026-12-26 21:53:25",
+      "thisEditionReceipt": "2026-12-26 21:53:25",
+      "stored": "2026-12-26 21:55:59",
+      "summaryDisplay": "请核对来源原文"
+    },
+    {
+      "width": 390,
+      "role": "owner",
+      "route": "/m",
+      "readCode": 200,
+      "archiveDayOptions": [
+        "全部入档日",
+        "2026-12-26"
+      ],
+      "selectedArchiveDate": "2026-12-26",
+      "filterRetained": "300756",
+      "errorCount": 0,
+      "total": 2,
+      "current": 1,
+      "title": "金马游乐：关于广东金马游乐股份有限公司申请向特定对象发行股票的审核问询函的回复（修订稿）",
+      "digestSHA": "3444169e7b024942f7a62874b79fdc845c12a8b22418aee5a784d5759bbdb22a",
+      "sourceLinkVerified": true,
+      "release": "2026-06-23 18:30:28",
+      "revision": "2026-07-31 16:12:08",
+      "firstReceipt": "2026-12-26 21:53:25",
+      "thisEditionReceipt": "2026-12-26 21:54:03",
+      "stored": "2026-12-26 21:56:08",
+      "summaryDisplay": "请核对来源原文"
+    },
+    {
+      "width": 1440,
+      "role": "owner",
+      "route": "/",
+      "readCode": 200,
+      "archiveDayOptions": [
+        "全部入档日",
+        "2026-12-26"
+      ],
+      "selectedArchiveDate": "2026-12-26",
+      "filterRetained": "300756",
+      "errorCount": 0,
+      "total": 2,
+      "current": 1,
+      "title": "金马游乐：关于广东金马游乐股份有限公司申请向特定对象发行股票的审核问询函的回复（修订稿）",
+      "digestSHA": "3444169e7b024942f7a62874b79fdc845c12a8b22418aee5a784d5759bbdb22a",
+      "sourceLinkVerified": true,
+      "release": "2026-06-23 18:30:28",
+      "revision": "2026-07-31 16:12:08",
+      "firstReceipt": "2026-12-26 21:53:25",
+      "thisEditionReceipt": "2026-12-26 21:54:03",
+      "stored": "2026-12-26 21:56:08",
+      "summaryDisplay": "请核对来源原文"
+    },
+    {
+      "width": 390,
+      "role": "owner",
+      "route": "/m",
+      "readCode": 200,
+      "archiveDayOptions": [
+        "全部入档日",
+        "2026-12-26"
+      ],
+      "selectedArchiveDate": "2026-12-26",
+      "filterRetained": "300756",
+      "errorCount": 0,
+      "total": 3,
+      "current": 1,
+      "title": "金马游乐：关于广东金马游乐股份有限公司申请向特定对象发行股票的审核问询函的回复（二次修订稿）",
+      "digestSHA": "78d06a4e4b895551da9270c0f4c1dccd5084c840018243591d121ae1db0b6157",
+      "sourceLinkVerified": true,
+      "release": "2026-06-23 18:30:28",
+      "revision": "2026-08-11 18:54:27",
+      "firstReceipt": "2026-12-26 21:53:25",
+      "thisEditionReceipt": "2026-12-26 21:54:50",
+      "stored": "2026-12-26 21:56:08",
+      "summaryDisplay": "请核对来源原文"
+    },
+    {
+      "width": 1440,
+      "role": "owner",
+      "route": "/",
+      "readCode": 200,
+      "archiveDayOptions": [
+        "全部入档日",
+        "2026-12-26"
+      ],
+      "selectedArchiveDate": "2026-12-26",
+      "filterRetained": "300756",
+      "errorCount": 0,
+      "total": 3,
+      "current": 1,
+      "title": "金马游乐：关于广东金马游乐股份有限公司申请向特定对象发行股票的审核问询函的回复（二次修订稿）",
+      "digestSHA": "679a33ea44044c98dc1eb37a6a97b38b1e8d1506bb5eddf42ba883e944a9fa6c",
+      "sourceLinkVerified": true,
+      "release": "2026-06-23 18:30:28",
+      "revision": "2026-08-11 18:54:27",
+      "firstReceipt": "2026-12-26 21:53:25",
+      "thisEditionReceipt": "2026-12-26 21:54:50",
+      "stored": "2026-12-26 21:56:08",
+      "summaryDisplay": "请核对来源原文"
+    }
+  ],
+  "clockBoundary": "Venue dissemination of each reply edition only. Earlier letters and related announcements have separate release times. No claim of the first market report of the capital change.",
+  "retained": [
+    {
+      "recordedAt": 1798293359376,
+      "eventHash": "c2a3c2b3b500f87025ae02fe366f5f44dab6de382c2393dfc106baba3a84ffbf",
+      "reused": true
+    },
+    {
+      "recordedAt": 1798293368315,
+      "eventHash": "074e89bbb9a4b03e3c352c3fc41616f3d17abf8e6100c5851127078ab0ebf89f",
+      "reused": true
+    },
+    {
+      "recordedAt": 1798293368801,
+      "eventHash": "84ea67afbad128e8c92d2c5d44570a4a4db216cb2c760fd938f5119c304e3715",
+      "reused": true
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+TAP version 13
+# Subtest: the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday
+ok 1 - the actual native journal freezes once, retains changed and withdrawn selections, and observes a Friday cohort on Monday
+  ---
+  duration_ms: 147.060368
+  type: 'test'
+  ...
+# Subtest: C37 WB-20261224-42 persists independent outcomes for a later freeze without changing the primary row
+ok 2 - C37 WB-20261224-42 persists independent outcomes for a later freeze without changing the primary row
+  ---
+  duration_ms: 116.572273
+  type: 'test'
+  ...
+# Subtest: C37 WB-20261224-42 frozen revision rejects duplicate and malformed outcome facts
+ok 3 - C37 WB-20261224-42 frozen revision rejects duplicate and malformed outcome facts
+  ---
+  duration_ms: 88.02324
+  type: 'test'
+  ...
+# Subtest: lost sources, verified empty, no freeze and late snapshots stay distinct
+ok 4 - lost sources, verified empty, no freeze and late snapshots stay distinct
+  ---
+  duration_ms: 27.921231
+  type: 'test'
+  ...
+# Subtest: a pending receipt stops certifying the read view when a trading-day outcome first becomes due
+ok 5 - a pending receipt stops certifying the read view when a trading-day outcome first becomes due
+  ---
+  duration_ms: 54.224664
+  type: 'test'
+  ...
+# Subtest: missing prices and suspensions remain in the denominator and after-close observations cannot enter a historical selection
+ok 6 - missing prices and suspensions remain in the denominator and after-close observations cannot enter a historical selection
+  ---
+  duration_ms: 48.961467
+  type: 'test'
+  ...
+# Subtest: the aligned benchmark uses a frozen same-second index and an actual archived close; revised closes retain conflict
+ok 7 - the aligned benchmark uses a frozen same-second index and an actual archived close; revised closes retain conflict
+  ---
+  duration_ms: 0.682151
+  type: 'test'
+  ...
+# Subtest: native scheduler retries a rejected freeze and rotates missing original close collection with bounded retries
+ok 8 - native scheduler retries a rejected freeze and rotates missing original close collection with bounded retries
+  ---
+  duration_ms: 5.70994
+  type: 'test'
+  ...
+# Subtest: backfill prioritizes the newly due 1, 3 and 5-session cohorts and reserves one slot for older missed dates
+ok 9 - backfill prioritizes the newly due 1, 3 and 5-session cohorts and reserves one slot for older missed dates
+  ---
+  duration_ms: 0.505295
+  type: 'test'
+  ...
+# Subtest: the original selection preregisters disjoint exchange windows with embargo and never substitutes a later matched pair
+ok 10 - the original selection preregisters disjoint exchange windows with embargo and never substitutes a later matched pair
+  ---
+  duration_ms: 2.123676
+  type: 'test'
+  ...
+# Subtest: four-stage review compares consecutive exchange sessions and preserves the original receipt
+ok 11 - four-stage review compares consecutive exchange sessions and preserves the original receipt
+  ---
+  duration_ms: 55.636381
+  type: 'test'
+  ...
+# Subtest: four-stage review accepts the immediately preceding exchange session at the frozen cutoff
+ok 12 - four-stage review accepts the immediately preceding exchange session at the frozen cutoff
+  ---
+  duration_ms: 0.622153
+  type: 'test'
+  ...
+# Subtest: closed session cannot be backfilled as an originally frozen weekend or lunch candidate
+ok 13 - closed session cannot be backfilled as an originally frozen weekend or lunch candidate
+  ---
+  duration_ms: 5.50992
+  type: 'test'
+  ...
+# Subtest: ambiguous paper entries and a paper fill without a settled exit have no executable net return
+ok 14 - ambiguous paper entries and a paper fill without a settled exit have no executable net return
+  ---
+  duration_ms: 0.579961
+  type: 'test'
+  ...
+# Subtest: review backfill retries actual busy receipt on the next sweep and coalesces outstanding reads
+ok 15 - review backfill retries actual busy receipt on the next sweep and coalesces outstanding reads
+  ---
+  duration_ms: 0.694381
+  type: 'test'
+  ...
+# Subtest: review backfill separates permission refusal, incomplete archive and short recoverable failure
+ok 16 - review backfill separates permission refusal, incomplete archive and short recoverable failure
+  ---
+  duration_ms: 1.812584
+  type: 'test'
+  ...
+# Subtest: runtime and frozen journal retain material control and selected inputs once per original quote
+ok 17 - runtime and frozen journal retain material control and selected inputs once per original quote
+  ---
+  duration_ms: 95.577456
+  type: 'test'
+  ...
+# Subtest: existing scheduler advances through all five follow-ups and the backlog without another timer
+ok 18 - existing scheduler advances through all five follow-ups and the backlog without another timer
+  ---
+  duration_ms: 0.930863
+  type: 'test'
+  ...
+# Subtest: private five-window path rechecks the full archive, orders touches by date, and never counts selection-day extremes
+ok 19 - private five-window path rechecks the full archive, orders touches by date, and never counts selection-day extremes
+  ---
+  duration_ms: 910.516219
+  type: 'test'
+  ...
+# Subtest: selected distributions retain flat prices and separate immature and disputed rows
+ok 20 - selected distributions retain flat prices and separate immature and disputed rows
+  ---
+  duration_ms: 0.946886
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1782.038543

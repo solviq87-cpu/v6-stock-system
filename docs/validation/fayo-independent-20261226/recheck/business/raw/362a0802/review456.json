@@ -1,0 +1,112 @@
+{
+  "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+  "node": "v24.22.3",
+  "source": "docs/validation/fayo-wb122-real-market-input-20261225.json",
+  "inputSHA256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "peer": "docs/validation/fayo-unified-20261226/proof/forward-60/historical/replay.json",
+  "peerSHA256": "74a402670e24979939e85c83748a7ce3f20581335a86c8627e5eddb64f5cc260",
+  "scope": "109-session historical reconstruction. IDs belong to the WB129 offline research queue, not original live central selections or original Radar IDs. No price is promoted to execution, return attribution, training eligibility or forward performance.",
+  "n": 456,
+  "days": 109,
+  "first": "2026-07-20",
+  "last": "2026-12-25",
+  "horizons": [
+    1,
+    3,
+    5,
+    10,
+    20
+  ],
+  "forward": [
+    1,
+    5,
+    20,
+    60
+  ],
+  "summary": {
+    "1": {
+      "due": 432,
+      "notDue": 24,
+      "fromBarClockOnly": 432,
+      "missingIndependentReceipt": 432,
+      "missingCorporateProof": 432,
+      "reviewStatus": {
+        "invalid-bar": 432
+      },
+      "decisionStatuses": {
+        "observed": 432
+      },
+      "sameForwardDateAndGross": 432,
+      "uniqueSessionTargets": 18
+    },
+    "3": {
+      "due": 432,
+      "notDue": 24,
+      "fromBarClockOnly": 432,
+      "missingIndependentReceipt": 432,
+      "missingCorporateProof": 432,
+      "reviewStatus": {
+        "invalid-bar": 432
+      },
+      "decisionStatuses": {},
+      "sameForwardDateAndGross": 0,
+      "uniqueSessionTargets": 18
+    },
+    "5": {
+      "due": 432,
+      "notDue": 24,
+      "fromBarClockOnly": 432,
+      "missingIndependentReceipt": 432,
+      "missingCorporateProof": 432,
+      "reviewStatus": {
+        "invalid-bar": 432
+      },
+      "decisionStatuses": {
+        "observed": 432
+      },
+      "sameForwardDateAndGross": 432,
+      "uniqueSessionTargets": 18
+    },
+    "10": {
+      "due": 408,
+      "notDue": 48,
+      "fromBarClockOnly": 408,
+      "missingIndependentReceipt": 408,
+      "missingCorporateProof": 408,
+      "reviewStatus": {
+        "invalid-bar": 408
+      },
+      "decisionStatuses": {},
+      "sameForwardDateAndGross": 0,
+      "uniqueSessionTargets": 17
+    },
+    "20": {
+      "due": 360,
+      "notDue": 96,
+      "fromBarClockOnly": 360,
+      "missingIndependentReceipt": 360,
+      "missingCorporateProof": 360,
+      "reviewStatus": {
+        "invalid-bar": 360
+      },
+      "decisionStatuses": {
+        "observed": 360
+      },
+      "sameForwardDateAndGross": 360,
+      "uniqueSessionTargets": 15
+    }
+  },
+  "ledger": {
+    "projections": 545,
+    "dayHorizonWithAtLeastOneDue": 86,
+    "perSignalWindows": 2280,
+    "due": 2064,
+    "notDue": 216,
+    "independent": 0,
+    "approvals": 0,
+    "weightsChanged": false,
+    "storedEvidenceScope": "WB129 review label arithmetic only. Daily engine check samples the first member due. Every due identifier is independently re-run in this audit.",
+    "reviewDigest": "6ddd1a592b29400e4db8cb828b9c3bbfedc5045877e58199a19d0012f2872d75",
+    "projectionDigest": "b4dae5a03c95a87951a0d6f978ee7f1ff40f86cd42ef731ae90d42ff9586c723"
+  }
+}

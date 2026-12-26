@@ -1,0 +1,52 @@
+--- a/V6_BO/analysis.js
++++ b/V6_BO/analysis.js
+@@ -617,7 +617,11 @@
+   //    而文案一律写「距60日高点」—— 说的和算的不是一回事，且不留痕迹。
+   const hi60Win = _hi60Rows.length;
+   const hi60 = Math.max(..._hi60Rows.map(r => (r && r.high) || 0));
+-  const dd60 = hi60 > 0 ? (hi60 - price) / hi60 : 0;                 // 距60日高点回撤
++  // Use exact tick inputs at the inclusive 20% drawdown boundary.
++  const cents = v => Math.round(v * 100);
++  const wholeTick = v => Number.isSafeInteger(cents(v)) && cents(v) / 100 === v;
++  const dd60 = hi60 > 0 ? (wholeTick(hi60) && wholeTick(price) ?
++    (cents(hi60) - cents(price)) / cents(hi60) : (hi60 - price) / hi60) : 0;                 // 距60日高点回撤
+   const midOk = aboveMa20 && ma20up && dd60 <= 0.25;
+ 
+   // ── 市值门槛（2026-09-30 用户指定：「趋势票池加上一个条件市值大于五十亿」）──────────
+@@ -672,7 +676,17 @@
+   // 另外两条一票否决：高连板（≥4 板，回落风险大）、上蹿下跳（jumpy 已在外面判）
+   const ma10now = closes.length >= 10 ? closes.slice(-10).reduce((s, v) => s + v, 0) / 10 : null;
+   const aboveMa10 = ma10now != null ? price >= ma10now * 0.995 : null;    // 容 0.5% 贴线
+-  const partBull = (ma5now2 > ma10now || ma10now > ma20now);
++  // Compare equal windows on the common 20-day scale, including the original
++  // real-time price substitution in MA5. Preserve arbitrary adjusted inputs.
++  const tickBars = [...c20, price];
++  const partBull = tickBars.every(v => wholeTick(v) && Math.abs(cents(v)) <= Number.MAX_SAFE_INTEGER / 20)
++    ? (() => {
++      const sum = t => t.reduce((s, v) => s + cents(v), 0);
++      const s5 = 4 * (sum(c20.slice(-5, -1)) + cents(price));
++      const s10 = 2 * sum(c20.slice(-10));
++      return s5 > s10 || s10 > sum(c20);
++    })()
++    : (ma5now2 > ma10now || ma10now > ma20now);
+   // ⛔ 连板数/涨停基因必须走唯一入口（2026-10-06 修，重复实现分叉专项）。
+   //   这里原本自己写 `pct >= 9.5` 当"通用门槛"，注释还写着"创业/科创20%只会更严，属保守"
+   //   —— 这句是错的：20cm 票的涨停是 20%，9.5% 只到它的一半，压根不算涨停；
+--- a/V6_BO/myrules.js
++++ b/V6_BO/myrules.js
+@@ -56,6 +56,15 @@
+ function maOf(rows, n, key) {
+   const field=key||'close';
+   if(!Number.isSafeInteger(n)||n<1||!usableBars(rows,n,field,field==='close'?positive:finite))return null;
++  // Keep a whole-cent close exactly comparable to a tied average.
++  // Do not quantize adjusted or sub-cent prices.
++  if(field==='close'){
++    const xs=rows.slice(-n),ticks=xs.map(r=>Math.round(r.close*100));
++    if(ticks.every((x,i)=>Number.isSafeInteger(x)&&x/100===xs[i].close)){
++      const sum=ticks.reduce((s,x)=>s+x,0);
++      if(Number.isSafeInteger(sum))return sum/(100*n);
++    }
++  }
+   const value=rows.slice(-n).reduce((s,r)=>s+r[field],0)/n;
+   return finite(value)?value:null;
+ }

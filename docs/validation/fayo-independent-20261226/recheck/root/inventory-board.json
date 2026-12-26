@@ -1,0 +1,145 @@
+{
+ "anchor": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "node": "v22.23.4",
+ "mode": "Comparison of isolated review variants only. Never installed, no changes to frozen contracts or strategy thresholds.",
+ "files": [
+  {
+   "path": "V6_BO/public/nova/c19-digest.mjs",
+   "before": "7a2834fe1dd98797c9879c516192ada57157e8bc6a9352b5d23131ea727c4411",
+   "after": "00295ca018897e106942360bd8c0367c53545edc7cd46b3e291c78691a1957c6"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-code-normalize.mjs",
+   "before": "45b48d17948ee8849289e0502e83165c907c98d99bf22bfb0210ae30d4e20ebc",
+   "after": "df8aab6efe31afda5ea57fe5d0a55d67d0937c1dac5c0761e639fbaabf2a82ae"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-semantics-mod050810.mjs",
+   "before": "e3e7990ac7628ca173e6d87860e82d8848e950d761a5e10bbb490d3ecffb28b9",
+   "after": "9ffc133218f03e54487f0ad868af80ed7627f5e0f96ef1d6b90f5bd4dac0e722"
+  },
+  {
+   "path": "V6_BO/server.js",
+   "before": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+   "after": "1a0225bb49c0ad921db77f49206f5c555922c67aecd36c9a1216f78fb70039a3"
+  },
+  {
+   "path": "V6_BO/src/core/a-share-price-limit.js",
+   "before": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+   "after": "5e0cd421fbbf39ed0ba055ba2983f44c8595b40faec7fbe028e89e7fe3326c7d"
+  },
+  {
+   "path": "V6_BO/src/core/confirmed-position-projection.js",
+   "before": "2d1709e25415bcab7c1e8cf152f138fa057e47257c8c462944f213be8a112560",
+   "after": "9b9e1bcc29235456d1c47f903fc84ade3950b841e7ae824cea6d693785ea891f"
+  },
+  {
+   "path": "V6_BO/src/core/e2-baostock-security-basic.js",
+   "before": "9bcb0ef812fda9f4d03de10e8e4fe1d01b79b810614fbf54c6d1fccd69343fb4",
+   "after": "5cfd0203d89ebd3139c1ae84be59a22a69b24a090a07437c3fb722c77e0618cc"
+  },
+  {
+   "path": "V6_BO/src/core/e2-public-market-adapters.js",
+   "before": "098a0e4a14b71d4777de8b2ac3d4085fde28f17693bcc08a17445ca757462e4f",
+   "after": "fc2f78715396cfd8e126e68ac58f46edc1348019e871d878355743ff005b2ce2"
+  },
+  {
+   "path": "V6_BO/src/core/hithink-history.js",
+   "before": "cacc4fa90bdd8aad59db0f8784dea4780fbb2d827d9ad2d08573c4955e18ddc0",
+   "after": "6af13546633c4dfb42bda4e5422fecce62f684807df545d4951a3bc6b047b985"
+  },
+  {
+   "path": "V6_BO/src/core/public-stock-history.js",
+   "before": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+   "after": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91"
+  },
+  {
+   "path": "V6_BO/src/core/public-stock-status-evidence.js",
+   "before": "32b263f80664a4a30942386f6361057234027430d8aa9af92468e417c321aba8",
+   "after": "483403661646ae77b0ccd846f10087d83839591acc1f35bc92f6606f8341172b"
+  },
+  {
+   "path": "V6_BO/src/core/security-lifecycle-evidence.js",
+   "before": "b11a534921f058a95e816c6f4a43403bc5e32a28242f77ede30d8d4d476c4c49",
+   "after": "8e489bce58f7d4c9dba8667426a0d610ea3a8eb31ec3682bf97e755772b6ae70"
+  },
+  {
+   "path": "V6_BO/src/core/stock-observation-research.js",
+   "before": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+   "after": "2041ea950ccaebf466534fc6b2ae47b397ca42332d944b14c445af245e96036c"
+  },
+  {
+   "path": "V6_BO/src/research/shortline-breadth-fallback.js",
+   "before": "09c2156788e8eab345363cfc905d9eeb8a22537a7824123eea94b54487a00030",
+   "after": "973082a97113da67ec0350b0279772d77d346cfbf15fde796c556b3e9891fbb3"
+  },
+  {
+   "path": "V6_BO/src/research/shortline-quote-fallback.js",
+   "before": "5deb9b95fef9bbb7672d888ca98f2cc68488bb8a4927416dca07c58f4daaa8a6",
+   "after": "1332d9464da6a93c8eb63fe6377470cbc2865de0f6e995f0ed91e2344513363a"
+  },
+  {
+   "path": "V6_BO/src/server/repair-pattern-observation-reader.js",
+   "before": "464c7cc6025233dc0544e74b4cf82c62203302c788e068cd5f38053e32ed94c3",
+   "after": "01dfce4d661051d35c4bb62b1ad2fec631561d807c171504530d0c3725c41cc8"
+  },
+  {
+   "path": "V6_BO/src/ui/reference-strategy-stats.js",
+   "before": "69cca4167c8b1652a9ab330f40cbf74695ab797cae2d8fefdc505894dd4fd651",
+   "after": "1cbea29bbc76130a14c270a9c3fa7766fb90695854a10aa602e1cbd1a7800aec"
+  }
+ ],
+ "diagnostic": {
+  "files": 456,
+  "baseHash": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+  "variantHash": "9555e34c953dbc2778831925e8515d2812e2b4a3b4a544d3d43e0426d01451d5",
+  "changes": [
+   {
+    "path": "src/core/a-share-price-limit.js",
+    "before": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "after": "5e0cd421fbbf39ed0ba055ba2983f44c8595b40faec7fbe028e89e7fe3326c7d"
+   },
+   {
+    "path": "src/core/confirmed-position-projection.js",
+    "before": "2d1709e25415bcab7c1e8cf152f138fa057e47257c8c462944f213be8a112560",
+    "after": "9b9e1bcc29235456d1c47f903fc84ade3950b841e7ae824cea6d693785ea891f"
+   },
+   {
+    "path": "src/core/public-stock-history.js",
+    "before": "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+    "after": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91"
+   },
+   {
+    "path": "src/core/public-stock-status-evidence.js",
+    "before": "32b263f80664a4a30942386f6361057234027430d8aa9af92468e417c321aba8",
+    "after": "483403661646ae77b0ccd846f10087d83839591acc1f35bc92f6606f8341172b"
+   },
+   {
+    "path": "src/core/stock-observation-research.js",
+    "before": "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+    "after": "2041ea950ccaebf466534fc6b2ae47b397ca42332d944b14c445af245e96036c"
+   },
+   {
+    "path": "src/server/repair-pattern-observation-reader.js",
+    "before": "464c7cc6025233dc0544e74b4cf82c62203302c788e068cd5f38053e32ed94c3",
+    "after": "01dfce4d661051d35c4bb62b1ad2fec631561d807c171504530d0c3725c41cc8"
+   }
+  ],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 456
+ },
+ "signal": {
+  "files": 25,
+  "baseHash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+  "variantHash": "62e81124a9eb935bd7e38fdbe9fefcdc277fb2250d0e4684927d7d6668a4ec9b",
+  "changes": [
+   {
+    "path": "server.js",
+    "before": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "after": "1a0225bb49c0ad921db77f49206f5c555922c67aecd36c9a1216f78fb70039a3"
+   }
+  ],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 25
+ }
+}

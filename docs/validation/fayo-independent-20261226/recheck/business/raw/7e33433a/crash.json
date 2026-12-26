@@ -1,0 +1,288 @@
+{
+  "sha": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+  "node": "v24.22.3",
+  "scope": "Single process interruption spanning a durable observation queue and paper transaction journal inside one governor callback. Two 120-bar historical slices. OHLC, volume and price basis projected into the observation input schema. Decision clocks, jobs and one paper transaction are synthetic. No provider, notification or broker transport. No physical power test.",
+  "src": "../docs/validation/fayo-wb122-real-market-input-20261225.json",
+  "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "stages": [
+    {
+      "mode": "before-write",
+      "signal": "SIGKILL",
+      "killedAt": 1798291429247,
+      "resumed": {
+        "next": "resume",
+        "ids": [
+          "016766009f06770a004a22db9409638a8434ddabc1fce73b4cc3f056cdcabaed",
+          "52aeaf52e3d62d244e7e2d2841d3f329bd858abf4fb146aac5e259e1c2d731f3"
+        ],
+        "prior": {
+          "total": 2,
+          "pending": 1,
+          "completed": 1,
+          "failed": 0,
+          "due": 1,
+          "attempts": 1
+        },
+        "blocked": true,
+        "calls": 1,
+        "recovered": 1,
+        "fills": 1,
+        "cash": 8999,
+        "waitMs": 826,
+        "rearmed": 1,
+        "after": {
+          "total": 2,
+          "pending": 0,
+          "completed": 2,
+          "failed": 0,
+          "due": 0,
+          "attempts": 2
+        },
+        "digests": [
+          {
+            "symbol": "600000",
+            "bars": 120,
+            "revision": 1,
+            "digest": "b378a0ad25e18c9d2f3e392134de6031c99a1d52fd3d75e0d4615ac23779322d"
+          },
+          {
+            "symbol": "600004",
+            "bars": 120,
+            "revision": 1,
+            "digest": "be0da67df9a14740c1dc0721f52a4f2ce86b6b5e0b63ed42d1fcda52b4ec8b5e"
+          }
+        ]
+      },
+      "again": {
+        "next": "restart",
+        "ids": [
+          "016766009f06770a004a22db9409638a8434ddabc1fce73b4cc3f056cdcabaed",
+          "52aeaf52e3d62d244e7e2d2841d3f329bd858abf4fb146aac5e259e1c2d731f3"
+        ],
+        "prior": {
+          "total": 2,
+          "pending": 0,
+          "completed": 2,
+          "failed": 0,
+          "due": 0,
+          "attempts": 2
+        },
+        "blocked": false,
+        "calls": 0,
+        "recovered": 0,
+        "fills": 1,
+        "cash": 8999,
+        "waitMs": 109,
+        "rearmed": 0,
+        "after": {
+          "total": 2,
+          "pending": 0,
+          "completed": 2,
+          "failed": 0,
+          "due": 0,
+          "attempts": 2
+        },
+        "digests": [
+          {
+            "symbol": "600000",
+            "bars": 120,
+            "revision": 1,
+            "digest": "b378a0ad25e18c9d2f3e392134de6031c99a1d52fd3d75e0d4615ac23779322d"
+          },
+          {
+            "symbol": "600004",
+            "bars": 120,
+            "revision": 1,
+            "digest": "be0da67df9a14740c1dc0721f52a4f2ce86b6b5e0b63ed42d1fcda52b4ec8b5e"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "during-write",
+      "signal": "SIGKILL",
+      "killedAt": 1798291430694,
+      "resumed": {
+        "next": "resume",
+        "ids": [
+          "016766009f06770a004a22db9409638a8434ddabc1fce73b4cc3f056cdcabaed",
+          "52aeaf52e3d62d244e7e2d2841d3f329bd858abf4fb146aac5e259e1c2d731f3"
+        ],
+        "prior": {
+          "total": 2,
+          "pending": 1,
+          "completed": 1,
+          "failed": 0,
+          "due": 1,
+          "attempts": 1
+        },
+        "blocked": true,
+        "calls": 1,
+        "recovered": 1,
+        "fills": 1,
+        "cash": 8999,
+        "waitMs": 807,
+        "rearmed": 1,
+        "after": {
+          "total": 2,
+          "pending": 0,
+          "completed": 2,
+          "failed": 0,
+          "due": 0,
+          "attempts": 2
+        },
+        "digests": [
+          {
+            "symbol": "600000",
+            "bars": 120,
+            "revision": 1,
+            "digest": "e845b58fa08490f7d632d6a724ec065047b877bf1de67b05cc2eea640abed0c6"
+          },
+          {
+            "symbol": "600004",
+            "bars": 120,
+            "revision": 1,
+            "digest": "dfe7eac38dbc933fdecb2b3bf027d4c7fac20835908cf34ae9645d48185f0e48"
+          }
+        ]
+      },
+      "again": {
+        "next": "restart",
+        "ids": [
+          "016766009f06770a004a22db9409638a8434ddabc1fce73b4cc3f056cdcabaed",
+          "52aeaf52e3d62d244e7e2d2841d3f329bd858abf4fb146aac5e259e1c2d731f3"
+        ],
+        "prior": {
+          "total": 2,
+          "pending": 0,
+          "completed": 2,
+          "failed": 0,
+          "due": 0,
+          "attempts": 2
+        },
+        "blocked": false,
+        "calls": 0,
+        "recovered": 0,
+        "fills": 1,
+        "cash": 8999,
+        "waitMs": 122,
+        "rearmed": 0,
+        "after": {
+          "total": 2,
+          "pending": 0,
+          "completed": 2,
+          "failed": 0,
+          "due": 0,
+          "attempts": 2
+        },
+        "digests": [
+          {
+            "symbol": "600000",
+            "bars": 120,
+            "revision": 1,
+            "digest": "e845b58fa08490f7d632d6a724ec065047b877bf1de67b05cc2eea640abed0c6"
+          },
+          {
+            "symbol": "600004",
+            "bars": 120,
+            "revision": 1,
+            "digest": "dfe7eac38dbc933fdecb2b3bf027d4c7fac20835908cf34ae9645d48185f0e48"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "after-commit",
+      "signal": "SIGKILL",
+      "killedAt": 1798291432094,
+      "resumed": {
+        "next": "resume",
+        "ids": [
+          "016766009f06770a004a22db9409638a8434ddabc1fce73b4cc3f056cdcabaed",
+          "52aeaf52e3d62d244e7e2d2841d3f329bd858abf4fb146aac5e259e1c2d731f3"
+        ],
+        "prior": {
+          "total": 2,
+          "pending": 1,
+          "completed": 1,
+          "failed": 0,
+          "due": 1,
+          "attempts": 1
+        },
+        "blocked": true,
+        "calls": 1,
+        "recovered": 1,
+        "fills": 1,
+        "cash": 8999,
+        "waitMs": 778,
+        "rearmed": 1,
+        "after": {
+          "total": 2,
+          "pending": 0,
+          "completed": 2,
+          "failed": 0,
+          "due": 0,
+          "attempts": 2
+        },
+        "digests": [
+          {
+            "symbol": "600000",
+            "bars": 120,
+            "revision": 1,
+            "digest": "c22af03b2b54079a3fcb4f507d341be0a2ce2c4924e1f11be0b2e27b76539454"
+          },
+          {
+            "symbol": "600004",
+            "bars": 120,
+            "revision": 1,
+            "digest": "ed2a18515eb4971845067d889239cb529dcbe79d9573e0f79115c132689b7a23"
+          }
+        ]
+      },
+      "again": {
+        "next": "restart",
+        "ids": [
+          "016766009f06770a004a22db9409638a8434ddabc1fce73b4cc3f056cdcabaed",
+          "52aeaf52e3d62d244e7e2d2841d3f329bd858abf4fb146aac5e259e1c2d731f3"
+        ],
+        "prior": {
+          "total": 2,
+          "pending": 0,
+          "completed": 2,
+          "failed": 0,
+          "due": 0,
+          "attempts": 2
+        },
+        "blocked": false,
+        "calls": 0,
+        "recovered": 0,
+        "fills": 1,
+        "cash": 8999,
+        "waitMs": 133,
+        "rearmed": 0,
+        "after": {
+          "total": 2,
+          "pending": 0,
+          "completed": 2,
+          "failed": 0,
+          "due": 0,
+          "attempts": 2
+        },
+        "digests": [
+          {
+            "symbol": "600000",
+            "bars": 120,
+            "revision": 1,
+            "digest": "c22af03b2b54079a3fcb4f507d341be0a2ce2c4924e1f11be0b2e27b76539454"
+          },
+          {
+            "symbol": "600004",
+            "bars": 120,
+            "revision": 1,
+            "digest": "ed2a18515eb4971845067d889239cb529dcbe79d9573e0f79115c132689b7a23"
+          }
+        ]
+      }
+    }
+  ]
+}

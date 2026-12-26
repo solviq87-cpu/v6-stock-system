@@ -1,0 +1,28 @@
+{
+ "anchor": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "node": "v22.23.4",
+ "mode": "Comparison of isolated review variants only. Never installed, no changes to frozen contracts or strategy thresholds.",
+ "files": [
+  {
+   "path": "V6_BO/src/core/total-taskbook-closure-runtime.cjs",
+   "before": "547643478ee506b25bbe74df7e16b68da53e6d7658e59141f831a7d02b369729",
+   "after": "123bce0e2ca030ae90c7e541015ee359ab2901159758e2ae2713aa618816e0b8"
+  }
+ ],
+ "diagnostic": {
+  "files": 456,
+  "baseHash": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+  "variantHash": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+  "changes": [],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 456
+ },
+ "signal": {
+  "files": 25,
+  "baseHash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+  "variantHash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+  "changes": [],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 25
+ }
+}

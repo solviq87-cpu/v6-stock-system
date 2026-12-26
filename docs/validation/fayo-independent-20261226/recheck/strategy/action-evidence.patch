@@ -1,0 +1,120 @@
+--- a/V6_BO/src/core/taskbook-real-verification-runtime.cjs
++++ b/V6_BO/src/core/taskbook-real-verification-runtime.cjs
+@@ -262,7 +262,7 @@
+     declaredAdjustment, declaredSecurityEligibility, firstKnownSamples,
+     legalSourceLiveCall: false, frozenArchiveReplay: true,
+     originalQuoteFirstKnownAt: 'archive-declared-knownAt (15:00+08:00)',
+-    corporateActionDeclaration: 'archive-declared-empty-not-independent-source',
++    corporateActionDeclaration: 'archive-explicit-fields-only',
+     priceBasis: 'unadjusted', adjustment: 'unadjusted',
+     securityHistoricalEligibility: 'unavailable',
+     actualCnyAmount: declaredAmountCny ? 'partial' : 'unavailable',
+@@ -485,6 +485,15 @@
+   const known = Date.parse(bar.knownAt), observed = Date.parse(bar.observedAt);
+   return known >= Date.parse(day + 'T15:00:00+08:00') && known <= observed && observed <= closeOf(day) + 1000;
+ }
++// Only forward an explicit, dated original declaration. Missing declarations
++// must keep reviewOriginalPriceWindow's raw-only corporate-action-unknown state.
++function originalActionDeclaration(b, day) {
++  if (typeof b?.corporateAction !== 'boolean') return {};
++  const v = b.corporateActionKnownAt;
++  const at = Number.isSafeInteger(v) ? v : replayClockValid(v) ? Date.parse(v) : NaN;
++  if (!(at > 0 && at <= closeOf(day) + 1000 && at <= Date.parse(b.observedAt))) return {};
++  return { corporateAction: b.corporateAction, corporateActionKnownAt: at };
++}
+ function nextSessionReview(root, business, dates, bySym, syms) {
+   const bu = business.candidate;
+   const buys = bu.fillsDetail.filter(f => f.side === 'BUY');
+@@ -521,7 +530,7 @@
+       const b = stock.get(d);
+       // 档案真实声明的原始报价首次可知时点单独保留；knownAt 是本地回看回执，不是首次可知时点。
+       return { date: d, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
+-        knownAt: closeOf(d) + 1000, corporateAction: false, corporateActionKnownAt: closeOf(d),
++        knownAt: closeOf(d) + 1000, ...originalActionDeclaration(b, d),
+         declaredOriginalQuoteFirstKnownAt: Date.parse(b.knownAt), declaredOriginalQuoteObservedAt: Date.parse(b.observedAt),
+         declaredSourceTimeRole: 'frozen-archive-replay', localReplayReceiptAt: closeOf(d) + 1000,
+         independentSameDaySourceArchive: false };
+@@ -553,16 +562,18 @@
+       catch (e) { w = { status: 'engine-error', reason: e.message }; }
+       const target = sessions[days - 1], bar = bySym.get(f.code).get(target);
+       const recomputed = (bar.close / f.price - 1) * 100;
+-      const consistent = w.status === 'observed' && finite(w.changePct)
+-        ? Math.abs(w.changePct - recomputed) < 1e-8 && Math.abs((w.ohlc?.close ?? NaN) - bar.close) < 1e-9 : true;
++      const comparable = finite(w.changePct) ? w.changePct : w.rawChangePct;
++      const consistent = finite(comparable)
++        ? Math.abs(comparable - recomputed) < 1e-8 && Math.abs((w.ohlc?.close ?? NaN) - bar.close) < 1e-9 : true;
+       if (!consistent) { horizonStats.find(h => h.days === days).mismatches++; arithmeticMismatches++; }
+       if (w.status === 'observed') horizonStats.find(h => h.days === days).observed++;
+       else horizonStats.find(h => h.days === days).unavailable++;
+       windows[days] = { status: w.status, targetDay: w.target ?? target,
+         changePct: finite(w.changePct) ? round(w.changePct, 6) : null,
++        rawChangePct: finite(w.rawChangePct) ? round(w.rawChangePct, 6) : null,
+         targetClose: w.ohlc?.close ?? null, recomputedChangePct: round(recomputed, 6),
+         corporateActionEvidence: w.corporateActionEvidence ?? null,
+-        corporateActionDeclaration: 'archive-declared-empty-not-independent-source',
++        corporateActionDeclaration: 'archive-explicit-fields-only',
+         windowEvidenceVersion: w.windowEvidenceVersion ?? null, arithmeticConsistent: consistent };
+     }
+     horizonDetail.push({ fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
+@@ -571,10 +582,10 @@
+     if (w1.status === 'observed') observed++; else unavailable++;
+     detail.push({ fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
+       buyPrice: f.price, targetDay: w1.targetDay, status: w1.status,
+-      changePct: w1.changePct, targetClose: w1.targetClose, recomputedChangePct: w1.recomputedChangePct,
++      changePct: w1.changePct, rawChangePct: w1.rawChangePct ?? null, targetClose: w1.targetClose, recomputedChangePct: w1.recomputedChangePct,
+       engine: 'daily-pick-review.reviewOriginalPriceWindow',
+       corporateActionEvidence: w1.corporateActionEvidence,
+-      corporateActionDeclaration: 'archive-declared-empty-not-independent-source',
++      corporateActionDeclaration: 'archive-explicit-fields-only',
+       windowEvidenceVersion: w1.windowEvidenceVersion, arithmeticConsistent: w1.arithmeticConsistent });
+   }
+   const audit = archiveDeclarationAudit(dates, syms, bySym);
+@@ -588,14 +599,14 @@
+     sourceIdentity: { ...audit,
+       legalSourceLiveCall: false, frozenArchiveReplay: true,
+       formalDecisionAdmitted: false,
+-      note: '原复盘引擎的 knownAt/corporateAction:false 是本地冻结档案回看声明，不冒充当日独立源档；档案 declared knownAt/observedAt 为原始报价首次可知时点的真实声明，与回执严格分离' },
++      note: '原复盘引擎的 knownAt 是本地冻结档案回看声明，公司行动缺声明保留 unknown，不冒充当日独立源档；档案 declared knownAt/observedAt 为原始报价首次可知时点的真实声明，与回执严格分离' },
+     pitReview: { mode: 'original-trading-limit-and-pit-semantics-review',
+       declaredSt: audit.declaredIsSt, declaredSuspended: audit.declaredSuspended,
+       declaredTradable: audit.declaredTradable, declaredCorporateAction: audit.declaredCorporateAction,
+       declaredAmountCny: audit.declaredAmountCny, declaredAdjustment: audit.declaredAdjustment,
+       declaredSecurityEligibility: audit.declaredSecurityEligibility,
+       historicalStSuspensionCorporateAction: 'unavailable-not-declared-in-archive',
+-      corporateActionEvidence: 'declared-empty-not-independent-source',
++      corporateActionEvidence: 'archive-explicit-fields-only',
+       priceLimitConsumer: 'V6_BO/src/core/a-share-price-limit.js::exactLimitPrices',
+       priceLimitStDeclaration: 'st:false-assumed-by-original-businessLoop-not-historical-security-eligibility',
+       declaration: '历史 ST/停牌/除权/公司行动与 PIT 名册资格未取得真实声明，不得用 false/空数组/回看时点冒充；成交限制仅按原 businessLoop 既有逐笔 constraintChecks 与 exactLimitPrices 结果核对' },
+@@ -672,7 +683,7 @@
+     return { symbol: sym, bars, corporateActions };
+   });
+   return { schemaVersion: 1, feed, asOf, observedAt: cutOffOf(asOf), calendar: dates, stocks,
+-    corporateActionDeclaration: 'archive-declared-empty-not-independent-source' };
++    corporateActionDeclaration: 'archive-explicit-fields-only' };
+ }
+ 
+ // 第二步：对 T+1/3/5/10/20 与 1/5/20/60 各自原期限，只取当日已成熟的真实后验。
+@@ -719,7 +730,7 @@
+         const bars = sessions.map(d => {
+           const b = bySym.get(s.symbol).get(d);
+           return { date: d, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
+-            knownAt: closeOf(d) + 1000, corporateAction: false, corporateActionKnownAt: closeOf(d),
++            knownAt: closeOf(d) + 1000, ...originalActionDeclaration(b, d),
+             declaredOriginalQuoteFirstKnownAt: Date.parse(b.knownAt),
+             declaredOriginalQuoteObservedAt: Date.parse(b.observedAt),
+             declaredSourceTimeRole: 'frozen-archive-replay', localReplayReceiptAt: closeOf(d) + 1000,
+@@ -738,10 +749,10 @@
+         engineChecks.push({ horizon: h, symbol: s.symbol, status: w.status,
+           changePct: finite(w.changePct) ? round(w.changePct, 6) : null,
+           recomputedChangePct: round(recomputed, 6),
+-          arithmeticConsistent: w.status === 'observed' && finite(w.changePct)
+-            ? Math.abs(w.changePct - recomputed) < 1e-8 : true,
++          rawChangePct: finite(w.rawChangePct) ? round(w.rawChangePct, 6) : null,
++          arithmeticConsistent: finite(w.rawChangePct) ? Math.abs(w.rawChangePct - recomputed) < 1e-8 : null,
+           corporateActionEvidence: w.corporateActionEvidence ?? null,
+-          corporateActionDeclaration: 'archive-declared-empty-not-independent-source',
++          corporateActionDeclaration: 'archive-explicit-fields-only',
+           engine: 'daily-pick-review.reviewOriginalPriceWindow' });
+       }
+     }

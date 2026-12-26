@@ -1,0 +1,97 @@
+[
+ {
+  "id": 1225722687,
+  "codes": [
+   "000972"
+  ],
+  "publishedDateOnly": "2026-12-12",
+  "venuePublishClock": null,
+  "title": "*ST中基：关于资本公积金转增股本实施后首个交易日开盘参考价调整的提示公告",
+  "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-12/6d243cc4-408b-4017-a7d6-ac73e3c22c20.PDF",
+  "copy": "https://static.cninfo.com.cn/finalpage/2026-12-12/1225722687.PDF",
+  "bytes": 132607,
+  "catalogHash": "df94310fecaac100c44ec1a6e905b6c9d07db8ea81d3a420931895c4db45e209",
+  "sha256": "d969538f32cdbf2592b7b065660beb6a954bc2f61a8b7a122ae30a8057d754e3",
+  "textHash": "815647a03b3ed3729738d679098c506990f8599e698b612db3c523a71b2273bf",
+  "catalogReadAt": "2026-12-26T13:34:42.135+00:00",
+  "exchangeReadAt": "2026-12-26T13:35:13.696+00:00",
+  "mirrorReadAt": "2026-12-26T13:35:16.912+00:00",
+  "firstPublicMinute": null
+ },
+ {
+  "id": 1225722688,
+  "codes": [
+   "000972"
+  ],
+  "publishedDateOnly": "2026-12-12",
+  "venuePublishClock": null,
+  "title": "*ST中基：申万宏源证券承销保荐有限责任公司关于中基健康产业股份有限公司调整资本公积转增股本除权参考价格的计算结果的专项意见",
+  "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-12/5135d575-f4e0-4c55-b43e-d3e9436efcd4.PDF",
+  "copy": "https://static.cninfo.com.cn/finalpage/2026-12-12/1225722688.PDF",
+  "bytes": 100178,
+  "catalogHash": "df94310fecaac100c44ec1a6e905b6c9d07db8ea81d3a420931895c4db45e209",
+  "sha256": "a5fe98b94b2b4810a1ba7f01553cf086aee7cf5d171a4f6c74a6d807e8b9acb9",
+  "textHash": "a2d62606ff0a40562d86f4cc3a4629b0e9d7841cff14b419c9db0d7019da6826",
+  "catalogReadAt": "2026-12-26T13:34:42.135+00:00",
+  "exchangeReadAt": "2026-12-26T13:35:24.486+00:00",
+  "mirrorReadAt": "2026-12-26T13:35:29.878+00:00",
+  "firstPublicMinute": null
+ },
+ {
+  "id": 1225707054,
+  "codes": [
+   "000753"
+  ],
+  "publishedDateOnly": "2026-12-04",
+  "venuePublishClock": null,
+  "title": "漳州发展：2026年中期权益分派实施公告",
+  "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-04/8409a7bb-52ed-4637-90eb-80788b47e5f5.PDF",
+  "copy": "https://static.cninfo.com.cn/finalpage/2026-12-04/1225707054.PDF",
+  "bytes": 122879,
+  "catalogHash": "df94310fecaac100c44ec1a6e905b6c9d07db8ea81d3a420931895c4db45e209",
+  "sha256": "7b7ff7b83b0554e975008c432ecdcae9fb79d0be35eff0761ce501355a3e7fa1",
+  "textHash": "f987c7922742e432fb476f17c53866830f4cde9b407c5fd1a58bd56710b7879b",
+  "catalogReadAt": "2026-12-26T13:34:42.135+00:00",
+  "exchangeReadAt": "2026-12-26T13:35:37.517+00:00",
+  "mirrorReadAt": "2026-12-26T13:35:45.035+00:00",
+  "firstPublicMinute": null
+ },
+ {
+  "id": 1225596845,
+  "codes": [
+   "002131"
+  ],
+  "publishedDateOnly": "2026-10-09",
+  "venuePublishClock": null,
+  "title": "利欧股份：2026年半年度权益分派实施公告",
+  "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-10-09/6be71a0e-659f-4e46-bbf0-d6fe940ecd23.PDF",
+  "copy": "https://static.cninfo.com.cn/finalpage/2026-10-09/1225596845.PDF",
+  "bytes": 192830,
+  "catalogHash": "a228be6417b86b1800be320e85d4c2d83168dd1eb14ef3fd18c3d312b0327b70",
+  "sha256": "ab9e791b86ab0d107abec3f112f9198678ea0c522aa96b59fde62eae8d9cc9a6",
+  "textHash": "1af24485f4d0d036aae1b35fae1b3ba7a8fee7de16c7e3d6df2fc18570b694c6",
+  "catalogReadAt": "2026-12-26T13:34:58.853+00:00",
+  "exchangeReadAt": "2026-12-26T13:35:54.832+00:00",
+  "mirrorReadAt": "2026-12-26T13:36:00.132+00:00",
+  "firstPublicMinute": null
+ },
+ {
+  "id": 1225606149,
+  "codes": [
+   "300215"
+  ],
+  "publishedDateOnly": "2026-10-16",
+  "venuePublishClock": null,
+  "title": "电科院：2026年半年度权益分派实施公告",
+  "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-10-16/d5d9acc5-aa96-4eec-9bd2-e1994e68d938.PDF",
+  "copy": "https://static.cninfo.com.cn/finalpage/2026-10-16/1225606149.PDF",
+  "bytes": 104871,
+  "catalogHash": "a228be6417b86b1800be320e85d4c2d83168dd1eb14ef3fd18c3d312b0327b70",
+  "sha256": "cb599c9e54591bb835dd2262494a9a6cc06832d4b30f9399cdd37aa930ca36c9",
+  "textHash": "56f675729c268506dfdf75a474ee9a867a695a6ef56afb8d024cc5628f2968b4",
+  "catalogReadAt": "2026-12-26T13:34:58.853+00:00",
+  "exchangeReadAt": "2026-12-26T13:36:07.906+00:00",
+  "mirrorReadAt": "2026-12-26T13:36:12.384+00:00",
+  "firstPublicMinute": null
+ }
+]

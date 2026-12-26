@@ -1,0 +1,69 @@
+{
+  "scope": "Historical DOM records examined only. Single temporary operator used for both layouts. No physical device, live quote or authenticated receipt claim.",
+  "page": "b1549b9b89ad017d73cd0adce77f5c74693e7ba10368dcb099301dc0d44c384d",
+  "prior": {
+    "before.json": "59e9f8fd1f84804b85c22391c1e6a86bd6b0156ea291631dd304e43e860e318a",
+    "after.json": "a7f11dbf4571686b437b1f19e558e81728e8e83884e3be089eed2ad50e852a51",
+    "recovery.json": "75c0d5c86d0d823a981f58edf0ffdeff067a7926988c55906023f96b8e4abf84",
+    "delta.json": "991571c9fd771ba3638d9ff7a3fde8b32c63131798eb73b0cd1faba18718875a"
+  },
+  "latest": {
+    "390": {
+      "hash": "30f294878665bd84173f854c6bc1e9996dc9aebdee0a5fb877c1cf9f75e916c0",
+      "failures": [
+        "business",
+        "forged",
+        "403",
+        "405",
+        "429",
+        "503",
+        "parse",
+        "offline"
+      ],
+      "fallback": [
+        "503",
+        "offline"
+      ],
+      "catalog": 40
+    },
+    "1440": {
+      "hash": "59f01615ffba66fbf6a34643654ca76c2d9ad347af40029b1a99cd2e62ecf567",
+      "failures": [
+        "business",
+        "forged",
+        "403",
+        "405",
+        "429",
+        "503",
+        "parse",
+        "offline"
+      ],
+      "fallback": [
+        "503",
+        "offline"
+      ],
+      "catalog": 40
+    }
+  },
+  "historicalPhases": [
+    "aged",
+    "withdrawn",
+    "conflict",
+    "oneSide",
+    "restored"
+  ],
+  "historicalScreens": 2,
+  "matrix": {
+    "pathCount": 66,
+    "affectedFields": 205,
+    "cardsWithAffectedFields": 18,
+    "restored": {
+      "ok": 79,
+      "ok-null": 6,
+      "missing": 120
+    },
+    "notifications": 0,
+    "writes": 0,
+    "distinctPathsWithFields": 21
+  }
+}

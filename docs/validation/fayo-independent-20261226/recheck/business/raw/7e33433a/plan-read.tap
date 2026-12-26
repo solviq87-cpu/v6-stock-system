@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: scoped plan detail requires the original delivery, trigger and matching observation
+ok 1 - scoped plan detail requires the original delivery, trigger and matching observation
+  ---
+  duration_ms: 5.724065
+  type: 'test'
+  ...
+# Subtest: plan detail cross-checks current and historical clocks, context and precheck state
+ok 2 - plan detail cross-checks current and historical clocks, context and precheck state
+  ---
+  duration_ms: 1.082398
+  type: 'test'
+  ...
+# Subtest: F23.3 read-only notice revalidates the exact original quote at publication, including the 15s boundary
+ok 3 - F23.3 read-only notice revalidates the exact original quote at publication, including the 15s boundary
+  ---
+  duration_ms: 18.204995
+  type: 'test'
+  ...
+# Subtest: F23.3 read begun before lunch cannot revive an old review in the afternoon even with a new valid quote
+ok 4 - F23.3 read begun before lunch cannot revive an old review in the afternoon even with a new valid quote
+  ---
+  duration_ms: 1.707937
+  type: 'test'
+  ...
+# Subtest: F23.2 original notice path freezes the actual observed prefix and excludes later prices
+ok 5 - F23.2 original notice path freezes the actual observed prefix and excludes later prices
+  ---
+  duration_ms: 3.584189
+  type: 'test'
+  ...
+# Subtest: F23.2 high sampled price followed by a breakdown is not support; same-timestamp conflicts fail closed
+ok 6 - F23.2 high sampled price followed by a breakdown is not support; same-timestamp conflicts fail closed
+  ---
+  duration_ms: 9.59303
+  type: 'test'
+  ...
+# Subtest: F23.2 separate sources, sessions and different frozen decisions never add to the original path
+ok 7 - F23.2 separate sources, sessions and different frozen decisions never add to the original path
+  ---
+  duration_ms: 1.158859
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 228.057008

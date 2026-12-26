@@ -1,0 +1,1237 @@
+{
+ "scope": "Late SZSE A-share daily ex-right/ex-dividend notice comparison only. Not evidence of when any party first knew. A missing notice never by itself proves corporate-action absence.",
+ "calendar": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+ "days": 60,
+ "first": "2026-09-28",
+ "last": "2026-12-25",
+ "totals": {
+  "noticeRows": 6826,
+  "identicalRows": 0,
+  "aShareRows": 324,
+  "aShareCodes": 324,
+  "extraLines": 0,
+  "changed": 322,
+  "changedWithNotice": 321,
+  "changedWithoutNotice": 1,
+  "unchangedWithNotice": 3,
+  "noPreviousInWindow": 0,
+  "notInCurrent": 0,
+  "haltedWithNotice": 0,
+  "notComparableName": 0
+ },
+ "events": "b6e896d31063618c358758d0eaa5696527ed8e2670adb621f62188b5f9c1ba04",
+ "types": {
+  "分红转增派息除权除息日": 324
+ },
+ "unexplained": [
+  [
+   "2026-12-14",
+   "000972",
+   "*ST中基",
+   358,
+   341
+  ]
+ ],
+ "receipts": [
+  {
+   "day": "2026-09-28",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-09-28&sjzlparent=7",
+     "requestAt": "2026-12-26T13:15:18.257+00:00",
+     "receivedAt": "2026-12-26T13:15:20.836+00:00",
+     "sha256": "0bd92edf36e8bf0eb2915195a98f42e788e659d0e2b426f2cac1c6a746c79454",
+     "size": 2819
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-09-28&sjzlparent=7",
+     "requestAt": "2026-12-26T13:15:28.842+00:00",
+     "receivedAt": "2026-12-26T13:15:31.332+00:00",
+     "sha256": "207c3220fbba08ed4aadc0321af04794bdc65bc0fc37684fccaf1f7caef46c4e",
+     "size": 15328,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-09-29",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-09-29&sjzlparent=7",
+     "requestAt": "2026-12-26T13:15:39.332+00:00",
+     "receivedAt": "2026-12-26T13:15:39.629+00:00",
+     "sha256": "82d16f592cc545244e121ac8ea5aceac7bb95ee63c3006f62629964981332b59",
+     "size": 2897
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-09-29&sjzlparent=7",
+     "requestAt": "2026-12-26T13:15:47.631+00:00",
+     "receivedAt": "2026-12-26T13:15:48.423+00:00",
+     "sha256": "7278cac851b02d093f87e8ef246ad3c013b1535dbdb3b17b0a9f23400d2379df",
+     "size": 5516,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-09-30",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-09-30&sjzlparent=7",
+     "requestAt": "2026-12-26T13:15:56.427+00:00",
+     "receivedAt": "2026-12-26T13:15:56.886+00:00",
+     "sha256": "26c2f78b35ad47421495bbe5dd1c1daa0a50c42e47e2974ea0d249010c4929ea",
+     "size": 2949
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-09-30&sjzlparent=7",
+     "requestAt": "2026-12-26T13:16:04.894+00:00",
+     "receivedAt": "2026-12-26T13:16:07.457+00:00",
+     "sha256": "5769201003c338f7ab4d662c77bd806f5d37ede298d4be6cd259238db6bb8561",
+     "size": 6002,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-08",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-08&sjzlparent=7",
+     "requestAt": "2026-12-26T13:16:15.457+00:00",
+     "receivedAt": "2026-12-26T13:16:15.933+00:00",
+     "sha256": "0591340969a73e6174880c5a50426dc886a0e649354266e993e4461dccce5633",
+     "size": 2842
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-08&sjzlparent=7",
+     "requestAt": "2026-12-26T13:16:23.937+00:00",
+     "receivedAt": "2026-12-26T13:16:24.460+00:00",
+     "sha256": "86f67cb848989deb8d8e3e9f47871ab7a693f9a3e0bce4787dd1b12067323a1f",
+     "size": 8262,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-09",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-09&sjzlparent=7",
+     "requestAt": "2026-12-26T13:16:32.465+00:00",
+     "receivedAt": "2026-12-26T13:16:32.968+00:00",
+     "sha256": "90f9a5948453547333210de27f8435de7e6f3bf82d6d3cf3988bdfcbb0420aca",
+     "size": 2840
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-09&sjzlparent=7",
+     "requestAt": "2026-12-26T13:16:40.972+00:00",
+     "receivedAt": "2026-12-26T13:16:41.251+00:00",
+     "sha256": "96d312bc7be9b3facc6866dd181398554841fff7dfcd77f561f68642cfb4185d",
+     "size": 5452,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-12",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-12&sjzlparent=7",
+     "requestAt": "2026-12-26T13:16:49.256+00:00",
+     "receivedAt": "2026-12-26T13:16:50.004+00:00",
+     "sha256": "0674e5ddbf3e4b6fcf902767f9fd972a3e2e69b235c9ecf36ee25346c7bdbaee",
+     "size": 2859
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-12&sjzlparent=7",
+     "requestAt": "2026-12-26T13:16:58.006+00:00",
+     "receivedAt": "2026-12-26T13:16:58.276+00:00",
+     "sha256": "b526d99109f016890a3fb4fca94c672ce752df358751a6a43187e88856f58532",
+     "size": 7004,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-13",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-13&sjzlparent=7",
+     "requestAt": "2026-12-26T13:17:06.276+00:00",
+     "receivedAt": "2026-12-26T13:17:06.575+00:00",
+     "sha256": "26ff11a09c6a52015f7bb901e7b08761df0b2524ed55bc6a8eda7685c5075716",
+     "size": 2837
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-13&sjzlparent=7",
+     "requestAt": "2026-12-26T13:17:14.576+00:00",
+     "receivedAt": "2026-12-26T13:17:15.067+00:00",
+     "sha256": "34b7f055f120953b4da8032cb04803ed5547cbc065ed1e85046c3de5e46f5ace",
+     "size": 4835,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-14",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-14&sjzlparent=7",
+     "requestAt": "2026-12-26T13:17:23.073+00:00",
+     "receivedAt": "2026-12-26T13:17:23.346+00:00",
+     "sha256": "017e0bc1214b1cdc3f4e9a983c019707161d3c1bc3b20d5062561715f660ac5b",
+     "size": 2957
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-14&sjzlparent=7",
+     "requestAt": "2026-12-26T13:17:31.348+00:00",
+     "receivedAt": "2026-12-26T13:17:35.530+00:00",
+     "sha256": "870c9c51322d4c4c23e0a82df4ae5b13062cecaefffa931a40e0d04d68927e4b",
+     "size": 5196,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-15",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-15&sjzlparent=7",
+     "requestAt": "2026-12-26T13:17:43.531+00:00",
+     "receivedAt": "2026-12-26T13:17:46.196+00:00",
+     "sha256": "5c16da49df61c6952d7acd120d5dbd6b0e43e2b5973207352c7c004aa38dc697",
+     "size": 2800
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-15&sjzlparent=7",
+     "requestAt": "2026-12-26T13:17:54.197+00:00",
+     "receivedAt": "2026-12-26T13:17:58.681+00:00",
+     "sha256": "7da821b1c4e1fa4382e0bb9495f0fb2770daebb48024f0d8801f097eafe7eb69",
+     "size": 4896,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-16",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-16&sjzlparent=7",
+     "requestAt": "2026-12-26T13:18:06.710+00:00",
+     "receivedAt": "2026-12-26T13:18:08.484+00:00",
+     "sha256": "d2b46aa96caf07dfdb4a751144b4df1848bba04a3965aea0fd903e03faa15dfe",
+     "size": 2983
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-16&sjzlparent=7",
+     "requestAt": "2026-12-26T13:18:16.485+00:00",
+     "receivedAt": "2026-12-26T13:18:18.940+00:00",
+     "sha256": "ab633ec89bf692ce05f693afe1415df0ab2becec6caf0d93ca7f566d432a80e9",
+     "size": 5285,
+     "firstPageEncodedSpaces": 1
+    }
+   ]
+  },
+  {
+   "day": "2026-10-19",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-19&sjzlparent=7",
+     "requestAt": "2026-12-26T13:18:26.940+00:00",
+     "receivedAt": "2026-12-26T13:18:31.228+00:00",
+     "sha256": "6e9ea57276deafe88bd732ca061d03fde3744f15d8c636f6b9bb2e8351f4a257",
+     "size": 2899
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-19&sjzlparent=7",
+     "requestAt": "2026-12-26T13:18:39.229+00:00",
+     "receivedAt": "2026-12-26T13:18:41.613+00:00",
+     "sha256": "f3022a6f3a3e80fc4df862d36ca1179f7acaecd095a5071e7c56db4fa2978d89",
+     "size": 8201,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-20",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-20&sjzlparent=7",
+     "requestAt": "2026-12-26T13:18:49.614+00:00",
+     "receivedAt": "2026-12-26T13:18:51.609+00:00",
+     "sha256": "7500bd419c04b7540aba40492a3255d2a32664b739cafd472c28787d7c9e1a50",
+     "size": 2902
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-20&sjzlparent=7",
+     "requestAt": "2026-12-26T13:18:59.610+00:00",
+     "receivedAt": "2026-12-26T13:19:02.244+00:00",
+     "sha256": "14ddf9d3cc12e0c9d0e302fc5e2e82bbdf6439931462aafef0de945894b4ebbf",
+     "size": 6213,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-21",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-21&sjzlparent=7",
+     "requestAt": "2026-12-26T13:19:10.246+00:00",
+     "receivedAt": "2026-12-26T13:19:10.892+00:00",
+     "sha256": "dac9098de3a095418016e777e311135d1d68d4810bc578d0eaad1c79fed4763e",
+     "size": 2861
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-21&sjzlparent=7",
+     "requestAt": "2026-12-26T13:19:18.893+00:00",
+     "receivedAt": "2026-12-26T13:19:19.585+00:00",
+     "sha256": "258c8883909ecf8c6955481155901057f8dba93771d3bb0d5cf264d3a51e06bf",
+     "size": 5926,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-22",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-22&sjzlparent=7",
+     "requestAt": "2026-12-26T13:19:27.588+00:00",
+     "receivedAt": "2026-12-26T13:19:27.864+00:00",
+     "sha256": "173d79913b58e545adca9cadd695b13eebc9f1e2f8909e2f127cf493a21509ea",
+     "size": 2975
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-22&sjzlparent=7",
+     "requestAt": "2026-12-26T13:19:35.866+00:00",
+     "receivedAt": "2026-12-26T13:19:38.015+00:00",
+     "sha256": "5c9ce9bf4ab525fd86672bfa56aae2a22fc560d1856a53bd84e918d3e9a6c866",
+     "size": 5150,
+     "firstPageEncodedSpaces": 1
+    }
+   ]
+  },
+  {
+   "day": "2026-10-23",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-23&sjzlparent=7",
+     "requestAt": "2026-12-26T13:19:46.017+00:00",
+     "receivedAt": "2026-12-26T13:19:48.493+00:00",
+     "sha256": "530e4349caff7dd67d49db0d7a6b9a28c4aba8ccb8f5aabbf2f39fc32b1dd93e",
+     "size": 2981
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-23&sjzlparent=7",
+     "requestAt": "2026-12-26T13:19:56.495+00:00",
+     "receivedAt": "2026-12-26T13:19:56.773+00:00",
+     "sha256": "46d8163d5cece3d2eff5bfc17ead4cdec882223a2899aaeded427a0f8cd3019e",
+     "size": 6081,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-26",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-26&sjzlparent=7",
+     "requestAt": "2026-12-26T13:20:04.775+00:00",
+     "receivedAt": "2026-12-26T13:20:05.311+00:00",
+     "sha256": "afe80ab422dbf8cdeae99779a342989a586ce3d5378dc8eee79a4973e04e41a9",
+     "size": 2802
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-26&sjzlparent=7",
+     "requestAt": "2026-12-26T13:20:13.312+00:00",
+     "receivedAt": "2026-12-26T13:20:13.848+00:00",
+     "sha256": "5c560c60bdf5a32a0bba82574f921811f5bb111818e06a86ff310baf2140fb98",
+     "size": 11121,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-27",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-27&sjzlparent=7",
+     "requestAt": "2026-12-26T13:20:21.853+00:00",
+     "receivedAt": "2026-12-26T13:20:24.072+00:00",
+     "sha256": "f13d52dbf387c6218a4c68ab0d9b985f0896ef0d15842fb14ab51f44ce760bb8",
+     "size": 2804
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-27&sjzlparent=7",
+     "requestAt": "2026-12-26T13:20:32.083+00:00",
+     "receivedAt": "2026-12-26T13:20:32.544+00:00",
+     "sha256": "d147fb90fa9fe2727887a7983e5338051cbfcce534ca526707b50e1b370b4a56",
+     "size": 7037,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-28",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-28&sjzlparent=7",
+     "requestAt": "2026-12-26T13:20:40.546+00:00",
+     "receivedAt": "2026-12-26T13:20:41.021+00:00",
+     "sha256": "2885762a490a8598d1bc87186f01a2c4495de4a85414789bf5dae365f9872dd7",
+     "size": 2782
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-28&sjzlparent=7",
+     "requestAt": "2026-12-26T13:20:49.022+00:00",
+     "receivedAt": "2026-12-26T13:20:49.555+00:00",
+     "sha256": "92fe00254236b848aae5156af68b81fba985da8266fb36a52e1f3d0c2ae151c4",
+     "size": 6794,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-29",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-29&sjzlparent=7",
+     "requestAt": "2026-12-26T13:20:57.556+00:00",
+     "receivedAt": "2026-12-26T13:20:57.819+00:00",
+     "sha256": "12bd51d8cac77929e8d62ddbb5c981da98b20b79bbc1926c0e321ed276364e81",
+     "size": 2802
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-29&sjzlparent=7",
+     "requestAt": "2026-12-26T13:21:05.866+00:00",
+     "receivedAt": "2026-12-26T13:21:06.364+00:00",
+     "sha256": "69bd5381b3dca10a81420c716d06698f8bd9f9eb8f7b96bf5646e1a799c00e13",
+     "size": 6673,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-10-30",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-30&sjzlparent=7",
+     "requestAt": "2026-12-26T13:21:14.364+00:00",
+     "receivedAt": "2026-12-26T13:21:14.665+00:00",
+     "sha256": "f570db4af03c2f2bb9905a6e61f8c7e66c5a8705ad7b1ff73a53619f91064101",
+     "size": 2880
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-10-30&sjzlparent=7",
+     "requestAt": "2026-12-26T13:21:22.670+00:00",
+     "receivedAt": "2026-12-26T13:21:22.971+00:00",
+     "sha256": "d7a0bbbcbcb29ffa286d157487dd57d65f9e71954daa8499a4174e4df014c08f",
+     "size": 5754,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-02&sjzlparent=7",
+     "requestAt": "2026-12-26T13:21:30.972+00:00",
+     "receivedAt": "2026-12-26T13:21:31.285+00:00",
+     "sha256": "1c05fb086baa6c43e5faeab9ee6d1973c52536ec3c093c1cfe8d96caac8897c6",
+     "size": 2799
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-02&sjzlparent=7",
+     "requestAt": "2026-12-26T13:21:39.286+00:00",
+     "receivedAt": "2026-12-26T13:21:39.587+00:00",
+     "sha256": "5be67cdda4ef7b6381c8db0455e10578ac77f30f4734fe4a468f59907a92f83f",
+     "size": 9400,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-03",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-03&sjzlparent=7",
+     "requestAt": "2026-12-26T13:21:47.591+00:00",
+     "receivedAt": "2026-12-26T13:21:49.817+00:00",
+     "sha256": "a52daa84f35b67cd754ab61576d4d5ca05b455d2a0c292a5fda4fa70e5e725db",
+     "size": 2822
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-03&sjzlparent=7",
+     "requestAt": "2026-12-26T13:21:57.819+00:00",
+     "receivedAt": "2026-12-26T13:22:01.436+00:00",
+     "sha256": "aafa1fc549e4c0ed8d02c9a447663c5ceee58f19fa74c49b9f12be4e0f0c81a3",
+     "size": 4354,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-04",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-04&sjzlparent=7",
+     "requestAt": "2026-12-26T13:22:09.437+00:00",
+     "receivedAt": "2026-12-26T13:22:09.951+00:00",
+     "sha256": "26d1f334d9a39abe99b4da1ae48c7033334075be54ae4c53cad7d275f997c1d6",
+     "size": 2870
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-04&sjzlparent=7",
+     "requestAt": "2026-12-26T13:22:17.954+00:00",
+     "receivedAt": "2026-12-26T13:22:18.260+00:00",
+     "sha256": "def6f3d2f0b6b3a1204bd794e50c062e0dbae734b22156851d0e9d5499689575",
+     "size": 4944,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-05",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-05&sjzlparent=7",
+     "requestAt": "2026-12-26T13:22:26.262+00:00",
+     "receivedAt": "2026-12-26T13:22:26.737+00:00",
+     "sha256": "ce566715a7c6bb32e491aa34a0e0277ed22d7a9ff501a7bf6cc652c3da9bc90a",
+     "size": 2840
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-05&sjzlparent=7",
+     "requestAt": "2026-12-26T13:22:34.741+00:00",
+     "receivedAt": "2026-12-26T13:22:35.033+00:00",
+     "sha256": "03438c2219e063e71765eb0b2ba943f09785c5e8aaa2ae9a9e388c4197c50f65",
+     "size": 4494,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-06",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-06&sjzlparent=7",
+     "requestAt": "2026-12-26T13:22:43.035+00:00",
+     "receivedAt": "2026-12-26T13:22:43.339+00:00",
+     "sha256": "19228f74d2385bde5acb0f454b62afce05b2e4fbb3aa64cbb0931bbbed6069f3",
+     "size": 2937
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-06&sjzlparent=7",
+     "requestAt": "2026-12-26T13:22:51.345+00:00",
+     "receivedAt": "2026-12-26T13:22:51.636+00:00",
+     "sha256": "9910b9cebc028df89f314f1b00abebfcb2b869d80a0d874513e52cd6294d6a58",
+     "size": 4870,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-09",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-09&sjzlparent=7",
+     "requestAt": "2026-12-26T13:22:59.640+00:00",
+     "receivedAt": "2026-12-26T13:22:59.940+00:00",
+     "sha256": "af229976b90d3eeac5ac2f0b4ca6dbafd460d135d85f0be4bdcf011468e1edcc",
+     "size": 2822
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-09&sjzlparent=7",
+     "requestAt": "2026-12-26T13:23:07.942+00:00",
+     "receivedAt": "2026-12-26T13:23:08.404+00:00",
+     "sha256": "d989954fdecf766486eef1d5ac33484ac2a76d70f741e96e9116c3de70a6e0f4",
+     "size": 6494,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-10",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-10&sjzlparent=7",
+     "requestAt": "2026-12-26T13:23:16.408+00:00",
+     "receivedAt": "2026-12-26T13:23:16.911+00:00",
+     "sha256": "2f0110c532e4853ca9cff11cca9a28206600da3422fc660b95c06c7f2a4f5e62",
+     "size": 2840
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-10&sjzlparent=7",
+     "requestAt": "2026-12-26T13:23:24.918+00:00",
+     "receivedAt": "2026-12-26T13:23:25.660+00:00",
+     "sha256": "a0e8ba11ae237db442d6be64a4c02b9df8600ffa1af3e249675a6cfca0e17711",
+     "size": 5203,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-11",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-11&sjzlparent=7",
+     "requestAt": "2026-12-26T13:23:33.666+00:00",
+     "receivedAt": "2026-12-26T13:23:34.141+00:00",
+     "sha256": "4bfee0c9e1ca70a810ce7022f356104f23176e9c13a101f6632d4c71d9c6854e",
+     "size": 2865
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-11&sjzlparent=7",
+     "requestAt": "2026-12-26T13:23:42.148+00:00",
+     "receivedAt": "2026-12-26T13:23:42.656+00:00",
+     "sha256": "a320bbd6fce11d7406ac42eba7d010ac2c00985b6e118fe8ddb44d9cf740730a",
+     "size": 5212,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-12",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-12&sjzlparent=7",
+     "requestAt": "2026-12-26T13:23:50.659+00:00",
+     "receivedAt": "2026-12-26T13:23:51.131+00:00",
+     "sha256": "43194e6763237ce6ce39c5f60302819124c0f9b572347edb8a897b242e81b051",
+     "size": 2780
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-12&sjzlparent=7",
+     "requestAt": "2026-12-26T13:23:59.133+00:00",
+     "receivedAt": "2026-12-26T13:23:59.432+00:00",
+     "sha256": "52e70ab8fd5693e5b8a24f535f09bcc29ce607d51cb32bc26192b1bd9d33627d",
+     "size": 5094,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-13",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-13&sjzlparent=7",
+     "requestAt": "2026-12-26T13:24:07.434+00:00",
+     "receivedAt": "2026-12-26T13:24:07.898+00:00",
+     "sha256": "da266d14b160ab62b61f67b67b3588df335eafe52156bddef0d62d952ec88479",
+     "size": 2842
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-13&sjzlparent=7",
+     "requestAt": "2026-12-26T13:24:15.899+00:00",
+     "receivedAt": "2026-12-26T13:24:16.595+00:00",
+     "sha256": "9361d5445b926cec312d6fc67adadfec5bb2ada2a5faca691ab68dc17a1ffa49",
+     "size": 6447,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-16",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-16&sjzlparent=7",
+     "requestAt": "2026-12-26T13:24:24.596+00:00",
+     "receivedAt": "2026-12-26T13:24:25.086+00:00",
+     "sha256": "59135829f8b745f669781df383182feac3e612b21e55c1a19271250888bb5e69",
+     "size": 2782
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-16&sjzlparent=7",
+     "requestAt": "2026-12-26T13:24:33.089+00:00",
+     "receivedAt": "2026-12-26T13:24:33.377+00:00",
+     "sha256": "bfe5e8f85ff5c4ed126c13b9fcd9a062acd8b4fa5042dd73297f4bc98a6dd04c",
+     "size": 7022,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-17",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-17&sjzlparent=7",
+     "requestAt": "2026-12-26T13:24:41.381+00:00",
+     "receivedAt": "2026-12-26T13:24:42.319+00:00",
+     "sha256": "8c50df1b122d374dd14c7e0ae98754a8dc5d91b8dfb5d0bd14cdd9057eb97c92",
+     "size": 2800
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-17&sjzlparent=7",
+     "requestAt": "2026-12-26T13:24:50.324+00:00",
+     "receivedAt": "2026-12-26T13:24:50.795+00:00",
+     "sha256": "8c9e2a7b2b09a314ea85a015e5adbd77935686ef7d709b0e9c85e7fa6ecb2eae",
+     "size": 5563,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-18",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-18&sjzlparent=7",
+     "requestAt": "2026-12-26T13:24:58.798+00:00",
+     "receivedAt": "2026-12-26T13:24:59.528+00:00",
+     "sha256": "0a9bcc67448e89c281f4c8f8464ebde37b641fd0b78ba86f2b0e0e517e84d879",
+     "size": 2796
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-18&sjzlparent=7",
+     "requestAt": "2026-12-26T13:25:07.531+00:00",
+     "receivedAt": "2026-12-26T13:25:08.247+00:00",
+     "sha256": "9f90e5ae68177155894ba491ff0d9ae54f9c2840c76e9270d9c6cf35ba89d5bf",
+     "size": 5296,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-19",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-19&sjzlparent=7",
+     "requestAt": "2026-12-26T13:25:16.251+00:00",
+     "receivedAt": "2026-12-26T13:25:17.001+00:00",
+     "sha256": "1ae6a98aa152898255d7e636013137c4c8252037637043627f4a0a4e1e57146f",
+     "size": 2802
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-19&sjzlparent=7",
+     "requestAt": "2026-12-26T13:25:25.002+00:00",
+     "receivedAt": "2026-12-26T13:25:25.484+00:00",
+     "sha256": "7d463f14c7ce7939f23657c78d79550351fd905c64369460a29b7e5797084d9d",
+     "size": 6653,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-20",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-20&sjzlparent=7",
+     "requestAt": "2026-12-26T13:25:33.491+00:00",
+     "receivedAt": "2026-12-26T13:25:37.653+00:00",
+     "sha256": "95bded959e84017f6c9b2a207e8253cd1aabcfc9cd421df2eb1ac89b072eedd0",
+     "size": 2880
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-20&sjzlparent=7",
+     "requestAt": "2026-12-26T13:25:45.657+00:00",
+     "receivedAt": "2026-12-26T13:25:50.101+00:00",
+     "sha256": "ee88f2706e0fe02863bb858d1dea6fd82941938ece6d32dfb78775acb19b5bc7",
+     "size": 4890,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-23",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-23&sjzlparent=7",
+     "requestAt": "2026-12-26T13:25:58.107+00:00",
+     "receivedAt": "2026-12-26T13:25:58.870+00:00",
+     "sha256": "231851b028d443c3c0961560e87a2ab76d67242d22d87a894ce350d51742735a",
+     "size": 2831
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-23&sjzlparent=7",
+     "requestAt": "2026-12-26T13:26:06.872+00:00",
+     "receivedAt": "2026-12-26T13:26:07.642+00:00",
+     "sha256": "9943c612096264a3d06f7fc62fe2c5cfa98136dc323ccfc3a2da5eaa136e8fd6",
+     "size": 10433,
+     "firstPageEncodedSpaces": 1
+    }
+   ]
+  },
+  {
+   "day": "2026-11-24",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-24&sjzlparent=7",
+     "requestAt": "2026-12-26T13:26:15.643+00:00",
+     "receivedAt": "2026-12-26T13:26:16.344+00:00",
+     "sha256": "b2b94200894f545dd4d32b2e019cec9c970ee27f8a6dd5f10b82eb6a9827dcac",
+     "size": 2804
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-24&sjzlparent=7",
+     "requestAt": "2026-12-26T13:26:24.346+00:00",
+     "receivedAt": "2026-12-26T13:26:26.771+00:00",
+     "sha256": "c20b88d4cd10c505abdde7f1d7d1aa3bf083821c8358e62bb6a4523ca2fda1dd",
+     "size": 6080,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-25",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-25&sjzlparent=7",
+     "requestAt": "2026-12-26T13:26:34.773+00:00",
+     "receivedAt": "2026-12-26T13:26:35.252+00:00",
+     "sha256": "51b5ffbe13ee47243187e8d120831c1b6a900ae52329c1927f69a52a362e228d",
+     "size": 2976
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-25&sjzlparent=7",
+     "requestAt": "2026-12-26T13:26:43.253+00:00",
+     "receivedAt": "2026-12-26T13:26:43.739+00:00",
+     "sha256": "6599ab145e73d5299156f1fb6c319de1ce0711d20b602346e509f5fb919e340e",
+     "size": 6639,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-26",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-26&sjzlparent=7",
+     "requestAt": "2026-12-26T13:26:51.747+00:00",
+     "receivedAt": "2026-12-26T13:26:52.387+00:00",
+     "sha256": "1e2ff7ee8d60fbc6edcc3834dc2017a2682ba31cb2eba7661bc3bc76b601515a",
+     "size": 2870
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-26&sjzlparent=7",
+     "requestAt": "2026-12-26T13:27:00.390+00:00",
+     "receivedAt": "2026-12-26T13:27:00.852+00:00",
+     "sha256": "59cbff8fc17efaba596c8e52736eedb78b6e37b2b14f529602ea32ed7ea381cd",
+     "size": 6983,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-11-27",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-27&sjzlparent=7",
+     "requestAt": "2026-12-26T13:27:08.852+00:00",
+     "receivedAt": "2026-12-26T13:27:09.394+00:00",
+     "sha256": "2402ec0c2a77684c3e6b73c6055db4b4183f2765ab79615f0e6eb85a06844a1a",
+     "size": 2871
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-27&sjzlparent=7",
+     "requestAt": "2026-12-26T13:27:17.403+00:00",
+     "receivedAt": "2026-12-26T13:27:18.116+00:00",
+     "sha256": "c2c3155250abd97064ef44c579fecadf6809c1b94002b808e5e6df84a1f6d463",
+     "size": 6764,
+     "firstPageEncodedSpaces": 1
+    }
+   ]
+  },
+  {
+   "day": "2026-11-30",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-30&sjzlparent=7",
+     "requestAt": "2026-12-26T13:27:26.119+00:00",
+     "receivedAt": "2026-12-26T13:27:27.063+00:00",
+     "sha256": "8054a7b4cd9a5b979bf7f44ccb452dff88f5233856da7063b57eae73a4094c69",
+     "size": 2842
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-11-30&sjzlparent=7",
+     "requestAt": "2026-12-26T13:27:35.065+00:00",
+     "receivedAt": "2026-12-26T13:27:35.590+00:00",
+     "sha256": "03bd8cdedd9af130849eb7667021c6e7981aaf0c7bc9029768ef8a6da22eeb15",
+     "size": 13454,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-01",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-01&sjzlparent=7",
+     "requestAt": "2026-12-26T13:27:43.597+00:00",
+     "receivedAt": "2026-12-26T13:27:43.906+00:00",
+     "sha256": "b5786c958e97b22e88c346466b27bdd08b964ed45a076f897969e04e5d71e3de",
+     "size": 2851
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-01&sjzlparent=7",
+     "requestAt": "2026-12-26T13:27:51.910+00:00",
+     "receivedAt": "2026-12-26T13:27:52.840+00:00",
+     "sha256": "3e1eb60f1079223b0d981e2ef2968b1d428cb097e061c3b841174473a7a5044d",
+     "size": 8748,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-02",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-02&sjzlparent=7",
+     "requestAt": "2026-12-26T13:28:00.841+00:00",
+     "receivedAt": "2026-12-26T13:28:01.119+00:00",
+     "sha256": "6f2ab8c02fe87d0c404a1df1ca3f8b6cc8ff203a3ce5f7d68feb87cb282b3683",
+     "size": 2797
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-02&sjzlparent=7",
+     "requestAt": "2026-12-26T13:28:09.120+00:00",
+     "receivedAt": "2026-12-26T13:28:09.418+00:00",
+     "sha256": "de74284d2223c32a4e6b2788739995592b01e2b289d797cd308268ebd2a6e35b",
+     "size": 4721,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-03",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-03&sjzlparent=7",
+     "requestAt": "2026-12-26T13:28:17.419+00:00",
+     "receivedAt": "2026-12-26T13:28:17.697+00:00",
+     "sha256": "38cfdd995151ba299447f513f751c9aabfb8a3d7780d5c2ab25416f03ae8e12f",
+     "size": 2782
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-03&sjzlparent=7",
+     "requestAt": "2026-12-26T13:28:25.700+00:00",
+     "receivedAt": "2026-12-26T13:28:25.979+00:00",
+     "sha256": "4cf638961f9f8084e4db1a3abcb395facfa81e6444f67bd5dff6b7f31622b9cf",
+     "size": 5667,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-04",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-04&sjzlparent=7",
+     "requestAt": "2026-12-26T13:28:33.993+00:00",
+     "receivedAt": "2026-12-26T13:28:36.242+00:00",
+     "sha256": "ccd4d34af898bb8a0cedd8f450a70890c6a56018dfcc0f2935ff9ed1e1ddc7aa",
+     "size": 2803
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-04&sjzlparent=7",
+     "requestAt": "2026-12-26T13:28:44.244+00:00",
+     "receivedAt": "2026-12-26T13:28:44.692+00:00",
+     "sha256": "3fd17f7be3f266b64bd0bc3c43149ae7de423fbed33101f91c416068ea62ec00",
+     "size": 4701,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-07",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-07&sjzlparent=7",
+     "requestAt": "2026-12-26T13:28:52.693+00:00",
+     "receivedAt": "2026-12-26T13:28:52.980+00:00",
+     "sha256": "b29a4194a43a5988bbdcface8570b0c9ed2d40794ac1b767404b19b3b3706f5a",
+     "size": 2803
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-07&sjzlparent=7",
+     "requestAt": "2026-12-26T13:29:00.981+00:00",
+     "receivedAt": "2026-12-26T13:29:01.585+00:00",
+     "sha256": "5da3b07618453ac34333cbf77ec7466ed98a914df67b18a215594d79032a80d1",
+     "size": 5973,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-08",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-08&sjzlparent=7",
+     "requestAt": "2026-12-26T13:29:09.587+00:00",
+     "receivedAt": "2026-12-26T13:29:09.869+00:00",
+     "sha256": "89d1cf682df0ddb54676a4ff38a7ce2024b0a429f848514b7882da4b8f3ef66a",
+     "size": 2883
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-08&sjzlparent=7",
+     "requestAt": "2026-12-26T13:29:17.871+00:00",
+     "receivedAt": "2026-12-26T13:29:18.155+00:00",
+     "sha256": "f5d8ba9ee4d999565fb72732a4e59852a267d354aa3a46f3fc35ac2afa5119e3",
+     "size": 5013,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-09",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-09&sjzlparent=7",
+     "requestAt": "2026-12-26T13:29:26.156+00:00",
+     "receivedAt": "2026-12-26T13:29:26.443+00:00",
+     "sha256": "8f60649345683d23eb8e4c04c634165257e23640d8f79d3333298007bbf1c124",
+     "size": 2860
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-09&sjzlparent=7",
+     "requestAt": "2026-12-26T13:29:34.445+00:00",
+     "receivedAt": "2026-12-26T13:29:39.527+00:00",
+     "sha256": "8a70cfb23f2a11d4132f56294b9eae93b72c383336b0be4a671e590ef4e20d6f",
+     "size": 5616,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-10",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-10&sjzlparent=7",
+     "requestAt": "2026-12-26T13:29:47.531+00:00",
+     "receivedAt": "2026-12-26T13:29:48.248+00:00",
+     "sha256": "d8d5e328cc27a193c0a55b5612914bfa0f9ab340be6a9b52de90261bc1f7c698",
+     "size": 2849
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-10&sjzlparent=7",
+     "requestAt": "2026-12-26T13:29:56.251+00:00",
+     "receivedAt": "2026-12-26T13:30:00.558+00:00",
+     "sha256": "a84abecdfd05a3fa8dc43f18ecd1482710a4eef9adac9f50d3d81d9cacfe6255",
+     "size": 5740,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-11",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-11&sjzlparent=7",
+     "requestAt": "2026-12-26T13:30:08.559+00:00",
+     "receivedAt": "2026-12-26T13:30:11.506+00:00",
+     "sha256": "1666c5dfc7c1c544c819e65a943ff7533efe2ecae7642cd8585cf77bc7dfdb3c",
+     "size": 2847
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-11&sjzlparent=7",
+     "requestAt": "2026-12-26T13:30:19.509+00:00",
+     "receivedAt": "2026-12-26T13:30:20.535+00:00",
+     "sha256": "f36bdebb79634be4bfbd4b641def964cdfbe2528b81ccca8c60ef1b1c27f07de",
+     "size": 5714,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-14",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-14&sjzlparent=7",
+     "requestAt": "2026-12-26T13:30:28.536+00:00",
+     "receivedAt": "2026-12-26T13:30:30.933+00:00",
+     "sha256": "330631393b737baaa6afa1d439ae1fb39b548507fcd8a3e6cfbf8aa09a2208d5",
+     "size": 2806
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-14&sjzlparent=7",
+     "requestAt": "2026-12-26T13:30:38.938+00:00",
+     "receivedAt": "2026-12-26T13:30:41.344+00:00",
+     "sha256": "ae10f34b594ac96a14c8151b2a858bc231e3499167bcd7a4b58dd6bb14000dfe",
+     "size": 7535,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-15",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-15&sjzlparent=7",
+     "requestAt": "2026-12-26T13:30:49.345+00:00",
+     "receivedAt": "2026-12-26T13:30:49.630+00:00",
+     "sha256": "a90f4d312f915e0a18fbdd246c289173f29194a4f48cf18aeeb356ee7221c34c",
+     "size": 2824
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-15&sjzlparent=7",
+     "requestAt": "2026-12-26T13:30:57.632+00:00",
+     "receivedAt": "2026-12-26T13:30:58.930+00:00",
+     "sha256": "5ba4535298c99d6da22fdbb3a9c16b90fc398de2b6c54ed37f1d8422390fa269",
+     "size": 5193,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-16",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-16&sjzlparent=7",
+     "requestAt": "2026-12-26T13:31:06.932+00:00",
+     "receivedAt": "2026-12-26T13:31:07.722+00:00",
+     "sha256": "ee535cfa8599444c0c498b582fc870bb7c9b1dfd093adb10cc443737901c2f40",
+     "size": 2876
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-16&sjzlparent=7",
+     "requestAt": "2026-12-26T13:31:15.723+00:00",
+     "receivedAt": "2026-12-26T13:31:16.449+00:00",
+     "sha256": "f3e56475bb08e96f995d49e48aeac649cd181bb75d0382b153385962a32448d6",
+     "size": 5459,
+     "firstPageEncodedSpaces": 1
+    }
+   ]
+  },
+  {
+   "day": "2026-12-17",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-17&sjzlparent=7",
+     "requestAt": "2026-12-26T13:31:24.451+00:00",
+     "receivedAt": "2026-12-26T13:31:24.751+00:00",
+     "sha256": "0f3fe827700170c4aa3beabed967799a28878411515ba1277ab011916b3295cb",
+     "size": 2860
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-17&sjzlparent=7",
+     "requestAt": "2026-12-26T13:31:32.754+00:00",
+     "receivedAt": "2026-12-26T13:31:34.738+00:00",
+     "sha256": "aff0221dd46ec9bbaacc823bd2e277ca13b0905b70328b3f14342185dcb3db99",
+     "size": 5527,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-18",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-18&sjzlparent=7",
+     "requestAt": "2026-12-26T13:31:42.742+00:00",
+     "receivedAt": "2026-12-26T13:31:45.479+00:00",
+     "sha256": "5fbde8f277e688dca1b19f78f6d2d0d720a0164f907e2fc7e056e4f2d1c44c3f",
+     "size": 2860
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-18&sjzlparent=7",
+     "requestAt": "2026-12-26T13:31:53.486+00:00",
+     "receivedAt": "2026-12-26T13:31:53.777+00:00",
+     "sha256": "bbac93aa513250e749972441ed5fa72475260f6ba16d494257378dd4cf839034",
+     "size": 5363,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-21",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-21&sjzlparent=7",
+     "requestAt": "2026-12-26T13:32:01.779+00:00",
+     "receivedAt": "2026-12-26T13:32:02.244+00:00",
+     "sha256": "0d69aedc570f0438389572189dfbeb45f9ba207fafaa24f7aeb9b420d318b4ef",
+     "size": 2802
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-21&sjzlparent=7",
+     "requestAt": "2026-12-26T13:32:10.245+00:00",
+     "receivedAt": "2026-12-26T13:32:10.548+00:00",
+     "sha256": "4d29b4aa5b0652bd19fcffc78d6d2aa007ff8727001c6edb1381de1028b2e6eb",
+     "size": 8894,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-22",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-22&sjzlparent=7",
+     "requestAt": "2026-12-26T13:04:30.150+00:00",
+     "receivedAt": "2026-12-26T13:04:31.483+00:00",
+     "sha256": "8006f65b6de1705308078a0f4c86d5e047e2af2b0fa4939cfc5b530645124f9d",
+     "size": 2827
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-22&sjzlparent=7",
+     "requestAt": "2026-12-26T13:04:35.488+00:00",
+     "receivedAt": "2026-12-26T13:04:35.996+00:00",
+     "sha256": "497e40f15687d56d0afbace0885b9fec41a06a7eb12b9c3f57c8ea510f0b8ad7",
+     "size": 5432,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-23",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-23&sjzlparent=7",
+     "requestAt": "2026-12-26T13:04:02.295+00:00",
+     "receivedAt": "2026-12-26T13:04:02.835+00:00",
+     "sha256": "2fb4d1f457ad77868adf09c6c9c247e70f491cdb3963c6eaa2c4088f919e8cb6",
+     "size": 2884
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-23&sjzlparent=7",
+     "requestAt": "2026-12-26T13:04:16.466+00:00",
+     "receivedAt": "2026-12-26T13:04:16.950+00:00",
+     "sha256": "4bc1d41aed51359ea680c8999e77b57c3afaeaabef841c91873d10fe74ae86bc",
+     "size": 4888,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-24",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-24&sjzlparent=7",
+     "requestAt": "2026-12-26T13:04:39.998+00:00",
+     "receivedAt": "2026-12-26T13:04:40.293+00:00",
+     "sha256": "2ecf8ee578e3416ee3748036c8a0c3fb8d19f548d75d48227a9f60ca428a14a3",
+     "size": 2781
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-24&sjzlparent=7",
+     "requestAt": "2026-12-26T13:04:44.294+00:00",
+     "receivedAt": "2026-12-26T13:04:44.586+00:00",
+     "sha256": "cbbf313b94174e897c1be0e1740b6b7ddc8ba3f6e5c79d48921be323dd144db3",
+     "size": 5946,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  },
+  {
+   "day": "2026-12-25",
+   "sources": [
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-25&sjzlparent=7",
+     "requestAt": "2026-12-26T13:04:48.587+00:00",
+     "receivedAt": "2026-12-26T13:04:49.042+00:00",
+     "sha256": "1f63e25c1125c33be8f63dd4fec14b66a38769cc1bb36851f72cc4cfebf69837",
+     "size": 2820
+    },
+    {
+     "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-25&sjzlparent=7",
+     "requestAt": "2026-12-26T13:04:53.043+00:00",
+     "receivedAt": "2026-12-26T13:04:53.338+00:00",
+     "sha256": "eb9dba5e42b483a4b78240707067348fd2778491d79b1ed18f7afcc2397613bc",
+     "size": 5475,
+     "firstPageEncodedSpaces": 0
+    }
+   ]
+  }
+ ]
+}

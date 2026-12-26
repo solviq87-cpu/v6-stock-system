@@ -1,0 +1,231 @@
+{
+  "scope": "Existing 22-file WB evidence only. Never a complete or production CI claim. Browser fixtures use one artificial owner-width session each. Original negative outcomes, date limitations and empties retained.",
+  "observations": [
+    {
+      "version": "7e33433a",
+      "width": 390,
+      "receipt": "4f660846893e4082d4465f78cd250f3a0d22520667b3354c3db2f18304d30451",
+      "directoryItems": 40,
+      "directoryHash": "ad9b6b01164052f97e24f74571dfbb825cf895ad01a8e62b953f6aa3e29c81b3",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "liveRoutesObserved": 5,
+      "routeFieldHash": "c027c8a8eeb1e39ed3ea49c4d1b92747ed90059a242d0b88025fd7ed64605adb",
+      "cardsHash": "4204d704c06b9c47e07bad5730b8d1e20e94fbfdde1793002da3167321796d51",
+      "errorsHash": "a658ed350c45de0a5096f6a2db29599486a6639c2db19b2ebf1be731bb0e4f1f"
+    },
+    {
+      "version": "7e33433a",
+      "width": 1440,
+      "receipt": "641463f93745bdb5aa39b31ef12b82852f0119502655b653a00fb2f3ab1a4f7a",
+      "directoryItems": 40,
+      "directoryHash": "ad9b6b01164052f97e24f74571dfbb825cf895ad01a8e62b953f6aa3e29c81b3",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "liveRoutesObserved": 5,
+      "routeFieldHash": "c027c8a8eeb1e39ed3ea49c4d1b92747ed90059a242d0b88025fd7ed64605adb",
+      "cardsHash": "4204d704c06b9c47e07bad5730b8d1e20e94fbfdde1793002da3167321796d51",
+      "errorsHash": "a658ed350c45de0a5096f6a2db29599486a6639c2db19b2ebf1be731bb0e4f1f"
+    },
+    {
+      "version": "362a0802",
+      "width": 390,
+      "receipt": "b796167b4936bfb35d0fefb5a22af4f5a485c47015b72c38850ea597bcb4dced",
+      "directoryItems": 40,
+      "directoryHash": "ad9b6b01164052f97e24f74571dfbb825cf895ad01a8e62b953f6aa3e29c81b3",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "liveRoutesObserved": 5,
+      "routeFieldHash": "c027c8a8eeb1e39ed3ea49c4d1b92747ed90059a242d0b88025fd7ed64605adb",
+      "cardsHash": "4204d704c06b9c47e07bad5730b8d1e20e94fbfdde1793002da3167321796d51",
+      "errorsHash": "a658ed350c45de0a5096f6a2db29599486a6639c2db19b2ebf1be731bb0e4f1f"
+    },
+    {
+      "version": "362a0802",
+      "width": 1440,
+      "receipt": "36ccb560ed7da97a0fb66dad19e972a39b485d10cc86bc7f79acda613f51c931",
+      "directoryItems": 40,
+      "directoryHash": "ad9b6b01164052f97e24f74571dfbb825cf895ad01a8e62b953f6aa3e29c81b3",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "liveRoutesObserved": 5,
+      "routeFieldHash": "c027c8a8eeb1e39ed3ea49c4d1b92747ed90059a242d0b88025fd7ed64605adb",
+      "cardsHash": "4204d704c06b9c47e07bad5730b8d1e20e94fbfdde1793002da3167321796d51",
+      "errorsHash": "a658ed350c45de0a5096f6a2db29599486a6639c2db19b2ebf1be731bb0e4f1f"
+    },
+    {
+      "version": "b530f8bf",
+      "width": 390,
+      "receipt": "30f294878665bd84173f854c6bc1e9996dc9aebdee0a5fb877c1cf9f75e916c0",
+      "directoryItems": 40,
+      "directoryHash": "ad9b6b01164052f97e24f74571dfbb825cf895ad01a8e62b953f6aa3e29c81b3",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "liveRoutesObserved": 5,
+      "routeFieldHash": "c027c8a8eeb1e39ed3ea49c4d1b92747ed90059a242d0b88025fd7ed64605adb",
+      "cardsHash": "4204d704c06b9c47e07bad5730b8d1e20e94fbfdde1793002da3167321796d51",
+      "errorsHash": "a658ed350c45de0a5096f6a2db29599486a6639c2db19b2ebf1be731bb0e4f1f"
+    },
+    {
+      "version": "b530f8bf",
+      "width": 1440,
+      "receipt": "59f01615ffba66fbf6a34643654ca76c2d9ad347af40029b1a99cd2e62ecf567",
+      "directoryItems": 40,
+      "directoryHash": "ad9b6b01164052f97e24f74571dfbb825cf895ad01a8e62b953f6aa3e29c81b3",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "liveRoutesObserved": 5,
+      "routeFieldHash": "c027c8a8eeb1e39ed3ea49c4d1b92747ed90059a242d0b88025fd7ed64605adb",
+      "cardsHash": "4204d704c06b9c47e07bad5730b8d1e20e94fbfdde1793002da3167321796d51",
+      "errorsHash": "a658ed350c45de0a5096f6a2db29599486a6639c2db19b2ebf1be731bb0e4f1f"
+    },
+    {
+      "version": "3e29ad44",
+      "width": 390,
+      "receipt": "126dda0df9ed5624ad6b1184a2c9b9a3aaaa927a88b18e7e903b20a33506e67a",
+      "directoryItems": 40,
+      "directoryHash": "ad9b6b01164052f97e24f74571dfbb825cf895ad01a8e62b953f6aa3e29c81b3",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "liveRoutesObserved": 5,
+      "routeFieldHash": "c027c8a8eeb1e39ed3ea49c4d1b92747ed90059a242d0b88025fd7ed64605adb",
+      "cardsHash": "4204d704c06b9c47e07bad5730b8d1e20e94fbfdde1793002da3167321796d51",
+      "errorsHash": "a658ed350c45de0a5096f6a2db29599486a6639c2db19b2ebf1be731bb0e4f1f"
+    },
+    {
+      "version": "3e29ad44",
+      "width": 1440,
+      "receipt": "f7edf51555915a2559b4cc2c6423c18d8fe8c8dcfa57ec9f88090e63e41aa08a",
+      "directoryItems": 40,
+      "directoryHash": "ad9b6b01164052f97e24f74571dfbb825cf895ad01a8e62b953f6aa3e29c81b3",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "liveRoutesObserved": 5,
+      "routeFieldHash": "c027c8a8eeb1e39ed3ea49c4d1b92747ed90059a242d0b88025fd7ed64605adb",
+      "cardsHash": "4204d704c06b9c47e07bad5730b8d1e20e94fbfdde1793002da3167321796d51",
+      "errorsHash": "a658ed350c45de0a5096f6a2db29599486a6639c2db19b2ebf1be731bb0e4f1f"
+    }
+  ],
+  "ci": [
+    {
+      "version": "7e33433a",
+      "source": "artifacts-7e33433a.json",
+      "receiptsSHA256": "9a78f7ad62cf2ff7a1c75909180f12dbad2a78ec02fb6cf233a2b8a47f8d06d3",
+      "artifact": 17913069556,
+      "archiveSHA256": "1d981f7b2bc9ac3f279f3adfe25d89fcbff8091552846393472004ac972e55d0",
+      "run": 51951427864,
+      "files": 22,
+      "totals": {
+        "tests": 203,
+        "pass": 203,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "apiGroups": 12,
+      "strategyPools": 15
+    },
+    {
+      "version": "362a0802",
+      "source": "artifacts-362a0802.json",
+      "receiptsSHA256": "a4b25750bf03a00c2d88d0f1fcb5f4c3922d91466f8c4c57cfb3a8f7f30afa77",
+      "artifact": 17914770008,
+      "archiveSHA256": "dc9349bf630dbd83cc42217f1cb6bebbf9bb2dd3a4e1dcd49af94f9bf30f8934",
+      "run": 51953704635,
+      "files": 22,
+      "totals": {
+        "tests": 203,
+        "pass": 203,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "apiGroups": 12,
+      "strategyPools": 15
+    },
+    {
+      "version": "b530f8bf",
+      "source": "artifacts-b530f8bf.json",
+      "receiptsSHA256": "7e44f2620cee12102d6bf6ab9df4dc3a1cfa2da6f370826b0b45b4bc48feab45",
+      "artifact": 17915260068,
+      "archiveSHA256": "b26cd528ad91404e6f13a7c06f95f6f292a7e6ac179031d0fd3844c3814593c0",
+      "run": 51954828265,
+      "files": 22,
+      "totals": {
+        "tests": 203,
+        "pass": 203,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "apiGroups": 12,
+      "strategyPools": 15
+    },
+    {
+      "version": "3e29ad44",
+      "source": "artifacts-3e29ad44.json",
+      "receiptsSHA256": "ed692f0d3cd35e17f074e1bb9edcfb15dad06434fcc1f7348806c60fb80de466",
+      "artifact": 17915695553,
+      "archiveSHA256": "bbccf5fee9dd30af803f178eb25338090cc94615a533bf47a20723f69033725f",
+      "run": 51956350702,
+      "files": 22,
+      "totals": {
+        "tests": 203,
+        "pass": 203,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "apiGroups": 12,
+      "strategyPools": 15
+    }
+  ],
+  "additionalScope": {
+    "fromVersion": "b530f8bf",
+    "toVersion": "3e29ad44",
+    "openRowsChanged": [
+      "FN082"
+    ],
+    "unalteredMatchLines": 19,
+    "matchLineDigest": "5c1e2dccf0a33ad5d9dad8e6d1c44f9b00f3f03916ef3a1a233ce5c49998aac6",
+    "filesChanged": [
+      "V6_BO/public/nova/tianshu.html",
+      "V6_BO/public/nova/phoenix-card-readouts.mjs",
+      "V6_BO/public/sw.js"
+    ]
+  },
+  "comparison": {
+    "directoryHash": 1,
+    "routeFieldHash": 1,
+    "cardsHash": 1,
+    "errorsHash": 1
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "sha": "b530f8bff3eb035a2b66cfce49c9f37b3671746a",
+  "code": "patch",
+  "node": "v24.22.3",
+  "scope": "Native regression tests with original generated fixtures. Two documented noncandidate fault modes run in subprocess memory only. Controller uses simulated process exits and replayed targeted TAP. No fetch/build/deployment or full-suite claim.",
+  "files": {
+    "deploy/windows-host/safe-updater.js": "32b380aaa7b3178c4986cd10784b962f3090797dad0ef84a3e8e37a14f884690",
+    "docs/validation/digital-twin-20261211/version-regression-probe.cjs": "83013d00606468d9713420717cfabf12c3be7753c1e4fdcff6a4aeac3c024c25",
+    "scripts/run-full-regression.sh": "557bfff7f51da1962469819fa2dc2ac8997014dfc4701f95f663e6d798e6401a",
+    "package.json": "b51aae3bc8d2af4eb85918a479e05f017c928aedd4a2bb554fd45f1900b92828",
+    "scripts/verify-tap-completeness.js": "3e6c8f200e3cd14046c61d20ff824134ceb863d013f9290212044d66f839704a",
+    "tests/dtl-version-regression-probe.test.js": "4da0cf4d37af413008f60a7636498aabfb10b59866b429e57da08fa60a72b0dc",
+    "tests/strategy-pack-regression.test.js": "8fc1a2d23c655ee03c31ee7635f7c3f42ed15cd2e1810cfab8dca1b5048468b8",
+    "src/strategy/universe-scanner.js": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+    "myrules.js": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+    "tests/full-server-isolated-smoke.js": "2cbf0fec8604055ac781f825c17e9f96b46545316d489ad8c614268060f4e86d",
+    "tests/wb129-eight-api-groups.test.mjs": "0de6f619d8cfb41331438b8da73054e5850eafb815011886d428adc4ee763a81",
+    "server.js": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+    "public/nova/tianshu.html": "b1549b9b89ad017d73cd0adce77f5c74693e7ba10368dcb099301dc0d44c384d"
+  },
+  "tests": [
+    {
+      "name": "normal",
+      "fault": "none",
+      "exit": 0,
+      "checks": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "refused": false,
+      "digest": "4b66c52333c0455ca4123a95f28691e4f82e1fa6135bc26e563ab260dad44599",
+      "diagnostics": [
+        {
+          "caseId": "normal",
+          "inputFingerprint": "fb941fb3bf5a9f7799f4c600c8dcdd3c6547875aafc371cb57de93a6b8a18809",
+          "implementation": {
+            "path": "V6_BO/src/strategy/universe-scanner.js",
+            "diskSha256": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+            "loadedSha256": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+            "syntheticFault": "none",
+            "noncandidate": false
+          },
+          "total": 100
+        },
+        {
+          "caseId": "strategy",
+          "inputFingerprint": "81f13c68d9cb2f6a17840e6ebe1e7d89f6921ac094207b4c4fa76d8560da6aab",
+          "implementation": {
+            "path": "V6_BO/myrules.js",
+            "diskSha256": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+            "loadedSha256": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+            "syntheticFault": "none",
+            "noncandidate": false
+          },
+          "passes": 100
+        }
+      ]
+    },
+    {
+      "name": "scan",
+      "fault": "scan-range",
+      "exit": 1,
+      "checks": 2,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "refused": true,
+      "digest": "2940d1efab23e97ef0883df107a3993e5c6270525b48b2758c3bb335aed354f5",
+      "diagnostics": [
+        {
+          "caseId": "normal",
+          "inputFingerprint": "fb941fb3bf5a9f7799f4c600c8dcdd3c6547875aafc371cb57de93a6b8a18809",
+          "implementation": {
+            "path": "V6_BO/src/strategy/universe-scanner.js",
+            "diskSha256": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+            "loadedSha256": "c0fc958d767fa6a95206d51cdcdeaf02d7271560223f94102b2d19b5ab77f901",
+            "syntheticFault": "scan-range",
+            "noncandidate": true
+          },
+          "total": 99
+        }
+      ],
+      "failure": "SCAN_RANGE_REDUCED"
+    },
+    {
+      "name": "strategy",
+      "fault": "strategy-loss",
+      "exit": 1,
+      "checks": 2,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "refused": true,
+      "digest": "abb003cbf27af5b0decd9289d6b0db2e4d36ccb9df78ccd9075ed53795b2a903",
+      "diagnostics": [
+        {
+          "caseId": "strategy",
+          "inputFingerprint": "81f13c68d9cb2f6a17840e6ebe1e7d89f6921ac094207b4c4fa76d8560da6aab",
+          "implementation": {
+            "path": "V6_BO/myrules.js",
+            "diskSha256": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+            "loadedSha256": "9e8f7aefa90f7531fce4c8089562a4a955b86e1d26209a261f345d639ac42f7b",
+            "syntheticFault": "strategy-loss",
+            "noncandidate": true
+          },
+          "passes": 0
+        }
+      ],
+      "failure": "STRATEGY_PASS_COHORT_LOST"
+    },
+    {
+      "name": "restored",
+      "fault": "none",
+      "exit": 0,
+      "checks": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "refused": false,
+      "digest": "1cf393534b3c90f58e8c4af7a095a12481adbfe559aeac674115f9f7ac4659f2",
+      "diagnostics": [
+        {
+          "caseId": "normal",
+          "inputFingerprint": "fb941fb3bf5a9f7799f4c600c8dcdd3c6547875aafc371cb57de93a6b8a18809",
+          "implementation": {
+            "path": "V6_BO/src/strategy/universe-scanner.js",
+            "diskSha256": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+            "loadedSha256": "6d7a105cc4f69d38f2a9cea9bebb6a70649d1d3f0e0950e5e260617c7236e1b6",
+            "syntheticFault": "none",
+            "noncandidate": false
+          },
+          "total": 100
+        },
+        {
+          "caseId": "strategy",
+          "inputFingerprint": "81f13c68d9cb2f6a17840e6ebe1e7d89f6921ac094207b4c4fa76d8560da6aab",
+          "implementation": {
+            "path": "V6_BO/myrules.js",
+            "diskSha256": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+            "loadedSha256": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+            "syntheticFault": "none",
+            "noncandidate": false
+          },
+          "passes": 100
+        }
+      ]
+    },
+    {
+      "name": "scoring",
+      "fault": "none",
+      "exit": 0,
+      "checks": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "refused": false,
+      "digest": "610b379c373ca88646e4a6fbba63420cf5d0bf88cbad69cec09be92ea0a9b0b0",
+      "diagnostics": []
+    }
+  ],
+  "guard": [
+    {
+      "name": "check",
+      "calls": [
+        "check"
+      ],
+      "result": "candidate-check-failed"
+    },
+    {
+      "name": "scan",
+      "calls": [
+        "check",
+        "test"
+      ],
+      "result": "candidate-tests-failed"
+    },
+    {
+      "name": "strategy",
+      "calls": [
+        "check",
+        "test"
+      ],
+      "result": "candidate-tests-failed"
+    },
+    {
+      "name": "missing",
+      "calls": [
+        "check",
+        "test"
+      ],
+      "result": "candidate-test-evidence-missing"
+    },
+    {
+      "name": "failedSummary",
+      "calls": [
+        "check",
+        "test"
+      ],
+      "result": "candidate-test-evidence-missing"
+    },
+    {
+      "name": "http",
+      "calls": [
+        "check",
+        "test",
+        "http"
+      ],
+      "result": "candidate-http-permissions-smoke-failed"
+    },
+    {
+      "name": "dirty",
+      "calls": [
+        "check",
+        "test",
+        "http",
+        "diff"
+      ],
+      "result": "candidate-source-modified-by-tests"
+    },
+    {
+      "name": "passUntilPackage",
+      "calls": [
+        "check",
+        "test",
+        "http",
+        "diff",
+        "packaging-blocked"
+      ],
+      "result": "candidate-package-build-failed"
+    }
+  ],
+  "deployments": 0
+}

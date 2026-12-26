@@ -1,0 +1,250 @@
+{
+  "before": {
+    "wrapper": "06db70230bca58c276672f081ea9bf7d34b0787169c8ea59ac2551cfa9451dd2",
+    "reviewer": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+    "prices": 614,
+    "correct": 614,
+    "outcome": {
+      "observed": 614,
+      "insufficient-real-sessions": 46,
+      "no-next-session": 15
+    },
+    "overlap": 36,
+    "overlapStatus": [
+      "observed"
+    ],
+    "overlapEvidence": [
+      "declared-no-action"
+    ],
+    "examples": [
+      {
+        "h": 3,
+        "day": "2026-07-31",
+        "status": "observed",
+        "basis": "declared-no-action",
+        "attributionPct": 4.075201,
+        "rawOnly": null
+      },
+      {
+        "h": 5,
+        "day": "2026-08-04",
+        "status": "observed",
+        "basis": "declared-no-action",
+        "attributionPct": -0.945447,
+        "rawOnly": null
+      },
+      {
+        "h": 10,
+        "day": "2026-08-11",
+        "status": "observed",
+        "basis": "declared-no-action",
+        "attributionPct": -2.064769,
+        "rawOnly": null
+      },
+      {
+        "h": 20,
+        "day": "2026-08-25",
+        "status": "observed",
+        "basis": "declared-no-action",
+        "attributionPct": -0.717235,
+        "rawOnly": null
+      }
+    ],
+    "engineChecks": {
+      "observed": 1635
+    },
+    "engineCheckOverlap": 69,
+    "engineCheckOverlapsSample": [
+      {
+        "symbol": "600000",
+        "signal": "2026-07-15",
+        "target": "2026-07-20",
+        "h": 3,
+        "status": "observed",
+        "basis": "declared-no-action"
+      },
+      {
+        "symbol": "600000",
+        "signal": "2026-07-13",
+        "target": "2026-07-20",
+        "h": 5,
+        "status": "observed",
+        "basis": "declared-no-action"
+      },
+      {
+        "symbol": "600000",
+        "signal": "2026-07-06",
+        "target": "2026-07-20",
+        "h": 10,
+        "status": "observed",
+        "basis": "declared-no-action"
+      },
+      {
+        "symbol": "600000",
+        "signal": "2026-06-22",
+        "target": "2026-07-20",
+        "h": 20,
+        "status": "observed",
+        "basis": "declared-no-action"
+      }
+    ],
+    "controls": [
+      {
+        "artificialState": "missing",
+        "status": "observed",
+        "action": "declared-no-action",
+        "changePct": 3.075418,
+        "rawChangePct": null
+      },
+      {
+        "artificialState": "explicitFalse",
+        "status": "observed",
+        "action": "declared-no-action",
+        "changePct": 3.075418,
+        "rawChangePct": null
+      },
+      {
+        "artificialState": "falseWithoutClock",
+        "status": "observed",
+        "action": "declared-no-action",
+        "changePct": 3.075418,
+        "rawChangePct": null
+      },
+      {
+        "artificialState": "afterClose",
+        "status": "observed",
+        "action": "declared-no-action",
+        "changePct": 3.075418,
+        "rawChangePct": null
+      },
+      {
+        "artificialState": "event",
+        "status": "incomplete-action-refused"
+      }
+    ]
+  },
+  "after": {
+    "wrapper": "9c09efb48b48775cdca76a5640ad2b7b7dc8c6374b9a9afaa5face2471ee155f",
+    "reviewer": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+    "prices": 614,
+    "correct": 614,
+    "outcome": {
+      "corporate-action-unknown": 614,
+      "insufficient-real-sessions": 46,
+      "no-next-session": 15
+    },
+    "overlap": 36,
+    "overlapStatus": [
+      "corporate-action-unknown"
+    ],
+    "overlapEvidence": [
+      "unknown"
+    ],
+    "examples": [
+      {
+        "h": 3,
+        "day": "2026-07-31",
+        "status": "corporate-action-unknown",
+        "basis": "unknown",
+        "attributionPct": null,
+        "rawOnly": 4.075201
+      },
+      {
+        "h": 5,
+        "day": "2026-08-04",
+        "status": "corporate-action-unknown",
+        "basis": "unknown",
+        "attributionPct": null,
+        "rawOnly": -0.945447
+      },
+      {
+        "h": 10,
+        "day": "2026-08-11",
+        "status": "corporate-action-unknown",
+        "basis": "unknown",
+        "attributionPct": null,
+        "rawOnly": -2.064769
+      },
+      {
+        "h": 20,
+        "day": "2026-08-25",
+        "status": "corporate-action-unknown",
+        "basis": "unknown",
+        "attributionPct": null,
+        "rawOnly": -0.717235
+      }
+    ],
+    "engineChecks": {
+      "corporate-action-unknown": 1635
+    },
+    "engineCheckOverlap": 69,
+    "engineCheckOverlapsSample": [
+      {
+        "symbol": "600000",
+        "signal": "2026-07-15",
+        "target": "2026-07-20",
+        "h": 3,
+        "status": "corporate-action-unknown",
+        "basis": "unknown"
+      },
+      {
+        "symbol": "600000",
+        "signal": "2026-07-13",
+        "target": "2026-07-20",
+        "h": 5,
+        "status": "corporate-action-unknown",
+        "basis": "unknown"
+      },
+      {
+        "symbol": "600000",
+        "signal": "2026-07-06",
+        "target": "2026-07-20",
+        "h": 10,
+        "status": "corporate-action-unknown",
+        "basis": "unknown"
+      },
+      {
+        "symbol": "600000",
+        "signal": "2026-06-22",
+        "target": "2026-07-20",
+        "h": 20,
+        "status": "corporate-action-unknown",
+        "basis": "unknown"
+      }
+    ],
+    "controls": [
+      {
+        "artificialState": "missing",
+        "status": "corporate-action-unknown",
+        "action": "unknown",
+        "changePct": null,
+        "rawChangePct": 3.075418
+      },
+      {
+        "artificialState": "explicitFalse",
+        "status": "observed",
+        "action": "declared-no-action",
+        "changePct": 3.075418,
+        "rawChangePct": 3.075418
+      },
+      {
+        "artificialState": "falseWithoutClock",
+        "status": "corporate-action-unknown",
+        "action": "unknown",
+        "changePct": null,
+        "rawChangePct": 3.075418
+      },
+      {
+        "artificialState": "afterClose",
+        "status": "corporate-action-unknown",
+        "action": "unknown",
+        "changePct": null,
+        "rawChangePct": 3.075418
+      },
+      {
+        "artificialState": "event",
+        "status": "incomplete-action-refused"
+      }
+    ]
+  }
+}

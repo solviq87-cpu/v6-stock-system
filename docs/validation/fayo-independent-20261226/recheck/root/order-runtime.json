@@ -1,0 +1,264 @@
+{
+ "head": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "node": "v22.23.4",
+ "asOf": "2026-12-26T13:52:47.908Z",
+ "scope": "Late receipt only. 18.a semantics and P1-B get the actual bar closes only. Price changes are not original Radar invalidations. No latency or trading evidence.",
+ "input": "37b51c061b189b5de6eeabe42778e109da1ec14b35c13d4809866c020bee5b18",
+ "modules": {
+  "public/nova/muse-semantics-mod060302.mjs": "580dc66010166f1497509b068a4a49e4db8ca283765590da4d5a34da45f5528a",
+  "public/nova/muse-p1b-handler-complete.mjs": "a72caa10d685ad44123252a4fe04caa580b7309c5ea65cb46965936f6dcc252c",
+  "public/nova/radar-card-check.mjs": "5059605a0e108939664d9b988f68c836fc96f7e280b1ba82dac1e28d831dd77b",
+  "src/core/observed-market-timing.js": "100aeef5e738f1af7955837c3b398667dcb4355a544390528e2c18a923c92d63"
+ },
+ "series": 19,
+ "matching": 6,
+ "notObservedAtCloses": 13,
+ "oppositeAtCloses": 0,
+ "controls": {
+  "lateArrival": 19,
+  "wrongStock": 19,
+  "futurePoint": 19,
+  "duplicateClock": 19,
+  "wrongType": 19,
+  "unknownProviderConflict": 19
+ },
+ "priceStateTransitions": {
+  "eventsWithState": 19,
+  "totalChanges": 29,
+  "totalReversals": 7
+ },
+ "segmentSummary": {
+  "eventAt->detectedAt": {
+   "count": 0,
+   "medianMs": null,
+   "maxMs": null
+  },
+  "detectedAt->dataUpdatedAt": {
+   "count": 0,
+   "medianMs": null,
+   "maxMs": null
+  },
+  "dataUpdatedAt->strategyRespondedAt": {
+   "count": 0,
+   "medianMs": null,
+   "maxMs": null
+  },
+  "strategyRespondedAt->notifiedAt": {
+   "count": 0,
+   "medianMs": null,
+   "maxMs": null
+  }
+ },
+ "signalFlipsVerified": 0,
+ "results": [
+  {
+   "day": "2026-09-30",
+   "symbol": "000011",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "floor-to-sky",
+   "match": true,
+   "departureObserved": true,
+   "signals": null
+  },
+  {
+   "day": "2026-10-12",
+   "symbol": "001300",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "sky-to-floor",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-10-15",
+   "symbol": "002058",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-10-19",
+   "symbol": "002134",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-10-19",
+   "symbol": "002343",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-10-22",
+   "symbol": "002388",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "sky-to-floor",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-10-23",
+   "symbol": "002724",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "floor-to-sky",
+   "match": true,
+   "departureObserved": true,
+   "signals": null
+  },
+  {
+   "day": "2026-11-04",
+   "symbol": "002029",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "sky-to-floor",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-11-05",
+   "symbol": "002088",
+   "scale": 15,
+   "observedCloses": 16,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-11-06",
+   "symbol": "002088",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "floor-to-sky",
+   "match": true,
+   "departureObserved": true,
+   "signals": null
+  },
+  {
+   "day": "2026-11-16",
+   "symbol": "001358",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-11-16",
+   "symbol": "002724",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "sky-to-floor",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-11-17",
+   "symbol": "002242",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-11-17",
+   "symbol": "002425",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "floor-to-sky",
+   "match": true,
+   "departureObserved": true,
+   "signals": null
+  },
+  {
+   "day": "2026-11-17",
+   "symbol": "002905",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "sky-to-floor",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-11-18",
+   "symbol": "002242",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "sky-to-floor",
+   "closePoints": "sky-to-floor",
+   "match": true,
+   "departureObserved": true,
+   "signals": null
+  },
+  {
+   "day": "2026-11-19",
+   "symbol": "002242",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-11-20",
+   "symbol": "002420",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "sky-to-floor",
+   "closePoints": "none",
+   "match": false,
+   "departureObserved": false,
+   "signals": null
+  },
+  {
+   "day": "2026-11-26",
+   "symbol": "002148",
+   "scale": 30,
+   "observedCloses": 8,
+   "intervalExtrema": "floor-to-sky",
+   "closePoints": "floor-to-sky",
+   "match": true,
+   "departureObserved": true,
+   "signals": null
+  }
+ ]
+}

@@ -1,0 +1,1191 @@
+{
+  "source": "WB122 archive, Tencent unadjusted trading-day line + corporate-action annotations, Sohu unadjusted daily and reported daily net change. All downloaded after historical cutoff.",
+  "symbols": [
+    {
+      "code": "600000",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 1
+    },
+    {
+      "code": "600004",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 1
+    },
+    {
+      "code": "600006",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 0
+    },
+    {
+      "code": "600007",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 1
+    },
+    {
+      "code": "600008",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 1
+    },
+    {
+      "code": "600009",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 2
+    },
+    {
+      "code": "600010",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 0
+    },
+    {
+      "code": "600011",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 1
+    },
+    {
+      "code": "600884",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 0
+    },
+    {
+      "code": "000586",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 0
+    },
+    {
+      "code": "600519",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 2
+    },
+    {
+      "code": "601318",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 2
+    },
+    {
+      "code": "600036",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 1
+    },
+    {
+      "code": "000001",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 2
+    },
+    {
+      "code": "000858",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 1
+    },
+    {
+      "code": "601899",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 2
+    },
+    {
+      "code": "000002",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 0
+    },
+    {
+      "code": "601988",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 2
+    },
+    {
+      "code": "600028",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 2
+    },
+    {
+      "code": "601857",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 2
+    },
+    {
+      "code": "600030",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 1
+    },
+    {
+      "code": "300750",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 2
+    },
+    {
+      "code": "688981",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 0
+    },
+    {
+      "code": "002594",
+      "wholeReportAllThree": 109,
+      "allTargetWindowsAllThree": 169,
+      "allFactorInputsTwo": 189,
+      "events": 1
+    }
+  ],
+  "receipts": [
+    {
+      "symbol": "600000",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600000,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:33.347421+00:00",
+      "knownAt": "2026-12-26T13:29:35.666316+00:00",
+      "bytes": 12727,
+      "sha256": "a65e8c4ddc3a5644a2410bbe932655a69b05709dcf191ca8ea98e0d96ee7c6c0"
+    },
+    {
+      "symbol": "600000",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600000&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:57.964371+00:00",
+      "knownAt": "2026-12-26T13:31:58.692053+00:00",
+      "bytes": 4392,
+      "sha256": "de77dedecd46b16d4de51ca9afa96fc97a2c102dfe8989acef75ec572eeb4e38"
+    },
+    {
+      "symbol": "600000",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600000&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:23.525262+00:00",
+      "knownAt": "2026-12-26T13:30:25.388298+00:00",
+      "bytes": 13792,
+      "sha256": "8c004661ccb57cd9ed0912722b800ce26b434830a36bc4e55b07b5c97a2f593c"
+    },
+    {
+      "symbol": "600004",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600004,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:36.767209+00:00",
+      "knownAt": "2026-12-26T13:29:39.253219+00:00",
+      "bytes": 12403,
+      "sha256": "3e6282f843923ae923adf01a4cd244e75ee2b7036444e0b89c45ec70ad62c8f8"
+    },
+    {
+      "symbol": "600004",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600004&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:59.793124+00:00",
+      "knownAt": "2026-12-26T13:32:00.274347+00:00",
+      "bytes": 4250,
+      "sha256": "3f7dd55ec28a08b3ff6ac9eaedc96351a74cff7ab69e895661908d60d40f6269"
+    },
+    {
+      "symbol": "600004",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600004&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:26.490129+00:00",
+      "knownAt": "2026-12-26T13:30:28.295342+00:00",
+      "bytes": 13327,
+      "sha256": "edb026b956df7b072724e3ab2058c9e2a77fdc765edee56cb89981fe0e61b26e"
+    },
+    {
+      "symbol": "600006",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600006,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:40.356315+00:00",
+      "knownAt": "2026-12-26T13:29:41.813873+00:00",
+      "bytes": 12358,
+      "sha256": "8739077e1463696d930466eb76b9b290aa0a4f609324d39d7f922beaed2eb860"
+    },
+    {
+      "symbol": "600006",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600006&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:01.379971+00:00",
+      "knownAt": "2026-12-26T13:32:02.084140+00:00",
+      "bytes": 4277,
+      "sha256": "737b5a86bbc1ae0abb2e857269c9995e4c2b9eb72b733337b3727355186b0e10"
+    },
+    {
+      "symbol": "600006",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600006&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:29.397000+00:00",
+      "knownAt": "2026-12-26T13:30:31.373288+00:00",
+      "bytes": 13381,
+      "sha256": "d1ba31951e900b86b9f2e20038194f91c71ddcbad7e8bff6869b5e78361c9ee5"
+    },
+    {
+      "symbol": "600007",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600007,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:42.916952+00:00",
+      "knownAt": "2026-12-26T13:29:44.260289+00:00",
+      "bytes": 13042,
+      "sha256": "1fb789988ea8966166350a3f7255637aea4b70ebc94840c3135733df080ea7ab"
+    },
+    {
+      "symbol": "600007",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600007&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:03.185270+00:00",
+      "knownAt": "2026-12-26T13:32:03.989425+00:00",
+      "bytes": 4402,
+      "sha256": "c253e2a5a01165615f8cc5d33437388f332beb15913e00237f53f6f67d41cb06"
+    },
+    {
+      "symbol": "600007",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600007&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:32.474395+00:00",
+      "knownAt": "2026-12-26T13:30:36.047320+00:00",
+      "bytes": 13748,
+      "sha256": "aa99fb419128125d43089b1142d49da7b19f1e0d2a5ab7e5dc2427f2b52ec6b9"
+    },
+    {
+      "symbol": "600008",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600008,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:45.378514+00:00",
+      "knownAt": "2026-12-26T13:29:46.199263+00:00",
+      "bytes": 12540,
+      "sha256": "e6c076c8fde3103c8dddc7c6d8f062352d53b12364f9cab43f4168bf40083646"
+    },
+    {
+      "symbol": "600008",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600008&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:05.090867+00:00",
+      "knownAt": "2026-12-26T13:32:05.484660+00:00",
+      "bytes": 4320,
+      "sha256": "fc48045c47592aa78c6ab5f7ff5c063812f180744af18fa5b2285efeb7aff9d4"
+    },
+    {
+      "symbol": "600008",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600008&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:37.148887+00:00",
+      "knownAt": "2026-12-26T13:30:38.597216+00:00",
+      "bytes": 13555,
+      "sha256": "4ec443fae3c96024bf71004f56ee80e3976c6c08fd404df99b50118bc4c0c782"
+    },
+    {
+      "symbol": "600009",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600009,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:47.303673+00:00",
+      "knownAt": "2026-12-26T13:29:50.542985+00:00",
+      "bytes": 13233,
+      "sha256": "04c1f6d8c491f7605d7f335ccf8c5cb19aa9006e88282c064ebb0e26c0bb2dbe"
+    },
+    {
+      "symbol": "600009",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600009&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:06.587174+00:00",
+      "knownAt": "2026-12-26T13:32:07.390985+00:00",
+      "bytes": 4491,
+      "sha256": "c693c56fa1cbde27c045ab46ddb584491bfe27eaf426ecc450d40982b5020052"
+    },
+    {
+      "symbol": "600009",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600009&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:39.701435+00:00",
+      "knownAt": "2026-12-26T13:30:40.153690+00:00",
+      "bytes": 14031,
+      "sha256": "ee862a4f8e06a41de1b3354c9ffee4bc06ae5232983e65cd7225be6129b2c19d"
+    },
+    {
+      "symbol": "600010",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600010,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:51.644688+00:00",
+      "knownAt": "2026-12-26T13:29:52.002683+00:00",
+      "bytes": 12643,
+      "sha256": "26654a6b9f496bf41afcd43a6861853c3baee97375dea44a59e4737cbe1b85a4"
+    },
+    {
+      "symbol": "600010",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600010&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:08.494168+00:00",
+      "knownAt": "2026-12-26T13:32:08.998060+00:00",
+      "bytes": 4432,
+      "sha256": "0553f19df31b30ce175ff80c93c405bbb62875e08ba928eb1a60dbb611cc80d4"
+    },
+    {
+      "symbol": "600010",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600010&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:41.254333+00:00",
+      "knownAt": "2026-12-26T13:30:42.507937+00:00",
+      "bytes": 13941,
+      "sha256": "58cd63ffec874584a9c1dcc43e690aaa1c364d2290067f96acfeeca38bc8375f"
+    },
+    {
+      "symbol": "600011",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600011,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:53.108944+00:00",
+      "knownAt": "2026-12-26T13:29:54.159378+00:00",
+      "bytes": 12593,
+      "sha256": "d3a341cf52a8c4e569e77be368f84c2bdc4e8f9cd7892020e315b3b9a42f88d3"
+    },
+    {
+      "symbol": "600011",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600011&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:10.099009+00:00",
+      "knownAt": "2026-12-26T13:32:10.780077+00:00",
+      "bytes": 4370,
+      "sha256": "2f1ca376ca52340d3947b32a8ca919a93e98a758151600418685b7abb0742845"
+    },
+    {
+      "symbol": "600011",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600011&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:43.609368+00:00",
+      "knownAt": "2026-12-26T13:30:44.817289+00:00",
+      "bytes": 13758,
+      "sha256": "3e213de183c7d72b5d8a4ee4c6875e4b16df8c4801b5f78ebbd63c71332cec70"
+    },
+    {
+      "symbol": "600884",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600884,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:55.264892+00:00",
+      "knownAt": "2026-12-26T13:29:56.560137+00:00",
+      "bytes": 13044,
+      "sha256": "4751b219c41834788f20ade04e87b62624ec43c7572006915371762d24e09360"
+    },
+    {
+      "symbol": "600884",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600884&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:11.881100+00:00",
+      "knownAt": "2026-12-26T13:32:12.385749+00:00",
+      "bytes": 4575,
+      "sha256": "896111d9e4e9823981c147e0e11a809d8850165c9ad29607cdd8fbcefb68fca5"
+    },
+    {
+      "symbol": "600884",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600884&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:45.918030+00:00",
+      "knownAt": "2026-12-26T13:30:47.345598+00:00",
+      "bytes": 14150,
+      "sha256": "64550403b8e66f688df34dd38b075d74bc4ecaf75bbfcf311b5ad350637fccfe"
+    },
+    {
+      "symbol": "000586",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000586,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:57.664432+00:00",
+      "knownAt": "2026-12-26T13:29:58.801999+00:00",
+      "bytes": 12890,
+      "sha256": "9f29e34ab205869e923f7e6aa8e4818af0f7324777ce968d60b95af5c8dd1952"
+    },
+    {
+      "symbol": "000586",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_000586&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:13.486538+00:00",
+      "knownAt": "2026-12-26T13:32:14.099337+00:00",
+      "bytes": 4528,
+      "sha256": "121be73a9c91499e0d8bfa137fe5e3480062b0de2d2a249c6d88ab8c51e409c4"
+    },
+    {
+      "symbol": "000586",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_000586&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:48.446534+00:00",
+      "knownAt": "2026-12-26T13:30:48.972793+00:00",
+      "bytes": 13732,
+      "sha256": "cec23542192582d64842440b8b83b5051523f387f5814d27a464f08787789ba8"
+    },
+    {
+      "symbol": "600519",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:15:30.419966+00:00",
+      "knownAt": "2026-12-26T13:15:32.574762+00:00",
+      "bytes": 14637,
+      "sha256": "fe09e52e8a06da849b4b475d92bcdd68293bac198a481f5b061739d4f9e456d6"
+    },
+    {
+      "symbol": "600519",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600519&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:15.201619+00:00",
+      "knownAt": "2026-12-26T13:32:15.746685+00:00",
+      "bytes": 4931,
+      "sha256": "de9067a22d22885f725b01dfb5fa521204275e12a14e97510459f68667831729"
+    },
+    {
+      "symbol": "600519",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600519&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:50.073733+00:00",
+      "knownAt": "2026-12-26T13:30:51.448324+00:00",
+      "bytes": 15297,
+      "sha256": "f5cd9b2273a6c5911858d496ec527f818d8f5ad396c275db371ac8fc53691200"
+    },
+    {
+      "symbol": "601318",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601318,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:29:59.904948+00:00",
+      "knownAt": "2026-12-26T13:30:00.452718+00:00",
+      "bytes": 13380,
+      "sha256": "615dd1ac9e8a392db3f75f25bf63d1dfb545c48d0dd6439cea00340bf6e6b5e7"
+    },
+    {
+      "symbol": "601318",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_601318&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:16.849109+00:00",
+      "knownAt": "2026-12-26T13:32:17.483414+00:00",
+      "bytes": 4579,
+      "sha256": "817420ea95bd023fa545252b108d046d81e5a4cda48b9b44d8ed5d16baa595b0"
+    },
+    {
+      "symbol": "601318",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_601318&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:52.549644+00:00",
+      "knownAt": "2026-12-26T13:30:53.784895+00:00",
+      "bytes": 14395,
+      "sha256": "9eba3a8ade48a4b1299504940bdcb827b36632d01d212738cc75a47365ea104a"
+    },
+    {
+      "symbol": "600036",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600036,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:01.554629+00:00",
+      "knownAt": "2026-12-26T13:30:01.848814+00:00",
+      "bytes": 13301,
+      "sha256": "acebc145c6ba3b5f625a67ef0935bb5059c9231ebe75a047b25c7d8681a54292"
+    },
+    {
+      "symbol": "600036",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600036&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:18.588298+00:00",
+      "knownAt": "2026-12-26T13:32:18.937187+00:00",
+      "bytes": 4571,
+      "sha256": "c56a073b851fe1757cd0ef2a5c905b885dfd6cf69deb8f17fe27bdd1121bdcbb"
+    },
+    {
+      "symbol": "600036",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600036&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:54.885776+00:00",
+      "knownAt": "2026-12-26T13:30:55.335110+00:00",
+      "bytes": 14406,
+      "sha256": "1c9b2143281c80e4703e8d463795046bdabbf2146b66d3442fe81068f57af587"
+    },
+    {
+      "symbol": "000001",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000001,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:02.953960+00:00",
+      "knownAt": "2026-12-26T13:30:05.090026+00:00",
+      "bytes": 13442,
+      "sha256": "07fc2d853eff20eb73f181a063860d681fe0e2e3fa155553d91f65242fa5272f"
+    },
+    {
+      "symbol": "000001",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_000001&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:20.040800+00:00",
+      "knownAt": "2026-12-26T13:32:20.587087+00:00",
+      "bytes": 4540,
+      "sha256": "3692b02ec78b69665aae75ceb25fa78f70e3b0a2759d5de50cdad274d3037745"
+    },
+    {
+      "symbol": "000001",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_000001&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:56.435761+00:00",
+      "knownAt": "2026-12-26T13:30:56.973350+00:00",
+      "bytes": 14432,
+      "sha256": "c8bdbedefe7acbd1d0dfa6ff54b30ec2195e183dbd6490873aad59828c516df4"
+    },
+    {
+      "symbol": "000858",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000858,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:06.192559+00:00",
+      "knownAt": "2026-12-26T13:30:06.576912+00:00",
+      "bytes": 13292,
+      "sha256": "bb79a42bac478cb0e2278a8fcedf2ac14aef8d12100c53cbb059eebb3fcbcff4"
+    },
+    {
+      "symbol": "000858",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_000858&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:21.687861+00:00",
+      "knownAt": "2026-12-26T13:32:22.403689+00:00",
+      "bytes": 4666,
+      "sha256": "52ee68b862fd6352284f608f85c21551f466022fda31d8e4509a9be42ff35a4c"
+    },
+    {
+      "symbol": "000858",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_000858&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:58.074369+00:00",
+      "knownAt": "2026-12-26T13:30:58.436649+00:00",
+      "bytes": 14356,
+      "sha256": "37e37945504162f799508441e6893f3029b765f635ca05d7d1f5747ebd083687"
+    },
+    {
+      "symbol": "601899",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601899,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:07.681076+00:00",
+      "knownAt": "2026-12-26T13:30:09.248748+00:00",
+      "bytes": 13536,
+      "sha256": "24ec38c73a915434f4c38dc29500ebbde19f22bb4d99e91fd42f20e815b0977f"
+    },
+    {
+      "symbol": "601899",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_601899&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:23.504870+00:00",
+      "knownAt": "2026-12-26T13:32:24.207531+00:00",
+      "bytes": 4631,
+      "sha256": "ec40f37dcc437d75c5833b1d6623fabd302329300898e7a7851a4a1eb7e2e3f4"
+    },
+    {
+      "symbol": "601899",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_601899&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:30:59.548004+00:00",
+      "knownAt": "2026-12-26T13:31:00.162641+00:00",
+      "bytes": 14630,
+      "sha256": "35020841ded34acc71403758a64c65661aa258d078412b30c654634b6e64d941"
+    },
+    {
+      "symbol": "000002",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz000002,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:10.351995+00:00",
+      "knownAt": "2026-12-26T13:30:10.879149+00:00",
+      "bytes": 12578,
+      "sha256": "eb65266a6ac8558f51a54fe71181d4e7de16d240e7c9ab311bee5ffa9f17e982"
+    },
+    {
+      "symbol": "000002",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_000002&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:25.311991+00:00",
+      "knownAt": "2026-12-26T13:32:26.018158+00:00",
+      "bytes": 4356,
+      "sha256": "6b916f2cdeef423950cffe977b34fd7c96771ef8b5023f28c2a19fe60017215f"
+    },
+    {
+      "symbol": "000002",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_000002&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:01.263735+00:00",
+      "knownAt": "2026-12-26T13:31:02.270820+00:00",
+      "bytes": 13909,
+      "sha256": "1de1c4e8440b9f0fb149ee7840515cf7f0e34421d3d6ccf05e460cd50caba860"
+    },
+    {
+      "symbol": "601988",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601988,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:11.984105+00:00",
+      "knownAt": "2026-12-26T13:30:12.772395+00:00",
+      "bytes": 12819,
+      "sha256": "ac59c8173dbc61c16929809511606a35d000935503488e70c204e2b37bcf5e92"
+    },
+    {
+      "symbol": "601988",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_601988&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:27.119321+00:00",
+      "knownAt": "2026-12-26T13:32:27.464866+00:00",
+      "bytes": 4396,
+      "sha256": "f383700315e703271e96fd0643e883ed3354e2ef517a3ff708ad35b3d97423d9"
+    },
+    {
+      "symbol": "601988",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_601988&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:03.372900+00:00",
+      "knownAt": "2026-12-26T13:31:03.957512+00:00",
+      "bytes": 14010,
+      "sha256": "40ce43094e8b18226f318add101925ec7a439d971d8d9dfd3b9dc1e6325a9af4"
+    },
+    {
+      "symbol": "600028",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600028,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:13.879606+00:00",
+      "knownAt": "2026-12-26T13:30:14.164300+00:00",
+      "bytes": 12803,
+      "sha256": "ed5ec0ba2bd4ed3998097b758acc83a118acc3a0e8a79cd9eb3fe40b19b990a7"
+    },
+    {
+      "symbol": "600028",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600028&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:28.567018+00:00",
+      "knownAt": "2026-12-26T13:32:29.111263+00:00",
+      "bytes": 4426,
+      "sha256": "5b7235bb26efc094437da46a29db4137d707680806e083019908289d59892cb6"
+    },
+    {
+      "symbol": "600028",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600028&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:05.059986+00:00",
+      "knownAt": "2026-12-26T13:31:05.510293+00:00",
+      "bytes": 13951,
+      "sha256": "799c870fb3b58def1a91bed9b220b4071977a7a0e32122a39b2bbcb3eede9008"
+    },
+    {
+      "symbol": "601857",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh601857,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:15.265698+00:00",
+      "knownAt": "2026-12-26T13:30:15.812224+00:00",
+      "bytes": 13438,
+      "sha256": "c3569ebedc643506c615c6cee384539396ba9cb385b887619e5e2239e89dc47a"
+    },
+    {
+      "symbol": "601857",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_601857&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:30.212310+00:00",
+      "knownAt": "2026-12-26T13:32:30.645324+00:00",
+      "bytes": 4610,
+      "sha256": "373a015aca3999a7b26508d97828196ea0ea693a0c703a5453edfbdc56835b2b"
+    },
+    {
+      "symbol": "601857",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_601857&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:06.611939+00:00",
+      "knownAt": "2026-12-26T13:31:07.160899+00:00",
+      "bytes": 14433,
+      "sha256": "c92243aca16521bedac0110ef59d64113c3518149e9ff8efc5b1a5f5d9afed10"
+    },
+    {
+      "symbol": "600030",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600030,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:16.913618+00:00",
+      "knownAt": "2026-12-26T13:30:17.432053+00:00",
+      "bytes": 13369,
+      "sha256": "2186e5c30ac51b29bdf2f5aae502ddc1dcbf0a0bfd9b2f9350e34d4d2894d3af"
+    },
+    {
+      "symbol": "600030",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600030&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:31.745931+00:00",
+      "knownAt": "2026-12-26T13:32:32.262922+00:00",
+      "bytes": 4599,
+      "sha256": "2695785aba50955a8740d5251b35641b7bb89f7f3703c8eda345384060ed0f74"
+    },
+    {
+      "symbol": "600030",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_600030&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:08.262230+00:00",
+      "knownAt": "2026-12-26T13:31:08.635838+00:00",
+      "bytes": 14515,
+      "sha256": "ac5489f86ff2d1b874449e7385a71f57fa296c9a66798640ca9b19f406992144"
+    },
+    {
+      "symbol": "300750",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz300750,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:18.533173+00:00",
+      "knownAt": "2026-12-26T13:30:19.162972+00:00",
+      "bytes": 14088,
+      "sha256": "3876b1fc18065240feb60ff80b8d5065ec7fcdbf9f40539167dfc2113ad15787"
+    },
+    {
+      "symbol": "300750",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_300750&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:33.364405+00:00",
+      "knownAt": "2026-12-26T13:32:33.670246+00:00",
+      "bytes": 5196,
+      "sha256": "f05fdaef97c1e78a6b7d135ad856414d62609711c9fc9aea82ef7d3145e647cd"
+    },
+    {
+      "symbol": "300750",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_300750&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:09.736714+00:00",
+      "knownAt": "2026-12-26T13:31:10.665759+00:00",
+      "bytes": 15238,
+      "sha256": "93b3348cb01ca41dbac866bd58dcaff0e9f7634092384335d20bedf9347384a1"
+    },
+    {
+      "symbol": "688981",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh688981,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:20.268126+00:00",
+      "knownAt": "2026-12-26T13:30:20.831511+00:00",
+      "bytes": 14261,
+      "sha256": "09de3217710a938da717dc9ebced0af817a8bbc12551b3ecf2eb2a81eaea3fba"
+    },
+    {
+      "symbol": "688981",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_688981&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:34.774010+00:00",
+      "knownAt": "2026-12-26T13:32:35.225972+00:00",
+      "bytes": 5138,
+      "sha256": "a4a800dd65147b935133c59766cd24e697c98c6055664dd55e089dda2afbaaed"
+    },
+    {
+      "symbol": "688981",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_688981&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:11.767402+00:00",
+      "knownAt": "2026-12-26T13:31:12.474250+00:00",
+      "bytes": 15193,
+      "sha256": "2dbbf2b83a5c5ff72ceec3136e477d472de795023e6ffbedc20f50f91ce5cf44"
+    },
+    {
+      "symbol": "002594",
+      "part": "tencent",
+      "source": "tencent",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sz002594,day,,,180,",
+      "http": "200",
+      "start": "2026-12-26T13:30:21.934815+00:00",
+      "knownAt": "2026-12-26T13:30:22.423538+00:00",
+      "bytes": 13303,
+      "sha256": "3fdd2dc75879d0249e73e2edafca7f710e59f237f03efaa780da6481f144de61"
+    },
+    {
+      "symbol": "002594",
+      "part": "early",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_002594&start=20260320&end=20260601&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:32:36.327407+00:00",
+      "knownAt": "2026-12-26T13:32:36.641086+00:00",
+      "bytes": 4684,
+      "sha256": "d3c74d96d59b866ed26bf9178079d86073c561ba785c613e881454d9dfafacc5"
+    },
+    {
+      "symbol": "002594",
+      "part": "sohu",
+      "source": "sohu",
+      "url": "https://q.stock.sohu.com/hisHq?code=cn_002594&start=20260601&end=20261225&stat=1&order=D&period=d&rt=json",
+      "http": "200",
+      "start": "2026-12-26T13:31:13.575856+00:00",
+      "knownAt": "2026-12-26T13:31:14.001687+00:00",
+      "bytes": 14394,
+      "sha256": "b8b1b7176d93b6e4255bd0ea31da8b0ee0d677d33ccb9ee78bffef8a3549e5e7"
+    }
+  ],
+  "events": [
+    {
+      "symbol": "300750",
+      "day": "2026-04-22",
+      "bookDay": "2026-04-21",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": false
+    },
+    {
+      "symbol": "601318",
+      "day": "2026-06-10",
+      "bookDay": "2026-06-09",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600030",
+      "day": "2026-06-10",
+      "bookDay": "2026-06-09",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "000001",
+      "day": "2026-06-12",
+      "bookDay": "2026-06-11",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600028",
+      "day": "2026-06-17",
+      "bookDay": "2026-06-16",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600008",
+      "day": "2026-06-18",
+      "bookDay": "2026-06-17",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600007",
+      "day": "2026-06-26",
+      "bookDay": "2026-06-25",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600519",
+      "day": "2026-06-26",
+      "bookDay": "2026-06-25",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "601899",
+      "day": "2026-06-26",
+      "bookDay": "2026-06-25",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "601857",
+      "day": "2026-06-26",
+      "bookDay": "2026-06-25",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600009",
+      "day": "2026-07-01",
+      "bookDay": "2026-06-30",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600011",
+      "day": "2026-07-03",
+      "bookDay": "2026-07-02",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600036",
+      "day": "2026-07-10",
+      "bookDay": "2026-07-09",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "601988",
+      "day": "2026-07-10",
+      "bookDay": "2026-07-09",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600000",
+      "day": "2026-07-16",
+      "bookDay": "2026-07-15",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "000858",
+      "day": "2026-07-16",
+      "bookDay": "2026-07-15",
+      "beforeReporting": true,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600004",
+      "day": "2026-07-24",
+      "bookDay": "2026-07-23",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "002594",
+      "day": "2026-07-31",
+      "bookDay": "2026-07-30",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "300750",
+      "day": "2026-08-10",
+      "bookDay": "2026-08-07",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": false
+    },
+    {
+      "symbol": "601899",
+      "day": "2026-08-21",
+      "bookDay": "2026-08-20",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "601318",
+      "day": "2026-09-10",
+      "bookDay": "2026-09-09",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "601857",
+      "day": "2026-09-16",
+      "bookDay": "2026-09-15",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600009",
+      "day": "2026-09-17",
+      "bookDay": "2026-09-16",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "000001",
+      "day": "2026-09-24",
+      "bookDay": "2026-09-23",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600028",
+      "day": "2026-09-30",
+      "bookDay": "2026-09-29",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "601988",
+      "day": "2026-12-11",
+      "bookDay": "2026-12-10",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    },
+    {
+      "symbol": "600519",
+      "day": "2026-12-18",
+      "bookDay": "2026-12-17",
+      "beforeReporting": false,
+      "independentNonzeroReferenceChange": true,
+      "simpleCashVsReferenceWithinHalfFen": true
+    }
+  ],
+  "unexpectedBreaks": [],
+  "reportOhlcMatched3": 2616,
+  "targetOhlcMatched3": 4056,
+  "factorInputOhlcMatched2": 4536,
+  "exDatesInReport": 11,
+  "noInference": "A nonzero reference change paired with a matching ex-date is a warning, never an authenticated complete action registry or a basis for a cash fill. Trading volume is not interchanged."
+}

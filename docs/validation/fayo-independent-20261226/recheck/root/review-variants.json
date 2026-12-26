@@ -1,0 +1,347 @@
+{
+ "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "node": "v22.23.4",
+ "patches": {
+  "pattern": {
+   "file": "strategy/pattern-exact.patch",
+   "sha256": "da0e66f2a9a9a3eabcc1cb995507b24706b8d34e027cb59d105f50ef51d56735"
+  },
+  "action": {
+   "file": "strategy/action-evidence.patch",
+   "sha256": "a939f9c73249e8d830af794d7457f9941314a1200ffc2023cb32929448dea252"
+  },
+  "dtl": {
+   "file": "business/patches/dtl-scan-probe.patch",
+   "sha256": "ecfcda18a8d6a8b7db7f06d0e4f5e738a790a54698242fbe217887dcd26230b7"
+  },
+  "queue": {
+   "file": "market/fixes/13a-queue.diff",
+   "sha256": "07044d57cb5120e9a7835f0c52b062c26b85616ded6b9b085cb57cdba3f44ecf"
+  },
+  "consumer": {
+   "file": "market/fixes/13a-consumer.diff",
+   "sha256": "77cc04ac46ea4bee8da413b717f5d62701a9b29e81338f23ed3fcc1b9b5464fa"
+  }
+ },
+ "focused": [
+  "tests/a-share-patterns.test.js",
+  "tests/browser-contract-parity.test.js",
+  "tests/dtl-version-regression-probe.test.js",
+  "tests/wb128-real-verification.test.mjs",
+  "tests/wb129-factor-learning-verification.test.mjs",
+  "tests/wb129-architecture-audit.test.mjs",
+  "tests/wb129-baseline-p0-audit.test.mjs",
+  "tests/wb129-closure-substance.test.mjs",
+  "tests/wb129-intraday-consumers.test.mjs",
+  "tests/wb129-strategy-pools.test.mjs"
+ ],
+ "extra": "review-52.txt and review-62.txt are the exact consumer selections. Native and patched TAP results are separate and overlap. Prior and partial variants are preserved.",
+ "results": {
+  "base": {
+   "files": 10,
+   "patches": [],
+   "totals": {
+    "tests": 96,
+    "pass": 96,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [],
+   "sha256": "0a2d5be06d67a9c0c06b3f4a662bd47a63f1200f033fb113b52b41bc6dd68c21"
+  },
+  "pattern": {
+   "files": 10,
+   "patches": [
+    "pattern"
+   ],
+   "totals": {
+    "tests": 96,
+    "pass": 90,
+    "fail": 6,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:294:1",
+     "case": "冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:330:1",
+     "case": "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:379:1",
+     "case": "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:503:1",
+     "case": "reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:522:1",
+     "case": "paper execution fixes retain the complete df73f623 diagnostic checkpoint"
+    },
+    {
+     "location": "tests/wb129-baseline-p0-audit.test.mjs:386:1",
+     "case": "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包"
+    }
+   ],
+   "sha256": "56e71298ffa337e909b1907f769b12421a57208b8e6088aad370dcc81399f223"
+  },
+  "action": {
+   "files": 10,
+   "patches": [
+    "action"
+   ],
+   "totals": {
+    "tests": 96,
+    "pass": 89,
+    "fail": 7,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [
+    {
+     "location": "tests/wb128-real-verification.test.mjs:22:1",
+     "case": "缺陷1：267 笔明确标记模拟成交，132 笔平仓不冒充次日复盘，原复盘引擎逐笔真实历史次日核对"
+    },
+    {
+     "location": "tests/wb128-real-verification.test.mjs:141:1",
+     "case": "缺陷4：恢复原八阶段×3 共 24 核验点，逐项真实业务验收，R01–R24 不再冒充"
+    },
+    {
+     "location": "tests/wb128-real-verification.test.mjs:164:1",
+     "case": "WB-128 正式只读入口复用同一主链门禁，可按摘要/阶段/核验点查询"
+    },
+    {
+     "location": "tests/wb128-real-verification.test.mjs:242:1",
+     "case": "WB-128 闭环证据落盘且与真实运行时输出一致"
+    },
+    {
+     "location": "tests/wb129-closure-substance.test.mjs:184:1",
+     "case": "五、既有 wb127/wb128 只读入口与真实业务验收不回归"
+    },
+    {
+     "location": "tests/wb129-factor-learning-verification.test.mjs:108:1",
+     "case": "三、冻结档案回看身份与合法源实时调用严格区分，缺真实数据样本不进入正式决策"
+    },
+    {
+     "location": "tests/wb129-factor-learning-verification.test.mjs:317:1",
+     "case": "六、WB-128 已通过成果完整继承，不回退不降级"
+    }
+   ],
+   "sha256": "b4e9e111bf704173d715c4361508ceb6fd0798d6eaa9962a75c010a12c0caf33"
+  },
+  "dtl": {
+   "files": 10,
+   "patches": [
+    "dtl"
+   ],
+   "totals": {
+    "tests": 96,
+    "pass": 96,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [],
+   "sha256": "98632be36521642eec45be22d0bd4056baec0612e422037c7b45cb1f1922bd0d"
+  },
+  "trio": {
+   "files": 10,
+   "patches": [
+    "pattern",
+    "action",
+    "dtl"
+   ],
+   "totals": {
+    "tests": 96,
+    "pass": 83,
+    "fail": 13,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [
+    {
+     "location": "tests/wb128-real-verification.test.mjs:22:1",
+     "case": "缺陷1：267 笔明确标记模拟成交，132 笔平仓不冒充次日复盘，原复盘引擎逐笔真实历史次日核对"
+    },
+    {
+     "location": "tests/wb128-real-verification.test.mjs:141:1",
+     "case": "缺陷4：恢复原八阶段×3 共 24 核验点，逐项真实业务验收，R01–R24 不再冒充"
+    },
+    {
+     "location": "tests/wb128-real-verification.test.mjs:164:1",
+     "case": "WB-128 正式只读入口复用同一主链门禁，可按摘要/阶段/核验点查询"
+    },
+    {
+     "location": "tests/wb128-real-verification.test.mjs:242:1",
+     "case": "WB-128 闭环证据落盘且与真实运行时输出一致"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:294:1",
+     "case": "冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:330:1",
+     "case": "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:379:1",
+     "case": "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:503:1",
+     "case": "reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift"
+    },
+    {
+     "location": "tests/wb129-architecture-audit.test.mjs:522:1",
+     "case": "paper execution fixes retain the complete df73f623 diagnostic checkpoint"
+    },
+    {
+     "location": "tests/wb129-baseline-p0-audit.test.mjs:386:1",
+     "case": "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包"
+    },
+    {
+     "location": "tests/wb129-closure-substance.test.mjs:184:1",
+     "case": "五、既有 wb127/wb128 只读入口与真实业务验收不回归"
+    },
+    {
+     "location": "tests/wb129-factor-learning-verification.test.mjs:108:1",
+     "case": "三、冻结档案回看身份与合法源实时调用严格区分，缺真实数据样本不进入正式决策"
+    },
+    {
+     "location": "tests/wb129-factor-learning-verification.test.mjs:317:1",
+     "case": "六、WB-128 已通过成果完整继承，不回退不降级"
+    }
+   ],
+   "sha256": "0dce28b2609dc2660bc8929bc472a8fde3002fe2bc697066b0ce2a4d7d2a8b2f"
+  },
+  "q-before": {
+   "files": 52,
+   "patches": [],
+   "totals": {
+    "tests": 482,
+    "pass": 480,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [
+    {
+     "location": "test/muse-architecture-convergence.test.mjs:40:1",
+     "case": "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+    },
+    {
+     "location": "test/muse-architecture-convergence.test.mjs:53:1",
+     "case": "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+    }
+   ],
+   "sha256": "3d746f44a6524b472bad999228e0dc32e63a4270418f73331aa9a3afac9a75db"
+  },
+  "q-after": {
+   "files": 52,
+   "patches": [
+    "pattern",
+    "action",
+    "dtl",
+    "queue"
+   ],
+   "totals": {
+    "tests": 485,
+    "pass": 479,
+    "fail": 6,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [
+    {
+     "location": "test/muse-architecture-convergence.test.mjs:40:1",
+     "case": "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+    },
+    {
+     "location": "test/muse-architecture-convergence.test.mjs:53:1",
+     "case": "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+    },
+    {
+     "location": "test/muse-p1a-p1b-ledger26-supply.test.mjs:304:1",
+     "case": "B1:9条供数→双读一致+严格manifest+分母口径交叉核对ok"
+    },
+    {
+     "location": "test/muse-p1a-p1b-ledger26-supply.test.mjs:370:1",
+     "case": "B1:双读漂移停算;loadRows直插既有handler与server注入点"
+    },
+    {
+     "location": "test/muse-p1a-p1b-ledger26-supply.test.mjs:396:1",
+     "case": "26条汇总:供数齐备=候选待外部,未供数=非候选,不自报转完整"
+    },
+    {
+     "location": "test/muse-p1b-threshold-contract.test.mjs:80:1",
+     "case": "40.a/STR09:容量与名册时点只认注入,缺必填拒绝不回落自报"
+    }
+   ],
+   "sha256": "6e04e4456cad5612f20de80281db18b109c0b59c8595becb9087ebd3ea0222a5"
+  },
+  "exp-base": {
+   "files": 62,
+   "patches": [],
+   "totals": {
+    "tests": 588,
+    "pass": 586,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [
+    {
+     "location": "test/muse-architecture-convergence.test.mjs:40:1",
+     "case": "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+    },
+    {
+     "location": "test/muse-architecture-convergence.test.mjs:53:1",
+     "case": "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+    }
+   ],
+   "sha256": "abc6da91ac365c5296634f91dc6de74ef925a11fd82381d0bdc2f352d7dde544"
+  },
+  "exp-patched": {
+   "files": 62,
+   "patches": [
+    "pattern",
+    "action",
+    "dtl",
+    "queue",
+    "consumer"
+   ],
+   "totals": {
+    "tests": 592,
+    "pass": 590,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [
+    {
+     "location": "test/muse-architecture-convergence.test.mjs:40:1",
+     "case": "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定"
+    },
+    {
+     "location": "test/muse-architecture-convergence.test.mjs:53:1",
+     "case": "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection"
+    }
+   ],
+   "sha256": "e19d7a139cfb89297b0dc7f493a53249282b6d730e7316864dcb385007eeb800"
+  }
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "anchor": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "node": "v22.23.4",
+ "mode": "Comparison of isolated review variants only. Never installed, no changes to frozen contracts or strategy thresholds.",
+ "files": [
+  {
+   "path": "V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs",
+   "before": "0d854602e9e3a9e939e149600780d204e718ad58f4f4bfe724fad512cac7bdb4",
+   "after": "83013d00606468d9713420717cfabf12c3be7753c1e4fdcff6a4aeac3c024c25"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p1a-p1b-ledger26-supply.mjs",
+   "before": "238dcaf2ff7b8566daa71b98b786ae003f4f46ee7562b82f48d8b5ff9f2ed224",
+   "after": "c767cb871fcbeb781418946dd4fb642c093acfdbe27e28339f4736a84d4cb9ae"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-p1b-recon-health-recalc.mjs",
+   "before": "aab34573e3bb86e50b74c5469b6f67544196c0d35511ccb3932c2bd6ad2b2d80",
+   "after": "73b66f95e03b2e36b10e6eed0c99f5134158b3236e4074ae70cf6439c12a5318"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-pipeline.mjs",
+   "before": "08a3c8eba81e811709e8c2582cd34a0cb21c6429b5a93d90e00dca7d5700260f",
+   "after": "7bc8ff581f95fe6935a5558ba689922ee0f73a6ca3876f37e8b7604e439ed0c3"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-semantics-mod050810.mjs",
+   "before": "e3e7990ac7628ca173e6d87860e82d8848e950d761a5e10bbb490d3ecffb28b9",
+   "after": "e1022723bfbf93571babf1899a49c2c171ecf2ff22ca760d9b5f57dbdc4d59bc"
+  },
+  {
+   "path": "V6_BO/public/nova/muse-wiring-semantics.mjs",
+   "before": "2e4a6b0a08932b0bab1722810672acaf7ff3c385f5ab9500be6271369049d2ae",
+   "after": "8b808d3704f9dc458666da5009e0fe09cc966d6ef3438436512966e2e586ff52"
+  },
+  {
+   "path": "V6_BO/public/nova/takeover-04.mjs",
+   "before": "2e878eeaa50156b023c1357109faebba690f909a5c6fe37ec88e999abf63ef45",
+   "after": "f2dfbd8e1a8577d0dfcdf5de7faf45db22c9a4906bb125d3002c41be1af9aa18"
+  },
+  {
+   "path": "V6_BO/src/core/taskbook-real-verification-runtime.cjs",
+   "before": "06db70230bca58c276672f081ea9bf7d34b0787169c8ea59ac2551cfa9451dd2",
+   "after": "9c09efb48b48775cdca76a5640ad2b7b7dc8c6374b9a9afaa5face2471ee155f"
+  },
+  {
+   "path": "V6_BO/src/strategy/a-share-patterns.js",
+   "before": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c",
+   "after": "3712680b6f14b28b792112ff5abc0044f79b8063c6f6e98297b3cbbaded338a0"
+  },
+  {
+   "path": "V6_BO/test/muse-ledger26-handoff-08.test.mjs",
+   "before": "ccad9449446f520d779bc12f3cb38500f2219b651345c89269f8db2849c60182",
+   "after": "8e1e09964557b79206639e153c563aaaa4337f10e34e6e20991fd02db4552bdd"
+  },
+  {
+   "path": "V6_BO/test/muse-p1a-p1b-ledger26-supply.test.mjs",
+   "before": "ece1a2f5239a21fcf9f2f0658ce6fc65c6118f5372c238c0dfb55b13e543bb65",
+   "after": "12a30373ef6d3f7bf8f6bdf9c0f3002b98529d5a60cdcb28f13eaa7794f3e466"
+  },
+  {
+   "path": "V6_BO/test/muse-p1b-recon-health-recalc.test.mjs",
+   "before": "1593e8ac60151753b7dd0aaf86dfa2314d0c75311909c184a4cbb2047319da6d",
+   "after": "0a6cb544f2e472257d06cb7194bb8316bd27938d45cb0c4a634ae1774cc04288"
+  },
+  {
+   "path": "V6_BO/test/muse-p1b-threshold-contract.test.mjs",
+   "before": "271356f057a1715c568fde4a46ff0d905feb07e04b0496a48c9489804104d91a",
+   "after": "62beade7603c8b9a51f80297d1db36afeb90c0eb8a7c2c898fce4234a294851b"
+  },
+  {
+   "path": "V6_WEB/src/vendor/a-share-patterns.js",
+   "before": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c",
+   "after": "3712680b6f14b28b792112ff5abc0044f79b8063c6f6e98297b3cbbaded338a0"
+  }
+ ],
+ "diagnostic": {
+  "files": 456,
+  "baseHash": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+  "variantHash": "761ad3cae1d360ed17fc6f34e9bebf526dd0a6d29dd4a2b93087ef70c2b71fb0",
+  "changes": [
+   {
+    "path": "src/strategy/a-share-patterns.js",
+    "before": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c",
+    "after": "3712680b6f14b28b792112ff5abc0044f79b8063c6f6e98297b3cbbaded338a0"
+   }
+  ],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 456
+ },
+ "signal": {
+  "files": 25,
+  "baseHash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+  "variantHash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+  "changes": [],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 25
+ }
+}

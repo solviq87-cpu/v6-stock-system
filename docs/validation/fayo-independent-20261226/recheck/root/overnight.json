@@ -1,0 +1,600 @@
+{
+ "scope": "Only retrospective SZSE ordinary main-board 00. First 40 vs last 20. Late data. Neither ranking nor trading or calibrated predictions.",
+ "planSHA256": "a48437f38b3997efd46262b4cfd6e59c3d11a1a9fbae967c081ac35c12e97f4d",
+ "sources": {
+  "venue": "56de013d508f7305413a1ea1b3c58b3be7484d97686a53831bd4589fff19f43d",
+  "notices": "eab41df172229c05aca46b1760884a8dc7af3aefd1161e6c99505e8333db414c"
+ },
+ "days": 60,
+ "totals": {
+  "main": 89650,
+  "risk": 4431,
+  "delist": 15,
+  "listingUnknown": 0,
+  "ipo": 10,
+  "noVolume": 73,
+  "invalid": 0,
+  "outOfBand": 0,
+  "eligible": 85121,
+  "touch": 2569,
+  "sealed": 1746,
+  "broken": 823,
+  "sealed_observed": 1563,
+  "sealed_gap3": 160,
+  "sealed_gap5": 68,
+  "sealed_under3": 741,
+  "sealed_under5": 473,
+  "sealed_gap3Recovered": 46,
+  "sealed_singleDown": 0,
+  "broken_observed": 781,
+  "broken_gap3": 230,
+  "broken_gap5": 90,
+  "broken_under3": 574,
+  "broken_under5": 371,
+  "broken_gap3Recovered": 41,
+  "broken_singleDown": 8
+ },
+ "states": {
+  "observed": 2344,
+  "noVolume": 5,
+  "corporateOrPriceChange": 3,
+  "crossBoundary": 192,
+  "unmatured": 25
+ },
+ "statusByGroup": {
+  "sealed": {
+   "observed": 1563,
+   "noVolume": 3,
+   "corporateOrPriceChange": 2,
+   "crossBoundary": 166,
+   "unmatured": 12
+  },
+  "broken": {
+   "observed": 781,
+   "noVolume": 2,
+   "corporateOrPriceChange": 1,
+   "crossBoundary": 26,
+   "unmatured": 13
+  }
+ },
+ "cohortHash": "26bf6585ed43cf9a47552ec3319bdbf4c2499eb3d7e60a267a10fd96da485d11",
+ "first40Hash": "0e2eb0c1db8c7117b0f20e0593dbf8c7124a6cf7faadf20ba55aa08448606e7e",
+ "first40TruncatedInputsIdentical": true,
+ "outcomesHash": "d6d77ac218d4303115dadfa0adad6f0c29437e3c5dadd07f8041b5e0810b6529",
+ "overall": [
+  {
+   "period": "all",
+   "group": "sealed",
+   "subset": "all",
+   "value": "all",
+   "touches": 1746,
+   "securities": 659,
+   "observed": 1563,
+   "days": 58,
+   "gap3": 160,
+   "pct3": 10.236724,
+   "gap5": 68,
+   "pct5": 4.350608,
+   "under3": 741,
+   "under5": 473,
+   "recovered": 884,
+   "gap3Recovered": 46,
+   "avgOpenPct": 2.241773,
+   "meanAdverseFromClosePct": -3.418207,
+   "p10AdverseFromClosePct": -8.942411,
+   "meanAdverseFromOpenPct": -4.28042,
+   "closeChangePct": 1.45438,
+   "singleDown": 0
+  },
+  {
+   "period": "all",
+   "group": "broken",
+   "subset": "all",
+   "value": "all",
+   "touches": 823,
+   "securities": 506,
+   "observed": 781,
+   "days": 58,
+   "gap3": 230,
+   "pct3": 29.449424,
+   "gap5": 90,
+   "pct5": 11.523688,
+   "under3": 574,
+   "under5": 371,
+   "recovered": 265,
+   "gap3Recovered": 41,
+   "avgOpenPct": -1.728754,
+   "meanAdverseFromClosePct": -5.166666,
+   "p10AdverseFromClosePct": -9.977324,
+   "meanAdverseFromOpenPct": -3.368904,
+   "closeChangePct": -1.532644,
+   "singleDown": 8
+  },
+  {
+   "period": "first40",
+   "group": "sealed",
+   "subset": "all",
+   "value": "all",
+   "touches": 1135,
+   "securities": 526,
+   "observed": 965,
+   "days": 39,
+   "gap3": 94,
+   "pct3": 9.740933,
+   "gap5": 42,
+   "pct5": 4.352332,
+   "under3": 452,
+   "under5": 296,
+   "recovered": 555,
+   "gap3Recovered": 29,
+   "avgOpenPct": 2.344275,
+   "meanAdverseFromClosePct": -3.391703,
+   "p10AdverseFromClosePct": -9.356676,
+   "meanAdverseFromOpenPct": -4.300798,
+   "closeChangePct": 1.649907,
+   "singleDown": 0
+  },
+  {
+   "period": "first40",
+   "group": "broken",
+   "subset": "all",
+   "value": "all",
+   "touches": 549,
+   "securities": 390,
+   "observed": 520,
+   "days": 39,
+   "gap3": 161,
+   "pct3": 30.961538,
+   "gap5": 63,
+   "pct5": 12.115385,
+   "under3": 384,
+   "under5": 256,
+   "recovered": 185,
+   "gap3Recovered": 33,
+   "avgOpenPct": -1.933785,
+   "meanAdverseFromClosePct": -5.258604,
+   "p10AdverseFromClosePct": -9.980465,
+   "meanAdverseFromOpenPct": -3.286926,
+   "closeChangePct": -1.530703,
+   "singleDown": 5
+  },
+  {
+   "period": "last20",
+   "group": "sealed",
+   "subset": "all",
+   "value": "all",
+   "touches": 611,
+   "securities": 346,
+   "observed": 598,
+   "days": 19,
+   "gap3": 66,
+   "pct3": 11.036789,
+   "gap5": 26,
+   "pct5": 4.347826,
+   "under3": 289,
+   "under5": 177,
+   "recovered": 329,
+   "gap3Recovered": 17,
+   "avgOpenPct": 2.076365,
+   "meanAdverseFromClosePct": -3.460978,
+   "p10AdverseFromClosePct": -8.611388,
+   "meanAdverseFromOpenPct": -4.247536,
+   "closeChangePct": 1.138855,
+   "singleDown": 0
+  },
+  {
+   "period": "last20",
+   "group": "broken",
+   "subset": "all",
+   "value": "all",
+   "touches": 274,
+   "securities": 214,
+   "observed": 261,
+   "days": 19,
+   "gap3": 69,
+   "pct3": 26.436782,
+   "gap5": 27,
+   "pct5": 10.344828,
+   "under3": 190,
+   "under5": 115,
+   "recovered": 80,
+   "gap3Recovered": 8,
+   "avgOpenPct": -1.320261,
+   "meanAdverseFromClosePct": -4.983496,
+   "p10AdverseFromClosePct": -9.952607,
+   "meanAdverseFromOpenPct": -3.532232,
+   "closeChangePct": -1.536511,
+   "singleDown": 3
+  }
+ ],
+ "pairedByPeriod": {
+  "all": {
+   "start": "2026-09-28",
+   "end": "2026-12-25",
+   "status": {
+    "observed": 2344,
+    "noVolume": 5,
+    "corporateOrPriceChange": 3,
+    "crossBoundary": 192,
+    "unmatured": 25
+   },
+   "paired": {
+    "pairedDays": 58,
+    "draws": 2000,
+    "sealedMinusBroken": {
+     "gap3": {
+      "deltaPP": -18.054383,
+      "block95": [
+       -23.217374,
+       -13.522083
+      ]
+     },
+     "gap5": {
+      "deltaPP": -7.183121,
+      "block95": [
+       -11.066778,
+       -3.543888
+      ]
+     },
+     "adverseFromClose": {
+      "deltaPP": 1.533392,
+      "block95": [
+       1.185961,
+       1.879116
+      ]
+     },
+     "adverseFromOpen": {
+      "deltaPP": -1.098499,
+      "block95": [
+       -1.344135,
+       -0.82926
+      ]
+     },
+     "closeReturn": {
+      "deltaPP": 3.078916,
+      "block95": [
+       2.577456,
+       3.458817
+      ]
+     },
+     "recovered": {
+      "deltaPP": 23.08574,
+      "block95": [
+       19.609211,
+       26.031324
+      ]
+     }
+    }
+   }
+  },
+  "first40": {
+   "start": "2026-09-28",
+   "end": "2026-11-27",
+   "status": {
+    "observed": 1485,
+    "noVolume": 5,
+    "corporateOrPriceChange": 2,
+    "crossBoundary": 192
+   },
+   "paired": {
+    "pairedDays": 39,
+    "draws": 2000,
+    "sealedMinusBroken": {
+     "gap3": {
+      "deltaPP": -19.240296,
+      "block95": [
+       -26.727844,
+       -14.614845
+      ]
+     },
+     "gap5": {
+      "deltaPP": -7.223117,
+      "block95": [
+       -12.643463,
+       -3.215915
+      ]
+     },
+     "adverseFromClose": {
+      "deltaPP": 1.551804,
+      "block95": [
+       1.104608,
+       2.071461
+      ]
+     },
+     "adverseFromOpen": {
+      "deltaPP": -1.23115,
+      "block95": [
+       -1.554495,
+       -0.940162
+      ]
+     },
+     "closeReturn": {
+      "deltaPP": 3.151927,
+      "block95": [
+       2.492724,
+       3.720869
+      ]
+     },
+     "recovered": {
+      "deltaPP": 21.958414,
+      "block95": [
+       17.982811,
+       26.117163
+      ]
+     }
+    }
+   }
+  },
+  "last20": {
+   "start": "2026-11-30",
+   "end": "2026-12-25",
+   "status": {
+    "observed": 859,
+    "corporateOrPriceChange": 1,
+    "unmatured": 25
+   },
+   "paired": {
+    "pairedDays": 19,
+    "draws": 2000,
+    "sealedMinusBroken": {
+     "gap3": {
+      "deltaPP": -15.620142,
+      "block95": [
+       -20.473703,
+       -10.671638
+      ]
+     },
+     "gap5": {
+      "deltaPP": -7.101024,
+      "block95": [
+       -13.163502,
+       -2.348395
+      ]
+     },
+     "adverseFromClose": {
+      "deltaPP": 1.495598,
+      "block95": [
+       1.122126,
+       1.900479
+      ]
+     },
+     "adverseFromOpen": {
+      "deltaPP": -0.826216,
+      "block95": [
+       -1.124921,
+       -0.557804
+      ]
+     },
+     "closeReturn": {
+      "deltaPP": 2.929053,
+      "block95": [
+       2.469735,
+       3.434568
+      ]
+     },
+     "recovered": {
+      "deltaPP": 25.399727,
+      "block95": [
+       20.382475,
+       29.864045
+      ]
+     }
+    }
+   }
+  }
+ },
+ "bootstrap": "2000 moving 5-session blocks, noncircular, paired days only, seed 20261226. Gross adverse move and descriptive percentages only.",
+ "extremeOrder": {
+  "unknownOrder": 13,
+  "upperFirst": 4,
+  "lowerFirst": 2
+ },
+ "extremes": [
+  {
+   "day": "2026-09-30",
+   "symbol": "000011",
+   "open": 1010,
+   "upper": 1224,
+   "lower": 1002,
+   "order": "unknownOrder",
+   "closeAt": "upper"
+  },
+  {
+   "day": "2026-10-12",
+   "symbol": "001300",
+   "open": 1635,
+   "upper": 1635,
+   "lower": 1337,
+   "order": "upperFirst",
+   "closeAt": "between"
+  },
+  {
+   "day": "2026-10-15",
+   "symbol": "002058",
+   "open": 2054,
+   "upper": 2459,
+   "lower": 2012,
+   "order": "unknownOrder",
+   "closeAt": "between"
+  },
+  {
+   "day": "2026-10-19",
+   "symbol": "002134",
+   "open": 2100,
+   "upper": 2410,
+   "lower": 1972,
+   "order": "unknownOrder",
+   "closeAt": "between"
+  },
+  {
+   "day": "2026-10-19",
+   "symbol": "002343",
+   "open": 880,
+   "upper": 1026,
+   "lower": 840,
+   "order": "unknownOrder",
+   "closeAt": "upper"
+  },
+  {
+   "day": "2026-10-22",
+   "symbol": "002388",
+   "open": 1001,
+   "upper": 1001,
+   "lower": 819,
+   "order": "upperFirst",
+   "closeAt": "lower"
+  },
+  {
+   "day": "2026-10-23",
+   "symbol": "002724",
+   "open": 1114,
+   "upper": 1233,
+   "lower": 1009,
+   "order": "unknownOrder",
+   "closeAt": "upper"
+  },
+  {
+   "day": "2026-11-04",
+   "symbol": "002029",
+   "open": 1136,
+   "upper": 1136,
+   "lower": 930,
+   "order": "upperFirst",
+   "closeAt": "lower"
+  },
+  {
+   "day": "2026-11-05",
+   "symbol": "002088",
+   "open": 980,
+   "upper": 1008,
+   "lower": 824,
+   "order": "unknownOrder",
+   "closeAt": "upper"
+  },
+  {
+   "day": "2026-11-06",
+   "symbol": "002088",
+   "open": 975,
+   "upper": 1109,
+   "lower": 907,
+   "order": "unknownOrder",
+   "closeAt": "upper"
+  },
+  {
+   "day": "2026-11-16",
+   "symbol": "001358",
+   "open": 2638,
+   "upper": 2930,
+   "lower": 2398,
+   "order": "unknownOrder",
+   "closeAt": "between"
+  },
+  {
+   "day": "2026-11-16",
+   "symbol": "002724",
+   "open": 1361,
+   "upper": 1431,
+   "lower": 1171,
+   "order": "unknownOrder",
+   "closeAt": "lower"
+  },
+  {
+   "day": "2026-11-17",
+   "symbol": "002242",
+   "open": 2826,
+   "upper": 3152,
+   "lower": 2579,
+   "order": "unknownOrder",
+   "closeAt": "upper"
+  },
+  {
+   "day": "2026-11-17",
+   "symbol": "002425",
+   "open": 411,
+   "upper": 480,
+   "lower": 392,
+   "order": "unknownOrder",
+   "closeAt": "between"
+  },
+  {
+   "day": "2026-11-17",
+   "symbol": "002905",
+   "open": 1130,
+   "upper": 1198,
+   "lower": 980,
+   "order": "unknownOrder",
+   "closeAt": "between"
+  },
+  {
+   "day": "2026-11-18",
+   "symbol": "002242",
+   "open": 3250,
+   "upper": 3467,
+   "lower": 2837,
+   "order": "unknownOrder",
+   "closeAt": "lower"
+  },
+  {
+   "day": "2026-11-19",
+   "symbol": "002242",
+   "open": 2553,
+   "upper": 3121,
+   "lower": 2553,
+   "order": "lowerFirst",
+   "closeAt": "upper"
+  },
+  {
+   "day": "2026-11-20",
+   "symbol": "002420",
+   "open": 706,
+   "upper": 706,
+   "lower": 578,
+   "order": "upperFirst",
+   "closeAt": "between"
+  },
+  {
+   "day": "2026-11-26",
+   "symbol": "002148",
+   "open": 924,
+   "upper": 1130,
+   "lower": 924,
+   "order": "lowerFirst",
+   "closeAt": "upper"
+  }
+ ],
+ "comparison": {
+  "day": "2026-12-25",
+  "proof": [
+   {
+    "scope": "sealed",
+    "allMarkets": 24,
+    "sha": "d62cbf41787b8254fff247f166502b8842db298a5965cd67ae0752f61d1165d7",
+    "receivedAt": 1798291194961
+   },
+   {
+    "scope": "broken",
+    "allMarkets": 15,
+    "sha": "3898738b43624c303fc6cb3a9bb0a0d66990565d5a2246296475b907c0d576e5",
+    "receivedAt": 1798291196257
+   }
+  ],
+  "observed": {
+   "sealed": 12,
+   "broken": 9
+  },
+  "calc": {
+   "broken": 13,
+   "sealed": 12
+  },
+  "matches": 21,
+  "disagreement": [
+   "000980",
+   "002017",
+   "002190",
+   "002482"
+  ],
+  "missingLiveEvidence": true
+ },
+ "formalSignals": 0,
+ "addedForwardDays": 0
+}

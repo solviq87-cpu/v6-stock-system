@@ -1,0 +1,97 @@
+{
+  "inputSha256": "2b182053c472f6ab67bcd8a11cb09099662382603f224a4ae80d371c165effa4",
+  "symbols": 1167,
+  "cells": 1190340,
+  "mismatch": 0,
+  "text": "Each pair gives native then independent state. p matched, f checked non-match, ? unavailable.",
+  "status": {
+    "ff": 1001920,
+    "pp": 28606,
+    "??": 159814
+  },
+  "patterns": {
+    "red_three_soldiers": {
+      "ff": 69044,
+      "pp": 353,
+      "??": 623
+    },
+    "three_black_crows": {
+      "ff": 67829,
+      "pp": 1568,
+      "??": 623
+    },
+    "bullish_engulfing": {
+      "ff": 66447,
+      "pp": 2950,
+      "??": 623
+    },
+    "bearish_engulfing": {
+      "ff": 66306,
+      "pp": 3091,
+      "??": 623
+    },
+    "hammer_rebound": {
+      "ff": 66985,
+      "pp": 1677,
+      "??": 1358
+    },
+    "shooting_star": {
+      "ff": 66840,
+      "pp": 1822,
+      "??": 1358
+    },
+    "morning_star": {
+      "ff": 67428,
+      "pp": 1969,
+      "??": 623
+    },
+    "evening_star": {
+      "pp": 2463,
+      "ff": 66934,
+      "??": 623
+    },
+    "ma5_ma20_volume": {
+      "ff": 65222,
+      "pp": 599,
+      "??": 4199
+    },
+    "breakout20_liquid": {
+      "ff": 64891,
+      "pp": 930,
+      "??": 4199
+    },
+    "high_tight_flag": {
+      "??": 23367,
+      "ff": 46653
+    },
+    "momentum20_above_ma50": {
+      "??": 34779,
+      "ff": 30943,
+      "pp": 4298
+    },
+    "breakdown20_volume": {
+      "ff": 65338,
+      "pp": 483,
+      "??": 4199
+    },
+    "heavy_distribution": {
+      "ff": 65066,
+      "pp": 755,
+      "??": 4199
+    },
+    "ma5_ma20_death_cross": {
+      "ff": 63729,
+      "pp": 2092,
+      "??": 4199
+    },
+    "limit_up_shakeout_main": {
+      "??": 70020
+    },
+    "support_stabilization": {
+      "ff": 62265,
+      "pp": 3556,
+      "??": 4199
+    }
+  },
+  "examples": {}
+}

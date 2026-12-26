@@ -1,0 +1,153 @@
+{
+  "node": "v24.22.3",
+  "browser": "156.0.8078.79",
+  "scope": "UI and readback of three synthetic envelopes per size. Cancellation on original interface. No probe POST or transport, no private settings, no actual delivery.",
+  "samples": [
+    {
+      "role": "edit",
+      "width": 390,
+      "events": [
+        {
+          "state": "accepted",
+          "input": {
+            "ok": true,
+            "channel": "飞书·私密",
+            "mask": "xx****",
+            "time": "2026/12/25 10:01:03",
+            "gatewayStatus": "accepted",
+            "tip": ""
+          },
+          "receipt": "2026/12/25 10:01:03 · 飞书·私密 · xx**** · 私密网关已受理，设备接收待确认。",
+          "rows": 1,
+          "reads": 1,
+          "inMemoryInputs": 1,
+          "top": "2026-12-25 10:01:03 北京时间\t推送\nisolation-accepted\n\tfixture\t服务商已接收 · 设备未确认\t"
+        },
+        {
+          "state": "rejected",
+          "input": {
+            "ok": false,
+            "channel": "飞书·私密",
+            "mask": "xx****",
+            "time": "2026/12/25 10:01:03",
+            "gatewayStatus": "rejected",
+            "tip": "隔离结果"
+          },
+          "receipt": "2026/12/25 10:01:03 · 飞书·私密 · xx**** · 网关已拒绝，未发送。请核对私密通道配置。",
+          "rows": 2,
+          "reads": 1,
+          "inMemoryInputs": 2,
+          "top": "2026-12-25 10:01:03 北京时间\t推送\nisolation-rejected\n\tfixture\t网关已拒绝 · 本次未发送 · 设备未确认\t"
+        },
+        {
+          "state": "unknown",
+          "input": {
+            "ok": false,
+            "channel": "飞书·私密",
+            "mask": "xx****",
+            "time": "2026/12/25 10:01:03",
+            "gatewayStatus": "unknown",
+            "tip": "隔离结果"
+          },
+          "receipt": "2026/12/25 10:01:03 · 飞书·私密 · xx**** · 送达结果未知，请先核对飞书和投递记录，勿重复发送。",
+          "rows": 3,
+          "reads": 1,
+          "inMemoryInputs": 3,
+          "top": "2026-12-25 10:01:03 北京时间\t推送\nisolation-unknown\n\tfixture\t投递状态未知 · 设备未确认\t"
+        }
+      ],
+      "reads": 3,
+      "blockedWrites": [],
+      "uncaught": [],
+      "banner": "私密通道可用时，确认测试会实发一条飞书消息。取消不会发送。平台受理不代表收件人已收到。",
+      "enabled": true,
+      "question": "确认后将尝试向飞书私密通道实发一条测试消息。通道未配置时无法发送。取消不会发送。\n\n如果结果未知，请先核对推送记录，避免重复发送。",
+      "cancelledWithoutRequest": true
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "events": [],
+      "reads": 0,
+      "blockedWrites": [],
+      "uncaught": [],
+      "banner": "只读身份不能发送测试消息。平台受理不代表收件人已收到。",
+      "enabled": false
+    },
+    {
+      "role": "edit",
+      "width": 1366,
+      "events": [
+        {
+          "state": "accepted",
+          "input": {
+            "ok": true,
+            "channel": "飞书·私密",
+            "mask": "xx****",
+            "time": "2026/12/25 10:01:03",
+            "gatewayStatus": "accepted",
+            "tip": ""
+          },
+          "receipt": "2026/12/25 10:01:03 · 飞书·私密 · xx**** · 私密网关已受理，设备接收待确认。",
+          "rows": 1,
+          "reads": 1,
+          "inMemoryInputs": 1,
+          "top": "2026-12-25 10:01:03 北京时间\t推送\nisolation-accepted\n\tfixture\t服务商已接收 · 设备未确认\t"
+        },
+        {
+          "state": "rejected",
+          "input": {
+            "ok": false,
+            "channel": "飞书·私密",
+            "mask": "xx****",
+            "time": "2026/12/25 10:01:03",
+            "gatewayStatus": "rejected",
+            "tip": "隔离结果"
+          },
+          "receipt": "2026/12/25 10:01:03 · 飞书·私密 · xx**** · 网关已拒绝，未发送。请核对私密通道配置。",
+          "rows": 2,
+          "reads": 1,
+          "inMemoryInputs": 2,
+          "top": "2026-12-25 10:01:03 北京时间\t推送\nisolation-rejected\n\tfixture\t网关已拒绝 · 本次未发送 · 设备未确认\t"
+        },
+        {
+          "state": "unknown",
+          "input": {
+            "ok": false,
+            "channel": "飞书·私密",
+            "mask": "xx****",
+            "time": "2026/12/25 10:01:03",
+            "gatewayStatus": "unknown",
+            "tip": "隔离结果"
+          },
+          "receipt": "2026/12/25 10:01:03 · 飞书·私密 · xx**** · 送达结果未知，请先核对飞书和投递记录，勿重复发送。",
+          "rows": 3,
+          "reads": 1,
+          "inMemoryInputs": 3,
+          "top": "2026-12-25 10:01:03 北京时间\t推送\nisolation-unknown\n\tfixture\t投递状态未知 · 设备未确认\t"
+        }
+      ],
+      "reads": 3,
+      "blockedWrites": [],
+      "uncaught": [],
+      "banner": "私密通道可用时，确认测试会实发一条飞书消息。取消不会发送。平台受理不代表收件人已收到。",
+      "enabled": true,
+      "question": "确认后将尝试向飞书私密通道实发一条测试消息。通道未配置时无法发送。取消不会发送。\n\n如果结果未知，请先核对推送记录，避免重复发送。",
+      "cancelledWithoutRequest": true
+    },
+    {
+      "role": "view",
+      "width": 1366,
+      "events": [],
+      "reads": 0,
+      "blockedWrites": [],
+      "uncaught": [],
+      "banner": "只读身份不能发送测试消息。平台受理不代表收件人已收到。",
+      "enabled": false
+    }
+  ],
+  "probeRequests": 0,
+  "externalRequests": 0,
+  "serverWrites": 0,
+  "ok": true
+}

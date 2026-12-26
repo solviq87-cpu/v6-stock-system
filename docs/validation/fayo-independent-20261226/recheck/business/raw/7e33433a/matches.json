@@ -1,0 +1,111 @@
+{
+  "sha": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+  "node": "v24.22.3",
+  "scope": "Five SZSE close values per day. Hit labels injected for pagination only. No claimed clock evidence or original strategy match.",
+  "quotes": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+  "keys": [
+    "000795",
+    "000796",
+    "000837",
+    "002242",
+    "002475"
+  ],
+  "checks": [
+    {
+      "pass": "first",
+      "day": "2026-12-24",
+      "checks": [
+        2,
+        2,
+        1
+      ],
+      "distinctStocks": 5,
+      "agrees": true,
+      "snapshotId": "f2ddda8e0f44d11487d6ccab",
+      "matchArchiveChecksum": "c5480bfb31546046f579f63900831efc39d729d5ff4e97578e74ed29482d94dd",
+      "archiveStatus": "saved",
+      "scope": "quant-picks-six-rules",
+      "coverage": {
+        "candidateUniverse": "server-available-stocks",
+        "fullMarketCertified": false,
+        "allStrategyEngines": false,
+        "rule5": "not-evaluated"
+      },
+      "liveCertified": false,
+      "completeForScope": false
+    },
+    {
+      "pass": "next",
+      "day": "2026-12-25",
+      "checks": [
+        2,
+        2,
+        1
+      ],
+      "distinctStocks": 5,
+      "agrees": true,
+      "snapshotId": "cd86476c0c6155418cfd89b7",
+      "matchArchiveChecksum": "abfa3ee5f0ec07bb1da09b2da071628c82ec0b6fee1b3e959a0a6d1ec179e465",
+      "archiveStatus": "saved",
+      "scope": "quant-picks-six-rules",
+      "coverage": {
+        "candidateUniverse": "server-available-stocks",
+        "fullMarketCertified": false,
+        "allStrategyEngines": false,
+        "rule5": "not-evaluated"
+      },
+      "liveCertified": false,
+      "completeForScope": false
+    },
+    {
+      "pass": "same-day",
+      "day": "2026-12-25",
+      "checks": [
+        2,
+        2,
+        1
+      ],
+      "distinctStocks": 5,
+      "agrees": true,
+      "snapshotId": "8c5398b7a137b66ff8294401",
+      "matchArchiveChecksum": "1d06be9330405691e4b5e23b515db75a91d19b1eedaaa72d7eabb7664a0d50d4",
+      "archiveStatus": "saved",
+      "scope": "quant-picks-six-rules",
+      "coverage": {
+        "candidateUniverse": "server-available-stocks",
+        "fullMarketCertified": false,
+        "allStrategyEngines": false,
+        "rule5": "not-evaluated"
+      },
+      "liveCertified": false,
+      "completeForScope": false
+    },
+    {
+      "pass": "reopen",
+      "day": "2026-12-25",
+      "checks": [
+        2,
+        2,
+        1
+      ],
+      "distinctStocks": 5,
+      "agrees": true,
+      "snapshotId": "fad97e28f1d69236444cc905",
+      "matchArchiveChecksum": "1d06be9330405691e4b5e23b515db75a91d19b1eedaaa72d7eabb7664a0d50d4",
+      "archiveStatus": "restored",
+      "scope": "quant-picks-six-rules",
+      "coverage": {
+        "candidateUniverse": "server-available-stocks",
+        "fullMarketCertified": false,
+        "allStrategyEngines": false,
+        "rule5": "not-evaluated"
+      },
+      "liveCertified": false,
+      "completeForScope": false
+    }
+  ],
+  "crossDay": "snapshot-changed",
+  "rejectOld": "superseded",
+  "sameDay": "snapshot-changed",
+  "crossRestart": "snapshot-changed"
+}

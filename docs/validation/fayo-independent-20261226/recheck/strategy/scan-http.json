@@ -1,0 +1,1432 @@
+{
+  "baseline": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+  "scope": "Real imported data, historical and late. Owner-only POST /api/research/scan over loopback. Outbound requests disabled by test harness. Before and after use identical requests and original server. All retained discrepancies whose verified contiguous prefix is at least 27 bars.",
+  "beforeSha": "6f9bb13d738c688d9a6049f3c23bd81e3f5c1449af04bee5b1efc68cc9ee466f",
+  "afterSha": "8a6a8ad60ea558cc10d6b72b81978589cf0581f9b319c3a15859906958841a0b",
+  "server": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+  "deniedBefore": 0,
+  "deniedAfter": 0,
+  "matchedBefore": 0,
+  "matchedAfter": 139,
+  "tested": 139,
+  "httpBefore": {
+    "200": 139
+  },
+  "httpAfter": {
+    "200": 139
+  },
+  "counts": {
+    "support_stabilization-fp": 6,
+    "evening_star-fp": 31,
+    "morning_star-fp": 26,
+    "bullish_engulfing-fp": 20,
+    "ma5_ma20_death_cross-pf": 3,
+    "ma5_ma20_death_cross-fp": 4,
+    "bearish_engulfing-fp": 12,
+    "three_black_crows-fp": 17,
+    "evening_star-pf": 7,
+    "morning_star-pf": 9,
+    "red_three_soldiers-fp": 4
+  },
+  "cases": [
+    {
+      "code": "002470",
+      "day": "2026-12-21",
+      "id": "support_stabilization",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "ad389a46bf83034066f6097bdd9cfaa4bdddb849d8240f999a2ad592e8afa6be",
+      "responseBefore": "cb65d7ccab34b3d3f4b6b4321205918529fd45c9daeb40eaa467b0e4fb2facd5",
+      "responseAfter": "da22499384e16ffbb81285bdb458154b5ba61ec09e7275a512f1f21a1e7f2570"
+    },
+    {
+      "code": "001696",
+      "day": "2026-12-23",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "7fd668e6f67068e00c831270ddec85cf76b3c1341548dc93f96e496a68b78495",
+      "responseBefore": "1ad7f524d129f7c0e186db84fdcbb7c2e20aa15aa001e2f7dbb2f8f3aaa300bb",
+      "responseAfter": "5cab2b0eb792cf6ffd015a74cba86098cc163f5f44eeb022e21f58e723ec802c"
+    },
+    {
+      "code": "002294",
+      "day": "2026-12-08",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "5b6477345e20b834c31a6eeeb6a76f670e8e05270561b2dd78fc9b81ca0e3131",
+      "responseBefore": "006eef829c2963716d2f232930fe82f9212c5420df5900e17df33c6f9b1b1c0b",
+      "responseAfter": "32bb2ca542047813ce9f54fe29362f0261ddd76e74c7d38824303ac1aef79782"
+    },
+    {
+      "code": "002307",
+      "day": "2026-12-21",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "450a9fff83ff6fff88c595797fda18e723edfefd2bc7017179c7a384b9d5c164",
+      "responseBefore": "f38ed754ef9a7e739687731bc22b92d334b15b54212718ca5f56b6af034d2fa1",
+      "responseAfter": "9ed25d18eb2bd9af8cc59b30df689f226953d9678dd80682523317c54a2d8afa"
+    },
+    {
+      "code": "002783",
+      "day": "2026-11-27",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "9267f1904d5317cb86f9251fa8e28d75a6b20dcabdd9d06e71309fa73805ee2c",
+      "responseBefore": "ff43b3cc5ef5d17b879e65cf98093750feb259feb0f639cb264085f6516da583",
+      "responseAfter": "f55c903a7331f7acfa424e0ee65b03771200119a19b0b43cc9b66459fc5df1e8"
+    },
+    {
+      "code": "002372",
+      "day": "2026-11-17",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "1da65b421c098303dca1b6c627e904462d5e7fd367276d12a46e42a48d2189a5",
+      "responseBefore": "1d4ff55db8ddaf3c797b7999a2462706f05fbb5e2d01c1c5c1db8fbb348a6a8b",
+      "responseAfter": "506a0542fa131fdc07dc78f4bbcb2d760c06613a34290cf85c4ae85f21511cd6"
+    },
+    {
+      "code": "000558",
+      "day": "2026-10-20",
+      "id": "ma5_ma20_death_cross",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "4499d6864e829a6da1d4cd1f0c1c1d93d3607a2588b56c22115ad8c3c435628a",
+      "responseBefore": "c7b2231bdef28ae22ab65fa7d4b5bce453809c7ba5ac6d32f676d051f8b81030",
+      "responseAfter": "7f766d232b5b3980136e0d30d58d660737e1648f2fac4b102da0d992c4f9525f"
+    },
+    {
+      "code": "000558",
+      "day": "2026-10-21",
+      "id": "ma5_ma20_death_cross",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "5612bfead0138d28b533838ed883885e28a47692d8ef53317f0a630fb31c09a8",
+      "responseBefore": "9ab5d003a5dd047db80a626839da827aa9927a0254a4a467a5600c20b9c21670",
+      "responseAfter": "7fb84b5be7000c3a943b8fe60524a47a30d4f07168e503564293084d5b8df67f"
+    },
+    {
+      "code": "001227",
+      "day": "2026-11-24",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "49b28e16eb29d207a6da1ad450cf51057aeb774e0f8f90cebf9d8538fa9bddc7",
+      "responseBefore": "36cc6527484003bad41d21526b26e4e06c6cb4d157929fca3c892e1566207743",
+      "responseAfter": "8516c635ada223110ce5638600b4b5a9f29b55aa609f07da33713dbfb7534b97"
+    },
+    {
+      "code": "001227",
+      "day": "2026-12-08",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "ae3704acd04177bb68ad5bf87d334581a04e431f8cfb3915cba3db1583da59cb",
+      "responseBefore": "c5741d4bfb77af43fde31d957fe1a2fb4bf6e977cc7bf9e4ac2c6310d9578fe7",
+      "responseAfter": "b70aaf1a00cd34b5b4aee8691fa6a81b52cbbda62580df258c9bceeac4476fc7"
+    },
+    {
+      "code": "002185",
+      "day": "2026-12-10",
+      "id": "ma5_ma20_death_cross",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "bcd292c06aa46feeacebd2196b3f82712a303e750d6c0790ea07097481705bf1",
+      "responseBefore": "6064eb4fd0af94c4d946fb8c441f77de6a41239c115074cfcefd5d0b60434b98",
+      "responseAfter": "d6ff92cc3a5fbae90c49d3afbb915d494a57fda12c72cf26bd69550613737566"
+    },
+    {
+      "code": "002185",
+      "day": "2026-12-11",
+      "id": "ma5_ma20_death_cross",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "5980b51ecb1608c61e6e4f46c5f809e620ec363dd7b6d9ef902aeb76debf55d1",
+      "responseBefore": "82f54d587c5f61043cbf45c6bfd55008e2e71b071bac7965232c4245458a16ba",
+      "responseAfter": "833b1ac5ef3cba7d6c3f31d50b6855daa35b642274f35f6a027f20dec6698115"
+    },
+    {
+      "code": "000912",
+      "day": "2026-12-11",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "e1b50cfc137abb815d9608920575416f8046838a56c986775671977847a39f9b",
+      "responseBefore": "dbea3a91328fff067f1c5888f8095fc72b601b2752d8e512b001838cd2493674",
+      "responseAfter": "b2a4c657f3521d151afdb04888cd7032cdaccde894a6c6b16e29d884b7e6442e"
+    },
+    {
+      "code": "002183",
+      "day": "2026-12-21",
+      "id": "ma5_ma20_death_cross",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "f4b4514ac268191effccce533effaccd8d55a967531e77ead071f064c241954b",
+      "responseBefore": "e5763b7a08c96c99cafe157d8d33410a4fb75b8bc9989edfb2960a8ab7db1876",
+      "responseAfter": "c023f00e37f3d53cc28a52ee4511ba2d63668bc2455a160eacc796a671eff56f"
+    },
+    {
+      "code": "002183",
+      "day": "2026-12-22",
+      "id": "ma5_ma20_death_cross",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "7a7d7f24d1bcc834b180a11f9fdd5fafdebb4ad61c7d35b02604dbbc820c5292",
+      "responseBefore": "813ffd0fbaa4de1eb510aa1f19dead53ab06afa90715ab7d497267e97259ed22",
+      "responseAfter": "464d4653e476bfee1237a28e9c0f83f5132372da939f462296c9d0f1d3490723"
+    },
+    {
+      "code": "002036",
+      "day": "2026-11-02",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "43a3f8d44a0f6025c2893beaeb6bd18964b0f48e437ce61e96a7fde27093085b",
+      "responseBefore": "6ef18c7653b758cc9f9af6ad45ff5f73ed11cb41dcc57d6e078674ec1b054b1a",
+      "responseAfter": "3ebb0b75120aec29b34bbc094c43ea10165f8697565218162dd3d8865a17c4b0"
+    },
+    {
+      "code": "000088",
+      "day": "2026-11-19",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "2c9c096c7ed72e62251a45483f758cafb91fc47842cb1010f2b696f8bdf61964",
+      "responseBefore": "99530f9ed4b32d41d730fe13e5357377889508ef4481fac5ae4b3d3ab545f6b8",
+      "responseAfter": "5227f3d4b692bbb953d367069aeac69a74dd8243b6d1d04f25cf7eb7b404915c"
+    },
+    {
+      "code": "002672",
+      "day": "2026-12-02",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "2e4c34dd2631a4907a0fb9450f18e1efad69e4ac20d3a222d7229d499a038f0b",
+      "responseBefore": "20ae571f66f56b43aff4f4555636aaec633a043db78b08a1c58fae40a138c25f",
+      "responseAfter": "bc7e00662809e6779a20730f49770dbf38b3c3f3d229f102171e6d2555016352"
+    },
+    {
+      "code": "000812",
+      "day": "2026-10-12",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "ee257842cf6a4bb257f62cc727921380ee1fa37479e508a5ac222ba972857450",
+      "responseBefore": "1df306fdca52ab5e2974f866e78bf06fc44dd489764b0bf913ceba39b1444f7b",
+      "responseAfter": "762435761f5a166d743d6bb90f49594d0daecc5a35bf661267102b3d0fc53e69"
+    },
+    {
+      "code": "002413",
+      "day": "2026-10-27",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "81c0db98d5e63fb345c96a71bf0f34aed580e9cf911efca970e8d4626bec7a5a",
+      "responseBefore": "55c4f6907edb8f1f7f511a10cd634b0fcd55d94bb1f0b51c8c6d65360278cb61",
+      "responseAfter": "58b9371e764181e29bc9076861dbadcc117095dfb9509393df6b9f0a60bee75a"
+    },
+    {
+      "code": "002177",
+      "day": "2026-11-04",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "799532ac2a110ace055429ab02098dbddccd4b437fea1e5e8deb8a14028aeef6",
+      "responseBefore": "48532525ba5469c15517da7c6ad7f31e9fe061bda6d069b8519e5330feeda0bd",
+      "responseAfter": "64915dcb7942e1fd38c90f7cc3d0b559482e5e82f538e69f79f367da297626da"
+    },
+    {
+      "code": "002992",
+      "day": "2026-11-26",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "800a2297d8dab141bef6acf80c97d45e4a3166cfaf151995cfac40d5afae1922",
+      "responseBefore": "2659c4bb17a028688e00801190db69b0c1c8641651fde536db103337af7a53b1",
+      "responseAfter": "6c8d22da89b5bcc975f6fd4f7909b5676d6bb71d2bfaf08aa454a58d8f2f48bb"
+    },
+    {
+      "code": "001213",
+      "day": "2026-12-08",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "8200ebc05cd6717b2c452651a904891ab2dae381cc9b9e24ad8e0ac39ec797d2",
+      "responseBefore": "0ea357f76c9000609a43f933418b35d1b38092b084ed6b1e3dee5f0fbacefdda",
+      "responseAfter": "c8fb131c7c9e1f9a7f2ebe681a35963da7477f4fd5b78cabe5bc864def0662d5"
+    },
+    {
+      "code": "000625",
+      "day": "2026-12-23",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "8aaf7f37d449181082065e5127f319ea252088fd76046db5c2903a3e2e46ae9e",
+      "responseBefore": "be55ae695164d4a2c4e9383e4b9d1e761966a6c4ff305e0a937c4cd3ea1ee18b",
+      "responseAfter": "86dd398be73521c3f8bd0fd2bb18a61edd8f603ab22ed7bd6f78f3b654a08f3b"
+    },
+    {
+      "code": "003816",
+      "day": "2026-10-20",
+      "id": "evening_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "e332255be6159f8903454e4d8aec2795877231dfa0b30063e59706d28bf2e20c",
+      "responseBefore": "c25a2c625a344ac54d4828b2f9ea73e3e917a488be07cb8f79b5ddacbcec7a5f",
+      "responseAfter": "76bccfd905c94592c7a90c253ac58c98c8647aa296ef2049c38b5ddde9402524"
+    },
+    {
+      "code": "002021",
+      "day": "2026-10-09",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "1fa1a40a50ccf2e47190831fde722de578931f272d11aea65929315cb5648c03",
+      "responseBefore": "eb040a9d52a2411e6ca4a57e2e380705fd8a1b32dbd553235f4930bce8809bce",
+      "responseAfter": "ba30b39aaed48c2a00502d644491de005d42c8ef0899031f8d5681ba59f4c71c"
+    },
+    {
+      "code": "000592",
+      "day": "2026-10-15",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "4eb8ebbe790e79bd500525fcbed1651f23569d86e09aa8faa8c0df43066f13c9",
+      "responseBefore": "f5d62b31a54742e64e37e5f843327c9eb1b0f33aabaa2756fa6359ac8fd4cc34",
+      "responseAfter": "96fce792483d3043f7d11ab091aa6f51d8b77be1d5634c7cf0dbf297f3f2b716"
+    },
+    {
+      "code": "001914",
+      "day": "2026-11-19",
+      "id": "evening_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "fa95977a24fb54a7969d458b3816c84f977ceb5d3142a147cf230a3ac261ec9c",
+      "responseBefore": "8b3626d2812461893c91983b59425339a90bdbf921520b65aa68de9fce3ae945",
+      "responseAfter": "63597af3a4c8faff5d25dd441c448556741ad811825f8fa6137140a5a9094764"
+    },
+    {
+      "code": "001914",
+      "day": "2026-12-03",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "9aa158164272f92fdcfa893d001474c2bbd42666cef9fa6c2d216ef12312b54a",
+      "responseBefore": "20e1a5edcabca4e3d059c268caf149be926787bda4f6150a48cb563c1ac07af1",
+      "responseAfter": "3296587d725fa720ecb39ba00beb5b98aacc9c5dc7d1eb94d56317fb3d19a031"
+    },
+    {
+      "code": "002434",
+      "day": "2026-10-23",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "d1f59302502ee8a88cd08d719bcf6859d283e2191661c124c82026da55470a82",
+      "responseBefore": "b7313e416296e19a8738f373f22f780bbe831dc944bf7ac0c3bec94b473fc113",
+      "responseAfter": "8acd93347237138a537c54fd221ede4b95bda7c11b2701045e877d4d7243fa3c"
+    },
+    {
+      "code": "000830",
+      "day": "2026-12-23",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "97204379206e8f57c5d8303bb441bd9bcde762ea3c750985a1f0492ad03f0c7f",
+      "responseBefore": "7090950b71c34917af683ae875addc7696e2cc8504cbfda4ac8cf8f77d399fca",
+      "responseAfter": "9b93e2dc251a2f22a50572d574fb65df50419f1c4351872c6869b38c52844f53"
+    },
+    {
+      "code": "000825",
+      "day": "2026-12-10",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "4be1b8402b0d7a56a35126b3b3379e6aaee61c1ae01ab6f67ca961c4f7936c45",
+      "responseBefore": "4b9337a8c36acc5b842b201b79306510bde6bcb37b3450ba41e55fcc8d455aac",
+      "responseAfter": "feb14fc33b585b228901c53c988d0f1f07eee5a028069e088d9548d025486495"
+    },
+    {
+      "code": "000802",
+      "day": "2026-10-09",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "16af7d0004caa2d108434c96854ef060ad5cbbf69c244ca38930be66b8871a51",
+      "responseBefore": "1fcf0475f07ee7538c0a15a97dfdd1cfcc9407aafe31c4ade211b0ce4e1354bb",
+      "responseAfter": "6092f81495147ac9ea19e04f8c4bf22aa1d78a877fa220d667879699bdf681e7"
+    },
+    {
+      "code": "000953",
+      "day": "2026-10-19",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "2dbb8c7b3313ce0b3753d4f0755c6323d3ac24ab67420f2d3a24474ade519456",
+      "responseBefore": "9ff1de9e7376f95048001c1e1a75caeba002331f5a6a8710eacd218edccd5c17",
+      "responseAfter": "08bab697d3cd9d7744f823fc0ffd5ca814004720a13270775c4624e3e870aa7f"
+    },
+    {
+      "code": "000663",
+      "day": "2026-11-17",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "ddfa923bd2ee6a35a11dee39c02f356219f85883497f6f59874d8f7d4b971714",
+      "responseBefore": "ecc5508eab4824be7b69ebb8ee71d1199d5edf1bcd04b2329c1f3ce192994fcd",
+      "responseAfter": "0c11aa98f5d054850e360d37a84154384a10aae317fe4d10894ddbfccd83a9c3"
+    },
+    {
+      "code": "000663",
+      "day": "2026-11-18",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "a746c33956c6de6d38b4f781c6e1b9ded1f533c384d0616a4332513edea0e4c6",
+      "responseBefore": "698229e2a25c68af6d6eb340de6c487336c0b4a24f20102c39edacf8c933c298",
+      "responseAfter": "646a7ba99f119d3618d845bee3f021b0bf4de91c3b018dbb4c8437eb99da3a5e"
+    },
+    {
+      "code": "000663",
+      "day": "2026-11-19",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "f843db2d41d59483a46aab0129ecc868e8d1a3000b10b548651a322e27d09377",
+      "responseBefore": "0e2538a44204b03666258514fae9a460fc453bfb03c4750cd81392317cedbd7d",
+      "responseAfter": "1bfe59b3b9e74471856abb924cea4e7dd8c52590c2747b7d1671706c2224c1bd"
+    },
+    {
+      "code": "002347",
+      "day": "2026-11-05",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "253cf6bb2e458f72eda5073414e7021e7f378454b9249e7a5202dc6dee053f99",
+      "responseBefore": "f50d1bac39f87db102d89f02e9931f380218fdbfc96ea7cecce0500d9ad1cbb7",
+      "responseAfter": "86fc66b8f9dcadbd82c94fa2dd187873fad4195bcefcfbd4d857060a2671e3e3"
+    },
+    {
+      "code": "002085",
+      "day": "2026-12-11",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "ddd6b34af5528a4263cb2363fcf2138acdb1ec722014af3648d1c3d241c9afd1",
+      "responseBefore": "980fa462ad573d6aeceaf4e3807b8255c18aabcdac2d23035ea5b67897751a7f",
+      "responseAfter": "bfecf1a8b28cc5747e04a430a74d91f98f7307b1422e6ab3a283b7dc8403539f"
+    },
+    {
+      "code": "000929",
+      "day": "2026-12-23",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "48f377539b63861964730617d379e1e1436dbb18c542dd177482345b996d8867",
+      "responseBefore": "236b579643e005f7bfb385012a8c1924c8ab11994ed025604b08929f3327e30b",
+      "responseAfter": "7e61f481ab5cb756fd761fac85e9fc998fa06b28092c957cb816bda955988564"
+    },
+    {
+      "code": "000678",
+      "day": "2026-10-16",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "49c54c61958216669ea0f00146b0102f173002476ae58d5e0e2915fef1b11193",
+      "responseBefore": "747ec5dfe456c9fba77d44f280c2d36be94b3993c80e191c79d6e918ab6099fd",
+      "responseAfter": "f6bc33404da35f67479dad548ca6bb9ef32ff41a51bb6aa31b5504e5ec802fe7"
+    },
+    {
+      "code": "001979",
+      "day": "2026-10-23",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "c5067b0587ba162f6267b52eaa585fea89db7f238d6b34f84f8e6232d0d198cd",
+      "responseBefore": "1e71cc8cdf4418bef195e9385569d76f9fd7721e03a39fe5484b8236a106f389",
+      "responseAfter": "61bc71c21ad4ef7a6f34003ed4dd4e2c0c0263424355aea1a21854bb00b34dcd"
+    },
+    {
+      "code": "001316",
+      "day": "2026-12-17",
+      "id": "evening_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "42532913fe880d7b5dd133845a58ed37e0553d9495dec0ed7a52426603e758ee",
+      "responseBefore": "084c2386537948b4d4dce8da5399faa8185195e905ca6f939f8239b704186dc0",
+      "responseAfter": "5cdacdbb9311f9aba124cd2b1092b39be8fdb0f51f02b6f8cb03a055aad0c013"
+    },
+    {
+      "code": "000910",
+      "day": "2026-12-08",
+      "id": "morning_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "3a12cc7eb0c042f3b2737b97fa9a641599981f6666a4c7ad0ae627c007780d60",
+      "responseBefore": "801fc4c90d360c4abb1cc1806eb4d221515daf33e24603b41cf1ea28c7239e78",
+      "responseAfter": "5f7396618a1254a2895a46dec1a8d926b595d7613f1d0e6ab92539db69377ce2"
+    },
+    {
+      "code": "002157",
+      "day": "2026-10-08",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "7b32a815d2aa14bb25cb21c91ffa88bf56f7a38e529a9a94e1e2e52f8fd7965a",
+      "responseBefore": "1575f039f27d3b6bca5003c4652c87f632145c35aed878bc1d387bac0aeff206",
+      "responseAfter": "a1419fc7b0cc5575ad9fbb0bc1c201514cd2d19973408f5b39b7a4ee62ce9872"
+    },
+    {
+      "code": "000027",
+      "day": "2026-12-10",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "21d5b1c6ae9d7652c9bb4b59d9e009288d0aba5ff6978291a5f46b70cb61ea56",
+      "responseBefore": "b8f5659e0ff03246ea40dd8433bac0556fea98f070b821ce25e520642d64c947",
+      "responseAfter": "3b31e0ce68bc2321be766bb3ab759e1a2f6cd9e72fdf1195def7783ca1a6ed50"
+    },
+    {
+      "code": "002892",
+      "day": "2026-12-16",
+      "id": "red_three_soldiers",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "f1fca4c21cb26f341d87933765f542cb54af3ea5a06359a3afc33e58d8e6e065",
+      "responseBefore": "b75d249a1d6d781317868575350f187638b77333ab3d3811debed37fa3c57847",
+      "responseAfter": "bd6cb420c0b13cf4edb3c89041ff88d4b0d03baac63a10847e7bee72f6d054f3"
+    },
+    {
+      "code": "002892",
+      "day": "2026-12-18",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "c0689223cb8916add537648970cac107031c4edec52837c617b3b7811c18f04d",
+      "responseBefore": "b4819b07105d17dcd280e3658f6f69a28335629acaccd67d89d262dd0d8dbac8",
+      "responseAfter": "82fe1f4467fd1bdce085f6b55b2b9bfc4ef68377b463dc96d8e3b0290b56af8d"
+    },
+    {
+      "code": "000599",
+      "day": "2026-11-25",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "a697c7ca3578839781d3484133d846e0b22bc6b31bd2a6c2986cce8d59ceda1f",
+      "responseBefore": "2e4c4e7753f566f67bd0ac8c3e77f50dabdc5e3dd383830085a2be18bd85807e",
+      "responseAfter": "c18a03c49535de2f2a4ea254384d21ab399ee47e9d6dd374ba251f74c173abff"
+    },
+    {
+      "code": "000096",
+      "day": "2026-11-16",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "a4f7646b03a548691ede34bf21e325fa9f29a3cb9ae3d8acc87b854b207c700e",
+      "responseBefore": "201f1cfc1386be330a137de14f5c471b7b8080b873f3736571b393c28d3dda3f",
+      "responseAfter": "49b2b268ec33dffef1fd50283586afe91881d32b5cf76d1a8f3a4d3a5cfe791a"
+    },
+    {
+      "code": "000096",
+      "day": "2026-11-17",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "8ce82f10567088d01ca1418e4800748a559bd965569a7bb40d8bc289286eb128",
+      "responseBefore": "bc3b49101ac00962d0994df02b32226c24d1080106a5f4a4c5eef80f4935fb32",
+      "responseAfter": "c5c0a3bc61ddbc32c898ea03ac358e40634575faa3ed8b5b6dd2b10294a42c7a"
+    },
+    {
+      "code": "000007",
+      "day": "2026-10-12",
+      "id": "morning_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "1092eab35b2dd3cf1b41dbcb3408fa3f8e6637214f50674d8ae263ff6421ef1a",
+      "responseBefore": "779d17da3caa883e7158438db90d71e94b9b2267c490fdd42c2f42e4f68790bd",
+      "responseAfter": "06ce67efc78f730f12d7fd891b5412b5ffdd23143eb368bf0443b7050836a0db"
+    },
+    {
+      "code": "000702",
+      "day": "2026-12-23",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "7230c2379869f766bba56f55af872dab84b2fa04bd6dfdbf4a4f7897559f43ed",
+      "responseBefore": "14a8685fb7469b1a0fd87750e68ad344b021ebe505b346a9287f123579d6b538",
+      "responseAfter": "e2e0d0aecfb5b8397706c2f342cf8bf0d5609dc79eee6b858deb8e23b0ce0dbe"
+    },
+    {
+      "code": "002404",
+      "day": "2026-10-15",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "8a1dfae853c0698782967383e6f4e844a2194d3750ceb90a8b0adc40af5082cd",
+      "responseBefore": "cc1f45346eb14ae698fbd8511347b657e58e99a4ff90fd0c5dcdca8d604dbe8c",
+      "responseAfter": "19e79ab2ccb68ce6726f027439ef31fff20347acd05a04338514dec1d7f54f91"
+    },
+    {
+      "code": "002852",
+      "day": "2026-11-19",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "bf442077afe409218cdddb25e96117c836605d965b17ccc760b910bf3e5c9f71",
+      "responseBefore": "7db7c986fe6a5704eacd1faee8f80a0d550451300dda89778b60b4468987e5cd",
+      "responseAfter": "ff9cdd736175bb57a81292de010164065d9bd4fd18472e817a6ce36af8055c4d"
+    },
+    {
+      "code": "000509",
+      "day": "2026-12-08",
+      "id": "morning_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "ef20a64447d4872f164507e681623881c8b02e880a1801a85242925c61b0d03f",
+      "responseBefore": "adc3075a0e286a85b3c1e11a13c0c2546eb322398f8c4804557c1e9f4a4aeb98",
+      "responseAfter": "b86f28f8e5a8e81fbaf41a08559a562483ef879eb64b7c26c52b365ffc6369bf"
+    },
+    {
+      "code": "000900",
+      "day": "2026-10-14",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "1d95e1f0966f05ad28aa2e8b9a2b39cb1f9ef6c8cb96f35b6d96fb02cae890a9",
+      "responseBefore": "86d06663c8966d9508b40ccec30a3da3d22f36fe9f77349c9e2c097242621392",
+      "responseAfter": "439a60131a26e695b8e119e800f88f9e200752c45aa5716fd8b8042e0f1020c0"
+    },
+    {
+      "code": "002698",
+      "day": "2026-10-22",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "08e8cdd8b01d4fb60c139f8c0fad32d858d90679d80b7620077357f9eb5d2f8e",
+      "responseBefore": "a27ec94b5d0e217a7e713117980b1a97f9478fcc465adfed4e714e02dca9ecf3",
+      "responseAfter": "8cf1cd95f77db322740c0dff96b13cea95ecf9635b585399e761ab8f5357a994"
+    },
+    {
+      "code": "000876",
+      "day": "2026-11-30",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "9969fc26d28515517fef293566499cf49fbca736cdde44ab16cc7907548f8916",
+      "responseBefore": "d45d11094a93c44946b3d1d9f100637e116e1ba6a7b76de66858299056b90043",
+      "responseAfter": "02348cb4a8ba5714a898c2bb1cc8e6bfc866ae1d839e961fd504ed5c9a863172"
+    },
+    {
+      "code": "000876",
+      "day": "2026-12-07",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "22ef9b8ec82b43f98c9adf78c36c4ca10148cd18810489bb5636dfd1a6ebac7a",
+      "responseBefore": "4d8955b4d12b6182c8a172a9a6bfb4d85c4dfa536b835cfe9124746e1250583c",
+      "responseAfter": "9b29a53a72b6df11741e70fc0a81309352c4406b87158236550a59638f4596a2"
+    },
+    {
+      "code": "002678",
+      "day": "2026-12-21",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "56197da1b1a7373a640cedb42c594ff7e0ee6e0cdd419a3bc7cf1377b96b3ce1",
+      "responseBefore": "ef1f57e145ed794507f2dc048a18f3daa76a1d2dce3f53e952ce1479446080e8",
+      "responseAfter": "5578ac48a882290d8987965fb0fa3a07b7d7038529a1144a0c049480210e3468"
+    },
+    {
+      "code": "002668",
+      "day": "2026-10-22",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "31af710c0f7e8327067d10fb2d89a820039469cdeb4c79e897be53c2ab72a342",
+      "responseBefore": "4492b9a0440b25d2bf1625a4a879fc83421bdd4555ba1cca0f84214c76a8abf9",
+      "responseAfter": "8317f98d513ca195b95cb8f9141287064b66ecf1e5f1aacc3391da679012ba5c"
+    },
+    {
+      "code": "002840",
+      "day": "2026-11-17",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "32c07c943fc3caabda0be308806ce55ad17c7e5163aaa7a454a343480915e5be",
+      "responseBefore": "a04e3d42474ae5c466399457a4dec33d1d7f2084db8d08ddee4d99847d850f8f",
+      "responseAfter": "37149d35b90288b3861279362c5e63302b7695356cdb2b6e548002d0fbc308a4"
+    },
+    {
+      "code": "002236",
+      "day": "2026-11-04",
+      "id": "red_three_soldiers",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "2e017f3bcf9bd6d1b8d9822661d5cb4f50d57d78b505bb34dd715e95f49405e8",
+      "responseBefore": "76ae1f2312bb61bf94ba9eef158065c19c4ddd226222c068bc2d648444b83ef0",
+      "responseAfter": "1e50101da01469b2913b0bf6e8492d5f953be8ec7c53ec0bac3f47f9d60f42b3"
+    },
+    {
+      "code": "002875",
+      "day": "2026-11-18",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "d624eb21e46af226156162ae30739f35b0ac8a1e3509e9fba540854c2138f1c5",
+      "responseBefore": "677f1eb802987bbf707b765d6e1f50ad752bcfdbcfb54cfffb5fec6e1eef318b",
+      "responseAfter": "fbe50d364fb2aa353d5b3448e2294fa1fec463995b982367a1a704df86588778"
+    },
+    {
+      "code": "002875",
+      "day": "2026-11-19",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "4df050f7698880ca7ba5ae2706f86d3928e483ac13b7ba93e8486742363a630e",
+      "responseBefore": "94500e8891b2dd33707bc918e6957bfedb2f3ee37d1ac1acc854df08a615ca62",
+      "responseAfter": "c73f0150917a97d37f68d14971a773aa906751d2decc1f87bac2d85ac867770f"
+    },
+    {
+      "code": "002830",
+      "day": "2026-10-27",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "0df38b4ca35c651699e3e85923a6b264e926e52a8de1bbd75a5544fa828800d7",
+      "responseBefore": "af7300a894c37d9d8f66b68541c74ecdf5a9d8ca9a51d2f2efa736c986c8be53",
+      "responseAfter": "1d33e999cb1dae65b00176a467eb023a23724846f06be936bd84bf734236b7fe"
+    },
+    {
+      "code": "002481",
+      "day": "2026-10-20",
+      "id": "support_stabilization",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "6bf72b718d8f443d6708646a6ca83bc4a2212ee4c442a6468c98e7342a001c49",
+      "responseBefore": "39e634ff5bcd260b33c5b0094ea66b31615013e9576d8adc24d61d9de3918f1a",
+      "responseAfter": "94969fe9ca0e11c1e50471eaa668458b39d63ddbdce08dcbe94a3f0a59013093"
+    },
+    {
+      "code": "002828",
+      "day": "2026-12-24",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "9183b7f08e0d9a0d38cbbd3c60041a5e494e7a03d04ead139b2d1c11cc851cfc",
+      "responseBefore": "85ff2fd425b866c1fb060d017fde3a1fb3f833a1da4bc5c0aea3384c05eee353",
+      "responseAfter": "5317bad3f57653933bde6924d8b70c29e1546a066ba9528dd6a352bcd19e1e7d"
+    },
+    {
+      "code": "002828",
+      "day": "2026-12-25",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "1b28429525e8f044a46b28dd6a2e71a26faac154c4aea829c22a751ac91220ba",
+      "responseBefore": "a8871324455adbe6f05e4cb261e8b836e2002a23cee9f2911754b71828d321ef",
+      "responseAfter": "ae6cbb88001e53f93fafe982011f32a7c1b067d78bddb6030ea41e8a2845e2e9"
+    },
+    {
+      "code": "000980",
+      "day": "2026-11-20",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "042bfca795eebaa16ee408585be5f047b9a9d65c71454466ee36ccd47dd07e7e",
+      "responseBefore": "a2fb21125ba4f0a242bd435ceb6728be73dd2b25e43005705c89de9696bc3ec2",
+      "responseAfter": "36c7e31bdfa730e6f49998b0773cf8a9003783810d49c2b3de0b11ab6e77a0c1"
+    },
+    {
+      "code": "003037",
+      "day": "2026-10-08",
+      "id": "evening_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "27c569e5d54bbb2dc0f3bc3320d6a1738591bebaa0d88cd7c2bb9cebf46eb755",
+      "responseBefore": "98fc432612b88eed4ddbca87949058dedeb25d5dfbb895138b10c2a95cf7cd9b",
+      "responseAfter": "4bd3a69c1bde2d8ea4b82e38c78f9d5c1db3efb2c700dc7609eaa3281602c563"
+    },
+    {
+      "code": "002478",
+      "day": "2026-12-03",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "2783621afd3464bf9419f3a4bb1b03a99631b71113ce0edfa025cf5f3149a6b2",
+      "responseBefore": "b824d8eb909a95bad20d202b95e95a83f01e3899b505be991eceb0c07d5a0ecf",
+      "responseAfter": "71c10168775117e564c2022e8f86acdf7cdf2e76bfa78d3b9699b0a803f50431"
+    },
+    {
+      "code": "002331",
+      "day": "2026-11-23",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "8121899d47ae6d69af611a7d5953025b43808548688e702c4872da24bf56e4ce",
+      "responseBefore": "1ba4dd3ba3acbc2d1bee5a20b01e38fd5baa20527ee950cfc85335a912935cd7",
+      "responseAfter": "ff0d9f35bb03bf2fcb1819f240fff38c72377ce891bb4fb8b9f6197a3b89fde2"
+    },
+    {
+      "code": "000561",
+      "day": "2026-09-30",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "0ccb1b25a272b3663dc8742a02e591cd7880feb67c51cc91264cc71ecd6cf7d2",
+      "responseBefore": "4e0401150b716b53311e3a0ec61eb3a7256ad28cf90c42c254ed6986c5857162",
+      "responseAfter": "f89dec899a709453df266bd1669308b18e33c9dccb11c29830f5348b932a60a5"
+    },
+    {
+      "code": "000553",
+      "day": "2026-12-24",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "ae8e16199382c96b138f16080feeeedb46ffece1b608467c75c4b54e8d704844",
+      "responseBefore": "536fda41885fafe017bac5432154703c6bbc6d5c7c0fa812b745a3293b569ec6",
+      "responseAfter": "8e10f2e18171f998dd0a2ec624acbb45b73723a089a7b6435950271438b99cee"
+    },
+    {
+      "code": "001266",
+      "day": "2026-12-02",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "7bf1522ad64cc8115de0e7726894ae2128fd4ac3a18c93bf5a6f47b68ea7b636",
+      "responseBefore": "ceb2b60c0d8244897209e85ba18b260ac8e8be680624e3c73d2de44b88579762",
+      "responseAfter": "e0e8737cc1ae0d37de7fd025e645e2b4e69fcbce49f523dc9efb25c294aa6c06"
+    },
+    {
+      "code": "002332",
+      "day": "2026-12-11",
+      "id": "morning_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "7e0e36ab17cf8798415f5ec5c26c7a9bfb8e00cd0dd3ec931a1efcb2828388f4",
+      "responseBefore": "42415d6305d69eacc3e88977dc472c9b63d10de0eb1b313991cb832761e5865a",
+      "responseAfter": "cf4755bbf06da7c5959755ffe648b3752e45fa6e335bd0825936ece5616b29a0"
+    },
+    {
+      "code": "000952",
+      "day": "2026-12-15",
+      "id": "evening_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "983c6bc7e457d9a88f7a6ac81d03e4a95aff2f358f5c3fb1507dab950cd8e582",
+      "responseBefore": "f229dd7f6cb1f8e0a6a2472bef4388c448b1913fb00445e198173a898ef59264",
+      "responseAfter": "f8a4c0b496989ea9c4a51401a55f64cf3fec9e604dd51fbbe4ee7ade74b59d31"
+    },
+    {
+      "code": "000623",
+      "day": "2026-12-02",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "bb3cfbccb6db7399eb942fb0e4bdd95b75f12c3a1d82fa612db9c3b3008bca81",
+      "responseBefore": "7f8d58e93855e8df863af2d1c92e8023079c8dc87de3bdfcebffdbb07bbb3b61",
+      "responseAfter": "8cd590997d70d24909449d832aed6a96c7edf39a3373f0b860062a290fedc58d"
+    },
+    {
+      "code": "002546",
+      "day": "2026-12-08",
+      "id": "morning_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "9595bbc7eba8ca8de73d6ee0d8795ca3eb2627c876c4f64fdfe5bf187277b333",
+      "responseBefore": "c0f8061c20bc828db16282900fc054149e0f03254ddcc2b990e3b33ff6f1535d",
+      "responseAfter": "09e5774b27563168ab060410a83bd81feded0451c022a75df26c0da66d68cd97"
+    },
+    {
+      "code": "002661",
+      "day": "2026-12-21",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "a6a036deb2e8158d63dc832ff59c1c0f8b4d5fe3c7bc27f90646268028db64bd",
+      "responseBefore": "23573e9bdaf4876ed5ad2105d3add56f0e3a397a36cb4b3c08ab458fc6762bcd",
+      "responseAfter": "f00d6dec19e4ca828e37d77aa23eb039673441d71b40f73ce4affc53def8262d"
+    },
+    {
+      "code": "000712",
+      "day": "2026-12-21",
+      "id": "support_stabilization",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "80daf8dbd92d5af4838dab5766f0058ad36f17f16495394006645ef03711c5e0",
+      "responseBefore": "d35f0929b58ab68587f0e1a39128b504daac248bbfc9e5ff67d0f9ed7b643d08",
+      "responseAfter": "4b289fc062558757079a1d1581afaea87e645f71a94f6052d2706c4cb68365af"
+    },
+    {
+      "code": "002034",
+      "day": "2026-10-19",
+      "id": "morning_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "0fa734467c9c27b36e65faa8768940a41f451d03bb0f66674e7be052834513ac",
+      "responseBefore": "7c8f29f934ed574bec82d7e84adf96cd4a405a5928e1914063355b5a69f2ff74",
+      "responseAfter": "e47b7afeb94de581858081659db0e4665739e175ada0c97fbdcb869d923cf5aa"
+    },
+    {
+      "code": "002567",
+      "day": "2026-11-24",
+      "id": "red_three_soldiers",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "702a66222384a4a135bf9c997aaf40c0199ecc980644d6dda272dd83557dc014",
+      "responseBefore": "79604019eb2df47226d9512f3a6278de9d56e27ec6f2179d9161033ab9385654",
+      "responseAfter": "63a30d0075310c4ec937f8cbbbe9641a023e54db4decbbf55067a3d5a5b0ce35"
+    },
+    {
+      "code": "000633",
+      "day": "2026-10-12",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "364527f83c845908efe93b92eef8f9a160bfbf634d500a8abab99247ae6b475c",
+      "responseBefore": "b2f61309b6838489fdfa11dcb57efa58764d3b049baa0fef2cf157f2ecb235df",
+      "responseAfter": "9c4436d25508fc2c9caf24b3e31b82c170bdda45ec73d63fccee528a5b921f52"
+    },
+    {
+      "code": "002408",
+      "day": "2026-12-08",
+      "id": "morning_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "4012276af8e8037587871886945d11a212726292f2a5b56fc16f6c159c2cd13a",
+      "responseBefore": "006d4cd3f49abfc7017f3899cdcf85390bf83638b01235d48fd6656c0c69e10b",
+      "responseAfter": "6bb02962b88230b22f8fab9b15d58b255cc6cb30d2bf1ec7b3477383774dc0a7"
+    },
+    {
+      "code": "002132",
+      "day": "2026-11-27",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "f51bddc789bb7978b47e8424161ccd8db67166d5414deffc03f1b8bfb59f6f14",
+      "responseBefore": "1af9622a3638f74459312f4b2fe88cfe50426be375c7f4990ba918e1233d0a7f",
+      "responseAfter": "d9e7ee92d2fc8b9b5bc0885666216387db17ddba0f184b94be2377f280033074"
+    },
+    {
+      "code": "002309",
+      "day": "2026-12-03",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "3d6e58832e555225a2877551ec256ec78976d0398db40e0caed69f5cc4c59f82",
+      "responseBefore": "51eb4290455d77565c8d0a71f0b2ce737987729d078bfcf17347219d89890487",
+      "responseAfter": "8c596e8e2b935cfe12335753106c2c4ca8e614bfe64c2187b0fdba1205a2e58c"
+    },
+    {
+      "code": "002309",
+      "day": "2026-12-15",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "60875b869a70c8ed27326e2e05d540f5122dc1e52b125cce0fd4387eb3dab592",
+      "responseBefore": "ab5468c5d88b79091f92f21c71ab0de42d2f908ab641e0c85400ba2ec50f47c1",
+      "responseAfter": "1388c82c46e09e4447fa90d681dd93c03f3fdc0b06d3c9b1cdf191b168cb0f22"
+    },
+    {
+      "code": "000529",
+      "day": "2026-11-23",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "1091821e7240ae06d3a65b149565da470753eff41f9c25c2a12fbd878bfb5996",
+      "responseBefore": "120f8260e80965545983d5a29661ac2fd557949e12602db31366acf1a2d2678c",
+      "responseAfter": "1976c38b51a358c9c3038ea8d8ffa4bef7eeecd6d8f851fd0004632343cac288"
+    },
+    {
+      "code": "002469",
+      "day": "2026-12-02",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "886329a5a065892ab8920bcc75380da974c5937621f1d75a7bc2b0c0918ad70d",
+      "responseBefore": "0d20eba12eabe733e0cf379a87ebe2411d878094f8c7b939c68776bb6240870e",
+      "responseAfter": "92a1e087ba4e1d9c20795d4102e3b884d2973e4bb992e88b58fdf12cba51d521"
+    },
+    {
+      "code": "000955",
+      "day": "2026-10-21",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "f3c3cfb0d7040920426e458852b9a0542d3ee135c8fe7862c0998af3a60b7830",
+      "responseBefore": "8ea74fa91d588df6c9768d920773d88e784f879985c9147f6f4e93acb2903554",
+      "responseAfter": "1354bff839566a2cd307175375b7d7b8496b7e3633e9baa427b17e8d56e68a2a"
+    },
+    {
+      "code": "002171",
+      "day": "2026-10-22",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "ed4998559f5fad24a389c336122bf23c3a69b74c8c43294091071b1e9be4b31f",
+      "responseBefore": "545e288198acf21e2e333eb07c42dbc2378c72f0de24911c11c3bae5aacae8c0",
+      "responseAfter": "df2950cac46da5f728603d87b818bc3b105cb8a6858a2bef5e88eff6817b381c"
+    },
+    {
+      "code": "002131",
+      "day": "2026-12-25",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "8d5fd8bdf0fdb256c6d8c3a7c6e611f5a7d43b60ed8ab8a166bf3755e4676c1b",
+      "responseBefore": "76a6710cc265967eec131fd92b7dd5e015e16aa3f0f22f236f4d6a7216cef115",
+      "responseAfter": "adc7151332a74b6e374d67819486f532f975a8e95cf30bc85017153ecef7bd34"
+    },
+    {
+      "code": "003028",
+      "day": "2026-12-17",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "d2946b9dcb70d87650622df87c367ef304cdaf283515065883f53b8ea9ec2f8d",
+      "responseBefore": "398d83ba7ee7473b9e2bc8b284080c0abc7f7446729ea8bace4f6bd4eca79e58",
+      "responseAfter": "5068202717af507a43bb8f1d037e1c7689aee70843a54e134411a12a9eb2dce7"
+    },
+    {
+      "code": "002377",
+      "day": "2026-09-30",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "3de49f4f5f119951845087435b3c20010f4f9965b6475c1787c17585fb72e800",
+      "responseBefore": "8e14cd7a129c5984eb0d7f432e6ae75ccc08328f5957bb1904cd2404e95a1ff8",
+      "responseAfter": "33ac7ee1efa3b7934f6d36fdb981e19969c8160a99372ffc99dccf27711c5791"
+    },
+    {
+      "code": "000928",
+      "day": "2026-12-01",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "4d3959017f857ea6959e5b58bae38dd3f0f76598b75768f6a5bb629615e19695",
+      "responseBefore": "e82db5855387bd7d8228abc9b44b5807424fdbd478f8bd6854382028db92ad8c",
+      "responseAfter": "88fccb7796adaeb42717d7fe9e4892d529d93d246bd0000afb9b0117a1e12b18"
+    },
+    {
+      "code": "002197",
+      "day": "2026-10-09",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "40d59a07760e61528859d9b8517b0e0b3d9ec7002cd2d7ef071c1cb8185e5691",
+      "responseBefore": "535039ed5d9a8334abe68ca62e743e964f95584d2a5c5c9965eed40f5949ab5a",
+      "responseAfter": "9f039c357379e80dd6f2b0072d813a38a8b116d0cf379c52b09de1cbd7406fb0"
+    },
+    {
+      "code": "002588",
+      "day": "2026-10-29",
+      "id": "morning_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "e02efed18afbbbf5b8445c253e199ec572ce31c8c27c8997ebc74ba6500e2f05",
+      "responseBefore": "05542482cd5a1e94b7ed1e639510f94e749bddb42d8acce19a2a25011bf99d42",
+      "responseAfter": "50359b4ab9f50f41939adfcc7c52a63a946c0684d939bbd71d6501c846a7c668"
+    },
+    {
+      "code": "000637",
+      "day": "2026-10-09",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "52883ebe764dd5c532d882d179d9f4c8eaf4eeeabf76eee78c9f3f5843122a65",
+      "responseBefore": "6dfe2b2bac11678060d8c74264951391db390b65f386442de36e40d9da0da0c1",
+      "responseAfter": "a0314f7d3d3d27f1ef3f9c1ba183c887c0f7c63b463baede8be9b4e1af586439"
+    },
+    {
+      "code": "002300",
+      "day": "2026-11-27",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "d62cd441333874d9e0fe5069d88aadc7a5f3ad59bbd40d114f06461de6d34f78",
+      "responseBefore": "1954127a1603d56bfb15923b43bc97fc527f3b513c155a2692e175ca40e96acd",
+      "responseAfter": "81b30c2e90907245a561ecfd47c9dd88ae8979d5c8a7417288cde8df44ca2f8a"
+    },
+    {
+      "code": "000050",
+      "day": "2026-12-15",
+      "id": "evening_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "fdab48fe696ce59a18d326db0e2fcb7ded2eb80806bd1199c8fcf0588b5dd3c2",
+      "responseBefore": "e8b700482ee43a335768b61cb14f59d8db108c00efc82f014218f593f3c9b95c",
+      "responseAfter": "13928476de430503d91e78d7494591c51a5b8ded63c9236cdbdeb788f764cc2d"
+    },
+    {
+      "code": "002007",
+      "day": "2026-10-26",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "bb05753bc8d8b41f60beaa890480f808d64074e6a8b393e6e945426b990ab6dd",
+      "responseBefore": "3b432a25cd36ee5cd3eb2f6e188b8edfd8bf849450e072744c1a05d9157e5e81",
+      "responseAfter": "54f1e2799e6e493f81b3f6010d3b5d00cf415ff4848da6e1020b11e2a677ba96"
+    },
+    {
+      "code": "000541",
+      "day": "2026-11-02",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "e9803370635bc3919ba04fbf5c999f018eed266271dc5c36289619e8de185426",
+      "responseBefore": "76ead400bcdce0e220884f06dd3c2d709f80261be766bc4beef421f22ee3c464",
+      "responseAfter": "91c095d313dd9f6edbed2638c99909226fd2fe605763ad93b1cf1bcb85cc09c2"
+    },
+    {
+      "code": "000683",
+      "day": "2026-11-02",
+      "id": "red_three_soldiers",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "43bae29131cff134200832b1edc956c2798f70348962b01af8a87853a1ff3563",
+      "responseBefore": "c0d5b6ac60b5a5344bdb841e0447681bdcf49c5ec7d9bb1503f3364fadc9049d",
+      "responseAfter": "ccdb793e82ef9701deb2fad234cccb2e88d46f5d2f7fd233763d683917cbe09f"
+    },
+    {
+      "code": "002255",
+      "day": "2026-11-26",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "68295743eec2bd4f553eae4a7f15e0d9da28e67b69ac6ba78f05cb2631d029cd",
+      "responseBefore": "4320e4a4f90dd1ef7f9211e834eba7635cd151f5c83bf2ad70434c82e3183b31",
+      "responseAfter": "1f9fe91df8bbc52058d093b0465c818d189c1c4c7f5177556ff87b0267ef164d"
+    },
+    {
+      "code": "002340",
+      "day": "2026-11-26",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "79df0df5d7cad6bcb19e5f6c9cee1335ba7666a765f58bd7fa616c5b967919c1",
+      "responseBefore": "6e7a0d26b93623cd45b8965d218ca3d7fbaa5b2a350c7a3d4dcbe6fed9d65805",
+      "responseAfter": "f7bd11432951c727a61f109517e964801cbcb6cc63eb35fd5d471c7f040991ee"
+    },
+    {
+      "code": "002340",
+      "day": "2026-12-11",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "e2fbd0bc7d146012f0faf1521d9b11db7c2caac8fc36a79fa6853a1bf5407056",
+      "responseBefore": "2f019616a4645d6f3b946f93772ba8a7274d8eec2bd57a35d3e502b848a9e461",
+      "responseAfter": "9635ca867a6fbdd9a994d9fab765b98d3e94ff4fa369569377073e21006e4b61"
+    },
+    {
+      "code": "002161",
+      "day": "2026-12-04",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "d6b827edddfabae5d61cb71dc38d110b8a273ca647e8db7387e4268fcdeb811e",
+      "responseBefore": "3416ede747f21844e041ed9deb702abd34c8a60e52c6a5282e1f416c856a8b77",
+      "responseAfter": "0ffedca8e4c173d61542aa69b289cbd0418989c6c30ff7cd9393501355114268"
+    },
+    {
+      "code": "002252",
+      "day": "2026-12-23",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "a2c6c8cba7d26f22989aa4d0cd1858186cdc785e7d730f176291ed535fd0709e",
+      "responseBefore": "05c4960a30adb53d39ce5f08f79575aba294c602f2110d7c8f3d37525ac8f691",
+      "responseAfter": "aee3d2c083d69c44c47f4b96e39d8da6bab43c44c5ed27b639a999d8871f2569"
+    },
+    {
+      "code": "000966",
+      "day": "2026-10-14",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "f9da20afb63d6351d97bfb5247c849da3cd6bcd925e7cfac0b633179f65aa521",
+      "responseBefore": "2dcf9f804677d58bf6ebfdded4d04e1130997a4aebe9c949be60287eee29fd8a",
+      "responseAfter": "5433a4ab01709ef34cd50f99f3fde6dc1b3fc5d5b1d0c2408d8ded657fe568ad"
+    },
+    {
+      "code": "002064",
+      "day": "2026-12-07",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "96d6e0b4b8bd18469d713e6c319fa70a53f8d84bfda0ff3591c3d797c12108e5",
+      "responseBefore": "d57263f6286aae9f8acc20240cc07d8338cedd37f011f143037754a3829e7414",
+      "responseAfter": "e7f78758471b9e533f439434aac3e430cdee4fcff4f120bda01199e5d050ded8"
+    },
+    {
+      "code": "000995",
+      "day": "2026-10-20",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "6523bdd5adffafd3bf25f4f65698725845a7ca0721299202bdf64a9794910d5a",
+      "responseBefore": "fd562485d1db7e25702cdd4e824015dfa53fe433eb0e03e51c102d441247dfde",
+      "responseAfter": "fb4e4487cff081cd96736da83bdbeb5448f8743b4a1cde5bd0fe699c4571177b"
+    },
+    {
+      "code": "002266",
+      "day": "2026-10-21",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "837859e2bc3b10855b4c9708f18e6f8f86b9c365ff2f1d457d1f20218d1a3ea5",
+      "responseBefore": "611d4ed0342159aeb19f725bae47dc3bcf64e013a8918e6b4961cef9bbe93565",
+      "responseAfter": "0f853f1c2c880f3053e2f71d270d92b15ed26e081a07214cd8c377c3763f237a"
+    },
+    {
+      "code": "002442",
+      "day": "2026-12-18",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "a40df4e1debca55620bb2f1b1938298c74e0b40a338d3a53bd91cd8445d443d4",
+      "responseBefore": "253a35a5444f67ace3be33c4a749715d370bd75474f36e264360e3eded5eb607",
+      "responseAfter": "1bcc3387efa7057fde480618a5b44b80107b8d30c3b33d54f4033ea96b7bf22a"
+    },
+    {
+      "code": "002657",
+      "day": "2026-10-13",
+      "id": "bullish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "11e2513c4b2a1f28e9b2cdddf77d2f6abf16343b84ed265b52875119f546f844",
+      "responseBefore": "aeabfbf012d6a2932f622d77908d906525d3b4f26532e92950f34839f7378a55",
+      "responseAfter": "fb6d4109799e0d06910432e28810357cc6cfc6546303f8cc24d90ee7be8e3547"
+    },
+    {
+      "code": "002609",
+      "day": "2026-11-12",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "658eda8e0455116dbe8f75335d631a62f36e4c9b807abd3691411753bea52f4b",
+      "responseBefore": "0c6fd599ecb1d9271eac4ad5aa390a4623ba56f48a340bd3d89a5a771d84c3ab",
+      "responseAfter": "a6c36c7df5e1ea60398d05f37714d1e1cd1ff8c635539296391e455e8c90e5b3"
+    },
+    {
+      "code": "002775",
+      "day": "2026-11-13",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "32ee0c0fe44dd5093dfb40433e0596257cf4cfea9b4638cbbbca419676f27635",
+      "responseBefore": "88a69f6fca1c42200e53a79fb6cd7c355d3adc405c5e092952730ab0f565e27a",
+      "responseAfter": "9ab7883e2855464e9296ccd44fec02586897a1349c191d344127684f95ffa38e"
+    },
+    {
+      "code": "002223",
+      "day": "2026-12-04",
+      "id": "support_stabilization",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "c00b98cc0ba747850e8e8b4c1c2ea333372a79d22ae3c953e2d8f68d6f1149da",
+      "responseBefore": "82434bc074511592958f09cc2687f7f8ba8585bcbc61b48963169e884b631e01",
+      "responseAfter": "8c1b6b7be205a419af839e566f6d5fa41b5033416635f0e158e9b3796630951f"
+    },
+    {
+      "code": "000785",
+      "day": "2026-12-08",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "36a424b77f96a73f2c2e04fbdea0e0165149f68307ae01fdbe8afc7c700c58b0",
+      "responseBefore": "7383d2752fbf6c564755d5fec3cd88fa31dea76a9a74cf41ce72fc9dc74b3634",
+      "responseAfter": "adb4699e2d1fc13b35549155b32618b5169097047a4abe51e91be02bfa5cfd96"
+    },
+    {
+      "code": "002476",
+      "day": "2026-11-09",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "02cb4f4fd99ddb9f1e1ee13198751ebbda8de7e4dc32b90aaa1d60a1574e5620",
+      "responseBefore": "f35b8655d8ddf6b7b0a6383203387d2959d6e6e40264bdc44acef21d2a0d53c1",
+      "responseAfter": "4b5207f9205eb33fff0aa393be6078d8c8ac11e60b38f13bf494c3d96852afad"
+    },
+    {
+      "code": "002385",
+      "day": "2026-11-02",
+      "id": "morning_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "15af9cee9382d13b9d218af14fc663fcb9acae81fb71f1e99d29e3a1c5afe50c",
+      "responseBefore": "41e736e2367c8ddc4be22a03c266eba5f95a3d3f6adc6d36f93917ca0da0b5f9",
+      "responseAfter": "e2bd98dbaff1af1055aa41e037b989b69c8589e48be205bddc818a256358874b"
+    },
+    {
+      "code": "002772",
+      "day": "2026-12-21",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "34eea558536968803a9accaf2a2dd8ff1518faa38e3d24516b5e9cd252987131",
+      "responseBefore": "dd8b44e1f9bc27d39931847d0dd11827e77a98ff75058b49ab03ae108fc1b73b",
+      "responseAfter": "39b6974892512a93039548ffa5933ba82fe5c432427b7a4ded14912fbf4ade79"
+    },
+    {
+      "code": "002195",
+      "day": "2026-10-22",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "6f6408a59f4c1d65699b8d83a4c5999a7e5afe097bd86007b08322cb87b51c4d",
+      "responseBefore": "1058ffb3ee85dec6e7417c151f1afac5fb9253ee1761054c2adce243a54fbe9d",
+      "responseAfter": "ebfba23998f93479354df817fe10364332b5ce2fdf947ad9868dec2222766c0c"
+    },
+    {
+      "code": "002836",
+      "day": "2026-11-09",
+      "id": "evening_star",
+      "actual": "p",
+      "expected": "f",
+      "requestSha256": "58810a8d406b266c0c02f3caf0a3e910d62e5d90b22757643cb16dc07e16bdc6",
+      "responseBefore": "1115f9c9ebfa9751f72982ccd03248e5067fbd33366f457db37cb23f84ec102d",
+      "responseAfter": "acd983ff81af8d823efb5ca52de0a1909c94907e43aff2ec46a515d3e00e5394"
+    },
+    {
+      "code": "002096",
+      "day": "2026-12-17",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "ad530cd986973566128328328e22348c0ec65f3d1ac5952954fc3c3b3c146d87",
+      "responseBefore": "43cc6eb115d806017281d20f253fe2cdbe0a9ace46e278d7abb0c1cc4aa595e7",
+      "responseAfter": "04f26fcc7af50e842a7a991e0671d250e3c058288cd23e20e1020e78a61ac2a0"
+    },
+    {
+      "code": "002096",
+      "day": "2026-12-18",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "025ea7a261007cd631784c699780b3cc4a39641ee226523ccd4facfbe0b8bb66",
+      "responseBefore": "9e9cc2127af7f140dde788662465d9845e0355f744c43d3049ff239889c5a9be",
+      "responseAfter": "cc4ddb4d698009bb691561f2a69090942e867d8f88d52bf503a3b6a718355489"
+    },
+    {
+      "code": "002206",
+      "day": "2026-11-18",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "a855764d9b88033aaf7e9c7d338208348df15456f47ad5ad5b74d4b61c2255da",
+      "responseBefore": "fb8a791ff33b1485228f802b79e18331d2ad814a422776e55f50c8a8bdc6ff48",
+      "responseAfter": "536bd4c3ffcfd0cd977f39a9cfb279bce28c23cbc2e546b0e3108978cfcd7562"
+    },
+    {
+      "code": "002712",
+      "day": "2026-11-27",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "8945d81a1f5acba028e7a41136dacbb7aa361e8b09c6d6ca7edb967019d8fb40",
+      "responseBefore": "7abbf22f1e853cf131499d94e79265f26dfbb33870a70274cda035fe2a556b34",
+      "responseAfter": "ff110998cab8a4d43cecbcd2c15879fa96d7341c30df2233d0aac678e9cb988f"
+    },
+    {
+      "code": "002077",
+      "day": "2026-12-09",
+      "id": "evening_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "380b7507e3278244afca6aa703223c61ecf95fbb30bdb3ec3b6bd80daceed29d",
+      "responseBefore": "4c6b1db1a9ff7ce3bf75c08f000629c2f32f486924d287def73be4e4938b9891",
+      "responseAfter": "ad9ebaac522415eefac5812099154550bb4dba79e243fc25d4f4114a16ec9957"
+    },
+    {
+      "code": "000546",
+      "day": "2026-12-11",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "a83efb18738ce1ab76bc8f6e7291e9eac52bc99b9b3116ae9bf998b417f3bfb8",
+      "responseBefore": "3b58d14067bc84701db0a8dbb4e32c442bf0b18c314d72a1aeaf7264731f6f1c",
+      "responseAfter": "a821d6609cb496d45a24b7976b00df13a5eae03bb9fa86670de22d14cb58fe4b"
+    },
+    {
+      "code": "002945",
+      "day": "2026-12-25",
+      "id": "bearish_engulfing",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "846c50a8abcb64bde525d364a1706aebb055fb27fb776a0fcc1acffe15735e22",
+      "responseBefore": "35b395121d709b5d0ba0937551f6f03772406e0a5812afc9ffbc599cfdb0ac01",
+      "responseAfter": "fd184de3d565ecd52cf911f0f62f8c4806457ad75c80b259bd3f285e28460de1"
+    },
+    {
+      "code": "002656",
+      "day": "2026-10-21",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "ff11640ec7ddf0c97a7a0b55a0afa709948e43a6467aa9676c0c05c7865145a0",
+      "responseBefore": "7c3a1a8cd8438eb00cf3059319fc066e740879dbe61cd8f0360356f10a4bb0c6",
+      "responseAfter": "ce464d5057d88b792040aa9e25af649c59c90e3ff6d19a6723483f4b9b126c07"
+    },
+    {
+      "code": "002656",
+      "day": "2026-12-21",
+      "id": "support_stabilization",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "56014f22f4f8764fdbbf8fc858fed97ca4c271f9e5673142010b2d6b438a8e66",
+      "responseBefore": "327a955dbd5d184da592d1ef6fc7e466df011023e3f1fbecb480bdc36a9c7a74",
+      "responseAfter": "4409f7898d837afca4833ce2deaa1bcdbba8a3783505b64ee1b6f76c1a29f805"
+    },
+    {
+      "code": "002778",
+      "day": "2026-11-18",
+      "id": "three_black_crows",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "50186d4c5c8b1c9ea7cc8eb6069cd868ac397a33abe70f206f8a62c87624cdd6",
+      "responseBefore": "480bae8fe509f94c006d6a10befdfce82615afe057ab7a916ea0ac6d0db5c032",
+      "responseAfter": "f92408f7cbe411142b1a8c2f4e7114cf372faf5850d77ad41c2c174c01dc8053"
+    },
+    {
+      "code": "000932",
+      "day": "2026-10-15",
+      "id": "ma5_ma20_death_cross",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "c248a1a258579ef877297ff5e363c5a5baca1e3cafb1ec13f55685e00330b02f",
+      "responseBefore": "b1e4cc97a07b8a1194ca5f84b0974894c0b700b0d6c0b869d55b9c97a57a07f0",
+      "responseAfter": "dc6ee2af63a70dbcc1f55acc1d58dbf80d86904761def5beda4520919c335278"
+    },
+    {
+      "code": "002658",
+      "day": "2026-12-24",
+      "id": "support_stabilization",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "389ba6a216179e3f4725f90f82881b0789c989f2e45595aff22eecbcbb2dae20",
+      "responseBefore": "56e4471e153a9e43ad099b979448675b2ae96c8a9f208edad03df5ebe3e5ddeb",
+      "responseAfter": "a331db516a884a12ea613578a9954450210b7241772e68f25040ee75cba39302"
+    },
+    {
+      "code": "000507",
+      "day": "2026-10-26",
+      "id": "morning_star",
+      "actual": "f",
+      "expected": "p",
+      "requestSha256": "f10ed08ded1d2826d37996556f092ae6a0516d523e1c0340ae1a0ba8c204bcd2",
+      "responseBefore": "a838098b040393e3add81bc730e65873318acc8d7ed747567f4fbbdeb682c81a",
+      "responseAfter": "15490eaf85fff781ac8b69e4cc4391cb8aff17d57d56b519c1a860a8ccedbacc"
+    }
+  ],
+  "targeted": {
+    "files": [
+      "tests/a-share-patterns.test.js",
+      "tests/browser-contract-parity.test.js"
+    ],
+    "pass": 17,
+    "fail": 0,
+    "logSha256": "2541177f09baafc2b551287e2e316d8229721b59886c7f605827078cc15d43dc"
+  }
+}

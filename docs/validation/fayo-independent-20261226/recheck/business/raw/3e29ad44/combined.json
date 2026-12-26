@@ -1,0 +1,95 @@
+{
+  "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+  "node": "v24.22.3",
+  "patches": [
+    "business/patches/limit-reference.patch",
+    "strategy/hold-time.patch"
+  ],
+  "moduleSHA256": "04591a72763a9ae4cb218d9778cbc5785dbb3bd5fca925a2eb34e1ffa9ce5087",
+  "verifiedInputReceipts": 23,
+  "overlaidRows": 654,
+  "negativeRejected": [
+    "symbol",
+    "st",
+    "unknownRisk",
+    "date",
+    "open",
+    "zero",
+    "subfen",
+    "wrongReference",
+    "time",
+    "future",
+    "hash",
+    "duplicate"
+  ],
+  "scope": "Retrospective diagnostics only. Day-level SZSE references matched to private quote-audit.py extract. No archived pre-open release time. Other venues remain proxy. Security eligibility, corporate payouts, order-book fill and authorized costs are not supplied.",
+  "arms": {
+    "candidate": {
+      "proxyVsReferenceSameExceptDiagnostics": true,
+      "buyFills": 133,
+      "closedTrades": 128,
+      "openPositions": 5,
+      "early": 0,
+      "realizedPnl": -56939.45,
+      "feeTotal": 26717.12,
+      "finalEquity": 927863.88,
+      "proxy": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 0,
+        "previousCloseProxyChecks": 292,
+        "corrected": []
+      },
+      "withReferences": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 69,
+        "previousCloseProxyChecks": 223,
+        "corrected": [
+          {
+            "code": "002594",
+            "day": "2026-07-31",
+            "pre": 9584,
+            "upper": 10542,
+            "lower": 8626
+          },
+          {
+            "code": "300750",
+            "day": "2026-08-10",
+            "pre": 38667,
+            "upper": 46400,
+            "lower": 30934
+          }
+        ]
+      }
+    },
+    "baseline": {
+      "proxyVsReferenceSameExceptDiagnostics": true,
+      "buyFills": 106,
+      "closedTrades": 103,
+      "openPositions": 3,
+      "early": 0,
+      "realizedPnl": -76364.84,
+      "feeTotal": 21441.6,
+      "finalEquity": 926129.4,
+      "proxy": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 0,
+        "previousCloseProxyChecks": 224,
+        "corrected": []
+      },
+      "withReferences": {
+        "postCloseOnly": true,
+        "verifiedAtOpen": false,
+        "eligibilityConfirmed": false,
+        "szseChecks": 52,
+        "previousCloseProxyChecks": 172,
+        "corrected": []
+      }
+    }
+  }
+}

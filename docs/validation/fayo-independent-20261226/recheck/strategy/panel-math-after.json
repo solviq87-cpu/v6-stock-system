@@ -1,0 +1,250 @@
+{
+  "scope": "Comparisons use integer prices, reported changes, turnover and volumes. Floating EMA/MACD is recomputed and rounded to original four decimals. For external fields this checks unknown propagation only, never correctness of a missing value.",
+  "cells": 4621320,
+  "mismatches": 0,
+  "counts": {
+    "six/research/n-reversal": {
+      "ff": 68638,
+      "??": 1358,
+      "pp": 24
+    },
+    "six/fourteen/volume-left-peak": {
+      "??": 46615,
+      "ff": 23346,
+      "pp": 59
+    },
+    "six/fourteen/ma-glue-break": {
+      "??": 45563,
+      "ff": 19716,
+      "pp": 4741
+    },
+    "six/research/web-box-break-close": {
+      "ff": 66661,
+      "pp": 231,
+      "??": 3128
+    },
+    "six/research/old-duck-head": {
+      "??": 65358,
+      "ff": 4659,
+      "pp": 3
+    },
+    "six/analysis/strong-trend-shape": {
+      "??": 45563,
+      "ff": 22522,
+      "pp": 1935
+    },
+    "fourteen/1": {
+      "??": 70020
+    },
+    "fourteen/2": {
+      "ff": 3840,
+      "pp": 65893,
+      "??": 287
+    },
+    "fourteen/3": {
+      "??": 45563,
+      "ff": 17993,
+      "pp": 6464
+    },
+    "fourteen/4": {
+      "??": 23367,
+      "ff": 44270,
+      "pp": 2383
+    },
+    "fourteen/5": {
+      "??": 70020
+    },
+    "fourteen/6": {
+      "??": 70020
+    },
+    "fourteen/7": {
+      "??": 70020
+    },
+    "fourteen/8": {
+      "??": 70020
+    },
+    "fourteen/9": {
+      "??": 70020
+    },
+    "fourteen/10": {
+      "ff": 63432,
+      "pp": 1547,
+      "??": 5041
+    },
+    "fourteen/11": {
+      "??": 70020
+    },
+    "fourteen/12": {
+      "??": 70020
+    },
+    "fourteen/13": {
+      "??": 46615,
+      "ff": 23346,
+      "pp": 59
+    },
+    "fourteen/14": {
+      "??": 70020
+    },
+    "research36/ma_trend": {
+      "??": 7577,
+      "ff": 52134,
+      "pp": 10309
+    },
+    "research36/platform": {
+      "??": 7577,
+      "ff": 61577,
+      "pp": 866
+    },
+    "research36/pullback": {
+      "??": 7577,
+      "ff": 59221,
+      "pp": 3222
+    },
+    "research36/new_high": {
+      "??": 46615,
+      "ff": 23257,
+      "pp": 148
+    },
+    "research36/macd": {
+      "??": 7577,
+      "ff": 61298,
+      "pp": 1145
+    },
+    "research36/bollinger": {
+      "??": 70020
+    },
+    "research36/restart": {
+      "??": 70020
+    },
+    "research36/price_volume": {
+      "??": 7577,
+      "ff": 57972,
+      "pp": 4471
+    },
+    "research36/sector_resonance": {
+      "??": 70020
+    },
+    "research36/relative_strength": {
+      "??": 70020
+    },
+    "research36/turnover": {
+      "??": 70020
+    },
+    "research36/fund_persistence": {
+      "??": 70020
+    },
+    "research36/chip_breakout": {
+      "??": 70020
+    },
+    "research36/first_board": {
+      "??": 70020
+    },
+    "research36/first_pullback": {
+      "??": 70020
+    },
+    "research36/one_to_two": {
+      "??": 70020
+    },
+    "research36/weak_to_strong": {
+      "??": 70020
+    },
+    "research36/engulfing": {
+      "??": 7577,
+      "ff": 60441,
+      "pp": 2002
+    },
+    "research36/leader_divergence": {
+      "??": 70020
+    },
+    "research36/auction": {
+      "??": 70020
+    },
+    "research36/late_confirm": {
+      "??": 70020
+    },
+    "research36/roe": {
+      "??": 70020
+    },
+    "research36/cashflow": {
+      "??": 70020
+    },
+    "research36/value_growth": {
+      "??": 70020
+    },
+    "research36/dividend_lowvol": {
+      "??": 70020
+    },
+    "research36/earnings_accel": {
+      "??": 70020
+    },
+    "research36/industry_leader": {
+      "??": 70020
+    },
+    "research36/earnings_event": {
+      "??": 70020
+    },
+    "research36/repurchase": {
+      "??": 70020
+    },
+    "research36/news": {
+      "??": 70020
+    },
+    "research36/dragon_tiger": {
+      "??": 70020
+    },
+    "research36/rotation": {
+      "??": 70020
+    },
+    "research36/etf": {
+      "??": 70020
+    },
+    "research36/oversold": {
+      "??": 7577,
+      "ff": 59136,
+      "pp": 3307
+    },
+    "research36/multifactor": {
+      "??": 70020
+    },
+    "research36/adaptive": {
+      "??": 70020
+    },
+    "playbook/platform_breakout": {
+      "??": 7577,
+      "ff": 61104,
+      "pp": 1339
+    },
+    "playbook/trend_pullback": {
+      "??": 7577,
+      "ff": 58089,
+      "pp": 4354
+    },
+    "playbook/momentum_acceleration": {
+      "??": 7577,
+      "ff": 52885,
+      "pp": 9558
+    },
+    "playbook/low_vol_quality": {
+      "??": 70020
+    },
+    "playbook/first_board_quality": {
+      "??": 70020
+    },
+    "playbook/first_to_second": {
+      "??": 70020
+    },
+    "playbook/second_to_third": {
+      "??": 70020
+    },
+    "playbook/reseal_strength": {
+      "??": 70020
+    },
+    "playbook/leader_sector": {
+      "??": 70020
+    },
+    "playbook/money_flow_continuation": {
+      "??": 70020
+    }
+  },
+  "witness": {}
+}

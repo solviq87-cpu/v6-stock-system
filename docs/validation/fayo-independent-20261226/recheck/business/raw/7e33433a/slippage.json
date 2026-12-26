@@ -1,0 +1,110 @@
+{
+  "sha": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+  "node": "v24.22.3",
+  "scope": "Closed simulated round trips only. Fixed original fill quantity, price and fees, plus a separate symmetric adverse economic charge per side rounded half-up to CNY 0.01. Not a repriced trading run. No claim of fill feasibility, realized slippage, adjusted fills or broker costs.",
+  "candidate": {
+    "count": 132,
+    "closedLegs": 264,
+    "otherLegs": 3,
+    "sha256": "7bbcde75551b40d6b4b9041f830f6de3c31aa4ce120b101761dc69e9773ab714",
+    "net": -60866.76,
+    "gross": -33717,
+    "fees": 27149.76,
+    "stress": [
+      {
+        "bps": 0,
+        "charge": 0,
+        "net": -60866.76,
+        "wins": 60,
+        "zero": 0,
+        "losses": 72
+      },
+      {
+        "bps": 5,
+        "charge": 12932.55,
+        "net": -73799.31,
+        "wins": 59,
+        "zero": 0,
+        "losses": 73
+      },
+      {
+        "bps": 10,
+        "charge": 25864.86,
+        "net": -86731.62,
+        "wins": 58,
+        "zero": 0,
+        "losses": 74
+      },
+      {
+        "bps": 20,
+        "charge": 51729.57,
+        "net": -112596.33,
+        "wins": 56,
+        "zero": 0,
+        "losses": 76
+      }
+    ],
+    "counterCents": {
+      "code": "600009",
+      "buyDay": "2026-11-18",
+      "sellDay": "2026-11-23",
+      "quantity": 4000,
+      "legs": [
+        {
+          "amount": 9980000,
+          "fee": 7984
+        },
+        {
+          "amount": 9988000,
+          "fee": 12984
+        }
+      ],
+      "gross": 8000,
+      "fees": 20968,
+      "net": -12968
+    }
+  },
+  "baseline": {
+    "count": 105,
+    "closedLegs": 210,
+    "otherLegs": 3,
+    "sha256": "50226f29cea56a3f63706cada359e6511dc7841e88b223e758f3f1d36245a5d3",
+    "net": -74981.03,
+    "gross": -53359,
+    "fees": 21622.03,
+    "stress": [
+      {
+        "bps": 0,
+        "charge": 0,
+        "net": -74981.03,
+        "wins": 43,
+        "zero": 0,
+        "losses": 62
+      },
+      {
+        "bps": 5,
+        "charge": 10302.55,
+        "net": -85283.58,
+        "wins": 42,
+        "zero": 0,
+        "losses": 63
+      },
+      {
+        "bps": 10,
+        "charge": 20605.16,
+        "net": -95586.19,
+        "wins": 41,
+        "zero": 0,
+        "losses": 64
+      },
+      {
+        "bps": 20,
+        "charge": 41210.18,
+        "net": -116191.21,
+        "wins": 39,
+        "zero": 0,
+        "losses": 66
+      }
+    ]
+  }
+}

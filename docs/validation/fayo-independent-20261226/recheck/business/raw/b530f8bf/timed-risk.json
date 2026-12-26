@@ -1,0 +1,58 @@
+{
+  "sha": "b530f8bff3eb035a2b66cfce49c9f37b3671746a",
+  "node": "v24.22.3",
+  "source": "market/timed.json",
+  "sha256": "14cb447c70f1adae75130e6876c31db65a2c69219b62ec6e1e9dda0d09d11712",
+  "scope": "Two SZSE/CNInfo public documents with declared release times. Operator summaries only. Single artificial 100-share position and defensive restriction in a new private test account. No approved hedge weight or verified live valuation. No notification.",
+  "checks": [
+    {
+      "now": 1798292421627,
+      "symbol": "300497",
+      "quantity": 100,
+      "records": 0,
+      "related": 0,
+      "defensiveControl": "active",
+      "valuation": "unknown",
+      "canTrade": false,
+      "writesAccount": false,
+      "canNotify": false
+    },
+    {
+      "now": 1798292833247,
+      "symbol": "300497",
+      "quantity": 100,
+      "records": 0,
+      "related": 0,
+      "defensiveControl": "active",
+      "valuation": "unknown",
+      "canTrade": false,
+      "writesAccount": false,
+      "canNotify": false
+    },
+    {
+      "now": 1798292833248,
+      "symbol": "300497",
+      "quantity": 100,
+      "records": 2,
+      "related": 1,
+      "defensiveControl": "active",
+      "valuation": "unknown",
+      "canTrade": false,
+      "writesAccount": false,
+      "canNotify": false
+    }
+  ],
+  "held": {
+    "symbol": "300497",
+    "id": 1225478276,
+    "publishedAt": 1786965150000,
+    "receivedAt": 1798292421627,
+    "recordedAt": 1798292833248
+  },
+  "other": "300824",
+  "otherRelated": 0,
+  "blockedPurchase": true,
+  "blockedUnapprovedRelease": true,
+  "repeatReused": 2,
+  "changedOnReads": false
+}

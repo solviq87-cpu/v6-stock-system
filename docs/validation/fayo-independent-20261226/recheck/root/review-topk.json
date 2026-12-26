@@ -1,0 +1,41 @@
+{
+ "sha": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "node": "v22.23.4",
+ "patches": {
+  "topk": {
+   "file": "strategy/topk-freeze.patch",
+   "sha256": "93c49e2b94b5b9a00cfdafe7fd925aa565d6a56ce47239e2015a165ac56b2aa8"
+  }
+ },
+ "focused": [
+  "tests/a-share-patterns.test.js",
+  "tests/browser-contract-parity.test.js",
+  "tests/dtl-version-regression-probe.test.js",
+  "tests/wb128-real-verification.test.mjs",
+  "tests/wb129-factor-learning-verification.test.mjs",
+  "tests/wb129-architecture-audit.test.mjs",
+  "tests/wb129-baseline-p0-audit.test.mjs",
+  "tests/wb129-closure-substance.test.mjs",
+  "tests/wb129-intraday-consumers.test.mjs",
+  "tests/wb129-strategy-pools.test.mjs"
+ ],
+ "extra": "Only the rank-before-label change, from SHA256 93c49e2b. Earlier isolated drafts superseded.",
+ "results": {
+  "topk-v3": {
+   "files": 10,
+   "patches": [
+    "topk"
+   ],
+   "totals": {
+    "tests": 96,
+    "pass": 96,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+   },
+   "failures": [],
+   "sha256": "e0a75f9fe3c985279cf9656a2e09c67fb4fcdebc308084670c5d2ab226262213"
+  }
+ }
+}

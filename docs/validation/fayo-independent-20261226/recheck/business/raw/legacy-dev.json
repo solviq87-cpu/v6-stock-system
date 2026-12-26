@@ -1,0 +1,30 @@
+{
+  "source": "GitHub compare_commits",
+  "repository": "solviq87-cpu/v6-stock-system",
+  "readAtUtc": "2026-12-26T14:04:06Z",
+  "scope": "Control references in SYS44 only. 187 changed paths between development commits do not constitute a BO or BS package manifest. Counts only.",
+  "comparisons": [
+    {
+      "base": "e59f7a05baefb499200029ae86561e6c90e84fbf",
+      "head": "13873c3",
+      "common": "e59f7a05baefb499200029ae86561e6c90e84fbf",
+      "number": 65,
+      "added": 65,
+      "behind": 0,
+      "status": "ahead",
+      "fileCount": 187,
+      "legacy": 0
+    },
+    {
+      "base": "13873c389f90d13e7ab67083d0ef541dcb32ab2f",
+      "head": "e59f7a0",
+      "common": "e59f7a05baefb499200029ae86561e6c90e84fbf",
+      "number": 0,
+      "added": 0,
+      "behind": 65,
+      "status": "behind",
+      "fileCount": 0,
+      "legacy": 0
+    }
+  ]
+}

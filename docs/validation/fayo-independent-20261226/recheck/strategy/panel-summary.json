@@ -1,0 +1,1091 @@
+{
+  "version": "v24.22.3",
+  "plan": "03ef9bb51bcd241f6b40d3c7df4a780832e613ec277ffb26dfb605ba23ce61e0",
+  "archive": "63e4754b6fbcdfb979b80cb241db6c5f368f24f314d5b0ffaa3cce94e0cb2112",
+  "memo": "eab41df172229c05aca46b1760884a8dc7af3aefd1161e6c99505e8333db414c",
+  "versions": {
+    "src/core/radar-pattern-execution.js": "cb3b9a1098fc23ec7472c9ee5eddaec924d2635e139aa4e1f5bbc4154211123d",
+    "myrules.js": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+    "src/strategy/research36.js": "fa404da33c28bbfe5d0247b8cceb18d10e1854fd65a9ff33296548ce3eb4fe1c",
+    "src/strategy/a-share-patterns.js": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+  },
+  "calendar": [
+    "2026-09-28",
+    "2026-12-25"
+  ],
+  "firstReceipt": "2026-12-26T13:00:10.891Z",
+  "lastReceipt": "2026-12-26T13:12:06.049Z",
+  "catalogVersion": "research36-20261113-v1-data1",
+  "symbols": 1167,
+  "days": 60,
+  "cells": 70020,
+  "flags": {
+    "valid": 69733,
+    "ex_memo": 147,
+    "suspended_or_no_amount": 64,
+    "flagged": 76
+  },
+  "checks": {
+    "known": 1771681,
+    "missing": 5201619,
+    "exposure": 1112,
+    "positiveBeforeOriginalCutoff": 0
+  },
+  "mapped": {
+    "six": [
+      {
+        "ref": "research/n-reversal",
+        "name": "research",
+        "version": "research-bar-patterns-v1"
+      },
+      {
+        "ref": "fourteen/volume-left-peak",
+        "name": "native",
+        "version": "v6-fourteen-native-2"
+      },
+      {
+        "ref": "fourteen/ma-glue-break",
+        "name": "native",
+        "version": "v6-fourteen-native-2"
+      },
+      {
+        "ref": "research/web-box-break-close",
+        "name": "research",
+        "version": "research-bar-patterns-v1"
+      },
+      {
+        "ref": "research/old-duck-head",
+        "name": "research",
+        "version": "research-bar-patterns-v1"
+      },
+      {
+        "ref": "analysis/strong-trend-shape",
+        "name": "native",
+        "version": "native-analysis-shapes-v1"
+      }
+    ],
+    "fourteen": [
+      {
+        "ref": "1",
+        "name": "流通市值50-100亿",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "2",
+        "name": "股价<40元",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "3",
+        "name": "均线多头/粘合突破/上升通道",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "4",
+        "name": "涨停基因+堆量",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "5",
+        "name": "热点题材板块效应",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "6",
+        "name": "竞价换手0.6-1.5%·涨幅3-6%",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "7",
+        "name": "竞价红柱多绿柱少",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "8",
+        "name": "竞流比/封流比/封成比/竞昨比",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "9",
+        "name": "首板·硬板·封单大",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "10",
+        "name": "筹码密集突破/锁仓",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "11",
+        "name": "排除4连板以上",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "12",
+        "name": "大游资介入",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "13",
+        "name": "倍量过左峰",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      },
+      {
+        "ref": "14",
+        "name": "竞价尾盘抢筹上翘",
+        "version": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255"
+      }
+    ],
+    "research36": [
+      {
+        "ref": "ma_trend",
+        "name": "均线多头",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "platform",
+        "name": "平台突破",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "pullback",
+        "name": "趋势回踩",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "new_high",
+        "name": "阶段新高",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "macd",
+        "name": "MACD转强",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "bollinger",
+        "name": "布林带突破",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "restart",
+        "name": "二次启动",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "price_volume",
+        "name": "量价齐升",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "sector_resonance",
+        "name": "板块共振",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "relative_strength",
+        "name": "相对强弱RS",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "turnover",
+        "name": "换手承接",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "fund_persistence",
+        "name": "资金持续性",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "chip_breakout",
+        "name": "筹码突破",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "first_board",
+        "name": "首板",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "first_pullback",
+        "name": "首板回踩",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "one_to_two",
+        "name": "一进二",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "weak_to_strong",
+        "name": "弱转强",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "engulfing",
+        "name": "反包",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "leader_divergence",
+        "name": "龙头分歧承接",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "auction",
+        "name": "竞价确认",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "late_confirm",
+        "name": "尾盘确认",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "roe",
+        "name": "ROE质量",
+        "version": "1.1.0"
+      },
+      {
+        "ref": "cashflow",
+        "name": "现金流质量",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "value_growth",
+        "name": "估值成长",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "dividend_lowvol",
+        "name": "红利低波",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "earnings_accel",
+        "name": "盈利加速",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "industry_leader",
+        "name": "景气龙头",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "earnings_event",
+        "name": "业绩公告",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "repurchase",
+        "name": "回购进展",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "news",
+        "name": "新闻事件",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "dragon_tiger",
+        "name": "龙虎榜观察",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "rotation",
+        "name": "行业轮动",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "etf",
+        "name": "ETF联动",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "oversold",
+        "name": "超跌修复",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "multifactor",
+        "name": "多因子共振",
+        "version": "1.0.0"
+      },
+      {
+        "ref": "adaptive",
+        "name": "环境自适应",
+        "version": "1.0.0"
+      }
+    ],
+    "scan": [
+      {
+        "ref": "red_three_soldiers",
+        "name": "红三兵",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "three_black_crows",
+        "name": "三只乌鸦",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "bullish_engulfing",
+        "name": "看涨吞没",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "bearish_engulfing",
+        "name": "看跌吞没",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "hammer_rebound",
+        "name": "下跌后锤头线",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "shooting_star",
+        "name": "上涨后射击之星",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "morning_star",
+        "name": "早晨之星",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "evening_star",
+        "name": "黄昏之星",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "ma5_ma20_volume",
+        "name": "MA5/MA20金叉放量",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "breakout20_liquid",
+        "name": "20日新高放量突破",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "high_tight_flag",
+        "name": "高位旗形缩量整理",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "momentum20_above_ma50",
+        "name": "20日动量强于50日线",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "breakdown20_volume",
+        "name": "20日低点放量破位",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "heavy_distribution",
+        "name": "放量长阴",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "ma5_ma20_death_cross",
+        "name": "MA5/MA20死叉",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "limit_up_shakeout_main",
+        "name": "主板涨停后洗盘候选",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      },
+      {
+        "ref": "support_stabilization",
+        "name": "缩量支撑企稳候选",
+        "version": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c"
+      }
+    ]
+  },
+  "fields": {
+    "ma_trend|ma5Over10": {
+      "unknown": 7290,
+      "fail": 37978,
+      "pass": 24465
+    },
+    "ma_trend|ma10Over20": {
+      "unknown": 7290,
+      "fail": 42335,
+      "pass": 20108
+    },
+    "ma_trend|closeOver20": {
+      "unknown": 7290,
+      "fail": 42874,
+      "pass": 19569
+    },
+    "platform|closeOverPrior20High": {
+      "unknown": 7290,
+      "fail": 60945,
+      "pass": 1498
+    },
+    "platform|volumeRatio": {
+      "unknown": 7290,
+      "fail": 55958,
+      "pass": 6485
+    },
+    "pullback|ma5Over10": {
+      "unknown": 7290,
+      "fail": 37978,
+      "pass": 24465
+    },
+    "pullback|ma10Over20": {
+      "unknown": 7290,
+      "fail": 42335,
+      "pass": 20108
+    },
+    "pullback|closeOver10": {
+      "unknown": 7290,
+      "fail": 47144,
+      "pass": 15299
+    },
+    "pullback|volumeRatio": {
+      "unknown": 7290,
+      "pass": 37098,
+      "fail": 25345
+    },
+    "new_high|closeOverPrior60High": {
+      "unknown": 46328,
+      "fail": 23173,
+      "pass": 232
+    },
+    "new_high|volumeRatio": {
+      "unknown": 7290,
+      "fail": 48063,
+      "pass": 14380
+    },
+    "macd|macdHist": {
+      "unknown": 7290,
+      "fail": 31395,
+      "pass": 31048
+    },
+    "macd|priorMacdHist": {
+      "unknown": 7290,
+      "pass": 31628,
+      "fail": 30815
+    },
+    "macd|closeOver20": {
+      "unknown": 7290,
+      "fail": 42874,
+      "pass": 19569
+    },
+    "bollinger|closeOverUpperBand": {
+      "unknown": 7290,
+      "fail": 60539,
+      "pass": 1904
+    },
+    "bollinger|bandWidthRatio": {
+      "unknown": 69733
+    },
+    "restart|priorBreakoutRetestHeld": {
+      "unknown": 69733
+    },
+    "restart|closeOverPrior5High": {
+      "unknown": 7290,
+      "fail": 57333,
+      "pass": 5110
+    },
+    "restart|volumeRatio": {
+      "unknown": 7290,
+      "fail": 48063,
+      "pass": 14380
+    },
+    "price_volume|dailyReturnPct": {
+      "unknown": 7290,
+      "fail": 35649,
+      "pass": 26794
+    },
+    "price_volume|volumeRatio": {
+      "unknown": 7290,
+      "fail": 55958,
+      "pass": 6485
+    },
+    "sector_resonance|relativeReturn20Pct": {
+      "unknown": 69733
+    },
+    "sector_resonance|sectorRelativeReturn20Pct": {
+      "unknown": 69733
+    },
+    "sector_resonance|sectorBreadthPct": {
+      "unknown": 69733
+    },
+    "relative_strength|relativeReturn20Pct": {
+      "unknown": 69733
+    },
+    "relative_strength|relativeReturn60Pct": {
+      "unknown": 69733
+    },
+    "turnover|turnoverPct": {
+      "unknown": 69733
+    },
+    "turnover|closeLocation": {
+      "unknown": 7418,
+      "fail": 44775,
+      "pass": 17540
+    },
+    "turnover|dailyReturnPct": {
+      "unknown": 7290,
+      "fail": 35649,
+      "pass": 26794
+    },
+    "fund_persistence|positiveFlowDays": {
+      "unknown": 69733
+    },
+    "fund_persistence|flowCoverageDays": {
+      "unknown": 69733
+    },
+    "fund_persistence|netFlow5": {
+      "unknown": 69733
+    },
+    "chip_breakout|chipResistanceBroken": {
+      "unknown": 69733
+    },
+    "chip_breakout|volumeRatio": {
+      "unknown": 7290,
+      "fail": 55958,
+      "pass": 6485
+    },
+    "first_board|limitStreak": {
+      "unknown": 69733
+    },
+    "first_board|sealedAtClose": {
+      "unknown": 69733
+    },
+    "first_board|sealTurnoverRatio": {
+      "unknown": 69733
+    },
+    "first_pullback|daysSinceFirstBoard": {
+      "unknown": 69733
+    },
+    "first_pullback|firstBoardLowHeld": {
+      "unknown": 69733
+    },
+    "first_pullback|volumeRatio": {
+      "unknown": 7290,
+      "pass": 37098,
+      "fail": 25345
+    },
+    "one_to_two|priorLimitStreak": {
+      "unknown": 69733
+    },
+    "one_to_two|auctionReturnPct": {
+      "unknown": 69733
+    },
+    "one_to_two|auctionTurnoverRatio": {
+      "unknown": 69733
+    },
+    "weak_to_strong|priorWeakClose": {
+      "unknown": 69733
+    },
+    "weak_to_strong|auctionReturnPct": {
+      "unknown": 69733
+    },
+    "weak_to_strong|openSupportConfirmed": {
+      "unknown": 69733
+    },
+    "engulfing|priorDailyReturnPct": {
+      "unknown": 7290,
+      "pass": 33443,
+      "fail": 29000
+    },
+    "engulfing|closeOverPriorHigh": {
+      "unknown": 7290,
+      "fail": 50150,
+      "pass": 12293
+    },
+    "engulfing|volumeRatio": {
+      "unknown": 7290,
+      "fail": 48063,
+      "pass": 14380
+    },
+    "leader_divergence|leaderRank": {
+      "unknown": 69733
+    },
+    "leader_divergence|sectorRelativeReturn20Pct": {
+      "unknown": 69733
+    },
+    "leader_divergence|divergenceSupportHeld": {
+      "unknown": 69733
+    },
+    "auction|auctionReturnPct": {
+      "unknown": 69733
+    },
+    "auction|auctionTurnoverRatio": {
+      "unknown": 69733
+    },
+    "auction|auctionFinal": {
+      "unknown": 69733
+    },
+    "late_confirm|minutesToClose": {
+      "unknown": 69733
+    },
+    "late_confirm|closeLocation": {
+      "unknown": 69733
+    },
+    "late_confirm|dailyReturnPct": {
+      "unknown": 69733
+    },
+    "roe|roePct": {
+      "unknown": 69733
+    },
+    "roe|roePriorYearPct": {
+      "unknown": 69733
+    },
+    "roe|debtAssetsPct": {
+      "unknown": 69733
+    },
+    "cashflow|operatingCashToProfit": {
+      "unknown": 69733
+    },
+    "cashflow|freeCashflow": {
+      "unknown": 69733
+    },
+    "value_growth|earningsGrowthPct": {
+      "unknown": 69733
+    },
+    "value_growth|pe": {
+      "unknown": 69733
+    },
+    "value_growth|peg": {
+      "unknown": 69733
+    },
+    "dividend_lowvol|dividendYieldPct": {
+      "unknown": 69733
+    },
+    "dividend_lowvol|volatilityPercentile": {
+      "unknown": 69733
+    },
+    "dividend_lowvol|payoutPct": {
+      "unknown": 69733
+    },
+    "earnings_accel|earningsGrowthPct": {
+      "unknown": 69733
+    },
+    "earnings_accel|earningsGrowthAccelerationPct": {
+      "unknown": 69733
+    },
+    "earnings_accel|revenueGrowthPct": {
+      "unknown": 69733
+    },
+    "industry_leader|industryGrowthPct": {
+      "unknown": 69733
+    },
+    "industry_leader|industryRevenueRank": {
+      "unknown": 69733
+    },
+    "industry_leader|roePct": {
+      "unknown": 69733
+    },
+    "earnings_event|earningsSurprisePct": {
+      "unknown": 69733
+    },
+    "earnings_event|earningsGrowthPct": {
+      "unknown": 69733
+    },
+    "earnings_event|announcementVerified": {
+      "unknown": 69733
+    },
+    "repurchase|repurchaseExecutedPct": {
+      "unknown": 69733
+    },
+    "repurchase|repurchasePlanActive": {
+      "unknown": 69733
+    },
+    "news|newsPolarity": {
+      "unknown": 69733
+    },
+    "news|newsOriginalVerified": {
+      "unknown": 69733
+    },
+    "news|newsRetracted": {
+      "unknown": 69733
+    },
+    "dragon_tiger|lhbNetBuy": {
+      "unknown": 69733
+    },
+    "dragon_tiger|lhbInstitutionNetBuy": {
+      "unknown": 69733
+    },
+    "rotation|sectorRelativeReturn20Pct": {
+      "unknown": 69733
+    },
+    "rotation|sectorStrengthChange": {
+      "unknown": 69733
+    },
+    "rotation|sectorBreadthPct": {
+      "unknown": 69733
+    },
+    "etf|etfFlow5": {
+      "unknown": 69733
+    },
+    "etf|etfRelativeReturn20Pct": {
+      "unknown": 69733
+    },
+    "etf|membershipVerified": {
+      "unknown": 69733
+    },
+    "oversold|drawdown20Pct": {
+      "unknown": 7290,
+      "pass": 15735,
+      "fail": 46708
+    },
+    "oversold|rsi14": {
+      "unknown": 7290,
+      "pass": 22964,
+      "fail": 39479
+    },
+    "oversold|dailyReturnPct": {
+      "unknown": 7290,
+      "fail": 35649,
+      "pass": 26794
+    },
+    "multifactor|qualityPercentile": {
+      "unknown": 69733
+    },
+    "multifactor|momentumPercentile": {
+      "unknown": 69733
+    },
+    "multifactor|valuationPercentile": {
+      "unknown": 69733
+    },
+    "adaptive|regimeAgreement": {
+      "unknown": 69733
+    },
+    "adaptive|regimeEvidenceComplete": {
+      "unknown": 69733
+    },
+    "adaptive|ensembleScore": {
+      "unknown": 69733
+    }
+  },
+  "sourceReceipts": [
+    {
+      "name": "index399106.xlsx",
+      "sha256": "19a778406b87bb72c79baf7e342b4890ddcc0f995c38e926b71b64397a575548",
+      "knownAt": "2026-12-26T13:11:51.276+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1747_zs&TABKEY=tab1&ZSDM=399106",
+      "bytes": 153485,
+      "total": 2942
+    },
+    {
+      "name": "quotes2026-08-242026-08-28.xlsx",
+      "sha256": "8f472f4d5d3aa714b743feb53d0eaab552765e287e3632e2b328bb5da73dca42",
+      "knownAt": "2026-12-26T13:10:26.219+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-24&txtEndDate=2026-08-28",
+      "bytes": 1146341,
+      "total": 14685
+    },
+    {
+      "name": "quotes2026-08-312026-09-04.xlsx",
+      "sha256": "af9fbbde6451e99aa4b5d25c3bac8511c915cbc1d9f954085d5472559db310f6",
+      "knownAt": "2026-12-26T13:10:37.182+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-08-31&txtEndDate=2026-09-04",
+      "bytes": 1149076,
+      "total": 14692
+    },
+    {
+      "name": "quotes2026-09-072026-09-11.xlsx",
+      "sha256": "f2aa7396365ef63f54b528819da89dc1389721defde4a8a1281110ee959b7fc3",
+      "knownAt": "2026-12-26T13:10:46.987+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-07&txtEndDate=2026-09-11",
+      "bytes": 1146248,
+      "total": 14700
+    },
+    {
+      "name": "quotes2026-09-142026-09-18.xlsx",
+      "sha256": "436ce7c7839e76cb521ee9a6f4457e159f80a7e8387003d88f59467fc28612fe",
+      "knownAt": "2026-12-26T13:10:55.579+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-14&txtEndDate=2026-09-18",
+      "bytes": 1143811,
+      "total": 14705
+    },
+    {
+      "name": "quotes2026-09-212026-09-24.xlsx",
+      "sha256": "b3b4296bf8a8a893d17e6f46a217b95c612193741c889a5245c121935eeb655d",
+      "knownAt": "2026-12-26T13:12:06.049+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-21&txtEndDate=2026-09-24",
+      "bytes": 914799,
+      "total": 11767
+    },
+    {
+      "name": "quotes2026-09-282026-09-30.xlsx",
+      "sha256": "6895ef7fd06acd77e310c10ce08b3f514812b3afc8a98dbb243b4de70442be3e",
+      "knownAt": "2026-12-26T13:11:20.499+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-09-28&txtEndDate=2026-09-30",
+      "bytes": 687131,
+      "total": 8829
+    },
+    {
+      "name": "quotes2026-10-082026-10-09.xlsx",
+      "sha256": "315cb3f851801d554e30933eab3f26f3df64daf1c4263c6bc7b6543425a3533d",
+      "knownAt": "2026-12-26T13:10:36.077+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-08&txtEndDate=2026-10-09",
+      "bytes": 461988,
+      "total": 5888
+    },
+    {
+      "name": "quotes2026-10-122026-10-16.xlsx",
+      "sha256": "1b014b2347c7c9ceb7e4d8f6ee98b144bccd91fdb2f7ba08f6a37996116350f5",
+      "knownAt": "2026-12-26T13:09:47.740+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-12&txtEndDate=2026-10-16",
+      "bytes": 1152519,
+      "total": 14725
+    },
+    {
+      "name": "quotes2026-10-192026-10-23.xlsx",
+      "sha256": "d96326c00ad9325c0defa65f8f1404aebcf340f5c641d44008c8ac4d483a744c",
+      "knownAt": "2026-12-26T13:08:58.598+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-19&txtEndDate=2026-10-23",
+      "bytes": 1148240,
+      "total": 14725
+    },
+    {
+      "name": "quotes2026-10-262026-10-30.xlsx",
+      "sha256": "03c56d50ded5121a83d847d410e8febd231ffc32d3cf3b4b7e26fdaf3e092168",
+      "knownAt": "2026-12-26T13:08:11.811+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-10-26&txtEndDate=2026-10-30",
+      "bytes": 1149798,
+      "total": 14717
+    },
+    {
+      "name": "quotes2026-11-022026-11-06.xlsx",
+      "sha256": "67994612b4f6df78f27262704643e0ded35796e736fdad04ef54c3f7394c0297",
+      "knownAt": "2026-12-26T13:07:17.408+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-02&txtEndDate=2026-11-06",
+      "bytes": 1151675,
+      "total": 14719
+    },
+    {
+      "name": "quotes2026-11-092026-11-13.xlsx",
+      "sha256": "60b154f918307478f13a4fbc74bc97c890b0c7bcde3863ab35b09c247f154169",
+      "knownAt": "2026-12-26T13:06:29.945+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-09&txtEndDate=2026-11-13",
+      "bytes": 1144200,
+      "total": 14719
+    },
+    {
+      "name": "quotes2026-11-162026-11-20.xlsx",
+      "sha256": "fee49acaf5ea19c430534b2d7df7f8f4ab0c2520153f8261541b655e9770a1b6",
+      "knownAt": "2026-12-26T13:05:37.198+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-16&txtEndDate=2026-11-20",
+      "bytes": 1148383,
+      "total": 14715
+    },
+    {
+      "name": "quotes2026-11-232026-11-27.xlsx",
+      "sha256": "bd9673764536927cfc3604f032c1c2deda848ce0ad51c4755c851be032e4ba4b",
+      "knownAt": "2026-12-26T13:04:44.451+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-23&txtEndDate=2026-11-27",
+      "bytes": 1150723,
+      "total": 14715
+    },
+    {
+      "name": "quotes2026-11-302026-12-04.xlsx",
+      "sha256": "458c67f1c60872b9c2ce86d54a2c6920c23a047cdb545e3a2a87220fafb5a553",
+      "knownAt": "2026-12-26T13:03:57.013+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-11-30&txtEndDate=2026-12-04",
+      "bytes": 1146531,
+      "total": 14715
+    },
+    {
+      "name": "quotes2026-12-072026-12-11.xlsx",
+      "sha256": "cd412e114e25058edc11d322672b65c02e50efdf4a80d2b6f3e8a64e5a7d4f3e",
+      "knownAt": "2026-12-26T13:03:07.333+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-07&txtEndDate=2026-12-11",
+      "bytes": 1146087,
+      "total": 14719
+    },
+    {
+      "name": "quotes2026-12-142026-12-18.xlsx",
+      "sha256": "2724996a98fd6d61c2be0c66e1168f8cb9a820885f8de1bf16c328da5b6ab5de",
+      "knownAt": "2026-12-26T13:00:47.621+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-14&txtEndDate=2026-12-18",
+      "bytes": 1142680,
+      "total": 14715
+    },
+    {
+      "name": "quotes2026-12-212026-12-25.xlsx",
+      "sha256": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+      "knownAt": "2026-12-26T13:00:10.891+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-21&txtEndDate=2026-12-25",
+      "bytes": 1139673,
+      "total": 14718
+    },
+    {
+      "name": "indices2026-08-242026-08-28.xlsx",
+      "sha256": "17c6d8e120489c99829aee1f0ebb6e82b928ac01b2fbff51e90a804bf2f42088",
+      "knownAt": "2026-12-26T13:16:40.332+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-08-24&txtEndDate=2026-08-28",
+      "bytes": 64599,
+      "total": 885
+    },
+    {
+      "name": "indices2026-08-312026-09-04.xlsx",
+      "sha256": "5b72c790271a3f05d5b2524b3bf46d8644e2c144acf095c3b2e708fe14fd3cc8",
+      "knownAt": "2026-12-26T13:17:00.656+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-08-31&txtEndDate=2026-09-04",
+      "bytes": 64279,
+      "total": 885
+    },
+    {
+      "name": "indices2026-09-072026-09-11.xlsx",
+      "sha256": "cfa83c8b2e503fcbab18618527f4b7e112a4153a8a552f2462ec656bbfa732fd",
+      "knownAt": "2026-12-26T13:17:21.003+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-09-07&txtEndDate=2026-09-11",
+      "bytes": 64465,
+      "total": 885
+    },
+    {
+      "name": "indices2026-09-142026-09-18.xlsx",
+      "sha256": "c12cbb665875b71d0ee3f4b150fcdf00941a4ee2389fce1a1ad4e4bca42463b7",
+      "knownAt": "2026-12-26T13:17:43.706+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-09-14&txtEndDate=2026-09-18",
+      "bytes": 64578,
+      "total": 885
+    },
+    {
+      "name": "indices2026-09-212026-09-24.xlsx",
+      "sha256": "c82474610a4a62ba1255234bb4215559069800b8339975984ed7f046b922c0a0",
+      "knownAt": "2026-12-26T13:12:28.066+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-09-21&txtEndDate=2026-09-24",
+      "bytes": 51746,
+      "total": 708
+    },
+    {
+      "name": "indices2026-09-282026-09-30.xlsx",
+      "sha256": "c4ae0605fba3f7dcb739fae14fe7c17246b75d37603d90e9e12850d5539ea25a",
+      "knownAt": "2026-12-26T13:11:42.086+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-09-28&txtEndDate=2026-09-30",
+      "bytes": 40137,
+      "total": 531
+    },
+    {
+      "name": "indices2026-10-082026-10-09.xlsx",
+      "sha256": "5a246abea5a8054b274aeb4ef67645e899d3cbc09811291003684b868c662d39",
+      "knownAt": "2026-12-26T13:10:57.210+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-10-08&txtEndDate=2026-10-09",
+      "bytes": 28425,
+      "total": 354
+    },
+    {
+      "name": "indices2026-10-122026-10-16.xlsx",
+      "sha256": "e5f5e3cd080b48eb02ed0472dd9b26c3ce910eb2a10a1c76aa742f9086f195f0",
+      "knownAt": "2026-12-26T13:10:13.748+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-10-12&txtEndDate=2026-10-16",
+      "bytes": 65329,
+      "total": 885
+    },
+    {
+      "name": "indices2026-10-192026-10-23.xlsx",
+      "sha256": "2be9d7d635f81a2eeedfb9002193315df60f1a3522f5bc09276ae0b4b65564e1",
+      "knownAt": "2026-12-26T13:09:20.972+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-10-19&txtEndDate=2026-10-23",
+      "bytes": 64617,
+      "total": 885
+    },
+    {
+      "name": "indices2026-10-262026-10-30.xlsx",
+      "sha256": "b9cfe92db03bd413b40d2f10ebbba59d171602a401e524e2d02c07e50527850b",
+      "knownAt": "2026-12-26T13:08:33.826+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-10-26&txtEndDate=2026-10-30",
+      "bytes": 64211,
+      "total": 885
+    },
+    {
+      "name": "indices2026-11-022026-11-06.xlsx",
+      "sha256": "0735e9fee66f97b9945e90cf2083b82dca4b24731bb2a74406e6a229a42bcf5c",
+      "knownAt": "2026-12-26T13:07:45.158+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-02&txtEndDate=2026-11-06",
+      "bytes": 64743,
+      "total": 885
+    },
+    {
+      "name": "indices2026-11-092026-11-13.xlsx",
+      "sha256": "de0274290e3c2d9ec4130bb44b018aaab89e91e29fba08cd20b23dd9015a67a7",
+      "knownAt": "2026-12-26T13:06:52.323+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-09&txtEndDate=2026-11-13",
+      "bytes": 64247,
+      "total": 885
+    },
+    {
+      "name": "indices2026-11-162026-11-20.xlsx",
+      "sha256": "af18b156d8469e156c741d0e6a189548f70875f2c816296728a2f80d74b01a67",
+      "knownAt": "2026-12-26T13:06:05.005+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-16&txtEndDate=2026-11-20",
+      "bytes": 64564,
+      "total": 885
+    },
+    {
+      "name": "indices2026-11-232026-11-27.xlsx",
+      "sha256": "4e98eb4c4802b9bbea7d8edd97cfaf02f86b39aba0bedd8f5a343dad9fe59712",
+      "knownAt": "2026-12-26T13:05:08.027+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-23&txtEndDate=2026-11-27",
+      "bytes": 64663,
+      "total": 885
+    },
+    {
+      "name": "indices2026-11-302026-12-04.xlsx",
+      "sha256": "05abe76312334c8112e697cf48b1a4fcd4b064545b566d613c4602113bac2076",
+      "knownAt": "2026-12-26T13:04:19.752+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-11-30&txtEndDate=2026-12-04",
+      "bytes": 64739,
+      "total": 885
+    },
+    {
+      "name": "indices2026-12-072026-12-11.xlsx",
+      "sha256": "28d3fc1384dda4cf6787a76fac1882c8444121e18ada9c660f4da45416b8502c",
+      "knownAt": "2026-12-26T13:03:31.586+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-12-07&txtEndDate=2026-12-11",
+      "bytes": 64770,
+      "total": 885
+    },
+    {
+      "name": "indices2026-12-142026-12-18.xlsx",
+      "sha256": "d254714f267445dc76c6d52b59e7497771bab6186c922987e5f4088734d46b6e",
+      "knownAt": "2026-12-26T13:01:10.340+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-12-14&txtEndDate=2026-12-18",
+      "bytes": 64234,
+      "total": 885
+    },
+    {
+      "name": "indices2026-12-212026-12-25.xlsx",
+      "sha256": "ed36843329d4feaf41a876be4247eeee13906993fc148a9ae7ccc882f26d541b",
+      "knownAt": "2026-12-26T13:00:21.721+00:00",
+      "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1826_snapshot&TABKEY=tab1&txtBeginDate=2026-12-21&txtEndDate=2026-12-25",
+      "bytes": 63825,
+      "total": 885
+    }
+  ],
+  "summarySha": "2b182053c472f6ab67bcd8a11cb09099662382603f224a4ae80d371c165effa4",
+  "noImplicitLive": true,
+  "probes": {
+    "six": {
+      "f": 205538,
+      "?": 207585,
+      "p": 6997
+    },
+    "fourteen": {
+      "?": 751053,
+      "f": 152876,
+      "p": 76351
+    },
+    "research36": {
+      "?": 2060214,
+      "f": 435036,
+      "p": 25470
+    },
+    "scan": {
+      "f": 1002034,
+      "p": 28492,
+      "?": 159814
+    }
+  }
+}

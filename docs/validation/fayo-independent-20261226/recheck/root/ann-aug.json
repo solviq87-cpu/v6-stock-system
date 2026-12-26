@@ -1,0 +1,40 @@
+[
+ {
+  "id": 1225478276,
+  "codes": [
+   "300497"
+  ],
+  "publishedDateOnly": "2026-08-17",
+  "venuePublishClock": "2026-08-17 19:12:30",
+  "title": "富祥股份：2026年半年度权益分派实施公告",
+  "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-17/51b8a595-684a-44bb-b9ea-f42eb0334956.PDF",
+  "copy": "https://static.cninfo.com.cn/finalpage/2026-08-17/1225478276.PDF",
+  "bytes": 139383,
+  "catalogHash": "0b26db5fe8c562c4ea216aa88684dc0107a5fbdce262df759c4892ed450da518",
+  "sha256": "75c9e3facd91b007aa2dd781d1b4d22efae0bdf5c73cd9aa7606a7d2bbc8be52",
+  "textHash": "3e929893e7ff236c34166aba845674e1f0172bb1980995a987111ee7672c090f",
+  "catalogReadAt": "2026-12-26T13:39:55.344+00:00",
+  "exchangeReadAt": "2026-12-26T13:40:19.106+00:00",
+  "mirrorReadAt": "2026-12-26T13:40:21.627+00:00",
+  "firstPublicMinute": null
+ },
+ {
+  "id": 1225476527,
+  "codes": [
+   "300824"
+  ],
+  "publishedDateOnly": "2026-08-17",
+  "venuePublishClock": "2026-08-17 16:46:29",
+  "title": "北鼎股份：2026年半年度权益分派实施公告",
+  "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-17/fa778b5d-a9e9-4e44-92a1-c417a1bd1026.PDF",
+  "copy": "https://static.cninfo.com.cn/finalpage/2026-08-17/1225476527.PDF",
+  "bytes": 111021,
+  "catalogHash": "0b26db5fe8c562c4ea216aa88684dc0107a5fbdce262df759c4892ed450da518",
+  "sha256": "944d6991d46a25522b03d45ffe732dfe8a01db8f44ababcd492b6ada2980780a",
+  "textHash": "df8e278db2ca3d8246ac1fbbc4d01a12391e23edce433199233c2dfd01861247",
+  "catalogReadAt": "2026-12-26T13:39:55.344+00:00",
+  "exchangeReadAt": "2026-12-26T13:40:29.245+00:00",
+  "mirrorReadAt": "2026-12-26T13:40:33.872+00:00",
+  "firstPublicMinute": null
+ }
+]

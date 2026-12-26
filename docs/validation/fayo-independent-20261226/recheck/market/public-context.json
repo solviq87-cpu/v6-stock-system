@@ -1,0 +1,135 @@
+{
+  "action": "context",
+  "at": 1798291187591,
+  "moduleChecksums": {
+    "public-market-context": "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+    "research-curl-bytes": "7cd00b5c479135ffb000e49b54ad901d89f7c582f180f4d77d2b517a40a82cb5",
+    "market-request-governor": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+    "eastmoney-current-board-members": "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+    "eastmoney-market-snapshot": "4cc0d48c29d24a50d72877c768e7d48695c33d94ab0e70d9c4200df139b941af"
+  },
+  "options": {
+    "date": "2026-12-25",
+    "symbol": "000001",
+    "historyDays": 10
+  },
+  "rawResultHash": "5b159800e3969646864ad419e5c03dfb2f807bb0aa124e340fdba2698a1c5ae1",
+  "responseTime": 1798291196258,
+  "errors": [
+    {
+      "request": "marketFlow",
+      "error": "行情网关HTTP 503",
+      "status": null,
+      "resumeAt": null
+    },
+    {
+      "request": "stockFlow",
+      "error": "行情网关HTTP 503",
+      "status": null,
+      "resumeAt": null
+    }
+  ],
+  "raw": [
+    {
+      "bytes": 95,
+      "sha256": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "request": null,
+      "observedAt": null,
+      "decode": "not JSON"
+    },
+    {
+      "bytes": 95,
+      "sha256": "9deff96f9b5925fa5081257849ace321304b382d64cfb67d90a21a3c7cbf2925",
+      "request": null,
+      "observedAt": null,
+      "decode": "not JSON"
+    },
+    {
+      "bytes": 6390,
+      "sha256": "d62cbf41787b8254fff247f166502b8842db298a5965cd67ae0752f61d1165d7",
+      "request": null,
+      "observedAt": null,
+      "rc": 0,
+      "qdate": 20261225,
+      "rows": 24
+    },
+    {
+      "bytes": 4191,
+      "sha256": "3898738b43624c303fc6cb3a9bb0a0d66990565d5a2246296475b907c0d576e5",
+      "request": null,
+      "observedAt": null,
+      "rc": 0,
+      "qdate": 20261225,
+      "rows": 15
+    }
+  ],
+  "scopes": {
+    "market": {
+      "status": "unknown",
+      "fetched": 0,
+      "invalid": null,
+      "total": null,
+      "selected": 0,
+      "last": null,
+      "tradeDate": null,
+      "dateMatched": null,
+      "firstObservedAt": null,
+      "unit": "CNY",
+      "fundsMethod": "vendor-order-size-estimate",
+      "first": null,
+      "partial": null
+    },
+    "stock": {
+      "status": "unknown",
+      "fetched": 0,
+      "invalid": null,
+      "total": null,
+      "selected": 0,
+      "last": null,
+      "tradeDate": null,
+      "dateMatched": null,
+      "firstObservedAt": null,
+      "unit": "CNY",
+      "fundsMethod": "vendor-order-size-estimate",
+      "first": null,
+      "partial": null
+    },
+    "sealed": {
+      "status": "observed-unverified",
+      "fetched": 24,
+      "invalid": 0,
+      "total": 24,
+      "selected": 24,
+      "last": null,
+      "tradeDate": "2026-12-25",
+      "dateMatched": true,
+      "firstObservedAt": 1798291194961,
+      "unit": "CNY",
+      "fundsMethod": null,
+      "first": null,
+      "partial": false
+    },
+    "broken": {
+      "status": "observed-unverified",
+      "fetched": 15,
+      "invalid": 0,
+      "total": 15,
+      "selected": 15,
+      "last": null,
+      "tradeDate": "2026-12-25",
+      "dateMatched": true,
+      "firstObservedAt": 1798291196257,
+      "unit": "CNY",
+      "fundsMethod": null,
+      "first": null,
+      "partial": false
+    }
+  },
+  "pools": {
+    "complete": true,
+    "tradeDate": "2026-12-25",
+    "sealRate": 0.6153846153846154,
+    "overlap": false
+  },
+  "end": 1798291196261
+}

@@ -1,0 +1,80 @@
+--- a/V6_BO/public/nova/c19-digest.mjs
++++ b/V6_BO/public/nova/c19-digest.mjs
+@@ -135,3 +135,3 @@
+ }
+-const stockCode=code=>typeof code==='string'&&/^(?:00[0123]|30[01]|60[0135]|68[89])\d{3}$/.test(code);
++const stockCode=code=>typeof code==='string'&&/^(?:00[0123]|30[01]|60[0135]|68[89])\d{3}$|^302132$/.test(code);
+ export function stockArchive(data,stock,displayCode,now=Date.now(),analysis=[]){
+--- a/V6_BO/public/nova/muse-code-normalize.mjs
++++ b/V6_BO/public/nova/muse-code-normalize.mjs
+@@ -44,3 +44,3 @@
+     return { market: 'sh', legacy: false };
+-  if (['000', '001', '002', '003', '300', '301'].includes(p3))
++  if (code === '302132' || ['000', '001', '002', '003', '300', '301'].includes(p3))
+     return { market: 'sz', legacy: false };
+--- a/V6_BO/public/nova/muse-semantics-mod050810.mjs
++++ b/V6_BO/public/nova/muse-semantics-mod050810.mjs
+@@ -222,3 +222,3 @@
+     if (!code6(p.code)) return H.rejected('code 须六位数字');
+-    const board = /^(688|689)/.test(p.code) ? 'star' : /^(300|301)/.test(p.code) ? 'chinext'
++    const board = /^(688|689)/.test(p.code) ? 'star' : p.code === '302132' || /^(300|301)/.test(p.code) ? 'chinext'
+       : /^(4|8|920)/.test(p.code) ? 'bse' : 'main';
+--- a/V6_BO/src/core/confirmed-position-projection.js
++++ b/V6_BO/src/core/confirmed-position-projection.js
+@@ -25,5 +25,5 @@
+ function securityOf(symbol, declared) {
+-  const knownStock = /^(?:(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(symbol);
++  const knownStock = /^(?:(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(symbol);
+   const exchange = /^(?:600|601|603|605|688|689)/.test(symbol) ? 'SSE' :
+-    /^(?:000|001|002|003|300|301)/.test(symbol) ? 'SZSE' : knownStock ? 'BSE' : null;
++    symbol === '302132' || /^(?:000|001|002|003|300|301)/.test(symbol) ? 'SZSE' : knownStock ? 'BSE' : null;
+   if (declared && typeof declared === 'object') {
+--- a/V6_BO/src/core/e2-baostock-security-basic.js
++++ b/V6_BO/src/core/e2-baostock-security-basic.js
+@@ -9,3 +9,3 @@
+ const genuine=x=>x&&typeof x==='object'&&!Array.isArray(x)&&!['simulated','synthetic','fixture','mock','testSample','conflict','sourceConflict','withdrawn','revoked','retracted','superseded','invalidated','canTrade','canTrain','canNotify','verifiedLive'].some(k=>x[k]===true);
+-const security=x=>typeof x==='string'&&/^(?:sh\.(?:600|601|603|605|688|689)\d{3}|sz\.(?:000|001|002|003|300|301)\d{3})$/.test(x);
++const security=x=>typeof x==='string'&&/^(?:sh\.(?:600|601|603|605|688|689)\d{3}|sz\.(?:000|001|002|003|300|301)\d{3}|sz\.302132)$/.test(x);
+ function projectBaoStockSecurityBasic(input){
+--- a/V6_BO/src/core/e2-public-market-adapters.js
++++ b/V6_BO/src/core/e2-public-market-adapters.js
+@@ -9,3 +9,3 @@
+ const cnDay=at=>new Date(at+28800000).toISOString().slice(0,10);
+-const aShare=(code,exchange)=>typeof code==='string'&&(exchange==='SH'?/^(?:600|601|603|605|688|689)\d{3}$/:exchange==='SZ'?/^(?:000|001|002|003|300|301)\d{3}$/:/^(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}$/).test(code);
++const aShare=(code,exchange)=>typeof code==='string'&&(exchange==='SH'?/^(?:600|601|603|605|688|689)\d{3}$/:exchange==='SZ'?/^(?:000|001|002|003|300|301)\d{3}$|^302132$/:/^(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}$|^302132$/).test(code);
+ const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+--- a/V6_BO/src/core/hithink-history.js
++++ b/V6_BO/src/core/hithink-history.js
+@@ -13,3 +13,3 @@
+ const clockOK=t=>Number.isSafeInteger(t)&&t>0&&Number.isFinite(new Date(t+28800000).getTime());
+-const validSymbol=s=>typeof s==='string'&&/^(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}$/.test(s);
++const validSymbol=s=>typeof s==='string'&&/^(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}$|^302132$/.test(s);
+ const number=v=>typeof v==='number'&&Number.isFinite(v);
+--- a/V6_BO/src/research/shortline-breadth-fallback.js
++++ b/V6_BO/src/research/shortline-breadth-fallback.js
+@@ -13,3 +13,3 @@
+ const EM='东方财富沪深京 A 股逐股行情', TX='腾讯原始收盘行情', SINA='新浪原始收盘行情';
+-const codeOk=c=>typeof c==='string'&&/^(?:60[0135]|68[89]|00[0123]|30[01])\d{3}$|^(?:43|83|87|88|92)\d{4}$/.test(c);
++const codeOk=c=>typeof c==='string'&&/^(?:60[0135]|68[89]|00[0123]|30[01])\d{3}$|^302132$|^(?:43|83|87|88|92)\d{4}$/.test(c);
+ const marketCode=c=>c[0]==='6'?'sh':/^(?:43|83|87|88|92)/.test(c)?'bj':'sz';
+--- a/V6_BO/src/research/shortline-quote-fallback.js
++++ b/V6_BO/src/research/shortline-quote-fallback.js
+@@ -29,3 +29,3 @@
+   const role = Object.hasOwn(indices,secid) ? 'index' : /^90\.BK\d{4}$/.test(secid) ? 'sector' : 'stock';
+-  if (role === 'stock') requireThat(/^(?:1\.(?:600|601|603|605|688)\d{3}|0\.(?:000|001|002|003|300|301)\d{3}|0\.(?:43|83|87|88|92)\d{4})$/.test(secid), '不支持的证券代码与市场组合');
++  if (role === 'stock') requireThat(/^(?:1\.(?:600|601|603|605|688)\d{3}|0\.(?:000|001|002|003|300|301)\d{3}|0\.302132|0\.(?:43|83|87|88|92)\d{4})$/.test(secid), '不支持的证券代码与市场组合');
+   if (role === 'sector') requireThat(typeof name === 'string' && name.trim() && name.length<=60, '板块缺少已知名称');
+--- a/V6_BO/src/server/repair-pattern-observation-reader.js
++++ b/V6_BO/src/server/repair-pattern-observation-reader.js
+@@ -192,3 +192,3 @@
+       if (!timeOk(now) || !timeOk(asOf) || asOf > now || now < highWater ||
+-          typeof code !== 'string' || !/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(code) ||
++          typeof code !== 'string' || !/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(code) ||
+           minimumDate !== undefined && !isAShareCalendarDate(minimumDate)) return null;
+--- a/V6_BO/src/ui/reference-strategy-stats.js
++++ b/V6_BO/src/ui/reference-strategy-stats.js
+@@ -34,3 +34,3 @@
+   const code = input.match(/\d{6}/)?.[0];
+-  return code && /^(?:60\d{4}|688\d{3}|00[0-3]\d{3}|30[01]\d{3}|(?:43|83|87|88|92)\d{4})$/.test(code) ? code : null;
++  return code && /^(?:60\d{4}|688\d{3}|00[0-3]\d{3}|30[01]\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(code) ? code : null;
+ }

@@ -1,0 +1,55 @@
+{
+ "anchor": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "node": "v22.23.4",
+ "mode": "Comparison of isolated review variants only. Never installed, no changes to frozen contracts or strategy thresholds.",
+ "files": [
+  {
+   "path": "V6_BO/analysis.js",
+   "before": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+   "after": "380895d30c1dffe1e4a4d7d1935e395d9a31a33f9a4209c7ea95ef0cbc268b6e"
+  },
+  {
+   "path": "V6_BO/myrules.js",
+   "before": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+   "after": "d0bee36fd7313e2047b359af50de3730cf1a084da12fb51a7b78e09e1ef4d028"
+  }
+ ],
+ "diagnostic": {
+  "files": 456,
+  "baseHash": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+  "variantHash": "9d82fe8dfe32861d49943b9cef967b997df9f81b1b513a1c6fd486e2b93e9405",
+  "changes": [
+   {
+    "path": "analysis.js",
+    "before": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+    "after": "380895d30c1dffe1e4a4d7d1935e395d9a31a33f9a4209c7ea95ef0cbc268b6e"
+   },
+   {
+    "path": "myrules.js",
+    "before": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+    "after": "d0bee36fd7313e2047b359af50de3730cf1a084da12fb51a7b78e09e1ef4d028"
+   }
+  ],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 456
+ },
+ "signal": {
+  "files": 25,
+  "baseHash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+  "variantHash": "83f46bac3cc488d1c7f79b856b145da8af41a33c9f6fc2aec3cb866f8f98bcf2",
+  "changes": [
+   {
+    "path": "analysis.js",
+    "before": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+    "after": "380895d30c1dffe1e4a4d7d1935e395d9a31a33f9a4209c7ea95ef0cbc268b6e"
+   },
+   {
+    "path": "myrules.js",
+    "before": "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+    "after": "d0bee36fd7313e2047b359af50de3730cf1a084da12fb51a7b78e09e1ef4d028"
+   }
+  ],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 25
+ }
+}

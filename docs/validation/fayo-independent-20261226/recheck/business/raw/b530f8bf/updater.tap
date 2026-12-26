@@ -1,0 +1,310 @@
+TAP version 13
+# Subtest: complete TAP with nested test counts is accepted
+ok 1 - complete TAP with nested test counts is accepted
+  ---
+  duration_ms: 2.920481
+  type: 'test'
+  ...
+# Subtest: dangling subtest header is rejected even with a zero-failure summary
+ok 2 - dangling subtest header is rejected even with a zero-failure summary
+  ---
+  duration_ms: 2.048427
+  type: 'test'
+  ...
+# Subtest: missing plan and discontinuous result sequences are rejected
+ok 3 - missing plan and discontinuous result sequences are rejected
+  ---
+  duration_ms: 0.363015
+  type: 'test'
+  ...
+# Subtest: failed test result is never accepted as a passing run
+ok 4 - failed test result is never accepted as a passing run
+  ---
+  duration_ms: 0.252318
+  type: 'test'
+  ...
+# Subtest: Node plain-script file wrapper numbering is accepted without weakening ordinary case sequencing
+ok 5 - Node plain-script file wrapper numbering is accepted without weakening ordinary case sequencing
+  ---
+  duration_ms: 0.287028
+  type: 'test'
+  ...
+# Subtest: zero-test and unsafe-sized plans are rejected as full runs
+ok 6 - zero-test and unsafe-sized plans are rejected as full runs
+  ---
+  duration_ms: 0.427542
+  type: 'test'
+  ...
+# Subtest: a plan followed by top-level tests cannot be a final completion receipt
+ok 7 - a plan followed by top-level tests cannot be a final completion receipt
+  ---
+  duration_ms: 0.135234
+  type: 'test'
+  ...
+# Subtest: terminal summaries and bailout must not contradict success
+ok 8 - terminal summaries and bailout must not contradict success
+  ---
+  duration_ms: 0.539755
+  type: 'test'
+  ...
+# Subtest: nonzero honest receipt accepts separate optional skip counts
+ok 9 - nonzero honest receipt accepts separate optional skip counts
+  ---
+  duration_ms: 1.253344
+  type: 'test'
+  ...
+# Subtest: malformed or misplaced failure summaries cannot certify a run
+ok 10 - malformed or misplaced failure summaries cannot certify a run
+  ---
+  duration_ms: 0.696141
+  type: 'test'
+  ...
+# Subtest: nested failure and bailout cannot be hidden by a passing parent
+ok 11 - nested failure and bailout cannot be hidden by a passing parent
+  ---
+  duration_ms: 0.283996
+  type: 'test'
+  ...
+# Subtest: legitimate nested TODO results retain Node TAP semantics
+ok 12 - legitimate nested TODO results retain Node TAP semantics
+  ---
+  duration_ms: 0.289749
+  type: 'test'
+  ...
+# Subtest: full suite checks the local locked compiler before any test child or network access
+ok 13 - full suite checks the local locked compiler before any test child or network access
+  ---
+  duration_ms: 771.067874
+  type: 'test'
+  ...
+# Subtest: full suite passes bounded glob patterns to Node instead of expanding every test path
+ok 14 - full suite passes bounded glob patterns to Node instead of expanding every test path
+  ---
+  duration_ms: 0.597726
+  type: 'test'
+  ...
+# Subtest: a failed TAP retains the first timeout, preserves failure status, and does not overwrite evidence on retry
+ok 15 - a failed TAP retains the first timeout, preserves failure status, and does not overwrite evidence on retry
+  ---
+  duration_ms: 1063.591705
+  type: 'test'
+  ...
+# Subtest: default CLI is a fixed-source dry-run and rejects arbitrary repository/unsafe paths
+ok 16 - default CLI is a fixed-source dry-run and rejects arbitrary repository/unsafe paths
+  ---
+  duration_ms: 2.664857
+  type: 'test'
+  ...
+# Subtest: exact SHA, V6 CI jobs, applicable browser CI and per-commit smoke must all succeed
+ok 17 - exact SHA, V6 CI jobs, applicable browser CI and per-commit smoke must all succeed
+  ---
+  duration_ms: 0.965822
+  type: 'test'
+  ...
+# Subtest: discovery checks every introduced commit smoke and rejects stale successful reruns
+ok 18 - discovery checks every introduced commit smoke and rejects stale successful reruns
+  ---
+  duration_ms: 42.006735
+  type: 'test'
+  ...
+# Subtest: no network leaves the original service, accounts and executable untouched
+ok 19 - no network leaves the original service, accounts and executable untouched
+  ---
+  duration_ms: 18.095132
+  type: 'test'
+  ...
+# Subtest: unchanged candidate does not build or restart
+ok 20 - unchanged candidate does not build or restart
+  ---
+  duration_ms: 6.958148
+  type: 'test'
+  ...
+# Subtest: dry-run reports candidate and CI without touching live state
+ok 21 - dry-run reports candidate and CI without touching live state
+  ---
+  duration_ms: 16.284887
+  type: 'test'
+  ...
+# Subtest: ledger/schema/server/controller changes require approval bound to this exact candidate
+ok 22 - ledger/schema/server/controller changes require approval bound to this exact candidate
+  ---
+  duration_ms: 11.360088
+  type: 'test'
+  ...
+# Subtest: candidate changing during staging cannot stop the installed writer
+ok 23 - candidate changing during staging cannot stop the installed writer
+  ---
+  duration_ms: 10.113629
+  type: 'test'
+  ...
+# Subtest: candidate CI failure and migration preparation failure occur before downtime
+ok 24 - candidate CI failure and migration preparation failure occur before downtime
+  ---
+  duration_ms: 31.08105
+  type: 'test'
+  ...
+# Subtest: successful atomic update preserves accounts, credentials, archive, old executable and cold restore evidence
+ok 25 - successful atomic update preserves accounts, credentials, archive, old executable and cold restore evidence
+  ---
+  duration_ms: 52.326204
+  type: 'test'
+  ...
+# Subtest: mutable source seeds are retained as private user state across the release
+ok 26 - mutable source seeds are retained as private user state across the release
+  ---
+  duration_ms: 44.290991
+  type: 'test'
+  ...
+# Subtest: a deliberately stopped installation stays stopped after verification
+ok 27 - a deliberately stopped installation stays stopped after verification
+  ---
+  duration_ms: 44.999654
+  type: 'test'
+  ...
+# Subtest: failure at stopped restores the previous executable and private state
+ok 28 - failure at stopped restores the previous executable and private state
+  ---
+  duration_ms: 31.288462
+  type: 'test'
+  ...
+# Subtest: failure at backup-verified restores the previous executable and private state
+ok 29 - failure at backup-verified restores the previous executable and private state
+  ---
+  duration_ms: 44.890926
+  type: 'test'
+  ...
+# Subtest: failure at before-switch restores the previous executable and private state
+ok 30 - failure at before-switch restores the previous executable and private state
+  ---
+  duration_ms: 107.184688
+  type: 'test'
+  ...
+# Subtest: failure at old-root-moved restores the previous executable and private state
+ok 31 - failure at old-root-moved restores the previous executable and private state
+  ---
+  duration_ms: 83.892182
+  type: 'test'
+  ...
+# Subtest: failure at new-version-verified restores the previous executable and private state
+ok 32 - failure at new-version-verified restores the previous executable and private state
+  ---
+  duration_ms: 63.668428
+  type: 'test'
+  ...
+# Subtest: failure at before-complete restores the previous executable and private state
+ok 33 - failure at before-complete restores the previous executable and private state
+  ---
+  duration_ms: 67.774531
+  type: 'test'
+  ...
+# Subtest: corrupt backup- fails before cutover and retains live account
+ok 34 - corrupt backup- fails before cutover and retains live account
+  ---
+  duration_ms: 32.057739
+  type: 'test'
+  ...
+# Subtest: corrupt restore-rehearsal- fails before cutover and retains live account
+ok 35 - corrupt restore-rehearsal- fails before cutover and retains live account
+  ---
+  duration_ms: 24.638657
+  type: 'test'
+  ...
+# Subtest: a terminal journal with non-ready metadata is reported as interrupted rather than healthy
+ok 36 - a terminal journal with non-ready metadata is reported as interrupted rather than healthy
+  ---
+  duration_ms: 5.180359
+  type: 'test'
+  ...
+# Subtest: bad package hash fails before any new executable starts and retains account bytes
+ok 37 - bad package hash fails before any new executable starts and retains account bytes
+  ---
+  duration_ms: 41.739724
+  type: 'test'
+  ...
+# Subtest: candidate startup failure restores the prior executable, rather than only restoring data
+ok 38 - candidate startup failure restores the prior executable, rather than only restoring data
+  ---
+  duration_ms: 70.163773
+  type: 'test'
+  ...
+# Subtest: new private events prohibit destructive data rollback and block old launchers through ready=false
+ok 39 - new private events prohibit destructive data rollback and block old launchers through ready=false
+  ---
+  duration_ms: 63.405904
+  type: 'test'
+  ...
+# Subtest: rollback startup failure retains private backups and a recovery journal
+ok 40 - rollback startup failure retains private backups and a recovery journal
+  ---
+  duration_ms: 95.751207
+  type: 'test'
+  ...
+# Subtest: cold backup rejects symlinks instead of leaking files or following private paths
+ok 41 - cold backup rejects symlinks instead of leaking files or following private paths
+  ---
+  duration_ms: 23.980319
+  type: 'test'
+  ...
+# Subtest: flock prevents a second updater and nested reentry
+ok 42 - flock prevents a second updater and nested reentry
+  ---
+  duration_ms: 58.752473
+  type: 'test'
+  ...
+# Subtest: pause survives process restart and resume is explicit
+ok 43 - pause survives process restart and resume is explicit
+  ---
+  duration_ms: 30.109488
+  type: 'test'
+  ...
+# Subtest: an interrupted transaction after Windows reboot is never silently treated as a completed upgrade
+ok 44 - an interrupted transaction after Windows reboot is never silently treated as a completed upgrade
+  ---
+  duration_ms: 98.328562
+  type: 'test'
+  ...
+# Subtest: private audit output does not expose passwords, account contents or transaction token
+ok 45 - private audit output does not expose passwords, account contents or transaction token
+  ---
+  duration_ms: 58.747354
+  type: 'test'
+  ...
+# Subtest: real Linux runtime performs cold stop, HTTP-verified source switch, preserved state and restart
+ok 46 - real Linux runtime performs cold stop, HTTP-verified source switch, preserved state and restart
+  ---
+  duration_ms: 1071.91084
+  type: 'test'
+  ...
+# Subtest: real Linux runtime restores the old executable and HTTP resources after post-start rejection
+ok 47 - real Linux runtime restores the old executable and HTTP resources after post-start rejection
+  ---
+  duration_ms: 1349.458215
+  type: 'test'
+  ...
+# Subtest: native post-start verification checks both actual entries and every manifested lazy module nova/index.html
+ok 48 - native post-start verification checks both actual entries and every manifested lazy module nova/index.html
+  ---
+  duration_ms: 53.410602
+  type: 'test'
+  ...
+# Subtest: native post-start verification checks both actual entries and every manifested lazy module nova/tianshu.html
+ok 49 - native post-start verification checks both actual entries and every manifested lazy module nova/tianshu.html
+  ---
+  duration_ms: 72.601256
+  type: 'test'
+  ...
+# Subtest: offline package verification compares full path membership across nested and sibling names
+ok 50 - offline package verification compares full path membership across nested and sibling names
+  ---
+  duration_ms: 18.243023
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5959.20546

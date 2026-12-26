@@ -1,0 +1,113 @@
+{
+  "proposed": false,
+  "hashes": {
+    "src/core/hithink-history.js": "cacc4fa90bdd8aad59db0f8784dea4780fbb2d827d9ad2d08573c4955e18ddc0",
+    "src/core/confirmed-position-projection.js": "2d1709e25415bcab7c1e8cf152f138fa057e47257c8c462944f213be8a112560",
+    "src/core/e2-public-market-adapters.js": "098a0e4a14b71d4777de8b2ac3d4085fde28f17693bcc08a17445ca757462e4f",
+    "src/core/e2-baostock-security-basic.js": "9bcb0ef812fda9f4d03de10e8e4fe1d01b79b810614fbf54c6d1fccd69343fb4",
+    "src/server/repair-pattern-observation-reader.js": "464c7cc6025233dc0544e74b4cf82c62203302c788e068cd5f38053e32ed94c3",
+    "src/ui/reference-strategy-stats.js": "69cca4167c8b1652a9ab330f40cbf74695ab797cae2d8fefdc505894dd4fd651",
+    "src/research/shortline-quote-fallback.js": "5deb9b95fef9bbb7672d888ca98f2cc68488bb8a4927416dca07c58f4daaa8a6",
+    "src/research/shortline-breadth-fallback.js": "09c2156788e8eab345363cfc905d9eeb8a22537a7824123eea94b54487a00030",
+    "public/nova/muse-code-normalize.mjs": "45b48d17948ee8849289e0502e83165c907c98d99bf22bfb0210ae30d4e20ebc",
+    "public/nova/c19-digest.mjs": "7a2834fe1dd98797c9879c516192ada57157e8bc6a9352b5d23131ea727c4411",
+    "public/nova/muse-semantics-mod050810.mjs": "e3e7990ac7628ca173e6d87860e82d8848e950d761a5e10bbb490d3ecffb28b9",
+    "src/core/public-stock-history.js": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91",
+    "src/core/stock-observation-research.js": "2041ea950ccaebf466534fc6b2ae47b397ca42332d944b14c445af245e96036c",
+    "src/core/stock-observation-store.js": "238c2a3e69271a6ff83cd68b465fcd1338ab4fdcba8224fcdd9d486e4f83c198",
+    "public/nova/muse-tencent-roster.mjs": "995f53805e33a1112fdd8ec340e7d46df010c5bcb51f073d6a7664002710eb2c"
+  },
+  "source": {
+    "code": "302132",
+    "name": "中航成飞",
+    "issueDate": "2010-08-27",
+    "segment": "创业板",
+    "rosterLine": "2907",
+    "rosterReceipt": "2026-12-26T12:59:59.506+00:00",
+    "rosterSha": "191ef388fc770e8d08716c5cc63d5a7ed6907a5941cd48fb0292774ca14a687e",
+    "exchangeBooks": {
+      "quotes2026-08-242026-08-28.xlsx": "8f472f4d5d3aa714b743feb53d0eaab552765e287e3632e2b328bb5da73dca42",
+      "quotes2026-08-312026-09-04.xlsx": "af9fbbde6451e99aa4b5d25c3bac8511c915cbc1d9f954085d5472559db310f6",
+      "quotes2026-09-072026-09-11.xlsx": "f2aa7396365ef63f54b528819da89dc1389721defde4a8a1281110ee959b7fc3",
+      "quotes2026-09-142026-09-18.xlsx": "436ce7c7839e76cb521ee9a6f4457e159f80a7e8387003d88f59467fc28612fe",
+      "quotes2026-09-212026-09-24.xlsx": "b3b4296bf8a8a893d17e6f46a217b95c612193741c889a5245c121935eeb655d",
+      "quotes2026-09-282026-09-30.xlsx": "6895ef7fd06acd77e310c10ce08b3f514812b3afc8a98dbb243b4de70442be3e",
+      "quotes2026-10-082026-10-09.xlsx": "315cb3f851801d554e30933eab3f26f3df64daf1c4263c6bc7b6543425a3533d",
+      "quotes2026-10-122026-10-16.xlsx": "1b014b2347c7c9ceb7e4d8f6ee98b144bccd91fdb2f7ba08f6a37996116350f5",
+      "quotes2026-10-192026-10-23.xlsx": "d96326c00ad9325c0defa65f8f1404aebcf340f5c641d44008c8ac4d483a744c",
+      "quotes2026-10-262026-10-30.xlsx": "03c56d50ded5121a83d847d410e8febd231ffc32d3cf3b4b7e26fdaf3e092168",
+      "quotes2026-11-022026-11-06.xlsx": "67994612b4f6df78f27262704643e0ded35796e736fdad04ef54c3f7394c0297",
+      "quotes2026-11-092026-11-13.xlsx": "60b154f918307478f13a4fbc74bc97c890b0c7bcde3863ab35b09c247f154169",
+      "quotes2026-11-162026-11-20.xlsx": "fee49acaf5ea19c430534b2d7df7f8f4ab0c2520153f8261541b655e9770a1b6",
+      "quotes2026-11-232026-11-27.xlsx": "bd9673764536927cfc3604f032c1c2deda848ce0ad51c4755c851be032e4ba4b",
+      "quotes2026-11-302026-12-04.xlsx": "458c67f1c60872b9c2ce86d54a2c6920c23a047cdb545e3a2a87220fafb5a553",
+      "quotes2026-12-072026-12-11.xlsx": "cd412e114e25058edc11d322672b65c02e50efdf4a80d2b6f3e8a64e5a7d4f3e",
+      "quotes2026-12-142026-12-18.xlsx": "2724996a98fd6d61c2be0c66e1168f8cb9a820885f8de1bf16c328da5b6ab5de",
+      "quotes2026-12-212026-12-25.xlsx": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6"
+    },
+    "tencentReceipt": "2026-12-26T13:59:10.033+00:00",
+    "tencentSha": "f2a156529838b0ca5da4418418fe79d193d3b48dea639a9b78440bbb992fbbb2",
+    "matchedOhlc": 80,
+    "differingVolume": 80,
+    "minVolumeDifferenceShares": 200,
+    "maxVolumeDifferenceShares": 33300,
+    "last": {
+      "day": "2026-12-25",
+      "stockLine": "2945",
+      "close": 54.1,
+      "pct": 2.46,
+      "timestampBasis": "Daily date only",
+      "volumeShares": 11626700,
+      "txVolumeTimes100": 11620500,
+      "exchangeAmount": 631418200
+    }
+  },
+  "scope": "Actual SZSE identity, current daily price, volume and turnover checks, plus 80 actual Tencent bars through the original repair archive reader. All other adapters receive isolated field tests of identity. The nominal 15:00 close in the breadth input serves only as a parser boundary. No provider, trading or push call.",
+  "check": {
+    "normalized": {
+      "status": "unknown",
+      "code": "302132",
+      "market": null,
+      "marketLabel": null,
+      "key": null,
+      "basis": null,
+      "legacy": false,
+      "segmentVerified": false,
+      "note": "代码段归属未核实（921-929/新三板/B股/基金/未分配段等），不猜前缀，key 不生成"
+    },
+    "conflictingMarket": "ok",
+    "rosterClass": "chinext",
+    "stockNewsReadsCode": false,
+    "MD21": {
+      "ok": false,
+      "state": "rejected",
+      "reason": "板块串项：302132 为 main，入参 chinext"
+    },
+    "positionIdentity": {
+      "type": "unknown",
+      "exchange": null,
+      "settlement": "unknown",
+      "ruleBasis": "security-type-not-established",
+      "verifiedExternal": false
+    },
+    "conflictingExchange": "unknown",
+    "hithinkRequestIdentity": "HITHINK_INVALID_SYMBOL",
+    "basicRows": 0,
+    "sectorRows": 0,
+    "strategyUnresolved": 1,
+    "rejectedMinuteCode": "不支持的证券代码与市场组合",
+    "minuteCodePassedIdentity": false,
+    "breadthCodeCount": 0,
+    "repairReader": {
+      "bars": 0,
+      "archiveHash": "ae4de327c1b12adde3781f0013daa13317e007d4211d195465c213e9c0470d1d",
+      "firstAvailable": null,
+      "lastAvailable": null
+    }
+  },
+  "negative": [
+    "302133",
+    "3021321",
+    "0302132"
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "scope": "Secondary reconciliation, reviewed after close. No live permission, provider substitution, corporate certification or simulated order. Values in CNY. Quote volume is a rounded lot observation only. Consecutive available bars in 0/3 prefixes only. SZSE note rows include funds. Only distinct 0/3 prefix matches are used for price breaks.",
+  "quotes": {
+    "name": "quotes2026-12-212026-12-25.xlsx",
+    "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1815_stock_snapshot&TABKEY=tab1&txtBeginDate=2026-12-21&txtEndDate=2026-12-25",
+    "referer": "https://www.szse.cn/market/trend/index.html",
+    "post": null,
+    "startAt": "2026-12-26T13:00:07.511+00:00",
+    "status": 200,
+    "headers": {
+      "date": "Sat, 26 Dec 2026 13:00:07 GMT",
+      "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=GBK",
+      "content-length": "1139673"
+    },
+    "bytes": 1139673,
+    "sha256": "19fa7561ae8a6a80ba468f60e9868037694911d3f0745870b0ff5a255385d3d6",
+    "knownAt": "2026-12-26T13:00:10.891+00:00"
+  },
+  "memos": {
+    "ex22": {
+      "json": {
+        "name": "ex22.txt",
+        "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-22&sjzlparent=7",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:04:30.150+00:00",
+        "status": 200,
+        "size": 2827,
+        "sha256": "8006f65b6de1705308078a0f4c86d5e047e2af2b0fa4939cfc5b530645124f9d",
+        "date": "Sat, 26 Dec 2026 13:04:31 GMT",
+        "contentType": "application/json",
+        "receivedAt": "2026-12-26T13:04:31.483+00:00"
+      },
+      "xlsx": {
+        "name": "ex22.xlsx",
+        "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-22&sjzlparent=7",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:04:35.488+00:00",
+        "status": 200,
+        "size": 5432,
+        "sha256": "497e40f15687d56d0afbace0885b9fec41a06a7eb12b9c3f57c8ea510f0b8ad7",
+        "date": "Sat, 26 Dec 2026 13:04:35 GMT",
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=GBK",
+        "receivedAt": "2026-12-26T13:04:35.996+00:00"
+      },
+      "rows": 71,
+      "sourceDay": "2026-12-22",
+      "firstPage": 10,
+      "firstPageMatches": true,
+      "distinctStocks": 2
+    },
+    "ex23": {
+      "json": {
+        "name": "ex23.txt",
+        "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-23&sjzlparent=7",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:04:02.295+00:00",
+        "status": 200,
+        "size": 2884,
+        "sha256": "2fb4d1f457ad77868adf09c6c9c247e70f491cdb3963c6eaa2c4088f919e8cb6",
+        "date": "Sat, 26 Dec 2026 13:04:02 GMT",
+        "contentType": "application/json",
+        "receivedAt": "2026-12-26T13:04:02.835+00:00"
+      },
+      "xlsx": {
+        "name": "ex23.xlsx",
+        "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-23&sjzlparent=7",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:04:16.466+00:00",
+        "status": 200,
+        "size": 4888,
+        "sha256": "4bc1d41aed51359ea680c8999e77b57c3afaeaabef841c91873d10fe74ae86bc",
+        "date": "Sat, 26 Dec 2026 13:04:16 GMT",
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=GBK",
+        "receivedAt": "2026-12-26T13:04:16.950+00:00"
+      },
+      "rows": 43,
+      "sourceDay": "2026-12-23",
+      "firstPage": 10,
+      "firstPageMatches": true,
+      "distinctStocks": 6
+    },
+    "ex24": {
+      "json": {
+        "name": "ex24.txt",
+        "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-24&sjzlparent=7",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:04:39.998+00:00",
+        "status": 200,
+        "size": 2781,
+        "sha256": "2ecf8ee578e3416ee3748036c8a0c3fb8d19f548d75d48227a9f60ca428a14a3",
+        "date": "Sat, 26 Dec 2026 13:04:40 GMT",
+        "contentType": "application/json",
+        "receivedAt": "2026-12-26T13:04:40.293+00:00"
+      },
+      "xlsx": {
+        "name": "ex24.xlsx",
+        "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-24&sjzlparent=7",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:04:44.294+00:00",
+        "status": 200,
+        "size": 5946,
+        "sha256": "cbbf313b94174e897c1be0e1740b6b7ddc8ba3f6e5c79d48921be323dd144db3",
+        "date": "Sat, 26 Dec 2026 13:04:44 GMT",
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=GBK",
+        "receivedAt": "2026-12-26T13:04:44.586+00:00"
+      },
+      "rows": 98,
+      "sourceDay": "2026-12-24",
+      "firstPage": 10,
+      "firstPageMatches": true,
+      "distinctStocks": 2
+    },
+    "ex25": {
+      "json": {
+        "name": "ex25.txt",
+        "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-25&sjzlparent=7",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:04:48.587+00:00",
+        "status": 200,
+        "size": 2820,
+        "sha256": "1f63e25c1125c33be8f63dd4fec14b66a38769cc1bb36851f72cc4cfebf69837",
+        "date": "Sat, 26 Dec 2026 13:04:48 GMT",
+        "contentType": "application/json",
+        "receivedAt": "2026-12-26T13:04:49.042+00:00"
+      },
+      "xlsx": {
+        "name": "ex25.xlsx",
+        "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1799_xxpl_after&TABKEY=tab1&txtFsrq=2026-12-25&sjzlparent=7",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:04:53.043+00:00",
+        "status": 200,
+        "size": 5475,
+        "sha256": "eb9dba5e42b483a4b78240707067348fd2778491d79b1ed18f7afcc2397613bc",
+        "date": "Sat, 26 Dec 2026 13:04:53 GMT",
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=GBK",
+        "receivedAt": "2026-12-26T13:04:53.338+00:00"
+      },
+      "rows": 74,
+      "sourceDay": "2026-12-25",
+      "firstPage": 10,
+      "firstPageMatches": true,
+      "distinctStocks": 3
+    },
+    "halts": {
+      "json": {
+        "name": "halts.txt",
+        "url": "https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1798&TABKEY=tab1&txtKsrq=2026-12-22&txtZzrq=2026-12-25",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:05:46.098+00:00",
+        "status": 200,
+        "size": 3430,
+        "sha256": "842d6b8216fd15963e1d7fa8fc108aa65b24db4fb974af33193eb6ff2b8f9a09",
+        "date": "Sat, 26 Dec 2026 13:05:47 GMT",
+        "contentType": "application/json",
+        "receivedAt": "2026-12-26T13:05:48.095+00:00"
+      },
+      "xlsx": {
+        "name": "halts.xlsx",
+        "url": "https://www.szse.cn/api/report/ShowReport?SHOWTYPE=xlsx&CATALOGID=1798&TABKEY=tab1&txtKsrq=2026-12-22&txtZzrq=2026-12-25",
+        "referer": "https://www.szse.cn/disclosure/memo/",
+        "requestAt": "2026-12-26T13:05:52.096+00:00",
+        "status": 200,
+        "size": 5135,
+        "sha256": "1f6c16bc43fff724258abc7de091cf0633cfa130a3f0ae6863d683e1af9c640e",
+        "date": "Sat, 26 Dec 2026 13:05:57 GMT",
+        "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=GBK",
+        "receivedAt": "2026-12-26T13:05:57.610+00:00"
+      },
+      "rows": 43,
+      "sourceDay": "2026-12-25",
+      "firstPage": 10,
+      "cancellationRows": 4,
+      "firstPageMatches": true
+    }
+  },
+  "securities": {
+    "000795": {
+      "haltNoticeInWindow": false,
+      "priceReferenceBreaks": [],
+      "exDates": [],
+      "samples": 5,
+      "barDigest": "a3496dffe79f2ce164f6bd9a91ab887a8c5cde40cc43e9f6d3358a9b06ff5a2e"
+    },
+    "000796": {
+      "haltNoticeInWindow": false,
+      "priceReferenceBreaks": [],
+      "exDates": [],
+      "samples": 5,
+      "barDigest": "3f05f28255901a4838ece292d29666667fc65b4a215e5cbdc8e4ba6caa46c023"
+    },
+    "000837": {
+      "haltNoticeInWindow": false,
+      "priceReferenceBreaks": [],
+      "exDates": [],
+      "samples": 5,
+      "barDigest": "6ea1fca30cf646f4dcea13c59b43103b18bc0ebb7f4e569dd00fbacb54ee5e78"
+    },
+    "002475": {
+      "haltNoticeInWindow": false,
+      "priceReferenceBreaks": [
+        "2026-12-23"
+      ],
+      "exDates": [
+        "2026-12-23"
+      ],
+      "samples": 5,
+      "barDigest": "aee3ec8b8457254ea38d3649d5252c098a4e8c7f2dd9ff5b20ca6de51d1c6d3b"
+    },
+    "002242": {
+      "haltNoticeInWindow": false,
+      "priceReferenceBreaks": [],
+      "exDates": [],
+      "samples": 5,
+      "barDigest": "3d8b9bedc4a95c671f21924f2228739e518635c477d436e3e2cfc100e74ece0f"
+    }
+  },
+  "anchors": [
+    {
+      "code": "000795",
+      "path": "docs/validation/fayo-1149-radar-daily-roots.json",
+      "sha256": "d77d4abebd414dd4935a5b91070d31121c3d458f126b5e865adaff8c7083ea8a",
+      "id": "5c8ed6b4149bbfb806db7528868f3060cf1982ce0324497b95d101314c1d218a",
+      "price": 9.17,
+      "source": "tencent",
+      "quoteAt": 1797921621000,
+      "receivedAt": 1797921625321,
+      "eventAt": 1797921634623,
+      "lagMs": 13623,
+      "officialDayClose": 9.17,
+      "observations": [
+        {
+          "days": 1,
+          "date": "2026-12-23",
+          "close": 10.09,
+          "rawPct": 10.032715,
+          "fromOfficialClosePct": 10.032715,
+          "originalReview": "provider-mismatch",
+          "netReturn": null
+        },
+        {
+          "days": 3,
+          "date": "2026-12-25",
+          "close": 11.47,
+          "rawPct": 25.081788,
+          "fromOfficialClosePct": 25.081788,
+          "originalReview": "provider-mismatch",
+          "netReturn": null
+        }
+      ]
+    },
+    {
+      "code": "000837",
+      "path": "docs/validation/fayo-1149-frozen-stage-route.json",
+      "sha256": "4913cd37eb246cbb100bd60a6d6984849a31372378e35cca0e3df253b37c20f1",
+      "id": "965063c8efbf8d2bf280845260fb5905f7fc9ec7ab2e6075b6232dff1335f7de",
+      "price": 11.61,
+      "source": "tencent",
+      "quoteAt": 1797921153000,
+      "receivedAt": 1797921157711,
+      "eventAt": 1797921604415,
+      "lagMs": 451415,
+      "officialDayClose": 11.55,
+      "observations": [
+        {
+          "days": 1,
+          "date": "2026-12-23",
+          "close": 11.3,
+          "rawPct": -2.670112,
+          "fromOfficialClosePct": -2.164502,
+          "originalReview": "provider-mismatch",
+          "netReturn": null
+        },
+        {
+          "days": 3,
+          "date": "2026-12-25",
+          "close": 13.29,
+          "rawPct": 14.470284,
+          "fromOfficialClosePct": 15.064935,
+          "originalReview": "provider-mismatch",
+          "netReturn": null
+        }
+      ]
+    }
+  ],
+  "downPool": {
+    "path": "docs/validation/fayo-1151-browser/review-79330c88/relay/down.json",
+    "sha256": "0c75af4742305a17854ef2f296bf9baf355e60c18ba8214130bc2ce395e5dbe9",
+    "count": 66,
+    "identical": true,
+    "explicitCauseUnknown": true,
+    "missing": [],
+    "discrepancies": [],
+    "denominator": 32,
+    "successes": 32,
+    "confirmationDigest": "91c20e20961eb9096e1555b2ebb0b426c446c044b5031ee8ef6eeab01f2870cc",
+    "openedCount": 17
+  },
+  "checksAsOf": 1798290357610,
+  "summary": {
+    "comparablePairs": {
+      "2026-12-22": 2905,
+      "2026-12-23": 2905,
+      "2026-12-24": 2906,
+      "2026-12-25": 2906
+    },
+    "officialExRows": 286,
+    "stockCodes": 13,
+    "officialHaltRows": 43,
+    "szseCloseAndPctAgreed": 32,
+    "pairs": 11622,
+    "changed": 13,
+    "matchedEx": 13,
+    "breaksDigest": "d1eb67a28be8a7ee01d59dcf6b3f5da473f553121833f891517ce79a56675d96",
+    "unexplained": 0
+  }
+}

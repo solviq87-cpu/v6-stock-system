@@ -1,0 +1,94 @@
+{
+  "scope": "Original calculation invoked with a late SZSE-only control. The corporate-action flag in this control means official ex date. Other corporate effects not attested. No original journal insertion.",
+  "asOf": 1798290357610,
+  "rows": [
+    {
+      "code": "000795",
+      "n": 1,
+      "reference": 9.17,
+      "control": {
+        "status": "observed",
+        "execution": "unknown",
+        "changePct": 10.03271537622683,
+        "netReturn": null,
+        "unadjustedDigest": "b07aa30c5d38404b82522a3fa96b079fd61a28e64aaa1c8b0921d4fabd8bf2a4"
+      },
+      "unmatchedOriginal": "missing-bar",
+      "missingAction": "corporate-action-unknown",
+      "atHistoricalClose": "missing-bar"
+    },
+    {
+      "code": "000795",
+      "n": 3,
+      "reference": 9.17,
+      "control": {
+        "status": "observed",
+        "execution": "unknown",
+        "changePct": 25.081788440567077,
+        "netReturn": null,
+        "unadjustedDigest": "8f7579d2e27edecbda56707c46174e44c898f4983856b00f6c6c46870c5dd998"
+      },
+      "unmatchedOriginal": "missing-bar",
+      "missingAction": "corporate-action-unknown",
+      "atHistoricalClose": "missing-bar"
+    },
+    {
+      "code": "000837",
+      "n": 1,
+      "reference": 11.55,
+      "control": {
+        "status": "observed",
+        "execution": "unknown",
+        "changePct": -2.164502164502169,
+        "netReturn": null,
+        "unadjustedDigest": "505e88e7e04936678cb396776d24fa8bd83dcd218eac6c753c04d23dd6dc2713"
+      },
+      "unmatchedOriginal": "missing-bar",
+      "missingAction": "corporate-action-unknown",
+      "atHistoricalClose": "missing-bar"
+    },
+    {
+      "code": "000837",
+      "n": 3,
+      "reference": 11.55,
+      "control": {
+        "status": "observed",
+        "execution": "unknown",
+        "changePct": 15.064935064935048,
+        "netReturn": null,
+        "unadjustedDigest": "c28726a4ec3a9d7b923a6ee7772876575d3cf82c1e1a6706115d7007888f09c7"
+      },
+      "unmatchedOriginal": "missing-bar",
+      "missingAction": "corporate-action-unknown",
+      "atHistoricalClose": "missing-bar"
+    },
+    {
+      "code": "002475",
+      "n": 1,
+      "reference": 48.75,
+      "control": {
+        "status": "corporate-action-present",
+        "execution": "unknown",
+        "changePct": null,
+        "netReturn": null,
+        "unadjustedDigest": "6a5a3e6b2c066fec33e7f27e73c0441364377db67d39c13858a3d6f130ac61ba"
+      },
+      "missingAction": "corporate-action-unknown",
+      "atHistoricalClose": "missing-bar"
+    },
+    {
+      "code": "002475",
+      "n": 3,
+      "reference": 48.75,
+      "control": {
+        "status": "corporate-action-present",
+        "execution": "unknown",
+        "changePct": null,
+        "netReturn": null,
+        "unadjustedDigest": "8d0437142d7d6007a602bb26024b807df9447cb28871f971898ace87dd5d3129"
+      },
+      "missingAction": "corporate-action-unknown",
+      "atHistoricalClose": "missing-bar"
+    }
+  ]
+}

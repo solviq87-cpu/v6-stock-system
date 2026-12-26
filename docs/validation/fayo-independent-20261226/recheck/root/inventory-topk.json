@@ -1,0 +1,28 @@
+{
+ "anchor": "3e29ad446a3b3f053d8090ed46a85015617723fe",
+ "node": "v22.23.4",
+ "mode": "Comparison of isolated review variants only. Never installed, no changes to frozen contracts or strategy thresholds.",
+ "files": [
+  {
+   "path": "V6_BO/src/core/wb129-research-evidence.cjs",
+   "before": "df505d385b2acaf270e7e244cb75f913d4cef42269d46a3edf7be0cbd04b36e4",
+   "after": "188a08cad79e76e0d206de5e3340ffaaae36644986fdea9d96c959bc71a6d2dd"
+  }
+ ],
+ "diagnostic": {
+  "files": 456,
+  "baseHash": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+  "variantHash": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+  "changes": [],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 456
+ },
+ "signal": {
+  "files": 25,
+  "baseHash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+  "variantHash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+  "changes": [],
+  "priorRestoredInMemory": true,
+  "unrelatedDriftRejected": 25
+ }
+}

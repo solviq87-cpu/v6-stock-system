@@ -1,0 +1,298 @@
+{
+  "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+  "node": "v24.22.3",
+  "originalRootInput": "5c8ed6b4149bbfb806db7528868f3060cf1982ce0324497b95d101314c1d218a",
+  "sourceSha256": "9d6ea67fe6882ca013cad260a0f7b67889e0f70a3ab91497e6cfde127001a447",
+  "receivedAt": "2026-12-26T13:34:18.533+00:00",
+  "scope": "Isolated central card and decision ID, historical clock only for the freeze control. Nov 20 anchor fully synthetic. Dec 22 uses a genuine Radar quotation in a separate synthetic card with no original central authority. Manually invoked runtime ticks, real worker/chain, actual late Tencent observations. No wall-clock schedule, live notification, production or forward evidence.",
+  "runs": [
+    {
+      "day": "2026-11-20",
+      "syntheticInitialQuote": true,
+      "syntheticDecisionId": "d248aa2b18a2a6c414e7d04055afa7fee9336b8a20aa4e11d05cedbe13b67640",
+      "revision": "a1ce5a54d21380f6b8cf23b1eb73d691371c4367b08974243001c2c8562e7775",
+      "counts": {
+        "freeze": 1,
+        "updates": 3,
+        "localImports": 1,
+        "remoteRequests": 0
+      },
+      "rounds": [
+        {
+          "reviewHash": "414b4c72233069f01e3745f18901e0976f79f26120efb83ff2fbf7cd63712bf3",
+          "recordedAt": 1798292395451,
+          "collection": "saved",
+          "attempts": 1,
+          "windows": [
+            {
+              "n": 1,
+              "target": "2026-11-23",
+              "status": "missing-bar",
+              "rawPct": null
+            },
+            {
+              "n": 3,
+              "target": "2026-11-25",
+              "status": "missing-bar",
+              "rawPct": null
+            },
+            {
+              "n": 5,
+              "target": "2026-11-27",
+              "status": "missing-bar",
+              "rawPct": null
+            },
+            {
+              "n": 10,
+              "target": "2026-12-04",
+              "status": "missing-bar",
+              "rawPct": null
+            },
+            {
+              "n": 20,
+              "target": "2026-12-18",
+              "status": "missing-bar",
+              "rawPct": null
+            }
+          ],
+          "freezeCount": 1,
+          "outcomeCount": 1,
+          "candidateHorizonCohorts": []
+        },
+        {
+          "reviewHash": "5dc782885e5619c1ddd32bfa8b82d6c5dc9cc284dce4adbc3c1f05c43e994897",
+          "recordedAt": 1798292395767,
+          "collection": null,
+          "attempts": 1,
+          "windows": [
+            {
+              "n": 1,
+              "target": "2026-11-23",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            },
+            {
+              "n": 3,
+              "target": "2026-11-25",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            },
+            {
+              "n": 5,
+              "target": "2026-11-27",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            },
+            {
+              "n": 10,
+              "target": "2026-12-04",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            },
+            {
+              "n": 20,
+              "target": "2026-12-18",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            }
+          ],
+          "freezeCount": 1,
+          "outcomeCount": 2,
+          "candidateHorizonCohorts": []
+        },
+        {
+          "reviewHash": "5dc782885e5619c1ddd32bfa8b82d6c5dc9cc284dce4adbc3c1f05c43e994897",
+          "recordedAt": 1798292395767,
+          "collection": null,
+          "attempts": 1,
+          "windows": [
+            {
+              "n": 1,
+              "target": "2026-11-23",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            },
+            {
+              "n": 3,
+              "target": "2026-11-25",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            },
+            {
+              "n": 5,
+              "target": "2026-11-27",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            },
+            {
+              "n": 10,
+              "target": "2026-12-04",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            },
+            {
+              "n": 20,
+              "target": "2026-12-18",
+              "status": "corporate-action-unknown",
+              "rawPct": null
+            }
+          ],
+          "freezeCount": 1,
+          "outcomeCount": 2,
+          "candidateHorizonCohorts": []
+        }
+      ],
+      "archivedPriceRuns": 1,
+      "centralReadMatches": true,
+      "canTrade": false,
+      "canNotify": false
+    },
+    {
+      "day": "2026-12-22",
+      "syntheticInitialQuote": false,
+      "syntheticDecisionId": "7805a63cb91fbf1422b41d26df4f0227e25a3cd208f62ec596a76bed770439f3",
+      "revision": "599c140a14cb29da56986c96fc387e2aea1a9a3cb99546fd155ff6d5f36e9d30",
+      "counts": {
+        "freeze": 1,
+        "updates": 3,
+        "localImports": 1,
+        "remoteRequests": 0
+      },
+      "rounds": [
+        {
+          "reviewHash": "a825b37370576b0c8329f63fd19597f617eb936fe631e17b666c2213a896c4d6",
+          "recordedAt": 1798292396641,
+          "collection": "saved",
+          "attempts": 1,
+          "windows": [
+            {
+              "n": 1,
+              "target": "2026-12-23",
+              "status": "missing-bar",
+              "rawPct": null
+            },
+            {
+              "n": 3,
+              "target": "2026-12-25",
+              "status": "missing-bar",
+              "rawPct": null
+            },
+            {
+              "n": 5,
+              "target": "2026-12-29",
+              "status": "pending-close",
+              "rawPct": null
+            },
+            {
+              "n": 10,
+              "target": "2027-01-06",
+              "status": "pending-close",
+              "rawPct": null
+            },
+            {
+              "n": 20,
+              "target": "2027-01-20",
+              "status": "pending-close",
+              "rawPct": null
+            }
+          ],
+          "freezeCount": 1,
+          "outcomeCount": 1,
+          "candidateHorizonCohorts": [
+            3
+          ]
+        },
+        {
+          "reviewHash": "388c1ebd962dc9ee28ed13e0aa9e1943fd1675f78e46e81403405e68039953bd",
+          "recordedAt": 1798292396884,
+          "collection": null,
+          "attempts": 1,
+          "windows": [
+            {
+              "n": 1,
+              "target": "2026-12-23",
+              "status": "corporate-action-unknown",
+              "rawPct": 10.032715
+            },
+            {
+              "n": 3,
+              "target": "2026-12-25",
+              "status": "corporate-action-unknown",
+              "rawPct": 25.081788
+            },
+            {
+              "n": 5,
+              "target": "2026-12-29",
+              "status": "pending-close",
+              "rawPct": null
+            },
+            {
+              "n": 10,
+              "target": "2027-01-06",
+              "status": "pending-close",
+              "rawPct": null
+            },
+            {
+              "n": 20,
+              "target": "2027-01-20",
+              "status": "pending-close",
+              "rawPct": null
+            }
+          ],
+          "freezeCount": 1,
+          "outcomeCount": 2,
+          "candidateHorizonCohorts": [
+            3
+          ]
+        },
+        {
+          "reviewHash": "388c1ebd962dc9ee28ed13e0aa9e1943fd1675f78e46e81403405e68039953bd",
+          "recordedAt": 1798292396884,
+          "collection": null,
+          "attempts": 1,
+          "windows": [
+            {
+              "n": 1,
+              "target": "2026-12-23",
+              "status": "corporate-action-unknown",
+              "rawPct": 10.032715
+            },
+            {
+              "n": 3,
+              "target": "2026-12-25",
+              "status": "corporate-action-unknown",
+              "rawPct": 25.081788
+            },
+            {
+              "n": 5,
+              "target": "2026-12-29",
+              "status": "pending-close",
+              "rawPct": null
+            },
+            {
+              "n": 10,
+              "target": "2027-01-06",
+              "status": "pending-close",
+              "rawPct": null
+            },
+            {
+              "n": 20,
+              "target": "2027-01-20",
+              "status": "pending-close",
+              "rawPct": null
+            }
+          ],
+          "freezeCount": 1,
+          "outcomeCount": 2,
+          "candidateHorizonCohorts": [
+            3
+          ]
+        }
+      ],
+      "archivedPriceRuns": 1,
+      "centralReadMatches": true,
+      "canTrade": false,
+      "canNotify": false
+    }
+  ]
+}
