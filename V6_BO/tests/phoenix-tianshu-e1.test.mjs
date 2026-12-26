@@ -129,3 +129,13 @@ test("C01 reads actual scheduled callbacks, never substitutes retry or page time
   assert.deepEqual(project(observed,now-1),[]);
   assert.deepEqual(project({},now),[]);
 });
+
+test('C01 distinguishes stored snapshot time and poll completion from a successful quote',()=>{
+ const project=new Function('timeText',e1+';return producerClockRows')(timeText);
+ const now=Date.parse('2026-12-25T10:00:00+08:00');
+ assert.deepEqual(project({stocksAt:now-600000,sectorsAt:now+1,loop:{lastTick:now,running:true}},now),[
+  ['全市场快照时点',timeText(now-600000)],['板块快照时点','未判定'],
+  ['重点层上次轮询',timeText(now)+' · 采集中 · 不代表逐票报价有效']]);
+ assert.deepEqual(project({stocksAt:0,loop:{lastTick:null}},now),[]);
+ assert.deepEqual(project({loop:{lastTick:'bad'}},now),[['重点层上次轮询','未判定 · 不代表逐票报价有效']]);
+});

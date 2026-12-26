@@ -11,6 +11,9 @@
           "status": 200,
           "version": null,
           "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
           "snapshot": "0e68cff9016f842566b44e8f",
           "day": "2026-12-22",
           "injected": false
@@ -20,9 +23,13 @@
           "status": 200,
           "version": null,
           "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
           "snapshot": "0e68cff9016f842566b44e8f",
           "day": "2026-12-22",
-          "injected": false
+          "injected": false,
+          "snapshotClockLines": []
         },
         {
           "mode": "disconnect",
@@ -37,9 +44,13 @@
           "status": 200,
           "version": null,
           "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
           "snapshot": "0e68cff9016f842566b44e8f",
           "day": "2026-12-22",
-          "injected": false
+          "injected": false,
+          "snapshotClockLines": []
         }
       ],
       "warnings": [
@@ -56,6 +67,9 @@
           "status": 200,
           "version": null,
           "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
           "snapshot": "0e68cff9016f842566b44e8f",
           "day": "2026-12-22",
           "injected": false
@@ -65,9 +79,13 @@
           "status": 200,
           "version": null,
           "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
           "snapshot": "0e68cff9016f842566b44e8f",
           "day": "2026-12-22",
-          "injected": false
+          "injected": false,
+          "snapshotClockLines": []
         },
         {
           "mode": "disconnect",
@@ -82,9 +100,13 @@
           "status": 200,
           "version": null,
           "observed": null,
+          "stocksAt": 0,
+          "sectorsAt": 0,
+          "poll": null,
           "snapshot": "0e68cff9016f842566b44e8f",
           "day": "2026-12-22",
-          "injected": false
+          "injected": false,
+          "snapshotClockLines": []
         }
       ],
       "warnings": [

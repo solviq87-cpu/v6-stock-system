@@ -48,7 +48,8 @@ def verify(browser, base, password, root):
             d = state['dashboard']
             assert state['sessionRole']==role and response.ok
             reads.append(dict(mode=mode, status=response.status, version=d.get('snapshotVersion'),
-                observed=d.get('observedAt'), snapshot=state['closeScan']['snapshotId'], day=state['marketClock']['day'], injected=False))
+                observed=d.get('observedAt'), stocksAt=state.get('stocksAt'), sectorsAt=state.get('sectorsAt'),
+                poll=(state.get('loop') or {}).get('lastTick'), snapshot=state['closeScan']['snapshotId'], day=state['marketClock']['day'], injected=False))
             return route.fulfill(response=response)
 
         page.route('**/*', guard)
@@ -77,6 +78,14 @@ def verify(browser, base, password, root):
                 issues.append(message)
             else:
                 assert reads[-1]['snapshot']==initial['closeScan']['snapshotId'] and reads[-1]['day']==day
+                detail = page.locator('#keySub').inner_text()
+                assert not any(x in detail for x in ('重点层上次成功','全市场上次成功','板块上次成功'))
+                for source, label in [('stocksAt','全市场快照时点'),('sectorsAt','板块快照时点'),('poll','重点层上次轮询')]:
+                    ts = reads[-1][source]
+                    if ts:
+                        clock = dt.datetime.fromtimestamp(ts/1000,at.tzinfo).strftime('%Y-%m-%d %H:%M:%S')+' 北京时间'
+                        assert label+' '+clock in detail,(label,clock,detail)
+                reads[-1]['snapshotClockLines']=[line for line in detail.splitlines() if '快照时点' in line or '重点层上次轮询' in line]
                 box = page.locator('[data-state-card="C01"] [data-state-field="dashboard.snapshotVersion"]')
                 assert (reads[-1]['version'] or '未提供') in box.text_content()
                 assert day in page.locator('[data-state-card="C01"] [data-state-field="marketClock.day"]').text_content()

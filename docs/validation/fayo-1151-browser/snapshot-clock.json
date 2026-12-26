@@ -1,0 +1,26 @@
+{
+  "sha256": "14ac2775f9b74192a0cd654f96b1af3d69b3fc94eec9e7bbb901f770ebe1d759",
+  "snapshotVersion": "b0953ff82ac1dbe915b94356718c6be8500a6bf2e134b5acc834b108090e32ad",
+  "count": 5584,
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "stocksAt": 1798165249213,
+      "display": "2026-12-25 10:20:49",
+      "clearedOn503": true,
+      "restored": true,
+      "live": false
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "stocksAt": 1798165249213,
+      "display": "2026-12-25 10:20:49",
+      "clearedOn503": true,
+      "restored": true,
+      "live": false
+    }
+  ],
+  "notifications": 0
+}
