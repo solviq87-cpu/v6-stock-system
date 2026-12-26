@@ -1,0 +1,118 @@
+{
+  "inputHash": "28aae83b1811fa7b7f7fc7afa4760d5dbaf5affd5b29187058956f2b9c48b93f",
+  "day": "2026-12-25",
+  "snapshot": "8205d7e80f220bf7511f446f",
+  "views": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "edit",
+      "cases": [
+        {
+          "code": "688577",
+          "quoteAt": 1798186485000,
+          "receivedAt": 1798269175127,
+          "historyAt": 1798269197074,
+          "screen": "tencent 报价成交量 7298623 股 · 换手率 4.68% · 五日基准待核",
+          "price": 57,
+          "ratio": null,
+          "readout": "2026-12-25 · 开 58.22 高 61.50 低 56.10 收 57.00 元 · 较前收 -2.50% · 开盘至收盘 -2.10% · 成交量 7298623 股（日K · 前复权 · ths）",
+          "unit": "shares",
+          "quoteSource": "tencent",
+          "raw": 7298623,
+          "quoteShares": 7298623,
+          "dailyShares": 7298623,
+          "sourceHash": "3e28cec1a8f264d601848a396defdbf0bd2171a2a4f37bb3d28e7e4ee23c1d30"
+        },
+        {
+          "code": "600884",
+          "quoteAt": 1798186498000,
+          "receivedAt": 1798269169723,
+          "historyAt": 1798269187407,
+          "screen": "tencent 报价成交量 20982800 股 · 换手率 1.17% · 五日基准待核",
+          "price": 9.69,
+          "ratio": null,
+          "readout": "2026-12-25 · 开 9.68 高 9.86 低 9.64 收 9.69 元 · 较前收 -0.10% · 开盘至收盘 +0.10% · 成交量 20982826 股（日K · 前复权 · ths）",
+          "unit": "lots",
+          "quoteSource": "tencent",
+          "raw": 209828,
+          "quoteShares": 20982800,
+          "dailyShares": 20982826,
+          "sourceHash": "5f4a5788f85bdcd4f18085f3c616540ad827085bf6708560e66eb1a898155ca1"
+        },
+        {
+          "code": "002101",
+          "quoteAt": 1798186485000,
+          "receivedAt": 1798269042006,
+          "historyAt": 1798269189209,
+          "screen": "tencent 报价成交量 14611100 股 · 换手率 2.21% · 五日基准待核",
+          "price": 10.66,
+          "ratio": null,
+          "readout": "2026-12-25 · 开 10.66 高 10.66 低 10.66 收 10.66 元 · 较前收 +10.01% · 开盘至收盘 +0.00% · 成交量 14611052 股（日K · 前复权 · ths）",
+          "unit": "lots",
+          "quoteSource": "tencent",
+          "raw": 146111,
+          "quoteShares": 14611100,
+          "dailyShares": 14611052,
+          "sourceHash": "842be0e3c800956a7419c66095cd2d64d4d0281e83f00f1570ae28b50b337c42"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "view",
+      "cases": [
+        {
+          "code": "688577",
+          "quoteAt": 1798186485000,
+          "receivedAt": 1798269175127,
+          "historyAt": 1798269197074,
+          "screen": "tencent 报价成交量 7298623 股 · 换手率 4.68% · 五日基准待核",
+          "price": 57,
+          "ratio": null,
+          "readout": "2026-12-25 · 开 58.22 高 61.50 低 56.10 收 57.00 元 · 较前收 -2.50% · 开盘至收盘 -2.10% · 成交量 7298623 股（日K · 前复权 · ths）",
+          "unit": "shares",
+          "quoteSource": "tencent",
+          "raw": 7298623,
+          "quoteShares": 7298623,
+          "dailyShares": 7298623,
+          "sourceHash": "3e28cec1a8f264d601848a396defdbf0bd2171a2a4f37bb3d28e7e4ee23c1d30"
+        },
+        {
+          "code": "600884",
+          "quoteAt": 1798186498000,
+          "receivedAt": 1798269169723,
+          "historyAt": 1798269187407,
+          "screen": "tencent 报价成交量 20982800 股 · 换手率 1.17% · 五日基准待核",
+          "price": 9.69,
+          "ratio": null,
+          "readout": "2026-12-25 · 开 9.68 高 9.86 低 9.64 收 9.69 元 · 较前收 -0.10% · 开盘至收盘 +0.10% · 成交量 20982826 股（日K · 前复权 · ths）",
+          "unit": "lots",
+          "quoteSource": "tencent",
+          "raw": 209828,
+          "quoteShares": 20982800,
+          "dailyShares": 20982826,
+          "sourceHash": "5f4a5788f85bdcd4f18085f3c616540ad827085bf6708560e66eb1a898155ca1"
+        },
+        {
+          "code": "002101",
+          "quoteAt": 1798186485000,
+          "receivedAt": 1798269042006,
+          "historyAt": 1798269189209,
+          "screen": "tencent 报价成交量 14611100 股 · 换手率 2.21% · 五日基准待核",
+          "price": 10.66,
+          "ratio": null,
+          "readout": "2026-12-25 · 开 10.66 高 10.66 低 10.66 收 10.66 元 · 较前收 +10.01% · 开盘至收盘 +0.00% · 成交量 14611052 股（日K · 前复权 · ths）",
+          "unit": "lots",
+          "quoteSource": "tencent",
+          "raw": 146111,
+          "quoteShares": 14611100,
+          "dailyShares": 14611052,
+          "sourceHash": "842be0e3c800956a7419c66095cd2d64d4d0281e83f00f1570ae28b50b337c42"
+        }
+      ]
+    }
+  ],
+  "live": false
+}

@@ -4,7 +4,7 @@ export {closedPoolArchiveState,verifiedEmptyPool,poolReportedCount,poolReceiptLi
 import {batchPanel} from './market-batch-timing.mjs';
 export {batchPanel};
 import {turnoverDetails} from './exchange-turnover.mjs';
-import {verifyPairedPools,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
+import {checkedClosingPair,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
 import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.mjs';
 import {stockChartPeriods,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
@@ -1816,8 +1816,8 @@ function compareReviewThemes(ctx,day){
  },'quiet');
  return h('div',{},load,result);
 }
-function reviewPoolDetails(r,day,ctx){
- const tiers=verifyPairedPools(r,day),byCode=new Map(r.items.map(x=>[x.code,x]));
+function reviewPoolDetails(r,day,ctx,tiers){
+ const byCode=new Map(r.items.map(x=>[x.code,x]));
  const open=x=>ctx.selectStock(x.code,{code:x.code,name:x.name,poolDay:day,historicalClose:true,
   canTrade:false,canNotify:false,verifiedLive:false});
  function record(x){
@@ -1890,20 +1890,10 @@ function limitPoolCloseReceipt(ctx){
    const data=await ctx.api(retainedReviewUrl(day,'paired'),{signal:ctx.signal});
    if(ctx.signal.aborted||day!==(chosenDay||closeSessionDay(ctx.state)))return;
    const r=data.result;
-   const closeAt=Date.parse(day+'T15:00:00+08:00');
-   if(!r||r.day!==day||r.source!=='eastmoney+tencent'||r.historicalOnly!==true||r.canTrade!==false||
-      r.canNotify!==false||r.decisionUsable!==false||r.intradayTimeVerified!==false||
-      ![r.sealed,r.broken].every(n=>Number.isSafeInteger(n)&&n>=0)||
-      ![r.poolReceivedAt,r.knownAt].every(n=>Number.isSafeInteger(n)&&n>=closeAt&&n<=Date.now())||
-      r.poolReceivedAt>r.knownAt||!Array.isArray(r.items)||!r.items.length||r.items.length!==r.sealed+r.broken||
-      new Set(r.items.map(x=>x.code)).size!==r.items.length||r.items.filter(x=>x.kind==='sealed').length!==r.sealed||
-      r.items.some(x=>!['sealed','broken'].includes(x.kind)||!/^\d{6}$/.test(x.code)||!Number.isFinite(x.price)||
-       !Number.isFinite(x.pct)||!Number.isSafeInteger(x.quoteAt)||!Number.isSafeInteger(x.receivedAt)||
-       x.quoteAt<closeAt||x.quoteAt>=closeAt+9*3600000||x.quoteAt>x.receivedAt||x.receivedAt>r.knownAt))
-    throw Error(day+' 收盘封板回执无法核对（该日留档缺失或口径不符，未判定）');
+   const tiers=checkedClosingPair(r,day);
    status.textContent=day+(day===closeSessionDay(ctx.state)?'（当前收盘日）':'（历史日期）')+
     ' · 东方财富原封板 '+r.sealed+' 只 · 原开板 '+r.broken+' 只 · 腾讯收盘价逐股吻合';
-   details.replaceChildren(reviewPoolDetails(r,day,ctx));
+   details.replaceChildren(reviewPoolDetails(r,day,ctx,tiers));
    if(target&&target!=='REVIEW01'){
     const group=details.querySelector('[data-review-pool="'+target+'"]');
     group.open=true;group.querySelector('summary').focus();

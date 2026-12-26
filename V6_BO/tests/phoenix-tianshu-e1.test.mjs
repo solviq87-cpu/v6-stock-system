@@ -139,3 +139,28 @@ test('C01 distinguishes stored snapshot time and poll completion from a successf
  assert.deepEqual(project({stocksAt:0,loop:{lastTick:null}},now),[]);
  assert.deepEqual(project({loop:{lastTick:'bad'}},now),[['重点层上次轮询','未判定 · 不代表逐票报价有效']]);
 });
+
+test('C01 collection success requires the matching saved and published live generation',()=>{
+ const project=new Function('timeText',e1+';return producerClockRows')(timeText);
+ const at=Date.parse('2026-12-25T13:00:44+08:00'),version='a'.repeat(64);
+ const row={id:'market-storage',status:'normal',consumerKind:'live-collection',consumerVersion:version,
+  persistedVersion:version,pendingFetches:0,consecutiveFailures:0,acceptedRows:5584,lastAttemptAt:at-2000,
+  lastCollectionSuccessAt:at,lastSaveAttemptAt:at,lastSaveSuccessAt:at+1};
+ const report={stocksAt:at,marketAcquisition:{snapshotVersion:version,stockSnapshotAt:at,startedAt:at-1000,publishedAt:at+2},
+  systemReadiness:{asOf:at+3,components:[row]}};
+ const observed=(state,now=at+5)=>project(state,now).filter(r=>r[0]==='全市场上次采集成功');
+ assert.match(observed(report)[0][1],/13:00:44.*不代表逐票报价有效/);
+ const earlier=structuredClone(report);
+ earlier.systemReadiness.components[0].lastCollectionSuccessAt=at-2;
+ assert.match(observed(earlier)[0][1],/13:00:43/);
+ assert.deepEqual(observed(report,at+16000),[]);
+ for(const change of [s=>s.stocksAt++,s=>s.marketAcquisition.snapshotVersion='b'.repeat(64),
+  s=>s.systemReadiness.components.push(row),s=>s.systemReadiness.components[0].status='failed',
+  s=>s.systemReadiness.components[0].consumerKind='historical-recovery',
+  s=>s.systemReadiness.components[0].lastCollectionSuccessAt=at-1001,
+  s=>s.systemReadiness.components[0].lastCollectionSuccessAt=at+1,
+  s=>s.systemReadiness.components[0].lastSaveAttemptAt=at+10,
+  s=>s.systemReadiness.components[0].persistedVersion=null,s=>s.systemReadiness.components[0].pendingFetches=1]){
+   const state=structuredClone(report);change(state);assert.deepEqual(observed(state),[]);
+ }
+});

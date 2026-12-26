@@ -1,0 +1,36 @@
+{
+  "id": "C12",
+  "original": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
+  "condition": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+  "priorGap": "等待盘中原批次核对。空时点、倒序不填零，不把计算等待解释为网络耗时。",
+  "base": "79330c887717589ad616d877f7855ad2f4033106",
+  "eligible": false,
+  "signed": false,
+  "taskDigest": "37a2116064a3fbb07243dba44464ba19710a16bcb224cf35c6288c86fe6df4f5",
+  "csvHash": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+  "evidence": {
+    "docs/validation/fayo-1149-diag-fields.json": "fc2fc06d806397bb79d90be267564379cff5a82ebae90f67ef5aec90cfaa9022",
+    "docs/validation/fayo-1149-diag-financial-page.json": "32a463682adbec0dec86db50f76e1c34edb0b135401e748bb88076baaecbb62a",
+    "docs/validation/fayo-1149-diag-financial-source.json": "18051f697a7e7d648db4c438bd7e42997eb937d45d66147d1dd8acf405c92d3a",
+    "docs/validation/fayo-1149-diagnostics-batch.json": "f6bde4f3381f24b48e9512d6213597c3ab9904302b34649cd2ba4e04f1fa0c81",
+    "docs/validation/fayo-1149-focus-afternoon.json": "b43208e1676cf3953556e4f204a6d8a5561683fbe4e56e718bbae8dad75d93f6",
+    "docs/validation/fayo-1149-history-circuit.json": "b02aeeddae4567447a9964c5af6a095dd35026e8e53230b845c7fa076a10fdb7",
+    "docs/validation/fayo-1149-pool-session.json": "e7db90d7ef2ccdff92f57a9faddb9db06e5bfd42f5b20c4da49f5ce95b025af1",
+    "docs/validation/fayo-1149-transport-clocks.json": "ed8cba44d7f00d956050d1aafcb666229859c6e28cfe5a52fb39c241409e227b",
+    "docs/validation/fayo-wb123-per-item-acceptance-20261225.json": "0bb1b7dbbced4465435a4be4898d726879989c8bdf8fa379146582540ea358c3"
+  },
+  "live": "12月25日两时段各1440及390视口原检测中心回包摘录。逐源比对供应商、历史接口两种熔断状态与开关次数、拦截、恢复、最新批次请求和15秒覆盖。东财实测暂停且最新批次不可核，页面为未知；腾讯上午11/11、下午9/9可核。只判断这四个样本，非全天覆盖。",
+  "closed": "12月25日收盘原件，12月26日真实系统时钟。隔离服务双角色核对5575/5584、9未判定，四源冷却/排队/完成/失败计数、通知归档就绪、上次成功与失败UTC和未送达认证。编辑5个读接口、查看仅1个。无外部请求或实际通知。",
+  "gap": "12月25日四份盘中原诊断摘录未留同批 notificationArchive.lastSuccessAt 及归档就绪读屏；不能拼接次日隔离时点。按原守候在下一连续交易时段复用 --focus-page，核对 readout 与 providers 同一 diag.at，保留实值。未记录时点不能作成功正例。",
+  "artifacts": {
+    "live.json": "e4060885b63b65d630a8701e972dfdecca3cf61c02aa7d55c222e579668d2df9",
+    "isolated.json": "ca5c41690826056f9d7934558c9f885a414c49f401161b3ffc0f86f561260fe4",
+    "boot.json": "e9809be534303821f94b201456f14778c599c826033171e3047207395fb2b3b8",
+    "check.py": "293c300804383da8811d38a23a0228a2bbf2485ad5fa7d5338bfb29c04a9782a",
+    "run.sh": "de55bf5cc3ba1aaa2f93b4e5e748c5f5d72925290fcae741eee5374af4276435",
+    "boot.sh": "ecec62f7ca8279eb5d8d12977ecba89a0e9f5b3bbeaf84933d88db3ad67ce1be",
+    "diag.py": "4c907d328a3a8a82e48ba6c6fb44b7eaddd04b5da0d6d1d407a8dd0d2cf400a7",
+    "boot.py": "9b5973ee4542a13a567a1234162a6fad09cd7c419745c9372b895f4ff679e7bc",
+    "c12.patch": "a82f06a0affedfaf94168b21cf0fd48fa85d693bd9e13d3f5855c63d32ee4dc5"
+  }
+}

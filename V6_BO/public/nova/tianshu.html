@@ -3009,6 +3009,22 @@ window.TIANSHU_CLUES = [
     }
     if(!state||!Number.isSafeInteger(now))return rows;
     if(state.stocksAt)rows.push(["全市场快照时点",stamp(state.stocksAt)]);
+    // A timer firing and a successful publication are separate receipts.
+    var ready=state.systemReadiness,acq=state.marketAcquisition;
+    var records=Array.isArray(ready?.components)?ready.components.filter(x=>x?.id==="market-storage"):[];
+    var saved=records.length===1?records[0]:null;
+    if(saved?.status==="normal"&&saved.consumerKind==="live-collection"&&
+       saved.pendingFetches===0&&saved.consecutiveFailures===0&&saved.acceptedRows>0&&
+       /^[a-f0-9]{64}$/.test(saved.consumerVersion)&&saved.persistedVersion===saved.consumerVersion&&
+       acq?.snapshotVersion===saved.consumerVersion&&acq.stockSnapshotAt===state.stocksAt&&
+       saved.lastCollectionSuccessAt>=1e12&&saved.lastCollectionSuccessAt<=state.stocksAt&&
+       saved.lastAttemptAt>0&&saved.lastAttemptAt<=acq.startedAt&&acq.startedAt<=saved.lastCollectionSuccessAt&&
+       state.stocksAt===saved.lastSaveAttemptAt&&saved.lastSaveAttemptAt<=saved.lastSaveSuccessAt&&
+       saved.lastSaveSuccessAt<=acq.publishedAt&&acq.publishedAt<=ready.asOf&&ready.asOf<=now&&
+       now-ready.asOf<=15000&&[saved.lastAttemptAt,acq.startedAt,saved.lastCollectionSuccessAt,state.stocksAt,
+         saved.lastSaveSuccessAt,acq.publishedAt,ready.asOf].every(Number.isSafeInteger)){
+      rows.push(["全市场上次采集成功",stamp(saved.lastCollectionSuccessAt)+" · 已保存并发布 · 不代表逐票报价有效"]);
+    }
     if(state.sectorsAt)rows.push(["板块快照时点",stamp(state.sectorsAt)]);
     if(state.loop?.lastTick)rows.push(["重点层上次轮询",stamp(state.loop.lastTick)+
       (state.loop.running?" · 采集中":"")+" · 不代表逐票报价有效"]);
@@ -3484,6 +3500,10 @@ window.TIANSHU_CLUES = [
       var box=document.getElementById("stockQuoteConflict");
       if(review)nativeMarket.quarantineDisplayQuote(st,review);
       API.renderVolume(st);
+      if(!st?.quoteAt&&!st?.binding){
+        var stamp=document.getElementById("stockStamp");
+        stamp.textContent="原始报价时点未知";stamp.className="stamp warn";
+      }
       box.hidden=!st?.quoteConflict;
       box.replaceChildren();
       if(box.hidden)return;
@@ -3723,6 +3743,11 @@ window.TIANSHU_CLUES = [
             message:"stock() 返回无有效证券代码，暂不渲染"});
           var st=binding?i:LIVE_STOCKS[i];
           if(binding)i=-1;
+          // Missing analysis quotes must not borrow a prior tick or the adjusted daily close.
+          // Project only this detail. Keep the pool cache and any same-tick quarantine intact.
+          if(!binding&&d.currentQuote===null&&!st.quoteConflict){
+            st={...st,price:null,pct:null,quoteAt:null,quoteSource:null,measurement:null,canTrade:false,canNotify:false};
+          }
           if(st.quoteAt===d.currentQuote?.quoteAt&&st.quoteSource===d.currentQuote?.quoteSource)
             st.measurement=d.currentQuote;
           st.ma=ma;st.flowWhy=flowWhy;st.asOf=d.asOf||null;
@@ -3796,6 +3821,9 @@ window.TIANSHU_CLUES = [
             var ls=g.map(function(x){return num(x.low!=null?x.low:x.l)}).filter(function(v){return v!=null});
             var vol=g.every(function(x){return Number.isSafeInteger(x.volumeShares)&&x.volumeShares>=0})?
               g.reduce(function(a,x){return a+x.volumeShares},0):null;
+            // Daily change uses the previous adjusted close. An open-to-close move
+            // has a different denominator and remains meaningful on every period.
+            var daily=period==="day"&&g.length===1?chartPeriods.dailyCandleReceipt(l,d.dataQuality,{code:code}):null;
             var points=g.map(function(x){return marks?.get(x.date)}).filter(Boolean);
             var mark=points.length<2?points[0]:{at:points[0].at+" 至 "+points.at(-1).at,
               label:points.map(function(m){return m.at+" "+m.label}).join("；")};
@@ -3803,7 +3831,7 @@ window.TIANSHU_CLUES = [
               " · 样本 "+f.date+" 至 "+l.date+"（"+g.length+" 根日线）":"",o:o,h:hs.length?Math.max.apply(null,hs):null,
               l:ls.length?Math.min.apply(null,ls):null,c:c,volume:vol,v:vol,
               pct:(o&&c)?+((c-o)/o*100).toFixed(2):null,
-              mark:!!mark,markInfo:mark};
+              previousPct:daily?.changePct,mark:!!mark,markInfo:mark};
           }).filter(function(c){return c.o!=null&&c.c!=null&&c.h!=null&&c.l!=null});
           if(!candles.length)return envelope({code:code,period:period||"day",candles:[],
             adjust:"后端日K口径",unit:"元"},"empty",null,sourceAtOf(d));
@@ -7087,7 +7115,8 @@ $("#kline").addEventListener("click",function(e){
   var isMark=e.target.closest&&e.target.closest("[data-mark]");
   var markInfo=c.markInfo||{};
   $("#chartReadout").textContent=(isMark?"策略标记 → "+(markInfo.label||markInfo.type||markInfo.why||currentStock.pool)+" · 证据时点 "+(markInfo.at||currentStock.evTime)+" · ":"")+
-    c.label+" · 开 "+c.o.toFixed(2)+" 高 "+c.h.toFixed(2)+" 低 "+c.l.toFixed(2)+" 收 "+c.c.toFixed(2)+" 元 · 当根 "+fmtPct(c.pct)+
+    c.label+" · 开 "+c.o.toFixed(2)+" 高 "+c.h.toFixed(2)+" 低 "+c.l.toFixed(2)+" 收 "+c.c.toFixed(2)+" 元"+
+    (Number.isFinite(c.previousPct)?" · 较前收 "+fmtPct(c.previousPct):"")+" · 开盘至收盘 "+fmtPct(c.pct)+
     (isLive()?(Number.isSafeInteger(c.volume)?" · 成交量 "+c.volume+" 股":" · 成交量未知"):
       (typeof c.volume==="number"&&c.volume?" · 量 "+c.volume.toLocaleString():""))+
     "（"+kBasis+(c.coverage||"")+(isLive()?"":" · 演示")+"）";

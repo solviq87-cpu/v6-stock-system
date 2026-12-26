@@ -94,6 +94,48 @@ function checkTiers(p, tradeDay, review02) {
 
 export {isObj,nonNegInt,checkPool,checkTiers};
 
+// Enforce the same dated quote and pool contract on the review page and C40.
+export function checkedClosingPair(r,day){
+   const closeAt=Date.parse(day+'T15:00:00+08:00');
+   if(!r||r.day!==day||r.source!=='eastmoney+tencent'||r.historicalOnly!==true||r.canTrade!==false||
+      r.canNotify!==false||r.decisionUsable!==false||r.intradayTimeVerified!==false||
+      ![r.sealed,r.broken].every(n=>Number.isSafeInteger(n)&&n>=0)||
+      ![r.poolReceivedAt,r.knownAt].every(n=>Number.isSafeInteger(n)&&n>=closeAt&&n<=Date.now())||
+      r.poolReceivedAt>r.knownAt||!Array.isArray(r.items)||!r.items.length||r.items.length!==r.sealed+r.broken||
+      new Set(r.items.map(x=>x.code)).size!==r.items.length||r.items.filter(x=>x.kind==='sealed').length!==r.sealed||
+      r.items.some(x=>!['sealed','broken'].includes(x.kind)||!/^\d{6}$/.test(x.code)||!Number.isFinite(x.price)||x.price<=0||
+       !Number.isFinite(x.pct)||!Number.isSafeInteger(x.quoteAt)||!Number.isSafeInteger(x.receivedAt)||
+       x.quoteAt<closeAt||x.quoteAt>=closeAt+9*3600000||x.quoteAt>x.receivedAt||x.receivedAt>r.knownAt))
+    throw Error(day+' 收盘封板回执无法核对（该日留档缺失或口径不符，未判定）');
+ return verifyPairedPools(r,day);
+}
+
+// RT008 carries two independent optional archives. Only a literal, bare
+// missing marker is an absence. Never flatten a rejected or malformed reply.
+export function pairedAuditReceipt(raw,day){
+ const r=raw?.result;
+ checkedClosingPair(r,day);
+ if(!isObj(r.supplement))throw Error('缺少复盘补充池状态');
+ const supplement={...r.supplement};
+ for(const kind of ['down','yesterday']){
+  const v=supplement[kind];
+  if(isObj(v)&&v.status==='missing'&&Reflect.ownKeys(v).length===1){
+   delete supplement[kind];
+  }else if(checkedSupplement(r,kind).issue)throw Error('复盘补充池未通过核验');
+ }
+ // Promotion "failed" is the exact list of prior multi-board stocks that
+ // did not advance. Never hide a failed request or change the original.
+ if(supplement.yesterday){
+  const y=supplement.yesterday,{failed,...promotion}=y.promotion;
+  const expected=y.items.filter(x=>x.previousLevel>=2&&x.currentLevel===null);
+  if(!Array.isArray(failed)||failed.length!==expected.length||failed.some((x,i)=>
+    x?.code!==expected[i].code||x.name!==expected[i].name||x.level!==expected[i].previousLevel)||
+    'notPromoted' in promotion)throw Error('昨日未晋级名单不符');
+  supplement.yesterday={...y,promotion:{...promotion,notPromoted:failed}};
+ }
+ return {...raw,result:{...r,supplement}};
+}
+
 export function verifyPairedPools(r,day){
  const pool=(kind,total,complete)=>({source:r.poolSource,day,total,complete,count:r[kind],items:r.items.filter(x=>x.kind===kind)});
  const sealed=pool('sealed',r.sealedTotal,r.sealedComplete),broken=pool('broken',r.brokenTotal,r.brokenComplete);

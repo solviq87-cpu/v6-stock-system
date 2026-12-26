@@ -1,0 +1,258 @@
+{
+  "base": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "signed": false,
+  "ledgerSha256": "7b4697148905bb52fd518eeea651f9e21ab262ffb1bef66591daa8a8b852bcec",
+  "originalCsvSha256": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+  "program": {
+    "server.js": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e",
+    "public/nova/tianshu.html": "e0a55b2301a5cb7406f65717a0f667389e57cc6c7340e8415a62bf30b30070d1",
+    "public/nova/stock-close-binding.mjs": "9d2b958a41f4087272e3c922998d39f7250aaf50a9b7ec0ba420203b33227a7f",
+    "public/nova/market.js": "77fcb16602f38be84783d9a67d14223c2d3db6ecadcf34b76c6fe0e53963ee3e",
+    "public/nova/card-audit.mjs": "5d2507923c60158d16a2d3fe005e0ab553fb370f8fc51282d09916f8d1342ddb",
+    "scripts/phoenix_card_dom.py": "dab15b3ded73e0af0d5ba4e42149fc87ec633436a95f384a937c5cc96df8e6d0",
+    "scripts/verify_wash185.py": "21d04b73afb0b570765f2e837b0bd9befe99da4519d6be99a2269ea24e4b623c",
+    "scripts/verify_brief58.py": "9bb5173e9a4a417d31a5306a3cc17b02a685a005343d71480465e3b92d4dd576",
+    "scripts/verify_momentum200.py": "738183b23ad647d384cb7317512c6ca31d8d98314a6379911d699fee9121dc42"
+  },
+  "patchedHTML": "3e1dc165da4ae8aa1af83008cb8e68b048609a9d36dedd11ad0610b49adb86ff",
+  "reproduction": {
+    "exercise.py": "537f7cd992c709496ddf69ae188188a8fe0a5ab63afab6c2b14c23c5a776b751",
+    "matrix.py": "7134887fa77ab9540fa3250b76f4ed7abd34d88d3a43b249acf5fa1422c62493",
+    "run.sh": "9d43ce726fb3ef0447b24ae2d8a5076888ba8d189e874d3db1af88e9bec2d01c",
+    "matrix.sh": "ae844dec753f720ad4612f19ddbf1ee299e12864ea789c0507a202d8646e7fff",
+    "check.py": "0468244da79e9911eacea59c712ce222ee99a1b4a40d717e95ab72b998aa1b0a"
+  },
+  "scope": "仅提请原隔离软件异常传播及恢复范围。25日两份历史行情原档；仅在隔离服务器副本附加行注入，撤回、同刻异价、断网与503是故障负控。无自然盘中、真实设备、外发或生产验收。40卡状态入口不是40卡所有业务已通过。",
+  "cases": [
+    {
+      "id": "STATE02",
+      "original": "缺失 · 全链路异常传播与恢复验证",
+      "requirement": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "implementation": "src/core/stock-measurements.js:20",
+      "priorTest": "tests/research-card-current-quotes.test.js:136（921be57 同名绿测 L134）",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1151-browser/review-33e7d725/mixed-read.json",
+          "sha256": "3385c32d33331a7e8fcd5f62076538530f7b8f196c0283def2fc64f19ae8392f"
+        },
+        {
+          "path": "before.json",
+          "sha256": "59e9f8fd1f84804b85c22391c1e6a86bd6b0156ea291631dd304e43e860e318a"
+        },
+        {
+          "path": "after.json",
+          "sha256": "a7f11dbf4571686b437b1f19e558e81728e8e83884e3be089eed2ad50e852a51"
+        },
+        {
+          "path": "state02.patch",
+          "sha256": "7d6f7e81e92c9864a39e48086c8df3955f600444041b966a355a108c298d0bb3"
+        },
+        {
+          "path": "recovery.json",
+          "sha256": "75c0d5c86d0d823a981f58edf0ffdeff067a7926988c55906023f96b8e4abf84"
+        }
+      ],
+      "observed": "600884 保留证券身份后，搜索、分析、日线均无现价。补丁前双端误留9.76、+0.62%与14826300股，补丁后显示未知、隐藏成交量、保留日线。两次缺档422后原件恢复。",
+      "eligibleAtBase": false,
+      "eligibleWithPatch": true,
+      "missingAtBase": "须纳入已验证的 state02.patch。",
+      "signed": false
+    },
+    {
+      "id": "STATE03",
+      "original": "过期 · 全链路异常传播与恢复验证",
+      "requirement": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "implementation": "src/core/quote-observation-view.js:9",
+      "priorTest": "tests/fayo-141-independent-consumer-boundaries.test.js:44（921be57 同名绿测 L43）",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1151-browser/10584ca5/news-live-read.json",
+          "sha256": "c82ee029b6f64bc434313ef365ccaf1e7a51652fa2df8bdf264649c8f7dc7bf3"
+        },
+        {
+          "path": "docs/validation/fayo-1151-browser/state-recovery.json",
+          "sha256": "2348efcf0ce298c792e78cdda3f328c060ed573c755fddf220922b4fa4dbc64f"
+        },
+        {
+          "path": "docs/validation/fayo-1151-browser/snapshot-clock.json",
+          "sha256": "d4703e2be62cba63e958614d60f88328d8d4cd058f9fb1ed8f5ebd0c4be3d03b"
+        },
+        {
+          "path": "after.json",
+          "sha256": "a7f11dbf4571686b437b1f19e558e81728e8e83884e3be089eed2ad50e852a51"
+        }
+      ],
+      "observed": "同股三接口报价均为stale，交易和通知均为false。双端标记历史，不能用于即时确认。复用新闻有效期、时点撤回和状态重读。",
+      "eligibleAtBase": true,
+      "eligibleWithPatch": true,
+      "missingAtBase": "",
+      "signed": false
+    },
+    {
+      "id": "STATE04",
+      "original": "冲突 · 全链路异常传播与恢复验证",
+      "requirement": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "implementation": "src/core/quote-anomaly-intake.js:17",
+      "priorTest": "tests/fayo-141-independent-consumer-boundaries.test.js:67（921be57 同名绿测 L66）",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1149-frozen-conflicts.json",
+          "sha256": "ae7a4100c35e09c98fdff871cb421c71a35383a49c83aefda3fff01fb9adff28"
+        },
+        {
+          "path": "docs/validation/fayo-1149-close-flow-conflict.json",
+          "sha256": "0ba2e3a7f6849c15b9c77d6b45769c06b1f155c098b98fcafc9572893c574ce2"
+        },
+        {
+          "path": "after.json",
+          "sha256": "a7f11dbf4571686b437b1f19e558e81728e8e83884e3be089eed2ad50e852a51"
+        }
+      ],
+      "observed": "隔离注入同刻异价，分析和日线均报告冲突，双端隐藏价量。单边重放不解禁，更新的原始观测才解除。此前负控含更早、缺接收时点和禁止交易及训练。",
+      "eligibleAtBase": true,
+      "eligibleWithPatch": true,
+      "missingAtBase": "",
+      "signed": false
+    },
+    {
+      "id": "STATE05",
+      "original": "断网 · 全链路异常传播与恢复验证",
+      "requirement": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "implementation": "public/nova/client.js:2",
+      "priorTest": "未定位直接测试，依原证据列；不推定不存在",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1151-browser/state-recovery.json",
+          "sha256": "2348efcf0ce298c792e78cdda3f328c060ed573c755fddf220922b4fa4dbc64f"
+        },
+        {
+          "path": "docs/validation/fayo-1151-browser/10584ca5/news-live-read.json",
+          "sha256": "c82ee029b6f64bc434313ef365ccaf1e7a51652fa2df8bdf264649c8f7dc7bf3"
+        },
+        {
+          "path": "docs/validation/fayo-1149-read-recovery.json",
+          "sha256": "b53de9e26dfa8637abc593d0e92f044f10e5178da4e35186904c8fe8baaa3dea"
+        },
+        {
+          "path": "recovery.json",
+          "sha256": "75c0d5c86d0d823a981f58edf0ffdeff067a7926988c55906023f96b8e4abf84"
+        }
+      ],
+      "observed": "保留状态读取，断开下游66条实际路径。18卡关联205字段全部标记缺失，恢复时逐位置检查。另有双角色状态断连、新闻和研究风控离线恢复。",
+      "eligibleAtBase": true,
+      "eligibleWithPatch": true,
+      "missingAtBase": "",
+      "signed": false
+    },
+    {
+      "id": "STATE06",
+      "original": "接口异常 · 全链路异常传播与恢复验证",
+      "requirement": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "implementation": "public/nova/client.js:2",
+      "priorTest": "未定位直接测试，依原证据列；不推定不存在",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1151-browser/review-33e7d725/mixed-read.json",
+          "sha256": "3385c32d33331a7e8fcd5f62076538530f7b8f196c0283def2fc64f19ae8392f"
+        },
+        {
+          "path": "docs/validation/fayo-1151-browser/state-recovery.json",
+          "sha256": "2348efcf0ce298c792e78cdda3f328c060ed573c755fddf220922b4fa4dbc64f"
+        },
+        {
+          "path": "docs/validation/fayo-1151-browser/snapshot-clock.json",
+          "sha256": "d4703e2be62cba63e958614d60f88328d8d4cd058f9fb1ed8f5ebd0c4be3d03b"
+        },
+        {
+          "path": "recovery.json",
+          "sha256": "75c0d5c86d0d823a981f58edf0ffdeff067a7926988c55906023f96b8e4abf84"
+        }
+      ],
+      "observed": "同批66条下游路径注入503，无关联字段显示正常。复用两次真实缺档422和时钟清旧、恢复。",
+      "eligibleAtBase": true,
+      "eligibleWithPatch": true,
+      "missingAtBase": "",
+      "signed": false
+    },
+    {
+      "id": "STATE07",
+      "original": "权限受限 · 全链路异常传播与恢复验证",
+      "requirement": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "implementation": "server.js:24972",
+      "priorTest": "未定位直接测试，依原证据列；不推定不存在",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1151-browser/review-33e7d725/private/after.json",
+          "sha256": "c6a441420d861e98f4919e493552c4f50ed3ec11c4d4fd8aca8046e80805689b"
+        },
+        {
+          "path": "docs/validation/fayo-1151-browser/review-33e7d725/private/risk.json",
+          "sha256": "f4943c70a0009003fcabeeafbc95291fe10fc71e4eb110a37938e3546b374090"
+        },
+        {
+          "path": "docs/validation/fayo-1149-session214.json",
+          "sha256": "9db12d85d38fa2cbe0e033af571d0119d55deffd11f5a42f20f3e50278071f51"
+        },
+        {
+          "path": "docs/validation/fayo-1149-session-transition.json",
+          "sha256": "5efc63fda01e60630dcc6c6f4b42abfc7a42d234656ae158e753f1c6a8d5c41d"
+        },
+        {
+          "path": "after.json",
+          "sha256": "a7f11dbf4571686b437b1f19e558e81728e8e83884e3be089eed2ad50e852a51"
+        }
+      ],
+      "observed": "观看端五轮真实分析均屏蔽模拟盘，编辑端无此隐藏。复用九卡权限、双入口撤权、迟到历史拒绝、恢复观看及账户风险只读回执。",
+      "eligibleAtBase": true,
+      "eligibleWithPatch": true,
+      "missingAtBase": "",
+      "signed": false
+    },
+    {
+      "id": "STATE08",
+      "original": "恢复 · 全链路异常传播与恢复验证",
+      "requirement": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "implementation": "public/nova/client.js:2",
+      "priorTest": "未定位直接测试，依原证据列；不推定不存在",
+      "evidence": [
+        {
+          "path": "docs/validation/fayo-1151-browser/review-33e7d725/mixed-read.json",
+          "sha256": "3385c32d33331a7e8fcd5f62076538530f7b8f196c0283def2fc64f19ae8392f"
+        },
+        {
+          "path": "docs/validation/fayo-1151-browser/state-recovery.json",
+          "sha256": "2348efcf0ce298c792e78cdda3f328c060ed573c755fddf220922b4fa4dbc64f"
+        },
+        {
+          "path": "docs/validation/fayo-1151-browser/snapshot-clock.json",
+          "sha256": "d4703e2be62cba63e958614d60f88328d8d4cd058f9fb1ed8f5ebd0c4be3d03b"
+        },
+        {
+          "path": "docs/validation/fayo-1149-read-recovery.json",
+          "sha256": "b53de9e26dfa8637abc593d0e92f044f10e5178da4e35186904c8fe8baaa3dea"
+        },
+        {
+          "path": "before.json",
+          "sha256": "59e9f8fd1f84804b85c22391c1e6a86bd6b0156ea291631dd304e43e860e318a"
+        },
+        {
+          "path": "after.json",
+          "sha256": "a7f11dbf4571686b437b1f19e558e81728e8e83884e3be089eed2ad50e852a51"
+        },
+        {
+          "path": "state02.patch",
+          "sha256": "7d6f7e81e92c9864a39e48086c8df3955f600444041b966a355a108c298d0bb3"
+        },
+        {
+          "path": "recovery.json",
+          "sha256": "75c0d5c86d0d823a981f58edf0ffdeff067a7926988c55906023f96b8e4abf84"
+        }
+      ],
+      "observed": "故障解除后二次原档9.75、+0.52%、15200700股被双端同股正确读回。205处恢复后79处有值、6处允许空、120处仍缺，不计为已有数据。缺档复原与主状态恢复另有原件。",
+      "eligibleAtBase": false,
+      "eligibleWithPatch": true,
+      "missingAtBase": "须纳入已验证的 state02.patch。",
+      "signed": false
+    }
+  ]
+}

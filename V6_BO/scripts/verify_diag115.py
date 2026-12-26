@@ -30,7 +30,7 @@ def verify(browser,base,password,root):
             calls.clear()
             with p.expect_response(base+paths[0]) as resp:button.click()
             expect(run).to_be_enabled(timeout=22000)
-            assert sorted(calls)==sorted(paths),calls
+            assert sorted(calls)==sorted(paths if role=='edit' else paths[:1]),calls
             d=resp.value.json()
             a=d['notificationArchive']
             coverage=d['closeCoverage']

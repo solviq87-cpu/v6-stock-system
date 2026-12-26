@@ -238,7 +238,7 @@ test('shared board ordering preserves capitalization boundaries and stable ties'
 
 test('paired reviews retain exact provider levels, isolate missing levels and reject mismatched tiers',async()=>{
  const {pairedPoolReview,relayCloseReview}=require('../src/core/relay-close-review');
- const {verifyPairedPools}=await import('../public/nova/review-pool-contract.mjs');
+ const {verifyPairedPools,pairedAuditReceipt}=await import('../public/nova/review-pool-contract.mjs');
  const q={tradeDate:day,price:9.87,pct:3.1,quoteAt:at,receivedAt:at,quoteSource:'tencent',canTrade:false,canNotify:false,name:'甲',code:'600000'};
  const ctx={breadth:{day,knownAt:at},observations:()=>[q]};
  const row={symbol:q.code,name:q.name,price:q.price,changePct:q.pct,consecutiveLimits:2,firstSealTime:'100000',lastSealTime:'092500'};
@@ -253,6 +253,37 @@ test('paired reviews retain exact provider levels, isolate missing levels and re
  }
  r.reasons=[reason];
  const pair=pairedPoolReview(r,ctx,day);
+ const missing={status:'missing'};
+ const receipt={ok:true,result:{...pair,supplement:{down:missing,yesterday:missing}}};
+ const {cardReadIssue}=await import('../public/nova/card-read-integrity.mjs');
+ const check=x=>cardReadIssue('/api/close-review-evidence',pairedAuditReceipt(x,day));
+ assert.equal(check(receipt),null);
+ assert.deepEqual(receipt.result.supplement.down,{status:'missing'});
+ const matched=structuredClone(receipt);
+ const unadvanced={code:'000001',name:'乙',price:5,pct:-1,reportedPct:-1,day,quoteAt:at,receivedAt:at,
+  limitUpPrice:5.56,previousLevel:2,currentLevel:null};
+ const yesterday={source:'eastmoney',day,complete:true,count:2,total:2,status:'matched',packetHash:'b'.repeat(64),
+  historicalOnly:true,canTrade:false,canNotify:false,knownAt:at,receivedAt:at,
+  items:[unadvanced,{...unadvanced,code:q.code,name:q.name,price:q.price,pct:q.pct,reportedPct:q.pct,
+    previousLevel:1,currentLevel:2,limitUpPrice:q.price}],
+  promotion:{previousDay:prior,stages:[{level:2,total:1,promoted:0},{level:1,total:1,promoted:1}],
+   failed:[{code:'000001',name:'乙',level:2}]}};
+ matched.result.supplement.yesterday=yesterday;
+ assert.equal(check(matched),null);
+ assert.ok(Array.isArray(yesterday.promotion.failed));
+ assert.ok(check({...matched,failed:true}));
+ yesterday.promotion.failed[0].level=1;
+ assert.throws(()=>check(matched),/未晋级/);
+ yesterday.promotion.failed=true;
+ assert.throws(()=>check(matched),/未晋级/);
+ assert.ok(check({...receipt,denied:true}));
+ for(const edit of [x=>x.day=prior,x=>x.canTrade=true,x=>x.items[0].quoteAt=at-86400000,
+  x=>x.sealedTotal++,x=>x.supplement.down.denied=true,x=>x.supplement.down.status='unverified',
+  x=>x.supplement.yesterday=null,x=>x.supplement.down.status='matched']){
+  const bad=structuredClone(receipt);
+  edit(bad.result);
+  assert.throws(()=>pairedAuditReceipt(bad,day));
+ }
  assert.equal(pair.items[0].reason.text,'行业');
  assert.equal(pair.items[0].firstSealTime,null);
  assert.deepEqual(verifyPairedPools(pair,day),[{boards:2,count:1,codes:['600000']}]);

@@ -1,0 +1,311 @@
+{
+  "ids": [
+    "SYS02",
+    "S3-K1",
+    "C01"
+  ],
+  "entry": "public/nova/tianshu.html#producerClockRows",
+  "source": "4f33be60931e10b7eb551c0ca194f754683f8f40abaae3af1c089efa0a5f8f93",
+  "scope": "Offline projection at recorded sample time. Readiness component and market publication were sampled separately and matched by full version. The sample time supplies a replay clock only. No original asOf, timer deadline or live DOM claim.",
+  "day": "2026-12-25",
+  "windows": [
+    {
+      "part": "am",
+      "hash": "9e9be4a2d3a3a53a4de737bf275df2ab3dd7ab97c97c6d5ace25e301a5a7ce25",
+      "versioned": 13,
+      "seen": [
+        {
+          "snapshotVersion": "8360c3c62c6a22f35265945938c05e074e20bb5737dc1dca32bb428ab68170dd",
+          "hash": "03478ae381ab5970fb560a478923ee353c10fd3b2a3ff8124f7e09b3220710b7",
+          "startedAt": 1798162800913,
+          "stockSnapshotAt": 1798162829694,
+          "publishedAt": 1798162829818,
+          "observedAt": 1798162895739,
+          "collectedAt": 1798162829694,
+          "savedAt": 1798162829779,
+          "accepted": 5584,
+          "line": "2026-12-25 09:40:29 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "d631045faf2b4d21791a3e1f24a9931c8b9c6a92fd0797ac9443be7efc5c0b35",
+          "hash": "d87524212eb6435552d60c7e59323b90677063e36edae28903d829e9bcb850d4",
+          "startedAt": 1798163400939,
+          "stockSnapshotAt": 1798163439574,
+          "publishedAt": 1798163439813,
+          "observedAt": 1798163442453,
+          "collectedAt": 1798163439574,
+          "savedAt": 1798163439729,
+          "accepted": 5584,
+          "line": "2026-12-25 09:50:39 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "4aebeda264dcca0bda922a358acd47f54ff492090acaf20daeaec64fc99a72c8",
+          "hash": "2e375c8aae3b4d51d925bc08dbb7fc6127972f2465368a6bc6e3275ad70b682a",
+          "startedAt": 1798164001023,
+          "stockSnapshotAt": 1798164036276,
+          "publishedAt": 1798164036404,
+          "observedAt": 1798164080233,
+          "collectedAt": 1798164036276,
+          "savedAt": 1798164036369,
+          "accepted": 5584,
+          "line": "2026-12-25 10:00:36 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "cc07d0d8c819d7542a0af0a7a895f92745f5355048e188c2b6bda4df6b034432",
+          "hash": "caa3ff28c85f60d73f92c3cccc133e69c06660b4fb1c1fc95baec12968993627",
+          "startedAt": 1798164601030,
+          "stockSnapshotAt": 1798164636950,
+          "publishedAt": 1798164637065,
+          "observedAt": 1798164684698,
+          "collectedAt": 1798164636950,
+          "savedAt": 1798164637048,
+          "accepted": 5584,
+          "line": "2026-12-25 10:10:36 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "b0953ff82ac1dbe915b94356718c6be8500a6bf2e134b5acc834b108090e32ad",
+          "hash": "14ac2775f9b74192a0cd654f96b1af3d69b3fc94eec9e7bbb901f770ebe1d759",
+          "startedAt": 1798165201026,
+          "stockSnapshotAt": 1798165249213,
+          "publishedAt": 1798165249297,
+          "observedAt": 1798165302756,
+          "collectedAt": 1798165249213,
+          "savedAt": 1798165249281,
+          "accepted": 5584,
+          "line": "2026-12-25 10:20:49 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "84eed1e1b5acea04f7fbe1ae951cc4ef5eda7af5218c9c57fcc5d0b43cb171c5",
+          "hash": "8c17d00ee245b4b65418686c2862788d6f7e640a556cb326f78f4d6fbfe777fc",
+          "startedAt": 1798165801027,
+          "stockSnapshotAt": 1798165827573,
+          "publishedAt": 1798165827675,
+          "observedAt": 1798165899520,
+          "collectedAt": 1798165827573,
+          "savedAt": 1798165827649,
+          "accepted": 5584,
+          "line": "2026-12-25 10:30:27 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "abc3a3c4691963daeb4bb30a7ec86aa632480b0d2318e163240fff785eeb03db",
+          "hash": "9922f1e445f8e8d5f820163377faa04af47e4e4c1d04dac8f7aef96f1199fac0",
+          "startedAt": 1798166401028,
+          "stockSnapshotAt": 1798166424902,
+          "publishedAt": 1798166425018,
+          "observedAt": 1798166493947,
+          "collectedAt": 1798166424902,
+          "savedAt": 1798166424977,
+          "accepted": 5584,
+          "line": "2026-12-25 10:40:24 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "2c9735882a13f590d4cc6fb87dd741b86900950e285517b6daeab765ce3b18e1",
+          "hash": "e814d7807af7e98b29a101131df4e85bb55088598e08c91f1583324a35ed9dd8",
+          "startedAt": 1798167001031,
+          "stockSnapshotAt": 1798167031966,
+          "publishedAt": 1798167032197,
+          "observedAt": 1798167038016,
+          "collectedAt": 1798167031966,
+          "savedAt": 1798167032043,
+          "accepted": 5584,
+          "line": "2026-12-25 10:50:31 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "22cab64db3060ade9ca915b1ca693f24a8d753f4889e7243c4dad54e5604ce1b",
+          "hash": "b5060dab91e59f93a5457627a0af996e571e535511db1bb0155d1e93b4cf96ce",
+          "startedAt": 1798167601030,
+          "stockSnapshotAt": 1798167624154,
+          "publishedAt": 1798167624235,
+          "observedAt": 1798167681980,
+          "collectedAt": 1798167624154,
+          "savedAt": 1798167624217,
+          "accepted": 5584,
+          "line": "2026-12-25 11:00:24 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "84a1b0d0668866aa0b20048dca0ffd0d14e6b309ba15ac0d3b60e75a4768530b",
+          "hash": "e6f6798bcabb86121feba66eda214e05975f73da1a5cc305a94ea426e1bae59b",
+          "startedAt": 1798168201036,
+          "stockSnapshotAt": 1798168221850,
+          "publishedAt": 1798168221937,
+          "observedAt": 1798168293330,
+          "collectedAt": 1798168221850,
+          "savedAt": 1798168221919,
+          "accepted": 5584,
+          "line": "2026-12-25 11:10:21 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "c8bf9a45940eb0139aaa0be056ef7bc8f266e7359368cc4d7bf78fb7325d8492",
+          "hash": "3a226e19aa8c102e0810244ffc9a61e2a22bcb5a9be61c5137d7c346d937bdab",
+          "startedAt": 1798168801062,
+          "stockSnapshotAt": 1798168830900,
+          "publishedAt": 1798168830992,
+          "observedAt": 1798168832384,
+          "collectedAt": 1798168830900,
+          "savedAt": 1798168830977,
+          "accepted": 5584,
+          "line": "2026-12-25 11:20:30 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        }
+      ],
+      "omitted": [
+        "c0aa43f076efd7584ea8791c06a6325633d4468e9d1994640539f6f0f110c55f",
+        {
+          "snapshotVersion": "02c49f40d743445897a60abf47dcae6a1d21545e67aa5d96a47ab209fcfbb2b7",
+          "missing": "snapshot-file"
+        }
+      ]
+    },
+    {
+      "part": "pm",
+      "hash": "03457777df629ed27109b0b7d5b9ca843f53e865a70cf7ea23218eaa30945c64",
+      "versioned": 12,
+      "seen": [
+        {
+          "snapshotVersion": "ce546e9d9ab2abfff055ee704dfec631d004cb1f1f54fe0b4df7f47385590544",
+          "hash": "860faf4c93cbc14666837db7973dff6b10f929544cc5d743e29b94381b342340",
+          "startedAt": 1798174806491,
+          "stockSnapshotAt": 1798174844130,
+          "publishedAt": 1798174844395,
+          "observedAt": 1798174908455,
+          "collectedAt": 1798174844130,
+          "savedAt": 1798174844296,
+          "accepted": 5584,
+          "line": "2026-12-25 13:00:44 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "a9e9c7a1efcda5351ebca2a7876b42d12dfe6b143390d23f41e48b3afb7c3903",
+          "hash": "87ac1540142e73a3e731bfa122b878a1971e5e892d90034f9740021fb867b193",
+          "startedAt": 1798175400007,
+          "stockSnapshotAt": 1798175439615,
+          "publishedAt": 1798175439903,
+          "observedAt": 1798175446141,
+          "collectedAt": 1798175439615,
+          "savedAt": 1798175439853,
+          "accepted": 5584,
+          "line": "2026-12-25 13:10:39 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "ee14e9338f661385100bf0ea7560ad774d89dbe7a754c72b62a5d880d91ef980",
+          "hash": "c66841f9f863d24ce0907dd0be2cf09afafc8e79fb1fb5960b8eb3b32dac2de7",
+          "startedAt": 1798176000079,
+          "stockSnapshotAt": 1798176026710,
+          "publishedAt": 1798176026853,
+          "observedAt": 1798176069107,
+          "collectedAt": 1798176026709,
+          "savedAt": 1798176026814,
+          "accepted": 5584,
+          "line": "2026-12-25 13:20:26 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "ab0bf428d9795ba13497192375cb59b790e236e35b1b054c4468b02283fd417f",
+          "hash": "9b32df9fc4d190700720185565092c5dc0d807799ae2c01153fb3ebe36e6ba6c",
+          "startedAt": 1798176600466,
+          "stockSnapshotAt": 1798176637850,
+          "publishedAt": 1798176637936,
+          "observedAt": 1798176677254,
+          "collectedAt": 1798176637850,
+          "savedAt": 1798176637919,
+          "accepted": 5584,
+          "line": "2026-12-25 13:30:37 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "dd5e836321de4ac7bd5b4a2566569c81f41ac722aa756925278c04686e10d926",
+          "hash": "76069e95f6f8937c2d1f094d8cecf401d28ba4df76ed49d57d95b34d5ed36d8a",
+          "startedAt": 1798177200470,
+          "stockSnapshotAt": 1798177243670,
+          "publishedAt": 1798177243993,
+          "observedAt": 1798177280605,
+          "collectedAt": 1798177243669,
+          "savedAt": 1798177243842,
+          "accepted": 5584,
+          "line": "2026-12-25 13:40:43 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "544cfec1937020525eaa375b7162f3dbd2836446fab90a545f186de60016fa6f",
+          "hash": "24d7b000b76e60a6bbf36fd1ee237264c4da3bfbebde2e86ffb23b655b59fc33",
+          "startedAt": 1798177800474,
+          "stockSnapshotAt": 1798177834315,
+          "publishedAt": 1798177834486,
+          "observedAt": 1798177836185,
+          "collectedAt": 1798177834315,
+          "savedAt": 1798177834476,
+          "accepted": 5584,
+          "line": "2026-12-25 13:50:34 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "5004a641b1c6a09427d4936404ebfb4861838c3182ee8a58d5512baabc9662f8",
+          "hash": "376da088a170f76f13a462cbd86536fa5db6d093caa4809e1d9ea17631387aed",
+          "startedAt": 1798178400481,
+          "stockSnapshotAt": 1798178424513,
+          "publishedAt": 1798178424685,
+          "observedAt": 1798178492794,
+          "collectedAt": 1798178424511,
+          "savedAt": 1798178424620,
+          "accepted": 5584,
+          "line": "2026-12-25 14:00:24 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "e8eb14f71bde904294ede67b6cc9c2a1a31950c8d550ac5924ecfc893a1398a8",
+          "hash": "6a58fb7cd48d1e16e2c528aec67a64631d2dfde2e2f68eab2e838872a325f10a",
+          "startedAt": 1798179000481,
+          "stockSnapshotAt": 1798179039946,
+          "publishedAt": 1798179040073,
+          "observedAt": 1798179044390,
+          "collectedAt": 1798179039946,
+          "savedAt": 1798179040061,
+          "accepted": 5584,
+          "line": "2026-12-25 14:10:39 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "fee6bea9cb411d1f810f33458c0a7dff4f7cd3545001df6c668509e26a5ee412",
+          "hash": "d984d9fde2f2bf7162e393b355224b29ac86b75803e91acd265c32b467da7bf2",
+          "startedAt": 1798179600770,
+          "stockSnapshotAt": 1798179631526,
+          "publishedAt": 1798179631711,
+          "observedAt": 1798179685404,
+          "collectedAt": 1798179631526,
+          "savedAt": 1798179631655,
+          "accepted": 5584,
+          "line": "2026-12-25 14:20:31 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "1aa2869f3616f2db4570708372fad9ff80dc7eb4b12c7822967f7ca96f167e3c",
+          "hash": "b2a1a03a93502270565e8daca5a433d11204ffd96f299b448d56e17ce1460663",
+          "startedAt": 1798180201128,
+          "stockSnapshotAt": 1798180234172,
+          "publishedAt": 1798180234325,
+          "observedAt": 1798180282981,
+          "collectedAt": 1798180234172,
+          "savedAt": 1798180234273,
+          "accepted": 5584,
+          "line": "2026-12-25 14:30:34 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "06b15db6574b1defeddfd4a2feaff41fd5ec585a862e71bfbc0f4a234bbc00a8",
+          "hash": "107d6bb73711e85459e04b06677df5bc0eb63fa7b3f8b1aa9c69ac6b45523e2e",
+          "startedAt": 1798180801131,
+          "stockSnapshotAt": 1798180849424,
+          "publishedAt": 1798180849570,
+          "observedAt": 1798180904112,
+          "collectedAt": 1798180849424,
+          "savedAt": 1798180849545,
+          "accepted": 5584,
+          "line": "2026-12-25 14:40:49 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        },
+        {
+          "snapshotVersion": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+          "hash": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+          "startedAt": 1798181401139,
+          "stockSnapshotAt": 1798181452693,
+          "publishedAt": 1798181452801,
+          "observedAt": 1798181499753,
+          "collectedAt": 1798181452693,
+          "savedAt": 1798181452787,
+          "accepted": 5584,
+          "line": "2026-12-25 14:50:52 北京时间 · 已保存并发布 · 不代表逐票报价有效"
+        }
+      ],
+      "omitted": []
+    }
+  ]
+}

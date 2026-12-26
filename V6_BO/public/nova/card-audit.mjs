@@ -12,6 +12,7 @@ const coveragePaths=new Set(['/api/system/readiness','/api/research/deep']);
 import {savedSectorSummary} from './research.js';
 import {riskAuditReadout} from './risk-audit.mjs';
 import {assistantAuditReadout,assistantAuditFacts} from './investment-assistant-view.mjs';
+import {pairedAuditReceipt} from './review-pool-contract.mjs';
 import {cardReadIssue,diagnosticAuditReadout} from './card-read-integrity.mjs';
 import {labelUrl,labelFacts} from './close-labels.mjs';
 import {matchedCloseMarket,retainedReviewUrl,closeUrl,checkedPage,digestUrl,digestFacts,sectorFacts,checkSectorPage} from './close-scan-panel.mjs';
@@ -224,7 +225,8 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
      if(path==='/api/v6/matches')checkedMatches=raw;
     }
     if(path==='/api/stock-news-risk'&&raw?.code!==code)throw Error('新闻数据与所选证券不一致');
-    let value=path==='/api/opportunity-radar/receiver'?receiverAuditReceipt(raw,date):
+    let value=pair?pairedAuditReceipt(raw,date):
+     path==='/api/opportunity-radar/receiver'?receiverAuditReceipt(raw,date):
      path==='/api/paper/execution-score'?executionScoreReceipt(raw,results.get('/api/paper'),date):
      path==='/api/diag'?diagnosticAuditReadout(raw):
      path==='/api/holdings'?declaredBookForReview(raw):
@@ -321,7 +323,9 @@ export async function readCardEvidence({api,role,code,signal,progress=()=>{},onl
     path==='/api/push-log'&&value?.log?.length===0?'暂无推送记录':
     path.startsWith('/api/paper/execution-')&&value?.dailyReport?.report?.score?.status==='无冻结计划'?'模拟账户无冻结计划，不计算评分':'';
    const omitted=empty?' · '+empty:value?.result?.scope==='closing-measurements'?' · 收盘量价与规则覆盖，不含知识库':
-    value?.result?.source==='eastmoney+tencent'&&path==='/api/close-review-evidence'?' · 收盘两池逐股核对':
+    value?.result?.source==='eastmoney+tencent'&&path==='/api/close-review-evidence'?' · 收盘两池逐股核对'+
+      (value.result.supplement?.down?'':' · 缺少跌停池原档')+
+      (value.result.supplement?.yesterday?'':' · 缺少昨日表现池原档'):
     ['dated-close-scan','dated-close-digest','dated-close-labels','dated-close-sectors'].includes(value?.source)?' · 历史收盘复算':path==='/api/reference-indexes'&&value?.historicalOnly?' · 原时点收盘参考，不可交易':path==='/api/state'&&excluded.length?' · 未采用 '+excluded.map(x=>x.key+'('+x.reason+')').join('、'):'';
    routes.push({path,reason:failures.get(path)??(table[path]?'已读取'+omitted:'数据异常')});
   }

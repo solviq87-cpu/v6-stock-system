@@ -248,9 +248,16 @@ def storage_sample(read):
     report=read('system/readiness')['result']
     row=next((r for r in report['components'] if r['id']=='market-storage'),None)
     if row is None:return {'status':'unobserved'}
-    return {k:row.get(k) for k in ('status','reasonCodes','lastAttemptAt','lastCollectionSuccessAt',
+    sample={k:row.get(k) for k in ('status','reasonCodes','lastAttemptAt','lastCollectionSuccessAt',
         'lastSaveAttemptAt','lastSaveSuccessAt','lastFailureAt','pendingFetches','consecutiveFailures',
         'persistedVersion','consumerVersion','consumerKind','acceptedRows')}
+    # Keep the market timer's observed deadline separate from collection
+    # and persistence. Do not synthesize a timer from the snapshot time.
+    plans=[r for r in report.get('callbackDeadlines') or []
+           if r.get('layer')=='allMarket' and r.get('businessSuccessCertified') is False]
+    if len(plans)==1:
+        sample['allMarketCallback']={k:plans[0].get(k) for k in ('lastStartedAt','nextDueAt','status')}
+    return sample
 
 
 def shortline_screen(page,base,token,width,version):
@@ -345,6 +352,29 @@ def nomination_screen(page,base,token,width,version,*,interrupt=False):
         view.close()
 
 
+def c12_readout(view, response, diag):
+    """Read one C12 diagnostic batch without exporting any delivery details."""
+    panel=view.locator('#detectList .detect-item')
+    def line(name, prefix):
+        item=panel.filter(has_text=name)
+        if item.count()!=1 or not item.is_visible():return ''
+        return next((s for s in item.inner_text().splitlines() if s.startswith(prefix)), '')
+    a=diag['notificationArchive']
+    # Do not export the free-text archive failure reason or provider error bodies.
+    archive={key:a.get(key) for key in ('ready','lastSuccessAt','lastFailureAt','rejectedCalls','receiverDeliveryCertified')}
+    text=line('通知归档','就绪 ').partition('不证明用户实收')
+    archive['display']=text[0]+text[1] if text[1] else ''
+    providers={}
+    for source in diag['backoff']['marketRequests']:
+        name=source['provider']
+        recent=source['measurement']['recent']
+        providers[name]=dict(cooldownLeftMs=source.get('cooldownLeftMs'),queued=source.get('queued'),
+            recent={key:recent.get(key) for key in ('completed','count','consecutiveFailures')},
+            display=line('行情源退避 · '+name,'冷却 '))
+    return dict(status=response.status,sha256=hashlib.sha256(response.body()).hexdigest(),
+                at=diag['at'],ts=diag['ts'],archive=archive,providers=providers)
+
+
 def focus_screen(page,base,token,width):
     """Check C12 against the exact diagnostic response the page received."""
     mobile=width==390
@@ -355,15 +385,18 @@ def focus_screen(page,base,token,width):
     try:
         view.set_default_timeout(15000)
         view.add_init_script("localStorage.setItem('qd_device',"+json.dumps(token)+");localStorage.setItem('qd_role','edit')")
-        with view.expect_response(base+'/api/diag') as response:
-            view.goto(base+('/m' if mobile else '/'),wait_until='domcontentloaded')
-        diag=response.value.json()
-        assert diag['focusRuntime']['isolated'] is False and session(diag['at'])
+        view.goto(base+('/m' if mobile else '/'),wait_until='domcontentloaded')
         view.locator('#identityName').filter(has_text='当前会话').wait_for()
         if mobile:
             click(view.locator('#bottomMore'))
             click(view.locator('#sideDrawer .dgroup-head').filter(has_text='检测中心').first)
         click(view.locator('#sideDrawer .dgroup.open button[data-go=detect]' if mobile else '#deskDash button[data-go=detect]').first)
+        # Boot rows are idle. Read all C12 projections from one explicit read-only check.
+        with view.expect_response(base+'/api/diag') as response:
+            click(view.locator('#runAllDetect'))
+        view.locator('#runAllDetect:enabled').wait_for()
+        diag=response.value.json()
+        assert diag['focusRuntime']['isolated'] is False and session(diag['at'])
         box=view.locator('[data-diag-card=C12]')
         click(box.locator(':scope > summary'))
         providers={}
@@ -400,7 +433,8 @@ def focus_screen(page,base,token,width):
             providers[name]=dict(asOf=current['asOf'],readAt=current['readAt'],batches=current['batches'],
                                  latest=latest,timing=t,display=text,health=health,pairedEmpty=current['pairedEmpty'],
                                  pairedBatches=current['pairedBatches'])
-        return dict(width=width,at=diag['at'],providers=providers)
+        return dict(width=width,at=diag['at'],providers=providers,
+                    readout=c12_readout(view,response.value,diag))
     finally:
         view.close()
 
