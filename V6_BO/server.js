@@ -31692,6 +31692,9 @@ return json(res, { ok: true, role: 'view', purpose:'change-password', unchanged:
           d = await washTrendScan({ force: false, max, board: 'all', interactive:true, requestCurrent });
           if (d && !d.locked && d.ok!==false && d.completeForScope!==false) d={...d,boardFallback:true,note:(d.note||'')+'（'+board+' 视图无命中，已回退全板块）'};
         }
+        // A busy or fallback scan may return a wider shared publication.
+        // Keep its reported count and never truncate the shared cache in place.
+        if(Array.isArray(d?.items)&&d.items.length>max)d={...d,items:d.items.slice(0,max)};
         json(res, d);
       }
       catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],error:'股票池计算失败，命中数未知'}); }

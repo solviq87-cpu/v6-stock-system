@@ -22,7 +22,7 @@ const FROZEN = Object.freeze({
   diagnosticFiles: 456,
   diagnosticFingerprint: 'd5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9',
   signalFiles: 25,
-  signalFingerprint: '533552d6d8614ce693a37d7dff3b559ec662b6447f430b3418b5c430fdcd0d17',
+  signalFingerprint: '3c7f9df6ac91396bf8ae85a2f5707ea8e77d58562f62dccb59e6a8c785df9754',
   seeds: 26,
 });
 const PATTERNS = [
@@ -291,7 +291,7 @@ test('实测性能：真实边集上的耗时与工作量，去重减少解析�
   assert.equal(P.speedup, Number((P.naive.elapsedMs / P.deduplicated.elapsedMs).toFixed(3)));
 });
 
-test('冻结指纹真实复算：456/d583…、25/5335…、SEEDS=26，审计模块不入闭包，server.js 字节不变', () => {
+test('冻结指纹真实复算：456/d583…、25/3c7f…、SEEDS=26，审计模块不入闭包，server.js 字节不变', () => {
   const { diagnosticImplementationManifest, SEEDS } = require('../src/core/evolution-diagnostic-version.js');
   const { buildSignalRuleSourceManifest } = require('../src/core/signal-rule-manifest.js');
   const dm = diagnosticImplementationManifest({ root: BO_ROOT });
@@ -313,7 +313,7 @@ test('冻结指纹真实复算：456/d583…、25/5335…、SEEDS=26，审计模
   // Verify the exact Phoenix server and independently recover the previous WB129
   // fingerprint by replacing just this digest. All other 24 inputs must be identical.
   const server = sm.files.find(f=>f.path==='server.js');
-  assert.equal(server.sha256, '1aae3b89bc4131d25ba4ded2f99e974af1058b93a3925787b9cd07870c44f549');
+  assert.equal(server.sha256, 'd294af4ce19a1af7a3dfd08ec74f42e1cc3b956a8f7d33b6adfe76382a7e67a4');
   const previous = sm.files.map(f=>f===server?{...f,sha256:'10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2'}:f);
   assert.equal(sha(JSON.stringify({schemaVersion:sm.schemaVersion,status:sm.status,files:previous})),
     '7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11');
@@ -385,4 +385,21 @@ test('1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 �
   file.sha256=sha(original);
   file.bytes=original.length;
   assert.equal(sha(JSON.stringify(manifest)),'43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e');
+});
+
+test('C03 wash response limit is the only delta from the frozen 93f0c765 signal manifest',()=>{
+  const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(BO_ROOT);
+  assert.equal(fingerprint,FROZEN.signalFingerprint);
+  const source=require('node:fs').readFileSync(require('node:path').join(BO_ROOT,'server.js'),'utf8');
+  const added=`        // A busy or fallback scan may return a wider shared publication.
+        // Keep its reported count and never truncate the shared cache in place.
+        if(Array.isArray(d?.items)&&d.items.length>max)d={...d,items:d.items.slice(0,max)};
+`;
+  assert.equal(source.split(added).length,2);
+  const digest=s=>crypto.createHash('sha256').update(s).digest('hex');
+  const server=prior.files.find(f=>f.path==='server.js');
+  const restored=digest(source.replace(added,''));
+  prior.files=prior.files.map(f=>f===server?{...f,sha256:restored}:f);
+  assert.equal(restored,'1aae3b89bc4131d25ba4ded2f99e974af1058b93a3925787b9cd07870c44f549');
+  assert.equal(digest(JSON.stringify(prior)),'533552d6d8614ce693a37d7dff3b559ec662b6447f430b3418b5c430fdcd0d17');
 });

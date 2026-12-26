@@ -469,6 +469,36 @@ class WashPublication(unittest.TestCase):
         self.assertFalse(check(data,stamp,now+15000))
         self.assertFalse(check(data,stamp,at('13:00:01')))
 
+    def test_unpublished_read_keeps_redacted_gap_without_consuming_post(self):
+        fun=m['wash_window']
+        now=at('10:00:02')
+        stamp=dict(snapshotVersion='a',publishedAt=now-1000,stockSnapshotAt=now-1500)
+        data=dict(stockSnapshotVersion='a',stockSnapshotAt=now-1500,asOf=now-900,board='all',
+                  publishedOnly=True,marketFrozen=False,items=[],count=None,baseResearchUntil=now+500)
+        result=dict(evidence={})
+        read=Mock(side_effect=[dict(status='not-ready',note='private'),
+            dict(data,washCoverage=dict(unjudged=12,extra='private')),
+            dict(data,count=0),dict(data,stockSnapshotVersion='b'),dict(data,baseResearchUntil=now-1),
+            dict(data,count=1,items=[dict(code='600884')])])
+        screen=Mock(return_value=None)
+        with patch.dict(fun.__globals__,clock=lambda:now,recompute_screen=screen):
+            for _ in range(5):
+                fun(result,None,'http://127.0.0.1:8123',None,stamp,read)
+            self.assertFalse(result['washAttempts'])
+            screen.assert_not_called()
+            for _ in range(2):
+                fun(result,None,'http://127.0.0.1:8123',None,stamp,read)
+        gaps=result['washReadGaps']
+        self.assertEqual([r['reason'] for r in gaps],['not-published','unjudged','reported-empty','batch-mismatch','expired'])
+        self.assertNotIn('private',str(gaps))
+        self.assertNotIn('count',gaps[1])
+        self.assertEqual(gaps[1]['coverage'],dict(unjudged=12))
+        self.assertEqual(gaps[2]['count'],0)
+        self.assertFalse(result['evidence'])
+        self.assertNotIn('washPair',result)
+        screen.assert_called_once()
+        self.assertEqual(read.call_count,6)
+
     def test_no_retry_on_failure_or_batch_switch(self):
         stamp=dict(snapshotVersion='a',publishedAt=at('10:00'))
         base='http://127.0.0.1:8123'

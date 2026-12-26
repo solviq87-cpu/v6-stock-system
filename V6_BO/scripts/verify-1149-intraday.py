@@ -609,7 +609,9 @@ def recompute_screen(page,base,token,width,name,path,stamp,*,read_only=False,gap
             with view.expect_response(lambda r:matching(r,'GET'),timeout=60000) as initial:
                 view.goto(entry,wait_until='domcontentloaded')
             publication=initial.value.json()
-            if name=='wash' and not wash_ready(publication,stamp,clock()):return None
+            if name=='wash' and not wash_ready(publication,stamp,clock()):
+                if gaps is not None:gaps.append(wash_gap(publication,stamp,clock(),width))
+                return None
         if read_only:
             panel.filter(has_text='读取结果').wait_for()
         if session(clock())!=session(stamp['publishedAt']):return None
@@ -984,6 +986,27 @@ def wash_ready(data,stamp,now):
             and all(isinstance(r,dict) and re.fullmatch('[0-9]{6}',str(r.get('code',''))) for r in rows))
 
 
+def wash_gap(data,stamp,now,width=None):
+    # The scheduled publication can arrive after the first read. Keep its
+    # non-sensitive counters without claiming a POST or inferring a zero hit.
+    data=data if isinstance(data,dict) else {}
+    coverage=data.get('washCoverage')
+    gap=dict(at=now,width=width,version=stamp['snapshotVersion'])
+    for k in ('asOf','stockSnapshotAt','baseResearchUntil','count'):
+        if counts(data.get(k)):gap[k]=data[k]
+    if isinstance(coverage,dict):
+        gap['coverage']={k:coverage[k] for k in ('matched','unjudged','judged','deep') if counts(coverage.get(k))}
+    if data.get('locked') or data.get('ok') is False:reason='unavailable'
+    elif data.get('status')=='not-ready':reason='not-published'
+    elif data.get('marketFrozen') is True:reason='frozen'
+    elif data.get('stockSnapshotVersion')!=stamp['snapshotVersion'] or data.get('stockSnapshotAt')!=stamp.get('stockSnapshotAt'):reason='batch-mismatch'
+    elif gap.get('baseResearchUntil',now)<now:reason='expired'
+    elif gap.get('coverage',{}).get('unjudged') and not data.get('items'):reason='unjudged'
+    elif data.get('items')==[] and gap.get('count')==0:reason='reported-empty'
+    else:reason='invalid-publication'
+    return dict(gap,reason=reason)
+
+
 def wash_window(result,page,base,token,stamp,read):
     # FD251/252 are base research, not an immediate quotation or a trading signal.
     if not re.fullmatch(r'http://127[.]0[.]0[.]1:[0-9]+',base) or result.get('washPair'):return
@@ -991,10 +1014,16 @@ def wash_window(result,page,base,token,stamp,read):
     attempts=result.setdefault('washAttempts',{})
     if version in attempts:return
     data=read('wash-trend?publishedOnly=1&board=all&max=30')
-    if not wash_ready(data,stamp,clock()):return
+    now=clock()
+    if not wash_ready(data,stamp,now):
+        result.setdefault('washReadGaps',[]).append(wash_gap(data,stamp,now))
+        return
     attempt=attempts[version]=dict(screens=[],gaps=[])
     for width in (1440,390):
-        if not wash_ready(data,stamp,clock()):return
+        now=clock()
+        if not wash_ready(data,stamp,now):
+            attempt['gaps'].append(wash_gap(data,stamp,now,width))
+            return
         try:
             item=recompute_screen(page,base,token,width,'wash','wash-trend',stamp,gaps=attempt['gaps'])
             if not item:return

@@ -478,6 +478,23 @@ test('pool failures are neither a zero-hit archive nor a wider board fallback',a
  }
 });
 
+test('wash POST limits reused busy and fallback rows without truncating the original report',async t=>{
+ const f=await fixture(t,`
+  const retainedWash={board:'all',count:2,items:[{code:'600000'},{code:'600001'}]};
+  washTrendScan=async({board})=>board==='main'?{board,count:0,items:[]}:retainedWash;
+ `);
+ for(const board of ['all','main']){
+  const {body,status}=await f.request('/api/wash-trend?board='+board+'&max=1','POST',{});
+  assert.equal(status,200);
+  assert.equal(body.count,2);
+  assert.deepEqual(body.items.map(r=>r.code),['600000']);
+  if(board==='main')assert.equal(body.boardFallback,true);
+ }
+ const full=(await f.request('/api/wash-trend?max=2','POST',{})).body;
+ assert.deepEqual(full.items.map(r=>r.code),['600000','600001']);
+ assert.notEqual(full.boardFallback,true);
+});
+
 test('published wash read never starts the producer, even on a miss, forced request or stale publication',async t=>{
  const f=await fixture(t,`
   washTrendScan=async()=>{throw Error('unexpected producer');};
