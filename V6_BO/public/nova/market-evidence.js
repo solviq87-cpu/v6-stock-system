@@ -545,7 +545,12 @@ export function currentBreadthSample(state,now=Date.now()){
  if(q&&(badQuote(q)||rejectedCurrent(q)||q.observed!=null&&q.observed!==count||
    q.oldestQuoteAt!=null&&q.oldestQuoteAt!==at||q.newestQuoteAt!=null&&
    (!priceTime(q.newestQuoteAt)||q.newestQuoteAt<at||q.newestQuoteAt>now)))return null;
- return {at,count,adv:m.upN,dec:m.downN,ratio:100*m.upN/count,day,source:quoteText(state.dashboard.source)||'V6 已采集样本',
+ // Age is measured from the oldest quote. A clock rollback must also
+ // respect the newest constituent and the recorded stock snapshot.
+ const observedAt=state.dashboard.observedAt;
+ if(observedAt!=null&&(!priceTime(observedAt)||observedAt>now))return null;
+ const knownAt=Math.max(at,q?.newestQuoteAt??at,observedAt??at);
+ return {at,knownAt,count,adv:m.upN,dec:m.downN,ratio:100*m.upN/count,day,source:quoteText(state.dashboard.source)||'V6 已采集样本',
   decisionEligible:q?.decisionEligible===true&&q.observed===count&&q.oldestQuoteAt===at&&q.excludedSymbols===0&&q.invalidIdentityRows===0,
   quality:q||null};
 }
@@ -567,7 +572,7 @@ export function pulseBreadth(state,closeDay,now=Date.now()){
    'T11:30:00+08:00':'T15:00:00+08:00'))):null;
  const riskUntil=riskReady?sample.at+15000:null;
  if(dist)return {
-  expiresAt:expiry,riskUntil:risk?riskUntil:null,up:dist.adv,down:dist.dec,flat:dist.flat,pct:Math.round(dist.adv*100/dist.observed),
+  expiresAt:expiry,riskFrom:risk?sample.knownAt:null,riskUntil:risk?riskUntil:null,up:dist.adv,down:dist.dec,flat:dist.flat,pct:Math.round(dist.adv*100/dist.observed),
   limitUp:dist.upLimit,limitDown:dist.downLimit,dtSrc:dist.source,
   risk:'未判定',judge:trading?'市场分布按有效样本计算':day+' 收盘分布',
   separateRisk:risk?{label:risk,at:sample.at,count:sample.count}:null,
@@ -586,6 +591,6 @@ export function pulseBreadth(state,closeDay,now=Date.now()){
   separateLimitDown:external?count(mood.dtN,Number.MAX_SAFE_INTEGER):null,
   turnover:turnover?.observedAt===sample.at?turnover:null,dtSrc:quoteText(mood.dtSrc)||'来源未提供',
   risk:risk||'未判定',judge:riskReady?(quoteText(mood.note)||quoteText(mood.label)||'情绪未判定'):'仅展示已采集样本，环境风险待核验',
-  scope:{day,market:quoteText(mood.scope.market)||'已采集样本',source:sample.source,sample:sample.count,total,snapAt:sample.at}
+  scope:{day,market:quoteText(mood.scope.market)||'已采集样本',source:sample.source,sample:sample.count,total,snapAt:sample.at,knownAt:sample.knownAt}
  };
 }

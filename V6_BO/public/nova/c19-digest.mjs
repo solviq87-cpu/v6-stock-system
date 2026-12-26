@@ -176,7 +176,7 @@ export function mountStockNews(root,archive,open){
  b.type='button';b.style.minHeight='44px';b.onclick=()=>{if(b.isConnected)open(code)};
  root.append(b);
 }
-export function mountNews(root,data,{symbol='',sector='',codes=[],historical=false,page,update,openStock}={}){
+export function mountNews(root,data,{symbol='',sector='',codes=null,historical=false,page,update,openStock}={}){
  root.replaceChildren();
  root.style.cssText='min-width:0;overflow-wrap:anywhere;max-width:100%';
  if(!data){root.append(el('p','新闻读取失败或证据不完整，请重读。不能据此判断没有风险。'));return}
@@ -219,9 +219,11 @@ export function mountNews(root,data,{symbol='',sector='',codes=[],historical=fal
  let limit=5;
  function render(){
   older.style.display=page&&data.next!==null?'inline-flex':'none';
-  const held=focus.value==='申报持仓'?(typeof codes==='function'?codes():codes):null;
+  // The current declaration has no historical snapshot. Never apply today's positions to a past close.
+  const held=!historical&&focus.value==='申报持仓'?(typeof codes==='function'?codes():codes):null;
   if(focus.value==='申报持仓'&&!Array.isArray(held)){
-   count.textContent='申报持仓或公告时点待核，请重读。暂无法判断持仓相关事件。';
+   count.textContent=historical?'没有同一时点的申报持仓快照，无法判断当时的持仓公告。请切换为已关联证券，按代码核对。':
+    '申报持仓或公告时点待核，请重读。暂无法判断持仓相关事件。';
    list.replaceChildren();more.hidden=true;more.style.display='none';return;
   }
   const rows=data.items.filter(x=>(!code.value||x.securities.includes(code.value.trim()))&&

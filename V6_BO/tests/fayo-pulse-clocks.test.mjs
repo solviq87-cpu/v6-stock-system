@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {pulseBreadth} from '../public/nova/market-evidence.js';
+
+const day='2026-11-16', now=Date.parse(day+'T10:30:00+08:00');
+const html=fs.readFileSync(new URL('../public/nova/tianshu.html',import.meta.url),'utf8');
+const start=html.indexOf('function replaceBreadth(');
+const stop=html.indexOf('if(isLive()){\n  if(boot.market.status',start);
+assert.ok(start>0&&stop>start);
+const clockScript=new vm.Script(html.slice(start,stop));
+function screen(sentiment){
+  const noop=()=>{}, chKey={fails:0,basePeriod:5};
+  const ui=vm.createContext({Date:class extends Date {static now(){return now;}},
+    SENTIMENT:sentiment,DASH:{segs:[]},isLive:()=>true,renderSentiment:noop,renderDashboard:noop,
+    chKey,chSector:{},chMarket:{},chanRender:noop,bootView:{isConnected:true},currentStock:null,
+    _mkt:{quoteAt:now-36000},breadthRead:0,breadthAccepted:0,batchFailure:()=>null,
+    renderStateDisclosures:noop,lastPool:null,degradeLevel:0,toast:noop,
+    $:()=>({classList:{add:noop,remove:noop}}),TianShuAPI:{},
+    applyQuoteData(data){ui.SENTIMENT=data.sentiment;ui._mkt=data;}
+  });
+  clockScript.runInContext(ui);
+  ui.refresh=async (quoteAt,next)=>{
+    const data={trading:true,raw:{authenticated:true},quoteAt,partial:false,sentiment:next,dashboard:{segs:[]},acceptStocks:noop};
+    ui.TianShuAPI.refresh=async()=>({data,status:'ok',receivedAt:now});
+    await ui.fetchChan(chKey,true);
+  };
+  return ui;
+}
+const dist=(at,adv)=>({kind:'market-distribution-intraday',day,scope:'沪深京 A 股（含 ST）',source:'打板客盘中涨跌分布',
+  adv,dec:5480-adv,flat:20,observed:5500,total:5580,upLimit:30,downLimit:20,quoteAt:at,knownAt:at+500});
+const state={trading:true,marketClock:{day,trading:true},dashboard:{observedAt:now-500,mood:{
+  upN:1,downN:2,flatN:0,verdict:'今天谨慎',scope:{snapAt:now-14000,sample:3,quality:{
+    observed:3,decisionEligible:true,oldestQuoteAt:now-14000,newestQuoteAt:now-1000,
+    excludedSymbols:0,invalidIdentityRows:0,universeSize:3,scope:'roster-bound-A-share-publication'}}}}};
+const distribution=(age,adv)=>pulseBreadth({trading:true,marketDistribution:dist(now-age,adv)},null,now);
+
+test('C02 advances the accepted distribution on stale and rolled-back indices without advancing the quote clock',async()=>{
+  const ui=screen(distribution(70000,1100));
+  await ui.refresh(now-36000,distribution(4000,3300));
+  assert.equal(ui.SENTIMENT.pct,60);
+  assert.equal(ui.chKey.fails,1);
+  assert.equal(ui.chKey.lastOk,undefined);
+  await ui.refresh(now-2000,distribution(7000,2200));
+  assert.equal(ui.SENTIMENT.pct,60);
+  assert.equal(ui._mkt.quoteAt,now-2000);
+  await ui.refresh(now-3000,distribution(1000,4400));
+  assert.equal(ui.SENTIMENT.pct,80);
+  assert.equal(ui._mkt.quoteAt,now-2000);
+  await ui.refresh(now-3000,null);
+  assert.equal(ui.SENTIMENT,null);
+});
+
+test('C02 drops a local sample on rollback ahead of the last constituent or the recorded snapshot',()=>{
+  for(const t of [now-2000,now-501]){
+    const ui=screen(pulseBreadth(state,null,now));
+    assert.equal(ui.SENTIMENT.pct,33);
+    ui.expireBreadth(t);
+    assert.equal(ui.SENTIMENT,null);
+    assert.equal(pulseBreadth(state,null,t),null);
+  }
+  assert.equal(pulseBreadth(state,null,now-500).pct,33);
+});
+
+test('C02 retains a separate distribution when only the local risk clock is invalid',()=>{
+  const read=()=>screen(pulseBreadth({...state,marketDistribution:dist(now-3000,3300)},null,now));
+  for(const t of [now-2000,now-501,now+1001]){
+    const ui=read();
+    assert.equal(ui.SENTIMENT.separateRisk.label,'今天谨慎');
+    ui.expireBreadth(t);
+    assert.equal(ui.SENTIMENT.pct,60);
+    assert.equal(ui.SENTIMENT.risk,'未判定');
+    assert.equal(ui.SENTIMENT.separateRisk,null);
+  }
+  const ui=read();
+  ui.expireBreadth(now+1000);
+  assert.equal(ui.SENTIMENT.separateRisk.label,'今天谨慎');
+  ui.expireBreadth(now-2501);
+  assert.equal(ui.SENTIMENT,null);
+});

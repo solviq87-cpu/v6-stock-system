@@ -57,7 +57,9 @@ check('C19 structured readout, no boot field dump', html.includes('phoenix-card-
   html.includes('newsCardReadout') && html.includes('policyStageRows') &&
   !html.includes('walk2') && !html.includes('boot 已读取 · 待结构化核验'));
 check('C19 reread news+policy', html.includes('重读政策与新闻证据') &&
-  html.includes('Promise.all([TianShuAPI.research.news(),TianShuAPI.research.capitalPolicy()])'));
+  html.includes('Promise.all([TianShuAPI.research.news(),TianShuAPI.research.capitalPolicy(),TianShuAPI.newsDeclaration()])') &&
+  html.includes('finishNewsBookRead(bookRead,r[2].status==="ok"?r[2].data:null)') &&
+  /await paintNews\(r\[0\]\.status!=="error"\?r\[0\]\.data:null,\s*r\[1\]\.status!=="error"\?r\[1\]\.data:null,at\)/.test(html));
 check('C31 formal card readout', html.includes('cacheCardReadout(env.data.capabilities)'));
 check('no global overflow-x hidden masking', !/html,body\{overflow-x:hidden/.test(html));
 check('geometry breakpoints 430/375/1440', html.includes('@media (max-width:430px)') &&

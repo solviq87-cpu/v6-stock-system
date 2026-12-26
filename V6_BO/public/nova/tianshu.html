@@ -2419,7 +2419,7 @@ window.TIANSHU_CLUES = [
   }
   var sessionPromise=null,capSummary,focusReadout,marginDisclosure,nativeMarket,marketEvidence,matchedCloseMarket,closeGapFacts,mountClosePool,mountFourteen;
   var channelSummary,pushPolicySnapshot,chartPeriods,closeStock,receiptOk,watchContract,declarationTerms,declarationValuation,bindDeclarationSummary,declaredBookForReview;
-  var stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,projectSectorBoard,turnoverDetails;
+  var matchScopeText,reconciledQuantStages,stockNewsFacts,paperBalances,sectorFacts,checkSectorPage,indexReceiptRows,checkedIndexClose,historicalDisplay,projectSectorFlows,projectSectorBoard,turnoverDetails;
   async function prepareMarket(){
     if(CFG.mode!=="live")return;
     // Pure projections from the original Nova product. No legacy controller or secondary poller.
@@ -2439,7 +2439,7 @@ window.TIANSHU_CLUES = [
     focusReadout=await import("/nova/focus-receipt.mjs");
     ({turnoverDetails}=await import("/nova/exchange-turnover.mjs"));
     ({mountFourteen}=await import("/nova/close-fourteen.mjs"));
-    ({matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
+    ({matchScopeText,reconciledQuantStages,matchedCloseMarket,closeGapFacts,sectorFacts,checkSectorPage,mountScan:mountClosePool}=await import("/nova/close-scan-panel.mjs"));
     ({indexReceiptRows,checkedIndexClose}=await import("/nova/reference-index-read.mjs"));
     ({historicalDisplay}=await import("/nova/market-read-scope.mjs"));
     ({projectSectorFlows,projectSectorBoard}=await import("/nova/decision-sector-context.mjs"));
@@ -2451,8 +2451,52 @@ window.TIANSHU_CLUES = [
   function sessionRequest(path,options){
     return nativeSession().then(function(session){return session.api((CFG.apiBase||"")+path,options)});
   }
-  function requestFailure(err,what,write){
+  function requestFailure(err,what,write,path,transport){
     var body=err&&err.body||null;
+    if(!write){
+      // Match the native session's revocation rules. Never let an upstream
+      // error code or a failed local projection authorize a second read.
+      var status=err?.status;
+      function failure(code,message,allowDigest=false,data=null){
+        return envelope(data,"error",{code:code,message:message,allowDigest:allowDigest});
+      }
+      if(status===401||body?.needPassword||body?.needAuth||body?.invalid||body?.locked&&body?.readOnly!==true)
+        return failure("LOCKED","会话已失效，请重新登录");
+      // The two paper readers predate the hidden and readOnly fields.
+      if(status===403||body?.hidden===true||body?.readOnly===true||
+        status===200&&(path===CFG.endpoints.paperLedger&&body?.error==="模拟盘账务数据需要编辑权限"||
+          path===CFG.endpoints.paper&&body?.error==="模拟盘账户属私密数据，只读（观看）权限不可查看"))
+        return failure("READ_ONLY","当前身份无权读取这项数据，其他页面仍可使用");
+      if(status===405)return failure("METHOD_NOT_ALLOWED","此接口不支持当前读取方式");
+      if(status===429)return failure("RATE_LIMITED","请求过于频繁，请稍后再试");
+      if(status===404)return failure("NOT_FOUND","未找到请求的记录或服务");
+      if(status===409||body?.status==="snapshot-changed")
+        return failure("CONFLICT","数据批次已变化，请重新读取",false,
+          body?.status==="snapshot-changed"?{status:"snapshot-changed"}:null);
+      if(status>=500)return failure("SERVICE_ERROR","服务暂不可用，请稍后再试",transport===true&&[502,503,504].includes(status));
+      if(status===200&&body?.completeForScope===false&&["unavailable","not-ready","computing","error"].includes(body.status)){
+        var summary="当前扫描尚未完成",coverage=body.scanCoverage;
+        if(path?.split("?")[0]===CFG.endpoints.opportunities&&body.status==="unavailable"&&body.totalScanned===0&&
+          body.count===null&&Array.isArray(body.items)&&!body.items.length&&coverage?.completeForScope===false&&
+          coverage.evaluated===0&&reconciledQuantStages?.(coverage)){
+          summary=matchScopeText({scanCoverage:coverage,completeForScope:false});
+          if(!coverage.receivedRows)summary+="，请核对基础行情";
+          if(coverage.invalidQuote)summary+="，无效报价 "+coverage.invalidQuote+" 行";
+          if(coverage.missingHistory||coverage.invalidHistory)
+            summary+="，日线缺失 "+coverage.missingHistory+" 只、无效 "+coverage.invalidHistory+" 只";
+        }
+        return failure("NOT_READY",summary+"。命中数未知",false,
+          {status:body.status,completeForScope:false,count:null});
+      }
+      if(status===422&&body?.code==="EMPTY_ARCHIVE"&&path?.split("?")[0]===CFG.endpoints.workspace)
+        return failure("EMPTY_ARCHIVE","暂无封存档案");
+      if(err?.name==="TimeoutError")return failure("TIMEOUT","读取超时，请稍后再试");
+      if(err?.name==="AbortError")return failure("CANCELLED","本次读取已取消");
+      if(transport===true&&err?.name==="TypeError"&&status==null)
+        return failure("UNREACHABLE","无法连接服务，请检查网络",true);
+      if(status>=400||body?.ok===false)return failure("REJECTED","服务未接受本次读取，请核对查询条件");
+      return failure("INVALID_RESPONSE","未取得可识别的数据，本次不显示结果");
+    }
     var readOnly=body&&body.readOnly===true&&err.status!==401;
     var locked=!readOnly&&(body&&(body.locked===true||body.needPassword===true)||err&&err.status===401);
     var uncertain=write&&(!body||body.gatewayStatus==="unknown");
@@ -2477,7 +2521,8 @@ window.TIANSHU_CLUES = [
     timeoutMs=timeoutMs||15000;
     if (!path) return Promise.resolve(notWired(what));
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs) : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(new DOMException("请求超时","TimeoutError")); }, timeoutMs) : null;
+    var transport=true;
     return readOnce(path,{signal:ctrl?ctrl.signal:undefined,timeoutMs:timeoutMs})
       .catch(function(err){
         // The session client throws on HTTP 200 with ok:false. Only readers
@@ -2488,19 +2533,13 @@ window.TIANSHU_CLUES = [
             (path===CFG.endpoints.diagnostics&&Number.isSafeInteger(body.at)&&body.backoff)))return body;
         throw err;
       })
-      .then(function(json){if(timer)clearTimeout(timer);return json})
+      .then(function(json){transport=false;if(timer)clearTimeout(timer);return json})
       .then(function(json){
         if (json && (json.locked === true || json.needPassword === true))
           return envelope(null, "error", { code: "LOCKED",
             message: what + " 已锁定：需先解锁，锁定状态不作成功渲染" }, json.sourceAt);
-        if (json && Object.hasOwn(json,"ok") && json.ok !== true && !allowOkFalse)
-          return envelope(json, "error", { code: json.code ||
-              (json.hidden===true||json.readOnly===true?"READ_ONLY":"REJECTED"),
-            message: json.error || json.message || (what + " 被后端拒绝，未渲染") },
-            json.sourceAt);
-        if (json && json.hidden === true)
-          return envelope(json, "error", { code: "READ_ONLY",
-            message: what + " 当前权限不可见（只读/私密数据），不以空数据冒充" }, json.sourceAt);
+        if (json && (json.hidden===true || Object.hasOwn(json,"ok") && json.ok!==true && !allowOkFalse))
+          return requestFailure({status:200,body:json},what,false,path,false);
         var data = (json && json.data !== undefined) ? json.data : json;
         if (pick) data = pick(data);
         if (data === null || data === undefined)
@@ -2512,7 +2551,7 @@ window.TIANSHU_CLUES = [
       })
       .catch(function(err){
         if (timer) clearTimeout(timer);
-        return requestFailure(err,what,false);
+        return requestFailure(err,what,false,path,transport);
       });
   }
   /* live 写请求沿原客户端会话；ok:false 原样透传（含 OTP_REQUIRED），不假装成功 */
@@ -3547,7 +3586,7 @@ window.TIANSHU_CLUES = [
         ]).then(async function(r){
           var state=r[0].status!=="error"?r[0].data:null;
           var strat=r[1].status!=="error"?r[1].data:null;
-          if(!state&&r[0].error&&r[0].error.code==="UNREACHABLE"){
+          if(!state&&r[0].error?.allowDigest===true){
             r[2]=await liveGet(CFG.endpoints.mobileDigest,"mobileDigest()");
             if(r[2].status!=="error")state=r[2].data;
           }
@@ -6393,8 +6432,9 @@ function expireBreadth(now){
   var s=SENTIMENT;
   if(s.scope?.snapAt>now||s.scope?.knownAt>now||s.expiresAt!=null&&now>s.expiresAt)
     replaceBreadth(null,[]);
-  else if(s.riskUntil!=null&&(now>s.riskUntil||s.riskUntil-15000>now))
-    replaceBreadth({...s,riskUntil:null,separateRisk:null,risk:"未判定",judge:"仅保留涨跌分布，风险依据已过期"},DASH.segs);
+  else if(s.riskUntil!=null&&(now>s.riskUntil||(s.riskFrom??s.riskUntil-15000)>now))
+    replaceBreadth({...s,riskFrom:null,riskUntil:null,separateRisk:null,risk:"未判定",
+      judge:now>s.riskUntil?"仅保留涨跌分布，风险依据已过期":"仅保留涨跌分布，风险依据时点异常"},DASH.segs);
 }
 async function fetchChan(c,manual){
   if(c.fetching)return;
@@ -6413,7 +6453,6 @@ async function fetchChan(c,manual){
       lastPool?.repaintQuotes?.();
     }
     if(conflict)throw Error(conflict);
-    if(conflict)throw Error(conflict);
     if(order&&receipt?.authenticated===true){
       const data=env.data,prior=SENTIMENT?.scope,next=data?.sentiment?.scope;
       const older=prior&&next&&prior.day===next.day&&prior.source===next.source&&
@@ -6425,7 +6464,7 @@ async function fetchChan(c,manual){
       }else{
         breadthAccepted=order;
         if(!data?.sentiment)replaceBreadth(null,[]);
-        else if(c===chMarket||!data.quoteAt||data.partial)
+        else if(c===chMarket)
           replaceBreadth(data.sentiment,data.dashboard.segs);
       }
     }
@@ -6439,9 +6478,15 @@ async function fetchChan(c,manual){
       // replace a confirmed index tick or satisfy intraday quote freshness.
       var closeOnly=data.trading===false&&!_mkt.quoteAt&&!data.quoteAt&&data.closeBreadthAt&&
         data.closeBreadthAt<=Date.now()&&(!_mkt.closeBreadthAt||data.closeBreadthAt>=_mkt.closeBreadthAt);
-      if(!closeOnly&&(!data.quoteAt||data.partial))throw Error("指数原始时点或来源不完整");
-      if(_mkt.quoteAt&&data.quoteAt<_mkt.quoteAt)throw Error("返回了更早的行情快照");
-      if(data.trading===true&&(data.marketFrozen||Date.now()-data.quoteAt>15000))throw Error("盘中报价已过期");
+      const indexError=!closeOnly&&(!data.quoteAt||data.partial)?"指数原始时点或来源不完整":
+        _mkt.quoteAt&&data.quoteAt<_mkt.quoteAt?"返回了更早的行情快照":
+        data.trading===true&&(data.marketFrozen||Date.now()-data.quoteAt>15000)?"盘中报价已过期":"";
+      if(indexError){
+        // A rejected index must not discard an independently accepted breadth update.
+        if(receipt?.authenticated===true&&data.sentiment&&data.sentiment!==SENTIMENT)
+          replaceBreadth(data.sentiment,data.dashboard.segs);
+        throw Error(indexError);
+      }
     }
     if(c===chKey){
       if(isLive())data.acceptStocks(currentStock?.code);
@@ -8499,8 +8544,11 @@ function renderCardRows(cardId,env){
   if(env.status==="error"){
     box.innerHTML="<div class='state-box'>"+esc(env.error.message)+"</div>";
     if(stamp){
-      var privateCard=env.error.code==="READ_ONLY"||(["C24","C26","C27","C28"].includes(cardId)&&!editorMenu());
-      stamp.textContent=privateCard?"需要编辑权限":"error · 未接通";stamp.className=privateCard?"stamp warn":"stamp error";
+      var labels={LOCKED:"请重新登录",READ_ONLY:"当前权限不可见",NOT_READY:"未判定",RATE_LIMITED:"请求受限",
+        NOT_FOUND:"未找到记录",TIMEOUT:"已超时",CANCELLED:"已取消",SERVICE_ERROR:"服务暂不可用",
+        METHOD_NOT_ALLOWED:"读取方式不支持",CONFLICT:"批次已变化",INVALID_RESPONSE:"数据格式异常",UNREACHABLE:"网络未连接"};
+      stamp.textContent=Object.hasOwn(labels,env.error.code)?labels[env.error.code]:"读取失败";
+      stamp.className=["READ_ONLY","NOT_READY","RATE_LIMITED","CANCELLED"].includes(env.error.code)?"stamp warn":"stamp error";
     }
     return;
   }
@@ -9067,7 +9115,7 @@ async function loadReviewDay(selected){
     const at=Date.parse(day+"T15:00:00+08:00");
     if(at<=Date.now()){
       const wrap=document.createElement("details"),label=document.createElement("summary"),slot=document.createElement("div");
-      wrap.id="reviewNews";label.textContent=day+" · 收盘时已入档公告（15:00 北京时间）";
+      wrap.id="reviewNews";label.textContent=day+" · 公告档案（截至北京时间 15:00）";
       wrap.append(label,slot);$("#reviewArchive").after(wrap);
       wrap.ontoggle=async()=>{
         if(!wrap.open||!editorMenu()||seq!==reviewSeq)return;
@@ -10187,14 +10235,27 @@ document.addEventListener("click",async function(e){
             const summary=document.createElement("summary");
             summary.textContent="政策阶段与证据覆盖";audit.append(summary);
             head.forEach(([k,v])=>{const p=document.createElement("p");p.className="small muted";p.textContent=k+" · "+v;audit.append(p)});
-            const heldFilter=newsPanel?.root.querySelector('[aria-label="全部范围"]')?.value==="申报持仓";
+            // Keep the visible scope at commit time, including edits made during a manual reread.
+            const saved=new Map();
+            newsPanel?.root.querySelectorAll("input[aria-label],select[aria-label]").forEach(field=>{
+              if(field.value)saved.set(field.getAttribute("aria-label"),field.value);
+            });
             list.replaceChildren(root,audit);
             newsPanel=data?{root,data,m:feed}:null;
             if(newsPanel){
               renderCurrentArchive(newsPanel);
-              if(heldFilter){
-                const select=root.querySelector('[aria-label="全部范围"]');
-                select.closest("details").open=true;select.value="申报持仓";newsPanel.refreshHeld();
+              if(saved.size){
+                const filters=root.querySelector("details");
+                filters.open=true;
+                filters.querySelectorAll("input[aria-label],select[aria-label]").forEach(field=>{
+                  const value=saved.get(field.getAttribute("aria-label"));
+                  if(!value)return;
+                  // A date or source may have moved off page one. Don't silently expand the search.
+                  if(field.tagName==="SELECT"&&!Array.from(field.options).some(o=>o.value===value))
+                    field.add(new Option(value,value));
+                  field.value=value;
+                });
+                filters.querySelector("input").dispatchEvent(new Event("input",{bubbles:true}));
               }
             }
             else feed.mountNews(root,null);
