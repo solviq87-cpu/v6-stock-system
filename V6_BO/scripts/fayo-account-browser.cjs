@@ -173,6 +173,21 @@ async function verify(browser,f,width,role='edit'){
  await p.waitForFunction(()=>!document.querySelector('[data-testid=evolution-workbench] button:disabled.fy-button.primary')||
    [...document.querySelectorAll('[data-testid=evolution-workbench] button')].some(b=>b.textContent==='刷新证据'&&!b.disabled),undefined,{timeout:30000});
  console.log(width,'C23 editor workbench queried symbol 600001');
+ if(width===1440){
+  // Separate fault injection after the unmodified read. Only the first GET is
+  // intercepted. The native reader must obtain the new symbol from the worker.
+  const match=url=>url.pathname==='/api/research/evolution'&&url.searchParams.get('symbol')==='600002';
+  await p.route(match,r=>{
+   assert.equal(r.request().method(),'GET');
+   return r.fulfill({status:503,json:{ok:false,code:'WORKSPACE_BUSY',error:'隔离繁忙'}});
+  },{times:1});
+  await input.fill('600002');
+  const recovered=p.waitForResponse(r=>match(new URL(r.url()))&&r.status()===200,{timeout:30000});
+  await click(refresh);
+  assert.equal((await (await recovered).json()).result?.code,'600002');
+  await workspace.locator('output').filter({hasText:'研究证券 600002'}).first().waitFor();
+  console.log(width,'C23 isolated busy response followed by native 600002 read and display');
+ }
  assert.deepEqual(errors,[]);
  console.log(width,views,'cleared after symbol change');
  await p.close();

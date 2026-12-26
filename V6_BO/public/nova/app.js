@@ -5,7 +5,7 @@ import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,wor
 import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode,createThemePreference} from './ui.js';
-import {createClient,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,initialSnapshot,createRevisionHintGate} from './client.js';
+import {createClient,createWorkspaceReader,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,initialSnapshot,createRevisionHintGate} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
@@ -264,6 +264,12 @@ function poolScope(s){
 }
 function context(signal,researchLink=null) {
  const channels=channelReader,viewRoute={...route},memoryKey=activeViewKey;
+ // Share the existing bounded busy policy within this route only. The reader
+ // checks the exact read-only paths and never retries exports or mutations.
+ const readWorkspace=createWorkspaceReader(api);
+ const viewApi=(path,options={})=>signal&&options.signal===signal&&
+  typeof path==='string'&&path.startsWith('/api/research/')&&(options.method||'GET').toUpperCase()==='GET'
+   ?readWorkspace(path,options,signal):api(path,options);
  return {
   sessionSignal:sessionController?.signal,
   channelReader:channels,get channelRuntimeState(){return role==='edit'&&online?state:null;},
@@ -297,7 +303,7 @@ function context(signal,researchLink=null) {
   get decisionSelection(){return decisionSelection;},get decisionPools(){return decisionPools;},
   get decisionPayload(){return decisionPayload;},get decisionResonance(){return decisionPayload?.resonanceByCode||null;},loadDecisionCenter,
   get viewMemory(){const key=signal?memoryKey:activeViewKey;if(!viewMemories.has(key))viewMemories.set(key,{});return viewMemories.get(key);},
-  signal,api,workspaceNavigation:true,refresh:options=>refresh(true,options),navigate,selectStock,setReadingStock,findStock,notify,logout,passwordCreated:()=>{authInfo={...authInfo,hasPassword:true};},
+  signal,api:viewApi,workspaceNavigation:true,refresh:options=>refresh(true,options),navigate,selectStock,setReadingStock,findStock,notify,logout,passwordCreated:()=>{authInfo={...authInfo,hasPassword:true};},
   navigateResearch:(target,input)=>!signal?.aborted&&navigateResearch(target,input),
   chooseDecision,prefillPaper,returnToDecision,closeStock:()=>drawer?.close(),setDecisionPool(key,value){decisionPools[key]=value;},
   onDecisionSelection(fn){return subscribeReadListener(decisionListeners,fn,signal);},

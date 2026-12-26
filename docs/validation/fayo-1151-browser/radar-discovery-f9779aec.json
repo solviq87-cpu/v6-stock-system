@@ -1,0 +1,494 @@
+{
+  "live": false,
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "states": [
+        {
+          "queue": "批次 08ff0521edfa · 处理中 · 待处理 5583 只 · 替换 0 只 · 中止 0 只",
+          "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+          "levels": [
+            [
+              0,
+              5583
+            ],
+            [
+              0,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 13:50:30 · 原公开队列待处理 5583 只 · 批次 08ff0521edfa · 原名册实算 0/5583 · 已处理 0/5583"
+          ]
+        },
+        {
+          "queue": "批次 08ff0521edfa · 处理中 · 待处理 4623 只 · 替换 0 只 · 中止 0 只",
+          "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+          "levels": [
+            [
+              960,
+              5583
+            ],
+            [
+              960,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 13:50:32 · 原公开队列待处理 4623 只 · 批次 08ff0521edfa · 原名册实算 960/5583 · 已处理 960/5583",
+            "2026/12/23 13:50:32 · 公开子批 10/10 行合格 · 实算 10 · 缓存 0",
+            "2026/12/23 13:50:32 · 原公开队列待处理 4633 只 · 批次 08ff0521edfa · 原名册实算 950/5583 · 已处理 950/5583"
+          ]
+        },
+        {
+          "queue": "批次 08ff0521edfa · 处理中 · 待处理 2443 只 · 替换 0 只 · 中止 0 只",
+          "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+          "levels": [
+            [
+              3140,
+              5583
+            ],
+            [
+              3140,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 13:50:33 · 原公开队列待处理 2443 只 · 批次 08ff0521edfa · 原名册实算 3140/5583 · 已处理 3140/5583",
+            "2026/12/23 13:50:33 · 公开子批 0/10 行满足即时门槛 · 仅基础筛选 10 行 · 实算 10 · 缓存 0",
+            "2026/12/23 13:50:33 · 原公开队列待处理 2453 只 · 批次 08ff0521edfa · 原名册实算 3130/5583 · 已处理 3130/5583"
+          ]
+        },
+        {
+          "queue": "批次 08ff0521edfa · 本批待处理已清空 · 待处理 0 只 · 替换 0 只 · 中止 0 只",
+          "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+          "levels": [
+            [
+              5583,
+              5583
+            ],
+            [
+              5583,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 13:50:34 · 原公开队列待处理 0 只 · 批次 08ff0521edfa · 原名册实算 5583/5583 · 已处理 5583/5583",
+            "2026/12/23 13:50:34 · 公开子批 0/3 行满足即时门槛 · 仅基础筛选 3 行 · 实算 3 · 缓存 0",
+            "2026/12/23 13:50:34 · 原公开队列待处理 3 只 · 批次 08ff0521edfa · 原名册实算 5580/5583 · 已处理 5580/5583"
+          ]
+        }
+      ],
+      "cards": {
+        "002519": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:21 · tencent · 目标期限未登记"
+        ],
+        "002338": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:21 · tencent · 目标期限未登记"
+        ],
+        "002191": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:21 · tencent · 目标期限未登记"
+        ],
+        "002101": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:27 · tencent · 目标期限未登记"
+        ],
+        "002104": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:27 · tencent · 目标期限未登记"
+        ],
+        "000795": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:27 · tencent · 目标期限未登记"
+        ],
+        "000573": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:31 · 此版报价 2026/12/23 13:50:27 · tencent · 目标期限未登记"
+        ]
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "states": [
+        {
+          "queue": "批次 08ff0521edfa · 处理中 · 待处理 2483 只 · 替换 0 只 · 中止 0 只",
+          "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+          "levels": [
+            [
+              3100,
+              5583
+            ],
+            [
+              3100,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 13:50:32 · 原公开队列待处理 2483 只 · 批次 08ff0521edfa · 原名册实算 3100/5583 · 已处理 3100/5583",
+            "2026/12/23 13:50:32 · 公开子批 0/10 行满足即时门槛 · 仅基础筛选 10 行 · 实算 10 · 缓存 0",
+            "2026/12/23 13:50:32 · 原公开队列待处理 2493 只 · 批次 08ff0521edfa · 原名册实算 3090/5583 · 已处理 3090/5583"
+          ]
+        },
+        {
+          "queue": "批次 08ff0521edfa · 本批待处理已清空 · 待处理 0 只 · 替换 0 只 · 中止 0 只",
+          "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+          "levels": [
+            [
+              5583,
+              5583
+            ],
+            [
+              5583,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 13:50:34 · 原公开队列待处理 0 只 · 批次 08ff0521edfa · 原名册实算 5583/5583 · 已处理 5583/5583",
+            "2026/12/23 13:50:34 · 公开子批 0/3 行满足即时门槛 · 仅基础筛选 3 行 · 实算 3 · 缓存 0",
+            "2026/12/23 13:50:34 · 原公开队列待处理 3 只 · 批次 08ff0521edfa · 原名册实算 5580/5583 · 已处理 5580/5583"
+          ]
+        }
+      ],
+      "cards": {
+        "002519": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:21 · tencent · 目标期限未登记"
+        ],
+        "002338": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:21 · tencent · 目标期限未登记"
+        ],
+        "002191": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:21 · tencent · 目标期限未登记"
+        ],
+        "002101": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:27 · tencent · 目标期限未登记"
+        ],
+        "002104": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:27 · tencent · 目标期限未登记"
+        ],
+        "000795": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:32 · 此版报价 2026/12/23 13:50:27 · tencent · 目标期限未登记"
+        ],
+        "000573": [
+          "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6 · 规则首见 2026/12/23 13:50:31 · 此版报价 2026/12/23 13:50:27 · tencent · 目标期限未登记"
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "schemaVersion": 1,
+    "patternExecution": {
+      "schemaVersion": 1,
+      "scope": "original-listed-publication-pattern-execution",
+      "evaluated": 5583,
+      "reused": 0,
+      "verifiedLive": false,
+      "canTrade": false,
+      "canNotify": false,
+      "sourceAndFinalityCertified": false,
+      "patterns": [
+        {
+          "id": "research/n-reversal",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "matched": 0,
+          "checkedNoHit": 87,
+          "notChecked": 5496,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5476,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 20,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "fourteen/volume-left-peak",
+          "version": "v6-fourteen-native-2",
+          "kind": "native",
+          "matched": 2,
+          "checkedNoHit": 85,
+          "notChecked": 5496,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5476,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 20,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "fourteen/ma-glue-break",
+          "version": "v6-fourteen-native-2",
+          "kind": "native",
+          "matched": 15,
+          "checkedNoHit": 72,
+          "notChecked": 5496,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5476,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 20,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "research/web-box-break-close",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "matched": 1,
+          "checkedNoHit": 86,
+          "notChecked": 5496,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5476,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 20,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "research/old-duck-head",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "matched": 0,
+          "checkedNoHit": 85,
+          "notChecked": 5498,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5476,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 20,
+              "reused": 0
+            },
+            {
+              "reason": "history-window-insufficient",
+              "evaluated": 1,
+              "reused": 0
+            },
+            {
+              "reason": "history-input-invalid",
+              "evaluated": 1,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "analysis/strong-trend-shape",
+          "version": "native-analysis-shapes-v1",
+          "kind": "native",
+          "matched": 21,
+          "checkedNoHit": 66,
+          "notChecked": 5496,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5476,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 20,
+              "reused": 0
+            }
+          ]
+        }
+      ],
+      "adjustedHistory": {
+        "priceBasis": "qfq",
+        "evaluated": 87,
+        "reused": 0,
+        "earliestEnd": "2026-12-22",
+        "latestEnd": "2026-12-22"
+      }
+    },
+    "branches": {
+      "checked": 107,
+      "notChecked": 5476,
+      "missing": 0,
+      "withMatch": 9
+    },
+    "scope": "original-market-publication-dated-listing",
+    "day": "2026-12-23",
+    "snapshotVersion": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+    "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+    "rosterReceivedAt": 1798004101562,
+    "receivedAt": 1798005030870,
+    "checkedAt": 1798005034082,
+    "listed": 5583,
+    "receivedListed": 5583,
+    "outsideRoster": 0,
+    "missingListed": 0,
+    "counts": {
+      "pending": 0,
+      "evaluated": 5583,
+      "reused": 0,
+      "duplicate": 0,
+      "quote-blocked": 0,
+      "older-quote": 0,
+      "superseded": 0,
+      "abandoned": 0
+    },
+    "processedListed": 5583,
+    "evaluatedListed": 5583,
+    "evaluationAccountedListed": 5583,
+    "processedPct": 100,
+    "evaluatedPct": 100,
+    "evaluationAccountedPct": 100,
+    "status": "settled-received-scope",
+    "fullMarketCertified": false,
+    "allRulesCertified": false,
+    "tradablePopulation": null,
+    "canTrade": false
+  },
+  "archivedInputRoots": 0,
+  "hits": {
+    "002519": {
+      "root": "5edb28c6a2fd343ed5450a164691e525b52ef2ceceb76a169b735f6e3e01a68b",
+      "originalRoot": "e59375874e4b647a03f45b046e4867330230f7aeba3bb3fe269df5e78ff8a81c",
+      "rules": {
+        "radar/limit-observation": "live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6"
+      },
+      "originalVersion": "live-signal-v3:complete:47e22e1be69a1ff7ee9615c4c1e8eabb0fa4a59cce6287695a2c2a5facf2293c",
+      "originalFirst": 1798005035314,
+      "sameBatch": true,
+      "quoteAt": 1798005021000,
+      "price": 4.91,
+      "receivedAt": 1798005026843,
+      "discoveredAt": 1798005032430
+    },
+    "002338": {
+      "root": "c3e14b00833a1868558e4f55d5c0cc5b9b15842aedcf9bbe69ef3afb366c8174",
+      "originalRoot": "09cabf9467e3d372aea74cb17266b9ad3b526a8ec072afedfcc393a730569100",
+      "rules": {
+        "radar/limit-observation": "live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6"
+      },
+      "originalVersion": "live-signal-v3:complete:47e22e1be69a1ff7ee9615c4c1e8eabb0fa4a59cce6287695a2c2a5facf2293c",
+      "originalFirst": 1798005035275,
+      "sameBatch": true,
+      "quoteAt": 1798005021000,
+      "price": 49.18,
+      "receivedAt": 1798005026843,
+      "discoveredAt": 1798005032387
+    },
+    "002191": {
+      "root": "832690f230dba92e8d255fbab3e1a0432dd98b6a46c1de118649f5d012f3a518",
+      "originalRoot": "8290ca7525e0f72eab6e5baf2819c7966b0c25ff5c8d29c42ece925e2e1d9a23",
+      "rules": {
+        "radar/limit-observation": "live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6"
+      },
+      "originalVersion": "live-signal-v3:complete:47e22e1be69a1ff7ee9615c4c1e8eabb0fa4a59cce6287695a2c2a5facf2293c",
+      "originalFirst": 1798005035194,
+      "sameBatch": true,
+      "quoteAt": 1798005021000,
+      "price": 3.61,
+      "receivedAt": 1798005026843,
+      "discoveredAt": 1798005032310
+    },
+    "002101": {
+      "root": "8ad56e51b946cf9a749fcb20bd0a91422c6dc72126555700948ecece29706bee",
+      "originalRoot": "1a8140a09f9ece4078bd79e7d0c9ee7ae392688b91ddb27ac082a1f945983195",
+      "rules": {
+        "radar/limit-observation": "live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6"
+      },
+      "originalVersion": "live-signal-v3:complete:47e22e1be69a1ff7ee9615c4c1e8eabb0fa4a59cce6287695a2c2a5facf2293c",
+      "originalFirst": 1798005035145,
+      "sameBatch": true,
+      "quoteAt": 1798005027000,
+      "price": 8.81,
+      "receivedAt": 1798005030557,
+      "discoveredAt": 1798005032252
+    },
+    "002104": {
+      "root": "485d63ea16e97caefe1644695f7ca36ad08e526c917aec5a4692a682bc5a6507",
+      "originalRoot": "0fa47d95dce6d0a3449fc52883963ddc102dd95dacadbab7ae5245cf58e8caa6",
+      "rules": {
+        "radar/limit-observation": "live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6"
+      },
+      "originalVersion": "live-signal-v3:complete:47e22e1be69a1ff7ee9615c4c1e8eabb0fa4a59cce6287695a2c2a5facf2293c",
+      "originalFirst": 1798005035155,
+      "sameBatch": true,
+      "quoteAt": 1798005027000,
+      "price": 11.1,
+      "receivedAt": 1798005030557,
+      "discoveredAt": 1798005032252
+    },
+    "000795": {
+      "root": "967d626291f654d6f3ecca2c83407d3b6f6a5990787a062350a16d4c86056114",
+      "originalRoot": "3c239ecf61592bcf8fb368fd8e758b7495eaf16f8585534b08238328582bbe20",
+      "rules": {
+        "radar/limit-observation": "live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6"
+      },
+      "originalVersion": "live-signal-v3:complete:47e22e1be69a1ff7ee9615c4c1e8eabb0fa4a59cce6287695a2c2a5facf2293c",
+      "originalFirst": 1798005035016,
+      "sameBatch": true,
+      "quoteAt": 1798005027000,
+      "price": 10.09,
+      "receivedAt": 1798005030557,
+      "discoveredAt": 1798005032106
+    },
+    "000573": {
+      "root": "7017fb683bc9204a878705b5ffc50b8c9bc3d310d7e980af5c0fbdb7c20084fd",
+      "originalRoot": "cc1e5fb1733d1b972addf4ce5be1529f76f53d9a10cea61e9697fdbf98f38711",
+      "rules": {
+        "radar/limit-observation": "live-signal-v3:complete:42e30be2c61a3b126300a9a75947b0caeed64228cefe6c7c49e9681ffc1cb5c6"
+      },
+      "originalVersion": "live-signal-v3:complete:47e22e1be69a1ff7ee9615c4c1e8eabb0fa4a59cce6287695a2c2a5facf2293c",
+      "originalFirst": 1798004444956,
+      "sameBatch": false,
+      "quoteAt": 1798005027000,
+      "price": 6.75,
+      "receivedAt": 1798005030557,
+      "discoveredAt": 1798005031967
+    }
+  },
+  "priorSha256": "bfb8ef1f186e5bf3df94e54c7633673f84c1f9ebe883cfcc8841ceb7c10dadeb",
+  "admittedAt": 1798005030943,
+  "pushCalls": 0,
+  "inputSha256": "52fedd2d81c68d52bdbcb5c6b0933b4824c4a9f1ec2954689dc7fe5820467964"
+}
