@@ -1,0 +1,933 @@
+{
+ "bd15844e": {
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "at": "2026-12-26T06:38:16.955Z",
+  "dailySha": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378",
+  "changesDisagree": 106,
+  "dates": [
+   "2026-08-17",
+   "2026-09-10",
+   "2026-10-14",
+   "2026-11-09",
+   "2026-12-03"
+  ],
+  "trialsHash": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2",
+  "dayChecks": 109,
+  "errors": [],
+  "legacyTrialArchiveCount": [
+   0
+  ],
+  "recovery": null,
+  "sameAuthority": false,
+  "closureCounts": {
+   "继承": 2,
+   "通过": 3,
+   "未通过": 2,
+   "部分完成": 17
+  },
+  "during": {
+   "50": 3.37,
+   "95": 3942.6,
+   "99": 3942.6,
+   "100": 3942.6
+  },
+  "requests": [
+   {
+    "label": "viewDenied",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:37:21.989+00:00",
+    "role": "view",
+    "http": 403,
+    "ms": 7.4,
+    "bytes": 331,
+    "digest": "bec9e73bb4a457bd76666701b9c752cb4c7d4d2ea10ed65311f8b04772467adb"
+   },
+   {
+    "label": "before",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:21.996+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 8.03,
+    "bytes": 9158,
+    "digest": "de4702f727a91a9b639487d756e01bc71f6b613e31baa2effb07516cb53912bd"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:22.257+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 6.12,
+    "bytes": 9156,
+    "digest": "71d0368e6158c8d8630b6761c41973a874666c1e23b2331fd433b397cff68583"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:22.513+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.37,
+    "bytes": 9156,
+    "digest": "a7b8fc8f9ba2ad502e3057aac74cc7a9034c0029f003dac80c0d41b96b23e46b"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:22.767+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.15,
+    "bytes": 9156,
+    "digest": "78dd7262adfeb02595d06a087637494c8b5baa684a1d6a4f40c62574626a20c5"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:23.020+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.13,
+    "bytes": 9156,
+    "digest": "26ab84b615ca1d44ce92ce05ecf9b8615e2b851603091669ce84ceb39fa348ee"
+   },
+   {
+    "label": "all",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:37:22.005+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 5153.8,
+    "bytes": 263518,
+    "digest": "ef2a8a90fd0e1cffb1eda25eeeee53f5e0c8791a42d9c7a2c8b6d10248d54698"
+   },
+   {
+    "label": "one",
+    "path": "/api/fayo/taskbook-verification?checkpoint=S6-K3",
+    "at": "2026-12-26T06:37:22.006+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 5185.62,
+    "bytes": 24461,
+    "digest": "11f309cc5ff493e7b0ec249277f6aee22e5c948c8cc3bfe007df83e5e89bdac8"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:23.274+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3942.6,
+    "bytes": 9176,
+    "digest": "8527932de97bccee48102e45a57a31c3a2cf9825270268cda7147130f956bd09"
+   },
+   {
+    "label": "summary",
+    "path": "/api/fayo/total-taskbook-closure",
+    "at": "2026-12-26T06:37:27.218+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 260.31,
+    "bytes": 26404,
+    "digest": "5daf05eb0832b367e1e53b1904dd6a8fc340003c1b12825f6ad682e302fd9ad0"
+   },
+   {
+    "label": "sameAfterEdit",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:37:27.479+00:00",
+    "role": "view",
+    "http": 403,
+    "ms": 1.61,
+    "bytes": 331,
+    "digest": "bec9e73bb4a457bd76666701b9c752cb4c7d4d2ea10ed65311f8b04772467adb"
+   },
+   {
+    "label": "noArchive",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:37:27.481+00:00",
+    "role": "edit",
+    "http": 500,
+    "ms": 2.2,
+    "bytes": 44,
+    "digest": "67dfbc993c428b83db4def52960097029110cf046ec724529a3dceabd8b4d532",
+    "dataReturned": false
+   },
+   {
+    "label": "absentViewer",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:37:27.483+00:00",
+    "role": "view",
+    "http": 500,
+    "ms": 0.89,
+    "bytes": 44,
+    "digest": "67dfbc993c428b83db4def52960097029110cf046ec724529a3dceabd8b4d532",
+    "dataReturned": false
+   }
+  ],
+  "roles": [
+   {
+    "originalSHA256": "2c2d461797c0f27af84aaec736041d6a7427e75c04c3ec2419d6d3b44ae63db5",
+    "at": "2026-12-26T06:37:10.822+00:00",
+    "mode": "cold",
+    "role": "edit",
+    "width": 390,
+    "entry": "/m",
+    "text": "规则观察记录仅编辑身份可读。未运行规则。",
+    "abnormal": [
+     [
+      "/api/abnormal-move",
+      200
+     ]
+    ],
+    "stateAfter": "edit"
+   },
+   {
+    "originalSHA256": "146c50adcd88429ce4f977ecaea571167804087aa1883062a70557b2ba2a8e5d",
+    "at": "2026-12-26T06:37:07.864+00:00",
+    "mode": "cold",
+    "role": "view",
+    "width": 390,
+    "entry": "/m",
+    "text": "规则观察记录仅编辑身份可读。未运行规则。",
+    "abnormal": [],
+    "stateAfter": "view"
+   },
+   {
+    "originalSHA256": "b98cbc8afaba0e8d5f13ca6c07d0e646ed8d14eda99eb68f079b8175d8a80a44",
+    "at": "2026-12-26T06:37:04.867+00:00",
+    "mode": "cold",
+    "role": "edit",
+    "width": 1440,
+    "entry": "/",
+    "text": "规则观察记录仅编辑身份可读。未运行规则。",
+    "abnormal": [
+     [
+      "/api/abnormal-move",
+      200
+     ]
+    ],
+    "stateAfter": "edit"
+   },
+   {
+    "originalSHA256": "007f344db0a45a533dbe5e930c095d131b426321f6eaf82ba391dd3857fa96cb",
+    "at": "2026-12-26T06:37:14.648+00:00",
+    "mode": "cold",
+    "role": "view",
+    "width": 1440,
+    "entry": "/",
+    "text": "规则观察记录仅编辑身份可读。未运行规则。",
+    "abnormal": [],
+    "stateAfter": "view"
+   }
+  ]
+ },
+ "33e7d725": {
+  "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "at": "2026-12-26T06:38:22.268Z",
+  "dailySha": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378",
+  "changesDisagree": 106,
+  "dates": [
+   "2026-08-17",
+   "2026-09-10",
+   "2026-10-14",
+   "2026-11-09",
+   "2026-12-03"
+  ],
+  "trialsHash": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2",
+  "dayChecks": 109,
+  "errors": [],
+  "legacyTrialArchiveCount": [
+   0
+  ],
+  "recovery": {
+   "dev": {
+    "scope": "isolated-offline-learning-restore-v1",
+    "checkpoint": "2026-10-27",
+    "head": "2026-12-25",
+    "records": 114,
+    "historicalTrials": 3,
+    "retainedTrials": 5,
+    "remainingTrials": 1,
+    "days": 109,
+    "bars": 9336
+   },
+   "own": {
+    "scope": "isolated-offline-learning-restore-v1",
+    "checkpoint": "2026-10-27",
+    "head": "2026-12-25",
+    "records": 114,
+    "historicalTrials": 3,
+    "retainedTrials": 5,
+    "remainingTrials": 1,
+    "days": 109,
+    "bars": 9336
+   },
+   "negative": {
+    "trial": true,
+    "stale": true,
+    "moved": true,
+    "missing": true,
+    "source": true,
+    "sameChild": true
+   },
+   "fromProtectedSources": {
+    "V6_BO/strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+    "V6_BO/strategies/extended-factor-pack.json": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+    "docs/validation/fayo-opensource-20261202/model-protocol.json": "dcef9ced738a4cf7bdea95bf6ea038e3638fde3722c3eec71cbdc2d9c16dd49f",
+    "V6_BO/src/core/factor-global-trial-budget.js": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3",
+    "V6_BO/src/core/learning-restore-proof.cjs": "dab95184461d4635a3d6b3eddce4bb552405d5b72ec8f319846511329717a33d",
+    "V6_BO/scripts/verify-1151-learning-restore.cjs": "8f96af375111dfb6080cccf430772d6331a07d55d92e9e2a81187b8c2b4be5b9",
+    "V6_BO/scripts/disaster-recovery.js": "9021547ef09edc6253e507b42f287e44a00ee6a544faa28939300c9917787a81"
+   },
+   "stored": [
+    {
+     "name": "market.json",
+     "size": 1966187,
+     "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+    },
+    {
+     "name": "factors.json",
+     "size": 3400,
+     "sha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6"
+    },
+    {
+     "name": "reports.json",
+     "size": 1100519,
+     "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+    },
+    {
+     "name": "trials.json",
+     "size": 67834,
+     "sha256": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2"
+    },
+    {
+     "name": "cohort.json",
+     "size": 132,
+     "sha256": "d42d8c636fdb0cda4cfbe69517933e7ad8d50a34eba0bc67eae107c6fbd65cce"
+    }
+   ]
+  },
+  "sameAuthority": true,
+  "closureCounts": {
+   "继承": 2,
+   "通过": 4,
+   "未通过": 2,
+   "部分完成": 16
+  },
+  "during": {
+   "50": 3.05,
+   "95": 4.17,
+   "99": 4.17,
+   "100": 4.17
+  },
+  "requests": [
+   {
+    "label": "viewDenied",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:36:56.347+00:00",
+    "role": "view",
+    "http": 403,
+    "ms": 5.18,
+    "bytes": 217,
+    "digest": "d138cf5be33cc3d3d48aaa9e2beb19b455b325c90adbe3fddf9471a06b8dbbaf"
+   },
+   {
+    "label": "before",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:56.352+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 4.33,
+    "bytes": 9158,
+    "digest": "71a836fd7de05edd1e277c0f8d76855f372bdf1a970c2d2aa8805a27aa6db852"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:56.608+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 4.17,
+    "bytes": 9156,
+    "digest": "c6fd2ec28dda13cb936cd298e49c7bb8e19f9c32a2e4f1be7e3f3f1b6c83535f"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:56.862+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.13,
+    "bytes": 9156,
+    "digest": "ea7ec5590a01c3cfd28e569fc3f5804490218ae984db17298d9284561bcf145c"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:57.116+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.12,
+    "bytes": 9156,
+    "digest": "67fbb46dd1020c9edbe45b3ccaf2a05134e5a55862a35b334232d08298776c30"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:57.369+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.32,
+    "bytes": 9156,
+    "digest": "2e023a23581d5712229a10f99e1387d48603f42f288911ad5940b16ba9f3b5fb"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:57.623+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.48,
+    "bytes": 9158,
+    "digest": "04fe4be02c24de6fb578dd3da1293f4cf219fd3fbce10286b56d77e30dae6df6"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:57.876+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 2.86,
+    "bytes": 9158,
+    "digest": "a20d2c145c278589f3daa97e816291672b06746b7828c817ef136144e1bec053"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:58.130+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.34,
+    "bytes": 9158,
+    "digest": "e54aef9627e38cc26c3db4a6d980ec4f1fa275f9cd5370a79504ecb4a82d6c4b"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:58.383+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.33,
+    "bytes": 9158,
+    "digest": "cb9de30839c6d96a8d4a3af8f5ab5b3ecd0c6d2e13c1c6b72fbe330f7b46e24f"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:58.637+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 2.88,
+    "bytes": 9176,
+    "digest": "6383eea3022f5688efcfb4eb1a5603923f9ee6c9663945973c0cc045924039c5"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:58.890+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 2.92,
+    "bytes": 9176,
+    "digest": "f2c573f40f8f4df9e4b53fd2bf3d65010e5f5f008f9d7aeaaf15b53bd03d8f70"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:59.144+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 2.85,
+    "bytes": 9176,
+    "digest": "c3a40559f7e64372c823d9ba897978202d8d03f3c8d0f11b03f59188d135ca9e"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:59.397+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.27,
+    "bytes": 9176,
+    "digest": "f5630c44b0fb6ec87a403b41c710a58a17e1c350659988a587df787023fa8b1a"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:59.651+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.01,
+    "bytes": 9176,
+    "digest": "cf73dd4b27c2e5e4bf86f1bbb1db808b99b95590e6fc0652fc7a16df36377777"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:36:59.904+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 2.93,
+    "bytes": 9176,
+    "digest": "c8bccdcd00a1af2fc045bc36e8aedf9084517e4e9348516d21b9ae8922dfda1d"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:00.157+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 2.5,
+    "bytes": 9176,
+    "digest": "0bd6dedc371a011dfc66dd2c7377c82c05a8c179126918e06d6aeabbd861086c"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:00.410+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.21,
+    "bytes": 9176,
+    "digest": "29def938e943e969d0852fe47bd73a6a7ea606bef6cb941bf6a1c87e21c13560"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:00.666+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 3.05,
+    "bytes": 9176,
+    "digest": "119d0504c34cc89d9b696641ad1e7cee47ccea170ef6e041bba32a653acfebab"
+   },
+   {
+    "label": "during",
+    "path": "/api/diag",
+    "at": "2026-12-26T06:37:00.919+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 2.6,
+    "bytes": 9176,
+    "digest": "949769bc977c17571f9f9cb1c8f5e9a29159aecdca2be4a53b693b0ff98e196f"
+   },
+   {
+    "label": "all",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:36:56.357+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 4726.27,
+    "bytes": 263332,
+    "digest": "f7dbd834e35be92c5c23a56565373d90ae775c473c937165f2237ae8b73e5618"
+   },
+   {
+    "label": "one",
+    "path": "/api/fayo/taskbook-verification?checkpoint=S6-K3",
+    "at": "2026-12-26T06:36:56.357+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 4728.57,
+    "bytes": 27321,
+    "digest": "0dfc26083da336a8fb7f534a677c729b3e04450c3d29b99f0ab8c9446f3e14e9"
+   },
+   {
+    "label": "summary",
+    "path": "/api/fayo/total-taskbook-closure",
+    "at": "2026-12-26T06:37:01.173+00:00",
+    "role": "edit",
+    "http": 200,
+    "ms": 208.05,
+    "bytes": 27456,
+    "digest": "35e8e44e4026d3c4b9eabe89083afddd33c055149535b1dc0653489f22af163c"
+   },
+   {
+    "label": "sameAfterEdit",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:37:01.382+00:00",
+    "role": "view",
+    "http": 403,
+    "ms": 1.46,
+    "bytes": 217,
+    "digest": "d138cf5be33cc3d3d48aaa9e2beb19b455b325c90adbe3fddf9471a06b8dbbaf"
+   },
+   {
+    "label": "noArchive",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:37:01.383+00:00",
+    "role": "edit",
+    "http": 503,
+    "ms": 1.3,
+    "bytes": 87,
+    "digest": "c39d94bc35e283b0f7062ef5e2833e9f7b10d48d23f66bcfaf61d6d5e682fcf8",
+    "dataReturned": false
+   },
+   {
+    "label": "absentViewer",
+    "path": "/api/fayo/total-taskbook-closure?section=acceptance",
+    "at": "2026-12-26T06:37:01.385+00:00",
+    "role": "view",
+    "http": 403,
+    "ms": 0.89,
+    "bytes": 217,
+    "digest": "d138cf5be33cc3d3d48aaa9e2beb19b455b325c90adbe3fddf9471a06b8dbbaf",
+    "dataReturned": false
+   }
+  ],
+  "roles": [
+   {
+    "originalSHA256": "826aac9d797afab968ca88a3378c337bc8d163a235e2e21bdc508259e916dbeb",
+    "at": "2026-12-26T06:37:37.220+00:00",
+    "mode": "retained",
+    "role": "edit",
+    "width": 1440,
+    "entry": "/",
+    "text": "没有可核对的收盘批次，未运行规则。",
+    "abnormal": [
+     [
+      "/api/abnormal-move",
+      200
+     ]
+    ],
+    "stateAfter": "edit"
+   },
+   {
+    "originalSHA256": "fe93b516dc3d3c2360f93001617cf3b7ba06c832924dae5d3ccb3ef60484c760",
+    "at": "2026-12-26T06:37:43.555+00:00",
+    "mode": "retained",
+    "role": "edit",
+    "width": 390,
+    "entry": "/m",
+    "text": "没有可核对的收盘批次，未运行规则。",
+    "abnormal": [
+     [
+      "/api/abnormal-move",
+      200
+     ]
+    ],
+    "stateAfter": "edit"
+   },
+   {
+    "originalSHA256": "3f89d711e8e3f96f6e549b33be697a56776641f174747702b8726f41d7c48767",
+    "at": "2026-12-26T06:37:47.649+00:00",
+    "mode": "retained",
+    "role": "view",
+    "width": 1440,
+    "entry": "/",
+    "text": "规则观察记录仅编辑身份可读。未运行规则。",
+    "abnormal": [],
+    "stateAfter": "view"
+   },
+   {
+    "originalSHA256": "ca2f5e1e9bf5d31e9d23a843cb05104ef9c187ba89977da2ed8cda43ea45d103",
+    "at": "2026-12-26T06:37:40.547+00:00",
+    "mode": "retained",
+    "role": "view",
+    "width": 390,
+    "entry": "/m",
+    "text": "规则观察记录仅编辑身份可读。未运行规则。",
+    "abnormal": [],
+    "stateAfter": "view"
+   },
+   {
+    "originalSHA256": "f5b8e8336797bff1d224c77819cd10eaf1d07a4a1bdcbf5b15fc85bdcb33247a",
+    "at": "2026-12-26T06:37:28.655+00:00",
+    "mode": "cold",
+    "role": "edit",
+    "width": 390,
+    "entry": "/m",
+    "text": "没有可核对的收盘批次，未运行规则。",
+    "abnormal": [
+     [
+      "/api/abnormal-move",
+      200
+     ]
+    ],
+    "stateAfter": "edit"
+   },
+   {
+    "originalSHA256": "663b1c65523f6a365e96ec888720cedd6fc838a31ecdf2442f8410dd790c43c7",
+    "at": "2026-12-26T06:37:25.427+00:00",
+    "mode": "cold",
+    "role": "view",
+    "width": 390,
+    "entry": "/m",
+    "text": "规则观察记录仅编辑身份可读。未运行规则。",
+    "abnormal": [],
+    "stateAfter": "view"
+   },
+   {
+    "originalSHA256": "f5e451ac4655b4ae1e9d002b549b5d00beb090cee7a46de03cfba25150ff0d9d",
+    "at": "2026-12-26T06:37:20.494+00:00",
+    "mode": "cold",
+    "role": "edit",
+    "width": 1440,
+    "entry": "/",
+    "text": "没有可核对的收盘批次，未运行规则。",
+    "abnormal": [
+     [
+      "/api/abnormal-move",
+      200
+     ]
+    ],
+    "stateAfter": "edit"
+   },
+   {
+    "originalSHA256": "3a01d03626c20fd3f181d2373e98a30418c7f8466de3965e972f9bc8d186fefb",
+    "at": "2026-12-26T06:37:32.464+00:00",
+    "mode": "cold",
+    "role": "view",
+    "width": 1440,
+    "entry": "/",
+    "text": "规则观察记录仅编辑身份可读。未运行规则。",
+    "abnormal": [],
+    "stateAfter": "view"
+   }
+  ],
+  "restored": {
+   "scope": "isolated-offline-learning-restore-v1",
+   "parent": 59281,
+   "before": {
+    "V6_BO/strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+    "V6_BO/strategies/extended-factor-pack.json": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+    "docs/validation/fayo-opensource-20261202/model-protocol.json": "dcef9ced738a4cf7bdea95bf6ea038e3638fde3722c3eec71cbdc2d9c16dd49f",
+    "V6_BO/src/core/factor-global-trial-budget.js": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3",
+    "V6_BO/src/core/learning-restore-proof.cjs": "dab95184461d4635a3d6b3eddce4bb552405d5b72ec8f319846511329717a33d",
+    "V6_BO/scripts/verify-1151-learning-restore.cjs": "8f96af375111dfb6080cccf430772d6331a07d55d92e9e2a81187b8c2b4be5b9",
+    "V6_BO/scripts/disaster-recovery.js": "9021547ef09edc6253e507b42f287e44a00ee6a544faa28939300c9917787a81"
+   },
+   "after": {
+    "V6_BO/strategies/public-research-factors.json": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+    "V6_BO/strategies/extended-factor-pack.json": "2b0859d98244678dbef202be1f0badbd8cec17c100c22a57bd52d823ec27703e",
+    "docs/validation/fayo-opensource-20261202/model-protocol.json": "dcef9ced738a4cf7bdea95bf6ea038e3638fde3722c3eec71cbdc2d9c16dd49f",
+    "V6_BO/src/core/factor-global-trial-budget.js": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3",
+    "V6_BO/src/core/learning-restore-proof.cjs": "dab95184461d4635a3d6b3eddce4bb552405d5b72ec8f319846511329717a33d",
+    "V6_BO/scripts/verify-1151-learning-restore.cjs": "8f96af375111dfb6080cccf430772d6331a07d55d92e9e2a81187b8c2b4be5b9",
+    "V6_BO/scripts/disaster-recovery.js": "9021547ef09edc6253e507b42f287e44a00ee6a544faa28939300c9917787a81"
+   },
+   "runs": [
+    {
+     "archive": {
+      "schema": 1,
+      "createdAt": "2026-12-26T06:35:26.507Z",
+      "files": [
+       {
+        "name": "market.json",
+        "size": 1966187,
+        "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+       },
+       {
+        "name": "factors.json",
+        "size": 3400,
+        "sha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6"
+       },
+       {
+        "name": "reports.json",
+        "size": 1100519,
+        "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+       },
+       {
+        "name": "trials.json",
+        "size": 67834,
+        "sha256": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2"
+       },
+       {
+        "name": "cohort.json",
+        "size": 132,
+        "sha256": "d42d8c636fdb0cda4cfbe69517933e7ad8d50a34eba0bc67eae107c6fbd65cce"
+       },
+       {
+        "name": "active.json",
+        "size": 10704,
+        "sha256": "305ed305155f4ad6bb687c03825c4523170dbaaf9de3eefde440d79c719e493c"
+       }
+      ]
+     },
+     "verified": true,
+     "restored": true,
+     "process": 59292,
+     "exitCode": 0,
+     "readback": {
+      "activeDay": "2026-10-27",
+      "activeVersion": "5307f4c79b89b45ff7a4619f3a6768ed53554ee167fc0e71de4826534cc61f63",
+      "headVersion": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+      "historicalBudget": {
+       "usedTrials": 3,
+       "remainingTrials": 3,
+       "allTimeTrialCount": 3,
+       "status": "budget-available",
+       "manifestDayCount": 346
+      },
+      "retainedBudget": {
+       "usedTrials": 5,
+       "remainingTrials": 1,
+       "allTimeTrialCount": 5,
+       "status": "budget-available",
+       "manifestDayCount": 389
+      },
+      "days": 109,
+      "records": 114,
+      "signals": 24,
+      "bars": 9336,
+      "files": [
+       {
+        "name": "market.json",
+        "size": 1966187,
+        "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+       },
+       {
+        "name": "factors.json",
+        "size": 3400,
+        "sha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6"
+       },
+       {
+        "name": "reports.json",
+        "size": 1100519,
+        "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+       },
+       {
+        "name": "trials.json",
+        "size": 67834,
+        "sha256": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2"
+       },
+       {
+        "name": "cohort.json",
+        "size": 132,
+        "sha256": "d42d8c636fdb0cda4cfbe69517933e7ad8d50a34eba0bc67eae107c6fbd65cce"
+       },
+       {
+        "name": "active.json",
+        "size": 10704,
+        "sha256": "305ed305155f4ad6bb687c03825c4523170dbaaf9de3eefde440d79c719e493c"
+       }
+      ]
+     }
+    },
+    {
+     "archive": {
+      "schema": 1,
+      "createdAt": "2026-12-26T06:35:26.834Z",
+      "files": [
+       {
+        "name": "market.json",
+        "size": 1966187,
+        "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+       },
+       {
+        "name": "factors.json",
+        "size": 3400,
+        "sha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6"
+       },
+       {
+        "name": "reports.json",
+        "size": 1100519,
+        "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+       },
+       {
+        "name": "trials.json",
+        "size": 67834,
+        "sha256": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2"
+       },
+       {
+        "name": "cohort.json",
+        "size": 132,
+        "sha256": "d42d8c636fdb0cda4cfbe69517933e7ad8d50a34eba0bc67eae107c6fbd65cce"
+       },
+       {
+        "name": "active.json",
+        "size": 10063,
+        "sha256": "ec312750bae5cca3b6ebbdf817886e1c1bf568f75ea9da41057b4046c7fb4498"
+       }
+      ]
+     },
+     "verified": true,
+     "restored": true,
+     "process": 59299,
+     "exitCode": 0,
+     "readback": {
+      "activeDay": "2026-12-25",
+      "activeVersion": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+      "headVersion": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+      "historicalBudget": {
+       "usedTrials": 5,
+       "remainingTrials": 1,
+       "allTimeTrialCount": 5,
+       "status": "budget-available",
+       "manifestDayCount": 389
+      },
+      "retainedBudget": {
+       "usedTrials": 5,
+       "remainingTrials": 1,
+       "allTimeTrialCount": 5,
+       "status": "budget-available",
+       "manifestDayCount": 389
+      },
+      "days": 109,
+      "records": 114,
+      "signals": 24,
+      "bars": 9336,
+      "files": [
+       {
+        "name": "market.json",
+        "size": 1966187,
+        "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+       },
+       {
+        "name": "factors.json",
+        "size": 3400,
+        "sha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6"
+       },
+       {
+        "name": "reports.json",
+        "size": 1100519,
+        "sha256": "e7ab089bf96d53da3144332c25c45745230ddfbd030c33223d031b7bfe904378"
+       },
+       {
+        "name": "trials.json",
+        "size": 67834,
+        "sha256": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2"
+       },
+       {
+        "name": "cohort.json",
+        "size": 132,
+        "sha256": "d42d8c636fdb0cda4cfbe69517933e7ad8d50a34eba0bc67eae107c6fbd65cce"
+       },
+       {
+        "name": "active.json",
+        "size": 10063,
+        "sha256": "ec312750bae5cca3b6ebbdf817886e1c1bf568f75ea9da41057b4046c7fb4498"
+       }
+      ]
+     }
+    }
+   ],
+   "damagedCopyRejected": true,
+   "ids": [
+    "S3-K2",
+    "S6-K3",
+    "SYS20",
+    "SYS39",
+    "REPORT09"
+   ],
+   "limitation": "Historical diagnostics only. Not a live trial, promotion, withdrawal, weight change or signoff."
+  },
+  "prefixCheck": {
+   "observedFiles": 2812,
+   "observedNative": 0,
+   "observedMatching": 13,
+   "observedBounded": 9,
+   "unexpectedDays": []
+  }
+ }
+}

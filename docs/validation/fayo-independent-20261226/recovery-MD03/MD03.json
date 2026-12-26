@@ -1,0 +1,1235 @@
+{
+ "utc": "2026-12-26T06:32:49.841Z",
+ "end": "2026-12-26T06:32:58.390Z",
+ "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+ "node": "v22.23.4",
+ "source": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+ "wire": [
+  {
+   "started": 1798266769850,
+   "transport": "child-process",
+   "spawn": 1798266769853,
+   "exitCode": 0,
+   "end": 1798266770916
+  },
+  {
+   "started": 1798266770924,
+   "transport": "child-process",
+   "spawn": 1798266770927,
+   "exitCode": 0,
+   "end": 1798266772079
+  },
+  {
+   "started": 1798266772115,
+   "transport": "child-process",
+   "spawn": 1798266772118,
+   "exitCode": 0,
+   "end": 1798266773202
+  },
+  {
+   "started": 1798266773209,
+   "transport": "child-process",
+   "spawn": 1798266773211,
+   "exitCode": 0,
+   "end": 1798266775148
+  },
+  {
+   "started": 1798266775156,
+   "transport": "child-process",
+   "spawn": 1798266775162,
+   "exitCode": 0,
+   "end": 1798266776741
+  },
+  {
+   "started": 1798266776746,
+   "transport": "child-process",
+   "spawn": 1798266776748,
+   "exitCode": 0,
+   "end": 1798266777077
+  },
+  {
+   "started": 1798266777082,
+   "transport": "child-process",
+   "spawn": 1798266777084,
+   "exitCode": 0,
+   "end": 1798266778387
+  }
+ ],
+ "attempts": [
+  {
+   "source": "eastmoney",
+   "kind": "down2026-12-23",
+   "at": "2026-12-26T06:32:49.846Z",
+   "end": "2026-12-26T06:32:50.920Z",
+   "parsedDigest": "130e3486886df5b2fcb171804a8960caa7a29f7e35ecc26df4bfe524dac7cb7e",
+   "wireIndex": 0,
+   "offset": 1798266769850,
+   "cooldownUntil": 0,
+   "circuit": {
+    "failureLimit": 3,
+    "lastFailureStatus": null,
+    "recoveryDelay": 30000,
+    "failures": 0,
+    "resumeAt": null,
+    "probing": false,
+    "openings": 0,
+    "recoveries": 0,
+    "refused": 0
+   },
+   "starts": {
+    "durationMs": 1091,
+    "complete": true,
+    "count": 1
+   },
+   "recent": {
+    "limit": 128,
+    "count": 1,
+    "completed": 1,
+    "completionPct": 100,
+    "transferSamples": 1,
+    "transferP95Ms": 1067,
+    "consecutiveFailures": 0,
+    "queueP95Ms": 2,
+    "transportP95Ms": 1069
+   },
+   "transport": {
+    "attempts": 1,
+    "responses": 1,
+    "completedTasks": 1,
+    "rejectedTasks": 0
+   },
+   "businessSuccessObserved": false,
+   "parsedRows": 24,
+   "dated": 20261225
+  },
+  {
+   "source": "tencent",
+   "kind": "TX-688001",
+   "at": "2026-12-26T06:32:50.921Z",
+   "end": "2026-12-26T06:32:52.109Z",
+   "parsedDigest": "a779b0c85f1e2c4c349b7b61c85260644b3bb1d8a6b53fa86372a7e3bc276fac",
+   "wireIndex": 1,
+   "offset": 1798266770924,
+   "cooldownUntil": 0,
+   "circuit": {
+    "failureLimit": 3,
+    "lastFailureStatus": null,
+    "recoveryDelay": 30000,
+    "failures": 0,
+    "resumeAt": null,
+    "probing": false,
+    "openings": 0,
+    "recoveries": 0,
+    "refused": 0
+   },
+   "starts": {
+    "durationMs": 2280,
+    "complete": true,
+    "count": 1
+   },
+   "recent": {
+    "limit": 128,
+    "count": 1,
+    "completed": 1,
+    "completionPct": 100,
+    "transferSamples": 1,
+    "transferP95Ms": 1156,
+    "consecutiveFailures": 0,
+    "queueP95Ms": 1,
+    "transportP95Ms": 1157
+   },
+   "transport": {
+    "attempts": 1,
+    "responses": 1,
+    "completedTasks": 1,
+    "rejectedTasks": 0
+   },
+   "businessSuccessObserved": false,
+   "parsedRows": 3,
+   "dated": null
+  },
+  {
+   "source": "sina",
+   "kind": "new_cbzz",
+   "at": "2026-12-26T06:32:52.113Z",
+   "end": "2026-12-26T06:32:53.205Z",
+   "parsedDigest": "b479cd2ad1518b213cf2d4b04e784d589c9c76e7bf7c96a2aca762f453a31f30",
+   "wireIndex": 2,
+   "offset": 1798266772115,
+   "cooldownUntil": 0,
+   "circuit": {
+    "failureLimit": 3,
+    "lastFailureStatus": null,
+    "recoveryDelay": 30000,
+    "failures": 0,
+    "resumeAt": null,
+    "probing": false,
+    "openings": 0,
+    "recoveries": 0,
+    "refused": 0
+   },
+   "starts": {
+    "durationMs": 3376,
+    "complete": true,
+    "count": 1
+   },
+   "recent": {
+    "limit": 128,
+    "count": 1,
+    "completed": 1,
+    "completionPct": 100,
+    "transferSamples": 1,
+    "transferP95Ms": 1088,
+    "consecutiveFailures": 0,
+    "queueP95Ms": 1,
+    "transportP95Ms": 1089
+   },
+   "transport": {
+    "attempts": 1,
+    "responses": 1,
+    "completedTasks": 1,
+    "rejectedTasks": 0
+   },
+   "businessSuccessObserved": false,
+   "parsedRows": 8,
+   "dated": null
+  },
+  {
+   "source": "ths",
+   "kind": "ths-688001",
+   "at": "2026-12-26T06:32:53.207Z",
+   "end": "2026-12-26T06:32:55.152Z",
+   "parsedDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "wireIndex": 3,
+   "offset": 1798266773208,
+   "cooldownUntil": 0,
+   "circuit": {
+    "failureLimit": 3,
+    "lastFailureStatus": 502,
+    "recoveryDelay": 30000,
+    "failures": 1,
+    "resumeAt": null,
+    "probing": false,
+    "openings": 0,
+    "recoveries": 0,
+    "refused": 0
+   },
+   "starts": {
+    "durationMs": 5324,
+    "complete": true,
+    "count": 1
+   },
+   "recent": {
+    "limit": 128,
+    "count": 1,
+    "completed": 0,
+    "completionPct": 0,
+    "transferSamples": 1,
+    "transferP95Ms": 1940,
+    "consecutiveFailures": 1,
+    "queueP95Ms": 1,
+    "transportP95Ms": 1944
+   },
+   "transport": {
+    "attempts": 1,
+    "responses": 1,
+    "completedTasks": 0,
+    "rejectedTasks": 1
+   },
+   "businessSuccessObserved": false,
+   "parsedRows": null,
+   "dated": null
+  },
+  {
+   "source": "eastmoney",
+   "kind": "down2026-12-24",
+   "at": "2026-12-26T06:32:55.154Z",
+   "end": "2026-12-26T06:32:56.742Z",
+   "parsedDigest": "8c1831ea9719e5632ec2b798e053de73e42d0081cc927f5c0f30d5dc468cd246",
+   "wireIndex": 4,
+   "offset": 1798266775156,
+   "cooldownUntil": 0,
+   "circuit": {
+    "failureLimit": 3,
+    "lastFailureStatus": null,
+    "recoveryDelay": 30000,
+    "failures": 0,
+    "resumeAt": null,
+    "probing": false,
+    "openings": 0,
+    "recoveries": 0,
+    "refused": 0
+   },
+   "starts": {
+    "durationMs": 6913,
+    "complete": true,
+    "count": 2
+   },
+   "recent": {
+    "limit": 128,
+    "count": 2,
+    "completed": 2,
+    "completionPct": 100,
+    "transferSamples": 2,
+    "transferP95Ms": 1586,
+    "consecutiveFailures": 0,
+    "queueP95Ms": 2,
+    "transportP95Ms": 1586
+   },
+   "transport": {
+    "attempts": 2,
+    "responses": 2,
+    "completedTasks": 2,
+    "rejectedTasks": 0
+   },
+   "businessSuccessObserved": false,
+   "parsedRows": 14,
+   "dated": 20261225
+  },
+  {
+   "source": "tencent",
+   "kind": "TX-688002",
+   "at": "2026-12-26T06:32:56.744Z",
+   "end": "2026-12-26T06:32:57.079Z",
+   "parsedDigest": "6c3a03959635f73645a42e2831b8afbe35e6a10fc62f1df63d85e2d1cadbe258",
+   "wireIndex": 5,
+   "offset": 1798266776746,
+   "cooldownUntil": 0,
+   "circuit": {
+    "failureLimit": 3,
+    "lastFailureStatus": null,
+    "recoveryDelay": 30000,
+    "failures": 0,
+    "resumeAt": null,
+    "probing": false,
+    "openings": 0,
+    "recoveries": 0,
+    "refused": 0
+   },
+   "starts": {
+    "durationMs": 7250,
+    "complete": true,
+    "count": 2
+   },
+   "recent": {
+    "limit": 128,
+    "count": 2,
+    "completed": 2,
+    "completionPct": 100,
+    "transferSamples": 2,
+    "transferP95Ms": 1156,
+    "consecutiveFailures": 0,
+    "queueP95Ms": 1,
+    "transportP95Ms": 1157
+   },
+   "transport": {
+    "attempts": 2,
+    "responses": 2,
+    "completedTasks": 2,
+    "rejectedTasks": 0
+   },
+   "businessSuccessObserved": false,
+   "parsedRows": 3,
+   "dated": null
+  },
+  {
+   "source": "sina",
+   "kind": "new_glql",
+   "at": "2026-12-26T06:32:57.080Z",
+   "end": "2026-12-26T06:32:58.388Z",
+   "parsedDigest": "3bae310b20a3703fe26657641285480ec39545a27e21242d1a042242cea5d6d5",
+   "wireIndex": 6,
+   "offset": 1798266777082,
+   "cooldownUntil": 0,
+   "circuit": {
+    "failureLimit": 3,
+    "lastFailureStatus": null,
+    "recoveryDelay": 30000,
+    "failures": 0,
+    "resumeAt": null,
+    "probing": false,
+    "openings": 0,
+    "recoveries": 0,
+    "refused": 0
+   },
+   "starts": {
+    "durationMs": 8559,
+    "complete": true,
+    "count": 2
+   },
+   "recent": {
+    "limit": 128,
+    "count": 2,
+    "completed": 2,
+    "completionPct": 100,
+    "transferSamples": 2,
+    "transferP95Ms": 1305,
+    "consecutiveFailures": 0,
+    "queueP95Ms": 1,
+    "transportP95Ms": 1306
+   },
+   "transport": {
+    "attempts": 2,
+    "responses": 2,
+    "completedTasks": 2,
+    "rejectedTasks": 0
+   },
+   "businessSuccessObserved": false,
+   "parsedRows": 20,
+   "dated": null
+  }
+ ],
+ "recalc": [
+  {
+   "来源": "eastmoney",
+   "用途": "down2026-12-23",
+   "发起": "1798266769850",
+   "结束": "1798266770916",
+   "原记录起始": "1798266769850",
+   "时差毫秒": "0",
+   "隔上次毫秒": "",
+   "进程返回": "0",
+   "原测失败HTTP": "",
+   "冷却截止": "0",
+   "恢复探测": "",
+   "累计实发": "1",
+   "累计完成": "1",
+   "原诊断完成百分数": "100",
+   "独算百分数": "100.0",
+   "连续失败": "0",
+   "业务边界": "请求日期和回包 qdate 不等，传输完成但不作所请求日的原证",
+   "解析结果SHA256": "130e3486886df5b2fcb171804a8960caa7a29f7e35ecc26df4bfe524dac7cb7e"
+  },
+  {
+   "来源": "tencent",
+   "用途": "TX-688001",
+   "发起": "1798266770924",
+   "结束": "1798266772079",
+   "原记录起始": "1798266770924",
+   "时差毫秒": "0",
+   "隔上次毫秒": "",
+   "进程返回": "0",
+   "原测失败HTTP": "",
+   "冷却截止": "0",
+   "恢复探测": "",
+   "累计实发": "1",
+   "累计完成": "1",
+   "原诊断完成百分数": "100",
+   "独算百分数": "100.0",
+   "连续失败": "0",
+   "业务边界": "三股原时钟均为上个交易日，不给予即时资格",
+   "解析结果SHA256": "a779b0c85f1e2c4c349b7b61c85260644b3bb1d8a6b53fa86372a7e3bc276fac"
+  },
+  {
+   "来源": "sina",
+   "用途": "new_cbzz",
+   "发起": "1798266772115",
+   "结束": "1798266773202",
+   "原记录起始": "1798266772115",
+   "时差毫秒": "0",
+   "隔上次毫秒": "",
+   "进程返回": "0",
+   "原测失败HTTP": "",
+   "冷却截止": "0",
+   "恢复探测": "",
+   "累计实发": "1",
+   "累计完成": "1",
+   "原诊断完成百分数": "100",
+   "独算百分数": "100.0",
+   "连续失败": "0",
+   "业务边界": "板块成员没有源日期",
+   "解析结果SHA256": "b479cd2ad1518b213cf2d4b04e784d589c9c76e7bf7c96a2aca762f453a31f30"
+  },
+  {
+   "来源": "ths",
+   "用途": "ths-688001",
+   "发起": "1798266773209",
+   "结束": "1798266775148",
+   "原记录起始": "1798266773208",
+   "时差毫秒": "1",
+   "隔上次毫秒": "",
+   "进程返回": "0",
+   "原测失败HTTP": "502",
+   "冷却截止": "0",
+   "恢复探测": "",
+   "累计实发": "1",
+   "累计完成": "0",
+   "原诊断完成百分数": "0",
+   "独算百分数": "0.0",
+   "连续失败": "1",
+   "业务边界": "原诊断记录 502，返回 null，本次没有继续发起该源请求",
+   "解析结果SHA256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  {
+   "来源": "eastmoney",
+   "用途": "down2026-12-24",
+   "发起": "1798266775156",
+   "结束": "1798266776741",
+   "原记录起始": "1798266775156",
+   "时差毫秒": "0",
+   "隔上次毫秒": "5306",
+   "进程返回": "0",
+   "原测失败HTTP": "",
+   "冷却截止": "0",
+   "恢复探测": "",
+   "累计实发": "2",
+   "累计完成": "2",
+   "原诊断完成百分数": "100",
+   "独算百分数": "100.0",
+   "连续失败": "0",
+   "业务边界": "请求日期和回包 qdate 不等，传输完成但不作所请求日的原证",
+   "解析结果SHA256": "8c1831ea9719e5632ec2b798e053de73e42d0081cc927f5c0f30d5dc468cd246"
+  },
+  {
+   "来源": "tencent",
+   "用途": "TX-688002",
+   "发起": "1798266776746",
+   "结束": "1798266777077",
+   "原记录起始": "1798266776746",
+   "时差毫秒": "0",
+   "隔上次毫秒": "5822",
+   "进程返回": "0",
+   "原测失败HTTP": "",
+   "冷却截止": "0",
+   "恢复探测": "",
+   "累计实发": "2",
+   "累计完成": "2",
+   "原诊断完成百分数": "100",
+   "独算百分数": "100.0",
+   "连续失败": "0",
+   "业务边界": "三股原时钟均为上个交易日，不给予即时资格",
+   "解析结果SHA256": "6c3a03959635f73645a42e2831b8afbe35e6a10fc62f1df63d85e2d1cadbe258"
+  },
+  {
+   "来源": "sina",
+   "用途": "new_glql",
+   "发起": "1798266777082",
+   "结束": "1798266778387",
+   "原记录起始": "1798266777082",
+   "时差毫秒": "0",
+   "隔上次毫秒": "4967",
+   "进程返回": "0",
+   "原测失败HTTP": "",
+   "冷却截止": "0",
+   "恢复探测": "",
+   "累计实发": "2",
+   "累计完成": "2",
+   "原诊断完成百分数": "100",
+   "独算百分数": "100.0",
+   "连续失败": "0",
+   "业务边界": "板块成员没有源日期",
+   "解析结果SHA256": "3bae310b20a3703fe26657641285480ec39545a27e21242d1a042242cea5d6d5"
+  }
+ ],
+ "otherWindows": [
+  {
+   "index": "1",
+   "family": "eastmoney",
+   "use": "down",
+   "at": "2026-12-26T06:28:01.269Z",
+   "startMs": "1798266481272",
+   "observedUTC": "2026-12-26T06:28:02.520Z",
+   "requestMs": "1248",
+   "windowMs": "1273",
+   "invocations": "1",
+   "recent": "1",
+   "completed": "1",
+   "pct": "100",
+   "failures": "0",
+   "queueP95": "2",
+   "transferP95": "1246",
+   "transport": "curl",
+   "observer": "original counters, HTTP listener did not see curl",
+   "sha256": "3943030ff21c5f07ab9620687b53437e57475291308f521eb9790d6d200f29b0",
+   "count": "66"
+  },
+  {
+   "index": "1",
+   "family": "tencent",
+   "use": "TX-000795",
+   "at": "2026-12-26T06:28:02.522Z",
+   "startMs": "1798266482525",
+   "observedUTC": "2026-12-26T06:28:03.514Z",
+   "requestMs": "989",
+   "windowMs": "2268",
+   "invocations": "1",
+   "recent": "1",
+   "completed": "1",
+   "pct": "100",
+   "failures": "0",
+   "queueP95": "2",
+   "transferP95": "951",
+   "transport": "curl",
+   "observer": "original counters, HTTP listener did not see curl",
+   "sha256": "7bfa3c698181734e0474b1fb283b3215a00d206f6c0cf06ed4d97805a91765ff",
+   "count": "3"
+  },
+  {
+   "index": "1",
+   "family": "sina",
+   "use": "new_fdc",
+   "at": "2026-12-26T06:28:03.519Z",
+   "startMs": "1798266483521",
+   "observedUTC": "2026-12-26T06:28:04.873Z",
+   "requestMs": "1352",
+   "windowMs": "3627",
+   "invocations": "1",
+   "recent": "1",
+   "completed": "1",
+   "pct": "100",
+   "failures": "0",
+   "queueP95": "1",
+   "transferP95": "1350",
+   "transport": "curl",
+   "observer": "original counters, HTTP listener did not see curl",
+   "sha256": "2c02357945a91fad1030676a163a4650715a16582c97ed12dd3b007a558b940c",
+   "count": "100"
+  },
+  {
+   "index": "1",
+   "family": "ths",
+   "use": "ths-000795",
+   "at": "2026-12-26T06:28:04.876Z",
+   "startMs": "1798266484880",
+   "observedUTC": "2026-12-26T06:28:07.031Z",
+   "requestMs": "2151",
+   "windowMs": "5784",
+   "invocations": "1",
+   "recent": "1",
+   "completed": "1",
+   "pct": "100",
+   "failures": "0",
+   "queueP95": "4",
+   "transferP95": "2147",
+   "transport": "curl",
+   "observer": "original counters, HTTP listener did not see curl",
+   "sha256": "54d928ab85b3ef87803a1170c8c1394f0ee40382a8d6df8c768d42f0530ba03e",
+   "count": "100"
+  },
+  {
+   "index": "2",
+   "family": "eastmoney",
+   "use": "previous",
+   "at": "2026-12-26T06:28:24.520Z",
+   "startMs": "1798266504523",
+   "observedUTC": "2026-12-26T06:28:25.162Z",
+   "requestMs": "639",
+   "windowMs": "673",
+   "invocations": "1",
+   "recent": "1",
+   "completed": "1",
+   "pct": "100",
+   "failures": "0",
+   "queueP95": "2",
+   "transferP95": "638",
+   "transport": "curl",
+   "observer": "process lifecycle + original counters",
+   "sha256": "63fc93b87ffc1a78f620583b5d0eaed66301d1039a93ede1629442c2dedb0143",
+   "count": "62"
+  },
+  {
+   "index": "2",
+   "family": "tencent",
+   "use": "TX-605179",
+   "at": "2026-12-26T06:28:25.164Z",
+   "startMs": "1798266505166",
+   "observedUTC": "2026-12-26T06:28:25.949Z",
+   "requestMs": "783",
+   "windowMs": "1460",
+   "invocations": "1",
+   "recent": "1",
+   "completed": "1",
+   "pct": "100",
+   "failures": "0",
+   "queueP95": "1",
+   "transferP95": "757",
+   "transport": "curl",
+   "observer": "process lifecycle + original counters",
+   "sha256": "269bcb326f87c209fc76e84fdb628b144feea7c28b3e4650ceb6197d71bb20aa",
+   "count": "2"
+  },
+  {
+   "index": "2",
+   "family": "sina",
+   "use": "new_jrhy",
+   "at": "2026-12-26T06:28:25.951Z",
+   "startMs": "1798266505953",
+   "observedUTC": "2026-12-26T06:28:27.164Z",
+   "requestMs": "1211",
+   "windowMs": "2675",
+   "invocations": "1",
+   "recent": "1",
+   "completed": "1",
+   "pct": "100",
+   "failures": "0",
+   "queueP95": "1",
+   "transferP95": "1209",
+   "transport": "curl",
+   "observer": "process lifecycle + original counters",
+   "sha256": "cc7faa9553bb032f3d51feb50e4213816c4bf7b8ecb67f554cd7c2824bc8f909",
+   "count": "51"
+  },
+  {
+   "index": "2",
+   "family": "ths",
+   "use": "ths-605179",
+   "at": "2026-12-26T06:28:27.166Z",
+   "startMs": "1798266507167",
+   "observedUTC": "2026-12-26T06:28:28.313Z",
+   "requestMs": "1146",
+   "windowMs": "3824",
+   "invocations": "1",
+   "recent": "1",
+   "completed": "1",
+   "pct": "100",
+   "failures": "0",
+   "queueP95": "1",
+   "transferP95": "1141",
+   "transport": "curl",
+   "observer": "process lifecycle + original counters",
+   "sha256": "0ee396533786d8bbac1c691db67f6385322691320c9f69d2e4e7554751556526",
+   "count": "100"
+  }
+ ],
+ "offline": {
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "start": "2026-12-26T06:31:58.978Z",
+  "scope": "Linux private net namespace, synthetic status only. Supplier HTTP requests 0. Governor instance and em.backoffStats() from checkout.",
+  "runs": {
+   "eastmoney": [
+    {
+     "submit": 1798266718979,
+     "status": 200,
+     "begin": 1798266718980,
+     "end": 1798266718980,
+     "ok": true,
+     "cut": 1798266718993,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 28,
+      "complete": true,
+      "count": 1
+     },
+     "actual": {
+      "limit": 128,
+      "count": 1,
+      "completed": 1,
+      "completionPct": 100,
+      "transferSamples": 1,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 2,
+      "transportP95Ms": 6
+     },
+     "independent": {
+      "count": 1,
+      "completed": 1,
+      "completionPct": 100,
+      "consecutiveFailures": 0
+     }
+    },
+    {
+     "submit": 1798266718993,
+     "status": 503,
+     "begin": 1798266719985,
+     "end": 1798266719985,
+     "ok": false,
+     "error": "simulated",
+     "cut": 1798266719991,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 1026,
+      "complete": true,
+      "count": 2
+     },
+     "actual": {
+      "limit": 128,
+      "count": 2,
+      "completed": 1,
+      "completionPct": 50,
+      "transferSamples": 2,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 1,
+      "queueP95Ms": 992,
+      "transportP95Ms": 6
+     },
+     "independent": {
+      "count": 2,
+      "completed": 1,
+      "completionPct": 50,
+      "consecutiveFailures": 1
+     },
+     "interval": 1005
+    },
+    {
+     "submit": 1798266719991,
+     "status": 503,
+     "begin": 1798266720987,
+     "end": 1798266720987,
+     "ok": false,
+     "error": "simulated",
+     "cut": 1798266720993,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 2028,
+      "complete": true,
+      "count": 3
+     },
+     "actual": {
+      "limit": 128,
+      "count": 3,
+      "completed": 1,
+      "completionPct": 33.33,
+      "transferSamples": 3,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 2,
+      "queueP95Ms": 997,
+      "transportP95Ms": 6
+     },
+     "independent": {
+      "count": 3,
+      "completed": 1,
+      "completionPct": 33.33,
+      "consecutiveFailures": 2
+     },
+     "interval": 1002
+    },
+    {
+     "submit": 1798266720994,
+     "status": 200,
+     "begin": 1798266721989,
+     "end": 1798266721989,
+     "ok": true,
+     "cut": 1798266721996,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 3030,
+      "complete": true,
+      "count": 4
+     },
+     "actual": {
+      "limit": 128,
+      "count": 4,
+      "completed": 2,
+      "completionPct": 50,
+      "transferSamples": 4,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 997,
+      "transportP95Ms": 6
+     },
+     "independent": {
+      "count": 4,
+      "completed": 2,
+      "completionPct": 50,
+      "consecutiveFailures": 0
+     },
+     "interval": 1002
+    }
+   ],
+   "tencent": [
+    {
+     "submit": 1798266718982,
+     "status": 200,
+     "begin": 1798266718982,
+     "end": 1798266718982,
+     "ok": true,
+     "cut": 1798266718994,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 29,
+      "complete": true,
+      "count": 1
+     },
+     "actual": {
+      "limit": 128,
+      "count": 1,
+      "completed": 1,
+      "completionPct": 100,
+      "transferSamples": 1,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 1,
+      "transportP95Ms": 5
+     },
+     "independent": {
+      "count": 1,
+      "completed": 1,
+      "completionPct": 100,
+      "consecutiveFailures": 0
+     }
+    },
+    {
+     "submit": 1798266718994,
+     "status": 200,
+     "begin": 1798266719991,
+     "end": 1798266719991,
+     "ok": true,
+     "cut": 1798266719993,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 1028,
+      "complete": true,
+      "count": 2
+     },
+     "actual": {
+      "limit": 128,
+      "count": 2,
+      "completed": 2,
+      "completionPct": 100,
+      "transferSamples": 2,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 998,
+      "transportP95Ms": 5
+     },
+     "independent": {
+      "count": 2,
+      "completed": 2,
+      "completionPct": 100,
+      "consecutiveFailures": 0
+     },
+     "interval": 1009
+    },
+    {
+     "submit": 1798266719993,
+     "status": 503,
+     "begin": 1798266720995,
+     "end": 1798266720995,
+     "ok": false,
+     "error": "simulated",
+     "cut": 1798266720999,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 2034,
+      "complete": true,
+      "count": 3
+     },
+     "actual": {
+      "limit": 128,
+      "count": 3,
+      "completed": 2,
+      "completionPct": 66.67,
+      "transferSamples": 3,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 1,
+      "queueP95Ms": 1003,
+      "transportP95Ms": 5
+     },
+     "independent": {
+      "count": 3,
+      "completed": 2,
+      "completionPct": 66.67,
+      "consecutiveFailures": 1
+     },
+     "interval": 1004
+    },
+    {
+     "submit": 1798266720999,
+     "status": 200,
+     "begin": 1798266721996,
+     "end": 1798266721996,
+     "ok": true,
+     "cut": 1798266722001,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 3036,
+      "complete": true,
+      "count": 4
+     },
+     "actual": {
+      "limit": 128,
+      "count": 4,
+      "completed": 3,
+      "completionPct": 75,
+      "transferSamples": 4,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 1003,
+      "transportP95Ms": 5
+     },
+     "independent": {
+      "count": 4,
+      "completed": 3,
+      "completionPct": 75,
+      "consecutiveFailures": 0
+     },
+     "interval": 1001
+    }
+   ],
+   "sina": [
+    {
+     "submit": 1798266718983,
+     "status": 503,
+     "begin": 1798266718983,
+     "end": 1798266718983,
+     "ok": false,
+     "error": "simulated",
+     "cut": 1798266718995,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 30,
+      "complete": true,
+      "count": 1
+     },
+     "actual": {
+      "limit": 128,
+      "count": 1,
+      "completed": 0,
+      "completionPct": 0,
+      "transferSamples": 1,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 1,
+      "queueP95Ms": 1,
+      "transportP95Ms": 7
+     },
+     "independent": {
+      "count": 1,
+      "completed": 0,
+      "completionPct": 0,
+      "consecutiveFailures": 1
+     }
+    },
+    {
+     "submit": 1798266718995,
+     "status": 200,
+     "begin": 1798266719993,
+     "end": 1798266719993,
+     "ok": true,
+     "cut": 1798266719997,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 1033,
+      "complete": true,
+      "count": 2
+     },
+     "actual": {
+      "limit": 128,
+      "count": 2,
+      "completed": 1,
+      "completionPct": 50,
+      "transferSamples": 2,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 999,
+      "transportP95Ms": 7
+     },
+     "independent": {
+      "count": 2,
+      "completed": 1,
+      "completionPct": 50,
+      "consecutiveFailures": 0
+     },
+     "interval": 1010
+    },
+    {
+     "submit": 1798266719997,
+     "status": 200,
+     "begin": 1798266720999,
+     "end": 1798266720999,
+     "ok": true,
+     "cut": 1798266721001,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 2036,
+      "complete": true,
+      "count": 3
+     },
+     "actual": {
+      "limit": 128,
+      "count": 3,
+      "completed": 2,
+      "completionPct": 66.67,
+      "transferSamples": 3,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 1002,
+      "transportP95Ms": 7
+     },
+     "independent": {
+      "count": 3,
+      "completed": 2,
+      "completionPct": 66.67,
+      "consecutiveFailures": 0
+     },
+     "interval": 1006
+    },
+    {
+     "submit": 1798266721001,
+     "status": 503,
+     "begin": 1798266722002,
+     "end": 1798266722002,
+     "ok": false,
+     "error": "simulated",
+     "cut": 1798266722005,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 3041,
+      "complete": true,
+      "count": 4
+     },
+     "actual": {
+      "limit": 128,
+      "count": 4,
+      "completed": 2,
+      "completionPct": 50,
+      "transferSamples": 4,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 1,
+      "queueP95Ms": 1002,
+      "transportP95Ms": 7
+     },
+     "independent": {
+      "count": 4,
+      "completed": 2,
+      "completionPct": 50,
+      "consecutiveFailures": 1
+     },
+     "interval": 1003
+    }
+   ],
+   "ths": [
+    {
+     "submit": 1798266718984,
+     "status": 200,
+     "begin": 1798266718984,
+     "end": 1798266718984,
+     "ok": true,
+     "cut": 1798266718995,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 31,
+      "complete": true,
+      "count": 1
+     },
+     "actual": {
+      "limit": 128,
+      "count": 1,
+      "completed": 1,
+      "completionPct": 100,
+      "transferSamples": 1,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 1,
+      "transportP95Ms": 6
+     },
+     "independent": {
+      "count": 1,
+      "completed": 1,
+      "completionPct": 100,
+      "consecutiveFailures": 0
+     }
+    },
+    {
+     "submit": 1798266718995,
+     "status": 503,
+     "begin": 1798266719998,
+     "end": 1798266719998,
+     "ok": false,
+     "error": "simulated",
+     "cut": 1798266720002,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 1038,
+      "complete": true,
+      "count": 2
+     },
+     "actual": {
+      "limit": 128,
+      "count": 2,
+      "completed": 1,
+      "completionPct": 50,
+      "transferSamples": 2,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 1,
+      "queueP95Ms": 1003,
+      "transportP95Ms": 6
+     },
+     "independent": {
+      "count": 2,
+      "completed": 1,
+      "completionPct": 50,
+      "consecutiveFailures": 1
+     },
+     "interval": 1014
+    },
+    {
+     "submit": 1798266720002,
+     "status": 200,
+     "begin": 1798266721001,
+     "end": 1798266721001,
+     "ok": true,
+     "cut": 1798266721006,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 2042,
+      "complete": true,
+      "count": 3
+     },
+     "actual": {
+      "limit": 128,
+      "count": 3,
+      "completed": 2,
+      "completionPct": 66.67,
+      "transferSamples": 3,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 1003,
+      "transportP95Ms": 6
+     },
+     "independent": {
+      "count": 3,
+      "completed": 2,
+      "completionPct": 66.67,
+      "consecutiveFailures": 0
+     },
+     "interval": 1003
+    },
+    {
+     "submit": 1798266721006,
+     "status": 200,
+     "begin": 1798266722006,
+     "end": 1798266722006,
+     "ok": true,
+     "cut": 1798266722007,
+     "cooldownUntil": 0,
+     "seen": {
+      "durationMs": 3043,
+      "complete": true,
+      "count": 4
+     },
+     "actual": {
+      "limit": 128,
+      "count": 4,
+      "completed": 3,
+      "completionPct": 75,
+      "transferSamples": 4,
+      "transferP95Ms": 1,
+      "consecutiveFailures": 0,
+      "queueP95Ms": 1003,
+      "transportP95Ms": 6
+     },
+     "independent": {
+      "count": 4,
+      "completed": 3,
+      "completionPct": 75,
+      "consecutiveFailures": 0
+     },
+     "interval": 1005
+    }
+   ]
+  },
+  "end": "2026-12-26T06:32:02.007Z",
+  "fail": []
+ },
+ "originalSHA256": {
+  "chain/window-bd15844e.json": "49400eadb6be06fda3dc79f4ac357950eea71968ad34259378f1680203ee71d6",
+  "chain/rates-bd15844e.json": "2396bccb2e1bcb579677b6aab9329c47a167da7f09ec74687474856f5a7c77ab",
+  "chain/transport-check.json": "d68a9c983993be4deb35b6427dbc43b1c222ba0d2b2de77708b506eda175a192",
+  "chain/window.cjs": "c071e008a90b2ff134e85d4d4ce94455e90441d9df2823a59e01d6ed1617bfb1",
+  "chain/transport.cjs": "94f963ceec5fb1fc86efd47dd7295f8b3d1fb337e343d86d7193738356b37034",
+  "chain/transport2.cjs": "94640e9190610a58c3450d0e9cbd66301693e2baa2ddc10f9d851593ab266386",
+  "chain/window.csv": "b8333f0032613a2df9fbaca9313734fb8dd5bf277fc6a317a30eeaf36c4273a9"
+ },
+ "MD03": "bd15844e 原 em.js，12/26 14:32:49.841 起同一进程 8549 毫秒内独立观测 7 次启动与结束，和原记录差 0–1 毫秒。东财、腾讯、新浪各 2/2、连续失败 0，同花顺 0/1、实收 502 后连续失败 1，不再重试。另两轮各四源 1/1、原 12/22 窗东财最近 19/87（连续失败 28）、腾讯 125/128（0）。16 个隔离序列点逐次复算一致。仅核四个原监控源传输频率、完成率和连续失败，不推算每分钟或业务成功。授权、共享锁恢复、时效各自另核。"
+}

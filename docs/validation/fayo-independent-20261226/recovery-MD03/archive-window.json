@@ -1,0 +1,132 @@
+{
+ "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+ "at": "2026-12-26T06:39:50.348Z",
+ "input": "0d2b55eb4d3a85294d77a00590153c0c9f73701966ff3e819fc58198359ac9d2",
+ "count": 114,
+ "exercise": "Replay of 114 actual diagnostic outputs in temporary native archive layout. Not a live trial registry. No consumer writes or production changes.",
+ "cases": [
+  {
+   "condition": "source copy, no added receipts",
+   "docs": 2812,
+   "files": 0,
+   "inputs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "scan": 8,
+   "found": 0,
+   "latest": {
+    "engine": "V6_BO/src/core/factor-global-trial-budget.js",
+    "status": "budget-available",
+    "usedTrials": 0,
+    "remainingTrials": 6,
+    "maxTrials": 6,
+    "windowDays": 90,
+    "windowStartDay": "2026-08-14",
+    "asOfDay": "2026-12-25",
+    "allTimeTrialCount": 0,
+    "archiveEvidence": "empty-input",
+    "independenceCertified": false,
+    "persistentArchives": 0,
+    "emptyTrialRecordsNotCountedAsShadowTrialDays": true
+   },
+   "history": {
+    "engine": "V6_BO/src/core/factor-global-trial-budget.js",
+    "status": "budget-available",
+    "usedTrials": 0,
+    "remainingTrials": 6,
+    "maxTrials": 6,
+    "windowDays": 90,
+    "windowStartDay": "2026-08-14",
+    "asOfDay": "2026-12-25",
+    "allTimeTrialCount": 0,
+    "archiveEvidence": "empty-input",
+    "independenceCertified": false,
+    "persistentArchives": 0,
+    "emptyTrialRecordsNotCountedAsShadowTrialDays": true
+   },
+   "used": []
+  },
+  {
+   "condition": "same generated reports, zzz-trial",
+   "docs": 2926,
+   "files": 114,
+   "inputs": "d49edf2089bf53eb27c08ba8685d7fff7c1d5eeee8d7634b50025e4ceef91499",
+   "scan": 8,
+   "found": 0,
+   "latest": {
+    "engine": "V6_BO/src/core/factor-global-trial-budget.js",
+    "status": "budget-available",
+    "usedTrials": 0,
+    "remainingTrials": 6,
+    "maxTrials": 6,
+    "windowDays": 90,
+    "windowStartDay": "2026-08-14",
+    "asOfDay": "2026-12-25",
+    "allTimeTrialCount": 0,
+    "archiveEvidence": "empty-input",
+    "independenceCertified": false,
+    "persistentArchives": 0,
+    "emptyTrialRecordsNotCountedAsShadowTrialDays": true
+   },
+   "history": {
+    "engine": "V6_BO/src/core/factor-global-trial-budget.js",
+    "status": "budget-available",
+    "usedTrials": 0,
+    "remainingTrials": 6,
+    "maxTrials": 6,
+    "windowDays": 90,
+    "windowStartDay": "2026-08-14",
+    "asOfDay": "2026-12-25",
+    "allTimeTrialCount": 0,
+    "archiveEvidence": "empty-input",
+    "independenceCertified": false,
+    "persistentArchives": 0,
+    "emptyTrialRecordsNotCountedAsShadowTrialDays": true
+   },
+   "used": []
+  },
+  {
+   "condition": "same directory and bytes, aaa-trial",
+   "docs": 2926,
+   "files": 114,
+   "inputs": "d49edf2089bf53eb27c08ba8685d7fff7c1d5eeee8d7634b50025e4ceef91499",
+   "scan": 122,
+   "found": 114,
+   "latest": {
+    "engine": "V6_BO/src/core/factor-global-trial-budget.js",
+    "status": "budget-available",
+    "usedTrials": 5,
+    "remainingTrials": 1,
+    "maxTrials": 6,
+    "windowDays": 90,
+    "windowStartDay": "2026-08-14",
+    "asOfDay": "2026-12-25",
+    "allTimeTrialCount": 5,
+    "archiveEvidence": "sealed-native-verified",
+    "independenceCertified": false,
+    "persistentArchives": 114,
+    "emptyTrialRecordsNotCountedAsShadowTrialDays": false
+   },
+   "history": {
+    "engine": "V6_BO/src/core/factor-global-trial-budget.js",
+    "status": "budget-available",
+    "usedTrials": 5,
+    "remainingTrials": 1,
+    "maxTrials": 6,
+    "windowDays": 90,
+    "windowStartDay": "2026-08-14",
+    "asOfDay": "2026-12-25",
+    "allTimeTrialCount": 5,
+    "archiveEvidence": "sealed-native-verified",
+    "independenceCertified": false,
+    "persistentArchives": 114,
+    "emptyTrialRecordsNotCountedAsShadowTrialDays": false
+   },
+   "used": [
+    "2026-08-17",
+    "2026-09-10",
+    "2026-10-14",
+    "2026-11-09",
+    "2026-12-03"
+   ]
+  }
+ ]
+}

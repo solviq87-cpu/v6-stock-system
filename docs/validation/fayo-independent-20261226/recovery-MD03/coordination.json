@@ -1,0 +1,486 @@
+{
+ "governor": {
+  "utc": "2026-12-26T06:25:01.126Z",
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "source": "src/core/market-request-governor.js",
+  "hash": "8493f69cc172dcc840e71d35f724d4008a41680f244066e4cbb871d82f2865d7",
+  "runtime": "v22.23.4",
+  "networkRequests": 0,
+  "scope": "Actual fs operations + two child processes. Only a local checkResponse(429) and no-network tasks. No live upstream requests, no timer overrides, no state deletion until disposable processes end.",
+  "attempts": [
+   {
+    "id": 1,
+    "crash": false,
+    "initial": {
+     "provider": "tencent",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 0,
+     "cooldownLeftMs": 0,
+     "restrictionStatus": null,
+     "restrictionOrigin": null,
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": false
+    },
+    "detectAt": 1798266301169,
+    "during": {
+     "provider": "tencent",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 9007199254740991,
+     "cooldownLeftMs": 9007199254740991,
+     "restrictionStatus": null,
+     "restrictionOrigin": "state-unavailable",
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": true
+    },
+    "lockVisibleAfterState": true,
+    "writer": {
+     "start": 1798266301168,
+     "end": 1798266301171,
+     "hit": {
+      "ok": false,
+      "code": "MARKET_RESTRICTED",
+      "status": 429,
+      "resumeAt": 1798266361169,
+      "blocked": false
+     }
+    },
+    "exit": {
+     "code": 0,
+     "signal": null
+    },
+    "end": "2026-12-26T06:25:01.174Z",
+    "residual": false,
+    "stored": "c33625ae24b6be135a173ca9179ef57eacef333c041a6bd1865650a6d1c5c424",
+    "afterTx": {
+     "provider": "tencent",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 9007199254740991,
+     "cooldownLeftMs": 9007199254740991,
+     "restrictionStatus": null,
+     "restrictionOrigin": "state-unavailable",
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": true
+    },
+    "afterEm": {
+     "provider": "eastmoney",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 9007199254740991,
+     "cooldownLeftMs": 9007199254740991,
+     "restrictionStatus": null,
+     "restrictionOrigin": "state-unavailable",
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": true
+    },
+    "newObserverTx": {
+     "provider": "tencent",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 0,
+     "cooldownLeftMs": 0,
+     "restrictionStatus": null,
+     "restrictionOrigin": null,
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": false
+    },
+    "newObserverEm": {
+     "provider": "eastmoney",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 1798266361169,
+     "cooldownLeftMs": 59994,
+     "restrictionStatus": 429,
+     "restrictionOrigin": "provider-response",
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": false
+    },
+    "probes": {
+     "oldTx": {
+      "ok": false,
+      "code": "MARKET_RESTRICTED",
+      "status": null,
+      "resumeAt": 9007199254740991,
+      "blocked": true
+     },
+     "newTx": {
+      "ok": true,
+      "value": true
+     },
+     "newEm": {
+      "ok": false,
+      "code": "MARKET_RESTRICTED",
+      "status": 429,
+      "resumeAt": 1798266361169,
+      "blocked": false
+     }
+    }
+   },
+   {
+    "id": 11,
+    "crash": true,
+    "initial": {
+     "provider": "tencent",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 0,
+     "cooldownLeftMs": 0,
+     "restrictionStatus": null,
+     "restrictionOrigin": null,
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": false
+    },
+    "detectAt": 1798266301210,
+    "during": {
+     "provider": "tencent",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 9007199254740991,
+     "cooldownLeftMs": 9007199254740991,
+     "restrictionStatus": null,
+     "restrictionOrigin": "state-unavailable",
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": true
+    },
+    "lockVisibleAfterState": true,
+    "exit": {
+     "code": null,
+     "signal": "SIGKILL"
+    },
+    "end": "2026-12-26T06:25:01.210Z",
+    "residual": true,
+    "stored": null,
+    "afterTx": {
+     "provider": "tencent",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 9007199254740991,
+     "cooldownLeftMs": 9007199254740991,
+     "restrictionStatus": null,
+     "restrictionOrigin": "state-unavailable",
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": true
+    },
+    "afterEm": {
+     "provider": "eastmoney",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 9007199254740991,
+     "cooldownLeftMs": 9007199254740991,
+     "restrictionStatus": null,
+     "restrictionOrigin": "state-unavailable",
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": true
+    },
+    "newObserverTx": {
+     "provider": "tencent",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 9007199254740991,
+     "cooldownLeftMs": 9007199254740991,
+     "restrictionStatus": null,
+     "restrictionOrigin": "state-unavailable",
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": true
+    },
+    "newObserverEm": {
+     "provider": "eastmoney",
+     "active": 0,
+     "queued": 0,
+     "cooldownUntil": 9007199254740991,
+     "cooldownLeftMs": 9007199254740991,
+     "restrictionStatus": null,
+     "restrictionOrigin": "state-unavailable",
+     "responses403": 0,
+     "responses429": 0,
+     "lastStartAt": null,
+     "stateUnavailable": true
+    },
+    "probes": {
+     "oldTx": {
+      "ok": false,
+      "code": "MARKET_RESTRICTED",
+      "status": null,
+      "resumeAt": 9007199254740991,
+      "blocked": true
+     },
+     "newTx": {
+      "ok": false,
+      "code": "MARKET_RESTRICTED",
+      "status": null,
+      "resumeAt": 9007199254740991,
+      "blocked": true
+     },
+     "newEm": {
+      "ok": false,
+      "code": "MARKET_RESTRICTED",
+      "status": null,
+      "resumeAt": 9007199254740991,
+      "blocked": true
+     }
+    }
+   }
+  ],
+  "liveNumber": 1,
+  "abnormalNumber": 11,
+  "corrupt": {
+   "error": {
+    "ok": false,
+    "code": "MARKET_RESTRICTED",
+    "status": null,
+    "resumeAt": 9007199254740991,
+    "blocked": true
+   },
+   "state": {
+    "provider": "eastmoney",
+    "active": 0,
+    "queued": 0,
+    "cooldownUntil": 9007199254740991,
+    "cooldownLeftMs": 9007199254740991,
+    "restrictionStatus": null,
+    "restrictionOrigin": "state-unavailable",
+    "responses403": 0,
+    "responses429": 0,
+    "lastStartAt": null,
+    "stateUnavailable": true
+   }
+  },
+  "queue": {
+   "full": {
+    "ok": false,
+    "code": "MARKET_QUEUE_FULL",
+    "blocked": false
+   },
+   "cancelled": {
+    "ok": false,
+    "code": "MARKET_QUEUE_ABORTED",
+    "blocked": false
+   },
+   "ran": false,
+   "elapsed": 0.21215399999999818,
+   "separate": {
+    "ok": true,
+    "value": true
+   },
+   "after": {
+    "provider": "tencent",
+    "active": 0,
+    "queued": 0,
+    "cooldownUntil": 0,
+    "cooldownLeftMs": 0,
+    "restrictionStatus": null,
+    "restrictionOrigin": null,
+    "responses403": 0,
+    "responses429": 0,
+    "lastStartAt": 1798266301211,
+    "stateUnavailable": false
+   }
+  },
+  "afterCooldown": {
+   "when": 1798266361596,
+   "resumeAt": 1798266361169,
+   "oldTx": {
+    "ok": false,
+    "code": "MARKET_RESTRICTED",
+    "status": null,
+    "resumeAt": 9007199254740991,
+    "blocked": true
+   },
+   "oldEm": {
+    "ok": false,
+    "code": "MARKET_RESTRICTED",
+    "status": null,
+    "resumeAt": 9007199254740991,
+    "blocked": true
+   },
+   "noCollisionEm": {
+    "ok": true,
+    "value": true
+   },
+   "freshTx": {
+    "ok": true,
+    "value": true
+   },
+   "state": {
+    "provider": "tencent",
+    "active": 0,
+    "queued": 0,
+    "cooldownUntil": 9007199254740991,
+    "cooldownLeftMs": 9007199254740991,
+    "restrictionStatus": null,
+    "restrictionOrigin": "state-unavailable",
+    "responses403": 0,
+    "responses429": 0,
+    "lastStartAt": null,
+    "stateUnavailable": true
+   },
+   "fileUnchanged": true
+  },
+  "orphanPreserved": true,
+  "end": "2026-12-26T06:26:01.603Z"
+ },
+ "observer": {
+  "utc": "2026-12-26T06:26:20.551Z",
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "emSha256": "722edfe11c1ce51a9463c8b6ba38e62b01ac1194d39aab773656310f49d4ec23",
+  "scenarios": [
+   {
+    "before": [
+     {
+      "provider": "eastmoney",
+      "held": false,
+      "status": null,
+      "until": 0
+     },
+     {
+      "provider": "tencent",
+      "held": false,
+      "status": null,
+      "until": 0
+     },
+     {
+      "provider": "sina",
+      "held": false,
+      "status": null,
+      "until": 0
+     },
+     {
+      "provider": "ths",
+      "held": false,
+      "status": null,
+      "until": 0
+     }
+    ],
+    "readAt": 1798266380653,
+    "collision": [
+     {
+      "provider": "eastmoney",
+      "held": true,
+      "status": null,
+      "until": 9007199254740991
+     },
+     {
+      "provider": "tencent",
+      "held": true,
+      "status": null,
+      "until": 9007199254740991
+     },
+     {
+      "provider": "sina",
+      "held": true,
+      "status": null,
+      "until": 9007199254740991
+     },
+     {
+      "provider": "ths",
+      "held": true,
+      "status": null,
+      "until": 9007199254740991
+     }
+    ],
+    "stillLocked": true,
+    "writer": {
+     "start": 1798266380651,
+     "end": 1798266380654,
+     "hit": {
+      "ok": false,
+      "code": "MARKET_RESTRICTED",
+      "status": 429,
+      "resumeAt": 1798266440652,
+      "blocked": false
+     }
+    },
+    "exit": {
+     "code": 0,
+     "signal": null
+    },
+    "leftover": false,
+    "post": [
+     {
+      "provider": "eastmoney",
+      "held": true,
+      "status": null,
+      "until": 9007199254740991
+     },
+     {
+      "provider": "tencent",
+      "held": true,
+      "status": null,
+      "until": 9007199254740991
+     },
+     {
+      "provider": "sina",
+      "held": true,
+      "status": null,
+      "until": 9007199254740991
+     },
+     {
+      "provider": "ths",
+      "held": true,
+      "status": null,
+      "until": 9007199254740991
+     }
+    ],
+    "fresh": [
+     {
+      "provider": "eastmoney",
+      "held": false,
+      "status": 429,
+      "until": 1798266440652
+     },
+     {
+      "provider": "tencent",
+      "held": false,
+      "status": null,
+      "until": 0
+     },
+     {
+      "provider": "sina",
+      "held": false,
+      "status": null,
+      "until": 0
+     },
+     {
+      "provider": "ths",
+      "held": false,
+      "status": null,
+      "until": 0
+     }
+    ],
+    "sha256": "79130215af0644ca2f9c275ad8e85a5f33b115b41f9e07ef4bb925c10d18623f"
+   }
+  ],
+  "calls": 0,
+  "scope": "Original em.backoffStats inside observer process. Only synthetic 429 in concurrent writer. No requests, no deleted existing locks.",
+  "affected": [
+   "eastmoney",
+   "tencent",
+   "sina",
+   "ths"
+  ]
+ }
+}
