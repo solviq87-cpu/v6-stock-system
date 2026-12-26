@@ -1,0 +1,349 @@
+{
+ "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+ "observed": "2026-12-26T05:54:40.585514+00:00",
+ "sourceVersions": {
+  "#792": "de8f471403ec53af95a1ab8a62cc89e226b9a926",
+  "#825": "6d945f5f1816757a75421f12cd7f1f78457729f9",
+  "#826": "951a9acd81841f722a9b4993a1c269cede005cd0",
+  "#829": "f51925be23903a18a1f34a5bb8a35f2df1a4a670",
+  "#830": "d6918629d8d60f011e1c071f26af57a1c0aeb3e6",
+  "#831": "083f89c75efcbad3316260e998ba443827715aea"
+ },
+ "submitted": [
+  "R03",
+  "R04",
+  "R06",
+  "R08",
+  "R09",
+  "R13",
+  "R14",
+  "R15"
+ ],
+ "readoutHistory": [
+  {
+   "source": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+   "role": "edit",
+   "width": 1440,
+   "evaluated": [
+    0,
+    4950,
+    5583
+   ],
+   "processed": [
+    0,
+    4950,
+    5583
+   ],
+   "live": false
+  },
+  {
+   "source": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+   "role": "view",
+   "width": 390,
+   "evaluated": [
+    0,
+    5583
+   ],
+   "processed": [
+    0,
+    5583
+   ],
+   "live": false
+  },
+  {
+   "source": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+   "role": "edit",
+   "width": 1440,
+   "evaluated": [
+    0,
+    960,
+    3140,
+    5583
+   ],
+   "processed": [
+    0,
+    960,
+    3140,
+    5583
+   ],
+   "live": false
+  },
+  {
+   "source": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+   "role": "view",
+   "width": 390,
+   "evaluated": [
+    3100,
+    5583
+   ],
+   "processed": [
+    3100,
+    5583
+   ],
+   "live": false
+  }
+ ],
+ "originalPatternRows": [
+  [
+   "N字反转（实验定义）",
+   "0",
+   "143",
+   "5439"
+  ],
+  [
+   "倍量过左峰（原第13条）",
+   "2",
+   "137",
+   "5443"
+  ],
+  [
+   "均线粘合突破（原第3条子条件）",
+   "26",
+   "113",
+   "5443"
+  ],
+  [
+   "箱体突破（原WEB收盘重放）",
+   "0",
+   "143",
+   "5439"
+  ],
+  [
+   "老鸭头（实验定义）",
+   "0",
+   "137",
+   "5445"
+  ],
+  [
+   "强势趋势（原形态条件）",
+   "34",
+   "105",
+   "5443"
+  ],
+  [
+   "N字反转（实验定义）",
+   "0",
+   "0",
+   "2"
+  ],
+  [
+   "倍量过左峰（原第13条）",
+   "0",
+   "0",
+   "2"
+  ],
+  [
+   "均线粘合突破（原第3条子条件）",
+   "0",
+   "0",
+   "2"
+  ],
+  [
+   "箱体突破（原WEB收盘重放）",
+   "0",
+   "0",
+   "2"
+  ],
+  [
+   "老鸭头（实验定义）",
+   "0",
+   "0",
+   "2"
+  ],
+  [
+   "强势趋势（原形态条件）",
+   "0",
+   "0",
+   "2"
+  ]
+ ],
+ "december23PatternCounts": {
+  "research/n-reversal": [
+   0,
+   31,
+   5552
+  ],
+  "fourteen/volume-left-peak": [
+   2,
+   29,
+   5552
+  ],
+  "fourteen/ma-glue-break": [
+   8,
+   23,
+   5552
+  ],
+  "research/web-box-break-close": [
+   1,
+   30,
+   5552
+  ],
+  "research/old-duck-head": [
+   0,
+   26,
+   5557
+  ],
+  "analysis/strong-trend-shape": [
+   14,
+   17,
+   5552
+  ]
+ },
+ "cards": [
+  "000573",
+  "000795",
+  "002101",
+  "002104",
+  "002191",
+  "002338",
+  "002519"
+ ],
+ "earlierRoot": "000573",
+ "distinctRulesSameQuote": {
+  "688023": {
+   "edit": {
+    "quote": [
+     55.66,
+     1797819938000,
+     "tencent",
+     "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b"
+    ],
+    "rules": [
+     "radar/limit-observation",
+     "native/涨停"
+    ]
+   },
+   "view": {
+    "quote": [
+     55.66,
+     1797819938000,
+     "tencent",
+     "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b"
+    ],
+    "rules": [
+     "radar/limit-observation",
+     "native/涨停"
+    ]
+   }
+  },
+  "688489": {
+   "edit": {
+    "quote": [
+     55.8,
+     1797819937000,
+     "tencent",
+     "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b"
+    ],
+    "rules": [
+     "radar/limit-observation",
+     "native/涨停"
+    ]
+   },
+   "view": {
+    "quote": [
+     55.8,
+     1797819937000,
+     "tencent",
+     "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b"
+    ],
+    "rules": [
+     "radar/limit-observation",
+     "native/涨停"
+    ]
+   }
+  }
+ },
+ "currentRoutes": [
+  [
+   "edit",
+   1440
+  ],
+  [
+   "edit",
+   390
+  ],
+  [
+   "view",
+   1440
+  ],
+  [
+   "view",
+   390
+  ]
+ ],
+ "FD007": [
+  {
+   "role": "edit",
+   "width": 1440,
+   "phase": "normal",
+   "at": "2026-12-26T04:50:14.172+00:00",
+   "httpDigest": "fc0671097b74ec5cf0ab93e1b8e14d88a7c9071827640171d9cdb2447aaedd77",
+   "value": false,
+   "bothCards": true
+  },
+  {
+   "role": "edit",
+   "width": 1440,
+   "phase": "recovered",
+   "at": "2026-12-26T04:50:15.665+00:00",
+   "httpDigest": "1fe72454569fa4f28e95c644a73e4a9c29c47e7993ffec50f278acb56be3687f",
+   "value": false,
+   "bothCards": true
+  },
+  {
+   "role": "edit",
+   "width": 390,
+   "phase": "normal",
+   "at": "2026-12-26T04:50:22.924+00:00",
+   "httpDigest": "8ecf6ed679bcd73554b5bc02f03d14a2941a325ccb162d7dc430ed6581c07173",
+   "value": false,
+   "bothCards": true
+  },
+  {
+   "role": "edit",
+   "width": 390,
+   "phase": "recovered",
+   "at": "2026-12-26T04:50:24.421+00:00",
+   "httpDigest": "447f7c120be128cfea6d3ef8fbdc2915d90d7652366ffbc6d217c5a86e6eebc6",
+   "value": false,
+   "bothCards": true
+  },
+  {
+   "role": "view",
+   "width": 1440,
+   "phase": "normal",
+   "at": "2026-12-26T04:50:26.844+00:00",
+   "httpDigest": "19034cad3a7580133b9acaa34c693b819e9f55ab9aa36864d22fa95de3070b3e",
+   "value": false,
+   "bothCards": true
+  },
+  {
+   "role": "view",
+   "width": 1440,
+   "phase": "recovered",
+   "at": "2026-12-26T04:50:27.061+00:00",
+   "httpDigest": "f17c4964bd50feeec970987714c6a8cdf2ae1403e54c5117562e46dad21d036e",
+   "value": false,
+   "bothCards": true
+  },
+  {
+   "role": "view",
+   "width": 390,
+   "phase": "normal",
+   "at": "2026-12-26T04:50:18.774+00:00",
+   "httpDigest": "c9bd53ad201a9981174ab83dcc074f1ee929e29eddd06232cbb7c6a69a067340",
+   "value": false,
+   "bothCards": true
+  },
+  {
+   "role": "view",
+   "width": 390,
+   "phase": "recovered",
+   "at": "2026-12-26T04:50:19.917+00:00",
+   "httpDigest": "92202be9ccb60a16dfb715c6350514ffa84b13d4eb68f011ee8bb397010c26a1",
+   "value": false,
+   "bothCards": true
+  }
+ ],
+ "limits": "原件与双端显示仅复核软件迁移。历史截面是回放。25 日下午 12 个版本的原始运行目录不在本工作区，未独立完整重跑该段。周末空档测的是正式入口及空态。"
+}

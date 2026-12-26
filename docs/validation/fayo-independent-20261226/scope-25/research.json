@@ -1,0 +1,1324 @@
+{
+ "coverage": {
+  "sha": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+  "dayScope": "SZSE 00xxxx main-board A published close and daily breadth only, not a market selection or trading sample",
+  "sameBytes": true,
+  "eligibleBasis": "既有深交所声明第三条的非商业浏览、下载，限本次隔离核验。未将此结论扩张为外部分发、商业、自动生产授权。",
+  "originalScopePath": "V6_BO/docs/validation/digital-twin-20261211/original-rerun-gap-continuation-20261215/SUGGESTIONS.md",
+  "entireDeclaredRows": 28376,
+  "positiveRows": 28356,
+  "fullConsecutiveSubperiod": [
+   "2026-12-15",
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18",
+   "2026-12-21",
+   "2026-12-22"
+  ],
+  "completePriceAndVolumeRows": 8958,
+  "furtherConditions": "只覆盖该行的十二月阶段，未推断其余指标或全市场。原报告 completeDays 还要求资金与涨跌停等其他维度。"
+ },
+ "dual": {
+  "STR07": {
+   "issuerCount": 119,
+   "dayCount": 8,
+   "codePairs": 29,
+   "pearson": 0.04576156502454921,
+   "deltas": [
+    2.6330044999999993,
+    -4.4444380416666665,
+    -0.6797492749999999,
+    1.3830888888888886,
+    -4.85570888095238,
+    1.489316222222222,
+    1.9680332142857142,
+    0.22204508333333361
+   ],
+   "mean": -0.2855510361111111,
+   "nominalT95": [
+    -2.6946604514076213,
+    2.1235583791853996
+   ],
+   "warning": "Descriptive only, selected after observation. Independence not assumed. Repeated tickers and daily clusters limit economic inference."
+  },
+  "STR11": {
+   "foldDates": [
+    [
+     "2026-07-17",
+     "2026-07-20",
+     "2026-08-18"
+    ],
+    [
+     "2026-08-18",
+     "2026-08-19",
+     "2026-09-17"
+    ],
+    [
+     "2026-09-17",
+     "2026-09-18",
+     "2026-10-27"
+    ],
+    [
+     "2026-10-27",
+     "2026-10-28",
+     "2026-11-26"
+    ],
+    [
+     "2026-11-26",
+     "2026-11-27",
+     "2026-12-25"
+    ]
+   ],
+   "testDays": 109,
+   "purgedSessions": [
+    1,
+    3,
+    5,
+    10,
+    20
+   ],
+   "paperArithmeticOnly": -60866.76,
+   "scope": "Unaltered historic mixed universe for temporal isolation audit only, not a pool selection, performance assertion or prospective validation."
+  }
+ },
+ "drawdown": {
+  "sha": "5772158356d591292396e4a06db95ac7338f9374",
+  "utc": "2026-12-26T05:06:57.282742+00:00",
+  "result": {
+   "note": "Daily close-to-close NAV on the original historical paper ledger, with independently recomputed transaction fees to cents. Overnight = prior close to open on carried positions. Intraday = open to close on retained/new lots. Arithmetic loss attribution, not causal news claims. Costs and mark basis per archived trial. No additional slippage, no invented fills or liquidations.",
+   "initialCash": 1000000,
+   "fills": 267,
+   "endEquity": 927391.26,
+   "endPositions": {
+    "000586": 10500,
+    "600884": 10300,
+    "000002": 37100
+   },
+   "realized": -60866.76,
+   "unrealized": -11741.98,
+   "pathMismatches": 0,
+   "drawdown": {
+    "peak": [
+     "2026-08-27",
+     1036056.52
+    ],
+    "trough": [
+     "2026-12-25",
+     927391.26
+    ],
+    "drawdownPct": 10.48835251,
+    "change": -108665.26,
+    "recoveredAt": null
+   },
+   "reportedMdd": 10.4884,
+   "drawdownAttribution": {
+    "overnight": -107610.0,
+    "intraday": 19771.0,
+    "fees": 20826.26,
+    "net": -108665.26,
+    "preFeeByCode": {
+     "000586": -42362.0,
+     "000002": -21519.0,
+     "601318": -11138.0,
+     "600028": -7563.0,
+     "601899": -5975.0,
+     "601857": -4848.0,
+     "600884": -4232.0,
+     "300750": -3968.0,
+     "000858": -3440.0,
+     "600000": -2500.0,
+     "600006": -2456.0,
+     "600036": -2179.0,
+     "600011": -1275.0,
+     "600009": 80.0,
+     "000001": 1458.0,
+     "600004": 2829.0,
+     "601988": 3618.0,
+     "600007": 7620.0,
+     "688981": 10011.0
+    }
+   },
+   "fullAttribution": {
+    "overnight": -117681.0,
+    "intraday": 72461.0,
+    "fees": 27388.74,
+    "net": -72608.74,
+    "preFeeByCode": {
+     "000586": -27331.0,
+     "000002": -22169.0,
+     "601318": -12563.0,
+     "600028": -8487.0,
+     "600884": -4232.0,
+     "000858": -3440.0,
+     "600000": -2500.0,
+     "600006": -2456.0,
+     "600036": -2179.0,
+     "300750": -1392.0,
+     "600010": -1338.0,
+     "600011": -1275.0,
+     "601857": -725.0,
+     "600009": 80.0,
+     "600030": 2232.0,
+     "600004": 2829.0,
+     "002594": 3075.0,
+     "601988": 3618.0,
+     "000001": 4158.0,
+     "601899": 5523.0,
+     "600007": 6141.0,
+     "688981": 17211.0
+    }
+   },
+   "worstDay": {
+    "day": "2026-12-25",
+    "positions": {
+     "000586": 10500,
+     "600884": 10300,
+     "000002": 37100
+    },
+    "cash": 640166.26,
+    "market": 287225.0,
+    "equity": 927391.26,
+    "change": -16854.46,
+    "overnight": {
+     "000858": -65.0,
+     "601899": -520.0,
+     "000586": -3811.0,
+     "600884": -204.0
+    },
+    "intraday": {
+     "000586": -5670.0,
+     "600884": 103.0,
+     "000002": -5936.0
+    },
+    "fees": 751.46
+   },
+   "failedOrFlatAfterCosts": {
+    "both-negative": 41,
+    "overnight-loss-dominates": 14,
+    "intraday-loss-dominates": 14,
+    "flat-before-fees": 2,
+    "fees-erase-gain": 1
+   }
+  }
+ },
+ "stats": {
+  "sha": "5772158356d591292396e4a06db95ac7338f9374",
+  "utc": "2026-12-26T05:04:47.931Z",
+  "prefix": "045527b05ab7a61027165dfe9d2559c9b8fc2704f82e66a292cbfcbf7b0d63c1",
+  "scope": "Post-hoc main-board archived seal cohort only. Total capital 5-15 billion CNY at seal-day close. Same rule, costs, opening limits and exclusions as ql/study.cjs and supplement. Exact integer cents implementation of entry 10bp slippage then 8bp commission, exit 10bp slippage then 13bp total fee. Equal notional ratios, not actual trades or a lot-size simulation.",
+  "raw": 456,
+  "unique": 450,
+  "prescreen": 205,
+  "retained": 203,
+  "retainedByDate": {
+   "2026-12-14": 31,
+   "2026-12-15": 17,
+   "2026-12-16": 16,
+   "2026-12-17": 19,
+   "2026-12-18": 24,
+   "2026-12-21": 32,
+   "2026-12-22": 16,
+   "2026-12-23": 13,
+   "2026-12-24": 25,
+   "2026-12-25": 10
+  },
+  "noncalculable": {
+   "T+1 opening price touches a limit or daily range locked": 13,
+   "T+2 limit/locked exit": 5,
+   "T+2 absent": 26,
+   "no next session observed": 11
+  },
+  "roundedNetMismatches": 0,
+  "shapeCoverage": {
+   "one": 80,
+   "twoOrMore": 50,
+   "incomplete": 4,
+   "none": 14
+  },
+  "all": {
+   "rows": 148,
+   "codes": 119,
+   "nonpositive": 92,
+   "dayClusters": 8,
+   "duplicateCodeDays": 0,
+   "frequencyByCode": {
+    "1": 93,
+    "2": 23,
+    "3": 3
+   },
+   "repeatedCodes": 26,
+   "correlationConsecutiveObservedSameCode": {
+    "pairs": 29,
+    "pearson": 0.04576156502454915
+   },
+   "correlationConsecutiveActiveDays": {
+    "pairs": 7,
+    "pearson": -0.3324716252294022
+   },
+   "rowWeightedPct": {
+    "mean": -1.1609619797297295,
+    "seByCode": 0.5217975531311776,
+    "seByDay": 0.9077595374662698
+   },
+   "equalActiveDayPct": {
+    "mean": -0.6481308594868729,
+    "interval": {
+     "status": "ok",
+     "clusters": 8,
+     "rows": 148,
+     "meanDelta": -0.6481308594868729,
+     "se": 0.8116472320486281,
+     "ci": [
+      -2.567371588127215,
+      1.2711098691534695
+     ],
+     "confidence": 0.95,
+     "degreesOfFreedom": 7,
+     "criticalValue": 2.3646242515927844,
+     "criticalMethod": "conservative-tabulated-student-t-95",
+     "crossDayIndependenceVerified": false,
+     "naiveSe": 0.4925122692408819
+    },
+    "hac": {
+     "status": "ok",
+     "n": 8,
+     "lags": 2,
+     "mean": -0.6481308594868729,
+     "hacSE": 0.5296502881766365,
+     "iidSE": 0.7592264653123432,
+     "inflation": 0.6976183159773549,
+     "autocovs": [
+      4.611398605045397,
+      -1.1588686899714247,
+      -1.2330073944381175
+     ]
+    },
+    "daily": [
+     {
+      "day": "2026-12-14",
+      "n": 24,
+      "delta": -4.482061416666666
+     },
+     {
+      "day": "2026-12-15",
+      "n": 16,
+      "delta": 0.647418625
+     },
+     {
+      "day": "2026-12-16",
+      "n": 13,
+      "delta": -0.3546651538461537
+     },
+     {
+      "day": "2026-12-17",
+      "n": 18,
+      "delta": -0.39862011111111123
+     },
+     {
+      "day": "2026-12-18",
+      "n": 22,
+      "delta": 1.282267227272727
+     },
+     {
+      "day": "2026-12-21",
+      "n": 31,
+      "delta": -3.2244550322580645
+     },
+     {
+      "day": "2026-12-22",
+      "n": 14,
+      "delta": -1.1320627142857143
+     },
+     {
+      "day": "2026-12-23",
+      "n": 10,
+      "delta": 2.4771317
+     }
+    ]
+   },
+   "limitations": "Returns in percent. Clusters by symbol and by date are alternative sensitivities of the row mean. Consecutive means adjacent observed events, not necessarily adjacent exchange sessions. The day interval assumes independent active days, which is unverified. Missing or locked entries are not zero returns. No profitability or causality inference."
+  },
+  "sameDayTwoMinusOnePp": {
+   "method": "Observed six shapes only. Each seal day has equal weight. No common-stock pairing between the two mutually exclusive groups. Descriptive contrast, not an ablation.",
+   "same": [
+    {
+     "day": "2026-12-14",
+     "twoN": 8,
+     "oneN": 12,
+     "twoMean": -3.8271627499999994,
+     "oneMean": -6.4601672500000005,
+     "delta": 2.633004500000001
+    },
+    {
+     "day": "2026-12-15",
+     "twoN": 6,
+     "oneN": 8,
+     "twoMean": -2.0696971666666664,
+     "oneMean": 2.3747408749999996,
+     "delta": -4.4444380416666665
+    },
+    {
+     "day": "2026-12-16",
+     "twoN": 5,
+     "oneN": 8,
+     "twoMean": -0.7729723999999999,
+     "oneMean": -0.09322312500000023,
+     "delta": -0.6797492749999997
+    },
+    {
+     "day": "2026-12-17",
+     "twoN": 5,
+     "oneN": 9,
+     "twoMean": 0.9024789999999999,
+     "oneMean": -0.4806098888888888,
+     "delta": 1.3830888888888886
+    },
+    {
+     "day": "2026-12-18",
+     "twoN": 7,
+     "oneN": 12,
+     "twoMean": -1.9758117142857141,
+     "oneMean": 2.8798971666666664,
+     "delta": -4.85570888095238
+    },
+    {
+     "day": "2026-12-21",
+     "twoN": 9,
+     "oneN": 18,
+     "twoMean": -1.502214,
+     "oneMean": -2.991530222222222,
+     "delta": 1.489316222222222
+    },
+    {
+     "day": "2026-12-22",
+     "twoN": 6,
+     "oneN": 7,
+     "twoMean": 0.3638305,
+     "oneMean": -1.6042027142857143,
+     "delta": 1.9680332142857142
+    },
+    {
+     "day": "2026-12-23",
+     "twoN": 4,
+     "oneN": 6,
+     "twoMean": 2.6103587500000005,
+     "oneMean": 2.3883136666666664,
+     "delta": 0.22204508333333406
+    }
+   ],
+   "interval": {
+    "status": "ok",
+    "clusters": 8,
+    "rows": 8,
+    "meanDelta": -0.28555103611111077,
+    "se": 1.0188127833306968,
+    "ci": [
+     -2.6946604514076213,
+     2.1235583791853996
+    ],
+    "confidence": 0.95,
+    "degreesOfFreedom": 7,
+    "criticalValue": 2.3646242515927844,
+    "criticalMethod": "conservative-tabulated-student-t-95",
+    "crossDayIndependenceVerified": false,
+    "naiveSe": 1.0188127833306968
+   },
+   "hac": {
+    "status": "ok",
+    "n": 8,
+    "lags": 2,
+    "mean": -0.28555103611111077,
+    "hacSE": 0.5679372954800572,
+    "iidSE": 0.9530120941222554,
+    "inflation": 0.5959392320232196,
+    "autocovs": [
+     7.2658564123462925,
+     -2.7187424409977616,
+     -1.5906664773574923
+    ]
+   },
+   "positiveDays": 5,
+   "leaveOneDateOut": [
+    {
+     "excluded": "2026-12-14",
+     "mean": -0.702487541269841
+    },
+    {
+     "excluded": "2026-12-15",
+     "mean": 0.3085756789682543
+    },
+    {
+     "excluded": "2026-12-16",
+     "mean": -0.2292370019841267
+    },
+    {
+     "excluded": "2026-12-17",
+     "mean": -0.5239281682539678
+    },
+    {
+     "excluded": "2026-12-18",
+     "mean": 0.36732865600907055
+    },
+    {
+     "excluded": "2026-12-21",
+     "mean": -0.5391035015873012
+    },
+    {
+     "excluded": "2026-12-22",
+     "mean": -0.6074916433106571
+    },
+    {
+     "excluded": "2026-12-23",
+     "mean": -0.3580647674603172
+    }
+   ],
+   "leaveOneCodeOut": [
+    {
+     "excluded": "600103",
+     "n": 8,
+     "mean": -0.28623992673611076
+    },
+    {
+     "excluded": "600223",
+     "n": 8,
+     "mean": -0.23965631736111093
+    },
+    {
+     "excluded": "600375",
+     "n": 8,
+     "mean": -0.33479534027777735
+    },
+    {
+     "excluded": "600391",
+     "n": 8,
+     "mean": -0.28260171094771214
+    },
+    {
+     "excluded": "600403",
+     "n": 8,
+     "mean": -0.3352644981646823
+    },
+    {
+     "excluded": "600446",
+     "n": 8,
+     "mean": -0.22406848923611083
+    },
+    {
+     "excluded": "600468",
+     "n": 8,
+     "mean": -0.27620210034722203
+    },
+    {
+     "excluded": "600475",
+     "n": 8,
+     "mean": -0.2768558628156562
+    },
+    {
+     "excluded": "600571",
+     "n": 8,
+     "mean": -0.2744093212418298
+    },
+    {
+     "excluded": "600576",
+     "n": 8,
+     "mean": -0.14758117450396796
+    },
+    {
+     "excluded": "600592",
+     "n": 8,
+     "mean": -0.24599780173611074
+    },
+    {
+     "excluded": "600650",
+     "n": 8,
+     "mean": -0.22017653611111082
+    },
+    {
+     "excluded": "600654",
+     "n": 8,
+     "mean": -0.18996044236111082
+    },
+    {
+     "excluded": "600797",
+     "n": 8,
+     "mean": -0.3599956521241827
+    },
+    {
+     "excluded": "600821",
+     "n": 8,
+     "mean": -0.23604501378968223
+    },
+    {
+     "excluded": "600850",
+     "n": 8,
+     "mean": -0.3377538190972219
+    },
+    {
+     "excluded": "600877",
+     "n": 8,
+     "mean": -0.13284419459325364
+    },
+    {
+     "excluded": "600903",
+     "n": 8,
+     "mean": -0.17510536527777748
+    },
+    {
+     "excluded": "600996",
+     "n": 8,
+     "mean": -0.3175618433006534
+    },
+    {
+     "excluded": "601908",
+     "n": 8,
+     "mean": -0.3086627048611109
+    },
+    {
+     "excluded": "603039",
+     "n": 8,
+     "mean": -0.27079180173611084
+    },
+    {
+     "excluded": "603040",
+     "n": 8,
+     "mean": -0.2955723731646823
+    },
+    {
+     "excluded": "603051",
+     "n": 8,
+     "mean": -0.3065861612132349
+    },
+    {
+     "excluded": "603080",
+     "n": 8,
+     "mean": -0.2368452295634917
+    },
+    {
+     "excluded": "603098",
+     "n": 8,
+     "mean": -0.3218561111111108
+    },
+    {
+     "excluded": "603135",
+     "n": 8,
+     "mean": -0.3397514033496728
+    },
+    {
+     "excluded": "603163",
+     "n": 8,
+     "mean": -0.3586263448232322
+    },
+    {
+     "excluded": "603169",
+     "n": 8,
+     "mean": -0.2966840392676765
+    },
+    {
+     "excluded": "603196",
+     "n": 8,
+     "mean": -0.353152033878968
+    },
+    {
+     "excluded": "603200",
+     "n": 8,
+     "mean": -0.3469414981646822
+    },
+    {
+     "excluded": "603203",
+     "n": 8,
+     "mean": -0.28238333745039645
+    },
+    {
+     "excluded": "603232",
+     "n": 8,
+     "mean": -0.37427035800653563
+    },
+    {
+     "excluded": "603293",
+     "n": 8,
+     "mean": -0.3648268112628383
+    },
+    {
+     "excluded": "603352",
+     "n": 8,
+     "mean": -0.33466837361111074
+    },
+    {
+     "excluded": "603395",
+     "n": 8,
+     "mean": -0.23363466706349167
+    },
+    {
+     "excluded": "603399",
+     "n": 8,
+     "mean": -0.29778651602182504
+    },
+    {
+     "excluded": "603690",
+     "n": 8,
+     "mean": -0.30061365515872984
+    },
+    {
+     "excluded": "603712",
+     "n": 8,
+     "mean": -0.4468068579861108
+    },
+    {
+     "excluded": "603915",
+     "n": 8,
+     "mean": -0.16853884008838355
+    },
+    {
+     "excluded": "603926",
+     "n": 8,
+     "mean": -0.0028750949025440065
+    },
+    {
+     "excluded": "603955",
+     "n": 8,
+     "mean": -0.4034577861111108
+    },
+    {
+     "excluded": "605011",
+     "n": 8,
+     "mean": -0.31099769236111074
+    },
+    {
+     "excluded": "605099",
+     "n": 8,
+     "mean": -0.2189596128156563
+    },
+    {
+     "excluded": "605188",
+     "n": 8,
+     "mean": -0.32093833345959577
+    },
+    {
+     "excluded": "605555",
+     "n": 8,
+     "mean": -0.21889936527777748
+    },
+    {
+     "excluded": "000721",
+     "n": 8,
+     "mean": -0.25285825107323234
+    },
+    {
+     "excluded": "000818",
+     "n": 8,
+     "mean": -0.3329910326614357
+    },
+    {
+     "excluded": "000409",
+     "n": 8,
+     "mean": -0.4120183969065655
+    },
+    {
+     "excluded": "001201",
+     "n": 8,
+     "mean": -0.3304557378156564
+    },
+    {
+     "excluded": "002010",
+     "n": 8,
+     "mean": -0.3163793709325394
+    },
+    {
+     "excluded": "000533",
+     "n": 8,
+     "mean": -0.31282987093253956
+    },
+    {
+     "excluded": "000572",
+     "n": 8,
+     "mean": -0.30433090116792905
+    },
+    {
+     "excluded": "002086",
+     "n": 8,
+     "mean": -0.1614422226641412
+    },
+    {
+     "excluded": "001896",
+     "n": 8,
+     "mean": -0.33531809008838354
+    },
+    {
+     "excluded": "003039",
+     "n": 8,
+     "mean": 0.09941398769841281
+    },
+    {
+     "excluded": "002838",
+     "n": 8,
+     "mean": -0.4248551209325394
+    },
+    {
+     "excluded": "002992",
+     "n": 8,
+     "mean": -0.3237934602182536
+    },
+    {
+     "excluded": "002031",
+     "n": 8,
+     "mean": -0.2699330308080804
+    },
+    {
+     "excluded": "002674",
+     "n": 8,
+     "mean": -0.3873602838789679
+    },
+    {
+     "excluded": "002077",
+     "n": 8,
+     "mean": -0.3603769652777774
+    },
+    {
+     "excluded": "002364",
+     "n": 8,
+     "mean": -0.2920786588789678
+    },
+    {
+     "excluded": "000676",
+     "n": 8,
+     "mean": -0.3764788298611109
+    },
+    {
+     "excluded": "002212",
+     "n": 8,
+     "mean": -0.3150012717407794
+    },
+    {
+     "excluded": "002009",
+     "n": 8,
+     "mean": -0.22340170486111083
+    },
+    {
+     "excluded": "002467",
+     "n": 8,
+     "mean": -0.10138398650793617
+    },
+    {
+     "excluded": "001208",
+     "n": 8,
+     "mean": -0.33065928611111073
+    },
+    {
+     "excluded": "002881",
+     "n": 8,
+     "mean": -0.0753951298611108
+    },
+    {
+     "excluded": "002969",
+     "n": 8,
+     "mean": -0.3656987722222219
+    },
+    {
+     "excluded": "001382",
+     "n": 8,
+     "mean": -0.3882393503472218
+    },
+    {
+     "excluded": "002935",
+     "n": 8,
+     "mean": -0.28443545972222195
+    },
+    {
+     "excluded": "002368",
+     "n": 8,
+     "mean": -0.6053117169823228
+    },
+    {
+     "excluded": "002724",
+     "n": 8,
+     "mean": 0.010922175462344197
+    },
+    {
+     "excluded": "000881",
+     "n": 8,
+     "mean": -0.09802147266414113
+    },
+    {
+     "excluded": "002045",
+     "n": 8,
+     "mean": -0.42334811921101756
+    },
+    {
+     "excluded": "002617",
+     "n": 8,
+     "mean": -0.299017844823232
+    },
+    {
+     "excluded": "002163",
+     "n": 8,
+     "mean": -0.15578788432539664
+    },
+    {
+     "excluded": "000888",
+     "n": 8,
+     "mean": -0.25653782113042156
+    },
+    {
+     "excluded": "002255",
+     "n": 8,
+     "mean": -0.3270300093253965
+    },
+    {
+     "excluded": "002320",
+     "n": 8,
+     "mean": -0.2071619884920633
+    },
+    {
+     "excluded": "002119",
+     "n": 8,
+     "mean": -0.38802793573232297
+    },
+    {
+     "excluded": "002258",
+     "n": 8,
+     "mean": -0.37434871765873
+    },
+    {
+     "excluded": "002609",
+     "n": 8,
+     "mean": -0.2753830093253965
+    },
+    {
+     "excluded": "002017",
+     "n": 8,
+     "mean": -0.03850488421717141
+    },
+    {
+     "excluded": "002565",
+     "n": 8,
+     "mean": -0.26012409482323207
+    },
+    {
+     "excluded": "000796",
+     "n": 8,
+     "mean": -0.15081110486111082
+    },
+    {
+     "excluded": "000555",
+     "n": 8,
+     "mean": -0.3538905271241828
+    },
+    {
+     "excluded": "002987",
+     "n": 8,
+     "mean": -0.23276319236111076
+    },
+    {
+     "excluded": "002139",
+     "n": 8,
+     "mean": -0.2951968580065357
+    },
+    {
+     "excluded": "002530",
+     "n": 8,
+     "mean": -0.3526158173611108
+    },
+    {
+     "excluded": "000525",
+     "n": 8,
+     "mean": -0.2795897058706814
+    },
+    {
+     "excluded": "001311",
+     "n": 8,
+     "mean": -0.2793255933006533
+    },
+    {
+     "excluded": "002104",
+     "n": 8,
+     "mean": -0.31216109330065334
+    },
+    {
+     "excluded": "000058",
+     "n": 8,
+     "mean": -0.23737311423611085
+    },
+    {
+     "excluded": "003026",
+     "n": 8,
+     "mean": -0.28388629206349175
+    },
+    {
+     "excluded": "002101",
+     "n": 8,
+     "mean": -0.45022639861111075
+    },
+    {
+     "excluded": "002366",
+     "n": 8,
+     "mean": -0.18399402361111078
+    },
+    {
+     "excluded": "002642",
+     "n": 8,
+     "mean": -0.11566052123015835
+    },
+    {
+     "excluded": "002406",
+     "n": 8,
+     "mean": -0.20440997361111074
+    },
+    {
+     "excluded": "000795",
+     "n": 8,
+     "mean": -0.6178950465277775
+    },
+    {
+     "excluded": "002519",
+     "n": 8,
+     "mean": -0.39091275277777743
+    },
+    {
+     "excluded": "003043",
+     "n": 8,
+     "mean": -0.3436159527777774
+    },
+    {
+     "excluded": "002197",
+     "n": 8,
+     "mean": -0.3474663277777775
+    },
+    {
+     "excluded": "002191",
+     "n": 8,
+     "mean": -0.44539755277777743
+    },
+    {
+     "excluded": "002889",
+     "n": 8,
+     "mean": -0.5921955465277775
+    },
+    {
+     "excluded": "003012",
+     "n": 8,
+     "mean": -0.02924446319444407
+    }
+   ]
+  }
+ },
+ "periods": {
+  "sha": "5772158356d591292396e4a06db95ac7338f9374",
+  "utc": "2026-12-26T05:06:57.282742+00:00",
+  "archive": {
+   "note": "Archive verification only. Mixed 24 historical stocks without PIT size eligibility. No new screening. The three daily selected names observed from signal-day unadjusted close include all skipped candidates. The archived paper-fill variant uses the actual stored opening fill as in nextSessionReview. No corporate-action ledger provided, so gross raw price observations are not total return. Mark only, even after an actual simulated sale.",
+   "sessions": 109,
+   "selectionStates": {
+    "simulated-buy": 135,
+    "already-holding-skip": 161,
+    "lot-or-cash-constraint": 31
+   },
+   "allSelectedClose": [
+    {
+     "h": 1,
+     "total": 327,
+     "status": {
+      "observed": 324,
+      "immature": 3
+     },
+     "notObserved": 3,
+     "rawUpFractionBoundsAll": [
+      0.4923547400611621,
+      0.5015290519877675
+     ],
+     "n": 324,
+     "up": 161,
+     "flat": 7,
+     "down": 156,
+     "upFractionObserved": 0.49691358024691357,
+     "averagePct": -0.15907694462962962,
+     "quantilePct": {
+      "0": -9.99206979,
+      "5": -4.06865266,
+      "10": -2.79738438,
+      "25": -1.27040455,
+      "50": 0.0,
+      "75": 1.0626775,
+      "90": 1.8030068,
+      "95": 2.96994901,
+      "100": 15.38197425
+     }
+    },
+    {
+     "h": 3,
+     "total": 327,
+     "status": {
+      "observed": 318,
+      "immature": 9
+     },
+     "notObserved": 9,
+     "rawUpFractionBoundsAll": [
+      0.3944954128440367,
+      0.42201834862385323
+     ],
+     "n": 318,
+     "up": 129,
+     "flat": 6,
+     "down": 183,
+     "upFractionObserved": 0.4056603773584906,
+     "averagePct": -0.49138087118553464,
+     "quantilePct": {
+      "0": -22.12529738,
+      "5": -7.20116558,
+      "10": -4.64504247,
+      "25": -2.46062894,
+      "50": -0.31852862,
+      "75": 1.64594947,
+      "90": 3.53619999,
+      "95": 4.8262575,
+      "100": 14.85343856
+     }
+    },
+    {
+     "h": 5,
+     "total": 327,
+     "status": {
+      "observed": 312,
+      "immature": 15
+     },
+     "notObserved": 15,
+     "rawUpFractionBoundsAll": [
+      0.4036697247706422,
+      0.44954128440366975
+     ],
+     "n": 312,
+     "up": 132,
+     "flat": 3,
+     "down": 177,
+     "upFractionObserved": 0.4230769230769231,
+     "averagePct": -0.6691887231666667,
+     "quantilePct": {
+      "0": -15.86862909,
+      "5": -8.50315126,
+      "10": -5.99375206,
+      "25": -3.35406439,
+      "50": -0.59914555,
+      "75": 2.00825464,
+      "90": 5.12195122,
+      "95": 6.83160497,
+      "100": 15.18784972
+     }
+    },
+    {
+     "h": 10,
+     "total": 327,
+     "status": {
+      "observed": 297,
+      "immature": 30
+     },
+     "notObserved": 30,
+     "rawUpFractionBoundsAll": [
+      0.4036697247706422,
+      0.4954128440366973
+     ],
+     "n": 297,
+     "up": 132,
+     "flat": 2,
+     "down": 163,
+     "upFractionObserved": 0.4444444444444444,
+     "averagePct": -1.1367227277609429,
+     "quantilePct": {
+      "0": -24.3125,
+      "5": -12.03663862,
+      "10": -10.11299931,
+      "25": -4.24813367,
+      "50": -0.48875855,
+      "75": 2.95031056,
+      "90": 6.10696213,
+      "95": 7.16224952,
+      "100": 27.47087561
+     }
+    },
+    {
+     "h": 20,
+     "total": 327,
+     "status": {
+      "observed": 267,
+      "immature": 60
+     },
+     "notObserved": 60,
+     "rawUpFractionBoundsAll": [
+      0.41896024464831805,
+      0.6024464831804281
+     ],
+     "n": 267,
+     "up": 137,
+     "flat": 0,
+     "down": 130,
+     "upFractionObserved": 0.5131086142322098,
+     "averagePct": -1.6171085642172285,
+     "quantilePct": {
+      "0": -27.81506339,
+      "5": -18.71092035,
+      "10": -14.5488952,
+      "25": -6.44461932,
+      "50": 0.36319613,
+      "75": 5.08589281,
+      "90": 7.48232226,
+      "95": 8.78588793,
+      "100": 17.72464963
+     }
+    }
+   ],
+   "archivedCellsValidated": 675,
+   "archivedMismatches": 0
+  },
+  "main": {
+   "allSeals": [
+    {
+     "h": 1,
+     "total": 203,
+     "status": {
+      "observed": 192,
+      "immature": 10,
+      "suspended": 1
+     },
+     "notObserved": 11,
+     "rawUpFractionBoundsAll": [
+      0.5123152709359606,
+      0.5665024630541872
+     ],
+     "n": 192,
+     "up": 104,
+     "flat": 1,
+     "down": 87,
+     "upFractionObserved": 0.5416666666666666,
+     "averagePct": 1.145650508484375,
+     "quantilePct": {
+      "0": -10.01926782,
+      "5": -9.95851983,
+      "10": -7.27254465,
+      "25": -2.94086412,
+      "50": 1.05635112,
+      "75": 5.99862537,
+      "90": 9.9958489,
+      "95": 10.02030276,
+      "100": 10.09463722
+     }
+    },
+    {
+     "h": 3,
+     "total": 203,
+     "status": {
+      "observed": 155,
+      "immature": 48
+     },
+     "notObserved": 48,
+     "rawUpFractionBoundsAll": [
+      0.3793103448275862,
+      0.6157635467980296
+     ],
+     "n": 155,
+     "up": 77,
+     "flat": 1,
+     "down": 77,
+     "upFractionObserved": 0.4967741935483871,
+     "averagePct": 1.809509757464516,
+     "quantilePct": {
+      "0": -21.944632,
+      "5": -13.41470119,
+      "10": -9.83356358,
+      "25": -4.82545337,
+      "50": 0.0,
+      "75": 7.15000244,
+      "90": 14.21258845,
+      "95": 25.08375368,
+      "100": 33.20610687
+     }
+    },
+    {
+     "h": 5,
+     "total": 203,
+     "status": {
+      "observed": 107,
+      "immature": 96
+     },
+     "notObserved": 96,
+     "rawUpFractionBoundsAll": [
+      0.22660098522167488,
+      0.6995073891625616
+     ],
+     "n": 107,
+     "up": 46,
+     "flat": 0,
+     "down": 61,
+     "upFractionObserved": 0.42990654205607476,
+     "averagePct": 0.6918945337383178,
+     "quantilePct": {
+      "0": -21.42857143,
+      "5": -15.58491921,
+      "10": -11.59168587,
+      "25": -6.80446466,
+      "50": -1.69133192,
+      "75": 6.18941156,
+      "90": 14.06213959,
+      "95": 24.91491377,
+      "100": 46.08294931
+     }
+    },
+    {
+     "h": 10,
+     "total": 203,
+     "status": {
+      "immature": 203
+     },
+     "notObserved": 203,
+     "rawUpFractionBoundsAll": [
+      0.0,
+      1.0
+     ],
+     "n": 0,
+     "up": 0,
+     "flat": 0,
+     "down": 0,
+     "upFractionObserved": null,
+     "averagePct": null,
+     "quantilePct": {
+      "0": null,
+      "5": null,
+      "10": null,
+      "25": null,
+      "50": null,
+      "75": null,
+      "90": null,
+      "95": null,
+      "100": null
+     }
+    },
+    {
+     "h": 20,
+     "total": 203,
+     "status": {
+      "immature": 203
+     },
+     "notObserved": 203,
+     "rawUpFractionBoundsAll": [
+      0.0,
+      1.0
+     ],
+     "n": 0,
+     "up": 0,
+     "flat": 0,
+     "down": 0,
+     "upFractionObserved": null,
+     "averagePct": null,
+     "quantilePct": {
+      "0": null,
+      "5": null,
+      "10": null,
+      "25": null,
+      "50": null,
+      "75": null,
+      "90": null,
+      "95": null,
+      "100": null
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,455 @@
+{
+ "base": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+ "readAtUTC": "2026-12-26T05:55:44+00:00",
+ "paths": "docs/ 和 V6_BO/ 取对应 Git 提交。其他路径指向本线离线核验包，该包不在本分支。导出时点与实际事件时点分列。以下摘要用于核对文件，不能单独证明业务通过。",
+ "proofs": {
+  "E001": {
+   "path": "docs/validation/fayo-1149-radar230.json",
+   "sha256": "a4229c5d69063b088dc438f0555ca0f525e89d104a033774cff7cf1625ae585e",
+   "revision": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+   "evidenceTime": "2026-12-25T12:50:54+08:00",
+   "kind": "原导出来源提交"
+  },
+  "E002": {
+   "path": "docs/validation/fayo-1151-browser/radar-queue-f9779aec.json",
+   "sha256": "a62890af2e0a0fd4b66de65f7a776c4f3c50fa02bdc501e2c335a5ca701f099f",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "kind": "原仓固定版本",
+   "evidenceTime": "2026-12-26T12:27:43+08:00"
+  },
+  "E003": {
+   "path": "docs/validation/fayo-1149-radar-native.json",
+   "sha256": "721012adec898b4794468c5aae9c14eaf15b388f96ccc150aa9dd3841d89284f",
+   "revision": "f0c205507506d9125af018ae109e6dc50559fad8",
+   "evidenceTime": "2026-12-20T09:23:36Z",
+   "kind": "原导出来源提交"
+  },
+  "E004": {
+   "path": "docs/validation/fayo-1149-radar213.json",
+   "sha256": "7f1b8630ef0d8e711d8cf18decf3de57ee8ef33bfaceaa928e8a7d76a9c6e6b9",
+   "revision": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+   "evidenceTime": "2026-12-25T12:50:54+08:00",
+   "kind": "原导出来源提交"
+  },
+  "E005": {
+   "path": "routes/check.json",
+   "sha256": "25ae8ebb19e94568793d299fa6c7005b250508112ad0428c99e3e1b907e675d6",
+   "kind": "隔离取证或下载回执",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31"
+  },
+  "E006": {
+   "path": "ui/routes.json",
+   "sha256": "11529ddfe48b0d23aee4322cdb26b3b1ddb42d0bdda1837672daa671b42a9898",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T04:33:52.779+00:00"
+  },
+  "E007": {
+   "path": "docs/validation/fayo-1149-close-audit.json",
+   "sha256": "0d704673f0d8d5dd7a47243f206dbd423640dddfa05c2aecbe05b794b681f12b",
+   "revision": "99a2703f27a0ac2d0007c33d68f7df4c7a64ffad",
+   "evidenceTime": "2026-12-20T01:28:48Z",
+   "kind": "原导出来源提交"
+  },
+  "E008": {
+   "path": "docs/validation/fayo-1149-export-integrity.json",
+   "sha256": "f6c140114cb8edc9e6c3804048812256765ec486a4bce04216c2bf26c360e852",
+   "revision": "d4f346c13eafd0fbc8d6289da5ce32b27cad6814",
+   "evidenceTime": "2026-12-22T00:38:45Z",
+   "kind": "原导出来源提交"
+  },
+  "E009": {
+   "path": "conditions/export-check.json",
+   "sha256": "87048f31e751cc6cd8939b9d76b1670c14bc2ddaaad717806deb103ccdf8ac48",
+   "kind": "隔离取证或下载回执",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31"
+  },
+  "E010": {
+   "path": "original/40-cards.csv",
+   "sha256": "d8d442bd46c470453c04be1702658a7d412e4808daa3e493471cde10f3eb498b",
+   "kind": "隔离取证或下载回执"
+  },
+  "E011": {
+   "path": "original/297-fields.csv",
+   "sha256": "a610995c132a1132825c166f86241cf7c22bf48ac6e10463509b3a1fc735b5ff",
+   "kind": "隔离取证或下载回执"
+  },
+  "E012": {
+   "path": "docs/validation/fayo-1149-remaining195.json",
+   "sha256": "fe8a36984ba87253a7865c5751362fb35079f658597aa1410cde153db33d1b84",
+   "revision": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+   "evidenceTime": "2026-12-25T12:50:54+08:00",
+   "kind": "原导出来源提交"
+  },
+  "E013": {
+   "path": "original/closure-actions.csv",
+   "sha256": "e1f379ee71fa6993a4f3bad09a204ee5e5ac937cffc9544ccb2201f05de7e027",
+   "kind": "隔离取证或下载回执"
+  },
+  "E014": {
+   "path": "original/evidence-index.csv",
+   "sha256": "b00eb36a7f36e9a21ef385fb2db44079be0262e0f1e39a37858c83d4c9d3aa07",
+   "kind": "隔离取证或下载回执"
+  },
+  "E015": {
+   "path": "docs/validation/fayo-1149-channel217.json",
+   "sha256": "cb00a2f522c64dec7a6efb9675b194effc6d77d16405eedb32f489289c990bef",
+   "revision": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+   "evidenceTime": "2026-12-25T12:50:54+08:00",
+   "kind": "原导出来源提交"
+  },
+  "E016": {
+   "path": "docs/validation/fayo-1149-logs239.json",
+   "sha256": "3d575c3f1912a7911f8a1317bf21b93df2ad3de45997e7ea174c6a24fb1e6e51",
+   "revision": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+   "evidenceTime": "2026-12-25T12:50:54+08:00",
+   "kind": "原导出来源提交"
+  },
+  "E017": {
+   "path": "docs/validation/fayo-1149-holding-mute.json",
+   "sha256": "e21b0570d60b979741dbe849e30915b8072bcb1bacc177c1af142f28b6eadbea",
+   "revision": "9894660258efed0c6f89214552cc21611426233e",
+   "evidenceTime": "2026-12-22T00:05:51Z",
+   "kind": "原导出来源提交"
+  },
+  "E018": {
+   "path": "docs/validation/fayo-1149-frozen-inspection.json",
+   "sha256": "32545159d91408adaa61e2c1166e8576302199f157c9f7026de45970d1f82eb7",
+   "revision": "714718861f4572baf9dc41768a4f9c35380d6fdf",
+   "evidenceTime": "2026-12-21T23:55:59Z",
+   "kind": "原导出来源提交"
+  },
+  "E019": {
+   "path": "docs/validation/fayo-1149-paper-revisions-193.json",
+   "sha256": "815b6a6048e79b8379df2e3b73c247659fd446fe8179e13a6e8a8a2179d3e52e",
+   "revision": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+   "evidenceTime": "2026-12-25T12:50:54+08:00",
+   "kind": "原导出来源提交"
+  },
+  "E020": {
+   "path": "docs/validation/fayo-1149-policy247.json",
+   "sha256": "20a8ee616148e44ba3ad9f2314462f7fb461bb6c4f5d836f0a8386b72ec2e5cc",
+   "revision": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+   "evidenceTime": "2026-12-25T12:50:54+08:00",
+   "kind": "原导出来源提交"
+  },
+  "E021": {
+   "path": "docs/validation/fayo-1151-browser/weekend-57721583.json",
+   "sha256": "337bff395cb2b190bb37b035a79998ee942f5346b07ac051334a031f70c0b204",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "kind": "原仓固定版本",
+   "evidenceTime": "2026-12-26T12:27:43+08:00"
+  },
+  "E022": {
+   "path": "ql/scheduler.json",
+   "sha256": "b25c60186d7947ff5305bcd43b717b063394f59a4fa3cabdf0ada809af7aab33",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374"
+  },
+  "E023": {
+   "path": "conditions/restart.log",
+   "sha256": "4ccb03abb3018f5b51de05ad2c11e7e3f7a94a4e98d65e432491c6f0ad6d69fe",
+   "kind": "隔离取证或下载回执"
+  },
+  "E024": {
+   "path": "history.json",
+   "sha256": "6de71a0473c822c1aa0c086fe2d9f29fa806e35226a73e16604168b266ef9d7b",
+   "kind": "隔离取证或下载回执"
+  },
+  "E025": {
+   "path": "branches.csv",
+   "sha256": "98b07967b608c9a61d7d2608fd579917fddcaa89abf10b51f9423e99446242b3",
+   "kind": "隔离取证或下载回执"
+  },
+  "E026": {
+   "path": "ci/proof.json",
+   "sha256": "9e0e1e74ea1d918fe3b7f8be2311d8779c90ae165869b0179ff13df27c362a74",
+   "kind": "隔离取证或下载回执"
+  },
+  "E027": {
+   "path": "ci/history.csv",
+   "sha256": "114d3dcfa84fac3c024add60bb982cffebe3709f25233d6e18a140c37ba032f6",
+   "kind": "隔离取证或下载回执"
+  },
+  "E028": {
+   "path": "ci/resume-next.json",
+   "sha256": "8588ff7f82596c076230369ba8f6c292ffdba73508597efcb77562c107f00102",
+   "kind": "隔离取证或下载回执"
+  },
+  "E029": {
+   "path": "raw/12dc1a96pull_request.json",
+   "sha256": "5c232ebc7280ca3d4d113f481d0f6517dd2e4b67e393414230a71b4eb10f6464",
+   "kind": "隔离取证或下载回执"
+  },
+  "E030": {
+   "path": "ui/boots.json",
+   "sha256": "0fe5a6872dba80abbe2e843dcce25aacbfa60cad4025118f03c77594d01139a2",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T04:30:26.361+00:00"
+  },
+  "E031": {
+   "path": "conditions/09a.json",
+   "sha256": "438490e038eb06d33c432a8a90e1dde3ec81f130afc7fba2b7d106f253e1971d",
+   "kind": "隔离取证或下载回执",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31"
+  },
+  "E032": {
+   "path": "market/december.json",
+   "sha256": "92347a6a3d361a12b841b1c7be2cb6e5f5ea44ca6cec01d4a32dc7531480113a",
+   "kind": "隔离取证或下载回执",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31"
+  },
+  "E033": {
+   "path": "market/raw/szse-law.html",
+   "sha256": "5398c463263421a98cbf90918dcaa16d6d70ef80f2052a9d0c19c1606ab27936",
+   "kind": "原始资料、索引或派生数据，以同组原始回执为准"
+  },
+  "E034": {
+   "path": "market/source.jsonl",
+   "sha256": "b5302d5e28edbda659ab591e10f22adc1ba762aee97dfd96d893eed475ae8031",
+   "kind": "原始资料、索引或派生数据，以同组原始回执为准"
+  },
+  "E035": {
+   "path": "ql-more/statistics.json",
+   "sha256": "3c8cbaa8a6ae58e16adef1f6a88c43058f17d04c905f2492747be4b38377e255",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T05:04:47.931Z"
+  },
+  "E036": {
+   "path": "ql/supplement.json",
+   "sha256": "223a2df356ed452ec6018b51e5a30b55b56b87efa1dcdfafddeb3a5baa6e1d7a",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T04:49:29.489Z"
+  },
+  "E037": {
+   "path": "ql/paired.json",
+   "sha256": "27fc81afffd0218625019971a25a00c4510d06fbec1b86cb57050069e892551a",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T04:51:00.534339+00:00"
+  },
+  "E038": {
+   "path": "conditions/recalculated.json",
+   "sha256": "982779325bf916de3e6d73c6e29dfb59d8954d6591b38946e5ba533eeaa3049b",
+   "kind": "隔离取证或下载回执"
+  },
+  "E039": {
+   "path": "ql-more/time-and-cost.json",
+   "sha256": "4ec9e570ef71172f6465eb9075556cfaa98ce61c2c412518d6aea623922608b5",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T05:04:47.931Z"
+  },
+  "E040": {
+   "path": "ql-more/holdout.json",
+   "sha256": "70d83067db2bdc6bcea0dc9bff398425344910b4997fad3b45af52005885fc8c",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T05:01:57.314Z"
+  },
+  "E041": {
+   "path": "ql-more/protocol.json",
+   "sha256": "045527b05ab7a61027165dfe9d2559c9b8fc2704f82e66a292cbfcbf7b0d63c1",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T05:01:33.509436+00:00"
+  },
+  "E042": {
+   "path": "ql-more/five-summary.json",
+   "sha256": "3c2799633c99af71c0cdea7bbfa5c84877c236e99fb55e03f0bae7f47b28af0c",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T05:06:57.282742+00:00"
+  },
+  "E043": {
+   "path": "ql-more/five-rows.json.gz",
+   "sha256": "8fbc5318825cb619610e16cba05d2b6631b8f3632585146a3c99945a8de7ef03",
+   "kind": "原始资料、索引或派生数据，以同组原始回执为准"
+  },
+  "E044": {
+   "path": "ql-more/drawdown.json",
+   "sha256": "35c12154e316d01c00783d12f722f36618543c23fab7be9c11dc9f05ccd81d37",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T05:06:57.282742+00:00"
+  },
+  "E045": {
+   "path": "ql/ledger.json",
+   "sha256": "81ebaf1fcc63aa80e5ecb30ea7c9e42653b8d3f64e711d048812924b921bb5c8",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T04:30:24.520Z"
+  },
+  "E046": {
+   "path": "ql/verified.json",
+   "sha256": "ca30ff69d2c0a42bc1ce548441b307ac3ad30b8007a61372038567f0ceebd0f3",
+   "kind": "隔离取证或下载回执",
+   "revision": "5772158356d591292396e4a06db95ac7338f9374",
+   "evidenceTime": "2026-12-26T04:54:34.440Z"
+  },
+  "E047": {
+   "path": "book/workbook-index.csv",
+   "sha256": "0ba8993989ba6de7d2f46229ea19ed92ccebbdbfad52810a6502b963147181f7",
+   "kind": "隔离取证或下载回执"
+  },
+  "E048": {
+   "path": "radar/readback.json",
+   "sha256": "e1fada5d404dba39eb69dcf925169f9d07ab8c3eb559e676fea1f94ecb61f856",
+   "kind": "隔离取证或下载回执",
+   "revision": "bd15844e0b3cf898bd8afb5a34a80c71789fc936"
+  },
+  "E049": {
+   "path": "docs/validation/fayo-1149-diag-fields.json",
+   "sha256": "fc2fc06d806397bb79d90be267564379cff5a82ebae90f67ef5aec90cfaa9022",
+   "revision": "deb96d02b44274b81c6ef65b51d6a79688866cdf",
+   "evidenceTime": "2026-12-21T18:59:35Z",
+   "kind": "原导出来源提交"
+  },
+  "E050": {
+   "path": "docs/validation/fayo-1149-diag-financial-page.json",
+   "sha256": "32a463682adbec0dec86db50f76e1c34edb0b135401e748bb88076baaecbb62a",
+   "revision": "deb96d02b44274b81c6ef65b51d6a79688866cdf",
+   "evidenceTime": "2026-12-21T18:59:35Z",
+   "kind": "原导出来源提交"
+  },
+  "E051": {
+   "path": "ui/edit-1440-readbacks.json",
+   "sha256": "e35a4fa07493320efbbffb0d99e6c248edd25cdaeb85b6238a149322f4b9dd13",
+   "kind": "隔离取证或下载回执",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "evidenceTime": "2026-12-26T04:50:12.096+00:00"
+  },
+  "E052": {
+   "path": "ui/edit-390-readbacks.json",
+   "sha256": "7f13dd0961c2dc0876ca6aca365c501c7ae764166b8862c17fe997a60429260f",
+   "kind": "隔离取证或下载回执",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "evidenceTime": "2026-12-26T04:50:21.454+00:00"
+  },
+  "E053": {
+   "path": "ui/view-1440-readbacks.json",
+   "sha256": "034b6f64db98cd3f8fdc96289b2a3743e4381dae55296f2fe4954db1033d4c11",
+   "kind": "隔离取证或下载回执",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "evidenceTime": "2026-12-26T04:50:25.906+00:00"
+  },
+  "E054": {
+   "path": "ui/view-390-readbacks.json",
+   "sha256": "88fb685fcf9ce4e6c988c7c829dd1bb93052d278047af044edc0611a8c230f77",
+   "kind": "隔离取证或下载回执",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "evidenceTime": "2026-12-26T04:50:17.688+00:00"
+  },
+  "E055": {
+   "path": "ui/classifications.json",
+   "sha256": "5fd1a2df551fd503b6dcd263c5fb3569d3ba5d45f65f00d66826fce1f012e234",
+   "kind": "隔离取证或下载回执",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "evidenceTime": "2026-12-26T04:39:20.904+00:00"
+  },
+  "E056": {
+   "path": "updates/bd15844e/radar/edit-1440.json",
+   "sha256": "18a2683f602ec56cb92943864ccafb82d88c1f9236dbfcbb6754b73542edee07",
+   "kind": "隔离取证或下载回执",
+   "revision": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+   "evidenceTime": "2026-12-26T05:53:31.347+00:00"
+  },
+  "E057": {
+   "path": "updates/bd15844e/radar/edit-390.json",
+   "sha256": "9082e933d19bc7489de9ebc6caf687bfd385dedfc3fe6d66f3a350a0e4cefea6",
+   "kind": "隔离取证或下载回执",
+   "revision": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+   "evidenceTime": "2026-12-26T05:53:35.760+00:00"
+  },
+  "E058": {
+   "path": "updates/bd15844e/radar/view-1440.json",
+   "sha256": "43fd317f6d03f09c23f29a15410f910d812d7db183170e1a816f2cf7df350a96",
+   "kind": "隔离取证或下载回执",
+   "revision": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+   "evidenceTime": "2026-12-26T05:53:40.124+00:00"
+  },
+  "E059": {
+   "path": "updates/bd15844e/radar/view-390.json",
+   "sha256": "f7ba40396631a011e70b01fcbc3222a42e3628f86d4afb0203dadfcf7160331a",
+   "kind": "隔离取证或下载回执",
+   "revision": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+   "evidenceTime": "2026-12-26T05:53:42.920+00:00"
+  },
+  "E060": {
+   "path": "raw/issue-792.json",
+   "sha256": "2a270689a15a3e8055f072395b179bb75050a2e1974779e864f646bc800fff17",
+   "kind": "隔离取证或下载回执"
+  },
+  "E061": {
+   "path": "raw/issue-831.json",
+   "sha256": "2fdede0f07f518e820d89c417071d51e8d1276e6ede44c6d844b851484f99184",
+   "kind": "隔离取证或下载回执"
+  },
+  "E062": {
+   "path": "docs/validation/fayo-1151-browser/10584ca5/radar-checks.json",
+   "sha256": "c105238d007e5e796d56eb3acfc373ca6158abd8710ef1431e18e1feec87c8a6",
+   "revision": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+   "kind": "原仓固定版本",
+   "evidenceTime": "2026-12-26T13:48:26+08:00"
+  },
+  "E063": {
+   "path": "docs/validation/fayo-1151-browser/radar-discovery-f9779aec.json",
+   "sha256": "a63d9e6d64b760b471a0e4d85ef77d7e811fd280ca4f6ff5e6d8dbd34c7a4391",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "kind": "原仓固定版本",
+   "evidenceTime": "2026-12-26T12:27:43+08:00"
+  },
+  "E064": {
+   "path": "docs/validation/fayo-1149-queue194.json",
+   "sha256": "196287d1ef2c428f0404948426e1623d166aaca8d73adf09ab8ddfae18d5fbbe",
+   "revision": "2ed4ce52690a122e85a99c4aa1d150471363c24b",
+   "evidenceTime": "2026-12-21T03:06:14Z",
+   "kind": "原导出来源提交"
+  },
+  "E065": {
+   "path": "docs/validation/fayo-1151-browser/10584ca5/exchange-batches.json",
+   "sha256": "c814a2e0ec7cae8cffd9d18cf50a8daf21be1eab3e5b95341b0234d6e95c4dea",
+   "revision": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+   "kind": "原仓固定版本",
+   "evidenceTime": "2026-12-26T13:48:26+08:00"
+  },
+  "E066": {
+   "path": "docs/validation/fayo-1149-scope205.json",
+   "sha256": "660040098f988ba50b7f302cb0226a3eedcf6b832a2acbbcb81870b5be29c0da",
+   "revision": "f91c10887e05be32b93425b591891b435357466f",
+   "evidenceTime": "2026-12-21T04:13:22Z",
+   "kind": "原导出来源提交"
+  },
+  "E067": {
+   "path": "docs/validation/fayo-1151-browser/readonly-radar.json",
+   "sha256": "ee27b54c1e15b274f54df2ea51b5ce32f7cd7eb55e436b4a75bceede14f2067f",
+   "revision": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+   "kind": "原仓固定版本",
+   "evidenceTime": "2026-12-26T12:27:43+08:00"
+  },
+  "E068": {
+   "path": "docs/validation/fayo-1149-radar191.json",
+   "sha256": "a590686da4e396cd2328fb54606b86038bddfb445e0fd177ee22c65ef5f7dd67",
+   "revision": "b7a1e09aefc377b33872885f1d170926dee44880",
+   "evidenceTime": "2026-12-21T02:44:03Z",
+   "kind": "原导出来源提交"
+  },
+  "E069": {
+   "path": "docs/validation/fayo-1149-radar240.json",
+   "sha256": "82ccdb271e59ae7249eb014ecfbc302bc8d0ce45e13eb0ccef50063d5dda6103",
+   "revision": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+   "evidenceTime": "2026-12-25T12:50:54+08:00",
+   "kind": "原导出来源提交"
+  },
+  "E070": {
+   "path": "docs/validation/fayo-1149-patterns195.json",
+   "sha256": "e3b8e7ac62d3b0377129099adb16efb2d944027cf287c6f67e1623eb8cc13732",
+   "revision": "9f5c940c9ab6e26319ab8ecbca1e55aa48a699cc",
+   "evidenceTime": "2026-12-21T03:14:44Z",
+   "kind": "原导出来源提交"
+  }
+ }
+}

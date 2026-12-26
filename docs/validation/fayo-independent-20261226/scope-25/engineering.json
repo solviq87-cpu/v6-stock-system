@@ -1,0 +1,200 @@
+{
+ "ci": {
+  "full": [
+   {
+    "artifact": "17878342036",
+    "commit": "9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65",
+    "selected": 20,
+    "summarized": 4,
+    "tap": 5,
+    "tests": 27,
+    "pass": 25,
+    "fail": 2,
+    "skipped": 0
+   },
+   {
+    "artifact": "17890248592",
+    "commit": "5772158356d591292396e4a06db95ac7338f9374",
+    "selected": 20,
+    "summarized": 21,
+    "tap": 21,
+    "tests": 197,
+    "pass": 197,
+    "fail": 0,
+    "skipped": 0
+   },
+   {
+    "artifact": "17891878520",
+    "commit": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+    "selected": 20,
+    "summarized": 21,
+    "tap": 21,
+    "tests": 197,
+    "pass": 197,
+    "fail": 0,
+    "skipped": 0
+   }
+  ],
+  "pullRequestTree": "3f22411b657ce5703f6051b77044a40fb587e695",
+  "pullRequestSha": "99b53ab4fb7e60adbab0ec447ea88c81a4a69eff",
+  "parents": "9afcee50a5de318aa48b6bfa10e152120ec534f1 12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+  "sameTree": true,
+  "level": "L4",
+  "testOutcomes": {
+   "evidence_key": "success",
+   "reuse": "success",
+   "noopenai": "success",
+   "archivecheck": "success",
+   "sourcecheck": "success",
+   "eightpointcheck": "success",
+   "yellowfourcheck": "success",
+   "feedcheck": "success",
+   "releasecheck": "success",
+   "smokecheck": "success",
+   "offlineboot": "success"
+  },
+  "steps": {
+   "verify-web": [],
+   "cloud-records-http-auth": [],
+   "cloud-records-real-login": [],
+   "workbuddy-readonly-audit": [],
+   "cloud-ledger-failclosed": [],
+   "verify": [
+    "Draft batch preflight without repeating complete acceptance",
+    "Run precise impacted module and business tests"
+   ],
+   "cloud-records-backup-preflight": [],
+   "cloud-records-cas-client": [],
+   "multi-source-data-lineage": [],
+   "a-share-session-data-quality": [],
+   "cloud-records-ledger-anchor-audit": [],
+   "cloud-records-cas": []
+  },
+  "deployAllowed": false
+ },
+ "worksheet": {
+  "p": "docs/validation/fayo-muse-handoff-20261215/FAYO.xlsx",
+  "revision": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "digest": "a6bf340cdad7476413fe5639ef7c4a37e7aff6a297daa028daae8032e21edb06",
+  "sheetRowCount": {
+   "双端联验": 40,
+   "剩余原条件": 51,
+   "Radar": 24,
+   "接口": 195,
+   "卡片": 40,
+   "原117": 117,
+   "页面字段": 268
+  },
+  "matched": {
+   "一致": 605
+  },
+  "lines": {
+   "是": 425,
+   "按编号": 75,
+   "位置偏差": 105
+  },
+  "exceptions": []
+ },
+ "export": {
+  "commit": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+  "cards": 40,
+  "routes": 68,
+  "reads": 297,
+  "writes": 118,
+  "writeTasks": 87
+ },
+ "tallies": {
+  "registered": 953,
+  "issueURL": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "issueUpdatedAt": "2026-12-25T23:24:51Z",
+  "confirmedOriginal": [
+   "C16",
+   "RT013",
+   "RT015",
+   "REPORT12"
+  ],
+  "reconciledAt": "2026-12-26T05:55:44+00:00",
+  "head": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "byStatus": {
+   "正式签收": 953,
+   "尚未完成": 251,
+   "技术通过待签收": 25
+  },
+  "byBatch": {
+   "4项原范围登记": {
+    "正式签收": 4
+   },
+   "A继承": {
+    "尚未完成": 43,
+    "技术通过待签收": 3
+   },
+   "B补证": {
+    "尚未完成": 37,
+    "技术通过待签收": 2
+   },
+   "C剩余23": {
+    "尚未完成": 22,
+    "技术通过待签收": 1
+   },
+   "C处置事实": {
+    "技术通过待签收": 4,
+    "尚未完成": 38
+   },
+   "D依赖条件33": {
+    "尚未完成": 33
+   },
+   "候选原证": {
+    "尚未完成": 28,
+    "技术通过待签收": 15
+   },
+   "历史949": {
+    "正式签收": 949
+   },
+   "外部阻断42": {
+    "尚未完成": 42
+   },
+   "盘中待验8": {
+    "尚未完成": 8
+   }
+  },
+  "byExternal": {
+   "合法数据/原档": 12,
+   "真实通知": 9,
+   "整体验收": 1,
+   "环境权限": 7,
+   "账户设备": 10,
+   "生产只读": 1,
+   "前向60交易日": 1,
+   "真实交易历史": 1
+  },
+  "approvalProposed": [
+   "R01",
+   "R02",
+   "R07",
+   "RT065",
+   "RT071",
+   "RT082",
+   "REPORT03",
+   "REPORT13",
+   "UI12",
+   "SYS14",
+   "REPORT14",
+   "09.a",
+   "STR07",
+   "STR11",
+   "STR02",
+   "STR03",
+   "FD007",
+   "R03",
+   "R04",
+   "R06",
+   "R08",
+   "R09",
+   "R13",
+   "R14",
+   "R15"
+  ],
+  "approvedByAudit": 0,
+  "sourceCount": 746
+ }
+}

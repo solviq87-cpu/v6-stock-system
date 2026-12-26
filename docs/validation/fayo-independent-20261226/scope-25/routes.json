@@ -1,0 +1,365 @@
+{
+ "sha": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+ "scope": "loopback disposable synthetic fixture, no delivery or production, no positive credential or release payload",
+ "requests": [
+  {
+   "url": "/api/research/sector-capture-relations",
+   "role": "edit",
+   "method": "GET",
+   "utc": "2026-12-26T04:31:54.919Z",
+   "ms": 1,
+   "status": 405,
+   "ok": false,
+   "error": "仅允许POST",
+   "keys": [
+    "ok",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/sector-capture-relations",
+   "role": "anon",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:54.920Z",
+   "ms": 1,
+   "status": 200,
+   "error": "该设备需验证口令后才能查看数据",
+   "keys": [
+    "locked",
+    "needPassword",
+    "reason",
+    "msg"
+   ]
+  },
+  {
+   "url": "/api/research/sector-capture-relations",
+   "role": "view",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:54.921Z",
+   "ms": 0,
+   "status": 200,
+   "ok": false,
+   "error": "当前是只读（观看）权限，不能执行修改操作",
+   "keys": [
+    "ok",
+    "error",
+    "locked",
+    "readOnly"
+   ]
+  },
+  {
+   "url": "/api/research/sector-capture-relations",
+   "role": "edit",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:54.921Z",
+   "ms": 3,
+   "status": 400,
+   "ok": false,
+   "error": "需要股票研究参数对象",
+   "keys": [
+    "ok",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/sector-capture-relations",
+   "role": "anon",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:54.924Z",
+   "ms": 3,
+   "status": 200,
+   "error": "该设备需验证口令后才能查看数据",
+   "keys": [
+    "locked",
+    "needPassword",
+    "reason",
+    "msg"
+   ]
+  },
+  {
+   "url": "/api/research/sector-capture-relations",
+   "role": "view",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:54.927Z",
+   "ms": 1,
+   "status": 200,
+   "ok": false,
+   "error": "当前是只读（观看）权限，不能执行修改操作",
+   "keys": [
+    "ok",
+    "error",
+    "locked",
+    "readOnly"
+   ]
+  },
+  {
+   "url": "/api/research/sector-capture-relations",
+   "role": "edit",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:54.928Z",
+   "ms": 86,
+   "status": 200,
+   "ok": true,
+   "error": "",
+   "keys": [
+    "ok",
+    "result"
+   ]
+  },
+  {
+   "url": "/api/research/sector-capture-relations",
+   "role": "edit",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.014Z",
+   "ms": 3,
+   "status": 400,
+   "ok": false,
+   "error": "须明确指定冻结板块范围",
+   "keys": [
+    "ok",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/eastmoney-breadth",
+   "role": "edit",
+   "method": "GET",
+   "utc": "2026-12-26T04:31:55.017Z",
+   "ms": 3,
+   "status": 405,
+   "ok": false,
+   "error": "仅允许POST",
+   "keys": [
+    "ok",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/eastmoney-breadth",
+   "role": "anon",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.020Z",
+   "ms": 2,
+   "status": 200,
+   "error": "该设备需验证口令后才能查看数据",
+   "keys": [
+    "locked",
+    "needPassword",
+    "reason",
+    "msg"
+   ]
+  },
+  {
+   "url": "/api/research/eastmoney-breadth",
+   "role": "view",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.022Z",
+   "ms": 2,
+   "status": 403,
+   "ok": false,
+   "error": "研究授权或实例角色已变化，请重新读取",
+   "keys": [
+    "ok",
+    "locked",
+    "readOnly",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/eastmoney-breadth",
+   "role": "edit",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.024Z",
+   "ms": 4,
+   "status": 400,
+   "ok": false,
+   "error": "市场宽度仅支持原始市场范围",
+   "keys": [
+    "ok",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/eastmoney-breadth",
+   "role": "anon",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.028Z",
+   "ms": 3,
+   "status": 200,
+   "error": "该设备需验证口令后才能查看数据",
+   "keys": [
+    "locked",
+    "needPassword",
+    "reason",
+    "msg"
+   ]
+  },
+  {
+   "url": "/api/research/eastmoney-breadth",
+   "role": "view",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.031Z",
+   "ms": 4,
+   "status": 403,
+   "ok": false,
+   "error": "研究授权或实例角色已变化，请重新读取",
+   "keys": [
+    "ok",
+    "locked",
+    "readOnly",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/eastmoney-breadth",
+   "role": "edit",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.035Z",
+   "ms": 19,
+   "status": 200,
+   "ok": false,
+   "error": "东方财富市场宽度未取得",
+   "keys": [
+    "ok",
+    "verifiedLive",
+    "sourceFailed",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/eastmoney-breadth",
+   "role": "edit",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.054Z",
+   "ms": 4,
+   "status": 400,
+   "ok": false,
+   "error": "市场宽度仅支持原始市场范围",
+   "keys": [
+    "ok",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/decision-pipeline",
+   "role": "edit",
+   "method": "GET",
+   "utc": "2026-12-26T04:31:55.058Z",
+   "ms": 1,
+   "status": 405,
+   "ok": false,
+   "error": "仅允许POST",
+   "keys": [
+    "ok",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/decision-pipeline",
+   "role": "anon",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.059Z",
+   "ms": 2,
+   "status": 200,
+   "error": "该设备需验证口令后才能查看数据",
+   "keys": [
+    "locked",
+    "needPassword",
+    "reason",
+    "msg"
+   ]
+  },
+  {
+   "url": "/api/research/decision-pipeline",
+   "role": "view",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.061Z",
+   "ms": 1,
+   "status": 200,
+   "ok": false,
+   "error": "当前是只读（观看）权限，不能执行修改操作",
+   "keys": [
+    "ok",
+    "error",
+    "locked",
+    "readOnly"
+   ]
+  },
+  {
+   "url": "/api/research/decision-pipeline",
+   "role": "edit",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.062Z",
+   "ms": 3,
+   "status": 400,
+   "ok": false,
+   "error": "只接受研究评分、来源、日期和覆盖率",
+   "keys": [
+    "ok",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/decision-pipeline",
+   "role": "anon",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.065Z",
+   "ms": 2,
+   "status": 200,
+   "error": "该设备需验证口令后才能查看数据",
+   "keys": [
+    "locked",
+    "needPassword",
+    "reason",
+    "msg"
+   ]
+  },
+  {
+   "url": "/api/research/decision-pipeline",
+   "role": "view",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.067Z",
+   "ms": 3,
+   "status": 200,
+   "ok": false,
+   "error": "当前是只读（观看）权限，不能执行修改操作",
+   "keys": [
+    "ok",
+    "error",
+    "locked",
+    "readOnly"
+   ]
+  },
+  {
+   "url": "/api/research/decision-pipeline",
+   "role": "edit",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:55.070Z",
+   "ms": 980,
+   "status": 503,
+   "ok": false,
+   "error": "市场研究失败，未取得可核实的东方财富行情快照，当前决策未判定",
+   "keys": [
+    "ok",
+    "verifiedLive",
+    "sourceFailed",
+    "upstreamStatus",
+    "error"
+   ]
+  },
+  {
+   "url": "/api/research/decision-pipeline",
+   "role": "edit",
+   "method": "POST",
+   "utc": "2026-12-26T04:31:56.050Z",
+   "ms": 1,
+   "status": 400,
+   "ok": false,
+   "error": "只接受研究评分、来源、日期和覆盖率",
+   "keys": [
+    "ok",
+    "error"
+   ]
+  }
+ ]
+}
