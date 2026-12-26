@@ -282,7 +282,7 @@ test('十一、附录B A3 组件版本一致：同一冻结信号全组件版本
   assert.equal(componentVersions.manifest.fileCount, 25);
   assert.equal(componentVersions.manifest.known, 25);
   assert.equal(componentVersions.manifest.fingerprint,
-    '556c7a3c27fa24cb965b66d006cf663d6c8775d98d2e6a9cf93355cb47d43b26');
+    '1c7e29b2afdba17f9a62064aceb0c9702d078b29955608dc0a72c6511ca7b8da');
   assert.equal(componentVersions.components.length, 7);
   assert.equal(componentVersions.componentsConsistent, true);
   assert.equal(componentVersions.frozenSignal.status, 'recorded');

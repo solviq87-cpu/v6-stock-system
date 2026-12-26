@@ -36,7 +36,7 @@ const {fetchReviewLimitPool}=require('../src/core/public-market-context');
 const FINGERPRINT='43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e';
 // 凤凰轮 server.js 接线（5d7527f1/60f5180d，signal FILES(25) 名单内）后按既有
 // 机制一次同步 signal 常量；历史证据 JSON 保留原值。闭包 FINGERPRINT 内容未变不改。
-const SIGNAL_FINGERPRINT='556c7a3c27fa24cb965b66d006cf663d6c8775d98d2e6a9cf93355cb47d43b26';
+const SIGNAL_FINGERPRINT='1c7e29b2afdba17f9a62064aceb0c9702d078b29955608dc0a72c6511ca7b8da';
 const DAY='2026-11-19';
 const FLOAT=5e9,TOTAL=1.2e10;
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');

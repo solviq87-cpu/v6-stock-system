@@ -487,6 +487,8 @@ const REQUIREMENT_GROUPS = [
 // 每条判据只消费真实运行时/原模块的实际计算与真实回包/档案结果；未满足者如实标未通过或部分完成。
 // ===========================================================================
 const SUBSTANCE_EVIDENCE = Object.freeze({
+  devices: 'fayo-1151-browser/devices.json',
+  notifications: 'fayo-1151-browser/notifications.json',
   realInput: REAL_INPUT,
   restoration: 'fayo-wb122-original-archive-restoration-20261225.json',
   intradayRuntime: 'fayo-wb125-intraday-runtime-20261226.json',
@@ -516,6 +518,28 @@ const SUBSTANCE_KINDS = Object.freeze([
   'full-linux-result',     // 完整 Linux/Node22 真实回归结果
 ]);
 const SUBSTANCE_STATUSES = Object.freeze(['继承', '通过', '未通过', '部分完成']);
+
+// A restore has to survive a new process, including private route denials
+// and idempotent re-import. This is isolated evidence, never a live delivery.
+function independentRestore(d, n, serverSha) {
+  const roundtrip = r => r?.serverSha256 === serverSha && r.encrypted === true && r.verified === true &&
+    r.emptyTarget === true && r.overwriteRefused === true && r.archiveHeadMatched === true &&
+    r.originalEvents > 0 && r.originalFiles > 0 && Array.isArray(r.identical) &&
+    ['config.json','access.json','pushgov.json','pushlog.json'].every(f => r.identical.includes(f)) &&
+    Array.isArray(r.automaticRotation) && r.automaticRotation.length === 3 &&
+    r.automaticRotation.every((t,i) => t?.verified === true && t.encrypted === true &&
+      t.files === 4 + r.originalFiles && t.retained === [1,2,2][i] && t.removed === [0,0,1][i]);
+  return !!serverSha && roundtrip(d) && roundtrip(n) && d.sameDevices === 2 &&
+    Array.isArray(d.restoredRoles) && ['edit','view'].every(role => d.restoredRoles.includes(role)) &&
+    d.editorLogin === true && d.expiredShortSessions === 1 && d.privateReadsDenied === 3 &&
+    d.restoredRevision === d.originalRevision + 1 && d.idleHours === 36 &&
+    d.sent === 0 && d.restorationPushCalls === 0 && n.recoveryCalls === 0 && n.externalDelivery === false &&
+    n.sourceCount > 0 && n.keys?.keyCount === n.sourceCount && n.keys.added === 0 &&
+    n.keys.headUnchanged === true && /^[a-f0-9]{64}$/.test(n.keys.source) &&
+    n.keys.source === n.keys.restored && n.keys.source === n.keys.afterRetry &&
+    Array.isArray(n.views) && [390,1440].every(width => n.views.some(v =>
+      v?.width === width && v.matched === n.sourceCount && v.sent === 0));
+}
 
 function substanceProbes(root, closure, verification, acceptance) {
   const read = rel => { try { return readJson(root, rel); } catch { return null; } };
@@ -589,7 +613,7 @@ function substanceProbes(root, closure, verification, acceptance) {
   // WB126 recorded the pre-Phoenix server. Require both exact byte identities;
   // never reinterpret the earlier HTTP receipt as a test of this candidate.
   const serverPairVerified = declaredServerSha === '10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2' &&
-    serverSha === 'f4a12e8be1766776c1ee0f82afca562cddeb60dca534f9d3f789c64038c420b9';
+    serverSha === 'eb85f94a98956fdc422676c9c501f68919fb6007929514c9a20dac4f03533738';
   const contractFaces = a.productionHttp?.phoenixContractFaces ?? null;
   const httpIntegration = a.productionHttp?.realHttpIntegration ?? null;
   const intradayItems = a.intradayRuntime?.intraday8 ?? [];
@@ -668,7 +692,6 @@ function substanceProbes(root, closure, verification, acceptance) {
     tonghuashunOfficialDayK: hits(['intradayRuntime', 'restoration', 'productionHttp'], /同花顺|tonghuashun|ths[-_]?daily/gi),
     faultInjection: hits(['productionHttp', 'intradayRuntime', 'wb128Evidence'], /\b429\b|半开探针|断电|进程崩溃|权限冲突|并发冲突/g),
     isolatedRestore: hits(['wb128Evidence', 'productionHttp'], /隔离实际恢复|真实回滚演练|restore[-_]executed/gi),
-    deviceBackupChain: hits(['productionHttp', 'wb128Evidence'], /设备安全|备份独立链/g),
     riskNegativeCase: hits(['wb128Evidence', 'regression'], /负例|maxDrawdownPausePct|maxDailyLossPausePct/g),
     preregistration: hits(['wb128Evidence', 'productionHttp'], /预注册|preregist|滚动多行情|成本压力/gi),
     consumerWiring: hits(['productionHttp', 'intradayRuntime'], /原实时采集|池更新|策略发布|调度消费者/g),
@@ -918,11 +941,11 @@ const SUBSTANCE_SPECS = Object.freeze([
         '编辑真实 200 回包、查看 403/PERMISSION_DENIED、POST 405 且不另起鉴权', p.roleProbe.executed === true && p.roleProbe.viewStatus === 403 && p.roleProbe.viewCode === 'PERMISSION_DENIED' && p.roleProbe.editStatus === 200 && p.httpIntegration?.postMethod === 405 && /不另起鉴权/.test(p.a.productionHttp?.productionChain?.permission ?? ''),
         [SUBSTANCE_EVIDENCE.productionHttp]),
       mk('设备安全及备份独立链真实恢复结果', 'real-run-recovery',
-        { deviceSecurityChainReceipt: null, backupIndependentChainReceipt: null,
-          deviceBackupChainReceiptHits: p.receipts.deviceBackupChain,
+        { deviceSecurityChainReceipt: p.a.devices, backupIndependentChainReceipt: p.a.notifications,
           roleProbeRejectedNonEditor: p.roleProbe.viewStatus === 403 },
-        '设备安全与备份独立链真实执行且不削弱门禁', p.receipts.deviceBackupChain > 0 && p.roleProbe.viewStatus === 403,
-        [SUBSTANCE_EVIDENCE.productionHttp]),
+        '设备安全与备份独立链真实执行且不削弱门禁', p.serverPairVerified && p.roleProbe.viewStatus === 403 &&
+          independentRestore(p.a.devices, p.a.notifications, p.serverSha),
+        [SUBSTANCE_EVIDENCE.productionHttp, SUBSTANCE_EVIDENCE.devices, SUBSTANCE_EVIDENCE.notifications]),
     ],
   },
   {

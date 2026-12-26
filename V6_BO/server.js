@@ -11871,7 +11871,15 @@ function preservePushLogOriginals(records) {
   if(!Number.isSafeInteger(now)||now<=0||now>8640000000000000){Object.assign(_pushLogArchiveHealth,{ready:false,reason:'ARCHIVE_CLOCK_INVALID'});return false;}
   if(now<_pushLogArchiveHealth.retryAfter){_pushLogArchiveHealth.rejectedCalls=Math.min(Number.MAX_SAFE_INTEGER,_pushLogArchiveHealth.rejectedCalls+1);return false;}
   try{
+    // A first suppressed notice may never reserve quota. Persist the actual
+    // governance state for the independent backup, never rebuild a lost ledger.
+    const first = records.length === 1 && PUSH_LOG.length === 0 &&
+      _pushGovPersistence.text === null && !_pushGovPersistence.error && !isReplica() &&
+      !pushIsOutStatus(records[0].status) &&
+      [PUSH_LOG_FILE, path.join(DURABLE_DIR,'pushlog.json'), path.join(DURABLE_DIR,'pushlog-original-audit.json')]
+        .every(file => fs.lstatSync(file, {throwIfNoEntry:false}) === undefined);
     if(_pushLogOriginalArchive.capture(records)!==true)throw Error('archive not confirmed');
+    if(first && !savePushGov()) console.error('[pushlog] 首次治理记录未落盘，独立备份仍不可用');
     Object.assign(_pushLogArchiveHealth,{ready:true,lastSuccessAt:now,reason:null,retryAfter:0});return true;
   }catch(error){
     Object.assign(_pushLogArchiveHealth,{ready:false,lastFailureAt:now,retryAfter:now+1000,

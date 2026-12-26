@@ -107,8 +107,9 @@ console.log(JSON.stringify({encrypted:true,verified:true,emptyTarget:true,origin
 def verify(browser,work,archive):
     original=work/'original'
     original.mkdir(mode=0o700)
-    shutil.copyfile(archive,original/'pushlog.json')
-    logs=json.loads(archive.read_text())
+    if archive is not None:
+        shutil.copyfile(archive,original/'pushlog.json')
+        logs=json.loads(archive.read_text())
     def totals(rows):
         counts=Counter()
         for row in rows:
@@ -131,6 +132,12 @@ def verify(browser,work,archive):
         assert before['viewIdleHours']==36
         users={(d['role'],d['id']) for d in before['items']}
         assert len(users)==2 and {x[0] for x in users}=={'edit','view'}
+        if archive is None:
+            for _ in range(80):
+                if (original/'pushlog.json').is_file():break
+                editor.wait_for_timeout(100)
+            logs=json.loads((original/'pushlog.json').read_text())
+            assert logs and (original/'pushgov.json').is_file()
         assert totals(logs)<=totals(read('push-log?n=200')['log'])
         assert not read('push-log?n=200&only=sent')['log']
         editor.close()
@@ -176,5 +183,5 @@ def verify(browser,work,archive):
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pl:
         browser=pl.chromium.launch(executable_path=shutil.which('chromium'))
-        data=verify(browser,Path(tmp),Path(sys.argv[1]))
+        data=verify(browser,Path(tmp),None if sys.argv[1]=='--fresh' else Path(sys.argv[1]))
         with open(sys.argv[2],'x') as output:json.dump(data,output,ensure_ascii=False,indent=2)

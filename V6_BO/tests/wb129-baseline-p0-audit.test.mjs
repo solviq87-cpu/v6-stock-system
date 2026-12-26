@@ -390,7 +390,7 @@ test('冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入�
   assert.equal(f.seeds, 26);
   assert.equal(f.signalFiles, 25);
   assert.equal(f.signalStatus, 'complete');
-  assert.equal(f.signalFingerprint, '556c7a3c27fa24cb965b66d006cf663d6c8775d98d2e6a9cf93355cb47d43b26');
+  assert.equal(f.signalFingerprint, '1c7e29b2afdba17f9a62064aceb0c9702d078b29955608dc0a72c6511ca7b8da');
   assert.equal(f.newAuditModuleInClosure, false);
   assert.equal(f.newTestInClosure, false);
   const manifest = diagnosticImplementationManifest({ root: V6 });

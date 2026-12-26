@@ -22,7 +22,7 @@ const FROZEN = Object.freeze({
   diagnosticFiles: 456,
   diagnosticFingerprint: '43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e',
   signalFiles: 25,
-  signalFingerprint: '556c7a3c27fa24cb965b66d006cf663d6c8775d98d2e6a9cf93355cb47d43b26',
+  signalFingerprint: '1c7e29b2afdba17f9a62064aceb0c9702d078b29955608dc0a72c6511ca7b8da',
   seeds: 26,
 });
 const PATTERNS = [
@@ -313,7 +313,7 @@ test('冻结指纹真实复算：456/43ee…、25/7c04…、SEEDS=26，审计模
   // Verify the exact Phoenix server and independently recover the previous WB129
   // fingerprint by replacing just this digest. All other 24 inputs must be identical.
   const server = sm.files.find(f=>f.path==='server.js');
-  assert.equal(server.sha256, 'f4a12e8be1766776c1ee0f82afca562cddeb60dca534f9d3f789c64038c420b9');
+  assert.equal(server.sha256, 'eb85f94a98956fdc422676c9c501f68919fb6007929514c9a20dac4f03533738');
   const previous = sm.files.map(f=>f===server?{...f,sha256:'10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2'}:f);
   assert.equal(sha(JSON.stringify({schemaVersion:sm.schemaVersion,status:sm.status,files:previous})),
     '7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11');
@@ -362,4 +362,13 @@ test('只读与聚合入口：聚合字段来自真实遍历/计数/复算，调
   assert.equal(report.frozen.serverJsInSignalList, true);
   assert.ok(report.performance.graphBuildMedianMs > 0);
   assert.equal(A.FROZEN.diagnosticFingerprint, FROZEN.diagnosticFingerprint);
+});
+
+test('the recovery fix leaves all other Phoenix signal dependencies byte-identical', () => {
+  const {fingerprint,...prior}=require('../src/core/signal-rule-manifest').buildSignalRuleSourceManifest(BO_ROOT);
+  assert.equal(fingerprint, FROZEN.signalFingerprint);
+  prior.files=prior.files.map(f=>f.path==='server.js'
+    ? {...f,sha256:'f4a12e8be1766776c1ee0f82afca562cddeb60dca534f9d3f789c64038c420b9'} : f);
+  assert.equal(crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),
+    '556c7a3c27fa24cb965b66d006cf663d6c8775d98d2e6a9cf93355cb47d43b26');
 });
