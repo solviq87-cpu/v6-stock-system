@@ -3,6 +3,8 @@
 ## 2026-12-26 · 统一隔离候选 #1151
 
 仅在 `integration/fayo-wb129-phoenix-20261226` 继续。实际 head 和门禁见 [PR 1151](https://github.com/solviq87-cpu/v6-stock-system/pull/1151)。尚未获准合并或上线。下文历史批次按其原时间、原范围保留。
+- #1151 的 af33e530 网页构建及 44 项网页测试通过，后端完整包超限，已改为外层首批加续卷，仍核对全部 Git 文件并限制总展开预算为 512 MiB。完整 CI 以候选新 SHA 的流水线为准。
+- C19 [修订回读](fayo-1151-browser/news-revision.json) 使用 12 月 25 日上午封存原档，265 条记录含 30 条修订。对一例修订按前后截点回读，编辑与只读各两个视口通过，未发送通知。没有真实撤回样本，未签收。
 
 - dev 为 `9afcee50a5de318aa48b6bfa10e152120ec534f1`，共同基点为 `e59f7a05baefb499200029ae86561e6c90e84fbf`。#1149 的 `4baad166ee0d8c879e1f4cfce30fc55188e2fc0d` 已在两支。WB129 `9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65` 与凤凰 `9846b205729ff05d543923cb872fce27922c828d` 从 `6defad0079b8517109cc7914fdf3062244e4756f` 分开。统一提交 `a846db3347735896dd44eb0e9f4457e0cd351610` 保留两父提交。回退联调时另建隔离工作树检出该提交，回到整合前则分别检出两个父提交。不得强推或改写 dev。
 - [Issue 168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) 在 2026-12-25T23:24:51Z 的正文已登记本人确认的 C16、RT013、RT015、REPORT12 原范围。953 正式签收，170 待技术裁定，23 缺口、33 依赖、8 盘中、42 外部。原 949 是历史基线。用 `python V6_BO/scripts/verify-unified-168.py issue.json export.csv` 交叉核对，更新 Issue 后须重新核实版本。处置事实、汇总和候选均不能代签。

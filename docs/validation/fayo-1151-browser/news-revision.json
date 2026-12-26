@@ -1,0 +1,40 @@
+{
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "reads": 2
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "reads": 2
+    },
+    {
+      "role": "view",
+      "width": 1440,
+      "reads": 0
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "reads": 0
+    }
+  ],
+  "live": false,
+  "original": "0d16765d822990a5ba357c4f44434db4d16482792fc2f237dd52c1e1de6217b5",
+  "revision": "dcae5edb12b2fbdb75e4adf74248b12c6933fdf7bd8b2b80d621fb7f604a7ec3",
+  "cutoff": 1798168165134,
+  "prior": 1798165162543,
+  "provider": "eastmoney-fast-news",
+  "rows": 265,
+  "summary": {
+    "totalRevisions": 265,
+    "currentEvents": 235,
+    "retractedEvents": 0,
+    "eligibleForResearchSupport": 0,
+    "unknownEvents": 235
+  },
+  "notifications": 0,
+  "physicalDevice": false
+}
