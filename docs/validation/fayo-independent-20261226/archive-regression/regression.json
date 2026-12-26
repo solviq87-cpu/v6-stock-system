@@ -1,0 +1,641 @@
+{
+ "60504e82": {
+  "source": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+  "tree": "3147926f3845d8610c2b153ba71cc711936a1296",
+  "utc": "2026-12-17T20:34:38Z",
+  "files": {
+   "tests/fayo-l17-financial-linkage.test.js": "4fd2b648ac625d1e4c076502cac5726c10ef1ad6",
+   "tests/helpers/v6-studio-fixture.js": "894bde0c4e3618131d2524307222a3c5b114b6df",
+   "tests/fayo-upgrade-entry.test.js": "6f1e91af7bbcdb0de599e400c35d177a0c1550c9",
+   "tests/evolution-workflow-diagnostic-version.test.js": "755c5055f8827a8e8f0a1ffd602098a88c5176c5",
+   "src/server/feishu-archive-admission.js": "8236769bfaeacfd942de422afaeddbc959c70678",
+   "src/server/pushlog-original-archive.js": "e309c9070a0efa9ad92b2d624235119230c5cb6e",
+   "src/core/segmented-audit-store.js": "680bf36ef25ed353c6b5fa26ddbf5d898069ebb7",
+   "public/nova/tianshu.html": "35c1ead5f88ba5f8518f11ac8b73517ac5497777",
+   "public/sw.js": "0ad2da5c646bda61c18b8ec6c7585685c617b15e"
+  },
+  "tests": [
+   {
+    "name": "60504e82-history.tap",
+    "at": "2026-12-26T06:52:54.748173+00:00",
+    "sha256": "6f8f7b4ba7d6b0c611bc09a82ed5caae05d5ee35b746d2e06607fbfe90c2221b",
+    "counts": {
+     "tests": 22,
+     "pass": 22,
+     "fail": 0,
+     "skipped": 0,
+     "cancelled": 0
+    },
+    "cases": [
+     {
+      "name": "diagnostic identity includes the actual native models, indicators, risk, fee and ledger source closure",
+      "outcome": "pass"
+     },
+     {
+      "name": "the relocated source catalogue invalidates diagnostics while arbitrary core JSON remains forbidden",
+      "outcome": "pass"
+     },
+     {
+      "name": "transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code",
+      "outcome": "pass"
+     },
+     {
+      "name": "unrelated user data cannot affect a diagnostic code identity and missing files fail closed",
+      "outcome": "pass"
+     },
+     {
+      "name": "source links, private imports, and excessive files cannot create a reusable version",
+      "outcome": "pass"
+     },
+     {
+      "name": "content identity detects same-size edits, stable atomic replacement and the new protocol without depending on inode or mtime",
+      "outcome": "pass"
+     },
+     {
+      "name": "a descriptor opened before an atomic source replacement cannot return a reusable manifest",
+      "outcome": "pass"
+     },
+     {
+      "name": "during-read rewrites, short reads, growth and read errors fail closed and close the descriptor",
+      "outcome": "pass"
+     },
+     {
+      "name": "manifest rechecks previously read files and resolution priority before publishing the fingerprint",
+      "outcome": "pass"
+     },
+     {
+      "name": "L17 original HTTP worker and current stock consumers track new reports and revisions while frozen cutoffs remain unchanged",
+      "outcome": "pass"
+     },
+     {
+      "name": "L17 original evolution HTTP refuses wrong-stock and changed raw evidence, then recovers through the original archive reader",
+      "outcome": "pass"
+     },
+     {
+      "name": "fixture timeouts identify missing headers or incomplete bodies without leaking request data",
+      "outcome": "pass"
+     },
+     {
+      "name": "one action pins the exact release, validates the original private install and starts the normal service",
+      "outcome": "pass"
+     },
+     {
+      "name": "missing installation and a changed target cannot create a new account or invoke the updater",
+      "outcome": "pass"
+     },
+     {
+      "name": "a rollback or blocked CI result never triggers a subsequent start",
+      "outcome": "pass"
+     },
+     {
+      "name": "an already current smoke instance is switched to normal operation without inventing a fresh backup receipt",
+      "outcome": "pass"
+     },
+     {
+      "name": "unhealthy or mismatched post-start service is never reported ready",
+      "outcome": "pass"
+     },
+     {
+      "name": "entry arguments reject paths, unknown options, shell fragments and floating release names",
+      "outcome": "pass"
+     },
+     {
+      "name": "the single-file Windows entry embeds exact hashed controls and passes paths as native arguments",
+      "outcome": "pass"
+     },
+     {
+      "name": "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls",
+      "outcome": "pass"
+     },
+     {
+      "name": "the entry waits for exact dev push release checks instead of making the user retry",
+      "outcome": "pass"
+     },
+     {
+      "name": "failed and wrong-SHA release evidence never proceeds as a passed release",
+      "outcome": "pass"
+     }
+    ]
+   }
+  ]
+ },
+ "9a430dd1": {
+  "source": "9a430dd19c40f56adb5f422b9600d1bb754de8fc",
+  "tree": "c1b65107216d7a02d76500b7af71cec62715fd93",
+  "utc": "2026-12-17T20:58:20Z",
+  "files": {
+   "tests/fayo-l17-financial-linkage.test.js": "4fd2b648ac625d1e4c076502cac5726c10ef1ad6",
+   "tests/helpers/v6-studio-fixture.js": "894bde0c4e3618131d2524307222a3c5b114b6df",
+   "tests/fayo-upgrade-entry.test.js": "6f1e91af7bbcdb0de599e400c35d177a0c1550c9",
+   "tests/evolution-workflow-diagnostic-version.test.js": "f836870453fba2f3377a09153521dfa92aef9e06",
+   "src/server/feishu-archive-admission.js": "8236769bfaeacfd942de422afaeddbc959c70678",
+   "src/server/pushlog-original-archive.js": "e309c9070a0efa9ad92b2d624235119230c5cb6e",
+   "src/core/segmented-audit-store.js": "680bf36ef25ed353c6b5fa26ddbf5d898069ebb7",
+   "public/nova/tianshu.html": "35c1ead5f88ba5f8518f11ac8b73517ac5497777",
+   "public/sw.js": "0ad2da5c646bda61c18b8ec6c7585685c617b15e"
+  },
+  "tests": [
+   {
+    "name": "9a430dd1-history.tap",
+    "at": "2026-12-26T06:53:10.028134+00:00",
+    "sha256": "00116157b36e9cef3e49160c1cfab01ae9986fa41b46f98bd6354109df0c1e4d",
+    "counts": {
+     "tests": 23,
+     "pass": 23,
+     "fail": 0,
+     "skipped": 0,
+     "cancelled": 0
+    },
+    "cases": [
+     {
+      "name": "diagnostic identity includes the actual native models, indicators, risk, fee and ledger source closure",
+      "outcome": "pass"
+     },
+     {
+      "name": "the relocated source catalogue invalidates diagnostics while arbitrary core JSON remains forbidden",
+      "outcome": "pass"
+     },
+     {
+      "name": "transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code",
+      "outcome": "pass"
+     },
+     {
+      "name": "unrelated user data cannot affect a diagnostic code identity and missing files fail closed",
+      "outcome": "pass"
+     },
+     {
+      "name": "source links, private imports, and excessive files cannot create a reusable version",
+      "outcome": "pass"
+     },
+     {
+      "name": "content identity detects same-size edits, stable atomic replacement and the new protocol without depending on inode or mtime",
+      "outcome": "pass"
+     },
+     {
+      "name": "a descriptor opened before an atomic source replacement cannot return a reusable manifest",
+      "outcome": "pass"
+     },
+     {
+      "name": "during-read rewrites, short reads, growth and read errors fail closed and close the descriptor",
+      "outcome": "pass"
+     },
+     {
+      "name": "manifest rechecks previously read files and resolution priority before publishing the fingerprint",
+      "outcome": "pass"
+     },
+     {
+      "name": "shared literal imports retain each parent edge and never pin a file resolution between passes",
+      "outcome": "pass"
+     },
+     {
+      "name": "L17 original HTTP worker and current stock consumers track new reports and revisions while frozen cutoffs remain unchanged",
+      "outcome": "pass"
+     },
+     {
+      "name": "L17 original evolution HTTP refuses wrong-stock and changed raw evidence, then recovers through the original archive reader",
+      "outcome": "pass"
+     },
+     {
+      "name": "fixture timeouts identify missing headers or incomplete bodies without leaking request data",
+      "outcome": "pass"
+     },
+     {
+      "name": "one action pins the exact release, validates the original private install and starts the normal service",
+      "outcome": "pass"
+     },
+     {
+      "name": "missing installation and a changed target cannot create a new account or invoke the updater",
+      "outcome": "pass"
+     },
+     {
+      "name": "a rollback or blocked CI result never triggers a subsequent start",
+      "outcome": "pass"
+     },
+     {
+      "name": "an already current smoke instance is switched to normal operation without inventing a fresh backup receipt",
+      "outcome": "pass"
+     },
+     {
+      "name": "unhealthy or mismatched post-start service is never reported ready",
+      "outcome": "pass"
+     },
+     {
+      "name": "entry arguments reject paths, unknown options, shell fragments and floating release names",
+      "outcome": "pass"
+     },
+     {
+      "name": "the single-file Windows entry embeds exact hashed controls and passes paths as native arguments",
+      "outcome": "pass"
+     },
+     {
+      "name": "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls",
+      "outcome": "pass"
+     },
+     {
+      "name": "the entry waits for exact dev push release checks instead of making the user retry",
+      "outcome": "pass"
+     },
+     {
+      "name": "failed and wrong-SHA release evidence never proceeds as a passed release",
+      "outcome": "pass"
+     }
+    ]
+   }
+  ]
+ },
+ "0ff8b5f4": {
+  "source": "0ff8b5f49205aa43797e82897ed2c4b86f752a20",
+  "tree": "fe12df135a10252f0dca39c5be98c33ea41b3a68",
+  "utc": "2026-12-20T08:41:12Z",
+  "files": {
+   "tests/fayo-l17-financial-linkage.test.js": "6e5a4e6b08daa546e80b7d473177dc6965ef5cf7",
+   "tests/helpers/v6-studio-fixture.js": "19d6129fecd85162688707f8b994f7b080f78768",
+   "tests/fayo-upgrade-entry.test.js": "6f1e91af7bbcdb0de599e400c35d177a0c1550c9",
+   "tests/evolution-workflow-diagnostic-version.test.js": "01af121ab5955bb169be3f5ba6bab42f36bbefc1",
+   "src/server/feishu-archive-admission.js": "8236769bfaeacfd942de422afaeddbc959c70678",
+   "src/server/pushlog-original-archive.js": "e309c9070a0efa9ad92b2d624235119230c5cb6e",
+   "src/core/segmented-audit-store.js": "680bf36ef25ed353c6b5fa26ddbf5d898069ebb7",
+   "public/nova/tianshu.html": "bd5e3111c085bc1c938315e3a5204fd09f595355",
+   "public/sw.js": "b9e10e3b62eeb4bc85d6d8ba077717512eb94a59"
+  },
+  "tests": []
+ },
+ "bd15844e": {
+  "source": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "tree": "76644acfc004de8c2f8122cfcb339ba1782188a8",
+  "utc": "2026-12-26T13:48:26+08:00",
+  "files": {
+   "tests/fayo-l17-financial-linkage.test.js": "6e5a4e6b08daa546e80b7d473177dc6965ef5cf7",
+   "tests/helpers/v6-studio-fixture.js": "8a0f37fa0b2fcf653ef0c5dfa090a98e12b3add9",
+   "tests/fayo-upgrade-entry.test.js": "6f1e91af7bbcdb0de599e400c35d177a0c1550c9",
+   "tests/evolution-workflow-diagnostic-version.test.js": "01af121ab5955bb169be3f5ba6bab42f36bbefc1",
+   "src/server/feishu-archive-admission.js": "8236769bfaeacfd942de422afaeddbc959c70678",
+   "src/server/pushlog-original-archive.js": "e309c9070a0efa9ad92b2d624235119230c5cb6e",
+   "src/core/segmented-audit-store.js": "1468a9d0fb438746a86b45b6f39691f0fdfa1017",
+   "public/nova/tianshu.html": "d9ab63aa1ef111fcc4392e210abc1c5d63ac3b33",
+   "public/sw.js": "44beb3ce71c83c0dd869cf1dba09e0c018e2d664"
+  },
+  "tests": [
+   {
+    "name": "sw-check.tap",
+    "at": "2026-12-26T06:52:00.992270+00:00",
+    "sha256": "f90f03f608a260633557d2d3c4d57c7f25451394452dca13a80cf50740fe7317",
+    "counts": {
+     "tests": 5,
+     "pass": 5,
+     "fail": 0,
+     "skipped": 0,
+     "cancelled": 0
+    },
+    "cases": [
+     {
+      "name": "committed sw.js hash matches precache content (stale-hash gate)",
+      "outcome": "pass"
+     },
+     {
+      "name": "CLI --check passes on the committed tree and writes nothing",
+      "outcome": "pass"
+     },
+     {
+      "name": "changing a precached asset changes the cache hash; unchanged tree is deterministic",
+      "outcome": "pass"
+     },
+     {
+      "name": "missing precache asset fails closed instead of hashing air",
+      "outcome": "pass"
+     },
+     {
+      "name": "assetPathFor maps entry aliases and strips cache-busting queries",
+      "outcome": "pass"
+     }
+    ]
+   }
+  ]
+ },
+ "33e7d725": {
+  "source": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "tree": "96d0dd6e882a26577ef17f28cbc73ba6b011c264",
+  "utc": "2026-12-26T14:26:05+08:00",
+  "files": {
+   "tests/fayo-l17-financial-linkage.test.js": "6e5a4e6b08daa546e80b7d473177dc6965ef5cf7",
+   "tests/helpers/v6-studio-fixture.js": "8a0f37fa0b2fcf653ef0c5dfa090a98e12b3add9",
+   "tests/fayo-upgrade-entry.test.js": "6f1e91af7bbcdb0de599e400c35d177a0c1550c9",
+   "tests/evolution-workflow-diagnostic-version.test.js": "01af121ab5955bb169be3f5ba6bab42f36bbefc1",
+   "src/server/feishu-archive-admission.js": "8236769bfaeacfd942de422afaeddbc959c70678",
+   "src/server/pushlog-original-archive.js": "e309c9070a0efa9ad92b2d624235119230c5cb6e",
+   "src/core/segmented-audit-store.js": "1468a9d0fb438746a86b45b6f39691f0fdfa1017",
+   "public/nova/tianshu.html": "3aae23a4978fe20b744dba43093e34af69ff14a0",
+   "public/sw.js": "44beb3ce71c83c0dd869cf1dba09e0c018e2d664"
+  },
+  "tests": [
+   {
+    "name": "33e7d725.tap",
+    "at": "2026-12-26T06:50:32.728492+00:00",
+    "sha256": "28b396c6fe67b31716fffb9eee84fa0d2dea0f7625ebacb273e2cd1c7c1d18cf",
+    "counts": {
+     "tests": 25,
+     "pass": 24,
+     "fail": 0,
+     "skipped": 1,
+     "cancelled": 0
+    },
+    "cases": [
+     {
+      "name": "diagnostic identity includes the actual native models, indicators, risk, fee and ledger source closure",
+      "outcome": "pass"
+     },
+     {
+      "name": "the relocated source catalogue invalidates diagnostics while arbitrary core JSON remains forbidden",
+      "outcome": "pass"
+     },
+     {
+      "name": "transitive implementation and rule/fee changes invalidate persisted diagnostic identity without executing code",
+      "outcome": "pass"
+     },
+     {
+      "name": "unrelated user data cannot affect a diagnostic code identity and missing files fail closed",
+      "outcome": "pass"
+     },
+     {
+      "name": "source links, private imports, and excessive files cannot create a reusable version",
+      "outcome": "pass"
+     },
+     {
+      "name": "content identity detects same-size edits, stable atomic replacement and the new protocol without depending on inode or mtime",
+      "outcome": "pass"
+     },
+     {
+      "name": "a descriptor opened before an atomic source replacement cannot return a reusable manifest",
+      "outcome": "pass"
+     },
+     {
+      "name": "during-read rewrites, short reads, growth and read errors fail closed and close the descriptor",
+      "outcome": "pass"
+     },
+     {
+      "name": "manifest rechecks previously read files and resolution priority before publishing the fingerprint",
+      "outcome": "pass"
+     },
+     {
+      "name": "shared literal imports retain each parent edge and never pin a file resolution between passes",
+      "outcome": "pass"
+     },
+     {
+      "name": "ancestor substitution cannot pass canonical root checks by retaining the same directory inode",
+      "outcome": "pass"
+     },
+     {
+      "name": "L17 original HTTP worker and current stock consumers track new reports and revisions while frozen cutoffs remain unchanged",
+      "outcome": "pass"
+     },
+     {
+      "name": "L17 original evolution HTTP refuses wrong-stock and changed raw evidence, then recovers through the original archive reader",
+      "outcome": "pass"
+     },
+     {
+      "name": "fixture timeouts identify missing headers or incomplete bodies without leaking request data",
+      "outcome": "pass"
+     },
+     {
+      "name": "fixture requests do not inherit an earlier response keep-alive timeout",
+      "outcome": "pass"
+     },
+     {
+      "name": "one action pins the exact release, validates the original private install and starts the normal service",
+      "outcome": "pass"
+     },
+     {
+      "name": "missing installation and a changed target cannot create a new account or invoke the updater",
+      "outcome": "pass"
+     },
+     {
+      "name": "a rollback or blocked CI result never triggers a subsequent start",
+      "outcome": "pass"
+     },
+     {
+      "name": "an already current smoke instance is switched to normal operation without inventing a fresh backup receipt",
+      "outcome": "pass"
+     },
+     {
+      "name": "unhealthy or mismatched post-start service is never reported ready",
+      "outcome": "pass"
+     },
+     {
+      "name": "entry arguments reject paths, unknown options, shell fragments and floating release names",
+      "outcome": "pass"
+     },
+     {
+      "name": "the single-file Windows entry embeds exact hashed controls and passes paths as native arguments",
+      "outcome": "pass"
+     },
+     {
+      "name": "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls # SKIP",
+      "outcome": "skip"
+     },
+     {
+      "name": "the entry waits for exact dev push release checks instead of making the user retry",
+      "outcome": "pass"
+     },
+     {
+      "name": "failed and wrong-SHA release evidence never proceeds as a passed release",
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "name": "33e7d725-power.tap",
+    "at": "2026-12-26T06:51:38.320328+00:00",
+    "sha256": "ffe835e2eeab2b2550a3c6c258de4aceb60f964f0123efb357609faa048dbebb",
+    "counts": {
+     "tests": 10,
+     "pass": 10,
+     "fail": 0,
+     "skipped": 0,
+     "cancelled": 0
+    },
+    "cases": [
+     {
+      "name": "one action pins the exact release, validates the original private install and starts the normal service",
+      "outcome": "pass"
+     },
+     {
+      "name": "missing installation and a changed target cannot create a new account or invoke the updater",
+      "outcome": "pass"
+     },
+     {
+      "name": "a rollback or blocked CI result never triggers a subsequent start",
+      "outcome": "pass"
+     },
+     {
+      "name": "an already current smoke instance is switched to normal operation without inventing a fresh backup receipt",
+      "outcome": "pass"
+     },
+     {
+      "name": "unhealthy or mismatched post-start service is never reported ready",
+      "outcome": "pass"
+     },
+     {
+      "name": "entry arguments reject paths, unknown options, shell fragments and floating release names",
+      "outcome": "pass"
+     },
+     {
+      "name": "the single-file Windows entry embeds exact hashed controls and passes paths as native arguments",
+      "outcome": "pass"
+     },
+     {
+      "name": "actual PowerShell wrapper handles paths with spaces, opens only a verified page, and cleans temporary controls",
+      "outcome": "pass"
+     },
+     {
+      "name": "the entry waits for exact dev push release checks instead of making the user retry",
+      "outcome": "pass"
+     },
+     {
+      "name": "failed and wrong-SHA release evidence never proceeds as a passed release",
+      "outcome": "pass"
+     }
+    ]
+   },
+   {
+    "name": "sw-check.tap",
+    "at": "2026-12-26T06:52:01.224269+00:00",
+    "sha256": "5a1f4d7cc42baaa215a31fc56acb82f18df07fb85d886be0a65d1246e68b5899",
+    "counts": {
+     "tests": 5,
+     "pass": 3,
+     "fail": 2,
+     "skipped": 0,
+     "cancelled": 0
+    },
+    "cases": [
+     {
+      "name": "committed sw.js hash matches precache content (stale-hash gate)",
+      "outcome": "fail"
+     },
+     {
+      "name": "CLI --check passes on the committed tree and writes nothing",
+      "outcome": "fail"
+     },
+     {
+      "name": "changing a precached asset changes the cache hash; unchanged tree is deterministic",
+      "outcome": "pass"
+     },
+     {
+      "name": "missing precache asset fails closed instead of hashing air",
+      "outcome": "pass"
+     },
+     {
+      "name": "assetPathFor maps entry aliases and strips cache-busting queries",
+      "outcome": "pass"
+     }
+    ]
+   }
+  ]
+ },
+ "4d7a387a": {
+  "source": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "tree": "62afd95f4041e095c790e551f01f8660d2d2006f",
+  "utc": "2026-12-26T14:55:18+08:00",
+  "files": {
+   "tests/fayo-l17-financial-linkage.test.js": "6e5a4e6b08daa546e80b7d473177dc6965ef5cf7",
+   "tests/helpers/v6-studio-fixture.js": "8a0f37fa0b2fcf653ef0c5dfa090a98e12b3add9",
+   "tests/fayo-upgrade-entry.test.js": "6f1e91af7bbcdb0de599e400c35d177a0c1550c9",
+   "tests/evolution-workflow-diagnostic-version.test.js": "01af121ab5955bb169be3f5ba6bab42f36bbefc1",
+   "src/server/feishu-archive-admission.js": "8236769bfaeacfd942de422afaeddbc959c70678",
+   "src/server/pushlog-original-archive.js": "e309c9070a0efa9ad92b2d624235119230c5cb6e",
+   "src/core/segmented-audit-store.js": "1468a9d0fb438746a86b45b6f39691f0fdfa1017",
+   "public/nova/tianshu.html": "8960c872c0c74f6657252d6b3484a1b3e9a43ee1",
+   "public/sw.js": "4d9bfd6c1781e938e2a7551544be26ba7da72ab8"
+  },
+  "tests": [
+   {
+    "name": "sw-check.tap",
+    "at": "2026-12-26T06:56:22.891688+00:00",
+    "sha256": "76b1c154da846caae45eddb5c679feb72d72bbe5a16b66e46d5889096f8f4364",
+    "counts": {
+     "tests": 5,
+     "pass": 5,
+     "fail": 0,
+     "skipped": 0,
+     "cancelled": 0
+    },
+    "cases": [
+     {
+      "name": "committed sw.js hash matches precache content (stale-hash gate)",
+      "outcome": "pass"
+     },
+     {
+      "name": "CLI --check passes on the committed tree and writes nothing",
+      "outcome": "pass"
+     },
+     {
+      "name": "changing a precached asset changes the cache hash; unchanged tree is deterministic",
+      "outcome": "pass"
+     },
+     {
+      "name": "missing precache asset fails closed instead of hashing air",
+      "outcome": "pass"
+     },
+     {
+      "name": "assetPathFor maps entry aliases and strips cache-busting queries",
+      "outcome": "pass"
+     }
+    ]
+   }
+  ]
+ },
+ "failure": {
+  "complete": false,
+  "reason": "TAP结束摘要包含失败用例",
+  "runner": 1,
+  "writer": 0,
+  "startedAt": 1798266645000,
+  "finishedAt": 1798267790935,
+  "concurrency": 2,
+  "runtime": "v22.23.4",
+  "platform": "linux",
+  "arch": "x64",
+  "sha256": "40f523a04392fa7505424da84367778fd02cf533fa1cf1fd1f1ca26a6c58e556",
+  "failures": [
+   {
+    "number": 17709,
+    "title": "committed sw.js hash matches precache content (stale-hash gate)",
+    "duration_ms": "18.434137",
+    "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/sw-cache-version.test.js:11:1",
+    "failureType": "testCodeFailure",
+    "code": "ERR_ASSERTION",
+    "nested": false,
+    "timeout": false
+   },
+   {
+    "number": 17710,
+    "title": "CLI --check passes on the committed tree and writes nothing",
+    "duration_ms": "45.733932",
+    "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/sw-cache-version.test.js:22:1",
+    "failureType": "testCodeFailure",
+    "code": "ERR_TEST_FAILURE",
+    "nested": false,
+    "timeout": false
+   }
+  ]
+ },
+ "merge": "19ac641b23cde6282511ce3193393baf174102c2 96d0dd6e882a26577ef17f28cbc73ba6b011c264 9afcee50a5de318aa48b6bfa10e152120ec534f1 33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+ "steps": {
+  "evidence_key": "success",
+  "reuse": "success",
+  "noopenai": "success",
+  "archivecheck": "success",
+  "sourcecheck": "failure",
+  "eightpointcheck": "skipped",
+  "yellowfourcheck": "skipped",
+  "feedcheck": "skipped",
+  "releasecheck": "skipped",
+  "smokecheck": "skipped",
+  "offlineboot": "skipped"
+ },
+ "hashCheck": {
+  "bd15844e": "sw cache hash current: 178901476862\npublic/sw.js: OK\n",
+  "33e7d725": "sw cache hash stale: sw.js has 178901476862, precache content hashes to 0380671a5e88. Run: node scripts/sw-cache-version.js --write\ncheck=1\ntest=1\npublic/sw.js: OK\n",
+  "4d7a387a": "sw cache hash current: 74ae28ee9854\npublic/sw.js: OK\n"
+ }
+}

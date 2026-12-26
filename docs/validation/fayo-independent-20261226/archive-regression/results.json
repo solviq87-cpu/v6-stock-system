@@ -1,0 +1,596 @@
+{
+ "time": "2026-12-26T06:49:52.873Z",
+ "node": "v22.23.4",
+ "fixture": "V6_BO/tests/helpers/v6-studio-fixture.js",
+ "scope": "loopback, same binary, original request() and timeout, delayed control only",
+ "sources": [
+  {
+   "sha": "9a430dd19c40f56adb5f422b9600d1bb754de8fc",
+   "sha256": "54f85d09b4a356256b2b20a7aca969d9df830c4d3d08dd2d5870bef10b9c117b"
+  },
+  {
+   "sha": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+   "sha256": "54f85d09b4a356256b2b20a7aca969d9df830c4d3d08dd2d5870bef10b9c117b"
+  },
+  {
+   "sha": "0ff8b5f49205aa43797e82897ed2c4b86f752a20",
+   "sha256": "af0e024c59a526338976eec5327c04373b4260f813c181370e8b5b3f52975833"
+  },
+  {
+   "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+   "sha256": "a97982686201b54571991b9ed8a6f91006a4fdf8ce1d8e67660381034278fef3"
+  }
+ ],
+ "records": [
+  {
+   "sha": "9a430dd19c40f56adb5f422b9600d1bb754de8fc",
+   "delay": 3600,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "primed": "timeout=5",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 3613.48
+  },
+  {
+   "sha": "9a430dd19c40f56adb5f422b9600d1bb754de8fc",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "primed": "timeout=5",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "operation": "evolution",
+    "phase": "headers",
+    "elapsedMs": 3999,
+    "connectedMs": 0,
+    "sentMs": 0,
+    "headersMs": null,
+    "bytes": 0
+   },
+   "ms": 4000.77
+  },
+  {
+   "sha": "9a430dd19c40f56adb5f422b9600d1bb754de8fc",
+   "delay": 4450,
+   "seed": false,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4471.58
+  },
+  {
+   "sha": "9a430dd19c40f56adb5f422b9600d1bb754de8fc",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 8000,
+   "phase": "headers",
+   "primed": "timeout=8",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4458.94
+  },
+  {
+   "sha": "9a430dd19c40f56adb5f422b9600d1bb754de8fc",
+   "delay": 5350,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "primed": "timeout=5",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "operation": "evolution",
+    "phase": "headers",
+    "elapsedMs": 4000,
+    "connectedMs": 0,
+    "sentMs": 0,
+    "headersMs": null,
+    "bytes": 0
+   },
+   "ms": 4000.56
+  },
+  {
+   "sha": "9a430dd19c40f56adb5f422b9600d1bb754de8fc",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "body",
+   "primed": "timeout=5",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "operation": "evolution",
+    "phase": "body",
+    "elapsedMs": 4008,
+    "connectedMs": 0,
+    "sentMs": 0,
+    "headersMs": 8,
+    "bytes": 1
+   },
+   "ms": 4008.33
+  },
+  {
+   "sha": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+   "delay": 3600,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "primed": "timeout=5",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 3611.88
+  },
+  {
+   "sha": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "primed": "timeout=5",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "operation": "evolution",
+    "phase": "headers",
+    "elapsedMs": 3999,
+    "connectedMs": 0,
+    "sentMs": 0,
+    "headersMs": null,
+    "bytes": 0
+   },
+   "ms": 3999.68
+  },
+  {
+   "sha": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+   "delay": 4450,
+   "seed": false,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4470.86
+  },
+  {
+   "sha": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 8000,
+   "phase": "headers",
+   "primed": "timeout=8",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4457.5
+  },
+  {
+   "sha": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+   "delay": 5350,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "primed": "timeout=5",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "operation": "evolution",
+    "phase": "headers",
+    "elapsedMs": 4000,
+    "connectedMs": 0,
+    "sentMs": 0,
+    "headersMs": null,
+    "bytes": 0
+   },
+   "ms": 4000.15
+  },
+  {
+   "sha": "60504e82a57660804ccbcb9ff55897f0f5431fe5",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "body",
+   "primed": "timeout=5",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "keep-alive"
+    },
+    {
+     "reuse": true,
+     "requestConnection": "keep-alive"
+    }
+   ],
+   "actual": {
+    "operation": "evolution",
+    "phase": "body",
+    "elapsedMs": 4006,
+    "connectedMs": 0,
+    "sentMs": 0,
+    "headersMs": 6,
+    "bytes": 1
+   },
+   "ms": 4006.62
+  },
+  {
+   "sha": "0ff8b5f49205aa43797e82897ed2c4b86f752a20",
+   "delay": 3600,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 3610.19
+  },
+  {
+   "sha": "0ff8b5f49205aa43797e82897ed2c4b86f752a20",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4456.17
+  },
+  {
+   "sha": "0ff8b5f49205aa43797e82897ed2c4b86f752a20",
+   "delay": 4450,
+   "seed": false,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4469.56
+  },
+  {
+   "sha": "0ff8b5f49205aa43797e82897ed2c4b86f752a20",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 8000,
+   "phase": "headers",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4455.83
+  },
+  {
+   "sha": "0ff8b5f49205aa43797e82897ed2c4b86f752a20",
+   "delay": 5350,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "operation": "evolution",
+    "phase": "headers",
+    "elapsedMs": 5004,
+    "connectedMs": 4,
+    "sentMs": 4,
+    "headersMs": null,
+    "bytes": 0
+   },
+   "ms": 5005.16
+  },
+  {
+   "sha": "0ff8b5f49205aa43797e82897ed2c4b86f752a20",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "body",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4456.85
+  },
+  {
+   "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+   "delay": 3600,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 3608.23
+  },
+  {
+   "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4456.13
+  },
+  {
+   "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+   "delay": 4450,
+   "seed": false,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 1,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4469.09
+  },
+  {
+   "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 8000,
+   "phase": "headers",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4455.59
+  },
+  {
+   "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+   "delay": 5350,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "headers",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "operation": "evolution",
+    "phase": "headers",
+    "elapsedMs": 5002,
+    "connectedMs": 2,
+    "sentMs": 2,
+    "headersMs": null,
+    "bytes": 0
+   },
+   "ms": 5003.14
+  },
+  {
+   "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+   "delay": 4450,
+   "seed": true,
+   "keepAlive": 5000,
+   "phase": "body",
+   "sockets": 2,
+   "hits": [
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    },
+    {
+     "reuse": false,
+     "requestConnection": "close"
+    }
+   ],
+   "actual": {
+    "status": 200
+   },
+   "ms": 4454.87
+  }
+ ]
+}
