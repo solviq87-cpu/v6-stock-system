@@ -140,6 +140,17 @@ test('G2 因子评价：整层只读投影、成本后净收益、竞争排名�
   assert.deepEqual(comp.ranking.map(x => x.rank), [1, 2, 3, 4, 5]);
   assert.equal(comp.ranking[0].strategy, '倍量过左峰');
   assert.match(comp.fees.caliber, /pending/);
+  assert.equal(comp.rankingAllowed, false);
+  assert.equal(comp.portfolioStatus, 'not-evaluable');
+  assert.equal(comp.netReturnPct, null);
+  assert.equal(comp.maxDrawdownPct, null);
+  assert.equal(comp.overlap.securityDays, 364);
+  assert.equal(comp.historicalReplayOnly, true);
+  assert.equal(comp.countsAsReal, false);
+  assert.equal(comp.archiveFetchedAt, '2026-12-19T17:44:56.159Z');
+  assert.equal(comp.signalKinds.continuationRows, 445);
+  assert.equal(comp.overlap.overlappingAdjacentWindows, 53);
+  assert.deepEqual(P('G8', 'c20RealCompetitionData').competition, comp);
   const guard = P('G2', 'winRateCalibrationGuard');
   assert.equal(guard.formalWinRate, null);
   assert.equal(guard.formalScore, null);

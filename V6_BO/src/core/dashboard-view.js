@@ -457,6 +457,11 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
      ['conflicting-quote-evidence','observation-only-source','future-original-time','invalid-reception-time'].includes(observation.missingReason);
    return {...observation,...(invalid?{currentSourceConfirmed:false}:{}),priceBasis:recordedPriceBasis(c),...(currentQuotes.get(c.code)||emptyCardQuotes),code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct),score:number(c.score),
    ...quoteMeasureFields(c),
+   // Retain the snapshot's own validated total valuation on the candidate.
+   // currentQuotes may be newer and is not the source of this evidence.
+   ...(!invalid&&c.mktcapUnit==='CNY'&&number(c.mktcap)>0&&c.mktcapConflict!==true&&
+     !(c.floatCap>c.mktcap)&&(c.totalCap==null||c.totalCap===c.mktcap)&&baseQuoteEligibility(c,now).eligible?
+     {mktcap:c.mktcap,mktcapUnit:'CNY'}:{}),
    volume:number(c.volume),amount:number(c.amount),turnover:number(c.turnover),mainInflow:number(c.mainInflow),mainPct:number(c.mainPct),
    blocked:['excluded','blocked','riskBlocked','riskWarning','isST','halt','suspended','synthetic','simulated','fixture','mock','blacklisted','buyHeld','bad'].some(key=>c[key]===true)||
      !!c.heldRecord||c.tradable===false||c.selectionEvidenceStatus==='incomplete'||c.canOpen===false||c.cap==='空仓'||c.currentSourceConfirmed===false||c.decisionReview?.action==='sell',

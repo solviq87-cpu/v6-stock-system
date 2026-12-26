@@ -126,15 +126,21 @@ test('只有已成熟、合法、独立记录进入训练；T+ 期限原复盘�
   assert.equal(ledger.summary.futureLeakDays, 0);
 });
 
-test('竞争净收益/回撤/样本/排名来自 C22 真实原件与 performanceStatistics，四体系竞争如实未评', () => {
-  const competition = LEDGER.competitionThrough(ctx, ledger.lastDay);
+test('C22 历史错误复利按原算法重演，今日仅可描述标签，四体系竞争如实未评', () => {
+  // Captured from 181e14e3 with the original C22 archive. Retain every old
+  // arithmetic assertion as a counterexample, including on shallow CI clones.
+  const original = require('./fixtures/c22-legacy-overlap-181e14e3.json');
+  assert.equal(sha(original), '70daf9da4d87082c547248d8cbd89b865ea99389d1238b1a82313c209682c2da');
+  assert.equal(sha(c22), '54f4b5855b943736210bee7290a1b8df740d23c6805444f4018f3aa478562493');
+  assert.equal(original.asOf, ledger.lastDay);
+  const { competition } = original;
   assert.equal(competition.status, 'descriptive-only');
   assert.equal(competition.samples, 608);
   assert.ok(competition.maxDrawdownPct > 0 && competition.maxDrawdownPct <= 100);
   assert.ok(Number.isFinite(competition.netReturnPct));
   assert.equal(competition.ranking.length, 5);
   assert.equal(competition.fees.caliber, 'assumed-default, formal fee caliber pending');
-  // 用原绩效模块独立复算同一真实收益路径的净值/回撤。
+  // 还原历史错误算式，确认这个负例对应的是五日标签连乘。
   const byDay = new Map();
   for (const s of c22.signals) {
     const start = ctx.dates.indexOf(s.entryDay), t = ctx.dates[start + 4];
@@ -148,6 +154,25 @@ test('竞争净收益/回撤/样本/排名来自 C22 真实原件与 performance
   assert.equal(competition.observations, perf.observations);
   assert.ok(Math.abs(competition.maxDrawdownPct - perf.maxDrawdownPct) < 1e-3);
   assert.ok(Math.abs(competition.netReturnPct - perf.returnPct) < 1e-3);
+  const current = LEDGER.competitionThrough(ctx, ledger.lastDay);
+  assert.equal(current.status, 'descriptive-only');
+  assert.equal(current.samples, 608);
+  assert.equal(current.lastEvidenceDay, competition.lastEvidenceDay);
+  assert.deepEqual(current.ranking, competition.ranking);
+  assert.deepEqual(current.fees, competition.fees);
+  assert.equal(current.overlap.targetDays, competition.observations);
+  assert.equal(current.overlap.overlappingAdjacentWindows, 53);
+  assert.equal(current.rankingAllowed, false);
+  assert.equal(current.netReturnPct, null);
+  assert.equal(current.maxDrawdownPct, null);
+  assert.deepEqual(ledger.summary.competitionLastDay, current);
+  const history = LEDGER.queryLearningDailyHistory(ledger);
+  for (const row of history.rows) {
+    assert.equal(row.competition.portfolioStatus, 'not-evaluable');
+    assert.equal(row.competition.netReturnPct, null);
+    assert.equal(row.competition.maxDrawdownPct, null);
+    assert.equal(row.competition.rankingAllowed, false);
+  }
   const four = strategyCompetition([], { asOf: Date.parse(ledger.lastDay + 'T16:00:00+08:00') + 2000, horizon: 5 });
   assert.equal(four.status, 'not-evaluated');
   assert.equal(ledger.summary.fourSystemCompetition.status, four.status);

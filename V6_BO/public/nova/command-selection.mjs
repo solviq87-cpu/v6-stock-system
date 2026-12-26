@@ -225,7 +225,7 @@ function eligibleSelectionObservation(row) {
     evidenceStatus: row.evidenceStatus === 'conflict' ? undefined : row.evidenceStatus,
     quoteStatus: row.quoteStatus === 'conflict' ? undefined : row.quoteStatus});
 }
-function candidateRows(state, day, now) {
+function candidateRows(state, day, now, compareCap) {
   const first = list(state?.pool), fallback = list(state?.dashboard?.rows);
   const rows = Array.isArray(state?.pool) ? first : fallback;
   const poolDay = dayOf(state?.poolDay || state?.snapshotFieldDays?.candidatePool || state?.snapshotFieldDays?.pool ||
@@ -245,6 +245,11 @@ function candidateRows(state, day, now) {
       unique.set(row.code, row);
       conflicts.delete(row.code);
     }
+    // A user-specified cap condition must not depend on response order.
+    // Never veto ordinary score or risk queries for an unused cap field.
+    if (compareCap && previous && priorAt === at &&
+        conditionEvidence(previous,{metric:'mktcap'},{day,now})?.value !==
+        conditionEvidence(row,{metric:'mktcap'},{day,now})?.value) conflicts.add(row.code);
     if (declaredQuoteConflict(row) ||
         (previous && priorAt === at && finite(previous.price) && finite(row.price) && previous.price !== row.price)) {
       conflicts.add(row.code);
@@ -342,6 +347,8 @@ function conditionEvidence(row,filter,{day,now,resonanceByCode,frame,context}){
     !Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>now||new Date(row.quoteAt+28800000).toISOString().slice(0,10)!==day||
     !Number.isSafeInteger(row.receivedAt)||row.receivedAt<row.quoteAt||row.receivedAt>now)return null;
   if(metric==='price'&&row.price<=0||['turnover','amount','mktcap'].includes(metric)&&row[metric]<0)return null;
+  if(metric==='mktcap'&&(row.mktcap===0||row.mktcapConflict===true||row.floatCap>row.mktcap||
+      row.totalCap!=null&&row.totalCap!==row.mktcap))return null;
   if(['amount','mktcap'].includes(metric)){
     const unit=row[metric+'Unit'];
     if(unit!=null?unit!=='CNY':!(/^(eastmoney|tencent|sina)$/.test(row.quoteSource||'')&&row.quoteMode==='public-live-unverified'))return null;
@@ -357,9 +364,10 @@ export function evaluateSelectionCommand(command, {state = {}, flowContext = nul
   if (!dayOf(day) || day > new Date(now + 28800000).toISOString().slice(0, 10))
     return {ok: false, status: 'data-missing', query, day: null, items: [], message: '当前没有可核实的候选交易日。'};
   if (query.explicitAllMarket) return {ok:false,status:'unsupported-scope',query,day,items:[],message:'全市场覆盖尚未接入本工作台；请明确改为当前候选池后执行。',canTrade:false};
-  const {rows, conflicts} = candidateRows(state, day, now), matched = rows.filter(row => themeMatch(row, query.theme));
-  let missing = 0,filtered = 0,conflicting = 0;
   const missingConditions={},filters=Array.isArray(query.filters)?query.filters:[];
+  const {rows, conflicts} = candidateRows(state, day, now, filters.some(f=>f.metric==='mktcap'));
+  const matched = rows.filter(row => themeMatch(row, query.theme));
+  let missing = 0,filtered = 0,conflicting = 0;
   const ranked = [];
   for (const row of matched) {
     if(conflicts.has(row.code)){conflicting++;continue;}

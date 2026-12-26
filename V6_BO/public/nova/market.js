@@ -213,6 +213,32 @@ export function stockStrategyNames(row){
  add(row?.signals);add(row?.paths);add(row?.hit);
  return names;
 }
+// A live pool valuation is an observation on this row, never a later stock overlay.
+export function candidateCapCny(source,now=Date.now()){
+ if(!source||source.mktcapUnit!=='CNY'||source.mktcapConflict===true||source.totalCap!=null||
+    invalidPoolObservation(source)||!systemPickDay(source,null,now)||!Number.isSafeInteger(source.quoteAt)||
+    !Number.isSafeInteger(source.receivedAt)||source.receivedAt<source.quoteAt||source.receivedAt>now||
+    !Number.isFinite(source.mktcap)||source.mktcap<=0||source.floatCap>source.mktcap)return null;
+ return source.mktcap;
+}
+// Compact readout from the selected row alone. Never infer scale from
+// magnitude or format an estimated amount as a reported transaction value.
+export function candidateMeasures(row){
+ const r=row||{},valid=n=>Number.isFinite(n)&&n>=0;
+ const units=new Map([['lots','手'],['手','手'],['shares','股'],['share','股'],['股','股'],
+  ['万股','万股'],['万手','万手'],['亿股','亿股']]);
+ const size=valid(r.volume)&&r.volumeUnitConflict!==true&&units.has(r.volumeUnit)
+  ?String(r.volume)+units.get(r.volumeUnit):'待核';
+ const estimate=['close-times-volume-estimate','market-cap-times-turnover-estimate'].includes(r.amountMethod);
+ const report=r.amountMethod==='reported';
+ const mismatch=r.amountStatus==='conflict'||r.amountYuan!=null&&(!report||r.amountYuan!==r.amount)||
+  r.amountStatus!=null&&r.amountStatus!==(estimate?'estimate':'reported')||
+  report&&(r.amount===0&&r.volumeShares!==0||r.amount>0&&r.volumeShares===0);
+ const amount=valid(r.amount)&&r.amountUnit==='CNY'&&!mismatch&&(estimate||report)
+  ?(estimate?'估算 ':'')+money(r.amount)+'元':'待核';
+ const turnover=valid(r.turnover)?format(r.turnover)+'%':'待核';
+ return '成交量 '+size+' · 成交额 '+amount+' · 换手 '+turnover;
+}
 export function stockCardFieldLines(row,now=Date.now()){
  const source=row&&typeof row==='object'?row:{};
  const lines=[];
@@ -221,7 +247,7 @@ export function stockCardFieldLines(row,now=Date.now()){
   ['量比',cardNum(source.volumeRatio??source.volRatio),v=>format(v,2)]]
   .filter(([,v])=>v!==null&&v>=0).map(([label,v,f])=>label+' '+f(v));
  if(flow.length)lines.push(flow.join(' · '));
- const caps=[['总市值',cardNum(source.totalCap)],['流通市值',cardNum(source.floatCap)]]
+ const caps=[['总市值',source.totalCap==null?candidateCapCny(source,now):cardNum(source.totalCap)],['流通市值',cardNum(source.floatCap)]]
   .filter(([,v])=>v!==null&&v>0).map(([label,v])=>label+' '+money(v)+' 元');
  if(caps.length)lines.push(caps.join(' · '));
  const selectedAt=[source.selectedAt,source.firstSeenAt,source.at]
@@ -3805,8 +3831,20 @@ export function createStockDrawer(ctx) {
     if(daily.length&&(!precedingHistory||continuity?.through!==precedingHistory||
        !rows.length||rows.some(bar=>!bar?.date||bar.date>=daily[0].date)))
      throw Error('历史日线版本与当前图表不一致，请关闭后重新打开个股。');
-    if(rows.length&&!validDailyChartPage(rows,result.dataQuality,code))
+    // Only the old drawer header used these two labels. Validate the display
+    // copy against every row, retaining the original for all evidence gates.
+    const header=result.dataQuality,basis=header?.priceBasis,checkedAt=Date.now();
+    const displayHeader=basis==='forward'||basis==='backward'
+     ?{...header,priceBasis:basis==='forward'?'qfq':'hfq'}:header;
+    if(rows.length&&!validDailyChartPage(rows,displayHeader,code,checkedAt)){
+     const stamp=header?.receivedAt;
+     if(header?.missingReason==='future-received-time'||stamp!=null&&
+        (!Number.isSafeInteger(stamp)||stamp<=0||stamp>checkedAt)){
+      if(!daily.length)historyTimeIssue='原取得时点无效或位于未来';
+      throw Error('日线取得时间异常，已拒绝本页，请重新读取');
+     }
      throw Error('日线的证券、日期、复权或价格不一致，请重新读取');
+    }
     const page=dailyPageReceipt(result,rows,historyPage);
     if(!rows.length){if(!daily.length)throw Error('暂无可核对的原始日线');break;}
     const previous=daily.length;

@@ -1,0 +1,57 @@
+{
+  "purpose": "historical-counterexample-not-portfolio-performance",
+  "base": "181e14e3e1db80d2a77c1abe603303ed328f5272",
+  "asOf": "2026-12-25",
+  "ledgerSHA256": "b6b09e23463fba57643291a1242ff70c3727f5c20625e71dd3e16b040330c3ef",
+  "c22SHA256": "0d4f9267acb61a5833cdbe7d894f13fb82da822f4c1deb4fa97d57042adfb2db",
+  "competition": {
+    "status": "descriptive-only",
+    "samples": 608,
+    "excludedFuture": null,
+    "netReturnPct": -45.1418,
+    "maxDrawdownPct": 49.8235,
+    "observations": 54,
+    "ranking": [
+      {
+        "strategy": "倍量过左峰",
+        "samples": 3,
+        "meanNetReturnPct": 1.5261,
+        "rank": 1
+      },
+      {
+        "strategy": "强势趋势",
+        "samples": 195,
+        "meanNetReturnPct": 0.1353,
+        "rank": 2
+      },
+      {
+        "strategy": "N字反转",
+        "samples": 28,
+        "meanNetReturnPct": -0.1358,
+        "rank": 3
+      },
+      {
+        "strategy": "老鸭头",
+        "samples": 299,
+        "meanNetReturnPct": -0.1626,
+        "rank": 4
+      },
+      {
+        "strategy": "箱体突破",
+        "samples": 83,
+        "meanNetReturnPct": -0.3272,
+        "rank": 5
+      }
+    ],
+    "caliber": "structural-fact, formal thresholds pending",
+    "fees": {
+      "buyPct": 0.03,
+      "sellPct": 0.03,
+      "stampSellPct": 0.05,
+      "caliber": "assumed-default, formal fee caliber pending"
+    },
+    "lastEvidenceDay": "2026-12-18",
+    "engine": "V6_BO/src/core/performance-statistics.js / docs/validation/fayo-c22-six-strategy-backtest-20261220.json",
+    "reason": "C22 为结构事实、费用按 assumed-default，正式费用口径待裁定；描述性排名不触发晋级或调权"
+  }
+}

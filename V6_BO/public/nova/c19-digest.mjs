@@ -36,7 +36,7 @@ function lastRetrieval(c,cut){
  return '东方财富快讯两栏 · 最近一次检索 '+beijingTime(last.finishedAt)+' · '+
   (Object.hasOwn(result,last.status)?result[last.status]:'状态待核')+'，不代表公告覆盖完整';
 }
-function readPage(reply,asOf,offset){
+function readPage(reply,asOf,offset,prior){
  const r=reply?.result??reply;
  if(reply?.ok===false||r?.canTrain!==false||!Array.isArray(r?.rows)||!Number.isSafeInteger(r.total)||
     r.total<r.rows.length||!Number.isSafeInteger(asOf)||asOf>Date.now())return null;
@@ -49,6 +49,9 @@ function readPage(reply,asOf,offset){
     (r.total===0?r.headHash!==null:!/^[a-f0-9]{64}$/.test(r.headHash)))return null;
  const projection=newsCardReadout(reply,{maxItems:r.rows.length});
  if(projection.issues.length||projection.items.length!==r.rows.length)return null;
+ // Newest first. Resolve each event backwards across the frozen prefix.
+ // Do not modify a prior page until all page and revision links agree.
+ const pending=new Map(prior?.pending),resolved=[];
  const items=[],seen=new Set(),hashes=new Set();
  for(const [i,row] of r.rows.entries()){
   const e=row.evidence, it=projection.items[i];
@@ -64,28 +67,46 @@ function readPage(reply,asOf,offset){
      !['original','revised','retracted'].includes(e.kind)||!e.eventId||!e.source||!it.title||!it.receivedAt||!it.recordedAt||typeof row.current!=='boolean'||
      row.recordedAt>cut||e.receivedAt>row.recordedAt||
      (e.publishedAt!=null&&(!it.publishedAt||e.publishedAt>e.receivedAt)))return null;
-  if(!row.current||row.associated===false||e.kind==='retracted')continue;
-  const key=JSON.stringify([e.source,e.eventId]);
-  if(seen.has(key))return null;
-  seen.add(key);
+  const key=JSON.stringify([e.source,e.eventId]),newer=pending.get(key);
+  if(row.current){
+   if(newer||seen.has(key)||prior?.keys.has(key))return null;
+   seen.add(key);
+  }else if(!newer||newer.hash!==row.eventHash||newer.received<e.receivedAt||
+           newer.published!==e.publishedAt||e.kind==='retracted')return null;
+  if(e.kind==='original'){
+   if(e.supersedes!=null||e.revisedAt!=null)return null;
+   pending.delete(key);
+   if(newer?.item)resolved.push([newer.item,it.receivedAt]);
+  }else{
+   if(!/^[a-f0-9]{64}$/.test(e.supersedes)||e.revisedAt!=null&&
+      (!beijingTime(e.revisedAt)||e.revisedAt>e.receivedAt||e.publishedAt!=null&&e.revisedAt<e.publishedAt))return null;
+   pending.set(key,{hash:e.supersedes,received:e.receivedAt,published:e.publishedAt,item:newer?.item});
+  }
+  if(!row.current||e.kind==='retracted')continue;
   const title=scrub(it.title),type=types.find(([,re])=>re.test(title))?.[0]||'其他';
   items.push({...it,title,source:scrub(it.source),id:scrub(e.eventId),url:link(it.url),type,
    important:/处罚|立案|监管函|退市|风险|减持|解禁|停牌|重组|诉讼|违约|休市|预亏/.test(title),
    summary:e.bodyScope==='provider-summary'?scrub(e.body.slice(0,160)):'请核对来源原文',
    receivedMs:e.receivedAt,first:e.kind==='original'?it.receivedAt:null,
+   revision:e.kind==='revised'?(beijingTime(e.revisedAt)||'精确时间未知'):null,
    date:it.recordedAt.slice(0,10)});
+  if(e.kind==='revised')pending.get(key).item=items.at(-1);
  }
- return {items,total:r.total,loaded:r.rows.length,cut,retrieval:lastRetrieval(r.retrievalCoverage,cut),limit:r.limit,offset:r.offset,next:r.nextOffset,
+ if(r.nextOffset===null&&pending.size)return null;
+ if(!prior)for(const [item,first] of resolved)item.first=first;
+ return {items,pending,resolved:prior?resolved:[],total:r.total,loaded:r.rows.length,cut,retrieval:lastRetrieval(r.retrievalCoverage,cut),limit:r.limit,offset:r.offset,next:r.nextOffset,
    head:r.headHash,hashes,keys:seen,lastTime:r.rows.at(-1)?.recordedAt,
    nextHash:r.rows.at(-1)?.previousHash};
 }
 export function extendNews(data,reply){
  if(!data||data.next===null)return false;
- const next=readPage(reply,data.cut,data.next);
+ const next=readPage(reply,data.cut,data.next,data);
  const first=(reply?.result??reply)?.rows?.[0];
  if(!next||first?.eventHash!==data.nextHash||first.recordedAt>data.lastTime||next.cut!==data.cut||next.head!==data.head||next.total!==data.total||
     next.limit!==data.limit||next.offset!==data.next||data.next!==data.loaded||
     [...next.hashes].some(v=>data.hashes.has(v))||[...next.keys].some(v=>data.keys.has(v)))return false;
+ for(const [item,first] of next.resolved)item.first=first;
+ data.pending=next.pending;
  for(const h of next.hashes)data.hashes.add(h);
  for(const k of next.keys)data.keys.add(k);
  data.nextHash=next.nextHash;data.lastTime=next.lastTime;
@@ -131,7 +152,8 @@ function newsDetails(x,openStock){
  const d=el('details',''),s=el('summary',(x.important?'重点核对 · ':'')+x.type+' · '+x.title);
  s.style.cssText='min-height:44px;padding:10px 0;cursor:pointer';
  d.append(s,el('p',x.source+' · '+x.id+' · '+(x.securities.join('、')||'市场或未确认关联')+' · '+x.kind+' · '+(x.support||'待核')),
-  el('p','发布 '+(x.publishedAt||'精确时间未知')+' · 首次接收 '+(x.first||'需查首版')+' · 本版接收 '+x.receivedAt+' · 入档 '+x.recordedAt),
+  el('p','发布 '+(x.publishedAt||'精确时间未知')+' · 首次接收 '+(x.first||'需查首版')+' · 本版接收 '+x.receivedAt+' · 入档 '+x.recordedAt+
+   (x.revision?' · 修订 '+x.revision+'。证券关联以本版为准。':'')),
   el('p','材料摘要 · '+x.summary),el('p','研究解读未提供，未独立核实，不触发交易或通知。','small muted'));
  if(x.url){const a=el('a','查看来源原文','btn small');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}
  if(openStock)for(const code of x.securities.filter(stockCode).slice(0,5)){

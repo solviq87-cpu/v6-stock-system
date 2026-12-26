@@ -14,7 +14,6 @@ const { freezeCohort, evaluateForward, HORIZONS } = require('./forward-signal-ob
 const { reviewOriginalPriceWindow } = require('./daily-pick-review.js');
 const { assessShadowDecay, assessFactorReliability } = require('./factor-learning-reliability.js');
 const { strategyCompetition } = require('./evolution-research-statistics.js');
-const { performanceStatistics } = require('./performance-statistics.js');
 const { spearman } = require('./factor-redundancy.js');
 const { discoverCaptureGaps, createManifest, verifyCanonicalManifestLineage } = require('./factor-maturity-manifest.js');
 const { captureRecoveryPlan } = require('./factor-daily-research-cycle.js');
@@ -43,7 +42,6 @@ const MODULE = Object.freeze({
   review: 'V6_BO/src/core/daily-pick-review.js',
   reliability: 'V6_BO/src/core/factor-learning-reliability.js',
   competition: 'V6_BO/src/core/evolution-research-statistics.js',
-  performance: 'V6_BO/src/core/performance-statistics.js',
   maturity: 'V6_BO/src/core/factor-maturity-manifest.js',
   cycle: 'V6_BO/src/core/factor-daily-research-cycle.js',
   prereg: 'V6_BO/src/core/factor-candidate-prereg.js',
@@ -68,6 +66,26 @@ function resolveRoot(root) {
 }
 function readJson(root, rel) { return JSON.parse(fs.readFileSync(path.join(root, VALIDATION, rel), 'utf8')); }
 const evidencePath = (file, pointer) => VALIDATION + '/' + file + (pointer ? '#' + pointer : '');
+
+// This is a replay of a specific, versioned archive, never a general feed.
+// Bind selected rows at load time. Later smaller queries must not be able to
+// relabel a stock or copy a different outcome into an otherwise valid window.
+const C22_ARCHIVE = '54f4b5855b943736210bee7290a1b8df740d23c6805444f4018f3aa478562493';
+function bindC22(archive) {
+  if (hash(archive) !== C22_ARCHIVE) return null;
+  const meta = a => JSON.stringify([a.status, a.partial, a.caliber, a.fees, a.countsAsReal,
+    a.fetchedAt, a.universe, a.sourceLabel]);
+  const row = s => JSON.stringify([s.code, s.strategy, s.signalDay, s.entryDay, s.entryOpen,
+    s.netReturnPctByHorizon?.['5'], s.caliber, s.isEvent]);
+  const header = meta(archive);
+  const rows = new Set(archive.signals.map(row));
+  const windows = new Set(archive.perCode.map(p => JSON.stringify(p)));
+  return Object.freeze({
+    matches: a => !!a && meta(a) === header,
+    hasSource: p => windows.has(JSON.stringify(p)),
+    hasSignal: s => rows.has(row(s)),
+  });
+}
 
 // WB-128 已继承的 109 份日报 / 109 个版本 ID 与真实历史输入。
 function loadContext(r) {
@@ -102,7 +120,7 @@ function loadContext(r) {
   const formulaIds = Object.values(bindings).map(b => b.formulaId);
   const healthIds = Object.values(bindings).map(b => b.factorId);
   return {
-    root: r, wb128, input, c22, inherited, reports, days, dates, syms, bySym, bindings, formulaIds, healthIds,
+    root: r, wb128, input, c22, c22Evidence: bindC22(c22), inherited, reports, days, dates, syms, bySym, bindings, formulaIds, healthIds,
     feed: { ...inherited.feed }, policy: { ...inherited.policy },
     packHash: hash(pack), // 与 factor-shadow-evolution.js 的 PACK_HASH 同构
     packWeights: Object.fromEntries(pack.factors.filter(f => formulaIds.includes(f.id)).map(f => [f.id, f.weight])),
@@ -478,46 +496,77 @@ function captureThrough(all, day) {
 // C22 六策略真实结构事实（费用口径仍待正式裁定，只作描述性竞争，不作认证）。
 function competitionThrough(ctx, day) {
   const idx = ctx.dates.indexOf(day);
-  const sources = new Map(), byStrategy = new Map();
-  for (const p of ctx.c22.perCode || []) sources.set(p.code, sources.has(p.code) ? null : p);
-  // The future archive size is not a contemporaneous diagnostic.
-  const excludedFuture = null;
-  let samples = 0, lastEvidenceDay = null;
-  for (const s of ctx.c22.signals) {
-    const start = ctx.dates.indexOf(s.entryDay);
-    if (start < 0 || !s.netReturnPctByHorizon || !finite(s.netReturnPctByHorizon['5'])) continue;
-    const target = ctx.dates[start + 4];
-    if (!target) continue;
-    const source = sources.get(s.code);
-    if (start + 4 > idx || source?.status !== 'done' || !(target <= source.windowEnd) ||
-        !(s.signalDay >= source.windowStart && s.signalDay < s.entryDay)) continue;
-    if (!lastEvidenceDay || target > lastEvidenceDay) lastEvidenceDay = target;
-    if (!byStrategy.has(s.strategy)) byStrategy.set(s.strategy, []);
-    byStrategy.get(s.strategy).push({ day: target, netReturnPct: s.netReturnPctByHorizon['5'] });
-    samples++;
+  const sources = new Map(), byStrategy = new Map(), bySecurityDay = new Map();
+  // The frozen labels use exactly the 60 SSE/SZSE sessions of this window.
+  // A Saturday injected into the separate WB122 index must not advance maturity.
+  const first = ctx.dates.indexOf('2026-09-18'), last = ctx.dates.lastIndexOf('2026-12-18');
+  const verified = ctx.c22Evidence?.matches(ctx.c22) === true && first >= 0 && last - first === 59 &&
+    hash(ctx.dates.slice(first, last + 1)) === 'aaca1976cbfdb73195e20610a1814196d6a22dce3958760fdeac8b38a12bd65d';
+  const archive = verified ? ctx.c22 : {};
+  for (const p of Array.isArray(archive.perCode) ? archive.perCode : []) {
+    if (typeof p?.code !== 'string') continue;
+    sources.set(p.code, sources.has(p.code) || !ctx.c22Evidence.hasSource(p) ? null : p);
   }
-  if (!samples) return { status: 'insufficient-real-evidence', samples: 0, excludedFuture,
-    netReturnPct: null, maxDrawdownPct: null, ranking: [], caliber: ctx.c22.caliber,
-    fees: ctx.c22.fees, lastEvidenceDay,
-    reason: '按真实交易日历截至本日无已成熟的 C22 六策略成本后收益原件，不补零、不外推' };
-  const byDay = new Map();
-  for (const rows of byStrategy.values()) for (const r of rows) {
-    if (!byDay.has(r.day)) byDay.set(r.day, []);
-    byDay.get(r.day).push(r.netReturnPct);
+  for (const s of Array.isArray(archive.signals) ? archive.signals : []) {
+    if (typeof s?.code !== 'string' || typeof s.strategy !== 'string') continue;
+    const start = ctx.dates.indexOf(s.entryDay), net = s.netReturnPctByHorizon?.['5'];
+    if (start < 1 || start + 4 > idx || !finite(net)) continue;
+    const target = ctx.dates[start + 4], source = sources.get(s.code);
+    if (source?.status !== 'done' || !(target <= source.windowEnd) ||
+        !(s.signalDay >= source.windowStart && s.signalDay === ctx.dates[start - 1]) ||
+        !finite(s.entryOpen) || s.entryOpen <= 0 || !Object.hasOwn(archive.summary || {}, s.strategy)) continue;
+    // Only mature rows enter duplicate/conflict diagnostics. Different strategies
+    // may share a label, but its entry price and outcome must agree.
+    const key = JSON.stringify([s.code, s.signalDay]);
+    const group = bySecurityDay.get(key) || { start, price: s.entryOpen, net, strategies: new Map(), rows: 0 };
+    if (!ctx.c22Evidence.hasSignal(s) || group.price !== s.entryOpen || group.net !== net) group.conflict = true;
+    group.rows++;
+    if (group.strategies.has(s.strategy) && group.strategies.get(s.strategy) !== s.isEvent)
+      group.conflict = true;
+    group.strategies.set(s.strategy, s.isEvent);
+    bySecurityDay.set(key, group);
   }
-  const days = [...byDay.keys()].sort();
-  let equity = 10000;
-  const curve = days.map(d => { const r = mean(byDay.get(d)); equity *= 1 + r / 100; return { value: equity }; });
-  const perf = performanceStatistics(curve, { initialCash: 10000 });
+  let excludedConflictRows = 0, excludedDuplicateRows = 0, samples = 0;
+  const targets = new Set();
+  const signalKinds = {eventRows: 0, continuationRows: 0, unknownRows: 0};
+  const overlap = { securityDays: 0, multiStrategySecurityDays: 0, extraStrategyRows: 0,
+    targetDays: 0, overlappingAdjacentWindows: 0 };
+  for (const group of bySecurityDay.values()) {
+    if (group.conflict) { excludedConflictRows += group.rows; continue; }
+    excludedDuplicateRows += group.rows - group.strategies.size;
+    overlap.securityDays++;
+    if (group.strategies.size > 1) overlap.multiStrategySecurityDays++;
+    overlap.extraStrategyRows += group.strategies.size - 1;
+    targets.add(group.start + 4);
+    for (const [strategy, isEvent] of group.strategies) {
+      signalKinds[isEvent === true ? 'eventRows' : isEvent === false ? 'continuationRows' : 'unknownRows']++;
+      if (!byStrategy.has(strategy)) byStrategy.set(strategy, []);
+      byStrategy.get(strategy).push(group.net);
+      samples++;
+    }
+  }
+  const days = [...targets].sort((a, b) => a - b);
+  overlap.targetDays = days.length;
+  overlap.overlappingAdjacentWindows = days.filter((d, i) => i > 0 && d - days[i - 1] < 5).length;
+  // Preserve the descriptive sort for legacy callers. Five-session labels
+  // cannot supply daily account equity, even if no two windows overlap.
   const ranking = [...byStrategy.entries()].map(([strategy, rows]) => ({ strategy,
-    samples: rows.length, meanNetReturnPct: round(mean(rows.map(r => r.netReturnPct)), 4) }))
+    samples: rows.length, meanNetReturnPct: round(mean(rows), 4) }))
     .sort((a, b) => (b.meanNetReturnPct ?? -Infinity) - (a.meanNetReturnPct ?? -Infinity))
     .map((x, i) => ({ ...x, rank: i + 1 }));
-  return { status: 'descriptive-only', samples, excludedFuture, netReturnPct: round(perf.returnPct, 4),
-    maxDrawdownPct: round(perf.maxDrawdownPct, 4), observations: perf.observations,
-    ranking, caliber: ctx.c22.caliber, fees: ctx.c22.fees, lastEvidenceDay,
-    engine: MODULE.performance + ' / ' + evidencePath(C22_EVIDENCE),
-    reason: 'C22 为结构事实、费用按 assumed-default，正式费用口径待裁定；描述性排名不触发晋级或调权' };
+  return { status: samples ? 'descriptive-only' : 'insufficient-real-evidence', samples,
+    excludedFuture: null, excludedConflictRows, excludedDuplicateRows, overlap, signalKinds,
+    // The last maturity date does not establish that a historical alert ever existed.
+    historicalReplayOnly: true, countsAsReal: false, archiveVerified: verified,
+    archiveFetchedAt: archive.fetchedAt ?? null, sourceLabel: archive.sourceLabel ?? null,
+    rosterAsOfDay: archive.universe?.asOfDay ?? null, survivorshipBias: archive.universe?.survivorshipBias ?? null,
+    portfolioStatus: 'not-evaluable', netReturnPct: null, maxDrawdownPct: null, observations: null,
+    ranking, rankingBasis: 'unpaired-five-session-label-means', rankingAllowed: false,
+    caliber: archive.caliber ?? null, fees: archive.fees ?? null, lastEvidenceDay: days.length ? ctx.dates[days.at(-1)] : null,
+    engine: 'wb129-learning-ledger.cjs::competitionThrough / ' + evidencePath(C22_EVIDENCE),
+    reason: !verified ? 'C22 归档版本、开市日期或来源口径不符，不能复核。' : samples
+      ? 'C22 是事后历史回放，名册存在幸存者偏差。连续信号不独立，不能证明当日已提示。仅按各组五日标签均值排序，费用为假设值。样本未配对且持有期可能重叠，缺少共同基准、成交账本和逐日净值，无法评估公平排名、组合净收益或回撤。'
+      : '截至本日无有效且已成熟的 C22 五日标签，不能评估组合绩效或排名。' };
 }
 
 // 真实衰减/可靠性诊断：只消费已成熟的次日收益，不把未成熟日补 0。
@@ -808,7 +857,7 @@ function buildLearningDailyLedger(root) {
       notificationsSent: false, formalWeightsChanged: false, formalThresholdsChanged: false,
       gatesWeakened: false, evidenceFabricated: false, serverJsModified: false,
       secondLearningSystem: false, externalLlmDependency: false },
-    declaration: '109 份日报逐项复用 WB128 的 109 个版本 ID 与逐日健康诊断，并由 factor-health / forward-signal-observer / factor-global-trial-budget / daily-pick-review / factor-learning-reliability / evolution-research-statistics / performance-statistics / factor-maturity-manifest / factor-daily-research-cycle / factor-candidate-prereg / shadow-rollback-executor 真实计算逐日核对；空试验档案不计 shadowTrialDays；无可恢复原件逐项明示原因、最后有效时点、自动补采动作与下一条件，不造数、不改正式权重、不削弱门禁',
+    declaration: '109 份日报逐项复用 WB128 的 109 个版本 ID 与逐日健康诊断，并由 factor-health / forward-signal-observer / factor-global-trial-budget / daily-pick-review / factor-learning-reliability / evolution-research-statistics / factor-maturity-manifest / factor-daily-research-cycle / factor-candidate-prereg / shadow-rollback-executor 真实计算逐日核对；空试验档案不计 shadowTrialDays；无可恢复原件逐项明示原因、最后有效时点、自动补采动作与下一条件，不造数、不改正式权重、不削弱门禁',
   };
 }
 

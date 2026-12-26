@@ -349,8 +349,9 @@ function groupFactorEvaluation(c, spec) {
       'V6_BO/src/core/strategy/public-factor-features.js / factor-learning-reliability.js', V(c, 'wb122')),
     callRow('runtime', 'V6_BO/src/core/wb129-learning-ledger.cjs', 'buildLearningDailyLedger→summary.competitionLastDay',
       Object.keys(last.competition), { status: last.competition.status, samples: last.competition.samples,
+        historicalReplayOnly: last.competition.historicalReplayOnly, rankingAllowed: last.competition.rankingAllowed,
         netReturnPct: last.competition.netReturnPct, ranking: last.competition.ranking.length },
-      'V6_BO/src/core/performance-statistics.js / evolution-research-statistics.js', V(c, 'c22')),
+      'V6_BO/src/core/wb129-learning-ledger.cjs::competitionThrough', V(c, 'c22')),
     callRow('readonly-entry', '/api/fayo/phoenix-contract', 'FAYO.replyFor(view=summary)',
       Object.keys(c.readonlyReplies.phoenixSummary.body),
       { summary: c.readonlyReplies.phoenixSummary.body.summary },
@@ -362,8 +363,8 @@ function groupFactorEvaluation(c, spec) {
     proj('strategyNetReturnAfterCost', { candidate: R.business.candidate, baseline: R.business.baseline,
       independentGain: R.business.independentGain, descriptiveOnly: R.business.descriptiveOnly },
       'total-taskbook-closure-runtime.cjs::businessLoop（真实逐笔费用/滑点）', V(c, 'wb128Verification'), '策略净收益（成本后）与回撤'),
-    proj('strategyCompetition', last.competition, 'performance-statistics.js + fayo-c22-six-strategy-backtest',
-      V(c, 'c22'), '竞争排名/净收益/回撤/样本量', 'status=descriptive-only；费用为 assumed-default，正式口径待裁定'),
+    proj('strategyCompetition', last.competition, 'wb129-learning-ledger.cjs::competitionThrough + fayo-c22-six-strategy-backtest',
+      V(c, 'c22'), '五日标签分组均值与重叠样本', last.competition.reason),
     proj('winRateCalibrationGuard', { descriptiveSimulatedWinRate: W.learning.strategyEvaluation.candidate.winRate,
       descriptiveOnly: W.learning.strategyEvaluation.descriptiveOnly,
       formalWinRate: null, formalScore: null,
@@ -399,11 +400,20 @@ function groupFactorEvaluation(c, spec) {
       R.business.candidate.feeTotal > 0 && R.business.candidate.executionMode === 'paper-simulated' &&
       Number.isFinite(R.business.candidate.realizedPnl) && R.business.candidate.maxDrawdownPct > 0,
       'real-runtime-response', [V(c, 'wb128Verification')]),
-    cond('G2-3', '竞争排名/回撤真实下发',
+    cond('G2-3', '竞争分组、重叠样本及不可评估原因下发',
       { status: last.competition.status, samples: last.competition.samples,
+        archiveVerified: last.competition.archiveVerified, historicalReplayOnly: last.competition.historicalReplayOnly, countsAsReal: last.competition.countsAsReal,
+        archiveFetchedAt: last.competition.archiveFetchedAt, sourceLabel: last.competition.sourceLabel,
+        rosterAsOfDay: last.competition.rosterAsOfDay, signalKinds: last.competition.signalKinds,
+        portfolioStatus: last.competition.portfolioStatus, overlap: last.competition.overlap,
+        rankingAllowed: last.competition.rankingAllowed, reason: last.competition.reason,
         netReturnPct: last.competition.netReturnPct, maxDrawdownPct: last.competition.maxDrawdownPct,
         ranking: last.competition.ranking, caliber: last.competition.caliber, fees: last.competition.fees },
       last.competition.ranking.length > 0 && last.competition.ranking[0].rank === 1 &&
+      last.competition.archiveVerified === true && last.competition.historicalReplayOnly === true && last.competition.countsAsReal === false &&
+      last.competition.rankingAllowed === false && last.competition.portfolioStatus === 'not-evaluable' &&
+      last.competition.overlap.securityDays + last.competition.overlap.extraStrategyRows === last.competition.samples &&
+      last.competition.netReturnPct === null && last.competition.maxDrawdownPct === null &&
       last.competition.status === 'descriptive-only' && /pending/.test(last.competition.caliber) &&
       /pending/.test(last.competition.fees.caliber), 'real-runtime-response', [V(c, 'c22')]),
     cond('G2-4', '未校准不假称胜率/收益/正式评分',
@@ -1013,15 +1023,16 @@ function groupOther(c, spec) {
       '/api/push-log → log[] 只读投影', V(c, 'notice233')),
     callRow('runtime', 'V6_BO/src/core/wb129-learning-ledger.cjs', 'buildLearningDailyLedger→competitionLastDay',
       Object.keys(last.competition), { samples: last.competition.samples,
+        historicalReplayOnly: last.competition.historicalReplayOnly, rankingAllowed: last.competition.rankingAllowed,
         ranking: last.competition.ranking, netReturnPct: last.competition.netReturnPct },
-      'C20 真实竞争数据（performance-statistics.js）', V(c, 'c22')));
+      'C20 结构标签分组（wb129-learning-ledger.cjs::competitionThrough）', V(c, 'c22')));
   g.projections = [
     proj('c20RealCompetitionData', { competition: last.competition,
       c22CountsAsReal: A.c22.countsAsReal, c22Caliber: A.c22.caliber,
       c22SummaryStrategies: Object.keys(A.c22.summary),
       c22PerStrategyHorizons: Object.fromEntries(Object.entries(A.c22.summary).slice(0, 2).map(([k, v]) =>
         [k, { signals: v.signals, horizons: Object.keys(v.horizons) }])) },
-      V(c, 'c22'), V(c, 'c22'), 'C20 真实竞争数据（描述性、正式口径待裁定）'),
+      V(c, 'c22'), V(c, 'c22'), 'C20 事后结构标签，无法评估组合绩效'),
     proj('c33LongTermSampling', { tradeDates: A.wb122.tradeDates.length,
       symbols: A.wb122.stocks.length, bars: A.wb122.tradeDates.length * A.wb122.stocks.length,
       splitDay: A.wb122.splitDay, horizons: A.wb122.horizons,
@@ -1073,11 +1084,19 @@ function groupOther(c, spec) {
       'C11 推送记录只读投影（受理/拒绝/超时/未知/终端确认分列）'),
   ];
   g.conditions = [
-    cond('G8-1', 'C20 真实竞争数据',
+    cond('G8-1', 'C20 历史标签与不可评估依据',
       { samples: last.competition.samples, ranking: last.competition.ranking.length,
+        archiveVerified: last.competition.archiveVerified, historicalReplayOnly: last.competition.historicalReplayOnly, countsAsReal: last.competition.countsAsReal,
+        archiveFetchedAt: last.competition.archiveFetchedAt, sourceLabel: last.competition.sourceLabel,
+        rosterAsOfDay: last.competition.rosterAsOfDay, signalKinds: last.competition.signalKinds,
+        portfolioStatus: last.competition.portfolioStatus, overlap: last.competition.overlap,
+        rankingAllowed: last.competition.rankingAllowed, reason: last.competition.reason,
         netReturnPct: last.competition.netReturnPct, maxDrawdownPct: last.competition.maxDrawdownPct,
-        c22SummaryStrategies: Object.keys(A.c22.summary).length, countsAsReal: A.c22.countsAsReal },
+        c22SummaryStrategies: Object.keys(A.c22.summary).length, c22CountsAsReal: A.c22.countsAsReal },
       last.competition.samples > 0 && last.competition.ranking.length > 0 &&
+      last.competition.archiveVerified === true && last.competition.historicalReplayOnly === true && last.competition.countsAsReal === false &&
+      last.competition.rankingAllowed === false && last.competition.portfolioStatus === 'not-evaluable' &&
+      last.competition.netReturnPct === null && last.competition.maxDrawdownPct === null &&
       Object.keys(A.c22.summary).length >= 6 && A.c22.countsAsReal === false,
       'real-runtime-response', [V(c, 'c22')]),
     cond('G8-2', 'C33 长期采样',

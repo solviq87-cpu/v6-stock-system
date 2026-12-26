@@ -211,6 +211,25 @@ function candidatePublication(receipt,day,now,count=0){
     uniqueReceived,positivePrices,prescreened,scored,published,stageTotal,scope,fullMarketCertified,funnelReconciled,
     exclusions:Object.fromEntries(Object.entries(e.exclusions))}};
 }
+// Current display only. Called after the scan publication and the live stock
+// batch have matched. Never enrich the saved archive or S.candidatePool.
+function displayCandidateCaps(state,now){
+  const pool=state.candidatePool,wanted=new Set(pool.map(row=>row?.code)),byCode=new Map();
+  if(wanted.size!==pool.length||wanted.has(undefined))return null;
+  for(const q of state.stocks)if(wanted.has(q?.code))byCode.set(q.code,byCode.has(q.code)?null:q);
+  const same=['quoteSource','quoteAt','receivedAt','tradeDate','quoteMode','priceBasis','price','pct','floatCap'];
+  return pool.map(row=>{
+    const q=byCode.get(row?.code);
+    if(!row||!q||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||
+       Object.hasOwn(row,'mktcap')||Object.hasOwn(row,'mktcapUnit')||row.totalCap!=null||
+       !['eastmoney','tencent'].includes(q.quoteSource)||q.quoteMode!=='public-live-unverified'||
+       q.priceBasis!=='unadjusted'||!q.tradeDate||same.some(key=>q[key]!==row[key])||
+       !originalTime(q,state.stocksAt)||!originalTime(row,state.stocksAt)||!baseQuoteEligibility(q,now).eligible||
+       !Number.isFinite(q.mktcap)||q.mktcap<=0||q.mktcapUnit!=null&&q.mktcapUnit!=='CNY'||
+       q.mktcapConflict===true||row.mktcapConflict===true||q.totalCap!=null&&q.totalCap!==q.mktcap||q.floatCap>q.mktcap)return row;
+    return {...row,mktcap:q.mktcap,mktcapUnit:'CNY'};
+  });
+}
 function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSessionDay=defaultSessionDay}={}) {
   let saved = null, lastWrite=0, dirty=false,lastClock=null;
   function sample(){
@@ -285,7 +304,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
     // A newer validated provider session may recover after close or on a non-trading day.
     // Only same-session fields stay frozen; an older session must not block recovery.
     const canCapture=sourceDay && sourceDay<=today && (!saved || saved.day<sourceDay || replaceCurrent || fillClosed&&!openDay);
-    let cleared=false;
+    let cleared=false,livePool=null;
     if(canCapture) {
       const previous=saved?.day===sourceDay?saved.fields:{};
       const fields={...previous},fieldDays=saved?.day===sourceDay?{...saved.fieldDays}:{};
@@ -299,6 +318,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
         (!proof||receipt.receivedAt>=proof.receivedAt&&(receipt.finishedAt>proof.finishedAt||
           receipt.finishedAt===proof.finishedAt&&receipt.snapshotVersion===proof.snapshotVersion&&receipt.published===proof.published))&&
         candidatePublication(receipt,sourceDay,now,state.candidatePool.length);
+      if(trading&&publication?.published>0)livePool=displayCandidateCaps(state,now);
       if(publication&&publication.published===0){
         const zero=publication;
         cleared=proof?.published!==0;
@@ -365,6 +385,7 @@ function createMarketDisplaySnapshot({file, clock=Date.now, onError=()=>{}, isSe
         fields.stocksVersion=receipt?.version??null;
         if(!receipt||state.stocksAt!==receipt.at||state.stocksVersion!==receipt.version)fields.stocks=[];
       }
+      if(!retained&&livePool&&!Object.hasOwn(fields,'candidatePool'))fields.candidatePool=livePool;
       return {state:{...state,...fields},mood:retained?safe(saved.mood):mood,
         meta:{trading,isSnapshot:retained,snapshotRetained:retained,snapshotDay:saved.day,
           snapshotCapturedAt:saved.capturedAt,snapshotFieldDays:{...saved.fieldDays},snapshotSource:'last-valid-provider-quotes',

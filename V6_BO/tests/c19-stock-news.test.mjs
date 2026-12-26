@@ -109,3 +109,34 @@ test('Show the most recent eligible bounded provider attempt, never a later succ
  retrievalCoverage.asOf++;
  assert.match(digest({...reply,retrievalCoverage}).retrieval,/未取得/);
 });
+
+test('C19 首次接收只能来自同一来源公告的已读首版，不得用修订时间填补',t=>{
+ const {append,read}=fixture(t);
+ const first=append('revision',['003025']);
+ append('revision',['000001'],at+50,{source:'fixture-other'});
+ const v2=append('revision',[],at+100,{kind:'revised',sourceRevisionId:'v2',supersedes:first.eventHash,revisedAt:at+100});
+ append('revision',['600000'],at+200,{kind:'revised',sourceRevisionId:'v3',supersedes:v2.eventHash,revisedAt:at+200});
+ const cut=at+200,all=digest(read(cut));
+ const initial=digest(read(at)).items[0];
+ assert.equal(all.items[0].first,initial.receivedAt);
+ assert.deepEqual(all.items[0].securities,['600000']);
+ assert.equal(stockArchive(all,stock,stock.code,cut).rows.length,0);
+ const page=digest(read(cut,0,1));
+ assert.equal(page.items[0].first,null);
+ assert.equal(extendNews(page,read(cut,1,1)),true);
+ assert.equal(extendNews(page,read(cut,2,1)),true);
+ assert.equal(page.items[0].first,null);
+ const broken=read(cut,3,1);
+ broken.rows[0].evidence.eventId='wrong';
+ assert.equal(extendNews(page,broken),false);
+ assert.equal(page.loaded,3);
+ assert.equal(page.items[0].first,null);
+ assert.equal(extendNews(page,read(cut,3,1)),true);
+ assert.equal(page.items[0].first,initial.receivedAt);
+ const late=read(cut);
+ late.rows[0].evidence.revisedAt=cut+1;
+ assert.equal(digest(late),null);
+ const skipped=read(cut);
+ skipped.rows[0].evidence.supersedes=first.eventHash;
+ assert.equal(digest(skipped),null);
+});

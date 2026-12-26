@@ -1,33 +1,33 @@
-﻿工作包,范围状态,已有证据的部分,索引,尚缺或外部条件,关联原号（可交叉）,新增实测或处理,新增证据索引
-01 入口和依赖,部分核验，未整包结案,双闭包原始依赖逆向核证,architecture,动态注册与历史兼容调用逐一确认,REPORT01 REPORT11 SYS44 SYS50,诊断 456 项和信号 25 项均逆向复核，调用图及同字节清单另附,third/diags.tap
-02 数值与单位,部分核验，未整包结案,独立单据分币边界、重复入账、卖出费用,cents,成交容量与全供应商原始单位,FN043 MD21 MD23 STR06,同日报价与累计量绑定，区分换手和量比，模拟权益扣费,second/quant-guard.tap third/volume-green.tap third/paper.tap
-03 跨年与时点,部分核验，未整包结案,沪深跨年与热缓存回拨,calendar-final,北交所、暂停后恢复与历史首次观察,ACT14 MD18 R06 STR08 SYS01 SYS02,学习标签逐日截止，拒绝晚到和跨日，日线跨年分桶,third/ledger.tap third/request.tap
-04 报价与证券名册,部分核验，未整包结案,证券与上证指数同码隔离,priority,点时上市和股本覆盖、五档授权,04.a 04.b MD01 MD02 MD03 MD06 MD07 MD08 MD17 MD18 MD21 MD23 MD34 STR09 SYS04,基础行情与即时证据拆分，模拟 250 行缺量证据不报完整,third/scan-incomplete.json
-05 采集与调度,部分核验，未整包结案,5 秒配置、15 秒上限与重复报价拒绝,quotes/perf,自然盘中完整分钟和回切,C12 MD10 MD13 MD14 MD15 MD30 MD36 R03 R04 R07 R14 SYS11 SYS31,重启不恢复盘中量比，重点监控排序只做一次,third/volume-green.tap second/monitor-comparison.json
-06 行情和板块,部分核验，未整包结案,临近涨停不再标为封板,quotes/after,真实成分变迁、资金估算来源,13.a 20.a 21.a 30.d 30.f C18 FN082 FN083 FN111 FN112 MD25 MD35 R01,同日板块量价条件 5 拒绝沿用前一日证据,second/quant-guard.tap
-07 选股与22池,部分核验，未整包结案,同股身份与证据拒绝,priority,22 池同日冻结与排除全分母,41.c 41.d 44.a C03 C37 EV04 EV09 EV10 EV11 FD116 FD139 FD155 FD156 FD157 FD158 FD176 FD179 FD182 FD187 FD188 FD189 FD190 FD191 FD192 FD193 FD194 FD195 FD200 FD205 FD206 FD207 FD208 FD209 FD212 FD225 FD226 FD229 FD234 FD235 FD238 FD243 FD244 FD251 FD252 POOL01 POOL04 POOL10 POOL17 POOL18 POOL20 POOL22 R08 STR01,双身份逐池打开及缺档状态，量化六条件与全部命中同批检查,second/pools.tsv third/request.tap
-08 趋势形态,部分核验，未整包结案,总市值仅偏好，独立流通判据,cap/browser,真实突破和承接同日样本,17.a 22.b 45.a 45.b POOL17 POOL20,6.28 开盘跌到 5.83 不得继承昨天的突破，累计量倒退拒绝,second/quant-http-before.tap.gz second/quant-guard.tap
-09 竞价低开,部分核验，未整包结案,拒绝前夜偷用开盘和无来源缺口,gap/after-UTC,真实前夜分层、次日成交和置信区间,12.a 16.a 16.b EV12 STR08,C09 隔离低开 5% 在第 15000 毫秒后过期,third/matrix.csv
-10 攻防冲突,部分核验，未整包结案,高风险否决和不确定不加分,priority,多策略适用环境及出池后验,11.a 11.b 14.b 15.a 15.b 18.a 21.b 25.a 27.a 28.a 30.g R02 R09 R13 R16 STR04 STR05 STR13,低开三阶段、九个不兼容旧断言逐项对应,second/failure-resolution.csv
-11 因子净化,部分核验，未整包结案,保留净化和预算门禁,A01,跨年独立覆盖和去冗余,48.c 48.e 49.b 49.d 49.e 49.g FN093 R17 STR07,109 日三因子健康与 108 日一个因子的 RankIC 复算,third/daily.csv
-12 防过拟合,部分核验，未整包结案,冻结试验及成本、消融，负结果保留,A01,新增独立样本与真实前向60交易日,09.a 09.o 09.p 09.r 31.a 31.b 42.b 51.a 51.b 51.c 51.d 80.i 80.p FN095 FN096 FN114 FN115 FN116 STR10 STR11 SYS40 SYS46,冻结 A01 重算、成本后负结果、跨停牌和迟报无法观察,second/a01-independent.json third/ledger.tap
-13 模拟成交,部分核验，未整包结案,临时账户 HTTP 重开与权益防重,http,容量、停牌与逐票费用,32.j 40.a ACT15 FN038 FN039 FN043 FN103 FN104 FN106 FN109 STR02 STR03 STR06 STR12,分笔最低佣金、余单冻结、容量和矛盾报价的真实模拟接口,third/paper.tap
-14 持仓风险,部分核验，未整包结案,清单倒退拒绝，避免重复提醒,logic,本人真实持仓和交易时段授权核验,EV05 SYS10 SYS41,账本净盈亏和页面一致，重读申报同步 C19,third/402.json third/1280.json
-15 学习和影子,部分核验，未整包结案,109日报核对、预算与独立恢复,logic,新样本、规律退化和审批全链,53.e C20 C23 FD155 FD156 FD157 FD158 FN011 FN099 FN101,首日没有次日收益，学到的天数与可评价观察分开,third/report.json third/gaps.json
-16 复盘和计划,部分核验，未整包结案,恢复档案与复盘封单口径,cap/browser,跨日自动复盘冻结与完整后验,EV06 R18 R19 R20 REVIEW04 REVIEW09 REVIEW10 REVIEW11 REVIEW12 REVIEW13 SYS06 SYS42,非法买入日与未成熟窗口不记收益，独立原源缺失不补齐,second/horizon-after.json third/report.json
-17 新闻情报,部分核验，未整包结案,原C19真实存档分页、原文与重试,logic,持续公告覆盖和行业主体核准,23.a C19 EV15 FN086,原公开公告到证券详情，申报删除后清除、恢复和跨日失效,second/c19.json third/402.json
-18 通知回执,部分核验，未整包结案,隔离回执恢复和容量保护,notifications,真实接收、网关授权,C07 C11 C25 FD008 FD009 FD010 FD011 FD012 FD017 FN063 R21 SITE03 SYS14 SYS23 SYS24,飞书通道实发矛盾消除，编辑取消零写请求、只读禁用,third/push-before.json third/push-after.json
-19 图表与详情,部分核验，未整包结案,个股与公告身份核验,logic,多周期复权、切股手势实机,C26 EV06 UI03,两套入口共用逐行校验，五根仓内日线与八个浏览器异常输入,third/chart-final.json third/402-view-drawer.json
-20 凤凰窗口,部分核验，未整包结案,复盘偏好与双身份界面验证,cap/browser,40 卡逐字段和真机,ACT14 REPORT03 REPORT04 REPORT08 SITE01 UI02 UI03 UI04 UI06 UI12 UI13,C09/C19 触控高度、北京时间、C23 只读拒绝和旧请求失效,third/matrix.csv third/1280.json
-21 API权限,部分核验，未整包结案,临时编辑与只读分权,devices,全部角色、生产隔离与权限证据,FD007 FD067 FD068 FD069 FD070 FD073 FD074 FD075 FD076 FN061 FN073 RT065 RT071 RT082 SITE02 STATE01 STATE02 STATE03 STATE04 STATE05 STATE06 STATE07 STATE08,临时编辑及只读同接口，受限内容和动作分开,second/http.json third/push-after.json
-22 落盘一致性,部分核验，未整包结案,存档回退与双恢复,devices,现场断电、完整设备重启,FN065 FN066 SYS10 SYS16 SYS22 SYS23 SYS32,可恢复显示快照与即时行情分开，临时账本对账,third/volume-green.tap third/paper.tap
-23 性能和稳定性,部分核验，未整包结案,5582条投影与计时,quotes/perf,真实网络水位和长时尾延迟,C32 MD13 MD36 REPORT10 SYS31,模拟 5582 行对比，220 只的尾延迟没有改善证据,second/monitor-comparison.json
-24 成熟方案,部分核验，未整包结案,沿用源站和许可实查清单,benchmark,未明数据许可与维护状况,MD17 REPORT02 SYS48,公开对标、免费边界与未核权限，不加第三方运行依赖,benchmark.md
-25 日用筛选,部分核验，未整包结案,市值与封单口径分开,cap/browser,筛选恢复和行情实际观察,POOL01 POOL04 POOL10 POOL17 POOL18 POOL20 POOL22 R15 UI04,区分 50–300 亿偏好、独立流通策略与量价证据,cap-browser.json second/quant-guard.tap
-26 研究终端,部分核验，未整包结案,独立时点和成本验证,A01,有效增量与完整策略排名,C20 FN113 R17 R20 REPORT06,研究观察和独立复盘到期未认证逐日列示,third/daily.csv
-27 风险与实用辅助,部分核验，未整包结案,原通知与复盘接线,logic,实名终端接收与事件去重全链,C07 C19 EV15 SYS41,申报持仓风险关联、日线成交量缺失显示及私密测试告知,third/402.json third/push-after.json
-28 优先级,部分核验，未整包结案,优先处理重复入账、错误风险与时钟,matrix,按实际自然事件补证,OUT06 REPORT11 REPORT13,优先解决虚假成交、未来信息与风险误报，暂缓重复卡片,third.md benchmark.md
-29 防御与运维,部分核验，未整包结案,保留原独立权限和灾备成果,ops,现场只读权限与设备恢复,REPORT09 SITE02 SITE04 SYS43 SYS44 SYS45 SYS47 SYS48,独立恢复补件及拒绝演练另附，现有生产限制未变,second/review.json second/delta.json
-30 回归真实性,部分核验，未整包结案,旧闭包与新闭包双向严格核对,priority,最终远端全套与每次失败复查,R23 REPORT14 SYS32 SYS49,原 16 条与低开 9 条按标题核交集，第二批 UI 合成样本修复,second/failure-resolution.csv third/browser-ci.log
-31 场景演练,部分核验，未整包结案,隔离账户重开与双身份恢复,devices,10条完整同日真实证据,FLOW07 FLOW08 FLOW09 FLOW10 R24 REPORT07 SITE01 SITE02 SITE03 SITE04 STATE01 STATE02 STATE03 STATE04 STATE05 STATE06 STATE07 STATE08,十类动作各保留已测片段与未取得的同一链证据,scenarios.csv
-32 协调交付,部分核验，未整包结案,四线定版来源和每项未完成条件,matrix,正式签收和发布权保留,OUT06 REPORT13 REPORT14,远端快进回读、完整原号互斥口径、附包回退检验,ids.csv open.csv third.md
+﻿工作包,范围状态,已有证据的部分,索引,尚缺或外部条件,关联原号（可交叉）,新增实测或处理,新增证据索引,第四批范围增量，详见 fourth.md
+01 入口和依赖,部分核验，未整包结案,双闭包原始依赖逆向核证,architecture,动态注册与历史兼容调用逐一确认,REPORT01 REPORT11 SYS44 SYS50,诊断 456 项和信号 25 项均逆向复核，调用图及同字节清单另附,third/diags.tap,首页和系统精选使用 dashboard.rows，一句话筛选使用 pool。两个投影均核对同批市值。
+02 数值与单位,部分核验，未整包结案,独立单据分币边界、重复入账、卖出费用,cents,成交容量与全供应商原始单位,FN043 MD21 MD23 STR06,同日报价与累计量绑定，区分换手和量比，模拟权益扣费,second/quant-guard.tap third/volume-green.tap third/paper.tap,首页区分估算和实报，换手率按幅度显示，未知量额不标元，合法零保留。
+03 跨年与时点,部分核验，未整包结案,沪深跨年与热缓存回拨,calendar-final,北交所、暂停后恢复与历史首次观察,ACT14 MD18 R06 STR08 SYS01 SYS02,学习标签逐日截止，拒绝晚到和跨日，日线跨年分桶,third/ledger.tap third/request.tap,原 60 个开市日与两市日历逐项相符，增休市日或删开市日时五日标签停用。
+04 报价与证券名册,部分核验，未整包结案,证券与上证指数同码隔离,priority,点时上市和股本覆盖、五档授权,04.a 04.b MD01 MD02 MD03 MD06 MD07 MD08 MD17 MD18 MD21 MD23 MD34 STR09 SYS04,基础行情与即时证据拆分，模拟 250 行缺量证据不报完整,third/scan-incomplete.json,东财 f20 元及腾讯 45 亿转元的字段路径已在合成输入复核。未授权全量取样。
+05 采集与调度,部分核验，未整包结案,5 秒配置、15 秒上限与重复报价拒绝,quotes/perf,自然盘中完整分钟和回切,C12 MD10 MD13 MD14 MD15 MD30 MD36 R03 R04 R07 R14 SYS11 SYS31,重启不恢复盘中量比，重点监控排序只做一次,third/volume-green.tap second/monitor-comparison.json,双时区回拨、15 秒整、超 1 毫秒及无档冷读通过。
+06 行情和板块,部分核验，未整包结案,临近涨停不再标为封板,quotes/after,真实成分变迁、资金估算来源,13.a 20.a 21.a 30.d 30.f C18 FN082 FN083 FN111 FN112 MD25 MD35 R01,同日板块量价条件 5 拒绝沿用前一日证据,second/quant-guard.tap,沿用上批证据，原缺口保留。
+07 选股与22池,部分核验，未整包结案,同股身份与证据拒绝,priority,22 池同日冻结与排除全分母,41.c 41.d 44.a C03 C37 EV04 EV09 EV10 EV11 FD116 FD139 FD155 FD156 FD157 FD158 FD176 FD179 FD182 FD187 FD188 FD189 FD190 FD191 FD192 FD193 FD194 FD195 FD200 FD205 FD206 FD207 FD208 FD209 FD212 FD225 FD226 FD229 FD234 FD235 FD238 FD243 FD244 FD251 FD252 POOL01 POOL04 POOL10 POOL17 POOL18 POOL20 POOL22 R08 STR01,双身份逐池打开及缺档状态，量化六条件与全部命中同批检查,second/pools.tsv third/request.tap,系统精选证据面复核，缺总市值、批次冲突不改变评分前列或入选资格。
+08 趋势形态,部分核验，未整包结案,总市值仅偏好，独立流通判据,cap/browser,真实突破和承接同日样本,17.a 22.b 45.a 45.b POOL17 POOL20,6.28 开盘跌到 5.83 不得继承昨天的突破，累计量倒退拒绝,second/quant-http-before.tap.gz second/quant-guard.tap,50–300 亿含两端仅作偏好，显式筛选附加条件才限制结果，原流通判据保留。
+09 竞价低开,部分核验，未整包结案,拒绝前夜偷用开盘和无来源缺口,gap/after-UTC,真实前夜分层、次日成交和置信区间,12.a 16.a 16.b EV12 STR08,C09 隔离低开 5% 在第 15000 毫秒后过期,third/matrix.csv,沿用上批证据，原缺口保留。
+10 攻防冲突,部分核验，未整包结案,高风险否决和不确定不加分,priority,多策略适用环境及出池后验,11.a 11.b 14.b 15.a 15.b 18.a 21.b 25.a 27.a 28.a 30.g R02 R09 R13 R16 STR04 STR05 STR13,低开三阶段、九个不兼容旧断言逐项对应,second/failure-resolution.csv,不同策略共享五日结果分开计数，描述顺序不可作公平排名。
+11 因子净化,部分核验，未整包结案,保留净化和预算门禁,A01,跨年独立覆盖和去冗余,48.c 48.e 49.b 49.d 49.e 49.g FN093 R17 STR07,109 日三因子健康与 108 日一个因子的 RankIC 复算,third/daily.csv,109 份历史描述重算，原 608 标签仅 364 个证券日，341 条可交叉核价格。
+12 防过拟合,部分核验，未整包结案,冻结试验及成本、消融，负结果保留,A01,新增独立样本与真实前向60交易日,09.a 09.o 09.p 09.r 31.a 31.b 42.b 51.a 51.b 51.c 51.d 80.i 80.p FN095 FN096 FN114 FN115 FN116 STR10 STR11 SYS40 SYS46,冻结 A01 重算、成本后负结果、跨停牌和迟报无法观察,second/a01-independent.json third/ledger.tap,C22 不计为独立前向。无法据重叠标签推净值、回撤。53.e 另有待审批源码候选。
+13 模拟成交,部分核验，未整包结案,临时账户 HTTP 重开与权益防重,http,容量、停牌与逐票费用,32.j 40.a ACT15 FN038 FN039 FN043 FN103 FN104 FN106 FN109 STR02 STR03 STR06 STR12,分笔最低佣金、余单冻结、容量和矛盾报价的真实模拟接口,third/paper.tap,未将重叠五日标签混入组合净值或实盘账本。
+14 持仓风险,部分核验，未整包结案,清单倒退拒绝，避免重复提醒,logic,本人真实持仓和交易时段授权核验,EV05 SYS10 SYS41,账本净盈亏和页面一致，重读申报同步 C19,third/402.json third/1280.json,沿用上批证据，原缺口保留。
+15 学习和影子,部分核验，未整包结案,109日报核对、预算与独立恢复,logic,新样本、规律退化和审批全链,53.e C20 C23 FD155 FD156 FD157 FD158 FN011 FN099 FN101,首日没有次日收益，学到的天数与可评价观察分开,third/report.json third/gaps.json,C22 日报列原采集时间、样本名册日期、首次与延续行数。G2/G8 读回核实。
+16 复盘和计划,部分核验，未整包结案,恢复档案与复盘封单口径,cap/browser,跨日自动复盘冻结与完整后验,EV06 R18 R19 R20 REVIEW04 REVIEW09 REVIEW10 REVIEW11 REVIEW12 REVIEW13 SYS06 SYS42,非法买入日与未成熟窗口不记收益，独立原源缺失不补齐,second/horizon-after.json third/report.json,收盘与回看保留原截止时点，修订前后按已读版本区分证券关联。
+17 新闻情报,部分核验，未整包结案,原C19真实存档分页、原文与重试,logic,持续公告覆盖和行业主体核准,23.a C19 EV15 FN086,原公开公告到证券详情，申报删除后清除、恢复和跨日失效,second/c19.json third/402.json,C19 在已读修订链按同来源原 ID 和前版哈希回到首版接收时间。跨页实测。
+18 通知回执,部分核验，未整包结案,隔离回执恢复和容量保护,notifications,真实接收、网关授权,C07 C11 C25 FD008 FD009 FD010 FD011 FD012 FD017 FN063 R21 SITE03 SYS14 SYS23 SYS24,飞书通道实发矛盾消除，编辑取消零写请求、只读禁用,third/push-before.json third/push-after.json,原 C07、C25 展示当前设置，未取得关注或申报时例外待核。取消无发送。
+19 图表与详情,部分核验，未整包结案,个股与公告身份核验,logic,多周期复权、切股手势实机,C26 EV06 UI03,两套入口共用逐行校验，五根仓内日线与八个浏览器异常输入,third/chart-final.json third/402-view-drawer.json,兼容抽屉区分缺失和无效时钟。原五种复权标签逐项重演。
+20 凤凰窗口,部分核验，未整包结案,复盘偏好与双身份界面验证,cap/browser,40 卡逐字段和真机,ACT14 REPORT03 REPORT04 REPORT08 SITE01 UI02 UI03 UI04 UI06 UI12 UI13,C09/C19 触控高度、北京时间、C23 只读拒绝和旧请求失效,third/matrix.csv third/1280.json,两身份首页、系统精选、左右滑动、推送偏好、两时区和 C19 复核，未覆盖真机。
+21 API权限,部分核验，未整包结案,临时编辑与只读分权,devices,全部角色、生产隔离与权限证据,FD007 FD067 FD068 FD069 FD070 FD073 FD074 FD075 FD076 FN061 FN073 RT065 RT071 RT082 SITE02 STATE01 STATE02 STATE03 STATE04 STATE05 STATE06 STATE07 STATE08,临时编辑及只读同接口，受限内容和动作分开,second/http.json third/push-after.json,两身份状态和诊断校对真实字段，新闻入口拒绝只读，不能只按 200 判断。
+22 落盘一致性,部分核验，未整包结案,存档回退与双恢复,devices,现场断电、完整设备重启,FN065 FN066 SYS10 SYS16 SYS22 SYS23 SYS32,可恢复显示快照与即时行情分开，临时账本对账,third/volume-green.tap third/paper.tap,市值只在当批显示副本携带，原始状态及持久化快照不变。
+23 性能和稳定性,部分核验，未整包结案,5582条投影与计时,quotes/perf,真实网络水位和长时尾延迟,C32 MD13 MD36 REPORT10 SYS31,模拟 5582 行对比，220 只的尾延迟没有改善证据,second/monitor-comparison.json,0/250/5582 合成行，旧日与同日、并发、CPU、内存、磁盘均有分组原值。
+24 成熟方案,部分核验，未整包结案,沿用源站和许可实查清单,benchmark,未明数据许可与维护状况,MD17 REPORT02 SYS48,公开对标、免费边界与未核权限，不加第三方运行依赖,benchmark.md,沿用上批证据，原缺口保留。
+25 日用筛选,部分核验，未整包结案,市值与封单口径分开,cap/browser,筛选恢复和行情实际观察,POOL01 POOL04 POOL10 POOL17 POOL18 POOL20 POOL22 R15 UI04,区分 50–300 亿偏好、独立流通策略与量价证据,cap-browser.json second/quant-guard.tap,显式总市值筛选、首页与系统精选都能读同批数值，流通规则单列。
+26 研究终端,部分核验，未整包结案,独立时点和成本验证,A01,有效增量与完整策略排名,C20 FN113 R17 R20 REPORT06,研究观察和独立复盘到期未认证逐日列示,third/daily.csv,历史回放与可用投研结论分栏。缺交易净值不得报告组合收益。
+27 风险与实用辅助,部分核验，未整包结案,原通知与复盘接线,logic,实名终端接收与事件去重全链,C07 C19 EV15 SYS41,申报持仓风险关联、日线成交量缺失显示及私密测试告知,third/402.json third/push-after.json,公告修订跨页及提示原时点。提示平台受理与接收证据的区别。
+28 优先级,部分核验，未整包结案,优先处理重复入账、错误风险与时钟,matrix,按实际自然事件补证,OUT06 REPORT11 REPORT13,优先解决虚假成交、未来信息与风险误报，暂缓重复卡片,third.md benchmark.md,优先修正会误导交易判断的时钟、历史回报和估算标签，无新增窗口。
+29 防御与运维,部分核验，未整包结案,保留原独立权限和灾备成果,ops,现场只读权限与设备恢复,REPORT09 SITE02 SITE04 SYS43 SYS44 SYS45 SYS47 SYS48,独立恢复补件及拒绝演练另附，现有生产限制未变,second/review.json second/delta.json,沿用上批证据，原缺口保留。
+30 回归真实性,部分核验，未整包结案,旧闭包与新闭包双向严格核对,priority,最终远端全套与每次失败复查,R23 REPORT14 SYS32 SYS49,原 16 条与低开 9 条按标题核交集，第二批 UI 合成样本修复,second/failure-resolution.csv third/browser-ci.log,旧绿测试、当批负例和第三批远端浏览器失败均保留。详见 fourth.md。
+31 场景演练,部分核验，未整包结案,隔离账户重开与双身份恢复,devices,10条完整同日真实证据,FLOW07 FLOW08 FLOW09 FLOW10 R24 REPORT07 SITE01 SITE02 SITE03 SITE04 STATE01 STATE02 STATE03 STATE04 STATE05 STATE06 STATE07 STATE08,十类动作各保留已测片段与未取得的同一链证据,scenarios.csv,交叉检查申报、市值与告警展示，非同一完整自然日。见第四批回执。
+32 协调交付,部分核验，未整包结案,四线定版来源和每项未完成条件,matrix,正式签收和发布权保留,OUT06 REPORT13 REPORT14,远端快进回读、完整原号互斥口径、附包回退检验,ids.csv open.csv third.md,第四批差异和历史源树按 revision-map.json 绑定，验收状态保留。
