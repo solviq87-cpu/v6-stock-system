@@ -33,15 +33,12 @@ function overnightGapRiskOf(z,flags,state,historical,auctionGapPct,explicitDay){
  const day=explicitDay??flags?.sigDate??z?.researchEvidence?.tradeDate??(historical?state?.ztDay:null);
  if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return null;
  const phase=auctionGapPct===undefined?'pre-close':'auction-0925';
- const at=phase==='auction-0925'?z?.receivedAt:Date.parse(day+'T15:00:00+08:00');
- if(phase==='auction-0925'&&(!Number.isSafeInteger(at)||at>Date.now()))
+ // Only the source can establish the receipt time and independent previous close.
+ const at=z?.receivedAt,prevClose=z?.preClose;
+ if(!Number.isSafeInteger(at)||at>Date.now())
   return OvernightGapRisk.evaluateOvernightGapRisk({code:z?.code,tradeDate:day,phase});
- if(!Number.isFinite(at))return null;
- const prevClose=Number.isFinite(z?.price)&&Number.isFinite(z?.pct)&&1+z.pct/100>0?
-  z.price/(1+z.pct/100):null;
  return OvernightGapRisk.evaluateOvernightGapRisk({code:z?.code,tradeDate:day,asOf:at,phase,
-  prevClose:phase==='auction-0925'?z?.preClose:prevClose>0?prevClose:null,
-  auctionEvidence:phase==='auction-0925'?z:undefined,
+  prevClose,auctionEvidence:phase==='auction-0925'?z:undefined,
   openGapPct:auctionGapPct===undefined?undefined:auctionGapPct,
   openGapUnit:auctionGapPct===undefined?undefined:'percent',knownAt:at,
   factors:{firstSealTime:z?.firstSeal??null,lastSealTime:z?.lastSealTime??null,
