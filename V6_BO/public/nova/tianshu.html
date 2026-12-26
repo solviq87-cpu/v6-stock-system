@@ -2474,6 +2474,17 @@ window.TIANSHU_CLUES = [
         return failure("CONFLICT","数据批次已变化，请重新读取",false,
           body?.status==="snapshot-changed"?{status:"snapshot-changed"}:null);
       if(status>=500)return failure("SERVICE_ERROR","服务暂不可用，请稍后再试",transport===true&&[502,503,504].includes(status));
+      // The matches store has no scan counters until its first publication.
+      // Its two negative receipts must not be confused with an empty page.
+      if(status===200&&path?.split("?")[0]===CFG.endpoints.matches&&body?.ok===false&&
+        body.status==="not-ready"&&body.scope==="quant-picks-six-rules"){
+        if(body.archiveStatus==="read-failed")
+          return failure("ARCHIVE_INVALID","命中原档未通过校验，已停止展示。请核对原档后重读");
+        if(Object.keys(body).every(k=>["ok","scope","status","error","closeReview"].includes(k)))
+          return failure("NOT_READY","量化六条件扫描快照尚未发布，命中数未知",false,
+            {status:"not-ready",completeForScope:false,count:null});
+        return failure("REJECTED","扫描回执不一致，暂不显示命中数");
+      }
       if(status===200&&body?.completeForScope===false&&["unavailable","not-ready","computing","error"].includes(body.status)){
         var summary="当前扫描尚未完成",coverage=body.scanCoverage;
         if(path?.split("?")[0]===CFG.endpoints.opportunities&&body.status==="unavailable"&&body.totalScanned===0&&
@@ -7048,8 +7059,11 @@ async function renderPools(append){
     if(prior&&env.data?.status==="snapshot-changed")return renderPools();
     $("#poolStamp").textContent=env.error.code==="READ_ONLY"?"仅编辑可见":env.error.code==="LOCKED"?"已锁定":
       env.data?.status==="not-ready"?"未发布":env.error.code==="NOT_READY"?"未判定":"读取失败";
-    if(!prior)$("#poolList").textContent=env.error.message;
-    $("#poolStamp").className="stamp error";
+    if(env.error.code==="ARCHIVE_INVALID")$("#poolStamp").textContent="原档异常";
+    var withdrawn=prior&&p.id==="matches"&&["ARCHIVE_INVALID","NOT_READY","REJECTED"].includes(env.error.code);
+    if(withdrawn)lastPool=null;
+    if(!prior||withdrawn)$("#poolList").textContent=env.error.message;
+    $("#poolStamp").className=env.error.code==="NOT_READY"?"stamp warn":"stamp error";
     $("#poolSrc").textContent="数据入口 TianShuAPI.opportunities('"+p.id+"') · "+env.error.message;
     toast(env.error.message);
     return;

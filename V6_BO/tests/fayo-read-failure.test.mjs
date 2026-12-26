@@ -9,7 +9,7 @@ const start=page.indexOf('  function requestFailure('), end=page.indexOf('  /* l
 assert.ok(start>0&&end>start);
 const path='/api/quant-picks?board=all&max=50';
 const read=vm.runInNewContext(page.slice(start,end)+';requestFailure',{
-  CFG:{endpoints:{opportunities:'/api/quant-picks',paperLedger:'/api/paper/ledger',paper:'/api/paper',workspace:'/api/research/workspace'}},
+  CFG:{endpoints:{opportunities:'/api/quant-picks',matches:'/api/v6/matches',paperLedger:'/api/paper/ledger',paper:'/api/paper',workspace:'/api/research/workspace'}},
   envelope:(data,status,error)=>({data,status,error}),matchScopeText,reconciledQuantStages
 });
 const result=(status,body,p=path)=>read({status,body},'测试读取',false,p,true);
@@ -61,4 +61,34 @@ test('写入结果未确认、短信校验及用途保留原回执',()=>{
   const otp=read({status:200,body:{ok:false,code:'OTP_REQUIRED',purpose:'test'}},'提交',true);
   assert.equal(otp.error.code,'OTP_REQUIRED');
   assert.equal(otp.error.purpose,'test');
+});
+test('全部命中凭原快照库区分未发布和损坏，拒绝使用错误正文或矛盾计数',async t=>{
+  const {createV6MatchesSnapshotStore}=await import('../src/core/v6-matches-snapshot.js');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const dir=fs.mkdtempSync(join(tmpdir(),'fayo-matches-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,'archive.json'),url='/api/v6/matches?limit=50';
+  const empty=createV6MatchesSnapshotStore({file}).page();
+  const err=result(200,empty,url);
+  assert.equal(err.error.code,'NOT_READY');
+  assert.equal(err.data.status,'not-ready');
+  assert.equal(err.data.count,null);
+  assert.match(err.error.message,/未发布.*命中数未知/);
+  fs.writeFileSync(file,'{');
+  const broken=createV6MatchesSnapshotStore({file,onError:()=>{}}).page();
+  for(const suffix of ['', '&cursor=next']){
+    const rejected=result(200,{...broken,error:'私密文件名'},url+suffix);
+    assert.equal(rejected.error.code,'ARCHIVE_INVALID');
+    assert.equal(rejected.error.allowDigest,false);
+    assert.equal(rejected.data,null);
+    assert.match(rejected.error.message,/原档.*校验/);
+    assert.doesNotMatch(rejected.error.message,/未发布|私密文件名/);
+  }
+  for(const extra of [{scope:'other'},{items:[]},{count:0},{totalStocks:0},{archiveStatus:'restored'},{snapshotId:'bad'}])
+    assert.equal(result(200,{...empty,...extra},url).error.code,'REJECTED');
+  assert.equal(result(200,empty,path).error.code,'REJECTED');
+  assert.equal(result(200,{...empty,hidden:true},url).error.code,'READ_ONLY');
+  assert.equal(result(429,empty,url).error.code,'RATE_LIMITED');
+  assert.equal(result(503,empty,url).error.code,'SERVICE_ERROR');
 });
