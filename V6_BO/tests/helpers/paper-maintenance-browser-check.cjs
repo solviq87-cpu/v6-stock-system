@@ -72,6 +72,30 @@ async function checkPaperMaintenance({browser,output}){
     return {body,paper:fresh.body.paper[key],status:response.status()};
    };
    const cancel=await maintenance('pool');await cancel.getByRole('button',{name:labels.archivePhantomTrades,exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'取消',exact:true}).click();assert.equal(submitted.length,0);same(initial);
+   // Hold the account GET, open a newer preview, then let the real response
+   // and score read finish. Keep the original explicit cancel and write tests.
+   const region=page.locator('.fy-region').filter({has:page.locator('[data-paper-maintenance="pool"]')}).last();
+   const slow=await maintenance('pool');
+   let release,intercepted;
+   const gate=new Promise(resolve=>{release=resolve;});
+   const pending=new Promise(resolve=>{intercepted=resolve;});
+   await page.route('**/api/paper',async route=>{
+    intercepted(route.request().method());
+    await gate;await route.continue();
+   },{times:1});
+   const waitForRead=page.waitForRequest(r=>r.method()==='GET'&&new URL(r.url()).pathname==='/api/paper');
+   try{
+    await pane('pool').getByRole('button',{name:'刷新账户',exact:true}).click();
+    await waitForRead;
+    assert.equal(await pending,'GET');
+    assert.equal(await region.getAttribute('aria-busy'),'true');
+    await slow.getByRole('button',{name:labels.archivePhantomTrades,exact:true}).click();
+    await page.getByRole('alertdialog',{name:'归档未匹配的流水'}).waitFor();
+   }finally{release();}
+   await page.locator('.fy-region[aria-busy="false"]').filter({has:page.locator('[data-paper-maintenance="pool"]')}).waitFor();
+   const kept=page.getByRole('alertdialog',{name:'归档未匹配的流水'});
+   await kept.getByRole('button',{name:'取消',exact:true}).click();
+   assert.equal(submitted.length,0);same(initial);
    const cost=await action('pre','repairPositions',false);same(initial);assert.equal(cost.paper.positions.find(p=>p.code==='600001').basis,2000);assert.deepEqual(book('pre'),original.pre);
    results.push({id:'paper.repairPositions',scenario:'conflicting-cost-rejected',width,httpStatus:cost.status,businessAccepted:false,revision:book('pre').revision,cash:book('pre').account.cash,shares:200,basis:2000,originalTradesAndArchivePreserved:true,authorityAndCompatibilityBytesUnchanged:true,nativeConfirmation:true});
    const quantity=await action('pool','repairPositions',false);same(initial);assert.equal(quantity.paper.positions.find(p=>p.code==='600000').shares,100);assert.deepEqual(book('pool'),original.pool);

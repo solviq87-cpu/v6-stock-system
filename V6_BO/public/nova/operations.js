@@ -77,11 +77,53 @@ const privateView = () => empty('这是你的私人工作区','持仓、账户�
 function subnav(ctx,view,items,active) { return el('nav',{class:'fy-subnav','aria-label':'工作区分区'},items.map(([value,label])=>action(label,()=>ctx.navigate(view,value),value===active?'active':'secondary',{'aria-current':value===active?'page':undefined}))); }
 async function request(ctx,path,options) { const data=await ctx.api(path,{...options,signal:ctx.signal}); if(data?.ok===false) throw Error(data.error||data.message||'请求未完成'); return data; }
 function failure(container,error, retry) { container.replaceChildren(empty('暂时无法读取',error?.message||'请稍后重试'),retry&&action('重新读取',retry)); }
-function asyncRegion(ctx, read, render) {
+function asyncRegion(ctx, read, render, {protectPaperPreview=false}={}) {
   const box=el('div',{class:'fy-region'},notice('正在读取服务端记录…'));
   let generation=0,loading=false,dirty=false;
   box.addEventListener('input',()=>{dirty=true;});box.addEventListener('change',event=>{if(event.target.closest('form'))dirty=true;});
-  const load=async()=>{const turn=++generation;loading=true;dirty=false;try{const data=await read();if(turn===generation&&!ctx.signal?.aborted&&!dirty){box.replaceChildren(render(data,load));return data;}}catch(error){if(turn===generation&&!ctx.signal?.aborted&&!dirty&&error?.name!=='AbortError')failure(box,error,load);}finally{if(turn===generation)loading=false;}};
+  // Touch may not set :active. Keep the pressed target mounted even if the
+  // response arrives between pointerdown and the eventual synthesized click.
+  let pressRevision=0;
+  const pressed=new Set();
+  if(protectPaperPreview){
+    const view=box.ownerDocument.defaultView;
+    box.addEventListener('pointerdown',event=>{
+      if(!event.target.closest?.('[data-paper-maintenance] button'))return;
+      pressed.add(event.pointerId);pressRevision++;
+    },true);
+    const finish=event=>{if(pressed.delete(event.pointerId))pressRevision++;};
+    const options={capture:true,signal:ctx.signal};
+    view.addEventListener('pointerup',finish,options);
+    view.addEventListener('pointercancel',finish,options);
+    view.addEventListener('blur',()=>{if(pressed.size){pressed.clear();pressRevision++;}},options);
+  }
+  const load=async()=>{
+    const turn=++generation,priorPress=pressRevision;
+    const reviewAtStart=protectPaperPreview&&box.parentElement?.querySelector('[data-operation-review]');
+    const canRender=()=>{
+      if(turn!==generation||ctx.signal?.aborted||dirty)return false;
+      if(!protectPaperPreview)return true;
+      // A poll can start before the user presses a maintenance button and
+      // finish during the press or after preview. Never unmount that interaction.
+      // A readback started by the current confirmation still has to run.
+      const current=box.parentElement?.querySelector('[data-operation-review]');
+      if(current&&current!==reviewAtStart)return false;
+      return priorPress===pressRevision&&pressed.size===0;
+    };
+    loading=true;dirty=false;
+    if(protectPaperPreview)box.setAttribute('aria-busy','true');
+    try{
+      const data=await read();
+      if(canRender()){box.replaceChildren(render(data,load));return data;}
+    }catch(error){
+      if(canRender()&&error?.name!=='AbortError')failure(box,error,load);
+    }finally{
+      if(turn===generation){
+        loading=false;
+        if(protectPaperPreview)box.setAttribute('aria-busy','false');
+      }
+    }
+  };
   ctx.onState?.(()=>{if(!loading&&!dirty&&!box.parentElement?.querySelector('[data-operation-review]'))load();});
   queueMicrotask(()=>{const parent=box.parentElement;if(parent){parent.addEventListener('input',()=>{dirty=true;},ctx.signal?{signal:ctx.signal}:undefined);parent.addEventListener('change',event=>{if(event.target.closest('form'))dirty=true;},ctx.signal?{signal:ctx.signal}:undefined);}load();});return box;
 }
@@ -714,7 +756,7 @@ function paper(ctx,ledger=false) {
     activate(selectedBook,firstProjection);
     return el('div',{class:'fy-stack'},tabs,
       notice(ledger?'按所选模拟账户读取账务证据。':'仅切换下方模拟账户。条件计划与研究记录单独列示。缺少原委托编号和限价时，不能凭成交价反推委托价。'),current);
-  }));return host;
+  },{protectPaperPreview:!ledger}));return host;
 }
 function renderLedgerAccount(account,key,ctx) {
   const {totals,positions,events,audit}=ledgerReadout(account);const metrics=el('div',{class:'fy-metrics'},metric('账面现金',yuan(totals.cash)),metric('可用现金',yuan(totals.availableCash)),metric('初始资金',yuan(totals.initialCash)),metric('已实现盈亏',yuan(totals.realizedPnl??totals.realized)),metric('对账状态',audit));

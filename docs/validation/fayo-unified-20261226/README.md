@@ -100,3 +100,12 @@ D=../docs/validation/fayo-unified-20261226
 node "$D/tools/heatmap-http.cjs"
 node --test --test-concurrency=3 $(cat "$D/proof/heatmap/tests.lst")
 ```
+
+## 模拟账户维护与后台读取
+
+基准 299d44b36e40a2987d5f24a9c73b408c7c9315f5。工作包 13、20、30。远端 51940964501 测试树与该基准一致，80 个浏览器执行项仅 1 个失败。在 paper-maintenance-browser-check.cjs:87 等待确认框时报超时。日志没有完整指针轨迹，故不能唯一确定当次失败原因。在原版本中另行重现以下独立错误。
+
+1. V6_BO/public/nova/operations.js 原 84–85 行只在启动时检查预览。读取中点击维护按钮，较早账户回包随后走 645–714 行的重新渲染，预览从一个变成零个，未发送写请求。
+2. 在按下和松开之间回包还会更换按钮节点。仅按 CSS :active 检查时，390 像素宽页面在合成持仓增加四行时两种维护动作均会漏点。现在按指针生命周期和预览身份保护，仅限原模拟盘账户区域。屏幕失焦、取消、切换账户、主动确认的读回和提交前原有权限、版本、指纹复核仍保留。未改变账本或交易规则。
+
+在 V6_BO 内使用原 Playwright 和 Chromium 运行 node scripts/fayo-capability-market-browser-check.js。原确认、拒绝、取消、重复操作、双账本及重启断言保留，在原临时服务额外压住一次读取，待预览打开才放行，核查未提交和账本字节。原语义未放宽，不用放大超时或跳过代替修复。proof/maintenance 记录负例和选集，另包 paper-qa 保留 1366/390 两宽独立触控实验、脚本和证据。该实验用原模块和隔离回包，非真实终端。
