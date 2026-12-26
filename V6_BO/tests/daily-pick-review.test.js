@@ -67,11 +67,11 @@ test('C37 WB-20261224-42 persists independent outcomes for a later freeze withou
  assert.equal(saved.rows.length,1);assert.equal(saved.counts.selected,1);assert.equal(saved.counts.down,1);
  assert.equal(saved.rows[0].freezeHash,first.hash);assert.equal(saved.rows[0].price,10);
  assert.deepEqual(saved.rows[0].versions,[first.hash,later.hash]);
- assert.equal(saved.rows[0].windows[0].changePct,-5);
+ assert.equal(saved.rows[0].windows[0].changePct,(9.5/10-1)*100);
  const {reviewWindowText}=await import('../public/nova/daily-pick-review.mjs');
  assert.match(reviewWindowText(saved.rows[0],saved.rows[0].windows[0]),/T\+1 2026-11-23.*原价变动 -5\.00%/);
  const laterFact=receipt.data.facts.find(f=>f[0]===later.hash),laterWindow=laterFact[3][0];
- assert.equal(laterWindow.status,'observed');assert.notEqual(laterWindow.changePct,-5);
+ assert.equal(laterWindow.status,'observed');assert.notEqual(laterWindow.changePct,saved.rows[0].windows[0].changePct);
  assert.ok(Math.abs(laterWindow.changePct-(9.5/11-1)*100)<1e-8);
  const revision=frozenRevision({...cfg,code:'600000',revision:later.hash,now:after+1000});
  assert.equal(revision.price,11);assert.equal(revision.outcomeStatus,'available');assert.deepEqual(revision.windows,laterFact[3]);
@@ -773,6 +773,26 @@ test('C23 and C37 share original central rows, hide subsequently withdrawn price
   const raw={[pick]:reply},options={code,date};
   const facts=radarCardCheck('C37',raw,options);
   assert.deepEqual(reviewCardFacts('C23',raw,raw,options),facts);
+  // A fully closed final batch can include rejected and pending decisions.
+  // Neither count denotes a failed HTTP request or a pending T+1 review.
+  const decisionEntries=[
+   {code,status:'selected',qualified:true,decisionId:reply.result.rows[0].decisionId,identityStatus:'stable'},
+   {code:'600001',status:'rejected',qualified:true,decisionId:'b'.repeat(64),identityStatus:'stable',
+    exclusionKind:'held-position',frozenWeather:{day,status:'green',canConsider:true,missing:[]}},
+   {code:'600002',status:'pending',qualified:false,decisionId:null,identityStatus:'insufficient-evidence'}
+  ];
+  const {validateDecisionLedger}=require('../src/core/decision-ledger');
+  const decisionLedger=validateDecisionLedger({decisionEntries,scan:{examined:3,selected:1,unassessed:1,
+   qualified:2,blockedBeforeRanking:1},blockedKindCounts:{'held-position':1},reviewControls:[]});
+  assert.equal(decisionLedger.status,'ready');
+  const full={...reply.result,decisionLedger,decisionEntries};
+  const checkCard=result=>radarCardCheck('C37',{[pick]:{ok:true,result}},options);
+  assert.deepEqual(checkCard(full),facts);
+  for(const invalid of [{...full,rejected:true},{...full,decisionLedger:{...decisionLedger,rejected:2}},
+    {...full,decisionLedger:{...decisionLedger,locked:true}},
+    {...full,decisionEntries:decisionEntries.map(row=>({...row,denied:true}))}]){
+   assert.match(checkCard(invalid).join(' '),/暂无法核对/);
+  }
   assert.equal(reply.result.reviewHash,saved.reviewHash);
   return facts.join(' ');
  }

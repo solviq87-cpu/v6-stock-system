@@ -53,7 +53,7 @@ async function createFixture({count=250,serverSource,legacyFrontend=false,clockF
  // Copy the public static dependencies needed by lineage, the calendar and the
  // research source manifest. Private/operator configuration never enters this fixture.
  const catalogDir=path.join(tmp,'config');fs.mkdirSync(catalogDir,{recursive:true});
- for(const name of ['data-source-catalog.json','data-source-registry-2026.json','six-photo-sources.json','research-calendar-2026.json','public-model-comparison-20261114.json','deep-research-tasks.json'])
+ for(const name of ['data-source-catalog.json','data-source-registry-2026.json','six-photo-sources.json','research-calendar-2026.json','public-model-comparison-20261114.json','deep-research-tasks.json','intelligence-center.json','open-model-library-20261114.json'])
   fs.copyFileSync(path.join(root,'config',name),path.join(catalogDir,name));
  // The installed pure catalog requires exactly these three public rule tables.
  // Keep the fixture's explicit allowlist; never copy private/operator config.

@@ -94,17 +94,16 @@ test('repeated compaction preserves the last occurrence and note of the same day
  assert.deepEqual([log[0].lastTs,log[0].note,log[0].n],[at,'new',6]);
 });
 
-test('only a fresh non-delivery history may initialize governance for recovery',()=>{
- const temp=()=>new Function('_pushLogArchiveHealth','PUSH_LOG','_pushGovPersistence','isReplica','pushIsOutStatus',
-   'PUSH_LOG_FILE','path','DURABLE_DIR','fs','_pushLogOriginalArchive','savePushGov',
-   fn('preservePushLogOriginals')+';return preservePushLogOriginals');
- for(const mode of ['fresh','error','existing','replica','sent','prior','mirror','archive','failed']){
+test('only a fresh primary may initialize governance for recovery',()=>{
+ const factory=new Function('PUSH_LOG','_pushGovPersistence','isReplica','PUSH_LOG_FILE','path','DURABLE_DIR','fs','savePushGov',
+   fn('initializePrimaryCheckpoint')+';return initializePrimaryCheckpoint');
+ for(const mode of ['fresh','error','existing','replica','loaded','prior','mirror','archive','failed']){
   let saves=0;
   const existing={prior:'main',mirror:'pushlog.json',archive:'pushlog-original-audit.json'}[mode];
-  const capture=temp()({retryAfter:0},[],{text:mode==='existing'?'{}':null,error:mode==='error'},()=>mode==='replica',
-    ()=>mode==='sent','main',path,'durable',{lstatSync:file=>path.basename(file)===existing?{}:undefined},
-    {capture:()=>mode!=='failed'},()=>{saves++;return true;});
-  assert.equal(capture([row(0)]),mode!=='failed',mode);
+  const initialize=factory(mode==='loaded'?[row(0)]:[],{text:mode==='existing'?'{}':null,error:mode==='error'},()=>mode==='replica',
+    'main',path,'durable',{lstatSync(file){if(mode==='failed')throw Error('denied');return path.basename(file)===existing?{}:undefined;}},
+    ()=>{saves++;return true;});
+  initialize();
   assert.equal(saves,mode==='fresh'?1:0,mode);
  }
 });

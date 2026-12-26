@@ -909,7 +909,7 @@ export function createWriteExecutor(rawOpts = {}) {
       } catch (err) {
         outcome = {
           ok: false, state: 'error-unknown', status: 500,
-          reason: redactText(String((err && err.message) || err).slice(0, 8192)),
+          reason: err?.latePromise ? 'apply-timeout' : 'apply-failed',
           lateSettlement: err?.latePromise ? 'pending' : undefined,
           note: 'apply 抛错/超时，结果未知；已记录终态，重放不重执行，须先核对是否已落库再决定重试（禁止直接换键重写）',
         };
@@ -963,7 +963,7 @@ export function createWriteExecutor(rawOpts = {}) {
         outcome = {
           ok: false, state: 'readback-failed', status: 502,
           result: stripSensitive(result),
-          reason: redactText(String((err && err.message) || err).slice(0, 8192)),
+          reason: err?.latePromise ? 'readback-timeout' : 'readback-failed',
           note: READBACK_NOTE,
         };
         return finish(outcome);

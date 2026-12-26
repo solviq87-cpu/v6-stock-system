@@ -1,13 +1,16 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const {execFileSync}=require('node:child_process');
+const {createHash}=require('node:crypto');
 const {historicalExplanations}=require('../src/core/research-explanation-projection');
 const asset=path.join(__dirname,'../public/assets/complete-workbench.js');
 const script=fs.readFileSync(asset,'utf8');
-const repoRoot=path.join(__dirname,'../..');
-const headScript=execFileSync('git',['show','HEAD:V6_BO/public/assets/complete-workbench.js'],
- {cwd:repoRoot,encoding:'utf8',maxBuffer:8*1024*1024});
+// A shallow checkout cannot git-show the parent of WB-76. Remove only its
+// appended projection and require the complete pre-WB-76 renderSelection
+// bytes from 6bf07d6925a746b68af3cfa876c9cc3c5c0737be before comparing DOMs.
+const pre76=script.replace(/  \/\/ Read-only display of the three already-computed descriptive research[\s\S]*?(?=  return d;\n \}\n function draw\(\))/,'');
+const selection=pre76.slice(pre76.indexOf('function renderSelection(report){'),pre76.indexOf('function renderForwardAudit(report){'));
+assert.equal(createHash('sha256').update(selection).digest('hex'),'52086e976e625911e186a3247844fa9e8d314f959b3d6e516bc1a90d90b5e28a');
 // Same vm + Element harness as tests/research-explanation-ui.test.js:1-27.
 class Element {
  constructor(tag='div'){this.tag=tag;this.children=[];this.handlers={};this.textContent='';this.value='';this.hidden=false;}
@@ -28,7 +31,7 @@ function tree(node){
  return {text:node.textContent||'',children:(node.children||[]).filter(c=>c instanceof Element).map(tree)};
 }
 function samePrefix(base,fixed,where='root'){
- assert.equal(fixed.text,base.text,where+' 节点文本必须与 HEAD 基线一致');
+ assert.equal(fixed.text,base.text,where+' 节点文本必须与 WB-76 前基线一致');
  assert.ok(fixed.children.length>=base.children.length,where+' 不得删减既有节点');
  for(let i=0;i<base.children.length;i++)samePrefix(base.children[i],fixed.children[i],where+'/'+i);
 }
@@ -186,9 +189,9 @@ test('缺 rationale 三类研究段落时全部显示未知/未评估而不是�
  assert.doesNotMatch(text,/观察数 |因子值（/);
 });
 
-test('既有段落整树文本与 HEAD 基线 IDENTICAL，仅在末尾追加只读段落',async()=>{
+test('既有段落整树文本与 WB-76 前基线 IDENTICAL，仅在末尾追加只读段落',async()=>{
  const e=evidence();
- const base=await render(headScript,structuredClone(e));
+ const base=await render(pre76,structuredClone(e));
  const fixed=await render(script,structuredClone(e));
  const baseTree=tree(base.root),fixedTree=tree(fixed.root);
  samePrefix(baseTree,fixedTree);

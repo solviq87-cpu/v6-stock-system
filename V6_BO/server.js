@@ -11871,15 +11871,7 @@ function preservePushLogOriginals(records) {
   if(!Number.isSafeInteger(now)||now<=0||now>8640000000000000){Object.assign(_pushLogArchiveHealth,{ready:false,reason:'ARCHIVE_CLOCK_INVALID'});return false;}
   if(now<_pushLogArchiveHealth.retryAfter){_pushLogArchiveHealth.rejectedCalls=Math.min(Number.MAX_SAFE_INTEGER,_pushLogArchiveHealth.rejectedCalls+1);return false;}
   try{
-    // A first suppressed notice may never reserve quota. Persist the actual
-    // governance state for the independent backup, never rebuild a lost ledger.
-    const first = records.length === 1 && PUSH_LOG.length === 0 &&
-      _pushGovPersistence.text === null && !_pushGovPersistence.error && !isReplica() &&
-      !pushIsOutStatus(records[0].status) &&
-      [PUSH_LOG_FILE, path.join(DURABLE_DIR,'pushlog.json'), path.join(DURABLE_DIR,'pushlog-original-audit.json')]
-        .every(file => fs.lstatSync(file, {throwIfNoEntry:false}) === undefined);
     if(_pushLogOriginalArchive.capture(records)!==true)throw Error('archive not confirmed');
-    if(first && !savePushGov()) console.error('[pushlog] 首次治理记录未落盘，独立备份仍不可用');
     Object.assign(_pushLogArchiveHealth,{ready:true,lastSuccessAt:now,reason:null,retryAfter:0});return true;
   }catch(error){
     Object.assign(_pushLogArchiveHealth,{ready:false,lastFailureAt:now,retryAfter:now+1000,
@@ -12032,6 +12024,17 @@ function redactSecrets(s) {
 function stripHtmlTags(s) {
   return String(s == null ? '' : s).replace(/<\/?(?:b|i|u|em|strong|br|hr|p|div|span|font|a|code|pre)\b[^>]*>/gi, '');
 }
+// A fresh primary needs a durable checkpoint even before its first notice.
+// A lost ledger, replica or pre-existing log must never acquire a new baseline.
+function initializePrimaryCheckpoint() {
+  if (_pushGovPersistence.text !== null || _pushGovPersistence.error || isReplica() || PUSH_LOG.length) return;
+  const prior = [PUSH_LOG_FILE, path.join(DURABLE_DIR,'pushlog.json'), path.join(DURABLE_DIR,'pushlog-original-audit.json')];
+  try {
+    if (prior.some(file => fs.lstatSync(file, {throwIfNoEntry:false}) !== undefined)) return;
+    if (!savePushGov()) console.error('[pushlog] 首次治理记录未落盘，独立备份仍不可用');
+  } catch { console.error('[pushlog] 无法核验首次治理记录，未建立基线'); }
+}
+initializePrimaryCheckpoint();
 function pushIsOutStatus(st) {
   const s = String(st == null ? '' : st);
   if (!s) return false;

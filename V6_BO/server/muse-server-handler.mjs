@@ -330,6 +330,11 @@ export function createServerHandler(rawOpts = {}) {
       // getter 翻转防线：回包 ok/state 以校验时捕获值为准。
       outcomeBody.ok = outcomeOk;
       outcomeBody.state = outcomeState;
+      // Old idempotency stores can still contain private exception text.
+      if (outcomeState === 'error-unknown' || outcomeState === 'readback-failed') {
+        const op = outcomeState === 'error-unknown' ? 'apply' : 'readback';
+        if (outcomeBody.reason !== op + '-timeout') outcomeBody.reason = op + '-failed';
+      }
     } catch {
       return fail(502, 'invalid-executor-outcome',
         { state: 'unknown',

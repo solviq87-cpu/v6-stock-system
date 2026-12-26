@@ -129,9 +129,16 @@ async function handle(req,res,url,body,{authorize,primary,sameOrigin,roots,job})
   if(!authorize())return reply(403,{ok:false,error:'设备权限已变化，未返回私有资料'});
   if(write&&(!primary()||!sameOrigin()))return reply(403,{ok:false,error:'主实例角色或同源授权已变化，请重新核对原记录'});
   const detail=result.result;
-  if(detail&&typeof detail==='object'&&!Array.isArray(detail))
-   result.result={...detail,reverseEvidenceContract:reverseEvidenceContractFor(detail.counterEvidence),
-    taskSchemaReceipt:taskSchemaReceiptFor(write?input:undefined)};
+  if(detail&&typeof detail==='object'&&!Array.isArray(detail)){
+   const project=value=>({...value,reverseEvidenceContract:reverseEvidenceContractFor(value.counterEvidence),
+    taskSchemaReceipt:taskSchemaReceiptFor(write?input:undefined)});
+   result.result=project(detail);
+   // Reuse the same read-only contract as the standalone similarity reply.
+   // Do not copy the enclosing analysis's counter-evidence or query again.
+   if(!write&&query.mode==='evidence-gaps'&&query.include==='similar'&&
+      detail.comparableSamples&&typeof detail.comparableSamples==='object'&&!Array.isArray(detail.comparableSamples))
+    result.result.comparableSamples=project(detail.comparableSamples);
+  }
   return reply(httpStatus||(result.ok?200:422),result);
  }catch{return reply(422,{ok:false,error:'研究请求无效或原档案未就绪'});}
 }

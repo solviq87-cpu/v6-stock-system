@@ -95,7 +95,7 @@ test('原完整工作台展示真实八大核心机会研究回执的 rows、dyn
  assert.match(all,/逐行 1 · 600001｜原始分 29\.52｜原可交易资格 false｜输入状态 declared-unverified/);
  assert.match(all,/策略研究 unknown｜早期机会 observed-unverified｜板块轮动 unknown/);
  assert.match(all,/早期观察指标：距压力 0\.7039%｜当日收益 0\.0196%｜5日收益 1\.9741%｜回撤 3\.8835%/);
- assert.match(all,/解释模式 research-only｜命中研究规则 3 项｜playbook:trend_pullback、playbook:momentum_acceleration、pattern:early_pre_breakout/);
+ assert.match(all,/解释模式 research-only｜命中研究规则 4 项｜playbook:trend_pullback、playbook:momentum_acceleration、pattern:early_pre_breakout、pattern:early_macd_near_zero/);
  assert.match(all,/观察生命周期：阶段 observe｜最近出现 2026-11-27｜连续命中 1｜漏观察 0｜确认 false｜评估时点\(epoch ms\) 1795764000000/);
  assert.match(all,/动态策略比较 unavailable｜原因 缺少明确交易日历或历史时点股票池｜逐单、逐笔与收益证据 未知（不补零、不认证增益）/);
  assert.match(all,/早期机会回放 unavailable｜原因 explicit-exchange-calendar-required｜回放股票与期限证据 未知（不补零）/);

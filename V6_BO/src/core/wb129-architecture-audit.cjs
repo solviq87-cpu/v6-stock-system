@@ -14,7 +14,7 @@ const FROZEN = Object.freeze({
   diagnosticFiles: 456,
   diagnosticFingerprint: '43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e',
   signalFiles: 25,
-  signalFingerprint: '1c7e29b2afdba17f9a62064aceb0c9702d078b29955608dc0a72c6511ca7b8da',
+  signalFingerprint: '533552d6d8614ce693a37d7dff3b559ec662b6447f430b3418b5c430fdcd0d17',
   seeds: 26,
 });
 

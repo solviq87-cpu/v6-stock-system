@@ -1,5 +1,5 @@
 import {payloadRejection,simulatedMarker,isStrictDateString} from './muse-wiring-state.mjs';
-import {frozenReviewCounts,firstReviewWindowState,visibleWindow,reviewWindowLabel,coverageGapText} from './daily-pick-review.mjs';
+import {decisionLedgerReadout,frozenReviewCounts,firstReviewWindowState,visibleWindow,reviewWindowLabel,coverageGapText} from './daily-pick-review.mjs';
 
 const paths={C37:'/api/decision-center/pick-review',C38:'/api/opportunity-radar/receiver'};
 const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&isStrictDateString(x);
@@ -24,6 +24,28 @@ const annexes={
 function header(id,result){
  const copy={...result};
  for(const key of annexes[id])delete copy[key];
+ // The final-batch ledger's "rejected" and "pending" are counts, not
+ // envelope flags. C23/C37 consume the frozen selected cohort separately.
+ if(id==='C37'&&Object.hasOwn(copy,'decisionLedger')){
+  const ledger=copy.decisionLedger;
+  if(ledger?.kind!=='fayo-complete-decision-ledger-v1')return {ok:false};
+  const {status}=decisionLedgerReadout(result);
+  if(status==='conflict'||(status==='missing'&&(copy.decisionEntries!==null||
+    ['denominator','selected','rejected','pending','blockedBeforeRanking'].some(k=>ledger[k]!==null))))return {ok:false};
+  copy.decisionLedger={...ledger};
+  for(const key of ['status','rejected','pending','blockedBeforeRanking'])delete copy.decisionLedger[key];
+  if(status==='ready'){
+   const counts={...ledger.entryStatusCounts};
+   delete counts.rejected;
+   delete counts.pending;
+   copy.decisionLedger.entryStatusCounts=counts;
+   // These archived market attributes are independent of session lock flags.
+   if(!record(ledger.blockedKindCounts)||Object.values(ledger.blockedKindCounts)
+     .some(n=>!Number.isSafeInteger(n)||n<0))return {ok:false};
+   delete copy.decisionLedger.blockedKindCounts;
+   copy.decisionEntries=copy.decisionEntries.map(({status,frozenWeather,...fields})=>fields);
+  }
+ }
  // Current radar snapshots carry a compound market frame key. It is not
  // the optimistic write counter in receiver.revision. Check its exact producer
  // format before removing it from the generic numeric revision check.

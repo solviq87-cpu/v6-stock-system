@@ -1,0 +1,193 @@
+{
+  "V6_BO/src/core/complete-workbench.js": {
+    "archive": "8fb0a3ba6a25c3def743823726524f22f58ff2ec6edc1579f797044c585fd23d",
+    "audits": [
+      "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952"
+    ],
+    "base": "15fcde41f10c5785add9d4f49b858c94bc1039018b8dcaf5b4bf916307f8caa8",
+    "candidate": "7d78afc7508797daaa38670af7958f72232d59203223c76590c610c33c8ee3ae",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/daily-pick-review.js": {
+    "archive": "f9ecdd998eb4d124c24a6aa627ff51fda0ba3c4c9c14e5c9e80232ac977ca205",
+    "audits": [
+      "7c962ca60947230403fe2a30f83019071fc064b9f1580213f53a5b04b8d07e48",
+      "f1842fdbdb05ce20e861736295eda21000d145bdd374c55568d0bc409356f243",
+      "b067f488e8d0b45922e5fe10148939f6a745b4975b6d618f64b9e11911d6a443",
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "6d5ad903a75451784dc69f2a20ffa1c164f52a887057ae8a37b1c6b010f7f5ee",
+    "candidate": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/decision-model.mjs": {
+    "archive": "67be2642a2023e98ddddd3b9bb32016dc506b104e631249105f14d28c10c008a",
+    "audits": [
+      "710da0d3fc1dae74673f63a9ddbd37bc2ccac537d7bb141a2e6df3a8c53af722"
+    ],
+    "base": "a5dddc81326d84640aa8c116b55ad731a285bdd5c795c6465bcb985cd2068e65",
+    "candidate": "242be06c76f807bf1003089fbfd64bcb8ce108bbe53f4dd3645b6f84d86ce3ed",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/evolution-research-statistics.js": {
+    "archive": "483d35f3600873d1b72211bf45b476a09f75b22c19fb1a0380d5fc255f27ec5f",
+    "audits": [
+      "fa498ea9285589582e9ce2c1eaf3c4d466ccfb28b2d75f4f75c35ba2db525cd5"
+    ],
+    "base": "2caff60192bbb6821c986323ab2c89e80dbde3c0585184fd4ce11fcae5be2387",
+    "candidate": "3383c27d0b4654ea7ed5455aa02079abb48e610bb533e31a0eb22d2e954c780a",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/factor-daily-research-cycle.js": {
+    "archive": "aea34ced6d1eef7af3d91bd894589a9ea97e9ba5c4c63c405f8503d82005091e",
+    "audits": [
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "45ed1c0553403199e64defffe1c53715e986316e8f10c2c58fa11a07094050cb",
+    "candidate": "b169e96cb91840b57ba3baf8c66b4543b0040db56e886d032638af8a4e907dc2",
+    "source": "4eb5e41b883fb785000370bad203880bf869a238"
+  },
+  "V6_BO/src/core/factor-shadow-evolution.js": {
+    "archive": "61419ec0d919e31911da170d9228c34a9d9874bc429a05d2c9535d009ead8e45",
+    "audits": [
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "5ac67d1d701296c83d4024e57ebb4f4f7395682494d4c5b081ede0b1ac328509",
+    "candidate": "9d0f309828b22b98ecf6c79617135330dd4b71f96d9c916b37b8b5eb3ea6ea18",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/final-evaluation-evidence.js": {
+    "archive": "5e865c6f666f654b01a929de2798f3142820910b00f3326517c356d54a5df9e9",
+    "audits": [
+      "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952",
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "4e4a449f96ad9c4e6c5666413ec511469ec0273cd22c9461a35d2e67f39d7620",
+    "candidate": "e8f9e6333354d7fe20e2ad5298e68299aaae1546aeb83265eddba9ec7dc10a9d",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/learning-outcome-integrity.js": {
+    "archive": "06692dd290d8412ffdec9a48846ed3977b2d50b231e69fcc1f146d4e10b593cf",
+    "audits": [
+      "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24"
+    ],
+    "base": "b2eea8eb998b4ba76ea1335002e82cc704b356c57db0e0626f2d57494f8d3e9b",
+    "candidate": "15b4ef8248a2f4fd9ca328771505b7738942469ca9da6a44fda9aaad622a028d",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/market-mechanism-risk.js": {
+    "archive": "4edd65288841da8fbeb5ca915d403b30f099e56017e982ac375cdd9de8517130",
+    "audits": [
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "76032355abd768072c39f621d05f836834322c802a6b595dc91d6389d730ae60",
+    "candidate": "67d624b52b1a6c596aec081499e4735fb369489803ed1bb58c79499b96d1099f",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/native-strategy-daily-runner.js": {
+    "archive": "6a7574d68d744a2dbaa9cdf4c4cf58803351eaf9e86942fc7a17418508eac87e",
+    "audits": [
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "2f1caab35a86ad0942c87c4125a498e9070c36323b27421c0d319379efd990e1",
+    "candidate": "84dd5b4ded35add2f544af67ecc95ff691fc0550585205b65f20a12d03a7b36f",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/observed-market-regime.js": {
+    "archive": "06f2341fb05d069bc7efdb6ffd28e60bc9ee63afab5bb26931c5c5472fc249ed",
+    "audits": [
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21",
+      "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24",
+      "44a759857ffc7bca7f68d41e05526c43bf1453c4038a09d479bada8ef6e446e9",
+      "710da0d3fc1dae74673f63a9ddbd37bc2ccac537d7bb141a2e6df3a8c53af722"
+    ],
+    "base": "1278ac4c3f0c4de9f7e18aaea787027726126ffaa7f789b23b51cbbe052455ca",
+    "candidate": "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/pick-review-diagnostics.js": {
+    "archive": "8b9e95a3082568cce8dd5d81b8b852b88d1d0a6e0bb9f72e9869b8fac10227e5",
+    "audits": [
+      "7c962ca60947230403fe2a30f83019071fc064b9f1580213f53a5b04b8d07e48",
+      "b067f488e8d0b45922e5fe10148939f6a745b4975b6d618f64b9e11911d6a443",
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "35dd80f95c7c89fed378e12b98d8df570e84feead66d58a87ae3502f1ea19e35",
+    "candidate": "e24c325fa17163212edb3f27a3eda4bbfbbd8c6068ff85e2853ad51df9383db0",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/probability-contract.js": {
+    "archive": "fbf582bc33a7e34775e12bfe3f9abb4e125a179283b8f106ea31529c52839454",
+    "audits": [
+      "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24"
+    ],
+    "base": "49209c3605db816b62d931abeb2655af5cf5ac379eeb0c5efcc08b8ac53918aa",
+    "candidate": "092a1f2cc2eca1ce6d9b32de13c0e714e75d8b46900aad02e2e3a7e50bb59935",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/research-workspace-store.js": {
+    "archive": "63cade1a2ffd29d15dadb939348ac2cc827a3a19ed695fcbed4300fb45a4c531",
+    "audits": [
+      "7c962ca60947230403fe2a30f83019071fc064b9f1580213f53a5b04b8d07e48",
+      "b067f488e8d0b45922e5fe10148939f6a745b4975b6d618f64b9e11911d6a443"
+    ],
+    "base": "2d39d59b0887ef6d5cf16b91200dd13a7f3ef7e02d5ecae686eb49fdef73689f",
+    "candidate": "b95f6424b32c8de14b97ea03574817161676c37b756fd2269785fa17dc79d01f",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/src/core/review-case-contract.js": {
+    "archive": "a67a86309731135c955f7b24956808b1f47960e59f10481b2dd4c9ca0f72574b",
+    "audits": [
+      "a67ca30f35bd41d749957a809d79ee6b3d93123ffa9bb40820ba233c915d3c78",
+      "fa498ea9285589582e9ce2c1eaf3c4d466ccfb28b2d75f4f75c35ba2db525cd5"
+    ],
+    "base": "d8b834223a496bca6dc3c5ba909b1b4024f4b183c48dbbf13904e89b1e4de0a1",
+    "candidate": "cd7ba0271433b0f58bc7de2ff1bf1ebe58e03757580818f4a4cd33ac55bafac8",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/tests/dtl-final-evaluation-consumer.test.js": {
+    "archive": "d911aedc819c0d5d6deffa8d095b2e52c8241b7d82db8b89e3922c80569b25e4",
+    "audits": [
+      "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952"
+    ],
+    "base": "7708179aaef98df00780e941035ddd7459fa3a9c363d9543d444a60177909516",
+    "candidate": "96d8264701b00d7c86d0c790fec6f2b0ec98549149babfc0851f452f833a34f9",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/tests/dtl-nextbatch3-consumers.test.js": {
+    "archive": "47b4b25d2e93fb385da0ac7d3c59161244a71d2450a5a26aac25f12bc15b17ae",
+    "audits": [
+      "fa498ea9285589582e9ce2c1eaf3c4d466ccfb28b2d75f4f75c35ba2db525cd5"
+    ],
+    "base": "d7e643e98364a781c7ee71508f418e8834aa40df05a86246ca2463ead5076822",
+    "candidate": "cff82cfb87b8293bfb7b57ba2a35848516f1e284772e877569100789b649a2b7",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/tests/full-server-isolated-smoke.js": {
+    "archive": "ffe2a9b3a087a335014af3a83aa737761ecd893513f236d5ea6fa645264f4a61",
+    "audits": [
+      "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd"
+    ],
+    "base": "1796a457eabbc6f0928e827d32e28c20c6005819f8dfcd4c869aeb42d1834596",
+    "candidate": "2cbf0fec8604055ac781f825c17e9f96b46545316d489ad8c614268060f4e86d",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/tests/helpers/worker-admission-fixture-preload.cjs": {
+    "archive": "fe6a6e000882981e0a381308afade793564cbda31b208ed430704bae460f0d70",
+    "audits": [
+      "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd"
+    ],
+    "base": "23c7b3a5cf2b7df32c3d82ff8fc12e562ec6a59852d219d1573d52314ec2eb10",
+    "candidate": "6b33d4fc54362571acbe4b84d26f464aa0cf14377225da94c0d7bda23df6f504",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  },
+  "V6_BO/tests/helpers/worker-admission-fixture.js": {
+    "archive": "7a3694ac999946d05ba3b2792dc0a3752d11c521d36b6db1143180d0f8f2f01f",
+    "audits": [
+      "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd"
+    ],
+    "base": "c815d31a31ae22a06ad806ce2f4991d26cb126cf807bb520730b63b7addf5194",
+    "candidate": "24aaf6e6318588390fe91a898015e46141c96bdd53d4c62d692fd74f2a59ed3b",
+    "source": "66fe3e2e7912641b400e4a7ad6bd7960da95f42f"
+  }
+}

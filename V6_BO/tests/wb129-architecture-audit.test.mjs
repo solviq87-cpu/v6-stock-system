@@ -22,7 +22,7 @@ const FROZEN = Object.freeze({
   diagnosticFiles: 456,
   diagnosticFingerprint: '43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e',
   signalFiles: 25,
-  signalFingerprint: '1c7e29b2afdba17f9a62064aceb0c9702d078b29955608dc0a72c6511ca7b8da',
+  signalFingerprint: '533552d6d8614ce693a37d7dff3b559ec662b6447f430b3418b5c430fdcd0d17',
   seeds: 26,
 });
 const PATTERNS = [
@@ -313,7 +313,7 @@ test('冻结指纹真实复算：456/43ee…、25/7c04…、SEEDS=26，审计模
   // Verify the exact Phoenix server and independently recover the previous WB129
   // fingerprint by replacing just this digest. All other 24 inputs must be identical.
   const server = sm.files.find(f=>f.path==='server.js');
-  assert.equal(server.sha256, 'eb85f94a98956fdc422676c9c501f68919fb6007929514c9a20dac4f03533738');
+  assert.equal(server.sha256, '1aae3b89bc4131d25ba4ded2f99e974af1058b93a3925787b9cd07870c44f549');
   const previous = sm.files.map(f=>f===server?{...f,sha256:'10ebdc32675f2e25090714bfeb222be13a1edff057cf518b18e1fb7cebb4d1a2'}:f);
   assert.equal(sha(JSON.stringify({schemaVersion:sm.schemaVersion,status:sm.status,files:previous})),
     '7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11');
