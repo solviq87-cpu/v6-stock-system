@@ -96,6 +96,11 @@ test('matched auction only scores original same-clock Eastmoney order-size funds
  c.sessionAuctionDisplay=()=>({day,indicativeObserved:[{day,code:stock.code,name:stock.name,
   source:'东方财富竞价分时',quoteAt:clock-1000,receivedAt:clock,knownAt:clock,price:10.4,preClose:10,openPct:4}]});
  c.S.stocks=[valid];
+ const future=await c.captureAuction(false);
+ assert.equal(future.validCount,1);
+ assert.equal(future.strong.length,0);
+ c.S.stocks=[{...valid,quoteAt:clock-1000,receivedAt:clock,price:10.4,preClose:10,open:null,
+  fundsSourceTimestamp:clock-1000,fundsRetrievedAt:clock}];
  const indicative=await c.captureAuction(false);
  assert.equal(indicative.strong[0].auctionEvidenceKind,'indicative-reference');
  assert.equal(indicative.strong[0].mainInflow,null);

@@ -1,0 +1,1075 @@
+TAP version 13
+# Subtest: L19 invalid candidate cannot occupy immutable cutoff archive; legitimate retry succeeds
+ok 1 - L19 invalid candidate cannot occupy immutable cutoff archive; legitimate retry succeeds
+  ---
+  duration_ms: 10.555216
+  type: 'test'
+  ...
+# Subtest: L19 B02 rejects false date, identity, clock, source, roster and duplicate final evidence
+ok 2 - L19 B02 rejects false date, identity, clock, source, roster and duplicate final evidence
+  ---
+  duration_ms: 3.031306
+  type: 'test'
+  ...
+# Subtest: B05 B33 cutoff reader rejects symlink and oversized data, without replacing the original
+ok 3 - B05 B33 cutoff reader rejects symlink and oversized data, without replacing the original
+  ---
+  duration_ms: 123.596821
+  type: 'test'
+  ...
+# Subtest: 3 independent auction rules are audit-only candidates, not official score, push or execution
+ok 4 - 3 independent auction rules are audit-only candidates, not official score, push or execution
+  ---
+  duration_ms: 9.238804
+  type: 'test'
+  ...
+# Subtest: OR across complete rules: 9:20 preliminary observation never becomes a fictitious 9:25 open
+ok 5 - OR across complete rules: 9:20 preliminary observation never becomes a fictitious 9:25 open
+  ---
+  duration_ms: 10.56458
+  type: 'test'
+  ...
+# Subtest: missing independent prior close, matching volume, amount baseline and sector identity do not become zero
+ok 6 - missing independent prior close, matching volume, amount baseline and sector identity do not become zero
+  ---
+  duration_ms: 0.802618
+  type: 'test'
+  ...
+# Subtest: future, received-before-quote, stale receipt, wrong day and duplicated timestamps fail closed
+ok 7 - future, received-before-quote, stale receipt, wrong day and duplicated timestamps fail closed
+  ---
+  duration_ms: 8.920644
+  type: 'test'
+  ...
+# Subtest: stale 9:19 indicative price cannot stand in for a valid final opening auction
+ok 8 - stale 9:19 indicative price cannot stand in for a valid final opening auction
+  ---
+  duration_ms: 7.753156
+  type: 'test'
+  ...
+# Subtest: auction fake-final flag outside 09:25, even with an amount, fails closed
+ok 9 - auction fake-final flag outside 09:25, even with an amount, fails closed
+  ---
+  duration_ms: 1.714672
+  type: 'test'
+  ...
+# Subtest: 9:20 cancellable-price spike that fades is a blocking risk even if tentative volume looks strong
+ok 10 - 9:20 cancellable-price spike that fades is a blocking risk even if tentative volume looks strong
+  ---
+  duration_ms: 6.01014
+  type: 'test'
+  ...
+# Subtest: ST, suspended and near-limit gaps override any bullish match
+ok 11 - ST, suspended and near-limit gaps override any bullish match
+  ---
+  duration_ms: 6.186977
+  type: 'test'
+  ...
+# Subtest: pure research batch de-duplicates each symbol and keeps blocked stocks out of watchlist
+ok 12 - pure research batch de-duplicates each symbol and keeps blocked stocks out of watchlist
+  ---
+  duration_ms: 18.635819
+  type: 'test'
+  ...
+# Subtest: a severe intermediate quote dip must not be hidden by a later last-point rebound
+ok 13 - a severe intermediate quote dip must not be hidden by a later last-point rebound
+  ---
+  duration_ms: 2.420555
+  type: 'test'
+  ...
+# Subtest: virtual matched volume falling inside 9:20-9:25 is not stable auction support
+ok 14 - virtual matched volume falling inside 9:20-9:25 is not stable auction support
+  ---
+  duration_ms: 0.794676
+  type: 'test'
+  ...
+# Subtest: invalid far-future clocks and quote timestamps cannot bypass the date validation
+ok 15 - invalid far-future clocks and quote timestamps cannot bypass the date validation
+  ---
+  duration_ms: 0.60458
+  type: 'test'
+  ...
+# Subtest: offline CLI never opens a remote network or writes over an existing file
+ok 16 - offline CLI never opens a remote network or writes over an existing file
+  ---
+  duration_ms: 7.562088
+  type: 'test'
+  ...
+# Subtest: actual auction inference and both new archive tiers preserve funds: missing
+ok 17 - actual auction inference and both new archive tiers preserve funds: missing
+  ---
+  duration_ms: 4.897465
+  type: 'test'
+  ...
+# Subtest: actual auction inference and both new archive tiers preserve funds: null
+ok 18 - actual auction inference and both new archive tiers preserve funds: null
+  ---
+  duration_ms: 3.92468
+  type: 'test'
+  ...
+# Subtest: actual auction inference and both new archive tiers preserve funds: NaN
+ok 19 - actual auction inference and both new archive tiers preserve funds: NaN
+  ---
+  duration_ms: 1.756676
+  type: 'test'
+  ...
+# Subtest: actual auction inference and both new archive tiers preserve funds: infinite
+ok 20 - actual auction inference and both new archive tiers preserve funds: infinite
+  ---
+  duration_ms: 2.334356
+  type: 'test'
+  ...
+# Subtest: actual auction inference and both new archive tiers preserve funds: string
+ok 21 - actual auction inference and both new archive tiers preserve funds: string
+  ---
+  duration_ms: 2.369999
+  type: 'test'
+  ...
+# Subtest: actual auction inference and both new archive tiers preserve funds: boolean
+ok 22 - actual auction inference and both new archive tiers preserve funds: boolean
+  ---
+  duration_ms: 2.121505
+  type: 'test'
+  ...
+# Subtest: actual auction inference and both new archive tiers preserve funds: zero
+ok 23 - actual auction inference and both new archive tiers preserve funds: zero
+  ---
+  duration_ms: 2.876091
+  type: 'test'
+  ...
+# Subtest: actual auction inference and both new archive tiers preserve funds: positive
+ok 24 - actual auction inference and both new archive tiers preserve funds: positive
+  ---
+  duration_ms: 7.134845
+  type: 'test'
+  ...
+# Subtest: actual auction inference and both new archive tiers preserve funds: negative
+ok 25 - actual auction inference and both new archive tiers preserve funds: negative
+  ---
+  duration_ms: 3.598259
+  type: 'test'
+  ...
+# Subtest: new auction page is reachable from mobile and desktop; static shell is whitelisted but data remains gated
+ok 26 - new auction page is reachable from mobile and desktop; static shell is whitelisted but data remains gated
+  ---
+  duration_ms: 11.697441
+  type: 'test'
+  ...
+# Subtest: auction research view retains stale snapshot on outage, clears on 403/locked and never invents price time
+ok 27 - auction research view retains stale snapshot on outage, clears on 403/locked and never invents price time
+  ---
+  duration_ms: 37.03915
+  type: 'test'
+  ...
+# Subtest: restored publication after 09:30 cannot re-date an opening
+ok 28 - restored publication after 09:30 cannot re-date an opening
+  ---
+  duration_ms: 38.067308
+  type: 'test'
+  ...
+# Subtest: isolate duplicates, crossed codes, conflicts and times outside the capture window
+ok 29 - isolate duplicates, crossed codes, conflicts and times outside the capture window
+  ---
+  duration_ms: 0.460994
+  type: 'test'
+  ...
+# Subtest: same-day time/phase aligns only as unverified snapshot, never certified provider quote
+ok 30 - same-day time/phase aligns only as unverified snapshot, never certified provider quote
+  ---
+  duration_ms: 3.072227
+  type: 'test'
+  ...
+# Subtest: prior-day auction cannot be combined with current-day stock/sector feed
+ok 31 - prior-day auction cannot be combined with current-day stock/sector feed
+  ---
+  duration_ms: 0.347323
+  type: 'test'
+  ...
+# Subtest: Monday 09:00 before auction never treats Friday as Monday just because quoteBasis uses previous trading day
+ok 32 - Monday 09:00 before auction never treats Friday as Monday just because quoteBasis uses previous trading day
+  ---
+  duration_ms: 0.160581
+  type: 'test'
+  ...
+# Subtest: missing source/day/capture timestamp or future receipt does not invent current auction
+ok 33 - missing source/day/capture timestamp or future receipt does not invent current auction
+  ---
+  duration_ms: 0.25853
+  type: 'test'
+  ...
+# Subtest: reject open-price/cumulative-volume late boot and inconsistent pre-auction phases
+ok 34 - reject open-price/cumulative-volume late boot and inconsistent pre-auction phases
+  ---
+  duration_ms: 0.336497
+  type: 'test'
+  ...
+# Subtest: 9:15-9:20 and 9:20-9:25 actual phase labels are retained but not considered executed prices
+ok 35 - 9:15-9:20 and 9:20-9:25 actual phase labels are retained but not considered executed prices
+  ---
+  duration_ms: 0.476588
+  type: 'test'
+  ...
+# Subtest: crossing 09:30 during enrichment keeps both verified observation time and the later publication
+ok 36 - crossing 09:30 during enrichment keeps both verified observation time and the later publication
+  ---
+  duration_ms: 3.365849
+  type: 'test'
+  ...
+# Subtest: viewer GET recomputes market research without push, learning writes or trading commands
+ok 37 - viewer GET recomputes market research without push, learning writes or trading commands
+  ---
+  duration_ms: 44.262808
+  type: 'test'
+  ...
+# Subtest: continuous-session auction research accepts a ten-minute original quote without issuing a recommendation
+ok 38 - continuous-session auction research accepts a ten-minute original quote without issuing a recommendation
+  ---
+  duration_ms: 10.821406
+  type: 'test'
+  ...
+# Subtest: different page max counts do not poison 30 second board cache
+ok 39 - different page max counts do not poison 30 second board cache
+  ---
+  duration_ms: 11.970428
+  type: 'test'
+  ...
+# Subtest: only internal scheduled scan may emit existing legacy learning/Feishu event
+ok 40 - only internal scheduled scan may emit existing legacy learning/Feishu event
+  ---
+  duration_ms: 13.05547
+  type: 'test'
+  ...
+# Subtest: L01 quant cache cannot return a different stock publication as the current result
+ok 41 - L01 quant cache cannot return a different stock publication as the current result
+  ---
+  duration_ms: 6.629223
+  type: 'test'
+  ...
+# Subtest: Friday recovered auction and Monday stock quotes never mix; internal tick refuses stale send
+ok 42 - Friday recovered auction and Monday stock quotes never mix; internal tick refuses stale send
+  ---
+  duration_ms: 7.130228
+  type: 'test'
+  ...
+# Subtest: an internal scan cannot notify or log recommendations with missing candidate evidence even when auction basis is current
+ok 43 - an internal scan cannot notify or log recommendations with missing candidate evidence even when auction basis is current
+  ---
+  duration_ms: 5.469036
+  type: 'test'
+  ...
+# Subtest: dated cache alone cannot authorize a matched shortlist and missing flows cannot masquerade as zero
+ok 44 - dated cache alone cannot authorize a matched shortlist and missing flows cannot masquerade as zero
+  ---
+  duration_ms: 12.533735
+  type: 'test'
+  ...
+# Subtest: Monday 09:00 with Friday old snapshot cannot be treated as current auction even when quoteBasis is Friday
+ok 45 - Monday 09:00 with Friday old snapshot cannot be treated as current auction even when quoteBasis is Friday
+  ---
+  duration_ms: 9.453086
+  type: 'test'
+  ...
+# Subtest: pure EMA preview leaves global trend map unchanged, internal observation still advances
+ok 46 - pure EMA preview leaves global trend map unchanged, internal observation still advances
+  ---
+  duration_ms: 3.01544
+  type: 'test'
+  ...
+# Subtest: public browser route does not pass hidden internal flag; server scheduler is guarded
+ok 47 - public browser route does not pass hidden internal flag; server scheduler is guarded
+  ---
+  duration_ms: 2.924934
+  type: 'test'
+  ...
+# Subtest: withdrawn auction score pass cannot write EMA, publish or log after a dependency changes
+ok 48 - withdrawn auction score pass cannot write EMA, publish or log after a dependency changes
+  ---
+  duration_ms: 26.857236
+  type: 'test'
+  ...
+# Subtest: auction cache cannot outlive role groups or their date
+ok 49 - auction cache cannot outlive role groups or their date
+  ---
+  duration_ms: 7.480956
+  type: 'test'
+  ...
+# Subtest: revoked, simulated, adjusted or conflicting opening evidence cannot qualify messages or learning
+ok 50 - revoked, simulated, adjusted or conflicting opening evidence cannot qualify messages or learning
+  ---
+  duration_ms: 67.698871
+  type: 'test'
+  ...
+# Subtest: auction cache never stamps Friday supplier data as Monday and retains old good evidence
+ok 51 - auction cache never stamps Friday supplier data as Monday and retains old good evidence
+  ---
+  duration_ms: 4.348529
+  type: 'test'
+  ...
+# Subtest: auction cache requires supplier date and supports explicit compact target dates
+ok 52 - auction cache requires supplier date and supports explicit compact target dates
+  ---
+  duration_ms: 4.533848
+  type: 'test'
+  ...
+# Subtest: auction failure TTL preserves historical data and retries after fifteen minutes
+ok 53 - auction failure TTL preserves historical data and retries after fifteen minutes
+  ---
+  duration_ms: 3.275393
+  type: 'test'
+  ...
+# Subtest: early indicative data refreshes on phase transitions and never becomes the final auction
+ok 54 - early indicative data refreshes on phase transitions and never becomes the final auction
+  ---
+  duration_ms: 1.988755
+  type: 'test'
+  ...
+# Subtest: tencent auction fallback keeps only 09:15-09:25 with source and preClose
+ok 55 - tencent auction fallback keeps only 09:15-09:25 with source and preClose
+  ---
+  duration_ms: 59.714237
+  type: 'test'
+  ...
+# Subtest: no auction segment or wrong date is honest null, zero price never fills
+ok 56 - no auction segment or wrong date is honest null, zero price never fills
+  ---
+  duration_ms: 0.743059
+  type: 'test'
+  ...
+# Subtest: duplicate minute, identity mismatch and malformed price are rejected like eastmoney
+ok 57 - duplicate minute, identity mismatch and malformed price are rejected like eastmoney
+  ---
+  duration_ms: 0.501475
+  type: 'test'
+  ...
+# Subtest: tencent indicative label flows through auction source rows with honest quoteSource
+ok 58 - tencent indicative label flows through auction source rows with honest quoteSource
+  ---
+  duration_ms: 9.072052
+  type: 'test'
+  ...
+# Subtest: Tencent auction binds the same security, quote date, minute and original receipt
+ok 59 - Tencent auction binds the same security, quote date, minute and original receipt
+  ---
+  duration_ms: 3.902657
+  type: 'test'
+  ...
+# Subtest: the indicative view and cutoff archive keep the Tencent prior clock and reject a conflicting prior
+ok 60 - the indicative view and cutoff archive keep the Tencent prior clock and reject a conflicting prior
+  ---
+  duration_ms: 21.151012
+  type: 'test'
+  ...
+# Subtest: actual auction acquisition consumes the smallest committed universe instead of its prior local snapshot
+ok 61 - actual auction acquisition consumes the smallest committed universe instead of its prior local snapshot
+  ---
+  duration_ms: 70.688794
+  type: 'test'
+  ...
+# [durable] 竞价留档镜像失败（本地耐久降级，不影响主流程）: Unexpected token 'u', "unreadable" is not valid JSON
+# [durable] 竞价留档镜像失败（本地耐久降级，不影响主流程）: Unexpected token 'u', "unreadable" is not valid JSON
+# Subtest: L19 B05 不完整或矛盾 OHLC 不进入次日结果分母
+ok 62 - L19 B05 不完整或矛盾 OHLC 不进入次日结果分母
+  ---
+  duration_ms: 3.032577
+  type: 'test'
+  ...
+# Subtest: L19 B02 交易日严格排序且不得把后续可用日冒充下一交易日
+ok 63 - L19 B02 交易日严格排序且不得把后续可用日冒充下一交易日
+  ---
+  duration_ms: 2.189307
+  type: 'test'
+  ...
+# Subtest: B02 B05 显式错股、复权冲突、撤回及模拟记录不构成真实结果
+ok 64 - B02 B05 显式错股、复权冲突、撤回及模拟记录不构成真实结果
+  ---
+  duration_ms: 0.997112
+  type: 'test'
+  ...
+# Subtest: L19 B04 未定稿的当日与次日K线不充作收盘证据
+ok 65 - L19 B04 未定稿的当日与次日K线不充作收盘证据
+  ---
+  duration_ms: 0.270427
+  type: 'test'
+  ...
+# Subtest: L19 原次日消费者使用实际日历及同一次K线收据的定稿门禁
+ok 66 - L19 原次日消费者使用实际日历及同一次K线收据的定稿门禁
+  ---
+  duration_ms: 3.28695
+  type: 'test'
+  ...
+# Subtest: L19 原留档保留竞价阶段及真实原价、报价、接收和写入时钟；原日期/代码去重不改历史
+ok 67 - L19 原留档保留竞价阶段及真实原价、报价、接收和写入时钟；原日期/代码去重不改历史
+  ---
+  duration_ms: 2.386484
+  type: 'test'
+  ...
+# Subtest: C04 startup keeps newest 1500 signals, mirrors older records, and recovers across equal-size replacement
+ok 68 - C04 startup keeps newest 1500 signals, mirrors older records, and recovers across equal-size replacement
+  ---
+  duration_ms: 52.196324
+  type: 'test'
+  ...
+# Subtest: SYS17 restart repairs equal-size duplicate windows, restores missing mirrors and never rotates same-day history
+ok 69 - SYS17 restart repairs equal-size duplicate windows, restores missing mirrors and never rotates same-day history
+  ---
+  duration_ms: 25.143625
+  type: 'test'
+  ...
+# Subtest: B09 shared comparison receipt remains isolated across concurrent and cached callers
+ok 70 - B09 shared comparison receipt remains isolated across concurrent and cached callers
+  ---
+  duration_ms: 65.204625
+  type: 'test'
+  ...
+# Subtest: B06 sector coverage excludes ambiguous identities and refuses contradictory universe
+ok 71 - B06 sector coverage excludes ambiguous identities and refuses contradictory universe
+  ---
+  duration_ms: 3.407091
+  type: 'test'
+  ...
+# Subtest: L19 indicative auction consumer preserves identity, integer clocks and original arithmetic
+ok 72 - L19 indicative auction consumer preserves identity, integer clocks and original arithmetic
+  ---
+  duration_ms: 7.660637
+  type: 'test'
+  ...
+# Subtest: L11 visible withdrawal fences the earlier board in the original decision-sector snapshot
+ok 73 - L11 visible withdrawal fences the earlier board in the original decision-sector snapshot
+  ---
+  duration_ms: 3.395683
+  type: 'test'
+  ...
+# Subtest: L13 funds-mode declarations cannot promote simulation/import into current strategy input
+ok 74 - L13 funds-mode declarations cannot promote simulation/import into current strategy input
+  ---
+  duration_ms: 2.327515
+  type: 'test'
+  ...
+# Subtest: L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote
+ok 75 - L04 B05 new fill builder cannot seal explicitly invalidated or withdrawn quote
+  ---
+  duration_ms: 2.751263
+  type: 'test'
+  ...
+# Subtest: B21 review rotation counts chronological distinct sessions, not duplicate dates
+ok 76 - B21 review rotation counts chronological distinct sessions, not duplicate dates
+  ---
+  duration_ms: 1.408672
+  type: 'test'
+  ...
+# Subtest: L02 anomaly nomination rejects explicit nonmarket price alias while preserving independent funds
+ok 77 - L02 anomaly nomination rejects explicit nonmarket price alias while preserving independent funds
+  ---
+  duration_ms: 3.041521
+  type: 'test'
+  ...
+# Subtest: B17 environment sample dimensions cannot exceed the modeled denominator
+ok 78 - B17 environment sample dimensions cannot exceed the modeled denominator
+  ---
+  duration_ms: 1.325305
+  type: 'test'
+  ...
+# Subtest: B11 original fourteen reuse groups cannot be inflated with an orphan group
+ok 79 - B11 original fourteen reuse groups cannot be inflated with an orphan group
+  ---
+  duration_ms: 42.377524
+  type: 'test'
+  ...
+# Subtest: A27 monitor discovery refuses frozen array accessors before they can poison identity cache
+ok 80 - A27 monitor discovery refuses frozen array accessors before they can poison identity cache
+  ---
+  duration_ms: 18.882887
+  type: 'test'
+  ...
+# {"day":"2026-12-21","code":"002617","quoteAt":1797816120000,"knownAt":1797816163860,"syntheticCompanion":true,"past_current_future":[{"phase":2,"valid":1,"strong":[]},{"phase":2,"valid":1,"strong":[{"code":"002617","floatCap":3600000000,"score":22}]},{"phase":2,"valid":1,"strong":[]}]}
+# Subtest: a same-day indicative tick cannot recruit yesterday’s capitalization or listing to enter the actual strong pool
+ok 81 - a same-day indicative tick cannot recruit yesterday’s capitalization or listing to enter the actual strong pool
+  ---
+  duration_ms: 128.788029
+  type: 'test'
+  ...
+# Subtest: indicative replay keeps both original provider contracts and withholds incompatible metadata only
+ok 82 - indicative replay keeps both original provider contracts and withholds incompatible metadata only
+  ---
+  duration_ms: 6.523784
+  type: 'test'
+  ...
+# Subtest: actual auction entry still uses only the original float-cap threshold, never the total preference
+ok 83 - actual auction entry still uses only the original float-cap threshold, never the total preference
+  ---
+  duration_ms: 170.765055
+  type: 'test'
+  ...
+# Subtest: both indicative and matched rows keep units separate and suppress invalid cap claims
+ok 84 - both indicative and matched rows keep units separate and suppress invalid cap claims
+  ---
+  duration_ms: 3.527471
+  type: 'test'
+  ...
+# Subtest: the original ST/delisting gate sees valid risk names without trusting withdrawn or future labels
+ok 85 - the original ST/delisting gate sees valid risk names without trusting withdrawn or future labels
+  ---
+  duration_ms: 65.235552
+  type: 'test'
+  ...
+# Subtest: positive headline classification cannot add auction, rise, yier or relay model points
+ok 86 - positive headline classification cannot add auction, rise, yier or relay model points
+  ---
+  duration_ms: 16.458095
+  type: 'test'
+  ...
+# Subtest: matched auction only scores original same-clock Eastmoney order-size funds
+ok 87 - matched auction only scores original same-clock Eastmoney order-size funds
+  ---
+  duration_ms: 43.634532
+  type: 'test'
+  ...
+# Subtest: the actual intraday bullish guard never lowers its threshold for a positive headline
+ok 88 - the actual intraday bullish guard never lowers its threshold for a positive headline
+  ---
+  duration_ms: 0.872124
+  type: 'test'
+  ...
+# Subtest: acquisition, buyback and positive AI-like text cannot downgrade holding risk actions
+ok 89 - acquisition, buyback and positive AI-like text cannot downgrade holding risk actions
+  ---
+  duration_ms: 22.397395
+  type: 'test'
+  ...
+# Subtest: pre-declaration historical highs cannot become actual holding-profit protection, even with positive headlines
+ok 90 - pre-declaration historical highs cannot become actual holding-profit protection, even with positive headlines
+  ---
+  duration_ms: 4.137701
+  type: 'test'
+  ...
+# Subtest: suspension needs an explicit original quote status; titles cannot invent or clear it
+ok 91 - suspension needs an explicit original quote status; titles cannot invent or clear it
+  ---
+  duration_ms: 1.502362
+  type: 'test'
+  ...
+# Subtest: missing breaks and unreported seal size cannot earn hard-board points or appear as observed zeros
+ok 92 - missing breaks and unreported seal size cannot earn hard-board points or appear as observed zeros
+  ---
+  duration_ms: 13.290325
+  type: 'test'
+  ...
+# Subtest: Tencent real index symbols map to stable public codes
+ok 93 - Tencent real index symbols map to stable public codes
+  ---
+  duration_ms: 51.5228
+  type: 'test'
+  ...
+# Subtest: index original time retains exact 15-second and stale/future/unknown states
+ok 94 - index original time retains exact 15-second and stale/future/unknown states
+  ---
+  duration_ms: 7.166032
+  type: 'test'
+  ...
+# Subtest: index rejects invalid prices and unrelated or legacy response identities
+ok 95 - index rejects invalid prices and unrelated or legacy response identities
+  ---
+  duration_ms: 2.885776
+  type: 'test'
+  ...
+# Subtest: auction reads top-level preClose and preserves complete upstream date
+ok 96 - auction reads top-level preClose and preserves complete upstream date
+  ---
+  duration_ms: 2.687407
+  type: 'test'
+  ...
+# Subtest: weekend auction retains Friday date rather than stamping or clearing it
+ok 97 - weekend auction retains Friday date rather than stamping or clearing it
+  ---
+  duration_ms: 1.751869
+  type: 'test'
+  ...
+# Subtest: auction optional target date rejects a mismatched session without changing old callers
+ok 98 - auction optional target date rejects a mismatched session without changing old callers
+  ---
+  duration_ms: 2.093392
+  type: 'test'
+  ...
+# Subtest: auction rejects zero, empty, malformed and nonfinite prices
+ok 99 - auction rejects zero, empty, malformed and nonfinite prices
+  ---
+  duration_ms: 8.93751
+  type: 'test'
+  ...
+# Subtest: auction rejects ambiguous mixed sessions and invalid/future dates
+ok 100 - auction rejects ambiguous mixed sessions and invalid/future dates
+  ---
+  duration_ms: 3.324737
+  type: 'test'
+  ...
+# Subtest: auction keeps only auction minutes, orders bars and rejects duplicate minutes
+ok 101 - auction keeps only auction minutes, orders bars and rejects duplicate minutes
+  ---
+  duration_ms: 3.14798
+  type: 'test'
+  ...
+# Subtest: auction missing values remain unknown and do not borrow legacy pre.close
+ok 102 - auction missing values remain unknown and do not borrow legacy pre.close
+  ---
+  duration_ms: 1.749265
+  type: 'test'
+  ...
+# Subtest: a wrong inner index id quarantines even a previously valid sibling of the same code
+ok 103 - a wrong inner index id quarantines even a previously valid sibling of the same code
+  ---
+  duration_ms: 3.345228
+  type: 'test'
+  ...
+# Subtest: auction observation excludes future, ambiguous and conflicting original receipts
+ok 104 - auction observation excludes future, ambiguous and conflicting original receipts
+  ---
+  duration_ms: 3.042772
+  type: 'test'
+  ...
+# Subtest: fill seal preserves original manual simulation but rejects conflicted or adjusted prices
+ok 105 - fill seal preserves original manual simulation but rejects conflicted or adjusted prices
+  ---
+  duration_ms: 2.818705
+  type: 'test'
+  ...
+# Subtest: market breadth counts and declared sector membership must match original security and scope
+ok 106 - market breadth counts and declared sector membership must match original security and scope
+  ---
+  duration_ms: 4.501819
+  type: 'test'
+  ...
+# Subtest: weak market remains separately visible without stock bullish pattern or sector input
+ok 107 - weak market remains separately visible without stock bullish pattern or sector input
+  ---
+  duration_ms: 0.563408
+  type: 'test'
+  ...
+# Subtest: queued risk evidence is invalidated by updated facts even under same event ID
+ok 108 - queued risk evidence is invalidated by updated facts even under same event ID
+  ---
+  duration_ms: 3.917119
+  type: 'test'
+  ...
+# Subtest: shared dashboard current observation belongs to published market receipt
+ok 109 - shared dashboard current observation belongs to published market receipt
+  ---
+  duration_ms: 72.469026
+  type: 'test'
+  ...
+# Subtest: Nova separates a flat close and unknown high from actual declines and misses
+ok 110 - Nova separates a flat close and unknown high from actual declines and misses
+  ---
+  duration_ms: 1.585878
+  type: 'test'
+  ...
+# Subtest: Nova excludes sub-tier and incomplete next-session observations from the primary denominator
+ok 111 - Nova excludes sub-tier and incomplete next-session observations from the primary denominator
+  ---
+  duration_ms: 1.180407
+  type: 'test'
+  ...
+# Subtest: pre-match and unidentified phases cannot inflate opening hit rates
+ok 112 - pre-match and unidentified phases cannot inflate opening hit rates
+  ---
+  duration_ms: 0.312301
+  type: 'test'
+  ...
+# Subtest: archive classification requires the original matching phase, clock, source and unrevoked evidence
+ok 113 - archive classification requires the original matching phase, clock, source and unrevoked evidence
+  ---
+  duration_ms: 12.705503
+  type: 'test'
+  ...
+# Subtest: minute replay rejects conflicting buckets without changing the signal
+ok 114 - minute replay rejects conflicting buckets without changing the signal
+  ---
+  duration_ms: 10.154743
+  type: 'test'
+  ...
+# Subtest: 16.a original opening observations reject early, duplicated and conflicting follow-ups
+ok 115 - 16.a original opening observations reject early, duplicated and conflicting follow-ups
+  ---
+  duration_ms: 14.453997
+  type: 'test'
+  ...
+# Subtest: C04 compares real retained minute and print receipts by security, clock and price
+ok 116 - C04 compares real retained minute and print receipts by security, clock and price
+  ---
+  duration_ms: 19.448128
+  type: 'test'
+  ...
+# Subtest: frozen C04 uses verified next-close fractions only and never substitutes legacy price aliases
+ok 117 - frozen C04 uses verified next-close fractions only and never substitutes legacy price aliases
+  ---
+  duration_ms: 2.016988
+  type: 'test'
+  ...
+# Subtest: 源码门：既有 details 链两条逐字保留，只读投影仅追加其后一行
+ok 118 - 源码门：既有 details 链两条逐字保留，只读投影仅追加其后一行
+  ---
+  duration_ms: 3.396626
+  type: 'test'
+  ...
+# Subtest: G3 三态：未验证/已验证/证据不足均从传入数据读取，缺数据写证据不足
+ok 119 - G3 三态：未验证/已验证/证据不足均从传入数据读取，缺数据写证据不足
+  ---
+  duration_ms: 83.138813
+  type: 'test'
+  ...
+# Subtest: G3 既有渲染顺序未变且不产生收益/上涨概率文本
+ok 120 - G3 既有渲染顺序未变且不产生收益/上涨概率文本
+  ---
+  duration_ms: 2.933127
+  type: 'test'
+  ...
+# Subtest: A1 前一天缺少真实风险证据：insufficient-data/unknown，不得默认低风险，且不改变机会分
+ok 121 - A1 前一天缺少真实风险证据：insufficient-data/unknown，不得默认低风险，且不改变机会分
+  ---
+  duration_ms: 18.220259
+  type: 'test'
+  ...
+# Subtest: A2 次日竞价证据与前日预测分离：三段状态机、前日仅作阶段/时钟门
+ok 122 - A2 次日竞价证据与前日预测分离：三段状态机、前日仅作阶段/时钟门
+  ---
+  duration_ms: 3.90427
+  type: 'test'
+  ...
+# Subtest: A3 未验证策略不得改变正式准入：研究标志、机会分原样、server veto 形态不变
+ok 123 - A3 未验证策略不得改变正式准入：研究标志、机会分原样、server veto 形态不变
+  ---
+  duration_ms: 18.350855
+  type: 'test'
+  ...
+# Subtest: A4 原缺证输入不得借时钟或阶段名称假装已确认
+ok 124 - A4 原缺证输入不得借时钟或阶段名称假装已确认
+  ---
+  duration_ms: 2.689771
+  type: 'test'
+  ...
+# Subtest: A5 15秒原报价边界、异股、冲突、作废、未来、超界时钟和标记均按原值判断
+ok 125 - A5 15秒原报价边界、异股、冲突、作废、未来、超界时钟和标记均按原值判断
+  ---
+  duration_ms: 2.917724
+  type: 'test'
+  ...
+# Subtest: A6 开盘后独立核对竞价与承接原件，拒绝改写历史、价基变化或裸反弹因子
+ok 126 - A6 开盘后独立核对竞价与承接原件，拒绝改写历史、价基变化或裸反弹因子
+  ---
+  duration_ms: 1.656875
+  type: 'test'
+  ...
+# Subtest: independent of the strong winners list, confirmed opens only, original clock and version retained
+ok 127 - independent of the strong winners list, confirmed opens only, original clock and version retained
+  ---
+  duration_ms: 31.925934
+  type: 'test'
+  ...
+# Subtest: native declared-book route and C09 observation use original clocks and do not expose holdings to viewers
+ok 128 - native declared-book route and C09 observation use original clocks and do not expose holdings to viewers
+  ---
+  duration_ms: 2771.77491
+  type: 'test'
+  ...
+# Subtest: G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分
+ok 129 - G1 独立风险对象：与次日触板机会分平级、不可折算、不覆盖机会分
+  ---
+  duration_ms: 11.032104
+  type: 'test'
+  ...
+# Subtest: G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回
+ok 130 - G2 高风险覆盖高机会分：只允许禁止上调/出榜，机会分原样返回
+  ---
+  duration_ms: 1.747391
+  type: 'test'
+  ...
+# Subtest: G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单位或超范围拒绝
+ok 131 - G3 openGap 口径统一：显式 percent/fraction 归一化，未声明单位或超范围拒绝
+  ---
+  duration_ms: 2.985556
+  type: 'test'
+  ...
+# Subtest: G4 三段状态机：阶段不得回退、时钟不得倒退、未来时点一律拒绝
+ok 132 - G4 三段状态机：阶段不得回退、时钟不得倒退、未来时点一律拒绝
+  ---
+  duration_ms: 2.509028
+  type: 'test'
+  ...
+# Subtest: G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用
+ok 133 - G5 隔夜低开 / 开盘后不利波动 / 反弹三类互斥，各自基准不混用
+  ---
+  duration_ms: 3.523957
+  type: 'test'
+  ...
+# Subtest: G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实
+ok 134 - G6 证据复用与时点绑定：首末封/炸板/换手/板块/公告只作已知风险事实
+  ---
+  duration_ms: 2.089507
+  type: 'test'
+  ...
+# Subtest: 源码门：server.js 四处独立 veto 门与既有 nextDayLimitProb 调用形态不变
+ok 135 - 源码门：server.js 四处独立 veto 门与既有 nextDayLimitProb 调用形态不变
+  ---
+  duration_ms: 28.097944
+  type: 'test'
+  ...
+# Subtest: listing archive requires every numbered BSE receipt including its last page
+ok 136 - listing archive requires every numbered BSE receipt including its last page
+  ---
+  duration_ms: 161.251898
+  type: 'test'
+  ...
+# Subtest: exchange join uses identities and acquisition cutoff; quote categories conserve the roster
+ok 137 - exchange join uses identities and acquisition cutoff; quote categories conserve the roster
+  ---
+  duration_ms: 3.225067
+  type: 'test'
+  ...
+# Subtest: public batch changes can enter the original strategy patrol with no premarket selection
+ok 138 - public batch changes can enter the original strategy patrol with no premarket selection
+  ---
+  duration_ms: 3.553231
+  type: 'test'
+  ...
+# Subtest: auction freezes the observations actually known by 09:25 and restores identical bytes after late evidence
+ok 139 - auction freezes the observations actually known by 09:25 and restores identical bytes after late evidence
+  ---
+  duration_ms: 21.591827
+  type: 'test'
+  ...
+# Subtest: targeted quote recovery retains zero, original time, permissions and retry budget
+ok 140 - targeted quote recovery retains zero, original time, permissions and retry budget
+  ---
+  duration_ms: 2.996593
+  type: 'test'
+  ...
+# Subtest: official auction calculation rejects ordinary prices, stale sessions, duplicate identities and late continuous quotes
+ok 141 - official auction calculation rejects ordinary prices, stale sessions, duplicate identities and late continuous quotes
+  ---
+  duration_ms: 5.340092
+  type: 'test'
+  ...
+# Subtest: spare monitor capacity rotates eligible public anomalies without displacing held symbols
+ok 142 - spare monitor capacity rotates eligible public anomalies without displacing held symbols
+  ---
+  duration_ms: 23.651368
+  type: 'test'
+  ...
+# Subtest: dated suspension report joins disclosed intervals by listing identity and leaves tradability unknown
+ok 143 - dated suspension report joins disclosed intervals by listing identity and leaves tradability unknown
+  ---
+  duration_ms: 3.741765
+  type: 'test'
+  ...
+# Subtest: public market broadcasts and state expose only independently public frozen triggers
+ok 144 - public market broadcasts and state expose only independently public frozen triggers
+  ---
+  duration_ms: 0.503508
+  type: 'test'
+  ...
+# Subtest: same-day provider fields preserve zero, estimate, contradiction, bad units, outsiders and time boundaries
+ok 145 - same-day provider fields preserve zero, estimate, contradiction, bad units, outsiders and time boundaries
+  ---
+  duration_ms: 1.729445
+  type: 'test'
+  ...
+# Subtest: dated breadth rejects retracted, superseded, adjusted and offline prices while retaining a stale original
+ok 146 - dated breadth rejects retracted, superseded, adjusted and offline prices while retaining a stale original
+  ---
+  duration_ms: 0.712613
+  type: 'test'
+  ...
+# Subtest: supplement responses cannot cross a roster swap or replace a later primary row
+ok 147 - supplement responses cannot cross a roster swap or replace a later primary row
+  ---
+  duration_ms: 0.69053
+  type: 'test'
+  ...
+# Subtest: supplement rejects synthetic, disputed, delayed and wrong-day identities before retention
+ok 148 - supplement rejects synthetic, disputed, delayed and wrong-day identities before retention
+  ---
+  duration_ms: 0.468335
+  type: 'test'
+  ...
+# Subtest: official SZSE share column follows the verified workbook and stays out of the live universe
+ok 149 - official SZSE share column follows the verified workbook and stays out of the live universe
+  ---
+  duration_ms: 715.152894
+  type: 'test'
+  ...
+# Subtest: source counts keep 10-minute eligibility separate from immediate age, wait and optional field proof
+ok 150 - source counts keep 10-minute eligibility separate from immediate age, wait and optional field proof
+  ---
+  duration_ms: 1.934204
+  type: 'test'
+  ...
+# Subtest: 09:25 opening observation survives the instant TTL without reviving trading eligibility
+ok 151 - 09:25 opening observation survives the instant TTL without reviving trading eligibility
+  ---
+  duration_ms: 1.390084
+  type: 'test'
+  ...
+# Subtest: display reports provider time with strict 15-second bounds and never grants trade certification
+ok 152 - display reports provider time with strict 15-second bounds and never grants trade certification
+  ---
+  duration_ms: 4.376941
+  type: 'test'
+  ...
+# Subtest: missing or malformed original evidence stays unknown despite recent receive times
+ok 153 - missing or malformed original evidence stays unknown despite recent receive times
+  ---
+  duration_ms: 1.229812
+  type: 'test'
+  ...
+# Subtest: candidate snapshot never borrows timestamp or source from a different full-A or cached price
+ok 154 - candidate snapshot never borrows timestamp or source from a different full-A or cached price
+  ---
+  duration_ms: 39.93547
+  type: 'test'
+  ...
+# Subtest: fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+ok 155 - fresh list receipt does not mask unknown, old or future per-stock observations in risk view
+  ---
+  duration_ms: 0.739523
+  type: 'test'
+  ...
+# Subtest: snapshot regeneration expires original rows without changing their price or strategy ordering
+ok 156 - snapshot regeneration expires original rows without changing their price or strategy ordering
+  ---
+  duration_ms: 12.049687
+  type: 'test'
+  ...
+# Subtest: explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+ok 157 - explicit conflicts survive quote snapshots and never grant automatic trade or notification permission
+  ---
+  duration_ms: 2.398782
+  type: 'test'
+  ...
+# Subtest: negative quote mode aliases and malformed supplied date survive candidate projection
+ok 158 - negative quote mode aliases and malformed supplied date survive candidate projection
+  ---
+  duration_ms: 3.0278
+  type: 'test'
+  ...
+# Subtest: a recent quote crossing China-local midnight is historical, not current; original price and clocks stay intact
+ok 159 - a recent quote crossing China-local midnight is historical, not current; original price and clocks stay intact
+  ---
+  duration_ms: 0.844602
+  type: 'test'
+  ...
+# Subtest: cross-date funds remain dated estimates but cannot enter current analysis; genuine zero stays zero
+ok 160 - cross-date funds remain dated estimates but cannot enter current analysis; genuine zero stays zero
+  ---
+  duration_ms: 2.139722
+  type: 'test'
+  ...
+# Subtest: generic clocks cannot qualify funds carried beside a price observation
+ok 161 - generic clocks cannot qualify funds carried beside a price observation
+  ---
+  duration_ms: 1.781773
+  type: 'test'
+  ...
+# Subtest: legacy funds receipts and independently timed flows preserve their original clocks
+ok 162 - legacy funds receipts and independently timed flows preserve their original clocks
+  ---
+  duration_ms: 2.143598
+  type: 'test'
+  ...
+# Subtest: explicit non-market price bases cannot be counted as fresh market quotes across display and risk evidence
+ok 163 - explicit non-market price bases cannot be counted as fresh market quotes across display and risk evidence
+  ---
+  duration_ms: 20.841447
+  type: 'test'
+  ...
+# Subtest: ordinary observed prices and dated historical marks keep their distinct display semantics
+ok 164 - ordinary observed prices and dated historical marks keep their distinct display semantics
+  ---
+  duration_ms: 0.927907
+  type: 'test'
+  ...
+# Subtest: risk summary distinguishes retained stale ticks from unknown clocks and conflicts without restoring use
+ok 165 - risk summary distinguishes retained stale ticks from unknown clocks and conflicts without restoring use
+  ---
+  duration_ms: 0.603729
+  type: 'test'
+  ...
+# Subtest: base quote f22 supplement keeps daily and five-minute percentages distinct
+ok 166 - base quote f22 supplement keeps daily and five-minute percentages distinct
+  ---
+  duration_ms: 4.485264
+  type: 'test'
+  ...
+# Subtest: 竞价终值核对未复权开盘、字段来源和冻结时点，仅识别竞价幅度
+ok 167 - 竞价终值核对未复权开盘、字段来源和冻结时点，仅识别竞价幅度
+  ---
+  duration_ms: 2.483861
+  type: 'test'
+  ...
+# Subtest: 历史补取仅进实际收悉的观测；缺终值、错日错票、重复分钟和错开盘不进入信号
+ok 168 - 历史补取仅进实际收悉的观测；缺终值、错日错票、重复分钟和错开盘不进入信号
+  ---
+  duration_ms: 1.383954
+  type: 'test'
+  ...
+# Subtest: 日终同步复用当前代码的真实竞价缓存或按日共用读取，历史请求不补抓当日行情
+ok 169 - 日终同步复用当前代码的真实竞价缓存或按日共用读取，历史请求不补抓当日行情
+  ---
+  duration_ms: 7.641949
+  type: 'test'
+  ...
+# Subtest: 一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据
+ok 170 - 一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据
+  ---
+  duration_ms: 18.635291
+  type: 'test'
+  ...
+# Subtest: 二、FD182/FD191：原量化池 GET/POST 消费者输出同股即时价、可用时间与参照分母
+ok 171 - 二、FD182/FD191：原量化池 GET/POST 消费者输出同股即时价、可用时间与参照分母
+  ---
+  duration_ms: 3.153199
+  type: 'test'
+  ...
+# Subtest: 三、FD200/FD209：原集合竞价源与竞价池 GET/POST 的即时价、竞价数据及原报价时点
+ok 172 - 三、FD200/FD209：原集合竞价源与竞价池 GET/POST 的即时价、竞价数据及原报价时点
+  ---
+  duration_ms: 3.714013
+  type: 'test'
+  ...
+# Subtest: 四、FD229：强势池原消费者有效入选行、原生涨速门与真实行情底数
+ok 173 - 四、FD229：强势池原消费者有效入选行、原生涨速门与真实行情底数
+  ---
+  duration_ms: 0.906185
+  type: 'test'
+  ...
+# Subtest: 五、R17：原评分消费者、7 条真实雷达命中逐因子核验与原时点
+ok 174 - 五、R17：原评分消费者、7 条真实雷达命中逐因子核验与原时点
+  ---
+  duration_ms: 0.805944
+  type: 'test'
+  ...
+# Subtest: 六、MD14：同名册失败页增量补采、原去重消费者实际输出与自然缺页
+ok 175 - 六、MD14：同名册失败页增量补采、原去重消费者实际输出与自然缺页
+  ---
+  duration_ms: 0.631231
+  type: 'test'
+  ...
+# Subtest: 七、MD15：真实主备派发、故障、净恢复去重与熔断未派发不计
+ok 176 - 七、MD15：真实主备派发、故障、净恢复去重与熔断未派发不计
+  ---
+  duration_ms: 1.695523
+  type: 'test'
+  ...
+# Subtest: 八、真实回执自动保存、纯函数可复算且边界不越权
+ok 177 - 八、真实回执自动保存、纯函数可复算且边界不越权
+  ---
+  duration_ms: 389.654774
+  type: 'test'
+  ...
+1..177
+# tests 177
+# suites 0
+# pass 177
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5407.403842
