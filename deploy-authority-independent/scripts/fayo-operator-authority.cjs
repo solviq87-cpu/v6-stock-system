@@ -99,6 +99,18 @@ function syncParent(file) {
 }
 // Linux: lock the stable parent inode across read, tombstones and ledger rename.
 // The child and parent share the open file description. SIGKILL closes the last fd.
+async function withWriter(tx, operation) {
+  if (process.platform !== 'linux') throw Error('UNSUPPORTED_LOCK_ROOT');
+  assertStableStorePath(tx);
+  if (fs.realpathSync(tx) !== tx) throw Error('LOCK_PATH_INVALID');
+  const fd = fs.openSync(tx, fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW);
+  try {
+    const lock = require('node:child_process').spawnSync('/usr/bin/flock',['-n','-E','75','3'],
+      {stdio:['ignore','ignore','ignore',fd],env:{}});
+    if (lock.status !== 0) throw Error(lock.status === 75 ? 'WRITER_BUSY' : 'LOCK_UNAVAILABLE');
+    return await operation();
+  } finally { fs.closeSync(fd); }
+}
 function serialized(args, mutate) {
   let file;
   try { file = assertStableStorePath(args.storePath); }
@@ -809,4 +821,4 @@ if (require.main === module) {
   process.exit(2);
 }
 
-module.exports = { SCHEMA, OWNER_SEAL_SCHEMA, DEFAULT_OWNER_SEAL, requireAdmin, createOwnerSeal, loadOwnerSeal, resolveOwnerSealPath, registerOperator, setOperatorEnabled, issue, revoke, verifyTicket, verify, list, ownerRecovery, readAdminKeyFromTty, selftest };
+module.exports = { withWriter, SCHEMA, OWNER_SEAL_SCHEMA, DEFAULT_OWNER_SEAL, requireAdmin, createOwnerSeal, loadOwnerSeal, resolveOwnerSealPath, registerOperator, setOperatorEnabled, issue, revoke, verifyTicket, verify, list, ownerRecovery, readAdminKeyFromTty, selftest };

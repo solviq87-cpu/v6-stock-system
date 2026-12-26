@@ -1,11 +1,12 @@
 {
   "scope": "original archived Guardian + candidate patch, ephemeral local credentials, watchdog disabled",
   "reference": "966c5375fad98ea862c13a7344e1b35f9ff5796a87c930840cac53eb1e0fc75f",
-  "patched": "ab1140e82a16023cee1138c1e5b552ee77d8ff0309c48b5ee7dadeb4fea4df9a",
+  "patched": "65b1e289e683fff3a478eac9e94627c5241765e40d2d464d8dc7804df88d2ceb",
   "audit": {
     "ok": true,
-    "count": 25
+    "count": 26
   },
+  "concurrentRelease": "WRITER_BUSY",
   "staticTokenOnly": 401,
   "readScopeWrite": 401,
   "crossIdentity": 401,

@@ -33,7 +33,7 @@ function isStable(p) {
 /** 统一冻结状态解析：active 必须布尔；active=true 时 owner 必须非空字符串。 */
 function readFreeze(root) {
   const f = path.join(root, 'deploy-gateway', 'tx', 'freeze.flag');
-  if (!fs.existsSync(f)) return { valid: true, active: false, owner: '' };
+  if (!fs.existsSync(f)) return {valid:false, active:null, owner:null};
   try {
     const v = JSON.parse(fs.readFileSync(f, 'utf8'));
     if (!v || typeof v !== 'object' || typeof v.active !== 'boolean') return { valid: false, active: null, owner: null };
@@ -114,12 +114,7 @@ function check(args) {
 async function withDeploymentLock(args, operation) {
   if (process.platform !== 'linux' || !isStable(args.root)) throw Error('UNSUPPORTED_LOCK_ROOT');
   const tx = path.join(args.root,'deploy-gateway','tx');
-  if (fs.realpathSync(tx) !== tx) throw Error('LOCK_PATH_INVALID');
-  const fd = fs.openSync(tx, fs.constants.O_DIRECTORY | fs.constants.O_NOFOLLOW);
-  try {
-    const lock = require('node:child_process').spawnSync('/usr/bin/flock',['-n','-E','75','3'],
-      {stdio:['ignore','ignore','ignore',fd],env:{}});
-    if (lock.status !== 0) throw Error(lock.status === 75 ? 'WRITER_BUSY' : 'LOCK_UNAVAILABLE');
+  return AUTH.withWriter(tx,async () => {
     const validate = () => {
       if (!fs.existsSync(path.join(tx,'freeze.flag'))) throw Error('FREEZE_MISSING');
       const state = check(args);
@@ -128,7 +123,7 @@ async function withDeploymentLock(args, operation) {
     };
     const owner = validate();
     return await operation({owner,validate});
-  } finally { fs.closeSync(fd); }
+  });
 }
 
 function parseArgv(argv) {
@@ -161,6 +156,7 @@ function selftest() {
     const tB = AUTH.issue({ storePath, adminKey, envKey: adminKey, operatorId: 'device-beta', deviceLabel: 'Beta-PC', ttlHours: 24 });
     const tC = AUTH.issue({ storePath, adminKey, envKey: adminKey, operatorId: 'ai-gamma', deviceLabel: 'Gamma-AI', ttlHours: 24 });
     const f = path.join(tx, 'freeze.flag');
+    fs.writeFileSync(f, JSON.stringify({active:false}));
     const cases = [];
     const run = (name, args, expect) => {
       const r = check(Object.assign({ root: tmp, store: storePath }, args));

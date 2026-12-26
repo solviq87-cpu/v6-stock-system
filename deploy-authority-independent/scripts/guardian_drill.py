@@ -1,4 +1,5 @@
 """Exercise the actual patched Guardian HTTP/MCP endpoints with ephemeral identities."""
+import fcntl
 import http.client
 import json
 import os
@@ -108,6 +109,15 @@ def drill(base):
         status=request(read,200,'recovery_status')['result']['structuredContent']
         require(status['serverSha256']==digest(root/'server.js'),'Guardian wrong application')
         request(read,401,'release_freeze')
+        fd=os.open(tx,os.O_DIRECTORY)
+        try:
+            fcntl.flock(fd,fcntl.LOCK_EX)
+            frozen=freeze.read_bytes()
+            denied=request(dict(old,confirm=True,active=True),200,'release_freeze')
+            require('WRITER_BUSY' in denied['result']['structuredContent']['error'] and
+                    frozen==freeze.read_bytes(),'Guardian bypassed writer lock')
+        finally:
+            os.close(fd)
         request(dict(old,operatorId='observer',taskId='observer-handoff'),401)
         new=admin('issue','first')
         request(old,401)
@@ -148,7 +158,7 @@ def drill(base):
     require(proof['ok'] and proof['count']>0,'audit chain failed')
     return dict(scope='original archived Guardian + candidate patch, ephemeral local credentials, watchdog disabled',
                 reference=digest(source),patched=digest(gateway/'guardian.js'),audit=proof,
-                staticTokenOnly=401,readScopeWrite=401,crossIdentity=401,firstDevice=200,
+                concurrentRelease="WRITER_BUSY",staticTokenOnly=401,readScopeWrite=401,crossIdentity=401,firstDevice=200,
                 oldAfterRotation=401,revokedDuringFreeze=401,priorAfterRestart=401,
                 replacementAfterRestart=200,brokenOrAbsentFreeze=401,secretInLogs=False)
 

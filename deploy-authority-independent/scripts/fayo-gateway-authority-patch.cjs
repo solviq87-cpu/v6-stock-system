@@ -32,6 +32,8 @@ try {
   if (stableAuthorityStore()) operatorAuthority = require('./operator-authority.cjs');
 } catch (e) {}
 function writeCapability(name) {
+  if (['production_status','source_identity','deploy_identity','runtime_identity',
+       'release_task_query','gateway_upgrade_status','gateway_upgrade_version'].includes(name)) return 'read';
   return /rollback/i.test(String(name)) ? 'rollback' : 'deploy';
 }
 function authorityGate(args, freezeObj, capability) {
@@ -76,7 +78,7 @@ function patchMcpSource(src) {
   out = mustReplace(out,
     "    let out;\n    if (method === 'initialize') {",
     `    const authZAll = (!META_METHODS.has(method))
-      ? authorityGate(params.arguments || {}, currentFreeze(path.join(targetDir, 'deploy-gateway', 'tx', 'freeze.flag')), 'deploy')
+      ? authorityGate(params.arguments || {}, currentFreeze(path.join(targetDir, 'deploy-gateway', 'tx', 'freeze.flag')), method === 'tools/call' ? writeCapability(params.name) : 'deploy')
       : { ok: true };
     if (!authZAll.ok) {
       audit.append({ actor: 'authority', action: 'rpc.' + method, ok: false, detail: { code: authZAll.code } });
@@ -191,7 +193,6 @@ const MCP_ACTION = {`, 'guardian-schema');
     // 服务端认证身份决定停写锁归属：删除客户端自带 owner，禁止客户端覆盖
     if (authZ && authZ.expectedOwner) {
       glog({action:'guardian.authority.accepted',ok:true,operatorId:authZ.operatorId,authorizationId:authZ.id,owner:authZ.expectedOwner});
-      delete args.operatorTicket;
       args.__owner = authZ.expectedOwner;
       try { delete args.owner; } catch (e) {}
     }`,
@@ -207,7 +208,6 @@ const MCP_ACTION = {`, 'guardian-schema');
     }
     // 写权限唯一化：停写锁 owner 完全由后台认证身份决定，删除客户端自带 owner，禁止覆盖。
     glog({action:'guardian.authority.accepted',ok:true,operatorId:authZ.operatorId,authorizationId:authZ.id,owner:authZ.expectedOwner});
-    delete args.operatorTicket;
     if (authZ.expectedOwner) args.__owner = authZ.expectedOwner;
     try { delete args.owner; } catch (e) {}
     // v1.9.0 纵深防御：/action 层统一校验受控写 confirm（不依赖各 action 自觉）。`,
@@ -218,6 +218,47 @@ const MCP_ACTION = {`, 'guardian-schema');
     `    if (!a || !a.__owner) return { ok: false, error: 'OWNER_BINDING_REQUIRED: 停写锁归属必须由后台认证身份决定' };
     return txEngine.freezeWrite({ active: a && a.active, reason: a && a.reason || 'guardian', owner: a.__owner });`,
     'guardian-freeze-owner');
+  // Re-authorize under the lock on both Guardian transports. Never pass the
+  // operator credential into the business action, audit detail or a child.
+  out = mustReplace(out,'const ACTIONS = {',`
+async function dispatchAuthorizedAction(action, args) {
+  const read = ['status','task_query','probe','su_status','su_version'].includes(action);
+  const invoke = async () => {
+    const verified = authorityGate(args, currentFreeze(FREEZE_FILE),read ? 'read' : writeCapability(action));
+    if (!verified.ok) return {ok:false,error:verified.code};
+    const safe = {...args,__owner:verified.expectedOwner};
+    delete safe.owner;
+    delete safe.operatorTicket;
+    return ACTIONS[action](safe);
+  };
+  if (read) return invoke();
+  return operatorAuthority.withWriter(path.dirname(FREEZE_FILE),invoke);
+}
+const ACTIONS = {`, 'guardian-dispatch');
+  out = mustReplace(out, 'const r = await ACTIONS[action](args);',
+    'const r = await dispatchAuthorizedAction(action,args);','guardian-rpc-lock');
+  out = mustReplace(out, 'send(200, await ACTIONS[action](args))',
+    'send(200, await dispatchAuthorizedAction(action,args))','guardian-action-lock');
+  // The historical manual restart used the process name alone. Scope it to
+  // this installation and do not propagate Guardian secrets to the shell.
+  out = mustReplace(out,'[ "$c" = "node server.js " ] && kill',
+    '[ "$c" = "node server.js " ] && [ "$(readlink "$p/cwd")" = "$GUARD_TARGET" ] && kill',
+    'guardian-manual-cwd');
+  out = mustReplace(out, "function spawnStart(reason) {",
+    `function businessEnvironment() {
+  const childEnv = {...process.env};
+  for (const key of Object.keys(childEnv)) {
+    if (/^FAYO_(GUARDIAN|AUTHORITY|ADMIN|OWNER|BACKUP|PRIVATE|STABLE)/.test(key)) delete childEnv[key];
+  }
+  return childEnv;
+}
+function spawnStart(reason) {
+  if (process.env.V6_ISOLATED_BOOT_SMOKE === '1') return {ok:false,error:'ISOLATED_MANUAL_START_DISABLED'};
+  if (!/^[/A-Za-z0-9_.-]+$/.test(TARGET)) return {ok:false,error:'TARGET_PATH_INVALID'};`,
+    'guardian-manual-env');
+  out = mustReplace(out, "stdio: 'ignore', cwd: '/workspace'",
+    "stdio: 'ignore', cwd: TARGET, env: {...businessEnvironment(), GUARD_TARGET:fs.realpathSync(TARGET)}",
+    'guardian-manual-target');
   // A watchdog must never fall back to the manual kill-and-restart script.
   // The child keeps fd 3 until it exits, including across Guardian restarts.
   out = mustReplace(out, 'let failCount = 0;', `
@@ -237,10 +278,7 @@ function guardedWatchdogStart() {
     const freeze = currentFreeze(FREEZE_FILE);
     if (freeze.unreadable || freeze.active || findServerPids().length) return;
     const isolated = process.env.V6_ISOLATED_BOOT_SMOKE === '1';
-    const childEnv = {...process.env};
-    for (const key of Object.keys(childEnv)) {
-      if (/^FAYO_(GUARDIAN|AUTHORITY|ADMIN|OWNER|BACKUP|PRIVATE|STABLE)/.test(key)) delete childEnv[key];
-    }
+    const childEnv = businessEnvironment();
     Object.assign(childEnv,{TZ:'Asia/Shanghai', PORT:'3000', QD_CLOUD:'1',
       QD_PUBLIC_URL:'https://adb726a2f6b5fc66c.app.workbuddy.host'});
     if (isolated) {
