@@ -1907,7 +1907,7 @@ html:has(.fy-product-shell){scroll-padding-top:calc(var(--fy-topbar-h) + var(--f
   padding:var(--fy-safe-top,0px) max(6px,var(--fy-safe-right,0px)) 0 max(6px,var(--fy-safe-left,0px));
   gap:4px;
  }
- .fayo-app.fy-product-shell .fy-header .fy-brand strong{display:none}
+ .fayo-app.fy-product-shell:not([data-design=research]) .fy-header .fy-brand strong{display:none}
  .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-actions button{width:44px;min-width:44px;height:44px;min-height:44px;padding:6px}
  .fayo-app.fy-product-shell .fy-header .fy-actions>.fy-stock-search-entry{min-width:44px}
  .fy-topbar-status{gap:6px;padding:0 7px;font-size:11px;flex:1 1 auto;justify-content:center}
