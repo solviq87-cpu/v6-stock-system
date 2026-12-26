@@ -12,7 +12,7 @@ const crypto = require('node:crypto');
 // 整合基线由 verifyFrozenInterfaces 复算。凤凰 9846b205 的 server.js 改变信号源清单，诊断闭包不变。
 const FROZEN = Object.freeze({
   diagnosticFiles: 456,
-  diagnosticFingerprint: '43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e',
+  diagnosticFingerprint: 'd5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9',
   signalFiles: 25,
   signalFingerprint: '533552d6d8614ce693a37d7dff3b559ec662b6447f430b3418b5c430fdcd0d17',
   seeds: 26,

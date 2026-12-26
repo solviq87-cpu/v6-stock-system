@@ -173,6 +173,8 @@ function setReadingStock(code){
  return true;
 }
 function selectStock(code,row,trigger){if(!setReadingStock(code))return;drawer.open(code,row,trigger);}
+// research-records owns disclosure state within one selected archive revision.
+const archiveDisclosure=node=>!!node.closest('[data-storage-review]');
 function rememberView(){
  if(!main||!activeViewKey)return;
  const memory=viewMemories.get(activeViewKey)||{};
@@ -180,14 +182,14 @@ function rememberView(){
  memory.readingMode=frame?.dataset.readingMode||'plain';
  const cards=main.querySelector('.fy-decision-cards');
  if(cards)memory.decisionScrollLeft=cards.scrollLeft;
- memory.open=[...main.querySelectorAll('details[open]')].map(node=>node.id||node.querySelector('summary')?.textContent).filter(Boolean);
+ memory.open=[...main.querySelectorAll('details[open]')].filter(node=>!archiveDisclosure(node)).map(node=>node.id||node.querySelector('summary')?.textContent).filter(Boolean);
  viewMemories.set(activeViewKey,memory);
 }
 function restoreView(controller,key){
  const memory=viewMemories.get(key);if(!memory)return;
  requestAnimationFrame(()=>{
   if(controller.signal.aborted||activeViewKey!==key)return;
-  for(const node of main.querySelectorAll('details'))if((!node.matches('[data-fy-professional]')||memory.readingMode===frame?.dataset.readingMode)&&memory.open?.includes(node.id||node.querySelector('summary')?.textContent))node.open=true;
+  for(const node of main.querySelectorAll('details'))if(!archiveDisclosure(node)&&(!node.matches('[data-fy-professional]')||memory.readingMode===frame?.dataset.readingMode)&&memory.open?.includes(node.id||node.querySelector('summary')?.textContent))node.open=true;
   requestAnimationFrame(()=>{if(!controller.signal.aborted&&activeViewKey===key)window.scrollTo({top:memory.scrollY||0,behavior:'instant'});});
  });
 }
@@ -538,7 +540,10 @@ function createFrame() {
  workspaceNav=h('nav',{class:'fy-workspace-nav','aria-label':'当前标签功能',hidden:true});
  snapshot=h('div',{class:'fy-snapshot',role:'status',hidden:true});
  diagnosticsBody=h('div',{class:'fy-topbar-diagnostics-body'});
- diagnosticsPanel.append(h('div',{class:'fy-connection-bar'},connection),snapshot,diagnosticsBody);
+ const meta=h('div',{class:'fy-connection-bar'},connection);
+ if(role==='edit')meta.append(h('a',{class:'fy-deployment-guide fy-button secondary',
+  href:'https://github.com/solviq87-cpu/v6-stock-system/blob/dev/DEPLOYMENT.md',target:'_blank',rel:'noopener noreferrer'},'部署交接文档'));
+ diagnosticsPanel.append(meta,snapshot,diagnosticsBody);
   frame=h('div',{class:'fayo-app fy-reference-shell fy-product-shell'},h('a',{class:'fy-skip',href:'#fayo-content'},'跳转到主要内容'),sidebar,header,diagnosticsPanel,businessNav,workspaceTitle,workspaceNav,main,dock);
  frame.append(centerSheet);
  frame.dataset.design='research';
@@ -594,7 +599,7 @@ function applyFoldMemory(scope){
  const store=readFoldStore(),nodes=[...scope.querySelectorAll('details')];
  for(const node of nodes){
   // Professional-mode disclosures are owned by the reading mode, not fold memory.
-  if(node.dataset.fyFoldKey||node.matches('[data-fy-professional]')||node.querySelector('input[type="password"]'))continue;
+  if(archiveDisclosure(node)||node.dataset.fyFoldKey||node.matches('[data-fy-professional]')||node.querySelector('input[type="password"]'))continue;
   const key=foldKeyFor(node,nodes);
   node.dataset.fyFoldKey=key;
   if(Object.hasOwn(store,key))node.open=store[key];
@@ -609,7 +614,7 @@ function attachFoldMemory(scope,signal){
  observer.observe(scope,{childList:true,subtree:true});
  const onToggle=event=>{
   const node=event.target;
-  if(!(node instanceof HTMLDetailsElement)||!scope.contains(node)||!node.dataset.fyFoldKey||node.matches('[data-fy-professional]'))return;
+  if(!(node instanceof HTMLDetailsElement)||!scope.contains(node)||!node.dataset.fyFoldKey||archiveDisclosure(node)||node.matches('[data-fy-professional]'))return;
   const store=readFoldStore();
   delete store[node.dataset.fyFoldKey];
   store[node.dataset.fyFoldKey]=node.open;

@@ -20,7 +20,7 @@ const A = require('../src/core/wb129-architecture-audit.cjs');
 
 const FROZEN = Object.freeze({
   diagnosticFiles: 456,
-  diagnosticFingerprint: '43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e',
+  diagnosticFingerprint: 'd5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9',
   signalFiles: 25,
   signalFingerprint: '533552d6d8614ce693a37d7dff3b559ec662b6447f430b3418b5c430fdcd0d17',
   seeds: 26,
@@ -291,7 +291,7 @@ test('实测性能：真实边集上的耗时与工作量，去重减少解析�
   assert.equal(P.speedup, Number((P.naive.elapsedMs / P.deduplicated.elapsedMs).toFixed(3)));
 });
 
-test('冻结指纹真实复算：456/43ee…、25/7c04…、SEEDS=26，审计模块不入闭包，server.js 字节不变', () => {
+test('冻结指纹真实复算：456/d583…、25/5335…、SEEDS=26，审计模块不入闭包，server.js 字节不变', () => {
   const { diagnosticImplementationManifest, SEEDS } = require('../src/core/evolution-diagnostic-version.js');
   const { buildSignalRuleSourceManifest } = require('../src/core/signal-rule-manifest.js');
   const dm = diagnosticImplementationManifest({ root: BO_ROOT });
@@ -371,4 +371,18 @@ test('the recovery fix leaves all other Phoenix signal dependencies byte-identic
     ? {...f,sha256:'f4a12e8be1766776c1ee0f82afca562cddeb60dca534f9d3f789c64038c420b9'} : f);
   assert.equal(crypto.createHash('sha256').update(JSON.stringify(prior)).digest('hex'),
     '556c7a3c27fa24cb965b66d006cf663d6c8775d98d2e6a9cf93355cb47d43b26');
+});
+
+test('1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要',()=>{
+  const {diagnosticImplementationManifest}=require('../src/core/evolution-diagnostic-version.js');
+  const {fingerprint,...manifest}=diagnosticImplementationManifest({root:BO_ROOT});
+  assert.equal(fingerprint,FROZEN.diagnosticFingerprint);
+  const file=manifest.files.find(f=>f.path==='src/strategy/research-v2-limit-ladder-engine.js');
+  const sha=value=>require('node:crypto').createHash('sha256').update(value).digest('hex');
+  assert.equal(file.sha256,'a35841dd906646bf0d97bb2cdf19b064627dda05017a8dcf086314486003d349');
+  const original=require('node:child_process').execFileSync('git',['show',
+    '9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65:V6_BO/'+file.path],{cwd:BO_ROOT});
+  file.sha256=sha(original);
+  file.bytes=original.length;
+  assert.equal(sha(JSON.stringify(manifest)),'43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e');
 });

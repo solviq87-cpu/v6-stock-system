@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {createStockPoolFixture}=require('./helpers/stock-observation-pool-fixture.cjs');
+const {createStockPoolFixture,readPublishedQueue}=require('./helpers/stock-observation-pool-fixture.cjs');
 
 test('L23 original no-push strategy-card publication reaches the private observation queue through HTTP',{timeout:30000},async t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'stock-pool-publication-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
@@ -11,7 +11,7 @@ test('L23 original no-push strategy-card publication reaches the private observa
  const before=await f.request('/api/research/stock-observation-status');assert.equal(before.status,200);assert.equal(before.body.queue.counts.total,0);
  const publication=await f.request('/__isolated-stock-pool-publication','POST',{tradeDate,rows:[row]});
  assert.equal(publication.status,200);assert.equal(publication.body.changed,1);assert.equal(publication.body.rows[0].code,row.code);
- const after=await f.request('/api/research/stock-observation-status');assert.equal(after.status,200);
+ const after=await readPublishedQueue(f);assert.equal(after.status,200);
  t.diagnostic(JSON.stringify({originalProducer:'refreshStrategyCards',published:publication.body.rows.length,queueBefore:before.body.queue.counts.total,
   queueAfter:after.body.queue.counts.total,pushInvoked:false,transport:'isolated-supplier-row',production:false}));
  assert.equal(after.body.queue.counts.total,1,'a published original pool must not depend on attempting a message');
@@ -27,7 +27,7 @@ test('L23 repeated and cross-pool HTTP publications reuse one original-day task 
   assert.equal(result.status,200);assert.equal(result.body.changed,1);assert.equal(result.body.watchUnchanged,true);
  };
  await control('yier');await control('yier');await control('lianban');
- const after=await f.request('/api/research/stock-observation-status');assert.equal(after.body.queue.counts.total,1);
+ const after=await readPublishedQueue(f);assert.equal(after.body.queue.counts.total,1);
  const records=fs.readdirSync(path.join(root,'queue','intents')).filter(n=>n.endsWith('.json')).map(n=>JSON.parse(fs.readFileSync(path.join(root,'queue','intents',n))));
  assert.equal(records.length,1);assert.equal(records[0].intent.trigger,'stock-pool-publication');
  assert.deepEqual(records[0].intent.publication,{pool:'yier',tradeDate});
@@ -42,7 +42,7 @@ test('L23 viewer cannot publish a pool; disabled, replica and unknown-date publi
    const input={tradeDate:mode==='unknown-date'?'':'2026-11-30',rows:[{code:'600000'}],...(mode==='replica'?{role:'replica'}:{})};
    const denied=await f.request('/__isolated-stock-pool-publication','POST',input,f.viewerToken);assert.equal(denied.body.ok,false);assert.match(denied.body.error,/权限|编辑|只读|观看|验证|访问/);
    const result=await f.request('/__isolated-stock-pool-publication','POST',input);assert.equal(result.status,200);assert.equal(result.body.changed,1);
-   const status=await f.request('/api/research/stock-observation-status');assert.equal(status.status,200);assert.equal(status.body.queue.counts.total,0,mode);
+   const status=await readPublishedQueue(f);assert.equal(status.status,200);assert.equal(status.body.queue.counts.total,0,mode);
    assert.equal(result.body.watchUnchanged,true);
   }finally{await f.close();fs.rmSync(root,{recursive:true,force:true});}
  }

@@ -4892,8 +4892,9 @@ window.TIANSHU_CLUES = [
         return liveGet(CFG.endpoints.strategy36,"strategy36()");
       },
       monitorExperiments: async function(container,signal){
+        if(CFG.mode!=="live"||watchContext.role!=="edit")return;
         const {runMonitor}=await import("/nova/research.js");
-        if(signal.aborted||!container.isConnected)return;
+        if(signal.aborted||!container.isConnected||watchContext.role!=="edit")return;
         const ctx={api:sessionRequest,signal};
         container.replaceChildren(runMonitor(ctx,CFG.endpoints.adaptiveMarket,"自适应研究任务").node,
           runMonitor(ctx,CFG.endpoints.completeRun,"完整实验任务").node);
@@ -8352,7 +8353,12 @@ document.addEventListener("click",async function(e){
     }
     return;
   }
-  if(cardId==="C30"&&$("#experimentTasks")){
+  if(cardId==="C30"&&isLive()&&!editorMenu()){
+    leaveExperiments();
+    renderCardRows(cardId,{status:"error",error:{code:"READ_ONLY",message:"研究记录需要编辑权限，当前只读会话仍有效"}});
+    return;
+  }
+  if(cardId==="C30"&&isLive()&&$("#experimentTasks")){
     leaveExperiments();
     experimentScope=new AbortController();
     const target=$("#experimentTasks"),signal=experimentScope.signal;

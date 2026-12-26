@@ -313,7 +313,7 @@ test('WB112-07 逐项复刻生产者形状：六项区别、四类缺项、三�
 test('WB112-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）',()=>{
  const manifest=diagnosticImplementationManifest({root:ROOT});
  assert.equal(manifest.files.length,456);
- assert.equal(manifest.fingerprint,'43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e');
+ assert.equal(manifest.fingerprint,'d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9');
  assert.equal(manifest.files.some(f=>String(f.path).includes('public/nova/deep-research.js')),false);
  assert.equal(SEEDS.length,26);
  const count=(file,pattern)=>{

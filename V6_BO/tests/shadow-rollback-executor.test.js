@@ -24,16 +24,27 @@ function review(){
   canTrade:false,canNotify:false,productionWeightsChanged:false,
   note:'原影子晋级不等同正式批准；不复制权重到正式四体系。'};
 }
+// Run the real training and holdout once. Each rollback still gets a private
+// copy, a real promotion (where requested), file locks and independent receipts.
+const seed=fs.mkdtempSync(path.join(os.tmpdir(),'shadow-rollback-seed-'));
+test.after(()=>fs.rmSync(seed,{recursive:true,force:true}));
 function setup(t,{promote=true}={}){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'shadow-rollback-'));
  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
  const registryRoot=path.join(dir,'registry'),receiptRoot=path.join(dir,'receipts');
- const input=data(),dates=input.stocks[0].bars.map(b=>b.date);
- const plan={schemaVersion:1,version:'protocol-v1',trainEnd:dates[79],validationEnd:dates[114],holdoutEnd:dates.at(-1),
-  gates:{minClosedTrades:3,maxDrawdownPct:10,minReturnPct:0,minExcessReturnPct:0,costStressBps:10},
-  candidates:[{id:'prior4',parameters:{learningConfig:{minimumSamples:20,priorStrength:4}}}]};
+ const frozen=path.join(seed,'registry');
+ if(!fs.existsSync(frozen)){
+  const input=data(),dates=input.stocks[0].bars.map(b=>b.date);
+  const plan={schemaVersion:1,version:'protocol-v1',trainEnd:dates[79],validationEnd:dates[114],holdoutEnd:dates.at(-1),
+   gates:{minClosedTrades:3,maxDrawdownPct:10,minReturnPct:0,minExcessReturnPct:0,costStressBps:10},
+   candidates:[{id:'prior4',parameters:{learningConfig:{minimumSamples:20,priorStrength:4}}}]};
+  const r=createRegistry(frozen);
+  r.freeze(input,plan);r.evaluate(1);r.testHoldout(2);
+  assert.equal(r.status().revision,3);
+ }
+ fs.cpSync(frozen,registryRoot,{recursive:true});
  const r=createRegistry(registryRoot);
- r.freeze(input,plan);r.evaluate(1);r.testHoldout(2);
+ assert.equal(r.status().revision,3);
  if(promote)r.promote(3);
  const expectedRevision=r.status().revision;
  return {dir,registryRoot,receiptRoot,r,expectedRevision,

@@ -167,7 +167,7 @@ test('真实分钟行情输入与冻结接口未变', () => {
   const { buildSignalRuleSourceManifest } = require(path.join(V6, 'src/core/signal-rule-manifest'));
   const d = diagnosticImplementationManifest(V6);
   assert.equal(d.files.length, 456);
-  assert.equal(d.fingerprint, '43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e');
+  assert.equal(d.fingerprint, 'd5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9');
   assert.equal(d.files.some(x => x.path === 'server.js'), false);
   const s = buildSignalRuleSourceManifest(V6);
   assert.equal(s.status, 'complete');

@@ -101,9 +101,14 @@ test('WB-122 本轮真实工作与环境门：不虚假签收、不绕过既有�
   assert.equal(b2.counts.commonTradeDates, 389);
   assert.equal(b2.realEffect.publicFactors.productionWeightsChanged, false);
   assert.ok(w.batch3.realEnvironmentGate.includes('flock'));
-  // 真实核实本机 flock 不可用，证明该门是既有 Windows 环境差异而非绕过
+  // 历史环境与本次宿主独立取证。Linux 必须实际获得排他锁。
   const flock = spawnSync('flock', ['--version'], { encoding: 'utf8' });
-  assert.ok(flock.error || flock.status !== 0, '本机无 flock 时应真实登记环境门');
+  if(process.platform==='linux'){
+    assert.equal(flock.status,0);
+    const lock=spawnSync('flock',['-n',import.meta.filename,process.execPath,'-e','process.exit(0)']);
+    assert.equal(lock.status,0);
+  }else if(flock.error)assert.equal(flock.error.code,'ENOENT');
+  else assert.equal(flock.status,0);
   assert.ok(ev.acceptanceStatement.includes('不等于 1229 项全部完成'));
   assert.ok(ev.boundaries.some(x => x.includes('不放宽验收标准')));
 });

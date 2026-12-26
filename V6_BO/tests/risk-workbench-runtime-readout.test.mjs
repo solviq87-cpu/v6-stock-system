@@ -17,8 +17,9 @@ const REPO=path.resolve(ROOT,'..');
 const RELATIVE='V6_BO/public/nova/risk-workbench-view.mjs';
 const source=fs.readFileSync(path.join(ROOT,'public/nova/risk-workbench-view.mjs'),'utf8');
 const head=execFileSync('git',['show','cad02af987bce62755257bd06e645814dcc48198:'+RELATIVE],{cwd:REPO,encoding:'utf8',maxBuffer:4*1024*1024});
+const original=execFileSync('git',['show','63fc9678a1b61ff44177b085a9fec59ef272bc16:'+RELATIVE],{cwd:REPO,encoding:'utf8',maxBuffer:4*1024*1024});
 const producer=fs.readFileSync(path.join(ROOT,'src/server/risk-workbench-runtime.js'),'utf8');
-const FINGERPRINT='43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e';
+const FINGERPRINT='d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9';
 // Frozen sha256 of the four name-list source files at HEAD.
 const LIST_HASHES={
  'src/core/factor-candidate-prereg.js':'841fcb6b2ed8521f5385b005ebc810330b8ae0b41e1a15312b73dc369c9a1b9e',
@@ -99,9 +100,10 @@ const LABEL='仅为原运行时诊断回执的只读描述，不等于账户授�
 const WIRED='\n      riskRuntimePanel(report));';
 const BLOCK_START='// WB-113 C4:';
 const restore=()=>{
- const start=source.indexOf(BLOCK_START),end=source.indexOf('export function renderRiskWorkbench(ctx){');
+ const start=original.indexOf(BLOCK_START),end=original.indexOf('export function renderRiskWorkbench(ctx){');
  assert.ok(start>0&&end>start,'新增段落须为单块纯插入');
- return (source.slice(0,start)+source.slice(end)).replace(
+ assert.ok(source.includes(original.slice(start,end).trim()),'候选保留原诊断面板');
+ return (original.slice(0,start)+original.slice(end)).replace(
   "'quiet')):null,\n      riskRuntimePanel(report));","'quiet')):null);");
 };
 
@@ -110,21 +112,21 @@ test('接线点：纯追加一段 details 只读段，既有调用、渲染顺�
  assert.equal(source.split(WIRED).length-1,1,'只允许一处调用');
  assert.ok(source.indexOf(WIRED)>source.indexOf('updateReadout(content,'),'须位于原 updateReadout 渲染链内');
  assert.ok(!head.includes('riskRuntimePanel('),'HEAD 不得已有本段');
- assert.ok(source.indexOf(WIRED)>source.indexOf('report.manualHoldings?section('),'须在原渲染链末尾纯追加');
+ assert.ok(source.indexOf('manualHoldingsPanel(report,ctx),')>0&&source.indexOf(WIRED)>source.indexOf('manualHoldingsPanel(report,ctx),'),'须在原渲染链末尾纯追加');
  for(const line of ['updateReadout(content,riskList,history,equityPanel(report),rulePanel(report),actionPanel(report),stressPanel(report),',
   "section('提醒与查看闭环',note('静音只影响通知，站内风险和原后端限制继续保留。')",
   "note('网关受理仍未证明接收端收到；本页不提供伪造接收确认的入口。')",
   'notificationHistoryPanel(report),','        dedupAuditPanel(report)),',
   'export function dedupAuditPanel(report){','export function renderRiskWorkbench(ctx){'])
   assert.ok(head.includes(line)&&source.includes(line),'既有渲染顺序/文案不得改动：'+line);
- assert.equal(source.indexOf('export function renderRiskWorkbench(ctx){')-
+ assert.equal(source.indexOf('// 申报持仓展开：')-
   source.indexOf('export function dedupAuditPanel(report){')>0,true);
 });
 
 test('严格门与面板均为独立可导入的命名导出纯投影，且新段无请求、定时器、控件或新参数',()=>{
  assert.equal(typeof view.riskRuntimeReadout,'function');
  assert.equal(typeof view.riskRuntimePanel,'function');
- const block=source.slice(source.indexOf(BLOCK_START),source.indexOf('export function renderRiskWorkbench(ctx){'));
+ const block=source.slice(source.indexOf(BLOCK_START),source.indexOf('// 申报持仓展开：'));
  const code=block.slice(block.indexOf('const RISK_RUNTIME_FIELDS'));
  for(const forbidden of ['fetch(','XMLHttpRequest','setTimeout','setInterval','innerHTML','ctx.api','button(','mutationGate',
   'new Date(','Date.now','queueMicrotask','onState','navigate(','replaceChildren','write'])

@@ -1908,8 +1908,8 @@ html:has(.fy-product-shell){scroll-padding-top:calc(var(--fy-topbar-h) + var(--f
   gap:4px;
  }
  .fayo-app.fy-product-shell .fy-header .fy-brand strong{display:none}
- .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-actions button{width:36px;min-width:36px;height:38px;min-height:38px;padding:6px}
- .fayo-app.fy-product-shell .fy-header .fy-actions>.fy-stock-search-entry{min-width:38px}
+ .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-actions button{width:44px;min-width:44px;height:44px;min-height:44px;padding:6px}
+ .fayo-app.fy-product-shell .fy-header .fy-actions>.fy-stock-search-entry{min-width:44px}
  .fy-topbar-status{gap:6px;padding:0 7px;font-size:11px;flex:1 1 auto;justify-content:center}
  .fy-topbar-diagnostics{padding-inline:max(12px,var(--fy-safe-left,0px)) max(12px,var(--fy-safe-right,0px))}
  .fayo-app.fy-product-shell .fy-business-nav{padding-inline:max(12px,var(--fy-safe-left,0px)) max(12px,var(--fy-safe-right,0px))}
@@ -1924,8 +1924,6 @@ html:has(.fy-product-shell){scroll-padding-top:calc(var(--fy-topbar-h) + var(--f
 @media(max-width:430px){
  .fy-topbar-caret{display:none}
  .fy-topbar-status{gap:5px;padding:0 6px;font-size:10.5px}
- .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-actions button{width:34px;min-width:34px}
- .fayo-app.fy-product-shell .fy-header .fy-actions>.fy-stock-search-entry{min-width:34px}
  .fayo-app.fy-product-shell .fy-header .fy-actions>.fy-stock-search-entry>span{display:none}
  .fy-product-shell .fy-center-toggle{min-width:32px}
 }
@@ -2194,3 +2192,15 @@ details.fy-fold-detail>.fy-fold-body{padding:0 10px 10px;min-width:0}
 }
 /* The old home-only sidebar must not intercept the authenticated center links. */
 .fayo-app.fy-reference-shell.fy-product-shell[data-design=research]>.fy-business-nav{display:none}
+/* Keep the home link usable between the menu and live status on small screens. */
+@media(max-width:430px){
+ .fayo-app.fy-product-shell[data-design=research] .fy-header{gap:1px}
+ .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-actions{gap:0}
+ .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-brand{flex:0 0 44px;min-width:min-content;justify-content:center}
+ .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-brand::before{display:none}
+ .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-brand strong{display:block;white-space:normal;word-break:keep-all;overflow-wrap:normal;font-size:11px;line-height:1;text-align:center}
+ .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-actions>.fy-stock-search-entry{padding:0;gap:0;flex-direction:column}
+ .fayo-app.fy-product-shell[data-design=research] .fy-header .fy-actions>.fy-stock-search-entry>span{display:block;font-size:11px;line-height:14px}
+ .fy-topbar-status{padding:0 3px;gap:2px}
+ .fy-topbar-market{overflow:hidden;text-overflow:ellipsis}
+}

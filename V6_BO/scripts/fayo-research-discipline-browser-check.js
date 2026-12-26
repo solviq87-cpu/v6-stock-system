@@ -58,7 +58,7 @@ const server=http.createServer((req,res)=>{
     const archiveRows=Array.from({length:24},(_,i)=>({
      ...flags,experimentId:'isolated_archive_'+i,recordedAt:now-1000,status:archiveStates[i%4],reason:'隔离合成界面契约样本，不是真实实验结果',
      initialCash:1000000,registrationId:(i+1).toString(16).padStart(64,'0'),resultId:'f'.repeat(64),programFingerprint:'e'.repeat(64),terminalCounts:{completed:i%4===0||i%4===3?1:0,failed:i%4>=2?1:0}}));
-    const view={asOf:now,selectedRun:run,runs:{total:1,rows:[run]},preferences:{revision:0,value:{},history:[]},screenRuns:[],presets:[],dailyConclusion,screening,
+    const view={...flags,schemaVersion:1,mode:'research-workspace',asOf:now,selectedRun:run,runs:{total:1,rows:[run]},preferences:{revision:0,value:{},history:[]},screenRuns:[],presets:[],dailyConclusion,screening,
      nativeExperiments:{...flags,schemaVersion:1,mode:'native-experiment-history-readonly',asOf:now,historicalOnly:true,rankingAuthorized:false,autoPromotion:false,verifiedLive:false,
       total:24,offset:0,limit:20,pagingSupported:true,rows:archiveRows.slice(0,20),orphanTerminalCount:1,unsupportedRecordCount:0,unresolvedScopeCount:0,requestedSymbol:'600000',
       report:{secret:'FULL_ACCOUNT_REPORT_MUST_NOT_RENDER',returnPct:999999}}};
@@ -200,8 +200,10 @@ const server=http.createServer((req,res)=>{
    await page.getByText('更多已存记录暂不可读取。',{exact:true}).waitFor();
    assert.equal(await page.getByRole('button',{name:'实验下一页',exact:true}).count(),0,'old service without page capability receives no new page query');
    await page.evaluate(()=>{window.archiveView.selectedRun=null;window.archiveView.runs={total:0,rows:[]};window.archiveView.nativeExperiments={...window.archiveView.nativeExperiments,total:0,rows:[],orphanTerminalCount:1};});
-   await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
+   // A pinned run cannot be replaced with a null run. Explicitly leave that version first.
+   await page.getByRole('button',{name:'返回最新版本',exact:true}).click();
    await page.getByText('实验记录尚待关联',{exact:true}).waitFor();
+   assert.equal(await page.evaluate(()=>new URL(window.calls.at(-1).path,location.origin).searchParams.has('runId')),false);
    assert.equal(await page.locator('[data-native-experiments=unresolved]').count(),1,'experiments remain visible without an analysis record');
    await page.evaluate(()=>{window.archiveView.nativeExperiments={...window.archiveView.nativeExperiments,total:0,offset:0,rows:[],orphanTerminalCount:0,unsupportedRecordCount:0,unresolvedScopeCount:0,hasMore:false,storageAvailability:'not-present'};});
    await page.getByRole('button',{name:'读取研究档案',exact:true}).click();
@@ -260,7 +262,8 @@ const server=http.createServer((req,res)=>{
      window.openedResearch=[];
      const ctx={role:'edit',state:{},api:async (path,options)=>{
       window.openedResearch.push({path,method:options.method||'GET'});
-      if(path.startsWith('/api/research/workspace?'))return {ok:true,result:{selectedRun:null}};
+      if(path.startsWith('/api/research/workspace?'))return {ok:true,result:{schemaVersion:1,mode:'research-workspace',researchOnly:true,canTrade:false,
+       canNotify:false,productionWeightsChanged:false,asOf:Date.parse('2026-11-05T10:00:00+08:00'),selectedRun:null}};
       return path.endsWith('decision-pipeline')?{market,ranked:[]}:market;
      }};
      document.querySelector('#mount').replaceChildren(renderResearch({sub:'desk'},ctx));

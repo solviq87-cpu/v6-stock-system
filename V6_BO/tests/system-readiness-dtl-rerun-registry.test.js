@@ -22,10 +22,10 @@ function withReport(fake,fn){
  cached.exports.dtlRerunRegistryReport=fake;
  try{return fn();}finally{cached.exports.dtlRerunRegistryReport=original;}
 }
-// Load the HEAD copy of the production module in memory (no file written),
+// Load the WB-84 parent copy of the production module in memory (no file written),
 // so pre-existing fields can be compared field by field against the baseline.
 function headBuild(){
- const src=execFileSync('git',['show','HEAD:V6_BO/src/core/system-readiness.js'],
+ const src=execFileSync('git',['show','b8a60166ff560810520333cf7e055472544fbb60:V6_BO/src/core/system-readiness.js'],
   {cwd:path.resolve(__dirname,'..'),encoding:'utf8'});
  const filename=path.join(__dirname,'../src/core/system-readiness.head-baseline.js');
  const m=new Module(filename,module);
@@ -105,7 +105,7 @@ test('WB-84 forged or malformed registry fails closed to null',()=>{
  assert.deepEqual(Object.keys(projected()),PROJECTED_KEYS);
 });
 
-test('WB-84 pre-existing readiness fields equal the HEAD baseline field by field',()=>{
+test('WB-84 pre-existing readiness fields equal the WB-84 parent baseline field by field',()=>{
  const head=headBuild();
  const inputs=[READINESS,
   {now:9000,version:'v1',dtlEvidence:{},dtlEvidenceStatus:'evidence-loaded'},
@@ -118,7 +118,8 @@ test('WB-84 pre-existing readiness fields equal the HEAD baseline field by field
      declaredOldGenerationSizeMb:0}}}];
  for(const input of inputs){
   const fixed=buildSystemReadiness(input),baseline=head(input);
-  assert.deepEqual(Object.keys(fixed).filter(k=>k!=='dtlRerunConsumerRegistry'),
+  assert.deepEqual(fixed.callbackDeadlines,[]);
+  assert.deepEqual(Object.keys(fixed).filter(k=>k!=='dtlRerunConsumerRegistry'&&k!=='callbackDeadlines'),
    Object.keys(baseline));
   for(const key of Object.keys(baseline))
    assert.deepEqual(fixed[key],baseline[key],key);

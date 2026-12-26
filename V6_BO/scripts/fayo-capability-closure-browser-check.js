@@ -37,10 +37,26 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    await page.goto(origin+'/nova/index.html'+'#/lab/strategies');await (await startup)[0].finished();
    const main=page.locator('.fy-main');
    const panel=title=>main.locator('section').filter({has:page.getByRole('heading',{name:title,exact:true})}).first();
-   const submit=async(region,label,endpoint)=>{
-    const pending=page.waitForResponse(r=>new URL(r.url()).pathname===endpoint&&r.request().method()==='POST');
-    const control=region.getByRole('button',{name:label,exact:true});await control.click();
-    const response=await pending,body=await response.json();assert.equal(body.ok,true,JSON.stringify(body));
+   const submit=async(region,label,endpoint,expectedInput)=>{
+    const control=region.getByRole('button',{name:label,exact:true});
+    // The first mobile action needs layout and scrolling before dispatch.
+    // Keep the 15 s response budget separate from button actionability and
+    // require the response of the submitted POST, not another request.
+    await control.click({trial:true});
+    const [sent]=await Promise.all([
+     page.waitForRequest(r=>r.url()===origin+endpoint&&r.method()==='POST'),
+     control.click()
+    ]);
+    if(expectedInput)assert.deepEqual(sent.postDataJSON(),expectedInput);
+    let timer,response;
+    try{
+     response=await Promise.race([sent.response(),new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error(label+' POST 未在 15 秒内返回')),15000);
+     })]);
+    }finally{clearTimeout(timer);}
+    assert.ok(response,label+' POST '+(sent.failure()?.errorText||'无回包'));
+    assert.equal(response.status(),200,label+' HTTP');
+    const body=await response.json();assert.equal(body.ok,true,JSON.stringify(body));
     await page.waitForFunction(el=>!el.disabled,await control.elementHandle());
     const result=body.result??body,rows=Array.isArray(result)?result:result?.items??result?.ranked??result?.rows;
     const expected=Array.isArray(rows)&&rows.length===0?'已读取，本期没有符合条件的记录。':'已读取研究结果';
@@ -52,8 +68,9 @@ const report={scope:'native product + original HTTP/worker; synthetic inputs; no
    const four=panel('规则交叉检验');await four.getByRole('heading',{name:'规则交叉检验',exact:true}).waitFor();
    await four.getByText('补充自己的历史资料（可选）',{exact:true}).click();
    await four.getByText('或粘贴完整证据',{exact:true}).click();
-   const text=four.locator('textarea');await text.fill(JSON.stringify({scores:{trendScore:60,relativeStrengthScore:59}}));
-   const comparison=await submit(four,'对照四套规则','/api/research/rule-comparison');
+   const text=four.locator('textarea'),comparisonInput={scores:{trendScore:60,relativeStrengthScore:59}};
+   await text.fill(JSON.stringify(comparisonInput));
+   const comparison=await submit(four,'对照四套规则','/api/research/rule-comparison',comparisonInput);
    assert.deepEqual(comparison.analysis.systems.gpt[0].rules.map(x=>x.status),['pass','fail','unknown']);
    await four.getByText('导出本次证据',{exact:true}).waitFor();
    report.cases.push({width,id:'ruleComparison',backendStatuses:['pass','fail','unknown'],nativeResultVisible:true});

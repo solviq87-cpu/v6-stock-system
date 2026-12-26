@@ -14,17 +14,17 @@ const riskOracleTimer=setInterval(async()=>{
  try{
   const command=JSON.parse(fs.readFileSync(marker,'utf8')),code='600000',rows=command.rows,previous=rows.at(-1).close,now=Date.now();
   const parse=require('./src/core/public-market').parse;
-  const quote=price=>{const q=parse('eastmoney',JSON.stringify({rc:0,data:{f57:code,f43:price,f60:previous,f47:5000,f86:(now-1000)/1000}}),code);return {code,name:'明确合成板高对照',price:q.price,preClose:q.previousClose,pct:Math.round((price/previous-1)*10000)/100,speed:1,speedStatus:'reported',priceBasis:'unadjusted',volume:q.volume,turnover:5,amount:5e8,floatCap:5e9,mktcap:8e9,mainInflow:3e7,mainPct:6,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,tradeDate:'2026-12-02',quoteAt:q.timestamp,receivedAt:now};};
+  const quote=(price,age=1000)=>{const q=parse('eastmoney',JSON.stringify({rc:0,data:{f57:code,f43:price,f60:previous,f47:5000,f86:(now-age)/1000}}),code);return {code,name:'明确合成板高对照',price:q.price,preClose:q.previousClose,pct:Math.round((price/previous-1)*10000)/100,speed:1,speedStatus:'reported',priceBasis:'unadjusted',volume:q.volume,turnover:5,amount:5e8,floatCap:5e9,mktcap:8e9,mainInflow:3e7,mainPct:6,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canNotify:true,canTrade:true,tradeDate:'2026-12-02',quoteAt:q.timestamp,receivedAt:now};};
   const q=quote(Math.round(previous*1.05*100)/100);
   // Only this disposable replay supplies a synthetic vendor funds clock independent of price.
   Object.assign(q,{fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
    fundsRetrievedAt:now-500,fundsSourceTimestamp:command.missingFundsTime?null:now-2000});
-  S.candidatePool=[];S.stocks=[quote(Math.round(previous*1.03*100)/100)];S.stocksAt=now;
+  S.candidatePool=[];S.stocks=[quote(Math.round(previous*1.03*100)/100,3000)];S.stocksAt=now;
   S.klines.set(code,{rows,name:q.name,code,src:'eastmoney',adjust:'unadjusted',receivedAt:Date.parse('2026-12-01T15:10:00+08:00')});// Synthetic control only. Keep the three amounts, binding each to its completed bar.
   S.fundDays.set(code,rows.slice(-3).map(({date},i)=>({code,date,main:(i+1)*10000000,source:'eastmoney',
    fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',retrievedAt:Date.parse(date+'T15:10:00+08:00'),sourceTimestamp:null})));
   const observedStreak=A.limitUpStreak(rows,rows.length-1,code,q.name,.5,1),trend=A.trendCheck({rows,price:q.price,fundDays:S.fundDays.get(code)});
-  em.fetchBatchSnapshot=async codes=>codes.includes(code)?[q]:[];
+  em.fetchBatchSnapshot=async (codes,options)=>{if(!codes.includes(code))return [];options.dispatches.set(q,Date.now());return [q];};
   fetchNewsPage=async()=>({data:{fastNewsList:[]}});await refreshNews();await tick();
   const denial=command.streak>=4?govTake(code,'trendsig',true,99.9,{...q,type:'趋势票'}):null;
   const evidence=S.signals.filter(r=>r.code===code).map(r=>({type:r.type,id:r.signalId,publicMarketDiscovery:r.publicMarketDiscovery,canTrade:r.canTrade,evidenceReview:r.evidenceReview,governanceEvidence:r.governanceEvidence}));

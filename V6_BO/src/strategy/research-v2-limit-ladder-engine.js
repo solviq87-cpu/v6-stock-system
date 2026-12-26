@@ -3,6 +3,18 @@ const {barsToIndicators}=require('./historical-indicators');
 const {historicalSecurityState,atLockedLimit,researchMarket,limitPct}=require('./historical-session');
 const {corporateAction}=require('../core/corporate-actions');
 const round=x=>+x.toFixed(2);
+// Only the single-shot JSON replay CLI opts in. Live scans and mutable or
+// enriched inputs continue through the full point-in-time checks.
+const replayBars=new WeakMap();
+function prepareLadderReplay(stocks){
+ for(const stock of stocks){
+  const bars=stock?.bars;
+  if(!Array.isArray(bars)||!bars.every(b=>b&&typeof b==='object'&&!Array.isArray(b)&&
+    Object.values(b).every(v=>v===null||typeof v!=='object')&&validDay(b.date)))continue;
+  for(const bar of bars)Object.freeze(bar);
+  for(let i=1;i<bars.length;i++)replayBars.set(bars[i],{prior:bars[i-1],closeAt:Date.parse(bars[i].date+'T15:10:00+08:00')});
+ }
+}
 function classifyLimitLadder(stock={}, {asOf,indicatorContext}={}){
  const {bars=[]}=stock;
  // A dated, identified security gets its board from the shared rate table.
@@ -15,8 +27,23 @@ function classifyLimitLadder(stock={}, {asOf,indicatorContext}={}){
  // neither discard no-limit flags nor veto explicitly supplied historical rules.
  if(bars.length<27)return {eligible:false,reason:'历史K线不足27根',indicators:ind};
  const flags=[],observations=[];
+ // Any change to the instrument, basis, trading status or inherited limit
+ // regime invalidates reuse. Only price and feed time move between closes.
+ const replay=replayBars.has(bars[1])&&Object.keys(context).every(k=>
+  ['bars','symbol','market','close','pctChange','feed'].includes(k)||context[k]===undefined)&&
+  Object.keys(context.feed||{}).every(k=>k==='source'||k==='timestamp');
+
  for(let i=1;i<bars.length;i++){
   const bar=bars[i],close=Number(bar.close),high=Number(bar.high);
+  const memo=replay&&replayBars.get(bar);
+  const paired=memo&&memo.prior===bars[i-1];
+  const inWindow=i>=bars.length-121;
+  const mature=paired&&(asOf===undefined||(Number.isSafeInteger(asOf)&&asOf>=memo.closeAt));
+  if(paired&&memo.result&&memo.symbol===context.symbol&&memo.market===context.market&&memo.source===context.feed?.source){
+   flags.push(memo.result.sealed);
+   if(inWindow)observations.push(mature?memo.result.observation:{date:bar.date,known:false});
+   continue;
+  }
   // Share the execution model's daily limit and ex-rights reference instead of
   // interpreting a corporate-action price gap as an ordinary price move.
   try{corporateAction(bar);}catch(e){return {eligible:false,reason:e.message,indicators:ind};}
@@ -26,7 +53,11 @@ function classifyLimitLadder(stock={}, {asOf,indicatorContext}={}){
   // Compare at tick precision, allowing sub-cent rounding in imported bars.
   const sealed=Number.isFinite(upper)&&Math.round(close*100)===Math.round(upper*100)&&Math.round(high*100)===Math.round(close*100);
   flags.push(sealed);
-  if(i>=bars.length-121)observations.push(ladderObservation(bar,bars[i-1],context,upper,sealed,asOf));
+  if(inWindow){
+   const observation=ladderObservation(bar,bars[i-1],context,upper,sealed,asOf);
+   observations.push(observation);
+   if(mature)Object.assign(memo,{symbol:context.symbol,market:context.market,source:context.feed?.source,result:{sealed,observation}});
+  }
  }
  let streak=0;for(let i=flags.length-1;i>=0&&flags[i];i--)streak++;
  const prior=flags[flags.length-2],today=flags[flags.length-1];
@@ -111,4 +142,4 @@ function rankLadderCandidates(stocks=[]){
  return stocks.map(s=>({symbol:s.symbol||s.code||'',name:s.name||'',...classifyLimitLadder(s)}))
   .sort((a,b)=>(Number(b.eligible)-Number(a.eligible))||(b.score||0)-(a.score||0));
 }
-module.exports={classifyLimitLadder,rankLadderCandidates};
+module.exports={classifyLimitLadder,rankLadderCandidates,prepareLadderReplay};

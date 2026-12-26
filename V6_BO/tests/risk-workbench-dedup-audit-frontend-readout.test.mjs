@@ -13,7 +13,8 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const root=path.resolve(here,'..','..');
 const RELATIVE='V6_BO/public/nova/risk-workbench-view.mjs';
 const source=fs.readFileSync(path.join(here,'..','public','nova','risk-workbench-view.mjs'),'utf8');
-const head=execFileSync('git',['show','HEAD:'+RELATIVE],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024});
+const head=execFileSync('git',['show','a51139856c4ca8c893fd3ebfdf4c867d05fdd48b:'+RELATIVE],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024});
+const original=execFileSync('git',['show','6837fe899666a96d909d9a6caa9f66341f05849c:'+RELATIVE],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024});
 const now=Date.parse('2026-12-15T10:00:00+08:00');
 
 // The receipt is produced by the original core consumer, never invented here:
@@ -55,22 +56,23 @@ const panel=(t,runtime)=>{installDom(t);return view.dedupAuditPanel?.({runtime})
 const text=node=>node?.textContent||'';
 const UNKNOWN_MARKERS=['输入事件','已产出行','无效输入','观察到原预留（仅研究）','未知行','假设性判定：'];
 
-test('接线点：只在「提醒与查看闭环」的 notificationHistoryPanel 之后追加一段，其余源码与 HEAD 逐字一致',()=>{
+test('接线点：只在「提醒与查看闭环」的 notificationHistoryPanel 之后追加一段，其余源码与引入前版本 逐字一致',()=>{
   assert.match(source,/export function dedupAuditReadout\(runtime\)/);
   assert.match(source,/export function dedupAuditPanel\(report\)/);
   assert.match(source,/notificationHistoryPanel\(report\),\s*\n\s*dedupAuditPanel\(report\)\),/);
   const call=source.indexOf('notificationHistoryPanel(report),\n        dedupAuditPanel(report)),');
   assert.ok(call>source.indexOf("section('提醒与查看闭环'"),'新块须位于原提醒与查看闭环 section 内');
   assert.ok(call>source.indexOf("note('网关受理仍未证明接收端收到"),'须在原闭环文案之后');
-  assert.ok(call<source.indexOf('report.manualHoldings?section('),'不得越过原 section 边界');
-  // Restore the two minimal edits and compare byte-for-byte with HEAD.
-  const start=source.indexOf('\n// WB-92:');
-  const end=source.indexOf('\nexport function renderRiskWorkbench(ctx){');
+  assert.ok(call<source.indexOf('manualHoldingsPanel(report,ctx),'),'不得越过原 section 边界');
+  // Restore the two minimal edits and compare byte-for-byte with the original parent.
+  const start=original.indexOf('\n// WB-92:');
+  const end=original.indexOf('\nexport function renderRiskWorkbench(ctx){');
   assert.ok(start>0&&end>start,'新增段落须为单块纯插入');
-  const restored=source.slice(0,start)+source.slice(end);
+  assert.ok(source.includes(original.slice(start,end).trim()),'当前候选保留原去重审计段');
+  const restored=original.slice(0,start)+original.slice(end);
   assert.equal(restored.replace('        notificationHistoryPanel(report),\n        dedupAuditPanel(report)),',
     '        notificationHistoryPanel(report)),'),head,
-    '除新增段落与一次参数追加外，全文须与 HEAD 逐字一致');
+    '除新增段落与一次参数追加外，全文须与引入前版本 逐字一致');
   for(const line of ['updateReadout(content,riskList,history,equityPanel(report),rulePanel(report),actionPanel(report),stressPanel(report),',
     "section('提醒与查看闭环',note('静音只影响通知，站内风险和原后端限制继续保留。')",
     "note('网关受理仍未证明接收端收到；本页不提供伪造接收确认的入口。')",
@@ -83,7 +85,7 @@ test('接线点：只在「提醒与查看闭环」的 notificationHistoryPanel 
 test('严格门与面板均为独立可导入的纯函数，且不含请求、定时器或 innerHTML',()=>{
   assert.equal(typeof view.dedupAuditReadout,'function');
   assert.equal(typeof view.dedupAuditPanel,'function');
-  const block=source.slice(source.indexOf('\n// WB-92:'),source.indexOf('\nexport function renderRiskWorkbench(ctx){'));
+  const block=source.slice(source.indexOf('\n// WB-92:'),source.indexOf('\n// WB-113 C4:'));
   for(const forbidden of ['fetch(','XMLHttpRequest','setTimeout','setInterval','innerHTML','ctx.api','button('])
     assert.ok(!block.includes(forbidden),'新增段不得出现 '+forbidden);
   assert.match(block,/dedupAuditReadout\(report\?\.runtime\)|dedupAuditReadout\(report\.runtime\)/);

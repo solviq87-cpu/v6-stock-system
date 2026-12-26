@@ -90,7 +90,17 @@ async function run(){
    const raw=JSON.parse(fs.readFileSync(await (await downloaded).path(),'utf8'));assert.equal(raw.run.id,legacy.hash);assert.deepEqual(raw.run.conditions,[null]);
    assert.equal(raw.run.systems,null,'export preserves raw legacy fields');
    if(!await storage.evaluate(node=>node.open))await storage.locator('summary').first().click();
+   const oldPanel=await storage.elementHandle(),manualRead=page.waitForResponse(response=>{
+    const url=new URL(response.url());
+    return url.pathname==='/api/research/workspace'&&response.request().method()==='GET'&&
+     url.searchParams.get('runId')===valid.runId&&!url.searchParams.has('export');
+   });
    await records.locator('button.fy-record-choice').filter({hasText:new RegExp(valid.runId.slice(0,10))}).click();
+   const manualBody=await (await manualRead).json();
+   assert.equal(manualBody.ok,true);assert.equal(manualBody.result.selectedRun.id,valid.runId);
+   await page.waitForFunction(node=>!node.isConnected,oldPanel);
+   // The shell also applies disclosure preferences on the next animation frame.
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
    await page.waitForFunction(()=>{const s=document.querySelector('.fy-record-layout')?.parentElement.querySelector('p[role=status]');return s&&!/正在/.test(s.textContent);});
    assert.match(await status.innerText(),/已读取/);assert.equal(await records.getByText('原记录结构待核验',{exact:true}).count(),0,'a valid original run remains usable');
    assert.equal(await storage.evaluate(node=>node.open),false,'manual version selection starts fresh instead of restoring a different record disclosure');
